@@ -17,10 +17,9 @@
 #include "llvm/Support/TimeProfiler.h"
 #include <system_error>
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
-#include <unistd.h>
-#else
-#include <io.h>
+#if defined(__nocturne__)
+#include "Nocturne/Nocturne.h"
+#include "llvm/Support/IOSandbox.h"
 #endif
 
 using namespace llvm;
@@ -95,6 +94,21 @@ public:
       return Error::success();
     }
 
+#if defined(__nocturne__)
+    // Closing a document opened with CD_CreateAlways would save what was
+    // written in FinalPath's place even after a failed write. n_document_save
+    // puts the content there whole once it is all saved, and a failure
+    // leaves the document there as it was. Entries have no permissions.
+    (void)Mode;
+    sys::sandbox::violationIfEnabled();
+    SmallString<256> Full;
+    if (std::error_code EC = sys::nocturne::completePath(FinalPath, Full))
+      return errorCodeToError(EC);
+    n_result R = n_document_save(Full.data(), Buffer.base(), BufferSize);
+    if (R < 0)
+      return errorCodeToError(sys::nocturne::errorCode(R));
+    return Error::success();
+#else
     using namespace sys::fs;
     int FD;
     std::error_code EC;
@@ -104,6 +118,7 @@ public:
     raw_fd_ostream OS(FD, /*shouldClose=*/true, /*unbuffered=*/true);
     OS << StringRef((const char *)Buffer.base(), BufferSize);
     return Error::success();
+#endif
   }
 
 private:
@@ -124,7 +139,7 @@ createInMemoryBuffer(StringRef Path, size_t Size, unsigned Mode) {
   return std::make_unique<InMemoryBuffer>(Path, MB, Size, Mode);
 }
 
-static Expected<std::unique_ptr<FileOutputBuffer>>
+[[maybe_unused]] static Expected<std::unique_ptr<FileOutputBuffer>>
 createOnDiskBuffer(StringRef Path, size_t Size, unsigned Mode) {
   Expected<fs::TempFile> FileOrErr =
       fs::TempFile::create(Path + ".tmp%%%%%%%", Mode);
@@ -186,10 +201,16 @@ FileOutputBuffer::create(StringRef Path, size_t Size, unsigned Flags) {
   case fs::file_type::regular_file:
   case fs::file_type::file_not_found:
   case fs::file_type::status_error:
+#if defined(__nocturne__)
+    // Nocturne maps no document, and a document it replaces keeps its old
+    // content until the new one is saved whole: write it in one go.
+    return createInMemoryBuffer(Path, Size, Mode);
+#else
     if (Flags & F_mmap)
       return createInMemoryBuffer(Path, Size, Mode);
     else
       return createOnDiskBuffer(Path, Size, Mode);
+#endif
   default:
     return createInMemoryBuffer(Path, Size, Mode);
   }

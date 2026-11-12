@@ -5949,7 +5949,9 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
       Model = A->getValue();
     } else
       Model = TC.getThreadModel();
-    if (Model != "posix") {
+    // cc1 knows the code of many threads (its default) and of one; a target's
+    // own name for its threads is the first.
+    if (Model == "single") {
       CmdArgs.push_back("-mthread-model");
       CmdArgs.push_back(Args.MakeArgString(Model));
     }

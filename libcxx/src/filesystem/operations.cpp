@@ -30,6 +30,8 @@
 #  define WIN32_LEAN_AND_MEAN
 #  define NOMINMAX
 #  include <windows.h>
+#elif defined(__nocturne__)
+#  include <nocturne.h>
 #else
 #  include <dirent.h>
 #  include <sys/stat.h>
@@ -37,7 +39,9 @@
 #  include <sys/types.h>
 #  include <unistd.h>
 #endif
-#include <fcntl.h> /* values for fchmodat */
+#if !defined(__nocturne__)
+#  include <fcntl.h> /* values for fchmodat */
+#endif
 #include <time.h>
 
 // since Linux 4.5 and FreeBSD 13, but the Linux libc wrapper is only provided by glibc >= 2.27 and musl
@@ -45,7 +49,9 @@
 #  define _LIBCPP_FILESYSTEM_USE_COPY_FILE_RANGE
 #endif
 
-#if __has_include(<sys/sendfile.h>)
+#if defined(__nocturne__)
+// __copy_file reads and writes documents with the native API.
+#elif __has_include(<sys/sendfile.h>)
 #  include <sys/sendfile.h>
 #  define _LIBCPP_FILESYSTEM_USE_SENDFILE
 #elif defined(__APPLE__) || __has_include(<copyfile.h>)
@@ -73,7 +79,9 @@ _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 
 using detail::capture_errno;
 using detail::ErrorHandler;
+#if !defined(__nocturne__)
 using detail::StatT;
+#endif
 using detail::TimeSpec;
 using parser::createView;
 using parser::PathParser;
@@ -100,7 +108,18 @@ path __canonical(path const& orig_p, error_code* ec) {
   ErrorHandler<path> err("canonical", ec, &orig_p, &cwd);
 
   path p = __do_absolute(orig_p, &cwd, ec);
-#if (defined(_POSIX_VERSION) && _POSIX_VERSION >= 200112) || defined(_LIBCPP_WIN32API)
+#if defined(__nocturne__)
+  // Without links, the complete path with "." and ".." resolved is canonical
+  // once the entry is there.
+  string full;
+  n_entry e;
+  n_result r = detail::complete_path(p, full);
+  if (r >= 0)
+    r = n_entry_info(full.c_str(), &e);
+  if (r < 0)
+    return err.report(detail::native_error(r));
+  return {full};
+#elif (defined(_POSIX_VERSION) && _POSIX_VERSION >= 200112) || defined(_LIBCPP_WIN32API)
   std::unique_ptr<path::value_type, decltype(&::free)> hold(detail::realpath(p.c_str(), nullptr), &::free);
   if (hold.get() == nullptr)
     return err.report(detail::get_last_error());
@@ -126,6 +145,24 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
   const bool sym_status2 = bool(options & copy_options::copy_symlinks);
 
   error_code m_ec1;
+#if defined(__nocturne__)
+  // No entry is a link, so the symlink options change nothing here.
+  (void)sym_status;
+  (void)sym_status2;
+  n_entry f_e, t_e;
+  const file_status f = detail::entry_status(from, f_e, &m_ec1);
+  if (m_ec1)
+    return err.report(m_ec1);
+
+  const file_status t = detail::entry_status(to, t_e, &m_ec1);
+
+  if (not status_known(t))
+    return err.report(m_ec1);
+
+  if (!exists(f) || (is_directory(f) && is_regular_file(t)) || (exists(t) && f_e.id == t_e.id)) {
+    return err.report(errc::function_not_supported);
+  }
+#else
   StatT f_st;
   const file_status f =
       sym_status || sym_status2 ? detail::posix_lstat(from, f_st, &m_ec1) : detail::posix_stat(from, f_st, &m_ec1);
@@ -142,6 +179,7 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
       (exists(t) && detail::stat_equivalent(f_st, t_st))) {
     return err.report(errc::function_not_supported);
   }
+#endif
 
   if (is_symlink(f)) {
     if (bool(copy_options::skip_symlinks & options)) {
@@ -192,6 +230,136 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
   }
 }
 
+#if defined(__nocturne__)
+namespace detail {
+namespace {
+
+// A new document in the temporary folder. It goes when this does, unless
+// publish has given it another name.
+struct TemporaryDocument {
+  string name;
+  Document doc{-1};
+
+  TemporaryDocument()                                    = default;
+  TemporaryDocument(const TemporaryDocument&)            = delete;
+  TemporaryDocument& operator=(const TemporaryDocument&) = delete;
+  ~TemporaryDocument() {
+    doc.close();
+    if (!name.empty())
+      n_entry_remove(name.c_str());
+  }
+
+  // Under a random name that no entry has. name is set only once the
+  // document is there, so this never removes another's.
+  n_result create() {
+    static const char digits[] = "0123456789abcdef";
+    n_result r                 = -N_ERR_EXISTS;
+    for (int tries = 0; tries < 100 && r == -N_ERR_EXISTS; ++tries) {
+      uint64_t number;
+      if ((r = n_random(&number, sizeof(number))) < 0)
+        break;
+      char leaf[] = "copy-0000000000000000";
+      for (int i = 0; i < 16; ++i)
+        leaf[5 + i] = digits[(number >> (4 * i)) & 15];
+      string full;
+      if ((r = complete_path(path(n_temp_folder()) / leaf, full)) >= 0 &&
+          (r = doc.h = n_document_open(full.c_str(), N_DOCUMENT_CREATE)) >= 0)
+        name = std::move(full);
+    }
+    return r;
+  }
+
+  // Saves what was written, then gives the document the name to. With
+  // replace, a document already there goes in the same commit.
+  n_result publish(const char* to, bool replace) {
+    n_result r = doc.close();
+    if (r >= 0)
+      r = replace ? n_entry_replace(name.c_str(), to) : n_entry_move(name.c_str(), to);
+    if (r >= 0)
+      name.clear();
+    return r;
+  }
+};
+
+} // namespace
+} // namespace detail
+
+bool __copy_file(const path& from, const path& to, copy_options options, error_code* ec) {
+  ErrorHandler<bool> err("copy_file", ec, &to, &from);
+
+  string from_full, to_full;
+  n_result r = detail::complete_path(from, from_full);
+  if (r >= 0)
+    r = detail::complete_path(to, to_full);
+  if (r < 0)
+    return err.report(detail::native_error(r));
+
+  detail::Document in(n_document_open(from_full.c_str(), N_DOCUMENT_READ));
+  if (in.h < 0)
+    return err.report(detail::native_error(in.h));
+  n_entry from_e;
+  if ((r = n_document_info(in.h, &from_e)) < 0)
+    return err.report(detail::native_error(r));
+
+  const bool skip_existing      = bool(copy_options::skip_existing & options);
+  const bool update_existing    = bool(copy_options::update_existing & options);
+  const bool overwrite_existing = bool(copy_options::overwrite_existing & options);
+
+  error_code m_ec;
+  n_entry to_e;
+  file_status to_st = detail::entry_status(to, to_e, &m_ec);
+  if (!status_known(to_st))
+    return err.report(m_ec);
+
+  const bool to_exists = exists(to_st);
+  if (to_exists && !is_regular_file(to_st))
+    return err.report(errc::not_supported);
+
+  if (to_exists && from_e.id == to_e.id)
+    return err.report(errc::file_exists);
+
+  if (to_exists && skip_existing)
+    return false;
+
+  bool ShouldCopy = [&]() {
+    if (to_exists && update_existing)
+      return from_e.modified > to_e.modified ||
+             (from_e.modified == to_e.modified && from_e.modified_ns > to_e.modified_ns);
+    if (!to_exists || overwrite_existing)
+      return true;
+    return err.report(errc::file_exists);
+  }();
+  if (!ShouldCopy)
+    return false;
+
+  // The copy is made in a document of its own, which takes to's name only once
+  // it is saved whole: whatever fails before that leaves to as it was. (An
+  // N_DOCUMENT_REPLACE document cannot be given up: closing it saves it.)
+  const size_t chunk = 1 << 20;
+  unique_ptr<char[]> buffer(new char[chunk]);
+  detail::TemporaryDocument out;
+  if ((r = out.create()) < 0)
+    return err.report(detail::native_error(r));
+  for (uint64_t offset = 0;;) {
+    n_result n = n_document_read_at(in.h, offset, buffer.get(), chunk);
+    if (n < 0)
+      return err.report(detail::native_error(n));
+    if (n == 0)
+      break;
+    n_result written = n_document_write_at(out.doc.h, offset, buffer.get(), static_cast<size_t>(n));
+    if (written < 0)
+      return err.report(detail::native_error(written));
+    if (written != n)
+      return err.report(errc::io_error);
+    offset += static_cast<uint64_t>(n);
+  }
+  // A document at to is replaced only when it was there as to was looked at
+  // above: one made since is not overwritten unasked (N_ERR_EXISTS).
+  if ((r = out.publish(to_full.c_str(), to_exists)) < 0)
+    return err.report(detail::native_error(r));
+  return true;
+}
+#else
 namespace detail {
 namespace {
 
@@ -454,6 +622,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
 
   return true;
 }
+#endif // __nocturne__
 
 void __copy_symlink(const path& existing_symlink, const path& new_symlink, error_code* ec) {
   const path real_path(__read_symlink(existing_symlink, ec));
@@ -473,7 +642,7 @@ bool __create_directories(const path& p, error_code* ec) {
   ErrorHandler<bool> err("create_directories", ec, &p);
 
   error_code m_ec;
-  auto const st = detail::posix_stat(p, &m_ec);
+  auto const st = __status(p, &m_ec);
   if (!status_known(st))
     return err.report(m_ec);
   else if (is_directory(st))
@@ -505,10 +674,18 @@ bool __create_directories(const path& p, error_code* ec) {
 bool __create_directory(const path& p, error_code* ec) {
   ErrorHandler<bool> err("create_directory", ec, &p);
 
+#if defined(__nocturne__)
+  n_result r = detail::with_complete_path(p, n_folder_create);
+  if (r >= 0)
+    return true;
+
+  error_code mec = detail::native_error(r);
+#else
   if (detail::mkdir(p.c_str(), static_cast<int>(perms::all)) == 0)
     return true;
 
   error_code mec = detail::get_last_error();
+#endif
   if (mec != errc::file_exists)
     return err.report(mec);
   error_code ignored_ec;
@@ -521,8 +698,18 @@ bool __create_directory(const path& p, error_code* ec) {
 bool __create_directory(path const& p, path const& attributes, error_code* ec) {
   ErrorHandler<bool> err("create_directory", ec, &p, &attributes);
 
-  StatT attr_stat;
   error_code mec;
+#if defined(__nocturne__)
+  // A folder has no attributes to copy, but attributes must still be one.
+  file_status st = __status(attributes, &mec);
+  if (!status_known(st))
+    return err.report(mec);
+  if (!is_directory(st))
+    return err.report(errc::not_a_directory, "the specified attribute path is invalid");
+
+  return __create_directory(p, ec);
+#else
+  StatT attr_stat;
   file_status st = detail::posix_stat(attributes, attr_stat, &mec);
   if (!status_known(st))
     return err.report(mec);
@@ -541,37 +728,59 @@ bool __create_directory(path const& p, path const& attributes, error_code* ec) {
   if (!is_directory(st))
     return err.report(mec);
   return false;
+#endif
 }
 
+// Nocturne has no links, so it cannot make them.
 void __create_directory_symlink(path const& from, path const& to, error_code* ec) {
   ErrorHandler<void> err("create_directory_symlink", ec, &from, &to);
+#if defined(__nocturne__)
+  return err.report(errc::function_not_supported);
+#else
   if (detail::symlink_dir(from.c_str(), to.c_str()) == -1)
     return err.report(detail::get_last_error());
+#endif
 }
 
 void __create_hard_link(const path& from, const path& to, error_code* ec) {
   ErrorHandler<void> err("create_hard_link", ec, &from, &to);
+#if defined(__nocturne__)
+  return err.report(errc::function_not_supported);
+#else
   if (detail::link(from.c_str(), to.c_str()) == -1)
     return err.report(detail::get_last_error());
+#endif
 }
 
 void __create_symlink(path const& from, path const& to, error_code* ec) {
   ErrorHandler<void> err("create_symlink", ec, &from, &to);
+#if defined(__nocturne__)
+  return err.report(errc::function_not_supported);
+#else
   if (detail::symlink_file(from.c_str(), to.c_str()) == -1)
     return err.report(detail::get_last_error());
+#endif
 }
 
 path __current_path(error_code* ec) {
   ErrorHandler<path> err("current_path", ec);
 
-#if defined(_LIBCPP_WIN32API) || defined(__GLIBC__) || defined(__APPLE__)
+#if defined(__nocturne__)
+  // The app's current folder, which holds the paths that are not complete.
+  string full;
+  n_result r = detail::complete_path(".", full);
+  if (r < 0)
+    return err.report(detail::native_error(r));
+  return {full};
+#else
+#  if defined(_LIBCPP_WIN32API) || defined(__GLIBC__) || defined(__APPLE__)
   // Common extension outside of POSIX getcwd() spec, without needing to
   // preallocate a buffer. Also supported by a number of other POSIX libcs.
   int size              = 0;
   path::value_type* ptr = nullptr;
   typedef decltype(&::free) Deleter;
   Deleter deleter = &::free;
-#else
+#  else
   errno     = 0; // Note: POSIX mandates that modifying `errno` is thread-safe.
   auto size = ::pathconf(".", _PC_PATH_MAX);
   if (size == -1) {
@@ -580,11 +789,11 @@ path __current_path(error_code* ec) {
 
       // `pathconf` returns `-1` without an error to indicate no limit.
     } else {
-#  if defined(__MVS__) && !defined(PATH_MAX)
+#    if defined(__MVS__) && !defined(PATH_MAX)
       size = _XOPEN_PATH_MAX + 1;
-#  else
+#    else
       size = PATH_MAX + 1;
-#  endif
+#    endif
     }
   }
 
@@ -597,25 +806,44 @@ path __current_path(error_code* ec) {
     void operator()(void*) const {}
   };
   Deleter deleter;
-#endif
+#  endif
 
   unique_ptr<path::value_type, Deleter> hold(detail::getcwd(ptr, size), deleter);
   if (hold.get() == nullptr)
     return err.report(detail::get_last_error(), "call to getcwd failed");
 
   return {hold.get()};
+#endif // __nocturne__
 }
 
 void __current_path(const path& p, error_code* ec) {
   ErrorHandler<void> err("current_path", ec, &p);
+#if defined(__nocturne__)
+  n_result r = detail::with_complete_path(p, n_folder_set);
+  if (r < 0)
+    err.report(detail::native_error(r));
+#else
   if (detail::chdir(p.c_str()) == -1)
     err.report(detail::get_last_error());
+#endif
 }
 
 bool __equivalent(const path& p1, const path& p2, error_code* ec) {
   ErrorHandler<bool> err("equivalent", ec, &p1, &p2);
 
   error_code ec1, ec2;
+#if defined(__nocturne__)
+  // An entry's id is the entry itself, however a path spells its names.
+  n_entry e1, e2;
+  auto s1 = detail::entry_status(p1, e1, &ec1);
+  if (!exists(s1))
+    return err.report(errc::not_supported);
+  auto s2 = detail::entry_status(p2, e2, &ec2);
+  if (!exists(s2))
+    return err.report(errc::not_supported);
+
+  return e1.id == e2.id;
+#else
   StatT st1 = {}, st2 = {};
   auto s1 = detail::posix_stat(p1.native(), st1, &ec1);
   if (!exists(s1))
@@ -625,14 +853,20 @@ bool __equivalent(const path& p1, const path& p2, error_code* ec) {
     return err.report(errc::not_supported);
 
   return detail::stat_equivalent(st1, st2);
+#endif
 }
 
 uintmax_t __file_size(const path& p, error_code* ec) {
   ErrorHandler<uintmax_t> err("file_size", ec, &p);
 
   error_code m_ec;
+#if defined(__nocturne__)
+  n_entry st;
+  file_status fst = detail::entry_status(p, st, &m_ec);
+#else
   StatT st;
   file_status fst = detail::posix_stat(p, st, &m_ec);
+#endif
   if (!exists(fst) || !is_regular_file(fst)) {
     errc error_kind = is_directory(fst) ? errc::is_a_directory : errc::not_supported;
     if (!m_ec)
@@ -640,26 +874,43 @@ uintmax_t __file_size(const path& p, error_code* ec) {
     return err.report(m_ec);
   }
   // is_regular_file(p) == true
+#if defined(__nocturne__)
+  return detail::get_file_size(st);
+#else
   return static_cast<uintmax_t>(st.st_size);
+#endif
 }
 
 uintmax_t __hard_link_count(const path& p, error_code* ec) {
   ErrorHandler<uintmax_t> err("hard_link_count", ec, &p);
 
   error_code m_ec;
+#if defined(__nocturne__)
+  // No entry is a link, so each has one name.
+  __status(p, &m_ec);
+  if (m_ec)
+    return err.report(m_ec);
+  return 1;
+#else
   StatT st;
   detail::posix_stat(p, st, &m_ec);
   if (m_ec)
     return err.report(m_ec);
   return static_cast<uintmax_t>(st.st_nlink);
+#endif
 }
 
 bool __fs_is_empty(const path& p, error_code* ec) {
   ErrorHandler<bool> err("is_empty", ec, &p);
 
   error_code m_ec;
+#if defined(__nocturne__)
+  n_entry pst;
+  auto st = detail::entry_status(p, pst, &m_ec);
+#else
   StatT pst;
   auto st = detail::posix_stat(p, pst, &m_ec);
+#endif
   if (m_ec)
     return err.report(m_ec);
   else if (!is_directory(st) && !is_regular_file(st))
@@ -670,7 +921,11 @@ bool __fs_is_empty(const path& p, error_code* ec) {
       return false;
     return it == directory_iterator{};
   } else if (is_regular_file(st))
+#if defined(__nocturne__)
+    return detail::get_file_size(pst) == 0;
+#else
     return static_cast<uintmax_t>(pst.st_size) == 0;
+#endif
 
   __libcpp_unreachable();
 }
@@ -680,18 +935,33 @@ file_time_type __last_write_time(const path& p, error_code* ec) {
   ErrorHandler<file_time_type> err("last_write_time", ec, &p);
 
   error_code m_ec;
+#if defined(__nocturne__)
+  n_entry e;
+  detail::entry_status(p, e, &m_ec);
+  if (m_ec)
+    return err.report(m_ec);
+  file_time_type time = detail::get_write_time(e);
+  if (time == file_time_type::min())
+    return err.report(errc::value_too_large);
+  return time;
+#else
   StatT st;
   detail::posix_stat(p, st, &m_ec);
   if (m_ec)
     return err.report(m_ec);
   return detail::__extract_last_write_time(p, st, ec);
+#endif
 }
 
 void __last_write_time(const path& p, file_time_type new_time, error_code* ec) {
   using detail::fs_time;
   ErrorHandler<void> err("last_write_time", ec, &p);
 
-#if defined(_LIBCPP_WIN32API)
+#if defined(__nocturne__)
+  // An entry's time is the time it last changed; Nocturne has no call that sets it.
+  (void)new_time;
+  return err.report(errc::function_not_supported);
+#elif defined(_LIBCPP_WIN32API)
   TimeSpec ts;
   if (!fs_time::convert_to_timespec(ts, new_time))
     return err.report(errc::value_too_large);
@@ -741,7 +1011,7 @@ void __permissions(const path& p, perms prms, perm_options opts, error_code* ec)
   prms &= perms::mask;
   if (!resolve_symlinks || (add_perms || remove_perms)) {
     error_code m_ec;
-    file_status st = resolve_symlinks ? detail::posix_stat(p, &m_ec) : detail::posix_lstat(p, &m_ec);
+    file_status st = resolve_symlinks ? __status(p, &m_ec) : __symlink_status(p, &m_ec);
     set_sym_perms  = is_symlink(st);
     if (m_ec)
       return err.report(m_ec);
@@ -753,44 +1023,62 @@ void __permissions(const path& p, perms prms, perm_options opts, error_code* ec)
     else if (remove_perms)
       prms = st.permissions() & ~prms;
   }
+#if defined(__nocturne__)
+  // Entries have no permission bits: each reports them all, the one value it
+  // can be given.
+  (void)set_sym_perms;
+  error_code m_ec;
+  __status(p, &m_ec);
+  if (m_ec)
+    return err.report(m_ec);
+  if (prms != perms::all)
+    return err.report(errc::function_not_supported);
+#else
   const auto real_perms = static_cast<detail::ModeT>(prms & perms::mask);
 
-#if defined(AT_SYMLINK_NOFOLLOW) && defined(AT_FDCWD)
+#  if defined(AT_SYMLINK_NOFOLLOW) && defined(AT_FDCWD)
   const int flags = set_sym_perms ? AT_SYMLINK_NOFOLLOW : 0;
   if (detail::fchmodat(AT_FDCWD, p.c_str(), real_perms, flags) == -1) {
     return err.report(detail::get_last_error());
   }
-#else
+#  else
   if (set_sym_perms)
     return err.report(errc::operation_not_supported);
   if (::chmod(p.c_str(), real_perms) == -1) {
     return err.report(capture_errno());
   }
-#endif
+#  endif
+#endif // __nocturne__
 }
 
 path __read_symlink(const path& p, error_code* ec) {
   ErrorHandler<path> err("read_symlink", ec, &p);
 
-#if defined(PATH_MAX) || defined(MAX_SYMLINK_SIZE)
+#if defined(__nocturne__)
+  // No entry is a link.
+  error_code m_ec;
+  file_status st = __symlink_status(p, &m_ec);
+  return err.report(exists(st) ? make_error_code(errc::invalid_argument) : m_ec);
+#else
+#  if defined(PATH_MAX) || defined(MAX_SYMLINK_SIZE)
   struct NullDeleter {
     void operator()(void*) const {}
   };
-#  ifdef MAX_SYMLINK_SIZE
+#    ifdef MAX_SYMLINK_SIZE
   const size_t size = MAX_SYMLINK_SIZE + 1;
-#  else
+#    else
   const size_t size = PATH_MAX + 1;
-#  endif
+#    endif
   path::value_type stack_buff[size];
   auto buff = std::unique_ptr<path::value_type[], NullDeleter>(stack_buff);
-#else
+#  else
   StatT sb;
   if (detail::lstat(p.c_str(), &sb) == -1) {
     return err.report(detail::get_last_error());
   }
   const size_t size = sb.st_size + 1;
   auto buff         = unique_ptr<path::value_type[]>(new path::value_type[size]);
-#endif
+#  endif
   detail::SSizeT ret;
   if ((ret = detail::readlink(p.c_str(), buff.get(), size)) == -1)
     return err.report(detail::get_last_error());
@@ -799,16 +1087,26 @@ path __read_symlink(const path& p, error_code* ec) {
     return err.report(errc::value_too_large);
   buff[ret] = 0;
   return {buff.get()};
+#endif // __nocturne__
 }
 
 bool __remove(const path& p, error_code* ec) {
   ErrorHandler<bool> err("remove", ec, &p);
+#if defined(__nocturne__)
+  n_result r = detail::with_complete_path(p, n_entry_remove);
+  if (r < 0) {
+    if (r != -N_ERR_NOT_FOUND)
+      err.report(detail::native_error(r));
+    return false;
+  }
+#else
   if (detail::remove(p.c_str()) == -1) {
     error_code mec = detail::get_last_error();
     if (mec != errc::no_such_file_or_directory)
       err.report(mec);
     return false;
   }
+#endif
   return true;
 }
 
@@ -819,7 +1117,9 @@ bool __remove(const path& p, error_code* ec) {
 //
 // The second implementation is used on platforms where `openat()` & friends are available,
 // and it threads file descriptors through recursive calls to avoid such race conditions.
-#if defined(_LIBCPP_WIN32API) || defined(__MVS__)
+// Nocturne's directory_iterator takes a folder's entries all at once, so removing
+// them meanwhile is safe.
+#if defined(_LIBCPP_WIN32API) || defined(__MVS__) || defined(__nocturne__)
 #  define REMOVE_ALL_USE_DIRECTORY_ITERATOR
 #endif
 
@@ -961,19 +1261,47 @@ uintmax_t __remove_all(const path& p, error_code* ec) {
 
 void __rename(const path& from, const path& to, error_code* ec) {
   ErrorHandler<void> err("rename", ec, &from, &to);
+#if defined(__nocturne__)
+  // A document may take the name of a document, which goes; any other entry
+  // already at to is N_ERR_EXISTS, a folder included.
+  string from_full;
+  n_result r = detail::complete_path(from, from_full);
+  if (r >= 0)
+    r = detail::with_complete_path(to, [&](const char* to_full) { return n_entry_replace(from_full.c_str(), to_full); });
+  if (r < 0)
+    err.report(detail::native_error(r));
+#else
   if (detail::rename(from.c_str(), to.c_str()) == -1)
     err.report(detail::get_last_error());
+#endif
 }
 
 void __resize_file(const path& p, uintmax_t size, error_code* ec) {
   ErrorHandler<void> err("resize_file", ec, &p);
+#if defined(__nocturne__)
+  n_result r = detail::with_complete_path(p, [&](const char* full) {
+    detail::Document doc(n_document_open(full, N_DOCUMENT_EDIT));
+    n_result resized = doc.h < 0 ? doc.h : n_document_set_size(doc.h, size);
+    n_result saved   = doc.close();
+    return resized < 0 ? resized : saved;
+  });
+  if (r < 0)
+    return err.report(detail::native_error(r));
+#else
   if (detail::truncate(p.c_str(), static_cast< ::off_t>(size)) == -1)
     return err.report(detail::get_last_error());
+#endif
 }
 
 space_info __space(const path& p, error_code* ec) {
   ErrorHandler<void> err("space", ec, &p);
   space_info si;
+#if defined(__nocturne__)
+  // Nocturne has no call that reports a volume's space.
+  err.report(errc::function_not_supported);
+  si.capacity = si.free = si.available = static_cast<uintmax_t>(-1);
+  return si;
+#else
   detail::StatVFS m_svfs = {};
   if (detail::statvfs(p.c_str(), &m_svfs) == -1) {
     err.report(detail::get_last_error());
@@ -990,16 +1318,27 @@ space_info __space(const path& p, error_code* ec) {
   do_mult(si.free, m_svfs.f_bfree);
   do_mult(si.available, m_svfs.f_bavail);
   return si;
+#endif
 }
 
+#if defined(__nocturne__)
+// No entry is a link, so an entry's status and its own status are the same.
+file_status __status(const path& p, error_code* ec) { return detail::entry_status(p, ec); }
+
+file_status __symlink_status(const path& p, error_code* ec) { return detail::entry_status(p, ec); }
+#else
 file_status __status(const path& p, error_code* ec) { return detail::posix_stat(p, ec); }
 
 file_status __symlink_status(const path& p, error_code* ec) { return detail::posix_lstat(p, ec); }
+#endif
 
 path __temp_directory_path(error_code* ec) {
   ErrorHandler<path> err("temp_directory_path", ec);
 
-#if defined(_LIBCPP_WIN32API)
+#if defined(__nocturne__)
+  // The user's temporary folder, or C:\ for the system's identity.
+  path p(n_temp_folder());
+#elif defined(_LIBCPP_WIN32API)
   wchar_t buf[MAX_PATH];
   DWORD retval = GetTempPathW(MAX_PATH, buf);
   if (!retval)
@@ -1029,7 +1368,7 @@ path __temp_directory_path(error_code* ec) {
   path p(ret);
 #endif
   error_code m_ec;
-  file_status st = detail::posix_stat(p, &m_ec);
+  file_status st = __status(p, &m_ec);
   if (!status_known(st))
     return err.report(m_ec, "cannot access path " PATH_CSTR_FMT, p.c_str());
 

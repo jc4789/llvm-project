@@ -36,3 +36,7 @@
 #define LLVM_DYLIB_VERSION "@LLVM_DYLIB_VERSION@"
 #define LLVM_TOOLS_INSTALL_DIR "@LLVM_TOOLS_INSTALL_DIR@"
 #define LLVM_SHARED_LIBRARY_PREFIX "@LLVM_SHARED_LIBRARY_PREFIX@"
+// The triples of the build this file describes, which a cross build of LLVM
+// can report from an llvm-config that runs on the build machine.
+#define LLVM_CONFIG_HOST_TRIPLE "@LLVM_HOST_TRIPLE@"
+#define LLVM_CONFIG_DEFAULT_TARGET_TRIPLE "@LLVM_DEFAULT_TARGET_TRIPLE@"

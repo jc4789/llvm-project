@@ -33,6 +33,8 @@
 #  endif
 #elif defined(_LIBCPP_USING_FUCHSIA_CPRNG)
 #  include <zircon/syscalls.h>
+#elif defined(_LIBCPP_USING_NOCTURNE_RANDOM)
+#  include <nocturne.h>
 #endif
 
 _LIBCPP_BEGIN_NAMESPACE_STD
@@ -130,6 +132,23 @@ unsigned random_device::operator()() {
   return r;
 }
 
+#elif defined(_LIBCPP_USING_NOCTURNE_RANDOM)
+
+random_device::random_device(const string& __token) {
+  if (__token != "/dev/urandom")
+    std::__throw_system_error(ENOENT, ("random device not supported " + __token).c_str());
+}
+
+random_device::~random_device() {}
+
+unsigned random_device::operator()() {
+  unsigned r;
+  n_result err = n_random(&r, sizeof(r));
+  if (err < 0) // errno values are the N_ERR_* codes
+    std::__throw_system_error(static_cast<int>(-err), "random_device n_random failed");
+  return r;
+}
+
 #else
 #  error "Random device not implemented for this architecture"
 #endif
@@ -147,7 +166,8 @@ double random_device::entropy() const noexcept {
     return std::numeric_limits<result_type>::digits;
 
   return ent;
-#elif defined(_LIBCPP_USING_ARC4_RANDOM) || defined(_LIBCPP_USING_FUCHSIA_CPRNG)
+#elif defined(_LIBCPP_USING_ARC4_RANDOM) || defined(_LIBCPP_USING_FUCHSIA_CPRNG) ||                                  \
+    defined(_LIBCPP_USING_NOCTURNE_RANDOM)
   return std::numeric_limits<result_type>::digits;
 #else
   return 0;

@@ -147,6 +147,11 @@ protected:
   uint32_t LastWriteTimeLow = 0;
   uint32_t FileSizeHigh = 0;
   uint32_t FileSizeLow = 0;
+  #elif defined(__nocturne__)
+  // A Nocturne entry records only when it last changed.
+  int64_t ModifiedSeconds = 0;
+  uint32_t ModifiedNanoseconds = 0;
+  uint64_t Size = 0;
   #endif
   file_type Type = file_type::status_error;
   perms Perms = perms_not_known;
@@ -174,6 +179,12 @@ public:
         LastWriteTimeHigh(LastWriteTimeHigh),
         LastWriteTimeLow(LastWriteTimeLow), FileSizeHigh(FileSizeHigh),
         FileSizeLow(FileSizeLow), Type(Type), Perms(Perms) {}
+#elif defined(__nocturne__)
+  basic_file_status(file_type Type, perms Perms, int64_t ModifiedSeconds,
+                    uint32_t ModifiedNanoseconds, uint64_t Size)
+      : ModifiedSeconds(ModifiedSeconds),
+        ModifiedNanoseconds(ModifiedNanoseconds), Size(Size), Type(Type),
+        Perms(Perms) {}
   #endif
 
   // getters
@@ -211,6 +222,11 @@ public:
   uint64_t getSize() const {
     return (uint64_t(FileSizeHigh) << 32) + FileSizeLow;
   }
+#elif defined(__nocturne__)
+  // Nocturne has no owning users or groups.
+  uint32_t getUser() const { return 0; }
+  uint32_t getGroup() const { return 0; }
+  uint64_t getSize() const { return Size; }
 #endif
 
   // setters
@@ -230,6 +246,10 @@ class file_status : public basic_file_status {
   uint32_t NumLinks = 0;
   uint32_t VolumeSerialNumber = 0;
   uint64_t PathHash = 0;
+#elif defined(__nocturne__)
+  // The entry's identity on C:, which stays with it when it moves and is
+  // never given to another entry. There are no links: one name per entry.
+  uint64_t EntryID = 0;
 #endif
 
 public:
@@ -256,6 +276,13 @@ public:
                           FileSizeLow),
         NumLinks(LinkCount), VolumeSerialNumber(VolumeSerialNumber),
         PathHash(PathHash) {}
+  #elif defined(__nocturne__)
+  file_status(file_type Type, perms Perms, uint64_t EntryID,
+              int64_t ModifiedSeconds, uint32_t ModifiedNanoseconds,
+              uint64_t Size)
+      : basic_file_status(Type, Perms, ModifiedSeconds, ModifiedNanoseconds,
+                          Size),
+        EntryID(EntryID) {}
   #endif
 
   LLVM_ABI UniqueID getUniqueID() const;

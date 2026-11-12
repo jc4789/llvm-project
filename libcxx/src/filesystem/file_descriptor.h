@@ -24,6 +24,9 @@
 #  define WIN32_LEAN_AND_MEAN
 #  define NOMINMAX
 #  include <windows.h>
+#elif defined(__nocturne__)
+#  include <nocturne.h>
+#  include <string>
 #else
 #  include <dirent.h> // for DIR & friends
 #  include <fcntl.h>  // values for fchmodat
@@ -36,7 +39,97 @@ _LIBCPP_BEGIN_NAMESPACE_FILESYSTEM
 
 namespace detail {
 
-#if !defined(_LIBCPP_WIN32API)
+#if defined(__nocturne__)
+
+// Nocturne's C: holds documents and folders, each described by a struct
+// n_entry. It has no links, devices, owners or permission bits.
+
+// errno values are the N_ERR_* codes; a refused access is permission_denied
+// in the filesystem library's terms.
+inline error_code native_error(n_result r) {
+  if (r == -N_ERR_DENIED)
+    return make_error_code(errc::permission_denied);
+  return error_code(static_cast<int>(-r), generic_category());
+}
+
+// The complete path the native API takes for p: a path that is not complete
+// is inside the app's current folder. An empty path names nothing.
+inline n_result complete_path(const path& p, string& out) {
+  if (p.empty())
+    return -N_ERR_NOT_FOUND;
+  for (size_t cap = p.native().size() + 256;; cap *= 2) {
+    out.resize(cap);
+    n_result r = n_path_complete(p.c_str(), out.data(), cap);
+    if (r != -N_ERR_TOO_LARGE) {
+      out.resize(r < 0 ? 0 : static_cast<size_t>(r));
+      return r;
+    }
+  }
+}
+
+// Calls op, a native operation, with the complete path for p.
+template <class Op>
+n_result with_complete_path(const path& p, Op op) {
+  string full;
+  n_result r = complete_path(p, full);
+  return r < 0 ? r : op(full.c_str());
+}
+
+inline file_type get_file_type(const n_entry& e) {
+  return e.kind == N_KIND_FOLDER ? file_type::directory : file_type::regular;
+}
+inline uintmax_t get_file_size(const n_entry& e) { return e.size; }
+inline file_time_type get_write_time(const n_entry& e) {
+  TimeSpec ts = {e.modified, static_cast<long>(e.modified_ns)};
+  if (!fs_time::is_representable(ts))
+    return file_time_type::min();
+  return fs_time::convert_from_timespec(ts);
+}
+// The system decides each access as it is made, so an entry reports every permission.
+inline perms get_file_perm(const n_entry&) { return perms::all; }
+
+// The status of the entry p names, which fills e. As on other systems, a
+// missing entry is file_type::not_found with its error still set in *ec.
+inline file_status entry_status(const path& p, n_entry& e, error_code* ec) {
+  n_result r = with_complete_path(p, [&](const char* full) { return n_entry_info(full, &e); });
+  if (r >= 0) {
+    if (ec)
+      ec->clear();
+    return file_status(get_file_type(e), get_file_perm(e));
+  }
+  error_code m_ec = native_error(r);
+  if (ec)
+    *ec = m_ec;
+  if (r == -N_ERR_NOT_FOUND || r == -N_ERR_NOT_FOLDER)
+    return file_status(file_type::not_found);
+  ErrorHandler<void> err("status", ec, &p);
+  err.report(m_ec, "failed to determine attributes for the specified path");
+  return file_status(file_type::none);
+}
+
+inline file_status entry_status(const path& p, error_code* ec) {
+  n_entry e;
+  return entry_status(p, e, ec);
+}
+
+// An open document. Closing it saves what was written, and an
+// N_DOCUMENT_REPLACE document's new content takes the place of the old.
+struct Document {
+  n_handle h;
+
+  explicit Document(n_handle handle) : h(handle) {}
+  Document(const Document&)            = delete;
+  Document& operator=(const Document&) = delete;
+  ~Document() { close(); }
+
+  n_result close() {
+    n_result r = h >= 0 ? n_handle_close(h) : 0;
+    h          = -1;
+    return r;
+  }
+};
+
+#elif !defined(_LIBCPP_WIN32API)
 
 #  if defined(DT_BLK)
 template <class DirEntT, class = decltype(DirEntT::d_type)>
@@ -111,8 +204,9 @@ inline perms get_file_perm(const WIN32_FIND_DATAW& data) {
   return static_cast<perms>(st_mode) & perms::mask;
 }
 
-#endif // !_LIBCPP_WIN32API
+#endif // __nocturne__, !_LIBCPP_WIN32API
 
+#if !defined(__nocturne__)
 //                       POSIX HELPERS
 
 using value_type  = path::value_type;
@@ -290,6 +384,7 @@ inline file_status FileDescriptor::refresh_status(error_code& ec) {
   m_status = create_file_status(m_ec, name, m_stat, &ec);
   return m_status;
 }
+#endif // !__nocturne__
 
 } // namespace detail
 

@@ -39,7 +39,8 @@ constexpr bool is_style_posix(Style S) {
     return true;
   if (S != Style::native)
     return false;
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__nocturne__)
+  // Nocturne paths are "C:\a\b" too, with '/' working as '\'.
   return false;
 #else
   return true;

@@ -22,7 +22,7 @@ _LIBCPP_BEGIN_NAMESPACE_FILESYSTEM
 inline bool isSeparator(path::value_type C) {
   if (C == '/')
     return true;
-#if defined(_LIBCPP_WIN32API)
+#if _LIBCPP_HAS_DRIVE_LETTER_PATHS
   if (C == '\\')
     return true;
 #endif
@@ -324,9 +324,12 @@ private:
   }
 
   PosPtr consumeRootName(PosPtr P, PosPtr End) const noexcept {
-#if defined(_LIBCPP_WIN32API)
+#if _LIBCPP_HAS_DRIVE_LETTER_PATHS
     if (PosPtr Ret = consumeDriveLetter(P, End))
       return Ret;
+#endif
+    // Only Windows has network roots; elsewhere repeated separators are one.
+#if defined(_LIBCPP_WIN32API)
     if (PosPtr Ret = consumeNetworkRoot(P, End))
       return Ret;
 #endif

@@ -363,3 +363,6 @@ static bool printMarkupStackTrace(StringRef Argv0, void **StackTrace, int Depth,
 #ifdef _WIN32
 #include "Windows/Signals.inc"
 #endif
+#if defined(__nocturne__)
+#include "Nocturne/Signals.inc"
+#endif

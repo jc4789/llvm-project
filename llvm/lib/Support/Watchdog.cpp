@@ -20,3 +20,6 @@
 #ifdef _WIN32
 #include "Windows/Watchdog.inc"
 #endif
+#if defined(__nocturne__)
+#include "Nocturne/Watchdog.inc"
+#endif

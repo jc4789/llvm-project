@@ -142,6 +142,15 @@ endif()
 
 add_subdirectory(BLAKE3)
 
+# raw_socket_stream is made of UNIX domain sockets, which Nocturne does not have:
+# its programs talk over named channels (n_channel_*), which carry messages, not
+# a stream of bytes. Nothing in LLVM, clang or lld uses it.
+if (NOCTURNE)
+  list(APPEND LLVM_OPTIONAL_SOURCES raw_socket_stream.cpp)
+else()
+  set(SOCKET_FILES raw_socket_stream.cpp)
+endif()
+
 add_llvm_component_library(LLVMSupport
   ABIBreak.cpp
   AMDGPUMetadata.cpp
@@ -293,7 +302,7 @@ add_llvm_component_library(LLVMSupport
   raw_os_ostream.cpp
   raw_ostream.cpp
   raw_ostream_proxy.cpp
-  raw_socket_stream.cpp
+  ${SOCKET_FILES}
   regcomp.c
   regerror.c
   regexec.c

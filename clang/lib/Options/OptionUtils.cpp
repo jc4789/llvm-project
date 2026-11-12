@@ -223,6 +223,11 @@ std::string clang::GetResourcesPath(StringRef BinaryPath) {
       P = ConfiguredResourceDir;
     else
       llvm::sys::path::append(P, ConfiguredResourceDir);
+#if defined(__nocturne__)
+    // Nocturne has no links, so a folder's ".." is always its parent: the
+    // resource directory beside the binary's folder gets its own path.
+    llvm::sys::path::remove_dots(P, /*remove_dot_dot=*/true);
+#endif
   } else {
     // On Windows, libclang.dll is in bin/.
     // On non-Windows, libclang.so/.dylib is in lib/.

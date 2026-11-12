@@ -19,4 +19,6 @@
 #include "Unix/COM.inc"
 #elif defined(_WIN32)
 #include "Windows/COM.inc"
+#elif defined(__nocturne__)
+#include "Nocturne/COM.inc"
 #endif

@@ -30,7 +30,8 @@
 #  include <sys/time.h> // for gettimeofday and timeval
 #endif
 
-#if _LIBCPP_LIBC_LLVM_LIBC
+// Nocturne's C library has ISO C's timespec_get with TIME_UTC and TIME_MONOTONIC.
+#if _LIBCPP_LIBC_LLVM_LIBC || defined(__nocturne__)
 #  define _LIBCPP_HAS_TIMESPEC_GET
 #endif
 

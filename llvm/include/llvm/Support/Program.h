@@ -31,13 +31,16 @@ namespace sys {
 // a colon on Unix or a semicolon on Windows.
 #if defined(LLVM_ON_UNIX)
 const char EnvPathSeparator = ':';
-#elif defined(_WIN32)
+#elif defined(_WIN32) || defined(__nocturne__)
 const char EnvPathSeparator = ';';
 #endif
 
 #if defined(_WIN32)
 typedef unsigned long procid_t; // Must match the type of DWORD on Windows.
 typedef void *process_t;        // Must match the type of HANDLE on Windows.
+#elif defined(__nocturne__)
+using procid_t = int64_t;  // The app's identifier (n_app_id), never reused.
+using process_t = int32_t; // The n_handle n_app_launch gave for the app.
 #else
 using procid_t = ::pid_t;
 using process_t = procid_t;

@@ -41,12 +41,6 @@
 #include "llvm/ToolDrivers/llvm-dlltool/DlltoolDriver.h"
 #include "llvm/ToolDrivers/llvm-lib/LibDriver.h"
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
-#include <unistd.h>
-#else
-#include <io.h>
-#endif
-
 #ifdef _WIN32
 #include "llvm/Support/Windows/WindowsSupport.h"
 #endif
@@ -631,7 +625,7 @@ static void doExtract(StringRef Name, const object::Archive::Child &C) {
         sys::fs::setLastAccessAndModificationTime(FD, ModTimeOrErr.get()));
   }
 
-  if (close(FD))
+  if (sys::Process::SafelyCloseFileDescriptor(FD))
     fail("Could not close the file");
 }
 

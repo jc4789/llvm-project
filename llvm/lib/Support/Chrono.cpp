@@ -37,6 +37,10 @@ static inline struct tm getStructTM(TimePoint<> TP) {
   assert(!Error);
   (void)Error;
 #endif
+#if defined(__nocturne__)
+  // ISO C's localtime: one result the C library reuses, copied out at once.
+  Storage = *::localtime(&OurTime);
+#endif
 
   return Storage;
 }
@@ -54,6 +58,10 @@ static inline struct tm getStructTMUtc(UtcTime<> TP) {
   int Error = ::gmtime_s(&Storage, &OurTime);
   assert(!Error);
   (void)Error;
+#endif
+#if defined(__nocturne__)
+  // ISO C's gmtime: one result the C library reuses, copied out at once.
+  Storage = *::gmtime(&OurTime);
 #endif
 
   return Storage;

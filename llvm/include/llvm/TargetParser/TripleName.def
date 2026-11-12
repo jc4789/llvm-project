@@ -81,6 +81,7 @@ TRIPLE_OS(ChipStar, "chipstar")
 TRIPLE_OS(Firmware, "firmware")
 TRIPLE_OS(QURT, "qurt")
 TRIPLE_OS(H2, "h2")
+TRIPLE_OS(Nocturne, "nocturne")
 
 #undef TRIPLE_OS
 #undef TRIPLE_OS_ALIAS

@@ -149,8 +149,9 @@ LLVM_ABI void SetOneShotPipeSignalFunction(void (*Handler)());
 /// code.
 LLVM_ABI void DefaultOneShotPipeSignalHandler();
 
-#ifdef _WIN32
-/// Windows does not support signals and this handler must be called manually.
+#if defined(_WIN32) || defined(__nocturne__)
+/// Windows and Nocturne do not support signals and this handler must be
+/// called manually.
 LLVM_ABI void CallOneShotPipeSignalHandler();
 #endif
 

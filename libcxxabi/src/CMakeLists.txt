@@ -36,7 +36,9 @@ else()
   )
 endif()
 
-if (LIBCXXABI_ENABLE_THREADS AND (UNIX OR FUCHSIA) AND NOT (APPLE OR CYGWIN)
+# On Nocturne the C library has no __cxa_thread_atexit_impl, so libc++abi runs
+# thread_local destructors itself through C11 tss destructors.
+if (LIBCXXABI_ENABLE_THREADS AND (UNIX OR FUCHSIA OR NOCTURNE) AND NOT (APPLE OR CYGWIN)
     AND NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX"))
   list(APPEND LIBCXXABI_SOURCES
     cxa_thread_atexit.cpp

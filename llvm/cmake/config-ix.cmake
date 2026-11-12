@@ -28,7 +28,8 @@ elseif (APPLE)
   set(HAVE_SYSEXITS_H 1)
   set(HAVE_UNISTD_H 1)
   set(HAVE_SYS_IOCTL_H 1)
-elseif (WIN32)
+elseif (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Nocturne")
+  # Nocturne's C library is ISO C's and Nocturne's own (nocturne.h).
   set(HAVE_MACH_MACH_H 0)
   set(HAVE_MALLOC_MALLOC_H 0)
   set(HAVE_PTHREAD_H 0)
@@ -643,7 +644,8 @@ endif( MSVC )
 
 if( LLVM_ENABLE_THREADS )
   # Check if threading primitives aren't supported on this platform
-  if( NOT HAVE_PTHREAD_H AND NOT WIN32 )
+  if( NOT HAVE_PTHREAD_H AND NOT WIN32 AND
+      NOT CMAKE_SYSTEM_NAME STREQUAL "Nocturne" )
     set(LLVM_ENABLE_THREADS 0)
   endif()
 endif()

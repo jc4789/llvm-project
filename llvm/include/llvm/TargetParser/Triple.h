@@ -349,7 +349,8 @@ public:
     Firmware,
     QURT,
     H2,
-    LastOSType = H2
+    Nocturne, // Nocturne OS
+    LastOSType = Nocturne
   };
   enum EnvironmentType {
     UnknownEnvironment,
@@ -854,6 +855,9 @@ public:
   bool isOSAIX() const { return getOS() == Triple::AIX; }
 
   bool isOSSerenity() const { return getOS() == Triple::Serenity; }
+
+  /// Tests whether the OS is Nocturne.
+  bool isOSNocturne() const { return getOS() == Triple::Nocturne; }
 
   /// Tests whether the OS is QURT.
   bool isOSQurt() const { return getOS() == Triple::QURT; }

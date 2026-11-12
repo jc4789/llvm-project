@@ -73,6 +73,10 @@
 
 #  include <zircon/syscalls.h>
 
+#elif defined(__nocturne__)
+
+#  include <nocturne.h>
+
 #else // <- Add other operating systems here
 
 // Baseline needs no new headers
@@ -358,6 +362,36 @@ static void __platform_wait_on_address(void const* __ptr, void const* __val, May
 template <std::size_t _Size>
 static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
   _zx_futex_wake(__get_zx_futex<_Size>(__ptr), __notify_one ? 1 : UINT32_MAX);
+}
+
+#elif defined(__nocturne__)
+
+// Nocturne's kernel waits on 4- and 8-byte words until a deadline: a
+// moment in ns on the monotonic clock (N_CLOCK_NEVER: none), which the
+// timeout from now becomes.
+template <std::size_t _Size, class MaybeTimeout>
+static void __platform_wait_on_address(void const* __ptr, void const* __val, MaybeTimeout maybe_timeout_ns) {
+  static_assert(_Size == 4 || _Size == 8, "Can only wait on 4- or 8-byte values");
+  uint64_t __deadline = N_CLOCK_NEVER;
+  if constexpr (!is_same_v<MaybeTimeout, NoTimeout>) {
+    __deadline = n_clock_after(static_cast<uint64_t>(maybe_timeout_ns));
+  }
+  if constexpr (_Size == 4) {
+    uint32_t __expected;
+    std::memcpy(&__expected, __val, _Size);
+    wait_on_address(static_cast<volatile uint32_t*>(const_cast<void*>(__ptr)), __expected, __deadline);
+  } else {
+    uint64_t __expected;
+    std::memcpy(&__expected, __val, _Size);
+    wait_on_address64(static_cast<volatile uint64_t*>(const_cast<void*>(__ptr)), __expected, __deadline);
+  }
+}
+
+template <std::size_t _Size>
+static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
+  static_assert(_Size == 4 || _Size == 8, "Can only wake up on 4- or 8-byte values");
+  // A count of 0 wakes every waiter.
+  wake_address(static_cast<volatile uint32_t*>(const_cast<void*>(__ptr)), __notify_one ? 1 : 0);
 }
 
 #else // <- Add other operating systems here

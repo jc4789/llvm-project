@@ -23,6 +23,8 @@
 #include "llvm/Support/raw_ostream.h"
 #ifdef _WIN32
 #include "llvm/Support/Windows/WindowsSupport.h"
+#elif defined(__nocturne__)
+#include "Nocturne/Nocturne.h"
 #else
 #include "Unix/Unix.h"
 #endif
@@ -77,6 +79,9 @@ std::error_code llvm::getRandomBytes(void *Buffer, size_t Size) {
       return std::error_code();
   }
   return std::error_code(GetLastError(), std::system_category());
+#elif defined(__nocturne__)
+  n_result R = n_random(Buffer, Size);
+  return R < 0 ? sys::nocturne::errorCode(R) : std::error_code();
 #else
   int Fd = open("/dev/urandom", O_RDONLY);
   if (Fd != -1) {

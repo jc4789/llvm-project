@@ -24,7 +24,9 @@
 #include "llvm/Support/Signals.h"
 #include <cctype>
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if defined(__nocturne__)
+#include "Nocturne/Nocturne.h"
+#elif !defined(_MSC_VER) && !defined(__MINGW32__)
 #include <unistd.h>
 #else
 #include <io.h>
@@ -903,7 +905,7 @@ std::error_code createUniqueFile(const Twine &Model,
   if (EC)
     return EC;
   // FD is only needed to avoid race conditions. Close it right away.
-  close(FD);
+  sys::Process::SafelyCloseFileDescriptor(FD);
   return EC;
 }
 
@@ -949,7 +951,7 @@ std::error_code createTemporaryFile(const Twine &Prefix, StringRef Suffix,
   if (EC)
     return EC;
   // FD is only needed to avoid race conditions. Close it right away.
-  close(FD);
+  sys::Process::SafelyCloseFileDescriptor(FD);
   return EC;
 }
 
@@ -1014,28 +1016,35 @@ std::error_code create_directories(const Twine &Path, bool IgnoreExisting,
   return create_directory(P, IgnoreExisting, Perms);
 }
 
-static std::error_code copy_file_internal(int ReadFD, int WriteFD) {
-  const size_t BufSize = 4096;
-  char *Buf = new char[BufSize];
-  int BytesRead = 0, BytesWritten = 0;
-  for (;;) {
-    BytesRead = read(ReadFD, Buf, BufSize);
-    if (BytesRead <= 0)
-      break;
-    while (BytesRead) {
-      BytesWritten = write(WriteFD, Buf, BytesRead);
-      if (BytesWritten < 0)
-        break;
-      BytesRead -= BytesWritten;
-    }
+// Writes all of Data to FD.
+static std::error_code write_all(int FD, StringRef Data) {
+#if defined(__nocturne__)
+  return sys::nocturne::write(FD, Data);
+#else
+  while (!Data.empty()) {
+    int BytesWritten = write(FD, Data.data(), Data.size());
     if (BytesWritten < 0)
-      break;
+      return errnoAsErrorCode();
+    Data = Data.drop_front(BytesWritten);
   }
-  delete[] Buf;
-
-  if (BytesRead < 0 || BytesWritten < 0)
-    return errnoAsErrorCode();
   return std::error_code();
+#endif
+}
+
+static std::error_code copy_file_internal(int ReadFD, int WriteFD) {
+  constexpr size_t BufSize = 4096;
+  std::vector<char> Buf(BufSize);
+  for (;;) {
+    Expected<size_t> BytesRead = readNativeFile(convertFDToNativeFile(ReadFD),
+                                                MutableArrayRef<char>(Buf));
+    if (!BytesRead)
+      return errorToErrorCode(BytesRead.takeError());
+    if (!*BytesRead)
+      return std::error_code();
+    if (std::error_code EC =
+            write_all(WriteFD, StringRef(Buf.data(), *BytesRead)))
+      return EC;
+  }
 }
 
 #ifndef __APPLE__
@@ -1043,17 +1052,34 @@ std::error_code copy_file(const Twine &From, const Twine &To) {
   int ReadFD, WriteFD;
   if (std::error_code EC = openFileForRead(From, ReadFD, OF_None))
     return EC;
-  if (std::error_code EC =
-          openFileForWrite(To, WriteFD, CD_CreateAlways, OF_None)) {
-    close(ReadFD);
+#if defined(__nocturne__)
+  // Closing a document opened with CD_CreateAlways saves it in To's place,
+  // also after a failed copy. The copy is made in a temporary document that
+  // takes To's name only once it is saved whole, so a failure leaves To as
+  // it was.
+  SmallString<256> Temp;
+  std::error_code EC = createTemporaryFile("copy", "", WriteFD, Temp);
+#else
+  std::error_code EC = openFileForWrite(To, WriteFD, CD_CreateAlways, OF_None);
+#endif
+  if (EC) {
+    sys::Process::SafelyCloseFileDescriptor(ReadFD);
     return EC;
   }
 
-  std::error_code EC = copy_file_internal(ReadFD, WriteFD);
+  EC = copy_file_internal(ReadFD, WriteFD);
 
-  close(ReadFD);
-  close(WriteFD);
-
+  sys::Process::SafelyCloseFileDescriptor(ReadFD);
+  std::error_code CloseEC = sys::Process::SafelyCloseFileDescriptor(WriteFD);
+  if (!EC)
+    EC = CloseEC;
+#if defined(__nocturne__)
+  // A document already at To goes in the same commit.
+  if (!EC)
+    EC = fs::rename(Temp, To);
+  if (EC)
+    fs::remove(Temp);
+#endif
   return EC;
 }
 #endif
@@ -1065,7 +1091,7 @@ std::error_code copy_file(const Twine &From, int ToFD) {
 
   std::error_code EC = copy_file_internal(ReadFD, ToFD);
 
-  close(ReadFD);
+  sys::Process::SafelyCloseFileDescriptor(ReadFD);
 
   return EC;
 }
@@ -1076,17 +1102,17 @@ ErrorOr<MD5::MD5Result> md5_contents(int FD) {
   MD5 Hash;
 
   constexpr size_t BufSize = 4096;
-  std::vector<uint8_t> Buf(BufSize);
-  int BytesRead = 0;
+  std::vector<char> Buf(BufSize);
   for (;;) {
-    BytesRead = read(FD, Buf.data(), BufSize);
-    if (BytesRead <= 0)
+    Expected<size_t> BytesRead =
+        readNativeFile(convertFDToNativeFile(FD), MutableArrayRef<char>(Buf));
+    if (!BytesRead)
+      return errorToErrorCode(BytesRead.takeError());
+    if (!*BytesRead)
       break;
-    Hash.update(ArrayRef(Buf.data(), BytesRead));
+    Hash.update(StringRef(Buf.data(), *BytesRead));
   }
 
-  if (BytesRead < 0)
-    return errnoAsErrorCode();
   MD5::MD5Result Result;
   Hash.final(Result);
   return Result;
@@ -1100,7 +1126,7 @@ ErrorOr<MD5::MD5Result> md5_contents(const Twine &Path) {
     return EC;
 
   auto Result = md5_contents(FD);
-  close(FD);
+  sys::Process::SafelyCloseFileDescriptor(FD);
   return Result;
 }
 
@@ -1256,6 +1282,9 @@ Error readNativeFileToEOF(file_t FileHandle, SmallVectorImpl<char> &Buffer,
 #if defined(_WIN32)
 #include "Windows/Path.inc"
 #endif
+#if defined(__nocturne__)
+#include "Nocturne/Path.inc"
+#endif
 
 namespace llvm {
 namespace sys {
@@ -1280,10 +1309,9 @@ TempFile::~TempFile() { assert(Done); }
 
 Error TempFile::discard() {
   Done = true;
-  if (FD != -1 && close(FD) == -1) {
-    std::error_code EC = errnoAsErrorCode();
-    return errorCodeToError(EC);
-  }
+  if (FD != -1)
+    if (std::error_code EC = sys::Process::SafelyCloseFileDescriptor(FD))
+      return errorCodeToError(EC);
   FD = -1;
 
 #ifdef _WIN32
@@ -1335,6 +1363,16 @@ Error TempFile::keep(const Twine &Name) {
     else
       remove(TmpName);
   }
+#elif defined(__nocturne__)
+  // What was written is saved when the document closes, so it closes before
+  // it takes Name: a failed save leaves a document at Name as it was. C: is
+  // the only volume, so there is no other to copy to.
+  std::error_code RenameEC = sys::Process::SafelyCloseFileDescriptor(FD);
+  FD = -1;
+  if (!RenameEC)
+    RenameEC = fs::rename(TmpName, Name);
+  if (RenameEC)
+    fs::remove(TmpName);
 #else
   std::error_code RenameEC = fs::rename(TmpName, Name);
   if (RenameEC) {
@@ -1350,8 +1388,9 @@ Error TempFile::keep(const Twine &Name) {
   if (!RenameEC)
     TmpName = "";
 
-  if (close(FD) == -1)
-    return errorCodeToError(errnoAsErrorCode());
+  if (FD != -1)
+    if (std::error_code EC = sys::Process::SafelyCloseFileDescriptor(FD))
+      return errorCodeToError(EC);
   FD = -1;
 
   return errorCodeToError(RenameEC);
@@ -1370,8 +1409,8 @@ Error TempFile::keep() {
 
   TmpName = "";
 
-  if (close(FD) == -1)
-    return errorCodeToError(errnoAsErrorCode());
+  if (std::error_code EC = sys::Process::SafelyCloseFileDescriptor(FD))
+    return errorCodeToError(EC);
   FD = -1;
 
   return Error::success();

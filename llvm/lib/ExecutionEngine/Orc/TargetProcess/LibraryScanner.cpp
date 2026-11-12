@@ -243,6 +243,8 @@ bool DylibPathValidator::isSharedLibrary(StringRef Path) const {
 #else
       (MagicCode == file_magic::elf_shared_object);
 #endif
+#elif defined(__nocturne__)
+      false; // a Nocturne program is one image: there are no shared libraries
 #else
 #error "Unsupported platform."
 #endif
@@ -418,7 +420,7 @@ DylibResolverImpl::resolve(StringRef LibStem, bool VariateLibStem) const {
   return std::nullopt;
 }
 
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__nocturne__) // Nocturne has no links
 mode_t PathResolver::lstatCached(StringRef Path) {
   // If already cached - retun cached result
   if (auto Cache = LibPathCache->read_lstat(Path))
@@ -542,7 +544,7 @@ std::optional<std::string> PathResolver::realpathCached(StringRef Path,
 
   StringRef Separator(sys::path::get_separator());
   SmallString<256> Resolved(Separator);
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__nocturne__) // Nocturne has no links
   SmallVector<StringRef, 16> Components;
 
   if (isRelative) {

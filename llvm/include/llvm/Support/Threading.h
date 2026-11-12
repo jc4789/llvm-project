@@ -34,6 +34,9 @@
 #elif defined(LLVM_ON_UNIX) &&                                                 \
     (defined(__powerpc__) && defined(__LITTLE_ENDIAN__))
 #define LLVM_THREADING_USE_STD_CALL_ONCE 1
+#elif defined(__nocturne__)
+// libc++ on Nocturne's C11 threads.
+#define LLVM_THREADING_USE_STD_CALL_ONCE 1
 #else
 #define LLVM_THREADING_USE_STD_CALL_ONCE 0
 #endif

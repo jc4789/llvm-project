@@ -18,6 +18,31 @@
 _LIBCPP_BEGIN_NAMESPACE_FILESYSTEM
 _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 
+#if defined(__nocturne__)
+error_code directory_entry::__do_refresh() noexcept {
+  __data_.__reset();
+  error_code failure_ec;
+
+  n_entry e;
+  file_status st = detail::entry_status(__p_, e, &failure_ec);
+  if (!status_known(st)) {
+    __data_.__reset();
+    return failure_ec;
+  }
+
+  // No entry is a link, so each has one name.
+  __data_.__cache_type_    = directory_entry::_RefreshNonSymlink;
+  __data_.__type_          = st.type();
+  __data_.__non_sym_perms_ = st.permissions();
+  if (filesystem::exists(st)) {
+    if (filesystem::is_regular_file(st))
+      __data_.__size_ = detail::get_file_size(e);
+    __data_.__nlink_      = 1;
+    __data_.__write_time_ = detail::get_write_time(e);
+  }
+  return failure_ec;
+}
+#else
 error_code directory_entry::__do_refresh() noexcept {
   __data_.__reset();
   error_code failure_ec;
@@ -70,6 +95,7 @@ error_code directory_entry::__do_refresh() noexcept {
 
   return failure_ec;
 }
+#endif // __nocturne__
 
 _LIBCPP_END_EXPLICIT_ABI_ANNOTATIONS
 _LIBCPP_END_NAMESPACE_FILESYSTEM

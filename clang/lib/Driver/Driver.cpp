@@ -37,6 +37,7 @@
 #include "ToolChains/MinGW.h"
 #include "ToolChains/MipsLinux.h"
 #include "ToolChains/NetBSD.h"
+#include "ToolChains/Nocturne.h"
 #include "ToolChains/OHOS.h"
 #include "ToolChains/OpenBSD.h"
 #include "ToolChains/PPCFreeBSD.h"
@@ -7163,6 +7164,9 @@ const ToolChain &Driver::getToolChain(const ArgList &Args,
       break;
     case llvm::Triple::Managarm:
       TC = std::make_unique<toolchains::Managarm>(*this, Target, Args);
+      break;
+    case llvm::Triple::Nocturne:
+      TC = std::make_unique<toolchains::Nocturne>(*this, Target, Args);
       break;
     case llvm::Triple::Serenity:
       TC = std::make_unique<toolchains::Serenity>(*this, Target, Args);

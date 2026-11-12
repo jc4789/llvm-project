@@ -26,7 +26,7 @@
 //===----------------------------------------------------------------------===//
 
 #if LLVM_ENABLE_THREADS == 0 ||                                                \
-    (!defined(_WIN32) && !defined(HAVE_PTHREAD_H))
+    (!defined(_WIN32) && !defined(__nocturne__) && !defined(HAVE_PTHREAD_H))
 
 using namespace llvm;
 
@@ -59,6 +59,9 @@ static int computeHostNumHardwareThreads();
 #ifdef _WIN32
 #include "Windows/Threading.inc"
 #endif
+#if defined(__nocturne__)
+#include "Nocturne/Threading.inc"
+#endif
 
 using namespace llvm;
 
@@ -89,6 +92,11 @@ const std::optional<unsigned> llvm::thread::DefaultStackSize = 8 * 1024 * 1024;
   // This limit is easily reached when doing link-time thinLTO. AIX library
   // developers have used 4MB, so we'll do the same.
 const std::optional<unsigned> llvm::thread::DefaultStackSize = 4 * 1024 * 1024;
+#elif defined(__nocturne__)
+  // Nocturne gives a thread 256KB of stack unless asked, which a deep
+  // compilation outgrows. Stack pages are given on first touch, so ask for as
+  // much as the main thread has (8MB).
+const std::optional<unsigned> llvm::thread::DefaultStackSize = 8 * 1024 * 1024;
 #else
 const std::optional<unsigned> llvm::thread::DefaultStackSize;
 #endif

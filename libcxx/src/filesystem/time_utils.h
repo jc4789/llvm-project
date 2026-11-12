@@ -26,6 +26,8 @@
 #  define WIN32_LEAN_AND_MEAN
 #  define NOMINMAX
 #  include <windows.h>
+#elif defined(__nocturne__)
+#  include <time.h>
 #else
 #  include <fcntl.h>
 #  include <sys/stat.h>
@@ -96,6 +98,10 @@ inline FILETIME timespec_to_filetime(TimeSpec ts) {
   ft.dwHighDateTime = li.HighPart;
   return ft;
 }
+
+#elif defined(__nocturne__)
+// Nocturne's entries carry their times in struct n_entry (file_descriptor.h).
+using TimeSpec = struct timespec;
 
 #else
 using TimeSpec = struct timespec;
@@ -273,7 +279,9 @@ using fs_time = time_util<file_time_type, int64_t, TimeSpec>;
 using fs_time = time_util<file_time_type, time_t, TimeSpec>;
 #endif
 
-#if defined(__APPLE__)
+#if defined(__nocturne__)
+// No StatT: nothing to extract, and Nocturne has no call that sets times.
+#elif defined(__APPLE__)
 inline TimeSpec extract_mtime(StatT const& st) { return st.st_mtimespec; }
 inline TimeSpec extract_atime(StatT const& st) { return st.st_atimespec; }
 #elif defined(__MVS__)
@@ -299,7 +307,7 @@ inline TimeSpec extract_mtime(StatT const& st) { return st.st_mtim; }
 inline TimeSpec extract_atime(StatT const& st) { return st.st_atim; }
 #endif
 
-#if _LIBCPP_HAS_FILESYSTEM
+#if _LIBCPP_HAS_FILESYSTEM && !defined(__nocturne__)
 
 #  if !defined(_LIBCPP_WIN32API)
 inline bool posix_utimes(const path& p, std::array<TimeSpec, 2> const& TS, error_code& ec) {
@@ -342,7 +350,7 @@ inline file_time_type __extract_last_write_time(const path& p, const StatT& st, 
   return fs_time::convert_from_timespec(ts);
 }
 
-#endif // _LIBCPP_HAS_FILESYSTEM
+#endif // _LIBCPP_HAS_FILESYSTEM && !__nocturne__
 
 } // namespace detail
 

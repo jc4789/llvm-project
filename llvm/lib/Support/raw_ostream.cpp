@@ -28,10 +28,22 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
+
+#if defined(__nocturne__)
+#include "Nocturne/Nocturne.h"
+#include "llvm/Support/Signals.h"
+// An app's input, output and log are the streams its launcher named, at the
+// handle numbers the C library reports (sys::fs::getStdinHandle and the
+// others), not the first three numbers.
+#define STDIN_FILENO sys::fs::getStdinHandle()
+#define STDOUT_FILENO sys::fs::getStdoutHandle()
+#define STDERR_FILENO sys::fs::getStderrHandle()
+#else
 #include <sys/stat.h>
 
 // <fcntl.h> may provide O_BINARY.
 # include <fcntl.h>
+#endif
 
 #if defined(HAVE_UNISTD_H)
 # include <unistd.h>
@@ -612,7 +624,13 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
   // maintain this invariant. Many features have been added to LLVM and clang
   // (-fdump-record-layouts, optimization remarks, etc) that print to stdout, so
   // users must simply be aware that mixed output and remarks is a possibility.
+#if defined(__nocturne__)
+  // The standard streams are at numbers the C library reports: compare with
+  // each of them.
+  if (FD == STDIN_FILENO || FD == STDOUT_FILENO || FD == STDERR_FILENO)
+#else
   if (FD <= STDERR_FILENO)
+#endif
     ShouldClose = false;
 
 #ifdef _WIN32
@@ -622,7 +640,11 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
 #endif
 
   // Get the starting position.
+#if defined(__nocturne__)
+  int64_t loc = sys::nocturne::position(FD);
+#else
   off_t loc = ::lseek(FD, 0, SEEK_CUR);
+#endif
   sys::fs::file_status Status;
   std::error_code EC = status(FD, Status);
   IsRegularFile = Status.type() == sys::fs::file_type::regular_file;
@@ -630,7 +652,7 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
   // MSVCRT's _lseek(SEEK_CUR) doesn't return -1 for pipes.
   SupportsSeeking = !EC && IsRegularFile;
 #else
-  SupportsSeeking = !EC && loc != (off_t)-1;
+  SupportsSeeking = !EC && loc != -1;
 #endif
   if (!SupportsSeeking)
     pos = 0;
@@ -729,6 +751,14 @@ void raw_fd_ostream::write_impl(const char *Ptr, size_t Size) {
       return;
 #endif
 
+#if defined(__nocturne__)
+  if (std::error_code EC = sys::nocturne::write(FD, StringRef(Ptr, Size))) {
+    // No one reads the channel any more.
+    if (EC == std::errc::broken_pipe)
+      llvm::sys::CallOneShotPipeSignalHandler();
+    error_detected(EC);
+  }
+#else
   // The maximum write size is limited to INT32_MAX. A write
   // greater than SSIZE_MAX is implementation-defined in POSIX,
   // and Windows _write requires 32 bit input.
@@ -780,6 +810,7 @@ void raw_fd_ostream::write_impl(const char *Ptr, size_t Size) {
     Ptr += ret;
     Size -= ret;
   } while (Size > 0);
+#endif
 }
 
 void raw_fd_ostream::close() {
@@ -796,6 +827,12 @@ uint64_t raw_fd_ostream::seek(uint64_t off) {
   flush();
 #ifdef _WIN32
   pos = ::_lseeki64(FD, off, SEEK_SET);
+#elif defined(__nocturne__)
+  if (std::error_code EC = sys::nocturne::setPosition(FD, off)) {
+    error_detected(EC);
+    return pos = (uint64_t)-1;
+  }
+  pos = off;
 #else
   pos = ::lseek(FD, off, SEEK_SET);
 #endif
@@ -826,6 +863,11 @@ size_t raw_fd_ostream::preferred_buffer_size() const {
   // The buffer size on z/OS is defined with macro BUFSIZ, which can be
   // retrieved by invoking function raw_ostream::preferred_buffer_size().
   return raw_ostream::preferred_buffer_size();
+#elif defined(__nocturne__)
+  // A terminal shows output as it comes, as on other systems. Every write is
+  // a call into the system, so documents and channels take large ones.
+  assert(FD >= 0 && "File not yet open!");
+  return is_displayed() ? 0 : 64 * 1024;
 #else
   assert(FD >= 0 && "File not yet open!");
   struct stat statbuf;
@@ -925,7 +967,17 @@ raw_fd_stream::raw_fd_stream(int fd, bool shouldClose)
 
 ssize_t raw_fd_stream::read(char *Ptr, size_t Size) {
   assert(get_fd() >= 0 && "File already closed.");
+#if defined(__nocturne__)
+  Expected<size_t> Read =
+      sys::fs::readNativeFile(get_fd(), MutableArrayRef(Ptr, Size));
+  if (!Read) {
+    error_detected(errorToErrorCode(Read.takeError()));
+    return -1;
+  }
+  ssize_t Ret = *Read;
+#else
   ssize_t Ret = ::read(get_fd(), (void *)Ptr, Size);
+#endif
   if (Ret >= 0)
     inc_pos(Ret);
   else

@@ -103,3 +103,6 @@ void sys::printArg(raw_ostream &OS, StringRef Arg, bool Quote) {
 #ifdef _WIN32
 #include "Windows/Program.inc"
 #endif
+#if defined(__nocturne__)
+#include "Nocturne/Program.inc"
+#endif

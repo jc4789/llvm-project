@@ -140,6 +140,10 @@ Globals &getGlobals() {
 
 #include "Windows/DynamicLibrary.inc"
 
+#elif defined(__nocturne__)
+
+#include "Nocturne/DynamicLibrary.inc"
+
 #else
 
 #include "Unix/DynamicLibrary.inc"

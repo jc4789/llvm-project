@@ -10,6 +10,7 @@
 #include "llvm/Config/llvm-config.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/ExitCodes.h"
+#include "llvm/Support/Process.h"
 #include "llvm/Support/Signals.h"
 #include "llvm/Support/thread.h"
 #include <cassert>
@@ -335,7 +336,15 @@ static void uninstallExceptionOrSignalHandlers() {
   }
 }
 
-#else // !_WIN32
+#elif defined(__nocturne__)
+
+// Nocturne has no signals: a fault ends the app, and the system reports where.
+// Only HandleExit, which jumps back to RunSafely, is recovered from.
+static void installExceptionOrSignalHandlers(bool) {}
+
+static void uninstallExceptionOrSignalHandlers() {}
+
+#else // !_WIN32 && !__nocturne__
 
 // Generic POSIX implementation.
 //
@@ -422,7 +431,7 @@ static void uninstallExceptionOrSignalHandlers() {
     sigaction(Signals[i], &PrevActions[i], nullptr);
 }
 
-#endif // !_WIN32
+#endif // !_WIN32 && !__nocturne__
 
 bool CrashRecoveryContext::RunSafely(function_ref<void()> Fn) {
   // If crash recovery is disabled, do nothing.
@@ -483,6 +492,9 @@ bool CrashRecoveryContext::throwIfCrash(int RetCode) {
     return false;
 #if defined(_WIN32)
   ::RaiseException(RetCode, 0, 0, NULL);
+#elif defined(__nocturne__)
+  // End the app with the result it would have had.
+  sys::Process::Exit(RetCode, /*NoCleanup=*/true);
 #else
   llvm::sys::unregisterHandlers();
   raise(RetCode - 128);

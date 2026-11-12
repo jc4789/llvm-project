@@ -15,6 +15,8 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+#elif defined(__nocturne__)
+#include <threads.h>
 #elif !defined(_LIBUNWIND_HAS_NO_THREADS)
 #include <pthread.h>
 #if defined(__ELF__) && defined(_LIBUNWIND_LINK_PTHREAD_LIB)
@@ -57,6 +59,21 @@ public:
 
 private:
   SRWLOCK _lock = SRWLOCK_INIT;
+};
+
+#elif defined(__nocturne__)
+
+// Nocturne's C11 mutex, which a zeroed mtx_t is (as for libc++'s std::mutex).
+// Readers take it alone too: what it guards is only looked at for a moment.
+class _LIBUNWIND_HIDDEN RWMutex {
+public:
+  bool lock_shared() { return lock(); }
+  bool unlock_shared() { return unlock(); }
+  bool lock() { return mtx_lock(&_lock) == thrd_success; }
+  bool unlock() { return mtx_unlock(&_lock) == thrd_success; }
+
+private:
+  mtx_t _lock = {};
 };
 
 #elif !defined(LIBUNWIND_USE_WEAK_PTHREAD)

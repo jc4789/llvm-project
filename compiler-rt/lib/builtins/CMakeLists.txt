@@ -274,7 +274,9 @@ option(COMPILER_RT_EXCLUDE_LIBC_PROVIDED_ARM_AEABI_BUILTINS
   "Skip the standard C library provided arm aeabi builtins from compiler-rt)"
   Off)
 
-if(NOT FUCHSIA AND NOT COMPILER_RT_BAREMETAL_BUILD AND NOT COMPILER_RT_GPU_BUILD)
+# Nocturne has native thread-local storage, no executable stacks and no caller
+# of the old __eprintf.
+if(NOT FUCHSIA AND NOT NOCTURNE AND NOT COMPILER_RT_BAREMETAL_BUILD AND NOT COMPILER_RT_GPU_BUILD)
   set(GENERIC_SOURCES
     ${GENERIC_SOURCES}
     emutls.c
@@ -310,7 +312,8 @@ if(APPLE)
   )
 endif()
 
-if (HAVE_UNWIND_H)
+# Nothing on Nocturne unwinds the stack, so it has no use for a personality.
+if (HAVE_UNWIND_H AND NOT NOCTURNE)
   set(GENERIC_SOURCES
     ${GENERIC_SOURCES}
     gcc_personality_v0.c

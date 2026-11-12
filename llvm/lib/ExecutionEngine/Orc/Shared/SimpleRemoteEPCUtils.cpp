@@ -15,12 +15,14 @@
 #include "llvm/Config/llvm-config.h" // for LLVM_ENABLE_THREADS
 #include "llvm/Support/Endian.h"
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if defined(__nocturne__)
+#include <errno.h>
+#elif !defined(_MSC_VER) && !defined(__MINGW32__)
 #include <unistd.h>
 #else
 #include <io.h>
 #endif
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__nocturne__)
 #include <sys/socket.h>
 #endif
 
@@ -52,7 +54,12 @@ SimpleRemoteEPCTransport::~SimpleRemoteEPCTransport() = default;
 Expected<std::unique_ptr<FDSimpleRemoteEPCTransport>>
 FDSimpleRemoteEPCTransport::Create(SimpleRemoteEPCTransportClient &C, int InFD,
                                    int OutFD) {
-#if LLVM_ENABLE_THREADS
+#if defined(__nocturne__)
+  // A Nocturne program has no file descriptors to carry the messages.
+  return make_error<StringError>("FD-based SimpleRemoteEPC transport needs "
+                                 "file descriptors, which Nocturne has none of",
+                                 inconvertibleErrorCode());
+#elif LLVM_ENABLE_THREADS
   if (InFD == -1)
     return make_error<StringError>("Invalid input file descriptor " +
                                        Twine(InFD),
@@ -111,6 +118,20 @@ Error FDSimpleRemoteEPCTransport::sendMessage(SimpleRemoteEPCOpcode OpC,
   return Error::success();
 }
 
+#if defined(__nocturne__)
+// Create refuses on Nocturne, so no transport exists for these to serve.
+void FDSimpleRemoteEPCTransport::disconnect() { Disconnected = true; }
+
+Error FDSimpleRemoteEPCTransport::readBytes(char *Dst, size_t Size,
+                                            bool *IsEOF) {
+  return make_error<StringError>("Nocturne has no file descriptors",
+                                 inconvertibleErrorCode());
+}
+
+int FDSimpleRemoteEPCTransport::writeBytes(const char *Src, size_t Size) {
+  return ENOSYS;
+}
+#else
 void FDSimpleRemoteEPCTransport::disconnect() {
   if (Disconnected)
     return; // Return if already disconnected.
@@ -196,6 +217,7 @@ int FDSimpleRemoteEPCTransport::writeBytes(const char *Src, size_t Size) {
   }
   return 0;
 }
+#endif // __nocturne__
 
 void FDSimpleRemoteEPCTransport::listenLoop() {
   Error Err = Error::success();

@@ -124,3 +124,6 @@ bool Process::AreCoreFilesPrevented() { return coreFilesPrevented; }
 #ifdef _WIN32
 #include "Windows/Process.inc"
 #endif
+#if defined(__nocturne__)
+#include "Nocturne/Process.inc"
+#endif

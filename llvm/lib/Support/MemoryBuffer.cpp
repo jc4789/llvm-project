@@ -28,13 +28,7 @@
 #include <cassert>
 #include <cstring>
 #include <new>
-#include <sys/types.h>
 #include <system_error>
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
-#include <unistd.h>
-#else
-#include <io.h>
-#endif
 
 using namespace llvm;
 
@@ -368,7 +362,7 @@ WritableMemoryBuffer::getNewMemBuffer(size_t Size, const Twine &BufferName) {
 static bool shouldUseMmap(sys::fs::file_t FD,
                           size_t FileSize,
                           size_t MapSize,
-                          off_t Offset,
+                          uint64_t Offset,
                           bool RequiresNullTerminator,
                           int PageSize,
                           bool IsVolatile) {

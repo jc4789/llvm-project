@@ -34,7 +34,7 @@ typedef PVOID HANDLE;
 
 namespace llvm {
 
-#if defined(LLVM_ON_UNIX) || defined(_WIN32)
+#if defined(LLVM_ON_UNIX) || defined(_WIN32) || defined(__nocturne__)
 
 /// LLVM thread following std::thread interface with added constructor to
 /// specify stack size.
@@ -73,6 +73,15 @@ public:
   static unsigned __stdcall ThreadProxy(void *Ptr) {
     GenericThreadProxy<CalleeTuple>(Ptr);
     return 0;
+  }
+#elif defined(__nocturne__)
+  // A native thread is named by the id thread_create gave it, never 0.
+  using native_handle_type = int;
+  using id = int;
+  using start_routine_type = void (*)(void *);
+
+  template <typename CalleeTuple> static void ThreadProxy(void *Ptr) {
+    GenericThreadProxy<CalleeTuple>(Ptr);
   }
 #endif
 
@@ -161,7 +170,7 @@ namespace this_thread {
 inline thread::id get_id() { return llvm_thread_get_current_id_impl(); }
 } // namespace this_thread
 
-#else // !LLVM_ON_UNIX && !_WIN32
+#else // !LLVM_ON_UNIX && !_WIN32 && !__nocturne__
 
 /// std::thread backed implementation of llvm::thread interface that ignores the
 /// stack size request.
@@ -214,7 +223,7 @@ namespace this_thread {
 inline thread::id get_id() { return std::this_thread::get_id(); }
 } // namespace this_thread
 
-#endif // LLVM_ON_UNIX || _WIN32
+#endif // LLVM_ON_UNIX || _WIN32 || __nocturne__
 
 } // namespace llvm
 

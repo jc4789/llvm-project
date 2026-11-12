@@ -75,6 +75,9 @@ void lld::unlinkAsync(StringRef path) {
       sys::fs::remove(tmpName);
   }
   sys::fs::remove(path);
+#elif defined(__nocturne__)
+  // The output replaces the document when it is saved whole, so the document
+  // is left as it is: removing it would only leave its name without one.
 #else
   if (parallel::strategy.ThreadsRequested == 1)
     return;

@@ -38,8 +38,9 @@
 #ifndef LLVM_SUPPORT_REGEX_IMPL_H
 #define LLVM_SUPPORT_REGEX_IMPL_H
 
-#include <sys/types.h>
-typedef off_t llvm_regoff_t;
+#include <stddef.h>
+/* An offset into the string matched. */
+typedef ptrdiff_t llvm_regoff_t;
 typedef struct {
   llvm_regoff_t rm_so;		/* start of match */
   llvm_regoff_t rm_eo;		/* end of match */

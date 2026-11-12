@@ -17,7 +17,11 @@
 
 #include <ctime>
 #include <memory>
+#ifdef __nocturne__
+#include "llvm/Support/DataTypes.h" // off_t
+#else
 #include <sys/types.h>
+#endif
 #include <system_error>
 
 namespace llvm {

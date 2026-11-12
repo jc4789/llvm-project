@@ -57,6 +57,14 @@
 #    define _LIBCPP_HAS_OPEN_WITH_WCHAR 0
 #  endif // defined(_WIN32)
 
+// Paths written with drive letters: '\' and '/' both separate names, '\' is
+// preferred, and a path may begin with a drive as its root name ("C:").
+#  if defined(_LIBCPP_WIN32API) || defined(__nocturne__)
+#    define _LIBCPP_HAS_DRIVE_LETTER_PATHS 1
+#  else
+#    define _LIBCPP_HAS_DRIVE_LETTER_PATHS 0
+#  endif
+
 #  if defined(_AIX) && !defined(__64BIT__)
 // The size of wchar is 2 byte on 32-bit mode on AIX.
 #    define _LIBCPP_SHORT_WCHAR 1
@@ -93,6 +101,12 @@
 //      Use rand_s(), for use on Windows.
 //      When this option is used, the token passed to `std::random_device`'s
 //      constructor *must* be "/dev/urandom" -- anything else is an error.
+//
+// _LIBCPP_USING_NOCTURNE_RANDOM
+//      Use Nocturne's n_random() system call, which fills a buffer from the
+//      kernel's entropy pool; it fails only for memory the caller cannot write.
+//      When this option is used, the token passed to `std::random_device`'s
+//      constructor *must* be "/dev/urandom" -- anything else is an error.
 #  if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) ||                     \
       defined(__DragonFly__)
 #    define _LIBCPP_USING_ARC4_RANDOM
@@ -100,6 +114,8 @@
 #    define _LIBCPP_USING_GETENTROPY
 #  elif defined(__Fuchsia__)
 #    define _LIBCPP_USING_FUCHSIA_CPRNG
+#  elif defined(__nocturne__)
+#    define _LIBCPP_USING_NOCTURNE_RANDOM
 #  elif defined(_LIBCPP_WIN32API)
 #    define _LIBCPP_USING_WIN32_RANDOM
 #  else
@@ -227,6 +243,9 @@ typedef __char32_t char32_t;
 // TODO(44575): Switch to C11 thread API when possible.
 #      undef _LIBCPP_HAS_THREAD_API_PTHREAD
 #      define _LIBCPP_HAS_THREAD_API_PTHREAD 1
+#    elif defined(__nocturne__)
+#      undef _LIBCPP_HAS_THREAD_API_C11
+#      define _LIBCPP_HAS_THREAD_API_C11 1
 #    elif defined(_LIBCPP_WIN32API)
 #      undef _LIBCPP_HAS_THREAD_API_WIN32
 #      define _LIBCPP_HAS_THREAD_API_WIN32 1
@@ -265,7 +284,9 @@ typedef __char32_t char32_t;
 
 // The glibc and Bionic implementation of pthreads implements
 // pthread_mutex_destroy as nop for regular mutexes. Additionally, Win32
-// mutexes have no destroy mechanism.
+// mutexes have no destroy mechanism, and neither have Nocturne's C11 mutexes
+// and condition variables: they hold no resources, only words that threads
+// wait on by address.
 //
 // This optimization can't be performed on Apple platforms, where
 // pthread_mutex_destroy can allow the kernel to release resources.
@@ -275,7 +296,7 @@ typedef __char32_t char32_t;
 //               respective stakeholders.
 // clang-format off
 #  if (_LIBCPP_HAS_THREAD_API_PTHREAD && defined(__GLIBC__)) ||                                                        \
-      (_LIBCPP_HAS_THREAD_API_C11 && defined(__Fuchsia__)) ||                                                          \
+      (_LIBCPP_HAS_THREAD_API_C11 && (defined(__Fuchsia__) || defined(__nocturne__))) ||                               \
        _LIBCPP_HAS_THREAD_API_WIN32
 // clang-format on
 #    define _LIBCPP_HAS_TRIVIAL_MUTEX_DESTRUCTION 1
@@ -291,14 +312,14 @@ typedef __char32_t char32_t;
 //
 // TODO(EricWF): This is potentially true for some pthread implementations
 // as well.
-#  if (_LIBCPP_HAS_THREAD_API_C11 && defined(__Fuchsia__)) || _LIBCPP_HAS_THREAD_API_WIN32
+#  if (_LIBCPP_HAS_THREAD_API_C11 && (defined(__Fuchsia__) || defined(__nocturne__))) || _LIBCPP_HAS_THREAD_API_WIN32
 #    define _LIBCPP_HAS_TRIVIAL_CONDVAR_DESTRUCTION 1
 #  else
 #    define _LIBCPP_HAS_TRIVIAL_CONDVAR_DESTRUCTION 0
 #  endif
 
 #  if defined(__BIONIC__) || defined(__NuttX__) || defined(__Fuchsia__) || defined(__wasi__) ||                        \
-      _LIBCPP_HAS_MUSL_LIBC || defined(__OpenBSD__) || _LIBCPP_LIBC_LLVM_LIBC
+      _LIBCPP_HAS_MUSL_LIBC || defined(__OpenBSD__) || _LIBCPP_LIBC_LLVM_LIBC || defined(__nocturne__)
 #    define _LIBCPP_PROVIDES_DEFAULT_RUNE_TABLE
 #  endif
 

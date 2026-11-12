@@ -34,6 +34,9 @@
 #ifdef _WIN32
 #include "Windows/Host.inc"
 #endif
+#ifdef __nocturne__
+#include "Nocturne/Host.inc"
+#endif
 #ifdef _MSC_VER
 #include <intrin.h>
 #endif

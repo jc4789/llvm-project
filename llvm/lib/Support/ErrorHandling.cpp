@@ -38,6 +38,9 @@
 # include <io.h>
 # include <fcntl.h>
 #endif
+#if defined(__nocturne__)
+#include <cstdio>
+#endif
 
 using namespace llvm;
 
@@ -64,6 +67,12 @@ static std::mutex BadAllocErrorHandlerMutex;
 #endif
 
 static bool write_retry(int fd, const char *buf, size_t count) {
+#if defined(__nocturne__)
+  // The C library's errors are unbuffered: they are written without memory
+  // to allocate, as running out of it is reported here.
+  assert(fd == 2 && "only errors are written here");
+  return fwrite(buf, 1, count, stderr) == count;
+#else
   while (count > 0) {
     ssize_t written = sys::RetryAfterSignal(-1, ::write, fd, buf, count);
     if (written <= 0)
@@ -72,6 +81,7 @@ static bool write_retry(int fd, const char *buf, size_t count) {
     count -= written;
   }
   return true;
+#endif
 }
 
 void llvm::install_fatal_error_handler(fatal_error_handler_t handler,

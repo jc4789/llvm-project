@@ -386,7 +386,19 @@ int main(int argc, char **argv) {
   StringRef SharedExt, SharedVersionedExt, SharedDir, SharedPrefix, StaticExt,
       StaticPrefix, StaticDir = "lib";
   std::string DirSep = "/";
-  const Triple HostTriple(Triple::normalize(LLVM_HOST_TRIPLE));
+  // パスを '\' で書く host（Windows の MSVC の環境、Nocturne）には、場所もその形で答える。
+  auto UseBackslashes = [&] {
+    DirSep = "\\";
+    llvm::replace(ActiveObjRoot, '/', '\\');
+    llvm::replace(ActivePrefix, '/', '\\');
+    llvm::replace(ActiveBinDir, '/', '\\');
+    llvm::replace(ActiveLibDir, '/', '\\');
+    llvm::replace(ActiveCMakeDir, '/', '\\');
+    llvm::replace(ActiveIncludeDir, '/', '\\');
+    for (auto &Include : ActiveIncludeOptions)
+      llvm::replace(Include, '/', '\\');
+  };
+  const Triple HostTriple(Triple::normalize(LLVM_CONFIG_HOST_TRIPLE));
   if (HostTriple.isOSWindows()) {
     SharedExt = "dll";
     SharedVersionedExt = LLVM_DYLIB_VERSION ".dll";
@@ -396,15 +408,7 @@ int main(int argc, char **argv) {
       StaticPrefix = "lib";
     } else {
       StaticExt = "lib";
-      DirSep = "\\";
-      llvm::replace(ActiveObjRoot, '/', '\\');
-      llvm::replace(ActivePrefix, '/', '\\');
-      llvm::replace(ActiveBinDir, '/', '\\');
-      llvm::replace(ActiveLibDir, '/', '\\');
-      llvm::replace(ActiveCMakeDir, '/', '\\');
-      llvm::replace(ActiveIncludeDir, '/', '\\');
-      for (auto &Include : ActiveIncludeOptions)
-        llvm::replace(Include, '/', '\\');
+      UseBackslashes();
     }
     SharedDir = ActiveBinDir;
     StaticDir = ActiveLibDir;
@@ -414,6 +418,15 @@ int main(int argc, char **argv) {
     StaticExt = "a";
     StaticDir = SharedDir = ActiveLibDir;
     StaticPrefix = SharedPrefix = "lib";
+  } else if (HostTriple.isOSNocturne()) {
+    // 静的なライブラリーは unix と同じ名。共有のライブラリーは "lib" の無い名で ".library" で終わる像
+    // （LLVM は作らない）。
+    UseBackslashes();
+    SharedExt = "library";
+    SharedVersionedExt = LLVM_DYLIB_VERSION ".library";
+    StaticExt = "a";
+    StaticDir = SharedDir = ActiveLibDir;
+    StaticPrefix = "lib";
   } else {
     // default to the unix values:
     SharedExt = "so";
@@ -455,25 +468,16 @@ int main(int argc, char **argv) {
   /// extension. Returns true if Lib is in a recognized format.
   auto GetComponentLibraryNameSlice = [&](const StringRef &Lib,
                                           StringRef &Out) {
-    if (Lib.starts_with(StaticPrefix) || Lib.starts_with(SharedPrefix)) {
-      unsigned FromEnd;
-      if (Lib.ends_with(StaticExt))
-        FromEnd = StaticExt.size() + 1;
-      else if (Lib.ends_with(SharedExt))
-        FromEnd = SharedExt.size() + 1;
-      else
-        FromEnd = 0;
-
-      if (FromEnd != 0) {
-        unsigned FromStart = Lib.starts_with(SharedPrefix)
-                                 ? SharedPrefix.size()
-                                 : StaticPrefix.size();
-        Out = Lib.slice(FromStart, Lib.size() - FromEnd);
-        return true;
-      }
-    }
-
-    return false;
+    // ファイルの名は prefix + 名 + "." + 拡張子。拡張子（点を含む）で静的か共有かを決め、その prefix を外す。
+    // 共有の prefix が空の host（Nocturne）でも、部品の名そのものはファイルの名と見なさない。
+    auto Slice = [&](StringRef Prefix, StringRef Ext) {
+      std::string Suffix = ("." + Ext).str();
+      if (!Lib.starts_with(Prefix) || !Lib.ends_with(Suffix))
+        return false;
+      Out = Lib.slice(Prefix.size(), Lib.size() - Suffix.size());
+      return true;
+    };
+    return Slice(StaticPrefix, StaticExt) || Slice(SharedPrefix, SharedExt);
   };
   /// Maps Unixizms to the host platform.
   auto GetComponentLibraryFileName = [&](const StringRef &Lib,
@@ -601,7 +605,7 @@ int main(int argc, char **argv) {
       } else if (Arg == "--targets-built") {
         OS << LLVM_TARGETS_BUILT << '\n';
       } else if (Arg == "--host-target") {
-        OS << Triple::normalize(LLVM_DEFAULT_TARGET_TRIPLE) << '\n';
+        OS << Triple::normalize(LLVM_CONFIG_DEFAULT_TARGET_TRIPLE) << '\n';
       } else if (Arg == "--build-mode") {
         OS << build_mode << '\n';
       } else if (Arg == "--assertion-mode") {

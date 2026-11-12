@@ -51,7 +51,7 @@ concept __atomic_waitable = requires(const _Tp __t, memory_order __order) {
 
 #  ifdef __linux__
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY) _APPLY(4)
-#  elif defined(__APPLE__)
+#  elif defined(__APPLE__) || defined(__nocturne__)
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY)                                                                 \
       _APPLY(4)                                                                                                        \
       _APPLY(8)

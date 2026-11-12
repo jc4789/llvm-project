@@ -40,7 +40,15 @@
 #endif
 
 /* Note that <inttypes.h> includes <stdint.h>, if this is a C99 system. */
+#ifdef __nocturne__
+/* Nocturne's C library has no <sys/types.h>: LLVM's ssize_t and off_t (a
+   position in a file) are its own. */
+#include <stddef.h>
+typedef ptrdiff_t ssize_t;
+typedef int64_t off_t;
+#else
 #include <sys/types.h>
+#endif
 
 #ifdef _AIX
 // GCC is strict about defining large constants: they must have LL modifier.

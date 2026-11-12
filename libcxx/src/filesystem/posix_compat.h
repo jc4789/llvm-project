@@ -37,7 +37,7 @@
 #  include <io.h>
 #  include <windows.h>
 #  include <winioctl.h>
-#else
+#elif !defined(__nocturne__)
 #  include <fcntl.h>
 #  include <sys/stat.h>
 #  include <sys/statvfs.h>
@@ -452,6 +452,10 @@ inline SSizeT readlink(const wchar_t* path, wchar_t* ret_buf, size_t bufsize) {
   memcpy(ret_buf, &symlink.PathBuffer[name_offset / sizeof(wchar_t)], name_length);
   return name_length / sizeof(wchar_t);
 }
+
+#elif defined(__nocturne__)
+// Nocturne is not POSIX-like: the filesystem library calls its native API
+// (file_descriptor.h, operations.cpp) instead of helpers here.
 
 #else
 inline int symlink_file(const char* oldname, const char* newname) { return ::symlink(oldname, newname); }

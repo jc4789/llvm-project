@@ -549,6 +549,7 @@ set(files
   __locale_dir/support/llvm_libc.h
   __locale_dir/support/netbsd.h
   __locale_dir/support/newlib.h
+  __locale_dir/support/nocturne.h
   __locale_dir/support/no_locale/characters.h
   __locale_dir/support/no_locale/conversions.h
   __locale_dir/support/no_locale/formatting.h

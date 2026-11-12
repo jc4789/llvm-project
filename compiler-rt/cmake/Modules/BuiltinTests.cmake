@@ -41,8 +41,6 @@ function(try_compile_only output)
   endif()
   set(SIMPLE_C ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/src.c)
   file(WRITE ${SIMPLE_C} "${ARG_SOURCE}\n")
-  string(REGEX MATCHALL "<[A-Za-z0-9_]*>" substitutions
-         ${CMAKE_C_COMPILE_OBJECT})
 
   set(TRY_COMPILE_FLAGS "${ARG_FLAGS}")
   if(CMAKE_C_COMPILER_ID MATCHES Clang AND CMAKE_C_COMPILER_TARGET)
@@ -50,35 +48,27 @@ function(try_compile_only output)
   endif()
 
   string(REPLACE ";" " " extra_flags "${TRY_COMPILE_FLAGS}")
+  separate_arguments(flags NATIVE_COMMAND "${CMAKE_C_FLAGS} ${extra_flags}")
 
-  set(test_compile_command "${CMAKE_C_COMPILE_OBJECT}")
-  foreach(substitution ${substitutions})
-    if(substitution STREQUAL "<CMAKE_C_COMPILER>")
-      string(REPLACE "<CMAKE_C_COMPILER>"
-             "${CMAKE_C_COMPILER}" test_compile_command ${test_compile_command})
-    elseif(substitution STREQUAL "<OBJECT>")
-      string(REPLACE "<OBJECT>"
-             "${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/test.o"
-             test_compile_command ${test_compile_command})
-    elseif(substitution STREQUAL "<SOURCE>")
-      string(REPLACE "<SOURCE>" "${SIMPLE_C}" test_compile_command
-             ${test_compile_command})
-    elseif(substitution STREQUAL "<FLAGS>")
-      string(REPLACE "<FLAGS>" "${CMAKE_C_FLAGS} ${extra_flags}"
-             test_compile_command ${test_compile_command})
-    else()
-      string(REPLACE "${substitution}" "" test_compile_command
-             ${test_compile_command})
+  # The rule is split into its arguments before the placeholders are replaced,
+  # so a path with spaces in it (the compiler's, the build directory's) stays
+  # one argument. Splitting also removes the rule's quotes, which the compiler
+  # does not expect (see discussion on D62063).
+  separate_arguments(rule NATIVE_COMMAND "${CMAKE_C_COMPILE_OBJECT}")
+  set(test_compile_command)
+  foreach(arg ${rule})
+    if(arg STREQUAL "<FLAGS>")
+      list(APPEND test_compile_command ${flags})
+      continue()
+    endif()
+    string(REPLACE "<CMAKE_C_COMPILER>" "${CMAKE_C_COMPILER}" arg "${arg}")
+    string(REPLACE "<OBJECT>" "${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/test.o" arg "${arg}")
+    string(REPLACE "<SOURCE>" "${SIMPLE_C}" arg "${arg}")
+    string(REGEX REPLACE "<[A-Za-z0-9_]*>" "" arg "${arg}")
+    if(NOT arg STREQUAL "")
+      list(APPEND test_compile_command "${arg}")
     endif()
   endforeach()
-
-  # Strip quotes from the compile command, as the compiler is not expecting
-  # quoted arguments (see discussion on D62063 for when this can come up). If
-  # the quotes were there for arguments with spaces in them, the quotes were
-  # not going to help since the string gets split on spaces below.
-  string(REPLACE "\"" "" test_compile_command "${test_compile_command}")
-
-  string(REPLACE " " ";" test_compile_command "${test_compile_command}")
 
   execute_process(
     COMMAND ${test_compile_command}

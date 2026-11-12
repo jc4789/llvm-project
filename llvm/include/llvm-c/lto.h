@@ -24,7 +24,11 @@
 #else
 #include <stddef.h>
 #endif
+#ifdef __nocturne__
+#include "llvm-c/DataTypes.h" /* off_t */
+#else
 #include <sys/types.h>
+#endif
 
 #ifndef __cplusplus
 #if !defined(_MSC_VER)

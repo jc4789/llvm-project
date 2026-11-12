@@ -80,7 +80,7 @@ struct __can_convert_char<char32_t> {
 
 template <class _ECharT, __enable_if_t<__can_convert_char<_ECharT>::value, int> = 0>
 _LIBCPP_HIDE_FROM_ABI bool __is_separator(_ECharT __e) {
-#  if defined(_LIBCPP_WIN32API)
+#  if _LIBCPP_HAS_DRIVE_LETTER_PATHS
   return __e == _ECharT('/') || __e == _ECharT('\\');
 #  else
   return __e == _ECharT('/');
@@ -385,6 +385,9 @@ public:
 #  if defined(_LIBCPP_WIN32API)
   typedef wchar_t value_type;
   static constexpr value_type preferred_separator = L'\\';
+#  elif _LIBCPP_HAS_DRIVE_LETTER_PATHS
+  typedef char value_type;
+  static constexpr value_type preferred_separator = '\\';
 #  else
   typedef char value_type;
   static constexpr value_type preferred_separator = '/';
@@ -468,11 +471,11 @@ public:
 
 public:
   // appends
-#  if defined(_LIBCPP_WIN32API)
+#  if _LIBCPP_HAS_DRIVE_LETTER_PATHS
   _LIBCPP_HIDE_FROM_ABI path& operator/=(const path& __p) {
     auto __p_root_name      = __p.__root_name();
     auto __p_root_name_size = __p_root_name.size();
-    if (__p.is_absolute() || (!__p_root_name.empty() && __p_root_name != __string_view(root_name().__pn_))) {
+    if (__p.is_absolute() || (!__p_root_name.empty() && !__same_root_name(__p_root_name, __root_name()))) {
       __pn_ = __p.__pn_;
       return *this;
     }
@@ -602,8 +605,8 @@ public:
   _LIBCPP_HIDE_FROM_ABI void clear() noexcept { __pn_.clear(); }
 
   _LIBCPP_HIDE_FROM_ABI path& make_preferred() _LIBCPP_LIFETIMEBOUND {
-#  if defined(_LIBCPP_WIN32API)
-    std::replace(__pn_.begin(), __pn_.end(), L'/', L'\\');
+#  if _LIBCPP_HAS_DRIVE_LETTER_PATHS
+    std::replace(__pn_.begin(), __pn_.end(), value_type('/'), preferred_separator);
 #  endif
     return *this;
   }
@@ -753,20 +756,44 @@ public:
 #    endif // _LIBCPP_HAS_LOCALIZATION
 
   // generic format observers
+#    if _LIBCPP_HAS_DRIVE_LETTER_PATHS
+  // The generic format separates names with '/' only.
+  [[nodiscard]] _LIBCPP_HIDE_FROM_ABI std::string generic_string() const {
+    std::string __s = __pn_;
+    std::replace(__s.begin(), __s.end(), '\\', '/');
+    return __s;
+  }
+#      if _LIBCPP_HAS_CHAR8_T
+  [[nodiscard]] _LIBCPP_HIDE_FROM_ABI std::u8string generic_u8string() const {
+    std::u8string __s(__pn_.begin(), __pn_.end());
+    std::replace(__s.begin(), __s.end(), u8'\\', u8'/');
+    return __s;
+  }
+#      else
+  [[nodiscard]] _LIBCPP_HIDE_FROM_ABI std::string generic_u8string() const { return generic_string(); }
+#      endif
+#    else
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI std::string generic_string() const { return __pn_; }
-#    if _LIBCPP_HAS_CHAR8_T
+#      if _LIBCPP_HAS_CHAR8_T
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI std::u8string generic_u8string() const {
     return std::u8string(__pn_.begin(), __pn_.end());
   }
-#    else
+#      else
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI std::string generic_u8string() const { return __pn_; }
-#    endif
+#      endif
+#    endif // _LIBCPP_HAS_DRIVE_LETTER_PATHS
 
 #    if _LIBCPP_HAS_LOCALIZATION
   template <class _ECharT, class _Traits = char_traits<_ECharT>, class _Allocator = allocator<_ECharT> >
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI basic_string<_ECharT, _Traits, _Allocator>
   generic_string(const _Allocator& __a = _Allocator()) const {
+#      if _LIBCPP_HAS_DRIVE_LETTER_PATHS
+    basic_string<_ECharT, _Traits, _Allocator> __s = string<_ECharT, _Traits, _Allocator>(__a);
+    std::replace(__s.begin(), __s.end(), static_cast<_ECharT>('\\'), static_cast<_ECharT>('/'));
+    return __s;
+#      else
     return string<_ECharT, _Traits, _Allocator>(__a);
+#      endif
   }
 
 #      if _LIBCPP_HAS_WIDE_CHARACTERS
@@ -788,6 +815,17 @@ private:
   __string_view __stem() const;
   __string_view __extension() const;
 
+#  if _LIBCPP_HAS_DRIVE_LETTER_PATHS
+  // Nocturne's drive names compare without regard to case.
+  _LIBCPP_HIDE_FROM_ABI static bool __same_root_name(__string_view __a, __string_view __b) {
+#    if defined(__nocturne__)
+    return __a.size() == __b.size() && (__a.empty() || (__a[0] | 0x20) == (__b[0] | 0x20));
+#    else
+    return __a == __b;
+#    endif
+  }
+#  endif
+
 public:
   // compare
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI int compare(const path& __p) const noexcept { return __compare(__p.__pn_); }
@@ -799,7 +837,7 @@ public:
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI path root_name() const { return string_type(__root_name()); }
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI path root_directory() const { return string_type(__root_directory()); }
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI path root_path() const {
-#  if defined(_LIBCPP_WIN32API)
+#  if _LIBCPP_HAS_DRIVE_LETTER_PATHS
     return string_type(__root_path_raw());
 #  else
     return root_name().append(string_type(__root_directory()));

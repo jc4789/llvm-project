@@ -21,6 +21,9 @@
 #  define WIN32_LEAN_AND_MEAN
 #  define NOMINMAX
 #  include <windows.h>
+#elif defined(__nocturne__)
+#  include <nocturne.h>
+#  include <stdlib.h> // free
 #else
 #  include <dirent.h> // for DIR & friends
 #endif
@@ -100,6 +103,68 @@ private:
 
   HANDLE __stream_{INVALID_HANDLE_VALUE};
   WIN32_FIND_DATAW __data_;
+
+public:
+  path __root_;
+  directory_entry __entry_;
+};
+#elif defined(__nocturne__)
+// The folder's entries are taken all at once when the stream opens, each with
+// its kind, size and time, so the folder changing meanwhile (remove_all
+// removing them, say) does not disturb the iteration.
+class __dir_stream {
+public:
+  __dir_stream()                               = delete;
+  __dir_stream& operator=(const __dir_stream&) = delete;
+
+  __dir_stream(__dir_stream&& other) noexcept
+      : __entries_(other.__entries_),
+        __count_(other.__count_),
+        __next_(other.__next_),
+        __root_(std::move(other.__root_)),
+        __entry_(std::move(other.__entry_)) {
+    other.__entries_ = nullptr;
+  }
+
+  __dir_stream(const path& root, directory_options opts, error_code& ec) : __root_(root) {
+    n_result r = detail::with_complete_path(root, [&](const char* full) { return n_folder_entries(full, &__entries_); });
+    if (r < 0) {
+      __entries_ = nullptr;
+      ec         = detail::native_error(r);
+      if (bool(opts & directory_options::skip_permission_denied) && ec == errc::permission_denied)
+        ec.clear();
+      return;
+    }
+    __count_ = static_cast<size_t>(r);
+    advance(ec);
+  }
+
+  ~__dir_stream() noexcept { close(); }
+
+  bool good() const noexcept { return __entries_ != nullptr; }
+
+  bool advance(error_code&) {
+    if (__entries_ && __next_ < __count_) {
+      const n_entry& e = __entries_[__next_++];
+      __entry_.__assign_iter_entry(
+          __root_ / e.name,
+          directory_entry::__create_iter_cached_result(
+              detail::get_file_type(e), detail::get_file_size(e), detail::get_file_perm(e), detail::get_write_time(e)));
+      return true;
+    }
+    close();
+    return false;
+  }
+
+private:
+  void close() noexcept {
+    free(__entries_);
+    __entries_ = nullptr;
+  }
+
+  n_entry* __entries_ = nullptr;
+  size_t __count_     = 0;
+  size_t __next_      = 0;
 
 public:
   path __root_;

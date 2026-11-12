@@ -18,7 +18,7 @@
 #include "llvm/Support/Format.h"
 #include "llvm/Support/Process.h"
 #include "llvm/Support/Threading.h"
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__nocturne__)
 #include <unistd.h>
 #endif
 #ifdef __APPLE__
@@ -45,7 +45,15 @@ static uint64_t getTimestampMillis() {
 // This function only does one write (up to retry due to interrupts), and the
 // single write is blocking and atomic on POSIX systems.
 static bool writeLineToFD(int FD, const char *Data, size_t Size) {
-#ifndef _WIN32
+#if defined(__nocturne__)
+  // An unbuffered stream writes it as one, and Nocturne holds the document
+  // while it writes at its end: the line stays whole among other apps' lines.
+  llvm::raw_fd_ostream OS(FD, /*shouldClose=*/false, /*unbuffered=*/true);
+  OS.write(Data, Size);
+  bool Written = !OS.has_error();
+  OS.clear_error();
+  return Written;
+#elif !defined(_WIN32)
   ssize_t Written = llvm::sys::RetryAfterSignal(-1, write, FD, Data, Size);
   return Written >= 0 && (static_cast<size_t>(Written) == Size);
 #else
