@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1104,6 +1105,8 @@ object::Archive::Kind Archive::getDefaultKindForTriple(const Triple &T) {
     return object::Archive::K_COFF;
   if (T.isOSzOS())
     return object::Archive::K_ZOS;
+  if (T.isOSBinFormatNOS())
+    return object::Archive::K_NOS;
   return object::Archive::K_GNU;
 }
 

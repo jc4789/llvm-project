@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -22,6 +23,7 @@
 #include "ObjdumpOptID.h"
 #include "OffloadDump.h"
 #include "SourcePrinter.h"
+#include "NOSDump.h"
 #include "WasmDump.h"
 #include "XCOFFDump.h"
 #include "llvm/ADT/DenseMap.h"
@@ -57,6 +59,7 @@
 #include "llvm/Object/FaultMapParser.h"
 #include "llvm/Object/MachO.h"
 #include "llvm/Object/MachOUniversal.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/OffloadBinary.h"
 #include "llvm/Object/Wasm.h"
 #include "llvm/Option/Arg.h"
@@ -386,6 +389,8 @@ static Expected<std::unique_ptr<Dumper>> createDumper(const ObjectFile &Obj) {
     return createXCOFFDumper(*O);
   if (const auto *O = dyn_cast<DXContainerObjectFile>(&Obj))
     return createDXContainerDumper(*O);
+  if (isa<NOSObjectFileBase>(&Obj))
+    return std::make_unique<Dumper>(Obj);
 
   return createStringError(errc::invalid_argument,
                            "unsupported object file format");
@@ -553,6 +558,8 @@ static Error getRelocationValueString(const RelocationRef &Rel,
   if (auto *XCOFF = dyn_cast<XCOFFObjectFile>(Obj))
     return getXCOFFRelocationValueString(*XCOFF, Rel, SymbolDescription,
                                          Result);
+  if (auto *NOS = dyn_cast<NOSObjectFileBase>(Obj))
+    return getNOSRelocationValueString(NOS, Rel, Result);
   llvm_unreachable("unknown object file format");
 }
 
@@ -1957,6 +1964,11 @@ disassembleObject(ObjectFile &Obj, const ObjectFile &DbgObj,
       continue;
     }
 
+    // .NOS のセクションとファイルのシンボルは、コードの場所の名前ではない
+    if (isa<NOSObjectFileBase>(Obj) &&
+        (cantFail(Symbol.getFlags()) & SymbolRef::SF_FormatSpecific))
+      continue;
+
     if (MachO) {
       // __mh_(execute|dylib|dylinker|bundle|preload|object)_header are special
       // symbols that support MachO header introspection. They do not bind to
@@ -3312,6 +3324,9 @@ void Dumper::printSymbol(const SymbolRef &Symbol,
     outs() << '\t'
            << format(Fmt, static_cast<uint64_t>(
                               cast<WasmObjectFile>(O).getSymbolSize(Symbol)));
+  else if (const auto *NOS = dyn_cast<NOSObjectFileBase>(&O))
+    outs() << '\t'
+           << format(Fmt, NOS->getSymbolSize(Symbol.getRawDataRefImpl()));
 
   if (O.isELF()) {
     if (!SymbolVersions.empty()) {
@@ -3549,12 +3564,11 @@ static void checkForInvalidStartStopAddress(ObjectFile *Obj, uint64_t Start,
                   Obj->getFileName());
 }
 
-static void dumpObject(ObjectFile *O, const Archive *A = nullptr,
+static void dumpObject(ObjectFile *O, StringRef ArchiveName = "",
                        const Archive::Child *C = nullptr) {
   Expected<std::unique_ptr<Dumper>> DumperOrErr = createDumper(*O);
   if (!DumperOrErr) {
-    reportError(DumperOrErr.takeError(), O->getFileName(),
-                A ? A->getFileName() : "");
+    reportError(DumperOrErr.takeError(), O->getFileName(), ArchiveName);
     return;
   }
   Dumper &D = **DumperOrErr;
@@ -3562,8 +3576,8 @@ static void dumpObject(ObjectFile *O, const Archive *A = nullptr,
   // Avoid other output when using a raw option.
   if (!RawClangAST) {
     outs() << '\n';
-    if (A)
-      outs() << A->getFileName() << "(" << O->getFileName() << ")";
+    if (!ArchiveName.empty())
+      outs() << ArchiveName << "(" << O->getFileName() << ")";
     else
       outs() << O->getFileName();
     outs() << ":\tfile format " << O->getFileFormatName().lower() << "\n";
@@ -3576,7 +3590,6 @@ static void dumpObject(ObjectFile *O, const Archive *A = nullptr,
   // stateful functions like reportUniqueWarning.
 
   // Note: the order here matches GNU objdump for compatability.
-  StringRef ArchiveName = A ? A->getFileName() : "";
   if (ArchiveHeaders && !MachOOpt && C)
     printArchiveChild(ArchiveName, *C);
   if (FileHeaders)
@@ -3659,7 +3672,7 @@ static void dumpArchive(const Archive *A) {
       continue;
     }
     if (ObjectFile *O = dyn_cast<ObjectFile>(&*ChildOrErr.get()))
-      dumpObject(O, A, &C);
+      dumpObject(O, A->getFileName(), &C);
     else if (COFFImportFile *I = dyn_cast<COFFImportFile>(&*ChildOrErr.get()))
       dumpObject(I, A, &C);
     else
@@ -3668,6 +3681,31 @@ static void dumpArchive(const Archive *A) {
   }
   if (Err)
     reportError(std::move(Err), A->getFileName());
+}
+
+/// .NOS のアーカイブの、オブジェクトのメンバー（ツール用のデータは読まない）。
+static void dumpNOSArchive(const NOSArchive &A) {
+  for (uint32_t I = 0; I < A.getNumberOfMembers(); I++) {
+    NOSArchive::Member M = A.getMember(I);
+    if (M.Kind != NOS_MEMBER_OBJECT)
+      continue;
+    Expected<std::unique_ptr<NOSObjectFile>> O = NOSObjectFile::create(M.Buffer);
+    if (!O)
+      reportError(O.takeError(), M.Name, A.getFileName());
+    dumpObject(O->get(), A.getFileName());
+  }
+}
+
+/// スライスが一つでない .NOS のイメージの、マシンを知っているスライス。
+static void dumpNOSFatImage(const NOSFatImage &F) {
+  for (uint32_t I = 0; I < F.getNumberOfSlices(); I++) {
+    if (F.getSliceMachine(I) != NOS_MACHINE_X86_64)
+      continue;
+    Expected<std::unique_ptr<NOSImageFile>> O = F.getSlice(I);
+    if (!O)
+      reportError(O.takeError(), F.getFileName());
+    dumpObject(O->get());
+  }
 }
 
 /// Open file and figure out how to dump it.
@@ -3692,6 +3730,10 @@ static void dumpInput(StringRef file) {
     parseInputMachO(UB);
   else if (OffloadBinary *OB = dyn_cast<OffloadBinary>(&Binary))
     dumpOffloadSections(*OB);
+  else if (NOSArchive *NA = dyn_cast<NOSArchive>(&Binary))
+    dumpNOSArchive(*NA);
+  else if (NOSFatImage *NF = dyn_cast<NOSFatImage>(&Binary))
+    dumpNOSFatImage(*NF);
   else
     reportError(errorCodeToError(object_error::invalid_file_type), file);
 }

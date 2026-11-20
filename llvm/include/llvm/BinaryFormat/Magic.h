@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -60,6 +61,9 @@ struct file_magic {
     offload_bundle,            ///< Clang offload bundle file
     offload_bundle_compressed, ///< Compressed clang offload bundle file
     spirv_object,              ///< A binary SPIR-V file
+    nos_object,                ///< .NOS のオブジェクト
+    nos_archive,               ///< .NOS のアーカイブ
+    nos_image,                 ///< .NOS のイメージ（プログラム、ライブラリー、ドライバー、カーネル）
   };
 
   bool is_object() const { return V != unknown; }

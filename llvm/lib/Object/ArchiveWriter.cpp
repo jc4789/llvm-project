@@ -24,6 +24,7 @@
 #include "llvm/Object/GOFFObjectFile.h"
 #include "llvm/Object/IRObjectFile.h"
 #include "llvm/Object/MachO.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Object/SymbolicFile.h"
 #include "llvm/Object/XCOFFObjectFile.h"
@@ -68,6 +69,8 @@ object::Archive::Kind NewArchiveMember::detectKindFromObject() const {
       return object::Archive::K_COFF;
     if (isa<object::GOFFObjectFile>(**OptionalObject))
       return object::Archive::K_ZOS;
+    if (isa<object::NOSObjectFile>(**OptionalObject))
+      return object::Archive::K_NOS;
     return object::Archive::K_GNU;
   }
 
@@ -200,6 +203,8 @@ static bool isBSDLike(object::Archive::Kind Kind) {
   case object::Archive::K_DARWIN:
   case object::Archive::K_DARWIN64:
     return true;
+  case object::Archive::K_NOS:
+    break; // writeNOSArchive が書く
   }
   llvm_unreachable("not supported for writting");
 }
@@ -321,6 +326,8 @@ static bool is64BitKind(object::Archive::Kind Kind) {
   case object::Archive::K_DARWIN64:
   case object::Archive::K_GNU64:
     return true;
+  case object::Archive::K_NOS:
+    break; // writeNOSArchive が書く
   }
   llvm_unreachable("not supported for writting");
 }
@@ -559,6 +566,8 @@ getSymbolicFile(MemoryBufferRef Buf, LLVMContext &Context,
       case object::Archive::K_DARWIN64:
       case object::Archive::K_ZOS:
         return ObjOrErr.takeError();
+      case object::Archive::K_NOS:
+        llvm_unreachable("writeNOSArchive が書く");
       }
     }
     return std::move(*ObjOrErr);
@@ -1139,12 +1148,143 @@ Expected<std::string> computeArchiveRelativePath(StringRef From, StringRef To) {
   return std::string(Relative);
 }
 
+/// .NOS のアーカイブ（docs/nos.md の 9 章、llvm/BinaryFormat/nos.h の struct
+/// nos_archive）を書く。スライスの並び：ヘッダー、テーブルの一覧、STRINGS、MEMBERS、
+/// SYMBOLS、メンバーの中身（8 に揃う）。.NOS のオブジェクトのメンバーは OBJECT、ほかは
+/// ツール用のデータ（DATA）。索引は、OBJECT のメンバーの GLOBAL と WEAK の定義（FILE を
+/// 除く）を名前の byte の昇順に並べ、同じ名前は前のメンバーを指す（Nocturne の
+/// host/nos/nos.c の ar と同じ）。時刻と所有者を持たないので、出力は入力だけで決まる。
+static Error writeNOSArchive(raw_ostream &Out,
+                             ArrayRef<NewArchiveMember> NewMembers,
+                             bool WriteSymtab, bool Thin) {
+  if (Thin)
+    return createStringError(errc::invalid_argument,
+                             "薄いアーカイブは .NOS の形式に無い");
+  std::string Strings(1, '\0');
+  auto AddString = [&](StringRef Name) -> Expected<uint32_t> {
+    if (Strings.size() + Name.size() + 1 > UINT32_MAX)
+      return createStringError(errc::file_too_large,
+                               "アーカイブの文字列のテーブルが 4 GiB を超える");
+    uint32_t At = Strings.size();
+    Strings.append(Name.data(), Name.size());
+    Strings.push_back('\0');
+    return At;
+  };
+  std::vector<nos_member> Members;
+  std::vector<std::pair<StringRef, uint32_t>> Defined; // 名前、メンバー
+  uint64_t DataBytes = 0;
+  for (const NewArchiveMember &M : NewMembers) {
+    MemoryBufferRef Buf = M.Buf->getMemBufferRef();
+    uint32_t Kind = NOS_MEMBER_DATA;
+    if (identify_magic(Buf.getBuffer()) == file_magic::nos_object) {
+      Expected<std::unique_ptr<object::NOSObjectFile>> Obj =
+          object::NOSObjectFile::create(Buf);
+      if (!Obj)
+        return createFileError(M.MemberName, Obj.takeError());
+      Kind = NOS_MEMBER_OBJECT;
+      for (uint32_t I = 0; WriteSymtab && I < (*Obj)->getNumberOfNOSSymbols();
+           I++) {
+        nos_symbol Y = (*Obj)->getNOSSymbol(I);
+        if (Y.binding != NOS_BINDING_LOCAL &&
+            Y.section != NOS_SYMBOL_UNDEFINED && Y.type != NOS_SYMBOL_FILE)
+          Defined.push_back({(*Obj)->getNOSSymbolName(I),
+                             static_cast<uint32_t>(Members.size())});
+      }
+    }
+    Expected<uint32_t> Name = AddString(M.MemberName);
+    if (!Name)
+      return Name.takeError();
+    DataBytes = alignTo(DataBytes, 8);
+    Members.push_back({*Name, Kind, DataBytes, Buf.getBufferSize()});
+    DataBytes += Buf.getBufferSize();
+  }
+  if (Members.size() > UINT32_MAX)
+    return createStringError(errc::file_too_large,
+                             "アーカイブのメンバーが 2^32 個を超える");
+  llvm::stable_sort(Defined, [](const auto &A, const auto &B) {
+    return A.first < B.first;
+  });
+  std::vector<nos_archive_symbol> Index;
+  for (size_t I = 0; I < Defined.size(); I++) {
+    if (I && Defined[I].first == Defined[I - 1].first)
+      continue; // 同じ名前は前のメンバー
+    Expected<uint32_t> Name = AddString(Defined[I].first);
+    if (!Name)
+      return Name.takeError();
+    Index.push_back({*Name, Defined[I].second});
+  }
+
+  // スライスの中の位置
+  uint32_t TableCount = WriteSymtab ? 3 : 2;
+  uint64_t List = alignTo(sizeof(nos_archive), 8);
+  uint64_t StringsAt = alignTo(List + TableCount * sizeof(nos_table), 8);
+  uint64_t MembersAt = alignTo(StringsAt + Strings.size(), 8);
+  uint64_t IndexAt = alignTo(MembersAt + Members.size() * sizeof(nos_member), 8);
+  uint64_t DataAt = alignTo(IndexAt + Index.size() * sizeof(nos_archive_symbol), 8);
+  for (nos_member &M : Members)
+    M.offset += DataAt;
+  nos_table Tables[3] = {
+      {NOS_ARCHIVE_STRINGS, 0, 0, 0, StringsAt, Strings.size()},
+      {NOS_ARCHIVE_MEMBERS, NOS_TABLE_CRITICAL, sizeof(nos_member), 0,
+       MembersAt, Members.size() * sizeof(nos_member)},
+      {NOS_ARCHIVE_SYMBOLS, NOS_TABLE_CRITICAL, sizeof(nos_archive_symbol), 0,
+       IndexAt, Index.size() * sizeof(nos_archive_symbol)}};
+  nos_archive Head = {sizeof(nos_archive), TableCount, sizeof(nos_table), 0,
+                      List};
+
+  // コンテナ：ヘッダー、スライスの配列（一つ）、スライス
+  uint64_t SliceAt = alignTo(sizeof(nos_file) + sizeof(nos_slice), 8);
+  nos_file File = {{NOS_MAGIC_BYTES},
+                   NOS_FORMAT,
+                   NOS_KIND_ARCHIVE,
+                   sizeof(nos_file),
+                   1,
+                   sizeof(nos_slice),
+                   0,
+                   sizeof(nos_table),
+                   0,
+                   sizeof(nos_file),
+                   0};
+  nos_slice Slice = {NOS_MACHINE_X86_64, 0, SliceAt, DataAt + DataBytes, 0};
+  uint64_t Written = 0;
+  auto Put = [&](const void *Data, uint64_t Bytes) {
+    Out.write(static_cast<const char *>(Data), Bytes);
+    Written += Bytes;
+  };
+  auto PadTo = [&](uint64_t At) {
+    Out.write_zeros(At - Written);
+    Written = At;
+  };
+  Put(&File, sizeof File);
+  Put(&Slice, sizeof Slice);
+  PadTo(SliceAt);
+  Put(&Head, sizeof Head);
+  PadTo(SliceAt + List);
+  Put(Tables, TableCount * sizeof(nos_table));
+  PadTo(SliceAt + StringsAt);
+  Put(Strings.data(), Strings.size());
+  PadTo(SliceAt + MembersAt);
+  Put(Members.data(), Members.size() * sizeof(nos_member));
+  PadTo(SliceAt + IndexAt);
+  Put(Index.data(), Index.size() * sizeof(nos_archive_symbol));
+  for (size_t I = 0; I < NewMembers.size(); I++) {
+    PadTo(SliceAt + Members[I].offset);
+    StringRef Data = NewMembers[I].Buf->getBuffer();
+    Put(Data.data(), Data.size());
+  }
+  Out.flush();
+  return Error::success();
+}
+
 Error writeArchiveToStream(raw_ostream &Out,
                            ArrayRef<NewArchiveMember> NewMembers,
                            SymtabWritingMode WriteSymtab,
                            object::Archive::Kind Kind, bool Deterministic,
                            bool Thin, std::optional<bool> IsEC,
                            function_ref<void(Error)> Warn) {
+  if (Kind == object::Archive::K_NOS)
+    return writeNOSArchive(Out, NewMembers,
+                           WriteSymtab != SymtabWritingMode::NoSymtab, Thin);
   assert((!Thin || !isBSDLike(Kind)) && "Only the gnu format has a thin mode");
 
   SmallString<0> SymNamesBuf;

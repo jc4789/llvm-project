@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -53,6 +54,9 @@ protected:
 
     ID_Offload, // Offloading binary file.
 
+    ID_NOSArchive,  // .NOS のアーカイブ
+    ID_NOSFatImage, // スライスが一つでない .NOS のイメージ
+
     // Object and children.
     ID_StartObjects,
     ID_COFF,
@@ -73,6 +77,9 @@ protected:
     ID_GOFF,
     ID_Wasm,
     ID_DXContainer,
+
+    ID_NOSObject, // .NOS のオブジェクト
+    ID_NOSImage,  // .NOS のイメージのスライス一つ
 
     ID_EndObjects
   };
@@ -164,6 +171,14 @@ public:
 
   bool isDXContainer() const { return TypeID == ID_DXContainer; }
 
+  bool isNOSObject() const { return TypeID == ID_NOSObject; }
+  bool isNOSImage() const { return TypeID == ID_NOSImage; }
+  bool isNOSArchive() const { return TypeID == ID_NOSArchive; }
+  bool isNOSFatImage() const { return TypeID == ID_NOSFatImage; }
+  bool isNOS() const {
+    return isNOSObject() || isNOSImage() || isNOSArchive() || isNOSFatImage();
+  }
+
   Triple::ObjectFormatType getTripleObjectFormat() const {
     if (isCOFF())
       return Triple::COFF;
@@ -173,6 +188,8 @@ public:
       return Triple::ELF;
     if (isGOFF())
       return Triple::GOFF;
+    if (isNOS())
+      return Triple::NOS;
     return Triple::UnknownObjectFormat;
   }
 

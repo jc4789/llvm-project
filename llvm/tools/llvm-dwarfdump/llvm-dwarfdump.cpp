@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -24,6 +25,7 @@
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Object/Archive.h"
 #include "llvm/Object/MachOUniversal.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
@@ -860,6 +862,28 @@ static bool handleBuffer(StringRef Filename, MemoryBufferRef Buffer,
     }
   else if (auto *Arch = dyn_cast<Archive>(BinOrErr->get()))
     Result = handleArchive(Filename, *Arch, HandleObj, OS);
+  else if (auto *NOSArch = dyn_cast<NOSArchive>(BinOrErr->get())) {
+    // オブジェクトのメンバー（ツール用のデータは読まない）
+    for (uint32_t I = 0; I < NOSArch->getNumberOfMembers(); I++) {
+      NOSArchive::Member M = NOSArch->getMember(I);
+      if (M.Kind == NOS_MEMBER_OBJECT)
+        Result &= handleBuffer((Filename + "(" + M.Name + ")").str(),
+                               M.Buffer, HandleObj, OS);
+    }
+  } else if (auto *NOSFat = dyn_cast<NOSFatImage>(BinOrErr->get())) {
+    // マシンを知っているスライス
+    for (uint32_t I = 0; I < NOSFat->getNumberOfSlices(); I++) {
+      if (NOSFat->getSliceMachine(I) != NOS_MACHINE_X86_64)
+        continue;
+      Expected<std::unique_ptr<NOSImageFile>> Obj = NOSFat->getSlice(I);
+      error(Filename, Obj.takeError());
+      std::unique_ptr<DWARFContext> DICtx = DWARFContext::create(
+          **Obj, DWARFContext::ProcessDebugRelocations::Process, nullptr, "",
+          RecoverableErrorHandler);
+      if (!HandleObj(**Obj, *DICtx, Filename, OS))
+        Result = false;
+    }
+  }
   return Result;
 }
 

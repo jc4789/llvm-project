@@ -458,6 +458,8 @@ enum nos_role {
    そのシンボルの要素を指し、A はその要素からの差。書く側は、A が 0 でない参照のシンボルを SECTION のシンボルに
    替えない（替えると、別の要素を指しうる）。 */
 
+#define NOS_PRIORITY_DEFAULT 65535u /* ソースに順序の指定が無い INIT と FINI の priority */
+
 struct nos_section {
     uint32_t name;          /* STRINGS の中のオフセット */
     uint32_t role;          /* enum nos_role */
@@ -466,7 +468,7 @@ struct nos_section {
     uint32_t group;         /* GROUPS の番号 + 1。0 はなし */
     uint32_t parent;        /* セクションの番号 + 1：親が残る時だけ残る（関数の FDE など）。0 はなし */
     uint32_t entry_bytes;   /* MERGE の要素の大きさ */
-    uint32_t priority;      /* INIT と FINI の順序。ソースに指定が無ければ 65535 */
+    uint32_t priority;      /* INIT と FINI の順序。ソースに指定が無ければ NOS_PRIORITY_DEFAULT */
     uint32_t dwarf_part;    /* DEBUG の enum nos_dwarf */
     uint32_t reserved;
     uint64_t offset;        /* 中身の、スライス先頭からのオフセット。ZERO と TLS_ZERO は 0 */

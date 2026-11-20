@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -16,7 +17,9 @@
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
 #include "llvm/BinaryFormat/Wasm.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/Object/ELFObjectFile.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Object/SymbolicFile.h"
 #include "llvm/Support/Casting.h"
@@ -795,6 +798,46 @@ static uint64_t resolveWasm64(uint64_t Type, uint64_t Offset, uint64_t S,
   }
 }
 
+// .NOS の x86-64（nos.h の enum nos_x86_64_relocation）。オブジェクトのセクションの
+// アドレスは 0 なので、S はセクションの中のオフセット、P は Offset。
+static bool supportsNOSX86_64(uint64_t Type) {
+  switch (Type) {
+  case NOS_X86_64_ABS64:
+  case NOS_X86_64_ABS32:
+  case NOS_X86_64_ABS32S:
+  case NOS_X86_64_PC32:
+  case NOS_X86_64_PC64:
+  case NOS_X86_64_TLS_OFFSET32:
+  case NOS_X86_64_TLS_OFFSET64:
+  case NOS_X86_64_SECTION32:
+  case NOS_X86_64_SECTION64:
+    return true;
+  default:
+    return false;
+  }
+}
+
+static uint64_t resolveNOSX86_64(uint64_t Type, uint64_t Offset, uint64_t S,
+                                 uint64_t /*LocData*/, int64_t Addend) {
+  switch (Type) {
+  case NOS_X86_64_ABS64:
+  case NOS_X86_64_TLS_OFFSET64:
+  case NOS_X86_64_SECTION64:
+    return S + Addend;
+  case NOS_X86_64_PC64:
+    return S + Addend - Offset;
+  case NOS_X86_64_ABS32:
+  case NOS_X86_64_ABS32S:
+  case NOS_X86_64_TLS_OFFSET32:
+  case NOS_X86_64_SECTION32:
+    return (S + Addend) & 0xFFFFFFFF;
+  case NOS_X86_64_PC32:
+    return (S + Addend - Offset) & 0xFFFFFFFF;
+  default:
+    llvm_unreachable("Invalid relocation type");
+  }
+}
+
 std::pair<SupportsRelocation, RelocationResolver>
 getRelocationResolver(const ObjectFile &Obj) {
   if (Obj.isCOFF()) {
@@ -898,6 +941,11 @@ getRelocationResolver(const ObjectFile &Obj) {
     if (Obj.getArch() == Triple::wasm64)
       return {supportsWasm64, resolveWasm64};
     return {nullptr, nullptr};
+  } else if (Obj.isNOSObject()) {
+    return {supportsNOSX86_64, resolveNOSX86_64};
+  } else if (Obj.isNOSImage()) {
+    // イメージの DWARF はリンク済みで、リロケーションを持たない
+    return {nullptr, nullptr};
   }
 
   llvm_unreachable("Invalid object file");
@@ -932,6 +980,9 @@ uint64_t resolveRelocation(RelocationResolver Resolver, const RelocationRef &R,
           LocData = 0;
       }
     }
+
+    if (const auto *NOS = dyn_cast<NOSObjectFileBase>(Obj))
+      Addend = NOS->getRelocationAddend(R.getRawDataRefImpl());
 
     return Resolver(R.getType(), R.getOffset(), S, LocData, Addend);
   }

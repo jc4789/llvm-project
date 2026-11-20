@@ -31,6 +31,7 @@ add_llvm_tool(llvm-objdump
   DXContainerDump.cpp
   ELFDump.cpp
   MachODump.cpp
+  NOSDump.cpp
   OffloadDump.cpp
   WasmDump.cpp
   XCOFFDump.cpp
