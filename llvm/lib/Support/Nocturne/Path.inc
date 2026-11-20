@@ -416,7 +416,7 @@ std::error_code mapped_file_region::init(int FD, uint64_t Offset, mapmode Mode,
     return make_error_code(errc::function_not_supported);
   size_t Bytes = alignTo(Size, alignment());
   void *Memory;
-  n_result R = n_memory_reserve(Bytes, N_MEMORY_READ_WRITE, &Memory);
+  n_result R = n_memory_reserve(Bytes, 0, N_MEMORY_READ_WRITE, 0, &Memory);
   if (R < 0)
     return nocturne::errorCode(R);
   // Past the document's end, the region reads as zero.

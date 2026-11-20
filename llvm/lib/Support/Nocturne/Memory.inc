@@ -7,12 +7,14 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Nocturne's memory pages are zero-filled and readable, and either writable or
-// executable, never both. An app does not choose where they go.
+// Nocturne の私的な記憶は番地の予約（docs/nocturne-native-abi.md §7）で、頁は 0 で始まり、触れられないか、
+// 読めるか、読み書きできる。実行できる頁は予約に無く、コードの領域（CodeRegion）への入れだけが作る。
+// アプリは番地を選ばない。
 //
 //===----------------------------------------------------------------------===//
 
 #include "Nocturne.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/Support/Alignment.h"
 #include "llvm/Support/Errc.h"
 #include "llvm/Support/MathExtras.h"
@@ -21,19 +23,21 @@
 namespace llvm {
 namespace sys {
 
-// The access Nocturne gives for Flags, or 0 for none it gives.
-static int accessFor(unsigned Flags) {
+// Flags の頁の予約の access。予約の頁に実行の権利は無い。
+static std::error_code accessFor(unsigned Flags, int &Access) {
   switch (Flags & Memory::MF_RWE_MASK) {
+  case 0:
+    Access = N_MEMORY_NONE;
+    return std::error_code();
   case Memory::MF_READ:
-    return N_MEMORY_READ;
+    Access = N_MEMORY_READ;
+    return std::error_code();
   case Memory::MF_WRITE:
   case Memory::MF_READ | Memory::MF_WRITE:
-    return N_MEMORY_READ_WRITE;
-  case Memory::MF_EXEC:
-  case Memory::MF_READ | Memory::MF_EXEC:
-    return N_MEMORY_READ_EXECUTE;
+    Access = N_MEMORY_READ_WRITE;
+    return std::error_code();
   default:
-    return 0;
+    return make_error_code(errc::permission_denied);
   }
 }
 
@@ -43,16 +47,20 @@ MemoryBlock Memory::allocateMappedMemory(size_t NumBytes,
   EC = std::error_code();
   if (NumBytes == 0)
     return MemoryBlock();
-  int Access = accessFor(PFlags);
-  if (!Access) {
-    EC = make_error_code(errc::permission_denied);
+  int Access;
+  EC = accessFor(PFlags, Access);
+  if (EC)
     return MemoryBlock();
-  }
 
   static const size_t PageSize = Process::getPageSizeEstimate();
   size_t Bytes = alignTo(NumBytes, PageSize);
   void *Address = nullptr;
-  n_result R = n_memory_reserve(Bytes, Access, &Address);
+  n_result R = n_memory_reserve(Bytes, 0, Access, 0, &Address);
+  // N_MEMORY_NONE の予約は番地だけなので、触れられない頁も frame を約束して commit する：protect が後で権利を
+  // 与えられる。
+  if (R >= 0 && Access == N_MEMORY_NONE &&
+      (R = n_memory_commit(Address, Bytes, N_MEMORY_NONE)) < 0)
+    n_memory_release(Address, Bytes);
   if (R < 0) {
     EC = nocturne::errorCode(R);
     return MemoryBlock();
@@ -65,6 +73,7 @@ MemoryBlock Memory::allocateMappedMemory(size_t NumBytes,
   return Result;
 }
 
+// 予約の全体だけを返す。予約の一部は N_ERR_INVALID。
 std::error_code Memory::releaseMappedMemory(MemoryBlock &M) {
   if (M.Address == nullptr || M.AllocatedSize == 0)
     return std::error_code();
@@ -84,9 +93,9 @@ std::error_code Memory::protectMappedMemory(const MemoryBlock &M,
     return std::error_code();
   if (!Flags)
     return make_error_code(errc::invalid_argument);
-  int Access = accessFor(Flags);
-  if (!Access)
-    return make_error_code(errc::permission_denied);
+  int Access;
+  if (std::error_code EC = accessFor(Flags, Access))
+    return EC;
 
   static const Align PageSize = Align(Process::getPageSizeEstimate());
   uintptr_t Start =
@@ -100,8 +109,104 @@ std::error_code Memory::protectMappedMemory(const MemoryBlock &M,
   return std::error_code();
 }
 
-// x86-64 keeps instruction caches coherent with the writes.
+// x86-64 の命令の cache は書き込みと一致している。入れた頁はカーネルが新しく写した頁。
 void Memory::InvalidateInstructionCache(const void *Addr, size_t Len) {}
+
+// 区画の Flags の入れの種類（N_CODE_*）。0 は入れない区画。
+static std::error_code codeKindFor(unsigned Flags, uint32_t &Kind) {
+  switch (Flags & Memory::MF_RWE_MASK) {
+  case 0:
+    Kind = 0;
+    return std::error_code();
+  case Memory::MF_READ:
+    Kind = N_CODE_CONSTANT;
+    return std::error_code();
+  case Memory::MF_WRITE:
+  case Memory::MF_READ | Memory::MF_WRITE:
+    Kind = N_CODE_DATA;
+    return std::error_code();
+  case Memory::MF_EXEC:
+  case Memory::MF_READ | Memory::MF_EXEC:
+    Kind = N_CODE_TEXT;
+    return std::error_code();
+  default:
+    return make_error_code(errc::permission_denied);
+  }
+}
+
+CodeRegion::CodeRegion(CodeRegion &&Other)
+    : Handle(std::exchange(Other.Handle, -1)),
+      Base(std::exchange(Other.Base, nullptr)),
+      Size(std::exchange(Other.Size, 0)) {}
+
+CodeRegion &CodeRegion::operator=(CodeRegion &&Other) {
+  if (this == &Other)
+    return *this;
+  if (Handle >= 0)
+    n_handle_close(Handle);
+  Handle = std::exchange(Other.Handle, -1);
+  Base = std::exchange(Other.Base, nullptr);
+  Size = std::exchange(Other.Size, 0);
+  return *this;
+}
+
+// 閉じると、入れた全部が外れ、予約が返る。
+CodeRegion::~CodeRegion() {
+  if (Handle >= 0)
+    n_handle_close(Handle);
+}
+
+CodeRegion CodeRegion::reserve(size_t NumBytes, size_t Alignment,
+                               std::error_code &EC) {
+  EC = std::error_code();
+  CodeRegion Region;
+  static const size_t PageSize = Process::getPageSizeEstimate();
+  size_t Bytes = alignTo(NumBytes, PageSize);
+  void *Base = nullptr;
+  n_result R = n_memory_reserve(Bytes, Alignment, N_MEMORY_NONE, 0, &Base);
+  if (R < 0) {
+    EC = nocturne::errorCode(R);
+    return Region;
+  }
+  n_handle Handle;
+  R = n_code_create(Base, Bytes, &Handle);
+  if (R < 0) {
+    n_memory_release(Base, Bytes);
+    EC = nocturne::errorCode(R);
+    return Region;
+  }
+  Region.Handle = Handle;
+  Region.Base = static_cast<char *>(Base);
+  Region.Size = Bytes;
+  return Region;
+}
+
+std::error_code CodeRegion::install(ArrayRef<Segment> Segments) {
+  SmallVector<n_code_segment, 4> Parts;
+  for (const Segment &S : Segments) {
+    uint32_t Kind;
+    if (std::error_code EC = codeKindFor(S.Flags, Kind))
+      return EC;
+    if (Kind && S.Size)
+      Parts.push_back({S.Offset, S.Size, S.Content, S.ContentSize, Kind, 0});
+  }
+  if (Parts.empty())
+    return std::error_code();
+  struct n_code_install What = {};
+  What.segments = Parts.data();
+  What.segment_count = Parts.size();
+  n_result R = n_code_install(Handle, &What);
+  if (R < 0)
+    return nocturne::errorCode(R);
+  return std::error_code();
+}
+
+std::error_code CodeRegion::remove(size_t Offset, size_t NumBytes) {
+  n_result R = n_code_remove(Handle, Offset, NumBytes);
+  if (R < 0)
+    return nocturne::errorCode(R);
+  return std::error_code();
+}
 
 } // namespace sys
 } // namespace llvm

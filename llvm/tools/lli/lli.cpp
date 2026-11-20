@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -672,9 +673,13 @@ int main(int argc, char **argv, char * const *envp) {
     // Trigger compilation separately so code regions that need to be
     // invalidated will be known.
     (void)EE->getPointerToFunction(EntryFn);
+#if defined(__nocturne__)
+    // Nocturne では、カーネルがコードの領域へ入れた時（n_code_install）に命令の cache が揃っている。
+#else
     // Clear instruction cache before code will be executed.
     if (RTDyldMM)
       static_cast<SectionMemoryManager*>(RTDyldMM)->invalidateInstructionCache();
+#endif
 
     // Run main.
     Result = EE->runFunctionAsMain(EntryFn, InputArgv, envp);

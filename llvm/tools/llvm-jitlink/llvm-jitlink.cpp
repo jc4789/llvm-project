@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -683,7 +684,8 @@ public:
 
   void deinitialize(ArrayRef<ExecutorAddr> Allocations,
                     OnDeinitializedFunction OnDeInitialized) override {
-    std::vector<ExecutorAddr> Addrs(Allocations.size());
+    std::vector<ExecutorAddr> Addrs;
+    Addrs.reserve(Allocations.size());
     for (const auto Base : Allocations) {
       Addrs.push_back(Base - DeltaAddr);
     }
@@ -693,7 +695,8 @@ public:
 
   void release(ArrayRef<ExecutorAddr> Reservations,
                OnReleasedFunction OnRelease) override {
-    std::vector<ExecutorAddr> Addrs(Reservations.size());
+    std::vector<ExecutorAddr> Addrs;
+    Addrs.reserve(Reservations.size());
     for (const auto Base : Reservations) {
       Addrs.push_back(Base - DeltaAddr);
     }

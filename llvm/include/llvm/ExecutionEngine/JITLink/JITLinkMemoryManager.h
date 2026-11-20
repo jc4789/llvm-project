@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -392,15 +393,22 @@ public:
   using JITLinkMemoryManager::deallocate;
 
 private:
+#if defined(__nocturne__)
+  // Nocturne では確保ごとのコードの領域（standard の segment の入れが残る）。壊すと外れて番地が返る。
+  using StandardMemory = sys::CodeRegion;
+#else
+  using StandardMemory = sys::MemoryBlock;
+#endif
+
   // FIXME: Use an in-place array instead of a vector for DeallocActions.
   //        There shouldn't need to be a heap alloc for this.
   struct FinalizedAllocInfo {
-    sys::MemoryBlock StandardSegments;
+    StandardMemory StandardSegments;
     std::vector<orc::shared::WrapperFunctionCall> DeallocActions;
   };
 
   FinalizedAlloc createFinalizedAlloc(
-      sys::MemoryBlock StandardSegments,
+      StandardMemory StandardSegments,
       std::vector<orc::shared::WrapperFunctionCall> DeallocActions);
 
   uint64_t PageSize;

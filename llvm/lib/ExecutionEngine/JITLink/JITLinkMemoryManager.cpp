@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -237,6 +238,111 @@ SimpleSegmentAlloc::SimpleSegmentAlloc(
     : G(std::move(G)), ContentBlocks(std::move(ContentBlocks)),
       Alloc(std::move(Alloc)) {}
 
+#if defined(__nocturne__)
+
+// Nocturne では書ける頁を実行できる頁へ変えられず、実行できる頁はコードの領域への入れだけが作る
+// （docs/nocturne-native-abi.md §7）。確保ごとに一つの領域を取り、segment の実行の番地（Seg.Addr）は領域に、
+// 作業の記憶（Seg.WorkingMem）は同じ並びの別の書ける記憶に置く：standard の segment を頭から、finalize の
+// segment をその後ろに並べる。仕上げで二つを別々の入れにし、finalize の action の後に finalize の入れを外す
+// （外しは入れの全体だけ）。
+class InProcessMemoryManager::IPInFlightAlloc
+    : public JITLinkMemoryManager::InFlightAlloc {
+public:
+  IPInFlightAlloc(InProcessMemoryManager &MemMgr, LinkGraph &G, BasicLayout BL,
+                  sys::CodeRegion Code, sys::OwningMemoryBlock Working,
+                  uint64_t StandardBytes)
+      : MemMgr(MemMgr), G(&G), BL(std::move(BL)), Code(std::move(Code)),
+        Working(std::move(Working)), StandardBytes(StandardBytes) {}
+
+  ~IPInFlightAlloc() override {
+    assert(!G && "InFlight alloc neither abandoned nor finalized");
+  }
+
+  void finalize(OnFinalizedFunction OnFinalized) override {
+    if (auto Err = install(orc::MemLifetime::Standard)) {
+      OnFinalized(std::move(Err));
+      return;
+    }
+    if (auto Err = install(orc::MemLifetime::Finalize)) {
+      OnFinalized(std::move(Err));
+      return;
+    }
+
+    // Run finalization actions.
+    auto DeallocActions = runFinalizeActions(G->allocActions());
+    if (!DeallocActions) {
+      OnFinalized(DeallocActions.takeError());
+      return;
+    }
+
+    // finalize の segment は action の後に要らない。作業の記憶も返す。
+    if (Code.size() > StandardBytes)
+      if (auto EC = Code.remove(StandardBytes, Code.size() - StandardBytes)) {
+        OnFinalized(errorCodeToError(EC));
+        return;
+      }
+    if (auto EC = Working.release()) {
+      OnFinalized(errorCodeToError(EC));
+      return;
+    }
+
+#ifndef NDEBUG
+    // Set 'G' to null to flag that we've been successfully finalized.
+    // This allows us to assert at destruction time that a call has been made
+    // to either finalize or abandon.
+    G = nullptr;
+#endif
+
+    // Continue with finalized allocation.
+    OnFinalized(MemMgr.createFinalizedAlloc(std::move(Code),
+                                            std::move(*DeallocActions)));
+  }
+
+  void abandon(OnAbandonedFunction OnAbandoned) override {
+    Error Err = Error::success();
+    if (auto EC = Working.release())
+      Err = joinErrors(std::move(Err), errorCodeToError(EC));
+    // 閉じると入れが外れ、番地が返る。
+    Code = sys::CodeRegion();
+
+#ifndef NDEBUG
+    // Set 'G' to null to flag that we've been successfully finalized.
+    // This allows us to assert at destruction time that a call has been made
+    // to either finalize or abandon.
+    G = nullptr;
+#endif
+
+    OnAbandoned(std::move(Err));
+  }
+
+private:
+  // Lifetime の segment を一つの入れとして領域へ写す。
+  Error install(orc::MemLifetime Lifetime) {
+    auto *WorkingBase = static_cast<const char *>(Working.base());
+    SmallVector<sys::CodeRegion::Segment, 4> Segments;
+    for (auto &KV : BL.segments()) {
+      const auto &AG = KV.first;
+      auto &Seg = KV.second;
+      if (AG.getMemLifetime() != Lifetime)
+        continue;
+      Segments.push_back({static_cast<size_t>(Seg.WorkingMem - WorkingBase),
+                          static_cast<size_t>(Seg.ContentSize + Seg.ZeroFillSize),
+                          Seg.WorkingMem, static_cast<size_t>(Seg.ContentSize),
+                          toSysMemoryProtectionFlags(AG.getMemProt())});
+    }
+    return errorCodeToError(Code.install(Segments));
+  }
+
+  InProcessMemoryManager &MemMgr;
+  LinkGraph *G;
+  BasicLayout BL;
+  sys::CodeRegion Code;
+  sys::OwningMemoryBlock Working;
+  uint64_t StandardBytes;
+};
+
+#else
+
 class InProcessMemoryManager::IPInFlightAlloc
     : public JITLinkMemoryManager::InFlightAlloc {
 public:
@@ -327,6 +433,8 @@ private:
   sys::MemoryBlock FinalizationSegments;
 };
 
+#endif
+
 Expected<std::unique_ptr<InProcessMemoryManager>>
 InProcessMemoryManager::Create() {
   if (auto PageSize = sys::Process::getPageSize()) {
@@ -363,6 +471,50 @@ void InProcessMemoryManager::allocate(const JITLinkDylib *JD, LinkGraph &G,
     return;
   }
 
+#if defined(__nocturne__)
+  // 一つの領域に全部を置き（範囲に届く）、standard の segment を頭から、finalize の segment をその後ろに並べる。
+  // 作業の記憶は領域と同じ並びで、0 で始まる。
+  uint64_t Total = SegsSizes->total();
+  sys::CodeRegion Code;
+  sys::OwningMemoryBlock Working;
+  if (Total) {
+    std::error_code EC;
+    Code = sys::CodeRegion::reserve(Total, 0, EC);
+    if (!EC)
+      Working = sys::OwningMemoryBlock(sys::Memory::allocateMappedMemory(
+          Total, nullptr, sys::Memory::MF_READ | sys::Memory::MF_WRITE, EC));
+    if (EC) {
+      OnAllocated(errorCodeToError(EC));
+      return;
+    }
+  }
+
+  uint64_t NextStandardSegOffset = 0;
+  uint64_t NextFinalizeSegOffset = SegsSizes->StandardSegs;
+  for (auto &KV : BL.segments()) {
+    auto &AG = KV.first;
+    auto &Seg = KV.second;
+
+    auto &SegOffset = (AG.getMemLifetime() == orc::MemLifetime::Standard)
+                          ? NextStandardSegOffset
+                          : NextFinalizeSegOffset;
+
+    Seg.WorkingMem = static_cast<char *>(Working.base()) + SegOffset;
+    Seg.Addr = orc::ExecutorAddr::fromPtr(Code.base() + SegOffset);
+
+    SegOffset += alignTo(Seg.ContentSize + Seg.ZeroFillSize, PageSize);
+  }
+
+  if (auto Err = BL.apply()) {
+    OnAllocated(std::move(Err));
+    return;
+  }
+
+  OnAllocated(std::make_unique<IPInFlightAlloc>(*this, G, std::move(BL),
+                                                std::move(Code),
+                                                std::move(Working),
+                                                SegsSizes->StandardSegs));
+#else
   // Allocate one slab for the whole thing (to make sure everything is
   // in-range), then partition into standard and finalization blocks.
   //
@@ -439,11 +591,12 @@ void InProcessMemoryManager::allocate(const JITLinkDylib *JD, LinkGraph &G,
   OnAllocated(std::make_unique<IPInFlightAlloc>(*this, G, std::move(BL),
                                                 std::move(StandardSegsMem),
                                                 std::move(FinalizeSegsMem)));
+#endif
 }
 
 void InProcessMemoryManager::deallocate(std::vector<FinalizedAlloc> Allocs,
                                         OnDeallocatedFunction OnDeallocated) {
-  std::vector<sys::MemoryBlock> StandardSegmentsList;
+  std::vector<StandardMemory> StandardSegmentsList;
   std::vector<std::vector<orc::shared::WrapperFunctionCall>> DeallocActionsList;
 
   {
@@ -461,7 +614,6 @@ void InProcessMemoryManager::deallocate(std::vector<FinalizedAlloc> Allocs,
 
   while (!DeallocActionsList.empty()) {
     auto &DeallocActions = DeallocActionsList.back();
-    auto &StandardSegments = StandardSegmentsList.back();
 
     /// Run any deallocate calls.
     while (!DeallocActions.empty()) {
@@ -471,8 +623,12 @@ void InProcessMemoryManager::deallocate(std::vector<FinalizedAlloc> Allocs,
     }
 
     /// Release the standard segments slab.
+#if !defined(__nocturne__)
+    auto &StandardSegments = StandardSegmentsList.back();
     if (auto EC = sys::Memory::releaseMappedMemory(StandardSegments))
       DeallocErr = joinErrors(std::move(DeallocErr), errorCodeToError(EC));
+#endif
+    // Nocturne では、下の pop_back が領域を閉じ、入れが外れて番地が返る。
 
     DeallocActionsList.pop_back();
     StandardSegmentsList.pop_back();
@@ -483,7 +639,7 @@ void InProcessMemoryManager::deallocate(std::vector<FinalizedAlloc> Allocs,
 
 JITLinkMemoryManager::FinalizedAlloc
 InProcessMemoryManager::createFinalizedAlloc(
-    sys::MemoryBlock StandardSegments,
+    StandardMemory StandardSegments,
     std::vector<orc::shared::WrapperFunctionCall> DeallocActions) {
   std::lock_guard<std::mutex> Lock(FinalizedAllocsMutex);
   auto *FA = FinalizedAllocInfos.Allocate<FinalizedAllocInfo>();

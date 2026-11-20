@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -16,8 +17,10 @@
 #include "llvm/ExecutionEngine/Orc/Core.h"
 #include "llvm/ExecutionEngine/Orc/Shared/MemoryFlags.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/Memory.h"
 #include "llvm/Support/Process.h"
 
+#include <map>
 #include <mutex>
 
 namespace llvm {
@@ -112,6 +115,22 @@ public:
   ~InProcessMemoryMapper() override;
 
 private:
+#if defined(__nocturne__)
+  // 一つの確保は、予約の領域への一つの入れ。
+  struct Allocation {
+    ExecutorAddr Reservation; ///< 入れた領域の予約の頭
+    size_t Size;              ///< 入れの範囲（頁の倍数）
+    std::vector<shared::WrapperFunctionCall> DeinitializationActions;
+  };
+  using AllocationMap = DenseMap<ExecutorAddr, Allocation>;
+
+  // 予約はコードの領域で、壊すと入れが外れ、番地が返る。確保は予約の中のどこからでも始まるので、頭の順に並べる。
+  struct Reservation {
+    sys::CodeRegion Code;
+    std::vector<ExecutorAddr> Allocations;
+  };
+  using ReservationMap = std::map<ExecutorAddr, Reservation>;
+#else
   struct Allocation {
     size_t Size;
     std::vector<shared::WrapperFunctionCall> DeinitializationActions;
@@ -123,6 +142,7 @@ private:
     std::vector<ExecutorAddr> Allocations;
   };
   using ReservationMap = DenseMap<void *, Reservation>;
+#endif
 
   std::mutex Mutex;
   ReservationMap Reservations;

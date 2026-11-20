@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -17,6 +18,9 @@
 #include "llvm/Support/DataTypes.h"
 #include <system_error>
 #include <utility>
+#if defined(__nocturne__)
+#include "llvm/ADT/ArrayRef.h"
+#endif
 
 namespace llvm {
 
@@ -169,6 +173,53 @@ namespace sys {
   private:
     MemoryBlock M;
   };
+
+#if defined(__nocturne__)
+  /// Nocturne のコードの領域（docs/nocturne-native-abi.md §7 の n_code_*）。Nocturne のプロセスの写しに
+  /// 書けて実行できる頁は一度も無く、実行できる頁を作るのは入れ（install）だけで、Memory は実行の権利を
+  /// 出さない。JIT は先に領域の番地を取り、その番地へ向けて別の書ける記憶にコードを組み、組み終えた区画の
+  /// 中身をカーネルに領域の新しい頁へ写させる。入れた頁は外す（remove）まで変わらない。領域を壊すと、入れた
+  /// 全部が外れ、番地が返る。
+  class LLVM_ABI CodeRegion {
+  public:
+    /// 入れる区画。Content の頭の ContentSize バイトを写し、Size までの残りは 0。
+    struct Segment {
+      size_t Offset;      ///< 領域の頭からの差（頁の倍数）
+      size_t Size;        ///< 頁へ切り上げる。0 の区画は入れない
+      const void *Content;
+      size_t ContentSize; ///< Size 以下
+      /// Memory::MF_READ・MF_WRITE・MF_EXEC。読みと実行、読み、読み書きのどれか。書けて実行できる組は
+      /// 誤りで、どの権利も無い区画は入れずに触れられないまま残す。
+      unsigned Flags;
+    };
+
+    CodeRegion() = default;
+    CodeRegion(CodeRegion &&Other);
+    CodeRegion &operator=(CodeRegion &&Other);
+    ~CodeRegion();
+
+    /// NumBytes（0 でない。頁へ切り上げる）の番地を Alignment（0 は頁、ほかは頁以上の 2 の冪）の倍数に
+    /// 取る。失敗では空の領域と EC。
+    static CodeRegion reserve(size_t NumBytes, size_t Alignment,
+                              std::error_code &EC);
+
+    char *base() const { return Base; }
+    size_t size() const { return Size; }
+
+    /// Segments（重ならない）を一つの入れとして写す。入れは頭の区画の頭から末の区画の終わりまで（間の
+    /// 頁も）で、そこに前の入れが残っていれば何も変えずに誤り。入れる区画が無ければ何もしない。
+    std::error_code install(ArrayRef<Segment> Segments);
+
+    /// [Offset, Offset + NumBytes) にかかる入れを外し、どの CPU も古い変換を持たなくなってから返る。
+    /// 入れの一部にだけかかれば何も変えずに誤り。
+    std::error_code remove(size_t Offset, size_t NumBytes);
+
+  private:
+    int32_t Handle = -1; ///< 領域の n_handle（N_KIND_CODE）。-1 は空
+    char *Base = nullptr;
+    size_t Size = 0;
+  };
+#endif
 
 #ifndef NDEBUG
   /// Debugging output for Memory::ProtectionFlags.

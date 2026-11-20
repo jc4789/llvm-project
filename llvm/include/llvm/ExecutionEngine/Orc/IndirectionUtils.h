@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -138,6 +139,30 @@ private:
 
     ErrorAsOutParameter _(Err);
 
+#if defined(__nocturne__)
+    // Nocturne の実行できる頁はコードの領域への入れだけが作る（sys::CodeRegion）：番地を先に取り、別の記憶に
+    // その番地へ向けて組んで入れる。
+    std::error_code EC;
+    ResolverBlock = sys::CodeRegion::reserve(ORCABI::ResolverCodeSize, 0, EC);
+    if (EC) {
+      Err = errorCodeToError(EC);
+      return;
+    }
+
+    std::vector<char> Code(ORCABI::ResolverCodeSize);
+    ORCABI::writeResolverCode(Code.data(),
+                              ExecutorAddr::fromPtr(ResolverBlock.base()),
+                              ExecutorAddr::fromPtr(&reenter),
+                              ExecutorAddr::fromPtr(this));
+
+    EC = ResolverBlock.install(sys::CodeRegion::Segment{
+        0, Code.size(), Code.data(), Code.size(),
+        sys::Memory::MF_READ | sys::Memory::MF_EXEC});
+    if (EC) {
+      Err = errorCodeToError(EC);
+      return;
+    }
+#else
     /// Try to set up the resolver block.
     std::error_code EC;
     ResolverBlock = sys::OwningMemoryBlock(sys::Memory::allocateMappedMemory(
@@ -160,8 +185,45 @@ private:
       Err = errorCodeToError(EC);
       return;
     }
+#endif
   }
 
+#if defined(__nocturne__)
+  Error grow() override {
+    assert(AvailableTrampolines.empty() && "Growing prematurely?");
+
+    size_t PageSize = sys::Process::getPageSizeEstimate();
+    std::error_code EC;
+    auto TrampolineBlock = sys::CodeRegion::reserve(PageSize, 0, EC);
+    if (EC)
+      return errorCodeToError(EC);
+
+    unsigned NumTrampolines =
+        (PageSize - ORCABI::PointerSize) / ORCABI::TrampolineSize;
+
+    std::vector<char> Code(PageSize);
+    ORCABI::writeTrampolines(
+        Code.data(), ExecutorAddr::fromPtr(TrampolineBlock.base()),
+        ExecutorAddr::fromPtr(ResolverBlock.base()), NumTrampolines);
+    EC = TrampolineBlock.install(sys::CodeRegion::Segment{
+        0, PageSize, Code.data(), PageSize,
+        sys::Memory::MF_READ | sys::Memory::MF_EXEC});
+    if (EC)
+      return errorCodeToError(EC);
+
+    for (unsigned I = 0; I < NumTrampolines; ++I)
+      AvailableTrampolines.push_back(ExecutorAddr::fromPtr(
+          TrampolineBlock.base() + (I * ORCABI::TrampolineSize)));
+
+    TrampolineBlocks.push_back(std::move(TrampolineBlock));
+    return Error::success();
+  }
+
+  ResolveLandingFunction ResolveLanding;
+
+  sys::CodeRegion ResolverBlock;
+  std::vector<sys::CodeRegion> TrampolineBlocks;
+#else
   Error grow() override {
     assert(AvailableTrampolines.empty() && "Growing prematurely?");
 
@@ -199,6 +261,7 @@ private:
 
   sys::OwningMemoryBlock ResolverBlock;
   std::vector<sys::OwningMemoryBlock> TrampolineBlocks;
+#endif
 };
 
 /// Target-independent base class for compile callback management.
@@ -319,8 +382,15 @@ private:
 };
 
 template <typename ORCABI> class LocalIndirectStubsInfo {
+#if defined(__nocturne__)
+  // stub（読みと実行）と、その後ろの pointer（読み書き）を持つコードの領域。pointer は入れた後に書き換える。
+  using StubsMemory = sys::CodeRegion;
+#else
+  using StubsMemory = sys::OwningMemoryBlock;
+#endif
+
 public:
-  LocalIndirectStubsInfo(unsigned NumStubs, sys::OwningMemoryBlock StubsMem)
+  LocalIndirectStubsInfo(unsigned NumStubs, StubsMemory StubsMem)
       : NumStubs(NumStubs), StubsMem(std::move(StubsMem)) {}
 
   static Expected<LocalIndirectStubsInfo> create(unsigned MinStubs,
@@ -331,6 +401,31 @@ public:
            "StubBytes is not a page size multiple");
     uint64_t PointerAlloc = alignTo(ISAS.PointerBytes, PageSize);
 
+#if defined(__nocturne__)
+    // 番地を先に取り、stub を別の記憶にその番地へ向けて組んで、pointer の 0 の頁と一緒に入れる。
+    std::error_code EC;
+    auto StubsAndPtrsMem =
+        sys::CodeRegion::reserve(ISAS.StubBytes + PointerAlloc, 0, EC);
+    if (EC)
+      return errorCodeToError(EC);
+
+    auto StubsBlockAddress = ExecutorAddr::fromPtr(StubsAndPtrsMem.base());
+    std::vector<char> Stubs(ISAS.StubBytes);
+    ORCABI::writeIndirectStubsBlock(Stubs.data(), StubsBlockAddress,
+                                    StubsBlockAddress + ISAS.StubBytes,
+                                    ISAS.NumStubs);
+
+    const sys::CodeRegion::Segment Segments[] = {
+        {0, ISAS.StubBytes, Stubs.data(), ISAS.StubBytes,
+         sys::Memory::MF_READ | sys::Memory::MF_EXEC},
+        {ISAS.StubBytes, PointerAlloc, nullptr, 0,
+         sys::Memory::MF_READ | sys::Memory::MF_WRITE}};
+    EC = StubsAndPtrsMem.install(Segments);
+    if (EC)
+      return errorCodeToError(EC);
+
+    return LocalIndirectStubsInfo(ISAS.NumStubs, std::move(StubsAndPtrsMem));
+#else
     // Allocate memory for stubs and pointers in one call.
     std::error_code EC;
     auto StubsAndPtrsMem =
@@ -354,6 +449,7 @@ public:
       return errorCodeToError(EC);
 
     return LocalIndirectStubsInfo(ISAS.NumStubs, std::move(StubsAndPtrsMem));
+#endif
   }
 
   unsigned getNumStubs() const { return NumStubs; }
@@ -370,7 +466,7 @@ public:
 
 private:
   unsigned NumStubs = 0;
-  sys::OwningMemoryBlock StubsMem;
+  StubsMemory StubsMem;
 };
 
 /// IndirectStubsManager implementation for the host architecture, e.g.

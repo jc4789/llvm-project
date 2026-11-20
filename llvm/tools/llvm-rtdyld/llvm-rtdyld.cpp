@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -34,6 +35,7 @@
 #include "llvm/Support/Memory.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
+#include "llvm/Support/Process.h"
 #include "llvm/Support/TargetSelect.h"
 #include "llvm/Support/Timer.h"
 #include "llvm/Support/raw_ostream.h"
@@ -542,6 +544,46 @@ static void doPreallocation(TrivialMemoryManager &MemMgr) {
     MemMgr.preallocateSlab(PreallocMemory);
 }
 
+#if defined(__nocturne__)
+// Nocturne の実行できる頁はコードの領域への入れだけが作る（sys::CodeRegion）。読み込んだ全部の section を一つの
+// 領域に頁から並べ、再配置を解く前に実行の番地を領域へ移す。解いた後に、作業の記憶（section の今の記憶）から
+// 一つの入れとして入れる。data の section も領域へ入れ、code からの rip の差を届かせる。
+struct SectionPlacement {
+  sys::CodeRegion Code;
+  SmallVector<sys::CodeRegion::Segment, 16> Segments;
+};
+
+static SectionPlacement placeSections(TrivialMemoryManager &MemMgr,
+                                      RuntimeDyld &Dyld) {
+  const size_t PageSize = sys::Process::getPageSizeEstimate();
+  SectionPlacement P;
+  size_t Offset = 0;
+  auto Plan = [&](ArrayRef<TrivialMemoryManager::SectionInfo> Sections,
+                  unsigned Flags) {
+    for (auto &S : Sections) {
+      size_t Size = S.MB.allocatedSize();
+      size_t Pages = alignTo(Size, PageSize);
+      P.Segments.push_back({Offset, Pages, S.MB.base(), Size, Flags});
+      Offset += Pages;
+    }
+  };
+  Plan(MemMgr.FunctionMemory, sys::Memory::MF_READ | sys::Memory::MF_EXEC);
+  Plan(MemMgr.DataMemory, sys::Memory::MF_READ | sys::Memory::MF_WRITE);
+  if (!Offset)
+    return P;
+
+  std::error_code EC;
+  P.Code = sys::CodeRegion::reserve(Offset, 0, EC);
+  if (EC)
+    ErrorAndExit("unable to reserve a code region: '" + EC.message() + "'");
+  for (auto &Seg : P.Segments)
+    Dyld.mapSectionAddress(Seg.Content,
+                           reinterpret_cast<uintptr_t>(P.Code.base()) +
+                               Seg.Offset);
+  return P;
+}
+#endif
+
 static int executeInput() {
   // Load any dylibs requested on the command line.
   loadDylibs();
@@ -582,6 +624,10 @@ static int executeInput() {
     }
   }
 
+#if defined(__nocturne__)
+  SectionPlacement Placement = placeSections(MemMgr, Dyld);
+#endif
+
   {
     TimeRegion TR(Timers ? &Timers->LinkTimer : nullptr);
     // Resove all the relocations we can.
@@ -589,6 +635,16 @@ static int executeInput() {
     Dyld.resolveRelocations();
   }
 
+#if defined(__nocturne__)
+  if (auto EC = Placement.Code.install(Placement.Segments))
+    ErrorAndExit("unable to install the code: '" + EC.message() + "'");
+
+  // 入口の実行の番地（_main が既定）。
+  void *MainAddress = reinterpret_cast<void *>(
+      static_cast<uintptr_t>(Dyld.getSymbol(EntryPoint).getAddress()));
+  if (!MainAddress)
+    ErrorAndExit("no definition for '" + EntryPoint + "'");
+#else
   // Get the address of the entry point (_main by default).
   void *MainAddress = Dyld.getSymbolLocalAddress(EntryPoint);
   if (!MainAddress)
@@ -607,6 +663,7 @@ static int executeInput() {
       ErrorAndExit("unable to mark function executable: '" + EC.message() +
                    "'");
   }
+#endif
 
   // Dispatch to _main().
   errs() << "loaded '" << EntryPoint << "' at: " << (void*)MainAddress << "\n";

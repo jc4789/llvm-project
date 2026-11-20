@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -23,6 +24,8 @@
 #include <unistd.h>
 #elif defined(_WIN32)
 #include <windows.h>
+#elif defined(__nocturne__)
+#include "llvm/ExecutionEngine/JITLink/JITLink.h"
 #endif
 
 namespace llvm {
@@ -40,6 +43,187 @@ InProcessMemoryMapper::Create() {
     return PageSize.takeError();
   return std::make_unique<InProcessMemoryMapper>(*PageSize);
 }
+
+#if defined(__nocturne__)
+
+// Nocturne では書ける頁を実行できる頁へ変えられず、実行できる頁はコードの領域への入れだけが作る
+// （docs/nocturne-native-abi.md §7）。予約はコードの領域で、作業の記憶はグラフの記憶から別に渡す。initialize が
+// 一つの確保の区画を一つの入れとして領域へ入れ、deinitialize がその入れを外す（外しは入れの全体だけ）。
+
+void InProcessMemoryMapper::reserve(size_t NumBytes,
+                                    OnReservedFunction OnReserved) {
+  std::error_code EC;
+  auto Code = sys::CodeRegion::reserve(NumBytes, 0, EC);
+  if (EC)
+    return OnReserved(errorCodeToError(EC));
+
+  ExecutorAddrRange Range(ExecutorAddr::fromPtr(Code.base()), Code.size());
+  {
+    std::lock_guard<std::mutex> Lock(Mutex);
+    Reservations[Range.Start].Code = std::move(Code);
+  }
+
+  OnReserved(Range);
+}
+
+char *InProcessMemoryMapper::prepare(jitlink::LinkGraph &G, ExecutorAddr Addr,
+                                     size_t ContentSize) {
+  // グラフと共に去る記憶。区画の間の詰め物も 0 で入れる。
+  auto Working = G.allocateBuffer(ContentSize);
+  std::memset(Working.data(), 0, Working.size());
+  return Working.data();
+}
+
+void InProcessMemoryMapper::initialize(MemoryMapper::AllocInfo &AI,
+                                       OnInitializedFunction OnInitialized) {
+  // 入れの範囲：頭の区画の頭から末の区画の終わり（頁へ切り上げる）まで。
+  ExecutorAddr MinAddr = AI.MappingBase;
+  ExecutorAddr MaxAddr = AI.MappingBase;
+  if (!AI.Segments.empty()) {
+    MinAddr = ExecutorAddr(~0ULL);
+    for (auto &Segment : AI.Segments) {
+      auto Base = AI.MappingBase + Segment.Offset;
+      MinAddr = std::min(MinAddr, Base);
+      MaxAddr = std::max(
+          MaxAddr,
+          Base + alignTo(Segment.ContentSize + Segment.ZeroFillSize, PageSize));
+    }
+  }
+
+  // 予約は、その中の確保の initialize の間は返されない（std::map の項は、ほかの項を足し引きしても動かない）。
+  ExecutorAddr ReservationAddr;
+  Reservation *R = nullptr;
+  auto Install = [&]() -> Error {
+    std::lock_guard<std::mutex> Lock(Mutex);
+    auto I = Reservations.upper_bound(AI.MappingBase);
+    if (I == Reservations.begin() ||
+        !ExecutorAddrRange(std::prev(I)->first,
+                           std::prev(I)->second.Code.size())
+             .contains(ExecutorAddrRange(MinAddr, MaxAddr)))
+      return make_error<StringError>(
+          "In initialize, " + formatv("{0:x}", AI.MappingBase) +
+              " is not part of any reserved address range",
+          inconvertibleErrorCode());
+    --I;
+    ReservationAddr = I->first;
+    R = &I->second;
+    SmallVector<sys::CodeRegion::Segment, 4> Segments;
+    for (auto &Segment : AI.Segments)
+      Segments.push_back({static_cast<size_t>(AI.MappingBase + Segment.Offset -
+                                              ReservationAddr),
+                          Segment.ContentSize + Segment.ZeroFillSize,
+                          Segment.WorkingMem, Segment.ContentSize,
+                          toSysMemoryProtectionFlags(Segment.AG.getMemProt())});
+    return errorCodeToError(R->Code.install(Segments));
+  };
+  if (Error Err = Install())
+    return OnInitialized(std::move(Err));
+
+  auto DeinitializeActions = shared::runFinalizeActions(AI.Actions);
+
+  auto Record = [&]() -> Error {
+    std::lock_guard<std::mutex> Lock(Mutex);
+    if (!DeinitializeActions)
+      return joinErrors(DeinitializeActions.takeError(),
+                        errorCodeToError(R->Code.remove(
+                            MinAddr - ReservationAddr, MaxAddr - MinAddr)));
+    auto &Alloc = Allocations[MinAddr];
+    Alloc.Reservation = ReservationAddr;
+    Alloc.Size = MaxAddr - MinAddr;
+    Alloc.DeinitializationActions = std::move(*DeinitializeActions);
+    R->Allocations.push_back(MinAddr);
+    return Error::success();
+  };
+  if (Error Err = Record())
+    return OnInitialized(std::move(Err));
+
+  OnInitialized(MinAddr);
+}
+
+void InProcessMemoryMapper::deinitialize(
+    ArrayRef<ExecutorAddr> Bases,
+    MemoryMapper::OnDeinitializedFunction OnDeinitialized) {
+  Error AllErr = Error::success();
+
+  {
+    std::lock_guard<std::mutex> Lock(Mutex);
+
+    for (auto Base : llvm::reverse(Bases)) {
+      // 入れる前に捨てた確保（abandon）には、外すものが無い。
+      auto A = Allocations.find(Base);
+      if (A == Allocations.end())
+        continue;
+
+      if (Error Err =
+              shared::runDeallocActions(A->second.DeinitializationActions))
+        AllErr = joinErrors(std::move(AllErr), std::move(Err));
+
+      // 確保は予約より先に去る（release は予約を返す前に確保を deinitialize する）。
+      auto &R = Reservations.find(A->second.Reservation)->second;
+      if (auto EC = R.Code.remove(Base - A->second.Reservation, A->second.Size))
+        AllErr = joinErrors(std::move(AllErr), errorCodeToError(EC));
+      llvm::erase(R.Allocations, Base);
+
+      Allocations.erase(A);
+    }
+  }
+
+  OnDeinitialized(std::move(AllErr));
+}
+
+void InProcessMemoryMapper::release(ArrayRef<ExecutorAddr> Bases,
+                                    OnReleasedFunction OnReleased) {
+  Error Err = Error::success();
+
+  for (auto Base : Bases) {
+    std::vector<ExecutorAddr> AllocAddrs;
+    {
+      std::lock_guard<std::mutex> Lock(Mutex);
+      auto R = Reservations.find(Base);
+      if (R == Reservations.end()) {
+        Err = joinErrors(std::move(Err),
+                         make_error<StringError>(
+                             "In release, " + formatv("{0:x}", Base) +
+                                 " is not a reserved address range",
+                             inconvertibleErrorCode()));
+        continue;
+      }
+      AllocAddrs = R->second.Allocations;
+    }
+
+    // deinitialize sub allocations
+    std::promise<MSVCPError> P;
+    auto F = P.get_future();
+    deinitialize(AllocAddrs, [&](Error Err) { P.set_value(std::move(Err)); });
+    if (Error E = F.get()) {
+      Err = joinErrors(std::move(Err), std::move(E));
+    }
+
+    // 領域を閉じると、番地が返る。
+    std::lock_guard<std::mutex> Lock(Mutex);
+    Reservations.erase(Base);
+  }
+
+  OnReleased(std::move(Err));
+}
+
+InProcessMemoryMapper::~InProcessMemoryMapper() {
+  std::vector<ExecutorAddr> ReservationAddrs;
+  {
+    std::lock_guard<std::mutex> Lock(Mutex);
+
+    ReservationAddrs.reserve(Reservations.size());
+    for (const auto &R : Reservations)
+      ReservationAddrs.push_back(R.first);
+  }
+
+  std::promise<MSVCPError> P;
+  auto F = P.get_future();
+  release(ReservationAddrs, [&](Error Err) { P.set_value(std::move(Err)); });
+  cantFail(F.get());
+}
+
+#else
 
 void InProcessMemoryMapper::reserve(size_t NumBytes,
                                     OnReservedFunction OnReserved) {
@@ -192,6 +376,8 @@ InProcessMemoryMapper::~InProcessMemoryMapper() {
   release(ReservationAddrs, [&](Error Err) { P.set_value(std::move(Err)); });
   cantFail(F.get());
 }
+
+#endif
 
 // SharedMemoryMapper
 

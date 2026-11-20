@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -16,6 +17,157 @@
 #include "llvm/Support/Process.h"
 
 namespace llvm {
+
+#if defined(__nocturne__)
+
+void SectionMemoryManager::reserveAllocationSpace(
+    uintptr_t CodeSize, Align CodeAlign, uintptr_t RODataSize,
+    Align RODataAlign, uintptr_t RWDataSize, Align RWDataAlign) {
+  static const Align PageSize(sys::Process::getPageSizeEstimate());
+  Loading.push_back(Pending.size());
+  PendingObject &Object = Pending.emplace_back();
+
+  // 区画は頁とそれぞれの揃えの倍数から始まる。section を区画の中で順に揃えて渡すと、各 section の大きさを
+  // 区画の揃えへ切り上げた和（computeTotalAllocSize の値）に収まる。
+  const uint64_t Sizes[PartKinds] = {CodeSize, RODataSize, RWDataSize};
+  const Align Aligns[PartKinds] = {CodeAlign, RODataAlign, RWDataAlign};
+  Align RegionAlign = PageSize;
+  uint64_t Offset = 0;
+  for (unsigned K = 0; K != PartKinds; ++K) {
+    Align A = std::max(Aligns[K], PageSize);
+    RegionAlign = std::max(RegionAlign, A);
+    Offset = alignTo(Offset, A);
+    Object.Parts[K] = {Offset, Offset, Offset + Sizes[K]};
+    Offset = alignTo(Offset + Sizes[K], PageSize);
+  }
+  if (!Offset)
+    return;
+
+  std::error_code EC;
+  Object.Code = sys::CodeRegion::reserve(Offset, RegionAlign.value(), EC);
+  if (!EC)
+    Object.Working = sys::OwningMemoryBlock(sys::Memory::allocateMappedMemory(
+        Offset, nullptr, sys::Memory::MF_READ | sys::Memory::MF_WRITE, EC));
+  if (EC) {
+    // 区画を空にする：この object の section は渡せず、RuntimeDyld が読み込みを誤りで終える。
+    Object.Code = sys::CodeRegion();
+    for (Part &P : Object.Parts)
+      P = Part();
+  }
+}
+
+uint8_t *SectionMemoryManager::allocateSection(PartKind Kind, uintptr_t Size,
+                                               unsigned Alignment) {
+  if (Loading.empty())
+    return nullptr;
+  PendingObject &Object = Pending[Loading.back()];
+  if (!Alignment)
+    Alignment = 16;
+  assert(isPowerOf2_32(Alignment) && "Alignment must be a power of two.");
+
+  Part &P = Object.Parts[Kind];
+  uint64_t Start = alignTo(P.Next, Alignment);
+  if (Start > P.End || Size > P.End - Start)
+    return nullptr;
+  P.Next = Start + Size;
+  uint8_t *Address = static_cast<uint8_t *>(Object.Working.base()) + Start;
+  Object.Sections.push_back(Address);
+  return Address;
+}
+
+uint8_t *SectionMemoryManager::allocateCodeSection(uintptr_t Size,
+                                                   unsigned Alignment,
+                                                   unsigned SectionID,
+                                                   StringRef SectionName) {
+  return allocateSection(CodePart, Size, Alignment);
+}
+
+uint8_t *SectionMemoryManager::allocateDataSection(uintptr_t Size,
+                                                   unsigned Alignment,
+                                                   unsigned SectionID,
+                                                   StringRef SectionName,
+                                                   bool IsReadOnly) {
+  return allocateSection(IsReadOnly ? RODataPart : RWDataPart, Size,
+                         Alignment);
+}
+
+void SectionMemoryManager::notifyObjectLoaded(RuntimeDyld &RTDyld,
+                                              const object::ObjectFile &Obj) {
+  if (Loading.empty())
+    return;
+  PendingObject &Object = Pending[Loading.pop_back_val()];
+  auto *Working = static_cast<uint8_t *>(Object.Working.base());
+  for (uint8_t *Section : Object.Sections)
+    RTDyld.mapSectionAddress(
+        Section,
+        reinterpret_cast<uintptr_t>(Object.Code.base() + (Section - Working)));
+  Object.Mapped = true;
+}
+
+void SectionMemoryManager::registerEHFrames(uint8_t *Addr, uint64_t LoadAddr,
+                                            size_t Size) {
+  for (PendingObject &Object : Pending) {
+    uint64_t Base = reinterpret_cast<uintptr_t>(Object.Code.base());
+    if (LoadAddr >= Base && LoadAddr - Base < Object.Code.size()) {
+      Object.EHFrames.push_back({LoadAddr, Size});
+      return;
+    }
+  }
+  // 入れ終えた object の frame は、もう実行の番地にある。
+  RTDyldMemoryManager::registerEHFrames(reinterpret_cast<uint8_t *>(LoadAddr),
+                                        LoadAddr, Size);
+}
+
+bool SectionMemoryManager::finalizeMemory(std::string *ErrMsg) {
+  std::string Error;
+  SmallVector<std::pair<uint64_t, size_t>, 4> EHFrames;
+  for (PendingObject &Object : Pending) {
+    if (Object.Sections.empty())
+      continue;
+    if (!Object.Mapped) {
+      Error = "section の実行の番地が移されていない object がある"
+              "（notifyObjectLoaded が届いていない）";
+      continue;
+    }
+    auto *Working = static_cast<const char *>(Object.Working.base());
+    auto SegmentOf = [&](PartKind Kind, unsigned Flags) {
+      const Part &P = Object.Parts[Kind];
+      return sys::CodeRegion::Segment{P.Start, P.Next - P.Start,
+                                      Working + P.Start, P.Next - P.Start,
+                                      Flags};
+    };
+    const sys::CodeRegion::Segment Segments[] = {
+        SegmentOf(CodePart, sys::Memory::MF_READ | sys::Memory::MF_EXEC),
+        SegmentOf(RODataPart, sys::Memory::MF_READ),
+        SegmentOf(RWDataPart, sys::Memory::MF_READ | sys::Memory::MF_WRITE)};
+    if (std::error_code EC = Object.Code.install(Segments)) {
+      Error = "JIT のコードを領域へ入れられない: " + EC.message();
+      continue;
+    }
+    EHFrames.append(Object.EHFrames.begin(), Object.EHFrames.end());
+    Installed.push_back(std::move(Object.Code));
+  }
+  // 作業の記憶と、入れられなかった object の領域を返す。
+  Pending.clear();
+  Loading.clear();
+
+  for (auto &[LoadAddr, Size] : EHFrames)
+    RTDyldMemoryManager::registerEHFrames(
+        reinterpret_cast<uint8_t *>(LoadAddr), LoadAddr, Size);
+
+  if (Error.empty())
+    return false;
+  if (ErrMsg)
+    *ErrMsg = std::move(Error);
+  return true;
+}
+
+// 領域を閉じる前に、そこを指す frame の登録を取り消す。
+SectionMemoryManager::~SectionMemoryManager() { deregisterEHFrames(); }
+
+void SectionMemoryManager::anchor() {}
+
+#else
 
 bool SectionMemoryManager::hasSpace(const MemoryGroup &MemGroup,
                                     uintptr_t Size) const {
@@ -364,5 +516,7 @@ SectionMemoryManager::SectionMemoryManager(MemoryMapper *UnownedMM,
     MMapper = OwnedMMapper.get();
   }
 }
+
+#endif
 
 } // namespace llvm

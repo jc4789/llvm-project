@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1045,11 +1046,16 @@ LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManager(
 LLVMOrcObjectLayerRef
 LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManagerReserveAlloc(
     LLVMOrcExecutionSessionRef ES, LLVMBool ReserveAlloc) {
+#if defined(__nocturne__)
+  // Nocturne の SectionMemoryManager は、ReserveAlloc に依らず object ごとに予約する。
+  return LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManager(ES);
+#else
   assert(ES && "ES must not be null");
   return wrap(new RTDyldObjectLinkingLayer(
       *unwrap(ES), [ReserveAlloc](const MemoryBuffer &) {
         return std::make_unique<SectionMemoryManager>(nullptr, ReserveAlloc);
       }));
+#endif
 }
 
 LLVMOrcObjectLayerRef

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -23,6 +24,91 @@
 #include <system_error>
 
 namespace llvm {
+
+#if defined(__nocturne__)
+
+/// RuntimeDyld（MCJIT と RTDyldObjectLinkingLayer）の section の記憶。Nocturne の実行できる頁はコードの領域への
+/// 入れだけが作る（sys::CodeRegion）ので、読み込む object ごとに一つの領域を取り、section は領域と同じ並びの
+/// 別の書ける記憶（作業の記憶）から渡す：code、読みだけの data、読み書きの data の三つの区画で、それぞれ頁から
+/// 始まる。一つの object の section は一つの領域にあるので、rip からの差が届く。
+///
+/// 読み込みの後（notifyObjectLoaded）に各 section の実行の番地を領域へ移し、RuntimeDyld はその番地で再配置を
+/// 解く。finalizeMemory が三つの区画を一つの入れとして領域へ入れ、作業の記憶を返してから EH の frame を実行の
+/// 番地で登録する。入れた領域はこの持ち主が壊れるまで残る。
+///
+/// 領域の大きさは section を渡す前に要るので、object の上限を reserveAllocationSpace で受ける（RuntimeDyld の
+/// computeTotalAllocSize）。この持ち主を包む持ち主は、needsToReserveAllocationSpace・reserveAllocationSpace・
+/// notifyObjectLoaded・registerEHFrames を転送する。
+class LLVM_ABI SectionMemoryManager : public RTDyldMemoryManager {
+public:
+  SectionMemoryManager() = default;
+  SectionMemoryManager(const SectionMemoryManager &) = delete;
+  void operator=(const SectionMemoryManager &) = delete;
+  ~SectionMemoryManager() override;
+
+  bool needsToReserveAllocationSpace() override { return true; }
+
+  /// 次に読み込む object の領域と作業の記憶を取る。
+  void reserveAllocationSpace(uintptr_t CodeSize, Align CodeAlign,
+                              uintptr_t RODataSize, Align RODataAlign,
+                              uintptr_t RWDataSize, Align RWDataAlign) override;
+
+  /// 読み込み中の object の code の区画から、Alignment（2 の冪。0 は 16）に揃えた Size を渡す。区画に入らな
+  /// ければ nullptr。
+  uint8_t *allocateCodeSection(uintptr_t Size, unsigned Alignment,
+                               unsigned SectionID,
+                               StringRef SectionName) override;
+
+  /// 同じく、読みだけか読み書きの data の区画から渡す。
+  uint8_t *allocateDataSection(uintptr_t Size, unsigned Alignment,
+                               unsigned SectionID, StringRef SectionName,
+                               bool IsReadOnly) override;
+
+  using RTDyldMemoryManager::notifyObjectLoaded;
+
+  /// 読み込んだ object の section の実行の番地を、領域の中へ移す（RTDyld.mapSectionAddress）。
+  void notifyObjectLoaded(RuntimeDyld &RTDyld,
+                          const object::ObjectFile &Obj) override;
+
+  /// まだ入れていない object の frame は覚えて、入れた後に LoadAddr で登録する。
+  void registerEHFrames(uint8_t *Addr, uint64_t LoadAddr,
+                        size_t Size) override;
+
+  /// 読み込んだ object を領域へ入れ、作業の記憶を返し、覚えた EH の frame を登録する。
+  /// \returns 誤りがあれば true。
+  bool finalizeMemory(std::string *ErrMsg = nullptr) override;
+
+private:
+  enum PartKind { CodePart, RODataPart, RWDataPart, PartKinds };
+
+  /// 区画：[Start, End) は領域と作業の記憶の頭からの差で、Next は次に渡す section の差。
+  struct Part {
+    uint64_t Start = 0, Next = 0, End = 0;
+  };
+
+  /// 読み込んで、まだ入れていない object。
+  struct PendingObject {
+    sys::CodeRegion Code;
+    sys::OwningMemoryBlock Working;
+    Part Parts[PartKinds];
+    SmallVector<uint8_t *, 8> Sections; ///< 渡した section の作業の番地
+    /// 入れた後に登録する frame（実行の番地と大きさ）
+    SmallVector<std::pair<uint64_t, size_t>, 1> EHFrames;
+    bool Mapped = false; ///< section の実行の番地を移した
+  };
+
+  uint8_t *allocateSection(PartKind Kind, uintptr_t Size, unsigned Alignment);
+
+  void anchor() override;
+
+  SmallVector<PendingObject, 1> Pending;
+  /// 読み込み中の object の Pending の番号。読み込みは入れ子になる：MCJIT は記号を解くために、読み込みの途中で
+  /// 別の module を組んで読み込む。
+  SmallVector<unsigned, 1> Loading;
+  SmallVector<sys::CodeRegion, 4> Installed; ///< 壊すと外れて番地が返る
+};
+
+#else
 
 /// This is a simple memory manager which implements the methods called by
 /// the RuntimeDyld class to allocate memory for section-based loading of
@@ -205,6 +291,8 @@ private:
   std::unique_ptr<MemoryMapper> OwnedMMapper;
   bool ReserveAllocation;
 };
+
+#endif
 
 } // end namespace llvm
 

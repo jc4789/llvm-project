@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -21,6 +22,129 @@ namespace rt_bootstrap {
 SimpleExecutorMemoryManager::~SimpleExecutorMemoryManager() {
   assert(Slabs.empty() && "shutdown not called?");
 }
+
+#if defined(__nocturne__)
+
+// Nocturne では書ける頁を実行できる頁へ変えられず、実行できる頁はコードの領域への入れだけが作る
+// （docs/nocturne-native-abi.md §7）。slab はコードの領域で、initialize が要求の区画の中身を一つの入れとして
+// 領域へ写す。入れは slab を返すまで残る（deinitialize は dealloc の action だけを走らせる）。
+
+Expected<ExecutorAddr> SimpleExecutorMemoryManager::reserve(uint64_t Size) {
+  std::error_code EC;
+  auto Code = sys::CodeRegion::reserve(Size, 0, EC);
+  if (EC)
+    return errorCodeToError(EC);
+  void *Base = Code.base();
+  std::lock_guard<std::mutex> Lock(M);
+  assert(!Slabs.count(Base) && "Duplicate allocation addr");
+  auto &Slab = Slabs[Base];
+  Slab.Size = Size;
+  Slab.Code = std::move(Code);
+  return ExecutorAddr::fromPtr(Base);
+}
+
+Expected<ExecutorAddr>
+SimpleExecutorMemoryManager::initialize(tpctypes::FinalizeRequest &FR) {
+  if (FR.Segments.empty()) {
+    if (FR.Actions.empty())
+      return make_error<StringError>("Finalization request is empty",
+                                     inconvertibleErrorCode());
+    else
+      return make_error<StringError>("Finalization actions attached to empty "
+                                     "finalization request",
+                                     inconvertibleErrorCode());
+  }
+
+  ExecutorAddrRange RR(FR.Segments.front().Addr, FR.Segments.front().Addr);
+  for (auto &Seg : FR.Segments) {
+    RR.Start = std::min(RR.Start, Seg.Addr);
+    RR.End = std::max(RR.End, Seg.Addr + Seg.Size);
+
+    // Check segment ranges.
+    if (LLVM_UNLIKELY(Seg.Size < Seg.Content.size()))
+      return make_error<StringError>(
+          formatv("Segment {0:x} content size ({1:x} bytes) "
+                  "exceeds segment size ({2:x} bytes)",
+                  Seg.Addr.getValue(), Seg.Content.size(), Seg.Size),
+          inconvertibleErrorCode());
+  }
+
+  // 入れの範囲は、頭の区画の頭から末の区画の終わり（頁へ切り上げる）まで。外す時もこの範囲を言う。
+  char *Base = nullptr;
+  auto Install = [&]() -> Error {
+    std::lock_guard<std::mutex> Lock(M);
+    auto Slab = getSlabInfo(RR, "In initialize");
+    if (!Slab)
+      return Slab.takeError();
+    Base = Slab->Code.base();
+    SmallVector<sys::CodeRegion::Segment, 4> Segments;
+    for (auto &Seg : FR.Segments)
+      Segments.push_back({static_cast<size_t>(Seg.Addr.toPtr<char *>() - Base),
+                          static_cast<size_t>(Seg.Size), Seg.Content.data(),
+                          Seg.Content.size(),
+                          toSysMemoryProtectionFlags(Seg.RAG.Prot)});
+    return errorCodeToError(Slab->Code.install(Segments));
+  };
+  if (Error Err = Install())
+    return std::move(Err);
+
+  auto DeallocActions = runFinalizeActions(FR.Actions);
+
+  std::lock_guard<std::mutex> Lock(M);
+  auto Slab = getSlabInfo(RR, "In initialize");
+  if (!Slab)
+    return Slab.takeError();
+  auto Region = DeallocActions ? createRegionInfo(RR, "In initialize")
+                               : Expected<RegionInfo &>(DeallocActions.takeError());
+  if (!Region)
+    return joinErrors(Region.takeError(),
+                      errorCodeToError(Slab->Code.remove(
+                          RR.Start.toPtr<char *>() - Base, RR.size())));
+  Region->DeallocActions = std::move(*DeallocActions);
+
+  return RR.Start;
+}
+
+Error SimpleExecutorMemoryManager::release(
+    const std::vector<ExecutorAddr> &Bases) {
+  Error Err = Error::success();
+
+  for (auto &Base : llvm::reverse(Bases)) {
+    std::vector<shared::WrapperFunctionCall> DeallocActions;
+    sys::CodeRegion Code;
+
+    {
+      std::scoped_lock<std::mutex> Lock(M);
+
+      auto SlabI = Slabs.find(Base.toPtr<void *>());
+      if (SlabI == Slabs.end()) {
+        Err = joinErrors(
+            std::move(Err),
+            make_error<StringError>("In release, " + formatv("{0:x}", Base) +
+                                        " is not part of any reserved "
+                                        "address range",
+                                    inconvertibleErrorCode()));
+        continue;
+      }
+
+      auto &Slab = SlabI->second;
+
+      for (auto &[Addr, Region] : Slab.Regions)
+        llvm::copy(Region.DeallocActions, back_inserter(DeallocActions));
+
+      Code = std::move(Slab.Code);
+
+      Slabs.erase(SlabI);
+    }
+
+    // dealloc の action は入れた頁を読むことがあるので、領域を閉じる（入れが外れ、番地が返る）のはその後。
+    Err = joinErrors(std::move(Err), runDeallocActions(DeallocActions));
+  }
+
+  return Err;
+}
+
+#else
 
 Expected<ExecutorAddr> SimpleExecutorMemoryManager::reserve(uint64_t Size) {
   std::error_code EC;
@@ -112,6 +236,8 @@ SimpleExecutorMemoryManager::initialize(tpctypes::FinalizeRequest &FR) {
   return RR.Start;
 }
 
+#endif
+
 Error SimpleExecutorMemoryManager::deinitialize(
     const std::vector<ExecutorAddr> &InitKeys) {
   Error Err = Error::success();
@@ -141,6 +267,8 @@ Error SimpleExecutorMemoryManager::deinitialize(
 
   return Err;
 }
+
+#if !defined(__nocturne__)
 
 Error SimpleExecutorMemoryManager::release(
     const std::vector<ExecutorAddr> &Bases) {
@@ -182,6 +310,8 @@ Error SimpleExecutorMemoryManager::release(
 
   return Err;
 }
+
+#endif
 
 Error SimpleExecutorMemoryManager::shutdown() {
 
