@@ -69,7 +69,7 @@ class LLVM_ABI MCSectionNOS final : public MCSection {
   unsigned Priority;
   unsigned DwarfPart;
   unsigned UniqueID;
-  /// グループを名づけるシンボル（選択は NOS_SELECT_ANY）。なければ null。
+  /// グループを名づけるシンボル（規則は NOS_GROUP_FIRST）。なければ null。
   const MCSymbolNOS *Group;
   /// 親のセクションの中のシンボル。親が残る時だけ、このセクションが残る。
   const MCSymbolNOS *Parent;

@@ -2981,8 +2981,8 @@ static const MCSymbolNOS *getNOSGroup(const GlobalObject *GO, MCContext &Ctx) {
     return nullptr;
   if (C->getSelectionKind() != Comdat::Any)
     report_fatal_error("COMDAT '" + C->getName() +
-                       "' を .NOS のグループにできない（.NOS の選び方は "
-                       "NOS_SELECT_ANY だけ）");
+                       "' を .NOS のグループにできない（.NOS のグループの"
+                       "規則は NOS_GROUP_FIRST だけ）");
   return static_cast<const MCSymbolNOS *>(Ctx.getOrCreateSymbol(C->getName()));
 }
 

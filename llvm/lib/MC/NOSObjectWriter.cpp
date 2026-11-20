@@ -437,7 +437,7 @@ uint64_t NOSObjectWriter::writeObject() {
   }
   for (const MCSymbolNOS *G : Groups) {
     GroupW.write<uint32_t>(SymbolIndex.lookup(G));
-    GroupW.write<uint32_t>(NOS_SELECT_ANY);
+    GroupW.write<uint32_t>(NOS_GROUP_FIRST);
   }
 
   // 置き方：スライスの中で、ヘッダー、機能、テーブルの一覧、テーブル、
