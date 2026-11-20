@@ -1,4 +1,5 @@
 /*-
+ * SPDX-FileCopyrightText: Nocturne contributors
  * This code is derived from OpenBSD's libc/regex, original license follows:
  *
  * Copyright (c) 1992 Henry Spencer.

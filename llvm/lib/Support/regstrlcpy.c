@@ -1,4 +1,5 @@
 /*
+ * SPDX-FileCopyrightText: Nocturne contributors
  * This code is derived from OpenBSD's libc, original license follows:
  *
  * Copyright (c) 1998 Todd C. Miller <Todd.Miller@courtesan.com>
