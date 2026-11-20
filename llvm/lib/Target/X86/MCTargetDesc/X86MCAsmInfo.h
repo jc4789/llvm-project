@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -17,6 +18,7 @@
 #include "llvm/MC/MCAsmInfoCOFF.h"
 #include "llvm/MC/MCAsmInfoDarwin.h"
 #include "llvm/MC/MCAsmInfoELF.h"
+#include "llvm/MC/MCAsmInfoNOS.h"
 #include "llvm/MC/MCExpr.h"
 
 namespace llvm {
@@ -46,6 +48,18 @@ public:
   explicit X86ELFMCAsmInfo(const Triple &Triple,
                            const MCTargetOptions &Options);
   bool isValidUnquotedName(StringRef Name) const override;
+};
+
+class X86NOSMCAsmInfo : public MCAsmInfoNOS {
+  void anchor() override;
+
+public:
+  explicit X86NOSMCAsmInfo(const Triple &Triple,
+                           const MCTargetOptions &Options);
+  bool isValidUnquotedName(StringRef Name) const override;
+  const MCExpr *
+  getExprForPersonalitySymbol(const MCSymbol *Sym, unsigned Encoding,
+                              MCStreamer &Streamer) const override;
 };
 
 class X86MCAsmInfoMicrosoft : public MCAsmInfoMicrosoft {

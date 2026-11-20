@@ -426,6 +426,7 @@ public:
     ELF,
     GOFF,
     MachO,
+    NOS,
     SPIRV,
     Wasm,
     XCOFF,
@@ -881,6 +882,9 @@ public:
   /// Tests whether the OS uses the Wasm binary format.
   bool isOSBinFormatWasm() const { return getObjectFormat() == Triple::Wasm; }
 
+  /// OS が .NOS の形式（Nocturne）を使うか。
+  bool isOSBinFormatNOS() const { return getObjectFormat() == Triple::NOS; }
+
   /// Tests whether the OS uses the XCOFF binary format.
   bool isOSBinFormatXCOFF() const { return getObjectFormat() == Triple::XCOFF; }
 
@@ -1285,7 +1289,8 @@ public:
 
   /// True if the target uses TLSDESC by default.
   bool hasDefaultTLSDESC() const {
-    return isAArch64() || (isAndroid() && isRISCV64()) || isOSFuchsia();
+    return isAArch64() || (isAndroid() && isRISCV64()) || isOSFuchsia() ||
+           isOSNocturne();
   }
 
   /// Tests whether the target uses -data-sections as default.

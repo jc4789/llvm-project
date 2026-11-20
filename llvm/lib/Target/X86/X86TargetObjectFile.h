@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -56,6 +57,19 @@ namespace llvm {
                               const MCValue &MV, int64_t Offset,
                               MachineModuleInfo *MMI,
                               MCStreamer &Streamer) const override;
+  };
+
+  /// .NOS（x86-64）。スロットを指す PC 相対の参照は sym@GOTPCREL
+  /// （NOS_X86_64_SLOT32）で、TLS の場所は sym@DTPOFF
+  /// （NOS_X86_64_TLS_OFFSET64）で書く。
+  class X86NOSTargetObjectFile : public TargetLoweringObjectFileNOS {
+  public:
+    const MCExpr *getTTypeGlobalReference(const GlobalValue *GV,
+                                          unsigned Encoding,
+                                          const TargetMachine &TM,
+                                          MachineModuleInfo *MMI,
+                                          MCStreamer &Streamer) const override;
+    const MCExpr *getDebugThreadLocalSymbol(const MCSymbol *Sym) const override;
   };
 
 } // end namespace llvm

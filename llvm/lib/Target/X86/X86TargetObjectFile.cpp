@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -59,6 +60,22 @@ X86ELFTargetObjectFile::X86ELFTargetObjectFile() {
 
 const MCExpr *X86ELFTargetObjectFile::getDebugThreadLocalSymbol(
     const MCSymbol *Sym) const {
+  return MCSymbolRefExpr::create(Sym, X86::S_DTPOFF, getContext());
+}
+
+const MCExpr *X86NOSTargetObjectFile::getTTypeGlobalReference(
+    const GlobalValue *GV, unsigned Encoding, const TargetMachine &TM,
+    MachineModuleInfo *MMI, MCStreamer &Streamer) const {
+  // 型の情報は別のイメージにありうるので、型の表はリンカーが作るスロットを
+  // PC 相対で指す（TargetLoweringObjectFileNOS::Initialize の TTypeEncoding）。
+  assert((Encoding & DW_EH_PE_indirect) && (Encoding & DW_EH_PE_pcrel) &&
+         "the .NOS type table points to slots, pc-relative");
+  return MCSymbolRefExpr::create(TM.getSymbol(GV), X86::S_GOTPCREL,
+                                 getContext());
+}
+
+const MCExpr *
+X86NOSTargetObjectFile::getDebugThreadLocalSymbol(const MCSymbol *Sym) const {
   return MCSymbolRefExpr::create(Sym, X86::S_DTPOFF, getContext());
 }
 

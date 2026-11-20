@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -11,6 +12,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "X86MCAsmInfo.h"
+#include "llvm/BinaryFormat/Dwarf.h"
+#include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCStreamer.h"
 #include "llvm/Support/CommandLine.h"
@@ -147,6 +150,34 @@ X86_64MCAsmInfoDarwin::getExprForPersonalitySymbol(const MCSymbol *Sym,
   return MCBinaryExpr::createAdd(Res, Four, Context);
 }
 
+void X86NOSMCAsmInfo::anchor() {}
+
+X86NOSMCAsmInfo::X86NOSMCAsmInfo(const Triple &T,
+                                 const MCTargetOptions &Options)
+    : MCAsmInfoNOS(Options) {
+  assert(T.isX86_64() && "X86 の .NOS のマシンは x86-64 だけ");
+  CodePointerSize = CalleeSaveStackSlotSize = 8;
+  AssemblerDialect = X86AsmSyntax;
+  SupportsDebugInformation = true;
+  ExceptionsType = ExceptionHandling::DwarfCFI;
+  initializeAtSpecifiers(atSpecifiers);
+}
+
+const MCExpr *
+X86NOSMCAsmInfo::getExprForPersonalitySymbol(const MCSymbol *Sym,
+                                             unsigned Encoding,
+                                             MCStreamer &Streamer) const {
+  if (!(Encoding & dwarf::DW_EH_PE_indirect))
+    return MCAsmInfo::getExprForPersonalitySymbol(Sym, Encoding, Streamer);
+  // 間接の参照は、リンカーが作るスロットを PC 相対で指す（SLOT32：
+  // G + A - P。場所はデータの中なので A は 0）。
+  MCContext &Ctx = Streamer.getContext();
+  if ((Encoding & 0x70) != dwarf::DW_EH_PE_pcrel)
+    Ctx.reportError(SMLoc(),
+                    "パーソナリティ関数のスロットは PC 相対でだけ指せる");
+  return MCSymbolRefExpr::create(Sym, X86::S_GOTPCREL, Ctx);
+}
+
 void X86MCAsmInfoMicrosoft::anchor() { }
 
 X86MCAsmInfoMicrosoft::X86MCAsmInfoMicrosoft(const Triple &Triple,
@@ -203,6 +234,10 @@ bool X86MCAsmInfoDarwin::isValidUnquotedName(StringRef Name) const {
 }
 
 bool X86ELFMCAsmInfo::isValidUnquotedName(StringRef Name) const {
+  return isValidX86UnquotedName(*this, Name);
+}
+
+bool X86NOSMCAsmInfo::isValidUnquotedName(StringRef Name) const {
   return isValidX86UnquotedName(*this, Name);
 }
 

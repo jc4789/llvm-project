@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /* .NOS：Nocturne の実行ファイル形式。オブジェクトファイル、アーカイブ、プログラム、ライブラリー、ドライバー、カーネル
-   のイメージは、どれもこの形式で、ヘッダーの kind で分ける。形式の説明は docs/nos.md、設計の理由は
-   docs/records/nos-20261120/sekkei.md。このヘッダーは <stdint.h> だけを使い、ほかの言語のツール（LLVM のフォーク、
-   Go のリンカー、object クレート）は、ここからコピーか生成で同じ定義を持つ。
+   のイメージは、どれもこの形式で、ヘッダーの kind で分ける。規則と理由は docs/nos.md。このヘッダーは <stdint.h>
+   だけを使い、ほかの言語のツール（LLVM のフォーク、Go のリンカー、object クレート）は、ここからコピーか生成で同じ
+   定義を持つ。
 
    ファイル：struct nos_file（コンテナのヘッダー）、struct nos_slice の配列、コンテナのテーブルの一覧。スライスは
    一つのアーキテクチャのイメージかオブジェクトで、自分の範囲の中で完結する（中のオフセットは全部スライスの先頭から）。
@@ -13,13 +13,21 @@
 
    拡張の規則（20 年使うための規則。読み込み側は全部これに従う）：
    - ヘッダーと配列の要素は、後ろにフィールドを足して大きくなる。ヘッダーは head_bytes、配列は要素の大きさ
-     （slice_bytes、table_bytes、region_bytes、テーブルの entry_bytes）を持つ。読み込み側は、自分の知る大きさ以上なら
-     知る分だけを読み、要素の大きさで進む。知る大きさより小さければ拒否する。
-   - flags の bit 0〜15 は、知らなければ扱えない bit。知らない bit が立った物は、知らない物として扱う（テーブルなら
-     下の CRITICAL の規則、リージョンならイメージを拒否）。bit 16〜31 は、知らなければ無視してよい bit。
+     （slice_bytes、table_bytes、region_bytes、テーブルの entry_bytes）を持つ。読み込み側は要素の大きさで進み、知る分
+     だけを読み、知る大きさに足りない後ろのフィールドは 0 として読む。後ろに足すフィールドは、0 が「無い」か既定の
+     値を意味する形にする。最初の大きさ（下の NOS_MIN_*）より小さい物は拒否する。
+   - flags の bit 0〜15 は、知らなければ扱えない bit。bit 16〜31 は、知らなければ無視してよい bit。
+   - 知らない値（enum の値と、bit 0〜15 の知らない bit）：テーブルの種類なら、NOS_TABLE_CRITICAL のテーブルは拒否し、
+     ほかは無視する。スライスの machine なら、そのスライスを選ばない。見せるだけの値（プログラムの宣言、アイコン、
+     関数名）なら、そのエントリーを使わない。ほかの値（リージョン、リロケーション、プロバイダー、セクション、
+     シンボルなど）なら、その値を使う読み込み側がファイルを拒否する。
    - reserved は書く側が 0 にし、読み込み側は読まない。
-   - 知らない種類のテーブルは、NOS_TABLE_CRITICAL なら拒否し、なければ無視する。一つの一覧に同じ種類のテーブルは一つ。
+   - 一つの一覧に同じ種類のテーブルは一つ。
    - 先頭 8 byte の magic と、format の位置は変えない。format は、この規則そのものが変わる時だけ上がる。
+
+   置き方：コンテナのヘッダー、スライスの配列、コンテナのテーブルの一覧と中身、各スライスの範囲は、互いに重ならない。
+   スライスの中のヘッダー、機能の配列、リージョンの配列、テーブルの一覧、リージョンのファイル内のデータ、テーブルの
+   中身も、互いに重ならない。そのため nos strip と nos thin は、中身を書き換えずに範囲を移せる。
 
    読み込み側の約束（common/nos_read.c）：範囲外を読まない、オーバーフローで止まらない、読む量はファイルの大きさで
    決まり、固定の上限を置かない。書き込み可能かつ実行可能なリージョンは、形式に存在しない。 */
@@ -34,13 +42,14 @@ extern "C" {
 
 /* ---- コンテナ ---- */
 
-/* 0x89 は 0x80 以上なのでテキストと取り違えない。CR LF と LF で、改行を変換するコピーで壊れたファイルを見分ける。 */
-#define NOS_MAGIC_BYTES 0x89, 'N', 'O', 'S', 0x0D, 0x0A, 0x1A, 0x0A
+/* 0x89 は 0x80 以上なので、テキストと取り違えず、7 bit の転送で壊れたファイルを見分ける。CR LF と LF は、改行を
+   変換するコピーで壊れたファイルを見分ける。NUL は、テキストを扱う道具（版管理の差分など）にバイナリと判断させる。 */
+#define NOS_MAGIC_BYTES 0x89, 'N', 'O', 'S', 0x0D, 0x0A, 0x00, 0x0A
 #define NOS_FORMAT 1u
 
 enum nos_kind {
-    NOS_KIND_OBJECT = 1,  /* コンパイラーとアセンブラーの出力。スライスは一つ（2.13） */
-    NOS_KIND_ARCHIVE = 2, /* オブジェクトとツール用のデータの集まり。スライスは一つ（2.14） */
+    NOS_KIND_OBJECT = 1,  /* コンパイラーとアセンブラーの出力。スライスは一つ */
+    NOS_KIND_ARCHIVE = 2, /* オブジェクトとツール用のデータの集まり。スライスは一つ */
     NOS_KIND_PROGRAM = 3, /* プロセスの最初のイメージ */
     NOS_KIND_LIBRARY = 4, /* 動いているプロセスにマップするイメージ（SYS_IMAGE_MAP） */
     NOS_KIND_DRIVER = 5,  /* カーネルのドライバーのイメージ */
@@ -52,9 +61,9 @@ struct nos_file {
     uint32_t format;       /* NOS_FORMAT */
     uint32_t kind;         /* enum nos_kind */
     uint32_t head_bytes;   /* このヘッダーの大きさ */
-    uint32_t slice_count;  /* 1 以上 */
+    uint32_t slice_count;  /* 1 以上。コンテナのテーブル RUN を持つプログラムは 0 */
     uint32_t slice_bytes;  /* struct nos_slice 一つの大きさ */
-    uint32_t table_count;  /* コンテナのテーブル（アイコン） */
+    uint32_t table_count;  /* コンテナのテーブル（プログラムの宣言とアイコン） */
     uint32_t table_bytes;  /* struct nos_table 一つの大きさ */
     uint32_t reserved;
     uint64_t slices;       /* struct nos_slice の配列の、ファイル先頭からのオフセット（8 に揃う） */
@@ -74,8 +83,9 @@ struct nos_slice {
 };
 
 /* スライスの選択：読み込み側は配列の順に見て、machine が一致し、page_shift が使えて、スライスが要求する機能を
-   そのマシンが全部持つ最初のスライスを選ぶ。作る側は、特化したものから並べる。マシンの機能は、カーネルが CPUID の
-   bit から決め、OS が状態を有効にしたもの（XCR0 の bit が要るもの）だけを含み、全 CPU に共通の分にする。
+   そのマシンが全部持つ最初のスライスを選ぶ。作る側は、特化したものから並べる（比べられない機能の集合の順は、作る側
+   が決める）。マシンの機能は、カーネルとブートローダーが同じ関数（nos_x86_64_features、common/nos_read.h）で CPUID
+   から決め、OS が状態を有効にするもの（XCR0 の bit が要るもの）だけを含み、全 CPU に共通の分にする。
 
    x86-64 の機能の番号：最低要件（kernel/src/arch/cpu.c の required。x86-64-v4 の命令を含む）を超える命令セットの
    拡張。CPUID の場所は leaf.subleaf:レジスター[bit] で、出典は Intel SDM 093 Vol. 1 第 21 章、Intel ISE 319433-063 の
@@ -140,11 +150,13 @@ enum nos_x86_64_feature {
     NOS_X86_64_APX_F = 56,             /* 7.1:EDX[21]。XCR0[19] */
     NOS_X86_64_APX_NCI_NDD_NF = 57,    /* 0x29.0:EBX[0]（APX_F の時だけ leaf 0x29 がある） */
 };
+/* 機能の番号の上限（一番大きい番号 + 1）。番号を足したら、これも変える。機能の bit の配列の大きさに使う。 */
+#define NOS_X86_64_FEATURE_COUNT 58u
 
 /* ---- テーブル ---- */
 
 #define NOS_TABLE_CRITICAL 0x1u /* 知らない種類なら、読み込み側はそのイメージを拒否する */
-#define NOS_TABLE_DETACHED 0x2u /* 外してもイメージの意味が変わらない。ハッシュに含めない。nos strip が外す */
+#define NOS_TABLE_DETACHED 0x2u /* 外してもイメージの意味が変わらない。ハッシュに含めない。nos strip が外せる */
 
 struct nos_table {
     uint32_t type;         /* コンテナとスライスでそれぞれの enum */
@@ -157,9 +169,40 @@ struct nos_table {
 
 /* コンテナのテーブル：アーキテクチャに依存しないもの。fat binary のスライスはこれを共有する。 */
 enum nos_file_table {
-    NOS_FILE_ICONS = 1,      /* struct nos_icon */
-    NOS_FILE_ICON_FRAMES = 2, /* struct nos_icon_frame */
-    NOS_FILE_ICON_DATA = 3,   /* byte 列：フレームの画像 */
+    NOS_FILE_STRINGS = 1,       /* byte 列：NUL 終端の UTF-8。ほかのコンテナのテーブルがオフセットで指す */
+    NOS_FILE_PROGRAM = 2,       /* struct nos_program。一つ */
+    NOS_FILE_PROGRAM_NAMES = 3, /* struct nos_program_name */
+    NOS_FILE_OPENS = 4,         /* struct nos_opens */
+    NOS_FILE_RUN = 5,           /* CRITICAL。struct nos_run。一つ */
+    NOS_FILE_ICONS = 6,         /* struct nos_icon */
+    NOS_FILE_ICON_FRAMES = 7,   /* struct nos_icon_frame */
+    NOS_FILE_ICON_DATA = 8,     /* byte 列：フレームの画像 */
+};
+
+/* ---- プログラムの宣言 ----
+   プログラムレジストリ（user/services/programs）、シェル、Files が読む、利用者に見せる値。PROGRAM を持つファイルが
+   レジストリに載る。サービスの宣言（ケイパビリティ、起こし方）はシステムの方針で、ファイルが自分で決めないので、
+   ここに置かない（scripts/programs.py が生成する、サービスマネージャーの表）。
+
+   RUN を持つファイルはスライスを持たず（slice_count が 0、種類は PROGRAM）、ほかのプログラムが文書を開いて走らせる
+   プログラム（スクリプト）。 */
+#define NOS_PROGRAM_MENU 0x10000u    /* 開始メニューに出す */
+#define NOS_PROGRAM_DESKTOP 0x20000u /* デスクトップに出す */
+struct nos_program {
+    uint32_t flags;    /* NOS_PROGRAM_* */
+    uint32_t reserved;
+};
+struct nos_program_name {
+    uint32_t language; /* STRINGS の中のオフセット：BCP 47 の言語タグ（RFC 5646） */
+    uint32_t name;     /* STRINGS の中のオフセット：その言語の表示名 */
+};
+struct nos_opens {
+    uint32_t type;   /* STRINGS の中のオフセット：開ける文書の拡張子。"*" は拡張子の無い文書 */
+    uint32_t flags;  /* 0 */
+};
+struct nos_run {
+    uint32_t program;  /* STRINGS の中のオフセット：走らせるプログラムの名前 */
+    uint32_t argument; /* STRINGS の中のオフセット：このファイルと同じフォルダーにある、渡す文書の名前 */
 };
 
 /* ---- アイコン ----
@@ -235,7 +278,8 @@ struct nos_unwind {
 enum nos_region_kind {
     NOS_REGION_CODE = 1,      /* 読み取りと実行。全プロセスで同じ物理ページ。リロケーションなし */
     NOS_REGION_CONSTANT = 2,  /* 読み取り。全プロセスで同じ物理ページ。リロケーションなし */
-    NOS_REGION_RELOCATED = 3, /* リロケーションの後に読み取り専用。プロセスのプライベートなページ */
+    NOS_REGION_RELOCATED = 3, /* ベースごとにリロケーションを適用した後、読み取り専用。同じベースでマップする
+                                 プロセスの間で共有できる */
     NOS_REGION_DATA = 4,      /* 読み書き。プロセスのプライベートなページ */
 };
 
@@ -248,7 +292,8 @@ struct nos_region {
     uint64_t file_bytes;    /* CODE、CONSTANT、RELOCATED は memory_bytes と同じ。DATA は以下で、残りは 0 */
 };
 /* リージョンはアドレスの昇順で、ページを分け合わず、[0, span) の中にある。間の隙間はマップしない。ファイルの中の
-   データもページを分け合わない。 */
+   データもページを分け合わない。CODE と CONSTANT はリロケーションを持たないので、リンカーは、イメージのアドレスの
+   絶対値が要る CODE のセクションをエラーにし、CONSTANT のセクションを RELOCATED に置く。 */
 
 /* スライスのテーブル。 */
 enum nos_image_table {
@@ -261,7 +306,7 @@ enum nos_image_table {
     NOS_IMAGE_EXPORTS = 7,          /* struct nos_export。(provider, 名前の byte) の昇順 */
     NOS_IMAGE_DRIVER = 8,           /* struct nos_driver。一つ */
     NOS_IMAGE_RULES = 9,            /* struct n_hal_term（common/hal_abi.h）の並び。NOS_RULE_TERM_BYTES */
-    NOS_IMAGE_KERNEL = 10,          /* CRITICAL。struct nos_kernel。一つ */
+    NOS_IMAGE_KERNEL = 10,          /* CRITICAL。struct nos_kernel。ページテーブルの段数ごとに一つ */
     NOS_IMAGE_NAMES = 11,           /* DETACHED。struct nos_name。start の昇順 */
     NOS_IMAGE_NAME_STRINGS = 12,    /* DETACHED。byte 列：NAMES の名前 */
     NOS_IMAGE_BLOBS = 13,           /* struct nos_blob：ツール用の、マップしないデータ（rustc のメタデータ） */
@@ -299,7 +344,7 @@ enum nos_dwarf {
    RELOCATIONS のエントリーは、リージョン一つの分。ページ i のリロケーションは、RELOCATION_DATA の
    uint32_t start[pages + 1]（run.pages の位置）と uint16_t offset[start[pages]]（run.entries の位置）で、
    offset[start[i]] から offset[start[i + 1] - 1] まで。値はページ内の byte オフセットの昇順で重複せず、8 byte の値は
-   ページ境界をまたがない。pages はリージョンの file_bytes をページに切り上げた数。
+   ページ境界をまたがない（またぐ値はリンカーのエラー）。pages はリージョンの file_bytes をページに切り上げた数。
 
    プログラムとライブラリーでは、カーネルがページに初めてアクセスがあった時に、そのページの内容を読み、そのページの分
    だけを適用してマップする。RELOCATED のページは読み取り専用でマップする。ドライバーとカーネルは、読み込みの時に全部を
@@ -360,14 +405,14 @@ struct nos_driver {
 #define NOS_RULE_START 0u
 
 /* ---- カーネル ----
-   ブートローダーは image の範囲から乱数でベースを選び（align に揃える）、direct の範囲にダイレクトマップを置く。 */
-#define NOS_KERNEL_PAGING_4 0x1u /* 4 段のページテーブル */
-#define NOS_KERNEL_PAGING_5 0x2u /* 5 段のページテーブル */
+   KERNEL のエントリーは、カーネルが動けるページテーブルの段数ごとに一つで、リンカーがカーネルの宣言 nos.kernel
+   （NOS_KERNEL）から作る。ブートローダーが段数を決め（common/boot_info.h）、その段数のエントリーの image の範囲から
+   乱数でベースを選び（align に揃える）、direct の範囲にダイレクトマップを置く。 */
 struct nos_kernel {
+    uint32_t levels;                  /* ページテーブルの段数：4 か 5 */
+    uint32_t flags;                   /* 0 */
     uint64_t image_low, image_high;   /* カーネルのイメージを置いてよい仮想アドレスの範囲 [low, high) */
     uint64_t direct_low, direct_high; /* ダイレクトマップを置いてよい仮想アドレスの範囲 [low, high) */
-    uint32_t paging;                  /* NOS_KERNEL_PAGING_* */
-    uint32_t flags;                   /* 0 */
 };
 
 /* ---- 関数名とツール用のデータ ---- */
@@ -391,9 +436,11 @@ struct nos_blob {
    2. 機能の配列（feature_count × 2 byte）
    3. リージョンの順に：リージョンの記述（region_bytes。file_offset を 0 にしたもの）と、そのファイル内のデータ
    4. テーブルの一覧の順に、DETACHED でないテーブルの：記述（table_bytes。offset を 0 にしたもの）と中身
-   使い道：デバッグ情報を持つコピーとの対応づけ、ハイバネーションのイメージのカーネルの確認、将来の署名の範囲。 */
+   ヘッダーにオフセットの欄を足すなど、この並びを変える時は、新しい hash_kind にする。
+   使い道：デバッグ情報を持つコピーとの対応づけ、ハイバネーションのイメージのカーネルの確認、ブートローダーが
+   カーネルとブートドライバーを TPM に記録する値。コンテナのテーブルはイメージのハッシュに入らない。 */
 
-/* ---- オブジェクトとアーカイブのスライス ---- */
+/* ---- オブジェクトのスライス ---- */
 struct nos_object {
     uint32_t head_bytes;     /* このヘッダーの大きさ */
     uint32_t table_count;
@@ -411,7 +458,7 @@ enum nos_object_table {
     NOS_OBJECT_GROUPS = 5,       /* CRITICAL。struct nos_group */
 };
 
-/* セクションの役割。役割がリージョンを決め、名前は決めない。 */
+/* セクションの役割。役割がリージョンを決め、名前は決めない（DECLARATION は名前で中身が決まる）。 */
 enum nos_role {
     NOS_ROLE_CODE = 1,        /* CODE */
     NOS_ROLE_CONSTANT = 2,    /* CONSTANT（イメージのアドレスへのリロケーションを持てば、リンカーが RELOCATED に置く） */
@@ -423,23 +470,26 @@ enum nos_role {
     NOS_ROLE_FINI = 8,        /* 同じ */
     NOS_ROLE_UNWIND = 9,      /* CFI の CIE と FDE */
     NOS_ROLE_DEBUG = 10,      /* DWARF の一つの部分（dwarf_part） */
-    NOS_ROLE_DECLARATION = 11, /* 名前が nos. で始まる宣言（下の「宣言」）。マップしない */
+    NOS_ROLE_DECLARATION = 11, /* 宣言（下の「宣言」）。名前は nos. で始まる。マップしない */
     NOS_ROLE_BLOB = 12,       /* ツール用のデータ。名前が BLOBS の名前になる。マップしない */
 };
 
 #define NOS_SECTION_RETAIN 0x1u /* 参照がなくても、不要セクションの削除で外さない */
 #define NOS_SECTION_MERGE 0x2u  /* entry_bytes の要素の並びで、同じ要素をまとめてよい */
 #define NOS_SECTION_STRINGS 0x4u /* MERGE で、要素が NUL 終端の文字列 */
+/* MERGE のセクションを指すリロケーション：シンボルが SECTION なら、値 + A の位置の要素を指す。ほかのシンボルなら、
+   そのシンボルの要素を指し、A はその要素からの差。書く側は、A が 0 でない参照のシンボルを SECTION のシンボルに
+   替えない（替えると、別の要素を指しうる）。 */
 
 struct nos_section {
     uint32_t name;          /* STRINGS の中のオフセット */
     uint32_t role;          /* enum nos_role */
-    uint32_t align_shift;   /* アラインメントは 1 << align_shift */
+    uint32_t align_shift;   /* アラインメントは 1 << align_shift。30 以下 */
     uint32_t flags;         /* NOS_SECTION_* */
     uint32_t group;         /* GROUPS の番号 + 1。0 はなし */
     uint32_t parent;        /* セクションの番号 + 1：親が残る時だけ残る（関数の FDE など）。0 はなし */
     uint32_t entry_bytes;   /* MERGE の要素の大きさ */
-    uint32_t priority;      /* INIT と FINI の順序 */
+    uint32_t priority;      /* INIT と FINI の順序。ソースに指定が無ければ 65535 */
     uint32_t dwarf_part;    /* DEBUG の enum nos_dwarf */
     uint32_t reserved;
     uint64_t offset;        /* 中身の、スライス先頭からのオフセット。ZERO と TLS_ZERO は 0 */
@@ -468,6 +518,8 @@ enum nos_symbol_type {
     NOS_SYMBOL_SECTION = 4,  /* セクションの先頭。name は 0 でよい */
     NOS_SYMBOL_FILE = 5,     /* 元のファイルの名前。section は NOS_SYMBOL_ABSOLUTE */
 };
+/* 見え方は、定義された GLOBAL と WEAK のシンボルだけが意味を持つ。LOCAL のシンボルには IMAGE を、未定義の
+   シンボルには EXPORTABLE を書き、読み込み側はどちらも読まない。 */
 enum nos_visibility {
     NOS_VISIBILITY_IMAGE = 1,      /* イメージの中だけ。エクスポートにならない */
     NOS_VISIBILITY_EXPORTABLE = 2, /* リンクの指定でエクスポートにできる */
@@ -493,7 +545,9 @@ struct nos_relocation {
 };
 
 enum nos_selection {
-    NOS_SELECT_ANY = 1, /* 同じシンボルのグループは、最初の一つだけを残す */
+    NOS_SELECT_ANY = 1, /* 同じシンボルのグループは、最初の一つだけを残す。名づけるシンボルが GLOBAL か WEAK なら、
+                           名前が同じグループを同じとみなす。LOCAL なら、そのファイルの中だけで選ぶ（部分リンクで
+                           LOCAL にしたグループは、ほかのファイルと競わない） */
 };
 struct nos_group {
     uint32_t symbol;     /* グループを名づけるシンボルの番号 */
@@ -501,7 +555,18 @@ struct nos_group {
 };
 
 /* x86-64 のリロケーション。S はシンボルのアドレス、A は addend、P はリロケーションの場所、G はリンカーが作る 8 byte の
-   スロットのアドレス（中身は S）、TP はスレッドポインター（FS のベース）。 */
+   スロットのアドレス（中身は S）、TP はスレッドポインター（FS のベース）、D はリンカーが作る TLS のディスクリプター
+   のアドレス。
+
+   TLS のディスクリプターは 16 byte：解決の関数のアドレスと、その引数（S の TLS ブロック内のオフセット）。
+   解決の関数は、ライブラリー自身が定義する NOS_TLS_RESOLVER の関数で、rax にディスクリプターのアドレスを受け、
+   rax に S - TP を返し、ほかのレジスターとフラグ以外の状態を変えない。ライブラリーはスレッドが動き始めた後に
+   マップされるので、TLS ブロックはスレッドが初めて使った時に作る。
+
+   プログラムの TLS ブロックは [TP - T, TP) にある。T は tls_bytes を tls_align の倍数に切り上げた値で、TP（スレッドの
+   struct n_thread_block の先頭）は tls_align に揃う。位置がリンクの時に決まるので、リンカーはプログラムの
+   ディスクリプターを作らず、命令を固定オフセットに書き換える。 */
+#define NOS_TLS_RESOLVER "__nos_tls_resolve"
 enum nos_x86_64_relocation {
     NOS_X86_64_ABS64 = 1,        /* S + A。データの中のポインター */
     NOS_X86_64_ABS32 = 2,        /* S + A を 32 bit の符号なしで。絶対シンボルだけ */
@@ -512,19 +577,31 @@ enum nos_x86_64_relocation {
     NOS_X86_64_SLOT32 = 7,       /* G + A - P */
     NOS_X86_64_SLOT32_LOAD = 8,  /* G + A - P。命令は mov r64, [rip + x]。S がイメージの中なら、リンカーが lea にする */
     NOS_X86_64_TP32 = 9,         /* S + A - TP。プログラムの TLS */
-    NOS_X86_64_TP_SLOT32 = 10,   /* G + A - P。スロットの中身は S - TP。プログラムでは固定オフセットに書き換え、
-                                    ライブラリーではエラー */
-    NOS_X86_64_TLS_PAIR32 = 11,  /* ペア {0, S の TLS ブロック内のオフセット} のアドレス + A - P。ライブラリーの
-                                    __tls_get_addr。プログラムでは固定オフセットに書き換える */
-    NOS_X86_64_TLS_MODULE32 = 12, /* ペア {0, 0} のアドレス + A - P。同じ */
-    NOS_X86_64_TLS_OFFSET32 = 13, /* S の TLS ブロック内のオフセット + A */
+    NOS_X86_64_TP_SLOT32 = 10,   /* G + A - P。スロットの中身は S - TP。ライブラリーではエラー。プログラムでは、命令が
+                                    REX.W の mov r64, [rip + x] か add r64, [rip + x] なら、リンカーが mov r64, imm32 か
+                                    add r64, imm32 に書き換え、ほかの形ならスロットに S - TP の値を置く */
+    NOS_X86_64_TLS_DESCRIPTOR32 = 11, /* D + A - P（A は disp32 から命令の終わりまでの −4）。命令は
+                                         lea rax, [rip + x] で、続く call [rax]（TLS_CALL）が rax に S - TP を返す。
+                                         プログラムでは、リンカーが mov rax, S - TP（7 byte）に書き換える */
+    NOS_X86_64_TLS_CALL = 12,    /* ディスクリプターの呼び出し call [rax]（2 byte）の印で、値を書かない。プログラム
+                                    では、リンカーが 2 byte の nop に書き換える */
+    NOS_X86_64_TLS_OFFSET32 = 13, /* S の TLS ブロック内のオフセット + A。TLS ブロックの先頭のディスクリプター
+                                     （_TLS_MODULE_BASE_）と組む */
     NOS_X86_64_TLS_OFFSET64 = 14, /* 同じ。DWARF の TLS の場所 */
     NOS_X86_64_SECTION32 = 15,   /* S の出力セクションの中のオフセット + A。DWARF の部分の間の参照 */
     NOS_X86_64_SECTION64 = 16,   /* 同じ */
 };
 
-/* アーカイブ：MEMBERS、SYMBOLS（名前の byte の昇順）、STRINGS。メンバーは完全な .NOS のオブジェクトか、ツール用の
+/* ---- アーカイブのスライス ----
+   テーブルは MEMBERS、SYMBOLS（名前の byte の昇順）、STRINGS。メンバーは完全な .NOS のオブジェクトか、ツール用の
    データで、8 に揃う。インデックスは書く側（nos ar、rustc）が作る。 */
+struct nos_archive {
+    uint32_t head_bytes;   /* このヘッダーの大きさ */
+    uint32_t table_count;
+    uint32_t table_bytes;  /* struct nos_table 一つの大きさ */
+    uint32_t reserved;
+    uint64_t tables;       /* struct nos_table[table_count] の、スライス先頭からのオフセット（8 に揃う） */
+};
 enum nos_archive_table {
     NOS_ARCHIVE_STRINGS = 1,  /* byte 列 */
     NOS_ARCHIVE_MEMBERS = 2,  /* CRITICAL。struct nos_member */
@@ -546,18 +623,22 @@ struct nos_archive_symbol {
 };
 
 /* ---- 宣言 ----
-   オブジェクトの役割 DECLARATION のセクションは、名前で中身が決まり、リンカーがスライスのテーブルに移す。中身は
-   ポインターを持たないレコードの並びで、レコードは 8 byte に揃い、bytes がレコードの長さ（詰めを含む）。
+   オブジェクトの役割 DECLARATION のセクションは、名前で中身が決まり、リンカーがスライスのテーブルに移す。名前は
+   下の五つのどれかで、ほかはリンカーのエラー。名前が nos. で始まるセクションの役割は、アセンブラーとコンパイラーが
+   DECLARATION にする。中身はポインターを持たないレコードの並びで、レコードは 8 byte に揃い、bytes がレコードの長さ
+   （詰めを含む）。
 
    nos.requires  struct nos_provider_record → REQUIRES。同じ名前の要求は一つにまとめる（major が違えばエラー、minor は
                  大きい方）
    nos.provides  struct nos_provider_record → PROVIDES
    nos.driver    struct nos_driver_record → DRIVER。イメージに一つ
-   nos.rules     struct n_hal_term の並び → RULES。そのまま続けて並べる */
+   nos.rules     struct n_hal_term の並び → RULES。そのまま続けて並べる
+   nos.kernel    struct nos_kernel_record → KERNEL。カーネルのイメージだけで、ページテーブルの段数ごとに一つ */
 #define NOS_SECTION_REQUIRES "nos.requires"
 #define NOS_SECTION_PROVIDES "nos.provides"
 #define NOS_SECTION_DRIVER "nos.driver"
 #define NOS_SECTION_RULES "nos.rules"
+#define NOS_SECTION_KERNEL "nos.kernel"
 
 /* レコードの頭。NUL 終端の UTF-8 の名前が続く。 */
 struct nos_provider_record {
@@ -568,6 +649,15 @@ struct nos_provider_record {
 struct nos_driver_record {
     uint32_t bytes;
     uint32_t flags; /* NOS_DRIVER_* */
+};
+/* 名前を持たないレコード。フィールドの意味は struct nos_kernel と同じ。 */
+struct nos_kernel_record {
+    uint32_t bytes;
+    uint32_t levels;
+    uint32_t flags;
+    uint32_t reserved;
+    uint64_t image_low, image_high;
+    uint64_t direct_low, direct_high;
 };
 
 #if defined(__clang__)
@@ -592,6 +682,12 @@ struct nos_driver_record {
         uint32_t bytes, flags;                                                                                  \
         char name[sizeof(name_)];                                                                               \
     } __attribute__((aligned(8))) nos_driver_declared = {sizeof nos_driver_declared, (flags_), name_}
+/* このカーネルは、ページテーブルが levels_ 段の時、イメージを [image_low_, image_high_) に、ダイレクトマップを
+   [direct_low_, direct_high_) に置ける。 */
+#define NOS_KERNEL(levels_, image_low_, image_high_, direct_low_, direct_high_)                                  \
+    __attribute__((used, retain, section(NOS_SECTION_KERNEL), aligned(8))) static const struct nos_kernel_record \
+        NOS_UNIQUE(nos_kernel_) = {sizeof(struct nos_kernel_record), (levels_), 0, 0, (image_low_), (image_high_),  \
+                                   (direct_low_), (direct_high_)}
 #endif
 
 #ifdef __cplusplus
@@ -599,31 +695,69 @@ struct nos_driver_record {
 #else
 #define NOS_STATIC_ASSERT _Static_assert
 #endif
-NOS_STATIC_ASSERT(sizeof(struct nos_file) == 56, "struct nos_file");
-NOS_STATIC_ASSERT(sizeof(struct nos_slice) == 32, "struct nos_slice");
-NOS_STATIC_ASSERT(sizeof(struct nos_table) == 32, "struct nos_table");
-NOS_STATIC_ASSERT(sizeof(struct nos_icon) == 16, "struct nos_icon");
-NOS_STATIC_ASSERT(sizeof(struct nos_icon_frame) == 32, "struct nos_icon_frame");
-NOS_STATIC_ASSERT(sizeof(struct nos_image) == 240, "struct nos_image");
+/* 最初の大きさ（拡張の規則）。読み込み側はこれより小さいヘッダーと要素を拒否する。構造体を大きくしても、この値は
+   変えない。 */
+#define NOS_MIN_FILE 56u
+#define NOS_MIN_SLICE 32u
+#define NOS_MIN_TABLE 32u
+#define NOS_MIN_PROGRAM 8u
+#define NOS_MIN_PROGRAM_NAME 8u
+#define NOS_MIN_OPENS 8u
+#define NOS_MIN_RUN 8u
+#define NOS_MIN_ICON 16u
+#define NOS_MIN_ICON_FRAME 32u
+#define NOS_MIN_IMAGE 240u
+#define NOS_MIN_REGION 40u
+#define NOS_MIN_RELOCATION_RUN 24u
+#define NOS_MIN_PROVIDER 16u
+#define NOS_MIN_IMPORT 24u
+#define NOS_MIN_EXPORT 16u
+#define NOS_MIN_DRIVER 8u
+#define NOS_MIN_RULE_TERM NOS_RULE_TERM_BYTES
+#define NOS_MIN_KERNEL 40u
+#define NOS_MIN_NAME 24u
+#define NOS_MIN_BLOB 24u
+#define NOS_MIN_OBJECT 32u
+#define NOS_MIN_SECTION 72u
+#define NOS_MIN_SYMBOL 32u
+#define NOS_MIN_RELOCATION 24u
+#define NOS_MIN_GROUP 8u
+#define NOS_MIN_ARCHIVE 24u
+#define NOS_MIN_MEMBER 24u
+#define NOS_MIN_ARCHIVE_SYMBOL 8u
+
+/* 今の構造体の大きさ。構造体を大きくする時は、ここを新しい大きさにする（NOS_MIN_* は変えない）。 */
+NOS_STATIC_ASSERT(sizeof(struct nos_file) == NOS_MIN_FILE, "struct nos_file");
+NOS_STATIC_ASSERT(sizeof(struct nos_slice) == NOS_MIN_SLICE, "struct nos_slice");
+NOS_STATIC_ASSERT(sizeof(struct nos_table) == NOS_MIN_TABLE, "struct nos_table");
+NOS_STATIC_ASSERT(sizeof(struct nos_program) == NOS_MIN_PROGRAM, "struct nos_program");
+NOS_STATIC_ASSERT(sizeof(struct nos_program_name) == NOS_MIN_PROGRAM_NAME, "struct nos_program_name");
+NOS_STATIC_ASSERT(sizeof(struct nos_opens) == NOS_MIN_OPENS, "struct nos_opens");
+NOS_STATIC_ASSERT(sizeof(struct nos_run) == NOS_MIN_RUN, "struct nos_run");
+NOS_STATIC_ASSERT(sizeof(struct nos_icon) == NOS_MIN_ICON, "struct nos_icon");
+NOS_STATIC_ASSERT(sizeof(struct nos_icon_frame) == NOS_MIN_ICON_FRAME, "struct nos_icon_frame");
+NOS_STATIC_ASSERT(sizeof(struct nos_image) == NOS_MIN_IMAGE, "struct nos_image");
 NOS_STATIC_ASSERT(sizeof(struct nos_unwind) == 8, "struct nos_unwind");
-NOS_STATIC_ASSERT(sizeof(struct nos_region) == 40, "struct nos_region");
-NOS_STATIC_ASSERT(sizeof(struct nos_relocation_run) == 24, "struct nos_relocation_run");
-NOS_STATIC_ASSERT(sizeof(struct nos_provider) == 16, "struct nos_provider");
-NOS_STATIC_ASSERT(sizeof(struct nos_import) == 24, "struct nos_import");
-NOS_STATIC_ASSERT(sizeof(struct nos_export) == 16, "struct nos_export");
-NOS_STATIC_ASSERT(sizeof(struct nos_driver) == 8, "struct nos_driver");
-NOS_STATIC_ASSERT(sizeof(struct nos_kernel) == 40, "struct nos_kernel");
-NOS_STATIC_ASSERT(sizeof(struct nos_name) == 24, "struct nos_name");
-NOS_STATIC_ASSERT(sizeof(struct nos_blob) == 24, "struct nos_blob");
-NOS_STATIC_ASSERT(sizeof(struct nos_object) == 32, "struct nos_object");
-NOS_STATIC_ASSERT(sizeof(struct nos_section) == 72, "struct nos_section");
-NOS_STATIC_ASSERT(sizeof(struct nos_symbol) == 32, "struct nos_symbol");
-NOS_STATIC_ASSERT(sizeof(struct nos_relocation) == 24, "struct nos_relocation");
-NOS_STATIC_ASSERT(sizeof(struct nos_group) == 8, "struct nos_group");
-NOS_STATIC_ASSERT(sizeof(struct nos_member) == 24, "struct nos_member");
-NOS_STATIC_ASSERT(sizeof(struct nos_archive_symbol) == 8, "struct nos_archive_symbol");
+NOS_STATIC_ASSERT(sizeof(struct nos_region) == NOS_MIN_REGION, "struct nos_region");
+NOS_STATIC_ASSERT(sizeof(struct nos_relocation_run) == NOS_MIN_RELOCATION_RUN, "struct nos_relocation_run");
+NOS_STATIC_ASSERT(sizeof(struct nos_provider) == NOS_MIN_PROVIDER, "struct nos_provider");
+NOS_STATIC_ASSERT(sizeof(struct nos_import) == NOS_MIN_IMPORT, "struct nos_import");
+NOS_STATIC_ASSERT(sizeof(struct nos_export) == NOS_MIN_EXPORT, "struct nos_export");
+NOS_STATIC_ASSERT(sizeof(struct nos_driver) == NOS_MIN_DRIVER, "struct nos_driver");
+NOS_STATIC_ASSERT(sizeof(struct nos_kernel) == NOS_MIN_KERNEL, "struct nos_kernel");
+NOS_STATIC_ASSERT(sizeof(struct nos_name) == NOS_MIN_NAME, "struct nos_name");
+NOS_STATIC_ASSERT(sizeof(struct nos_blob) == NOS_MIN_BLOB, "struct nos_blob");
+NOS_STATIC_ASSERT(sizeof(struct nos_object) == NOS_MIN_OBJECT, "struct nos_object");
+NOS_STATIC_ASSERT(sizeof(struct nos_section) == NOS_MIN_SECTION, "struct nos_section");
+NOS_STATIC_ASSERT(sizeof(struct nos_symbol) == NOS_MIN_SYMBOL, "struct nos_symbol");
+NOS_STATIC_ASSERT(sizeof(struct nos_relocation) == NOS_MIN_RELOCATION, "struct nos_relocation");
+NOS_STATIC_ASSERT(sizeof(struct nos_group) == NOS_MIN_GROUP, "struct nos_group");
+NOS_STATIC_ASSERT(sizeof(struct nos_archive) == NOS_MIN_ARCHIVE, "struct nos_archive");
+NOS_STATIC_ASSERT(sizeof(struct nos_member) == NOS_MIN_MEMBER, "struct nos_member");
+NOS_STATIC_ASSERT(sizeof(struct nos_archive_symbol) == NOS_MIN_ARCHIVE_SYMBOL, "struct nos_archive_symbol");
 NOS_STATIC_ASSERT(sizeof(struct nos_provider_record) == 12, "struct nos_provider_record");
 NOS_STATIC_ASSERT(sizeof(struct nos_driver_record) == 8, "struct nos_driver_record");
+NOS_STATIC_ASSERT(sizeof(struct nos_kernel_record) == 48, "struct nos_kernel_record");
 
 #ifdef __cplusplus
 }

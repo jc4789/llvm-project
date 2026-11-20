@@ -11,6 +11,7 @@ add_llvm_component_library(LLVMMC
   MCAsmInfoDarwin.cpp
   MCAsmInfoELF.cpp
   MCAsmInfoGOFF.cpp
+  MCAsmInfoNOS.cpp
   MCAsmInfoWasm.cpp
   MCAsmInfoXCOFF.cpp
   MCAsmMacro.cpp
@@ -38,6 +39,7 @@ add_llvm_component_library(LLVMMC
   MCLinkerOptimizationHint.cpp
   MCMachOStreamer.cpp
   MCMachObjectTargetWriter.cpp
+  MCNOSStreamer.cpp
   MCNullStreamer.cpp
   MCObjectFileInfo.cpp
   MCObjectStreamer.cpp
@@ -47,6 +49,7 @@ add_llvm_component_library(LLVMMC
   MCSchedule.cpp
   MCSection.cpp
   MCSectionMachO.cpp
+  MCSectionNOS.cpp
   MCStreamer.cpp
   MCSFrame.cpp
   MCSPIRVStreamer.cpp
@@ -66,6 +69,7 @@ add_llvm_component_library(LLVMMC
   MCXCOFFObjectTargetWriter.cpp
   MCXCOFFStreamer.cpp
   MachObjectWriter.cpp
+  NOSObjectWriter.cpp
   SPIRVObjectWriter.cpp
   StringTableBuilder.cpp
   TargetRegistry.cpp

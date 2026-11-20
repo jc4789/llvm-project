@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -22,6 +23,7 @@
 #include "llvm/BinaryFormat/GOFF.h"
 #include "llvm/BinaryFormat/MachO.h"
 #include "llvm/BinaryFormat/Wasm.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/CodeGen/BasicBlockSectionUtils.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineFunction.h"
@@ -52,12 +54,14 @@
 #include "llvm/MC/MCSectionELF.h"
 #include "llvm/MC/MCSectionGOFF.h"
 #include "llvm/MC/MCSectionMachO.h"
+#include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCSectionWasm.h"
 #include "llvm/MC/MCSectionXCOFF.h"
 #include "llvm/MC/MCStreamer.h"
 #include "llvm/MC/MCSymbol.h"
 #include "llvm/MC/MCSymbolELF.h"
 #include "llvm/MC/MCSymbolGOFF.h"
+#include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/MC/MCValue.h"
 #include "llvm/MC/SectionKind.h"
 #include "llvm/ProfileData/InstrProf.h"
@@ -2944,4 +2948,255 @@ TargetLoweringObjectFileGOFF::getStaticXtorSection(unsigned Priority) const {
                    GOFF::ESD_BSC_Section, Prio},
       SInit);
   return Xtor;
+}
+
+//===----------------------------------------------------------------------===//
+//                                  .NOS
+//===----------------------------------------------------------------------===//
+
+void TargetLoweringObjectFileNOS::Initialize(MCContext &Ctx,
+                                             const TargetMachine &TgtM) {
+  TargetLoweringObjectFile::Initialize(Ctx, TgtM);
+  // イメージはどのベースにもマップする。パーソナリティ関数と型の情報は
+  // リンカーが作るスロットを、LSDA は直に、PC 相対で指す。
+  PersonalityEncoding =
+      dwarf::DW_EH_PE_indirect | dwarf::DW_EH_PE_pcrel | dwarf::DW_EH_PE_sdata4;
+  LSDAEncoding = dwarf::DW_EH_PE_pcrel | dwarf::DW_EH_PE_sdata4;
+  TTypeEncoding =
+      dwarf::DW_EH_PE_indirect | dwarf::DW_EH_PE_pcrel | dwarf::DW_EH_PE_sdata4;
+}
+
+void TargetLoweringObjectFileNOS::getModuleMetadata(Module &M) {
+  SmallVector<GlobalValue *, 4> Vec;
+  collectUsedGlobalVariables(M, Vec, /*CompilerUsed=*/false);
+  for (GlobalValue *GV : Vec)
+    if (auto *GO = dyn_cast<GlobalObject>(GV))
+      Used.insert(GO);
+}
+
+/// グループ（COMDAT）を名づけるシンボル。
+static const MCSymbolNOS *getNOSGroup(const GlobalObject *GO, MCContext &Ctx) {
+  const Comdat *C = GO->getComdat();
+  if (!C)
+    return nullptr;
+  if (C->getSelectionKind() != Comdat::Any)
+    report_fatal_error("COMDAT '" + C->getName() +
+                       "' を .NOS のグループにできない（.NOS の選び方は "
+                       "NOS_SELECT_ANY だけ）");
+  return static_cast<const MCSymbolNOS *>(Ctx.getOrCreateSymbol(C->getName()));
+}
+
+/// !associated のグローバル。そのセクションが残る時だけ残る（parent）。
+static const MCSymbolNOS *getNOSParent(const GlobalObject *GO,
+                                       const TargetMachine &TM) {
+  MDNode *MD = GO->getMetadata(LLVMContext::MD_associated);
+  if (!MD)
+    return nullptr;
+  auto *VM = cast<ValueAsMetadata>(MD->getOperand(0).get());
+  auto *Other = dyn_cast<GlobalValue>(VM->getValue());
+  return Other ? static_cast<const MCSymbolNOS *>(TM.getSymbol(Other))
+               : nullptr;
+}
+
+/// 名前に既定の無いセクション（section 属性）の役割。0 で埋める変数にも
+/// 中身を持たせ、同じ名前のセクションを一つの役割にそろえる（名前付きの
+/// 配列）。
+static unsigned getNOSRoleForKind(SectionKind Kind) {
+  if (Kind.isText())
+    return NOS_ROLE_CODE;
+  if (Kind.isThreadLocal())
+    return NOS_ROLE_TLS_DATA;
+  if (Kind.isReadOnly() || Kind.isReadOnlyWithRel())
+    return NOS_ROLE_CONSTANT;
+  if (Kind.isData() || Kind.isBSS())
+    return NOS_ROLE_DATA;
+  if (Kind.isExclude())
+    return NOS_ROLE_BLOB;
+  llvm_unreachable("この種類のグローバルを置く .NOS のセクションが無い");
+}
+
+/// section 属性か #pragma clang section の名前に置くグローバルの役割。
+static unsigned getNOSRoleForExplicitSection(const NOS::NameDefaults &D,
+                                             SectionKind Kind) {
+  return D.Role ? D.Role : getNOSRoleForKind(Kind);
+}
+
+MCSection *TargetLoweringObjectFileNOS::getExplicitSectionGlobal(
+    const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
+  MCContext &Ctx = getContext();
+  StringRef Name = handlePragmaClangSection(GO, Kind);
+  NOS::NameDefaults D = NOS::nameDefaults(Name);
+  unsigned Role = getNOSRoleForExplicitSection(D, Kind);
+  unsigned Flags = Used.count(GO) ? NOS_SECTION_RETAIN : 0;
+  const MCSymbolNOS *Group = getNOSGroup(GO, Ctx);
+  const MCSymbolNOS *Parent = getNOSParent(GO, TM);
+  // RETAIN と parent を、同じ名前に置くほかのグローバルに広げない。
+  unsigned UniqueID = Flags || GO->hasMetadata(LLVMContext::MD_associated)
+                          ? NextUniqueID++
+                          : MCSection::NonUniqueID;
+  MCSectionNOS *Sec = Ctx.getNOSSection(Name, Role, Flags, 0, Group, UniqueID,
+                                        Parent, D.Priority, D.DwarfPart);
+  // 同じ名前を別の役割か flags で使ったグローバルとは、セクションを分ける。
+  if (Sec->getRole() != Role || Sec->getFlags() != Flags)
+    Sec = Ctx.getNOSSection(Name, Role, Flags, 0, Group, NextUniqueID++,
+                            Parent, D.Priority, D.DwarfPart);
+  return Sec;
+}
+
+/// コンパイラーが選ぶセクションの名前の頭。役割は名前の既定と同じになる。
+static StringRef getNOSSectionPrefix(SectionKind Kind) {
+  if (Kind.isText())
+    return ".text";
+  if (Kind.isThreadBSS())
+    return ".tbss";
+  if (Kind.isThreadData())
+    return ".tdata";
+  if (Kind.isBSS())
+    return ".bss";
+  if (Kind.isReadOnly())
+    return ".rodata";
+  // イメージのアドレスを持つ定数。リンカーは RELOCATED のリージョンに置く。
+  if (Kind.isReadOnlyWithRel())
+    return ".rodata.rel";
+  if (Kind.isData())
+    return ".data";
+  llvm_unreachable("この種類のグローバルを置く .NOS のセクションが無い");
+}
+
+MCSection *TargetLoweringObjectFileNOS::selectSectionForGlobal(
+    const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM,
+    bool Unique) const {
+  MCContext &Ctx = getContext();
+  SmallString<128> Name(getNOSSectionPrefix(Kind));
+  unsigned Flags = 0;
+  unsigned EntryBytes = getEntrySizeForKind(Kind);
+  if (Kind.isMergeableCString()) {
+    Align Alignment =
+        GO->getDataLayout().getPreferredAlign(cast<GlobalVariable>(GO));
+    Flags = NOS_SECTION_MERGE | NOS_SECTION_STRINGS;
+    Name += ".str" + utostr(EntryBytes) + "." + utostr(Alignment.value());
+  } else if (Kind.isMergeableConst()) {
+    Flags = NOS_SECTION_MERGE;
+    Name += ".cst" + utostr(EntryBytes);
+  }
+  // RETAIN、parent、グループは、そのグローバルだけのセクションに付ける。
+  if (Used.count(GO)) {
+    Flags |= NOS_SECTION_RETAIN;
+    Unique = true;
+  }
+  const MCSymbolNOS *Parent = getNOSParent(GO, TM);
+  const MCSymbolNOS *Group = getNOSGroup(GO, Ctx);
+  Unique |= GO->hasMetadata(LLVMContext::MD_associated) || Group;
+
+  unsigned UniqueID = MCSection::NonUniqueID;
+  if (Unique && TM.getUniqueSectionNames()) {
+    Name.push_back('.');
+    TM.getNameWithPrefix(Name, GO, getMangler(), /*MayAlwaysUsePrivate=*/true);
+  } else if (Unique) {
+    UniqueID = NextUniqueID++;
+  }
+  unsigned Role = NOS::nameDefaults(Name).Role;
+  assert(Role && "コンパイラーが選んだ名前から役割が決まらない");
+  return Ctx.getNOSSection(Name, Role, Flags, EntryBytes, Group, UniqueID,
+                           Parent);
+}
+
+MCSection *TargetLoweringObjectFileNOS::SelectSectionForGlobal(
+    const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
+  // MERGE のセクションは要素をまとめる場所なので、グローバルごとに分けない。
+  bool Unique = false;
+  if (!Kind.isMergeableCString() && !Kind.isMergeableConst())
+    Unique = Kind.isText() ? TM.getFunctionSections() : TM.getDataSections();
+  return selectSectionForGlobal(GO, Kind, TM, Unique);
+}
+
+bool TargetLoweringObjectFileNOS::isGlobalMapped(
+    const GlobalObject *GO, const TargetMachine &TM) const {
+  // 定義の場所は、それを持つオブジェクトが決める。
+  if (GO->isDeclarationForLinker())
+    return true;
+  SectionKind Kind = getKindForGlobal(GO, TM);
+  StringRef Name = handlePragmaClangSection(GO, Kind);
+  // コンパイラーが選ぶ名前の役割は、どれもマップする。
+  if (Name.empty())
+    return true;
+  return NOS::isMappedRole(
+      getNOSRoleForExplicitSection(NOS::nameDefaults(Name), Kind));
+}
+
+MCSection *TargetLoweringObjectFileNOS::getSectionForJumpTable(
+    const Function &F, const TargetMachine &TM,
+    const MachineJumpTableEntry *JTE) const {
+  // 関数を外せる時（-ffunction-sections、グループ）は、表も一緒に外れる
+  // ように関数ごとのセクションに置く。
+  if (!TM.getFunctionSections() && !F.hasComdat())
+    return ReadOnlySection;
+  return selectSectionForGlobal(&F, SectionKind::getReadOnly(), TM,
+                                /*Unique=*/true);
+}
+
+bool TargetLoweringObjectFileNOS::shouldPutJumpTableInFunctionSection(
+    bool UsesLabelDifference, const Function &F) const {
+  // 表の要素（ラベルの差）は、別のセクションからでも PC32 で表せる。
+  return false;
+}
+
+MCSection *TargetLoweringObjectFileNOS::getSectionForLSDA(
+    const Function &F, const MCSymbol &FnSym, const TargetMachine &TM) const {
+  if (!F.hasComdat() && !TM.getFunctionSections())
+    return LSDASection;
+  // 関数のセクションが残る時だけ残る。
+  MCContext &Ctx = getContext();
+  SmallString<128> Name(LSDASection->getName());
+  unsigned UniqueID = MCSection::NonUniqueID;
+  if (TM.getUniqueSectionNames()) {
+    Name.push_back('.');
+    Name += F.getName();
+  } else {
+    UniqueID = NextUniqueID++;
+  }
+  return Ctx.getNOSSection(Name, NOS_ROLE_CONSTANT, 0, 0, getNOSGroup(&F, Ctx),
+                           UniqueID, static_cast<const MCSymbolNOS *>(&FnSym));
+}
+
+MCSection *TargetLoweringObjectFileNOS::getSectionForConstant(
+    const DataLayout &DL, SectionKind Kind, const Constant *C, Align &Alignment,
+    const Function *F) const {
+  if (Kind.isMergeableConst4())
+    return MergeableConst4Section;
+  if (Kind.isMergeableConst8())
+    return MergeableConst8Section;
+  if (Kind.isMergeableConst16())
+    return MergeableConst16Section;
+  if (Kind.isMergeableConst32())
+    return MergeableConst32Section;
+  return Kind.isReadOnlyWithRel() ? DataRelROSection : ReadOnlySection;
+}
+
+/// INIT と FINI のセクション。キーがあれば、キーのグローバルのグループに入る。
+static MCSection *getNOSStructorSection(MCContext &Ctx, unsigned Role,
+                                        StringRef Prefix, unsigned Priority,
+                                        const MCSymbol *KeySym) {
+  SmallString<32> Name(Prefix);
+  if (Priority != NOS::DefaultPriority) {
+    Name.push_back('.');
+    Name += utostr(Priority);
+  }
+  return Ctx.getNOSSection(Name, Role, 0, 0,
+                           static_cast<const MCSymbolNOS *>(KeySym),
+                           MCSection::NonUniqueID, nullptr, Priority);
+}
+
+MCSection *
+TargetLoweringObjectFileNOS::getStaticCtorSection(unsigned Priority,
+                                                  const MCSymbol *KeySym) const {
+  return getNOSStructorSection(getContext(), NOS_ROLE_INIT, ".init_array",
+                               Priority, KeySym);
+}
+
+MCSection *
+TargetLoweringObjectFileNOS::getStaticDtorSection(unsigned Priority,
+                                                  const MCSymbol *KeySym) const {
+  return getNOSStructorSection(getContext(), NOS_ROLE_FINI, ".fini_array",
+                               Priority, KeySym);
 }

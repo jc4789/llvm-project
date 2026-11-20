@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -572,7 +573,8 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
 
   // FIXME - use subtarget debug flags
   if (!Subtarget.isTargetDarwin() && !Subtarget.isTargetELF() &&
-      !Subtarget.isTargetCygMing() && !Subtarget.isTargetWin64() &&
+      !Subtarget.isTargetNOS() && !Subtarget.isTargetCygMing() &&
+      !Subtarget.isTargetWin64() &&
       TM.Options.ExceptionModel != ExceptionHandling::SjLj) {
     setOperationAction(ISD::EH_LABEL, MVT::Other, Expand);
   }
@@ -19833,7 +19835,10 @@ static SDValue GetTLSADDR(SelectionDAG &DAG, GlobalAddressSDNode *GA,
   SDVTList NodeTys = DAG.getVTList(MVT::Other, MVT::Glue);
   SDLoc dl(GA);
   SDValue TGA;
-  bool UseTLSDESC = DAG.getTarget().useTLSDESC();
+  // .NOS のライブラリーの TLS はディスクリプターだけ
+  // （nos.h の NOS_X86_64_TLS_DESCRIPTOR32）。
+  bool UseTLSDESC = DAG.getTarget().useTLSDESC() ||
+                    DAG.getSubtarget<X86Subtarget>().isTargetNOS();
   SDValue Chain = DAG.getEntryNode();
   SDValue Ret;
   if (LocalDynamic && UseTLSDESC) {
@@ -20023,7 +20028,7 @@ X86TargetLowering::LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const {
   EVT PtrVT = Op.getValueType();
   bool PositionIndependent = isPositionIndependent();
 
-  if (Subtarget.isTargetELF()) {
+  if (Subtarget.isTargetELF() || Subtarget.isTargetNOS()) {
     TLSModel::Model model = DAG.getTarget().getTLSModel(GV);
     // LFI does not support dlopen, so all TLS can be statically resolved. We
     // automatically upgrade dynamic models to InitialExec because the dynamic
@@ -20165,7 +20170,8 @@ X86TargetLowering::LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const {
 }
 
 bool X86TargetLowering::addressingModeSupportsTLS(const GlobalValue &GV) const {
-  if (Subtarget.is64Bit() && Subtarget.isTargetELF()) {
+  if (Subtarget.is64Bit() &&
+      (Subtarget.isTargetELF() || Subtarget.isTargetNOS())) {
     const TargetMachine &TM = getTargetMachine();
     TLSModel::Model Model = TM.getTLSModel(&GV);
     switch (Model) {
@@ -27922,7 +27928,7 @@ SDValue X86TargetLowering::LowerINTRINSIC_WO_CHAIN(SDValue Op,
                        Op.getOperand(1), ShAmt);
   }
   case Intrinsic::thread_pointer: {
-    if (Subtarget.isTargetELF()) {
+    if (Subtarget.isTargetELF() || Subtarget.isTargetNOS()) {
       SDLoc dl(Op);
       EVT PtrVT = Op.getValueType();
       // Get the Thread Pointer, which is %gs:0 (32-bit) or %fs:0 (64-bit).

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -13,6 +14,7 @@
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAssembler.h"
 #include "llvm/MC/MCCodeEmitter.h"
@@ -23,6 +25,7 @@
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrInfo.h"
+#include "llvm/MC/MCNOSStreamer.h"
 #include "llvm/MC/MCObjectStreamer.h"
 #include "llvm/MC/MCObjectWriter.h"
 #include "llvm/MC/MCRegisterInfo.h"
@@ -1088,6 +1091,45 @@ public:
   }
 };
 
+class NOSX86_64AsmBackend : public X86AsmBackend {
+  const MCSubtargetInfo &STI;
+
+public:
+  NOSX86_64AsmBackend(const Target &T, const MCSubtargetInfo &STI)
+      : X86AsmBackend(T, STI), STI(STI) {}
+
+  // .reloc の種類は enum nos_x86_64_relocation の名前で書く。
+  std::optional<MCFixupKind> getFixupKind(StringRef Name) const override {
+    unsigned Kind = StringSwitch<unsigned>(Name)
+                        .Case("NOS_X86_64_ABS64", NOS_X86_64_ABS64)
+                        .Case("NOS_X86_64_ABS32", NOS_X86_64_ABS32)
+                        .Case("NOS_X86_64_ABS32S", NOS_X86_64_ABS32S)
+                        .Case("NOS_X86_64_PC32", NOS_X86_64_PC32)
+                        .Case("NOS_X86_64_PC64", NOS_X86_64_PC64)
+                        .Case("NOS_X86_64_BRANCH32", NOS_X86_64_BRANCH32)
+                        .Case("NOS_X86_64_SLOT32", NOS_X86_64_SLOT32)
+                        .Case("NOS_X86_64_SLOT32_LOAD", NOS_X86_64_SLOT32_LOAD)
+                        .Case("NOS_X86_64_TP32", NOS_X86_64_TP32)
+                        .Case("NOS_X86_64_TP_SLOT32", NOS_X86_64_TP_SLOT32)
+                        .Case("NOS_X86_64_TLS_DESCRIPTOR32",
+                              NOS_X86_64_TLS_DESCRIPTOR32)
+                        .Case("NOS_X86_64_TLS_CALL", NOS_X86_64_TLS_CALL)
+                        .Case("NOS_X86_64_TLS_OFFSET32", NOS_X86_64_TLS_OFFSET32)
+                        .Case("NOS_X86_64_TLS_OFFSET64", NOS_X86_64_TLS_OFFSET64)
+                        .Case("NOS_X86_64_SECTION32", NOS_X86_64_SECTION32)
+                        .Case("NOS_X86_64_SECTION64", NOS_X86_64_SECTION64)
+                        .Default(0);
+    if (!Kind)
+      return std::nullopt;
+    return static_cast<MCFixupKind>(FirstLiteralRelocationKind + Kind);
+  }
+
+  std::unique_ptr<MCObjectTargetWriter>
+  createObjectTargetWriter() const override {
+    return createX86NOSObjectWriter(STI);
+  }
+};
+
 class WindowsX86AsmBackend : public X86AsmBackend {
   bool Is64Bit;
 
@@ -1511,6 +1553,9 @@ MCAsmBackend *llvm::createX86_64AsmBackend(const Target &T,
     return new WindowsX86AsmBackend(T, true, STI);
   }
 
+  if (TheTriple.isOSBinFormatNOS())
+    return new NOSX86_64AsmBackend(T, STI);
+
   uint8_t OSABI = MCELFObjectTargetWriter::getOSABI(TheTriple.getOS());
 
   if (TheTriple.isX32())
@@ -1541,5 +1586,29 @@ MCStreamer *llvm::createX86ELFStreamer(const Triple &T, MCContext &Context,
                                        std::unique_ptr<MCObjectWriter> &&MOW,
                                        std::unique_ptr<MCCodeEmitter> &&MCE) {
   return new X86ELFStreamer(Context, std::move(MAB), std::move(MOW),
+                            std::move(MCE));
+}
+
+namespace {
+class X86NOSStreamer : public MCNOSStreamer {
+public:
+  X86NOSStreamer(MCContext &Context, std::unique_ptr<MCAsmBackend> TAB,
+                 std::unique_ptr<MCObjectWriter> OW,
+                 std::unique_ptr<MCCodeEmitter> Emitter)
+      : MCNOSStreamer(Context, std::move(TAB), std::move(OW),
+                      std::move(Emitter)) {}
+
+  void emitInstruction(const MCInst &Inst,
+                       const MCSubtargetInfo &STI) override {
+    X86_MC::emitInstruction(*this, Inst, STI);
+  }
+};
+} // end anonymous namespace
+
+MCStreamer *llvm::createX86NOSStreamer(MCContext &Context,
+                                       std::unique_ptr<MCAsmBackend> &&MAB,
+                                       std::unique_ptr<MCObjectWriter> &&MOW,
+                                       std::unique_ptr<MCCodeEmitter> &&MCE) {
+  return new X86NOSStreamer(Context, std::move(MAB), std::move(MOW),
                             std::move(MCE));
 }

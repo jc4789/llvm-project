@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -128,6 +129,7 @@ LLVM_ABI MCAsmParserExtension *createCOFFMasmParser();
 LLVM_ABI MCAsmParserExtension *createGOFFAsmParser();
 LLVM_ABI MCAsmParserExtension *createXCOFFAsmParser();
 LLVM_ABI MCAsmParserExtension *createWasmAsmParser();
+LLVM_ABI MCAsmParserExtension *createNOSAsmParser();
 LLVM_ABI MCAsmParserExtension *createLFIAsmParser(MCLFIRewriter *Exp);
 
 } // end namespace llvm

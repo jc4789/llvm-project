@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -56,6 +57,7 @@ class MCSectionCOFF;
 class MCSectionDXContainer;
 class MCSectionELF;
 class MCSectionMachO;
+class MCSectionNOS;
 class MCSectionSPIRV;
 class MCSectionWasm;
 class MCSectionXCOFF;
@@ -63,6 +65,7 @@ class MCStreamer;
 class MCSubtargetInfo;
 class MCSymbol;
 class MCSymbolELF;
+class MCSymbolNOS;
 class MCSymbolWasm;
 class MCSymbolXCOFF;
 class MCTargetOptions;
@@ -94,7 +97,8 @@ public:
     IsSPIRV,
     IsWasm,
     IsXCOFF,
-    IsDXContainer
+    IsDXContainer,
+    IsNOS
   };
 
 private:
@@ -143,6 +147,7 @@ private:
   SpecificBumpPtrAllocator<MCSectionDXContainer> DXCAllocator;
   SpecificBumpPtrAllocator<MCSectionELF> ELFAllocator;
   SpecificBumpPtrAllocator<MCSectionMachO> MachOAllocator;
+  SpecificBumpPtrAllocator<MCSectionNOS> NOSAllocator;
   SpecificBumpPtrAllocator<MCSectionGOFF> GOFFAllocator;
   SpecificBumpPtrAllocator<MCSectionSPIRV> SPIRVAllocator;
   SpecificBumpPtrAllocator<MCSectionWasm> WasmAllocator;
@@ -280,6 +285,21 @@ private:
     }
   };
 
+  struct NOSSectionKey {
+    std::string SectionName;
+    StringRef GroupName;
+    unsigned UniqueID;
+
+    NOSSectionKey(StringRef SectionName, StringRef GroupName,
+                  unsigned UniqueID)
+        : SectionName(SectionName), GroupName(GroupName), UniqueID(UniqueID) {}
+
+    bool operator<(const NOSSectionKey &Other) const {
+      return std::tie(SectionName, GroupName, UniqueID) <
+             std::tie(Other.SectionName, Other.GroupName, Other.UniqueID);
+    }
+  };
+
   struct XCOFFSectionKey {
     // Section name.
     std::string SectionName;
@@ -317,6 +337,7 @@ private:
   StringMap<MCSectionELF *> ELFUniquingMap;
   std::map<std::string, MCSectionGOFF *> GOFFUniquingMap;
   std::map<WasmSectionKey, MCSectionWasm *> WasmUniquingMap;
+  std::map<NOSSectionKey, MCSectionNOS *> NOSUniquingMap;
   std::map<XCOFFSectionKey, MCSectionXCOFF *> XCOFFUniquingMap;
   StringMap<MCSectionDXContainer *> DXCUniquingMap;
   StringMap<bool> RelSecNames;
@@ -652,6 +673,15 @@ public:
   /// Get the section for the provided Section name
   LLVM_ABI MCSectionDXContainer *getDXContainerSection(StringRef Section,
                                                        SectionKind K);
+
+  /// .NOS のセクション。同じセクションは名前、グループ、UniqueID で決まり、
+  /// ほかの値は最初に作った時のものになる（変えたかは呼ぶ側が確かめる）。
+  LLVM_ABI MCSectionNOS *
+  getNOSSection(const Twine &Section, unsigned Role, unsigned Flags = 0,
+                unsigned EntryBytes = 0, const MCSymbolNOS *Group = nullptr,
+                unsigned UniqueID = MCSection::NonUniqueID,
+                const MCSymbolNOS *Parent = nullptr, unsigned Priority = 0,
+                unsigned DwarfPart = 0);
 
   LLVM_ABI bool hasXCOFFSection(StringRef Section,
                                 XCOFF::CsectProperties CsectProp) const;

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1909,10 +1910,13 @@ bool X86DAGToDAGISel::matchLoadInAddress(LoadSDNode *N, X86ISelAddressMode &AM,
   // zero-extended to 64 bits and then added it to the base address, which gives
   // unwanted results when the register holds a negative value.
   // For more information see http://people.redhat.com/drepper/tls.pdf
+  // Nocturne の %fs:0 は struct n_thread_block で、頭の語が自分の番地
+  // （Nocturne の docs/nocturne-native-abi.md の §0）。
   if (isNullConstant(Address) && AM.Segment.getNode() == nullptr &&
       !IndirectTlsSegRefs &&
       (Subtarget->isTargetGlibc() || Subtarget->isTargetMusl() ||
-       Subtarget->isTargetAndroid() || Subtarget->isTargetFuchsia())) {
+       Subtarget->isTargetAndroid() || Subtarget->isTargetFuchsia() ||
+       Subtarget->isTargetNocturne())) {
     if (Subtarget->isTarget64BitILP32() && !AllowSegmentRegForX32)
       return true;
     switch (N->getPointerInfo().getAddrSpace()) {

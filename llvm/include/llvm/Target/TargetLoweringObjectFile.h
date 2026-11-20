@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -241,6 +242,13 @@ public:
   /// Target supports TLS offset relocation in debug section?
   bool supportDebugThreadLocalLocation() const {
     return SupportDebugThreadLocalLocation;
+  }
+
+  /// 定義が実行中のメモリに置かれるか。偽なら（.NOS の宣言のセクションなど）、
+  /// アドレスが無いので、デバッグ情報は場所を書かない。
+  virtual bool isGlobalMapped(const GlobalObject *GO,
+                              const TargetMachine &TM) const {
+    return true;
   }
 
   /// Returns the register used as static base in RWPI variants.

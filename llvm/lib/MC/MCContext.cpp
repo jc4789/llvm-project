@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -28,6 +29,7 @@
 #include "llvm/MC/MCSectionELF.h"
 #include "llvm/MC/MCSectionGOFF.h"
 #include "llvm/MC/MCSectionMachO.h"
+#include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCSectionSPIRV.h"
 #include "llvm/MC/MCSectionWasm.h"
 #include "llvm/MC/MCSectionXCOFF.h"
@@ -38,6 +40,7 @@
 #include "llvm/MC/MCSymbolELF.h"
 #include "llvm/MC/MCSymbolGOFF.h"
 #include "llvm/MC/MCSymbolMachO.h"
+#include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/MC/MCSymbolWasm.h"
 #include "llvm/MC/MCSymbolXCOFF.h"
 #include "llvm/MC/MCTargetOptions.h"
@@ -112,6 +115,9 @@ MCContext::MCContext(const Triple &TheTriple, const MCAsmInfo &mai,
   case Triple::SPIRV:
     Env = IsSPIRV;
     break;
+  case Triple::NOS:
+    Env = IsNOS;
+    break;
   case Triple::UnknownObjectFormat:
     report_fatal_error("Cannot initialize MC for unknown object file format.");
     break;
@@ -151,6 +157,7 @@ void MCContext::reset() {
   ELFAllocator.DestroyAll();
   GOFFAllocator.DestroyAll();
   MachOAllocator.DestroyAll();
+  NOSAllocator.DestroyAll();
   WasmAllocator.DestroyAll();
   XCOFFAllocator.DestroyAll();
   MCInstAllocator.DestroyAll();
@@ -178,6 +185,7 @@ void MCContext::reset() {
   GOFFUniquingMap.clear();
   COFFUniquingMap.clear();
   WasmUniquingMap.clear();
+  NOSUniquingMap.clear();
   XCOFFUniquingMap.clear();
   DXCUniquingMap.clear();
 
@@ -288,6 +296,8 @@ MCSymbol *MCContext::createSymbolImpl(const MCSymbolTableEntry *Name,
                 "MCSymbol classes must be trivially destructible");
   static_assert(std::is_trivially_destructible<MCSymbolXCOFF>(),
                 "MCSymbol classes must be trivially destructible");
+  static_assert(std::is_trivially_destructible<MCSymbolNOS>(),
+                "MCSymbol classes must be trivially destructible");
 
   switch (getObjectFileType()) {
   case MCContext::IsCOFF:
@@ -306,6 +316,8 @@ MCSymbol *MCContext::createSymbolImpl(const MCSymbolTableEntry *Name,
     break;
   case MCContext::IsSPIRV:
     return new (Name, *this) MCSymbol(Name, IsTemporary);
+  case MCContext::IsNOS:
+    return new (Name, *this) MCSymbolNOS(Name, IsTemporary);
   }
   return new (Name, *this) MCSymbol(Name, IsTemporary);
 }
@@ -325,6 +337,10 @@ MCSymbol *MCContext::cloneSymbol(MCSymbol &Sym) {
   case MCContext::IsMachO:
     NewSym = new (Name, *this)
         MCSymbolMachO(static_cast<const MCSymbolMachO &>(Sym));
+    break;
+  case MCContext::IsNOS:
+    NewSym =
+        new (Name, *this) MCSymbolNOS(static_cast<const MCSymbolNOS &>(Sym));
     break;
   default:
     reportFatalUsageError(".set redefinition is not supported");
@@ -866,6 +882,35 @@ MCSectionWasm *MCContext::getWasmSection(const Twine &Section, SectionKind Kind,
       MCSectionWasm(CachedName, Kind, Flags, GroupSym, UniqueID, Begin);
   Entry.second = Result;
 
+  return Result;
+}
+
+MCSectionNOS *MCContext::getNOSSection(const Twine &Section, unsigned Role,
+                                       unsigned Flags, unsigned EntryBytes,
+                                       const MCSymbolNOS *Group,
+                                       unsigned UniqueID,
+                                       const MCSymbolNOS *Parent,
+                                       unsigned Priority, unsigned DwarfPart) {
+  StringRef GroupName = Group ? Group->getName() : StringRef();
+  auto [It, Inserted] = NOSUniquingMap.insert(
+      std::make_pair(NOSSectionKey{Section.str(), GroupName, UniqueID},
+                     nullptr));
+  if (!Inserted)
+    return It->second;
+
+  StringRef CachedName = It->first.SectionName;
+  // セクションの先頭のシンボルは、アセンブリの中でセクションの先頭を指す名前
+  // になる（DWARF の部分の間の参照など）。名前が C の識別子のセクション（名前
+  // 付きの配列）は、同じ名前の C のシンボルと並ぶので、先頭のシンボルには
+  // C の識別子にならない名前を付ける。
+  std::string BeginName = CachedName.starts_with(".")
+                              ? CachedName.str()
+                              : ("section." + CachedName).str();
+  MCSymbolNOS *Begin = getOrCreateSectionSymbol<MCSymbolNOS>(BeginName);
+  auto *Result = new (NOSAllocator.Allocate())
+      MCSectionNOS(CachedName, Role, Flags, EntryBytes, Priority, DwarfPart,
+                   Group, Parent, UniqueID, Begin);
+  It->second = Result;
   return Result;
 }
 

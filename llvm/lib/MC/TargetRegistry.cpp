@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -16,6 +17,7 @@
 #include "llvm/MC/MCLFI.h"
 #include "llvm/MC/MCObjectStreamer.h"
 #include "llvm/MC/MCObjectWriter.h"
+#include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/Regex.h"
 #include "llvm/Support/raw_ostream.h"
 #include <cassert>
@@ -65,6 +67,13 @@ MCStreamer *Target::createMCObjectStreamer(
   case Triple::Wasm:
     S = createWasmStreamer(Ctx, std::move(TAB), std::move(OW),
                            std::move(Emitter));
+    break;
+  case Triple::NOS:
+    // .NOS の書き手（リロケーションの種類）を持つターゲットだけが登録する。
+    if (!NOSStreamerCtorFn)
+      reportFatalUsageError("このターゲットは .NOS のオブジェクトを書けない");
+    S = NOSStreamerCtorFn(Ctx, std::move(TAB), std::move(OW),
+                          std::move(Emitter));
     break;
   case Triple::GOFF:
     S = createGOFFStreamer(Ctx, std::move(TAB), std::move(OW),

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -2806,7 +2807,8 @@ void ItaniumCXXABI::EmitGuardedInit(CodeGenFunction &CGF,
     llvm::Comdat *C = var->getComdat();
     if (!D.isLocalVarDecl() && C &&
         (CGM.getTarget().getTriple().isOSBinFormatELF() ||
-         CGM.getTarget().getTriple().isOSBinFormatWasm())) {
+         CGM.getTarget().getTriple().isOSBinFormatWasm() ||
+         CGM.getTarget().getTriple().isOSBinFormatNOS())) {
       guard->setComdat(C);
     } else if (CGM.supportsCOMDAT() && guard->isWeakForLinker()) {
       guard->setComdat(CGM.getModule().getOrInsertComdat(guard->getName()));

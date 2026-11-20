@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -520,6 +521,8 @@ static MCAsmInfo *createX86MCAsmInfo(const MCRegisterInfo &MRI,
       MAI = new X86_64MCAsmInfoDarwin(TheTriple, Options);
     else
       MAI = new X86MCAsmInfoDarwin(TheTriple, Options);
+  } else if (TheTriple.isOSBinFormatNOS()) {
+    MAI = new X86NOSMCAsmInfo(TheTriple, Options);
   } else if (TheTriple.isOSBinFormatELF()) {
     // Force the use of an ELF container.
     MAI = new X86ELFMCAsmInfo(TheTriple, Options);
@@ -833,6 +836,7 @@ extern "C" LLVM_C_ABI void LLVMInitializeX86TargetMC() {
 
     TargetRegistry::RegisterCOFFStreamer(*T, createX86WinCOFFStreamer);
     TargetRegistry::RegisterELFStreamer(*T, createX86ELFStreamer);
+    TargetRegistry::RegisterNOSStreamer(*T, createX86NOSStreamer);
 
     // Register the MCInstPrinter.
     TargetRegistry::RegisterMCInstPrinter(*T, createX86MCInstPrinter);

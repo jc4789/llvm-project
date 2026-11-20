@@ -2,6 +2,7 @@
  *
  * Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
  * See https://llvm.org/LICENSE.txt for license information.
+ * SPDX-FileCopyrightText: Nocturne contributors
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  *
  * ===----------------------------------------------------------------------===
@@ -150,7 +151,10 @@
 
 #define NO_EXEC_STACK_DIRECTIVE
 
-#elif defined(__ELF__)
+/* .NOS のアセンブラーは、ELF と同じ .type・.hidden・.weak と、= の別名を受ける。
+   書き込みと実行の両方ができる場所は .NOS の形式に無いので、スタックの印は
+   要らない（下の NO_EXEC_STACK_DIRECTIVE は空になる）。 */
+#elif defined(__ELF__) || defined(__nocturne__)
 
 #if defined(__arm__)
 #define SYMBOL_IS_FUNC(name) .type name,%function

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -36,7 +37,11 @@
 
 #define NO_EXEC_STACK_DIRECTIVE
 
-#elif defined(__ELF__)
+// .NOS のアセンブラーは、ELF と同じ .hidden・.type・.size と .L のローカルの
+// ラベルを受け、.rodata は名前から CONSTANT のセクションになる。書き込みと実行の
+// 両方ができる場所は .NOS の形式に無いので、スタックの印は要らない（下の
+// NO_EXEC_STACK_DIRECTIVE は空になる）。
+#elif defined(__ELF__) || defined(__nocturne__)
 
 #define HIDDEN(name) .hidden name
 #define LOCAL_LABEL(name) .L_##name
@@ -55,7 +60,7 @@
 #define NO_EXEC_STACK_DIRECTIVE
 #endif
 
-#else // !__APPLE__ && !__ELF__
+#else // !__APPLE__ && !__ELF__ && !__nocturne__
 
 #define HIDDEN(name)
 #define LOCAL_LABEL(name) .L ## name
@@ -333,7 +338,7 @@
 #define DEFINE_AEABI_FUNCTION_ALIAS(aeabi_name, name)
 #endif
 
-#ifdef __ELF__
+#if defined(__ELF__) || defined(__nocturne__)
 #define END_COMPILERRT_FUNCTION(name)                                          \
   .size SYMBOL_NAME(name), . - SYMBOL_NAME(name)
 #define END_COMPILERRT_OUTLINE_FUNCTION(name)                                  \

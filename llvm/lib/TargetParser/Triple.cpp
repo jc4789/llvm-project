@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -471,6 +472,8 @@ StringRef Triple::getObjectFormatTypeName(ObjectFormatType Kind) {
     return "goff";
   case MachO:
     return "macho";
+  case NOS:
+    return "nos";
   case Wasm:
     return "wasm";
   case XCOFF:
@@ -771,6 +774,7 @@ static Triple::ObjectFormatType parseFormat(StringRef EnvironmentName) {
       .EndsWith("elf", Triple::ELF)
       .EndsWith("goff", Triple::GOFF)
       .EndsWith("macho", Triple::MachO)
+      .EndsWith("nos", Triple::NOS)
       .EndsWith("wasm", Triple::Wasm)
       .EndsWith("spirv", Triple::SPIRV)
       .Default(Triple::UnknownObjectFormat);
@@ -1002,6 +1006,9 @@ static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
     case Triple::Win32:
     case Triple::UEFI:
       return Triple::COFF;
+    case Triple::Nocturne:
+      // .NOS のマシンは nos.h の enum nos_machine にある x86-64 だけ。
+      return T.getArch() == Triple::x86_64 ? Triple::NOS : Triple::ELF;
     default:
       return T.isOSDarwin() ? Triple::MachO : Triple::ELF;
     }

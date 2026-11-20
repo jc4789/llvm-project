@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -252,6 +253,11 @@ void DwarfCompileUnit::addLocationAttribute(
     // We cannot describe the location of dllimport'd variables: the
     // computation of their address requires loads from the IAT.
     if (Global && Global->hasDLLImportStorageClass())
+      continue;
+
+    // 実行中のメモリに無い変数には場所を書かない。場所の無い変数の定義は、
+    // ソースにあって実行中のプログラムに無い変数を表す（DWARF 5 の 4.1）。
+    if (Global && !Asm->getObjFileLowering().isGlobalMapped(Global, Asm->TM))
       continue;
 
     // Nothing to describe without address or constant.

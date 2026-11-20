@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -2221,6 +2222,12 @@ static bool shouldAssumeDSOLocal(const CodeGenModule &CGM,
   if (TT.isOSBinFormatCOFF() || (TT.isOSWindows() && TT.isOSBinFormatMachO()))
     return true;
 
+  // .NOS には実行時のシンボルの差し替えが無く、イメージの中の定義はイメージの
+  // 中の参照から必ず使われる。宣言はほかのイメージからのインポートか、解決
+  // されない弱いシンボル（0）でありうる。
+  if (TT.isOSBinFormatNOS())
+    return !GV->isDeclarationForLinker();
+
   // Only handle COFF and ELF for now.
   if (!TT.isOSBinFormatELF())
     return false;
@@ -3715,7 +3722,9 @@ void CodeGenModule::addCompilerUsedGlobal(llvm::GlobalValue *GV) {
 void CodeGenModule::addUsedOrCompilerUsedGlobal(llvm::GlobalValue *GV) {
   assert((isa<llvm::Function>(GV) || !GV->isDeclaration()) &&
          "Only globals with definition can force usage.");
-  if (getTriple().isOSBinFormatELF())
+  // ELF と .NOS では、used はコンパイラーに残させるだけで、リンカーに残させる
+  // のは retain（.NOS の NOS_SECTION_RETAIN）。
+  if (getTriple().isOSBinFormatELF() || getTriple().isOSBinFormatNOS())
     LLVMCompilerUsed.emplace_back(GV);
   else
     LLVMUsed.emplace_back(GV);
@@ -7437,6 +7446,7 @@ CodeGenModule::GetAddrOfConstantCFString(const StringLiteral *Literal) {
     llvm_unreachable("unknown file format");
   case llvm::Triple::DXContainer:
   case llvm::Triple::GOFF:
+  case llvm::Triple::NOS:
   case llvm::Triple::SPIRV:
   case llvm::Triple::XCOFF:
     llvm_unreachable("unimplemented");

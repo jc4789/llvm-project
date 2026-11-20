@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -13,6 +14,7 @@
 #include "llvm/BinaryFormat/GOFF.h"
 #include "llvm/BinaryFormat/SFrame.h"
 #include "llvm/BinaryFormat/Wasm.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCGOFFAttributes.h"
@@ -22,6 +24,7 @@
 #include "llvm/MC/MCSectionELF.h"
 #include "llvm/MC/MCSectionGOFF.h"
 #include "llvm/MC/MCSectionMachO.h"
+#include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCSectionSPIRV.h"
 #include "llvm/MC/MCSectionWasm.h"
 #include "llvm/MC/MCSectionXCOFF.h"
@@ -1167,6 +1170,65 @@ void MCObjectFileInfo::initDXContainerObjectFileInfo(const Triple &T) {
   TextSection = Ctx->getDXContainerSection("DXBC", SectionKind::getText());
 }
 
+void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
+  // FDE の関数のアドレスは PC 相対：.NOS のイメージはどのベースにもマップ
+  // できる。
+  FDECFIEncoding = dwarf::DW_EH_PE_pcrel |
+                   ((Large || Ctx->getTargetOptions().LargeEHEncoding)
+                        ? dwarf::DW_EH_PE_sdata8
+                        : dwarf::DW_EH_PE_sdata4);
+
+  // 役割、DWARF の部分は名前から決まる（NOS::nameDefaults）。
+  auto Named = [this](StringRef Name, unsigned Flags = 0,
+                      unsigned EntryBytes = 0) {
+    NOS::NameDefaults D = NOS::nameDefaults(Name);
+    assert(D.Role && "名前から役割が決まらない .NOS のセクションの名前");
+    return Ctx->getNOSSection(Name, D.Role, Flags, EntryBytes, nullptr,
+                              MCSection::NonUniqueID, nullptr, D.Priority,
+                              D.DwarfPart);
+  };
+
+  TextSection = Named(".text");
+  DataSection = Named(".data");
+  BSSSection = Named(".bss");
+  ReadOnlySection = Named(".rodata");
+  // イメージのアドレスを持つ定数。リンカーはリロケーションを持つ CONSTANT
+  // のセクションを RELOCATED のリージョンに置くので、アドレスを持たない定数
+  // と分けておく。
+  DataRelROSection = Named(".rodata.rel");
+  TLSDataSection = Named(".tdata");
+  TLSBSSSection = Named(".tbss");
+  MergeableConst4Section = Named(".rodata.cst4", NOS_SECTION_MERGE, 4);
+  MergeableConst8Section = Named(".rodata.cst8", NOS_SECTION_MERGE, 8);
+  MergeableConst16Section = Named(".rodata.cst16", NOS_SECTION_MERGE, 16);
+  MergeableConst32Section = Named(".rodata.cst32", NOS_SECTION_MERGE, 32);
+  LSDASection = Named(".gcc_except_table");
+  EHFrameSection = Named(".eh_frame");
+  StackMapSection = Ctx->getNOSSection(".llvm_stackmaps", NOS_ROLE_CONSTANT);
+  FaultMapSection = Ctx->getNOSSection(".llvm_faultmaps", NOS_ROLE_CONSTANT);
+
+  // enum nos_dwarf にある部分だけを持つ。
+  DwarfInfoSection = Named(".debug_info");
+  DwarfAbbrevSection = Named(".debug_abbrev");
+  DwarfLineSection = Named(".debug_line");
+  DwarfLineStrSection =
+      Named(".debug_line_str", NOS_SECTION_MERGE | NOS_SECTION_STRINGS, 1);
+  DwarfStrSection =
+      Named(".debug_str", NOS_SECTION_MERGE | NOS_SECTION_STRINGS, 1);
+  DwarfStrOffSection = Named(".debug_str_offsets");
+  DwarfAddrSection = Named(".debug_addr");
+  DwarfRnglistsSection = Named(".debug_rnglists");
+  DwarfLoclistsSection = Named(".debug_loclists");
+  DwarfARangesSection = Named(".debug_aranges");
+  DwarfDebugNamesSection = Named(".debug_names");
+  DwarfFrameSection = Named(".debug_frame");
+  DwarfMacroSection = Named(".debug_macro");
+  DwarfRangesSection = Named(".debug_ranges");
+  DwarfLocSection = Named(".debug_loc");
+  DwarfPubNamesSection = Named(".debug_pubnames");
+  DwarfPubTypesSection = Named(".debug_pubtypes");
+}
+
 MCObjectFileInfo::~MCObjectFileInfo() = default;
 
 void MCObjectFileInfo::initMCObjectFileInfo(MCContext &MCCtx, bool PIC,
@@ -1216,6 +1278,9 @@ void MCObjectFileInfo::initMCObjectFileInfo(MCContext &MCCtx, bool PIC,
   case MCContext::IsDXContainer:
     initDXContainerObjectFileInfo(TheTriple);
     break;
+  case MCContext::IsNOS:
+    initNOSMCObjectFileInfo(TheTriple, LargeCodeModel);
+    break;
   }
 }
 
@@ -1231,6 +1296,7 @@ MCSection *MCObjectFileInfo::getDwarfComdatSection(const char *Name,
   case Triple::MachO:
   case Triple::COFF:
   case Triple::GOFF:
+  case Triple::NOS:
   case Triple::SPIRV:
   case Triple::XCOFF:
   case Triple::DXContainer:

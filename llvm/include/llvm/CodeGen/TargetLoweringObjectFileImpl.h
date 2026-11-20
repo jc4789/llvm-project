@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -246,6 +247,52 @@ public:
                                            const Function &F) const override;
 
   void InitializeWasm();
+  MCSection *getStaticCtorSection(unsigned Priority,
+                                  const MCSymbol *KeySym) const override;
+  MCSection *getStaticDtorSection(unsigned Priority,
+                                  const MCSymbol *KeySym) const override;
+};
+
+/// .NOS（llvm/BinaryFormat/nos.h）。セクションの役割は名前の既定
+/// （NOS::nameDefaults）で決まり、既定の無い名前（section 属性）ではグローバル
+/// の種類で決まる。
+class LLVM_ABI TargetLoweringObjectFileNOS : public TargetLoweringObjectFile {
+  mutable unsigned NextUniqueID = 1;
+  /// llvm.used のグローバル。セクションに RETAIN を付ける。
+  SmallPtrSet<GlobalObject *, 2> Used;
+
+  MCSection *selectSectionForGlobal(const GlobalObject *GO, SectionKind Kind,
+                                    const TargetMachine &TM,
+                                    bool Unique) const;
+
+public:
+  TargetLoweringObjectFileNOS() = default;
+  ~TargetLoweringObjectFileNOS() override = default;
+
+  void Initialize(MCContext &Ctx, const TargetMachine &TM) override;
+  void getModuleMetadata(Module &M) override;
+
+  MCSection *getExplicitSectionGlobal(const GlobalObject *GO, SectionKind Kind,
+                                      const TargetMachine &TM) const override;
+  MCSection *SelectSectionForGlobal(const GlobalObject *GO, SectionKind Kind,
+                                    const TargetMachine &TM) const override;
+  bool isGlobalMapped(const GlobalObject *GO,
+                      const TargetMachine &TM) const override;
+
+  using TargetLoweringObjectFile::getSectionForJumpTable;
+  MCSection *
+  getSectionForJumpTable(const Function &F, const TargetMachine &TM,
+                         const MachineJumpTableEntry *JTE) const override;
+  bool shouldPutJumpTableInFunctionSection(bool UsesLabelDifference,
+                                           const Function &F) const override;
+  MCSection *getSectionForLSDA(const Function &F, const MCSymbol &FnSym,
+                               const TargetMachine &TM) const override;
+
+  using TargetLoweringObjectFile::getSectionForConstant;
+  MCSection *getSectionForConstant(const DataLayout &DL, SectionKind Kind,
+                                   const Constant *C, Align &Alignment,
+                                   const Function *F) const override;
+
   MCSection *getStaticCtorSection(unsigned Priority,
                                   const MCSymbol *KeySym) const override;
   MCSection *getStaticDtorSection(unsigned Priority,
