@@ -202,6 +202,9 @@ std::error_code CodeRegion::install(ArrayRef<Segment> Segments) {
 }
 
 std::error_code CodeRegion::remove(size_t Offset, size_t NumBytes) {
+  // 空の範囲には入れが無い（install も空の区画を入れない）。カーネルは長さ 0 を誤りにする。
+  if (!NumBytes)
+    return std::error_code();
   n_result R = n_code_remove(Handle, Offset, NumBytes);
   if (R < 0)
     return nocturne::errorCode(R);

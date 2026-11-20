@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -2985,11 +2986,15 @@ bool RuntimeDyldELF::relocationNeedsGot(const RelocationRef &R) const {
            RelTy == ELF::R_LARCH_GOT64_PC_HI12 ||
            RelTy == ELF::R_LARCH_GOT64_PC_LO20;
 
+  // PLT32 の記号への呼出しは GOT を通る stub になり、最適化できない GOTTPOFF も GOT の項を取る
+  // （processRelocationRef）。GOT の大きさは、領域を先に予約する持ち主（reserveAllocationSpace）の上限なので、
+  // 項を取りうる再配置を全部数える。
   if (Arch == Triple::x86_64)
     return RelTy == ELF::R_X86_64_GOTPCREL ||
            RelTy == ELF::R_X86_64_GOTPCRELX ||
            RelTy == ELF::R_X86_64_GOT64 ||
-           RelTy == ELF::R_X86_64_REX_GOTPCRELX;
+           RelTy == ELF::R_X86_64_REX_GOTPCRELX ||
+           RelTy == ELF::R_X86_64_PLT32 || RelTy == ELF::R_X86_64_GOTTPOFF;
   return false;
 }
 
