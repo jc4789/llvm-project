@@ -212,6 +212,7 @@ add_subdirectory(COFF)
 add_subdirectory(ELF)
 add_subdirectory(MachO)
 add_subdirectory(MinGW)
+add_subdirectory(NOS)
 add_subdirectory(wasm)
 
 add_custom_target(lld-headers)

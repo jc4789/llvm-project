@@ -1,0 +1,30 @@
+//===- MarkLive.h ---------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef LLD_NOS_MARKLIVE_H
+#define LLD_NOS_MARKLIVE_H
+
+#include "Config.h"
+
+namespace lld::nos {
+
+// 不要セクションの削除。根は、エントリーポイント、-u とエクスポートの
+// シンボル、RETAIN、宣言、init と fini のセクション。残ったセクションの
+// リロケーションが指すセクション、参照された名前付きの配列の全部、残った親の
+// 子（子が残れば親も残る）を残す。FDE は関数が残った時だけ残り、その LSDA と
+// CIE の personality を残す。DEBUG と BLOB は根にならず、捨てられていなくて
+// 親が残れば残る。
+void markLive(Ctx &ctx);
+
+// 部分リンク：捨てたグループの他は全部残す。
+void markAllLive(Ctx &ctx);
+
+} // namespace lld::nos
+
+#endif

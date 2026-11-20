@@ -18,13 +18,13 @@ namespace driver {
 namespace tools {
 namespace nocturne {
 
-// A Nocturne program is an image (common/image_format.h of Nocturne): lld
-// links a static ELF laid out by the SDK's linker script, and the system's
-// converter, image, writes its image to the output. There are no shared
-// libraries and no dynamic loader.
+// Nocturne のプログラムとライブラリーは .NOS のイメージ（Nocturne の
+// common/nos.h）で、nos-link（lld/NOS）が直接書く。イメージはベース 0 で
+// リンクする PIE で、マップする側がベースを選ぶ。リンカースクリプトと変換は
+// 無い。
 class LLVM_LIBRARY_VISIBILITY Linker final : public Tool {
 public:
-  Linker(const ToolChain &TC) : Tool("nocturne::Linker", "ld.lld", TC) {}
+  Linker(const ToolChain &TC) : Tool("nocturne::Linker", "nos-link", TC) {}
 
   bool hasIntegratedCPP() const override { return false; }
   bool isLinkJob() const override { return true; }
@@ -40,10 +40,9 @@ public:
 
 namespace toolchains {
 
-// The SDK (the sysroot, C:\Nocturne\SDK unless --sysroot names another) holds
-// the C and C++ library headers in Include and crt1.o, libc.a, libc++.a,
-// libunwind.a and user.ld in Lib. The converter image is a program beside the
-// driver (C:\Nocturne\System) or found by name.
+// SDK（sysroot。--sysroot が無ければ C:\Nocturne\SDK）は、C と C++ の
+// ライブラリーのヘッダーを Include に、crt1.o、libc.a、libc++.a、libunwind.a を
+// Lib に持つ。
 class LLVM_LIBRARY_VISIBILITY Nocturne final : public ToolChain {
 public:
   Nocturne(const Driver &D, const llvm::Triple &Triple,
@@ -51,27 +50,29 @@ public:
 
   bool HasNativeLLVMSupport() const override { return true; }
   bool IsMathErrnoDefault() const override { return false; }
+  // プログラムは PIE（CODE のリージョンはリロケーションを持たない）。
+  // ライブラリーは -fPIC で組む（TLS をディスクリプターで参照する）。
   bool isPICDefault() const override { return false; }
   bool isPIEDefault(const llvm::opt::ArgList &Args) const override {
-    return false;
+    return true;
   }
   bool isPICDefaultForced() const override { return false; }
 
-  RuntimeLibType GetDefaultRuntimeLibType() const override {
-    return ToolChain::RLT_CompilerRT;
-  }
-  CXXStdlibType GetDefaultCXXStdlibType() const override {
-    return ToolChain::CST_Libcxx;
-  }
-  // Only C++ exceptions unwind the stack, and -fexceptions gives the code they
-  // unwind through the tables it needs.
+  // SDK のランタイムは compiler-rt、アンワインダーは libunwind（無しも
+  // 選べる）、C++ の標準ライブラリーは libc++ だけ。ほかの名前はエラー。
+  RuntimeLibType
+  GetRuntimeLibType(const llvm::opt::ArgList &Args) const override;
+  UnwindLibType GetUnwindLibType(const llvm::opt::ArgList &Args) const override;
+  CXXStdlibType GetCXXStdlibType(const llvm::opt::ArgList &Args) const override;
+  // スタックを巻き戻すのは C++ の例外だけで、巻き戻すコードには
+  // -fexceptions が表を作る。
   UnwindTableLevel
   getDefaultUnwindTableLevel(const llvm::opt::ArgList &Args) const override {
     return UnwindTableLevel::None;
   }
-  const char *getDefaultLinker() const override { return "ld.lld"; }
-  // Programs run on Nocturne's own threads (thread_create), the only model:
-  // code is built for many threads.
+  const char *getDefaultLinker() const override { return "nos-link"; }
+  // プログラムは Nocturne のスレッド（thread_create）で動き、モデルはこれ
+  // 一つ：コードは複数のスレッドを前提に組む。
   std::string getThreadModel() const override { return "nocturne"; }
   bool isThreadModelSupported(const StringRef Model) const override {
     return Model == "nocturne";

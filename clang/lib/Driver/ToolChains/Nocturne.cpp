@@ -29,90 +29,52 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const Driver &D = TC.getDriver();
   ArgStringList CmdArgs;
 
-  // A program is one image (common/image_format.h of Nocturne) at the address
-  // the SDK's linker script gives it. -shared makes a library image
-  // (N_IMAGE_LIBRARY), which a program that runs maps (SYS_IMAGE_MAP) and
-  // starts through its entry; it imports nothing, so no program is linked
-  // against one and no position-independent program exists.
-  for (Arg *A : Args.filtered(options::OPT_pie, options::OPT_static_pie,
-                              options::OPT_rdynamic))
+  // イメージは全部 PIE で、自分の中で名前を解決する（.NOS、common/nos.h）。
+  // 位置に依るプログラム、動的なシンボル、リンカースクリプト、LTO は無い。
+  for (Arg *A : Args.filtered(options::OPT_no_pie, options::OPT_nopie,
+                              options::OPT_rdynamic, options::OPT_T_Group,
+                              options::OPT_t))
     D.Diag(diag::err_drv_unsupported_opt_for_target)
         << A->getAsString(Args) << TC.getTripleString();
+  if (TC.getLTOMode(Args) != LTOK_None)
+    D.Diag(diag::err_drv_unsupported_opt_for_target)
+        << "-flto" << TC.getTripleString();
+  Args.ClaimAllArgs(options::OPT_pie);
+  Args.ClaimAllArgs(options::OPT_static_pie);
   Args.ClaimAllArgs(options::OPT_static);
-  Args.ClaimAllArgs(options::OPT_no_pie);
 
   const bool Relocatable = Args.hasArg(options::OPT_r);
   const bool Library = Args.hasArg(options::OPT_shared);
   const bool NoStdLib = Relocatable || Args.hasArg(options::OPT_nostdlib);
   const bool NoStartFiles = NoStdLib || Args.hasArg(options::OPT_nostartfiles);
-  const bool NoDefaultLibs = NoStdLib || Args.hasArg(options::OPT_nodefaultlibs);
+  const bool NoDefaultLibs =
+      NoStdLib || Args.hasArg(options::OPT_nodefaultlibs);
 
+  // -r（部分リンク）と -e はリンクの入力の引数としてそのまま渡り、nos-link
+  // は --kind=object と --entry として受ける。-shared はライブラリー（動いて
+  // いるプロセスが SYS_IMAGE_MAP でマップし、そのエントリーで始める）。
+  // エントリーの既定は、プログラムが crt1.o の _start、ライブラリーが
+  // C ライブラリーの __libc_image_start。
   if (!Relocatable) {
-    if (Library) {
-      // Every name resolves inside the image: the reader applies base
-      // relocations and nothing else.
-      CmdArgs.push_back("-shared");
-      CmdArgs.push_back("-Bsymbolic");
-      CmdArgs.push_back("-z");
-      CmdArgs.push_back("defs");
-      CmdArgs.push_back("-z");
-      CmdArgs.push_back("now");
-      CmdArgs.push_back("-z");
-      CmdArgs.push_back("nodynamic-undefined-weak");
-    } else {
-      CmdArgs.push_back("-static");
-      CmdArgs.push_back("--no-dynamic-linker");
-    }
-    CmdArgs.push_back("-z");
-    CmdArgs.push_back("max-page-size=0x1000");
-    // An image's sections start at page boundaries and share no page, and a
-    // relro segment would split the data's page.
-    CmdArgs.push_back("-z");
-    CmdArgs.push_back("norelro");
-    // The SDK's libraries have a section for each function and variable, and
-    // an image needs only those it reaches (-Wl,--no-gc-sections keeps them
-    // all).
-    CmdArgs.push_back("--gc-sections");
-    // user.ld places a program at 0x400000, image.ld a library image at 0 with
-    // the C library's start as its entry; both give the C library its
-    // init/fini arrays and the thread-local image.
-    if (!Args.hasArg(options::OPT_T)) {
-      CmdArgs.push_back("-T");
-      CmdArgs.push_back(
-          Args.MakeArgString(TC.GetFilePath(Library ? "image.ld" : "user.ld")));
-    }
-    // libunwind finds the handler of a C++ exception through this index of
-    // the unwind tables, which user.ld names.
-    CmdArgs.push_back("--eh-frame-hdr");
+    CmdArgs.push_back(Library ? "--kind=library" : "--kind=program");
+    if (!Args.hasArg(options::OPT_e))
+      CmdArgs.push_back(Library ? "--entry=__libc_image_start"
+                                : "--entry=_start");
+    if (Args.hasArg(options::OPT_s))
+      CmdArgs.push_back("--strip");
   }
 
-  // lld writes the ELF the program is made of to a temporary file, and the
-  // system's converter, image (common/image_write.c), writes the program's
-  // image to the output.
   assert((Output.isFilename() || Output.isNothing()) && "Invalid output.");
-  const bool Image = !Relocatable && Output.isFilename();
-  const char *Linked =
-      Image ? C.addTempFile(
-                  Args.MakeArgString(D.GetTemporaryPath("link", "elf")))
-            : nullptr;
   if (Output.isFilename()) {
     CmdArgs.push_back("-o");
-    CmdArgs.push_back(Image ? Linked : Output.getFilename());
+    CmdArgs.push_back(Output.getFilename());
   }
 
-  // A library image's start (__libc_image_start) is in the C library.
   if (!NoStartFiles && !Library)
     CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crt1.o")));
 
   Args.addAllArgs(CmdArgs, {options::OPT_L, options::OPT_u});
   TC.AddFilePathLibArgs(Args, CmdArgs);
-
-  if (auto LTO = TC.getLTOMode(Args); LTO != LTOK_None)
-    addLTOOptions(TC, Args, CmdArgs, Output, Inputs, LTO == LTOK_Thin);
-
-  Args.addAllArgs(CmdArgs, {options::OPT_T_Group, options::OPT_s,
-                            options::OPT_t, options::OPT_r});
-  addLinkerCompressDebugSectionsOption(TC, Args, CmdArgs);
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
   if (!NoDefaultLibs) {
@@ -120,8 +82,13 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
     if (!Args.hasArg(options::OPT_nolibc))
       CmdArgs.push_back("-lc");
-    // The compiler's own runtime comes last: the C library may call it too.
-    AddRunTimeLibs(TC, D, CmdArgs, Args);
+    // コンパイラーのランタイムとアンワインダーは最後（C ライブラリーも
+    // 呼ぶ）。ライブラリーは全部アーカイブで、使うメンバーだけが入る。
+    // GetRuntimeLibType は --rtlib= の名前を確かめる（compiler-rt だけ）。
+    TC.GetRuntimeLibType(Args);
+    CmdArgs.push_back(TC.getCompilerRTArgString(Args, "builtins"));
+    if (TC.GetUnwindLibType(Args) == ToolChain::UNW_CompilerRT)
+      CmdArgs.push_back("-lunwind");
   }
   Args.ClaimAllArgs(options::OPT_stdlib_EQ);
 
@@ -129,13 +96,6 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   C.addCommand(std::make_unique<Command>(JA, *this,
                                          ResponseFileSupport::AtFileCurCP(),
                                          Exec, CmdArgs, Inputs, Output));
-  if (Image) {
-    ArgStringList ImageArgs{Linked, Output.getFilename()};
-    C.addCommand(std::make_unique<Command>(
-        JA, *this, ResponseFileSupport::None(),
-        Args.MakeArgString(TC.GetProgramPath("image")), ImageArgs, Inputs,
-        Output));
-  }
 }
 
 Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
@@ -153,7 +113,42 @@ std::string Nocturne::computeSysRoot() const {
   return "C:\\Nocturne\\SDK";
 }
 
-Tool *Nocturne::buildLinker() const { return new tools::nocturne::Linker(*this); }
+Tool *Nocturne::buildLinker() const {
+  return new tools::nocturne::Linker(*this);
+}
+
+ToolChain::RuntimeLibType
+Nocturne::GetRuntimeLibType(const ArgList &Args) const {
+  if (const Arg *A = Args.getLastArg(options::OPT_rtlib_EQ)) {
+    StringRef Name = A->getValue();
+    if (Name != "compiler-rt" && Name != "platform")
+      getDriver().Diag(diag::err_drv_invalid_rtlib_name)
+          << A->getAsString(Args);
+  }
+  return ToolChain::RLT_CompilerRT;
+}
+
+ToolChain::UnwindLibType Nocturne::GetUnwindLibType(const ArgList &Args) const {
+  if (const Arg *A = Args.getLastArg(options::OPT_unwindlib_EQ)) {
+    StringRef Name = A->getValue();
+    if (Name == "none")
+      return ToolChain::UNW_None;
+    if (Name != "libunwind" && Name != "platform")
+      getDriver().Diag(diag::err_drv_invalid_unwindlib_name)
+          << A->getAsString(Args);
+  }
+  return ToolChain::UNW_CompilerRT;
+}
+
+ToolChain::CXXStdlibType Nocturne::GetCXXStdlibType(const ArgList &Args) const {
+  if (const Arg *A = Args.getLastArg(options::OPT_stdlib_EQ)) {
+    StringRef Name = A->getValue();
+    if (Name != "libc++" && Name != "platform")
+      getDriver().Diag(diag::err_drv_invalid_stdlib_name)
+          << A->getAsString(Args);
+  }
+  return ToolChain::CST_Libcxx;
+}
 
 void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
                                          ArgStringList &CC1Args) const {
@@ -180,14 +175,9 @@ void Nocturne::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
                         options::OPT_nostdincxx))
     return;
 
-  switch (GetCXXStdlibType(DriverArgs)) {
-  case ToolChain::CST_Libcxx: {
-    SmallString<128> P(computeSysRoot());
-    llvm::sys::path::append(P, "Include", "c++", "v1");
-    addSystemInclude(DriverArgs, CC1Args, P);
-    break;
-  }
-  default:
-    llvm_unreachable("invalid stdlib name");
-  }
+  // -stdlib= の名前を確かめる（libc++ だけで、ほかはエラー）。
+  GetCXXStdlibType(DriverArgs);
+  SmallString<128> P(computeSysRoot());
+  llvm::sys::path::append(P, "Include", "c++", "v1");
+  addSystemInclude(DriverArgs, CC1Args, P);
 }
