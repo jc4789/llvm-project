@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -9,6 +10,7 @@
 #include "llvm/ExecutionEngine/Orc/LinkGraphLayer.h"
 
 #include "llvm/ExecutionEngine/JITLink/JITLink.h"
+#include "llvm/ExecutionEngine/JITLink/NOS.h"
 #include "llvm/ExecutionEngine/Orc/Shared/MachOObjectFormat.h"
 #include "llvm/ExecutionEngine/Orc/Shared/ObjectFormats.h"
 
@@ -21,6 +23,11 @@ using namespace llvm::orc;
 namespace {
 
 bool hasInitializerSection(LinkGraph &G) {
+  if (G.getTargetTriple().isOSBinFormatNOS())
+    return any_of(G.sections(), [](Section &Sec) {
+      return getNOSStructorSection(Sec.getName()).has_value();
+    });
+
   bool IsMachO = G.getTargetTriple().isOSBinFormatMachO();
   bool IsElf = G.getTargetTriple().isOSBinFormatELF();
   if (!IsMachO && !IsElf)

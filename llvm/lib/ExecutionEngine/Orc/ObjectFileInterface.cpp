@@ -2,16 +2,19 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
 
 #include "llvm/ExecutionEngine/Orc/ObjectFileInterface.h"
+#include "llvm/ExecutionEngine/JITLink/NOS.h"
 #include "llvm/ExecutionEngine/JITSymbol.h"
 #include "llvm/ExecutionEngine/Orc/Shared/ObjectFormats.h"
 #include "llvm/Object/COFF.h"
 #include "llvm/Object/ELFObjectFile.h"
 #include "llvm/Object/MachO.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Object/XCOFFObjectFile.h"
 #include <optional>
@@ -275,6 +278,35 @@ getXCOFFObjectFileSymbolInfo(ExecutionSession &ES,
   return I;
 }
 
+// 記号は JITLink のグラフの外に見える定義（jitlink::getNOSSymbolScope）。
+static Expected<MaterializationUnit::Interface>
+getNOSObjectFileSymbolInfo(ExecutionSession &ES,
+                           const object::NOSObjectFile &Obj) {
+  MaterializationUnit::Interface I;
+  for (uint32_t K = 0; K < Obj.getNumberOfNOSSymbols(); K++) {
+    jitlink::Scope S = jitlink::getNOSSymbolScope(Obj, K);
+    if (S == jitlink::Scope::Local)
+      continue;
+    nos_symbol Y = Obj.getNOSSymbol(K);
+    JITSymbolFlags Flags;
+    if (S == jitlink::Scope::Default)
+      Flags |= JITSymbolFlags::Exported;
+    if (Y.binding == NOS_BINDING_WEAK)
+      Flags |= JITSymbolFlags::Weak;
+    if (Y.type == NOS_SYMBOL_FUNCTION)
+      Flags |= JITSymbolFlags::Callable;
+    I.SymbolFlags[ES.intern(Obj.getNOSSymbolName(K))] = Flags;
+  }
+  for (uint32_t K = 0; K < Obj.getNumberOfNOSSections(); K++) {
+    uint32_t Role = Obj.getNOSSection(K).role;
+    if (Role == NOS_ROLE_INIT || Role == NOS_ROLE_FINI) {
+      addInitSymbol(I, ES, Obj.getFileName());
+      break;
+    }
+  }
+  return I;
+}
+
 Expected<MaterializationUnit::Interface>
 getGenericObjectFileSymbolInfo(ExecutionSession &ES,
                                const object::ObjectFile &Obj) {
@@ -330,6 +362,8 @@ getObjectFileInterface(ExecutionSession &ES, MemoryBufferRef ObjBuffer) {
     return getCOFFObjectFileSymbolInfo(ES, *COFFObj);
   else if (auto *XCOFFObj = dyn_cast<object::XCOFFObjectFile>(Obj->get()))
     return getXCOFFObjectFileSymbolInfo(ES, *XCOFFObj);
+  else if (auto *NOSObj = dyn_cast<object::NOSObjectFile>(Obj->get()))
+    return getNOSObjectFileSymbolInfo(ES, *NOSObj);
 
   return getGenericObjectFileSymbolInfo(ES, **Obj);
 }

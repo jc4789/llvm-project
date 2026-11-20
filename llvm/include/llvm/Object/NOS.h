@@ -149,6 +149,8 @@ public:
   nos_symbol getNOSSymbol(uint32_t Index) const;
   StringRef getNOSSymbolName(uint32_t Index) const;
   nos_relocation getNOSRelocation(uint64_t Index) const;
+  uint32_t getNumberOfNOSGroups() const { return Groups.count(); }
+  nos_group getNOSGroup(uint32_t Index) const;
 
   uint64_t getSymbolSize(DataRefImpl Symb) const override;
   int64_t getRelocationAddend(DataRefImpl Rel) const override;

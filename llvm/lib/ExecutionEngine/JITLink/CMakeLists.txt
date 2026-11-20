@@ -42,6 +42,11 @@ add_llvm_component_library(LLVMJITLink
   XCOFF_ppc64.cpp
   XCOFFLinkGraphBuilder.cpp
 
+  # NOS
+  NOS.cpp
+  NOSLinkGraphBuilder.cpp
+  NOS_x86_64.cpp
+
   # Architectures:
   aarch32.cpp
   aarch64.cpp
@@ -62,6 +67,7 @@ add_llvm_component_library(LLVMJITLink
 
   LINK_COMPONENTS
   BinaryFormat
+  MC
   Object
   Option
   OrcTargetProcess

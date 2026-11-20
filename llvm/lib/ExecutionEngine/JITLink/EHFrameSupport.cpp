@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -10,6 +11,7 @@
 
 #include "llvm/BinaryFormat/Dwarf.h"
 #include "llvm/Config/config.h"
+#include "llvm/ExecutionEngine/JITLink/NOS.h"
 #include "llvm/ExecutionEngine/Orc/TargetProcess/RegisterEHFrames.h"
 #include "llvm/Support/DynamicLibrary.h"
 
@@ -662,13 +664,16 @@ EHFrameCFIBlockInspector::EHFrameCFIBlockInspector(Edge &CIEEdge,
     : CIEEdge(&CIEEdge), PCBeginEdge(&PCBeginEdge), LSDAEdge(LSDAEdge) {}
 
 Section *getEHFrameSection(LinkGraph &G) {
-  const char *EHFrameSectionName = nullptr;
+  StringRef EHFrameSectionName;
   switch (G.getTargetTriple().getObjectFormat()) {
   case Triple::MachO:
     EHFrameSectionName = "__TEXT,__eh_frame";
     break;
   case Triple::ELF:
     EHFrameSectionName = ".eh_frame";
+    break;
+  case Triple::NOS:
+    EHFrameSectionName = NOSUnwindSectionName;
     break;
   default:
     return nullptr;

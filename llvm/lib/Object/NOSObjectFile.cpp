@@ -163,9 +163,7 @@ Error NOSObjectFile::checkSymbols() const {
 
 Error NOSObjectFile::checkGroups() const {
   for (uint32_t I = 0; I < Groups.count(); I++) {
-    nos_group G =
-        readKnown<nos_group>(Slice, Groups.Offset + uint64_t(I) * Groups.EntryBytes,
-                             Groups.EntryBytes);
+    nos_group G = getNOSGroup(I);
     if (G.symbol >= Symbols.count() || G.rule != NOS_GROUP_FIRST)
       return createError("グループ " + Twine(I));
     if (getNOSSymbol(G.symbol).section == NOS_SYMBOL_UNDEFINED)
@@ -210,6 +208,12 @@ nos_relocation NOSObjectFile::getNOSRelocation(uint64_t Index) const {
   return readKnown<nos_relocation>(
       Slice, Relocations.Offset + Index * Relocations.EntryBytes,
       Relocations.EntryBytes);
+}
+
+nos_group NOSObjectFile::getNOSGroup(uint32_t Index) const {
+  return readKnown<nos_group>(
+      Slice, Groups.Offset + uint64_t(Index) * Groups.EntryBytes,
+      Groups.EntryBytes);
 }
 
 uint64_t NOSObjectFile::getSymbolSize(DataRefImpl Symb) const {

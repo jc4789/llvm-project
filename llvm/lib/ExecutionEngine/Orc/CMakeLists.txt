@@ -47,6 +47,7 @@ add_llvm_component_library(LLVMOrcJIT
   MemoryMapper.cpp
   ELFNixPlatform.cpp
   Mangling.cpp
+  NOSPlatform.cpp
   ObjectLinkingLayer.cpp
   ObjectTransformLayer.cpp
   OrcABISupport.cpp

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -11,6 +12,7 @@
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/BinaryFormat/Magic.h"
 #include "llvm/ExecutionEngine/Orc/MachO.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Support/FileSystem.h"
 
 #define DEBUG_TYPE "orc"
@@ -35,6 +37,22 @@ checkXCOFFRelocatableObject(std::unique_ptr<MemoryBuffer> Obj,
 static Expected<std::unique_ptr<MemoryBuffer>>
 checkELFRelocatableObject(std::unique_ptr<MemoryBuffer> Obj, const Triple &TT) {
   // TODO: Actually check the architecture of the file.
+  return std::move(Obj);
+}
+
+/// .NOS のオブジェクトで、マシンが TT のアーキテクチャーか。
+static Expected<std::unique_ptr<MemoryBuffer>>
+checkNOSRelocatableObject(std::unique_ptr<MemoryBuffer> Obj, const Triple &TT) {
+  Expected<std::unique_ptr<object::NOSObjectFile>> NOSObj =
+      object::NOSObjectFile::create(Obj->getMemBufferRef());
+  if (!NOSObj)
+    return NOSObj.takeError();
+  if (TT.getArch() != Triple::UnknownArch &&
+      TT.getArch() != (*NOSObj)->getArch())
+    return make_error<StringError>(Obj->getBufferIdentifier() +
+                                       " のマシンが " + TT.getArchName() +
+                                       " でない",
+                                   inconvertibleErrorCode());
   return std::move(Obj);
 }
 
@@ -111,6 +129,19 @@ loadLinkableFile(StringRef Path, const Triple &TT, LoadArchives LA,
     if (!RequireFormat || *RequireFormat == Triple::MachO)
       return loadLinkableSliceFromMachOUniversalBinary(
           FD, std::move(*Buf), TT, LA, Path, *IdentifierOverride);
+    break;
+  case file_magic::nos_object:
+    if (LA == LoadArchives::Required)
+      return make_error<StringError>(Path + " はアーカイブではない",
+                                     inconvertibleErrorCode());
+
+    if (!RequireFormat || *RequireFormat == Triple::NOS) {
+      auto CheckedBuf = checkNOSRelocatableObject(std::move(*Buf), TT);
+      if (!CheckedBuf)
+        return CheckedBuf.takeError();
+      return std::make_pair(std::move(*CheckedBuf),
+                            LinkableFileKind::RelocatableObject);
+    }
     break;
   case file_magic::xcoff_object_64:
     if (!RequireFormat || *RequireFormat == Triple::XCOFF) {
