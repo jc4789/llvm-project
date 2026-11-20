@@ -68,6 +68,14 @@
 #define CLANG_TEMPLATE_ABI
 #define CLANG_EXPORT_TEMPLATE
 #endif
+// 共有ライブラリーの書き出しの仕組みを上の枝に持たないオブジェクトの形式（.NOS など）では、clang は静的に
+// 結ばれるだけなので、印は空（llvm/Support/Compiler.h の LLVM_ABI と同じ）。
+#if !defined(CLANG_ABI)
+#define CLANG_ABI
+#define CLANG_ABI_EXPORT
+#define CLANG_TEMPLATE_ABI
+#define CLANG_EXPORT_TEMPLATE
+#endif
 #endif
 
 #endif
