@@ -184,6 +184,13 @@ getEffectiveX86CodeModel(const Triple &TT, std::optional<CodeModel::Model> CM,
   if (CM) {
     if (*CM == CodeModel::Tiny)
       reportFatalUsageError("target does not support the tiny CodeModel");
+    // large はアドレスを movabs の絶対値で作る。.NOS の CODE のリージョンは
+    // リロケーションを持たず、リンカーは絶対値の要る CODE をエラーにする
+    // （nos.h のリージョンの節）。
+    if (TT.isOSBinFormatNOS() && *CM == CodeModel::Large)
+      reportFatalUsageError(
+          ".NOS の対象では large のコードモデルを使えない（CODE はイメージの"
+          "アドレスを絶対値で持たない）");
     return *CM;
   }
   if (JIT)
