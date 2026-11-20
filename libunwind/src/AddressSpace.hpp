@@ -24,7 +24,8 @@
 #include "Registers.hpp"
 
 #ifndef _LIBUNWIND_USE_DLADDR
-  #if !(defined(_LIBUNWIND_IS_BAREMETAL) || defined(_WIN32) || defined(_AIX))
+  #if !(defined(_LIBUNWIND_IS_BAREMETAL) || defined(_WIN32) ||                  \
+        defined(_AIX) || defined(__nocturne__))
     #define _LIBUNWIND_USE_DLADDR 1
   #else
     #define _LIBUNWIND_USE_DLADDR 0
@@ -101,6 +102,15 @@ extern char __eh_frame_end;
 extern char __eh_frame_hdr_start;
 extern char __eh_frame_hdr_end;
 #endif
+
+#elif defined(_LIBUNWIND_SUPPORT_DWARF_UNWIND) && defined(__nocturne__)
+
+// .NOS のイメージ（docs/nos.md の 5.6）：表は、この libunwind を結んだイメージ
+// （プログラムかライブラリー）のもので、場所は、そのイメージの C ライブラリーが
+// カーネルから受けた struct n_image にある。
+#include <abi.h>
+extern "C" const struct n_image *__libc_image(void)
+    __attribute__((visibility("hidden")));
 
 #elif defined(_LIBUNWIND_ARM_EHABI) && defined(_LIBUNWIND_IS_BAREMETAL)
 
@@ -533,6 +543,18 @@ inline bool LocalAddressSpace::findUnwindSections(
     return true;
   }
 
+#elif defined(_LIBUNWIND_SUPPORT_DWARF_UNWIND) && defined(__nocturne__)
+  // イメージの外の番地（動的に作ったコード、ほかのイメージ）は、この表に無い。
+  // 動的に作ったコードの FDE は __register_frame で足したものを引く。
+  const struct n_image *image = __libc_image();
+  if (targetAddr - image->base < image->span && image->unwind.bytes) {
+    info.dso_base = image->base;
+    info.dwarf_section = image->unwind.address;
+    info.dwarf_section_length = image->unwind.bytes;
+    info.dwarf_index_section = image->unwind_index.address;
+    info.dwarf_index_section_length = image->unwind_index.bytes;
+    return true;
+  }
 #elif defined(_LIBUNWIND_SUPPORT_DWARF_UNWIND) && defined(_LIBUNWIND_IS_BAREMETAL)
   info.dso_base = 0;
   // Bare metal is statically linked, so no need to ask the dynamic loader

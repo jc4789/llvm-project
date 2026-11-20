@@ -43,6 +43,7 @@ set(LIBUNWIND_HEADERS
     EHHeaderParser.hpp
     FrameHeaderCache.hpp
     libunwind_ext.h
+    NosUnwindIndex.hpp
     Registers.hpp
     RWMutex.hpp
     shadow_stack_unwind.h

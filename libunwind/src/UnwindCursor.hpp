@@ -53,6 +53,9 @@
 #include "config.h"
 #include "DwarfInstructions.hpp"
 #include "EHHeaderParser.hpp"
+#if defined(__nocturne__)
+#include "NosUnwindIndex.hpp"
+#endif
 #include "libunwind.h"
 #include "libunwind_ext.h"
 #include "Registers.hpp"
@@ -1815,9 +1818,15 @@ bool UnwindCursor<A, R>::getInfoFromDwarfSection(
   }
 #if defined(_LIBUNWIND_SUPPORT_DWARF_INDEX)
   if (!foundFDE && (sects.dwarf_index_section != 0)) {
+#if defined(__nocturne__)
+    foundFDE = NosUnwindIndex<A>::template findFDE<R>(
+        _addressSpace, pc, sects.dso_base, sects.dwarf_index_section,
+        sects.dwarf_index_section_length, &fdeInfo, &cieInfo);
+#else
     foundFDE = EHHeaderParser<A>::template findFDE<R>(
         _addressSpace, pc, sects.dwarf_index_section,
         (uint32_t)sects.dwarf_index_section_length, &fdeInfo, &cieInfo);
+#endif
   }
 #endif
   if (!foundFDE) {
