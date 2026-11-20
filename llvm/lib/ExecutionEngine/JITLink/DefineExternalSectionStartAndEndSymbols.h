@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -15,6 +16,8 @@
 #ifndef LLVM_EXECUTIONENGINE_JITLINK_DEFINEEXTERNALSECTIONSTARTANDENDSYMBOLS_H
 #define LLVM_EXECUTIONENGINE_JITLINK_DEFINEEXTERNALSECTIONSTARTANDENDSYMBOLS_H
 
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/ExecutionEngine/JITLink/JITLink.h"
 #include "llvm/Support/Debug.h"
 
@@ -144,6 +147,27 @@ identifyMachOSectionStartAndEndSymbols(LinkGraph &G, Symbol &Sym) {
     if (auto *Sec = G.findSectionByName(SectionName))
       return {*Sec, false};
   }
+  return {};
+}
+
+/// .NOS の名前付きの配列の先頭と終わり（__section_first_<名前>、
+/// __section_end_<名前>）。名前付きの配列は、名前が C の識別子のセクション
+/// （llvm/ExecutionEngine/JITLink/NOS.h。役割から決まるグラフのセクションの
+/// 名前は C の識別子でない）。
+inline SectionRangeSymbolDesc
+identifyNOSSectionStartAndEndSymbols(LinkGraph &G, Symbol &Sym) {
+  constexpr StringRef FirstSymbolPrefix = "__section_first_";
+  constexpr StringRef EndSymbolPrefix = "__section_end_";
+
+  StringRef Name = *Sym.getName();
+  bool IsStart = Name.consume_front(FirstSymbolPrefix);
+  if (!IsStart && !Name.consume_front(EndSymbolPrefix))
+    return {};
+  if (Name.empty() || isDigit(Name.front()) ||
+      !all_of(Name, [](char C) { return isAlnum(C) || C == '_'; }))
+    return {};
+  if (auto *Sec = G.findSectionByName(Name))
+    return {*Sec, IsStart};
   return {};
 }
 

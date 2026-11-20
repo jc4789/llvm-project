@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -11,6 +12,7 @@
 #include "llvm/Object/COFF.h"
 #include "llvm/Object/ELFObjectFile.h"
 #include "llvm/Object/MachO.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/Wasm.h"
 #include "llvm/Object/XCOFFObjectFile.h"
 
@@ -62,6 +64,12 @@ llvm::object::computeSymbolSizes(const ObjectFile &O) {
   if (const auto *E = dyn_cast<XCOFFObjectFile>(&O)) {
     for (XCOFFSymbolRef Sym : E->symbols())
       Ret.push_back({Sym, Sym.getSize()});
+    return Ret;
+  }
+
+  if (const auto *E = dyn_cast<NOSObjectFileBase>(&O)) {
+    for (SymbolRef Sym : E->symbols())
+      Ret.push_back({Sym, E->getSymbolSize(Sym.getRawDataRefImpl())});
     return Ret;
   }
 

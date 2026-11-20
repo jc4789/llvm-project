@@ -36,6 +36,7 @@
 #include "llvm/ExecutionEngine/Orc/MachO.h"
 #include "llvm/ExecutionEngine/Orc/MachOPlatform.h"
 #include "llvm/ExecutionEngine/Orc/MapperJITLinkMemoryManager.h"
+#include "llvm/ExecutionEngine/Orc/NOSPlatform.h"
 #include "llvm/ExecutionEngine/Orc/ObjectFileInterface.h"
 #include "llvm/ExecutionEngine/Orc/SectCreate.h"
 #include "llvm/ExecutionEngine/Orc/SelfExecutorProcessControl.h"
@@ -1374,6 +1375,17 @@ Session::Session(std::unique_ptr<ExecutorProcessControl> EPC, Error &Err)
         logAllUnhandledErrors(std::move(TargetSymErr), errs(),
                               "Debugger support not available: ");
     }
+  } else if (TT.isOSBinFormatNOS()) {
+    // ORC のランタイムを使わない。INIT と FINI は NOSPlatform が走らせる。
+    if (auto P = NOSPlatform::Create(*ObjLayer)) {
+      NOS = P->get();
+      ES.setPlatform(std::move(*P));
+    } else {
+      Err = P.takeError();
+      return;
+    }
+    if (!NoExec)
+      ObjLayer->addPlugin(ExitOnErr(EHFrameRegistrationPlugin::Create(ES)));
   }
 
   if (auto MainJDOrErr = ES.createJITDylib("main"))
@@ -1446,7 +1458,10 @@ void Session::modifyPassConfig(LinkGraph &G, PassConfiguration &PassConfig) {
 
   if (!CheckFiles.empty() || ShowAddrs)
     PassConfig.PostFixupPasses.push_back([this](LinkGraph &G) {
-      if (ES.getTargetTriple().getObjectFormat() == Triple::ELF)
+      // .NOS のグラフのスロットとスタブも、ELF と同じ JITLink の表
+      // （$__GOT と $__STUBS）にある。
+      if (ES.getTargetTriple().getObjectFormat() == Triple::ELF ||
+          ES.getTargetTriple().getObjectFormat() == Triple::NOS)
         return registerELFGraphInfo(*this, G);
 
       if (ES.getTargetTriple().getObjectFormat() == Triple::MachO)
@@ -1759,7 +1774,8 @@ static std::pair<Triple, SubtargetFeatures> getFirstFileTripleAndFeatures() {
       switch (Magic) {
       case file_magic::coff_object:
       case file_magic::elf_relocatable:
-      case file_magic::macho_object: {
+      case file_magic::macho_object:
+      case file_magic::nos_object: {
         auto Obj = ExitOnErr(
             object::ObjectFile::createObjectFile(ObjBuffer->getMemBufferRef()));
         Triple TT;
@@ -2908,7 +2924,17 @@ static Expected<int> runWithRuntime(Session &S, ExecutorAddr EntryPointAddr) {
 
 static Expected<int> runWithoutRuntime(Session &S,
                                        ExecutorAddr EntryPointAddr) {
-  return S.ES.getExecutorProcessControl().runAsMain(EntryPointAddr, InputArgv);
+  if (S.NOS)
+    for (auto &[JD, Flags] : S.JDSearchOrder)
+      if (Error Err = S.NOS->initialize(*JD))
+        return std::move(Err);
+  Expected<int> Result =
+      S.ES.getExecutorProcessControl().runAsMain(EntryPointAddr, InputArgv);
+  if (S.NOS && Result)
+    for (auto &[JD, Flags] : reverse(S.JDSearchOrder))
+      if (Error Err = S.NOS->deinitialize(*JD))
+        return std::move(Err);
+  return Result;
 }
 
 static Error symbolicateBacktraces() {

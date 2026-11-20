@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -27,6 +28,7 @@
 #include "llvm/Object/ELFObjectFile.h"
 #include "llvm/Object/MachO.h"
 #include "llvm/Object/MachOUniversal.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Support/CRC.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/DataExtractor.h"
@@ -717,6 +719,21 @@ LLVMSymbolizer::getOrCreateObject(const std::string &Path,
         CacheKey,
         [UB, ArchName]() -> Expected<std::unique_ptr<ObjectFile>> {
           return UB->getMachOObjectForArch(ArchName);
+        },
+        Path);
+  }
+  if (NOSFatImage *Fat = dyn_cast_or_null<NOSFatImage>(Bin)) {
+    ContainerCacheKey CacheKey{Path, "", ArchName};
+    return findOrCacheObject(
+        CacheKey,
+        [Fat, ArchName]() -> Expected<std::unique_ptr<ObjectFile>> {
+          // .NOS のマシンは x86-64 だけ（nos.h の enum nos_machine）
+          if (!ArchName.empty() && Triple(ArchName).getArch() != Triple::x86_64)
+            return errorCodeToError(object_error::arch_not_found);
+          for (uint32_t I = 0; I < Fat->getNumberOfSlices(); I++)
+            if (Fat->getSliceMachine(I) == NOS_MACHINE_X86_64)
+              return Fat->getSlice(I);
+          return errorCodeToError(object_error::arch_not_found);
         },
         Path);
   }

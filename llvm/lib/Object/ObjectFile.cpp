@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -18,6 +19,7 @@
 #include "llvm/Object/DXContainer.h"
 #include "llvm/Object/Error.h"
 #include "llvm/Object/MachO.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/Wasm.h"
 #include "llvm/Support/Error.h"
 #include "llvm/Support/ErrorHandling.h"
@@ -137,6 +139,8 @@ Triple ObjectFile::makeTriple() const {
   } else if (isGOFF()) {
     TheTriple.setOS(Triple::ZOS);
     TheTriple.setObjectFormat(Triple::GOFF);
+  } else if (isNOS()) {
+    TheTriple.setObjectFormat(Triple::NOS);
   } else if (TheTriple.isAMDGPU()) {
     TheTriple.setVendor(Triple::AMD);
   } else if (TheTriple.isNVPTX()) {
@@ -168,6 +172,7 @@ ObjectFile::createObjectFile(MemoryBufferRef Object, file_magic Type,
   case file_magic::offload_bundle:
   case file_magic::offload_bundle_compressed:
   case file_magic::spirv_object:
+  case file_magic::nos_archive:
     return errorCodeToError(object_error::invalid_file_type);
   case file_magic::tapi_file:
     return errorCodeToError(object_error::invalid_file_type);
@@ -204,6 +209,9 @@ ObjectFile::createObjectFile(MemoryBufferRef Object, file_magic Type,
     return createDXContainerObjectFile(Object);
   case file_magic::goff_object:
     return createGOFFObjectFile(Object);
+  case file_magic::nos_object:
+  case file_magic::nos_image:
+    return createNOSObjectFile(Object);
   }
   llvm_unreachable("Unexpected Object File Type");
 }

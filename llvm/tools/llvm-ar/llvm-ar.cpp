@@ -19,6 +19,7 @@
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/Object/Archive.h"
 #include "llvm/Object/ArchiveWriter.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/SymbolicFile.h"
 #include "llvm/Support/Chrono.h"
 #include "llvm/Support/CommandLine.h"
@@ -493,13 +494,39 @@ static ArchiveOperation parseCommandLine() {
 
 // Implements the 'p' operation. This function traverses the archive
 // looking for members that match the path list.
-static void doPrint(StringRef Name, const object::Archive::Child &C) {
+/// 今あるアーカイブのメンバー一つ。ar の形式のメンバー（Child）はヘッダーの値（モード、
+/// 時刻、所有者）を持ち、.NOS のアーカイブのメンバーは名前と中身（Buffer）だけを持つ。
+struct OldMember {
+  StringRef Name;
+  std::optional<object::Archive::Child> Child;
+  MemoryBufferRef Buffer;
+};
+
+/// 今あるアーカイブ：ar の形式（Ar）か、.NOS のアーカイブ（NOS）のどちらか一つ。
+struct OldArchive {
+  object::Archive *Ar = nullptr;
+  object::NOSArchive *NOS = nullptr;
+  std::vector<OldMember> Members;
+
+  object::Archive::Kind kind() const {
+    return Ar ? Ar->kind() : object::Archive::K_NOS;
+  }
+  bool isThin() const { return Ar && Ar->isThin(); }
+};
+
+static StringRef getContents(const OldMember &M) {
+  if (!M.Child)
+    return M.Buffer.getBuffer();
+  Expected<StringRef> DataOrErr = M.Child->getBuffer();
+  failIfError(DataOrErr.takeError());
+  return *DataOrErr;
+}
+
+static void doPrint(StringRef Name, const OldMember &M) {
   if (Verbose)
     outs() << "Printing " << Name << "\n";
 
-  Expected<StringRef> DataOrErr = C.getBuffer();
-  failIfError(DataOrErr.takeError());
-  StringRef Data = *DataOrErr;
+  StringRef Data = getContents(M);
   outs().write(Data.data(), Data.size());
 }
 
@@ -515,8 +542,9 @@ static void printMode(unsigned mode) {
 // the file names of each of the members. However, if verbose mode is requested
 // ('v' modifier) then the file type, permission mode, user, group, size, and
 // modification time are also printed.
-static void doDisplayTable(StringRef Name, const object::Archive::Child &C) {
-  if (Verbose) {
+static void doDisplayTable(StringRef Name, const OldMember &M) {
+  if (Verbose && M.Child) {
+    const object::Archive::Child &C = *M.Child;
     Expected<sys::fs::perms> ModeOrErr = C.getAccessMode();
     failIfError(ModeOrErr.takeError());
     sys::fs::perms Mode = ModeOrErr.get();
@@ -540,9 +568,13 @@ static void doDisplayTable(StringRef Name, const object::Archive::Child &C) {
     sys::TimePoint<> ModTimeInNs = ModTimeOrErr.get();
     outs() << ' ' << formatv("{0:%b %e %H:%M %Y}", ModTimeInNs);
     outs() << ' ';
+  } else if (Verbose) {
+    // .NOS のメンバーはモード、所有者、時刻を持たない
+    outs() << format("%6llu", (unsigned long long)M.Buffer.getBufferSize())
+           << ' ';
   }
 
-  if (C.getParent()->isThin()) {
+  if (M.Child && M.Child->getParent()->isThin()) {
     if (!sys::path::is_absolute(Name)) {
       StringRef ParentDir = sys::path::parent_path(ArchiveName);
       if (!ParentDir.empty())
@@ -551,8 +583,8 @@ static void doDisplayTable(StringRef Name, const object::Archive::Child &C) {
     outs() << Name;
   } else {
     outs() << Name;
-    if (DisplayMemberOffsets)
-      outs() << " 0x" << utohexstr(C.getDataOffset(), true);
+    if (DisplayMemberOffsets && M.Child)
+      outs() << " 0x" << utohexstr(M.Child->getDataOffset(), true);
   }
   outs() << '\n';
 }
@@ -581,11 +613,14 @@ static bool comparePaths(StringRef Path1, StringRef Path2) {
 
 // Implement the 'x' operation. This function extracts files back to the file
 // system.
-static void doExtract(StringRef Name, const object::Archive::Child &C) {
-  // Retain the original mode.
-  Expected<sys::fs::perms> ModeOrErr = C.getAccessMode();
-  failIfError(ModeOrErr.takeError());
-  sys::fs::perms Mode = ModeOrErr.get();
+static void doExtract(StringRef Name, const OldMember &M) {
+  // Retain the original mode. .NOS のメンバーはモードを持たない。
+  sys::fs::perms Mode = sys::fs::all_read | sys::fs::owner_write;
+  if (M.Child) {
+    Expected<sys::fs::perms> ModeOrErr = M.Child->getAccessMode();
+    failIfError(ModeOrErr.takeError());
+    Mode = ModeOrErr.get();
+  }
 
   StringRef outputFilePath;
   SmallString<128> path;
@@ -609,9 +644,7 @@ static void doExtract(StringRef Name, const object::Archive::Child &C) {
     raw_fd_ostream file(FD, false);
 
     // Get the data and its length
-    Expected<StringRef> BufOrErr = C.getBuffer();
-    failIfError(BufOrErr.takeError());
-    StringRef Data = BufOrErr.get();
+    StringRef Data = getContents(M);
 
     // Write the data.
     file.write(Data.data(), Data.size());
@@ -619,8 +652,8 @@ static void doExtract(StringRef Name, const object::Archive::Child &C) {
 
   // If we're supposed to retain the original modification times, etc. do so
   // now.
-  if (OriginalDates) {
-    auto ModTimeOrErr = C.getLastModified();
+  if (OriginalDates && M.Child) {
+    auto ModTimeOrErr = M.Child->getLastModified();
     failIfError(ModTimeOrErr.takeError());
     failIfError(
         sys::fs::setLastAccessAndModificationTime(FD, ModTimeOrErr.get()));
@@ -671,9 +704,11 @@ Expected<std::unique_ptr<Binary>> getAsBinary(const NewArchiveMember &NM,
   return BinaryOrErr.takeError();
 }
 
-Expected<std::unique_ptr<Binary>> getAsBinary(const Archive::Child &C,
+Expected<std::unique_ptr<Binary>> getAsBinary(const OldMember &M,
                                               LLVMContext *Context) {
-  return C.getAsBinary(Context);
+  if (M.Child)
+    return M.Child->getAsBinary(Context);
+  return createBinary(M.Buffer, Context);
 }
 
 template <class A> static bool isValidInBitMode(const A &Member) {
@@ -695,18 +730,15 @@ static void warnInvalidObjectForFileMode(Twine Name) {
 }
 
 static void performReadOperation(ArchiveOperation Operation,
-                                 object::Archive *OldArchive) {
-  if (Operation == Extract && OldArchive->isThin())
+                                 const OldArchive &Old) {
+  if (Operation == Extract && Old.isThin())
     fail("extracting from a thin archive is not supported");
 
   bool Filter = !Members.empty();
   StringMap<int> MemberCount;
   {
-    Error Err = Error::success();
-    for (auto &C : OldArchive->children(Err)) {
-      Expected<StringRef> NameOrErr = C.getName();
-      failIfError(NameOrErr.takeError());
-      StringRef Name = NameOrErr.get();
+    for (const OldMember &C : Old.Members) {
+      StringRef Name = C.Name;
 
       // Check whether to ignore this object due to its bitness.
       if (!isValidInBitMode(C))
@@ -740,7 +772,6 @@ static void performReadOperation(ArchiveOperation Operation,
         break;
       }
     }
-    failIfError(std::move(Err));
   }
 
   if (Members.empty())
@@ -789,6 +820,14 @@ static void addChildMember(std::vector<NewArchiveMember> &Members,
     }
   }
   Members.push_back(std::move(*NMOrErr));
+}
+
+static void addOldMember(std::vector<NewArchiveMember> &Members,
+                         const OldMember &M) {
+  if (M.Child)
+    addChildMember(Members, *M.Child, /*FlattenArchive=*/Thin);
+  else
+    Members.push_back(NewArchiveMember(M.Buffer));
 }
 
 static NewArchiveMember getArchiveMember(StringRef FileName) {
@@ -852,7 +891,7 @@ enum InsertAction {
 };
 
 static InsertAction computeInsertAction(ArchiveOperation Operation,
-                                        const object::Archive::Child &Member,
+                                        const OldMember &Member,
                                         StringRef Name,
                                         std::vector<StringRef>::iterator &Pos,
                                         StringMap<int> &MemberCount) {
@@ -899,15 +938,17 @@ static InsertAction computeInsertAction(ArchiveOperation Operation,
     }
 
     // We could try to optimize this to a fstat, but it is not a common
-    // operation.
-    sys::fs::file_status Status;
-    failIfError(sys::fs::status(*MI, Status), *MI);
-    auto ModTimeOrErr = Member.getLastModified();
-    failIfError(ModTimeOrErr.takeError());
-    if (Status.getLastModificationTime() < ModTimeOrErr.get()) {
-      if (RelPos.empty())
-        return IA_AddOldMember;
-      return IA_MoveOldMember;
+    // operation. .NOS のメンバーは時刻を持たないので、新しいファイルで置き換える。
+    if (Member.Child) {
+      sys::fs::file_status Status;
+      failIfError(sys::fs::status(*MI, Status), *MI);
+      auto ModTimeOrErr = Member.Child->getLastModified();
+      failIfError(ModTimeOrErr.takeError());
+      if (Status.getLastModificationTime() < ModTimeOrErr.get()) {
+        if (RelPos.empty())
+          return IA_AddOldMember;
+        return IA_MoveOldMember;
+      }
     }
 
     if (RelPos.empty())
@@ -920,19 +961,15 @@ static InsertAction computeInsertAction(ArchiveOperation Operation,
 // We have to walk this twice and computing it is not trivial, so creating an
 // explicit std::vector is actually fairly efficient.
 static std::vector<NewArchiveMember>
-computeNewArchiveMembers(ArchiveOperation Operation,
-                         object::Archive *OldArchive) {
+computeNewArchiveMembers(ArchiveOperation Operation, const OldArchive *Old) {
   std::vector<NewArchiveMember> Ret;
   std::vector<NewArchiveMember> Moved;
   int InsertPos = -1;
-  if (OldArchive) {
-    Error Err = Error::success();
+  if (Old) {
     StringMap<int> MemberCount;
-    for (auto &Child : OldArchive->children(Err)) {
+    for (const OldMember &Child : Old->Members) {
       int Pos = Ret.size();
-      Expected<StringRef> NameOrErr = Child.getName();
-      failIfError(NameOrErr.takeError());
-      std::string Name = std::string(NameOrErr.get());
+      std::string Name = Child.Name.str();
       if (comparePaths(Name, RelPos) && isValidInBitMode(Child)) {
         assert(AddAfter || AddBefore);
         if (AddBefore)
@@ -953,13 +990,13 @@ computeNewArchiveMembers(ArchiveOperation Operation,
           // If a new member is not a valid object for the bit mode, add
           // the old member back.
           warnInvalidObjectForFileMode(*Member);
-          addChildMember(Members, Child, /*FlattenArchive=*/Thin);
+          addOldMember(Members, Child);
         }
       };
 
       switch (Action) {
       case IA_AddOldMember:
-        addChildMember(Ret, Child, /*FlattenArchive=*/Thin);
+        addOldMember(Ret, Child);
         break;
       case IA_AddNewMember:
         HandleNewMember(MemberI, Ret, Child);
@@ -967,7 +1004,7 @@ computeNewArchiveMembers(ArchiveOperation Operation,
       case IA_Delete:
         break;
       case IA_MoveOldMember:
-        addChildMember(Moved, Child, /*FlattenArchive=*/Thin);
+        addOldMember(Moved, Child);
         break;
       case IA_MoveNewMember:
         HandleNewMember(MemberI, Moved, Child);
@@ -981,7 +1018,6 @@ computeNewArchiveMembers(ArchiveOperation Operation,
       if (MemberI != Members.end() && !CountParam)
         Members.erase(MemberI);
     }
-    failIfError(std::move(Err));
   }
 
   if (Operation == Delete)
@@ -1018,32 +1054,32 @@ computeNewArchiveMembers(ArchiveOperation Operation,
 }
 
 static void performWriteOperation(ArchiveOperation Operation,
-                                  object::Archive *OldArchive,
+                                  const OldArchive *Old,
                                   std::unique_ptr<MemoryBuffer> OldArchiveBuf,
                                   std::vector<NewArchiveMember> *NewMembersP) {
-  if (OldArchive) {
-    if (Thin && !OldArchive->isThin())
+  if (Old) {
+    if (Thin && !Old->isThin())
       fail("cannot convert a regular archive to a thin one");
 
-    if (OldArchive->isThin())
+    if (Old->isThin())
       Thin = true;
   }
 
   std::vector<NewArchiveMember> NewMembers;
   if (!NewMembersP)
-    NewMembers = computeNewArchiveMembers(Operation, OldArchive);
+    NewMembers = computeNewArchiveMembers(Operation, Old);
 
   object::Archive::Kind Kind;
   switch (FormatType) {
   case Default:
     if (Thin)
       Kind = object::Archive::K_GNU;
-    else if (OldArchive) {
-      Kind = OldArchive->kind();
+    else if (Old) {
+      Kind = Old->kind();
       std::optional<object::Archive::Kind> AltKind;
       if (Kind == object::Archive::K_BSD)
         AltKind = object::Archive::K_DARWIN;
-      else if (Kind == object::Archive::K_GNU && !OldArchive->hasSymbolTable())
+      else if (Kind == object::Archive::K_GNU && !Old->Ar->hasSymbolTable())
         // If there is no symbol table, we can't tell GNU from COFF format
         // from the old archive type.
         AltKind = object::Archive::K_COFF;
@@ -1099,7 +1135,13 @@ static void performWriteOperation(ArchiveOperation Operation,
   failIfError(std::move(E), ArchiveName);
 }
 
-static void createSymbolTable(object::Archive *OldArchive) {
+static void createSymbolTable(const OldArchive &Old) {
+  // .NOS のアーカイブは、索引をメンバーから作り直して書く。
+  if (Old.NOS) {
+    performWriteOperation(CreateSymTab, &Old, nullptr, nullptr);
+    return;
+  }
+  object::Archive *OldArchive = Old.Ar;
   // When an archive is created or modified, if the s option is given, the
   // resulting archive will have a current symbol table. If the S option
   // is given, it will have no symbol table.
@@ -1133,29 +1175,28 @@ static void createSymbolTable(object::Archive *OldArchive) {
   }
   if (OldArchive->isThin())
     Thin = true;
-  performWriteOperation(CreateSymTab, OldArchive, nullptr, nullptr);
+  performWriteOperation(CreateSymTab, &Old, nullptr, nullptr);
 }
 
-static void performOperation(ArchiveOperation Operation,
-                             object::Archive *OldArchive,
+static void performOperation(ArchiveOperation Operation, const OldArchive *Old,
                              std::unique_ptr<MemoryBuffer> OldArchiveBuf,
                              std::vector<NewArchiveMember> *NewMembers) {
   switch (Operation) {
   case Print:
   case DisplayTable:
   case Extract:
-    performReadOperation(Operation, OldArchive);
+    performReadOperation(Operation, *Old);
     return;
 
   case Delete:
   case Move:
   case QuickAppend:
   case ReplaceOrInsert:
-    performWriteOperation(Operation, OldArchive, std::move(OldArchiveBuf),
+    performWriteOperation(Operation, Old, std::move(OldArchiveBuf),
                           NewMembers);
     return;
   case CreateSymTab:
-    createSymbolTable(OldArchive);
+    createSymbolTable(*Old);
     return;
   }
   llvm_unreachable("Unknown operation.");
@@ -1170,16 +1211,42 @@ static int performOperation(ArchiveOperation Operation) {
     fail("unable to open '" + ArchiveName + "': " + EC.message());
 
   if (!EC) {
-    Expected<std::unique_ptr<object::Archive>> ArchiveOrError =
-        object::Archive::create(Buf.get()->getMemBufferRef());
-    if (!ArchiveOrError)
-      failIfError(ArchiveOrError.takeError(),
-                  "unable to load '" + ArchiveName + "'");
+    MemoryBufferRef BufRef = Buf.get()->getMemBufferRef();
+    OldArchive Old;
+    std::unique_ptr<object::Archive> Archive;
+    std::unique_ptr<object::NOSArchive> NOSArchive;
+    if (identify_magic(BufRef.getBuffer()) == file_magic::nos_archive) {
+      Expected<std::unique_ptr<object::NOSArchive>> ArchiveOrError =
+          object::NOSArchive::create(BufRef);
+      if (!ArchiveOrError)
+        failIfError(ArchiveOrError.takeError(),
+                    "unable to load '" + ArchiveName + "'");
+      NOSArchive = std::move(ArchiveOrError.get());
+      Old.NOS = NOSArchive.get();
+      for (uint32_t I = 0; I < NOSArchive->getNumberOfMembers(); I++) {
+        object::NOSArchive::Member M = NOSArchive->getMember(I);
+        Old.Members.push_back({M.Name, std::nullopt, M.Buffer});
+      }
+    } else {
+      Expected<std::unique_ptr<object::Archive>> ArchiveOrError =
+          object::Archive::create(BufRef);
+      if (!ArchiveOrError)
+        failIfError(ArchiveOrError.takeError(),
+                    "unable to load '" + ArchiveName + "'");
+      Archive = std::move(ArchiveOrError.get());
+      Old.Ar = Archive.get();
+      Error Err = Error::success();
+      for (auto &C : Archive->children(Err)) {
+        Expected<StringRef> NameOrErr = C.getName();
+        failIfError(NameOrErr.takeError());
+        Old.Members.push_back({*NameOrErr, C, MemoryBufferRef()});
+      }
+      failIfError(std::move(Err));
+    }
 
-    std::unique_ptr<object::Archive> Archive = std::move(ArchiveOrError.get());
-    if (Archive->isThin())
+    if (Old.isThin())
       CompareFullPath = true;
-    performOperation(Operation, Archive.get(), std::move(Buf.get()),
+    performOperation(Operation, &Old, std::move(Buf.get()),
                      /*NewMembers=*/nullptr);
     return 0;
   }

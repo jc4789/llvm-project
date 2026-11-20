@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -31,6 +32,7 @@
 #include "llvm/Object/IRObjectFile.h"
 #include "llvm/Object/MachO.h"
 #include "llvm/Object/MachOUniversal.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Object/SymbolicFile.h"
 #include "llvm/Object/TapiFile.h"
@@ -1077,6 +1079,27 @@ static char getSymbolNMTypeChar(WasmObjectFile &Obj, basic_symbol_iterator I) {
   return 'd';
 }
 
+// .NOS：セクションの役割（オブジェクト）かリージョン（イメージ）から。
+static char getSymbolNMTypeChar(NOSObjectFileBase &Obj, symbol_iterator I) {
+  Expected<section_iterator> SecIOrErr = I->getSection();
+  if (!SecIOrErr) {
+    consumeError(SecIOrErr.takeError());
+    return '?';
+  }
+  section_iterator SecI = *SecIOrErr;
+  if (SecI == Obj.section_end())
+    return '?';
+  if (SecI->isText())
+    return 't';
+  if (SecI->isBSS())
+    return 'b';
+  if (SecI->isDebugSection())
+    return 'N';
+  if (!SecI->isData())
+    return 'n'; // 宣言とツール用のデータ
+  return Obj.isSectionWritable(SecI->getRawDataRefImpl()) ? 'd' : 'r';
+}
+
 static char getSymbolNMTypeChar(IRObjectFile &Obj, basic_symbol_iterator I) {
   uint32_t Flags = cantFail(I->getFlags());
   // FIXME: should we print 'b'? At the IR level we cannot be sure if this
@@ -1169,6 +1192,8 @@ static char getNMSectionTagAndName(SymbolicFile &Obj, basic_symbol_iterator I,
     Ret = getSymbolNMTypeChar(*Wasm, I);
   else if (TapiFile *Tapi = dyn_cast<TapiFile>(&Obj))
     Ret = getSymbolNMTypeChar(*Tapi, I);
+  else if (NOSObjectFileBase *NOS = dyn_cast<NOSObjectFileBase>(&Obj))
+    Ret = getSymbolNMTypeChar(*NOS, I);
   else if (ELFObjectFileBase *ELF = dyn_cast<ELFObjectFileBase>(&Obj)) {
     Ret = getSymbolNMTypeChar(*ELF, I);
     if (ELFSymbolRef(*I).getBinding() == ELF::STB_GNU_UNIQUE)
@@ -1860,6 +1885,9 @@ static bool getSymbolNamesFromObject(SymbolicFile &Obj,
       if (const WasmObjectFile *WasmObj = dyn_cast<WasmObjectFile>(&Obj))
         S.Size = WasmObj->getSymbolSize(Sym);
 
+      if (const auto *NOS = dyn_cast<NOSObjectFileBase>(&Obj))
+        S.Size = NOS->getSymbolSize(Sym.getRawDataRefImpl());
+
       if (PrintAddress && isa<ObjectFile>(Obj)) {
         SymbolRef SymRef(Sym);
         Expected<uint64_t> AddressOrErr = SymRef.getAddress();
@@ -2338,6 +2366,41 @@ static void dumpTapiUniversal(TapiUniversal *TU,
   }
 }
 
+/// .NOS のアーカイブの、オブジェクトのメンバー（ツール用のデータは読まない）。
+static void dumpNOSArchive(NOSArchive *A, std::vector<NMSymbol> &SymbolList,
+                           StringRef Filename) {
+  for (uint32_t I = 0; I < A->getNumberOfMembers(); I++) {
+    NOSArchive::Member M = A->getMember(I);
+    if (M.Kind != NOS_MEMBER_OBJECT)
+      continue;
+    Expected<std::unique_ptr<NOSObjectFile>> O = NOSObjectFile::create(M.Buffer);
+    if (!O) {
+      error(O.takeError(), (Filename + "(" + M.Name + ")").str());
+      continue;
+    }
+    dumpSymbolNamesFromObject(**O, SymbolList, /*PrintSymbolObject=*/false,
+                              !PrintFileName, Filename,
+                              /*ArchitectureName=*/{}, M.Name,
+                              /*PrintArchiveName=*/false);
+  }
+}
+
+/// スライスが一つでない .NOS のイメージの、マシンを知っているスライス。
+static void dumpNOSFatImage(NOSFatImage *F, std::vector<NMSymbol> &SymbolList,
+                            StringRef Filename) {
+  for (uint32_t I = 0; I < F->getNumberOfSlices(); I++) {
+    if (F->getSliceMachine(I) != NOS_MACHINE_X86_64)
+      continue;
+    Expected<std::unique_ptr<NOSImageFile>> O = F->getSlice(I);
+    if (!O) {
+      error(O.takeError(), Filename);
+      continue;
+    }
+    dumpSymbolNamesFromObject(**O, SymbolList, /*PrintSymbolObject=*/true,
+                              /*PrintObjectLabel=*/false);
+  }
+}
+
 static void dumpSymbolicFile(SymbolicFile *O, std::vector<NMSymbol> &SymbolList,
                              StringRef Filename) {
   if (!MachOPrintSizeWarning && PrintSize && isa<MachOObjectFile>(O)) {
@@ -2381,6 +2444,10 @@ static std::vector<NMSymbol> dumpSymbolNamesFromFile(StringRef Filename) {
     dumpMachOUniversalBinary(UB, SymbolList, Filename, ContextPtr);
   else if (TapiUniversal *TU = dyn_cast<TapiUniversal>(&Bin))
     dumpTapiUniversal(TU, SymbolList, Filename);
+  else if (NOSArchive *NA = dyn_cast<NOSArchive>(&Bin))
+    dumpNOSArchive(NA, SymbolList, Filename);
+  else if (NOSFatImage *NF = dyn_cast<NOSFatImage>(&Bin))
+    dumpNOSFatImage(NF, SymbolList, Filename);
   else if (SymbolicFile *O = dyn_cast<SymbolicFile>(&Bin))
     dumpSymbolicFile(O, SymbolList, Filename);
   return SymbolList;

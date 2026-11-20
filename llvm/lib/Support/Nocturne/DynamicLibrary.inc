@@ -34,10 +34,6 @@ void *DynamicLibrary::HandleSet::DLOpen(const char *File, std::string *Err) {
 
 void DynamicLibrary::HandleSet::DLClose(void *Handle) {}
 
-void *DynamicLibrary::HandleSet::DLSym(void *Handle, const char *Symbol) {
-  return nullptr;
-}
-
 static void *DoSearch(const char *SymbolName) {
   if (!strcmp(SymbolName, "stdin"))
     return &stdin;
@@ -46,4 +42,16 @@ static void *DoSearch(const char *SymbolName) {
   if (!strcmp(SymbolName, "stderr"))
     return &stderr;
   return nullptr;
+}
+
+void *DynamicLibrary::HandleSet::DLSym(void *Handle, const char *Symbol) {
+  // プログラムのハンドルは、プログラムが足した記号を返す。ORC はプログラムの
+  // 記号をこのハンドルで探す（MCJIT の SearchForAddressOfSymbol は、同じ記号を
+  // 先に自分で見る）。
+  Globals &G = getGlobals();
+  if (Handle != &G.OpenedHandles)
+    return nullptr;
+  SmartScopedLock<true> Lock(G.SymbolsMutex);
+  auto I = G.ExplicitSymbols.find(Symbol);
+  return I == G.ExplicitSymbols.end() ? DoSearch(Symbol) : I->second;
 }
