@@ -97,6 +97,9 @@ public:
   uint64_t errorCount = 0;
   uint64_t errorLimit = 20;
   StringRef errorLimitExceededMsg = "too many errors emitted, stopping now";
+  // 診断の行の見出し。ドライバーが自分の言葉に替える。
+  StringRef errorLabel = "error";
+  StringRef warningLabel = "warning";
   StringRef errorHandlingScript;
   StringRef logName = "lld";
   bool exitEarly = true;

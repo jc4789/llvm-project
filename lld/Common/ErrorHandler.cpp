@@ -247,7 +247,7 @@ void ErrorHandler::warn(const Twine &msg) {
     return;
 
   std::lock_guard<std::mutex> lock(mu);
-  reportDiagnostic(getLocation(msg), Colors::MAGENTA, "warning", msg);
+  reportDiagnostic(getLocation(msg), Colors::MAGENTA, warningLabel, msg);
 }
 
 void ErrorHandler::error(const Twine &msg) {
@@ -272,9 +272,9 @@ void ErrorHandler::error(const Twine &msg) {
     std::lock_guard<std::mutex> lock(mu);
 
     if (errorLimit == 0 || errorCount < errorLimit) {
-      reportDiagnostic(getLocation(msg), Colors::RED, "error", msg);
+      reportDiagnostic(getLocation(msg), Colors::RED, errorLabel, msg);
     } else if (errorCount == errorLimit) {
-      reportDiagnostic(logName, Colors::RED, "error", errorLimitExceededMsg);
+      reportDiagnostic(logName, Colors::RED, errorLabel, errorLimitExceededMsg);
       exit = exitEarly;
     }
 

@@ -1,0 +1,105 @@
+//===- Synthetic.h --------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// リンカーが作る塊：スロット（G）、インポートのサンク、TLS のディスクリプター
+// （D）、まとめた MERGE のセクション。
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef LLD_NOS_SYNTHETIC_H
+#define LLD_NOS_SYNTHETIC_H
+
+#include "Chunks.h"
+#include "llvm/ADT/CachedHashString.h"
+#include "llvm/ADT/DenseMap.h"
+#include <vector>
+
+namespace lld::nos {
+
+// 8 byte のスロットの並び。中身はシンボルのアドレス（イメージの中ならベース
+// リロケーションを持つ）。ドライバーのインポートのスロットは 0 で、マップする
+// 側が書く。RELOCATED に置く。
+class SlotsChunk final : public Chunk {
+public:
+  SlotsChunk() : Chunk(Kind::Slots) { alignShift = 3; }
+  uint32_t add(Symbol *s);
+  uint64_t slotAddress(const Symbol &s) const;
+  void write(ChunkWriter &w, uint8_t *buf) const override;
+
+  std::vector<Symbol *> symbols;
+};
+
+// ドライバーがインポートを call か jmp で呼ぶためのサンク：
+// jmp [rip + スロット]（ff 25 disp32）と int3 二つ。CODE に置く。
+class ThunksChunk final : public Chunk {
+public:
+  static constexpr uint64_t thunkBytes = 8;
+  explicit ThunksChunk(const SlotsChunk &slots)
+      : Chunk(Kind::Thunks), slots(slots) {
+    alignShift = 4;
+  }
+  uint32_t add(Symbol *s);
+  uint64_t thunkAddress(const Symbol &s) const;
+  void write(ChunkWriter &w, uint8_t *buf) const override;
+
+  const SlotsChunk &slots;
+  std::vector<Symbol *> symbols;
+};
+
+// ライブラリーの TLS のディスクリプター：16 byte の {解決の関数のアドレス、
+// S の TLS ブロック内のオフセット}。先頭の 8 byte はベースリロケーションを
+// 持つ。RELOCATED に置く。
+class DescriptorsChunk final : public Chunk {
+public:
+  explicit DescriptorsChunk(const Symbol &resolver)
+      : Chunk(Kind::Descriptors), resolver(resolver) {
+    alignShift = 4;
+  }
+  uint32_t add(Symbol *s);
+  uint64_t descriptorAddress(const Symbol &s) const;
+  void write(ChunkWriter &w, uint8_t *buf) const override;
+
+  const Symbol &resolver;
+  std::vector<Symbol *> symbols;
+};
+
+// MERGE のセクションをまとめた塊。同じ要素は一つにする。CONSTANT に置く。
+class MergedChunk final : public Chunk {
+public:
+  MergedChunk(bool strings, uint32_t entryBytes, uint32_t alignShift)
+      : Chunk(Kind::Merged), strings(strings), entryBytes(entryBytes) {
+    this->alignShift = alignShift;
+  }
+  // sec の要素を足す。sec->merged をこの塊にする。
+  void add(Section *sec);
+  // sec の offset の、まとめた後のアドレス。
+  uint64_t outputAddress(const Section *sec, uint64_t offset) const;
+  void write(ChunkWriter &w, uint8_t *buf) const override;
+
+  const bool strings;
+  const uint32_t entryBytes;
+
+private:
+  struct Piece {
+    uint64_t input;  // セクションの中の位置
+    uint64_t output; // 塊の中の位置
+  };
+  std::vector<llvm::StringRef> contents; // 塊の中の要素（出力の順）
+  std::vector<uint64_t> offsets;         // contents の塊の中の位置
+  llvm::DenseMap<llvm::CachedHashStringRef, uint64_t> unique;
+  llvm::DenseMap<const Section *, std::vector<Piece>> pieces;
+};
+
+// live な MERGE
+// のセクションをまとめる（リロケーションを持つものはまとめない）。
+void mergeSections(Ctx &ctx);
+
+} // namespace lld::nos
+
+#endif
