@@ -100,6 +100,10 @@ std::string x86::getX86TargetCPU(const Driver &D, const ArgList &Args,
   if (Triple.isAndroid())
     return Is64Bit ? "x86-64" : "i686";
 
+  // Nocturne の命令の下限は x86-64-v4（AVX-512 の F・BW・CD・DQ・VL）。
+  if (Triple.isOSNocturne())
+    return "x86-64-v4";
+
   // Everything else goes to x86-64 in 64-bit mode.
   if (Is64Bit)
     return "x86-64";
