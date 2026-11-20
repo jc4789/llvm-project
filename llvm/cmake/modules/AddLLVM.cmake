@@ -2487,8 +2487,11 @@ function(llvm_add_tool_symlink project link_name target)
 
   get_property(LLVM_DRIVER_TOOLS GLOBAL PROPERTY LLVM_DRIVER_TOOLS)
 
+  # driver の組みの道具は、自分のファイルを持たない utility の target。別名は tools/llvm-driver が全部
+  # driver（llvm）へ作る（generate_driver_tool_targets）。
   if (${target} IN_LIST LLVM_DRIVER_TOOLS)
     set_property(GLOBAL APPEND PROPERTY LLVM_DRIVER_TOOL_ALIASES_${target} ${link_name})
+    return()
   endif()
   set(dest_binary "$<TARGET_FILE:${target}>")
 
