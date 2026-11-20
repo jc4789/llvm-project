@@ -57,7 +57,8 @@ public:
   uint8_t binding = NOS_BINDING_GLOBAL; // 定義の binding
   // 定義の type。定義が無ければ参照の type。
   uint8_t type = NOS_SYMBOL_NONE;
-  // 定義と参照の visibility の中で一番狭いもの。
+  // 定義の visibility の中で一番狭いもの。参照の visibility は意味を持たない
+  // （nos.h の enum nos_visibility の上の注釈）ので、入れない。
   uint8_t visibility = NOS_VISIBILITY_EXPORTABLE;
   bool local = false;
   // 参照があった（WEAK を含む）。
@@ -90,8 +91,8 @@ public:
   // 無ければ参照の無い Undefined を作る。
   Symbol *insert(llvm::StringRef name);
   // オブジェクトの参照。WEAK でなく、定義が遅延なら、そのファイルを読む。
-  // リンカー自身の参照（-u、エントリーポイント）は NONE と EXPORTABLE。
-  void reference(Symbol *s, bool weak, uint8_t type, uint8_t visibility);
+  // リンカー自身の参照（-u、エントリーポイント）の type は NONE。
+  void reference(Symbol *s, bool weak, uint8_t type);
   // オブジェクトの定義（section が null なら ABSOLUTE）。
   void define(Symbol *s, ObjectFile *file, Section *section, uint64_t value,
               uint64_t size, uint8_t binding, uint8_t type, uint8_t visibility);

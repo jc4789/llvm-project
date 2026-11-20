@@ -40,14 +40,7 @@ Symbol *SymbolTable::insert(StringRef name) {
   return it->second;
 }
 
-// 定義と参照の visibility の中で一番狭いもの（IMAGE が EXPORTABLE より狭い）。
-static void narrow(Symbol *s, uint8_t visibility) {
-  s->visibility = std::min(s->visibility, visibility);
-}
-
-void SymbolTable::reference(Symbol *s, bool weak, uint8_t type,
-                            uint8_t visibility) {
-  narrow(s, visibility);
+void SymbolTable::reference(Symbol *s, bool weak, uint8_t type) {
   s->referenced = true;
   if (!s->isDefinedHere() && s->type == NOS_SYMBOL_NONE)
     s->type = type;
@@ -61,7 +54,8 @@ void SymbolTable::reference(Symbol *s, bool weak, uint8_t type,
 void SymbolTable::define(Symbol *s, ObjectFile *file, Section *section,
                          uint64_t value, uint64_t size, uint8_t binding,
                          uint8_t type, uint8_t visibility) {
-  narrow(s, visibility);
+  // 定義の visibility の中で一番狭いもの（IMAGE が EXPORTABLE より狭い）。
+  s->visibility = std::min(s->visibility, visibility);
   switch (s->kind) {
   case Symbol::Kind::Defined:
   case Symbol::Kind::Absolute:

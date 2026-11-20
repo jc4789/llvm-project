@@ -48,37 +48,101 @@ std::optional<uint32_t> nosKind(ArrayRef<uint8_t> file) {
 }
 
 namespace {
-// コンテナのヘッダーとスライスの配列を確かめ、一つのスライスを返す
+// 種類ごとのテーブルの規則（common/nos_read.c の struct nos_table_rule と同じ
+// 規則）。オブジェクト、アーカイブ、コンテナの知っているテーブルは、どれも
+// DETACHED でない。
+struct TableRule {
+  bool known = false;
+  // エントリーの最初の大きさ。0 はエントリーに分けない byte 列。
+  uint32_t minBytes = 0;
+  // CRITICAL であるべきか。
+  bool critical = false;
+  // エントリーは一つだけ。
+  bool one = false;
+};
+
+// テーブルの一覧を読む。テーブルのオフセットは base（コンテナのテーブルなら
+// ファイル、スライスのテーブルならスライス）の先頭から数え、中身は base の中。
+struct TableList {
+  ArrayRef<uint8_t> base;
+  uint32_t count, stride;
+  uint64_t offset;
+  function_ref<TableRule(uint32_t)> rule;
+  function_ref<bool(const Twine &)> fail;
+
+  bool read(MutableArrayRef<TableRef> out) const;
+};
+} // namespace
+
+bool TableList::read(MutableArrayRef<TableRef> out) const {
+  if (!count)
+    return true;
+  if (stride < NOS_MIN_TABLE || stride % 8 || offset % 8 ||
+      !within(offset, uint64_t(count) * stride, base.size()))
+    return fail("テーブルの一覧が範囲の外");
+  for (uint32_t i = 0; i < count; i++) {
+    auto t = readEntry<nos_table>(base, offset + uint64_t(i) * stride, stride);
+    std::string which = ("テーブル（種類 " + Twine(t.type) + "）").str();
+    if (t.offset % 8 || !within(t.offset, t.bytes, base.size()))
+      return fail(which + "が範囲の外");
+    TableRule r = t.type < out.size() ? rule(t.type) : TableRule{};
+    if (!r.known || (t.flags & 0xFFFCu)) {
+      if (t.flags & NOS_TABLE_CRITICAL)
+        return fail("知らない CRITICAL の" + which);
+      continue;
+    }
+    if ((t.flags & NOS_TABLE_DETACHED) ||
+        bool(t.flags & NOS_TABLE_CRITICAL) != r.critical)
+      return fail(which + "の CRITICAL か DETACHED が種類に合わない");
+    bool sizeOk = r.minBytes
+                      ? t.entry_bytes >= r.minBytes && !(t.entry_bytes % 8) &&
+                            !(t.bytes % t.entry_bytes)
+                      : t.entry_bytes == 0;
+    if (!sizeOk)
+      return fail(which + "のエントリーの大きさが合わない");
+    TableRef &ref = out[t.type];
+    if (ref.present)
+      return fail("同じ種類のテーブルが二つ（種類 " + Twine(t.type) + "）");
+    ref = {t.type, t.flags, t.entry_bytes, t.offset, t.bytes, true};
+    if (r.one && ref.count() != 1)
+      return fail(which + "のエントリーが一つでない");
+  }
+  return true;
+}
+
+static TableRule fileTableRule(uint32_t type) {
+  switch (type) {
+  case NOS_FILE_STRINGS:
+  case NOS_FILE_ICON_DATA:
+    return {true, 0, false, false};
+  case NOS_FILE_PROGRAM:
+    return {true, NOS_MIN_PROGRAM, false, true};
+  case NOS_FILE_PROGRAM_NAMES:
+    return {true, NOS_MIN_PROGRAM_NAME, false, false};
+  case NOS_FILE_OPENS:
+    return {true, NOS_MIN_OPENS, false, false};
+  case NOS_FILE_RUN:
+    return {true, NOS_MIN_RUN, true, true};
+  case NOS_FILE_ICONS:
+    return {true, NOS_MIN_ICON, false, false};
+  case NOS_FILE_ICON_FRAMES:
+    return {true, NOS_MIN_ICON_FRAME, false, false};
+  }
+  return {};
+}
+
+namespace {
+// コンテナのヘッダー、スライスの配列、コンテナのテーブルを確かめ
+// （common/nos_read.c の nos_file_open と同じ規則）、一つのスライスを返す
 // （オブジェクトとアーカイブはスライスが一つ）。
 struct SliceOpener {
   ArrayRef<uint8_t> file;
   uint32_t kind;
   function_ref<bool(const Twine &)> fail;
 
-  bool checkFileTables(const nos_file &h) const;
   std::optional<std::pair<ArrayRef<uint8_t>, uint64_t>> open() const;
 };
 } // namespace
-
-// コンテナのテーブル（プログラムの宣言とアイコン）はオブジェクトとアーカイブ
-// には意味がないので読まない。知らない CRITICAL のテーブルだけを拒否する。
-bool SliceOpener::checkFileTables(const nos_file &h) const {
-  if (!h.table_count)
-    return true;
-  if (h.table_bytes < NOS_MIN_TABLE || h.tables % 8 ||
-      !within(h.tables, uint64_t(h.table_count) * h.table_bytes, file.size()))
-    return fail("コンテナのテーブルの一覧がファイルの外");
-  for (uint32_t i = 0; i < h.table_count; i++) {
-    auto t = readEntry<nos_table>(file, h.tables + uint64_t(i) * h.table_bytes,
-                                  h.table_bytes);
-    bool known = t.type >= NOS_FILE_STRINGS && t.type <= NOS_FILE_ICON_DATA &&
-                 !(t.flags & 0xFFFCu);
-    if (!known && (t.flags & NOS_TABLE_CRITICAL))
-      return fail("知らない CRITICAL のコンテナのテーブル（種類 " +
-                  Twine(t.type) + "）");
-  }
-  return true;
-}
 
 std::optional<std::pair<ArrayRef<uint8_t>, uint64_t>>
 SliceOpener::open() const {
@@ -97,14 +161,24 @@ SliceOpener::open() const {
                                  : "アーカイブではない");
     return std::nullopt;
   }
-  if (h.slice_count != 1 || h.slice_bytes < NOS_MIN_SLICE || h.slices % 8 ||
+  if (h.slice_count != 1 || h.slice_bytes < NOS_MIN_SLICE ||
+      h.slice_bytes % 8 || h.slices % 8 ||
       !within(h.slices, h.slice_bytes, file.size())) {
     fail("スライスの配列が壊れている（オブジェクトとアーカイブのスライスは一つ"
          "）");
     return std::nullopt;
   }
-  if (!checkFileTables(h))
+  // コンテナのテーブル（プログラムの宣言とアイコン）は、オブジェクトと
+  // アーカイブでは使わないが、読み込み側と同じ規則で確かめる。
+  TableRef fileTables[NOS_FILE_ICON_DATA + 1];
+  if (!TableList{file, h.table_count, h.table_bytes, h.tables, fileTableRule,
+                 fail}
+           .read(fileTables))
     return std::nullopt;
+  if (fileTables[NOS_FILE_RUN].present) {
+    fail("RUN はプログラムだけが持つ");
+    return std::nullopt;
+  }
   auto s = readEntry<nos_slice>(file, h.slices, h.slice_bytes);
   if (s.machine != NOS_MACHINE_X86_64) {
     fail("x86-64 のスライスではない");
@@ -116,51 +190,6 @@ SliceOpener::open() const {
     return std::nullopt;
   }
   return std::make_pair(file.slice(s.offset, s.bytes), s.head);
-}
-
-namespace {
-// スライスのテーブルの一覧を読む。known は種類ごとの最小のエントリーの大きさ
-// （0 は byte 列、-1 は知らない種類）を返す。
-struct TableList {
-  ArrayRef<uint8_t> slice;
-  uint32_t count, stride;
-  uint64_t offset;
-  function_ref<int64_t(uint32_t)> known;
-  function_ref<bool(const Twine &)> fail;
-
-  bool read(MutableArrayRef<TableRef> out) const;
-};
-} // namespace
-
-bool TableList::read(MutableArrayRef<TableRef> out) const {
-  if (!count)
-    return true;
-  if (stride < NOS_MIN_TABLE || stride % 8 || offset % 8 ||
-      !within(offset, uint64_t(count) * stride, slice.size()))
-    return fail("テーブルの一覧がスライスの外");
-  for (uint32_t i = 0; i < count; i++) {
-    auto t = readEntry<nos_table>(slice, offset + uint64_t(i) * stride, stride);
-    if (t.offset % 8 || !within(t.offset, t.bytes, slice.size()))
-      return fail("テーブル（種類 " + Twine(t.type) + "）がスライスの外");
-    int64_t min = t.type < out.size() ? known(t.type) : -1;
-    if (min < 0 || (t.flags & 0xFFFCu)) {
-      if (t.flags & NOS_TABLE_CRITICAL)
-        return fail("知らない CRITICAL のテーブル（種類 " + Twine(t.type) +
-                    "）");
-      continue;
-    }
-    bool sizeOk = min ? t.entry_bytes >= uint64_t(min) &&
-                            !(t.entry_bytes % 8) && !(t.bytes % t.entry_bytes)
-                      : t.entry_bytes == 0;
-    if (!sizeOk)
-      return fail("テーブル（種類 " + Twine(t.type) +
-                  "）のエントリーの大きさが合わない");
-    TableRef &r = out[t.type];
-    if (r.present)
-      return fail("同じ種類のテーブルが二つ（種類 " + Twine(t.type) + "）");
-    r = {t.type, t.flags, t.entry_bytes, t.offset, t.bytes, true};
-  }
-  return true;
 }
 
 // テーブルの中の NUL 終端の名前。範囲外か NUL が無ければ std::nullopt。
@@ -189,20 +218,20 @@ bool ObjectFile::fail(const Twine &why) const {
   return false;
 }
 
-static int64_t objectTableMin(uint32_t type) {
+static TableRule objectTableRule(uint32_t type) {
   switch (type) {
   case NOS_OBJECT_STRINGS:
-    return 0;
+    return {true, 0, false, false};
   case NOS_OBJECT_SECTIONS:
-    return NOS_MIN_SECTION;
+    return {true, NOS_MIN_SECTION, true, false};
   case NOS_OBJECT_SYMBOLS:
-    return NOS_MIN_SYMBOL;
+    return {true, NOS_MIN_SYMBOL, true, false};
   case NOS_OBJECT_RELOCATIONS:
-    return NOS_MIN_RELOCATION;
+    return {true, NOS_MIN_RELOCATION, true, false};
   case NOS_OBJECT_GROUPS:
-    return NOS_MIN_GROUP;
+    return {true, NOS_MIN_GROUP, true, false};
   }
-  return -1;
+  return {};
 }
 
 bool ObjectFile::readTables() {
@@ -226,10 +255,14 @@ bool ObjectFile::readTables() {
     features.push_back(f);
   }
   TableRef tables[NOS_OBJECT_GROUPS + 1];
-  if (!TableList{slice, h.table_count, h.table_bytes, h.tables, objectTableMin,
+  if (!TableList{slice, h.table_count, h.table_bytes, h.tables, objectTableRule,
                  failFn}
            .read(tables))
     return false;
+  if ((tables[NOS_OBJECT_SECTIONS].present ||
+       tables[NOS_OBJECT_SYMBOLS].present) &&
+      !tables[NOS_OBJECT_STRINGS].present)
+    return fail("SECTIONS か SYMBOLS があり、STRINGS がない");
   strings = tables[NOS_OBJECT_STRINGS];
   sectionTable = tables[NOS_OBJECT_SECTIONS];
   symbolTable = tables[NOS_OBJECT_SYMBOLS];
@@ -282,8 +315,11 @@ bool ObjectFile::open() {
     auto g = readEntry<nos_group>(slice,
                                   groupTable.offset + i * groupTable.entryBytes,
                                   groupTable.entryBytes);
-    if (g.symbol >= rawSymbols.size() || g.selection != NOS_SELECT_ANY)
-      return fail("グループ " + Twine(i) + " のシンボルか選び方を知らない");
+    if (g.symbol >= rawSymbols.size() || g.rule != NOS_GROUP_FIRST)
+      return fail("グループ " + Twine(i) + " のシンボルか規則を知らない");
+    if (rawSymbols[g.symbol].section == NOS_SYMBOL_UNDEFINED)
+      return fail("グループ " + Twine(i) + " を名づけるシンボル " +
+                  symbolName(g.symbol) + " が定義されていない");
     groups.push_back(g);
   }
   return true;
@@ -330,8 +366,10 @@ const char *SectionCheck::problem() const {
   bool zero = s.role == NOS_ROLE_ZERO || s.role == NOS_ROLE_TLS_ZERO;
   if (zero ? s.offset != 0 : !within(s.offset, s.bytes, sliceBytes))
     return "中身がスライスの外（ZERO と TLS_ZERO は中身を持たない）";
-  if (s.relocation_count && (zero || s.role == NOS_ROLE_DECLARATION))
-    return "ZERO、TLS_ZERO、宣言のセクションはリロケーションを持たない";
+  if (s.relocation_count &&
+      (zero || s.role == NOS_ROLE_DECLARATION || s.role == NOS_ROLE_BLOB))
+    return "ZERO、TLS_ZERO、DECLARATION、BLOB のセクションはリロケーションを"
+           "持たない";
   if (!within(s.relocation_first, s.relocation_count, relocationCount))
     return "リロケーションの範囲が RELOCATIONS の外";
   return nullptr;
@@ -437,7 +475,7 @@ bool ObjectFile::readRelocations(Section *sec, const nos_section &raw) {
   return true;
 }
 
-// 同じシンボルのグループは、最初に読んだものが残る（NOS_SELECT_ANY）。GLOBAL
+// 同じシンボルのグループは、最初に読んだものが残る（NOS_GROUP_FIRST）。GLOBAL
 // と WEAK のシンボルは名前で同じシンボルになる。LOCAL のシンボルはファイルの
 // 中だけのものなので、LOCAL のシンボルが名づけるグループは同じファイルの中で
 // だけ選ぶ（部分リンクで LOCAL にしたグループは、ほかのファイルの同じ名前の
@@ -493,7 +531,7 @@ void ObjectFile::addSymbols(Ctx &ctx) {
     Symbol *s = ctx.symtab->insert(symbolName(i));
     bool weak = r.binding == NOS_BINDING_WEAK;
     if (r.section == NOS_SYMBOL_UNDEFINED || (sec && sec->discarded))
-      ctx.symtab->reference(s, weak, r.type, r.visibility);
+      ctx.symtab->reference(s, weak, r.type);
     else
       ctx.symtab->define(s, this, sec, r.value, r.size, r.binding, r.type,
                          r.visibility);
@@ -558,8 +596,7 @@ bool ObjectFile::load(Ctx &ctx) {
   if (usesDescriptors && ctx.arg.kind == OutputKind::Library &&
       !ctx.tlsResolver) {
     ctx.tlsResolver = ctx.symtab->insert(NOS_TLS_RESOLVER);
-    ctx.symtab->reference(ctx.tlsResolver, false, NOS_SYMBOL_NONE,
-                          NOS_VISIBILITY_EXPORTABLE);
+    ctx.symtab->reference(ctx.tlsResolver, false, NOS_SYMBOL_NONE);
   }
   return true;
 }
@@ -573,16 +610,16 @@ bool ArchiveFile::fail(const Twine &why) const {
   return false;
 }
 
-static int64_t archiveTableMin(uint32_t type) {
+static TableRule archiveTableRule(uint32_t type) {
   switch (type) {
   case NOS_ARCHIVE_STRINGS:
-    return 0;
+    return {true, 0, false, false};
   case NOS_ARCHIVE_MEMBERS:
-    return NOS_MIN_MEMBER;
+    return {true, NOS_MIN_MEMBER, true, false};
   case NOS_ARCHIVE_SYMBOLS:
-    return NOS_MIN_ARCHIVE_SYMBOL;
+    return {true, NOS_MIN_ARCHIVE_SYMBOL, true, false};
   }
-  return -1;
+  return {};
 }
 
 bool ArchiveFile::open(Ctx &ctx) {
@@ -597,8 +634,8 @@ bool ArchiveFile::open(Ctx &ctx) {
     return fail("アーカイブのヘッダーの大きさが合わない");
   auto h = readEntry<nos_archive>(slice, head, headBytes);
   TableRef tables[NOS_ARCHIVE_SYMBOLS + 1];
-  if (!TableList{slice, h.table_count, h.table_bytes, h.tables, archiveTableMin,
-                 failFn}
+  if (!TableList{slice, h.table_count, h.table_bytes, h.tables,
+                 archiveTableRule, failFn}
            .read(tables))
     return false;
   strings = tableBytes(slice, tables[NOS_ARCHIVE_STRINGS]);
@@ -613,7 +650,10 @@ bool ArchiveFile::open(Ctx &ctx) {
     members.push_back(e);
   }
   extracted.assign(members.size(), false);
+  // インデックスは名前の byte の昇順で、同じ名前は一つ（読み込み側の
+  // nos_archive_find が二分探索する）。
   const TableRef &sy = tables[NOS_ARCHIVE_SYMBOLS];
+  StringRef last;
   for (uint64_t i = 0; i < sy.count(); i++) {
     auto e = readEntry<nos_archive_symbol>(slice, sy.offset + i * sy.entryBytes,
                                            sy.entryBytes);
@@ -622,6 +662,9 @@ bool ArchiveFile::open(Ctx &ctx) {
         members[e.member].kind != NOS_MEMBER_OBJECT)
       return fail("インデックスの " + Twine(i) +
                   " 番目の名前かメンバーが壊れている");
+    if (i && last.compare(*symName) >= 0)
+      return fail("インデックスが名前の昇順でない（" + *symName + "）");
+    last = *symName;
     ctx.symtab->defineLazy(ctx.symtab->insert(*symName), nullptr, this,
                            e.member);
   }

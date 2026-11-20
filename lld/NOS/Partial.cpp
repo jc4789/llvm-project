@@ -114,7 +114,14 @@ void PartialWriter::addSymbol(Symbol *s, uint8_t binding) {
   out.size = s->isDefinedHere() ? s->size : 0;
   out.binding = binding;
   out.type = s->type;
-  out.visibility = s->visibility;
+  // 見え方は、定義された GLOBAL と WEAK のシンボルだけが意味を持つ（nos.h の
+  // enum nos_visibility の上の注釈）。
+  if (binding == NOS_BINDING_LOCAL)
+    out.visibility = NOS_VISIBILITY_IMAGE;
+  else if (out.section == NOS_SYMBOL_UNDEFINED)
+    out.visibility = NOS_VISIBILITY_EXPORTABLE;
+  else
+    out.visibility = s->visibility;
   s->outputIndex = symbols.size();
   symbols.push_back(out);
 }
@@ -143,15 +150,25 @@ void PartialWriter::addGlobals() {
 void PartialWriter::addGroups() {
   for (const ObjectFile *f : ctx.objects)
     for (const nos_group &g : f->groups)
-      groups.push_back({f->symbols[g.symbol]->outputIndex, g.selection});
+      groups.push_back({f->symbols[g.symbol]->outputIndex, g.rule});
 }
 
+// DECLARATION と BLOB のセクションはアドレスを持たないので、その中の
+// シンボルを指すリロケーションはリンクのエラー（nos.h の enum nos_role の下の
+// 注釈。その中のリロケーションは、オブジェクトを読む時に拒否した）。
 void PartialWriter::addRelocations() {
   for (size_t i = 0; i < sources.size(); i++) {
     sections[i].relocation_first = relocations.size();
     sections[i].relocation_count = sources[i]->relocs.size();
     for (const Reloc &r : sources[i]->relocs) {
       assert(r.sym->outputIndex != noIndex && "参照されたシンボルは書いた");
+      const Symbol &s = *r.sym;
+      if (s.kind == Symbol::Kind::Defined &&
+          (s.section->role == NOS_ROLE_DECLARATION ||
+           s.section->role == NOS_ROLE_BLOB))
+        error(sources[i]->where(r.offset) + "：リロケーションが " +
+              s.describe() + "（" + s.section->name +
+              " の中。宣言と BLOB はアドレスを持たない）を指す");
       relocations.push_back({r.offset, r.addend, r.kind, r.sym->outputIndex});
     }
   }

@@ -166,9 +166,17 @@ void Collector::rules(const Section &sec) {
   d.rules.insert(d.rules.end(), data.begin(), data.end());
 }
 
+// levels 段のページテーブルの線形アドレスの上半分の始まり。線形アドレスは
+// 4 段で 48 bit、5 段で 57 bit で、上の bit は最上位の bit の写し。
+static uint64_t upperHalf(uint32_t levels) {
+  return ~0ull << (12 + 9 * levels - 1);
+}
+
 // 名前を持たないレコード（struct nos_kernel_record）の並び。段数ごとに一つで、
-// 二つの範囲は空でない。旗の bit 0〜15 は知らなければ扱えない（nos.h の拡張の
-// 規則）が、今は一つも定義が無い。
+// 二つの範囲は空でなく、その段数の上半分にあり、重ならない（docs/nos.md の
+// 7 章）。旗の bit 0〜15 は知らなければ扱えない（nos.h の拡張の規則）が、今は
+// 一つも定義が無い。boot_flags はカーネルが分かる引き渡しの旗で、そのまま
+// KERNEL に写す。
 void Collector::kernel(const Section &sec) {
   kernelSeen = true;
   ArrayRef<uint8_t> data = sec.data;
@@ -190,13 +198,20 @@ void Collector::kernel(const Section &sec) {
             Twine::utohexstr(r.flags) + "）");
     else if (r.image_low >= r.image_high || r.direct_low >= r.direct_high)
       error(sec.where(at) + "：カーネルの宣言の範囲 [下限, 上限) が空");
+    else if (r.image_low < upperHalf(r.levels) ||
+             r.direct_low < upperHalf(r.levels))
+      error(sec.where(at) + "：カーネルの宣言の範囲が、" + Twine(r.levels) +
+            " 段の線形アドレスの上半分にない");
+    else if (r.image_low < r.direct_high && r.direct_low < r.image_high)
+      error(sec.where(at) +
+            "：カーネルの宣言のイメージとダイレクトマップの範囲が重なる");
     else if (const KernelDeclaration *k = findKernel(r.levels))
       error(sec.where(at) + "：" + Twine(r.levels) +
             " 段のカーネルの宣言が二つある\n>>> " +
             k->section->where(k->offset));
     else
       d.kernels.push_back({{r.levels, r.flags, r.image_low, r.image_high,
-                            r.direct_low, r.direct_high},
+                            r.direct_low, r.direct_high, r.boot_flags, 0},
                            &sec,
                            at});
     at += bytes;

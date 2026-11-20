@@ -56,8 +56,8 @@ struct ImageLayout {
 };
 
 // 残ったセクションと合成の塊にアドレスを与える。firstAddress は最初の
-// リージョンのアドレス（.NOS のイメージは 0、UEFI の PE32+ はヘッダーの
-// ページの後）。
+// リージョンを置ける一番下のアドレス（.NOS のイメージは 0、UEFI の PE32+ は
+// ヘッダーのページの後）。
 ImageLayout layoutImage(Ctx &ctx, uint64_t firstAddress);
 
 } // namespace lld::nos

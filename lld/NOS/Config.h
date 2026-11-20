@@ -69,8 +69,8 @@ struct Config {
   bool strip = false;
 };
 
-// ドライバーの、RELOCATED に置くセクションの中の ABS64 のインポート：その
-// 8 byte がインポートのスロットになる。
+// ドライバーの、CONSTANT（RELOCATED に置く）か DATA のセクションの中の ABS64
+// のインポート：その 8 byte がインポートの slot になる。
 struct DataImport {
   Section *section;
   uint64_t offset;
@@ -86,7 +86,7 @@ struct Ctx {
   // Driver：読み込んだオブジェクト（--start-lib とアーカイブのメンバーは、
   // 取り出した順に後ろへ）。
   std::vector<ObjectFile *> objects;
-  // GLOBAL か WEAK のシンボルが名づけるグループ（NOS_SELECT_ANY）の名前と、
+  // GLOBAL か WEAK のシンボルが名づけるグループ（NOS_GROUP_FIRST）の名前と、
   // それを最初に持ったオブジェクト。
   llvm::DenseMap<llvm::CachedHashStringRef, ObjectFile *> groupOwners;
   // 名前付きの配列：名前が C の識別子の CODE、CONSTANT、DATA、ZERO の

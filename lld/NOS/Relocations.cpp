@@ -211,8 +211,6 @@ void Scanner::checkSection(const Section &sec) {
       bad("init と fini のセクションの大きさが 8 の倍数でない");
     break;
   case NOS_ROLE_BLOB:
-    if (!sec.relocs.empty())
-      bad("ツール用のデータ（BLOB）はリロケーションを持たない");
     if (ctx.arg.kind == OutputKind::Uefi)
       bad("UEFI のイメージはツール用のデータを持たない");
     break;
@@ -257,6 +255,10 @@ void Scanner::scan(Section &sec, const Reloc &r) {
   case Target::Unmapped:
     return bad("マップしないセクションのシンボルを指す");
   case Target::Import:
+    // TLS の解決の関数は自分のイメージの TLS ブロックだけを扱う（docs/nos.md の
+    // 5.5）。
+    if (s.type == NOS_SYMBOL_TLS)
+      return bad("TLS のシンボルはインポートできない");
     if (!importProvider(s))
       return;
     break;
@@ -357,13 +359,17 @@ void Scanner::baseRelocation(Section &sec, const Reloc &r) {
   }
 }
 
+// インポートの slot は RELOCATED か DATA の中（docs/nos.md の 5.4）：CONSTANT
+// のセクションは RELOCATED に置き、DATA のセクションはそのまま。CODE には
+// 置けない。
 void Scanner::dataImport(Section &sec, const Reloc &r) {
-  if (sec.role != NOS_ROLE_CONSTANT)
+  if (sec.role != NOS_ROLE_CONSTANT && sec.role != NOS_ROLE_DATA)
     return relocError(sec, r,
-                      "インポートのアドレスは CONSTANT のセクションにだけ書ける"
-                      "（インポートのスロットは RELOCATED の中。書き込むデータ"
-                      "と CODE には置けない）");
-  sec.needsRelocated = true;
+                      "インポートのアドレスは CONSTANT か DATA のセクションに"
+                      "だけ書ける（インポートの slot は RELOCATED か DATA の"
+                      "中）");
+  if (sec.role == NOS_ROLE_CONSTANT)
+    sec.needsRelocated = true;
   ctx.dataImports.push_back({&sec, r.offset, r.addend, r.sym});
 }
 

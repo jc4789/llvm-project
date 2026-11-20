@@ -59,7 +59,7 @@ private:
   uint32_t shiftOf(const Chunk *c) const;
   void assign(uint64_t firstAddress);
   void region(uint32_t kind, std::initializer_list<Place> places,
-              uint64_t &address, uint32_t &imageShift);
+              uint32_t floor, uint64_t &address, uint32_t &imageShift);
   void finishRanges();
   void placeUnmapped();
 
@@ -212,11 +212,11 @@ uint32_t Layouter::shiftOf(const Chunk *c) const {
                               : std::max(c->alignShift, it->second);
 }
 
-// 一つのリージョン。中の塊の最大のアラインメント（ページ以上）に揃え、塊を
-// 順に置く。大きさが 0 ならリージョンを作らない（塊のアドレスはその位置）。
+// 一つのリージョン。中の塊の最大のアラインメント（1 << floor 以上）に揃え、
+// 塊を順に置く。大きさが 0 ならリージョンを作らない（塊のアドレスはその位置）。
 void Layouter::region(uint32_t kind, std::initializer_list<Place> places,
-                      uint64_t &address, uint32_t &imageShift) {
-  uint32_t shift = pageShift;
+                      uint32_t floor, uint64_t &address, uint32_t &imageShift) {
+  uint32_t shift = floor;
   for (Place p : places)
     for (const Chunk *c : lists[p])
       shift = std::max(shift, shiftOf(c));
@@ -244,13 +244,23 @@ void Layouter::region(uint32_t kind, std::initializer_list<Place> places,
   address = base + offset;
 }
 
+// .NOS のイメージのリージョンは、それぞれの中の塊のアラインメント（ページ
+// 以上）に揃える（間の隙間はマップしない）。UEFI の PE32+ のセクションは、
+// アドレスの昇順で隣り合い、どれも SectionAlignment の倍数（PE の仕様の
+// Section Table）なので、全部のリージョンを一番大きいアラインメントに揃え、
+// それが SectionAlignment になる（Uefi.cpp）。
 void Layouter::assign(uint64_t firstAddress) {
-  uint64_t address = firstAddress;
-  uint32_t imageShift = pageShift;
-  region(NOS_REGION_CODE, {Code}, address, imageShift);
-  region(NOS_REGION_CONSTANT, {Constant}, address, imageShift);
-  region(NOS_REGION_RELOCATED, {Relocated}, address, imageShift);
-  region(NOS_REGION_DATA, {DataFile, DataZero}, address, imageShift);
+  uint32_t floor = pageShift;
+  if (ctx.arg.kind == OutputKind::Uefi)
+    for (const std::vector<Chunk *> &list : lists)
+      for (const Chunk *c : list)
+        floor = std::max(floor, shiftOf(c));
+  uint64_t address = alignTo(firstAddress, uint64_t(1) << floor);
+  uint32_t imageShift = floor;
+  region(NOS_REGION_CODE, {Code}, floor, address, imageShift);
+  region(NOS_REGION_CONSTANT, {Constant}, floor, address, imageShift);
+  region(NOS_REGION_RELOCATED, {Relocated}, floor, address, imageShift);
+  region(NOS_REGION_DATA, {DataFile, DataZero}, floor, address, imageShift);
   out.span = alignTo(address, uint64_t(1) << pageShift);
   out.align = uint64_t(1) << imageShift;
 }

@@ -345,7 +345,7 @@ void LinkerDriver::createFiles(const opt::InputArgList &args) {
 void LinkerDriver::referenceRoots() {
   auto root = [&](StringRef name) {
     ctx.symtab->reference(ctx.symtab->insert(name), /*weak=*/false,
-                          NOS_SYMBOL_NONE, NOS_VISIBILITY_EXPORTABLE);
+                          NOS_SYMBOL_NONE);
   };
   if (!ctx.arg.entry.empty())
     root(ctx.arg.entry);

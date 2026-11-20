@@ -175,21 +175,20 @@ void ImageWriter::collectFeatures() {
   features.assign(all.begin(), all.end());
 }
 
+// リージョンのファイルの中のデータは、ページを分け合わず、最後のページの
+// 終わりまでスライスの中にあり、file_bytes の後ろは 0 でほかのものを置かない
+// （nos.h の struct nos_region の下の注釈）。テーブルはその後ろに置く。
 void ImageWriter::writeRegionData() {
   featuresAt = sizeof(nos_image);
   regionsAt = alignTo(featuresAt + 2 * features.size(), 8);
   uint64_t at = alignTo(regionsAt + sizeof(nos_region) * layout.regions.size(),
                         pageBytes);
-  uint64_t end = at;
   for (const OutputRegion &r : layout.regions) {
     regionFile.push_back(r.fileBytes ? at : 0);
-    if (r.fileBytes) {
-      end = at + r.fileBytes;
-      at = alignTo(end, pageBytes);
-    }
+    at = alignTo(at + r.fileBytes, pageBytes);
   }
-  sliceBytes = end;
-  file.assign(sliceOffset + end, 0);
+  sliceBytes = at;
+  file.assign(sliceOffset + sliceBytes, 0);
   std::vector<uint8_t *> base;
   for (size_t i = 0; i < layout.regions.size(); i++) {
     base.push_back(slice() + regionFile[i]);
@@ -254,7 +253,8 @@ void ImageWriter::providerTables() {
   table(NOS_IMAGE_PROVIDES, 0, providers(decl.provided));
 }
 
-// ドライバーのインポート：スロットと、RELOCATED に置いたデータの中の 8 byte。
+// ドライバーのインポート：スロットと、CONSTANT（RELOCATED に置いた）か DATA
+// のセクションの中の 8 byte。
 void ImageWriter::importTable() {
   if (ctx.arg.kind != OutputKind::Driver)
     return;
@@ -293,6 +293,10 @@ void ImageWriter::exportTable() {
     if (provider < 0)
       error("エクスポート " + e.name + " のプロバイダー " + e.provider +
             " を、イメージが提供していない（nos.provides）");
+    else if (s && classify(ctx, *s) == Target::Tls)
+      // TLS の解決の関数は自分のイメージの TLS ブロックだけを扱う
+      // （docs/nos.md の 5.5）。
+      error("TLS のシンボル " + e.name + " はエクスポートにならない");
     else if (!s || classify(ctx, *s) != Target::Image)
       error("エクスポートするシンボル " + e.name +
             " がイメージの中に定義されていない");

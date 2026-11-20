@@ -7,16 +7,20 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// UEFI のアプリケーション（--kind=uefi）。UEFI 2.10 の 2.1.1 が、ファーム
+// UEFI のアプリケーション（--kind=uefi）。UEFI 2.11 の 2.1.1 が、ファーム
 // ウェアの読むイメージに PE32+ を求める：Subsystem は
 // EFI_IMAGE_SUBSYSTEM_EFI_APPLICATION（10）、Machine は EFI_IMAGE_MACHINE_x64
 // （0x8664）。ファームウェアはセクションを読み込み、base relocation を当てる
-// （2.1.2）。ヘッダーの形は PE の形式で、構造体は llvm/Object/COFF.h のもの。
+// （2.1.2）。ヘッダーの形は PE の形式（~/Nocturne-specs/pe-format.md）で、
+// 構造体は llvm/Object/COFF.h のもの。
 //
 // DOS ヘッダーは、ファームウェアが PE ヘッダーの位置（e_lfanew）を読む 64 byte
 // だけで、DOS のスタブを持たない。ImageBase は 0 で、イメージの中の値はベース
 // 0 での値（.NOS のイメージと同じ）。リージョンがそのまま PE のセクションに
-// なり、最初のリージョンはヘッダーのページの後（0x1000）から始まる。
+// なる。セクションはアドレスの昇順で隣り合い、どれも SectionAlignment の倍数
+// （Section Table）なので、配置（Layout.cpp）は全部のリージョンを一つの
+// アラインメント（layout.align）に揃え、それを SectionAlignment にする。最初の
+// リージョンはヘッダーのページの後から始まる。
 //
 //===----------------------------------------------------------------------===//
 
@@ -33,8 +37,9 @@ using namespace llvm::object;
 
 namespace lld::nos {
 
-static constexpr uint32_t sectionAlign = 4096;
 static constexpr uint32_t fileAlign = 512;
+// ベースリロケーションのブロックは 4 KiB のページごと（The .reloc Section）。
+static constexpr uint64_t relocationPage = 4096;
 // データディレクトリーの数。PE 形式の文書（Microsoft の pe-format）の
 // オプションヘッダーのデータディレクトリーの表の 16 項を全部書く。最後の項は
 // 予約で 0。llvm/Object/COFF.h の NUM_DATA_DIRECTORIES は名前の付いた 15 項の
@@ -86,8 +91,10 @@ static const char *sectionName(uint32_t kind) {
   llvm_unreachable("リージョンの種類");
 }
 
-static uint32_t sectionCharacteristics(uint32_t kind) {
-  switch (kind) {
+// ファイルに中身の無い DATA（0 で埋める部分だけ）は、初期化しないデータ
+// （BSS）のセクション。
+static uint32_t sectionCharacteristics(const OutputRegion &r) {
+  switch (r.kind) {
   case NOS_REGION_CODE:
     return COFF::IMAGE_SCN_CNT_CODE | COFF::IMAGE_SCN_MEM_EXECUTE |
            COFF::IMAGE_SCN_MEM_READ;
@@ -95,8 +102,9 @@ static uint32_t sectionCharacteristics(uint32_t kind) {
   case NOS_REGION_RELOCATED:
     return COFF::IMAGE_SCN_CNT_INITIALIZED_DATA | COFF::IMAGE_SCN_MEM_READ;
   case NOS_REGION_DATA:
-    return COFF::IMAGE_SCN_CNT_INITIALIZED_DATA | COFF::IMAGE_SCN_MEM_READ |
-           COFF::IMAGE_SCN_MEM_WRITE;
+    return (r.fileBytes ? COFF::IMAGE_SCN_CNT_INITIALIZED_DATA
+                        : COFF::IMAGE_SCN_CNT_UNINITIALIZED_DATA) |
+           COFF::IMAGE_SCN_MEM_READ | COFF::IMAGE_SCN_MEM_WRITE;
   }
   llvm_unreachable("リージョンの種類");
 }
@@ -110,7 +118,7 @@ void UefiWriter::writeSections() {
   baseRelocations = writeRegions(ctx, layout, base);
   for (size_t i = 0; i < layout.regions.size(); i++) {
     const OutputRegion &r = layout.regions[i];
-    sections.push_back({sectionName(r.kind), sectionCharacteristics(r.kind),
+    sections.push_back({sectionName(r.kind), sectionCharacteristics(r),
                         r.address, r.memoryBytes, r.fileBytes,
                         contents[i].data()});
   }
@@ -136,17 +144,17 @@ void UefiWriter::relocationBlocks() {
     put32(8);
   }
   for (size_t i = 0; i < baseRelocations.size();) {
-    uint64_t page = baseRelocations[i] & ~uint64_t(sectionAlign - 1);
+    uint64_t page = baseRelocations[i] & ~(relocationPage - 1);
     size_t end = i;
     while (end < baseRelocations.size() &&
-           (baseRelocations[end] & ~uint64_t(sectionAlign - 1)) == page)
+           (baseRelocations[end] & ~(relocationPage - 1)) == page)
       end++;
     size_t count = end - i, padded = alignTo(count, 2);
     put32(uint32_t(page));
     put32(uint32_t(8 + 2 * padded));
     for (; i < end; i++)
       put16(uint16_t(COFF::IMAGE_REL_BASED_DIR64 << 12 |
-                     (baseRelocations[i] & (sectionAlign - 1))));
+                     (baseRelocations[i] & (relocationPage - 1))));
     if (padded != count)
       put16(COFF::IMAGE_REL_BASED_ABSOLUTE);
   }
@@ -155,7 +163,7 @@ void UefiWriter::relocationBlocks() {
                       COFF::IMAGE_SCN_CNT_INITIALIZED_DATA |
                           COFF::IMAGE_SCN_MEM_DISCARDABLE |
                           COFF::IMAGE_SCN_MEM_READ,
-                      alignTo(end, sectionAlign), relocData.size(),
+                      alignTo(end, layout.align), relocData.size(),
                       relocData.size(), relocData.data()});
 }
 
@@ -180,19 +188,25 @@ void UefiWriter::writeHeaders(uint64_t headerBytes) {
 
   auto *pe = reinterpret_cast<pe32plus_header *>(p);
   pe->Magic = COFF::PE32Header::PE32_PLUS;
-  uint64_t code = 0, data = 0;
-  for (const PeSection &s : sections)
-    ((s.characteristics & COFF::IMAGE_SCN_CNT_CODE) ? code : data) +=
-        alignTo(s.fileBytes, fileAlign);
+  uint64_t code = 0, data = 0, zero = 0;
+  for (const PeSection &s : sections) {
+    if (s.characteristics & COFF::IMAGE_SCN_CNT_CODE)
+      code += alignTo(s.fileBytes, fileAlign);
+    else if (s.characteristics & COFF::IMAGE_SCN_CNT_UNINITIALIZED_DATA)
+      zero += s.memoryBytes;
+    else
+      data += alignTo(s.fileBytes, fileAlign);
+  }
   pe->SizeOfCode = code;
   pe->SizeOfInitializedData = data;
+  pe->SizeOfUninitializedData = zero;
   pe->AddressOfEntryPoint = entry;
   pe->BaseOfCode = sections.front().address;
   pe->ImageBase = 0;
-  pe->SectionAlignment = sectionAlign;
+  pe->SectionAlignment = layout.align;
   pe->FileAlignment = fileAlign;
   pe->SizeOfImage = alignTo(
-      sections.back().address + sections.back().memoryBytes, sectionAlign);
+      sections.back().address + sections.back().memoryBytes, layout.align);
   pe->SizeOfHeaders = headerBytes;
   pe->Subsystem = COFF::IMAGE_SUBSYSTEM_EFI_APPLICATION;
   pe->DLLCharacteristics = COFF::IMAGE_DLL_CHARACTERISTICS_HIGH_ENTROPY_VA |
