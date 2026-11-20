@@ -8,7 +8,7 @@
 //===----------------------------------------------------------------------===//
 //
 // 宣言のセクション（nos.h の「宣言」）から、スライスのテーブル REQUIRES、
-// PROVIDES、DRIVER、RULES の中身を作る。
+// PROVIDES、DRIVER、RULES、KERNEL の中身を作る。
 //
 //===----------------------------------------------------------------------===//
 
@@ -33,11 +33,19 @@ struct DriverDeclaration {
   llvm::StringRef name;
 };
 
+// nos.kernel のレコード一つ：KERNEL のエントリーと、エラーで示す場所。
+struct KernelDeclaration {
+  nos_kernel entry;
+  const Section *section;
+  uint64_t offset;
+};
+
 struct Declarations {
   std::vector<Provider> required;
   std::vector<Provider> provided;
   std::optional<DriverDeclaration> driver;
-  std::vector<uint8_t> rules; // NOS_RULE_TERM_BYTES の項の並び
+  std::vector<uint8_t> rules;             // NOS_RULE_TERM_BYTES の項の並び
+  std::vector<KernelDeclaration> kernels; // 段数の昇順
 
   // 名前のプロバイダーの番号。無ければ -1。
   int requireIndex(llvm::StringRef name) const;

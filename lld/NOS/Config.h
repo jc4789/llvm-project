@@ -28,8 +28,8 @@
 
 namespace lld::nos {
 
-// .NOS は little endian で、構造体は nos.h の C
-// の構造体をそのまま読み書きする。
+// .NOS は little endian で、構造体は nos.h の C の構造体を
+// そのまま読み書きする。
 static_assert(llvm::endianness::native == llvm::endianness::little,
               "nos-link は little endian のホストで動く");
 
@@ -54,12 +54,6 @@ struct ListedName {
   llvm::StringRef name;
 };
 
-// --kernel-range の一つ：KERNEL のエントリー一つ分。
-struct KernelRange {
-  uint32_t levels;
-  uint64_t imageLow, imageHigh, directLow, directHigh;
-};
-
 struct Config {
   OutputKind kind = OutputKind::Program;
   llvm::StringRef output;
@@ -72,7 +66,6 @@ struct Config {
   // 部分リンクで残すグローバルのシンボル。一覧が無ければ全部を残す。
   llvm::DenseSet<llvm::CachedHashStringRef> keepGlobals;
   bool keepAllGlobals = true;
-  std::vector<KernelRange> kernelRanges;
   bool strip = false;
 };
 

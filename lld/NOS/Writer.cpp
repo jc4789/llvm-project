@@ -330,22 +330,22 @@ void ImageWriter::declarationTables() {
   }
 }
 
-// 段数ごとのエントリー。ブートローダーは image の範囲から align に揃えて
-// ベースを選ぶので、揃えた下限からイメージ全体が収まること。
+// 段数ごとのエントリー（カーネルの宣言 nos.kernel から、段数の昇順）。
+// ブートローダーは image の範囲から align に揃えてベースを選ぶので、揃えた
+// 下限からイメージ全体が収まること。
 void ImageWriter::kernelTable() {
   if (ctx.arg.kind != OutputKind::Kernel)
     return;
   std::vector<nos_kernel> out;
-  for (const KernelRange &k : ctx.arg.kernelRanges) {
-    uint64_t base = alignTo(k.imageLow, layout.align);
-    if (base < k.imageLow || base > k.imageHigh ||
-        k.imageHigh - base < layout.span)
-      error("--kernel-range の " + Twine(k.levels) +
+  for (const KernelDeclaration &k : decl.kernels) {
+    uint64_t base = alignTo(k.entry.image_low, layout.align);
+    if (base < k.entry.image_low || base > k.entry.image_high ||
+        k.entry.image_high - base < layout.span)
+      error(k.section->where(k.offset) + "：" + Twine(k.entry.levels) +
             " 段のイメージの範囲に、イメージ（0x" +
             Twine::utohexstr(layout.span) + " byte、0x" +
             Twine::utohexstr(layout.align) + " に揃う）が収まらない");
-    out.push_back(
-        {k.levels, 0, k.imageLow, k.imageHigh, k.directLow, k.directHigh});
+    out.push_back(k.entry);
   }
   table(NOS_IMAGE_KERNEL, NOS_TABLE_CRITICAL, out);
 }

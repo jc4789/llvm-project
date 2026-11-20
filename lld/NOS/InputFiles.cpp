@@ -354,10 +354,10 @@ bool ObjectFile::readSections() {
       return fail("セクション " + Twine(i) + "：" + why);
     if (s.role == NOS_ROLE_DECLARATION && *secName != NOS_SECTION_REQUIRES &&
         *secName != NOS_SECTION_PROVIDES && *secName != NOS_SECTION_DRIVER &&
-        *secName != NOS_SECTION_RULES)
+        *secName != NOS_SECTION_RULES && *secName != NOS_SECTION_KERNEL)
       return fail("宣言のセクション " + *secName +
                   " を知らない（nos.requires、nos.provides、nos.driver、"
-                  "nos.rules だけ）");
+                  "nos.rules、nos.kernel だけ）");
     auto *sec = make<Section>();
     sec->file = this;
     sec->index = i;

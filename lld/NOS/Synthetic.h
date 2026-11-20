@@ -24,7 +24,8 @@ namespace lld::nos {
 
 // 8 byte のスロットの並び。中身はシンボルのアドレス（イメージの中ならベース
 // リロケーションを持つ）。ドライバーのインポートのスロットは 0 で、マップする
-// 側が書く。RELOCATED に置く。
+// 側が書く。TLS のシンボルのスロット（プログラムの TP_SLOT32）の中身は
+// S - TP。RELOCATED に置く。
 class SlotsChunk final : public Chunk {
 public:
   SlotsChunk() : Chunk(Kind::Slots) { alignShift = 3; }
@@ -96,8 +97,8 @@ private:
   llvm::DenseMap<const Section *, std::vector<Piece>> pieces;
 };
 
-// live な MERGE
-// のセクションをまとめる（リロケーションを持つものはまとめない）。
+// live な MERGE のセクションをまとめる（リロケーションを持つものは
+// まとめない）。
 void mergeSections(Ctx &ctx);
 
 } // namespace lld::nos

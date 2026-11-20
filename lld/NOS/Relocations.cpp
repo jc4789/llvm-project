@@ -13,7 +13,8 @@
 //     lea r64, [rip + x]（8d /r）にする。
 //   TP_SLOT32：REX.W mov r64, [rip + x]（REX 8b）を REX.W mov r64, imm32
 //     （REX c7 /0）に、REX.W add r64, [rip + x]（REX 03）を REX.W add r64,
-//     imm32（REX 81 /0）にする。REX.R は REX.B に移す。
+//     imm32（REX 81 /0）にする。REX.R は REX.B に移す。ほかの形はスロット
+//     （中身は S - TP）を指す。
 //   TLS_DESCRIPTOR32：lea rax, [rip + x]（48 8d 05）を mov rax, imm32
 //     （48 c7 c0）にする。
 //   TLS_CALL：call [rax]（ff 10）を 2 byte の nop（66 90）にする。
@@ -142,6 +143,27 @@ uint64_t tlsOffset(const Symbol &s) {
   if (s.kind == Symbol::Kind::TlsBase)
     return 0;
   return s.section->tlsOffset + s.value;
+}
+
+int64_t threadPointerOffset(const Ctx &ctx, const Symbol &s) {
+  return int64_t(tlsOffset(s)) - int64_t(ctx.tlsSpan);
+}
+
+// TP_SLOT32 の命令を即値の形に書き換えられるか：disp32 の前が REX.W（48〜4f）、
+// 8b か 03、ModRM の mod 00 rm 101 で、disp32 が命令の終わり（A が -4）。REX2
+// （d5 と中身の 1 byte）と EVEX（62 と中身の 3 byte）の中身の byte は REX.W と
+// 同じ値を取りうるので、disp32 の 4 byte 前が d5 か 6 byte 前が 62 なら、前の
+// 命令の byte かもしれなくても書き換えずにスロットを使う（スロットはどの形
+// でも正しい）。
+static bool tpSlotRewritable(const Section &sec, const Reloc &r) {
+  if (r.addend != -4 || r.offset < 3)
+    return false;
+  const uint8_t *at = sec.data.data() + r.offset;
+  if ((at[-3] & 0xf8) != 0x48 || (at[-2] != 0x8b && at[-2] != 0x03) ||
+      (at[-1] & 0xc7) != 0x05)
+    return false;
+  return !(r.offset >= 4 && at[-4] == 0xd5) &&
+         !(r.offset >= 6 && at[-6] == 0x62);
 }
 
 //===----------------------------------------------------------------------===//
@@ -307,8 +329,8 @@ void Scanner::scanTls(Section &sec, const Reloc &r) {
     if (kind != OutputKind::Program)
       return bad("ライブラリーの TLS はスレッドポインターからの固定オフセットに"
                  "ない（ディスクリプターで参照する。-fPIC で組む）");
-    if (r.kind == NOS_X86_64_TP_SLOT32 && r.addend != -4)
-      return bad("addend が -4 でない（mov r64, [rip + x] の形だけ）");
+    if (r.kind == NOS_X86_64_TP_SLOT32 && !tpSlotRewritable(sec, r))
+      ctx.slots->add(r.sym);
     return;
   case NOS_X86_64_TLS_DESCRIPTOR32:
     if (r.addend != -4)
@@ -416,9 +438,7 @@ struct Applier {
   void tpSlot() const;
   void descriptor() const;
   void call() const;
-  int64_t tpOffset() const {
-    return int64_t(tlsOffset(*r.sym)) - int64_t(w.ctx.tlsSpan);
-  }
+  int64_t tpOffset() const { return threadPointerOffset(w.ctx, *r.sym); }
 };
 } // namespace
 
@@ -474,12 +494,13 @@ void Applier::slotLoad() const {
   signed32(targetAddress(*r.sym, r.addend) - p);
 }
 
-// REX.W mov/add r64, [rip + x] を、即値の S - TP の mov/add にする。
+// REX.W mov/add r64, [rip + x] を、即値の S - TP の mov/add にする。ほかの
+// 形は、中身が S - TP のスロットを指す。
 void Applier::tpSlot() const {
-  if (r.offset < 3 || (loc[-3] & 0xf8) != 0x48 ||
-      (loc[-2] != 0x8b && loc[-2] != 0x03) || (loc[-1] & 0xc7) != 0x05)
-    return bad("命令が REX.W mov r64, [rip + x] か REX.W add r64, [rip + x] "
-               "でない");
+  if (!tpSlotRewritable(sec, r)) {
+    signed32(w.ctx.slots->slotAddress(*r.sym) + r.addend - p);
+    return;
+  }
   uint8_t rex = loc[-3];
   uint8_t reg = (loc[-1] >> 3) & 7;
   loc[-3] = (rex & ~0x04) | ((rex & 0x04) >> 2);

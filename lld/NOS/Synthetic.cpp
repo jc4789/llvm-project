@@ -57,6 +57,8 @@ void SlotsChunk::write(ChunkWriter &w, uint8_t *buf) const {
     case Target::Import: // マップする側が書く
       break;
     case Target::Tls:
+      value = threadPointerOffset(w.ctx, s);
+      break;
     case Target::Unmapped:
     case Target::Removed:
     case Target::Missing:

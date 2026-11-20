@@ -50,10 +50,6 @@ def keep_global : Long<"keep-global">, MetaVarName<"<シンボル>">,
 def keep_global_list : Long<"keep-global-list">, MetaVarName<"<ファイル>">,
   HelpText<"--keep-global のシンボルの一覧のファイル（一行に一つ）">;
 
-def kernel_range : Long<"kernel-range">,
-  MetaVarName<"<段数>,<イメージの下限>,<イメージの上限>,<ダイレクトマップの下限>,<ダイレクトマップの上限>">,
-  HelpText<"カーネルが動けるページテーブルの段数（4 か 5）と、その段数で使えるアドレスの範囲。段数ごとに一つ">;
-
 def strip : Flag<["--"], "strip">,
   HelpText<"関数名と DWARF のテーブル（DETACHED）を書かない">;
 

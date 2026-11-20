@@ -102,7 +102,6 @@ private:
   opt::InputArgList parse(ArrayRef<const char *> argv);
   void printHelp() const;
   void readConfig(const opt::InputArgList &args);
-  void readKernelRange(StringRef value);
   void checkKind(const opt::InputArgList &args);
   std::optional<MemoryBufferRef> readFile(StringRef path);
   void readList(StringRef path, bool exports);
@@ -206,26 +205,6 @@ void LinkerDriver::readList(StringRef path, bool exports) {
   }
 }
 
-// <段数>,<イメージの下限>,<イメージの上限>,<ダイレクトマップの下限>,<上限>。
-// 数は 10 進か 0x で始まる 16 進。
-void LinkerDriver::readKernelRange(StringRef value) {
-  SmallVector<StringRef, 5> fields;
-  value.split(fields, ',');
-  uint64_t v[5];
-  bool ok = fields.size() == 5;
-  for (size_t i = 0; ok && i < 5; i++)
-    ok = !fields[i].trim().getAsInteger(0, v[i]);
-  if (!ok || (v[0] != 4 && v[0] != 5) || v[1] >= v[2] || v[3] >= v[4]) {
-    error("--kernel-range=" + value +
-          "：段数（4 か 5）と、二つの範囲 [下限, 上限) の形でない");
-    return;
-  }
-  for (const KernelRange &k : ctx.arg.kernelRanges)
-    if (k.levels == v[0])
-      error("--kernel-range の " + Twine(v[0]) + " 段が二つある");
-  ctx.arg.kernelRanges.push_back({uint32_t(v[0]), v[1], v[2], v[3], v[4]});
-}
-
 void LinkerDriver::readConfig(const opt::InputArgList &args) {
   StringRef kind = args.getLastArgValue(OPT_kind);
   if (std::optional<OutputKind> k = parseKind(kind))
@@ -258,8 +237,6 @@ void LinkerDriver::readConfig(const opt::InputArgList &args) {
       for (StringRef name : args::getLines(*mb))
         ctx.arg.keepGlobals.insert(CachedHashStringRef(name));
   }
-  for (const opt::Arg *a : args.filtered(OPT_kernel_range))
-    readKernelRange(a->getValue());
   checkKind(args);
 }
 
@@ -277,10 +254,6 @@ void LinkerDriver::checkKind(const opt::InputArgList &args) {
     error("--exports は kernel と library の出力だけに使える");
   if (!object && args.hasArg(OPT_keep_global, OPT_keep_global_list))
     error("--keep-global と --keep-global-list は object の出力だけに使える");
-  if ((kind == OutputKind::Kernel) != !ctx.arg.kernelRanges.empty())
-    error(kind == OutputKind::Kernel
-              ? "kernel の出力には --kernel-range が要る"
-              : "--kernel-range は kernel の出力だけに使える");
   if ((object || kind == OutputKind::Uefi) && ctx.arg.strip)
     error("--strip は .NOS のイメージ（program、library、driver、kernel）だけ"
           "に使える");

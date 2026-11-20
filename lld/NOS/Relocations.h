@@ -43,6 +43,9 @@ uint64_t imageAddress(const Symbol &s);
 uint64_t targetAddress(const Symbol &s, int64_t addend);
 // Tls のシンボルの、TLS ブロックの中の位置。
 uint64_t tlsOffset(const Symbol &s);
+// プログラムの Tls のシンボルの S - TP。プログラムの TLS ブロックは
+// [TP - T, TP) にある（T は ctx.tlsSpan）。
+int64_t threadPointerOffset(const Ctx &ctx, const Symbol &s);
 
 // 残ったセクションのリロケーションを確かめ、合成の塊の中身を決める。
 void scanRelocations(Ctx &ctx, const Declarations &decl);

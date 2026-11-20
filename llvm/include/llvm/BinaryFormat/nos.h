@@ -150,6 +150,8 @@ enum nos_x86_64_feature {
     NOS_X86_64_APX_F = 56,             /* 7.1:EDX[21]。XCR0[19] */
     NOS_X86_64_APX_NCI_NDD_NF = 57,    /* 0x29.0:EBX[0]（APX_F の時だけ leaf 0x29 がある） */
 };
+/* 機能の番号の上限（一番大きい番号 + 1）。番号を足したら、これも変える。機能の bit の配列の大きさに使う。 */
+#define NOS_X86_64_FEATURE_COUNT 58u
 
 /* ---- テーブル ---- */
 
@@ -403,9 +405,9 @@ struct nos_driver {
 #define NOS_RULE_START 0u
 
 /* ---- カーネル ----
-   KERNEL のエントリーは、カーネルが動けるページテーブルの段数ごとに一つ。ブートローダーが段数を決め
-   （common/boot_info.h）、その段数のエントリーの image の範囲から乱数でベースを選び（align に揃える）、direct の範囲に
-   ダイレクトマップを置く。 */
+   KERNEL のエントリーは、カーネルが動けるページテーブルの段数ごとに一つで、リンカーがカーネルの宣言 nos.kernel
+   （NOS_KERNEL）から作る。ブートローダーが段数を決め（common/boot_info.h）、その段数のエントリーの image の範囲から
+   乱数でベースを選び（align に揃える）、direct の範囲にダイレクトマップを置く。 */
 struct nos_kernel {
     uint32_t levels;                  /* ページテーブルの段数：4 か 5 */
     uint32_t flags;                   /* 0 */
@@ -475,6 +477,9 @@ enum nos_role {
 #define NOS_SECTION_RETAIN 0x1u /* 参照がなくても、不要セクションの削除で外さない */
 #define NOS_SECTION_MERGE 0x2u  /* entry_bytes の要素の並びで、同じ要素をまとめてよい */
 #define NOS_SECTION_STRINGS 0x4u /* MERGE で、要素が NUL 終端の文字列 */
+/* MERGE のセクションを指すリロケーション：シンボルが SECTION なら、値 + A の位置の要素を指す。ほかのシンボルなら、
+   そのシンボルの要素を指し、A はその要素からの差。書く側は、A が 0 でない参照のシンボルを SECTION のシンボルに
+   替えない（替えると、別の要素を指しうる）。 */
 
 struct nos_section {
     uint32_t name;          /* STRINGS の中のオフセット */
@@ -538,7 +543,9 @@ struct nos_relocation {
 };
 
 enum nos_selection {
-    NOS_SELECT_ANY = 1, /* 同じシンボルのグループは、最初の一つだけを残す */
+    NOS_SELECT_ANY = 1, /* 同じシンボルのグループは、最初の一つだけを残す。名づけるシンボルが GLOBAL か WEAK なら、
+                           名前が同じグループを同じとみなす。LOCAL なら、そのファイルの中だけで選ぶ（部分リンクで
+                           LOCAL にしたグループは、ほかのファイルと競わない） */
 };
 struct nos_group {
     uint32_t symbol;     /* グループを名づけるシンボルの番号 */
@@ -549,11 +556,14 @@ struct nos_group {
    スロットのアドレス（中身は S）、TP はスレッドポインター（FS のベース）、D はリンカーが作る TLS のディスクリプター
    のアドレス。
 
-   TLS のディスクリプターは 16 byte：解決の関数のアドレスと、その引数（S の TLS ブロック内のオフセット + A）。
+   TLS のディスクリプターは 16 byte：解決の関数のアドレスと、その引数（S の TLS ブロック内のオフセット）。
    解決の関数は、ライブラリー自身が定義する NOS_TLS_RESOLVER の関数で、rax にディスクリプターのアドレスを受け、
-   rax に S + A - TP を返し、ほかのレジスターとフラグ以外の状態を変えない。ライブラリーはスレッドが動き始めた後に
-   マップされるので、TLS ブロックはスレッドが初めて使った時に作る。プログラムの TLS ブロックの位置はリンクの時に
-   決まるので、リンカーはディスクリプターを作らず、命令を固定オフセットに書き換える。 */
+   rax に S - TP を返し、ほかのレジスターとフラグ以外の状態を変えない。ライブラリーはスレッドが動き始めた後に
+   マップされるので、TLS ブロックはスレッドが初めて使った時に作る。
+
+   プログラムの TLS ブロックは [TP - T, TP) にある。T は tls_bytes を tls_align の倍数に切り上げた値で、TP（スレッドの
+   struct n_thread_block の先頭）は tls_align に揃う。位置がリンクの時に決まるので、リンカーはプログラムの
+   ディスクリプターを作らず、命令を固定オフセットに書き換える。 */
 #define NOS_TLS_RESOLVER "__nos_tls_resolve"
 enum nos_x86_64_relocation {
     NOS_X86_64_ABS64 = 1,        /* S + A。データの中のポインター */
@@ -565,11 +575,12 @@ enum nos_x86_64_relocation {
     NOS_X86_64_SLOT32 = 7,       /* G + A - P */
     NOS_X86_64_SLOT32_LOAD = 8,  /* G + A - P。命令は mov r64, [rip + x]。S がイメージの中なら、リンカーが lea にする */
     NOS_X86_64_TP32 = 9,         /* S + A - TP。プログラムの TLS */
-    NOS_X86_64_TP_SLOT32 = 10,   /* G + A - P。スロットの中身は S - TP。プログラムでは固定オフセットに書き換え、
-                                    ライブラリーではエラー */
-    NOS_X86_64_TLS_DESCRIPTOR32 = 11, /* D + A - P。命令は lea rax, [rip + x] で、続く call [rax]（TLS_CALL）が
-                                         rax に S + A - TP を返す。プログラムでは、リンカーが mov rax, S + A - TP
-                                         （7 byte）に書き換える */
+    NOS_X86_64_TP_SLOT32 = 10,   /* G + A - P。スロットの中身は S - TP。ライブラリーではエラー。プログラムでは、命令が
+                                    REX.W の mov r64, [rip + x] か add r64, [rip + x] なら、リンカーが mov r64, imm32 か
+                                    add r64, imm32 に書き換え、ほかの形ならスロットに S - TP の値を置く */
+    NOS_X86_64_TLS_DESCRIPTOR32 = 11, /* D + A - P（A は disp32 から命令の終わりまでの −4）。命令は
+                                         lea rax, [rip + x] で、続く call [rax]（TLS_CALL）が rax に S - TP を返す。
+                                         プログラムでは、リンカーが mov rax, S - TP（7 byte）に書き換える */
     NOS_X86_64_TLS_CALL = 12,    /* ディスクリプターの呼び出し call [rax]（2 byte）の印で、値を書かない。プログラム
                                     では、リンカーが 2 byte の nop に書き換える */
     NOS_X86_64_TLS_OFFSET32 = 13, /* S の TLS ブロック内のオフセット + A。TLS ブロックの先頭のディスクリプター
@@ -611,7 +622,7 @@ struct nos_archive_symbol {
 
 /* ---- 宣言 ----
    オブジェクトの役割 DECLARATION のセクションは、名前で中身が決まり、リンカーがスライスのテーブルに移す。名前は
-   下の四つのどれかで、ほかはリンカーのエラー。名前が nos. で始まるセクションの役割は、アセンブラーとコンパイラーが
+   下の五つのどれかで、ほかはリンカーのエラー。名前が nos. で始まるセクションの役割は、アセンブラーとコンパイラーが
    DECLARATION にする。中身はポインターを持たないレコードの並びで、レコードは 8 byte に揃い、bytes がレコードの長さ
    （詰めを含む）。
 
@@ -619,11 +630,13 @@ struct nos_archive_symbol {
                  大きい方）
    nos.provides  struct nos_provider_record → PROVIDES
    nos.driver    struct nos_driver_record → DRIVER。イメージに一つ
-   nos.rules     struct n_hal_term の並び → RULES。そのまま続けて並べる */
+   nos.rules     struct n_hal_term の並び → RULES。そのまま続けて並べる
+   nos.kernel    struct nos_kernel_record → KERNEL。カーネルのイメージだけで、ページテーブルの段数ごとに一つ */
 #define NOS_SECTION_REQUIRES "nos.requires"
 #define NOS_SECTION_PROVIDES "nos.provides"
 #define NOS_SECTION_DRIVER "nos.driver"
 #define NOS_SECTION_RULES "nos.rules"
+#define NOS_SECTION_KERNEL "nos.kernel"
 
 /* レコードの頭。NUL 終端の UTF-8 の名前が続く。 */
 struct nos_provider_record {
@@ -634,6 +647,15 @@ struct nos_provider_record {
 struct nos_driver_record {
     uint32_t bytes;
     uint32_t flags; /* NOS_DRIVER_* */
+};
+/* 名前を持たないレコード。フィールドの意味は struct nos_kernel と同じ。 */
+struct nos_kernel_record {
+    uint32_t bytes;
+    uint32_t levels;
+    uint32_t flags;
+    uint32_t reserved;
+    uint64_t image_low, image_high;
+    uint64_t direct_low, direct_high;
 };
 
 #if defined(__clang__)
@@ -658,6 +680,12 @@ struct nos_driver_record {
         uint32_t bytes, flags;                                                                                  \
         char name[sizeof(name_)];                                                                               \
     } __attribute__((aligned(8))) nos_driver_declared = {sizeof nos_driver_declared, (flags_), name_}
+/* このカーネルは、ページテーブルが levels_ 段の時、イメージを [image_low_, image_high_) に、ダイレクトマップを
+   [direct_low_, direct_high_) に置ける。 */
+#define NOS_KERNEL(levels_, image_low_, image_high_, direct_low_, direct_high_)                                  \
+    __attribute__((used, retain, section(NOS_SECTION_KERNEL), aligned(8))) static const struct nos_kernel_record \
+        NOS_UNIQUE(nos_kernel_) = {sizeof(struct nos_kernel_record), (levels_), 0, 0, (image_low_), (image_high_),  \
+                                   (direct_low_), (direct_high_)}
 #endif
 
 #ifdef __cplusplus
@@ -727,6 +755,7 @@ NOS_STATIC_ASSERT(sizeof(struct nos_member) == NOS_MIN_MEMBER, "struct nos_membe
 NOS_STATIC_ASSERT(sizeof(struct nos_archive_symbol) == NOS_MIN_ARCHIVE_SYMBOL, "struct nos_archive_symbol");
 NOS_STATIC_ASSERT(sizeof(struct nos_provider_record) == 12, "struct nos_provider_record");
 NOS_STATIC_ASSERT(sizeof(struct nos_driver_record) == 8, "struct nos_driver_record");
+NOS_STATIC_ASSERT(sizeof(struct nos_kernel_record) == 48, "struct nos_kernel_record");
 
 #ifdef __cplusplus
 }

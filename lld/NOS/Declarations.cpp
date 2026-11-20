@@ -10,8 +10,10 @@
 #include "Declarations.h"
 #include "InputFiles.h"
 #include "lld/Common/ErrorHandler.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/Endian.h"
+#include <cstring>
 
 using namespace llvm;
 using namespace llvm::support::endian;
@@ -47,11 +49,21 @@ private:
   void provide(const Section &sec, const uint8_t *rec, StringRef name);
   void driver(const Section &sec, const uint8_t *rec, StringRef name);
   void rules(const Section &sec);
+  void kernel(const Section &sec);
   void checkKind();
+
+  const KernelDeclaration *findKernel(uint32_t levels) const {
+    for (const KernelDeclaration &k : d.kernels)
+      if (k.entry.levels == levels)
+        return &k;
+    return nullptr;
+  }
 
   const Ctx &ctx;
   Declarations d;
   const Section *driverSection = nullptr;
+  // nos.kernel のセクションを読んだ（レコードが誤りで d.kernels が空でも）。
+  bool kernelSeen = false;
 };
 } // namespace
 
@@ -154,11 +166,48 @@ void Collector::rules(const Section &sec) {
   d.rules.insert(d.rules.end(), data.begin(), data.end());
 }
 
+// 名前を持たないレコード（struct nos_kernel_record）の並び。段数ごとに一つで、
+// 二つの範囲は空でない。旗の bit 0〜15 は知らなければ扱えない（nos.h の拡張の
+// 規則）が、今は一つも定義が無い。
+void Collector::kernel(const Section &sec) {
+  kernelSeen = true;
+  ArrayRef<uint8_t> data = sec.data;
+  for (uint64_t at = 0; at < data.size();) {
+    uint32_t bytes =
+        data.size() - at >= 4 ? read32le(data.data() + at) : uint32_t(0);
+    if (bytes < sizeof(nos_kernel_record) || bytes % 8 ||
+        bytes > data.size() - at) {
+      error(sec.where(at) + "：カーネルの宣言のレコードの長さが合わない");
+      return;
+    }
+    nos_kernel_record r;
+    std::memcpy(&r, data.data() + at, sizeof r);
+    if (r.levels != 4 && r.levels != 5)
+      error(sec.where(at) + "：カーネルの宣言の段数 " + Twine(r.levels) +
+            " は 4 か 5 でない");
+    else if (r.flags & 0xFFFFu)
+      error(sec.where(at) + "：カーネルの宣言の旗に知らない bit がある（0x" +
+            Twine::utohexstr(r.flags) + "）");
+    else if (r.image_low >= r.image_high || r.direct_low >= r.direct_high)
+      error(sec.where(at) + "：カーネルの宣言の範囲 [下限, 上限) が空");
+    else if (const KernelDeclaration *k = findKernel(r.levels))
+      error(sec.where(at) + "：" + Twine(r.levels) +
+            " 段のカーネルの宣言が二つある\n>>> " +
+            k->section->where(k->offset));
+    else
+      d.kernels.push_back({{r.levels, r.flags, r.image_low, r.image_high,
+                            r.direct_low, r.direct_high},
+                           &sec,
+                           at});
+    at += bytes;
+  }
+}
+
 // 出力の種類が持てない宣言。
 void Collector::checkKind() {
   OutputKind kind = ctx.arg.kind;
   bool any = !d.required.empty() || !d.provided.empty() || d.driver ||
-             !d.rules.empty();
+             !d.rules.empty() || !d.kernels.empty();
   if (kind == OutputKind::Uefi && any)
     error("UEFI のイメージは宣言（nos.requires など）を持たない");
   if (kind == OutputKind::Driver && !d.driver)
@@ -170,6 +219,12 @@ void Collector::checkKind() {
   if (!d.rules.empty() && kind != OutputKind::Driver &&
       kind != OutputKind::Program && kind != OutputKind::Uefi)
     error("ルール（nos.rules）はドライバーとプログラムのイメージだけが持つ");
+  if (kind == OutputKind::Kernel && !kernelSeen)
+    error("カーネルの宣言（nos.kernel）が無い");
+  if (kind != OutputKind::Kernel && kind != OutputKind::Uefi &&
+      !d.kernels.empty())
+    error("カーネルの宣言（nos.kernel）はカーネルのイメージだけが持つ\n>>> " +
+          d.kernels.front().section->where(d.kernels.front().offset));
 }
 
 Declarations Collector::run() {
@@ -192,10 +247,16 @@ Declarations Collector::run() {
                       [&](const uint8_t *rec, StringRef name) {
                         driver(*sec, rec, name);
                       });
+      else if (sec->name == NOS_SECTION_KERNEL)
+        kernel(*sec);
       else
         rules(*sec);
     }
   }
+  llvm::sort(d.kernels,
+             [](const KernelDeclaration &a, const KernelDeclaration &b) {
+               return a.entry.levels < b.entry.levels;
+             });
   checkKind();
   return std::move(d);
 }
