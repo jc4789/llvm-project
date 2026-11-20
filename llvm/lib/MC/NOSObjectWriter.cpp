@@ -335,12 +335,28 @@ void NOSObjectWriter::checkSection(const MCSectionNOS &Sec) const {
   if (Log2(Sec.getAlign()) > 30)
     Ctx.reportError(SMLoc(), "セクション " + Name +
                                  " のアラインメントが 1 << 30 を超える");
+  // DECLARATION と BLOB のセクションはアドレスを持たないので、その中の
+  // リロケーションと、その中のシンボルを指すリロケーションは、リンクできない
+  // （nos.h の enum nos_role の下の注釈）。
   auto It = Relocations.find(&Sec);
-  if (It != Relocations.end() && !It->second.empty() &&
-      Role == NOS_ROLE_DECLARATION)
-    Ctx.reportError(SMLoc(), "宣言 " + Name +
-                                 " がリロケーションを持つ（宣言の中身は"
-                                 "ポインターを持たないレコード）");
+  if (It != Relocations.end()) {
+    if (!It->second.empty() &&
+        (Role == NOS_ROLE_DECLARATION || Role == NOS_ROLE_BLOB))
+      Ctx.reportError(SMLoc(), "セクション " + Name +
+                                   " がリロケーションを持つ（宣言と BLOB は"
+                                   "アドレスを持たない）");
+    for (const RelocationEntry &R : It->second) {
+      if (!R.Symbol->isInSection())
+        continue;
+      unsigned TargetRole =
+          static_cast<const MCSectionNOS &>(R.Symbol->getSection()).getRole();
+      if (TargetRole == NOS_ROLE_DECLARATION || TargetRole == NOS_ROLE_BLOB)
+        Ctx.reportError(SMLoc(), "セクション " + Name + " のリロケーションが " +
+                                     R.Symbol->getSection().getName() +
+                                     " の中を指す（宣言と BLOB はアドレスを"
+                                     "持たない）");
+    }
+  }
   if (const MCSymbolNOS *Parent = Sec.getParent()) {
     if (!Parent->isInSection())
       Ctx.reportError(SMLoc(), "セクション " + Name + " の親（" +

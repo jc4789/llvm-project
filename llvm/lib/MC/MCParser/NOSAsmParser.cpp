@@ -21,6 +21,7 @@
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCStreamer.h"
 #include "llvm/MC/MCSymbolNOS.h"
+#include <optional>
 
 using namespace llvm;
 
@@ -111,7 +112,11 @@ bool NOSAsmParser::parseSectionArguments(SMLoc Loc) {
     return true;
 
   NOS::NameDefaults D = NOS::nameDefaults(Name);
-  unsigned Role = D.Role, Priority = D.Priority, DwarfPart = D.DwarfPart;
+  unsigned Role = D.Role, DwarfPart = D.DwarfPart;
+  // ソースの順序の指定は、名前の番号（.init_array.<番号>）と priority=。
+  std::optional<unsigned> Priority;
+  if (D.Role == NOS_ROLE_INIT || D.Role == NOS_ROLE_FINI)
+    Priority = D.Priority;
   unsigned Flags = 0, EntryBytes = 0, UniqueID = MCSection::NonUniqueID;
   MCSymbolNOS *Group = nullptr, *Parent = nullptr;
 
@@ -181,8 +186,9 @@ bool NOSAsmParser::parseSectionArguments(SMLoc Loc) {
                           " の役割は名前から決まらない（@code などで書く）");
   if (Role == NOS_ROLE_DEBUG ? !DwarfPart : DwarfPart != 0)
     return Error(Loc, "DWARF の部分を持つのは DEBUG のセクションだけで、DEBUG のセクションは必ず持つ");
-  if (Role != NOS_ROLE_INIT && Role != NOS_ROLE_FINI)
-    Priority = 0;
+  unsigned SectionPriority = 0;
+  if (Role == NOS_ROLE_INIT || Role == NOS_ROLE_FINI)
+    SectionPriority = Priority.value_or(NOS_PRIORITY_DEFAULT);
   if ((Flags & NOS_SECTION_STRINGS) && !(Flags & NOS_SECTION_MERGE))
     return Error(Loc, "strings には merge が要る");
   if ((Flags & NOS_SECTION_MERGE) && !EntryBytes)
@@ -194,10 +200,10 @@ bool NOSAsmParser::parseSectionArguments(SMLoc Loc) {
 
   MCSectionNOS *Sec =
       getContext().getNOSSection(Name, Role, Flags, EntryBytes, Group, UniqueID,
-                                 Parent, Priority, DwarfPart);
+                                 Parent, SectionPriority, DwarfPart);
   if (Sec->getRole() != Role || Sec->getFlags() != Flags ||
       Sec->getEntryBytes() != EntryBytes || Sec->getParent() != Parent ||
-      Sec->getPriority() != Priority || Sec->getDwarfPart() != DwarfPart)
+      Sec->getPriority() != SectionPriority || Sec->getDwarfPart() != DwarfPart)
     return Error(Loc, "セクション " + Name + " の属性が前と違う");
   getStreamer().switchSection(Sec, Subsection);
   return false;

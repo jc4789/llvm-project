@@ -26,9 +26,6 @@ class MCSymbolNOS;
 
 namespace NOS {
 
-/// INIT と FINI のセクションの、名前に番号がない時の priority。
-constexpr unsigned DefaultPriority = 65535;
-
 /// セクションの名前から決まる値（nos.h の enum nos_role と宣言の規則）。
 /// Role が 0 なら、名前から役割は決まらない。
 struct NameDefaults {

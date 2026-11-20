@@ -34,14 +34,14 @@ static bool isNameOrChild(StringRef Name, StringRef Prefix) {
 }
 
 /// .init_array と .fini_array の名前の後ろの番号。番号がなければ
-/// DefaultPriority、番号の形でなければ空。
+/// NOS_PRIORITY_DEFAULT、番号の形でなければ空。
 static std::optional<unsigned> structorPriority(StringRef Name,
                                                 StringRef Prefix) {
   if (Name.size() == Prefix.size())
-    return NOS::DefaultPriority;
+    return NOS_PRIORITY_DEFAULT;
   unsigned Priority;
   if (Name.drop_front(Prefix.size() + 1).getAsInteger(10, Priority) ||
-      Priority > NOS::DefaultPriority)
+      Priority > NOS_PRIORITY_DEFAULT)
     return std::nullopt;
   return Priority;
 }

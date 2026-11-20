@@ -3178,7 +3178,7 @@ static MCSection *getNOSStructorSection(MCContext &Ctx, unsigned Role,
                                         StringRef Prefix, unsigned Priority,
                                         const MCSymbol *KeySym) {
   SmallString<32> Name(Prefix);
-  if (Priority != NOS::DefaultPriority) {
+  if (Priority != NOS_PRIORITY_DEFAULT) {
     Name.push_back('.');
     Name += utostr(Priority);
   }
