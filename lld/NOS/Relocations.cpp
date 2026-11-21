@@ -388,8 +388,10 @@ bool Scanner::importProvider(Symbol &s) {
   return true;
 }
 
-// アンワインドの表の記録の中のリロケーション：表は CONSTANT なので、PC 相対
-// だけ。
+// アンワインドの表の記録の中のリロケーション：表は CONSTANT なので、イメージの
+// 中を PC 相対で指すものだけ。関数と LSDA は直に、CIE の personality は間接の
+// 符号（DW_EH_PE_indirect）でスロットを指す（SLOT32。スロットは RELOCATED に
+// あり、中身にはマップする側がベースを足す）。
 void Scanner::scanUnwind() {
   if (!ctx.unwind)
     return;
@@ -399,12 +401,16 @@ void Scanner::scanUnwind() {
     for (uint32_t i = rec.relocFirst; i < rec.relocFirst + rec.relocCount;
          i++) {
       const Reloc &r = sec.relocs[i];
-      Target t = classify(ctx, *r.sym);
+      if (r.kind == NOS_X86_64_SLOT32) {
+        scan(sec, r);
+        continue;
+      }
       if ((r.kind != NOS_X86_64_PC32 && r.kind != NOS_X86_64_PC64) ||
-          t != Target::Image)
+          classify(ctx, *r.sym) != Target::Image)
         relocError(sec, r,
                    "アンワインドの表は CONSTANT に置くので、イメージの中を PC "
-                   "相対で指すリロケーションだけを持てる");
+                   "相対で指すリロケーション（スロットを指す SLOT32 を含む）"
+                   "だけを持てる");
     }
   }
 }
