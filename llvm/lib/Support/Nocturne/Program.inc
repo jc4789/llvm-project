@@ -126,7 +126,7 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
   for (const std::string &Setting : Settings)
     SettingPointers.push_back(Setting.c_str());
 
-  struct n_launch Launch = {};
+  struct kabi_launch Launch = {};
   Launch.arguments = Arguments.data();
   Launch.environment = SettingPointers.data();
   Launch.argument_count = static_cast<uint32_t>(Arguments.size());
@@ -164,20 +164,20 @@ ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
   // The wait's deadline is a moment on the monotonic clock: none without
   // SecondsToWait, and 0 (a moment past) looks without waiting.
   uint64_t Deadline =
-      !SecondsToWait ? N_CLOCK_NEVER
+      !SecondsToWait ? KABI_CLOCK_NEVER
       : *SecondsToWait
-          ? n_clock_after(uint64_t(*SecondsToWait) * N_NS_PER_S)
+          ? n_clock_after(uint64_t(*SecondsToWait) * KABI_NS_PER_S)
           : 0;
-  struct n_app_end End;
+  struct kabi_app_end End;
   n_result R = n_app_result(PI.Process, Deadline, &End);
-  if (R == -N_ERR_NOT_READY || (R == -N_ERR_TIMEOUT && Polling))
+  if (R == -KABI_ERR_NOT_READY || (R == -KABI_ERR_TIMEOUT && Polling))
     return ProcessInfo(); // It is still running.
 
   ProcessInfo WaitResult = PI;
-  if (R == -N_ERR_TIMEOUT) {
+  if (R == -KABI_ERR_TIMEOUT) {
     // Stop it and the apps it launched, and wait for its end.
-    n_app_stop(PI.Process, N_APP_STOP_TREE);
-    n_app_result(PI.Process, N_CLOCK_NEVER, nullptr);
+    n_app_stop(PI.Process, KABI_APP_STOP_TREE);
+    n_app_result(PI.Process, KABI_CLOCK_NEVER, nullptr);
     n_handle_close(PI.Process);
     if (ErrMsg)
       *ErrMsg = "Child timed out";
@@ -191,7 +191,7 @@ ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
     WaitResult.ReturnCode = -1;
     return WaitResult;
   }
-  if (End.kind == N_APP_END_EXITED) {
+  if (End.kind == KABI_APP_END_EXITED) {
     WaitResult.ReturnCode = End.exited.code;
     return WaitResult;
   }
@@ -240,5 +240,5 @@ bool llvm::sys::commandLineFitsWithinSystemLimits(StringRef Program,
   uint64_t Bytes = 8;
   for (StringRef Arg : Args)
     Bytes += Arg.size() + 1 + 8;
-  return Bytes <= N_LAUNCH_MAX_BYTES / 2;
+  return Bytes <= KABI_LAUNCH_MAX_BYTES / 2;
 }

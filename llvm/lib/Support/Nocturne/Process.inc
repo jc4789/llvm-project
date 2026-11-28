@@ -25,7 +25,7 @@ Process::Pid Process::getProcessId() {
   return static_cast<Pid>(n_app_self());
 }
 
-Expected<unsigned> Process::getPageSize() { return N_PAGE_SIZE; }
+Expected<unsigned> Process::getPageSize() { return KABI_PAGE_SIZE; }
 
 size_t Process::GetMallocUsage() {
   size_t Heap = 0, Used = 0;

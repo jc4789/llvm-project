@@ -51,9 +51,9 @@ static void removeFilesToRemove() {
   std::lock_guard<std::mutex> Guard(Files.Lock);
   for (const std::string &Path : Files.Paths) {
     // Only a document: never a folder that took its name since.
-    struct n_entry Entry;
+    struct kabi_entry Entry;
     if (n_entry_info(Path.c_str(), &Entry) >= 0 &&
-        Entry.kind == N_KIND_DOCUMENT)
+        Entry.kind == KABI_KIND_DOCUMENT)
       n_entry_remove(Path.c_str());
   }
 }

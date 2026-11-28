@@ -146,7 +146,7 @@ public:
 
   bool advance(error_code&) {
     if (__entries_ && __next_ < __count_) {
-      const n_entry& e = __entries_[__next_++];
+      const kabi_entry& e = __entries_[__next_++];
       __entry_.__assign_iter_entry(
           __root_ / e.name,
           directory_entry::__create_iter_cached_result(
@@ -163,7 +163,7 @@ private:
     __entries_ = nullptr;
   }
 
-  n_entry* __entries_ = nullptr;
+  kabi_entry* __entries_ = nullptr;
   size_t __count_     = 0;
   size_t __next_      = 0;
 

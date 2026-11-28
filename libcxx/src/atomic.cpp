@@ -368,12 +368,12 @@ static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
 #elif defined(__nocturne__)
 
 // Nocturne's kernel waits on 4- and 8-byte words until a deadline: a
-// moment in ns on the monotonic clock (N_CLOCK_NEVER: none), which the
+// moment in ns on the monotonic clock (KABI_CLOCK_NEVER: none), which the
 // timeout from now becomes.
 template <std::size_t _Size, class MaybeTimeout>
 static void __platform_wait_on_address(void const* __ptr, void const* __val, MaybeTimeout maybe_timeout_ns) {
   static_assert(_Size == 4 || _Size == 8, "Can only wait on 4- or 8-byte values");
-  uint64_t __deadline = N_CLOCK_NEVER;
+  uint64_t __deadline = KABI_CLOCK_NEVER;
   if constexpr (!is_same_v<MaybeTimeout, NoTimeout>) {
     __deadline = n_clock_after(static_cast<uint64_t>(maybe_timeout_ns));
   }

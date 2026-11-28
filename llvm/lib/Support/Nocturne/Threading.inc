@@ -67,7 +67,7 @@ llvm::set_thread_priority(ThreadPriority Priority) {
 
 // The CPUs the scheduler runs threads on.
 static int computeHostNumHardwareThreads() {
-  struct n_cpuinfo Info = {};
+  struct kabi_cpuinfo Info = {};
   if (cpu_info(&Info) < 0 || Info.scheduler_cpus == 0)
     return 1;
   return static_cast<int>(Info.scheduler_cpus);

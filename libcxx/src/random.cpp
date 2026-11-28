@@ -145,7 +145,7 @@ random_device::~random_device() {}
 unsigned random_device::operator()() {
   unsigned r;
   n_result err = n_random(&r, sizeof(r));
-  if (err < 0) // errno values are the N_ERR_* codes
+  if (err < 0) // errno values are the KABI_ERR_* codes
     std::__throw_system_error(static_cast<int>(-err), "random_device n_random failed");
   return r;
 }

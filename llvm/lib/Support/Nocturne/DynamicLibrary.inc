@@ -37,7 +37,7 @@ namespace {
 /// 読み込んだライブラリーのハンドルが指す記録。イメージは外れないので、記録も
 /// プロセスの終わりまで残り、同じイメージとプロバイダーには同じ記録を返す。
 struct NocturneLibrary {
-  const struct n_image *Image;
+  const struct kabi_image *Image;
   /// 引くプロバイダー。空ならイメージの中を名前だけで引く。
   std::string Provider;
 };
@@ -48,7 +48,7 @@ std::vector<std::unique_ptr<NocturneLibrary>> &nocturneLibraries() {
   return Libraries;
 }
 
-void *nocturneLibraryHandle(const struct n_image *Image, const char *Provider) {
+void *nocturneLibraryHandle(const struct kabi_image *Image, const char *Provider) {
   auto &G = getGlobals();
   SmartScopedLock<true> Lock(G.SymbolsMutex);
   for (auto &L : nocturneLibraries())
@@ -63,7 +63,7 @@ void *nocturneLibraryHandle(const struct n_image *Image, const char *Provider) {
 /// ライブラリーの文（n_locale_link_failure）、ほかは結果の文。
 std::string nocturneLoadFailure(const char *File, n_result R) {
   std::string Text = std::string(File) + "：";
-  struct n_link_failure F;
+  struct kabi_link_failure F;
   if (n_image_failure(&F) < 0)
     return Text + n_result_text(R);
   char Why[640];
@@ -75,13 +75,13 @@ std::string nocturneLoadFailure(const char *File, n_result R) {
 /// 読み込み）で読み込み、ハンドルを返す。読み込めなければ null。
 void *nocturneLoad(const char *File, const char *Provider, unsigned Major,
                    unsigned Minor, std::string *Err) {
-  n_handle Document = n_document_open(File, N_DOCUMENT_READ);
+  n_handle Document = n_document_open(File, KABI_DOCUMENT_READ);
   if (Document < 0) {
     if (Err)
       *Err = std::string(File) + "：" + n_result_text(Document);
     return nullptr;
   }
-  const struct n_image *Image = nullptr;
+  const struct kabi_image *Image = nullptr;
   n_result R = Provider ? n_image_load(Document, -1, Provider, Major, Minor,
                                        &Image)
                         : n_image_load_dependency(Document, -1, &Image);
@@ -189,7 +189,7 @@ DynamicLibrary DynamicLibrary::getPermanentLibrary(const char *FileName,
 DynamicLibrary DynamicLibrary::getPermanentProvider(const char *Provider,
                                                     unsigned Major,
                                                     std::string *Err) {
-  const struct n_image *Image = n_image_for_provider(Provider, Major);
+  const struct kabi_image *Image = n_image_for_provider(Provider, Major);
   if (!Image) {
     if (Err)
       *Err = std::string("プロセスに、プロセスに一つのプロバイダー ") +

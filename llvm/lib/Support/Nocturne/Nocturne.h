@@ -30,7 +30,7 @@ namespace llvm {
 namespace sys {
 namespace nocturne {
 
-/// A failed n_result is a negated N_ERR_* code, which is also the errno value
+/// A failed n_result is a negated KABI_ERR_* code, which is also the errno value
 /// for it, so the generic category names it and compares it with std::errc.
 inline std::error_code errorCode(n_result R) {
   return std::error_code(static_cast<int>(-R), std::generic_category());

@@ -547,7 +547,7 @@ inline bool LocalAddressSpace::findUnwindSections(
   // 待たずに引ける。どのイメージにも無い番地（動的に作ったコード）と、表を
   // 持たないイメージ（エントリーイメージ、表を持たない C のイメージ）は、
   // __register_frame で足した FDE から引く。
-  const struct n_image *image =
+  const struct kabi_image *image =
       n_image_for_address(reinterpret_cast<const void *>(targetAddr));
   if (image && image->unwind.bytes) {
     info.dso_base = image->base;

@@ -113,7 +113,7 @@ path __canonical(path const& orig_p, error_code* ec) {
   // Without links, the complete path with "." and ".." resolved is canonical
   // once the entry is there.
   string full;
-  n_entry e;
+  kabi_entry e;
   n_result r = detail::complete_path(p, full);
   if (r >= 0)
     r = n_entry_info(full.c_str(), &e);
@@ -150,7 +150,7 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
   // No entry is a link, so the symlink options change nothing here.
   (void)sym_status;
   (void)sym_status2;
-  n_entry f_e, t_e;
+  kabi_entry f_e, t_e;
   const file_status f = detail::entry_status(from, f_e, &m_ec1);
   if (m_ec1)
     return err.report(m_ec1);
@@ -254,8 +254,8 @@ struct TemporaryDocument {
   // document is there, so this never removes another's.
   n_result create() {
     static const char digits[] = "0123456789abcdef";
-    n_result r                 = -N_ERR_EXISTS;
-    for (int tries = 0; tries < 100 && r == -N_ERR_EXISTS; ++tries) {
+    n_result r                 = -KABI_ERR_EXISTS;
+    for (int tries = 0; tries < 100 && r == -KABI_ERR_EXISTS; ++tries) {
       uint64_t number;
       if ((r = n_random(&number, sizeof(number))) < 0)
         break;
@@ -264,7 +264,7 @@ struct TemporaryDocument {
         leaf[5 + i] = digits[(number >> (4 * i)) & 15];
       string full;
       if ((r = complete_path(path(n_temp_folder()) / leaf, full)) >= 0 &&
-          (r = doc.h = n_document_open(full.c_str(), N_DOCUMENT_CREATE)) >= 0)
+          (r = doc.h = n_document_open(full.c_str(), KABI_DOCUMENT_CREATE)) >= 0)
         name = std::move(full);
     }
     return r;
@@ -295,10 +295,10 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   if (r < 0)
     return err.report(detail::native_error(r));
 
-  detail::Document in(n_document_open(from_full.c_str(), N_DOCUMENT_READ));
+  detail::Document in(n_document_open(from_full.c_str(), KABI_DOCUMENT_READ));
   if (in.h < 0)
     return err.report(detail::native_error(in.h));
-  n_entry from_e;
+  kabi_entry from_e;
   if ((r = n_document_info(in.h, &from_e)) < 0)
     return err.report(detail::native_error(r));
 
@@ -307,7 +307,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   const bool overwrite_existing = bool(copy_options::overwrite_existing & options);
 
   error_code m_ec;
-  n_entry to_e;
+  kabi_entry to_e;
   file_status to_st = detail::entry_status(to, to_e, &m_ec);
   if (!status_known(to_st))
     return err.report(m_ec);
@@ -335,7 +335,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
 
   // The copy is made in a document of its own, which takes to's name only once
   // it is saved whole: whatever fails before that leaves to as it was. (An
-  // N_DOCUMENT_REPLACE document cannot be given up: closing it saves it.)
+  // KABI_DOCUMENT_REPLACE document cannot be given up: closing it saves it.)
   const size_t chunk = 1 << 20;
   unique_ptr<char[]> buffer(new char[chunk]);
   detail::TemporaryDocument out;
@@ -355,7 +355,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
     offset += static_cast<uint64_t>(n);
   }
   // A document at to is replaced only when it was there as to was looked at
-  // above: one made since is not overwritten unasked (N_ERR_EXISTS).
+  // above: one made since is not overwritten unasked (KABI_ERR_EXISTS).
   if ((r = out.publish(to_full.c_str(), to_exists)) < 0)
     return err.report(detail::native_error(r));
   return true;
@@ -835,7 +835,7 @@ bool __equivalent(const path& p1, const path& p2, error_code* ec) {
   error_code ec1, ec2;
 #if defined(__nocturne__)
   // An entry's id is the entry itself, however a path spells its names.
-  n_entry e1, e2;
+  kabi_entry e1, e2;
   auto s1 = detail::entry_status(p1, e1, &ec1);
   if (!exists(s1))
     return err.report(errc::not_supported);
@@ -862,7 +862,7 @@ uintmax_t __file_size(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  n_entry st;
+  kabi_entry st;
   file_status fst = detail::entry_status(p, st, &m_ec);
 #else
   StatT st;
@@ -906,7 +906,7 @@ bool __fs_is_empty(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  n_entry pst;
+  kabi_entry pst;
   auto st = detail::entry_status(p, pst, &m_ec);
 #else
   StatT pst;
@@ -937,7 +937,7 @@ file_time_type __last_write_time(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  n_entry e;
+  kabi_entry e;
   detail::entry_status(p, e, &m_ec);
   if (m_ec)
     return err.report(m_ec);
@@ -1096,7 +1096,7 @@ bool __remove(const path& p, error_code* ec) {
 #if defined(__nocturne__)
   n_result r = detail::with_complete_path(p, n_entry_remove);
   if (r < 0) {
-    if (r != -N_ERR_NOT_FOUND)
+    if (r != -KABI_ERR_NOT_FOUND)
       err.report(detail::native_error(r));
     return false;
   }
@@ -1264,7 +1264,7 @@ void __rename(const path& from, const path& to, error_code* ec) {
   ErrorHandler<void> err("rename", ec, &from, &to);
 #if defined(__nocturne__)
   // A document may take the name of a document, which goes; any other entry
-  // already at to is N_ERR_EXISTS, a folder included.
+  // already at to is KABI_ERR_EXISTS, a folder included.
   string from_full;
   n_result r = detail::complete_path(from, from_full);
   if (r >= 0)
@@ -1281,7 +1281,7 @@ void __resize_file(const path& p, uintmax_t size, error_code* ec) {
   ErrorHandler<void> err("resize_file", ec, &p);
 #if defined(__nocturne__)
   n_result r = detail::with_complete_path(p, [&](const char* full) {
-    detail::Document doc(n_document_open(full, N_DOCUMENT_EDIT));
+    detail::Document doc(n_document_open(full, KABI_DOCUMENT_EDIT));
     n_result resized = doc.h < 0 ? doc.h : n_document_set_size(doc.h, size);
     n_result saved   = doc.close();
     return resized < 0 ? resized : saved;

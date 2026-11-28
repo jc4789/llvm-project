@@ -81,7 +81,7 @@ unsigned thread::hardware_concurrency() noexcept {
   return static_cast<unsigned>(GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
 #elif defined(__nocturne__)
   // The processors the scheduler runs threads on.
-  struct n_cpuinfo info;
+  struct kabi_cpuinfo info;
   return cpu_info(&info) == 0 ? info.scheduler_cpus : 0;
 #else // defined(CTL_HW) && defined(HW_NCPU)
   // TODO: grovel through /proc or check cpuid on x86 and similar

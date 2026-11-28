@@ -27,14 +27,14 @@ namespace sys {
 static std::error_code accessFor(unsigned Flags, int &Access) {
   switch (Flags & Memory::MF_RWE_MASK) {
   case 0:
-    Access = N_MEMORY_NONE;
+    Access = KABI_MEMORY_NONE;
     return std::error_code();
   case Memory::MF_READ:
-    Access = N_MEMORY_READ;
+    Access = KABI_MEMORY_READ;
     return std::error_code();
   case Memory::MF_WRITE:
   case Memory::MF_READ | Memory::MF_WRITE:
-    Access = N_MEMORY_READ_WRITE;
+    Access = KABI_MEMORY_READ_WRITE;
     return std::error_code();
   default:
     return make_error_code(errc::permission_denied);
@@ -56,10 +56,10 @@ MemoryBlock Memory::allocateMappedMemory(size_t NumBytes,
   size_t Bytes = alignTo(NumBytes, PageSize);
   void *Address = nullptr;
   n_result R = n_memory_reserve(Bytes, 0, Access, 0, &Address);
-  // N_MEMORY_NONE の予約は番地だけなので、触れられない頁も frame を約束して commit する：protect が後で権利を
+  // KABI_MEMORY_NONE の予約は番地だけなので、触れられない頁も frame を約束して commit する：protect が後で権利を
   // 与えられる。
-  if (R >= 0 && Access == N_MEMORY_NONE &&
-      (R = n_memory_commit(Address, Bytes, N_MEMORY_NONE)) < 0)
+  if (R >= 0 && Access == KABI_MEMORY_NONE &&
+      (R = n_memory_commit(Address, Bytes, KABI_MEMORY_NONE)) < 0)
     n_memory_release(Address, Bytes);
   if (R < 0) {
     EC = nocturne::errorCode(R);
@@ -73,7 +73,7 @@ MemoryBlock Memory::allocateMappedMemory(size_t NumBytes,
   return Result;
 }
 
-// 予約の全体だけを返す。予約の一部は N_ERR_INVALID。
+// 予約の全体だけを返す。予約の一部は KABI_ERR_INVALID。
 std::error_code Memory::releaseMappedMemory(MemoryBlock &M) {
   if (M.Address == nullptr || M.AllocatedSize == 0)
     return std::error_code();
@@ -112,22 +112,22 @@ std::error_code Memory::protectMappedMemory(const MemoryBlock &M,
 // x86-64 の命令の cache は書き込みと一致している。入れた頁はカーネルが新しく写した頁。
 void Memory::InvalidateInstructionCache(const void *Addr, size_t Len) {}
 
-// 区画の Flags の入れの種類（N_CODE_*）。0 は入れない区画。
+// 区画の Flags の入れの種類（KABI_CODE_*）。0 は入れない区画。
 static std::error_code codeKindFor(unsigned Flags, uint32_t &Kind) {
   switch (Flags & Memory::MF_RWE_MASK) {
   case 0:
     Kind = 0;
     return std::error_code();
   case Memory::MF_READ:
-    Kind = N_CODE_CONSTANT;
+    Kind = KABI_CODE_CONSTANT;
     return std::error_code();
   case Memory::MF_WRITE:
   case Memory::MF_READ | Memory::MF_WRITE:
-    Kind = N_CODE_DATA;
+    Kind = KABI_CODE_DATA;
     return std::error_code();
   case Memory::MF_EXEC:
   case Memory::MF_READ | Memory::MF_EXEC:
-    Kind = N_CODE_TEXT;
+    Kind = KABI_CODE_TEXT;
     return std::error_code();
   default:
     return make_error_code(errc::permission_denied);
@@ -163,7 +163,7 @@ CodeRegion CodeRegion::reserve(size_t NumBytes, size_t Alignment,
   static const size_t PageSize = Process::getPageSizeEstimate();
   size_t Bytes = alignTo(NumBytes, PageSize);
   void *Base = nullptr;
-  n_result R = n_memory_reserve(Bytes, Alignment, N_MEMORY_NONE, 0, &Base);
+  n_result R = n_memory_reserve(Bytes, Alignment, KABI_MEMORY_NONE, 0, &Base);
   if (R < 0) {
     EC = nocturne::errorCode(R);
     return Region;
@@ -182,7 +182,7 @@ CodeRegion CodeRegion::reserve(size_t NumBytes, size_t Alignment,
 }
 
 std::error_code CodeRegion::install(ArrayRef<Segment> Segments) {
-  SmallVector<n_code_segment, 4> Parts;
+  SmallVector<kabi_code_segment, 4> Parts;
   for (const Segment &S : Segments) {
     uint32_t Kind;
     if (std::error_code EC = codeKindFor(S.Flags, Kind))
@@ -192,7 +192,7 @@ std::error_code CodeRegion::install(ArrayRef<Segment> Segments) {
   }
   if (Parts.empty())
     return std::error_code();
-  struct n_code_install What = {};
+  struct kabi_code_install What = {};
   What.segments = Parts.data();
   What.segment_count = Parts.size();
   n_result R = n_code_install(Handle, &What);

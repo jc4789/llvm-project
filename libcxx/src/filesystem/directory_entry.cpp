@@ -24,7 +24,7 @@ error_code directory_entry::__do_refresh() noexcept {
   __data_.__reset();
   error_code failure_ec;
 
-  n_entry e;
+  kabi_entry e;
   file_status st = detail::entry_status(__p_, e, &failure_ec);
   if (!status_known(st)) {
     __data_.__reset();

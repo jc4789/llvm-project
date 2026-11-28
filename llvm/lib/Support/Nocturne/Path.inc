@@ -41,7 +41,7 @@ std::error_code nocturne::completePath(const Twine &Path,
       Result.truncate(Length); // the nul after it stays
       return std::error_code();
     }
-    if (Length != -N_ERR_TOO_LARGE) {
+    if (Length != -KABI_ERR_TOO_LARGE) {
       Result.clear();
       return errorCode(Length);
     }
@@ -64,7 +64,7 @@ namespace {
 // for the reads after it.
 struct HandleState {
   std::mutex Lock;
-  int64_t Kind = 0;      // N_KIND_*
+  int64_t Kind = 0;      // KABI_KIND_*
   bool Append = false;   // writes go to the document's end
   bool Claimed = false;  // lockFile holds the document's claim
   uint64_t Position = 0; // in a document
@@ -80,7 +80,7 @@ public:
   // A document fs opened.
   void opened(fs::file_t H, bool Append) {
     auto State = std::make_shared<HandleState>();
-    State->Kind = N_KIND_DOCUMENT;
+    State->Kind = KABI_KIND_DOCUMENT;
     State->Append = Append;
     std::lock_guard<std::mutex> Guard(Lock);
     States[H] = std::move(State);
@@ -99,7 +99,7 @@ public:
       }
       State = std::make_shared<HandleState>();
       State->Kind = Kind;
-      State->Append = Kind == N_KIND_DOCUMENT;
+      State->Append = Kind == KABI_KIND_DOCUMENT;
     }
     return State;
   }
@@ -124,11 +124,11 @@ std::error_code nocturne::write(fs::file_t H, StringRef Data) {
     return make_error_code(errc::bad_file_descriptor);
   std::lock_guard<std::mutex> Guard(State->Lock);
   n_result R = 0;
-  if (State->Kind != N_KIND_DOCUMENT) {
+  if (State->Kind != KABI_KIND_DOCUMENT) {
     while (R >= 0 && !Data.empty()) {
       R = n_channel_send(H, Data.data(), Data.size(), -1);
       if (R == 0)
-        R = -N_ERR_IO;
+        R = -KABI_ERR_IO;
       else if (R > 0)
         Data = Data.drop_front(R);
     }
@@ -137,14 +137,14 @@ std::error_code nocturne::write(fs::file_t H, StringRef Data) {
   // Another app may write at the same end: the claim keeps it out until these
   // bytes are there.
   bool Claim = State->Append && !State->Claimed;
-  if (Claim && (R = n_document_claim(H, N_CLAIM_EXCLUSIVE, true)) < 0)
+  if (Claim && (R = n_document_claim(H, KABI_CLAIM_EXCLUSIVE, true)) < 0)
     return errorCode(R);
   if (State->Append && (R = n_document_size(H)) >= 0)
     State->Position = R;
   while (R >= 0 && !Data.empty()) {
     R = n_document_write_at(H, State->Position, Data.data(), Data.size());
     if (R == 0)
-      R = -N_ERR_IO;
+      R = -KABI_ERR_IO;
     else if (R > 0) {
       State->Position += R;
       Data = Data.drop_front(R);
@@ -160,7 +160,7 @@ int64_t nocturne::position(fs::file_t H) {
   if (!State)
     return -1;
   std::lock_guard<std::mutex> Guard(State->Lock);
-  if (State->Kind != N_KIND_DOCUMENT || State->Append)
+  if (State->Kind != KABI_KIND_DOCUMENT || State->Append)
     return -1;
   return State->Position;
 }
@@ -170,7 +170,7 @@ std::error_code nocturne::setPosition(fs::file_t H, uint64_t Position) {
   if (!State)
     return make_error_code(errc::bad_file_descriptor);
   std::lock_guard<std::mutex> Guard(State->Lock);
-  if (State->Kind != N_KIND_DOCUMENT || State->Append)
+  if (State->Kind != KABI_KIND_DOCUMENT || State->Append)
     return make_error_code(errc::invalid_seek);
   State->Position = Position;
   return std::error_code();
@@ -229,7 +229,7 @@ std::error_code create_directory(const Twine &Path, bool IgnoreExisting,
   if (std::error_code EC = nocturne::completePath(Path, Full))
     return EC;
   n_result R = n_folder_create(Full.data());
-  if (R < 0 && !(R == -N_ERR_EXISTS && IgnoreExisting))
+  if (R < 0 && !(R == -KABI_ERR_EXISTS && IgnoreExisting))
     return nocturne::errorCode(R);
   return std::error_code();
 }
@@ -252,7 +252,7 @@ std::error_code remove(const Twine &Path, bool IgnoreNonExisting) {
   if (std::error_code EC = nocturne::completePath(Path, Full))
     return EC;
   n_result R = n_entry_remove(Full.data());
-  if (R < 0 && !(R == -N_ERR_NOT_FOUND && IgnoreNonExisting))
+  if (R < 0 && !(R == -KABI_ERR_NOT_FOUND && IgnoreNonExisting))
     return nocturne::errorCode(R);
   return std::error_code();
 }
@@ -298,12 +298,12 @@ std::error_code access(const Twine &Path, AccessMode Mode) {
   SmallString<256> Full;
   if (std::error_code EC = nocturne::completePath(Path, Full))
     return EC;
-  n_entry Entry;
+  kabi_entry Entry;
   n_result R = n_entry_info(Full.data(), &Entry);
   if (R < 0)
     return nocturne::errorCode(R);
   // A program is a document; a folder is never run.
-  if (Mode == AccessMode::Execute && Entry.kind != N_KIND_DOCUMENT)
+  if (Mode == AccessMode::Execute && Entry.kind != KABI_KIND_DOCUMENT)
     return make_error_code(errc::permission_denied);
   return std::error_code();
 }
@@ -339,12 +339,12 @@ void expand_tilde(const Twine &Path, SmallVectorImpl<char> &Dest) {
   Path.toVector(Dest);
 }
 
-static file_type entryType(const n_entry &Entry) {
-  return Entry.kind == N_KIND_FOLDER ? file_type::directory_file
+static file_type entryType(const kabi_entry &Entry) {
+  return Entry.kind == KABI_KIND_FOLDER ? file_type::directory_file
                                      : file_type::regular_file;
 }
 
-static std::error_code fillStatus(n_result R, const n_entry &Entry,
+static std::error_code fillStatus(n_result R, const kabi_entry &Entry,
                                   file_status &Result) {
   if (R < 0) {
     std::error_code EC = nocturne::errorCode(R);
@@ -366,22 +366,22 @@ std::error_code status(const Twine &Path, file_status &Result, bool Follow) {
     Result = file_status(file_type::status_error);
     return EC;
   }
-  n_entry Entry;
+  kabi_entry Entry;
   return fillStatus(n_entry_info(Full.data(), &Entry), Entry, Result);
 }
 
 std::error_code status(int FD, file_status &Result) {
   sandbox::violationIfEnabled();
 
-  n_entry Entry;
+  kabi_entry Entry;
   n_result Kind = n_handle_kind(FD);
-  if (Kind == N_KIND_DOCUMENT || Kind < 0)
+  if (Kind == KABI_KIND_DOCUMENT || Kind < 0)
     return fillStatus(Kind < 0 ? Kind : n_document_info(FD, &Entry), Entry,
                       Result);
   // A channel carries an app's input or output, as a pipe does elsewhere.
-  file_type Type = Kind == N_KIND_CHANNEL  ? file_type::fifo_file
-                   : Kind == N_KIND_DEVICE ? file_type::character_file
-                   : Kind == N_KIND_FOLDER ? file_type::directory_file
+  file_type Type = Kind == KABI_KIND_CHANNEL  ? file_type::fifo_file
+                   : Kind == KABI_KIND_DEVICE ? file_type::character_file
+                   : Kind == KABI_KIND_FOLDER ? file_type::directory_file
                                            : file_type::type_unknown;
   Result = file_status(Type, all_all, 0, 0, 0, 0);
   return std::error_code();
@@ -416,7 +416,7 @@ std::error_code mapped_file_region::init(int FD, uint64_t Offset, mapmode Mode,
     return make_error_code(errc::function_not_supported);
   size_t Bytes = alignTo(Size, alignment());
   void *Memory;
-  n_result R = n_memory_reserve(Bytes, 0, N_MEMORY_READ_WRITE, 0, &Memory);
+  n_result R = n_memory_reserve(Bytes, 0, KABI_MEMORY_READ_WRITE, 0, &Memory);
   if (R < 0)
     return nocturne::errorCode(R);
   // Past the document's end, the region reads as zero.
@@ -428,7 +428,7 @@ std::error_code mapped_file_region::init(int FD, uint64_t Offset, mapmode Mode,
     Done += R;
   }
   if (R >= 0 && Mode == readonly)
-    R = n_memory_protect(Memory, Bytes, N_MEMORY_READ);
+    R = n_memory_protect(Memory, Bytes, KABI_MEMORY_READ);
   if (R < 0) {
     n_memory_release(Memory, Bytes);
     return nocturne::errorCode(R);
@@ -471,7 +471,7 @@ namespace {
 // A folder's entries as they were when the iteration began: removing entries
 // while going through them (remove_directories) leaves the rest to come.
 struct FolderListing {
-  n_entry *Entries = nullptr;
+  kabi_entry *Entries = nullptr;
   size_t Count = 0, Next = 0;
 
   ~FolderListing() { std::free(Entries); }
@@ -514,7 +514,7 @@ std::error_code detail::directory_iterator_increment(detail::DirIterState &It) {
   auto &Listing = *reinterpret_cast<FolderListing *>(It.IterationHandle);
   if (Listing.Next == Listing.Count)
     return directory_iterator_destruct(It);
-  const n_entry &Entry = Listing.Entries[Listing.Next++];
+  const kabi_entry &Entry = Listing.Entries[Listing.Next++];
   // The listing has what status needs: there is no other look at the entry.
   It.CurrentEntry.replace_filename(
       Entry.name, entryType(Entry),
@@ -537,25 +537,25 @@ std::error_code openFile(const Twine &Name, int &ResultFD,
   // As elsewhere, appending opens the document that is there, or a new one.
   if (Flags & OF_Append)
     Disp = CD_OpenAlways;
-  int Existing = (Access & FA_Write) ? N_DOCUMENT_EDIT : N_DOCUMENT_READ;
-  n_handle H = -N_ERR_INVALID;
+  int Existing = (Access & FA_Write) ? KABI_DOCUMENT_EDIT : KABI_DOCUMENT_READ;
+  n_handle H = -KABI_ERR_INVALID;
   switch (Disp) {
   case CD_CreateAlways:
     // New content that takes the document's place when it is closed: until
     // then, everyone else reads the document as it was.
-    H = n_document_open(Path.data(), N_DOCUMENT_REPLACE);
+    H = n_document_open(Path.data(), KABI_DOCUMENT_REPLACE);
     break;
   case CD_CreateNew:
-    H = n_document_open(Path.data(), N_DOCUMENT_CREATE);
+    H = n_document_open(Path.data(), KABI_DOCUMENT_CREATE);
     break;
   case CD_OpenExisting:
     H = n_document_open(Path.data(), Existing);
     break;
   case CD_OpenAlways:
     H = n_document_open(Path.data(), Existing);
-    if (H == -N_ERR_NOT_FOUND)
-      H = n_document_open(Path.data(), N_DOCUMENT_CREATE);
-    if (H == -N_ERR_EXISTS) // made meanwhile
+    if (H == -KABI_ERR_NOT_FOUND)
+      H = n_document_open(Path.data(), KABI_DOCUMENT_CREATE);
+    if (H == -KABI_ERR_EXISTS) // made meanwhile
       H = n_document_open(Path.data(), Existing);
     break;
   }
@@ -605,7 +605,7 @@ Expected<file_t> openNativeFileForRead(const Twine &Name, OpenFlags Flags,
 }
 
 // The app's input, output and log: the streams its launcher named (struct
-// n_start, n_input and the others), or kInvalidFile for one it was not given.
+// kabi_start, n_input and the others), or kInvalidFile for one it was not given.
 static file_t standardStream(n_handle H) { return H >= 0 ? H : kInvalidFile; }
 file_t getStdinHandle() { return standardStream(n_input()); }
 file_t getStdoutHandle() { return standardStream(n_output()); }
@@ -619,17 +619,17 @@ static Expected<size_t> readMessages(file_t H, HandleState &State,
     return 0;
   while (State.MessageRead == State.Message.size()) {
     n_result Read = n_channel_receive(H, Buf.data(), Buf.size(),
-                                      N_CHANNEL_WAIT, nullptr);
+                                      KABI_CHANNEL_WAIT, nullptr);
     if (Read > 0)
       return Read;
-    if (Read == -N_ERR_CLOSED)
+    if (Read == -KABI_ERR_CLOSED)
       return 0;
-    if (Read == -N_ERR_TOO_LARGE) {
-      Read = n_channel_receive(H, nullptr, 0, N_CHANNEL_WAIT | N_CHANNEL_PEEK,
+    if (Read == -KABI_ERR_TOO_LARGE) {
+      Read = n_channel_receive(H, nullptr, 0, KABI_CHANNEL_WAIT | KABI_CHANNEL_PEEK,
                                nullptr);
       if (Read >= 0) {
         State.Message.resize(Read);
-        Read = n_channel_receive(H, State.Message.data(), Read, N_CHANNEL_WAIT,
+        Read = n_channel_receive(H, State.Message.data(), Read, KABI_CHANNEL_WAIT,
                                  nullptr);
       }
       if (Read >= 0) {
@@ -658,7 +658,7 @@ Expected<size_t> readNativeFile(file_t FD, MutableArrayRef<char> Buf) {
   if (!State)
     return errorCodeToError(make_error_code(errc::bad_file_descriptor));
   std::lock_guard<std::mutex> Guard(State->Lock);
-  if (State->Kind != N_KIND_DOCUMENT)
+  if (State->Kind != KABI_KIND_DOCUMENT)
     return readMessages(FD, *State, Buf);
   n_result Read =
       n_document_read_at(FD, State->Position, Buf.data(), Buf.size());
@@ -685,7 +685,7 @@ static std::error_code claim(int FD, LockKind Kind, bool Wait) {
   if (!State)
     return make_error_code(errc::bad_file_descriptor);
   n_result R = n_document_claim(
-      FD, Kind == LockKind::Shared ? N_CLAIM_SHARED : N_CLAIM_EXCLUSIVE, Wait);
+      FD, Kind == LockKind::Shared ? KABI_CLAIM_SHARED : KABI_CLAIM_EXCLUSIVE, Wait);
   if (R < 0)
     return nocturne::errorCode(R);
   std::lock_guard<std::mutex> Guard(State->Lock);
@@ -702,7 +702,7 @@ std::error_code tryLockFile(int FD, std::chrono::milliseconds Timeout,
       return EC;
     if (Timeout.count() == 0)
       break;
-    n_sleep_until(n_clock_after(N_NS_PER_MS));
+    n_sleep_until(n_clock_after(KABI_NS_PER_MS));
   } while (std::chrono::steady_clock::now() < End);
   return make_error_code(errc::no_lock_available);
 }
@@ -770,7 +770,7 @@ std::error_code real_path(const Twine &Path, SmallVectorImpl<char> &Dest,
     size_t End = std::min(Full.find('\\', Start), Full.size());
     char After = Full.data()[End]; // '\\', or the nul after Full
     Full.data()[End] = 0;
-    n_entry Entry;
+    kabi_entry Entry;
     n_result R = n_entry_info(Full.data(), &Entry);
     Full.data()[End] = After;
     if (R < 0) {
