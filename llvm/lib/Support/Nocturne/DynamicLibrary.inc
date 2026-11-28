@@ -29,6 +29,7 @@
 #include <cstring>
 #include <memory>
 #include <nocturne.h>
+#include <nocturne_language.h>
 #include <string>
 
 namespace {
@@ -58,52 +59,16 @@ void *nocturneLibraryHandle(const struct n_image *Image, const char *Provider) {
   return nocturneLibraries().back().get();
 }
 
-/// 呼んだスレッドの最後の読み込みが失敗した理由の文。
+/// 呼んだスレッドの最後の読み込みが失敗した理由の文：結び付けの失敗なら中核の
+/// ライブラリーの文（n_locale_link_failure）、ほかは結果の文。
 std::string nocturneLoadFailure(const char *File, n_result R) {
   std::string Text = std::string(File) + "：";
   struct n_link_failure F;
   if (n_image_failure(&F) < 0)
     return Text + n_result_text(R);
-  switch (F.reason) {
-  case N_LINK_PROVIDER:
-    Text += "要るプロバイダーが無い";
-    break;
-  case N_LINK_VERSION:
-    Text += "提供者の版が要求に合わない";
-    break;
-  case N_LINK_SYMBOL:
-    Text += "要るシンボルが無い";
-    break;
-  case N_LINK_CYCLE:
-    Text += "プロバイダーの依存に輪がある";
-    break;
-  case N_LINK_SINGLE:
-    Text += "プロセスに一つのプロバイダーの結び付けが合わない";
-    break;
-  case N_LINK_REPLACEMENT:
-    Text += "置き換えの項が置き換えられるエクスポートを指さない";
-    break;
-  case N_LINK_ABI:
-    Text += "nocturne.abi を要求できないイメージが要求した";
-    break;
-  case N_LINK_KIND:
-    Text += "イメージの種類が読み込みに合わないか、壊れている";
-    break;
-  case N_LINK_CONFLICT:
-    Text += "プログラムが提供するプロバイダーを、ほかのイメージも提供する";
-    break;
-  case N_LINK_RUNTIME:
-    Text += "プロセスのランタイムを二つ目として読み込もうとした";
-    break;
-  default:
-    Text += n_result_text(R);
-    break;
-  }
-  Text += std::string("（") + F.image + " の要求 " + F.provider + " " +
-          std::to_string(F.major) + "." + std::to_string(F.minor);
-  if (F.symbol[0])
-    Text += std::string(" の ") + F.symbol;
-  return Text + "）";
+  char Why[640];
+  n_locale_link_failure(Why, sizeof Why, &F);
+  return Text + Why;
 }
 
 /// 読むために開いた文書 File を、Provider の契約（Provider が null なら依存の
