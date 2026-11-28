@@ -24,9 +24,8 @@ Process::Pid Process::getProcessId() {
   return static_cast<Pid>(n_app_self());
 }
 
-// x86-64 の頁の大きさ（AMD64 APM Vol.2 の 5.1）。契約は頁の大きさを名指さず、Nocturne の予約と commit と
-// 保護は、この頁の倍数で働く。
-Expected<unsigned> Process::getPageSize() { return 4096; }
+// 予約、commit、保護の単位は契約の頁の大きさ（N_PAGE_BYTES）。
+Expected<unsigned> Process::getPageSize() { return N_PAGE_BYTES; }
 
 size_t Process::GetMallocUsage() {
   size_t Heap = 0, Used = 0;
