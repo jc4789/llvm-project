@@ -67,7 +67,7 @@ NOS::NameDefaults NOS::nameDefaults(StringRef Name) {
     D.Role = NOS_ROLE_DECLARATION;
   else if (Name == ".llvmbc" || Name == ".llvmcmd")
     D.Role = NOS_ROLE_BLOB;
-  else if (Name == ".stack_sizes")
+  else if (isNameOrChild(Name, ".stack_sizes"))
     D.Role = NOS_ROLE_STACK_SIZES;
   else if (isNameOrChild(Name, ".init_array")) {
     if (std::optional<unsigned> P = structorPriority(Name, ".init_array")) {

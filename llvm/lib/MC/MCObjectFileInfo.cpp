@@ -1332,11 +1332,21 @@ MCSection *
 MCObjectFileInfo::getStackSizesSection(const MCSection &TextSec) const {
   // .NOS：関数のセクションごとの STACK_SIZES のセクション。親は関数のセクション
   // で、リンカーは関数が残る時だけ記録を残す（common/nos.h の
-  // NOS_ROLE_STACK_SIZES）。
+  // NOS_ROLE_STACK_SIZES）。同じセクションのキーは名前、グループ、UniqueID
+  // で親を含まないので、名前に関数のセクションの名前を写す（.text.f は
+  // .stack_sizes.f）。
   if (Ctx->getObjectFileType() == MCContext::IsNOS) {
     const auto &NosSec = static_cast<const MCSectionNOS &>(TextSec);
+    StringRef TextName = NosSec.getName();
+    SmallString<64> Name(".stack_sizes");
+    if (TextName == ".text" || TextName.starts_with(".text.")) {
+      Name += TextName.drop_front(strlen(".text"));
+    } else {
+      Name.push_back('.');
+      Name += TextName;
+    }
     return Ctx->getNOSSection(
-        ".stack_sizes", NOS_ROLE_STACK_SIZES, 0, 0, NosSec.getGroup(),
+        Name, NOS_ROLE_STACK_SIZES, 0, 0, NosSec.getGroup(),
         NosSec.getUniqueID(),
         static_cast<const MCSymbolNOS *>(TextSec.getBeginSymbol()));
   }
