@@ -120,20 +120,7 @@ bool TableList::read(MutableArrayRef<TableRef> out) const {
 static TableRule fileTableRule(uint32_t type) {
   switch (type) {
   case NOS_FILE_STRINGS:
-  case NOS_FILE_ICON_DATA:
     return {true, 0, false, false};
-  case NOS_FILE_PROGRAM:
-    return {true, NOS_MIN_PROGRAM, false, true};
-  case NOS_FILE_PROGRAM_NAMES:
-    return {true, NOS_MIN_PROGRAM_NAME, false, false};
-  case NOS_FILE_OPENS:
-    return {true, NOS_MIN_OPENS, false, false};
-  case NOS_FILE_RUN:
-    return {true, NOS_MIN_RUN, true, true};
-  case NOS_FILE_ICONS:
-    return {true, NOS_MIN_ICON, false, false};
-  case NOS_FILE_ICON_FRAMES:
-    return {true, NOS_MIN_ICON_FRAME, false, false};
   case NOS_FILE_DRIVER_MANIFEST:
     return {true, NOS_MIN_DRIVER_MANIFEST, true, true};
   }
@@ -192,15 +179,16 @@ std::optional<SliceOpener::Opened> SliceOpener::open() const {
                  "スライスは一つ）");
     return std::nullopt;
   }
-  // コンテナのテーブル（プログラムの宣言とアイコン）は使わないが、読み込み側と
+  // コンテナのテーブル（装置プログラムのマニフェスト）は使わないが、読み込み側と
   // 同じ規則で確かめる。
   TableRef fileTables[NOS_FILE_DRIVER_MANIFEST + 1];
   if (!TableList{file, h.table_count, h.table_bytes, h.tables, fileTableRule,
                  fail}
            .read(fileTables))
     return std::nullopt;
-  if (fileTables[NOS_FILE_RUN].present && h.kind != NOS_KIND_PROGRAM) {
-    fail("RUN はプログラムだけが持つ");
+  if (fileTables[NOS_FILE_DRIVER_MANIFEST].present &&
+      h.kind != NOS_KIND_PROGRAM) {
+    fail("装置プログラムのマニフェストはプログラムだけが持つ");
     return std::nullopt;
   }
   for (uint32_t i = 0; i < h.slice_count; i++) {

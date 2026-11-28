@@ -18,7 +18,7 @@
 //   と DWARF のテーブル（.debug_<部分>）をセクションとして見せる。シンボルは関数名
 //   （NAMES）、エクスポート、インポート。リロケーションはベースリロケーション（ADD64）と
 //   インポートで、オフセットはベース 0 のアドレス。
-// - NOSFatImage：スライスが一つでないイメージ（nos fat の出力、RUN を持つプログラム）。
+// - NOSFatImage：スライスが一つでないイメージ（nos fat の出力）。
 // - NOSArchive：アーカイブ（メンバーは完全な .NOS のオブジェクトか、ツール用のデータ）。
 //
 // 開く時に、範囲、オーバーフロー、拡張の規則（docs/nos.md の 3 章）、使う値の形（番号の
@@ -328,7 +328,7 @@ private:
   SmallVector<uint64_t, 0> ExportBytes;
 };
 
-/// スライスが一つでないイメージ（nos fat の出力と、スライスを持たない RUN のプログラム）。
+/// スライスが一つでないイメージ（nos fat の出力）。
 class LLVM_ABI NOSFatImage : public Binary {
 public:
   static Expected<std::unique_ptr<NOSFatImage>> create(MemoryBufferRef Buffer);

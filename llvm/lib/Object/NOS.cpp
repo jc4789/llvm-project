@@ -36,7 +36,8 @@ Error nos::readTableList(ArrayRef<uint8_t> Base, uint64_t List, uint32_t Count,
       return createError("テーブルが範囲の外");
     bool IsDwarf = !Dwarf.empty() && T.type > NOS_IMAGE_DWARF &&
                    T.type - NOS_IMAGE_DWARF < Dwarf.size();
-    bool Known = (T.type >= 1 && T.type < Rules.size()) || IsDwarf;
+    bool Known = (T.type >= 1 && T.type < Rules.size() && !Rules[T.type].Unused) ||
+                 IsDwarf;
     if (!Known || (T.flags & 0xFFFCu)) {
       if (T.flags & NOS_TABLE_CRITICAL)
         return createError("知らない CRITICAL のテーブル（種類 " +
@@ -88,15 +89,17 @@ Error nos::checkFeatures(ArrayRef<uint8_t> Slice, uint64_t At, uint32_t Count) {
 static const TableRule FileRules[] = {
     {},
     /* NOS_FILE_STRINGS */ {0, false, false, false},
-    /* NOS_FILE_PROGRAM */ {NOS_MIN_PROGRAM, false, false, true},
-    /* NOS_FILE_PROGRAM_NAMES */ {NOS_MIN_PROGRAM_NAME, false, false, false},
-    /* NOS_FILE_OPENS */ {NOS_MIN_OPENS, false, false, false},
-    /* NOS_FILE_RUN */ {NOS_MIN_RUN, true, false, true},
-    /* NOS_FILE_ICONS */ {NOS_MIN_ICON, false, false, false},
-    /* NOS_FILE_ICON_FRAMES */ {NOS_MIN_ICON_FRAME, false, false, false},
-    /* NOS_FILE_ICON_DATA */ {0, false, false, false},
+    /* 2〜8 は空き */
+    {0, false, false, false, true},
+    {0, false, false, false, true},
+    {0, false, false, false, true},
+    {0, false, false, false, true},
+    {0, false, false, false, true},
+    {0, false, false, false, true},
+    {0, false, false, false, true},
+    /* NOS_FILE_DRIVER_MANIFEST */ {NOS_MIN_DRIVER_MANIFEST, true, false, true},
 };
-static_assert(std::size(FileRules) == NOS_FILE_ICON_DATA + 1,
+static_assert(std::size(FileRules) == NOS_FILE_DRIVER_MANIFEST + 1,
               "コンテナのテーブルの決まり");
 
 Expected<NOSFile> NOSFile::create(MemoryBufferRef Buffer) {
@@ -142,12 +145,10 @@ Expected<NOSFile> NOSFile::create(MemoryBufferRef Buffer) {
   if (Error E = readTableList(Bytes, H.tables, H.table_count, H.table_bytes,
                               FileRules, Tables, {}))
     return std::move(E);
-  bool Run = Tables[NOS_FILE_RUN].Present;
-  if (Run && H.kind != NOS_KIND_PROGRAM)
-    return createError("RUN はプログラムだけが持つ");
-  if (!H.slice_count != Run)
-    return createError(Run ? "RUN を持つファイルはスライスを持たない"
-                           : "スライスがない");
+  if (Tables[NOS_FILE_DRIVER_MANIFEST].Present && H.kind != NOS_KIND_PROGRAM)
+    return createError("装置プログラムのマニフェストはプログラムだけが持つ");
+  if (!H.slice_count)
+    return createError("スライスがない");
   return File;
 }
 

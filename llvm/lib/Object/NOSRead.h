@@ -58,6 +58,7 @@ struct TableRule {
   bool Critical;     ///< CRITICAL であるべきか
   bool Detached;     ///< DETACHED であるべきか
   bool One;          ///< エントリーは一つだけ
+  bool Unused = false; ///< 空きの番号：知らない種類と同じに扱う
 };
 
 /// Base の中の List から、Count 個の Stride byte のテーブルの記述を読む。中身は
