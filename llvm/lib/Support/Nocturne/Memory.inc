@@ -194,9 +194,12 @@ std::error_code CodeRegion::install(ArrayRef<Segment> Segments) {
   }
   if (Parts.empty())
     return std::error_code();
-  // 表は添えない（JIT のコードは巻き戻しの記録を自分で登録する）。
+  // 表の無い入れ：どの表も bytes が 0。JIT のコードの巻き戻しの記録は、入れた後に実行の番地で __register_frame
+  // が登録する（docs/nocturne-native-abi.md の「巻き戻しの表と例外」）。
+  n_code_tables Tables{};
+  Tables.bytes = sizeof Tables;
   n_result R = n_code_install(n_code{Handle}, Parts.data(), Parts.size(),
-                              nullptr);
+                              &Tables);
   if (R < 0)
     return nocturne::errorCode(R);
   return std::error_code();
