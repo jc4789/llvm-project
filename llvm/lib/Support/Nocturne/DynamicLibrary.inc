@@ -26,10 +26,9 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "Nocturne.h"
 #include <cstring>
 #include <memory>
-#include <nocturne.h>
-#include <nocturne_language.h>
 #include <string>
 
 namespace {
@@ -37,7 +36,8 @@ namespace {
 /// 読み込んだライブラリーのハンドルが指す記録。イメージは外れないので、記録も
 /// プロセスの終わりまで残り、同じイメージとプロバイダーには同じ記録を返す。
 struct NocturneLibrary {
-  const struct kabi_image *Image;
+  /// イメージのベースの番地。イメージは外れないので、プロセスの間イメージを名指す。
+  size_t Base;
   /// 引くプロバイダー。空ならイメージの中を名前だけで引く。
   std::string Provider;
 };
@@ -48,14 +48,14 @@ std::vector<std::unique_ptr<NocturneLibrary>> &nocturneLibraries() {
   return Libraries;
 }
 
-void *nocturneLibraryHandle(const struct kabi_image *Image, const char *Provider) {
+void *nocturneLibraryHandle(size_t Base, StringRef Provider) {
   auto &G = getGlobals();
   SmartScopedLock<true> Lock(G.SymbolsMutex);
   for (auto &L : nocturneLibraries())
-    if (L->Image == Image && L->Provider == Provider)
+    if (L->Base == Base && L->Provider == Provider)
       return L.get();
-  nocturneLibraries().push_back(
-      std::make_unique<NocturneLibrary>(NocturneLibrary{Image, Provider}));
+  nocturneLibraries().push_back(std::make_unique<NocturneLibrary>(
+      NocturneLibrary{Base, Provider.str()}));
   return nocturneLibraries().back().get();
 }
 
@@ -63,35 +63,41 @@ void *nocturneLibraryHandle(const struct kabi_image *Image, const char *Provider
 /// ライブラリーの文（n_locale_link_failure）、ほかは結果の文。
 std::string nocturneLoadFailure(const char *File, n_result R) {
   std::string Text = std::string(File) + "：";
-  struct kabi_link_failure F;
+  struct n_link_failure F = {};
+  F.bytes = sizeof F;
   if (n_image_failure(&F) < 0)
-    return Text + n_result_text(R);
-  char Why[640];
-  n_locale_link_failure(Why, sizeof Why, &F);
-  return Text + Why;
+    return Text + sys::nocturne::resultText(R);
+  return Text + sys::nocturne::outText([&F](char *Why, size_t Capacity) {
+           return n_locale_link_failure(&F, Why, Capacity);
+         });
 }
 
 /// 読むために開いた文書 File を、Provider の契約（Provider が null なら依存の
 /// 読み込み）で読み込み、ハンドルを返す。読み込めなければ null。
 void *nocturneLoad(const char *File, const char *Provider, unsigned Major,
                    unsigned Minor, std::string *Err) {
-  n_handle Document = n_document_open(File, KABI_DOCUMENT_READ);
-  if (Document < 0) {
+  n_document Document;
+  n_result R = n_document_open(File, std::strlen(File), N_DOCUMENT_ACCESS_READ,
+                               &Document);
+  if (R < 0) {
     if (Err)
-      *Err = std::string(File) + "：" + n_result_text(Document);
+      *Err = std::string(File) + "：" + sys::nocturne::resultText(R);
     return nullptr;
   }
-  const struct kabi_image *Image = nullptr;
-  n_result R = Provider ? n_image_load(Document, -1, Provider, Major, Minor,
-                                       &Image)
-                        : n_image_load_dependency(Document, -1, &Image);
-  n_handle_close(Document);
+  // 要求はプロセスの表で結ぶ。
+  const n_handle ProcessTable{-1};
+  struct n_image Image = {};
+  Image.bytes = sizeof Image;
+  R = Provider ? n_image_load(Document, ProcessTable, Provider,
+                              std::strlen(Provider), Major, Minor, &Image)
+               : n_image_load_dependency(Document, ProcessTable, &Image);
+  n_handle_close(n_handle{Document.handle});
   if (R < 0) {
     if (Err)
       *Err = nocturneLoadFailure(File, R);
     return nullptr;
   }
-  return nocturneLibraryHandle(Image, Provider ? Provider : "");
+  return nocturneLibraryHandle(Image.base, Provider ? Provider : "");
 }
 
 // compiler-rt の builtins：どのイメージにも静的に結ぶ（sekkei.md の 2.7）ので、
@@ -167,9 +173,10 @@ void *DynamicLibrary::HandleSet::DLSym(void *Handle, const char *Symbol) {
     return DoSearch(Symbol);
   }
   auto *L = static_cast<NocturneLibrary *>(Handle);
-  return n_image_symbol(L->Image, L->Provider.empty() ? nullptr
-                                                      : L->Provider.c_str(),
-                        Symbol);
+  n_result Address =
+      n_image_symbol(L->Base, L->Provider.data(), L->Provider.size(), Symbol,
+                     std::strlen(Symbol));
+  return Address < 0 ? nullptr : reinterpret_cast<void *>(Address);
 }
 
 DynamicLibrary DynamicLibrary::getPermanentLibrary(const char *FileName,
@@ -189,14 +196,16 @@ DynamicLibrary DynamicLibrary::getPermanentLibrary(const char *FileName,
 DynamicLibrary DynamicLibrary::getPermanentProvider(const char *Provider,
                                                     unsigned Major,
                                                     std::string *Err) {
-  const struct kabi_image *Image = n_image_for_provider(Provider, Major);
-  if (!Image) {
+  struct n_image Image = {};
+  Image.bytes = sizeof Image;
+  if (n_image_for_provider(Provider, std::strlen(Provider), Major, &Image) <
+      0) {
     if (Err)
       *Err = std::string("プロセスに、プロセスに一つのプロバイダー ") +
              Provider + " " + std::to_string(Major) + " の提供者が無い";
     return DynamicLibrary(&Invalid);
   }
-  void *Handle = nocturneLibraryHandle(Image, Provider);
+  void *Handle = nocturneLibraryHandle(Image.base, Provider);
   auto &G = getGlobals();
   SmartScopedLock<true> Lock(G.SymbolsMutex);
   G.OpenedHandles.AddLibrary(Handle, /*IsProcess*/ false, /*CanClose*/ false);

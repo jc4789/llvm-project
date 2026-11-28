@@ -32,7 +32,7 @@
 #  define NOMINMAX
 #  include <windows.h>
 #elif defined(__nocturne__)
-#  include <nocturne.h>
+#  include <nocturne/core.h>
 #else
 #  include <dirent.h>
 #  include <sys/stat.h>
@@ -51,7 +51,7 @@
 #endif
 
 #if defined(__nocturne__)
-// __copy_file reads and writes documents with the native API.
+// __copy_file は文書を契約の関数で読み書きする。
 #elif __has_include(<sys/sendfile.h>)
 #  include <sys/sendfile.h>
 #  define _LIBCPP_FILESYSTEM_USE_SENDFILE
@@ -110,13 +110,12 @@ path __canonical(path const& orig_p, error_code* ec) {
 
   path p = __do_absolute(orig_p, &cwd, ec);
 #if defined(__nocturne__)
-  // Without links, the complete path with "." and ".." resolved is canonical
-  // once the entry is there.
+  // リンクが無いので、"." と ".." を解いた完全なパスは、項があれば正規の形。
   string full;
-  kabi_entry e;
+  n_entry e;
   n_result r = detail::complete_path(p, full);
   if (r >= 0)
-    r = n_entry_info(full.c_str(), &e);
+    r = detail::entry_info(full, e);
   if (r < 0)
     return err.report(detail::native_error(r));
   return {full};
@@ -147,10 +146,10 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
 
   error_code m_ec1;
 #if defined(__nocturne__)
-  // No entry is a link, so the symlink options change nothing here.
+  // どの項もリンクではないので、リンクの選びはここで何も変えない。
   (void)sym_status;
   (void)sym_status2;
-  kabi_entry f_e, t_e;
+  n_entry f_e, t_e;
   const file_status f = detail::entry_status(from, f_e, &m_ec1);
   if (m_ec1)
     return err.report(m_ec1);
@@ -235,11 +234,10 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
 namespace detail {
 namespace {
 
-// A new document in the temporary folder. It goes when this does, unless
-// publish has given it another name.
+// 一時のフォルダーの新しい文書。publish が別の名前を与えていなければ、これと一緒に消える。
 struct TemporaryDocument {
   string name;
-  Document doc{-1};
+  Document doc;
 
   TemporaryDocument()                                    = default;
   TemporaryDocument(const TemporaryDocument&)            = delete;
@@ -247,35 +245,39 @@ struct TemporaryDocument {
   ~TemporaryDocument() {
     doc.close();
     if (!name.empty())
-      n_entry_remove(name.c_str());
+      n_entry_remove(name.data(), name.size());
   }
 
-  // Under a random name that no entry has. name is set only once the
-  // document is there, so this never removes another's.
+  // どの項も持たない乱数の名前で作る。name は文書ができてから置くので、ほかの者の文書を消さない。
   n_result create() {
     static const char digits[] = "0123456789abcdef";
-    n_result r                 = -KABI_ERR_EXISTS;
-    for (int tries = 0; tries < 100 && r == -KABI_ERR_EXISTS; ++tries) {
+    string folder;
+    n_result r = temp_folder(folder);
+    for (int tries = 0; r >= 0 && tries < 100; ++tries) {
       uint64_t number;
-      if ((r = n_random(&number, sizeof(number))) < 0)
+      if ((r = n_random(reinterpret_cast<uint8_t*>(&number), sizeof(number))) < 0)
         break;
       char leaf[] = "copy-0000000000000000";
       for (int i = 0; i < 16; ++i)
         leaf[5 + i] = digits[(number >> (4 * i)) & 15];
       string full;
-      if ((r = complete_path(path(n_temp_folder()) / leaf, full)) >= 0 &&
-          (r = doc.h = n_document_open(full.c_str(), KABI_DOCUMENT_CREATE)) >= 0)
+      if ((r = complete_path(path(folder) / leaf, full)) >= 0 && (r = doc.open(full, N_DOCUMENT_ACCESS_CREATE)) >= 0) {
         name = std::move(full);
+        break;
+      }
+      if (r != -N_ERR_EXISTS)
+        break;
+      r = 0;
     }
-    return r;
+    return r < 0 ? r : name.empty() ? -N_ERR_EXISTS : 0;
   }
 
-  // Saves what was written, then gives the document the name to. With
-  // replace, a document already there goes in the same commit.
-  n_result publish(const char* to, bool replace) {
+  // 書いたものを保存してから、文書に名前 to を与える。replace なら、そこにある文書は同じ保存で消える。
+  n_result publish(const string& to, bool replace) {
     n_result r = doc.close();
     if (r >= 0)
-      r = replace ? n_entry_replace(name.c_str(), to) : n_entry_move(name.c_str(), to);
+      r = replace ? n_entry_replace(name.data(), name.size(), to.data(), to.size())
+                  : n_entry_move(name.data(), name.size(), to.data(), to.size());
     if (r >= 0)
       name.clear();
     return r;
@@ -295,11 +297,12 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   if (r < 0)
     return err.report(detail::native_error(r));
 
-  detail::Document in(n_document_open(from_full.c_str(), KABI_DOCUMENT_READ));
-  if (in.h < 0)
-    return err.report(detail::native_error(in.h));
-  kabi_entry from_e;
-  if ((r = n_document_info(in.h, &from_e)) < 0)
+  detail::Document in;
+  if ((r = in.open(from_full, N_DOCUMENT_ACCESS_READ)) < 0)
+    return err.report(detail::native_error(r));
+  n_entry from_e = {};
+  from_e.bytes   = sizeof from_e;
+  if ((r = n_document_info(in.d, &from_e)) < 0)
     return err.report(detail::native_error(r));
 
   const bool skip_existing      = bool(copy_options::skip_existing & options);
@@ -307,7 +310,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   const bool overwrite_existing = bool(copy_options::overwrite_existing & options);
 
   error_code m_ec;
-  kabi_entry to_e;
+  n_entry to_e;
   file_status to_st = detail::entry_status(to, to_e, &m_ec);
   if (!status_known(to_st))
     return err.report(m_ec);
@@ -333,30 +336,29 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   if (!ShouldCopy)
     return false;
 
-  // The copy is made in a document of its own, which takes to's name only once
-  // it is saved whole: whatever fails before that leaves to as it was. (An
-  // KABI_DOCUMENT_REPLACE document cannot be given up: closing it saves it.)
+  // 写しは自分の文書に作り、全部を保存してから to の名前を取る：それより前の失敗は to を前のまま残す。
+  // （replace の形の文書はやめられない：閉じると保存する。）
   const size_t chunk = 1 << 20;
-  unique_ptr<char[]> buffer(new char[chunk]);
+  unique_ptr<uint8_t[]> buffer(new uint8_t[chunk]);
   detail::TemporaryDocument out;
   if ((r = out.create()) < 0)
     return err.report(detail::native_error(r));
   for (uint64_t offset = 0;;) {
-    n_result n = n_document_read_at(in.h, offset, buffer.get(), chunk);
+    n_result n = n_document_read_at(in.d, offset, buffer.get(), chunk);
     if (n < 0)
       return err.report(detail::native_error(n));
     if (n == 0)
       break;
-    n_result written = n_document_write_at(out.doc.h, offset, buffer.get(), static_cast<size_t>(n));
+    n_result written = n_document_write_at(out.doc.d, offset, buffer.get(), static_cast<size_t>(n));
     if (written < 0)
       return err.report(detail::native_error(written));
     if (written != n)
       return err.report(errc::io_error);
     offset += static_cast<uint64_t>(n);
   }
-  // A document at to is replaced only when it was there as to was looked at
-  // above: one made since is not overwritten unasked (KABI_ERR_EXISTS).
-  if ((r = out.publish(to_full.c_str(), to_exists)) < 0)
+  // to の文書は、上で to を見た時にあった時だけ置き換える：その後にできたものは頼まれずに上書きしない
+  // （N_ERR_EXISTS）。
+  if ((r = out.publish(to_full, to_exists)) < 0)
     return err.report(detail::native_error(r));
   return true;
 }
@@ -676,7 +678,7 @@ bool __create_directory(const path& p, error_code* ec) {
   ErrorHandler<bool> err("create_directory", ec, &p);
 
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, n_folder_create);
+  n_result r = detail::with_complete_path(p, [](const string& full) { return n_folder_create(full.data(), full.size()); });
   if (r >= 0)
     return true;
 
@@ -767,9 +769,9 @@ path __current_path(error_code* ec) {
   ErrorHandler<path> err("current_path", ec);
 
 #if defined(__nocturne__)
-  // The app's current folder, which holds the paths that are not complete.
+  // アプリの今のフォルダー。完全でないパスはその中。
   string full;
-  n_result r = detail::complete_path(".", full);
+  n_result r = detail::out_text([](char* text, size_t capacity) { return n_folder(text, capacity); }, full);
   if (r < 0)
     return err.report(detail::native_error(r));
   return {full};
@@ -820,7 +822,7 @@ path __current_path(error_code* ec) {
 void __current_path(const path& p, error_code* ec) {
   ErrorHandler<void> err("current_path", ec, &p);
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, n_folder_set);
+  n_result r = detail::with_complete_path(p, [](const string& full) { return n_folder_set(full.data(), full.size()); });
   if (r < 0)
     err.report(detail::native_error(r));
 #else
@@ -834,8 +836,8 @@ bool __equivalent(const path& p1, const path& p2, error_code* ec) {
 
   error_code ec1, ec2;
 #if defined(__nocturne__)
-  // An entry's id is the entry itself, however a path spells its names.
-  kabi_entry e1, e2;
+  // 項の id は、パスが名前をどう綴っても、その項そのもの。
+  n_entry e1, e2;
   auto s1 = detail::entry_status(p1, e1, &ec1);
   if (!exists(s1))
     return err.report(errc::not_supported);
@@ -862,7 +864,7 @@ uintmax_t __file_size(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  kabi_entry st;
+  n_entry st;
   file_status fst = detail::entry_status(p, st, &m_ec);
 #else
   StatT st;
@@ -887,7 +889,7 @@ uintmax_t __hard_link_count(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  // No entry is a link, so each has one name.
+  // どの項もリンクではなく、名前は一つ。
   __status(p, &m_ec);
   if (m_ec)
     return err.report(m_ec);
@@ -906,7 +908,7 @@ bool __fs_is_empty(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  kabi_entry pst;
+  n_entry pst;
   auto st = detail::entry_status(p, pst, &m_ec);
 #else
   StatT pst;
@@ -937,7 +939,7 @@ file_time_type __last_write_time(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  kabi_entry e;
+  n_entry e;
   detail::entry_status(p, e, &m_ec);
   if (m_ec)
     return err.report(m_ec);
@@ -959,9 +961,15 @@ void __last_write_time(const path& p, file_time_type new_time, error_code* ec) {
   ErrorHandler<void> err("last_write_time", ec, &p);
 
 #if defined(__nocturne__)
-  // An entry's time is the time it last changed; Nocturne has no call that sets it.
-  (void)new_time;
-  return err.report(errc::function_not_supported);
+  // 項の時刻は最後に変わった時刻で、壁時計の ns（1970 より前でない）で置く（n_entry_set_modified）。
+  TimeSpec ts;
+  if (!fs_time::convert_to_timespec(ts, new_time) || ts.tv_sec < 0 || ts.tv_sec > INT64_MAX / 1000000000 - 1)
+    return err.report(errc::value_too_large);
+  int64_t wall_ns = static_cast<int64_t>(ts.tv_sec) * 1000000000 + ts.tv_nsec;
+  n_result r      = detail::with_complete_path(
+      p, [&](const string& full) { return n_entry_set_modified(full.data(), full.size(), wall_ns); });
+  if (r < 0)
+    return err.report(detail::native_error(r));
 #elif defined(_LIBCPP_WIN32API)
   TimeSpec ts;
   if (!fs_time::convert_to_timespec(ts, new_time))
@@ -1094,9 +1102,9 @@ path __read_symlink(const path& p, error_code* ec) {
 bool __remove(const path& p, error_code* ec) {
   ErrorHandler<bool> err("remove", ec, &p);
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, n_entry_remove);
+  n_result r = detail::with_complete_path(p, [](const string& full) { return n_entry_remove(full.data(), full.size()); });
   if (r < 0) {
-    if (r != -KABI_ERR_NOT_FOUND)
+    if (r != -N_ERR_NOT_FOUND)
       err.report(detail::native_error(r));
     return false;
   }
@@ -1263,12 +1271,13 @@ uintmax_t __remove_all(const path& p, error_code* ec) {
 void __rename(const path& from, const path& to, error_code* ec) {
   ErrorHandler<void> err("rename", ec, &from, &to);
 #if defined(__nocturne__)
-  // A document may take the name of a document, which goes; any other entry
-  // already at to is KABI_ERR_EXISTS, a folder included.
+  // 文書は文書の名前を取れ、その文書は消える。to にあるほかの項は、フォルダーも、N_ERR_EXISTS。
   string from_full;
   n_result r = detail::complete_path(from, from_full);
   if (r >= 0)
-    r = detail::with_complete_path(to, [&](const char* to_full) { return n_entry_replace(from_full.c_str(), to_full); });
+    r = detail::with_complete_path(to, [&](const string& to_full) {
+      return n_entry_replace(from_full.data(), from_full.size(), to_full.data(), to_full.size());
+    });
   if (r < 0)
     err.report(detail::native_error(r));
 #else
@@ -1280,10 +1289,12 @@ void __rename(const path& from, const path& to, error_code* ec) {
 void __resize_file(const path& p, uintmax_t size, error_code* ec) {
   ErrorHandler<void> err("resize_file", ec, &p);
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, [&](const char* full) {
-    detail::Document doc(n_document_open(full, KABI_DOCUMENT_EDIT));
-    n_result resized = doc.h < 0 ? doc.h : n_document_set_size(doc.h, size);
-    n_result saved   = doc.close();
+  n_result r = detail::with_complete_path(p, [&](const string& full) {
+    detail::Document doc;
+    n_result resized = doc.open(full, N_DOCUMENT_ACCESS_EDIT);
+    if (resized >= 0)
+      resized = n_document_set_size(doc.d, size);
+    n_result saved = doc.close();
     return resized < 0 ? resized : saved;
   });
   if (r < 0)
@@ -1298,9 +1309,17 @@ space_info __space(const path& p, error_code* ec) {
   ErrorHandler<void> err("space", ec, &p);
   space_info si;
 #if defined(__nocturne__)
-  // Nocturne has no call that reports a volume's space.
-  err.report(errc::function_not_supported);
-  si.capacity = si.free = si.available = static_cast<uintmax_t>(-1);
+  // ボリュームは C: だけ（n_store_space）。
+  struct n_store_usage usage = {};
+  usage.bytes                = sizeof usage;
+  if (n_result r = n_store_space(&usage); r < 0) {
+    err.report(detail::native_error(r));
+    si.capacity = si.free = si.available = static_cast<uintmax_t>(-1);
+    return si;
+  }
+  si.capacity  = usage.total;
+  si.free      = usage.total - usage.used;
+  si.available = usage.available;
   return si;
 #else
   detail::StatVFS m_svfs = {};
@@ -1323,7 +1342,7 @@ space_info __space(const path& p, error_code* ec) {
 }
 
 #if defined(__nocturne__)
-// No entry is a link, so an entry's status and its own status are the same.
+// どの項もリンクではないので、項の状態とそれ自身の状態は同じ。
 file_status __status(const path& p, error_code* ec) { return detail::entry_status(p, ec); }
 
 file_status __symlink_status(const path& p, error_code* ec) { return detail::entry_status(p, ec); }
@@ -1337,8 +1356,11 @@ path __temp_directory_path(error_code* ec) {
   ErrorHandler<path> err("temp_directory_path", ec);
 
 #if defined(__nocturne__)
-  // The user's temporary folder, or C:\ for the system's identity.
-  path p(n_temp_folder());
+  // 利用者の一時のフォルダー。システムの身元には無く C:\。
+  string folder;
+  if (n_result r = detail::temp_folder(folder); r < 0)
+    return err.report(detail::native_error(r));
+  path p(folder);
 #elif defined(_LIBCPP_WIN32API)
   wchar_t buf[MAX_PATH];
   DWORD retval = GetTempPathW(MAX_PATH, buf);

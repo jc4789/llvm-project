@@ -7,9 +7,8 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// An app reads its environment with getenv. Its input, output and log are the
-// streams its launcher named (n_input, n_output, n_log), and the launcher says
-// which of them reach a terminal, which understands ANSI escape codes.
+// アプリは環境を getenv で読む。入力、出力、記録は起動元が名指した流れ（n_input、n_output、n_log）で、
+// どれが端末へつながるかは起動元が言う。端末は ANSI のエスケープの並びを読む。
 //
 //===----------------------------------------------------------------------===//
 
@@ -25,24 +24,27 @@ Process::Pid Process::getProcessId() {
   return static_cast<Pid>(n_app_self());
 }
 
-Expected<unsigned> Process::getPageSize() { return KABI_PAGE_SIZE; }
+// x86-64 の頁の大きさ（AMD64 APM Vol.2 の 5.1）。契約は頁の大きさを名指さず、Nocturne の予約と commit と
+// 保護は、この頁の倍数で働く。
+Expected<unsigned> Process::getPageSize() { return 4096; }
 
 size_t Process::GetMallocUsage() {
   size_t Heap = 0, Used = 0;
-  malloc_usage(&Heap, &Used);
+  n_heap_usage(&Heap, &Used);
   return Used;
 }
 
-// Nocturne does not tell an app the CPU time it has taken.
+// 系はアプリのスレッドが使った CPU の時間を一つの数で返し（n_app_cpu_ns）、利用者の時間とカーネルの時間を
+// 分けない。
 void Process::GetTimeUsage(TimePoint<> &elapsed,
                            std::chrono::nanoseconds &user_time,
                            std::chrono::nanoseconds &sys_time) {
   elapsed = std::chrono::system_clock::now();
-  user_time = std::chrono::nanoseconds::zero();
+  user_time = std::chrono::nanoseconds(n_app_cpu_ns());
   sys_time = std::chrono::nanoseconds::zero();
 }
 
-// Nocturne writes no core files.
+// 系はコアのファイルを書かない。
 void Process::PreventCoreFiles() { coreFilesPrevented = true; }
 
 std::optional<std::string> Process::GetEnv(StringRef Name) {
@@ -53,8 +55,7 @@ std::optional<std::string> Process::GetEnv(StringRef Name) {
   return std::string(Val);
 }
 
-// A stream the launcher left out is none: reading or writing it fails, and no
-// handle stands in for it.
+// 起動元が渡さなかった流れは無い：読み書きは失敗し、代わりのハンドルは無い。
 std::error_code Process::FixupStandardFileDescriptors() {
   return std::error_code();
 }
@@ -63,39 +64,62 @@ std::error_code Process::SafelyCloseFileDescriptor(int FD) {
   return nocturne::close(FD);
 }
 
+// 入力、出力、記録の流れのハンドルの番号。無ければ -1。
+static int standardStream(n_result (*Get)(n_handle *)) {
+  n_handle H;
+  return Get(&H) < 0 ? -1 : H.handle;
+}
+
 bool Process::StandardInIsUserInput() {
-  return FileDescriptorIsDisplayed(n_input());
+  return FileDescriptorIsDisplayed(standardStream(n_input));
 }
 
 bool Process::StandardOutIsDisplayed() {
-  return FileDescriptorIsDisplayed(n_output());
+  return FileDescriptorIsDisplayed(standardStream(n_output));
 }
 
 bool Process::StandardErrIsDisplayed() {
-  return FileDescriptorIsDisplayed(n_log());
+  return FileDescriptorIsDisplayed(standardStream(n_log));
 }
 
-bool Process::FileDescriptorIsDisplayed(int fd) { return n_terminal(fd); }
+bool Process::FileDescriptorIsDisplayed(int fd) {
+  return fd >= 0 && n_terminal(n_handle{fd});
+}
 
-// The terminal does not tell its size to the apps it runs.
-unsigned Process::StandardOutColumns() { return 0; }
+// 流れがつながる端末の今の升の列の数。端末でなければ 0。
+static unsigned terminalColumns(int fd) {
+  struct n_terminal_grid Grid = {};
+  if (fd < 0 || n_terminal_size(n_handle{fd}, &Grid) < 0)
+    return 0;
+  return Grid.columns;
+}
 
-unsigned Process::StandardErrColumns() { return 0; }
+unsigned Process::StandardOutColumns() {
+  return terminalColumns(standardStream(n_output));
+}
 
-bool Process::FileDescriptorHasColors(int fd) { return n_terminal(fd); }
+unsigned Process::StandardErrColumns() {
+  return terminalColumns(standardStream(n_log));
+}
+
+bool Process::FileDescriptorHasColors(int fd) {
+  return FileDescriptorIsDisplayed(fd);
+}
 
 bool Process::StandardOutHasColors() {
-  return FileDescriptorHasColors(n_output());
+  return FileDescriptorHasColors(standardStream(n_output));
 }
 
-bool Process::StandardErrHasColors() { return FileDescriptorHasColors(n_log()); }
+bool Process::StandardErrHasColors() {
+  return FileDescriptorHasColors(standardStream(n_log));
+}
 
 void Process::UseANSIEscapeCodes(bool /*enable*/) {
-  // The terminal always takes ANSI escape codes.
+  // 端末はいつも ANSI のエスケープの並びを読む。
 }
 
 bool Process::ColorNeedsFlush() {
-  // No, colors are escape codes in the output.
+  // 色は出力の中のエスケープの並び。
   return false;
 }
 
@@ -111,7 +135,7 @@ const char *Process::ResetColor() { return "\033[0m"; }
 
 unsigned llvm::sys::Process::GetRandomNumber() {
   unsigned Number = 0;
-  if (n_random(&Number, sizeof(Number)) < 0)
+  if (n_random(reinterpret_cast<uint8_t *>(&Number), sizeof(Number)) < 0)
     report_fatal_error("n_random failed");
   return Number;
 }

@@ -24,14 +24,14 @@ error_code directory_entry::__do_refresh() noexcept {
   __data_.__reset();
   error_code failure_ec;
 
-  kabi_entry e;
+  n_entry e;
   file_status st = detail::entry_status(__p_, e, &failure_ec);
   if (!status_known(st)) {
     __data_.__reset();
     return failure_ec;
   }
 
-  // No entry is a link, so each has one name.
+  // どの項もリンクではなく、名前は一つ。
   __data_.__cache_type_    = directory_entry::_RefreshNonSymlink;
   __data_.__type_          = st.type();
   __data_.__non_sym_perms_ = st.permissions();

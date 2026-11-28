@@ -7,10 +7,9 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// The Nocturne implementations of the Support library use Nocturne's native
-// interface (nocturne.h): typed handles, documents and folders named by
-// complete paths, message channels and apps. This header holds what several
-// of them share.
+// Support の Nocturne の実装は、中核の契約 nocturne.core（<nocturne/core.h>）の上にある：種類ごとのハンドル、
+// 完全なパスで名指す文書とフォルダー、メッセージのチャネル、アプリ。文の引数はアドレスと byte の数で渡し、
+// 文の結果（out text）は NUL で終わらない。この見出しは、幾つもの実装が使うものを持つ。
 //
 //===----------------------------------------------------------------------===//
 
@@ -22,7 +21,7 @@
 #include "llvm/ADT/Twine.h"
 #include "llvm/Support/FileSystem.h"
 #include <cstdint>
-#include <nocturne.h>
+#include <nocturne/core.h>
 #include <string>
 #include <system_error>
 
@@ -30,45 +29,69 @@ namespace llvm {
 namespace sys {
 namespace nocturne {
 
-/// A failed n_result is a negated KABI_ERR_* code, which is also the errno value
-/// for it, so the generic category names it and compares it with std::errc.
+/// 失敗した n_result は契約の結果コード（N_ERR_*）の負の値で、ISO C の errno の値はその数なので、generic の
+/// 分類が名指し、std::errc と比べられる。
 inline std::error_code errorCode(n_result R) {
   return std::error_code(static_cast<int>(-R), std::generic_category());
 }
 
-/// Sets *ErrMsg, when there is one, to Prefix and what EC says.
+/// ErrMsg があれば、Prefix と EC の文を書く。
 inline void setErrMsg(std::string *ErrMsg, const Twine &Prefix,
                       std::error_code EC) {
   if (ErrMsg)
     *ErrMsg = (Prefix + ": " + EC.message()).str();
 }
 
-/// Path as Nocturne takes it: complete ("C:\a\b", with "." and ".." resolved),
-/// taken inside this app's folder when it is not complete already. Result is
-/// followed by a nul that is not part of it.
+/// 文を書く関数（out text：容量まで書き、全部の byte の数を返す）の結果の全部。Get(char *, size_t) は
+/// n_result を返す。失敗なら空で、R に結果を書く。
+template <typename GetText>
+std::string outText(GetText Get, n_result *R = nullptr) {
+  std::string Text(256, '\0');
+  for (;;) {
+    n_result Length = Get(Text.data(), Text.size());
+    if (R)
+      *R = Length < 0 ? Length : 0;
+    if (Length < 0)
+      return std::string();
+    if (static_cast<size_t>(Length) <= Text.size()) {
+      Text.resize(Length);
+      return Text;
+    }
+    Text.resize(Length);
+  }
+}
+
+/// 結果コードの文。
+inline std::string resultText(n_result R) {
+  return outText([R](char *Text, size_t Capacity) {
+    return n_result_text(R, Text, Capacity);
+  });
+}
+
+/// Nocturne が受け取る形のパス：完全なパス（"C:\a\b"。"." と ".." を解く）で、完全でなければこのアプリの今の
+/// フォルダーの中で取る。Result は NUL を持たない。
 std::error_code completePath(const Twine &Path, SmallVectorImpl<char> &Result);
 
-/// The complete path of the program Name names, as find_program finds it: a
-/// bare name in the system's folder, then in each app's folder under Programs;
-/// any other name completed. Empty when there is none.
+/// Name が名指すプログラムの完全なパス（n_find_program）。無ければ空。
 std::string findProgram(StringRef Name);
 
-/// A document has no shared cursor, so fs keeps where each handle reads and
-/// writes next: from the start of a document fs opened, and at the end of one
-/// it opened to append to. A document the app was given (its input or output)
-/// is read from its start and written at its end, as another app reads that
-/// output after it. A channel carries the bytes in order, as messages.
+/// fs のハンドル（fs::file_t）を、契約の種類ごとのハンドルとして渡す。
+inline n_handle handle(fs::file_t H) { return n_handle{H}; }
+inline n_document document(fs::file_t H) { return n_document{H}; }
+inline n_channel channel(fs::file_t H) { return n_channel{H}; }
+
+/// 文書には共有のカーソルが無いので、fs がハンドルごとに次に読み書きする所を持つ：fs が開いた文書は頭から、
+/// 足すために開いた文書は終わりに。アプリが渡された文書（入力か出力）は頭から読み、終わりに書く（その出力を
+/// 後で別のアプリが読む）。チャネルはバイトを順に、メッセージとして運ぶ。
 ///
-/// Reading is fs::readNativeFile. write writes all of Data where H writes.
+/// 読みは fs::readNativeFile。write は Data の全部を H の書く所に書く。
 std::error_code write(fs::file_t H, StringRef Data);
 
-/// Where H reads and writes next in a document, or -1 when H has no such
-/// place: it appends, or it is a channel.
+/// H が文書で次に読み書きする所。足す形の文書とチャネルは -1。
 int64_t position(fs::file_t H);
 std::error_code setPosition(fs::file_t H, uint64_t Position);
 
-/// Closes H, which saves a document it replaces, and forgets what fs kept
-/// for it.
+/// H を閉じ（置き換える形の文書は保存する）、fs が H について持つものを忘れる。
 std::error_code close(fs::file_t H);
 
 } // namespace nocturne

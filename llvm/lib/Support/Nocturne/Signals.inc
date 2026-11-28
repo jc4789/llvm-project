@@ -7,12 +7,10 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Nocturne has no signals. An app that faults ends, and the system reports
-// where; one that is stopped (Ctrl+C in a terminal) just ends. Neither runs
-// code of the app's, but neither leaves half of an output either: a document
-// an app replaces (fs::CD_CreateAlways) keeps its old content until the new one
-// is saved whole. What LLVM removes when it gives up (RunInterruptHandlers, as
-// report_fatal_error does) it removes here.
+// Nocturne にシグナルは無い。fault を起こしたアプリは終わり、系がその場所を報告する。止められたアプリ（端末の
+// Ctrl+C）はただ終わる。どちらもアプリのコードを走らせないが、出力を半分だけ残すこともない：アプリが置き換える
+// 文書（fs::CD_CreateAlways）は、新しい中身が全部保存されるまで古い中身を保つ。LLVM が諦める時に消すもの
+// （report_fatal_error が呼ぶ RunInterruptHandlers）は、ここで消す。
 //
 //===----------------------------------------------------------------------===//
 
@@ -32,15 +30,14 @@ static StringRef Argv0;
 static std::atomic<void (*)()> OneShotPipeSignalFunction = nullptr;
 
 namespace {
-// The documents RemoveFileOnSignal named, by complete path: the app's folder
-// may change before they are removed.
+// RemoveFileOnSignal が名指した文書の完全なパス：消す前にアプリの今のフォルダーが変わりうる。
 struct FilesToRemove {
   std::mutex Lock;
   std::vector<std::string> Paths;
 };
 } // namespace
 
-// Never destroyed: report_fatal_error may run while the app exits.
+// 壊さない：アプリが終わる途中で report_fatal_error が走りうる。
 static FilesToRemove &filesToRemove() {
   static FilesToRemove *Files = new FilesToRemove();
   return *Files;
@@ -50,11 +47,12 @@ static void removeFilesToRemove() {
   FilesToRemove &Files = filesToRemove();
   std::lock_guard<std::mutex> Guard(Files.Lock);
   for (const std::string &Path : Files.Paths) {
-    // Only a document: never a folder that took its name since.
-    struct kabi_entry Entry;
-    if (n_entry_info(Path.c_str(), &Entry) >= 0 &&
-        Entry.kind == KABI_KIND_DOCUMENT)
-      n_entry_remove(Path.c_str());
+    // 文書だけ：その後にその名前を取ったフォルダーは消さない。
+    struct n_entry Entry = {};
+    Entry.bytes = sizeof Entry;
+    if (n_entry_info(Path.data(), Path.size(), &Entry) >= 0 &&
+        Entry.kind == N_KIND_DOCUMENT)
+      n_entry_remove(Path.data(), Path.size());
   }
 }
 
@@ -74,7 +72,7 @@ void sys::CleanupOnSignal(uintptr_t Context) {
 
 void sys::RunInterruptHandlers() { removeFilesToRemove(); }
 
-// There is no interrupt or information request for an app to answer.
+// アプリが答える割り込みも情報の求めも無い。
 void llvm::sys::SetInterruptFunction(void (*IF)()) {}
 
 void llvm::sys::SetInfoSignalFunction(void (*Handler)()) {}
@@ -85,7 +83,7 @@ void llvm::sys::SetOneShotPipeSignalFunction(void (*Handler)()) {
 
 void llvm::sys::DefaultOneShotPipeSignalHandler() { exit(EX_IOERR); }
 
-// A write found that no one reads the channel any more.
+// 書き込みが、チャネルをもう誰も読まないと知った。
 void llvm::sys::CallOneShotPipeSignalHandler() {
   if (auto Handler = OneShotPipeSignalFunction.exchange(nullptr))
     Handler();
@@ -111,7 +109,8 @@ void llvm::sys::AddSignalHandler(sys::SignalHandlerCallback FnPtr, void *Cookie,
   insertSignalHandler(FnPtr, Cookie);
 }
 
-// A program is one image, linked where it runs: an address is its own offset.
+// 番地を含むイメージ（n_image_for_address）とその中の差。プログラムのイメージのほかは、どの文書のイメージか
+// を系が言わないので、名前の分からない番地は報告の外にする。
 static bool findModulesAndOffsets(void **StackTrace, int Depth,
                                   const char **Modules, intptr_t *Offsets,
                                   const char *MainExecutableName,
@@ -120,8 +119,16 @@ static bool findModulesAndOffsets(void **StackTrace, int Depth,
     return false;
   const char *Module = StrPool.save(MainExecutableName).data();
   for (int I = 0; I < Depth; ++I) {
+    Modules[I] = nullptr;
+    Offsets[I] = 0;
+    struct n_image Image = {};
+    Image.bytes = sizeof Image;
+    size_t Address = reinterpret_cast<size_t>(StackTrace[I]);
+    if (n_image_for_address(Address, &Image) < 0 ||
+        !(Image.flags & N_IMAGE_FLAGS_PROGRAM))
+      continue;
     Modules[I] = Module;
-    Offsets[I] = reinterpret_cast<intptr_t>(StackTrace[I]);
+    Offsets[I] = static_cast<intptr_t>(Address - Image.base);
   }
   return true;
 }
@@ -131,7 +138,7 @@ static bool printMarkupContext(raw_ostream &OS,
   return false;
 }
 
-// Nocturne does not yet give an app the frames of its stack.
+// 系はまだアプリにスタックの枠を渡さない。
 void llvm::sys::PrintStackTrace(raw_ostream &OS, int Depth) {}
 
 static void PrintStackTraceSignalHandler(void *) {

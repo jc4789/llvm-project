@@ -109,7 +109,7 @@ extern char __eh_frame_hdr_end;
 // 中核のライブラリーのイメージの一覧（n_image_for_address）が引く。libunwind は
 // C++ のランタイム（cxx.NLIB）の中にプロセスで一つあり、プロセスの全部の
 // イメージの表を引くので、例外はイメージをまたいで伝わる。
-#include <nocturne.h>
+#include <nocturne/core/image.h>
 
 #elif defined(_LIBUNWIND_ARM_EHABI) && defined(_LIBUNWIND_IS_BAREMETAL)
 
@@ -547,14 +547,15 @@ inline bool LocalAddressSpace::findUnwindSections(
   // 待たずに引ける。どのイメージにも無い番地（動的に作ったコード）と、表を
   // 持たないイメージ（エントリーイメージ、表を持たない C のイメージ）は、
   // __register_frame で足した FDE から引く。
-  const struct kabi_image *image =
-      n_image_for_address(reinterpret_cast<const void *>(targetAddr));
-  if (image && image->unwind.bytes) {
-    info.dso_base = image->base;
-    info.dwarf_section = image->unwind.address;
-    info.dwarf_section_length = image->unwind.bytes;
-    info.dwarf_index_section = image->unwind_index.address;
-    info.dwarf_index_section_length = image->unwind_index.bytes;
+  struct n_image image = {};
+  image.bytes = sizeof image;
+  if (n_image_for_address(static_cast<size_t>(targetAddr), &image) >= 0 &&
+      image.unwind.bytes) {
+    info.dso_base = image.base;
+    info.dwarf_section = image.unwind.address;
+    info.dwarf_section_length = image.unwind.bytes;
+    info.dwarf_index_section = image.unwind_index.address;
+    info.dwarf_index_section_length = image.unwind_index.bytes;
     return true;
   }
 #elif defined(_LIBUNWIND_SUPPORT_DWARF_UNWIND) && defined(_LIBUNWIND_IS_BAREMETAL)

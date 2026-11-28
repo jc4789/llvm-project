@@ -96,16 +96,17 @@ public:
     }
 
 #if defined(__nocturne__)
-    // Closing a document opened with CD_CreateAlways would save what was
-    // written in FinalPath's place even after a failed write. n_document_save
-    // puts the content there whole once it is all saved, and a failure
-    // leaves the document there as it was. Entries have no permissions.
+    // CD_CreateAlways で開いた文書を閉じると、書き込みが失敗しても書いたものが
+    // FinalPath の代わりに保存される。n_document_save は全部を保存してから中身を
+    // そこに置き、失敗では文書を前のまま残す。項は権利を持たない。
     (void)Mode;
     sys::sandbox::violationIfEnabled();
     SmallString<256> Full;
     if (std::error_code EC = sys::nocturne::completePath(FinalPath, Full))
       return errorCodeToError(EC);
-    n_result R = n_document_save(Full.data(), Buffer.base(), BufferSize);
+    n_result R = n_document_save(Full.data(), Full.size(),
+                                 static_cast<const uint8_t *>(Buffer.base()),
+                                 BufferSize);
     if (R < 0)
       return errorCodeToError(sys::nocturne::errorCode(R));
     return Error::success();

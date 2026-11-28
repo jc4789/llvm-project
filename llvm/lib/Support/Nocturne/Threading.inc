@@ -7,18 +7,18 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Threads are Nocturne's native tasks: they share the process and are named by
-// the id thread_create gives them. The scheduler places them on its CPUs;
-// threads have no names, priorities or affinity to set.
+// スレッドは Nocturne のスレッド（n_thread_create）で、プロセスを分け合い、n_thread_create が返す番号で
+// 名指す。CPU への置き方はスケジューラーが決め、アプリが CPU を選ぶことは無い。
 //
 //===----------------------------------------------------------------------===//
 
 #include "llvm/ADT/BitVector.h"
+#include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/thread.h"
-#include <nocturne.h>
+#include "Nocturne.h"
 
 namespace llvm {
 
@@ -26,51 +26,62 @@ thread::native_handle_type
 llvm_execute_on_thread_impl(thread::start_routine_type ThreadFunc, void *Arg,
                             std::optional<unsigned> StackSizeInBytes) {
   n_result Thread =
-      thread_create_sized(ThreadFunc, Arg, StackSizeInBytes.value_or(0));
+      n_thread_create(ThreadFunc, Arg, StackSizeInBytes.value_or(0));
   if (Thread < 0)
-    report_fatal_error("thread_create failed: " + Twine(n_result_text(Thread)));
+    report_fatal_error("n_thread_create failed: " +
+                       Twine(sys::nocturne::resultText(Thread)));
   return static_cast<thread::native_handle_type>(Thread);
 }
 
 void llvm_thread_join_impl(thread::native_handle_type Thread) {
-  n_result R = thread_join(Thread);
+  n_result R = n_thread_join(Thread);
   if (R < 0)
-    report_fatal_error("thread_join failed: " + Twine(n_result_text(R)));
+    report_fatal_error("n_thread_join failed: " +
+                       Twine(sys::nocturne::resultText(R)));
 }
 
 void llvm_thread_detach_impl(thread::native_handle_type Thread) {
-  n_result R = thread_detach(Thread);
+  n_result R = n_thread_detach(Thread);
   if (R < 0)
-    report_fatal_error("thread_detach failed: " + Twine(n_result_text(R)));
+    report_fatal_error("n_thread_detach failed: " +
+                       Twine(sys::nocturne::resultText(R)));
 }
 
 thread::id llvm_thread_get_id_impl(thread::native_handle_type Thread) {
   return Thread;
 }
 
-thread::id llvm_thread_get_current_id_impl() { return thread_id(); }
+thread::id llvm_thread_get_current_id_impl() { return n_thread_id(); }
 
 } // namespace llvm
 
-uint64_t llvm::get_threadid() { return static_cast<uint64_t>(thread_id()); }
+uint64_t llvm::get_threadid() { return n_thread_id(); }
 
-uint32_t llvm::get_max_thread_name_length() { return 0; }
+// 系は 31 byte を越える名前を UTF-8 の並びを割らない所で切る（n_thread_name）。
+uint32_t llvm::get_max_thread_name_length() { return 31; }
 
-void llvm::set_thread_name(const Twine &Name) {}
+void llvm::set_thread_name(const Twine &Name) {
+  SmallString<64> Storage;
+  StringRef NameStr = Name.toStringRef(Storage);
+  n_thread_name(NameStr.data(), NameStr.size());
+}
 
+// 系はスレッドの名前を読み返す口を持たない。
 void llvm::get_thread_name(SmallVectorImpl<char> &Name) { Name.clear(); }
 
+// 公平の級の重みの尺度は契約に無いので、優先度を重みに写せない。
 llvm::SetThreadPriorityResult
 llvm::set_thread_priority(ThreadPriority Priority) {
   return SetThreadPriorityResult::FAILURE;
 }
 
-// The CPUs the scheduler runs threads on.
+// スケジューラーがスレッドを走らせる CPU。
 static int computeHostNumHardwareThreads() {
-  struct kabi_cpuinfo Info = {};
-  if (cpu_info(&Info) < 0 || Info.scheduler_cpus == 0)
+  struct n_processors Info = {};
+  Info.bytes = sizeof Info;
+  if (n_cpu_info(&Info) < 0 || Info.scheduler == 0)
     return 1;
-  return static_cast<int>(Info.scheduler_cpus);
+  return static_cast<int>(Info.scheduler);
 }
 
 void llvm::ThreadPoolStrategy::apply_thread_strategy(
@@ -80,5 +91,5 @@ llvm::BitVector llvm::get_thread_affinity_mask() { return {}; }
 
 unsigned llvm::get_cpus() { return 1; }
 
-// Nocturne does not tell cores from hardware threads.
+// 系は core とハードウェアのスレッドを分けて言わない。
 int llvm::get_physical_cores() { return computeHostNumHardwareThreads(); }

@@ -23,8 +23,8 @@
 #  define NOMINMAX
 #  include <windows.h>
 #elif defined(__nocturne__)
-#  include <nocturne.h>
-#  include <stdlib.h> // free
+#  include <nocturne/core/document.h>
+#  include <vector>
 #else
 #  include <dirent.h> // for DIR & friends
 #endif
@@ -110,45 +110,43 @@ public:
   directory_entry __entry_;
 };
 #elif defined(__nocturne__)
-// The folder's entries are taken all at once when the stream opens, each with
-// its kind, size and time, so the folder changing meanwhile (remove_all
-// removing them, say) does not disturb the iteration.
+// フォルダーの項は、流れを開いた時に種類、大きさ、時刻と一緒に全部取る。だから、その間にフォルダーが変わっても
+// （remove_all が消すなど）走査は乱れない。
 class __dir_stream {
 public:
   __dir_stream()                               = delete;
   __dir_stream& operator=(const __dir_stream&) = delete;
 
   __dir_stream(__dir_stream&& other) noexcept
-      : __entries_(other.__entries_),
-        __count_(other.__count_),
+      : __entries_(std::move(other.__entries_)),
         __next_(other.__next_),
+        __open_(other.__open_),
         __root_(std::move(other.__root_)),
         __entry_(std::move(other.__entry_)) {
-    other.__entries_ = nullptr;
+    other.__open_ = false;
   }
 
   __dir_stream(const path& root, directory_options opts, error_code& ec) : __root_(root) {
-    n_result r = detail::with_complete_path(root, [&](const char* full) { return n_folder_entries(full, &__entries_); });
+    n_result r = detail::with_complete_path(root, [&](const string& full) { return list(full); });
     if (r < 0) {
-      __entries_ = nullptr;
-      ec         = detail::native_error(r);
+      ec = detail::native_error(r);
       if (bool(opts & directory_options::skip_permission_denied) && ec == errc::permission_denied)
         ec.clear();
       return;
     }
-    __count_ = static_cast<size_t>(r);
+    __open_ = true;
     advance(ec);
   }
 
   ~__dir_stream() noexcept { close(); }
 
-  bool good() const noexcept { return __entries_ != nullptr; }
+  bool good() const noexcept { return __open_; }
 
   bool advance(error_code&) {
-    if (__entries_ && __next_ < __count_) {
-      const kabi_entry& e = __entries_[__next_++];
+    if (__open_ && __next_ < __entries_.size()) {
+      const n_entry& e = __entries_[__next_++];
       __entry_.__assign_iter_entry(
-          __root_ / e.name,
+          __root_ / detail::entry_name(e),
           directory_entry::__create_iter_cached_result(
               detail::get_file_type(e), detail::get_file_size(e), detail::get_file_perm(e), detail::get_write_time(e)));
       return true;
@@ -158,14 +156,32 @@ public:
   }
 
 private:
-  void close() noexcept {
-    free(__entries_);
-    __entries_ = nullptr;
+  // 完全なパスのフォルダーの全部の項。数を聞いてから場所を用意し、その間に増えていれば取り直す。
+  n_result list(const string& full) {
+    size_t capacity = 0;
+    for (;;) {
+      __entries_.assign(capacity, n_entry{});
+      n_result count =
+          n_folder_list(full.data(), full.size(), __entries_.data(), capacity, sizeof(n_entry), 0);
+      if (count < 0)
+        return count;
+      if (static_cast<size_t>(count) <= capacity) {
+        __entries_.resize(static_cast<size_t>(count));
+        return count;
+      }
+      capacity = static_cast<size_t>(count);
+    }
   }
 
-  kabi_entry* __entries_ = nullptr;
-  size_t __count_     = 0;
-  size_t __next_      = 0;
+  void close() noexcept {
+    __entries_.clear();
+    __entries_.shrink_to_fit();
+    __open_ = false;
+  }
+
+  vector<n_entry> __entries_;
+  size_t __next_ = 0;
+  bool __open_   = false;
 
 public:
   path __root_;

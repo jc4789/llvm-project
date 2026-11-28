@@ -40,8 +40,8 @@ const char EnvPathSeparator = ';';
 typedef unsigned long procid_t; // Must match the type of DWORD on Windows.
 typedef void *process_t;        // Must match the type of HANDLE on Windows.
 #elif defined(__nocturne__)
-using procid_t = int64_t;  // The app's identifier (n_app_id), never reused.
-using process_t = int32_t; // The n_handle n_app_launch gave for the app.
+using procid_t = int64_t;  // アプリの識別子（n_app_id）。使い回さない。
+using process_t = int32_t; // n_app_launch が返したアプリのハンドル（n_app の番号）。
 #else
 using procid_t = ::pid_t;
 using process_t = procid_t;

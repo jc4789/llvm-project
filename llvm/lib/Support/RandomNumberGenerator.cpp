@@ -81,7 +81,7 @@ std::error_code llvm::getRandomBytes(void *Buffer, size_t Size) {
   }
   return std::error_code(GetLastError(), std::system_category());
 #elif defined(__nocturne__)
-  n_result R = n_random(Buffer, Size);
+  n_result R = n_random(static_cast<uint8_t *>(Buffer), Size);
   return R < 0 ? sys::nocturne::errorCode(R) : std::error_code();
 #else
   int Fd = open("/dev/urandom", O_RDONLY);

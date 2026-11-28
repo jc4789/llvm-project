@@ -18,7 +18,20 @@
 #include <functional>
 
 #if defined(__nocturne__)
-#include <nocturne.h>
+#include <algorithm>
+#include <nocturne/core/thread.h>
+#include <string>
+
+// TLS のディスクリプターの解決の関数（中核のライブラリーの予約の名前。契約 nocturne.c）。番地だけを使う。
+extern "C" void __nos_tls_resolve();
+
+// 結果コードの文。
+static std::string nocturneResultText(n_result R) {
+  char Text[128];
+  n_result Length = n_result_text(R, Text, sizeof Text);
+  return Length < 0 ? std::string()
+                    : std::string(Text, std::min<size_t>(Length, sizeof Text));
+}
 #endif
 
 #define DEBUG_TYPE "orc"
@@ -290,13 +303,13 @@ Error NOSThreadLocalPlugin::createModule(MaterializationResponsibility &MR,
 #if defined(__nocturne__)
   jitlink::Block &Template = **TS->blocks().begin();
   ArrayRef<char> Initial = Template.getContent();
-  n_result Number = n_tls_module_create(Template.getSize(),
-                                        Template.getAlignment(), Initial.data(),
-                                        Initial.size());
+  n_result Number = n_tls_module_create(
+      Template.getSize(), Template.getAlignment(),
+      reinterpret_cast<const uint8_t *>(Initial.data()), Initial.size());
   if (Number < 0)
     return make_error<StringError>(
         G.getName() + "：JIT のコードの TLS を作れない：" +
-            n_result_text(Number),
+            nocturneResultText(Number),
         inconvertibleErrorCode());
   uint64_t Resolver = uint64_t(reinterpret_cast<uintptr_t>(&__nos_tls_resolve));
   for (jitlink::Block *B : DS->blocks()) {
@@ -323,7 +336,7 @@ Error NOSThreadLocalPlugin::release(ArrayRef<uint32_t> Numbers) {
     if (n_result R = n_tls_module_release(Number); R < 0)
       return make_error<StringError>(
           "JIT のコードの TLS の番号 " + Twine(Number) + " を返せない：" +
-              n_result_text(R),
+              nocturneResultText(R),
           inconvertibleErrorCode());
 #endif
   return Error::success();

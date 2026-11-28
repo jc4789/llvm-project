@@ -215,7 +215,7 @@ namespace sys {
     std::error_code remove(size_t Offset, size_t NumBytes);
 
   private:
-    int32_t Handle = -1; ///< 領域の n_handle（KABI_KIND_CODE）。-1 は空
+    int32_t Handle = -1; ///< 領域のハンドル（n_code の番号）。-1 は空
     char *Base = nullptr;
     size_t Size = 0;
   };

@@ -35,7 +35,7 @@
 #elif defined(_LIBCPP_USING_FUCHSIA_CPRNG)
 #  include <zircon/syscalls.h>
 #elif defined(_LIBCPP_USING_NOCTURNE_RANDOM)
-#  include <nocturne.h>
+#  include <nocturne/core/machine.h>
 #endif
 
 _LIBCPP_BEGIN_NAMESPACE_STD
@@ -144,8 +144,8 @@ random_device::~random_device() {}
 
 unsigned random_device::operator()() {
   unsigned r;
-  n_result err = n_random(&r, sizeof(r));
-  if (err < 0) // errno values are the KABI_ERR_* codes
+  n_result err = n_random(reinterpret_cast<uint8_t*>(&r), sizeof(r));
+  if (err < 0) // errno の値は契約の結果コード（N_ERR_*）の数
     std::__throw_system_error(static_cast<int>(-err), "random_device n_random failed");
   return r;
 }

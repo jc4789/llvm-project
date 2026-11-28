@@ -26,7 +26,7 @@
 #  define NOMINMAX
 #  include <windows.h>
 #elif defined(__nocturne__)
-#  include <nocturne.h>
+#  include <nocturne/core.h>
 #  include <string>
 #else
 #  include <dirent.h> // for DIR & friends
@@ -42,57 +42,98 @@ namespace detail {
 
 #if defined(__nocturne__)
 
-// Nocturne's C: holds documents and folders, each described by a struct
-// kabi_entry. It has no links, devices, owners or permission bits.
+// Nocturne の C: は文書とフォルダーを持ち、どれも struct n_entry が記す。リンク、装置、所有者、権利の bit は
+// 無い。文の引数はアドレスと byte の数で、文の結果は NUL で終わらない。
 
-// errno values are the KABI_ERR_* codes; a refused access is permission_denied
-// in the filesystem library's terms.
+// errno の値は契約の結果コード（N_ERR_*）の数。断られた触れ方は、filesystem の言葉では permission_denied。
 inline error_code native_error(n_result r) {
-  if (r == -KABI_ERR_DENIED)
+  if (r == -N_ERR_DENIED)
     return make_error_code(errc::permission_denied);
   return error_code(static_cast<int>(-r), generic_category());
 }
 
-// The complete path the native API takes for p: a path that is not complete
-// is inside the app's current folder. An empty path names nothing.
+// 契約が受け取る p の完全なパス：完全でないパスはアプリの今のフォルダーの中。空のパスは何も名指さない。
 inline n_result complete_path(const path& p, string& out) {
   if (p.empty())
-    return -KABI_ERR_NOT_FOUND;
-  for (size_t cap = p.native().size() + 256;; cap *= 2) {
+    return -N_ERR_NOT_FOUND;
+  const string& name = p.native();
+  for (size_t cap = name.size() + 256;;) {
     out.resize(cap);
-    n_result r = n_path_complete(p.c_str(), out.data(), cap);
-    if (r != -KABI_ERR_TOO_LARGE) {
-      out.resize(r < 0 ? 0 : static_cast<size_t>(r));
+    n_result r = n_path_complete(name.data(), name.size(), out.data(), cap);
+    if (r < 0) {
+      out.clear();
       return r;
     }
+    if (static_cast<size_t>(r) <= cap) {
+      out.resize(static_cast<size_t>(r));
+      return r;
+    }
+    cap = static_cast<size_t>(r);
   }
 }
 
-// Calls op, a native operation, with the complete path for p.
+// 文を書く関数（out text：容量まで書き、全部の byte の数を返す）の結果の全部を out に書く。get(char*, size_t) は
+// n_result を返す。
+template <class Get>
+n_result out_text(Get get, string& out) {
+  out.resize(256);
+  for (;;) {
+    n_result r = get(out.data(), out.size());
+    if (r < 0) {
+      out.clear();
+      return r;
+    }
+    bool fits = static_cast<size_t>(r) <= out.size();
+    out.resize(static_cast<size_t>(r));
+    if (fits)
+      return r;
+  }
+}
+
+// このプロセスの一時のフォルダー。
+inline n_result temp_folder(string& out) {
+  return out_text([](char* text, size_t capacity) { return n_temp_folder(text, capacity); }, out);
+}
+
+// p の完全なパスで op（契約の操作）を呼ぶ。op は const string& を受ける。
 template <class Op>
 n_result with_complete_path(const path& p, Op op) {
   string full;
   n_result r = complete_path(p, full);
-  return r < 0 ? r : op(full.c_str());
+  return r < 0 ? r : op(full);
 }
 
-inline file_type get_file_type(const kabi_entry& e) {
-  return e.kind == KABI_KIND_FOLDER ? file_type::directory : file_type::regular;
+// 完全なパスの項の記録を e に書く。
+inline n_result entry_info(const string& full, n_entry& e) {
+  e       = n_entry{};
+  e.bytes = sizeof e;
+  return n_entry_info(full.data(), full.size(), &e);
 }
-inline uintmax_t get_file_size(const kabi_entry& e) { return e.size; }
-inline file_time_type get_write_time(const kabi_entry& e) {
+
+// 項の名前（name の残りは 0）。
+inline string_view entry_name(const n_entry& e) {
+  size_t n = 0;
+  while (n < sizeof e.name && e.name[n])
+    ++n;
+  return string_view(e.name, n);
+}
+
+inline file_type get_file_type(const n_entry& e) {
+  return e.kind == N_KIND_FOLDER ? file_type::directory : file_type::regular;
+}
+inline uintmax_t get_file_size(const n_entry& e) { return e.size; }
+inline file_time_type get_write_time(const n_entry& e) {
   TimeSpec ts = {e.modified, static_cast<long>(e.modified_ns)};
   if (!fs_time::is_representable(ts))
     return file_time_type::min();
   return fs_time::convert_from_timespec(ts);
 }
-// The system decides each access as it is made, so an entry reports every permission.
-inline perms get_file_perm(const kabi_entry&) { return perms::all; }
+// 系は触れ方をその都度決めるので、項は全部の権利を言う。
+inline perms get_file_perm(const n_entry&) { return perms::all; }
 
-// The status of the entry p names, which fills e. As on other systems, a
-// missing entry is file_type::not_found with its error still set in *ec.
-inline file_status entry_status(const path& p, kabi_entry& e, error_code* ec) {
-  n_result r = with_complete_path(p, [&](const char* full) { return n_entry_info(full, &e); });
+// p が名指す項の状態。e を書く。ほかの系と同じく、無い項は file_type::not_found で、*ec に誤りを残す。
+inline file_status entry_status(const path& p, n_entry& e, error_code* ec) {
+  n_result r = with_complete_path(p, [&](const string& full) { return entry_info(full, e); });
   if (r >= 0) {
     if (ec)
       ec->clear();
@@ -101,7 +142,7 @@ inline file_status entry_status(const path& p, kabi_entry& e, error_code* ec) {
   error_code m_ec = native_error(r);
   if (ec)
     *ec = m_ec;
-  if (r == -KABI_ERR_NOT_FOUND || r == -KABI_ERR_NOT_FOLDER)
+  if (r == -N_ERR_NOT_FOUND || r == -N_ERR_NOT_FOLDER)
     return file_status(file_type::not_found);
   ErrorHandler<void> err("status", ec, &p);
   err.report(m_ec, "failed to determine attributes for the specified path");
@@ -109,23 +150,27 @@ inline file_status entry_status(const path& p, kabi_entry& e, error_code* ec) {
 }
 
 inline file_status entry_status(const path& p, error_code* ec) {
-  kabi_entry e;
+  n_entry e;
   return entry_status(p, e, ec);
 }
 
-// An open document. Closing it saves what was written, and an
-// KABI_DOCUMENT_REPLACE document's new content takes the place of the old.
+// 開いた文書。閉じると書いたものを保存し、replace の形の文書は新しい中身が古い中身の代わりになる。
 struct Document {
-  n_handle h;
+  n_document d = {-1};
 
-  explicit Document(n_handle handle) : h(handle) {}
+  Document() = default;
   Document(const Document&)            = delete;
   Document& operator=(const Document&) = delete;
   ~Document() { close(); }
 
+  // 完全なパスの文書を access で開く。
+  n_result open(const string& full, n_document_access access) {
+    return n_document_open(full.data(), full.size(), access, &d);
+  }
+
   n_result close() {
-    n_result r = h >= 0 ? n_handle_close(h) : 0;
-    h          = -1;
+    n_result r = d.handle >= 0 ? n_handle_close(n_handle{d.handle}) : 0;
+    d.handle   = -1;
     return r;
   }
 };

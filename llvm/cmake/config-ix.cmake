@@ -29,7 +29,7 @@ elseif (APPLE)
   set(HAVE_UNISTD_H 1)
   set(HAVE_SYS_IOCTL_H 1)
 elseif (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Nocturne")
-  # Nocturne's C library is ISO C's and Nocturne's own (nocturne.h).
+  # Nocturne の C ライブラリーは ISO C と中核の契約（<nocturne/core.h>）。
   set(HAVE_MACH_MACH_H 0)
   set(HAVE_MALLOC_MALLOC_H 0)
   set(HAVE_PTHREAD_H 0)

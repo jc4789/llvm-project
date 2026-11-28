@@ -28,7 +28,7 @@
 #if defined(_LIBCPP_WIN32API)
 #  include <windows.h>
 #elif defined(__nocturne__)
-#  include <nocturne.h>
+#  include <nocturne/core/machine.h>
 #endif
 
 #if defined(__ELF__) && defined(_LIBCPP_LINK_PTHREAD_LIB)
@@ -80,9 +80,10 @@ unsigned thread::hardware_concurrency() noexcept {
 #elif defined(_LIBCPP_WIN32API)
   return static_cast<unsigned>(GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
 #elif defined(__nocturne__)
-  // The processors the scheduler runs threads on.
-  struct kabi_cpuinfo info;
-  return cpu_info(&info) == 0 ? info.scheduler_cpus : 0;
+  // スケジューラーがスレッドを走らせる CPU。
+  struct n_processors info = {};
+  info.bytes = sizeof info;
+  return n_cpu_info(&info) >= 0 ? info.scheduler : 0;
 #else // defined(CTL_HW) && defined(HW_NCPU)
   // TODO: grovel through /proc or check cpuid on x86 and similar
   // instructions on other architectures.

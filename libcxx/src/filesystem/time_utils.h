@@ -101,7 +101,7 @@ inline FILETIME timespec_to_filetime(TimeSpec ts) {
 }
 
 #elif defined(__nocturne__)
-// Nocturne's entries carry their times in struct kabi_entry (file_descriptor.h).
+// Nocturne の項は時刻を struct n_entry に持つ（file_descriptor.h）。
 using TimeSpec = struct timespec;
 
 #else
