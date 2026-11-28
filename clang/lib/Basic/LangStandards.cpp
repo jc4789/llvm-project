@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -107,6 +108,10 @@ LangStandard::Kind clang::getDefaultLanguageStandard(clang::Language Lang,
     // The PS4 uses C99 as the default C standard.
     if (T.isPS4())
       return LangStandard::lang_gnu99;
+    // Nocturne の系の見出し（契約から生成した <nocturne/core.h> ほか）は C23 の static_assert と型を決めた enum で
+    // 書かれているので、Nocturne の C の既定は C23。
+    if (T.isOSNocturne())
+      return LangStandard::lang_gnu23;
     return LangStandard::lang_gnu17;
   case Language::ObjC:
     return LangStandard::lang_gnu11;
