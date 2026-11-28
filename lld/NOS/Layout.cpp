@@ -288,16 +288,19 @@ void Layouter::finishRanges() {
     out.tlsAlign = 0;
   }
   ctx.tlsSpan = offset ? alignTo(offset, out.tlsAlign) : 0;
-  // 名前付きの配列の範囲。残ったセクションの無い配列は長さ 0 で、先頭も終わりも
-  // イメージのベース（どのリージョンにも属さず、どの役割にも決まらないので、
-  // 役割に依らず必ずイメージの中にある番地にする）。
+  // 名前付きの配列の範囲。collectSections が置かなかった配列（残ったセクションが
+  // 無いか、全部 MERGE でまとめた）は長さ 0 で、先頭も終わりもイメージのベース
+  // （どの役割のリージョンにも決まらないので、役割に依らずイメージの中にある
+  // アドレスにする）。
   for (auto &[key, a] : ctx.arrays) {
-    auto live = [](const Section *m) { return m->live; };
-    auto first = llvm::find_if(a->sections, live);
-    if (first == a->sections.end()) {
+    if (llvm::none_of(a->sections, [](const Section *m) {
+          return m->live && !m->merged;
+        })) {
       a->startAddress = a->endAddress = 0;
       continue;
     }
+    auto live = [](const Section *m) { return m->live; };
+    auto first = llvm::find_if(a->sections, live);
     auto last = llvm::find_if(llvm::reverse(a->sections), live);
     a->startAddress = (*first)->address;
     a->endAddress = (*last)->address + (*last)->size;
