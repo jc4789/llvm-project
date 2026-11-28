@@ -385,9 +385,11 @@ DwarfDebug::DwarfDebug(AsmPrinter *A)
   // 2: For XCOFF64: the AIX assembler will fill in debug section lengths
   //    according to the DWARF64 format for 64-bit assembly, so we must use
   //    DWARF64 in the compiler too for 64-bit mode.
+  // .NOS も求められた時に 64 bit の形を書く：部分の間の 8 byte の参照は
+  // オブジェクトの出力が SECTION64 にする（common/nos.h）。
   Dwarf64 &=
       ((Asm->TM.Options.MCOptions.Dwarf64 || MMI->getModule()->isDwarf64()) &&
-       TT.isOSBinFormatELF()) ||
+       (TT.isOSBinFormatELF() || TT.isOSBinFormatNOS())) ||
       TT.isOSBinFormatXCOFF();
 
   if (!Dwarf64 && TT.isArch64Bit() && TT.isOSBinFormatXCOFF())
