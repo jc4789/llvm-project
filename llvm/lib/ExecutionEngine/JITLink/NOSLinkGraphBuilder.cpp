@@ -14,7 +14,9 @@
 #include "llvm/ADT/StringMap.h"
 #include "llvm/ExecutionEngine/JITLink/NOS.h"
 #include "llvm/MC/MCSectionNOS.h"
+#include "llvm/Support/Endian.h"
 #include "llvm/Support/MathExtras.h"
+#include <algorithm>
 
 #define DEBUG_TYPE "jitlink"
 
@@ -23,8 +25,6 @@ using namespace llvm::jitlink;
 
 static constexpr StringRef InitPrefix = ".init_array";
 static constexpr StringRef FiniPrefix = ".fini_array";
-static constexpr StringRef TLSDataName = ".tdata";
-static constexpr StringRef TLSZeroName = ".tbss";
 static constexpr StringRef DwarfPrefix = ".debug_";
 
 std::optional<NOSStructorSection>
@@ -54,8 +54,8 @@ static std::string structorSectionName(StringRef Prefix, uint32_t Priority) {
 
 /// 役割から決まるグラフのセクションの名前か。
 static bool isRoleSectionName(StringRef Name) {
-  if (Name == NOSUnwindSectionName || Name == TLSDataName || Name == TLSZeroName ||
-      getNOSStructorSection(Name))
+  if (Name == NOSUnwindSectionName || Name == NOSTLSTemplateSectionName ||
+      Name == NOSTLSDescriptorSectionName || getNOSStructorSection(Name))
     return true;
   return Name.consume_front(DwarfPrefix) && NOS::dwarfPartFromName(Name);
 }
@@ -75,7 +75,13 @@ struct Place {
 };
 } // namespace
 
-/// マップしないセクションは空。
+/// TLS ブロックのテンプレートに入るセクションか。
+static bool isTLSRole(uint32_t Role) {
+  return Role == NOS_ROLE_TLS_DATA || Role == NOS_ROLE_TLS_ZERO;
+}
+
+/// マップしないセクションと TLS のセクション（TLS ブロックのテンプレートに入る）
+/// は空。
 static std::optional<Place> placeOf(const nos_section &C, StringRef Name) {
   using orc::MemProt;
   switch (static_cast<nos_role>(C.role)) {
@@ -87,9 +93,8 @@ static std::optional<Place> placeOf(const nos_section &C, StringRef Name) {
   case NOS_ROLE_ZERO:
     return Place{Name.str(), MemProt::Read | MemProt::Write};
   case NOS_ROLE_TLS_DATA:
-    return Place{TLSDataName.str(), MemProt::Read};
   case NOS_ROLE_TLS_ZERO:
-    return Place{TLSZeroName.str(), MemProt::Read};
+    return std::nullopt;
   case NOS_ROLE_INIT:
     return Place{structorSectionName(InitPrefix, C.priority), MemProt::Read};
   case NOS_ROLE_FINI:
@@ -106,9 +111,7 @@ static std::optional<Place> placeOf(const nos_section &C, StringRef Name) {
   llvm_unreachable("読み込みが拒否した役割");
 }
 
-static bool isZeroRole(uint32_t Role) {
-  return Role == NOS_ROLE_ZERO || Role == NOS_ROLE_TLS_ZERO;
-}
+static bool isZeroRole(uint32_t Role) { return Role == NOS_ROLE_ZERO; }
 
 /// 同じ名前のグラフのセクションに並べられる役割か（名前付きの配列は、DATA と
 /// ZERO を並べられる）。
@@ -178,6 +181,7 @@ void NOSLinkGraphBuilder::discardDuplicateGroups() {
 Error NOSLinkGraphBuilder::graphifySections() {
   uint32_t NumSections = Obj.getNumberOfNOSSections();
   Blocks.assign(NumSections, nullptr);
+  BlockOffsets.assign(NumSections, 0);
   BlockStartSymbols.assign(NumSections, nullptr);
   TLSOffsets.assign(NumSections, 0);
 
@@ -241,23 +245,63 @@ Error NOSLinkGraphBuilder::graphifySections() {
     }
   }
 
-  // TLS ブロックの中のオフセット。
-  uint64_t TLS = 0;
+  // TLS ブロック：TLS_DATA のセクションを入力の順に、続けて TLS_ZERO の
+  // セクションを入力の順に、それぞれのアラインメントで並べる。JIT のコードの
+  // TLS ブロックはスレッドごとに実行側が作るので（NOS.h の
+  // NOSTLSTemplateSectionName）、グラフの中ではマップしない一つのブロックにし、
+  // 中身は fixup の後にテンプレートになる。
+  uint64_t TLSBytes = 0, TLSAlign = 1;
   for (uint32_t Role : {NOS_ROLE_TLS_DATA, NOS_ROLE_TLS_ZERO}) {
     for (uint32_t I = 0; I < NumSections; I++) {
       nos_section C = Obj.getNOSSection(I);
-      if (!Blocks[I] || C.role != Role)
+      if (Discarded[I] || C.role != Role)
         continue;
-      TLS = alignTo(TLS, uint64_t(1) << C.align_shift);
-      TLSOffsets[I] = TLS;
-      TLS += C.bytes;
+      uint64_t Align = uint64_t(1) << C.align_shift;
+      uint64_t Offset = alignTo(TLSBytes, Align);
+      if (Offset < TLSBytes || Offset + C.bytes < Offset)
+        return make_error<JITLinkError>(
+            G->getName() + "：TLS ブロックの大きさがアドレスの範囲を超える");
+      TLSOffsets[I] = Offset;
+      TLSBytes = Offset + C.bytes;
+      TLSAlign = std::max(TLSAlign, Align);
     }
   }
+  if (TLSBytes) {
+    // ディスクリプターの 2 語目は「番号 << 32 | ブロックの中のオフセット」。
+    if (TLSBytes > (uint64_t(1) << 32))
+      return make_error<JITLinkError>(
+          G->getName() + "：TLS ブロックが 4 GiB を超える（ディスクリプターの" +
+          "オフセットは 32 bit）");
+    Section &TS = G->createSection(NOSTLSTemplateSectionName, orc::MemProt::Read);
+    TS.setMemLifetime(orc::MemLifetime::NoAlloc);
+    uint64_t Address = alignTo(Cursor, TLSAlign);
+    Block &TB = G->createMutableContentBlock(TS, TLSBytes,
+                                             orc::ExecutorAddr(Address),
+                                             TLSAlign, 0);
+    MutableArrayRef<char> Content = TB.getAlreadyMutableContent();
+    for (uint32_t I = 0; I < NumSections; I++) {
+      nos_section C = Obj.getNOSSection(I);
+      if (Discarded[I] || !isTLSRole(C.role))
+        continue;
+      if (C.role == NOS_ROLE_TLS_DATA) {
+        ArrayRef<uint8_t> Bytes = Obj.getNOSSectionContents(I);
+        std::copy(Bytes.begin(), Bytes.end(),
+                  Content.begin() + TLSOffsets[I]);
+      }
+      Blocks[I] = &TB;
+      BlockOffsets[I] = TLSOffsets[I];
+    }
+    // TLS のシンボルは TLS のリロケーション（オフセットとディスクリプター）
+    // だけが指し、辺はこのブロックに届かないので、ブロックを残す印を置く。
+    G->addAnonymousSymbol(TB, 0, TLSBytes, false, true);
+    Cursor = Address + TLSBytes;
+  }
+  NextAddress = Cursor;
   return Error::success();
 }
 
-// TLS のシンボルはイメージの間で引けず（docs/nos.md の 5.5）、JIT のコードには
-// TLS ブロックが無いので、グラフの外に見せない。
+// TLS のシンボルはイメージの間で引けない（docs/nos.md の 5.5）ので、グラフの
+// 外に見せない。
 Scope jitlink::getNOSSymbolScope(const object::NOSObjectFile &Obj,
                                  uint32_t SymbolIndex) {
   nos_symbol Y = Obj.getNOSSymbol(SymbolIndex);
@@ -304,6 +348,7 @@ Error NOSLinkGraphBuilder::graphifySymbols() {
       continue;
     }
     Block *B = nullptr;
+    uint64_t Offset = Y.value;
     if (Y.section != NOS_SYMBOL_ABSOLUTE) {
       B = Blocks[Y.section - 1];
       if (!B) {
@@ -311,12 +356,14 @@ Error NOSLinkGraphBuilder::graphifySymbols() {
           DiscardedDefinitions.push_back(I);
         continue;
       }
-      if (Y.value + Y.size < Y.value || Y.value + Y.size > B->getSize())
+      uint64_t Bytes = Obj.getNOSSection(Y.section - 1).bytes;
+      if (Y.value + Y.size < Y.value || Y.value + Y.size > Bytes)
         return make_error<JITLinkError>(G->getName() + "：シンボル " + Name +
                                         "：セクションの外に出る");
+      Offset += BlockOffsets[Y.section - 1];
       if (Y.type == NOS_SYMBOL_SECTION || Name.empty()) {
         GraphSymbols[I] =
-            &G->addAnonymousSymbol(*B, Y.value, Y.size, false, false);
+            &G->addAnonymousSymbol(*B, Offset, Y.size, false, false);
         continue;
       }
     }
@@ -324,7 +371,7 @@ Error NOSLinkGraphBuilder::graphifySymbols() {
       return make_error<JITLinkError>(G->getName() + "：シンボル " + Name +
                                       " の定義が二つある");
     Symbol &Sym =
-        B ? G->addDefinedSymbol(*B, Y.value, Name, Y.size, L, S,
+        B ? G->addDefinedSymbol(*B, Offset, Name, Y.size, L, S,
                                 Y.type == NOS_SYMBOL_FUNCTION, false)
           : G->addAbsoluteSymbol(Name, orc::ExecutorAddr(Y.value), Y.size, L,
                                  S, false);
@@ -349,7 +396,8 @@ Error NOSLinkGraphBuilder::graphifySymbols() {
 Symbol &NOSLinkGraphBuilder::getBlockStartSymbol(uint32_t SectionIndex) {
   Symbol *&S = BlockStartSymbols[SectionIndex];
   if (!S)
-    S = &G->addAnonymousSymbol(*Blocks[SectionIndex], 0, 0, false, false);
+    S = &G->addAnonymousSymbol(*Blocks[SectionIndex], BlockOffsets[SectionIndex],
+                               0, false, false);
   return *S;
 }
 
@@ -393,7 +441,7 @@ Error NOSLinkGraphBuilder::graphifyRelocations() {
         return relocationError(R, I,
                                "マップしないセクションか、捨てたグループの" +
                                    Twine("セクションのシンボルを指す"));
-      if (Error E = addRelocation(R, I, *B, *Target))
+      if (Error E = addRelocation(R, I, *B, BlockOffsets[I] + R.offset, *Target))
         return E;
     }
   }
@@ -414,6 +462,31 @@ NOSLinkGraphBuilder::getTLSOffsetSymbol(const nos_relocation &R,
     It->second = &G->addAbsoluteSymbol(
         "tls_offset", orc::ExecutorAddr(TLSOffsets[Y.section - 1] + Y.value),
         0, Linkage::Strong, Scope::Local, false);
+  return *It->second;
+}
+
+Expected<Symbol &>
+NOSLinkGraphBuilder::getTLSDescriptor(const nos_relocation &R,
+                                      uint32_t SectionIndex) {
+  nos_symbol Y = Obj.getNOSSymbol(R.symbol);
+  if (Y.type != NOS_SYMBOL_TLS || Y.section == NOS_SYMBOL_UNDEFINED ||
+      Y.section == NOS_SYMBOL_ABSOLUTE || !Blocks[Y.section - 1])
+    return relocationError(R, SectionIndex,
+                           "このオブジェクトの TLS のセクションに定義された" +
+                               Twine("シンボルを指さない"));
+  auto [It, Inserted] = TLSDescriptors.try_emplace(R.symbol, nullptr);
+  if (Inserted) {
+    Section *DS = G->findSectionByName(NOSTLSDescriptorSectionName);
+    if (!DS)
+      DS = &G->createSection(NOSTLSDescriptorSectionName, orc::MemProt::Read);
+    NextAddress = alignTo(NextAddress, 16);
+    Block &B = G->createMutableContentBlock(
+        *DS, 16, orc::ExecutorAddr(NextAddress), 16, 0);
+    NextAddress += 16;
+    support::endian::write64le(B.getAlreadyMutableContent().data() + 8,
+                               TLSOffsets[Y.section - 1] + Y.value);
+    It->second = &G->addAnonymousSymbol(B, 0, 16, false, false);
+  }
   return *It->second;
 }
 

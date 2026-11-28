@@ -863,6 +863,24 @@ static std::function<void(MemoryBuffer &)> createObjDebugDumper() {
 }
 
 static Error loadDylibs() {
+#if defined(__nocturne__)
+  // JIT のコードが呼ぶ C と C++ の関数は、lli が結んだ中核のライブラリーと C++
+  // のランタイムの、そのプロバイダーのエクスポートから引く。プロセスの全部の
+  // イメージを名前で探さない（Nocturne の docs/records/nos-20261127/sekkei.md の
+  // 2.10）。major は lli が組まれた版（中核のライブラリーと C++ のランタイムは
+  // 契約の型を分けるまで major 0）。
+  static const struct {
+    const char *Name;
+    unsigned Major;
+  } RuntimeProviders[] = {
+      {"nocturne.c", 0}, {"nocturne.core", 0}, {"nocturne.cxx", 0}};
+  for (const auto &P : RuntimeProviders) {
+    std::string ErrMsg;
+    if (!sys::DynamicLibrary::getPermanentProvider(P.Name, P.Major, &ErrMsg)
+             .isValid())
+      return make_error<StringError>(ErrMsg, inconvertibleErrorCode());
+  }
+#endif
   for (const auto &Dylib : Dylibs) {
     std::string ErrMsg;
     if (sys::DynamicLibrary::LoadLibraryPermanently(Dylib.c_str(), &ErrMsg))

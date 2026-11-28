@@ -17,6 +17,10 @@
 #include "llvm/Support/Endian.h"
 #include <functional>
 
+#if defined(__nocturne__)
+#include <nocturne.h>
+#endif
+
 #define DEBUG_TYPE "orc"
 
 using namespace llvm;
@@ -260,6 +264,129 @@ private:
 
   NOSPlatform &P;
 };
+
+void NOSThreadLocalPlugin::modifyPassConfig(MaterializationResponsibility &MR,
+                                            jitlink::LinkGraph &G,
+                                            jitlink::PassConfiguration &Config) {
+  if (!G.findSectionByName(jitlink::NOSTLSDescriptorSectionName))
+    return;
+  Config.PostFixupPasses.push_back(
+      [this, &MR](jitlink::LinkGraph &G) { return createModule(MR, G); });
+}
+
+Error NOSThreadLocalPlugin::createModule(MaterializationResponsibility &MR,
+                                         jitlink::LinkGraph &G) {
+  jitlink::Section *DS = G.findSectionByName(jitlink::NOSTLSDescriptorSectionName);
+  jitlink::Section *TS = G.findSectionByName(jitlink::NOSTLSTemplateSectionName);
+  if (!DS || DS->blocks().empty())
+    return Error::success();
+  // ディスクリプターは、このグラフに定義された TLS のシンボルだけを指すので、
+  // テンプレートはいつもある。
+  if (!TS || TS->blocks().empty())
+    return make_error<StringError>(G.getName() +
+                                       "：TLS のディスクリプターがあるのに " +
+                                       "TLS ブロックのテンプレートが無い",
+                                   inconvertibleErrorCode());
+#if defined(__nocturne__)
+  jitlink::Block &Template = **TS->blocks().begin();
+  ArrayRef<char> Initial = Template.getContent();
+  n_result Number = n_tls_module_create(Template.getSize(),
+                                        Template.getAlignment(), Initial.data(),
+                                        Initial.size());
+  if (Number < 0)
+    return make_error<StringError>(
+        G.getName() + "：JIT のコードの TLS を作れない：" +
+            n_result_text(Number),
+        inconvertibleErrorCode());
+  uint64_t Resolver = uint64_t(reinterpret_cast<uintptr_t>(&__nos_tls_resolve));
+  for (jitlink::Block *B : DS->blocks()) {
+    MutableArrayRef<char> Words = B->getAlreadyMutableContent();
+    uint64_t Offset = support::endian::read64le(Words.data() + 8);
+    support::endian::write64le(Words.data(), Resolver);
+    support::endian::write64le(Words.data() + 8,
+                               uint64_t(uint32_t(Number)) << 32 | Offset);
+  }
+  std::lock_guard<std::mutex> Lock(Mutex);
+  InFlight[&MR].push_back(uint32_t(Number));
+  return Error::success();
+#else
+  return make_error<StringError>(
+      G.getName() + "：JIT のコードの TLS は、Nocturne のプロセスの中の実行側" +
+          "だけが作れる",
+      inconvertibleErrorCode());
+#endif
+}
+
+Error NOSThreadLocalPlugin::release(ArrayRef<uint32_t> Numbers) {
+#if defined(__nocturne__)
+  for (uint32_t Number : Numbers)
+    if (n_result R = n_tls_module_release(Number); R < 0)
+      return make_error<StringError>(
+          "JIT のコードの TLS の番号 " + Twine(Number) + " を返せない：" +
+              n_result_text(R),
+          inconvertibleErrorCode());
+#endif
+  return Error::success();
+}
+
+Error NOSThreadLocalPlugin::notifyEmitted(MaterializationResponsibility &MR) {
+  SmallVector<uint32_t, 1> Numbers;
+  {
+    std::lock_guard<std::mutex> Lock(Mutex);
+    auto I = InFlight.find(&MR);
+    if (I == InFlight.end())
+      return Error::success();
+    Numbers = std::move(I->second);
+    InFlight.erase(I);
+  }
+  // リソースキーが無い（追跡が外れた）なら、番号を使うコードは残らない。
+  if (Error E = MR.withResourceKeyDo([&](ResourceKey K) {
+        std::lock_guard<std::mutex> Lock(Mutex);
+        append_range(Modules[K], Numbers);
+        Numbers.clear();
+      }))
+    return joinErrors(std::move(E), release(Numbers));
+  return Error::success();
+}
+
+Error NOSThreadLocalPlugin::notifyFailed(MaterializationResponsibility &MR) {
+  SmallVector<uint32_t, 1> Numbers;
+  {
+    std::lock_guard<std::mutex> Lock(Mutex);
+    auto I = InFlight.find(&MR);
+    if (I == InFlight.end())
+      return Error::success();
+    Numbers = std::move(I->second);
+    InFlight.erase(I);
+  }
+  return release(Numbers);
+}
+
+Error NOSThreadLocalPlugin::notifyRemovingResources(JITDylib &JD,
+                                                    ResourceKey K) {
+  SmallVector<uint32_t, 1> Numbers;
+  {
+    std::lock_guard<std::mutex> Lock(Mutex);
+    auto I = Modules.find(K);
+    if (I == Modules.end())
+      return Error::success();
+    Numbers = std::move(I->second);
+    Modules.erase(I);
+  }
+  return release(Numbers);
+}
+
+void NOSThreadLocalPlugin::notifyTransferringResources(JITDylib &JD,
+                                                       ResourceKey DstKey,
+                                                       ResourceKey SrcKey) {
+  std::lock_guard<std::mutex> Lock(Mutex);
+  auto I = Modules.find(SrcKey);
+  if (I == Modules.end())
+    return;
+  SmallVector<uint32_t, 1> Numbers = std::move(I->second);
+  Modules.erase(I);
+  append_range(Modules[DstKey], Numbers);
+}
 
 NOSPlatform::NOSPlatform(ObjectLinkingLayer &ObjLinkingLayer)
     : ES(ObjLinkingLayer.getExecutionSession()),

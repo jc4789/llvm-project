@@ -16,6 +16,7 @@
 #define LLVM_EXECUTIONENGINE_ORC_NOSPLATFORM_H
 
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/ExecutionEngine/Orc/Core.h"
 #include "llvm/ExecutionEngine/Orc/ObjectLinkingLayer.h"
 #include "llvm/ExecutionEngine/Orc/Shared/ExecutorAddress.h"
@@ -25,6 +26,39 @@
 
 namespace llvm {
 namespace orc {
+
+/// JIT のコードのスレッドごとの変数（docs/records/nos-20261127/sekkei.md の
+/// 2.6）。TLS のディスクリプターを持つグラフごとに、fixup の後に、TLS ブロックの
+/// テンプレート（jitlink の NOSTLSTemplateSectionName）から中核のライブラリーの
+/// n_tls_module_create で TLS の番号を作り、ディスクリプター（同じく
+/// NOSTLSDescriptorSectionName）の 1 語目に解決の関数 __nos_tls_resolve の番地、
+/// 2 語目に「番号 << 32 | ブロックの中のオフセット」を書く。番号はグラフの
+/// リソースを消す時とリンクが失敗した時に n_tls_module_release で返す。
+///
+/// 番号もブロックもこのプロセスのものなので、実行側がこのプロセスの中にある時
+/// だけ使う（LLJIT は自分で作った SelfExecutorProcessControl の時に足す）。
+/// Nocturne の外で組んだ LLVM では、ディスクリプターを持つグラフをエラーにする。
+class LLVM_ABI NOSThreadLocalPlugin : public ObjectLinkingLayer::Plugin {
+public:
+  void modifyPassConfig(MaterializationResponsibility &MR,
+                        jitlink::LinkGraph &G,
+                        jitlink::PassConfiguration &Config) override;
+  Error notifyEmitted(MaterializationResponsibility &MR) override;
+  Error notifyFailed(MaterializationResponsibility &MR) override;
+  Error notifyRemovingResources(JITDylib &JD, ResourceKey K) override;
+  void notifyTransferringResources(JITDylib &JD, ResourceKey DstKey,
+                                   ResourceKey SrcKey) override;
+
+private:
+  Error createModule(MaterializationResponsibility &MR, jitlink::LinkGraph &G);
+  static Error release(ArrayRef<uint32_t> Numbers);
+
+  std::mutex Mutex;
+  /// リンク中のグラフの TLS の番号。
+  DenseMap<MaterializationResponsibility *, SmallVector<uint32_t, 1>> InFlight;
+  /// 出力が済んだグラフの TLS の番号（リソースキーごと）。
+  DenseMap<ResourceKey, SmallVector<uint32_t, 1>> Modules;
+};
 
 /// INIT と FINI の配列を走らせ、JITDylib ごとに __dso_handle を定義する。実行側に
 /// ORC のランタイムを置かず、関数は ExecutorProcessControl で呼ぶ。

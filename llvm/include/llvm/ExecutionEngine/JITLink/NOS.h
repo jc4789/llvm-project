@@ -15,11 +15,21 @@
 //   セクションに入る。名前付きの配列（名前が C の識別子のセクション）の
 //   __section_first_<名前> と __section_end_<名前> は、そのグラフのセクションの
 //   先頭と終わり。
-// - TLS_DATA、TLS_ZERO、INIT、FINI、UNWIND、DEBUG は、役割から決まる名前の
-//   グラフのセクションに入る：.tdata、.tbss、.init_array と .fini_array（priority
-//   が NOS_PRIORITY_DEFAULT でなければ、後ろに "." と priority の十進）、
-//   .eh_frame、.debug_<DWARF の部分>。この名前は、その役割のセクションだけが
-//   使える。プラットフォームと EH フレームの段は、この名前でセクションを探す。
+// - INIT、FINI、UNWIND、DEBUG は、役割から決まる名前のグラフのセクションに
+//   入る：.init_array と .fini_array（priority が NOS_PRIORITY_DEFAULT でなければ、
+//   後ろに "." と priority の十進）、.eh_frame、.debug_<DWARF の部分>。この名前
+//   は、その役割のセクションだけが使える。プラットフォームと EH フレームの段は、
+//   この名前でセクションを探す。
+// - TLS_DATA と TLS_ZERO は、TLS ブロックの並び（TLS_DATA を入力の順に、続けて
+//   TLS_ZERO を入力の順に）のまま、一つのブロック（NOSTLSTemplateSectionName）
+//   に入る。TLS のディスクリプター（TLS_DESCRIPTOR32 の行き先）は、TLS の
+//   シンボルごとの 16 byte のブロック（NOSTLSDescriptorSectionName）。
+//   スレッドごとの TLS ブロックは実行側が作る：Nocturne の中核のライブラリーの
+//   n_tls_module_create がテンプレートから TLS の番号を作り、ディスクリプターの
+//   1 語目に解決の関数 __nos_tls_resolve、2 語目に「番号 << 32 | ブロックの中の
+//   オフセット」を置く（docs/records/nos-20261127/sekkei.md の 2.6）。それをする
+//   のは ORC の orc::NOSThreadLocalPlugin で、埋めないディスクリプターが残れば
+//   リンクが失敗する。
 // - DECLARATION と BLOB はマップしないので、グラフに入らない。
 //
 //===----------------------------------------------------------------------===//
@@ -40,6 +50,14 @@ namespace jitlink {
 
 /// 役割が UNWIND のセクションが入るグラフのセクション。
 inline constexpr StringRef NOSUnwindSectionName = ".eh_frame";
+
+/// TLS ブロックのテンプレート：TLS ブロックの大きさとアラインメントのブロック
+/// 一つで、TLS_DATA の中身（fixup の後）と、残りの 0。マップしない（NoAlloc）。
+inline constexpr StringRef NOSTLSTemplateSectionName = "__nos_tls_template";
+
+/// TLS のディスクリプターのブロック（16 byte、読むだけ）が入るグラフのセクション。
+/// 作った時は 1 語目が 0、2 語目が TLS ブロックの中のオフセット。
+inline constexpr StringRef NOSTLSDescriptorSectionName = "__nos_tls_descriptors";
 
 /// シンボル SymbolIndex がグラフで持つ見え方。グラフの外に見えないもの（未定義、
 /// LOCAL、TLS、名前の無いシンボル、セクションとファイルのシンボル、マップしないか

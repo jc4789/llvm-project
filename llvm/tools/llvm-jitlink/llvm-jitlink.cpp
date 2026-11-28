@@ -63,6 +63,7 @@
 #include "llvm/Object/TapiUniversal.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
+#include "llvm/Support/DynamicLibrary.h"
 #include "llvm/Support/InitLLVM.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
@@ -891,6 +892,20 @@ getTestObjectFileInterface(Session &S, MemoryBufferRef O) {
 }
 
 static Error loadProcessSymbols(Session &S) {
+#if defined(__nocturne__)
+  // 実行側がこのプロセスなら、JIT のコードが呼ぶ C と C++ の関数は、
+  // llvm-jitlink が結んだ中核のライブラリーと C++ のランタイムの、そのプロバイダー
+  // のエクスポートから引く（Nocturne の docs/records/nos-20261127/sekkei.md の
+  // 2.10）。どちらも契約の型を分けるまで major 0。
+  if (!OutOfProcessExecutor.getNumOccurrences() &&
+      !OutOfProcessExecutorConnect.getNumOccurrences())
+    for (const char *Provider : {"nocturne.c", "nocturne.core", "nocturne.cxx"}) {
+      std::string ErrMsg;
+      if (!sys::DynamicLibrary::getPermanentProvider(Provider, 0, &ErrMsg)
+               .isValid())
+        return make_error<StringError>(ErrMsg, inconvertibleErrorCode());
+    }
+#endif
   S.ProcessSymsJD = &S.ES.createBareJITDylib("Process");
   auto FilterMainEntryPoint =
       [EPName = S.ES.intern(EntryPointName)](SymbolStringPtr Name) {
@@ -1386,6 +1401,11 @@ Session::Session(std::unique_ptr<ExecutorProcessControl> EPC, Error &Err)
     }
     if (!NoExec)
       ObjLayer->addPlugin(ExitOnErr(EHFrameRegistrationPlugin::Create(ES)));
+    // JIT のコードの TLS は実行側のプロセスの中核のライブラリーが作るので、
+    // 実行側がこのプロセスの時だけ。
+    if (!OutOfProcessExecutor.getNumOccurrences() &&
+        !OutOfProcessExecutorConnect.getNumOccurrences())
+      ObjLayer->addPlugin(std::make_unique<NOSThreadLocalPlugin>());
   }
 
   if (auto MainJDOrErr = ES.createJITDylib("main"))

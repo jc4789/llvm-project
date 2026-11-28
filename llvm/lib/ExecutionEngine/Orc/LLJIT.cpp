@@ -16,6 +16,7 @@
 #include "llvm/ExecutionEngine/Orc/EPCDynamicLibrarySearchGenerator.h"
 #include "llvm/ExecutionEngine/Orc/ExecutorProcessControl.h"
 #include "llvm/ExecutionEngine/Orc/MachOPlatform.h"
+#include "llvm/ExecutionEngine/Orc/NOSPlatform.h"
 #include "llvm/ExecutionEngine/Orc/ObjectLinkingLayer.h"
 #include "llvm/ExecutionEngine/Orc/ObjectTransformLayer.h"
 #include "llvm/ExecutionEngine/Orc/RTDyldObjectLinkingLayer.h"
@@ -760,6 +761,7 @@ Error LLJITBuilderState::prepareForConstruction() {
   }
 
   // If neither ES nor EPC has been set then create an EPC instance.
+  bool CreatedSelfEPC = !ES && !EPC;
   if (!ES && !EPC) {
     LLVM_DEBUG({
       dbgs() << "ExecutorProcessControl not specified, "
@@ -828,10 +830,17 @@ Error LLJITBuilderState::prepareForConstruction() {
       if (!JTMB->getCodeModel())
         JTMB->setCodeModel(CodeModel::Small);
       JTMB->setRelocationModel(Reloc::PIC_);
-      CreateObjectLinkingLayer = [](ExecutionSession &ES,
-                                    jitlink::JITLinkMemoryManager &MemMgr)
+      // .NOS：JIT のコードのスレッドごとの変数は、実行側のプロセスの中核の
+      // ライブラリーが作る（NOSThreadLocalPlugin）。実行側がこのプロセスの時だけ。
+      bool NOSThreadLocals = TT.isOSBinFormatNOS() && CreatedSelfEPC;
+      CreateObjectLinkingLayer = [NOSThreadLocals](
+                                     ExecutionSession &ES,
+                                     jitlink::JITLinkMemoryManager &MemMgr)
           -> Expected<std::unique_ptr<ObjectLayer>> {
-        return std::make_unique<ObjectLinkingLayer>(ES, MemMgr);
+        auto Layer = std::make_unique<ObjectLinkingLayer>(ES, MemMgr);
+        if (NOSThreadLocals)
+          Layer->addPlugin(std::make_unique<NOSThreadLocalPlugin>());
+        return std::move(Layer);
       };
     }
   }

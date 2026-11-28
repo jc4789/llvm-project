@@ -9,7 +9,9 @@
 //
 // .NOS の x86-64 のリロケーション（llvm/BinaryFormat/nos.h の
 // enum nos_x86_64_relocation）を x86_64 の辺にする。スロット（G）はグラフの
-// GOT の項目で、インポートへの call と jmp のサンクは PLT のスタブ。
+// GOT の項目で、インポートへの call と jmp のサンクは PLT のスタブ。TLS の
+// ディスクリプターはグラフのブロックで、実行側のプラグイン
+// （orc::NOSThreadLocalPlugin）が fixup の後に埋める。
 //
 //===----------------------------------------------------------------------===//
 
@@ -24,6 +26,7 @@
 #include "llvm/ExecutionEngine/JITLink/TableManager.h"
 #include "llvm/ExecutionEngine/JITLink/x86_64.h"
 #include "llvm/Object/NOS.h"
+#include "llvm/Support/Endian.h"
 
 #define DEBUG_TYPE "jitlink"
 
@@ -64,14 +67,17 @@ private:
 
   Expected<EdgeInfo> mapRelocation(const nos_relocation &R,
                                    uint32_t SectionIndex, const Block &B,
-                                   Symbol &Target);
+                                   uint64_t Offset, Symbol &Target);
 
   Error addRelocation(const nos_relocation &R, uint32_t SectionIndex, Block &B,
-                      Symbol &Target) override {
-    Expected<EdgeInfo> E = mapRelocation(R, SectionIndex, B, Target);
+                      uint64_t Offset, Symbol &Target) override {
+    // ディスクリプターの呼び出し call [rax] は印で、値を書かない。
+    if (R.kind == NOS_X86_64_TLS_CALL)
+      return Error::success();
+    Expected<EdgeInfo> E = mapRelocation(R, SectionIndex, B, Offset, Target);
     if (!E)
       return E.takeError();
-    B.addEdge(E->Kind, R.offset, *E->Target, E->Addend);
+    B.addEdge(E->Kind, Offset, *E->Target, E->Addend);
     return Error::success();
   }
 
@@ -89,7 +95,8 @@ private:
 Expected<NOSLinkGraphBuilder_x86_64::EdgeInfo>
 NOSLinkGraphBuilder_x86_64::mapRelocation(const nos_relocation &R,
                                           uint32_t SectionIndex,
-                                          const Block &B, Symbol &Target) {
+                                          const Block &B, uint64_t Offset,
+                                          Symbol &Target) {
   switch (static_cast<nos_x86_64_relocation>(R.kind)) {
   case NOS_X86_64_ABS64:
     return EdgeInfo{x86_64::Pointer64, &Target, R.addend};
@@ -115,8 +122,8 @@ NOSLinkGraphBuilder_x86_64::mapRelocation(const nos_relocation &R,
     // 届く先なら、x86_64::optimizeGOTAndStubAccesses が mov を lea にする。
     // 命令は REX か REX2 の前置きの付いた mov r64, [rip + x]。
     ArrayRef<char> C = B.getContent();
-    if (R.offset < 3 || uint8_t(C[R.offset - 2]) != 0x8b ||
-        (uint8_t(C[R.offset - 1]) & 0xc7) != 0x05)
+    if (Offset < 3 || uint8_t(C[Offset - 2]) != 0x8b ||
+        (uint8_t(C[Offset - 1]) & 0xc7) != 0x05)
       return relocationError(R, SectionIndex,
                              "命令が mov r64, [rip + x] でない");
     return EdgeInfo{x86_64::RequestGOTAndTransformToPCRel32GOTLoadREXRelaxable,
@@ -126,8 +133,8 @@ NOSLinkGraphBuilder_x86_64::mapRelocation(const nos_relocation &R,
     // 届く先なら、x86_64::optimizeGOTAndStubAccesses が直接の call か jmp に
     // する。命令は call [rip + x]（ff 15）か jmp [rip + x]（ff 25）。
     ArrayRef<char> C = B.getContent();
-    if (R.offset < 2 || uint8_t(C[R.offset - 2]) != 0xff ||
-        (uint8_t(C[R.offset - 1]) != 0x15 && uint8_t(C[R.offset - 1]) != 0x25))
+    if (Offset < 2 || uint8_t(C[Offset - 2]) != 0xff ||
+        (uint8_t(C[Offset - 1]) != 0x15 && uint8_t(C[Offset - 1]) != 0x25))
       return relocationError(R, SectionIndex,
                              "命令が call [rip + x] か jmp [rip + x] でない");
     return EdgeInfo{x86_64::RequestGOTAndTransformToPCRel32GOTLoadRelaxable,
@@ -139,11 +146,15 @@ NOSLinkGraphBuilder_x86_64::mapRelocation(const nos_relocation &R,
         R, SectionIndex,
         "プログラムだけのリロケーション（JIT のコードの TLS ブロックは、" +
             Twine("スレッドポインターからの固定オフセットにない）"));
-  case NOS_X86_64_TLS_DESCRIPTOR32:
+  case NOS_X86_64_TLS_DESCRIPTOR32: {
+    // lea rax, [rip + D]：D + A − P。
+    Expected<Symbol &> Descriptor = getTLSDescriptor(R, SectionIndex);
+    if (!Descriptor)
+      return Descriptor.takeError();
+    return EdgeInfo{x86_64::Delta32, &*Descriptor, R.addend};
+  }
   case NOS_X86_64_TLS_CALL:
-    return relocationError(
-        R, SectionIndex,
-        "JIT のコードの TLS ブロックをスレッドごとに作る口が実行側に無い");
+    llvm_unreachable("addRelocation が辺を作らない");
   case NOS_X86_64_TLS_OFFSET32:
   case NOS_X86_64_TLS_OFFSET64: {
     Expected<Symbol &> Offset = getTLSOffsetSymbol(R, SectionIndex);
@@ -167,6 +178,20 @@ NOSLinkGraphBuilder_x86_64::mapRelocation(const nos_relocation &R,
   }
   }
   llvm_unreachable("読み込みが拒否したリロケーション");
+}
+
+// TLS のディスクリプターの 1 語目（解決の関数の番地）は、実行側のプラグインが
+// fixup の後に書く。書かれないまま走ると番地 0 を呼ぶので、リンクを失敗させる。
+static Error checkTLSDescriptors_NOS_x86_64(LinkGraph &G) {
+  Section *DS = G.findSectionByName(NOSTLSDescriptorSectionName);
+  if (!DS)
+    return Error::success();
+  for (Block *B : DS->blocks())
+    if (!support::endian::read64le(B->getContent().data()))
+      return make_error<JITLinkError>(
+          G.getName() + "：TLS のディスクリプターを埋める実行側のプラグイン" +
+          "（orc::NOSThreadLocalPlugin）が無い");
+  return Error::success();
 }
 
 static Error buildTables_NOS_x86_64(LinkGraph &G) {
@@ -220,6 +245,8 @@ void jitlink::link_NOS_x86_64(std::unique_ptr<LinkGraph> G,
 
   if (auto Err = Ctx->modifyPassConfig(*G, Config))
     return Ctx->notifyFailed(std::move(Err));
+  // プラグインの段（modifyPassConfig が足した）の後に確かめる。
+  Config.PostFixupPasses.push_back(checkTLSDescriptors_NOS_x86_64);
 
   NOSJITLinker_x86_64::link(std::move(Ctx), std::move(G), std::move(Config));
 }
