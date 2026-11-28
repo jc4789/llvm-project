@@ -4741,6 +4741,30 @@ void ItaniumCXXABI::EmitFundamentalRTTIDescriptors(const CXXRecordDecl *RD) {
 /// given type?
 ItaniumCXXABI::RTTIUniquenessKind ItaniumCXXABI::classifyRTTIUniqueness(
     QualType CanTy, llvm::GlobalValue::LinkageTypes Linkage) const {
+  // .NOS（Nocturne）：イメージは名前を横取りしないので、どのイメージにも同じ型の
+  // type_info の写しがありうる。言語のリンケージを持つ型（ほかの翻訳単位からも
+  // 同じ型として見える型）の写しは等しいので、その type_info の名前のポインターに
+  // 印（最上位の bit）を付け、libc++ は番地が違って両方に印がある時だけ名前で比べる。
+  // 内部リンケージの型（無名の名前空間の型）は、名前が同じでもイメージごとに別の
+  // 型なので印を付けない。見え方は変えない（エクスポートはリンクの一覧が決める）。
+  // 印は型で決め、type_info の LLVM のリンケージでは決めない：キー関数を持つクラスと
+  // 基本型の type_info も、ほかのイメージの写しと比べられる。
+  if (CGM.getTriple().isOSNocturne()) {
+    switch (CanTy->getLinkage()) {
+    case clang::Linkage::Invalid:
+      llvm_unreachable("Linkage hasn't been computed!");
+    case clang::Linkage::None:
+    case clang::Linkage::Internal:
+    case clang::Linkage::UniqueExternal:
+      return RUK_Unique;
+    case clang::Linkage::VisibleNone:
+    case clang::Linkage::Module:
+    case clang::Linkage::External:
+      return RUK_NonUniqueVisible;
+    }
+    llvm_unreachable("Invalid linkage!");
+  }
+
   if (shouldRTTIBeUnique())
     return RUK_Unique;
 

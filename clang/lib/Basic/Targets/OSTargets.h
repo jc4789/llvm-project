@@ -1151,6 +1151,14 @@ protected:
 
 public:
   using OSTargetInfo<Target>::OSTargetInfo;
+
+  /// .NOS のイメージは名前を横取りしないので、あいまいなリンケージの vtable
+  /// （キー関数の無いクラス）は、それを使うイメージごとに写しを持ち、番地が
+  /// プロセスで一つにならない。キー関数のある vtable は、定義するイメージに
+  /// 一つだけあり、ほかのイメージはインポートで同じ番地を指す。
+  VTableUniquenessKind getVTableUniqueness() const override {
+    return VTableUniquenessKind::UniqueIfStrongLinkage;
+  }
 };
 
 } // namespace targets

@@ -78,17 +78,21 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
   if (!NoDefaultLibs) {
+    // C++ のランタイム（cxx.NLIB。libc++、libc++abi、libunwind をまとめた共有
+    // ライブラリーで、プロセスに一つ）。アンワインダーはこの中にだけあるので、
+    // C のリンクでも --unwindlib=libunwind を書けば入力にする。
+    const Arg *Unwind = Args.getLastArg(options::OPT_unwindlib_EQ);
     if (TC.ShouldLinkCXXStdlib(Args))
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
+    else if (Unwind && TC.GetUnwindLibType(Args) == ToolChain::UNW_CompilerRT)
+      CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("cxx.NLIB")));
     if (!Args.hasArg(options::OPT_nolibc))
       CmdArgs.push_back("-lc");
-    // コンパイラーのランタイムとアンワインダーは最後（C ライブラリーも
-    // 呼ぶ）。ライブラリーは全部アーカイブで、使うメンバーだけが入る。
-    // GetRuntimeLibType は --rtlib= の名前を確かめる（compiler-rt だけ）。
+    // コンパイラーのランタイムは最後（C ライブラリーも呼ぶ）。アーカイブで、
+    // 使うメンバーだけがイメージに入る。GetRuntimeLibType は --rtlib= の名前を
+    // 確かめる（compiler-rt だけ）。
     TC.GetRuntimeLibType(Args);
     CmdArgs.push_back(TC.getCompilerRTArgString(Args, "builtins"));
-    if (TC.GetUnwindLibType(Args) == ToolChain::UNW_CompilerRT)
-      CmdArgs.push_back("-lunwind");
   }
   Args.ClaimAllArgs(options::OPT_stdlib_EQ);
 
@@ -138,6 +142,17 @@ ToolChain::UnwindLibType Nocturne::GetUnwindLibType(const ArgList &Args) const {
           << A->getAsString(Args);
   }
   return ToolChain::UNW_CompilerRT;
+}
+
+void Nocturne::AddCXXStdlibLibArgs(const ArgList &Args,
+                                   ArgStringList &CmdArgs) const {
+  // -stdlib= の名前を確かめる（libc++ だけ）。
+  GetCXXStdlibType(Args);
+  CmdArgs.push_back(Args.MakeArgString(GetFilePath("cxx.NLIB")));
+  // 実験の機能（libc++experimental.a）はプロセスの状態を持たず、アーカイブの
+  // まま使うイメージに入る。
+  if (Args.hasArg(options::OPT_fexperimental_library))
+    CmdArgs.push_back("-lc++experimental");
 }
 
 ToolChain::CXXStdlibType Nocturne::GetCXXStdlibType(const ArgList &Args) const {

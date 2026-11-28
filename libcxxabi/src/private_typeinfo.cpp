@@ -515,6 +515,14 @@ __class_type_info::can_catch(const __shim_type_info* thrown_type,
 // different offset (adjustedPtr) from any previously recorded, this indicates
 // an ambiguous case within the virtual base.
 
+// 二つの vbase_cookie が同じ仮想基底を指すか。type_info の写しが一つとは限らない
+// ABI（Nocturne：外部リンケージの型の type_info は、イメージごとに写しを持ちうる）
+// では、二つの写しの名前は、番地が違って中身が同じ文字列なので、文字列で比べる。
+static bool same_vbase_cookie(const void* x, const void* y) {
+  return x == y || (x != nullptr && y != nullptr &&
+                    strcmp(static_cast<const char*>(x), static_cast<const char*>(y)) == 0);
+}
+
 void
 __class_type_info::process_found_base_class(__dynamic_cast_info* info,
                                                void* adjustedPtr,
@@ -527,7 +535,7 @@ __class_type_info::process_found_base_class(__dynamic_cast_info* info,
     // stash the virtual base cookie.
     info->dst_ptr_not_leading_to_static_ptr = info->vbase_cookie;
     info->number_to_static_ptr = 1;
-  } else if (info->dst_ptr_not_leading_to_static_ptr == info->vbase_cookie &&
+  } else if (same_vbase_cookie(info->dst_ptr_not_leading_to_static_ptr, info->vbase_cookie) &&
              info->dst_ptr_leading_to_static_ptr == adjustedPtr) {
     // We've been here before.  Update path to "most public"
     if (info->path_dst_ptr_to_static_ptr == not_public_path)

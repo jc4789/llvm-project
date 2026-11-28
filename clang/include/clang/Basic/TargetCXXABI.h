@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -63,9 +64,11 @@ public:
   static bool isABI(StringRef Name) { return getABIMap().contains(Name); }
 
   // Return true if this target should use the relative vtables C++ ABI by
-  // default.
+  // default. Nocturne の C++ の ABI は相対の vtable：vtable がリロケーションを
+  // 持たない定数になり、共有ライブラリーの vtable のページを全プロセスで共有する
+  // （docs/records/nos-20261127/sekkei.md の 2.10）。
   static bool usesRelativeVTables(const llvm::Triple &T) {
-    return T.isOSFuchsia();
+    return T.isOSFuchsia() || T.isOSNocturne();
   }
 
   /// A bogus initialization of the platform ABI.

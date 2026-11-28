@@ -173,6 +173,12 @@ public:
 #      elif defined(__APPLE__) && defined(__LP64__) && !defined(__x86_64__)
 #        define _LIBCPP_TYPEINFO_COMPARISON_IMPLEMENTATION 3
 
+// Nocturne：外部リンケージの型の type_info は、イメージごとに写しを持ちうる。clang は
+// その写しの名前のポインターの最上位の bit を立てる（内部リンケージの型の type_info は
+// 一つで、bit は 0）ので、NonUniqueARMRTTIBit の実装で比べる。
+#      elif defined(__nocturne__)
+#        define _LIBCPP_TYPEINFO_COMPARISON_IMPLEMENTATION 3
+
 // On all other platforms, assume the Itanium C++ ABI and use the Unique implementation.
 #      else
 #        define _LIBCPP_TYPEINFO_COMPARISON_IMPLEMENTATION 1

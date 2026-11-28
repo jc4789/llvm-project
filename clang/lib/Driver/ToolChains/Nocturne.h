@@ -41,8 +41,8 @@ public:
 namespace toolchains {
 
 // SDK（sysroot。--sysroot が無ければ C:\Nocturne\SDK）は、C と C++ の
-// ライブラリーのヘッダーを Include に、crt1.o、libc.a、libc++.a、libunwind.a を
-// Lib に持つ。
+// ライブラリーのヘッダーを Include に、リンクの入力を Lib に持つ。C++ の
+// ランタイムは共有ライブラリー cxx.NLIB（libc++、libc++abi、libunwind）。
 class LLVM_LIBRARY_VISIBILITY Nocturne final : public ToolChain {
 public:
   Nocturne(const Driver &D, const llvm::Triple &Triple,
@@ -58,12 +58,15 @@ public:
   }
   bool isPICDefaultForced() const override { return false; }
 
-  // SDK のランタイムは compiler-rt、アンワインダーは libunwind（無しも
-  // 選べる）、C++ の標準ライブラリーは libc++ だけ。ほかの名前はエラー。
+  // SDK のランタイムは compiler-rt、アンワインダーは cxx.NLIB の中の
+  // libunwind（無しも選べる）、C++ の標準ライブラリーは libc++ だけ。ほかの
+  // 名前はエラー。
   RuntimeLibType
   GetRuntimeLibType(const llvm::opt::ArgList &Args) const override;
   UnwindLibType GetUnwindLibType(const llvm::opt::ArgList &Args) const override;
   CXXStdlibType GetCXXStdlibType(const llvm::opt::ArgList &Args) const override;
+  void AddCXXStdlibLibArgs(const llvm::opt::ArgList &Args,
+                           llvm::opt::ArgStringList &CmdArgs) const override;
   // スタックを巻き戻すのは C++ の例外だけで、巻き戻すコードには
   // -fexceptions が表を作る。
   UnwindTableLevel
