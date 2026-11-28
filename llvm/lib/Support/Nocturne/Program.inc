@@ -102,7 +102,7 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
                     unsigned MemoryLimit, std::string *ErrMsg,
                     BitVector *AffinityMask, bool DetachProcess) {
   assert(!AffinityMask && "Nocturne does not place an app on chosen CPUs");
-  // 系はアプリの記憶の上限を決める口を持たないので、MemoryLimit は使わない。
+  // 系はアプリの記憶の上限を決める API を持たないので、MemoryLimit は使わない。
 
   SmallString<256> Path;
   if (std::error_code EC = nocturne::completePath(Program, Path)) {

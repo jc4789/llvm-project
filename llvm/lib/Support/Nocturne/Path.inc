@@ -32,7 +32,7 @@ std::error_code nocturne::completePath(const Twine &Path,
   SmallString<128> Storage;
   StringRef Name = Path.toStringRef(Storage);
   std::string Copy;
-  // Path が Result の中を指す時は、書く前に写す。
+  // Path が Result の中を指す時は、書く前にコピーする。
   if (Name.data() >= Result.data() && Name.data() < Result.data() + Result.size()) {
     Copy = Name.str();
     Name = Copy;
@@ -438,8 +438,8 @@ std::error_code setLastAccessAndModificationTime(int FD, TimePoint<> AccessTime,
   return R < 0 ? nocturne::errorCode(R) : std::error_code();
 }
 
-// 領域は文書の部分の写しで、作る時に読む。写しへの変更は文書に届かないので、readwrite の領域は出さない。
-// readonly の領域は文書を読むハンドルの写しのページ（n_document_map）で、頁は触れた時に文書から読む。
+// 領域は文書の部分のコピーで、作る時に読む。コピーへの変更は文書に届かないので、readwrite の領域は出さない。
+// readonly の領域は文書を読むハンドルをマップしたページ（n_document_map）で、頁は触れた時に文書から読む。
 std::error_code mapped_file_region::init(int FD, uint64_t Offset, mapmode Mode,
                                          const char *Name) {
   assert(Size != 0);

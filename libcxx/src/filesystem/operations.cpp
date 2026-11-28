@@ -336,7 +336,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   if (!ShouldCopy)
     return false;
 
-  // 写しは自分の文書に作り、全部を保存してから to の名前を取る：それより前の失敗は to を前のまま残す。
+  // コピーは自分の文書に作り、全部を保存してから to の名前を取る：それより前の失敗は to を前のまま残す。
   // （replace の形の文書はやめられない：閉じると保存する。）
   const size_t chunk = 1 << 20;
   unique_ptr<uint8_t[]> buffer(new uint8_t[chunk]);

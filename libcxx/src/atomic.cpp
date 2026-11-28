@@ -391,7 +391,7 @@ static void __platform_wait_on_address(void const* __ptr, void const* __val, May
 template <std::size_t _Size>
 static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
   static_assert(_Size == 4 || _Size == 8, "Can only wake up on 4- or 8-byte values");
-  // 数 0 は待つ者を全部起こす。
+  // 数 0 は待つ者を全部目覚めさせる。
   n_wake_address(reinterpret_cast<size_t>(__ptr), __notify_one ? 1 : 0);
 }
 

@@ -175,14 +175,14 @@ namespace sys {
   };
 
 #if defined(__nocturne__)
-  /// Nocturne のコードの領域（docs/nocturne-native-abi.md §7 の n_code_*）。Nocturne のプロセスの写しに
+  /// Nocturne のコードの領域（docs/nocturne-native-abi.md §7 の n_code_*）。Nocturne のプロセスのマップに
   /// 書けて実行できる頁は一度も無く、実行できる頁を作るのは入れ（install）だけで、Memory は実行の権利を
   /// 出さない。JIT は先に領域の番地を取り、その番地へ向けて別の書ける記憶にコードを組み、組み終えた区画の
-  /// 中身をカーネルに領域の新しい頁へ写させる。入れた頁は外す（remove）まで変わらない。領域を壊すと、入れた
+  /// 中身をカーネルに領域の新しい頁へコピーさせる。入れた頁は外す（remove）まで変わらない。領域を壊すと、入れた
   /// 全部が外れ、番地が返る。
   class LLVM_ABI CodeRegion {
   public:
-    /// 入れる区画。Content の頭の ContentSize バイトを写し、Size までの残りは 0。
+    /// 入れる区画。Content の頭の ContentSize バイトをコピーし、Size までの残りは 0。
     struct Segment {
       size_t Offset;      ///< 領域の頭からの差（頁の倍数）
       size_t Size;        ///< 頁へ切り上げる。0 の区画は入れない
@@ -206,7 +206,7 @@ namespace sys {
     char *base() const { return Base; }
     size_t size() const { return Size; }
 
-    /// Segments（重ならない）を一つの入れとして写す。入れは頭の区画の頭から末の区画の終わりまで（間の
+    /// Segments（重ならない）を一つの入れとしてコピーする。入れは頭の区画の頭から末の区画の終わりまで（間の
     /// 頁も）で、そこに前の入れが残っていれば何も変えずに誤り。入れる区画が無ければ何もしない。
     std::error_code install(ArrayRef<Segment> Segments);
 

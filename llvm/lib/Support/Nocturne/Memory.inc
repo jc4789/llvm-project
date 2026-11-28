@@ -112,7 +112,7 @@ std::error_code Memory::protectMappedMemory(const MemoryBlock &M,
   return std::error_code();
 }
 
-// x86-64 の命令の cache は書き込みと一致している。入れた頁はカーネルが新しく写した頁。
+// x86-64 の命令の cache は書き込みと一致している。入れた頁はカーネルが新しくコピーした頁。
 void Memory::InvalidateInstructionCache(const void *Addr, size_t Len) {}
 
 // 区画の Flags の入れの種類。0 は入れない区画。

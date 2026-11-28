@@ -66,10 +66,10 @@ void llvm::set_thread_name(const Twine &Name) {
   n_thread_name(NameStr.data(), NameStr.size());
 }
 
-// 系はスレッドの名前を読み返す口を持たない。
+// 系はスレッドの名前を読み返す API を持たない。
 void llvm::get_thread_name(SmallVectorImpl<char> &Name) { Name.clear(); }
 
-// 優先度を公平の級の重み（1 から N_SCHEDULE_WEIGHT_DEFAULT）に写す：Default は既定の重み、Low は既定の 8 分の 1
+// 優先度を公平の級の重み（1 から N_SCHEDULE_WEIGHT_DEFAULT）に対応させる：Default は既定の重み、Low は既定の 8 分の 1
 // （手の空いた CPU があれば走り、争えば既定のスレッドに譲る）、Background は一番小さい重み（ほかが欲しがる間は
 // ほとんど走らない）。
 llvm::SetThreadPriorityResult
