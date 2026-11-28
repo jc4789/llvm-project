@@ -1910,8 +1910,8 @@ bool X86DAGToDAGISel::matchLoadInAddress(LoadSDNode *N, X86ISelAddressMode &AM,
   // zero-extended to 64 bits and then added it to the base address, which gives
   // unwanted results when the register holds a negative value.
   // For more information see http://people.redhat.com/drepper/tls.pdf
-  // Nocturne の %fs:0 は struct n_thread_block で、頭の語が自分の番地
-  // （Nocturne の docs/nocturne-native-abi.md の §0）。
+  // Nocturne の FS は中核のライブラリーのスレッドの区画を指し、%fs:0 が区画の
+  // 番地を持つ（Nocturne の docs/nos.md の 5.5）。
   if (isNullConstant(Address) && AM.Segment.getNode() == nullptr &&
       !IndirectTlsSegRefs &&
       (Subtarget->isTargetGlibc() || Subtarget->isTargetMusl() ||
