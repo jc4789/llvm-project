@@ -1037,6 +1037,8 @@ public:
   void setGVProperties(llvm::GlobalValue *GV, const NamedDecl *D) const;
 
   void setGVPropertiesAux(llvm::GlobalValue *GV, const NamedDecl *D) const;
+  /// 属性 nocturne_contract を、宣言のメタデータ nocturne.contract にする。
+  void setNocturneContract(llvm::GlobalValue *GV, const NamedDecl *D) const;
 
   /// Set the TLS mode for the given LLVM GlobalValue for the thread-local
   /// variable declaration D.

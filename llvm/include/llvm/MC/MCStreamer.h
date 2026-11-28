@@ -672,6 +672,13 @@ public:
   ///  .size symbol, expression
   virtual void emitELFSize(MCSymbol *Symbol, const MCExpr *Value);
 
+  /// .NOS の契約の宣言への参照（nos.h の struct nos_contract_symbol）。
+  ///
+  /// アセンブリの文では：
+  ///  .nos_contract symbol, "provider", major, since
+  virtual void emitNOSContract(MCSymbol *Symbol, StringRef Provider,
+                               unsigned Major, unsigned Since);
+
   /// Emit an ELF .symver directive.
   ///
   /// This corresponds to an assembler statement such as:

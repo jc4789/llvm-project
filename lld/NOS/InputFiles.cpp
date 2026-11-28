@@ -257,6 +257,8 @@ static TableRule objectTableRule(uint32_t type) {
     return {true, NOS_MIN_RELOCATION, true, false};
   case NOS_OBJECT_GROUPS:
     return {true, NOS_MIN_GROUP, true, false};
+  case NOS_OBJECT_CONTRACT_SYMBOLS:
+    return {true, NOS_MIN_CONTRACT_SYMBOL, false, false};
   }
   return {};
 }
@@ -281,20 +283,22 @@ bool ObjectFile::readTables() {
       return fail("機能の配列が昇順でない");
     features.push_back(f);
   }
-  TableRef tables[NOS_OBJECT_GROUPS + 1];
+  TableRef tables[NOS_OBJECT_CONTRACT_SYMBOLS + 1];
   if (!TableList{slice, h.table_count, h.table_bytes, h.tables, objectTableRule,
                  failFn}
            .read(tables))
     return false;
   if ((tables[NOS_OBJECT_SECTIONS].present ||
-       tables[NOS_OBJECT_SYMBOLS].present) &&
+       tables[NOS_OBJECT_SYMBOLS].present ||
+       tables[NOS_OBJECT_CONTRACT_SYMBOLS].present) &&
       !tables[NOS_OBJECT_STRINGS].present)
-    return fail("SECTIONS か SYMBOLS があり、STRINGS がない");
+    return fail("SECTIONS、SYMBOLS か CONTRACT_SYMBOLS があり、STRINGS がない");
   strings = tables[NOS_OBJECT_STRINGS];
   sectionTable = tables[NOS_OBJECT_SECTIONS];
   symbolTable = tables[NOS_OBJECT_SYMBOLS];
   relocationTable = tables[NOS_OBJECT_RELOCATIONS];
   groupTable = tables[NOS_OBJECT_GROUPS];
+  contractTable = tables[NOS_OBJECT_CONTRACT_SYMBOLS];
   return true;
 }
 
@@ -335,8 +339,31 @@ bool ObjectFile::checkSymbols() {
   return true;
 }
 
+// 契約の宣言への参照：symbol の昇順で、未定義のシンボルを指し、プロバイダーの
+// 名前が空でない。
+bool ObjectFile::checkContracts() {
+  StringRef names = tableBytes(slice, strings);
+  for (uint64_t i = 0, n = contractTable.count(); i < n; i++) {
+    auto c = readEntry<nos_contract_symbol>(
+        slice, contractTable.offset + i * contractTable.entryBytes,
+        contractTable.entryBytes);
+    std::string which = ("契約の参照 " + Twine(i)).str();
+    if (c.symbol >= rawSymbols.size() ||
+        (!contracts.empty() && contracts.back().symbol >= c.symbol))
+      return fail(which + " のシンボルの番号が範囲の外か昇順でない");
+    if (rawSymbols[c.symbol].section != NOS_SYMBOL_UNDEFINED)
+      return fail(which + " のシンボル " + symbolName(c.symbol) +
+                  " が未定義でない");
+    std::optional<StringRef> provider = tableString(names, c.provider);
+    if (!provider || provider->empty())
+      return fail(which + " のプロバイダーの名前が STRINGS の外か空");
+    contracts.push_back(c);
+  }
+  return true;
+}
+
 bool ObjectFile::open() {
-  if (!readTables() || !checkSymbols())
+  if (!readTables() || !checkSymbols() || !checkContracts())
     return false;
   for (uint64_t i = 0, n = groupTable.count(); i < n; i++) {
     auto g = readEntry<nos_group>(slice,
@@ -373,7 +400,7 @@ struct SectionCheck {
 } // namespace
 
 const char *SectionCheck::problem() const {
-  if (s.role < NOS_ROLE_CODE || s.role > NOS_ROLE_BLOB)
+  if (s.role < NOS_ROLE_CODE || s.role > NOS_ROLE_STACK_SIZES)
     return "役割を知らない";
   if (s.align_shift > 30)
     return "アラインメントが 1 GiB を超える";
@@ -495,6 +522,9 @@ bool ObjectFile::readRelocations(Section *sec, const nos_section &raw) {
         rawSymbols[r.symbol].type == NOS_SYMBOL_FILE)
       return fail(sec->where(r.offset) +
                   "：リロケーションのシンボルの番号が範囲の外か FILE");
+    if (sec->role == NOS_ROLE_STACK_SIZES && r.kind != NOS_X86_64_ABS64)
+      return fail(sec->where(r.offset) +
+                  "：フレームの記録のリロケーションが ABS64 でない");
     sec->relocs.push_back({r.offset, r.addend, r.kind, symbols[r.symbol]});
   }
   llvm::stable_sort(sec->relocs, [](const Reloc &a, const Reloc &b) {
@@ -564,6 +594,25 @@ void ObjectFile::addSymbols(Ctx &ctx) {
       ctx.symtab->define(s, this, sec, r.value, r.size, r.binding, r.type,
                          r.visibility);
     symbols[i] = s;
+  }
+  // 契約の参照は、表のシンボルに付ける。同じ名前を参照するオブジェクトの間で
+  // 食い違えば、ヘッダーの版の違う翻訳単位が混ざっている。
+  StringRef names = tableBytes(slice, strings);
+  for (const nos_contract_symbol &c : contracts) {
+    Symbol *s = symbols[c.symbol];
+    StringRef provider = *tableString(names, c.provider);
+    if (!s->contract) {
+      s->contract = make<ContractReference>(
+          ContractReference{provider, c.major, c.since, this});
+      continue;
+    }
+    const ContractReference &old = *s->contract;
+    if (old.provider != provider || old.major != c.major ||
+        old.since != c.since)
+      error(s->name + " の契約の参照が食い違う：" + old.provider + " " +
+            Twine(old.major) + "." + Twine(old.since) + " と " + provider +
+            " " + Twine(c.major) + "." + Twine(c.since) + "\n>>> " +
+            old.file->name + "\n>>> " + name);
   }
 }
 

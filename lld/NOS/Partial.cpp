@@ -16,7 +16,8 @@
 // セクションを指すリロケーションは、部分リンクをしない時と同じに扱われる。
 //
 // グローバルのシンボルは一つにまとめる。--keep-global と --keep-global-list が
-// あれば、一覧に無い定義はローカルにする。
+// あれば、一覧に無い定義はローカルにする。未定義のまま残るシンボルの契約の
+// 参照（CONTRACT_SYMBOLS）は、出力の番号で書き直す。
 //
 //===----------------------------------------------------------------------===//
 
@@ -25,6 +26,7 @@
 #include "Writer.h"
 #include "lld/Common/ErrorHandler.h"
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/MathExtras.h"
 #include <cstring>
 #include <set>
@@ -45,6 +47,7 @@ private:
   void addGlobals();
   void addGroups();
   void addRelocations();
+  void addContracts();
   void write();
   uint32_t sectionNumber(const Section *sec) const {
     return sectionIndex.lookup(sec) + 1;
@@ -59,6 +62,7 @@ private:
   std::vector<nos_symbol> symbols;
   std::vector<nos_relocation> relocations;
   std::vector<nos_group> groups;
+  std::vector<nos_contract_symbol> contracts;
   // オブジェクトごとの、グループの出力の番号の始まり。
   DenseMap<const ObjectFile *, uint32_t> groupBase;
 };
@@ -175,6 +179,18 @@ void PartialWriter::addRelocations() {
   }
 }
 
+// 未定義のまま書いたシンボルの契約の参照。出力の番号の昇順。
+void PartialWriter::addContracts() {
+  for (const Symbol *s : ctx.symtab->symbols())
+    if (s->contract && s->outputIndex != noIndex && !s->isDefinedHere())
+      contracts.push_back({s->outputIndex, strings.add(s->contract->provider),
+                           s->contract->major, s->contract->since});
+  llvm::sort(contracts, [](const nos_contract_symbol &a,
+                           const nos_contract_symbol &b) {
+    return a.symbol < b.symbol;
+  });
+}
+
 template <class T>
 static void put(std::vector<uint8_t> &out, uint64_t at, const T &x) {
   std::memcpy(out.data() + at, &x, sizeof x);
@@ -209,6 +225,8 @@ void PartialWriter::write() {
       relocations.data(), sizeof(nos_relocation) * relocations.size());
   add(NOS_OBJECT_GROUPS, NOS_TABLE_CRITICAL, sizeof(nos_group), groups.data(),
       sizeof(nos_group) * groups.size());
+  add(NOS_OBJECT_CONTRACT_SYMBOLS, 0, sizeof(nos_contract_symbol),
+      contracts.data(), sizeof(nos_contract_symbol) * contracts.size());
 
   const uint64_t sliceOffset = sizeof(nos_file) + sizeof(nos_slice);
   uint64_t featuresAt = sizeof(nos_object);
@@ -270,6 +288,7 @@ void PartialWriter::run() {
   addGlobals();
   addGroups();
   addRelocations();
+  addContracts();
   if (errorCount())
     return;
   write();

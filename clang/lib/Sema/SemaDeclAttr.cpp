@@ -3529,6 +3529,32 @@ bool Sema::checkSectionName(SourceLocation LiteralLoc, StringRef SecName) {
   return true;
 }
 
+/// nocturne_contract("プロバイダー", major, since)（docs/contract.md）。
+static void handleNocturneContractAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  StringRef Provider;
+  SourceLocation ProviderLoc;
+  if (!S.checkStringLiteralArgumentAttr(AL, 0, Provider, &ProviderLoc))
+    return;
+  if (Provider.empty()) {
+    S.Diag(ProviderLoc, diag::err_nocturne_contract_provider);
+    return;
+  }
+  uint32_t Major, Since;
+  if (!S.checkUInt32Argument(AL, AL.getArgAsExpr(1), Major, 1) ||
+      !S.checkUInt32Argument(AL, AL.getArgAsExpr(2), Since, 2))
+    return;
+  if (const auto *Old = D->getAttr<NocturneContractAttr>()) {
+    if (Old->getProvider() != Provider || Old->getMajor() != Major ||
+        Old->getSince() != Since) {
+      S.Diag(AL.getLoc(), diag::err_nocturne_contract_mismatch) << AL;
+      S.Diag(Old->getLocation(), diag::note_previous_attribute);
+    }
+    return;
+  }
+  D->addAttr(::new (S.Context)
+                 NocturneContractAttr(S.Context, AL, Provider, Major, Since));
+}
+
 static void handleSectionAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
   // Make sure that there is a string literal as the sections's single
   // argument.
@@ -8037,6 +8063,9 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
     break;
   case ParsedAttr::AT_Section:
     handleSectionAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneContract:
+    handleNocturneContractAttr(S, D, AL);
     break;
   case ParsedAttr::AT_CodeModel:
     handleCodeModelAttr(S, D, AL);

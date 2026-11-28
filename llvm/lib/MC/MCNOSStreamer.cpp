@@ -132,6 +132,14 @@ void MCNOSStreamer::emitELFSize(MCSymbol *Symbol, const MCExpr *Value) {
   static_cast<MCSymbolNOS *>(Symbol)->setSize(Value);
 }
 
+void MCNOSStreamer::emitNOSContract(MCSymbol *Symbol, StringRef Provider,
+                                    unsigned Major, unsigned Since) {
+  // 参照の記録だけで、シンボルを表に入れない：使われないシンボルは書かれず、
+  // 定義されたシンボルの記録は書き手が捨てる（NOSObjectWriter）。
+  static_cast<MCSymbolNOS *>(Symbol)->setContract(
+      getContext().allocateString(Provider), Major, Since);
+}
+
 void MCNOSStreamer::emitZerofill(MCSection *Section, MCSymbol *Symbol,
                                  uint64_t Size, Align ByteAlignment,
                                  SMLoc Loc) {

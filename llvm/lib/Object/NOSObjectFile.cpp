@@ -29,8 +29,9 @@ static const TableRule ObjectRules[] = {
     /* NOS_OBJECT_SYMBOLS */ {NOS_MIN_SYMBOL, true, false, false},
     /* NOS_OBJECT_RELOCATIONS */ {NOS_MIN_RELOCATION, true, false, false},
     /* NOS_OBJECT_GROUPS */ {NOS_MIN_GROUP, true, false, false},
+    /* NOS_OBJECT_CONTRACT_SYMBOLS */ {NOS_MIN_CONTRACT_SYMBOL, false, false, false},
 };
-static_assert(std::size(ObjectRules) == NOS_OBJECT_GROUPS + 1,
+static_assert(std::size(ObjectRules) == NOS_OBJECT_CONTRACT_SYMBOLS + 1,
               "オブジェクトのテーブルの決まり");
 
 static bool isEmptyRole(uint32_t Role) {
@@ -55,6 +56,8 @@ NOSObjectFile::create(MemoryBufferRef Buffer) {
   if (Error E = O->checkSymbols())
     return std::move(E);
   if (Error E = O->checkGroups())
+    return std::move(E);
+  if (Error E = O->checkContracts())
     return std::move(E);
   return std::move(O);
 }
@@ -81,6 +84,9 @@ Error NOSObjectFile::readTables(uint64_t Head) {
   Symbols = Tables[NOS_OBJECT_SYMBOLS];
   Relocations = Tables[NOS_OBJECT_RELOCATIONS];
   Groups = Tables[NOS_OBJECT_GROUPS];
+  Contracts = Tables[NOS_OBJECT_CONTRACT_SYMBOLS];
+  if (Contracts.Present && !Tables[NOS_OBJECT_STRINGS].Present)
+    return createError("STRINGS がない");
   return Error::success();
 }
 
@@ -92,7 +98,7 @@ Error NOSObjectFile::checkSections() const {
     };
     if (!isString(Strings, C.name))
       return Bad("名前");
-    if (C.role < NOS_ROLE_CODE || C.role > NOS_ROLE_BLOB || C.align_shift > 30)
+    if (C.role < NOS_ROLE_CODE || C.role > NOS_ROLE_STACK_SIZES || C.align_shift > 30)
       return Bad("役割かアラインメント");
     if (C.flags & 0xFFFFu &
         ~(NOS_SECTION_RETAIN | NOS_SECTION_MERGE | NOS_SECTION_STRINGS))
@@ -126,6 +132,8 @@ Error NOSObjectFile::checkSections() const {
       if (!Bytes || R.symbol >= Symbols.count() ||
           !within(R.offset, Bytes, C.bytes))
         return Bad("リロケーション");
+      if (C.role == NOS_ROLE_STACK_SIZES && R.kind != NOS_X86_64_ABS64)
+        return Bad("フレームの記録のリロケーションが ABS64 でない");
     }
   }
   return Error::success();
@@ -173,9 +181,29 @@ Error NOSObjectFile::checkGroups() const {
   return Error::success();
 }
 
+Error NOSObjectFile::checkContracts() const {
+  for (uint32_t I = 0; I < Contracts.count(); I++) {
+    nos_contract_symbol C = getNOSContractSymbol(I);
+    if (C.symbol >= Symbols.count() ||
+        (I > 0 && getNOSContractSymbol(I - 1).symbol >= C.symbol))
+      return createError("契約の参照 " + Twine(I) + "：シンボルの順");
+    if (getNOSSymbol(C.symbol).section != NOS_SYMBOL_UNDEFINED)
+      return createError("契約の参照 " + Twine(I) + "：シンボルが未定義でない");
+    if (!isString(Strings, C.provider) || stringAt(Strings, C.provider).empty())
+      return createError("契約の参照 " + Twine(I) + "：プロバイダーの名前");
+  }
+  return Error::success();
+}
+
 //===----------------------------------------------------------------------===//
 // テーブルの中身
 //===----------------------------------------------------------------------===//
+
+nos_contract_symbol NOSObjectFile::getNOSContractSymbol(uint32_t Index) const {
+  return readKnown<nos_contract_symbol>(
+      Slice, Contracts.Offset + uint64_t(Index) * Contracts.EntryBytes,
+      Contracts.EntryBytes);
+}
 
 nos_section NOSObjectFile::getNOSSection(uint32_t Index) const {
   return readKnown<nos_section>(

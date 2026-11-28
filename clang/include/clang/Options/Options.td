@@ -6168,6 +6168,11 @@ def mprefer_vector_width_EQ : Joined<["-"], "mprefer-vector-width=">, Group<m_Gr
   Visibility<[ClangOption, CC1Option, FlangOption, FC1Option]>,
   HelpText<"Specifies preferred vector width for auto-vectorization. Defaults to 'none' which allows target specific decisions.">,
   MarshallingInfoString<CodeGenOpts<"PreferVectorWidth">>;
+def mnocturne_minimum_EQ : Joined<["-"], "mnocturne-minimum=">, Group<m_Group>,
+  Visibility<[ClangOption, CC1Option]>,
+  MetaVarName<"<プロバイダー>:<major>.<minor>">,
+  HelpText<"Nocturne の契約の最低の版。since がそれより新しい関数と変数の弱くない使用をエラーにする（契約ごとに一つ）">,
+  MarshallingInfoStringVector<LangOpts<"NocturneMinimums">>;
 def mstack_protector_guard_EQ : Joined<["-"], "mstack-protector-guard=">, Group<m_Group>,
   Visibility<[ClangOption, CC1Option]>,
   HelpText<"Use the given guard (global, tls) for addressing the stack-protector guard">,

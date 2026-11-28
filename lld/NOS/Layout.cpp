@@ -154,6 +154,7 @@ void Layouter::collectSections() {
       case NOS_ROLE_DEBUG:
       case NOS_ROLE_DECLARATION:
       case NOS_ROLE_BLOB:
+      case NOS_ROLE_STACK_SIZES:
         break;
       }
     }

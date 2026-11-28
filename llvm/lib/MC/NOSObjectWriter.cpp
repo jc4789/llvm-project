@@ -10,7 +10,7 @@
 // .NOS のオブジェクト（nos.h の NOS_KIND_OBJECT）を書く。ファイルは
 // struct nos_file、スライス一つ、スライスの中に struct nos_object、機能の
 // 配列、テーブルの一覧、テーブル（STRINGS、SECTIONS、SYMBOLS、RELOCATIONS、
-// GROUPS）、セクションの中身の順に置く。中身はセクションのアラインメントに
+// GROUPS、あれば CONTRACT_SYMBOLS）、セクションの中身の順に置く。中身はセクションのアラインメントに
 // 揃え、スライスの先頭は一番大きいアラインメントに揃える。
 //
 //===----------------------------------------------------------------------===//
@@ -345,6 +345,12 @@ void NOSObjectWriter::checkSection(const MCSectionNOS &Sec) const {
       Ctx.reportError(SMLoc(), "セクション " + Name +
                                    " がリロケーションを持つ（宣言と BLOB は"
                                    "アドレスを持たない）");
+    if (Role == NOS_ROLE_STACK_SIZES)
+      for (const RelocationEntry &R : It->second)
+        if (R.Kind != NOS_X86_64_ABS64)
+          Ctx.reportError(SMLoc(), "セクション " + Name +
+                                       "：フレームの記録のリロケーションは "
+                                       "ABS64 だけ");
     for (const RelocationEntry &R : It->second) {
       if (!R.Symbol->isInSection())
         continue;
@@ -456,9 +462,30 @@ uint64_t NOSObjectWriter::writeObject() {
     GroupW.write<uint32_t>(NOS_GROUP_FIRST);
   }
 
+  // 契約の宣言への参照：表に載った未定義のシンボルの分だけ、番号の順に。
+  // 定義されたシンボルの記録は、このオブジェクトの中で解決するので捨てる。
+  std::vector<std::pair<uint32_t, const MCSymbolNOS *>> ContractList;
+  for (const auto &[Sym, Index] : SymbolIndex) {
+    auto *S = static_cast<const MCSymbolNOS *>(Sym);
+    if (S->hasContract() && Symbols[Index].Section == NOS_SYMBOL_UNDEFINED)
+      ContractList.push_back({Index, S});
+  }
+  llvm::sort(ContractList, [](const auto &A, const auto &B) {
+    return A.first < B.first;
+  });
+  SmallString<0> ContractTable;
+  raw_svector_ostream ContractOS(ContractTable);
+  support::endian::Writer ContractW(ContractOS, llvm::endianness::little);
+  for (const auto &[Index, S] : ContractList) {
+    ContractW.write<uint32_t>(Index);
+    ContractW.write<uint32_t>(Strings.add(S->getContractProvider()));
+    ContractW.write<uint32_t>(S->getContractMajor());
+    ContractW.write<uint32_t>(S->getContractSince());
+  }
+
   // 置き方：スライスの中で、ヘッダー、機能、テーブルの一覧、テーブル、
   // セクションの中身の順。
-  const unsigned TableCount = 5;
+  const unsigned TableCount = ContractList.empty() ? 5 : 6;
   uint64_t FeaturesAt = sizeof(nos_object);
   uint64_t TableListAt =
       alignTo(FeaturesAt + Features.size() * sizeof(uint16_t), 8);
@@ -498,7 +525,8 @@ uint64_t NOSObjectWriter::writeObject() {
       alignTo(SectionsAt + Sections.size() * sizeof(nos_section), 8);
   uint64_t RelocationsAt = SymbolsAt + SymbolTable.size();
   uint64_t GroupsAt = RelocationsAt + RelocationTable.size();
-  uint64_t ContentAt = GroupsAt + GroupTable.size();
+  uint64_t ContractsAt = GroupsAt + GroupTable.size();
+  uint64_t ContentAt = ContractsAt + ContractTable.size();
 
   Align SliceAlign(8);
   std::vector<uint64_t> ContentOffset;
@@ -599,12 +627,15 @@ uint64_t NOSObjectWriter::writeObject() {
              sizeof(nos_relocation), RelocationsAt, RelocationTable.size());
   writeTable(NOS_OBJECT_GROUPS, NOS_TABLE_CRITICAL, sizeof(nos_group),
              GroupsAt, GroupTable.size());
+  if (!ContractList.empty())
+    writeTable(NOS_OBJECT_CONTRACT_SYMBOLS, 0, sizeof(nos_contract_symbol),
+               ContractsAt, ContractTable.size());
 
   W.OS << StringData;
   W.OS.write_zeros(SectionsAt - StringsAt - StringData.size());
   W.OS << SectionTable;
   W.OS.write_zeros(SymbolsAt - SectionsAt - SectionTable.size());
-  W.OS << SymbolTable << RelocationTable << GroupTable;
+  W.OS << SymbolTable << RelocationTable << GroupTable << ContractTable;
 
   uint64_t At = ContentAt;
   for (size_t I = 0; I != Sections.size(); ++I) {

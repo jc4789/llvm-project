@@ -1214,6 +1214,16 @@ def warn_cxx_ms_struct :
 def err_pragma_pack_identifer_not_supported : Error<
   "specifying an identifier within `#pragma pack` is not supported on this target">;
 def err_section_conflict : Error<"%0 causes a section type conflict with %1">;
+// Nocturne の契約（docs/contract.md）
+def err_nocturne_contract_provider : Error<
+  "nocturne_contract のプロバイダーの名前が空">;
+def err_nocturne_contract_mismatch : Error<
+  "%0 の値が前の宣言と違う">;
+def err_nocturne_contract_newer : Error<
+  "%0 は %1 %2.%3 で現れ、最低の版 %2.%4 より新しい（弱い宣言にすると、無い時に NULL になる形で使える）">;
+def warn_nocturne_contract_newer : Warning<
+  "%0 は %1 %2.%3 で現れ、最低の版 %2.%4 より新しい（古い版では、出力は 0、入力は unsupported になる）">,
+  InGroup<DiagGroup<"nocturne-contract">>;
 def warn_section_msvc_compat : Warning<"`#pragma const_seg` for section %1 will"
   " not apply to %0 due to the presence of a %select{mutable field||non-trivial constructor|non-trivial destructor}2">,
   InGroup<IncompatibleMSPragmaSection>;

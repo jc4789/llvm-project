@@ -49,6 +49,8 @@ public:
     addDirectiveHandler<&NOSAsmParser::parseDirectiveStandardSection>(".bss");
     addDirectiveHandler<&NOSAsmParser::parseDirectiveType>(".type");
     addDirectiveHandler<&NOSAsmParser::parseDirectiveSize>(".size");
+    addDirectiveHandler<&NOSAsmParser::parseDirectiveContract>(
+        ".nos_contract");
     addDirectiveHandler<&NOSAsmParser::parseDirectiveSymbolAttribute>(".weak");
     addDirectiveHandler<&NOSAsmParser::parseDirectiveSymbolAttribute>(".local");
     addDirectiveHandler<&NOSAsmParser::parseDirectiveSymbolAttribute>(
@@ -70,6 +72,7 @@ public:
   bool parseDirectiveStandardSection(StringRef Directive, SMLoc);
   bool parseDirectiveType(StringRef, SMLoc);
   bool parseDirectiveSize(StringRef, SMLoc);
+  bool parseDirectiveContract(StringRef, SMLoc);
   bool parseDirectiveSymbolAttribute(StringRef Directive, SMLoc);
 };
 
@@ -301,6 +304,33 @@ bool NOSAsmParser::parseDirectiveSize(StringRef, SMLoc) {
   if (getParser().parseExpression(Expr) || parseEOL())
     return true;
   getStreamer().emitELFSize(Sym, Expr);
+  return false;
+}
+
+/// .nos_contract シンボル, "プロバイダー", major, since
+bool NOSAsmParser::parseDirectiveContract(StringRef, SMLoc) {
+  MCSymbol *Sym;
+  if (getParser().parseSymbol(Sym))
+    return TokError("シンボルの名前が要る");
+  if (parseToken(AsmToken::Comma, ", が要る"))
+    return true;
+  std::string Provider;
+  SMLoc ProviderLoc = getLexer().getLoc();
+  if (getLexer().isNot(AsmToken::String) ||
+      getParser().parseEscapedString(Provider))
+    return TokError("プロバイダーの名前の文字列が要る");
+  if (Provider.empty())
+    return Error(ProviderLoc, "プロバイダーの名前が空");
+  int64_t Major, Since;
+  if (parseToken(AsmToken::Comma, ", が要る") ||
+      getParser().parseAbsoluteExpression(Major) ||
+      parseToken(AsmToken::Comma, ", が要る") ||
+      getParser().parseAbsoluteExpression(Since) || parseEOL())
+    return true;
+  if (Major < 0 || Major > UINT32_MAX || Since < 0 || Since > UINT32_MAX)
+    return TokError("major と since は 32 bit の符号なしの数");
+  getStreamer().emitNOSContract(Sym, Provider, unsigned(Major),
+                                unsigned(Since));
   return false;
 }
 

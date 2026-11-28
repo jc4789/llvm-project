@@ -13,7 +13,9 @@
 //   - アーカイブのメンバーと --start-lib のオブジェクトの定義は遅延の定義で、
 //     WEAK でない参照があった時に、そのファイルを読む。
 //   - オブジェクトとアーカイブに定義の無いシンボルは、リンクの入力のイメージの
-//     エクスポートと転送の項で解決し、インポートにする（Images.cpp）。
+//     エクスポートと転送の項で解決し、インポートにする（Images.cpp）。契約の
+//     宣言への参照（オブジェクトの CONTRACT_SYMBOLS）は、書かれたプロバイダーの
+//     エクスポートからだけ解決し、since が違えばエラー。
 //   - WEAK の参照だけで定義もエクスポートも無いシンボルは 0。
 //
 //===----------------------------------------------------------------------===//
@@ -45,6 +47,15 @@ struct ImportTarget {
   llvm::StringRef ownProvider;
   // 見つけた項の since。
   uint32_t since = 0;
+};
+
+// 契約の宣言への参照（nos.h の struct nos_contract_symbol）。
+struct ContractReference {
+  llvm::StringRef provider;
+  uint32_t major = 0;
+  uint32_t since = 0;
+  // 最初に書いたオブジェクト（診断）。
+  const ObjectFile *file = nullptr;
 };
 
 class Symbol {
@@ -99,6 +110,8 @@ public:
   // インポートの行き先（Images.cpp の resolveImages が書く）。null なら
   // インポートでない。
   const ImportTarget *import = nullptr;
+  // 契約の宣言への参照。オブジェクトの間で同じ（InputFiles.cpp が確かめる）。
+  const ContractReference *contract = nullptr;
   // 部分リンクの出力のシンボルの番号（Partial.cpp が書く）。
   uint32_t outputIndex = noIndex;
 };

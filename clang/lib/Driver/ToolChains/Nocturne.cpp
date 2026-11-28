@@ -190,6 +190,13 @@ void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
   addSystemInclude(DriverArgs, CC1Args, P);
 }
 
+// 契約の最低の版（docs/contract.md の -mnocturne-minimum）は cc1 の Sema が読む。
+void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
+                                     ArgStringList &CC1Args, BoundArch,
+                                     Action::OffloadKind) const {
+  DriverArgs.addAllArgs(CC1Args, {options::OPT_mnocturne_minimum_EQ});
+}
+
 void Nocturne::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
                                             ArgStringList &CC1Args) const {
   if (DriverArgs.hasArg(options::OPT_nostdinc, options::OPT_nostdlibinc,

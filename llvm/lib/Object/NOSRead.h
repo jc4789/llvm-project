@@ -16,6 +16,7 @@
 #define LLVM_LIB_OBJECT_NOSREAD_H
 
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Object/Error.h"
 #include "llvm/Object/NOS.h"

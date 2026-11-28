@@ -151,6 +151,9 @@ public:
   nos_relocation getNOSRelocation(uint64_t Index) const;
   uint32_t getNumberOfNOSGroups() const { return Groups.count(); }
   nos_group getNOSGroup(uint32_t Index) const;
+  /// 契約の宣言への参照（NOS_OBJECT_CONTRACT_SYMBOLS）。symbol の昇順。
+  uint32_t getNumberOfNOSContractSymbols() const { return Contracts.count(); }
+  nos_contract_symbol getNOSContractSymbol(uint32_t Index) const;
 
   uint64_t getSymbolSize(DataRefImpl Symb) const override;
   int64_t getRelocationAddend(DataRefImpl Rel) const override;
@@ -204,10 +207,11 @@ private:
   Error checkSections() const;
   Error checkSymbols() const;
   Error checkGroups() const;
+  Error checkContracts() const;
 
   ArrayRef<uint8_t> Slice;
   StringRef Strings;
-  NOSTable Sections, Symbols, Relocations, Groups;
+  NOSTable Sections, Symbols, Relocations, Groups, Contracts;
 };
 
 /// イメージのスライス一つ。
@@ -313,7 +317,7 @@ private:
 
   ArrayRef<uint8_t> Slice;
   nos_image Head;
-  NOSTable Tables[NOS_IMAGE_TLS_ARGUMENTS + 1];
+  NOSTable Tables[NOS_IMAGE_STACK_SIZES + 1];
   NOSTable DwarfTables[NOS_DWARF_PUBTYPES + 1];
   SmallVector<ImageSection, 8> Sections;
   uint32_t RegionSections = 0; ///< Sections の先頭のリージョンのセクションの数

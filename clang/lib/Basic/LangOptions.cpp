@@ -57,6 +57,30 @@ bool LangOptions::isNoBuiltinFunc(StringRef FuncName) const {
   return false;
 }
 
+bool LangOptions::parseNocturneMinimum(StringRef Value, StringRef &Provider,
+                                       unsigned &Major, unsigned &Minor) {
+  auto [Name, Version] = Value.rsplit(':');
+  auto [MajorText, MinorText] = Version.split('.');
+  if (Name.empty() || Version.size() == Value.size() || MajorText.empty() ||
+      MinorText.empty() || MajorText.getAsInteger(10, Major) ||
+      MinorText.getAsInteger(10, Minor))
+    return false;
+  Provider = Name;
+  return true;
+}
+
+std::optional<unsigned>
+LangOptions::getNocturneMinimum(StringRef Provider, unsigned Major) const {
+  for (const std::string &Value : NocturneMinimums) {
+    StringRef Name;
+    unsigned M, Minor;
+    if (parseNocturneMinimum(Value, Name, M, Minor) && Name == Provider &&
+        M == Major)
+      return Minor;
+  }
+  return std::nullopt;
+}
+
 VersionTuple LangOptions::getOpenCLVersionTuple() const {
   const int Ver = OpenCLCPlusPlus ? OpenCLCPlusPlusVersion : OpenCLVersion;
   if (OpenCLCPlusPlus && Ver != 100)

@@ -383,6 +383,23 @@ bool Sema::DiagnoseUseOfDecl(NamedDecl *D, ArrayRef<SourceLocation> Locs,
   DiagnoseAvailabilityOfDecl(D, Locs, UnknownObjCClass, ObjCPropertyAccess,
                              AvoidPartialAvailabilityChecks, ClassReceiver);
 
+  // Nocturne の契約の最低の版（docs/contract.md）。typeof と decltype の中の
+  // 名前（弱い宣言のし直し）は使用でない。関数と変数は弱い宣言なら許し、
+  // 弱くできない欄と列挙の値は警告にする。
+  if (const auto *Contract = D->getAttr<NocturneContractAttr>();
+      Contract && !isUnevaluatedContext()) {
+    std::optional<unsigned> Minimum = getLangOpts().getNocturneMinimum(
+        Contract->getProvider(), Contract->getMajor());
+    if (Minimum && Contract->getSince() > *Minimum) {
+      bool Data = isa<FieldDecl, EnumConstantDecl>(D);
+      if (Data || !cast<ValueDecl>(D)->isWeak())
+        Diag(Loc, Data ? diag::warn_nocturne_contract_newer
+                       : diag::err_nocturne_contract_newer)
+            << D << Contract->getProvider() << Contract->getMajor()
+            << Contract->getSince() << *Minimum;
+    }
+  }
+
   DiagnoseUnusedOfDecl(*this, D, Loc);
 
   diagnoseUseOfInternalDeclInInlineFunction(*this, D, Loc);

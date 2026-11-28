@@ -2331,6 +2331,29 @@ void CodeGenModule::setGVPropertiesAux(llvm::GlobalValue *GV,
   setGlobalVisibility(GV, D);
   setDSOLocal(GV);
   GV->setPartition(CodeGenOpts.SymbolPartition);
+  setNocturneContract(GV, D);
+}
+
+/// 契約の宣言（属性 nocturne_contract）の印。.NOS のコード生成が、未定義の
+/// 宣言への参照をオブジェクトの CONTRACT_SYMBOLS に書く
+/// （TargetLoweringObjectFileNOS::emitModuleMetadata）。
+void CodeGenModule::setNocturneContract(llvm::GlobalValue *GV,
+                                        const NamedDecl *D) const {
+  auto *GO = dyn_cast<llvm::GlobalObject>(GV);
+  if (!GO || !D)
+    return;
+  const auto *Contract =
+      D->getMostRecentDecl()->getAttr<NocturneContractAttr>();
+  if (!Contract)
+    return;
+  llvm::LLVMContext &Ctx = GV->getContext();
+  llvm::Metadata *Ops[] = {
+      llvm::MDString::get(Ctx, Contract->getProvider()),
+      llvm::ConstantAsMetadata::get(
+          llvm::ConstantInt::get(Int32Ty, Contract->getMajor())),
+      llvm::ConstantAsMetadata::get(
+          llvm::ConstantInt::get(Int32Ty, Contract->getSince()))};
+  GO->setMetadata("nocturne.contract", llvm::MDNode::get(Ctx, Ops));
 }
 
 static llvm::GlobalVariable::ThreadLocalMode GetLLVMTLSModel(StringRef S) {

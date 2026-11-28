@@ -546,6 +546,10 @@ public:
   /// A list of all -fno-builtin-* function names (e.g., memset).
   std::vector<std::string> NoBuiltinFuncs;
 
+  /// -mnocturne-minimum=<プロバイダー>:<major>.<minor> の値（契約ごとに一つ。
+  /// docs/contract.md）。
+  std::vector<std::string> NocturneMinimums;
+
   /// A prefix map for __FILE__, __BASE_FILE__ and __builtin_FILE().
   std::map<std::string, std::string, std::greater<std::string>> MacroPrefixMap;
 
@@ -699,6 +703,13 @@ public:
   /// Is this a libc/libm function that is no longer recognized as a
   /// builtin because a -fno-builtin-* option has been specified?
   bool isNoBuiltinFunc(StringRef Name) const;
+
+  /// -mnocturne-minimum の値を分ける。形が違えば false。
+  static bool parseNocturneMinimum(StringRef Value, StringRef &Provider,
+                                   unsigned &Major, unsigned &Minor);
+  /// プロバイダーの major に -mnocturne-minimum があれば、その minor。
+  std::optional<unsigned> getNocturneMinimum(StringRef Provider,
+                                             unsigned Major) const;
 
   /// True if any ObjC types may have non-trivial lifetime qualifiers.
   bool allowsNonTrivialObjCLifetimeQualifiers() const {

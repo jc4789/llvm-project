@@ -106,6 +106,7 @@ static std::optional<Place> placeOf(const nos_section &C, StringRef Name) {
                  MemProt::Read, true};
   case NOS_ROLE_DECLARATION:
   case NOS_ROLE_BLOB:
+  case NOS_ROLE_STACK_SIZES:
     return std::nullopt;
   }
   llvm_unreachable("読み込みが拒否した役割");
@@ -312,7 +313,7 @@ Scope jitlink::getNOSSymbolScope(const object::NOSObjectFile &Obj,
   if (Y.section != NOS_SYMBOL_ABSOLUTE) {
     uint32_t Role = Obj.getNOSSection(Y.section - 1).role;
     if (Role == NOS_ROLE_DEBUG || Role == NOS_ROLE_DECLARATION ||
-        Role == NOS_ROLE_BLOB)
+        Role == NOS_ROLE_BLOB || Role == NOS_ROLE_STACK_SIZES)
       return Scope::Local;
   }
   return Y.visibility == NOS_VISIBILITY_EXPORTABLE ? Scope::Default

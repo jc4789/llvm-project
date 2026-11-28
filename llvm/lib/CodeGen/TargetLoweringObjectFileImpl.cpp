@@ -3021,6 +3021,28 @@ static unsigned getNOSRoleForExplicitSection(const NOS::NameDefaults &D,
   return D.Role ? D.Role : getNOSRoleForKind(Kind);
 }
 
+/// clang の属性 nocturne_contract（docs/contract.md）は、宣言に
+/// !nocturne.contract !{!"<プロバイダー>", i32 <major>, i32 <since>} を付ける。
+/// 使われる未定義の宣言の分だけを出し、定義はオブジェクトの書き手が捨てる。
+void TargetLoweringObjectFileNOS::emitModuleMetadata(MCStreamer &Streamer,
+                                                     Module &M) const {
+  for (GlobalObject &GO : M.global_objects()) {
+    if (!GO.isDeclaration() || GO.use_empty())
+      continue;
+    MDNode *N = GO.getMetadata("nocturne.contract");
+    if (!N || N->getNumOperands() != 3)
+      continue;
+    auto *Provider = dyn_cast<MDString>(N->getOperand(0));
+    auto *Major = mdconst::dyn_extract<ConstantInt>(N->getOperand(1));
+    auto *Since = mdconst::dyn_extract<ConstantInt>(N->getOperand(2));
+    if (!Provider || Provider->getString().empty() || !Major || !Since)
+      report_fatal_error("nocturne.contract のメタデータの形が違う：" +
+                         GO.getName());
+    Streamer.emitNOSContract(TM->getSymbol(&GO), Provider->getString(),
+                             Major->getZExtValue(), Since->getZExtValue());
+  }
+}
+
 MCSection *TargetLoweringObjectFileNOS::getExplicitSectionGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
   MCContext &Ctx = getContext();

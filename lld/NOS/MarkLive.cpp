@@ -32,12 +32,14 @@ private:
 };
 } // namespace
 
-// UNWIND は FDE ごとに、DEBUG と BLOB は最後に決める。
+// UNWIND は FDE ごとに、DEBUG、BLOB、STACK_SIZES は最後に（親が残る時だけ）
+// 決める。フレームの記録のリロケーションは関数を残さない。
 static bool markable(const Section &sec) {
   switch (sec.role) {
   case NOS_ROLE_UNWIND:
   case NOS_ROLE_DEBUG:
   case NOS_ROLE_BLOB:
+  case NOS_ROLE_STACK_SIZES:
     return false;
   }
   return true;
@@ -142,7 +144,8 @@ void Marker::run() {
   }
   for (ObjectFile *f : ctx.objects)
     for (Section *sec : f->sections)
-      if (sec->role == NOS_ROLE_DEBUG || sec->role == NOS_ROLE_BLOB)
+      if (sec->role == NOS_ROLE_DEBUG || sec->role == NOS_ROLE_BLOB ||
+          sec->role == NOS_ROLE_STACK_SIZES)
         sec->live = !sec->discarded && (!sec->parent || sec->parent->live);
 }
 

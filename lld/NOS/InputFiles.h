@@ -78,12 +78,16 @@ private:
   bool readSections();
   bool readRelocations(Section *sec, const nos_section &raw);
   bool checkSymbols();
+  bool checkContracts();
   void resolveGroups(Ctx &ctx);
   void addSymbols(Ctx &ctx);
   bool fail(const llvm::Twine &why) const;
 
-  TableRef strings, sectionTable, symbolTable, relocationTable, groupTable;
+  TableRef strings, sectionTable, symbolTable, relocationTable, groupTable,
+      contractTable;
   std::vector<nos_symbol> rawSymbols;
+  // 契約の宣言への参照（CONTRACT_SYMBOLS）。symbol の昇順。
+  std::vector<nos_contract_symbol> contracts;
   std::vector<nos_section> rawSections; // load の間だけ
 };
 

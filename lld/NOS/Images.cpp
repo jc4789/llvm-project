@@ -166,10 +166,30 @@ void Resolver::undefined(Symbol *s) {
   auto it = offered.find(key);
   if (it == offered.end())
     return;
+  ArrayRef<ImageEntry> entries = it->second;
+  // 契約の宣言への参照（オブジェクトの CONTRACT_SYMBOLS）は、書かれた
+  // プロバイダーの major のエクスポートからだけ解決する。
+  SmallVector<ImageEntry, 1> contractEntries;
+  if (s->contract) {
+    for (const ImageEntry &e : entries) {
+      const ImageFile::Provider &p = e.image->provides[e.get().provider];
+      if (p.name == s->contract->provider && p.major == s->contract->major)
+        contractEntries.push_back(e);
+    }
+    if (contractEntries.empty()) {
+      error("契約 " + s->contract->provider + " " +
+            Twine(s->contract->major) + " の " + s->name +
+            " を、その契約を提供する入力のイメージが持たない（" +
+            describe(entries.front()) + " が同じ名前を持つ）\n>>> " +
+            s->contract->file->name);
+      return;
+    }
+    entries = contractEntries;
+  }
   // 転送の項とその行き先は一つに数え、エクスポートそのものを選ぶ。
-  ImageEntry chosen = it->second.front();
+  ImageEntry chosen = entries.front();
   std::optional<ImageEntry> chosenEnd = endpoint(chosen);
-  for (const ImageEntry &e : ArrayRef(it->second).drop_front()) {
+  for (const ImageEntry &e : entries.drop_front()) {
     std::optional<ImageEntry> end = endpoint(e);
     if (end && chosenEnd && end->image == chosenEnd->image &&
         end->index == chosenEnd->index) {
@@ -182,6 +202,14 @@ void Resolver::undefined(Symbol *s) {
     return;
   }
   const ImageFile::Export &x = chosen.get();
+  if (s->contract && x.since != s->contract->since) {
+    error(s->name + "：ヘッダーの契約では " + s->contract->provider + " " +
+          Twine(s->contract->major) + "." + Twine(s->contract->since) +
+          " で現れ、" + describe(chosen) + " のエクスポートでは ." +
+          Twine(x.since) + "（SDK とライブラリーが食い違う）\n>>> " +
+          s->contract->file->name);
+    return;
+  }
   s->import = make<ImportTarget>(ImportTarget{chosen.image, x.provider, {},
                                               x.since});
 }

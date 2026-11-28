@@ -67,6 +67,8 @@ NOS::NameDefaults NOS::nameDefaults(StringRef Name) {
     D.Role = NOS_ROLE_DECLARATION;
   else if (Name == ".llvmbc" || Name == ".llvmcmd")
     D.Role = NOS_ROLE_BLOB;
+  else if (Name == ".stack_sizes")
+    D.Role = NOS_ROLE_STACK_SIZES;
   else if (isNameOrChild(Name, ".init_array")) {
     if (std::optional<unsigned> P = structorPriority(Name, ".init_array")) {
       D.Role = NOS_ROLE_INIT;
@@ -100,6 +102,7 @@ unsigned NOS::roleFromName(StringRef Name) {
       .Case("debug", NOS_ROLE_DEBUG)
       .Case("declaration", NOS_ROLE_DECLARATION)
       .Case("blob", NOS_ROLE_BLOB)
+      .Case("stack_sizes", NOS_ROLE_STACK_SIZES)
       .Default(0);
 }
 
@@ -129,6 +132,8 @@ StringRef NOS::roleName(unsigned Role) {
     return "declaration";
   case NOS_ROLE_BLOB:
     return "blob";
+  case NOS_ROLE_STACK_SIZES:
+    return "stack_sizes";
   }
   llvm_unreachable("enum nos_role に無い役割");
 }
@@ -145,11 +150,12 @@ bool NOS::isMappedRole(unsigned Role) {
   case NOS_ROLE_FINI:
   case NOS_ROLE_UNWIND:
     return true;
-  // DWARF は DETACHED のテーブル、宣言はスライスのテーブル、BLOB は BLOBS に
-  // 移り、マップしない。
+  // DWARF とフレームの記録は DETACHED のテーブル、宣言はスライスのテーブル、
+  // BLOB は BLOBS に移り、マップしない。
   case NOS_ROLE_DEBUG:
   case NOS_ROLE_DECLARATION:
   case NOS_ROLE_BLOB:
+  case NOS_ROLE_STACK_SIZES:
     return false;
   }
   llvm_unreachable("enum nos_role に無い役割");

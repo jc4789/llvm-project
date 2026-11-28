@@ -335,6 +335,8 @@ public:
   void emitXCOFFCInfoSym(StringRef Name, StringRef Metadata) override;
 
   void emitELFSize(MCSymbol *Symbol, const MCExpr *Value) override;
+  void emitNOSContract(MCSymbol *Symbol, StringRef Provider, unsigned Major,
+                       unsigned Since) override;
   void emitCommonSymbol(MCSymbol *Symbol, uint64_t Size,
                         Align ByteAlignment) override;
 
@@ -1191,6 +1193,16 @@ void MCAsmStreamer::emitELFSize(MCSymbol *Symbol, const MCExpr *Value) {
   Symbol->print(OS, MAI);
   OS << ", ";
   MAI->printExpr(OS, *Value);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSContract(MCSymbol *Symbol, StringRef Provider,
+                                    unsigned Major, unsigned Since) {
+  OS << "\t.nos_contract\t";
+  Symbol->print(OS, MAI);
+  OS << ", \"";
+  OS.write_escaped(Provider);
+  OS << "\", " << Major << ", " << Since;
   EmitEOL();
 }
 

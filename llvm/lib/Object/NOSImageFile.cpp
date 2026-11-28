@@ -44,8 +44,9 @@ static const TableRule ImageRules[] = {
     /* NOS_IMAGE_FORWARDS */ {NOS_MIN_FORWARD, true, false, false},
     /* NOS_IMAGE_REPLACEMENTS */ {NOS_MIN_REPLACEMENT, true, false, false},
     /* NOS_IMAGE_TLS_ARGUMENTS */ {NOS_MIN_TLS_ARGUMENT, true, false, false},
+    /* NOS_IMAGE_STACK_SIZES */ {NOS_MIN_STACK_SIZE, false, true, false},
 };
-static_assert(std::size(ImageRules) == NOS_IMAGE_TLS_ARGUMENTS + 1,
+static_assert(std::size(ImageRules) == NOS_IMAGE_STACK_SIZES + 1,
               "イメージのテーブルの決まり");
 
 /// リージョンの種類の名前（nos dump と同じ）。

@@ -277,6 +277,9 @@ public:
 
   void Initialize(MCContext &Ctx, const TargetMachine &TM) override;
   void getModuleMetadata(Module &M) override;
+  /// 契約の宣言への参照（宣言の nocturne.contract のメタデータ）を
+  /// .nos_contract にする。
+  void emitModuleMetadata(MCStreamer &Streamer, Module &M) const override;
 
   MCSection *getExplicitSectionGlobal(const GlobalObject *GO, SectionKind Kind,
                                       const TargetMachine &TM) const override;

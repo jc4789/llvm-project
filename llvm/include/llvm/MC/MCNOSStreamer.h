@@ -36,6 +36,8 @@ public:
   void emitLocalCommonSymbol(MCSymbol *Symbol, uint64_t Size,
                              Align ByteAlignment) override;
   void emitELFSize(MCSymbol *Symbol, const MCExpr *Value) override;
+  void emitNOSContract(MCSymbol *Symbol, StringRef Provider, unsigned Major,
+                       unsigned Since) override;
   void emitZerofill(MCSection *Section, MCSymbol *Symbol = nullptr,
                     uint64_t Size = 0, Align ByteAlignment = Align(1),
                     SMLoc Loc = SMLoc()) override;

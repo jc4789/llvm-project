@@ -32,6 +32,11 @@ class MCSymbolNOS : public MCSymbol {
   /// enum nos_visibility。.hidden と .internal で IMAGE になる。
   uint8_t Visibility = NOS_VISIBILITY_EXPORTABLE;
   bool IsWeak = false;
+  /// 契約の宣言への参照（nos.h の struct nos_contract_symbol）。プロバイダーが
+  /// 空なら無い。文字列は MCContext が持つ。
+  StringRef ContractProvider;
+  uint32_t ContractMajor = 0;
+  uint32_t ContractSince = 0;
 
 public:
   MCSymbolNOS(const MCSymbolTableEntry *Name, bool IsTemporary)
@@ -48,6 +53,16 @@ public:
 
   bool isWeak() const { return IsWeak; }
   void setWeak(bool Value) { IsWeak = Value; }
+
+  bool hasContract() const { return !ContractProvider.empty(); }
+  StringRef getContractProvider() const { return ContractProvider; }
+  uint32_t getContractMajor() const { return ContractMajor; }
+  uint32_t getContractSince() const { return ContractSince; }
+  void setContract(StringRef Provider, uint32_t Major, uint32_t Since) {
+    ContractProvider = Provider;
+    ContractMajor = Major;
+    ContractSince = Since;
+  }
 
   bool isExternal() const { return IsExternal; }
   void setExternal(bool Value) const { IsExternal = Value; }

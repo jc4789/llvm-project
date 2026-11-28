@@ -32,6 +32,7 @@
 #include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/FileOutputBuffer.h"
+#include "llvm/Support/LEB128.h"
 #include "llvm/Support/MathExtras.h"
 #include "llvm/Support/Parallel.h"
 #include "llvm/Support/SHA256.h"
@@ -145,6 +146,7 @@ private:
   void declarationTables();
   void kernelTable();
   void nameTables();
+  void stackSizeTable();
   void blobTables();
   void dwarfTables();
   void place();
@@ -657,6 +659,63 @@ void ImageWriter::nameTables() {
   t.data.assign(names.data().begin(), names.data().end());
 }
 
+// 関数の固定のフレームの大きさ（DETACHED）：残った STACK_SIZES のセクション
+// の記録（関数の先頭の ABS64 と ULEB128 の大きさ）を、関数の先頭の昇順に。
+// 同じ先頭の記録が二つあれば大きい方。--strip は書かない。
+void ImageWriter::stackSizeTable() {
+  if (ctx.arg.strip)
+    return;
+  std::vector<nos_stack_size> out;
+  for (const ObjectFile *f : ctx.objects) {
+    for (const Section *sec : f->sections) {
+      if (!sec->live || sec->role != NOS_ROLE_STACK_SIZES)
+        continue;
+      ArrayRef<uint8_t> data = sec->data;
+      auto r = sec->relocs.begin();
+      for (uint64_t at = 0; at < data.size();) {
+        while (r != sec->relocs.end() && r->offset < at)
+          ++r;
+        if (at + 8 > data.size() || r == sec->relocs.end() ||
+            r->offset != at) {
+          error(sec->where(at) + "：フレームの記録の関数の番地に ABS64 の "
+                                 "リロケーションが無い");
+          return;
+        }
+        const Symbol &s = *r->sym;
+        if (s.kind != Symbol::Kind::Defined || !s.section->live ||
+            s.section->role != NOS_ROLE_CODE) {
+          error(sec->where(at) + "：フレームの記録が CODE の残った関数を"
+                                 "指さない（" + s.describe() + "）");
+          return;
+        }
+        uint64_t address = imageAddress(s) + r->addend;
+        unsigned length = 0;
+        const char *why = nullptr;
+        uint64_t bytes = decodeULEB128(data.data() + at + 8, &length,
+                                       data.data() + data.size(), &why);
+        if (why) {
+          error(sec->where(at + 8) + "：フレームの大きさの ULEB128 が壊れて"
+                                     "いる");
+          return;
+        }
+        out.push_back({address, bytes});
+        at += 8 + length;
+      }
+    }
+  }
+  llvm::sort(out, [](const nos_stack_size &a, const nos_stack_size &b) {
+    return a.address < b.address;
+  });
+  std::vector<nos_stack_size> merged;
+  for (const nos_stack_size &e : out) {
+    if (!merged.empty() && merged.back().address == e.address)
+      merged.back().bytes = std::max(merged.back().bytes, e.bytes);
+    else
+      merged.push_back(e);
+  }
+  table(NOS_IMAGE_STACK_SIZES, NOS_TABLE_DETACHED, merged);
+}
+
 void ImageWriter::blobTables() {
   if (layout.blobs.empty())
     return;
@@ -830,6 +889,7 @@ void ImageWriter::run() {
   declarationTables();
   kernelTable();
   nameTables();
+  stackSizeTable();
   blobTables();
   dwarfTables();
   ArrayRef<uint8_t> names = strings.data();
