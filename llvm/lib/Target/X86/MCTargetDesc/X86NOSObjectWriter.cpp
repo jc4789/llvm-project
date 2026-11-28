@@ -63,6 +63,7 @@ relocation(uint32_t Kind) {
   // スロットは参照するシンボルごとにリンカーが作る。
   case NOS_X86_64_SLOT32:
   case NOS_X86_64_SLOT32_LOAD:
+  case NOS_X86_64_SLOT32_BRANCH:
     return MCNOSObjectTargetWriter::Relocation{Kind, true, false};
   case NOS_X86_64_TP32:
   case NOS_X86_64_TP_SLOT32:
@@ -136,8 +137,11 @@ X86NOSObjectWriter::getRelocation(const MCFixup &Fixup, const MCValue &Target,
       return relocation(NOS_X86_64_BRANCH32);
     break;
   case X86::S_GOTPCREL:
-    if (Bits == 32 && !Target.getSubSym())
+    if (Bits == 32 && !Target.getSubSym()) {
+      if (Kind == X86::reloc_riprel_4byte_branch)
+        return relocation(NOS_X86_64_SLOT32_BRANCH);
       return relocation(IsMovLoad ? NOS_X86_64_SLOT32_LOAD : NOS_X86_64_SLOT32);
+    }
     break;
   case X86::S_GOTPCREL_NORELAX:
     if (Bits == 32 && !Target.getSubSym())

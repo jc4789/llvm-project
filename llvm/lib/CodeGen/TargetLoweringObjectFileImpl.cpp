@@ -3200,3 +3200,23 @@ TargetLoweringObjectFileNOS::getStaticDtorSection(unsigned Priority,
   return getNOSStructorSection(getContext(), NOS_ROLE_FINI, ".fini_array",
                                Priority, KeySym);
 }
+
+// ほかのイメージにありうる関数を指す値。差（相対の vtable の項）は、行き先を
+// 関数への分岐として書き（x86-64 では BRANCH32）、リンカーは行き先が
+// インポートならイメージの中のサンクに向ける。差でない値は関数の番地で、
+// インポートなら実体の番地になる。
+const MCExpr *TargetLoweringObjectFileNOS::lowerDSOLocalEquivalent(
+    const MCSymbol *LHS, const MCSymbol *RHS, int64_t Addend,
+    std::optional<int64_t> PCRelativeOffset, const TargetMachine &TM) const {
+  MCContext &Ctx = getContext();
+  if (!RHS)
+    return MCSymbolRefExpr::create(LHS, Ctx);
+  assert(BranchSpecifier && "the target names a branch to a function");
+  const MCExpr *Res = MCBinaryExpr::createSub(
+      MCSymbolRefExpr::create(LHS, BranchSpecifier, Ctx),
+      MCSymbolRefExpr::create(RHS, Ctx), Ctx);
+  if (Addend)
+    Res =
+        MCBinaryExpr::createAdd(Res, MCConstantExpr::create(Addend, Ctx), Ctx);
+  return Res;
+}

@@ -3984,7 +3984,10 @@ const MCExpr *AsmPrinter::lowerConstant(const Constant *CV,
       // during linking, and should not be referenced with PC-relative
       // relocations. Therefore, use a PLT relocation even if the function is
       // dso_local.
-      if (DSOEquiv && TM.getTargetTriple().isOSBinFormatELF())
+      // .NOS も、行き先がほかのイメージにありうるので、関数への分岐として
+      // 書く（TargetLoweringObjectFileNOS::lowerDSOLocalEquivalent）。
+      if (DSOEquiv && (TM.getTargetTriple().isOSBinFormatELF() ||
+                       TM.getTargetTriple().isOSBinFormatNOS()))
         Res = getObjFileLowering().lowerDSOLocalEquivalent(
             LHSSym, RHSSym, Addend, PCRelativeOffset, TM);
 

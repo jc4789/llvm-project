@@ -6313,6 +6313,12 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
 
   if (Triple.isOSBinFormatELF() && (Triple.isAArch64() || Triple.isX86()))
     Args.addOptOutFlag(CmdArgs, options::OPT_fplt, options::OPT_fno_plt);
+  // .NOS は -fno-plt が既定：イメージの外にありうる関数の呼び出しはサンクを
+  // 通さずスロットを呼び（SLOT32_BRANCH）、行き先がイメージの中なら nos-link
+  // が直接の呼び出しに書き換える。
+  else if (Triple.isOSBinFormatNOS() &&
+           !Args.hasFlag(options::OPT_fplt, options::OPT_fno_plt, false))
+    CmdArgs.push_back("-fno-plt");
 
   // -fhosted is default.
   // TODO: Audit uses of KernelOrKext and see where it'd be more appropriate to

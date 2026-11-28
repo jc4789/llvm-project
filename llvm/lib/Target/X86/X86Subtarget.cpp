@@ -230,6 +230,10 @@ X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV,
       // which loads from the GOT directly. This avoids runtime overhead
       // at the cost of eager binding (and one extra byte of encoding).
       return X86II::MO_GOTPCREL;
+    // .NOS の -fno-plt（既定）：コード生成が呼ぶ関数（memcpy など）も、
+    // イメージの外にありうるのでスロットを呼ぶ（SLOT32_BRANCH）。
+    if (!F && isTargetNOS() && M.getRtLibUseGOT())
+      return X86II::MO_GOTPCREL;
     return X86II::MO_NO_FLAG;
   }
 

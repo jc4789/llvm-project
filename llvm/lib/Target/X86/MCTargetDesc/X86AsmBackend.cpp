@@ -606,6 +606,7 @@ MCFixupKindInfo X86AsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"reloc_signed_4byte_relax", 0, 32, 0},
       {"reloc_global_offset_table", 0, 32, 0},
       {"reloc_branch_4byte_pcrel", 0, 32, 0},
+      {"reloc_riprel_4byte_branch", 0, 32, 0},
       // clang-format on
   };
 
@@ -646,6 +647,7 @@ static unsigned getFixupKindSize(unsigned Kind) {
   case X86::reloc_signed_4byte_relax:
   case X86::reloc_global_offset_table:
   case X86::reloc_branch_4byte_pcrel:
+  case X86::reloc_riprel_4byte_branch:
   case FK_SecRel_4:
   case FK_Data_4:
     return 4;
@@ -1118,6 +1120,8 @@ public:
                         .Case("NOS_X86_64_TLS_OFFSET64", NOS_X86_64_TLS_OFFSET64)
                         .Case("NOS_X86_64_SECTION32", NOS_X86_64_SECTION32)
                         .Case("NOS_X86_64_SECTION64", NOS_X86_64_SECTION64)
+                        .Case("NOS_X86_64_SLOT32_BRANCH",
+                              NOS_X86_64_SLOT32_BRANCH)
                         .Default(0);
     if (!Kind)
       return std::nullopt;

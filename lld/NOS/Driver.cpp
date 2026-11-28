@@ -338,12 +338,11 @@ void LinkerDriver::addFile(StringRef path, bool lazy) {
   ArrayRef<uint8_t> data = arrayRefFromStringRef(mb->getBuffer());
   StringRef name = saver().save(path);
   std::optional<uint32_t> kind = nosKind(data);
+  // イメージは使う名前だけをインポートにするので、--start-lib の中でも外でも
+  // 同じに扱う。
   if (kind == NOS_KIND_PROGRAM || kind == NOS_KIND_LIBRARY ||
       kind == NOS_KIND_KERNEL) {
-    if (lazy)
-      error(path + "：イメージは --start-lib の中に置けない");
-    else
-      addImage(data, name);
+    addImage(data, name);
     return;
   }
   if (kind == NOS_KIND_OBJECT) {

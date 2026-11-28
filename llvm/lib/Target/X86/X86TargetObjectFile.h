@@ -60,10 +60,11 @@ namespace llvm {
   };
 
   /// .NOS（x86-64）。スロットを指す PC 相対の参照は sym@GOTPCREL
-  /// （NOS_X86_64_SLOT32）で、TLS の場所は sym@DTPOFF
-  /// （NOS_X86_64_TLS_OFFSET64）で書く。
+  /// （NOS_X86_64_SLOT32）で、関数への分岐は sym@PLT（NOS_X86_64_BRANCH32）
+  /// で、TLS の場所は sym@DTPOFF（NOS_X86_64_TLS_OFFSET64）で書く。
   class X86NOSTargetObjectFile : public TargetLoweringObjectFileNOS {
   public:
+    X86NOSTargetObjectFile();
     const MCExpr *getTTypeGlobalReference(const GlobalValue *GV,
                                           unsigned Encoding,
                                           const TargetMachine &TM,

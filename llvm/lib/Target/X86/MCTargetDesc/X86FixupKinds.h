@@ -36,6 +36,9 @@ enum Fixups {
                                              // of the instruction. Used only
                                              // for _GLOBAL_OFFSET_TABLE_.
   reloc_branch_4byte_pcrel,                  // 32-bit PC relative branch.
+  reloc_riprel_4byte_branch,                 // .NOS: 32-bit rip-relative in
+                                             // call/jmp through memory without
+                                             // a prefix (NOS_X86_64_SLOT32_BRANCH)
   // Marker
   LastTargetFixupKind,
   NumTargetFixupKinds = LastTargetFixupKind - FirstTargetFixupKind

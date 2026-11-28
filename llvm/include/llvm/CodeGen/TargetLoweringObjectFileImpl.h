@@ -257,6 +257,12 @@ public:
 /// （NOS::nameDefaults）で決まり、既定の無い名前（section 属性）ではグローバル
 /// の種類で決まる。
 class LLVM_ABI TargetLoweringObjectFileNOS : public TargetLoweringObjectFile {
+protected:
+  /// 関数への分岐を表すシンボルの参照の種類（x86-64 では @PLT。行き先は
+  /// 関数か、インポートならイメージの中のサンク）。
+  uint16_t BranchSpecifier = 0;
+
+private:
   mutable unsigned NextUniqueID = 1;
   /// llvm.used のグローバル。セクションに RETAIN を付ける。
   SmallPtrSet<GlobalObject *, 2> Used;
@@ -297,6 +303,11 @@ public:
                                   const MCSymbol *KeySym) const override;
   MCSection *getStaticDtorSection(unsigned Priority,
                                   const MCSymbol *KeySym) const override;
+
+  const MCExpr *lowerDSOLocalEquivalent(const MCSymbol *LHS,
+                                        const MCSymbol *RHS, int64_t Addend,
+                                        std::optional<int64_t> PCRelativeOffset,
+                                        const TargetMachine &TM) const override;
 };
 
 class LLVM_ABI TargetLoweringObjectFileXCOFF : public TargetLoweringObjectFile {

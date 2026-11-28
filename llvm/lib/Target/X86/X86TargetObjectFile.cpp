@@ -63,6 +63,10 @@ const MCExpr *X86ELFTargetObjectFile::getDebugThreadLocalSymbol(
   return MCSymbolRefExpr::create(Sym, X86::S_DTPOFF, getContext());
 }
 
+X86NOSTargetObjectFile::X86NOSTargetObjectFile() {
+  BranchSpecifier = X86::S_PLT;
+}
+
 const MCExpr *X86NOSTargetObjectFile::getTTypeGlobalReference(
     const GlobalValue *GV, unsigned Encoding, const TargetMachine &TM,
     MachineModuleInfo *MMI, MCStreamer &Streamer) const {

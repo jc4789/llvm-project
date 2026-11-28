@@ -659,9 +659,6 @@ void X86MCCodeEmitter::emitMemModRMByte(
       case X86::SUB32rm:
       case X86::TEST32mr:
       case X86::XOR32rm:
-      case X86::CALL64m:
-      case X86::JMP64m:
-      case X86::TAILJMPm64:
       case X86::TEST64mr:
       case X86::ADC64rm:
       case X86::ADD64rm:
@@ -672,6 +669,18 @@ void X86MCCodeEmitter::emitMemModRMByte(
       case X86::SUB64rm:
       case X86::XOR64rm:
       case X86::LEA64r:
+        return Kind == REX2  ? X86::reloc_riprel_4byte_relax_rex2
+               : Kind == REX ? X86::reloc_riprel_4byte_relax_rex
+                             : X86::reloc_riprel_4byte_relax;
+      case X86::CALL64m:
+      case X86::JMP64m:
+      case X86::TAILJMPm64:
+        // .NOS：接頭辞の無い call [rip + x] と jmp [rip + x] は、行き先が
+        // イメージの中ならリンカーが直接の呼び出しに書き換える
+        // （NOS_X86_64_SLOT32_BRANCH。ff 15 と ff 25 の 2 byte が disp32 の
+        // 直前にある）。
+        if (Kind == None && STI.getTargetTriple().isOSBinFormatNOS())
+          return X86::reloc_riprel_4byte_branch;
         return Kind == REX2  ? X86::reloc_riprel_4byte_relax_rex2
                : Kind == REX ? X86::reloc_riprel_4byte_relax_rex
                              : X86::reloc_riprel_4byte_relax;

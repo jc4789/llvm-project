@@ -51,15 +51,15 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
       NoStdLib || Args.hasArg(options::OPT_nodefaultlibs);
 
   // -r（部分リンク）と -e はリンクの入力の引数としてそのまま渡り、nos-link
-  // は --kind=object と --entry として受ける。-shared はライブラリー（動いて
-  // いるプロセスが SYS_IMAGE_MAP でマップし、そのエントリーで始める）。
-  // エントリーの既定は、プログラムが crt1.o の _start、ライブラリーが
-  // C ライブラリーの __libc_image_start。
+  // は --kind=object と --entry として受ける。-shared はライブラリー（.NLIB）
+  // で、エントリーポイントを持たない：init と fini は中核のライブラリーが
+  // イメージの表から走らせる。エントリーポイントを持つライブラリーは
+  // プロセスのランタイム（中核のライブラリー）だけで、それは -e で指す。
+  // プログラムのエントリーポイントは crt1.o の _start。
   if (!Relocatable) {
     CmdArgs.push_back(Library ? "--kind=library" : "--kind=program");
-    if (!Args.hasArg(options::OPT_e))
-      CmdArgs.push_back(Library ? "--entry=__libc_image_start"
-                                : "--entry=_start");
+    if (!Library && !Args.hasArg(options::OPT_e))
+      CmdArgs.push_back("--entry=_start");
     if (Args.hasArg(options::OPT_s))
       CmdArgs.push_back("--strip");
   }
@@ -86,8 +86,14 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
     else if (Unwind && TC.GetUnwindLibType(Args) == ToolChain::UNW_CompilerRT)
       CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("cxx.NLIB")));
-    if (!Args.hasArg(options::OPT_nolibc))
+    // 中核のライブラリー core.NLIB（ISO C の nocturne.c とネイティブの API の
+    // nocturne.core）は、どのイメージもリンクの入力にし、使う名前をインポート
+    // する。libc.a は、ライブラリーのほかのプログラムが静的に結ぶもの（gfx、
+    // BearSSL、Web エンジンなど）のアーカイブで、使うメンバーだけが入る。
+    if (!Args.hasArg(options::OPT_nolibc)) {
+      CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("core.NLIB")));
       CmdArgs.push_back("-lc");
+    }
     // コンパイラーのランタイムは最後（C ライブラリーも呼ぶ）。アーカイブで、
     // 使うメンバーだけがイメージに入る。GetRuntimeLibType は --rtlib= の名前を
     // 確かめる（compiler-rt だけ）。
