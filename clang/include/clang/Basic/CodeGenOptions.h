@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -47,6 +48,9 @@ enum class VTableUniquenessKind {
   /// unique, but a vague-linkage (weak) vtable may be duplicated by the
   /// platform and so has no unique address.
   UniqueIfStrongLinkage,
+  /// Any vtable with non-local linkage may have more than one address: every
+  /// image that links a definition of it, strong or weak, uses its own copy.
+  NeverUnique,
 };
 
 /// Bitfields of CodeGenOptions, split out from CodeGenOptions to ensure

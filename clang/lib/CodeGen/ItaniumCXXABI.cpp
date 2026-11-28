@@ -215,9 +215,16 @@ public:
     if (!CGM.shouldEmitRTTI())
       return false;
 
+    // On a target whose ABI may duplicate this vtable, it can be emitted with
+    // a distinct address in more than one image, so its address cannot be
+    // assumed unique.
+    llvm::GlobalValue::LinkageTypes Linkage = CGM.getVTableLinkage(RD);
+    if (CGM.mayVTableBeDuplicated(Linkage))
+      return false;
+
     // If there's only one definition of the vtable in the program, it has a
     // unique address.
-    if (!llvm::GlobalValue::isWeakForLinker(CGM.getVTableLinkage(RD)))
+    if (!llvm::GlobalValue::isWeakForLinker(Linkage))
       return true;
 
     // Even if there are multiple definitions of the vtable, they are required
@@ -225,14 +232,8 @@ public:
     // time. However, if the class has hidden visibility, there can be
     // different versions of the class in different modules, and the ABI
     // library might treat them as being the same.
-    if (CGM.GetLLVMVisibility(RD->getVisibility()) !=
-        llvm::GlobalValue::DefaultVisibility)
-      return false;
-
-    // A vague-linkage (weak) vtable on a target whose ABI may duplicate it can
-    // be emitted with a distinct address in more than one image, so its address
-    // cannot be assumed unique.
-    return !CGM.mayVTableBeDuplicated(CGM.getVTableLinkage(RD));
+    return CGM.GetLLVMVisibility(RD->getVisibility()) ==
+           llvm::GlobalValue::DefaultVisibility;
   }
 
   bool shouldEmitExactDynamicCast(QualType DestRecordTy) override {

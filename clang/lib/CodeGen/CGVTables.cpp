@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1211,9 +1212,15 @@ CodeGenModule::getVTableLinkage(const CXXRecordDecl *RD) {
 
 bool CodeGenModule::mayVTableBeDuplicated(
     llvm::GlobalValue::LinkageTypes Linkage) const {
-  return getTarget().getVTableUniqueness() ==
-             VTableUniquenessKind::UniqueIfStrongLinkage &&
-         llvm::GlobalValue::isWeakForLinker(Linkage);
+  switch (getTarget().getVTableUniqueness()) {
+  case VTableUniquenessKind::AlwaysUnique:
+    return false;
+  case VTableUniquenessKind::UniqueIfStrongLinkage:
+    return llvm::GlobalValue::isWeakForLinker(Linkage);
+  case VTableUniquenessKind::NeverUnique:
+    return !llvm::GlobalValue::isLocalLinkage(Linkage);
+  }
+  llvm_unreachable("Invalid VTableUniquenessKind!");
 }
 
 /// This is a callback from Sema to tell us that a particular vtable is
