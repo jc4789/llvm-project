@@ -92,6 +92,9 @@ std::string nocturneLoadFailure(const char *File, n_result R) {
   case N_LINK_CONFLICT:
     Text += "プログラムが提供するプロバイダーを、ほかのイメージも提供する";
     break;
+  case N_LINK_RUNTIME:
+    Text += "プロセスのランタイムを二つ目として読み込もうとした";
+    break;
   default:
     Text += n_result_text(R);
     break;
