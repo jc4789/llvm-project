@@ -59,6 +59,9 @@ struct TableRule {
   bool critical = false;
   // エントリーは一つだけ。
   bool one = false;
+  // 種類は知っているが中身を読まない（リンクの入力のイメージの、エクスポートの
+  // ほかのテーブル）：CRITICAL でも受け、中身を確かめない。
+  bool skip = false;
 };
 
 // テーブルの一覧を読む。テーブルのオフセットは base（コンテナのテーブルなら
@@ -85,7 +88,11 @@ bool TableList::read(MutableArrayRef<TableRef> out) const {
     std::string which = ("テーブル（種類 " + Twine(t.type) + "）").str();
     if (t.offset % 8 || !within(t.offset, t.bytes, base.size()))
       return fail(which + "が範囲の外");
-    TableRule r = t.type < out.size() ? rule(t.type) : TableRule{};
+    TableRule r = rule(t.type);
+    if (r.skip)
+      continue;
+    if (t.type >= out.size())
+      r = TableRule{};
     if (!r.known || (t.flags & 0xFFFCu)) {
       if (t.flags & NOS_TABLE_CRITICAL)
         return fail("知らない CRITICAL の" + which);
@@ -127,25 +134,37 @@ static TableRule fileTableRule(uint32_t type) {
     return {true, NOS_MIN_ICON, false, false};
   case NOS_FILE_ICON_FRAMES:
     return {true, NOS_MIN_ICON_FRAME, false, false};
+  case NOS_FILE_DRIVER_MANIFEST:
+    return {true, NOS_MIN_DRIVER_MANIFEST, true, true};
   }
   return {};
 }
 
 namespace {
 // コンテナのヘッダー、スライスの配列、コンテナのテーブルを確かめ
-// （common/nos_read.c の nos_file_open と同じ規則）、一つのスライスを返す
-// （オブジェクトとアーカイブはスライスが一つ）。
+// （common/nos_read.c の nos_file_open と同じ規則）、一つのスライスを返す。
+// オブジェクトとアーカイブはスライスが一つ。kind が 0 なら、リンクの入力の
+// イメージ（PROGRAM、LIBRARY、KERNEL）で、x86-64 の最初のスライスを選ぶ。
 struct SliceOpener {
   ArrayRef<uint8_t> file;
   uint32_t kind;
   function_ref<bool(const Twine &)> fail;
 
-  std::optional<std::pair<ArrayRef<uint8_t>, uint64_t>> open() const;
+  struct Opened {
+    ArrayRef<uint8_t> slice;
+    uint64_t head;
+    uint32_t kind;
+  };
+  std::optional<Opened> open() const;
 };
 } // namespace
 
-std::optional<std::pair<ArrayRef<uint8_t>, uint64_t>>
-SliceOpener::open() const {
+static bool isInputImageKind(uint32_t kind) {
+  return kind == NOS_KIND_PROGRAM || kind == NOS_KIND_LIBRARY ||
+         kind == NOS_KIND_KERNEL;
+}
+
+std::optional<SliceOpener::Opened> SliceOpener::open() const {
   if (file.size() < NOS_MIN_FILE || std::memcmp(file.data(), nosMagic, 8)) {
     fail(".NOS のファイルではない");
     return std::nullopt;
@@ -156,40 +175,48 @@ SliceOpener::open() const {
     fail("形式の番号かヘッダーの大きさを知らない");
     return std::nullopt;
   }
-  if (h.kind != kind) {
-    fail(kind == NOS_KIND_OBJECT ? "オブジェクトではない"
-                                 : "アーカイブではない");
+  bool image = kind == 0;
+  if (image ? !isInputImageKind(h.kind) : h.kind != kind) {
+    fail(image ? "リンクの入力になるイメージ（プログラム、ライブラリー、"
+                 "カーネル）ではない"
+         : kind == NOS_KIND_OBJECT ? "オブジェクトではない"
+                                   : "アーカイブではない");
     return std::nullopt;
   }
-  if (h.slice_count != 1 || h.slice_bytes < NOS_MIN_SLICE ||
-      h.slice_bytes % 8 || h.slices % 8 ||
-      !within(h.slices, h.slice_bytes, file.size())) {
-    fail("スライスの配列が壊れている（オブジェクトとアーカイブのスライスは一つ"
-         "）");
+  if ((image ? h.slice_count == 0 : h.slice_count != 1) ||
+      h.slice_bytes < NOS_MIN_SLICE || h.slice_bytes % 8 || h.slices % 8 ||
+      !within(h.slices, uint64_t(h.slice_count) * h.slice_bytes,
+              file.size())) {
+    fail(image ? "スライスの配列が壊れているか、スライスが無い"
+               : "スライスの配列が壊れている（オブジェクトとアーカイブの"
+                 "スライスは一つ）");
     return std::nullopt;
   }
-  // コンテナのテーブル（プログラムの宣言とアイコン）は、オブジェクトと
-  // アーカイブでは使わないが、読み込み側と同じ規則で確かめる。
-  TableRef fileTables[NOS_FILE_ICON_DATA + 1];
+  // コンテナのテーブル（プログラムの宣言とアイコン）は使わないが、読み込み側と
+  // 同じ規則で確かめる。
+  TableRef fileTables[NOS_FILE_DRIVER_MANIFEST + 1];
   if (!TableList{file, h.table_count, h.table_bytes, h.tables, fileTableRule,
                  fail}
            .read(fileTables))
     return std::nullopt;
-  if (fileTables[NOS_FILE_RUN].present) {
+  if (fileTables[NOS_FILE_RUN].present && h.kind != NOS_KIND_PROGRAM) {
     fail("RUN はプログラムだけが持つ");
     return std::nullopt;
   }
-  auto s = readEntry<nos_slice>(file, h.slices, h.slice_bytes);
-  if (s.machine != NOS_MACHINE_X86_64) {
-    fail("x86-64 のスライスではない");
-    return std::nullopt;
+  for (uint32_t i = 0; i < h.slice_count; i++) {
+    auto s = readEntry<nos_slice>(file, h.slices + uint64_t(i) * h.slice_bytes,
+                                  h.slice_bytes);
+    if (s.machine != NOS_MACHINE_X86_64)
+      continue;
+    if (!within(s.offset, s.bytes, file.size()) || s.head % 8 ||
+        !within(s.head, 8, s.bytes)) {
+      fail("スライスの範囲がファイルの外");
+      return std::nullopt;
+    }
+    return Opened{file.slice(s.offset, s.bytes), s.head, h.kind};
   }
-  if (!within(s.offset, s.bytes, file.size()) || s.head % 8 ||
-      !within(s.head, 8, s.bytes)) {
-    fail("スライスの範囲がファイルの外");
-    return std::nullopt;
-  }
-  return std::make_pair(file.slice(s.offset, s.bytes), s.head);
+  fail("x86-64 のスライスが無い");
+  return std::nullopt;
 }
 
 // テーブルの中の NUL 終端の名前。範囲外か NUL が無ければ std::nullopt。
@@ -239,8 +266,8 @@ bool ObjectFile::readTables() {
   auto opened = SliceOpener{file, NOS_KIND_OBJECT, failFn}.open();
   if (!opened)
     return false;
-  slice = opened->first;
-  uint64_t head = opened->second;
+  slice = opened->slice;
+  uint64_t head = opened->head;
   uint32_t headBytes = readEntry<uint32_t>(slice, head, 4);
   if (headBytes < NOS_MIN_OBJECT || !within(head, headBytes, slice.size()))
     return fail("オブジェクトのヘッダーの大きさが合わない");
@@ -438,6 +465,7 @@ static unsigned relocationWidth(uint32_t kind) {
   case NOS_X86_64_BRANCH32:
   case NOS_X86_64_SLOT32:
   case NOS_X86_64_SLOT32_LOAD:
+  case NOS_X86_64_SLOT32_BRANCH:
   case NOS_X86_64_TP32:
   case NOS_X86_64_TP_SLOT32:
   case NOS_X86_64_TLS_DESCRIPTOR32:
@@ -591,8 +619,8 @@ bool ObjectFile::load(Ctx &ctx) {
       sec->array = array;
     }
   }
-  // ライブラリーの TLS のディスクリプターは解決の関数を指す：ライブラリーの
-  // C ライブラリーから取り出す。
+  // ライブラリーの TLS のディスクリプターの 1 語目は解決の関数：中核の
+  // ライブラリーのエクスポートをインポートする。
   if (usesDescriptors && ctx.arg.kind == OutputKind::Library &&
       !ctx.tlsResolver) {
     ctx.tlsResolver = ctx.symtab->insert(NOS_TLS_RESOLVER);
@@ -627,8 +655,8 @@ bool ArchiveFile::open(Ctx &ctx) {
   auto opened = SliceOpener{file, NOS_KIND_ARCHIVE, failFn}.open();
   if (!opened)
     return false;
-  slice = opened->first;
-  uint64_t head = opened->second;
+  slice = opened->slice;
+  uint64_t head = opened->head;
   uint32_t headBytes = readEntry<uint32_t>(slice, head, 4);
   if (headBytes < NOS_MIN_ARCHIVE || !within(head, headBytes, slice.size()))
     return fail("アーカイブのヘッダーの大きさが合わない");
@@ -680,6 +708,117 @@ ObjectFile *ArchiveFile::extract(uint32_t member) {
   auto *f = make<ObjectFile>(slice.slice(m.offset, m.bytes),
                              saver().save(name + "(" + memberName + ")"));
   return f->open() ? f : nullptr;
+}
+
+//===----------------------------------------------------------------------===//
+// リンクの入力のイメージ
+//===----------------------------------------------------------------------===//
+
+bool ImageFile::fail(const Twine &why) const {
+  error(name + ": " + why);
+  return false;
+}
+
+// 読むのは STRINGS、REQUIRES、PROVIDES、EXPORTS、FORWARDS。ほかの知っている
+// テーブルは中身を読まない。DETACHED のテーブル（関数名と DWARF）は CRITICAL
+// でないので、知らないテーブルとして読み飛ばす。
+static TableRule imageTableRule(uint32_t type) {
+  switch (type) {
+  case NOS_IMAGE_STRINGS:
+    return {true, 0, false, false};
+  case NOS_IMAGE_REQUIRES:
+    return {true, NOS_MIN_PROVIDER, true, false};
+  case NOS_IMAGE_PROVIDES:
+    return {true, NOS_MIN_PROVIDER, false, false};
+  case NOS_IMAGE_EXPORTS:
+    return {true, NOS_MIN_EXPORT, false, false};
+  case NOS_IMAGE_FORWARDS:
+    return {true, NOS_MIN_FORWARD, true, false};
+  case NOS_IMAGE_RELOCATIONS:
+  case NOS_IMAGE_RELOCATION_DATA:
+  case NOS_IMAGE_IMPORTS:
+  case NOS_IMAGE_DRIVER:
+  case NOS_IMAGE_RULES:
+  case NOS_IMAGE_KERNEL:
+  case NOS_IMAGE_BLOBS:
+  case NOS_IMAGE_BLOB_DATA:
+  case NOS_IMAGE_REPLACEMENTS:
+  case NOS_IMAGE_TLS_ARGUMENTS: {
+    TableRule r;
+    r.skip = true;
+    return r;
+  }
+  }
+  return {};
+}
+
+bool ImageFile::open() {
+  auto failFn = [&](const Twine &why) { return fail(why); };
+  auto opened = SliceOpener{file, 0, failFn}.open();
+  if (!opened)
+    return false;
+  kind = opened->kind;
+  ArrayRef<uint8_t> slice = opened->slice;
+  uint64_t head = opened->head;
+  uint32_t headBytes = readEntry<uint32_t>(slice, head, 4);
+  if (headBytes < NOS_MIN_IMAGE || !within(head, headBytes, slice.size()))
+    return fail("イメージのヘッダーの大きさが合わない");
+  auto h = readEntry<nos_image>(slice, head, headBytes);
+  TableRef tables[NOS_IMAGE_FORWARDS + 1];
+  if (!TableList{slice, h.table_count, h.table_bytes, h.tables, imageTableRule,
+                 failFn}
+           .read(tables))
+    return false;
+  StringRef names = tableBytes(slice, tables[NOS_IMAGE_STRINGS]);
+  auto readProviders = [&](const TableRef &t, std::vector<Provider> &out,
+                           const char *what) {
+    for (uint64_t i = 0; i < t.count(); i++) {
+      auto p = readEntry<nos_provider>(slice, t.offset + i * t.entryBytes,
+                                       t.entryBytes);
+      std::optional<StringRef> n = tableString(names, p.name);
+      if (!n || n->empty())
+        return fail(Twine(what) + " の " + Twine(i) +
+                    " 番目の名前が STRINGS の外か空");
+      out.push_back({*n, p.major, p.minor, p.flags});
+    }
+    return true;
+  };
+  if (!readProviders(tables[NOS_IMAGE_REQUIRES], required, "REQUIRES") ||
+      !readProviders(tables[NOS_IMAGE_PROVIDES], provides, "PROVIDES"))
+    return false;
+  if (provides.empty())
+    return fail("プロバイダーを提供しない（PROVIDES が無い）ので、リンクの入力"
+                "にならない");
+  const TableRef &ex = tables[NOS_IMAGE_EXPORTS];
+  for (uint64_t i = 0; i < ex.count(); i++) {
+    auto e = readEntry<nos_export>(slice, ex.offset + i * ex.entryBytes,
+                                   ex.entryBytes);
+    std::optional<StringRef> n = tableString(names, e.name);
+    if (!n || n->empty() || e.provider >= provides.size() ||
+        e.since > provides[e.provider].minor)
+      return fail("エクスポートの " + Twine(i) +
+                  " 番目の名前、プロバイダー、since が壊れている");
+    exports.push_back({e.provider, *n, e.since, e.flags, false, 0});
+  }
+  const TableRef &fw = tables[NOS_IMAGE_FORWARDS];
+  for (uint64_t i = 0; i < fw.count(); i++) {
+    auto f = readEntry<nos_forward>(slice, fw.offset + i * fw.entryBytes,
+                                    fw.entryBytes);
+    std::optional<StringRef> n = tableString(names, f.name);
+    if (!n || n->empty() || f.provider >= provides.size() ||
+        f.target >= required.size() || f.since > provides[f.provider].minor)
+      return fail("転送の " + Twine(i) +
+                  " 番目の名前、プロバイダー、行き先、since が壊れている");
+    exports.push_back({f.provider, *n, f.since, 0, true, f.target});
+  }
+  return true;
+}
+
+int ImageFile::provideIndex(StringRef provider, uint32_t major) const {
+  for (size_t i = 0; i < provides.size(); i++)
+    if (provides[i].name == provider && provides[i].major == major)
+      return i;
+  return -1;
 }
 
 //===----------------------------------------------------------------------===//

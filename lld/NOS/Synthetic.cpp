@@ -119,11 +119,13 @@ uint64_t DescriptorsChunk::descriptorAddress(const Symbol &s) const {
 }
 
 void DescriptorsChunk::write(ChunkWriter &w, uint8_t *buf) const {
-  uint64_t function = imageAddress(resolver);
+  bool defined = classify(w.ctx, resolver) == Target::Image;
+  uint64_t function = defined ? imageAddress(resolver) : 0;
   for (size_t i = 0; i < symbols.size(); i++) {
     write64le(buf + 16 * i, function);
-    write64le(buf + 16 * i + 8, tlsOffset(*symbols[i]));
-    w.baseRelocations.push_back(address + 16 * i);
+    write64le(buf + 16 * i + 8, 0);
+    if (defined)
+      w.baseRelocations.push_back(address + 16 * i);
   }
 }
 

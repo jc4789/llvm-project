@@ -21,12 +21,15 @@
 
 #include "Writer.h"
 #include "Declarations.h"
+#include "Images.h"
 #include "InputFiles.h"
 #include "Relocations.h"
 #include "Symbols.h"
 #include "Synthetic.h"
 #include "Unwind.h"
 #include "lld/Common/ErrorHandler.h"
+#include "llvm/ADT/DenseSet.h"
+#include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/FileOutputBuffer.h"
 #include "llvm/Support/MathExtras.h"
@@ -34,7 +37,9 @@
 #include "llvm/Support/SHA256.h"
 #include <cstring>
 #include <map>
+#include <optional>
 #include <set>
+#include <tuple>
 
 using namespace llvm;
 
@@ -128,9 +133,15 @@ private:
   void collectFeatures();
   void writeRegionData();
   void relocationTables();
+  void requirements();
   void providerTables();
+  std::optional<nos_import> importEntry(uint64_t slot, int64_t addend,
+                                        const Symbol &s);
   void importTable();
   void exportTable();
+  void forwardTable();
+  void replacementTable();
+  void tlsArgumentTable();
   void declarationTables();
   void kernelTable();
   void nameTables();
@@ -161,6 +172,18 @@ private:
   uint64_t featuresAt = 0, regionsAt = 0, tablesAt = 0, sliceBytes = 0;
   std::vector<uint64_t> regionFile; // リージョンの中身のスライスの中の位置
   std::vector<uint64_t> baseRelocations;
+  // REQUIRES（名前の byte の昇順）と、名前からその番号。
+  struct Requirement {
+    StringRef name;
+    uint32_t major, minor, built;
+    // 入力のイメージの提供から来た（built はその minor）。
+    bool fromImage;
+  };
+  std::vector<Requirement> required;
+  DenseMap<CachedHashStringRef, uint32_t> requiredIndex;
+  // エクスポートの項の (PROVIDES の番号, 名前)。転送の項と重ならないことを
+  // 確かめる。
+  std::set<std::pair<uint32_t, StringRef>> exported;
   StringTable strings;
   std::map<uint32_t, OutputTable> tables; // 種類の昇順が一覧の順
 };
@@ -242,69 +265,212 @@ void ImageWriter::relocationTables() {
   t.data = std::move(data);
 }
 
-void ImageWriter::providerTables() {
-  auto providers = [&](const std::vector<Provider> &list) {
-    std::vector<nos_provider> out;
-    for (const Provider &p : list)
-      out.push_back({strings.add(p.name), p.major, p.minor, 0});
-    return out;
-  };
-  table(NOS_IMAGE_REQUIRES, NOS_TABLE_CRITICAL, providers(decl.required));
-  table(NOS_IMAGE_PROVIDES, 0, providers(decl.provided));
+// 入力のイメージの、インポートの行き先のプロバイダー。
+static const ImageFile::Provider &importProvider(const ImportTarget &t) {
+  return t.image->provides[t.provider];
 }
 
-// ドライバーのインポート：スロットと、CONSTANT（RELOCATED に置いた）か DATA
-// のセクションの中の 8 byte。
-void ImageWriter::importTable() {
-  if (ctx.arg.kind != OutputKind::Driver)
-    return;
-  std::vector<nos_import> out;
+// REQUIRES（docs/nos.md の 5.4）：使ったプロバイダーだけ。minor は強い
+// インポートと置き換えと転送の行き先の since の最大、built はリンクの入力の
+// イメージの PROVIDES の minor。nos.requires のレコードは、版の下限として足す
+// （入力のイメージに無いプロバイダーは、built をレコードの minor にする）。
+// プログラムの出力は、入力のイメージの NOS_PROVIDER_PROCESS のプロバイダーを
+// 必ず要求する。
+void ImageWriter::requirements() {
+  MapVector<CachedHashStringRef, Requirement> map;
+  auto add = [&](StringRef name, uint32_t major, uint32_t minor,
+                 std::optional<uint32_t> built) {
+    auto [it, inserted] = map.try_emplace(CachedHashStringRef(name),
+                                          Requirement{name, major, 0, 0, false});
+    Requirement &r = it->second;
+    if (r.major != major) {
+      error("プロバイダー " + name + " を、major " + Twine(r.major) + " と " +
+            Twine(major) + " の二つで要求する");
+      return;
+    }
+    r.minor = std::max(r.minor, minor);
+    if (built) {
+      r.built = *built;
+      r.fromImage = true;
+    }
+  };
+  for (const Provider &p : decl.required)
+    add(p.name, p.major, p.minor, std::nullopt);
+  auto use = [&](const Symbol &s) {
+    if (!s.import || !s.import->image)
+      return;
+    const ImageFile::Provider &p = importProvider(*s.import);
+    add(p.name, p.major, s.strongReference ? s.import->since : 0, p.minor);
+  };
   for (const Symbol *s : ctx.slots->symbols)
     if (classify(ctx, *s) == Target::Import)
-      out.push_back({ctx.slots->slotAddress(*s), 0, s->importProvider,
-                     strings.add(s->name)});
-  for (const DataImport &d : ctx.dataImports) {
-    uint64_t slot = d.section->address + d.offset;
-    if (slot % 8) {
-      error(d.section->where(d.offset) + "：インポート " + d.sym->name +
-            " の場所が 8 byte に揃わない");
+      use(*s);
+  for (const DataImport &d : ctx.dataImports)
+    use(*d.sym);
+  if (ctx.descriptors && !ctx.descriptors->symbols.empty())
+    use(*ctx.tlsResolver);
+  for (const Replacement &r : ctx.replacements) {
+    const ImageFile::Provider &p = r.image->provides[r.provider];
+    add(p.name, p.major, r.since, p.minor);
+  }
+  for (const ExportRow &e : ctx.arg.exports) {
+    if (!e.isForward())
+      continue;
+    const ImageFile::Provider *target = nullptr;
+    for (const ImageFile *f : ctx.images)
+      for (const ImageFile::Provider &p : f->provides)
+        if (!target && p.name == e.forward)
+          target = &p;
+    if (!target) {
+      error(Twine(e.where) + "：転送の先のプロバイダー " + e.forward +
+            " を、リンクの入力のイメージが提供していない");
       continue;
     }
-    out.push_back(
-        {slot, d.addend, d.sym->importProvider, strings.add(d.sym->name)});
+    std::optional<ImageEntry> to =
+        findEntry(ctx, target->name, target->major, e.name);
+    if (!to) {
+      error(Twine(e.where) + "：転送の先の " + e.forward + " に " + e.name +
+            " が無い");
+      continue;
+    }
+    add(target->name, target->major, to->get().since, target->minor);
   }
+  if (ctx.arg.kind == OutputKind::Program)
+    for (const ImageFile *f : ctx.images)
+      for (const ImageFile::Provider &p : f->provides)
+        if (p.flags & NOS_PROVIDER_PROCESS)
+          add(p.name, p.major, 0, p.minor);
+  for (auto &[key, r] : map) {
+    if (!r.fromImage)
+      r.built = r.minor;
+    else if (r.minor > r.built)
+      error("プロバイダー " + r.name + " の要求の版 " + Twine(r.major) + "." +
+            Twine(r.minor) + " が、リンクの入力のイメージの提供 " +
+            Twine(r.major) + "." + Twine(r.built) + " より新しい");
+    required.push_back(r);
+  }
+  llvm::sort(required, [](const Requirement &a, const Requirement &b) {
+    return a.name < b.name;
+  });
+  for (uint32_t i = 0; i < required.size(); i++)
+    requiredIndex[CachedHashStringRef(required[i].name)] = i;
+}
+
+void ImageWriter::providerTables() {
+  std::vector<nos_provider> requires_, provides;
+  for (const Requirement &r : required)
+    requires_.push_back({strings.add(r.name), r.major, r.minor, 0, r.built, 0});
+  for (const Provider &p : decl.provided)
+    provides.push_back({strings.add(p.name), p.major, p.minor, p.flags, 0, 0});
+  table(NOS_IMAGE_REQUIRES, NOS_TABLE_CRITICAL, requires_);
+  table(NOS_IMAGE_PROVIDES, 0, provides);
+}
+
+// インポートの項。弱い参照だけのシンボルは弱いインポート（要求の minor を
+// 上げない）。自分の提供者へのインポートの provider は自分の PROVIDES の番号。
+std::optional<nos_import> ImageWriter::importEntry(uint64_t slot,
+                                                   int64_t addend,
+                                                   const Symbol &s) {
+  const ImportTarget &t = *s.import;
+  uint32_t flags = s.strongReference ? 0 : NOS_IMPORT_WEAK;
+  uint32_t provider;
+  if (t.image) {
+    provider = requiredIndex.lookup(
+        CachedHashStringRef(importProvider(t).name));
+  } else {
+    int own = decl.provideIndex(t.ownProvider);
+    if (own < 0 || !(decl.provided[own].flags & NOS_PROVIDER_SINGLE)) {
+      error("置き換えられるエクスポート " + s.name + " のプロバイダー " +
+            t.ownProvider +
+            " を、イメージが SINGLE のプロバイダーとして提供していない");
+      return std::nullopt;
+    }
+    provider = own;
+    flags |= NOS_IMPORT_OWN;
+  }
+  if (slot % 8) {
+    error("インポート " + s.name + " の場所が 8 byte に揃わない");
+    return std::nullopt;
+  }
+  return nos_import{slot, addend, provider, strings.add(s.name), flags, 0};
+}
+
+// インポート：スロット、CONSTANT（RELOCATED に置いた）か DATA のセクションの
+// 中の 8 byte、ライブラリーの TLS のディスクリプターの 1 語目。slot の昇順。
+void ImageWriter::importTable() {
+  std::vector<nos_import> out;
+  auto put = [&](uint64_t slot, int64_t addend, const Symbol &s) {
+    if (std::optional<nos_import> e = importEntry(slot, addend, s))
+      out.push_back(*e);
+  };
+  for (const Symbol *s : ctx.slots->symbols)
+    if (classify(ctx, *s) == Target::Import)
+      put(ctx.slots->slotAddress(*s), 0, *s);
+  for (const DataImport &d : ctx.dataImports)
+    put(d.section->address + d.offset, d.addend, *d.sym);
+  if (ctx.descriptors && classify(ctx, *ctx.tlsResolver) == Target::Import)
+    for (const Symbol *s : ctx.descriptors->symbols)
+      put(ctx.descriptors->descriptorAddress(*s), 0, *ctx.tlsResolver);
   llvm::sort(out, [](const nos_import &a, const nos_import &b) {
     return a.slot < b.slot;
   });
   table(NOS_IMAGE_IMPORTS, NOS_TABLE_CRITICAL, out);
 }
 
-// (プロバイダーの番号, 名前の byte) の昇順。
+// エクスポート：--exports の転送でない行。(プロバイダーの番号, 名前の byte) の
+// 昇順。定義のシンボル（definition=）のアドレスを、エクスポートする名前で
+// 公開する。
 void ImageWriter::exportTable() {
   struct Item {
     uint32_t provider;
     StringRef name;
     uint64_t address;
+    uint32_t since, flags;
   };
+  DenseSet<CachedHashStringRef> names;
+  for (const ExportRow &e : ctx.arg.exports)
+    if (!e.isForward())
+      names.insert(CachedHashStringRef(e.name));
   std::vector<Item> items;
-  for (const ListedName &e : ctx.arg.exports) {
+  for (const ExportRow &e : ctx.arg.exports) {
+    if (e.isForward())
+      continue;
     int provider = decl.provideIndex(e.provider);
-    const Symbol *s = ctx.symtab->find(e.name);
-    if (provider < 0)
-      error("エクスポート " + e.name + " のプロバイダー " + e.provider +
-            " を、イメージが提供していない（nos.provides）");
+    const Symbol *s = ctx.symtab->find(e.definition);
+    auto bad = [&](const Twine &why) { error(Twine(e.where) + "：" + why); };
+    if (provider < 0) {
+      bad("エクスポート " + e.name + " のプロバイダー " + e.provider +
+          " を、イメージが提供していない（nos.provides）");
+      continue;
+    }
+    const Provider &p = decl.provided[provider];
+    if (e.since > p.minor)
+      bad("エクスポート " + e.name + " の since " + Twine(e.since) +
+          " が、プロバイダーの minor " + Twine(p.minor) + " より大きい");
+    else if ((e.flags & NOS_EXPORT_REPLACEABLE) &&
+             !(p.flags & NOS_PROVIDER_SINGLE))
+      bad("置き換えられるエクスポート " + e.name +
+          " は、SINGLE のプロバイダーだけが持てる");
+    else if (e.name == "__dso_handle")
+      bad("__dso_handle はイメージごとにリンカーが定めるので、エクスポートに"
+          "ならない");
+    else if (e.definition != e.name &&
+             names.count(CachedHashStringRef(e.definition)))
+      bad("定義のシンボル " + e.definition +
+          " を、自分の名前でもエクスポートしている");
     else if (s && classify(ctx, *s) == Target::Tls)
       // TLS の解決の関数は自分のイメージの TLS ブロックだけを扱う
       // （docs/nos.md の 5.5）。
-      error("TLS のシンボル " + e.name + " はエクスポートにならない");
+      bad("TLS のシンボル " + e.definition + " はエクスポートにならない");
     else if (!s || classify(ctx, *s) != Target::Image)
-      error("エクスポートするシンボル " + e.name +
-            " がイメージの中に定義されていない");
+      bad("エクスポートの定義のシンボル " + e.definition +
+          " がイメージの中に定義されていない");
     else if (s->visibility != NOS_VISIBILITY_EXPORTABLE)
-      error("シンボル " + e.name +
-            " は visibility が IMAGE なので、エクスポートにできない");
+      bad("シンボル " + e.definition +
+          " は visibility が IMAGE なので、エクスポートにできない");
     else
-      items.push_back({uint32_t(provider), e.name, imageAddress(*s)});
+      items.push_back({uint32_t(provider), e.name, imageAddress(*s), e.since,
+                       e.flags});
   }
   llvm::sort(items, [](const Item &a, const Item &b) {
     return std::tie(a.provider, a.name) < std::tie(b.provider, b.name);
@@ -316,10 +482,107 @@ void ImageWriter::exportTable() {
       error("エクスポート " + items[i].name + " が一覧に二つある");
       continue;
     }
-    out.push_back(
-        {items[i].address, items[i].provider, strings.add(items[i].name)});
+    exported.insert({items[i].provider, items[i].name});
+    out.push_back({items[i].address, items[i].provider,
+                   strings.add(items[i].name), items[i].since,
+                   items[i].flags});
   }
   table(NOS_IMAGE_EXPORTS, 0, out);
+}
+
+// 転送：--exports の forward= の行。行き先は自分の REQUIRES の、同じ名前の
+// エクスポート（requirements が入力のイメージにあることを確かめた）。
+// (プロバイダーの番号, 名前の byte) の昇順で、同じプロバイダーのエクスポートと
+// 名前が重ならない。
+void ImageWriter::forwardTable() {
+  struct Item {
+    uint32_t provider;
+    StringRef name;
+    uint32_t target, since;
+  };
+  std::vector<Item> items;
+  for (const ExportRow &e : ctx.arg.exports) {
+    if (!e.isForward())
+      continue;
+    int provider = decl.provideIndex(e.provider);
+    auto target = requiredIndex.find(CachedHashStringRef(e.forward));
+    if (provider < 0)
+      error(Twine(e.where) + "：転送 " + e.name + " のプロバイダー " + e.provider +
+            " を、イメージが提供していない（nos.provides）");
+    else if (target == requiredIndex.end())
+      continue; // requirements がエラーにした
+    else if (e.since > decl.provided[provider].minor)
+      error(Twine(e.where) + "：転送 " + e.name + " の since " + Twine(e.since) +
+            " が、プロバイダーの minor より大きい");
+    else if (exported.count({uint32_t(provider), e.name}))
+      error(Twine(e.where) + "：" + e.name + " がエクスポートと転送の両方にある");
+    else
+      items.push_back({uint32_t(provider), e.name, target->second, e.since});
+  }
+  llvm::sort(items, [](const Item &a, const Item &b) {
+    return std::tie(a.provider, a.name) < std::tie(b.provider, b.name);
+  });
+  std::vector<nos_forward> out;
+  for (size_t i = 0; i < items.size(); i++) {
+    if (i && items[i].provider == items[i - 1].provider &&
+        items[i].name == items[i - 1].name) {
+      error("転送 " + items[i].name + " が一覧に二つある");
+      continue;
+    }
+    out.push_back({items[i].provider, strings.add(items[i].name),
+                   items[i].target, items[i].since});
+  }
+  table(NOS_IMAGE_FORWARDS, NOS_TABLE_CRITICAL, out);
+}
+
+// 置き換え（プログラムだけ）：プログラムが定義した、入力のイメージの置き換え
+// られるエクスポートの名前。定義は CODE の中。(REQUIRES の番号, 名前の byte)
+// の昇順。
+void ImageWriter::replacementTable() {
+  struct Item {
+    uint32_t provider;
+    StringRef name;
+    uint64_t address;
+  };
+  std::vector<Item> items;
+  for (const Replacement &r : ctx.replacements) {
+    const Symbol &s = *r.definition;
+    if (classify(ctx, s) != Target::Image ||
+        s.section->role != NOS_ROLE_CODE) {
+      error("置き換える名前 " + s.name + " の定義が CODE に無い\n>>> " +
+            s.file->name);
+      continue;
+    }
+    StringRef provider = r.image->provides[r.provider].name;
+    items.push_back({requiredIndex.lookup(CachedHashStringRef(provider)),
+                     s.name, imageAddress(s)});
+  }
+  llvm::sort(items, [](const Item &a, const Item &b) {
+    return std::tie(a.provider, a.name) < std::tie(b.provider, b.name);
+  });
+  std::vector<nos_replacement> out;
+  for (const Item &i : items)
+    out.push_back({i.address, i.provider, strings.add(i.name)});
+  table(NOS_IMAGE_REPLACEMENTS, NOS_TABLE_CRITICAL, out);
+}
+
+// TLS の引数（TLS を持つライブラリーだけ）：ディスクリプターの 2 語目の場所と、
+// TLS ブロックの中のオフセット。ディスクリプターの順なので slot の昇順。
+void ImageWriter::tlsArgumentTable() {
+  if (!ctx.descriptors)
+    return;
+  std::vector<nos_tls_argument> out;
+  for (const Symbol *s : ctx.descriptors->symbols) {
+    uint64_t offset = tlsOffset(*s);
+    if (offset >= layout.tlsBytes || offset > UINT32_MAX) {
+      error(Twine("TLS のディスクリプターの ") + s->describe() +
+            " の TLS ブロックの中のオフセット 0x" + Twine::utohexstr(offset) +
+            " が、ブロックの大きさか 2^32 を超える");
+      continue;
+    }
+    out.push_back({ctx.descriptors->descriptorAddress(*s) + 8, offset});
+  }
+  table(NOS_IMAGE_TLS_ARGUMENTS, NOS_TABLE_CRITICAL, out);
 }
 
 void ImageWriter::declarationTables() {
@@ -557,9 +820,13 @@ void ImageWriter::run() {
   collectFeatures();
   writeRegionData();
   relocationTables();
+  requirements();
   providerTables();
   importTable();
   exportTable();
+  forwardTable();
+  replacementTable();
+  tlsArgumentTable();
   declarationTables();
   kernelTable();
   nameTables();

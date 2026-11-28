@@ -14,7 +14,7 @@ def kind : Long<"kind">, MetaVarName<"<種類>">,
   HelpText<"出力の種類：program、library、driver、kernel、object（部分リンク）、uefi（UEFI の PE32+）">;
 
 def entry : Long<"entry">, MetaVarName<"<シンボル>">,
-  HelpText<"エントリーポイントのシンボル（object の他は必須）">;
+  HelpText<"エントリーポイントのシンボル。program、driver、kernel、uefi は必須。library はプロセスのランタイム（NOS_PROVIDER_PROCESS を提供するもの）だけが持ち、その時は必須">;
 
 // clang はリンクの入力の引数 -e と -r をそのまま渡す。
 def e : Separate<["-"], "e">, Alias<entry>, MetaVarName<"<シンボル>">,
@@ -27,7 +27,7 @@ def library_path : JoinedOrSeparate<["-"], "L">, MetaVarName<"<フォルダー>"
   HelpText<"-l で探すフォルダーを足す">;
 
 def library : JoinedOrSeparate<["-"], "l">, MetaVarName<"<名前>">,
-  HelpText<"-L のフォルダーから lib<名前>.a を探して読む">;
+  HelpText<"-L のフォルダーから <名前>.NLIB を、無ければ lib<名前>.a を探して読む">;
 
 def start_lib : Flag<["--"], "start-lib">,
   HelpText<"ここから --end-lib までのオブジェクトを、アーカイブのメンバーと同じく参照された時だけ読む">;
@@ -38,11 +38,8 @@ def end_lib : Flag<["--"], "end-lib">,
 def undefined : JoinedOrSeparate<["-"], "u">, MetaVarName<"<シンボル>">,
   HelpText<"シンボルを参照する（アーカイブから読み、不要セクションの削除で残す）">;
 
-def imports : Long<"imports">, MetaVarName<"<ファイル>">,
-  HelpText<"ドライバーのインポートの候補の一覧（一行に「プロバイダー シンボル」）">;
-
 def exports : Long<"exports">, MetaVarName<"<ファイル>">,
-  HelpText<"カーネルとライブラリーのエクスポートの一覧（一行に「プロバイダー シンボル」）">;
+  HelpText<"プログラム、ライブラリー、カーネルのエクスポートの一覧（一行に「プロバイダー 名前」と、任意の順の definition=<シンボル>、since=<minor>、replaceable、exclusive、forward=<プロバイダー>）">;
 
 def keep_global : Long<"keep-global">, MetaVarName<"<シンボル>">,
   HelpText<"部分リンクでグローバルのまま残すシンボル。--keep-global と --keep-global-list が無ければ全部残し、あれば挙げたものの他をローカルにする">;

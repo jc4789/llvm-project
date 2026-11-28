@@ -69,6 +69,7 @@ void Marker::markSymbol(const Symbol *s) {
   case Symbol::Kind::Lazy:
   case Symbol::Kind::Absolute:
   case Symbol::Kind::TlsBase:
+  case Symbol::Kind::ImageBase:
     return;
   }
 }
@@ -113,11 +114,18 @@ void Marker::run() {
     if (Symbol *s = ctx.symtab->find(name))
       markSymbol(s);
   };
-  root(ctx.arg.entry);
+  if (!ctx.arg.entry.empty())
+    root(ctx.arg.entry);
   for (llvm::StringRef name : ctx.arg.undefined)
     root(name);
-  for (const ListedName &e : ctx.arg.exports)
-    root(e.name);
+  // エクスポートは定義のシンボルを根にする。転送の行は自分の定義を持たない。
+  for (const ExportRow &e : ctx.arg.exports)
+    if (!e.isForward())
+      root(e.definition);
+  // プログラムが置き換える名前は、プログラムの中に参照が無くても、プロセスの
+  // ほかのイメージが呼ぶ。
+  for (const Replacement &r : ctx.replacements)
+    markSymbol(r.definition);
   for (ObjectFile *f : ctx.objects) {
     for (Section *sec : f->sections) {
       bool root = (sec->flags & NOS_SECTION_RETAIN) ||

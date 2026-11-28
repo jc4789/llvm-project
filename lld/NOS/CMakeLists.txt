@@ -8,6 +8,7 @@ add_public_tablegen_target(NOSOptionsTableGen)
 add_lld_library(lldNOS
   Declarations.cpp
   Driver.cpp
+  Images.cpp
   InputFiles.cpp
   Layout.cpp
   MarkLive.cpp

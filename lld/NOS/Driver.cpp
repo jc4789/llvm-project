@@ -8,8 +8,9 @@
 //===----------------------------------------------------------------------===//
 //
 // nos-link の入口。引数を読み、入力を読み、段を順に呼ぶ：
-//   読み込み → リンカーの定義 → FDE を関数に結ぶ → 不要セクションの削除 →
-//   宣言 → アンワインドの表 → リロケーションの走査 → MERGE → 配置 → 書く
+//   読み込み → リンカーの定義 → 入力のイメージで結ぶ → FDE を関数に結ぶ →
+//   不要セクションの削除 → 宣言 → アンワインドの表 → リロケーションの走査 →
+//   MERGE → 配置 → 書く
 // 部分リンクは、読み込みの後に全部を残して書く。
 //
 //===----------------------------------------------------------------------===//
@@ -17,6 +18,7 @@
 #include "lld/Common/Driver.h"
 #include "Config.h"
 #include "Declarations.h"
+#include "Images.h"
 #include "InputFiles.h"
 #include "Layout.h"
 #include "MarkLive.h"
@@ -104,11 +106,12 @@ private:
   void readConfig(const opt::InputArgList &args);
   void checkKind(const opt::InputArgList &args);
   std::optional<MemoryBufferRef> readFile(StringRef path);
-  void readList(StringRef path, bool exports);
+  void readExports(StringRef path);
   void createFiles(const opt::InputArgList &args);
   void addFile(StringRef path, bool lazy);
   void addLibrary(StringRef name);
   void load(ObjectFile *f);
+  void addImage(ArrayRef<uint8_t> data, StringRef name);
   void loadPending();
   void referenceRoots();
   void defineLinkerSymbols();
@@ -139,7 +142,7 @@ opt::InputArgList LinkerDriver::parse(ArrayRef<const char *> argv) {
 void LinkerDriver::printHelp() const {
   raw_ostream &os = lld::outs();
   os << "使い方：nos-link [引数] <ファイル>...\n"
-        "ファイルは .NOS のオブジェクトとアーカイブ。@<ファイル> "
+        "ファイルは .NOS のオブジェクト、アーカイブ、リンクの入力のイメージ（.NLIB、.NKRN、プロバイダーを提供する .NOS）。@<ファイル> "
         "は応答ファイル。"
         "\n\n";
   for (unsigned id = OPT_INVALID + 1; id <= table.getNumOptions(); id++) {
@@ -180,28 +183,68 @@ std::optional<MemoryBufferRef> LinkerDriver::readFile(StringRef path) {
   return ref;
 }
 
-// 一行に「プロバイダー シンボル」（間は空白かタブ）。空の行と # で始まる行は
-// 読まない。
-void LinkerDriver::readList(StringRef path, bool exports) {
+// エクスポートの一覧：一行に、空白かタブで区切った語。空の行と # で始まる行は
+// 読まない。プロバイダー、エクスポートする名前の後ろに、次の語を任意の順に
+// 置く：definition=<シンボル>（無ければ名前と同じ）、since=<minor>（無ければ
+// 0）、旗 replaceable と exclusive、転送 forward=<プロバイダー>（転送の行は
+// definition= と旗を持たない）。
+void LinkerDriver::readExports(StringRef path) {
   std::optional<MemoryBufferRef> mb = readFile(path);
   if (!mb)
     return;
-  for (StringRef line : args::getLines(*mb)) {
-    SmallVector<StringRef, 3> words;
+  uint32_t number = 0;
+  SmallVector<StringRef, 0> lines;
+  mb->getBuffer().split(lines, '\n');
+  for (StringRef line : lines) {
+    number++;
+    line = line.trim();
+    if (line.empty() || line.starts_with("#"))
+      continue;
+    std::string where = (path + ":" + Twine(number)).str();
+    auto bad = [&](const Twine &why) {
+      error(Twine(where) + "：" + why + "（行「" + line + "」）");
+    };
+    SmallVector<StringRef, 6> words;
     SplitString(line, words);
-    if (words.size() != 2) {
-      error(path + "：行「" + line + "」が「プロバイダー シンボル」の形でない");
+    if (words.size() < 2) {
+      bad("プロバイダーとエクスポートする名前が無い");
       continue;
     }
-    if (exports) {
-      ctx.arg.exports.push_back({words[0], words[1]});
+    ExportRow row;
+    row.provider = words[0];
+    row.name = words[1];
+    row.where = where;
+    bool ok = true, unknown = false, hasDefinition = false;
+    for (StringRef w : ArrayRef(words).drop_front(2)) {
+      if (w.consume_front("definition=")) {
+        ok &= !w.empty();
+        row.definition = w;
+        hasDefinition = true;
+      } else if (w.consume_front("since=")) {
+        ok &= !w.getAsInteger(10, row.since);
+      } else if (w.consume_front("forward=")) {
+        ok &= !w.empty();
+        row.forward = w;
+      } else if (w == "replaceable") {
+        row.flags |= NOS_EXPORT_REPLACEABLE;
+      } else if (w == "exclusive") {
+        row.flags |= NOS_EXPORT_EXCLUSIVE;
+      } else {
+        bad("知らない語「" + w + "」");
+        unknown = true;
+      }
+    }
+    if (!ok)
+      bad("語の値が無いか、since が数でない");
+    if (!ok || unknown)
+      continue;
+    if (row.isForward() && (hasDefinition || row.flags)) {
+      bad("転送の行は definition= と旗を持たない");
       continue;
     }
-    auto [it, inserted] =
-        ctx.arg.imports.try_emplace(CachedHashStringRef(words[1]), words[0]);
-    if (!inserted && it->second != words[0])
-      error(path + "：インポートの候補 " + words[1] + " のプロバイダーが " +
-            it->second + " と " + words[0] + " の二つある");
+    if (!row.isForward() && !hasDefinition)
+      row.definition = row.name;
+    ctx.arg.exports.push_back(std::move(row));
   }
 }
 
@@ -222,10 +265,8 @@ void LinkerDriver::readConfig(const opt::InputArgList &args) {
     ctx.arg.searchPaths.push_back(a->getValue());
   for (const opt::Arg *a : args.filtered(OPT_undefined))
     ctx.arg.undefined.push_back(a->getValue());
-  for (const opt::Arg *a : args.filtered(OPT_imports))
-    readList(a->getValue(), false);
   for (const opt::Arg *a : args.filtered(OPT_exports))
-    readList(a->getValue(), true);
+    readExports(a->getValue());
   for (const opt::Arg *a :
        args.filtered(OPT_keep_global, OPT_keep_global_list)) {
     ctx.arg.keepAllGlobals = false;
@@ -244,14 +285,16 @@ void LinkerDriver::readConfig(const opt::InputArgList &args) {
 void LinkerDriver::checkKind(const opt::InputArgList &args) {
   OutputKind kind = ctx.arg.kind;
   bool object = kind == OutputKind::Object;
-  if (object != ctx.arg.entry.empty())
-    error(object ? "--entry は object の出力に使えない"
-                 : "エントリーポイント（--entry）が無い");
-  if (kind != OutputKind::Driver && args.hasArg(OPT_imports))
-    error("--imports は driver の出力だけに使える");
+  // ライブラリーのエントリーポイントは、プロセスのランタイム
+  // （NOS_PROVIDER_PROCESS を提供するライブラリー）だけが持つ。宣言を読んだ
+  // 後に確かめる（linkImage）。
+  if (object && !ctx.arg.entry.empty())
+    error("--entry は object の出力に使えない");
+  if (!object && kind != OutputKind::Library && ctx.arg.entry.empty())
+    error("エントリーポイント（--entry）が無い");
   if (kind != OutputKind::Kernel && kind != OutputKind::Library &&
-      args.hasArg(OPT_exports))
-    error("--exports は kernel と library の出力だけに使える");
+      kind != OutputKind::Program && args.hasArg(OPT_exports))
+    error("--exports は program、library、kernel の出力だけに使える");
   if (!object && args.hasArg(OPT_keep_global, OPT_keep_global_list))
     error("--keep-global と --keep-global-list は object の出力だけに使える");
   if ((object || kind == OutputKind::Uefi) && ctx.arg.strip)
@@ -275,6 +318,19 @@ void LinkerDriver::loadPending() {
   pending.clear();
 }
 
+// リンクの入力のイメージ：エクスポートと転送の項が、オブジェクトとアーカイブ
+// に定義の無いシンボルを結ぶ（Images.cpp）。インポートを持てる出力だけが取る。
+void LinkerDriver::addImage(ArrayRef<uint8_t> data, StringRef name) {
+  if (!ctx.canImport()) {
+    error(name + "：イメージをリンクの入力に取れるのは、インポートを持てる出力"
+                 "（program、library、driver）だけ");
+    return;
+  }
+  auto *f = make<ImageFile>(data, name);
+  if (f->open())
+    ctx.images.push_back(f);
+}
+
 void LinkerDriver::addFile(StringRef path, bool lazy) {
   std::optional<MemoryBufferRef> mb = readFile(path);
   if (!mb)
@@ -282,6 +338,14 @@ void LinkerDriver::addFile(StringRef path, bool lazy) {
   ArrayRef<uint8_t> data = arrayRefFromStringRef(mb->getBuffer());
   StringRef name = saver().save(path);
   std::optional<uint32_t> kind = nosKind(data);
+  if (kind == NOS_KIND_PROGRAM || kind == NOS_KIND_LIBRARY ||
+      kind == NOS_KIND_KERNEL) {
+    if (lazy)
+      error(path + "：イメージは --start-lib の中に置けない");
+    else
+      addImage(data, name);
+    return;
+  }
   if (kind == NOS_KIND_OBJECT) {
     auto *f = make<ObjectFile>(data, name);
     if (!f->open())
@@ -296,22 +360,28 @@ void LinkerDriver::addFile(StringRef path, bool lazy) {
   } else if (kind == NOS_KIND_ARCHIVE) {
     make<ArchiveFile>(data, name)->open(ctx);
   } else {
-    error(path + "：.NOS のオブジェクトかアーカイブではない");
+    error(path + "：.NOS のオブジェクト、アーカイブ、リンクの入力になるイメージ"
+                 "（.NLIB、.NKRN、プロバイダーを提供する .NOS）ではない");
     return;
   }
   loadPending();
 }
 
+// -L のフォルダーを順に、<名前>.NLIB、無ければ lib<名前>.a を探す。
 void LinkerDriver::addLibrary(StringRef name) {
   for (StringRef dir : ctx.arg.searchPaths) {
-    SmallString<128> path(dir);
-    sys::path::append(path, "lib" + name + ".a");
-    if (sys::fs::exists(path)) {
-      addFile(path, false);
-      return;
+    for (const std::string &file :
+         {(name + ".NLIB").str(), ("lib" + name + ".a").str()}) {
+      SmallString<128> path(dir);
+      sys::path::append(path, file);
+      if (sys::fs::exists(path)) {
+        addFile(path, false);
+        return;
+      }
     }
   }
-  error("-l" + name + "：lib" + name + ".a が -L のフォルダーに無い");
+  error("-l" + name + "：" + name + ".NLIB も lib" + name +
+        ".a も -L のフォルダーに無い");
 }
 
 void LinkerDriver::createFiles(const opt::InputArgList &args) {
@@ -340,8 +410,9 @@ void LinkerDriver::createFiles(const opt::InputArgList &args) {
     error("--start-lib が --end-lib で閉じていない");
 }
 
-// リンカー自身の参照：エントリーポイント、-u、エクスポート。アーカイブから
-// 読み、不要セクションの削除の根になる。
+// リンカー自身の参照：エントリーポイント、-u、エクスポートの定義の
+// シンボル。アーカイブから読み、不要セクションの削除の根になる。転送の行は
+// 自分の定義を持たない。
 void LinkerDriver::referenceRoots() {
   auto root = [&](StringRef name) {
     ctx.symtab->reference(ctx.symtab->insert(name), /*weak=*/false,
@@ -351,12 +422,15 @@ void LinkerDriver::referenceRoots() {
     root(ctx.arg.entry);
   for (StringRef name : ctx.arg.undefined)
     root(name);
-  for (const ListedName &e : ctx.arg.exports)
-    root(e.name);
+  for (const ExportRow &e : ctx.arg.exports)
+    if (!e.isForward())
+      root(e.definition);
 }
 
 // 参照された __section_first_<名前>、__section_end_<名前>（名前は C の識別子）、
-// _TLS_MODULE_BASE_。WEAK の参照も数える。その名前のセクションが入力に無い
+// _TLS_MODULE_BASE_、__dso_handle。WEAK の参照も数える。__dso_handle は
+// イメージのベースで、C++ の破棄子の登録がイメージを見分ける値になる
+// （インポートにもエクスポートにもならない）。その名前のセクションが入力に無い
 // 配列は、セクションの無い配列として足す：長さ 0 で、Layout が先頭と終わりを
 // イメージのベースにする。
 void LinkerDriver::defineLinkerSymbols() {
@@ -383,24 +457,36 @@ void LinkerDriver::defineLinkerSymbols() {
   if (ctx.runsInProcess())
     if (Symbol *s = ctx.symtab->find("_TLS_MODULE_BASE_"))
       ctx.symtab->defineLinker(s, Symbol::Kind::TlsBase, nullptr);
+  if (Symbol *s = ctx.symtab->find("__dso_handle"); s && s->referenced)
+    ctx.symtab->defineLinker(s, Symbol::Kind::ImageBase, nullptr);
 }
 
 void LinkerDriver::linkImage() {
   defineLinkerSymbols();
+  resolveImages(ctx);
   if (ctx.runsInProcess())
     attachFdes(ctx);
   markLive(ctx);
   Declarations decl = collectDeclarations(ctx);
+  // エントリーポイントを持つライブラリーは、プロセスのランタイムだけ。
+  if (ctx.arg.kind == OutputKind::Library &&
+      decl.providesProcess() == ctx.arg.entry.empty())
+    error(ctx.arg.entry.empty()
+              ? "プロセスのランタイム（NOS_PROVIDER_PROCESS）を提供するライブラリー"
+                "にエントリーポイント（--entry）が無い"
+              : "エントリーポイント（--entry）を持てるライブラリーは、プロセスの"
+                "ランタイム（NOS_PROVIDER_PROCESS を提供するもの）だけ");
   if (ctx.runsInProcess())
     buildUnwind(ctx);
-  scanRelocations(ctx, decl);
+  scanRelocations(ctx);
   if (errorCount())
     return;
   mergeSections(ctx);
   // UEFI の PE32+ は、ヘッダーをアドレス 0 のページに置く。
   ImageLayout layout =
       layoutImage(ctx, ctx.arg.kind == OutputKind::Uefi ? 0x1000 : 0);
-  std::optional<uint64_t> entry = entryAddress(ctx);
+  std::optional<uint64_t> entry =
+      ctx.arg.entry.empty() ? std::optional<uint64_t>(0) : entryAddress(ctx);
   if (errorCount() || !entry)
     return;
   if (ctx.arg.kind == OutputKind::Uefi)

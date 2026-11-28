@@ -26,6 +26,7 @@ struct Provider {
   llvm::StringRef name;
   uint32_t major;
   uint32_t minor;
+  uint32_t flags = 0; // nos.provides の NOS_PROVIDER_*。nos.requires は 0
 };
 
 struct DriverDeclaration {
@@ -41,15 +42,19 @@ struct KernelDeclaration {
 };
 
 struct Declarations {
+  // nos.requires のレコード（宣言の順）。イメージの REQUIRES は、これと、
+  // 使った入力のイメージのプロバイダーから Writer が作る。
   std::vector<Provider> required;
+  // nos.provides のレコード。名前の byte の昇順（PROVIDES の番号の順）。
   std::vector<Provider> provided;
   std::optional<DriverDeclaration> driver;
   std::vector<uint8_t> rules;             // NOS_RULE_TERM_BYTES の項の並び
   std::vector<KernelDeclaration> kernels; // 段数の昇順
 
-  // 名前のプロバイダーの番号。無ければ -1。
-  int requireIndex(llvm::StringRef name) const;
+  // 名前のプロバイダーの PROVIDES の番号。無ければ -1。
   int provideIndex(llvm::StringRef name) const;
+  // NOS_PROVIDER_PROCESS を提供する。
+  bool providesProcess() const;
 };
 
 // 残った宣言のセクションを読む。出力の種類が持てない宣言はエラー。

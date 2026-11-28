@@ -7,8 +7,9 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// .NOS のオブジェクトとアーカイブを読む。入力は信頼しない：範囲、enum の値、
-// 拡張の規則（nos.h の先頭）を全部確かめ、壊れたファイルはエラーにする。
+// .NOS のオブジェクト、アーカイブ、リンクの入力のイメージを読む。入力は信頼
+// しない：範囲、enum の値、拡張の規則（nos.h の先頭）を全部確かめ、壊れた
+// ファイルはエラーにする。
 //
 //===----------------------------------------------------------------------===//
 
@@ -107,6 +108,47 @@ private:
   std::vector<nos_member> members;
   std::vector<bool> extracted;
   llvm::StringRef strings;
+};
+
+// リンクの入力のイメージ（.NLIB、.NKRN、プロバイダーを提供する .NOS）。読む
+// のは x86-64 のスライスの最初の一つの、プロバイダー、エクスポート、転送だけ
+// （どのスライスも同じエクスポートを持つ）。
+class ImageFile {
+public:
+  struct Provider {
+    llvm::StringRef name;
+    uint32_t major = 0;
+    uint32_t minor = 0;
+    uint32_t flags = 0; // PROVIDES の NOS_PROVIDER_*。REQUIRES では 0
+  };
+  // エクスポートか転送の項。
+  struct Export {
+    uint32_t provider; // PROVIDES の番号
+    llvm::StringRef name;
+    uint32_t since;
+    uint32_t flags; // NOS_EXPORT_*。転送の項は 0
+    bool forward;
+    uint32_t target; // 転送の項の REQUIRES の番号
+  };
+
+  ImageFile(llvm::ArrayRef<uint8_t> file, llvm::StringRef name)
+      : file(file), name(name) {}
+
+  // コンテナ、スライス、テーブルの一覧と、読むテーブルの中身を確かめる。
+  bool open();
+  // name の (major) のプロバイダーの PROVIDES の番号。無ければ -1。
+  int provideIndex(llvm::StringRef provider, uint32_t major) const;
+
+  llvm::ArrayRef<uint8_t> file;
+  llvm::StringRef name;
+  uint32_t kind = 0; // NOS_KIND_PROGRAM、LIBRARY、KERNEL
+  std::vector<Provider> provides;
+  std::vector<Provider> required;
+  // EXPORTS の項、続いて FORWARDS の項。
+  std::vector<Export> exports;
+
+private:
+  bool fail(const llvm::Twine &why) const;
 };
 
 } // namespace lld::nos

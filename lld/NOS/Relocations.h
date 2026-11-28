@@ -21,15 +21,13 @@
 
 namespace lld::nos {
 
-struct Declarations;
-
 // リロケーションが指す先。
 enum class Target : uint8_t {
   Image,    // イメージの中（ベースからのアドレス）
   Tls,      // TLS ブロックの中
   Absolute, // 値そのもの
   WeakZero, // WEAK の参照だけで定義が無い：0
-  Import,   // ドライバーのインポート
+  Import,   // インポート（入力のイメージのエクスポートか、自分の提供者）
   Unmapped, // マップしないセクション（UNWIND、DEBUG、DECLARATION、BLOB）
   Removed,  // 捨てたか削除したセクション
   Missing,  // 未定義
@@ -48,7 +46,7 @@ uint64_t tlsOffset(const Symbol &s);
 int64_t threadPointerOffset(const Ctx &ctx, const Symbol &s);
 
 // 残ったセクションのリロケーションを確かめ、合成の塊の中身を決める。
-void scanRelocations(Ctx &ctx, const Declarations &decl);
+void scanRelocations(Ctx &ctx);
 // 一つのリロケーションを loc に当てる。p は loc のアドレス。
 void applyRelocation(ChunkWriter &w, const Section &sec, const Reloc &r,
                      uint8_t *loc, uint64_t p);

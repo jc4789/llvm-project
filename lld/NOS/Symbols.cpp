@@ -70,6 +70,7 @@ void SymbolTable::define(Symbol *s, ObjectFile *file, Section *section,
   case Symbol::Kind::ArrayFirst:
   case Symbol::Kind::ArrayEnd:
   case Symbol::Kind::TlsBase:
+  case Symbol::Kind::ImageBase:
     llvm_unreachable("リンカーの定義はファイルを全部読んだ後に作る");
   case Symbol::Kind::Undefined:
   case Symbol::Kind::Lazy:

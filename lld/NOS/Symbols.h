@@ -12,7 +12,9 @@
 //     先の定義が残る。
 //   - アーカイブのメンバーと --start-lib のオブジェクトの定義は遅延の定義で、
 //     WEAK でない参照があった時に、そのファイルを読む。
-//   - WEAK の参照だけで定義の無いシンボルは 0。
+//   - オブジェクトとアーカイブに定義の無いシンボルは、リンクの入力のイメージの
+//     エクスポートと転送の項で解決し、インポートにする（Images.cpp）。
+//   - WEAK の参照だけで定義もエクスポートも無いシンボルは 0。
 //
 //===----------------------------------------------------------------------===//
 
@@ -28,9 +30,22 @@
 namespace lld::nos {
 
 class ArchiveFile;
+class ImageFile;
 class Section;
 
 constexpr uint32_t noIndex = UINT32_MAX;
+
+// 定義の無いシンボルを結ぶ先。
+struct ImportTarget {
+  // エクスポートか転送の項を見つけた入力のイメージと、その PROVIDES の番号。
+  // image が null なら、自分の提供者へのインポート（NOS_IMPORT_OWN）で、
+  // provider は使わず、ownProvider が自分の --exports の行のプロバイダー。
+  const ImageFile *image = nullptr;
+  uint32_t provider = 0;
+  llvm::StringRef ownProvider;
+  // 見つけた項の since。
+  uint32_t since = 0;
+};
 
 class Symbol {
 public:
@@ -42,12 +57,13 @@ public:
     ArrayFirst, // __section_first_<名前>（リンカーの定義）
     ArrayEnd,   // __section_end_<名前>（リンカーの定義）
     TlsBase,    // _TLS_MODULE_BASE_：TLS ブロックの先頭（リンカーの定義）
+    ImageBase,  // __dso_handle：イメージのベース（リンカーの定義）
   };
 
   bool isDefinedHere() const {
     return kind == Kind::Defined || kind == Kind::Absolute ||
            kind == Kind::ArrayFirst || kind == Kind::ArrayEnd ||
-           kind == Kind::TlsBase;
+           kind == Kind::TlsBase || kind == Kind::ImageBase;
   }
   // 診断の名前：ローカルのシンボルはファイルの名前を添える。
   std::string describe() const;
@@ -80,7 +96,9 @@ public:
   uint32_t slot = noIndex;           // スロットの番号
   uint32_t thunk = noIndex;          // インポートのサンクの番号
   uint32_t descriptor = noIndex;     // TLS のディスクリプターの番号
-  uint32_t importProvider = noIndex; // ドライバーのインポートの REQUIRES の番号
+  // インポートの行き先（Images.cpp の resolveImages が書く）。null なら
+  // インポートでない。
+  const ImportTarget *import = nullptr;
   // 部分リンクの出力のシンボルの番号（Partial.cpp が書く）。
   uint32_t outputIndex = noIndex;
 };
@@ -99,7 +117,7 @@ public:
   // 遅延の定義（アーカイブのメンバーなら archive と member）。
   void defineLazy(Symbol *s, ObjectFile *file, ArchiveFile *archive,
                   uint32_t member);
-  // リンカーの定義（ArrayFirst、ArrayEnd、TlsBase）。ファイルを全部読んだ後、
+  // リンカーの定義（ArrayFirst、ArrayEnd、TlsBase、ImageBase）。ファイルを全部読んだ後、
   // 参照されたシンボルだけに作る。ファイルも定義していればエラー。
   void defineLinker(Symbol *s, Symbol::Kind kind, NamedArray *array);
 

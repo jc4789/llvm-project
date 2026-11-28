@@ -108,6 +108,7 @@ void PartialWriter::addSymbol(Symbol *s, uint8_t binding) {
   case Symbol::Kind::ArrayFirst:
   case Symbol::Kind::ArrayEnd:
   case Symbol::Kind::TlsBase:
+  case Symbol::Kind::ImageBase:
     llvm_unreachable("部分リンクはリンカーの定義を作らない");
   }
   out.value = s->isDefinedHere() ? s->value : 0;

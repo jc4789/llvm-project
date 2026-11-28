@@ -18,11 +18,14 @@
 //   TLS_DESCRIPTOR32：lea rax, [rip + x]（48 8d 05）を mov rax, imm32
 //     （48 c7 c0）にする。
 //   TLS_CALL：call [rax]（ff 10）を 2 byte の nop（66 90）にする。
+//   SLOT32_BRANCH（docs/records/nos-20261127/sekkei.md の 2.11）：
+//     call [rip + x]（ff 15）を addr32 call rel32（67 e8）に、jmp [rip + x]
+//     （ff 25）を nop と jmp rel32（90 e9）にする。どちらも 6 byte のままで、
+//     rel32 は disp32 と同じ位置にあり、次の命令の番地も変わらない。
 //
 //===----------------------------------------------------------------------===//
 
 #include "Relocations.h"
-#include "Declarations.h"
 #include "InputFiles.h"
 #include "Symbols.h"
 #include "Synthetic.h"
@@ -73,6 +76,8 @@ static const char *kindName(uint32_t kind) {
     return "SECTION32";
   case NOS_X86_64_SECTION64:
     return "SECTION64";
+  case NOS_X86_64_SLOT32_BRANCH:
+    return "SLOT32_BRANCH";
   }
   return "?";
 }
@@ -100,13 +105,13 @@ Target classify(const Ctx &ctx, const Symbol &s) {
     return Target::Absolute;
   case Symbol::Kind::ArrayFirst:
   case Symbol::Kind::ArrayEnd:
+  case Symbol::Kind::ImageBase:
     return Target::Image;
   case Symbol::Kind::TlsBase:
     return Target::Tls;
   case Symbol::Kind::Undefined:
   case Symbol::Kind::Lazy:
-    if (ctx.arg.kind == OutputKind::Driver &&
-        ctx.arg.imports.count(CachedHashStringRef(s.name)))
+    if (s.import)
       return Target::Import;
     return s.strongReference ? Target::Missing : Target::WeakZero;
   }
@@ -123,6 +128,8 @@ uint64_t imageAddress(const Symbol &s) {
     return s.array->startAddress;
   case Symbol::Kind::ArrayEnd:
     return s.array->endAddress;
+  case Symbol::Kind::ImageBase:
+    return 0;
   case Symbol::Kind::Absolute:
   case Symbol::Kind::TlsBase:
   case Symbol::Kind::Undefined:
@@ -149,6 +156,18 @@ int64_t threadPointerOffset(const Ctx &ctx, const Symbol &s) {
   return int64_t(tlsOffset(s)) - int64_t(ctx.tlsSpan);
 }
 
+// SLOT32_BRANCH の命令が call [rip + x]（ff 15）か jmp [rip + x]（ff 25）か。
+static bool slotBranchInstruction(const Section &sec, const Reloc &r) {
+  const uint8_t *at = sec.data.data() + r.offset;
+  return r.offset >= 2 && at[-2] == 0xff && (at[-1] == 0x15 || at[-1] == 0x25);
+}
+
+// SLOT32_BRANCH を直接の呼び出しに書き換えられるか：行き先がイメージの中で、
+// disp32 が命令の終わり（A が -4）。
+static bool slotBranchRewritable(const Ctx &ctx, const Reloc &r) {
+  return r.addend == -4 && classify(ctx, *r.sym) == Target::Image;
+}
+
 // TP_SLOT32 の命令を即値の形に書き換えられるか：disp32 の前が REX.W（48〜4f）、
 // 8b か 03、ModRM の mod 00 rm 101 で、disp32 が命令の終わり（A が -4）。REX2
 // （d5 と中身の 1 byte）と EVEX（62 と中身の 3 byte）の中身の byte は REX.W と
@@ -173,7 +192,7 @@ static bool tpSlotRewritable(const Section &sec, const Reloc &r) {
 namespace {
 class Scanner {
 public:
-  Scanner(Ctx &ctx, const Declarations &decl) : ctx(ctx), decl(decl) {}
+  explicit Scanner(Ctx &ctx) : ctx(ctx) {}
   void run();
 
 private:
@@ -183,13 +202,10 @@ private:
   void scanUnwind();
   void baseRelocation(Section &sec, const Reloc &r);
   void dataImport(Section &sec, const Reloc &r);
-  bool importProvider(Symbol &s);
   void reportUndefined();
 
   Ctx &ctx;
-  const Declarations &decl;
   MapVector<Symbol *, std::vector<std::string>> undefined;
-  DenseSet<Symbol *> unrequired;
 };
 } // namespace
 
@@ -219,7 +235,7 @@ void Scanner::checkSection(const Section &sec) {
 
 void Scanner::run() {
   ctx.slots = make<SlotsChunk>();
-  if (ctx.arg.kind == OutputKind::Driver)
+  if (ctx.canImport())
     ctx.thunks = make<ThunksChunk>(*ctx.slots);
   if (ctx.arg.kind == OutputKind::Library && ctx.tlsResolver)
     ctx.descriptors = make<DescriptorsChunk>(*ctx.tlsResolver);
@@ -234,10 +250,15 @@ void Scanner::run() {
     }
   }
   scanUnwind();
-  if (ctx.descriptors && !ctx.descriptors->symbols.empty() &&
-      classify(ctx, *ctx.tlsResolver) != Target::Image)
-    error(Twine("TLS のディスクリプターの解決の関数 ") + NOS_TLS_RESOLVER +
-          " がライブラリーの中に定義されていない");
+  // ディスクリプターの 1 語目は、中核のライブラリーの解決の関数のインポート
+  // （中核のライブラリー自身なら、その定義）。
+  if (ctx.descriptors && !ctx.descriptors->symbols.empty()) {
+    Target t = classify(ctx, *ctx.tlsResolver);
+    if (t != Target::Image && t != Target::Import)
+      error(Twine("TLS のディスクリプターの解決の関数 ") + NOS_TLS_RESOLVER +
+            " が、リンクの入力のイメージ（中核のライブラリー core.NLIB）にも"
+            "ライブラリーの中にも無い");
+  }
   reportUndefined();
 }
 
@@ -259,8 +280,6 @@ void Scanner::scan(Section &sec, const Reloc &r) {
     // 5.5）。
     if (s.type == NOS_SYMBOL_TLS)
       return bad("TLS のシンボルはインポートできない");
-    if (!importProvider(s))
-      return;
     break;
   case Target::Image:
   case Target::Tls:
@@ -303,6 +322,15 @@ void Scanner::scan(Section &sec, const Reloc &r) {
   case NOS_X86_64_SLOT32:
     if (t == Target::Tls)
       return bad("TLS のシンボルのスロットは作れない");
+    ctx.slots->add(&s);
+    return;
+  case NOS_X86_64_SLOT32_BRANCH:
+    if (!slotBranchInstruction(sec, r))
+      return bad("命令が call [rip + x] か jmp [rip + x] でない");
+    if (t == Target::Tls)
+      return bad("TLS のシンボルは呼べない");
+    if (slotBranchRewritable(ctx, r))
+      return; // 直接の呼び出しにする
     ctx.slots->add(&s);
     return;
   case NOS_X86_64_TP32:
@@ -373,21 +401,6 @@ void Scanner::dataImport(Section &sec, const Reloc &r) {
   ctx.dataImports.push_back({&sec, r.offset, r.addend, r.sym});
 }
 
-bool Scanner::importProvider(Symbol &s) {
-  if (s.importProvider != noIndex)
-    return true;
-  StringRef provider = ctx.arg.imports.lookup(CachedHashStringRef(s.name));
-  int index = decl.requireIndex(provider);
-  if (index < 0) {
-    if (unrequired.insert(&s).second)
-      error("インポート " + s.name + " のプロバイダー " + provider +
-            " を、ドライバーが要求していない（nos.requires）");
-    return false;
-  }
-  s.importProvider = index;
-  return true;
-}
-
 // アンワインドの表の記録の中のリロケーション：表は CONSTANT なので、イメージの
 // 中を PC 相対で指すものだけ。関数と LSDA は直に、CIE の personality は間接の
 // 符号（DW_EH_PE_indirect）でスロットを指す（SLOT32。スロットは RELOCATED に
@@ -424,8 +437,8 @@ void Scanner::reportUndefined() {
   }
 }
 
-void scanRelocations(Ctx &ctx, const Declarations &decl) {
-  Scanner(ctx, decl).run();
+void scanRelocations(Ctx &ctx) {
+  Scanner(ctx).run();
 }
 
 //===----------------------------------------------------------------------===//
@@ -447,6 +460,7 @@ struct Applier {
   void unsigned32(uint64_t v) const;
   void abs64() const;
   void slotLoad() const;
+  void slotBranch() const;
   void tpSlot() const;
   void descriptor() const;
   void call() const;
@@ -504,6 +518,19 @@ void Applier::slotLoad() const {
     return bad("命令が mov r64, [rip + x] でない");
   loc[-2] = 0x8d;
   signed32(targetAddress(*r.sym, r.addend) - p);
+}
+
+// call [rip + x] と jmp [rip + x] を、行き先がイメージの中なら直接の呼び出し
+// にする（走査が命令の形を確かめた）。
+void Applier::slotBranch() const {
+  if (!slotBranchRewritable(w.ctx, r)) {
+    signed32(w.ctx.slots->slotAddress(*r.sym) + r.addend - p);
+    return;
+  }
+  bool isCall = loc[-1] == 0x15;
+  loc[-2] = isCall ? 0x67 : 0x90;
+  loc[-1] = isCall ? 0xe8 : 0xe9;
+  signed32(imageAddress(*r.sym) + r.addend - p);
 }
 
 // REX.W mov/add r64, [rip + x] を、即値の S - TP の mov/add にする。ほかの
@@ -567,6 +594,8 @@ void Applier::run() const {
     return signed32(w.ctx.slots->slotAddress(s) + r.addend - p);
   case NOS_X86_64_SLOT32_LOAD:
     return slotLoad();
+  case NOS_X86_64_SLOT32_BRANCH:
+    return slotBranch();
   case NOS_X86_64_TP32:
     return signed32(tpOffset() + r.addend);
   case NOS_X86_64_TP_SLOT32:

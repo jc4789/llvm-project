@@ -23,8 +23,8 @@
 namespace lld::nos {
 
 // 8 byte のスロットの並び。中身はシンボルのアドレス（イメージの中ならベース
-// リロケーションを持つ）。ドライバーのインポートのスロットは 0 で、マップする
-// 側が書く。TLS のシンボルのスロット（プログラムの TP_SLOT32）の中身は
+// リロケーションを持つ）。インポートのスロットは 0 で、マップする側が書く
+// （ベースリロケーションを持たない）。TLS のシンボルのスロット（プログラムの TP_SLOT32）の中身は
 // S - TP。RELOCATED に置く。
 class SlotsChunk final : public Chunk {
 public:
@@ -36,7 +36,8 @@ public:
   std::vector<Symbol *> symbols;
 };
 
-// ドライバーがインポートを call か jmp で呼ぶためのサンク：
+// インポートを call か jmp で呼び、データの中の相対の参照（相対の vtable の
+// 項）で指すためのサンク：
 // jmp [rip + スロット]（ff 25 disp32）と int3 二つ。CODE に置く。
 class ThunksChunk final : public Chunk {
 public:
@@ -54,8 +55,10 @@ public:
 };
 
 // ライブラリーの TLS のディスクリプター：16 byte の {解決の関数のアドレス、
-// S の TLS ブロック内のオフセット}。先頭の 8 byte はベースリロケーションを
-// 持つ。RELOCATED に置く。
+// 引数}（docs/nos.md の 5.5）。1 語目は中核のライブラリーの解決の関数の
+// インポート（中核のライブラリー自身なら、ベースリロケーションを持つ定義の
+// アドレス）。2 語目は TLS_ARGUMENTS の項で、マップする側がイメージの TLS の
+// 配置から書く。ファイルの中はどちらも 0。RELOCATED に置く。
 class DescriptorsChunk final : public Chunk {
 public:
   explicit DescriptorsChunk(const Symbol &resolver)

@@ -13,6 +13,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/Endian.h"
+#include "llvm/Support/MathExtras.h"
 #include <cstring>
 
 using namespace llvm;
@@ -20,18 +21,17 @@ using namespace llvm::support::endian;
 
 namespace lld::nos {
 
-int Declarations::requireIndex(StringRef name) const {
-  for (size_t i = 0; i < required.size(); i++)
-    if (required[i].name == name)
-      return i;
-  return -1;
+int Declarations::provideIndex(StringRef name) const {
+  auto it = llvm::partition_point(
+      provided, [&](const Provider &p) { return p.name < name; });
+  return it != provided.end() && it->name == name ? int(it - provided.begin())
+                                                  : -1;
 }
 
-int Declarations::provideIndex(StringRef name) const {
-  for (size_t i = 0; i < provided.size(); i++)
-    if (provided[i].name == name)
-      return i;
-  return -1;
+bool Declarations::providesProcess() const {
+  return llvm::any_of(provided, [](const Provider &p) {
+    return p.flags & NOS_PROVIDER_PROCESS;
+  });
 }
 
 namespace {
@@ -50,6 +50,7 @@ private:
   void driver(const Section &sec, const uint8_t *rec, StringRef name);
   void rules(const Section &sec);
   void kernel(const Section &sec);
+  void checkProviders();
   void checkKind();
 
   const KernelDeclaration *findKernel(uint32_t levels) const {
@@ -104,20 +105,27 @@ void Collector::require(const Section &sec, const uint8_t *rec,
   d.required.push_back({name, major, minor});
 }
 
-// 同じ名前の提供は、版も同じなら一つにする。
+// 同じ名前の提供は、版と旗も同じなら一つにする。旗は名前の NUL の後ろの、
+// レコードの先頭から 4 に揃えた位置にあり、レコードの長さがその後ろまで届かな
+// ければ 0（nos.h の struct nos_provider_record）。
 void Collector::provide(const Section &sec, const uint8_t *rec,
                         StringRef name) {
-  uint32_t major = read32le(rec + 4), minor = read32le(rec + 8);
+  uint32_t bytes = read32le(rec), major = read32le(rec + 4),
+           minor = read32le(rec + 8);
+  uint64_t flagsAt = alignTo(sizeof(nos_provider_record) + name.size() + 1, 4);
+  uint32_t flags = flagsAt + 4 <= bytes ? read32le(rec + flagsAt) : 0;
   for (const Provider &p : d.provided) {
     if (p.name != name)
       continue;
-    if (p.major != major || p.minor != minor)
-      error(sec.where(0) + "：プロバイダー " + name + " の提供が二つあり、版 " +
-            Twine(p.major) + "." + Twine(p.minor) + " と " + Twine(major) +
-            "." + Twine(minor) + " が違う");
+    if (p.major != major || p.minor != minor || p.flags != flags)
+      error(sec.where(0) + "：プロバイダー " + name +
+            " の提供が二つあり、版か旗が違う（" + Twine(p.major) + "." +
+            Twine(p.minor) + " 旗 0x" + Twine::utohexstr(p.flags) + " と " +
+            Twine(major) + "." + Twine(minor) + " 旗 0x" +
+            Twine::utohexstr(flags) + "）");
     return;
   }
-  d.provided.push_back({name, major, minor});
+  d.provided.push_back({name, major, minor, flags});
 }
 
 void Collector::driver(const Section &sec, const uint8_t *rec, StringRef name) {
@@ -218,6 +226,34 @@ void Collector::kernel(const Section &sec) {
   }
 }
 
+// プロバイダーの旗（nos.h の NOS_PROVIDER_*）：知らない bit 0〜15 は扱えない。
+// PROCESS は SINGLE も立て、どちらもライブラリーだけが持ち、PROCESS は
+// イメージに一つまで。一つのイメージの PROVIDES は、全部 SINGLE か、全部
+// SINGLE でないか。
+void Collector::checkProviders() {
+  unsigned single = 0, process = 0;
+  for (const Provider &p : d.provided) {
+    if (p.flags & 0xFFFFu & ~(NOS_PROVIDER_PROCESS | NOS_PROVIDER_SINGLE))
+      error("プロバイダー " + p.name + " の旗に知らない bit がある（0x" +
+            Twine::utohexstr(p.flags) + "）");
+    if ((p.flags & NOS_PROVIDER_PROCESS) && !(p.flags & NOS_PROVIDER_SINGLE))
+      error("プロバイダー " + p.name +
+            " は NOS_PROVIDER_PROCESS を立てて NOS_PROVIDER_SINGLE を立てない");
+    if ((p.flags & (NOS_PROVIDER_PROCESS | NOS_PROVIDER_SINGLE)) &&
+        ctx.arg.kind != OutputKind::Library)
+      error("プロバイダー " + p.name +
+            " の NOS_PROVIDER_SINGLE と NOS_PROVIDER_PROCESS はライブラリーだけ"
+            "が持つ");
+    single += bool(p.flags & NOS_PROVIDER_SINGLE);
+    process += bool(p.flags & NOS_PROVIDER_PROCESS);
+  }
+  if (single && single != d.provided.size())
+    error("提供するプロバイダーに、SINGLE のものとそうでないものが混ざる（一つの"
+          "イメージは全部 SINGLE か、全部 SINGLE でない）");
+  if (process > 1)
+    error("NOS_PROVIDER_PROCESS を提供するプロバイダーが二つ以上ある");
+}
+
 // 出力の種類が持てない宣言。
 void Collector::checkKind() {
   OutputKind kind = ctx.arg.kind;
@@ -272,6 +308,11 @@ Declarations Collector::run() {
              [](const KernelDeclaration &a, const KernelDeclaration &b) {
                return a.entry.levels < b.entry.levels;
              });
+  // REQUIRES と PROVIDES は名前の byte の昇順（docs/nos.md の 5.4）。
+  llvm::sort(d.provided, [](const Provider &a, const Provider &b) {
+    return a.name < b.name;
+  });
+  checkProviders();
   checkKind();
   return std::move(d);
 }
