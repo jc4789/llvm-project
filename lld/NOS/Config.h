@@ -89,8 +89,10 @@ struct Ctx {
   // GLOBAL か WEAK のシンボルが名づけるグループ（NOS_GROUP_FIRST）の名前と、
   // それを最初に持ったオブジェクト。
   llvm::DenseMap<llvm::CachedHashStringRef, ObjectFile *> groupOwners;
-  // 名前付きの配列：名前が C の識別子の CODE、CONSTANT、DATA、ZERO の
-  // セクション。最初に現れた順。
+  // Driver：名前付きの配列。読み込みが、名前が C の識別子の CODE、CONSTANT、
+  // DATA、ZERO のセクションから作り（最初に現れた順）、リンカーの定義
+  // （defineLinkerSymbols）が、参照があって入力の無い名前をセクションの無い
+  // 配列として後ろに足す。
   llvm::MapVector<llvm::CachedHashStringRef, NamedArray *> arrays;
   // ライブラリーの TLS のディスクリプターの解決の関数（NOS_TLS_RESOLVER）。
   // ディスクリプターを使うオブジェクトを読んだ時に参照する。

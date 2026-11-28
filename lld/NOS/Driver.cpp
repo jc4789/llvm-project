@@ -355,13 +355,30 @@ void LinkerDriver::referenceRoots() {
     root(e.name);
 }
 
-// 参照された __section_first_<名前>、__section_end_<名前>、_TLS_MODULE_BASE_。
+// 参照された __section_first_<名前>、__section_end_<名前>（名前は C の識別子）、
+// _TLS_MODULE_BASE_。WEAK の参照も数える。その名前のセクションが入力に無い
+// 配列は、セクションの無い配列として足す：長さ 0 で、Layout が先頭と終わりを
+// イメージのベースにする。
 void LinkerDriver::defineLinkerSymbols() {
-  for (auto &[key, array] : ctx.arrays) {
-    if (Symbol *s = ctx.symtab->find(("__section_first_" + array->name).str()))
-      ctx.symtab->defineLinker(s, Symbol::Kind::ArrayFirst, array);
-    if (Symbol *s = ctx.symtab->find(("__section_end_" + array->name).str()))
-      ctx.symtab->defineLinker(s, Symbol::Kind::ArrayEnd, array);
+  for (Symbol *s : ctx.symtab->symbols()) {
+    if (!s->referenced)
+      continue;
+    StringRef name = s->name;
+    Symbol::Kind kind;
+    if (name.consume_front("__section_first_"))
+      kind = Symbol::Kind::ArrayFirst;
+    else if (name.consume_front("__section_end_"))
+      kind = Symbol::Kind::ArrayEnd;
+    else
+      continue;
+    if (!isCIdentifier(name))
+      continue;
+    NamedArray *&array = ctx.arrays[CachedHashStringRef(name)];
+    if (!array) {
+      array = make<NamedArray>();
+      array->name = name;
+    }
+    ctx.symtab->defineLinker(s, kind, array);
   }
   if (ctx.runsInProcess())
     if (Symbol *s = ctx.symtab->find("_TLS_MODULE_BASE_"))

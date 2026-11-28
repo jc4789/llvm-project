@@ -69,7 +69,6 @@ private:
   // 置く時のアラインメントの下限：TLS テンプレートの先頭は tls_align、init と
   // fini の先頭は 8。
   DenseMap<const Chunk *, uint32_t> minShift;
-  std::vector<NamedArray *> arrays;
   std::vector<Section *> tlsData, tlsZero, init, fini;
 };
 } // namespace
@@ -135,7 +134,6 @@ void Layouter::collectSections() {
           for (Section *m : a->sections)
             if (m->live)
               lists[*p].push_back(m);
-          arrays.push_back(a);
           break;
         }
         lists[placeOf(*sec)].push_back(sec);
@@ -290,9 +288,16 @@ void Layouter::finishRanges() {
     out.tlsAlign = 0;
   }
   ctx.tlsSpan = offset ? alignTo(offset, out.tlsAlign) : 0;
-  for (NamedArray *a : arrays) {
+  // 名前付きの配列の範囲。残ったセクションの無い配列は長さ 0 で、先頭も終わりも
+  // イメージのベース（どのリージョンにも属さず、どの役割にも決まらないので、
+  // 役割に依らず必ずイメージの中にある番地にする）。
+  for (auto &[key, a] : ctx.arrays) {
     auto live = [](const Section *m) { return m->live; };
     auto first = llvm::find_if(a->sections, live);
+    if (first == a->sections.end()) {
+      a->startAddress = a->endAddress = 0;
+      continue;
+    }
     auto last = llvm::find_if(llvm::reverse(a->sections), live);
     a->startAddress = (*first)->address;
     a->endAddress = (*last)->address + (*last)->size;

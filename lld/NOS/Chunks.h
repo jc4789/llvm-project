@@ -121,8 +121,9 @@ public:
 // 名前付きの配列（nos.h の「名前付きの配列」）。
 struct NamedArray {
   llvm::StringRef name;
-  std::vector<Section *> sections; // 読み込んだ順
-  // Layout が書く：配列の範囲（ベースからのアドレス）。
+  std::vector<Section *> sections; // 読み込んだ順。参照だけの配列は空
+  // Layout が書く：配列の範囲（ベースからのアドレス）。残ったセクションが
+  // 無ければ、どちらも 0。
   uint64_t startAddress = 0;
   uint64_t endAddress = 0;
 };
