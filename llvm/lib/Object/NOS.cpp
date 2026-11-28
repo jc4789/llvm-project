@@ -203,6 +203,8 @@ StringRef object::nosX86_64RelocationName(uint32_t Kind) {
     return "SECTION32";
   case NOS_X86_64_SECTION64:
     return "SECTION64";
+  case NOS_X86_64_SLOT32_BRANCH:
+    return "SLOT32_BRANCH";
   }
   return StringRef();
 }
@@ -225,6 +227,7 @@ uint32_t object::nosX86_64RelocationBytes(uint32_t Kind) {
   case NOS_X86_64_TLS_DESCRIPTOR32:
   case NOS_X86_64_TLS_OFFSET32:
   case NOS_X86_64_SECTION32:
+  case NOS_X86_64_SLOT32_BRANCH:
     return 4;
   case NOS_X86_64_TLS_CALL:
     return 2; // 印：call [rax] の 2 byte

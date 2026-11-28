@@ -41,8 +41,11 @@ static const TableRule ImageRules[] = {
     /* NOS_IMAGE_NAME_STRINGS */ {0, false, true, false},
     /* NOS_IMAGE_BLOBS */ {NOS_MIN_BLOB, false, false, false},
     /* NOS_IMAGE_BLOB_DATA */ {0, false, false, false},
+    /* NOS_IMAGE_FORWARDS */ {NOS_MIN_FORWARD, true, false, false},
+    /* NOS_IMAGE_REPLACEMENTS */ {NOS_MIN_REPLACEMENT, true, false, false},
+    /* NOS_IMAGE_TLS_ARGUMENTS */ {NOS_MIN_TLS_ARGUMENT, true, false, false},
 };
-static_assert(std::size(ImageRules) == NOS_IMAGE_BLOB_DATA + 1,
+static_assert(std::size(ImageRules) == NOS_IMAGE_TLS_ARGUMENTS + 1,
               "イメージのテーブルの決まり");
 
 /// リージョンの種類の名前（nos dump と同じ）。
@@ -246,7 +249,12 @@ Error NOSImageFile::readImports() {
     auto Bad = [&](const char *Why) {
       return createError("インポート " + Twine(I) + "：" + Why);
     };
-    if (Im.provider >= Tables[NOS_IMAGE_REQUIRES].count())
+    if (Im.flags & 0xFFFFu & ~(NOS_IMPORT_WEAK | NOS_IMPORT_OWN))
+      return Bad("旗");
+    // 自分の提供者へのインポートは PROVIDES の番号（nos.h の NOS_IMPORT_OWN）
+    if (Im.provider >= Tables[(Im.flags & NOS_IMPORT_OWN) ? NOS_IMAGE_PROVIDES
+                                                          : NOS_IMAGE_REQUIRES]
+                           .count())
       return Bad("プロバイダー");
     if (!isString(NOS_IMAGE_STRINGS, Im.name))
       return Bad("名前");

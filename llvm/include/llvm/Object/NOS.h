@@ -313,7 +313,7 @@ private:
 
   ArrayRef<uint8_t> Slice;
   nos_image Head;
-  NOSTable Tables[NOS_IMAGE_BLOB_DATA + 1];
+  NOSTable Tables[NOS_IMAGE_TLS_ARGUMENTS + 1];
   NOSTable DwarfTables[NOS_DWARF_PUBTYPES + 1];
   SmallVector<ImageSection, 8> Sections;
   uint32_t RegionSections = 0; ///< Sections の先頭のリージョンのセクションの数

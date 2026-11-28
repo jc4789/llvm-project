@@ -122,6 +122,17 @@ NOSLinkGraphBuilder_x86_64::mapRelocation(const nos_relocation &R,
     return EdgeInfo{x86_64::RequestGOTAndTransformToPCRel32GOTLoadREXRelaxable,
                     &Target, R.addend + 4};
   }
+  case NOS_X86_64_SLOT32_BRANCH: {
+    // 届く先なら、x86_64::optimizeGOTAndStubAccesses が直接の call か jmp に
+    // する。命令は call [rip + x]（ff 15）か jmp [rip + x]（ff 25）。
+    ArrayRef<char> C = B.getContent();
+    if (R.offset < 2 || uint8_t(C[R.offset - 2]) != 0xff ||
+        (uint8_t(C[R.offset - 1]) != 0x15 && uint8_t(C[R.offset - 1]) != 0x25))
+      return relocationError(R, SectionIndex,
+                             "命令が call [rip + x] か jmp [rip + x] でない");
+    return EdgeInfo{x86_64::RequestGOTAndTransformToPCRel32GOTLoadRelaxable,
+                    &Target, R.addend + 4};
+  }
   case NOS_X86_64_TP32:
   case NOS_X86_64_TP_SLOT32:
     return relocationError(
