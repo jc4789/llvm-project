@@ -109,13 +109,17 @@ LangStandard::Kind clang::getDefaultLanguageStandard(clang::Language Lang,
     if (T.isPS4())
       return LangStandard::lang_gnu99;
     // Nocturne の系の見出し（契約から生成した <nocturne/core.h> ほか）は C23 の static_assert と型を決めた enum で
-    // 書かれているので、Nocturne の C の既定は C23。
+    // 書かれているので、Nocturne の C の既定は ISO C23。GNU の版は使わない。
     if (T.isOSNocturne())
-      return LangStandard::lang_gnu23;
+      return LangStandard::lang_c23;
     return LangStandard::lang_gnu17;
   case Language::ObjC:
     return LangStandard::lang_gnu11;
   case Language::CXX:
+    // Nocturne の C++ の既定は ISO C++23。GNU の版は使わない。
+    if (T.isOSNocturne())
+      return LangStandard::lang_cxx23;
+    return LangStandard::lang_gnucxx17;
   case Language::ObjCXX:
   case Language::CUDA:
   case Language::HIP:
