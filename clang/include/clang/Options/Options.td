@@ -8027,6 +8027,9 @@ def fforbid_guard_variables : Flag<["-"], "fforbid-guard-variables">,
 def no_implicit_float : Flag<["-"], "no-implicit-float">,
   HelpText<"Don't generate implicit floating point or vector instructions">,
   MarshallingInfoFlag<CodeGenOpts<"NoImplicitFloat">>;
+def nocturne_no_vector_abi : Flag<["-"], "nocturne-no-vector-abi">,
+  HelpText<"Use Nocturne GPR-only calling convention (kernel/uefi), independent of SIMD ISA">,
+  MarshallingInfoFlag<CodeGenOpts<"NocturneNoVectorABI">>;
 def fdump_vtable_layouts : Flag<["-"], "fdump-vtable-layouts">,
   HelpText<"Dump the layouts of all vtables that will be emitted in a translation unit">,
   MarshallingInfoFlag<LangOpts<"DumpVTableLayouts">>;

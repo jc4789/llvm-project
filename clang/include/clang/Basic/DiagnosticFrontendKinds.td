@@ -332,6 +332,9 @@ def err_avx_calling_convention : Error<warn_avx_calling_convention.Summary>;
 def err_nocturne_vector_register_feature : Error<
   "ymm・zmm で渡す%select{結果|引数}0の型 %1 は、'%2' を使える関数でだけ渡せる"
   "（Nocturne の §0）">;
+def err_nocturne_float_in_no_vector_abi : Error<
+  "ベクターの呼び出し規約を使わない環境では、浮動小数の%select{結果|引数}0の型 %1 を渡せない"
+  "（Nocturne の §0）">;
 
 def err_target_unsupported_type_for_abi
     : Error<"%0 requires %1 type support, but ABI '%2' does not support it">;

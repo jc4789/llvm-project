@@ -3665,7 +3665,9 @@ class NocturneX86_64ABIInfo : public ABIInfo {
 
 public:
   NocturneX86_64ABIInfo(CodeGen::CodeGenTypes &CGT, X86AVXABILevel AVXLevel)
-      : ABIInfo(CGT), UsesVectorRegisters(CGT.getTarget().hasFeature("sse")),
+      : ABIInfo(CGT),
+        UsesVectorRegisters(!CGT.getCodeGenOpts().NocturneNoVectorABI &&
+                            CGT.getTarget().hasFeature("sse")),
         AVXLevel(AVXLevel) {}
 
   void computeInfo(CGFunctionInfo &FI) const override;
@@ -3764,6 +3766,11 @@ private:
 bool NocturneX86_64TargetCodeGenInfo::checkWideVector(
     CodeGenModule &CGM, SourceLocation Loc, const FunctionDecl *Function,
     QualType Ty, bool IsArgument) const {
+  if (CGM.getCodeGenOpts().NocturneNoVectorABI && Ty->isRealFloatingType()) {
+    CGM.getDiags().Report(Loc, diag::err_nocturne_float_in_no_vector_abi)
+        << IsArgument << Ty;
+    return true;
+  }
   uint64_t Bytes = getABIInfo<NocturneX86_64ABIInfo>().wideVectorBytes(Ty);
   if (Bytes == 0)
     return false;
