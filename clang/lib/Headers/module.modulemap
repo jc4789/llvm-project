@@ -357,10 +357,6 @@ module _Builtin_tgmath [system] {
   export *
 }
 
-module _Builtin_unwind [system] {
-  header "unwind.h"
-  export *
-}
 // End -fbuiltin-headers-in-system-modules affected modules
 
 module opencl_c [system] {

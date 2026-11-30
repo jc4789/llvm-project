@@ -80,8 +80,8 @@ terminate() noexcept
         __cxa_exception* exception_header = globals->caughtExceptions;
         if (exception_header)
         {
-            _Unwind_Exception* unwind_exception =
-                reinterpret_cast<_Unwind_Exception*>(exception_header + 1) - 1;
+            n_unwind_exception* unwind_exception =
+                reinterpret_cast<n_unwind_exception*>(exception_header + 1) - 1;
             if (__isOurExceptionClass(unwind_exception))
                 __terminate(exception_header->terminateHandler);
         }

@@ -78,14 +78,11 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
   if (!NoDefaultLibs) {
-    // C++ のランタイム（cxx.NLIB。libc++、libc++abi、libunwind をまとめた共有
-    // ライブラリーで、プロセスに一つ）。アンワインダーはこの中にだけあるので、
-    // C のリンクでも --unwindlib=libunwind を書けば入力にする。
-    const Arg *Unwind = Args.getLastArg(options::OPT_unwindlib_EQ);
+    // C++ のランタイム（cxx.NLIB。libc++ と libc++abi をまとめた共有ライブラリーで、
+    // プロセスに一つ）。巻き戻しのコードは中核のライブラリー（core.NLIB）にあるので、
+    // 巻き戻しのためのライブラリーは入力にしない。
     if (TC.ShouldLinkCXXStdlib(Args))
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
-    else if (Unwind && TC.GetUnwindLibType(Args) == ToolChain::UNW_CompilerRT)
-      CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("cxx.NLIB")));
     // 中核のライブラリー core.NLIB（ISO C の nocturne.c とネイティブの API の
     // nocturne.core）は、どのイメージもリンクの入力にし、使う名前をインポート
     // する。libc.a は、ライブラリーのほかのプログラムが静的に結ぶもの（gfx、
@@ -141,13 +138,11 @@ Nocturne::GetRuntimeLibType(const ArgList &Args) const {
 ToolChain::UnwindLibType Nocturne::GetUnwindLibType(const ArgList &Args) const {
   if (const Arg *A = Args.getLastArg(options::OPT_unwindlib_EQ)) {
     StringRef Name = A->getValue();
-    if (Name == "none")
-      return ToolChain::UNW_None;
-    if (Name != "libunwind" && Name != "platform")
+    if (Name != "none")
       getDriver().Diag(diag::err_drv_invalid_unwindlib_name)
           << A->getAsString(Args);
   }
-  return ToolChain::UNW_CompilerRT;
+  return ToolChain::UNW_None;
 }
 
 void Nocturne::AddCXXStdlibLibArgs(const ArgList &Args,

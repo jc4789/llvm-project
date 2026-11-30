@@ -40,7 +40,6 @@ set(core_files
   stdint.h
   stdnoreturn.h
   tgmath.h
-  unwind.h
   varargs.h
   )
 

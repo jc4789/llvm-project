@@ -5,8 +5,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //
-//  This file implements the "Exception Handling APIs"
-//  https://itanium-cxx-abi.github.io/cxx-abi/abi-eh.html
+//  C++ の例外の頭と、スレッドごとの例外の状態（docs/nocturne-native-abi.md の §0）。
 //
 //===----------------------------------------------------------------------===//
 
@@ -14,150 +13,89 @@
 #define _CXA_EXCEPTION_H
 
 #include <exception> // for std::unexpected_handler and std::terminate_handler
+#include <stddef.h>
+#include <stdint.h>
+#include <nocturne/core/unwind.h> // struct n_unwind_exception、n_unwind_raise（docs/nocturne-native-abi.md の §0）
 #include "cxxabi.h"
-#include "unwind.h"
 
 namespace __cxxabiv1 {
 
-static const uint64_t kOurExceptionClass          = 0x434C4E47432B2B00; // CLNGC++\0
-static const uint64_t kOurDependentExceptionClass = 0x434C4E47432B2B01; // CLNGC++\1
-static const uint64_t get_vendor_and_language     = 0xFFFFFFFFFFFFFF00; // mask for CLNGC++
+// 例外の頭 struct n_unwind_exception の language の値：ASCII "C++" の 8 byte（残りは 0）の 64 bit の値（§0）。
+// 主の例外と従属の例外（std::exception_ptr の再投げ）のどちらも、この印を持つ。違いは __cxa_exception の kind。
+static const uint64_t kOurExceptionLanguage = 0x2B2B43;
+static const uint64_t kPrimaryException = 0;
+static const uint64_t kDependentException = 1;
 
-_LIBCXXABI_HIDDEN uint64_t __getExceptionClass  (const _Unwind_Exception*);
-_LIBCXXABI_HIDDEN void     __setExceptionClass  (      _Unwind_Exception*, uint64_t);
-_LIBCXXABI_HIDDEN bool     __isOurExceptionClass(const _Unwind_Exception*);
+// 自分の（C++ のランタイムの）例外か。これが偽の例外は、別のランタイム（Rust など）の物で、頭より前を読まない。
+_LIBCXXABI_HIDDEN bool __isOurExceptionClass(const n_unwind_exception*);
+// 自分の例外が従属の例外か。自分の例外にだけ使う。
+_LIBCXXABI_HIDDEN bool __isDependentException(const n_unwind_exception*);
 
-struct _LIBCXXABI_HIDDEN __cxa_exception {
-#if defined(__LP64__) || defined(_WIN64) || defined(_LIBCXXABI_ARM_EHABI)
-    // Now _Unwind_Exception is marked with __attribute__((aligned)),
-    // which implies __cxa_exception is also aligned. Insert padding
-    // in the beginning of the struct, rather than before unwindHeader.
-    void *reserve;
-
-    // This is a new field to support C++11 exception_ptr.
-    // For binary compatibility it is at the start of this
-    // struct which is prepended to the object thrown in
-    // __cxa_allocate_exception.
+// 例外の頭。投げた物の直前に置く（__cxa_allocate_exception が確保する）。unwindHeader の直後が、投げた物である。
+// 投げた物は alignof(max_align_t) に揃うので、頭の大きさもそれの倍数にする。欄は全部 64 bit。
+struct alignas(max_align_t) _LIBCXXABI_HIDDEN __cxa_exception {
+    uint64_t reserved;      // 頭の大きさを揃えるための 0（上の説明）
+    // std::exception_ptr の参照の数
     size_t referenceCount;
-#endif
 
-    //  Manage the exception object itself.
+    //  投げた物の管理
     std::type_info *exceptionType;
-#ifdef __wasm__
-    // In Wasm, a destructor returns its argument
-    void *(_LIBCXXABI_DTOR_FUNC *exceptionDestructor)(void *);
-#else
-    void (_LIBCXXABI_DTOR_FUNC *__ptrauth_cxxabi_exception_destructor exceptionDestructor)(void *);
-#endif
-    std::unexpected_handler __ptrauth_cxxabi_unexpected_handler unexpectedHandler;
-    std::terminate_handler __ptrauth_cxxabi_terminate_handler terminateHandler;
+    void (_LIBCXXABI_DTOR_FUNC *exceptionDestructor)(void *);
+    std::unexpected_handler unexpectedHandler;
+    std::terminate_handler terminateHandler;
 
     __cxa_exception *nextException;
 
-    int handlerCount;
+    // 捕まえている入れ子の数。再投げの間は負（__cxa_rethrow が符号を反転する）
+    int64_t handlerCount;
 
-#if defined(_LIBCXXABI_ARM_EHABI)
-    __cxa_exception* nextPropagatingException;
-    int propagationCount;
-#else
-    int handlerSwitchValue;
-    const unsigned char *__ptrauth_cxxabi_action_record actionRecord;
-    const unsigned char *__ptrauth_cxxabi_lsd languageSpecificData;
-    void *__ptrauth_cxxabi_catch_temp catchTemp;
-    void *__ptrauth_cxxabi_adjusted_ptr adjustedPtr;
-#endif
+    // __cxx_unwind_handler が、捕まえる型に当てはまった時に書く、捕まえる側に渡す物の番地
+    void *adjustedPtr;
 
-#if !defined(__LP64__) && !defined(_WIN64) && !defined(_LIBCXXABI_ARM_EHABI)
-    // This is a new field to support C++11 exception_ptr.
-    // For binary compatibility it is placed where the compiler
-    // previously added padding to 64-bit align unwindHeader.
-    size_t referenceCount;
-#endif
-    _Unwind_Exception unwindHeader;
+    // kPrimaryException か kDependentException（従属の例外と同じ位置）
+    uint64_t kind;
+
+    n_unwind_exception unwindHeader;
 };
 
-// http://sourcery.mentor.com/archives/cxx-abi-dev/msg01924.html
-// The layout of this structure MUST match the layout of __cxa_exception, with
-// primaryException instead of referenceCount.
-// The pointer authentication schemas specified here must also match those of
-// the corresponding members in __cxa_exception.
-struct _LIBCXXABI_HIDDEN __cxa_dependent_exception {
-#if defined(__LP64__) || defined(_WIN64) || defined(_LIBCXXABI_ARM_EHABI)
-    void* reserve; // padding.
+// 従属の例外：std::exception_ptr から投げ直す例外。主の例外と同じ並びで、referenceCount の位置が primaryException。
+struct alignas(max_align_t) _LIBCXXABI_HIDDEN __cxa_dependent_exception {
+    uint64_t reserved;
     void* primaryException;
-#endif
 
     std::type_info *exceptionType;
-    void (_LIBCXXABI_DTOR_FUNC *__ptrauth_cxxabi_exception_destructor exceptionDestructor)(void *);
-    std::unexpected_handler __ptrauth_cxxabi_unexpected_handler unexpectedHandler;
-    std::terminate_handler __ptrauth_cxxabi_terminate_handler terminateHandler;
+    void (_LIBCXXABI_DTOR_FUNC *exceptionDestructor)(void *);
+    std::unexpected_handler unexpectedHandler;
+    std::terminate_handler terminateHandler;
 
     __cxa_exception *nextException;
 
-    int handlerCount;
+    int64_t handlerCount;
 
-#if defined(_LIBCXXABI_ARM_EHABI)
-    __cxa_exception* nextPropagatingException;
-    int propagationCount;
-#else
-    int handlerSwitchValue;
-    const unsigned char *__ptrauth_cxxabi_action_record actionRecord;
-    const unsigned char *__ptrauth_cxxabi_lsd languageSpecificData;
-    void *__ptrauth_cxxabi_catch_temp catchTemp;
-    void *__ptrauth_cxxabi_adjusted_ptr adjustedPtr;
-#endif
+    void *adjustedPtr;
 
-#if !defined(__LP64__) && !defined(_WIN64) && !defined(_LIBCXXABI_ARM_EHABI)
-    void* primaryException;
-#endif
-    _Unwind_Exception unwindHeader;
+    uint64_t kind;
+
+    n_unwind_exception unwindHeader;
 };
 
-// Verify the negative offsets of different fields.
-static_assert(sizeof(_Unwind_Exception) +
-                      offsetof(__cxa_exception, unwindHeader) ==
-                  sizeof(__cxa_exception),
-              "unwindHeader has wrong negative offsets");
-static_assert(sizeof(_Unwind_Exception) +
-                      offsetof(__cxa_dependent_exception, unwindHeader) ==
+static_assert(sizeof(__cxa_exception) == sizeof(__cxa_dependent_exception),
+              "__cxa_exception と __cxa_dependent_exception は同じ大きさ");
+static_assert(offsetof(__cxa_exception, referenceCount) == offsetof(__cxa_dependent_exception, primaryException),
+              "referenceCount と primaryException は同じ位置");
+static_assert(offsetof(__cxa_exception, handlerCount) == offsetof(__cxa_dependent_exception, handlerCount),
+              "handlerCount は同じ位置");
+static_assert(offsetof(__cxa_exception, kind) == offsetof(__cxa_dependent_exception, kind), "kind は同じ位置");
+static_assert(offsetof(__cxa_exception, unwindHeader) + sizeof(n_unwind_exception) == sizeof(__cxa_exception),
+              "unwindHeader は頭の終わりにある（その直後が投げた物）");
+static_assert(offsetof(__cxa_dependent_exception, unwindHeader) + sizeof(n_unwind_exception) ==
                   sizeof(__cxa_dependent_exception),
-              "unwindHeader has wrong negative offsets");
-
-#if defined(_LIBCXXABI_ARM_EHABI)
-static_assert(offsetof(__cxa_exception, propagationCount) +
-                      sizeof(_Unwind_Exception) + sizeof(void*) ==
-                  sizeof(__cxa_exception),
-              "propagationCount has wrong negative offset");
-static_assert(offsetof(__cxa_dependent_exception, propagationCount) +
-                      sizeof(_Unwind_Exception) + sizeof(void*) ==
-                  sizeof(__cxa_dependent_exception),
-              "propagationCount has wrong negative offset");
-#elif defined(__LP64__) || defined(_WIN64)
-static_assert(offsetof(__cxa_exception, adjustedPtr) +
-                      sizeof(_Unwind_Exception) + sizeof(void*) ==
-                  sizeof(__cxa_exception),
-              "adjustedPtr has wrong negative offset");
-static_assert(offsetof(__cxa_dependent_exception, adjustedPtr) +
-                      sizeof(_Unwind_Exception) + sizeof(void*) ==
-                  sizeof(__cxa_dependent_exception),
-              "adjustedPtr has wrong negative offset");
-#else
-static_assert(offsetof(__cxa_exception, referenceCount) +
-                      sizeof(_Unwind_Exception) + sizeof(void*) ==
-                  sizeof(__cxa_exception),
-              "referenceCount has wrong negative offset");
-static_assert(offsetof(__cxa_dependent_exception, primaryException) +
-                      sizeof(_Unwind_Exception) + sizeof(void*) ==
-                  sizeof(__cxa_dependent_exception),
-              "primaryException has wrong negative offset");
-#endif
+              "unwindHeader は頭の終わりにある（その直後が投げた物）");
+static_assert(sizeof(__cxa_exception) % alignof(max_align_t) == 0, "投げた物が alignof(max_align_t) に揃う");
 
 struct _LIBCXXABI_HIDDEN __cxa_eh_globals {
     __cxa_exception *   caughtExceptions;
-    unsigned int        uncaughtExceptions;
-#if defined(_LIBCXXABI_ARM_EHABI)
-    __cxa_exception* propagatingExceptions;
-#endif
+    uint64_t            uncaughtExceptions;
 };
 
 extern "C" _LIBCXXABI_FUNC_VIS __cxa_eh_globals * __cxa_get_globals      ();

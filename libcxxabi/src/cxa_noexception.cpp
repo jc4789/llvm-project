@@ -46,14 +46,13 @@ __cxa_rethrow_primary_exception(void* thrown_object) {
 bool
 __cxa_uncaught_exception() throw() { return false; }
 
-unsigned int
+uint64_t
 __cxa_uncaught_exceptions() throw() { return 0; }
 
 } // extern "C"
 
 // provide dummy implementations for the 'no exceptions' case.
-uint64_t __getExceptionClass  (const _Unwind_Exception*)           { return 0; }
-void     __setExceptionClass  (      _Unwind_Exception*, uint64_t) {}
-bool     __isOurExceptionClass(const _Unwind_Exception*)           { return false; }
+bool __isOurExceptionClass(const n_unwind_exception*) { return false; }
+bool __isDependentException(const n_unwind_exception*) { return false; }
 
 }  // abi

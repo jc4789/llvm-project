@@ -28,7 +28,6 @@ endif()
 if (LIBCXXABI_ENABLE_EXCEPTIONS)
   list(APPEND LIBCXXABI_SOURCES
     cxa_exception.cpp
-    cxa_personality.cpp
   )
 else()
   list(APPEND LIBCXXABI_SOURCES
@@ -86,9 +85,6 @@ endif()
 if (NOT LIBCXXABI_USE_COMPILER_RT)
   add_library_flags_if(LIBCXXABI_HAS_GCC_LIB gcc)
 endif()
-if (NOT LIBCXXABI_USE_LLVM_UNWINDER)
-  add_library_flags_if(LIBCXXABI_HAS_GCC_S_LIB gcc_s)
-endif()
 
 if (MINGW)
   # MINGW_LIBRARIES is defined in config-ix.cmake
@@ -103,13 +99,6 @@ if (CXX_SUPPORTS_NOSTDLIBXX_FLAG)
   add_link_flags_if_supported(-nostdlib++)
 else()
   add_link_flags_if_supported(-nodefaultlibs)
-endif()
-
-if (CXX_SUPPORTS_UNWINDLIB_EQ_NONE_FLAG AND LIBCXXABI_USE_LLVM_UNWINDER)
-  # If we're linking directly against the libunwind that we're building
-  # in the same invocation, don't try to link in the toolchain's
-  # default libunwind (which may be missing still).
-  add_link_flags_if_supported(--unwindlib=none)
 endif()
 
 if ( APPLE )
@@ -166,15 +155,6 @@ include(WarningFlags)
 if (LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
   add_library(cxxabi_shared_objects OBJECT EXCLUDE_FROM_ALL ${LIBCXXABI_SOURCES} ${LIBCXXABI_HEADERS})
   cxx_add_warning_flags(cxxabi_shared_objects ${LIBCXXABI_ENABLE_WERROR} ${LIBCXXABI_ENABLE_PEDANTIC})
-  if (LIBCXXABI_USE_LLVM_UNWINDER)
-    if (LIBCXXABI_STATICALLY_LINK_UNWINDER_IN_SHARED_LIBRARY OR
-        (DEFINED LIBUNWIND_ENABLE_SHARED AND NOT LIBUNWIND_ENABLE_SHARED))
-      target_link_libraries(cxxabi_shared_objects PUBLIC unwind_shared_objects) # propagate usage requirements
-      target_sources(cxxabi_shared_objects PUBLIC $<TARGET_OBJECTS:unwind_shared_objects>)
-    else()
-      target_link_libraries(cxxabi_shared_objects PUBLIC unwind_shared)
-    endif()
-  endif()
   target_link_libraries(cxxabi_shared_objects
     PUBLIC cxxabi-headers
     PRIVATE cxx-headers runtimes-libc-headers ${LIBCXXABI_LIBRARIES})
@@ -265,21 +245,12 @@ if (LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
   if (LIBCXXABI_ENABLE_EXCEPTIONS)
     reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/itanium-exceptions.exp")
 
-    if ("${CMAKE_OSX_ARCHITECTURES}" MATCHES "^(armv6|armv7|armv7s)$")
-      reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/personality-sjlj.exp")
-    else()
-      reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/personality-v0.exp")
-    endif()
   endif()
 endif(LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
 
 # Build the static library.
 add_library(cxxabi_static_objects OBJECT EXCLUDE_FROM_ALL ${LIBCXXABI_SOURCES} ${LIBCXXABI_HEADERS})
 cxx_add_warning_flags(cxxabi_static_objects ${LIBCXXABI_ENABLE_WERROR} ${LIBCXXABI_ENABLE_PEDANTIC})
-if (LIBCXXABI_USE_LLVM_UNWINDER AND LIBCXXABI_STATICALLY_LINK_UNWINDER_IN_STATIC_LIBRARY)
-  target_link_libraries(cxxabi_static_objects PUBLIC unwind_static_objects) # propagate usage requirements
-  target_sources(cxxabi_static_objects PUBLIC $<TARGET_OBJECTS:unwind_static_objects>)
-endif()
 target_link_libraries(cxxabi_static_objects
   PUBLIC cxxabi-headers
   PRIVATE cxx-headers runtimes-libc-headers ${LIBCXXABI_STATIC_LIBRARIES} ${LIBCXXABI_LIBRARIES})
@@ -324,9 +295,6 @@ if(LIBCXXABI_HERMETIC_STATIC_LIBRARY)
 endif()
 
 add_library(cxxabi_static STATIC)
-if (LIBCXXABI_USE_LLVM_UNWINDER AND NOT LIBCXXABI_STATICALLY_LINK_UNWINDER_IN_STATIC_LIBRARY)
-  target_link_libraries(cxxabi_static PUBLIC unwind_static runtimes-libc-static)
-endif()
 set_target_properties(cxxabi_static
   PROPERTIES
     EXCLUDE_FROM_ALL "$<IF:$<BOOL:${LIBCXXABI_ENABLE_STATIC}>,FALSE,TRUE>"

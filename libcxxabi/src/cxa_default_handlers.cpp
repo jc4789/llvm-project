@@ -37,15 +37,15 @@ static constinit const char* cause = "uncaught";
     if (!exception_header)
         __abort_message("terminating");
 
-    _Unwind_Exception* unwind_exception =
-        reinterpret_cast<_Unwind_Exception*>(exception_header + 1) - 1;
+    n_unwind_exception* unwind_exception =
+        reinterpret_cast<n_unwind_exception*>(exception_header + 1) - 1;
 
     // If we're terminating due to a foreign exception
     if (!__isOurExceptionClass(unwind_exception))
         __abort_message("terminating due to %s foreign exception", cause);
 
     void* thrown_object =
-        __getExceptionClass(unwind_exception) == kOurDependentExceptionClass ?
+        __isDependentException(unwind_exception) ?
             ((__cxa_dependent_exception*)exception_header)->primaryException :
             exception_header + 1;
     const __shim_type_info* thrown_type =

@@ -34,6 +34,8 @@ class type_info; // forward declaration
 } // namespace std
 
 
+struct n_unwind_exception; // <nocturne/core/unwind.h>
+
 // runtime routines use C calling conventions, but are in __cxxabiv1 namespace
 namespace __cxxabiv1 {
 
@@ -48,21 +50,12 @@ extern _LIBCXXABI_FUNC_VIS void
 __cxa_free_exception(void *thrown_exception) _LIBCXXABI_NOEXCEPT;
 // This function is an LLVM extension, which mirrors the same extension in libsupc++ and libcxxrt
 extern _LIBCXXABI_FUNC_VIS __cxa_exception*
-#ifdef __wasm__
-// In Wasm, a destructor returns its argument
-__cxa_init_primary_exception(void* object, std::type_info* tinfo, void*(_LIBCXXABI_DTOR_FUNC* dest)(void*)) _LIBCXXABI_NOEXCEPT;
-#else
 __cxa_init_primary_exception(void* object, std::type_info* tinfo, void(_LIBCXXABI_DTOR_FUNC* dest)(void*)) _LIBCXXABI_NOEXCEPT;
-#endif
 
 // 2.4.3 Throwing the Exception Object
 [[__noreturn__]] extern _LIBCXXABI_FUNC_VIS void
 __cxa_throw(void *thrown_exception, std::type_info *tinfo,
-#ifdef __wasm__
-            void *(_LIBCXXABI_DTOR_FUNC *dest)(void *));
-#else
             void (_LIBCXXABI_DTOR_FUNC *dest)(void *));
-#endif
 
 // 2.5.3 Exception Handlers
 extern _LIBCXXABI_FUNC_VIS void *
@@ -70,17 +63,16 @@ __cxa_get_exception_ptr(void *exceptionObject) _LIBCXXABI_NOEXCEPT;
 extern _LIBCXXABI_FUNC_VIS void *
 __cxa_begin_catch(void *exceptionObject) _LIBCXXABI_NOEXCEPT;
 extern _LIBCXXABI_FUNC_VIS void __cxa_end_catch();
-#if defined(_LIBCXXABI_ARM_EHABI)
-extern _LIBCXXABI_FUNC_VIS bool
-__cxa_begin_cleanup(void *exceptionObject) _LIBCXXABI_NOEXCEPT;
-extern _LIBCXXABI_FUNC_VIS void __cxa_end_cleanup();
-#endif
 extern _LIBCXXABI_FUNC_VIS std::type_info *__cxa_current_exception_type();
 
 // GNU extension
 // Calls `terminate` with the current exception being caught. This function is used by GCC when a `noexcept` function
 // throws an exception inside a try/catch block and doesn't catch it.
 [[__noreturn__]] extern _LIBCXXABI_FUNC_VIS void __cxa_call_terminate(void*) _LIBCXXABI_NOEXCEPT;
+
+// 型を照らす関数（言語の表の handler、docs/nocturne-native-abi.md の §0）。type は捕捉する型の std::type_info。
+// 当てはまれば 1、当てはまらなければ 0（自分の例外でない時も 0）を返す。
+extern _LIBCXXABI_FUNC_VIS uint64_t __cxx_unwind_handler(struct n_unwind_exception *exception, const void *type);
 
 // 2.5.4 Rethrowing Exceptions
 [[__noreturn__]] extern _LIBCXXABI_FUNC_VIS void __cxa_rethrow();
@@ -178,7 +170,7 @@ __cxa_decrement_exception_refcount(void *primary_exception) _LIBCXXABI_NOEXCEPT;
 
 // Apple extension to support std::uncaught_exception()
 extern _LIBCXXABI_FUNC_VIS bool __cxa_uncaught_exception() _LIBCXXABI_NOEXCEPT;
-extern _LIBCXXABI_FUNC_VIS unsigned int __cxa_uncaught_exceptions() _LIBCXXABI_NOEXCEPT;
+extern _LIBCXXABI_FUNC_VIS uint64_t __cxa_uncaught_exceptions() _LIBCXXABI_NOEXCEPT;
 
 #if defined(__linux__) || defined(__Fuchsia__) || defined(__nocturne__)
 // Linux and Fuchsia TLS support. Not yet an official part of the Itanium ABI.

@@ -18,6 +18,7 @@
 
 #include "include/aligned_alloc.h" // from libc++
 #include <__assert>
+#include <stdint.h>
 #include <stdlib.h> // for malloc, calloc, free
 #include <string.h> // for memset
 
@@ -27,9 +28,9 @@
 //  Manages a fixed-size memory pool, supports malloc and free only.
 //  No support for realloc.
 //
-//  Allocates chunks in multiples of four bytes, with a four byte header
-//  for each chunk. The overhead of each chunk is kept low by keeping pointers
-//  as two byte offsets within the heap, rather than (4 or 8 byte) pointers.
+//  Allocates chunks in multiples of sixteen bytes, with a sixteen byte header
+//  (two 64 bit fields) for each chunk. Pointers are kept as offsets within the
+//  heap.
 
 namespace {
 
@@ -62,20 +63,19 @@ private:
 static const size_t HEAP_SIZE = 512;
 char heap[HEAP_SIZE] __attribute__((aligned));
 
-typedef unsigned short heap_offset;
-typedef unsigned short heap_size;
+typedef uint64_t heap_offset;
+typedef uint64_t heap_size;
 
-// On both 64 and 32 bit targets heap_node should have the following properties
-// Size: 4
-// Alignment: 2
+// heap_node has the following properties
+// Size: 16
+// Alignment: 8
 struct heap_node {
   heap_offset next_node; // offset into heap
   heap_size len;         // size in units of "sizeof(heap_node)"
 };
 
 // All pointers returned by fallback_malloc must be at least aligned
-// as RequiredAligned. Note that RequiredAlignment can be greater than
-// alignof(std::max_align_t) on 64 bit systems compiling 32 bit code.
+// as RequiredAligned.
 struct FallbackMaxAlignType {
 } __attribute__((aligned));
 const size_t RequiredAlignment = alignof(FallbackMaxAlignType);
@@ -84,7 +84,7 @@ static_assert(alignof(FallbackMaxAlignType) % sizeof(heap_node) == 0,
               "The required alignment must be evenly divisible by the sizeof(heap_node)");
 
 // The number of heap_node's that can fit in a chunk of memory with the size
-// of the RequiredAlignment. On 64 bit targets NodesPerAlignment should be 4.
+// of the RequiredAlignment. NodesPerAlignment is 1.
 const size_t NodesPerAlignment = alignof(FallbackMaxAlignType) / sizeof(heap_node);
 
 static const heap_node* list_end =
@@ -103,8 +103,8 @@ heap_offset offset_from_node(const heap_node* ptr) {
 
 // Return a pointer to the first address, 'A', in `heap` that can actually be
 // used to represent a heap_node. 'A' must be aligned so that
-// '(A + sizeof(heap_node)) % RequiredAlignment == 0'. On 64 bit systems this
-// address should be 12 bytes after the first 16 byte boundary.
+// '(A + sizeof(heap_node)) % RequiredAlignment == 0'. This
+// address is on the first 16 byte boundary.
 heap_node* getFirstAlignedNodeInHeap() {
   heap_node* node = (heap_node*)heap;
   const size_t alignNBytesAfterBoundary = RequiredAlignment - sizeof(heap_node);
