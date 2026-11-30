@@ -52,9 +52,7 @@ thrown_object_from_cxa_exception(__cxa_exception* exception_header)
     return static_cast<void*>(exception_header + 1);
 }
 
-//  Get the exception header from the unwind header.
-//  Relies on the structure layout, where the unwind header is right in
-//  front of the user's exception object
+//  巻き戻しの頭から、例外の頭を求める。巻き戻しの頭が投げた物の直前にある並びに頼る。
 static
 inline
 __cxa_exception*
@@ -75,19 +73,18 @@ size_t cxa_exception_size_from_exception_thrown_size(size_t size) {
                                    alignof(__cxa_exception));
 }
 
-//  Is it one of ours?  An exception of another runtime has a different language
-//  value and no __cxa_exception in front of it.
+//  自分の例外か。別のランタイムの例外は、language の値が違い、前に __cxa_exception が無い。
 bool __isOurExceptionClass(const n_unwind_exception* unwind_exception) {
     return unwind_exception->language == kOurExceptionLanguage;
 }
 
-//  Only for our own exceptions.
+//  自分の例外にだけ使う。
 bool __isDependentException(const n_unwind_exception* unwind_exception) {
     return cxa_exception_from_exception_unwind_exception(const_cast<n_unwind_exception*>(unwind_exception))->kind ==
            kDependentException;
 }
 
-//  The thrown object of one of our exceptions (the primary one for a dependent exception).
+//  自分の例外の、投げた物（従属の例外では、主の例外の物）。
 static void* thrown_object_of(n_unwind_exception* unwind_exception) {
     if (__isDependentException(unwind_exception))
         return reinterpret_cast<__cxa_dependent_exception*>(
@@ -95,27 +92,25 @@ static void* thrown_object_of(n_unwind_exception* unwind_exception) {
     return unwind_exception + 1;
 }
 
-//  This does not need to be atomic
+//  アトミックでなくてよい（スレッドごとの状態）
 static inline int64_t incrementHandlerCount(__cxa_exception *exception) {
     return ++exception->handlerCount;
 }
 
-//  This does not need to be atomic
+//  アトミックでなくてよい（スレッドごとの状態）
 static inline int64_t decrementHandlerCount(__cxa_exception *exception) {
     return --exception->handlerCount;
 }
 
 /*
-    Called by a runtime that is not ours when it has caught our exception and is
-    done with it: destroys the exception (§0 の discard)。
-    This is never called for a __cxa_dependent_exception.
+    自分でないランタイムが、捕まえた自分の例外を使い終わった時に呼ぶ（§0 の discard）。
+    例外を、参照の数を減らして必要なら壊す。従属の例外には使わない。
 */
 static
 void
 exception_discard(n_unwind_exception* unwind_exception)
 {
-    // Just in case there exists a dependent exception that is pointing to this,
-    //    check the reference count and only destroy this if that count goes to zero.
+    // 従属の例外がこれを指していることがあるので、参照の数が 0 になる時だけ壊す。
     __cxa_decrement_exception_refcount(unwind_exception + 1);
 }
 
@@ -148,7 +143,7 @@ _LIBCXXABI_FUNC_VIS uint64_t __cxx_unwind_handler(n_unwind_exception* unwind_exc
     const __shim_type_info* catchType = static_cast<const __shim_type_info*>(type);
     if (adjustedPtr == 0 || excpType == 0)
     {
-        // Something very bad happened
+        // 例外の頭が壊れている
         std::terminate();
     }
     if (catchType == 0)
@@ -159,11 +154,8 @@ _LIBCXXABI_FUNC_VIS uint64_t __cxx_unwind_handler(n_unwind_exception* unwind_exc
     return 1;
 }
 
-//  Allocate a __cxa_exception object, and zero-fill it.
-//  Reserve "thrown_size" bytes on the end for the user's exception
-//  object. Zero-fill the object. If memory can't be allocated, call
-//  std::terminate. Return a pointer to the memory to be used for the
-//  user's exception object.
+//  __cxa_exception を確保して 0 で埋める。後ろに、投げた物の thrown_size byte を置く。確保できなければ
+//  std::terminate を呼ぶ。投げた物の番地を返す。
 void *__cxa_allocate_exception(size_t thrown_size) throw() {
     size_t actual_size = cxa_exception_size_from_exception_thrown_size(thrown_size);
 
@@ -171,14 +163,12 @@ void *__cxa_allocate_exception(size_t thrown_size) throw() {
     if (NULL == raw_buffer)
         std::terminate();
     __cxa_exception *exception_header = static_cast<__cxa_exception *>((void *)raw_buffer);
-    // We warn on memset to a non-trivially castable type. We might want to
-    // change that diagnostic to not fire on a trivially obvious zero fill.
     ::memset(static_cast<void*>(exception_header), 0, actual_size);
     return thrown_object_from_cxa_exception(exception_header);
 }
 
 
-//  Free a __cxa_exception object allocated with __cxa_allocate_exception.
+//  __cxa_allocate_exception で確保した __cxa_exception を放す。
 void __cxa_free_exception(void *thrown_object) throw() {
     __aligned_free_with_fallback((void *)cxa_exception_from_thrown_object(thrown_object));
 }
@@ -199,9 +189,7 @@ __cxa_exception* __cxa_init_primary_exception(void* object, std::type_info* tinf
   return exception_header;
 }
 
-//  This function shall allocate a __cxa_dependent_exception and
-//  return a pointer to it. (Really to the object, not past its end).
-//  Otherwise, it will work like __cxa_allocate_exception.
+//  __cxa_dependent_exception を確保して 0 で埋め、その番地を返す。
 void * __cxa_allocate_dependent_exception () {
     size_t actual_size = sizeof(__cxa_dependent_exception);
     void *ptr = __aligned_malloc_with_fallback(actual_size);
@@ -212,28 +200,19 @@ void * __cxa_allocate_dependent_exception () {
 }
 
 
-//  This function shall free a dependent_exception.
-//  It does not affect the reference count of the primary exception.
+//  __cxa_dependent_exception を放す。主の例外の参照の数は変えない。
 void __cxa_free_dependent_exception (void * dependent_exception) {
     __aligned_free_with_fallback(dependent_exception);
 }
 
 
-// Throwing the Exception Object
+// 例外を投げる
 /*
-After constructing the exception object with the throw argument value,
-the generated code calls the __cxa_throw runtime library routine. This
-routine never returns.
-
-The __cxa_throw routine will do the following:
-
-* Obtain the __cxa_exception header from the thrown exception object address.
-* Save the current unexpected_handler and terminate_handler in the __cxa_exception header.
-* Save the tinfo and dest arguments in the __cxa_exception header.
-* Set the language value in the unwind header.
-* Increment the uncaught_exception count.
-* Call n_unwind_raise. In the case that there is no handler, n_unwind_raise
-  returns. In that case, __cxa_throw will call terminate.
+生成されたコードは、throw の値で投げる物を作った後に __cxa_throw を呼ぶ。__cxa_throw は戻らない。
+- 投げた物の番地から __cxa_exception を求める。
+- 今の unexpected_handler と terminate_handler、引数の tinfo と dest を __cxa_exception に覚える。
+- 巻き戻しの頭の language を設定し、捕まえていない例外の数を増やす。
+- n_unwind_raise を呼ぶ。捕まえるフレームが無ければ n_unwind_raise は戻るので、terminate を呼ぶ。
 */
 void
 __cxa_throw(void *thrown_object, std::type_info *tinfo, void (_LIBCXXABI_DTOR_FUNC *dest)(void *)) {
@@ -244,17 +223,14 @@ __cxa_throw(void *thrown_object, std::type_info *tinfo, void (_LIBCXXABI_DTOR_FU
   exception_header->referenceCount = 1; // This is a newly allocated exception, no need for thread safety.
 
   n_unwind_raise(&exception_header->unwindHeader);
-  //  This only happens when there is no handler, or some unexpected unwinding
-  //     error happens.
+  //  捕まえるフレームが無い時と、巻き戻しの表が壊れている時だけ、ここへ来る。
   failed_throw(exception_header);
 }
 
 
 /*
-The adjusted pointer is computed by __cxx_unwind_handler and saved in the
-  exception header (either __cxa_exception or __cxa_dependent_exception).
-
-  Requires:  exception is native
+捕まえる側に渡す物の番地は __cxx_unwind_handler が求め、例外の頭（__cxa_exception か
+__cxa_dependent_exception）に覚えてある。自分の例外にだけ使う。
 */
 void *__cxa_get_exception_ptr(void *unwind_exception) throw() {
     return cxa_exception_from_exception_unwind_exception(

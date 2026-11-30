@@ -92,6 +92,10 @@ static_assert(offsetof(__cxa_dependent_exception, unwindHeader) + sizeof(n_unwin
                   sizeof(__cxa_dependent_exception),
               "unwindHeader は頭の終わりにある（その直後が投げた物）");
 static_assert(sizeof(__cxa_exception) % alignof(max_align_t) == 0, "投げた物が alignof(max_align_t) に揃う");
+// clang は、巻き戻しの頭の大きさを 32（getSizeOfUnwindException）、投げた物の位置合わせを 16（getExnObjectAlignment）と
+// 仮定して catch の引数を求める。
+static_assert(sizeof(n_unwind_exception) == 32, "clang が仮定する巻き戻しの頭の大きさ");
+static_assert(alignof(max_align_t) == 16, "clang が仮定する投げた物の位置合わせ");
 
 struct _LIBCXXABI_HIDDEN __cxa_eh_globals {
     __cxa_exception *   caughtExceptions;

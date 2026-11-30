@@ -28,9 +28,8 @@
 //  Manages a fixed-size memory pool, supports malloc and free only.
 //  No support for realloc.
 //
-//  Allocates chunks in multiples of sixteen bytes, with a sixteen byte header
-//  (two 64 bit fields) for each chunk. Pointers are kept as offsets within the
-//  heap.
+//  チャンクは 16 byte の倍数で確保し、各チャンクに 16 byte（64 bit の欄が二つ）の頭を付ける。
+//  ポインターはヒープの中のオフセットで持つ。
 
 namespace {
 
@@ -66,16 +65,14 @@ char heap[HEAP_SIZE] __attribute__((aligned));
 typedef uint64_t heap_offset;
 typedef uint64_t heap_size;
 
-// heap_node has the following properties
-// Size: 16
-// Alignment: 8
+// heap_node の大きさは 16、アラインメントは 8
 struct heap_node {
   heap_offset next_node; // offset into heap
   heap_size len;         // size in units of "sizeof(heap_node)"
 };
 
 // All pointers returned by fallback_malloc must be at least aligned
-// as RequiredAligned.
+// RequiredAlignment に揃える。
 struct FallbackMaxAlignType {
 } __attribute__((aligned));
 const size_t RequiredAlignment = alignof(FallbackMaxAlignType);
@@ -83,8 +80,7 @@ const size_t RequiredAlignment = alignof(FallbackMaxAlignType);
 static_assert(alignof(FallbackMaxAlignType) % sizeof(heap_node) == 0,
               "The required alignment must be evenly divisible by the sizeof(heap_node)");
 
-// The number of heap_node's that can fit in a chunk of memory with the size
-// of the RequiredAlignment. NodesPerAlignment is 1.
+// RequiredAlignment の大きさのメモリに入る heap_node の数（NodesPerAlignment は 1）。
 const size_t NodesPerAlignment = alignof(FallbackMaxAlignType) / sizeof(heap_node);
 
 static const heap_node* list_end =
@@ -101,10 +97,8 @@ heap_offset offset_from_node(const heap_node* ptr) {
       sizeof(heap_node));
 }
 
-// Return a pointer to the first address, 'A', in `heap` that can actually be
-// used to represent a heap_node. 'A' must be aligned so that
-// '(A + sizeof(heap_node)) % RequiredAlignment == 0'. This
-// address is on the first 16 byte boundary.
+// heap の中で heap_node として使える最初の番地 A を返す。A は '(A + sizeof(heap_node)) % RequiredAlignment == 0'
+// になる番地で、最初の 16 byte の境界である。
 heap_node* getFirstAlignedNodeInHeap() {
   heap_node* node = (heap_node*)heap;
   const size_t alignNBytesAfterBoundary = RequiredAlignment - sizeof(heap_node);
