@@ -14,6 +14,7 @@
 #include "CodeViewDebug.h"
 #include "DwarfDebug.h"
 #include "DwarfException.h"
+#include "NOSException.h"
 #include "PseudoProbePrinter.h"
 #include "WasmException.h"
 #include "WinCFGuard.h"
@@ -651,6 +652,7 @@ bool AsmPrinter::doInitialization(Module &M) {
   case ExceptionHandling::SjLj:
   case ExceptionHandling::DwarfCFI:
   case ExceptionHandling::ARM:
+  case ExceptionHandling::Nocturne:
     for (auto &F : M.getFunctionList()) {
       if (getFunctionCFISectionType(F) != CFISection::None)
         ModuleCFISection = getFunctionCFISectionType(F);
@@ -696,6 +698,13 @@ bool AsmPrinter::doInitialization(Module &M) {
     break;
   case ExceptionHandling::AIX:
     ES = new AIXException(this);
+    break;
+  case ExceptionHandling::Nocturne:
+    // 巻き戻しの表は §0 の記録。DWARF の CFI は -g の .debug_frame にだけ出す。
+    if (ModuleCFISection == CFISection::Debug)
+      EHHandlers.push_back(std::make_unique<DwarfCFIException>(this));
+    NOSUnwind = new NOSException(this);
+    ES = NOSUnwind;
     break;
   }
   if (ES)
@@ -1420,9 +1429,14 @@ bool AsmPrinter::usesCFIWithoutEH() const {
 
 void AsmPrinter::emitCFIInstruction(const MachineInstr &MI) {
   ExceptionHandling ExceptionHandlingType = MAI.getExceptionHandlingType();
+  // Nocturne の巻き戻しの記録は、どの CFI の命令も命令の並びの順に読む。
+  if (NOSUnwind)
+    NOSUnwind->frameInstruction(
+        MF->getFrameInstructions()[MI.getOperand(0).getCFIIndex()]);
   if (!usesCFIWithoutEH() &&
       ExceptionHandlingType != ExceptionHandling::DwarfCFI &&
-      ExceptionHandlingType != ExceptionHandling::ARM)
+      ExceptionHandlingType != ExceptionHandling::ARM &&
+      ExceptionHandlingType != ExceptionHandling::Nocturne)
     return;
 
   if (getFunctionCFISectionType(*MF) == CFISection::None)
@@ -2137,6 +2151,8 @@ void AsmPrinter::emitFunctionBody() {
 
       for (auto &Handler : Handlers)
         Handler->beginInstruction(&MI);
+      if (NOSUnwind && MI.isCall() && !MI.isReturn())
+        NOSUnwind->beginCall(MI);
 
       if (isVerbose())
         emitComments(MI, STI, OutStreamer->getCommentOS());
@@ -3059,6 +3075,7 @@ bool AsmPrinter::doFinalization(Module &M) {
   // keeping all the user-added handlers alive until the AsmPrinter is
   // destroyed.
   EHHandlers.clear();
+  NOSUnwind = nullptr;
   Handlers.erase(Handlers.begin() + NumUserHandlers, Handlers.end());
   DD = nullptr;
 

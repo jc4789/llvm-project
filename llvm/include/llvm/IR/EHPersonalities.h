@@ -35,6 +35,8 @@ enum class EHPersonality {
   Wasm_CXX,
   XL_CXX,
   ZOS_CXX,
+  /// Nocturne の C++ の型を照らす関数（§0 の言語の表の handler）。
+  Nocturne_CXX,
 };
 
 /// See if the given exception handling personality function is one

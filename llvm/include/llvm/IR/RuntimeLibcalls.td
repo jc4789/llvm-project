@@ -69,7 +69,12 @@ def ExceptionModelIsNotNone : RuntimeLibcallPredicate<
 
 def ExceptionModelHasUnwindResume : RuntimeLibcallPredicate<
   [{ExceptionModel != ExceptionHandling::None &&
-    ExceptionModel != ExceptionHandling::SjLj}]
+    ExceptionModel != ExceptionHandling::SjLj &&
+    ExceptionModel != ExceptionHandling::Nocturne}]
+>;
+
+def ExceptionModelIsNocturne : RuntimeLibcallPredicate<
+  [{ExceptionModel == ExceptionHandling::Nocturne}]
 >;
 
 def ExceptionModelIsSjLj : RuntimeLibcallPredicate<
@@ -1675,6 +1680,9 @@ defset list<RuntimeLibcallImpl> DefaultExceptionHandlingLibcalls = {
   def __cxa_end_cleanup : RuntimeLibcallImpl<CXA_END_CLEANUP>;
 }
 
+// Nocturne の §0：片付けの着地の終わりに呼ぶ、中核のライブラリーの関数。
+def n_unwind_resume : RuntimeLibcallImpl<UNWIND_RESUME>;
+
 defset list<RuntimeLibcallImpl> SjLjExceptionHandlingLibcalls = {
   def _Unwind_SjLj_Resume : RuntimeLibcallImpl<UNWIND_RESUME>;
   def _Unwind_SjLj_Register : RuntimeLibcallImpl<UNWIND_REGISTER>;
@@ -1788,6 +1796,8 @@ defvar ExceptionModelCalls = (add
                ExceptionModelIsNotNone>,
   LibcallImpls<(add _Unwind_Resume),
                ExceptionModelHasUnwindResume>,
+  LibcallImpls<(add n_unwind_resume),
+               ExceptionModelIsNocturne>,
   LibcallImpls<(add SjLjExceptionHandlingLibcalls),
                ExceptionModelIsSjLj>
 );

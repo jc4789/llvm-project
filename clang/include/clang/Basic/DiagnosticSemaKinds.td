@@ -2068,6 +2068,9 @@ def err_exception_spec_incomplete_type : Error<
 def warn_wasm_dynamic_exception_spec_ignored : ExtWarn<
   "dynamic exception specifications with types are currently ignored in wasm">,
   InGroup<WebAssemblyExceptionSpec>;
+def warn_nocturne_dynamic_exception_spec_ignored : Warning<
+  "投げてよい型の並び（例外の指定）は確かめない（Nocturne の言語の表の §0 に無い）">,
+  InGroup<NocturneExceptionSpec>;
 
 def err_mismatched_personality
   : Error<"personality routine in declaration does not match previous declaration">;

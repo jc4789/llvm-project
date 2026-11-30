@@ -294,8 +294,6 @@ public:
                          const MachineJumpTableEntry *JTE) const override;
   bool shouldPutJumpTableInFunctionSection(bool UsesLabelDifference,
                                            const Function &F) const override;
-  MCSection *getSectionForLSDA(const Function &F, const MCSymbol &FnSym,
-                               const TargetMachine &TM) const override;
 
   using TargetLoweringObjectFile::getSectionForConstant;
   MCSection *getSectionForConstant(const DataLayout &DL, SectionKind Kind,

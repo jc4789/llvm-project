@@ -1848,7 +1848,7 @@ static void createStandardUtilityFunctions(unsigned numTypeInfos,
   // llvm.eh.typeid.for intrinsic
 
   getOrInsertDeclaration(&module, llvm::Intrinsic::eh_typeid_for,
-                         builder.getPtrTy());
+                         {builder.getInt32Ty(), builder.getPtrTy()});
 }
 
 

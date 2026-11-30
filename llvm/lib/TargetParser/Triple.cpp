@@ -2526,6 +2526,8 @@ ExceptionHandling Triple::getDefaultExceptionHandling() const {
     return ExceptionHandling::WinEH;
   }
 
+  if (isOSBinFormatNOS())
+    return ExceptionHandling::Nocturne;
   if (isOSBinFormatXCOFF())
     return ExceptionHandling::AIX;
   if (isOSBinFormatGOFF())

@@ -2957,13 +2957,6 @@ TargetLoweringObjectFileGOFF::getStaticXtorSection(unsigned Priority) const {
 void TargetLoweringObjectFileNOS::Initialize(MCContext &Ctx,
                                              const TargetMachine &TgtM) {
   TargetLoweringObjectFile::Initialize(Ctx, TgtM);
-  // イメージはどのベースにもマップする。パーソナリティ関数と型の情報は
-  // リンカーが作るスロットを、LSDA は直に、PC 相対で指す。
-  PersonalityEncoding =
-      dwarf::DW_EH_PE_indirect | dwarf::DW_EH_PE_pcrel | dwarf::DW_EH_PE_sdata4;
-  LSDAEncoding = dwarf::DW_EH_PE_pcrel | dwarf::DW_EH_PE_sdata4;
-  TTypeEncoding =
-      dwarf::DW_EH_PE_indirect | dwarf::DW_EH_PE_pcrel | dwarf::DW_EH_PE_sdata4;
 }
 
 void TargetLoweringObjectFileNOS::getModuleMetadata(Module &M) {
@@ -3161,24 +3154,6 @@ bool TargetLoweringObjectFileNOS::shouldPutJumpTableInFunctionSection(
     bool UsesLabelDifference, const Function &F) const {
   // 表の要素（ラベルの差）は、別のセクションからでも PC32 で表せる。
   return false;
-}
-
-MCSection *TargetLoweringObjectFileNOS::getSectionForLSDA(
-    const Function &F, const MCSymbol &FnSym, const TargetMachine &TM) const {
-  if (!F.hasComdat() && !TM.getFunctionSections())
-    return LSDASection;
-  // 関数のセクションが残る時だけ残る。
-  MCContext &Ctx = getContext();
-  SmallString<128> Name(LSDASection->getName());
-  unsigned UniqueID = MCSection::NonUniqueID;
-  if (TM.getUniqueSectionNames()) {
-    Name.push_back('.');
-    Name += F.getName();
-  } else {
-    UniqueID = NextUniqueID++;
-  }
-  return Ctx.getNOSSection(Name, NOS_ROLE_CONSTANT, 0, 0, getNOSGroup(&F, Ctx),
-                           UniqueID, static_cast<const MCSymbolNOS *>(&FnSym));
 }
 
 MCSection *TargetLoweringObjectFileNOS::getSectionForConstant(

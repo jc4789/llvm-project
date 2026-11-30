@@ -693,6 +693,9 @@ struct EHPersonality {
   static const EHPersonality GNU_Wasm_CPlusPlus;
   static const EHPersonality XL_CPlusPlus;
   static const EHPersonality ZOS_CPlusPlus;
+  /// Nocturne：§0 の言語の表の handler（型を照らす関数）。C の片付けと
+  /// catch (...) は型を見ないので、表はこの関数を指さない。
+  static const EHPersonality Nocturne;
 
   /// Does this personality use landingpads or the family of pad instructions
   /// designed to form funclets?

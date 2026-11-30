@@ -19,6 +19,7 @@ add_llvm_component_library(LLVMAsmPrinter
   DwarfStringPool.cpp
   DwarfUnit.cpp
   EHStreamer.cpp
+  NOSException.cpp
   ErlangGCPrinter.cpp
   OcamlGCPrinter.cpp
   PseudoProbePrinter.cpp

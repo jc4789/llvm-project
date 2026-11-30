@@ -1663,7 +1663,9 @@ let IntrProperties = [IntrNoMem, IntrSpeculatable] in {
 
 // The result of eh.typeid.for depends on the enclosing function, but inside a
 // given function it is 'const' and may be CSE'd etc.
-def int_eh_typeid_for : Intrinsic<[llvm_i32_ty], [llvm_anyptr_ty], [IntrNoMem]>;
+// The result type is overloaded: it has the width of the landingpad's selector
+// (i64 on Nocturne, §0: rdx).
+def int_eh_typeid_for : Intrinsic<[llvm_anyint_ty], [llvm_anyptr_ty], [IntrNoMem]>;
 
 def int_eh_return_i32 : Intrinsic<[], [llvm_i32_ty, llvm_ptr_ty]>;
 def int_eh_return_i64 : Intrinsic<[], [llvm_i64_ty, llvm_ptr_ty]>;

@@ -292,7 +292,9 @@ void EHStreamer::computeCallSiteTable(
       // between the try-ranges.
       if (SawPotentiallyThrowing &&
           (Asm->MAI.usesCFIForEH() ||
-           Asm->MAI.getExceptionHandlingType() == ExceptionHandling::AIX)) {
+           Asm->MAI.getExceptionHandlingType() == ExceptionHandling::AIX ||
+           Asm->MAI.getExceptionHandlingType() ==
+               ExceptionHandling::Nocturne)) {
         CallSites.push_back({LastLabel, BeginLabel, nullptr, 0});
         PreviousIsInvoke = false;
       }

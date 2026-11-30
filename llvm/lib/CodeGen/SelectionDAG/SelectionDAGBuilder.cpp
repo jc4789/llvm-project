@@ -6922,7 +6922,8 @@ void SelectionDAGBuilder::visitIntrinsicCall(const CallInst &I,
     // Find the type id for the given typeinfo.
     GlobalValue *GV = ExtractTypeInfo(I.getArgOperand(0));
     unsigned TypeID = DAG.getMachineFunction().getTypeIDFor(GV);
-    Res = DAG.getConstant(TypeID, sdl, MVT::i32);
+    Res = DAG.getConstant(TypeID, sdl,
+                          TLI.getValueType(DAG.getDataLayout(), I.getType()));
     setValue(&I, Res);
     return;
   }

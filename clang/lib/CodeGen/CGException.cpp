@@ -129,10 +129,19 @@ const EHPersonality EHPersonality::XL_CPlusPlus = {"__xlcxx_personality_v1",
                                                    nullptr};
 const EHPersonality EHPersonality::ZOS_CPlusPlus = {"__zos_cxx_personality_v2",
                                                     nullptr};
+const EHPersonality EHPersonality::Nocturne = {"__cxx_unwind_handler", nullptr};
+
+/// 着地の選んだ項の番号（landingpad の二つ目の値、llvm.eh.typeid.for の結果）
+/// の型。Nocturne では 64 bit（§0：rdx）。
+static llvm::IntegerType *getEHSelectorTy(CodeGenModule &CGM) {
+  return CGM.getTriple().isOSNocturne() ? CGM.Int64Ty : CGM.Int32Ty;
+}
 
 static const EHPersonality &getCPersonality(const TargetInfo &Target,
                                             const CodeGenOptions &CGOpts) {
   const llvm::Triple &T = Target.getTriple();
+  if (T.isOSNocturne())
+    return EHPersonality::Nocturne;
   if (T.isWindowsMSVCEnvironment())
     return EHPersonality::MSVC_CxxFrameHandler3;
   if (CGOpts.hasSjLjExceptions())
@@ -178,6 +187,8 @@ static const EHPersonality &getObjCPersonality(const TargetInfo &Target,
 static const EHPersonality &getCXXPersonality(const TargetInfo &Target,
                                               const CodeGenOptions &CGOpts) {
   const llvm::Triple &T = Target.getTriple();
+  if (T.isOSNocturne())
+    return EHPersonality::Nocturne;
   if (T.isWindowsMSVCEnvironment())
     return EHPersonality::MSVC_CxxFrameHandler3;
   if (T.isOSAIX())
@@ -431,8 +442,11 @@ Address CodeGenFunction::getExceptionSlot() {
 
 Address CodeGenFunction::getEHSelectorSlot() {
   if (!EHSelectorSlot)
-    EHSelectorSlot = CreateTempAlloca(Int32Ty, "ehselector.slot");
-  return Address(EHSelectorSlot, Int32Ty, CharUnits::fromQuantity(4));
+    EHSelectorSlot =
+        CreateTempAlloca(getEHSelectorTy(CGM), "ehselector.slot");
+  llvm::IntegerType *SelectorTy = getEHSelectorTy(CGM);
+  return Address(EHSelectorSlot, SelectorTy,
+                 CharUnits::fromQuantity(SelectorTy->getBitWidth() / 8));
 }
 
 llvm::Value *CodeGenFunction::getExceptionFromSlot() {
@@ -500,6 +514,17 @@ void CodeGenFunction::EmitStartEHSpec(const Decl *D) {
     // encode these in an object file but MSVC doesn't do anything with it.
     if (getTarget().getCXXABI().isMicrosoft())
       return;
+    // Nocturne の言語の表（§0）は投げてよい型の並びを持たない：throw() は
+    // noexcept と同じにし、型の並びは確かめない（警告する）。
+    if (getTarget().getTriple().isOSNocturne()) {
+      if (EST == EST_DynamicNone)
+        EHStack.pushTerminate();
+      else
+        CGM.getDiags().Report(D->getLocation(),
+                              diag::warn_nocturne_dynamic_exception_spec_ignored)
+            << FD->getExceptionSpecSourceRange();
+      return;
+    }
     // In Wasm EH we currently treat 'throw()' in the same way as 'noexcept'. In
     // case of throw with types, we ignore it and print a warning for now.
     // TODO Correctly handle exception specification in Wasm EH
@@ -561,7 +586,7 @@ static void emitFilterDispatchBlock(CodeGenFunction &CGF,
     llvm::Value *selector = CGF.getSelectorFromSlot();
     llvm::BasicBlock *unexpectedBB = CGF.createBasicBlock("ehspec.unexpected");
 
-    llvm::Value *zero = CGF.Builder.getInt32(0);
+    llvm::Value *zero = llvm::ConstantInt::get(selector->getType(), 0);
     llvm::Value *failsFilter =
         CGF.Builder.CreateICmpSLT(selector, zero, "ehspec.fails");
     CGF.Builder.CreateCondBr(failsFilter, unexpectedBB,
@@ -604,6 +629,11 @@ void CodeGenFunction::EmitEndEHSpec(const Decl *D) {
     // encode these in an object file but MSVC doesn't do anything with it.
     if (getTarget().getCXXABI().isMicrosoft())
       return;
+    if (getTarget().getTriple().isOSNocturne()) {
+      if (EST == EST_DynamicNone)
+        EHStack.popTerminate();
+      return;
+    }
     // In wasm we currently treat 'throw()' in the same way as 'noexcept'. In
     // case of throw with types, we ignore it and print a warning for now.
     // TODO Correctly handle exception specification in wasm
@@ -851,7 +881,8 @@ llvm::BasicBlock *CodeGenFunction::EmitLandingPad() {
   EmitBlock(lpad);
 
   llvm::LandingPadInst *LPadInst =
-      Builder.CreateLandingPad(llvm::StructType::get(Int8PtrTy, Int32Ty), 0);
+      Builder.CreateLandingPad(
+          llvm::StructType::get(Int8PtrTy, getEHSelectorTy(CGM)), 0);
 
   llvm::Value *LPadExn = Builder.CreateExtractValue(LPadInst, 0);
   Builder.CreateStore(LPadExn, getExceptionSlot());
@@ -1056,7 +1087,8 @@ static void emitWasmCatchPadBlock(CodeGenFunction &CGF,
   llvm::CallInst *Selector = CGF.Builder.CreateCall(GetSelectorFn, CPI);
 
   llvm::Function *TypeIDFn =
-      CGF.CGM.getIntrinsic(llvm::Intrinsic::eh_typeid_for, {CGF.VoidPtrTy});
+      CGF.CGM.getIntrinsic(llvm::Intrinsic::eh_typeid_for,
+                           {getEHSelectorTy(CGF.CGM), CGF.VoidPtrTy});
 
   // If there's only a single catch-all, branch directly to its handler.
   if (CatchScope.getNumHandlers() == 1 &&
@@ -1141,7 +1173,8 @@ static void emitCatchDispatchBlock(CodeGenFunction &CGF,
 
   // Select the right handler.
   llvm::Function *llvm_eh_typeid_for =
-      CGF.CGM.getIntrinsic(llvm::Intrinsic::eh_typeid_for, {CGF.VoidPtrTy});
+      CGF.CGM.getIntrinsic(llvm::Intrinsic::eh_typeid_for,
+                           {getEHSelectorTy(CGF.CGM), CGF.VoidPtrTy});
   llvm::Type *argTy = llvm_eh_typeid_for->getArg(0)->getType();
 
   // Load the selector value.
@@ -1545,7 +1578,8 @@ llvm::BasicBlock *CodeGenFunction::getTerminateLandingPad() {
     CurFn->setPersonalityFn(getOpaquePersonalityFn(CGM, Personality));
 
   llvm::LandingPadInst *LPadInst =
-      Builder.CreateLandingPad(llvm::StructType::get(Int8PtrTy, Int32Ty), 0);
+      Builder.CreateLandingPad(
+          llvm::StructType::get(Int8PtrTy, getEHSelectorTy(CGM)), 0);
   LPadInst->addClause(getCatchAllValue(*this));
 
   llvm::Value *Exn = nullptr;

@@ -150,6 +150,15 @@ bool X86CallFrameOptimizationImpl::isLegal(MachineFunction &MF) {
        (MF.getFunction().needsUnwindTableEntry() && !TFL->hasFP(MF))))
     return false;
 
+  // Nocturne の巻き戻しの記録（§0）は、範囲の中の呼び出しの所の F を一つの
+  // 基準のレジスターと定数で書く。rsp を基準にする関数で呼び出しごとに rsp の
+  // 深さが変わると、呼び出しごとに記録が分かれるので、push の並びにしない。
+  if (STI->isTargetNOS() &&
+      (!MF.getLandingPads().empty() ||
+       MF.getFunction().needsUnwindTableEntry()) &&
+      !TFL->hasFP(MF))
+    return false;
+
   // It is not valid to change the stack pointer outside the prolog/epilog
   // on 64-bit Windows.
   if (STI->isTargetWin64())

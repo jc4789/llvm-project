@@ -60,6 +60,8 @@ namespace llvm {
     AIX,      ///< AIX Exception Handling
     ZOS, ///< z/OS MVS Exception Handling. Very similar to DwarfCFI, but the
          ///< PPA1 is used instead of an .eh_frame section.
+    Nocturne, ///< Nocturne の §0 の巻き戻しの記録と言語の表
+              ///< （docs/nocturne-native-abi.md）
   };
 
   namespace FloatABI {

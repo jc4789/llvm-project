@@ -807,6 +807,7 @@ void CodeGenPassBuilder<Derived, TargetMachineT>::addPassesToHandleExceptions(
   case ExceptionHandling::ARM:
   case ExceptionHandling::AIX:
   case ExceptionHandling::ZOS:
+  case ExceptionHandling::Nocturne:
     addFunctionPass(DwarfEHPreparePass(TM), PMW);
     break;
   case ExceptionHandling::WinEH:

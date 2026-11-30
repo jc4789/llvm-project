@@ -572,9 +572,10 @@ static bool FixupInvocation(CompilerInvocation &Invocation,
   CodeGenOpts.CodeModel = TargetOpts.CodeModel;
   CodeGenOpts.LargeDataThreshold = TargetOpts.LargeDataThreshold;
 
+  // Nocturne の例外は §0 の巻き戻しの記録だけ（ターゲットの既定）。
   if (CodeGenOpts.getExceptionHandling() !=
           CodeGenOptions::ExceptionHandlingKind::None &&
-      T.isWindowsMSVCEnvironment())
+      (T.isWindowsMSVCEnvironment() || T.isOSNocturne()))
     Diags.Report(diag::err_fe_invalid_exception_model)
         << static_cast<unsigned>(CodeGenOpts.getExceptionHandling()) << T.str();
 
