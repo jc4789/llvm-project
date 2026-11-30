@@ -51,13 +51,11 @@ public:
 
   bool HasNativeLLVMSupport() const override { return true; }
   bool IsMathErrnoDefault() const override { return false; }
-  // プログラムは PIE（CODE のリージョンはリロケーションを持たない）。
-  // ライブラリーは -fPIC で組む（スレッドごとのデータは thread_index と
-  // スレッドごとの表から参照する：docs/nos.md §3.6）。
-  bool isPICDefault() const override { return false; }
-  bool isPIEDefault(const llvm::opt::ArgList &Args) const override {
-    return true;
-  }
+  // すべての .NOS イメージはベース 0 の位置独立コード（CODE にリロケーション無し）。
+  // --kind=library はライブラリー用の GSBASE TLS（PIC）、それ以外はプログラム用の
+  // FSBASE TLS（PIE）を使う（docs/nos.md §3.6, docs/nocturne-native-abi.md §0）。
+  bool isPICDefault() const override { return true; }
+  bool isPIEDefault(const llvm::opt::ArgList &Args) const override;
   bool isPICDefaultForced() const override { return false; }
 
   // コンパイラーのランタイムは compiler-rt（clang_rt.builtins.NOBJ）、

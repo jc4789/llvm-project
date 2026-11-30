@@ -30,90 +30,57 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const Driver &D = TC.getDriver();
   ArgStringList CmdArgs;
 
-  // イメージは全部 PIE で、自分の中で名前を解決する（.NOS、common/nos.h）。
-  // 位置に依るプログラム、動的なシンボル、リンカースクリプト、LTO は無い。
-  for (Arg *A : Args.filtered(options::OPT_no_pie, options::OPT_nopie,
-                              options::OPT_rdynamic, options::OPT_T_Group,
-                              options::OPT_t))
+  // Nocturne .NOS のリンカーは nos-link のみで、UNIX/GNU 由来のフラグ・
+  // 静的アーカイブ（-l/-L）・リンカースクリプト・CRT・応答ファイルを持たない
+  // （docs/nos.md §6）。
+  for (Arg *A : Args.filtered(
+           options::OPT_shared, options::OPT_r, options::OPT_e, options::OPT_s,
+           options::OPT_l, options::OPT_L, options::OPT_Wl_COMMA,
+           options::OPT_Xlinker, options::OPT_static, options::OPT_static_pie,
+           options::OPT_pie, options::OPT_no_pie, options::OPT_nopie,
+           options::OPT_rdynamic, options::OPT_T_Group, options::OPT_t,
+           options::OPT_fuse_ld_EQ, options::OPT_nostartfiles))
     D.Diag(diag::err_drv_unsupported_opt_for_target)
         << A->getAsString(Args) << TC.getTripleString();
   if (TC.getLTOMode(Args) != LTOK_None)
     D.Diag(diag::err_drv_unsupported_opt_for_target)
         << "-flto" << TC.getTripleString();
-  Args.ClaimAllArgs(options::OPT_pie);
-  Args.ClaimAllArgs(options::OPT_static_pie);
-  Args.ClaimAllArgs(options::OPT_static);
 
-  const bool Relocatable = Args.hasArg(options::OPT_r);
-  const bool Library = Args.hasArg(options::OPT_shared);
-  const bool NoStdLib = Relocatable || Args.hasArg(options::OPT_nostdlib);
-  const bool NoStartFiles = NoStdLib || Args.hasArg(options::OPT_nostartfiles);
+  const StringRef Kind =
+      Args.getLastArgValue(options::OPT_nocturne_kind_EQ, "program");
+  const bool IsObject = (Kind == "object");
+  const bool IsProgram = (Kind == "program");
+  const bool IsLibrary = (Kind == "library");
+  const bool NoStdLib = IsObject || Args.hasArg(options::OPT_nostdlib);
   const bool NoDefaultLibs =
       NoStdLib || Args.hasArg(options::OPT_nodefaultlibs);
 
-  // Inspect explicit -Wl, / -Xlinker flags so we don't duplicate --kind=,
-  // --name=, or --entry= when the user passes them directly.
-  StringRef ExplicitKind;
-  bool HasExplicitName = false;
-  bool HasExplicitEntry = false;
-  auto InspectLinkerArg = [&](StringRef Val) {
-    if (Val.consume_front("--kind="))
-      ExplicitKind = Val;
-    else if (Val.starts_with("--name="))
-      HasExplicitName = true;
-    else if (Val.starts_with("--entry="))
-      HasExplicitEntry = true;
-  };
-  for (const InputInfo &II : Inputs) {
-    if (II.isFilename() || II.isNothing())
-      continue;
-    const Arg &A = II.getInputArg();
-    if (A.getOption().matches(options::OPT_Wl_COMMA)) {
-      for (const char *Val : A.getValues())
-        InspectLinkerArg(Val);
-    } else if (A.getOption().matches(options::OPT_Xlinker)) {
-      InspectLinkerArg(A.getValue());
-    }
-  }
-
-  // docs/nos.md §6: nos-link accepts --out=, --kind=program|library|driver|
-  // kernel|object|uefi, --name=, --entry=, and direct .NOBJ / .NLIB inputs.
+  // docs/nos.md §6: nos-link accepts strictly --out=, --kind=, --name=,
+  // --entry=, and direct .NOBJ / .NLIB / .NKRN inputs.
   assert((Output.isFilename() || Output.isNothing()) && "Invalid output.");
   if (Output.isFilename())
     CmdArgs.push_back(
         Args.MakeArgString(llvm::Twine("--out=") + Output.getFilename()));
 
-  if (ExplicitKind.empty()) {
-    if (Relocatable)
-      CmdArgs.push_back("--kind=object");
-    else if (Library)
-      CmdArgs.push_back("--kind=library");
-    else
-      CmdArgs.push_back("--kind=program");
-  }
+  CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--kind=") + Kind));
 
-  const bool IsObject = Relocatable || ExplicitKind == "object";
-  const bool IsProgram =
-      !Relocatable && !Library &&
-      (ExplicitKind.empty() || ExplicitKind == "program");
-
-  if (!IsObject && !HasExplicitName && Output.isFilename()) {
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ)) {
+    CmdArgs.push_back(
+        Args.MakeArgString(llvm::Twine("--name=") + A->getValue()));
+  } else if (!IsObject && Output.isFilename()) {
     StringRef Name = llvm::sys::path::stem(Output.getFilename());
     if (!Name.empty())
       CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--name=") + Name));
   }
 
-  if (const Arg *A = Args.getLastArg(options::OPT_e)) {
-    CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--entry=") + A->getValue()));
-  } else if (IsProgram && !HasExplicitEntry) {
-    CmdArgs.push_back("--entry=_start");
+  // docs/nos.md §7: core.NLIB runs process startup and invokes head.entry
+  // directly — no UNIX crt1 object or _start stub.
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_entry_EQ)) {
+    CmdArgs.push_back(
+        Args.MakeArgString(llvm::Twine("--entry=") + A->getValue()));
+  } else if (IsProgram) {
+    CmdArgs.push_back("--entry=main");
   }
-  Args.ClaimAllArgs(options::OPT_e);
-  Args.ClaimAllArgs(options::OPT_r);
-  Args.ClaimAllArgs(options::OPT_s);
-
-  if (!NoStartFiles && IsProgram)
-    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crt1.NOBJ")));
 
   for (const InputInfo &II : Inputs) {
     if (II.isFilename()) {
@@ -123,16 +90,11 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     if (II.isNothing())
       continue;
     const Arg &A = II.getInputArg();
-    if (A.getOption().matches(options::OPT_r) ||
-        A.getOption().matches(options::OPT_e))
-      continue;
     if (A.getOption().matches(options::OPT_Z_reserved_lib_stdcxx))
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
-    else
-      A.renderAsInput(Args, CmdArgs);
   }
 
-  if (!NoDefaultLibs) {
+  if (!NoDefaultLibs && (IsProgram || IsLibrary)) {
     // C++ のランタイム（cxx.NLIB。libc++ と libc++abi をまとめたライブラリー）。
     // 巻き戻しのコードは中核のライブラリー（core.NLIB）にある。
     if (TC.ShouldLinkCXXStdlib(Args))
@@ -151,7 +113,7 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 
   const char *Exec = Args.MakeArgString(TC.GetLinkerPath());
   C.addCommand(std::make_unique<Command>(JA, *this,
-                                         ResponseFileSupport::AtFileCurCP(),
+                                         ResponseFileSupport::None(),
                                          Exec, CmdArgs, Inputs, Output));
 }
 
@@ -233,14 +195,25 @@ void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
   addSystemInclude(DriverArgs, CC1Args, P);
 }
 
+bool Nocturne::isPIEDefault(const ArgList &Args) const {
+  return Args.getLastArgValue(options::OPT_nocturne_kind_EQ, "program") !=
+         "library";
+}
+
 // C と C++ のインラインアセンブリーは、オペランドを「書き込む先、読む元」の順に
-// 書く（docs/nocturne-native-abi.md の §0「アセンブリーの書き方」）。-masm= を
-// 渡せば、その方言になる（Clang.cpp が -inline-asm= にする）。
+// 書く（docs/nocturne-native-abi.md の §0「アセンブリーの書き方」）。AT&T 構文
+// （-masm=att）は受け付けない。
 void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
                                      ArgStringList &CC1Args, BoundArch,
                                      Action::OffloadKind) const {
-  if (!DriverArgs.hasArg(options::OPT_masm_EQ))
+  if (const Arg *A = DriverArgs.getLastArg(options::OPT_masm_EQ)) {
+    if (StringRef(A->getValue()) != "intel")
+      getDriver().Diag(diag::err_drv_unsupported_opt_for_target)
+          << A->getAsString(DriverArgs) << getTripleString();
+  } else {
     CC1Args.push_back("-inline-asm=intel");
+  }
+  DriverArgs.ClaimAllArgs(options::OPT_nocturne_kind_EQ);
 }
 
 void Nocturne::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,

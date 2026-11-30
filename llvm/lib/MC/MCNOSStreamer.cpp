@@ -123,10 +123,6 @@ void MCNOSStreamer::emitLocalCommonSymbol(MCSymbol *S, uint64_t Size,
   emitCommonSymbol(Symbol, Size, ByteAlignment);
 }
 
-void MCNOSStreamer::emitELFSize(MCSymbol *Symbol, const MCExpr *Value) {
-  static_cast<MCSymbolNOS *>(Symbol)->setSizeExpr(Value);
-}
-
 void MCNOSStreamer::emitNOSExport(MCSymbol *S) {
   auto *Symbol = static_cast<MCSymbolNOS *>(S);
   getAssembler().registerSymbol(*Symbol);

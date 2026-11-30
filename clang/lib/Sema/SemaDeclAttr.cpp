@@ -1678,6 +1678,10 @@ static void handleOwnershipAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
 }
 
 static void handleWeakRefAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  if (S.Context.getTargetInfo().getTriple().isOSNocturne()) {
+    S.Diag(AL.getLoc(), diag::err_nocturne_attr_unsupported) << AL;
+    return;
+  }
   // Check the attribute arguments.
   if (AL.getNumArgs() > 1) {
     S.Diag(AL.getLoc(), diag::err_attribute_wrong_number_arguments) << AL << 1;
@@ -3349,6 +3353,10 @@ static void handleWarnUnusedResult(Sema &S, Decl *D, const ParsedAttr &AL) {
 }
 
 static void handleWeakImportAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  if (S.Context.getTargetInfo().getTriple().isOSNocturne()) {
+    S.Diag(AL.getLoc(), diag::err_nocturne_attr_unsupported) << AL;
+    return;
+  }
   // weak_import only applies to variable & function declarations.
   bool isDef = false;
   if (!D->canBeWeakImported(isDef)) {
@@ -8228,6 +8236,13 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
     break;
   case ParsedAttr::AT_WarnUnusedResult:
     handleWarnUnusedResult(S, D, AL);
+    break;
+  case ParsedAttr::AT_Weak:
+    if (S.Context.getTargetInfo().getTriple().isOSNocturne()) {
+      S.Diag(AL.getLoc(), diag::err_nocturne_attr_unsupported) << AL;
+      break;
+    }
+    handleSimpleAttribute<WeakAttr>(S, D, AL);
     break;
   case ParsedAttr::AT_WeakRef:
     handleWeakRefAttr(S, D, AL);

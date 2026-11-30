@@ -47,7 +47,6 @@ public:
                         Align ByteAlignment) override;
   void emitLocalCommonSymbol(MCSymbol *Symbol, uint64_t Size,
                              Align ByteAlignment) override;
-  void emitELFSize(MCSymbol *Symbol, const MCExpr *Value) override;
   void finishImpl() final;
 
   // Nocturne-specific metadata helpers.

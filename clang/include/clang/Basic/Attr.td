@@ -3943,7 +3943,6 @@ def Weak : InheritableAttr {
   let Spellings = [GCC<"weak">];
   let Subjects = SubjectList<[Var, Function, CXXRecord]>;
   let Documentation = [WeakDocs];
-  let SimpleHandler = 1;
 }
 
 def WeakImport : InheritableAttr {

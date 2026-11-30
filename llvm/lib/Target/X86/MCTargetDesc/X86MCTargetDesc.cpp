@@ -60,6 +60,10 @@ std::string X86_MC::ParseX86Triple(const Triple &TT) {
   if (TT.isX32())
     FS += ",+x32";
 
+  // Nocturne's mandatory x86-64 baseline includes FSGSBASE (docs/nocturne-native-abi.md §0).
+  if (TT.isOSNocturne())
+    FS += ",+fsgsbase";
+
   return FS;
 }
 

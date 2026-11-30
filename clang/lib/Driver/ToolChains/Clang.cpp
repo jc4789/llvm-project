@@ -4617,9 +4617,9 @@ static void renderDwarfFormat(const Driver &D, const llvm::Triple &T,
     else if (!T.isArch64Bit())
       D.Diag(diag::err_drv_argument_only_allowed_with)
           << DwarfFormatArg->getAsString(Args) << "64 bit architecture";
-    else if (!T.isOSBinFormatELF() && !T.isOSBinFormatNOS())
+    else if (!T.isOSBinFormatELF())
       D.Diag(diag::err_drv_argument_only_allowed_with)
-          << DwarfFormatArg->getAsString(Args) << "ELF or .NOS platforms";
+          << DwarfFormatArg->getAsString(Args) << "ELF platforms";
   }
 
   DwarfFormatArg->render(Args, CmdArgs);
@@ -6742,6 +6742,12 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
           else if (LangStd->isCPlusPlus() && !LangStd->isCPlusPlus17())
             D.Diag(diag::err_drv_sycl_requires_cxx17) << Std->getAsString(Args);
         }
+      }
+      if (RawTriple.isOSNocturne() &&
+          StringRef(Std->getValue()).starts_with("gnu")) {
+        // Nocturne uses ISO C / ISO C++ only — no GNU language dialects.
+        D.Diag(diag::err_drv_unsupported_opt_for_target)
+            << Std->getAsString(Args) << RawTriple.getTriple();
       }
       Std->render(Args, CmdArgs);
     }

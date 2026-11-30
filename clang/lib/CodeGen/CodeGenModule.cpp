@@ -2225,8 +2225,8 @@ static bool shouldAssumeDSOLocal(const CodeGenModule &CGM,
     return true;
 
   // .NOS には実行時のシンボルの差し替えが無く、イメージの中の定義はイメージの
-  // 中の参照から必ず使われる。宣言はほかのイメージからのインポートか、解決
-  // されない弱いシンボル（0）でありうる。
+  // 中の参照から必ず使われる。宣言はほかのイメージからのインポートでありうる
+  // （docs/nos.md §5.2, §5.3）。
   if (TT.isOSBinFormatNOS())
     return !GV->isDeclarationForLinker();
 

@@ -6692,10 +6692,18 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
     } else {
       const char *DefaultName = getDefaultImageName();
       if (C.getDefaultToolChain().getTriple().isOSBinFormatNOS()) {
-        if (C.getArgs().hasArg(options::OPT_r))
+        StringRef Kind =
+            C.getArgs().getLastArgValue(options::OPT_nocturne_kind_EQ);
+        if (Kind == "object")
           DefaultName = "a.NOBJ";
-        else if (C.getArgs().hasArg(options::OPT_shared))
+        else if (Kind == "library")
           DefaultName = "a.NLIB";
+        else if (Kind == "driver")
+          DefaultName = "a.NDRV";
+        else if (Kind == "kernel")
+          DefaultName = "a.NKRN";
+        else if (Kind == "uefi")
+          DefaultName = "a.EFI";
       }
       SmallString<128> Output(DefaultName);
       // HIP image for device compilation with -fno-gpu-rdc is per compilation

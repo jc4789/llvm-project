@@ -1910,13 +1910,10 @@ bool X86DAGToDAGISel::matchLoadInAddress(LoadSDNode *N, X86ISelAddressMode &AM,
   // zero-extended to 64 bits and then added it to the base address, which gives
   // unwanted results when the register holds a negative value.
   // For more information see http://people.redhat.com/drepper/tls.pdf
-  // Nocturne の FS は中核のライブラリーのスレッドの区画を指し、%fs:0 が区画の
-  // 番地を持つ（Nocturne の docs/nos.md の 5.5）。
   if (isNullConstant(Address) && AM.Segment.getNode() == nullptr &&
       !IndirectTlsSegRefs &&
       (Subtarget->isTargetGlibc() || Subtarget->isTargetMusl() ||
-       Subtarget->isTargetAndroid() || Subtarget->isTargetFuchsia() ||
-       Subtarget->isTargetNocturne())) {
+       Subtarget->isTargetAndroid() || Subtarget->isTargetFuchsia())) {
     if (Subtarget->isTarget64BitILP32() && !AllowSegmentRegForX32)
       return true;
     switch (N->getPointerInfo().getAddrSpace()) {
@@ -2581,6 +2578,18 @@ bool X86DAGToDAGISel::matchAddressRecursively(SDValue N, X86ISelAddressMode &AM,
     break;
   }
 
+  case X86ISD::RDFSBASE:
+    // Nocturne native TLS (docs/nocturne-native-abi.md §0): FSBASE points
+    // directly to the program's TLS block, so fold RDFSBASE into an FS:
+    // segment override on memory operands (selectLEAAddr pre-populates
+    // AM.Segment so taking &x still emits RDFSBASE64 + LEA).
+    if (AM.Segment.getNode() == nullptr && !IndirectTlsSegRefs &&
+        Subtarget->isTargetNocturne()) {
+      AM.Segment = CurDAG->getRegister(X86::FS, MVT::i16);
+      return false;
+    }
+    break;
+
   case X86ISD::Wrapper:
   case X86ISD::WrapperRIP:
     if (!matchWrapper(N, AM))
@@ -2945,6 +2954,18 @@ bool X86DAGToDAGISel::matchVectorAddressRecursively(SDValue N,
       return false;
     break;
   }
+  case X86ISD::RDFSBASE:
+    // Nocturne native TLS (docs/nocturne-native-abi.md §0): FSBASE points
+    // directly to the program's TLS block, so fold RDFSBASE into an FS:
+    // segment override on memory operands (selectLEAAddr pre-populates
+    // AM.Segment so taking &x still emits RDFSBASE64 + LEA).
+    if (AM.Segment.getNode() == nullptr && !IndirectTlsSegRefs &&
+        Subtarget->isTargetNocturne()) {
+      AM.Segment = CurDAG->getRegister(X86::FS, MVT::i16);
+      return false;
+    }
+    break;
+
   case X86ISD::Wrapper:
     if (!matchWrapper(N, AM))
       return false;

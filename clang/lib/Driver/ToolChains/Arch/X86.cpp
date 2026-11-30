@@ -126,12 +126,18 @@ void x86::getX86TargetFeatures(const Driver &D, const llvm::Triple &Triple,
   // Claim and report unsupported -mabi=. Note: we don't support "sysv_abi" or
   // "ms_abi" as default function attributes.
   if (const Arg *A = Args.getLastArg(options::OPT_mabi_EQ)) {
-    StringRef DefaultAbi =
-        (Triple.isOSWindows() || Triple.isUEFI()) ? "ms" : "sysv";
+    StringRef DefaultAbi = Triple.isOSNocturne()
+                               ? "nocturne"
+                               : (Triple.isOSWindows() || Triple.isUEFI())
+                                     ? "ms"
+                                     : "sysv";
     if (A->getValue() != DefaultAbi)
       D.Diag(diag::err_drv_unsupported_opt_for_target)
           << A->getSpelling() << Triple.getTriple();
   }
+
+  if (Triple.isOSNocturne())
+    Features.push_back("+fsgsbase");
 
   // If -march=native, autodetect the feature list.
   if (const Arg *A = Args.getLastArg(options::OPT_march_EQ)) {

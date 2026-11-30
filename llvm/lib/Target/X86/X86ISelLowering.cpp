@@ -20017,23 +20017,24 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
 }
 
 // Lower ISD::GlobalTLSAddress for Nocturne .NOS (docs/nos.md §3.6).
-// - LocalExec (program): %fs:0 + sym@NOS_THREAD32 (folds into 1 instruction).
-// - Library/PIC TLS: 2-load sequence with zero calls and zero TLSDESC:
-//     mov rcx, [rip + @NOS_THREAD_INDEX]
-//     mov rax, [fs:8]
-//     mov rax, [rax + rcx*8]
-//     lea rax, [rax + sym@NOS_THREAD32]
+// Nocturne native FSGSBASE TLS (docs/nos.md §3.6, docs/nocturne-native-abi.md §0):
+// - LocalExec (program): FSBASE points directly to the program's TLS block
+//   (no SysV %fs:0 self-pointer). Memory ops fold X86ISD::RDFSBASE into
+//   `[fs:sym@NOS_THREAD32]` (1 instruction); taking `&x` emits `rdfsbase` +
+//   `lea [reg + sym@NOS_THREAD32]` (zero memory loads).
+// - Library/PIC TLS: GSBASE points directly to the per-thread `void *tls_blocks[]`
+//   table (zero calls, zero TLSDESC, single segmented table load):
+//     mov rcx, [rip + __nos_thread_index@NOS_THREAD_INDEX]
+//     mov rax, [gs:rcx*8]
+//     [rax + sym@NOS_THREAD32]
 static SDValue LowerToNOSTLSModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
                                   const EVT PtrVT, TLSModel::Model Model) {
   SDLoc dl(GA);
   SDValue Chain = DAG.getEntryNode();
-  Value *FsPtr = Constant::getNullValue(
-      PointerType::get(*DAG.getContext(), X86AS::FS));
 
   SDValue TlsBase;
   if (Model == TLSModel::LocalExec) {
-    TlsBase = DAG.getLoad(PtrVT, dl, Chain, DAG.getIntPtrConstant(0, dl),
-                          MachinePointerInfo(FsPtr));
+    TlsBase = DAG.getNode(X86ISD::RDFSBASE, dl, PtrVT);
   } else {
     // Load 64-bit image thread_index from the BOUND slot.
     SDValue IdxSym = DAG.getTargetExternalSymbol("__nos_thread_index", PtrVT,
@@ -20043,16 +20044,13 @@ static SDValue LowerToNOSTLSModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
         PtrVT, dl, Chain, IdxAddr,
         MachinePointerInfo::getGOT(DAG.getMachineFunction()));
 
-    // Load per-thread TLS pointer table base from [fs:8].
-    SDValue TableBase = DAG.getLoad(PtrVT, dl, Chain,
-                                    DAG.getIntPtrConstant(8, dl),
-                                    MachinePointerInfo(FsPtr, 8));
-
-    // Load this image's TLS block base: [TableBase + Idx * 8].
+    // Load this image's TLS block base directly from [gs:Idx * 8].
     SDValue ScaledIdx =
         DAG.getNode(ISD::SHL, dl, PtrVT, Idx, DAG.getConstant(3, dl, MVT::i8));
-    SDValue SlotPtr = DAG.getNode(ISD::ADD, dl, PtrVT, TableBase, ScaledIdx);
-    TlsBase = DAG.getLoad(PtrVT, dl, Chain, SlotPtr, MachinePointerInfo());
+    Value *GsPtr = Constant::getNullValue(
+        PointerType::get(*DAG.getContext(), X86AS::GS));
+    TlsBase = DAG.getLoad(PtrVT, dl, Chain, ScaledIdx,
+                          MachinePointerInfo(GsPtr));
   }
 
   SDValue TGA = DAG.getTargetGlobalAddress(GA->getGlobal(), dl,
@@ -27998,7 +27996,9 @@ SDValue X86TargetLowering::LowerINTRINSIC_WO_CHAIN(SDValue Op,
                        Op.getOperand(1), ShAmt);
   }
   case Intrinsic::thread_pointer: {
-    if (Subtarget.isTargetELF() || Subtarget.isTargetNOS()) {
+    if (Subtarget.isTargetNOS())
+      return DAG.getNode(X86ISD::RDFSBASE, SDLoc(Op), Op.getValueType());
+    if (Subtarget.isTargetELF()) {
       SDLoc dl(Op);
       EVT PtrVT = Op.getValueType();
       // Get the Thread Pointer, which is %gs:0 (32-bit) or %fs:0 (64-bit).
@@ -46199,6 +46199,7 @@ bool X86TargetLowering::isGuaranteedNotToBeUndefOrPoisonForTargetNode(
 
   switch (Op.getOpcode()) {
   case X86ISD::GlobalBaseReg:
+  case X86ISD::RDFSBASE:
   case X86ISD::Wrapper:
   case X86ISD::WrapperRIP:
   // SETCC/SETCC_CARRY always produces a well-defined result based on

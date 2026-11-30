@@ -6676,6 +6676,15 @@ def segs__read__ : Joined<["-"], "segs_read_">;
 def shared_libgcc : Flag<["-"], "shared-libgcc">;
 def shared : Flag<["-", "--"], "shared">, Group<Link_Group>,
   Visibility<[ClangOption, FlangOption]>;
+def nocturne_kind_EQ : Joined<["--"], "kind=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne .NOS output kind (program, library, driver, kernel, object, uefi)">;
+def nocturne_name_EQ : Joined<["--"], "name=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne .NOS image name">;
+def nocturne_entry_EQ : Joined<["--"], "entry=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne .NOS entry point symbol name">;
 def single__module : Flag<["-"], "single_module">;
 def specs_EQ : Joined<["-", "--"], "specs=">, Group<Link_Group>;
 def specs : Separate<["-", "--"], "specs">, Flags<[Unsupported]>;

@@ -1155,7 +1155,7 @@ public:
   /// .NOS のイメージは名前を横取りしないので、vtable の定義をリンクした
   /// イメージは、それぞれ自分のコピーを使う。キー関数の無いクラスの vtable は
   /// 使うイメージごとにコピーがあり、キー関数のあるクラスの vtable も、その
-  /// 定義を含む静的なアーカイブを二つのイメージに結べば二つになる。だから
+  /// 定義を含む .NOBJ を二つのイメージに結べば二つになる。だから
   /// 内部リンケージでない vtable の番地はプロセスで一つにならない。
   VTableUniquenessKind getVTableUniqueness() const override {
     return VTableUniquenessKind::NeverUnique;

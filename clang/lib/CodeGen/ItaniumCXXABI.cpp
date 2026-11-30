@@ -2959,10 +2959,16 @@ static void emitGlobalDtorWithCXAAtExit(CodeGenFunction &CGF,
          "unexpected call to emitGlobalDtorWithCXAAtExit");
   assert((TLS || CGF.getTypes().getCodeGenOpts().CXAAtExit) &&
          "__cxa_atexit is disabled");
-  const char *Name = "__cxa_atexit";
-  if (TLS) {
-    const llvm::Triple &T = CGF.getTarget().getTriple();
-    Name = T.isOSDarwin() ?  "_tlv_atexit" : "__cxa_thread_atexit";
+  const llvm::Triple &T = CGF.getTarget().getTriple();
+  const char *Name;
+  if (T.isOSNocturne()) {
+    // docs/nos.md §3.7: Nocturne registers static and thread-local finalizers
+    // directly with core.NLIB using the image header address (HEADER64).
+    Name = TLS ? "n_thread_atexit" : "n_image_atexit";
+  } else if (TLS) {
+    Name = T.isOSDarwin() ? "_tlv_atexit" : "__cxa_thread_atexit";
+  } else {
+    Name = "__cxa_atexit";
   }
 
   // We're assuming that the destructor function is something we can
