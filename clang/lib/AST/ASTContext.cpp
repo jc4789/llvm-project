@@ -897,6 +897,8 @@ CXXABI *ASTContext::createCXXABI(const TargetInfo &T) {
     return CreateItaniumCXXABI(*this);
   case TargetCXXABI::Microsoft:
     return CreateMicrosoftCXXABI(*this);
+  case TargetCXXABI::Nocturne:
+    return CreateNocturneCXXABI(*this);
   }
   llvm_unreachable("Invalid CXXABI type!");
 }
@@ -13510,9 +13512,10 @@ VTableContextBase *ASTContext::getVTableContext() {
     auto ABI = Target->getCXXABI();
     if (ABI.isMicrosoft())
       VTContext.reset(new MicrosoftVTableContext(*this));
-    else {
+    else if (ABI.isNocturne())
+      VTContext.reset(new NocturneVTableContext(*this));
+    else
       VTContext.reset(new ItaniumVTableContext(*this));
-    }
   }
   return VTContext.get();
 }
@@ -13534,6 +13537,8 @@ MangleContext *ASTContext::createMangleContext(const TargetInfo *T) {
     return ItaniumMangleContext::create(*this, getDiagnostics());
   case TargetCXXABI::Microsoft:
     return MicrosoftMangleContext::create(*this, getDiagnostics());
+  case TargetCXXABI::Nocturne:
+    return NocturneMangleContext::create(*this, getDiagnostics());
   }
   llvm_unreachable("Unsupported ABI");
 }
@@ -13563,6 +13568,9 @@ MangleContext *ASTContext::createDeviceMangleContext(const TargetInfo &T) {
   case TargetCXXABI::Microsoft:
     return MicrosoftMangleContext::create(*this, getDiagnostics(),
                                           /*IsAux=*/true);
+  case TargetCXXABI::Nocturne:
+    return NocturneMangleContext::create(*this, getDiagnostics(),
+                                         /*IsAux=*/true);
   }
   llvm_unreachable("Unsupported ABI");
 }

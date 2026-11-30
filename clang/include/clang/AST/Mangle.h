@@ -55,7 +55,7 @@ void mangleObjCMethodName(raw_ostream &OS, bool includePrefixByte,
 /// calls to the C++ name mangler.
 class MangleContext {
 public:
-  enum ManglerKind { MK_Itanium, MK_Microsoft };
+  enum ManglerKind { MK_Itanium, MK_Microsoft, MK_Nocturne };
 
 private:
   virtual void anchor();
@@ -197,6 +197,20 @@ public:
   virtual void mangleCanonicalTypeName(QualType T, raw_ostream &,
                                        bool NormalizeIntegers = false) = 0;
 
+  virtual void mangleCXXVTT(const CXXRecordDecl *RD, raw_ostream &) {
+    llvm_unreachable("VTT mangling not supported by this C++ ABI");
+  }
+  virtual void mangleCXXCtorVTable(const CXXRecordDecl *RD, int64_t Offset,
+                                   const CXXRecordDecl *Type, raw_ostream &) {
+    llvm_unreachable("Ctor vtable mangling not supported by this C++ ABI");
+  }
+  virtual void mangleModuleInitializer(const Module *Module, raw_ostream &) {
+    llvm_unreachable("Module initializer mangling not supported by this C++ ABI");
+  }
+  virtual void mangleLambdaSig(const CXXRecordDecl *Lambda, raw_ostream &) {
+    llvm_unreachable("Lambda signature mangling not supported by this C++ ABI");
+  }
+
   /// @}
 };
 
@@ -307,6 +321,33 @@ public:
   }
 
   static MicrosoftMangleContext *
+  create(ASTContext &Context, DiagnosticsEngine &Diags, bool IsAux = false);
+};
+
+class NocturneMangleContext : public MangleContext {
+public:
+  explicit NocturneMangleContext(ASTContext &C, DiagnosticsEngine &D,
+                                 bool IsAux = false)
+      : MangleContext(C, D, MK_Nocturne, IsAux) {}
+
+  void mangleCXXVTT(const CXXRecordDecl *RD, raw_ostream &) override = 0;
+  void mangleCXXCtorVTable(const CXXRecordDecl *RD, int64_t Offset,
+                           const CXXRecordDecl *Type,
+                           raw_ostream &) override = 0;
+  void mangleModuleInitializer(const Module *Module,
+                               raw_ostream &) override = 0;
+  void mangleLambdaSig(const CXXRecordDecl *Lambda, raw_ostream &) override = 0;
+
+  virtual void mangleCXXRTTIBaseArray(const CXXRecordDecl *RD,
+                                      raw_ostream &) = 0;
+  virtual void mangleThreadLocalInit(const VarDecl *D, raw_ostream &) = 0;
+  virtual void mangleThreadLocalWrapper(const VarDecl *D, raw_ostream &) = 0;
+
+  static bool classof(const MangleContext *C) {
+    return C->getKind() == MK_Nocturne;
+  }
+
+  static NocturneMangleContext *
   create(ASTContext &Context, DiagnosticsEngine &Diags, bool IsAux = false);
 };
 

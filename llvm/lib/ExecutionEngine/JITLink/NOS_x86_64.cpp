@@ -149,6 +149,9 @@ private:
             Kind = x86_64::PCRel32;
           break;
         }
+        case NOS_RELOC_RELATIVE64:
+          Kind = x86_64::Delta64;
+          break;
         case NOS_RELOC_IMAGE64:
           (void)getOrCreateImageHeaderSymbol();
           Kind = nos_x86_64::Image64;

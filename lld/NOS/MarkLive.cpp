@@ -167,7 +167,9 @@ void markLive() {
 
       if (r.kind == NOS_RELOC_IMPORT_RELATIVE32)
         sym->needsImportSlot = true;
-      else if (r.kind == NOS_RELOC_RELATIVE32 || r.kind == NOS_RELOC_IMAGE64) {
+      else if (r.kind == NOS_RELOC_RELATIVE32 ||
+               r.kind == NOS_RELOC_RELATIVE64 ||
+               r.kind == NOS_RELOC_IMAGE64) {
         if (!sym->isDefined())
           sym->needsJmpStub = true;
       }

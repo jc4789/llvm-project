@@ -22,6 +22,7 @@ static Error parseError(Twine Msg) {
 static uint64_t getRelocWidth(uint64_t Kind) {
   switch (Kind) {
   case NOS_RELOC_ABSOLUTE64:
+  case NOS_RELOC_RELATIVE64:
   case NOS_RELOC_IMAGE64:
   case NOS_RELOC_HEADER64:
   case NOS_RELOC_THREAD64:

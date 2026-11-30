@@ -1,52 +1,67 @@
 # Get sources
-set(LIBCXXABI_SOURCES
-  # C++ABI files
-  cxa_aux_runtime.cpp
-  cxa_default_handlers.cpp
-  cxa_demangle.cpp
-  cxa_exception_storage.cpp
-  cxa_guard.cpp
-  cxa_handlers.cpp
-  cxa_vector.cpp
-  cxa_virtual.cpp
-  # C++ STL files
-  stdlib_exception.cpp
-  stdlib_stdexcept.cpp
-  stdlib_typeinfo.cpp
-  # Internal files
-  abort_message.cpp
-  fallback_malloc.cpp
-  private_typeinfo.cpp
-)
-
-if (LIBCXXABI_ENABLE_NEW_DELETE_DEFINITIONS)
-  list(APPEND LIBCXXABI_SOURCES
-    stdlib_new_delete.cpp
+if (NOCTURNE OR "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
+  # Nocturne native 64-bit C++ ABI runtime (docs/nocturne-cxx-abi.md):
+  # Zero Itanium cxa_* / private_typeinfo / fallback_malloc files.
+  # n_image_atexit and n_thread_atexit live in core.NLIB.
+  set(LIBCXXABI_SOURCES
+    # Native Nocturne C++ ABI runtime
+    nocturne_cxx_abi.cpp
+    # C++ STL files
+    stdlib_exception.cpp
+    stdlib_stdexcept.cpp
   )
-endif()
 
-if (LIBCXXABI_ENABLE_EXCEPTIONS)
-  list(APPEND LIBCXXABI_SOURCES
-    cxa_exception.cpp
+  set(LIBCXXABI_HEADERS
+    ../include/nocturne_cxx_abi.h
   )
 else()
-  list(APPEND LIBCXXABI_SOURCES
-    cxa_noexception.cpp
+  set(LIBCXXABI_SOURCES
+    # C++ABI files
+    cxa_aux_runtime.cpp
+    cxa_default_handlers.cpp
+    cxa_demangle.cpp
+    cxa_exception_storage.cpp
+    cxa_guard.cpp
+    cxa_handlers.cpp
+    cxa_vector.cpp
+    cxa_virtual.cpp
+    # C++ STL files
+    stdlib_exception.cpp
+    stdlib_stdexcept.cpp
+    stdlib_typeinfo.cpp
+    # Internal files
+    abort_message.cpp
+    fallback_malloc.cpp
+    private_typeinfo.cpp
+  )
+
+  if (LIBCXXABI_ENABLE_NEW_DELETE_DEFINITIONS)
+    list(APPEND LIBCXXABI_SOURCES
+      stdlib_new_delete.cpp
+    )
+  endif()
+
+  if (LIBCXXABI_ENABLE_EXCEPTIONS)
+    list(APPEND LIBCXXABI_SOURCES
+      cxa_exception.cpp
+    )
+  else()
+    list(APPEND LIBCXXABI_SOURCES
+      cxa_noexception.cpp
+    )
+  endif()
+
+  if (LIBCXXABI_ENABLE_THREADS AND (UNIX OR FUCHSIA) AND NOT (APPLE OR CYGWIN)
+      AND NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX"))
+    list(APPEND LIBCXXABI_SOURCES
+      cxa_thread_atexit.cpp
+    )
+  endif()
+
+  set(LIBCXXABI_HEADERS
+    ../include/cxxabi.h
   )
 endif()
-
-# Nocturne では、__cxa_thread_atexit は中核のライブラリー（core.NLIB）が、
-# プロセスとスレッドの終わりの処理と一緒に持つ。libc++abi は持たない。
-if (LIBCXXABI_ENABLE_THREADS AND (UNIX OR FUCHSIA) AND NOT (APPLE OR CYGWIN)
-    AND NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX"))
-  list(APPEND LIBCXXABI_SOURCES
-    cxa_thread_atexit.cpp
-  )
-endif()
-
-set(LIBCXXABI_HEADERS
-  ../include/cxxabi.h
-)
 
 # Add all the headers to the project for IDEs.
 if (MSVC_IDE OR XCODE)

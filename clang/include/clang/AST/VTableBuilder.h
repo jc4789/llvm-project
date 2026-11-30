@@ -312,6 +312,7 @@ public:
   typedef SmallVector<ThunkInfo, 1> ThunkInfoVectorTy;
 
   bool isMicrosoft() const { return IsMicrosoftABI; }
+  bool isNocturne() const { return IsNocturneABI; }
 
   virtual ~VTableContextBase() {}
 
@@ -325,7 +326,8 @@ protected:
   /// offset offsets, thunks etc) for the given record decl.
   virtual void computeVTableRelatedInformation(const CXXRecordDecl *RD) = 0;
 
-  VTableContextBase(bool MS) : IsMicrosoftABI(MS) {}
+  VTableContextBase(bool MS, bool Nocturne = false)
+      : IsMicrosoftABI(MS), IsNocturneABI(Nocturne) {}
 
 public:
   virtual const ThunkInfoVectorTy *getThunkInfo(GlobalDecl GD) {
@@ -344,6 +346,7 @@ public:
   }
 
   bool IsMicrosoftABI;
+  bool IsNocturneABI;
 
   /// Determine whether this function should be assigned a vtable slot.
   static bool hasVtableSlot(const CXXMethodDecl *MD);
@@ -434,7 +437,55 @@ public:
   }
 
   static bool classof(const VTableContextBase *VT) {
-    return !VT->isMicrosoft();
+    return !VT->isMicrosoft() && !VT->isNocturne();
+  }
+};
+
+/// Native Nocturne C++ ABI vtable context (docs/nocturne-cxx-abi.md §3).
+/// Computes 64-bit self-relative vtable layouts, virtual base offset slots,
+/// construction vtables, and thunks directly without ItaniumVTableContext.
+class NocturneVTableContext : public VTableContextBase {
+public:
+  typedef llvm::DenseMap<const CXXMethodDecl *, const CXXMethodDecl *>
+      OriginalMethodMapTy;
+
+private:
+  ASTContext &Context;
+  llvm::DenseMap<GlobalDecl, int64_t> MethodVTableIndices;
+  llvm::DenseMap<const CXXRecordDecl *, std::unique_ptr<const VTableLayout>>
+      VTableLayouts;
+  typedef std::pair<const CXXRecordDecl *, const CXXRecordDecl *> ClassPairTy;
+  llvm::DenseMap<ClassPairTy, CharUnits> VirtualBaseClassOffsetOffsets;
+  OriginalMethodMapTy OriginalMethodMap;
+
+  void computeVTableRelatedInformation(const CXXRecordDecl *RD) override;
+
+public:
+  explicit NocturneVTableContext(ASTContext &Context);
+  ~NocturneVTableContext() override;
+
+  const VTableLayout &getVTableLayout(const CXXRecordDecl *RD) {
+    computeVTableRelatedInformation(RD);
+    assert(VTableLayouts.count(RD) && "No Nocturne vtable layout for record!");
+    return *VTableLayouts[RD];
+  }
+
+  std::unique_ptr<VTableLayout> createConstructionVTableLayout(
+      const CXXRecordDecl *MostDerivedClass, CharUnits MostDerivedClassOffset,
+      bool MostDerivedClassIsVirtual, const CXXRecordDecl *LayoutClass);
+
+  uint64_t getMethodVTableIndex(GlobalDecl GD);
+  CharUnits getVirtualBaseOffsetOffset(const CXXRecordDecl *RD,
+                                       const CXXRecordDecl *VBase);
+  GlobalDecl findOriginalMethod(GlobalDecl GD);
+  const CXXMethodDecl *findOriginalMethodInMap(const CXXMethodDecl *MD) const;
+
+  void setOriginalMethod(const CXXMethodDecl *Key, const CXXMethodDecl *Val) {
+    OriginalMethodMap[Key] = Val;
+  }
+
+  static bool classof(const VTableContextBase *VT) {
+    return VT->isNocturne();
   }
 };
 

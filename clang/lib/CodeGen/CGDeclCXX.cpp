@@ -736,8 +736,7 @@ void CodeGenModule::EmitCXXModuleInitFunc(Module *Primary) {
     SmallString<256> FnName;
     {
       llvm::raw_svector_ostream Out(FnName);
-      cast<ItaniumMangleContext>(getCXXABI().getMangleContext())
-          .mangleModuleInitializer(M, Out);
+      getCXXABI().getMangleContext().mangleModuleInitializer(M, Out);
     }
     assert(!GetGlobalValue(FnName.str()) &&
            "We should only have one use of the initializer call");
@@ -778,8 +777,7 @@ void CodeGenModule::EmitCXXModuleInitFunc(Module *Primary) {
   {
     SmallString<256> InitFnName;
     llvm::raw_svector_ostream Out(InitFnName);
-    cast<ItaniumMangleContext>(getCXXABI().getMangleContext())
-        .mangleModuleInitializer(Primary, Out);
+    getCXXABI().getMangleContext().mangleModuleInitializer(Primary, Out);
     Fn = CreateGlobalInitOrCleanUpFunction(
         FTy, llvm::Twine(InitFnName), FI, SourceLocation(), false,
         llvm::GlobalVariable::ExternalLinkage);
@@ -878,8 +876,7 @@ CodeGenModule::EmitCXXGlobalInitFunc() {
       SmallString<256> FnName;
       {
         llvm::raw_svector_ostream Out(FnName);
-        cast<ItaniumMangleContext>(getCXXABI().getMangleContext())
-            .mangleModuleInitializer(M, Out);
+        getCXXABI().getMangleContext().mangleModuleInitializer(M, Out);
       }
       assert(!GetGlobalValue(FnName.str()) &&
              "We should only have one use of the initializer call");
@@ -948,8 +945,8 @@ CodeGenModule::EmitCXXGlobalInitFunc() {
       !getContext().getCurrentNamedModule()->isModuleImplementation()) {
     SmallString<256> InitFnName;
     llvm::raw_svector_ostream Out(InitFnName);
-    cast<ItaniumMangleContext>(getCXXABI().getMangleContext())
-        .mangleModuleInitializer(getContext().getCurrentNamedModule(), Out);
+    getCXXABI().getMangleContext().mangleModuleInitializer(
+        getContext().getCurrentNamedModule(), Out);
     Fn = CreateGlobalInitOrCleanUpFunction(
         FTy, llvm::Twine(InitFnName), FI, SourceLocation(), false,
         llvm::GlobalVariable::ExternalLinkage);

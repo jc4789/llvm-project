@@ -618,7 +618,8 @@ public:
     if (const auto *CD = dyn_cast_or_null<CXXConstructorDecl>(ND)) {
       Manglings.emplace_back(getMangledStructor(CD, Ctor_Base));
 
-      if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily())
+      if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily() ||
+          Ctx.getTargetInfo().getCXXABI().isNocturne())
         if (!CD->getParent()->isAbstract())
           Manglings.emplace_back(getMangledStructor(CD, Ctor_Complete));
 
@@ -628,7 +629,8 @@ public:
             Manglings.emplace_back(getMangledStructor(CD, Ctor_DefaultClosure));
     } else if (const auto *DD = dyn_cast_or_null<CXXDestructorDecl>(ND)) {
       Manglings.emplace_back(getMangledStructor(DD, Dtor_Base));
-      if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily()) {
+      if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily() ||
+          Ctx.getTargetInfo().getCXXABI().isNocturne()) {
         Manglings.emplace_back(getMangledStructor(DD, Dtor_Complete));
         if (DD->isVirtual())
           Manglings.emplace_back(getMangledStructor(DD, Dtor_Deleting));

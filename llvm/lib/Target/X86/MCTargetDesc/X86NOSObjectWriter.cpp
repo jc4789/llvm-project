@@ -200,6 +200,8 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
   case X86::S_None:
     if (IsPCRel && Width == 4)
       return NOS_RELOC_RELATIVE32;
+    if (IsPCRel && Width == 8)
+      return NOS_RELOC_RELATIVE64;
     if (!IsPCRel && Width == 8)
       return NOS_RELOC_ABSOLUTE64;
     reportError(Fixup.getLoc(), "unsupported relocation for .NOS");

@@ -511,9 +511,9 @@ void CodeGenFunction::generateThunk(llvm::Function *Fn,
 
 static bool shouldEmitVTableThunk(CodeGenModule &CGM, const CXXMethodDecl *MD,
                                   bool IsUnprototyped, bool ForVTable) {
-  // Always emit thunks in the MS C++ ABI. We cannot rely on other TUs to
-  // provide thunks for us.
-  if (CGM.getTarget().getCXXABI().isMicrosoft())
+  // Always emit thunks in the MS and Nocturne C++ ABIs (no key functions).
+  if (CGM.getTarget().getCXXABI().isMicrosoft() ||
+      CGM.getTarget().getCXXABI().isNocturne())
     return true;
 
   // In the Itanium C++ ABI, vtable thunks are provided by TUs that provide
@@ -732,6 +732,8 @@ void CodeGenVTables::addRelativeComponent(ConstantArrayBuilder &builder,
 }
 
 llvm::Type *CodeGenModule::getVTableComponentType() const {
+  if (getTarget().getCXXABI().isNocturne())
+    return Int64Ty;
   if (getLangOpts().RelativeCXXABIVTables)
     return Int32Ty;
   return GlobalsInt8PtrTy;
@@ -755,6 +757,31 @@ static void AddRelativeLayoutOffset(const CodeGenModule &CGM,
   builder.add(llvm::ConstantInt::getSigned(CGM.Int32Ty, offset.getQuantity()));
 }
 
+static void AddNocturneLayoutOffset(const CodeGenModule &CGM,
+                                    ConstantArrayBuilder &builder,
+                                    CharUnits offset) {
+  builder.add(llvm::ConstantInt::getSigned(CGM.Int64Ty, offset.getQuantity()));
+}
+
+static void addNocturneRelativeComponent(const CodeGenModule &CGM,
+                                         ConstantArrayBuilder &builder,
+                                         llvm::Constant *component,
+                                         unsigned vtableAddressPoint) {
+  // Null RTTI (when RTTI is disabled) or unused slot emits 0.
+  if (component->isNullValue())
+    return builder.add(llvm::ConstantInt::get(CGM.Int64Ty, 0));
+
+  llvm::Constant *target = component;
+  if (auto *globalVal = dyn_cast<llvm::GlobalValue>(
+          component->stripPointerCastsAndAliases())) {
+    if (auto *func = dyn_cast<llvm::Function>(globalVal))
+      target = llvm::DSOLocalEquivalent::get(func);
+  }
+
+  builder.addRelativeOffsetToPosition(CGM.Int64Ty, target,
+                                      /*position=*/vtableAddressPoint);
+}
+
 void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
                                         const VTableLayout &layout,
                                         unsigned componentIndex,
@@ -764,9 +791,12 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
                                         bool vtableHasLocalLinkage) {
   auto &component = layout.vtable_components()[componentIndex];
 
+  bool NocturneVTables = CGM.getTarget().getCXXABI().isNocturne();
   bool RelativeCXXABIVTables = CGM.getLangOpts().RelativeCXXABIVTables;
   auto addOffsetConstant =
-      RelativeCXXABIVTables ? AddRelativeLayoutOffset : AddPointerLayoutOffset;
+      NocturneVTables ? AddNocturneLayoutOffset
+                      : (RelativeCXXABIVTables ? AddRelativeLayoutOffset
+                                               : AddPointerLayoutOffset);
 
   switch (component.getKind()) {
   case VTableComponent::CK_VCallOffset:
@@ -779,6 +809,9 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
     return addOffsetConstant(CGM, builder, component.getOffsetToTop());
 
   case VTableComponent::CK_RTTI:
+    if (NocturneVTables)
+      return addNocturneRelativeComponent(CGM, builder, rtti,
+                                          vtableAddressPoint);
     if (RelativeCXXABIVTables)
       return addRelativeComponent(builder, rtti, vtableAddressPoint,
                                   vtableHasLocalLinkage,
@@ -874,10 +907,15 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
       llvm::Type *fnTy = CGM.getTypes().GetFunctionTypeForVTable(GD);
       fnPtr = CGM.GetAddrOfFunction(GD, fnTy, /*ForVTable=*/true);
       if (CGM.getCodeGenOpts().PointerAuth.CXXVirtualFunctionPointers)
-        GD = getItaniumVTableContext().findOriginalMethod(GD);
+        GD = NocturneVTables
+                 ? getNocturneVTableContext().findOriginalMethod(GD)
+                 : getItaniumVTableContext().findOriginalMethod(GD);
     }
 
-    if (RelativeCXXABIVTables) {
+    if (NocturneVTables) {
+      return addNocturneRelativeComponent(CGM, builder, fnPtr,
+                                          vtableAddressPoint);
+    } else if (RelativeCXXABIVTables) {
       return addRelativeComponent(
           builder, fnPtr, vtableAddressPoint, vtableHasLocalLinkage,
           component.getKind() == VTableComponent::CK_CompleteDtorPointer);
@@ -900,6 +938,8 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
   }
 
   case VTableComponent::CK_UnusedFunctionPointer:
+    if (NocturneVTables)
+      return builder.add(llvm::ConstantInt::get(CGM.Int64Ty, 0));
     if (RelativeCXXABIVTables)
       return builder.add(llvm::ConstantExpr::getNullValue(CGM.Int32Ty));
     else
@@ -949,9 +989,13 @@ llvm::GlobalVariable *CodeGenVTables::GenerateConstructionVTable(
   if (CGDebugInfo *DI = CGM.getModuleDebugInfo())
     DI->completeClassData(Base.getBase());
 
+  bool IsNocturne = CGM.getTarget().getCXXABI().isNocturne();
   std::unique_ptr<VTableLayout> VTLayout(
-      getItaniumVTableContext().createConstructionVTableLayout(
-          Base.getBase(), Base.getBaseOffset(), BaseIsVirtual, RD));
+      IsNocturne
+          ? getNocturneVTableContext().createConstructionVTableLayout(
+                Base.getBase(), Base.getBaseOffset(), BaseIsVirtual, RD)
+          : getItaniumVTableContext().createConstructionVTableLayout(
+                Base.getBase(), Base.getBaseOffset(), BaseIsVirtual, RD));
 
   // Add the address points.
   AddressPoints = VTLayout->getAddressPoints();
@@ -959,9 +1003,8 @@ llvm::GlobalVariable *CodeGenVTables::GenerateConstructionVTable(
   // Get the mangled construction vtable name.
   SmallString<256> OutName;
   llvm::raw_svector_ostream Out(OutName);
-  cast<ItaniumMangleContext>(CGM.getCXXABI().getMangleContext())
-      .mangleCXXCtorVTable(RD, Base.getBaseOffset().getQuantity(),
-                           Base.getBase(), Out);
+  CGM.getCXXABI().getMangleContext().mangleCXXCtorVTable(
+      RD, Base.getBaseOffset().getQuantity(), Base.getBase(), Out);
   SmallString<256> Name(OutName);
 
   bool UsingRelativeLayout = CGM.getLangOpts().RelativeCXXABIVTables;
@@ -1010,6 +1053,13 @@ llvm::GlobalVariable *CodeGenVTables::GenerateConstructionVTable(
   // GV is treated as definition and not declaration.
   assert(!VTable->isDeclaration() && "Shouldn't set properties on declaration");
   CGM.setGVProperties(VTable, RD);
+
+  if (IsNocturne) {
+    VTable->setConstant(true);
+    VTable->setDSOLocal(true);
+    if (CGM.supportsCOMDAT() && VTable->isWeakForLinker())
+      VTable->setComdat(CGM.getModule().getOrInsertComdat(VTable->getName()));
+  }
 
   CGM.EmitVTableTypeMetadata(RD, VTable, *VTLayout);
 
@@ -1113,9 +1163,11 @@ CodeGenModule::getVTableLinkage(const CXXRecordDecl *RD) {
   if (!RD->isExternallyVisible())
     return llvm::GlobalVariable::InternalLinkage;
   
-  // In windows, the linkage of vtable is not related to modules.
+  // In Windows and Nocturne, vtables are always repeatable per-image rather
+  // than tied to a single module unit.
   bool IsInNamedModule = !getTarget().getCXXABI().isMicrosoft() &&
-        RD->isInNamedModule();
+                         !getTarget().getCXXABI().isNocturne() &&
+                         RD->isInNamedModule();
   // If the CXXRecordDecl is not in a module unit, we need to get
   // its key function. We're at the end of the translation unit, so the current
   // key function is fully correct.
@@ -1195,9 +1247,10 @@ CodeGenModule::getVTableLinkage(const CXXRecordDecl *RD) {
       return DiscardableODRLinkage;
 
     case TSK_ExplicitInstantiationDeclaration:
-      // Explicit instantiations in MSVC do not provide vtables, so we must emit
-      // our own.
-      if (getTarget().getCXXABI().isMicrosoft())
+      // Explicit instantiations in MSVC and Nocturne do not provide external
+      // vtables, so emit repeatable linkonce_odr vtables in each image.
+      if (getTarget().getCXXABI().isMicrosoft() ||
+          getTarget().getCXXABI().isNocturne())
         return DiscardableODRLinkage;
       return shouldEmitAvailableExternallyVTable(*this, RD)
                  ? llvm::GlobalVariable::AvailableExternallyLinkage
@@ -1258,9 +1311,10 @@ CodeGenVTables::GenerateClassData(const CXXRecordDecl *RD) {
 bool CodeGenVTables::isVTableExternal(const CXXRecordDecl *RD) {
   assert(RD->isDynamicClass() && "Non-dynamic classes have no VTable.");
 
-  // We always synthesize vtables if they are needed in the MS ABI. MSVC doesn't
-  // emit them even if there is an explicit template instantiation.
-  if (CGM.getTarget().getCXXABI().isMicrosoft())
+  // We always synthesize vtables if they are needed in the MS and Nocturne ABIs
+  // (no key functions; repeatable per-image CONSTANT vtables on Nocturne).
+  if (CGM.getTarget().getCXXABI().isMicrosoft() ||
+      CGM.getTarget().getCXXABI().isNocturne())
     return false;
 
   // If we have an explicit instantiation declaration (and not a

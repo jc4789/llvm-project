@@ -421,6 +421,7 @@ enum nos_reloc_kind {
     NOS_RELOC_THREAD64               = 6, /* 相手のスレッドごとのデータ内位置（64 bit） */
     NOS_RELOC_IMPORT_RELATIVE32      = 7, /* 相手のインポート語の番地 - (場所 + 4) */
     NOS_RELOC_THREAD_INDEX_RELATIVE32 = 8, /* 自イメージの thread_index 語の番地 - (場所 + 4)（symbol == NOS_NO_INDEX） */
+    NOS_RELOC_RELATIVE64             = 9, /* 相手の番地 - 場所（64 bit 符号付き自己相対オフセット） */
 };
 
 struct nos_relocation {

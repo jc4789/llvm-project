@@ -53,6 +53,10 @@ static bool isItaniumEncoding(std::string_view S) {
   return Pos > 0 && Pos <= 4 && S[Pos] == 'Z';
 }
 
+static bool isNocturneEncoding(std::string_view S) {
+  return starts_with(S, "_N");
+}
+
 static bool isRustEncoding(std::string_view S) { return starts_with(S, "_R"); }
 
 static bool isDLangEncoding(std::string_view S) { return starts_with(S, "_D"); }
@@ -68,7 +72,9 @@ bool llvm::nonMicrosoftDemangle(std::string_view MangledName,
     Result = ".";
   }
 
-  if (isItaniumEncoding(MangledName))
+  if (isNocturneEncoding(MangledName))
+    Demangled = nocturneDemangle(MangledName);
+  else if (isItaniumEncoding(MangledName))
     Demangled = itaniumDemangle(MangledName, ParseParams);
   else if (isRustEncoding(MangledName))
     Demangled = rustDemangle(MangledName);

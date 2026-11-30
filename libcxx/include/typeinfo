@@ -118,7 +118,68 @@ public:
 #      endif
 };
 
-#    else // !defined(_LIBCPP_ABI_MICROSOFT)
+#    elif defined(__nocturne__)
+
+// Nocturne native 64-bit C++ ABI (docs/nocturne-cxx-abi.md §4):
+// std::type_info has the exact 32-byte flat self-relative layout of
+// struct n_cxx_type_info with no vptr and no virtual destructor.
+class _LIBCPP_EXPORTED_FROM_ABI type_info {
+  uint64_t __kind_;
+  uint64_t __flags_;
+  int64_t __name_rel_;
+  uint64_t __name_hash_;
+
+  static _LIBCPP_CONSTEXPR uint64_t __internal_flag_ = 1ULL << 0; // N_CXX_TYPE_INTERNAL
+
+public:
+  type_info(const type_info&)            = delete;
+  type_info& operator=(const type_info&) = delete;
+  _LIBCPP_HIDE_FROM_ABI ~type_info() _NOEXCEPT = default;
+
+  [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI const char* name() const _NOEXCEPT {
+    return reinterpret_cast<const char*>(this) + __name_rel_;
+  }
+
+  [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI size_t hash_code() const _NOEXCEPT {
+    return static_cast<size_t>(__name_hash_);
+  }
+
+  _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX23 bool operator==(const type_info& __arg) const _NOEXCEPT {
+    // When evaluated in a constant expression, both type infos simply can't come
+    // from different translation units, so it is sufficient to compare their addresses.
+    if (__libcpp_is_constant_evaluated()) {
+      return this == &__arg;
+    }
+    if (this == &__arg)
+      return true;
+    if (((__flags_ | __arg.__flags_) & __internal_flag_) != 0)
+      return false;
+    if (__name_hash_ != __arg.__name_hash_)
+      return false;
+    return __builtin_strcmp(name(), __arg.name()) == 0;
+  }
+
+  [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI bool before(const type_info& __arg) const _NOEXCEPT {
+    bool __lhs_internal = (__flags_ & __internal_flag_) != 0;
+    bool __rhs_internal = (__arg.__flags_ & __internal_flag_) != 0;
+    if (__lhs_internal != __rhs_internal)
+      return __lhs_internal < __rhs_internal;
+    if (__lhs_internal)
+      return reinterpret_cast<uintptr_t>(this) < reinterpret_cast<uintptr_t>(&__arg);
+    if (__name_hash_ != __arg.__name_hash_)
+      return __name_hash_ < __arg.__name_hash_;
+    return __builtin_strcmp(name(), __arg.name()) < 0;
+  }
+
+#      if _LIBCPP_STD_VER <= 17
+  _LIBCPP_HIDE_FROM_ABI bool operator!=(const type_info& __arg) const _NOEXCEPT { return !operator==(__arg); }
+#      endif
+};
+
+static_assert(sizeof(type_info) == 32 && alignof(type_info) == 8,
+              "Nocturne std::type_info must match 32-byte struct n_cxx_type_info");
+
+#    else // !defined(_LIBCPP_ABI_MICROSOFT) && !defined(__nocturne__)
 
 // ========================================================================== //
 //                           Implementations
@@ -181,12 +242,6 @@ public:
 
 // On arm64 on Apple platforms, use the special NonUniqueARMRTTIBit implementation.
 #        elif defined(__APPLE__) && defined(__LP64__) && !defined(__x86_64__)
-#          define _LIBCPP_TYPEINFO_COMPARISON_IMPLEMENTATION 3
-
-// Nocturne：外部リンケージの型の type_info は、イメージごとに写しを持ちうる。clang は
-// その写しの名前のポインターの最上位の bit を立てる（内部リンケージの型の type_info は
-// 一つで、bit は 0）ので、NonUniqueARMRTTIBit の実装で比べる。
-#        elif defined(__nocturne__)
 #          define _LIBCPP_TYPEINFO_COMPARISON_IMPLEMENTATION 3
 
 // On all other platforms, assume the Itanium C++ ABI and use the Unique implementation.

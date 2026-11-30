@@ -109,6 +109,8 @@ static CGCXXABI *createCXXABI(CodeGenModule &CGM) {
     return CreateItaniumCXXABI(CGM);
   case TargetCXXABI::Microsoft:
     return CreateMicrosoftCXXABI(CGM);
+  case TargetCXXABI::Nocturne:
+    return CreateNocturneCXXABI(CGM);
   }
 
   llvm_unreachable("invalid C++ ABI kind");
@@ -549,8 +551,9 @@ CodeGenModule::CodeGenModule(ASTContext &C,
   // TODO: Add Microsoft here once we know the mangling required for the
   // initializers.
   CXX20ModuleInits =
-      LangOpts.CPlusPlusModules && getCXXABI().getMangleContext().getKind() ==
-                                       ItaniumMangleContext::MK_Itanium;
+      LangOpts.CPlusPlusModules &&
+      (getCXXABI().getMangleContext().getKind() == MangleContext::MK_Itanium ||
+       getCXXABI().getMangleContext().getKind() == MangleContext::MK_Nocturne);
 
   RuntimeCC = getTargetCodeGenInfo().getABIInfo().getRuntimeCC();
 
@@ -5773,7 +5776,8 @@ GetRuntimeFunctionDecl(ASTContext &C, StringRef Name) {
 
   // Demangle the premangled name from getTerminateFn()
   IdentifierInfo &CXXII =
-      (Name == "_ZSt9terminatev" || Name == "?terminate@@YAXXZ")
+      (Name == "_ZSt9terminatev" || Name == "?terminate@@YAXXZ" ||
+       Name == "n_cxx_terminate")
           ? C.Idents.get("terminate")
           : C.Idents.get(Name);
 

@@ -107,7 +107,8 @@ void NOSObjectWriter::recordRelocation(const MCFragment &F,
   bool IsPCRel = Fixup.isPCRel();
   int64_t Addend = Target.getConstant();
 
-  if (const MCSymbol *SubSym = Target.getSubSym()) {
+  const MCSymbol *SubSym = Target.getSubSym();
+  if (SubSym) {
     if (IsPCRel) {
       Asm->reportError(Fixup.getLoc(),
                        "cannot subtract a symbol in a PC-relative fixup");
@@ -118,24 +119,26 @@ void NOSObjectWriter::recordRelocation(const MCFragment &F,
                        "cannot represent symbol subtraction across .NOS chunks");
       return;
     }
-    // Convert (Add - Sub + C) at FixupOffset into NOS_RELOC_RELATIVE32:
-    // linker writes (Add + Addend - (FixupOffset + 4)), so:
-    //   Addend = C + FixupOffset - Off(Sub) + 4.
     IsPCRel = true;
-    Addend += static_cast<int64_t>(FixupOffset) -
-              static_cast<int64_t>(Asm->getSymbolOffset(*SubSym)) + 4;
-  } else if (Fixup.isPCRel()) {
-    // X86AsmBackend::evaluateFixup subtracts 4 for 32-bit PC-relative fixups
-    // (ELF's S + A - P convention). .NOS RELATIVE32 / IMPORT_RELATIVE32 /
-    // THREAD_INDEX_RELATIVE32 are defined as Target + Addend - (Offset + 4),
-    // so restore +4 here (so `call foo` has addend 0 and `cmp [rip+x], imm8`
-    // has addend -1).
-    Addend += 4;
   }
 
   uint64_t Kind = TargetObjectWriter->getRelocKind(Fixup, Target, IsPCRel);
   if (!Kind)
     return;
+
+  if (SubSym) {
+    // Convert (Add - Sub + C) at FixupOffset into RELATIVE64 (S + A - P) or
+    // RELATIVE32 (S + A - (P + 4)).
+    Addend += static_cast<int64_t>(FixupOffset) -
+              static_cast<int64_t>(Asm->getSymbolOffset(*SubSym));
+    if (Kind != NOS_RELOC_RELATIVE64)
+      Addend += 4;
+  } else if (Fixup.isPCRel() && Kind != NOS_RELOC_RELATIVE64) {
+    // X86AsmBackend::evaluateFixup subtracts 4 for 32-bit PC-relative fixups.
+    // .NOS RELATIVE32 / IMPORT_RELATIVE32 / THREAD_INDEX_RELATIVE32 are defined
+    // as Target + Addend - (Offset + 4), so restore +4 here.
+    Addend += 4;
+  }
 
   const MCSymbolNOS *Sym = nullptr;
   if (Kind != NOS_RELOC_HEADER64 &&

@@ -103,6 +103,9 @@ add_clang_library(clangAST
   MicrosoftCXXABI.cpp
   MicrosoftMangle.cpp
   NestedNameSpecifier.cpp
+  NocturneCXXABI.cpp
+  NocturneMangle.cpp
+  NocturneVTableBuilder.cpp
   NSAPI.cpp
   ODRDiagsEmitter.cpp
   ODRHash.cpp

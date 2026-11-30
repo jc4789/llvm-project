@@ -33,10 +33,16 @@ inline void __throw_bad_alloc_shim() { std::__throw_bad_alloc(); }
 // ほかの所の確保は、定義の無い公開の名前への参照のままで、リンカーが自分の
 // 提供者へのインポート（NOS_IMPORT_OWN）にする。内部の名前と公開の名前の対応は、
 // Nocturne の木の ports/llvm/cxx.exports にある。
+// Nocturne rejects [[gnu::weak]] / __attribute__((weak)); replacement is handled
+// via NOS_EXPORT_REPLACEABLE, so emit strong definitions for the internal names.
+#    undef OVERRIDABLE_FUNCTION
+#    define OVERRIDABLE_FUNCTION
+#    define _LIBCPP_NEW_DELETE_WEAK
 #    define _LIBCPP_NEW_DELETE_NAME(standard, internal) internal
 #    define _LIBCPP_NEW_DELETE_BEGIN _Pragma("GCC visibility push(default)") extern "C" {
 #    define _LIBCPP_NEW_DELETE_END } _Pragma("GCC visibility pop")
 #  else
+#    define _LIBCPP_NEW_DELETE_WEAK [[gnu::weak]]
 #    define _LIBCPP_NEW_DELETE_NAME(standard, internal) standard
 #    define _LIBCPP_NEW_DELETE_BEGIN
 #    define _LIBCPP_NEW_DELETE_END
@@ -72,7 +78,7 @@ OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_
   return p;
 }
 
-[[gnu::weak]] void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_new_nothrow)(size_t size, const std::nothrow_t&) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_new_nothrow)(size_t size, const std::nothrow_t&) noexcept {
 #  if !_LIBCPP_HAS_EXCEPTIONS
 #    if _LIBCPP_CAN_DETECT_OVERRIDDEN_FUNCTION
   _LIBCPP_ASSERT_SHIM(
@@ -98,7 +104,7 @@ OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_
 
 OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cxx_new_array)(size_t size) _THROW_BAD_ALLOC { return ::operator new(size); }
 
-[[gnu::weak]] void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cxx_new_array_nothrow)(size_t size, const std::nothrow_t&) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cxx_new_array_nothrow)(size_t size, const std::nothrow_t&) noexcept {
 #  if !_LIBCPP_HAS_EXCEPTIONS
 #    if _LIBCPP_CAN_DETECT_OVERRIDDEN_FUNCTION
   _LIBCPP_ASSERT_SHIM(
@@ -122,17 +128,17 @@ OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cx
 #  endif
 }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete)(void* ptr) noexcept { std::free(ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete)(void* ptr) noexcept { std::free(ptr); }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_nothrow)(void* ptr, const std::nothrow_t&) noexcept { ::operator delete(ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_nothrow)(void* ptr, const std::nothrow_t&) noexcept { ::operator delete(ptr); }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_sized)(void* ptr, size_t) noexcept { ::operator delete(ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_sized)(void* ptr, size_t) noexcept { ::operator delete(ptr); }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array)(void* ptr) noexcept { ::operator delete(ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array)(void* ptr) noexcept { ::operator delete(ptr); }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_nothrow)(void* ptr, const std::nothrow_t&) noexcept { ::operator delete[](ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_nothrow)(void* ptr, const std::nothrow_t&) noexcept { ::operator delete[](ptr); }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_sized)(void* ptr, size_t) noexcept { ::operator delete[](ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_sized)(void* ptr, size_t) noexcept { ::operator delete[](ptr); }
 
 #  if _LIBCPP_HAS_LIBRARY_ALIGNED_ALLOCATION
 
@@ -163,7 +169,7 @@ OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_
   return p;
 }
 
-[[gnu::weak]] void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_new_aligned_nothrow)(size_t size, std::align_val_t alignment, const std::nothrow_t&) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void* _LIBCPP_NEW_DELETE_NAME(operator new, __nocturne_cxx_new_aligned_nothrow)(size_t size, std::align_val_t alignment, const std::nothrow_t&) noexcept {
 #    if !_LIBCPP_HAS_EXCEPTIONS
 #      if _LIBCPP_CAN_DETECT_OVERRIDDEN_FUNCTION
   _LIBCPP_ASSERT_SHIM(
@@ -191,7 +197,7 @@ OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cx
   return ::operator new(size, alignment);
 }
 
-[[gnu::weak]] void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cxx_new_array_aligned_nothrow)(size_t size, std::align_val_t alignment, const std::nothrow_t&) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cxx_new_array_aligned_nothrow)(size_t size, std::align_val_t alignment, const std::nothrow_t&) noexcept {
 #    if !_LIBCPP_HAS_EXCEPTIONS
 #      if _LIBCPP_CAN_DETECT_OVERRIDDEN_FUNCTION
   _LIBCPP_ASSERT_SHIM(
@@ -215,25 +221,25 @@ OVERRIDABLE_FUNCTION void* _LIBCPP_NEW_DELETE_NAME(operator new[], __nocturne_cx
 #    endif
 }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_aligned)(void* ptr, std::align_val_t) noexcept { std::__libcpp_aligned_free(ptr); }
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_aligned)(void* ptr, std::align_val_t) noexcept { std::__libcpp_aligned_free(ptr); }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_aligned_nothrow)(void* ptr, std::align_val_t alignment, const std::nothrow_t&) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_aligned_nothrow)(void* ptr, std::align_val_t alignment, const std::nothrow_t&) noexcept {
   ::operator delete(ptr, alignment);
 }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_sized_aligned)(void* ptr, size_t, std::align_val_t alignment) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete, __nocturne_cxx_delete_sized_aligned)(void* ptr, size_t, std::align_val_t alignment) noexcept {
   ::operator delete(ptr, alignment);
 }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_aligned)(void* ptr, std::align_val_t alignment) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_aligned)(void* ptr, std::align_val_t alignment) noexcept {
   ::operator delete(ptr, alignment);
 }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_aligned_nothrow)(void* ptr, std::align_val_t alignment, const std::nothrow_t&) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_aligned_nothrow)(void* ptr, std::align_val_t alignment, const std::nothrow_t&) noexcept {
   ::operator delete[](ptr, alignment);
 }
 
-[[gnu::weak]] void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_sized_aligned)(void* ptr, size_t, std::align_val_t alignment) noexcept {
+_LIBCPP_NEW_DELETE_WEAK void _LIBCPP_NEW_DELETE_NAME(operator delete[], __nocturne_cxx_delete_array_sized_aligned)(void* ptr, size_t, std::align_val_t alignment) noexcept {
   ::operator delete[](ptr, alignment);
 }
 

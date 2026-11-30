@@ -9,10 +9,13 @@
 
 #include <exception>
 
-#include <cxxabi.h>
-
-#ifndef _LIBCPPABI_VERSION
-#  error this header can only be used with libc++abi
+#if defined(__nocturne__)
+#  include <nocturne_cxx_abi.h>
+#else
+#  include <cxxabi.h>
+#  ifndef _LIBCPPABI_VERSION
+#    error this header can only be used with libc++abi
+#  endif
 #endif
 
 namespace std {
@@ -20,7 +23,9 @@ namespace std {
 bool uncaught_exception() noexcept { return uncaught_exceptions() > 0; }
 
 int uncaught_exceptions() noexcept {
-#if _LIBCPPABI_VERSION > 1001
+#if defined(__nocturne__)
+  return static_cast<int>(::n_cxx_uncaught_exceptions());
+#elif _LIBCPPABI_VERSION > 1001
   return abi::__cxa_uncaught_exceptions();
 #else
   return abi::__cxa_uncaught_exception() ? 1 : 0;

@@ -24,6 +24,10 @@
 #define MICROSOFT_CXXABI(Name, Str) CXXABI(Name, Str)
 #endif
 
+#ifndef NOCTURNE_CXXABI
+#define NOCTURNE_CXXABI(Name, Str) CXXABI(Name, Str)
+#endif
+
 /// The generic Itanium ABI is the standard ABI of most open-source
 /// and Unix-like platforms.  It is the primary ABI targeted by
 /// many compilers, including Clang and GCC.
@@ -122,6 +126,12 @@ ITANIUM_CXXABI(XL, "xl")
 /// Only scattered and incomplete official documentation exists.
 MICROSOFT_CXXABI(Microsoft, "microsoft")
 
+/// The Nocturne native C++ ABI (docs/nocturne-cxx-abi.md): 100% native 64-bit
+/// ABI with _N mangling, 64-bit self-relative vtables and flat RTTI, 3-word
+/// member function pointers, 64-bit atomic guards, and n_cxx_* runtime hooks.
+NOCTURNE_CXXABI(Nocturne, "nocturne")
+
 #undef CXXABI
 #undef ITANIUM_CXXABI
 #undef MICROSOFT_CXXABI
+#undef NOCTURNE_CXXABI

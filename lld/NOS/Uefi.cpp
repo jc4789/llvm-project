@@ -498,6 +498,19 @@ void writeUefiImage() {
           write32le(loc, static_cast<uint32_t>(static_cast<int32_t>(val)));
           break;
         }
+        case NOS_RELOC_RELATIVE64: {
+          uint64_t targetRva = 0;
+          StringRef name;
+          if (!resolveTargetRva(obj, r.symbol, targetRva, name)) {
+            error(obj->path + ": unresolved UEFI RELATIVE64 target '" + name +
+                  "'");
+            continue;
+          }
+          int64_t val = static_cast<int64_t>(targetRva) + addend -
+                        static_cast<int64_t>(siteRva);
+          write64le(loc, static_cast<uint64_t>(val));
+          break;
+        }
         default:
           error(obj->path + ": relocation kind " + Twine(r.kind) +
                 " is not supported in --kind=uefi");

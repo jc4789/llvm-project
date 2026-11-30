@@ -2467,6 +2467,9 @@ llvm::DISubprogram *CGDebugInfo::CreateCXXMemberFunction(
       // since a single destructor has two entries in the vtable.
       if (!isa<CXXDestructorDecl>(Method))
         VIndex = CGM.getItaniumVTableContext().getMethodVTableIndex(Method);
+    } else if (CGM.getTarget().getCXXABI().isNocturne()) {
+      if (!isa<CXXDestructorDecl>(Method))
+        VIndex = CGM.getNocturneVTableContext().getMethodVTableIndex(Method);
     } else {
       // Emit MS ABI vftable information.  There is only one entry for the
       // deleting dtor.
@@ -2624,6 +2627,10 @@ void CGDebugInfo::CollectCXXBasesAux(
         // virtual base offset offset is -ve. The code generator emits dwarf
         // expression where it expects +ve number.
         BaseOffset = 0 - CGM.getItaniumVTableContext()
+                             .getVirtualBaseOffsetOffset(RD, Base)
+                             .getQuantity();
+      } else if (CGM.getTarget().getCXXABI().isNocturne()) {
+        BaseOffset = 0 - CGM.getNocturneVTableContext()
                              .getVirtualBaseOffsetOffset(RD, Base)
                              .getQuantity();
       } else {
@@ -2911,7 +2918,8 @@ StringRef CGDebugInfo::getVTableName(const CXXRecordDecl *RD) {
 // existing information in the DWARF. The type is assumed to be 'void *'.
 void CGDebugInfo::emitVTableSymbol(llvm::GlobalVariable *VTable,
                                    const CXXRecordDecl *RD) {
-  if (!CGM.getTarget().getCXXABI().isItaniumFamily())
+  if (!CGM.getTarget().getCXXABI().isItaniumFamily() &&
+      !CGM.getTarget().getCXXABI().isNocturne())
     return;
   if (DebugKind <= llvm::codegenoptions::DebugLineTablesOnly)
     return;

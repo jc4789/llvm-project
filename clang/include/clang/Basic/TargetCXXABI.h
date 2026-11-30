@@ -63,12 +63,11 @@ public:
   }
   static bool isABI(StringRef Name) { return getABIMap().contains(Name); }
 
-  // Return true if this target should use the relative vtables C++ ABI by
-  // default. Nocturne の C++ の ABI は相対の vtable：vtable がリロケーションを
-  // 持たない定数になり、共有ライブラリーの vtable のページを全プロセスで共有する
-  // （docs/records/nos-20261127/sekkei.md の 2.10）。
+  // Return true if this target should use the 32-bit Fuchsia relative vtables
+  // C++ ABI by default. (Nocturne uses its own native 64-bit self-relative
+  // vtables via TargetCXXABI::Nocturne, not Itanium/Fuchsia relative vtables.)
   static bool usesRelativeVTables(const llvm::Triple &T) {
-    return T.isOSFuchsia() || T.isOSNocturne();
+    return T.isOSFuchsia();
   }
 
   /// A bogus initialization of the platform ABI.
@@ -88,6 +87,9 @@ public:
   // enough such that not all ABIs are allowed on all platforms. For example, we
   // probably don't want to allow usage of an ARM ABI on an x86 architecture.
   static bool isSupportedCXXABI(const llvm::Triple &T, Kind Kind) {
+    if (T.isOSNocturne())
+      return Kind == Nocturne;
+
     switch (Kind) {
     case GenericARM:
       return T.isARM() || T.isAArch64();
@@ -117,6 +119,9 @@ public:
 
     case Microsoft:
       return T.isKnownWindowsMSVCEnvironment();
+
+    case Nocturne:
+      return false;
     }
     llvm_unreachable("invalid CXXABI kind");
   }
@@ -149,6 +154,20 @@ public:
     llvm_unreachable("bad ABI kind");
   }
 
+  /// Is this the native Nocturne C++ ABI?
+  bool isNocturne() const {
+    switch (getKind()) {
+#define CXXABI(Name, Str)
+#define NOCTURNE_CXXABI(Name, Str) case Name:
+#include "TargetCXXABI.def"
+      return true;
+
+    default:
+      return false;
+    }
+    llvm_unreachable("bad ABI kind");
+  }
+
   /// Are member functions differently aligned?
   ///
   /// Many Itanium-style C++ ABIs require member functions to be aligned, so
@@ -161,7 +180,9 @@ public:
   bool areMemberFunctionsAligned() const {
     switch (getKind()) {
     case WebAssembly:
-      // WebAssembly doesn't require any special alignment for member functions.
+    case Nocturne:
+      // Neither WebAssembly nor Nocturne uses LSB pointer-tagging for member
+      // function pointers.
       return false;
     case AppleARM64:
     case Fuchsia:
@@ -195,12 +216,12 @@ public:
   /// Does this ABI have different entrypoints for complete-object
   /// and base-subobject constructors?
   bool hasConstructorVariants() const {
-    return isItaniumFamily();
+    return isItaniumFamily() || isNocturne();
   }
 
   /// Does this ABI allow virtual bases to be primary base classes?
   bool hasPrimaryVBases() const {
-    return isItaniumFamily();
+    return isItaniumFamily() || isNocturne();
   }
 
   /// Does this ABI use key functions?  If so, class data such as the
@@ -245,6 +266,7 @@ public:
     case GenericARM:
     case WebAssembly:
     case WatchOS:
+    case Nocturne:
       return false;
 
     case GenericAArch64:
@@ -301,9 +323,10 @@ public:
     case WatchOS:
       return UseTailPaddingUnlessPOD11;
 
-    // MSVC always allocates fields in the tail-padding of a base class
-    // subobject, even if they're POD.
+    // MSVC and Nocturne always allocate fields in the tail-padding of a base
+    // class subobject, even if they're POD (ISO C++ DR 43).
     case Microsoft:
+    case Nocturne:
       return AlwaysUseTailPadding;
     }
     llvm_unreachable("bad ABI kind");

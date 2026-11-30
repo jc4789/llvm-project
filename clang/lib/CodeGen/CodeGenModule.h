@@ -955,6 +955,14 @@ public:
     return VTables.getMicrosoftVTableContext();
   }
 
+  NocturneVTableContext &getNocturneVTableContext() {
+    return VTables.getNocturneVTableContext();
+  }
+
+  const NocturneVTableContext &getNocturneVTableContext() const {
+    return VTables.getNocturneVTableContext();
+  }
+
   CtorList &getGlobalCtors() { return GlobalCtors; }
   CtorList &getGlobalDtors() { return GlobalDtors; }
 

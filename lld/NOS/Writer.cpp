@@ -344,6 +344,35 @@ void writeNosImage() {
         break;
       }
 
+      case NOS_RELOC_RELATIVE64: {
+        ResolvedTarget t = resolveRelocTarget(obj, r.symbol);
+        if (!t.isValid) {
+          error(obj->path + ": unresolved RELATIVE64 target '" + t.name + "'");
+          continue;
+        }
+        uint64_t targetOff = 0;
+        if (t.isImported) {
+          if (!t.globalSym || t.globalSym->jmpStubOffset == NOS_NO_INDEX) {
+            error(obj->path + ": RELATIVE64 targets imported symbol '" +
+                  t.name + "' without jmp stub");
+            continue;
+          }
+          targetOff = t.globalSym->jmpStubOffset;
+        } else {
+          if (t.chunk->kind == NOS_CHUNK_THREAD_DATA ||
+              t.chunk->kind == NOS_CHUNK_THREAD_ZERO) {
+            error(obj->path + ": RELATIVE64 cannot target thread-local symbol '" +
+                  t.name + "'");
+            continue;
+          }
+          targetOff = t.chunk->outputOffset + t.offsetInChunk;
+        }
+        int64_t val = static_cast<int64_t>(targetOff) + addend -
+                      static_cast<int64_t>(siteOff);
+        write64le(loc, static_cast<uint64_t>(val));
+        break;
+      }
+
       case NOS_RELOC_IMAGE64: {
         ResolvedTarget t = resolveRelocTarget(obj, r.symbol);
         if (!t.isValid) {

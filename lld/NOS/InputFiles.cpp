@@ -61,6 +61,7 @@ bool isValidChunkKind(uint64_t kind) {
 uint64_t relocWidth(uint64_t kind) {
   switch (kind) {
   case NOS_RELOC_ABSOLUTE64:
+  case NOS_RELOC_RELATIVE64:
   case NOS_RELOC_IMAGE64:
   case NOS_RELOC_HEADER64:
   case NOS_RELOC_THREAD64:

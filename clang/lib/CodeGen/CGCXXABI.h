@@ -682,6 +682,9 @@ CGCXXABI *CreateItaniumCXXABI(CodeGenModule &CGM);
 /// Creates a Microsoft-family ABI.
 CGCXXABI *CreateMicrosoftCXXABI(CodeGenModule &CGM);
 
+/// Creates the native Nocturne C++ ABI (docs/nocturne-cxx-abi.md).
+CGCXXABI *CreateNocturneCXXABI(CodeGenModule &CGM);
+
 struct CatchRetScope final : EHScopeStack::Cleanup {
   llvm::CatchPadInst *CPI;
 

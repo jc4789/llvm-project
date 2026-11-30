@@ -33,6 +33,16 @@ _LIBCPP_PUSH_MACROS
 
 #  if _LIBCPP_HAS_EXCEPTIONS && _LIBCPP_HAS_RTTI && _LIBCPP_AVAILABILITY_HAS_INIT_PRIMARY_EXCEPTION
 
+#    if defined(__nocturne__)
+
+extern "C" {
+void* n_cxx_alloc_exception(std::size_t) noexcept;
+void n_cxx_free_exception(void*) noexcept;
+void* n_cxx_init_primary_exception(void*, const void*, void (*)(void*)) noexcept;
+}
+
+#    else
+
 namespace __cxxabiv1 {
 
 extern "C" {
@@ -43,17 +53,19 @@ struct __cxa_exception;
 _LIBCPP_OVERRIDABLE_FUNC_VIS __cxa_exception* __cxa_init_primary_exception(
     void*,
     std::type_info*,
-#    if defined(_WIN32)
+#      if defined(_WIN32)
     void(__thiscall*)(void*)) throw();
-#    elif defined(__wasm__)
+#      elif defined(__wasm__)
     // In Wasm, a destructor returns its argument
     void* (*)(void*)) throw();
-#    else
+#      else
     void (*)(void*)) throw();
-#    endif
+#      endif
 }
 
 } // namespace __cxxabiv1
+
+#    endif // defined(__nocturne__)
 
 #  endif // _LIBCPP_HAS_EXCEPTIONS && _LIBCPP_HAS_RTTI && _LIBCPP_AVAILABILITY_HAS_INIT_PRIMARY_EXCEPTION
 
@@ -120,15 +132,28 @@ inline _LIBCPP_HIDE_FROM_ABI void swap(exception_ptr& __x, exception_ptr& __y) _
 template <class _Ep>
 _LIBCPP_HIDE_FROM_ABI exception_ptr __make_exception_ptr_explicit(_Ep& __e) _NOEXCEPT {
   using _Ep2 = __decay_t<_Ep>;
+#      if defined(__nocturne__)
+  void* __ex = ::n_cxx_alloc_exception(sizeof(_Ep));
+  auto __cleanup = [](void* __p) { std::__destroy_at(static_cast<_Ep2*>(__p)); };
+  (void)::n_cxx_init_primary_exception(__ex, &typeid(_Ep), __cleanup);
+
+  try {
+    ::new (__ex) _Ep2(__e);
+    return exception_ptr::__from_native_exception_pointer(__ex);
+  } catch (...) {
+    ::n_cxx_free_exception(__ex);
+    return current_exception();
+  }
+#      else
   void* __ex = __cxxabiv1::__cxa_allocate_exception(sizeof(_Ep));
-#      ifdef __wasm__
+#        ifdef __wasm__
   auto __cleanup = [](void* __p) -> void* {
     std::__destroy_at(static_cast<_Ep2*>(__p));
     return __p;
   };
-#      else
+#        else
   auto __cleanup = [](void* __p) { std::__destroy_at(static_cast<_Ep2*>(__p)); };
-#      endif
+#        endif
   (void)__cxxabiv1::__cxa_init_primary_exception(__ex, const_cast<std::type_info*>(&typeid(_Ep)), __cleanup);
 
   try {
@@ -138,6 +163,7 @@ _LIBCPP_HIDE_FROM_ABI exception_ptr __make_exception_ptr_explicit(_Ep& __e) _NOE
     __cxxabiv1::__cxa_free_exception(__ex);
     return current_exception();
   }
+#      endif
 }
 #    endif // _LIBCPP_HAS_RTTI && _LIBCPP_AVAILABILITY_HAS_INIT_PRIMARY_EXCEPTION
 

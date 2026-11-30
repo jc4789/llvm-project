@@ -96,6 +96,14 @@ public:
     return *cast<MicrosoftVTableContext>(VTContext);
   }
 
+  NocturneVTableContext &getNocturneVTableContext() {
+    return *cast<NocturneVTableContext>(VTContext);
+  }
+
+  const NocturneVTableContext &getNocturneVTableContext() const {
+    return *cast<NocturneVTableContext>(VTContext);
+  }
+
   /// getSubVTTIndex - Return the index of the sub-VTT for the base class of the
   /// given record decl.
   uint64_t getSubVTTIndex(const CXXRecordDecl *RD, BaseSubobject Base);

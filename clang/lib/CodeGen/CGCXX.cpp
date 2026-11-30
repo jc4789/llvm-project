@@ -314,8 +314,13 @@ static CGCallee BuildAppleKextVirtualCall(CodeGenFunction &CGF,
   llvm::Value *VTable = CGM.getCXXABI().getAddrOfVTable(RD, CharUnits());
   Ty = llvm::PointerType::getUnqual(CGM.getLLVMContext());
   assert(VTable && "BuildVirtualCall = kext vtbl pointer is null");
-  uint64_t VTableIndex = CGM.getItaniumVTableContext().getMethodVTableIndex(GD);
-  const VTableLayout &VTLayout = CGM.getItaniumVTableContext().getVTableLayout(RD);
+  bool IsNocturne = CGM.getTarget().getCXXABI().isNocturne();
+  uint64_t VTableIndex =
+      IsNocturne ? CGM.getNocturneVTableContext().getMethodVTableIndex(GD)
+                 : CGM.getItaniumVTableContext().getMethodVTableIndex(GD);
+  const VTableLayout &VTLayout =
+      IsNocturne ? CGM.getNocturneVTableContext().getVTableLayout(RD)
+                 : CGM.getItaniumVTableContext().getVTableLayout(RD);
   VTableLayout::AddressPointLocation AddressPoint =
       VTLayout.getAddressPoint(BaseSubobject(RD, CharUnits::Zero()));
   VTableIndex += VTLayout.getVTableOffset(AddressPoint.VTableIndex) +
@@ -329,7 +334,11 @@ static CGCallee BuildAppleKextVirtualCall(CodeGenFunction &CGF,
   if (auto &Schema =
           CGM.getCodeGenOpts().PointerAuth.CXXVirtualFunctionPointers) {
     GlobalDecl OrigMD =
-        CGM.getItaniumVTableContext().findOriginalMethod(GD.getCanonicalDecl());
+        IsNocturne
+            ? CGM.getNocturneVTableContext().findOriginalMethod(
+                  GD.getCanonicalDecl())
+            : CGM.getItaniumVTableContext().findOriginalMethod(
+                  GD.getCanonicalDecl());
     PointerAuth = CGF.EmitPointerAuthInfo(Schema, VFuncPtr, OrigMD, QualType());
   }
 

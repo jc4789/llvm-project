@@ -7,10 +7,61 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <cxxabi.h>
+#if defined(__nocturne__)
+#  include <nocturne_cxx_abi.h>
+#else
+#  include <cxxabi.h>
+#endif
 #include <exception>
 
 namespace std {
+
+#if defined(__nocturne__)
+
+exception_ptr::~exception_ptr() noexcept { ::n_cxx_dec_exception_refcount(__ptr_); }
+
+exception_ptr::exception_ptr(const exception_ptr& other) noexcept : __ptr_(other.__ptr_) {
+  ::n_cxx_inc_exception_refcount(__ptr_);
+}
+
+exception_ptr& exception_ptr::operator=(const exception_ptr& other) noexcept {
+  if (__ptr_ != other.__ptr_) {
+    ::n_cxx_inc_exception_refcount(other.__ptr_);
+    ::n_cxx_dec_exception_refcount(__ptr_);
+    __ptr_ = other.__ptr_;
+  }
+  return *this;
+}
+
+exception_ptr exception_ptr::__from_native_exception_pointer(void* __e) noexcept {
+  exception_ptr ptr;
+  ptr.__ptr_ = __e;
+  ::n_cxx_inc_exception_refcount(ptr.__ptr_);
+  return ptr;
+}
+
+nested_exception::nested_exception() noexcept : __ptr_(current_exception()) {}
+
+nested_exception::~nested_exception() noexcept {}
+
+void nested_exception::rethrow_nested() const {
+  if (__ptr_ == nullptr)
+    terminate();
+  rethrow_exception(__ptr_);
+}
+
+exception_ptr current_exception() noexcept {
+  exception_ptr ptr;
+  ptr.__ptr_ = ::n_cxx_current_primary_exception();
+  return ptr;
+}
+
+void rethrow_exception(exception_ptr p) {
+  ::n_cxx_rethrow_primary_exception(p.__ptr_);
+  terminate();
+}
+
+#else
 
 exception_ptr::~exception_ptr() noexcept { abi::__cxa_decrement_exception_refcount(__ptr_); }
 
@@ -59,5 +110,7 @@ void rethrow_exception(exception_ptr p) {
   // if p.__ptr_ is NULL, above returns so we terminate
   terminate();
 }
+
+#endif
 
 } // namespace std

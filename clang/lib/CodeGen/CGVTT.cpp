@@ -63,8 +63,10 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
     if (VTTVT.getBase() == RD) {
       // Just get the address point for the regular vtable.
       AddressPoint =
-          getItaniumVTableContext().getVTableLayout(RD).getAddressPoint(
-              i->VTableBase);
+          (CGM.getTarget().getCXXABI().isNocturne()
+               ? getNocturneVTableContext().getVTableLayout(RD)
+               : getItaniumVTableContext().getVTableLayout(RD))
+              .getAddressPoint(i->VTableBase);
     } else {
       AddressPoint = VTableAddressPoints[i->VTableIndex].lookup(i->VTableBase);
       assert(AddressPoint.AddressPointIndex != 0 &&
@@ -120,8 +122,7 @@ llvm::GlobalVariable *CodeGenVTables::GetAddrOfVTT(const CXXRecordDecl *RD) {
 
   SmallString<256> OutName;
   llvm::raw_svector_ostream Out(OutName);
-  cast<ItaniumMangleContext>(CGM.getCXXABI().getMangleContext())
-      .mangleCXXVTT(RD, Out);
+  CGM.getCXXABI().getMangleContext().mangleCXXVTT(RD, Out);
   StringRef Name = OutName.str();
 
   // This will also defer the definition of the VTT.

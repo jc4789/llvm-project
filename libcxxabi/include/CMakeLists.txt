@@ -1,6 +1,7 @@
 set(files
   __cxxabi_config.h
   cxxabi.h
+  nocturne_cxx_abi.h
   )
 
 foreach(f ${files})
