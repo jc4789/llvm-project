@@ -1122,6 +1122,7 @@ public:
                         .Case("NOS_X86_64_SECTION64", NOS_X86_64_SECTION64)
                         .Case("NOS_X86_64_SLOT32_BRANCH",
                               NOS_X86_64_SLOT32_BRANCH)
+                        .Case("NOS_X86_64_IMAGE64", NOS_X86_64_IMAGE64)
                         .Default(0);
     if (!Kind)
       return std::nullopt;

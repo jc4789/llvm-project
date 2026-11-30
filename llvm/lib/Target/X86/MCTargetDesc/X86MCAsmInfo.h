@@ -57,9 +57,6 @@ public:
   explicit X86NOSMCAsmInfo(const Triple &Triple,
                            const MCTargetOptions &Options);
   bool isValidUnquotedName(StringRef Name) const override;
-  const MCExpr *
-  getExprForPersonalitySymbol(const MCSymbol *Sym, unsigned Encoding,
-                              MCStreamer &Streamer) const override;
 };
 
 class X86MCAsmInfoMicrosoft : public MCAsmInfoMicrosoft {

@@ -17,6 +17,7 @@
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/Object/Error.h"
 #include "llvm/Object/NOS.h"
+#include <cstddef>
 
 using namespace llvm;
 using namespace llvm::object;
@@ -123,6 +124,10 @@ Error NOSObjectFile::checkSections() const {
                                C.role == NOS_ROLE_DECLARATION ||
                                C.role == NOS_ROLE_BLOB))
       return Bad("リロケーションを持てない役割");
+    if (C.role == NOS_ROLE_UNWIND &&
+        (!C.parent || C.align_shift != 3 || C.bytes % sizeof(nos_unwind)))
+      return Bad("巻き戻しの記録（親が無い、アラインメントが 8 でない、"
+                 "大きさが 80 byte の倍数でない）");
     if (C.role == NOS_ROLE_DECLARATION &&
         !NOS::isDeclarationName(stringAt(Strings, C.name)))
       return Bad("宣言のセクションの名前");
@@ -134,6 +139,15 @@ Error NOSObjectFile::checkSections() const {
         return Bad("リロケーション");
       if (C.role == NOS_ROLE_STACK_SIZES && R.kind != NOS_X86_64_ABS64)
         return Bad("フレームの記録のリロケーションが ABS64 でない");
+      if (C.role == NOS_ROLE_UNWIND) {
+        // 記録の start と language の欄だけ（common/nos.h）。
+        uint64_t Field = R.offset % sizeof(nos_unwind);
+        if (R.kind != NOS_X86_64_IMAGE64)
+          return Bad("巻き戻しの記録のリロケーションが IMAGE64 でない");
+        if (Field != offsetof(nos_unwind, start) &&
+            Field != offsetof(nos_unwind, language))
+          return Bad("巻き戻しの記録の start と language でない欄のリロケーション");
+      }
     }
   }
   return Error::success();

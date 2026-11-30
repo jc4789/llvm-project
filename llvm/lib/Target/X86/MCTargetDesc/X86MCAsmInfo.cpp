@@ -163,23 +163,10 @@ X86NOSMCAsmInfo::X86NOSMCAsmInfo(const Triple &T,
   // （clang の -masm=）で変えられる。
   AssemblerDialect = X86AsmSyntax.getNumOccurrences() ? X86AsmSyntax : Intel;
   SupportsDebugInformation = true;
-  ExceptionsType = ExceptionHandling::DwarfCFI;
+  // 巻き戻しの表は §0 の記録（docs/nocturne-native-abi.md）。DWARF の CFI は
+  // -g の .debug_frame にだけ出す。
+  ExceptionsType = ExceptionHandling::Nocturne;
   initializeAtSpecifiers(atSpecifiers);
-}
-
-const MCExpr *
-X86NOSMCAsmInfo::getExprForPersonalitySymbol(const MCSymbol *Sym,
-                                             unsigned Encoding,
-                                             MCStreamer &Streamer) const {
-  if (!(Encoding & dwarf::DW_EH_PE_indirect))
-    return MCAsmInfo::getExprForPersonalitySymbol(Sym, Encoding, Streamer);
-  // 間接の参照は、リンカーが作るスロットを PC 相対で指す（SLOT32：
-  // G + A - P。場所はデータの中なので A は 0）。
-  MCContext &Ctx = Streamer.getContext();
-  if ((Encoding & 0x70) != dwarf::DW_EH_PE_pcrel)
-    Ctx.reportError(SMLoc(),
-                    "パーソナリティ関数のスロットは PC 相対でだけ指せる");
-  return MCSymbolRefExpr::create(Sym, X86::S_GOTPCREL, Ctx);
 }
 
 void X86MCAsmInfoMicrosoft::anchor() { }

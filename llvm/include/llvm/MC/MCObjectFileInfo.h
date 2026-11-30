@@ -368,6 +368,12 @@ public:
 
   MCSection *getStackSizesSection(const MCSection &TextSec) const;
 
+  /// .NOS：関数のセクション TextSec を親とするセクション。名前は Prefix に
+  /// TextSec の名前の .text の後ろを続けたもの（.text.f なら Prefix.f）で、
+  /// グループと UniqueID は TextSec のもの。リンカーは関数が残る時だけ残す。
+  MCSection *getNOSChildSection(const MCSection &TextSec, StringRef Prefix,
+                                unsigned Role) const;
+
   MCSection *getBBAddrMapSection(const MCSection &TextSec) const;
 
   MCSection *getKCFITrapSection(const MCSection &TextSec) const;

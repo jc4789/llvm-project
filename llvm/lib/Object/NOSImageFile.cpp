@@ -94,6 +94,8 @@ NOSImageFile::create(MemoryBufferRef Buffer, uint32_t Index) {
     return std::move(E);
   if (Error E = I->readNamesAndExports())
     return std::move(E);
+  if (Error E = I->checkUnwind())
+    return std::move(E);
   return std::move(I);
 }
 
@@ -113,6 +115,64 @@ Error NOSImageFile::checkHead() const {
   if (!Head.span || Head.span % Page)
     return createError("アドレス範囲の長さ");
   return checkFeatures(Slice, Head.features, Head.feature_count);
+}
+
+ArrayRef<uint8_t> NOSImageFile::getImageContents(uint64_t Address,
+                                                 uint64_t Bytes) const {
+  for (uint32_t I = 0; I < RegionSections; I++) {
+    const ImageSection &S = Sections[I];
+    if (S.Kind != ImageSection::RegionContents || Address < S.Address ||
+        Address - S.Address > S.Contents.size() ||
+        Bytes > S.Contents.size() - (Address - S.Address))
+      continue;
+    return S.Contents.slice(Address - S.Address, Bytes);
+  }
+  return {};
+}
+
+/// ヘッダーの unwind（巻き戻しの記録 struct nos_unwind の並び。common/nos.h）を
+/// 確かめる：CONSTANT の中で 8 に揃い、大きさは記録の倍数。記録は start の昇順で
+/// 重ならず、長さは 0 でなく、範囲と言語の表はイメージの中にある。frame の
+/// bit 2〜1 は 0、saved は 0 か 2 以上。
+Error NOSImageFile::checkUnwind() const {
+  const nos_range &U = Head.unwind;
+  auto Bad = [&](const Twine &Why) {
+    return createError("巻き戻しの記録：" + Why);
+  };
+  if (!U.bytes)
+    return U.address ? Bad("空なのに場所がある") : Error::success();
+  if (U.address % 8 || U.bytes % sizeof(nos_unwind))
+    return Bad("8 に揃わないか、大きさが 80 byte の倍数でない");
+  std::optional<uint32_t> S = sectionAt(U.address);
+  if (!S || Sections[*S].Kind != ImageSection::RegionContents ||
+      Sections[*S].RegionKind != NOS_REGION_CONSTANT)
+    return Bad("CONSTANT の中にない");
+  ArrayRef<uint8_t> Records = getImageContents(U.address, U.bytes);
+  if (Records.empty())
+    return Bad("リージョンの中身に収まらない");
+  uint64_t Count = U.bytes / sizeof(nos_unwind), LastEnd = 0;
+  for (uint64_t I = 0; I < Count; I++) {
+    auto R = readKnown<nos_unwind>(Records, I * sizeof(nos_unwind),
+                                   sizeof(nos_unwind));
+    auto BadAt = [&](const char *Why) {
+      return Bad("記録 " + Twine(I) + "：" + Why);
+    };
+    if (!R.length || !within(R.start, R.length, Head.span))
+      return BadAt("範囲がイメージの外か空");
+    if (R.start < LastEnd)
+      return BadAt("start の昇順でないか、前の記録と重なる");
+    LastEnd = R.start + R.length;
+    if (R.frame & 6)
+      return BadAt("frame の bit 2〜1 が 0 でない");
+    for (uint64_t Slot : R.saved)
+      if (Slot == 1)
+        return BadAt("saved に 1（戻りのアドレスの場所）がある");
+    if (R.language && (R.language % 8 || !within(R.language, 
+                                                  sizeof(nos_unwind_language),
+                                                  Head.span)))
+      return BadAt("言語の表がイメージの外か 8 に揃わない");
+  }
+  return Error::success();
 }
 
 nos_region NOSImageFile::region(uint32_t Index) const {

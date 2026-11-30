@@ -59,6 +59,7 @@ relocation(uint32_t Kind) {
   case NOS_X86_64_BRANCH32:
   case NOS_X86_64_SECTION32:
   case NOS_X86_64_SECTION64:
+  case NOS_X86_64_IMAGE64:
     return MCNOSObjectTargetWriter::Relocation{Kind, false, false};
   // スロットは参照するシンボルごとにリンカーが作る。
   case NOS_X86_64_SLOT32:
@@ -90,6 +91,15 @@ X86NOSObjectWriter::getRelocation(const MCFixup &Fixup, const MCValue &Target,
   unsigned Bits = Asm->getBackend().getFixupKindInfo(Fixup.getKind()).TargetSize;
   bool IsMovLoad = Kind == X86::reloc_riprel_4byte_movq_load ||
                    Kind == X86::reloc_riprel_4byte_movq_load_rex2;
+
+  // sym@IMGREL：イメージのベースからのオフセット（巻き戻しの表の場所の欄）。
+  if (Target.getSpecifier() == MCSymbolRefExpr::VK_COFF_IMGREL32) {
+    if (Bits == 64 && !IsPCRel && !Target.getSubSym())
+      return relocation(NOS_X86_64_IMAGE64);
+    reportError(Fixup.getLoc(), "@IMGREL は、PC 相対でない 64 bit の値に"
+                                "だけ書ける（.quad sym@IMGREL）");
+    return std::nullopt;
+  }
 
   switch (X86::Specifier(Target.getSpecifier())) {
   case X86::S_None:

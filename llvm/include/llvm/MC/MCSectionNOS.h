@@ -34,11 +34,11 @@ struct NameDefaults {
   unsigned DwarfPart = 0;
 };
 
-/// .text・.text.* は CODE、.rodata・.rodata.*・.gcc_except_table・
-/// .gcc_except_table.* は CONSTANT、.data・.data.* は DATA、.bss・.bss.* は
-/// ZERO、.tdata・.tdata.* は TLS_DATA、.tbss・.tbss.* は TLS_ZERO、
-/// .init_array・.init_array.<番号> は INIT、.fini_array・.fini_array.<番号> は
-/// FINI、.eh_frame は UNWIND、.debug_<部分> は DEBUG、nos. で始まる名前は
+/// .text・.text.* は CODE、.rodata・.rodata.* は CONSTANT、.data・.data.* は
+/// DATA、.bss・.bss.* は ZERO、.tdata・.tdata.* は TLS_DATA、.tbss・.tbss.* は
+/// TLS_ZERO、.init_array・.init_array.<番号> は INIT、.fini_array・
+/// .fini_array.<番号> は FINI、.unwind・.unwind.* は UNWIND、.stack_sizes・
+/// .stack_sizes.* は STACK_SIZES、.debug_<部分> は DEBUG、nos. で始まる名前は
 /// DECLARATION、.llvmbc と .llvmcmd は BLOB。
 LLVM_ABI NameDefaults nameDefaults(StringRef Name);
 

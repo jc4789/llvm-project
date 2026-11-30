@@ -1172,13 +1172,6 @@ void MCObjectFileInfo::initDXContainerObjectFileInfo(const Triple &T) {
 }
 
 void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
-  // FDE の関数のアドレスは PC 相対：.NOS のイメージはどのベースにもマップ
-  // できる。
-  FDECFIEncoding = dwarf::DW_EH_PE_pcrel |
-                   ((Large || Ctx->getTargetOptions().LargeEHEncoding)
-                        ? dwarf::DW_EH_PE_sdata8
-                        : dwarf::DW_EH_PE_sdata4);
-
   // 役割、DWARF の部分は名前から決まる（NOS::nameDefaults）。
   auto Named = [this](StringRef Name, unsigned Flags = 0,
                       unsigned EntryBytes = 0) {
@@ -1203,8 +1196,8 @@ void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
   MergeableConst8Section = Named(".rodata.cst8", NOS_SECTION_MERGE, 8);
   MergeableConst16Section = Named(".rodata.cst16", NOS_SECTION_MERGE, 16);
   MergeableConst32Section = Named(".rodata.cst32", NOS_SECTION_MERGE, 32);
-  LSDASection = Named(".gcc_except_table");
-  EHFrameSection = Named(".eh_frame");
+  // 巻き戻しの表は関数ごとのセクション（getNOSChildSection）で、.eh_frame と
+  // LSDA のセクションは持たない。
   StackMapSection = Ctx->getNOSSection(".llvm_stackmaps", NOS_ROLE_CONSTANT);
   FaultMapSection = Ctx->getNOSSection(".llvm_faultmaps", NOS_ROLE_CONSTANT);
 
@@ -1328,28 +1321,32 @@ MCObjectFileInfo::getCallGraphSection(const MCSection &TextSec) const {
       static_cast<const MCSymbolELF *>(TextSec.getBeginSymbol()));
 }
 
+MCSection *MCObjectFileInfo::getNOSChildSection(const MCSection &TextSec,
+                                                StringRef Prefix,
+                                                unsigned Role) const {
+  // 同じセクションのキーは名前、グループ、UniqueID で親を含まないので、名前に
+  // 関数のセクションの名前を写す（.text.f は Prefix.f）。
+  const auto &NosSec = static_cast<const MCSectionNOS &>(TextSec);
+  StringRef TextName = NosSec.getName();
+  SmallString<64> Name(Prefix);
+  if (TextName == ".text" || TextName.starts_with(".text.")) {
+    Name += TextName.drop_front(strlen(".text"));
+  } else {
+    Name.push_back('.');
+    Name += TextName;
+  }
+  return Ctx->getNOSSection(
+      Name, Role, 0, 0, NosSec.getGroup(), NosSec.getUniqueID(),
+      static_cast<const MCSymbolNOS *>(TextSec.getBeginSymbol()));
+}
+
 MCSection *
 MCObjectFileInfo::getStackSizesSection(const MCSection &TextSec) const {
   // .NOS：関数のセクションごとの STACK_SIZES のセクション。親は関数のセクション
   // で、リンカーは関数が残る時だけ記録を残す（common/nos.h の
-  // NOS_ROLE_STACK_SIZES）。同じセクションのキーは名前、グループ、UniqueID
-  // で親を含まないので、名前に関数のセクションの名前を写す（.text.f は
-  // .stack_sizes.f）。
-  if (Ctx->getObjectFileType() == MCContext::IsNOS) {
-    const auto &NosSec = static_cast<const MCSectionNOS &>(TextSec);
-    StringRef TextName = NosSec.getName();
-    SmallString<64> Name(".stack_sizes");
-    if (TextName == ".text" || TextName.starts_with(".text.")) {
-      Name += TextName.drop_front(strlen(".text"));
-    } else {
-      Name.push_back('.');
-      Name += TextName;
-    }
-    return Ctx->getNOSSection(
-        Name, NOS_ROLE_STACK_SIZES, 0, 0, NosSec.getGroup(),
-        NosSec.getUniqueID(),
-        static_cast<const MCSymbolNOS *>(TextSec.getBeginSymbol()));
-  }
+  // NOS_ROLE_STACK_SIZES）。
+  if (Ctx->getObjectFileType() == MCContext::IsNOS)
+    return getNOSChildSection(TextSec, ".stack_sizes", NOS_ROLE_STACK_SIZES);
   if ((Ctx->getObjectFileType() != MCContext::IsELF) ||
       Ctx->getTargetTriple().isPS4())
     return StackSizesSection;

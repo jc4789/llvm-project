@@ -50,8 +50,7 @@ NOS::NameDefaults NOS::nameDefaults(StringRef Name) {
   NameDefaults D;
   if (isNameOrChild(Name, ".text"))
     D.Role = NOS_ROLE_CODE;
-  else if (isNameOrChild(Name, ".rodata") ||
-           isNameOrChild(Name, ".gcc_except_table"))
+  else if (isNameOrChild(Name, ".rodata"))
     D.Role = NOS_ROLE_CONSTANT;
   else if (isNameOrChild(Name, ".data"))
     D.Role = NOS_ROLE_DATA;
@@ -61,7 +60,7 @@ NOS::NameDefaults NOS::nameDefaults(StringRef Name) {
     D.Role = NOS_ROLE_TLS_DATA;
   else if (isNameOrChild(Name, ".tbss"))
     D.Role = NOS_ROLE_TLS_ZERO;
-  else if (Name == ".eh_frame")
+  else if (isNameOrChild(Name, ".unwind"))
     D.Role = NOS_ROLE_UNWIND;
   else if (Name.starts_with("nos."))
     D.Role = NOS_ROLE_DECLARATION;

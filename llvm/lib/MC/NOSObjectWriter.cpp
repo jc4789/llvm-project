@@ -32,6 +32,7 @@
 #include "llvm/Support/EndianStream.h"
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
+#include <cstddef>
 #include <vector>
 
 using namespace llvm;
@@ -332,6 +333,18 @@ void NOSObjectWriter::checkSection(const MCSectionNOS &Sec) const {
                                    " の大きさが merge の要素の大きさの倍数で"
                                    "ない");
   }
+  // 巻き戻しの記録（nos.h の NOS_ROLE_UNWIND の下の注釈）。
+  if (Role == NOS_ROLE_UNWIND) {
+    if (!Sec.getParent())
+      Ctx.reportError(SMLoc(), "巻き戻しの記録のセクション " + Name +
+                                   " に親（関数のセクション）が無い");
+    if (Asm->getSectionAddressSize(Sec) % sizeof(nos_unwind))
+      Ctx.reportError(SMLoc(), "巻き戻しの記録のセクション " + Name +
+                                   " の大きさが記録（80 byte）の倍数でない");
+    if (Sec.getAlign() != Align(8))
+      Ctx.reportError(SMLoc(), "巻き戻しの記録のセクション " + Name +
+                                   " のアラインメントが 8 でない");
+  }
   if (Log2(Sec.getAlign()) > 30)
     Ctx.reportError(SMLoc(), "セクション " + Name +
                                  " のアラインメントが 1 << 30 を超える");
@@ -351,6 +364,19 @@ void NOSObjectWriter::checkSection(const MCSectionNOS &Sec) const {
           Ctx.reportError(SMLoc(), "セクション " + Name +
                                        "：フレームの記録のリロケーションは "
                                        "ABS64 だけ");
+    if (Role == NOS_ROLE_UNWIND)
+      for (const RelocationEntry &R : It->second) {
+        uint64_t Field = R.Offset % sizeof(nos_unwind);
+        if (R.Kind != NOS_X86_64_IMAGE64)
+          Ctx.reportError(SMLoc(), "セクション " + Name +
+                                       "：巻き戻しの記録のリロケーションは "
+                                       "IMAGE64（.quad sym@IMGREL）だけ");
+        else if (Field != offsetof(nos_unwind, start) &&
+                 Field != offsetof(nos_unwind, language))
+          Ctx.reportError(SMLoc(), "セクション " + Name +
+                                       "：巻き戻しの記録のリロケーションは "
+                                       "start と language の欄だけ");
+      }
     for (const RelocationEntry &R : It->second) {
       if (!R.Symbol->isInSection())
         continue;

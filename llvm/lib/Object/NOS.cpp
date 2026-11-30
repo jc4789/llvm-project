@@ -206,6 +206,8 @@ StringRef object::nosX86_64RelocationName(uint32_t Kind) {
     return "SECTION64";
   case NOS_X86_64_SLOT32_BRANCH:
     return "SLOT32_BRANCH";
+  case NOS_X86_64_IMAGE64:
+    return "IMAGE64";
   }
   return StringRef();
 }
@@ -216,6 +218,7 @@ uint32_t object::nosX86_64RelocationBytes(uint32_t Kind) {
   case NOS_X86_64_PC64:
   case NOS_X86_64_TLS_OFFSET64:
   case NOS_X86_64_SECTION64:
+  case NOS_X86_64_IMAGE64:
     return 8;
   case NOS_X86_64_ABS32:
   case NOS_X86_64_ABS32S:

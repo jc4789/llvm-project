@@ -227,6 +227,12 @@ public:
   /// リロケーションの種類は run の kind（NOS_RELOCATE_ADD64）。
   static constexpr uint32_t ImportRelocation = 0x100;
 
+  /// イメージのヘッダー。
+  const nos_image &getNOSHeader() const { return Head; }
+  /// ベースからのアドレス Address から Bytes byte の、ファイルの中の中身。
+  /// 一つのリージョンの中身の部分に収まらなければ空。
+  ArrayRef<uint8_t> getImageContents(uint64_t Address, uint64_t Bytes) const;
+
   uint64_t getSymbolSize(DataRefImpl Symb) const override;
   int64_t getRelocationAddend(DataRefImpl Rel) const override;
   bool isSectionWritable(DataRefImpl Sec) const override;
@@ -302,6 +308,7 @@ private:
   Error readRelocationRuns();
   Error readImports();
   Error readNamesAndExports();
+  Error checkUnwind() const;
   nos_region region(uint32_t Index) const;
   template <class T> T entry(uint32_t Table, uint64_t Index) const;
   StringRef string(uint32_t Table, uint32_t Offset) const;
