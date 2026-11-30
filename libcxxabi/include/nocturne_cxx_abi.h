@@ -86,13 +86,13 @@ static_assert(alignof(struct n_cxx_member_fn_ptr) == 8,
 
 /* =========================================================================
  * §3 Virtual Function Table (1-load inline vptr-centered layout, 64-bit
- *    self-relative, read-only in CONSTANT)
+ *    vptr-relative, read-only in CONSTANT)
  *
  * `vptr` (`const int64_t *`) points directly to `methods[0]`:
  *   [vptr + neg_byte_offset] (-24, -32, ...): inline vbase / vcall offsets (int64_t)
  *   [vptr - 2] (-16 bytes): offset_to_top (int64_t)
- *   [vptr - 1] ( -8 bytes): type_rel (int64_t, &vptr[-1]-relative to n_cxx_type, or 0)
- *   [vptr + i] (+8*i bytes): methods[i] (int64_t, &vptr[i]-relative to function)
+ *   [vptr - 1] ( -8 bytes): type_rel (int64_t, vptr-relative: &type - vptr, or 0)
+ *   [vptr + i] (+8*i bytes): methods[i] (int64_t, vptr-relative: &fn - vptr)
  * ========================================================================= */
 struct n_cxx_type;
 
@@ -105,11 +105,10 @@ static inline const struct n_cxx_type *
 n_cxx_vptr_type(const int64_t *vptr) {
     if (!vptr)
         return (const struct n_cxx_type *)0;
-    const int64_t *slot = &vptr[-1];
-    const int64_t rel = *slot;
+    const int64_t rel = vptr[-1];
     if (rel == 0)
         return (const struct n_cxx_type *)0;
-    return (const struct n_cxx_type *)((const uint8_t *)slot + rel);
+    return (const struct n_cxx_type *)((const uint8_t *)vptr + rel);
 }
 
 static inline int64_t
@@ -121,11 +120,10 @@ static inline const void *
 n_cxx_vptr_method(const int64_t *vptr, uint64_t slot) {
     if (!vptr)
         return (const void *)0;
-    const int64_t *entry = &vptr[slot];
-    const int64_t rel = *entry;
+    const int64_t rel = vptr[slot];
     if (rel == 0)
         return (const void *)0;
-    return (const void *)((const uint8_t *)entry + rel);
+    return (const void *)((const uint8_t *)vptr + rel);
 }
 
 /* =========================================================================

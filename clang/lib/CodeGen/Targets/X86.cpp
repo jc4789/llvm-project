@@ -12,6 +12,8 @@
 #include "clang/Basic/DiagnosticFrontend.h"
 #include "clang/Basic/SourceLocation.h"
 #include "llvm/ADT/SmallBitVector.h"
+#include "llvm/ADT/StringExtras.h"
+#include "llvm/BinaryFormat/nos.h"
 
 using namespace clang;
 using namespace clang::CodeGen;
@@ -3667,6 +3669,8 @@ public:
         AVXLevel(AVXLevel) {}
 
   void computeInfo(CGFunctionInfo &FI) const override;
+  std::string
+  computeNocturneCallingShape(const CGFunctionInfo &FI) const override;
   /// ymm か zmm で渡す値（16 byte より大きいベクターの型と、規則 1 の構造体）
   /// なら、その大きさ。ほかは 0。
   uint64_t wideVectorBytes(QualType Ty) const;
@@ -4100,6 +4104,203 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
     if (FreeIntRegs)
       --FreeIntRegs;
   }
+}
+
+std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
+    const CGFunctionInfo &FI) const {
+  ASTContext &Context = getContext();
+  auto appendWord = [](SmallVectorImpl<uint8_t> &Out, uint64_t Word) {
+    for (unsigned I = 0; I != 8; ++I)
+      Out.push_back(static_cast<uint8_t>((Word >> (I * 8)) & 0xFFu));
+  };
+
+  const bool IsWin64 = FI.getCallingConvention() == llvm::CallingConv::Win64;
+
+  auto encodeVal = [&](QualType Ty, const ABIArgInfo &Info, bool IsResult,
+                       SmallVectorImpl<uint8_t> &Out, bool &Skipped) -> bool {
+    Skipped = false;
+
+    if (Info.isIgnore()) {
+      if (IsResult)
+        appendWord(Out, NOS_SHAPE_VAL_VOID);
+      else
+        Skipped = true;
+      return true;
+    }
+
+    if (Ty.isNull() || Ty->isDependentType())
+      return false;
+
+    Ty = Context.getCanonicalType(Ty).getUnqualifiedType();
+    if (!IsResult)
+      Ty = useFirstFieldIfTransparentUnion(Ty);
+    if (const auto *ED = Ty->getAsEnumDecl()) {
+      QualType IntTy = ED->getIntegerType();
+      if (IntTy.isNull())
+        return false;
+      Ty = Context.getCanonicalType(IntTy).getUnqualifiedType();
+    }
+
+    if (Info.isIndirect() || Info.isIndirectAliased()) {
+      if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+        return false;
+      uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
+      uint64_t Align = Context.getTypeAlignInChars(Ty).getQuantity();
+      appendWord(Out, NOS_SHAPE_VAL_AGG_INDIRECT);
+      appendWord(Out, Bytes);
+      appendWord(Out, Align);
+      return true;
+    }
+
+    if (!Info.isDirect() && !Info.isExtend())
+      return false;
+
+    if (isAggregateTypeForABI(Ty)) {
+      if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+        return false;
+      uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
+      uint64_t Align = Context.getTypeAlignInChars(Ty).getQuantity();
+      bool IsVecAgg = false;
+      if (!IsWin64) {
+        Placement P = classify(Ty, IsResult);
+        IsVecAgg = P.VectorRegs > 0;
+      }
+      appendWord(Out, IsVecAgg ? NOS_SHAPE_VAL_AGG_VEC : NOS_SHAPE_VAL_AGG_INT);
+      appendWord(Out, Bytes);
+      appendWord(Out, Align);
+      return true;
+    }
+
+    // Unwrap _Atomic(scalar) to match getEvaluationKind / classify.
+    if (const auto *AT = Ty->getAs<AtomicType>()) {
+      Ty = Context.getCanonicalType(AT->getValueType()).getUnqualifiedType();
+      if (const auto *ED = Ty->getAsEnumDecl()) {
+        QualType IntTy = ED->getIntegerType();
+        if (IntTy.isNull())
+          return false;
+        Ty = Context.getCanonicalType(IntTy).getUnqualifiedType();
+      }
+    }
+
+    if (Ty->isVectorType()) {
+      if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+        return false;
+      uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
+      appendWord(Out, NOS_SHAPE_VAL_VEC);
+      appendWord(Out, Bytes);
+      return true;
+    }
+
+    // Pointers, references, nullptr_t, and data member pointers never encode
+    // their pointee type (docs/nos.md §3.5).
+    if (Ty->isPointerType() || Ty->isReferenceType() || Ty->isNullPtrType() ||
+        Ty->isBlockPointerType() || Ty->isObjCObjectPointerType() ||
+        Ty->isMemberDataPointerType()) {
+      appendWord(Out, NOS_SHAPE_VAL_PTR);
+      return true;
+    }
+
+    if (Ty->isRealFloatingType()) {
+      if (const auto *BT = Ty->getAs<BuiltinType>()) {
+        switch (BT->getKind()) {
+        case BuiltinType::Half:
+        case BuiltinType::Float16:
+          appendWord(Out, NOS_SHAPE_VAL_F16);
+          return true;
+        case BuiltinType::BFloat16:
+          appendWord(Out, NOS_SHAPE_VAL_BF16);
+          return true;
+        case BuiltinType::Float:
+          appendWord(Out, NOS_SHAPE_VAL_F32);
+          return true;
+        case BuiltinType::Double:
+        case BuiltinType::LongDouble:
+          appendWord(Out, NOS_SHAPE_VAL_F64);
+          return true;
+        case BuiltinType::Float128:
+        case BuiltinType::Ibm128:
+          appendWord(Out, NOS_SHAPE_VAL_F128);
+          return true;
+        default:
+          break;
+        }
+      }
+      uint64_t Bits = Context.getTypeSize(Ty);
+      if (Bits == 16)
+        appendWord(Out, NOS_SHAPE_VAL_F16);
+      else if (Bits == 32)
+        appendWord(Out, NOS_SHAPE_VAL_F32);
+      else if (Bits == 64)
+        appendWord(Out, NOS_SHAPE_VAL_F64);
+      else if (Bits == 128)
+        appendWord(Out, NOS_SHAPE_VAL_F128);
+      else
+        return false;
+      return true;
+    }
+
+    if (Ty->isBooleanType()) {
+      appendWord(Out, NOS_SHAPE_VAL_BOOL);
+      return true;
+    }
+
+    if (Ty->isIntegerType()) {
+      uint64_t Bits = Context.getTypeSize(Ty);
+      bool Signed = Ty->hasSignedIntegerRepresentation();
+      if (Bits <= 8)
+        appendWord(Out, Signed ? NOS_SHAPE_VAL_S8 : NOS_SHAPE_VAL_U8);
+      else if (Bits <= 16)
+        appendWord(Out, Signed ? NOS_SHAPE_VAL_S16 : NOS_SHAPE_VAL_U16);
+      else if (Bits <= 32)
+        appendWord(Out, Signed ? NOS_SHAPE_VAL_S32 : NOS_SHAPE_VAL_U32);
+      else if (Bits <= 64)
+        appendWord(Out, NOS_SHAPE_VAL_I64);
+      else if (Bits <= 128)
+        appendWord(Out, NOS_SHAPE_VAL_I128);
+      else {
+        uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
+        uint64_t Align = Context.getTypeAlignInChars(Ty).getQuantity();
+        appendWord(Out, NOS_SHAPE_VAL_AGG_INDIRECT);
+        appendWord(Out, Bytes);
+        appendWord(Out, Align);
+      }
+      return true;
+    }
+
+    return false;
+  };
+
+  uint64_t Flags = 0;
+  if (FI.isVariadic())
+    Flags |= NOS_SHAPE_FN_VARIADIC;
+  if (IsWin64)
+    Flags |= NOS_SHAPE_FN_WIN64;
+
+  SmallVector<uint8_t, 64> Buf;
+  appendWord(Buf, NOS_SHAPE_FN);
+  appendWord(Buf, Flags);
+
+  bool UnusedSkipped = false;
+  if (!encodeVal(FI.getReturnType(), FI.getReturnInfo(), /*IsResult=*/true, Buf,
+                 UnusedSkipped))
+    return {};
+
+  uint64_t ParamCount = 0;
+  SmallVector<uint8_t, 64> ParamsBuf;
+  unsigned NumRequired = FI.getNumRequiredArgs();
+  ArrayRef<CGFunctionInfoArgInfo> Args = FI.arguments();
+  for (unsigned I = 0; I != NumRequired; ++I) {
+    bool Skipped = false;
+    if (!encodeVal(Args[I].type, Args[I].info, /*IsResult=*/false, ParamsBuf,
+                   Skipped))
+      return {};
+    if (!Skipped)
+      ++ParamCount;
+  }
+
+  appendWord(Buf, ParamCount);
+  Buf.append(ParamsBuf.begin(), ParamsBuf.end());
+  return llvm::toHex(ArrayRef<uint8_t>(Buf), /*LowerCase=*/true);
 }
 
 RValue NocturneX86_64ABIInfo::EmitVAArg(CodeGenFunction &CGF,

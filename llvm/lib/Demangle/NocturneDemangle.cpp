@@ -12,6 +12,9 @@
 /// C++ ABI (`N!` encoding with length-prefixed UTF-8 identifiers and 0-based
 /// `#<k>` back-references, see docs/nocturne-cxx-abi.md §5.1–§5.3).
 ///
+/// Parses the complete closed BNF in §5.1–§5.3 in exact 1:1 lockstep with
+/// clang/lib/AST/NocturneMangle.cpp.
+///
 //===----------------------------------------------------------------------===//
 
 #include "llvm/Demangle/Demangle.h"
@@ -139,6 +142,16 @@ class NocturneDemangler {
   // Low-level lexical primitives (§5.1)
   //===--------------------------------------------------------------------===//
 
+  bool parseWord(std::string_view &Word) {
+    size_t Start = Pos;
+    while (!eof() && isWordChar(peek()))
+      ++Pos;
+    if (Pos == Start)
+      return false;
+    Word = Input.substr(Start, Pos - Start);
+    return true;
+  }
+
   bool parseUnsignedStr(std::string &Out) {
     if (eof() || !isDigit(peek()))
       return false;
@@ -168,6 +181,17 @@ class NocturneDemangler {
     if (consume('-'))
       Out.push_back('-');
     return parseUnsignedStr(Out);
+  }
+
+  bool parseHexU64(std::string &Out) {
+    size_t Start = Pos;
+    while (!eof() && isHexDigit(peek()))
+      ++Pos;
+    size_t Len = Pos - Start;
+    if (Len == 0 || Len > 16)
+      return false;
+    Out.append(Input.substr(Start, Len));
+    return checkSize(Out);
   }
 
   /// Parses `ident := pos_uint ":" <exact pos_uint UTF-8 bytes>` with strict
@@ -220,7 +244,6 @@ class NocturneDemangler {
   /// Extracts the unqualified base name (without `<...>`) from the last
   /// `::`-separated component of a qualified path (for `@ctor` / `@dtor`).
   static std::string extractUnqualifiedBaseName(const std::string &Qualified) {
-    // Walk backward ignoring balanced `<...>` and `(...)` to find the last `::`.
     int AngleDepth = 0;
     int ParenDepth = 0;
     size_t LastSep = std::string::npos;
@@ -246,7 +269,6 @@ class NocturneDemangler {
             ? std::string_view(Qualified)
             : std::string_view(Qualified).substr(LastSep);
 
-    // Strip trailing `<...>` template arguments if present.
     size_t LT = Tail.find('<');
     if (LT != std::string_view::npos)
       Tail = Tail.substr(0, LT);
@@ -254,8 +276,9 @@ class NocturneDemangler {
   }
 
   /// Scans past a balanced `<tpl_args>` starting at `LT_Pos` (`Input[LT_Pos] ==
-  /// '<'`), skipping length-prefixed `ident` bytes verbatim and `->` arrows,
-  /// and returns true iff the matching `>` is immediately followed by `.`.
+  /// '<'`), skipping length-prefixed `ident` bytes verbatim, `f:<hex>[:<hex>]`
+  /// float literals, and `->` arrows, and returns true iff the matching `>` is
+  /// immediately followed by `.`.
   bool isTemplateFollowedByDot(size_t LT_Pos) const {
     if (LT_Pos >= Input.size() || Input[LT_Pos] != '<')
       return false;
@@ -268,11 +291,26 @@ class NocturneDemangler {
         P += 2;
         continue;
       }
+      // Skip `f:<hex_u64>[:<hex_u64>]` value_lit so hex digits followed by `:`
+      // are never confused with a length-prefixed `ident`.
+      if (C == 'f' && P + 1 < Input.size() && Input[P + 1] == ':') {
+        char Prev = (P > 0) ? Input[P - 1] : '\0';
+        if (Prev == ',' || Prev == '(' || Prev == ':') {
+          P += 2;
+          while (P < Input.size() && isHexDigit(Input[P]))
+            ++P;
+          if (P < Input.size() && Input[P] == ':') {
+            ++P;
+            while (P < Input.size() && isHexDigit(Input[P]))
+              ++P;
+          }
+          continue;
+        }
+      }
       if (isPosDigit(C)) {
         char Prev = (P > 0) ? Input[P - 1] : '\0';
         bool AtIdentStart = (Prev == '.' || Prev == '(' || Prev == ',' ||
-                             Prev == '<' || Prev == ':' || Prev == '{' ||
-                             Prev == '&');
+                             Prev == '<' || Prev == ':');
         size_t NumStart = P;
         size_t Len = 0;
         bool Overflow = false;
@@ -314,7 +352,7 @@ class NocturneDemangler {
   }
 
   //===--------------------------------------------------------------------===//
-  // §5.2 Primitive types and all 49 operator names
+  // §5.2 Primitive types, operators, unary_op, binary_op, casts, size traits
   //===--------------------------------------------------------------------===//
 
   static std::string_view mapPrimitiveType(std::string_view S) {
@@ -346,11 +384,6 @@ class NocturneDemangler {
     if (S == "ldbl")   return "long double";
     if (S == "null_t") return "nullptr_t";
     if (S == "auto_t") return "auto";
-    if (S == "dauto_t") return "decltype(auto)";
-    if (S == "half")   return "__fp16";
-    if (S == "f128")   return "__float128";
-    if (S == "ibm128") return "__ibm128";
-    if (S == "dep_t")  return "<dependent>";
     return {};
   }
 
@@ -400,6 +433,71 @@ class NocturneDemangler {
     if (Op == "index")   return "operator[]";
     if (Op == "await")   return "operator co_await";
     if (Op == "cond")    return "operator?";
+    return {};
+  }
+
+  static bool formatUnaryOp(std::string_view Op, const std::string &Sub,
+                            std::string &Out) {
+    if (Op == "postinc") { Out += "(" + Sub + "++)"; return true; }
+    if (Op == "postdec") { Out += "(" + Sub + "--)"; return true; }
+    if (Op == "preinc")  { Out += "(++" + Sub + ")"; return true; }
+    if (Op == "predec")  { Out += "(--" + Sub + ")"; return true; }
+    if (Op == "addr")    { Out += "(&" + Sub + ")"; return true; }
+    if (Op == "deref")   { Out += "(*" + Sub + ")"; return true; }
+    if (Op == "pos")     { Out += "(+" + Sub + ")"; return true; }
+    if (Op == "neg")     { Out += "(-" + Sub + ")"; return true; }
+    if (Op == "bitnot")  { Out += "(~" + Sub + ")"; return true; }
+    if (Op == "not")     { Out += "(!" + Sub + ")"; return true; }
+    if (Op == "real")    { Out += "(__real " + Sub + ")"; return true; }
+    if (Op == "imag")    { Out += "(__imag " + Sub + ")"; return true; }
+    if (Op == "ext")     { Out += "(__extension__ " + Sub + ")"; return true; }
+    if (Op == "coawait") { Out += "(co_await " + Sub + ")"; return true; }
+    return false;
+  }
+
+  static std::string_view mapBinaryOp(std::string_view Op) {
+    if (Op == "ptrmem_d") return ".*";
+    if (Op == "ptrmem_i") return "->*";
+    if (Op == "mul")      return "*";
+    if (Op == "div")      return "/";
+    if (Op == "mod")      return "%";
+    if (Op == "add")      return "+";
+    if (Op == "sub")      return "-";
+    if (Op == "shl")      return "<<";
+    if (Op == "shr")      return ">>";
+    if (Op == "cmp")      return "<=>";
+    if (Op == "lt")       return "<";
+    if (Op == "gt")       return ">";
+    if (Op == "le")       return "<=";
+    if (Op == "ge")       return ">=";
+    if (Op == "eq")       return "==";
+    if (Op == "ne")       return "!=";
+    if (Op == "bitand")   return "&";
+    if (Op == "bitxor")   return "^";
+    if (Op == "bitor")    return "|";
+    if (Op == "and")      return "&&";
+    if (Op == "or")       return "||";
+    if (Op == "assign")   return "=";
+    if (Op == "mul_eq")   return "*=";
+    if (Op == "div_eq")   return "/=";
+    if (Op == "mod_eq")   return "%=";
+    if (Op == "add_eq")   return "+=";
+    if (Op == "sub_eq")   return "-=";
+    if (Op == "shl_eq")   return "<<=";
+    if (Op == "shr_eq")   return ">>=";
+    if (Op == "and_eq")   return "&=";
+    if (Op == "xor_eq")   return "^=";
+    if (Op == "or_eq")    return "|=";
+    if (Op == "comma")    return ",";
+    return {};
+  }
+
+  static std::string_view mapSizeTrait(std::string_view TK) {
+    if (TK == "sizeof")       return "sizeof";
+    if (TK == "alignof")      return "alignof";
+    if (TK == "pref_alignof") return "__alignof";
+    if (TK == "datasizeof")   return "__datasizeof";
+    if (TK == "vec_step")     return "vec_step";
     return {};
   }
 
@@ -490,261 +588,43 @@ class NocturneDemangler {
     } else if (TypeStr == "unsigned long long") {
       return ValStr + "ull";
     }
-    if (!ValStr.empty() && (ValStr[0] == '&' || ValStr[0] == '{'))
+    if (!ValStr.empty() &&
+        (ValStr[0] == '&' || ValStr[0] == '{' || ValStr[0] == '"'))
       return ValStr;
     return "(" + TypeStr + ")" + ValStr;
   }
 
   //===--------------------------------------------------------------------===//
-  // Expressions & value literals (inside `@val` / `@decltype` / `[?expr]`)
+  // Expressions (`expr := "@e(" expr_body ")"`) & `value_lit` (§5.1)
   //===--------------------------------------------------------------------===//
 
-  bool parseExpr(std::string &Out) {
-    DepthGuard DG(Depth);
-    if (!DG.Ok || eof())
+  bool parseExprList(std::string &Out) {
+    if (!consume('('))
       return false;
-
-    if (startsWith("@e(")) {
-      Pos += 3;
-      std::string Kind;
-      while (!eof() && isWordChar(peek()))
-        Kind.push_back(Input[Pos++]);
-      if (Kind.empty())
+    bool First = true;
+    while (!eof() && peek() != ')') {
+      if (!First) {
+        if (!consume(','))
+          return false;
+        Out += ", ";
+      }
+      First = false;
+      if (!parseExpr(Out))
         return false;
-
-      if (Kind == "null") {
-        if (!consume(')'))
-          return false;
-        Out += "nullptr";
-        return checkSize(Out);
-      }
-      if (Kind == "nttp") {
-        if (!consume(','))
-          return false;
-        std::string D, I;
-        if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
-            !consume(')'))
-          return false;
-        Out += "V" + D + "_" + I;
-        return checkSize(Out);
-      }
-      if (Kind == "ref") {
-        if (!consume(','))
-          return false;
-        std::string Ref;
-        if (!parseEntity(Ref) || !consume(')'))
-          return false;
-        Out += Ref;
-        return checkSize(Out);
-      }
-      if (Kind == "uop") {
-        std::string Op, Sub;
-        if (!consume(',') || !parseUnsignedStr(Op) || !consume(',') ||
-            !parseExpr(Sub) || !consume(')'))
-          return false;
-        Out += "uop#" + Op + "(" + Sub + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "bop") {
-        std::string Op, LHS, RHS;
-        if (!consume(',') || !parseUnsignedStr(Op) || !consume(',') ||
-            !parseExpr(LHS) || !consume(',') || !parseExpr(RHS) ||
-            !consume(')'))
-          return false;
-        Out += "(" + LHS + " bop#" + Op + " " + RHS + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "cond") {
-        std::string C, T, F;
-        if (!consume(',') || !parseExpr(C) || !consume(',') || !parseExpr(T) ||
-            !consume(',') || !parseExpr(F) || !consume(')'))
-          return false;
-        Out += "(" + C + " ? " + T + " : " + F + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "call") {
-        std::string Callee;
-        if (!consume(',') || !parseExpr(Callee))
-          return false;
-        std::string Args;
-        bool First = true;
-        while (consume(',')) {
-          if (!First)
-            Args += ", ";
-          First = false;
-          if (!parseExpr(Args))
-            return false;
-        }
-        if (!consume(')'))
-          return false;
-        Out += Callee + "(" + Args + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "cast") {
-        std::string Ty, Sub;
-        if (!consume(',') || !parseTypeStr(Ty) || !consume(',') ||
-            !parseExpr(Sub) || !consume(')'))
-          return false;
-        Out += "(" + Ty + ")" + Sub;
-        return checkSize(Out);
-      }
-      if (Kind == "trait") {
-        std::string TK, Arg;
-        if (!consume(',') || !parseUnsignedStr(TK) || !consume(','))
-          return false;
-        if (consume("ty,")) {
-          if (!parseTypeStr(Arg))
-            return false;
-        } else if (consume("ex,")) {
-          if (!parseExpr(Arg))
-            return false;
-        } else {
-          return false;
-        }
-        if (!consume(')'))
-          return false;
-        Out += "trait#" + TK + "(" + Arg + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "packlen") {
-        if (!consume(','))
-          return false;
-        std::string Pack;
-        size_t SavePos = Pos;
-        if (!isPosDigit(peek()) || !parseIdent(Pack)) {
-          // Depth,index (or fallback 0) rather than length-prefixed ident.
-          Pos = SavePos;
-          Pack.clear();
-          std::string A;
-          if (!parseUnsignedStr(A))
-            return false;
-          if (consume(',')) {
-            std::string B;
-            if (!parseUnsignedStr(B))
-              return false;
-            Pack = "P" + A + "_" + B;
-          } else {
-            Pack = A;
-          }
-        }
-        if (!consume(')'))
-          return false;
-        Out += "sizeof...(" + Pack + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "mem" || Kind == "dmem") {
-        std::string Base, Mem;
-        if (!consume(',') || !parseExpr(Base) || !consume(','))
-          return false;
-        if (!parseExprMemberName(Mem) || !consume(')'))
-          return false;
-        Out += Base + "." + Mem;
-        return checkSize(Out);
-      }
-      if (Kind == "dref") {
-        std::string Qual, Name;
-        if (!consume(',') || !parseTypeStr(Qual) || !consume(',') ||
-            !parseExprMemberName(Name) || !consume(')'))
-          return false;
-        Out += Qual + "::" + Name;
-        return checkSize(Out);
-      }
-      if (Kind == "ulookup") {
-        std::string Name;
-        if (!consume(',') || !parseExprMemberName(Name) || !consume(')'))
-          return false;
-        Out += Name;
-        return checkSize(Out);
-      }
-      if (Kind == "pexp") {
-        std::string Pat;
-        if (!consume(',') || !parseExpr(Pat) || !consume(')'))
-          return false;
-        Out += Pat + "...";
-        return checkSize(Out);
-      }
-      if (Kind == "fold") {
-        std::string Op, LHS, RHS;
-        if (!consume(',') || !parseUnsignedStr(Op) || !consume(',') ||
-            !parseExpr(LHS) || !consume(',') || !parseExpr(RHS) ||
-            !consume(')'))
-          return false;
-        Out += "(" + LHS + " fold#" + Op + " " + RHS + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "typeid") {
-        std::string Arg;
-        if (!consume(','))
-          return false;
-        if (consume("ty,")) {
-          if (!parseTypeStr(Arg))
-            return false;
-        } else if (consume("ex,")) {
-          if (!parseExpr(Arg))
-            return false;
-        } else {
-          return false;
-        }
-        if (!consume(')'))
-          return false;
-        Out += "typeid(" + Arg + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "init") {
-        std::string Elems;
-        bool First = true;
-        while (consume(',')) {
-          if (!First)
-            Elems += ", ";
-          First = false;
-          if (!parseExpr(Elems))
-            return false;
-        }
-        if (!consume(')'))
-          return false;
-        Out += "{" + Elems + "}";
-        return checkSize(Out);
-      }
-      if (Kind == "ctor") {
-        std::string Ty, Args;
-        if (!consume(',') || !parseTypeStr(Ty))
-          return false;
-        bool First = true;
-        while (consume(',')) {
-          if (!First)
-            Args += ", ";
-          First = false;
-          if (!parseExpr(Args))
-            return false;
-        }
-        if (!consume(')'))
-          return false;
-        Out += Ty + "(" + Args + ")";
-        return checkSize(Out);
-      }
-      if (Kind == "k") {
-        std::string StmtK, Ty;
-        if (!consume(',') || !parseUnsignedStr(StmtK) || !consume(',') ||
-            !parseTypeStr(Ty) || !consume(')'))
-          return false;
-        Out += "<expr#" + StmtK + ":" + Ty + ">";
-        return checkSize(Out);
-      }
-      return false;
     }
-
-    return parseValueLit(Out);
+    if (!consume(')'))
+      return false;
+    return checkSize(Out);
   }
 
-  bool parseExprMemberName(std::string &Out) {
+  bool parseMemberName(std::string &Out) {
     if (isPosDigit(peek()))
       return parseIdent(Out);
-    if (startsWith("@op:")) {
-      Pos += 4;
-      size_t Start = Pos;
-      while (!eof() && isWordChar(peek()))
-        ++Pos;
-      std::string_view Mapped = mapOperator(Input.substr(Start, Pos - Start));
+    if (consume("@op:")) {
+      std::string_view Op;
+      if (!parseWord(Op))
+        return false;
+      std::string_view Mapped = mapOperator(Op);
       if (Mapped.empty())
         return false;
       Out.append(Mapped);
@@ -752,32 +632,592 @@ class NocturneDemangler {
     }
     if (consume("@ctor")) {
       Out += "<ctor>";
-      return true;
+      return checkSize(Out);
     }
     if (consume("@dtor")) {
       Out += "<dtor>";
-      return true;
+      return checkSize(Out);
     }
-    if (startsWith("@conv<")) {
-      Pos += 6;
+    if (consume("@conv<")) {
       std::string Ty;
       if (!parseTypeStr(Ty) || !consume('>'))
         return false;
       Out += "operator " + Ty;
       return checkSize(Out);
     }
-    if (startsWith("@lit:")) {
-      Pos += 5;
+    if (consume("@lit:")) {
       std::string Id;
       if (!parseIdent(Id))
         return false;
       Out += "operator\"\"" + Id;
       return checkSize(Out);
     }
-    if (consume('0')) {
-      Out.push_back('0');
-      return true;
+    if (consume("@guide")) {
+      Out += "<deduction guide>";
+      return checkSize(Out);
     }
+    return false;
+  }
+
+  bool parseReqItem(std::string &Out) {
+    std::string_view Kind;
+    if (!parseWord(Kind) || !consume(','))
+      return false;
+
+    if (Kind == "simple") {
+      std::string E;
+      if (!parseExpr(E))
+        return false;
+      Out += E + ";";
+      return checkSize(Out);
+    }
+    if (Kind == "type") {
+      std::string Ty;
+      if (!parseTypeStr(Ty))
+        return false;
+      Out += "typename " + Ty + ";";
+      return checkSize(Out);
+    }
+    if (Kind == "compound") {
+      bool Noexc = false;
+      if (consume("noexc,")) {
+        Noexc = true;
+      } else if (!consume("0,")) {
+        return false;
+      }
+      std::string E;
+      if (!parseExpr(E))
+        return false;
+      Out += "{ " + E + " }";
+      if (Noexc)
+        Out += " noexcept";
+      // Optional return-type constraint: `decl_path [ tpl_args ]` starts with
+      // `1..9`, `#`, or `@`, whereas the next `req_item` starts with a
+      // lowercase ASCII keyword (`simple`/`type`/`compound`/`nested`).
+      if (peek() == ',' && !isLowerAlpha(peek(1))) {
+        ++Pos; // consume ','
+        std::string Constraint;
+        PathInfo Dummy;
+        if (!parsePath(Constraint, /*IsTypePath=*/false, Dummy))
+          return false;
+        Out += " -> " + Constraint;
+      }
+      Out.push_back(';');
+      return checkSize(Out);
+    }
+    if (Kind == "nested") {
+      std::string E;
+      if (!parseExpr(E))
+        return false;
+      Out += "requires " + E + ";";
+      return checkSize(Out);
+    }
+    return false;
+  }
+
+  bool parseExpr(std::string &Out) {
+    DepthGuard DG(Depth);
+    if (!DG.Ok || !consume("@e("))
+      return false;
+
+    std::string_view Kind;
+    if (!parseWord(Kind))
+      return false;
+
+    if (Kind == "null") {
+      if (!consume(')'))
+        return false;
+      Out += "nullptr";
+      return checkSize(Out);
+    }
+
+    if (Kind == "this") {
+      if (!consume(')'))
+        return false;
+      Out += "this";
+      return checkSize(Out);
+    }
+
+    if (Kind == "bool") {
+      if (!consume(','))
+        return false;
+      if (consume("true)")) {
+        Out += "true";
+        return checkSize(Out);
+      }
+      if (consume("false)")) {
+        Out += "false";
+        return checkSize(Out);
+      }
+      return false;
+    }
+
+    if (Kind == "int") {
+      std::string Ty, Val;
+      if (!consume(',') || !parseTypeStr(Ty) || !consume(',') ||
+          !parseSignedStr(Val) || !consume(')'))
+        return false;
+      Out += formatValueTemplateArg(Ty, Val);
+      return checkSize(Out);
+    }
+
+    if (Kind == "flt") {
+      std::string Ty, Hex;
+      if (!consume(',') || !parseTypeStr(Ty) || !consume(',') ||
+          !parseHexU64(Hex))
+        return false;
+      if (consume(',')) {
+        Hex.push_back(':');
+        if (!parseHexU64(Hex))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += "(" + Ty + ")0x" + Hex;
+      return checkSize(Out);
+    }
+
+    if (Kind == "str") {
+      std::string S;
+      if (!consume(',') || !parseIdent(S) || !consume(')'))
+        return false;
+      Out += S;
+      return checkSize(Out);
+    }
+
+    if (Kind == "nttp") {
+      std::string D, I;
+      if (!consume(',') || !parseUnsignedStr(D) || !consume(',') ||
+          !parseUnsignedStr(I) || !consume(')'))
+        return false;
+      Out += "V" + D + "_" + I;
+      return checkSize(Out);
+    }
+
+    if (Kind == "ref") {
+      std::string Ref;
+      if (!consume(',') || !parseEntity(Ref) || !consume(')'))
+        return false;
+      Out += Ref;
+      return checkSize(Out);
+    }
+
+    if (Kind == "uop") {
+      std::string_view Op;
+      std::string Sub;
+      if (!consume(',') || !parseWord(Op) || !consume(',') ||
+          !parseExpr(Sub) || !consume(')'))
+        return false;
+      if (!formatUnaryOp(Op, Sub, Out))
+        return false;
+      return checkSize(Out);
+    }
+
+    if (Kind == "bop") {
+      std::string_view Op;
+      std::string LHS, RHS;
+      if (!consume(',') || !parseWord(Op) || !consume(',') ||
+          !parseExpr(LHS) || !consume(',') || !parseExpr(RHS) ||
+          !consume(')'))
+        return false;
+      std::string_view Sym = mapBinaryOp(Op);
+      if (Sym.empty())
+        return false;
+      Out += "(" + LHS + " ";
+      Out.append(Sym);
+      Out += " " + RHS + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "cond") {
+      std::string C, T, F;
+      if (!consume(',') || !parseExpr(C) || !consume(',') || !parseExpr(T) ||
+          !consume(',') || !parseExpr(F) || !consume(')'))
+        return false;
+      Out += "(" + C + " ? " + T + " : " + F + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "call") {
+      std::string Callee;
+      if (!consume(',') || !parseExpr(Callee))
+        return false;
+      std::string Args;
+      bool First = true;
+      while (consume(',')) {
+        if (!First)
+          Args += ", ";
+        First = false;
+        if (!parseExpr(Args))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += Callee + "(" + Args + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "idx") {
+      std::string Base, Idx;
+      if (!consume(',') || !parseExpr(Base) || !consume(',') ||
+          !parseExpr(Idx) || !consume(')'))
+        return false;
+      Out += Base + "[" + Idx + "]";
+      return checkSize(Out);
+    }
+
+    if (Kind == "cast") {
+      std::string_view CK;
+      std::string Ty, Sub;
+      if (!consume(',') || !parseWord(CK) || !consume(',') ||
+          !parseTypeStr(Ty) || !consume(',') || !parseExpr(Sub) ||
+          !consume(')'))
+        return false;
+      if (CK == "static")
+        Out += "static_cast<" + Ty + ">(" + Sub + ")";
+      else if (CK == "const")
+        Out += "const_cast<" + Ty + ">(" + Sub + ")";
+      else if (CK == "reint")
+        Out += "reinterpret_cast<" + Ty + ">(" + Sub + ")";
+      else if (CK == "dyn")
+        Out += "dynamic_cast<" + Ty + ">(" + Sub + ")";
+      else if (CK == "c")
+        Out += "(" + Ty + ")(" + Sub + ")";
+      else if (CK == "func")
+        Out += Ty + "(" + Sub + ")";
+      else
+        return false;
+      return checkSize(Out);
+    }
+
+    if (Kind == "trait") {
+      std::string_view TK;
+      if (!consume(',') || !parseWord(TK) || !consume(','))
+        return false;
+      std::string_view TraitStr = mapSizeTrait(TK);
+      if (TraitStr.empty())
+        return false;
+      std::string Arg;
+      if (startsWith("@e(")) {
+        if (!parseExpr(Arg))
+          return false;
+      } else {
+        if (!parseTypeStr(Arg))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out.append(TraitStr);
+      Out += "(" + Arg + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "packlen") {
+      std::string D, I;
+      if (!consume(',') || !parseUnsignedStr(D) || !consume(',') ||
+          !parseUnsignedStr(I) || !consume(')'))
+        return false;
+      Out += "sizeof...(P" + D + "_" + I + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "mem") {
+      std::string_view Access;
+      std::string Base, Mem;
+      if (!consume(',') || !parseWord(Access) || !consume(',') ||
+          !parseExpr(Base) || !consume(',') || !parseMemberName(Mem))
+        return false;
+      if (peek() == '<') {
+        std::string Args;
+        if (!parseTemplateArgs(Args))
+          return false;
+        Mem += Args;
+      }
+      if (!consume(')'))
+        return false;
+      if (Access == "dot")
+        Out += Base + "." + Mem;
+      else if (Access == "arrow")
+        Out += Base + "->" + Mem;
+      else
+        return false;
+      return checkSize(Out);
+    }
+
+    if (Kind == "dmem") {
+      std::string_view Access;
+      std::string Base, Target;
+      PathInfo Dummy;
+      if (!consume(',') || !parseWord(Access) || !consume(',') ||
+          !parseExpr(Base) || !consume(',') ||
+          !parsePath(Target, /*IsTypePath=*/true, Dummy) || !consume(')'))
+        return false;
+      if (Access == "dot")
+        Out += Base + "." + Target;
+      else if (Access == "arrow")
+        Out += Base + "->" + Target;
+      else
+        return false;
+      return checkSize(Out);
+    }
+
+    if (Kind == "dref") {
+      std::string Target;
+      PathInfo Dummy;
+      if (!consume(',') || !parsePath(Target, /*IsTypePath=*/true, Dummy) ||
+          !consume(')'))
+        return false;
+      Out += Target;
+      return checkSize(Out);
+    }
+
+    if (Kind == "ulookup") {
+      std::string Target;
+      PathInfo Dummy;
+      if (!consume(',') || !parsePath(Target, /*IsTypePath=*/false, Dummy) ||
+          !consume(')'))
+        return false;
+      Out += Target;
+      return checkSize(Out);
+    }
+
+    if (Kind == "pexp") {
+      std::string Pat;
+      if (!consume(',') || !parseExpr(Pat) || !consume(')'))
+        return false;
+      Out += Pat + "...";
+      return checkSize(Out);
+    }
+
+    if (Kind == "fold") {
+      std::string_view Dir, Op;
+      if (!consume(',') || !parseWord(Dir) || !consume(',') || !parseWord(Op) ||
+          !consume(','))
+        return false;
+      std::string_view Sym = mapBinaryOp(Op);
+      if (Sym.empty())
+        return false;
+      std::string E1;
+      if (!parseExpr(E1))
+        return false;
+      if (Dir == "ul") {
+        if (!consume(')'))
+          return false;
+        Out += "(... ";
+        Out.append(Sym);
+        Out += " " + E1 + ")";
+      } else if (Dir == "ur") {
+        if (!consume(')'))
+          return false;
+        Out += "(" + E1 + " ";
+        Out.append(Sym);
+        Out += " ...)";
+      } else if (Dir == "bl" || Dir == "br") {
+        std::string E2;
+        if (!consume(',') || !parseExpr(E2) || !consume(')'))
+          return false;
+        Out += "(" + E1 + " ";
+        Out.append(Sym);
+        Out += " ... ";
+        Out.append(Sym);
+        Out += " " + E2 + ")";
+      } else {
+        return false;
+      }
+      return checkSize(Out);
+    }
+
+    if (Kind == "typeid") {
+      if (!consume(','))
+        return false;
+      std::string Arg;
+      if (startsWith("@e(")) {
+        if (!parseExpr(Arg))
+          return false;
+      } else {
+        if (!parseTypeStr(Arg))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += "typeid(" + Arg + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "noexc") {
+      std::string Sub;
+      if (!consume(',') || !parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += "noexcept(" + Sub + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "new") {
+      bool IsArr = false;
+      if (!consume(','))
+        return false;
+      if (consume("arr,")) {
+        IsArr = true;
+      } else if (!consume("1,")) {
+        return false;
+      }
+      std::string Ty, SizeList, PlaceList, InitExpr;
+      bool HasPlace = false;
+      bool HasInit = false;
+      if (!parseTypeStr(Ty) || !consume(',') || !parseExprList(SizeList))
+        return false;
+      if (consume(",place,")) {
+        HasPlace = true;
+        if (!parseExprList(PlaceList))
+          return false;
+      }
+      if (consume(",init,")) {
+        HasInit = true;
+        if (!parseExpr(InitExpr))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += "new";
+      if (HasPlace)
+        Out += "(" + PlaceList + ")";
+      Out += " " + Ty;
+      if (IsArr)
+        Out += "[" + SizeList + "]";
+      if (HasInit)
+        Out += "(" + InitExpr + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "del") {
+      bool IsArr = false;
+      if (!consume(','))
+        return false;
+      if (consume("arr,")) {
+        IsArr = true;
+      } else if (!consume("1,")) {
+        return false;
+      }
+      std::string Sub;
+      if (!parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += (IsArr ? "delete[] " : "delete ") + Sub;
+      return checkSize(Out);
+    }
+
+    if (Kind == "throw") {
+      if (consume(',')) {
+        std::string Sub;
+        if (!parseExpr(Sub) || !consume(')'))
+          return false;
+        Out += "throw " + Sub;
+        return checkSize(Out);
+      }
+      if (!consume(')'))
+        return false;
+      Out += "throw";
+      return checkSize(Out);
+    }
+
+    if (Kind == "init") {
+      std::string Elems;
+      bool First = true;
+      while (consume(',')) {
+        if (!First)
+          Elems += ", ";
+        First = false;
+        if (!parseExpr(Elems))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += "{" + Elems + "}";
+      return checkSize(Out);
+    }
+
+    if (Kind == "ctor") {
+      std::string Ty, Args;
+      if (!consume(',') || !parseTypeStr(Ty))
+        return false;
+      bool First = true;
+      while (consume(',')) {
+        if (!First)
+          Args += ", ";
+        First = false;
+        if (!parseExpr(Args))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += Ty + "(" + Args + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "concept") {
+      std::string Concept, Args;
+      PathInfo Dummy;
+      if (!consume(',') || !parsePath(Concept, /*IsTypePath=*/false, Dummy) ||
+          !consume(',') || !parseTemplateArgs(Args) || !consume(')'))
+        return false;
+      Out += Concept + Args;
+      return checkSize(Out);
+    }
+
+    if (Kind == "reqexpr") {
+      if (!consume(",("))
+        return false;
+      std::string Params;
+      bool FirstParam = true;
+      while (!eof() && peek() != ')') {
+        if (!FirstParam) {
+          if (!consume(','))
+            return false;
+          Params += ", ";
+        }
+        FirstParam = false;
+        if (!parseTypeStr(Params))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+
+      std::string Body;
+      bool FirstReq = true;
+      while (consume(',')) {
+        if (!FirstReq)
+          Body.push_back(' ');
+        FirstReq = false;
+        if (!parseReqItem(Body))
+          return false;
+      }
+      if (FirstReq || !consume(')'))
+        return false;
+
+      Out += "requires";
+      if (!Params.empty())
+        Out += "(" + Params + ")";
+      Out += " { " + Body + " }";
+      return checkSize(Out);
+    }
+
+    if (Kind == "typetrait") {
+      std::string Trait, Args;
+      if (!consume(',') || !parseIdent(Trait))
+        return false;
+      bool First = true;
+      while (consume(',')) {
+        if (!First)
+          Args += ", ";
+        First = false;
+        if (!parseTypeStr(Args))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += Trait + "(" + Args + ")";
+      return checkSize(Out);
+    }
+
     return false;
   }
 
@@ -786,12 +1226,6 @@ class NocturneDemangler {
     if (!DG.Ok || eof())
       return false;
 
-    if (startsWith("@e("))
-      return parseExpr(Out);
-    if (consume("null")) {
-      Out += "null";
-      return checkSize(Out);
-    }
     if (consume("true")) {
       Out += "true";
       return checkSize(Out);
@@ -800,81 +1234,115 @@ class NocturneDemangler {
       Out += "false";
       return checkSize(Out);
     }
-    if (consume("undef")) {
-      Out += "<undef>";
+    if (consume("null")) {
+      Out += "null";
       return checkSize(Out);
     }
-    if (consume('&')) {
-      Out.push_back('&');
-      if (consume("null")) {
-        Out += "null";
-      } else if (startsWith("@e(")) {
-        if (!parseExpr(Out))
-          return false;
-      } else {
-        if (!parseEntity(Out))
+    if (consume("f:")) {
+      std::string Hex;
+      if (!parseHexU64(Hex))
+        return false;
+      if (consume(':')) {
+        Hex.push_back(':');
+        if (!parseHexU64(Hex))
           return false;
       }
+      Out += "0x" + Hex;
+      return checkSize(Out);
+    }
+    if (consume("s:")) {
+      return parseIdent(Out);
+    }
+    if (consume("ref:")) {
+      std::string Target;
+      PathInfo Dummy;
+      if (!parsePath(Target, /*IsTypePath=*/false, Dummy))
+        return false;
+      Out += "&" + Target;
       if (consume('+')) {
-        Out += " + ";
-        if (!parseSignedStr(Out))
+        std::string Off;
+        if (!parseSignedStr(Off))
           return false;
+        Out += " + " + Off;
       }
       return checkSize(Out);
     }
-    if (consume('{')) {
+    if (consume("mptr:")) {
+      if (consume("null")) {
+        Out += "nullptr";
+        return checkSize(Out);
+      }
+      std::string Target;
+      PathInfo Dummy;
+      if (!parsePath(Target, /*IsTypePath=*/false, Dummy))
+        return false;
+      Out += "&" + Target;
+      return checkSize(Out);
+    }
+    if (consume("arr(")) {
+      std::string Total;
+      if (!parseUnsignedStr(Total))
+        return false;
+      (void)Total;
       Out.push_back('{');
       bool First = true;
-      while (!eof() && peek() != '}') {
+      while (consume(',')) {
+        if (!First)
+          Out += ", ";
+        First = false;
+        if (consume("fill:")) {
+          Out += "...";
+          if (!parseValueLit(Out))
+            return false;
+          break;
+        }
+        if (!parseValueLit(Out))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out.push_back('}');
+      return checkSize(Out);
+    }
+    if (consume("rec(") || consume("vec(")) {
+      Out.push_back('{');
+      bool First = true;
+      while (!eof() && peek() != ')') {
         if (!First) {
           if (!consume(','))
             return false;
           Out += ", ";
         }
         First = false;
-        if (consume("...")) {
-          Out += "...";
-          if (!parseValueLit(Out))
-            return false;
-          continue;
-        }
-        // Check union initializer `<ident>=<val>` or `<uint>=<val>`.
-        size_t SavePos = Pos;
-        std::string Field;
-        if (isPosDigit(peek()) && parseIdent(Field) && consume('=')) {
-          Out += "." + Field + " = ";
-          if (!parseValueLit(Out))
-            return false;
-          continue;
-        }
-        Pos = SavePos;
-        Field.clear();
-        if (isDigit(peek()) && parseUnsignedStr(Field) && consume('=')) {
-          Out += ".#" + Field + " = ";
-          if (!parseValueLit(Out))
-            return false;
-          continue;
-        }
-        Pos = SavePos;
         if (!parseValueLit(Out))
           return false;
       }
-      if (!consume('}'))
+      if (!consume(')'))
         return false;
       Out.push_back('}');
       return checkSize(Out);
     }
-    if (startsWith("0x") || startsWith("0X")) {
-      size_t Start = Pos;
-      Pos += 2;
-      size_t HexStart = Pos;
-      while (!eof() && isHexDigit(peek()))
-        ++Pos;
-      if (Pos == HexStart)
+    if (consume("uni(")) {
+      if (consume("none)")) {
+        Out += "{}";
+        return checkSize(Out);
+      }
+      std::string Field, Val;
+      if (!parseIdent(Field) || !consume(',') || !parseValueLit(Val) ||
+          !consume(')'))
         return false;
-      Out.append(Input.substr(Start, Pos - Start));
+      Out += "{." + Field + " = " + Val + "}";
       return checkSize(Out);
     }
+    if (consume("cpx(")) {
+      std::string Re, Im;
+      if (!parseValueLit(Re) || !consume(',') || !parseValueLit(Im) ||
+          !consume(')'))
+        return false;
+      Out += "{" + Re + ", " + Im + "}";
+      return checkSize(Out);
+    }
+
     return parseSignedStr(Out);
   }
 
@@ -896,6 +1364,9 @@ class NocturneDemangler {
       return checkSize(Out);
     }
 
+    if (startsWith("@e("))
+      return parseExpr(Out);
+
     if (consume("@pack(")) {
       bool First = true;
       while (!eof() && peek() != ')') {
@@ -915,10 +1386,17 @@ class NocturneDemangler {
 
     if (consume("@tmpl(")) {
       PathInfo Dummy;
-      if (!parsePath(Out, /*IsTypePath=*/false, Dummy))
+      if (!parsePath(Out, /*IsTypePath=*/false, Dummy) || !consume(')'))
         return false;
-      if (!consume(')'))
+      return checkSize(Out);
+    }
+
+    if (consume("@ttp(")) {
+      std::string D, I;
+      if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
+          !consume(')'))
         return false;
+      Out += "TT" + D + "_" + I;
       return checkSize(Out);
     }
 
@@ -1043,7 +1521,6 @@ class NocturneDemangler {
     if (!DG.Ok || !consume('('))
       return false;
 
-    // Parse parameters first; note `t` (explicit-this) appears after `)`.
     std::string Params;
     if (!parseParamList(Params, /*IsExplicitThis=*/false))
       return false;
@@ -1125,16 +1602,16 @@ class NocturneDemangler {
       return addSubst(Out);
     }
 
-    // 5. Arrays: `[N]T`, `[]T`, `[?]T`, `[?expr]T`.
+    // 5. Arrays (§5.2): `[uint]T`, `[]T`, `[?]T`, `[expr]T`.
     if (consume('[')) {
       std::string SizeStr;
       if (consume(']')) {
         // Unbounded array T[].
-      } else if (consume('?')) {
-        if (!consume(']')) {
-          if (!parseExpr(SizeStr) || !consume(']'))
-            return false;
-        }
+      } else if (consume("?]")) {
+        SizeStr = "*";
+      } else if (startsWith("@e(")) {
+        if (!parseExpr(SizeStr) || !consume(']'))
+          return false;
       } else {
         if (!parseUnsignedStr(SizeStr) || !consume(']'))
           return false;
@@ -1175,7 +1652,7 @@ class NocturneDemangler {
       return addSubst(Out);
     }
 
-    // 8. Class / enum / tag type: `t(type_path)`.
+    // 8. Class / enum / dependent type: `t(type_path)`.
     //    `parsePath(..., IsTypePath=true)` already registers the final type
     //    prefix; do NOT double-register after `)`.
     if (consume("t(")) {
@@ -1189,16 +1666,15 @@ class NocturneDemangler {
       return checkSplitSize(Out);
     }
 
-    // 9. Extended `@...(...)` compound types (all registered on completion).
+    // 9. Documented §5.2 `@`-compound types (all registered on completion).
     if (peek() == '@')
-      return parseExtendedType(Out);
+      return parseAtType(Out);
 
     // 10. Primitive types (§5.2): never registered.
     if (isLowerAlpha(peek())) {
-      size_t Start = Pos;
-      while (!eof() && isWordChar(peek()))
-        ++Pos;
-      std::string_view Word = Input.substr(Start, Pos - Start);
+      std::string_view Word;
+      if (!parseWord(Word))
+        return false;
       std::string_view Prim = mapPrimitiveType(Word);
       if (Prim.empty())
         return false;
@@ -1211,13 +1687,21 @@ class NocturneDemangler {
     return false;
   }
 
-  bool parseExtendedType(SplitType &Out) {
-    if (consume("@as(")) {
-      std::string AS;
-      if (!parseUnsignedStr(AS) || !consume(',') || !parseType(Out) ||
+  /// Parses the 7 closed §5.2 `@`-types.
+  bool parseAtType(SplitType &Out) {
+    if (consume("@tp(")) {
+      std::string D, I;
+      if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
           !consume(')'))
         return false;
-      applySingleQual(Out, "__attribute__((address_space(" + AS + ")))");
+      Out = {"T" + D + "_" + I, {}, false};
+      return addSubst(Out);
+    }
+    if (consume("@decltype(")) {
+      std::string Ex;
+      if (!parseExpr(Ex) || !consume(')'))
+        return false;
+      Out = {"decltype(" + Ex + ")", {}, false};
       return addSubst(Out);
     }
     if (consume("@vec(")) {
@@ -1228,46 +1712,10 @@ class NocturneDemangler {
       Out = {Elem + " vector[" + N + "]", {}, false};
       return addSubst(Out);
     }
-    if (consume("@dvec(")) {
-      std::string N, Elem;
-      if (!parseExpr(N) || !consume(',') || !parseTypeStr(Elem) ||
-          !consume(')'))
+    if (consume("@bitint(")) {
+      bool Unsigned = consume("u,");
+      if (!Unsigned && !consume("s,"))
         return false;
-      Out = {Elem + " vector[" + N + "]", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@mat(")) {
-      std::string R, C, Elem;
-      if (!parseUnsignedStr(R) || !consume(',') || !parseUnsignedStr(C) ||
-          !consume(',') || !parseTypeStr(Elem) || !consume(')'))
-        return false;
-      Out = {Elem + " matrix[" + R + "][" + C + "]", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@dmat(")) {
-      std::string R, C, Elem;
-      if (!parseExpr(R) || !consume(',') || !parseExpr(C) || !consume(',') ||
-          !parseTypeStr(Elem) || !consume(')'))
-        return false;
-      Out = {Elem + " matrix[" + R + "][" + C + "]", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@cplx(")) {
-      std::string Elem;
-      if (!parseTypeStr(Elem) || !consume(')'))
-        return false;
-      Out = {Elem + " _Complex", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@atom(")) {
-      std::string Elem;
-      if (!parseTypeStr(Elem) || !consume(')'))
-        return false;
-      Out = {"_Atomic(" + Elem + ")", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@bi(") || consume("@bu(")) {
-      bool Unsigned = (Input[Pos - 2] == 'u');
       std::string Bits;
       if (!parseUnsignedStr(Bits) || !consume(')'))
         return false;
@@ -1275,157 +1723,24 @@ class NocturneDemangler {
              false};
       return addSubst(Out);
     }
-    if (consume("@dbi(") || consume("@dbu(")) {
-      bool Unsigned = (Input[Pos - 2] == 'u');
-      std::string Bits;
-      if (!parseExpr(Bits) || !consume(')'))
+    if (consume("@atomic(")) {
+      std::string Elem;
+      if (!parseTypeStr(Elem) || !consume(')'))
         return false;
-      Out = {(Unsigned ? "unsigned _BitInt(" : "_BitInt(") + Bits + ")", {},
-             false};
+      Out = {"_Atomic(" + Elem + ")", {}, false};
       return addSubst(Out);
     }
-    if (consume("@tp(")) {
-      std::string D, I;
-      if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
-          !consume(')'))
+    if (consume("@complex(")) {
+      std::string Elem;
+      if (!parseTypeStr(Elem) || !consume(')'))
         return false;
-      Out = {"T" + D + "_" + I, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@tpack(")) {
-      std::string I;
-      if (!parseUnsignedStr(I) || !consume(')'))
-        return false;
-      Out = {"TPack#" + I, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@btpack(")) {
-      std::string Arg;
-      if (!parseTemplateArg(Arg) || !consume(')'))
-        return false;
-      Out = {Arg, {}, false};
+      Out = {Elem + " _Complex", {}, false};
       return addSubst(Out);
     }
     if (consume("@pexp(")) {
       if (!parseType(Out) || !consume(')'))
         return false;
       Out.Right += "...";
-      return addSubst(Out);
-    }
-    if (consume("@pidx(")) {
-      std::string Pat, Idx;
-      if (!parseTypeStr(Pat) || !consume(',') || !parseExpr(Idx) ||
-          !consume(')'))
-        return false;
-      Out = {Pat + "...[" + Idx + "]", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@decltype(")) {
-      std::string Ex;
-      if (!parseExpr(Ex) || !consume(')'))
-        return false;
-      Out = {"decltype(" + Ex + ")", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@dep(")) {
-      std::string Qual, Name;
-      if (!parseTypeStr(Qual) || !consume(',') || !parseExprMemberName(Name) ||
-          !consume(')'))
-        return false;
-      Out = {"typename " + Qual + "::" + Name, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@tpltype(")) {
-      std::string Name;
-      PathInfo Dummy;
-      if (!parsePath(Name, /*IsTypePath=*/false, Dummy) || !consume(')'))
-        return false;
-      Out = {Name, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@cauto(")) {
-      std::string Concept;
-      PathInfo Dummy;
-      if (!parsePath(Concept, /*IsTypePath=*/false, Dummy) || !consume(')'))
-        return false;
-      Out = {Concept + " auto", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@dtpl(")) {
-      std::string Name;
-      PathInfo Dummy;
-      if (!parsePath(Name, /*IsTypePath=*/false, Dummy) || !consume(')'))
-        return false;
-      Out = {Name, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@blk(")) {
-      if (!parseType(Out) || !consume(')'))
-        return false;
-      applyDeclaratorOp(Out, "^");
-      return addSubst(Out);
-    }
-    if (consume("@das(")) {
-      std::string AS;
-      if (!parseExpr(AS) || !consume(',') || !parseType(Out) || !consume(')'))
-        return false;
-      applySingleQual(Out, "__attribute__((address_space(" + AS + ")))");
-      return addSubst(Out);
-    }
-    if (consume("@utx(")) {
-      std::string K, Base;
-      if (!parseUnsignedStr(K) || !consume(',') || !parseTypeStr(Base) ||
-          !consume(')'))
-        return false;
-      Out = {"__utx#" + K + "(" + Base + ")", {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@using(")) {
-      std::string P;
-      PathInfo Dummy;
-      if (!parsePath(P, /*IsTypePath=*/false, Dummy) || !consume(')'))
-        return false;
-      Out = {P, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@pipe(")) {
-      bool ReadOnly = consume("r,");
-      if (!ReadOnly && !consume("w,"))
-        return false;
-      std::string Elem;
-      if (!parseTypeStr(Elem) || !consume(')'))
-        return false;
-      Out = {(ReadOnly ? "read_only pipe " : "write_only pipe ") + Elem, {},
-             false};
-      return addSubst(Out);
-    }
-    if (consume("@ovf(")) {
-      bool Wrap = consume("w,");
-      if (!Wrap && !consume("t,"))
-        return false;
-      std::string Elem;
-      if (!parseTypeStr(Elem) || !consume(')'))
-        return false;
-      Out = {(Wrap ? "__ob_wrap " : "__ob_trap ") + Elem, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@objc(")) {
-      std::string Name;
-      if (!parseIdent(Name) || !consume(')'))
-        return false;
-      Out = {Name, {}, false};
-      return addSubst(Out);
-    }
-    if (consume("@objcobj(")) {
-      if (!parseType(Out) || !consume(')'))
-        return false;
-      return addSubst(Out);
-    }
-    if (consume("@raw(")) {
-      std::string K;
-      if (!parseUnsignedStr(K) || !consume(')'))
-        return false;
-      Out = {"<type#" + K + ">", {}, false};
       return addSubst(Out);
     }
     return false;
@@ -1460,18 +1775,6 @@ class NocturneDemangler {
     return checkSize(Out);
   }
 
-  bool parseOptionalDiscriminator(std::string &Out) {
-    if (startsWith("@d")) {
-      Pos += 2;
-      std::string Disc;
-      if (!parseUnsignedStr(Disc))
-        return false;
-      // Local discriminator disambiguates static locals/types without clutter.
-      (void)Disc;
-    }
-    return checkSize(Out);
-  }
-
   /// Parses `decl_path` (`IsTypePath == false`) or `type_path`
   /// (`IsTypePath == true`), registering scope prefixes and template
   /// specializations in exact lockstep with `NocturneMangle.cpp` (§5.3).
@@ -1500,8 +1803,6 @@ class NocturneDemangler {
           if (!parseTemplateArgs(Args))
             return false;
           Out += Args;
-          if (!parseOptionalDiscriminator(Out))
-            return false;
           if (WillRegister && !addSubst(Out))
             return false;
         }
@@ -1518,34 +1819,61 @@ class NocturneDemangler {
         } else if (peek() == '@') {
           if (consume("@anon")) {
             if (consume(':')) {
-              size_t HexStart = Pos;
-              while (!eof() && isHexDigit(peek()))
-                ++Pos;
-              if (Pos == HexStart)
+              std::string Hex;
+              if (!parseHexU64(Hex))
                 return false;
+              SegText = "(local #" + Hex + ")";
+            } else {
+              SegText = "(anonymous namespace)";
             }
-            SegText = "(anonymous namespace)";
-          } else if (consume("@loc(")) {
-            if (!parseEntity(SegText) || !consume(')'))
-              return false;
-          } else if (consume("@lam(")) {
-            std::string Num, Sig;
-            bool HasRet = false;
-            SplitType Ret;
-            if (!parseUnsignedStr(Num) || !consume(',') ||
-                !parseSig(Sig, HasRet, Ret) || !consume(')'))
-              return false;
-            SegText = "{lambda" + Sig + "#" + Num + "}";
-          } else if (consume("@unnamed(")) {
-            std::string Num;
-            if (!parseUnsignedStr(Num) || !consume(')'))
-              return false;
-            SegText = "(unnamed #" + Num + ")";
           } else if (consume("@mod(")) {
             std::string Mod;
             if (!parseModuleName(Mod) || !consume(')'))
               return false;
             SegText = "[module " + Mod + "]";
+          } else if (consume("@loc(")) {
+            if (!parseEntity(SegText) || !consume(')'))
+              return false;
+          } else if (consume("@lam(")) {
+            std::string Num, TReq, Sig;
+            bool HasTReq = false;
+            bool HasRet = false;
+            SplitType Ret;
+            if (!parseUnsignedStr(Num) || !consume(','))
+              return false;
+            if (consume("@treq(")) {
+              HasTReq = true;
+              if (!parseExpr(TReq) || !consume("),"))
+                return false;
+            }
+            if (!parseSig(Sig, HasRet, Ret) || !consume(')'))
+              return false;
+            SegText = "{lambda" + Sig;
+            if (HasTReq)
+              SegText += " requires " + TReq;
+            SegText += "#" + Num + "}";
+          } else if (consume("@unnamed(")) {
+            std::string Num;
+            if (!parseUnsignedStr(Num) || !consume(')'))
+              return false;
+            SegText = "(unnamed #" + Num + ")";
+          } else if (consume("@sb(")) {
+            std::string Num;
+            if (!parseUnsignedStr(Num) || !consume(','))
+              return false;
+            SegText = "[";
+            if (!parseIdent(SegText))
+              return false;
+            while (consume(',')) {
+              SegText += ", ";
+              if (!parseIdent(SegText))
+                return false;
+            }
+            if (!consume(')'))
+              return false;
+            SegText.push_back(']');
+            if (Num != "0")
+              SegText += "#" + Num;
           } else if (consume("@ctor")) {
             SegText = LastBaseName.empty() ? "<ctor>" : LastBaseName;
             IsCtor = true;
@@ -1565,46 +1893,30 @@ class NocturneDemangler {
           } else if (consume("@guide")) {
             SegText = "<deduction guide>";
           } else if (consume("@op:")) {
-            size_t Start = Pos;
-            while (!eof() && isWordChar(peek()))
-              ++Pos;
-            std::string_view Op = mapOperator(Input.substr(Start, Pos - Start));
+            std::string_view OpWord;
+            if (!parseWord(OpWord))
+              return false;
+            std::string_view Op = mapOperator(OpWord);
             if (Op.empty())
               return false;
             SegText.assign(Op);
-          } else if (consume("@decomp(")) {
-            SegText = "[";
-            bool FirstB = true;
-            while (!eof() && peek() != ')') {
-              if (!FirstB) {
-                if (!consume(','))
-                  return false;
-                SegText += ", ";
-              }
-              FirstB = false;
-              if (!parseIdent(SegText))
-                return false;
-            }
-            if (!consume(')'))
-              return false;
-            SegText.push_back(']');
           } else if (consume("@tp(")) {
             std::string D, I;
             if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
                 !consume(')'))
               return false;
             SegText = "T" + D + "_" + I;
-          } else if (consume("@tpack(")) {
-            std::string I;
-            if (!parseUnsignedStr(I) || !consume(')'))
+          } else if (consume("@ttp(")) {
+            std::string D, I;
+            if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
+                !consume(')'))
               return false;
-            SegText = "TPack#" + I;
-          } else if (consume("@dep(")) {
-            std::string Qual, Name;
-            if (!parseTypeStr(Qual) || !consume(',') ||
-                !parseExprMemberName(Name) || !consume(')'))
+            SegText = "TT" + D + "_" + I;
+          } else if (consume("@decltype(")) {
+            std::string Ex;
+            if (!parseExpr(Ex) || !consume(')'))
               return false;
-            SegText = Qual + "::" + Name;
+            SegText = "decltype(" + Ex + ")";
           } else {
             return false;
           }
@@ -1632,13 +1944,9 @@ class NocturneDemangler {
           if (!parseTemplateArgs(Args))
             return false;
           Out += Args;
-          if (!parseOptionalDiscriminator(Out))
-            return false;
           if (WillRegister && !addSubst(Out))
             return false;
         } else {
-          if (!parseOptionalDiscriminator(Out))
-            return false;
           bool WillRegister = IsTypePath || (peek() == '.');
           if (WillRegister && !addSubst(Out))
             return false;
@@ -1654,7 +1962,8 @@ class NocturneDemangler {
     return checkSize(Out);
   }
 
-  /// Parses `entity := decl_path [ sig ]` (`@dtor` has no `sig`).
+  /// Parses `entity := decl_path [ treq ] [ sig ] [ req ]` (`@dtor` has no
+  /// `sig`).
   bool parseEntity(std::string &Out) {
     DepthGuard DG(Depth);
     if (!DG.Ok)
@@ -1665,13 +1974,19 @@ class NocturneDemangler {
     if (!parsePath(Path, /*IsTypePath=*/false, Info))
       return false;
 
-    if (Info.EndsWithDtor) {
-      // Unified destructor has no `<sig>` in mangled form (§1.2, §5.1).
-      Out += Path + "()";
-      return checkSize(Out);
+    std::string TReq;
+    bool HasTReq = false;
+    if (consume("@treq(")) {
+      HasTReq = true;
+      if (!parseExpr(TReq) || !consume(')'))
+        return false;
     }
 
-    if (peek() == '(') {
+    if (Info.EndsWithDtor) {
+      // Unified destructor has no `<sig>` in mangled form (§1.2, §5.1), but
+      // C++20 destructors may carry a trailing `requires` clause (`@req(...)`).
+      Out += Path + "()";
+    } else if (peek() == '(') {
       std::string Sig;
       bool HasRet = false;
       SplitType Ret;
@@ -1686,10 +2001,25 @@ class NocturneDemangler {
       } else {
         Out += Path + Sig;
       }
-      return checkSize(Out);
+    } else {
+      Out += Path;
     }
 
-    Out += Path;
+    std::string Req;
+    bool HasReq = false;
+    if (consume("@req(")) {
+      HasReq = true;
+      if (!parseExpr(Req) || !consume(')'))
+        return false;
+    }
+
+    if (HasTReq && HasReq)
+      Out += " requires (" + TReq + ") && (" + Req + ")";
+    else if (HasTReq)
+      Out += " requires " + TReq;
+    else if (HasReq)
+      Out += " requires " + Req;
+
     return checkSize(Out);
   }
 
@@ -1868,22 +2198,6 @@ public:
       if (!parseModuleName(Mod) || !eof())
         return false;
       Out = "module initializer for " + Mod;
-      return checkSize(Out);
-    }
-
-    if (consume("seh_filter:")) {
-      std::string Target;
-      if (!parseEntity(Target) || !eof())
-        return false;
-      Out = "SEH filter for " + Target;
-      return checkSize(Out);
-    }
-
-    if (consume("seh_finally:")) {
-      std::string Target;
-      if (!parseEntity(Target) || !eof())
-        return false;
-      Out = "SEH finally for " + Target;
       return checkSize(Out);
     }
 

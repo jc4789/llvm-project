@@ -211,6 +211,10 @@ NOSObjectFile::NOSObjectFile(MemoryBufferRef Source, Error &Err)
       Err = parseError(".NOBJ symbol shape out of bounds");
       return;
     }
+    if ((Sym.shape_bytes & 7) != 0) {
+      Err = parseError(".NOBJ symbol shape_bytes is not a multiple of 8");
+      return;
+    }
     if (Sym.scope != NOS_SCOPE_LOCAL && Sym.scope != NOS_SCOPE_IMAGE) {
       Err = parseError(".NOBJ invalid symbol scope");
       return;

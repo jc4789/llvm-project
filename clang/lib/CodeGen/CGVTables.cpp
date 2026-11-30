@@ -766,7 +766,8 @@ static void AddNocturneLayoutOffset(const CodeGenModule &CGM,
 
 static void addNocturneRelativeComponent(const CodeGenModule &CGM,
                                          ConstantArrayBuilder &builder,
-                                         llvm::Constant *component) {
+                                         llvm::Constant *component,
+                                         unsigned vtableAddressPoint) {
   // Null RTTI (when RTTI is disabled) or unused slot emits 0.
   if (!component || component->isNullValue())
     return builder.add(llvm::ConstantInt::get(CGM.Int64Ty, 0));
@@ -778,9 +779,10 @@ static void addNocturneRelativeComponent(const CodeGenModule &CGM,
       target = llvm::DSOLocalEquivalent::get(func);
   }
 
-  // Self-relative 64-bit offset from this slot's own address (&slot)
-  // (docs/nocturne-cxx-abi.md §3.2, NOS_RELOC_RELATIVE64).
-  builder.addRelativeOffset(CGM.Int64Ty, target);
+  // vptr-relative 64-bit offset from this sub-vtable's address point
+  // (&methods[0]) (docs/nocturne-cxx-abi.md §3.1-§3.2, NOS_RELOC_RELATIVE64).
+  builder.addRelativeOffsetToPosition(CGM.Int64Ty, target,
+                                      /*position=*/vtableAddressPoint);
 }
 
 void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
@@ -811,7 +813,8 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
 
   case VTableComponent::CK_RTTI:
     if (NocturneVTables)
-      return addNocturneRelativeComponent(CGM, builder, rtti);
+      return addNocturneRelativeComponent(CGM, builder, rtti,
+                                          vtableAddressPoint);
     if (RelativeCXXABIVTables)
       return addRelativeComponent(builder, rtti, vtableAddressPoint,
                                   vtableHasLocalLinkage,
@@ -915,7 +918,8 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
     }
 
     if (NocturneVTables) {
-      return addNocturneRelativeComponent(CGM, builder, fnPtr);
+      return addNocturneRelativeComponent(CGM, builder, fnPtr,
+                                          vtableAddressPoint);
     } else if (RelativeCXXABIVTables) {
       return addRelativeComponent(
           builder, fnPtr, vtableAddressPoint, vtableHasLocalLinkage,

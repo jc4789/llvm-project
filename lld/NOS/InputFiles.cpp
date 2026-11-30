@@ -303,6 +303,11 @@ bool ObjectFile::parse() {
       error(path + ": symbol[" + Twine(i) + "] shape out of bounds");
       return false;
     }
+    if ((raw.shape_bytes & 7) != 0) {
+      error(path + ": symbol[" + Twine(i) + "] shape_bytes (" +
+            Twine(raw.shape_bytes) + ") is not a multiple of 8");
+      return false;
+    }
     if (raw.scope != NOS_SCOPE_LOCAL && raw.scope != NOS_SCOPE_IMAGE) {
       error(path + ": symbol[" + Twine(i) + "] has invalid scope " +
             Twine(raw.scope));
@@ -517,6 +522,11 @@ bool LibraryFile::parse() {
         error(path + ": export[" + Twine(i) + "] shape out of STRINGS bounds");
         return false;
       }
+      if ((ex.shape_bytes & 7) != 0) {
+        error(path + ": export[" + Twine(i) + "] shape_bytes (" +
+              Twine(ex.shape_bytes) + ") is not a multiple of 8");
+        return false;
+      }
       StringRef name = strings.slice(static_cast<size_t>(ex.name),
                                      static_cast<size_t>(ex.name + ex.name_bytes));
       StringRef shape =
@@ -546,6 +556,11 @@ bool LibraryFile::parse() {
       if (!checkRange(fw.shape, fw.shape_bytes,
                       hasStrings ? stringsTbl.bytes : 0)) {
         error(path + ": forward[" + Twine(i) + "] shape out of STRINGS bounds");
+        return false;
+      }
+      if ((fw.shape_bytes & 7) != 0) {
+        error(path + ": forward[" + Twine(i) + "] shape_bytes (" +
+              Twine(fw.shape_bytes) + ") is not a multiple of 8");
         return false;
       }
       StringRef name = strings.slice(static_cast<size_t>(fw.name),

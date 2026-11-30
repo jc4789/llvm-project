@@ -248,6 +248,11 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
           Err = imageParseError(".NOS import shape out of STRINGS bounds");
           return;
         }
+        if ((Imp.shape_bytes & 7) != 0) {
+          Err = imageParseError(
+              ".NOS import shape_bytes is not a multiple of 8");
+          return;
+        }
         if (!checkNOSRange(Head.image_bytes, Imp.target_offset,
                            sizeof(uint64_t))) {
           Err = imageParseError(".NOS import target_offset out of bounds");
@@ -268,6 +273,11 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
         }
         if (!checkNOSRange(Strings.size(), Exp.shape, Exp.shape_bytes)) {
           Err = imageParseError(".NOS export shape out of STRINGS bounds");
+          return;
+        }
+        if ((Exp.shape_bytes & 7) != 0) {
+          Err = imageParseError(
+              ".NOS export shape_bytes is not a multiple of 8");
           return;
         }
       }
@@ -291,6 +301,11 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
             !checkNOSRange(Strings.size(), F.library, F.library_bytes) ||
             !checkNOSRange(Strings.size(), F.target, F.target_bytes)) {
           Err = imageParseError(".NOS forward string out of STRINGS bounds");
+          return;
+        }
+        if ((F.shape_bytes & 7) != 0) {
+          Err = imageParseError(
+              ".NOS forward shape_bytes is not a multiple of 8");
           return;
         }
       }

@@ -842,10 +842,9 @@ CGCallee NocturneCXXABI::EmitLoadOfMemberFunctionPointer(
 
   Builder.CreateCondBr(IsVirtual, VirtualBB, NonVirtualBB);
 
-  // Virtual dispatch (docs/nocturne-cxx-abi.md §2.2, §3.2):
-  //   vptr      = *(const int64_t *const *)adj_this  // points to methods[0]
-  //   slot_addr = &vptr[target]
-  //   fn        = (const uint8_t *)slot_addr + *slot_addr
+  // Virtual dispatch (docs/nocturne-cxx-abi.md §2.2, §3.1-§3.2):
+  //   vptr = *(const int64_t *const *)adj_this  // points to methods[0]
+  //   fn   = (const uint8_t *)vptr + vptr[target]
   CGF.EmitBlock(VirtualBB);
   llvm::LoadInst *VPtr = Builder.CreateAlignedLoad(
       CGM.GlobalsInt8PtrTy, AdjThis, CGF.getPointerAlign(), "vptr");
@@ -855,7 +854,7 @@ CGCallee NocturneCXXABI::EmitLoadOfMemberFunctionPointer(
       Builder.CreateGEP(CGM.Int64Ty, VPtr, Target, "memptr.vslot");
   llvm::Value *Rel = Builder.CreateAlignedLoad(CGM.Int64Ty, SlotPtr,
                                                llvm::Align(8), "memptr.vrel");
-  llvm::Value *VFn = Builder.CreateGEP(CGF.Int8Ty, SlotPtr, Rel, "memptr.vfn");
+  llvm::Value *VFn = Builder.CreateGEP(CGF.Int8Ty, VPtr, Rel, "memptr.vfn");
   CGF.EmitBranch(EndBB);
 
   // Non-virtual dispatch: fn = (void *)target.
@@ -1450,8 +1449,8 @@ bool NocturneCXXABI::EmitBadCastCall(CodeGenFunction &CGF) {
 llvm::Value *NocturneCXXABI::EmitTypeid(CodeGenFunction &CGF,
                                         QualType SrcRecordTy, Address ThisPtr,
                                         llvm::Type *StdTypeInfoPtrTy) {
-  // docs/nocturne-cxx-abi.md §3.2:
-  //   [vptr - 8] (&vptr[-1]) holds int64_t type_rel = &n_cxx_type - &vptr[-1].
+  // docs/nocturne-cxx-abi.md §3.1-§3.2:
+  //   [vptr - 8] (&vptr[-1]) holds int64_t type_rel = &n_cxx_type - vptr.
   llvm::Value *VPtr = CGF.GetVTablePtr(ThisPtr, CGM.GlobalsInt8PtrTy,
                                        SrcRecordTy->getAsCXXRecordDecl());
   llvm::Value *TypeRelPtr = CGF.Builder.CreateInBoundsGEP(
@@ -1461,7 +1460,7 @@ llvm::Value *NocturneCXXABI::EmitTypeid(CodeGenFunction &CGF,
   llvm::Value *TypeRel = CGF.Builder.CreateAlignedLoad(
       CGM.Int64Ty, TypeRelPtr, llvm::Align(8), "vtable.type_rel");
   llvm::Value *TypeInfo =
-      CGF.Builder.CreateGEP(CGM.Int8Ty, TypeRelPtr, TypeRel, "typeid");
+      CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, TypeRel, "typeid");
   return CGF.Builder.CreateBitCast(TypeInfo, StdTypeInfoPtrTy);
 }
 
@@ -1919,10 +1918,9 @@ CGCallee NocturneCXXABI::getVirtualFunctionPointer(CodeGenFunction &CGF,
                                                    GlobalDecl GD, Address This,
                                                    llvm::Type *Ty,
                                                    SourceLocation Loc) {
-  // docs/nocturne-cxx-abi.md §3.2:
-  //   vptr      = *(const int64_t *const *)this  // points to methods[0]
-  //   slot_addr = &vptr[slot]
-  //   fn        = (const uint8_t *)slot_addr + *slot_addr
+  // docs/nocturne-cxx-abi.md §3.1-§3.2:
+  //   vptr = *(const int64_t *const *)this  // points to methods[0]
+  //   fn   = (const uint8_t *)vptr + vptr[slot]
   if (const auto *DD = dyn_cast<CXXDestructorDecl>(GD.getDecl()))
     GD = GlobalDecl(DD, Dtor_Unified);
 
@@ -1939,7 +1937,7 @@ CGCallee NocturneCXXABI::getVirtualFunctionPointer(CodeGenFunction &CGF,
     CGM.DecorateInstructionWithInvariantGroup(Rel, MD->getParent());
 
   llvm::Value *VFunc =
-      CGF.Builder.CreateGEP(CGM.Int8Ty, SlotPtr, Rel, "vfn");
+      CGF.Builder.CreateGEP(CGM.Int8Ty, VTable, Rel, "vfn");
   return CGCallee(GD, VFunc);
 }
 

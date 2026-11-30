@@ -197,39 +197,41 @@ struct nos_address_map {
 };
 
 /* 呼び出しの形の印（docs/nos.md §3.5、docs/nocturne-native-abi.md §0）
- * STRINGS 内の短い byte 列。ポインター先の型は含まない。
- * 関数: NOS_SHAPE_FN, flags(1B), ret_val, param_count(uleb128), param_val[]
- * データ: NOS_SHAPE_DATA, bytes(uleb128), align(uleb128)
+ * STRINGS 内のリトルエンディアン uint64_t 語の並び（shape_bytes は 8 の倍数）。
+ * ポインター先の型は含まない。
+ * 関数: [ NOS_SHAPE_FN, flags, ret_val..., param_count, param_val... ]
+ * データ: [ NOS_SHAPE_DATA ]（1 語のみ。大きさ・揃えは持たない）
  * shape_bytes == 0 は形の無い印（アセンブリーの宣言など）。
  */
 enum nos_shape_kind {
-    NOS_SHAPE_FN   = 1,
-    NOS_SHAPE_DATA = 2,
+    NOS_SHAPE_FN   = 1ull,
+    NOS_SHAPE_DATA = 2ull,
 };
 
-#define NOS_SHAPE_FN_VARIADIC (1u << 0)
+#define NOS_SHAPE_FN_VARIADIC (1ull << 0)
+#define NOS_SHAPE_FN_WIN64    (1ull << 1)
 
 enum nos_shape_val {
-    NOS_SHAPE_VAL_VOID         = 0x00,
-    NOS_SHAPE_VAL_BOOL         = 0x01,
-    NOS_SHAPE_VAL_S8           = 0x02,
-    NOS_SHAPE_VAL_U8           = 0x03,
-    NOS_SHAPE_VAL_S16          = 0x04,
-    NOS_SHAPE_VAL_U16          = 0x05,
-    NOS_SHAPE_VAL_S32          = 0x06,
-    NOS_SHAPE_VAL_U32          = 0x07,
-    NOS_SHAPE_VAL_I64          = 0x08,
-    NOS_SHAPE_VAL_PTR          = 0x09,
-    NOS_SHAPE_VAL_I128         = 0x0A,
-    NOS_SHAPE_VAL_F16          = 0x0B,
-    NOS_SHAPE_VAL_BF16         = 0x0C,
-    NOS_SHAPE_VAL_F32          = 0x0D,
-    NOS_SHAPE_VAL_F64          = 0x0E,
-    NOS_SHAPE_VAL_F128         = 0x0F,
-    NOS_SHAPE_VAL_VEC          = 0x10, /* + bytes(uleb128) */
-    NOS_SHAPE_VAL_AGG_VEC      = 0x11, /* + bytes(uleb128) + align(uleb128) (§0 規則 1) */
-    NOS_SHAPE_VAL_AGG_INT      = 0x12, /* + bytes(uleb128) + align(uleb128) (§0 規則 2) */
-    NOS_SHAPE_VAL_AGG_INDIRECT = 0x13, /* + bytes(uleb128) + align(uleb128) (§0 規則 3) */
+    NOS_SHAPE_VAL_VOID         = 0ull,
+    NOS_SHAPE_VAL_BOOL         = 1ull,
+    NOS_SHAPE_VAL_S8           = 2ull,
+    NOS_SHAPE_VAL_U8           = 3ull,
+    NOS_SHAPE_VAL_S16          = 4ull,
+    NOS_SHAPE_VAL_U16          = 5ull,
+    NOS_SHAPE_VAL_S32          = 6ull,
+    NOS_SHAPE_VAL_U32          = 7ull,
+    NOS_SHAPE_VAL_I64          = 8ull,
+    NOS_SHAPE_VAL_PTR          = 9ull,
+    NOS_SHAPE_VAL_I128         = 10ull,
+    NOS_SHAPE_VAL_F16          = 11ull,
+    NOS_SHAPE_VAL_BF16         = 12ull,
+    NOS_SHAPE_VAL_F32          = 13ull,
+    NOS_SHAPE_VAL_F64          = 14ull,
+    NOS_SHAPE_VAL_F128         = 15ull,
+    NOS_SHAPE_VAL_VEC          = 16ull, /* + uint64_t bytes */
+    NOS_SHAPE_VAL_AGG_VEC      = 17ull, /* + uint64_t bytes, uint64_t align (§0 規則 1) */
+    NOS_SHAPE_VAL_AGG_INT      = 18ull, /* + uint64_t bytes, uint64_t align (§0 規則 2) */
+    NOS_SHAPE_VAL_AGG_INDIRECT = 19ull, /* + uint64_t bytes, uint64_t align (§0 規則 3) */
 };
 
 /* インポート（docs/nos.md §3.4） */

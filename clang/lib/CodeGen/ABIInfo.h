@@ -14,6 +14,7 @@
 #include "clang/AST/Type.h"
 #include "llvm/IR/CallingConv.h"
 #include "llvm/IR/Type.h"
+#include <string>
 
 namespace llvm {
 class Value;
@@ -70,6 +71,14 @@ public:
   llvm::CallingConv::ID getRuntimeCC() const { return RuntimeCC; }
 
   virtual void computeInfo(CodeGen::CGFunctionInfo &FI) const = 0;
+
+  /// Compute the lowercase-hex encoded .NOS calling-shape seal (docs/nos.md
+  /// §3.5) for a function whose ABI classification has already been computed
+  /// into \p FI. Non-Nocturne targets return an empty string.
+  virtual std::string
+  computeNocturneCallingShape(const CodeGen::CGFunctionInfo &FI) const {
+    return {};
+  }
 
   /// EmitVAArg - Emit the target dependent code to load a value of
   /// \arg Ty from the va_list pointed to by \arg VAListAddr.

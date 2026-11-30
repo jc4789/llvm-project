@@ -202,6 +202,9 @@ public:
     std::string Bytes;
     if (!tryGetFromHex(HexStr, Bytes))
       return Error(HexLoc, "invalid hex digit in .nos_shape");
+    if ((Bytes.size() & 7) != 0)
+      return Error(HexLoc,
+                   ".nos_shape byte length must be a multiple of 8 bytes");
     if (parseEOL())
       return true;
 

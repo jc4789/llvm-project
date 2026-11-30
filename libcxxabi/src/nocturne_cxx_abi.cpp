@@ -1027,7 +1027,7 @@ N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
 
     // Inline 1-load vptr-centered vtable layout (§3):
     //   vptr[-2] (-16): offset_to_top
-    //   vptr[-1] ( -8): type_rel (self-relative from &vptr[-1] to n_cxx_type)
+    //   vptr[-1] ( -8): type_rel (vptr-relative: &type - vptr)
     const int64_t *vptr = *reinterpret_cast<const int64_t *const *>(obj);
     if (!vptr)
         return nullptr;
