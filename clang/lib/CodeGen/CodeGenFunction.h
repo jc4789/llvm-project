@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -631,6 +632,10 @@ public:
   // The CallExpr within the current statement that the musttail attribute
   // applies to.  nullptr if there is no 'musttail' on the current statement.
   const CallExpr *MustTailCall = nullptr;
+
+  /// Addr が、この関数がアドレスで受けた引数のコピーそのものなら、その IR の
+  /// 引数（Nocturne の musttail の呼び出しが渡せるアドレス）。
+  llvm::Value *incomingIndirectArgument(Address Addr);
 
   /// Returns true if a function must make progress, which means the
   /// mustprogress attribute can be added.

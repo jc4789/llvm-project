@@ -27,6 +27,7 @@
 #include "llvm/CodeGen/WinEHFuncInfo.h"
 #include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Transforms/CFGuard.h"
 
@@ -45,6 +46,99 @@ static void errorUnsupported(SelectionDAG &DAG, const SDLoc &dl,
   MachineFunction &MF = DAG.getMachineFunction();
   DAG.getContext()->diagnose(
       DiagnosticInfoUnsupported(MF.getFunction(), Msg, dl.getDebugLoc()));
+}
+
+/// Nocturne の §0：8 byte 以下のベクターは、スタックの欄に値のまま置く。LLVM は
+/// このベクターを 16 byte に広げてあるので（上の 8 byte は決まらない）、欄に
+/// 置くのは下位の 8 byte（CC_X86_64_Nocturne はこれを f64 の BCvt にする）。
+static bool isNocturneSlotVector(const CCValAssign &VA) {
+  return VA.getLocInfo() == CCValAssign::BCvt && VA.getValVT().isVector() &&
+         VA.getValVT().getSizeInBits() != VA.getLocVT().getSizeInBits();
+}
+
+static SDValue nocturneVectorToSlot(SelectionDAG &DAG, const SDLoc &dl,
+                                    SDValue Vector) {
+  return DAG.getNode(ISD::EXTRACT_VECTOR_ELT, dl, MVT::f64,
+                     DAG.getBitcast(MVT::v2f64, Vector),
+                     DAG.getVectorIdxConstant(0, dl));
+}
+
+static SDValue nocturneSlotToVector(SelectionDAG &DAG, const SDLoc &dl,
+                                    SDValue Slot, EVT VT) {
+  return DAG.getBitcast(
+      VT, DAG.getNode(ISD::SCALAR_TO_VECTOR, dl, MVT::v2f64, Slot));
+}
+
+/// 呼び出しの引数の表（CLI.Args）の Index 番の IR の値。表は呼び出しの
+/// 引数から大きさの無い型を除いた物で、結果をスタックに移した呼び出しでは
+/// 先頭に置き場のアドレスが入るので、その時は分からない（nullptr）。
+static const Value *nocturneCallOperand(const TargetLowering::CallLoweringInfo &CLI,
+                                       unsigned Index) {
+  if (!CLI.CB)
+    return nullptr;
+  SmallVector<const Value *, 8> Operands;
+  for (const Use &U : CLI.CB->args())
+    if (!U->getType()->isEmptyTy())
+      Operands.push_back(U.get());
+  if (Operands.size() != CLI.Args.size() || Index >= Operands.size())
+    return nullptr;
+  return Operands[Index];
+}
+
+/// Nocturne の §0 の割り当てを確かめる。どちらも、渡し方を黙って変えずに
+/// コンパイルの誤りにする：
+/// - ymm・zmm で渡すベクターの値は、その幅のレジスターを使える関数でだけ
+///   渡せる。AVX・AVX-512F を使えない関数では、LLVM がベクターを幅の狭い
+///   レジスターに分けている（ベクターのレジスターを使わないコードは除く）。
+/// - 構造体と配列の IR の値を、レジスターとスタックに、または整数とベクターの
+///   レジスターに分けない。分かれるのは、フロントエンドがレジスターを数え
+///   違えた時である。
+template <typename ArgT>
+static void checkNocturneLocations(SelectionDAG &DAG, const SDLoc &dl,
+                                   const X86Subtarget &Subtarget,
+                                   ArrayRef<ArgT> Args,
+                                   ArrayRef<CCValAssign> Locs,
+                                   function_ref<Type *(unsigned)> IRTypeOf) {
+  if (Subtarget.hasSSE1()) {
+    for (const ArgT &Arg : Args) {
+      EVT VT = Arg.ArgVT;
+      if (VT.isVector() && VT.getVectorElementType() != MVT::i1 &&
+          VT.getSizeInBits() > 128 && VT.getSizeInBits() <= 512 &&
+          Arg.VT.getSizeInBits() < VT.getSizeInBits()) {
+        errorUnsupported(DAG, dl,
+                         "ymm・zmm に置くベクターの値は、AVX・AVX-512F を"
+                         "使える関数でだけ渡せる（Nocturne の §0）");
+        return;
+      }
+    }
+  }
+
+  if (!IRTypeOf)
+    return;
+  for (size_t First = 0, E = Args.size(); First != E;) {
+    size_t End = First + 1;
+    unsigned Index = Args[First].OrigArgIndex;
+    while (End != E && Args[End].OrigArgIndex == Index)
+      ++End;
+    if (End - First > 1 && Index != ISD::InputArg::NoArgIndex &&
+        IRTypeOf(Index)->isAggregateType()) {
+      auto Kind = [](const CCValAssign &VA) {
+        if (VA.isMemLoc())
+          return 0;
+        return VA.getLocVT().isScalarInteger() ? 1 : 2;
+      };
+      for (size_t I = First + 1; I != End; ++I) {
+        if (Kind(Locs[I]) != Kind(Locs[First])) {
+          errorUnsupported(DAG, dl,
+                           "構造体と配列の値を、レジスターとスタック、または"
+                           "整数とベクターのレジスターに分けて渡せない（フロント"
+                           "エンドのレジスターの数え違い。Nocturne の §0）");
+          return;
+        }
+      }
+    }
+    First = End;
+  }
 }
 
 /// Returns true if a CC can dynamically exclude a register from the list of
@@ -801,6 +895,8 @@ X86TargetLowering::LowerReturn(SDValue Chain, CallingConv::ID CallConv,
   SmallVector<CCValAssign, 16> RVLocs;
   CCState CCInfo(CallConv, isVarArg, MF, RVLocs, *DAG.getContext());
   CCInfo.AnalyzeReturn(Outs, RetCC_X86);
+  if (Subtarget.isCallingConvNocturne(CallConv))
+    checkNocturneLocations<ISD::OutputArg>(DAG, dl, Subtarget, Outs, RVLocs, {});
 
   SmallVector<std::pair<Register, SDValue>, 4> RetVals;
   for (unsigned I = 0, OutsIndex = 0, E = RVLocs.size(); I != E;
@@ -1164,6 +1260,8 @@ SDValue X86TargetLowering::LowerCallResult(
   CCState CCInfo(CallConv, isVarArg, DAG.getMachineFunction(), RVLocs,
                  *DAG.getContext());
   CCInfo.AnalyzeCallResult(Ins, RetCC_X86);
+  if (Subtarget.isCallingConvNocturne(CallConv))
+    checkNocturneLocations<ISD::InputArg>(DAG, dl, Subtarget, Ins, RVLocs, {});
 
   // Copy all of the result registers out of their specified physreg.
   for (unsigned I = 0, InsIndex = 0, E = RVLocs.size(); I != E;
@@ -1357,7 +1455,10 @@ X86TargetLowering::LowerMemArgument(SDValue Chain, CallingConv::ID CallConv,
       VA.isExtInLoc() && VA.getValVT().getScalarType() == MVT::i1 &&
       VA.getValVT().getSizeInBits() != VA.getLocVT().getSizeInBits();
 
-  if (VA.getLocInfo() == CCValAssign::Indirect || ExtendedInMem)
+  // Nocturne の 8 byte 以下のベクターは、欄に下位の 8 byte（LocVT）がある。
+  bool SlotVector = isNocturneSlotVector(VA);
+
+  if (VA.getLocInfo() == CCValAssign::Indirect || ExtendedInMem || SlotVector)
     ValVT = VA.getLocVT();
   else
     ValVT = VA.getValVT();
@@ -1390,7 +1491,7 @@ X86TargetLowering::LowerMemArgument(SDValue Chain, CallingConv::ID CallConv,
   // indirectly by pointer.
   if (Flags.isCopyElisionCandidate() &&
       VA.getLocInfo() != CCValAssign::Indirect && !ExtendedInMem &&
-      !ScalarizedVector) {
+      !ScalarizedVector && !SlotVector) {
     SDValue PartAddr;
     if (Ins[i].PartOffset == 0) {
       // If this is a one-part value or the first part of a multi-part value,
@@ -1766,6 +1867,11 @@ SDValue X86TargetLowering::LowerFormalArguments(
     CCInfo.AllocateStack(32, Align(8));
 
   CCInfo.AnalyzeArguments(Ins, CC_X86);
+  bool IsNocturne = Subtarget.isCallingConvNocturne(CallConv);
+  if (IsNocturne)
+    checkNocturneLocations<ISD::InputArg>(
+        DAG, dl, Subtarget, Ins, ArgLocs,
+        [&](unsigned Index) { return F.getArg(Index)->getType(); });
 
   // In vectorcall calling convention a second pass is required for the HVA
   // types.
@@ -1777,6 +1883,16 @@ SDValue X86TargetLowering::LowerFormalArguments(
   // input arguments.
   assert(isSortedByValueNo(ArgLocs) &&
          "Argument Location list must be sorted before lowering");
+
+  // Nocturne の末尾呼び出し（musttail と、tailcc などの必ず末尾にする呼び出し）
+  // は、アドレスで渡す引数に、受けたコピーのアドレスを渡す。そのために、
+  // アドレスを関数の入口で仮想レジスターに写す。
+  bool RecordIndirectArgs =
+      IsNocturne && any_of(instructions(F), [](const Instruction &Inst) {
+        const auto *Call = dyn_cast<CallInst>(&Inst);
+        return Call && Call->isTailCall();
+      });
+  SmallVector<SDValue, 4> IndirectArgCopies;
 
   SDValue ArgValue;
   for (unsigned I = 0, InsIndex = 0, E = ArgLocs.size(); I != E;
@@ -1869,6 +1985,43 @@ SDValue X86TargetLowering::LowerFormalArguments(
       assert(VA.isMemLoc());
       ArgValue =
           LowerMemArgument(Chain, CallConv, Ins, dl, DAG, VA, MFI, InsIndex);
+      if (isNocturneSlotVector(VA))
+        ArgValue = nocturneSlotToVector(DAG, dl, ArgValue, VA.getValVT());
+    }
+
+    // Nocturne の §0 の規則 3：受けたのは、呼ぶ側が作ったコピーのアドレス。
+    // 128 bit の整数の二つの部分は、同じ一つのコピーを指す。
+    if (IsNocturne && VA.getLocInfo() == CCValAssign::Indirect) {
+      SDValue Address = ArgValue;
+      // byval の欄は LowerMemArgument が欄そのもののアドレスにするので、
+      // 欄の中のアドレスを読む。
+      if (VA.isMemLoc() && Ins[InsIndex].Flags.isByVal())
+        Address = DAG.getLoad(VA.getLocVT(), dl, Chain, Address,
+                              MachinePointerInfo());
+      unsigned ArgIndex = Ins[InsIndex].OrigArgIndex;
+      if (RecordIndirectArgs && Ins[InsIndex].isOrigArg()) {
+        Register Copy =
+            MF.getRegInfo().createVirtualRegister(&X86::GR64RegClass);
+        IndirectArgCopies.push_back(
+            DAG.getCopyToReg(DAG.getEntryNode(), dl, Copy, Address));
+        FuncInfo->setNocturneIndirectArg(ArgIndex, Copy);
+      }
+      if (Ins[InsIndex].Flags.isByVal()) {
+        InVals.push_back(Address);
+        continue;
+      }
+      while (true) {
+        SDValue PartAddress = DAG.getObjectPtrOffset(
+            dl, Address, TypeSize::getFixed(Ins[InsIndex].PartOffset));
+        InVals.push_back(DAG.getLoad(ArgLocs[I].getValVT(), dl, Chain,
+                                     PartAddress, MachinePointerInfo()));
+        if (I + 1 == E || Ins[InsIndex + 1].OrigArgIndex != ArgIndex ||
+            ArgLocs[I + 1].getLocInfo() != CCValAssign::Indirect)
+          break;
+        ++I;
+        ++InsIndex;
+      }
+      continue;
     }
 
     // If value is passed via pointer - do a load.
@@ -1879,6 +2032,11 @@ SDValue X86TargetLowering::LowerFormalArguments(
     }
 
     InVals.push_back(ArgValue);
+  }
+
+  if (!IndirectArgCopies.empty()) {
+    IndirectArgCopies.push_back(Chain);
+    Chain = DAG.getNode(ISD::TokenFactor, dl, MVT::Other, IndirectArgCopies);
   }
 
   for (unsigned I = 0, E = Ins.size(); I != E; ++I) {
@@ -2159,6 +2317,11 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
     CCInfo.AllocateStack(32, Align(8));
 
   CCInfo.AnalyzeArguments(Outs, CC_X86);
+  bool IsNocturne = Subtarget.isCallingConvNocturne(CallConv);
+  if (IsNocturne)
+    checkNocturneLocations<ISD::OutputArg>(
+        DAG, dl, Subtarget, Outs, ArgLocs,
+        [&](unsigned Index) { return CLI.Args[Index].Ty; });
 
   // In vectorcall calling convention a second pass is required for the HVA
   // types.
@@ -2243,6 +2406,10 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
       ISD::ArgFlagsTy Flags = Outs[ArgIdx].Flags;
 
       if (!Flags.isByVal())
+        continue;
+      // Nocturne の名前のある byval はコピーのアドレスを渡す（Indirect）。
+      // 欄にあるのは値ではなくアドレスで、下の Indirect の処理が扱う。
+      if (IsNocturne && VA.getLocInfo() == CCValAssign::Indirect)
         continue;
 
       auto PtrVT = getPointerTy(DAG.getDataLayout());
@@ -2340,6 +2507,12 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
   assert(isSortedByValueNo(ArgLocs) &&
          "Argument Location list must be sorted before lowering");
 
+  // Nocturne の末尾呼び出しでスタックの欄に書く値（型を変えた後の値、アドレス）。
+  // 128 bit の整数の二つ目の部分のように、前の部分と同じ置き場を使う物は空。
+  SmallVector<SDValue, 16> NocturneLocValues;
+  if (IsNocturne)
+    NocturneLocValues.resize(ArgLocs.size());
+
   // Walk the register/memloc assignments, inserting copies/loads.  In the case
   // of tail call optimization arguments are handle later.
   for (unsigned I = 0, OutIndex = 0, E = ArgLocs.size(); I != E;
@@ -2378,9 +2551,80 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
         Arg = DAG.getNode(ISD::ANY_EXTEND, dl, RegVT, Arg);
       break;
     case CCValAssign::BCvt:
-      Arg = DAG.getBitcast(RegVT, Arg);
+      if (isNocturneSlotVector(VA))
+        Arg = nocturneVectorToSlot(DAG, dl, Arg);
+      else
+        Arg = DAG.getBitcast(RegVT, Arg);
       break;
     case CCValAssign::Indirect: {
+      if (IsNocturne) {
+        // Nocturne の §0 の規則 3：値のコピーのアドレスを渡す。同じ引数の
+        // 続く部分（128 bit の整数の上位）は、同じ一つのコピーに入れる。
+        unsigned ArgIndex = Outs[OutIndex].OrigArgIndex;
+        unsigned Parts = 1;
+        while (I + Parts != E &&
+               Outs[OutIndex + Parts].OrigArgIndex == ArgIndex &&
+               ArgLocs[I + Parts].getLocInfo() == CCValAssign::Indirect)
+          ++Parts;
+        if (isTailCall) {
+          // 末尾呼び出し（兄弟の末尾呼び出しはアドレスで渡す引数を持たないので、
+          // musttail か、tailcc などの必ず末尾にする呼び出し）では、呼ぶ側の
+          // フレームが呼び出しより先に無くなるので、自分が引数として受けた
+          // コピーのアドレスだけを渡せる。
+          Register Address;
+          if (const auto *A =
+                  dyn_cast_or_null<Argument>(nocturneCallOperand(CLI, ArgIndex)))
+            Address = X86Info->getNocturneIndirectArg(A->getArgNo());
+          if (Address) {
+            Arg = DAG.getCopyFromReg(DAG.getEntryNode(), dl, Address,
+                                     getPointerTy(DAG.getDataLayout()));
+          } else {
+            errorUnsupported(DAG, dl,
+                             "musttail などの末尾呼び出しは、アドレスで渡す引数に、"
+                             "自分が引数として受けたコピーのアドレスだけを渡せる"
+                             "（新しいコピーが要る。Nocturne の §0）");
+            Arg = DAG.getUNDEF(getPointerTy(DAG.getDataLayout()));
+          }
+        } else if (isByVal) {
+          int FrameIdx = MF.getFrameInfo().CreateStackObject(
+              Flags.getByValSize(), Flags.getNonZeroByValAlign(), false);
+          SDValue Copy =
+              DAG.getFrameIndex(FrameIdx, getPointerTy(DAG.getDataLayout()));
+          Chain = CreateCopyOfByValArgument(Arg, Copy, Chain, Flags, DAG, dl);
+          Arg = Copy;
+        } else {
+          SDValue Copy = DAG.CreateStackTemporary(Outs[OutIndex].ArgVT);
+          int FI = cast<FrameIndexSDNode>(Copy)->getIndex();
+          SmallVector<SDValue, 2> Stores;
+          for (unsigned Part = 0; Part != Parts; ++Part) {
+            const ISD::OutputArg &Out = Outs[OutIndex + Part];
+            Stores.push_back(DAG.getStore(
+                Chain, dl, OutVals[OutIndex + Part],
+                DAG.getObjectPtrOffset(dl, Copy,
+                                       TypeSize::getFixed(Out.PartOffset)),
+                MachinePointerInfo::getFixedStack(MF, FI, Out.PartOffset)));
+          }
+          Chain = DAG.getNode(ISD::TokenFactor, dl, MVT::Other, Stores);
+          Arg = Copy;
+        }
+        isByVal = false;
+        // 続く部分は同じ置き場なので、置き場には一度だけアドレスを置く。
+        NocturneLocValues[I] = Arg;
+        if (VA.isRegLoc()) {
+          RegsToPass.push_back(std::make_pair(VA.getLocReg(), Arg));
+          if (DAG.getTarget().Options.EmitCallSiteInfo)
+            CSInfo.ArgRegPairs.emplace_back(VA.getLocReg(), I);
+        } else if (!IsSibcall && !isTailCall) {
+          if (!StackPtr.getNode())
+            StackPtr = DAG.getCopyFromReg(Chain, dl, RegInfo->getStackRegister(),
+                                          getPointerTy(DAG.getDataLayout()));
+          MemOpChains.push_back(LowerMemOpCallTo(Chain, StackPtr, Arg, dl, DAG,
+                                                 VA, Flags, false));
+        }
+        I += Parts - 1;
+        OutIndex += Parts - 1;
+        continue;
+      }
       if (isByVal) {
         // Memcpy the argument to a temporary stack slot to prevent
         // the caller from seeing any modifications the callee may make
@@ -2407,6 +2651,9 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
       break;
     }
     }
+
+    if (IsNocturne)
+      NocturneLocValues[I] = Arg;
 
     if (VA.needsCustom()) {
       assert(VA.getValVT() == MVT::v64i1 &&
@@ -2550,13 +2797,23 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
       // Skip inalloca/preallocated arguments.  They don't require any work.
       if (Flags.isInAlloca() || Flags.isPreallocated())
         continue;
+      // Nocturne：型を変えた後の値か、コピーのアドレスを書く。同じ置き場を
+      // 使う続きの部分は飛ばす。
+      bool IsByValCopy = Flags.isByVal();
+      if (IsNocturne && (!IsByValCopy ||
+                         VA.getLocInfo() == CCValAssign::Indirect)) {
+        Arg = NocturneLocValues[I];
+        if (!Arg.getNode())
+          continue;
+        IsByValCopy = false;
+      }
       // Create frame index.
       int32_t Offset = VA.getLocMemOffset()+FPDiff;
       uint32_t OpSize = (VA.getLocVT().getSizeInBits()+7)/8;
       FI = MF.getFrameInfo().CreateFixedObject(OpSize, Offset, true);
       FIN = DAG.getFrameIndex(FI, getPointerTy(DAG.getDataLayout()));
 
-      if (Flags.isByVal()) {
+      if (IsByValCopy) {
         if (SDValue ByValSrc = ByValTemporaries[OutsIndex]) {
           auto PtrVT = getPointerTy(DAG.getDataLayout());
           SDValue DstAddr = DAG.getFrameIndex(FI, PtrVT);
@@ -3131,6 +3388,13 @@ bool X86TargetLowering::isEligibleForSiblingCallOpt(
   // Nocturne passes such addresses in registers too.)
   if (llvm::any_of(ArgLocs, [](const CCValAssign &VA) {
         return VA.getLocInfo() == CCValAssign::Indirect;
+      }))
+    return false;
+
+  // Nocturne の 8 byte 以下のベクターは、欄に値の一部（下位の 8 byte）を
+  // 置くので、受けた欄と同じかを下で比べられない。
+  if (llvm::any_of(ArgLocs, [](const CCValAssign &VA) {
+        return VA.isMemLoc() && isNocturneSlotVector(VA);
       }))
     return false;
 

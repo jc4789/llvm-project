@@ -490,7 +490,8 @@ def RetCC_X86_64_Nocturne : CallingConv<[
   CCIfType<[v32i1], CCPromoteToType<v32i8>>,
   CCIfType<[v64i1], CCPromoteToType<v64i8>>,
 
-  CCIfType<[f16, f32, f64, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+  CCIfType<[f16, f32, f64, f128, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16,
+            v4f32, v2f64],
            CCAssignToReg<[XMM0]>>,
   CCIfType<[v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64],
            CCAssignToReg<[YMM0]>>,
@@ -663,9 +664,14 @@ def CC_X86_64_Nocturne : CallingConv<[
 
   // 可変の部分は、全部をスタックに置く：渡す順に低いアドレスから、それぞれの
   // 値を、大きさを 8 byte に切り上げた欄に置く。欄は 8 byte に揃え、値の整列には
-  // 揃えない。
+  // 揃えない。8 byte 以下のベクター（LLVM は 16 byte に広げて渡す）は、下位の
+  // 8 byte を欄に置く。
   CCIfArgVarArg<CCIfByVal<CCPassByVal<8, 8>>>,
+  CCIfArgVarArg<CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+                CCIf<"isNocturneSlotVector(OrigTy, State)",
+                     CCBitConvertToType<f64>>>>,
   CCIfArgVarArg<CCIfType<[i32, i64, f16, f32, f64], CCAssignToStack<8, 8>>>,
+  CCIfArgVarArg<CCIfType<[f128], CCAssignToStack<16, 8>>>,
   CCIfArgVarArg<CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
                          CCAssignToStack<16, 8>>>,
   CCIfArgVarArg<CCIfType<[v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64],
@@ -676,11 +682,11 @@ def CC_X86_64_Nocturne : CallingConv<[
   // 値で渡す構造体（byval）は、呼ぶ側がコピーを作り、そのアドレスを渡す。
   CCIfByVal<CCPassIndirect<i64>>,
 
-  // x87 の拡張精度と 128 bit の浮動小数は §0 の値の型に無く、8 byte に入らない
-  // 物としてアドレスを渡す。
-  CCIfType<[f80, f128], CCPassIndirect<i64>>,
+  // x87 の拡張精度は、レジスターに置かずにアドレスを渡す。
+  CCIfType<[f80], CCPassIndirect<i64>>,
 
-  CCIfType<[f16, f32, f64, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+  CCIfType<[f16, f32, f64, f128, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16,
+            v4f32, v2f64],
            CCIfSubtarget<"hasSSE1()",
            CCAssignToReg<[XMM0, XMM1, XMM2,  XMM3,  XMM4,  XMM5,  XMM6,  XMM7,
                           XMM8, XMM9, XMM10, XMM11, XMM12, XMM13, XMM14, XMM15]>>>,
@@ -693,7 +699,15 @@ def CC_X86_64_Nocturne : CallingConv<[
            CCAssignToReg<[ZMM0, ZMM1, ZMM2,  ZMM3,  ZMM4,  ZMM5,  ZMM6,  ZMM7,
                           ZMM8, ZMM9, ZMM10, ZMM11, ZMM12, ZMM13, ZMM14, ZMM15]>>>,
 
-  // ベクターのレジスターが残っていないベクターは、アドレスを渡す。
+  // ベクターのレジスターが残っていない時、8 byte 以下のベクター（LLVM は 16 byte
+  // に広げて渡す）は、下位の 8 byte を値のままスタックの欄に置く。整数の
+  // レジスターは使わない。
+  CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+           CCIf<"isNocturneSlotVector(OrigTy, State)", CCBitConvertToType<f64>>>,
+
+  // ベクターのレジスターが残っていない、8 byte に入らない値（128 bit の浮動小数と
+  // ベクター）は、アドレスを渡す。
+  CCIfType<[f128], CCPassIndirect<i64>>,
   CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64,
             v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64,
             v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
@@ -706,7 +720,8 @@ def CC_X86_64_Nocturne : CallingConv<[
 
   CCIfType<[i32], CCAssignToReg<[EAX, EDX, EDI, ESI, R8D, R9D]>>,
 
-  // 128 bit の整数は、続いた二つのレジスターに下位から置く。
+  // 128 bit の整数は、続いた二つのレジスターに下位から置く。二つ残っていなければ
+  // アドレスを渡す。
   CCIfType<[i64], CCIfConsecutiveRegs<CCCustom<"CC_X86_64_Nocturne_I128">>>,
 
   CCIfType<[i64], CCAssignToReg<[RAX, RDX, RDI, RSI, R8, R9]>>,

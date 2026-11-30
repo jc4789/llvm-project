@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -5256,6 +5257,24 @@ void CodeGenFunction::EmitCallArg(CallArgList &args, const Expr *E,
       args.addUncopiedAggregate(L, type);
       return;
     }
+    // Nocturne の §0 の musttail：C++ で引数を自明なコピーか移動で渡す時も、
+    // 引数として受けたコピーを、写さずに呼び出しへ渡す（EmitCall が、musttail
+    // の呼び出しでは受けたコピーのアドレスを渡し、ほかの呼び出しでは写す）。
+    if (MustTailCall && getTarget().getTriple().isOSNocturne()) {
+      const auto *Construct = dyn_cast<CXXConstructExpr>(E->IgnoreParens());
+      if (Construct && Construct->getNumArgs() == 1 &&
+          Construct->getConstructor()->isCopyOrMoveConstructor() &&
+          Construct->getConstructor()->isTrivial()) {
+        const auto *Ref =
+            dyn_cast<DeclRefExpr>(Construct->getArg(0)->IgnoreImplicit());
+        if (Ref && isa<ParmVarDecl>(Ref->getDecl())) {
+          LValue L = EmitLValue(Ref);
+          assert(L.isSimple());
+          args.addUncopiedAggregate(L, type);
+          return;
+        }
+      }
+    }
   }
 
   args.add(EmitAnyExprToTemp(E), type);
@@ -5567,6 +5586,25 @@ static unsigned getMaxVectorWidth(const llvm::Type *Ty) {
   return MaxVectorWidth;
 }
 
+/// Addr が、この関数がアドレスで受けた引数（呼ぶ側が作ったコピー）そのもの
+/// なら、その IR の引数。Nocturne の musttail の呼び出しは、これだけを渡せる。
+llvm::Value *CodeGenFunction::incomingIndirectArgument(Address Addr) {
+  if (!CurFnInfo || Addr.hasOffset())
+    return nullptr;
+  auto *Arg = dyn_cast<llvm::Argument>(Addr.getBasePointer());
+  if (!Arg || Arg->getParent() != CurFn)
+    return nullptr;
+  ClangToLLVMArgMapping IRArgs(getContext(), *CurFnInfo);
+  unsigned ArgNo = 0;
+  for (const CGFunctionInfoArgInfo &Info : CurFnInfo->arguments()) {
+    if ((Info.info.isIndirect() || Info.info.isIndirectAliased()) &&
+        IRArgs.getIRArgs(ArgNo).first == Arg->getArgNo())
+      return Arg;
+    ++ArgNo;
+  }
+  return nullptr;
+}
+
 RValue CodeGenFunction::EmitCall(const CGFunctionInfo &CallInfo,
                                  const CGCallee &Callee,
                                  ReturnValueSlot ReturnValue,
@@ -5762,6 +5800,23 @@ RValue CodeGenFunction::EmitCall(const CGFunctionInfo &CallInfo,
     case ABIArgInfo::Indirect:
     case ABIArgInfo::IndirectAliased: {
       assert(NumIRArgs == 1);
+      // Nocturne の §0：musttail の呼び出しは、呼ぶ側のフレームが呼び出しより
+      // 先に無くなるので、アドレスで渡す引数には、自分が引数として受けた
+      // コピーのアドレスだけを渡せる。
+      if (IsMustTail && getTarget().getTriple().isOSNocturne()) {
+        llvm::Value *Incoming = nullptr;
+        if (I->isAggregate() && I->hasLValue())
+          Incoming = incomingIndirectArgument(I->getKnownLValue().getAddress());
+        if (!Incoming) {
+          CGM.getDiags().Report(MustTailCall ? MustTailCall->getBeginLoc()
+                                             : SourceLocation(),
+                                diag::err_nocturne_musttail_new_copy);
+          Incoming = llvm::PoisonValue::get(
+              IRFuncTy->getParamType(FirstIRArg));
+        }
+        IRCallArgs[FirstIRArg] = Incoming;
+        break;
+      }
       if (I->isAggregate()) {
         // We want to avoid creating an unnecessary temporary+copy here;
         // however, we need one in three cases:

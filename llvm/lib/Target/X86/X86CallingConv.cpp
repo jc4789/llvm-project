@@ -376,9 +376,10 @@ static bool CC_X86_64_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
 }
 
 /// Nocturne の §0 の 128 bit の整数：続いた二つの整数の引数のレジスターに、
-/// 下位、上位の順に置く。レジスターとスタックに分けない。二つ残っていなければ、
-/// スタックの続いた二つの 8 byte の欄に置き、レジスターは使わない（clang は
-/// その場合にアドレスで渡すので、ここに来るのはほかのフロントエンドの IR）。
+/// 下位、上位の順に置く。二つ残っていなければ、呼ぶ側が値のコピーを作り、
+/// そのアドレスを整数の引数として渡す（レジスターが一つ残っていればそこ、
+/// なければスタックの 8 byte の欄）。二つの部分は同じ置き場の Indirect になり、
+/// LowerCall と LowerFormalArguments が一つのコピーにまとめる。
 static bool CC_X86_64_Nocturne_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
                                     CCValAssign::LocInfo &LocInfo,
                                     ISD::ArgFlagsTy &ArgFlags, CCState &State) {
@@ -398,15 +399,31 @@ static bool CC_X86_64_Nocturne_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
   if (!Allocated.empty()) {
     PendingMembers[0].convertToReg(Allocated[0]);
     PendingMembers[1].convertToReg(Allocated[1]);
+    State.addLoc(PendingMembers[0]);
+    State.addLoc(PendingMembers[1]);
   } else {
-    int64_t Offset = State.AllocateStack(16, Align(8));
-    PendingMembers[0].convertToMem(Offset);
-    PendingMembers[1].convertToMem(Offset + 8);
+    // 二つの部分は、同じ一つのアドレスの置き場を指す。
+    MCRegister Reg = State.AllocateReg(Regs);
+    int64_t Offset = Reg ? 0 : State.AllocateStack(8, Align(8));
+    for (const CCValAssign &Part : PendingMembers) {
+      if (Reg)
+        State.addLoc(CCValAssign::getReg(Part.getValNo(), MVT::i64, Reg,
+                                         MVT::i64, CCValAssign::Indirect));
+      else
+        State.addLoc(CCValAssign::getMem(Part.getValNo(), MVT::i64, Offset,
+                                         MVT::i64, CCValAssign::Indirect));
+    }
   }
-  State.addLoc(PendingMembers[0]);
-  State.addLoc(PendingMembers[1]);
   PendingMembers.clear();
   return true;
+}
+
+/// Nocturne の §0：8 byte 以下のベクターの型か。LLVM はこれを 16 byte の
+/// ベクターに広げてから呼び方に渡すので、元の IR の型の大きさで見る。
+static bool isNocturneSlotVector(Type *OrigTy, const CCState &State) {
+  return OrigTy && OrigTy->isVectorTy() &&
+         State.getMachineFunction().getDataLayout().getTypeAllocSize(OrigTy) <=
+             8;
 }
 
 /// Special handling for i128 and fp128: on x86-32, i128 and fp128 get legalized

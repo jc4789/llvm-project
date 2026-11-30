@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -14,6 +15,7 @@
 #define LLVM_LIB_TARGET_X86_X86MACHINEFUNCTIONINFO_H
 
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/CallingConvLower.h"
 #include "llvm/CodeGen/MIRYamlMapping.h"
@@ -178,6 +180,11 @@ private:
   /// that must be forwarded to every musttail call.
   SmallVector<ForwardedRegister, 1> ForwardedMustTailRegParms;
 
+  /// Nocturne の §0：アドレスで受けた引数（IR の引数の番号）ごとに、受けた
+  /// コピーのアドレスを持つ仮想レジスター。musttail の呼び出しは、アドレスで
+  /// 渡す引数に、これだけを渡せる。
+  DenseMap<unsigned, Register> NocturneIndirectArgs;
+
 public:
   X86MachineFunctionInfo() = default;
   X86MachineFunctionInfo(const Function &F, const TargetSubtargetInfo *STI) {}
@@ -262,6 +269,13 @@ public:
 
   SmallVectorImpl<ForwardedRegister> &getForwardedMustTailRegParms() {
     return ForwardedMustTailRegParms;
+  }
+
+  void setNocturneIndirectArg(unsigned ArgNo, Register Address) {
+    NocturneIndirectArgs[ArgNo] = Address;
+  }
+  Register getNocturneIndirectArg(unsigned ArgNo) const {
+    return NocturneIndirectArgs.lookup(ArgNo);
   }
 
   bool isSplitCSR() const { return IsSplitCSR; }

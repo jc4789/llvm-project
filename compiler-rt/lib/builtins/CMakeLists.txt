@@ -332,7 +332,14 @@ set(x86_ARCH_SOURCES
   cpu_model/x86.c
   )
 
-if (NOT MSVC)
+# Nocturne の浮動小数はベクターのレジスターで行い、x87 を使わない
+# （docs/nocturne-native-abi.md §0）ので、丸めの向きと不正確の例外は MXCSR で扱う。
+if (NOCTURNE)
+  set(x86_ARCH_SOURCES
+    ${x86_ARCH_SOURCES}
+    x86_64/fp_mode.c
+  )
+elseif (NOT MSVC)
   set(x86_ARCH_SOURCES
     ${x86_ARCH_SOURCES}
     i386/fp_mode.c
