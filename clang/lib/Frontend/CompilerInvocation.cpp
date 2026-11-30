@@ -48,7 +48,6 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSet.h"
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Config/llvm-config.h"
@@ -4047,20 +4046,6 @@ bool CompilerInvocation::ParseLangArgs(LangOptions &Opts, ArgList &Args,
 
   // Other LangOpts are only initialized when the input is not AST or LLVM IR.
   // FIXME: Should we really be parsing this for an Language::Asm input?
-
-  // -mnocturne-minimum：形と、同じ契約の重なり。
-  {
-    llvm::StringSet<> Contracts;
-    for (const Arg *A : Args.filtered(OPT_mnocturne_minimum_EQ)) {
-      StringRef Provider;
-      unsigned Major, Minor;
-      if (!LangOptions::parseNocturneMinimum(A->getValue(), Provider, Major,
-                                             Minor) ||
-          !Contracts.insert((Provider + ":" + Twine(Major)).str()).second)
-        Diags.Report(diag::err_drv_invalid_value)
-            << A->getAsString(Args) << A->getValue();
-    }
-  }
 
   // FIXME: Cleanup per-file based stuff.
   LangStandard::Kind LangStd = LangStandard::lang_unspecified;

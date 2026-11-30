@@ -1487,8 +1487,6 @@ void MCStreamer::emitXCOFFCInfoSym(StringRef Name, StringRef Metadata) {
 }
 
 void MCStreamer::emitELFSize(MCSymbol *Symbol, const MCExpr *Value) {}
-void MCStreamer::emitNOSContract(MCSymbol *Symbol, StringRef Provider,
-                                 unsigned Major, unsigned Since) {}
 void MCStreamer::emitELFSymverDirective(const MCSymbol *OriginalSym,
                                         StringRef Name, bool KeepOriginalSym) {}
 void MCStreamer::emitLocalCommonSymbol(MCSymbol *Symbol, uint64_t Size,

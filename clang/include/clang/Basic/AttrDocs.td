@@ -5919,18 +5919,6 @@ override declarations with only a function declaration.
   }];
 }
 
-def NocturneContractDocs : Documentation {
-  let Category = DocCatDecl;
-  let Content = [{
-``nocturne_contract("プロバイダー", major, since)`` は、Nocturne の契約の定義から
-生成した宣言の印で、``since`` は宣言が現れた契約の minor。
-``-mnocturne-minimum=<プロバイダー>:<major>.<minor>`` を受けた時、``since`` が
-``minor`` より大きい関数と変数の使用は、宣言が弱くなければエラー、欄と列挙の値の
-使用は警告になる。印のある宣言への未定義のシンボルの参照はオブジェクトに書かれ、
-リンカーはそのプロバイダーからだけ解決する。
-  }];
-}
-
 def LeafDocs : Documentation {
   let Category = DocCatVariable;
   let Content = [{

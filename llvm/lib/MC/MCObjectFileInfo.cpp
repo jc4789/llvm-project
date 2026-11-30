@@ -29,7 +29,6 @@
 #include "llvm/MC/MCSectionWasm.h"
 #include "llvm/MC/MCSectionXCOFF.h"
 #include "llvm/MC/MCSymbolGOFF.h"
-#include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/MC/SectionKind.h"
 #include "llvm/TargetParser/Triple.h"
 
@@ -1342,11 +1341,6 @@ MCSection *MCObjectFileInfo::getNOSChildSection(const MCSection &TextSec,
 
 MCSection *
 MCObjectFileInfo::getStackSizesSection(const MCSection &TextSec) const {
-  // .NOS：関数のセクションごとの STACK_SIZES のセクション。親は関数のセクション
-  // で、リンカーは関数が残る時だけ記録を残す（common/nos.h の
-  // NOS_ROLE_STACK_SIZES）。
-  if (Ctx->getObjectFileType() == MCContext::IsNOS)
-    return getNOSChildSection(TextSec, ".stack_sizes", NOS_ROLE_STACK_SIZES);
   if ((Ctx->getObjectFileType() != MCContext::IsELF) ||
       Ctx->getTargetTriple().isPS4())
     return StackSizesSection;

@@ -2115,18 +2115,6 @@ def LayoutVersion : InheritableAttr, TargetSpecificAttr<TargetMicrosoftRecordLay
   let Documentation = [LayoutVersionDocs];
 }
 
-// Nocturne の契約の宣言（docs/contract.md）：プロバイダー、major、宣言が
-// 現れた minor。-mnocturne-minimum より新しい宣言の使用を検査し、未定義の
-// シンボルの参照を .NOS のオブジェクトの CONTRACT_SYMBOLS に書く。
-def NocturneContract : InheritableAttr {
-  let Spellings = [Clang<"nocturne_contract">];
-  let Args = [StringArgument<"Provider">, UnsignedArgument<"Major">,
-              UnsignedArgument<"Since">];
-  let Subjects = SubjectList<[Function, GlobalVar, Field, EnumConstant],
-                             ErrorDiag>;
-  let Documentation = [NocturneContractDocs];
-}
-
 def Leaf : InheritableAttr {
   let Spellings = [GCC<"leaf">];
   let Subjects = SubjectList<[Function]>;

@@ -185,14 +185,12 @@ void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
   addSystemInclude(DriverArgs, CC1Args, P);
 }
 
-// 契約の最低の版（docs/contract.md の -mnocturne-minimum）は cc1 の Sema が読む。
 // C と C++ のインラインアセンブリーは、オペランドを「書き込む先、読む元」の順に
 // 書く（docs/nocturne-native-abi.md の §0「アセンブリーの書き方」）。-masm= を
 // 渡せば、その方言になる（Clang.cpp が -inline-asm= にする）。
 void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
                                      ArgStringList &CC1Args, BoundArch,
                                      Action::OffloadKind) const {
-  DriverArgs.addAllArgs(CC1Args, {options::OPT_mnocturne_minimum_EQ});
   if (!DriverArgs.hasArg(options::OPT_masm_EQ))
     CC1Args.push_back("-inline-asm=intel");
 }
