@@ -3125,6 +3125,15 @@ bool X86TargetLowering::isEligibleForSiblingCallOpt(
 
   unsigned StackArgsSize = CCInfo.getStackSize();
 
+  // An argument passed indirectly points at a copy in the caller's frame,
+  // which a sibling call would free before the callee reads it. (Win64 always
+  // has stack arguments, the shadow area, so the check below catches it there;
+  // Nocturne passes such addresses in registers too.)
+  if (llvm::any_of(ArgLocs, [](const CCValAssign &VA) {
+        return VA.getLocInfo() == CCValAssign::Indirect;
+      }))
+    return false;
+
   // If the callee takes no arguments then go on to check the results of the
   // call.
   if (!Outs.empty()) {
@@ -3138,8 +3147,6 @@ bool X86TargetLowering::isEligibleForSiblingCallOpt(
         const CCValAssign &VA = ArgLocs[I];
         SDValue Arg = OutVals[I];
         ISD::ArgFlagsTy Flags = Outs[I].Flags;
-        if (VA.getLocInfo() == CCValAssign::Indirect)
-          return false;
         if (!VA.isRegLoc()) {
           if (!MatchingStackOffset(Arg, VA.getLocMemOffset(), Flags, MFI, MRI,
                                    TII, VA))
