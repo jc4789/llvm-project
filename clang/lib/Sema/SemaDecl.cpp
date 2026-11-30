@@ -2937,6 +2937,12 @@ static bool mergeDeclAttribute(Sema &S, NamedDecl *D,
     NewAttr = S.mergeDLLImportAttr(D, *ImportA);
   else if (const auto *ExportA = dyn_cast<DLLExportAttr>(Attr))
     NewAttr = S.mergeDLLExportAttr(D, *ExportA);
+  else if (const auto *NEA = dyn_cast<NocturneExportAttr>(Attr))
+    NewAttr = S.mergeNocturneExportAttr(D, *NEA, /*IsRedecl=*/true);
+  else if (const auto *NIA = dyn_cast<NocturneImportAttr>(Attr))
+    NewAttr = S.mergeNocturneImportAttr(D, *NIA, NIA->getLibrary(),
+                                        NIA->getOptionality(),
+                                        /*IsRedecl=*/true);
   else if (const auto *EA = dyn_cast<ErrorAttr>(Attr))
     NewAttr = S.mergeErrorAttr(D, *EA, EA->getUserDiagnostic());
   else if (const auto *FA = dyn_cast<FormatAttr>(Attr))
@@ -3264,6 +3270,14 @@ void Sema::mergeDeclAttributes(NamedDecl *New, Decl *Old,
     NewAttr->setInherited(true);
     New->addAttr(NewAttr);
   }
+  if (NocturneKeepAttr *OldAttr =
+          Old->getMostRecentDecl()->getAttr<NocturneKeepAttr>()) {
+    if (!New->hasAttr<NocturneKeepAttr>()) {
+      NocturneKeepAttr *NewAttr = OldAttr->clone(Context);
+      NewAttr->setInherited(true);
+      New->addAttr(NewAttr);
+    }
+  }
 
   if (!Old->hasAttrs() && !New->hasAttrs())
     return;
@@ -3386,7 +3400,7 @@ void Sema::mergeDeclAttributes(NamedDecl *New, Decl *Old,
     }
 
     // Already handled.
-    if (isa<UsedAttr>(I) || isa<RetainAttr>(I))
+    if (isa<UsedAttr>(I) || isa<RetainAttr>(I) || isa<NocturneKeepAttr>(I))
       continue;
 
     if (isa<InferredNoReturnAttr>(I)) {
@@ -7252,6 +7266,36 @@ static void checkModularFormatAttr(Sema &S, NamedDecl &ND) {
     S.Diag(ND.getLocation(), diag::err_modular_format_attribute_no_format);
 }
 
+static void checkNocturneAttrs(Sema &S, NamedDecl &ND) {
+  const Attr *NA = ND.getAttr<NocturneExportAttr>();
+  if (!NA)
+    NA = ND.getAttr<NocturneImportAttr>();
+  if (NA) {
+    const auto *VD = dyn_cast<VarDecl>(&ND);
+    if (!ND.isExternallyVisible() || (VD && VD->isStaticLocal())) {
+      S.Diag(NA->getLocation(), diag::err_nocturne_attr_internal_linkage) << NA;
+      ND.dropAttrs<NocturneExportAttr, NocturneImportAttr>();
+      ND.setInvalidDecl();
+      return;
+    }
+  }
+
+  if (const auto *NIA = ND.getAttr<NocturneImportAttr>()) {
+    if (const auto *FD = dyn_cast<FunctionDecl>(&ND);
+        FD && FD->isDefined() && !FD->isInlined()) {
+      S.Diag(NIA->getLocation(), diag::err_nocturne_import_definition);
+      ND.setInvalidDecl();
+    } else if (const auto *VD = dyn_cast<VarDecl>(&ND);
+               VD && !VD->isStaticDataMember() &&
+               VD->isThisDeclarationADefinition() != VarDecl::DeclarationOnly) {
+      S.Diag(VD->getLocation(), diag::err_nocturne_import_definition);
+      if (NIA->getLocation() != VD->getLocation())
+        S.Diag(NIA->getLocation(), diag::note_previous_attribute);
+      ND.setInvalidDecl();
+    }
+  }
+}
+
 static void checkAttributesAfterMerging(Sema &S, NamedDecl &ND) {
   // Ensure that an auto decl is deduced otherwise the checks below might cache
   // the wrong linkage.
@@ -7263,6 +7307,7 @@ static void checkAttributesAfterMerging(Sema &S, NamedDecl &ND) {
   checkSelectAnyAttr(S, ND);
   checkHybridPatchableAttr(S, ND);
   checkInheritableAttr(S, ND);
+  checkNocturneAttrs(S, ND);
   checkLifetimeBoundAttr(S, ND);
 }
 
@@ -14032,6 +14077,13 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
     return;
   }
 
+  // nocturne::import cannot be used on variable definitions.
+  if (VDecl->hasAttr<NocturneImportAttr>() && !VDecl->isStaticDataMember()) {
+    Diag(VDecl->getLocation(), diag::err_nocturne_import_definition);
+    VDecl->setInvalidDecl();
+    return;
+  }
+
   // C99 6.7.8p5. If the declaration of an identifier has block scope, and
   // the identifier has external or internal linkage, the declaration shall
   // have no initializer for the identifier.
@@ -15417,6 +15469,15 @@ void Sema::FinalizeDeclaration(Decl *ThisDecl) {
     }
   }
 
+  if (const auto *NIA = VD->getAttr<NocturneImportAttr>()) {
+    if (VD->isStaticDataMember() && VD->isOutOfLine() &&
+        VD->isThisDeclarationADefinition()) {
+      Diag(VD->getLocation(), diag::err_nocturne_import_definition);
+      Diag(NIA->getLocation(), diag::note_attribute);
+      VD->setInvalidDecl();
+    }
+  }
+
   // dllimport/dllexport variables cannot be thread local, their TLS index
   // isn't exported with the variable.
   if (DLLAttr && VD->getTLSKind()) {
@@ -16513,6 +16574,15 @@ Decl *Sema::ActOnStartOfFunctionDef(Scope *FnBodyScope, Decl *D,
       !FD->isTemplateInstantiation()) {
     assert(!FD->hasAttr<DLLExportAttr>());
     Diag(FD->getLocation(), diag::err_attribute_dllimport_function_definition);
+    FD->setInvalidDecl();
+    return D;
+  }
+
+  // nocturne::import cannot be applied to non-inline function definitions.
+  if (FD->hasAttr<NocturneImportAttr>() && !FD->isInlined() &&
+      !FD->isTemplateInstantiation()) {
+    assert(!FD->hasAttr<NocturneExportAttr>());
+    Diag(FD->getLocation(), diag::err_nocturne_import_definition);
     FD->setInvalidDecl();
     return D;
   }

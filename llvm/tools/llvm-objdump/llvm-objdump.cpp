@@ -3685,31 +3685,6 @@ static void dumpArchive(const Archive *A) {
     reportError(std::move(Err), A->getFileName());
 }
 
-/// .NOS のアーカイブの、オブジェクトのメンバー（ツール用のデータは読まない）。
-static void dumpNOSArchive(const NOSArchive &A) {
-  for (uint32_t I = 0; I < A.getNumberOfMembers(); I++) {
-    NOSArchive::Member M = A.getMember(I);
-    if (M.Kind != NOS_MEMBER_OBJECT)
-      continue;
-    Expected<std::unique_ptr<NOSObjectFile>> O = NOSObjectFile::create(M.Buffer);
-    if (!O)
-      reportError(O.takeError(), M.Name, A.getFileName());
-    dumpObject(O->get(), A.getFileName());
-  }
-}
-
-/// スライスが一つでない .NOS のイメージの、マシンを知っているスライス。
-static void dumpNOSFatImage(const NOSFatImage &F) {
-  for (uint32_t I = 0; I < F.getNumberOfSlices(); I++) {
-    if (F.getSliceMachine(I) != NOS_MACHINE_X86_64)
-      continue;
-    Expected<std::unique_ptr<NOSImageFile>> O = F.getSlice(I);
-    if (!O)
-      reportError(O.takeError(), F.getFileName());
-    dumpObject(O->get());
-  }
-}
-
 /// Open file and figure out how to dump it.
 static void dumpInput(StringRef file) {
   // If we are using the Mach-O specific object file parser, then let it parse
@@ -3732,10 +3707,6 @@ static void dumpInput(StringRef file) {
     parseInputMachO(UB);
   else if (OffloadBinary *OB = dyn_cast<OffloadBinary>(&Binary))
     dumpOffloadSections(*OB);
-  else if (NOSArchive *NA = dyn_cast<NOSArchive>(&Binary))
-    dumpNOSArchive(*NA);
-  else if (NOSFatImage *NF = dyn_cast<NOSFatImage>(&Binary))
-    dumpNOSFatImage(*NF);
   else
     reportError(errorCodeToError(object_error::invalid_file_type), file);
 }

@@ -63,24 +63,19 @@ const MCExpr *X86ELFTargetObjectFile::getDebugThreadLocalSymbol(
   return MCSymbolRefExpr::create(Sym, X86::S_DTPOFF, getContext());
 }
 
-X86NOSTargetObjectFile::X86NOSTargetObjectFile() {
-  BranchSpecifier = X86::S_PLT;
-}
-
 const MCExpr *X86NOSTargetObjectFile::getTTypeGlobalReference(
     const GlobalValue *GV, unsigned Encoding, const TargetMachine &TM,
     MachineModuleInfo *MMI, MCStreamer &Streamer) const {
-  // 型の情報は別のイメージにありうるので、型の表はリンカーが作るスロットを
-  // PC 相対で指す（TargetLoweringObjectFileNOS::Initialize の TTypeEncoding）。
-  assert((Encoding & DW_EH_PE_indirect) && (Encoding & DW_EH_PE_pcrel) &&
-         "the .NOS type table points to slots, pc-relative");
-  return MCSymbolRefExpr::create(TM.getSymbol(GV), X86::S_GOTPCREL,
-                                 getContext());
+  if ((Encoding & DW_EH_PE_indirect) && (Encoding & DW_EH_PE_pcrel))
+    return MCSymbolRefExpr::create(TM.getSymbol(GV), X86::S_NOS_IMPORT,
+                                   getContext());
+  return TargetLoweringObjectFileNOS::getTTypeGlobalReference(
+      GV, Encoding, TM, MMI, Streamer);
 }
 
 const MCExpr *
 X86NOSTargetObjectFile::getDebugThreadLocalSymbol(const MCSymbol *Sym) const {
-  return MCSymbolRefExpr::create(Sym, X86::S_DTPOFF, getContext());
+  return MCSymbolRefExpr::create(Sym, X86::S_NOS_THREAD64, getContext());
 }
 
 const MCExpr *X86_64ELFTargetObjectFile::getIndirectSymViaGOTPCRel(

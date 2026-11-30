@@ -10485,3 +10485,33 @@ The attribute is also supported with blocks and in Objective-C.
   }
   }];
 }
+
+def NocturneExportDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+The ``[[nocturne::export]]`` attribute marks a function, variable, or C++ class
+for export in the `.NOS` image export table on Nocturne OS targets.
+  }];
+}
+
+def NocturneImportDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+The ``[[nocturne::import("library")]]`` attribute marks a function, variable, or
+C++ class declaration as imported from the named Nocturne OS library (`.NLIB`).
+The optional second argument ``optional``
+(``[[nocturne::import("library", optional)]]``) marks the import with
+``NOS_IMPORT_OPTIONAL``, allowing the import slot to resolve to null if the
+symbol is absent in the target library at load time.
+  }];
+}
+
+def NocturneKeepDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+The ``[[nocturne::keep]]`` attribute forces the compiler to emit the annotated
+function or non-local variable and marks its `.NOBJ` chunk with
+``NOS_CHUNK_KEEP`` so the linker retains it whenever its translation unit is
+retained.
+  }];
+}

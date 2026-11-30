@@ -6786,6 +6786,130 @@ static void handleDLLAttr(Sema &S, Decl *D, const ParsedAttr &A) {
     D->addAttr(NewAttr);
 }
 
+NocturneExportAttr *
+Sema::mergeNocturneExportAttr(Decl *D, const AttributeCommonInfo &CI,
+                              bool IsRedecl) {
+  if (const auto *ExistingImport = D->getAttr<NocturneImportAttr>()) {
+    SourceLocation ErrLoc = IsRedecl ? ExistingImport->getLocation() : CI.getLoc();
+    SourceLocation NoteLoc = IsRedecl ? CI.getLoc() : ExistingImport->getLocation();
+    Diag(ErrLoc, diag::err_nocturne_export_import_conflict);
+    Diag(NoteLoc, diag::note_conflicting_attribute);
+    return nullptr;
+  }
+
+  if (const auto *RD = dyn_cast<CXXRecordDecl>(D)) {
+    if (RD->isInAnonymousNamespace() || RD->isLocalClass()) {
+      Diag(CI.getLoc(), diag::err_nocturne_attr_internal_linkage) << CI;
+      return nullptr;
+    }
+  }
+
+  if (D->hasAttr<NocturneExportAttr>())
+    return nullptr;
+
+  return ::new (Context) NocturneExportAttr(Context, CI);
+}
+
+NocturneImportAttr *
+Sema::mergeNocturneImportAttr(Decl *D, const AttributeCommonInfo &CI,
+                              StringRef Library,
+                              NocturneImportAttr::OptionalityKind Optionality,
+                              bool IsRedecl) {
+  if (const auto *ExistingExport = D->getAttr<NocturneExportAttr>()) {
+    SourceLocation ErrLoc = IsRedecl ? ExistingExport->getLocation() : CI.getLoc();
+    SourceLocation NoteLoc = IsRedecl ? CI.getLoc() : ExistingExport->getLocation();
+    Diag(ErrLoc, diag::err_nocturne_export_import_conflict);
+    Diag(NoteLoc, diag::note_conflicting_attribute);
+    return nullptr;
+  }
+
+  if (const auto *ExistingImport = D->getAttr<NocturneImportAttr>()) {
+    SourceLocation ErrLoc = IsRedecl ? ExistingImport->getLocation() : CI.getLoc();
+    SourceLocation NoteLoc = IsRedecl ? CI.getLoc() : ExistingImport->getLocation();
+    StringRef NewLib = IsRedecl ? ExistingImport->getLibrary() : Library;
+    StringRef OldLib = IsRedecl ? Library : ExistingImport->getLibrary();
+    if (ExistingImport->getLibrary() != Library) {
+      Diag(ErrLoc, diag::err_nocturne_import_conflict)
+          << 0 << NewLib << OldLib;
+      Diag(NoteLoc, diag::note_previous_attribute);
+      return nullptr;
+    }
+    if (ExistingImport->getOptionality() != Optionality) {
+      Diag(ErrLoc, diag::err_nocturne_import_conflict) << 1;
+      Diag(NoteLoc, diag::note_previous_attribute);
+      return nullptr;
+    }
+    return nullptr;
+  }
+
+  if (const auto *RD = dyn_cast<CXXRecordDecl>(D)) {
+    if (RD->isInAnonymousNamespace() || RD->isLocalClass()) {
+      Diag(CI.getLoc(), diag::err_nocturne_attr_internal_linkage) << CI;
+      return nullptr;
+    }
+  }
+
+  if (const auto *FD = dyn_cast<FunctionDecl>(D)) {
+    if ((FD->hasBody() || FD->isThisDeclarationADefinition()) &&
+        !FD->isInlined()) {
+      Diag(CI.getLoc(), diag::err_nocturne_import_definition);
+      return nullptr;
+    }
+  } else if (const auto *VD = dyn_cast<VarDecl>(D)) {
+    if (!VD->isStaticDataMember() &&
+        VD->isThisDeclarationADefinition() != VarDecl::DeclarationOnly) {
+      Diag(IsRedecl ? VD->getLocation() : CI.getLoc(),
+           diag::err_nocturne_import_definition);
+      if (IsRedecl)
+        Diag(CI.getLoc(), diag::note_previous_attribute);
+      return nullptr;
+    }
+  }
+
+  return ::new (Context) NocturneImportAttr(Context, CI, Library, Optionality);
+}
+
+static void handleNocturneExportAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  if (auto *NewAttr = S.mergeNocturneExportAttr(D, AL))
+    D->addAttr(NewAttr);
+}
+
+static void handleNocturneImportAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  StringRef Library;
+  SourceLocation LibLoc;
+  if (!S.checkStringLiteralArgumentAttr(AL, 0, Library, &LibLoc))
+    return;
+  if (Library.empty()) {
+    S.Diag(LibLoc, diag::err_nocturne_import_empty_library);
+    return;
+  }
+
+  NocturneImportAttr::OptionalityKind Optionality =
+      NocturneImportAttr::Required;
+  if (AL.getNumArgs() == 2) {
+    if (!AL.isArgIdent(1)) {
+      S.Diag(AL.getLoc(), diag::err_attribute_argument_n_type)
+          << AL << 2 << AANT_ArgumentIdentifier;
+      return;
+    }
+    IdentifierLoc *OptLoc = AL.getArgAsIdent(1);
+    if (!NocturneImportAttr::ConvertStrToOptionalityKind(
+            OptLoc->getIdentifierInfo()->getName(), Optionality) ||
+        Optionality != NocturneImportAttr::Optional) {
+      S.Diag(OptLoc->getLoc(), diag::warn_attribute_type_not_supported)
+          << AL << OptLoc->getIdentifierInfo();
+      return;
+    }
+  }
+
+  if (auto *NewAttr = S.mergeNocturneImportAttr(D, AL, Library, Optionality))
+    D->addAttr(NewAttr);
+}
+
+static void handleNocturneKeepAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  handleSimpleAttribute<NocturneKeepAttr>(S, D, AL);
+}
+
 MSInheritanceAttr *
 Sema::mergeMSInheritanceAttr(Decl *D, const AttributeCommonInfo &CI,
                              bool BestCase,
@@ -7710,6 +7834,15 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
   case ParsedAttr::AT_DLLExport:
   case ParsedAttr::AT_DLLImport:
     handleDLLAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneExport:
+    handleNocturneExportAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneImport:
+    handleNocturneImportAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneKeep:
+    handleNocturneKeepAttr(S, D, AL);
     break;
   case ParsedAttr::AT_AMDGPUFlatWorkGroupSize:
     S.AMDGPU().handleAMDGPUFlatWorkGroupSizeAttr(D, AL);

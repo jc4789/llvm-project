@@ -26,6 +26,7 @@
 #include "llvm/IR/ConstantRange.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/GlobalValue.h"
+#include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/CodeGen.h"
@@ -121,6 +122,16 @@ X86Subtarget::classifyLocalReference(const GlobalValue *GV) const {
   return X86II::MO_GOTOFF;
 }
 
+static bool hasNocturneImportAttr(const GlobalValue *GV) {
+  if (!GV || !GV->isDeclaration())
+    return false;
+  if (const auto *F = dyn_cast<Function>(GV))
+    return F->hasFnAttribute("nocturne-import-lib");
+  if (const auto *GVar = dyn_cast<GlobalVariable>(GV))
+    return GVar->hasAttribute("nocturne-import-lib");
+  return false;
+}
+
 unsigned char X86Subtarget::classifyGlobalReference(const GlobalValue *GV,
                                                     const Module &M) const {
   // The static large model never uses stubs.
@@ -139,6 +150,12 @@ unsigned char X86Subtarget::classifyGlobalReference(const GlobalValue *GV,
         return X86II::MO_NO_FLAG;
     }
   }
+
+  // Nocturne .NOS (docs/nos.md §5.3): explicitly imported globals load their
+  // address from the 8-byte import slot (NOS_RELOC_IMPORT_RELATIVE32); all
+  // other references use direct RIP-relative addressing (NOS_RELOC_RELATIVE32).
+  if (isTargetNOS())
+    return hasNocturneImportAttr(GV) ? X86II::MO_NOS_IMPORT : X86II::MO_NO_FLAG;
 
   if (TM.shouldAssumeDSOLocal(GV))
     return classifyLocalReference(GV);
@@ -190,6 +207,14 @@ X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV) const {
 unsigned char
 X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV,
                                               const Module &M) const {
+  // Nocturne .NOS (docs/nos.md §5.3): explicitly imported functions use direct
+  // indirect call through the import slot (`call [rip + sym@NOS_IMPORT]`).
+  // Unannotated extern declarations use direct `call sym` (NOS_RELOC_RELATIVE32)
+  // so nos-link resolves within the image or synthesizes a `jmp [rip + slot]`
+  // stub when resolved against a .NLIB.
+  if (isTargetNOS())
+    return hasNocturneImportAttr(GV) ? X86II::MO_NOS_IMPORT : X86II::MO_NO_FLAG;
+
   if (TM.shouldAssumeDSOLocal(GV))
     return X86II::MO_NO_FLAG;
 
@@ -229,10 +254,6 @@ X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV,
       // If the function is marked as non-lazy, generate an indirect call
       // which loads from the GOT directly. This avoids runtime overhead
       // at the cost of eager binding (and one extra byte of encoding).
-      return X86II::MO_GOTPCREL;
-    // .NOS の -fno-plt（既定）：コード生成が呼ぶ関数（memcpy など）も、
-    // イメージの外にありうるのでスロットを呼ぶ（SLOT32_BRANCH）。
-    if (!F && isTargetNOS() && M.getRtLibUseGOT())
       return X86II::MO_GOTPCREL;
     return X86II::MO_NO_FLAG;
   }

@@ -3420,7 +3420,8 @@ void CodeGenModule::setNonAliasAttributes(GlobalDecl GD,
 
   if (D) {
     if (auto *GV = dyn_cast<llvm::GlobalVariable>(GO)) {
-      if (D->hasAttr<RetainAttr>())
+      if ((D->hasAttr<RetainAttr>() || D->hasAttr<NocturneKeepAttr>()) &&
+          !GV->isDeclaration())
         addUsedGlobal(GV);
       if (auto *SA = D->getAttr<PragmaClangBSSSectionAttr>())
         GV->addAttribute("bss-section", SA->getName());
@@ -3433,7 +3434,7 @@ void CodeGenModule::setNonAliasAttributes(GlobalDecl GD,
     }
 
     if (auto *F = dyn_cast<llvm::Function>(GO)) {
-      if (D->hasAttr<RetainAttr>())
+      if (D->hasAttr<RetainAttr>() || D->hasAttr<NocturneKeepAttr>())
         addUsedGlobal(F);
       if (auto *SA = D->getAttr<PragmaClangTextSectionAttr>())
         if (!D->getAttr<SectionAttr>())
@@ -3725,7 +3726,7 @@ void CodeGenModule::addUsedOrCompilerUsedGlobal(llvm::GlobalValue *GV) {
   assert((isa<llvm::Function>(GV) || !GV->isDeclaration()) &&
          "Only globals with definition can force usage.");
   // ELF と .NOS では、used はコンパイラーに残させるだけで、リンカーに残させる
-  // のは retain（.NOS の NOS_SECTION_RETAIN）。
+  // のは retain / [[nocturne::keep]]（.NOS の NOS_CHUNK_KEEP）。
   if (getTriple().isOSBinFormatELF() || getTriple().isOSBinFormatNOS())
     LLVMCompilerUsed.emplace_back(GV);
   else

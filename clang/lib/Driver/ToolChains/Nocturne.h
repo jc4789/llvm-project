@@ -41,8 +41,9 @@ public:
 namespace toolchains {
 
 // SDK（sysroot。--sysroot が無ければ C:\Nocturne\SDK）は、C と C++ の
-// ライブラリーのヘッダーを Include に、リンクの入力を Lib に持つ。C++ の
-// ランタイムは共有ライブラリー cxx.NLIB（libc++、libc++abi、libunwind）。
+// ライブラリーのヘッダーを Include に、リンクの入力（.NOBJ / .NLIB）を
+// Lib に持つ。C++ のランタイムはライブラリー cxx.NLIB（libc++、libc++abi）、
+// 例外の巻き戻しは .NOS 固有の表（NOS_TABLE_UNWIND）と core.NLIB を使う。
 class LLVM_LIBRARY_VISIBILITY Nocturne final : public ToolChain {
 public:
   Nocturne(const Driver &D, const llvm::Triple &Triple,
@@ -51,16 +52,17 @@ public:
   bool HasNativeLLVMSupport() const override { return true; }
   bool IsMathErrnoDefault() const override { return false; }
   // プログラムは PIE（CODE のリージョンはリロケーションを持たない）。
-  // ライブラリーは -fPIC で組む（TLS をディスクリプターで参照する）。
+  // ライブラリーは -fPIC で組む（スレッドごとのデータは thread_index と
+  // スレッドごとの表から参照する：docs/nos.md §3.6）。
   bool isPICDefault() const override { return false; }
   bool isPIEDefault(const llvm::opt::ArgList &Args) const override {
     return true;
   }
   bool isPICDefaultForced() const override { return false; }
 
-  // SDK のランタイムは compiler-rt、アンワインダーは cxx.NLIB の中の
-  // libunwind（無しも選べる）、C++ の標準ライブラリーは libc++ だけ。ほかの
-  // 名前はエラー。
+  // コンパイラーのランタイムは compiler-rt（clang_rt.builtins.NOBJ）、
+  // 巻き戻しは .NOS 固有（unwindlib は none だけ）、C++ の標準ライブラリーは
+  // libc++（cxx.NLIB）だけ。ほかの名前はエラー。
   RuntimeLibType
   GetRuntimeLibType(const llvm::opt::ArgList &Args) const override;
   UnwindLibType GetUnwindLibType(const llvm::opt::ArgList &Args) const override;

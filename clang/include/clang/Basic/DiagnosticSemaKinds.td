@@ -13493,6 +13493,17 @@ def warn_import_on_definition : Warning<
   "import %select{module|name}0 cannot be applied to a function with a definition">,
   InGroup<IgnoredAttributes>;
 
+def err_nocturne_import_empty_library : Error<
+  "'nocturne::import' library name must not be empty">;
+def err_nocturne_import_definition : Error<
+  "'nocturne::import' cannot be applied to a definition">;
+def err_nocturne_import_conflict : Error<
+  "'nocturne::import' %select{library '%1' does not match '%2'|optionality does not match}0 on previous declaration">;
+def err_nocturne_export_import_conflict : Error<
+  "'nocturne::export' and 'nocturne::import' cannot be combined on the same declaration">;
+def err_nocturne_attr_internal_linkage : Error<
+  "%0 cannot be applied to a declaration with internal linkage">;
+
 def err_preserve_field_info_not_field : Error<
   "__builtin_preserve_field_info argument %0 not a field access">;
 def err_preserve_field_info_not_const: Error<

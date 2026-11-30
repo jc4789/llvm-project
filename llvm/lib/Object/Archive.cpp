@@ -1105,8 +1105,6 @@ object::Archive::Kind Archive::getDefaultKindForTriple(const Triple &T) {
     return object::Archive::K_COFF;
   if (T.isOSzOS())
     return object::Archive::K_ZOS;
-  if (T.isOSBinFormatNOS())
-    return object::Archive::K_NOS;
   return object::Archive::K_GNU;
 }
 

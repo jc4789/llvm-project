@@ -798,19 +798,16 @@ static uint64_t resolveWasm64(uint64_t Type, uint64_t Offset, uint64_t S,
   }
 }
 
-// .NOS の x86-64（nos.h の enum nos_x86_64_relocation）。オブジェクトのセクションの
-// アドレスは 0 なので、S はセクションの中のオフセット、P は Offset。
+// .NOS の x86-64（nos.h の enum nos_reloc_kind）。オブジェクトの塊の
+// アドレスは 0 なので、S は塊の中のオフセット、P は Offset。
 static bool supportsNOSX86_64(uint64_t Type) {
   switch (Type) {
-  case NOS_X86_64_ABS64:
-  case NOS_X86_64_ABS32:
-  case NOS_X86_64_ABS32S:
-  case NOS_X86_64_PC32:
-  case NOS_X86_64_PC64:
-  case NOS_X86_64_TLS_OFFSET32:
-  case NOS_X86_64_TLS_OFFSET64:
-  case NOS_X86_64_SECTION32:
-  case NOS_X86_64_SECTION64:
+  case NOS_RELOC_ABSOLUTE64:
+  case NOS_RELOC_RELATIVE32:
+  case NOS_RELOC_IMAGE64:
+  case NOS_RELOC_HEADER64:
+  case NOS_RELOC_THREAD32:
+  case NOS_RELOC_THREAD64:
     return true;
   default:
     return false;
@@ -820,19 +817,16 @@ static bool supportsNOSX86_64(uint64_t Type) {
 static uint64_t resolveNOSX86_64(uint64_t Type, uint64_t Offset, uint64_t S,
                                  uint64_t /*LocData*/, int64_t Addend) {
   switch (Type) {
-  case NOS_X86_64_ABS64:
-  case NOS_X86_64_TLS_OFFSET64:
-  case NOS_X86_64_SECTION64:
+  case NOS_RELOC_ABSOLUTE64:
+  case NOS_RELOC_IMAGE64:
+  case NOS_RELOC_THREAD64:
     return S + Addend;
-  case NOS_X86_64_PC64:
-    return S + Addend - Offset;
-  case NOS_X86_64_ABS32:
-  case NOS_X86_64_ABS32S:
-  case NOS_X86_64_TLS_OFFSET32:
-  case NOS_X86_64_SECTION32:
-    return (S + Addend) & 0xFFFFFFFF;
-  case NOS_X86_64_PC32:
-    return (S + Addend - Offset) & 0xFFFFFFFF;
+  case NOS_RELOC_HEADER64:
+    return static_cast<uint64_t>(Addend);
+  case NOS_RELOC_THREAD32:
+    return (S + Addend) & 0xFFFFFFFFULL;
+  case NOS_RELOC_RELATIVE32:
+    return (S + Addend - (Offset + 4)) & 0xFFFFFFFFULL;
   default:
     llvm_unreachable("Invalid relocation type");
   }

@@ -106,7 +106,6 @@ Expected<std::unique_ptr<Binary>> object::createBinary(MemoryBufferRef Buffer,
   case file_magic::tapi_file:
     return TapiUniversal::create(Buffer);
   case file_magic::nos_object:
-  case file_magic::nos_archive:
   case file_magic::nos_image:
     return createNOSBinary(Buffer);
   }

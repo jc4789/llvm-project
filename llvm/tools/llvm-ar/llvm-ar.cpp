@@ -19,7 +19,6 @@
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/Object/Archive.h"
 #include "llvm/Object/ArchiveWriter.h"
-#include "llvm/Object/NOS.h"
 #include "llvm/Object/SymbolicFile.h"
 #include "llvm/Support/Chrono.h"
 #include "llvm/Support/CommandLine.h"
@@ -494,30 +493,21 @@ static ArchiveOperation parseCommandLine() {
 
 // Implements the 'p' operation. This function traverses the archive
 // looking for members that match the path list.
-/// 今あるアーカイブのメンバー一つ。ar の形式のメンバー（Child）はヘッダーの値（モード、
-/// 時刻、所有者）を持ち、.NOS のアーカイブのメンバーは名前と中身（Buffer）だけを持つ。
 struct OldMember {
   StringRef Name;
-  std::optional<object::Archive::Child> Child;
-  MemoryBufferRef Buffer;
+  object::Archive::Child Child;
 };
 
-/// 今あるアーカイブ：ar の形式（Ar）か、.NOS のアーカイブ（NOS）のどちらか一つ。
 struct OldArchive {
   object::Archive *Ar = nullptr;
-  object::NOSArchive *NOS = nullptr;
   std::vector<OldMember> Members;
 
-  object::Archive::Kind kind() const {
-    return Ar ? Ar->kind() : object::Archive::K_NOS;
-  }
-  bool isThin() const { return Ar && Ar->isThin(); }
+  object::Archive::Kind kind() const { return Ar->kind(); }
+  bool isThin() const { return Ar->isThin(); }
 };
 
 static StringRef getContents(const OldMember &M) {
-  if (!M.Child)
-    return M.Buffer.getBuffer();
-  Expected<StringRef> DataOrErr = M.Child->getBuffer();
+  Expected<StringRef> DataOrErr = M.Child.getBuffer();
   failIfError(DataOrErr.takeError());
   return *DataOrErr;
 }
@@ -543,8 +533,8 @@ static void printMode(unsigned mode) {
 // ('v' modifier) then the file type, permission mode, user, group, size, and
 // modification time are also printed.
 static void doDisplayTable(StringRef Name, const OldMember &M) {
-  if (Verbose && M.Child) {
-    const object::Archive::Child &C = *M.Child;
+  if (Verbose) {
+    const object::Archive::Child &C = M.Child;
     Expected<sys::fs::perms> ModeOrErr = C.getAccessMode();
     failIfError(ModeOrErr.takeError());
     sys::fs::perms Mode = ModeOrErr.get();
@@ -568,13 +558,9 @@ static void doDisplayTable(StringRef Name, const OldMember &M) {
     sys::TimePoint<> ModTimeInNs = ModTimeOrErr.get();
     outs() << ' ' << formatv("{0:%b %e %H:%M %Y}", ModTimeInNs);
     outs() << ' ';
-  } else if (Verbose) {
-    // .NOS のメンバーはモード、所有者、時刻を持たない
-    outs() << format("%6llu", (unsigned long long)M.Buffer.getBufferSize())
-           << ' ';
   }
 
-  if (M.Child && M.Child->getParent()->isThin()) {
+  if (M.Child.getParent()->isThin()) {
     if (!sys::path::is_absolute(Name)) {
       StringRef ParentDir = sys::path::parent_path(ArchiveName);
       if (!ParentDir.empty())
@@ -583,8 +569,8 @@ static void doDisplayTable(StringRef Name, const OldMember &M) {
     outs() << Name;
   } else {
     outs() << Name;
-    if (DisplayMemberOffsets && M.Child)
-      outs() << " 0x" << utohexstr(M.Child->getDataOffset(), true);
+    if (DisplayMemberOffsets)
+      outs() << " 0x" << utohexstr(M.Child.getDataOffset(), true);
   }
   outs() << '\n';
 }
@@ -614,13 +600,10 @@ static bool comparePaths(StringRef Path1, StringRef Path2) {
 // Implement the 'x' operation. This function extracts files back to the file
 // system.
 static void doExtract(StringRef Name, const OldMember &M) {
-  // Retain the original mode. .NOS のメンバーはモードを持たない。
-  sys::fs::perms Mode = sys::fs::all_read | sys::fs::owner_write;
-  if (M.Child) {
-    Expected<sys::fs::perms> ModeOrErr = M.Child->getAccessMode();
-    failIfError(ModeOrErr.takeError());
-    Mode = ModeOrErr.get();
-  }
+  // Retain the original mode.
+  Expected<sys::fs::perms> ModeOrErr = M.Child.getAccessMode();
+  failIfError(ModeOrErr.takeError());
+  sys::fs::perms Mode = ModeOrErr.get();
 
   StringRef outputFilePath;
   SmallString<128> path;
@@ -652,8 +635,8 @@ static void doExtract(StringRef Name, const OldMember &M) {
 
   // If we're supposed to retain the original modification times, etc. do so
   // now.
-  if (OriginalDates && M.Child) {
-    auto ModTimeOrErr = M.Child->getLastModified();
+  if (OriginalDates) {
+    auto ModTimeOrErr = M.Child.getLastModified();
     failIfError(ModTimeOrErr.takeError());
     failIfError(
         sys::fs::setLastAccessAndModificationTime(FD, ModTimeOrErr.get()));
@@ -706,9 +689,7 @@ Expected<std::unique_ptr<Binary>> getAsBinary(const NewArchiveMember &NM,
 
 Expected<std::unique_ptr<Binary>> getAsBinary(const OldMember &M,
                                               LLVMContext *Context) {
-  if (M.Child)
-    return M.Child->getAsBinary(Context);
-  return createBinary(M.Buffer, Context);
+  return M.Child.getAsBinary(Context);
 }
 
 template <class A> static bool isValidInBitMode(const A &Member) {
@@ -824,10 +805,7 @@ static void addChildMember(std::vector<NewArchiveMember> &Members,
 
 static void addOldMember(std::vector<NewArchiveMember> &Members,
                          const OldMember &M) {
-  if (M.Child)
-    addChildMember(Members, *M.Child, /*FlattenArchive=*/Thin);
-  else
-    Members.push_back(NewArchiveMember(M.Buffer));
+  addChildMember(Members, M.Child, /*FlattenArchive=*/Thin);
 }
 
 static NewArchiveMember getArchiveMember(StringRef FileName) {
@@ -938,17 +916,15 @@ static InsertAction computeInsertAction(ArchiveOperation Operation,
     }
 
     // We could try to optimize this to a fstat, but it is not a common
-    // operation. .NOS のメンバーは時刻を持たないので、新しいファイルで置き換える。
-    if (Member.Child) {
-      sys::fs::file_status Status;
-      failIfError(sys::fs::status(*MI, Status), *MI);
-      auto ModTimeOrErr = Member.Child->getLastModified();
-      failIfError(ModTimeOrErr.takeError());
-      if (Status.getLastModificationTime() < ModTimeOrErr.get()) {
-        if (RelPos.empty())
-          return IA_AddOldMember;
-        return IA_MoveOldMember;
-      }
+    // operation.
+    sys::fs::file_status Status;
+    failIfError(sys::fs::status(*MI, Status), *MI);
+    auto ModTimeOrErr = Member.Child.getLastModified();
+    failIfError(ModTimeOrErr.takeError());
+    if (Status.getLastModificationTime() < ModTimeOrErr.get()) {
+      if (RelPos.empty())
+        return IA_AddOldMember;
+      return IA_MoveOldMember;
     }
 
     if (RelPos.empty())
@@ -1136,11 +1112,6 @@ static void performWriteOperation(ArchiveOperation Operation,
 }
 
 static void createSymbolTable(const OldArchive &Old) {
-  // .NOS のアーカイブは、索引をメンバーから作り直して書く。
-  if (Old.NOS) {
-    performWriteOperation(CreateSymTab, &Old, nullptr, nullptr);
-    return;
-  }
   object::Archive *OldArchive = Old.Ar;
   // When an archive is created or modified, if the s option is given, the
   // resulting archive will have a current symbol table. If the S option
@@ -1213,36 +1184,20 @@ static int performOperation(ArchiveOperation Operation) {
   if (!EC) {
     MemoryBufferRef BufRef = Buf.get()->getMemBufferRef();
     OldArchive Old;
-    std::unique_ptr<object::Archive> Archive;
-    std::unique_ptr<object::NOSArchive> NOSArchive;
-    if (identify_magic(BufRef.getBuffer()) == file_magic::nos_archive) {
-      Expected<std::unique_ptr<object::NOSArchive>> ArchiveOrError =
-          object::NOSArchive::create(BufRef);
-      if (!ArchiveOrError)
-        failIfError(ArchiveOrError.takeError(),
-                    "unable to load '" + ArchiveName + "'");
-      NOSArchive = std::move(ArchiveOrError.get());
-      Old.NOS = NOSArchive.get();
-      for (uint32_t I = 0; I < NOSArchive->getNumberOfMembers(); I++) {
-        object::NOSArchive::Member M = NOSArchive->getMember(I);
-        Old.Members.push_back({M.Name, std::nullopt, M.Buffer});
-      }
-    } else {
-      Expected<std::unique_ptr<object::Archive>> ArchiveOrError =
-          object::Archive::create(BufRef);
-      if (!ArchiveOrError)
-        failIfError(ArchiveOrError.takeError(),
-                    "unable to load '" + ArchiveName + "'");
-      Archive = std::move(ArchiveOrError.get());
-      Old.Ar = Archive.get();
-      Error Err = Error::success();
-      for (auto &C : Archive->children(Err)) {
-        Expected<StringRef> NameOrErr = C.getName();
-        failIfError(NameOrErr.takeError());
-        Old.Members.push_back({*NameOrErr, C, MemoryBufferRef()});
-      }
-      failIfError(std::move(Err));
+    Expected<std::unique_ptr<object::Archive>> ArchiveOrError =
+        object::Archive::create(BufRef);
+    if (!ArchiveOrError)
+      failIfError(ArchiveOrError.takeError(),
+                  "unable to load '" + ArchiveName + "'");
+    std::unique_ptr<object::Archive> Archive = std::move(ArchiveOrError.get());
+    Old.Ar = Archive.get();
+    Error Err = Error::success();
+    for (auto &C : Archive->children(Err)) {
+      Expected<StringRef> NameOrErr = C.getName();
+      failIfError(NameOrErr.takeError());
+      Old.Members.push_back({*NameOrErr, C});
     }
+    failIfError(std::move(Err));
 
     if (Old.isThin())
       CompareFullPath = true;

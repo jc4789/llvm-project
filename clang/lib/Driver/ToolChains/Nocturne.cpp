@@ -12,6 +12,7 @@
 #include "clang/Driver/Compilation.h"
 #include "clang/Driver/Driver.h"
 #include "clang/Options/Options.h"
+#include "llvm/ADT/Twine.h"
 #include "llvm/Option/ArgList.h"
 #include "llvm/Support/Path.h"
 
@@ -50,52 +51,101 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const bool NoDefaultLibs =
       NoStdLib || Args.hasArg(options::OPT_nodefaultlibs);
 
-  // -r（部分リンク）と -e はリンクの入力の引数としてそのまま渡り、nos-link
-  // は --kind=object と --entry として受ける。-shared はライブラリー（.NLIB）
-  // で、エントリーポイントを持たない：init と fini は中核のライブラリーが
-  // イメージの表から走らせる。エントリーポイントを持つライブラリーは
-  // プロセスのランタイム（中核のライブラリー）だけで、それは -e で指す。
-  // プログラムのエントリーポイントは crt1.o の _start。
-  if (!Relocatable) {
-    CmdArgs.push_back(Library ? "--kind=library" : "--kind=program");
-    if (!Library && !Args.hasArg(options::OPT_e))
-      CmdArgs.push_back("--entry=_start");
-    if (Args.hasArg(options::OPT_s))
-      CmdArgs.push_back("--strip");
+  // Inspect explicit -Wl, / -Xlinker flags so we don't duplicate --kind=,
+  // --name=, or --entry= when the user passes them directly.
+  StringRef ExplicitKind;
+  bool HasExplicitName = false;
+  bool HasExplicitEntry = false;
+  auto InspectLinkerArg = [&](StringRef Val) {
+    if (Val.consume_front("--kind="))
+      ExplicitKind = Val;
+    else if (Val.starts_with("--name="))
+      HasExplicitName = true;
+    else if (Val.starts_with("--entry="))
+      HasExplicitEntry = true;
+  };
+  for (const InputInfo &II : Inputs) {
+    if (II.isFilename() || II.isNothing())
+      continue;
+    const Arg &A = II.getInputArg();
+    if (A.getOption().matches(options::OPT_Wl_COMMA)) {
+      for (const char *Val : A.getValues())
+        InspectLinkerArg(Val);
+    } else if (A.getOption().matches(options::OPT_Xlinker)) {
+      InspectLinkerArg(A.getValue());
+    }
   }
 
+  // docs/nos.md §6: nos-link accepts --out=, --kind=program|library|driver|
+  // kernel|object|uefi, --name=, --entry=, and direct .NOBJ / .NLIB inputs.
   assert((Output.isFilename() || Output.isNothing()) && "Invalid output.");
-  if (Output.isFilename()) {
-    CmdArgs.push_back("-o");
-    CmdArgs.push_back(Output.getFilename());
+  if (Output.isFilename())
+    CmdArgs.push_back(
+        Args.MakeArgString(llvm::Twine("--out=") + Output.getFilename()));
+
+  if (ExplicitKind.empty()) {
+    if (Relocatable)
+      CmdArgs.push_back("--kind=object");
+    else if (Library)
+      CmdArgs.push_back("--kind=library");
+    else
+      CmdArgs.push_back("--kind=program");
   }
 
-  if (!NoStartFiles && !Library)
-    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crt1.o")));
+  const bool IsObject = Relocatable || ExplicitKind == "object";
+  const bool IsProgram =
+      !Relocatable && !Library &&
+      (ExplicitKind.empty() || ExplicitKind == "program");
 
-  Args.addAllArgs(CmdArgs, {options::OPT_L, options::OPT_u});
-  TC.AddFilePathLibArgs(Args, CmdArgs);
-  AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
+  if (!IsObject && !HasExplicitName && Output.isFilename()) {
+    StringRef Name = llvm::sys::path::stem(Output.getFilename());
+    if (!Name.empty())
+      CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--name=") + Name));
+  }
+
+  if (const Arg *A = Args.getLastArg(options::OPT_e)) {
+    CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--entry=") + A->getValue()));
+  } else if (IsProgram && !HasExplicitEntry) {
+    CmdArgs.push_back("--entry=_start");
+  }
+  Args.ClaimAllArgs(options::OPT_e);
+  Args.ClaimAllArgs(options::OPT_r);
+  Args.ClaimAllArgs(options::OPT_s);
+
+  if (!NoStartFiles && IsProgram)
+    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crt1.NOBJ")));
+
+  for (const InputInfo &II : Inputs) {
+    if (II.isFilename()) {
+      CmdArgs.push_back(II.getFilename());
+      continue;
+    }
+    if (II.isNothing())
+      continue;
+    const Arg &A = II.getInputArg();
+    if (A.getOption().matches(options::OPT_r) ||
+        A.getOption().matches(options::OPT_e))
+      continue;
+    if (A.getOption().matches(options::OPT_Z_reserved_lib_stdcxx))
+      TC.AddCXXStdlibLibArgs(Args, CmdArgs);
+    else
+      A.renderAsInput(Args, CmdArgs);
+  }
 
   if (!NoDefaultLibs) {
-    // C++ のランタイム（cxx.NLIB。libc++ と libc++abi をまとめた共有ライブラリーで、
-    // プロセスに一つ）。巻き戻しのコードは中核のライブラリー（core.NLIB）にあるので、
-    // 巻き戻しのためのライブラリーは入力にしない。
+    // C++ のランタイム（cxx.NLIB。libc++ と libc++abi をまとめたライブラリー）。
+    // 巻き戻しのコードは中核のライブラリー（core.NLIB）にある。
     if (TC.ShouldLinkCXXStdlib(Args))
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
-    // 中核のライブラリー core.NLIB（ISO C の nocturne.c とネイティブの API の
-    // nocturne.core）は、どのイメージもリンクの入力にし、使う名前をインポート
-    // する。libc.a は、ライブラリーのほかのプログラムが静的に結ぶもの（gfx、
-    // BearSSL、Web エンジンなど）のアーカイブで、使うメンバーだけが入る。
-    if (!Args.hasArg(options::OPT_nolibc)) {
+    // 中核のライブラリー core.NLIB を直接渡す（静的アーカイブ -lc / libc.a は
+    // 無い：docs/nos.md §2, §5.5）。
+    if (!Args.hasArg(options::OPT_nolibc))
       CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("core.NLIB")));
-      CmdArgs.push_back("-lc");
-    }
-    // コンパイラーのランタイムは最後（C ライブラリーも呼ぶ）。アーカイブで、
-    // 使うメンバーだけがイメージに入る。GetRuntimeLibType は --rtlib= の名前を
-    // 確かめる（compiler-rt だけ）。
+    // コンパイラーのランタイム（clang_rt.builtins.NOBJ。複数翻訳単位の .NOBJ
+    // で、使った塊だけがイメージに入る：docs/nos.md §5.5）。
     TC.GetRuntimeLibType(Args);
-    CmdArgs.push_back(TC.getCompilerRTArgString(Args, "builtins"));
+    CmdArgs.push_back(
+        TC.getCompilerRTArgString(Args, "builtins", ToolChain::FT_Object));
   }
   Args.ClaimAllArgs(options::OPT_stdlib_EQ);
 
@@ -112,6 +162,8 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
   SmallString<128> Lib(computeSysRoot());
   llvm::sys::path::append(Lib, "Lib");
   getFilePaths().push_back(std::string(Lib));
+  if (getDriver().SysRoot.empty())
+    getFilePaths().push_back("C:\\Nocturne\\Libraries");
 }
 
 std::string Nocturne::computeSysRoot() const {
@@ -150,10 +202,6 @@ void Nocturne::AddCXXStdlibLibArgs(const ArgList &Args,
   // -stdlib= の名前を確かめる（libc++ だけ）。
   GetCXXStdlibType(Args);
   CmdArgs.push_back(Args.MakeArgString(GetFilePath("cxx.NLIB")));
-  // 実験の機能（libc++experimental.a）はプロセスの状態を持たず、アーカイブの
-  // まま使うイメージに入る。
-  if (Args.hasArg(options::OPT_fexperimental_library))
-    CmdArgs.push_back("-lc++experimental");
 }
 
 ToolChain::CXXStdlibType Nocturne::GetCXXStdlibType(const ArgList &Args) const {

@@ -5141,6 +5141,14 @@ public:
 
   DLLImportAttr *mergeDLLImportAttr(Decl *D, const AttributeCommonInfo &CI);
   DLLExportAttr *mergeDLLExportAttr(Decl *D, const AttributeCommonInfo &CI);
+  NocturneExportAttr *mergeNocturneExportAttr(Decl *D,
+                                              const AttributeCommonInfo &CI,
+                                              bool IsRedecl = false);
+  NocturneImportAttr *
+  mergeNocturneImportAttr(Decl *D, const AttributeCommonInfo &CI,
+                          StringRef Library,
+                          NocturneImportAttr::OptionalityKind Optionality,
+                          bool IsRedecl = false);
   MSInheritanceAttr *mergeMSInheritanceAttr(Decl *D,
                                             const AttributeCommonInfo &CI,
                                             bool BestCase,

@@ -674,14 +674,14 @@ public:
   LLVM_ABI MCSectionDXContainer *getDXContainerSection(StringRef Section,
                                                        SectionKind K);
 
-  /// .NOS のセクション。同じセクションは名前、グループ、UniqueID で決まり、
-  /// ほかの値は最初に作った時のものになる（変えたかは呼ぶ側が確かめる）。
+  /// .NOS chunk section (docs/nos.md §5.1). Uniqued by (Name, ComdatName,
+  /// UniqueID). AttachedName is copied into MCContext storage if non-empty.
   LLVM_ABI MCSectionNOS *
-  getNOSSection(const Twine &Section, unsigned Role, unsigned Flags = 0,
-                unsigned EntryBytes = 0, const MCSymbolNOS *Group = nullptr,
+  getNOSSection(const Twine &Section, uint64_t ChunkKind,
+                uint64_t ChunkFlags = 0, StringRef AttachedName = "",
+                const MCSymbolNOS *ComdatSym = nullptr,
                 unsigned UniqueID = MCSection::NonUniqueID,
-                const MCSymbolNOS *Parent = nullptr, unsigned Priority = 0,
-                unsigned DwarfPart = 0);
+                const MCSection *LinkedTo = nullptr);
 
   LLVM_ABI bool hasXCOFFSection(StringRef Section,
                                 XCOFF::CsectProperties CsectProp) const;

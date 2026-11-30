@@ -901,19 +901,22 @@ std::string ToolChain::buildCompilerRTBasename(const llvm::opt::ArgList &Args,
   const llvm::Triple &TT = getTriple();
   bool IsITANMSVCWindows =
       TT.isWindowsMSVCEnvironment() || TT.isWindowsItaniumEnvironment();
+  bool IsNOS = TT.isOSBinFormatNOS();
 
   const char *Prefix =
-      IsITANMSVCWindows || Type == ToolChain::FT_Object ? "" : "lib";
+      IsITANMSVCWindows || IsNOS || Type == ToolChain::FT_Object ? "" : "lib";
   const char *Suffix;
   switch (Type) {
   case ToolChain::FT_Object:
-    Suffix = IsITANMSVCWindows ? ".obj" : ".o";
+    Suffix = IsNOS ? ".NOBJ" : (IsITANMSVCWindows ? ".obj" : ".o");
     break;
   case ToolChain::FT_Static:
-    Suffix = IsITANMSVCWindows ? ".lib" : ".a";
+    Suffix = IsNOS ? ".NOBJ" : (IsITANMSVCWindows ? ".lib" : ".a");
     break;
   case ToolChain::FT_Shared:
-    if (TT.isOSWindows())
+    if (IsNOS)
+      Suffix = ".NLIB";
+    else if (TT.isOSWindows())
       Suffix = TT.isOSCygMing() ? ".dll.a" : ".lib";
     else if (TT.isOSAIX())
       Suffix = ".a";

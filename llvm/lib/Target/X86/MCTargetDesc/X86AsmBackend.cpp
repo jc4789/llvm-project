@@ -606,7 +606,6 @@ MCFixupKindInfo X86AsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"reloc_signed_4byte_relax", 0, 32, 0},
       {"reloc_global_offset_table", 0, 32, 0},
       {"reloc_branch_4byte_pcrel", 0, 32, 0},
-      {"reloc_riprel_4byte_branch", 0, 32, 0},
       // clang-format on
   };
 
@@ -647,7 +646,6 @@ static unsigned getFixupKindSize(unsigned Kind) {
   case X86::reloc_signed_4byte_relax:
   case X86::reloc_global_offset_table:
   case X86::reloc_branch_4byte_pcrel:
-  case X86::reloc_riprel_4byte_branch:
   case FK_SecRel_4:
   case FK_Data_4:
     return 4;
@@ -1100,30 +1098,20 @@ public:
   NOSX86_64AsmBackend(const Target &T, const MCSubtargetInfo &STI)
       : X86AsmBackend(T, STI), STI(STI) {}
 
-  // .reloc の種類は enum nos_x86_64_relocation の名前で書く。
+  // .reloc kinds match enum nos_reloc_kind in llvm/BinaryFormat/nos.h.
   std::optional<MCFixupKind> getFixupKind(StringRef Name) const override {
-    unsigned Kind = StringSwitch<unsigned>(Name)
-                        .Case("NOS_X86_64_ABS64", NOS_X86_64_ABS64)
-                        .Case("NOS_X86_64_ABS32", NOS_X86_64_ABS32)
-                        .Case("NOS_X86_64_ABS32S", NOS_X86_64_ABS32S)
-                        .Case("NOS_X86_64_PC32", NOS_X86_64_PC32)
-                        .Case("NOS_X86_64_PC64", NOS_X86_64_PC64)
-                        .Case("NOS_X86_64_BRANCH32", NOS_X86_64_BRANCH32)
-                        .Case("NOS_X86_64_SLOT32", NOS_X86_64_SLOT32)
-                        .Case("NOS_X86_64_SLOT32_LOAD", NOS_X86_64_SLOT32_LOAD)
-                        .Case("NOS_X86_64_TP32", NOS_X86_64_TP32)
-                        .Case("NOS_X86_64_TP_SLOT32", NOS_X86_64_TP_SLOT32)
-                        .Case("NOS_X86_64_TLS_DESCRIPTOR32",
-                              NOS_X86_64_TLS_DESCRIPTOR32)
-                        .Case("NOS_X86_64_TLS_CALL", NOS_X86_64_TLS_CALL)
-                        .Case("NOS_X86_64_TLS_OFFSET32", NOS_X86_64_TLS_OFFSET32)
-                        .Case("NOS_X86_64_TLS_OFFSET64", NOS_X86_64_TLS_OFFSET64)
-                        .Case("NOS_X86_64_SECTION32", NOS_X86_64_SECTION32)
-                        .Case("NOS_X86_64_SECTION64", NOS_X86_64_SECTION64)
-                        .Case("NOS_X86_64_SLOT32_BRANCH",
-                              NOS_X86_64_SLOT32_BRANCH)
-                        .Case("NOS_X86_64_IMAGE64", NOS_X86_64_IMAGE64)
-                        .Default(0);
+    unsigned Kind =
+        StringSwitch<unsigned>(Name)
+            .Case("NOS_RELOC_ABSOLUTE64", NOS_RELOC_ABSOLUTE64)
+            .Case("NOS_RELOC_RELATIVE32", NOS_RELOC_RELATIVE32)
+            .Case("NOS_RELOC_IMAGE64", NOS_RELOC_IMAGE64)
+            .Case("NOS_RELOC_HEADER64", NOS_RELOC_HEADER64)
+            .Case("NOS_RELOC_THREAD32", NOS_RELOC_THREAD32)
+            .Case("NOS_RELOC_THREAD64", NOS_RELOC_THREAD64)
+            .Case("NOS_RELOC_IMPORT_RELATIVE32", NOS_RELOC_IMPORT_RELATIVE32)
+            .Case("NOS_RELOC_THREAD_INDEX_RELATIVE32",
+                  NOS_RELOC_THREAD_INDEX_RELATIVE32)
+            .Default(0);
     if (!Kind)
       return std::nullopt;
     return static_cast<MCFixupKind>(FirstLiteralRelocationKind + Kind);

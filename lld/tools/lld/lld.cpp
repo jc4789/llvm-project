@@ -10,15 +10,12 @@
 // function is a thin wrapper which dispatches to the platform specific
 // driver.
 //
-// lld is a single executable that contains four different linkers for ELF,
-// COFF, WebAssembly and Mach-O. The main function dispatches according to
-// argv[0] (i.e. command name). The most common name for each target is shown
-// below:
+// lld is a single executable that contains linkers for Nocturne (.NOS) and
+// WebAssembly. The main function dispatches according to argv[0] (command
+// name):
 //
-//  - ld.lld:    ELF (Unix)
-//  - ld64:      Mach-O (macOS)
-//  - lld-link:  COFF (Windows)
-//  - ld-wasm:   WebAssembly
+//  - nos-link:  Nocturne (.NOS)
+//  - wasm-ld:   WebAssembly
 //
 // lld can be invoked as "lld" along with "-flavor" option. This is for
 // backward compatibility and not recommended.
@@ -66,10 +63,6 @@ static unsigned inTestVerbosity() {
   return v;
 }
 
-LLD_HAS_DRIVER(coff)
-LLD_HAS_DRIVER(elf)
-LLD_HAS_DRIVER(mingw)
-LLD_HAS_DRIVER(macho)
 LLD_HAS_DRIVER(nos)
 LLD_HAS_DRIVER(wasm)
 

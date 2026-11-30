@@ -19648,8 +19648,11 @@ unsigned X86TargetLowering::getGlobalWrapperKind(
        OpFlags == X86II::MO_DLLIMPORT))
     return X86ISD::WrapperRIP;
 
-  // GOTPCREL references must always use RIP.
-  if (OpFlags == X86II::MO_GOTPCREL || OpFlags == X86II::MO_GOTPCREL_NORELAX)
+  // GOTPCREL and .NOS RIP-relative slot references must always use RIP.
+  if (OpFlags == X86II::MO_GOTPCREL || OpFlags == X86II::MO_GOTPCREL_NORELAX ||
+      OpFlags == X86II::MO_NOS_IMPORT ||
+      OpFlags == X86II::MO_NOS_THREAD_INDEX ||
+      OpFlags == X86II::MO_NOS_HEADER_SLOT)
     return X86ISD::WrapperRIP;
 
   return X86ISD::Wrapper;
@@ -19835,10 +19838,7 @@ static SDValue GetTLSADDR(SelectionDAG &DAG, GlobalAddressSDNode *GA,
   SDVTList NodeTys = DAG.getVTList(MVT::Other, MVT::Glue);
   SDLoc dl(GA);
   SDValue TGA;
-  // .NOS のライブラリーの TLS はディスクリプターだけ
-  // （nos.h の NOS_X86_64_TLS_DESCRIPTOR32）。
-  bool UseTLSDESC = DAG.getTarget().useTLSDESC() ||
-                    DAG.getSubtarget<X86Subtarget>().isTargetNOS();
+  bool UseTLSDESC = DAG.getTarget().useTLSDESC();
   SDValue Chain = DAG.getEntryNode();
   SDValue Ret;
   if (LocalDynamic && UseTLSDESC) {
@@ -20016,6 +20016,52 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
   return DAG.getNode(ISD::ADD, dl, PtrVT, ThreadPointer, Offset);
 }
 
+// Lower ISD::GlobalTLSAddress for Nocturne .NOS (docs/nos.md §3.6).
+// - LocalExec (program): %fs:0 + sym@NOS_THREAD32 (folds into 1 instruction).
+// - Library/PIC TLS: 2-load sequence with zero calls and zero TLSDESC:
+//     mov rcx, [rip + @NOS_THREAD_INDEX]
+//     mov rax, [fs:8]
+//     mov rax, [rax + rcx*8]
+//     lea rax, [rax + sym@NOS_THREAD32]
+static SDValue LowerToNOSTLSModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
+                                  const EVT PtrVT, TLSModel::Model Model) {
+  SDLoc dl(GA);
+  SDValue Chain = DAG.getEntryNode();
+  Value *FsPtr = Constant::getNullValue(
+      PointerType::get(*DAG.getContext(), X86AS::FS));
+
+  SDValue TlsBase;
+  if (Model == TLSModel::LocalExec) {
+    TlsBase = DAG.getLoad(PtrVT, dl, Chain, DAG.getIntPtrConstant(0, dl),
+                          MachinePointerInfo(FsPtr));
+  } else {
+    // Load 64-bit image thread_index from the BOUND slot.
+    SDValue IdxSym = DAG.getTargetExternalSymbol("__nos_thread_index", PtrVT,
+                                                 X86II::MO_NOS_THREAD_INDEX);
+    SDValue IdxAddr = DAG.getNode(X86ISD::WrapperRIP, dl, PtrVT, IdxSym);
+    SDValue Idx = DAG.getLoad(
+        PtrVT, dl, Chain, IdxAddr,
+        MachinePointerInfo::getGOT(DAG.getMachineFunction()));
+
+    // Load per-thread TLS pointer table base from [fs:8].
+    SDValue TableBase = DAG.getLoad(PtrVT, dl, Chain,
+                                    DAG.getIntPtrConstant(8, dl),
+                                    MachinePointerInfo(FsPtr, 8));
+
+    // Load this image's TLS block base: [TableBase + Idx * 8].
+    SDValue ScaledIdx =
+        DAG.getNode(ISD::SHL, dl, PtrVT, Idx, DAG.getConstant(3, dl, MVT::i8));
+    SDValue SlotPtr = DAG.getNode(ISD::ADD, dl, PtrVT, TableBase, ScaledIdx);
+    TlsBase = DAG.getLoad(PtrVT, dl, Chain, SlotPtr, MachinePointerInfo());
+  }
+
+  SDValue TGA = DAG.getTargetGlobalAddress(GA->getGlobal(), dl,
+                                           GA->getValueType(0), GA->getOffset(),
+                                           X86II::MO_NOS_THREAD32);
+  SDValue Offset = DAG.getNode(X86ISD::Wrapper, dl, PtrVT, TGA);
+  return DAG.getNode(ISD::ADD, dl, PtrVT, TlsBase, Offset);
+}
+
 SDValue
 X86TargetLowering::LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const {
 
@@ -20028,7 +20074,12 @@ X86TargetLowering::LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const {
   EVT PtrVT = Op.getValueType();
   bool PositionIndependent = isPositionIndependent();
 
-  if (Subtarget.isTargetELF() || Subtarget.isTargetNOS()) {
+  if (Subtarget.isTargetNOS()) {
+    TLSModel::Model model = DAG.getTarget().getTLSModel(GV);
+    return LowerToNOSTLSModel(GA, DAG, PtrVT, model);
+  }
+
+  if (Subtarget.isTargetELF()) {
     TLSModel::Model model = DAG.getTarget().getTLSModel(GV);
     // LFI does not support dlopen, so all TLS can be statically resolved. We
     // automatically upgrade dynamic models to InitialExec because the dynamic
@@ -20170,8 +20221,10 @@ X86TargetLowering::LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const {
 }
 
 bool X86TargetLowering::addressingModeSupportsTLS(const GlobalValue &GV) const {
-  if (Subtarget.is64Bit() &&
-      (Subtarget.isTargetELF() || Subtarget.isTargetNOS())) {
+  if (Subtarget.is64Bit() && Subtarget.isTargetNOS())
+    return getTargetMachine().getTLSModel(&GV) == TLSModel::LocalExec;
+
+  if (Subtarget.is64Bit() && Subtarget.isTargetELF()) {
     const TargetMachine &TM = getTargetMachine();
     TLSModel::Model Model = TM.getTLSModel(&GV);
     switch (Model) {
@@ -27956,6 +28009,18 @@ SDValue X86TargetLowering::LowerINTRINSIC_WO_CHAIN(SDValue Op,
     }
     report_fatal_error(
         "Target OS doesn't support __builtin_thread_pointer() yet.");
+  }
+  case Intrinsic::nocturne_image_header: {
+    if (!Subtarget.isTargetNOS())
+      report_fatal_error(
+          "llvm.nocturne.image.header is only supported on .NOS");
+    SDLoc dl(Op);
+    EVT PtrVT = Op.getValueType();
+    SDValue Sym = DAG.getTargetExternalSymbol("__nos_image_header_slot", PtrVT,
+                                              X86II::MO_NOS_HEADER_SLOT);
+    SDValue Addr = DAG.getNode(X86ISD::WrapperRIP, dl, PtrVT, Sym);
+    return DAG.getLoad(PtrVT, dl, DAG.getEntryNode(), Addr,
+                       MachinePointerInfo::getGOT(DAG.getMachineFunction()));
   }
   }
 }

@@ -130,6 +130,7 @@ inline static bool isGlobalStubReference(unsigned char TargetFlag) {
   case X86II::MO_DARWIN_NONLAZY_PIC_BASE: // Normal $non_lazy_ptr ref.
   case X86II::MO_DARWIN_NONLAZY:          // Normal $non_lazy_ptr ref.
   case X86II::MO_COFFSTUB:                // COFF .refptr stub.
+  case X86II::MO_NOS_IMPORT:              // Nocturne .NOS import slot.
     return true;
   default:
     return false;

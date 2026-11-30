@@ -2975,10 +2975,20 @@ static void emitGlobalDtorWithCXAAtExit(CodeGenFunction &CGF,
                           : CGF.Int8PtrTy;
 
   // Create a variable that binds the atexit to this shared object.
-  llvm::Constant *handle =
-      CGF.CGM.CreateRuntimeVariable(CGF.Int8Ty, "__dso_handle");
-  auto *GV = cast<llvm::GlobalValue>(handle->stripPointerCasts());
-  GV->setVisibility(llvm::GlobalValue::HiddenVisibility);
+  llvm::Value *handle;
+  if (CGF.getTarget().getTriple().isOSNocturne()) {
+    // docs/nos.md §3.7 & §5.4: pass this image's header address (HEADER64)
+    // directly without synthesizing a __dso_handle symbol.
+    llvm::Function *HeaderFn =
+        CGF.CGM.getIntrinsic(llvm::Intrinsic::nocturne_image_header);
+    handle = CGF.Builder.CreateCall(HeaderFn, {}, "nocturne.image.header");
+  } else {
+    llvm::Constant *dsoHandle =
+        CGF.CGM.CreateRuntimeVariable(CGF.Int8Ty, "__dso_handle");
+    auto *GV = cast<llvm::GlobalValue>(dsoHandle->stripPointerCasts());
+    GV->setVisibility(llvm::GlobalValue::HiddenVisibility);
+    handle = dsoHandle;
+  }
 
   // extern "C" int __cxa_atexit(void (*f)(void *), void *p, void *d);
   llvm::Type *paramTys[] = {dtorTy, AddrPtrTy, handle->getType()};

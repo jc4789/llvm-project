@@ -118,6 +118,12 @@ enum {
   S_TLVPPAGE,
   S_TLVPPAGEOFF,
   S_TPOFF,
+  S_NOS_IMAGE,
+  S_NOS_HEADER,
+  S_NOS_THREAD32,
+  S_NOS_THREAD64,
+  S_NOS_IMPORT,
+  S_NOS_THREAD_INDEX,
 };
 } // namespace X86
 } // namespace llvm

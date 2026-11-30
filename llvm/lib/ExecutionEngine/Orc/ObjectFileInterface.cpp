@@ -283,23 +283,22 @@ static Expected<MaterializationUnit::Interface>
 getNOSObjectFileSymbolInfo(ExecutionSession &ES,
                            const object::NOSObjectFile &Obj) {
   MaterializationUnit::Interface I;
-  for (uint32_t K = 0; K < Obj.getNumberOfNOSSymbols(); K++) {
+  for (uint64_t K = 0; K < Obj.getNumberOfNOSSymbols(); K++) {
     jitlink::Scope S = jitlink::getNOSSymbolScope(Obj, K);
     if (S == jitlink::Scope::Local)
       continue;
-    nos_symbol Y = Obj.getNOSSymbol(K);
+    const nos_symbol &Y = Obj.getNOSSymbol(K);
     JITSymbolFlags Flags;
     if (S == jitlink::Scope::Default)
       Flags |= JITSymbolFlags::Exported;
-    if (Y.binding == NOS_BINDING_WEAK)
+    if (Y.flags & NOS_SYM_REPEATABLE)
       Flags |= JITSymbolFlags::Weak;
-    if (Y.type == NOS_SYMBOL_FUNCTION)
+    if (Y.flags & NOS_SYM_FUNCTION)
       Flags |= JITSymbolFlags::Callable;
     I.SymbolFlags[ES.intern(Obj.getNOSSymbolName(K))] = Flags;
   }
-  for (uint32_t K = 0; K < Obj.getNumberOfNOSSections(); K++) {
-    uint32_t Role = Obj.getNOSSection(K).role;
-    if (Role == NOS_ROLE_INIT || Role == NOS_ROLE_FINI) {
+  for (uint64_t K = 0; K < Obj.getNumberOfNOSChunks(); K++) {
+    if (Obj.getNOSChunk(K).kind == NOS_CHUNK_CONSTRUCTORS) {
       addInitSymbol(I, ES, Obj.getFileName());
       break;
     }

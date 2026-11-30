@@ -13160,10 +13160,19 @@ static GVALinkage adjustGVALinkageForAttributes(const ASTContext &Context,
                                                 const Decl *D, GVALinkage L) {
   // See http://msdn.microsoft.com/en-us/library/xa0d9ste.aspx
   // dllexport/dllimport on inline functions.
-  if (D->hasAttr<DLLImportAttr>()) {
+  bool HasNocturneImport = D->hasAttr<NocturneImportAttr>();
+  bool HasNocturneExport = D->hasAttr<NocturneExportAttr>();
+  if (!HasNocturneImport && !HasNocturneExport) {
+    if (const auto *RD = dyn_cast_or_null<CXXRecordDecl>(D->getDeclContext())) {
+      HasNocturneImport = RD->hasAttr<NocturneImportAttr>();
+      HasNocturneExport = RD->hasAttr<NocturneExportAttr>();
+    }
+  }
+
+  if (D->hasAttr<DLLImportAttr>() || HasNocturneImport) {
     if (L == GVA_DiscardableODR || L == GVA_StrongODR)
       return GVA_AvailableExternally;
-  } else if (D->hasAttr<DLLExportAttr>()) {
+  } else if (D->hasAttr<DLLExportAttr>() || HasNocturneExport) {
     if (L == GVA_DiscardableODR)
       return GVA_StrongODR;
   } else if (Context.getLangOpts().CUDA && Context.getLangOpts().CUDAIsDevice) {
@@ -13355,8 +13364,9 @@ bool ASTContext::DeclMustBeEmitted(const Decl *D) {
     return isa<FunctionDecl>(D) && (D->hasAttr<SYCLKernelEntryPointAttr>() ||
                                     D->hasAttr<SYCLExternalAttr>());
 
-  // Aliases and used decls are required.
-  if (D->hasAttr<AliasAttr>() || D->hasAttr<UsedAttr>())
+  // Aliases, used decls, and Nocturne kept decls are required.
+  if (D->hasAttr<AliasAttr>() || D->hasAttr<UsedAttr>() ||
+      D->hasAttr<NocturneKeepAttr>())
     return true;
 
   if (const auto *FD = dyn_cast<FunctionDecl>(D)) {

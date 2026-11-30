@@ -2366,41 +2366,6 @@ static void dumpTapiUniversal(TapiUniversal *TU,
   }
 }
 
-/// .NOS のアーカイブの、オブジェクトのメンバー（ツール用のデータは読まない）。
-static void dumpNOSArchive(NOSArchive *A, std::vector<NMSymbol> &SymbolList,
-                           StringRef Filename) {
-  for (uint32_t I = 0; I < A->getNumberOfMembers(); I++) {
-    NOSArchive::Member M = A->getMember(I);
-    if (M.Kind != NOS_MEMBER_OBJECT)
-      continue;
-    Expected<std::unique_ptr<NOSObjectFile>> O = NOSObjectFile::create(M.Buffer);
-    if (!O) {
-      error(O.takeError(), (Filename + "(" + M.Name + ")").str());
-      continue;
-    }
-    dumpSymbolNamesFromObject(**O, SymbolList, /*PrintSymbolObject=*/false,
-                              !PrintFileName, Filename,
-                              /*ArchitectureName=*/{}, M.Name,
-                              /*PrintArchiveName=*/false);
-  }
-}
-
-/// スライスが一つでない .NOS のイメージの、マシンを知っているスライス。
-static void dumpNOSFatImage(NOSFatImage *F, std::vector<NMSymbol> &SymbolList,
-                            StringRef Filename) {
-  for (uint32_t I = 0; I < F->getNumberOfSlices(); I++) {
-    if (F->getSliceMachine(I) != NOS_MACHINE_X86_64)
-      continue;
-    Expected<std::unique_ptr<NOSImageFile>> O = F->getSlice(I);
-    if (!O) {
-      error(O.takeError(), Filename);
-      continue;
-    }
-    dumpSymbolNamesFromObject(**O, SymbolList, /*PrintSymbolObject=*/true,
-                              /*PrintObjectLabel=*/false);
-  }
-}
-
 static void dumpSymbolicFile(SymbolicFile *O, std::vector<NMSymbol> &SymbolList,
                              StringRef Filename) {
   if (!MachOPrintSizeWarning && PrintSize && isa<MachOObjectFile>(O)) {
@@ -2444,10 +2409,6 @@ static std::vector<NMSymbol> dumpSymbolNamesFromFile(StringRef Filename) {
     dumpMachOUniversalBinary(UB, SymbolList, Filename, ContextPtr);
   else if (TapiUniversal *TU = dyn_cast<TapiUniversal>(&Bin))
     dumpTapiUniversal(TU, SymbolList, Filename);
-  else if (NOSArchive *NA = dyn_cast<NOSArchive>(&Bin))
-    dumpNOSArchive(NA, SymbolList, Filename);
-  else if (NOSFatImage *NF = dyn_cast<NOSFatImage>(&Bin))
-    dumpNOSFatImage(NF, SymbolList, Filename);
   else if (SymbolicFile *O = dyn_cast<SymbolicFile>(&Bin))
     dumpSymbolicFile(O, SymbolList, Filename);
   return SymbolList;

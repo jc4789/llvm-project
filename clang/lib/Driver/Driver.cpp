@@ -6391,6 +6391,8 @@ InputInfoList Driver::BuildJobsForActionNoCache(
 
 const char *Driver::getDefaultImageName() const {
   llvm::Triple Target(llvm::Triple::normalize(TargetTriple));
+  if (Target.isOSBinFormatNOS())
+    return "a.NOS";
   return Target.isOSWindows() ? "a.exe" : "a.out";
 }
 
@@ -6508,9 +6510,15 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
 
   llvm::PrettyStackTraceString CrashInfo("Computing output path");
 
+  auto GetTempSuffix = [&](types::ID Type) {
+    if (Type == types::TY_Object &&
+        C.getDefaultToolChain().getTriple().isOSBinFormatNOS())
+      return "NOBJ";
+    return types::getTypeTempSuffix(Type, IsCLMode() || IsDXCMode());
+  };
+
   auto CreateTempOutputPath = [&](StringRef Prefix) {
-    const char *Suffix =
-        types::getTypeTempSuffix(JA.getType(), IsCLMode() || IsDXCMode());
+    const char *Suffix = GetTempSuffix(JA.getType());
     // The non-offloading toolchain on Darwin requires deterministic input
     // file name for binaries to be deterministic, therefore it needs unique
     // directory.
@@ -6682,7 +6690,14 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
       NamedOutput =
           MakeCLOutputFilename(C.getArgs(), "", BaseName, types::TY_Image);
     } else {
-      SmallString<128> Output(getDefaultImageName());
+      const char *DefaultName = getDefaultImageName();
+      if (C.getDefaultToolChain().getTriple().isOSBinFormatNOS()) {
+        if (C.getArgs().hasArg(options::OPT_r))
+          DefaultName = "a.NOBJ";
+        else if (C.getArgs().hasArg(options::OPT_shared))
+          DefaultName = "a.NLIB";
+      }
+      SmallString<128> Output(DefaultName);
       // HIP image for device compilation with -fno-gpu-rdc is per compilation
       // unit.
       bool IsHIPNoRDC = JA.getOffloadingDeviceKind() == Action::OFK_HIP &&
@@ -6713,8 +6728,7 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
     NamedOutput =
         MakeCLOutputFilename(C.getArgs(), Val, BaseName, types::TY_Object);
   } else {
-    const char *Suffix =
-        types::getTypeTempSuffix(JA.getType(), IsCLMode() || IsDXCMode());
+    const char *Suffix = GetTempSuffix(JA.getType());
     assert(Suffix && "All types used for output should have a suffix.");
 
     std::string::size_type End = std::string::npos;
@@ -6783,9 +6797,8 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
     if (SameFile) {
       StringRef Name = llvm::sys::path::filename(BaseInput);
       std::pair<StringRef, StringRef> Split = Name.split('.');
-      std::string TmpName = GetTemporaryPath(
-          Split.first,
-          types::getTypeTempSuffix(JA.getType(), IsCLMode() || IsDXCMode()));
+      std::string TmpName = GetTemporaryPath(Split.first,
+                                             GetTempSuffix(JA.getType()));
       return C.addTempFile(C.getArgs().MakeArgString(TmpName));
     }
   }

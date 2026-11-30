@@ -253,23 +253,18 @@ public:
                                   const MCSymbol *KeySym) const override;
 };
 
-/// .NOS（llvm/BinaryFormat/nos.h）。セクションの役割は名前の既定
-/// （NOS::nameDefaults）で決まり、既定の無い名前（section 属性）ではグローバル
-/// の種類で決まる。
+/// Nocturne .NOS / .NOBJ target lowering object file (docs/nos.md §5).
+/// Places each function and global in its own chunk so nos-link can garbage-
+/// collect unreachable chunks and separate address-bearing data into BOUND /
+/// DATA_BOUND regions.
 class LLVM_ABI TargetLoweringObjectFileNOS : public TargetLoweringObjectFile {
-protected:
-  /// 関数への分岐を表すシンボルの参照の種類（x86-64 では @PLT。行き先は
-  /// 関数か、インポートならイメージの中のサンク）。
-  uint16_t BranchSpecifier = 0;
-
 private:
   mutable unsigned NextUniqueID = 1;
-  /// llvm.used のグローバル。セクションに RETAIN を付ける。
+  /// Globals listed in @llvm.used get NOS_CHUNK_KEEP.
   SmallPtrSet<GlobalObject *, 2> Used;
 
   MCSection *selectSectionForGlobal(const GlobalObject *GO, SectionKind Kind,
-                                    const TargetMachine &TM,
-                                    bool Unique) const;
+                                    const TargetMachine &TM) const;
 
 public:
   TargetLoweringObjectFileNOS() = default;

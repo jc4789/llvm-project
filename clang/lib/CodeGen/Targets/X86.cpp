@@ -3703,6 +3703,34 @@ public:
 
   void setTargetAttributes(const Decl *D, llvm::GlobalValue *GV,
                            CodeGen::CodeGenModule &CGM) const override {
+    if (D) {
+      auto addObjAttr = [](llvm::GlobalValue *Obj, StringRef Kind,
+                           StringRef Val = StringRef()) {
+        if (auto *F = dyn_cast<llvm::Function>(Obj))
+          F->addFnAttr(Kind, Val);
+        else if (auto *Var = dyn_cast<llvm::GlobalVariable>(Obj))
+          Var->addAttribute(Kind, Val);
+      };
+
+      const NocturneExportAttr *EA = D->getAttr<NocturneExportAttr>();
+      const NocturneImportAttr *IA = D->getAttr<NocturneImportAttr>();
+      if (!EA && !IA) {
+        if (const auto *RD =
+                dyn_cast_or_null<CXXRecordDecl>(D->getDeclContext())) {
+          EA = RD->getAttr<NocturneExportAttr>();
+          IA = RD->getAttr<NocturneImportAttr>();
+        }
+      }
+
+      if (EA && !GV->isDeclaration()) {
+        addObjAttr(GV, "nocturne-export");
+      } else if (IA && GV->isDeclarationForLinker()) {
+        addObjAttr(GV, "nocturne-import-lib", IA->getLibrary());
+        if (IA->isOptional())
+          addObjAttr(GV, "nocturne-import-optional");
+      }
+    }
+
     if (GV->isDeclaration())
       return;
     if (const FunctionDecl *FD = dyn_cast_or_null<FunctionDecl>(D)) {

@@ -1171,55 +1171,21 @@ void MCObjectFileInfo::initDXContainerObjectFileInfo(const Triple &T) {
 }
 
 void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
-  // 役割、DWARF の部分は名前から決まる（NOS::nameDefaults）。
-  auto Named = [this](StringRef Name, unsigned Flags = 0,
-                      unsigned EntryBytes = 0) {
-    NOS::NameDefaults D = NOS::nameDefaults(Name);
-    assert(D.Role && "名前から役割が決まらない .NOS のセクションの名前");
-    return Ctx->getNOSSection(Name, D.Role, Flags, EntryBytes, nullptr,
-                              MCSection::NonUniqueID, nullptr, D.Priority,
-                              D.DwarfPart);
-  };
-
-  TextSection = Named(".text");
-  DataSection = Named(".data");
-  BSSSection = Named(".bss");
-  ReadOnlySection = Named(".rodata");
-  // イメージのアドレスを持つ定数。リンカーはリロケーションを持つ CONSTANT
-  // のセクションを RELOCATED のリージョンに置くので、アドレスを持たない定数
-  // と分けておく。
-  DataRelROSection = Named(".rodata.rel");
-  TLSDataSection = Named(".tdata");
-  TLSBSSSection = Named(".tbss");
-  MergeableConst4Section = Named(".rodata.cst4", NOS_SECTION_MERGE, 4);
-  MergeableConst8Section = Named(".rodata.cst8", NOS_SECTION_MERGE, 8);
-  MergeableConst16Section = Named(".rodata.cst16", NOS_SECTION_MERGE, 16);
-  MergeableConst32Section = Named(".rodata.cst32", NOS_SECTION_MERGE, 32);
-  // 巻き戻しの表は関数ごとのセクション（getNOSChildSection）で、.eh_frame と
-  // LSDA のセクションは持たない。
-  StackMapSection = Ctx->getNOSSection(".llvm_stackmaps", NOS_ROLE_CONSTANT);
-  FaultMapSection = Ctx->getNOSSection(".llvm_faultmaps", NOS_ROLE_CONSTANT);
-
-  // enum nos_dwarf にある部分だけを持つ。
-  DwarfInfoSection = Named(".debug_info");
-  DwarfAbbrevSection = Named(".debug_abbrev");
-  DwarfLineSection = Named(".debug_line");
-  DwarfLineStrSection =
-      Named(".debug_line_str", NOS_SECTION_MERGE | NOS_SECTION_STRINGS, 1);
-  DwarfStrSection =
-      Named(".debug_str", NOS_SECTION_MERGE | NOS_SECTION_STRINGS, 1);
-  DwarfStrOffSection = Named(".debug_str_offsets");
-  DwarfAddrSection = Named(".debug_addr");
-  DwarfRnglistsSection = Named(".debug_rnglists");
-  DwarfLoclistsSection = Named(".debug_loclists");
-  DwarfARangesSection = Named(".debug_aranges");
-  DwarfDebugNamesSection = Named(".debug_names");
-  DwarfFrameSection = Named(".debug_frame");
-  DwarfMacroSection = Named(".debug_macro");
-  DwarfRangesSection = Named(".debug_ranges");
-  DwarfLocSection = Named(".debug_loc");
-  DwarfPubNamesSection = Named(".debug_pubnames");
-  DwarfPubTypesSection = Named(".debug_pubtypes");
+  TextSection = Ctx->getNOSSection(".text", NOS_CHUNK_CODE);
+  DataSection = Ctx->getNOSSection(".data", NOS_CHUNK_DATA);
+  BSSSection = Ctx->getNOSSection(".bss", NOS_CHUNK_ZERO);
+  ReadOnlySection = Ctx->getNOSSection(".rodata", NOS_CHUNK_CONSTANT);
+  DataRelROSection = Ctx->getNOSSection(".rodata.rel", NOS_CHUNK_CONSTANT);
+  TLSDataSection = Ctx->getNOSSection(".tdata", NOS_CHUNK_THREAD_DATA);
+  TLSBSSSection = Ctx->getNOSSection(".tbss", NOS_CHUNK_THREAD_ZERO);
+  MergeableConst4Section = Ctx->getNOSSection(".rodata.cst4", NOS_CHUNK_CONSTANT);
+  MergeableConst8Section = Ctx->getNOSSection(".rodata.cst8", NOS_CHUNK_CONSTANT);
+  MergeableConst16Section =
+      Ctx->getNOSSection(".rodata.cst16", NOS_CHUNK_CONSTANT);
+  MergeableConst32Section =
+      Ctx->getNOSSection(".rodata.cst32", NOS_CHUNK_CONSTANT);
+  StackMapSection = Ctx->getNOSSection(".llvm_stackmaps", NOS_CHUNK_CONSTANT);
+  FaultMapSection = Ctx->getNOSSection(".llvm_faultmaps", NOS_CHUNK_CONSTANT);
 }
 
 MCObjectFileInfo::~MCObjectFileInfo() = default;
@@ -1322,9 +1288,7 @@ MCObjectFileInfo::getCallGraphSection(const MCSection &TextSec) const {
 
 MCSection *MCObjectFileInfo::getNOSChildSection(const MCSection &TextSec,
                                                 StringRef Prefix,
-                                                unsigned Role) const {
-  // 同じセクションのキーは名前、グループ、UniqueID で親を含まないので、名前に
-  // 関数のセクションの名前を写す（.text.f は Prefix.f）。
+                                                uint64_t ChunkKind) const {
   const auto &NosSec = static_cast<const MCSectionNOS &>(TextSec);
   StringRef TextName = NosSec.getName();
   SmallString<64> Name(Prefix);
@@ -1334,9 +1298,9 @@ MCSection *MCObjectFileInfo::getNOSChildSection(const MCSection &TextSec,
     Name.push_back('.');
     Name += TextName;
   }
-  return Ctx->getNOSSection(
-      Name, Role, 0, 0, NosSec.getGroup(), NosSec.getUniqueID(),
-      static_cast<const MCSymbolNOS *>(TextSec.getBeginSymbol()));
+  return Ctx->getNOSSection(Name, ChunkKind, /*ChunkFlags=*/0,
+                            /*AttachedName=*/"", NosSec.getComdatSym(),
+                            NosSec.getUniqueID(), &TextSec);
 }
 
 MCSection *

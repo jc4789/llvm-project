@@ -392,10 +392,7 @@ public:
     K_DARWIN64,
     K_COFF,
     K_AIXBIG,
-    K_ZOS,
-    /// .NOS のアーカイブ（docs/nos.md の 9 章）。書くのは writeArchive、読むのは
-    /// llvm/Object/NOS.h の NOSArchive で、このクラスは読まない。
-    K_NOS
+    K_ZOS
   };
 
   Kind kind() const { return (Kind)Format; }

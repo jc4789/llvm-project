@@ -15,12 +15,8 @@
 namespace lld {
 enum Flavor {
   Invalid,
-  Gnu,     // -flavor gnu
-  MinGW,   // -flavor gnu MinGW
-  WinLink, // -flavor link
-  Darwin,  // -flavor darwin
-  Wasm,    // -flavor wasm
-  Nos,     // -flavor nos（Nocturne の .NOS。nos-link）
+  Wasm, // -flavor wasm
+  Nos,  // -flavor nos（Nocturne の .NOS。nos-link）
 };
 
 using Driver = bool (*)(llvm::ArrayRef<const char *>, llvm::raw_ostream &,
@@ -61,11 +57,7 @@ Result lldMain(llvm::ArrayRef<const char *> args, llvm::raw_ostream &stdoutOS,
 // Must be used along with LLD_HAS_DRIVERS. See examples in LLD unittests.
 #define LLD_ALL_DRIVERS                                                        \
   {                                                                            \
-    {lld::WinLink, &lld::coff::link}, {lld::Gnu, &lld::elf::link},             \
-        {lld::MinGW, &lld::mingw::link}, {lld::Darwin, &lld::macho::link},     \
-        {lld::Wasm, &lld::wasm::link}, {                                       \
-      lld::Nos, &lld::nos::link                                                \
-    }                                                                          \
+    {lld::Wasm, &lld::wasm::link}, {lld::Nos, &lld::nos::link}                 \
   }
 
 #endif

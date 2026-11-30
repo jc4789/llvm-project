@@ -1654,7 +1654,9 @@ void Clang::AddAArch64TargetArgs(const ArgList &Args,
                                  ArgStringList &CmdArgs) const {
   const llvm::Triple &Triple = getToolChain().getEffectiveTriple();
 
-  if (!Args.hasFlag(options::OPT_mred_zone, options::OPT_mno_red_zone, true) ||
+  // Nocturne's native ABI (docs/nocturne-native-abi.md §0) has no red zone.
+  if (!Args.hasFlag(options::OPT_mred_zone, options::OPT_mno_red_zone,
+                    !getToolChain().getTriple().isOSNocturne()) ||
       Args.hasArg(options::OPT_mkernel) ||
       Args.hasArg(options::OPT_fapple_kext))
     CmdArgs.push_back("-disable-red-zone");
@@ -2184,7 +2186,9 @@ void Clang::AddX86TargetArgs(const ArgList &Args,
   const Driver &D = getToolChain().getDriver();
   addX86AlignBranchArgs(D, Args, CmdArgs, /*IsLTO=*/false);
 
-  if (!Args.hasFlag(options::OPT_mred_zone, options::OPT_mno_red_zone, true) ||
+  // Nocturne's native ABI (docs/nocturne-native-abi.md §0) has no red zone.
+  if (!Args.hasFlag(options::OPT_mred_zone, options::OPT_mno_red_zone,
+                    !getToolChain().getTriple().isOSNocturne()) ||
       Args.hasArg(options::OPT_mkernel) ||
       Args.hasArg(options::OPT_fapple_kext))
     CmdArgs.push_back("-disable-red-zone");
@@ -6317,12 +6321,6 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
 
   if (Triple.isOSBinFormatELF() && (Triple.isAArch64() || Triple.isX86()))
     Args.addOptOutFlag(CmdArgs, options::OPT_fplt, options::OPT_fno_plt);
-  // .NOS は -fno-plt が既定：イメージの外にありうる関数の呼び出しはサンクを
-  // 通さずスロットを呼び（SLOT32_BRANCH）、行き先がイメージの中なら nos-link
-  // が直接の呼び出しに書き換える。
-  else if (Triple.isOSBinFormatNOS() &&
-           !Args.hasFlag(options::OPT_fplt, options::OPT_fno_plt, false))
-    CmdArgs.push_back("-fno-plt");
 
   // -fhosted is default.
   // TODO: Audit uses of KernelOrKext and see where it'd be more appropriate to
@@ -7537,9 +7535,11 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
       KernelOrKext)
     CmdArgs.push_back("-fno-use-cxa-atexit");
 
-  if (Args.hasFlag(options::OPT_fregister_global_dtors_with_atexit,
-                   options::OPT_fno_register_global_dtors_with_atexit,
-                   RawTriple.isOSDarwin() && !KernelOrKext))
+  if (Args.hasFlag(
+          options::OPT_fregister_global_dtors_with_atexit,
+          options::OPT_fno_register_global_dtors_with_atexit,
+          (RawTriple.isOSDarwin() || RawTriple.isOSNocturne()) &&
+              !KernelOrKext))
     CmdArgs.push_back("-fregister-global-dtors-with-atexit");
 
   Args.addOptInFlag(CmdArgs, options::OPT_fuse_line_directives,

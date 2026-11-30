@@ -75,6 +75,7 @@
 #include "llvm/Target/TargetMachine.h"
 #include "llvm/TargetParser/Triple.h"
 #include <cassert>
+#include <cstring>
 #include <string>
 
 using namespace llvm;
@@ -2954,89 +2955,222 @@ TargetLoweringObjectFileGOFF::getStaticXtorSection(unsigned Priority) const {
 //                                  .NOS
 //===----------------------------------------------------------------------===//
 
+static StringRef copyNOSStrToContext(MCContext &Ctx, StringRef S) {
+  if (S.empty())
+    return {};
+  char *Buf = static_cast<char *>(Ctx.allocate(S.size(), 1));
+  std::memcpy(Buf, S.data(), S.size());
+  return StringRef(Buf, S.size());
+}
+
+static bool hasNocturneAttr(const GlobalValue *GV, StringRef Name) {
+  if (const auto *F = dyn_cast<Function>(GV))
+    return F->hasFnAttribute(Name);
+  if (const auto *GVar = dyn_cast<GlobalVariable>(GV))
+    return GVar->hasAttribute(Name);
+  return false;
+}
+
+static std::optional<StringRef> getNocturneAttrValue(const GlobalValue *GV,
+                                                     StringRef Name) {
+  if (const auto *F = dyn_cast<Function>(GV)) {
+    if (F->hasFnAttribute(Name))
+      return F->getFnAttribute(Name).getValueAsString();
+  } else if (const auto *GVar = dyn_cast<GlobalVariable>(GV)) {
+    if (GVar->hasAttribute(Name))
+      return GVar->getAttribute(Name).getValueAsString();
+  }
+  return std::nullopt;
+}
+
 void TargetLoweringObjectFileNOS::Initialize(MCContext &Ctx,
                                              const TargetMachine &TgtM) {
   TargetLoweringObjectFile::Initialize(Ctx, TgtM);
 }
 
 void TargetLoweringObjectFileNOS::getModuleMetadata(Module &M) {
+  Used.clear();
   SmallVector<GlobalValue *, 4> Vec;
   collectUsedGlobalVariables(M, Vec, /*CompilerUsed=*/false);
   for (GlobalValue *GV : Vec)
     if (auto *GO = dyn_cast<GlobalObject>(GV))
       Used.insert(GO);
+
+  MCContext &Ctx = getContext();
+  const DataLayout &DL = M.getDataLayout();
+
+  auto applyMetadata = [&](const GlobalValue &GV) {
+    auto *Sym = static_cast<MCSymbolNOS *>(TM->getSymbol(&GV));
+    if (isa<Function>(GV)) {
+      Sym->setFunction();
+    } else if (const auto *GVar = dyn_cast<GlobalVariable>(&GV)) {
+      if (GVar->isThreadLocal())
+        Sym->setThread();
+      if (GVar->hasInitializer())
+        Sym->setSize(GVar->getGlobalSize(DL));
+    } else if (const auto *GA = dyn_cast<GlobalAlias>(&GV)) {
+      if (const GlobalObject *Base = GA->getAliaseeObject()) {
+        if (isa<Function>(Base))
+          Sym->setFunction();
+        if (Base->isThreadLocal())
+          Sym->setThread();
+      }
+    }
+
+    if (hasNocturneAttr(&GV, "nocturne-export"))
+      Sym->setExport();
+
+    if (GV.isDeclaration()) {
+      if (auto Lib = getNocturneAttrValue(&GV, "nocturne-import-lib")) {
+        uint64_t IFlags = hasNocturneAttr(&GV, "nocturne-import-optional")
+                              ? NOS_IMPORT_OPTIONAL
+                              : 0;
+        Sym->setImport(copyNOSStrToContext(Ctx, *Lib), IFlags);
+      }
+    } else {
+      if (GV.isWeakForLinker() || GV.hasComdat()) {
+        Sym->setRepeatable();
+        Sym->setScope(NOS_SCOPE_IMAGE);
+      }
+    }
+  };
+
+  for (const Function &F : M.functions())
+    applyMetadata(F);
+  for (const GlobalVariable &G : M.globals())
+    applyMetadata(G);
+  for (const GlobalAlias &GA : M.aliases())
+    applyMetadata(GA);
 }
 
-/// グループ（COMDAT）を名づけるシンボル。
-static const MCSymbolNOS *getNOSGroup(const GlobalObject *GO, MCContext &Ctx) {
+static const MCSymbolNOS *getNOSComdat(const GlobalObject *GO, MCContext &Ctx) {
   const Comdat *C = GO->getComdat();
   if (!C)
     return nullptr;
-  if (C->getSelectionKind() != Comdat::Any)
-    report_fatal_error("COMDAT '" + C->getName() +
-                       "' を .NOS のグループにできない（.NOS のグループの"
-                       "規則は NOS_GROUP_FIRST だけ）");
   return static_cast<const MCSymbolNOS *>(Ctx.getOrCreateSymbol(C->getName()));
 }
 
-/// !associated のグローバル。そのセクションが残る時だけ残る（parent）。
-static const MCSymbolNOS *getNOSParent(const GlobalObject *GO,
-                                       const TargetMachine &TM) {
-  MDNode *MD = GO->getMetadata(LLVMContext::MD_associated);
-  if (!MD)
-    return nullptr;
-  auto *VM = cast<ValueAsMetadata>(MD->getOperand(0).get());
-  auto *Other = dyn_cast<GlobalValue>(VM->getValue());
-  return Other ? static_cast<const MCSymbolNOS *>(TM.getSymbol(Other))
-               : nullptr;
-}
-
-/// 名前に既定の無いセクション（section 属性）の役割。0 で埋める変数にも
-/// 中身を持たせ、同じ名前のセクションを一つの役割にそろえる（名前付きの
-/// 配列）。
-static unsigned getNOSRoleForKind(SectionKind Kind) {
+static uint64_t getNOSChunkKindForSectionKind(SectionKind Kind) {
   if (Kind.isText())
-    return NOS_ROLE_CODE;
-  if (Kind.isThreadLocal())
-    return NOS_ROLE_TLS_DATA;
+    return NOS_CHUNK_CODE;
+  if (Kind.isThreadBSS())
+    return NOS_CHUNK_THREAD_ZERO;
+  if (Kind.isThreadData())
+    return NOS_CHUNK_THREAD_DATA;
+  if (Kind.isBSS())
+    return NOS_CHUNK_ZERO;
   if (Kind.isReadOnly() || Kind.isReadOnlyWithRel())
-    return NOS_ROLE_CONSTANT;
-  if (Kind.isData() || Kind.isBSS())
-    return NOS_ROLE_DATA;
-  if (Kind.isExclude())
-    return NOS_ROLE_BLOB;
-  llvm_unreachable("この種類のグローバルを置く .NOS のセクションが無い");
+    return NOS_CHUNK_CONSTANT;
+  if (Kind.isData())
+    return NOS_CHUNK_DATA;
+  if (Kind.isExclude() || Kind.isMetadata())
+    return NOS_CHUNK_ATTACHED;
+  return NOS_CHUNK_DATA;
 }
 
-/// section 属性か #pragma clang section の名前に置くグローバルの役割。
-static unsigned getNOSRoleForExplicitSection(const NOS::NameDefaults &D,
-                                             SectionKind Kind) {
-  return D.Role ? D.Role : getNOSRoleForKind(Kind);
+struct NOSExplicitSectionInfo {
+  uint64_t ChunkKind = 0;
+  uint64_t ChunkFlags = 0;
+  StringRef AttachedName;
+};
+
+static NOSExplicitSectionInfo classifyNOSExplicitSection(StringRef Name,
+                                                         SectionKind Kind) {
+  NOSExplicitSectionInfo Info;
+  if (Name == ".nos.driver") {
+    Info.ChunkKind = NOS_CHUNK_CONSTANT;
+    Info.ChunkFlags = NOS_CHUNK_DRIVER | NOS_CHUNK_KEEP;
+    return Info;
+  }
+  if (Name == ".nos.driver.rules") {
+    Info.ChunkKind = NOS_CHUNK_CONSTANT;
+    Info.ChunkFlags = NOS_CHUNK_DRIVER_RULES | NOS_CHUNK_KEEP;
+    return Info;
+  }
+  if (Name == ".nos.kernel") {
+    Info.ChunkKind = NOS_CHUNK_CONSTANT;
+    Info.ChunkFlags = NOS_CHUNK_KERNEL | NOS_CHUNK_KEEP;
+    return Info;
+  }
+  if (Name == ".nos.forwards") {
+    Info.ChunkKind = NOS_CHUNK_CONSTANT;
+    Info.ChunkFlags = NOS_CHUNK_FORWARDS | NOS_CHUNK_KEEP;
+    return Info;
+  }
+  if (Name.starts_with(".nos.attached.")) {
+    Info.ChunkKind = NOS_CHUNK_ATTACHED;
+    Info.ChunkFlags = NOS_CHUNK_KEEP;
+    Info.AttachedName = Name.drop_front(sizeof(".nos.attached.") - 1);
+    return Info;
+  }
+  if (Name == ".rustc") {
+    Info.ChunkKind = NOS_CHUNK_ATTACHED;
+    Info.ChunkFlags = NOS_CHUNK_KEEP;
+    Info.AttachedName = "rustc";
+    return Info;
+  }
+  if (Name == ".nos.constructors" || Name == ".init_array" ||
+      Name.starts_with(".init_array.")) {
+    Info.ChunkKind = NOS_CHUNK_CONSTRUCTORS;
+    return Info;
+  }
+  if (Name == ".nos.unwind" || Name == ".unwind" ||
+      Name.starts_with(".unwind.")) {
+    Info.ChunkKind = NOS_CHUNK_UNWIND;
+    return Info;
+  }
+  if (Name == ".text" || Name.starts_with(".text.")) {
+    Info.ChunkKind = NOS_CHUNK_CODE;
+    return Info;
+  }
+  if (Name == ".rodata" || Name.starts_with(".rodata.")) {
+    Info.ChunkKind = NOS_CHUNK_CONSTANT;
+    return Info;
+  }
+  if (Name == ".data" || Name.starts_with(".data.")) {
+    Info.ChunkKind = NOS_CHUNK_DATA;
+    return Info;
+  }
+  if (Name == ".bss" || Name.starts_with(".bss.")) {
+    Info.ChunkKind = NOS_CHUNK_ZERO;
+    return Info;
+  }
+  if (Name == ".tdata" || Name.starts_with(".tdata.")) {
+    Info.ChunkKind = NOS_CHUNK_THREAD_DATA;
+    return Info;
+  }
+  if (Name == ".tbss" || Name.starts_with(".tbss.")) {
+    Info.ChunkKind = NOS_CHUNK_THREAD_ZERO;
+    return Info;
+  }
+
+  Info.ChunkKind = getNOSChunkKindForSectionKind(Kind);
+  if (Info.ChunkKind == NOS_CHUNK_ATTACHED) {
+    Info.AttachedName = Name;
+    Info.ChunkFlags = NOS_CHUNK_KEEP;
+  }
+  return Info;
 }
 
 MCSection *TargetLoweringObjectFileNOS::getExplicitSectionGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
   MCContext &Ctx = getContext();
   StringRef Name = handlePragmaClangSection(GO, Kind);
-  NOS::NameDefaults D = NOS::nameDefaults(Name);
-  unsigned Role = getNOSRoleForExplicitSection(D, Kind);
-  unsigned Flags = Used.count(GO) ? NOS_SECTION_RETAIN : 0;
-  const MCSymbolNOS *Group = getNOSGroup(GO, Ctx);
-  const MCSymbolNOS *Parent = getNOSParent(GO, TM);
-  // RETAIN と parent を、同じ名前に置くほかのグローバルに広げない。
-  unsigned UniqueID = Flags || GO->hasMetadata(LLVMContext::MD_associated)
-                          ? NextUniqueID++
-                          : MCSection::NonUniqueID;
-  MCSectionNOS *Sec = Ctx.getNOSSection(Name, Role, Flags, 0, Group, UniqueID,
-                                        Parent, D.Priority, D.DwarfPart);
-  // 同じ名前を別の役割か flags で使ったグローバルとは、セクションを分ける。
-  if (Sec->getRole() != Role || Sec->getFlags() != Flags)
-    Sec = Ctx.getNOSSection(Name, Role, Flags, 0, Group, NextUniqueID++,
-                            Parent, D.Priority, D.DwarfPart);
-  return Sec;
+  NOSExplicitSectionInfo Info = classifyNOSExplicitSection(Name, Kind);
+  uint64_t Flags = Info.ChunkFlags;
+  if (Used.count(GO))
+    Flags |= NOS_CHUNK_KEEP;
+  const MCSymbolNOS *ComdatSym = getNOSComdat(GO, Ctx);
+
+  // Merge attached chunks that share the same attached payload name; otherwise
+  // put each global in its own chunk.
+  unsigned UniqueID = (Info.ChunkKind == NOS_CHUNK_ATTACHED)
+                          ? MCSection::NonUniqueID
+                          : NextUniqueID++;
+  return Ctx.getNOSSection(Name, Info.ChunkKind, Flags, Info.AttachedName,
+                           ComdatSym, UniqueID);
 }
 
-/// コンパイラーが選ぶセクションの名前の頭。役割は名前の既定と同じになる。
 static StringRef getNOSSectionPrefix(SectionKind Kind) {
   if (Kind.isText())
     return ".text";
@@ -3046,150 +3180,110 @@ static StringRef getNOSSectionPrefix(SectionKind Kind) {
     return ".tdata";
   if (Kind.isBSS())
     return ".bss";
-  if (Kind.isReadOnly())
-    return ".rodata";
-  // イメージのアドレスを持つ定数。リンカーは RELOCATED のリージョンに置く。
   if (Kind.isReadOnlyWithRel())
     return ".rodata.rel";
+  if (Kind.isReadOnly())
+    return ".rodata";
   if (Kind.isData())
     return ".data";
-  llvm_unreachable("この種類のグローバルを置く .NOS のセクションが無い");
+  return ".data";
 }
 
 MCSection *TargetLoweringObjectFileNOS::selectSectionForGlobal(
-    const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM,
-    bool Unique) const {
+    const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
   MCContext &Ctx = getContext();
-  SmallString<128> Name(getNOSSectionPrefix(Kind));
-  unsigned Flags = 0;
-  unsigned EntryBytes = getEntrySizeForKind(Kind);
-  if (Kind.isMergeableCString()) {
-    Align Alignment =
-        GO->getDataLayout().getPreferredAlign(cast<GlobalVariable>(GO));
-    Flags = NOS_SECTION_MERGE | NOS_SECTION_STRINGS;
-    Name += ".str" + utostr(EntryBytes) + "." + utostr(Alignment.value());
-  } else if (Kind.isMergeableConst()) {
-    Flags = NOS_SECTION_MERGE;
-    Name += ".cst" + utostr(EntryBytes);
-  }
-  // RETAIN、parent、グループは、そのグローバルだけのセクションに付ける。
-  if (Used.count(GO)) {
-    Flags |= NOS_SECTION_RETAIN;
-    Unique = true;
-  }
-  const MCSymbolNOS *Parent = getNOSParent(GO, TM);
-  const MCSymbolNOS *Group = getNOSGroup(GO, Ctx);
-  Unique |= GO->hasMetadata(LLVMContext::MD_associated) || Group;
+  uint64_t ChunkKind = getNOSChunkKindForSectionKind(Kind);
+  uint64_t ChunkFlags = Used.count(GO) ? NOS_CHUNK_KEEP : 0;
+  const MCSymbolNOS *ComdatSym = getNOSComdat(GO, Ctx);
 
-  unsigned UniqueID = MCSection::NonUniqueID;
-  if (Unique && TM.getUniqueSectionNames()) {
-    Name.push_back('.');
-    TM.getNameWithPrefix(Name, GO, getMangler(), /*MayAlwaysUsePrivate=*/true);
-  } else if (Unique) {
-    UniqueID = NextUniqueID++;
-  }
-  unsigned Role = NOS::nameDefaults(Name).Role;
-  assert(Role && "コンパイラーが選んだ名前から役割が決まらない");
-  return Ctx.getNOSSection(Name, Role, Flags, EntryBytes, Group, UniqueID,
-                           Parent);
+  // Automatic per-function and per-global chunks (docs/nos.md §5.1).
+  SmallString<128> Name(getNOSSectionPrefix(Kind));
+  Name.push_back('.');
+  TM.getNameWithPrefix(Name, GO, getMangler(), /*MayAlwaysUsePrivate=*/true);
+  unsigned UniqueID = NextUniqueID++;
+  return Ctx.getNOSSection(Name, ChunkKind, ChunkFlags, /*AttachedName=*/"",
+                           ComdatSym, UniqueID);
 }
 
 MCSection *TargetLoweringObjectFileNOS::SelectSectionForGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
-  // MERGE のセクションは要素をまとめる場所なので、グローバルごとに分けない。
-  bool Unique = false;
-  if (!Kind.isMergeableCString() && !Kind.isMergeableConst())
-    Unique = Kind.isText() ? TM.getFunctionSections() : TM.getDataSections();
-  return selectSectionForGlobal(GO, Kind, TM, Unique);
+  return selectSectionForGlobal(GO, Kind, TM);
 }
 
 bool TargetLoweringObjectFileNOS::isGlobalMapped(
     const GlobalObject *GO, const TargetMachine &TM) const {
-  // 定義の場所は、それを持つオブジェクトが決める。
   if (GO->isDeclarationForLinker())
     return true;
   SectionKind Kind = getKindForGlobal(GO, TM);
   StringRef Name = handlePragmaClangSection(GO, Kind);
-  // コンパイラーが選ぶ名前の役割は、どれもマップする。
   if (Name.empty())
-    return true;
-  return NOS::isMappedRole(
-      getNOSRoleForExplicitSection(NOS::nameDefaults(Name), Kind));
+    return getNOSChunkKindForSectionKind(Kind) != NOS_CHUNK_ATTACHED;
+  return classifyNOSExplicitSection(Name, Kind).ChunkKind != NOS_CHUNK_ATTACHED;
 }
 
 MCSection *TargetLoweringObjectFileNOS::getSectionForJumpTable(
     const Function &F, const TargetMachine &TM,
     const MachineJumpTableEntry *JTE) const {
-  // 関数を外せる時（-ffunction-sections、グループ）は、表も一緒に外れる
-  // ように関数ごとのセクションに置く。
-  if (!TM.getFunctionSections() && !F.hasComdat())
-    return ReadOnlySection;
-  return selectSectionForGlobal(&F, SectionKind::getReadOnly(), TM,
-                                /*Unique=*/true);
+  return selectSectionForGlobal(&F, SectionKind::getReadOnly(), TM);
 }
 
 bool TargetLoweringObjectFileNOS::shouldPutJumpTableInFunctionSection(
     bool UsesLabelDifference, const Function &F) const {
-  // 表の要素（ラベルの差）は、別のセクションからでも PC32 で表せる。
   return false;
 }
 
 MCSection *TargetLoweringObjectFileNOS::getSectionForConstant(
     const DataLayout &DL, SectionKind Kind, const Constant *C, Align &Alignment,
     const Function *F) const {
-  if (Kind.isMergeableConst4())
-    return MergeableConst4Section;
-  if (Kind.isMergeableConst8())
-    return MergeableConst8Section;
-  if (Kind.isMergeableConst16())
-    return MergeableConst16Section;
-  if (Kind.isMergeableConst32())
-    return MergeableConst32Section;
-  return Kind.isReadOnlyWithRel() ? DataRelROSection : ReadOnlySection;
-}
-
-/// INIT と FINI のセクション。キーがあれば、キーのグローバルのグループに入る。
-static MCSection *getNOSStructorSection(MCContext &Ctx, unsigned Role,
-                                        StringRef Prefix, unsigned Priority,
-                                        const MCSymbol *KeySym) {
-  SmallString<32> Name(Prefix);
-  if (Priority != NOS_PRIORITY_DEFAULT) {
-    Name.push_back('.');
-    Name += utostr(Priority);
+  if (F) {
+    SmallString<128> Name(Kind.isReadOnlyWithRel() ? ".rodata.rel."
+                                                   : ".rodata.cst.");
+    TM->getNameWithPrefix(Name, F, getMangler(), /*MayAlwaysUsePrivate=*/true);
+    return getContext().getNOSSection(Name, NOS_CHUNK_CONSTANT,
+                                      /*ChunkFlags=*/0, /*AttachedName=*/"",
+                                      getNOSComdat(F, getContext()));
   }
-  return Ctx.getNOSSection(Name, Role, 0, 0,
-                           static_cast<const MCSymbolNOS *>(KeySym),
-                           MCSection::NonUniqueID, nullptr, Priority);
+  return Kind.isReadOnlyWithRel() ? DataRelROSection : ReadOnlySection;
 }
 
 MCSection *
 TargetLoweringObjectFileNOS::getStaticCtorSection(unsigned Priority,
                                                   const MCSymbol *KeySym) const {
-  return getNOSStructorSection(getContext(), NOS_ROLE_INIT, ".init_array",
-                               Priority, KeySym);
+  SmallString<32> Name(".nos.constructors");
+  if (Priority != 65535) {
+    Name.push_back('.');
+    Name += utostr(Priority);
+  }
+  return getContext().getNOSSection(
+      Name, NOS_CHUNK_CONSTRUCTORS, /*ChunkFlags=*/0, /*AttachedName=*/"",
+      static_cast<const MCSymbolNOS *>(KeySym));
 }
 
 MCSection *
 TargetLoweringObjectFileNOS::getStaticDtorSection(unsigned Priority,
                                                   const MCSymbol *KeySym) const {
-  return getNOSStructorSection(getContext(), NOS_ROLE_FINI, ".fini_array",
-                               Priority, KeySym);
+  // Finalizers are registered dynamically using the image header address
+  // (docs/nos.md §3.7). Provide a constant chunk if LLVM IR contains
+  // @llvm.global_dtors.
+  SmallString<32> Name(".nos.destructors");
+  if (Priority != 65535) {
+    Name.push_back('.');
+    Name += utostr(Priority);
+  }
+  return getContext().getNOSSection(
+      Name, NOS_CHUNK_CONSTANT, NOS_CHUNK_KEEP, /*AttachedName=*/"",
+      static_cast<const MCSymbolNOS *>(KeySym));
 }
 
-// ほかのイメージにありうる関数を指す値。差（相対の vtable の項）は、行き先を
-// 関数への分岐として書き（x86-64 では BRANCH32）、リンカーは行き先が
-// インポートならイメージの中のサンクに向ける。差でない値は関数の番地で、
-// インポートなら実体の番地になる。
 const MCExpr *TargetLoweringObjectFileNOS::lowerDSOLocalEquivalent(
     const MCSymbol *LHS, const MCSymbol *RHS, int64_t Addend,
     std::optional<int64_t> PCRelativeOffset, const TargetMachine &TM) const {
   MCContext &Ctx = getContext();
   if (!RHS)
     return MCSymbolRefExpr::create(LHS, Ctx);
-  assert(BranchSpecifier && "the target names a branch to a function");
   const MCExpr *Res = MCBinaryExpr::createSub(
-      MCSymbolRefExpr::create(LHS, BranchSpecifier, Ctx),
-      MCSymbolRefExpr::create(RHS, Ctx), Ctx);
+      MCSymbolRefExpr::create(LHS, Ctx), MCSymbolRefExpr::create(RHS, Ctx),
+      Ctx);
   if (Addend)
     Res =
         MCBinaryExpr::createAdd(Res, MCConstantExpr::create(Addend, Ctx), Ctx);

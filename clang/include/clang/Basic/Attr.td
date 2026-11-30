@@ -534,6 +534,9 @@ def TargetIFuncSupport : TargetSpec {
 def TargetWindowsArm64EC : TargetSpec {
   let CustomCode = [{ Target.getTriple().isWindowsArm64EC() }];
 }
+def TargetNocturne : TargetSpec {
+  let OSes = ["Nocturne"];
+}
 
 class TargetSpecificSpelling<TargetSpec target, list<Spelling> spellings> {
   TargetSpec Target = target;
@@ -5502,4 +5505,30 @@ def Personality : InheritableAttr {
   let Args = [DeclArgument<Function, "Routine">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [PersonalityDocs];
+}
+
+def NocturneExport : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "export">, C23<"nocturne", "export">];
+  let Subjects = SubjectList<[Function, Var, CXXRecord]>;
+  let Documentation = [NocturneExportDocs];
+}
+
+def NocturneImport : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "import">, C23<"nocturne", "import">];
+  let Args = [StringArgument<"Library">,
+              EnumArgument<"Optionality", "OptionalityKind", /*is_string=*/false,
+                           ["", "optional"], ["Required", "Optional"],
+                           /*opt=*/1>];
+  let Subjects = SubjectList<[Function, Var, CXXRecord]>;
+  let StrictEnumParameters = 1;
+  let Documentation = [NocturneImportDocs];
+  let AdditionalMembers = [{
+    bool isOptional() const { return optionality == Optional; }
+  }];
+}
+
+def NocturneKeep : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "keep">, C23<"nocturne", "keep">];
+  let Subjects = SubjectList<[NonLocalVar, Function]>;
+  let Documentation = [NocturneKeepDocs];
 }

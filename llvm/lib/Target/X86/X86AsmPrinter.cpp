@@ -14,6 +14,7 @@
 #include "X86AsmPrinter.h"
 #include "MCTargetDesc/X86ATTInstPrinter.h"
 #include "MCTargetDesc/X86BaseInfo.h"
+#include "MCTargetDesc/X86MCAsmInfo.h"
 #include "MCTargetDesc/X86MCTargetDesc.h"
 #include "MCTargetDesc/X86TargetStreamer.h"
 #include "TargetInfo/X86TargetInfo.h"
@@ -25,6 +26,7 @@
 #include "llvm/Analysis/StaticDataProfileInfo.h"
 #include "llvm/BinaryFormat/COFF.h"
 #include "llvm/BinaryFormat/ELF.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/CodeGen/MachineConstantPool.h"
 #include "llvm/CodeGen/MachineModuleInfoImpls.h"
 #include "llvm/CodeGen/MachinePassManager.h"
@@ -45,6 +47,7 @@
 #include "llvm/MC/MCSectionCOFF.h"
 #include "llvm/MC/MCSectionELF.h"
 #include "llvm/MC/MCSectionMachO.h"
+#include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCStreamer.h"
 #include "llvm/MC/MCSymbol.h"
 #include "llvm/MC/TargetRegistry.h"
@@ -338,6 +341,10 @@ void X86AsmPrinter::PrintSymbolOperand(const MachineOperand &MO,
     MF->getPICBaseSymbol()->print(O, MAI);
     break;
   case X86II::MO_SECREL:    O << "@SECREL32";  break;
+  case X86II::MO_NOS_IMPORT:       O << "@NOS_IMPORT";       break;
+  case X86II::MO_NOS_THREAD32:     O << "@NOS_THREAD32";     break;
+  case X86II::MO_NOS_THREAD_INDEX: O << "@NOS_THREAD_INDEX"; break;
+  case X86II::MO_NOS_HEADER_SLOT:  break;
   }
 }
 
@@ -1059,6 +1066,12 @@ static bool usesMSVCFloatingPoint(const Triple &TT, const Module &M) {
   return false;
 }
 
+MCSymbol *X86AsmPrinter::getNOSImageHeaderSlot() {
+  if (!NOSImageHeaderSlot)
+    NOSImageHeaderSlot = OutContext.createTempSymbol("nos_image_header");
+  return NOSImageHeaderSlot;
+}
+
 void X86AsmPrinter::emitEndOfAsmFile(Module &M) {
   const Triple &TT = TM.getTargetTriple();
 
@@ -1128,6 +1141,19 @@ void X86AsmPrinter::emitEndOfAsmFile(Module &M) {
     }
   } else if (TT.isOSBinFormatELF()) {
     FM.serializeToFaultMapSection();
+  } else if (TT.isOSBinFormatNOS()) {
+    if (NOSImageHeaderSlot) {
+      MCSection *SlotSec = OutContext.getNOSSection(".rodata.nos.image_header",
+                                                    NOS_CHUNK_CONSTANT);
+      OutStreamer->switchSection(SlotSec);
+      OutStreamer->emitValueToAlignment(Align(8));
+      OutStreamer->emitLabel(NOSImageHeaderSlot);
+      OutStreamer->emitValue(
+          MCSymbolRefExpr::create(NOSImageHeaderSlot, X86::S_NOS_HEADER,
+                                  OutContext),
+          8);
+      NOSImageHeaderSlot = nullptr;
+    }
   }
 
   // Emit __morestack address if needed for indirect calls.

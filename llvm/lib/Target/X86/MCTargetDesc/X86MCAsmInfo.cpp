@@ -66,6 +66,12 @@ const MCAsmInfo::AtSpecifier atSpecifiers[] = {
     {X86::S_TLVPPAGE, "TLVPPAGE"},
     {X86::S_TLVPPAGEOFF, "TLVPPAGEOFF"},
     {X86::S_TPOFF, "TPOFF"},
+    {X86::S_NOS_IMAGE, "NOS_IMAGE"},
+    {X86::S_NOS_HEADER, "NOS_HEADER"},
+    {X86::S_NOS_THREAD32, "NOS_THREAD32"},
+    {X86::S_NOS_THREAD64, "NOS_THREAD64"},
+    {X86::S_NOS_IMPORT, "NOS_IMPORT"},
+    {X86::S_NOS_THREAD_INDEX, "NOS_THREAD_INDEX"},
 };
 
 void X86MCAsmInfoDarwin::anchor() { }
@@ -162,9 +168,9 @@ X86NOSMCAsmInfo::X86NOSMCAsmInfo(const Triple &T,
   // インラインアセンブリー、アセンブリーの出力と入力の既定で、-x86-asm-syntax
   // （clang の -masm=）で変えられる。
   AssemblerDialect = X86AsmSyntax.getNumOccurrences() ? X86AsmSyntax : Intel;
-  SupportsDebugInformation = true;
-  // 巻き戻しの表は §0 の記録（docs/nocturne-native-abi.md）。DWARF の CFI は
-  // -g の .debug_frame にだけ出す。
+  // .NOS images do not contain DWARF (separate .NDBG format, docs/nos.md §3.9).
+  SupportsDebugInformation = false;
+  // Nocturne unwind tables (docs/nos.md §3.8, docs/nocturne-native-abi.md §0).
   ExceptionsType = ExceptionHandling::Nocturne;
   initializeAtSpecifiers(atSpecifiers);
 }

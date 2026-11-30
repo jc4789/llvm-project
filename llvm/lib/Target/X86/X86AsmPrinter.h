@@ -159,7 +159,13 @@ private:
   // Optimization.
   void emitLabelAndRecordForImportCallOptimization(ImportCallKind Kind);
 
+  // Private 8-byte constant slot carrying NOS_RELOC_HEADER64 for
+  // llvm.nocturne.image.header (emitted once per module if referenced).
+  MCSymbol *NOSImageHeaderSlot = nullptr;
+
 public:
+  MCSymbol *getNOSImageHeaderSlot();
+
   X86AsmPrinter(TargetMachine &TM, std::unique_ptr<MCStreamer> Streamer);
 
   StringRef getPassName() const override {
@@ -189,6 +195,7 @@ public:
     SMShadowTracker.reset(0);
     SM.reset();
     FM.reset();
+    NOSImageHeaderSlot = nullptr;
     return AsmPrinter::doInitialization(M);
   }
 

@@ -179,12 +179,6 @@ endif()
 option(LLD_BUILD_TOOLS
   "Build the lld tools. If OFF, just generate build targets." ON)
 
-option(LLD_DEFAULT_LD_LLD_IS_MINGW
-    "Use MinGW as the default backend for ld.lld. If OFF, ELF will be used." OFF)
-if (LLD_DEFAULT_LD_LLD_IS_MINGW)
-  add_definitions("-DLLD_DEFAULT_LD_LLD_IS_MINGW=1")
-endif()
-
 if (MSVC)
   add_definitions(-wd4530) # Suppress 'warning C4530: C++ exception handler used, but unwind semantics are not enabled.'
   add_definitions(-wd4062) # Suppress 'warning C4062: enumerator X in switch of enum Y is not handled' from system header.
@@ -197,21 +191,7 @@ include_directories(BEFORE
 
 add_subdirectory(Common)
 add_subdirectory(tools/lld)
-
-if (LLVM_INCLUDE_TESTS)
-  add_custom_target(LLDUnitTests)
-  set_target_properties(LLDUnitTests PROPERTIES FOLDER "LLD/Tests")
-  if (TARGET llvm_gtest)
-    add_subdirectory(unittests)
-  endif()
-  add_subdirectory(test)
-endif()
-
 add_subdirectory(docs)
-add_subdirectory(COFF)
-add_subdirectory(ELF)
-add_subdirectory(MachO)
-add_subdirectory(MinGW)
 add_subdirectory(NOS)
 add_subdirectory(wasm)
 

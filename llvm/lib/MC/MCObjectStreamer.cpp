@@ -192,14 +192,11 @@ void MCObjectStreamer::emitFrames() {
   if (!getNumFrameInfos())
     return;
 
-  // .NOS の巻き戻しの表は §0 の記録（UNWIND のセクション）で、.eh_frame は
-  // 無い。.cfi_* は .cfi_sections .debug_frame の後で、デバッグ用にだけ書ける。
-  if (EmitEHFrame &&
-      getContext().getObjectFileType() == MCContext::IsNOS) {
+  // .NOS uses Nocturne unwind chunks (NOS_CHUNK_UNWIND), never DWARF CFI.
+  if (getContext().getObjectFileType() == MCContext::IsNOS) {
     getContext().reportError(
-        SMLoc(), ".NOS に .eh_frame は無い：巻き戻しの表は Nocturne の記録"
-                 "（§0、@unwind のセクション）で書く。.cfi_* はデバッグ用に "
-                 ".cfi_sections .debug_frame の後でだけ書ける");
+        SMLoc(),
+        ".NOS does not support DWARF CFI frames; use Nocturne unwind chunks");
     return;
   }
 

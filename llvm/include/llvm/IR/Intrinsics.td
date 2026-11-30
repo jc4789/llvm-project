@@ -1036,6 +1036,12 @@ def int_thread_pointer : DefaultAttrsIntrinsic<
                              [llvm_anyptr_ty], [], [IntrNoMem]>,
                          ClangBuiltin<"__builtin_thread_pointer">;
 
+// Nocturne OS: returns the address of the current .NOS image header (struct
+// nos_image_head) via a NOS_RELOC_HEADER64 slot (docs/nos.md §3.7, §5.4).
+def int_nocturne_image_header
+    : Intrinsic<[llvm_ptr_ty], [], [IntrNoMem, IntrSpeculatable],
+                "llvm.nocturne.image.header">;
+
 // IntrInaccessibleMemOrArgMemOnly is a little more pessimistic than strictly
 // necessary for prefetch, however it does conveniently prevent the prefetch
 // from being reordered overly much with respect to nearby access to the same

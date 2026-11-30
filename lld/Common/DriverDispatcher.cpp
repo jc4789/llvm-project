@@ -30,63 +30,13 @@ static void err(const Twine &s) { llvm::errs() << s << "\n"; }
 
 static Flavor getFlavor(StringRef s) {
   return StringSwitch<Flavor>(s)
-      .CasesLower({"ld", "ld.lld", "gnu"}, Gnu)
       .CasesLower({"wasm", "ld-wasm"}, Wasm)
-      .CaseLower("link", WinLink)
-      .CasesLower({"ld64", "ld64.lld", "darwin"}, Darwin)
       .CaseLower("nos", Nos)
       .Default(Invalid);
 }
 
-static cl::TokenizerCallback getDefaultQuotingStyle() {
-  if (Triple(sys::getProcessTriple()).getOS() == Triple::Win32)
-    return cl::TokenizeWindowsCommandLine;
-  return cl::TokenizeGNUCommandLine;
-}
-
-static bool isPETargetName(StringRef s) {
-  return s == "i386pe" || s == "i386pep" || s == "thumb2pe" || s == "arm64pe" ||
-         s == "arm64ecpe" || s == "arm64xpe" || s == "mipspe";
-}
-
-static std::optional<bool> isPETarget(llvm::ArrayRef<const char *> args) {
-  for (auto it = args.begin(); it + 1 != args.end(); ++it) {
-    if (StringRef(*it) != "-m")
-      continue;
-    return isPETargetName(*(it + 1));
-  }
-
-  // Expand response files (arguments in the form of @<filename>)
-  // to allow detecting the -m argument from arguments in them.
-  SmallVector<const char *, 256> expandedArgs(args.data(),
-                                              args.data() + args.size());
-  BumpPtrAllocator a;
-  StringSaver saver(a);
-  cl::ExpansionContext ectx(saver.getAllocator(), getDefaultQuotingStyle());
-  if (Error e = ectx.expandResponseFiles(expandedArgs)) {
-    err(toString(std::move(e)));
-    return std::nullopt;
-  }
-
-  for (auto it = expandedArgs.begin(); it + 1 != expandedArgs.end(); ++it) {
-    if (StringRef(*it) != "-m")
-      continue;
-    return isPETargetName(*(it + 1));
-  }
-
-#ifdef LLD_DEFAULT_LD_LLD_IS_MINGW
-  return true;
-#else
-  return false;
-#endif
-}
-
 static Flavor parseProgname(StringRef progname) {
-  // Use GNU driver for "ld" by default.
-  if (progname == "ld")
-    return Gnu;
-
-  // Progname may be something like "lld-gnu". Parse it.
+  // Progname may be something like "nos-link" or "wasm-ld". Parse it.
   SmallVector<StringRef, 3> v;
   progname.split(v, "-");
   for (StringRef s : v)
@@ -95,8 +45,7 @@ static Flavor parseProgname(StringRef progname) {
   return Invalid;
 }
 
-static Flavor
-parseFlavorWithoutMinGW(llvm::SmallVectorImpl<const char *> &argsV) {
+static Flavor parseFlavor(llvm::SmallVectorImpl<const char *> &argsV) {
   // Parse -flavor option.
   if (argsV.size() > 1 && argsV[1] == StringRef("-flavor")) {
     if (argsV.size() <= 2) {
@@ -118,21 +67,8 @@ parseFlavorWithoutMinGW(llvm::SmallVectorImpl<const char *> &argsV) {
   Flavor f = parseProgname(arg0);
   if (f == Invalid) {
     err("lld is a generic driver.\n"
-        "Invoke ld.lld (Unix), ld64.lld (macOS), lld-link (Windows), wasm-ld"
-        " (WebAssembly) instead");
+        "Invoke nos-link (Nocturne) or wasm-ld (WebAssembly) instead");
     return Invalid;
-  }
-  return f;
-}
-
-static Flavor parseFlavor(llvm::SmallVectorImpl<const char *> &argsV) {
-  Flavor f = parseFlavorWithoutMinGW(argsV);
-  if (f == Gnu) {
-    auto isPE = isPETarget(argsV);
-    if (!isPE)
-      return Invalid;
-    if (*isPE)
-      return MinGW;
   }
   return f;
 }

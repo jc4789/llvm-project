@@ -787,7 +787,8 @@ bool X86FastISel::handleConstantAddresses(const Value *V, X86AddressMode &AM) {
         }
 
         if (Subtarget->isPICStyleRIPRel() || GVFlags == X86II::MO_GOTPCREL ||
-            GVFlags == X86II::MO_GOTPCREL_NORELAX)
+            GVFlags == X86II::MO_GOTPCREL_NORELAX ||
+            GVFlags == X86II::MO_NOS_IMPORT)
           StubAM.Base.Reg = X86::RIP;
 
         LoadReg = createResultReg(RC);
@@ -3577,7 +3578,8 @@ bool X86FastISel::fastLowerCall(CallLoweringInfo &CLI) {
     bool NeedLoad = OpFlags == X86II::MO_DLLIMPORT ||
                     OpFlags == X86II::MO_GOTPCREL ||
                     OpFlags == X86II::MO_GOTPCREL_NORELAX ||
-                    OpFlags == X86II::MO_COFFSTUB;
+                    OpFlags == X86II::MO_COFFSTUB ||
+                    OpFlags == X86II::MO_NOS_IMPORT;
     unsigned CallOpc = NeedLoad
                            ? (Is64Bit ? X86::CALL64m : X86::CALL32m)
                            : (Is64Bit ? X86::CALL64pcrel32 : X86::CALLpcrel32);
