@@ -44,18 +44,19 @@ namespace {
 constexpr StringRef FinalizeSectionName = "__nos_finalize";
 
 // __cxa_finalize(&__dso_handle) を、実行側に __cxa_finalize がある時だけ呼ぶ。
-//     mov rax, [rip + スロット]      ; スロット = __cxa_finalize（弱い参照）
-//     test rax, rax
+// 最初の引数は rax（Nocturne の docs/nocturne-native-abi.md の §0）。
+//     mov rcx, [rip + スロット]      ; スロット = __cxa_finalize（弱い参照）
+//     test rcx, rcx
 //     jz 1f
-//     lea rdi, [rip + __dso_handle]
-//     jmp rax
+//     lea rax, [rip + __dso_handle]
+//     jmp rcx
 //  1: ret
 constexpr char FinalizeCode[] = {
-    0x48,       char(0x8b), 0x05,       0, 0, 0, 0, //
-    0x48,       char(0x85), char(0xc0),             //
+    0x48,       char(0x8b), 0x0d,       0, 0, 0, 0, //
+    0x48,       char(0x85), char(0xc9),             //
     0x74,       0x09,                               //
-    0x48,       char(0x8d), 0x3d,       0, 0, 0, 0, //
-    char(0xff), char(0xe0),                         //
+    0x48,       char(0x8d), 0x05,       0, 0, 0, 0, //
+    char(0xff), char(0xe1),                         //
     char(0xc3)};
 constexpr uint32_t FinalizeSlotFixup = 3;
 constexpr uint32_t FinalizeHandleFixup = 15;

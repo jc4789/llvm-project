@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1027,6 +1028,11 @@ EVT X86TargetLowering::getTypeForExtReturn(LLVMContext &Context, EVT VT,
                                            ISD::NodeType ExtendKind) const {
   MVT ReturnMVT = MVT::i32;
 
+  // Nocturne の §0：32 bit より狭い結果（bool を含む）は、呼ばれた側が型の符号に
+  // 従って 32 bit に拡張する。
+  if (Subtarget.isTargetNocturne())
+    return VT.bitsLT(ReturnMVT) ? EVT(ReturnMVT) : VT;
+
   bool Darwin = Subtarget.getTargetTriple().isOSDarwin();
   if (VT == MVT::i1 || (!Darwin && (VT == MVT::i8 || VT == MVT::i16))) {
     // The ABI does not require i1, i8 or i16 to be extended.
@@ -1526,6 +1532,7 @@ private:
 
   bool is64Bit() const { return Subtarget.is64Bit(); }
   bool isWin64() const { return Subtarget.isCallingConvWin64(CallConv); }
+  bool isNocturne() const { return Subtarget.isCallingConvNocturne(CallConv); }
 
   X86MachineFunctionInfo *FuncInfo;
   const SDLoc &DL;
@@ -1543,6 +1550,14 @@ private:
 
 void VarArgsLoweringHelper::createVarArgAreaAndStoreRegisters(
     SDValue &Chain, unsigned StackSize) {
+  // Nocturne の可変の部分は全部スタックにあり、名前のある引数の欄のすぐ上から
+  // 始まる。呼ばれた側はレジスターを保存する場所を作らない。
+  if (isNocturne()) {
+    FuncInfo->setVarArgsFrameIndex(
+        FrameInfo.CreateFixedObject(1, StackSize, true));
+    return;
+  }
+
   // If the function takes variable number of arguments, make a frame index for
   // the start of the first vararg value... for expansion of llvm.va_start. We
   // can skip this if there are no va_start calls.
@@ -1679,7 +1694,8 @@ void VarArgsLoweringHelper::forwardMustTailParameters(SDValue &Chain) {
   CCInfo.analyzeMustTailForwardedRegisters(Forwards, RegParmTypes, CC_X86);
 
   // Forward AL for SysV x86_64 targets, since it is used for varargs.
-  if (is64Bit() && !isWin64() && !CCInfo.isAllocated(X86::AL)) {
+  if (is64Bit() && !isWin64() && !isNocturne() &&
+      !CCInfo.isAllocated(X86::AL)) {
     Register ALVReg = TheMachineFunction.addLiveIn(X86::AL, &X86::GR8RegClass);
     Forwards.push_back(ForwardedRegister(ALVReg, X86::AL, MVT::i8));
   }
@@ -2459,7 +2475,9 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
     }
   }
 
-  if (Is64Bit && isVarArg && !IsWin64 && !IsMustTail &&
+  // Nocturne の可変長の呼び出しは、レジスターの数を渡さない（§0）。
+  if (Is64Bit && isVarArg && !IsWin64 &&
+      !Subtarget.isCallingConvNocturne(CallConv) && !IsMustTail &&
       (Subtarget.hasSSE1() || !M->getModuleFlag("SkipRaxSetup"))) {
     // From AMD64 ABI document:
     // For calls that may call functions that use varargs or stdargs

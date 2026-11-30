@@ -26630,8 +26630,9 @@ SDValue X86TargetLowering::LowerVASTART(SDValue Op, SelectionDAG &DAG) const {
   const Value *SV = cast<SrcValueSDNode>(Op.getOperand(2))->getValue();
   SDLoc DL(Op);
 
-  if (!Subtarget.is64Bit() ||
-      Subtarget.isCallingConvWin64(MF.getFunction().getCallingConv())) {
+  CallingConv::ID CC = MF.getFunction().getCallingConv();
+  if (!Subtarget.is64Bit() || Subtarget.isCallingConvWin64(CC) ||
+      Subtarget.isCallingConvNocturne(CC)) {
     // vastart just stores the address of the VarArgsFrameIndex slot into the
     // memory location argument.
     SDValue FR = DAG.getFrameIndex(FuncInfo->getVarArgsFrameIndex(), PtrVT);
@@ -26694,6 +26695,22 @@ SDValue X86TargetLowering::LowerVAARG(SDValue Op, SelectionDAG &DAG) const {
   unsigned Align = Op.getConstantOperandVal(3);
   SDLoc dl(Op);
 
+  if (Subtarget.isCallingConvNocturne(MF.getFunction().getCallingConv())) {
+    // Nocturne の va_list は次の欄を指すポインター一つ（§0）。欄は値の大きさを
+    // 8 byte に切り上げた物で、8 byte より大きい整列には揃えない。
+    EVT PtrVT = SrcPtr.getValueType();
+    EVT ArgVT = Op.getNode()->getValueType(0);
+    uint64_t ArgSize = DAG.getDataLayout().getTypeAllocSize(
+        ArgVT.getTypeForEVT(*DAG.getContext()));
+    SDValue Slot = DAG.getLoad(PtrVT, dl, Chain, SrcPtr, MachinePointerInfo(SV));
+    SDValue Next = DAG.getMemBasePlusOffset(
+        Slot, TypeSize::getFixed(alignTo(ArgSize, 8)), dl);
+    Chain = DAG.getStore(Slot.getValue(1), dl, Next, SrcPtr,
+                         MachinePointerInfo(SV));
+    return DAG.getLoad(ArgVT, dl, Chain, Slot, MachinePointerInfo(),
+                       llvm::Align(std::min<uint64_t>(Align ? Align : 8, 8)));
+  }
+
   EVT ArgVT = Op.getNode()->getValueType(0);
   Type *ArgTy = ArgVT.getTypeForEVT(*DAG.getContext());
   uint32_t ArgSize = DAG.getDataLayout().getTypeAllocSize(ArgTy);
@@ -26741,9 +26758,9 @@ static SDValue LowerVACOPY(SDValue Op, const X86Subtarget &Subtarget,
   // X86-64 va_list is a struct { i32, i32, i8*, i8* }, except on Windows,
   // where a va_list is still an i8*.
   assert(Subtarget.is64Bit() && "This code only handles 64-bit va_copy!");
-  if (Subtarget.isCallingConvWin64(
-        DAG.getMachineFunction().getFunction().getCallingConv()))
-    // Probably a Win64 va_copy.
+  CallingConv::ID CC = DAG.getMachineFunction().getFunction().getCallingConv();
+  if (Subtarget.isCallingConvWin64(CC) || Subtarget.isCallingConvNocturne(CC))
+    // Probably a Win64 va_copy. Nocturne の va_list もポインター一つ。
     return DAG.expandVACopy(Op.getNode());
 
   SDValue Chain = Op.getOperand(0);

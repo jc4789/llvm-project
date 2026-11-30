@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -365,6 +366,40 @@ static bool CC_X86_64_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
     PendingMembers[1].convertToReg(Allocated[1]);
   } else {
     int64_t Offset = State.AllocateStack(16, Align(16));
+    PendingMembers[0].convertToMem(Offset);
+    PendingMembers[1].convertToMem(Offset + 8);
+  }
+  State.addLoc(PendingMembers[0]);
+  State.addLoc(PendingMembers[1]);
+  PendingMembers.clear();
+  return true;
+}
+
+/// Nocturne の §0 の 128 bit の整数：続いた二つの整数の引数のレジスターに、
+/// 下位、上位の順に置く。レジスターとスタックに分けない。二つ残っていなければ、
+/// スタックの続いた二つの 8 byte の欄に置き、レジスターは使わない（clang は
+/// その場合にアドレスで渡すので、ここに来るのはほかのフロントエンドの IR）。
+static bool CC_X86_64_Nocturne_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
+                                    CCValAssign::LocInfo &LocInfo,
+                                    ISD::ArgFlagsTy &ArgFlags, CCState &State) {
+  assert(ValVT == MVT::i64 && "Should have i64 parts");
+  SmallVectorImpl<CCValAssign> &PendingMembers = State.getPendingLocs();
+  PendingMembers.push_back(
+      CCValAssign::getPending(ValNo, ValVT, LocVT, LocInfo));
+
+  if (!ArgFlags.isInConsecutiveRegsLast())
+    return true;
+
+  assert(PendingMembers.size() == 2 && "Should have two parts");
+
+  static const MCPhysReg Regs[] = {X86::RAX, X86::RDX, X86::RDI,
+                                   X86::RSI, X86::R8,  X86::R9};
+  ArrayRef<MCPhysReg> Allocated = State.AllocateRegBlock(Regs, 2);
+  if (!Allocated.empty()) {
+    PendingMembers[0].convertToReg(Allocated[0]);
+    PendingMembers[1].convertToReg(Allocated[1]);
+  } else {
+    int64_t Offset = State.AllocateStack(16, Align(8));
     PendingMembers[0].convertToMem(Offset);
     PendingMembers[1].convertToMem(Offset + 8);
   }

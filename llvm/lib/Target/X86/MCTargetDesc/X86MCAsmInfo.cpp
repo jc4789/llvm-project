@@ -157,7 +157,11 @@ X86NOSMCAsmInfo::X86NOSMCAsmInfo(const Triple &T,
     : MCAsmInfoNOS(Options) {
   assert(T.isX86_64() && "X86 の .NOS のマシンは x86-64 だけ");
   CodePointerSize = CalleeSaveStackSlotSize = 8;
-  AssemblerDialect = X86AsmSyntax;
+  // オペランドは「書き込む先、読む元」の順（Nocturne の
+  // docs/nocturne-native-abi.md の §0「アセンブリーの書き方」）。ファイルの範囲の
+  // インラインアセンブリー、アセンブリーの出力と入力の既定で、-x86-asm-syntax
+  // （clang の -masm=）で変えられる。
+  AssemblerDialect = X86AsmSyntax.getNumOccurrences() ? X86AsmSyntax : Intel;
   SupportsDebugInformation = true;
   ExceptionsType = ExceptionHandling::DwarfCFI;
   initializeAtSpecifiers(atSpecifiers);

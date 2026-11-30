@@ -695,8 +695,7 @@ std::unique_ptr<TargetInfo> AllocateTarget(const llvm::Triple &Triple,
       return std::make_unique<SerenityTargetInfo<X86_64TargetInfo>>(Triple,
                                                                     Opts);
     case llvm::Triple::Nocturne:
-      return std::make_unique<NocturneTargetInfo<X86_64TargetInfo>>(Triple,
-                                                                    Opts);
+      return std::make_unique<NocturneX86_64TargetInfo>(Triple, Opts);
     default:
       return std::make_unique<X86_64TargetInfo>(Triple, Opts);
     }

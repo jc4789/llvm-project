@@ -312,6 +312,30 @@ public:
   bool isTargetFuchsia() const { return TargetTriple.isOSFuchsia(); }
   bool isTargetNocturne() const { return TargetTriple.isOSNocturne(); }
 
+  /// CC が Nocturne の呼び方（docs/nocturne-native-abi.md の §0）か。Nocturne
+  /// では、ほかの系の呼び方を名指さない関数は、どれも Nocturne の呼び方を使う
+  /// （X86CallingConv.td の CC_X86_64 と RetCC_X86_64 が CC_X86_64_Nocturne と
+  /// RetCC_X86_64_Nocturne に回す呼び方と同じ）。
+  bool isCallingConvNocturne(CallingConv::ID CC) const {
+    if (!Is64Bit || !isTargetNocturne())
+      return false;
+    switch (CC) {
+    case CallingConv::GHC:
+    case CallingConv::HiPE:
+    case CallingConv::AnyReg:
+    case CallingConv::Win64:
+    case CallingConv::X86_64_SysV:
+    case CallingConv::X86_VectorCall:
+    case CallingConv::X86_RegCall:
+    case CallingConv::PreserveNone:
+    case CallingConv::X86_INTR:
+    case CallingConv::Intel_OCL_BI:
+      return false;
+    default:
+      return true;
+    }
+  }
+
   bool isLFI() const { return TargetTriple.isLFI(); }
 
   bool isTargetWindowsMSVC() const {

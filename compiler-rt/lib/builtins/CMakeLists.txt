@@ -368,7 +368,9 @@ if (NOT MSVC)
     x86_64/floatdidf.c
     x86_64/floatdisf.c
   )
-  if (NOT WIN32)
+  # The assembly implements the SysV calling convention. Nocturne has its own
+  # (docs/nocturne-native-abi.md §0) and uses the C implementations.
+  if (NOT WIN32 AND NOT NOCTURNE)
     set(x86_64_SOURCES
       ${x86_64_SOURCES}
       x86_64/floatundidf.S
@@ -376,7 +378,8 @@ if (NOT MSVC)
     )
   endif()
 
-  if(NOT ANDROID AND (NOT WIN32 OR MINGW))
+  # Nocturne's long double is double, so it has no 80-bit builtins.
+  if(NOT ANDROID AND NOT NOCTURNE AND (NOT WIN32 OR MINGW))
     set(x86_64_SOURCES
       ${x86_64_SOURCES}
       ${x86_80_BIT_SOURCES}

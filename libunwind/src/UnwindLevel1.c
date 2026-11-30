@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //
@@ -63,6 +64,18 @@
                      "sub $4, %%esp\n\t"                                       \
                      "jmp *%%edx\n\t" ::"D"(shstkRegContext),                  \
                      "d"(shstkJumpAddress));                                   \
+  } while (0)
+#elif defined(_LIBUNWIND_TARGET_X86_64) && defined(__nocturne__)
+// Nocturne の呼び方では、jumpto の引数は rax に来る（Nocturne の
+// docs/nocturne-native-abi.md の §0）。命令はどちらの方言でも読める形で書く。
+#define __shstk_step_size (8)
+#define __unw_phase2_resume(cursor, payload)                                   \
+  do {                                                                         \
+    _LIBUNWIND_POP_SHSTK_SSP((payload));                                       \
+    void *shstkRegContext = __libunwind_shstk_get_registers((cursor));         \
+    void *shstkJumpAddress = __libunwind_shstk_get_jump_target();              \
+    __asm__ volatile("jmp{q *%1| %1}\n\t" ::"a"(shstkRegContext),              \
+                     "r"(shstkJumpAddress));                                   \
   } while (0)
 #elif defined(_LIBUNWIND_TARGET_X86_64)
 #define __shstk_step_size (8)

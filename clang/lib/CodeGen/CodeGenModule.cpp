@@ -282,6 +282,8 @@ createTargetCodeGenInfo(CodeGenModule &CGM) {
     case llvm::Triple::UEFI:
     case llvm::Triple::Win32:
       return createWinX86_64TargetCodeGenInfo(CGM, AVXLevel);
+    case llvm::Triple::Nocturne:
+      return createNocturneX86_64TargetCodeGenInfo(CGM, AVXLevel);
     default:
       return createX86_64TargetCodeGenInfo(CGM, AVXLevel);
     }

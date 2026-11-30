@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1488,6 +1489,11 @@ bool X86FrameLowering::has128ByteRedZone(const MachineFunction &MF) const {
   // clobbered by any interrupt handler.
   assert(&STI == &MF.getSubtarget<X86Subtarget>() &&
          "MF used frame lowering for wrong subtarget");
+  // Nocturne の §0：rsp より下のメモリはその関数の物ではない。カーネルでは
+  // 割り込みが同じスタックに積み、プログラムのスレッドには OS が例外を届けるので、
+  // どの呼び方の関数にも red zone は無い。
+  if (STI.isTargetNocturne())
+    return false;
   const Function &Fn = MF.getFunction();
   const bool IsWin64CC = STI.isCallingConvWin64(Fn.getCallingConv());
   return Is64Bit && !IsWin64CC && !Fn.hasFnAttribute(Attribute::NoRedZone);

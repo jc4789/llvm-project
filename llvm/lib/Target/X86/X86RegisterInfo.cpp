@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -376,6 +377,8 @@ X86RegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
     }
     if (CallsEHReturn)
       return CSR_64EHRet_SaveList;
+    if (Subtarget.isCallingConvNocturne(CC))
+      return CSR_64_Nocturne_SaveList;
     return CSR_64_SaveList;
   }
 
@@ -515,6 +518,8 @@ X86RegisterInfo::getCallPreservedMask(const MachineFunction &MF,
 
     if (IsWin64 || IsUEFI64)
       return HasEGPR ? CSR_Win64_APX_RegMask : CSR_Win64_RegMask;
+    if (Subtarget.isCallingConvNocturne(CC))
+      return CSR_64_Nocturne_RegMask;
     return CSR_64_RegMask;
   }
 

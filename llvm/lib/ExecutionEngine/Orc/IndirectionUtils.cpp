@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -192,6 +193,10 @@ createLocalCompileCallbackManager(const Triple &T, ExecutionSession &ES,
       if (T.getOS() == Triple::OSType::Win32) {
         typedef orc::LocalJITCompileCallbackManager<orc::OrcX86_64_Win32> CCMgrT;
         return CCMgrT::Create(ES, ErrorHandlerAddress);
+      } else if (T.isOSNocturne()) {
+        typedef orc::LocalJITCompileCallbackManager<orc::OrcX86_64_Nocturne>
+            CCMgrT;
+        return CCMgrT::Create(ES, ErrorHandlerAddress);
       } else {
         typedef orc::LocalJITCompileCallbackManager<orc::OrcX86_64_SysV> CCMgrT;
         return CCMgrT::Create(ES, ErrorHandlerAddress);
@@ -259,6 +264,11 @@ createLocalIndirectStubsManagerBuilder(const Triple &T) {
         return [](){
           return std::make_unique<
                      orc::LocalIndirectStubsManager<orc::OrcX86_64_Win32>>();
+        };
+      } else if (T.isOSNocturne()) {
+        return []() {
+          return std::make_unique<
+              orc::LocalIndirectStubsManager<orc::OrcX86_64_Nocturne>>();
         };
       } else {
         return [](){

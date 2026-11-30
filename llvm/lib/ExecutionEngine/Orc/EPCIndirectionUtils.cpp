@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -268,6 +269,8 @@ EPCIndirectionUtils::Create(ExecutorProcessControl &EPC,
   case Triple::x86_64:
     if (TT.getOS() == Triple::OSType::Win32)
       return CreateWithABI<OrcX86_64_Win32>(EPC, MemMgr, MemAccess);
+    else if (TT.isOSNocturne())
+      return CreateWithABI<OrcX86_64_Nocturne>(EPC, MemMgr, MemAccess);
     else
       return CreateWithABI<OrcX86_64_SysV>(EPC, MemMgr, MemAccess);
   }

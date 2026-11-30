@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -165,6 +166,26 @@ public:
   /// void* (*)(void *TrampolineAddr, void *ReentryCtxAddr). The ReentryCtxAddr
   /// argument of writeResolverCode will be passed as the second argument to
   /// the function at ReentryFnAddr.
+  LLVM_ABI static void writeResolverCode(char *ResolverWorkingMem,
+                                         ExecutorAddr ResolverTargetAddress,
+                                         ExecutorAddr ReentryFnAddr,
+                                         ExecutorAddr ReentryCtxAddr);
+};
+
+/// X86_64 の Nocturne の呼び方（Nocturne の docs/nocturne-native-abi.md の §0）。
+///
+/// resolver は、全部の整数のレジスターと、引数を持つ zmm0〜zmm15 の全体を保ち、
+/// 再入の関数を Nocturne の呼び方（最初の引数は rax、2 番目は rdx、結果は rax）で
+/// 呼ぶ。
+class OrcX86_64_Nocturne : public OrcX86_64_Base {
+public:
+  static constexpr unsigned ResolverCodeSize = 0x161;
+
+  /// Write the resolver code into the given memory. The user is
+  /// responsible for allocating the memory and setting permissions.
+  ///
+  /// ReentryFnAddr should be the address of a function whose signature matches
+  /// void* (*)(void *ReentryCtxAddr, void *TrampolineAddr).
   LLVM_ABI static void writeResolverCode(char *ResolverWorkingMem,
                                          ExecutorAddr ResolverTargetAddress,
                                          ExecutorAddr ReentryFnAddr,

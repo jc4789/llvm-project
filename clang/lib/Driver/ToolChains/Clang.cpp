@@ -1210,6 +1210,10 @@ void Clang::AddPreprocessingOptions(Compilation &C, const JobAction &JA,
 
 // FIXME: Move to target hook.
 static bool isSignedCharDefault(const llvm::Triple &Triple) {
+  // Nocturne の char は符号を持たない（docs/nocturne-native-abi.md の §0）。
+  if (Triple.isOSNocturne())
+    return false;
+
   switch (Triple.getArch()) {
   default:
     return true;

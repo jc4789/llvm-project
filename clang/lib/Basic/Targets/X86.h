@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1088,6 +1089,40 @@ public:
       : OpenBSDTargetInfo<X86_64TargetInfo>(Triple, Opts) {
     IntMaxType = SignedLongLong;
     Int64Type = SignedLongLong;
+  }
+};
+
+// Nocturne の x86-64。型の幅と呼び方は Nocturne の docs/nocturne-native-abi.md の
+// §0（「型の幅」「関数の呼び方」）で、x86-64 のほかの系の ABI を受け継がない。
+class LLVM_LIBRARY_VISIBILITY NocturneX86_64TargetInfo
+    : public NocturneTargetInfo<X86_64TargetInfo> {
+public:
+  NocturneX86_64TargetInfo(const llvm::Triple &Triple,
+                           const TargetOptions &Opts)
+      : NocturneTargetInfo<X86_64TargetInfo>(Triple, Opts) {
+    // wchar_t と wint_t は 32 bit で符号を持たず、char32_t と同じ表現。
+    WCharType = UnsignedInt;
+    WIntType = UnsignedInt;
+    // long double は double と同じ表現。x87 の拡張精度は使わない。
+    LongDoubleWidth = LongDoubleAlign = 64;
+    LongDoubleFormat = &llvm::APFloat::IEEEdouble();
+  }
+
+  // va_list は、可変の部分の次の欄を指すポインター一つ。
+  BuiltinVaListKind getBuiltinVaListKind() const override {
+    return TargetInfo::CharPtrBuiltinVaList;
+  }
+
+  // ほかの系の呼び方を選ぶ属性は受け付けない。UEFI のファームウェアを呼ぶ
+  // 関数（ブートローダー）だけが UEFI の仕様の呼び方 ms_abi を使う。
+  CallingConvCheckResult checkCallingConvention(CallingConv CC) const override {
+    switch (CC) {
+    case CC_C:
+    case CC_Win64:
+      return CCCR_OK;
+    default:
+      return CCCR_Error;
+    }
   }
 };
 

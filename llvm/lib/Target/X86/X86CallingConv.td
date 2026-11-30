@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -468,6 +469,35 @@ def RetCC_X86_32 : CallingConv<[
   CCDelegateTo<RetCC_X86_32_C>
 ]>;
 
+// Nocturne の結果の返し方（docs/nocturne-native-abi.md の §0「関数の呼び方」）。
+// 整数とポインターは rax・rdx・rdi・rsi、float・double・ベクターは zmm0 の下位。
+// 入らない結果（ベクターのレジスターを二つ要る物、x87 と 128 bit の浮動小数）は
+// CanLowerReturn が断り、呼ぶ側の置き場のアドレスを隠れた最初の引数で渡す。
+def RetCC_X86_64_Nocturne : CallingConv<[
+  // 32 bit より狭い結果（bool を含む）は、型の符号に従って 32 bit に拡張する。
+  CCIfType<[v1i1, i1, i8, i16], CCPromoteToType<i32>>,
+
+  CCIfPtr<CCCustom<"CC_X86_64_Pointer">>,
+
+  CCIfType<[i32], CCAssignToReg<[EAX, EDX, EDI, ESI]>>,
+  CCIfType<[i64], CCAssignToReg<[RAX, RDX, RDI, RSI]>>,
+
+  // AVX-512 の bool のベクターは、同じ数の要素の整数のベクターにする。
+  CCIfType<[v2i1],  CCPromoteToType<v2i64>>,
+  CCIfType<[v4i1],  CCPromoteToType<v4i32>>,
+  CCIfType<[v8i1],  CCPromoteToType<v8i16>>,
+  CCIfType<[v16i1], CCPromoteToType<v16i8>>,
+  CCIfType<[v32i1], CCPromoteToType<v32i8>>,
+  CCIfType<[v64i1], CCPromoteToType<v64i8>>,
+
+  CCIfType<[f16, f32, f64, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+           CCAssignToReg<[XMM0]>>,
+  CCIfType<[v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64],
+           CCAssignToReg<[YMM0]>>,
+  CCIfType<[v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
+           CCAssignToReg<[ZMM0]>>
+]>;
+
 // This is the root return-value convention for the X86-64 backend.
 def RetCC_X86_64 : CallingConv<[
   // HiPE uses RetCC_X86_64_HiPE
@@ -494,7 +524,10 @@ def RetCC_X86_64 : CallingConv<[
           CCIfSubtarget<"isTargetWin64()",
                         CCDelegateTo<RetCC_X86_Win64_RegCall>>>,
   CCIfCC<"CallingConv::X86_RegCall", CCDelegateTo<RetCC_X86_SysV64_RegCall>>,
-          
+
+  // Nocturne は呼び方を明示しない関数を Nocturne の呼び方にする。
+  CCIfSubtarget<"isTargetNocturne()", CCDelegateTo<RetCC_X86_64_Nocturne>>,
+
   // Mingw64 and native Win64 use Win64 CC
   CCIfSubtarget<"isTargetWin64()", CCDelegateTo<RetCC_X86_Win64_C>>,
 
@@ -608,6 +641,79 @@ def CC_X86_64_C : CallingConv<[
   // 512-bit vectors get 64-byte stack slots that are 64-byte aligned.
   CCIfType<[v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
            CCAssignToStack<64, 64>>
+]>;
+
+// Nocturne の引数の渡し方（docs/nocturne-native-abi.md の §0「関数の呼び方」）。
+// 整数とポインターは rax・rdx・rdi・rsi・r8・r9、浮動小数とベクターは
+// zmm0〜zmm15（幅に合わせて xmm・ymm・zmm）。足りなくなった引数はスタックの
+// 8 byte の欄に置き、8 byte に入らない物はアドレスを整数の引数として渡す。
+// 構造体の分け方（ベクターのレジスター一つ、整数のレジスター 1〜4 個、
+// アドレス）はフロントエンドが決め、ここには型ごとの値が来る。
+def CC_X86_64_Nocturne : CallingConv<[
+  // 32 bit より狭い値（bool を含む）は、型の符号に従って 32 bit に拡張する。
+  CCIfType<[i1, i8, i16, v1i1], CCPromoteToType<i32>>,
+
+  // AVX-512 の bool のベクターは、同じ数の要素の整数のベクターにする。
+  CCIfType<[v2i1],  CCPromoteToType<v2i64>>,
+  CCIfType<[v4i1],  CCPromoteToType<v4i32>>,
+  CCIfType<[v8i1],  CCPromoteToType<v8i16>>,
+  CCIfType<[v16i1], CCPromoteToType<v16i8>>,
+  CCIfType<[v32i1], CCPromoteToType<v32i8>>,
+  CCIfType<[v64i1], CCPromoteToType<v64i8>>,
+
+  // 可変の部分は、全部をスタックに置く：渡す順に低いアドレスから、それぞれの
+  // 値を、大きさを 8 byte に切り上げた欄に置く。欄は 8 byte に揃え、値の整列には
+  // 揃えない。
+  CCIfArgVarArg<CCIfByVal<CCPassByVal<8, 8>>>,
+  CCIfArgVarArg<CCIfType<[i32, i64, f16, f32, f64], CCAssignToStack<8, 8>>>,
+  CCIfArgVarArg<CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+                         CCAssignToStack<16, 8>>>,
+  CCIfArgVarArg<CCIfType<[v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64],
+                         CCAssignToStack<32, 8>>>,
+  CCIfArgVarArg<CCIfType<[v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
+                         CCAssignToStack<64, 8>>>,
+
+  // 値で渡す構造体（byval）は、呼ぶ側がコピーを作り、そのアドレスを渡す。
+  CCIfByVal<CCPassIndirect<i64>>,
+
+  // x87 の拡張精度と 128 bit の浮動小数は §0 の値の型に無く、8 byte に入らない
+  // 物としてアドレスを渡す。
+  CCIfType<[f80, f128], CCPassIndirect<i64>>,
+
+  CCIfType<[f16, f32, f64, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64],
+           CCIfSubtarget<"hasSSE1()",
+           CCAssignToReg<[XMM0, XMM1, XMM2,  XMM3,  XMM4,  XMM5,  XMM6,  XMM7,
+                          XMM8, XMM9, XMM10, XMM11, XMM12, XMM13, XMM14, XMM15]>>>,
+  CCIfType<[v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64],
+           CCIfSubtarget<"hasAVX()",
+           CCAssignToReg<[YMM0, YMM1, YMM2,  YMM3,  YMM4,  YMM5,  YMM6,  YMM7,
+                          YMM8, YMM9, YMM10, YMM11, YMM12, YMM13, YMM14, YMM15]>>>,
+  CCIfType<[v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
+           CCIfSubtarget<"hasAVX512()",
+           CCAssignToReg<[ZMM0, ZMM1, ZMM2,  ZMM3,  ZMM4,  ZMM5,  ZMM6,  ZMM7,
+                          ZMM8, ZMM9, ZMM10, ZMM11, ZMM12, ZMM13, ZMM14, ZMM15]>>>,
+
+  // ベクターのレジスターが残っていないベクターは、アドレスを渡す。
+  CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64,
+            v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64,
+            v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
+           CCPassIndirect<i64>>,
+
+  // 入れ子の関数の静的なリンク（nest）。§0 に定めが無く、r10 に置く。
+  CCIfNest<CCAssignToReg<[R10]>>,
+
+  CCIfPtr<CCCustom<"CC_X86_64_Pointer">>,
+
+  CCIfType<[i32], CCAssignToReg<[EAX, EDX, EDI, ESI, R8D, R9D]>>,
+
+  // 128 bit の整数は、続いた二つのレジスターに下位から置く。
+  CCIfType<[i64], CCIfConsecutiveRegs<CCCustom<"CC_X86_64_Nocturne_I128">>>,
+
+  CCIfType<[i64], CCAssignToReg<[RAX, RDX, RDI, RSI, R8, R9]>>,
+
+  // レジスターが足りなくなった値は、スタックの 8 byte の欄に置く。最初の物が
+  // 一番低いアドレス。
+  CCIfType<[i32, i64, f16, f32, f64], CCAssignToStack<8, 8>>
 ]>;
 
 // Calling convention used on Win64
@@ -1099,6 +1205,9 @@ def CC_X86_64 : CallingConv<[
   CCIfCC<"CallingConv::PreserveNone", CCDelegateTo<CC_X86_64_Preserve_None>>,
   CCIfCC<"CallingConv::X86_INTR", CCCustom<"CC_X86_Intr">>,
 
+  // Nocturne は呼び方を明示しない関数を Nocturne の呼び方にする。
+  CCIfSubtarget<"isTargetNocturne()", CCDelegateTo<CC_X86_64_Nocturne>>,
+
   // Mingw64 and native Win64 use Win64 CC
   CCIfSubtarget<"isTargetWin64()", CCDelegateTo<CC_X86_Win64_C>>,
 
@@ -1128,6 +1237,10 @@ def CSR_IPRA_64 : CalleeSavedRegs<(add RBP, RBX)>;
 
 def CSR_32 : CalleeSavedRegs<(add ESI, EDI, EBX, EBP)>;
 def CSR_64 : CalleeSavedRegs<(add RBX, R12, R13, R14, R15, RBP)>;
+
+// Nocturne の §0：呼び出しをまたいで保つのは、暗黙の用途を持たない rbx・rbp・
+// r12〜r15 だけで、ベクターとマスクのレジスターは保たない。
+def CSR_64_Nocturne : CalleeSavedRegs<(add RBX, RBP, R12, R13, R14, R15)>;
 
 def CSR_64_SwiftError : CalleeSavedRegs<(sub CSR_64, R12)>;
 def CSR_64_SwiftTail : CalleeSavedRegs<(sub CSR_64, R13, R14)>;

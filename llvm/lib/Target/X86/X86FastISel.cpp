@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -3087,7 +3088,40 @@ bool X86FastISel::fastLowerArguments() {
   if (Subtarget->useSoftFloat())
     return false;
 
-  // Only handle simple cases. i.e. Up to 6 i32/i64 scalar arguments.
+  // The argument registers of the convention, in order.
+  static const MCPhysReg SysVGPR32ArgRegs[] = {
+    X86::EDI, X86::ESI, X86::EDX, X86::ECX, X86::R8D, X86::R9D
+  };
+  static const MCPhysReg SysVGPR64ArgRegs[] = {
+    X86::RDI, X86::RSI, X86::RDX, X86::RCX, X86::R8 , X86::R9
+  };
+  static const MCPhysReg SysVXMMArgRegs[] = {
+    X86::XMM0, X86::XMM1, X86::XMM2, X86::XMM3,
+    X86::XMM4, X86::XMM5, X86::XMM6, X86::XMM7
+  };
+  // Nocturne の §0 の引数のレジスター。
+  static const MCPhysReg NocturneGPR32ArgRegs[] = {
+    X86::EAX, X86::EDX, X86::EDI, X86::ESI, X86::R8D, X86::R9D
+  };
+  static const MCPhysReg NocturneGPR64ArgRegs[] = {
+    X86::RAX, X86::RDX, X86::RDI, X86::RSI, X86::R8 , X86::R9
+  };
+  static const MCPhysReg NocturneXMMArgRegs[] = {
+    X86::XMM0,  X86::XMM1,  X86::XMM2,  X86::XMM3,
+    X86::XMM4,  X86::XMM5,  X86::XMM6,  X86::XMM7,
+    X86::XMM8,  X86::XMM9,  X86::XMM10, X86::XMM11,
+    X86::XMM12, X86::XMM13, X86::XMM14, X86::XMM15
+  };
+  bool Nocturne = Subtarget->isCallingConvNocturne(CC);
+  ArrayRef<MCPhysReg> GPR32ArgRegs =
+      Nocturne ? ArrayRef(NocturneGPR32ArgRegs) : ArrayRef(SysVGPR32ArgRegs);
+  ArrayRef<MCPhysReg> GPR64ArgRegs =
+      Nocturne ? ArrayRef(NocturneGPR64ArgRegs) : ArrayRef(SysVGPR64ArgRegs);
+  ArrayRef<MCPhysReg> XMMArgRegs =
+      Nocturne ? ArrayRef(NocturneXMMArgRegs) : ArrayRef(SysVXMMArgRegs);
+
+  // Only handle simple cases, i.e. scalar arguments that all fit in the
+  // argument registers.
   unsigned GPRCnt = 0;
   unsigned FPRCnt = 0;
   for (auto const &Arg : F->args()) {
@@ -3120,23 +3154,12 @@ bool X86FastISel::fastLowerArguments() {
       break;
     }
 
-    if (GPRCnt > 6)
+    if (GPRCnt > GPR64ArgRegs.size())
       return false;
 
-    if (FPRCnt > 8)
+    if (FPRCnt > XMMArgRegs.size())
       return false;
   }
-
-  static const MCPhysReg GPR32ArgRegs[] = {
-    X86::EDI, X86::ESI, X86::EDX, X86::ECX, X86::R8D, X86::R9D
-  };
-  static const MCPhysReg GPR64ArgRegs[] = {
-    X86::RDI, X86::RSI, X86::RDX, X86::RCX, X86::R8 , X86::R9
-  };
-  static const MCPhysReg XMMArgRegs[] = {
-    X86::XMM0, X86::XMM1, X86::XMM2, X86::XMM3,
-    X86::XMM4, X86::XMM5, X86::XMM6, X86::XMM7
-  };
 
   unsigned GPRIdx = 0;
   unsigned FPRIdx = 0;
@@ -3277,6 +3300,11 @@ bool X86FastISel::fastLowerCall(CallLoweringInfo &CLI) {
   // Don't know how to handle Win64 varargs yet.  Nothing special needed for
   // x86-32. Special handling for x86-64 is implemented.
   if (IsVarArg && IsWin64)
+    return false;
+
+  // Nocturne の可変の部分はスタックに置くが、FastISel の引数の旗は可変の部分を
+  // 区別しないので、SelectionDAG に任せる。
+  if (IsVarArg && Subtarget->isCallingConvNocturne(CC))
     return false;
 
   // Don't know about inalloca yet.

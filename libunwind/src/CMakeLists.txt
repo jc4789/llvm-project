@@ -27,10 +27,20 @@ set_source_files_properties(${LIBUNWIND_C_SOURCES}
                               # libunwind.  See #56825 and #120657 for context.
                               COMPILE_FLAGS "-std=c99 -fexceptions")
 
-set(LIBUNWIND_ASM_SOURCES
+# Nocturne の x86-64 は、レジスターを保存して戻す関数を Nocturne の呼び方
+# （docs/nocturne-native-abi.md の §0）で C++ の中に持ち、GNU の形のアセンブリーの
+# ファイルを使わない。
+if(NOCTURNE)
+  list(APPEND LIBUNWIND_CXX_SOURCES
+    UnwindRegistersNocturne.cpp
+    )
+  set(LIBUNWIND_ASM_SOURCES)
+else()
+  set(LIBUNWIND_ASM_SOURCES
     UnwindRegistersRestore.S
     UnwindRegistersSave.S
     )
+endif()
 
 set(LIBUNWIND_HEADERS
     AddressSpace.hpp
