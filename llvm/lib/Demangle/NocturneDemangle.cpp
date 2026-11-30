@@ -96,9 +96,24 @@ class NocturneDemangler {
     return Input[Pos + Offset];
   }
 
+  bool startsWithAt(size_t P, std::string_view Prefix) const {
+    return P <= Input.size() && Input.size() - P >= Prefix.size() &&
+           Input.substr(P, Prefix.size()) == Prefix;
+  }
+
   bool startsWith(std::string_view Prefix) const {
-    return Input.size() - Pos >= Prefix.size() &&
-           Input.substr(Pos, Prefix.size()) == Prefix;
+    return startsWithAt(Pos, Prefix);
+  }
+
+  /// True iff `Input[P]` is `.` starting another `path_seg` (and NOT an
+  /// `lval_seg`-only suffix `.@base(`, `.@vbase(`, or `.@f(`).
+  bool isPathSegDotAt(size_t P) const {
+    if (P >= Input.size() || Input[P] != '.')
+      return false;
+    if (startsWithAt(P + 1, "@base(") || startsWithAt(P + 1, "@vbase(") ||
+        startsWithAt(P + 1, "@f("))
+      return false;
+    return true;
   }
 
   bool consume(char C) {
@@ -310,7 +325,8 @@ class NocturneDemangler {
       if (isPosDigit(C)) {
         char Prev = (P > 0) ? Input[P - 1] : '\0';
         bool AtIdentStart = (Prev == '.' || Prev == '(' || Prev == ',' ||
-                             Prev == '<' || Prev == ':');
+                             Prev == '<' || Prev == ':' || Prev == '+' ||
+                             Prev == '-');
         size_t NumStart = P;
         size_t Len = 0;
         bool Overflow = false;
@@ -343,7 +359,7 @@ class NocturneDemangler {
         --AngleDepth;
         ++P;
         if (AngleDepth == 0)
-          return P < Input.size() && Input[P] == '.';
+          return isPathSegDotAt(P);
         continue;
       }
       ++P;
@@ -382,8 +398,9 @@ class NocturneDemangler {
     if (S == "f32")    return "float";
     if (S == "f64")    return "double";
     if (S == "ldbl")   return "long double";
-    if (S == "null_t") return "nullptr_t";
-    if (S == "auto_t") return "auto";
+    if (S == "null_t")  return "nullptr_t";
+    if (S == "auto_t")  return "auto";
+    if (S == "dauto_t") return "decltype(auto)";
     return {};
   }
 
@@ -598,6 +615,90 @@ class NocturneDemangler {
   // Expressions (`expr := "@e(" expr_body ")"`) & `value_lit` (§5.1)
   //===--------------------------------------------------------------------===//
 
+  bool parseFieldRef(std::string &Out) {
+    if (consume("@f(")) {
+      std::string Idx;
+      if (!parseUnsignedStr(Idx) || !consume(')'))
+        return false;
+      Out += "(anon field #" + Idx + ")";
+      return checkSize(Out);
+    }
+    return parseIdent(Out);
+  }
+
+  bool parseLValBase(std::string &Out) {
+    DepthGuard DG(Depth);
+    if (!DG.Ok || eof())
+      return false;
+
+    if (consume("@val(")) {
+      std::string TyStr, ValStr;
+      if (!parseTypeStr(TyStr) || !consume(',') || !parseValueLit(ValStr) ||
+          !consume(')'))
+        return false;
+      Out += "&" + formatValueTemplateArg(TyStr, ValStr);
+      return checkSize(Out);
+    }
+    if (consume("@s:")) {
+      return parseIdent(Out);
+    }
+    if (consume("@tinfo(")) {
+      std::string TyStr;
+      if (!parseTypeStr(TyStr) || !consume(')'))
+        return false;
+      Out += "&typeid(" + TyStr + ")";
+      return checkSize(Out);
+    }
+    std::string Target;
+    PathInfo Dummy;
+    if (!parsePath(Target, /*IsTypePath=*/false, Dummy))
+      return false;
+    Out += "&" + Target;
+    return checkSize(Out);
+  }
+
+  bool parseLValSegs(std::string &Out) {
+    DepthGuard DG(Depth);
+    if (!DG.Ok)
+      return false;
+
+    while (!eof()) {
+      if (consume(".@base(")) {
+        std::string BasePath;
+        PathInfo Dummy;
+        if (!parsePath(BasePath, /*IsTypePath=*/true, Dummy) || !consume(')'))
+          return false;
+        Out += ".base<" + BasePath + ">";
+      } else if (consume(".@vbase(")) {
+        std::string BasePath;
+        PathInfo Dummy;
+        if (!parsePath(BasePath, /*IsTypePath=*/true, Dummy) || !consume(')'))
+          return false;
+        Out += ".vbase<" + BasePath + ">";
+      } else if (consume('.')) {
+        std::string Field;
+        if (!parseFieldRef(Field))
+          return false;
+        Out += "." + Field;
+      } else if (consume('[')) {
+        std::string Idx;
+        if (!parseUnsignedStr(Idx) || !consume(']'))
+          return false;
+        Out += "[" + Idx + "]";
+      } else if (consume("+off(")) {
+        std::string Off;
+        if (!parseSignedStr(Off) || !consume(')'))
+          return false;
+        Out += " + " + Off;
+      } else {
+        break;
+      }
+      if (!checkSize(Out))
+        return false;
+    }
+    return true;
+  }
+
   bool parseExprList(std::string &Out) {
     if (!consume('('))
       return false;
@@ -794,6 +895,43 @@ class NocturneDemangler {
       return checkSize(Out);
     }
 
+    if (Kind == "nttppack") {
+      std::string D, I, PackArg;
+      if (!consume(',') || !parseUnsignedStr(D) || !consume(',') ||
+          !parseUnsignedStr(I) || !consume(',') ||
+          !parseTemplateArg(PackArg) || !consume(')'))
+        return false;
+      Out += "V" + D + "_" + I + "{" + PackArg + "}";
+      return checkSize(Out);
+    }
+
+    if (Kind == "parm") {
+      std::string D, I;
+      if (!consume(',') || !parseUnsignedStr(D) || !consume(',') ||
+          !parseUnsignedStr(I) || !consume(')'))
+        return false;
+      Out += "p" + D + "_" + I;
+      return checkSize(Out);
+    }
+
+    if (Kind == "rparm") {
+      std::string D, I;
+      if (!consume(',') || !parseUnsignedStr(D) || !consume(',') ||
+          !parseUnsignedStr(I) || !consume(')'))
+        return false;
+      Out += "rp" + D + "_" + I;
+      return checkSize(Out);
+    }
+
+    if (Kind == "fpack") {
+      std::string D, I;
+      if (!consume(',') || !parseUnsignedStr(D) || !consume(',') ||
+          !parseUnsignedStr(I) || !consume(')'))
+        return false;
+      Out += "p" + D + "_" + I;
+      return checkSize(Out);
+    }
+
     if (Kind == "ref") {
       std::string Ref;
       if (!consume(',') || !parseEntity(Ref) || !consume(')'))
@@ -863,6 +1001,15 @@ class NocturneDemangler {
           !parseExpr(Idx) || !consume(')'))
         return false;
       Out += Base + "[" + Idx + "]";
+      return checkSize(Out);
+    }
+
+    if (Kind == "packidx") {
+      std::string Pack, Idx;
+      if (!consume(',') || !parseExpr(Pack) || !consume(',') ||
+          !parseExpr(Idx) || !consume(')'))
+        return false;
+      Out += Pack + "...[" + Idx + "]";
       return checkSize(Out);
     }
 
@@ -961,6 +1108,22 @@ class NocturneDemangler {
       return checkSize(Out);
     }
 
+    if (Kind == "pdtor") {
+      std::string_view Access;
+      std::string Base, Ty;
+      if (!consume(',') || !parseWord(Access) || !consume(',') ||
+          !parseExpr(Base) || !consume(',') || !parseTypeStr(Ty) ||
+          !consume(')'))
+        return false;
+      if (Access == "dot")
+        Out += Base + ".~" + Ty;
+      else if (Access == "arrow")
+        Out += Base + "->~" + Ty;
+      else
+        return false;
+      return checkSize(Out);
+    }
+
     if (Kind == "dref") {
       std::string Target;
       PathInfo Dummy;
@@ -1052,6 +1215,32 @@ class NocturneDemangler {
       return checkSize(Out);
     }
 
+    if (Kind == "coawait") {
+      std::string Sub;
+      if (!consume(',') || !parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += "(co_await " + Sub + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "coyield") {
+      std::string Sub;
+      if (!consume(',') || !parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += "(co_yield " + Sub + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "lam") {
+      std::string LamPath;
+      PathInfo Dummy;
+      if (!consume(',') || !parsePath(LamPath, /*IsTypePath=*/true, Dummy) ||
+          !consume(')'))
+        return false;
+      Out += LamPath;
+      return checkSize(Out);
+    }
+
     if (Kind == "new") {
       bool IsArr = false;
       if (!consume(','))
@@ -1135,6 +1324,31 @@ class NocturneDemangler {
       return checkSize(Out);
     }
 
+    if (Kind == "desig") {
+      std::string Field, Val;
+      if (!consume(',') || !parseIdent(Field) || !consume(',') ||
+          !parseExpr(Val) || !consume(')'))
+        return false;
+      Out += "." + Field + " = " + Val;
+      return checkSize(Out);
+    }
+
+    if (Kind == "plist") {
+      std::string Elems;
+      bool First = true;
+      while (consume(',')) {
+        if (!First)
+          Elems += ", ";
+        First = false;
+        if (!parseExpr(Elems))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += "(" + Elems + ")";
+      return checkSize(Out);
+    }
+
     if (Kind == "ctor") {
       std::string Ty, Args;
       if (!consume(',') || !parseTypeStr(Ty))
@@ -1150,6 +1364,15 @@ class NocturneDemangler {
       if (!consume(')'))
         return false;
       Out += Ty + "(" + Args + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "compound") {
+      std::string Ty, Init;
+      if (!consume(',') || !parseTypeStr(Ty) || !consume(',') ||
+          !parseExpr(Init) || !consume(')'))
+        return false;
+      Out += "(" + Ty + ")" + Init;
       return checkSize(Out);
     }
 
@@ -1218,6 +1441,108 @@ class NocturneDemangler {
       return checkSize(Out);
     }
 
+    if (Kind == "arrtrait") {
+      std::string Trait, Ty;
+      if (!consume(',') || !parseIdent(Trait) || !consume(',') ||
+          !parseTypeStr(Ty) || !consume(')'))
+        return false;
+      Out += Trait + "(" + Ty + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "exprtrait") {
+      std::string Trait, Sub;
+      if (!consume(',') || !parseIdent(Trait) || !consume(',') ||
+          !parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += Trait + "(" + Sub + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "predef") {
+      std::string Name;
+      if (!consume(',') || !parseIdent(Name) || !consume(')'))
+        return false;
+      Out += Name;
+      return checkSize(Out);
+    }
+
+    if (Kind == "srcloc") {
+      std::string Builtin;
+      if (!consume(',') || !parseIdent(Builtin) || !consume(')'))
+        return false;
+      Out += Builtin + "()";
+      return checkSize(Out);
+    }
+
+    if (Kind == "offsetof") {
+      std::string Ty, Segs;
+      if (!consume(',') || !parseTypeStr(Ty) || !parseLValSegs(Segs) ||
+          !consume(')'))
+        return false;
+      Out += "__builtin_offsetof(" + Ty;
+      if (!Segs.empty()) {
+        Out += ", ";
+        if (Segs[0] == '.')
+          Out.append(Segs.data() + 1, Segs.size() - 1);
+        else
+          Out += Segs;
+      }
+      Out.push_back(')');
+      return checkSize(Out);
+    }
+
+    if (Kind == "vaarg") {
+      std::string Ty, Sub;
+      if (!consume(',') || !parseTypeStr(Ty) || !consume(',') ||
+          !parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += "__builtin_va_arg(" + Sub + ", " + Ty + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "atomic") {
+      std::string Op, Args;
+      if (!consume(',') || !parseIdent(Op))
+        return false;
+      bool First = true;
+      while (consume(',')) {
+        if (!First)
+          Args += ", ";
+        First = false;
+        if (!parseExpr(Args))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += Op + "(" + Args + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "vecconv") {
+      std::string Ty, Sub;
+      if (!consume(',') || !parseTypeStr(Ty) || !consume(',') ||
+          !parseExpr(Sub) || !consume(')'))
+        return false;
+      Out += "__builtin_convertvector(" + Sub + ", " + Ty + ")";
+      return checkSize(Out);
+    }
+
+    if (Kind == "vecshuf") {
+      std::string V1, V2, Rest;
+      if (!consume(',') || !parseExpr(V1) || !consume(',') || !parseExpr(V2))
+        return false;
+      while (consume(',')) {
+        Rest += ", ";
+        if (!parseExpr(Rest))
+          return false;
+      }
+      if (!consume(')'))
+        return false;
+      Out += "__builtin_shufflevector(" + V1 + ", " + V2 + Rest + ")";
+      return checkSize(Out);
+    }
+
     return false;
   }
 
@@ -1254,17 +1579,12 @@ class NocturneDemangler {
       return parseIdent(Out);
     }
     if (consume("ref:")) {
-      std::string Target;
-      PathInfo Dummy;
-      if (!parsePath(Target, /*IsTypePath=*/false, Dummy))
+      if (!parseLValBase(Out))
         return false;
-      Out += "&" + Target;
-      if (consume('+')) {
-        std::string Off;
-        if (!parseSignedStr(Off))
-          return false;
-        Out += " + " + Off;
-      }
+      if (!parseLValSegs(Out))
+        return false;
+      if (consume("@end"))
+        Out += " + 1";
       return checkSize(Out);
     }
     if (consume("mptr:")) {
@@ -1277,6 +1597,32 @@ class NocturneDemangler {
       if (!parsePath(Target, /*IsTypePath=*/false, Dummy))
         return false;
       Out += "&" + Target;
+      if (consume("@path(")) {
+        char Dir = peek();
+        if (Dir != '+' && Dir != '-')
+          return false;
+        ++Pos;
+        Out += (Dir == '+') ? " [derived path: " : " [base path: ";
+        bool First = true;
+        while (true) {
+          if (!First) {
+            if (!consume(','))
+              return false;
+            Out += ", ";
+          }
+          First = false;
+          std::string ClassPath;
+          PathInfo CDummy;
+          if (!parsePath(ClassPath, /*IsTypePath=*/true, CDummy))
+            return false;
+          Out += ClassPath;
+          if (peek() == ')')
+            break;
+        }
+        if (!consume(')'))
+          return false;
+        Out.push_back(']');
+      }
       return checkSize(Out);
     }
     if (consume("arr(")) {
@@ -1328,7 +1674,7 @@ class NocturneDemangler {
         return checkSize(Out);
       }
       std::string Field, Val;
-      if (!parseIdent(Field) || !consume(',') || !parseValueLit(Val) ||
+      if (!parseFieldRef(Field) || !consume(',') || !parseValueLit(Val) ||
           !consume(')'))
         return false;
       Out += "{." + Field + " = " + Val + "}";
@@ -1687,8 +2033,32 @@ class NocturneDemangler {
     return false;
   }
 
-  /// Parses the 7 closed §5.2 `@`-types.
+  /// Parses the closed §5.2 `@`-compound types (all registered on completion).
   bool parseAtType(SplitType &Out) {
+    if (consume("@cauto(")) {
+      std::string Concept;
+      PathInfo Dummy;
+      if (!parsePath(Concept, /*IsTypePath=*/false, Dummy) || !consume(')'))
+        return false;
+      Out = {Concept + " auto", {}, false};
+      return addSubst(Out);
+    }
+    if (consume("@cdauto(")) {
+      std::string Concept;
+      PathInfo Dummy;
+      if (!parsePath(Concept, /*IsTypePath=*/false, Dummy) || !consume(')'))
+        return false;
+      Out = {Concept + " decltype(auto)", {}, false};
+      return addSubst(Out);
+    }
+    if (consume("@ctad(")) {
+      std::string Tpl;
+      PathInfo Dummy;
+      if (!parsePath(Tpl, /*IsTypePath=*/false, Dummy) || !consume(')'))
+        return false;
+      Out = {std::move(Tpl), {}, false};
+      return addSubst(Out);
+    }
     if (consume("@tp(")) {
       std::string D, I;
       if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
@@ -1741,6 +2111,14 @@ class NocturneDemangler {
       if (!parseType(Out) || !consume(')'))
         return false;
       Out.Right += "...";
+      return addSubst(Out);
+    }
+    if (consume("@packidx(")) {
+      std::string Pat, Idx;
+      if (!parseTypeStr(Pat) || !consume(',') || !parseExpr(Idx) ||
+          !consume(')'))
+        return false;
+      Out = {Pat + "...[" + Idx + "]", {}, false};
       return addSubst(Out);
     }
     return false;
@@ -1811,21 +2189,28 @@ class NocturneDemangler {
         std::string SegBaseName;
         bool IsCtor = false;
         bool IsDtor = false;
+        bool AllowTplArgs = false;
 
         if (isPosDigit(peek())) {
           if (!parseIdent(SegText))
             return false;
           SegBaseName = SegText;
+          AllowTplArgs = true;
         } else if (peek() == '@') {
           if (consume("@anon")) {
             if (consume(':')) {
               std::string Hex;
               if (!parseHexU64(Hex))
                 return false;
-              SegText = "(local #" + Hex + ")";
+              SegText = "(anonymous namespace #" + Hex + ")";
             } else {
               SegText = "(anonymous namespace)";
             }
+          } else if (consume("@disc(")) {
+            std::string Num;
+            if (!parseUnsignedStr(Num) || !consume(')'))
+              return false;
+            SegText = "(local #" + Num + ")";
           } else if (consume("@mod(")) {
             std::string Mod;
             if (!parseModuleName(Mod) || !consume(')'))
@@ -1877,21 +2262,26 @@ class NocturneDemangler {
           } else if (consume("@ctor")) {
             SegText = LastBaseName.empty() ? "<ctor>" : LastBaseName;
             IsCtor = true;
+            AllowTplArgs = true;
           } else if (consume("@dtor")) {
             SegText = LastBaseName.empty() ? "~<dtor>" : ("~" + LastBaseName);
             IsDtor = true;
+            AllowTplArgs = true;
           } else if (consume("@conv<")) {
             std::string ConvTy;
             if (!parseTypeStr(ConvTy) || !consume('>'))
               return false;
             SegText = "operator " + ConvTy;
+            AllowTplArgs = true;
           } else if (consume("@lit:")) {
             std::string Lit;
             if (!parseIdent(Lit))
               return false;
             SegText = "operator\"\"" + Lit;
+            AllowTplArgs = true;
           } else if (consume("@guide")) {
             SegText = "<deduction guide>";
+            AllowTplArgs = true;
           } else if (consume("@op:")) {
             std::string_view OpWord;
             if (!parseWord(OpWord))
@@ -1900,19 +2290,21 @@ class NocturneDemangler {
             if (Op.empty())
               return false;
             SegText.assign(Op);
-          } else if (consume("@tp(")) {
+            AllowTplArgs = true;
+          } else if (First && consume("@tp(")) {
             std::string D, I;
             if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
                 !consume(')'))
               return false;
             SegText = "T" + D + "_" + I;
-          } else if (consume("@ttp(")) {
+          } else if (First && consume("@ttp(")) {
             std::string D, I;
             if (!parseUnsignedStr(D) || !consume(',') || !parseUnsignedStr(I) ||
                 !consume(')'))
               return false;
             SegText = "TT" + D + "_" + I;
-          } else if (consume("@decltype(")) {
+            AllowTplArgs = true;
+          } else if (First && consume("@decltype(")) {
             std::string Ex;
             if (!parseExpr(Ex) || !consume(')'))
               return false;
@@ -1935,7 +2327,7 @@ class NocturneDemangler {
         Info.EndsWithDtor = IsDtor;
         LastBaseName = SegBaseName;
 
-        if (peek() == '<') {
+        if (AllowTplArgs && peek() == '<') {
           bool WillRegister = IsTypePath || isTemplateFollowedByDot(Pos);
           // §5.3: register template name first, then `<args>` specialization.
           if (WillRegister && !addSubst(Out))
@@ -1947,15 +2339,17 @@ class NocturneDemangler {
           if (WillRegister && !addSubst(Out))
             return false;
         } else {
-          bool WillRegister = IsTypePath || (peek() == '.');
+          bool WillRegister = IsTypePath || isPathSegDotAt(Pos);
           if (WillRegister && !addSubst(Out))
             return false;
         }
       }
 
       First = false;
-      if (consume('.'))
+      if (isPathSegDotAt(Pos)) {
+        ++Pos;
         continue;
+      }
       break;
     }
 
@@ -2198,6 +2592,17 @@ public:
       if (!parseModuleName(Mod) || !eof())
         return false;
       Out = "module initializer for " + Mod;
+      return checkSize(Out);
+    }
+
+    if (consume("tpo:")) {
+      SplitType Ty;
+      if (!parseType(Ty) || !consume(','))
+        return false;
+      std::string Val;
+      if (!parseValueLit(Val) || !eof())
+        return false;
+      Out = "template parameter object for " + Ty.flatten() + "{" + Val + "}";
       return checkSize(Out);
     }
 

@@ -12,6 +12,7 @@
 #include "clang/AST/Attr.h"
 #include "clang/AST/CharUnits.h"
 #include "clang/AST/Type.h"
+#include "clang/Basic/SourceLocation.h"
 #include "llvm/IR/CallingConv.h"
 #include "llvm/IR/Type.h"
 #include <string>
@@ -74,9 +75,13 @@ public:
 
   /// Compute the lowercase-hex encoded .NOS calling-shape seal (docs/nos.md
   /// §3.5) for a function whose ABI classification has already been computed
-  /// into \p FI. Non-Nocturne targets return an empty string.
+  /// into \p FI. Non-Nocturne targets return an empty string. On Nocturne,
+  /// encountering an unsupported/unencodable type reports a hard compile error
+  /// at \p Loc before returning an empty string so no shapeless symbol is ever
+  /// emitted silently.
   virtual std::string
-  computeNocturneCallingShape(const CodeGen::CGFunctionInfo &FI) const {
+  computeNocturneCallingShape(const CodeGen::CGFunctionInfo &FI,
+                              SourceLocation Loc = SourceLocation()) const {
     return {};
   }
 

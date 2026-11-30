@@ -2818,17 +2818,27 @@ void CodeGenModule::SetLLVMFunctionAttributes(GlobalDecl GD,
   F->setCallingConv(static_cast<llvm::CallingConv::ID>(CallingConv));
 
   // Attach .NOS calling-shape seal ("nos-shape", docs/nos.md §3.5) directly
-  // from the ABI-classified CGFunctionInfo. Skip K&R unprototyped C
-  // declarations (FunctionNoProtoType) so they stay shapeless until defined.
+  // from the ABI-classified CGFunctionInfo.
+  // In C23 (-std=c23), `void f()` means `void f(void)` and already has a
+  // FunctionProtoType. Only pre-C23 K&R unprototyped C declarations
+  // (FunctionNoProtoType without a body) lack parameter types; skip shape
+  // emission on those declarations so they stay shapeless (`shape_bytes == 0`)
+  // until defined (at which point EmitGlobalFunctionDefinition attaches the
+  // concrete shape).
   if (getTriple().isOSNocturne() &&
       F->getIntrinsicID() == llvm::Intrinsic::not_intrinsic) {
     bool HasUnknownProto = false;
-    if (const auto *FD = dyn_cast_or_null<FunctionDecl>(GD.getDecl()))
-      HasUnknownProto = FD->getType()->isFunctionNoProtoType();
+    SourceLocation Loc;
+    if (const Decl *D = GD.getDecl()) {
+      Loc = D->getLocation();
+      if (const auto *FD = dyn_cast<FunctionDecl>(D))
+        HasUnknownProto = FD->getType()->isFunctionNoProtoType() &&
+                          !FD->doesThisDeclarationHaveABody();
+    }
     if (!HasUnknownProto) {
       if (std::string Shape =
               getTargetCodeGenInfo().getABIInfo().computeNocturneCallingShape(
-                  Info);
+                  Info, Loc);
           !Shape.empty())
         F->addFnAttr("nos-shape", Shape);
     }
@@ -7044,10 +7054,12 @@ void CodeGenModule::EmitGlobalFunctionDefinition(GlobalDecl GD,
   llvm::FunctionType *Ty = getTypes().GetFunctionType(FI);
 
   // Get or create the prototype for the function.
+  unsigned ErrorsBeforeGetAddr = Diags.getNumErrors();
   if (!GV || (GV->getValueType() != Ty))
     GV = cast<llvm::GlobalValue>(GetAddrOfFunction(GD, Ty, /*ForVTable=*/false,
                                                    /*DontDefer=*/true,
                                                    ForDefinition));
+  bool HadErrorInGetAddr = Diags.getNumErrors() != ErrorsBeforeGetAddr;
 
   // Already emitted.
   if (!GV->isDeclaration())
@@ -7092,14 +7104,18 @@ void CodeGenModule::EmitGlobalFunctionDefinition(GlobalDecl GD,
 
   SetLLVMFunctionAttributesForDefinition(D, Fn);
 
-  // If the function was first created from a K&R unprototyped declaration or a
-  // raw runtime declaration without "nos-shape", attach the seal now from FI.
+  // If the function was first created from a pre-C23 K&R unprototyped
+  // declaration (FunctionNoProtoType without a body) or a raw runtime
+  // declaration without "nos-shape", attach the concrete seal now from the
+  // definition's FI (including pre-C23 `int f() {}`, whose definition takes
+  // zero parameters per C17 6.7.6.3p14). Skip if GetAddrOfFunction already
+  // reported a diagnostic while creating Fn to avoid duplicate errors.
   if (getTriple().isOSNocturne() &&
       Fn->getIntrinsicID() == llvm::Intrinsic::not_intrinsic &&
-      !Fn->hasFnAttribute("nos-shape") &&
-      !D->getType()->isFunctionNoProtoType()) {
+      !Fn->hasFnAttribute("nos-shape") && !HadErrorInGetAddr) {
     if (std::string Shape =
-            getTargetCodeGenInfo().getABIInfo().computeNocturneCallingShape(FI);
+            getTargetCodeGenInfo().getABIInfo().computeNocturneCallingShape(
+                FI, D->getLocation());
         !Shape.empty())
       Fn->addFnAttr("nos-shape", Shape);
   }

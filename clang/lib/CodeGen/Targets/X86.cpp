@@ -3670,7 +3670,8 @@ public:
 
   void computeInfo(CGFunctionInfo &FI) const override;
   std::string
-  computeNocturneCallingShape(const CGFunctionInfo &FI) const override;
+  computeNocturneCallingShape(const CGFunctionInfo &FI,
+                              SourceLocation Loc = SourceLocation()) const override;
   /// ymm か zmm で渡す値（16 byte より大きいベクターの型と、規則 1 の構造体）
   /// なら、その大きさ。ほかは 0。
   uint64_t wideVectorBytes(QualType Ty) const;
@@ -4107,16 +4108,31 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
 }
 
 std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
-    const CGFunctionInfo &FI) const {
+    const CGFunctionInfo &FI, SourceLocation Loc) const {
   ASTContext &Context = getContext();
   auto appendWord = [](SmallVectorImpl<uint8_t> &Out, uint64_t Word) {
     for (unsigned I = 0; I != 8; ++I)
       Out.push_back(static_cast<uint8_t>((Word >> (I * 8)) & 0xFFu));
   };
 
+  auto reportUnencodable = [&](QualType BadTy) {
+    DiagnosticsEngine &Diags = Context.getDiagnostics();
+    if (!BadTy.isNull()) {
+      unsigned DiagID = Diags.getCustomDiagID(
+          DiagnosticsEngine::Error,
+          "cannot encode Nocturne calling shape for type %0");
+      Diags.Report(Loc, DiagID) << BadTy;
+    } else {
+      unsigned DiagID = Diags.getCustomDiagID(
+          DiagnosticsEngine::Error,
+          "cannot encode Nocturne calling shape for null type");
+      Diags.Report(Loc, DiagID);
+    }
+  };
+
   const bool IsWin64 = FI.getCallingConvention() == llvm::CallingConv::Win64;
 
-  auto encodeVal = [&](QualType Ty, const ABIArgInfo &Info, bool IsResult,
+  auto encodeVal = [&](QualType OrigTy, const ABIArgInfo &Info, bool IsResult,
                        SmallVectorImpl<uint8_t> &Out, bool &Skipped) -> bool {
     Skipped = false;
 
@@ -4128,22 +4144,48 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
       return true;
     }
 
-    if (Ty.isNull() || Ty->isDependentType())
+    if (OrigTy.isNull() || OrigTy->isDependentType()) {
+      reportUnencodable(OrigTy);
       return false;
+    }
 
-    Ty = Context.getCanonicalType(Ty).getUnqualifiedType();
-    if (!IsResult)
+    QualType Ty = Context.getCanonicalType(OrigTy).getUnqualifiedType();
+    if (!IsResult) {
       Ty = useFirstFieldIfTransparentUnion(Ty);
+      Ty = Context.getCanonicalType(Ty).getUnqualifiedType();
+    }
+    if (const auto *OBT = Ty->getAs<OverflowBehaviorType>())
+      Ty = Context.getCanonicalType(OBT->getUnderlyingType())
+               .getUnqualifiedType();
     if (const auto *ED = Ty->getAsEnumDecl()) {
       QualType IntTy = ED->getIntegerType();
-      if (IntTy.isNull())
+      if (IntTy.isNull()) {
+        reportUnencodable(OrigTy);
         return false;
+      }
       Ty = Context.getCanonicalType(IntTy).getUnqualifiedType();
     }
 
+    // Reject unsupported extension types (fixed-point _Fract/_Accum, matrix
+    // types, SVE/RVV scalable/sizeless vectors, OpenCL/HLSL opaque types)
+    // before checking isIndirect() so large instances never slip through as
+    // AGG_INDIRECT.
+    QualType CheckTy = Ty;
+    if (const auto *AT = CheckTy->getAs<AtomicType>())
+      CheckTy =
+          Context.getCanonicalType(AT->getValueType()).getUnqualifiedType();
+    if (CheckTy->isFixedPointType() || CheckTy->isMatrixType() ||
+        CheckTy->isSizelessType() || CheckTy->isOpenCLSpecificType() ||
+        CheckTy->isHLSLSpecificType()) {
+      reportUnencodable(OrigTy);
+      return false;
+    }
+
     if (Info.isIndirect() || Info.isIndirectAliased()) {
-      if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+      if (Ty->isIncompleteType() || !Ty->isConstantSizeType()) {
+        reportUnencodable(OrigTy);
         return false;
+      }
       uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
       uint64_t Align = Context.getTypeAlignInChars(Ty).getQuantity();
       appendWord(Out, NOS_SHAPE_VAL_AGG_INDIRECT);
@@ -4152,12 +4194,16 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
       return true;
     }
 
-    if (!Info.isDirect() && !Info.isExtend())
+    if (!Info.isDirect() && !Info.isExtend()) {
+      reportUnencodable(OrigTy);
       return false;
+    }
 
     if (isAggregateTypeForABI(Ty)) {
-      if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+      if (Ty->isIncompleteType() || !Ty->isConstantSizeType()) {
+        reportUnencodable(OrigTy);
         return false;
+      }
       uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
       uint64_t Align = Context.getTypeAlignInChars(Ty).getQuantity();
       bool IsVecAgg = false;
@@ -4173,18 +4219,34 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
 
     // Unwrap _Atomic(scalar) to match getEvaluationKind / classify.
     if (const auto *AT = Ty->getAs<AtomicType>()) {
+      QualType AtomicTy = Ty;
       Ty = Context.getCanonicalType(AT->getValueType()).getUnqualifiedType();
+      if (const auto *OBT = Ty->getAs<OverflowBehaviorType>())
+        Ty = Context.getCanonicalType(OBT->getUnderlyingType())
+                 .getUnqualifiedType();
       if (const auto *ED = Ty->getAsEnumDecl()) {
         QualType IntTy = ED->getIntegerType();
-        if (IntTy.isNull())
+        if (IntTy.isNull()) {
+          reportUnencodable(OrigTy);
           return false;
+        }
         Ty = Context.getCanonicalType(IntTy).getUnqualifiedType();
+      }
+      if (Ty->isMemberFunctionPointerType()) {
+        uint64_t Bytes = Context.getTypeSizeInChars(AtomicTy).getQuantity();
+        uint64_t Align = Context.getTypeAlignInChars(AtomicTy).getQuantity();
+        appendWord(Out, NOS_SHAPE_VAL_AGG_INT);
+        appendWord(Out, Bytes);
+        appendWord(Out, Align);
+        return true;
       }
     }
 
     if (Ty->isVectorType()) {
-      if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+      if (Ty->isIncompleteType() || !Ty->isConstantSizeType()) {
+        reportUnencodable(OrigTy);
         return false;
+      }
       uint64_t Bytes = Context.getTypeSizeInChars(Ty).getQuantity();
       appendWord(Out, NOS_SHAPE_VAL_VEC);
       appendWord(Out, Bytes);
@@ -4214,9 +4276,22 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
           appendWord(Out, NOS_SHAPE_VAL_F32);
           return true;
         case BuiltinType::Double:
-        case BuiltinType::LongDouble:
           appendWord(Out, NOS_SHAPE_VAL_F64);
           return true;
+        case BuiltinType::LongDouble: {
+          uint64_t Bits = Context.getTypeSize(Ty);
+          if (Bits == 64) {
+            appendWord(Out, NOS_SHAPE_VAL_F64);
+            return true;
+          }
+          if (Bits == 128 && &getTarget().getLongDoubleFormat() ==
+                                 &llvm::APFloat::IEEEquad()) {
+            appendWord(Out, NOS_SHAPE_VAL_F128);
+            return true;
+          }
+          reportUnencodable(OrigTy);
+          return false;
+        }
         case BuiltinType::Float128:
         case BuiltinType::Ibm128:
           appendWord(Out, NOS_SHAPE_VAL_F128);
@@ -4234,8 +4309,10 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
         appendWord(Out, NOS_SHAPE_VAL_F64);
       else if (Bits == 128)
         appendWord(Out, NOS_SHAPE_VAL_F128);
-      else
+      else {
+        reportUnencodable(OrigTy);
         return false;
+      }
       return true;
     }
 
@@ -4267,6 +4344,7 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
       return true;
     }
 
+    reportUnencodable(OrigTy);
     return false;
   };
 

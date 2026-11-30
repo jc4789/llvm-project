@@ -39,6 +39,7 @@
 #include "clang/AST/Type.h"
 #include "clang/Basic/ABI.h"
 #include "clang/Basic/Diagnostic.h"
+#include "clang/Basic/ExpressionTraits.h"
 #include "clang/Basic/Module.h"
 #include "clang/Basic/OperatorKinds.h"
 #include "clang/Basic/TargetInfo.h"
@@ -329,6 +330,7 @@ class NocturneNameMangler {
   NocturneMangleContextImpl &Context;
   raw_ostream &Out;
   bool NormalizeIntegers = false;
+  bool PreserveDeducedTypes = false;
   SourceLocation CurrentLoc;
 
   /// Per-symbol 0-based back-reference table (`T = []`).
@@ -501,7 +503,7 @@ class NocturneNameMangler {
       K_Module,        // @mod(<module_name>)
       K_Namespace,     // @anon or <ident>
       K_FunctionScope, // @loc(<entity>)
-      K_LocalDisc,     // @anon:<hex_u64> (local block discriminator inside @loc)
+      K_LocalDisc,     // @disc(<uint>) (local block discriminator inside @loc)
       K_Tag,           // TagDecl (ident / @lam / @unnamed) [+ <tpl_args>]
       K_Decl,          // NamedDecl (ident / special_name / @sb) [+ <tpl_args>]
       K_LambdaCtx,     // Lambda context variable/field/param ident
@@ -865,9 +867,20 @@ class NocturneNameMangler {
     case DeclarationName::CXXConversionFunctionName: {
       Out << "@conv<";
       QualType ConvTy = Name.getCXXNameType();
-      if (const auto *ConvD = dyn_cast_or_null<CXXConversionDecl>(ND))
-        ConvTy = ConvD->getConversionType();
+      bool SavedPreserve = PreserveDeducedTypes;
+      if (const auto *ConvD = dyn_cast_or_null<CXXConversionDecl>(ND)) {
+        if (const FunctionTemplateDecl *FTD = ConvD->getPrimaryTemplate()) {
+          ConvTy = cast<CXXConversionDecl>(FTD->getTemplatedDecl())
+                       ->getConversionType();
+          PreserveDeducedTypes = true;
+        } else {
+          ConvTy = ConvD->getConversionType();
+          if (ConvD->getDescribedFunctionTemplate())
+            PreserveDeducedTypes = true;
+        }
+      }
       mangleType(ConvTy);
+      PreserveDeducedTypes = SavedPreserve;
       Out << '>';
       return;
     }
@@ -1065,7 +1078,7 @@ class NocturneNameMangler {
     }
 
     case PathSegment::K_LocalDisc:
-      Out << "@anon:" << llvm::utohexstr(Seg.LocalDisc, /*LowerCase=*/true);
+      Out << "@disc(" << Seg.LocalDisc << ')';
       if (ShouldRegister)
         registerDeclSubst(nullptr);
       return;
@@ -1299,7 +1312,8 @@ class NocturneNameMangler {
 
   void collectTypeAsPathSegments(QualType T,
                                  SmallVectorImpl<PathSegment> &Segs) {
-    QualType Canon = unwrapTransparentType(T);
+    bool DummyContainsDeduced = false;
+    QualType Canon = unwrapTransparentType(T, DummyContainsDeduced);
     const Type *Ty = Canon.getTypePtr();
 
     if (const auto *ICNT = dyn_cast<InjectedClassNameType>(Ty)) {
@@ -1506,22 +1520,24 @@ public:
     CurrentLoc = SavedLoc;
   }
 
-  /// Mangles `decl_path` for a declaration, registering scope prefixes only
-  /// (excluding the final non-type decl name per §5.3).
-  void mangleDeclPath(const NamedDecl *ND) {
+  /// Emits `field_ref := ident | "@f(" uint ")"` (§5.1).
+  void mangleFieldRef(const FieldDecl *FD) {
+    if (const IdentifierInfo *II = FD->getIdentifier())
+      mangleIdent(II);
+    else
+      Out << "@f(" << FD->getFieldIndex() << ')';
+  }
+
+  void collectDeclPathSegments(const NamedDecl *ND,
+                               SmallVectorImpl<PathSegment> &Segs) {
     if (const auto *USD = dyn_cast<UsingShadowDecl>(ND))
       ND = USD->getUnderlyingDecl();
-
-    SourceLocation SavedLoc = CurrentLoc;
-    if (ND->getLocation().isValid())
-      CurrentLoc = ND->getLocation();
 
     const Decl *LambdaCtx = nullptr;
     if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(ND))
       if (CXXRD->isLambda())
         LambdaCtx = CXXRD->getLambdaContextDecl();
 
-    SmallVector<PathSegment, 8> Segs;
     collectScopeSegments(getEffectiveDeclContext(ND),
                          ND->getOwningModuleForLinkage(), LambdaCtx, Segs);
 
@@ -1540,7 +1556,20 @@ public:
       Segs.push_back(PathSegment::makeTag(TD));
     else
       Segs.push_back(PathSegment::makeDecl(ND));
+  }
 
+  /// Mangles `decl_path` for a declaration, registering scope prefixes only
+  /// (excluding the final non-type decl name per §5.3).
+  void mangleDeclPath(const NamedDecl *ND) {
+    if (const auto *USD = dyn_cast<UsingShadowDecl>(ND))
+      ND = USD->getUnderlyingDecl();
+
+    SourceLocation SavedLoc = CurrentLoc;
+    if (ND->getLocation().isValid())
+      CurrentLoc = ND->getLocation();
+
+    SmallVector<PathSegment, 8> Segs;
+    collectDeclPathSegments(ND, Segs);
     manglePathSegments(Segs, /*RegisterFinal=*/false);
 
     CurrentLoc = SavedLoc;
@@ -1608,8 +1637,10 @@ public:
     if (Lambda->getLocation().isValid())
       CurrentLoc = Lambda->getLocation();
 
+    bool SavedPreserve = PreserveDeducedTypes;
     if (const TemplateParameterList *TPL =
             Lambda->getGenericLambdaTemplateParameterList()) {
+      PreserveDeducedTypes = true;
       if (mangleTemplateConstraints(TPL))
         Out << ',';
     }
@@ -1617,12 +1648,14 @@ public:
     const CXXMethodDecl *CallOp = Lambda->getLambdaCallOperator();
     if (!CallOp) {
       Out << "()";
+      PreserveDeducedTypes = SavedPreserve;
       CurrentLoc = SavedLoc;
       return;
     }
     const auto *FPT = CallOp->getType()->getAs<FunctionProtoType>();
     mangleSignature(FPT, CallOp->isExplicitObjectMemberFunction(),
                     /*IncludeReturn=*/false);
+    PreserveDeducedTypes = SavedPreserve;
     CurrentLoc = SavedLoc;
   }
 
@@ -1637,24 +1670,41 @@ public:
     mangleDeclPath(ND);
 
     if (const auto *FD = dyn_cast<FunctionDecl>(ND)) {
+      const FunctionTemplateDecl *PrimaryFTD = FD->getPrimaryTemplate();
+      const FunctionTemplateDecl *FTD =
+          PrimaryFTD ? PrimaryFTD : FD->getDescribedFunctionTemplate();
+
       // 1. Template-head requires constraints (`@treq(...)`), before `sig`.
-      const FunctionTemplateDecl *FTD = FD->getPrimaryTemplate();
-      if (!FTD)
-        FTD = FD->getDescribedFunctionTemplate();
-      if (FTD)
+      if (FTD) {
+        bool SavedPreserve = PreserveDeducedTypes;
+        PreserveDeducedTypes = true;
         mangleTemplateConstraints(FTD->getTemplateParameters());
+        PreserveDeducedTypes = SavedPreserve;
+      }
+
+      // §5.1: For a function template specialization, take the signature (and
+      // trailing requires clause) from the original template declaration so
+      // distinct templates instantiating to identical concrete types never
+      // collide.
+      const FunctionDecl *SigDecl =
+          PrimaryFTD ? PrimaryFTD->getTemplatedDecl() : FD;
 
       // 2. Signature (`sig`); unified destructor (`@dtor`) has no `sig`.
       if (!isa<CXXDestructorDecl>(FD)) {
-        const auto *FT = FD->getType()->getAs<FunctionType>();
-        bool IsTemplateSpec = FD->getTemplateSpecializationArgs() != nullptr;
+        bool SavedPreserve = PreserveDeducedTypes;
+        if (FTD != nullptr)
+          PreserveDeducedTypes = true;
+
+        const auto *FT = SigDecl->getType()->getAs<FunctionType>();
+        bool IsTemplateSpec = (PrimaryFTD != nullptr) ||
+                              (FD->getTemplateSpecializationArgs() != nullptr);
         bool IsSpecialReturn =
-            isa<CXXConstructorDecl>(FD) || isa<CXXConversionDecl>(FD);
+            isa<CXXConstructorDecl>(SigDecl) || isa<CXXConversionDecl>(SigDecl);
         bool IncludeReturn =
             IsTemplateSpec && !IsSpecialReturn && FT != nullptr;
 
         bool IsExplicitObj = false;
-        if (const auto *MD = dyn_cast<CXXMethodDecl>(FD))
+        if (const auto *MD = dyn_cast<CXXMethodDecl>(SigDecl))
           IsExplicitObj = MD->isExplicitObjectMemberFunction();
 
         if (const auto *FPT = dyn_cast_or_null<FunctionProtoType>(FT)) {
@@ -1666,13 +1716,22 @@ public:
             mangleType(FT->getReturnType());
           }
         }
+
+        PreserveDeducedTypes = SavedPreserve;
       }
 
       // 3. Trailing requires clause (`@req(...)`), after `sig`.
-      if (const Expr *Req = FD->getTrailingRequiresClause().ConstraintExpr) {
+      const Expr *Req = SigDecl->getTrailingRequiresClause().ConstraintExpr;
+      if (!Req && SigDecl != FD)
+        Req = FD->getTrailingRequiresClause().ConstraintExpr;
+      if (Req) {
+        bool SavedPreserve = PreserveDeducedTypes;
+        if (FTD != nullptr)
+          PreserveDeducedTypes = true;
         Out << "@req(";
         mangleExpr(Req);
         Out << ')';
+        PreserveDeducedTypes = SavedPreserve;
       }
     }
 
@@ -1793,36 +1852,142 @@ public:
         Out << "null";
         return;
       }
-      int64_t Off = Val.getLValueOffset().getQuantity();
       APValue::LValueBase Base = Val.getLValueBase();
-      if (const auto *VD = Base.dyn_cast<const ValueDecl *>()) {
-        Out << "ref:";
-        mangleDeclPath(VD);
-        if (Off != 0) {
-          Out << '+';
-          mangleSignedInt(Off);
+      if (Base.isNull()) {
+        if (Val.getLValueOffset().isZero()) {
+          Out << "null";
+          return;
         }
+        reportUnmangleable(CurrentLoc,
+                           "null-based LValue with non-zero offset");
         return;
       }
-      if (const auto *E = Base.dyn_cast<const Expr *>()) {
-        if (const auto *SL = dyn_cast<StringLiteral>(E->IgnoreParens())) {
-          if (Off == 0) {
-            Out << "s:";
-            mangleStringIdent(SL->getBytes());
-            return;
+
+      if (Base.is<DynamicAllocLValue>()) {
+        reportUnmangleable(CurrentLoc,
+                           "dynamic allocation LValue template argument");
+        return;
+      }
+
+      size_t PathIdx = 0;
+      QualType CurTy = Base.getType().getNonReferenceType();
+      ArrayRef<APValue::LValuePathEntry> Path =
+          Val.hasLValuePath() ? Val.getLValuePath()
+                              : ArrayRef<APValue::LValuePathEntry>();
+
+      if (const auto *VD = Base.dyn_cast<const ValueDecl *>()) {
+        if (const auto *TPOD = dyn_cast<TemplateParamObjectDecl>(VD)) {
+          Out << "ref:@val(";
+          mangleType(TPOD->getType());
+          Out << ',';
+          mangleAPValue(TPOD->getValue(), TPOD->getType());
+          Out << ')';
+        } else {
+          // Leading named field segments `.ident` immediately following a
+          // `decl_path` base share lexical form with `decl_path` segments, so
+          // append them into the `PathSegment` sequence to keep `#<k>` prefix
+          // registration 1:1 synchronized with NocturneDemangle.cpp (§5.1, §5.3).
+          SmallVector<PathSegment, 8> Segs;
+          collectDeclPathSegments(VD, Segs);
+          while (PathIdx < Path.size() && !CurTy.isNull() &&
+                 CurTy->isRecordType()) {
+            APValue::BaseOrMemberType BOM = Path[PathIdx].getAsBaseOrMember();
+            const auto *FD = dyn_cast<FieldDecl>(BOM.getPointer());
+            if (!FD || !FD->getIdentifier())
+              break;
+            Segs.push_back(PathSegment::makeDepRawIdent(
+                FD->getIdentifier()->getName(), /*HasArgs=*/false, {}));
+            CurTy = FD->getType().getNonReferenceType();
+            ++PathIdx;
+          }
+          Out << "ref:";
+          manglePathSegments(Segs, /*RegisterFinal=*/false);
+        }
+      } else if (TypeInfoLValue TI = Base.dyn_cast<TypeInfoLValue>()) {
+        Out << "ref:@tinfo(";
+        mangleType(QualType(TI.getType(), 0));
+        Out << ')';
+      } else if (const auto *E = Base.dyn_cast<const Expr *>()) {
+        const Expr *Inner = E->IgnoreParens();
+        if (const auto *SL = dyn_cast<StringLiteral>(Inner)) {
+          Out << "ref:@s:";
+          mangleStringIdent(SL->getBytes());
+        } else if (const auto *TE = dyn_cast<CXXTypeidExpr>(Inner)) {
+          Out << "ref:@tinfo(";
+          if (TE->isTypeOperand())
+            mangleType(TE->getTypeOperand(getASTContext()));
+          else
+            mangleType(TE->getExprOperand()->getType());
+          Out << ')';
+        } else {
+          reportUnmangleable(CurrentLoc,
+                             "unsupported LValue base expression");
+          return;
+        }
+      } else {
+        reportUnmangleable(CurrentLoc, "unsupported LValue template argument");
+        return;
+      }
+
+      if (Val.hasLValuePath()) {
+        for (; PathIdx < Path.size(); ++PathIdx) {
+          const APValue::LValuePathEntry &Entry = Path[PathIdx];
+          if (!CurTy.isNull() && CurTy->isRecordType()) {
+            APValue::BaseOrMemberType BOM = Entry.getAsBaseOrMember();
+            if (const auto *FD = dyn_cast<FieldDecl>(BOM.getPointer())) {
+              Out << '.';
+              mangleFieldRef(FD);
+              CurTy = FD->getType().getNonReferenceType();
+            } else {
+              const auto *BaseRD = cast<CXXRecordDecl>(BOM.getPointer());
+              Out << (BOM.getInt() ? ".@vbase(" : ".@base(");
+              mangleTypePath(BaseRD);
+              Out << ')';
+              CurTy = getASTContext().getCanonicalTagType(BaseRD);
+            }
+          } else if (!CurTy.isNull() && CurTy->isAnyComplexType()) {
+            Out << '[' << Entry.getAsArrayIndex() << ']';
+            CurTy = CurTy->castAs<ComplexType>()->getElementType();
+          } else if (!CurTy.isNull() && CurTy->isArrayType()) {
+            Out << '[' << Entry.getAsArrayIndex() << ']';
+            CurTy = getASTContext().getAsArrayType(CurTy)->getElementType();
+          } else if (!CurTy.isNull() && CurTy->isVectorType()) {
+            Out << '[' << Entry.getAsArrayIndex() << ']';
+            CurTy = CurTy->castAs<VectorType>()->getElementType();
+          } else {
+            Out << '[' << Entry.getAsArrayIndex() << ']';
+            CurTy = QualType();
           }
         }
+      } else if (!Val.getLValueOffset().isZero()) {
+        Out << "+off(";
+        mangleSignedInt(Val.getLValueOffset().getQuantity());
+        Out << ')';
       }
-      reportUnmangleable(CurrentLoc, "unsupported LValue template argument");
+
+      if (Val.isLValueOnePastTheEnd())
+        Out << "@end";
       return;
     }
 
     case APValue::MemberPointer: {
       Out << "mptr:";
-      if (const ValueDecl *D = Val.getMemberPointerDecl())
+      if (const ValueDecl *D = Val.getMemberPointerDecl()) {
         mangleDeclPath(D);
-      else
+        ArrayRef<const CXXRecordDecl *> Path = Val.getMemberPointerPath();
+        if (!Path.empty()) {
+          Out << "@path("
+              << (Val.isMemberPointerToDerivedMember() ? '+' : '-');
+          for (size_t I = 0; I < Path.size(); ++I) {
+            if (I)
+              Out << ',';
+            mangleTypePath(Path[I]);
+          }
+          Out << ')';
+        }
+      } else {
         Out << "null";
+      }
       return;
     }
 
@@ -1898,13 +2063,7 @@ public:
     case APValue::Union: {
       Out << "uni(";
       if (const FieldDecl *FD = Val.getUnionField()) {
-        if (const IdentifierInfo *II = FD->getIdentifier()) {
-          mangleIdent(II);
-        } else {
-          // `#` cannot appear in any C++ identifier -> collision-free `ident`.
-          std::string AnonField = "#" + llvm::utostr(FD->getFieldIndex());
-          mangleIdent(AnonField);
-        }
+        mangleFieldRef(FD);
         Out << ',';
         mangleAPValue(Val.getUnionValue(), FD->getType());
       } else {
@@ -1972,6 +2131,26 @@ public:
         E = DAE->getExpr();
       } else if (const auto *DIE = dyn_cast<CXXDefaultInitExpr>(E)) {
         E = DIE->getExpr();
+      } else if (const auto *OVE = dyn_cast<OpaqueValueExpr>(E)) {
+        if (const Expr *Src = OVE->getSourceExpr())
+          E = Src;
+        else
+          break;
+      } else if (const auto *ChE = dyn_cast<ChooseExpr>(E)) {
+        if (!ChE->isConditionDependent())
+          E = ChE->getChosenSubExpr();
+        else
+          break;
+      } else if (const auto *GSE = dyn_cast<GenericSelectionExpr>(E)) {
+        if (!GSE->isResultDependent())
+          E = GSE->getResultExpr();
+        else
+          break;
+      } else if (const auto *PIE = dyn_cast<PackIndexingExpr>(E)) {
+        if (!PIE->isInstantiationDependent() && PIE->getSelectedIndex())
+          E = PIE->getSelectedExpr();
+        else
+          break;
       } else {
         break;
       }
@@ -2046,21 +2225,14 @@ public:
         return;
       }
       if (const auto *PVD = dyn_cast<ParmVarDecl>(D)) {
-        // Encode function / requires-expression parameters positionally via a
-        // `#`-prefixed single-segment `ident` (cannot collide with any C++
-        // identifier, registers zero substitutions, avoids self-recursion).
-        Out << "@e(ref,";
         auto It = RequiresParams.find(PVD);
         if (It != RequiresParams.end()) {
-          std::string Tag = "#r" + llvm::utostr(It->second.first) + "_" +
-                            llvm::utostr(It->second.second);
-          mangleIdent(Tag);
+          Out << "@e(rparm," << It->second.first << ',' << It->second.second
+              << ')';
         } else {
-          std::string Tag = "#p" + llvm::utostr(PVD->getFunctionScopeDepth()) +
-                            "_" + llvm::utostr(PVD->getFunctionScopeIndex());
-          mangleIdent(Tag);
+          Out << "@e(parm," << PVD->getFunctionScopeDepth() << ','
+              << PVD->getFunctionScopeIndex() << ')';
         }
-        Out << ')';
         CurrentLoc = SavedLoc;
         return;
       }
@@ -2069,6 +2241,38 @@ public:
         mangleEncoding(GlobalDecl(FD));
       else
         mangleDeclPath(D);
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *SNTTPP = dyn_cast<SubstNonTypeTemplateParmPackExpr>(E)) {
+      const NonTypeTemplateParmDecl *NTTP = SNTTPP->getParameterPack();
+      Out << "@e(nttppack," << NTTP->getDepth() << ',' << NTTP->getIndex()
+          << ',';
+      mangleTemplateArg(SNTTPP->getArgumentPack());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *FPP = dyn_cast<FunctionParmPackExpr>(E)) {
+      if (const auto *PVD = dyn_cast<ParmVarDecl>(FPP->getParameterPack())) {
+        Out << "@e(fpack," << PVD->getFunctionScopeDepth() << ','
+            << PVD->getFunctionScopeIndex() << ')';
+      } else {
+        reportUnmangleable(FPP->getBeginLoc(),
+                           "non-parameter pack in FunctionParmPackExpr");
+      }
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *PIE = dyn_cast<PackIndexingExpr>(E)) {
+      Out << "@e(packidx,";
+      mangleExpr(PIE->getPackIdExpression());
+      Out << ',';
+      mangleExpr(PIE->getIndexExpr());
       Out << ')';
       CurrentLoc = SavedLoc;
       return;
@@ -2083,7 +2287,7 @@ public:
     }
 
     if (const auto *CA = dyn_cast<CoawaitExpr>(E)) {
-      Out << "@e(uop,coawait,";
+      Out << "@e(coawait,";
       mangleExpr(CA->getOperand());
       Out << ')';
       CurrentLoc = SavedLoc;
@@ -2091,8 +2295,16 @@ public:
     }
 
     if (const auto *DCA = dyn_cast<DependentCoawaitExpr>(E)) {
-      Out << "@e(uop,coawait,";
+      Out << "@e(coawait,";
       mangleExpr(DCA->getOperand());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *CY = dyn_cast<CoyieldExpr>(E)) {
+      Out << "@e(coyield,";
+      mangleExpr(CY->getOperand());
       Out << ')';
       CurrentLoc = SavedLoc;
       return;
@@ -2103,6 +2315,17 @@ public:
       mangleExpr(BO->getLHS());
       Out << ',';
       mangleExpr(BO->getRHS());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *RBO = dyn_cast<CXXRewrittenBinaryOperator>(E)) {
+      CXXRewrittenBinaryOperator::DecomposedForm DF = RBO->getDecomposedForm();
+      Out << "@e(bop," << mapBinaryOp(DF.Opcode) << ',';
+      mangleExpr(DF.LHS);
+      Out << ',';
+      mangleExpr(DF.RHS);
       Out << ')';
       CurrentLoc = SavedLoc;
       return;
@@ -2120,7 +2343,27 @@ public:
       return;
     }
 
+    if (const auto *ChE = dyn_cast<ChooseExpr>(E)) {
+      Out << "@e(cond,";
+      mangleExpr(ChE->getCond());
+      Out << ',';
+      mangleExpr(ChE->getLHS());
+      Out << ',';
+      mangleExpr(ChE->getRHS());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (isa<CUDAKernelCallExpr>(E)) {
+      reportUnmangleable(E->getBeginLoc(), "CUDA kernel call expression");
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
     if (const auto *CE = dyn_cast<CallExpr>(E)) {
+      // Covers CallExpr, CXXOperatorCallExpr, CXXMemberCallExpr, and
+      // UserDefinedLiteral.
       Out << "@e(call,";
       mangleExpr(CE->getCallee());
       for (const Expr *Arg : CE->arguments()) {
@@ -2201,12 +2444,29 @@ public:
     }
 
     if (const auto *ME = dyn_cast<MemberExpr>(E)) {
+      if (const auto *FD = dyn_cast<FieldDecl>(ME->getMemberDecl())) {
+        if (FD->isAnonymousStructOrUnion()) {
+          mangleExpr(ME->getBase());
+          CurrentLoc = SavedLoc;
+          return;
+        }
+      }
       Out << "@e(mem," << (ME->isArrow() ? "arrow" : "dot") << ',';
       mangleExpr(ME->getBase());
       Out << ',';
       mangleUnqualifiedName(ME->getMemberDecl());
       if (ME->hasExplicitTemplateArgs())
         mangleTemplateArgs(extractTemplateArgs(ME->template_arguments()));
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *EVEE = dyn_cast<ExtVectorElementExpr>(E)) {
+      Out << "@e(mem," << (EVEE->isArrow() ? "arrow" : "dot") << ',';
+      mangleExpr(EVEE->getBase());
+      Out << ',';
+      mangleIdent(&EVEE->getAccessor());
       Out << ')';
       CurrentLoc = SavedLoc;
       return;
@@ -2248,6 +2508,32 @@ public:
       Segs.push_back(PathSegment::makeDepName(
           UME->getMemberName(), UME->hasExplicitTemplateArgs(), Args));
       manglePathSegments(Segs, /*RegisterFinal=*/true);
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *PDE = dyn_cast<CXXPseudoDestructorExpr>(E)) {
+      Out << "@e(pdtor," << (PDE->isArrow() ? "arrow" : "dot") << ',';
+      mangleExpr(PDE->getBase());
+      Out << ',';
+      QualType DestroyedTy = PDE->getDestroyedType();
+      if (!DestroyedTy.isNull()) {
+        mangleType(DestroyedTy);
+      } else if (const IdentifierInfo *II = PDE->getDestroyedTypeIdentifier()) {
+        SmallVector<PathSegment, 8> Segs;
+        if (PDE->hasQualifier())
+          collectNNSSegments(PDE->getQualifier(), Segs);
+        else if (const TypeSourceInfo *ST = PDE->getScopeTypeInfo())
+          collectTypeAsPathSegments(ST->getType(), Segs);
+        Segs.push_back(PathSegment::makeDepName(DeclarationName(II), false, {}));
+        Out << "t(";
+        manglePathSegments(Segs, /*RegisterFinal=*/true);
+        Out << ')';
+      } else {
+        reportUnmangleable(PDE->getBeginLoc(),
+                           "pseudo-destructor without destroyed type");
+      }
       Out << ')';
       CurrentLoc = SavedLoc;
       return;
@@ -2336,6 +2622,14 @@ public:
       return;
     }
 
+    if (const auto *LE = dyn_cast<LambdaExpr>(E)) {
+      Out << "@e(lam,";
+      mangleTypePath(LE->getLambdaClass());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
     if (const auto *NWE = dyn_cast<CXXNewExpr>(E)) {
       Out << "@e(new," << (NWE->isArray() ? "arr" : "1") << ',';
       if (NWE->getType()->isPointerType())
@@ -2388,11 +2682,64 @@ public:
     }
 
     if (const auto *ILE = dyn_cast<InitListExpr>(E)) {
+      if (const InitListExpr *Syn = ILE->getSyntacticForm())
+        ILE = Syn;
       Out << "@e(init";
       for (const Expr *Init : ILE->inits()) {
         Out << ',';
         mangleExpr(Init);
       }
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *DIE = dyn_cast<DesignatedInitExpr>(E)) {
+      ArrayRef<DesignatedInitExpr::Designator> Desigs = DIE->designators();
+      if (Desigs.empty()) {
+        reportUnmangleable(DIE->getBeginLoc(), "empty designated initializer");
+        CurrentLoc = SavedLoc;
+        return;
+      }
+      for (const DesignatedInitExpr::Designator &D : Desigs) {
+        if (!D.isFieldDesignator() || !D.getFieldName()) {
+          reportUnmangleable(DIE->getBeginLoc(),
+                             "non-field designated initializer");
+          CurrentLoc = SavedLoc;
+          return;
+        }
+      }
+      for (const DesignatedInitExpr::Designator &D : Desigs) {
+        Out << "@e(desig,";
+        mangleIdent(D.getFieldName());
+        Out << ',';
+      }
+      mangleExpr(DIE->getInit());
+      for (size_t I = 0; I < Desigs.size(); ++I)
+        Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *PLE = dyn_cast<ParenListExpr>(E)) {
+      Out << "@e(plist";
+      for (const Expr *Sub : PLE->exprs()) {
+        Out << ',';
+        mangleExpr(Sub);
+      }
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *CLE = dyn_cast<CompoundLiteralExpr>(E)) {
+      Out << "@e(compound,";
+      if (const TypeSourceInfo *TSI = CLE->getTypeSourceInfo())
+        mangleType(TSI->getType());
+      else
+        mangleType(CLE->getType());
+      Out << ',';
+      mangleExpr(CLE->getInitializer());
       Out << ')';
       CurrentLoc = SavedLoc;
       return;
@@ -2447,6 +2794,30 @@ public:
       Out << "@e(ctor,";
       mangleType(SVIE->getType());
       Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *ICIE = dyn_cast<CXXInheritedCtorInitExpr>(E)) {
+      Out << "@e(ctor,";
+      mangleType(ICIE->getType());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *AILE = dyn_cast<ArrayInitLoopExpr>(E)) {
+      const OpaqueValueExpr *Common = AILE->getCommonExpr();
+      if (Common && Common->getSourceExpr()) {
+        Out << "@e(ctor,";
+        mangleType(AILE->getType());
+        Out << ',';
+        mangleExpr(Common->getSourceExpr());
+        Out << ')';
+      } else {
+        reportUnmangleable(AILE->getBeginLoc(),
+                           "array init loop without source expression");
+      }
       CurrentLoc = SavedLoc;
       return;
     }
@@ -2571,6 +2942,162 @@ public:
       return;
     }
 
+    if (const auto *ATTE = dyn_cast<ArrayTypeTraitExpr>(E)) {
+      if (ATTE->getDimensionExpression() != nullptr) {
+        reportUnmangleable(ATTE->getBeginLoc(),
+                           "dimensioned array type trait");
+        CurrentLoc = SavedLoc;
+        return;
+      }
+      Out << "@e(arrtrait,";
+      mangleIdent(getTraitSpelling(ATTE->getTrait()));
+      Out << ',';
+      mangleType(ATTE->getQueriedType());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *ETE = dyn_cast<ExpressionTraitExpr>(E)) {
+      Out << "@e(exprtrait,";
+      mangleIdent(getTraitSpelling(ETE->getTrait()));
+      Out << ',';
+      mangleExpr(ETE->getQueriedExpression());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *PE = dyn_cast<PredefinedExpr>(E)) {
+      Out << "@e(predef,";
+      if (PE->getIdentKind() == PredefinedIdentKind::PrettyFunctionNoVirtual)
+        mangleIdent("__PRETTY_FUNCTION__");
+      else
+        mangleIdent(PE->getIdentKindName());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *SLE = dyn_cast<SourceLocExpr>(E)) {
+      Out << "@e(srcloc,";
+      mangleIdent(SLE->getBuiltinStr());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *OOE = dyn_cast<OffsetOfExpr>(E)) {
+      Out << "@e(offsetof,";
+      mangleType(OOE->getTypeSourceInfo()->getType());
+      for (unsigned I = 0, N = OOE->getNumComponents(); I < N; ++I) {
+        const OffsetOfNode &Comp = OOE->getComponent(I);
+        switch (Comp.getKind()) {
+        case OffsetOfNode::Field:
+          Out << '.';
+          mangleFieldRef(Comp.getField());
+          break;
+        case OffsetOfNode::Identifier:
+          Out << '.';
+          mangleIdent(Comp.getFieldName());
+          break;
+        case OffsetOfNode::Base: {
+          const CXXBaseSpecifier *BS = Comp.getBase();
+          if (const CXXRecordDecl *BaseRD =
+                  BS->getType()->getAsCXXRecordDecl()) {
+            Out << (BS->isVirtual() ? ".@vbase(" : ".@base(");
+            mangleTypePath(BaseRD);
+            Out << ')';
+          } else {
+            reportUnmangleable(OOE->getBeginLoc(),
+                               "dependent base in offsetof");
+          }
+          break;
+        }
+        case OffsetOfNode::Array: {
+          const Expr *IdxE = OOE->getIndexExpr(Comp.getArrayExprIndex());
+          Expr::EvalResult Res;
+          if (!IdxE->isValueDependent() &&
+              IdxE->EvaluateAsInt(Res, getASTContext()) && Res.Val.isInt() &&
+              Res.Val.getInt().isNonNegative()) {
+            Out << '[';
+            mangleAPIntUnsigned(Res.Val.getInt());
+            Out << ']';
+          } else {
+            reportUnmangleable(IdxE->getBeginLoc(),
+                               "dependent array index in offsetof");
+          }
+          break;
+        }
+        }
+      }
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *VAE = dyn_cast<VAArgExpr>(E)) {
+      Out << "@e(vaarg,";
+      if (const TypeSourceInfo *TSI = VAE->getWrittenTypeInfo())
+        mangleType(TSI->getType());
+      else
+        mangleType(VAE->getType());
+      Out << ',';
+      mangleExpr(VAE->getSubExpr());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *AE = dyn_cast<AtomicExpr>(E)) {
+      if (AE->isOpenCL() || AE->isHIP()) {
+        reportUnmangleable(AE->getBeginLoc(), "OpenCL/HIP atomic expression");
+        CurrentLoc = SavedLoc;
+        return;
+      }
+      Out << "@e(atomic,";
+      mangleIdent(AE->getOpAsString());
+      const Expr *const *SubExprs = AE->getSubExprs();
+      for (unsigned I = 0, N = AE->getNumSubExprs(); I < N; ++I) {
+        Out << ',';
+        mangleExpr(SubExprs[I]);
+      }
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *CVE = dyn_cast<ConvertVectorExpr>(E)) {
+      Out << "@e(vecconv,";
+      if (const TypeSourceInfo *TSI = CVE->getTypeSourceInfo())
+        mangleType(TSI->getType());
+      else
+        mangleType(CVE->getType());
+      Out << ',';
+      mangleExpr(CVE->getSrcExpr());
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
+    if (const auto *SVE = dyn_cast<ShuffleVectorExpr>(E)) {
+      if (SVE->getNumSubExprs() < 2) {
+        reportUnmangleable(SVE->getBeginLoc(),
+                           "malformed __builtin_shufflevector");
+        CurrentLoc = SavedLoc;
+        return;
+      }
+      Out << "@e(vecshuf,";
+      for (unsigned I = 0, N = SVE->getNumSubExprs(); I < N; ++I) {
+        if (I)
+          Out << ',';
+        mangleExpr(SVE->getExpr(I));
+      }
+      Out << ')';
+      CurrentLoc = SavedLoc;
+      return;
+    }
+
     reportUnmangleable(E->getBeginLoc(), E->getStmtClassName());
     CurrentLoc = SavedLoc;
   }
@@ -2614,6 +3141,13 @@ public:
           mangleDeclPath(D);
         else
           Out << "null";
+      } else if (const auto *TPOD =
+                     dyn_cast_or_null<TemplateParamObjectDecl>(D)) {
+        Out << "ref:@val(";
+        mangleType(TPOD->getType());
+        Out << ',';
+        mangleAPValue(TPOD->getValue(), TPOD->getType());
+        Out << ')';
       } else if (D) {
         Out << "ref:";
         mangleDeclPath(D);
@@ -2736,23 +3270,63 @@ public:
 
   /// Strips transparent sugar / deduced wrappers before checking or registering
   /// type substitutions so we never register a wrapper that emits no syntax.
-  QualType unwrapTransparentType(QualType T) const {
+  /// When `PreserveDeducedTypes` is true (original function template signatures
+  /// per §5.1), `AutoType` and `DeducedTemplateSpecializationType` placeholders
+  /// are NEVER desugared to their deduced types.
+  QualType unwrapTransparentType(QualType T, bool &ContainsDeduced) const {
+    ContainsDeduced = false;
     if (T.isNull())
       return T;
     ASTContext &Ctx = getASTContext();
+
+    if (PreserveDeducedTypes && T->getContainedDeducedType() != nullptr) {
+      ContainsDeduced = true;
+      while (true) {
+        SplitQualType Split = T.split();
+        const Type *Ty = Split.Ty;
+        if (isa<AutoType>(Ty) || isa<DeducedTemplateSpecializationType>(Ty))
+          break;
+        if (const auto *DT = dyn_cast<DecltypeType>(Ty)) {
+          if (!DT->isDependentType() && !DT->getUnderlyingType().isNull()) {
+            T = Ctx.getQualifiedType(DT->getUnderlyingType(), Split.Quals);
+            continue;
+          }
+          break;
+        }
+        if (const auto *TOT = dyn_cast<TypeOfType>(Ty)) {
+          T = Ctx.getQualifiedType(TOT->getUnmodifiedType(), Split.Quals);
+          continue;
+        }
+        if (const auto *PIT = dyn_cast<PackIndexingType>(Ty)) {
+          if (PIT->hasSelectedType()) {
+            T = Ctx.getQualifiedType(PIT->getSelectedType(), Split.Quals);
+            continue;
+          }
+          break;
+        }
+        QualType Desugared = T.getSingleStepDesugaredType(Ctx);
+        if (Desugared == T)
+          break;
+        T = Desugared;
+      }
+      return T;
+    }
+
     while (true) {
       T = Ctx.getCanonicalType(T);
       SplitQualType Split = T.split();
       const Type *Ty = Split.Ty;
 
       if (const auto *AT = dyn_cast<AutoType>(Ty)) {
-        if (AT->isDeduced() && !AT->getDeducedType().isNull()) {
+        if (!PreserveDeducedTypes && AT->isDeduced() &&
+            !AT->getDeducedType().isNull()) {
           T = Ctx.getQualifiedType(AT->getDeducedType(), Split.Quals);
           continue;
         }
       } else if (const auto *DTST =
                      dyn_cast<DeducedTemplateSpecializationType>(Ty)) {
-        if (DTST->isDeduced() && !DTST->getDeducedType().isNull()) {
+        if (!PreserveDeducedTypes && DTST->isDeduced() &&
+            !DTST->getDeducedType().isNull()) {
           T = Ctx.getQualifiedType(DTST->getDeducedType(), Split.Quals);
           continue;
         }
@@ -2781,10 +3355,12 @@ public:
       return;
     }
 
-    QualType Canon = unwrapTransparentType(T);
+    bool ContainsDeduced = false;
+    QualType Canon = unwrapTransparentType(T, ContainsDeduced);
     SplitQualType Split = Canon.split();
     Qualifiers Q = Split.Quals;
     const Type *Ty = Split.Ty;
+    QualType SubstKey = ContainsDeduced ? QualType() : Canon;
 
     // 1. CVR qualifiers one layer at a time in canonical order (`c:v:r:`).
     if (Q.getAddressSpace() != LangAS::Default) {
@@ -2793,7 +3369,7 @@ public:
     }
 
     if (Q.hasConst() || Q.hasVolatile() || Q.hasRestrict()) {
-      if (std::optional<unsigned> Id = findTypeSubst(Canon)) {
+      if (std::optional<unsigned> Id = findTypeSubst(SubstKey)) {
         emitBackref(*Id);
         return;
       }
@@ -2803,21 +3379,21 @@ public:
         Q.removeConst();
         Out << "c:";
         mangleType(Ctx.getQualifiedType(Ty, Q));
-        registerTypeSubst(Canon);
+        registerTypeSubst(SubstKey);
         return;
       }
       if (Q.hasVolatile()) {
         Q.removeVolatile();
         Out << "v:";
         mangleType(Ctx.getQualifiedType(Ty, Q));
-        registerTypeSubst(Canon);
+        registerTypeSubst(SubstKey);
         return;
       }
       if (Q.hasRestrict()) {
         Q.removeRestrict();
         Out << "r:";
         mangleType(Ctx.getQualifiedType(Ty, Q));
-        registerTypeSubst(Canon);
+        registerTypeSubst(SubstKey);
         return;
       }
     }
@@ -2828,8 +3404,53 @@ public:
       return;
     }
 
-    if (isa<AutoType>(Ty)) {
-      Out << "auto_t";
+    // `auto` / `decltype(auto)` (unconstrained primitives, unregistered) and
+    // constrained `@cauto(...)` / `@cdauto(...)` (registered compound types).
+    if (const auto *AT = dyn_cast<AutoType>(Ty)) {
+      if (AT->isGNUAutoType()) {
+        reportUnmangleable(CurrentLoc, "GNU __auto_type");
+        return;
+      }
+      if (!AT->isConstrained()) {
+        Out << (AT->isDecltypeAuto() ? "dauto_t" : "auto_t");
+        return;
+      }
+      ASTContext &Ctx = getASTContext();
+      QualType AutoKey = Ctx.getCanonicalType(Ctx.getAutoType(
+          DeducedKind::Undeduced, QualType(), AT->getKeyword(),
+          AT->getTypeConstraintConcept(), AT->getTypeConstraintArguments()));
+      if (std::optional<unsigned> Id = findTypeSubst(AutoKey)) {
+        emitBackref(*Id);
+        return;
+      }
+      Out << (AT->isDecltypeAuto() ? "@cdauto(" : "@cauto(");
+      mangleDeclPath(AT->getTypeConstraintConcept());
+      ArrayRef<TemplateArgument> TCArgs = AT->getTypeConstraintArguments();
+      if (!TCArgs.empty())
+        mangleTemplateArgs(TCArgs);
+      Out << ')';
+      registerTypeSubst(AutoKey);
+      return;
+    }
+
+    // C++17 CTAD placeholder type (`@ctad(<decl_path>)`).
+    if (const auto *DTST = dyn_cast<DeducedTemplateSpecializationType>(Ty)) {
+      ASTContext &Ctx = getASTContext();
+      QualType CtadKey =
+          Ctx.getCanonicalType(Ctx.getDeducedTemplateSpecializationType(
+              DeducedKind::Undeduced, QualType(), ElaboratedTypeKeyword::None,
+              DTST->getTemplateName()));
+      if (std::optional<unsigned> Id = findTypeSubst(CtadKey)) {
+        emitBackref(*Id);
+        return;
+      }
+      SmallVector<PathSegment, 8> Segs;
+      collectTemplateNameSegments(DTST->getTemplateName(), /*HasArgs=*/false,
+                                  {}, QualType(), Segs);
+      Out << "@ctad(";
+      manglePathSegments(Segs, /*RegisterFinal=*/false);
+      Out << ')';
+      registerTypeSubst(CtadKey);
       return;
     }
 
@@ -2851,7 +3472,7 @@ public:
 
     // 4. All other non-builtin compound types: check TypeSubsts before
     //    emitting, and register bottom-up upon completion.
-    if (std::optional<unsigned> Id = findTypeSubst(Canon)) {
+    if (std::optional<unsigned> Id = findTypeSubst(SubstKey)) {
       emitBackref(*Id);
       return;
     }
@@ -2860,20 +3481,32 @@ public:
     case Type::Pointer:
       Out << '*';
       mangleType(cast<PointerType>(Ty)->getPointeeType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
 
-    case Type::LValueReference:
-      Out << '&';
-      mangleType(cast<LValueReferenceType>(Ty)->getPointeeType());
-      registerTypeSubst(Canon);
+    case Type::LValueReference: {
+      const auto *LRT = cast<LValueReferenceType>(Ty);
+      if (ContainsDeduced) {
+        // Preserve `auto&&` vs `auto&` as written even if `auto` was deduced to
+        // an lvalue reference and collapsed into LValueReferenceType.
+        Out << (LRT->isSpelledAsLValue() ? "&" : "&&");
+        mangleType(LRT->getPointeeTypeAsWritten());
+      } else {
+        Out << '&';
+        mangleType(LRT->getPointeeType());
+      }
+      registerTypeSubst(SubstKey);
       return;
+    }
 
-    case Type::RValueReference:
+    case Type::RValueReference: {
+      const auto *RRT = cast<RValueReferenceType>(Ty);
       Out << "&&";
-      mangleType(cast<RValueReferenceType>(Ty)->getPointeeType());
-      registerTypeSubst(Canon);
+      mangleType(ContainsDeduced ? RRT->getPointeeTypeAsWritten()
+                                 : RRT->getPointeeType());
+      registerTypeSubst(SubstKey);
       return;
+    }
 
     case Type::ConstantArray:
     case Type::ArrayParameter: {
@@ -2882,20 +3515,20 @@ public:
       mangleAPIntUnsigned(CAT->getSize());
       Out << ']';
       mangleType(CAT->getElementType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
     case Type::IncompleteArray:
       Out << "[]";
       mangleType(cast<IncompleteArrayType>(Ty)->getElementType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
 
     case Type::VariableArray:
       Out << "[?]";
       mangleType(cast<VariableArrayType>(Ty)->getElementType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
 
     case Type::DependentSizedArray: {
@@ -2904,7 +3537,7 @@ public:
       mangleExpr(DSAT->getSizeExpr());
       Out << ']';
       mangleType(DSAT->getElementType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2923,7 +3556,7 @@ public:
       Out << ',';
       mangleType(MPT->getPointeeType());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2935,7 +3568,7 @@ public:
       mangleMethodQuals(FPT, /*IsExplicitObjectMethod=*/false);
       Out << "->";
       mangleType(FPT->getReturnType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2943,7 +3576,7 @@ public:
       const auto *FNPT = cast<FunctionNoProtoType>(Ty);
       Out << "f()->";
       mangleType(FNPT->getReturnType());
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2951,7 +3584,6 @@ public:
     case Type::TemplateSpecialization:
     case Type::DependentName:
     case Type::UnresolvedUsing:
-    case Type::DeducedTemplateSpecialization:
     case Type::UnaryTransform: {
       SmallVector<PathSegment, 8> Segs;
       collectTypeAsPathSegments(Canon, Segs);
@@ -2966,7 +3598,7 @@ public:
     case Type::TemplateTypeParm: {
       const auto *TTPT = cast<TemplateTypeParmType>(Ty);
       Out << "@tp(" << TTPT->getDepth() << ',' << TTPT->getIndex() << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2974,7 +3606,7 @@ public:
       const TemplateTypeParmDecl *TTP =
           cast<SubstTemplateTypeParmPackType>(Ty)->getReplacedParameter();
       Out << "@tp(" << TTP->getDepth() << ',' << TTP->getIndex() << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2983,7 +3615,7 @@ public:
       Out << "@decltype(";
       mangleExpr(DT->getUnderlyingExpr());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -2992,7 +3624,7 @@ public:
       Out << "@decltype(";
       mangleExpr(TOE->getUnderlyingExpr());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -3000,8 +3632,19 @@ public:
       Out << "@pexp(";
       mangleType(cast<PackExpansionType>(Ty)->getPattern());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
+
+    case Type::PackIndexing: {
+      const auto *PIT = cast<PackIndexingType>(Ty);
+      Out << "@packidx(";
+      mangleType(PIT->getPattern());
+      Out << ',';
+      mangleExpr(PIT->getIndexExpr());
+      Out << ')';
+      registerTypeSubst(SubstKey);
+      return;
+    }
 
     case Type::Vector:
     case Type::ExtVector: {
@@ -3009,7 +3652,7 @@ public:
       Out << "@vec(" << VT->getNumElements() << ',';
       mangleType(VT->getElementType());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -3017,7 +3660,7 @@ public:
       const auto *BIT = cast<BitIntType>(Ty);
       Out << "@bitint(" << (BIT->isUnsigned() ? 'u' : 's') << ','
           << BIT->getNumBits() << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
     }
 
@@ -3025,14 +3668,14 @@ public:
       Out << "@atomic(";
       mangleType(cast<AtomicType>(Ty)->getValueType());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
 
     case Type::Complex:
       Out << "@complex(";
       mangleType(cast<ComplexType>(Ty)->getElementType());
       Out << ')';
-      registerTypeSubst(Canon);
+      registerTypeSubst(SubstKey);
       return;
 
     // Non-Nocturne / non-C++23 extension types -> hard diagnostic.
@@ -3077,17 +3720,15 @@ public:
       reportUnmangleable(CurrentLoc, "overflow behavior extension type");
       return;
 
-    case Type::PackIndexing:
-      reportUnmangleable(CurrentLoc, "dependent pack indexing type");
-      return;
-
     case Type::SubstBuiltinTemplatePack:
       reportUnmangleable(CurrentLoc, "substituted builtin template pack type");
       return;
 
-    // Builtin / Auto / Record / Enum / sugar handled above.
+    // Builtin / Auto / DeducedTemplateSpecialization / Record / Enum / sugar
+    // handled above.
     case Type::Builtin:
     case Type::Auto:
+    case Type::DeducedTemplateSpecialization:
     case Type::Record:
     case Type::Enum:
     case Type::TypeOf:
@@ -3197,6 +3838,15 @@ void NocturneMangleContextImpl::mangleCXXName(GlobalDecl GD, raw_ostream &Out) {
   if (!shouldMangleCXXName(ND)) {
     assert(ND->getIdentifier() && "Unmangled decl must have an identifier");
     Out << ND->getIdentifier()->getName();
+    return;
+  }
+
+  if (const auto *TPOD = dyn_cast<TemplateParamObjectDecl>(ND)) {
+    NocturneNameMangler Mangler(*this, Out);
+    Out << "N!tpo:";
+    Mangler.mangleType(TPOD->getType());
+    Out << ',';
+    Mangler.mangleAPValue(TPOD->getValue(), TPOD->getType());
     return;
   }
 

@@ -452,6 +452,11 @@ class NocturneCXXABI final : public CGCXXABI {
   llvm::Constant *buildMemberFunctionPointer(const CXXMethodDecl *MD,
                                              CharUnits ThisAdjustment);
 
+  QualType getSubVTablesParamType() const {
+    // docs/nocturne-cxx-abi.md §1.2: const int64_t *sub_vtables
+    return getContext().getPointerType(getContext().LongTy.withConst());
+  }
+
   llvm::Value *getSubVTablesParameter(CodeGenFunction &CGF, GlobalDecl GD,
                                       bool ForVirtualBase, bool Delegating);
 
@@ -1519,7 +1524,7 @@ llvm::Value *NocturneCXXABI::emitDynamicCastCall(CodeGenFunction &CGF,
 
 bool NocturneCXXABI::NeedsVTTParameter(GlobalDecl GD) {
   // Only constructors of classes with virtual bases take the hidden
-  // `const int64_t *const *sub_vtables` parameter.
+  // `const int64_t *sub_vtables` parameter.
   const auto *CD = dyn_cast<CXXConstructorDecl>(GD.getDecl());
   return CD && CD->getParent()->getNumVBases() > 0;
 }
@@ -1548,8 +1553,7 @@ NocturneCXXABI::buildStructorSignature(GlobalDecl GD,
   // Insert the hidden parameter immediately after 'this' (index 1).
   if (NeedsVTTParameter(GD)) {
     ArgTys.insert(ArgTys.begin() + 1,
-                  getContext().getCanonicalParamType(
-                      getContext().getPointerType(getContext().VoidPtrTy)));
+                  getContext().getCanonicalParamType(getSubVTablesParamType()));
     return AddedStructorArgCounts::prefix(1);
   }
   if (const auto *DD = dyn_cast<CXXDestructorDecl>(GD.getDecl())) {
@@ -1569,7 +1573,7 @@ void NocturneCXXABI::addImplicitStructorParams(CodeGenFunction &CGF,
   const auto *MD = cast<CXXMethodDecl>(CGF.CurGD.getDecl());
 
   if (NeedsVTTParameter(CGF.CurGD)) {
-    QualType SubVTTy = getContext().getPointerType(getContext().VoidPtrTy);
+    QualType SubVTTy = getSubVTablesParamType();
     auto *SubVTDecl = ImplicitParamDecl::Create(
         getContext(), nullptr, MD->getLocation(),
         &getContext().Idents.get("sub_vtables"), SubVTTy,
@@ -1619,7 +1623,9 @@ llvm::Value *NocturneCXXABI::getSubVTablesParameter(CodeGenFunction &CGF,
   if (GD.getCtorType() == Ctor_Complete)
     return llvm::ConstantPointerNull::get(CGM.GlobalsInt8PtrTy);
 
-  // Base subobject construction (Ctor_Base): pass pointer to sub-table entry.
+  // Base subobject construction (Ctor_Base): pass pointer to sub-table slice
+  // (&subvt[SubVTTIndex]). Because each entry is self-relative to its own
+  // slot address, sub-slices require zero adjustment.
   const CXXRecordDecl *RD =
       cast<CXXMethodDecl>(CGF.CurGD.getDecl())->getParent();
   const CXXRecordDecl *Base = cast<CXXMethodDecl>(GD.getDecl())->getParent();
@@ -1643,7 +1649,7 @@ llvm::Value *NocturneCXXABI::getSubVTablesParameter(CodeGenFunction &CGF,
       if (SubVTTIndex == 0)
         return CurSubVTables;
       return CGF.Builder.CreateConstInBoundsGEP1_64(
-          CGM.GlobalsInt8PtrTy, CurSubVTables, SubVTTIndex, "subvt");
+          CGM.Int64Ty, CurSubVTables, SubVTTIndex, "subvt");
     }
     // If RD is being constructed as a complete object (CurSubVTables == nullptr),
     // select RD's own sub_vtables array; otherwise index CurSubVTables.
@@ -1653,8 +1659,7 @@ llvm::Value *NocturneCXXABI::getSubVTablesParameter(CodeGenFunction &CGF,
         SubVTTIndex == 0
             ? CurSubVTables
             : CGF.Builder.CreateConstGEP1_64(
-                  CGM.GlobalsInt8PtrTy, CurSubVTables, SubVTTIndex,
-                  "subvt.nested");
+                  CGM.Int64Ty, CurSubVTables, SubVTTIndex, "subvt.nested");
     return CGF.Builder.CreateSelect(IsComplete, CompleteSubVTT, NestedSubVTT,
                                     "subvt");
   }
@@ -1670,8 +1675,7 @@ CGCXXABI::AddedStructorArgs NocturneCXXABI::getImplicitConstructorArgs(
                              Delegating);
   if (!SubVTables)
     return AddedStructorArgs();
-  return AddedStructorArgs::prefix(
-      {{SubVTables, getContext().getPointerType(getContext().VoidPtrTy)}});
+  return AddedStructorArgs::prefix({{SubVTables, getSubVTablesParamType()}});
 }
 
 llvm::Value *NocturneCXXABI::getCXXDestructorImplicitParam(
@@ -1866,11 +1870,15 @@ llvm::Value *NocturneCXXABI::getVTableAddressPointInStructor(
                          : CGM.getVTables().getSecondaryVirtualPointerIndex(
                                VTableClass, Base);
 
+    // docs/nocturne-cxx-abi.md §1.2, §3.2:
+    //   sub_vtables is `const int64_t *`, where each entry is a 64-bit
+    //   self-relative offset: target_vptr = (&sub_vtables[i]) + sub_vtables[i].
     if (VTableClass->isAbstract()) {
       llvm::Value *Slot = CGF.Builder.CreateConstInBoundsGEP1_64(
-          CGM.GlobalsInt8PtrTy, SubVTables, Index, "subvt.slot");
-      return CGF.Builder.CreateAlignedLoad(CGM.GlobalsInt8PtrTy, Slot,
-                                           CGF.getPointerAlign(), "vtable");
+          CGM.Int64Ty, SubVTables, Index, "subvt.slot");
+      llvm::Value *Rel = CGF.Builder.CreateAlignedLoad(
+          CGM.Int64Ty, Slot, llvm::Align(8), "subvt.rel");
+      return CGF.Builder.CreateGEP(CGM.Int8Ty, Slot, Rel, "vtable.sub");
     }
 
     // Complete object construction passes sub_vtables == nullptr; base
@@ -1884,9 +1892,11 @@ llvm::Value *NocturneCXXABI::getVTableAddressPointInStructor(
 
     CGF.EmitBlock(LoadSubVTBB);
     llvm::Value *Slot = CGF.Builder.CreateConstInBoundsGEP1_64(
-        CGM.GlobalsInt8PtrTy, SubVTables, Index, "subvt.slot");
-    llvm::Value *SubVT = CGF.Builder.CreateAlignedLoad(
-        CGM.GlobalsInt8PtrTy, Slot, CGF.getPointerAlign(), "vtable.sub");
+        CGM.Int64Ty, SubVTables, Index, "subvt.slot");
+    llvm::Value *Rel = CGF.Builder.CreateAlignedLoad(
+        CGM.Int64Ty, Slot, llvm::Align(8), "subvt.rel");
+    llvm::Value *SubVT =
+        CGF.Builder.CreateGEP(CGM.Int8Ty, Slot, Rel, "vtable.sub");
     CGF.EmitBranch(DoneBB);
 
     CGF.EmitBlock(DoneBB);

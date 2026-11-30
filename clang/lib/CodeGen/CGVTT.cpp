@@ -15,6 +15,7 @@
 #include "clang/AST/Mangle.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/VTTBuilder.h"
+#include "clang/CodeGen/ConstantInitBuilder.h"
 using namespace clang;
 using namespace CodeGen;
 
@@ -43,8 +44,7 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
                                   llvm::GlobalVariable::LinkageTypes Linkage,
                                   const CXXRecordDecl *RD) {
   VTTBuilder Builder(CGM.getContext(), RD, /*GenerateDefinition=*/true);
-  llvm::ArrayType *ArrayType = llvm::ArrayType::get(
-      CGM.GlobalsInt8PtrTy, Builder.getVTTComponents().size());
+  bool IsNocturne = CGM.getTarget().getCXXABI().isNocturne();
 
   SmallVector<llvm::GlobalVariable *, 8> VTables;
   SmallVector<VTableAddressPointsMapTy, 8> VTableAddressPoints;
@@ -64,9 +64,8 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
     if (VTTVT.getBase() == RD) {
       // Just get the address point for the regular vtable.
       AddressPoint =
-          (CGM.getTarget().getCXXABI().isNocturne()
-               ? getNocturneVTableContext().getVTableLayout(RD)
-               : getItaniumVTableContext().getVTableLayout(RD))
+          (IsNocturne ? getNocturneVTableContext().getVTableLayout(RD)
+                      : getItaniumVTableContext().getVTableLayout(RD))
               .getAddressPoint(i->VTableBase);
     } else {
       const auto &APMap = VTableAddressPoints[i->VTableIndex];
@@ -98,17 +97,32 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
      llvm::Constant *Init = llvm::ConstantExpr::getGetElementPtr(
          VTable->getValueType(), VTable, Idxs, /*InBounds=*/true, InRange);
 
-     if (const auto &Schema =
-             CGM.getCodeGenOpts().PointerAuth.CXXVTTVTablePointers)
-       Init = CGM.getConstantSignedPointer(Init, Schema, nullptr, GlobalDecl(),
-                                           QualType());
+     if (!IsNocturne) {
+       if (const auto &Schema =
+               CGM.getCodeGenOpts().PointerAuth.CXXVTTVTablePointers)
+         Init = CGM.getConstantSignedPointer(Init, Schema, nullptr, GlobalDecl(),
+                                             QualType());
+     }
 
      VTTComponents.push_back(Init);
   }
 
-  llvm::Constant *Init = llvm::ConstantArray::get(ArrayType, VTTComponents);
-
-  VTT->setInitializer(Init);
+  if (IsNocturne) {
+    // docs/nocturne-cxx-abi.md §1.2, §3.2:
+    //   N!subvt:<Class> is a CONSTANT array of 64-bit self-relative offsets
+    //   (subvt[i] = target_vptr - &subvt[i], NOS_RELOC_RELATIVE64), requiring
+    //   zero load-time base relocations.
+    ConstantInitBuilder BuilderInit(CGM);
+    auto Array = BuilderInit.beginArray(CGM.Int64Ty);
+    for (llvm::Constant *TargetVPtr : VTTComponents)
+      Array.addRelativeOffset(CGM.Int64Ty, TargetVPtr);
+    Array.finishAndSetAsInitializer(VTT);
+  } else {
+    llvm::ArrayType *ArrayType = llvm::ArrayType::get(
+        CGM.GlobalsInt8PtrTy, Builder.getVTTComponents().size());
+    llvm::Constant *Init = llvm::ConstantArray::get(ArrayType, VTTComponents);
+    VTT->setInitializer(Init);
+  }
 
   // Set the correct linkage.
   VTT->setLinkage(Linkage);
@@ -120,7 +134,7 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
   // Set it again, now that we have a definition, as the implicit visibility can
   // apply differently to definitions.
   CGM.setGVProperties(VTT, RD);
-  if (CGM.getTarget().getCXXABI().isNocturne()) {
+  if (IsNocturne) {
     VTT->setConstant(true);
     VTT->setDSOLocal(true);
   }
@@ -129,9 +143,11 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
 llvm::GlobalVariable *CodeGenVTables::GetAddrOfVTT(const CXXRecordDecl *RD) {
   assert(RD->getNumVBases() && "Only classes with virtual bases need a VTT");
 
+  bool IsNocturne = CGM.getTarget().getCXXABI().isNocturne();
+
   SmallString<256> OutName;
   llvm::raw_svector_ostream Out(OutName);
-  if (CGM.getTarget().getCXXABI().isNocturne())
+  if (IsNocturne)
     cast<NocturneMangleContext>(CGM.getCXXABI().getMangleContext())
         .mangleCXXSubVTableArray(RD, Out);
   else
@@ -144,8 +160,12 @@ llvm::GlobalVariable *CodeGenVTables::GetAddrOfVTT(const CXXRecordDecl *RD) {
   VTTBuilder Builder(CGM.getContext(), RD, /*GenerateDefinition=*/false);
 
   llvm::ArrayType *ArrayType = llvm::ArrayType::get(
-      CGM.GlobalsInt8PtrTy, Builder.getVTTComponents().size());
-  llvm::Align Align = CGM.getDataLayout().getABITypeAlign(CGM.GlobalsInt8PtrTy);
+      IsNocturne ? static_cast<llvm::Type *>(CGM.Int64Ty)
+                 : static_cast<llvm::Type *>(CGM.GlobalsInt8PtrTy),
+      Builder.getVTTComponents().size());
+  llvm::Align Align =
+      IsNocturne ? llvm::Align(8)
+                 : CGM.getDataLayout().getABITypeAlign(CGM.GlobalsInt8PtrTy);
 
   llvm::GlobalVariable *GV = CGM.CreateOrReplaceCXXRuntimeVariable(
       Name, ArrayType, llvm::GlobalValue::ExternalLinkage, Align);
