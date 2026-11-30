@@ -27,6 +27,10 @@ Error getNOSRelocationValueString(const object::NOSObjectFileBase *Obj,
                                   const object::RelocationRef &RelRef,
                                   llvm::SmallVectorImpl<char> &Result);
 
+/// 巻き戻しの記録と言語の表（--unwind-info）。イメージはヘッダーの unwind
+/// の並びを、オブジェクトは UNWIND のセクションを読む。
+void printNOSUnwindInfo(const object::NOSObjectFileBase *Obj);
+
 } // namespace objdump
 } // namespace llvm
 

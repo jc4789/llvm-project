@@ -3371,6 +3371,8 @@ static void printUnwindInfo(const ObjectFile *O) {
 
   if (const COFFObjectFile *Coff = dyn_cast<COFFObjectFile>(O))
     printCOFFUnwindInfo(Coff);
+  else if (const auto *NOS = dyn_cast<NOSObjectFileBase>(O))
+    printNOSUnwindInfo(NOS);
   else if (const MachOObjectFile *MachO = dyn_cast<MachOObjectFile>(O))
     printMachOUnwindInfo(MachO);
   else
