@@ -9,7 +9,8 @@
 //
 // 出力に置く塊（Chunk）と、オブジェクトのセクション（Section）。Section は
 // 入力のセクションで、そのまま出力の塊にもなる。リンカーが作る塊（スロット、
-// サンク、ディスクリプター、まとめた MERGE、アンワインド）は Synthetic.h。
+// サンク、ディスクリプター、まとめた MERGE）は Synthetic.h、巻き戻しの記録の
+// 並びは Unwind.h。
 //
 //===----------------------------------------------------------------------===//
 
@@ -26,7 +27,6 @@ namespace lld::nos {
 
 class Chunk;
 class MergedChunk;
-struct UnwindSection;
 
 // 出力の塊を書く時の状態：ベースリロケーションの場所（ベースからのアドレス）
 // を集める。塊ごとに一つ持ち、別のスレッドで書いてよい。
@@ -44,7 +44,6 @@ public:
     Thunks,
     Descriptors,
     Unwind,
-    UnwindIndex,
   };
 
   explicit Chunk(Kind k) : chunkKind(k) {}
@@ -110,10 +109,6 @@ public:
   NamedArray *array = nullptr;
   // MERGE でまとめた（中身はその塊に置く）。
   MergedChunk *merged = nullptr;
-  // UNWIND の CIE と FDE の記録。
-  UnwindSection *unwind = nullptr;
-  // このセクションを関数とする FDE（UnwindSection の記録の番号）。
-  llvm::SmallVector<std::pair<UnwindSection *, uint32_t>, 0> fdes;
   // TLS のセクションの、TLS ブロックの中の位置（Layout が書く）。
   uint64_t tlsOffset = 0;
 };

@@ -828,10 +828,8 @@ void ImageWriter::writeHeader() {
     h.tls = layout.tls;
     h.tls_bytes = layout.tlsBytes;
     h.tls_align = layout.tlsAlign;
-    if (ctx.unwind) {
+    if (ctx.unwind)
       h.unwind = {ctx.unwind->address, ctx.unwind->size};
-      h.unwind_index = {ctx.unwindIndex->address, ctx.unwindIndex->size};
-    }
   }
   std::memcpy(slice(), &h, sizeof h);
   std::memcpy(slice() + featuresAt, features.data(), 2 * features.size());

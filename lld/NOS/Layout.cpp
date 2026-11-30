@@ -178,10 +178,8 @@ void Layouter::collectInitFini(std::vector<Section *> &list) {
 
 void Layouter::collectSynthetic() {
   llvm::append_range(lists[Constant], ctx.merged);
-  if (ctx.unwind) {
+  if (ctx.unwind)
     lists[Constant].push_back(ctx.unwind);
-    lists[Constant].push_back(ctx.unwindIndex);
-  }
   if (ctx.thunks && !ctx.thunks->symbols.empty())
     lists[Code].push_back(ctx.thunks);
   if (ctx.slots && !ctx.slots->symbols.empty())

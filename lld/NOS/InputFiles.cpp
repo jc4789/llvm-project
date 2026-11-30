@@ -473,6 +473,7 @@ static unsigned relocationWidth(uint32_t kind) {
   case NOS_X86_64_PC64:
   case NOS_X86_64_TLS_OFFSET64:
   case NOS_X86_64_SECTION64:
+  case NOS_X86_64_IMAGE64:
     return 8;
   case NOS_X86_64_ABS32:
   case NOS_X86_64_ABS32S:
@@ -641,8 +642,7 @@ bool ObjectFile::load(Ctx &ctx) {
   for (Section *sec : sections) {
     for (const Reloc &r : sec->relocs)
       usesDescriptors |= r.kind == NOS_X86_64_TLS_DESCRIPTOR32;
-    if (sec->role == NOS_ROLE_UNWIND && !sec->discarded &&
-        !(sec->unwind = parseUnwind(*sec)))
+    if (sec->role == NOS_ROLE_UNWIND && !sec->discarded && !checkUnwind(*sec))
       return false;
     if (!sec->discarded && isCIdentifier(sec->name) &&
         (sec->role == NOS_ROLE_CODE || sec->role == NOS_ROLE_CONSTANT ||

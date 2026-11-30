@@ -10,7 +10,6 @@
 #include "MarkLive.h"
 #include "InputFiles.h"
 #include "Symbols.h"
-#include "Unwind.h"
 
 namespace lld::nos {
 
@@ -24,7 +23,6 @@ private:
   void mark(Section *sec);
   void markSymbol(const Symbol *s);
   void markReloc(const Reloc &r);
-  void markFde(UnwindSection &u, uint32_t index);
   void process(Section *sec);
 
   Ctx &ctx;
@@ -32,11 +30,11 @@ private:
 };
 } // namespace
 
-// UNWIND は FDE ごとに、DEBUG、BLOB、STACK_SIZES は最後に（親が残る時だけ）
-// 決める。フレームの記録のリロケーションは関数を残さない。
+// DEBUG、BLOB、STACK_SIZES は最後に（親が残る時だけ）決める。巻き戻しの
+// 記録（UNWIND）と言語の表は関数のセクションの子なので、関数が残る時に
+// 残り、記録のリロケーションは関数を残さない。
 static bool markable(const Section &sec) {
   switch (sec.role) {
-  case NOS_ROLE_UNWIND:
   case NOS_ROLE_DEBUG:
   case NOS_ROLE_BLOB:
   case NOS_ROLE_STACK_SIZES:
@@ -84,31 +82,11 @@ void Marker::markReloc(const Reloc &r) {
     markSymbol(ctx.tlsResolver);
 }
 
-// 関数が残った FDE：LSDA と、CIE の personality を残す。
-void Marker::markFde(UnwindSection &u, uint32_t index) {
-  UnwindRecord &fde = u.records[index];
-  if (fde.live)
-    return;
-  fde.live = true;
-  const Section &sec = *u.section;
-  for (uint32_t i = fde.relocFirst; i < fde.relocFirst + fde.relocCount; i++)
-    if (i != fde.pcBegin)
-      markReloc(sec.relocs[i]);
-  UnwindRecord &cie = u.records[fde.cie];
-  if (cie.live)
-    return;
-  cie.live = true;
-  for (uint32_t i = cie.relocFirst; i < cie.relocFirst + cie.relocCount; i++)
-    markReloc(sec.relocs[i]);
-}
-
 void Marker::process(Section *sec) {
   for (Section *child : sec->children)
     mark(child);
   for (const Reloc &r : sec->relocs)
     markReloc(r);
-  for (auto &[u, index] : sec->fdes)
-    markFde(*u, index);
 }
 
 void Marker::run() {

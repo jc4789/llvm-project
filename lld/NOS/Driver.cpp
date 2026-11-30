@@ -8,8 +8,8 @@
 //===----------------------------------------------------------------------===//
 //
 // nos-link の入口。引数を読み、入力を読み、段を順に呼ぶ：
-//   読み込み → リンカーの定義 → 入力のイメージで結ぶ → FDE を関数に結ぶ →
-//   不要セクションの削除 → 宣言 → アンワインドの表 → リロケーションの走査 →
+//   読み込み → リンカーの定義 → 入力のイメージで結ぶ →
+//   不要セクションの削除 → 宣言 → 巻き戻しの記録の並び → リロケーションの走査 →
 //   MERGE → 配置 → 書く
 // 部分リンクは、読み込みの後に全部を残して書く。
 //
@@ -463,8 +463,6 @@ void LinkerDriver::defineLinkerSymbols() {
 void LinkerDriver::linkImage() {
   defineLinkerSymbols();
   resolveImages(ctx);
-  if (ctx.runsInProcess())
-    attachFdes(ctx);
   markLive(ctx);
   Declarations decl = collectDeclarations(ctx);
   // エントリーポイントを持つライブラリーは、プロセスのランタイムだけ。

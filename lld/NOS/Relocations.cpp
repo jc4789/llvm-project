@@ -78,6 +78,8 @@ static const char *kindName(uint32_t kind) {
     return "SECTION64";
   case NOS_X86_64_SLOT32_BRANCH:
     return "SLOT32_BRANCH";
+  case NOS_X86_64_IMAGE64:
+    return "IMAGE64";
   }
   return "?";
 }
@@ -343,6 +345,13 @@ void Scanner::scan(Section &sec, const Reloc &r) {
   case NOS_X86_64_SECTION32:
   case NOS_X86_64_SECTION64:
     return bad("DWARF の部分の間の参照だけに使える");
+  case NOS_X86_64_IMAGE64:
+    // ベースからのオフセットはリンクの時に決まり、ベースリロケーションに
+    // ならない（CONSTANT のまま置ける）。
+    if (t != Target::Image)
+      bad("イメージのベースからのオフセットで指せるのは、イメージの中の"
+          "シンボルだけ（インポート、絶対シンボル、TLS は指せない）");
+    return;
   }
 }
 
@@ -401,31 +410,14 @@ void Scanner::dataImport(Section &sec, const Reloc &r) {
   ctx.dataImports.push_back({&sec, r.offset, r.addend, r.sym});
 }
 
-// アンワインドの表の記録の中のリロケーション：表は CONSTANT なので、イメージの
-// 中を PC 相対で指すものだけ。関数と LSDA は直に、CIE の personality は間接の
-// 符号（DW_EH_PE_indirect）でスロットを指す（SLOT32。スロットは RELOCATED に
-// あり、中身にはマップする側がベースを足す）。
+// 巻き戻しの記録の中のリロケーション（checkUnwind が IMAGE64 だけと
+// 確かめた）：記録の並びは CONSTANT に置く。
 void Scanner::scanUnwind() {
   if (!ctx.unwind)
     return;
-  for (const UnwindChunk::Placed &p : ctx.unwind->placed) {
-    const UnwindRecord &rec = p.u->records[p.record];
-    Section &sec = *p.u->section;
-    for (uint32_t i = rec.relocFirst; i < rec.relocFirst + rec.relocCount;
-         i++) {
-      const Reloc &r = sec.relocs[i];
-      if (r.kind == NOS_X86_64_SLOT32) {
-        scan(sec, r);
-        continue;
-      }
-      if ((r.kind != NOS_X86_64_PC32 && r.kind != NOS_X86_64_PC64) ||
-          classify(ctx, *r.sym) != Target::Image)
-        relocError(sec, r,
-                   "アンワインドの表は CONSTANT に置くので、イメージの中を PC "
-                   "相対で指すリロケーション（スロットを指す SLOT32 を含む）"
-                   "だけを持てる");
-    }
-  }
+  for (Section *sec : ctx.unwind->sections)
+    for (const Reloc &r : sec->relocs)
+      scan(*sec, r);
 }
 
 void Scanner::reportUndefined() {
@@ -608,6 +600,9 @@ void Applier::run() const {
     return signed32(int64_t(tlsOffset(s)) + r.addend);
   case NOS_X86_64_TLS_OFFSET64:
     write64le(loc, tlsOffset(s) + r.addend);
+    return;
+  case NOS_X86_64_IMAGE64:
+    write64le(loc, targetAddress(s, r.addend));
     return;
   case NOS_X86_64_SECTION32:
   case NOS_X86_64_SECTION64:

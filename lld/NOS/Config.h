@@ -44,7 +44,6 @@ class ThunksChunk;
 class DescriptorsChunk;
 class MergedChunk;
 class UnwindChunk;
-class UnwindIndexChunk;
 struct NamedArray;
 
 // 出力の種類（--kind）。
@@ -132,9 +131,8 @@ struct Ctx {
   bool tlsTemplateRelocated = false;
   // Synthetic（mergeSections）：まとめた MERGE のセクション。
   std::vector<MergedChunk *> merged;
-  // Unwind（buildUnwind）：アンワインドの表と索引。
+  // Unwind（buildUnwind）：巻き戻しの記録の並び。
   UnwindChunk *unwind = nullptr;
-  UnwindIndexChunk *unwindIndex = nullptr;
   // Layout：TLS ブロックの大きさを tls_align に丸めた値。プログラムの TLS
   // ブロックはスレッドポインターのすぐ下にあるので、S - TP は
   // （S の TLS ブロック内のオフセット）- tlsSpan。
