@@ -12,6 +12,7 @@
 
 #include "CodeGenModule.h"
 #include "CGCXXABI.h"
+#include "clang/AST/Mangle.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/VTTBuilder.h"
 using namespace clang;
@@ -68,8 +69,13 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
                : getItaniumVTableContext().getVTableLayout(RD))
               .getAddressPoint(i->VTableBase);
     } else {
-      AddressPoint = VTableAddressPoints[i->VTableIndex].lookup(i->VTableBase);
-      assert(AddressPoint.AddressPointIndex != 0 &&
+      const auto &APMap = VTableAddressPoints[i->VTableIndex];
+      auto It = APMap.find(i->VTableBase);
+      assert(It != APMap.end() &&
+             "Did not find ctor vtable address point!");
+      AddressPoint = It->second;
+      assert((CGM.getTarget().getCXXABI().isNocturne() ||
+              AddressPoint.AddressPointIndex != 0) &&
              "Did not find ctor vtable address point!");
     }
 
@@ -115,6 +121,10 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
   // Set it again, now that we have a definition, as the implicit visibility can
   // apply differently to definitions.
   CGM.setGVProperties(VTT, RD);
+  if (CGM.getTarget().getCXXABI().isNocturne()) {
+    VTT->setConstant(true);
+    VTT->setDSOLocal(true);
+  }
 }
 
 llvm::GlobalVariable *CodeGenVTables::GetAddrOfVTT(const CXXRecordDecl *RD) {
@@ -122,7 +132,11 @@ llvm::GlobalVariable *CodeGenVTables::GetAddrOfVTT(const CXXRecordDecl *RD) {
 
   SmallString<256> OutName;
   llvm::raw_svector_ostream Out(OutName);
-  CGM.getCXXABI().getMangleContext().mangleCXXVTT(RD, Out);
+  if (CGM.getTarget().getCXXABI().isNocturne())
+    cast<NocturneMangleContext>(CGM.getCXXABI().getMangleContext())
+        .mangleCXXSubVTableArray(RD, Out);
+  else
+    CGM.getCXXABI().getMangleContext().mangleCXXVTT(RD, Out);
   StringRef Name = OutName.str();
 
   // This will also defer the definition of the VTT.

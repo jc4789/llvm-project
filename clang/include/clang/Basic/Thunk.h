@@ -49,6 +49,13 @@ struct ReturnAdjustment {
       uint32_t VBIndex;
     } Microsoft;
 
+    // Nocturne C++ ABI (docs/nocturne-cxx-abi.md §3)
+    struct {
+      /// 1-based index into n_cxx_vtable::vbases[] (0 means no virtual
+      /// adjustment; index - 1 is the 0-based slot in vbases[]).
+      uint64_t VBaseIndex;
+    } Nocturne;
+
     VirtualAdjustment() { memset(this, 0, sizeof(*this)); }
 
     bool Equals(const VirtualAdjustment &Other) const {
@@ -115,6 +122,13 @@ struct ThisAdjustment {
       /// The offset (in bytes) of the vbase offset in the vbtable.
       int32_t VBOffsetOffset;
     } Microsoft;
+
+    // Nocturne C++ ABI (docs/nocturne-cxx-abi.md §3)
+    struct {
+      /// 1-based index into n_cxx_vtable::vcalls[] (0 means no virtual
+      /// adjustment; index - 1 is the 0-based slot in vcalls[]).
+      uint64_t VCallIndex;
+    } Nocturne;
 
     VirtualAdjustment() { memset(this, 0, sizeof(*this)); }
 

@@ -35,7 +35,7 @@ static llvm::FunctionCallee getFreeExceptionFn(CodeGenModule &CGM) {
     llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
 
   if (CGM.getTarget().getCXXABI().isNocturne())
-    return CGM.CreateRuntimeFunction(FTy, "n_cxx_free_exception");
+    return CGM.CreateRuntimeFunction(FTy, "n_exc_discard");
 
   // void __cxa_free_exception(void *thrown_exception);
   return CGM.CreateRuntimeFunction(FTy, "__cxa_free_exception");
@@ -76,7 +76,7 @@ llvm::FunctionCallee CodeGenModule::getTerminateFn() {
   // In C++, use std::terminate().
   if (getLangOpts().CPlusPlus &&
       getTarget().getCXXABI().isNocturne()) {
-    name = "n_cxx_terminate";
+    name = "n_cxx_panic_terminate";
   } else if (getLangOpts().CPlusPlus &&
              getTarget().getCXXABI().isItaniumFamily()) {
     name = "_ZSt9terminatev";
@@ -137,7 +137,7 @@ const EHPersonality EHPersonality::XL_CPlusPlus = {"__xlcxx_personality_v1",
                                                    nullptr};
 const EHPersonality EHPersonality::ZOS_CPlusPlus = {"__zos_cxx_personality_v2",
                                                     nullptr};
-const EHPersonality EHPersonality::Nocturne = {"n_cxx_unwind_match", nullptr};
+const EHPersonality EHPersonality::Nocturne = {"n_exc_match", nullptr};
 
 /// 着地の選んだ項の番号（landingpad の二つ目の値、llvm.eh.typeid.for の結果）
 /// の型。Nocturne では 64 bit（§0：rdx）。
@@ -604,7 +604,9 @@ static void emitFilterDispatchBlock(CodeGenFunction &CGF,
   }
 
   if (CGF.CGM.getTarget().getCXXABI().isNocturne()) {
-    CGF.EmitNounwindRuntimeCall(getUnexpectedFn(CGF.CGM))->setDoesNotReturn();
+    CGF.CGM.getCXXABI()
+        .emitTerminateForUnexpectedException(CGF, nullptr)
+        ->setDoesNotReturn();
     CGF.Builder.CreateUnreachable();
     return;
   }

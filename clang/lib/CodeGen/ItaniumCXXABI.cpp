@@ -2961,11 +2961,7 @@ static void emitGlobalDtorWithCXAAtExit(CodeGenFunction &CGF,
          "__cxa_atexit is disabled");
   const llvm::Triple &T = CGF.getTarget().getTriple();
   const char *Name;
-  if (T.isOSNocturne()) {
-    // docs/nos.md §3.7: Nocturne registers static and thread-local finalizers
-    // directly with core.NLIB using the image header address (HEADER64).
-    Name = TLS ? "n_thread_atexit" : "n_image_atexit";
-  } else if (TLS) {
+  if (TLS) {
     Name = T.isOSDarwin() ? "_tlv_atexit" : "__cxa_thread_atexit";
   } else {
     Name = "__cxa_atexit";
@@ -2981,20 +2977,11 @@ static void emitGlobalDtorWithCXAAtExit(CodeGenFunction &CGF,
                           : CGF.Int8PtrTy;
 
   // Create a variable that binds the atexit to this shared object.
-  llvm::Value *handle;
-  if (CGF.getTarget().getTriple().isOSNocturne()) {
-    // docs/nos.md §3.7 & §5.4: pass this image's header address (HEADER64)
-    // directly without synthesizing a __dso_handle symbol.
-    llvm::Function *HeaderFn =
-        CGF.CGM.getIntrinsic(llvm::Intrinsic::nocturne_image_header);
-    handle = CGF.Builder.CreateCall(HeaderFn, {}, "nocturne.image.header");
-  } else {
-    llvm::Constant *dsoHandle =
-        CGF.CGM.CreateRuntimeVariable(CGF.Int8Ty, "__dso_handle");
-    auto *GV = cast<llvm::GlobalValue>(dsoHandle->stripPointerCasts());
-    GV->setVisibility(llvm::GlobalValue::HiddenVisibility);
-    handle = dsoHandle;
-  }
+  llvm::Constant *dsoHandle =
+      CGF.CGM.CreateRuntimeVariable(CGF.Int8Ty, "__dso_handle");
+  auto *GV = cast<llvm::GlobalValue>(dsoHandle->stripPointerCasts());
+  GV->setVisibility(llvm::GlobalValue::HiddenVisibility);
+  llvm::Value *handle = dsoHandle;
 
   // extern "C" int __cxa_atexit(void (*f)(void *), void *p, void *d);
   llvm::Type *paramTys[] = {dtorTy, AddrPtrTy, handle->getType()};
@@ -4758,30 +4745,6 @@ void ItaniumCXXABI::EmitFundamentalRTTIDescriptors(const CXXRecordDecl *RD) {
 /// given type?
 ItaniumCXXABI::RTTIUniquenessKind ItaniumCXXABI::classifyRTTIUniqueness(
     QualType CanTy, llvm::GlobalValue::LinkageTypes Linkage) const {
-  // .NOS（Nocturne）：イメージは名前を横取りしないので、どのイメージにも同じ型の
-  // type_info の写しがありうる。言語のリンケージを持つ型（ほかの翻訳単位からも
-  // 同じ型として見える型）の写しは等しいので、その type_info の名前のポインターに
-  // 印（最上位の bit）を付け、libc++ は番地が違って両方に印がある時だけ名前で比べる。
-  // 内部リンケージの型（無名の名前空間の型）は、名前が同じでもイメージごとに別の
-  // 型なので印を付けない。見え方は変えない（エクスポートはリンクの一覧が決める）。
-  // 印は型で決め、type_info の LLVM のリンケージでは決めない：キー関数を持つクラスと
-  // 基本型の type_info も、ほかのイメージの写しと比べられる。
-  if (CGM.getTriple().isOSNocturne()) {
-    switch (CanTy->getLinkage()) {
-    case clang::Linkage::Invalid:
-      llvm_unreachable("Linkage hasn't been computed!");
-    case clang::Linkage::None:
-    case clang::Linkage::Internal:
-    case clang::Linkage::UniqueExternal:
-      return RUK_Unique;
-    case clang::Linkage::VisibleNone:
-    case clang::Linkage::Module:
-    case clang::Linkage::External:
-      return RUK_NonUniqueVisible;
-    }
-    llvm_unreachable("Invalid linkage!");
-  }
-
   if (shouldRTTIBeUnique())
     return RUK_Unique;
 

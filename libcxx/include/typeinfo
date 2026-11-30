@@ -121,12 +121,13 @@ public:
 #    elif defined(__nocturne__)
 
 // Nocturne native 64-bit C++ ABI (docs/nocturne-cxx-abi.md §4):
-// std::type_info has the exact 32-byte flat self-relative layout of
-// struct n_cxx_type_info with no vptr and no virtual destructor.
+// std::type_info has the exact 40-byte flat self-relative layout of
+// struct n_cxx_type with no vptr and no virtual destructor.
 class _LIBCPP_EXPORTED_FROM_ABI type_info {
   uint64_t __kind_;
   uint64_t __flags_;
   int64_t __name_rel_;
+  uint64_t __name_bytes_;
   uint64_t __name_hash_;
 
   static _LIBCPP_CONSTEXPR uint64_t __internal_flag_ = 1ULL << 0; // N_CXX_TYPE_INTERNAL
@@ -137,7 +138,7 @@ public:
   _LIBCPP_HIDE_FROM_ABI ~type_info() _NOEXCEPT = default;
 
   [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI const char* name() const _NOEXCEPT {
-    return reinterpret_cast<const char*>(this) + __name_rel_;
+    return __name_rel_ != 0 ? reinterpret_cast<const char*>(this) + __name_rel_ : "";
   }
 
   [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI size_t hash_code() const _NOEXCEPT {
@@ -154,12 +155,16 @@ public:
       return true;
     if (((__flags_ | __arg.__flags_) & __internal_flag_) != 0)
       return false;
-    if (__name_hash_ != __arg.__name_hash_)
+    if (__name_hash_ != __arg.__name_hash_ || __name_bytes_ != __arg.__name_bytes_)
       return false;
-    return __builtin_strcmp(name(), __arg.name()) == 0;
+    if (__name_bytes_ == 0)
+      return true;
+    return __builtin_memcmp(name(), __arg.name(), static_cast<size_t>(__name_bytes_)) == 0;
   }
 
   [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI bool before(const type_info& __arg) const _NOEXCEPT {
+    if (this == &__arg)
+      return false;
     bool __lhs_internal = (__flags_ & __internal_flag_) != 0;
     bool __rhs_internal = (__arg.__flags_ & __internal_flag_) != 0;
     if (__lhs_internal != __rhs_internal)
@@ -168,7 +173,11 @@ public:
       return reinterpret_cast<uintptr_t>(this) < reinterpret_cast<uintptr_t>(&__arg);
     if (__name_hash_ != __arg.__name_hash_)
       return __name_hash_ < __arg.__name_hash_;
-    return __builtin_strcmp(name(), __arg.name()) < 0;
+    if (__name_bytes_ != __arg.__name_bytes_)
+      return __name_bytes_ < __arg.__name_bytes_;
+    if (__name_bytes_ == 0)
+      return false;
+    return __builtin_memcmp(name(), __arg.name(), static_cast<size_t>(__name_bytes_)) < 0;
   }
 
 #      if _LIBCPP_STD_VER <= 17
@@ -176,8 +185,8 @@ public:
 #      endif
 };
 
-static_assert(sizeof(type_info) == 32 && alignof(type_info) == 8,
-              "Nocturne std::type_info must match 32-byte struct n_cxx_type_info");
+static_assert(sizeof(type_info) == 40 && alignof(type_info) == 8,
+              "Nocturne std::type_info must match 40-byte struct n_cxx_type");
 
 #    else // !defined(_LIBCPP_ABI_MICROSOFT) && !defined(__nocturne__)
 

@@ -2557,6 +2557,11 @@ StringRef CodeGenModule::getMangledName(GlobalDecl GD) {
       if (OrigCtorType == Ctor_Base)
         CanonicalGD = GlobalDecl(CD, Ctor_Complete);
     }
+  } else if (const auto *DD =
+                 dyn_cast<CXXDestructorDecl>(CanonicalGD.getDecl())) {
+    // Nocturne uses a single unified destructor (docs/nocturne-cxx-abi.md §1.2).
+    if (getTarget().getCXXABI().isNocturne())
+      CanonicalGD = GlobalDecl(DD, Dtor_Unified);
   }
 
   // In CUDA/HIP device compilation with -fgpu-rdc, the mangled name of a
@@ -5730,12 +5735,19 @@ CodeGenModule::GetAddrOfFunction(GlobalDecl GD, llvm::Type *Ty, bool ForVTable,
 
   // Devirtualized destructor calls may come through here instead of via
   // getAddrOfCXXStructor. Make sure we use the MS ABI base destructor instead
-  // of the complete destructor when necessary.
+  // of the complete destructor when necessary, and always normalize Nocturne
+  // constructors/destructors to their single Ctor_Complete / Dtor_Unified form.
   if (const auto *DD = dyn_cast<CXXDestructorDecl>(GD.getDecl())) {
     if (getTarget().getCXXABI().isMicrosoft() &&
         GD.getDtorType() == Dtor_Complete &&
         DD->getParent()->getNumVBases() == 0)
       GD = GlobalDecl(DD, Dtor_Base);
+    else if (getTarget().getCXXABI().isNocturne())
+      GD = GlobalDecl(DD, Dtor_Unified);
+  } else if (const auto *CD = dyn_cast<CXXConstructorDecl>(GD.getDecl())) {
+    if (getTarget().getCXXABI().isNocturne() &&
+        GD.getCtorType() == Ctor_Base)
+      GD = GlobalDecl(CD, Ctor_Complete);
   }
 
   StringRef MangledName = getMangledName(GD);
@@ -5777,7 +5789,7 @@ GetRuntimeFunctionDecl(ASTContext &C, StringRef Name) {
   // Demangle the premangled name from getTerminateFn()
   IdentifierInfo &CXXII =
       (Name == "_ZSt9terminatev" || Name == "?terminate@@YAXXZ" ||
-       Name == "n_cxx_terminate")
+       Name == "n_cxx_panic_terminate")
           ? C.Idents.get("terminate")
           : C.Idents.get(Name);
 

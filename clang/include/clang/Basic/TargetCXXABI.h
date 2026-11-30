@@ -215,8 +215,9 @@ public:
 
   /// Does this ABI have different entrypoints for complete-object
   /// and base-subobject constructors?
+  /// Nocturne uses a single constructor (docs/nocturne-cxx-abi.md §1.2).
   bool hasConstructorVariants() const {
-    return isItaniumFamily() || isNocturne();
+    return isItaniumFamily();
   }
 
   /// Does this ABI allow virtual bases to be primary base classes?

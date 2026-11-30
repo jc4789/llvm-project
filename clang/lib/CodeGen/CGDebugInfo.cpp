@@ -2468,8 +2468,10 @@ llvm::DISubprogram *CGDebugInfo::CreateCXXMemberFunction(
       if (!isa<CXXDestructorDecl>(Method))
         VIndex = CGM.getItaniumVTableContext().getMethodVTableIndex(Method);
     } else if (CGM.getTarget().getCXXABI().isNocturne()) {
-      if (!isa<CXXDestructorDecl>(Method))
-        VIndex = CGM.getNocturneVTableContext().getMethodVTableIndex(Method);
+      const auto *DD = dyn_cast<CXXDestructorDecl>(Method);
+      GlobalDecl GD =
+          DD ? GlobalDecl(DD, Dtor_Unified) : GlobalDecl(Method);
+      VIndex = CGM.getNocturneVTableContext().getMethodVTableSlot(GD);
     } else {
       // Emit MS ABI vftable information.  There is only one entry for the
       // deleting dtor.
@@ -2630,9 +2632,8 @@ void CGDebugInfo::CollectCXXBasesAux(
                              .getVirtualBaseOffsetOffset(RD, Base)
                              .getQuantity();
       } else if (CGM.getTarget().getCXXABI().isNocturne()) {
-        BaseOffset = 0 - CGM.getNocturneVTableContext()
-                             .getVirtualBaseOffsetOffset(RD, Base)
-                             .getQuantity();
+        BaseOffset = 8 * CGM.getNocturneVTableContext()
+                             .getVirtualBaseIndex(RD, Base);
       } else {
         // In the MS ABI, store the vbtable offset, which is analogous to the
         // vbase offset offset in Itanium.

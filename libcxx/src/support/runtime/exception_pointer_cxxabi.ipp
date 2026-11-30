@@ -18,16 +18,16 @@ namespace std {
 
 #if defined(__nocturne__)
 
-exception_ptr::~exception_ptr() noexcept { ::n_cxx_dec_exception_refcount(__ptr_); }
+exception_ptr::~exception_ptr() noexcept { ::n_exc_dec_ref(__ptr_); }
 
 exception_ptr::exception_ptr(const exception_ptr& other) noexcept : __ptr_(other.__ptr_) {
-  ::n_cxx_inc_exception_refcount(__ptr_);
+  ::n_exc_inc_ref(__ptr_);
 }
 
 exception_ptr& exception_ptr::operator=(const exception_ptr& other) noexcept {
   if (__ptr_ != other.__ptr_) {
-    ::n_cxx_inc_exception_refcount(other.__ptr_);
-    ::n_cxx_dec_exception_refcount(__ptr_);
+    ::n_exc_inc_ref(other.__ptr_);
+    ::n_exc_dec_ref(__ptr_);
     __ptr_ = other.__ptr_;
   }
   return *this;
@@ -36,7 +36,7 @@ exception_ptr& exception_ptr::operator=(const exception_ptr& other) noexcept {
 exception_ptr exception_ptr::__from_native_exception_pointer(void* __e) noexcept {
   exception_ptr ptr;
   ptr.__ptr_ = __e;
-  ::n_cxx_inc_exception_refcount(ptr.__ptr_);
+  ::n_exc_inc_ref(ptr.__ptr_);
   return ptr;
 }
 
@@ -52,12 +52,12 @@ void nested_exception::rethrow_nested() const {
 
 exception_ptr current_exception() noexcept {
   exception_ptr ptr;
-  ptr.__ptr_ = ::n_cxx_current_primary_exception();
+  ptr.__ptr_ = ::n_exc_current_primary();
   return ptr;
 }
 
 void rethrow_exception(exception_ptr p) {
-  ::n_cxx_rethrow_primary_exception(p.__ptr_);
+  ::n_exc_rethrow_primary(p.__ptr_);
   terminate();
 }
 

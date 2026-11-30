@@ -285,11 +285,17 @@ llvm::FunctionCallee CodeGenModule::getAddrAndTypeOfCXXStructor(
 
   if (isa<CXXDestructorDecl>(MD)) {
     // Always alias equivalent complete destructors to base destructors in the
-    // MS ABI.
+    // MS ABI; normalize all Nocturne destructors to the single Dtor_Unified.
     if (getTarget().getCXXABI().isMicrosoft() &&
         GD.getDtorType() == Dtor_Complete &&
         MD->getParent()->getNumVBases() == 0)
       GD = GD.getWithDtorType(Dtor_Base);
+    else if (getTarget().getCXXABI().isNocturne())
+      GD = GD.getWithDtorType(Dtor_Unified);
+  } else if (isa<CXXConstructorDecl>(MD)) {
+    if (getTarget().getCXXABI().isNocturne() &&
+        GD.getCtorType() == Ctor_Base)
+      GD = GD.getWithCtorType(Ctor_Complete);
   }
 
   if (!FnType) {
@@ -315,8 +321,11 @@ static CGCallee BuildAppleKextVirtualCall(CodeGenFunction &CGF,
   Ty = llvm::PointerType::getUnqual(CGM.getLLVMContext());
   assert(VTable && "BuildVirtualCall = kext vtbl pointer is null");
   bool IsNocturne = CGM.getTarget().getCXXABI().isNocturne();
+  if (IsNocturne && isa<CXXDestructorDecl>(GD.getDecl()))
+    GD = GlobalDecl(cast<CXXDestructorDecl>(GD.getDecl()), Dtor_Unified);
   uint64_t VTableIndex =
-      IsNocturne ? CGM.getNocturneVTableContext().getMethodVTableIndex(GD)
+      IsNocturne ? (NocturneVTableContext::HeaderSlotCount +
+                    CGM.getNocturneVTableContext().getMethodVTableSlot(GD))
                  : CGM.getItaniumVTableContext().getMethodVTableIndex(GD);
   const VTableLayout &VTLayout =
       IsNocturne ? CGM.getNocturneVTableContext().getVTableLayout(RD)

@@ -75,7 +75,7 @@ DEMANGLE_ABI char *rustDemangle(std::string_view MangledName);
 // Demangles a D mangled symbol.
 DEMANGLE_ABI char *dlangDemangle(std::string_view MangledName);
 
-// Demangles a Nocturne native C++ ABI symbol (_N..., docs/nocturne-cxx-abi.md).
+// Demangles a Nocturne native C++ ABI symbol (N$..., docs/nocturne-cxx-abi.md).
 DEMANGLE_ABI char *nocturneDemangle(std::string_view MangledName);
 
 /// Attempt to demangle a string using different demangling schemes.

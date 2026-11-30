@@ -616,24 +616,31 @@ public:
     };
 
     if (const auto *CD = dyn_cast_or_null<CXXConstructorDecl>(ND)) {
-      Manglings.emplace_back(getMangledStructor(CD, Ctor_Base));
+      if (Ctx.getTargetInfo().getCXXABI().isNocturne()) {
+        Manglings.emplace_back(getMangledStructor(CD, Ctor_Complete));
+      } else {
+        Manglings.emplace_back(getMangledStructor(CD, Ctor_Base));
 
-      if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily() ||
-          Ctx.getTargetInfo().getCXXABI().isNocturne())
-        if (!CD->getParent()->isAbstract())
-          Manglings.emplace_back(getMangledStructor(CD, Ctor_Complete));
+        if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily())
+          if (!CD->getParent()->isAbstract())
+            Manglings.emplace_back(getMangledStructor(CD, Ctor_Complete));
 
-      if (Ctx.getTargetInfo().getCXXABI().isMicrosoft())
-        if (CD->hasAttr<DLLExportAttr>() && CD->isDefaultConstructor())
-          if (!(hasDefaultCXXMethodCC(Ctx, CD) && CD->getNumParams() == 0))
-            Manglings.emplace_back(getMangledStructor(CD, Ctor_DefaultClosure));
+        if (Ctx.getTargetInfo().getCXXABI().isMicrosoft())
+          if (CD->hasAttr<DLLExportAttr>() && CD->isDefaultConstructor())
+            if (!(hasDefaultCXXMethodCC(Ctx, CD) && CD->getNumParams() == 0))
+              Manglings.emplace_back(
+                  getMangledStructor(CD, Ctor_DefaultClosure));
+      }
     } else if (const auto *DD = dyn_cast_or_null<CXXDestructorDecl>(ND)) {
-      Manglings.emplace_back(getMangledStructor(DD, Dtor_Base));
-      if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily() ||
-          Ctx.getTargetInfo().getCXXABI().isNocturne()) {
-        Manglings.emplace_back(getMangledStructor(DD, Dtor_Complete));
-        if (DD->isVirtual())
-          Manglings.emplace_back(getMangledStructor(DD, Dtor_Deleting));
+      if (Ctx.getTargetInfo().getCXXABI().isNocturne()) {
+        Manglings.emplace_back(getMangledStructor(DD, Dtor_Unified));
+      } else {
+        Manglings.emplace_back(getMangledStructor(DD, Dtor_Base));
+        if (Ctx.getTargetInfo().getCXXABI().isItaniumFamily()) {
+          Manglings.emplace_back(getMangledStructor(DD, Dtor_Complete));
+          if (DD->isVirtual())
+            Manglings.emplace_back(getMangledStructor(DD, Dtor_Deleting));
+        }
       }
     } else if (const auto *MD = dyn_cast_or_null<CXXMethodDecl>(ND)) {
       Manglings.emplace_back(getName(ND));
@@ -663,7 +670,9 @@ private:
       if (const auto *CtorD = dyn_cast<CXXConstructorDecl>(D))
         GD = GlobalDecl(CtorD, Ctor_Complete);
       else if (const auto *DtorD = dyn_cast<CXXDestructorDecl>(D))
-        GD = GlobalDecl(DtorD, Dtor_Complete);
+        GD = GlobalDecl(DtorD, MC->getKind() == MangleContext::MK_Nocturne
+                                   ? Dtor_Unified
+                                   : Dtor_Complete);
       else if (const FunctionDecl *FD = dyn_cast<FunctionDecl>(D)) {
         GD = FD->isReferenceableKernel() ? GlobalDecl(FD) : GlobalDecl(D);
       } else

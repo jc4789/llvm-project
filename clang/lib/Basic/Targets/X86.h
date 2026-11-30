@@ -1100,8 +1100,16 @@ public:
   NocturneX86_64TargetInfo(const llvm::Triple &Triple,
                            const TargetOptions &Opts)
       : NocturneTargetInfo<X86_64TargetInfo>(Triple, Opts) {
-    // wchar_t と wint_t は 32 bit で符号を持たず、char32_t と同じ表現。
-    WCharType = UnsignedInt;
+    // docs/nocturne-native-abi.md §0: int と unsigned int は 64 bit（long と
+    // 同じ表現）。wint_t も 64 bit（WEOF = UINT64_MAX）。
+    IntWidth = IntAlign = 64;
+    LongWidth = LongAlign = 64;
+    LongLongWidth = LongLongAlign = 64;
+    SizeType = UnsignedLong;
+    PtrDiffType = SignedLong;
+    IntPtrType = SignedLong;
+    IntMaxType = SignedLong;
+    Int64Type = SignedLong;
     WIntType = UnsignedInt;
     // long double は double と同じ表現。x87 の拡張精度は使わない。
     LongDoubleWidth = LongDoubleAlign = 64;

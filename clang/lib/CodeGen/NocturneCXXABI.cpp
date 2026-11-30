@@ -50,7 +50,6 @@
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
 #include <cstdint>
-#include <limits>
 #include <utility>
 
 using namespace clang;
@@ -58,13 +57,26 @@ using namespace CodeGen;
 
 namespace {
 
+// Destructor mode values for unified destructor (docs/nocturne-cxx-abi.md §1.2).
+enum NocturneDtorMode : uint64_t {
+  N_CXX_DTOR_SUBOBJECT = 0,
+  N_CXX_DTOR_COMPLETE = 1,
+  N_CXX_DTOR_DELETE = 2,
+};
+
+// Fixed 32-byte header byte offsets in struct n_cxx_vtable (§3).
+static constexpr int64_t VTableOffsetToTopByteOffset = 0;
+static constexpr int64_t VTableTypeRelByteOffset = 8;
+static constexpr int64_t VTableVBasesRelByteOffset = 16;
+static constexpr int64_t VTableVCallsRelByteOffset = 24;
+
 // Nocturne RTTI constants (docs/nocturne-cxx-abi.md §4).
 enum NocturneTypeKind : uint64_t {
-  N_CXX_TYPE_FUNDAMENTAL = 1,
+  N_CXX_TYPE_SCALAR = 1,
   N_CXX_TYPE_ARRAY = 2,
   N_CXX_TYPE_FUNCTION = 3,
   N_CXX_TYPE_ENUM = 4,
-  N_CXX_TYPE_CLASS = 5,
+  N_CXX_TYPE_RECORD = 5,
   N_CXX_TYPE_POINTER = 6,
   N_CXX_TYPE_MEMBER_PTR = 7,
 };
@@ -84,7 +96,17 @@ enum NocturneBaseFlags : uint64_t {
   N_CXX_BASE_PUBLIC = 1ULL << 1,
 };
 
-/// 64-bit FNV-1a hash of a canonical UTF-8 type name (without trailing NUL).
+// Nocturne runtime panic / standard error codes (docs/nocturne-cxx-abi.md §7).
+enum NocturnePanicReason : uint64_t {
+  N_CXX_PANIC_TERMINATE = 1,
+  N_CXX_PANIC_PURE_VIRTUAL = 2,
+  N_CXX_PANIC_DELETED_VIRTUAL = 3,
+  N_CXX_PANIC_BAD_CAST = 4,
+  N_CXX_PANIC_BAD_TYPEID = 5,
+  N_CXX_PANIC_BAD_ARRAY_LEN = 6,
+};
+
+/// 64-bit FNV-1a hash of a canonical UTF-8 type name (excluding trailing NUL).
 static uint64_t fnv1a64(StringRef S) {
   uint64_t Hash = 14695981039346656037ULL;
   for (unsigned char C : S) {
@@ -115,73 +137,66 @@ static bool hasVirtualOrRepeatedBases(const CXXRecordDecl *RD) {
   return Visit(Visit, RD);
 }
 
+/// Returns true if the unified destructor takes the hidden `uint64_t mode`
+/// parameter (docs/nocturne-cxx-abi.md §1.2).
+static bool hasDestructorModeParam(const CXXDestructorDecl *DD) {
+  return DD->isVirtual() || DD->getParent()->getNumVBases() > 0;
+}
+
 //===----------------------------------------------------------------------===//
 // Nocturne Runtime Function Declarations (docs/nocturne-cxx-abi.md §7)
 //===----------------------------------------------------------------------===//
 
-static llvm::FunctionCallee getAllocExceptionFn(CodeGenModule &CGM) {
-  // void *n_cxx_alloc_exception(uint64_t bytes);
+static llvm::FunctionCallee getExcPrepareFn(CodeGenModule &CGM) {
+  // void *n_exc_prepare(uint64_t payload_bytes, const struct n_cxx_type *type,
+  //                     void (*dtor)(void *));
+  llvm::Type *Args[] = {CGM.Int64Ty, CGM.Int8PtrTy, CGM.Int8PtrTy};
   llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int8PtrTy, CGM.Int64Ty, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_alloc_exception");
+      llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
+  return CGM.CreateRuntimeFunction(
+      FTy, "n_exc_prepare",
+      llvm::AttributeList::get(CGM.getLLVMContext(),
+                               llvm::AttributeList::FunctionIndex,
+                               llvm::Attribute::NoUnwind));
 }
 
-static llvm::FunctionCallee getThrowFn(CodeGenModule &CGM) {
-  // [[noreturn]] void n_cxx_throw(void *obj, const n_cxx_type_info *type,
-  //                               void (*dtor)(void *));
+static llvm::FunctionCallee getExcRaiseFn(CodeGenModule &CGM) {
+  // [[noreturn]] void n_exc_raise(void *payload);
+  llvm::FunctionType *FTy =
+      llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
+  return CGM.CreateRuntimeFunction(FTy, "n_exc_raise");
+}
+
+static llvm::FunctionCallee getExcEnterFn(CodeGenModule &CGM) {
+  // void *n_exc_enter(struct n_unwind_exception *ex, uint64_t mode);
+  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int64Ty};
+  llvm::FunctionType *FTy =
+      llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
+  return CGM.CreateRuntimeFunction(
+      FTy, "n_exc_enter",
+      llvm::AttributeList::get(CGM.getLLVMContext(),
+                               llvm::AttributeList::FunctionIndex,
+                               llvm::Attribute::NoUnwind));
+}
+
+static llvm::FunctionCallee getExcLeaveFn(CodeGenModule &CGM) {
+  // void n_exc_leave(void);
+  llvm::FunctionType *FTy =
+      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
+  return CGM.CreateRuntimeFunction(FTy, "n_exc_leave");
+}
+
+static llvm::FunctionCallee getPanicFn(CodeGenModule &CGM) {
+  // [[noreturn]] void n_cxx_panic(uint64_t reason);
+  llvm::FunctionType *FTy =
+      llvm::FunctionType::get(CGM.VoidTy, CGM.Int64Ty, /*isVarArg=*/false);
+  return CGM.CreateRuntimeFunction(FTy, "n_cxx_panic");
+}
+
+static llvm::FunctionCallee getCastFn(CodeGenModule &CGM) {
+  // void *n_cxx_cast(const void *obj, const struct n_cxx_type *src,
+  //                  const struct n_cxx_type *dst);
   llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int8PtrTy, CGM.Int8PtrTy};
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, Args, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_throw");
-}
-
-static llvm::FunctionCallee getRethrowFn(CodeGenModule &CGM) {
-  // [[noreturn]] void n_cxx_rethrow(void);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_rethrow");
-}
-
-static llvm::FunctionCallee getBeginCatchFn(CodeGenModule &CGM) {
-  // void *n_cxx_begin_catch(struct n_unwind_exception *ex);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int8PtrTy, CGM.Int8PtrTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_begin_catch");
-}
-
-static llvm::FunctionCallee getEndCatchFn(CodeGenModule &CGM) {
-  // void n_cxx_end_catch(void);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_end_catch");
-}
-
-static llvm::FunctionCallee getGetExceptionPtrFn(CodeGenModule &CGM) {
-  // void *n_cxx_get_exception_ptr(struct n_unwind_exception *ex);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int8PtrTy, CGM.Int8PtrTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_get_exception_ptr");
-}
-
-static llvm::FunctionCallee getBadCastFn(CodeGenModule &CGM) {
-  // [[noreturn]] void n_cxx_bad_cast(void);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_bad_cast");
-}
-
-static llvm::FunctionCallee getBadTypeidFn(CodeGenModule &CGM) {
-  // [[noreturn]] void n_cxx_bad_typeid(void);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_bad_typeid");
-}
-
-static llvm::FunctionCallee getDynamicCastFn(CodeGenModule &CGM) {
-  // void *n_cxx_dynamic_cast(const void *sub, const n_cxx_type_info *src,
-  //                          const n_cxx_type_info *dst, int64_t src2dst_hint);
-  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int8PtrTy, CGM.Int8PtrTy,
-                        CGM.Int64Ty};
   llvm::FunctionType *FTy =
       llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
   llvm::AttrBuilder FuncAttrs(CGM.getLLVMContext());
@@ -190,73 +205,65 @@ static llvm::FunctionCallee getDynamicCastFn(CodeGenModule &CGM) {
   FuncAttrs.addMemoryAttr(llvm::MemoryEffects::readOnly());
   llvm::AttributeList Attrs = llvm::AttributeList::get(
       CGM.getLLVMContext(), llvm::AttributeList::FunctionIndex, FuncAttrs);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_dynamic_cast", Attrs);
+  return CGM.CreateRuntimeFunction(FTy, "n_cxx_cast", Attrs);
 }
 
-static llvm::FunctionCallee getGuardAcquireFn(CodeGenModule &CGM) {
-  // uint64_t n_cxx_guard_acquire(uint64_t *guard);
+static llvm::FunctionCallee getOnceEnterFn(CodeGenModule &CGM) {
+  // uint64_t n_once_enter(uint64_t *gate);
   llvm::FunctionType *FTy =
       llvm::FunctionType::get(CGM.Int64Ty, CGM.Int8PtrTy, /*isVarArg=*/false);
   return CGM.CreateRuntimeFunction(
-      FTy, "n_cxx_guard_acquire",
+      FTy, "n_once_enter",
       llvm::AttributeList::get(CGM.getLLVMContext(),
                                llvm::AttributeList::FunctionIndex,
                                llvm::Attribute::NoUnwind));
 }
 
-static llvm::FunctionCallee getGuardReleaseFn(CodeGenModule &CGM) {
-  // void n_cxx_guard_release(uint64_t *guard);
+static llvm::FunctionCallee getOnceLeaveFn(CodeGenModule &CGM) {
+  // void n_once_leave(uint64_t *gate, uint64_t succeeded);
+  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int64Ty};
   llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
+      llvm::FunctionType::get(CGM.VoidTy, Args, /*isVarArg=*/false);
   return CGM.CreateRuntimeFunction(
-      FTy, "n_cxx_guard_release",
+      FTy, "n_once_leave",
       llvm::AttributeList::get(CGM.getLLVMContext(),
                                llvm::AttributeList::FunctionIndex,
                                llvm::Attribute::NoUnwind));
 }
 
-static llvm::FunctionCallee getGuardAbortFn(CodeGenModule &CGM) {
-  // void n_cxx_guard_abort(uint64_t *guard);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(
-      FTy, "n_cxx_guard_abort",
-      llvm::AttributeList::get(CGM.getLLVMContext(),
-                               llvm::AttributeList::FunctionIndex,
-                               llvm::Attribute::NoUnwind));
-}
-
-/// Cleanup that calls n_cxx_end_catch on scope exit.
-struct CallEndCatch final : EHScopeStack::Cleanup {
+/// Cleanup that calls n_exc_leave() on catch scope exit.
+struct CallExcLeave final : EHScopeStack::Cleanup {
   bool MightThrow;
-  explicit CallEndCatch(bool MightThrow) : MightThrow(MightThrow) {}
+  explicit CallExcLeave(bool MightThrow) : MightThrow(MightThrow) {}
 
   void Emit(CodeGenFunction &CGF, Flags flags) override {
     if (!MightThrow) {
-      CGF.EmitNounwindRuntimeCall(getEndCatchFn(CGF.CGM));
+      CGF.EmitNounwindRuntimeCall(getExcLeaveFn(CGF.CGM));
       return;
     }
-    CGF.EmitRuntimeCallOrInvoke(getEndCatchFn(CGF.CGM));
+    CGF.EmitRuntimeCallOrInvoke(getExcLeaveFn(CGF.CGM));
   }
 };
 
-/// EH cleanup that aborts a static local guard if initialization throws.
-struct CallGuardAbort final : EHScopeStack::Cleanup {
-  llvm::GlobalVariable *Guard;
-  explicit CallGuardAbort(llvm::GlobalVariable *Guard) : Guard(Guard) {}
+/// EH cleanup that aborts a static local initialization gate if init throws.
+struct CallOnceAbort final : EHScopeStack::Cleanup {
+  llvm::GlobalVariable *Gate;
+  explicit CallOnceAbort(llvm::GlobalVariable *Gate) : Gate(Gate) {}
 
   void Emit(CodeGenFunction &CGF, Flags flags) override {
-    CGF.EmitNounwindRuntimeCall(getGuardAbortFn(CGF.CGM), Guard);
+    llvm::Value *Args[] = {Gate, llvm::ConstantInt::get(CGF.CGM.Int64Ty, 0)};
+    CGF.EmitNounwindRuntimeCall(getOnceLeaveFn(CGF.CGM), Args);
   }
 };
 
-static llvm::Value *callBeginCatch(CodeGenFunction &CGF, llvm::Value *Exn,
-                                   bool EndMightThrow) {
+static llvm::Value *callExcEnter(CodeGenFunction &CGF, llvm::Value *Exn,
+                                 bool LeaveMightThrow) {
+  llvm::Value *Args[] = {Exn, llvm::ConstantInt::get(CGF.CGM.Int64Ty, 0)};
   llvm::CallInst *Call =
-      CGF.EmitNounwindRuntimeCall(getBeginCatchFn(CGF.CGM), Exn);
-  CGF.EHStack.pushCleanup<CallEndCatch>(
+      CGF.EmitNounwindRuntimeCall(getExcEnterFn(CGF.CGM), Args);
+  CGF.EHStack.pushCleanup<CallExcLeave>(
       NormalAndEHCleanup,
-      EndMightThrow && !CGF.CGM.getLangOpts().AssumeNothrowExceptionDtor);
+      LeaveMightThrow && !CGF.CGM.getLangOpts().AssumeNothrowExceptionDtor);
   return Call;
 }
 
@@ -270,12 +277,12 @@ static void initCatchParam(CodeGenFunction &CGF, const VarDecl &CatchParam,
   // Catch by reference.
   if (isa<ReferenceType>(CatchType)) {
     QualType CaughtType = cast<ReferenceType>(CatchType)->getPointeeType();
-    bool EndCatchMightThrow = CaughtType->isRecordType();
-    llvm::Value *AdjustedExn = callBeginCatch(CGF, Exn, EndCatchMightThrow);
+    bool LeaveMightThrow = CaughtType->isRecordType();
+    llvm::Value *AdjustedExn = callExcEnter(CGF, Exn, LeaveMightThrow);
 
     // When catching a pointer by reference (e.g. `catch (Base *&p)`),
-    // n_cxx_begin_catch returns the adjusted pointer value directly, so store
-    // it in a temporary slot and bind the reference to that slot.
+    // n_exc_enter returns the adjusted pointer value directly, so store it in
+    // a temporary slot and bind the reference to that slot.
     if (isa<PointerType>(CaughtType)) {
       llvm::Type *PtrTy = CGF.ConvertTypeForMem(CaughtType);
       Address ExnPtrTmp =
@@ -294,7 +301,7 @@ static void initCatchParam(CodeGenFunction &CGF, const VarDecl &CatchParam,
   // Catch by value: scalars, pointers, complexes.
   TypeEvaluationKind TEK = CGF.getEvaluationKind(CatchType);
   if (TEK != TEK_Aggregate) {
-    llvm::Value *AdjustedExn = callBeginCatch(CGF, Exn, /*EndMightThrow=*/false);
+    llvm::Value *AdjustedExn = callExcEnter(CGF, Exn, /*LeaveMightThrow=*/false);
 
     if (CatchType->hasPointerRepresentation()) {
       llvm::Value *CastExn =
@@ -328,7 +335,7 @@ static void initCatchParam(CodeGenFunction &CGF, const VarDecl &CatchParam,
 
   const Expr *CopyExpr = CatchParam.getInit();
   if (!CopyExpr) {
-    llvm::Value *RawAdjusted = callBeginCatch(CGF, Exn, /*EndMightThrow=*/true);
+    llvm::Value *RawAdjusted = callExcEnter(CGF, Exn, /*LeaveMightThrow=*/true);
     Address AdjustedExn(RawAdjusted, LLVMCatchTy, CaughtExnAlign);
     LValue Dest = CGF.MakeAddrLValue(ParamAddr, CatchType);
     LValue Src = CGF.MakeAddrLValue(AdjustedExn, CatchType);
@@ -336,10 +343,11 @@ static void initCatchParam(CodeGenFunction &CGF, const VarDecl &CatchParam,
     return;
   }
 
-  // Non-trivial copy construction: obtain adjusted exception pointer via
-  // n_cxx_get_exception_ptr before entering the catch handler.
+  // Non-trivial copy construction: peek adjusted pointer via n_exc_enter(ex, 1)
+  // before entering the catch handler.
+  llvm::Value *PeekArgs[] = {Exn, llvm::ConstantInt::get(CGF.CGM.Int64Ty, 1)};
   llvm::CallInst *RawAdjusted =
-      CGF.EmitNounwindRuntimeCall(getGetExceptionPtrFn(CGF.CGM), Exn);
+      CGF.EmitNounwindRuntimeCall(getExcEnterFn(CGF.CGM), PeekArgs);
   Address AdjustedExn(RawAdjusted, LLVMCatchTy, CaughtExnAlign);
 
   CodeGenFunction::OpaqueValueMapping Opaque(
@@ -358,37 +366,7 @@ static void initCatchParam(CodeGenFunction &CGF, const VarDecl &CatchParam,
   CGF.EHStack.popTerminate();
   Opaque.pop();
 
-  callBeginCatch(CGF, Exn, /*EndMightThrow=*/true);
-}
-
-static CharUnits computeDynamicCastHint(ASTContext &Context,
-                                        const CXXRecordDecl *Src,
-                                        const CXXRecordDecl *Dst) {
-  CXXBasePaths Paths(/*FindAmbiguities=*/true, /*RecordPaths=*/true,
-                     /*DetectVirtual=*/false);
-  if (!Dst->isDerivedFrom(Src, Paths))
-    return CharUnits::fromQuantity(-2);
-
-  unsigned NumPublicPaths = 0;
-  CharUnits Offset;
-  for (const CXXBasePath &Path : Paths) {
-    if (Path.Access != AS_public)
-      continue;
-    ++NumPublicPaths;
-    for (const CXXBasePathElement &Elem : Path) {
-      if (Elem.Base->isVirtual())
-        return CharUnits::fromQuantity(-1);
-      if (NumPublicPaths > 1)
-        return CharUnits::fromQuantity(-3);
-      const CXXRecordDecl *Base = Elem.Base->getType()->castAsCXXRecordDecl();
-      const ASTRecordLayout &Layout = Context.getASTRecordLayout(Elem.Class);
-      Offset += Layout.getBaseClassOffset(Base);
-    }
-  }
-
-  if (NumPublicPaths == 0)
-    return CharUnits::fromQuantity(-2);
-  return Offset;
+  callExcEnter(CGF, Exn, /*LeaveMightThrow=*/true);
 }
 
 class NocturneCXXABI final : public CGCXXABI {
@@ -399,12 +377,20 @@ class NocturneCXXABI final : public CGCXXABI {
   llvm::SmallVector<std::pair<const VarDecl *, llvm::Function *>, 8>
       ThreadWrappers;
 
+  struct RTTINameInfo {
+    llvm::GlobalVariable *GV;
+    uint64_t NameBytes;
+    uint64_t NameHash;
+  };
+
   NocturneMangleContext &getNocturneMangleContext() {
     return cast<NocturneMangleContext>(CGCXXABI::getMangleContext());
   }
 
   llvm::StructType *getMemberFunctionPointerType() const {
-    // struct n_cxx_member_fn_ptr { uint64_t target; int64_t this_adjust; uint64_t kind; };
+    // struct n_cxx_member_fn_ptr {
+    //   uint64_t target; int64_t this_adjust; uint64_t kind;
+    // };
     return llvm::StructType::get(CGM.Int64Ty, CGM.Int64Ty, CGM.Int64Ty);
   }
 
@@ -416,16 +402,12 @@ class NocturneCXXABI final : public CGCXXABI {
   llvm::Constant *buildMemberFunctionPointer(const CXXMethodDecl *MD,
                                              CharUnits ThisAdjustment);
 
-  llvm::Value *performTypeAdjustment(CodeGenFunction &CGF, Address Ptr,
-                                     int64_t NonVirtualAdjustment,
-                                     int64_t VirtualAdjustment,
-                                     bool IsReturnAdjustment);
+  llvm::Value *getSubVTablesParameter(CodeGenFunction &CGF, GlobalDecl GD,
+                                      bool ForVirtualBase, bool Delegating);
 
-  llvm::Value *getVTTParameter(CodeGenFunction &CGF, GlobalDecl GD,
-                               bool ForVirtualBase, bool Delegating);
+  llvm::Constant *getSingleArgCompleteDtor(llvm::FunctionCallee Dtor);
 
-  std::pair<llvm::GlobalVariable *, uint64_t>
-  emitRTTINameGlobal(QualType Ty, bool IsInternal);
+  RTTINameInfo emitRTTINameGlobal(QualType Ty, bool IsInternal);
   llvm::GlobalVariable *emitRTTIBaseArray(const CXXRecordDecl *RD,
                                           bool IsInternal);
 
@@ -435,29 +417,10 @@ public:
   explicit NocturneCXXABI(CodeGenModule &CGM) : CGCXXABI(CGM) {}
 
   bool isThisCompleteObject(GlobalDecl GD) const override {
-    if (isa<CXXDestructorDecl>(GD.getDecl())) {
-      switch (GD.getDtorType()) {
-      case Dtor_Complete:
-      case Dtor_Deleting:
-        return true;
-      case Dtor_Base:
-      case Dtor_Comdat:
-      case Dtor_Unified:
-      case Dtor_VectorDeleting:
-        return false;
-      }
-    }
-    if (isa<CXXConstructorDecl>(GD.getDecl())) {
-      switch (GD.getCtorType()) {
-      case Ctor_Complete:
-        return true;
-      case Ctor_Base:
-      case Ctor_Comdat:
-      case Ctor_CopyingClosure:
-      case Ctor_DefaultClosure:
-        return false;
-      }
-    }
+    // Both Nocturne's single constructor and single unified destructor may be
+    // called for base subobjects when the class has virtual bases; when a class
+    // has no virtual bases or is final, CGCXXABI::buildThisParam already uses
+    // complete alignment.
     return false;
   }
 
@@ -545,8 +508,8 @@ public:
   }
   bool shouldEmitExactDynamicCast(QualType DestRecordTy) override {
     // VTables are per-image CONSTANT tables (NOS_SYM_REPEATABLE), not globally
-    // unique across .NOS images; n_cxx_dynamic_cast compares via 64-bit FNV-1a
-    // hash and canonical type name.
+    // unique across .NOS images; n_cxx_cast compares via 64-bit FNV-1a hash
+    // and length-bounded memcmp.
     return false;
   }
   llvm::Value *emitDynamicCastCall(CodeGenFunction &CGF, Address Value,
@@ -583,6 +546,10 @@ public:
                             const CXXRecordDecl *ClassDecl,
                             const CXXRecordDecl *BaseClassDecl) override;
 
+  llvm::BasicBlock *
+  EmitCtorCompleteObjectHandler(CodeGenFunction &CGF,
+                                const CXXRecordDecl *RD) override;
+
   void EmitCXXConstructors(const CXXConstructorDecl *D) override;
   AddedStructorArgCounts
   buildStructorSignature(GlobalDecl GD,
@@ -609,6 +576,8 @@ public:
                           CXXDtorType Type, bool ForVirtualBase,
                           bool Delegating, Address This,
                           QualType ThisTy) override;
+  void adjustCallArgsForDestructorThunk(CodeGenFunction &CGF, GlobalDecl GD,
+                                        CallArgList &CallArgs) override;
   void emitCXXStructor(GlobalDecl GD) override;
 
   void emitVTableDefinitions(CodeGenVTables &CGVT,
@@ -649,21 +618,23 @@ public:
 
   size_t getSrcArgforCopyCtor(const CXXConstructorDecl *CD,
                               FunctionArgList &Args) const override {
-    // Args is [this, src, ...] or [this, vtt, src, ...].
+    // Args is [this, src, ...] or [this, sub_vtables, src, ...].
     if (Args.size() > 1 && isa<ImplicitParamDecl>(Args[1]))
       return 2;
     return 1;
   }
 
-  StringRef GetPureVirtualCallName() override { return "n_cxx_pure_virtual"; }
+  StringRef GetPureVirtualCallName() override {
+    return "n_cxx_panic_pure_virtual";
+  }
   StringRef GetDeletedVirtualCallName() override {
-    return "n_cxx_deleted_virtual";
+    return "n_cxx_panic_deleted_virtual";
   }
 
   bool NeedsVTTParameter(GlobalDecl GD) override;
 
   //===--------------------------------------------------------------------===//
-  // 64-bit Array Cookies (docs/nocturne-cxx-abi.md §6.2)
+  // 16-Byte Self-Describing Array Header (docs/nocturne-cxx-abi.md §6.2)
   //===--------------------------------------------------------------------===//
 
   CharUnits getArrayCookieSizeImpl(QualType elementType) override;
@@ -671,11 +642,15 @@ public:
                                 llvm::Value *NumElements,
                                 const CXXNewExpr *expr,
                                 QualType ElementType) override;
+  void ReadArrayCookie(CodeGenFunction &CGF, Address Ptr,
+                       const CXXDeleteExpr *expr, QualType ElementType,
+                       llvm::Value *&NumElements, llvm::Value *&AllocPtr,
+                       CharUnits &CookieSize) override;
   llvm::Value *readArrayCookieImpl(CodeGenFunction &CGF, Address ptr,
                                    CharUnits cookieSize) override;
 
   //===--------------------------------------------------------------------===//
-  // 64-bit Atomic Static Guards, Finalizers & TLS (docs/nocturne-cxx-abi.md §6-7)
+  // 64-bit Atomic Static Gates, Finalizers & TLS (docs/nocturne-cxx-abi.md §6-7)
   //===--------------------------------------------------------------------===//
 
   void EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
@@ -740,15 +715,16 @@ NocturneCXXABI::buildMemberFunctionPointer(const CXXMethodDecl *MD,
   llvm::Constant *Kind;
 
   if (MD->isVirtual()) {
-    uint64_t VTableIndex;
+    // docs/nocturne-cxx-abi.md §2.2:
+    //   kind == 1: target is the 0-based index into n_cxx_vtable::methods[].
+    uint64_t Slot;
     if (const auto *DD = dyn_cast<CXXDestructorDecl>(MD))
-      VTableIndex = CGM.getNocturneVTableContext().getMethodVTableIndex(
-          GlobalDecl(DD, Dtor_Deleting));
+      Slot = CGM.getNocturneVTableContext().getMethodVTableSlot(
+          GlobalDecl(DD, Dtor_Unified));
     else
-      VTableIndex = CGM.getNocturneVTableContext().getMethodVTableIndex(MD);
+      Slot = CGM.getNocturneVTableContext().getMethodVTableSlot(MD);
 
-    // Byte offset from vtable address point (8 bytes per 64-bit vtable slot).
-    Target = llvm::ConstantInt::get(CGM.Int64Ty, VTableIndex * 8);
+    Target = llvm::ConstantInt::get(CGM.Int64Ty, Slot);
     Kind = llvm::ConstantInt::get(CGM.Int64Ty, 1);
   } else {
     llvm::Constant *FnPtr = CGM.GetAddrOfFunction(MD);
@@ -816,17 +792,22 @@ CGCallee NocturneCXXABI::EmitLoadOfMemberFunctionPointer(
 
   Builder.CreateCondBr(IsVirtual, VirtualBB, NonVirtualBB);
 
-  // Virtual dispatch (docs/nocturne-cxx-abi.md §2.2):
-  //   vptr = *(const int64_t *const *)this'
-  //   rel  = *(const int64_t *)((const uint8_t *)vptr + target)
-  //   fn   = (const uint8_t *)vptr + rel
+  // Virtual dispatch (docs/nocturne-cxx-abi.md §2.2, §3):
+  //   v   = *(const struct n_cxx_vtable *const *)this'
+  //   rel = v->methods[target]  // *(const int64_t *)((const uint8_t *)v + 32 + target * 8)
+  //   fn  = (const uint8_t *)v + rel
   CGF.EmitBlock(VirtualBB);
   llvm::LoadInst *VPtr = Builder.CreateAlignedLoad(
       CGM.GlobalsInt8PtrTy, AdjThis, CGF.getPointerAlign(), "vptr");
   CGM.DecorateInstructionWithTBAA(
       VPtr, CGM.getTBAAVTablePtrAccessInfo(CGM.GlobalsInt8PtrTy));
+  llvm::Value *SlotIdx = Builder.CreateAdd(
+      Target,
+      llvm::ConstantInt::get(CGM.Int64Ty,
+                             NocturneVTableContext::HeaderSlotCount),
+      "memptr.vslot.idx");
   llvm::Value *SlotPtr =
-      Builder.CreateGEP(CGF.Int8Ty, VPtr, Target, "memptr.vslot");
+      Builder.CreateGEP(CGM.Int64Ty, VPtr, SlotIdx, "memptr.vslot");
   llvm::Value *Rel = Builder.CreateAlignedLoad(CGM.Int64Ty, SlotPtr,
                                                llvm::Align(8), "memptr.vrel");
   llvm::Value *VFn = Builder.CreateGEP(CGF.Int8Ty, VPtr, Rel, "memptr.vfn");
@@ -944,9 +925,6 @@ llvm::Value *NocturneCXXABI::EmitMemberPointerComparison(
   // docs/nocturne-cxx-abi.md §2.2:
   // Equal iff both are null (kind == 0 && target == 0), OR all three words
   // (target, this_adjust, kind) match.
-  // Equivalent branchless form:
-  //   (L.target == R.target) && (L.kind == R.kind) &&
-  //   ((L.this_adjust == R.this_adjust) || ((L.target | L.kind) == 0))
   llvm::Value *LTarget = Builder.CreateExtractValue(L, 0);
   llvm::Value *LAdj = Builder.CreateExtractValue(L, 1);
   llvm::Value *LKind = Builder.CreateExtractValue(L, 2);
@@ -984,6 +962,49 @@ llvm::Value *NocturneCXXABI::EmitMemberPointerIsNotNull(
 }
 
 //===----------------------------------------------------------------------===//
+// Single-Arg Complete Destructor Trampoline for Runtime Callbacks
+//===----------------------------------------------------------------------===//
+
+llvm::Constant *
+NocturneCXXABI::getSingleArgCompleteDtor(llvm::FunctionCallee Dtor) {
+  llvm::FunctionType *FTy = Dtor.getFunctionType();
+  if (FTy->getNumParams() <= 1)
+    return cast<llvm::Constant>(Dtor.getCallee());
+
+  // Unified destructor takes (ptr this, i64 mode), while runtime hooks
+  // (n_exc_prepare, n_image_atexit, n_thread_atexit) call void(*)(void*).
+  // Synthesize a tiny internal 1-arg wrapper tail-calling dtor(obj, COMPLETE).
+  SmallString<256> WrapperName;
+  WrapperName.append("__nocturne_dtor1$");
+  WrapperName.append(Dtor.getCallee()->getName());
+  if (llvm::Function *Existing = CGM.getModule().getFunction(WrapperName))
+    return Existing;
+
+  llvm::FunctionType *WrapTy =
+      llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
+  llvm::Function *WrapFn = llvm::Function::Create(
+      WrapTy, llvm::GlobalValue::InternalLinkage, WrapperName.str(),
+      &CGM.getModule());
+  WrapFn->setDSOLocal(true);
+  WrapFn->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
+  CGM.SetLLVMFunctionAttributesForDefinition(nullptr, WrapFn);
+
+  llvm::BasicBlock *BB =
+      llvm::BasicBlock::Create(CGM.getLLVMContext(), "entry", WrapFn);
+  CGBuilderTy Builder(CGM, BB);
+  llvm::Value *Args[] = {
+      WrapFn->getArg(0),
+      llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_DTOR_COMPLETE),
+  };
+  llvm::CallInst *CI = Builder.CreateCall(Dtor, Args);
+  if (auto *TargetFn = dyn_cast<llvm::Function>(Dtor.getCallee()))
+    CI->setCallingConv(TargetFn->getCallingConv());
+  CI->setTailCallKind(llvm::CallInst::TCK_Tail);
+  Builder.CreateRetVoid();
+  return WrapFn;
+}
+
+//===----------------------------------------------------------------------===//
 // Exceptions (docs/nocturne-cxx-abi.md §7)
 //===----------------------------------------------------------------------===//
 
@@ -1007,7 +1028,9 @@ void NocturneCXXABI::emitVirtualObjectDelete(CodeGenFunction &CGF,
 }
 
 void NocturneCXXABI::emitRethrow(CodeGenFunction &CGF, bool isNoReturn) {
-  llvm::CallBase *Call = CGF.EmitRuntimeCallOrInvoke(getRethrowFn(CGM));
+  // docs/nocturne-cxx-abi.md §7: n_exc_raise(NULL) rethrows active exception.
+  llvm::CallBase *Call = CGF.EmitRuntimeCallOrInvoke(
+      getExcRaiseFn(CGM), llvm::ConstantPointerNull::get(CGM.Int8PtrTy));
   if (isNoReturn) {
     Call->setDoesNotReturn();
     CGF.Builder.CreateUnreachable();
@@ -1018,15 +1041,6 @@ void NocturneCXXABI::emitThrow(CodeGenFunction &CGF, const CXXThrowExpr *E) {
   QualType ThrowType = E->getSubExpr()->getType();
   uint64_t TypeSize = getContext().getTypeSizeInChars(ThrowType).getQuantity();
 
-  llvm::Value *ExnPtr = CGF.EmitNounwindRuntimeCall(
-      getAllocExceptionFn(CGM), llvm::ConstantInt::get(CGM.Int64Ty, TypeSize),
-      "exception");
-
-  // Initialize exception object (pushes n_cxx_free_exception EH cleanup and
-  // deactivates it upon successful construction).
-  CharUnits ExnAlign = getContext().getTypeAlignInChars(ThrowType);
-  CGF.EmitAnyExprToExn(E->getSubExpr(), Address(ExnPtr, CGF.Int8Ty, ExnAlign));
-
   llvm::Constant *TypeInfo =
       CGM.GetAddrOfRTTIDescriptor(ThrowType, /*ForEH=*/true);
 
@@ -1035,12 +1049,24 @@ void NocturneCXXABI::emitThrow(CodeGenFunction &CGF, const CXXThrowExpr *E) {
     const auto *RD = cast<CXXRecordDecl>(RT->getDecl());
     if (!RD->hasTrivialDestructor()) {
       const CXXDestructorDecl *Dtor = RD->getDestructor();
-      DtorPtr = CGM.getAddrOfCXXStructor(GlobalDecl(Dtor, Dtor_Complete));
+      llvm::FunctionCallee DtorCallee =
+          CGM.getAddrAndTypeOfCXXStructor(GlobalDecl(Dtor, Dtor_Unified));
+      DtorPtr = getSingleArgCompleteDtor(DtorCallee);
     }
   }
 
-  CGF.EmitRuntimeCallOrInvoke(getThrowFn(CGM), {ExnPtr, TypeInfo, DtorPtr})
-      ->setDoesNotReturn();
+  // Allocate and initialize exception header in a single call.
+  llvm::Value *PrepareArgs[] = {
+      llvm::ConstantInt::get(CGM.Int64Ty, TypeSize), TypeInfo, DtorPtr};
+  llvm::Value *ExnPtr = CGF.EmitNounwindRuntimeCall(
+      getExcPrepareFn(CGM), PrepareArgs, "exception");
+
+  // Initialize exception object (pushes n_exc_discard EH cleanup and
+  // deactivates it upon successful construction).
+  CharUnits ExnAlign = getContext().getTypeAlignInChars(ThrowType);
+  CGF.EmitAnyExprToExn(E->getSubExpr(), Address(ExnPtr, CGF.Int8Ty, ExnAlign));
+
+  CGF.EmitRuntimeCallOrInvoke(getExcRaiseFn(CGM), ExnPtr)->setDoesNotReturn();
   CGF.Builder.CreateUnreachable();
 }
 
@@ -1049,7 +1075,7 @@ void NocturneCXXABI::emitBeginCatch(CodeGenFunction &CGF,
   VarDecl *CatchParam = C->getExceptionDecl();
   if (!CatchParam) {
     llvm::Value *Exn = CGF.getExceptionFromSlot();
-    callBeginCatch(CGF, Exn, /*EndMightThrow=*/true);
+    callExcEnter(CGF, Exn, /*LeaveMightThrow=*/true);
     return;
   }
 
@@ -1065,14 +1091,16 @@ void NocturneCXXABI::emitBeginCatch(CodeGenFunction &CGF,
 llvm::CallInst *
 NocturneCXXABI::emitTerminateForUnexpectedException(CodeGenFunction &CGF,
                                                     llvm::Value *Exn) {
-  return CGF.EmitNounwindRuntimeCall(CGM.getTerminateFn());
+  return CGF.EmitNounwindRuntimeCall(
+      getPanicFn(CGM),
+      llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_PANIC_TERMINATE));
 }
 
 //===----------------------------------------------------------------------===//
 // Flat 64-bit Self-Relative RTTI (docs/nocturne-cxx-abi.md §4)
 //===----------------------------------------------------------------------===//
 
-std::pair<llvm::GlobalVariable *, uint64_t>
+NocturneCXXABI::RTTINameInfo
 NocturneCXXABI::emitRTTINameGlobal(QualType Ty, bool IsInternal) {
   SmallString<256> SymName;
   {
@@ -1080,14 +1108,17 @@ NocturneCXXABI::emitRTTINameGlobal(QualType Ty, bool IsInternal) {
     getMangleContext().mangleCXXRTTIName(Ty, Out);
   }
 
-  // _NTS<type> -> canonical type name string is <type>.
+  // N$ts$<type> -> canonical type name string is <type> (strip 5-byte prefix).
   StringRef SymRef = SymName.str();
-  StringRef RawName = SymRef.starts_with("_NTS") ? SymRef.substr(4) : SymRef;
+  StringRef RawName = SymRef.starts_with("N$ts$") ? SymRef.substr(5) : SymRef;
+  uint64_t NameBytes = RawName.size();
   uint64_t NameHash = fnv1a64(RawName);
 
   if (llvm::GlobalVariable *Existing = CGM.getModule().getNamedGlobal(SymRef))
-    return {Existing, NameHash};
+    return {Existing, NameBytes, NameHash};
 
+  // Trailing NUL is emitted for std::type_info::name() C-string API; runtime
+  // equality/ordering always uses name_bytes + memcmp.
   llvm::Constant *Init =
       llvm::ConstantDataArray::getString(CGM.getLLVMContext(), RawName);
   auto Linkage = IsInternal ? llvm::GlobalValue::InternalLinkage
@@ -1102,7 +1133,7 @@ NocturneCXXABI::emitRTTINameGlobal(QualType Ty, bool IsInternal) {
   if (CGM.supportsCOMDAT() && GV->isWeakForLinker())
     GV->setComdat(CGM.getModule().getOrInsertComdat(GV->getName()));
 
-  return {GV, NameHash};
+  return {GV, NameBytes, NameHash};
 }
 
 llvm::GlobalVariable *
@@ -1132,11 +1163,14 @@ NocturneCXXABI::emitRTTIBaseArray(const CXXRecordDecl *RD, bool IsInternal) {
   unsigned Idx = 0;
   for (const CXXBaseSpecifier &Base : RD->bases()) {
     const CXXRecordDecl *BaseRD = Base.getType()->getAsCXXRecordDecl();
-    int64_t Offset =
+    // docs/nocturne-cxx-abi.md §4:
+    //   non-virtual: byte offset from derived start.
+    //   virtual: 0-based index into n_cxx_vtable::vbases[].
+    int64_t Location =
         Base.isVirtual()
-            ? CGM.getNocturneVTableContext()
-                  .getVirtualBaseOffsetOffset(RD, BaseRD)
-                  .getQuantity()
+            ? static_cast<int64_t>(
+                  CGM.getNocturneVTableContext().getVirtualBaseIndex(RD,
+                                                                     BaseRD))
             : Layout.getBaseClassOffset(BaseRD).getQuantity();
     uint64_t BFlags = 0;
     if (Base.isVirtual())
@@ -1144,11 +1178,13 @@ NocturneCXXABI::emitRTTIBaseArray(const CXXRecordDecl *RD, bool IsInternal) {
     if (Base.getAccessSpecifier() == AS_public)
       BFlags |= N_CXX_BASE_PUBLIC;
 
-    // struct n_cxx_base_info { int64_t type_rel; int64_t offset; uint64_t flags; };
+    // struct n_cxx_base_entry (24 bytes):
+    //   { int64_t type_rel; int64_t location; uint64_t flags; }
     auto Entry = Arr.beginStruct();
     Entry.addRelativeOffsetToPosition(CGM.Int64Ty, BaseTIs[Idx++],
                                       /*position=*/0);
-    Entry.addInt(CGM.Int64Ty, static_cast<uint64_t>(Offset), /*isSigned=*/true);
+    Entry.addInt(CGM.Int64Ty, static_cast<uint64_t>(Location),
+                 /*isSigned=*/true);
     Entry.addInt(CGM.Int64Ty, BFlags);
     Entry.finishAndAddTo(Arr);
   }
@@ -1168,7 +1204,8 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   Ty = getContext().getCanonicalType(Ty).getUnqualifiedType();
 
   const auto *RT = dyn_cast<RecordType>(Ty);
-  const CXXRecordDecl *RD = RT ? dyn_cast<CXXRecordDecl>(RT->getDecl()) : nullptr;
+  const CXXRecordDecl *RD =
+      RT ? dyn_cast<CXXRecordDecl>(RT->getDecl()) : nullptr;
   bool IsIncompleteClass = RD && !RD->hasDefinition();
 
   SmallString<256> SymName;
@@ -1177,12 +1214,11 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
     getMangleContext().mangleCXXRTTI(Ty, Out);
   }
 
-  // If this class is currently incomplete, keep its RTTI internal under a
-  // distinct symbol name so it cannot collide with a complete definition later
-  // in this TU or in another TU.
+  // Keep incomplete class RTTI internal under a distinct name so it cannot
+  // collide with a complete definition later in this TU or another TU.
   SmallString<256> LookupName(SymName);
   if (IsIncompleteClass)
-    LookupName.append(".incomplete");
+    LookupName.append("$incomplete");
 
   if (llvm::GlobalVariable *Existing =
           CGM.getModule().getNamedGlobal(LookupName))
@@ -1191,19 +1227,19 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   bool IsInternal = !isExternallyVisible(Ty->getLinkage());
   uint64_t Flags = IsInternal ? N_CXX_TYPE_INTERNAL : 0;
 
-  auto [NameGV, NameHash] = emitRTTINameGlobal(Ty, IsInternal);
+  RTTINameInfo NameInfo = emitRTTINameGlobal(Ty, IsInternal);
 
-  // Determine kind, flags, and any referenced target descriptors BEFORE
-  // creating this descriptor's ConstantInitBuilder.
-  uint64_t Kind = N_CXX_TYPE_FUNDAMENTAL;
+  // Determine kind, flags, and referenced descriptors BEFORE creating this
+  // descriptor's ConstantInitBuilder.
+  uint64_t Kind = N_CXX_TYPE_SCALAR;
   uint64_t BaseCount = 0;
   llvm::GlobalVariable *BasesGV = nullptr;
   llvm::Constant *PointeeTI = nullptr;
-  llvm::Constant *ClassTI = nullptr;
+  llvm::Constant *RecordTI = nullptr;
 
   switch (Ty->getTypeClass()) {
   case Type::Record: {
-    Kind = N_CXX_TYPE_CLASS;
+    Kind = N_CXX_TYPE_RECORD;
     if (IsIncompleteClass) {
       Flags |= N_CXX_TYPE_INCOMPLETE;
     } else if (RD) {
@@ -1265,12 +1301,12 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
             UnqualPointee, FunctionProtoType::ExceptionSpecInfo(EST_None));
       }
     }
-    QualType ClassTy =
+    QualType RecordTy =
         getContext().getCanonicalTagType(MPT->getMostRecentCXXRecordDecl());
-    if (ClassTy->isIncompleteType())
+    if (RecordTy->isIncompleteType())
       Flags |= N_CXX_TYPE_INCOMPLETE;
     PointeeTI = getAddrOfRTTIDescriptor(UnqualPointee);
-    ClassTI = getAddrOfRTTIDescriptor(ClassTy);
+    RecordTI = getAddrOfRTTIDescriptor(RecordTy);
     break;
   }
 
@@ -1295,7 +1331,7 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
     break;
 
   default:
-    Kind = N_CXX_TYPE_FUNDAMENTAL;
+    Kind = N_CXX_TYPE_SCALAR;
     break;
   }
 
@@ -1303,26 +1339,32 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   // (field 0).
   ConstantInitBuilder Builder(CGM);
   auto S = Builder.beginStruct();
-  // struct n_cxx_type_info head (32 bytes):
+  // struct n_cxx_type head (40 bytes):
+  //   { uint64_t kind; uint64_t flags; int64_t name_rel;
+  //     uint64_t name_bytes; uint64_t name_hash; }
   S.addInt(CGM.Int64Ty, Kind);
   S.addInt(CGM.Int64Ty, Flags);
-  S.addRelativeOffsetToPosition(CGM.Int64Ty, NameGV, /*position=*/0);
-  S.addInt(CGM.Int64Ty, NameHash);
+  S.addRelativeOffsetToPosition(CGM.Int64Ty, NameInfo.GV, /*position=*/0);
+  S.addInt(CGM.Int64Ty, NameInfo.NameBytes);
+  S.addInt(CGM.Int64Ty, NameInfo.NameHash);
 
-  if (Kind == N_CXX_TYPE_CLASS) {
-    // struct n_cxx_class_type_info (48 bytes):
+  if (Kind == N_CXX_TYPE_RECORD) {
+    // struct n_cxx_record_type (56 bytes):
+    //   { head; uint64_t base_count; int64_t bases_rel; }
     S.addInt(CGM.Int64Ty, BaseCount);
     if (BasesGV)
       S.addRelativeOffsetToPosition(CGM.Int64Ty, BasesGV, /*position=*/0);
     else
       S.addInt(CGM.Int64Ty, 0);
   } else if (Kind == N_CXX_TYPE_POINTER) {
-    // struct n_cxx_pointer_type_info (40 bytes):
+    // struct n_cxx_pointer_type (48 bytes):
+    //   { head; int64_t pointee_rel; }
     S.addRelativeOffsetToPosition(CGM.Int64Ty, PointeeTI, /*position=*/0);
   } else if (Kind == N_CXX_TYPE_MEMBER_PTR) {
-    // struct n_cxx_member_ptr_type_info (48 bytes):
+    // struct n_cxx_member_ptr_type (56 bytes):
+    //   { head; int64_t pointee_rel; int64_t record_rel; }
     S.addRelativeOffsetToPosition(CGM.Int64Ty, PointeeTI, /*position=*/0);
-    S.addRelativeOffsetToPosition(CGM.Int64Ty, ClassTI, /*position=*/0);
+    S.addRelativeOffsetToPosition(CGM.Int64Ty, RecordTI, /*position=*/0);
   }
 
   auto Linkage = (IsInternal || IsIncompleteClass)
@@ -1344,12 +1386,18 @@ NocturneCXXABI::getAddrOfCXXCatchHandlerType(QualType Ty,
 }
 
 void NocturneCXXABI::EmitBadTypeidCall(CodeGenFunction &CGF) {
-  CGF.EmitRuntimeCallOrInvoke(getBadTypeidFn(CGM))->setDoesNotReturn();
+  CGF.EmitRuntimeCallOrInvoke(
+         getPanicFn(CGM),
+         llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_PANIC_BAD_TYPEID))
+      ->setDoesNotReturn();
   CGF.Builder.CreateUnreachable();
 }
 
 bool NocturneCXXABI::EmitBadCastCall(CodeGenFunction &CGF) {
-  CGF.EmitRuntimeCallOrInvoke(getBadCastFn(CGM))->setDoesNotReturn();
+  CGF.EmitRuntimeCallOrInvoke(
+         getPanicFn(CGM),
+         llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_PANIC_BAD_CAST))
+      ->setDoesNotReturn();
   CGF.Builder.CreateUnreachable();
   return true;
 }
@@ -1358,16 +1406,17 @@ llvm::Value *NocturneCXXABI::EmitTypeid(CodeGenFunction &CGF,
                                         QualType SrcRecordTy, Address ThisPtr,
                                         llvm::Type *StdTypeInfoPtrTy) {
   // docs/nocturne-cxx-abi.md §3:
-  //   V - 8 holds int64_t rtti_rel = (int64_t)&type_info - (int64_t)V.
+  //   [vptr + 8] holds int64_t type_rel = (int64_t)&n_cxx_type - (int64_t)vptr.
   llvm::Value *VPtr = CGF.GetVTablePtr(ThisPtr, CGM.GlobalsInt8PtrTy,
                                        SrcRecordTy->getAsCXXRecordDecl());
-  llvm::Value *RTTIRelPtr = CGF.Builder.CreateInBoundsGEP(
-      CGM.Int64Ty, VPtr, llvm::ConstantInt::getSigned(CGM.Int64Ty, -1),
-      "vtable.rtti.ptr");
-  llvm::Value *RTTIRel = CGF.Builder.CreateAlignedLoad(
-      CGM.Int64Ty, RTTIRelPtr, llvm::Align(8), "vtable.rtti.rel");
+  llvm::Value *TypeRelPtr = CGF.Builder.CreateInBoundsGEP(
+      CGM.Int8Ty, VPtr,
+      llvm::ConstantInt::get(CGM.Int64Ty, VTableTypeRelByteOffset),
+      "vtable.type_rel.ptr");
+  llvm::Value *TypeRel = CGF.Builder.CreateAlignedLoad(
+      CGM.Int64Ty, TypeRelPtr, llvm::Align(8), "vtable.type_rel");
   llvm::Value *TypeInfo =
-      CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, RTTIRel, "typeid");
+      CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, TypeRel, "typeid");
   return CGF.Builder.CreateBitCast(TypeInfo, StdTypeInfoPtrTy);
 }
 
@@ -1375,14 +1424,11 @@ llvm::Value *NocturneCXXABI::emitDynamicCastToVoid(CodeGenFunction &CGF,
                                                    Address Value,
                                                    QualType SrcRecordTy) {
   // docs/nocturne-cxx-abi.md §3:
-  //   V - 16 holds int64_t offset_to_top.
+  //   [vptr + 0] holds int64_t offset_to_top.
   llvm::Value *VPtr = CGF.GetVTablePtr(Value, CGM.GlobalsInt8PtrTy,
                                        SrcRecordTy->getAsCXXRecordDecl());
-  llvm::Value *OffsetPtr = CGF.Builder.CreateInBoundsGEP(
-      CGM.Int64Ty, VPtr, llvm::ConstantInt::getSigned(CGM.Int64Ty, -2),
-      "vtable.offset_to_top.ptr");
   llvm::Value *OffsetToTop = CGF.Builder.CreateAlignedLoad(
-      CGM.Int64Ty, OffsetPtr, llvm::Align(8), "vtable.offset_to_top");
+      CGM.Int64Ty, VPtr, llvm::Align(8), "vtable.offset_to_top");
   return CGF.Builder.CreateInBoundsGEP(
       CGM.Int8Ty, Value.emitRawPointer(CGF), OffsetToTop, "dynamic_cast.void");
 }
@@ -1395,15 +1441,11 @@ llvm::Value *NocturneCXXABI::emitDynamicCastCall(CodeGenFunction &CGF,
                                                  llvm::BasicBlock *CastEnd) {
   llvm::Constant *SrcRTTI = CGM.GetAddrOfRTTIDescriptor(SrcRecordTy);
   llvm::Constant *DstRTTI = CGM.GetAddrOfRTTIDescriptor(DestRecordTy);
-  CharUnits OffsetHint = computeDynamicCastHint(
-      getContext(), SrcRecordTy->getAsCXXRecordDecl(),
-      DestRecordTy->getAsCXXRecordDecl());
 
-  llvm::Value *Args[] = {
-      Value.emitRawPointer(CGF), SrcRTTI, DstRTTI,
-      llvm::ConstantInt::getSigned(CGM.Int64Ty, OffsetHint.getQuantity())};
-  llvm::Value *Result = CGF.EmitNounwindRuntimeCall(getDynamicCastFn(CGM), Args,
-                                                    "dynamic_cast");
+  // docs/nocturne-cxx-abi.md §7: 3-argument n_cxx_cast(obj, src, dst).
+  llvm::Value *Args[] = {Value.emitRawPointer(CGF), SrcRTTI, DstRTTI};
+  llvm::Value *Result =
+      CGF.EmitNounwindRuntimeCall(getCastFn(CGM), Args, "dynamic_cast");
 
   if (DestTy->isReferenceType()) {
     llvm::BasicBlock *CastNull = CGF.createBasicBlock("dynamic_cast.bad_cast");
@@ -1417,27 +1459,51 @@ llvm::Value *NocturneCXXABI::emitDynamicCastCall(CodeGenFunction &CGF,
 }
 
 //===----------------------------------------------------------------------===//
-// Constructors, Destructors, VTables, VTT & Thunks
+// Single Constructor, Single Unified Destructor, VTables & Thunks (§1.2, §3)
 //===----------------------------------------------------------------------===//
 
 bool NocturneCXXABI::NeedsVTTParameter(GlobalDecl GD) {
-  const auto *MD = cast<CXXMethodDecl>(GD.getDecl());
-  if (!MD->getParent()->getNumVBases())
-    return false;
-  if (isa<CXXConstructorDecl>(MD))
-    return GD.getCtorType() == Ctor_Base;
-  if (isa<CXXDestructorDecl>(MD))
-    return GD.getDtorType() == Dtor_Base;
-  return false;
+  // Only constructors of classes with virtual bases take the hidden
+  // `const struct n_cxx_vtable *const *sub_vtables` parameter.
+  const auto *CD = dyn_cast<CXXConstructorDecl>(GD.getDecl());
+  return CD && CD->getParent()->getNumVBases() > 0;
+}
+
+llvm::BasicBlock *
+NocturneCXXABI::EmitCtorCompleteObjectHandler(CodeGenFunction &CGF,
+                                              const CXXRecordDecl *RD) {
+  // docs/nocturne-cxx-abi.md §1.2:
+  //   sub_vtables == NULL -> complete object: execute virtual base inits.
+  //   sub_vtables != NULL -> base subobject: skip virtual base inits.
+  llvm::Value *SubVTables = getStructorImplicitParamValue(CGF);
+  assert(SubVTables && "ctor with vbases missing sub_vtables parameter");
+
+  llvm::Value *IsComplete =
+      CGF.Builder.CreateIsNull(SubVTables, "ctor.is_complete");
+  llvm::BasicBlock *InitVBasesBB = CGF.createBasicBlock("ctor.init_vbases");
+  llvm::BasicBlock *SkipVBasesBB = CGF.createBasicBlock("ctor.skip_vbases");
+  CGF.Builder.CreateCondBr(IsComplete, InitVBasesBB, SkipVBasesBB);
+  CGF.EmitBlock(InitVBasesBB);
+  return SkipVBasesBB;
 }
 
 CGCXXABI::AddedStructorArgCounts
 NocturneCXXABI::buildStructorSignature(GlobalDecl GD,
                                        SmallVectorImpl<CanQualType> &ArgTys) {
+  // Insert the hidden parameter immediately after 'this' (index 1).
   if (NeedsVTTParameter(GD)) {
-    ArgTys.push_back(getContext().getCanonicalParamType(
-        getContext().getPointerType(getContext().VoidPtrTy)));
+    ArgTys.insert(ArgTys.begin() + 1,
+                  getContext().getCanonicalParamType(
+                      getContext().getPointerType(getContext().VoidPtrTy)));
     return AddedStructorArgCounts::prefix(1);
+  }
+  if (const auto *DD = dyn_cast<CXXDestructorDecl>(GD.getDecl())) {
+    if (hasDestructorModeParam(DD)) {
+      ArgTys.insert(ArgTys.begin() + 1,
+                    getContext().getCanonicalParamType(
+                        getContext().getSizeType()));
+      return AddedStructorArgCounts::prefix(1);
+    }
   }
   return AddedStructorArgCounts();
 }
@@ -1445,40 +1511,60 @@ NocturneCXXABI::buildStructorSignature(GlobalDecl GD,
 void NocturneCXXABI::addImplicitStructorParams(CodeGenFunction &CGF,
                                                QualType &ResTy,
                                                FunctionArgList &Params) {
-  if (!NeedsVTTParameter(CGF.CurGD))
-    return;
-
   const auto *MD = cast<CXXMethodDecl>(CGF.CurGD.getDecl());
-  QualType VTTTy = getContext().getPointerType(getContext().VoidPtrTy);
-  auto *VTTDecl = ImplicitParamDecl::Create(
-      getContext(), nullptr, MD->getLocation(), &getContext().Idents.get("vtt"),
-      VTTTy, ImplicitParamKind::CXXVTT);
-  Params.insert(Params.begin() + 1, VTTDecl);
-  getStructorImplicitParamDecl(CGF) = VTTDecl;
+
+  if (NeedsVTTParameter(CGF.CurGD)) {
+    QualType SubVTTy = getContext().getPointerType(getContext().VoidPtrTy);
+    auto *SubVTDecl = ImplicitParamDecl::Create(
+        getContext(), nullptr, MD->getLocation(),
+        &getContext().Idents.get("sub_vtables"), SubVTTy,
+        ImplicitParamKind::CXXVTT);
+    Params.insert(Params.begin() + 1, SubVTDecl);
+    getStructorImplicitParamDecl(CGF) = SubVTDecl;
+    return;
+  }
+
+  if (const auto *DD = dyn_cast<CXXDestructorDecl>(MD)) {
+    if (hasDestructorModeParam(DD)) {
+      QualType ModeTy = getContext().getSizeType();
+      auto *ModeDecl = ImplicitParamDecl::Create(
+          getContext(), nullptr, DD->getLocation(),
+          &getContext().Idents.get("dtor_mode"), ModeTy,
+          ImplicitParamKind::Other);
+      Params.insert(Params.begin() + 1, ModeDecl);
+      getStructorImplicitParamDecl(CGF) = ModeDecl;
+    }
+  }
 }
 
 void NocturneCXXABI::EmitInstanceFunctionProlog(CodeGenFunction &CGF) {
   llvm::Value *This = loadIncomingCXXThis(CGF);
   setCXXABIThisValue(CGF, This);
 
-  if (ImplicitParamDecl *VTTDecl = getStructorImplicitParamDecl(CGF)) {
-    getStructorImplicitParamValue(CGF) =
-        CGF.Builder.CreateLoad(CGF.GetAddrOfLocalVar(VTTDecl), "vtt");
+  if (ImplicitParamDecl *ImplicitDecl = getStructorImplicitParamDecl(CGF)) {
+    getStructorImplicitParamValue(CGF) = CGF.Builder.CreateLoad(
+        CGF.GetAddrOfLocalVar(ImplicitDecl), ImplicitDecl->getName());
   }
 
   if (HasThisReturn(CGF.CurGD))
     CGF.Builder.CreateStore(getThisValue(CGF), CGF.ReturnValue);
 }
 
-llvm::Value *NocturneCXXABI::getVTTParameter(CodeGenFunction &CGF,
-                                             GlobalDecl GD, bool ForVirtualBase,
-                                             bool Delegating) {
+llvm::Value *NocturneCXXABI::getSubVTablesParameter(CodeGenFunction &CGF,
+                                                    GlobalDecl GD,
+                                                    bool ForVirtualBase,
+                                                    bool Delegating) {
   if (!NeedsVTTParameter(GD))
     return nullptr;
 
   if (Delegating)
     return CGF.LoadCXXVTT();
 
+  // Complete object construction passes nullptr for sub_vtables.
+  if (GD.getCtorType() == Ctor_Complete)
+    return llvm::ConstantPointerNull::get(CGM.GlobalsInt8PtrTy);
+
+  // Base subobject construction (Ctor_Base): pass pointer to sub-table entry.
   const CXXRecordDecl *RD =
       cast<CXXMethodDecl>(CGF.CurGD.getDecl())->getParent();
   const CXXRecordDecl *Base = cast<CXXMethodDecl>(GD.getDecl())->getParent();
@@ -1492,52 +1578,100 @@ llvm::Value *NocturneCXXABI::getVTTParameter(CodeGenFunction &CGF,
         CGM.getVTables().getSubVTTIndex(RD, BaseSubobject(Base, BaseOffset));
   }
 
+  llvm::GlobalVariable *VTT = CGM.getVTables().GetAddrOfVTT(RD);
+  llvm::Value *CompleteSubVTT = CGF.Builder.CreateConstInBoundsGEP2_64(
+      VTT->getValueType(), VTT, 0, SubVTTIndex, "subvt.complete");
+
   if (NeedsVTTParameter(CGF.CurGD)) {
-    llvm::Value *VTT = CGF.LoadCXXVTT();
-    if (SubVTTIndex == 0)
-      return VTT;
-    return CGF.Builder.CreateConstInBoundsGEP1_64(CGM.GlobalsInt8PtrTy, VTT,
-                                                  SubVTTIndex, "subvtt");
+    llvm::Value *CurSubVTables = CGF.LoadCXXVTT();
+    if (RD->isAbstract()) {
+      if (SubVTTIndex == 0)
+        return CurSubVTables;
+      return CGF.Builder.CreateConstInBoundsGEP1_64(
+          CGM.GlobalsInt8PtrTy, CurSubVTables, SubVTTIndex, "subvt");
+    }
+    // If RD is being constructed as a complete object (CurSubVTables == nullptr),
+    // select RD's own sub_vtables array; otherwise index CurSubVTables.
+    llvm::Value *IsComplete =
+        CGF.Builder.CreateIsNull(CurSubVTables, "subvt.is_null");
+    llvm::Value *NestedSubVTT =
+        SubVTTIndex == 0
+            ? CurSubVTables
+            : CGF.Builder.CreateConstGEP1_64(
+                  CGM.GlobalsInt8PtrTy, CurSubVTables, SubVTTIndex,
+                  "subvt.nested");
+    return CGF.Builder.CreateSelect(IsComplete, CompleteSubVTT, NestedSubVTT,
+                                    "subvt");
   }
 
-  llvm::GlobalVariable *VTT = CGM.getVTables().GetAddrOfVTT(RD);
-  return CGF.Builder.CreateConstInBoundsGEP2_64(VTT->getValueType(), VTT, 0,
-                                                SubVTTIndex, "subvtt");
+  return CompleteSubVTT;
 }
 
 CGCXXABI::AddedStructorArgs NocturneCXXABI::getImplicitConstructorArgs(
     CodeGenFunction &CGF, const CXXConstructorDecl *D, CXXCtorType Type,
     bool ForVirtualBase, bool Delegating) {
-  llvm::Value *VTT =
-      getVTTParameter(CGF, GlobalDecl(D, Type), ForVirtualBase, Delegating);
-  if (!VTT)
+  llvm::Value *SubVTables =
+      getSubVTablesParameter(CGF, GlobalDecl(D, Type), ForVirtualBase,
+                             Delegating);
+  if (!SubVTables)
     return AddedStructorArgs();
   return AddedStructorArgs::prefix(
-      {{VTT, getContext().getPointerType(getContext().VoidPtrTy)}});
+      {{SubVTables, getContext().getPointerType(getContext().VoidPtrTy)}});
 }
 
 llvm::Value *NocturneCXXABI::getCXXDestructorImplicitParam(
     CodeGenFunction &CGF, const CXXDestructorDecl *DD, CXXDtorType Type,
     bool ForVirtualBase, bool Delegating) {
-  return getVTTParameter(CGF, GlobalDecl(DD, Type), ForVirtualBase, Delegating);
+  if (!hasDestructorModeParam(DD))
+    return nullptr;
+
+  // If a delegating constructor on a class with virtual bases unwinds after
+  // delegating, destroy virtual bases iff sub_vtables == nullptr (complete).
+  if (Delegating && isa<CXXConstructorDecl>(CGF.CurGD.getDecl()) &&
+      NeedsVTTParameter(CGF.CurGD)) {
+    llvm::Value *IsComplete =
+        CGF.Builder.CreateIsNull(CGF.LoadCXXVTT(), "dtor.from_ctor_complete");
+    return CGF.Builder.CreateZExt(IsComplete, CGM.Int64Ty, "dtor.mode");
+  }
+
+  uint64_t Mode = N_CXX_DTOR_COMPLETE;
+  switch (Type) {
+  case Dtor_Base:
+    Mode = N_CXX_DTOR_SUBOBJECT;
+    break;
+  case Dtor_Complete:
+  case Dtor_Unified:
+    Mode = N_CXX_DTOR_COMPLETE;
+    break;
+  case Dtor_Deleting:
+  case Dtor_VectorDeleting:
+    Mode = N_CXX_DTOR_DELETE;
+    break;
+  case Dtor_Comdat:
+    llvm_unreachable("Nocturne ABI does not use Dtor_Comdat");
+  }
+  return llvm::ConstantInt::get(CGM.Int64Ty, Mode);
 }
 
 void NocturneCXXABI::EmitCXXConstructors(const CXXConstructorDecl *D) {
-  // Always emit the base subobject constructor (C2).
-  CGM.EmitGlobal(GlobalDecl(D, Ctor_Base));
-  // Emit the complete object constructor (C1) unless the class is abstract.
-  if (!D->getParent()->isAbstract())
-    CGM.EmitGlobal(GlobalDecl(D, Ctor_Complete));
+  // docs/nocturne-cxx-abi.md §1.2: emit a single constructor (Ctor_Complete).
+  CGM.EmitGlobal(GlobalDecl(D, Ctor_Complete));
 }
 
 void NocturneCXXABI::EmitCXXDestructors(const CXXDestructorDecl *D) {
-  CGM.EmitGlobal(GlobalDecl(D, Dtor_Base));
-  CGM.EmitGlobal(GlobalDecl(D, Dtor_Complete));
-  if (D->isVirtual())
-    CGM.EmitGlobal(GlobalDecl(D, Dtor_Deleting));
+  // docs/nocturne-cxx-abi.md §1.2: emit a single unified destructor.
+  CGM.EmitGlobal(GlobalDecl(D, Dtor_Unified));
 }
 
 void NocturneCXXABI::emitCXXStructor(GlobalDecl GD) {
+  if (isa<CXXConstructorDecl>(GD.getDecl())) {
+    CGM.codegenCXXStructor(GD.getWithCtorType(Ctor_Complete));
+    return;
+  }
+  if (isa<CXXDestructorDecl>(GD.getDecl())) {
+    CGM.codegenCXXStructor(GD.getWithDtorType(Dtor_Unified));
+    return;
+  }
   CGM.codegenCXXStructor(GD);
 }
 
@@ -1546,15 +1680,25 @@ void NocturneCXXABI::EmitDestructorCall(CodeGenFunction &CGF,
                                         CXXDtorType Type, bool ForVirtualBase,
                                         bool Delegating, Address This,
                                         QualType ThisTy) {
-  GlobalDecl GD(DD, Type);
-  llvm::Value *VTT =
+  GlobalDecl GD(DD, Dtor_Unified);
+  llvm::Value *Mode =
       getCXXDestructorImplicitParam(CGF, DD, Type, ForVirtualBase, Delegating);
-  QualType VTTTy =
-      VTT ? getContext().getPointerType(getContext().VoidPtrTy) : QualType();
+  QualType ModeTy = Mode ? getContext().getSizeType() : QualType();
 
   CGCallee Callee = CGCallee::forDirect(CGM.getAddrOfCXXStructor(GD), GD);
-  CGF.EmitCXXDestructorCall(GD, Callee, This.emitRawPointer(CGF), ThisTy, VTT,
-                            VTTTy, /*E=*/nullptr);
+  CGF.EmitCXXDestructorCall(GD, Callee, This.emitRawPointer(CGF), ThisTy, Mode,
+                            ModeTy, /*CE=*/nullptr);
+}
+
+void NocturneCXXABI::adjustCallArgsForDestructorThunk(CodeGenFunction &CGF,
+                                                      GlobalDecl GD,
+                                                      CallArgList &CallArgs) {
+  const auto *DD = cast<CXXDestructorDecl>(GD.getDecl());
+  if (hasDestructorModeParam(DD)) {
+    llvm::Value *Mode = getStructorImplicitParamValue(CGF);
+    assert(Mode && "destructor thunk missing mode parameter");
+    CallArgs.add(RValue::get(Mode), getContext().getSizeType());
+  }
 }
 
 llvm::GlobalVariable *NocturneCXXABI::getAddrOfVTable(const CXXRecordDecl *RD,
@@ -1657,19 +1801,48 @@ NocturneCXXABI::getVTableAddressPoint(BaseSubobject Base,
 llvm::Value *NocturneCXXABI::getVTableAddressPointInStructor(
     CodeGenFunction &CGF, const CXXRecordDecl *VTableClass, BaseSubobject Base,
     const CXXRecordDecl *NearestVBase) {
+  llvm::Constant *CompleteVTable = getVTableAddressPoint(Base, VTableClass);
+
   if ((Base.getBase()->getNumVBases() || NearestVBase != nullptr) &&
       NeedsVTTParameter(CGF.CurGD)) {
-    llvm::Value *VTT = CGF.LoadCXXVTT();
+    llvm::Value *SubVTables = CGF.LoadCXXVTT();
     uint64_t Index = (Base.getBase() == VTableClass)
                          ? 0
                          : CGM.getVTables().getSecondaryVirtualPointerIndex(
                                VTableClass, Base);
+
+    if (VTableClass->isAbstract()) {
+      llvm::Value *Slot = CGF.Builder.CreateConstInBoundsGEP1_64(
+          CGM.GlobalsInt8PtrTy, SubVTables, Index, "subvt.slot");
+      return CGF.Builder.CreateAlignedLoad(CGM.GlobalsInt8PtrTy, Slot,
+                                           CGF.getPointerAlign(), "vtable");
+    }
+
+    // Complete object construction passes sub_vtables == nullptr; base
+    // subobject construction passes a non-null sub_vtables array.
+    llvm::Value *IsComplete =
+        CGF.Builder.CreateIsNull(SubVTables, "subvt.is_null");
+    llvm::BasicBlock *LoadSubVTBB = CGF.createBasicBlock("vtable.subvt");
+    llvm::BasicBlock *DoneBB = CGF.createBasicBlock("vtable.done");
+    llvm::BasicBlock *OriginBB = CGF.Builder.GetInsertBlock();
+    CGF.Builder.CreateCondBr(IsComplete, DoneBB, LoadSubVTBB);
+
+    CGF.EmitBlock(LoadSubVTBB);
     llvm::Value *Slot = CGF.Builder.CreateConstInBoundsGEP1_64(
-        CGM.GlobalsInt8PtrTy, VTT, Index, "vtt.slot");
-    return CGF.Builder.CreateAlignedLoad(CGM.GlobalsInt8PtrTy, Slot,
-                                         CGF.getPointerAlign(), "vtable");
+        CGM.GlobalsInt8PtrTy, SubVTables, Index, "subvt.slot");
+    llvm::Value *SubVT = CGF.Builder.CreateAlignedLoad(
+        CGM.GlobalsInt8PtrTy, Slot, CGF.getPointerAlign(), "vtable.sub");
+    CGF.EmitBranch(DoneBB);
+
+    CGF.EmitBlock(DoneBB);
+    llvm::PHINode *PHI =
+        CGF.Builder.CreatePHI(CompleteVTable->getType(), 2, "vtable");
+    PHI->addIncoming(CompleteVTable, OriginBB);
+    PHI->addIncoming(SubVT, LoadSubVTBB);
+    return PHI;
   }
-  return getVTableAddressPoint(Base, VTableClass);
+
+  return CompleteVTable;
 }
 
 void NocturneCXXABI::emitVirtualInheritanceTables(const CXXRecordDecl *RD) {
@@ -1691,16 +1864,20 @@ CGCallee NocturneCXXABI::getVirtualFunctionPointer(CodeGenFunction &CGF,
                                                    llvm::Type *Ty,
                                                    SourceLocation Loc) {
   // docs/nocturne-cxx-abi.md §3:
-  //   vptr = *(const int64_t *const *)this
-  //   fn   = (const uint8_t *)vptr + vptr[slot]
+  //   v   = *(const struct n_cxx_vtable *const *)this
+  //   rel = v->methods[slot]  // *(const int64_t *)((const uint8_t *)v + 32 + 8*slot)
+  //   fn  = (const uint8_t *)v + rel
+  if (const auto *DD = dyn_cast<CXXDestructorDecl>(GD.getDecl()))
+    GD = GlobalDecl(DD, Dtor_Unified);
+
   const auto *MD = cast<CXXMethodDecl>(GD.getDecl());
   llvm::Value *VTable =
       CGF.GetVTablePtr(This, CGM.GlobalsInt8PtrTy, MD->getParent());
-  uint64_t VTableIndex =
-      CGM.getNocturneVTableContext().getMethodVTableIndex(GD);
+  uint64_t Slot = CGM.getNocturneVTableContext().getMethodVTableSlot(GD);
+  uint64_t ElementIdx = NocturneVTableContext::HeaderSlotCount + Slot;
 
   llvm::Value *SlotPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
-      CGM.Int64Ty, VTable, VTableIndex, "vfn.slot");
+      CGM.Int64Ty, VTable, ElementIdx, "vfn.slot");
   llvm::LoadInst *Rel = CGF.Builder.CreateAlignedLoad(
       CGM.Int64Ty, SlotPtr, llvm::Align(8), "vfn.rel");
   if (CGM.getCodeGenOpts().StrictVTablePointers)
@@ -1714,15 +1891,23 @@ CGCallee NocturneCXXABI::getVirtualFunctionPointer(CodeGenFunction &CGF,
 llvm::Value *NocturneCXXABI::GetVirtualBaseClassOffset(
     CodeGenFunction &CGF, Address This, const CXXRecordDecl *ClassDecl,
     const CXXRecordDecl *BaseClassDecl) {
-  llvm::Value *VTablePtr =
+  // docs/nocturne-cxx-abi.md §3:
+  //   vb = (const int64_t *)((const uint8_t *)vptr + vptr->vbases_rel)
+  //   offset = vb[vbase_index]
+  llvm::Value *VPtr =
       CGF.GetVTablePtr(This, CGM.GlobalsInt8PtrTy, ClassDecl);
-  CharUnits VBaseOffsetOffset =
-      CGM.getNocturneVTableContext().getVirtualBaseOffsetOffset(ClassDecl,
-                                                                BaseClassDecl);
-  llvm::Value *OffsetPtr = CGF.Builder.CreateInBoundsGEP(
-      CGM.Int8Ty, VTablePtr,
-      llvm::ConstantInt::getSigned(CGM.Int64Ty, VBaseOffsetOffset.getQuantity()),
-      "vbase.offset.ptr");
+  llvm::Value *VBasesRelPtr = CGF.Builder.CreateInBoundsGEP(
+      CGM.Int8Ty, VPtr,
+      llvm::ConstantInt::get(CGM.Int64Ty, VTableVBasesRelByteOffset),
+      "vtable.vbases_rel.ptr");
+  llvm::Value *VBasesRel = CGF.Builder.CreateAlignedLoad(
+      CGM.Int64Ty, VBasesRelPtr, llvm::Align(8), "vtable.vbases_rel");
+  llvm::Value *VBasesPtr =
+      CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, VBasesRel, "vtable.vbases");
+  uint64_t VBaseIndex = CGM.getNocturneVTableContext().getVirtualBaseIndex(
+      ClassDecl, BaseClassDecl);
+  llvm::Value *OffsetPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
+      CGM.Int64Ty, VBasesPtr, VBaseIndex, "vbase.offset.ptr");
   return CGF.Builder.CreateAlignedLoad(CGM.Int64Ty, OffsetPtr, llvm::Align(8),
                                        "vbase.offset");
 }
@@ -1736,17 +1921,20 @@ llvm::Value *NocturneCXXABI::EmitVirtualDestructorCall(
   assert(CE == nullptr || CE->arguments().empty());
   assert(DtorType == Dtor_Deleting || DtorType == Dtor_Complete);
 
-  GlobalDecl GD(Dtor, DtorType);
+  GlobalDecl GD(Dtor, Dtor_Unified);
   const CGFunctionInfo *FInfo =
       &CGM.getTypes().arrangeCXXStructorDeclaration(GD);
   llvm::FunctionType *Ty = CGM.getTypes().GetFunctionType(*FInfo);
   CGCallee Callee = CGCallee::forVirtual(CE, GD, This, Ty);
   QualType ThisTy = D ? D->getDestroyedType() : CE->getObjectType();
 
-  CGF.EmitCXXDestructorCall(GD, Callee, This.emitRawPointer(CGF), ThisTy,
-                            /*ImplicitParam=*/nullptr,
-                            /*ImplicitParamTy=*/QualType(), /*E=*/nullptr,
-                            CallOrInvoke);
+  uint64_t ModeVal =
+      (DtorType == Dtor_Deleting) ? N_CXX_DTOR_DELETE : N_CXX_DTOR_COMPLETE;
+  llvm::Value *Mode = llvm::ConstantInt::get(CGM.Int64Ty, ModeVal);
+  QualType ModeTy = getContext().getSizeType();
+
+  CGF.EmitCXXDestructorCall(GD, Callee, This.emitRawPointer(CGF), ThisTy, Mode,
+                            ModeTy, /*CE=*/nullptr, CallOrInvoke);
   return nullptr;
 }
 
@@ -1758,62 +1946,92 @@ void NocturneCXXABI::setThunkLinkage(llvm::Function *Thunk, bool ForVTable,
     Thunk->setLinkage(llvm::GlobalValue::LinkOnceODRLinkage);
 }
 
-llvm::Value *NocturneCXXABI::performTypeAdjustment(
-    CodeGenFunction &CGF, Address Ptr, int64_t NonVirtualAdjustment,
-    int64_t VirtualAdjustment, bool IsReturnAdjustment) {
-  llvm::Value *V = Ptr.emitRawPointer(CGF);
-  if (!NonVirtualAdjustment && !VirtualAdjustment)
-    return V;
+llvm::Value *NocturneCXXABI::performThisAdjustment(
+    CodeGenFunction &CGF, Address This, const CXXRecordDecl *UnadjustedClass,
+    const ThunkInfo &TI) {
+  // docs/nocturne-cxx-abi.md §3:
+  //   1. Non-virtual adjustment: V += TI.This.NonVirtual
+  //   2. Virtual adjustment (if VCallIndex != 0, 1-based):
+  //      vptr = *(const n_cxx_vtable **)V
+  //      vc   = (const int64_t *)((const uint8_t *)vptr + vptr->vcalls_rel)
+  //      V   += vc[VCallIndex - 1]
+  llvm::Value *V = This.emitRawPointer(CGF);
+  int64_t NonVirtual = TI.This.NonVirtual;
+  uint64_t VCallIndex = TI.This.Virtual.Nocturne.VCallIndex;
 
-  if (NonVirtualAdjustment && !IsReturnAdjustment)
+  if (NonVirtual)
     V = CGF.Builder.CreateInBoundsGEP(
-        CGF.Int8Ty, V,
-        llvm::ConstantInt::getSigned(CGM.Int64Ty, NonVirtualAdjustment));
+        CGF.Int8Ty, V, llvm::ConstantInt::getSigned(CGM.Int64Ty, NonVirtual));
 
-  if (VirtualAdjustment) {
+  if (VCallIndex) {
     llvm::LoadInst *VPtr = CGF.Builder.CreateAlignedLoad(
         CGM.GlobalsInt8PtrTy, V, CGF.getPointerAlign(), "vtable");
     CGM.DecorateInstructionWithTBAA(
         VPtr, CGM.getTBAAVTablePtrAccessInfo(CGM.GlobalsInt8PtrTy));
-    llvm::Value *OffsetPtr = CGF.Builder.CreateInBoundsGEP(
-        CGF.Int8Ty, VPtr,
-        llvm::ConstantInt::getSigned(CGM.Int64Ty, VirtualAdjustment),
-        "voffset.ptr");
-    llvm::Value *VirtualOffset = CGF.Builder.CreateAlignedLoad(
-        CGM.Int64Ty, OffsetPtr, llvm::Align(8), "voffset");
-    V = CGF.Builder.CreateGEP(CGF.Int8Ty, V, VirtualOffset);
+    llvm::Value *VCallsRelPtr = CGF.Builder.CreateInBoundsGEP(
+        CGM.Int8Ty, VPtr,
+        llvm::ConstantInt::get(CGM.Int64Ty, VTableVCallsRelByteOffset),
+        "vtable.vcalls_rel.ptr");
+    llvm::Value *VCallsRel = CGF.Builder.CreateAlignedLoad(
+        CGM.Int64Ty, VCallsRelPtr, llvm::Align(8), "vtable.vcalls_rel");
+    llvm::Value *VCallsPtr =
+        CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, VCallsRel, "vtable.vcalls");
+    llvm::Value *AdjPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
+        CGM.Int64Ty, VCallsPtr, VCallIndex - 1, "vcall.adj.ptr");
+    llvm::Value *Adj = CGF.Builder.CreateAlignedLoad(
+        CGM.Int64Ty, AdjPtr, llvm::Align(8), "vcall.adj");
+    V = CGF.Builder.CreateGEP(CGF.Int8Ty, V, Adj);
   }
 
-  if (NonVirtualAdjustment && IsReturnAdjustment)
-    V = CGF.Builder.CreateInBoundsGEP(
-        CGF.Int8Ty, V,
-        llvm::ConstantInt::getSigned(CGM.Int64Ty, NonVirtualAdjustment));
-
   return V;
-}
-
-llvm::Value *NocturneCXXABI::performThisAdjustment(
-    CodeGenFunction &CGF, Address This, const CXXRecordDecl *UnadjustedClass,
-    const ThunkInfo &TI) {
-  return performTypeAdjustment(CGF, This, TI.This.NonVirtual,
-                               TI.This.Virtual.Itanium.VCallOffsetOffset,
-                               /*IsReturnAdjustment=*/false);
 }
 
 llvm::Value *NocturneCXXABI::performReturnAdjustment(
     CodeGenFunction &CGF, Address Ret, const CXXRecordDecl *UnadjustedClass,
     const ReturnAdjustment &RA) {
-  return performTypeAdjustment(CGF, Ret, RA.NonVirtual,
-                               RA.Virtual.Itanium.VBaseOffsetOffset,
-                               /*IsReturnAdjustment=*/true);
+  // docs/nocturne-cxx-abi.md §3:
+  //   1. Virtual adjustment (if VBaseIndex != 0, 1-based):
+  //      vptr = *(const n_cxx_vtable **)V
+  //      vb   = (const int64_t *)((const uint8_t *)vptr + vptr->vbases_rel)
+  //      V   += vb[VBaseIndex - 1]
+  //   2. Non-virtual adjustment: V += RA.NonVirtual
+  llvm::Value *V = Ret.emitRawPointer(CGF);
+  int64_t NonVirtual = RA.NonVirtual;
+  uint64_t VBaseIndex = RA.Virtual.Nocturne.VBaseIndex;
+
+  if (VBaseIndex) {
+    llvm::LoadInst *VPtr = CGF.Builder.CreateAlignedLoad(
+        CGM.GlobalsInt8PtrTy, V, CGF.getPointerAlign(), "vtable");
+    CGM.DecorateInstructionWithTBAA(
+        VPtr, CGM.getTBAAVTablePtrAccessInfo(CGM.GlobalsInt8PtrTy));
+    llvm::Value *VBasesRelPtr = CGF.Builder.CreateInBoundsGEP(
+        CGM.Int8Ty, VPtr,
+        llvm::ConstantInt::get(CGM.Int64Ty, VTableVBasesRelByteOffset),
+        "vtable.vbases_rel.ptr");
+    llvm::Value *VBasesRel = CGF.Builder.CreateAlignedLoad(
+        CGM.Int64Ty, VBasesRelPtr, llvm::Align(8), "vtable.vbases_rel");
+    llvm::Value *VBasesPtr =
+        CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, VBasesRel, "vtable.vbases");
+    llvm::Value *OffPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
+        CGM.Int64Ty, VBasesPtr, VBaseIndex - 1, "vbase.off.ptr");
+    llvm::Value *Off = CGF.Builder.CreateAlignedLoad(
+        CGM.Int64Ty, OffPtr, llvm::Align(8), "vbase.off");
+    V = CGF.Builder.CreateGEP(CGF.Int8Ty, V, Off);
+  }
+
+  if (NonVirtual)
+    V = CGF.Builder.CreateInBoundsGEP(
+        CGF.Int8Ty, V, llvm::ConstantInt::getSigned(CGM.Int64Ty, NonVirtual));
+
+  return V;
 }
 
 //===----------------------------------------------------------------------===//
-// 64-bit Array Cookies (docs/nocturne-cxx-abi.md §6.2)
+// 16-Byte Self-Describing Array Header (docs/nocturne-cxx-abi.md §6.2)
 //===----------------------------------------------------------------------===//
 
 CharUnits NocturneCXXABI::getArrayCookieSizeImpl(QualType ElementType) {
-  return std::max(CharUnits::fromQuantity(8),
+  return std::max(CharUnits::fromQuantity(16),
                   getContext().getTypeAlignInChars(ElementType));
 }
 
@@ -1826,36 +2044,81 @@ Address NocturneCXXABI::InitializeArrayCookie(CodeGenFunction &CGF,
   CharUnits CookieSize = getArrayCookieSizeImpl(ElementType);
 
   NewPtr = NewPtr.withElementType(CGF.Int8Ty);
-  Address ElementPtr = CGF.Builder.CreateConstInBoundsByteGEP(NewPtr, CookieSize);
+  Address ElementPtr =
+      CGF.Builder.CreateConstInBoundsByteGEP(NewPtr, CookieSize);
 
-  // Store 64-bit element count immediately preceding the first array element
-  // at (uint8_t *)ElementPtr - 8.
-  Address CookiePtr = CGF.Builder
-                          .CreateConstInBoundsByteGEP(
-                              ElementPtr, -CharUnits::fromQuantity(8))
-                          .withElementType(CGM.Int64Ty);
+  // struct n_cxx_array_header { uint64_t count; uint64_t header_bytes; }
+  // stored immediately before element 0 at (uint8_t *)ElementPtr - 16.
+  Address CountPtr = CGF.Builder
+                         .CreateConstInBoundsByteGEP(
+                             ElementPtr, -CharUnits::fromQuantity(16))
+                         .withElementType(CGM.Int64Ty);
+  Address HeaderBytesPtr = CGF.Builder
+                               .CreateConstInBoundsByteGEP(
+                                   ElementPtr, -CharUnits::fromQuantity(8))
+                               .withElementType(CGM.Int64Ty);
+
   llvm::Value *Count64 =
       CGF.Builder.CreateZExtOrTrunc(NumElements, CGM.Int64Ty);
-  CGF.Builder.CreateStore(Count64, CookiePtr);
+  CGF.Builder.CreateStore(Count64, CountPtr);
+  CGF.Builder.CreateStore(
+      llvm::ConstantInt::get(CGM.Int64Ty, CookieSize.getQuantity()),
+      HeaderBytesPtr);
 
   return ElementPtr;
+}
+
+void NocturneCXXABI::ReadArrayCookie(CodeGenFunction &CGF, Address Ptr,
+                                     const CXXDeleteExpr *E,
+                                     QualType ElementType,
+                                     llvm::Value *&NumElements,
+                                     llvm::Value *&AllocPtr,
+                                     CharUnits &CookieSize) {
+  Ptr = Ptr.withElementType(CGF.Int8Ty);
+
+  if (!requiresArrayCookie(E, ElementType)) {
+    AllocPtr = Ptr.emitRawPointer(CGF);
+    NumElements = nullptr;
+    CookieSize = CharUnits::Zero();
+    return;
+  }
+
+  CookieSize = getArrayCookieSizeImpl(ElementType);
+
+  // Read { count, header_bytes } from (uint8_t *)Ptr - 16 and compute
+  // AllocPtr = (uint8_t *)Ptr - header_bytes.
+  Address CountPtr = CGF.Builder
+                         .CreateConstInBoundsByteGEP(
+                             Ptr, -CharUnits::fromQuantity(16))
+                         .withElementType(CGM.Int64Ty);
+  Address HeaderBytesPtr = CGF.Builder
+                               .CreateConstInBoundsByteGEP(
+                                   Ptr, -CharUnits::fromQuantity(8))
+                               .withElementType(CGM.Int64Ty);
+
+  NumElements = CGF.Builder.CreateLoad(CountPtr, "array.count");
+  llvm::Value *HeaderBytes =
+      CGF.Builder.CreateLoad(HeaderBytesPtr, "array.header_bytes");
+  llvm::Value *NegHeaderBytes =
+      CGF.Builder.CreateNeg(HeaderBytes, "array.neg_header_bytes");
+  AllocPtr = CGF.Builder.CreateInBoundsGEP(
+      CGF.Int8Ty, Ptr.emitRawPointer(CGF), NegHeaderBytes, "array.alloc_ptr");
 }
 
 llvm::Value *NocturneCXXABI::readArrayCookieImpl(CodeGenFunction &CGF,
                                                  Address AllocPtr,
                                                  CharUnits CookieSize) {
-  // AllocPtr is already offset by -CookieSize from the first element; the
-  // 64-bit cookie sits at AllocPtr + (CookieSize - 8) == ElementPtr - 8.
-  Address CookiePtr = CGF.Builder
-                          .CreateConstInBoundsByteGEP(
-                              AllocPtr.withElementType(CGF.Int8Ty),
-                              CookieSize - CharUnits::fromQuantity(8))
-                          .withElementType(CGM.Int64Ty);
-  return CGF.Builder.CreateLoad(CookiePtr, "array.cookie");
+  // Fallback if base ReadArrayCookie overload is invoked directly.
+  Address CountPtr = CGF.Builder
+                         .CreateConstInBoundsByteGEP(
+                             AllocPtr.withElementType(CGF.Int8Ty),
+                             CookieSize - CharUnits::fromQuantity(16))
+                         .withElementType(CGM.Int64Ty);
+  return CGF.Builder.CreateLoad(CountPtr, "array.count");
 }
 
 //===----------------------------------------------------------------------===//
-// 64-bit Atomic Static Local Guards & Finalizers (docs/nocturne-cxx-abi.md §6-7)
+// 64-bit Atomic Static Local Gates & Finalizers (docs/nocturne-cxx-abi.md §6-7)
 //===----------------------------------------------------------------------===//
 
 void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
@@ -1863,45 +2126,45 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
                                      bool PerformInit) {
   CGBuilderTy &Builder = CGF.Builder;
 
-  // Obtain or create the 64-bit guard variable (_NGV...).
-  llvm::GlobalVariable *Guard = CGM.getStaticLocalDeclGuardAddress(&D);
-  if (!Guard) {
-    SmallString<256> GuardName;
+  // Obtain or create the 64-bit initialization gate (N$gate$<path>).
+  llvm::GlobalVariable *Gate = CGM.getStaticLocalDeclGuardAddress(&D);
+  if (!Gate) {
+    SmallString<256> GateName;
     {
-      llvm::raw_svector_ostream Out(GuardName);
+      llvm::raw_svector_ostream Out(GateName);
       getMangleContext().mangleStaticGuardVariable(&D, Out);
     }
 
-    Guard = new llvm::GlobalVariable(
+    Gate = new llvm::GlobalVariable(
         CGM.getModule(), CGM.Int64Ty, /*isConstant=*/false, Var->getLinkage(),
-        llvm::ConstantInt::get(CGM.Int64Ty, 0), GuardName.str());
-    Guard->setAlignment(llvm::Align(8));
-    Guard->setVisibility(Var->getVisibility());
-    Guard->setDSOLocal(Var->isDSOLocal());
+        llvm::ConstantInt::get(CGM.Int64Ty, 0), GateName.str());
+    Gate->setAlignment(llvm::Align(8));
+    Gate->setVisibility(Var->getVisibility());
+    Gate->setDSOLocal(Var->isDSOLocal());
     if (D.getTLSKind()) {
-      Guard->setThreadLocal(true);
-      Guard->setThreadLocalMode(Var->getThreadLocalMode());
+      Gate->setThreadLocal(true);
+      Gate->setThreadLocalMode(Var->getThreadLocalMode());
     }
-    if (CGM.supportsCOMDAT() && Guard->isWeakForLinker())
-      Guard->setComdat(CGM.getModule().getOrInsertComdat(Guard->getName()));
+    if (CGM.supportsCOMDAT() && Gate->isWeakForLinker())
+      Gate->setComdat(CGM.getModule().getOrInsertComdat(Gate->getName()));
 
-    CGM.setStaticLocalDeclGuardAddress(&D, Guard);
+    CGM.setStaticLocalDeclGuardAddress(&D, Gate);
   }
 
-  Address GuardAddr(Guard, CGM.Int64Ty, CharUnits::fromQuantity(8));
+  Address GateAddr(Gate, CGM.Int64Ty, CharUnits::fromQuantity(8));
   llvm::ConstantInt *DoneVal = llvm::ConstantInt::get(CGM.Int64Ty, 1);
 
   bool Threads =
       !D.getTLSKind() && getContext().getLangOpts().ThreadsafeStatics;
 
   // Fast path (docs/nocturne-cxx-abi.md §6.1):
-  //   if (atomic_load_acquire(guard) != 1) { ... }
-  llvm::LoadInst *GuardLoad = Builder.CreateLoad(GuardAddr, "guard.val");
+  //   if (atomic_load_acquire(gate) != 1) { ... }
+  llvm::LoadInst *GateLoad = Builder.CreateLoad(GateAddr, "gate.val");
   if (Threads)
-    GuardLoad->setAtomic(llvm::AtomicOrdering::Acquire);
+    GateLoad->setAtomic(llvm::AtomicOrdering::Acquire);
 
   llvm::Value *IsUninit =
-      Builder.CreateICmpNE(GuardLoad, DoneVal, "guard.uninitialized");
+      Builder.CreateICmpNE(GateLoad, DoneVal, "gate.uninitialized");
 
   llvm::BasicBlock *InitCheckBB = CGF.createBasicBlock("init.check");
   llvm::BasicBlock *EndBB = CGF.createBasicBlock("init.end");
@@ -1911,31 +2174,32 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
   CGF.EmitBlock(InitCheckBB);
 
   if (Threads) {
-    // Slow path: call uint64_t n_cxx_guard_acquire(uint64_t *guard).
-    llvm::CallInst *AcquireRes =
-        CGF.EmitNounwindRuntimeCall(getGuardAcquireFn(CGM), Guard);
+    // Slow path: call uint64_t n_once_enter(uint64_t *gate).
+    llvm::CallInst *EnterRes =
+        CGF.EmitNounwindRuntimeCall(getOnceEnterFn(CGM), Gate);
     llvm::Value *ShouldInit = Builder.CreateICmpNE(
-        AcquireRes, llvm::ConstantInt::get(CGM.Int64Ty, 0), "guard.acquired");
+        EnterRes, llvm::ConstantInt::get(CGM.Int64Ty, 0), "gate.acquired");
 
     llvm::BasicBlock *InitBB = CGF.createBasicBlock("init");
     Builder.CreateCondBr(ShouldInit, InitBB, EndBB);
     CGF.EmitBlock(InitBB);
 
-    // Abort guard if initialization throws.
-    CGF.EHStack.pushCleanup<CallGuardAbort>(EHCleanup, Guard);
+    // Abort gate via n_once_leave(gate, 0) if initialization throws.
+    CGF.EHStack.pushCleanup<CallOnceAbort>(EHCleanup, Gate);
     EHScopeStack::stable_iterator Cleanup = CGF.EHStack.stable_begin();
 
     CGF.EmitCXXGlobalVarDeclInit(D, Var, PerformInit);
 
-    CGF.DeactivateCleanupBlock(Cleanup, AcquireRes);
+    CGF.DeactivateCleanupBlock(Cleanup, EnterRes);
     if (CGF.HaveInsertPoint()) {
-      CGF.EmitNounwindRuntimeCall(getGuardReleaseFn(CGM), Guard);
+      llvm::Value *LeaveArgs[] = {Gate, DoneVal};
+      CGF.EmitNounwindRuntimeCall(getOnceLeaveFn(CGM), LeaveArgs);
       CGF.EmitBranch(EndBB);
     }
   } else {
     CGF.EmitCXXGlobalVarDeclInit(D, Var, PerformInit);
     if (CGF.HaveInsertPoint()) {
-      Builder.CreateStore(DoneVal, GuardAddr);
+      Builder.CreateStore(DoneVal, GateAddr);
       CGF.EmitBranch(EndBB);
     }
   }
@@ -1949,6 +2213,8 @@ void NocturneCXXABI::registerGlobalDtor(CodeGenFunction &CGF, const VarDecl &D,
   // docs/nocturne-cxx-abi.md §7:
   //   int n_image_atexit(void (*fn)(void *), void *arg, const void *image_header);
   //   int n_thread_atexit(void (*fn)(void *), void *arg, const void *image_header);
+  llvm::Constant *DtorFn = getSingleArgCompleteDtor(Dtor);
+
   llvm::Function *HeaderFn =
       CGM.getIntrinsic(llvm::Intrinsic::nocturne_image_header);
   llvm::Value *ImageHeader =
@@ -1965,7 +2231,7 @@ void NocturneCXXABI::registerGlobalDtor(CodeGenFunction &CGF, const VarDecl &D,
                                llvm::AttributeList::FunctionIndex,
                                llvm::Attribute::NoUnwind));
 
-  llvm::Value *Args[] = {Dtor.getCallee(), Addr, ImageHeader};
+  llvm::Value *Args[] = {DtorFn, Addr, ImageHeader};
   CGF.EmitNounwindRuntimeCall(AtExitFn, Args);
 }
 
@@ -2056,7 +2322,7 @@ void NocturneCXXABI::EmitThreadLocalInitFuncs(
 
   // Proactively emit thread wrappers for all non-discardable thread_local
   // definitions in this TU so external declarations in other TUs can call
-  // _NTLW directly without relying on undefined weak symbols.
+  // N$tls_get$<path> directly.
   for (const VarDecl *VD : CXXThreadLocals) {
     if (VD->hasDefinition() &&
         !isDiscardableGVALinkage(getContext().GetGVALinkageForVariable(VD))) {
@@ -2070,7 +2336,6 @@ void NocturneCXXABI::EmitThreadLocalInitFuncs(
 
   for (auto [VD, Wrapper] : ThreadWrappers) {
     if (!VD->hasDefinition()) {
-      // Wrapper is defined in the TU that defines VD.
       Wrapper->setLinkage(llvm::GlobalValue::ExternalLinkage);
       continue;
     }
@@ -2089,8 +2354,7 @@ void NocturneCXXABI::EmitThreadLocalInitFuncs(
               ? UnorderedInits.lookup(VD->getCanonicalDecl())
               : InitFunc;
 
-      // Also expose the mangled _NTLI init entry point when a dynamic init
-      // exists.
+      // Also expose N$tls_init$<path> when a dynamic initializer exists.
       if (InitToCall) {
         SmallString<256> InitFnName;
         {

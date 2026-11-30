@@ -340,6 +340,12 @@ public:
 
   virtual void mangleCXXRTTIBaseArray(const CXXRecordDecl *RD,
                                       raw_ostream &) = 0;
+  virtual void mangleCXXVBaseTable(const CXXRecordDecl *RD, uint64_t SubIndex,
+                                   raw_ostream &) = 0;
+  virtual void mangleCXXVCallTable(const CXXRecordDecl *RD, uint64_t SubIndex,
+                                   raw_ostream &) = 0;
+  virtual void mangleCXXSubVTableArray(const CXXRecordDecl *RD,
+                                       raw_ostream &) = 0;
   virtual void mangleThreadLocalInit(const VarDecl *D, raw_ostream &) = 0;
   virtual void mangleThreadLocalWrapper(const VarDecl *D, raw_ostream &) = 0;
 

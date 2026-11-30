@@ -27,10 +27,10 @@
 #include <new>
 #include <typeinfo>
 
-static_assert(sizeof(std::type_info) == sizeof(n_cxx_type_info),
-              "std::type_info must match struct n_cxx_type_info layout");
-static_assert(alignof(std::type_info) == alignof(n_cxx_type_info),
-              "std::type_info alignment must match struct n_cxx_type_info");
+static_assert(sizeof(std::type_info) == sizeof(n_cxx_type),
+              "std::type_info must match struct n_cxx_type layout");
+static_assert(alignof(std::type_info) == alignof(n_cxx_type),
+              "std::type_info alignment must match struct n_cxx_type");
 
 namespace {
 
@@ -43,55 +43,64 @@ namespace {
 // §4 RTTI — Type Equality & Inheritance Graph Traversal
 // =========================================================================
 
-inline bool n_cxx_type_equal(const n_cxx_type_info *a,
-                             const n_cxx_type_info *b) noexcept {
+inline bool n_cxx_type_equal(const n_cxx_type *a,
+                             const n_cxx_type *b) noexcept {
     if (a == b)
         return true;
     if (!a || !b)
         return false;
     if (((a->flags | b->flags) & N_CXX_TYPE_INTERNAL) != 0)
         return false;
-    if (a->name_hash != b->name_hash)
+    if (a->name_hash != b->name_hash || a->name_bytes != b->name_bytes)
         return false;
-    return std::strcmp(n_cxx_type_name(a), n_cxx_type_name(b)) == 0;
+    if (a->name_bytes == 0)
+        return true;
+    return std::memcmp(n_cxx_type_name(a), n_cxx_type_name(b),
+                       static_cast<size_t>(a->name_bytes)) == 0;
 }
 
 inline const void *compute_base_ptr(const void *cur_ptr,
-                                    const n_cxx_base_info *base) noexcept {
+                                    const n_cxx_base_entry *base) noexcept {
     const auto *cur_bytes = static_cast<const uint8_t *>(cur_ptr);
     if ((base->flags & N_CXX_BASE_VIRTUAL) != 0) {
-        const auto *vptr = *reinterpret_cast<const int64_t *const *>(cur_ptr);
-        const int64_t vbase_offset = *reinterpret_cast<const int64_t *>(
-            reinterpret_cast<const uint8_t *>(vptr) + base->offset);
+        // Positive-offset vtable header (§3):
+        //   v = *(const n_cxx_vtable *const *)cur_ptr
+        //   vb = (const int64_t *)((const uint8_t *)v + v->vbases_rel)
+        //   offset = vb[base->location]
+        const auto *vt = *reinterpret_cast<const n_cxx_vtable *const *>(cur_ptr);
+        const int64_t *vb = n_cxx_vtable_vbases(vt);
+        if (!vb || base->location < 0)
+            return nullptr;
+        const int64_t vbase_offset = vb[base->location];
         return cur_bytes + vbase_offset;
     }
-    return cur_bytes + base->offset;
+    return cur_bytes + base->location;
 }
 
 struct public_base_search {
-    const n_cxx_type_info *target_ti;
-    bool                   have_object;
-    bool                   is_diamond;
+    const n_cxx_type *target_ti;
+    bool              have_object;
+    bool              is_diamond;
 
     // Result state
-    bool                   found;
-    bool                   found_public;
-    bool                   ambiguous;
-    const void            *found_ptr;        // Valid when have_object == true
-    const n_cxx_type_info *found_vbase_root; // Valid when have_object == false
-    int64_t                found_static_off; // Valid when have_object == false
+    bool              found;
+    bool              found_public;
+    bool              ambiguous;
+    const void       *found_ptr;        // Valid when have_object == true
+    const n_cxx_type *found_vbase_root; // Valid when have_object == false
+    int64_t           found_static_off; // Valid when have_object == false
 };
 
-void find_public_base_dfs(const n_cxx_class_type_info *cls,
+void find_public_base_dfs(const n_cxx_record_type *rec,
                           const void *obj_ptr,
-                          const n_cxx_type_info *vbase_root,
+                          const n_cxx_type *vbase_root,
                           int64_t static_off,
                           bool path_public,
                           public_base_search &st) noexcept {
     if (st.ambiguous)
         return;
 
-    if (n_cxx_type_equal(&cls->head, st.target_ti)) {
+    if (n_cxx_type_equal(&rec->head, st.target_ti)) {
         if (!st.found) {
             st.found            = true;
             st.found_public     = path_public;
@@ -119,29 +128,31 @@ void find_public_base_dfs(const n_cxx_class_type_info *cls,
         return;
     }
 
-    const n_cxx_base_info *bases = n_cxx_class_bases(cls);
+    const n_cxx_base_entry *bases = n_cxx_record_bases(rec);
     if (!bases)
         return;
 
-    for (uint64_t i = 0; i < cls->base_count; ++i) {
-        const n_cxx_base_info *base    = &bases[i];
-        const n_cxx_type_info *base_ti = n_cxx_base_type(base);
-        if (!base_ti || base_ti->kind != N_CXX_TYPE_CLASS)
+    for (uint64_t i = 0; i < rec->base_count; ++i) {
+        const n_cxx_base_entry *base    = &bases[i];
+        const n_cxx_type       *base_ti = n_cxx_base_type(base);
+        if (!base_ti || base_ti->kind != N_CXX_TYPE_RECORD)
             continue;
 
-        const auto *base_cls =
-            reinterpret_cast<const n_cxx_class_type_info *>(base_ti);
+        const auto *base_rec =
+            reinterpret_cast<const n_cxx_record_type *>(base_ti);
         const bool next_public =
             path_public && ((base->flags & N_CXX_BASE_PUBLIC) != 0);
 
         if (st.have_object) {
             const void *base_ptr = compute_base_ptr(obj_ptr, base);
-            find_public_base_dfs(base_cls, base_ptr, nullptr, 0, next_public, st);
+            if (!base_ptr)
+                continue;
+            find_public_base_dfs(base_rec, base_ptr, nullptr, 0, next_public, st);
         } else if ((base->flags & N_CXX_BASE_VIRTUAL) != 0) {
-            find_public_base_dfs(base_cls, nullptr, base_ti, 0, next_public, st);
+            find_public_base_dfs(base_rec, nullptr, base_ti, 0, next_public, st);
         } else {
-            find_public_base_dfs(base_cls, nullptr, vbase_root,
-                                 static_off + base->offset, next_public, st);
+            find_public_base_dfs(base_rec, nullptr, vbase_root,
+                                 static_off + base->location, next_public, st);
         }
 
         if (st.ambiguous)
@@ -151,17 +162,17 @@ void find_public_base_dfs(const n_cxx_class_type_info *cls,
     }
 }
 
-bool find_public_base(const n_cxx_class_type_info *derived_cls,
+bool find_public_base(const n_cxx_record_type *derived_rec,
                       const void *derived_ptr,
-                      const n_cxx_type_info *target_ti,
+                      const n_cxx_type *target_ti,
                       bool have_object,
                       void *&out_ptr) noexcept {
     public_base_search st{};
     st.target_ti   = target_ti;
     st.have_object = have_object;
-    st.is_diamond  = (derived_cls->head.flags & N_CXX_TYPE_DIAMOND) != 0;
+    st.is_diamond  = (derived_rec->head.flags & N_CXX_TYPE_DIAMOND) != 0;
 
-    find_public_base_dfs(derived_cls, derived_ptr, nullptr, 0, true, st);
+    find_public_base_dfs(derived_rec, derived_ptr, nullptr, 0, true, st);
 
     if (st.found && st.found_public && !st.ambiguous) {
         out_ptr = have_object ? const_cast<void *>(st.found_ptr) : nullptr;
@@ -170,11 +181,11 @@ bool find_public_base(const n_cxx_class_type_info *derived_cls,
     return false;
 }
 
-// Check whether exact subobject (target_ti, target_ptr) exists inside (cls, obj_ptr),
+// Check whether exact subobject (target_ti, target_ptr) exists inside (rec, obj_ptr),
 // tracking both existence (found_any) and public accessibility (found_public).
-void has_subobject_dfs(const n_cxx_class_type_info *cls,
+void has_subobject_dfs(const n_cxx_record_type *rec,
                        const void *obj_ptr,
-                       const n_cxx_type_info *target_ti,
+                       const n_cxx_type *target_ti,
                        const void *target_ptr,
                        bool path_public,
                        bool &found_any,
@@ -182,30 +193,32 @@ void has_subobject_dfs(const n_cxx_class_type_info *cls,
     if (found_public)
         return;
 
-    if (obj_ptr == target_ptr && n_cxx_type_equal(&cls->head, target_ti)) {
+    if (obj_ptr == target_ptr && n_cxx_type_equal(&rec->head, target_ti)) {
         found_any = true;
         if (path_public)
             found_public = true;
         return;
     }
 
-    const n_cxx_base_info *bases = n_cxx_class_bases(cls);
+    const n_cxx_base_entry *bases = n_cxx_record_bases(rec);
     if (!bases)
         return;
 
-    for (uint64_t i = 0; i < cls->base_count; ++i) {
-        const n_cxx_base_info *base    = &bases[i];
-        const n_cxx_type_info *base_ti = n_cxx_base_type(base);
-        if (!base_ti || base_ti->kind != N_CXX_TYPE_CLASS)
+    for (uint64_t i = 0; i < rec->base_count; ++i) {
+        const n_cxx_base_entry *base    = &bases[i];
+        const n_cxx_type       *base_ti = n_cxx_base_type(base);
+        if (!base_ti || base_ti->kind != N_CXX_TYPE_RECORD)
             continue;
 
-        const auto *base_cls =
-            reinterpret_cast<const n_cxx_class_type_info *>(base_ti);
+        const auto *base_rec =
+            reinterpret_cast<const n_cxx_record_type *>(base_ti);
         const void *base_ptr = compute_base_ptr(obj_ptr, base);
+        if (!base_ptr)
+            continue;
         const bool next_public =
             path_public && ((base->flags & N_CXX_BASE_PUBLIC) != 0);
 
-        has_subobject_dfs(base_cls, base_ptr, target_ti, target_ptr,
+        has_subobject_dfs(base_rec, base_ptr, target_ti, target_ptr,
                           next_public, found_any, found_public);
         if (found_public)
             return;
@@ -213,9 +226,9 @@ void has_subobject_dfs(const n_cxx_class_type_info *cls,
 }
 
 struct dynamic_cast_walk {
-    const void            *sub;
-    const n_cxx_type_info *src;
-    const n_cxx_type_info *dst;
+    const void       *sub;
+    const n_cxx_type *src;
+    const n_cxx_type *dst;
 
     // [expr.dynamic.cast] (8.1) Downcast state
     const void *downcast_dst;
@@ -229,16 +242,16 @@ struct dynamic_cast_walk {
     bool        m_dst_ambiguous;
 };
 
-void dynamic_cast_dfs(const n_cxx_class_type_info *cls,
+void dynamic_cast_dfs(const n_cxx_record_type *rec,
                       const void *obj_ptr,
                       bool path_public_from_m,
                       dynamic_cast_walk &w) noexcept {
-    if (obj_ptr == w.sub && n_cxx_type_equal(&cls->head, w.src)) {
+    if (obj_ptr == w.sub && n_cxx_type_equal(&rec->head, w.src)) {
         if (path_public_from_m)
             w.src_public_in_m = true;
     }
 
-    if (n_cxx_type_equal(&cls->head, w.dst)) {
+    if (n_cxx_type_equal(&rec->head, w.dst)) {
         // Record dst subobject of most-derived M for (8.2) crosscast.
         if (w.m_dst_ptr == nullptr) {
             w.m_dst_ptr    = obj_ptr;
@@ -254,7 +267,7 @@ void dynamic_cast_dfs(const n_cxx_class_type_info *cls,
         if (!w.downcast_ambiguous && w.downcast_dst != obj_ptr) {
             bool found_any    = false;
             bool found_public = false;
-            has_subobject_dfs(cls, obj_ptr, w.src, w.sub, true,
+            has_subobject_dfs(rec, obj_ptr, w.src, w.sub, true,
                               found_any, found_public);
             if (found_any) {
                 if (w.downcast_dst == nullptr) {
@@ -267,23 +280,25 @@ void dynamic_cast_dfs(const n_cxx_class_type_info *cls,
         }
     }
 
-    const n_cxx_base_info *bases = n_cxx_class_bases(cls);
+    const n_cxx_base_entry *bases = n_cxx_record_bases(rec);
     if (!bases)
         return;
 
-    for (uint64_t i = 0; i < cls->base_count; ++i) {
-        const n_cxx_base_info *base    = &bases[i];
-        const n_cxx_type_info *base_ti = n_cxx_base_type(base);
-        if (!base_ti || base_ti->kind != N_CXX_TYPE_CLASS)
+    for (uint64_t i = 0; i < rec->base_count; ++i) {
+        const n_cxx_base_entry *base    = &bases[i];
+        const n_cxx_type       *base_ti = n_cxx_base_type(base);
+        if (!base_ti || base_ti->kind != N_CXX_TYPE_RECORD)
             continue;
 
-        const auto *base_cls =
-            reinterpret_cast<const n_cxx_class_type_info *>(base_ti);
+        const auto *base_rec =
+            reinterpret_cast<const n_cxx_record_type *>(base_ti);
         const void *base_ptr = compute_base_ptr(obj_ptr, base);
+        if (!base_ptr)
+            continue;
         const bool next_public =
             path_public_from_m && ((base->flags & N_CXX_BASE_PUBLIC) != 0);
 
-        dynamic_cast_dfs(base_cls, base_ptr, next_public, w);
+        dynamic_cast_dfs(base_rec, base_ptr, next_public, w);
     }
 }
 
@@ -295,32 +310,32 @@ constexpr uint64_t kQualNoRemoveMask =
     N_CXX_TYPE_CONST | N_CXX_TYPE_VOLATILE | N_CXX_TYPE_RESTRICT;
 constexpr uint64_t kQualNoAddMask = N_CXX_TYPE_NOEXCEPT;
 
-inline const n_cxx_type_info *void_type_info() noexcept {
-    return reinterpret_cast<const n_cxx_type_info *>(&typeid(void));
+inline const n_cxx_type *void_type_info() noexcept {
+    return reinterpret_cast<const n_cxx_type *>(&typeid(void));
 }
 
-inline const n_cxx_type_info *nullptr_type_info() noexcept {
-    return reinterpret_cast<const n_cxx_type_info *>(&typeid(std::nullptr_t));
+inline const n_cxx_type *nullptr_type_info() noexcept {
+    return reinterpret_cast<const n_cxx_type *>(&typeid(std::nullptr_t));
 }
 
-bool can_catch_nested(const n_cxx_type_info *catch_ti,
-                      const n_cxx_type_info *thrown_ti) noexcept {
+bool can_catch_nested(const n_cxx_type *catch_ti,
+                      const n_cxx_type *thrown_ti) noexcept {
     if (!catch_ti || !thrown_ti)
         return false;
 
     if (catch_ti->kind == N_CXX_TYPE_POINTER) {
         if (thrown_ti->kind != N_CXX_TYPE_POINTER)
             return false;
-        const auto *cp = reinterpret_cast<const n_cxx_pointer_type_info *>(catch_ti);
-        const auto *tp = reinterpret_cast<const n_cxx_pointer_type_info *>(thrown_ti);
+        const auto *cp = reinterpret_cast<const n_cxx_pointer_type *>(catch_ti);
+        const auto *tp = reinterpret_cast<const n_cxx_pointer_type *>(thrown_ti);
 
         if ((tp->head.flags & ~cp->head.flags & kQualNoRemoveMask) != 0)
             return false;
         if ((cp->head.flags & ~tp->head.flags & kQualNoAddMask) != 0)
             return false;
 
-        const n_cxx_type_info *c_pointee = n_cxx_pointer_pointee(cp);
-        const n_cxx_type_info *t_pointee = n_cxx_pointer_pointee(tp);
+        const n_cxx_type *c_pointee = n_cxx_pointer_pointee(cp);
+        const n_cxx_type *t_pointee = n_cxx_pointer_pointee(tp);
         if (n_cxx_type_equal(c_pointee, t_pointee))
             return true;
 
@@ -333,19 +348,19 @@ bool can_catch_nested(const n_cxx_type_info *catch_ti,
     if (catch_ti->kind == N_CXX_TYPE_MEMBER_PTR) {
         if (thrown_ti->kind != N_CXX_TYPE_MEMBER_PTR)
             return false;
-        const auto *cm = reinterpret_cast<const n_cxx_member_ptr_type_info *>(catch_ti);
-        const auto *tm = reinterpret_cast<const n_cxx_member_ptr_type_info *>(thrown_ti);
+        const auto *cm = reinterpret_cast<const n_cxx_member_ptr_type *>(catch_ti);
+        const auto *tm = reinterpret_cast<const n_cxx_member_ptr_type *>(thrown_ti);
 
         if ((tm->head.flags & ~cm->head.flags & kQualNoRemoveMask) != 0)
             return false;
         if ((cm->head.flags & ~tm->head.flags & kQualNoAddMask) != 0)
             return false;
-        if (!n_cxx_type_equal(n_cxx_member_ptr_class(cm),
-                              n_cxx_member_ptr_class(tm)))
+        if (!n_cxx_type_equal(n_cxx_member_ptr_record(cm),
+                              n_cxx_member_ptr_record(tm)))
             return false;
 
-        const n_cxx_type_info *c_pointee = n_cxx_member_ptr_pointee(cm);
-        const n_cxx_type_info *t_pointee = n_cxx_member_ptr_pointee(tm);
+        const n_cxx_type *c_pointee = n_cxx_member_ptr_pointee(cm);
+        const n_cxx_type *t_pointee = n_cxx_member_ptr_pointee(tm);
         if (n_cxx_type_equal(c_pointee, t_pointee))
             return true;
 
@@ -357,8 +372,8 @@ bool can_catch_nested(const n_cxx_type_info *catch_ti,
     return false;
 }
 
-bool can_catch(const n_cxx_type_info *catch_ti,
-               const n_cxx_type_info *thrown_ti,
+bool can_catch(const n_cxx_type *catch_ti,
+               const n_cxx_type *thrown_ti,
                void *&adjusted_ptr) noexcept {
     if (!catch_ti)
         return true; // catch (...)
@@ -383,8 +398,8 @@ bool can_catch(const n_cxx_type_info *catch_ti,
         if (thrown_ti->kind != N_CXX_TYPE_POINTER)
             return false;
 
-        const auto *cp = reinterpret_cast<const n_cxx_pointer_type_info *>(catch_ti);
-        const auto *tp = reinterpret_cast<const n_cxx_pointer_type_info *>(thrown_ti);
+        const auto *cp = reinterpret_cast<const n_cxx_pointer_type *>(catch_ti);
+        const auto *tp = reinterpret_cast<const n_cxx_pointer_type *>(thrown_ti);
 
         // Qualification conversion checks.
         if ((tp->head.flags & ~cp->head.flags & kQualNoRemoveMask) != 0)
@@ -394,8 +409,8 @@ bool can_catch(const n_cxx_type_info *catch_ti,
 
         void *ptr_val = adjusted_ptr ? *static_cast<void **>(adjusted_ptr) : nullptr;
 
-        const n_cxx_type_info *c_pointee = n_cxx_pointer_pointee(cp);
-        const n_cxx_type_info *t_pointee = n_cxx_pointer_pointee(tp);
+        const n_cxx_type *c_pointee = n_cxx_pointer_pointee(cp);
+        const n_cxx_type *t_pointee = n_cxx_pointer_pointee(tp);
 
         // Same pointee with allowed top-level qualification conversion.
         if (n_cxx_type_equal(c_pointee, t_pointee)) {
@@ -426,12 +441,12 @@ bool can_catch(const n_cxx_type_info *catch_ti,
 
         // Derived* -> unambiguous public Base* conversion.
         if (c_pointee && t_pointee &&
-            c_pointee->kind == N_CXX_TYPE_CLASS &&
-            t_pointee->kind == N_CXX_TYPE_CLASS) {
-            const auto *t_cls =
-                reinterpret_cast<const n_cxx_class_type_info *>(t_pointee);
+            c_pointee->kind == N_CXX_TYPE_RECORD &&
+            t_pointee->kind == N_CXX_TYPE_RECORD) {
+            const auto *t_rec =
+                reinterpret_cast<const n_cxx_record_type *>(t_pointee);
             void *base_ptr = nullptr;
-            if (find_public_base(t_cls, ptr_val, c_pointee,
+            if (find_public_base(t_rec, ptr_val, c_pointee,
                                  /*have_object=*/(ptr_val != nullptr),
                                  base_ptr)) {
                 adjusted_ptr = base_ptr;
@@ -445,11 +460,11 @@ bool can_catch(const n_cxx_type_info *catch_ti,
     // 2. Catching a pointer-to-member type
     if (catch_ti->kind == N_CXX_TYPE_MEMBER_PTR) {
         const auto *cm =
-            reinterpret_cast<const n_cxx_member_ptr_type_info *>(catch_ti);
+            reinterpret_cast<const n_cxx_member_ptr_type *>(catch_ti);
 
         // [except.handle] bullet 4: std::nullptr_t converts to any member pointer.
         if (n_cxx_type_equal(thrown_ti, nullptr_type_info())) {
-            const n_cxx_type_info *c_pointee = n_cxx_member_ptr_pointee(cm);
+            const n_cxx_type *c_pointee = n_cxx_member_ptr_pointee(cm);
             if (c_pointee && c_pointee->kind == N_CXX_TYPE_FUNCTION) {
                 static const n_cxx_member_fn_ptr kNullMemberFn = {0, 0, 0};
                 adjusted_ptr = const_cast<n_cxx_member_fn_ptr *>(&kNullMemberFn);
@@ -467,18 +482,18 @@ bool can_catch(const n_cxx_type_info *catch_ti,
             return false;
 
         const auto *tm =
-            reinterpret_cast<const n_cxx_member_ptr_type_info *>(thrown_ti);
+            reinterpret_cast<const n_cxx_member_ptr_type *>(thrown_ti);
 
         if ((tm->head.flags & ~cm->head.flags & kQualNoRemoveMask) != 0)
             return false;
         if ((cm->head.flags & ~tm->head.flags & kQualNoAddMask) != 0)
             return false;
-        if (!n_cxx_type_equal(n_cxx_member_ptr_class(cm),
-                              n_cxx_member_ptr_class(tm)))
+        if (!n_cxx_type_equal(n_cxx_member_ptr_record(cm),
+                              n_cxx_member_ptr_record(tm)))
             return false;
 
-        const n_cxx_type_info *c_pointee = n_cxx_member_ptr_pointee(cm);
-        const n_cxx_type_info *t_pointee = n_cxx_member_ptr_pointee(tm);
+        const n_cxx_type *c_pointee = n_cxx_member_ptr_pointee(cm);
+        const n_cxx_type *t_pointee = n_cxx_member_ptr_pointee(tm);
         if (n_cxx_type_equal(c_pointee, t_pointee))
             return true;
 
@@ -488,17 +503,17 @@ bool can_catch(const n_cxx_type_info *catch_ti,
         return false;
     }
 
-    // 3. Exact match for non-pointer types (fundamental, enum, class, array, function)
+    // 3. Exact match for non-pointer types (scalar, enum, record, array, function)
     if (n_cxx_type_equal(catch_ti, thrown_ti))
         return true;
 
-    // 4. Class object/reference catch: unambiguous public base upcast
-    if (catch_ti->kind == N_CXX_TYPE_CLASS &&
-        thrown_ti->kind == N_CXX_TYPE_CLASS) {
-        const auto *thrown_cls =
-            reinterpret_cast<const n_cxx_class_type_info *>(thrown_ti);
+    // 4. Record object/reference catch: unambiguous public base upcast
+    if (catch_ti->kind == N_CXX_TYPE_RECORD &&
+        thrown_ti->kind == N_CXX_TYPE_RECORD) {
+        const auto *thrown_rec =
+            reinterpret_cast<const n_cxx_record_type *>(thrown_ti);
         void *base_ptr = nullptr;
-        if (find_public_base(thrown_cls, adjusted_ptr, catch_ti,
+        if (find_public_base(thrown_rec, adjusted_ptr, catch_ti,
                              /*have_object=*/true, base_ptr)) {
             adjusted_ptr = base_ptr;
             return true;
@@ -509,13 +524,13 @@ bool can_catch(const n_cxx_type_info *catch_ti,
 }
 
 // =========================================================================
-// §6.1 64-bit Atomic Static Local Guard States
+// §6.1 64-bit Atomic Static Local Initialization Gate States
 // =========================================================================
 
-constexpr uint64_t kGuardUninit     = 0;
-constexpr uint64_t kGuardInit       = 1;
-constexpr uint64_t kGuardInProgress = 2;
-constexpr uint64_t kGuardWaiting    = 3;
+constexpr uint64_t kOnceUninit     = 0;
+constexpr uint64_t kOnceInit       = 1;
+constexpr uint64_t kOnceInProgress = 2;
+constexpr uint64_t kOnceWaiting    = 3;
 
 // =========================================================================
 // §7 Exception Allocation (16-byte aligned + Lock-Free Emergency Pool)
@@ -621,14 +636,14 @@ inline void *thrown_object_of(n_cxx_exception_header *hdr) noexcept {
 
 void primary_exception_discard(n_unwind_exception *ex) noexcept {
     n_cxx_exception_header *hdr = hdr_from_unwind(ex);
-    n_cxx_dec_exception_refcount(obj_from_hdr(hdr));
+    n_exc_dec_ref(obj_from_hdr(hdr));
 }
 
 void dependent_exception_discard(n_unwind_exception *ex) noexcept {
     n_cxx_exception_header *dep = hdr_from_unwind(ex);
     void *primary = dep->primary_object;
     free_raw_exception(dep);
-    n_cxx_dec_exception_refcount(primary);
+    n_exc_dec_ref(primary);
 }
 
 // =========================================================================
@@ -643,22 +658,23 @@ void dependent_exception_discard(n_unwind_exception *ex) noexcept {
     }
     if (n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions) {
         const char *tname = hdr->type ? n_cxx_type_name(hdr->type) : "<unknown>";
+        const int   tlen  = hdr->type ? static_cast<int>(hdr->type->name_bytes) : 9;
         void *obj = thrown_object_of(hdr);
         if (hdr->type && obj) {
             const auto *std_ex_ti =
-                reinterpret_cast<const n_cxx_type_info *>(&typeid(std::exception));
+                reinterpret_cast<const n_cxx_type *>(&typeid(std::exception));
             void *adj = obj;
             if (can_catch(std_ex_ti, hdr->type, adj) && adj != nullptr) {
                 const auto *e = static_cast<const std::exception *>(adj);
                 std::fprintf(stderr,
-                             "nocturne c++: terminating due to uncaught exception of type %s: %s\n",
-                             tname, e->what());
+                             "nocturne c++: terminating due to uncaught exception of type %.*s: %s\n",
+                             tlen, tname, e->what());
                 std::abort();
             }
         }
         std::fprintf(stderr,
-                     "nocturne c++: terminating due to uncaught exception of type %s\n",
-                     tname);
+                     "nocturne c++: terminating due to uncaught exception of type %.*s\n",
+                     tlen, tname);
         std::abort();
     }
     std::fprintf(stderr, "nocturne c++: terminating\n");
@@ -759,91 +775,97 @@ const char *bad_typeid::what() const noexcept { return "std::bad_typeid"; }
 
 extern "C" {
 
-N_CXX_ABI_VIS void *n_cxx_alloc_exception(uint64_t bytes) {
-    if (bytes > UINT64_MAX - sizeof(n_cxx_exception_header) - 16ULL)
-        n_cxx_terminate();
-    const uint64_t total = sizeof(n_cxx_exception_header) + bytes;
+N_CXX_ABI_VIS void *n_exc_prepare(uint64_t payload_bytes,
+                                  const n_cxx_type *type,
+                                  void (*dtor)(void *)) {
+    if (payload_bytes > UINT64_MAX - sizeof(n_cxx_exception_header) - 16ULL)
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
+    const uint64_t total = sizeof(n_cxx_exception_header) + payload_bytes;
     void *raw = alloc_raw_exception(total);
     if (!raw)
-        n_cxx_terminate();
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
+
     auto *hdr = static_cast<n_cxx_exception_header *>(raw);
-    return obj_from_hdr(hdr);
-}
-
-N_CXX_ABI_VIS void n_cxx_free_exception(void *obj) {
-    if (!obj)
-        return;
-    free_raw_exception(hdr_from_obj(obj));
-}
-
-N_CXX_ABI_VIS n_cxx_exception_header *
-n_cxx_init_primary_exception(void *obj,
-                             const n_cxx_type_info *type,
-                             void (*dtor)(void *)) {
-    n_cxx_exception_header *hdr = hdr_from_obj(obj);
+    void *payload = obj_from_hdr(hdr);
     hdr->ref_count          = 0;
     hdr->handler_count      = 0;
     hdr->type               = type;
     hdr->dtor               = dtor;
-    hdr->adjusted_ptr       = obj;
+    hdr->adjusted_ptr       = payload;
     hdr->next_caught        = nullptr;
     hdr->terminate_handler  = std::get_terminate();
     hdr->unexpected_handler = std::get_unexpected();
     hdr->kind               = N_CXX_EXCEPTION_PRIMARY;
-    hdr->primary_object     = obj;
+    hdr->primary_object     = payload;
     hdr->unwind.language    = N_CXX_EXCEPTION_LANGUAGE;
     hdr->unwind.discard     = primary_exception_discard;
     hdr->unwind.target      = 0;
     hdr->unwind.reserved    = 0;
-    return hdr;
+    return payload;
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_throw(void *obj,
-                                            const n_cxx_type_info *type,
-                                            void (*dtor)(void *)) {
-    if (!obj)
-        n_cxx_terminate();
+N_CXX_ABI_VIS void n_exc_discard(void *payload) {
+    if (!payload)
+        return;
+    free_raw_exception(hdr_from_obj(payload));
+}
 
-    n_cxx_exception_header *hdr = n_cxx_init_primary_exception(obj, type, dtor);
-    hdr->ref_count = 1;
+N_CXX_ABI_VIS [[noreturn]] void n_exc_raise(void *payload) {
+    if (payload == nullptr) {
+        // Rethrow the currently active caught exception (`throw;`).
+        if (top_is_foreign()) {
+            n_unwind_exception *foreign   = g_eh_globals.foreign_exception;
+            g_eh_globals.foreign_rethrown = 1;
+
+            n_unwind_raise(foreign);
+
+            g_eh_globals.foreign_rethrown = 0;
+            n_cxx_panic(N_CXX_PANIC_TERMINATE);
+        }
+
+        n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions;
+        if (hdr != nullptr) {
+            // Flip handler_count negative to signal active rethrow to n_exc_leave.
+            hdr->handler_count = -hdr->handler_count;
+            hdr->adjusted_ptr  = thrown_object_of(hdr);
+            g_eh_globals.uncaught_exceptions += 1;
+
+            n_unwind_raise(&hdr->unwind);
+
+            (void)n_exc_enter(&hdr->unwind, N_EXC_ENTER_CATCH);
+            invoke_terminate_handler(hdr->terminate_handler);
+        }
+
+        // `throw;` called with no active caught exception.
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
+    }
+
+    // Raise a newly prepared exception object.
+    n_cxx_exception_header *hdr = hdr_from_obj(payload);
+    hdr->ref_count          = 1;
+    hdr->handler_count      = 0;
+    hdr->adjusted_ptr       = payload;
+    hdr->next_caught        = nullptr;
+    hdr->terminate_handler  = std::get_terminate();
+    hdr->unexpected_handler = std::get_unexpected();
     g_eh_globals.uncaught_exceptions += 1;
 
     n_unwind_raise(&hdr->unwind);
 
     // n_unwind_raise only returns when no handler matches or unwinding fails.
-    (void)n_cxx_begin_catch(&hdr->unwind);
+    (void)n_exc_enter(&hdr->unwind, N_EXC_ENTER_CATCH);
     invoke_terminate_handler(hdr->terminate_handler);
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_rethrow(void) {
-    if (top_is_foreign()) {
-        n_unwind_exception *foreign    = g_eh_globals.foreign_exception;
-        g_eh_globals.foreign_rethrown  = 1;
-
-        n_unwind_raise(foreign);
-
-        g_eh_globals.foreign_rethrown = 0;
-        n_cxx_terminate();
+N_CXX_ABI_VIS void *n_exc_enter(n_unwind_exception *ex, uint64_t mode) {
+    if (mode == N_EXC_ENTER_PEEK) {
+        if (!is_native_exception(ex))
+            return ex ? static_cast<void *>(ex + 1) : nullptr;
+        return hdr_from_unwind(ex)->adjusted_ptr;
     }
+    if (mode != N_EXC_ENTER_CATCH)
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
 
-    n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions;
-    if (hdr != nullptr) {
-        // Flip handler_count negative to signal active rethrow to n_cxx_end_catch.
-        hdr->handler_count = -hdr->handler_count;
-        hdr->adjusted_ptr  = thrown_object_of(hdr);
-        g_eh_globals.uncaught_exceptions += 1;
-
-        n_unwind_raise(&hdr->unwind);
-
-        (void)n_cxx_begin_catch(&hdr->unwind);
-        invoke_terminate_handler(hdr->terminate_handler);
-    }
-
-    // `throw;` called with no active caught exception.
-    n_cxx_terminate();
-}
-
-N_CXX_ABI_VIS void *n_cxx_begin_catch(n_unwind_exception *ex) {
     if (is_native_exception(ex)) {
         n_cxx_exception_header *hdr = hdr_from_unwind(ex);
 
@@ -866,14 +888,14 @@ N_CXX_ABI_VIS void *n_cxx_begin_catch(n_unwind_exception *ex) {
 
     // Foreign exception (e.g. Rust panic caught via catch (...)).
     if (g_eh_globals.foreign_exception != nullptr)
-        n_cxx_terminate();
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
     g_eh_globals.foreign_exception = ex;
     g_eh_globals.foreign_depth     = g_eh_globals.native_depth;
     g_eh_globals.foreign_rethrown  = 0;
     return ex ? static_cast<void *>(ex + 1) : nullptr;
 }
 
-N_CXX_ABI_VIS void n_cxx_end_catch(void) {
+N_CXX_ABI_VIS void n_exc_leave(void) {
     if (top_is_foreign()) {
         n_unwind_exception *foreign = g_eh_globals.foreign_exception;
         const bool was_rethrown     = (g_eh_globals.foreign_rethrown != 0);
@@ -906,32 +928,26 @@ N_CXX_ABI_VIS void n_cxx_end_catch(void) {
                 if (hdr->kind == N_CXX_EXCEPTION_DEPENDENT) {
                     void *primary = hdr->primary_object;
                     free_raw_exception(hdr);
-                    n_cxx_dec_exception_refcount(primary);
+                    n_exc_dec_ref(primary);
                 } else {
-                    n_cxx_dec_exception_refcount(obj_from_hdr(hdr));
+                    n_exc_dec_ref(obj_from_hdr(hdr));
                 }
             }
         }
     }
 }
 
-N_CXX_ABI_VIS void *n_cxx_get_exception_ptr(n_unwind_exception *ex) {
-    if (!is_native_exception(ex))
-        return ex ? static_cast<void *>(ex + 1) : nullptr;
-    return hdr_from_unwind(ex)->adjusted_ptr;
-}
-
-N_CXX_ABI_VIS uint64_t n_cxx_unwind_match(n_unwind_exception *ex,
-                                          const void *type) {
+N_CXX_ABI_VIS uint64_t n_exc_match(n_unwind_exception *ex,
+                                   const void *catch_type) {
     if (!is_native_exception(ex))
         return 0;
 
     n_cxx_exception_header *hdr = hdr_from_unwind(ex);
     void *obj = thrown_object_of(hdr);
     if (!obj || !hdr->type)
-        n_cxx_terminate();
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
 
-    const auto *catch_ti = static_cast<const n_cxx_type_info *>(type);
+    const auto *catch_ti = static_cast<const n_cxx_type *>(catch_type);
     if (!catch_ti) {
         hdr->adjusted_ptr = obj;
         return 1;
@@ -945,227 +961,214 @@ N_CXX_ABI_VIS uint64_t n_cxx_unwind_match(n_unwind_exception *ex,
     return 1;
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_terminate(void) {
-    std::terminate();
-}
-
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_pure_virtual(void) {
-    nocturne_abort("pure virtual function called");
-}
-
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_deleted_virtual(void) {
-    nocturne_abort("deleted virtual function called");
-}
-
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_bad_cast(void) {
+N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic(uint64_t reason) {
+    switch (reason) {
+    case N_CXX_PANIC_TERMINATE:
+        std::terminate();
+    case N_CXX_PANIC_PURE_VIRTUAL:
+        nocturne_abort("pure virtual function called");
+    case N_CXX_PANIC_DELETED_VIRTUAL:
+        nocturne_abort("deleted virtual function called");
+    case N_CXX_PANIC_BAD_CAST:
 #if defined(__cpp_exceptions)
-    throw std::bad_cast();
+        throw std::bad_cast();
 #else
-    n_cxx_terminate();
+        std::terminate();
 #endif
-}
-
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_bad_typeid(void) {
+    case N_CXX_PANIC_BAD_TYPEID:
 #if defined(__cpp_exceptions)
-    throw std::bad_typeid();
+        throw std::bad_typeid();
 #else
-    n_cxx_terminate();
+        std::terminate();
 #endif
-}
-
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_bad_array_new_length(void) {
+    case N_CXX_PANIC_BAD_ARRAY_LEN:
 #if defined(__cpp_exceptions)
-    throw std::bad_array_new_length();
+        throw std::bad_array_new_length();
 #else
-    n_cxx_terminate();
+        std::terminate();
 #endif
+    default:
+        nocturne_abort("unknown panic reason");
+    }
 }
 
-N_CXX_ABI_VIS void *n_cxx_dynamic_cast(const void *sub,
-                                       const n_cxx_type_info *src,
-                                       const n_cxx_type_info *dst,
-                                       int64_t src2dst_hint) {
-    if (!sub || !src || !dst)
+N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_terminate(void) {
+    n_cxx_panic(N_CXX_PANIC_TERMINATE);
+}
+
+N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_pure_virtual(void) {
+    n_cxx_panic(N_CXX_PANIC_PURE_VIRTUAL);
+}
+
+N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_deleted_virtual(void) {
+    n_cxx_panic(N_CXX_PANIC_DELETED_VIRTUAL);
+}
+
+N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
+                               const n_cxx_type *src,
+                               const n_cxx_type *dst) {
+    if (!obj || !src || !dst)
         return nullptr;
-    if (src->kind != N_CXX_TYPE_CLASS || dst->kind != N_CXX_TYPE_CLASS)
+    if (src->kind != N_CXX_TYPE_RECORD || dst->kind != N_CXX_TYPE_RECORD)
         return nullptr;
     if (n_cxx_type_equal(src, dst))
-        return const_cast<void *>(sub);
+        return const_cast<void *>(obj);
 
-    // Nocturne 64-bit self-relative vtable layout (docs/nocturne-cxx-abi.md §3):
-    //   vptr[-2] = offset_to_top (int64_t)
-    //   vptr[-1] = RTTI self-relative offset from vptr (int64_t, 0 if disabled)
-    const auto *vptr = *reinterpret_cast<const int64_t *const *>(sub);
-    const int64_t offset_to_top = vptr[-2];
-    const int64_t rtti_rel      = vptr[-1];
-    if (rtti_rel == 0)
+    // Positive-offset 32-byte vtable header (§3):
+    //   vt->offset_to_top at +0
+    //   vt->type_rel      at +8
+    const auto *vt = *reinterpret_cast<const n_cxx_vtable *const *>(obj);
+    if (!vt)
+        return nullptr;
+    const n_cxx_type *most_derived_ti = n_cxx_vtable_type(vt);
+    if (!most_derived_ti || most_derived_ti->kind != N_CXX_TYPE_RECORD)
         return nullptr;
 
     const auto *most_derived_ptr =
-        static_cast<const uint8_t *>(sub) + offset_to_top;
-    const auto *most_derived_ti = reinterpret_cast<const n_cxx_type_info *>(
-        reinterpret_cast<const uint8_t *>(vptr) + rtti_rel);
-    if (most_derived_ti->kind != N_CXX_TYPE_CLASS)
-        return nullptr;
-
-    const auto *most_derived_cls =
-        reinterpret_cast<const n_cxx_class_type_info *>(most_derived_ti);
+        static_cast<const uint8_t *>(obj) + vt->offset_to_top;
+    const auto *most_derived_rec =
+        reinterpret_cast<const n_cxx_record_type *>(most_derived_ti);
 
     // Fast path: casting directly to the most-derived type.
     if (n_cxx_type_equal(most_derived_ti, dst)) {
-        if (src2dst_hint >= 0) {
-            // Unique public non-virtual base of dst at offset src2dst_hint.
-            return (offset_to_top == -src2dst_hint)
-                       ? const_cast<uint8_t *>(most_derived_ptr)
-                       : nullptr;
-        }
-        if (src2dst_hint == -2) {
-            // src is not a public base of dst.
-            return nullptr;
-        }
         bool found_any    = false;
         bool found_public = false;
-        has_subobject_dfs(most_derived_cls, most_derived_ptr, src, sub, true,
+        has_subobject_dfs(most_derived_rec, most_derived_ptr, src, obj, true,
                           found_any, found_public);
         return found_public ? const_cast<uint8_t *>(most_derived_ptr) : nullptr;
     }
 
     // General runtime check ([expr.dynamic.cast] 8.1 downcast + 8.2 crosscast).
     dynamic_cast_walk w{};
-    w.sub = sub;
+    w.sub = obj;
     w.src = src;
     w.dst = dst;
 
-    dynamic_cast_dfs(most_derived_cls, most_derived_ptr, true, w);
+    dynamic_cast_dfs(most_derived_rec, most_derived_ptr, true, w);
 
-    // (8.1) Downcast: sub is a public base of a unique dst subobject derived from sub.
+    // (8.1) Downcast: obj is a public base of a unique dst subobject derived from obj.
     if (w.downcast_dst != nullptr && !w.downcast_ambiguous && w.downcast_public)
         return const_cast<void *>(w.downcast_dst);
 
-    // (8.2) Crosscast: sub is a public base of M, and M has an unambiguous public base dst.
+    // (8.2) Crosscast: obj is a public base of M, and M has an unambiguous public base dst.
     if (w.src_public_in_m && w.m_dst_ptr != nullptr &&
         w.m_dst_public && !w.m_dst_ambiguous)
         return const_cast<void *>(w.m_dst_ptr);
 
     // Direct upcast fallback ([expr.dynamic.cast] 5) if invoked dynamically.
-    const auto *src_cls = reinterpret_cast<const n_cxx_class_type_info *>(src);
+    const auto *src_rec = reinterpret_cast<const n_cxx_record_type *>(src);
     void *upcast_ptr = nullptr;
-    if (find_public_base(src_cls, sub, dst, /*have_object=*/true, upcast_ptr))
+    if (find_public_base(src_rec, obj, dst, /*have_object=*/true, upcast_ptr))
         return upcast_ptr;
 
     return nullptr;
 }
 
-N_CXX_ABI_VIS uint64_t n_cxx_guard_acquire(uint64_t *guard) {
-    uint64_t state = __atomic_load_n(guard, __ATOMIC_ACQUIRE);
+N_CXX_ABI_VIS uint64_t n_once_enter(uint64_t *gate) {
+    uint64_t state = __atomic_load_n(gate, __ATOMIC_ACQUIRE);
     for (;;) {
-        if (state == kGuardInit)
+        if (state == kOnceInit)
             return 0;
 
-        if (state == kGuardUninit) {
-            uint64_t expected = kGuardUninit;
-            if (__atomic_compare_exchange_n(guard, &expected, kGuardInProgress,
+        if (state == kOnceUninit) {
+            uint64_t expected = kOnceUninit;
+            if (__atomic_compare_exchange_n(gate, &expected, kOnceInProgress,
                                             false, __ATOMIC_ACQUIRE, __ATOMIC_ACQUIRE))
                 return 1;
             state = expected;
             continue;
         }
 
-        if (state == kGuardInProgress) {
-            uint64_t expected = kGuardInProgress;
-            if (!__atomic_compare_exchange_n(guard, &expected, kGuardWaiting,
+        if (state == kOnceInProgress) {
+            uint64_t expected = kOnceInProgress;
+            if (!__atomic_compare_exchange_n(gate, &expected, kOnceWaiting,
                                              false, __ATOMIC_ACQUIRE, __ATOMIC_ACQUIRE)) {
                 state = expected;
                 continue;
             }
-            state = kGuardWaiting;
+            state = kOnceWaiting;
         }
 
-        n_wait_on_address64(reinterpret_cast<size_t>(guard),
-                            kGuardWaiting,
+        n_wait_on_address64(reinterpret_cast<size_t>(gate),
+                            kOnceWaiting,
                             N_CLOCK_NEVER);
-        state = __atomic_load_n(guard, __ATOMIC_ACQUIRE);
+        state = __atomic_load_n(gate, __ATOMIC_ACQUIRE);
     }
 }
 
-N_CXX_ABI_VIS void n_cxx_guard_release(uint64_t *guard) {
-    const uint64_t prev = __atomic_exchange_n(guard, kGuardInit, __ATOMIC_RELEASE);
-    if (prev == kGuardWaiting)
-        n_wake_address(reinterpret_cast<size_t>(guard), 0);
-}
-
-N_CXX_ABI_VIS void n_cxx_guard_abort(uint64_t *guard) {
-    const uint64_t prev = __atomic_exchange_n(guard, kGuardUninit, __ATOMIC_RELEASE);
-    if (prev == kGuardWaiting)
-        n_wake_address(reinterpret_cast<size_t>(guard), 0);
+N_CXX_ABI_VIS void n_once_leave(uint64_t *gate, uint64_t succeeded) {
+    const uint64_t next = (succeeded != 0) ? kOnceInit : kOnceUninit;
+    const uint64_t prev = __atomic_exchange_n(gate, next, __ATOMIC_RELEASE);
+    if (prev == kOnceWaiting)
+        n_wake_address(reinterpret_cast<size_t>(gate), 0);
 }
 
 // =========================================================================
 // Supporting Native Runtime Helpers (std::exception_ptr & uncaught_exceptions)
 // =========================================================================
 
-N_CXX_ABI_VIS uint64_t n_cxx_uncaught_exceptions(void) {
+N_CXX_ABI_VIS uint64_t n_exc_uncaught_count(void) {
     return g_eh_globals.uncaught_exceptions;
 }
 
-N_CXX_ABI_VIS const n_cxx_type_info *n_cxx_current_exception_type(void) {
+N_CXX_ABI_VIS const n_cxx_type *n_exc_current_type(void) {
     if (top_is_foreign())
         return nullptr;
     n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions;
     return hdr ? hdr->type : nullptr;
 }
 
-N_CXX_ABI_VIS void n_cxx_inc_exception_refcount(void *obj) {
-    if (!obj)
+N_CXX_ABI_VIS void n_exc_inc_ref(void *payload) {
+    if (!payload)
         return;
-    n_cxx_exception_header *hdr = hdr_from_obj(obj);
+    n_cxx_exception_header *hdr = hdr_from_obj(payload);
     __atomic_fetch_add(&hdr->ref_count, 1ULL, __ATOMIC_ACQ_REL);
 }
 
-N_CXX_ABI_VIS void n_cxx_dec_exception_refcount(void *obj) {
-    if (!obj)
+N_CXX_ABI_VIS void n_exc_dec_ref(void *payload) {
+    if (!payload)
         return;
-    n_cxx_exception_header *hdr = hdr_from_obj(obj);
+    n_cxx_exception_header *hdr = hdr_from_obj(payload);
     if (__atomic_sub_fetch(&hdr->ref_count, 1ULL, __ATOMIC_ACQ_REL) == 0) {
         if (hdr->dtor != nullptr)
-            hdr->dtor(obj);
-        n_cxx_free_exception(obj);
+            hdr->dtor(payload);
+        n_exc_discard(payload);
     }
 }
 
-N_CXX_ABI_VIS void *n_cxx_current_primary_exception(void) {
+N_CXX_ABI_VIS void *n_exc_current_primary(void) {
     if (top_is_foreign())
         return nullptr;
     n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions;
     if (!hdr)
         return nullptr;
     void *primary = thrown_object_of(hdr);
-    n_cxx_inc_exception_refcount(primary);
+    n_exc_inc_ref(primary);
     return primary;
 }
 
-N_CXX_ABI_VIS void n_cxx_rethrow_primary_exception(void *obj) {
-    if (!obj)
+N_CXX_ABI_VIS void n_exc_rethrow_primary(void *payload) {
+    if (!payload)
         return;
 
-    n_cxx_exception_header *primary_hdr = hdr_from_obj(obj);
+    n_cxx_exception_header *primary_hdr = hdr_from_obj(payload);
     void *raw = alloc_raw_exception(sizeof(n_cxx_exception_header));
     if (!raw)
-        n_cxx_terminate();
+        n_cxx_panic(N_CXX_PANIC_TERMINATE);
 
     auto *dep = static_cast<n_cxx_exception_header *>(raw);
-    n_cxx_inc_exception_refcount(obj);
+    n_exc_inc_ref(payload);
 
     dep->ref_count          = 0;
     dep->handler_count      = 0;
     dep->type               = primary_hdr->type;
     dep->dtor               = nullptr;
-    dep->adjusted_ptr       = obj;
+    dep->adjusted_ptr       = payload;
     dep->next_caught        = nullptr;
     dep->terminate_handler  = std::get_terminate();
     dep->unexpected_handler = std::get_unexpected();
     dep->kind               = N_CXX_EXCEPTION_DEPENDENT;
-    dep->primary_object     = obj;
+    dep->primary_object     = payload;
     dep->unwind.language    = N_CXX_EXCEPTION_LANGUAGE;
     dep->unwind.discard     = dependent_exception_discard;
     dep->unwind.target      = 0;
@@ -1175,7 +1178,7 @@ N_CXX_ABI_VIS void n_cxx_rethrow_primary_exception(void *obj) {
 
     n_unwind_raise(&dep->unwind);
 
-    (void)n_cxx_begin_catch(&dep->unwind);
+    (void)n_exc_enter(&dep->unwind, N_EXC_ENTER_CATCH);
 }
 
 } // extern "C"

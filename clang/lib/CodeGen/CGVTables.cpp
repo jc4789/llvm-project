@@ -17,6 +17,7 @@
 #include "CodeGenModule.h"
 #include "clang/AST/Attr.h"
 #include "clang/AST/CXXInheritance.h"
+#include "clang/AST/Mangle.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/Basic/CodeGenOptions.h"
 #include "clang/CodeGen/CGFunctionInfo.h"
@@ -768,7 +769,7 @@ static void addNocturneRelativeComponent(const CodeGenModule &CGM,
                                          llvm::Constant *component,
                                          unsigned vtableAddressPoint) {
   // Null RTTI (when RTTI is disabled) or unused slot emits 0.
-  if (component->isNullValue())
+  if (!component || component->isNullValue())
     return builder.add(llvm::ConstantInt::get(CGM.Int64Ty, 0));
 
   llvm::Constant *target = component;
@@ -780,6 +781,121 @@ static void addNocturneRelativeComponent(const CodeGenModule &CGM,
 
   builder.addRelativeOffsetToPosition(CGM.Int64Ty, target,
                                       /*position=*/vtableAddressPoint);
+}
+
+static llvm::GlobalVariable *emitNocturneOffsetTable(
+    CodeGenModule &CGM, StringRef Name, ArrayRef<int64_t> Offsets,
+    bool IsLocal) {
+  if (llvm::GlobalVariable *Existing = CGM.getModule().getNamedGlobal(Name))
+    return Existing;
+
+  SmallVector<llvm::Constant *, 8> Elems;
+  Elems.reserve(Offsets.size());
+  for (int64_t Off : Offsets)
+    Elems.push_back(llvm::ConstantInt::getSigned(CGM.Int64Ty, Off));
+
+  llvm::ArrayType *ArrTy = llvm::ArrayType::get(CGM.Int64Ty, Elems.size());
+  llvm::Constant *Init = llvm::ConstantArray::get(ArrTy, Elems);
+  auto Linkage = IsLocal ? llvm::GlobalValue::InternalLinkage
+                         : llvm::GlobalValue::LinkOnceODRLinkage;
+
+  llvm::GlobalVariable *GV = new llvm::GlobalVariable(
+      CGM.getModule(), ArrTy, /*isConstant=*/true, Linkage, Init, Name);
+  GV->setAlignment(llvm::Align(8));
+  GV->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
+  GV->setDSOLocal(true);
+  if (CGM.supportsCOMDAT() && GV->isWeakForLinker())
+    GV->setComdat(CGM.getModule().getOrInsertComdat(GV->getName()));
+  return GV;
+}
+
+static void buildNocturneVTableInitializer(
+    CodeGenModule &CGM, ConstantStructBuilder &builder,
+    const VTableLayout &layout,
+    ArrayRef<NocturneVTableContext::SubVTableTables> SubTables,
+    const CXXRecordDecl *RD, StringRef CtorVTableName, llvm::Constant *rtti,
+    bool vtableHasLocalLinkage,
+    llvm::function_ref<void(ConstantArrayBuilder &, unsigned, unsigned &)>
+        AddMethodSlot) {
+  auto &MangleCtx =
+      cast<NocturneMangleContext>(CGM.getCXXABI().getMangleContext());
+  unsigned nextVTableThunkIndex = 0;
+
+  for (unsigned vtableIndex = 0, endIndex = layout.getNumVTables();
+       vtableIndex != endIndex; ++vtableIndex) {
+    // Emit auxiliary positive-indexed vbases/vcalls tables before filling
+    // the 32-byte vtable header's self-relative offsets.
+    llvm::GlobalVariable *VBGlobal = nullptr;
+    llvm::GlobalVariable *VCallGlobal = nullptr;
+    if (vtableIndex < SubTables.size()) {
+      const auto &ST = SubTables[vtableIndex];
+      if (!ST.VBaseOffsets.empty()) {
+        SmallString<256> VBName;
+        llvm::raw_svector_ostream Out(VBName);
+        if (!CtorVTableName.empty()) {
+          Out << CtorVTableName << "$vb$" << vtableIndex;
+        } else {
+          assert(RD && "Missing record decl for Nocturne vbase table");
+          MangleCtx.mangleCXXVBaseTable(RD, vtableIndex, Out);
+        }
+        VBGlobal = emitNocturneOffsetTable(CGM, VBName, ST.VBaseOffsets,
+                                           vtableHasLocalLinkage);
+      }
+      if (!ST.VCallOffsets.empty()) {
+        SmallString<256> VCallName;
+        llvm::raw_svector_ostream Out(VCallName);
+        if (!CtorVTableName.empty()) {
+          Out << CtorVTableName << "$vcall$" << vtableIndex;
+        } else {
+          assert(RD && "Missing record decl for Nocturne vcall table");
+          MangleCtx.mangleCXXVCallTable(RD, vtableIndex, Out);
+        }
+        VCallGlobal = emitNocturneOffsetTable(CGM, VCallName, ST.VCallOffsets,
+                                              vtableHasLocalLinkage);
+      }
+    }
+
+    auto vtableElem = builder.beginArray(CGM.Int64Ty);
+    size_t vtableStart = layout.getVTableOffset(vtableIndex);
+    size_t vtableEnd = vtableStart + layout.getVTableSize(vtableIndex);
+
+    // Nocturne positive-offset 32-byte header (docs/nocturne-cxx-abi.md §3):
+    //   slot 0: offset_to_top
+    //   slot 1: type_rel   (&n_cxx_type - &vtable, or 0 when RTTI disabled)
+    //   slot 2: vbases_rel (&vbases[]   - &vtable, or 0 if empty)
+    //   slot 3: vcalls_rel (&vcalls[]   - &vtable, or 0 if empty)
+    //   slot 4+i: methods[i] (&fn       - &vtable)
+    for (size_t componentIndex = vtableStart; componentIndex < vtableEnd;
+         ++componentIndex) {
+      size_t LocalSlot = componentIndex - vtableStart;
+      const VTableComponent &Comp = layout.vtable_components()[componentIndex];
+
+      if (LocalSlot == 0 && Comp.getKind() == VTableComponent::CK_OffsetToTop) {
+        AddNocturneLayoutOffset(CGM, vtableElem, Comp.getOffsetToTop());
+      } else if (LocalSlot == 1 && Comp.getKind() == VTableComponent::CK_RTTI) {
+        addNocturneRelativeComponent(CGM, vtableElem, rtti,
+                                     /*vtableAddressPoint=*/0);
+      } else if (LocalSlot == 2 &&
+                 Comp.getKind() == VTableComponent::CK_VBaseOffset) {
+        if (VBGlobal)
+          vtableElem.addRelativeOffsetToPosition(CGM.Int64Ty, VBGlobal,
+                                                 /*position=*/0);
+        else
+          vtableElem.add(llvm::ConstantInt::get(CGM.Int64Ty, 0));
+      } else if (LocalSlot == 3 &&
+                 Comp.getKind() == VTableComponent::CK_VCallOffset) {
+        if (VCallGlobal)
+          vtableElem.addRelativeOffsetToPosition(CGM.Int64Ty, VCallGlobal,
+                                                 /*position=*/0);
+        else
+          vtableElem.add(llvm::ConstantInt::get(CGM.Int64Ty, 0));
+      } else {
+        AddMethodSlot(vtableElem, componentIndex, nextVTableThunkIndex);
+      }
+    }
+
+    vtableElem.finishAndAddTo(builder);
+  }
 }
 
 void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
@@ -825,6 +941,8 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
     GlobalDecl GD = component.getGlobalDecl(
         CGM.getContext().getTargetInfo().emitVectorDeletingDtors(
             CGM.getContext().getLangOpts()));
+    if (NocturneVTables && isa<CXXDestructorDecl>(GD.getDecl()))
+      GD = GlobalDecl(cast<CXXDestructorDecl>(GD.getDecl()), Dtor_Unified);
 
     const bool IsThunk =
         nextVTableThunkIndex < layout.vtable_thunks().size() &&
@@ -858,7 +976,7 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
       // depending on link order, the comdat groups could resolve to the one
       // with the local symbol. As a temporary solution, fill these components
       // with zero. We shouldn't be calling these in the first place anyway.
-      if (RelativeCXXABIVTables)
+      if (!NocturneVTables && RelativeCXXABIVTables)
         return llvm::ConstantPointerNull::get(CGM.GlobalsInt8PtrTy);
 
       // For NVPTX devices in OpenMP emit special functon as null pointers,
@@ -962,6 +1080,28 @@ void CodeGenVTables::createVTableInitializer(ConstantStructBuilder &builder,
                                              const VTableLayout &layout,
                                              llvm::Constant *rtti,
                                              bool vtableHasLocalLinkage) {
+  if (CGM.getTarget().getCXXABI().isNocturne()) {
+    const CXXRecordDecl *RD = nullptr;
+    for (const VTableComponent &Comp : layout.vtable_components()) {
+      if (Comp.isRTTIKind()) {
+        RD = Comp.getRTTIDecl();
+        break;
+      }
+    }
+    ArrayRef<NocturneVTableContext::SubVTableTables> SubTables;
+    if (RD)
+      SubTables = getNocturneVTableContext().getSubVTableTables(RD);
+    buildNocturneVTableInitializer(
+        CGM, builder, layout, SubTables, RD, /*CtorVTableName=*/StringRef(),
+        rtti, vtableHasLocalLinkage,
+        [&](ConstantArrayBuilder &VTableElem, unsigned CompIdx,
+            unsigned &NextThunkIdx) {
+          addVTableComponent(VTableElem, layout, CompIdx, rtti, NextThunkIdx,
+                             /*vtableAddressPoint=*/0, vtableHasLocalLinkage);
+        });
+    return;
+  }
+
   llvm::Type *componentType = getVTableComponentType();
 
   const auto &addressPoints = layout.getAddressPointIndices();
@@ -990,10 +1130,12 @@ llvm::GlobalVariable *CodeGenVTables::GenerateConstructionVTable(
     DI->completeClassData(Base.getBase());
 
   bool IsNocturne = CGM.getTarget().getCXXABI().isNocturne();
+  SmallVector<NocturneVTableContext::SubVTableTables, 2> NocturneSubTables;
   std::unique_ptr<VTableLayout> VTLayout(
       IsNocturne
           ? getNocturneVTableContext().createConstructionVTableLayout(
-                Base.getBase(), Base.getBaseOffset(), BaseIsVirtual, RD)
+                Base.getBase(), Base.getBaseOffset(), BaseIsVirtual, RD,
+                &NocturneSubTables)
           : getItaniumVTableContext().createConstructionVTableLayout(
                 Base.getBase(), Base.getBaseOffset(), BaseIsVirtual, RD));
 
@@ -1045,8 +1187,20 @@ llvm::GlobalVariable *CodeGenVTables::GenerateConstructionVTable(
   // Create and set the initializer.
   ConstantInitBuilder builder(CGM);
   auto components = builder.beginStruct();
-  createVTableInitializer(components, *VTLayout, RTTI,
-                          VTable->hasLocalLinkage());
+  if (IsNocturne) {
+    bool HasLocalLinkage = VTable->hasLocalLinkage();
+    buildNocturneVTableInitializer(
+        CGM, components, *VTLayout, NocturneSubTables, Base.getBase(), OutName,
+        RTTI, HasLocalLinkage,
+        [&](ConstantArrayBuilder &VTableElem, unsigned CompIdx,
+            unsigned &NextThunkIdx) {
+          addVTableComponent(VTableElem, *VTLayout, CompIdx, RTTI, NextThunkIdx,
+                             /*vtableAddressPoint=*/0, HasLocalLinkage);
+        });
+  } else {
+    createVTableInitializer(components, *VTLayout, RTTI,
+                            VTable->hasLocalLinkage());
+  }
   components.finishAndSetAsInitializer(VTable);
 
   // Set properties only after the initializer has been set to ensure that the

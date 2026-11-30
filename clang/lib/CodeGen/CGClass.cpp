@@ -1520,6 +1520,64 @@ static void EmitConditionalArrayDtorCall(const CXXDestructorDecl *DD,
   CGF.EmitBlock(ScalarBB);
 }
 
+namespace {
+llvm::Value *LoadThisForDtorDelete(CodeGenFunction &CGF,
+                                   const CXXDestructorDecl *DD);
+
+/// Nocturne unified destructor cleanup: if mode == 2 (N_CXX_DTOR_DELETE),
+/// deallocate storage via operator delete after destruction completes.
+struct NocturneCallDtorDeleteIfMode2 final : EHScopeStack::Cleanup {
+  llvm::Value *Mode;
+
+  explicit NocturneCallDtorDeleteIfMode2(llvm::Value *Mode) : Mode(Mode) {}
+
+  void Emit(CodeGenFunction &CGF, Flags flags) override {
+    const CXXDestructorDecl *Dtor = cast<CXXDestructorDecl>(CGF.CurCodeDecl);
+    const CXXRecordDecl *ClassDecl = Dtor->getParent();
+
+    llvm::BasicBlock *CallDeleteBB = CGF.createBasicBlock("dtor.call_delete");
+    llvm::BasicBlock *DoneBB = CGF.createBasicBlock("dtor.delete.done");
+    llvm::Value *IsDelete = CGF.Builder.CreateICmpEQ(
+        Mode, llvm::ConstantInt::get(CGF.Int64Ty, 2), "dtor.is_delete");
+    CGF.Builder.CreateCondBr(IsDelete, CallDeleteBB, DoneBB);
+
+    CGF.EmitBlock(CallDeleteBB);
+    CGF.EmitDeleteCall(Dtor->getOperatorDelete(),
+                       LoadThisForDtorDelete(CGF, Dtor),
+                       CGF.getContext().getCanonicalTagType(ClassDecl));
+    CGF.EmitBranch(DoneBB);
+    CGF.EmitBlock(DoneBB);
+  }
+};
+
+/// Nocturne unified destructor cleanup: if mode >= 1 (COMPLETE or DELETE),
+/// destroy virtual bases in reverse order.
+struct NocturneDestroyVBasesIfComplete final : EHScopeStack::Cleanup {
+  const CXXDestructorDecl *Dtor;
+  llvm::Value *Mode;
+
+  NocturneDestroyVBasesIfComplete(const CXXDestructorDecl *Dtor,
+                                  llvm::Value *Mode)
+      : Dtor(Dtor), Mode(Mode) {}
+
+  void Emit(CodeGenFunction &CGF, Flags flags) override {
+    llvm::BasicBlock *DestroyVBasesBB = CGF.createBasicBlock("dtor.vbases");
+    llvm::BasicBlock *DoneBB = CGF.createBasicBlock("dtor.vbases.done");
+    llvm::Value *IsComplete = CGF.Builder.CreateICmpNE(
+        Mode, llvm::ConstantInt::get(CGF.Int64Ty, 0), "dtor.is_complete");
+    CGF.Builder.CreateCondBr(IsComplete, DestroyVBasesBB, DoneBB);
+
+    CGF.EmitBlock(DestroyVBasesBB);
+    {
+      CodeGenFunction::RunCleanupsScope VBaseScope(CGF);
+      CGF.EnterDtorCleanups(Dtor, Dtor_Complete);
+    }
+    CGF.EmitBranch(DoneBB);
+    CGF.EmitBlock(DoneBB);
+  }
+};
+} // end anonymous namespace
+
 /// EmitDestructorBody - Emits the body of the current destructor.
 void CodeGenFunction::EmitDestructorBody(FunctionArgList &Args) {
   const CXXDestructorDecl *Dtor = cast<CXXDestructorDecl>(CurGD.getDecl());
@@ -1530,7 +1588,10 @@ void CodeGenFunction::EmitDestructorBody(FunctionArgList &Args) {
   // by Sema), but the Itanium ABI doesn't make them optional and Clang may
   // in fact emit references to them from other compilations, so emit them
   // as functions containing a trap instruction.
-  if (DtorType != Dtor_Base && Dtor->getParent()->isAbstract()) {
+  // Nocturne uses a single Dtor_Unified which IS called with mode == 0 for
+  // abstract base subobjects, so it must not trap.
+  if (DtorType != Dtor_Base && DtorType != Dtor_Unified &&
+      Dtor->getParent()->isAbstract()) {
     llvm::CallInst *TrapCall = EmitTrapCall(llvm::Intrinsic::trap);
     TrapCall->setDoesNotReturn();
     TrapCall->setDoesNotThrow();
@@ -1543,6 +1604,95 @@ void CodeGenFunction::EmitDestructorBody(FunctionArgList &Args) {
   if (Body) {
     incrementProfileCounter(Body);
     maybeCreateMCDCCondBitmap();
+  }
+
+  // Nocturne C++ ABI single unified destructor (docs/nocturne-cxx-abi.md §1.2):
+  //   mode == 0 (SUBOBJECT): fields + non-virtual bases only.
+  //   mode == 1 (COMPLETE):  above + virtual bases.
+  //   mode == 2 (DELETE):    above + operator delete (outside function-try-block).
+  if (DtorType == Dtor_Unified && getTarget().getCXXABI().isNocturne()) {
+    const CXXRecordDecl *ClassDecl = Dtor->getParent();
+    llvm::Value *Mode = CXXStructorImplicitParamValue;
+
+    RunCleanupsScope DeleteScope(*this);
+    if (Mode && !ClassDecl->isAbstract() && Dtor->isVirtual() &&
+        Dtor->getOperatorDelete()) {
+      if (Dtor->getOperatorDelete()->isDestroyingOperatorDelete()) {
+        llvm::BasicBlock *DestroyingDelBB =
+            createBasicBlock("dtor.destroying_delete");
+        llvm::BasicBlock *NormalDtorBB = createBasicBlock("dtor.body");
+        llvm::Value *IsDelete = Builder.CreateICmpEQ(
+            Mode, llvm::ConstantInt::get(Int64Ty, 2), "dtor.is_delete");
+        Builder.CreateCondBr(IsDelete, DestroyingDelBB, NormalDtorBB);
+
+        EmitBlock(DestroyingDelBB);
+        EmitDeleteCall(Dtor->getOperatorDelete(),
+                       LoadThisForDtorDelete(*this, Dtor),
+                       getContext().getCanonicalTagType(ClassDecl));
+        EmitBranchThroughCleanup(ReturnBlock);
+
+        EmitBlock(NormalDtorBB);
+      } else {
+        EHStack.pushCleanup<NocturneCallDtorDeleteIfMode2>(NormalAndEHCleanup,
+                                                           Mode);
+      }
+    }
+
+    bool isTryBody = isa_and_nonnull<CXXTryStmt>(Body);
+    if (isTryBody)
+      EnterCXXTryStmt(*cast<CXXTryStmt>(Body), true);
+    EmitAsanPrologueOrEpilogue(false);
+
+    {
+      RunCleanupsScope DtorEpilogue(*this);
+
+      if (Mode && !ClassDecl->isAbstract() && ClassDecl->getNumVBases() > 0) {
+        EHStack.pushCleanup<NocturneDestroyVBasesIfComplete>(NormalAndEHCleanup,
+                                                             Dtor, Mode);
+      }
+
+      // Enter the cleanup scopes for non-virtual bases and fields.
+      EnterDtorCleanups(Dtor, Dtor_Base);
+
+      // Initialize the vtable pointers before entering the body.
+      if (!CanSkipVTablePointerInitialization(*this, Dtor)) {
+        if (ClassDecl->getNumVBases() == 0) {
+          if (CGM.getCodeGenOpts().StrictVTablePointers &&
+              CGM.getCodeGenOpts().OptimizationLevel > 0)
+            CXXThisValue = Builder.CreateLaunderInvariantGroup(LoadCXXThis());
+          InitializeVTablePointers(ClassDecl);
+        } else if (Mode && !ClassDecl->isAbstract()) {
+          if (CGM.getCodeGenOpts().StrictVTablePointers &&
+              CGM.getCodeGenOpts().OptimizationLevel > 0)
+            CXXThisValue = Builder.CreateLaunderInvariantGroup(LoadCXXThis());
+          llvm::BasicBlock *InitVPtrBB = createBasicBlock("dtor.init_vptr");
+          llvm::BasicBlock *BodyBB = createBasicBlock("dtor.enter_body");
+          llvm::Value *IsComplete = Builder.CreateICmpNE(
+              Mode, llvm::ConstantInt::get(Int64Ty, 0), "dtor.is_complete");
+          Builder.CreateCondBr(IsComplete, InitVPtrBB, BodyBB);
+          EmitBlock(InitVPtrBB);
+          InitializeVTablePointers(ClassDecl);
+          EmitBranch(BodyBB);
+          EmitBlock(BodyBB);
+        }
+      }
+
+      if (isTryBody)
+        EmitStmt(cast<CXXTryStmt>(Body)->getTryBlock());
+      else if (Body)
+        EmitStmt(Body);
+      else {
+        assert(Dtor->isImplicit() && "bodyless dtor not implicit");
+      }
+
+      DtorEpilogue.ForceCleanup();
+    }
+
+    if (isTryBody)
+      ExitCXXTryStmt(*cast<CXXTryStmt>(Body), true);
+
+    DeleteScope.ForceCleanup();
+    return;
   }
 
   // The call to operator delete in a deleting destructor happens

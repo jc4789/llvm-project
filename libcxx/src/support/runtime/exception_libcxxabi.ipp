@@ -24,7 +24,7 @@ bool uncaught_exception() noexcept { return uncaught_exceptions() > 0; }
 
 int uncaught_exceptions() noexcept {
 #if defined(__nocturne__)
-  return static_cast<int>(::n_cxx_uncaught_exceptions());
+  return static_cast<int>(::n_exc_uncaught_count());
 #elif _LIBCPPABI_VERSION > 1001
   return abi::__cxa_uncaught_exceptions();
 #else

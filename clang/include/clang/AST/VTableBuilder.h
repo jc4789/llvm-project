@@ -442,20 +442,33 @@ public:
 };
 
 /// Native Nocturne C++ ABI vtable context (docs/nocturne-cxx-abi.md §3).
-/// Computes 64-bit self-relative vtable layouts, virtual base offset slots,
-/// construction vtables, and thunks directly without ItaniumVTableContext.
+/// Computes positive-offset 32-byte header n_cxx_vtable layouts (zero negative
+/// indexing): [vptr+0]=offset_to_top, [vptr+8]=type_rel, [vptr+16]=vbases_rel,
+/// [vptr+24]=vcalls_rel, [vptr+32+8*i]=methods[i] (1 slot for virtual dtor).
 class NocturneVTableContext : public VTableContextBase {
 public:
   typedef llvm::DenseMap<const CXXMethodDecl *, const CXXMethodDecl *>
       OriginalMethodMapTy;
 
+  struct SubVTableTables {
+    /// Positive-indexed virtual base byte offsets for this sub-vtable.
+    SmallVector<int64_t, 4> VBaseOffsets;
+    /// Positive-indexed vcall this-adjustment byte offsets for this sub-vtable.
+    SmallVector<int64_t, 4> VCallOffsets;
+  };
+
 private:
   ASTContext &Context;
-  llvm::DenseMap<GlobalDecl, int64_t> MethodVTableIndices;
+  /// 0-based index into n_cxx_vtable::methods[] (byte offset = 32 + 8 * idx).
+  llvm::DenseMap<GlobalDecl, uint64_t> MethodVTableSlots;
   llvm::DenseMap<const CXXRecordDecl *, std::unique_ptr<const VTableLayout>>
       VTableLayouts;
+  /// Per-class, per-sub-vtable auxiliary positive-indexed tables (vbases/vcalls).
+  llvm::DenseMap<const CXXRecordDecl *, SmallVector<SubVTableTables, 2>>
+      SubTables;
   typedef std::pair<const CXXRecordDecl *, const CXXRecordDecl *> ClassPairTy;
-  llvm::DenseMap<ClassPairTy, CharUnits> VirtualBaseClassOffsetOffsets;
+  /// 0-based index into n_cxx_vtable::vbases[] for (RD, VBase).
+  llvm::DenseMap<ClassPairTy, uint64_t> VirtualBaseIndices;
   OriginalMethodMapTy OriginalMethodMap;
 
   void computeVTableRelatedInformation(const CXXRecordDecl *RD) override;
@@ -464,19 +477,40 @@ public:
   explicit NocturneVTableContext(ASTContext &Context);
   ~NocturneVTableContext() override;
 
+  /// Number of 64-bit header slots in struct n_cxx_vtable before methods[0]:
+  /// [0]=offset_to_top, [1]=type_rel, [2]=vbases_rel, [3]=vcalls_rel.
+  static constexpr uint64_t HeaderSlotCount = 4;
+
   const VTableLayout &getVTableLayout(const CXXRecordDecl *RD) {
     computeVTableRelatedInformation(RD);
     assert(VTableLayouts.count(RD) && "No Nocturne vtable layout for record!");
     return *VTableLayouts[RD];
   }
 
+  ArrayRef<SubVTableTables> getSubVTableTables(const CXXRecordDecl *RD) {
+    computeVTableRelatedInformation(RD);
+    auto It = SubTables.find(RD);
+    if (It == SubTables.end())
+      return {};
+    return It->second;
+  }
+
   std::unique_ptr<VTableLayout> createConstructionVTableLayout(
       const CXXRecordDecl *MostDerivedClass, CharUnits MostDerivedClassOffset,
-      bool MostDerivedClassIsVirtual, const CXXRecordDecl *LayoutClass);
+      bool MostDerivedClassIsVirtual, const CXXRecordDecl *LayoutClass,
+      SmallVectorImpl<SubVTableTables> *OutSubTables = nullptr);
 
-  uint64_t getMethodVTableIndex(GlobalDecl GD);
-  CharUnits getVirtualBaseOffsetOffset(const CXXRecordDecl *RD,
-                                       const CXXRecordDecl *VBase);
+  /// 0-based method slot index in n_cxx_vtable::methods[] (byte offset = 32 + 8*slot).
+  uint64_t getMethodVTableSlot(GlobalDecl GD);
+  /// Alias returning the same 0-based slot in methods[] for debug info / callers.
+  uint64_t getMethodVTableIndex(GlobalDecl GD) {
+    return getMethodVTableSlot(GD);
+  }
+
+  /// 0-based index in n_cxx_vtable::vbases[] for virtual base VBase of RD.
+  uint64_t getVirtualBaseIndex(const CXXRecordDecl *RD,
+                               const CXXRecordDecl *VBase);
+
   GlobalDecl findOriginalMethod(GlobalDecl GD);
   const CXXMethodDecl *findOriginalMethodInMap(const CXXMethodDecl *MD) const;
 

@@ -35,10 +35,11 @@ _LIBCPP_PUSH_MACROS
 
 #    if defined(__nocturne__)
 
+struct n_cxx_type;
+
 extern "C" {
-void* n_cxx_alloc_exception(std::size_t) noexcept;
-void n_cxx_free_exception(void*) noexcept;
-void* n_cxx_init_primary_exception(void*, const void*, void (*)(void*)) noexcept;
+_LIBCPP_OVERRIDABLE_FUNC_VIS void* n_exc_prepare(std::uint64_t, const struct n_cxx_type*, void (*)(void*));
+_LIBCPP_OVERRIDABLE_FUNC_VIS void n_exc_discard(void*);
 }
 
 #    else
@@ -133,15 +134,14 @@ template <class _Ep>
 _LIBCPP_HIDE_FROM_ABI exception_ptr __make_exception_ptr_explicit(_Ep& __e) _NOEXCEPT {
   using _Ep2 = __decay_t<_Ep>;
 #      if defined(__nocturne__)
-  void* __ex = ::n_cxx_alloc_exception(sizeof(_Ep));
   auto __cleanup = [](void* __p) { std::__destroy_at(static_cast<_Ep2*>(__p)); };
-  (void)::n_cxx_init_primary_exception(__ex, &typeid(_Ep), __cleanup);
+  void* __ex     = ::n_exc_prepare(sizeof(_Ep), reinterpret_cast<const ::n_cxx_type*>(&typeid(_Ep)), __cleanup);
 
   try {
     ::new (__ex) _Ep2(__e);
     return exception_ptr::__from_native_exception_pointer(__ex);
   } catch (...) {
-    ::n_cxx_free_exception(__ex);
+    ::n_exc_discard(__ex);
     return current_exception();
   }
 #      else
