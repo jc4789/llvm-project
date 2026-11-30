@@ -55,6 +55,7 @@ public:
                      uint64_t Flags = 0) override;
   void emitNOSRepeatable(MCSymbol *Symbol) override;
   void emitNOSKeep() override;
+  void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) override;
 };
 
 } // end namespace llvm

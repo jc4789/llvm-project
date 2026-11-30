@@ -51,9 +51,9 @@ struct ReturnAdjustment {
 
     // Nocturne C++ ABI (docs/nocturne-cxx-abi.md §3)
     struct {
-      /// 1-based index into n_cxx_vtable::vbases[] (0 means no virtual
-      /// adjustment; index - 1 is the 0-based slot in vbases[]).
-      uint64_t VBaseIndex;
+      /// Signed negative byte offset from vptr to the inline vbase offset slot
+      /// (0 means no virtual adjustment; non-zero is negative: -24, -32, ...).
+      int64_t VBaseOffset;
     } Nocturne;
 
     VirtualAdjustment() { memset(this, 0, sizeof(*this)); }
@@ -125,9 +125,9 @@ struct ThisAdjustment {
 
     // Nocturne C++ ABI (docs/nocturne-cxx-abi.md §3)
     struct {
-      /// 1-based index into n_cxx_vtable::vcalls[] (0 means no virtual
-      /// adjustment; index - 1 is the 0-based slot in vcalls[]).
-      uint64_t VCallIndex;
+      /// Signed negative byte offset from vptr to the inline vcall offset slot
+      /// (0 means no virtual adjustment; non-zero is negative: -24, -32, ...).
+      int64_t VCallOffset;
     } Nocturne;
 
     VirtualAdjustment() { memset(this, 0, sizeof(*this)); }

@@ -7,6 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/BinaryFormat/nos.h"
 #include "llvm/MC/MCContext.h"
@@ -26,7 +27,8 @@ namespace {
 
 /// Pure Nocturne .NOBJ assembly parser extension (docs/nos.md §5).
 /// Accepts only Nocturne directives (.nos_chunk, .nos_export, .nos_import,
-/// .nos_repeatable, .nos_keep) — no ELF/GAS section or weak-symbol directives.
+/// .nos_repeatable, .nos_keep, .nos_shape) — no ELF/GAS section or weak-symbol
+/// directives.
 class NOSAsmParser : public MCAsmParserExtension {
   template <bool (NOSAsmParser::*HandlerMethod)(StringRef, SMLoc)>
   void addDirectiveHandler(StringRef Directive) {
@@ -46,6 +48,7 @@ public:
     addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSRepeatable>(
         ".nos_repeatable");
     addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSKeep>(".nos_keep");
+    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSShape>(".nos_shape");
   }
 
   /// .nos_chunk "name", <kind> [, keep | driver | driver_rules | kernel |
@@ -180,6 +183,30 @@ public:
     if (parseEOL())
       return true;
     getStreamer().emitNOSKeep();
+    return false;
+  }
+
+  /// .nos_shape <symbol>, "<hex>"
+  bool ParseDirectiveNOSShape(StringRef, SMLoc) {
+    StringRef Name;
+    if (getParser().parseIdentifier(Name))
+      return TokError("expected symbol name in .nos_shape");
+    if (parseToken(AsmToken::Comma, "expected ',' after symbol name"))
+      return true;
+    SMLoc HexLoc = getLexer().getLoc();
+    std::string HexStr;
+    if (getParser().parseEscapedString(HexStr))
+      return TokError("expected hex string in .nos_shape");
+    if (HexStr.size() % 2 != 0)
+      return Error(HexLoc, "expected even-length hex string in .nos_shape");
+    std::string Bytes;
+    if (!tryGetFromHex(HexStr, Bytes))
+      return Error(HexLoc, "invalid hex digit in .nos_shape");
+    if (parseEOL())
+      return true;
+
+    MCSymbol *Sym = getContext().getOrCreateSymbol(Name);
+    getStreamer().emitNOSShape(Sym, Bytes);
     return false;
   }
 };

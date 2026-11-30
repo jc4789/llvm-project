@@ -134,6 +134,15 @@ void writePartialObject() {
             f.name = off;
             f.name_bytes = len;
           }
+          if (f.shape_bytes > 0 &&
+              checkRange(f.shape, f.shape_bytes, obj->strings.size())) {
+            StringRef s = obj->strings.slice(
+                static_cast<size_t>(f.shape),
+                static_cast<size_t>(f.shape + f.shape_bytes));
+            auto [off, len] = strPool.add(s);
+            f.shape = off;
+            f.shape_bytes = len;
+          }
           if (f.library_bytes > 0 &&
               checkRange(f.library, f.library_bytes, obj->strings.size())) {
             StringRef s = obj->strings.slice(
@@ -204,8 +213,11 @@ void writePartialObject() {
 
       nos_symbol sym{};
       auto [nameOff, nameBytes] = strPool.add(raw.name);
+      auto [shapeOff, shapeBytes] = strPool.add(raw.shape);
       sym.name = nameOff;
       sym.name_bytes = nameBytes;
+      sym.shape = shapeOff;
+      sym.shape_bytes = shapeBytes;
       sym.scope = NOS_SCOPE_LOCAL;
       sym.flags = raw.flags;
       sym.chunk = it->second;
@@ -223,8 +235,11 @@ void writePartialObject() {
 
     nos_symbol out{};
     auto [nameOff, nameBytes] = strPool.add(sym->name);
+    auto [shapeOff, shapeBytes] = strPool.add(sym->shape);
     out.name = nameOff;
     out.name_bytes = nameBytes;
+    out.shape = shapeOff;
+    out.shape_bytes = shapeBytes;
     out.scope = NOS_SCOPE_IMAGE;
     out.flags = sym->flags;
     out.size = sym->size;

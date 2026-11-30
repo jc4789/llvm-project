@@ -398,6 +398,8 @@ NSAPI::getNSNumberFactoryMethodKind(QualType T) const {
   case BuiltinType::Char8:
   case BuiltinType::Char16:
   case BuiltinType::Char32:
+  case BuiltinType::Int32:
+  case BuiltinType::UInt32:
   case BuiltinType::Int128:
   case BuiltinType::LongDouble:
   case BuiltinType::ShortAccum:

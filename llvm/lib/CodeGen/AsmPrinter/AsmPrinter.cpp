@@ -2975,6 +2975,44 @@ bool AsmPrinter::doFinalization(Module &M) {
 
   TLOF.emitModuleMetadata(*OutStreamer, M);
 
+  // Emit Nocturne calling-shape seals for every defined or declared function,
+  // global variable, and alias carrying the "nos-shape" hex attribute
+  // (docs/nos.md §3.5, §5.2).
+  if (Target.isOSNocturne() || Target.isOSBinFormatNOS()) {
+    auto emitNOSShapeAttr = [&](const GlobalValue &GV,
+                                const GlobalObject *AttrObj) {
+      if (!AttrObj)
+        return;
+      if (GV.isDeclaration() && GV.use_empty())
+        return;
+      StringRef HexShape;
+      if (const auto *F = dyn_cast<Function>(AttrObj)) {
+        if (F->isIntrinsic() || !F->hasFnAttribute("nos-shape"))
+          return;
+        HexShape = F->getFnAttribute("nos-shape").getValueAsString();
+      } else if (const auto *GVar = dyn_cast<GlobalVariable>(AttrObj)) {
+        if (!GVar->hasAttribute("nos-shape"))
+          return;
+        HexShape = GVar->getAttribute("nos-shape").getValueAsString();
+      } else {
+        return;
+      }
+      if (HexShape.empty() || (HexShape.size() & 1) != 0)
+        return;
+      std::string Bytes;
+      if (!tryGetFromHex(HexShape, Bytes))
+        return;
+      OutStreamer->emitNOSShape(getSymbol(&GV), Bytes);
+    };
+
+    for (const Function &F : M.functions())
+      emitNOSShapeAttr(F, &F);
+    for (const GlobalVariable &G : M.globals())
+      emitNOSShapeAttr(G, &G);
+    for (const GlobalAlias &GA : M.aliases())
+      emitNOSShapeAttr(GA, GA.getAliaseeObject());
+  }
+
   if (Target.isOSBinFormatELF()) {
     MachineModuleInfoELF &MMIELF = MMI->getObjFileInfo<MachineModuleInfoELF>();
 

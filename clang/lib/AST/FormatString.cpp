@@ -511,6 +511,8 @@ ArgType::matchesType(ASTContext &C, QualType argTy) const {
           return MatchPromotion;
         case BuiltinType::Short:
         case BuiltinType::UShort:
+        case BuiltinType::Int32:
+        case BuiltinType::UInt32:
         case BuiltinType::WChar_S:
         case BuiltinType::WChar_U:
           return NoMatchPromotionTypeConfusion;
@@ -578,6 +580,14 @@ ArgType::matchesType(ASTContext &C, QualType argTy) const {
         if (T == C.ShortTy)
           return NoMatchSignedness;
         break;
+      case BuiltinType::Int32:
+        if (T == C.UInt32Ty)
+          return NoMatchSignedness;
+        break;
+      case BuiltinType::UInt32:
+        if (T == C.Int32Ty)
+          return NoMatchSignedness;
+        break;
       case BuiltinType::Int:
         if (T == C.UnsignedIntTy)
           return NoMatchSignedness;
@@ -615,7 +625,8 @@ ArgType::matchesType(ASTContext &C, QualType argTy) const {
         case BuiltinType::Int:
         case BuiltinType::UInt:
           if (T == C.SignedCharTy || T == C.UnsignedCharTy || T == C.ShortTy ||
-              T == C.UnsignedShortTy || T == C.WCharTy || T == C.WideCharTy)
+              T == C.UnsignedShortTy || T == C.Int32Ty || T == C.UInt32Ty ||
+              T == C.WCharTy || T == C.WideCharTy)
             return MatchPromotion;
           break;
         case BuiltinType::Char_U:
@@ -638,6 +649,12 @@ ArgType::matchesType(ASTContext &C, QualType argTy) const {
         case BuiltinType::Short:
         case BuiltinType::UShort:
           if (T == C.SignedCharTy || T == C.UnsignedCharTy)
+            return NoMatchPromotionTypeConfusion;
+          break;
+        case BuiltinType::Int32:
+        case BuiltinType::UInt32:
+          if (T == C.SignedCharTy || T == C.UnsignedCharTy || T == C.ShortTy ||
+              T == C.UnsignedShortTy)
             return NoMatchPromotionTypeConfusion;
           break;
         case BuiltinType::WChar_U:
@@ -837,7 +854,7 @@ ArgType ArgType::makeIntNType(ASTContext &Ctx, const LengthModifier &LengthMod,
                               bool Signed) {
   bool IsFast = LengthMod.getKind() == LengthModifier::AsFastIntN;
   QualType Ty =
-      IsFast ? Ctx.getLeastIntTypeForBitwidth(LengthMod.getBitWidth(), Signed)
+      IsFast ? Ctx.getFastIntTypeForBitwidth(LengthMod.getBitWidth(), Signed)
              : Ctx.getIntTypeForBitwidth(LengthMod.getBitWidth(), Signed);
   if (Ty.isNull())
     return ArgType::Invalid();

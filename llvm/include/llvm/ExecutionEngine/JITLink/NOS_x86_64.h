@@ -36,8 +36,8 @@ enum EdgeKind_NOS_x86_64 : Edge::Kind {
   ///   Fixup <- (Target - TLSBase) + Addend : uint64
   Thread64,
 
-  /// Requests an 8-byte import/GOT slot for Target and transforms the edge to
-  /// x86_64::PCRel32 targeting that slot:
+  /// Requests an 8-byte import word in $__NOS_BOUND for Target and transforms
+  /// the edge to x86_64::PCRel32 targeting that import word:
   ///   Fixup <- ImportSlot - (Fixup + 4) + Addend : int32
   RequestImportSlotAndTransformToPCRel32,
 };

@@ -74,7 +74,7 @@ enum n_cxx_dtor_mode : uint64_t {
 
 /* §2.2 Pointer to Member Function (24 bytes, align 8). */
 struct n_cxx_member_fn_ptr {
-    uint64_t target;      /* kind == 0: function address (0 = null); kind == 1: vtable.methods[] index (0-based) */
+    uint64_t target;      /* kind == 0: function address (0 = null); kind == 1: vptr[slot] 0-based index */
     int64_t  this_adjust; /* Signed byte offset added to `this` before call */
     uint64_t kind;        /* 0 = non-virtual (or null), 1 = virtual */
 };
@@ -85,35 +85,48 @@ static_assert(alignof(struct n_cxx_member_fn_ptr) == 8,
               "struct n_cxx_member_fn_ptr must be 8-byte aligned");
 
 /* =========================================================================
- * §3 Virtual Function Table (32-byte positive-offset header + methods[])
+ * §3 Virtual Function Table (1-load inline vptr-centered layout, 64-bit
+ *    self-relative, read-only in CONSTANT)
+ *
+ * `vptr` (`const int64_t *`) points directly to `methods[0]`:
+ *   [vptr + neg_byte_offset] (-24, -32, ...): inline vbase / vcall offsets (int64_t)
+ *   [vptr - 2] (-16 bytes): offset_to_top (int64_t)
+ *   [vptr - 1] ( -8 bytes): type_rel (int64_t, &vptr[-1]-relative to n_cxx_type, or 0)
+ *   [vptr + i] (+8*i bytes): methods[i] (int64_t, &vptr[i]-relative to function)
  * ========================================================================= */
 struct n_cxx_type;
 
-struct n_cxx_vtable {
-    int64_t offset_to_top; /* +0:  signed byte offset to complete object start */
-    int64_t type_rel;      /* +8:  &vtable-relative offset to n_cxx_type (0 if RTTI disabled) */
-    int64_t vbases_rel;    /* +16: &vtable-relative offset to int64_t vbase_offsets[] (0 if none) */
-    int64_t vcalls_rel;    /* +24: &vtable-relative offset to int64_t vcall_offsets[] (0 if none) */
-#if defined(__cplusplus) && (defined(__clang__) || defined(__GNUC__))
-    __extension__
-#endif
-    int64_t methods[];     /* +32 + 8*i: &vtable-relative offset to virtual method i */
-};
+static inline int64_t
+n_cxx_vptr_offset_to_top(const int64_t *vptr) {
+    return vptr ? vptr[-2] : 0;
+}
 
-static_assert(sizeof(struct n_cxx_vtable) == 32,
-              "struct n_cxx_vtable header must be 32 bytes");
-static_assert(alignof(struct n_cxx_vtable) == 8,
-              "struct n_cxx_vtable must be 8-byte aligned");
-static_assert(offsetof(struct n_cxx_vtable, offset_to_top) == 0,
-              "n_cxx_vtable.offset_to_top must be at +0");
-static_assert(offsetof(struct n_cxx_vtable, type_rel) == 8,
-              "n_cxx_vtable.type_rel must be at +8");
-static_assert(offsetof(struct n_cxx_vtable, vbases_rel) == 16,
-              "n_cxx_vtable.vbases_rel must be at +16");
-static_assert(offsetof(struct n_cxx_vtable, vcalls_rel) == 24,
-              "n_cxx_vtable.vcalls_rel must be at +24");
-static_assert(offsetof(struct n_cxx_vtable, methods) == 32,
-              "n_cxx_vtable.methods must start at +32");
+static inline const struct n_cxx_type *
+n_cxx_vptr_type(const int64_t *vptr) {
+    if (!vptr)
+        return (const struct n_cxx_type *)0;
+    const int64_t *slot = &vptr[-1];
+    const int64_t rel = *slot;
+    if (rel == 0)
+        return (const struct n_cxx_type *)0;
+    return (const struct n_cxx_type *)((const uint8_t *)slot + rel);
+}
+
+static inline int64_t
+n_cxx_vptr_vbase_offset(const int64_t *vptr, int64_t neg_byte_offset) {
+    return *(const int64_t *)((const uint8_t *)vptr + neg_byte_offset);
+}
+
+static inline const void *
+n_cxx_vptr_method(const int64_t *vptr, uint64_t slot) {
+    if (!vptr)
+        return (const void *)0;
+    const int64_t *entry = &vptr[slot];
+    const int64_t rel = *entry;
+    if (rel == 0)
+        return (const void *)0;
+    return (const void *)((const uint8_t *)entry + rel);
+}
 
 /* =========================================================================
  * §4 RTTI — Flat 64-bit Self-Relative Type Descriptors
@@ -155,7 +168,7 @@ struct n_cxx_type {
 /* Direct base class entry (24 bytes, align 8). */
 struct n_cxx_base_entry {
     int64_t  type_rel;   /* Self-relative offset (&self base) to base n_cxx_type */
-    int64_t  location;   /* Non-virtual: byte offset from derived; Virtual: 0-based index in vtable.vbases[] */
+    int64_t  location;   /* Non-virtual: byte offset from derived; Virtual: negative byte offset from vptr (1 load) */
     uint64_t flags;      /* enum n_cxx_base_flags */
 };
 
@@ -203,27 +216,6 @@ static_assert(sizeof(struct n_cxx_member_ptr_type) == 56,
               "struct n_cxx_member_ptr_type must be 56 bytes");
 static_assert(alignof(struct n_cxx_member_ptr_type) == 8,
               "struct n_cxx_member_ptr_type must be 8-byte aligned");
-
-static inline const struct n_cxx_type *
-n_cxx_vtable_type(const struct n_cxx_vtable *vt) {
-    if (!vt || vt->type_rel == 0)
-        return (const struct n_cxx_type *)0;
-    return (const struct n_cxx_type *)((const uint8_t *)vt + vt->type_rel);
-}
-
-static inline const int64_t *
-n_cxx_vtable_vbases(const struct n_cxx_vtable *vt) {
-    if (!vt || vt->vbases_rel == 0)
-        return (const int64_t *)0;
-    return (const int64_t *)((const uint8_t *)vt + vt->vbases_rel);
-}
-
-static inline const int64_t *
-n_cxx_vtable_vcalls(const struct n_cxx_vtable *vt) {
-    if (!vt || vt->vcalls_rel == 0)
-        return (const int64_t *)0;
-    return (const int64_t *)((const uint8_t *)vt + vt->vcalls_rel);
-}
 
 static inline const char *n_cxx_type_name(const struct n_cxx_type *ti) {
     if (!ti || ti->name_rel == 0)
@@ -288,6 +280,12 @@ enum n_cxx_panic_reason : uint64_t {
     N_CXX_PANIC_BAD_ARRAY_LEN   = 6,
 };
 
+enum n_cxx_cast_hint : int64_t {
+    N_CXX_CAST_UNKNOWN         = -1, /* Runtime RTTI graph walk required (vbase / MI / crosscast) */
+    N_CXX_CAST_NOT_PUBLIC_BASE = -2, /* src is statically known not to be a public base of dst */
+    /* >= 0: src is a unique public non-virtual base of dst at (uint8_t*)dst + known_offset == (uint8_t*)src */
+};
+
 enum n_exc_enter_mode : uint64_t {
     N_EXC_ENTER_CATCH = 0, /* Begin catch handler and return adjusted pointer */
     N_EXC_ENTER_PEEK  = 1, /* Peek adjusted pointer before catch-by-value copy */
@@ -343,7 +341,8 @@ N_CXX_ABI_VIS N_CXX_NORETURN void n_cxx_panic_deleted_virtual(void);
 
 N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
                                const struct n_cxx_type *src,
-                               const struct n_cxx_type *dst);
+                               const struct n_cxx_type *dst,
+                               int64_t known_offset);
 
 N_CXX_ABI_VIS uint64_t n_once_enter(uint64_t *gate);
 N_CXX_ABI_VIS void     n_once_leave(uint64_t *gate, uint64_t succeeded);

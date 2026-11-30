@@ -343,7 +343,14 @@ void writeUefiImage() {
   }
 
   // Resolve entry point RVA.
-  const Symbol *entrySym = ctx.symtab->find(ctx.arg.entrySym);
+  bool entryAmbiguous = false;
+  const Symbol *entrySym =
+      ctx.symtab->findUniqueDefined(ctx.arg.entrySym, entryAmbiguous);
+  if (entryAmbiguous) {
+    error("UEFI entry symbol '" + ctx.arg.entrySym +
+          "' is ambiguous: multiple definitions with different calling shapes exist");
+    return;
+  }
   if (!entrySym || !entrySym->isDefined() || !entrySym->chunk) {
     error("UEFI entry symbol '" + ctx.arg.entrySym + "' is not defined");
     return;

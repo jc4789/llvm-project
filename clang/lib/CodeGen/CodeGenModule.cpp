@@ -57,6 +57,7 @@
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/Analysis/TargetLibraryInfo.h"
 #include "llvm/BinaryFormat/ELF.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/IR/AttributeMask.h"
 #include "llvm/IR/CallingConv.h"
 #include "llvm/IR/DataLayout.h"
@@ -3055,6 +3056,357 @@ CodeGenModule::getMostBaseClasses(const CXXRecordDecl *RD) {
   return MostBases.takeVector();
 }
 
+static void appendNocturneULEB128(SmallVectorImpl<uint8_t> &Out, uint64_t Val) {
+  do {
+    uint8_t Byte = static_cast<uint8_t>(Val & 0x7FU);
+    Val >>= 7;
+    if (Val != 0)
+      Byte |= 0x80U;
+    Out.push_back(Byte);
+  } while (Val != 0);
+}
+
+static bool nocturneContainsInteger(ASTContext &Ctx, QualType Ty) {
+  Ty = Ctx.getCanonicalType(Ty);
+  if (const ConstantArrayType *AT = Ctx.getAsConstantArrayType(Ty))
+    return Ctx.getTypeSize(AT) != 0 &&
+           nocturneContainsInteger(Ctx, AT->getElementType());
+  if (Ctx.getAsArrayType(Ty))
+    return false;
+  if (const auto *CT = Ty->getAs<ComplexType>())
+    return nocturneContainsInteger(Ctx, CT->getElementType());
+  if (const auto *VT = Ty->getAs<VectorType>())
+    return nocturneContainsInteger(Ctx, VT->getElementType());
+  if (const auto *RD = Ty->getAsRecordDecl()) {
+    if (!RD->isCompleteDefinition())
+      return true;
+    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(RD)) {
+      if (CXXRD->isDynamicClass())
+        return true;
+      for (const CXXBaseSpecifier &Base : CXXRD->bases())
+        if (nocturneContainsInteger(Ctx, Base.getType()))
+          return true;
+    }
+    for (const FieldDecl *FD : RD->fields()) {
+      if (FD->isBitField()) {
+        if (!FD->isZeroLengthBitField())
+          return true;
+        continue;
+      }
+      QualType FT = FD->getType();
+      if (FT->isIncompleteType() || !FT->isConstantSizeType())
+        continue;
+      if (Ctx.getTypeSize(FT) != 0 && nocturneContainsInteger(Ctx, FT))
+        return true;
+    }
+    return false;
+  }
+  return !Ty->isRealFloatingType();
+}
+
+static bool nocturneHasNoData(ASTContext &Ctx, QualType Ty) {
+  Ty = Ctx.getCanonicalType(Ty);
+  if (Ctx.getAsArrayType(Ty)) {
+    if (const ConstantArrayType *AT = Ctx.getAsConstantArrayType(Ty))
+      return AT->isZeroSize() || nocturneHasNoData(Ctx, AT->getElementType());
+    return true;
+  }
+  const auto *RD = Ty->getAsRecordDecl();
+  if (!RD || !RD->isCompleteDefinition())
+    return false;
+  if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(RD)) {
+    if (CXXRD->isDynamicClass())
+      return false;
+    for (const CXXBaseSpecifier &Base : CXXRD->bases())
+      if (!nocturneHasNoData(Ctx, Base.getType()))
+        return false;
+  }
+  for (const FieldDecl *FD : RD->fields())
+    if (!FD->isUnnamedBitField() && !nocturneHasNoData(Ctx, FD->getType()))
+      return false;
+  return true;
+}
+
+/// Encode a single Nocturne calling-shape value (docs/nos.md §3.5,
+/// docs/nocturne-native-abi.md §0). Returns false if the type cannot be
+/// encoded (e.g. dependent/incomplete). Sets Skipped = true when a zero-data
+/// trivially copyable parameter is omitted per §0.
+static bool appendNocturneShapeVal(ASTContext &Ctx, QualType Ty, bool IsReturn,
+                                   SmallVectorImpl<uint8_t> &Out,
+                                   bool &Skipped) {
+  Skipped = false;
+  if (Ty.isNull() || Ty->isDependentType())
+    return false;
+
+  Ty = Ctx.getCanonicalType(Ty).getUnqualifiedType();
+
+  // Transparent union parameters pass as their first field.
+  if (!IsReturn) {
+    if (const auto *RT = Ty->getAs<RecordType>()) {
+      const RecordDecl *RD = RT->getDecl();
+      if (RD->isUnion() && RD->hasAttr<TransparentUnionAttr>() &&
+          RD->isCompleteDefinition() && !RD->field_empty())
+        Ty = Ctx.getCanonicalType(RD->field_begin()->getType())
+                 .getUnqualifiedType();
+    }
+  }
+
+  if (Ty->isVoidType()) {
+    Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_VOID));
+    return true;
+  }
+
+  // Pointers, references, nullptr_t, and data member pointers NEVER encode
+  // their pointee type (docs/nos.md §3.5).
+  if (Ty->isPointerType() || Ty->isReferenceType() || Ty->isNullPtrType() ||
+      Ty->isBlockPointerType() || Ty->isObjCObjectPointerType()) {
+    Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_PTR));
+    return true;
+  }
+
+  if (const auto *MPT = Ty->getAs<MemberPointerType>()) {
+    if (MPT->isMemberDataPointer()) {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_PTR));
+      return true;
+    }
+    // Member function pointer is a 24-byte, 8-byte aligned integer aggregate
+    // (docs/nocturne-cxx-abi.md §2.2).
+    Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_AGG_INT));
+    appendNocturneULEB128(Out, 24);
+    appendNocturneULEB128(Out, 8);
+    return true;
+  }
+
+  if (const auto *ED = Ty->getAsEnumDecl()) {
+    QualType IntTy = ED->getIntegerType();
+    if (IntTy.isNull())
+      return false;
+    Ty = Ctx.getCanonicalType(IntTy).getUnqualifiedType();
+  }
+
+  if (const auto *AT = Ty->getAs<AtomicType>()) {
+    QualType ValTy =
+        Ctx.getCanonicalType(AT->getValueType()).getUnqualifiedType();
+    if (!ValTy->isRecordType() && !ValTy->isAnyComplexType())
+      Ty = ValTy;
+  }
+
+  if (Ty->isBooleanType()) {
+    Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_BOOL));
+    return true;
+  }
+
+  if (Ty->isRealFloatingType()) {
+    if (const auto *BT = Ty->getAs<BuiltinType>()) {
+      switch (BT->getKind()) {
+      case BuiltinType::Half:
+      case BuiltinType::Float16:
+        Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F16));
+        return true;
+      case BuiltinType::BFloat16:
+        Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_BF16));
+        return true;
+      case BuiltinType::Float:
+        Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F32));
+        return true;
+      case BuiltinType::Double:
+      case BuiltinType::LongDouble:
+        Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F64));
+        return true;
+      case BuiltinType::Float128:
+      case BuiltinType::Ibm128:
+        Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F128));
+        return true;
+      default:
+        break;
+      }
+    }
+    uint64_t Bits = Ctx.getTypeSize(Ty);
+    if (Bits == 16)
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F16));
+    else if (Bits == 32)
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F32));
+    else if (Bits == 64)
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F64));
+    else if (Bits == 128)
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_F128));
+    else
+      return false;
+    return true;
+  }
+
+  if (Ty->isIntegerType()) {
+    uint64_t Bits = Ctx.getTypeSize(Ty);
+    bool Signed = Ty->isSignedIntegerOrEnumerationType();
+    if (Bits <= 8) {
+      Out.push_back(
+          static_cast<uint8_t>(Signed ? NOS_SHAPE_VAL_S8 : NOS_SHAPE_VAL_U8));
+    } else if (Bits <= 16) {
+      Out.push_back(
+          static_cast<uint8_t>(Signed ? NOS_SHAPE_VAL_S16 : NOS_SHAPE_VAL_U16));
+    } else if (Bits <= 32) {
+      Out.push_back(
+          static_cast<uint8_t>(Signed ? NOS_SHAPE_VAL_S32 : NOS_SHAPE_VAL_U32));
+    } else if (Bits <= 64) {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_I64));
+    } else if (Bits <= 128) {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_I128));
+    } else {
+      uint64_t Bytes = Ctx.getTypeSizeInChars(Ty).getQuantity();
+      uint64_t Align = Ctx.getTypeAlignInChars(Ty).getQuantity();
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_AGG_INDIRECT));
+      appendNocturneULEB128(Out, Bytes);
+      appendNocturneULEB128(Out, Align);
+    }
+    return true;
+  }
+
+  if (Ty->isVectorType()) {
+    if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+      return false;
+    uint64_t Bytes = Ctx.getTypeSizeInChars(Ty).getQuantity();
+    Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_VEC));
+    appendNocturneULEB128(Out, Bytes);
+    return true;
+  }
+
+  if (Ty->isRecordType() || Ty->isAnyComplexType() || Ty->isAtomicType()) {
+    if (Ty->isIncompleteType() || !Ty->isConstantSizeType())
+      return false;
+    QualType InnerTy = Ty;
+    if (const auto *AT = Ty->getAs<AtomicType>())
+      InnerTy = Ctx.getCanonicalType(AT->getValueType()).getUnqualifiedType();
+
+    uint64_t Bytes = Ctx.getTypeSizeInChars(Ty).getQuantity();
+    uint64_t Align = Ctx.getTypeAlignInChars(Ty).getQuantity();
+
+    bool NonTrivial = false;
+    if (const auto *RD = InnerTy->getAsRecordDecl()) {
+      const RecordDecl *Def = RD->getDefinitionOrSelf();
+      if (!Def->canPassInRegisters())
+        NonTrivial = true;
+    }
+
+    if (NonTrivial) {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_AGG_INDIRECT));
+      appendNocturneULEB128(Out, Bytes);
+      appendNocturneULEB128(Out, Align);
+      return true;
+    }
+
+    if (Bytes == 0 || nocturneHasNoData(Ctx, InnerTy)) {
+      if (IsReturn)
+        Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_VOID));
+      else
+        Skipped = true;
+      return true;
+    }
+
+    if (!nocturneContainsInteger(Ctx, InnerTy) && Bytes <= 64) {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_AGG_VEC));
+    } else if (Bytes <= 32) {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_AGG_INT));
+    } else {
+      Out.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_AGG_INDIRECT));
+    }
+    appendNocturneULEB128(Out, Bytes);
+    appendNocturneULEB128(Out, Align);
+    return true;
+  }
+
+  return false;
+}
+
+/// Compute lowercase-hex encoded .NOS calling-shape seal (docs/nos.md §3.5)
+/// for a FunctionDecl or VarDecl on x86_64-unknown-nocturne.
+static std::string computeNocturneCallingShape(CodeGenModule &CGM,
+                                               const Decl *D) {
+  if (!D)
+    return {};
+
+  ASTContext &Ctx = CGM.getContext();
+  SmallVector<uint8_t, 32> Buf;
+
+  if (const auto *FD = dyn_cast<FunctionDecl>(D)) {
+    const auto *FPT = FD->getType()->getAs<FunctionProtoType>();
+    if (!FPT)
+      return {};
+
+    Buf.push_back(static_cast<uint8_t>(NOS_SHAPE_FN));
+    uint8_t Flags = FPT->isVariadic() ? NOS_SHAPE_FN_VARIADIC : 0;
+    Buf.push_back(Flags);
+
+    // Return value (ctors and dtors return void in Nocturne C++ ABI).
+    bool UnusedSkipped = false;
+    if (isa<CXXConstructorDecl>(FD) || isa<CXXDestructorDecl>(FD)) {
+      Buf.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_VOID));
+    } else {
+      if (!appendNocturneShapeVal(Ctx, FPT->getReturnType(), /*IsReturn=*/true,
+                                  Buf, UnusedSkipped))
+        return {};
+    }
+
+    uint64_t ParamCount = 0;
+    SmallVector<uint8_t, 32> ParamsBuf;
+
+    if (const auto *MD = dyn_cast<CXXMethodDecl>(FD)) {
+      if (MD->isImplicitObjectMemberFunction()) {
+        ParamsBuf.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_PTR));
+        ++ParamCount;
+      }
+      if (const auto *CD = dyn_cast<CXXConstructorDecl>(MD)) {
+        if (CD->getParent()->hasDefinition() &&
+            CD->getParent()->getNumVBases() > 0) {
+          ParamsBuf.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_PTR));
+          ++ParamCount;
+        }
+      } else if (const auto *DD = dyn_cast<CXXDestructorDecl>(MD)) {
+        if (DD->isVirtual() || (DD->getParent()->hasDefinition() &&
+                                DD->getParent()->getNumVBases() > 0)) {
+          ParamsBuf.push_back(static_cast<uint8_t>(NOS_SHAPE_VAL_I64));
+          ++ParamCount;
+        }
+      }
+    }
+
+    for (QualType ParamTy : FPT->param_types()) {
+      bool Skipped = false;
+      if (!appendNocturneShapeVal(Ctx, ParamTy, /*IsReturn=*/false, ParamsBuf,
+                                  Skipped))
+        return {};
+      if (!Skipped)
+        ++ParamCount;
+    }
+
+    appendNocturneULEB128(Buf, ParamCount);
+    Buf.append(ParamsBuf.begin(), ParamsBuf.end());
+    return llvm::toHex(ArrayRef<uint8_t>(Buf), /*LowerCase=*/true);
+  }
+
+  if (const auto *VD = dyn_cast<VarDecl>(D)) {
+    QualType Ty = VD->getType();
+    if (Ty.isNull() || Ty->isDependentType())
+      return {};
+
+    uint64_t Bytes = 0;
+    uint64_t Align = 0;
+    if (Ty->isReferenceType()) {
+      Bytes = 8;
+      Align = 8;
+    } else if (!Ty->isIncompleteType() && Ty->isConstantSizeType()) {
+      Bytes = Ctx.getTypeSizeInChars(Ty).getQuantity();
+      Align = Ctx.getDeclAlign(VD).getQuantity();
+    }
+
+    Buf.push_back(static_cast<uint8_t>(NOS_SHAPE_DATA));
+    appendNocturneULEB128(Buf, Bytes);
+    appendNocturneULEB128(Buf, Align);
+    return llvm::toHex(ArrayRef<uint8_t>(Buf), /*LowerCase=*/true);
+  }
+
+  return {};
+}
+
 void CodeGenModule::SetLLVMFunctionAttributesForDefinition(const Decl *D,
                                                            llvm::Function *F) {
   llvm::AttrBuilder B(F->getContext());
@@ -3257,6 +3609,14 @@ void CodeGenModule::SetLLVMFunctionAttributesForDefinition(const Decl *D,
     if (const auto *FD = dyn_cast<FunctionDecl>(D))
       if (FD->hasAttr<SYCLExternalAttr>())
         addSYCLModuleIdAttr(F);
+  }
+
+  // Attach .NOS calling-shape seal ("nos-shape", docs/nos.md §3.5).
+  if (getTriple().isOSNocturne() &&
+      F->getIntrinsicID() == llvm::Intrinsic::not_intrinsic) {
+    if (std::string Shape = computeNocturneCallingShape(*this, D);
+        !Shape.empty())
+      F->addFnAttr("nos-shape", Shape);
   }
 }
 
@@ -3715,6 +4075,14 @@ void CodeGenModule::SetFunctionAttributes(GlobalDecl GD, llvm::Function *F,
                    *llvm::MDNode::get(Ctx, {MDB.createCallbackEncoding(
                                                CalleeIdx, PayloadIndices,
                                                /* VarArgsArePassed */ false)}));
+  }
+
+  // Attach .NOS calling-shape seal on both declarations and definitions
+  // (docs/nos.md §3.5).
+  if (getTriple().isOSNocturne() && !IsIncompleteFunction) {
+    if (std::string Shape = computeNocturneCallingShape(*this, FD);
+        !Shape.empty())
+      F->addFnAttr("nos-shape", Shape);
   }
 }
 
@@ -5921,8 +6289,19 @@ CodeGenModule::GetOrCreateLLVMGlobal(StringRef MangledName, llvm::Type *Ty,
     if (LangOpts.OpenMP && !LangOpts.OpenMPSimd && D)
       getOpenMPRuntime().registerTargetGlobalVariable(D, Entry);
 
-    if (Entry->getValueType() == Ty && Entry->getAddressSpace() == TargetAS)
+    if (Entry->getValueType() == Ty && Entry->getAddressSpace() == TargetAS) {
+      if (D && getTriple().isOSNocturne()) {
+        if (auto *ExistingGV = dyn_cast<llvm::GlobalVariable>(Entry)) {
+          if (!ExistingGV->hasAttribute("nos-shape") ||
+              !D->getType()->isIncompleteType()) {
+            if (std::string Shape = computeNocturneCallingShape(*this, D);
+                !Shape.empty())
+              ExistingGV->addAttribute("nos-shape", Shape);
+          }
+        }
+      }
       return Entry;
+    }
 
     // If there are two attempts to define the same mangled name, issue an
     // error.
@@ -6005,6 +6384,14 @@ CodeGenModule::GetOrCreateLLVMGlobal(StringRef MangledName, llvm::Type *Ty,
     }
 
     setGVProperties(GV, D);
+
+    // Attach .NOS calling-shape seal on global variable declarations and
+    // definitions (docs/nos.md §3.5).
+    if (getTriple().isOSNocturne()) {
+      if (std::string Shape = computeNocturneCallingShape(*this, D);
+          !Shape.empty())
+        GV->addAttribute("nos-shape", Shape);
+    }
 
     // If required by the ABI, treat declarations of static data members with
     // inline initializers as definitions.

@@ -107,7 +107,13 @@ void markLive() {
   auto markRootSymbol = [&](StringRef name, bool required, StringRef role) {
     if (name.empty())
       return;
-    Symbol *sym = ctx.symtab->find(name);
+    bool ambiguous = false;
+    Symbol *sym = ctx.symtab->findUniqueDefined(name, ambiguous);
+    if (ambiguous) {
+      error(role + " symbol '" + name +
+            "' is ambiguous: multiple definitions with different calling shapes exist");
+      return;
+    }
     if (!sym || !sym->isDefined()) {
       if (required)
         error(role + " symbol '" + name + "' is not defined");

@@ -182,6 +182,8 @@ llvm::MDNode *CodeGenTBAA::getTypeInfoHelper(const Type *Ty) {
     // Unsigned types can alias their corresponding signed types.
     case BuiltinType::UShort:
       return getTypeInfo(Context.ShortTy);
+    case BuiltinType::UInt32:
+      return getTypeInfo(Context.Int32Ty);
     case BuiltinType::UInt:
       return getTypeInfo(Context.IntTy);
     case BuiltinType::ULong:

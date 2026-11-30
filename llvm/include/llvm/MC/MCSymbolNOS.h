@@ -30,6 +30,8 @@ class MCSymbolNOS : public MCSymbol {
   const char *ImportLib = nullptr;
   uint64_t ImportLibBytes = 0;
   uint64_t ImportFlags = 0; // bitmask of NOS_IMPORT_*
+  const char *Shape = nullptr;
+  uint64_t ShapeBytes = 0;
   mutable bool ScopeSet = false;
   mutable bool SectionSym = false;
 
@@ -89,6 +91,18 @@ public:
     return ImportLib ? StringRef(ImportLib, ImportLibBytes) : StringRef();
   }
   uint64_t getImportFlags() const { return ImportFlags; }
+
+  /// Record calling-shape seal bytes (docs/nos.md §3.5, §5.2).
+  /// \p PersistentShape must outlive MCContext (e.g. copied into
+  /// MCContext::allocate()).
+  void setShape(StringRef PersistentShape) {
+    Shape = PersistentShape.empty() ? nullptr : PersistentShape.data();
+    ShapeBytes = PersistentShape.size();
+  }
+
+  StringRef getShape() const {
+    return Shape ? StringRef(Shape, ShapeBytes) : StringRef();
+  }
 };
 
 } // end namespace llvm

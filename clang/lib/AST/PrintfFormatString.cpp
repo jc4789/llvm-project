@@ -577,7 +577,9 @@ ArgType PrintfSpecifier::getScalarArgType(ASTContext &Ctx,
     case LengthModifier::AsShortLong:
       return Ctx.IntTy;
     case LengthModifier::AsInt32:
-      return ArgType(Ctx.IntTy, "__int32");
+      return ArgType(
+          Ctx.getTargetInfo().getIntWidth() > 32 ? Ctx.Int32Ty : Ctx.IntTy,
+          "__int32");
     case LengthModifier::AsChar:
       return ArgType::AnyCharTy;
     case LengthModifier::AsShort:
@@ -625,7 +627,9 @@ ArgType PrintfSpecifier::getScalarArgType(ASTContext &Ctx,
     case LengthModifier::AsShortLong:
       return Ctx.UnsignedIntTy;
     case LengthModifier::AsInt32:
-      return ArgType(Ctx.UnsignedIntTy, "unsigned __int32");
+      return ArgType(Ctx.getTargetInfo().getIntWidth() > 32 ? Ctx.UInt32Ty
+                                                            : Ctx.UnsignedIntTy,
+                     "unsigned __int32");
     case LengthModifier::AsChar:
       return Ctx.UnsignedCharTy;
     case LengthModifier::AsShort:
@@ -986,6 +990,11 @@ bool PrintfSpecifier::fixType(QualType QT, const LangOptions &LangOpt,
   case BuiltinType::Short:
   case BuiltinType::UShort:
     LM.setKind(LengthModifier::AsShort);
+    break;
+
+  case BuiltinType::Int32:
+  case BuiltinType::UInt32:
+    LM = LengthModifier("w32", LengthModifier::AsIntN, 32, 3);
     break;
 
   case BuiltinType::Long:

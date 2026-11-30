@@ -54,7 +54,7 @@ static bool isItaniumEncoding(std::string_view S) {
 }
 
 static bool isNocturneEncoding(std::string_view S) {
-  return starts_with(S, "N$");
+  return starts_with(S, "N!");
 }
 
 static bool isRustEncoding(std::string_view S) { return starts_with(S, "_R"); }

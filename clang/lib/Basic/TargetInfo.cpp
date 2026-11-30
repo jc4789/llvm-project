@@ -243,6 +243,8 @@ const char *TargetInfo::getTypeName(IntType T) {
   case UnsignedChar:     return "unsigned char";
   case SignedShort:      return "short";
   case UnsignedShort:    return "unsigned short";
+  case SignedInt32:      return "__int32";
+  case UnsignedInt32:    return "unsigned __int32";
   case SignedInt:        return "int";
   case UnsignedInt:      return "unsigned int";
   case SignedLong:       return "long int";
@@ -259,6 +261,7 @@ const char *TargetInfo::getTypeConstantSuffix(IntType T) const {
   default: llvm_unreachable("not an integer!");
   case SignedChar:
   case SignedShort:
+  case SignedInt32:
   case SignedInt:        return "";
   case SignedLong:       return "L";
   case SignedLongLong:   return "LL";
@@ -268,6 +271,10 @@ const char *TargetInfo::getTypeConstantSuffix(IntType T) const {
     [[fallthrough]];
   case UnsignedShort:
     if (getShortWidth() < getIntWidth())
+      return "";
+    [[fallthrough]];
+  case UnsignedInt32:
+    if (32 < getIntWidth())
       return "";
     [[fallthrough]];
   case UnsignedInt:      return "U";
@@ -286,6 +293,8 @@ const char *TargetInfo::getTypeFormatModifier(IntType T) {
   case UnsignedChar:     return "hh";
   case SignedShort:
   case UnsignedShort:    return "h";
+  case SignedInt32:
+  case UnsignedInt32:    return "w32";
   case SignedInt:
   case UnsignedInt:      return "";
   case SignedLong:
@@ -304,6 +313,8 @@ unsigned TargetInfo::getTypeWidth(IntType T) const {
   case UnsignedChar:     return getCharWidth();
   case SignedShort:
   case UnsignedShort:    return getShortWidth();
+  case SignedInt32:
+  case UnsignedInt32:    return 32;
   case SignedInt:
   case UnsignedInt:      return getIntWidth();
   case SignedLong:
@@ -321,6 +332,8 @@ TargetInfo::IntType TargetInfo::getIntTypeByWidth(
     return IsSigned ? SignedShort : UnsignedShort;
   if (getIntWidth() == BitWidth)
     return IsSigned ? SignedInt : UnsignedInt;
+  if (BitWidth == 32 && getIntWidth() > 32)
+    return IsSigned ? SignedInt32 : UnsignedInt32;
   if (getLongWidth() == BitWidth)
     return IsSigned ? SignedLong : UnsignedLong;
   if (getLongLongWidth() == BitWidth)
@@ -334,6 +347,8 @@ TargetInfo::IntType TargetInfo::getLeastIntTypeByWidth(unsigned BitWidth,
     return IsSigned ? SignedChar : UnsignedChar;
   if (getShortWidth() >= BitWidth)
     return IsSigned ? SignedShort : UnsignedShort;
+  if (getIntWidth() > 32 && BitWidth <= 32)
+    return IsSigned ? SignedInt32 : UnsignedInt32;
   if (getIntWidth() >= BitWidth)
     return IsSigned ? SignedInt : UnsignedInt;
   if (getLongWidth() >= BitWidth)
@@ -341,6 +356,11 @@ TargetInfo::IntType TargetInfo::getLeastIntTypeByWidth(unsigned BitWidth,
   if (getLongLongWidth() >= BitWidth)
     return IsSigned ? SignedLongLong : UnsignedLongLong;
   return NoInt;
+}
+
+TargetInfo::IntType TargetInfo::getFastIntTypeByWidth(unsigned BitWidth,
+                                                      bool IsSigned) const {
+  return getLeastIntTypeByWidth(BitWidth, IsSigned);
 }
 
 FloatModeKind TargetInfo::getRealTypeByWidth(unsigned BitWidth,
@@ -386,6 +406,8 @@ unsigned TargetInfo::getTypeAlign(IntType T) const {
   case UnsignedChar:     return getCharAlign();
   case SignedShort:
   case UnsignedShort:    return getShortAlign();
+  case SignedInt32:
+  case UnsignedInt32:    return 32;
   case SignedInt:
   case UnsignedInt:      return getIntAlign();
   case SignedLong:
@@ -402,12 +424,14 @@ bool TargetInfo::isTypeSigned(IntType T) {
   default: llvm_unreachable("not an integer!");
   case SignedChar:
   case SignedShort:
+  case SignedInt32:
   case SignedInt:
   case SignedLong:
   case SignedLongLong:
     return true;
   case UnsignedChar:
   case UnsignedShort:
+  case UnsignedInt32:
   case UnsignedInt:
   case UnsignedLong:
   case UnsignedLongLong:

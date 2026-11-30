@@ -17836,7 +17836,8 @@ QualType TreeTransform<Derived>::RebuildArrayType(
 
   QualType Types[] = {
     SemaRef.Context.UnsignedCharTy, SemaRef.Context.UnsignedShortTy,
-    SemaRef.Context.UnsignedIntTy, SemaRef.Context.UnsignedLongTy,
+    SemaRef.Context.UnsignedIntTy, SemaRef.Context.UInt32Ty,
+    SemaRef.Context.UnsignedLongTy,
     SemaRef.Context.UnsignedLongLongTy, SemaRef.Context.UnsignedInt128Ty
   };
   QualType SizeType;

@@ -621,6 +621,7 @@ public:
                              uint64_t Flags = 0);
   virtual void emitNOSRepeatable(MCSymbol *Symbol);
   virtual void emitNOSKeep();
+  virtual void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes);
 
   /// Emits an lcomm directive with XCOFF csect information.
   ///

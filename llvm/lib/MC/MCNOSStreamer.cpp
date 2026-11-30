@@ -155,6 +155,18 @@ void MCNOSStreamer::emitNOSKeep() {
     Sec->addChunkFlags(NOS_CHUNK_KEEP);
 }
 
+void MCNOSStreamer::emitNOSShape(MCSymbol *S, StringRef ShapeBytes) {
+  auto *Symbol = static_cast<MCSymbolNOS *>(S);
+  MCContext &Ctx = getContext();
+  StringRef PersistentShape;
+  if (!ShapeBytes.empty()) {
+    char *Buf = static_cast<char *>(Ctx.allocate(ShapeBytes.size(), 1));
+    std::memcpy(Buf, ShapeBytes.data(), ShapeBytes.size());
+    PersistentShape = StringRef(Buf, ShapeBytes.size());
+  }
+  Symbol->setShape(PersistentShape);
+}
+
 void MCNOSStreamer::finishImpl() {
   emitFrames();
   this->MCObjectStreamer::finishImpl();

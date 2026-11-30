@@ -1294,8 +1294,10 @@ MCSection *MCObjectFileInfo::getNOSChildSection(const MCSection &TextSec,
   const auto &NosSec = static_cast<const MCSectionNOS &>(TextSec);
   StringRef TextName = NosSec.getName();
   SmallString<64> Name(Prefix);
-  if (TextName == ".text" || TextName.starts_with(".text.")) {
-    Name += TextName.drop_front(strlen(".text"));
+  if (TextName == "nos.code" || TextName.starts_with("nos.code.")) {
+    Name += TextName.drop_front(strlen("nos.code"));
+  } else if (TextName == ".nos.code" || TextName.starts_with(".nos.code.")) {
+    Name += TextName.drop_front(strlen(".nos.code"));
   } else {
     Name.push_back('.');
     Name += TextName;

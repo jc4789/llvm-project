@@ -304,9 +304,7 @@ static void DefineLeastWidthIntType(const LangOptions &LangOpts,
 static void DefineFastIntType(const LangOptions &LangOpts, unsigned TypeWidth,
                               bool IsSigned, const TargetInfo &TI,
                               MacroBuilder &Builder) {
-  // stdint.h currently defines the fast int types as equivalent to the least
-  // types.
-  TargetInfo::IntType Ty = TI.getLeastIntTypeByWidth(TypeWidth, IsSigned);
+  TargetInfo::IntType Ty = TI.getFastIntTypeByWidth(TypeWidth, IsSigned);
   if (Ty == TargetInfo::NoInt)
     return;
 
@@ -1281,6 +1279,9 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
   if (TI.getShortWidth() > TI.getCharWidth())
     DefineExactWidthIntType(LangOpts, TargetInfo::SignedShort, TI, Builder);
 
+  if (TI.getIntWidth() > 32 && TI.getShortWidth() < 32)
+    DefineExactWidthIntType(LangOpts, TargetInfo::SignedInt32, TI, Builder);
+
   if (TI.getIntWidth() > TI.getShortWidth())
     DefineExactWidthIntType(LangOpts, TargetInfo::SignedInt, TI, Builder);
 
@@ -1298,6 +1299,12 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
     DefineExactWidthIntType(LangOpts, TargetInfo::UnsignedShort, TI, Builder);
     DefineExactWidthIntTypeSize(TargetInfo::UnsignedShort, TI, Builder);
     DefineExactWidthIntTypeSize(TargetInfo::SignedShort, TI, Builder);
+  }
+
+  if (TI.getIntWidth() > 32 && TI.getShortWidth() < 32) {
+    DefineExactWidthIntType(LangOpts, TargetInfo::UnsignedInt32, TI, Builder);
+    DefineExactWidthIntTypeSize(TargetInfo::UnsignedInt32, TI, Builder);
+    DefineExactWidthIntTypeSize(TargetInfo::SignedInt32, TI, Builder);
   }
 
   if (TI.getIntWidth() > TI.getShortWidth()) {

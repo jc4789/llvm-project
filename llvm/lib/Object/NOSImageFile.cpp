@@ -244,6 +244,10 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
           Err = imageParseError(".NOS import name out of STRINGS bounds");
           return;
         }
+        if (!checkNOSRange(Strings.size(), Imp.shape, Imp.shape_bytes)) {
+          Err = imageParseError(".NOS import shape out of STRINGS bounds");
+          return;
+        }
         if (!checkNOSRange(Head.image_bytes, Imp.target_offset,
                            sizeof(uint64_t))) {
           Err = imageParseError(".NOS import target_offset out of bounds");
@@ -260,6 +264,10 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
       for (const nos_export &Exp : Exports) {
         if (!checkNOSRange(Strings.size(), Exp.name, Exp.name_bytes)) {
           Err = imageParseError(".NOS export name out of STRINGS bounds");
+          return;
+        }
+        if (!checkNOSRange(Strings.size(), Exp.shape, Exp.shape_bytes)) {
+          Err = imageParseError(".NOS export shape out of STRINGS bounds");
           return;
         }
       }
@@ -279,6 +287,7 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
       }
       for (const nos_forward &F : Forwards) {
         if (!checkNOSRange(Strings.size(), F.name, F.name_bytes) ||
+            !checkNOSRange(Strings.size(), F.shape, F.shape_bytes) ||
             !checkNOSRange(Strings.size(), F.library, F.library_bytes) ||
             !checkNOSRange(Strings.size(), F.target, F.target_bytes)) {
           Err = imageParseError(".NOS forward string out of STRINGS bounds");
@@ -423,22 +432,26 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
     SymbolRef::Type Type = SymbolRef::ST_Data;
     if (RegIdx != NOS_NO_INDEX && Regions[RegIdx].kind == NOS_REGION_CODE)
       Type = SymbolRef::ST_Function;
-    ImageSymbols.push_back({getNOSString(Exp.name, Exp.name_bytes), Exp.offset,
-                            RegIdx,
+    StringRef Shape =
+        Exp.shape_bytes ? getNOSString(Exp.shape, Exp.shape_bytes) : StringRef();
+    ImageSymbols.push_back({getNOSString(Exp.name, Exp.name_bytes), Shape,
+                            Exp.offset, RegIdx,
                             SymbolRef::SF_Global | SymbolRef::SF_Exported,
                             Type});
   }
 
-  DenseSet<StringRef> SeenImports;
+  DenseSet<std::pair<StringRef, StringRef>> SeenImports;
   for (const nos_import &Imp : Imports) {
     StringRef Name = getNOSString(Imp.name, Imp.name_bytes);
-    if (!SeenImports.insert(Name).second)
+    StringRef Shape =
+        Imp.shape_bytes ? getNOSString(Imp.shape, Imp.shape_bytes) : StringRef();
+    if (!SeenImports.insert({Name, Shape}).second)
       continue;
     uint32_t Flags = SymbolRef::SF_Undefined | SymbolRef::SF_Global;
     if (Imp.flags & NOS_IMPORT_OPTIONAL)
       Flags |= SymbolRef::SF_Weak;
     ImageSymbols.push_back(
-        {Name, 0, NOS_NO_INDEX, Flags, SymbolRef::ST_Unknown});
+        {Name, Shape, 0, NOS_NO_INDEX, Flags, SymbolRef::ST_Unknown});
   }
 }
 
@@ -463,6 +476,21 @@ StringRef NOSImageFile::getNOSString(uint64_t Offset, uint64_t Bytes) const {
                         static_cast<size_t>(Bytes));
 }
 
+StringRef NOSImageFile::getImportShape(uint64_t Index) const {
+  const nos_import &Imp = Imports[Index];
+  return Imp.shape_bytes ? getNOSString(Imp.shape, Imp.shape_bytes) : StringRef();
+}
+
+StringRef NOSImageFile::getExportShape(uint64_t Index) const {
+  const nos_export &Exp = Exports[Index];
+  return Exp.shape_bytes ? getNOSString(Exp.shape, Exp.shape_bytes) : StringRef();
+}
+
+StringRef NOSImageFile::getForwardShape(uint64_t Index) const {
+  const nos_forward &F = Forwards[Index];
+  return F.shape_bytes ? getNOSString(F.shape, F.shape_bytes) : StringRef();
+}
+
 Expected<ArrayRef<uint8_t>> NOSImageFile::getImageBytes(uint64_t Offset,
                                                         uint64_t Bytes) const {
   if (!checkNOSRange(Head.image_bytes, Offset, Bytes))
@@ -478,6 +506,13 @@ Expected<ArrayRef<uint8_t>> NOSImageFile::getAttachedData(uint64_t Index) const 
 }
 
 uint64_t NOSImageFile::getSymbolSize(DataRefImpl Symb) const { return 0; }
+
+StringRef NOSImageFile::getSymbolShape(DataRefImpl Symb) const {
+  uint64_t Idx = getNOSDataRefIndex(Symb);
+  if (Idx >= ImageSymbols.size())
+    return {};
+  return ImageSymbols[Idx].Shape;
+}
 
 int64_t NOSImageFile::getRelocationAddend(DataRefImpl Rel) const { return 0; }
 

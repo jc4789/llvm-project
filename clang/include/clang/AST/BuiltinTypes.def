@@ -83,6 +83,9 @@ UNSIGNED_TYPE(Char32, Char32Ty)
 // 'unsigned short'
 UNSIGNED_TYPE(UShort, UnsignedShortTy)
 
+// 'unsigned __int32'
+UNSIGNED_TYPE(UInt32, UInt32Ty)
+
 // 'unsigned int'
 UNSIGNED_TYPE(UInt, UnsignedIntTy)
 
@@ -108,6 +111,9 @@ SHARED_SINGLETON_TYPE(SIGNED_TYPE(WChar_S, WCharTy))
 
 // 'short' or 'signed short'
 SIGNED_TYPE(Short, ShortTy)
+
+// '__int32' or 'signed __int32'
+SIGNED_TYPE(Int32, Int32Ty)
 
 // 'int' or 'signed int'
 SIGNED_TYPE(Int, IntTy)

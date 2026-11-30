@@ -1466,11 +1466,14 @@ void ItaniumRecordLayoutBuilder::LayoutWideBitField(uint64_t FieldSize,
   //   If sizeof(T)*8 < n, let T' be the largest integral POD type with
   //   sizeof(T')*8 <= n.
 
-  QualType IntegralPODTypes[] = {
-      Context.UnsignedCharTy,     Context.UnsignedShortTy,
-      Context.UnsignedIntTy,      Context.UnsignedLongTy,
-      Context.UnsignedLongLongTy, Context.UnsignedInt128Ty,
-  };
+  SmallVector<QualType, 7> IntegralPODTypes = {
+      Context.UnsignedCharTy, Context.UnsignedShortTy};
+  if (Context.getTargetInfo().getIntWidth() > 32)
+    IntegralPODTypes.push_back(Context.UInt32Ty);
+  IntegralPODTypes.push_back(Context.UnsignedIntTy);
+  IntegralPODTypes.push_back(Context.UnsignedLongTy);
+  IntegralPODTypes.push_back(Context.UnsignedLongLongTy);
+  IntegralPODTypes.push_back(Context.UnsignedInt128Ty);
 
   QualType Type;
   uint64_t MaxSize =

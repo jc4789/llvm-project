@@ -3504,6 +3504,8 @@ StringRef BuiltinType::getName(const PrintingPolicy &Policy) const {
     return "signed char";
   case Short:
     return "short";
+  case Int32:
+    return "__int32";
   case Int:
     return "int";
   case Long:
@@ -3516,6 +3518,8 @@ StringRef BuiltinType::getName(const PrintingPolicy &Policy) const {
     return "unsigned char";
   case UShort:
     return "unsigned short";
+  case UInt32:
+    return "unsigned __int32";
   case UInt:
     return "unsigned int";
   case ULong:

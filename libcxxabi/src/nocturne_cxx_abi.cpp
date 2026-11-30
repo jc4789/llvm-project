@@ -63,15 +63,15 @@ inline const void *compute_base_ptr(const void *cur_ptr,
                                     const n_cxx_base_entry *base) noexcept {
     const auto *cur_bytes = static_cast<const uint8_t *>(cur_ptr);
     if ((base->flags & N_CXX_BASE_VIRTUAL) != 0) {
-        // Positive-offset vtable header (§3):
-        //   v = *(const n_cxx_vtable *const *)cur_ptr
-        //   vb = (const int64_t *)((const uint8_t *)v + v->vbases_rel)
-        //   offset = vb[base->location]
-        const auto *vt = *reinterpret_cast<const n_cxx_vtable *const *>(cur_ptr);
-        const int64_t *vb = n_cxx_vtable_vbases(vt);
-        if (!vb || base->location < 0)
+        // Inline 1-load vptr-centered layout (§3, §4):
+        //   vptr = *(const int64_t *const *)cur_ptr
+        //   offset = *(const int64_t *)((const uint8_t *)vptr + base->location)
+        const int64_t *vptr =
+            *reinterpret_cast<const int64_t *const *>(cur_ptr);
+        if (!vptr || base->location > -24 || (base->location & 7) != 0)
             return nullptr;
-        const int64_t vbase_offset = vb[base->location];
+        const int64_t vbase_offset =
+            n_cxx_vptr_vbase_offset(vptr, base->location);
         return cur_bytes + vbase_offset;
     }
     return cur_bytes + base->location;
@@ -229,6 +229,7 @@ struct dynamic_cast_walk {
     const void       *sub;
     const n_cxx_type *src;
     const n_cxx_type *dst;
+    int64_t           known_offset;
 
     // [expr.dynamic.cast] (8.1) Downcast state
     const void *downcast_dst;
@@ -264,11 +265,20 @@ void dynamic_cast_dfs(const n_cxx_record_type *rec,
         }
 
         // Check if this dst subobject derives from (src, sub) for (8.1) downcast.
-        if (!w.downcast_ambiguous && w.downcast_dst != obj_ptr) {
+        if (w.known_offset != N_CXX_CAST_NOT_PUBLIC_BASE &&
+            !w.downcast_ambiguous && w.downcast_dst != obj_ptr) {
             bool found_any    = false;
             bool found_public = false;
-            has_subobject_dfs(rec, obj_ptr, w.src, w.sub, true,
-                              found_any, found_public);
+            if (w.known_offset >= 0 &&
+                reinterpret_cast<uintptr_t>(obj_ptr) +
+                        static_cast<uintptr_t>(w.known_offset) ==
+                    reinterpret_cast<uintptr_t>(w.sub)) {
+                found_any    = true;
+                found_public = true;
+            } else {
+                has_subobject_dfs(rec, obj_ptr, w.src, w.sub, true,
+                                  found_any, found_public);
+            }
             if (found_any) {
                 if (w.downcast_dst == nullptr) {
                     w.downcast_dst    = obj_ptr;
@@ -1006,7 +1016,8 @@ N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_deleted_virtual(void) {
 
 N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
                                const n_cxx_type *src,
-                               const n_cxx_type *dst) {
+                               const n_cxx_type *dst,
+                               int64_t known_offset) {
     if (!obj || !src || !dst)
         return nullptr;
     if (src->kind != N_CXX_TYPE_RECORD || dst->kind != N_CXX_TYPE_RECORD)
@@ -1014,37 +1025,44 @@ N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
     if (n_cxx_type_equal(src, dst))
         return const_cast<void *>(obj);
 
-    // Positive-offset 32-byte vtable header (§3):
-    //   vt->offset_to_top at +0
-    //   vt->type_rel      at +8
-    const auto *vt = *reinterpret_cast<const n_cxx_vtable *const *>(obj);
-    if (!vt)
+    // Inline 1-load vptr-centered vtable layout (§3):
+    //   vptr[-2] (-16): offset_to_top
+    //   vptr[-1] ( -8): type_rel (self-relative from &vptr[-1] to n_cxx_type)
+    const int64_t *vptr = *reinterpret_cast<const int64_t *const *>(obj);
+    if (!vptr)
         return nullptr;
-    const n_cxx_type *most_derived_ti = n_cxx_vtable_type(vt);
-    if (!most_derived_ti || most_derived_ti->kind != N_CXX_TYPE_RECORD)
+    const n_cxx_type *whole_type = n_cxx_vptr_type(vptr);
+    if (!whole_type || whole_type->kind != N_CXX_TYPE_RECORD)
         return nullptr;
 
-    const auto *most_derived_ptr =
-        static_cast<const uint8_t *>(obj) + vt->offset_to_top;
-    const auto *most_derived_rec =
-        reinterpret_cast<const n_cxx_record_type *>(most_derived_ti);
+    const int64_t offset_to_top = n_cxx_vptr_offset_to_top(vptr);
+    const auto *whole_ptr =
+        static_cast<const uint8_t *>(obj) + offset_to_top;
+    const auto *whole_rec =
+        reinterpret_cast<const n_cxx_record_type *>(whole_type);
 
-    // Fast path: casting directly to the most-derived type.
-    if (n_cxx_type_equal(most_derived_ti, dst)) {
+    // O(1) fast path when casting directly to the most-derived type (§7).
+    if (n_cxx_type_equal(whole_type, dst)) {
+        if (known_offset == N_CXX_CAST_NOT_PUBLIC_BASE)
+            return nullptr;
+        if (known_offset >= 0 && offset_to_top == -known_offset)
+            return const_cast<uint8_t *>(whole_ptr);
+
         bool found_any    = false;
         bool found_public = false;
-        has_subobject_dfs(most_derived_rec, most_derived_ptr, src, obj, true,
+        has_subobject_dfs(whole_rec, whole_ptr, src, obj, true,
                           found_any, found_public);
-        return found_public ? const_cast<uint8_t *>(most_derived_ptr) : nullptr;
+        return found_public ? const_cast<uint8_t *>(whole_ptr) : nullptr;
     }
 
     // General runtime check ([expr.dynamic.cast] 8.1 downcast + 8.2 crosscast).
     dynamic_cast_walk w{};
-    w.sub = obj;
-    w.src = src;
-    w.dst = dst;
+    w.sub          = obj;
+    w.src          = src;
+    w.dst          = dst;
+    w.known_offset = known_offset;
 
-    dynamic_cast_dfs(most_derived_rec, most_derived_ptr, true, w);
+    dynamic_cast_dfs(whole_rec, whole_ptr, true, w);
 
     // (8.1) Downcast: obj is a public base of a unique dst subobject derived from obj.
     if (w.downcast_dst != nullptr && !w.downcast_ambiguous && w.downcast_public)

@@ -1101,7 +1101,8 @@ public:
                            const TargetOptions &Opts)
       : NocturneTargetInfo<X86_64TargetInfo>(Triple, Opts) {
     // docs/nocturne-native-abi.md §0: int と unsigned int は 64 bit（long と
-    // 同じ表現）。wint_t も 64 bit（WEOF = UINT64_MAX）。
+    // 同じ表現）。wchar_t と char32_t は unsigned __int32（32 bit）。
+    // wint_t は 64 bit（WEOF = UINT64_MAX）。
     IntWidth = IntAlign = 64;
     LongWidth = LongAlign = 64;
     LongLongWidth = LongLongAlign = 64;
@@ -1110,13 +1111,23 @@ public:
     IntPtrType = SignedLong;
     IntMaxType = SignedLong;
     Int64Type = SignedLong;
-    WIntType = UnsignedInt;
+    WCharType = TargetInfo::UnsignedInt32;
+    Char32Type = TargetInfo::UnsignedInt32;
+    WIntType = TargetInfo::UnsignedInt;
     // long double は double と同じ表現。x87 の拡張精度は使わない。
     LongDoubleWidth = LongDoubleAlign = 64;
     LongDoubleFormat = &llvm::APFloat::IEEEdouble();
     // max_align_t の整列は 16（128 bit のベクターの大きさ）。operator new の
     // 既定の整列も同じ。
     NewAlign = 128;
+  }
+
+  // docs/nocturne-native-abi.md §0: int_fast32_t / uint_fast32_t は 64 bit。
+  IntType getFastIntTypeByWidth(unsigned BitWidth,
+                                bool IsSigned) const override {
+    if (BitWidth == 32)
+      return IsSigned ? SignedInt : UnsignedInt;
+    return getLeastIntTypeByWidth(BitWidth, IsSigned);
   }
 
   // va_list は、可変の部分の次の欄を指すポインター一つ。

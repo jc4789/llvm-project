@@ -7,13 +7,14 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Implements the 100% native Nocturne C++ ABI `$`-delimited word-tagged name
-// mangling scheme specified in docs/nocturne-cxx-abi.md §5.
+// Implements the 100% native Nocturne C++ ABI strict LL(1) `N!` name mangling
+// grammar and 0-based back-reference table (`#<k>`) specified in
+// docs/nocturne-cxx-abi.md §5.1–§5.3.
 //
-// All mangled symbols begin with `N$` (never `_Z` or `?`), use self-describing
-// `$`-delimited words instead of length-prefixed identifiers or single/two-
-// letter codes, escape literal `$` inside source identifiers as `$$`, and use
-// single `$ctor` / `$dtor` entries (no C1/C2 or D0/D1/D2 variants).
+// Every user identifier is length-prefixed (`<byte_len>:<exact_utf8_bytes>`),
+// guaranteeing zero collisions with ABI tokens (`@`, `#`, `.`, `<`, `(`, `*`,
+// `&`, `[`, and lowercase primitive type names). Constructors and destructors
+// have single unified entries (`@ctor`, `@dtor` with no signature).
 //
 //===----------------------------------------------------------------------===//
 
@@ -49,6 +50,7 @@
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
+#include <optional>
 
 using namespace clang;
 
@@ -83,9 +85,12 @@ static bool isLambdaRecord(const NamedDecl *ND) {
   return RD && RD->isLambda();
 }
 
-static bool isPlainIdentChar(unsigned char C) {
-  return (C >= 'A' && C <= 'Z') || (C >= 'a' && C <= 'z') ||
-         (C >= '0' && C <= '9') || C == '_' || C >= 0x80;
+static const Decl *canonicalizeDeclKey(const Decl *D) {
+  if (!D)
+    return nullptr;
+  if (const auto *USD = dyn_cast<UsingShadowDecl>(D))
+    D = USD->getUnderlyingDecl();
+  return D->getCanonicalDecl();
 }
 
 class NocturneMangleContextImpl final : public NocturneMangleContext {
@@ -173,10 +178,6 @@ public:
                            const CXXRecordDecl *Type,
                            raw_ostream &Out) override;
   void mangleCXXVTT(const CXXRecordDecl *RD, raw_ostream &Out) override;
-  void mangleCXXVBaseTable(const CXXRecordDecl *RD, uint64_t SubIndex,
-                           raw_ostream &Out) override;
-  void mangleCXXVCallTable(const CXXRecordDecl *RD, uint64_t SubIndex,
-                           raw_ostream &Out) override;
   void mangleCXXSubVTableArray(const CXXRecordDecl *RD,
                                raw_ostream &Out) override;
   void mangleCXXRTTI(QualType T, raw_ostream &Out) override;
@@ -201,38 +202,82 @@ public:
   void mangleModuleInitializer(const Module *M, raw_ostream &Out) override;
 };
 
-/// Core recursive Nocturne `$`-delimited word-tagged name mangler.
+/// Core recursive Nocturne LL(1) `N!` name mangler with 0-based `#<k>`
+/// back-reference compression synchronized 1:1 with NocturneDemangle.cpp
+/// (docs/nocturne-cxx-abi.md §5.1–§5.3).
 class NocturneNameMangler {
   NocturneMangleContextImpl &Context;
   raw_ostream &Out;
   bool NormalizeIntegers = false;
 
+  /// Per-symbol 0-based back-reference table (T = []).
+  unsigned NextSubstId = 0;
+  llvm::DenseMap<const Decl *, unsigned> DeclSubsts;
+  llvm::DenseMap<const Module *, unsigned> ModuleSubsts;
+  llvm::DenseMap<const void *, unsigned> TypeSubsts;
+
   ASTContext &getASTContext() const { return Context.getASTContext(); }
 
-public:
-  NocturneNameMangler(NocturneMangleContextImpl &C, raw_ostream &Out,
-                      bool NormalizeIntegers = false)
-      : Context(C), Out(Out), NormalizeIntegers(NormalizeIntegers) {}
-
   //===--------------------------------------------------------------------===//
-  // Low-level identifier and integer helpers (no length prefixes)
+  // Back-reference table helpers (§5.3)
   //===--------------------------------------------------------------------===//
 
-  /// Emits a source identifier with any literal `$` escaped as `$$`.
-  /// Non-identifier ASCII punctuation (if ever encountered in synthetic names)
-  /// is encoded as `_xHH_`.
+  std::optional<unsigned> findDeclSubst(const Decl *D) const {
+    if (!D)
+      return std::nullopt;
+    auto It = DeclSubsts.find(canonicalizeDeclKey(D));
+    if (It == DeclSubsts.end())
+      return std::nullopt;
+    return It->second;
+  }
+
+  std::optional<unsigned> findModuleSubst(const Module *M) const {
+    if (!M)
+      return std::nullopt;
+    auto It = ModuleSubsts.find(M);
+    if (It == ModuleSubsts.end())
+      return std::nullopt;
+    return It->second;
+  }
+
+  std::optional<unsigned> findTypeSubst(QualType Canon) const {
+    auto It = TypeSubsts.find(Canon.getAsOpaquePtr());
+    if (It == TypeSubsts.end())
+      return std::nullopt;
+    return It->second;
+  }
+
+  unsigned registerDeclSubst(const Decl *D) {
+    unsigned Id = NextSubstId++;
+    if (D)
+      DeclSubsts.try_emplace(canonicalizeDeclKey(D), Id);
+    return Id;
+  }
+
+  unsigned registerModuleSubst(const Module *M) {
+    unsigned Id = NextSubstId++;
+    if (M)
+      ModuleSubsts.try_emplace(M, Id);
+    return Id;
+  }
+
+  unsigned registerTypeSubst(QualType Canon) {
+    unsigned Id = NextSubstId++;
+    if (!Canon.isNull())
+      TypeSubsts.try_emplace(Canon.getAsOpaquePtr(), Id);
+    return Id;
+  }
+
+  void emitBackref(unsigned Id) { Out << '#' << Id; }
+
+  //===--------------------------------------------------------------------===//
+  // Low-level identifier and integer helpers (§5.1)
+  //===--------------------------------------------------------------------===//
+
+  /// Emits `<pos_uint>:<exact_utf8_bytes>`.
   void mangleIdent(StringRef Name) {
-    for (unsigned char C : Name) {
-      if (C == '$') {
-        Out << "$$";
-      } else if (isPlainIdentChar(C)) {
-        Out << static_cast<char>(C);
-      } else {
-        Out << "_x"
-            << llvm::hexdigit((C >> 4) & 0xF, /*LowerCase=*/false)
-            << llvm::hexdigit(C & 0xF, /*LowerCase=*/false) << '_';
-      }
-    }
+    assert(!Name.empty() && "Identifier must be non-empty");
+    Out << Name.size() << ':' << Name;
   }
 
   void mangleIdent(const IdentifierInfo *II) {
@@ -242,7 +287,7 @@ public:
 
   void mangleSignedInt(int64_t V) {
     if (V < 0) {
-      Out << "neg";
+      Out << '-';
       // Avoid signed overflow UB on INT64_MIN.
       uint64_t Mag = ~static_cast<uint64_t>(V) + 1ULL;
       Out << Mag;
@@ -254,7 +299,7 @@ public:
   void mangleAPSInt(const llvm::APSInt &Val) {
     SmallString<32> Buf;
     if (Val.isSigned() && Val.isNegative()) {
-      Out << "neg";
+      Out << '-';
       llvm::APInt Mag = -Val;
       Mag.toString(Buf, /*Radix=*/10, /*Signed=*/false);
     } else {
@@ -272,42 +317,87 @@ public:
   void mangleAPFloatHex(const llvm::APFloat &Val) {
     SmallString<32> Buf;
     Val.bitcastToAPInt().toString(Buf, /*Radix=*/16, /*Signed=*/false);
-    Out << Buf;
+    Out << "0x" << Buf;
   }
 
-  void mangleModuleName(const Module *M) {
-    if (!M)
-      return;
-    std::string Full = M->getFullModuleName();
-    StringRef S(Full);
-    bool First = true;
-    while (!S.empty()) {
-      size_t Dot = S.find('.');
-      size_t Colon = S.find(':');
-      size_t Pos = std::min(Dot, Colon);
-      StringRef Part = (Pos == StringRef::npos) ? S : S.substr(0, Pos);
-      if (!Part.empty()) {
-        if (!First)
-          Out << '$';
-        First = false;
-        mangleIdent(Part);
-      }
-      if (Pos == StringRef::npos)
-        break;
-      if (S[Pos] == ':') {
-        Out << "$part";
-        First = false;
-      }
-      S = S.substr(Pos + 1);
+  //===--------------------------------------------------------------------===//
+  // Path segment model for longest-prefix `#<k>` compression (§5.1, §5.3)
+  //===--------------------------------------------------------------------===//
+
+  struct PathSegment {
+    enum Kind {
+      K_Module,
+      K_Namespace,
+      K_FunctionScope,
+      K_BlockScope,
+      K_Tag,
+      K_Decl,
+      K_LambdaCtx,
+    };
+
+    Kind SegKind;
+    const Decl *D = nullptr;
+    const Module *Mod = nullptr;
+
+    static PathSegment makeModule(const Module *M) {
+      return {K_Module, nullptr, M};
     }
-  }
+    static PathSegment makeNamespace(const NamespaceDecl *NS) {
+      return {K_Namespace, NS, nullptr};
+    }
+    static PathSegment makeFunctionScope(const FunctionDecl *FD) {
+      return {K_FunctionScope, FD, nullptr};
+    }
+    static PathSegment makeBlockScope(const BlockDecl *BD) {
+      return {K_BlockScope, BD, nullptr};
+    }
+    static PathSegment makeTag(const TagDecl *TD) {
+      return {K_Tag, TD, nullptr};
+    }
+    static PathSegment makeDecl(const NamedDecl *ND) {
+      return {K_Decl, ND, nullptr};
+    }
+    static PathSegment makeLambdaCtx(const NamedDecl *ND) {
+      return {K_LambdaCtx, ND, nullptr};
+    }
 
-  //===--------------------------------------------------------------------===//
-  // Scope and path mangling (docs/nocturne-cxx-abi.md §5.2)
-  //===--------------------------------------------------------------------===//
+    /// Returns the ClassTemplateDecl if this segment is a class template
+    /// specialization (so its template name can be registered/substituted
+    /// independently before `<tpl_args>`).
+    const ClassTemplateDecl *getClassTemplateHead() const {
+      if (const auto *CTSD = dyn_cast_or_null<ClassTemplateSpecializationDecl>(D))
+        return CTSD->getSpecializedTemplate();
+      return nullptr;
+    }
 
-  void collectScopeChain(const DeclContext *DC,
-                         SmallVectorImpl<const DeclContext *> &Chain) {
+    ArrayRef<TemplateArgument> getTemplateArgs() const {
+      if (const auto *CTSD = dyn_cast_or_null<ClassTemplateSpecializationDecl>(D))
+        return CTSD->getTemplateArgs().asArray();
+      if (const auto *VTSD = dyn_cast_or_null<VarTemplateSpecializationDecl>(D))
+        return VTSD->getTemplateArgs().asArray();
+      if (const auto *FD = dyn_cast_or_null<FunctionDecl>(D)) {
+        if (const TemplateArgumentList *TAL = FD->getTemplateSpecializationArgs())
+          return TAL->asArray();
+      }
+      return {};
+    }
+
+    bool hasTemplateArgs() const {
+      if (isa_and_nonnull<ClassTemplateSpecializationDecl>(D))
+        return true;
+      if (isa_and_nonnull<VarTemplateSpecializationDecl>(D))
+        return true;
+      if (const auto *FD = dyn_cast_or_null<FunctionDecl>(D))
+        return FD->getTemplateSpecializationArgs() != nullptr;
+      return false;
+    }
+  };
+
+  void collectScopeSegments(const DeclContext *DC, const Module *OwningMod,
+                            const Decl *LambdaCtxDecl,
+                            SmallVectorImpl<PathSegment> &Segs) {
+    SmallVector<const DeclContext *, 8> Chain;
+    bool HitLocalFunction = false;
     while (DC && !DC->isTranslationUnit()) {
       DC = DC->getRedeclContext();
       if (DC->isTranslationUnit())
@@ -318,274 +408,43 @@ public:
         continue;
       }
       Chain.push_back(DC);
+      if (isa<FunctionDecl>(DC)) {
+        // `@loc(entity)` encodes the enclosing function's full qualified path,
+        // so do not duplicate its enclosing namespaces/classes before `@loc`.
+        HitLocalFunction = true;
+        break;
+      }
       DC = getEffectiveParentContext(DC);
     }
     std::reverse(Chain.begin(), Chain.end());
-  }
 
-  void mangleScopeElement(const DeclContext *DC) {
-    if (const auto *NS = dyn_cast<NamespaceDecl>(DC)) {
-      if (NS->isAnonymousNamespace())
-        Out << "anon";
-      else
-        mangleIdent(NS->getIdentifier());
-      return;
-    }
-
-    if (const auto *RD = dyn_cast<CXXRecordDecl>(DC)) {
-      mangleTagComponent(RD);
-      return;
-    }
-
-    if (const auto *RD = dyn_cast<RecordDecl>(DC)) {
-      mangleTagComponent(RD);
-      return;
-    }
-
-    if (const auto *ED = dyn_cast<EnumDecl>(DC)) {
-      mangleTagComponent(ED);
-      return;
-    }
-
-    if (const auto *FD = dyn_cast<FunctionDecl>(DC)) {
-      // Local function scope: loc$<fn-encoding>$end
-      Out << "loc$";
-      GlobalDecl EnclosingGD;
-      if (const auto *CD = dyn_cast<CXXConstructorDecl>(FD))
-        EnclosingGD = GlobalDecl(CD, Ctor_Complete);
-      else if (const auto *DD = dyn_cast<CXXDestructorDecl>(FD))
-        EnclosingGD = GlobalDecl(DD, Dtor_Unified);
-      else
-        EnclosingGD = GlobalDecl(FD);
-      mangleEncoding(EnclosingGD);
-      Out << "$end";
-      return;
-    }
-
-    if (const auto *BD = dyn_cast<BlockDecl>(DC)) {
-      Out << "blk$" << Context.getBlockId(BD, /*Local=*/true);
-      return;
-    }
-
-    if (const auto *ND = dyn_cast<NamedDecl>(DC)) {
-      if (const IdentifierInfo *II = ND->getIdentifier())
-        mangleIdent(II);
-    }
-  }
-
-  /// Emits `$`-delimited scope prefix; returns true if at least one component
-  /// was emitted (so caller knows whether to emit a `$` before the entity).
-  bool mangleScopePrefix(const DeclContext *DC,
-                         const Module *OwningMod = nullptr,
-                         const Decl *LambdaCtxDecl = nullptr) {
-    SmallVector<const DeclContext *, 8> Chain;
-    collectScopeChain(DC, Chain);
-
-    bool HasModule = OwningMod && !OwningMod->isGlobalModule();
-    bool HasLambdaCtx =
-        LambdaCtxDecl && (isa<VarDecl>(LambdaCtxDecl) ||
-                          isa<FieldDecl>(LambdaCtxDecl) ||
-                          isa<ParmVarDecl>(LambdaCtxDecl));
-
-    if (Chain.empty() && !HasModule && !HasLambdaCtx)
-      return false;
-
-    bool Emitted = false;
-    auto Sep = [&]() {
-      if (Emitted)
-        Out << '$';
-      Emitted = true;
-    };
-
-    if (HasModule) {
-      Sep();
-      Out << "mod$";
-      mangleModuleName(OwningMod);
-      Out << "$end";
-    }
+    if (!HitLocalFunction && OwningMod && !OwningMod->isGlobalModule())
+      Segs.push_back(PathSegment::makeModule(OwningMod));
 
     for (const DeclContext *Elem : Chain) {
-      Sep();
-      mangleScopeElement(Elem);
+      if (const auto *NS = dyn_cast<NamespaceDecl>(Elem))
+        Segs.push_back(PathSegment::makeNamespace(NS));
+      else if (const auto *TD = dyn_cast<TagDecl>(Elem))
+        Segs.push_back(PathSegment::makeTag(TD));
+      else if (const auto *FD = dyn_cast<FunctionDecl>(Elem))
+        Segs.push_back(PathSegment::makeFunctionScope(FD));
+      else if (const auto *BD = dyn_cast<BlockDecl>(Elem))
+        Segs.push_back(PathSegment::makeBlockScope(BD));
+      else if (const auto *ND = dyn_cast<NamedDecl>(Elem))
+        Segs.push_back(PathSegment::makeDecl(ND));
     }
 
-    if (HasLambdaCtx) {
+    if (LambdaCtxDecl) {
       if (const auto *ND = dyn_cast<NamedDecl>(LambdaCtxDecl)) {
-        Sep();
-        Out << "lctx$";
-        if (const IdentifierInfo *II = ND->getIdentifier())
-          mangleIdent(II);
-        else
-          Out << '0';
-      }
-    }
-
-    return Emitted;
-  }
-
-  void mangleLambdaSignature(const CXXRecordDecl *Lambda) {
-    const CXXMethodDecl *CallOp = Lambda->getLambdaCallOperator();
-    if (!CallOp) {
-      Out << "void";
-      return;
-    }
-
-    bool First = true;
-    auto Sep = [&]() {
-      if (!First)
-        Out << '$';
-      First = false;
-    };
-
-    // Generic lambda template parameters if present.
-    if (const FunctionTemplateDecl *FTD =
-            CallOp->getDescribedFunctionTemplate()) {
-      if (const TemplateParameterList *TPL = FTD->getTemplateParameters()) {
-        Sep();
-        Out << "gtpl";
-        for (const NamedDecl *Param : *TPL) {
-          Out << '$';
-          if (const auto *TTP = dyn_cast<TemplateTypeParmDecl>(Param)) {
-            Out << (TTP->isParameterPack() ? "tpack" : "tparm");
-          } else if (const auto *NTTP =
-                         dyn_cast<NonTypeTemplateParmDecl>(Param)) {
-            Out << (NTTP->isParameterPack() ? "vpack$" : "vparm$");
-            mangleType(NTTP->getType());
-          } else if (const auto *TTTP =
-                         dyn_cast<TemplateTemplateParmDecl>(Param)) {
-            Out << (TTTP->isParameterPack() ? "ttpack" : "ttparm");
-          }
+        bool NeedCtx = isa<FieldDecl>(ND) || isa<ParmVarDecl>(ND);
+        if (!NeedCtx) {
+          if (const auto *VD = dyn_cast<VarDecl>(ND))
+            NeedCtx = !VD->isLocalVarDecl();
         }
-        Out << "$end";
+        if (NeedCtx && ND->getIdentifier())
+          Segs.push_back(PathSegment::makeLambdaCtx(ND));
       }
     }
-
-    if (CallOp->param_empty() && !CallOp->isVariadic()) {
-      if (First)
-        Out << "void";
-      return;
-    }
-
-    for (const ParmVarDecl *PVD : CallOp->parameters()) {
-      Sep();
-      mangleType(PVD->getType());
-    }
-    if (CallOp->isVariadic()) {
-      Sep();
-      Out << "var";
-    }
-  }
-
-  void mangleLambdaComponent(const CXXRecordDecl *Lambda) {
-    assert(Lambda->isLambda());
-    // lam$<index>$<sig>$end (docs/nocturne-cxx-abi.md §5.2)
-    Out << "lam$";
-    unsigned Num = Lambda->getLambdaManglingNumber();
-    if (!Num)
-      Num = Context.getAnonymousStructId(Lambda);
-    Out << Num << '$';
-    mangleLambdaSignature(Lambda);
-    Out << "$end";
-  }
-
-  void mangleTagComponent(const TagDecl *TD) {
-    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(TD)) {
-      if (CXXRD->isLambda()) {
-        mangleLambdaComponent(CXXRD);
-        return;
-      }
-    }
-
-    if (const IdentifierInfo *II = TD->getIdentifier()) {
-      mangleIdent(II);
-    } else if (const TypedefNameDecl *TND = TD->getTypedefNameForAnonDecl()) {
-      mangleIdent(TND->getIdentifier());
-    } else if (const auto *RD = dyn_cast<RecordDecl>(TD)) {
-      if (const FieldDecl *FirstField = RD->findFirstNamedDataMember()) {
-        Out << "anon_rec$";
-        mangleIdent(FirstField->getIdentifier());
-      } else {
-        Out << "anon_tag$" << Context.getAnonymousStructId(TD);
-      }
-    } else {
-      Out << "anon_tag$" << Context.getAnonymousStructId(TD);
-    }
-
-    if (const auto *CTSD = dyn_cast<ClassTemplateSpecializationDecl>(TD))
-      mangleTemplateArgs(CTSD->getTemplateArgs().asArray());
-
-    unsigned Disc = 0;
-    if (getEffectiveDeclContext(TD)->isFunctionOrMethod() &&
-        Context.getNextDiscriminator(TD, Disc)) {
-      Out << "$d$" << Disc;
-    }
-  }
-
-  /// Mangles `<type-path>` for a record/enum: `<scope>$<tag-component>`.
-  void mangleTypePath(const TagDecl *TD) {
-    const Decl *LambdaCtx = nullptr;
-    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(TD))
-      if (CXXRD->isLambda())
-        LambdaCtx = CXXRD->getLambdaContextDecl();
-    if (mangleScopePrefix(getEffectiveDeclContext(TD),
-                          TD->getOwningModuleForLinkage(), LambdaCtx))
-      Out << '$';
-    mangleTagComponent(TD);
-  }
-
-  /// Mangles overloaded operator explicit word per docs/nocturne-cxx-abi.md §5.2.
-  void mangleOperatorName(OverloadedOperatorKind Op, bool IsUnary = false) {
-    switch (Op) {
-    case OO_New:                 Out << "op_new"; return;
-    case OO_Array_New:           Out << "op_new_arr"; return;
-    case OO_Delete:              Out << "op_del"; return;
-    case OO_Array_Delete:        Out << "op_del_arr"; return;
-    case OO_Plus:                Out << (IsUnary ? "op_pos" : "op_add"); return;
-    case OO_Minus:               Out << (IsUnary ? "op_neg" : "op_sub"); return;
-    case OO_Star:                Out << (IsUnary ? "op_deref" : "op_mul"); return;
-    case OO_Slash:               Out << "op_div"; return;
-    case OO_Percent:             Out << "op_mod"; return;
-    case OO_Amp:                 Out << (IsUnary ? "op_addr" : "op_bitand"); return;
-    case OO_Pipe:                Out << "op_bitor"; return;
-    case OO_Caret:               Out << "op_bitxor"; return;
-    case OO_Tilde:               Out << "op_bitnot"; return;
-    case OO_Exclaim:             Out << "op_not"; return;
-    case OO_Equal:               Out << "op_assign"; return;
-    case OO_PlusEqual:           Out << "op_add_eq"; return;
-    case OO_MinusEqual:          Out << "op_sub_eq"; return;
-    case OO_StarEqual:           Out << "op_mul_eq"; return;
-    case OO_SlashEqual:          Out << "op_div_eq"; return;
-    case OO_PercentEqual:        Out << "op_mod_eq"; return;
-    case OO_AmpEqual:            Out << "op_and_eq"; return;
-    case OO_PipeEqual:           Out << "op_or_eq"; return;
-    case OO_CaretEqual:          Out << "op_xor_eq"; return;
-    case OO_LessLessEqual:       Out << "op_shl_eq"; return;
-    case OO_GreaterGreaterEqual: Out << "op_shr_eq"; return;
-    case OO_Less:                Out << "op_lt"; return;
-    case OO_Greater:             Out << "op_gt"; return;
-    case OO_EqualEqual:          Out << "op_eq"; return;
-    case OO_ExclaimEqual:        Out << "op_ne"; return;
-    case OO_LessEqual:           Out << "op_le"; return;
-    case OO_GreaterEqual:        Out << "op_ge"; return;
-    case OO_Spaceship:           Out << "op_cmp"; return;
-    case OO_LessLess:            Out << "op_shl"; return;
-    case OO_GreaterGreater:      Out << "op_shr"; return;
-    case OO_AmpAmp:              Out << "op_and"; return;
-    case OO_PipePipe:            Out << "op_or"; return;
-    case OO_PlusPlus:            Out << "op_inc"; return;
-    case OO_MinusMinus:          Out << "op_dec"; return;
-    case OO_Comma:               Out << "op_comma"; return;
-    case OO_ArrowStar:           Out << "op_memptr"; return;
-    case OO_Arrow:               Out << "op_arrow"; return;
-    case OO_Call:                Out << "op_call"; return;
-    case OO_Subscript:           Out << "op_index"; return;
-    case OO_Coawait:             Out << "op_await"; return;
-    case OO_Conditional:         Out << "op_cond"; return;
-    case OO_None:
-    case NUM_OVERLOADED_OPERATORS:
-      llvm_unreachable("Invalid overloaded operator kind");
-    }
-    llvm_unreachable("Unhandled OverloadedOperatorKind");
   }
 
   static bool isUnaryOperatorDecl(const NamedDecl *ND) {
@@ -599,25 +458,119 @@ public:
     return FD->getNumParams() == 1;
   }
 
+  /// Mangles the 49 §5.2 operator names after `@op:`.
+  void mangleOperatorName(OverloadedOperatorKind Op, bool IsUnary = false) {
+    Out << "@op:";
+    switch (Op) {
+    case OO_New:                 Out << "new"; return;
+    case OO_Array_New:           Out << "new_arr"; return;
+    case OO_Delete:              Out << "del"; return;
+    case OO_Array_Delete:        Out << "del_arr"; return;
+    case OO_Plus:                Out << (IsUnary ? "pos" : "add"); return;
+    case OO_Minus:               Out << (IsUnary ? "neg" : "sub"); return;
+    case OO_Star:                Out << (IsUnary ? "deref" : "mul"); return;
+    case OO_Slash:               Out << "div"; return;
+    case OO_Percent:             Out << "mod"; return;
+    case OO_Amp:                 Out << (IsUnary ? "addr" : "bitand"); return;
+    case OO_Pipe:                Out << "bitor"; return;
+    case OO_Caret:               Out << "bitxor"; return;
+    case OO_Tilde:               Out << "bitnot"; return;
+    case OO_Exclaim:             Out << "not"; return;
+    case OO_Equal:               Out << "assign"; return;
+    case OO_PlusEqual:           Out << "add_eq"; return;
+    case OO_MinusEqual:          Out << "sub_eq"; return;
+    case OO_StarEqual:           Out << "mul_eq"; return;
+    case OO_SlashEqual:          Out << "div_eq"; return;
+    case OO_PercentEqual:        Out << "mod_eq"; return;
+    case OO_AmpEqual:            Out << "and_eq"; return;
+    case OO_PipeEqual:           Out << "or_eq"; return;
+    case OO_CaretEqual:          Out << "xor_eq"; return;
+    case OO_LessLessEqual:       Out << "shl_eq"; return;
+    case OO_GreaterGreaterEqual: Out << "shr_eq"; return;
+    case OO_Less:                Out << "lt"; return;
+    case OO_Greater:             Out << "gt"; return;
+    case OO_EqualEqual:          Out << "eq"; return;
+    case OO_ExclaimEqual:        Out << "ne"; return;
+    case OO_LessEqual:           Out << "le"; return;
+    case OO_GreaterEqual:        Out << "ge"; return;
+    case OO_Spaceship:           Out << "cmp"; return;
+    case OO_LessLess:            Out << "shl"; return;
+    case OO_GreaterGreater:      Out << "shr"; return;
+    case OO_AmpAmp:              Out << "and"; return;
+    case OO_PipePipe:            Out << "or"; return;
+    case OO_PlusPlus:            Out << "inc"; return;
+    case OO_MinusMinus:          Out << "dec"; return;
+    case OO_Comma:               Out << "comma"; return;
+    case OO_ArrowStar:           Out << "memptr"; return;
+    case OO_Arrow:               Out << "arrow"; return;
+    case OO_Call:                Out << "call"; return;
+    case OO_Subscript:           Out << "index"; return;
+    case OO_Coawait:             Out << "await"; return;
+    case OO_Conditional:         Out << "cond"; return;
+    case OO_None:
+    case NUM_OVERLOADED_OPERATORS:
+      llvm_unreachable("Invalid overloaded operator kind");
+    }
+    llvm_unreachable("Unhandled OverloadedOperatorKind");
+  }
+
+  void mangleDiscriminatorIfNeeded(const NamedDecl *ND) {
+    unsigned Disc = 0;
+    if (getEffectiveDeclContext(ND)->isFunctionOrMethod() &&
+        Context.getNextDiscriminator(ND, Disc)) {
+      Out << "@d" << Disc;
+    }
+  }
+
+  void mangleTagBaseName(const TagDecl *TD) {
+    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(TD)) {
+      if (CXXRD->isLambda()) {
+        Out << "@lam(";
+        unsigned Num = CXXRD->getLambdaManglingNumber();
+        if (!Num)
+          Num = Context.getAnonymousStructId(CXXRD);
+        Out << Num << ',';
+        mangleLambdaSignature(CXXRD);
+        Out << ')';
+        return;
+      }
+    }
+
+    if (const IdentifierInfo *II = TD->getIdentifier()) {
+      mangleIdent(II);
+    } else if (const TypedefNameDecl *TND = TD->getTypedefNameForAnonDecl()) {
+      mangleIdent(TND->getIdentifier());
+    } else {
+      Out << "@unnamed(" << Context.getAnonymousStructId(TD) << ')';
+    }
+  }
+
   void mangleUnqualifiedName(const NamedDecl *ND) {
-    // Single unified constructor and single unified destructor (§1.2, §5.2).
     if (isa<CXXConstructorDecl>(ND)) {
-      Out << "ctor";
+      Out << "@ctor";
       return;
     }
 
     if (isa<CXXDestructorDecl>(ND)) {
-      Out << "dtor";
+      Out << "@dtor";
       return;
     }
 
     if (const auto *DD = dyn_cast<DecompositionDecl>(ND)) {
-      Out << "decomp";
+      Out << "@decomp(";
+      bool First = true;
       for (const BindingDecl *BD : DD->bindings()) {
-        Out << '$';
+        if (!First)
+          Out << ',';
+        First = false;
         mangleIdent(BD->getIdentifier());
       }
-      Out << "$end";
+      Out << ')';
+      return;
+    }
+
+    if (const auto *TD = dyn_cast<TagDecl>(ND)) {
+      mangleTagBaseName(TD);
       return;
     }
 
@@ -626,17 +579,8 @@ public:
     case DeclarationName::Identifier:
       if (const IdentifierInfo *II = Name.getAsIdentifierInfo()) {
         mangleIdent(II);
-      } else if (const auto *VD = dyn_cast<VarDecl>(ND)) {
-        if (const auto *RD = VD->getType()->getAsRecordDecl()) {
-          if (const FieldDecl *First = RD->findFirstNamedDataMember()) {
-            Out << "anon_rec$";
-            mangleIdent(First->getIdentifier());
-            return;
-          }
-        }
-        Out << "anon_var$" << Context.getAnonymousStructId(ND);
       } else {
-        Out << "anon_decl$" << Context.getAnonymousStructId(ND);
+        Out << "@unnamed(" << Context.getAnonymousStructId(ND) << ')';
       }
       return;
 
@@ -646,194 +590,412 @@ public:
       return;
 
     case DeclarationName::CXXConversionFunctionName: {
-      Out << "conv$";
+      Out << "@conv<";
       QualType ConvTy = Name.getCXXNameType();
       if (const auto *ConvD = dyn_cast<CXXConversionDecl>(ND))
         ConvTy = ConvD->getConversionType();
       mangleType(ConvTy);
-      Out << "$end";
+      Out << '>';
       return;
     }
 
     case DeclarationName::CXXLiteralOperatorName:
-      Out << "lit$";
+      Out << "@lit:";
       mangleIdent(Name.getCXXLiteralIdentifier());
       return;
 
     case DeclarationName::CXXDeductionGuideName:
-      Out << "guide";
-      if (const TemplateDecl *TD = Name.getCXXDeductionGuideTemplate()) {
-        if (const IdentifierInfo *II = TD->getIdentifier()) {
-          Out << '$';
-          mangleIdent(II);
-        }
-      }
+      Out << "@guide";
       return;
 
     case DeclarationName::CXXConstructorName:
-      Out << "ctor";
+      Out << "@ctor";
       return;
 
     case DeclarationName::CXXDestructorName:
-      Out << "dtor";
+      Out << "@dtor";
       return;
 
     case DeclarationName::ObjCZeroArgSelector:
     case DeclarationName::ObjCOneArgSelector:
-    case DeclarationName::ObjCMultiArgSelector:
-      mangleIdent(Name.getAsString());
+    case DeclarationName::ObjCMultiArgSelector: {
+      std::string S = Name.getAsString();
+      if (!S.empty())
+        mangleIdent(S);
+      else
+        Out << "@unnamed(" << Context.getAnonymousStructId(ND) << ')';
       return;
+    }
 
     case DeclarationName::CXXUsingDirective:
-      Out << "using_dir";
+      Out << "@unnamed(0)";
       return;
     }
     llvm_unreachable("Unhandled DeclarationName::NameKind");
   }
 
-  /// Mangles `<path>` [ `$tpl$<args>$end` ] [ `$d$<disc>` ].
-  void mangleDeclPath(const NamedDecl *ND) {
-    if (mangleScopePrefix(getEffectiveDeclContext(ND),
-                          ND->getOwningModuleForLinkage()))
-      Out << '$';
-    mangleUnqualifiedName(ND);
+  void emitSegment(const PathSegment &Seg, bool ShouldRegister) {
+    switch (Seg.SegKind) {
+    case PathSegment::K_Module:
+      Out << "@mod(";
+      mangleModuleName(Seg.Mod);
+      Out << ')';
+      if (ShouldRegister)
+        registerModuleSubst(Seg.Mod);
+      return;
 
-    if (const auto *VTSD = dyn_cast<VarTemplateSpecializationDecl>(ND))
-      mangleTemplateArgs(VTSD->getTemplateArgs().asArray());
-    else if (const auto *CTSD = dyn_cast<ClassTemplateSpecializationDecl>(ND))
-      mangleTemplateArgs(CTSD->getTemplateArgs().asArray());
-    else if (const auto *FD = dyn_cast<FunctionDecl>(ND)) {
-      if (const TemplateArgumentList *TAL = FD->getTemplateSpecializationArgs())
-        mangleTemplateArgs(TAL->asArray());
+    case PathSegment::K_Namespace: {
+      const auto *NS = cast<NamespaceDecl>(Seg.D);
+      if (NS->isAnonymousNamespace())
+        Out << "@anon";
+      else
+        mangleIdent(NS->getIdentifier());
+      if (ShouldRegister)
+        registerDeclSubst(NS);
+      return;
     }
 
-    unsigned Disc = 0;
-    if (getEffectiveDeclContext(ND)->isFunctionOrMethod() &&
-        Context.getNextDiscriminator(ND, Disc)) {
-      Out << "$d$" << Disc;
+    case PathSegment::K_FunctionScope: {
+      const auto *FD = cast<FunctionDecl>(Seg.D);
+      Out << "@loc(";
+      GlobalDecl EnclosingGD;
+      if (const auto *CD = dyn_cast<CXXConstructorDecl>(FD))
+        EnclosingGD = GlobalDecl(CD, Ctor_Complete);
+      else if (const auto *DD = dyn_cast<CXXDestructorDecl>(FD))
+        EnclosingGD = GlobalDecl(DD, Dtor_Unified);
+      else
+        EnclosingGD = GlobalDecl(FD);
+      mangleEncoding(EnclosingGD);
+      Out << ')';
+      if (ShouldRegister)
+        registerDeclSubst(FD);
+      return;
+    }
+
+    case PathSegment::K_BlockScope: {
+      const auto *BD = cast<BlockDecl>(Seg.D);
+      Out << "@unnamed(" << Context.getBlockId(BD, /*Local=*/true) << ')';
+      if (ShouldRegister)
+        registerDeclSubst(BD);
+      return;
+    }
+
+    case PathSegment::K_LambdaCtx: {
+      const auto *ND = cast<NamedDecl>(Seg.D);
+      mangleIdent(ND->getIdentifier());
+      if (ShouldRegister)
+        registerDeclSubst(ND);
+      return;
+    }
+
+    case PathSegment::K_Tag: {
+      const auto *TD = cast<TagDecl>(Seg.D);
+      mangleTagBaseName(TD);
+      if (const auto *CTSD = dyn_cast<ClassTemplateSpecializationDecl>(TD)) {
+        // §5.3: register template name first, then `<args>` specialization.
+        if (ShouldRegister)
+          registerDeclSubst(CTSD->getSpecializedTemplate());
+        mangleTemplateArgs(CTSD->getTemplateArgs().asArray());
+      }
+      mangleDiscriminatorIfNeeded(TD);
+      if (ShouldRegister)
+        registerDeclSubst(TD);
+      return;
+    }
+
+    case PathSegment::K_Decl: {
+      const auto *ND = cast<NamedDecl>(Seg.D);
+      mangleUnqualifiedName(ND);
+      if (Seg.hasTemplateArgs()) {
+        if (ShouldRegister) {
+          if (const auto *CTD = Seg.getClassTemplateHead())
+            registerDeclSubst(CTD);
+          else
+            registerDeclSubst(nullptr);
+        }
+        mangleTemplateArgs(Seg.getTemplateArgs());
+      }
+      mangleDiscriminatorIfNeeded(ND);
+      if (ShouldRegister)
+        registerDeclSubst(ND);
+      return;
+    }
     }
   }
 
-  /// Mangles the qualifier and parameter list body inside `$sig$...$end` or
-  /// `fn$<Ret>$args$...$end` (emits no leading `$`, ends with `$end`).
-  void mangleSignatureBody(const FunctionProtoType *FPT,
-                           bool IsExplicitObjectMethod = false) {
-    Qualifiers MethodQuals = FPT->getMethodQuals();
+  /// Emits a `decl_path` (`RegisterFinal == false`) or `type_path`
+  /// (`RegisterFinal == true`) with longest-prefix `#<k>` compression.
+  void manglePathSegments(ArrayRef<PathSegment> Segs, bool RegisterFinal) {
+    assert(!Segs.empty() && "Path must contain at least one segment");
+    const size_t N = Segs.size();
+    const size_t EligibleCount = RegisterFinal ? N : (N > 0 ? N - 1 : 0);
+
+    // Search longest already-registered prefix from right to left.
+    size_t StartIdx = 0;
+    bool EmittedHead = false;
+
+    for (size_t I = EligibleCount; I > 0; --I) {
+      const PathSegment &Seg = Segs[I - 1];
+
+      // 1. Check full segment match.
+      std::optional<unsigned> FullMatch;
+      if (Seg.SegKind == PathSegment::K_Module)
+        FullMatch = findModuleSubst(Seg.Mod);
+      else
+        FullMatch = findDeclSubst(Seg.D);
+
+      if (FullMatch) {
+        emitBackref(*FullMatch);
+        StartIdx = I;
+        EmittedHead = true;
+        break;
+      }
+
+      // 2. For a class template specialization, check template-head match
+      //    (`#k<args>`).
+      if (const ClassTemplateDecl *CTD = Seg.getClassTemplateHead()) {
+        if (std::optional<unsigned> TplMatch = findDeclSubst(CTD)) {
+          emitBackref(*TplMatch);
+          mangleTemplateArgs(Seg.getTemplateArgs());
+          if (const auto *ND = dyn_cast_or_null<NamedDecl>(Seg.D))
+            mangleDiscriminatorIfNeeded(ND);
+          registerDeclSubst(Seg.D);
+          StartIdx = I;
+          EmittedHead = true;
+          break;
+        }
+      }
+    }
+
+    for (size_t I = StartIdx; I < N; ++I) {
+      if (EmittedHead || I > StartIdx)
+        Out << '.';
+      bool ShouldRegister = (I + 1 < N) || RegisterFinal;
+      emitSegment(Segs[I], ShouldRegister);
+      EmittedHead = true;
+    }
+  }
+
+public:
+  NocturneNameMangler(NocturneMangleContextImpl &C, raw_ostream &Out,
+                      bool NormalizeIntegers = false)
+      : Context(C), Out(Out), NormalizeIntegers(NormalizeIntegers) {}
+
+  void mangleModuleName(const Module *M) {
+    if (!M) {
+      Out << "1:_";
+      return;
+    }
+    std::string Full = M->getFullModuleName();
+    StringRef S(Full);
+    bool First = true;
+    while (!S.empty()) {
+      size_t Dot = S.find('.');
+      StringRef Part = (Dot == StringRef::npos) ? S : S.substr(0, Dot);
+      if (!Part.empty()) {
+        if (!First)
+          Out << '.';
+        First = false;
+        mangleIdent(Part);
+      }
+      if (Dot == StringRef::npos)
+        break;
+      S = S.substr(Dot + 1);
+    }
+    if (First)
+      Out << "1:_";
+  }
+
+  /// Mangles `type_path` for a tag (record/enum), registering all prefixes
+  /// including the final tag.
+  void mangleTypePath(const TagDecl *TD) {
+    const Decl *LambdaCtx = nullptr;
+    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(TD))
+      if (CXXRD->isLambda())
+        LambdaCtx = CXXRD->getLambdaContextDecl();
+
+    SmallVector<PathSegment, 8> Segs;
+    collectScopeSegments(getEffectiveDeclContext(TD),
+                         TD->getOwningModuleForLinkage(), LambdaCtx, Segs);
+    Segs.push_back(PathSegment::makeTag(TD));
+    manglePathSegments(Segs, /*RegisterFinal=*/true);
+  }
+
+  /// Mangles `decl_path` for a declaration, registering scope prefixes only
+  /// (excluding the final non-type decl name per §5.3).
+  void mangleDeclPath(const NamedDecl *ND) {
+    if (const auto *USD = dyn_cast<UsingShadowDecl>(ND))
+      ND = USD->getUnderlyingDecl();
+
+    const Decl *LambdaCtx = nullptr;
+    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(ND))
+      if (CXXRD->isLambda())
+        LambdaCtx = CXXRD->getLambdaContextDecl();
+
+    SmallVector<PathSegment, 8> Segs;
+    collectScopeSegments(getEffectiveDeclContext(ND),
+                         ND->getOwningModuleForLinkage(), LambdaCtx, Segs);
+
+    // For a C++17 deduction guide, qualify with the deduced template so guides
+    // for distinct templates in the same scope never collide.
+    if (ND->getDeclName().getNameKind() ==
+        DeclarationName::CXXDeductionGuideName) {
+      if (const TemplateDecl *TD =
+              ND->getDeclName().getCXXDeductionGuideTemplate()) {
+        Segs.push_back(PathSegment::makeDecl(TD));
+      }
+    }
+
+    if (const auto *TD = dyn_cast<TagDecl>(ND))
+      Segs.push_back(PathSegment::makeTag(TD));
+    else
+      Segs.push_back(PathSegment::makeDecl(ND));
+
+    manglePathSegments(Segs, /*RegisterFinal=*/false);
+  }
+
+  //===--------------------------------------------------------------------===//
+  // Function signatures and entities (§5.1)
+  //===--------------------------------------------------------------------===//
+
+  void mangleMethodQuals(const FunctionProtoType *FPT,
+                         bool IsExplicitObjectMethod) {
+    Qualifiers MQ = FPT->getMethodQuals();
     RefQualifierKind RQ = FPT->getRefQualifier();
     bool IsNoexcept = FPT->isNothrow(/*ResultIfDependent=*/false);
 
-    bool First = true;
-    auto EmitToken = [&](StringRef Tok) {
-      if (!First)
-        Out << '$';
-      First = false;
-      Out << Tok;
-    };
-
-    if (MethodQuals.hasConst())
-      EmitToken("m_const");
-    if (MethodQuals.hasVolatile())
-      EmitToken("m_vol");
-    if (MethodQuals.hasRestrict())
-      EmitToken("m_restr");
+    if (MQ.hasConst())
+      Out << 'c';
+    if (MQ.hasVolatile())
+      Out << 'v';
+    if (MQ.hasRestrict())
+      Out << 'r';
     if (RQ == RQ_LValue)
-      EmitToken("m_lref");
+      Out << '&';
     else if (RQ == RQ_RValue)
-      EmitToken("m_rref");
+      Out << "&&";
     if (IsNoexcept)
-      EmitToken("m_noexc");
+      Out << 'n';
     if (IsExplicitObjectMethod)
-      EmitToken("m_this");
+      Out << 't';
+  }
 
+  void mangleParamList(const FunctionProtoType *FPT) {
+    bool First = true;
     for (QualType ParamTy : FPT->param_types()) {
       if (!First)
-        Out << '$';
+        Out << ',';
       First = false;
       mangleType(ParamTy);
     }
-
-    if (FPT->isVariadic())
-      EmitToken("var");
-
-    if (!First)
-      Out << '$';
-    Out << "end";
+    if (FPT->isVariadic()) {
+      if (!First)
+        Out << ",...";
+      else
+        Out << "...";
+    }
   }
 
-  /// Mangles full entity encoding (without leading `N$`):
-  /// `<path>` [ `$tpl$<args>$end` ] [ `$ret$<Ret>` ] [ `$sig$<sig>$end` ]
+  void mangleSignature(const FunctionProtoType *FPT,
+                       bool IsExplicitObjectMethod, bool IncludeReturn) {
+    Out << '(';
+    if (FPT)
+      mangleParamList(FPT);
+    Out << ')';
+    if (FPT)
+      mangleMethodQuals(FPT, IsExplicitObjectMethod);
+    if (IncludeReturn && FPT) {
+      Out << "->";
+      mangleType(FPT->getReturnType());
+    }
+  }
+
+  void mangleLambdaSignature(const CXXRecordDecl *Lambda) {
+    const CXXMethodDecl *CallOp = Lambda->getLambdaCallOperator();
+    if (!CallOp) {
+      Out << "()";
+      return;
+    }
+    const auto *FPT = CallOp->getType()->getAs<FunctionProtoType>();
+    mangleSignature(FPT, CallOp->isExplicitObjectMemberFunction(),
+                    /*IncludeReturn=*/false);
+  }
+
+  /// Mangles `entity := decl_path [ sig ]` (`@dtor` has no `sig`).
   void mangleEncoding(GlobalDecl GD) {
     const auto *ND = cast<NamedDecl>(GD.getDecl());
     mangleDeclPath(ND);
 
-    // Unified destructor has no overloadable signature (§1.2: N$<Class>$dtor).
+    // Unified destructor has no signature (§1.2, §5.1).
     if (isa<CXXDestructorDecl>(ND))
       return;
 
     if (const auto *FD = dyn_cast<FunctionDecl>(ND)) {
       const auto *FT = FD->getType()->getAs<FunctionType>();
-      // Include return type for function template specializations (other than
-      // ctors, dtors, and conversion operators) so return-type-differentiated
-      // SFINAE overloads cannot collide.
       bool IsTemplateSpec = FD->getTemplateSpecializationArgs() != nullptr;
-      bool IsSpecialReturn = isa<CXXConstructorDecl>(FD) ||
-                             isa<CXXConversionDecl>(FD);
-      if (IsTemplateSpec && !IsSpecialReturn && FT) {
-        Out << "$ret$";
-        mangleType(FT->getReturnType());
-      }
+      bool IsSpecialReturn =
+          isa<CXXConstructorDecl>(FD) || isa<CXXConversionDecl>(FD);
+      bool IncludeReturn = IsTemplateSpec && !IsSpecialReturn && FT != nullptr;
 
       bool IsExplicitObj = false;
       if (const auto *MD = dyn_cast<CXXMethodDecl>(FD))
         IsExplicitObj = MD->isExplicitObjectMemberFunction();
 
       if (const auto *FPT = dyn_cast_or_null<FunctionProtoType>(FT)) {
-        Out << "$sig$";
-        mangleSignatureBody(FPT, IsExplicitObj);
+        mangleSignature(FPT, IsExplicitObj, IncludeReturn);
       } else if (FT) {
-        Out << "$sig$end";
+        Out << "()";
+        if (IncludeReturn) {
+          Out << "->";
+          mangleType(FT->getReturnType());
+        }
       }
     }
   }
 
   //===--------------------------------------------------------------------===//
-  // Template names & template arguments (docs/nocturne-cxx-abi.md §5.2)
+  // Template names, template arguments, values, and expressions (§5.1)
   //===--------------------------------------------------------------------===//
 
-  bool mangleNestedNameSpecifier(NestedNameSpecifier NNS) {
-    if (!NNS)
-      return false;
-    switch (NNS.getKind()) {
-    case NestedNameSpecifier::Kind::Null:
-    case NestedNameSpecifier::Kind::Global:
-      return false;
-    case NestedNameSpecifier::Kind::Namespace: {
-      auto [NS, Prefix] = NNS.getAsNamespaceAndPrefix();
-      if (mangleNestedNameSpecifier(Prefix))
-        Out << '$';
-      const NamespaceDecl *CanonNS = NS->getNamespace();
-      if (CanonNS->isAnonymousNamespace())
-        Out << "anon";
-      else
-        mangleIdent(CanonNS->getIdentifier());
-      return true;
+  void mangleNestedNameSpecifierType(NestedNameSpecifier NNS) {
+    if (!NNS) {
+      Out << "void";
+      return;
     }
+    switch (NNS.getKind()) {
     case NestedNameSpecifier::Kind::Type:
       mangleType(QualType(NNS.getAsType(), 0));
-      return true;
+      return;
     case NestedNameSpecifier::Kind::MicrosoftSuper:
       if (const CXXRecordDecl *RD = NNS.getAsMicrosoftSuper()) {
-        mangleTypePath(RD);
-        return true;
+        mangleType(getASTContext().getCanonicalTagType(RD));
+        return;
       }
-      return false;
+      Out << "void";
+      return;
+    case NestedNameSpecifier::Kind::Namespace: {
+      auto [NS, Prefix] = NNS.getAsNamespaceAndPrefix();
+      SmallVector<PathSegment, 4> Segs;
+      collectScopeSegments(NS->getNamespace(), nullptr, nullptr, Segs);
+      if (Segs.empty()) {
+        Out << "void";
+        return;
+      }
+      Out << "t(";
+      manglePathSegments(Segs, /*RegisterFinal=*/true);
+      Out << ')';
+      return;
     }
-    return false;
+    case NestedNameSpecifier::Kind::Null:
+    case NestedNameSpecifier::Kind::Global:
+      Out << "void";
+      return;
+    }
   }
 
   void mangleTemplateName(TemplateName TN) {
     if (TN.isNull()) {
-      Out << "null_tpl";
+      Out << "@unnamed(0)";
       return;
     }
 
@@ -843,17 +1005,14 @@ public:
     case TemplateName::DeducedTemplate: {
       const TemplateDecl *TD = TN.getAsTemplateDecl();
       if (!TD) {
-        Out << "null_tpl";
+        Out << "@unnamed(0)";
         return;
       }
       if (const auto *TTPD = dyn_cast<TemplateTemplateParmDecl>(TD)) {
-        Out << "ttparm$" << TTPD->getDepth() << '$' << TTPD->getIndex();
+        Out << "@tp(" << TTPD->getDepth() << ',' << TTPD->getIndex() << ')';
         return;
       }
-      if (mangleScopePrefix(getEffectiveDeclContext(TD),
-                            TD->getOwningModuleForLinkage()))
-        Out << '$';
-      mangleUnqualifiedName(TD);
+      mangleDeclPath(TD);
       return;
     }
     case TemplateName::QualifiedTemplate:
@@ -866,32 +1025,32 @@ public:
       return;
     case TemplateName::SubstTemplateTemplateParmPack: {
       const auto *Pack = TN.getAsSubstTemplateTemplateParmPack();
-      Out << "ttpack$" << Pack->getIndex();
+      Out << "@tpack(" << Pack->getIndex() << ')';
       return;
     }
     case TemplateName::DependentTemplate: {
       const DependentTemplateName *DTN = TN.getAsDependentTemplateName();
-      Out << "deptpl$";
-      if (mangleNestedNameSpecifier(DTN->getQualifier()))
-        Out << '$';
+      Out << "@dep(";
+      mangleNestedNameSpecifierType(DTN->getQualifier());
+      Out << ',';
       IdentifierOrOverloadedOperator Name = DTN->getName();
       if (const IdentifierInfo *II = Name.getIdentifier())
         mangleIdent(II);
       else
         mangleOperatorName(Name.getOperator());
-      Out << "$end";
+      Out << ')';
       return;
     }
     case TemplateName::OverloadedTemplate: {
       const OverloadedTemplateStorage *OTS = TN.getAsOverloadedTemplate();
       if (OTS->size() > 0)
-        mangleUnqualifiedName(*OTS->begin());
+        mangleDeclPath(*OTS->begin());
       else
-        Out << "null_tpl";
+        Out << "@unnamed(0)";
       return;
     }
     case TemplateName::AssumedTemplate:
-      Out << "assumed_tpl";
+      Out << "@unnamed(0)";
       return;
     }
   }
@@ -903,240 +1062,181 @@ public:
       Out << "undef";
       return;
     case APValue::Int:
-      Out << "int$";
       mangleAPSInt(Val.getInt());
       return;
     case APValue::Float:
-      Out << "flt$";
       mangleAPFloatHex(Val.getFloat());
       return;
     case APValue::FixedPoint:
-      Out << "fix$";
       mangleAPSInt(Val.getFixedPoint().getValue());
       return;
     case APValue::ComplexInt:
-      Out << "cint$";
+      Out << '{';
       mangleAPSInt(Val.getComplexIntReal());
-      Out << '$';
+      Out << ',';
       mangleAPSInt(Val.getComplexIntImag());
+      Out << '}';
       return;
     case APValue::ComplexFloat:
-      Out << "cflt$";
+      Out << '{';
       mangleAPFloatHex(Val.getComplexFloatReal());
-      Out << '$';
+      Out << ',';
       mangleAPFloatHex(Val.getComplexFloatImag());
+      Out << '}';
       return;
     case APValue::LValue: {
-      Out << "lval$";
       if (Val.isNullPointer()) {
         Out << "null";
         return;
       }
+      Out << '&';
       APValue::LValueBase Base = Val.getLValueBase();
       if (const auto *VD = Base.dyn_cast<const ValueDecl *>()) {
-        mangleDeclPath(VD);
+        if (const auto *FD = dyn_cast<FunctionDecl>(VD))
+          mangleEncoding(GlobalDecl(FD));
+        else
+          mangleDeclPath(VD);
       } else if (const auto *E = Base.dyn_cast<const Expr *>()) {
         mangleExpr(E);
       } else {
         Out << "null";
       }
-      Out << "$off$";
-      mangleSignedInt(Val.getLValueOffset().getQuantity());
+      int64_t Off = Val.getLValueOffset().getQuantity();
+      if (Off != 0) {
+        Out << '+';
+        mangleSignedInt(Off);
+      }
       return;
     }
     case APValue::Vector: {
       unsigned N = Val.getVectorLength();
       QualType ElemTy =
           Ty->isVectorType() ? Ty->castAs<VectorType>()->getElementType() : Ty;
-      Out << "vval$" << N;
+      Out << '{';
       for (unsigned I = 0; I < N; ++I) {
-        Out << '$';
+        if (I)
+          Out << ',';
         mangleAPValue(Val.getVectorElt(I), ElemTy);
       }
-      Out << "$end";
+      Out << '}';
       return;
     }
     case APValue::Matrix: {
-      unsigned Rows = Val.getMatrixNumRows();
-      unsigned Cols = Val.getMatrixNumColumns();
       unsigned Total = Val.getMatrixNumElements();
       QualType ElemTy = Ty->isMatrixType()
                             ? Ty->castAs<MatrixType>()->getElementType()
                             : Ty;
-      Out << "mval$" << Rows << '$' << Cols;
+      Out << '{';
       for (unsigned I = 0; I < Total; ++I) {
-        Out << '$';
+        if (I)
+          Out << ',';
         mangleAPValue(Val.getMatrixElt(I), ElemTy);
       }
-      Out << "$end";
+      Out << '}';
       return;
     }
     case APValue::Array: {
-      unsigned Size = Val.getArraySize();
       unsigned Init = Val.getArrayInitializedElts();
       QualType ElemTy =
           Ty->isArrayType() ? Ty->castAsArrayTypeUnsafe()->getElementType()
                             : Ty;
-      Out << "aval$" << Size;
+      Out << '{';
       for (unsigned I = 0; I < Init; ++I) {
-        Out << '$';
+        if (I)
+          Out << ',';
         mangleAPValue(Val.getArrayInitializedElt(I), ElemTy);
       }
       if (Val.hasArrayFiller()) {
-        Out << "$fill$";
+        if (Init)
+          Out << ',';
+        Out << "...";
         mangleAPValue(Val.getArrayFiller(), ElemTy);
       }
-      Out << "$end";
+      Out << '}';
       return;
     }
     case APValue::Struct: {
-      Out << "recval";
-      const CXXRecordDecl *RD = Ty->getAsCXXRecordDecl();
+      Out << '{';
+      bool First = true;
+      const CXXRecordDecl *RD = Ty.isNull() ? nullptr : Ty->getAsCXXRecordDecl();
       unsigned NumBases = Val.getStructNumBases();
       if (RD) {
         unsigned BIdx = 0;
         for (const CXXBaseSpecifier &BS : RD->bases()) {
           if (BIdx < NumBases) {
-            Out << '$';
+            if (!First)
+              Out << ',';
+            First = false;
             mangleAPValue(Val.getStructBase(BIdx), BS.getType());
           }
           ++BIdx;
         }
       } else {
         for (unsigned I = 0; I < NumBases; ++I) {
-          Out << '$';
+          if (!First)
+            Out << ',';
+          First = false;
           mangleAPValue(Val.getStructBase(I), QualType());
         }
       }
-      const RecordDecl *RecD = Ty->getAsRecordDecl();
+      const RecordDecl *RecD = Ty.isNull() ? nullptr : Ty->getAsRecordDecl();
       unsigned NumFields = Val.getStructNumFields();
       if (RecD) {
         unsigned FIdx = 0;
         for (const FieldDecl *FD : RecD->fields()) {
           if (FIdx < NumFields) {
-            Out << '$';
+            if (!First)
+              Out << ',';
+            First = false;
             mangleAPValue(Val.getStructField(FIdx), FD->getType());
           }
           ++FIdx;
         }
       } else {
         for (unsigned I = 0; I < NumFields; ++I) {
-          Out << '$';
+          if (!First)
+            Out << ',';
+          First = false;
           mangleAPValue(Val.getStructField(I), QualType());
         }
       }
-      Out << "$end";
+      Out << '}';
       return;
     }
     case APValue::Union: {
-      Out << "uval$";
+      Out << '{';
       if (const FieldDecl *FD = Val.getUnionField()) {
         if (const IdentifierInfo *II = FD->getIdentifier())
           mangleIdent(II);
         else
           Out << FD->getFieldIndex();
-        Out << '$';
+        Out << '=';
         mangleAPValue(Val.getUnionValue(), FD->getType());
-      } else {
-        Out << "none";
       }
-      Out << "$end";
+      Out << '}';
       return;
     }
     case APValue::MemberPointer: {
-      Out << "mpval$";
-      if (const ValueDecl *D = Val.getMemberPointerDecl())
-        mangleDeclPath(D);
-      else
+      if (const ValueDecl *D = Val.getMemberPointerDecl()) {
+        Out << '&';
+        if (const auto *FD = dyn_cast<FunctionDecl>(D))
+          mangleEncoding(GlobalDecl(FD));
+        else
+          mangleDeclPath(D);
+      } else {
         Out << "null";
+      }
       return;
     }
     case APValue::AddrLabelDiff:
-      Out << "ldiff";
+      Out << "undef";
       return;
     }
   }
-
-  void mangleTemplateArg(const TemplateArgument &Arg) {
-    switch (Arg.getKind()) {
-    case TemplateArgument::Null:
-      Out << "null_arg";
-      return;
-    case TemplateArgument::Type:
-      mangleType(Arg.getAsType());
-      return;
-    case TemplateArgument::Integral:
-      // val$<T>$<num> (§5.2)
-      Out << "val$";
-      mangleType(Arg.getIntegralType());
-      Out << '$';
-      mangleAPSInt(Arg.getAsIntegral());
-      return;
-    case TemplateArgument::NullPtr:
-      Out << "nullval$";
-      mangleType(Arg.getNullPtrType());
-      return;
-    case TemplateArgument::Declaration: {
-      Out << "decl$";
-      const ValueDecl *D = Arg.getAsDecl();
-      if (const auto *FD = dyn_cast<FunctionDecl>(D))
-        mangleEncoding(GlobalDecl(FD));
-      else
-        mangleDeclPath(D);
-      Out << "$end";
-      return;
-    }
-    case TemplateArgument::StructuralValue:
-      Out << "sval$";
-      mangleType(Arg.getStructuralValueType());
-      Out << '$';
-      mangleAPValue(Arg.getAsStructuralValue(), Arg.getStructuralValueType());
-      Out << "$end";
-      return;
-    case TemplateArgument::Template:
-      Out << "tref$";
-      mangleTemplateName(Arg.getAsTemplate());
-      Out << "$end";
-      return;
-    case TemplateArgument::TemplateExpansion:
-      Out << "texp$";
-      mangleTemplateName(Arg.getAsTemplateOrTemplatePattern());
-      Out << "$end";
-      return;
-    case TemplateArgument::Expression:
-      Out << "expr$";
-      mangleExpr(Arg.getAsExpr());
-      Out << "$end";
-      return;
-    case TemplateArgument::Pack:
-      // pack$<args>$end (§5.2)
-      Out << "pack";
-      for (const TemplateArgument &Elem : Arg.pack_elements()) {
-        Out << '$';
-        mangleTemplateArg(Elem);
-      }
-      Out << "$end";
-      return;
-    }
-  }
-
-  void mangleTemplateArgs(ArrayRef<TemplateArgument> Args) {
-    // $tpl$<arg1>$<arg2>...$end (§5.1)
-    Out << "$tpl";
-    for (const TemplateArgument &Arg : Args) {
-      Out << '$';
-      mangleTemplateArg(Arg);
-    }
-    Out << "$end";
-  }
-
-  //===--------------------------------------------------------------------===//
-  // Dependent expression mangling (word-tagged, `$`-delimited)
-  //===--------------------------------------------------------------------===//
 
   void mangleExpr(const Expr *E) {
     if (!E) {
-      Out << "e_null";
+      Out << "@e(null)";
       return;
     }
     E = E->IgnoreParens();
@@ -1159,102 +1259,102 @@ public:
     }
 
     if (const auto *IL = dyn_cast<IntegerLiteral>(E)) {
-      Out << "lit_i$";
-      mangleType(IL->getType());
-      Out << '$';
       mangleAPIntUnsigned(IL->getValue());
       return;
     }
     if (const auto *BL = dyn_cast<CXXBoolLiteralExpr>(E)) {
-      Out << (BL->getValue() ? "lit_true" : "lit_false");
+      Out << (BL->getValue() ? "true" : "false");
       return;
     }
     if (const auto *CL = dyn_cast<CharacterLiteral>(E)) {
-      Out << "lit_c$";
-      mangleType(CL->getType());
-      Out << '$' << CL->getValue();
+      Out << CL->getValue();
       return;
     }
     if (const auto *FL = dyn_cast<FloatingLiteral>(E)) {
-      Out << "lit_f$";
-      mangleType(FL->getType());
-      Out << '$';
       mangleAPFloatHex(FL->getValue());
       return;
     }
     if (isa<CXXNullPtrLiteralExpr>(E)) {
-      Out << "lit_null";
+      Out << "null";
       return;
     }
     if (const auto *DRE = dyn_cast<DeclRefExpr>(E)) {
       const ValueDecl *D = DRE->getDecl();
       if (const auto *NTTP = dyn_cast<NonTypeTemplateParmDecl>(D)) {
-        Out << "nttp$" << NTTP->getDepth() << '$' << NTTP->getIndex();
+        Out << "@e(nttp," << NTTP->getDepth() << ',' << NTTP->getIndex() << ')';
         return;
       }
-      Out << "ref_d$";
-      mangleDeclPath(D);
-      Out << "$end";
+      Out << "@e(ref,";
+      if (const auto *FD = dyn_cast<FunctionDecl>(D))
+        mangleEncoding(GlobalDecl(FD));
+      else
+        mangleDeclPath(D);
+      Out << ')';
       return;
     }
     if (const auto *UO = dyn_cast<UnaryOperator>(E)) {
-      Out << "uop$" << static_cast<unsigned>(UO->getOpcode()) << '$';
+      Out << "@e(uop," << static_cast<unsigned>(UO->getOpcode()) << ',';
       mangleExpr(UO->getSubExpr());
+      Out << ')';
       return;
     }
     if (const auto *BO = dyn_cast<BinaryOperator>(E)) {
-      Out << "bop$" << static_cast<unsigned>(BO->getOpcode()) << '$';
+      Out << "@e(bop," << static_cast<unsigned>(BO->getOpcode()) << ',';
       mangleExpr(BO->getLHS());
-      Out << '$';
+      Out << ',';
       mangleExpr(BO->getRHS());
+      Out << ')';
       return;
     }
     if (const auto *CO = dyn_cast<ConditionalOperator>(E)) {
-      Out << "cond$";
+      Out << "@e(cond,";
       mangleExpr(CO->getCond());
-      Out << '$';
+      Out << ',';
       mangleExpr(CO->getTrueExpr());
-      Out << '$';
+      Out << ',';
       mangleExpr(CO->getFalseExpr());
+      Out << ')';
       return;
     }
     if (const auto *CE = dyn_cast<CallExpr>(E)) {
-      Out << "call$";
+      Out << "@e(call,";
       mangleExpr(CE->getCallee());
       for (const Expr *Arg : CE->arguments()) {
-        Out << '$';
+        Out << ',';
         mangleExpr(Arg);
       }
-      Out << "$end";
+      Out << ')';
       return;
     }
     if (const auto *EC = dyn_cast<ExplicitCastExpr>(E)) {
-      Out << "cast$";
+      Out << "@e(cast,";
       mangleType(EC->getTypeAsWritten());
-      Out << '$';
+      Out << ',';
       mangleExpr(EC->getSubExpr());
+      Out << ')';
       return;
     }
     if (const auto *UETT = dyn_cast<UnaryExprOrTypeTraitExpr>(E)) {
-      Out << "trait$" << static_cast<unsigned>(UETT->getKind()) << '$';
+      Out << "@e(trait," << static_cast<unsigned>(UETT->getKind()) << ',';
       if (UETT->isArgumentType()) {
-        Out << "ty$";
+        Out << "ty,";
         mangleType(UETT->getArgumentType());
       } else {
-        Out << "ex$";
+        Out << "ex,";
         mangleExpr(UETT->getArgumentExpr());
       }
+      Out << ')';
       return;
     }
     if (const auto *SOPE = dyn_cast<SizeOfPackExpr>(E)) {
-      Out << "packlen$";
+      Out << "@e(packlen,";
       if (const NamedDecl *Pack = SOPE->getPack()) {
         if (const auto *TTP = dyn_cast<TemplateTypeParmDecl>(Pack))
-          Out << TTP->getDepth() << '$' << TTP->getIndex();
+          Out << TTP->getDepth() << ',' << TTP->getIndex();
         else if (const auto *NTTP = dyn_cast<NonTypeTemplateParmDecl>(Pack))
-          Out << NTTP->getDepth() << '$' << NTTP->getIndex();
+          Out << NTTP->getDepth() << ',' << NTTP->getIndex();
         else if (const auto *TTTP = dyn_cast<TemplateTemplateParmDecl>(Pack))
-          Out << TTTP->getDepth() << '$' << TTTP->getIndex();
+          Out << TTTP->getDepth() << ',' << TTTP->getIndex();
         else if (const IdentifierInfo *II = Pack->getIdentifier())
           mangleIdent(II);
         else
@@ -1262,22 +1362,24 @@ public:
       } else {
         Out << '0';
       }
+      Out << ')';
       return;
     }
     if (const auto *ME = dyn_cast<MemberExpr>(E)) {
-      Out << "mem$";
+      Out << "@e(mem,";
       mangleExpr(ME->getBase());
-      Out << '$';
+      Out << ',';
       mangleUnqualifiedName(ME->getMemberDecl());
+      Out << ')';
       return;
     }
     if (const auto *DSME = dyn_cast<CXXDependentScopeMemberExpr>(E)) {
-      Out << "dmem$";
+      Out << "@e(dmem,";
       if (!DSME->isImplicitAccess())
         mangleExpr(DSME->getBase());
       else
-        Out << "e_null";
-      Out << '$';
+        Out << "null";
+      Out << ',';
       DeclarationName DN = DSME->getMemberNameInfo().getName();
       if (const IdentifierInfo *II = DN.getAsIdentifierInfo())
         mangleIdent(II);
@@ -1285,12 +1387,13 @@ public:
         mangleOperatorName(DN.getCXXOverloadedOperator());
       else
         Out << '0';
+      Out << ')';
       return;
     }
     if (const auto *DSDRE = dyn_cast<DependentScopeDeclRefExpr>(E)) {
-      Out << "dref$";
-      if (mangleNestedNameSpecifier(DSDRE->getQualifier()))
-        Out << '$';
+      Out << "@e(dref,";
+      mangleNestedNameSpecifierType(DSDRE->getQualifier());
+      Out << ',';
       DeclarationName DN = DSDRE->getDeclName();
       if (const IdentifierInfo *II = DN.getAsIdentifierInfo())
         mangleIdent(II);
@@ -1298,11 +1401,11 @@ public:
         mangleOperatorName(DN.getCXXOverloadedOperator());
       else
         Out << '0';
-      Out << "$end";
+      Out << ')';
       return;
     }
     if (const auto *ULE = dyn_cast<UnresolvedLookupExpr>(E)) {
-      Out << "ulookup$";
+      Out << "@e(ulookup,";
       DeclarationName DN = ULE->getName();
       if (const IdentifierInfo *II = DN.getAsIdentifierInfo())
         mangleIdent(II);
@@ -1310,101 +1413,180 @@ public:
         mangleOperatorName(DN.getCXXOverloadedOperator());
       else
         Out << '0';
+      Out << ')';
       return;
     }
     if (const auto *PEE = dyn_cast<PackExpansionExpr>(E)) {
-      Out << "pexp$";
+      Out << "@e(pexp,";
       mangleExpr(PEE->getPattern());
+      Out << ')';
       return;
     }
     if (const auto *FE = dyn_cast<CXXFoldExpr>(E)) {
-      Out << "fold$" << static_cast<unsigned>(FE->getOperator()) << '$';
+      Out << "@e(fold," << static_cast<unsigned>(FE->getOperator()) << ',';
       if (FE->getLHS())
         mangleExpr(FE->getLHS());
       else
-        Out << "e_null";
-      Out << '$';
+        Out << "null";
+      Out << ',';
       if (FE->getRHS())
         mangleExpr(FE->getRHS());
       else
-        Out << "e_null";
-      Out << "$end";
+        Out << "null";
+      Out << ')';
       return;
     }
     if (const auto *TE = dyn_cast<CXXTypeidExpr>(E)) {
-      Out << "typeid$";
+      Out << "@e(typeid,";
       if (TE->isTypeOperand()) {
-        Out << "ty$";
+        Out << "ty,";
         mangleType(TE->getTypeOperand(getASTContext()));
       } else {
-        Out << "ex$";
+        Out << "ex,";
         mangleExpr(TE->getExprOperand());
       }
+      Out << ')';
       return;
     }
     if (const auto *ILE = dyn_cast<InitListExpr>(E)) {
-      Out << "initlist";
+      Out << "@e(init";
       for (const Expr *Init : ILE->inits()) {
-        Out << '$';
+        Out << ',';
         mangleExpr(Init);
       }
-      Out << "$end";
+      Out << ')';
       return;
     }
     if (const auto *CCE = dyn_cast<CXXConstructExpr>(E)) {
-      Out << "ctor_ex$";
+      Out << "@e(ctor,";
       mangleType(CCE->getType());
       for (const Expr *Arg : CCE->arguments()) {
-        Out << '$';
+        Out << ',';
         mangleExpr(Arg);
       }
-      Out << "$end";
+      Out << ')';
       return;
     }
     if (const auto *UCE = dyn_cast<CXXUnresolvedConstructExpr>(E)) {
-      Out << "ctor_ex$";
+      Out << "@e(ctor,";
       mangleType(UCE->getTypeAsWritten());
       for (const Expr *Arg : UCE->arguments()) {
-        Out << '$';
+        Out << ',';
         mangleExpr(Arg);
       }
-      Out << "$end";
+      Out << ')';
       return;
     }
 
-    // Generic fallback for any other expression node.
-    Out << "expr_k$" << static_cast<unsigned>(E->getStmtClass()) << '$';
+    Out << "@e(k," << static_cast<unsigned>(E->getStmtClass()) << ',';
     if (!E->getType().isNull())
       mangleType(E->getType());
     else
       Out << "void";
+    Out << ')';
   }
 
-  //===--------------------------------------------------------------------===//
-  // Type mangling (docs/nocturne-cxx-abi.md §5.2)
-  //===--------------------------------------------------------------------===//
-
-  void mangleQualifiers(Qualifiers Quals) {
-    if (Quals.hasConst())
-      Out << "const$";
-    if (Quals.hasVolatile())
-      Out << "vol$";
-    if (Quals.hasRestrict())
-      Out << "restr$";
-    LangAS AS = Quals.getAddressSpace();
-    if (AS != LangAS::Default) {
-      if (isTargetAddressSpace(AS))
-        Out << "as$" << toTargetAddressSpace(AS) << '$';
+  void mangleTemplateArg(const TemplateArgument &Arg) {
+    switch (Arg.getKind()) {
+    case TemplateArgument::Null:
+      Out << "@val(void,null)";
+      return;
+    case TemplateArgument::Type:
+      mangleType(Arg.getAsType());
+      return;
+    case TemplateArgument::Integral:
+      Out << "@val(";
+      mangleType(Arg.getIntegralType());
+      Out << ',';
+      mangleAPSInt(Arg.getAsIntegral());
+      Out << ')';
+      return;
+    case TemplateArgument::NullPtr:
+      Out << "@val(";
+      mangleType(Arg.getNullPtrType());
+      Out << ",null)";
+      return;
+    case TemplateArgument::Declaration: {
+      const ValueDecl *D = Arg.getAsDecl();
+      Out << "@val(";
+      mangleType(Arg.getParamTypeForDecl());
+      Out << ",&";
+      if (const auto *FD = dyn_cast<FunctionDecl>(D))
+        mangleEncoding(GlobalDecl(FD));
       else
-        Out << "las$" << static_cast<unsigned>(AS) << '$';
+        mangleDeclPath(D);
+      Out << ')';
+      return;
+    }
+    case TemplateArgument::StructuralValue:
+      Out << "@val(";
+      mangleType(Arg.getStructuralValueType());
+      Out << ',';
+      mangleAPValue(Arg.getAsStructuralValue(), Arg.getStructuralValueType());
+      Out << ')';
+      return;
+    case TemplateArgument::Template:
+      Out << "@tmpl(";
+      mangleTemplateName(Arg.getAsTemplate());
+      Out << ')';
+      return;
+    case TemplateArgument::TemplateExpansion:
+      Out << "@pack(@tmpl(";
+      mangleTemplateName(Arg.getAsTemplateOrTemplatePattern());
+      Out << "))";
+      return;
+    case TemplateArgument::Expression: {
+      const Expr *E = Arg.getAsExpr();
+      Out << "@val(";
+      if (E && !E->getType().isNull())
+        mangleType(E->getType());
+      else
+        Out << "auto_t";
+      Out << ',';
+      mangleExpr(E);
+      Out << ')';
+      return;
+    }
+    case TemplateArgument::Pack:
+      Out << "@pack(";
+      {
+        bool First = true;
+        for (const TemplateArgument &Elem : Arg.pack_elements()) {
+          if (!First)
+            Out << ',';
+          First = false;
+          mangleTemplateArg(Elem);
+        }
+      }
+      Out << ')';
+      return;
     }
   }
+
+  void mangleTemplateArgs(ArrayRef<TemplateArgument> Args) {
+    Out << '<';
+    bool First = true;
+    for (const TemplateArgument &Arg : Args) {
+      if (!First)
+        Out << ',';
+      First = false;
+      mangleTemplateArg(Arg);
+    }
+    Out << '>';
+  }
+
+  //===--------------------------------------------------------------------===//
+  // Type mangling with bottom-up `#<k>` back-references (§5.2, §5.3)
+  //===--------------------------------------------------------------------===//
 
   void mangleBuiltinType(const BuiltinType *T) {
     if (NormalizeIntegers && T->isInteger() &&
         T->getKind() != BuiltinType::Bool) {
       uint64_t Bits = getASTContext().getTypeSize(T);
-      Out << (T->isSignedInteger() ? 'i' : 'u') << Bits;
+      if (T->isSignedInteger() && Bits == 8)
+        Out << "s8";
+      else
+        Out << (T->isSignedInteger() ? 'i' : 'u') << Bits;
       return;
     }
 
@@ -1417,6 +1599,8 @@ public:
     case BuiltinType::UChar:     Out << "u8";     return;
     case BuiltinType::Short:     Out << "i16";    return;
     case BuiltinType::UShort:    Out << "u16";    return;
+    case BuiltinType::Int32:     Out << "i32";    return;
+    case BuiltinType::UInt32:    Out << "u32";    return;
     case BuiltinType::Int:
       Out << (getASTContext().getTargetInfo().getIntWidth() == 32 ? "i32"
                                                                   : "i64");
@@ -1447,9 +1631,50 @@ public:
     case BuiltinType::NullPtr:   Out << "null_t"; return;
     case BuiltinType::Dependent: Out << "dep_t";  return;
     default:
-      Out << "builtin$" << static_cast<unsigned>(T->getKind());
+      Out << "void";
       return;
     }
+  }
+
+  /// Strips transparent sugar / deduced wrappers before checking or registering
+  /// type substitutions so we never register a wrapper that emits no syntax.
+  QualType unwrapTransparentType(QualType T) const {
+    if (T.isNull())
+      return T;
+    ASTContext &Ctx = getASTContext();
+    while (true) {
+      T = Ctx.getCanonicalType(T);
+      SplitQualType Split = T.split();
+      const Type *Ty = Split.Ty;
+
+      if (const auto *AT = dyn_cast<AutoType>(Ty)) {
+        if (AT->isDeduced() && !AT->getDeducedType().isNull()) {
+          T = Ctx.getQualifiedType(AT->getDeducedType(), Split.Quals);
+          continue;
+        }
+      } else if (const auto *DTST =
+                     dyn_cast<DeducedTemplateSpecializationType>(Ty)) {
+        if (DTST->isDeduced() && !DTST->getDeducedType().isNull()) {
+          T = Ctx.getQualifiedType(DTST->getDeducedType(), Split.Quals);
+          continue;
+        }
+      } else if (const auto *DT = dyn_cast<DecltypeType>(Ty)) {
+        if (!DT->isDependentType() && !DT->getUnderlyingType().isNull()) {
+          T = Ctx.getQualifiedType(DT->getUnderlyingType(), Split.Quals);
+          continue;
+        }
+      } else if (const auto *TOT = dyn_cast<TypeOfType>(Ty)) {
+        T = Ctx.getQualifiedType(TOT->getUnmodifiedType(), Split.Quals);
+        continue;
+      } else if (const auto *PIT = dyn_cast<PackIndexingType>(Ty)) {
+        if (PIT->hasSelectedType()) {
+          T = Ctx.getQualifiedType(PIT->getSelectedType(), Split.Quals);
+          continue;
+        }
+      }
+      break;
+    }
+    return T;
   }
 
   void mangleType(QualType T) {
@@ -1458,369 +1683,471 @@ public:
       return;
     }
 
-    QualType Canon = getASTContext().getCanonicalType(T);
+    QualType Canon = unwrapTransparentType(T);
     SplitQualType Split = Canon.split();
-    mangleQualifiers(Split.Quals);
-
+    Qualifiers Q = Split.Quals;
     const Type *Ty = Split.Ty;
+
+    // 1. Check CVR / address-space qualifiers one layer at a time in canonical
+    //    order (`c:` outermost, then `v:`, then `r:`, then `@as`).
+    if (Q.hasConst() || Q.hasVolatile() || Q.hasRestrict() ||
+        Q.getAddressSpace() != LangAS::Default) {
+      if (std::optional<unsigned> Id = findTypeSubst(Canon)) {
+        emitBackref(*Id);
+        return;
+      }
+
+      ASTContext &Ctx = getASTContext();
+      if (Q.hasConst()) {
+        Q.removeConst();
+        Out << "c:";
+        mangleType(Ctx.getQualifiedType(Ty, Q));
+        registerTypeSubst(Canon);
+        return;
+      }
+      if (Q.hasVolatile()) {
+        Q.removeVolatile();
+        Out << "v:";
+        mangleType(Ctx.getQualifiedType(Ty, Q));
+        registerTypeSubst(Canon);
+        return;
+      }
+      if (Q.hasRestrict()) {
+        Q.removeRestrict();
+        Out << "r:";
+        mangleType(Ctx.getQualifiedType(Ty, Q));
+        registerTypeSubst(Canon);
+        return;
+      }
+      LangAS AS = Q.getAddressSpace();
+      Q.removeAddressSpace();
+      Out << "@as(";
+      if (isTargetAddressSpace(AS))
+        Out << toTargetAddressSpace(AS);
+      else
+        Out << static_cast<unsigned>(AS);
+      Out << ',';
+      mangleType(Ctx.getQualifiedType(Ty, Q));
+      Out << ')';
+      registerTypeSubst(Canon);
+      return;
+    }
+
+    // 2. Builtin / primitive types are never registered (§5.3).
+    if (const auto *BT = dyn_cast<BuiltinType>(Ty)) {
+      mangleBuiltinType(BT);
+      return;
+    }
+
+    if (const auto *AT = dyn_cast<AutoType>(Ty)) {
+      if (!AT->isConstrained()) {
+        Out << (AT->isDecltypeAuto() ? "dauto_t" : "auto_t");
+        return;
+      }
+    }
+
+    // 3. Record / Enum types share the DeclSubsts table with scope prefixes so
+    //    `std::vector<int>::swap(std::vector<int>&)` compresses to `&#2`.
+    if (const auto *TT = dyn_cast<TagType>(Ty)) {
+      const TagDecl *TD = TT->getDecl();
+      if (std::optional<unsigned> Id = findDeclSubst(TD)) {
+        emitBackref(*Id);
+        return;
+      }
+      Out << "t(";
+      mangleTypePath(TD);
+      Out << ')';
+      return;
+    }
+
+    // 4. All other non-builtin compound types: check TypeSubsts before
+    //    emitting, and register bottom-up upon completion.
+    if (std::optional<unsigned> Id = findTypeSubst(Canon)) {
+      emitBackref(*Id);
+      return;
+    }
+
     switch (Ty->getTypeClass()) {
-    case Type::Builtin:
-      mangleBuiltinType(cast<BuiltinType>(Ty));
+    case Type::Pointer:
+      Out << '*';
+      mangleType(cast<PointerType>(Ty)->getPointeeType());
+      registerTypeSubst(Canon);
       return;
 
-    case Type::Pointer:
-      Out << "ptr$";
-      mangleType(cast<PointerType>(Ty)->getPointeeType());
+    case Type::ObjCObjectPointer:
+      Out << '*';
+      mangleType(cast<ObjCObjectPointerType>(Ty)->getPointeeType());
+      registerTypeSubst(Canon);
       return;
 
     case Type::LValueReference:
-      Out << "ref$";
+      Out << '&';
       mangleType(cast<LValueReferenceType>(Ty)->getPointeeType());
+      registerTypeSubst(Canon);
       return;
 
     case Type::RValueReference:
-      Out << "rref$";
+      Out << "&&";
       mangleType(cast<RValueReferenceType>(Ty)->getPointeeType());
+      registerTypeSubst(Canon);
       return;
-
-    case Type::MemberPointer: {
-      const auto *MPT = cast<MemberPointerType>(Ty);
-      Out << "mptr$";
-      NestedNameSpecifier Qual = MPT->getQualifier();
-      if (Qual && Qual.getKind() == NestedNameSpecifier::Kind::Type) {
-        mangleType(QualType(Qual.getAsType(), 0));
-      } else if (const CXXRecordDecl *RD = MPT->getMostRecentCXXRecordDecl()) {
-        Out << "type$";
-        mangleTypePath(RD);
-        Out << "$end";
-      } else {
-        Out << "void";
-      }
-      Out << '$';
-      mangleType(MPT->getPointeeType());
-      return;
-    }
 
     case Type::ConstantArray:
     case Type::ArrayParameter: {
       const auto *CAT = cast<ConstantArrayType>(Ty);
-      Out << "arr$";
+      Out << '[';
       mangleAPIntUnsigned(CAT->getSize());
-      Out << '$';
+      Out << ']';
       mangleType(CAT->getElementType());
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::IncompleteArray:
-      Out << "arr$u$";
+      Out << "[]";
       mangleType(cast<IncompleteArrayType>(Ty)->getElementType());
+      registerTypeSubst(Canon);
       return;
 
     case Type::VariableArray:
-      Out << "arr$v$";
+      Out << "[?]";
       mangleType(cast<VariableArrayType>(Ty)->getElementType());
+      registerTypeSubst(Canon);
       return;
 
     case Type::DependentSizedArray: {
       const auto *DSAT = cast<DependentSizedArrayType>(Ty);
-      Out << "arr$d$";
+      Out << "[?";
       mangleExpr(DSAT->getSizeExpr());
-      Out << '$';
+      Out << ']';
       mangleType(DSAT->getElementType());
+      registerTypeSubst(Canon);
+      return;
+    }
+
+    case Type::MemberPointer: {
+      const auto *MPT = cast<MemberPointerType>(Ty);
+      Out << "m(";
+      NestedNameSpecifier Qual = MPT->getQualifier();
+      if (Qual && Qual.getKind() == NestedNameSpecifier::Kind::Type) {
+        mangleType(QualType(Qual.getAsType(), 0));
+      } else if (const CXXRecordDecl *RD = MPT->getMostRecentCXXRecordDecl()) {
+        mangleType(getASTContext().getCanonicalTagType(RD));
+      } else {
+        Out << "void";
+      }
+      Out << ',';
+      mangleType(MPT->getPointeeType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::FunctionProto: {
-      // fn$<Ret>$args$<P...>$end (§5.2)
       const auto *FPT = cast<FunctionProtoType>(Ty);
-      Out << "fn$";
+      Out << "f(";
+      mangleParamList(FPT);
+      Out << ')';
+      mangleMethodQuals(FPT, /*IsExplicitObjectMethod=*/false);
+      Out << "->";
       mangleType(FPT->getReturnType());
-      Out << "$args$";
-      mangleSignatureBody(FPT);
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::FunctionNoProto: {
       const auto *FNPT = cast<FunctionNoProtoType>(Ty);
-      Out << "fn$";
+      Out << "f()->";
       mangleType(FNPT->getReturnType());
-      Out << "$args$end";
-      return;
-    }
-
-    case Type::Record:
-    case Type::Enum: {
-      // type$<path>$end (§5.2)
-      const auto *TT = cast<TagType>(Ty);
-      Out << "type$";
-      mangleTypePath(TT->getDecl());
-      Out << "$end";
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::InjectedClassName: {
       const auto *ICNT = cast<InjectedClassNameType>(Ty);
-      Out << "type$";
-      mangleTypePath(ICNT->getDecl());
+      const CXXRecordDecl *RD = ICNT->getDecl();
       ArrayRef<TemplateArgument> Args = ICNT->getTemplateArgs(getASTContext());
-      if (!Args.empty())
+      Out << "t(";
+      mangleTypePath(RD);
+      if (!Args.empty()) {
         mangleTemplateArgs(Args);
-      Out << "$end";
+        // Demangler registers the template-arg specialization at closing `>`.
+        registerTypeSubst(Canon);
+      } else {
+        // Already registered as RD by mangleTypePath; map Canon to RD's ID.
+        if (std::optional<unsigned> RDId = findDeclSubst(RD))
+          TypeSubsts.try_emplace(Canon.getAsOpaquePtr(), *RDId);
+      }
+      Out << ')';
       return;
     }
 
     case Type::TemplateSpecialization: {
       const auto *TST = cast<TemplateSpecializationType>(Ty);
-      Out << "tpltype$";
+      Out << "@tpltype(";
       mangleTemplateName(TST->getTemplateName());
       mangleTemplateArgs(TST->template_arguments());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DependentName: {
       const auto *DNT = cast<DependentNameType>(Ty);
-      Out << "depname$";
-      if (mangleNestedNameSpecifier(DNT->getQualifier()))
-        Out << '$';
+      Out << "@dep(";
+      mangleNestedNameSpecifierType(DNT->getQualifier());
+      Out << ',';
       mangleIdent(DNT->getIdentifier());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::TemplateTypeParm: {
       const auto *TTPT = cast<TemplateTypeParmType>(Ty);
-      Out << "tparm$" << TTPT->getDepth() << '$' << TTPT->getIndex();
+      Out << "@tp(" << TTPT->getDepth() << ',' << TTPT->getIndex() << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::Auto: {
       const auto *AT = cast<AutoType>(Ty);
-      if (AT->isDeduced() && !AT->getDeducedType().isNull()) {
-        mangleType(AT->getDeducedType());
-        return;
-      }
-      Out << (AT->isDecltypeAuto() ? "dauto_t" : "auto_t");
-      if (AT->isConstrained()) {
-        Out << "$by$";
-        if (const TemplateDecl *CD = AT->getTypeConstraintConcept())
-          mangleDeclPath(CD);
-        if (!AT->getTypeConstraintArguments().empty())
-          mangleTemplateArgs(AT->getTypeConstraintArguments());
-        Out << "$end";
-      }
+      Out << "@cauto(";
+      if (const TemplateDecl *CD = AT->getTypeConstraintConcept())
+        mangleDeclPath(CD);
+      else
+        Out << "@unnamed(0)";
+      if (!AT->getTypeConstraintArguments().empty())
+        mangleTemplateArgs(AT->getTypeConstraintArguments());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DeducedTemplateSpecialization: {
       const auto *DTST = cast<DeducedTemplateSpecializationType>(Ty);
-      if (DTST->isDeduced() && !DTST->getDeducedType().isNull()) {
-        mangleType(DTST->getDeducedType());
-        return;
-      }
-      Out << "dtpl$";
+      Out << "@dtpl(";
       mangleTemplateName(DTST->getTemplateName());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::Decltype: {
       const auto *DT = cast<DecltypeType>(Ty);
-      if (!DT->isDependentType() && !DT->getUnderlyingType().isNull()) {
-        mangleType(DT->getUnderlyingType());
-        return;
-      }
-      Out << "decltype$";
+      Out << "@decltype(";
       mangleExpr(DT->getUnderlyingExpr());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::TypeOfExpr: {
       const auto *TOE = cast<TypeOfExprType>(Ty);
-      Out << "decltype$";
+      Out << "@decltype(";
       mangleExpr(TOE->getUnderlyingExpr());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
-    case Type::TypeOf:
-      mangleType(cast<TypeOfType>(Ty)->getUnmodifiedType());
-      return;
-
     case Type::PackExpansion:
-      Out << "packexp$";
+      Out << "@pexp(";
       mangleType(cast<PackExpansionType>(Ty)->getPattern());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
 
     case Type::PackIndexing: {
       const auto *PIT = cast<PackIndexingType>(Ty);
-      if (PIT->hasSelectedType()) {
-        mangleType(PIT->getSelectedType());
-        return;
-      }
-      Out << "packidx$";
+      Out << "@pidx(";
       mangleType(PIT->getPattern());
-      Out << '$';
+      Out << ',';
       mangleExpr(PIT->getIndexExpr());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::SubstTemplateTypeParmPack: {
       const auto *SP = cast<SubstTemplateTypeParmPackType>(Ty);
-      Out << "tpack$" << SP->getIndex();
+      Out << "@tpack(" << SP->getIndex() << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::SubstBuiltinTemplatePack: {
       const auto *SP = cast<SubstBuiltinTemplatePackType>(Ty);
-      Out << "btpack$";
+      Out << "@btpack(";
       mangleTemplateArg(SP->getArgumentPack());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::Vector:
     case Type::ExtVector: {
       const auto *VT = cast<VectorType>(Ty);
-      Out << "vec$" << VT->getNumElements() << '$';
+      Out << "@vec(" << VT->getNumElements() << ',';
       mangleType(VT->getElementType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DependentVector: {
       const auto *DVT = cast<DependentVectorType>(Ty);
-      Out << "dvec$";
+      Out << "@dvec(";
       mangleExpr(DVT->getSizeExpr());
-      Out << '$';
+      Out << ',';
       mangleType(DVT->getElementType());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DependentSizedExtVector: {
       const auto *DSEVT = cast<DependentSizedExtVectorType>(Ty);
-      Out << "devec$";
+      Out << "@dvec(";
       mangleExpr(DSEVT->getSizeExpr());
-      Out << '$';
+      Out << ',';
       mangleType(DSEVT->getElementType());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::BitInt: {
       const auto *BIT = cast<BitIntType>(Ty);
-      if (NormalizeIntegers) {
-        Out << (BIT->isUnsigned() ? 'u' : 'i') << BIT->getNumBits();
-      } else {
-        Out << (BIT->isUnsigned() ? "bu$" : "bi$") << BIT->getNumBits();
-      }
+      Out << (BIT->isUnsigned() ? "@bu(" : "@bi(") << BIT->getNumBits() << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DependentBitInt: {
       const auto *DBIT = cast<DependentBitIntType>(Ty);
-      Out << (DBIT->isUnsigned() ? "dbu$" : "dbi$");
+      Out << (DBIT->isUnsigned() ? "@dbu(" : "@dbi(");
       mangleExpr(DBIT->getNumBitsExpr());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::Complex:
-      Out << "cplx$";
+      Out << "@cplx(";
       mangleType(cast<ComplexType>(Ty)->getElementType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
 
     case Type::Atomic:
-      Out << "atom$";
+      Out << "@atom(";
       mangleType(cast<AtomicType>(Ty)->getValueType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
 
     case Type::BlockPointer:
-      Out << "blk$";
+      Out << "@blk(";
       mangleType(cast<BlockPointerType>(Ty)->getPointeeType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
 
     case Type::ConstantMatrix: {
       const auto *CMT = cast<ConstantMatrixType>(Ty);
-      Out << "mat$" << CMT->getNumRows() << '$' << CMT->getNumColumns() << '$';
+      Out << "@mat(" << CMT->getNumRows() << ',' << CMT->getNumColumns() << ',';
       mangleType(CMT->getElementType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DependentSizedMatrix: {
       const auto *DSMT = cast<DependentSizedMatrixType>(Ty);
-      Out << "dmat$";
+      Out << "@dmat(";
       mangleExpr(DSMT->getRowExpr());
-      Out << '$';
+      Out << ',';
       mangleExpr(DSMT->getColumnExpr());
-      Out << '$';
+      Out << ',';
       mangleType(DSMT->getElementType());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::DependentAddressSpace: {
       const auto *DAST = cast<DependentAddressSpaceType>(Ty);
-      Out << "das$";
+      Out << "@das(";
       mangleExpr(DAST->getAddrSpaceExpr());
-      Out << '$';
+      Out << ',';
       mangleType(DAST->getPointeeType());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::UnaryTransform: {
       const auto *UTT = cast<UnaryTransformType>(Ty);
-      Out << "utx$" << static_cast<unsigned>(UTT->getUTTKind()) << '$';
+      Out << "@utx(" << static_cast<unsigned>(UTT->getUTTKind()) << ',';
       mangleType(UTT->getBaseType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::UnresolvedUsing: {
       const auto *UUT = cast<UnresolvedUsingType>(Ty);
-      Out << "using$";
+      Out << "@using(";
       mangleDeclPath(UUT->getDecl());
-      Out << "$end";
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::Pipe: {
       const auto *PT = cast<PipeType>(Ty);
-      Out << (PT->isReadOnly() ? "pipe_r$" : "pipe_w$");
+      Out << (PT->isReadOnly() ? "@pipe(r," : "@pipe(w,");
       mangleType(PT->getElementType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::OverflowBehavior: {
       const auto *OBT = cast<OverflowBehaviorType>(Ty);
-      Out << (OBT->isWrapKind() ? "ovf_w$" : "ovf_t$");
+      Out << (OBT->isWrapKind() ? "@ovf(w," : "@ovf(t,");
       mangleType(OBT->getUnderlyingType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
     }
 
     case Type::ObjCInterface:
-      Out << "objc$";
+      Out << "@objc(";
       mangleIdent(cast<ObjCInterfaceType>(Ty)->getDecl()->getName());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
 
     case Type::ObjCObject:
-      Out << "objc_obj$";
+      Out << "@objcobj(";
       mangleType(cast<ObjCObjectType>(Ty)->getBaseType());
-      return;
-
-    case Type::ObjCObjectPointer:
-      Out << "ptr$";
-      mangleType(cast<ObjCObjectPointerType>(Ty)->getPointeeType());
+      Out << ')';
+      registerTypeSubst(Canon);
       return;
 
     case Type::HLSLAttributedResource:
     case Type::HLSLInlineSpirv:
-      Out << "hlsl$" << static_cast<unsigned>(Ty->getTypeClass());
+      Out << "@raw(" << static_cast<unsigned>(Ty->getTypeClass()) << ')';
+      registerTypeSubst(Canon);
       return;
 
-    // NeverCanonical sugar types are already stripped by getCanonicalType().
+    // Builtin / Record / Enum / sugar handled above.
+    case Type::Builtin:
+    case Type::Record:
+    case Type::Enum:
+    case Type::TypeOf:
     case Type::Typedef:
     case Type::Using:
     case Type::Paren:
@@ -1840,24 +2167,27 @@ public:
   }
 
   //===--------------------------------------------------------------------===//
-  // Thunk adjustment helpers (uses Thunk.h Nocturne fields exclusively)
+  // Thunk adjustments (§5.1: `adj := sint [ "@v" sint ]`)
   //===--------------------------------------------------------------------===//
 
   void mangleThisAdjustment(const ThisAdjustment &Adj) {
-    Out << "nv$";
     mangleSignedInt(Adj.NonVirtual);
-    uint64_t VCallIdx1 = Adj.Virtual.Nocturne.VCallIndex;
-    if (VCallIdx1 != 0)
-      Out << "$vc$" << (VCallIdx1 - 1);
+    if (Adj.Virtual.Nocturne.VCallOffset != 0) {
+      Out << "@v";
+      mangleSignedInt(Adj.Virtual.Nocturne.VCallOffset);
+    }
   }
 
   void mangleReturnAdjustment(const ReturnAdjustment &Adj) {
-    Out << "nv$";
     mangleSignedInt(Adj.NonVirtual);
-    uint64_t VBaseIdx1 = Adj.Virtual.Nocturne.VBaseIndex;
-    if (VBaseIdx1 != 0)
-      Out << "$vb$" << (VBaseIdx1 - 1);
+    if (Adj.Virtual.Nocturne.VBaseOffset != 0) {
+      Out << "@v";
+      mangleSignedInt(Adj.Virtual.Nocturne.VBaseOffset);
+    }
   }
+
+  void mangleSignedIntPublic(int64_t V) { mangleSignedInt(V); }
+  void mangleTypePublic(QualType T) { mangleType(T); }
 };
 
 } // end anonymous namespace
@@ -1928,7 +2258,7 @@ void NocturneMangleContextImpl::mangleCXXName(GlobalDecl GD, raw_ostream &Out) {
   }
 
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$";
+  Out << "N!";
   Mangler.mangleEncoding(GD);
 }
 
@@ -1936,15 +2266,15 @@ void NocturneMangleContextImpl::mangleThunk(const CXXMethodDecl *MD,
                                             const ThunkInfo &Thunk,
                                             bool ElideOverrideInfo,
                                             raw_ostream &Out) {
-  // N$thunk$<this-adj>[$ret$<ret-adj>]$to$<target> (§5.1)
+  // N!thunk:<this-adj>[->ret-adj]:<entity> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$thunk$";
+  Out << "N!thunk:";
   Mangler.mangleThisAdjustment(Thunk.This);
   if (!Thunk.Return.isEmpty()) {
-    Out << "$ret$";
+    Out << "->";
     Mangler.mangleReturnAdjustment(Thunk.Return);
   }
-  Out << "$to$";
+  Out << ':';
   Mangler.mangleEncoding(GlobalDecl(MD));
 }
 
@@ -1953,31 +2283,31 @@ void NocturneMangleContextImpl::mangleCXXDtorThunk(const CXXDestructorDecl *DD,
                                                    const ThunkInfo &Thunk,
                                                    bool ElideOverrideInfo,
                                                    raw_ostream &Out) {
-  // N$thunk$<this-adj>[$ret$<ret-adj>]$to$<target> (§5.1)
+  // N!thunk:<this-adj>[->ret-adj]:<entity> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$thunk$";
+  Out << "N!thunk:";
   Mangler.mangleThisAdjustment(Thunk.This);
   if (!Thunk.Return.isEmpty()) {
-    Out << "$ret$";
+    Out << "->";
     Mangler.mangleReturnAdjustment(Thunk.Return);
   }
-  Out << "$to$";
+  Out << ':';
   Mangler.mangleEncoding(GlobalDecl(DD, Dtor_Unified));
 }
 
 void NocturneMangleContextImpl::mangleReferenceTemporary(
     const VarDecl *D, unsigned ManglingNumber, raw_ostream &Out) {
-  // N$tmp$<index>$<path> (§5.1)
+  // N!tmp:<uint>:<decl_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$tmp$" << ManglingNumber << '$';
+  Out << "N!tmp:" << ManglingNumber << ':';
   Mangler.mangleDeclPath(D);
 }
 
 void NocturneMangleContextImpl::mangleCXXVTable(const CXXRecordDecl *RD,
                                                 raw_ostream &Out) {
-  // N$vt$<type-path> (§5.1)
+  // N!vt:<type_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$vt$";
+  Out << "N!vt:";
   Mangler.mangleTypePath(RD);
 }
 
@@ -1985,13 +2315,13 @@ void NocturneMangleContextImpl::mangleCXXCtorVTable(const CXXRecordDecl *RD,
                                                     int64_t Offset,
                                                     const CXXRecordDecl *Type,
                                                     raw_ostream &Out) {
-  // N$vc$<derived-path>$at$<offset>$for$<base-path> (§5.1)
+  // N!vc:<derived>@<offset>:<base> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$vc$";
+  Out << "N!vc:";
   Mangler.mangleTypePath(RD);
-  Out << "$at$";
-  Mangler.mangleSignedInt(Offset);
-  Out << "$for$";
+  Out << '@';
+  Mangler.mangleSignedIntPublic(Offset);
+  Out << ':';
   Mangler.mangleTypePath(Type);
 }
 
@@ -2000,64 +2330,42 @@ void NocturneMangleContextImpl::mangleCXXVTT(const CXXRecordDecl *RD,
   mangleCXXSubVTableArray(RD, Out);
 }
 
-void NocturneMangleContextImpl::mangleCXXVBaseTable(const CXXRecordDecl *RD,
-                                                    uint64_t SubIndex,
-                                                    raw_ostream &Out) {
-  // N$vb$<type-path>[$sub$<sub-index>] (§5.1)
-  NocturneNameMangler Mangler(*this, Out);
-  Out << "N$vb$";
-  Mangler.mangleTypePath(RD);
-  if (SubIndex != 0)
-    Out << "$sub$" << SubIndex;
-}
-
-void NocturneMangleContextImpl::mangleCXXVCallTable(const CXXRecordDecl *RD,
-                                                    uint64_t SubIndex,
-                                                    raw_ostream &Out) {
-  // N$vcall$<type-path>[$sub$<sub-index>] (§5.1)
-  NocturneNameMangler Mangler(*this, Out);
-  Out << "N$vcall$";
-  Mangler.mangleTypePath(RD);
-  if (SubIndex != 0)
-    Out << "$sub$" << SubIndex;
-}
-
 void NocturneMangleContextImpl::mangleCXXSubVTableArray(const CXXRecordDecl *RD,
                                                         raw_ostream &Out) {
-  // N$subvt$<type-path> (§5.1)
+  // N!subvt:<type_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$subvt$";
+  Out << "N!subvt:";
   Mangler.mangleTypePath(RD);
 }
 
 void NocturneMangleContextImpl::mangleCXXRTTI(QualType T, raw_ostream &Out) {
-  // N$ti$<type> (§5.1)
+  // N!ti:<type> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$ti$";
-  Mangler.mangleType(T);
+  Out << "N!ti:";
+  Mangler.mangleTypePublic(T);
 }
 
 void NocturneMangleContextImpl::mangleCXXRTTIBaseArray(const CXXRecordDecl *RD,
                                                        raw_ostream &Out) {
-  // N$tb$<type-path> (§5.1)
+  // N!tb:<type_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$tb$";
+  Out << "N!tb:";
   Mangler.mangleTypePath(RD);
 }
 
 void NocturneMangleContextImpl::mangleCXXRTTIName(QualType T, raw_ostream &Out,
                                                   bool NormalizeIntegers) {
-  // N$ts$<type> (§5.1)
+  // N!ts:<type> (§5.1)
   NocturneNameMangler Mangler(*this, Out, NormalizeIntegers);
-  Out << "N$ts$";
-  Mangler.mangleType(T);
+  Out << "N!ts:";
+  Mangler.mangleTypePublic(T);
 }
 
 void NocturneMangleContextImpl::mangleCanonicalTypeName(
     QualType T, raw_ostream &Out, bool NormalizeIntegers) {
-  // Raw canonical <type> string without N$ts$ prefix.
+  // Raw canonical `<type>` string without `N!ts:` prefix.
   NocturneNameMangler Mangler(*this, Out, NormalizeIntegers);
-  Mangler.mangleType(T);
+  Mangler.mangleTypePublic(T);
 }
 
 void NocturneMangleContextImpl::mangleStringLiteral(const StringLiteral *,
@@ -2067,55 +2375,55 @@ void NocturneMangleContextImpl::mangleStringLiteral(const StringLiteral *,
 
 void NocturneMangleContextImpl::mangleStaticGuardVariable(const VarDecl *D,
                                                           raw_ostream &Out) {
-  // N$gate$<path> (§5.1)
+  // N!gate:<decl_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$gate$";
+  Out << "N!gate:";
   Mangler.mangleDeclPath(D);
 }
 
 void NocturneMangleContextImpl::mangleDynamicInitializer(const VarDecl *D,
                                                          raw_ostream &Out) {
-  // N$init$<path> (§5.1)
+  // N!init:<decl_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$init$";
+  Out << "N!init:";
   Mangler.mangleDeclPath(D);
 }
 
 void NocturneMangleContextImpl::mangleDynamicAtExitDestructor(
     const VarDecl *D, raw_ostream &Out) {
-  // N$fini$<path> (§5.1)
+  // N!fini:<decl_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$fini$";
+  Out << "N!fini:";
   Mangler.mangleDeclPath(D);
 }
 
 void NocturneMangleContextImpl::mangleSEHFilterExpression(
     GlobalDecl EnclosingDecl, raw_ostream &Out) {
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$seh_filter$";
+  Out << "N!seh_filter:";
   Mangler.mangleEncoding(EnclosingDecl);
 }
 
 void NocturneMangleContextImpl::mangleSEHFinallyBlock(GlobalDecl EnclosingDecl,
                                                      raw_ostream &Out) {
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$seh_finally$";
+  Out << "N!seh_finally:";
   Mangler.mangleEncoding(EnclosingDecl);
 }
 
 void NocturneMangleContextImpl::mangleThreadLocalInit(const VarDecl *D,
                                                       raw_ostream &Out) {
-  // N$tls_init$<path> (§5.1)
+  // N!tls_init:<decl_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$tls_init$";
+  Out << "N!tls_init:";
   Mangler.mangleDeclPath(D);
 }
 
 void NocturneMangleContextImpl::mangleThreadLocalWrapper(const VarDecl *D,
                                                          raw_ostream &Out) {
-  // N$tls_get$<path> (§5.1)
+  // N!tls_get:<decl_path> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$tls_get$";
+  Out << "N!tls_get:";
   Mangler.mangleDeclPath(D);
 }
 
@@ -2127,9 +2435,9 @@ void NocturneMangleContextImpl::mangleLambdaSig(const CXXRecordDecl *Lambda,
 
 void NocturneMangleContextImpl::mangleModuleInitializer(const Module *M,
                                                         raw_ostream &Out) {
-  // N$mod$<module-name> (§5.1)
+  // N!mod:<module_name> (§5.1)
   NocturneNameMangler Mangler(*this, Out);
-  Out << "N$mod$";
+  Out << "N!mod:";
   Mangler.mangleModuleName(M);
 }
 

@@ -748,6 +748,9 @@ void USRGenerator::VisitType(QualType T) {
       case BuiltinType::UShort:
         Out << 's';
         break;
+      case BuiltinType::UInt32:
+        Out << "@BT@UInt32";
+        break;
       case BuiltinType::UInt:
         Out << 'i';
         break;
@@ -773,6 +776,9 @@ void USRGenerator::VisitType(QualType T) {
         break;
       case BuiltinType::Short:
         Out << 'S';
+        break;
+      case BuiltinType::Int32:
+        Out << "@BT@Int32";
         break;
       case BuiltinType::Int:
         Out << 'I';

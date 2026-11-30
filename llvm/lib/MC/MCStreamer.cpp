@@ -1264,6 +1264,8 @@ void MCStreamer::emitNOSRepeatable(MCSymbol *Symbol) {}
 
 void MCStreamer::emitNOSKeep() {}
 
+void MCStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {}
+
 /// EmitRawText - If this file is backed by an assembly streamer, this dumps
 /// the specified string in the output .s file.  This capability is
 /// indicated by the hasRawTextSupport() predicate.

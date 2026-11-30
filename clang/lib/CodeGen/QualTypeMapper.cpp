@@ -167,6 +167,8 @@ QualTypeMapper::convertBuiltinType(const BuiltinType *BT) {
   case BuiltinType::Char32:
   case BuiltinType::Short:
   case BuiltinType::UShort:
+  case BuiltinType::Int32:
+  case BuiltinType::UInt32:
   case BuiltinType::Int:
   case BuiltinType::UInt:
   case BuiltinType::Long:

@@ -150,6 +150,8 @@ struct TransferrableTargetInfo {
     UnsignedChar,
     SignedShort,
     UnsignedShort,
+    SignedInt32,
+    UnsignedInt32,
     SignedInt,
     UnsignedInt,
     SignedLong,
@@ -394,6 +396,8 @@ public:
     switch (SizeType) {
     case UnsignedShort:
       return SignedShort;
+    case UnsignedInt32:
+      return SignedInt32;
     case UnsignedInt:
       return SignedInt;
     case UnsignedLong:
@@ -440,6 +444,8 @@ public:
       return UnsignedChar;
     case SignedShort:
       return UnsignedShort;
+    case SignedInt32:
+      return UnsignedInt32;
     case SignedInt:
       return UnsignedInt;
     case SignedLong:
@@ -470,6 +476,10 @@ public:
   /// Return the smallest integer type with at least the specified width.
   virtual IntType getLeastIntTypeByWidth(unsigned BitWidth,
                                          bool IsSigned) const;
+
+  /// Return the fastest integer type with at least the specified width.
+  virtual IntType getFastIntTypeByWidth(unsigned BitWidth,
+                                        bool IsSigned) const;
 
   /// Return floating point type with specified width. On PPC, there are
   /// three possible types for 128-bit floating point: "PPC double-double",

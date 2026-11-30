@@ -173,12 +173,14 @@ static Builtin::ID getSpecConstBuiltinId(const Type *Type) {
     return Builtin::BI__builtin_get_spirv_spec_constant_bool;
   case BuiltinType::Short:
     return Builtin::BI__builtin_get_spirv_spec_constant_short;
+  case BuiltinType::Int32:
   case BuiltinType::Int:
     return Builtin::BI__builtin_get_spirv_spec_constant_int;
   case BuiltinType::LongLong:
     return Builtin::BI__builtin_get_spirv_spec_constant_longlong;
   case BuiltinType::UShort:
     return Builtin::BI__builtin_get_spirv_spec_constant_ushort;
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
     return Builtin::BI__builtin_get_spirv_spec_constant_uint;
   case BuiltinType::ULongLong:

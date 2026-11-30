@@ -196,6 +196,42 @@ struct nos_address_map {
     uint64_t bits_bytes;    /* ceil(word_count / 8) 切り上げ */
 };
 
+/* 呼び出しの形の印（docs/nos.md §3.5、docs/nocturne-native-abi.md §0）
+ * STRINGS 内の短い byte 列。ポインター先の型は含まない。
+ * 関数: NOS_SHAPE_FN, flags(1B), ret_val, param_count(uleb128), param_val[]
+ * データ: NOS_SHAPE_DATA, bytes(uleb128), align(uleb128)
+ * shape_bytes == 0 は形の無い印（アセンブリーの宣言など）。
+ */
+enum nos_shape_kind {
+    NOS_SHAPE_FN   = 1,
+    NOS_SHAPE_DATA = 2,
+};
+
+#define NOS_SHAPE_FN_VARIADIC (1u << 0)
+
+enum nos_shape_val {
+    NOS_SHAPE_VAL_VOID         = 0x00,
+    NOS_SHAPE_VAL_BOOL         = 0x01,
+    NOS_SHAPE_VAL_S8           = 0x02,
+    NOS_SHAPE_VAL_U8           = 0x03,
+    NOS_SHAPE_VAL_S16          = 0x04,
+    NOS_SHAPE_VAL_U16          = 0x05,
+    NOS_SHAPE_VAL_S32          = 0x06,
+    NOS_SHAPE_VAL_U32          = 0x07,
+    NOS_SHAPE_VAL_I64          = 0x08,
+    NOS_SHAPE_VAL_PTR          = 0x09,
+    NOS_SHAPE_VAL_I128         = 0x0A,
+    NOS_SHAPE_VAL_F16          = 0x0B,
+    NOS_SHAPE_VAL_BF16         = 0x0C,
+    NOS_SHAPE_VAL_F32          = 0x0D,
+    NOS_SHAPE_VAL_F64          = 0x0E,
+    NOS_SHAPE_VAL_F128         = 0x0F,
+    NOS_SHAPE_VAL_VEC          = 0x10, /* + bytes(uleb128) */
+    NOS_SHAPE_VAL_AGG_VEC      = 0x11, /* + bytes(uleb128) + align(uleb128) (§0 規則 1) */
+    NOS_SHAPE_VAL_AGG_INT      = 0x12, /* + bytes(uleb128) + align(uleb128) (§0 規則 2) */
+    NOS_SHAPE_VAL_AGG_INDIRECT = 0x13, /* + bytes(uleb128) + align(uleb128) (§0 規則 3) */
+};
+
 /* インポート（docs/nos.md §3.4） */
 #define NOS_IMPORT_OPTIONAL (1ull << 0)
 
@@ -209,6 +245,8 @@ struct nos_library {
 struct nos_import {
     uint64_t name;          /* STRINGS 内オフセット */
     uint64_t name_bytes;
+    uint64_t shape;         /* STRINGS 内オフセット（呼び出しの形の印。0 = 形の無い印） */
+    uint64_t shape_bytes;
     uint64_t target_offset; /* BOUND または DATA_BOUND 内の 8 byte 語の位置 */
     uint64_t addend;        /* 符号付き 64 bit 加数（2 の補数） */
     uint64_t flags;         /* NOS_IMPORT_OPTIONAL */
@@ -216,19 +254,23 @@ struct nos_import {
 
 /* エクスポート（docs/nos.md §3.5） */
 struct nos_export {
-    uint64_t name;       /* STRINGS 内オフセット */
+    uint64_t name;        /* STRINGS 内オフセット */
     uint64_t name_bytes;
-    uint64_t offset;     /* イメージ先頭からの位置 */
+    uint64_t shape;       /* STRINGS 内オフセット（呼び出しの形の印。0 = 形の無い印） */
+    uint64_t shape_bytes;
+    uint64_t offset;      /* イメージ先頭からの位置 */
 };
 
 struct nos_export_index {
-    uint64_t hash;         /* FNV-1a 64 bit */
+    uint64_t hash;         /* 名前の FNV-1a 64 bit（索引専用） */
     uint64_t export_index; /* EXPORTS の添字 */
 };
 
 struct nos_forward {
     uint64_t name;          /* STRINGS 内オフセット */
     uint64_t name_bytes;
+    uint64_t shape;         /* STRINGS 内オフセット（呼び出しの形の印。0 = 形の無い印） */
+    uint64_t shape_bytes;
     uint64_t library;       /* 転送先ライブラリー名 */
     uint64_t library_bytes;
     uint64_t target;        /* 転送先での名前 */
@@ -338,7 +380,7 @@ struct nos_object_head {
     uint64_t chunk_bytes;      /* sizeof(struct nos_chunk) = 88 */
     uint64_t symbols;          /* struct nos_symbol[symbol_count] のファイル位置 */
     uint64_t symbol_count;
-    uint64_t symbol_bytes;     /* sizeof(struct nos_symbol) = 64 */
+    uint64_t symbol_bytes;     /* sizeof(struct nos_symbol) = 80 */
     uint64_t relocations;      /* struct nos_relocation[relocation_count] のファイル位置 */
     uint64_t relocation_count;
     uint64_t relocation_bytes; /* sizeof(struct nos_relocation) = 32 */
@@ -396,6 +438,8 @@ enum nos_scope {
 struct nos_symbol {
     uint64_t name;         /* STRINGS 内オフセット */
     uint64_t name_bytes;
+    uint64_t shape;        /* STRINGS 内オフセット（呼び出しの形の印。0 = 形の無い印） */
+    uint64_t shape_bytes;
     uint64_t scope;        /* NOS_SCOPE_LOCAL または NOS_SCOPE_IMAGE */
     uint64_t flags;        /* NOS_SYM_* */
     uint64_t chunk;        /* 定義されている塊の添字（未定義なら NOS_NO_INDEX） */
@@ -438,10 +482,10 @@ static_assert(sizeof(struct nos_region) == 24, "nos_region");
 static_assert(sizeof(struct nos_table) == 40, "nos_table");
 static_assert(sizeof(struct nos_address_map) == 32, "nos_address_map");
 static_assert(sizeof(struct nos_library) == 32, "nos_library");
-static_assert(sizeof(struct nos_import) == 40, "nos_import");
-static_assert(sizeof(struct nos_export) == 24, "nos_export");
+static_assert(sizeof(struct nos_import) == 56, "nos_import");
+static_assert(sizeof(struct nos_export) == 40, "nos_export");
 static_assert(sizeof(struct nos_export_index) == 16, "nos_export_index");
-static_assert(sizeof(struct nos_forward) == 48, "nos_forward");
+static_assert(sizeof(struct nos_forward) == 64, "nos_forward");
 static_assert(sizeof(struct nos_thread) == 40, "nos_thread");
 static_assert(sizeof(struct nos_unwind) == 80, "nos_unwind");
 static_assert(sizeof(struct nos_unwind_language) == 56, "nos_unwind_language");
@@ -454,7 +498,7 @@ static_assert(sizeof(struct nos_driver) == 24, "nos_driver");
 static_assert(sizeof(struct nos_kernel) == 48, "nos_kernel");
 static_assert(sizeof(struct nos_object_head) == 176, "nos_object_head");
 static_assert(sizeof(struct nos_chunk) == 88, "nos_chunk");
-static_assert(sizeof(struct nos_symbol) == 64, "nos_symbol");
+static_assert(sizeof(struct nos_symbol) == 80, "nos_symbol");
 static_assert(sizeof(struct nos_obj_import) == 32, "nos_obj_import");
 static_assert(sizeof(struct nos_relocation) == 32, "nos_relocation");
 #endif

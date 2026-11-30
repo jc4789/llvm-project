@@ -9,7 +9,7 @@
 
 #include "Layout.h"
 #include "lld/Common/ErrorHandler.h"
-#include "llvm/ADT/StringSet.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/Support/Endian.h"
 #include <algorithm>
 #include <cstring>
@@ -186,6 +186,7 @@ bool computeImageLayout(ImageLayout &layout) {
                sym->chunk->live && !sym->chunk->discarded) {
       ExportEntry ex;
       ex.name = sym->name;
+      ex.shape = sym->shape;
       ex.sym = sym;
       layout.exports.push_back(ex);
     }
@@ -195,29 +196,36 @@ bool computeImageLayout(ImageLayout &layout) {
   auto symNameLess = [](const Symbol *a, const Symbol *b) {
     if (a->importLib != b->importLib)
       return utf8BytesLess(a->importLib, b->importLib);
-    return utf8BytesLess(a->name, b->name);
+    if (a->name != b->name)
+      return utf8BytesLess(a->name, b->name);
+    return utf8BytesLess(a->shape, b->shape);
   };
   std::sort(layout.importSlotSymbols.begin(), layout.importSlotSymbols.end(),
             symNameLess);
   std::sort(layout.jmpStubSymbols.begin(), layout.jmpStubSymbols.end(),
             symNameLess);
 
-  // Sort EXPORTS by ascending UTF-8 byte order (docs/nos.md §3.5).
+  // Sort EXPORTS by ascending (name, shape) byte order (docs/nos.md §3.5).
   std::sort(layout.exports.begin(), layout.exports.end(),
             [](const ExportEntry &a, const ExportEntry &b) {
-              return utf8BytesLess(a.name, b.name);
+              if (a.name != b.name)
+                return utf8BytesLess(a.name, b.name);
+              return utf8BytesLess(a.shape, b.shape);
             });
-  StringSet<> exportNameSet;
+  DenseSet<std::pair<StringRef, StringRef>> exportKeySet;
   for (ExportEntry &ex : layout.exports) {
     auto [off, len] = layout.strings.add(ex.name);
     ex.nameOff = off;
     ex.nameBytes = len;
-    exportNameSet.insert(ex.name);
+    auto [sOff, sLen] = layout.strings.add(ex.shape);
+    ex.shapeOff = sOff;
+    ex.shapeBytes = sLen;
+    exportKeySet.insert({ex.name, ex.shape});
   }
 
   // 5. Parse FORWARDS, DRIVER, DRIVER_RULES, KERNEL, CONSTRUCTORS, UNWIND,
   //    ATTACHED metadata chunks.
-  StringSet<> forwardNameSet;
+  DenseSet<std::pair<StringRef, StringRef>> forwardKeySet;
   for (const InputChunk *c : layout.forwardsChunks) {
     if (c->size % sizeof(nos_forward) != 0) {
       error(c->file->path + ": FORWARDS chunk size " + Twine(c->size) +
@@ -230,6 +238,7 @@ bool computeImageLayout(ImageLayout &layout) {
       nos_forward raw = readNosStruct<nos_forward>(
           c->data.data() + i * sizeof(nos_forward));
       if (!checkRange(raw.name, raw.name_bytes, obj->strings.size()) ||
+          !checkRange(raw.shape, raw.shape_bytes, obj->strings.size()) ||
           !checkRange(raw.library, raw.library_bytes, obj->strings.size()) ||
           !checkRange(raw.target, raw.target_bytes, obj->strings.size())) {
         error(obj->path + ": FORWARDS entry[" + Twine(i) +
@@ -240,25 +249,34 @@ bool computeImageLayout(ImageLayout &layout) {
       fw.name = obj->strings.slice(
           static_cast<size_t>(raw.name),
           static_cast<size_t>(raw.name + raw.name_bytes));
+      fw.shape =
+          raw.shape_bytes
+              ? obj->strings.slice(
+                    static_cast<size_t>(raw.shape),
+                    static_cast<size_t>(raw.shape + raw.shape_bytes))
+              : StringRef();
       fw.library = obj->strings.slice(
           static_cast<size_t>(raw.library),
           static_cast<size_t>(raw.library + raw.library_bytes));
       fw.target = obj->strings.slice(
           static_cast<size_t>(raw.target),
           static_cast<size_t>(raw.target + raw.target_bytes));
-      if (exportNameSet.contains(fw.name)) {
+      if (exportKeySet.contains({fw.name, fw.shape})) {
         error("symbol '" + fw.name + "' is both exported and forwarded");
         return false;
       }
-      if (!forwardNameSet.insert(fw.name).second) {
+      if (!forwardKeySet.insert({fw.name, fw.shape}).second) {
         error("duplicate forward declaration for '" + fw.name + "'");
         return false;
       }
       auto [nOff, nLen] = layout.strings.add(fw.name);
+      auto [sOff, sLen] = layout.strings.add(fw.shape);
       auto [lOff, lLen] = layout.strings.add(fw.library);
       auto [tOff, tLen] = layout.strings.add(fw.target);
       fw.nameOff = nOff;
       fw.nameBytes = nLen;
+      fw.shapeOff = sOff;
+      fw.shapeBytes = sLen;
       fw.libOff = lOff;
       fw.libBytes = lLen;
       fw.targetOff = tOff;
@@ -268,7 +286,9 @@ bool computeImageLayout(ImageLayout &layout) {
   }
   std::sort(layout.forwards.begin(), layout.forwards.end(),
             [](const ForwardEntry &a, const ForwardEntry &b) {
-              return utf8BytesLess(a.name, b.name);
+              if (a.name != b.name)
+                return utf8BytesLess(a.name, b.name);
+              return utf8BytesLess(a.shape, b.shape);
             });
 
   if (layout.driverChunks.size() > 1) {
@@ -449,9 +469,13 @@ bool computeImageLayout(ImageLayout &layout) {
       ImportEntry ie;
       ie.library = sym->importLib;
       ie.name = sym->name;
+      ie.shape = sym->shape;
       auto [nOff, nLen] = layout.strings.add(sym->name);
+      auto [sOff, sLen] = layout.strings.add(sym->shape);
       ie.nameOff = nOff;
       ie.nameBytes = nLen;
+      ie.shapeOff = sOff;
+      ie.shapeBytes = sLen;
       ie.region = FixupRegion::Bound;
       ie.regionRelOffset = sym->importSlotOffset;
       ie.addend = 0;
@@ -561,9 +585,13 @@ bool computeImageLayout(ImageLayout &layout) {
         ImportEntry ie;
         ie.library = impSym->importLib;
         ie.name = impSym->name;
+        ie.shape = impSym->shape;
         auto [nOff, nLen] = layout.strings.add(impSym->name);
+        auto [sOff, sLen] = layout.strings.add(impSym->shape);
         ie.nameOff = nOff;
         ie.nameBytes = nLen;
+        ie.shapeOff = sOff;
+        ie.shapeBytes = sLen;
         ie.region = region;
         ie.regionRelOffset = siteRel;
         ie.addend = r.addend;
@@ -603,7 +631,9 @@ bool computeImageLayout(ImageLayout &layout) {
                        static_cast<uint8_t>(b.region);
               if (a.regionRelOffset != b.regionRelOffset)
                 return a.regionRelOffset < b.regionRelOffset;
-              return utf8BytesLess(a.name, b.name);
+              if (a.name != b.name)
+                return utf8BytesLess(a.name, b.name);
+              return utf8BytesLess(a.shape, b.shape);
             });
 
   for (size_t i = 0; i < layout.imports.size();) {

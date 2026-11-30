@@ -62,6 +62,7 @@ namespace clang {
     TST_char16, // C++11 char16_t
     TST_char32, // C++11 char32_t
     TST_int,
+    TST_int32,
     TST_int128,
     TST_bitint,  // Bit-precise integer types.
     TST_half,    // OpenCL half, ARM NEON __fp16

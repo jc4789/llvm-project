@@ -1301,6 +1301,7 @@ void ASTContext::InitBuiltinTypes(const TargetInfo &Target,
   // C99 6.2.5p4.
   InitBuiltinType(SignedCharTy,        BuiltinType::SChar);
   InitBuiltinType(ShortTy,             BuiltinType::Short);
+  InitBuiltinType(Int32Ty,             BuiltinType::Int32);
   InitBuiltinType(IntTy,               BuiltinType::Int);
   InitBuiltinType(LongTy,              BuiltinType::Long);
   InitBuiltinType(LongLongTy,          BuiltinType::LongLong);
@@ -1308,6 +1309,7 @@ void ASTContext::InitBuiltinTypes(const TargetInfo &Target,
   // C99 6.2.5p6.
   InitBuiltinType(UnsignedCharTy,      BuiltinType::UChar);
   InitBuiltinType(UnsignedShortTy,     BuiltinType::UShort);
+  InitBuiltinType(UInt32Ty,            BuiltinType::UInt32);
   InitBuiltinType(UnsignedIntTy,       BuiltinType::UInt);
   InitBuiltinType(UnsignedLongTy,      BuiltinType::ULong);
   InitBuiltinType(UnsignedLongLongTy,  BuiltinType::ULongLong);
@@ -2030,6 +2032,8 @@ bool ASTContext::isPromotableIntegerType(QualType T) const {
     case BuiltinType::UChar:
     case BuiltinType::Short:
     case BuiltinType::UShort:
+    case BuiltinType::Int32:
+    case BuiltinType::UInt32:
     case BuiltinType::WChar_S:
     case BuiltinType::WChar_U:
     case BuiltinType::Char8:
@@ -2240,6 +2244,11 @@ TypeInfo ASTContext::getTypeInfoImpl(const Type *T) const {
     case BuiltinType::Short:
       Width = Target->getShortWidth();
       Align = Target->getShortAlign();
+      break;
+    case BuiltinType::UInt32:
+    case BuiltinType::Int32:
+      Width = 32;
+      Align = 32;
       break;
     case BuiltinType::UInt:
     case BuiltinType::Int:
@@ -8283,7 +8292,7 @@ unsigned ASTContext::getIntegerRank(const Type *T) const {
   // Results in this 'losing' to any type of the same size, but winning if
   // larger.
   if (const auto *EIT = dyn_cast<BitIntType>(T))
-    return 0 + (EIT->getNumBits() << 3);
+    return 0 + (EIT->getNumBits() << 4);
 
   if (const auto *OBT = dyn_cast<OverflowBehaviorType>(T))
     return getIntegerRank(OBT->getUnderlyingType().getTypePtr());
@@ -8291,27 +8300,30 @@ unsigned ASTContext::getIntegerRank(const Type *T) const {
   switch (cast<BuiltinType>(T)->getKind()) {
   default: llvm_unreachable("getIntegerRank(): not a built-in integer");
   case BuiltinType::Bool:
-    return 1 + (getIntWidth(BoolTy) << 3);
+    return 1 + (getIntWidth(BoolTy) << 4);
   case BuiltinType::Char_S:
   case BuiltinType::Char_U:
   case BuiltinType::SChar:
   case BuiltinType::UChar:
-    return 2 + (getIntWidth(CharTy) << 3);
+    return 2 + (getIntWidth(CharTy) << 4);
   case BuiltinType::Short:
   case BuiltinType::UShort:
-    return 3 + (getIntWidth(ShortTy) << 3);
+    return 3 + (getIntWidth(ShortTy) << 4);
+  case BuiltinType::Int32:
+  case BuiltinType::UInt32:
+    return 4 + (getIntWidth(Int32Ty) << 4);
   case BuiltinType::Int:
   case BuiltinType::UInt:
-    return 4 + (getIntWidth(IntTy) << 3);
+    return 5 + (getIntWidth(IntTy) << 4);
   case BuiltinType::Long:
   case BuiltinType::ULong:
-    return 5 + (getIntWidth(LongTy) << 3);
+    return 6 + (getIntWidth(LongTy) << 4);
   case BuiltinType::LongLong:
   case BuiltinType::ULongLong:
-    return 6 + (getIntWidth(LongLongTy) << 3);
+    return 7 + (getIntWidth(LongLongTy) << 4);
   case BuiltinType::Int128:
   case BuiltinType::UInt128:
-    return 7 + (getIntWidth(Int128Ty) << 3);
+    return 8 + (getIntWidth(Int128Ty) << 4);
 
   // "The ranks of char8_t, char16_t, char32_t, and wchar_t equal the ranks of
   // their underlying types" [c++20 conv.rank]
@@ -9241,6 +9253,7 @@ static char getObjCEncodingForPrimitiveType(const ASTContext *C,
     case BuiltinType::Char16:
     case BuiltinType::UShort:     return 'S';
     case BuiltinType::Char32:
+    case BuiltinType::UInt32:
     case BuiltinType::UInt:       return 'I';
     case BuiltinType::ULong:
         return C->getTargetInfo().getLongWidth() == 32 ? 'L' : 'Q';
@@ -9251,6 +9264,7 @@ static char getObjCEncodingForPrimitiveType(const ASTContext *C,
     case BuiltinType::Short:      return 's';
     case BuiltinType::WChar_S:
     case BuiltinType::WChar_U:
+    case BuiltinType::Int32:
     case BuiltinType::Int:        return 'i';
     case BuiltinType::Long:
       return C->getTargetInfo().getLongWidth() == 32 ? 'l' : 'q';
@@ -10637,6 +10651,8 @@ CanQualType ASTContext::getFromTargetType(unsigned Type) const {
   case TargetInfo::UnsignedChar: return UnsignedCharTy;
   case TargetInfo::SignedShort: return ShortTy;
   case TargetInfo::UnsignedShort: return UnsignedShortTy;
+  case TargetInfo::SignedInt32: return Int32Ty;
+  case TargetInfo::UnsignedInt32: return UInt32Ty;
   case TargetInfo::SignedInt: return IntTy;
   case TargetInfo::UnsignedInt: return UnsignedIntTy;
   case TargetInfo::SignedLong: return LongTy;
@@ -12476,6 +12492,8 @@ QualType ASTContext::getCorrespondingUnsignedType(QualType T) const {
     return UnsignedCharTy;
   case BuiltinType::Short:
     return UnsignedShortTy;
+  case BuiltinType::Int32:
+    return UInt32Ty;
   case BuiltinType::Int:
     return UnsignedIntTy;
   case BuiltinType::Long:
@@ -12550,6 +12568,8 @@ QualType ASTContext::getCorrespondingSignedType(QualType T) const {
     return SignedCharTy;
   case BuiltinType::UShort:
     return ShortTy;
+  case BuiltinType::UInt32:
+    return Int32Ty;
   case BuiltinType::UInt:
     return IntTy;
   case BuiltinType::ULong:
@@ -12620,7 +12640,7 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
   // Modifiers.
   int HowLong = 0;
   bool Signed = false, Unsigned = false;
-  bool IsChar = false, IsShort = false;
+  bool IsChar = false, IsShort = false, IsInt32 = false;
   RequiresICE = false;
 
   // Read the prefixed modifiers first.
@@ -12679,6 +12699,8 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
       #endif
       if (Context.getTargetInfo().getLongWidth() == 32)
         ++HowLong;
+      else if (Context.getTargetInfo().getIntWidth() > 32)
+        IsInt32 = true;
       break;
     case 'W':
       // This modifier represents int64 type.
@@ -12708,6 +12730,9 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
       switch (Context.getTargetInfo().getIntTypeByWidth(32, true)) {
       default:
         llvm_unreachable("Unexpected integer type");
+      case TargetInfo::SignedInt32:
+        IsInt32 = true;
+        break;
       case TargetInfo::SignedInt:
         HowLong = 0;
         break;
@@ -12786,6 +12811,8 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
       Type = Unsigned ? Context.UnsignedCharTy : Context.SignedCharTy;
     else if (IsShort)
       Type = Unsigned ? Context.UnsignedShortTy : Context.ShortTy;
+    else if (IsInt32)
+      Type = Unsigned ? Context.UInt32Ty : Context.Int32Ty;
     else if (HowLong == 3)
       Type = Unsigned ? Context.UnsignedInt128Ty : Context.Int128Ty;
     else if (HowLong == 2)
@@ -13622,6 +13649,12 @@ QualType ASTContext::getLeastIntTypeForBitwidth(unsigned DestWidth,
                                                 unsigned Signed) const {
   return getFromTargetType(
       getTargetInfo().getLeastIntTypeByWidth(DestWidth, Signed));
+}
+
+QualType ASTContext::getFastIntTypeForBitwidth(unsigned DestWidth,
+                                               unsigned Signed) const {
+  return getFromTargetType(
+      getTargetInfo().getFastIntTypeByWidth(DestWidth, Signed));
 }
 
 /// getRealTypeForBitwidth -

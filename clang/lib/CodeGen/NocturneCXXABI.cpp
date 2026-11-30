@@ -64,11 +64,10 @@ enum NocturneDtorMode : uint64_t {
   N_CXX_DTOR_DELETE = 2,
 };
 
-// Fixed 32-byte header byte offsets in struct n_cxx_vtable (§3).
-static constexpr int64_t VTableOffsetToTopByteOffset = 0;
-static constexpr int64_t VTableTypeRelByteOffset = 8;
-static constexpr int64_t VTableVBasesRelByteOffset = 16;
-static constexpr int64_t VTableVCallsRelByteOffset = 24;
+// Fixed negative byte offsets from vptr = &methods[0]
+// (docs/nocturne-cxx-abi.md §3.2).
+static constexpr int64_t VTableOffsetToTopByteOffset = -16;
+static constexpr int64_t VTableTypeRelByteOffset = -8;
 
 // Nocturne RTTI constants (docs/nocturne-cxx-abi.md §4).
 enum NocturneTypeKind : uint64_t {
@@ -193,10 +192,61 @@ static llvm::FunctionCallee getPanicFn(CodeGenModule &CGM) {
   return CGM.CreateRuntimeFunction(FTy, "n_cxx_panic");
 }
 
+// Nocturne dynamic_cast static offset hints (docs/nocturne-cxx-abi.md §7).
+enum NocturneCastHint : int64_t {
+  N_CXX_CAST_UNKNOWN = -1,
+  N_CXX_CAST_NOT_PUBLIC_BASE = -2,
+};
+
+/// Compute known_offset hint for n_cxx_cast(obj, src, dst, known_offset):
+///   -2 (N_CXX_CAST_NOT_PUBLIC_BASE): SrcRD is not a public base of DstRD.
+///   >= 0: SrcRD is a unique public non-virtual base of DstRD at this byte offset.
+///   -1 (N_CXX_CAST_UNKNOWN): virtual base, multiple public bases, or unknown.
+static int64_t computeNocturneCastHint(ASTContext &Ctx,
+                                       const CXXRecordDecl *SrcRD,
+                                       const CXXRecordDecl *DstRD) {
+  if (!SrcRD || !DstRD || !DstRD->hasDefinition())
+    return N_CXX_CAST_UNKNOWN;
+
+  if (SrcRD->getCanonicalDecl() == DstRD->getCanonicalDecl())
+    return 0;
+
+  CXXBasePaths Paths(/*FindAmbiguities=*/true, /*RecordPaths=*/true,
+                     /*DetectVirtual=*/false);
+  if (!DstRD->isDerivedFrom(SrcRD, Paths))
+    return N_CXX_CAST_NOT_PUBLIC_BASE;
+
+  unsigned NumPublicPaths = 0;
+  CharUnits Offset = CharUnits::Zero();
+
+  for (const CXXBasePath &Path : Paths) {
+    if (Path.Access != AS_public)
+      continue;
+
+    ++NumPublicPaths;
+    if (NumPublicPaths > 1)
+      return N_CXX_CAST_UNKNOWN;
+
+    for (const CXXBasePathElement &Elem : Path) {
+      if (Elem.Base->isVirtual())
+        return N_CXX_CAST_UNKNOWN;
+      const ASTRecordLayout &Layout = Ctx.getASTRecordLayout(Elem.Class);
+      Offset +=
+          Layout.getBaseClassOffset(Elem.Base->getType()->getAsCXXRecordDecl());
+    }
+  }
+
+  if (NumPublicPaths == 0)
+    return N_CXX_CAST_NOT_PUBLIC_BASE;
+
+  return Offset.getQuantity();
+}
+
 static llvm::FunctionCallee getCastFn(CodeGenModule &CGM) {
   // void *n_cxx_cast(const void *obj, const struct n_cxx_type *src,
-  //                  const struct n_cxx_type *dst);
-  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int8PtrTy, CGM.Int8PtrTy};
+  //                  const struct n_cxx_type *dst, int64_t known_offset);
+  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int8PtrTy, CGM.Int8PtrTy,
+                        CGM.Int64Ty};
   llvm::FunctionType *FTy =
       llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
   llvm::AttrBuilder FuncAttrs(CGM.getLLVMContext());
@@ -716,7 +766,7 @@ NocturneCXXABI::buildMemberFunctionPointer(const CXXMethodDecl *MD,
 
   if (MD->isVirtual()) {
     // docs/nocturne-cxx-abi.md §2.2:
-    //   kind == 1: target is the 0-based index into n_cxx_vtable::methods[].
+    //   kind == 1: target is the 0-based slot index into vptr[slot].
     uint64_t Slot;
     if (const auto *DD = dyn_cast<CXXDestructorDecl>(MD))
       Slot = CGM.getNocturneVTableContext().getMethodVTableSlot(
@@ -792,25 +842,20 @@ CGCallee NocturneCXXABI::EmitLoadOfMemberFunctionPointer(
 
   Builder.CreateCondBr(IsVirtual, VirtualBB, NonVirtualBB);
 
-  // Virtual dispatch (docs/nocturne-cxx-abi.md §2.2, §3):
-  //   v   = *(const struct n_cxx_vtable *const *)this'
-  //   rel = v->methods[target]  // *(const int64_t *)((const uint8_t *)v + 32 + target * 8)
-  //   fn  = (const uint8_t *)v + rel
+  // Virtual dispatch (docs/nocturne-cxx-abi.md §2.2, §3.2):
+  //   vptr      = *(const int64_t *const *)adj_this  // points to methods[0]
+  //   slot_addr = &vptr[target]
+  //   fn        = (const uint8_t *)slot_addr + *slot_addr
   CGF.EmitBlock(VirtualBB);
   llvm::LoadInst *VPtr = Builder.CreateAlignedLoad(
       CGM.GlobalsInt8PtrTy, AdjThis, CGF.getPointerAlign(), "vptr");
   CGM.DecorateInstructionWithTBAA(
       VPtr, CGM.getTBAAVTablePtrAccessInfo(CGM.GlobalsInt8PtrTy));
-  llvm::Value *SlotIdx = Builder.CreateAdd(
-      Target,
-      llvm::ConstantInt::get(CGM.Int64Ty,
-                             NocturneVTableContext::HeaderSlotCount),
-      "memptr.vslot.idx");
   llvm::Value *SlotPtr =
-      Builder.CreateGEP(CGM.Int64Ty, VPtr, SlotIdx, "memptr.vslot");
+      Builder.CreateGEP(CGM.Int64Ty, VPtr, Target, "memptr.vslot");
   llvm::Value *Rel = Builder.CreateAlignedLoad(CGM.Int64Ty, SlotPtr,
                                                llvm::Align(8), "memptr.vrel");
-  llvm::Value *VFn = Builder.CreateGEP(CGF.Int8Ty, VPtr, Rel, "memptr.vfn");
+  llvm::Value *VFn = Builder.CreateGEP(CGF.Int8Ty, SlotPtr, Rel, "memptr.vfn");
   CGF.EmitBranch(EndBB);
 
   // Non-virtual dispatch: fn = (void *)target.
@@ -1108,9 +1153,9 @@ NocturneCXXABI::emitRTTINameGlobal(QualType Ty, bool IsInternal) {
     getMangleContext().mangleCXXRTTIName(Ty, Out);
   }
 
-  // N$ts$<type> -> canonical type name string is <type> (strip 5-byte prefix).
+  // N!ts:<type> -> canonical type name string is <type> (strip 5-byte prefix).
   StringRef SymRef = SymName.str();
-  StringRef RawName = SymRef.starts_with("N$ts$") ? SymRef.substr(5) : SymRef;
+  StringRef RawName = SymRef.starts_with("N!ts:") ? SymRef.substr(5) : SymRef;
   uint64_t NameBytes = RawName.size();
   uint64_t NameHash = fnv1a64(RawName);
 
@@ -1165,12 +1210,12 @@ NocturneCXXABI::emitRTTIBaseArray(const CXXRecordDecl *RD, bool IsInternal) {
     const CXXRecordDecl *BaseRD = Base.getType()->getAsCXXRecordDecl();
     // docs/nocturne-cxx-abi.md §4:
     //   non-virtual: byte offset from derived start.
-    //   virtual: 0-based index into n_cxx_vtable::vbases[].
+    //   virtual: signed negative byte offset from vptr to inline vbase slot.
     int64_t Location =
         Base.isVirtual()
-            ? static_cast<int64_t>(
-                  CGM.getNocturneVTableContext().getVirtualBaseIndex(RD,
-                                                                     BaseRD))
+            ? CGM.getNocturneVTableContext()
+                  .getVirtualBaseOffsetOffset(RD, BaseRD)
+                  .getQuantity()
             : Layout.getBaseClassOffset(BaseRD).getQuantity();
     uint64_t BFlags = 0;
     if (Base.isVirtual())
@@ -1405,30 +1450,34 @@ bool NocturneCXXABI::EmitBadCastCall(CodeGenFunction &CGF) {
 llvm::Value *NocturneCXXABI::EmitTypeid(CodeGenFunction &CGF,
                                         QualType SrcRecordTy, Address ThisPtr,
                                         llvm::Type *StdTypeInfoPtrTy) {
-  // docs/nocturne-cxx-abi.md §3:
-  //   [vptr + 8] holds int64_t type_rel = (int64_t)&n_cxx_type - (int64_t)vptr.
+  // docs/nocturne-cxx-abi.md §3.2:
+  //   [vptr - 8] (&vptr[-1]) holds int64_t type_rel = &n_cxx_type - &vptr[-1].
   llvm::Value *VPtr = CGF.GetVTablePtr(ThisPtr, CGM.GlobalsInt8PtrTy,
                                        SrcRecordTy->getAsCXXRecordDecl());
   llvm::Value *TypeRelPtr = CGF.Builder.CreateInBoundsGEP(
       CGM.Int8Ty, VPtr,
-      llvm::ConstantInt::get(CGM.Int64Ty, VTableTypeRelByteOffset),
+      llvm::ConstantInt::getSigned(CGM.Int64Ty, VTableTypeRelByteOffset),
       "vtable.type_rel.ptr");
   llvm::Value *TypeRel = CGF.Builder.CreateAlignedLoad(
       CGM.Int64Ty, TypeRelPtr, llvm::Align(8), "vtable.type_rel");
   llvm::Value *TypeInfo =
-      CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, TypeRel, "typeid");
+      CGF.Builder.CreateGEP(CGM.Int8Ty, TypeRelPtr, TypeRel, "typeid");
   return CGF.Builder.CreateBitCast(TypeInfo, StdTypeInfoPtrTy);
 }
 
 llvm::Value *NocturneCXXABI::emitDynamicCastToVoid(CodeGenFunction &CGF,
                                                    Address Value,
                                                    QualType SrcRecordTy) {
-  // docs/nocturne-cxx-abi.md §3:
-  //   [vptr + 0] holds int64_t offset_to_top.
+  // docs/nocturne-cxx-abi.md §3.2:
+  //   [vptr - 16] (&vptr[-2]) holds int64_t offset_to_top.
   llvm::Value *VPtr = CGF.GetVTablePtr(Value, CGM.GlobalsInt8PtrTy,
                                        SrcRecordTy->getAsCXXRecordDecl());
+  llvm::Value *OffsetToTopPtr = CGF.Builder.CreateInBoundsGEP(
+      CGM.Int8Ty, VPtr,
+      llvm::ConstantInt::getSigned(CGM.Int64Ty, VTableOffsetToTopByteOffset),
+      "vtable.offset_to_top.ptr");
   llvm::Value *OffsetToTop = CGF.Builder.CreateAlignedLoad(
-      CGM.Int64Ty, VPtr, llvm::Align(8), "vtable.offset_to_top");
+      CGM.Int64Ty, OffsetToTopPtr, llvm::Align(8), "vtable.offset_to_top");
   return CGF.Builder.CreateInBoundsGEP(
       CGM.Int8Ty, Value.emitRawPointer(CGF), OffsetToTop, "dynamic_cast.void");
 }
@@ -1441,9 +1490,16 @@ llvm::Value *NocturneCXXABI::emitDynamicCastCall(CodeGenFunction &CGF,
                                                  llvm::BasicBlock *CastEnd) {
   llvm::Constant *SrcRTTI = CGM.GetAddrOfRTTIDescriptor(SrcRecordTy);
   llvm::Constant *DstRTTI = CGM.GetAddrOfRTTIDescriptor(DestRecordTy);
+  int64_t KnownOffset = computeNocturneCastHint(
+      getContext(), SrcRecordTy->getAsCXXRecordDecl(),
+      DestRecordTy->getAsCXXRecordDecl());
 
-  // docs/nocturne-cxx-abi.md §7: 3-argument n_cxx_cast(obj, src, dst).
-  llvm::Value *Args[] = {Value.emitRawPointer(CGF), SrcRTTI, DstRTTI};
+  // docs/nocturne-cxx-abi.md §7:
+  //   4-argument n_cxx_cast(obj, src, dst, known_offset).
+  llvm::Value *Args[] = {
+      Value.emitRawPointer(CGF), SrcRTTI, DstRTTI,
+      llvm::ConstantInt::getSigned(CGM.Int64Ty, KnownOffset),
+  };
   llvm::Value *Result =
       CGF.EmitNounwindRuntimeCall(getCastFn(CGM), Args, "dynamic_cast");
 
@@ -1464,7 +1520,7 @@ llvm::Value *NocturneCXXABI::emitDynamicCastCall(CodeGenFunction &CGF,
 
 bool NocturneCXXABI::NeedsVTTParameter(GlobalDecl GD) {
   // Only constructors of classes with virtual bases take the hidden
-  // `const struct n_cxx_vtable *const *sub_vtables` parameter.
+  // `const int64_t *const *sub_vtables` parameter.
   const auto *CD = dyn_cast<CXXConstructorDecl>(GD.getDecl());
   return CD && CD->getParent()->getNumVBases() > 0;
 }
@@ -1863,10 +1919,10 @@ CGCallee NocturneCXXABI::getVirtualFunctionPointer(CodeGenFunction &CGF,
                                                    GlobalDecl GD, Address This,
                                                    llvm::Type *Ty,
                                                    SourceLocation Loc) {
-  // docs/nocturne-cxx-abi.md §3:
-  //   v   = *(const struct n_cxx_vtable *const *)this
-  //   rel = v->methods[slot]  // *(const int64_t *)((const uint8_t *)v + 32 + 8*slot)
-  //   fn  = (const uint8_t *)v + rel
+  // docs/nocturne-cxx-abi.md §3.2:
+  //   vptr      = *(const int64_t *const *)this  // points to methods[0]
+  //   slot_addr = &vptr[slot]
+  //   fn        = (const uint8_t *)slot_addr + *slot_addr
   if (const auto *DD = dyn_cast<CXXDestructorDecl>(GD.getDecl()))
     GD = GlobalDecl(DD, Dtor_Unified);
 
@@ -1874,40 +1930,34 @@ CGCallee NocturneCXXABI::getVirtualFunctionPointer(CodeGenFunction &CGF,
   llvm::Value *VTable =
       CGF.GetVTablePtr(This, CGM.GlobalsInt8PtrTy, MD->getParent());
   uint64_t Slot = CGM.getNocturneVTableContext().getMethodVTableSlot(GD);
-  uint64_t ElementIdx = NocturneVTableContext::HeaderSlotCount + Slot;
 
   llvm::Value *SlotPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
-      CGM.Int64Ty, VTable, ElementIdx, "vfn.slot");
+      CGM.Int64Ty, VTable, Slot, "vfn.slot");
   llvm::LoadInst *Rel = CGF.Builder.CreateAlignedLoad(
       CGM.Int64Ty, SlotPtr, llvm::Align(8), "vfn.rel");
   if (CGM.getCodeGenOpts().StrictVTablePointers)
     CGM.DecorateInstructionWithInvariantGroup(Rel, MD->getParent());
 
   llvm::Value *VFunc =
-      CGF.Builder.CreateGEP(CGM.Int8Ty, VTable, Rel, "vfn");
+      CGF.Builder.CreateGEP(CGM.Int8Ty, SlotPtr, Rel, "vfn");
   return CGCallee(GD, VFunc);
 }
 
 llvm::Value *NocturneCXXABI::GetVirtualBaseClassOffset(
     CodeGenFunction &CGF, Address This, const CXXRecordDecl *ClassDecl,
     const CXXRecordDecl *BaseClassDecl) {
-  // docs/nocturne-cxx-abi.md §3:
-  //   vb = (const int64_t *)((const uint8_t *)vptr + vptr->vbases_rel)
-  //   offset = vb[vbase_index]
+  // docs/nocturne-cxx-abi.md §3.2:
+  //   1-load inline vbase offset at negative byte offset from vptr.
   llvm::Value *VPtr =
       CGF.GetVTablePtr(This, CGM.GlobalsInt8PtrTy, ClassDecl);
-  llvm::Value *VBasesRelPtr = CGF.Builder.CreateInBoundsGEP(
+  CharUnits VBaseOffsetOffset =
+      CGM.getNocturneVTableContext().getVirtualBaseOffsetOffset(ClassDecl,
+                                                                BaseClassDecl);
+  llvm::Value *OffsetPtr = CGF.Builder.CreateInBoundsGEP(
       CGM.Int8Ty, VPtr,
-      llvm::ConstantInt::get(CGM.Int64Ty, VTableVBasesRelByteOffset),
-      "vtable.vbases_rel.ptr");
-  llvm::Value *VBasesRel = CGF.Builder.CreateAlignedLoad(
-      CGM.Int64Ty, VBasesRelPtr, llvm::Align(8), "vtable.vbases_rel");
-  llvm::Value *VBasesPtr =
-      CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, VBasesRel, "vtable.vbases");
-  uint64_t VBaseIndex = CGM.getNocturneVTableContext().getVirtualBaseIndex(
-      ClassDecl, BaseClassDecl);
-  llvm::Value *OffsetPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
-      CGM.Int64Ty, VBasesPtr, VBaseIndex, "vbase.offset.ptr");
+      llvm::ConstantInt::getSigned(CGM.Int64Ty,
+                                   VBaseOffsetOffset.getQuantity()),
+      "vbase.offset.ptr");
   return CGF.Builder.CreateAlignedLoad(CGM.Int64Ty, OffsetPtr, llvm::Align(8),
                                        "vbase.offset");
 }
@@ -1949,35 +1999,28 @@ void NocturneCXXABI::setThunkLinkage(llvm::Function *Thunk, bool ForVTable,
 llvm::Value *NocturneCXXABI::performThisAdjustment(
     CodeGenFunction &CGF, Address This, const CXXRecordDecl *UnadjustedClass,
     const ThunkInfo &TI) {
-  // docs/nocturne-cxx-abi.md §3:
+  // docs/nocturne-cxx-abi.md §3.2:
   //   1. Non-virtual adjustment: V += TI.This.NonVirtual
-  //   2. Virtual adjustment (if VCallIndex != 0, 1-based):
-  //      vptr = *(const n_cxx_vtable **)V
-  //      vc   = (const int64_t *)((const uint8_t *)vptr + vptr->vcalls_rel)
-  //      V   += vc[VCallIndex - 1]
+  //   2. Virtual adjustment (if VCallOffset != 0, negative byte offset from vptr):
+  //      vptr = *(const int64_t *const *)V
+  //      V   += *(const int64_t *)((const uint8_t *)vptr + VCallOffset)
   llvm::Value *V = This.emitRawPointer(CGF);
   int64_t NonVirtual = TI.This.NonVirtual;
-  uint64_t VCallIndex = TI.This.Virtual.Nocturne.VCallIndex;
+  int64_t VCallOffset = TI.This.Virtual.Nocturne.VCallOffset;
 
   if (NonVirtual)
     V = CGF.Builder.CreateInBoundsGEP(
         CGF.Int8Ty, V, llvm::ConstantInt::getSigned(CGM.Int64Ty, NonVirtual));
 
-  if (VCallIndex) {
+  if (VCallOffset) {
     llvm::LoadInst *VPtr = CGF.Builder.CreateAlignedLoad(
         CGM.GlobalsInt8PtrTy, V, CGF.getPointerAlign(), "vtable");
     CGM.DecorateInstructionWithTBAA(
         VPtr, CGM.getTBAAVTablePtrAccessInfo(CGM.GlobalsInt8PtrTy));
-    llvm::Value *VCallsRelPtr = CGF.Builder.CreateInBoundsGEP(
+    llvm::Value *AdjPtr = CGF.Builder.CreateInBoundsGEP(
         CGM.Int8Ty, VPtr,
-        llvm::ConstantInt::get(CGM.Int64Ty, VTableVCallsRelByteOffset),
-        "vtable.vcalls_rel.ptr");
-    llvm::Value *VCallsRel = CGF.Builder.CreateAlignedLoad(
-        CGM.Int64Ty, VCallsRelPtr, llvm::Align(8), "vtable.vcalls_rel");
-    llvm::Value *VCallsPtr =
-        CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, VCallsRel, "vtable.vcalls");
-    llvm::Value *AdjPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
-        CGM.Int64Ty, VCallsPtr, VCallIndex - 1, "vcall.adj.ptr");
+        llvm::ConstantInt::getSigned(CGM.Int64Ty, VCallOffset),
+        "vcall.adj.ptr");
     llvm::Value *Adj = CGF.Builder.CreateAlignedLoad(
         CGM.Int64Ty, AdjPtr, llvm::Align(8), "vcall.adj");
     V = CGF.Builder.CreateGEP(CGF.Int8Ty, V, Adj);
@@ -1989,31 +2032,24 @@ llvm::Value *NocturneCXXABI::performThisAdjustment(
 llvm::Value *NocturneCXXABI::performReturnAdjustment(
     CodeGenFunction &CGF, Address Ret, const CXXRecordDecl *UnadjustedClass,
     const ReturnAdjustment &RA) {
-  // docs/nocturne-cxx-abi.md §3:
-  //   1. Virtual adjustment (if VBaseIndex != 0, 1-based):
-  //      vptr = *(const n_cxx_vtable **)V
-  //      vb   = (const int64_t *)((const uint8_t *)vptr + vptr->vbases_rel)
-  //      V   += vb[VBaseIndex - 1]
+  // docs/nocturne-cxx-abi.md §3.2:
+  //   1. Virtual adjustment (if VBaseOffset != 0, negative byte offset from vptr):
+  //      vptr = *(const int64_t *const *)V
+  //      V   += *(const int64_t *)((const uint8_t *)vptr + VBaseOffset)
   //   2. Non-virtual adjustment: V += RA.NonVirtual
   llvm::Value *V = Ret.emitRawPointer(CGF);
   int64_t NonVirtual = RA.NonVirtual;
-  uint64_t VBaseIndex = RA.Virtual.Nocturne.VBaseIndex;
+  int64_t VBaseOffset = RA.Virtual.Nocturne.VBaseOffset;
 
-  if (VBaseIndex) {
+  if (VBaseOffset) {
     llvm::LoadInst *VPtr = CGF.Builder.CreateAlignedLoad(
         CGM.GlobalsInt8PtrTy, V, CGF.getPointerAlign(), "vtable");
     CGM.DecorateInstructionWithTBAA(
         VPtr, CGM.getTBAAVTablePtrAccessInfo(CGM.GlobalsInt8PtrTy));
-    llvm::Value *VBasesRelPtr = CGF.Builder.CreateInBoundsGEP(
+    llvm::Value *OffPtr = CGF.Builder.CreateInBoundsGEP(
         CGM.Int8Ty, VPtr,
-        llvm::ConstantInt::get(CGM.Int64Ty, VTableVBasesRelByteOffset),
-        "vtable.vbases_rel.ptr");
-    llvm::Value *VBasesRel = CGF.Builder.CreateAlignedLoad(
-        CGM.Int64Ty, VBasesRelPtr, llvm::Align(8), "vtable.vbases_rel");
-    llvm::Value *VBasesPtr =
-        CGF.Builder.CreateGEP(CGM.Int8Ty, VPtr, VBasesRel, "vtable.vbases");
-    llvm::Value *OffPtr = CGF.Builder.CreateConstInBoundsGEP1_64(
-        CGM.Int64Ty, VBasesPtr, VBaseIndex - 1, "vbase.off.ptr");
+        llvm::ConstantInt::getSigned(CGM.Int64Ty, VBaseOffset),
+        "vbase.off.ptr");
     llvm::Value *Off = CGF.Builder.CreateAlignedLoad(
         CGM.Int64Ty, OffPtr, llvm::Align(8), "vbase.off");
     V = CGF.Builder.CreateGEP(CGF.Int8Ty, V, Off);
@@ -2126,7 +2162,7 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
                                      bool PerformInit) {
   CGBuilderTy &Builder = CGF.Builder;
 
-  // Obtain or create the 64-bit initialization gate (N$gate$<path>).
+  // Obtain or create the 64-bit initialization gate (N!gate:<path>).
   llvm::GlobalVariable *Gate = CGM.getStaticLocalDeclGuardAddress(&D);
   if (!Gate) {
     SmallString<256> GateName;
@@ -2322,7 +2358,7 @@ void NocturneCXXABI::EmitThreadLocalInitFuncs(
 
   // Proactively emit thread wrappers for all non-discardable thread_local
   // definitions in this TU so external declarations in other TUs can call
-  // N$tls_get$<path> directly.
+  // N!tls_get:<path> directly.
   for (const VarDecl *VD : CXXThreadLocals) {
     if (VD->hasDefinition() &&
         !isDiscardableGVALinkage(getContext().GetGVALinkageForVariable(VD))) {
@@ -2354,7 +2390,7 @@ void NocturneCXXABI::EmitThreadLocalInitFuncs(
               ? UnorderedInits.lookup(VD->getCanonicalDecl())
               : InitFunc;
 
-      // Also expose N$tls_init$<path> when a dynamic initializer exists.
+      // Also expose N!tls_init:<path> when a dynamic initializer exists.
       if (InitToCall) {
         SmallString<256> InitFnName;
         {

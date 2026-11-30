@@ -13419,6 +13419,8 @@ QualType Sema::GetSignedVectorType(QualType V) {
       return Context.getExtVectorType(Context.ShortTy, VTy->getNumElements());
     if (TypeSize == Context.getTypeSize(Context.IntTy))
       return Context.getExtVectorType(Context.IntTy, VTy->getNumElements());
+    if (TypeSize == Context.getTypeSize(Context.Int32Ty))
+      return Context.getExtVectorType(Context.Int32Ty, VTy->getNumElements());
     if (TypeSize == Context.getTypeSize(Context.Int128Ty))
       return Context.getExtVectorType(Context.Int128Ty, VTy->getNumElements());
     if (TypeSize == Context.getTypeSize(Context.LongTy))
@@ -13439,6 +13441,9 @@ QualType Sema::GetSignedVectorType(QualType V) {
                                  VectorKind::Generic);
   if (TypeSize == Context.getTypeSize(Context.IntTy))
     return Context.getVectorType(Context.IntTy, VTy->getNumElements(),
+                                 VectorKind::Generic);
+  if (TypeSize == Context.getTypeSize(Context.Int32Ty))
+    return Context.getVectorType(Context.Int32Ty, VTy->getNumElements(),
                                  VectorKind::Generic);
   if (TypeSize == Context.getTypeSize(Context.ShortTy))
     return Context.getVectorType(Context.ShortTy, VTy->getNumElements(),

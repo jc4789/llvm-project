@@ -266,6 +266,7 @@ uint64_t NOSObjectWriter::writeObject() {
     }
 
     auto [NameOff, NameBytes] = Strings.add(Sym.getName());
+    auto [ShapeOff, ShapeBytes] = Strings.add(Sym.getShape());
 
     uint64_t Scope = NOS_SCOPE_LOCAL;
     if (!Defined || Sym.isExport() || Sym.isImport() || Sym.isRepeatable())
@@ -318,6 +319,8 @@ uint64_t NOSObjectWriter::writeObject() {
     nos_symbol OutSym{};
     OutSym.name = NameOff;
     OutSym.name_bytes = NameBytes;
+    OutSym.shape = ShapeOff;
+    OutSym.shape_bytes = ShapeBytes;
     OutSym.scope = Scope;
     OutSym.flags = Flags;
     OutSym.chunk = ChunkIdx;
@@ -471,6 +474,8 @@ uint64_t NOSObjectWriter::writeObject() {
     for (const nos_symbol &S : Symbols) {
       W.write<uint64_t>(S.name);
       W.write<uint64_t>(S.name_bytes);
+      W.write<uint64_t>(S.shape);
+      W.write<uint64_t>(S.shape_bytes);
       W.write<uint64_t>(S.scope);
       W.write<uint64_t>(S.flags);
       W.write<uint64_t>(S.chunk);

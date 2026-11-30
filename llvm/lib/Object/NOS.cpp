@@ -273,6 +273,8 @@ StringRef llvm::object::getNOSRelocationTypeName(uint64_t Kind) {
     return "NOS_RELOC_IMPORT_RELATIVE32";
   case NOS_RELOC_THREAD_INDEX_RELATIVE32:
     return "NOS_RELOC_THREAD_INDEX_RELATIVE32";
+  case NOS_RELOC_RELATIVE64:
+    return "NOS_RELOC_RELATIVE64";
   default:
     return "NOS_RELOC_UNKNOWN";
   }

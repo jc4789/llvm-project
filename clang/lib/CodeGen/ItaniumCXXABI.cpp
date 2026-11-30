@@ -3819,6 +3819,8 @@ static bool TypeInfoIsInStandardLibrary(const BuiltinType *Ty) {
     case BuiltinType::SatUShortFract:
     case BuiltinType::SatUFract:
     case BuiltinType::SatULongFract:
+    case BuiltinType::Int32:
+    case BuiltinType::UInt32:
     case BuiltinType::BFloat16:
       return false;
 

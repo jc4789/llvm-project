@@ -111,8 +111,9 @@ ResolvedTarget resolveRelocTarget(const ObjectFile *obj, uint64_t symIdx) {
 uint64_t resolveHeaderSymbolOffset(StringRef name) {
   if (name.empty())
     return 0;
-  const Symbol *sym = ctx.symtab->find(name);
-  if (!sym || !sym->isDefined() || !sym->chunk)
+  bool ambiguous = false;
+  const Symbol *sym = ctx.symtab->findUniqueDefined(name, ambiguous);
+  if (ambiguous || !sym || !sym->isDefined() || !sym->chunk)
     return 0;
   return sym->chunk->outputOffset + sym->offset;
 }
@@ -554,6 +555,8 @@ void writeNosImage() {
     nos_import imp{};
     imp.name = ie.nameOff;
     imp.name_bytes = ie.nameBytes;
+    imp.shape = ie.shapeOff;
+    imp.shape_bytes = ie.shapeBytes;
     imp.target_offset = ie.targetOffset;
     imp.addend = ie.addend;
     imp.flags = ie.flags;
@@ -561,8 +564,8 @@ void writeNosImage() {
                    imp);
   }
 
-  // 11. Write NOS_TABLE_EXPORTS (byte-sorted) and NOS_TABLE_EXPORT_INDEX
-  //     (FNV-1a 64-bit hash-sorted).
+  // 11. Write NOS_TABLE_EXPORTS ((name, shape) byte-sorted) and
+  //     NOS_TABLE_EXPORT_INDEX (name FNV-1a 64-bit hash-sorted).
   if (!layout.exports.empty()) {
     std::vector<nos_export_index> exportIndex;
     exportIndex.reserve(layout.exports.size());
@@ -571,6 +574,8 @@ void writeNosImage() {
       nos_export raw{};
       raw.name = ex.nameOff;
       raw.name_bytes = ex.nameBytes;
+      raw.shape = ex.shapeOff;
+      raw.shape_bytes = ex.shapeBytes;
       raw.offset = ex.sym->chunk->outputOffset + ex.sym->offset;
       writeNosStruct(out + layout.exportsTableOffset + i * sizeof(nos_export),
                      raw);
@@ -600,6 +605,8 @@ void writeNosImage() {
     nos_forward raw{};
     raw.name = fw.nameOff;
     raw.name_bytes = fw.nameBytes;
+    raw.shape = fw.shapeOff;
+    raw.shape_bytes = fw.shapeBytes;
     raw.library = fw.libOff;
     raw.library_bytes = fw.libBytes;
     raw.target = fw.targetOff;

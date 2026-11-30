@@ -9496,7 +9496,7 @@ class BuiltinOperatorOverloadBuilder {
   SmallVectorImpl<BuiltinCandidateTypeSet> &CandidateTypes;
   OverloadCandidateSet &CandidateSet;
 
-  static constexpr int ArithmeticTypesCap = 26;
+  static constexpr int ArithmeticTypesCap = 28;
   SmallVector<CanQualType, ArithmeticTypesCap> ArithmeticTypes;
 
   // Define some indices used to iterate over the arithmetic types in
@@ -9564,8 +9564,12 @@ class BuiltinOperatorOverloadBuilder {
     ArithmeticTypes.push_back(S.Context.Char32Ty);
     ArithmeticTypes.push_back(S.Context.SignedCharTy);
     ArithmeticTypes.push_back(S.Context.ShortTy);
+    if (S.Context.getTargetInfo().getIntWidth() > 32)
+      ArithmeticTypes.push_back(S.Context.Int32Ty);
     ArithmeticTypes.push_back(S.Context.UnsignedCharTy);
     ArithmeticTypes.push_back(S.Context.UnsignedShortTy);
+    if (S.Context.getTargetInfo().getIntWidth() > 32)
+      ArithmeticTypes.push_back(S.Context.UInt32Ty);
     LastIntegralType = ArithmeticTypes.size();
     NumArithmeticTypes = ArithmeticTypes.size();
     // End of integral types.

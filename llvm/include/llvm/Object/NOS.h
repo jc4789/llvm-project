@@ -105,6 +105,7 @@ public:
   virtual uint64_t getNOSMachine() const = 0;
   virtual ArrayRef<uint64_t> getNOSFeatures() const = 0;
   virtual uint64_t getSymbolSize(DataRefImpl Symb) const = 0;
+  virtual StringRef getSymbolShape(DataRefImpl Symb) const = 0;
   virtual int64_t getRelocationAddend(DataRefImpl Rel) const = 0;
   virtual bool isSectionWritable(DataRefImpl Sec) const = 0;
   virtual bool isSectionExecutable(DataRefImpl Sec) const = 0;
@@ -142,6 +143,10 @@ public:
   }
   ArrayRef<nos_symbol> getNOSSymbols() const { return Symbols; }
   StringRef getNOSSymbolName(uint64_t Index) const;
+  StringRef getNOSSymbolShape(uint64_t Index) const;
+  StringRef getSymbolShape(uint64_t Index) const {
+    return getNOSSymbolShape(Index);
+  }
 
   uint64_t getNumberOfNOSRelocations() const { return Relocations.size(); }
   const nos_relocation &getNOSRelocation(uint64_t Index) const {
@@ -158,6 +163,7 @@ public:
   StringRef getNOSImportLibrary(uint64_t Index) const;
 
   uint64_t getSymbolSize(DataRefImpl Symb) const override;
+  StringRef getSymbolShape(DataRefImpl Symb) const override;
   int64_t getRelocationAddend(DataRefImpl Rel) const override;
   bool isSectionWritable(DataRefImpl Sec) const override;
   bool isSectionExecutable(DataRefImpl Sec) const override;
@@ -257,11 +263,15 @@ public:
   ArrayRef<nos_kernel> getKernelEntries() const { return KernelEntries; }
 
   StringRef getNOSString(uint64_t Offset, uint64_t Bytes) const;
+  StringRef getImportShape(uint64_t Index) const;
+  StringRef getExportShape(uint64_t Index) const;
+  StringRef getForwardShape(uint64_t Index) const;
   Expected<ArrayRef<uint8_t>> getImageBytes(uint64_t Offset,
                                             uint64_t Bytes) const;
   Expected<ArrayRef<uint8_t>> getAttachedData(uint64_t Index) const;
 
   uint64_t getSymbolSize(DataRefImpl Symb) const override;
+  StringRef getSymbolShape(DataRefImpl Symb) const override;
   int64_t getRelocationAddend(DataRefImpl Rel) const override;
   bool isSectionWritable(DataRefImpl Sec) const override;
   bool isSectionExecutable(DataRefImpl Sec) const override;
@@ -312,6 +322,7 @@ public:
 private:
   struct ImageSymbol {
     StringRef Name;
+    StringRef Shape;
     uint64_t Address = 0;
     uint64_t RegionIndex = NOS_NO_INDEX;
     uint32_t Flags = 0;

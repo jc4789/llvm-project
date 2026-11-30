@@ -27,8 +27,11 @@ enum class FixupRegion : uint8_t {
 struct ImportEntry {
   StringRef library;
   StringRef name;
+  StringRef shape;
   uint64_t nameOff = 0;
   uint64_t nameBytes = 0;
+  uint64_t shapeOff = 0;
+  uint64_t shapeBytes = 0;
   FixupRegion region = FixupRegion::Bound;
   uint64_t regionRelOffset = 0;
   uint64_t targetOffset = 0; // Final image offset
@@ -38,17 +41,23 @@ struct ImportEntry {
 
 struct ExportEntry {
   StringRef name;
+  StringRef shape;
   const Symbol *sym = nullptr;
   uint64_t nameOff = 0;
   uint64_t nameBytes = 0;
+  uint64_t shapeOff = 0;
+  uint64_t shapeBytes = 0;
 };
 
 struct ForwardEntry {
   StringRef name;
+  StringRef shape;
   StringRef library;
   StringRef target;
   uint64_t nameOff = 0;
   uint64_t nameBytes = 0;
+  uint64_t shapeOff = 0;
+  uint64_t shapeBytes = 0;
   uint64_t libOff = 0;
   uint64_t libBytes = 0;
   uint64_t targetOff = 0;

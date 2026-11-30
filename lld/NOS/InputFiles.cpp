@@ -10,6 +10,7 @@
 #include "InputFiles.h"
 #include "lld/Common/ErrorHandler.h"
 #include "lld/Common/Memory.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include <cstring>
@@ -298,6 +299,10 @@ bool ObjectFile::parse() {
       error(path + ": symbol[" + Twine(i) + "] name out of bounds");
       return false;
     }
+    if (!checkRange(raw.shape, raw.shape_bytes, head.strings_bytes)) {
+      error(path + ": symbol[" + Twine(i) + "] shape out of bounds");
+      return false;
+    }
     if (raw.scope != NOS_SCOPE_LOCAL && raw.scope != NOS_SCOPE_IMAGE) {
       error(path + ": symbol[" + Twine(i) + "] has invalid scope " +
             Twine(raw.scope));
@@ -355,6 +360,11 @@ bool ObjectFile::parse() {
     ObjSymbol sym;
     sym.name = strings.slice(static_cast<size_t>(raw.name),
                              static_cast<size_t>(raw.name + raw.name_bytes));
+    sym.shape = raw.shape_bytes
+                    ? strings.slice(
+                          static_cast<size_t>(raw.shape),
+                          static_cast<size_t>(raw.shape + raw.shape_bytes))
+                    : StringRef();
     sym.scope = raw.scope;
     sym.flags = raw.flags;
     sym.chunk = raw.chunk;
@@ -365,6 +375,30 @@ bool ObjectFile::parse() {
   }
 
   return true;
+}
+
+void LibraryFile::addExport(StringRef name, StringRef shape) {
+  auto &shapes = exports[name];
+  if (!llvm::is_contained(shapes, shape))
+    shapes.push_back(shape);
+}
+
+ExportMatch LibraryFile::matchExport(StringRef name, StringRef shape) const {
+  auto it = exports.find(name);
+  if (it == exports.end() || it->second.empty())
+    return ExportMatch::None;
+  const auto &shapes = it->second;
+  if (shape.empty())
+    return shapes.size() == 1 ? ExportMatch::Matched : ExportMatch::Ambiguous;
+  for (StringRef s : shapes) {
+    if (s == shape)
+      return ExportMatch::Matched;
+  }
+  for (StringRef s : shapes) {
+    if (s.empty())
+      return ExportMatch::Matched;
+  }
+  return ExportMatch::ShapeMismatch;
 }
 
 bool LibraryFile::parse() {
@@ -478,9 +512,19 @@ bool LibraryFile::parse() {
         error(path + ": export[" + Twine(i) + "] name out of STRINGS bounds");
         return false;
       }
+      if (!checkRange(ex.shape, ex.shape_bytes,
+                      hasStrings ? stringsTbl.bytes : 0)) {
+        error(path + ": export[" + Twine(i) + "] shape out of STRINGS bounds");
+        return false;
+      }
       StringRef name = strings.slice(static_cast<size_t>(ex.name),
                                      static_cast<size_t>(ex.name + ex.name_bytes));
-      exports.insert(name);
+      StringRef shape =
+          ex.shape_bytes
+              ? strings.slice(static_cast<size_t>(ex.shape),
+                              static_cast<size_t>(ex.shape + ex.shape_bytes))
+              : StringRef();
+      addExport(name, shape);
     }
   }
 
@@ -499,9 +543,19 @@ bool LibraryFile::parse() {
         error(path + ": forward[" + Twine(i) + "] name out of STRINGS bounds");
         return false;
       }
+      if (!checkRange(fw.shape, fw.shape_bytes,
+                      hasStrings ? stringsTbl.bytes : 0)) {
+        error(path + ": forward[" + Twine(i) + "] shape out of STRINGS bounds");
+        return false;
+      }
       StringRef name = strings.slice(static_cast<size_t>(fw.name),
                                      static_cast<size_t>(fw.name + fw.name_bytes));
-      exports.insert(name);
+      StringRef shape =
+          fw.shape_bytes
+              ? strings.slice(static_cast<size_t>(fw.shape),
+                              static_cast<size_t>(fw.shape + fw.shape_bytes))
+              : StringRef();
+      addExport(name, shape);
     }
   }
 

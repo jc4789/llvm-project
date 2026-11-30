@@ -2694,9 +2694,11 @@ void MicrosoftCXXNameMangler::mangleType(const BuiltinType *T, Qualifiers,
   case BuiltinType::UShort:
     Out << 'G';
     break;
+  case BuiltinType::Int32:
   case BuiltinType::Int:
     Out << 'H';
     break;
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
     Out << 'I';
     break;

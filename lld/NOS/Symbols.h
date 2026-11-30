@@ -11,11 +11,13 @@
 #define LLD_NOS_SYMBOLS_H
 
 #include "Config.h"
-#include "llvm/ADT/CachedHashString.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/BinaryFormat/nos.h"
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace lld::nos {
@@ -31,6 +33,7 @@ enum class SymbolState {
 
 struct Symbol {
   StringRef name;
+  StringRef shape;
   SymbolState state = SymbolState::Undefined;
   uint64_t flags = 0; // NOS_SYM_*
   ObjectFile *file = nullptr;
@@ -63,13 +66,16 @@ struct Symbol {
 
 class SymbolTable {
 public:
-  Symbol *intern(StringRef name);
-  Symbol *find(StringRef name) const;
+  Symbol *intern(StringRef name, StringRef shape);
+  Symbol *find(StringRef name, StringRef shape) const;
+  llvm::ArrayRef<Symbol *> findByName(StringRef name) const;
+  Symbol *findUniqueDefined(StringRef name, bool &ambiguous) const;
 
   std::vector<Symbol *> symbols;
 
 private:
-  llvm::DenseMap<llvm::CachedHashStringRef, Symbol *> map;
+  llvm::DenseMap<std::pair<StringRef, StringRef>, Symbol *> map;
+  llvm::DenseMap<StringRef, llvm::SmallVector<Symbol *, 1>> byName;
 };
 
 // Register all NOS_SCOPE_IMAGE symbols from ctx.objectFiles into ctx.symtab,

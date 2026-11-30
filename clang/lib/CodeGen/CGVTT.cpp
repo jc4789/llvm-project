@@ -74,8 +74,7 @@ CodeGenVTables::EmitVTTDefinition(llvm::GlobalVariable *VTT,
       assert(It != APMap.end() &&
              "Did not find ctor vtable address point!");
       AddressPoint = It->second;
-      assert((CGM.getTarget().getCXXABI().isNocturne() ||
-              AddressPoint.AddressPointIndex != 0) &&
+      assert(AddressPoint.AddressPointIndex != 0 &&
              "Did not find ctor vtable address point!");
     }
 

@@ -477,6 +477,10 @@ OptPrimType Context::classify(QualType T) const {
       return integralTypeToPrimTypeS(this->ShortWidth);
     if (Kind == BuiltinType::UShort)
       return integralTypeToPrimTypeU(this->ShortWidth);
+    if (Kind == BuiltinType::Int32)
+      return integralTypeToPrimTypeS(32);
+    if (Kind == BuiltinType::UInt32)
+      return integralTypeToPrimTypeU(32);
 
     if (Kind == BuiltinType::Int)
       return integralTypeToPrimTypeS(this->IntWidth);

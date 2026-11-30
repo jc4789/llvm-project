@@ -7907,6 +7907,9 @@ QualType ASTReader::GetType(TypeID ID) {
     case PREDEF_TYPE_USHORT_ID:
       T = Context.UnsignedShortTy;
       break;
+    case PREDEF_TYPE_UINT32_ID:
+      T = Context.UInt32Ty;
+      break;
     case PREDEF_TYPE_UINT_ID:
       T = Context.UnsignedIntTy;
       break;
@@ -7927,6 +7930,9 @@ QualType ASTReader::GetType(TypeID ID) {
       break;
     case PREDEF_TYPE_SHORT_ID:
       T = Context.ShortTy;
+      break;
+    case PREDEF_TYPE_INT32_ID:
+      T = Context.Int32Ty;
       break;
     case PREDEF_TYPE_INT_ID:
       T = Context.IntTy;

@@ -324,8 +324,7 @@ static CGCallee BuildAppleKextVirtualCall(CodeGenFunction &CGF,
   if (IsNocturne && isa<CXXDestructorDecl>(GD.getDecl()))
     GD = GlobalDecl(cast<CXXDestructorDecl>(GD.getDecl()), Dtor_Unified);
   uint64_t VTableIndex =
-      IsNocturne ? (NocturneVTableContext::HeaderSlotCount +
-                    CGM.getNocturneVTableContext().getMethodVTableSlot(GD))
+      IsNocturne ? CGM.getNocturneVTableContext().getMethodVTableSlot(GD)
                  : CGM.getItaniumVTableContext().getMethodVTableIndex(GD);
   const VTableLayout &VTLayout =
       IsNocturne ? CGM.getNocturneVTableContext().getVTableLayout(RD)

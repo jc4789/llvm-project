@@ -41,6 +41,9 @@ serialization::TypeIdxFromBuiltin(const BuiltinType *BT) {
   case BuiltinType::UShort:
     ID = PREDEF_TYPE_USHORT_ID;
     break;
+  case BuiltinType::UInt32:
+    ID = PREDEF_TYPE_UINT32_ID;
+    break;
   case BuiltinType::UInt:
     ID = PREDEF_TYPE_UINT_ID;
     break;
@@ -65,6 +68,9 @@ serialization::TypeIdxFromBuiltin(const BuiltinType *BT) {
     break;
   case BuiltinType::Short:
     ID = PREDEF_TYPE_SHORT_ID;
+    break;
+  case BuiltinType::Int32:
+    ID = PREDEF_TYPE_INT32_ID;
     break;
   case BuiltinType::Int:
     ID = PREDEF_TYPE_INT_ID;

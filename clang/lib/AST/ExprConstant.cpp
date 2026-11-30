@@ -16103,6 +16103,7 @@ GCCTypeClass EvaluateBuiltinClassifyType(QualType T,
     case BuiltinType::Char16:
     case BuiltinType::Char32:
     case BuiltinType::UShort:
+    case BuiltinType::UInt32:
     case BuiltinType::UInt:
     case BuiltinType::ULong:
     case BuiltinType::ULongLong:

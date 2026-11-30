@@ -7,20 +7,18 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Implements the 100% native Nocturne C++ ABI vtable layout builder and
-// NocturneVTableContext specified in docs/nocturne-cxx-abi.md §3.
+// Implements the 100% native Nocturne C++ ABI 1-load inline vtable layout
+// builder and NocturneVTableContext specified in docs/nocturne-cxx-abi.md §3.
 //
-// Every sub-vtable starts at AddressPointIndex == 0 with a fixed 32-byte
-// (4 x 64-bit slot) positive-offset header `struct n_cxx_vtable`:
-//   [+0]        slot 0: offset_to_top (int64_t)
-//   [+8]        slot 1: type_rel      (int64_t relative64 to n_cxx_type, or 0)
-//   [+16]       slot 2: vbases_rel    (int64_t relative64 to vbases[], or 0)
-//   [+24]       slot 3: vcalls_rel    (int64_t relative64 to vcalls[], or 0)
-//   [+32 + 8*i] slot 4+i: methods[i]  (int64_t relative64 to virtual function)
+// Every sub-vtable has its address point (`vptr`) directly at `methods[0]`
+// (`AddressPointIndex` within the sub-vtable):
+//   [vptr - 24 - 8*k] : inline vbase / vcall offsets (int64_t, prefix-stable)
+//   [vptr - 16]       : offset_to_top (int64_t)
+//   [vptr - 8]        : type_rel (64-bit self-relative RTTI, 0 if -fno-rtti)
+//   [vptr + 8*i]      : methods[i] (64-bit self-relative; 1 unified dtor slot)
 //
-// Zero negative vtable offsets. Virtual destructors occupy ONLY ONE slot
-// (the single unified destructor `N$<Class>$dtor`). Auxiliary `vbases[]` and
-// `vcalls[]` tables are positive-indexed (0-based) per sub-vtable.
+// All slots are 64-bit (8 bytes). Virtual destructors occupy ONLY ONE slot
+// (`CK_CompleteDtorPointer`, never `CK_DeletingDtorPointer`).
 //
 //===----------------------------------------------------------------------===//
 
@@ -48,6 +46,9 @@
 using namespace clang;
 
 namespace {
+
+/// Every Nocturne vtable slot is 64 bits (8 bytes).
+static constexpr int64_t NocturneSlotBytes = 8;
 
 /// Represents an offset from a derived class to a direct or indirect base.
 struct NocturneBaseOffset {
@@ -272,12 +273,13 @@ static bool hasSameVirtualSignature(const CXXMethodDecl *LHS,
   return LT->getParamTypes() == RT->getParamTypes();
 }
 
-/// Maps virtual methods to their 0-based index in `n_cxx_vtable::vcalls[]`.
-class NocturneVCallIndexMap {
-  SmallVector<std::pair<const CXXMethodDecl *, uint64_t>, 16> Indices;
+/// Maps virtual methods of a virtual base to their negative byte offset from
+/// `vptr` (`-24, -32, ...`) where their inline vcall offset slot lives.
+class NocturneVCallOffsetMap {
+  SmallVector<std::pair<const CXXMethodDecl *, CharUnits>, 16> Offsets;
 
-  static bool methodsCanShareVCallIndex(const CXXMethodDecl *LHS,
-                                        const CXXMethodDecl *RHS) {
+  static bool methodsCanShareVCallOffset(const CXXMethodDecl *LHS,
+                                         const CXXMethodDecl *RHS) {
     assert(VTableContextBase::hasVtableSlot(LHS) && "LHS must be virtual");
     assert(VTableContextBase::hasVtableSlot(RHS) && "RHS must be virtual");
     if (isa<CXXDestructorDecl>(LHS))
@@ -288,33 +290,40 @@ class NocturneVCallIndexMap {
   }
 
 public:
-  bool addVCallIndex(const CXXMethodDecl *MD, uint64_t Index) {
-    for (const auto &Pair : Indices)
-      if (methodsCanShareVCallIndex(Pair.first, MD))
+  bool addVCallOffset(const CXXMethodDecl *MD, CharUnits OffsetOffset) {
+    assert(OffsetOffset.getQuantity() < 0 &&
+           "Inline vcall offset must be negative relative to vptr");
+    for (const auto &Pair : Offsets)
+      if (methodsCanShareVCallOffset(Pair.first, MD))
         return false;
-    Indices.push_back({MD, Index});
+    Offsets.push_back({MD, OffsetOffset});
     return true;
   }
 
-  uint64_t getVCallIndex(const CXXMethodDecl *MD) const {
-    for (const auto &Pair : Indices)
-      if (methodsCanShareVCallIndex(Pair.first, MD))
+  CharUnits getVCallOffsetOffset(const CXXMethodDecl *MD) const {
+    for (const auto &Pair : Offsets)
+      if (methodsCanShareVCallOffset(Pair.first, MD))
         return Pair.second;
-    llvm_unreachable("Missing Nocturne vcall index");
+    llvm_unreachable("Missing Nocturne inline vcall offset");
   }
 
-  bool empty() const { return Indices.empty(); }
+  bool empty() const { return Offsets.empty(); }
 };
 
-/// Builds the positive-indexed `vbases[]` and `vcalls[]` auxiliary tables
-/// (docs/nocturne-cxx-abi.md §3) for a single Nocturne sub-vtable.
+/// Builds the inline negative-offset vbase/vcall prefix before `offset_to_top`
+/// (`[vptr - 16]`) and `type_rel` (`[vptr - 8]`) for a single Nocturne
+/// sub-vtable (docs/nocturne-cxx-abi.md §3).
 ///
-/// Primary base chains are traversed first so that a derived class's `vbases[]`
-/// and `vcalls[]` are always strict prefix-extensions of its primary base's
-/// tables at the exact same 0-based positive indices.
-class NocturneSubTableBuilder {
+/// Primary base chains are traversed first and assigned monotonically more
+/// negative byte offsets (`-24, -32, -40, ...`) from `vptr = &methods[0]`.
+/// `RawComponents` collects entries in discovery order (`k = 0, 1, ...` at
+/// byte offset `-24 - 8*k`); callers emit `llvm::reverse(RawComponents)`
+/// immediately before `CK_OffsetToTop` and `CK_RTTI` so derived sub-vtables
+/// preserve all base offsets at identical negative byte offsets from `vptr`.
+class NocturneInlineOffsetBuilder {
 public:
-  using VBaseIndicesMapTy = llvm::DenseMap<const CXXRecordDecl *, uint64_t>;
+  using VBaseOffsetOffsetsMapTy =
+      llvm::DenseMap<const CXXRecordDecl *, CharUnits>;
 
 private:
   const CXXRecordDecl *MostDerivedClass;
@@ -322,11 +331,19 @@ private:
   ASTContext &Context;
   const NocturneFinalOverriders *Overriders;
 
-  SmallVector<int64_t, 4> VBaseOffsets;
-  SmallVector<int64_t, 4> VCallOffsets;
+  /// Collected in discovery order: RawComponents[k] lives at [vptr - 24 - 8*k].
+  SmallVector<VTableComponent, 8> RawComponents;
   llvm::SmallPtrSet<const CXXRecordDecl *, 4> VisitedVirtualBases;
-  VBaseIndicesMapTy VBaseIndices;
-  NocturneVCallIndexMap VCallIndexMap;
+  VBaseOffsetOffsetsMapTy VBaseOffsetOffsets;
+  NocturneVCallOffsetMap VCallOffsetMap;
+
+  /// Negative byte offset from `vptr` for the next inline entry to be added:
+  /// `[vptr - 8]` is `type_rel`, `[vptr - 16]` is `offset_to_top`, so entry
+  /// `k` (`RawComponents.size()`) sits at `-((k + 3) * 8)` = `-24, -32, ...`.
+  CharUnits getCurrentOffsetOffset() const {
+    int64_t SlotFromVPtr = -(static_cast<int64_t>(RawComponents.size()) + 3);
+    return CharUnits::fromQuantity(SlotFromVPtr * NocturneSlotBytes);
+  }
 
   void addVCallOffsets(BaseSubobject Base, CharUnits VBaseOffset) {
     const CXXRecordDecl *RD = Base.getBase();
@@ -345,17 +362,17 @@ private:
         continue;
       MD = MD->getCanonicalDecl();
 
-      uint64_t NextIndex = static_cast<uint64_t>(VCallOffsets.size());
-      if (!VCallIndexMap.addVCallIndex(MD, NextIndex))
+      CharUnits OffsetOffset = getCurrentOffsetOffset();
+      if (!VCallOffsetMap.addVCallOffset(MD, OffsetOffset))
         continue;
 
-      int64_t Offset = 0;
+      CharUnits Offset = CharUnits::Zero();
       if (Overriders) {
         NocturneFinalOverriders::OverriderInfo Overrider =
             Overriders->getOverrider(MD, Base.getBaseOffset());
-        Offset = (Overrider.Offset - VBaseOffset).getQuantity();
+        Offset = Overrider.Offset - VBaseOffset;
       }
-      VCallOffsets.push_back(Offset);
+      RawComponents.push_back(VTableComponent::MakeVCallOffset(Offset));
     }
 
     for (const CXXBaseSpecifier &B : RD->bases()) {
@@ -378,13 +395,15 @@ private:
       const CXXRecordDecl *BaseDecl = B.getType()->getAsCXXRecordDecl();
       const CXXRecordDecl *CanonBase = BaseDecl->getCanonicalDecl();
       if (B.isVirtual() && VisitedVirtualBases.insert(CanonBase).second) {
-        uint64_t NextIndex = static_cast<uint64_t>(VBaseOffsets.size());
-        assert(!VBaseIndices.count(CanonBase) && "Duplicate vbase index");
-        VBaseIndices.insert({CanonBase, NextIndex});
+        CharUnits OffsetOffset = getCurrentOffsetOffset();
+        assert(!VBaseOffsetOffsets.count(CanonBase) &&
+               "Duplicate inline vbase offset");
+        VBaseOffsetOffsets.insert({CanonBase, OffsetOffset});
+
         CharUnits Offset =
             LayoutClassLayout.getVBaseClassOffset(BaseDecl) -
             OffsetInLayoutClass;
-        VBaseOffsets.push_back(Offset.getQuantity());
+        RawComponents.push_back(VTableComponent::MakeVBaseOffset(Offset));
       }
       addVBaseOffsets(BaseDecl, OffsetInLayoutClass);
     }
@@ -420,26 +439,33 @@ private:
   }
 
 public:
-  NocturneSubTableBuilder(const CXXRecordDecl *MostDerivedClass,
-                          const CXXRecordDecl *LayoutClass,
-                          const NocturneFinalOverriders *Overriders,
-                          BaseSubobject Base, bool BaseIsVirtual,
-                          CharUnits OffsetInLayoutClass)
+  NocturneInlineOffsetBuilder(const CXXRecordDecl *MostDerivedClass,
+                              const CXXRecordDecl *LayoutClass,
+                              const NocturneFinalOverriders *Overriders,
+                              BaseSubobject Base, bool BaseIsVirtual,
+                              CharUnits OffsetInLayoutClass)
       : MostDerivedClass(MostDerivedClass), LayoutClass(LayoutClass),
         Context(MostDerivedClass->getASTContext()), Overriders(Overriders) {
     addVCallAndVBaseOffsets(Base, BaseIsVirtual, OffsetInLayoutClass);
   }
 
-  const SmallVector<int64_t, 4> &getVBaseOffsets() const {
-    return VBaseOffsets;
+  /// Inline components in memory order (lowest address to highest address,
+  /// immediately preceding `CK_OffsetToTop` and `CK_RTTI`).
+  SmallVectorImpl<VTableComponent>::const_reverse_iterator
+  components_begin() const {
+    return RawComponents.rbegin();
   }
-  const SmallVector<int64_t, 4> &getVCallOffsets() const {
-    return VCallOffsets;
+  SmallVectorImpl<VTableComponent>::const_reverse_iterator
+  components_end() const {
+    return RawComponents.rend();
   }
-  const NocturneVCallIndexMap &getVCallIndexMap() const {
-    return VCallIndexMap;
+
+  const NocturneVCallOffsetMap &getVCallOffsetMap() const {
+    return VCallOffsetMap;
   }
-  const VBaseIndicesMapTy &getVBaseIndices() const { return VBaseIndices; }
+  const VBaseOffsetOffsetsMapTy &getVBaseOffsetOffsets() const {
+    return VBaseOffsetOffsets;
+  }
 };
 
 using OverriddenMethodsSetTy = llvm::SmallPtrSet<const CXXMethodDecl *, 8>;
@@ -489,17 +515,16 @@ findNearestOverriddenMethod(const CXXMethodDecl *MD,
   return nullptr;
 }
 
-/// Standalone Nocturne vtable builder computing positive-offset 32-byte header
-/// `struct n_cxx_vtable` layouts and per-sub-vtable `vbases[]`/`vcalls[]`.
+/// Standalone Nocturne 1-load inline vtable builder (docs/nocturne-cxx-abi.md §3).
 class NocturneVTableBuilder {
 public:
-  using VBaseIndicesMapTy = llvm::DenseMap<const CXXRecordDecl *, uint64_t>;
+  using VBaseOffsetOffsetsMapTy =
+      llvm::DenseMap<const CXXRecordDecl *, CharUnits>;
   using AddressPointsMapTy = VTableLayout::AddressPointsMapTy;
   using MethodVTableSlotsTy = llvm::DenseMap<GlobalDecl, uint64_t>;
   using VTableThunksMapTy = llvm::DenseMap<uint64_t, ThunkInfo>;
   using ThunkInfoVectorTy = SmallVector<ThunkInfo, 1>;
   using ThunksMapTy = llvm::DenseMap<const CXXMethodDecl *, ThunkInfoVectorTy>;
-  using SubVTableTables = NocturneVTableContext::SubVTableTables;
 
 private:
   NocturneVTableContext &VTables;
@@ -510,11 +535,10 @@ private:
   ASTContext &Context;
   const NocturneFinalOverriders Overriders;
 
-  llvm::DenseMap<const CXXRecordDecl *, NocturneVCallIndexMap>
-      VCallIndicesForVBases;
-  VBaseIndicesMapTy VBaseIndices;
+  llvm::DenseMap<const CXXRecordDecl *, NocturneVCallOffsetMap>
+      VCallOffsetsForVBases;
+  VBaseOffsetOffsetsMapTy VBaseOffsetOffsets;
   SmallVector<VTableComponent, 64> Components;
-  SmallVector<SubVTableTables, 2> SubTables;
   AddressPointsMapTy AddressPoints;
 
   struct MethodInfo {
@@ -554,18 +578,21 @@ private:
     ReturnAdjustment Adj;
     if (!Offset.isEmpty()) {
       if (Offset.VirtualBase) {
-        uint64_t VBaseIdx = 0;
+        CharUnits VBaseOff;
         if (Offset.DerivedClass->getCanonicalDecl() ==
             MostDerivedClass->getCanonicalDecl()) {
-          auto It = VBaseIndices.find(Offset.VirtualBase->getCanonicalDecl());
-          assert(It != VBaseIndices.end() && "Missing Nocturne vbase index");
-          VBaseIdx = It->second;
+          auto It =
+              VBaseOffsetOffsets.find(Offset.VirtualBase->getCanonicalDecl());
+          assert(It != VBaseOffsetOffsets.end() &&
+                 "Missing Nocturne inline vbase offset");
+          VBaseOff = It->second;
         } else {
-          VBaseIdx = VTables.getVirtualBaseIndex(Offset.DerivedClass,
-                                                 Offset.VirtualBase);
+          VBaseOff = VTables.getVirtualBaseOffsetOffset(Offset.DerivedClass,
+                                                        Offset.VirtualBase);
         }
-        // Thunk.h uses 1-based VBaseIndex (0 = no virtual return adjustment).
-        Adj.Virtual.Nocturne.VBaseIndex = VBaseIdx + 1;
+        assert(VBaseOff.getQuantity() < 0 &&
+               "Inline vbase offset must be negative relative to vptr");
+        Adj.Virtual.Nocturne.VBaseOffset = VBaseOff.getQuantity();
       }
       Adj.NonVirtual = Offset.NonVirtualOffset.getQuantity();
     }
@@ -623,16 +650,18 @@ private:
     ThisAdjustment Adj;
     if (Offset.VirtualBase) {
       const CXXRecordDecl *CanonVBase = Offset.VirtualBase->getCanonicalDecl();
-      NocturneVCallIndexMap &VCallMap = VCallIndicesForVBases[CanonVBase];
+      NocturneVCallOffsetMap &VCallMap = VCallOffsetsForVBases[CanonVBase];
       if (VCallMap.empty()) {
-        NocturneSubTableBuilder Builder(
+        NocturneInlineOffsetBuilder Builder(
             MostDerivedClass, MostDerivedClass, /*Overriders=*/nullptr,
             BaseSubobject(Offset.VirtualBase, CharUnits::Zero()),
             /*BaseIsVirtual=*/true, CharUnits::Zero());
-        VCallMap = Builder.getVCallIndexMap();
+        VCallMap = Builder.getVCallOffsetMap();
       }
-      // Thunk.h uses 1-based VCallIndex (0 = no virtual this adjustment).
-      Adj.Virtual.Nocturne.VCallIndex = VCallMap.getVCallIndex(MD) + 1;
+      CharUnits VCallOff = VCallMap.getVCallOffsetOffset(MD);
+      assert(VCallOff.getQuantity() < 0 &&
+             "Inline vcall offset must be negative relative to vptr");
+      Adj.Virtual.Nocturne.VCallOffset = VCallOff.getQuantity();
     }
 
     Adj.NonVirtual = Offset.NonVirtualOffset.getQuantity();
@@ -814,7 +843,7 @@ private:
           if (!isBuildingConstructorVTable() && OverriddenMD != MD) {
             ThisAdjustment ThisAdj = computeThisAdjustment(
                 OverriddenMD, BaseOffsetInLayoutClass, Overrider);
-            if (ThisAdj.Virtual.Nocturne.VCallIndex != 0 &&
+            if (ThisAdj.Virtual.Nocturne.VCallOffset != 0 &&
                 Overrider.Method->getParent() == MostDerivedClass) {
               NocturneBaseOffset RetOff = computeReturnAdjustmentBaseOffset(
                   Context, Overrider.Method, MD);
@@ -893,42 +922,40 @@ private:
     uint64_t VTableStart = Components.size();
     VTableIndices.push_back(VTableStart);
 
-    // Build positive-indexed vbases[] and vcalls[] for this sub-vtable.
-    NocturneSubTableBuilder SubBuilder(
+    // 1. Emit inline vbase/vcall offsets at [vptr - 24 - 8*k] (reversed from
+    //    discovery order so derived classes extend in the negative direction).
+    NocturneInlineOffsetBuilder InlineBuilder(
         MostDerivedClass, LayoutClass, &Overriders, Base,
         BaseIsVirtualInLayoutClass, OffsetInLayoutClass);
+    Components.append(InlineBuilder.components_begin(),
+                      InlineBuilder.components_end());
 
-    SubVTableTables Tables;
-    Tables.VBaseOffsets = SubBuilder.getVBaseOffsets();
-    Tables.VCallOffsets = SubBuilder.getVCallOffsets();
-    SubTables.push_back(std::move(Tables));
-
-    if (BaseIsVirtualInLayoutClass && !SubBuilder.getVCallIndexMap().empty()) {
+    if (BaseIsVirtualInLayoutClass &&
+        !InlineBuilder.getVCallOffsetMap().empty()) {
       const CXXRecordDecl *CanonBase = Base.getBase()->getCanonicalDecl();
-      NocturneVCallIndexMap &VCallMap = VCallIndicesForVBases[CanonBase];
+      NocturneVCallOffsetMap &VCallMap = VCallOffsetsForVBases[CanonBase];
       if (VCallMap.empty())
-        VCallMap = SubBuilder.getVCallIndexMap();
+        VCallMap = InlineBuilder.getVCallOffsetMap();
     }
 
     if (Base.getBase()->getCanonicalDecl() ==
         MostDerivedClass->getCanonicalDecl())
-      VBaseIndices = SubBuilder.getVBaseIndices();
+      VBaseOffsetOffsets = InlineBuilder.getVBaseOffsetOffsets();
 
-    // Fixed 32-byte (4-slot) positive-offset `struct n_cxx_vtable` header at
-    // AddressPointIndex == 0 (docs/nocturne-cxx-abi.md §3):
-    //   slot 0 (+0):  offset_to_top
-    //   slot 1 (+8):  type_rel   (relative64 to n_cxx_type, or 0)
-    //   slot 2 (+16): vbases_rel (relative64 to vbases[], or 0) [placeholder]
-    //   slot 3 (+24): vcalls_rel (relative64 to vcalls[], or 0) [placeholder]
+    // 2. [vptr - 16]: offset_to_top (int64_t)
     CharUnits OffsetToTop = MostDerivedClassOffset - OffsetInLayoutClass;
     Components.push_back(VTableComponent::MakeOffsetToTop(OffsetToTop));
+
+    // 3. [vptr - 8]: type_rel (64-bit self-relative RTTI; always present,
+    //    emitted as 0 under -fno-rtti so offset_to_top stays at -16 and inline
+    //    vbase/vcall offsets stay at -24, -32, ...).
     Components.push_back(VTableComponent::MakeRTTI(MostDerivedClass));
-    Components.push_back(VTableComponent::MakeVBaseOffset(CharUnits::Zero()));
-    Components.push_back(VTableComponent::MakeVCallOffset(CharUnits::Zero()));
 
-    uint64_t MethodsStart = Components.size();
-    assert(MethodsStart == VTableStart + NocturneVTableContext::HeaderSlotCount);
+    // 4. Address point (`vptr` = &methods[0]): index within this sub-vtable.
+    uint64_t AddressPoint = Components.size();
+    unsigned AddressPointIndex = static_cast<unsigned>(AddressPoint - VTableStart);
 
+    // 5. [vptr + 8*i]: methods[0..M-1] (single unified dtor slot).
     PrimaryBasesSetVectorTy PrimaryBases;
     addMethods(Base, OffsetInLayoutClass, Base.getBase(), OffsetInLayoutClass,
                PrimaryBases);
@@ -939,10 +966,10 @@ private:
       for (const auto &I : MethodInfoMap) {
         const CXXMethodDecl *MD = I.first;
         const MethodInfo &MI = I.second;
-        uint64_t SlotIndex = MI.VTableIndex - MethodsStart;
+        uint64_t SlotIndex = MI.VTableIndex - AddressPoint;
         if (const auto *DD = dyn_cast<CXXDestructorDecl>(MD)) {
-          // Single unified destructor slot: map all dtor kinds to the exact
-          // same 0-based `methods[]` slot index.
+          // Single unified destructor slot: register all dtor kinds to the
+          // exact same 0-based slot index in methods[] ([vptr + 8*slot]).
           MethodVTableSlots[GlobalDecl(DD, Dtor_Unified)] = SlotIndex;
           MethodVTableSlots[GlobalDecl(DD, Dtor_Complete)] = SlotIndex;
           MethodVTableSlots[GlobalDecl(DD, Dtor_Deleting)] = SlotIndex;
@@ -955,12 +982,11 @@ private:
 
     computeThisAdjustments();
 
-    // AddressPointIndex is ALWAYS 0 (`vptr` points to slot 0 = offset_to_top).
     while (true) {
       AddressPoints.insert(
           {BaseSubobject(RD, OffsetInLayoutClass),
            VTableLayout::AddressPointLocation{SubVTableIdx,
-                                              /*AddressPointIndex=*/0}});
+                                              AddressPointIndex}});
 
       const ASTRecordLayout &Layout = Context.getASTRecordLayout(RD);
       const CXXRecordDecl *PrimaryBase = Layout.getPrimaryBase();
@@ -1119,17 +1145,11 @@ public:
   ThunksMapTy::const_iterator thunks_begin() const { return Thunks.begin(); }
   ThunksMapTy::const_iterator thunks_end() const { return Thunks.end(); }
 
-  const VBaseIndicesMapTy &getVBaseIndices() const { return VBaseIndices; }
+  const VBaseOffsetOffsetsMapTy &getVBaseOffsetOffsets() const {
+    return VBaseOffsetOffsets;
+  }
 
   const AddressPointsMapTy &getAddressPoints() const { return AddressPoints; }
-
-  const SmallVector<SubVTableTables, 2> &getSubVTableTables() const {
-    return SubTables;
-  }
-
-  SmallVector<SubVTableTables, 2> takeSubVTableTables() {
-    return std::move(SubTables);
-  }
 
   MethodVTableSlotsTy::const_iterator vtable_slots_begin() const {
     return MethodVTableSlots.begin();
@@ -1160,9 +1180,11 @@ public:
     Out << "' (" << Components.size() << " 64-bit slots, "
         << VTableIndices.size() << " sub-vtables).\n";
 
-    std::multimap<uint64_t, BaseSubobject> AddressPointsBySubVTable;
+    std::multimap<uint64_t, std::pair<BaseSubobject, unsigned>>
+        AddressPointsBySubVTable;
     for (const auto &AP : AddressPoints)
-      AddressPointsBySubVTable.insert({AP.second.VTableIndex, AP.first});
+      AddressPointsBySubVTable.insert(
+          {AP.second.VTableIndex, {AP.first, AP.second.AddressPointIndex}});
 
     for (size_t SubIdx = 0; SubIdx < VTableIndices.size(); ++SubIdx) {
       size_t Start = VTableIndices[SubIdx];
@@ -1170,22 +1192,34 @@ public:
                        ? Components.size()
                        : VTableIndices[SubIdx + 1];
 
+      size_t AddressPoint = Start + 2;
       auto Range = AddressPointsBySubVTable.equal_range(SubIdx);
       if (Range.first != Range.second) {
+        AddressPoint = Start + Range.first->second.second;
         std::set<std::string> Names;
-        CharUnits BaseOff = Range.first->second.getBaseOffset();
+        CharUnits BaseOff = Range.first->second.first.getBaseOffset();
         for (auto It = Range.first; It != Range.second; ++It)
-          Names.insert(It->second.getBase()->getQualifiedNameAsString());
+          Names.insert(It->second.first.getBase()->getQualifiedNameAsString());
         for (const std::string &Name : Names)
           Out << "  -- sub-vtable " << SubIdx << " (" << Name << ", "
-              << BaseOff.getQuantity() << ") address point (index 0) --\n";
+              << BaseOff.getQuantity() << ") address point (index "
+              << Range.first->second.second << ") --\n";
       }
 
       for (size_t I = Start; I < End; ++I) {
-        Out << llvm::format("%4zu | ", I);
+        int64_t RelBytes =
+            (static_cast<int64_t>(I) - static_cast<int64_t>(AddressPoint)) *
+            NocturneSlotBytes;
+        Out << llvm::format("%4zu [%+4" PRId64 "] | ", I, RelBytes);
         const VTableComponent &Comp = Components[I];
 
         switch (Comp.getKind()) {
+        case VTableComponent::CK_VCallOffset:
+          Out << "vcall_offset (" << Comp.getVCallOffset().getQuantity() << ")";
+          break;
+        case VTableComponent::CK_VBaseOffset:
+          Out << "vbase_offset (" << Comp.getVBaseOffset().getQuantity() << ")";
+          break;
         case VTableComponent::CK_OffsetToTop:
           Out << "offset_to_top (" << Comp.getOffsetToTop().getQuantity()
               << ")";
@@ -1194,38 +1228,9 @@ public:
           Comp.getRTTIDecl()->printQualifiedName(Out);
           Out << " type_rel (relative64)";
           break;
-        case VTableComponent::CK_VBaseOffset: {
-          const auto &VBs = SubTables[SubIdx].VBaseOffsets;
-          Out << "vbases_rel (" << VBs.size() << " entries";
-          if (!VBs.empty()) {
-            Out << ": ";
-            for (size_t K = 0; K < VBs.size(); ++K) {
-              if (K)
-                Out << ", ";
-              Out << "[" << K << "]=" << VBs[K];
-            }
-          }
-          Out << ")";
-          break;
-        }
-        case VTableComponent::CK_VCallOffset: {
-          const auto &VCs = SubTables[SubIdx].VCallOffsets;
-          Out << "vcalls_rel (" << VCs.size() << " entries";
-          if (!VCs.empty()) {
-            Out << ": ";
-            for (size_t K = 0; K < VCs.size(); ++K) {
-              if (K)
-                Out << ", ";
-              Out << "[" << K << "]=" << VCs[K];
-            }
-          }
-          Out << ")";
-          break;
-        }
         case VTableComponent::CK_FunctionPointer: {
           const CXXMethodDecl *MD = Comp.getFunctionDecl();
-          Out << "methods[" << (I - Start - NocturneVTableContext::HeaderSlotCount)
-              << "] "
+          Out << "methods[" << (I - AddressPoint) << "] "
               << PredefinedExpr::ComputeName(
                      PredefinedIdentKind::PrettyFunctionNoVirtual, MD);
           if (MD->isPureVirtual())
@@ -1236,8 +1241,7 @@ public:
         }
         case VTableComponent::CK_CompleteDtorPointer: {
           const CXXDestructorDecl *DD = Comp.getDestructorDecl();
-          Out << "methods[" << (I - Start - NocturneVTableContext::HeaderSlotCount)
-              << "] ";
+          Out << "methods[" << (I - AddressPoint) << "] ";
           DD->printQualifiedName(Out);
           Out << "() [unified]";
           if (DD->isPureVirtual())
@@ -1258,13 +1262,13 @@ public:
         if (ThunkIt != VTableThunks.end()) {
           const ThunkInfo &T = ThunkIt->second;
           Out << " [thunk: this=(nv:" << T.This.NonVirtual;
-          if (T.This.Virtual.Nocturne.VCallIndex)
-            Out << ", vcall:" << (T.This.Virtual.Nocturne.VCallIndex - 1);
+          if (T.This.Virtual.Nocturne.VCallOffset != 0)
+            Out << ", vcall:" << T.This.Virtual.Nocturne.VCallOffset;
           Out << ")";
           if (!T.Return.isEmpty()) {
             Out << ", ret=(nv:" << T.Return.NonVirtual;
-            if (T.Return.Virtual.Nocturne.VBaseIndex)
-              Out << ", vbase:" << (T.Return.Virtual.Nocturne.VBaseIndex - 1);
+            if (T.Return.Virtual.Nocturne.VBaseOffset != 0)
+              Out << ", vbase:" << T.Return.Virtual.Nocturne.VBaseOffset;
             Out << ")";
           }
           Out << "]";
@@ -1310,28 +1314,22 @@ void NocturneVTableContext::computeVTableRelatedInformation(
   MethodVTableSlots.insert(Builder.vtable_slots_begin(),
                            Builder.vtable_slots_end());
   Thunks.insert(Builder.thunks_begin(), Builder.thunks_end());
-  SubTables[RD] = Builder.takeSubVTableTables();
 
   if (!RD->getNumVBases())
     return;
 
   const CXXRecordDecl *CanonRD = RD->getCanonicalDecl();
-  for (const auto &Pair : Builder.getVBaseIndices())
-    VirtualBaseIndices.insert({{CanonRD, Pair.first}, Pair.second});
+  for (const auto &Pair : Builder.getVBaseOffsetOffsets())
+    VirtualBaseOffsetOffsets.insert({{CanonRD, Pair.first}, Pair.second});
 }
 
 std::unique_ptr<VTableLayout>
 NocturneVTableContext::createConstructionVTableLayout(
     const CXXRecordDecl *MostDerivedClass, CharUnits MostDerivedClassOffset,
-    bool MostDerivedClassIsVirtual, const CXXRecordDecl *LayoutClass,
-    SmallVectorImpl<SubVTableTables> *OutSubTables) {
+    bool MostDerivedClassIsVirtual, const CXXRecordDecl *LayoutClass) {
   NocturneVTableBuilder Builder(Context, *this, MostDerivedClass,
                                 MostDerivedClassOffset,
                                 MostDerivedClassIsVirtual, LayoutClass);
-  if (OutSubTables) {
-    const auto &Built = Builder.getSubVTableTables();
-    OutSubTables->assign(Built.begin(), Built.end());
-  }
   return createNocturneVTableLayout(Builder);
 }
 
@@ -1352,29 +1350,28 @@ uint64_t NocturneVTableContext::getMethodVTableSlot(GlobalDecl GD) {
   return It->second;
 }
 
-uint64_t
-NocturneVTableContext::getVirtualBaseIndex(const CXXRecordDecl *RD,
-                                           const CXXRecordDecl *VBase) {
+CharUnits NocturneVTableContext::getVirtualBaseOffsetOffset(
+    const CXXRecordDecl *RD, const CXXRecordDecl *VBase) {
   ClassPairTy Key(RD->getCanonicalDecl(), VBase->getCanonicalDecl());
-  auto It = VirtualBaseIndices.find(Key);
-  if (It != VirtualBaseIndices.end())
+  auto It = VirtualBaseOffsetOffsets.find(Key);
+  if (It != VirtualBaseOffsetOffsets.end())
     return It->second;
 
   const CXXRecordDecl *DefRD = RD->getDefinition();
-  assert(DefRD && "Record must have a definition to query vbase index");
+  assert(DefRD && "Record must have a definition to query vbase offset");
 
-  NocturneSubTableBuilder Builder(
+  NocturneInlineOffsetBuilder Builder(
       DefRD, DefRD, /*Overriders=*/nullptr,
       BaseSubobject(DefRD, CharUnits::Zero()), /*BaseIsVirtual=*/false,
       CharUnits::Zero());
 
   const CXXRecordDecl *CanonRD = DefRD->getCanonicalDecl();
-  for (const auto &Pair : Builder.getVBaseIndices())
-    VirtualBaseIndices.insert({{CanonRD, Pair.first}, Pair.second});
+  for (const auto &Pair : Builder.getVBaseOffsetOffsets())
+    VirtualBaseOffsetOffsets.insert({{CanonRD, Pair.first}, Pair.second});
 
-  It = VirtualBaseIndices.find(Key);
-  assert(It != VirtualBaseIndices.end() &&
-         "Missing Nocturne virtual base index");
+  It = VirtualBaseOffsetOffsets.find(Key);
+  assert(It != VirtualBaseOffsetOffsets.end() &&
+         "Missing Nocturne inline virtual base offset");
   return It->second;
 }
 

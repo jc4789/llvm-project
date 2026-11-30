@@ -12,8 +12,9 @@
 
 #include "Config.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringMap.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSet.h"
 #include "llvm/BinaryFormat/nos.h"
 #include "llvm/Support/MemoryBufferRef.h"
 #include <cstdint>
@@ -51,6 +52,7 @@ struct InputChunk {
 
 struct ObjSymbol {
   StringRef name;
+  StringRef shape;
   uint64_t scope = NOS_SCOPE_LOCAL;
   uint64_t flags = 0;
   uint64_t chunk = NOS_NO_INDEX;
@@ -89,18 +91,31 @@ public:
   std::vector<bool> unitLive;
 };
 
+enum class ExportMatch {
+  None,
+  Matched,
+  ShapeMismatch,
+  Ambiguous,
+};
+
 class LibraryFile {
 public:
   LibraryFile(StringRef path, MemoryBufferRef mb) : path(path), mb(mb) {}
 
   bool parse();
   bool hasExport(StringRef name) const { return exports.contains(name); }
+  ExportMatch matchExport(StringRef name, StringRef shape) const;
 
   StringRef path;
   MemoryBufferRef mb;
   uint64_t kind = 0; // NOS_KIND_LIBRARY or NOS_KIND_KERNEL
   StringRef imageName;
-  llvm::StringSet<> exports; // Union of EXPORTS and FORWARDS names
+  // Union of EXPORTS and FORWARDS: name -> deduplicated list of calling shapes.
+  // An empty StringRef entry denotes an unshaped export (shape_bytes == 0).
+  llvm::StringMap<llvm::SmallVector<StringRef, 1>> exports;
+
+private:
+  void addExport(StringRef name, StringRef shape);
 };
 
 // Returns byte width patched by a NOS_RELOC_* kind, or 0 if invalid.

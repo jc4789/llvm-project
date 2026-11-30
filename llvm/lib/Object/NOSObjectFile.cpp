@@ -207,6 +207,10 @@ NOSObjectFile::NOSObjectFile(MemoryBufferRef Source, Error &Err)
       Err = parseError(".NOBJ symbol name out of bounds");
       return;
     }
+    if (!checkNOSRange(Strings.size(), Sym.shape, Sym.shape_bytes)) {
+      Err = parseError(".NOBJ symbol shape out of bounds");
+      return;
+    }
     if (Sym.scope != NOS_SCOPE_LOCAL && Sym.scope != NOS_SCOPE_IMAGE) {
       Err = parseError(".NOBJ invalid symbol scope");
       return;
@@ -269,6 +273,14 @@ StringRef NOSObjectFile::getNOSSymbolName(uint64_t Index) const {
                         static_cast<size_t>(S.name_bytes));
 }
 
+StringRef NOSObjectFile::getNOSSymbolShape(uint64_t Index) const {
+  const nos_symbol &S = Symbols[Index];
+  if (S.shape_bytes == 0)
+    return {};
+  return Strings.substr(static_cast<size_t>(S.shape),
+                        static_cast<size_t>(S.shape_bytes));
+}
+
 ArrayRef<nos_relocation>
 NOSObjectFile::getNOSChunkRelocations(uint64_t ChunkIndex) const {
   const nos_chunk &C = Chunks[ChunkIndex];
@@ -289,6 +301,13 @@ uint64_t NOSObjectFile::getSymbolSize(DataRefImpl Symb) const {
   if (Idx >= Symbols.size())
     return 0;
   return Symbols[Idx].size;
+}
+
+StringRef NOSObjectFile::getSymbolShape(DataRefImpl Symb) const {
+  uint64_t Idx = getNOSDataRefIndex(Symb);
+  if (Idx >= Symbols.size())
+    return {};
+  return getNOSSymbolShape(Idx);
 }
 
 int64_t NOSObjectFile::getRelocationAddend(DataRefImpl Rel) const {

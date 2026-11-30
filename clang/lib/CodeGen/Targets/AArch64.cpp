@@ -262,6 +262,8 @@ AArch64ABIInfo::convertFixedToScalableVectorType(const VectorType *VT) const {
       return llvm::ScalableVectorType::get(
           llvm::Type::getInt16Ty(getVMContext()), 8);
 
+    case BuiltinType::Int32:
+    case BuiltinType::UInt32:
     case BuiltinType::Int:
     case BuiltinType::UInt:
       return llvm::ScalableVectorType::get(

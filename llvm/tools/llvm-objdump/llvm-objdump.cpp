@@ -3363,7 +3363,13 @@ void Dumper::printSymbol(const SymbolRef &Symbol,
   if (O.isXCOFF() && SymbolDescription)
     SymName = getXCOFFSymbolDescription(createSymbolInfo(O, Symbol), SymName);
 
-  outs() << ' ' << SymName << '\n';
+  outs() << ' ' << SymName;
+  if (const auto *NOS = dyn_cast<NOSObjectFileBase>(&O)) {
+    StringRef Shape = NOS->getSymbolShape(Symbol.getRawDataRefImpl());
+    if (!Shape.empty())
+      outs() << " [shape=" << toHex(Shape, /*LowerCase=*/true) << ']';
+  }
+  outs() << '\n';
 }
 
 static void printUnwindInfo(const ObjectFile *O) {

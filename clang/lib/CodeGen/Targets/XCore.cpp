@@ -494,9 +494,11 @@ static bool appendBuiltinType(SmallStringEnc &Enc, const BuiltinType *BT) {
     case BuiltinType::Short:
       EncType = "ss";
       break;
+    case BuiltinType::UInt32:
     case BuiltinType::UInt:
       EncType = "ui";
       break;
+    case BuiltinType::Int32:
     case BuiltinType::Int:
       EncType = "si";
       break;

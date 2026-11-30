@@ -29,9 +29,22 @@ using namespace llvm::jitlink;
 
 namespace {
 
-class NOSImportSlotVisitor {
+static constexpr char NullImportSlotContent[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+
+// 6-byte indirect jump through a RIP-relative 8-byte import slot:
+//   jmp qword ptr [rip + disp32]
+static constexpr char ImportStubContent[6] = {
+    static_cast<char>(0xFF), 0x25, 0x00, 0x00, 0x00, 0x00};
+
+class NOSImportSlotTableManager
+    : public TableManager<NOSImportSlotTableManager> {
 public:
-  NOSImportSlotVisitor(x86_64::GOTTableManager &GOT) : GOT(GOT) {}
+  static StringRef getSectionName() { return "$__NOS_BOUND"; }
+
+  explicit NOSImportSlotTableManager(LinkGraph &G) {
+    if ((BoundSection = G.findSectionByName(getSectionName())))
+      registerExistingEntries();
+  }
 
   bool visitEdge(LinkGraph &G, Block *B, Edge &E) {
     if (E.getKind() != nos_x86_64::RequestImportSlotAndTransformToPCRel32)
@@ -42,29 +55,117 @@ public:
              << " for " << E.getTarget() << "\n";
     });
     E.setKind(x86_64::PCRel32);
-    if (E.getTarget().hasName()) {
-      E.setTarget(GOT.getEntryForTarget(G, E.getTarget()));
-    } else {
-      Section *GOTSec = G.findSectionByName(x86_64::GOTTableManager::getSectionName());
-      if (!GOTSec)
-        GOTSec = &G.createSection(x86_64::GOTTableManager::getSectionName(),
-                                  orc::MemProt::Read);
-      E.setTarget(x86_64::createAnonymousPointer(G, *GOTSec, &E.getTarget()));
-    }
+    if (E.getTarget().hasName())
+      E.setTarget(getEntryForTarget(G, E.getTarget()));
+    else
+      E.setTarget(createAnonymousImportSlot(G, E.getTarget()));
     return true;
   }
 
+  Symbol &createEntry(LinkGraph &G, Symbol &Target) {
+    return createAnonymousImportSlot(G, Target);
+  }
+
 private:
-  x86_64::GOTTableManager &GOT;
+  Section &getBoundSection(LinkGraph &G) {
+    if (!BoundSection)
+      BoundSection = &G.createSection(getSectionName(), orc::MemProt::Read);
+    return *BoundSection;
+  }
+
+  Symbol &createAnonymousImportSlot(LinkGraph &G, Symbol &Target) {
+    auto &B = G.createContentBlock(getBoundSection(G), NullImportSlotContent,
+                                   orc::ExecutorAddr(~uint64_t(7)), 8, 0);
+    B.addEdge(x86_64::Pointer64, 0, Target, 0);
+    return G.addAnonymousSymbol(B, 0, sizeof(NullImportSlotContent),
+                                /*IsCallable=*/false, /*IsLive=*/false);
+  }
+
+  void registerExistingEntries() {
+    for (Symbol *SlotSym : BoundSection->symbols()) {
+      Block &B = SlotSym->getBlock();
+      if (B.edges_size() != 1)
+        continue;
+      const Edge &E = *B.edges().begin();
+      if (E.getKind() == x86_64::Pointer64 && E.getOffset() == 0 &&
+          E.getTarget().hasName())
+        registerPreExistingEntry(E.getTarget(), *SlotSym);
+    }
+  }
+
+  Section *BoundSection = nullptr;
+};
+
+class NOSImportStubTableManager
+    : public TableManager<NOSImportStubTableManager> {
+public:
+  static StringRef getSectionName() { return "$__NOS_STUBS"; }
+
+  NOSImportStubTableManager(LinkGraph &G,
+                            NOSImportSlotTableManager &ImportSlots)
+      : ImportSlots(ImportSlots) {
+    if ((StubsSection = G.findSectionByName(getSectionName())))
+      registerExistingEntries();
+  }
+
+  bool visitEdge(LinkGraph &G, Block *B, Edge &E) {
+    if (E.getKind() != x86_64::BranchPCRel32 || E.getTarget().isDefined())
+      return false;
+
+    LLVM_DEBUG({
+      dbgs() << "  Lowering NOS import stub branch at " << B->getFixupAddress(E)
+             << " for " << E.getTarget() << "\n";
+    });
+    E.setTarget(getEntryForTarget(G, E.getTarget()));
+    return true;
+  }
+
+  Symbol &createEntry(LinkGraph &G, Symbol &Target) {
+    Symbol &SlotSym = ImportSlots.getEntryForTarget(G, Target);
+    auto &B = G.createContentBlock(getStubsSection(G), ImportStubContent,
+                                   orc::ExecutorAddr(~uint64_t(5)), 1, 0);
+    B.addEdge(x86_64::PCRel32, 2, SlotSym, 0);
+    return G.addAnonymousSymbol(B, 0, sizeof(ImportStubContent),
+                                /*IsCallable=*/true, /*IsLive=*/false);
+  }
+
+private:
+  Section &getStubsSection(LinkGraph &G) {
+    if (!StubsSection)
+      StubsSection = &G.createSection(getSectionName(),
+                                      orc::MemProt::Read | orc::MemProt::Exec);
+    return *StubsSection;
+  }
+
+  void registerExistingEntries() {
+    for (Symbol *StubSym : StubsSection->symbols()) {
+      Block &B = StubSym->getBlock();
+      if (B.edges_size() != 1)
+        continue;
+      const Edge &StubEdge = *B.edges().begin();
+      if (StubEdge.getKind() != x86_64::PCRel32 || StubEdge.getOffset() != 2 ||
+          !StubEdge.getTarget().isDefined())
+        continue;
+      Block &SlotBlock = StubEdge.getTarget().getBlock();
+      if (SlotBlock.edges_size() != 1)
+        continue;
+      const Edge &SlotEdge = *SlotBlock.edges().begin();
+      if (SlotEdge.getKind() == x86_64::Pointer64 &&
+          SlotEdge.getOffset() == 0 && SlotEdge.getTarget().hasName())
+        registerPreExistingEntry(SlotEdge.getTarget(), *StubSym);
+    }
+  }
+
+  NOSImportSlotTableManager &ImportSlots;
+  Section *StubsSection = nullptr;
 };
 
 Error buildTables_NOS_x86_64(LinkGraph &G) {
   LLVM_DEBUG(dbgs() << "Visiting edges in .NOS graph:\n");
 
-  x86_64::GOTTableManager GOT(G);
-  x86_64::PLTTableManager PLT(G, GOT);
-  NOSImportSlotVisitor ImportSlots(GOT);
-  visitExistingEdges(G, GOT, PLT, ImportSlots);
+  NOSImportSlotTableManager ImportSlots(G);
+  NOSImportStubTableManager ImportStubs(G, ImportSlots);
+  visitExistingEdges(G, ImportSlots, ImportStubs);
   return Error::success();
 }
 
@@ -251,7 +352,7 @@ private:
       return Error::success();
     }
     default:
-      return x86_64::applyFixup(G, B, E, /*GOTSymbol=*/nullptr);
+      return x86_64::applyFixup(G, B, E, nullptr);
     }
   }
 };
@@ -293,8 +394,6 @@ void link_NOS_x86_64(std::unique_ptr<LinkGraph> G,
     Config.PostAllocationPasses.push_back(
         createDefineExternalSectionStartAndEndSymbolsPass(
             identifyNOSSectionStartAndEndSymbols));
-
-    Config.PreFixupPasses.push_back(x86_64::optimizeGOTAndStubAccesses);
   }
 
   if (auto Err = Ctx->modifyPassConfig(*G, Config))

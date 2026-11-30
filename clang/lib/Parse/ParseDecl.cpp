@@ -4358,6 +4358,10 @@ void Parser::ParseDeclarationSpecifiers(
       ConsumedEnd = PrevTokLocation;
       break;
     }
+    case tok::kw___int32:
+      isInvalid = DS.SetTypeSpecType(DeclSpec::TST_int32, Loc, PrevSpec,
+                                     DiagID, Policy);
+      break;
     case tok::kw___int128:
       isInvalid = DS.SetTypeSpecType(DeclSpec::TST_int128, Loc, PrevSpec,
                                      DiagID, Policy);
@@ -5587,6 +5591,7 @@ bool Parser::isKnownToBeTypeSpecifier(const Token &Tok) const {
     // type-specifiers
   case tok::kw_short:
   case tok::kw_long:
+  case tok::kw___int32:
   case tok::kw___int64:
   case tok::kw___int128:
   case tok::kw_signed:
@@ -5677,6 +5682,7 @@ bool Parser::isTypeSpecifierQualifier(const Token &Tok) {
     // type-specifiers
   case tok::kw_short:
   case tok::kw_long:
+  case tok::kw___int32:
   case tok::kw___int64:
   case tok::kw___int128:
   case tok::kw_signed:
@@ -5897,6 +5903,7 @@ bool Parser::isDeclarationSpecifier(
     // type-specifiers
   case tok::kw_short:
   case tok::kw_long:
+  case tok::kw___int32:
   case tok::kw___int64:
   case tok::kw___int128:
   case tok::kw_signed:

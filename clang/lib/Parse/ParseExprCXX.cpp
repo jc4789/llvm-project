@@ -2102,6 +2102,9 @@ void Parser::ParseCXXSimpleTypeSpecifier(DeclSpec &DS) {
   case tok::kw_int:
     DS.SetTypeSpecType(DeclSpec::TST_int, Loc, PrevSpec, DiagID, Policy);
     break;
+  case tok::kw___int32:
+    DS.SetTypeSpecType(DeclSpec::TST_int32, Loc, PrevSpec, DiagID, Policy);
+    break;
   case tok::kw___int128:
     DS.SetTypeSpecType(DeclSpec::TST_int128, Loc, PrevSpec, DiagID, Policy);
     break;

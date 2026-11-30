@@ -347,6 +347,7 @@ mlir::Type CIRGenTypes::convertType(QualType type) {
     // Signed integral types.
     case BuiltinType::Char_S:
     case BuiltinType::Int:
+    case BuiltinType::Int32:
     case BuiltinType::Int128:
     case BuiltinType::Long:
     case BuiltinType::LongLong:
@@ -432,6 +433,7 @@ mlir::Type CIRGenTypes::convertType(QualType type) {
     case BuiltinType::Char_U:
     case BuiltinType::UChar:
     case BuiltinType::UInt:
+    case BuiltinType::UInt32:
     case BuiltinType::UInt128:
     case BuiltinType::ULong:
     case BuiltinType::ULongLong:

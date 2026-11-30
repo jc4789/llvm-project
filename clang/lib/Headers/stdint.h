@@ -219,8 +219,13 @@ typedef __UINT32_TYPE__ uint32_t;
 #ifdef __int_least32_t
 typedef __int_least32_t int_least32_t;
 typedef __uint_least32_t uint_least32_t;
+#ifdef __INT_FAST32_TYPE__
+typedef __INT_FAST32_TYPE__ int_fast32_t;
+typedef __UINT_FAST32_TYPE__ uint_fast32_t;
+#else
 typedef __int_least32_t int_fast32_t;
 typedef __uint_least32_t uint_fast32_t;
+#endif
 #endif /* __int_least32_t */
 
 #ifdef __INT24_TYPE__
@@ -627,14 +632,24 @@ typedef __UINTMAX_TYPE__ uintmax_t;
 # define INT_LEAST32_MIN   __INT_LEAST32_MIN
 # define INT_LEAST32_MAX   __INT_LEAST32_MAX
 # define UINT_LEAST32_MAX __UINT_LEAST32_MAX
+#ifdef __INT_FAST32_MAX__
+# define INT_FAST32_MIN    (-__INT_FAST32_MAX__-1)
+# define INT_FAST32_MAX    __INT_FAST32_MAX__
+# define UINT_FAST32_MAX  __UINT_FAST32_MAX__
+#else
 # define INT_FAST32_MIN    __INT_LEAST32_MIN
 # define INT_FAST32_MAX    __INT_LEAST32_MAX
 # define UINT_FAST32_MAX  __UINT_LEAST32_MAX
+#endif
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 # define UINT_LEAST32_WIDTH __UINT_LEAST32_WIDTH
 # define INT_LEAST32_WIDTH  UINT_LEAST32_WIDTH
+#ifdef __INT_FAST32_WIDTH__
+# define UINT_FAST32_WIDTH  __INT_FAST32_WIDTH__
+#else
 # define UINT_FAST32_WIDTH  __UINT_LEAST32_WIDTH
+#endif
 # define INT_FAST32_WIDTH   UINT_FAST32_WIDTH
 #endif /* __STDC_VERSION__ */
 #endif /* __INT_LEAST32_MIN */

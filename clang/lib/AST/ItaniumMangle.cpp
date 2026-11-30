@@ -3260,6 +3260,9 @@ void CXXNameMangler::mangleType(const BuiltinType *T) {
   case BuiltinType::UShort:
     Out << 't';
     break;
+  case BuiltinType::UInt32:
+    Out << "u8__uint32";
+    break;
   case BuiltinType::UInt:
     Out << 'j';
     break;
@@ -3290,6 +3293,9 @@ void CXXNameMangler::mangleType(const BuiltinType *T) {
     break;
   case BuiltinType::Short:
     Out << 's';
+    break;
+  case BuiltinType::Int32:
+    Out << "u7__int32";
     break;
   case BuiltinType::Int:
     Out << 'i';
@@ -3994,7 +4000,9 @@ void CXXNameMangler::mangleNeonVectorType(const VectorType *T) {
     case BuiltinType::UChar:     EltName = "uint8_t"; break;
     case BuiltinType::Short:     EltName = "int16_t"; break;
     case BuiltinType::UShort:    EltName = "uint16_t"; break;
+    case BuiltinType::Int32:
     case BuiltinType::Int:       EltName = "int32_t"; break;
+    case BuiltinType::UInt32:
     case BuiltinType::UInt:      EltName = "uint32_t"; break;
     case BuiltinType::LongLong:  EltName = "int64_t"; break;
     case BuiltinType::ULongLong: EltName = "uint64_t"; break;
@@ -4034,6 +4042,7 @@ static StringRef mangleAArch64VectorBase(const BuiltinType *EltType) {
     return "Int8";
   case BuiltinType::Short:
     return "Int16";
+  case BuiltinType::Int32:
   case BuiltinType::Int:
     return "Int32";
   case BuiltinType::Long:
@@ -4043,6 +4052,7 @@ static StringRef mangleAArch64VectorBase(const BuiltinType *EltType) {
     return "Uint8";
   case BuiltinType::UShort:
     return "Uint16";
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
     return "Uint32";
   case BuiltinType::ULong:
@@ -4156,9 +4166,11 @@ void CXXNameMangler::mangleAArch64FixedSveVectorType(const VectorType *T) {
   case BuiltinType::UShort:
     TypeName = "__SVUint16_t";
     break;
+  case BuiltinType::Int32:
   case BuiltinType::Int:
     TypeName = "__SVInt32_t";
     break;
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
     TypeName = "__SVUint32_t";
     break;
@@ -4232,9 +4244,11 @@ void CXXNameMangler::mangleRISCVFixedRVVVectorType(const VectorType *T) {
   case BuiltinType::UShort:
     TypeNameOS << "uint16";
     break;
+  case BuiltinType::Int32:
   case BuiltinType::Int:
     TypeNameOS << "int32";
     break;
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
     TypeNameOS << "uint32";
     break;

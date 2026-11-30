@@ -549,6 +549,12 @@ bool ScanfSpecifier::fixType(QualType QT, QualType RawQT,
     LM.setKind(LengthModifier::AsShort);
     break;
 
+  // w32
+  case BuiltinType::Int32:
+  case BuiltinType::UInt32:
+    LM = LengthModifier("w32", LengthModifier::AsIntN, 32, 3);
+    break;
+
   // l
   case BuiltinType::Long:
   case BuiltinType::ULong:

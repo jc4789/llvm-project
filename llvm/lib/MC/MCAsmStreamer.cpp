@@ -324,6 +324,7 @@ public:
                      uint64_t Flags = 0) override;
   void emitNOSRepeatable(MCSymbol *Symbol) override;
   void emitNOSKeep() override;
+  void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) override;
   void emitXCOFFLocalCommonSymbol(MCSymbol *LabelSym, uint64_t Size,
                                   MCSymbol *CsectSym, Align Alignment) override;
   void emitXCOFFSymbolLinkageWithVisibility(MCSymbol *Symbol,
@@ -1052,6 +1053,18 @@ void MCAsmStreamer::emitNOSRepeatable(MCSymbol *Symbol) {
 
 void MCAsmStreamer::emitNOSKeep() {
   OS << "\t.nos_keep";
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {
+  OS << "\t.nos_shape\t";
+  Symbol->print(OS, MAI);
+  OS << ", \"";
+  for (unsigned char B : ShapeBytes) {
+    OS << hexdigit(B >> 4, /*LowerCase=*/true)
+       << hexdigit(B & 0xF, /*LowerCase=*/true);
+  }
+  OS << '"';
   EmitEOL();
 }
 

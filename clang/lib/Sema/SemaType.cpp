@@ -1144,6 +1144,19 @@ static QualType ConvertDeclSpecToType(TypeProcessingState &state) {
 
     break;
   }
+  case DeclSpec::TST_int32:
+    if (S.Context.getTargetInfo().getIntWidth() > 32) {
+      if (DS.getTypeSpecSign() == TypeSpecifierSign::Unsigned)
+        Result = Context.UInt32Ty;
+      else
+        Result = Context.Int32Ty;
+    } else {
+      if (DS.getTypeSpecSign() == TypeSpecifierSign::Unsigned)
+        Result = Context.UnsignedIntTy;
+      else
+        Result = Context.IntTy;
+    }
+    break;
   case DeclSpec::TST_int128:
     if (!S.Context.getTargetInfo().hasInt128Type() &&
         !(S.getLangOpts().isTargetDevice()))
@@ -8549,6 +8562,8 @@ static bool isPermittedNeonBaseType(QualType &Ty, VectorKind VecKind, Sema &S) {
          BTy->getKind() == BuiltinType::UChar ||
          BTy->getKind() == BuiltinType::Short ||
          BTy->getKind() == BuiltinType::UShort ||
+         BTy->getKind() == BuiltinType::Int32 ||
+         BTy->getKind() == BuiltinType::UInt32 ||
          BTy->getKind() == BuiltinType::Int ||
          BTy->getKind() == BuiltinType::UInt ||
          BTy->getKind() == BuiltinType::Long ||
@@ -10276,29 +10291,39 @@ static QualType ChangeIntegralSignedness(Sema &S, QualType BaseType,
     }
   }
 
-  bool Int128Unsupported = !S.Context.getTargetInfo().hasInt128Type();
-  std::array<CanQualType *, 6> AllSignedIntegers = {
-      &S.Context.SignedCharTy, &S.Context.ShortTy,    &S.Context.IntTy,
-      &S.Context.LongTy,       &S.Context.LongLongTy, &S.Context.Int128Ty};
-  ArrayRef<CanQualType *> AvailableSignedIntegers(
-      AllSignedIntegers.data(), AllSignedIntegers.size() - Int128Unsupported);
-  std::array<CanQualType *, 6> AllUnsignedIntegers = {
-      &S.Context.UnsignedCharTy,     &S.Context.UnsignedShortTy,
-      &S.Context.UnsignedIntTy,      &S.Context.UnsignedLongTy,
-      &S.Context.UnsignedLongLongTy, &S.Context.UnsignedInt128Ty};
-  ArrayRef<CanQualType *> AvailableUnsignedIntegers(AllUnsignedIntegers.data(),
-                                                    AllUnsignedIntegers.size() -
-                                                        Int128Unsupported);
-  ArrayRef<CanQualType *> *Consider =
-      IsMakeSigned ? &AvailableSignedIntegers : &AvailableUnsignedIntegers;
+  bool HasDistinctInt32 = S.Context.getTargetInfo().getIntWidth() > 32;
+  bool HasInt128 = S.Context.getTargetInfo().hasInt128Type();
+  SmallVector<CanQualType *, 7> AvailableSignedIntegers = {
+      &S.Context.SignedCharTy, &S.Context.ShortTy};
+  if (HasDistinctInt32)
+    AvailableSignedIntegers.push_back(&S.Context.Int32Ty);
+  AvailableSignedIntegers.push_back(&S.Context.IntTy);
+  AvailableSignedIntegers.push_back(&S.Context.LongTy);
+  AvailableSignedIntegers.push_back(&S.Context.LongLongTy);
+  if (HasInt128)
+    AvailableSignedIntegers.push_back(&S.Context.Int128Ty);
+
+  SmallVector<CanQualType *, 7> AvailableUnsignedIntegers = {
+      &S.Context.UnsignedCharTy, &S.Context.UnsignedShortTy};
+  if (HasDistinctInt32)
+    AvailableUnsignedIntegers.push_back(&S.Context.UInt32Ty);
+  AvailableUnsignedIntegers.push_back(&S.Context.UnsignedIntTy);
+  AvailableUnsignedIntegers.push_back(&S.Context.UnsignedLongTy);
+  AvailableUnsignedIntegers.push_back(&S.Context.UnsignedLongLongTy);
+  if (HasInt128)
+    AvailableUnsignedIntegers.push_back(&S.Context.UnsignedInt128Ty);
+
+  ArrayRef<CanQualType *> Consider =
+      IsMakeSigned ? ArrayRef<CanQualType *>(AvailableSignedIntegers)
+                   : ArrayRef<CanQualType *>(AvailableUnsignedIntegers);
 
   uint64_t BaseSize = S.Context.getTypeSize(BaseType);
   auto *Result =
-      llvm::find_if(*Consider, [&S, BaseSize](const CanQual<Type> *T) {
+      llvm::find_if(Consider, [&S, BaseSize](const CanQual<Type> *T) {
         return BaseSize == S.Context.getTypeSize(T->getTypePtr());
       });
 
-  assert(Result != Consider->end());
+  assert(Result != Consider.end());
   return QualType((*Result)->getTypePtr(), 0);
 }
 

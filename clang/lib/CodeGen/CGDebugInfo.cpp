@@ -1155,6 +1155,7 @@ llvm::DIType *CGDebugInfo::CreateType(const BuiltinType *BT) {
     Encoding = llvm::dwarf::DW_ATE_UTF;
     break;
   case BuiltinType::UShort:
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
   case BuiltinType::UInt128:
   case BuiltinType::ULong:
@@ -1163,6 +1164,7 @@ llvm::DIType *CGDebugInfo::CreateType(const BuiltinType *BT) {
     Encoding = llvm::dwarf::DW_ATE_unsigned;
     break;
   case BuiltinType::Short:
+  case BuiltinType::Int32:
   case BuiltinType::Int:
   case BuiltinType::Int128:
   case BuiltinType::Long:
@@ -2632,8 +2634,9 @@ void CGDebugInfo::CollectCXXBasesAux(
                              .getVirtualBaseOffsetOffset(RD, Base)
                              .getQuantity();
       } else if (CGM.getTarget().getCXXABI().isNocturne()) {
-        BaseOffset = 8 * CGM.getNocturneVTableContext()
-                             .getVirtualBaseIndex(RD, Base);
+        BaseOffset = 0 - CGM.getNocturneVTableContext()
+                             .getVirtualBaseOffsetOffset(RD, Base)
+                             .getQuantity();
       } else {
         // In the MS ABI, store the vbtable offset, which is analogous to the
         // vbase offset offset in Itanium.

@@ -340,12 +340,14 @@ TypeSpecifierType BuiltinTypeLoc::getWrittenTypeSpec() const {
     return TST_wchar;
   case BuiltinType::UChar:
   case BuiltinType::UShort:
+  case BuiltinType::UInt32:
   case BuiltinType::UInt:
   case BuiltinType::ULong:
   case BuiltinType::ULongLong:
   case BuiltinType::UInt128:
   case BuiltinType::SChar:
   case BuiltinType::Short:
+  case BuiltinType::Int32:
   case BuiltinType::Int:
   case BuiltinType::Long:
   case BuiltinType::LongLong:
