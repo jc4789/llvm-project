@@ -199,7 +199,7 @@ CODEGENOPT(MisExpect         , 1, 0, Benign) ///< Set when -Wmisexpect is enable
 CODEGENOPT(EnableSegmentedStacks , 1, 0, Benign) ///< Set when -fsplit-stack is enabled.
 CODEGENOPT(StackClashProtector, 1, 0, Benign) ///< Set when -fstack-clash-protection is enabled.
 CODEGENOPT(NoImplicitFloat   , 1, 0, Benign) ///< Set when -mno-implicit-float is enabled.
-CODEGENOPT(NocturneNoVectorABI, 1, 0, Benign) ///< Nocturne kernel/uefi GPR-only calling convention, independent of body SIMD ISA.
+CODEGENOPT(NocturneNoVectorBoundary, 1, 0, Benign) ///< Nocturne kernel/uefi: forbid float/vector types at function boundaries without changing the single ABI.
 CODEGENOPT(NullPointerIsValid , 1, 0, Benign) ///< Assume Null pointer deference is defined.
 CODEGENOPT(StrictLifetimes , 1, 0, Benign) ///< Assume an object is dead
                                            ///< after its destructor returns.

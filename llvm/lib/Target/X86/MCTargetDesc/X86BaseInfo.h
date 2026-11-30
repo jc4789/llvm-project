@@ -489,15 +489,15 @@ enum TOF {
   /// MO_NOS_IMPORT - On a Nocturne .NOS symbol operand, RIP-relative reference
   /// to the symbol's 8-byte import slot (NOS_RELOC_IMPORT_RELATIVE32).
   MO_NOS_IMPORT,
-  /// MO_NOS_THREAD32 - On a Nocturne .NOS TLS symbol operand, 32-bit offset
-  /// within the image's TLS block (NOS_RELOC_THREAD32).
+  /// MO_NOS_THREAD32 - On a Nocturne .NOS TLS symbol operand, 32-bit positive
+  /// offset within the image's indexed TLS block (NOS_RELOC_THREAD32).
   MO_NOS_THREAD32,
+  /// MO_NOS_THREAD_DIRECT32 - On a Nocturne .NOS program TLS symbol operand,
+  /// 32-bit positive FSBASE offset (NOS_RELOC_THREAD_DIRECT32).
+  MO_NOS_THREAD_DIRECT32,
   /// MO_NOS_THREAD_INDEX - RIP-relative reference to the image's 8-byte
   /// thread_index slot (NOS_RELOC_THREAD_INDEX_RELATIVE32).
   MO_NOS_THREAD_INDEX,
-  /// MO_NOS_HEADER_SLOT - RIP-relative reference to a private 8-byte constant
-  /// slot carrying a NOS_RELOC_HEADER64 relocation.
-  MO_NOS_HEADER_SLOT,
 };
 
 enum : uint64_t {

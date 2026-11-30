@@ -36,11 +36,10 @@ createLinkGraphFromNOSObject(MemoryBufferRef ObjectBuffer,
         "Truncated .NOBJ buffer: " + ObjectBuffer.getBufferIdentifier());
 
   uint64_t Magic = support::endian::read64le(Data.data());
-  uint64_t Format = support::endian::read64le(Data.data() + 8);
-  uint64_t Kind = support::endian::read64le(Data.data() + 16);
-  uint64_t Machine = support::endian::read64le(Data.data() + 24);
+  uint64_t Kind = support::endian::read64le(Data.data() + 8);
+  uint64_t Machine = support::endian::read64le(Data.data() + 16);
 
-  if (Magic != NOS_MAGIC_U64 || Format != NOS_FORMAT || Kind != NOS_KIND_OBJECT)
+  if (Magic != NOS_MAGIC_U64 || Kind != NOS_KIND_OBJECT)
     return make_error<JITLinkError>(
         "Not a valid 64-bit .NOBJ object: " +
         ObjectBuffer.getBufferIdentifier());

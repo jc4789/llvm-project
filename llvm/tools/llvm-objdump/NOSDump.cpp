@@ -28,9 +28,7 @@ Error objdump::getNOSRelocationValueString(const NOSObjectFileBase *Obj,
   uint64_t Type = Rel.getType();
   int64_t Addend = Obj->getRelocationAddend(Rel.getRawDataRefImpl());
 
-  if (Type == NOS_RELOC_HEADER64) {
-    OS << "<image_header>";
-  } else if (Type == NOS_RELOC_THREAD_INDEX_RELATIVE32) {
+  if (Type == NOS_RELOC_THREAD_INDEX_RELATIVE32) {
     OS << "<thread_index>";
   } else {
     symbol_iterator Sym = Rel.getSymbol();
@@ -55,82 +53,78 @@ Error objdump::getNOSRelocationValueString(const NOSObjectFileBase *Obj,
   return Error::success();
 }
 
-static void printNOSUnwindLanguage(raw_ostream &OS, const NOSImageFile &Img,
-                                   uint64_t LangOffset) {
-  Expected<ArrayRef<uint8_t>> LangBytes =
-      Img.getImageBytes(LangOffset, sizeof(nos_unwind_language));
-  if (!LangBytes) {
-    OS << "    language: <invalid offset " << format_hex(LangOffset, 18)
-       << ": " << toString(LangBytes.takeError()) << ">\n";
+static const char *getNOSUnwindClauseKindName(uint64_t Kind) {
+  switch (Kind) {
+  case NOS_UNWIND_CLAUSE_CLEANUP:
+    return "cleanup";
+  case NOS_UNWIND_CLAUSE_CATCH_ALL:
+    return "catch-all";
+  case NOS_UNWIND_CLAUSE_CATCH:
+    return "catch";
+  default:
+    return "unknown";
+  }
+}
+
+static void printNOSUnwindScope(raw_ostream &OS, const NOSImageFile &Img,
+                                uint64_t ScopeOffset) {
+  Expected<ArrayRef<uint8_t>> ScopeBytes =
+      Img.getImageBytes(ScopeOffset, sizeof(nos_unwind_scope));
+  if (!ScopeBytes) {
+    OS << "    scope: <invalid offset " << format_hex(ScopeOffset, 18) << ": "
+       << toString(ScopeBytes.takeError()) << ">\n";
     return;
   }
 
-  nos_unwind_language Lang = readNOSStruct<nos_unwind_language>(LangBytes->data());
-  OS << "    language @ " << format_hex(LangOffset, 18)
-     << ": handler=" << format_hex(Lang.handler, 18)
-     << " sites=" << Lang.site_count << " actions=" << Lang.action_count
-     << " types=" << Lang.type_count << '\n';
+  nos_unwind_scope Scope =
+      readNOSStruct<nos_unwind_scope>(ScopeBytes->data());
+  OS << "    scope @ " << format_hex(ScopeOffset, 18)
+     << ": matcher=" << format_hex(Scope.matcher, 18)
+     << " sites=" << Scope.site_count << " clauses=" << Scope.clause_count
+     << '\n';
 
-  if (Lang.site_count > 0) {
-    if (Lang.site_count > UINT64_MAX / sizeof(nos_unwind_site)) {
+  if (Scope.site_count > 0) {
+    if (Scope.site_count > UINT64_MAX / sizeof(nos_unwind_site)) {
       OS << "      sites: <count overflow>\n";
     } else {
       Expected<ArrayRef<uint8_t>> SitesBytes = Img.getImageBytes(
-          Lang.sites, Lang.site_count * sizeof(nos_unwind_site));
+          Scope.sites, Scope.site_count * sizeof(nos_unwind_site));
       if (!SitesBytes) {
         OS << "      sites: <invalid: " << toString(SitesBytes.takeError())
            << ">\n";
       } else {
-        for (uint64_t I = 0; I < Lang.site_count; ++I) {
+        for (uint64_t I = 0; I < Scope.site_count; ++I) {
           nos_unwind_site S = readNOSStruct<nos_unwind_site>(
               SitesBytes->data() + I * sizeof(nos_unwind_site));
           OS << "      site[" << I << "]: [" << format_hex(S.start, 18) << ", "
              << format_hex(S.start + S.length, 18)
              << ") landing=" << format_hex(S.landing, 18)
-             << " action=" << S.action << '\n';
+             << " clauses=[" << S.clause_first << ".."
+             << (S.clause_first + S.clause_count) << ")\n";
         }
       }
     }
   }
 
-  if (Lang.action_count > 0) {
-    if (Lang.action_count > UINT64_MAX / sizeof(nos_unwind_action)) {
-      OS << "      actions: <count overflow>\n";
+  if (Scope.clause_count > 0) {
+    if (Scope.clause_count > UINT64_MAX / sizeof(nos_unwind_clause)) {
+      OS << "      clauses: <count overflow>\n";
     } else {
-      Expected<ArrayRef<uint8_t>> ActionsBytes = Img.getImageBytes(
-          Lang.actions, Lang.action_count * sizeof(nos_unwind_action));
-      if (!ActionsBytes) {
-        OS << "      actions: <invalid: " << toString(ActionsBytes.takeError())
+      Expected<ArrayRef<uint8_t>> ClausesBytes = Img.getImageBytes(
+          Scope.clauses, Scope.clause_count * sizeof(nos_unwind_clause));
+      if (!ClausesBytes) {
+        OS << "      clauses: <invalid: " << toString(ClausesBytes.takeError())
            << ">\n";
       } else {
-        for (uint64_t I = 0; I < Lang.action_count; ++I) {
-          nos_unwind_action A = readNOSStruct<nos_unwind_action>(
-              ActionsBytes->data() + I * sizeof(nos_unwind_action));
-          OS << "      action[" << I << "]: type=" << A.type
-             << (A.type == 0 ? " (cleanup)" : "") << " next=" << A.next << '\n';
-        }
-      }
-    }
-  }
-
-  if (Lang.type_count > 0) {
-    if (Lang.type_count > UINT64_MAX / sizeof(uint64_t)) {
-      OS << "      types: <count overflow>\n";
-    } else {
-      Expected<ArrayRef<uint8_t>> TypesBytes =
-          Img.getImageBytes(Lang.types, Lang.type_count * sizeof(uint64_t));
-      if (!TypesBytes) {
-        OS << "      types: <invalid: " << toString(TypesBytes.takeError())
-           << ">\n";
-      } else {
-        for (uint64_t I = 0; I < Lang.type_count; ++I) {
-          uint64_t TypeSlot =
-              support::endian::read64le(TypesBytes->data() + I * sizeof(uint64_t));
-          OS << "      type[" << I << "]: ";
-          if (TypeSlot == 0)
-            OS << "<catch-all>\n";
-          else
-            OS << format_hex(TypeSlot, 18) << '\n';
+        for (uint64_t I = 0; I < Scope.clause_count; ++I) {
+          nos_unwind_clause C = readNOSStruct<nos_unwind_clause>(
+              ClausesBytes->data() + I * sizeof(nos_unwind_clause));
+          OS << "      clause[" << I
+             << "]: kind=" << getNOSUnwindClauseKindName(C.kind)
+             << " selector=" << C.selector;
+          if (C.kind == NOS_UNWIND_CLAUSE_CATCH)
+            OS << " type=" << format_hex(C.type_offset, 18);
+          OS << '\n';
         }
       }
     }
@@ -142,7 +136,7 @@ void objdump::printNOSUnwindInfo(const NOSObjectFileBase *Obj) {
       "rbx", "rbp", "r12", "r13", "r14", "r15",
   };
 
-  Expected<std::vector<nos_unwind>> TableOrErr = Obj->getUnwindTable();
+  Expected<std::vector<nos_obj_unwind>> TableOrErr = Obj->getUnwindTable();
   if (!TableOrErr) {
     outs() << "error reading .NOS unwind table: "
            << toString(TableOrErr.takeError()) << '\n';
@@ -157,9 +151,17 @@ void objdump::printNOSUnwindInfo(const NOSObjectFileBase *Obj) {
   }
 
   const auto *Img = dyn_cast<NOSImageFile>(Obj);
-  OS << "NOS Unwind Table (" << Table.size() << " entries, 80 bytes each):\n";
+  if (Img) {
+    OS << "NOS Unwind Table (" << Table.size()
+       << " entries, 32 bytes each; " << Img->getUnwindDescs().size()
+       << " frame descriptors, 56 bytes each):\n";
+  } else {
+    OS << "NOS Unwind Table (" << Table.size()
+       << " object entries, 80 bytes each):\n";
+  }
+
   for (size_t I = 0; I < Table.size(); ++I) {
-    const nos_unwind &U = Table[I];
+    const nos_obj_unwind &U = Table[I];
     const char *BaseReg = (U.frame & NOS_UNWIND_FRAME_RBP) ? "rbp" : "rsp";
     uint64_t FrameOff = U.frame & NOS_UNWIND_FRAME_OFFSET;
 
@@ -183,11 +185,11 @@ void objdump::printNOSUnwindInfo(const NOSObjectFileBase *Obj) {
       OS << '}';
     OS << '\n';
 
-    if (U.language != 0) {
+    if (U.scope != 0) {
       if (Img)
-        printNOSUnwindLanguage(OS, *Img, U.language);
+        printNOSUnwindScope(OS, *Img, U.scope);
       else
-        OS << "    language: " << format_hex(U.language, 18) << '\n';
+        OS << "    scope: " << format_hex(U.scope, 18) << '\n';
     }
   }
 }

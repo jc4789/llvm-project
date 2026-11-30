@@ -1724,6 +1724,45 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
 
   // Check if the environment version is valid except wasm case.
   llvm::Triple Triple = TC.getTriple();
+  if (Triple.isOSNocturne()) {
+    const llvm::opt::OptTable &Opts = getOpts();
+    if (Arg *OutArg = TranslatedArgs->getLastArg(options::OPT_nocturne_out_EQ)) {
+      if (TranslatedArgs->hasArg(options::OPT_o)) {
+        Diag(diag::err_drv_argument_not_allowed_with)
+            << OutArg->getAsString(*TranslatedArgs) << "-o";
+      } else {
+        TranslatedArgs->AddSeparateArg(OutArg, Opts.getOption(options::OPT_o),
+                                       OutArg->getValue());
+      }
+    }
+    if (Arg *EmitArg =
+            TranslatedArgs->getLastArg(options::OPT_nocturne_emit_EQ)) {
+      StringRef EmitVal = EmitArg->getValue();
+      if (EmitVal == "preprocess") {
+        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_E));
+      } else if (EmitVal == "module-interface" || EmitVal == "pch") {
+        TranslatedArgs->AddFlagArg(EmitArg,
+                                   Opts.getOption(options::OPT__precompile));
+      } else if (EmitVal == "syntax-only") {
+        TranslatedArgs->AddFlagArg(EmitArg,
+                                   Opts.getOption(options::OPT_fsyntax_only));
+      } else if (EmitVal == "assembly") {
+        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_S));
+      } else if (EmitVal == "ir") {
+        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_S));
+        TranslatedArgs->AddFlagArg(EmitArg,
+                                   Opts.getOption(options::OPT_emit_llvm));
+      } else if (EmitVal == "bitcode") {
+        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_c));
+        TranslatedArgs->AddFlagArg(EmitArg,
+                                   Opts.getOption(options::OPT_emit_llvm));
+      } else if (EmitVal == "object") {
+        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_c));
+      }
+      // Link emit kinds (merged-object, program, library, driver, kernel, uefi)
+      // run through phases::Link and invoke nos-link.
+    }
+  }
   if (!Triple.isWasm()) {
     StringRef TripleVersionName = Triple.getEnvironmentVersionString();
     StringRef TripleObjectFormat =
@@ -6692,17 +6731,17 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
     } else {
       const char *DefaultName = getDefaultImageName();
       if (C.getDefaultToolChain().getTriple().isOSBinFormatNOS()) {
-        StringRef Kind =
-            C.getArgs().getLastArgValue(options::OPT_nocturne_kind_EQ);
-        if (Kind == "object")
+        StringRef Emit =
+            C.getArgs().getLastArgValue(options::OPT_nocturne_emit_EQ);
+        if (Emit == "merged-object")
           DefaultName = "a.NOBJ";
-        else if (Kind == "library")
+        else if (Emit == "library")
           DefaultName = "a.NLIB";
-        else if (Kind == "driver")
+        else if (Emit == "driver")
           DefaultName = "a.NDRV";
-        else if (Kind == "kernel")
+        else if (Emit == "kernel")
           DefaultName = "a.NKRN";
-        else if (Kind == "uefi")
+        else if (Emit == "uefi")
           DefaultName = "a.EFI";
       }
       SmallString<128> Output(DefaultName);

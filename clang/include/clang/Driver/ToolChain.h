@@ -366,7 +366,7 @@ public:
   const llvm::opt::Arg *getRTTIArg() const { return CachedRTTIArg; }
 
   // Returns the RTTIMode for the toolchain with the current arguments.
-  RTTIMode getRTTIMode() const { return CachedRTTIMode; }
+  virtual RTTIMode getRTTIMode() const { return CachedRTTIMode; }
 
   // Returns the ExceptionsMode for the toolchain with the current arguments.
   ExceptionsMode getExceptionsMode() const { return CachedExceptionsMode; }

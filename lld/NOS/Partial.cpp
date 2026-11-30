@@ -52,7 +52,8 @@ bool checkRange(uint64_t offset, uint64_t bytes, uint64_t total) {
 struct OutChunkRecord {
   const InputChunk *src = nullptr;
   nos_chunk raw{};
-  std::vector<uint8_t> patchedData; // Used when remapping string offsets
+  std::vector<uint8_t> patchedData; // Used when remapping string/shape offsets
+  ArrayRef<uint8_t> rawData;        // Used for --attach payloads when src == nullptr
 };
 
 } // namespace
@@ -71,6 +72,7 @@ void writePartialObject() {
   features.erase(std::unique(features.begin(), features.end()), features.end());
 
   StringPool strPool;
+  ShapePool shapePool;
   std::vector<OutChunkRecord> outChunks;
   DenseMap<const InputChunk *, uint64_t> chunkMap;
 
@@ -102,9 +104,8 @@ void writePartialObject() {
       auto [nameOff, nameBytes] = strPool.add(c.name);
       rec.raw.name = nameOff;
       rec.raw.name_bytes = nameBytes;
-      rec.raw.priority = c.priority;
 
-      // Remap string-pool references inside DRIVER and FORWARDS chunks.
+      // Remap string/shape-pool references inside DRIVER and FORWARDS chunks.
       if ((c.flags & NOS_CHUNK_DRIVER) != 0 && c.size == sizeof(nos_driver)) {
         nos_driver d = readNosStruct<nos_driver>(c.data.data());
         if (d.name_bytes > 0 &&
@@ -134,12 +135,13 @@ void writePartialObject() {
             f.name = off;
             f.name_bytes = len;
           }
-          if (f.shape_bytes > 0 &&
-              checkRange(f.shape, f.shape_bytes, obj->strings.size())) {
-            StringRef s = obj->strings.slice(
+          if (f.shape_bytes > 0 && (f.shape & 7) == 0 &&
+              (f.shape_bytes & 7) == 0 &&
+              checkRange(f.shape, f.shape_bytes, obj->shapes.size())) {
+            StringRef s = obj->shapes.slice(
                 static_cast<size_t>(f.shape),
                 static_cast<size_t>(f.shape + f.shape_bytes));
-            auto [off, len] = strPool.add(s);
+            auto [off, len] = shapePool.add(s);
             f.shape = off;
             f.shape_bytes = len;
           }
@@ -171,6 +173,22 @@ void writePartialObject() {
   if (totalUnits == 0)
     totalUnits = 1;
 
+  for (const AttachedFile &af : ctx.attachedFiles) {
+    OutChunkRecord rec;
+    rec.raw.kind = NOS_CHUNK_ATTACHED;
+    rec.raw.flags = NOS_CHUNK_KEEP;
+    rec.raw.unit = 0;
+    rec.raw.align = 8;
+    rec.raw.bytes = static_cast<uint64_t>(af.mb.getBufferSize());
+    auto [nameOff, nameBytes] = strPool.add(af.name);
+    rec.raw.name = nameOff;
+    rec.raw.name_bytes = nameBytes;
+    rec.rawData = ArrayRef<uint8_t>(
+        reinterpret_cast<const uint8_t *>(af.mb.getBufferStart()),
+        af.mb.getBufferSize());
+    outChunks.push_back(std::move(rec));
+  }
+
   // Build output symbols and deduplicated imports.
   std::vector<nos_symbol> outSymbols;
   std::vector<nos_obj_import> outImports;
@@ -189,7 +207,6 @@ void writePartialObject() {
     imp.library = libOff;
     imp.library_bytes = libBytes;
     imp.flags = flags;
-    imp.reserved = 0;
     uint64_t idx = static_cast<uint64_t>(outImports.size());
     outImports.push_back(imp);
     return idx;
@@ -213,7 +230,7 @@ void writePartialObject() {
 
       nos_symbol sym{};
       auto [nameOff, nameBytes] = strPool.add(raw.name);
-      auto [shapeOff, shapeBytes] = strPool.add(raw.shape);
+      auto [shapeOff, shapeBytes] = shapePool.add(raw.shape);
       sym.name = nameOff;
       sym.name_bytes = nameBytes;
       sym.shape = shapeOff;
@@ -235,7 +252,7 @@ void writePartialObject() {
 
     nos_symbol out{};
     auto [nameOff, nameBytes] = strPool.add(sym->name);
-    auto [shapeOff, shapeBytes] = strPool.add(sym->shape);
+    auto [shapeOff, shapeBytes] = shapePool.add(sym->shape);
     out.name = nameOff;
     out.name_bytes = nameBytes;
     out.shape = shapeOff;
@@ -270,6 +287,8 @@ void writePartialObject() {
   std::vector<nos_relocation> outRelocs;
   for (OutChunkRecord &rec : outChunks) {
     const InputChunk *c = rec.src;
+    if (!c)
+      continue;
     const ObjectFile *obj = c->file;
     rec.raw.reloc_first = static_cast<uint64_t>(outRelocs.size());
     rec.raw.reloc_count = static_cast<uint64_t>(c->relocs.size());
@@ -312,6 +331,13 @@ void writePartialObject() {
   if (!strPool.empty()) {
     stringsOff = cursor;
     cursor += strPool.size();
+  }
+
+  uint64_t shapesOff = 0;
+  if (!shapePool.empty()) {
+    cursor = alignToU64(cursor, 8);
+    shapesOff = cursor;
+    cursor += shapePool.size();
   }
 
   uint64_t chunksOff = 0;
@@ -372,7 +398,6 @@ void writePartialObject() {
 
   nos_object_head head{};
   head.magic = NOS_MAGIC_U64;
-  head.format = NOS_FORMAT;
   head.kind = NOS_KIND_OBJECT;
   head.machine = NOS_MACHINE_X86_64;
   head.head_bytes = sizeof(nos_object_head);
@@ -381,6 +406,8 @@ void writePartialObject() {
   head.unit_count = totalUnits;
   head.strings = stringsOff;
   head.strings_bytes = strPool.size();
+  head.shapes = shapesOff;
+  head.shapes_bytes = shapePool.size();
   head.chunks = chunksOff;
   head.chunk_count = static_cast<uint64_t>(outChunks.size());
   head.chunk_bytes = sizeof(nos_chunk);
@@ -402,6 +429,10 @@ void writePartialObject() {
     std::memcpy(out + stringsOff, strPool.bytes().data(),
                 static_cast<size_t>(strPool.size()));
 
+  if (!shapePool.empty())
+    std::memcpy(out + shapesOff, shapePool.bytes().data(),
+                static_cast<size_t>(shapePool.size()));
+
   for (size_t i = 0; i < outChunks.size(); ++i)
     writeNosStruct(out + chunksOff + i * sizeof(nos_chunk), outChunks[i].raw);
 
@@ -422,8 +453,11 @@ void writePartialObject() {
     if (!rec.patchedData.empty()) {
       std::memcpy(out + rec.raw.data_offset, rec.patchedData.data(),
                   static_cast<size_t>(rec.raw.bytes));
-    } else {
+    } else if (rec.src) {
       std::memcpy(out + rec.raw.data_offset, rec.src->data.data(),
+                  static_cast<size_t>(rec.raw.bytes));
+    } else {
+      std::memcpy(out + rec.raw.data_offset, rec.rawData.data(),
                   static_cast<size_t>(rec.raw.bytes));
     }
   }

@@ -220,15 +220,15 @@ private:
         Edge::OffsetT Offset = BaseOff + Rel.offset;
         Edge::AddendT Addend = static_cast<int64_t>(Rel.addend);
 
-        if (Rel.kind == NOS_RELOC_HEADER64) {
-          Symbol &HdrSym = getOrCreateImageHeaderSymbol();
-          B->addEdge(x86_64::Pointer64, Offset, HdrSym, Addend);
-          continue;
-        }
         if (Rel.kind == NOS_RELOC_THREAD_INDEX_RELATIVE32) {
           Symbol &IdxSym = getOrCreateThreadIndexSymbol();
           B->addEdge(x86_64::PCRel32, Offset, IdxSym, Addend);
           continue;
+        }
+        if (Rel.kind == NOS_RELOC_THREAD_DIRECT32) {
+          return make_error<JITLinkError>(
+              "NOS_RELOC_THREAD_DIRECT32 is not permitted in JIT code in " +
+              G->getName());
         }
 
         Symbol *Target = getGraphSymbol(Rel.symbol);

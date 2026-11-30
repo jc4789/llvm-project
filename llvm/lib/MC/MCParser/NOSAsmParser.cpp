@@ -52,7 +52,7 @@ public:
   }
 
   /// .nos_chunk "name", <kind> [, keep | driver | driver_rules | kernel |
-  ///            forwards | attached="name" | priority=<n> | unique, <id>]
+  ///            forwards | attached="name" | unique, <id>]
   bool ParseDirectiveNOSChunk(StringRef, SMLoc) {
     std::string Name;
     if (getParser().parseEscapedString(Name))
@@ -73,7 +73,6 @@ public:
     uint64_t ChunkFlags = 0;
     std::string AttachedName;
     unsigned UniqueID = MCSection::NonUniqueID;
-    uint64_t Priority = NOS_NO_INDEX;
 
     while (parseOptionalToken(AsmToken::Comma)) {
       StringRef Opt;
@@ -96,13 +95,6 @@ public:
           return true;
         if (getParser().parseEscapedString(AttachedName))
           return TokError("expected quoted name after 'attached='");
-      } else if (Opt == "priority") {
-        if (parseToken(AsmToken::Equal, "expected '=' after 'priority'"))
-          return true;
-        int64_t Val = 0;
-        if (getParser().parseAbsoluteExpression(Val) || Val < 0)
-          return TokError("expected non-negative priority after 'priority='");
-        Priority = static_cast<uint64_t>(Val);
       } else if (Opt == "unique") {
         if (parseToken(AsmToken::Comma, "expected ',' after 'unique'"))
           return true;
@@ -121,8 +113,6 @@ public:
     MCSectionNOS *Sec = getContext().getNOSSection(
         Name, ChunkKind, ChunkFlags, AttachedName, /*ComdatSym=*/nullptr,
         UniqueID);
-    if (Priority != NOS_NO_INDEX)
-      Sec->setPriority(Priority);
     getStreamer().switchSection(Sec);
     return false;
   }

@@ -71,29 +71,6 @@ public:
   LLVM_ABI static DynamicLibrary
   getPermanentLibrary(const char *filename, std::string *errMsg = nullptr);
 
-#if defined(__nocturne__)
-  /// Nocturne：文書 filename のライブラリーを、契約（プロバイダー provider の
-  /// major と、要る版 minor）の実装として読み込む（中核のライブラリーの
-  /// n_image_load。Nocturne の docs/records/nos-20261127/sekkei.md の 2.8）。
-  /// シンボルは provider のエクスポートから引く。契約を名指さない
-  /// getPermanentLibrary(filename) は依存の読み込みで、イメージの中を名前だけで
-  /// 引く。
-  LLVM_ABI static DynamicLibrary getPermanentLibrary(const char *filename,
-                                                     const char *provider,
-                                                     unsigned major,
-                                                     unsigned minor,
-                                                     std::string *errMsg = nullptr);
-
-  /// Nocturne：プロセスの、プロセスに一つのプロバイダー provider の major の
-  /// 提供者（中核のライブラリー、C++ のランタイム）を、provider のエクスポートを
-  /// 引くライブラリーとして足す（n_image_for_provider）。プロセスのハンドルの
-  /// 引き当ては、AddSymbol の記号と、こうして名指したライブラリーと、文書から
-  /// 読み込んだライブラリーだけを見る。
-  LLVM_ABI static DynamicLibrary
-  getPermanentProvider(const char *provider, unsigned major,
-                       std::string *errMsg = nullptr);
-#endif
-
   /// Registers an externally loaded library. The library will be unloaded
   /// when the program terminates.
   ///

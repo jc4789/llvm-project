@@ -638,7 +638,7 @@ std::error_code openFileForRead(const Twine &Name, int &ResultFD,
   sandbox::violationIfEnabled();
 
   std::error_code EC =
-      openFile(Name, ResultFD, CD_OpenExisting, FA_Read, Flags, 0666);
+      openFile(Name, ResultFD, CD_OpenExisting, FA_Read, Flags, 0);
   if (EC)
     return EC;
   // ほかの系と同じく、得られなければ空のまま。
@@ -834,7 +834,9 @@ std::error_code real_path(const Twine &Path, SmallVectorImpl<char> &Dest,
   SmallString<256> Full;
   if (std::error_code EC = nocturne::completePath(Path, Full))
     return EC;
-  const size_t Root = 3; // "C:\"
+  const size_t Root = 3; // "<Drive>:\"
+  if (Full.size() < Root || Full[1] != ':' || Full[2] != '\\')
+    return make_error_code(errc::invalid_argument);
   Dest.append(Full.begin(), Full.begin() + Root);
   for (size_t Start = Root; Start < Full.size();) {
     size_t End = std::min(Full.find('\\', Start), Full.size());
@@ -874,12 +876,12 @@ bool home_directory(SmallVectorImpl<char> &Result) {
   return assignFolder(Result, n_user_folder);
 }
 
-// アプリが持つものは、利用者の AppData の中の、アプリの身元の名前のフォルダー（n_app_data_folder）に置く。
-// LLVM は自分の下のフォルダーを足すので、ここは AppData。
+// プログラムが持つ利用者のデータは C:\Users\<利用者>\ProgramData\<名前>
+// （docs/userland.md §2）。LLVM は自分の下のフォルダーを足すので、ここは ProgramData。
 bool user_config_directory(SmallVectorImpl<char> &Result) {
   if (!assignFolder(Result, n_user_folder))
     return false;
-  append(Result, "AppData");
+  append(Result, "ProgramData");
   return true;
 }
 
@@ -888,7 +890,7 @@ bool cache_directory(SmallVectorImpl<char> &Result) {
 }
 
 void system_temp_directory(bool ErasedOnReboot, SmallVectorImpl<char> &Result) {
-  // このプロセスの一時のフォルダー（利用者のフォルダーの AppData\Temp）。
+  // このプロセスの一時のフォルダー（n_temp_folder）。
   assignFolder(Result, n_temp_folder);
 }
 

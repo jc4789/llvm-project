@@ -2265,6 +2265,8 @@ static void getTrivialDefaultFunctionAttributes(
     FuncAttrs.addAttribute("indirect-tls-seg-refs");
   if (CodeGenOpts.NoImplicitFloat)
     FuncAttrs.addAttribute(llvm::Attribute::NoImplicitFloat);
+  if (CodeGenOpts.NocturneNoVectorBoundary)
+    FuncAttrs.addAttribute("nocturne-no-vector-boundary");
 
   if (AttrOnCallSite) {
     // Attributes that should go on the call site only.

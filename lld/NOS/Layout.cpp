@@ -12,7 +12,9 @@
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/Support/Endian.h"
 #include <algorithm>
+#include <array>
 #include <cstring>
+#include <map>
 
 using namespace llvm;
 using namespace llvm::support::endian;
@@ -56,7 +58,7 @@ bool isRelocTargetImported(const InputChunk *c, const nos_relocation &r,
 } // namespace
 
 bool isUnwindRecordLive(const InputChunk *c, uint64_t recIdx) {
-  const uint64_t recOff = recIdx * sizeof(nos_unwind);
+  const uint64_t recOff = recIdx * sizeof(nos_obj_unwind);
   const ObjectFile *obj = c->file;
   for (const nos_relocation &r : c->relocs) {
     if (r.offset != recOff)
@@ -129,7 +131,7 @@ bool computeImageLayout(ImageLayout &layout) {
       case NOS_CHUNK_CODE:
         if (c.hasBoundFixup) {
           error(obj->path + ": CODE chunk[" + Twine(c.index) +
-                "] cannot contain ABSOLUTE64 or HEADER64 relocation");
+                "] cannot contain ABSOLUTE64 relocation");
           return false;
         }
         layout.codeChunks.push_back(&c);
@@ -217,7 +219,7 @@ bool computeImageLayout(ImageLayout &layout) {
     auto [off, len] = layout.strings.add(ex.name);
     ex.nameOff = off;
     ex.nameBytes = len;
-    auto [sOff, sLen] = layout.strings.add(ex.shape);
+    auto [sOff, sLen] = layout.shapes.add(ex.shape);
     ex.shapeOff = sOff;
     ex.shapeBytes = sLen;
     exportKeySet.insert({ex.name, ex.shape});
@@ -238,11 +240,16 @@ bool computeImageLayout(ImageLayout &layout) {
       nos_forward raw = readNosStruct<nos_forward>(
           c->data.data() + i * sizeof(nos_forward));
       if (!checkRange(raw.name, raw.name_bytes, obj->strings.size()) ||
-          !checkRange(raw.shape, raw.shape_bytes, obj->strings.size()) ||
           !checkRange(raw.library, raw.library_bytes, obj->strings.size()) ||
           !checkRange(raw.target, raw.target_bytes, obj->strings.size())) {
         error(obj->path + ": FORWARDS entry[" + Twine(i) +
               "] string out of bounds");
+        return false;
+      }
+      if ((raw.shape & 7) != 0 || (raw.shape_bytes & 7) != 0 ||
+          !checkRange(raw.shape, raw.shape_bytes, obj->shapes.size())) {
+        error(obj->path + ": FORWARDS entry[" + Twine(i) +
+              "] shape out of SHAPES bounds or unaligned");
         return false;
       }
       ForwardEntry fw;
@@ -251,7 +258,7 @@ bool computeImageLayout(ImageLayout &layout) {
           static_cast<size_t>(raw.name + raw.name_bytes));
       fw.shape =
           raw.shape_bytes
-              ? obj->strings.slice(
+              ? obj->shapes.slice(
                     static_cast<size_t>(raw.shape),
                     static_cast<size_t>(raw.shape + raw.shape_bytes))
               : StringRef();
@@ -270,7 +277,7 @@ bool computeImageLayout(ImageLayout &layout) {
         return false;
       }
       auto [nOff, nLen] = layout.strings.add(fw.name);
-      auto [sOff, sLen] = layout.strings.add(fw.shape);
+      auto [sOff, sLen] = layout.shapes.add(fw.shape);
       auto [lOff, lLen] = layout.strings.add(fw.library);
       auto [tOff, tLen] = layout.strings.add(fw.target);
       fw.nameOff = nOff;
@@ -345,8 +352,6 @@ bool computeImageLayout(ImageLayout &layout) {
 
   std::sort(layout.ctorChunks.begin(), layout.ctorChunks.end(),
             [](const InputChunk *a, const InputChunk *b) {
-              if (a->priority != b->priority)
-                return a->priority < b->priority;
               if (a->file->fileIndex != b->file->fileIndex)
                 return a->file->fileIndex < b->file->fileIndex;
               return a->index < b->index;
@@ -360,22 +365,57 @@ bool computeImageLayout(ImageLayout &layout) {
     layout.ctorCount += c->size / sizeof(uint64_t);
   }
 
-  for (const InputChunk *c : layout.unwindChunks) {
-    if (c->size % sizeof(nos_unwind) != 0) {
-      error(c->file->path + ": UNWIND chunk size is not a multiple of 80");
-      return false;
+  // Deduplicate (frame, saved[6]) into NOS_TABLE_UNWIND_DESCS (56 byte) while
+  // recording each live 80-byte nos_obj_unwind source record.
+  {
+    using UnwindFrameKey = std::array<uint64_t, 1 + NOS_UNWIND_SAVED>;
+    std::map<UnwindFrameKey, uint64_t> frameDescMap;
+    for (const InputChunk *c : layout.unwindChunks) {
+      if (c->size % sizeof(nos_obj_unwind) != 0) {
+        error(c->file->path + ": UNWIND chunk size is not a multiple of 80");
+        return false;
+      }
+      uint64_t recCount = c->size / sizeof(nos_obj_unwind);
+      for (uint64_t i = 0; i < recCount; ++i) {
+        if (!isUnwindRecordLive(c, i))
+          continue;
+        nos_obj_unwind raw = readNosStruct<nos_obj_unwind>(
+            c->data.data() + i * sizeof(nos_obj_unwind));
+        UnwindFrameKey key;
+        key[0] = raw.frame;
+        for (unsigned r = 0; r < NOS_UNWIND_SAVED; ++r)
+          key[1 + r] = raw.saved[r];
+        auto [it, inserted] = frameDescMap.try_emplace(
+            key, static_cast<uint64_t>(layout.unwindDescs.size()));
+        if (inserted) {
+          nos_unwind_frame desc{};
+          desc.frame = raw.frame;
+          for (unsigned r = 0; r < NOS_UNWIND_SAVED; ++r)
+            desc.saved[r] = raw.saved[r];
+          layout.unwindDescs.push_back(desc);
+        }
+        layout.liveUnwindRecords.push_back({c, i, it->second});
+      }
     }
-    uint64_t recCount = c->size / sizeof(nos_unwind);
-    for (uint64_t i = 0; i < recCount; ++i) {
-      if (isUnwindRecordLive(c, i))
-        layout.unwindCount++;
-    }
+    layout.unwindCount = static_cast<uint64_t>(layout.liveUnwindRecords.size());
   }
 
   for (const InputChunk *c : layout.attachedChunks) {
     AttachedEntry ae;
-    ae.chunk = c;
+    ae.data = c->data;
+    ae.align = std::max<uint64_t>(c->align, 8);
     auto [off, len] = layout.strings.add(c->name);
+    ae.nameOff = off;
+    ae.nameBytes = len;
+    layout.attached.push_back(ae);
+  }
+  for (const AttachedFile &af : ctx.attachedFiles) {
+    AttachedEntry ae;
+    ae.data = ArrayRef<uint8_t>(
+        reinterpret_cast<const uint8_t *>(af.mb.getBufferStart()),
+        af.mb.getBufferSize());
+    ae.align = 8;
+    auto [off, len] = layout.strings.add(af.name);
     ae.nameOff = off;
     ae.nameBytes = len;
     layout.attached.push_back(ae);
@@ -384,6 +424,12 @@ bool computeImageLayout(ImageLayout &layout) {
   // 6. Lay out TLS block (relative to TLS block start 0).
   layout.hasTls = !layout.tlsDataChunks.empty() ||
                   !layout.tlsZeroChunks.empty() || anyThreadIndexReloc;
+  if (layout.hasTls &&
+      (ctx.arg.kind == OutputKind::Kernel ||
+       ctx.arg.kind == OutputKind::Driver)) {
+    error("thread-local storage is not supported in --kind=kernel or --kind=driver");
+    return false;
+  }
   if (layout.hasTls) {
     layout.tlsAlign = 1;
     uint64_t tlsCursor = 0;
@@ -471,7 +517,7 @@ bool computeImageLayout(ImageLayout &layout) {
       ie.name = sym->name;
       ie.shape = sym->shape;
       auto [nOff, nLen] = layout.strings.add(sym->name);
-      auto [sOff, sLen] = layout.strings.add(sym->shape);
+      auto [sOff, sLen] = layout.shapes.add(sym->shape);
       ie.nameOff = nOff;
       ie.nameBytes = nLen;
       ie.shapeOff = sOff;
@@ -576,18 +622,17 @@ bool computeImageLayout(ImageLayout &layout) {
   auto scanFixupChunk = [&](const InputChunk *c, FixupRegion region,
                             uint64_t baseRel) {
     for (const nos_relocation &r : c->relocs) {
-      if (r.kind != NOS_RELOC_ABSOLUTE64 && r.kind != NOS_RELOC_HEADER64)
+      if (r.kind != NOS_RELOC_ABSOLUTE64)
         continue;
       const uint64_t siteRel = baseRel + r.offset;
       Symbol *impSym = nullptr;
-      if (r.kind == NOS_RELOC_ABSOLUTE64 &&
-          isRelocTargetImported(c, r, impSym)) {
+      if (isRelocTargetImported(c, r, impSym)) {
         ImportEntry ie;
         ie.library = impSym->importLib;
         ie.name = impSym->name;
         ie.shape = impSym->shape;
         auto [nOff, nLen] = layout.strings.add(impSym->name);
-        auto [sOff, sLen] = layout.strings.add(impSym->shape);
+        auto [sOff, sLen] = layout.shapes.add(impSym->shape);
         ie.nameOff = nOff;
         ie.nameBytes = nLen;
         ie.shapeOff = sOff;
@@ -688,6 +733,8 @@ bool computeImageLayout(ImageLayout &layout) {
   uint64_t tableCount = 0;
   if (!layout.strings.empty())
     tableCount++;
+  if (!layout.shapes.empty())
+    tableCount++;
   if (layout.addressMapBytes > 0)
     tableCount++;
   if (layout.addressListBytes > 0)
@@ -705,6 +752,8 @@ bool computeImageLayout(ImageLayout &layout) {
   if (layout.ctorCount > 0)
     tableCount++;
   if (layout.unwindCount > 0)
+    tableCount++;
+  if (!layout.unwindDescs.empty())
     tableCount++;
   if (layout.hasDriver)
     tableCount++;
@@ -752,6 +801,9 @@ bool computeImageLayout(ImageLayout &layout) {
   if (!layout.strings.empty())
     placeTable(NOS_TABLE_STRINGS, layout.strings.size(), 0, 0, 1,
                layout.stringsTableOffset);
+  if (!layout.shapes.empty())
+    placeTable(NOS_TABLE_SHAPES, layout.shapes.size(), 0, 0, 8,
+               layout.shapesTableOffset);
   if (layout.addressMapBytes > 0)
     placeTable(NOS_TABLE_ADDRESS_MAP, layout.addressMapBytes, 0, 0, 8,
                layout.addressMapOffset);
@@ -792,6 +844,11 @@ bool computeImageLayout(ImageLayout &layout) {
   if (layout.unwindCount > 0)
     placeTable(NOS_TABLE_UNWIND, layout.unwindCount * sizeof(nos_unwind),
                sizeof(nos_unwind), 0, 8, layout.unwindTableOffset);
+  if (!layout.unwindDescs.empty())
+    placeTable(NOS_TABLE_UNWIND_DESCS,
+               static_cast<uint64_t>(layout.unwindDescs.size()) *
+                   sizeof(nos_unwind_frame),
+               sizeof(nos_unwind_frame), 0, 8, layout.unwindDescsTableOffset);
   if (layout.hasDriver)
     placeTable(NOS_TABLE_DRIVER, sizeof(nos_driver), sizeof(nos_driver),
                NOS_TABLE_REQUIRED, 8, layout.driverTableOffset);
@@ -952,13 +1009,14 @@ bool computeImageLayout(ImageLayout &layout) {
     layout.tables.push_back(t);
 
     for (AttachedEntry &ae : layout.attached) {
-      uint64_t align = std::max<uint64_t>(ae.chunk->align, 8);
+      uint64_t align = std::max<uint64_t>(ae.align, 8);
       if (!checkedAlignTo(fileCursor, align, fileCursor)) {
         error("ATTACHED data overflow");
         return false;
       }
       ae.fileOffset = fileCursor;
-      if (!checkedAdd(fileCursor, ae.chunk->size, fileCursor)) {
+      if (!checkedAdd(fileCursor, static_cast<uint64_t>(ae.data.size()),
+                      fileCursor)) {
         error("ATTACHED data overflow");
         return false;
       }

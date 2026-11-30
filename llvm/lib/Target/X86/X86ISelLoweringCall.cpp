@@ -85,6 +85,70 @@ static const Value *nocturneCallOperand(const TargetLowering::CallLoweringInfo &
   return Operands[Index];
 }
 
+/// Returns true if Ty is a floating-point or vector type, or an aggregate
+/// containing one (used to enforce Nocturne's "nocturne-no-vector-boundary"
+/// attribute at function boundaries, docs/nocturne-native-abi.md §0).
+static bool hasNocturneForbiddenVectorOrFPType(const Type *Ty) {
+  if (!Ty)
+    return false;
+  if (Ty->isFloatingPointTy() || Ty->isVectorTy())
+    return true;
+  if (const auto *ST = dyn_cast<StructType>(Ty)) {
+    for (const Type *Elem : ST->elements())
+      if (hasNocturneForbiddenVectorOrFPType(Elem))
+        return true;
+    return false;
+  }
+  if (const auto *AT = dyn_cast<ArrayType>(Ty))
+    return hasNocturneForbiddenVectorOrFPType(AT->getElementType());
+  return false;
+}
+
+template <typename ArgT>
+static void checkNocturneNoVectorBoundary(
+    SelectionDAG &DAG, const SDLoc &dl, ArrayRef<ArgT> Args,
+    ArrayRef<CCValAssign> Locs, function_ref<Type *(unsigned)> IRTypeOf,
+    const Type *ExtraIRTy = nullptr) {
+  const Function &Fn = DAG.getMachineFunction().getFunction();
+  if (!Fn.hasFnAttribute("nocturne-no-vector-boundary"))
+    return;
+
+  auto fail = [&]() {
+    errorUnsupported(
+        DAG, dl,
+        "floating-point and vector types are forbidden across function "
+        "boundaries under 'nocturne-no-vector-boundary' (Nocturne §0)");
+  };
+
+  if (hasNocturneForbiddenVectorOrFPType(ExtraIRTy)) {
+    fail();
+    return;
+  }
+  for (const ArgT &Arg : Args) {
+    if (Arg.VT.isFloatingPoint() || Arg.VT.isVector() ||
+        Arg.ArgVT.isFloatingPoint() || Arg.ArgVT.isVector()) {
+      fail();
+      return;
+    }
+  }
+  for (const CCValAssign &VA : Locs) {
+    if (VA.getValVT().isFloatingPoint() || VA.getValVT().isVector() ||
+        VA.getLocVT().isFloatingPoint() || VA.getLocVT().isVector()) {
+      fail();
+      return;
+    }
+  }
+  if (IRTypeOf) {
+    for (const ArgT &Arg : Args) {
+      if (Arg.OrigArgIndex != ISD::InputArg::NoArgIndex &&
+          hasNocturneForbiddenVectorOrFPType(IRTypeOf(Arg.OrigArgIndex))) {
+        fail();
+        return;
+      }
+    }
+  }
+}
+
 /// Nocturne の §0 の割り当てを確かめる。どちらも、渡し方を黙って変えずに
 /// コンパイルの誤りにする：
 /// - ymm・zmm で渡すベクターの値は、その幅のレジスターを使える関数でだけ
@@ -641,7 +705,8 @@ unsigned X86TargetLowering::getAddressSpace() const {
 
 static bool hasStackGuardSlotTLS(const Triple &TargetTriple) {
   return TargetTriple.isOSGlibc() || TargetTriple.isMusl() ||
-         TargetTriple.isOSFuchsia() || TargetTriple.isAndroid();
+         TargetTriple.isOSFuchsia() || TargetTriple.isAndroid() ||
+         TargetTriple.isOSNocturne();
 }
 
 static Constant* SegmentOffset(IRBuilderBase &IRB,
@@ -654,6 +719,18 @@ static Constant* SegmentOffset(IRBuilderBase &IRB,
 Value *
 X86TargetLowering::getIRStackGuard(IRBuilderBase &IRB,
                                    const LibcallLoweringInfo &Libcalls) const {
+  if (Subtarget.isTargetNocturne()) {
+    // Nocturne (docs/nocturne-native-abi.md §0): fixed GSBASE stack canary slot
+    // (userspace [gs:-8], kernel [gs:8]); never fall back to __stack_chk_guard.
+    Module *M = IRB.GetInsertBlock()->getParent()->getParent();
+    int Offset = M->getStackProtectorGuardOffset();
+    if (Offset == INT_MAX)
+      Offset = (getTargetMachine().getCodeModel() == CodeModel::Kernel) ? 8 : -8;
+    return ConstantExpr::getIntToPtr(
+        ConstantInt::getSigned(Type::getInt64Ty(IRB.getContext()), Offset),
+        IRB.getPtrTy(X86AS::GS));
+  }
+
   // glibc, bionic, and Fuchsia have a special slot for the stack guard in
   // tcbhead_t; use it instead of the usual global variable (see
   // sysdeps/{i386,x86_64}/nptl/tls.h)
@@ -729,6 +806,15 @@ void X86TargetLowering::insertSSPDeclarations(
   }
 
   StringRef GuardMode = M.getStackProtectorGuard();
+
+  // Nocturne always uses the fixed GSBASE stack canary slot and never declares
+  // or falls back to __stack_chk_guard (docs/nocturne-native-abi.md §0).
+  if (Subtarget.isTargetNocturne()) {
+    if (GuardMode == "global")
+      report_fatal_error(
+          "Nocturne stack protector uses fixed GSBASE slot, not __stack_chk_guard");
+    return;
+  }
 
   // glibc, bionic, and Fuchsia have a special slot for the stack guard.
   if ((GuardMode == "tls" || GuardMode.empty()) &&
@@ -897,6 +983,8 @@ X86TargetLowering::LowerReturn(SDValue Chain, CallingConv::ID CallConv,
   CCInfo.AnalyzeReturn(Outs, RetCC_X86);
   if (Subtarget.isCallingConvNocturne(CallConv))
     checkNocturneLocations<ISD::OutputArg>(DAG, dl, Subtarget, Outs, RVLocs, {});
+  checkNocturneNoVectorBoundary<ISD::OutputArg>(
+      DAG, dl, Outs, RVLocs, {}, MF.getFunction().getReturnType());
 
   SmallVector<std::pair<Register, SDValue>, 4> RetVals;
   for (unsigned I = 0, OutsIndex = 0, E = RVLocs.size(); I != E;
@@ -1262,6 +1350,7 @@ SDValue X86TargetLowering::LowerCallResult(
   CCInfo.AnalyzeCallResult(Ins, RetCC_X86);
   if (Subtarget.isCallingConvNocturne(CallConv))
     checkNocturneLocations<ISD::InputArg>(DAG, dl, Subtarget, Ins, RVLocs, {});
+  checkNocturneNoVectorBoundary<ISD::InputArg>(DAG, dl, Ins, RVLocs, {});
 
   // Copy all of the result registers out of their specified physreg.
   for (unsigned I = 0, InsIndex = 0, E = RVLocs.size(); I != E;
@@ -1872,6 +1961,11 @@ SDValue X86TargetLowering::LowerFormalArguments(
     checkNocturneLocations<ISD::InputArg>(
         DAG, dl, Subtarget, Ins, ArgLocs,
         [&](unsigned Index) { return F.getArg(Index)->getType(); });
+  checkNocturneNoVectorBoundary<ISD::InputArg>(
+      DAG, dl, Ins, ArgLocs,
+      [&](unsigned Index) -> Type * {
+        return Index < F.arg_size() ? F.getArg(Index)->getType() : nullptr;
+      });
 
   // In vectorcall calling convention a second pass is required for the HVA
   // types.
@@ -2322,6 +2416,12 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
     checkNocturneLocations<ISD::OutputArg>(
         DAG, dl, Subtarget, Outs, ArgLocs,
         [&](unsigned Index) { return CLI.Args[Index].Ty; });
+  checkNocturneNoVectorBoundary<ISD::OutputArg>(
+      DAG, dl, Outs, ArgLocs,
+      [&](unsigned Index) -> Type * {
+        return Index < CLI.Args.size() ? CLI.Args[Index].Ty : nullptr;
+      },
+      CLI.RetTy);
 
   // In vectorcall calling convention a second pass is required for the HVA
   // types.

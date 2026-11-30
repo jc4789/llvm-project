@@ -131,6 +131,10 @@ void writeUefiImage() {
     error("--kind=uefi does not support .NLIB/.NKRN imports");
     return;
   }
+  if (!ctx.attachedFiles.empty()) {
+    error("--kind=uefi does not support --attach");
+    return;
+  }
 
   std::vector<InputChunk *> textChunks;
   std::vector<InputChunk *> rdataChunks;
@@ -254,12 +258,12 @@ void writeUefiImage() {
     rvaCursor = alignToU64(rvaCursor + dataTotalBytes, kSectionAlign);
   }
 
-  // Collect all 64-bit base relocation RVAs (ABSOLUTE64 and HEADER64).
+  // Collect all 64-bit base relocation RVAs (ABSOLUTE64).
   std::vector<uint32_t> baseRelocRvas;
   auto collectRelocs = [&](const std::vector<InputChunk *> &chunks) -> bool {
     for (const InputChunk *c : chunks) {
       for (const nos_relocation &r : c->relocs) {
-        if (r.kind == NOS_RELOC_ABSOLUTE64 || r.kind == NOS_RELOC_HEADER64) {
+        if (r.kind == NOS_RELOC_ABSOLUTE64) {
           uint64_t siteRva = c->outputOffset + r.offset;
           if (!fitsUint32(siteRva)) {
             error("UEFI relocation RVA exceeds 32-bit PE32+ limit");
@@ -466,12 +470,6 @@ void writeUefiImage() {
           }
           uint64_t val = static_cast<uint64_t>(
               static_cast<int64_t>(kUefiImageBase + targetRva) + addend);
-          write64le(loc, val);
-          break;
-        }
-        case NOS_RELOC_HEADER64: {
-          uint64_t val = static_cast<uint64_t>(
-              static_cast<int64_t>(kUefiImageBase) + addend);
           write64le(loc, val);
           break;
         }

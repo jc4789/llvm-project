@@ -281,7 +281,7 @@ static bool insertVZeroUpper(MachineFunction &MF) {
     return false;
 
   const X86Subtarget &ST = MF.getSubtarget<X86Subtarget>();
-  if (!ST.hasAVX() || !ST.insertVZEROUPPER())
+  if (ST.isTargetNocturne() || !ST.hasAVX() || !ST.insertVZEROUPPER())
     return false;
 
   MachineRegisterInfo &MRI = MF.getRegInfo();

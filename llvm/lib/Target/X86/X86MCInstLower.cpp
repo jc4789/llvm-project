@@ -162,9 +162,6 @@ MCSymbol *X86MCInstLower::GetSymbolFromOperand(const MachineOperand &MO) const {
   assert((MO.isGlobal() || MO.isSymbol() || MO.isMBB()) &&
          "Isn't a symbol reference");
 
-  if (MO.getTargetFlags() == X86II::MO_NOS_HEADER_SLOT)
-    return AsmPrinter.getNOSImageHeaderSlot();
-
   MCSymbol *Sym = nullptr;
   SmallString<128> Name;
   StringRef Suffix;
@@ -248,7 +245,6 @@ MCOperand X86MCInstLower::LowerSymbolOperand(const MachineOperand &MO,
   case X86II::MO_DARWIN_NONLAZY:
   case X86II::MO_DLLIMPORT:
   case X86II::MO_COFFSTUB:
-  case X86II::MO_NOS_HEADER_SLOT:
     break;
 
   case X86II::MO_NOS_IMPORT:
@@ -256,6 +252,9 @@ MCOperand X86MCInstLower::LowerSymbolOperand(const MachineOperand &MO,
     break;
   case X86II::MO_NOS_THREAD32:
     Specifier = X86::S_NOS_THREAD32;
+    break;
+  case X86II::MO_NOS_THREAD_DIRECT32:
+    Specifier = X86::S_NOS_THREAD_DIRECT32;
     break;
   case X86II::MO_NOS_THREAD_INDEX:
     Specifier = X86::S_NOS_THREAD_INDEX;

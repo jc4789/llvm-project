@@ -296,6 +296,11 @@ void X86Subtarget::initSubtargetFeatures(StringRef CPU, StringRef TuneCPU,
   // Parse features string and set the CPU.
   ParseSubtargetFeatures(CPU, TuneCPU, FullFS);
 
+  // Nocturne baseline is x86-64-v4 with no legacy non-VEX SSE instructions
+  // (docs/nocturne-native-abi.md §0), so never emit vzeroupper.
+  if (isTargetNocturne())
+    InsertVZEROUPPER = false;
+
   // All CPUs that implement SSE4.2 or SSE4A support unaligned accesses of
   // 16-bytes and under that are reasonably fast. These features were
   // introduced with Intel's Nehalem/Silvermont and AMD's Family10h

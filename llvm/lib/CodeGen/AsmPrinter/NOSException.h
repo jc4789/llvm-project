@@ -7,8 +7,9 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Nocturne の巻き戻しの記録と言語の表（docs/nocturne-native-abi.md の §0、
-// llvm/BinaryFormat/nos.h の struct nos_unwind。欄は全部 64 bit）を出す。
+// Nocturne の平坦 64 bit 巻き戻し記録とスコープ表（docs/nocturne-native-abi.md §0、
+// llvm/BinaryFormat/nos.h の struct nos_obj_unwind / nos_unwind_scope /
+// nos_unwind_site / nos_unwind_clause）を出す。
 //
 // 記録の F と保存の場所は、フレームの組み立てが出した CFI_INSTRUCTION の
 // 並び（CFIInstrInserter と CFIFixup の後なので、命令の並びの順に読めば、
@@ -21,20 +22,24 @@
 #define LLVM_LIB_CODEGEN_ASMPRINTER_NOSEXCEPTION_H
 
 #include "EHStreamer.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include <array>
+#include <utility>
 
 namespace llvm {
 
+class GlobalValue;
 class MCCFIInstruction;
 class MCSection;
+class MCSymbol;
 
 class LLVM_LIBRARY_VISIBILITY NOSException : public EHStreamer {
 public:
   NOSException(AsmPrinter *A);
   ~NOSException() override;
 
-  void endModule() override {}
+  void endModule() override;
   void beginFunction(const MachineFunction *MF) override;
   void markFunctionEnd() override {}
   void endFunction(const MachineFunction *MF) override;
@@ -52,7 +57,7 @@ private:
   struct Frame {
     uint64_t Base = 0;               ///< NOS_UNWIND_FRAME_RBP か 0
     uint64_t Offset = 0;             ///< F の基準のレジスターからの差
-    std::array<uint64_t, 6> Saved{}; ///< nos_unwind の saved
+    std::array<uint64_t, 6> Saved{}; ///< nos_obj_unwind の saved
     bool operator==(const Frame &O) const {
       return Base == O.Base && Offset == O.Offset && Saved == O.Saved;
     }
@@ -97,8 +102,9 @@ private:
   /// x86-64 のレジスターの DWARF の番号から、記録の saved の番号。無ければ -1。
   int savedIndex(unsigned DwarfRegister) const;
   void unsupported(const Twine &Why);
-  void emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables);
-  void emitRecords(ArrayRef<MCSymbol *> Tables);
+  MCSymbol *getOrCreateMatcherSlot(const GlobalValue *MatcherGV);
+  void emitScopeTables(SmallVectorImpl<MCSymbol *> &Scopes);
+  void emitRecords(ArrayRef<MCSymbol *> Scopes);
 
   // レジスターの DWARF の番号（beginModule の後に引く）。
   unsigned DwarfRSP = 0, DwarfRBP = 0, DwarfRIP = 0;
@@ -109,6 +115,11 @@ private:
   Row Current;
   SmallVector<Row, 2> Remembered;
   SmallVector<Fragment, 1> Fragments;
+
+  // 型照合関数（personality）ごとの 1 語 BOUND スロット（REPEATABLE で
+  // イメージ全体で 1 語に重複排除される）。
+  DenseMap<const GlobalValue *, MCSymbol *> MatcherSlotMap;
+  SmallVector<std::pair<const GlobalValue *, MCSymbol *>, 2> MatcherSlots;
 };
 
 } // namespace llvm

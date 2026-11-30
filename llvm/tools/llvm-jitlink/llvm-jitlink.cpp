@@ -893,16 +893,14 @@ getTestObjectFileInterface(Session &S, MemoryBufferRef O) {
 
 static Error loadProcessSymbols(Session &S) {
 #if defined(__nocturne__)
-  // 実行側がこのプロセスなら、JIT のコードが呼ぶ C と C++ の関数は、
-  // llvm-jitlink が結んだ中核のライブラリーと C++ のランタイムの、そのプロバイダー
-  // のエクスポートから引く（Nocturne の docs/records/nos-20261127/sekkei.md の
-  // 2.10）。どちらも契約の型を分けるまで major 0。
+  // 実行側がこのプロセスなら、JIT コードが呼ぶ中核ライブラリーと C++ ランタイムを明示的に開く。
   if (!OutOfProcessExecutor.getNumOccurrences() &&
       !OutOfProcessExecutorConnect.getNumOccurrences())
-    for (const char *Provider : {"nocturne.c", "nocturne.core", "nocturne.cxx"}) {
+    for (const char *Lib :
+         {"C:\\Nocturne\\Libraries\\core.NLIB",
+          "C:\\Nocturne\\Libraries\\cxx.NLIB"}) {
       std::string ErrMsg;
-      if (!sys::DynamicLibrary::getPermanentProvider(Provider, 0, &ErrMsg)
-               .isValid())
+      if (sys::DynamicLibrary::LoadLibraryPermanently(Lib, &ErrMsg))
         return make_error<StringError>(ErrMsg, inconvertibleErrorCode());
     }
 #endif

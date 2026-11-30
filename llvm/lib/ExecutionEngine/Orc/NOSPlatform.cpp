@@ -34,30 +34,31 @@ static Error sortAndValidateNOSUnwindBlock(jitlink::Block &B) {
   size_t Size = B.getSize();
   if (Size == 0)
     return Error::success();
-  if (Size % sizeof(nos_unwind) != 0)
+  if (Size % sizeof(nos_obj_unwind) != 0)
     return make_error<StringError>(
         "NOS unwind block size is not a multiple of 80 bytes",
         inconvertibleErrorCode());
 
-  size_t Count = Size / sizeof(nos_unwind);
+  size_t Count = Size / sizeof(nos_obj_unwind);
   MutableArrayRef<char> Buf = B.getAlreadyMutableContent();
   auto *Bytes = reinterpret_cast<uint8_t *>(Buf.data());
 
-  std::vector<nos_unwind> Records;
+  std::vector<nos_obj_unwind> Records;
   Records.reserve(Count);
   for (size_t I = 0; I < Count; ++I)
-    Records.push_back(
-        object::readNOSStruct<nos_unwind>(Bytes + I * sizeof(nos_unwind)));
+    Records.push_back(object::readNOSStruct<nos_obj_unwind>(
+        Bytes + I * sizeof(nos_obj_unwind)));
 
-  llvm::stable_sort(Records, [](const nos_unwind &A, const nos_unwind &B) {
-    return A.start < B.start;
-  });
+  llvm::stable_sort(Records,
+                    [](const nos_obj_unwind &A, const nos_obj_unwind &B) {
+                      return A.start < B.start;
+                    });
 
   for (size_t I = 0; I < Count; ++I) {
-    uint64_t Words[sizeof(nos_unwind) / sizeof(uint64_t)];
-    std::memcpy(Words, &Records[I], sizeof(nos_unwind));
-    uint8_t *Dst = Bytes + I * sizeof(nos_unwind);
-    for (size_t W = 0; W < sizeof(nos_unwind) / sizeof(uint64_t); ++W)
+    uint64_t Words[sizeof(nos_obj_unwind) / sizeof(uint64_t)];
+    std::memcpy(Words, &Records[I], sizeof(nos_obj_unwind));
+    uint8_t *Dst = Bytes + I * sizeof(nos_obj_unwind);
+    for (size_t W = 0; W < sizeof(nos_obj_unwind) / sizeof(uint64_t); ++W)
       support::endian::write64le(Dst + W * sizeof(uint64_t), Words[W]);
   }
   return Error::success();
@@ -227,7 +228,7 @@ Error NOSPlatform::NOSPlatformPlugin::recordConstructorsAndUnwind(
     for (jitlink::Block *B : UnwindSec->blocks()) {
       if (Error Err = sortAndValidateNOSUnwindBlock(*B))
         return Err;
-      uint64_t Count = B->getSize() / sizeof(nos_unwind);
+      uint64_t Count = B->getSize() / sizeof(nos_obj_unwind);
       if (Count > 0)
         Unwinds.push_back({ImageBase, B->getAddress(), Count});
     }

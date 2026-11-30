@@ -3223,25 +3223,18 @@ MCSection *TargetLoweringObjectFileNOS::getSectionForConstant(
 MCSection *
 TargetLoweringObjectFileNOS::getStaticCtorSection(unsigned Priority,
                                                   const MCSymbol *KeySym) const {
-  SmallString<32> Name("nos.constructors");
-  uint64_t NOSPriority = NOS_NO_INDEX;
-  if (Priority != 65535) {
-    NOSPriority = static_cast<uint64_t>(Priority);
-    Name.push_back('.');
-    Name += utostr(Priority);
-  }
-  MCSectionNOS *Sec = getContext().getNOSSection(
-      Name, NOS_CHUNK_CONSTRUCTORS, /*ChunkFlags=*/0, /*AttachedName=*/"",
-      static_cast<const MCSymbolNOS *>(KeySym));
-  Sec->setPriority(NOSPriority);
-  return Sec;
+  // docs/nos.md §3.7: .NOS CONSTRUCTORS has no GNU init priority numbers.
+  (void)Priority;
+  return getContext().getNOSSection(
+      "nos.constructors", NOS_CHUNK_CONSTRUCTORS, /*ChunkFlags=*/0,
+      /*AttachedName=*/"", static_cast<const MCSymbolNOS *>(KeySym));
 }
 
 MCSection *
 TargetLoweringObjectFileNOS::getStaticDtorSection(unsigned Priority,
                                                   const MCSymbol *KeySym) const {
   // docs/nos.md §3.7: .NOS images have no destructor table; finalizers must be
-  // registered at runtime using the image header address (HEADER64).
+  // registered dynamically at runtime via n_atexit / n_thread_atexit.
   report_fatal_error(
       "Nocturne .NOS has no static destructor table (@llvm.global_dtors); "
       "register finalizers dynamically at runtime");

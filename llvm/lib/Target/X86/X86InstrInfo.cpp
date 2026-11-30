@@ -10550,8 +10550,8 @@ X86InstrInfo::getSerializableDirectMachineOperandTargetFlags() const {
       {MO_COFFSTUB, "x86-coffstub"},
       {MO_NOS_IMPORT, "x86-nos-import"},
       {MO_NOS_THREAD32, "x86-nos-thread32"},
-      {MO_NOS_THREAD_INDEX, "x86-nos-thread-index"},
-      {MO_NOS_HEADER_SLOT, "x86-nos-header-slot"}};
+      {MO_NOS_THREAD_DIRECT32, "x86-nos-thread-direct32"},
+      {MO_NOS_THREAD_INDEX, "x86-nos-thread-index"}};
   return ArrayRef(TargetFlags);
 }
 

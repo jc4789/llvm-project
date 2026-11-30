@@ -3,9 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 
-/* Nocturne native 64-bit C++ ABI runtime interface (docs/nocturne-cxx-abi.md).
- * Clean C23 / C++23 header — zero Itanium / Microsoft / POSIX ABI baggage.
- */
+/* Nocturne native 64-bit C++ ABI runtime interface (docs/nocturne-cxx-abi.md). */
 
 #ifndef NOCTURNE_CXX_ABI_H
 #define NOCTURNE_CXX_ABI_H
@@ -20,20 +18,18 @@
 #  endif
 #endif
 
-#if defined(_LIBCXXABI_DISABLE_VISIBILITY_ANNOTATIONS)
-#  define N_CXX_ABI_VIS
-#elif defined(__GNUC__) || defined(__clang__)
-#  define N_CXX_ABI_VIS __attribute__((__visibility__("default")))
+#if defined(__nocturne__)
+#  if defined(_LIBCXXABI_BUILDING_LIBRARY)
+#    define N_CXX_ABI_API [[nocturne::export]]
+#  elif defined(_LIBCPP_BUILDING_LIBRARY)
+#    define N_CXX_ABI_API
+#  else
+#    define N_CXX_ABI_API [[nocturne::import("cxx")]]
+#  endif
+#  define N_CXX_CORE_IMPORT [[nocturne::import("core")]]
 #else
-#  define N_CXX_ABI_VIS
-#endif
-
-#if defined(__cplusplus) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L)
-#  define N_CXX_NORETURN [[noreturn]]
-#  define N_CXX_ALIGNAS(n) alignas(n)
-#else
-#  define N_CXX_NORETURN _Noreturn
-#  define N_CXX_ALIGNAS(n) _Alignas(n)
+#  define N_CXX_ABI_API
+#  define N_CXX_CORE_IMPORT
 #endif
 
 #ifdef __cplusplus
@@ -41,16 +37,15 @@ extern "C" {
 #endif
 
 #ifndef N_CXX_HAS_CORE_UNWIND_H
-/* docs/nocturne-native-abi.md §0: native 64-bit unwind exception header (32 bytes). */
+/* docs/nocturne-native-abi.md §0: native 64-bit unwind exception header (24 bytes). */
 struct n_unwind_exception {
     uint64_t language;
     void (*discard)(struct n_unwind_exception *exception);
     uint64_t target;
-    uint64_t reserved;
 };
 
-void n_unwind_raise(struct n_unwind_exception *exception);
-N_CXX_NORETURN void n_unwind_resume(struct n_unwind_exception *exception);
+N_CXX_CORE_IMPORT void n_unwind_raise(struct n_unwind_exception *exception);
+N_CXX_CORE_IMPORT [[noreturn]] void n_unwind_resume(struct n_unwind_exception *exception);
 #endif
 
 /* ASCII "C++" in little-endian 64-bit word (upper 5 bytes zero). */
@@ -251,7 +246,7 @@ n_cxx_member_ptr_record(const struct n_cxx_member_ptr_type *mp) {
 /* =========================================================================
  * §6.2 new[] / delete[] Array Allocation Header (16 bytes, align 16)
  * ========================================================================= */
-struct N_CXX_ALIGNAS(16) n_cxx_array_header {
+struct alignas(16) n_cxx_array_header {
     uint64_t count;        /* Number of array elements */
     uint64_t header_bytes; /* Bytes from allocation start to element 0 (alignTo(16, alignof(T))) */
 };
@@ -266,7 +261,7 @@ static_assert(offsetof(struct n_cxx_array_header, header_bytes) == 8,
               "n_cxx_array_header.header_bytes must be at +8");
 
 /* =========================================================================
- * §7 Panic Reasons & Exception Header (112 bytes, 16-byte aligned;
+ * §7 Panic Reasons & Exception Header (96 bytes, 16-byte aligned;
  *    unwind sits immediately before the thrown object payload)
  * ========================================================================= */
 enum n_cxx_panic_reason : uint64_t {
@@ -294,7 +289,7 @@ enum n_cxx_exception_kind : uint64_t {
     N_CXX_EXCEPTION_DEPENDENT = 1,
 };
 
-struct N_CXX_ALIGNAS(16) n_cxx_exception_header {
+struct alignas(16) n_cxx_exception_header {
     uint64_t                        ref_count;
     int64_t                         handler_count;
     const struct n_cxx_type        *type;
@@ -302,16 +297,15 @@ struct N_CXX_ALIGNAS(16) n_cxx_exception_header {
     void                           *adjusted_ptr;
     struct n_cxx_exception_header  *next_caught;
     void                          (*terminate_handler)(void);
-    void                          (*unexpected_handler)(void);
     uint64_t                        kind;           /* enum n_cxx_exception_kind */
     void                           *primary_object; /* Thrown object (for primary & dependent) */
     struct n_unwind_exception       unwind;         /* Must be last: payload starts at &unwind + 1 */
 };
 
-static_assert(sizeof(struct n_unwind_exception) == 32,
-              "struct n_unwind_exception must be 32 bytes");
-static_assert(sizeof(struct n_cxx_exception_header) == 112,
-              "struct n_cxx_exception_header must be 112 bytes");
+static_assert(sizeof(struct n_unwind_exception) == 24,
+              "struct n_unwind_exception must be 24 bytes");
+static_assert(sizeof(struct n_cxx_exception_header) == 96,
+              "struct n_cxx_exception_header must be 96 bytes");
 static_assert(alignof(struct n_cxx_exception_header) == 16,
               "struct n_cxx_exception_header must be 16-byte aligned");
 static_assert(sizeof(struct n_cxx_exception_header) % 16 == 0,
@@ -323,35 +317,36 @@ static_assert(offsetof(struct n_cxx_exception_header, unwind) + sizeof(struct n_
 /* =========================================================================
  * §7 Runtime ABI Functions (cxx.NLIB)
  * ========================================================================= */
-N_CXX_ABI_VIS void *n_exc_prepare(uint64_t payload_bytes,
+N_CXX_ABI_API void *n_exc_prepare(uint64_t payload_bytes,
                                   const struct n_cxx_type *type,
                                   void (*dtor)(void *));
-N_CXX_ABI_VIS void  n_exc_discard(void *payload);
-N_CXX_ABI_VIS N_CXX_NORETURN void n_exc_raise(void *payload);
-N_CXX_ABI_VIS void    *n_exc_enter(struct n_unwind_exception *ex, uint64_t mode);
-N_CXX_ABI_VIS void     n_exc_leave(void);
-N_CXX_ABI_VIS uint64_t n_exc_match(struct n_unwind_exception *ex, const void *catch_type);
+N_CXX_ABI_API void  n_exc_discard(void *payload);
+N_CXX_ABI_API [[noreturn]] void n_exc_raise(void *payload);
+N_CXX_ABI_API void    *n_exc_enter(struct n_unwind_exception *ex, uint64_t mode);
+N_CXX_ABI_API void     n_exc_leave(void);
+/* nos_unwind_scope.matcher: type match & pointer adjustment (catch_type points into CONSTANT). */
+N_CXX_ABI_API uint64_t n_exc_match(struct n_unwind_exception *ex, const void *catch_type);
 
-N_CXX_ABI_VIS N_CXX_NORETURN void n_cxx_panic(uint64_t reason);
-N_CXX_ABI_VIS N_CXX_NORETURN void n_cxx_panic_terminate(void);
-N_CXX_ABI_VIS N_CXX_NORETURN void n_cxx_panic_pure_virtual(void);
-N_CXX_ABI_VIS N_CXX_NORETURN void n_cxx_panic_deleted_virtual(void);
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic(uint64_t reason);
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic_terminate(void);
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic_pure_virtual(void);
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic_deleted_virtual(void);
 
-N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
+N_CXX_ABI_API void *n_cxx_cast(const void *obj,
                                const struct n_cxx_type *src,
                                const struct n_cxx_type *dst,
                                int64_t known_offset);
 
-N_CXX_ABI_VIS uint64_t n_once_enter(uint64_t *gate);
-N_CXX_ABI_VIS void     n_once_leave(uint64_t *gate, uint64_t succeeded);
+N_CXX_ABI_API uint64_t n_once_enter(uint64_t *gate);
+N_CXX_ABI_API void     n_once_leave(uint64_t *gate, uint64_t succeeded);
 
-/* Supporting native C++ runtime helpers for std::exception_ptr & uncaught_exceptions. */
-N_CXX_ABI_VIS uint64_t n_exc_uncaught_count(void);
-N_CXX_ABI_VIS const struct n_cxx_type *n_exc_current_type(void);
-N_CXX_ABI_VIS void  n_exc_inc_ref(void *payload);
-N_CXX_ABI_VIS void  n_exc_dec_ref(void *payload);
-N_CXX_ABI_VIS void *n_exc_current_primary(void);
-N_CXX_ABI_VIS void  n_exc_rethrow_primary(void *payload);
+/* Supporting native C++ runtime helpers for exception_ptr & uncaught_exceptions. */
+N_CXX_ABI_API uint64_t n_exc_uncaught_count(void);
+N_CXX_ABI_API const struct n_cxx_type *n_exc_current_type(void);
+N_CXX_ABI_API void  n_exc_inc_ref(void *payload);
+N_CXX_ABI_API void  n_exc_dec_ref(void *payload);
+N_CXX_ABI_API void *n_exc_current_primary(void);
+N_CXX_ABI_API void  n_exc_rethrow_primary(void *payload);
 
 #ifdef __cplusplus
 } /* extern "C" */

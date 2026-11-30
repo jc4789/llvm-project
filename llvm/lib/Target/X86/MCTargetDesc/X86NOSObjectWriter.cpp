@@ -141,7 +141,7 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
   MCFixupKind Kind = Fixup.getKind();
   if (mc::isRelocation(Kind)) {
     uint64_t Raw = unsigned(Kind) - FirstLiteralRelocationKind;
-    if (Raw >= NOS_RELOC_ABSOLUTE64 && Raw <= NOS_RELOC_THREAD_INDEX_RELATIVE32)
+    if (Raw >= NOS_RELOC_ABSOLUTE64 && Raw <= NOS_RELOC_MAX)
       return Raw;
     reportError(Fixup.getLoc(), "unknown .NOS relocation kind");
     return 0;
@@ -150,7 +150,8 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
   auto Specifier = X86::Specifier(Target.getSpecifier());
   if (const auto *Sym =
           static_cast<const MCSymbolNOS *>(Target.getAddSym())) {
-    if (Specifier == X86::S_NOS_THREAD32 || Specifier == X86::S_NOS_THREAD64)
+    if (Specifier == X86::S_NOS_THREAD32 || Specifier == X86::S_NOS_THREAD64 ||
+        Specifier == X86::S_NOS_THREAD_DIRECT32)
       Sym->setThread();
     if (unsigned(Kind) == X86::reloc_branch_4byte_pcrel)
       Sym->setFunction();
@@ -159,12 +160,6 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
   unsigned Width = getFixupWidth(Kind);
 
   switch (Specifier) {
-  case X86::S_NOS_HEADER:
-    if (Width == 8 && !IsPCRel)
-      return NOS_RELOC_HEADER64;
-    reportError(Fixup.getLoc(), "NOS_RELOC_HEADER64 requires an 8-byte slot");
-    return 0;
-
   case X86::S_NOS_THREAD_INDEX:
     if (Width == 4 && IsPCRel)
       return NOS_RELOC_THREAD_INDEX_RELATIVE32;
@@ -189,6 +184,13 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
     if (Width == 4 && !IsPCRel)
       return NOS_RELOC_THREAD32;
     reportError(Fixup.getLoc(), "NOS_RELOC_THREAD32 requires a 4-byte field");
+    return 0;
+
+  case X86::S_NOS_THREAD_DIRECT32:
+    if (Width == 4 && !IsPCRel)
+      return NOS_RELOC_THREAD_DIRECT32;
+    reportError(Fixup.getLoc(),
+                "NOS_RELOC_THREAD_DIRECT32 requires a 4-byte field");
     return 0;
 
   case X86::S_NOS_THREAD64:

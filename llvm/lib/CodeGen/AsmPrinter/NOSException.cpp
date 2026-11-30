@@ -7,15 +7,20 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// 出す物（docs/nos.md §3.8, §5.1、llvm/BinaryFormat/nos.h）：
-// - 記録 struct nos_unwind：関数の塊に紐づく NOS_CHUNK_UNWIND の塊
-//   nos.unwind<接尾辞>。start と language は NOS_RELOC_IMAGE64（.quad sym@NOS_IMAGE）。
-// - 言語の表：同じ親の NOS_CHUNK_CONSTANT の塊 nos.constant.unwind<接尾辞>。
-//   関数の部分（塊）ごとに struct nos_unwind_language と sites を置き、
-//   actions と types は関数で一つ。
-// - handler と型の情報の 8 byte の欄：同じ親の NOS_CHUNK_CONSTANT の塊
-//   nos.constant.bound.unwind<接尾辞>（NOS_RELOC_ABSOLUTE64 なので、リンカーが
-//   BOUND 領域に置く）。
+// 出す物（docs/nos.md §3.8, §5.1、docs/nocturne-native-abi.md §0、
+// llvm/BinaryFormat/nos.h）：
+// - 記録 struct nos_obj_unwind（80 byte）：関数の塊に紐づく NOS_CHUNK_UNWIND
+//   の塊 nos.unwind<接尾辞>。start と scope は NOS_RELOC_IMAGE64
+//   （.quad sym@NOS_IMAGE）。リンカーが (frame, saved[6]) を重複排除して
+//   NOS_TABLE_UNWIND（32 byte）と NOS_TABLE_UNWIND_DESCS（56 byte）へ分ける。
+// - スコープ表（CONSTANT 領域）：同じ親の NOS_CHUNK_CONSTANT の塊
+//   nos.constant.unwind<接尾辞>。関数の部分（塊）ごとに
+//   struct nos_unwind_scope（40 byte）と struct nos_unwind_site[]（40 byte）
+//   を置き、平坦な struct nos_unwind_clause[]（24 byte）は関数で一つ。
+//   CATCH 節の type_offset は CONSTANT 内の RTTI シンボルを IMAGE64 で直接指す。
+// - 型照合関数スロット（BOUND 領域）：型捕捉（NOS_UNWIND_CLAUSE_CATCH）がある
+//   ときだけ、personality 関数ごとに REPEATABLE な 8 byte スロット 1 語を
+//   endModule() で出力する（イメージ全体で 1 語に重複排除される）。
 //
 //===----------------------------------------------------------------------===//
 
@@ -31,7 +36,9 @@
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCObjectFileInfo.h"
 #include "llvm/MC/MCRegisterInfo.h"
+#include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCStreamer.h"
+#include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/Support/LEB128.h"
 
 using namespace llvm;
@@ -306,7 +313,42 @@ static void emitImageOffset(AsmPrinter &Asm, const MCSymbol *S) {
   OS.emitValue(MCSymbolRefExpr::create(S, *Spec, Asm.OutContext), 8);
 }
 
-void NOSException::emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables) {
+MCSymbol *NOSException::getOrCreateMatcherSlot(const GlobalValue *MatcherGV) {
+  auto It = MatcherSlotMap.find(MatcherGV);
+  if (It != MatcherSlotMap.end())
+    return It->second;
+  MCSymbol *MatcherSym = Asm->getSymbol(MatcherGV);
+  MCSymbol *SlotSym = Asm->OutContext.getOrCreateSymbol(
+      Twine("__nos_unwind_matcher.") + MatcherSym->getName());
+  MatcherSlotMap.try_emplace(MatcherGV, SlotSym);
+  MatcherSlots.push_back({MatcherGV, SlotSym});
+  return SlotSym;
+}
+
+void NOSException::endModule() {
+  if (MatcherSlots.empty())
+    return;
+  MCStreamer &OS = *Asm->OutStreamer;
+  MCContext &Ctx = Asm->OutContext;
+  for (const auto &[MatcherGV, SlotSym] : MatcherSlots) {
+    MCSymbol *MatcherSym = Asm->getSymbol(MatcherGV);
+    // REPEATABLE な 1 語 BOUND スロット（イメージ全体で 1 語に重複排除）。
+    MCSection *SlotSec = Ctx.getNOSSection(
+        Twine("nos.constant.bound.matcher.") + MatcherSym->getName(),
+        NOS_CHUNK_CONSTANT, /*ChunkFlags=*/0, /*AttachedName=*/"",
+        static_cast<const MCSymbolNOS *>(SlotSym));
+    OS.switchSection(SlotSec);
+    OS.emitValueToAlignment(Align(8));
+    OS.emitNOSRepeatable(SlotSym);
+    OS.emitLabel(SlotSym);
+    OS.AddComment("型照合関数スロット");
+    OS.emitValue(MCSymbolRefExpr::create(MatcherSym, Ctx), 8);
+  }
+  MatcherSlots.clear();
+  MatcherSlotMap.clear();
+}
+
+void NOSException::emitScopeTables(SmallVectorImpl<MCSymbol *> &Scopes) {
   const MachineFunction &MF = *Asm->MF;
   const std::vector<const GlobalValue *> &TypeInfos = MF.getTypeInfos();
   MCStreamer &OS = *Asm->OutStreamer;
@@ -321,37 +363,94 @@ void NOSException::emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables) {
     LandingPads.push_back(&LPI);
   }
 
-  // 動作の鎖。LandingPadInfo::TypeIds は節の逆順（片付けがあれば先頭が 0）
-  // なので、後ろの項から前の項へ鎖をつなぎ、最後の項（最初の節）を頭にする。
-  // 同じ (type, next) の項は一つにする（鎖の後ろの部分を共有する）。
-  SmallVector<std::pair<uint64_t, uint64_t>, 16> Actions;
-  DenseMap<std::pair<uint64_t, uint64_t>, uint64_t> ActionIndex;
-  SmallVector<unsigned, 16> FirstActions;
-  bool Typed = false;
+  // 平坦な nos_unwind_clause 配列を構築する。
+  // LandingPadInfo::TypeIds は評価順の逆順（片付けがあれば先頭が 0）なので、
+  // 逆走査して評価順の連続スライスを作る。同一スライスは共有する。
+  struct ClauseRecord {
+    uint64_t Kind;
+    uint64_t Selector;
+    const GlobalValue *TypeGV;
+    bool operator==(const ClauseRecord &O) const {
+      return Kind == O.Kind && Selector == O.Selector && TypeGV == O.TypeGV;
+    }
+  };
+  struct ClauseSlice {
+    uint64_t First = 0;
+    uint64_t Count = 0;
+  };
+
+  SmallVector<ClauseRecord, 16> Clauses;
+  SmallVector<ClauseSlice, 16> Slices;
+  SmallVector<unsigned, 16> SliceIDs;
+  SliceIDs.reserve(LandingPads.size());
+  bool HasTypedCatch = false;
+
   for (const LandingPadInfo *LP : LandingPads) {
-    uint64_t Next = 0;
-    for (int TypeID : LP->TypeIds) {
+    if (LP->TypeIds.empty()) {
+      // landing != 0 かつ clause_count == 0 は片付けのみ。
+      SliceIDs.push_back(0);
+      continue;
+    }
+    SmallVector<ClauseRecord, 8> Cur;
+    Cur.reserve(LP->TypeIds.size());
+    for (auto It = LP->TypeIds.rbegin(), E = LP->TypeIds.rend(); It != E;
+         ++It) {
+      int TypeID = *It;
       if (TypeID < 0) {
         Ctx.reportError(SMLoc(),
                         "関数 " + MF.getName() +
                             "：投げてよい型の並び（landingpad の filter）は "
-                            "Nocturne の言語の表（§0）に無い");
+                            "Nocturne の巻き戻し表（§0）に無い");
         return;
       }
-      std::pair<uint64_t, uint64_t> Key(uint64_t(TypeID), Next);
-      auto [It, Inserted] = ActionIndex.try_emplace(Key, Actions.size());
-      if (Inserted)
-        Actions.push_back(Key);
-      Next = It->second + 1;
-      if (TypeID > 0 && TypeInfos[TypeID - 1])
-        Typed = true;
+      if (TypeID == 0) {
+        Cur.push_back({NOS_UNWIND_CLAUSE_CLEANUP, 0, nullptr});
+      } else {
+        size_t Idx = static_cast<size_t>(TypeID - 1);
+        const GlobalValue *TypeGV =
+            Idx < TypeInfos.size() ? TypeInfos[Idx] : nullptr;
+        if (!TypeGV) {
+          Cur.push_back(
+              {NOS_UNWIND_CLAUSE_CATCH_ALL, static_cast<uint64_t>(TypeID),
+               nullptr});
+        } else {
+          Cur.push_back(
+              {NOS_UNWIND_CLAUSE_CATCH, static_cast<uint64_t>(TypeID), TypeGV});
+          HasTypedCatch = true;
+        }
+      }
     }
-    FirstActions.push_back(Next);
+
+    // 既出の同一連続スライスを再利用する。
+    unsigned FoundID = 0;
+    for (size_t SIdx = 0; SIdx != Slices.size(); ++SIdx) {
+      const ClauseSlice &S = Slices[SIdx];
+      if (S.Count != Cur.size())
+        continue;
+      bool Same = true;
+      for (uint64_t K = 0; K != S.Count; ++K) {
+        if (!(Clauses[S.First + K] == Cur[K])) {
+          Same = false;
+          break;
+        }
+      }
+      if (Same) {
+        FoundID = static_cast<unsigned>(SIdx + 1);
+        break;
+      }
+    }
+    if (!FoundID) {
+      ClauseSlice NewSlice{Clauses.size(), Cur.size()};
+      Clauses.append(Cur.begin(), Cur.end());
+      Slices.push_back(NewSlice);
+      FoundID = static_cast<unsigned>(Slices.size());
+    }
+    SliceIDs.push_back(FoundID);
   }
 
   SmallVector<CallSiteEntry, 64> CallSites;
   SmallVector<CallSiteRange, 4> CallSiteRanges;
-  computeCallSiteTable(CallSites, CallSiteRanges, LandingPads, FirstActions);
+  computeCallSiteTable(CallSites, CallSiteRanges, LandingPads, SliceIDs);
   if (CallSiteRanges.size() != Fragments.size()) {
     Ctx.reportError(SMLoc(), "関数 " + MF.getName() +
                                  "：呼び出しの場所の表の部分の数が、関数の"
@@ -359,106 +458,100 @@ void NOSException::emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables) {
     return;
   }
 
-  MCSection &Main = *Fragments.front().Section;
-  // 型を照らす関数と型の情報のアドレスの欄。型を見る捕捉が無ければ、
-  // personality を指さない（Rust と、片付けと catch (...) だけの関数）。
-  MCSymbol *HandlerSlot = nullptr;
-  SmallVector<MCSymbol *, 8> TypeSlots(TypeInfos.size(), nullptr);
-  if (Typed || llvm::any_of(TypeInfos, [](const GlobalValue *G) { return G; })) {
-    OS.switchSection(OFI.getNOSChildSection(Main, "nos.constant.bound.unwind",
-                                            NOS_CHUNK_CONSTANT));
-    OS.emitValueToAlignment(Align(8));
-    if (Typed) {
-      const Function &F = MF.getFunction();
-      const auto *Handler = F.hasPersonalityFn()
-                                ? dyn_cast<GlobalValue>(
-                                      F.getPersonalityFn()->stripPointerCasts())
-                                : nullptr;
-      if (!Handler) {
-        Ctx.reportError(SMLoc(), "関数 " + MF.getName() +
-                                     "：型を見る捕捉があるのに、型を照らす"
-                                     "関数（personality）が無い");
-        return;
-      }
-      HandlerSlot = Asm->createTempSymbol("nos_handler");
-      OS.emitLabel(HandlerSlot);
-      OS.AddComment("型を照らす関数");
-      OS.emitValue(MCSymbolRefExpr::create(Asm->getSymbol(Handler), Ctx), 8);
+  // 型捕捉（NOS_UNWIND_CLAUSE_CATCH）があるときだけ、イメージ共有の 1 語
+  // BOUND 型照合関数スロットを参照する。片付けと catch (...) のみなら 0。
+  MCSymbol *MatcherSlot = nullptr;
+  if (HasTypedCatch) {
+    const Function &F = MF.getFunction();
+    const auto *Matcher =
+        F.hasPersonalityFn()
+            ? dyn_cast<GlobalValue>(F.getPersonalityFn()->stripPointerCasts())
+            : nullptr;
+    if (!Matcher) {
+      Ctx.reportError(SMLoc(), "関数 " + MF.getName() +
+                                   "：型を見る捕捉があるのに、型を照らす"
+                                   "関数（personality）が無い");
+      return;
     }
-    for (size_t I = 0; I != TypeInfos.size(); ++I) {
-      if (!TypeInfos[I])
-        continue;
-      TypeSlots[I] = Asm->createTempSymbol("nos_type");
-      OS.emitLabel(TypeSlots[I]);
-      OS.AddComment("型 " + Twine(I + 1));
-      OS.emitValue(MCSymbolRefExpr::create(Asm->getSymbol(TypeInfos[I]), Ctx),
-                   8);
-    }
+    MatcherSlot = getOrCreateMatcherSlot(Matcher);
   }
 
+  // スコープ表・サイト配列・節配列をすべて CONSTANT 領域へ出力する。
+  MCSection &Main = *Fragments.front().Section;
   OS.switchSection(
       OFI.getNOSChildSection(Main, "nos.constant.unwind", NOS_CHUNK_CONSTANT));
   OS.emitValueToAlignment(Align(8));
-  MCSymbol *ActionsSym =
-      Actions.empty() ? nullptr : Asm->createTempSymbol("nos_actions");
-  MCSymbol *TypesSym =
-      TypeInfos.empty() ? nullptr : Asm->createTempSymbol("nos_types");
+
+  MCSymbol *ClausesSym =
+      Clauses.empty() ? nullptr : Asm->createTempSymbol("nos_clauses");
+
   for (const CallSiteRange &Range : CallSiteRanges) {
-    MCSymbol *Table = Asm->createTempSymbol("nos_language");
-    Tables.push_back(Table);
-    size_t Count = Range.CallSiteEndIdx - Range.CallSiteBeginIdx;
-    MCSymbol *Sites = Count ? Asm->createTempSymbol("nos_sites") : nullptr;
-    OS.emitLabel(Table);
-    OS.AddComment("handler");
-    emitImageOffset(*Asm, HandlerSlot);
+    MCSymbol *ScopeSym = Asm->createTempSymbol("nos_scope");
+    Scopes.push_back(ScopeSym);
+    size_t SiteCount = Range.CallSiteEndIdx - Range.CallSiteBeginIdx;
+    MCSymbol *SitesSym =
+        SiteCount ? Asm->createTempSymbol("nos_sites") : nullptr;
+
+    // struct nos_unwind_scope（40 byte）
+    OS.emitLabel(ScopeSym);
+    OS.AddComment("matcher");
+    emitImageOffset(*Asm, MatcherSlot);
     OS.AddComment("sites");
-    emitImageOffset(*Asm, Sites);
+    emitImageOffset(*Asm, SitesSym);
     OS.AddComment("site_count");
-    OS.emitInt64(Count);
-    OS.AddComment("actions");
-    emitImageOffset(*Asm, ActionsSym);
-    OS.AddComment("action_count");
-    OS.emitInt64(Actions.size());
-    OS.AddComment("types");
-    emitImageOffset(*Asm, TypesSym);
-    OS.AddComment("type_count");
-    OS.emitInt64(TypeInfos.size());
-    if (!Sites)
+    OS.emitInt64(SiteCount);
+    OS.AddComment("clauses");
+    emitImageOffset(*Asm, ClausesSym);
+    OS.AddComment("clause_count");
+    OS.emitInt64(Clauses.size());
+
+    if (!SitesSym)
       continue;
-    OS.emitLabel(Sites);
+    OS.emitLabel(SitesSym);
     for (size_t I = Range.CallSiteBeginIdx; I != Range.CallSiteEndIdx; ++I) {
       const CallSiteEntry &S = CallSites[I];
       MCSymbol *Begin = S.BeginLabel ? S.BeginLabel : Range.FragmentBeginLabel;
       MCSymbol *End = S.EndLabel ? S.EndLabel : Range.FragmentEndLabel;
+      uint64_t ClauseFirst = 0;
+      uint64_t ClauseCount = 0;
+      if (S.LPad && S.Action != 0) {
+        const ClauseSlice &Slice = Slices[S.Action - 1];
+        ClauseFirst = Slice.First;
+        ClauseCount = Slice.Count;
+      }
+
+      // struct nos_unwind_site（40 byte）
       OS.AddComment("start");
       emitImageOffset(*Asm, Begin);
       OS.AddComment("length");
       Asm->emitLabelDifference(End, Begin, 8);
       OS.AddComment("landing");
       emitImageOffset(*Asm, S.LPad ? S.LPad->LandingPadLabel : nullptr);
-      OS.AddComment("action");
-      OS.emitInt64(S.Action);
+      OS.AddComment("clause_first");
+      OS.emitInt64(ClauseFirst);
+      OS.AddComment("clause_count");
+      OS.emitInt64(ClauseCount);
     }
   }
-  if (ActionsSym) {
-    OS.emitLabel(ActionsSym);
-    for (auto [Type, Next] : Actions) {
-      OS.AddComment("type");
-      OS.emitInt64(Type);
-      OS.AddComment("next");
-      OS.emitInt64(Next);
-    }
-  }
-  if (TypesSym) {
-    OS.emitLabel(TypesSym);
-    for (size_t I = 0; I != TypeInfos.size(); ++I) {
-      OS.AddComment(TypeSlots[I] ? "型 " + Twine(I + 1) : "どの型も");
-      emitImageOffset(*Asm, TypeSlots[I]);
+
+  if (ClausesSym) {
+    OS.emitLabel(ClausesSym);
+    for (const ClauseRecord &C : Clauses) {
+      // struct nos_unwind_clause（24 byte）
+      OS.AddComment("kind");
+      OS.emitInt64(C.Kind);
+      OS.AddComment("selector");
+      OS.emitInt64(C.Selector);
+      OS.AddComment("type_offset");
+      if (C.Kind == NOS_UNWIND_CLAUSE_CATCH)
+        emitImageOffset(*Asm, Asm->getSymbol(C.TypeGV));
+      else
+        OS.emitInt64(0);
     }
   }
 }
 
-void NOSException::emitRecords(ArrayRef<MCSymbol *> Tables) {
+void NOSException::emitRecords(ArrayRef<MCSymbol *> Scopes) {
   MCStreamer &OS = *Asm->OutStreamer;
   const MCObjectFileInfo &OFI = *Asm->OutContext.getObjectFileInfo();
   for (size_t K = 0; K != Fragments.size(); ++K) {
@@ -469,6 +562,7 @@ void NOSException::emitRecords(ArrayRef<MCSymbol *> Tables) {
         OFI.getNOSChildSection(*F.Section, "nos.unwind", NOS_CHUNK_UNWIND));
     OS.emitValueToAlignment(Align(8));
     for (const Range &R : F.Ranges) {
+      // struct nos_obj_unwind（80 byte）
       OS.AddComment("start");
       emitImageOffset(*Asm, R.Begin);
       OS.AddComment("length");
@@ -483,8 +577,8 @@ void NOSException::emitRecords(ArrayRef<MCSymbol *> Tables) {
         OS.AddComment(Twine("saved ") + Names[I]);
         OS.emitInt64(R.State.Saved[I]);
       }
-      OS.AddComment("language");
-      emitImageOffset(*Asm, Tables.empty() ? nullptr : Tables[K]);
+      OS.AddComment("scope");
+      emitImageOffset(*Asm, Scopes.empty() ? nullptr : Scopes[K]);
     }
   }
 }
@@ -494,11 +588,11 @@ void NOSException::endFunction(const MachineFunction *MF) {
     return;
   bool HasRanges = llvm::any_of(
       Fragments, [](const Fragment &F) { return !F.Ranges.empty(); });
-  SmallVector<MCSymbol *, 4> Tables;
+  SmallVector<MCSymbol *, 4> Scopes;
   if (HasRanges && !MF->getLandingPads().empty())
-    emitLanguageTables(Tables);
+    emitScopeTables(Scopes);
   if (HasRanges)
-    emitRecords(Tables);
+    emitRecords(Scopes);
   Fragments.clear();
   Active = false;
 }

@@ -10,8 +10,8 @@
 
 #if defined(__nocturne__)
 
-#ifndef _LIBCPP_ENABLE_CXX17_REMOVED_UNEXPECTED_FUNCTIONS
-#  define _LIBCPP_ENABLE_CXX17_REMOVED_UNEXPECTED_FUNCTIONS
+#ifndef _LIBCXXABI_BUILDING_LIBRARY
+#  define _LIBCXXABI_BUILDING_LIBRARY 1
 #endif
 
 #include "nocturne_cxx_abi.h"
@@ -231,12 +231,12 @@ struct dynamic_cast_walk {
     const n_cxx_type *dst;
     int64_t           known_offset;
 
-    // [expr.dynamic.cast] (8.1) Downcast state
+    // Downcast state
     const void *downcast_dst;
     bool        downcast_public;
     bool        downcast_ambiguous;
 
-    // [expr.dynamic.cast] (8.2) Crosscast state
+    // Crosscast state
     bool        src_public_in_m;
     const void *m_dst_ptr;
     bool        m_dst_public;
@@ -253,7 +253,7 @@ void dynamic_cast_dfs(const n_cxx_record_type *rec,
     }
 
     if (n_cxx_type_equal(&rec->head, w.dst)) {
-        // Record dst subobject of most-derived M for (8.2) crosscast.
+        // Record dst subobject of most-derived M for crosscast.
         if (w.m_dst_ptr == nullptr) {
             w.m_dst_ptr    = obj_ptr;
             w.m_dst_public = path_public_from_m;
@@ -264,7 +264,7 @@ void dynamic_cast_dfs(const n_cxx_record_type *rec,
             w.m_dst_ambiguous = true;
         }
 
-        // Check if this dst subobject derives from (src, sub) for (8.1) downcast.
+        // Check if this dst subobject derives from (src, sub) for downcast.
         if (w.known_offset != N_CXX_CAST_NOT_PUBLIC_BASE &&
             !w.downcast_ambiguous && w.downcast_dst != obj_ptr) {
             bool found_any    = false;
@@ -313,7 +313,7 @@ void dynamic_cast_dfs(const n_cxx_record_type *rec,
 }
 
 // =========================================================================
-// §7 Exception Type Matching ([except.handle] & [conv.qual])
+// §7 Exception Type Matching
 // =========================================================================
 
 constexpr uint64_t kQualNoRemoveMask =
@@ -392,7 +392,7 @@ bool can_catch(const n_cxx_type *catch_ti,
 
     // 1. Catching a pointer type (catch (T*))
     if (catch_ti->kind == N_CXX_TYPE_POINTER) {
-        // [except.handle] bullet 4: std::nullptr_t converts to any pointer type.
+        // nullptr_t converts to any pointer type.
         if (n_cxx_type_equal(thrown_ti, nullptr_type_info())) {
             adjusted_ptr = nullptr;
             return true;
@@ -472,7 +472,7 @@ bool can_catch(const n_cxx_type *catch_ti,
         const auto *cm =
             reinterpret_cast<const n_cxx_member_ptr_type *>(catch_ti);
 
-        // [except.handle] bullet 4: std::nullptr_t converts to any member pointer.
+        // nullptr_t converts to any member pointer.
         if (n_cxx_type_equal(thrown_ti, nullptr_type_info())) {
             const n_cxx_type *c_pointee = n_cxx_member_ptr_pointee(cm);
             if (c_pointee && c_pointee->kind == N_CXX_TYPE_FUNCTION) {
@@ -657,7 +657,7 @@ void dependent_exception_discard(n_unwind_exception *ex) noexcept {
 }
 
 // =========================================================================
-// Global Terminate / Unexpected / New Handlers
+// Global Terminate / New Handlers
 // =========================================================================
 
 [[noreturn]] void default_terminate_handler() {
@@ -691,12 +691,7 @@ void dependent_exception_discard(n_unwind_exception *ex) noexcept {
     std::abort();
 }
 
-[[noreturn]] void default_unexpected_handler() {
-    std::terminate();
-}
-
 constinit std::terminate_handler  g_terminate_handler  = default_terminate_handler;
-constinit std::unexpected_handler g_unexpected_handler = default_unexpected_handler;
 constinit std::new_handler        g_new_handler        = nullptr;
 
 [[noreturn]] void invoke_terminate_handler(std::terminate_handler fn) noexcept {
@@ -718,7 +713,7 @@ constinit std::new_handler        g_new_handler        = nullptr;
 } // namespace
 
 // =========================================================================
-// Standard Library Handlers & Typeinfo Exception Classes (namespace std)
+// C++ Runtime Handlers & Typeinfo Exception Classes (namespace std)
 // =========================================================================
 
 namespace std {
@@ -741,24 +736,6 @@ terminate_handler set_terminate(terminate_handler func) noexcept {
         }
     }
     invoke_terminate_handler(get_terminate());
-}
-
-unexpected_handler get_unexpected() noexcept {
-    return __atomic_load_n(&g_unexpected_handler, __ATOMIC_ACQUIRE);
-}
-
-unexpected_handler set_unexpected(unexpected_handler func) noexcept {
-    if (!func)
-        func = default_unexpected_handler;
-    return __atomic_exchange_n(&g_unexpected_handler, func, __ATOMIC_ACQ_REL);
-}
-
-[[noreturn]] void unexpected() {
-    unexpected_handler fn = get_unexpected();
-    if (!fn)
-        fn = default_unexpected_handler;
-    fn();
-    nocturne_abort("unexpected_handler unexpectedly returned");
 }
 
 new_handler get_new_handler() noexcept {
@@ -785,7 +762,7 @@ const char *bad_typeid::what() const noexcept { return "std::bad_typeid"; }
 
 extern "C" {
 
-N_CXX_ABI_VIS void *n_exc_prepare(uint64_t payload_bytes,
+N_CXX_ABI_API void *n_exc_prepare(uint64_t payload_bytes,
                                   const n_cxx_type *type,
                                   void (*dtor)(void *)) {
     if (payload_bytes > UINT64_MAX - sizeof(n_cxx_exception_header) - 16ULL)
@@ -804,23 +781,21 @@ N_CXX_ABI_VIS void *n_exc_prepare(uint64_t payload_bytes,
     hdr->adjusted_ptr       = payload;
     hdr->next_caught        = nullptr;
     hdr->terminate_handler  = std::get_terminate();
-    hdr->unexpected_handler = std::get_unexpected();
     hdr->kind               = N_CXX_EXCEPTION_PRIMARY;
     hdr->primary_object     = payload;
     hdr->unwind.language    = N_CXX_EXCEPTION_LANGUAGE;
     hdr->unwind.discard     = primary_exception_discard;
     hdr->unwind.target      = 0;
-    hdr->unwind.reserved    = 0;
     return payload;
 }
 
-N_CXX_ABI_VIS void n_exc_discard(void *payload) {
+N_CXX_ABI_API void n_exc_discard(void *payload) {
     if (!payload)
         return;
     free_raw_exception(hdr_from_obj(payload));
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_exc_raise(void *payload) {
+N_CXX_ABI_API [[noreturn]] void n_exc_raise(void *payload) {
     if (payload == nullptr) {
         // Rethrow the currently active caught exception (`throw;`).
         if (top_is_foreign()) {
@@ -857,7 +832,6 @@ N_CXX_ABI_VIS [[noreturn]] void n_exc_raise(void *payload) {
     hdr->adjusted_ptr       = payload;
     hdr->next_caught        = nullptr;
     hdr->terminate_handler  = std::get_terminate();
-    hdr->unexpected_handler = std::get_unexpected();
     g_eh_globals.uncaught_exceptions += 1;
 
     n_unwind_raise(&hdr->unwind);
@@ -867,7 +841,7 @@ N_CXX_ABI_VIS [[noreturn]] void n_exc_raise(void *payload) {
     invoke_terminate_handler(hdr->terminate_handler);
 }
 
-N_CXX_ABI_VIS void *n_exc_enter(n_unwind_exception *ex, uint64_t mode) {
+N_CXX_ABI_API void *n_exc_enter(n_unwind_exception *ex, uint64_t mode) {
     if (mode == N_EXC_ENTER_PEEK) {
         if (!is_native_exception(ex))
             return ex ? static_cast<void *>(ex + 1) : nullptr;
@@ -905,7 +879,7 @@ N_CXX_ABI_VIS void *n_exc_enter(n_unwind_exception *ex, uint64_t mode) {
     return ex ? static_cast<void *>(ex + 1) : nullptr;
 }
 
-N_CXX_ABI_VIS void n_exc_leave(void) {
+N_CXX_ABI_API void n_exc_leave(void) {
     if (top_is_foreign()) {
         n_unwind_exception *foreign = g_eh_globals.foreign_exception;
         const bool was_rethrown     = (g_eh_globals.foreign_rethrown != 0);
@@ -947,7 +921,9 @@ N_CXX_ABI_VIS void n_exc_leave(void) {
     }
 }
 
-N_CXX_ABI_VIS uint64_t n_exc_match(n_unwind_exception *ex,
+// nos_unwind_scope.matcher (docs/nos.md §3.8, docs/nocturne-cxx-abi.md §7):
+// catch_type points directly to struct n_cxx_type in the image's CONSTANT region.
+N_CXX_ABI_API uint64_t n_exc_match(n_unwind_exception *ex,
                                    const void *catch_type) {
     if (!is_native_exception(ex))
         return 0;
@@ -971,7 +947,7 @@ N_CXX_ABI_VIS uint64_t n_exc_match(n_unwind_exception *ex,
     return 1;
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic(uint64_t reason) {
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic(uint64_t reason) {
     switch (reason) {
     case N_CXX_PANIC_TERMINATE:
         std::terminate();
@@ -1002,19 +978,19 @@ N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic(uint64_t reason) {
     }
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_terminate(void) {
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic_terminate(void) {
     n_cxx_panic(N_CXX_PANIC_TERMINATE);
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_pure_virtual(void) {
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic_pure_virtual(void) {
     n_cxx_panic(N_CXX_PANIC_PURE_VIRTUAL);
 }
 
-N_CXX_ABI_VIS [[noreturn]] void n_cxx_panic_deleted_virtual(void) {
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic_deleted_virtual(void) {
     n_cxx_panic(N_CXX_PANIC_DELETED_VIRTUAL);
 }
 
-N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
+N_CXX_ABI_API void *n_cxx_cast(const void *obj,
                                const n_cxx_type *src,
                                const n_cxx_type *dst,
                                int64_t known_offset) {
@@ -1055,7 +1031,7 @@ N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
         return found_public ? const_cast<uint8_t *>(whole_ptr) : nullptr;
     }
 
-    // General runtime check ([expr.dynamic.cast] 8.1 downcast + 8.2 crosscast).
+    // General runtime check (downcast + crosscast).
     dynamic_cast_walk w{};
     w.sub          = obj;
     w.src          = src;
@@ -1064,16 +1040,16 @@ N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
 
     dynamic_cast_dfs(whole_rec, whole_ptr, true, w);
 
-    // (8.1) Downcast: obj is a public base of a unique dst subobject derived from obj.
+    // Downcast: obj is a public base of a unique dst subobject derived from obj.
     if (w.downcast_dst != nullptr && !w.downcast_ambiguous && w.downcast_public)
         return const_cast<void *>(w.downcast_dst);
 
-    // (8.2) Crosscast: obj is a public base of M, and M has an unambiguous public base dst.
+    // Crosscast: obj is a public base of M, and M has an unambiguous public base dst.
     if (w.src_public_in_m && w.m_dst_ptr != nullptr &&
         w.m_dst_public && !w.m_dst_ambiguous)
         return const_cast<void *>(w.m_dst_ptr);
 
-    // Direct upcast fallback ([expr.dynamic.cast] 5) if invoked dynamically.
+    // Direct upcast fallback if invoked dynamically.
     const auto *src_rec = reinterpret_cast<const n_cxx_record_type *>(src);
     void *upcast_ptr = nullptr;
     if (find_public_base(src_rec, obj, dst, /*have_object=*/true, upcast_ptr))
@@ -1082,7 +1058,7 @@ N_CXX_ABI_VIS void *n_cxx_cast(const void *obj,
     return nullptr;
 }
 
-N_CXX_ABI_VIS uint64_t n_once_enter(uint64_t *gate) {
+N_CXX_ABI_API uint64_t n_once_enter(uint64_t *gate) {
     uint64_t state = __atomic_load_n(gate, __ATOMIC_ACQUIRE);
     for (;;) {
         if (state == kOnceInit)
@@ -1114,7 +1090,7 @@ N_CXX_ABI_VIS uint64_t n_once_enter(uint64_t *gate) {
     }
 }
 
-N_CXX_ABI_VIS void n_once_leave(uint64_t *gate, uint64_t succeeded) {
+N_CXX_ABI_API void n_once_leave(uint64_t *gate, uint64_t succeeded) {
     const uint64_t next = (succeeded != 0) ? kOnceInit : kOnceUninit;
     const uint64_t prev = __atomic_exchange_n(gate, next, __ATOMIC_RELEASE);
     if (prev == kOnceWaiting)
@@ -1122,28 +1098,28 @@ N_CXX_ABI_VIS void n_once_leave(uint64_t *gate, uint64_t succeeded) {
 }
 
 // =========================================================================
-// Supporting Native Runtime Helpers (std::exception_ptr & uncaught_exceptions)
+// Supporting Native Runtime Helpers (exception_ptr & uncaught_exceptions)
 // =========================================================================
 
-N_CXX_ABI_VIS uint64_t n_exc_uncaught_count(void) {
+N_CXX_ABI_API uint64_t n_exc_uncaught_count(void) {
     return g_eh_globals.uncaught_exceptions;
 }
 
-N_CXX_ABI_VIS const n_cxx_type *n_exc_current_type(void) {
+N_CXX_ABI_API const n_cxx_type *n_exc_current_type(void) {
     if (top_is_foreign())
         return nullptr;
     n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions;
     return hdr ? hdr->type : nullptr;
 }
 
-N_CXX_ABI_VIS void n_exc_inc_ref(void *payload) {
+N_CXX_ABI_API void n_exc_inc_ref(void *payload) {
     if (!payload)
         return;
     n_cxx_exception_header *hdr = hdr_from_obj(payload);
     __atomic_fetch_add(&hdr->ref_count, 1ULL, __ATOMIC_ACQ_REL);
 }
 
-N_CXX_ABI_VIS void n_exc_dec_ref(void *payload) {
+N_CXX_ABI_API void n_exc_dec_ref(void *payload) {
     if (!payload)
         return;
     n_cxx_exception_header *hdr = hdr_from_obj(payload);
@@ -1154,7 +1130,7 @@ N_CXX_ABI_VIS void n_exc_dec_ref(void *payload) {
     }
 }
 
-N_CXX_ABI_VIS void *n_exc_current_primary(void) {
+N_CXX_ABI_API void *n_exc_current_primary(void) {
     if (top_is_foreign())
         return nullptr;
     n_cxx_exception_header *hdr = g_eh_globals.caught_exceptions;
@@ -1165,7 +1141,7 @@ N_CXX_ABI_VIS void *n_exc_current_primary(void) {
     return primary;
 }
 
-N_CXX_ABI_VIS void n_exc_rethrow_primary(void *payload) {
+N_CXX_ABI_API void n_exc_rethrow_primary(void *payload) {
     if (!payload)
         return;
 
@@ -1184,13 +1160,11 @@ N_CXX_ABI_VIS void n_exc_rethrow_primary(void *payload) {
     dep->adjusted_ptr       = payload;
     dep->next_caught        = nullptr;
     dep->terminate_handler  = std::get_terminate();
-    dep->unexpected_handler = std::get_unexpected();
     dep->kind               = N_CXX_EXCEPTION_DEPENDENT;
     dep->primary_object     = payload;
     dep->unwind.language    = N_CXX_EXCEPTION_LANGUAGE;
     dep->unwind.discard     = dependent_exception_discard;
     dep->unwind.target      = 0;
-    dep->unwind.reserved    = 0;
 
     g_eh_globals.uncaught_exceptions += 1;
 

@@ -237,7 +237,7 @@ void registerObjectSymbols() {
       bool sawStartReloc = false;
       bool allDiscarded = true;
       for (const nos_relocation &r : c.relocs) {
-        if (r.offset % sizeof(nos_unwind) != 0 || r.symbol == NOS_NO_INDEX)
+        if (r.offset % sizeof(nos_obj_unwind) != 0 || r.symbol == NOS_NO_INDEX)
           continue;
         sawStartReloc = true;
         const ObjSymbol &raw =
@@ -310,7 +310,9 @@ void resolveImportsAndUndefined() {
       continue;
     }
 
-    // Unannotated undefined extern symbol (docs/nos.md §3.4, §5.2, §5.3).
+    // Unannotated undefined extern symbol (docs/nos.md §5.2, §5.3):
+    // Nocturne forbids implicit .NLIB import resolution for unannotated extern
+    // symbols; every external reference must carry explicit NOS_SYM_IMPORT.
     if (sym->shape.empty()) {
       size_t localMatches = 0;
       for (Symbol *other : ctx.symtab->findByName(sym->name)) {
@@ -326,104 +328,55 @@ void resolveImportsAndUndefined() {
       }
     }
 
-    SmallVector<LibraryFile *, 4> matches;
-    SmallVector<LibraryFile *, 4> shapeMismatches;
-    SmallVector<LibraryFile *, 4> ambiguousLibs;
+    // Check if an object in this link defines/imports the same name with a
+    // different calling shape.
+    Symbol *otherShapeSym = nullptr;
+    for (Symbol *other : ctx.symtab->findByName(sym->name)) {
+      if (other != sym && (other->isDefined() || other->isImported())) {
+        otherShapeSym = other;
+        break;
+      }
+    }
+    if (otherShapeSym) {
+      std::string msg = "calling shape mismatch for '" + sym->name.str() +
+                        "' (referenced with shape " +
+                        formatShapeForDiag(sym->shape);
+      if (sym->file)
+        msg += " by " + sym->file->path.str();
+      msg += ", defined with shape " +
+             formatShapeForDiag(otherShapeSym->shape);
+      if (otherShapeSym->file)
+        msg += " in " + otherShapeSym->file->path.str();
+      msg += ")";
+      error(msg);
+      continue;
+    }
+
+    // Check if any provided .NLIB exports this name only to produce a clear
+    // diagnostic reminding the caller to add [[nocturne::import("...")]].
+    SmallVector<StringRef, 4> exportingLibs;
     for (LibraryFile *lib : ctx.libraryFiles) {
-      switch (lib->matchExport(sym->name, sym->shape)) {
-      case ExportMatch::Matched:
-        matches.push_back(lib);
-        break;
-      case ExportMatch::ShapeMismatch:
-        shapeMismatches.push_back(lib);
-        break;
-      case ExportMatch::Ambiguous:
-        ambiguousLibs.push_back(lib);
-        break;
-      case ExportMatch::None:
-        break;
-      }
+      if (lib->hasExport(sym->name))
+        exportingLibs.push_back(lib->imageName);
     }
-
-    if (!ambiguousLibs.empty()) {
-      error("ambiguous unshaped reference to '" + sym->name + "' in library '" +
-            ambiguousLibs[0]->imageName + "' (" + ambiguousLibs[0]->path +
-            "): multiple exports with different calling shapes exist");
-      continue;
-    }
-
-    if (matches.empty()) {
-      // Check if an object in this link defines/imports the same name with a
-      // different calling shape.
-      Symbol *otherShapeSym = nullptr;
-      for (Symbol *other : ctx.symtab->findByName(sym->name)) {
-        if (other != sym && (other->isDefined() || other->isImported())) {
-          otherShapeSym = other;
-          break;
-        }
-      }
-      if (otherShapeSym) {
-        std::string msg = "calling shape mismatch for '" + sym->name.str() +
-                          "' (referenced with shape " +
-                          formatShapeForDiag(sym->shape);
-        if (sym->file)
-          msg += " by " + sym->file->path.str();
-        msg += ", defined with shape " +
-               formatShapeForDiag(otherShapeSym->shape);
-        if (otherShapeSym->file)
-          msg += " in " + otherShapeSym->file->path.str();
-        msg += ")";
-        error(msg);
-        continue;
-      }
-
-      if (!shapeMismatches.empty()) {
-        std::string msg = "calling shape mismatch for '" + sym->name.str() +
-                          "' (shape " + formatShapeForDiag(sym->shape);
-        if (sym->file)
-          msg += ", referenced by " + sym->file->path.str();
-        msg += "): exported with a different shape by library '" +
-               shapeMismatches[0]->imageName.str() + "' (" +
-               shapeMismatches[0]->path.str() + ")";
-        error(msg);
-        continue;
-      }
-
-      error("undefined symbol: " + sym->name +
-            (sym->file ? (" (referenced by " + sym->file->path + ")")
-                       : Twine()));
-      continue;
-    }
-
-    if (matches.size() > 1) {
+    if (!exportingLibs.empty()) {
       std::string libs;
-      for (size_t i = 0; i < matches.size(); ++i) {
+      for (size_t i = 0; i < exportingLibs.size(); ++i) {
         if (i > 0)
           libs += ", ";
-        libs += matches[i]->imageName.str();
+        libs += exportingLibs[i].str();
       }
-      error("ambiguous symbol '" + sym->name +
-            "' exported by multiple libraries: " + libs +
-            "; annotate with [[nocturne::import(\"...\")]]");
+      error("undefined symbol '" + sym->name + "'" +
+            (sym->file ? (" (referenced by " + sym->file->path + ")")
+                       : Twine()) +
+            ": exported by library (" + libs +
+            ") but missing explicit [[nocturne::import(\"" + exportingLibs[0] +
+            "\")]] annotation");
       continue;
     }
 
-    LibraryFile *lib = matches[0];
-    if (!sym->isFunction()) {
-      error("undefined data symbol '" + sym->name + "' from library '" +
-            lib->imageName +
-            "' cannot be imported without annotation; declare it with "
-            "[[nocturne::import(\"" +
-            lib->imageName + "\")]]");
-      continue;
-    }
-
-    sym->state = SymbolState::Imported;
-    sym->importLib = lib->imageName;
-    sym->importFlags = 0;
-    sym->explicitImport = false;
-    sym->needsImportSlot = true;
-    sym->needsJmpStub = true;
+    error("undefined symbol: " + sym->name +
+          (sym->file ? (" (referenced by " + sym->file->path + ")") : Twine()));
   }
 }
 

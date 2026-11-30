@@ -70,9 +70,9 @@ const MCAsmInfo::AtSpecifier atSpecifiers[] = {
 
 static const MCAsmInfo::AtSpecifier nosAtSpecifiers[] = {
     {X86::S_NOS_IMAGE, "NOS_IMAGE"},
-    {X86::S_NOS_HEADER, "NOS_HEADER"},
     {X86::S_NOS_THREAD32, "NOS_THREAD32"},
     {X86::S_NOS_THREAD64, "NOS_THREAD64"},
+    {X86::S_NOS_THREAD_DIRECT32, "NOS_THREAD_DIRECT32"},
     {X86::S_NOS_IMPORT, "NOS_IMPORT"},
     {X86::S_NOS_THREAD_INDEX, "NOS_THREAD_INDEX"},
 };

@@ -1174,6 +1174,9 @@ bool X86FastISel::X86SelectRet(const Instruction *I) {
   if (!FuncInfo.CanLowerReturn)
     return false;
 
+  if (F.hasFnAttribute("nocturne-no-vector-boundary"))
+    return false;
+
   if (TLI.supportSwiftError() &&
       F.getAttributes().hasAttrSomewhere(Attribute::SwiftError))
     return false;
@@ -3073,7 +3076,7 @@ bool X86FastISel::fastLowerArguments() {
     return false;
 
   const Function *F = FuncInfo.Fn;
-  if (F->isVarArg())
+  if (F->isVarArg() || F->hasFnAttribute("nocturne-no-vector-boundary"))
     return false;
 
   CallingConv::ID CC = F->getCallingConv();
@@ -3209,6 +3212,9 @@ static unsigned computeBytesPoppedByCalleeForSRet(const X86Subtarget *Subtarget,
 }
 
 bool X86FastISel::fastLowerCall(CallLoweringInfo &CLI) {
+  if (FuncInfo.Fn->hasFnAttribute("nocturne-no-vector-boundary"))
+    return false;
+
   auto &OutVals       = CLI.OutVals;
   auto &OutFlags      = CLI.OutFlags;
   auto &OutRegs       = CLI.OutRegs;

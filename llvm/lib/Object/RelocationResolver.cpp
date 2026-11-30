@@ -804,10 +804,11 @@ static bool supportsNOSX86_64(uint64_t Type) {
   switch (Type) {
   case NOS_RELOC_ABSOLUTE64:
   case NOS_RELOC_RELATIVE32:
+  case NOS_RELOC_RELATIVE64:
   case NOS_RELOC_IMAGE64:
-  case NOS_RELOC_HEADER64:
   case NOS_RELOC_THREAD32:
   case NOS_RELOC_THREAD64:
+  case NOS_RELOC_THREAD_DIRECT32:
     return true;
   default:
     return false;
@@ -821,12 +822,13 @@ static uint64_t resolveNOSX86_64(uint64_t Type, uint64_t Offset, uint64_t S,
   case NOS_RELOC_IMAGE64:
   case NOS_RELOC_THREAD64:
     return S + Addend;
-  case NOS_RELOC_HEADER64:
-    return static_cast<uint64_t>(Addend);
   case NOS_RELOC_THREAD32:
+  case NOS_RELOC_THREAD_DIRECT32:
     return (S + Addend) & 0xFFFFFFFFULL;
   case NOS_RELOC_RELATIVE32:
     return (S + Addend - (Offset + 4)) & 0xFFFFFFFFULL;
+  case NOS_RELOC_RELATIVE64:
+    return S + Addend - Offset;
   default:
     llvm_unreachable("Invalid relocation type");
   }

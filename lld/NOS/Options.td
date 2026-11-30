@@ -19,6 +19,10 @@ def entry : Joined<["--"], "entry=">,
   MetaVarName<"<symbol>">,
   HelpText<"Entry point symbol name">;
 
+def attach : Joined<["--"], "attach=">,
+  MetaVarName<"<name>=<path>">,
+  HelpText<"Attach a named file into NOS_TABLE_ATTACHED (may be repeated)">;
+
 def version : Flag<["--"], "version">,
   HelpText<"Display version information and exit">;
 

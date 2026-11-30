@@ -41,7 +41,6 @@ class LLVM_ABI MCSectionNOS final : public MCSection {
   const MCSymbolNOS *ComdatSym;
   const MCSection *LinkedTo;
   unsigned UniqueID;
-  uint64_t Priority = NOS_NO_INDEX;
 
   MCSectionNOS(StringRef Name, uint64_t ChunkKind, uint64_t ChunkFlags,
                StringRef AttachedName, const MCSymbolNOS *ComdatSym,
@@ -63,9 +62,6 @@ public:
   void setChunkFlags(uint64_t F) { ChunkFlags = F; }
   void addChunkFlags(uint64_t F) { ChunkFlags |= F; }
   bool hasKeep() const { return (ChunkFlags & NOS_CHUNK_KEEP) != 0; }
-
-  uint64_t getPriority() const { return Priority; }
-  void setPriority(uint64_t P) { Priority = P; }
 
   StringRef getAttachedName() const { return AttachedName; }
   const MCSymbolNOS *getComdatSym() const { return ComdatSym; }

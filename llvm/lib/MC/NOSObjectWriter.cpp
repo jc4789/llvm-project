@@ -42,7 +42,7 @@ namespace {
 
 struct NOSRelocEntry {
   uint64_t Offset;
-  const MCSymbolNOS *Symbol; // nullptr for HEADER64 / THREAD_INDEX_RELATIVE32
+  const MCSymbolNOS *Symbol; // nullptr for THREAD_INDEX_RELATIVE32
   uint64_t Kind;             // NOS_RELOC_*
   uint64_t Addend;
 };
@@ -62,6 +62,30 @@ public:
     Data.append(S.begin(), S.end());
     // Re-key with persistent StringRef? Data may reallocate, so store key
     // backed by S (MCContext symbol/section names outlive writeObject()).
+    Index.try_emplace(S, Off);
+    return {Off, S.size()};
+  }
+
+  ArrayRef<char> bytes() const { return Data; }
+  uint64_t size() const { return Data.size(); }
+};
+
+class NOSShapePool {
+  SmallVector<char, 0> Data;
+  DenseMap<StringRef, uint64_t> Index;
+
+public:
+  std::pair<uint64_t, uint64_t> add(StringRef S) {
+    if (S.empty())
+      return {0, 0};
+    assert((S.size() & 7) == 0 &&
+           "NOS calling-shape seal must be a multiple of 8 bytes");
+    auto It = Index.find(S);
+    if (It != Index.end())
+      return {It->second, S.size()};
+    assert((Data.size() & 7) == 0 && "NOS shape pool must stay 8-byte aligned");
+    uint64_t Off = Data.size();
+    Data.append(S.begin(), S.end());
     Index.try_emplace(S, Off);
     return {Off, S.size()};
   }
@@ -141,8 +165,7 @@ void NOSObjectWriter::recordRelocation(const MCFragment &F,
   }
 
   const MCSymbolNOS *Sym = nullptr;
-  if (Kind != NOS_RELOC_HEADER64 &&
-      Kind != NOS_RELOC_THREAD_INDEX_RELATIVE32) {
+  if (Kind != NOS_RELOC_THREAD_INDEX_RELATIVE32) {
     const MCSymbol *BaseSym = Target.getAddSym();
     if (!BaseSym) {
       Asm->reportError(Fixup.getLoc(), "relocation requires a target symbol");
@@ -250,6 +273,7 @@ uint64_t NOSObjectWriter::writeObject() {
   }
 
   NOSStringPool Strings;
+  NOSShapePool Shapes;
   SmallVector<nos_symbol, 64> Symbols;
   SmallVector<nos_obj_import, 16> Imports;
   DenseMap<const MCSymbolNOS *, uint64_t> SymbolIndex;
@@ -266,7 +290,13 @@ uint64_t NOSObjectWriter::writeObject() {
     }
 
     auto [NameOff, NameBytes] = Strings.add(Sym.getName());
-    auto [ShapeOff, ShapeBytes] = Strings.add(Sym.getShape());
+    StringRef RawShape = Sym.getShape();
+    if ((RawShape.size() & 7) != 0) {
+      Asm->reportError(SMLoc(), "symbol '" + Sym.getName() +
+                                    "' has shape length not a multiple of 8");
+      RawShape = {};
+    }
+    auto [ShapeOff, ShapeBytes] = Shapes.add(RawShape);
 
     uint64_t Scope = NOS_SCOPE_LOCAL;
     if (!Defined || Sym.isExport() || Sym.isImport() || Sym.isRepeatable())
@@ -303,7 +333,6 @@ uint64_t NOSObjectWriter::writeObject() {
         Imp.library = LibOff;
         Imp.library_bytes = LibBytes;
         Imp.flags = Sym.getImportFlags();
-        Imp.reserved = 0;
         Imports.push_back(Imp);
       }
     }
@@ -375,7 +404,6 @@ uint64_t NOSObjectWriter::writeObject() {
     C.reloc_count = RelocCount;
     C.name = AttNameOff;
     C.name_bytes = AttNameBytes;
-    C.priority = Sec->getPriority();
     Chunks.push_back(C);
   }
 
@@ -398,6 +426,7 @@ uint64_t NOSObjectWriter::writeObject() {
   uint64_t RelocsOff = placeTable(FlatRelocs.size() * sizeof(nos_relocation));
   uint64_t ImportsOff = placeTable(Imports.size() * sizeof(nos_obj_import));
   uint64_t StringsOff = placeTable(Strings.size());
+  uint64_t ShapesOff = placeTable(Shapes.size());
 
   for (size_t I = 0; I != Chunks.size(); ++I) {
     nos_chunk &C = Chunks[I];
@@ -418,9 +447,8 @@ uint64_t NOSObjectWriter::writeObject() {
       OS.write_zeros(TargetPos - Cur);
   };
 
-  // 1. Write nos_object_head (176 bytes).
+  // 1. Write nos_object_head (184 bytes).
   W.write<uint64_t>(NOS_MAGIC_U64);
-  W.write<uint64_t>(NOS_FORMAT);
   W.write<uint64_t>(NOS_KIND_OBJECT);
   W.write<uint64_t>(TargetObjectWriter->getMachine());
   W.write<uint64_t>(sizeof(nos_object_head));
@@ -429,6 +457,8 @@ uint64_t NOSObjectWriter::writeObject() {
   W.write<uint64_t>(1); // unit_count
   W.write<uint64_t>(StringsOff);
   W.write<uint64_t>(Strings.size());
+  W.write<uint64_t>(ShapesOff);
+  W.write<uint64_t>(Shapes.size());
   W.write<uint64_t>(ChunksOff);
   W.write<uint64_t>(Chunks.size());
   W.write<uint64_t>(sizeof(nos_chunk));
@@ -464,7 +494,6 @@ uint64_t NOSObjectWriter::writeObject() {
       W.write<uint64_t>(C.reloc_count);
       W.write<uint64_t>(C.name);
       W.write<uint64_t>(C.name_bytes);
-      W.write<uint64_t>(C.priority);
     }
   }
 
@@ -503,7 +532,6 @@ uint64_t NOSObjectWriter::writeObject() {
       W.write<uint64_t>(I.library);
       W.write<uint64_t>(I.library_bytes);
       W.write<uint64_t>(I.flags);
-      W.write<uint64_t>(I.reserved);
     }
   }
 
@@ -513,7 +541,13 @@ uint64_t NOSObjectWriter::writeObject() {
     OS.write(Strings.bytes().data(), Strings.size());
   }
 
-  // 8. Write chunk payloads.
+  // 8. Write 8-byte aligned shape pool.
+  if (Shapes.size() > 0) {
+    writeZerosTo(ShapesOff);
+    OS.write(Shapes.bytes().data(), Shapes.size());
+  }
+
+  // 9. Write chunk payloads.
   for (size_t I = 0; I != EmittedSections.size(); ++I) {
     const nos_chunk &C = Chunks[I];
     if (C.data_offset == 0 || C.bytes == 0)

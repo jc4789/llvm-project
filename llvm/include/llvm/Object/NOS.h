@@ -109,7 +109,7 @@ public:
   virtual int64_t getRelocationAddend(DataRefImpl Rel) const = 0;
   virtual bool isSectionWritable(DataRefImpl Sec) const = 0;
   virtual bool isSectionExecutable(DataRefImpl Sec) const = 0;
-  virtual Expected<std::vector<nos_unwind>> getUnwindTable() const = 0;
+  virtual Expected<std::vector<nos_obj_unwind>> getUnwindTable() const = 0;
 
   static bool classof(const Binary *V) {
     return V->isNOSObject() || V->isNOSImage();
@@ -129,6 +129,7 @@ public:
   ArrayRef<uint64_t> getNOSFeatures() const override { return Features; }
 
   StringRef getStringTable() const { return Strings; }
+  StringRef getShapeTable() const { return Shapes; }
   uint64_t getUnitCount() const { return Head.unit_count; }
 
   uint64_t getNumberOfNOSChunks() const { return Chunks.size(); }
@@ -167,7 +168,7 @@ public:
   int64_t getRelocationAddend(DataRefImpl Rel) const override;
   bool isSectionWritable(DataRefImpl Sec) const override;
   bool isSectionExecutable(DataRefImpl Sec) const override;
-  Expected<std::vector<nos_unwind>> getUnwindTable() const override;
+  Expected<std::vector<nos_obj_unwind>> getUnwindTable() const override;
 
   // SymbolicFile / ObjectFile overrides
   void moveSymbolNext(DataRefImpl &Symb) const override;
@@ -214,6 +215,7 @@ private:
   nos_object_head Head = {};
   std::vector<uint64_t> Features;
   StringRef Strings;
+  StringRef Shapes;
   std::vector<nos_chunk> Chunks;
   std::vector<nos_symbol> Symbols;
   std::vector<nos_relocation> Relocations;
@@ -239,6 +241,7 @@ public:
 
   StringRef getImageName() const { return ImageName; }
   StringRef getStringTable() const { return Strings; }
+  StringRef getShapeTable() const { return Shapes; }
 
   ArrayRef<nos_region> getRegions() const { return Regions; }
   ArrayRef<nos_table> getTables() const { return Tables; }
@@ -254,6 +257,7 @@ public:
   const std::optional<nos_thread> &getThreadInfo() const { return ThreadInfo; }
   ArrayRef<uint64_t> getConstructors() const { return Constructors; }
   ArrayRef<nos_unwind> getUnwindEntries() const { return UnwindEntries; }
+  ArrayRef<nos_unwind_frame> getUnwindDescs() const { return UnwindDescs; }
   ArrayRef<nos_attached> getAttached() const { return Attached; }
   const std::optional<nos_debug_id> &getDebugID() const { return DebugID; }
   const std::optional<nos_provenance> &getProvenance() const {
@@ -263,6 +267,7 @@ public:
   ArrayRef<nos_kernel> getKernelEntries() const { return KernelEntries; }
 
   StringRef getNOSString(uint64_t Offset, uint64_t Bytes) const;
+  StringRef getNOSShape(uint64_t Offset, uint64_t Bytes) const;
   StringRef getImportShape(uint64_t Index) const;
   StringRef getExportShape(uint64_t Index) const;
   StringRef getForwardShape(uint64_t Index) const;
@@ -275,7 +280,7 @@ public:
   int64_t getRelocationAddend(DataRefImpl Rel) const override;
   bool isSectionWritable(DataRefImpl Sec) const override;
   bool isSectionExecutable(DataRefImpl Sec) const override;
-  Expected<std::vector<nos_unwind>> getUnwindTable() const override;
+  Expected<std::vector<nos_obj_unwind>> getUnwindTable() const override;
   Expected<uint64_t> getStartAddress() const override;
 
   // SymbolicFile / ObjectFile overrides
@@ -332,6 +337,7 @@ private:
   nos_image_head Head = {};
   std::vector<uint64_t> Features;
   StringRef Strings;
+  StringRef Shapes;
   StringRef ImageName;
   std::vector<nos_region> Regions;
   std::vector<nos_table> Tables;
@@ -345,6 +351,7 @@ private:
   std::optional<nos_thread> ThreadInfo;
   std::vector<uint64_t> Constructors;
   std::vector<nos_unwind> UnwindEntries;
+  std::vector<nos_unwind_frame> UnwindDescs;
   std::vector<nos_attached> Attached;
   std::optional<nos_debug_id> DebugID;
   std::optional<nos_provenance> Provenance;

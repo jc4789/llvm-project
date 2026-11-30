@@ -69,9 +69,14 @@ static const DeclContext *getEffectiveDeclContext(const Decl *D) {
     if (VD->isExternC())
       return D->getASTContext().getTranslationUnitDecl();
 
-  if (const auto *FD = dyn_cast<FunctionDecl>(D))
+  if (const auto *FD = D->getAsFunction()) {
     if (FD->isExternC())
       return D->getASTContext().getTranslationUnitDecl();
+    // C++20 [temp.friend]p9: member-like constrained friend functions and
+    // function templates are mangled in their enclosing class scope.
+    if (FD->isMemberLikeConstrainedFriend())
+      return D->getLexicalDeclContext()->getRedeclContext();
+  }
 
   const DeclContext *DC = D->getDeclContext();
   if (isa<CapturedDecl>(DC) || isa<OMPDeclareReductionDecl>(DC) ||
@@ -1696,7 +1701,7 @@ public:
           PreserveDeducedTypes = true;
 
         const auto *FT = SigDecl->getType()->getAs<FunctionType>();
-        bool IsTemplateSpec = (PrimaryFTD != nullptr) ||
+        bool IsTemplateSpec = (FTD != nullptr) ||
                               (FD->getTemplateSpecializationArgs() != nullptr);
         bool IsSpecialReturn =
             isa<CXXConstructorDecl>(SigDecl) || isa<CXXConversionDecl>(SigDecl);
@@ -2237,10 +2242,16 @@ public:
         return;
       }
       Out << "@e(ref,";
-      if (const auto *FD = dyn_cast<FunctionDecl>(D))
-        mangleEncoding(GlobalDecl(FD));
-      else
+      if (const auto *FD = dyn_cast<FunctionDecl>(D)) {
+        if (const auto *CD = dyn_cast<CXXConstructorDecl>(FD))
+          mangleEncoding(GlobalDecl(CD, Ctor_Complete));
+        else if (const auto *DD = dyn_cast<CXXDestructorDecl>(FD))
+          mangleEncoding(GlobalDecl(DD, Dtor_Unified));
+        else
+          mangleEncoding(GlobalDecl(FD));
+      } else {
         mangleDeclPath(D);
+      }
       Out << ')';
       CurrentLoc = SavedLoc;
       return;

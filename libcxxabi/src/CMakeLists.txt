@@ -2,7 +2,7 @@
 if (NOCTURNE OR "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
   # Nocturne native 64-bit C++ ABI runtime (docs/nocturne-cxx-abi.md):
   # Zero Itanium cxa_* / private_typeinfo / fallback_malloc files.
-  # n_image_atexit and n_thread_atexit live in core.NLIB.
+  # n_atexit and n_thread_atexit live in core.NLIB.
   set(LIBCXXABI_SOURCES
     # Native Nocturne C++ ABI runtime
     nocturne_cxx_abi.cpp
@@ -110,10 +110,12 @@ if (ANDROID AND ANDROID_PLATFORM_LEVEL LESS 21)
 endif()
 
 # Setup flags.
-if (CXX_SUPPORTS_NOSTDLIBXX_FLAG)
-  add_link_flags_if_supported(-nostdlib++)
-else()
-  add_link_flags_if_supported(-nodefaultlibs)
+if (NOT NOCTURNE AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
+  if (CXX_SUPPORTS_NOSTDLIBXX_FLAG)
+    add_link_flags_if_supported(-nostdlib++)
+  else()
+    add_link_flags_if_supported(-nodefaultlibs)
+  endif()
 endif()
 
 if ( APPLE )
@@ -189,16 +191,18 @@ if (LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
   endif()
   target_compile_options(cxxabi_shared_objects PRIVATE "${LIBCXXABI_ADDITIONAL_COMPILE_FLAGS}")
 
-  # Build with -fsized-deallocation, which is default in recent versions of Clang.
-  # TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
-  target_add_compile_flags_if_supported(cxxabi_shared_objects PRIVATE -fsized-deallocation)
-  if (NOT WIN32)
-    # Building libcxxabi with -fvisibility=hidden on Windows, if dllexport is
-    # used, can trigger a Clang error (if Clang is built with asserts enabled),
-    # https://github.com/llvm/llvm-project/issues/207963
-    # Once fixed, we could consider allowing -fvisibility=hidden on
-    # Windows too (as it can be beneficial for static libraries).
-    target_add_compile_flags_if_supported(cxxabi_shared_objects PRIVATE -fvisibility=hidden)
+  if (NOT NOCTURNE AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
+    # Build with -fsized-deallocation, which is default in recent versions of Clang.
+    # TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
+    target_add_compile_flags_if_supported(cxxabi_shared_objects PRIVATE -fsized-deallocation)
+    if (NOT WIN32)
+      # Building libcxxabi with -fvisibility=hidden on Windows, if dllexport is
+      # used, can trigger a Clang error (if Clang is built with asserts enabled),
+      # https://github.com/llvm/llvm-project/issues/207963
+      # Once fixed, we could consider allowing -fvisibility=hidden on
+      # Windows too (as it can be beneficial for static libraries).
+      target_add_compile_flags_if_supported(cxxabi_shared_objects PRIVATE -fvisibility=hidden)
+    endif()
   endif()
 
   add_library(cxxabi_shared SHARED)
@@ -278,16 +282,18 @@ set_target_properties(cxxabi_static_objects
 )
 target_compile_options(cxxabi_static_objects PRIVATE "${LIBCXXABI_ADDITIONAL_COMPILE_FLAGS}")
 
-# Build with -fsized-deallocation, which is default in recent versions of Clang.
-# TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
-target_add_compile_flags_if_supported(cxxabi_static_objects PRIVATE -fsized-deallocation)
-if (NOT WIN32)
-  # Building libcxxabi with -fvisibility=hidden on Windows, if dllexport is
-  # used, can trigger a Clang error (if Clang is built with asserts enabled),
-  # https://github.com/llvm/llvm-project/issues/207963
-  # Once fixed, we could consider allowing -fvisibility=hidden on
-  # Windows too (as it can be beneficial for static libraries).
-  target_add_compile_flags_if_supported(cxxabi_static_objects PRIVATE -fvisibility=hidden)
+if (NOT NOCTURNE AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
+  # Build with -fsized-deallocation, which is default in recent versions of Clang.
+  # TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
+  target_add_compile_flags_if_supported(cxxabi_static_objects PRIVATE -fsized-deallocation)
+  if (NOT WIN32)
+    # Building libcxxabi with -fvisibility=hidden on Windows, if dllexport is
+    # used, can trigger a Clang error (if Clang is built with asserts enabled),
+    # https://github.com/llvm/llvm-project/issues/207963
+    # Once fixed, we could consider allowing -fvisibility=hidden on
+    # Windows too (as it can be beneficial for static libraries).
+    target_add_compile_flags_if_supported(cxxabi_static_objects PRIVATE -fvisibility=hidden)
+  endif()
 endif()
 
 if(LIBCXXABI_HERMETIC_STATIC_LIBRARY)

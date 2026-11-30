@@ -509,6 +509,9 @@ LANGOPT(IncrementalExtensions, 1, 0, Compatible,  "True if we want to process st
 
 LANGOPT(CheckNew, 1, 0, Benign, "Do not assume C++ operator new may not return NULL")
 
+LANGOPT(NocturneNoTLS, 1, 0, NotCompatible,
+        "Forbid thread-local storage in Nocturne kernel/uefi environments")
+
 // FIXME: It would be better for us to find a way to encode the state of this
 // diagnostic in tablegen so that we can specify a particular diagnostic option
 // is disabled or enabled based on other language options or made it easier to

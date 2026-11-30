@@ -58,10 +58,6 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
     Err = imageParseError(".NOS invalid magic");
     return;
   }
-  if (Head.format != NOS_FORMAT) {
-    Err = imageParseError(".NOS unsupported format number");
-    return;
-  }
   if (Head.kind < NOS_KIND_PROGRAM || Head.kind > NOS_KIND_KERNEL) {
     Err = imageParseError(".NOS invalid image kind");
     return;
@@ -152,11 +148,19 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
     Tables.push_back(T);
   }
 
-  // Parse STRINGS first so string references in the header and other tables can
-  // be validated.
+  // Parse STRINGS and SHAPES first so references in the header and other tables
+  // can be validated.
   if (const nos_table *StrTab = findTable(NOS_TABLE_STRINGS)) {
     Strings = StringRef(reinterpret_cast<const char *>(Buf + StrTab->offset),
                         static_cast<size_t>(StrTab->bytes));
+  }
+  if (const nos_table *ShapeTab = findTable(NOS_TABLE_SHAPES)) {
+    if ((ShapeTab->offset & 7) != 0 || (ShapeTab->bytes & 7) != 0) {
+      Err = imageParseError(".NOS SHAPES table must be 8-byte aligned");
+      return;
+    }
+    Shapes = StringRef(reinterpret_cast<const char *>(Buf + ShapeTab->offset),
+                       static_cast<size_t>(ShapeTab->bytes));
   }
 
   if (Head.name_bytes > 0) {
@@ -171,6 +175,7 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
   for (const nos_table &T : Tables) {
     switch (T.kind) {
     case NOS_TABLE_STRINGS:
+    case NOS_TABLE_SHAPES:
       break;
     case NOS_TABLE_ADDRESS_MAP: {
       if (T.bytes == 0)
@@ -244,13 +249,10 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
           Err = imageParseError(".NOS import name out of STRINGS bounds");
           return;
         }
-        if (!checkNOSRange(Strings.size(), Imp.shape, Imp.shape_bytes)) {
-          Err = imageParseError(".NOS import shape out of STRINGS bounds");
-          return;
-        }
-        if ((Imp.shape_bytes & 7) != 0) {
+        if ((Imp.shape & 7) != 0 || (Imp.shape_bytes & 7) != 0 ||
+            !checkNOSRange(Shapes.size(), Imp.shape, Imp.shape_bytes)) {
           Err = imageParseError(
-              ".NOS import shape_bytes is not a multiple of 8");
+              ".NOS import shape out of SHAPES bounds or unaligned");
           return;
         }
         if (!checkNOSRange(Head.image_bytes, Imp.target_offset,
@@ -271,13 +273,10 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
           Err = imageParseError(".NOS export name out of STRINGS bounds");
           return;
         }
-        if (!checkNOSRange(Strings.size(), Exp.shape, Exp.shape_bytes)) {
-          Err = imageParseError(".NOS export shape out of STRINGS bounds");
-          return;
-        }
-        if ((Exp.shape_bytes & 7) != 0) {
+        if ((Exp.shape & 7) != 0 || (Exp.shape_bytes & 7) != 0 ||
+            !checkNOSRange(Shapes.size(), Exp.shape, Exp.shape_bytes)) {
           Err = imageParseError(
-              ".NOS export shape_bytes is not a multiple of 8");
+              ".NOS export shape out of SHAPES bounds or unaligned");
           return;
         }
       }
@@ -297,15 +296,15 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
       }
       for (const nos_forward &F : Forwards) {
         if (!checkNOSRange(Strings.size(), F.name, F.name_bytes) ||
-            !checkNOSRange(Strings.size(), F.shape, F.shape_bytes) ||
             !checkNOSRange(Strings.size(), F.library, F.library_bytes) ||
             !checkNOSRange(Strings.size(), F.target, F.target_bytes)) {
           Err = imageParseError(".NOS forward string out of STRINGS bounds");
           return;
         }
-        if ((F.shape_bytes & 7) != 0) {
+        if ((F.shape & 7) != 0 || (F.shape_bytes & 7) != 0 ||
+            !checkNOSRange(Shapes.size(), F.shape, F.shape_bytes)) {
           Err = imageParseError(
-              ".NOS forward shape_bytes is not a multiple of 8");
+              ".NOS forward shape out of SHAPES bounds or unaligned");
           return;
         }
       }
@@ -344,6 +343,13 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
     }
     case NOS_TABLE_UNWIND: {
       if (Error E = parseFixedTable(Buf, T, "UNWIND", UnwindEntries)) {
+        Err = std::move(E);
+        return;
+      }
+      break;
+    }
+    case NOS_TABLE_UNWIND_DESCS: {
+      if (Error E = parseFixedTable(Buf, T, "UNWIND_DESCS", UnwindDescs)) {
         Err = std::move(E);
         return;
       }
@@ -430,6 +436,12 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
       return;
     }
   }
+  for (const nos_unwind &U : UnwindEntries) {
+    if (U.frame_desc >= UnwindDescs.size()) {
+      Err = imageParseError(".NOS UNWIND frame_desc out of UNWIND_DESCS bounds");
+      return;
+    }
+  }
 
   // Build unified ObjectFile symbol view from EXPORTS + deduplicated IMPORTS.
   auto FindRegionForOffset = [&](uint64_t Offset) -> uint64_t {
@@ -448,7 +460,7 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
     if (RegIdx != NOS_NO_INDEX && Regions[RegIdx].kind == NOS_REGION_CODE)
       Type = SymbolRef::ST_Function;
     StringRef Shape =
-        Exp.shape_bytes ? getNOSString(Exp.shape, Exp.shape_bytes) : StringRef();
+        Exp.shape_bytes ? getNOSShape(Exp.shape, Exp.shape_bytes) : StringRef();
     ImageSymbols.push_back({getNOSString(Exp.name, Exp.name_bytes), Shape,
                             Exp.offset, RegIdx,
                             SymbolRef::SF_Global | SymbolRef::SF_Exported,
@@ -459,7 +471,7 @@ NOSImageFile::NOSImageFile(MemoryBufferRef Source, Error &Err)
   for (const nos_import &Imp : Imports) {
     StringRef Name = getNOSString(Imp.name, Imp.name_bytes);
     StringRef Shape =
-        Imp.shape_bytes ? getNOSString(Imp.shape, Imp.shape_bytes) : StringRef();
+        Imp.shape_bytes ? getNOSShape(Imp.shape, Imp.shape_bytes) : StringRef();
     if (!SeenImports.insert({Name, Shape}).second)
       continue;
     uint32_t Flags = SymbolRef::SF_Undefined | SymbolRef::SF_Global;
@@ -491,19 +503,23 @@ StringRef NOSImageFile::getNOSString(uint64_t Offset, uint64_t Bytes) const {
                         static_cast<size_t>(Bytes));
 }
 
+StringRef NOSImageFile::getNOSShape(uint64_t Offset, uint64_t Bytes) const {
+  return Shapes.substr(static_cast<size_t>(Offset), static_cast<size_t>(Bytes));
+}
+
 StringRef NOSImageFile::getImportShape(uint64_t Index) const {
   const nos_import &Imp = Imports[Index];
-  return Imp.shape_bytes ? getNOSString(Imp.shape, Imp.shape_bytes) : StringRef();
+  return Imp.shape_bytes ? getNOSShape(Imp.shape, Imp.shape_bytes) : StringRef();
 }
 
 StringRef NOSImageFile::getExportShape(uint64_t Index) const {
   const nos_export &Exp = Exports[Index];
-  return Exp.shape_bytes ? getNOSString(Exp.shape, Exp.shape_bytes) : StringRef();
+  return Exp.shape_bytes ? getNOSShape(Exp.shape, Exp.shape_bytes) : StringRef();
 }
 
 StringRef NOSImageFile::getForwardShape(uint64_t Index) const {
   const nos_forward &F = Forwards[Index];
-  return F.shape_bytes ? getNOSString(F.shape, F.shape_bytes) : StringRef();
+  return F.shape_bytes ? getNOSShape(F.shape, F.shape_bytes) : StringRef();
 }
 
 Expected<ArrayRef<uint8_t>> NOSImageFile::getImageBytes(uint64_t Offset,
@@ -541,8 +557,24 @@ bool NOSImageFile::isSectionExecutable(DataRefImpl Sec) const {
   return Regions[getNOSDataRefIndex(Sec)].kind == NOS_REGION_CODE;
 }
 
-Expected<std::vector<nos_unwind>> NOSImageFile::getUnwindTable() const {
-  return UnwindEntries;
+Expected<std::vector<nos_obj_unwind>> NOSImageFile::getUnwindTable() const {
+  std::vector<nos_obj_unwind> Result;
+  Result.reserve(UnwindEntries.size());
+  for (const nos_unwind &U : UnwindEntries) {
+    if (U.frame_desc >= UnwindDescs.size())
+      return imageParseError(
+          ".NOS UNWIND frame_desc out of UNWIND_DESCS bounds");
+    const nos_unwind_frame &F = UnwindDescs[U.frame_desc];
+    nos_obj_unwind Rec{};
+    Rec.start = U.start;
+    Rec.length = U.length;
+    Rec.frame = F.frame;
+    for (unsigned R = 0; R < NOS_UNWIND_SAVED; ++R)
+      Rec.saved[R] = F.saved[R];
+    Rec.scope = U.scope;
+    Result.push_back(Rec);
+  }
+  return Result;
 }
 
 Expected<uint64_t> NOSImageFile::getStartAddress() const { return Head.entry; }

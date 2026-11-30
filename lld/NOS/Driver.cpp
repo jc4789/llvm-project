@@ -23,6 +23,7 @@
 #include "llvm/Option/Arg.h"
 #include "llvm/Option/ArgList.h"
 #include "llvm/Option/OptTable.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
 
 using namespace llvm;
@@ -39,6 +40,7 @@ void Ctx::reset() {
   arg = Config();
   objectFiles.clear();
   libraryFiles.clear();
+  attachedFiles.clear();
   symtab.reset();
 }
 
@@ -173,6 +175,16 @@ void linkerMain(ArrayRef<const char *> argsArr) {
 
   ctx.arg.entrySym = args.getLastArgValue(OPT_entry);
 
+  for (const opt::Arg *arg : args.filtered(OPT_attach)) {
+    StringRef val = arg->getValue();
+    auto [name, filePath] = val.split('=');
+    if (name.empty() || filePath.empty()) {
+      error("invalid --attach='" + val + "' (expected --attach=<name>=<path>)");
+      return;
+    }
+    ctx.arg.attachSpecs.push_back({name, filePath});
+  }
+
   for (const opt::Arg *arg : args.filtered(OPT_INPUT))
     ctx.arg.inputFiles.push_back(arg->getValue());
 
@@ -190,6 +202,21 @@ void linkerMain(ArrayRef<const char *> argsArr) {
       return;
     }
   }
+
+  // Load any --attach=<name>=<path> files.
+  for (const auto &[name, filePath] : ctx.arg.attachSpecs) {
+    ErrorOr<std::unique_ptr<MemoryBuffer>> mbOrErr =
+        MemoryBuffer::getFile(filePath);
+    if (std::error_code ec = mbOrErr.getError()) {
+      error("cannot open --attach file " + filePath + ": " + ec.message());
+      continue;
+    }
+    std::unique_ptr<MemoryBuffer> &owned =
+        *make<std::unique_ptr<MemoryBuffer>>(std::move(*mbOrErr));
+    ctx.attachedFiles.push_back({name, filePath, owned->getMemBufferRef()});
+  }
+  if (errorCount() > 0)
+    return;
 
   // Parse all positional .NOBJ / .NLIB / .NKRN input files.
   for (StringRef path : ctx.arg.inputFiles)

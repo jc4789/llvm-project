@@ -79,9 +79,6 @@ void MCAsmInfoNOS::printSwitchToSection(const MCSection &Section,
     printQuotedString(OS, Sec.getAttachedName());
   }
 
-  if (Sec.getPriority() != NOS_NO_INDEX)
-    OS << ", priority=" << Sec.getPriority();
-
   if (Sec.isUnique())
     OS << ", unique, " << Sec.getUniqueID();
 

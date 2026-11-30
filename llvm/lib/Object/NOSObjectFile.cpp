@@ -24,13 +24,13 @@ static uint64_t getRelocWidth(uint64_t Kind) {
   case NOS_RELOC_ABSOLUTE64:
   case NOS_RELOC_RELATIVE64:
   case NOS_RELOC_IMAGE64:
-  case NOS_RELOC_HEADER64:
   case NOS_RELOC_THREAD64:
     return 8;
   case NOS_RELOC_RELATIVE32:
   case NOS_RELOC_THREAD32:
   case NOS_RELOC_IMPORT_RELATIVE32:
   case NOS_RELOC_THREAD_INDEX_RELATIVE32:
+  case NOS_RELOC_THREAD_DIRECT32:
     return 4;
   default:
     return 0;
@@ -52,10 +52,6 @@ NOSObjectFile::NOSObjectFile(MemoryBufferRef Source, Error &Err)
   Head = readNOSStruct<nos_object_head>(Buf);
   if (Head.magic != NOS_MAGIC_U64) {
     Err = parseError(".NOBJ invalid magic");
-    return;
-  }
-  if (Head.format != NOS_FORMAT) {
-    Err = parseError(".NOBJ unsupported format number");
     return;
   }
   if (Head.kind != NOS_KIND_OBJECT) {
@@ -92,6 +88,14 @@ NOSObjectFile::NOSObjectFile(MemoryBufferRef Source, Error &Err)
   }
   Strings = StringRef(reinterpret_cast<const char *>(Buf + Head.strings),
                       static_cast<size_t>(Head.strings_bytes));
+
+  if ((Head.shapes & 7) != 0 || (Head.shapes_bytes & 7) != 0 ||
+      !checkNOSRange(FileSize, Head.shapes, Head.shapes_bytes)) {
+    Err = parseError(".NOBJ shape pool out of bounds or unaligned");
+    return;
+  }
+  Shapes = StringRef(reinterpret_cast<const char *>(Buf + Head.shapes),
+                     static_cast<size_t>(Head.shapes_bytes));
 
   if (!checkNOSArrayRange(FileSize, Head.chunks, Head.chunk_count,
                           Head.chunk_bytes, sizeof(nos_chunk))) {
@@ -133,12 +137,11 @@ NOSObjectFile::NOSObjectFile(MemoryBufferRef Source, Error &Err)
       Err = parseError(".NOBJ unknown relocation kind");
       return;
     }
-    bool NoSymbol = (Rel.kind == NOS_RELOC_HEADER64 ||
-                     Rel.kind == NOS_RELOC_THREAD_INDEX_RELATIVE32);
+    bool NoSymbol = (Rel.kind == NOS_RELOC_THREAD_INDEX_RELATIVE32);
     if (NoSymbol) {
       if (Rel.symbol != NOS_NO_INDEX) {
         Err = parseError(
-            ".NOBJ HEADER64/THREAD_INDEX_RELATIVE32 must have NOS_NO_INDEX symbol");
+            ".NOBJ THREAD_INDEX_RELATIVE32 must have NOS_NO_INDEX symbol");
         return;
       }
     } else if (Rel.symbol >= Head.symbol_count) {
@@ -207,12 +210,9 @@ NOSObjectFile::NOSObjectFile(MemoryBufferRef Source, Error &Err)
       Err = parseError(".NOBJ symbol name out of bounds");
       return;
     }
-    if (!checkNOSRange(Strings.size(), Sym.shape, Sym.shape_bytes)) {
-      Err = parseError(".NOBJ symbol shape out of bounds");
-      return;
-    }
-    if ((Sym.shape_bytes & 7) != 0) {
-      Err = parseError(".NOBJ symbol shape_bytes is not a multiple of 8");
+    if ((Sym.shape & 7) != 0 || (Sym.shape_bytes & 7) != 0 ||
+        !checkNOSRange(Shapes.size(), Sym.shape, Sym.shape_bytes)) {
+      Err = parseError(".NOBJ symbol shape out of SHAPES bounds or unaligned");
       return;
     }
     if (Sym.scope != NOS_SCOPE_LOCAL && Sym.scope != NOS_SCOPE_IMAGE) {
@@ -281,8 +281,8 @@ StringRef NOSObjectFile::getNOSSymbolShape(uint64_t Index) const {
   const nos_symbol &S = Symbols[Index];
   if (S.shape_bytes == 0)
     return {};
-  return Strings.substr(static_cast<size_t>(S.shape),
-                        static_cast<size_t>(S.shape_bytes));
+  return Shapes.substr(static_cast<size_t>(S.shape),
+                       static_cast<size_t>(S.shape_bytes));
 }
 
 ArrayRef<nos_relocation>
@@ -331,20 +331,20 @@ bool NOSObjectFile::isSectionExecutable(DataRefImpl Sec) const {
   return Chunks[getNOSDataRefIndex(Sec)].kind == NOS_CHUNK_CODE;
 }
 
-Expected<std::vector<nos_unwind>> NOSObjectFile::getUnwindTable() const {
-  std::vector<nos_unwind> Result;
+Expected<std::vector<nos_obj_unwind>> NOSObjectFile::getUnwindTable() const {
+  std::vector<nos_obj_unwind> Result;
   for (uint64_t I = 0; I < Chunks.size(); ++I) {
     const nos_chunk &C = Chunks[I];
     if (C.kind != NOS_CHUNK_UNWIND)
       continue;
-    if (C.bytes % sizeof(nos_unwind) != 0)
+    if (C.bytes % sizeof(nos_obj_unwind) != 0)
       return parseError(".NOBJ UNWIND chunk size is not a multiple of 80 bytes");
     ArrayRef<uint8_t> Data = getNOSChunkData(I);
-    uint64_t Count = C.bytes / sizeof(nos_unwind);
+    uint64_t Count = C.bytes / sizeof(nos_obj_unwind);
     Result.reserve(Result.size() + static_cast<size_t>(Count));
     for (uint64_t K = 0; K < Count; ++K)
-      Result.push_back(
-          readNOSStruct<nos_unwind>(Data.data() + K * sizeof(nos_unwind)));
+      Result.push_back(readNOSStruct<nos_obj_unwind>(
+          Data.data() + K * sizeof(nos_obj_unwind)));
   }
   return Result;
 }

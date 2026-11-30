@@ -65,18 +65,27 @@ struct ForwardEntry {
 };
 
 struct AttachedEntry {
-  const InputChunk *chunk = nullptr;
+  ArrayRef<uint8_t> data;
+  uint64_t align = 8;
   uint64_t nameOff = 0;
   uint64_t nameBytes = 0;
   uint64_t fileOffset = 0; // >= imageBytes
+};
+
+struct LiveUnwindRecord {
+  const InputChunk *chunk = nullptr;
+  uint64_t recIdx = 0;
+  uint64_t frameDescIdx = 0;
 };
 
 struct ImageLayout {
   // Union of CPU features (sorted, deduplicated).
   std::vector<uint64_t> features;
 
-  // String table (NOS_TABLE_STRINGS).
+  // String table (NOS_TABLE_STRINGS) and 8-byte aligned shape pool
+  // (NOS_TABLE_SHAPES).
   StringPool strings;
+  ShapePool shapes;
   uint64_t imageNameOff = 0;
   uint64_t imageNameBytes = 0;
 
@@ -129,6 +138,8 @@ struct ImageLayout {
 
   uint64_t ctorCount = 0;
   uint64_t unwindCount = 0;
+  std::vector<LiveUnwindRecord> liveUnwindRecords;
+  std::vector<nos_unwind_frame> unwindDescs;
 
   // Address fixup accounting.
   uint64_t boundAlignedFixupCount = 0;
@@ -163,6 +174,7 @@ struct ImageLayout {
 
   // Table file/image offsets.
   uint64_t stringsTableOffset = 0;
+  uint64_t shapesTableOffset = 0;
   uint64_t addressMapOffset = 0;
   uint64_t addressMapBytes = 0;
   uint64_t addressListOffset = 0;
@@ -175,6 +187,7 @@ struct ImageLayout {
   uint64_t threadTableOffset = 0;
   uint64_t constructorsTableOffset = 0;
   uint64_t unwindTableOffset = 0;
+  uint64_t unwindDescsTableOffset = 0;
   uint64_t driverTableOffset = 0;
   uint64_t driverRulesTableOffset = 0;
   uint64_t kernelTableOffset = 0;

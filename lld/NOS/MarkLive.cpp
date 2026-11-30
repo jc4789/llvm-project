@@ -53,7 +53,7 @@ void markLive() {
       if (c.kind != NOS_CHUNK_UNWIND || c.discarded)
         continue;
       for (const nos_relocation &r : c.relocs) {
-        if (r.offset % sizeof(nos_unwind) != 0 || r.symbol == NOS_NO_INDEX)
+        if (r.offset % sizeof(nos_obj_unwind) != 0 || r.symbol == NOS_NO_INDEX)
           continue;
         InputChunk *target = resolveRelocChunk(obj, r.symbol);
         if (target && !target->discarded)

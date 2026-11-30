@@ -1155,6 +1155,13 @@ public:
     this->TheCXXABI.set(TargetCXXABI::Nocturne);
   }
 
+  void adjust(DiagnosticsEngine &Diags, LangOptions &Opts,
+              const TargetInfo *Aux) override {
+    OSTargetInfo<Target>::adjust(Diags, Opts, Aux);
+    if (Opts.NocturneNoTLS)
+      this->TLSSupported = false;
+  }
+
   /// .NOS のイメージは名前を横取りしないので、vtable の定義をリンクした
   /// イメージは、それぞれ自分のコピーを使う（Nocturne C++ ABI はキー関数も
   /// 持たない）。だから内部リンケージでない vtable の番地はプロセスで一つに

@@ -21,6 +21,14 @@ using namespace clang::driver::tools;
 using namespace clang;
 using namespace llvm::opt;
 
+static bool isNocturneUEFI(const ArgList &Args) {
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_environment_EQ))
+    return StringRef(A->getValue()) == "uefi";
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_emit_EQ))
+    return StringRef(A->getValue()) == "uefi";
+  return false;
+}
+
 std::string x86::getX86TargetCPU(const Driver &D, const ArgList &Args,
                                  const llvm::Triple &Triple) {
   if (const Arg *A = Args.getLastArg(options::OPT_march_EQ)) {
@@ -101,8 +109,9 @@ std::string x86::getX86TargetCPU(const Driver &D, const ArgList &Args,
     return Is64Bit ? "x86-64" : "i686";
 
   // Nocturne の命令の下限は x86-64-v4（AVX-512 の F・BW・CD・DQ・VL）。
+  // UEFI ブートローダー（--environment=uefi）だけは下限検査の前に動くため x86-64。
   if (Triple.isOSNocturne())
-    return "x86-64-v4";
+    return isNocturneUEFI(Args) ? "x86-64" : "x86-64-v4";
 
   // Everything else goes to x86-64 in 64-bit mode.
   if (Is64Bit)
@@ -124,19 +133,19 @@ void x86::getX86TargetFeatures(const Driver &D, const llvm::Triple &Triple,
                                const ArgList &Args,
                                std::vector<StringRef> &Features) {
   // Claim and report unsupported -mabi=. Note: we don't support "sysv_abi" or
-  // "ms_abi" as default function attributes.
-  if (const Arg *A = Args.getLastArg(options::OPT_mabi_EQ)) {
-    StringRef DefaultAbi = Triple.isOSNocturne()
-                               ? "nocturne"
-                               : (Triple.isOSWindows() || Triple.isUEFI())
-                                     ? "ms"
-                                     : "sysv";
-    if (A->getValue() != DefaultAbi)
-      D.Diag(diag::err_drv_unsupported_opt_for_target)
-          << A->getSpelling() << Triple.getTriple();
+  // "ms_abi" as default function attributes. Nocturne rejects all -mabi=
+  // options in its toolchain constructor.
+  if (!Triple.isOSNocturne()) {
+    if (const Arg *A = Args.getLastArg(options::OPT_mabi_EQ)) {
+      StringRef DefaultAbi =
+          (Triple.isOSWindows() || Triple.isUEFI()) ? "ms" : "sysv";
+      if (A->getValue() != DefaultAbi)
+        D.Diag(diag::err_drv_unsupported_opt_for_target)
+            << A->getSpelling() << Triple.getTriple();
+    }
   }
 
-  if (Triple.isOSNocturne())
+  if (Triple.isOSNocturne() && !isNocturneUEFI(Args))
     Features.push_back("+fsgsbase");
 
   // If -march=native, autodetect the feature list.

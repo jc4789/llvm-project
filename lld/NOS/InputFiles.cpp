@@ -64,13 +64,13 @@ uint64_t relocWidth(uint64_t kind) {
   case NOS_RELOC_ABSOLUTE64:
   case NOS_RELOC_RELATIVE64:
   case NOS_RELOC_IMAGE64:
-  case NOS_RELOC_HEADER64:
   case NOS_RELOC_THREAD64:
     return 8;
   case NOS_RELOC_RELATIVE32:
   case NOS_RELOC_THREAD32:
   case NOS_RELOC_IMPORT_RELATIVE32:
   case NOS_RELOC_THREAD_INDEX_RELATIVE32:
+  case NOS_RELOC_THREAD_DIRECT32:
     return 4;
   default:
     return 0;
@@ -89,10 +89,6 @@ bool ObjectFile::parse() {
   nos_object_head head = readNosStruct<nos_object_head>(buf);
   if (head.magic != NOS_MAGIC_U64) {
     error(path + ": invalid NOS magic");
-    return false;
-  }
-  if (head.format != NOS_FORMAT) {
-    error(path + ": unsupported NOS format version " + Twine(head.format));
     return false;
   }
   if (head.kind != NOS_KIND_OBJECT) {
@@ -123,6 +119,11 @@ bool ObjectFile::parse() {
     error(path + ": strings pool out of bounds");
     return false;
   }
+  if ((head.shapes & 7) != 0 || (head.shapes_bytes & 7) != 0 ||
+      !checkRange(head.shapes, head.shapes_bytes, fileSize)) {
+    error(path + ": shapes pool out of bounds or unaligned");
+    return false;
+  }
   if (!checkArrayRange(head.chunks, head.chunk_count, head.chunk_bytes,
                        sizeof(nos_chunk), fileSize)) {
     error(path + ": chunks table out of bounds");
@@ -148,6 +149,8 @@ bool ObjectFile::parse() {
   unitCount = head.unit_count;
   strings = StringRef(reinterpret_cast<const char *>(buf + head.strings),
                       static_cast<size_t>(head.strings_bytes));
+  shapes = StringRef(reinterpret_cast<const char *>(buf + head.shapes),
+                     static_cast<size_t>(head.shapes_bytes));
 
   // Parse CPU feature list.
   features.reserve(static_cast<size_t>(head.feature_count));
@@ -225,7 +228,6 @@ bool ObjectFile::parse() {
     c.unit = raw.unit;
     c.align = raw.align;
     c.size = raw.bytes;
-    c.priority = raw.priority;
     c.name = strings.slice(static_cast<size_t>(raw.name),
                            static_cast<size_t>(raw.name + raw.name_bytes));
 
@@ -267,8 +269,7 @@ bool ObjectFile::parse() {
               "] offset out of chunk bounds");
         return false;
       }
-      if (r.kind == NOS_RELOC_HEADER64 ||
-          r.kind == NOS_RELOC_THREAD_INDEX_RELATIVE32) {
+      if (r.kind == NOS_RELOC_THREAD_INDEX_RELATIVE32) {
         if (r.symbol != NOS_NO_INDEX) {
           error(path + ": chunk[" + Twine(i) + "] reloc[" + Twine(rIdx) +
                 "] must have symbol == NOS_NO_INDEX");
@@ -280,7 +281,7 @@ bool ObjectFile::parse() {
         return false;
       }
 
-      if (r.kind == NOS_RELOC_ABSOLUTE64 || r.kind == NOS_RELOC_HEADER64)
+      if (r.kind == NOS_RELOC_ABSOLUTE64)
         c.hasBoundFixup = true;
       if (r.kind == NOS_RELOC_THREAD_INDEX_RELATIVE32)
         c.hasThreadIndexReloc = true;
@@ -299,13 +300,9 @@ bool ObjectFile::parse() {
       error(path + ": symbol[" + Twine(i) + "] name out of bounds");
       return false;
     }
-    if (!checkRange(raw.shape, raw.shape_bytes, head.strings_bytes)) {
-      error(path + ": symbol[" + Twine(i) + "] shape out of bounds");
-      return false;
-    }
-    if ((raw.shape_bytes & 7) != 0) {
-      error(path + ": symbol[" + Twine(i) + "] shape_bytes (" +
-            Twine(raw.shape_bytes) + ") is not a multiple of 8");
+    if ((raw.shape & 7) != 0 || (raw.shape_bytes & 7) != 0 ||
+        !checkRange(raw.shape, raw.shape_bytes, head.shapes_bytes)) {
+      error(path + ": symbol[" + Twine(i) + "] shape out of SHAPES bounds or unaligned");
       return false;
     }
     if (raw.scope != NOS_SCOPE_LOCAL && raw.scope != NOS_SCOPE_IMAGE) {
@@ -366,7 +363,7 @@ bool ObjectFile::parse() {
     sym.name = strings.slice(static_cast<size_t>(raw.name),
                              static_cast<size_t>(raw.name + raw.name_bytes));
     sym.shape = raw.shape_bytes
-                    ? strings.slice(
+                    ? shapes.slice(
                           static_cast<size_t>(raw.shape),
                           static_cast<size_t>(raw.shape + raw.shape_bytes))
                     : StringRef();
@@ -420,10 +417,6 @@ bool LibraryFile::parse() {
     error(path + ": invalid NOS magic");
     return false;
   }
-  if (head.format != NOS_FORMAT) {
-    error(path + ": unsupported NOS format version " + Twine(head.format));
-    return false;
-  }
   if (head.kind != NOS_KIND_LIBRARY && head.kind != NOS_KIND_KERNEL) {
     error(path + ": input image must be a library (.NLIB) or kernel (.NKRN)");
     return false;
@@ -446,6 +439,8 @@ bool LibraryFile::parse() {
 
   bool hasStrings = false;
   nos_table stringsTbl{};
+  bool hasShapes = false;
+  nos_table shapesTbl{};
   bool hasExports = false;
   nos_table exportsTbl{};
   bool hasForwards = false;
@@ -470,6 +465,10 @@ bool LibraryFile::parse() {
       hasStrings = true;
       stringsTbl = tbl;
       break;
+    case NOS_TABLE_SHAPES:
+      hasShapes = true;
+      shapesTbl = tbl;
+      break;
     case NOS_TABLE_EXPORTS:
       hasExports = true;
       exportsTbl = tbl;
@@ -487,6 +486,15 @@ bool LibraryFile::parse() {
   if (hasStrings) {
     strings = StringRef(reinterpret_cast<const char *>(buf + stringsTbl.offset),
                         static_cast<size_t>(stringsTbl.bytes));
+  }
+  StringRef shapes;
+  if (hasShapes) {
+    if ((shapesTbl.offset & 7) != 0 || (shapesTbl.bytes & 7) != 0) {
+      error(path + ": SHAPES table must be 8-byte aligned");
+      return false;
+    }
+    shapes = StringRef(reinterpret_cast<const char *>(buf + shapesTbl.offset),
+                       static_cast<size_t>(shapesTbl.bytes));
   }
 
   if (head.name_bytes > 0) {
@@ -517,22 +525,18 @@ bool LibraryFile::parse() {
         error(path + ": export[" + Twine(i) + "] name out of STRINGS bounds");
         return false;
       }
-      if (!checkRange(ex.shape, ex.shape_bytes,
-                      hasStrings ? stringsTbl.bytes : 0)) {
-        error(path + ": export[" + Twine(i) + "] shape out of STRINGS bounds");
-        return false;
-      }
-      if ((ex.shape_bytes & 7) != 0) {
-        error(path + ": export[" + Twine(i) + "] shape_bytes (" +
-              Twine(ex.shape_bytes) + ") is not a multiple of 8");
+      if ((ex.shape & 7) != 0 || (ex.shape_bytes & 7) != 0 ||
+          !checkRange(ex.shape, ex.shape_bytes, shapes.size())) {
+        error(path + ": export[" + Twine(i) +
+              "] shape out of SHAPES bounds or unaligned");
         return false;
       }
       StringRef name = strings.slice(static_cast<size_t>(ex.name),
                                      static_cast<size_t>(ex.name + ex.name_bytes));
       StringRef shape =
           ex.shape_bytes
-              ? strings.slice(static_cast<size_t>(ex.shape),
-                              static_cast<size_t>(ex.shape + ex.shape_bytes))
+              ? shapes.slice(static_cast<size_t>(ex.shape),
+                             static_cast<size_t>(ex.shape + ex.shape_bytes))
               : StringRef();
       addExport(name, shape);
     }
@@ -553,22 +557,18 @@ bool LibraryFile::parse() {
         error(path + ": forward[" + Twine(i) + "] name out of STRINGS bounds");
         return false;
       }
-      if (!checkRange(fw.shape, fw.shape_bytes,
-                      hasStrings ? stringsTbl.bytes : 0)) {
-        error(path + ": forward[" + Twine(i) + "] shape out of STRINGS bounds");
-        return false;
-      }
-      if ((fw.shape_bytes & 7) != 0) {
-        error(path + ": forward[" + Twine(i) + "] shape_bytes (" +
-              Twine(fw.shape_bytes) + ") is not a multiple of 8");
+      if ((fw.shape & 7) != 0 || (fw.shape_bytes & 7) != 0 ||
+          !checkRange(fw.shape, fw.shape_bytes, shapes.size())) {
+        error(path + ": forward[" + Twine(i) +
+              "] shape out of SHAPES bounds or unaligned");
         return false;
       }
       StringRef name = strings.slice(static_cast<size_t>(fw.name),
                                      static_cast<size_t>(fw.name + fw.name_bytes));
       StringRef shape =
           fw.shape_bytes
-              ? strings.slice(static_cast<size_t>(fw.shape),
-                              static_cast<size_t>(fw.shape + fw.shape_bytes))
+              ? shapes.slice(static_cast<size_t>(fw.shape),
+                             static_cast<size_t>(fw.shape + fw.shape_bytes))
               : StringRef();
       addExport(name, shape);
     }
@@ -588,7 +588,7 @@ void addInputFile(StringRef path) {
       *make<std::unique_ptr<MemoryBuffer>>(std::move(*mbOrErr));
   MemoryBufferRef mb = owned->getMemBufferRef();
 
-  if (mb.getBufferSize() < 32) {
+  if (mb.getBufferSize() < 24) {
     error(path + ": file too small to be a NOS object or image");
     return;
   }
@@ -599,7 +599,7 @@ void addInputFile(StringRef path) {
     error(path + ": not a NOS file (invalid magic)");
     return;
   }
-  uint64_t kind = read64le(buf + 16);
+  uint64_t kind = read64le(buf + 8);
 
   if (kind == NOS_KIND_OBJECT) {
     auto *obj = make<ObjectFile>(path, mb);

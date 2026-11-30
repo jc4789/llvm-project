@@ -33,7 +33,6 @@ struct InputChunk {
   uint64_t unit = 0;
   uint64_t align = 1;
   uint64_t size = 0;
-  uint64_t priority = NOS_NO_INDEX;
   ArrayRef<uint8_t> data;
   ArrayRef<nos_relocation> relocs;
   StringRef name; // Used by NOS_CHUNK_ATTACHED
@@ -41,7 +40,7 @@ struct InputChunk {
   // Linker state.
   bool discarded = false;
   bool live = false;
-  bool hasBoundFixup = false;       // Contains ABSOLUTE64 or HEADER64
+  bool hasBoundFixup = false;       // Contains ABSOLUTE64
   bool hasThreadIndexReloc = false; // Contains THREAD_INDEX_RELATIVE32
   std::vector<InputChunk *> unwindChunks;
 
@@ -77,6 +76,7 @@ public:
   uint64_t fileIndex = 0;
   uint64_t unitCount = 0;
   StringRef strings;
+  StringRef shapes;
   std::vector<uint64_t> features;
   std::vector<InputChunk> chunks;
   std::vector<ObjSymbol> rawSymbols;

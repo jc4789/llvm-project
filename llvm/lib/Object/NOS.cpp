@@ -263,8 +263,6 @@ StringRef llvm::object::getNOSRelocationTypeName(uint64_t Kind) {
     return "NOS_RELOC_RELATIVE32";
   case NOS_RELOC_IMAGE64:
     return "NOS_RELOC_IMAGE64";
-  case NOS_RELOC_HEADER64:
-    return "NOS_RELOC_HEADER64";
   case NOS_RELOC_THREAD32:
     return "NOS_RELOC_THREAD32";
   case NOS_RELOC_THREAD64:
@@ -275,6 +273,8 @@ StringRef llvm::object::getNOSRelocationTypeName(uint64_t Kind) {
     return "NOS_RELOC_THREAD_INDEX_RELATIVE32";
   case NOS_RELOC_RELATIVE64:
     return "NOS_RELOC_RELATIVE64";
+  case NOS_RELOC_THREAD_DIRECT32:
+    return "NOS_RELOC_THREAD_DIRECT32";
   default:
     return "NOS_RELOC_UNKNOWN";
   }
@@ -347,6 +347,8 @@ StringRef llvm::object::getNOSTableKindName(uint64_t Kind) {
   switch (Kind) {
   case NOS_TABLE_STRINGS:
     return "STRINGS";
+  case NOS_TABLE_SHAPES:
+    return "SHAPES";
   case NOS_TABLE_ADDRESS_MAP:
     return "ADDRESS_MAP";
   case NOS_TABLE_ADDRESS_LIST:
@@ -367,6 +369,8 @@ StringRef llvm::object::getNOSTableKindName(uint64_t Kind) {
     return "CONSTRUCTORS";
   case NOS_TABLE_UNWIND:
     return "UNWIND";
+  case NOS_TABLE_UNWIND_DESCS:
+    return "UNWIND_DESCS";
   case NOS_TABLE_ATTACHED:
     return "ATTACHED";
   case NOS_TABLE_DEBUG_ID:

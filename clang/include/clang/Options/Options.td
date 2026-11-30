@@ -6676,15 +6676,60 @@ def segs__read__ : Joined<["-"], "segs_read_">;
 def shared_libgcc : Flag<["-"], "shared-libgcc">;
 def shared : Flag<["-", "--"], "shared">, Group<Link_Group>,
   Visibility<[ClangOption, FlangOption]>;
-def nocturne_kind_EQ : Joined<["--"], "kind=">,
+def nocturne_emit_EQ : Joined<["--"], "emit=">,
   Visibility<[ClangOption]>,
-  HelpText<"Nocturne .NOS output kind (program, library, driver, kernel, object, uefi)">;
+  HelpText<"Nocturne output kind (object, merged-object, assembly, preprocess, syntax-only, ir, bitcode, module-interface, pch, program, library, driver, kernel, uefi)">;
+def nocturne_out_EQ : Joined<["--"], "out=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne primary output file path">;
 def nocturne_name_EQ : Joined<["--"], "name=">,
   Visibility<[ClangOption]>,
   HelpText<"Nocturne .NOS image name">;
 def nocturne_entry_EQ : Joined<["--"], "entry=">,
   Visibility<[ClangOption]>,
   HelpText<"Nocturne .NOS entry point symbol name">;
+def nocturne_attach_EQ : Joined<["--"], "attach=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Attach a named data file to the .NOS image (<name>=<path>)">;
+def nocturne_environment_EQ : Joined<["--"], "environment=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne execution environment (user, freestanding, kernel, uefi)">;
+def nocturne_sdk_EQ : Joined<["--"], "sdk=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne SDK directory path, or 'none' for OS builds">;
+def nocturne_builtin_includes_EQ : Joined<["--"], "builtin-includes=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Search compiler builtin headers (yes, no)">;
+def nocturne_tls_model_EQ : Joined<["--"], "tls-model=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Nocturne TLS access model (direct, indexed)">;
+def nocturne_simd_instructions_EQ : Joined<["--"], "simd-instructions=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Permit SIMD instructions in function bodies without changing the Nocturne ABI (yes, no)">;
+def nocturne_shadow_stack_EQ : Joined<["--"], "shadow-stack=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Emit CET_SS shadow-stack compatible code (yes, no)">;
+def nocturne_stack_protector_EQ : Joined<["--"], "stack-protector=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Fixed GSBASE stack canary protection level (none, basic, strong, all)">;
+def nocturne_exceptions_EQ : Joined<["--"], "exceptions=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Enable C++ exception handling (yes, no)">;
+def nocturne_rtti_EQ : Joined<["--"], "rtti=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Enable C++ RTTI emission (yes, no)">;
+def nocturne_unwind_EQ : Joined<["--"], "unwind=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Emit NOS_TABLE_UNWIND entries (yes, no)">;
+def nocturne_define_EQ : Joined<["--"], "define=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Define preprocessor macro (<name> or <name>=<value>)">;
+def nocturne_undefine_EQ : Joined<["--"], "undefine=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Undefine preprocessor macro (<name>)">;
+def nocturne_lto_EQ : Joined<["--"], "lto=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Link-time optimization mode (none, thin, full)">;
 def single__module : Flag<["-"], "single_module">;
 def specs_EQ : Joined<["-", "--"], "specs=">, Group<Link_Group>;
 def specs : Separate<["-", "--"], "specs">, Flags<[Unsupported]>;
@@ -8027,9 +8072,12 @@ def fforbid_guard_variables : Flag<["-"], "fforbid-guard-variables">,
 def no_implicit_float : Flag<["-"], "no-implicit-float">,
   HelpText<"Don't generate implicit floating point or vector instructions">,
   MarshallingInfoFlag<CodeGenOpts<"NoImplicitFloat">>;
-def nocturne_no_vector_abi : Flag<["-"], "nocturne-no-vector-abi">,
-  HelpText<"Use Nocturne GPR-only calling convention (kernel/uefi), independent of SIMD ISA">,
-  MarshallingInfoFlag<CodeGenOpts<"NocturneNoVectorABI">>;
+def nocturne_no_vector_boundary : Flag<["-"], "nocturne-no-vector-boundary">,
+  HelpText<"Forbid floating-point and vector types at Nocturne function boundaries (kernel/uefi) without altering the ABI">,
+  MarshallingInfoFlag<CodeGenOpts<"NocturneNoVectorBoundary">>;
+def nocturne_no_tls : Flag<["-"], "nocturne-no-tls">,
+  HelpText<"Forbid thread-local storage in Nocturne kernel/uefi environments">,
+  MarshallingInfoFlag<LangOpts<"NocturneNoTLS">>;
 def fdump_vtable_layouts : Flag<["-"], "fdump-vtable-layouts">,
   HelpText<"Dump the layouts of all vtables that will be emitted in a translation unit">,
   MarshallingInfoFlag<LangOpts<"DumpVTableLayouts">>;

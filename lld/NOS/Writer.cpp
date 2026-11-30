@@ -147,10 +147,9 @@ void writeNosImage() {
   uint8_t *out = buffer->getBufferStart();
   std::memset(out, 0, static_cast<size_t>(layout.fileBytes));
 
-  // 1. Write nos_image_head at offset 0.
+  // 1. Write nos_image_head (136 bytes) at offset 0.
   nos_image_head head{};
   head.magic = NOS_MAGIC_U64;
-  head.format = NOS_FORMAT;
   head.kind = outputKindToNosKind(ctx.arg.kind);
   head.machine = NOS_MACHINE_X86_64;
   head.head_bytes = sizeof(nos_image_head);
@@ -159,8 +158,6 @@ void writeNosImage() {
   head.image_bytes = layout.imageBytes;
   head.page_bytes = NOS_PAGE_BYTES;
   head.entry = resolveHeaderSymbolOffset(ctx.arg.entrySym);
-  head.initialize = 0;
-  head.finalize = 0;
   head.name = layout.imageNameOff;
   head.name_bytes = layout.imageNameBytes;
   head.regions = layout.regionsOffset;
@@ -184,10 +181,14 @@ void writeNosImage() {
     writeNosStruct(out + layout.tablesOffset + i * sizeof(nos_table),
                    layout.tables[i]);
 
-  // 3. Write NOS_TABLE_STRINGS.
+  // 3. Write NOS_TABLE_STRINGS and NOS_TABLE_SHAPES.
   if (!layout.strings.empty()) {
     std::memcpy(out + layout.stringsTableOffset, layout.strings.bytes().data(),
                 static_cast<size_t>(layout.strings.size()));
+  }
+  if (!layout.shapes.empty()) {
+    std::memcpy(out + layout.shapesTableOffset, layout.shapes.bytes().data(),
+                static_cast<size_t>(layout.shapes.size()));
   }
 
   // 4. Copy raw bytes of live CODE, CONSTANT, BOUND, DATA, DATA_BOUND, and
@@ -261,7 +262,7 @@ void writeNosImage() {
     }
   };
 
-  // 7. Apply all 8 NOS_RELOC_* kinds across all live code/data/TLS chunks.
+  // 7. Apply all 9 NOS_RELOC_* kinds across all live code/data/TLS chunks.
   auto applyChunkRelocs = [&](const InputChunk *c, uint64_t chunkImageOff,
                               ChunkFixupMode fixupMode) {
     const ObjectFile *obj = c->file;
@@ -297,17 +298,6 @@ void writeNosImage() {
           write64le(loc, val);
           recordBaseFixup(siteOff, fixupMode);
         }
-        break;
-      }
-
-      case NOS_RELOC_HEADER64: {
-        if (fixupMode == ChunkFixupMode::None) {
-          error(obj->path + ": HEADER64 relocation in non-bound chunk");
-          continue;
-        }
-        // Image header is at offset 0; kernel adds image base.
-        write64le(loc, static_cast<uint64_t>(addend));
-        recordBaseFixup(siteOff, fixupMode);
         break;
       }
 
@@ -404,7 +394,20 @@ void writeNosImage() {
       }
 
       case NOS_RELOC_THREAD32:
-      case NOS_RELOC_THREAD64: {
+      case NOS_RELOC_THREAD64:
+      case NOS_RELOC_THREAD_DIRECT32: {
+        if (ctx.arg.kind == OutputKind::Kernel ||
+            ctx.arg.kind == OutputKind::Driver) {
+          error(obj->path +
+                ": TLS relocation is not permitted in --kind=kernel or --kind=driver");
+          continue;
+        }
+        if (r.kind == NOS_RELOC_THREAD_DIRECT32 &&
+            ctx.arg.kind != OutputKind::Program) {
+          error(obj->path +
+                ": NOS_RELOC_THREAD_DIRECT32 is only permitted in --kind=program");
+          continue;
+        }
         ResolvedTarget t = resolveRelocTarget(obj, r.symbol);
         if (!t.isValid || t.isImported || !t.chunk ||
             (t.chunk->kind != NOS_CHUNK_THREAD_DATA &&
@@ -413,21 +416,15 @@ void writeNosImage() {
                 "' must be a defined thread-local symbol in this image");
           continue;
         }
+        // Nocturne TLS offsets are always positive [0..T) from the start of the
+        // image's TLS block (both FSBASE direct and GSBASE indexed; docs/nos.md §3.6).
         const uint64_t blockOff = t.chunk->outputOffset + t.offsetInChunk;
-        // Programs using Local-Exec address TLS below TP: [TP - total, TP).
-        // Libraries (and chunks using THREAD_INDEX_RELATIVE32) address positive
-        // offsets from the start of the image's TLS block.
-        int64_t val = 0;
-        if (ctx.arg.kind == OutputKind::Program && !c->hasThreadIndexReloc) {
-          val = static_cast<int64_t>(blockOff) -
-                static_cast<int64_t>(layout.tlsTotalBytes) + addend;
-        } else {
-          val = static_cast<int64_t>(blockOff) + addend;
-        }
-        if (r.kind == NOS_RELOC_THREAD32) {
+        const int64_t val = static_cast<int64_t>(blockOff) + addend;
+        if (r.kind == NOS_RELOC_THREAD32 ||
+            r.kind == NOS_RELOC_THREAD_DIRECT32) {
           if (!fitsInt32(val)) {
-            error(obj->path + ": THREAD32 relocation overflow for '" + t.name +
-                  "'");
+            error(obj->path + ": 32-bit THREAD relocation overflow for '" +
+                  t.name + "'");
             continue;
           }
           write32le(loc, static_cast<uint32_t>(static_cast<int32_t>(val)));
@@ -457,6 +454,12 @@ void writeNosImage() {
       }
 
       case NOS_RELOC_THREAD_INDEX_RELATIVE32: {
+        if (ctx.arg.kind == OutputKind::Kernel ||
+            ctx.arg.kind == OutputKind::Driver) {
+          error(obj->path +
+                ": THREAD_INDEX_RELATIVE32 is not permitted in --kind=kernel or --kind=driver");
+          continue;
+        }
         if (layout.threadIndexOffset == NOS_NO_INDEX) {
           error(obj->path +
                 ": THREAD_INDEX_RELATIVE32 used without allocated thread_index");
@@ -565,7 +568,7 @@ void writeNosImage() {
   }
 
   // 11. Write NOS_TABLE_EXPORTS ((name, shape) byte-sorted) and
-  //     NOS_TABLE_EXPORT_INDEX (name FNV-1a 64-bit hash-sorted).
+  //     NOS_TABLE_EXPORT_INDEX ((name_hash, shape_hash, export_index) sorted).
   if (!layout.exports.empty()) {
     std::vector<nos_export_index> exportIndex;
     exportIndex.reserve(layout.exports.size());
@@ -581,15 +584,23 @@ void writeNosImage() {
                      raw);
 
       nos_export_index idx{};
-      idx.hash = nos_hash_name(ex.name.data(), static_cast<uint64_t>(ex.name.size()));
+      idx.name_hash =
+          nos_hash_name(ex.name.data(), static_cast<uint64_t>(ex.name.size()));
+      idx.shape_hash = ex.shape.empty()
+                           ? 0
+                           : nos_hash_bytes(
+                                 ex.shape.data(),
+                                 static_cast<uint64_t>(ex.shape.size()));
       idx.export_index = static_cast<uint64_t>(i);
       exportIndex.push_back(idx);
     }
 
     std::sort(exportIndex.begin(), exportIndex.end(),
               [](const nos_export_index &a, const nos_export_index &b) {
-                if (a.hash != b.hash)
-                  return a.hash < b.hash;
+                if (a.name_hash != b.name_hash)
+                  return a.name_hash < b.name_hash;
+                if (a.shape_hash != b.shape_hash)
+                  return a.shape_hash < b.shape_hash;
                 return a.export_index < b.export_index;
               });
     for (size_t i = 0; i < exportIndex.size(); ++i) {
@@ -671,49 +682,60 @@ void writeNosImage() {
     }
   }
 
-  // 15. Write NOS_TABLE_UNWIND (80-byte records sorted by ascending start).
+  // 15. Write NOS_TABLE_UNWIND (32-byte records sorted by ascending start)
+  //     and NOS_TABLE_UNWIND_DESCS (deduplicated 56-byte frame descriptors).
+  if (!layout.unwindDescs.empty()) {
+    for (size_t i = 0; i < layout.unwindDescs.size(); ++i) {
+      writeNosStruct(out + layout.unwindDescsTableOffset +
+                         i * sizeof(nos_unwind_frame),
+                     layout.unwindDescs[i]);
+    }
+  }
   if (layout.unwindCount > 0) {
     std::vector<nos_unwind> records;
     records.reserve(static_cast<size_t>(layout.unwindCount));
 
-    for (const InputChunk *c : layout.unwindChunks) {
+    for (const LiveUnwindRecord &entry : layout.liveUnwindRecords) {
+      const InputChunk *c = entry.chunk;
       const ObjectFile *obj = c->file;
-      uint64_t count = c->size / sizeof(nos_unwind);
-      for (uint64_t i = 0; i < count; ++i) {
-        if (!isUnwindRecordLive(c, i))
-          continue;
-        const uint64_t recOff = i * sizeof(nos_unwind);
-        nos_unwind rec = readNosStruct<nos_unwind>(c->data.data() + recOff);
+      const uint64_t recOff = entry.recIdx * sizeof(nos_obj_unwind);
+      nos_obj_unwind raw =
+          readNosStruct<nos_obj_unwind>(c->data.data() + recOff);
 
-        for (const nos_relocation &r : c->relocs) {
-          if (r.offset < recOff || r.offset >= recOff + sizeof(nos_unwind))
-            continue;
-          const uint64_t fieldOff = r.offset - recOff;
-          if (r.kind != NOS_RELOC_IMAGE64 && r.kind != NOS_RELOC_ABSOLUTE64) {
-            error(obj->path +
-                  ": UNWIND relocation must be IMAGE64 or ABSOLUTE64");
-            continue;
-          }
-          ResolvedTarget t = resolveRelocTarget(obj, r.symbol);
-          if (!t.isValid || t.isImported || !t.chunk) {
-            error(obj->path + ": invalid UNWIND relocation target '" + t.name +
-                  "'");
-            continue;
-          }
-          uint64_t targetOff = static_cast<uint64_t>(
-              static_cast<int64_t>(t.chunk->outputOffset + t.offsetInChunk) +
-              static_cast<int64_t>(r.addend));
-          if (fieldOff == offsetof(nos_unwind, start)) {
-            rec.start = targetOff;
-          } else if (fieldOff == offsetof(nos_unwind, language)) {
-            rec.language = targetOff;
-          } else {
-            error(obj->path + ": unexpected UNWIND relocation at field offset " +
-                  Twine(fieldOff));
-          }
+      for (const nos_relocation &r : c->relocs) {
+        if (r.offset < recOff || r.offset >= recOff + sizeof(nos_obj_unwind))
+          continue;
+        const uint64_t fieldOff = r.offset - recOff;
+        if (r.kind != NOS_RELOC_IMAGE64 && r.kind != NOS_RELOC_ABSOLUTE64) {
+          error(obj->path +
+                ": UNWIND relocation must be IMAGE64 or ABSOLUTE64");
+          continue;
         }
-        records.push_back(rec);
+        ResolvedTarget t = resolveRelocTarget(obj, r.symbol);
+        if (!t.isValid || t.isImported || !t.chunk) {
+          error(obj->path + ": invalid UNWIND relocation target '" + t.name +
+                "'");
+          continue;
+        }
+        uint64_t targetOff = static_cast<uint64_t>(
+            static_cast<int64_t>(t.chunk->outputOffset + t.offsetInChunk) +
+            static_cast<int64_t>(r.addend));
+        if (fieldOff == offsetof(nos_obj_unwind, start)) {
+          raw.start = targetOff;
+        } else if (fieldOff == offsetof(nos_obj_unwind, scope)) {
+          raw.scope = targetOff;
+        } else {
+          error(obj->path + ": unexpected UNWIND relocation at field offset " +
+                Twine(fieldOff));
+        }
       }
+
+      nos_unwind outRec{};
+      outRec.start = raw.start;
+      outRec.length = raw.length;
+      outRec.frame_desc = entry.frameDescIdx;
+      outRec.scope = raw.scope;
+      records.push_back(outRec);
     }
 
     std::sort(records.begin(), records.end(),
@@ -750,12 +772,11 @@ void writeNosImage() {
     raw.name = ae.nameOff;
     raw.name_bytes = ae.nameBytes;
     raw.offset = ae.fileOffset;
-    raw.bytes = ae.chunk->size;
+    raw.bytes = static_cast<uint64_t>(ae.data.size());
     writeNosStruct(out + layout.attachedTableOffset + i * sizeof(nos_attached),
                    raw);
-    if (ae.chunk->size > 0) {
-      std::memcpy(out + ae.fileOffset, ae.chunk->data.data(),
-                  static_cast<size_t>(ae.chunk->size));
+    if (!ae.data.empty()) {
+      std::memcpy(out + ae.fileOffset, ae.data.data(), ae.data.size());
     }
   }
 

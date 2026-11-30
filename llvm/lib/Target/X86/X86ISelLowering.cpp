@@ -19651,8 +19651,7 @@ unsigned X86TargetLowering::getGlobalWrapperKind(
   // GOTPCREL and .NOS RIP-relative slot references must always use RIP.
   if (OpFlags == X86II::MO_GOTPCREL || OpFlags == X86II::MO_GOTPCREL_NORELAX ||
       OpFlags == X86II::MO_NOS_IMPORT ||
-      OpFlags == X86II::MO_NOS_THREAD_INDEX ||
-      OpFlags == X86II::MO_NOS_HEADER_SLOT)
+      OpFlags == X86II::MO_NOS_THREAD_INDEX)
     return X86ISD::WrapperRIP;
 
   return X86ISD::Wrapper;
@@ -20019,11 +20018,13 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
 // Lower ISD::GlobalTLSAddress for Nocturne .NOS (docs/nos.md §3.6).
 // Nocturne native FSGSBASE TLS (docs/nos.md §3.6, docs/nocturne-native-abi.md §0):
 // - LocalExec (program): FSBASE points directly to the program's TLS block
-//   (no SysV %fs:0 self-pointer). Memory ops fold X86ISD::RDFSBASE into
-//   `[fs:sym@NOS_THREAD32]` (1 instruction); taking `&x` emits `rdfsbase` +
-//   `lea [reg + sym@NOS_THREAD32]` (zero memory loads).
-// - Library/PIC TLS: GSBASE points directly to the per-thread `void *tls_blocks[]`
-//   table (zero calls, zero TLSDESC, single segmented table load):
+//   (positive offsets 0..T, no SysV %fs:0 self-pointer). Memory ops fold
+//   X86ISD::RDFSBASE into `[fs:sym@NOS_THREAD_DIRECT32]` (1 instruction);
+//   taking `&x` emits `rdfsbase` + `lea [reg + sym@NOS_THREAD_DIRECT32]`
+//   (zero memory loads).
+// - Library/PIC TLS (indexed): GSBASE points directly to the per-thread
+//   `void *tls_blocks[]` table (zero calls, zero TLSDESC, single segmented
+//   table load):
 //     mov rcx, [rip + __nos_thread_index@NOS_THREAD_INDEX]
 //     mov rax, [gs:rcx*8]
 //     [rax + sym@NOS_THREAD32]
@@ -20033,8 +20034,10 @@ static SDValue LowerToNOSTLSModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
   SDValue Chain = DAG.getEntryNode();
 
   SDValue TlsBase;
+  unsigned char TlsFlag;
   if (Model == TLSModel::LocalExec) {
     TlsBase = DAG.getNode(X86ISD::RDFSBASE, dl, PtrVT);
+    TlsFlag = X86II::MO_NOS_THREAD_DIRECT32;
   } else {
     // Load 64-bit image thread_index from the BOUND slot.
     SDValue IdxSym = DAG.getTargetExternalSymbol("__nos_thread_index", PtrVT,
@@ -20051,11 +20054,12 @@ static SDValue LowerToNOSTLSModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
         PointerType::get(*DAG.getContext(), X86AS::GS));
     TlsBase = DAG.getLoad(PtrVT, dl, Chain, ScaledIdx,
                           MachinePointerInfo(GsPtr));
+    TlsFlag = X86II::MO_NOS_THREAD32;
   }
 
   SDValue TGA = DAG.getTargetGlobalAddress(GA->getGlobal(), dl,
                                            GA->getValueType(0), GA->getOffset(),
-                                           X86II::MO_NOS_THREAD32);
+                                           TlsFlag);
   SDValue Offset = DAG.getNode(X86ISD::Wrapper, dl, PtrVT, TGA);
   return DAG.getNode(ISD::ADD, dl, PtrVT, TlsBase, Offset);
 }
@@ -28009,18 +28013,6 @@ SDValue X86TargetLowering::LowerINTRINSIC_WO_CHAIN(SDValue Op,
     }
     report_fatal_error(
         "Target OS doesn't support __builtin_thread_pointer() yet.");
-  }
-  case Intrinsic::nocturne_image_header: {
-    if (!Subtarget.isTargetNOS())
-      report_fatal_error(
-          "llvm.nocturne.image.header is only supported on .NOS");
-    SDLoc dl(Op);
-    EVT PtrVT = Op.getValueType();
-    SDValue Sym = DAG.getTargetExternalSymbol("__nos_image_header_slot", PtrVT,
-                                              X86II::MO_NOS_HEADER_SLOT);
-    SDValue Addr = DAG.getNode(X86ISD::WrapperRIP, dl, PtrVT, Sym);
-    return DAG.getLoad(PtrVT, dl, DAG.getEntryNode(), Addr,
-                       MachinePointerInfo::getGOT(DAG.getMachineFunction()));
   }
   }
 }

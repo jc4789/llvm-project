@@ -3637,9 +3637,6 @@ class NocturneX86_64ABIInfo : public ABIInfo {
   static constexpr unsigned VectorArgRegs = 16;
   static constexpr unsigned IntResultRegs = 4;
 
-  /// ベクターのレジスターを使うコードか。使わないコード（カーネルとドライバー）は
-  /// 浮動小数だけの構造体も整数のレジスターかアドレスで渡す。
-  bool UsesVectorRegisters;
   X86AVXABILevel AVXLevel;
 
   /// 値をどう渡すかと、要るレジスターの数。
@@ -3665,15 +3662,15 @@ class NocturneX86_64ABIInfo : public ABIInfo {
 
 public:
   NocturneX86_64ABIInfo(CodeGen::CodeGenTypes &CGT, X86AVXABILevel AVXLevel)
-      : ABIInfo(CGT),
-        UsesVectorRegisters(!CGT.getCodeGenOpts().NocturneNoVectorABI &&
-                            CGT.getTarget().hasFeature("sse")),
-        AVXLevel(AVXLevel) {}
+      : ABIInfo(CGT), AVXLevel(AVXLevel) {}
 
   void computeInfo(CGFunctionInfo &FI) const override;
   std::string
   computeNocturneCallingShape(const CGFunctionInfo &FI,
                               SourceLocation Loc = SourceLocation()) const override;
+  /// kernel / uefi 境界で禁止する浮動小数・ベクター型（_Atomic・transparent_union
+  /// 展開・集約メンバーを含む）か。
+  bool hasForbiddenFloatOrVector(QualType Ty, bool IsResult) const;
   /// ymm か zmm で渡す値（16 byte より大きいベクターの型と、規則 1 の構造体）
   /// なら、その大きさ。ほかは 0。
   uint64_t wideVectorBytes(QualType Ty) const;
@@ -3689,18 +3686,6 @@ public:
                                   X86AVXABILevel AVXLevel)
       : TargetCodeGenInfo(
             std::make_unique<NocturneX86_64ABIInfo>(CGT, AVXLevel)) {}
-
-  int getDwarfEHStackPointer(CodeGen::CodeGenModule &CGM) const override {
-    return 7;
-  }
-
-  bool initDwarfEHRegSizeTable(CodeGen::CodeGenFunction &CGF,
-                               llvm::Value *Address) const override {
-    llvm::Value *Eight8 = llvm::ConstantInt::get(CGF.Int8Ty, 8);
-    // 0-15 are the 16 integer registers. 16 is %rip.
-    AssignToArrayRange(CGF.Builder, Address, Eight8, 0, 16);
-    return false;
-  }
 
   llvm::Type *adjustInlineAsmType(CodeGen::CodeGenFunction &CGF,
                                   StringRef Constraint,
@@ -3755,6 +3740,10 @@ public:
                             QualType ReturnType) const override;
 
 private:
+  /// §0：kernel / uefi 環境では単一 ABI のまま、関数境界での浮動小数・ベクター型を
+  /// すべてハードエラーにする。
+  bool checkNoVectorBoundary(CodeGenModule &CGM, SourceLocation Loc,
+                             QualType Ty, unsigned Kind) const;
   /// §0：ymm・zmm で渡す値は、AVX・AVX-512F を使える関数でだけ渡せる。
   /// Function の機能が足りなければ、誤りを出して true を返す。
   bool checkWideVector(CodeGenModule &CGM, SourceLocation Loc,
@@ -3763,14 +3752,60 @@ private:
 };
 } // namespace
 
+bool NocturneX86_64ABIInfo::hasForbiddenFloatOrVector(QualType Ty,
+                                                      bool IsResult) const {
+  if (Ty.isNull() || Ty->isVoidType())
+    return false;
+  if (!IsResult)
+    Ty = useFirstFieldIfTransparentUnion(Ty);
+  ASTContext &Context = getContext();
+  Ty = Ty.getCanonicalType();
+  if (const auto *AT = Ty->getAs<AtomicType>())
+    return hasForbiddenFloatOrVector(AT->getValueType(), /*IsResult=*/true);
+  if (Ty->isRealFloatingType() || Ty->isVectorType() || Ty->isMatrixType())
+    return true;
+  if (const auto *CT = Ty->getAs<ComplexType>())
+    return hasForbiddenFloatOrVector(CT->getElementType(), /*IsResult=*/true);
+  if (const ConstantArrayType *CAT = Context.getAsConstantArrayType(Ty))
+    return Context.getTypeSize(CAT) != 0 &&
+           hasForbiddenFloatOrVector(CAT->getElementType(), /*IsResult=*/true);
+  if (const auto *RD = Ty->getAsRecordDecl()) {
+    if (!RD->isCompleteDefinition())
+      return false;
+    if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(RD)) {
+      for (const CXXBaseSpecifier &Base : CXXRD->bases())
+        if (hasForbiddenFloatOrVector(Base.getType(), /*IsResult=*/true))
+          return true;
+    }
+    for (const FieldDecl *FD : RD->fields()) {
+      if (FD->isBitField())
+        continue;
+      if (Context.getTypeSize(FD->getType()) != 0 &&
+          hasForbiddenFloatOrVector(FD->getType(), /*IsResult=*/true))
+        return true;
+    }
+    return false;
+  }
+  return false;
+}
+
+bool NocturneX86_64TargetCodeGenInfo::checkNoVectorBoundary(
+    CodeGenModule &CGM, SourceLocation Loc, QualType Ty, unsigned Kind) const {
+  if (!CGM.getCodeGenOpts().NocturneNoVectorBoundary)
+    return false;
+  if (!getABIInfo<NocturneX86_64ABIInfo>().hasForbiddenFloatOrVector(
+          Ty, /*IsResult=*/Kind == 0))
+    return false;
+  CGM.getDiags().Report(Loc, diag::err_nocturne_no_vector_boundary)
+      << Kind << Ty;
+  return true;
+}
+
 bool NocturneX86_64TargetCodeGenInfo::checkWideVector(
     CodeGenModule &CGM, SourceLocation Loc, const FunctionDecl *Function,
     QualType Ty, bool IsArgument) const {
-  if (CGM.getCodeGenOpts().NocturneNoVectorABI && Ty->isRealFloatingType()) {
-    CGM.getDiags().Report(Loc, diag::err_nocturne_float_in_no_vector_abi)
-        << IsArgument << Ty;
-    return true;
-  }
+  if (!Function)
+    return false;
   uint64_t Bytes = getABIInfo<NocturneX86_64ABIInfo>().wideVectorBytes(Ty);
   if (Bytes == 0)
     return false;
@@ -3786,11 +3821,21 @@ bool NocturneX86_64TargetCodeGenInfo::checkWideVector(
 
 void NocturneX86_64TargetCodeGenInfo::checkFunctionABI(
     CodeGenModule &CGM, const FunctionDecl *FD) const {
-  if (FD->getType()->castAs<FunctionType>()->getCallConv() == CC_Win64)
-    return;
   SourceLocation ReturnLoc = FD->getReturnTypeSourceRange().getBegin();
   if (ReturnLoc.isInvalid())
     ReturnLoc = FD->getLocation();
+  if (checkNoVectorBoundary(CGM, ReturnLoc, FD->getReturnType(), /*Kind=*/0))
+    return;
+  for (const ParmVarDecl *P : FD->parameters()) {
+    SourceLocation Loc = P->getLocation();
+    if (Loc.isInvalid())
+      Loc = P->getBeginLoc();
+    if (checkNoVectorBoundary(CGM, Loc, P->getType(), /*Kind=*/1))
+      return;
+  }
+
+  if (FD->getType()->castAs<FunctionType>()->getCallConv() == CC_Win64)
+    return;
   if (checkWideVector(CGM, ReturnLoc, FD, FD->getReturnType(),
                       /*IsArgument=*/false))
     return;
@@ -3807,6 +3852,23 @@ void NocturneX86_64TargetCodeGenInfo::checkFunctionCallABI(
     CodeGenModule &CGM, SourceLocation CallLoc, const FunctionDecl *Caller,
     const FunctionDecl *Callee, const CallArgList &Args,
     QualType ReturnType) const {
+  if (CGM.getCodeGenOpts().NocturneNoVectorBoundary) {
+    QualType RetToCheck = Callee ? Callee->getReturnType() : ReturnType;
+    if (checkNoVectorBoundary(CGM, CallLoc, RetToCheck, /*Kind=*/0))
+      return;
+    for (const CallArg &Arg : Args) {
+      if (checkNoVectorBoundary(CGM, CallLoc, Arg.getType(), /*Kind=*/1))
+        return;
+    }
+    if (Callee) {
+      for (const ParmVarDecl *P : Callee->parameters()) {
+        if (checkNoVectorBoundary(CGM, CallLoc, P->getType(), /*Kind=*/1))
+          return;
+      }
+    }
+    return;
+  }
+
   // 呼ばれる関数が分からない呼び出し（関数へのポインター）は、LLVM の X86 の
   // バックエンドが同じ誤りを出す。
   if (!Callee ||
@@ -3829,6 +3891,8 @@ void NocturneX86_64TargetCodeGenInfo::checkFunctionCallABI(
 bool NocturneX86_64ABIInfo::containsInteger(QualType Ty) const {
   ASTContext &Context = getContext();
   Ty = Ty.getCanonicalType();
+  if (const auto *AT = Ty->getAs<AtomicType>())
+    return containsInteger(AT->getValueType());
   if (const ConstantArrayType *AT = Context.getAsConstantArrayType(Ty))
     return Context.getTypeSize(AT) != 0 && containsInteger(AT->getElementType());
   if (Context.getAsArrayType(Ty))
@@ -3838,6 +3902,8 @@ bool NocturneX86_64ABIInfo::containsInteger(QualType Ty) const {
   if (const auto *VT = Ty->getAs<VectorType>())
     return containsInteger(VT->getElementType());
   if (const auto *RD = Ty->getAsRecordDecl()) {
+    if (!RD->isCompleteDefinition())
+      return false;
     if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(RD)) {
       if (CXXRD->isDynamicClass())
         return true;
@@ -3866,6 +3932,8 @@ bool NocturneX86_64ABIInfo::containsInteger(QualType Ty) const {
 bool NocturneX86_64ABIInfo::hasNoData(QualType Ty) const {
   ASTContext &Context = getContext();
   Ty = Ty.getCanonicalType();
+  if (const auto *AT = Ty->getAs<AtomicType>())
+    return hasNoData(AT->getValueType());
   if (const ConstantArrayType *AT = Context.getAsConstantArrayType(Ty))
     return AT->isZeroSize() || hasNoData(AT->getElementType());
   const auto *RD = Ty->getAsRecordDecl();
@@ -3889,6 +3957,8 @@ void NocturneX86_64ABIInfo::widestFloat(QualType Ty, uint64_t &Bytes,
                                         llvm::Type *&Type) const {
   ASTContext &Context = getContext();
   Ty = Ty.getCanonicalType();
+  if (const auto *AT = Ty->getAs<AtomicType>())
+    return widestFloat(AT->getValueType(), Bytes, Type);
   if (const ConstantArrayType *AT = Context.getAsConstantArrayType(Ty))
     return widestFloat(AT->getElementType(), Bytes, Type);
   if (const auto *CT = Ty->getAs<ComplexType>())
@@ -3940,28 +4010,34 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
   }
   if (!IsResult)
     Ty = useFirstFieldIfTransparentUnion(Ty);
-  if (const auto *ED = Ty->getAsEnumDecl())
-    Ty = ED->getIntegerType();
+  QualType OrigTy = Ty;
+  QualType UnwrappedTy = Ty;
+  if (const auto *AT = UnwrappedTy->getAs<AtomicType>())
+    UnwrappedTy = AT->getValueType();
+  if (const auto *OBT = UnwrappedTy->getAs<OverflowBehaviorType>())
+    UnwrappedTy = OBT->getUnderlyingType();
+  if (const auto *ED = UnwrappedTy->getAsEnumDecl())
+    UnwrappedTy = ED->getIntegerType();
 
-  uint64_t Bits = Context.getTypeSize(Ty);
+  uint64_t Bits = Context.getTypeSize(OrigTy);
 
-  if (isAggregateTypeForABI(Ty)) {
+  if (isAggregateTypeForABI(UnwrappedTy)) {
     // C++ でコピーか破棄が自明でない型は、呼ぶ側のコピーのアドレスで渡す。
-    if (!IsResult && getRecordArgABI(Ty, getCXXABI())) {
-      P.Info = indirect(Ty, IsResult);
+    if (!IsResult && getRecordArgABI(UnwrappedTy, getCXXABI())) {
+      P.Info = indirect(OrigTy, IsResult);
       P.IntRegs = 1;
       return P;
     }
     // 大きさ 0 の物と、データのメンバーを一つも持たない物（C++ の空の
     // クラス。空のメンバー、その配列、空の基底だけを持つ物も含む）は渡さない。
-    if (Bits == 0 || hasNoData(Ty)) {
+    if (Bits == 0 || hasNoData(UnwrappedTy)) {
       P.Info = ABIArgInfo::getIgnore();
       return P;
     }
     uint64_t Bytes = Bits / 8;
     // 1. 整数もポインターも含まず 64 byte 以下の物は、ベクターのレジスター一つ。
-    if (UsesVectorRegisters && Bytes <= 64 && !containsInteger(Ty)) {
-      if (llvm::Type *Vector = vectorAggregateType(Ty, Bytes)) {
+    if (Bytes <= 64 && !containsInteger(UnwrappedTy)) {
+      if (llvm::Type *Vector = vectorAggregateType(UnwrappedTy, Bytes)) {
         P.Info = ABIArgInfo::getDirect(Vector);
         P.VectorRegs = 1;
         P.FitsStackSlot = Bytes <= 8;
@@ -3984,14 +4060,14 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
       return P;
     }
     // 3. それより大きい物はアドレスで渡す。
-    P.Info = indirect(Ty, IsResult);
+    P.Info = indirect(OrigTy, IsResult);
     P.IntRegs = IsResult ? 0 : 1;
     return P;
   }
 
-  if (const auto *VT = Ty->getAs<VectorType>()) {
-    if (!UsesVectorRegisters || Bits > 512) {
-      P.Info = indirect(Ty, IsResult);
+  if (const auto *VT = UnwrappedTy->getAs<VectorType>()) {
+    if (Bits > 512) {
+      P.Info = indirect(OrigTy, IsResult);
       P.IntRegs = IsResult ? 0 : 1;
       return P;
     }
@@ -4007,14 +4083,14 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
     return P;
   }
 
-  if (Ty->isRealFloatingType()) {
+  if (UnwrappedTy->isRealFloatingType()) {
     if (Bits > 64) {
-      P.Info = indirect(Ty, IsResult);
+      P.Info = indirect(OrigTy, IsResult);
       P.IntRegs = IsResult ? 0 : 1;
       return P;
     }
     P.Info = ABIArgInfo::getDirect();
-    P.VectorRegs = UsesVectorRegisters ? 1 : 0;
+    P.VectorRegs = 1;
     P.FitsStackSlot = true;
     return P;
   }
@@ -4022,20 +4098,26 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
   // 整数とポインター。128 bit の整数は rax（下位）と rdx（上位）の組か、
   // 続いた二つの引数のレジスター。
   if (Bits > 128) {
-    P.Info = indirect(Ty, IsResult);
+    P.Info = indirect(OrigTy, IsResult);
     P.IntRegs = IsResult ? 0 : 1;
     return P;
   }
-  llvm::Type *IRTy = CGT.ConvertType(Ty);
-  P.Info = isPromotableIntegerTypeForABI(Ty) ? ABIArgInfo::getExtend(Ty, IRTy)
-                                             : ABIArgInfo::getDirect(IRTy);
+  llvm::Type *IRTy = CGT.ConvertType(OrigTy);
+  P.Info = (IRTy->isIntegerTy() && isPromotableIntegerTypeForABI(UnwrappedTy))
+               ? ABIArgInfo::getExtend(UnwrappedTy, IRTy)
+               : ABIArgInfo::getDirect(IRTy);
   P.IntRegs = Bits > 64 ? 2 : 1;
   P.FitsStackSlot = Bits <= 64;
   return P;
 }
 
 uint64_t NocturneX86_64ABIInfo::wideVectorBytes(QualType Ty) const {
-  if (isAggregateTypeForABI(Ty) && getRecordArgABI(Ty, getCXXABI()))
+  Ty = useFirstFieldIfTransparentUnion(Ty);
+  QualType UnwrappedTy = Ty;
+  if (const auto *AT = UnwrappedTy->getAs<AtomicType>())
+    UnwrappedTy = AT->getValueType();
+  if (isAggregateTypeForABI(UnwrappedTy) &&
+      getRecordArgABI(UnwrappedTy, getCXXABI()))
     return 0;
   Placement P = classify(Ty, /*IsResult=*/false);
   if (P.VectorRegs == 0 || !P.Info.isDirect())
@@ -4053,7 +4135,7 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
   }
 
   unsigned FreeIntRegs = IntArgRegs;
-  unsigned FreeVectorRegs = UsesVectorRegisters ? VectorArgRegs : 0;
+  unsigned FreeVectorRegs = VectorArgRegs;
 
   if (!::classifyReturnType(getCXXABI(), FI, *this)) {
     Placement R = classify(FI.getReturnType(), /*IsResult=*/true);
@@ -4075,18 +4157,21 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
       // CC_X86_64_Nocturne が欄に置く。C++ でコピーか破棄が自明でない型だけは、
       // 欄にコピーのアドレスを置く。
       QualType Ty = useFirstFieldIfTransparentUnion(Arg.type);
-      bool Aggregate = isAggregateTypeForABI(Ty);
-      if (Aggregate && getRecordArgABI(Ty, getCXXABI())) {
+      QualType UnwrappedTy = Ty;
+      if (const auto *AT = UnwrappedTy->getAs<AtomicType>())
+        UnwrappedTy = AT->getValueType();
+      bool Aggregate = isAggregateTypeForABI(UnwrappedTy);
+      if (Aggregate && getRecordArgABI(UnwrappedTy, getCXXABI())) {
         Arg.info = indirect(Ty, /*IsResult=*/false);
         continue;
       }
       if (getContext().getTypeSize(Ty) == 0 ||
-          (Aggregate && hasNoData(Ty))) {
+          (Aggregate && hasNoData(UnwrappedTy))) {
         Arg.info = ABIArgInfo::getIgnore();
         continue;
       }
       Placement P = classify(Ty, /*IsResult=*/false);
-      if (Aggregate || Ty->isVectorType() || P.Info.isIndirect())
+      if (Aggregate || UnwrappedTy->isVectorType() || P.Info.isIndirect())
         Arg.info = ABIArgInfo::getIndirect(CharUnits::fromQuantity(8),
                                            getDataLayout().getAllocaAddrSpace(),
                                            /*ByVal=*/true);
@@ -4359,7 +4444,7 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
   if (FI.isVariadic())
     Flags |= NOS_SHAPE_FN_VARIADIC;
   if (IsWin64)
-    Flags |= NOS_SHAPE_FN_WIN64;
+    Flags |= NOS_SHAPE_FN_UEFI;
 
   SmallVector<uint8_t, 64> Buf;
   appendWord(Buf, NOS_SHAPE_FN);
@@ -4391,14 +4476,26 @@ std::string NocturneX86_64ABIInfo::computeNocturneCallingShape(
 RValue NocturneX86_64ABIInfo::EmitVAArg(CodeGenFunction &CGF,
                                         Address VAListAddr, QualType Ty,
                                         AggValueSlot Slot) const {
+  if (CGF.CGM.getCodeGenOpts().NocturneNoVectorBoundary &&
+      hasForbiddenFloatOrVector(Ty, /*IsResult=*/false)) {
+    SourceLocation Loc =
+        CGF.CurCodeDecl ? CGF.CurCodeDecl->getLocation() : SourceLocation();
+    CGF.CGM.getDiags().Report(Loc, diag::err_nocturne_no_vector_boundary)
+        << 2 << Ty;
+  }
   // va_list は次の欄を指すポインター一つ。欄は値の大きさを 8 byte に切り上げた
   // 物で、8 byte より大きい整列には揃えない。C++ でコピーか破棄が自明でない型は、
   // 欄にコピーのアドレスがある。
   Ty = useFirstFieldIfTransparentUnion(Ty);
+  QualType UnwrappedTy = Ty;
+  if (const auto *AT = UnwrappedTy->getAs<AtomicType>())
+    UnwrappedTy = AT->getValueType();
   bool IsIndirect =
-      isAggregateTypeForABI(Ty) && getRecordArgABI(Ty, getCXXABI());
+      isAggregateTypeForABI(UnwrappedTy) &&
+      getRecordArgABI(UnwrappedTy, getCXXABI());
   // データのメンバーを持たない物は渡さないので、欄も無い。
-  if (!IsIndirect && isAggregateTypeForABI(Ty) && hasNoData(Ty))
+  if (!IsIndirect && isAggregateTypeForABI(UnwrappedTy) &&
+      hasNoData(UnwrappedTy))
     return Slot.asRValue();
   return emitVoidPtrVAArg(CGF, VAListAddr, Ty, IsIndirect,
                           getContext().getTypeInfoInChars(Ty),
@@ -4409,6 +4506,13 @@ RValue NocturneX86_64ABIInfo::EmitVAArg(CodeGenFunction &CGF,
 RValue NocturneX86_64ABIInfo::EmitMSVAArg(CodeGenFunction &CGF,
                                           Address VAListAddr, QualType Ty,
                                           AggValueSlot Slot) const {
+  if (CGF.CGM.getCodeGenOpts().NocturneNoVectorBoundary &&
+      hasForbiddenFloatOrVector(Ty, /*IsResult=*/false)) {
+    SourceLocation Loc =
+        CGF.CurCodeDecl ? CGF.CurCodeDecl->getLocation() : SourceLocation();
+    CGF.CGM.getDiags().Report(Loc, diag::err_nocturne_no_vector_boundary)
+        << 2 << Ty;
+  }
   return WinX86_64ABIInfo(CGT, AVXLevel).EmitVAArg(CGF, VAListAddr, Ty, Slot);
 }
 

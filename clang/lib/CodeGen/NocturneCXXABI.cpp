@@ -1021,7 +1021,7 @@ NocturneCXXABI::getSingleArgCompleteDtor(llvm::FunctionCallee Dtor) {
     return cast<llvm::Constant>(Dtor.getCallee());
 
   // Unified destructor takes (ptr this, i64 mode), while runtime hooks
-  // (n_exc_prepare, n_image_atexit, n_thread_atexit) call void(*)(void*).
+  // (n_exc_prepare, n_atexit, n_thread_atexit) call void(*)(void*).
   // Synthesize a tiny internal 1-arg wrapper tail-calling dtor(obj, COMPLETE).
   SmallString<256> WrapperName;
   WrapperName.append("__nocturne_dtor1$");
@@ -2254,28 +2254,23 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
 void NocturneCXXABI::registerGlobalDtor(CodeGenFunction &CGF, const VarDecl &D,
                                         llvm::FunctionCallee Dtor,
                                         llvm::Constant *Addr) {
-  // docs/nocturne-cxx-abi.md §7:
-  //   int n_image_atexit(void (*fn)(void *), void *arg, const void *image_header);
-  //   int n_thread_atexit(void (*fn)(void *), void *arg, const void *image_header);
+  // docs/nocturne-cxx-abi.md §7, docs/nos.md §3.7:
+  //   int n_atexit(void (*fn)(void *), void *arg);
+  //   int n_thread_atexit(void (*fn)(void *), void *arg);
   llvm::Constant *DtorFn = getSingleArgCompleteDtor(Dtor);
 
-  llvm::Function *HeaderFn =
-      CGM.getIntrinsic(llvm::Intrinsic::nocturne_image_header);
-  llvm::Value *ImageHeader =
-      CGF.Builder.CreateCall(HeaderFn, {}, "nocturne.image.header");
-
-  llvm::Type *ArgTys[] = {CGM.Int8PtrTy, CGM.Int8PtrTy, CGM.Int8PtrTy};
+  llvm::Type *ArgTys[] = {CGM.Int8PtrTy, CGM.Int8PtrTy};
   llvm::FunctionType *FTy =
       llvm::FunctionType::get(CGM.IntTy, ArgTys, /*isVarArg=*/false);
 
-  StringRef FnName = D.getTLSKind() ? "n_thread_atexit" : "n_image_atexit";
+  StringRef FnName = D.getTLSKind() ? "n_thread_atexit" : "n_atexit";
   llvm::FunctionCallee AtExitFn = CGM.CreateRuntimeFunction(
       FTy, FnName,
       llvm::AttributeList::get(CGM.getLLVMContext(),
                                llvm::AttributeList::FunctionIndex,
                                llvm::Attribute::NoUnwind));
 
-  llvm::Value *Args[] = {DtorFn, Addr, ImageHeader};
+  llvm::Value *Args[] = {DtorFn, Addr};
   CGF.EmitNounwindRuntimeCall(AtExitFn, Args);
 }
 
