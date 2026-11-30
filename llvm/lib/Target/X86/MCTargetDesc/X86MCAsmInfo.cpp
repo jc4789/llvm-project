@@ -66,6 +66,9 @@ const MCAsmInfo::AtSpecifier atSpecifiers[] = {
     {X86::S_TLVPPAGE, "TLVPPAGE"},
     {X86::S_TLVPPAGEOFF, "TLVPPAGEOFF"},
     {X86::S_TPOFF, "TPOFF"},
+};
+
+static const MCAsmInfo::AtSpecifier nosAtSpecifiers[] = {
     {X86::S_NOS_IMAGE, "NOS_IMAGE"},
     {X86::S_NOS_HEADER, "NOS_HEADER"},
     {X86::S_NOS_THREAD32, "NOS_THREAD32"},
@@ -172,7 +175,7 @@ X86NOSMCAsmInfo::X86NOSMCAsmInfo(const Triple &T,
   SupportsDebugInformation = false;
   // Nocturne unwind tables (docs/nos.md §3.8, docs/nocturne-native-abi.md §0).
   ExceptionsType = ExceptionHandling::Nocturne;
-  initializeAtSpecifiers(atSpecifiers);
+  initializeAtSpecifiers(nosAtSpecifiers);
 }
 
 void X86MCAsmInfoMicrosoft::anchor() { }

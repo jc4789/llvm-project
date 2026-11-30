@@ -3,26 +3,21 @@
 
 include "llvm/Option/OptParser.td"
 
-multiclass EEq<string name, string metavar, string help> {
-  def NAME : Separate<["--"], name>, MetaVarName<metavar>;
-  def NAME # _eq : Joined<["--"], name # "=">,
-                   Alias<!cast<Separate>(NAME)>,
-                   MetaVarName<metavar>,
-                   HelpText<help>;
-}
+def out : Joined<["--"], "out=">,
+  MetaVarName<"<path>">,
+  HelpText<"Path to output file">;
 
-defm out : EEq<"out", "<path>", "Path to output file">;
+def kind : Joined<["--"], "kind=">,
+  MetaVarName<"<kind>">,
+  HelpText<"Output kind (program, library, driver, kernel, object, uefi)">;
 
-defm kind : EEq<"kind", "<kind>",
-  "Output kind (program, library, driver, kernel, object, uefi)">;
+def name : Joined<["--"], "name=">,
+  MetaVarName<"<name>">,
+  HelpText<"Image name stored in the output header">;
 
-defm name : EEq<"name", "<name>", "Image name stored in the output header">;
-
-defm entry : EEq<"entry", "<symbol>", "Entry point symbol name">;
-
-defm init : EEq<"init", "<symbol>", "Initialization function symbol name">;
-
-defm fini : EEq<"fini", "<symbol>", "Finalization function symbol name">;
+def entry : Joined<["--"], "entry=">,
+  MetaVarName<"<symbol>">,
+  HelpText<"Entry point symbol name">;
 
 def version : Flag<["--"], "version">,
   HelpText<"Display version information and exit">;

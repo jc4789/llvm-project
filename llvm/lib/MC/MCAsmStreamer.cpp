@@ -10,6 +10,7 @@
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/Twine.h"
+#include "llvm/BinaryFormat/nos.h"
 #include "llvm/DebugInfo/CodeView/SymbolRecord.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAsmInfo.h"
@@ -318,6 +319,11 @@ public:
   void emitCOFFImgRel32(MCSymbol const *Symbol, int64_t Offset) override;
   void emitCOFFSecNumber(MCSymbol const *Symbol) override;
   void emitCOFFSecOffset(MCSymbol const *Symbol) override;
+  void emitNOSExport(MCSymbol *Symbol) override;
+  void emitNOSImport(MCSymbol *Symbol, StringRef Library,
+                     uint64_t Flags = 0) override;
+  void emitNOSRepeatable(MCSymbol *Symbol) override;
+  void emitNOSKeep() override;
   void emitXCOFFLocalCommonSymbol(MCSymbol *LabelSym, uint64_t Size,
                                   MCSymbol *CsectSym, Align Alignment) override;
   void emitXCOFFSymbolLinkageWithVisibility(MCSymbol *Symbol,
@@ -1013,6 +1019,39 @@ void MCAsmStreamer::emitCOFFSecNumber(MCSymbol const *Symbol) {
 void MCAsmStreamer::emitCOFFSecOffset(MCSymbol const *Symbol) {
   OS << "\t.secoffset\t";
   Symbol->print(OS, MAI);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSExport(MCSymbol *Symbol) {
+  OS << "\t.nos_export\t";
+  Symbol->print(OS, MAI);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSImport(MCSymbol *Symbol, StringRef Library,
+                                  uint64_t Flags) {
+  OS << "\t.nos_import\t";
+  Symbol->print(OS, MAI);
+  OS << ", \"";
+  for (char C : Library) {
+    if (C == '"' || C == '\\')
+      OS << '\\';
+    OS << C;
+  }
+  OS << '"';
+  if (Flags & NOS_IMPORT_OPTIONAL)
+    OS << ", optional";
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSRepeatable(MCSymbol *Symbol) {
+  OS << "\t.nos_repeatable\t";
+  Symbol->print(OS, MAI);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSKeep() {
+  OS << "\t.nos_keep";
   EmitEOL();
 }
 

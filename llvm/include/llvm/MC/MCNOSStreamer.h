@@ -51,10 +51,11 @@ public:
   void finishImpl() final;
 
   // Nocturne-specific metadata helpers.
-  void emitNOSExport(MCSymbol *Symbol);
-  void emitNOSImport(MCSymbol *Symbol, StringRef Library, uint64_t Flags = 0);
-  void emitNOSRepeatable(MCSymbol *Symbol);
-  void emitNOSKeep();
+  void emitNOSExport(MCSymbol *Symbol) override;
+  void emitNOSImport(MCSymbol *Symbol, StringRef Library,
+                     uint64_t Flags = 0) override;
+  void emitNOSRepeatable(MCSymbol *Symbol) override;
+  void emitNOSKeep() override;
 };
 
 } // end namespace llvm

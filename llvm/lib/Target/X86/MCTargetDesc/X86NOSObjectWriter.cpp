@@ -150,8 +150,7 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
   auto Specifier = X86::Specifier(Target.getSpecifier());
   if (const auto *Sym =
           static_cast<const MCSymbolNOS *>(Target.getAddSym())) {
-    if (Specifier == X86::S_NOS_THREAD32 || Specifier == X86::S_NOS_THREAD64 ||
-        Specifier == X86::S_TPOFF || Specifier == X86::S_DTPOFF)
+    if (Specifier == X86::S_NOS_THREAD32 || Specifier == X86::S_NOS_THREAD64)
       Sym->setThread();
     if (unsigned(Kind) == X86::reloc_branch_4byte_pcrel)
       Sym->setFunction();
@@ -174,8 +173,6 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
     return 0;
 
   case X86::S_NOS_IMPORT:
-  case X86::S_GOTPCREL:
-  case X86::S_GOTPCREL_NORELAX:
     if (Width == 4 && IsPCRel)
       return NOS_RELOC_IMPORT_RELATIVE32;
     reportError(Fixup.getLoc(),
@@ -183,7 +180,6 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
     return 0;
 
   case X86::S_NOS_IMAGE:
-  case MCSymbolRefExpr::VK_COFF_IMGREL32:
     if (Width == 8 && !IsPCRel)
       return NOS_RELOC_IMAGE64;
     reportError(Fixup.getLoc(), "NOS_RELOC_IMAGE64 requires an 8-byte field");
@@ -201,22 +197,10 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
     reportError(Fixup.getLoc(), "NOS_RELOC_THREAD64 requires an 8-byte field");
     return 0;
 
-  case X86::S_TPOFF:
-  case X86::S_DTPOFF:
-    if (!IsPCRel) {
-      if (Width == 4)
-        return NOS_RELOC_THREAD32;
-      if (Width == 8)
-        return NOS_RELOC_THREAD64;
-    }
-    reportError(Fixup.getLoc(), "unsupported TLS relocation for .NOS");
-    return 0;
-
   case X86::S_None:
-  case X86::S_PLT:
     if (IsPCRel && Width == 4)
       return NOS_RELOC_RELATIVE32;
-    if (!IsPCRel && Width == 8 && Specifier == X86::S_None)
+    if (!IsPCRel && Width == 8)
       return NOS_RELOC_ABSOLUTE64;
     reportError(Fixup.getLoc(), "unsupported relocation for .NOS");
     return 0;

@@ -76,22 +76,13 @@ bool MCNOSStreamer::emitSymbolAttribute(MCSymbol *S, MCSymbolAttr Attribute) {
   case MCSA_Local:
     Symbol->setScope(NOS_SCOPE_LOCAL);
     return true;
-  case MCSA_Weak:
   case MCSA_WeakDefinition:
   case MCSA_WeakDefAutoPrivate:
-  case MCSA_WeakReference:
+    // Strictly C++ inline/template duplicate deduplication (REPEATABLE), never
+    // ELF weak-symbol override or weak undefined references (docs/nos.md §5.2).
     Symbol->setScope(NOS_SCOPE_IMAGE);
     Symbol->setRepeatable();
     return true;
-  case MCSA_ELF_TypeFunction:
-    Symbol->setFunction();
-    return true;
-  case MCSA_ELF_TypeTLS:
-    Symbol->setThread();
-    return true;
-  case MCSA_ELF_TypeObject:
-  case MCSA_ELF_TypeCommon:
-  case MCSA_ELF_TypeNoType:
   case MCSA_NoDeadStrip:
   case MCSA_Cold:
     return true;
@@ -115,7 +106,7 @@ void MCNOSStreamer::emitCommonSymbol(MCSymbol *S, uint64_t Size,
 
   MCContext &Ctx = getContext();
   MCSection *Sec =
-      Ctx.getNOSSection(Twine(".bss.") + Symbol->getName(), NOS_CHUNK_ZERO);
+      Ctx.getNOSSection(Twine("nos.zero.") + Symbol->getName(), NOS_CHUNK_ZERO);
   pushSection();
   switchSection(Sec);
   emitValueToAlignment(ByteAlignment);

@@ -615,6 +615,13 @@ public:
   /// object writing (i.e., this is not a runtime relocation).
   virtual void emitCOFFSecOffset(MCSymbol const *Symbol);
 
+  /// Nocturne .NOBJ metadata directives (docs/nos.md §5).
+  virtual void emitNOSExport(MCSymbol *Symbol);
+  virtual void emitNOSImport(MCSymbol *Symbol, StringRef Library,
+                             uint64_t Flags = 0);
+  virtual void emitNOSRepeatable(MCSymbol *Symbol);
+  virtual void emitNOSKeep();
+
   /// Emits an lcomm directive with XCOFF csect information.
   ///
   /// \param LabelSym - Label on the block of storage.

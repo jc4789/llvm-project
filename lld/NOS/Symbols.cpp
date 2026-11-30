@@ -66,20 +66,11 @@ void registerObjectSymbols() {
             chunk->discarded = true;
             if (raw.flags & NOS_SYM_EXPORT)
               sym->flags |= NOS_SYM_EXPORT;
-          } else if (oldRep && !newRep) {
-            // Non-repeatable definition replaces repeatable definition.
-            sym->chunk->discarded = true;
-            sym->file = obj;
-            sym->chunk = chunk;
-            sym->offset = raw.offset;
-            sym->size = raw.size;
-            sym->flags &= ~NOS_SYM_REPEATABLE;
-            sym->flags |= (raw.flags & NOS_SYM_EXPORT);
-          } else if (!oldRep && newRep) {
-            // Keep existing non-repeatable definition; discard repeatable copy.
-            chunk->discarded = true;
-            if (raw.flags & NOS_SYM_EXPORT)
-              sym->flags |= NOS_SYM_EXPORT;
+          } else if (oldRep != newRep) {
+            error("conflicting repeatable and non-repeatable definitions of "
+                  "symbol '" +
+                  raw.name + "'\n>>> defined in " + sym->file->path +
+                  "\n>>> defined in " + obj->path);
           } else {
             error("duplicate symbol: " + raw.name + "\n>>> defined in " +
                   sym->file->path + "\n>>> defined in " + obj->path);

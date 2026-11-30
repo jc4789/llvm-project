@@ -32,11 +32,11 @@ MCAsmInfoNOS::MCAsmInfoNOS(const MCTargetOptions &Options)
     : MCAsmInfo(Options) {
   HasIdentDirective = false;
   HasPreferredAlignment = true;
-  HasDotTypeDotSizeDirective = true;
+  HasDotTypeDotSizeDirective = false;
   InternalSymbolPrefix = ".L";
   WeakDirective = "\t.nos_repeatable\t";
   // .NOS has only two scopes (LOCAL and IMAGE) plus explicit export/import
-  // marks (docs/nos.md §5.2, §5.3); no ELF visibility tiers.
+  // marks (docs/nos.md §5.2, §5.3); no ELF visibility tiers or weak symbols.
   HiddenVisibilityAttr = MCSA_Invalid;
   HiddenDeclarationVisibilityAttr = MCSA_Invalid;
   ProtectedVisibilityAttr = MCSA_Invalid;
@@ -79,8 +79,8 @@ void MCAsmInfoNOS::printSwitchToSection(const MCSection &Section,
     printQuotedString(OS, Sec.getAttachedName());
   }
 
-  if (const MCSymbolNOS *Comdat = Sec.getComdatSym())
-    OS << ", comdat=" << Comdat->getName();
+  if (Sec.getPriority() != NOS_NO_INDEX)
+    OS << ", priority=" << Sec.getPriority();
 
   if (Sec.isUnique())
     OS << ", unique, " << Sec.getUniqueID();

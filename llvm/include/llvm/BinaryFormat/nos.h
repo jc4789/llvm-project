@@ -335,7 +335,7 @@ struct nos_object_head {
     uint64_t strings_bytes;
     uint64_t chunks;           /* struct nos_chunk[chunk_count] のファイル位置 */
     uint64_t chunk_count;
-    uint64_t chunk_bytes;      /* sizeof(struct nos_chunk) = 80 */
+    uint64_t chunk_bytes;      /* sizeof(struct nos_chunk) = 88 */
     uint64_t symbols;          /* struct nos_symbol[symbol_count] のファイル位置 */
     uint64_t symbol_count;
     uint64_t symbol_bytes;     /* sizeof(struct nos_symbol) = 64 */
@@ -377,6 +377,7 @@ struct nos_chunk {
     uint64_t reloc_count;
     uint64_t name;        /* ATTACHED 用の名前（STRINGS 内オフセット。ほかは 0） */
     uint64_t name_bytes;
+    uint64_t priority;    /* CONSTRUCTORS の実行順（小さい値が先。既定は NOS_NO_INDEX） */
 };
 
 /* 名前の範囲と旗（docs/nos.md §5.2, §5.3） */
@@ -451,7 +452,7 @@ static_assert(sizeof(struct nos_provenance) == 48, "nos_provenance");
 static_assert(sizeof(struct nos_driver) == 24, "nos_driver");
 static_assert(sizeof(struct nos_kernel) == 48, "nos_kernel");
 static_assert(sizeof(struct nos_object_head) == 176, "nos_object_head");
-static_assert(sizeof(struct nos_chunk) == 80, "nos_chunk");
+static_assert(sizeof(struct nos_chunk) == 88, "nos_chunk");
 static_assert(sizeof(struct nos_symbol) == 64, "nos_symbol");
 static_assert(sizeof(struct nos_obj_import) == 32, "nos_obj_import");
 static_assert(sizeof(struct nos_relocation) == 32, "nos_relocation");

@@ -223,6 +223,7 @@ bool ObjectFile::parse() {
     c.unit = raw.unit;
     c.align = raw.align;
     c.size = raw.bytes;
+    c.priority = raw.priority;
     c.name = strings.slice(static_cast<size_t>(raw.name),
                            static_cast<size_t>(raw.name + raw.name_bytes));
 
@@ -532,8 +533,10 @@ void addInputFile(StringRef path) {
 
   if (kind == NOS_KIND_OBJECT) {
     auto *obj = make<ObjectFile>(path, mb);
-    if (obj->parse())
+    if (obj->parse()) {
+      obj->fileIndex = static_cast<uint64_t>(ctx.objectFiles.size());
       ctx.objectFiles.push_back(obj);
+    }
     return;
   }
 

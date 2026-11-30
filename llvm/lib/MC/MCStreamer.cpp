@@ -1255,6 +1255,15 @@ void MCStreamer::emitCOFFSecNumber(MCSymbol const *Symbol) {}
 
 void MCStreamer::emitCOFFSecOffset(MCSymbol const *Symbol) {}
 
+void MCStreamer::emitNOSExport(MCSymbol *Symbol) {}
+
+void MCStreamer::emitNOSImport(MCSymbol *Symbol, StringRef Library,
+                               uint64_t Flags) {}
+
+void MCStreamer::emitNOSRepeatable(MCSymbol *Symbol) {}
+
+void MCStreamer::emitNOSKeep() {}
+
 /// EmitRawText - If this file is backed by an assembly streamer, this dumps
 /// the specified string in the output .s file.  This capability is
 /// indicated by the hasRawTextSupport() predicate.

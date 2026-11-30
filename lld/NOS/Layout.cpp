@@ -323,6 +323,15 @@ bool computeImageLayout(ImageLayout &layout) {
     return false;
   }
 
+  std::sort(layout.ctorChunks.begin(), layout.ctorChunks.end(),
+            [](const InputChunk *a, const InputChunk *b) {
+              if (a->priority != b->priority)
+                return a->priority < b->priority;
+              if (a->file->fileIndex != b->file->fileIndex)
+                return a->file->fileIndex < b->file->fileIndex;
+              return a->index < b->index;
+            });
+
   for (const InputChunk *c : layout.ctorChunks) {
     if (c->size % sizeof(uint64_t) != 0) {
       error(c->file->path + ": CONSTRUCTORS chunk size is not a multiple of 8");

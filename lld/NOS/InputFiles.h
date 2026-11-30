@@ -32,6 +32,7 @@ struct InputChunk {
   uint64_t unit = 0;
   uint64_t align = 1;
   uint64_t size = 0;
+  uint64_t priority = NOS_NO_INDEX;
   ArrayRef<uint8_t> data;
   ArrayRef<nos_relocation> relocs;
   StringRef name; // Used by NOS_CHUNK_ATTACHED
@@ -71,6 +72,7 @@ public:
 
   StringRef path;
   MemoryBufferRef mb;
+  uint64_t fileIndex = 0;
   uint64_t unitCount = 0;
   StringRef strings;
   std::vector<uint64_t> features;

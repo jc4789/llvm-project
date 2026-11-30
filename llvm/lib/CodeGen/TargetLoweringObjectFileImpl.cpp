@@ -3109,38 +3109,12 @@ static NOSExplicitSectionInfo classifyNOSExplicitSection(StringRef Name,
     Info.AttachedName = "rustc";
     return Info;
   }
-  if (Name == ".nos.constructors" || Name == ".init_array" ||
-      Name.starts_with(".init_array.")) {
+  if (Name == ".nos.constructors" || Name.starts_with(".nos.constructors.")) {
     Info.ChunkKind = NOS_CHUNK_CONSTRUCTORS;
     return Info;
   }
-  if (Name == ".nos.unwind" || Name == ".unwind" ||
-      Name.starts_with(".unwind.")) {
+  if (Name == ".nos.unwind" || Name.starts_with(".nos.unwind.")) {
     Info.ChunkKind = NOS_CHUNK_UNWIND;
-    return Info;
-  }
-  if (Name == ".text" || Name.starts_with(".text.")) {
-    Info.ChunkKind = NOS_CHUNK_CODE;
-    return Info;
-  }
-  if (Name == ".rodata" || Name.starts_with(".rodata.")) {
-    Info.ChunkKind = NOS_CHUNK_CONSTANT;
-    return Info;
-  }
-  if (Name == ".data" || Name.starts_with(".data.")) {
-    Info.ChunkKind = NOS_CHUNK_DATA;
-    return Info;
-  }
-  if (Name == ".bss" || Name.starts_with(".bss.")) {
-    Info.ChunkKind = NOS_CHUNK_ZERO;
-    return Info;
-  }
-  if (Name == ".tdata" || Name.starts_with(".tdata.")) {
-    Info.ChunkKind = NOS_CHUNK_THREAD_DATA;
-    return Info;
-  }
-  if (Name == ".tbss" || Name.starts_with(".tbss.")) {
-    Info.ChunkKind = NOS_CHUNK_THREAD_ZERO;
     return Info;
   }
 
@@ -3173,20 +3147,20 @@ MCSection *TargetLoweringObjectFileNOS::getExplicitSectionGlobal(
 
 static StringRef getNOSSectionPrefix(SectionKind Kind) {
   if (Kind.isText())
-    return ".text";
+    return "nos.code";
   if (Kind.isThreadBSS())
-    return ".tbss";
+    return "nos.thread_zero";
   if (Kind.isThreadData())
-    return ".tdata";
+    return "nos.thread_data";
   if (Kind.isBSS())
-    return ".bss";
+    return "nos.zero";
   if (Kind.isReadOnlyWithRel())
-    return ".rodata.rel";
+    return "nos.constant.bound";
   if (Kind.isReadOnly())
-    return ".rodata";
+    return "nos.constant";
   if (Kind.isData())
-    return ".data";
-  return ".data";
+    return "nos.data";
+  return "nos.data";
 }
 
 MCSection *TargetLoweringObjectFileNOS::selectSectionForGlobal(
@@ -3236,8 +3210,8 @@ MCSection *TargetLoweringObjectFileNOS::getSectionForConstant(
     const DataLayout &DL, SectionKind Kind, const Constant *C, Align &Alignment,
     const Function *F) const {
   if (F) {
-    SmallString<128> Name(Kind.isReadOnlyWithRel() ? ".rodata.rel."
-                                                   : ".rodata.cst.");
+    SmallString<128> Name(Kind.isReadOnlyWithRel() ? "nos.constant.bound."
+                                                   : "nos.constant.");
     TM->getNameWithPrefix(Name, F, getMangler(), /*MayAlwaysUsePrivate=*/true);
     return getContext().getNOSSection(Name, NOS_CHUNK_CONSTANT,
                                       /*ChunkFlags=*/0, /*AttachedName=*/"",
@@ -3249,30 +3223,28 @@ MCSection *TargetLoweringObjectFileNOS::getSectionForConstant(
 MCSection *
 TargetLoweringObjectFileNOS::getStaticCtorSection(unsigned Priority,
                                                   const MCSymbol *KeySym) const {
-  SmallString<32> Name(".nos.constructors");
+  SmallString<32> Name("nos.constructors");
+  uint64_t NOSPriority = NOS_NO_INDEX;
   if (Priority != 65535) {
+    NOSPriority = static_cast<uint64_t>(Priority);
     Name.push_back('.');
     Name += utostr(Priority);
   }
-  return getContext().getNOSSection(
+  MCSectionNOS *Sec = getContext().getNOSSection(
       Name, NOS_CHUNK_CONSTRUCTORS, /*ChunkFlags=*/0, /*AttachedName=*/"",
       static_cast<const MCSymbolNOS *>(KeySym));
+  Sec->setPriority(NOSPriority);
+  return Sec;
 }
 
 MCSection *
 TargetLoweringObjectFileNOS::getStaticDtorSection(unsigned Priority,
                                                   const MCSymbol *KeySym) const {
-  // Finalizers are registered dynamically using the image header address
-  // (docs/nos.md §3.7). Provide a constant chunk if LLVM IR contains
-  // @llvm.global_dtors.
-  SmallString<32> Name(".nos.destructors");
-  if (Priority != 65535) {
-    Name.push_back('.');
-    Name += utostr(Priority);
-  }
-  return getContext().getNOSSection(
-      Name, NOS_CHUNK_CONSTANT, NOS_CHUNK_KEEP, /*AttachedName=*/"",
-      static_cast<const MCSymbolNOS *>(KeySym));
+  // docs/nos.md §3.7: .NOS images have no destructor table; finalizers must be
+  // registered at runtime using the image header address (HEADER64).
+  report_fatal_error(
+      "Nocturne .NOS has no static destructor table (@llvm.global_dtors); "
+      "register finalizers dynamically at runtime");
 }
 
 const MCExpr *TargetLoweringObjectFileNOS::lowerDSOLocalEquivalent(

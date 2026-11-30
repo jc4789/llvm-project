@@ -120,8 +120,6 @@ void markLive() {
   // Step 2: Seed roots.
   const bool entryRequired = ctx.arg.kind != OutputKind::Library;
   markRootSymbol(ctx.arg.entrySym, entryRequired, "entry");
-  markRootSymbol(ctx.arg.initSym, !ctx.arg.initSym.empty(), "init");
-  markRootSymbol(ctx.arg.finiSym, !ctx.arg.finiSym.empty(), "fini");
 
   // All exported symbols are roots.
   for (Symbol *sym : ctx.symtab->symbols) {

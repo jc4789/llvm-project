@@ -158,8 +158,8 @@ void writeNosImage() {
   head.image_bytes = layout.imageBytes;
   head.page_bytes = NOS_PAGE_BYTES;
   head.entry = resolveHeaderSymbolOffset(ctx.arg.entrySym);
-  head.initialize = resolveHeaderSymbolOffset(ctx.arg.initSym);
-  head.finalize = resolveHeaderSymbolOffset(ctx.arg.finiSym);
+  head.initialize = 0;
+  head.finalize = 0;
   head.name = layout.imageNameOff;
   head.name_bytes = layout.imageNameBytes;
   head.regions = layout.regionsOffset;

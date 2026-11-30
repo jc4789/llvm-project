@@ -1143,7 +1143,7 @@ void X86AsmPrinter::emitEndOfAsmFile(Module &M) {
     FM.serializeToFaultMapSection();
   } else if (TT.isOSBinFormatNOS()) {
     if (NOSImageHeaderSlot) {
-      MCSection *SlotSec = OutContext.getNOSSection(".rodata.nos.image_header",
+      MCSection *SlotSec = OutContext.getNOSSection("nos.constant.image_header",
                                                     NOS_CHUNK_CONSTANT);
       OutStreamer->switchSection(SlotSec);
       OutStreamer->emitValueToAlignment(Align(8));

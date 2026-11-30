@@ -42,8 +42,6 @@ struct Config {
   StringRef outFile;
   StringRef imageName;
   StringRef entrySym;
-  StringRef initSym;
-  StringRef finiSym;
   std::vector<StringRef> inputFiles;
 };
 

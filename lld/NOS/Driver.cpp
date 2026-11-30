@@ -20,11 +20,9 @@
 #include "lld/Common/ErrorHandler.h"
 #include "lld/Common/Memory.h"
 #include "lld/Common/Version.h"
-#include "llvm/ADT/SmallVector.h"
 #include "llvm/Option/Arg.h"
 #include "llvm/Option/ArgList.h"
 #include "llvm/Option/OptTable.h"
-#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Path.h"
 
 using namespace llvm;
@@ -90,12 +88,9 @@ public:
       : opt::GenericOptTable(OptionStrTable, OptionPrefixesTable, optInfo) {}
 
   opt::InputArgList parse(ArrayRef<const char *> argv) {
-    SmallVector<const char *, 128> vec(argv.begin(), argv.end());
-    cl::ExpandResponseFiles(saver(), cl::TokenizeGNUCommandLine, vec);
-
     unsigned missingIndex = 0;
     unsigned missingCount = 0;
-    opt::InputArgList args = this->ParseArgs(vec, missingIndex, missingCount);
+    opt::InputArgList args = this->ParseArgs(argv, missingIndex, missingCount);
     if (missingCount)
       error(Twine(args.getArgString(missingIndex)) + ": missing argument");
     for (auto *arg : args.filtered(OPT_UNKNOWN))
@@ -177,8 +172,6 @@ void linkerMain(ArrayRef<const char *> argsArr) {
   }
 
   ctx.arg.entrySym = args.getLastArgValue(OPT_entry);
-  ctx.arg.initSym = args.getLastArgValue(OPT_init);
-  ctx.arg.finiSym = args.getLastArgValue(OPT_fini);
 
   for (const opt::Arg *arg : args.filtered(OPT_INPUT))
     ctx.arg.inputFiles.push_back(arg->getValue());

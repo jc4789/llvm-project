@@ -369,6 +369,7 @@ uint64_t NOSObjectWriter::writeObject() {
     C.reloc_count = RelocCount;
     C.name = AttNameOff;
     C.name_bytes = AttNameBytes;
+    C.priority = Sec->getPriority();
     Chunks.push_back(C);
   }
 
@@ -457,6 +458,7 @@ uint64_t NOSObjectWriter::writeObject() {
       W.write<uint64_t>(C.reloc_count);
       W.write<uint64_t>(C.name);
       W.write<uint64_t>(C.name_bytes);
+      W.write<uint64_t>(C.priority);
     }
   }
 

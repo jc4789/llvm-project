@@ -8,14 +8,14 @@
 //===----------------------------------------------------------------------===//
 //
 // 出す物（docs/nos.md §3.8, §5.1、llvm/BinaryFormat/nos.h）：
-// - 記録 struct nos_unwind：関数のセクションに紐づく NOS_CHUNK_UNWIND の塊
-//   .unwind<接尾辞>。start と language は NOS_RELOC_IMAGE64（.quad sym@IMGREL）。
-// - 言語の表：同じ親の NOS_CHUNK_CONSTANT の塊 .rodata.unwind<接尾辞>。関数の
-//   部分（セクション）ごとに struct nos_unwind_language と sites を置き、
+// - 記録 struct nos_unwind：関数の塊に紐づく NOS_CHUNK_UNWIND の塊
+//   nos.unwind<接尾辞>。start と language は NOS_RELOC_IMAGE64（.quad sym@NOS_IMAGE）。
+// - 言語の表：同じ親の NOS_CHUNK_CONSTANT の塊 nos.constant.unwind<接尾辞>。
+//   関数の部分（塊）ごとに struct nos_unwind_language と sites を置き、
 //   actions と types は関数で一つ。
 // - handler と型の情報の 8 byte の欄：同じ親の NOS_CHUNK_CONSTANT の塊
-//   .rodata.rel.unwind<接尾辞>（NOS_RELOC_ABSOLUTE64 なので、リンカーが BOUND
-//   領域に置く）。
+//   nos.constant.bound.unwind<接尾辞>（NOS_RELOC_ABSOLUTE64 なので、リンカーが
+//   BOUND 領域に置く）。
 //
 //===----------------------------------------------------------------------===//
 
@@ -293,7 +293,7 @@ void NOSException::beginCall(const MachineInstr &MI) {
   F.State = State;
 }
 
-/// 64 bit のイメージのベースからのオフセット（.quad S@IMGREL。IMAGE64）。
+/// 64 bit のイメージのベースからのオフセット（S@NOS_IMAGE。IMAGE64）。
 /// S が無ければ 0。
 static void emitImageOffset(AsmPrinter &Asm, const MCSymbol *S) {
   MCStreamer &OS = *Asm.OutStreamer;
@@ -301,9 +301,9 @@ static void emitImageOffset(AsmPrinter &Asm, const MCSymbol *S) {
     OS.emitInt64(0);
     return;
   }
-  OS.emitValue(MCSymbolRefExpr::create(S, MCSymbolRefExpr::VK_COFF_IMGREL32,
-                                       Asm.OutContext),
-               8);
+  auto Spec = Asm.MAI->getSpecifierForName("NOS_IMAGE");
+  assert(Spec && "target MCAsmInfo must register NOS_IMAGE specifier");
+  OS.emitValue(MCSymbolRefExpr::create(S, *Spec, Asm.OutContext), 8);
 }
 
 void NOSException::emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables) {
@@ -365,7 +365,7 @@ void NOSException::emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables) {
   MCSymbol *HandlerSlot = nullptr;
   SmallVector<MCSymbol *, 8> TypeSlots(TypeInfos.size(), nullptr);
   if (Typed || llvm::any_of(TypeInfos, [](const GlobalValue *G) { return G; })) {
-    OS.switchSection(OFI.getNOSChildSection(Main, ".rodata.rel.unwind",
+    OS.switchSection(OFI.getNOSChildSection(Main, "nos.constant.bound.unwind",
                                             NOS_CHUNK_CONSTANT));
     OS.emitValueToAlignment(Align(8));
     if (Typed) {
@@ -397,7 +397,7 @@ void NOSException::emitLanguageTables(SmallVectorImpl<MCSymbol *> &Tables) {
   }
 
   OS.switchSection(
-      OFI.getNOSChildSection(Main, ".rodata.unwind", NOS_CHUNK_CONSTANT));
+      OFI.getNOSChildSection(Main, "nos.constant.unwind", NOS_CHUNK_CONSTANT));
   OS.emitValueToAlignment(Align(8));
   MCSymbol *ActionsSym =
       Actions.empty() ? nullptr : Asm->createTempSymbol("nos_actions");
@@ -466,7 +466,7 @@ void NOSException::emitRecords(ArrayRef<MCSymbol *> Tables) {
     if (F.Ranges.empty())
       continue;
     OS.switchSection(
-        OFI.getNOSChildSection(*F.Section, ".unwind", NOS_CHUNK_UNWIND));
+        OFI.getNOSChildSection(*F.Section, "nos.unwind", NOS_CHUNK_UNWIND));
     OS.emitValueToAlignment(Align(8));
     for (const Range &R : F.Ranges) {
       OS.AddComment("start");

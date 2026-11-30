@@ -102,6 +102,7 @@ void writePartialObject() {
       auto [nameOff, nameBytes] = strPool.add(c.name);
       rec.raw.name = nameOff;
       rec.raw.name_bytes = nameBytes;
+      rec.raw.priority = c.priority;
 
       // Remap string-pool references inside DRIVER and FORWARDS chunks.
       if ((c.flags & NOS_CHUNK_DRIVER) != 0 && c.size == sizeof(nos_driver)) {

@@ -1171,21 +1171,23 @@ void MCObjectFileInfo::initDXContainerObjectFileInfo(const Triple &T) {
 }
 
 void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
-  TextSection = Ctx->getNOSSection(".text", NOS_CHUNK_CODE);
-  DataSection = Ctx->getNOSSection(".data", NOS_CHUNK_DATA);
-  BSSSection = Ctx->getNOSSection(".bss", NOS_CHUNK_ZERO);
-  ReadOnlySection = Ctx->getNOSSection(".rodata", NOS_CHUNK_CONSTANT);
-  DataRelROSection = Ctx->getNOSSection(".rodata.rel", NOS_CHUNK_CONSTANT);
-  TLSDataSection = Ctx->getNOSSection(".tdata", NOS_CHUNK_THREAD_DATA);
-  TLSBSSSection = Ctx->getNOSSection(".tbss", NOS_CHUNK_THREAD_ZERO);
-  MergeableConst4Section = Ctx->getNOSSection(".rodata.cst4", NOS_CHUNK_CONSTANT);
-  MergeableConst8Section = Ctx->getNOSSection(".rodata.cst8", NOS_CHUNK_CONSTANT);
+  TextSection = Ctx->getNOSSection("nos.code", NOS_CHUNK_CODE);
+  DataSection = Ctx->getNOSSection("nos.data", NOS_CHUNK_DATA);
+  BSSSection = Ctx->getNOSSection("nos.zero", NOS_CHUNK_ZERO);
+  ReadOnlySection = Ctx->getNOSSection("nos.constant", NOS_CHUNK_CONSTANT);
+  DataRelROSection = Ctx->getNOSSection("nos.constant.bound", NOS_CHUNK_CONSTANT);
+  TLSDataSection = Ctx->getNOSSection("nos.thread_data", NOS_CHUNK_THREAD_DATA);
+  TLSBSSSection = Ctx->getNOSSection("nos.thread_zero", NOS_CHUNK_THREAD_ZERO);
+  MergeableConst4Section =
+      Ctx->getNOSSection("nos.constant.4", NOS_CHUNK_CONSTANT);
+  MergeableConst8Section =
+      Ctx->getNOSSection("nos.constant.8", NOS_CHUNK_CONSTANT);
   MergeableConst16Section =
-      Ctx->getNOSSection(".rodata.cst16", NOS_CHUNK_CONSTANT);
+      Ctx->getNOSSection("nos.constant.16", NOS_CHUNK_CONSTANT);
   MergeableConst32Section =
-      Ctx->getNOSSection(".rodata.cst32", NOS_CHUNK_CONSTANT);
-  StackMapSection = Ctx->getNOSSection(".llvm_stackmaps", NOS_CHUNK_CONSTANT);
-  FaultMapSection = Ctx->getNOSSection(".llvm_faultmaps", NOS_CHUNK_CONSTANT);
+      Ctx->getNOSSection("nos.constant.32", NOS_CHUNK_CONSTANT);
+  StackMapSection = Ctx->getNOSSection("nos.stackmaps", NOS_CHUNK_CONSTANT);
+  FaultMapSection = Ctx->getNOSSection("nos.faultmaps", NOS_CHUNK_CONSTANT);
 }
 
 MCObjectFileInfo::~MCObjectFileInfo() = default;
