@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -5845,6 +5846,11 @@ bool Sema::CheckCallingConvAttr(const ParsedAttr &Attrs, CallingConv &CC,
   bool IsTargetDefaultMSABI =
       Context.getTargetInfo().getTriple().isOSWindows() ||
       Context.getTargetInfo().getTriple().isUEFI();
+  // Nocturne の既定の呼び方は Nocturne の物で、sysv_abi は SysV の呼び方を名指す
+  // （そしてターゲットが断る）。
+  bool IsTargetDefaultSysVABI =
+      !IsTargetDefaultMSABI &&
+      !Context.getTargetInfo().getTriple().isOSNocturne();
   // TODO: diagnose uses of these conventions on the wrong target.
   switch (Attrs.getKind()) {
   case ParsedAttr::AT_CDecl:
@@ -5884,7 +5890,7 @@ bool Sema::CheckCallingConvAttr(const ParsedAttr &Attrs, CallingConv &CC,
     CC = IsTargetDefaultMSABI ? CC_C : CC_Win64;
     break;
   case ParsedAttr::AT_SysVABI:
-    CC = IsTargetDefaultMSABI ? CC_X86_64SysV : CC_C;
+    CC = IsTargetDefaultSysVABI ? CC_C : CC_X86_64SysV;
     break;
   case ParsedAttr::AT_Pcs: {
     StringRef StrRef;

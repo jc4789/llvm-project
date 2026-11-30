@@ -1106,6 +1106,9 @@ public:
     // long double は double と同じ表現。x87 の拡張精度は使わない。
     LongDoubleWidth = LongDoubleAlign = 64;
     LongDoubleFormat = &llvm::APFloat::IEEEdouble();
+    // max_align_t の整列は 16（128 bit のベクターの大きさ）。operator new の
+    // 既定の整列も同じ。
+    NewAlign = 128;
   }
 
   // va_list は、可変の部分の次の欄を指すポインター一つ。

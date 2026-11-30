@@ -3778,12 +3778,16 @@ void NocturneX86_64ABIInfo::widestFloat(QualType Ty, uint64_t &Bytes,
 /// 浮動小数だけの集まりを、メモリの中の並びのまま入れるベクターの型。大きさは
 /// 一番幅の広い浮動小数の倍数に切り上げ、LLVM がそれを入る幅のレジスター
 /// （16 byte 以下は xmm、32 byte 以下は ymm、それより大きければ zmm）に置く。
+/// 浮動小数を一つも含まない物（C++ の空のクラス）は、同じ大きさの byte の
+/// ベクター（要素が一つだと LLVM が要素の型にするので、二つ以上）にする。
 llvm::Type *NocturneX86_64ABIInfo::vectorAggregateType(QualType Ty,
                                                        uint64_t Bytes) const {
   uint64_t ElementBytes = 0;
   llvm::Type *Element = nullptr;
   widestFloat(Ty, ElementBytes, Element);
-  assert(Element && "浮動小数だけの集まりに浮動小数が無い");
+  if (!Element)
+    return llvm::FixedVectorType::get(llvm::Type::getInt8Ty(getVMContext()),
+                                      std::max<uint64_t>(Bytes, 2));
   uint64_t Count = llvm::divideCeil(Bytes, ElementBytes);
   if (Count == 1)
     return Element;
