@@ -1,4 +1,4 @@
-//===- NOS.cpp - Common Nocturne .NOS/.NOBJ helpers -----------------------===//
+//===- NOS.cpp - Nocturne .NOS files --------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -8,382 +8,134 @@
 //===----------------------------------------------------------------------===//
 
 #include "llvm/Object/NOS.h"
-#include "llvm/BinaryFormat/Magic.h"
 #include "llvm/Object/Error.h"
+#include <cstring>
 
 using namespace llvm;
 using namespace llvm::object;
 
-StringRef NOSObjectFileBase::getFileFormatName() const {
-  switch (getNOSMachine()) {
-  case NOS_MACHINE_X86_64:
-    return "NOS-x86-64";
-  default:
-    return "NOS-unknown";
+Expected<NOSFile> NOSFile::read(MemoryBufferRef Buffer) {
+  NOSFile Result;
+  const char *Start = Buffer.getBufferStart();
+  if (reinterpret_cast<uintptr_t>(Start) % 8 != 0) {
+    // 読み手は 8 byte に揃った記憶だけを読む（docs/nos.md の 9 章）。WritableMemoryBuffer は 16 に揃う。
+    std::unique_ptr<WritableMemoryBuffer> Aligned =
+        WritableMemoryBuffer::getNewUninitMemBuffer(Buffer.getBufferSize(),
+                                                    Buffer.getBufferIdentifier());
+    if (!Aligned)
+      return createStringError(object_error::parse_failed,
+                               "%s：揃った写しの記憶を確保できない",
+                               Buffer.getBufferIdentifier().str().c_str());
+    std::memcpy(Aligned->getBufferStart(), Start, Buffer.getBufferSize());
+    Start = Aligned->getBufferStart();
+    Result.Copy = std::move(Aligned);
   }
+  nos_fault Fault = nos_read(Start, Buffer.getBufferSize(), &Result.F);
+  if (Fault.status != NOS_OK)
+    return createStringError(object_error::parse_failed, "%s：%s",
+                             Buffer.getBufferIdentifier().str().c_str(),
+                             describeNOSFault(Fault).c_str());
+  return std::move(Result);
 }
 
-Triple::ArchType NOSObjectFileBase::getArch() const {
-  switch (getNOSMachine()) {
-  case NOS_MACHINE_X86_64:
-    return Triple::x86_64;
-  default:
-    return Triple::UnknownArch;
-  }
+NOSFile NOSFile::view(const void *Image) {
+  NOSFile Result;
+  nos_view(Image, &Result.F);
+  return Result;
 }
 
-static void addNOSX86_64Feature(SubtargetFeatures &Features, uint64_t Feature) {
-  switch (Feature) {
-  case NOS_X86_64_SSE4A:
-    Features.AddFeature("sse4a");
-    break;
-  case NOS_X86_64_XSAVEOPT:
-    Features.AddFeature("xsaveopt");
-    break;
-  case NOS_X86_64_XSAVEC:
-    Features.AddFeature("xsavec");
-    break;
-  case NOS_X86_64_PCLMULQDQ:
-    Features.AddFeature("pclmul");
-    break;
-  case NOS_X86_64_AES:
-    Features.AddFeature("aes");
-    break;
-  case NOS_X86_64_VAES:
-    Features.AddFeature("vaes");
-    break;
-  case NOS_X86_64_VPCLMULQDQ:
-    Features.AddFeature("vpclmulqdq");
-    break;
-  case NOS_X86_64_GFNI:
-    Features.AddFeature("gfni");
-    break;
-  case NOS_X86_64_SHA:
-    Features.AddFeature("sha");
-    break;
-  case NOS_X86_64_SHA512:
-    Features.AddFeature("sha512");
-    break;
-  case NOS_X86_64_SM3:
-    Features.AddFeature("sm3");
-    break;
-  case NOS_X86_64_SM4:
-    Features.AddFeature("sm4");
-    break;
-  case NOS_X86_64_ADX:
-    Features.AddFeature("adx");
-    break;
-  case NOS_X86_64_RDRAND:
-    Features.AddFeature("rdrnd");
-    break;
-  case NOS_X86_64_RDSEED:
-    Features.AddFeature("rdseed");
-    break;
-  case NOS_X86_64_PREFETCHW:
-    Features.AddFeature("prfchw");
-    break;
-  case NOS_X86_64_PKU:
-    Features.AddFeature("pku");
-    break;
-  case NOS_X86_64_CLWB:
-    Features.AddFeature("clwb");
-    break;
-  case NOS_X86_64_RDPID:
-    Features.AddFeature("rdpid");
-    break;
-  case NOS_X86_64_RDPRU:
-    Features.AddFeature("rdpru");
-    break;
-  case NOS_X86_64_MWAITX:
-    Features.AddFeature("mwaitx");
-    break;
-  case NOS_X86_64_CLZERO:
-    Features.AddFeature("clzero");
-    break;
-  case NOS_X86_64_CLDEMOTE:
-    Features.AddFeature("cldemote");
-    break;
-  case NOS_X86_64_WAITPKG:
-    Features.AddFeature("waitpkg");
-    break;
-  case NOS_X86_64_MOVDIRI:
-    Features.AddFeature("movdiri");
-    break;
-  case NOS_X86_64_MOVDIR64B:
-    Features.AddFeature("movdir64b");
-    break;
-  case NOS_X86_64_SERIALIZE:
-    Features.AddFeature("serialize");
-    break;
-  case NOS_X86_64_CMPCCXADD:
-    Features.AddFeature("cmpccxadd");
-    break;
-  case NOS_X86_64_RAO_INT:
-    Features.AddFeature("raoint");
-    break;
-  case NOS_X86_64_PREFETCHI:
-    Features.AddFeature("prefetchi");
-    break;
-  case NOS_X86_64_MOVRS:
-    Features.AddFeature("movrs");
-    break;
-  case NOS_X86_64_AVX512_VBMI:
-    Features.AddFeature("avx512vbmi");
-    break;
-  case NOS_X86_64_AVX512_VBMI2:
-    Features.AddFeature("avx512vbmi2");
-    break;
-  case NOS_X86_64_AVX512_IFMA:
-    Features.AddFeature("avx512ifma");
-    break;
-  case NOS_X86_64_AVX512_VNNI:
-    Features.AddFeature("avx512vnni");
-    break;
-  case NOS_X86_64_AVX512_BITALG:
-    Features.AddFeature("avx512bitalg");
-    break;
-  case NOS_X86_64_AVX512_VPOPCNTDQ:
-    Features.AddFeature("avx512vpopcntdq");
-    break;
-  case NOS_X86_64_AVX512_BF16:
-    Features.AddFeature("avx512bf16");
-    break;
-  case NOS_X86_64_AVX512_FP16:
-    Features.AddFeature("avx512fp16");
-    break;
-  case NOS_X86_64_AVX512_VP2INTERSECT:
-    Features.AddFeature("avx512vp2intersect");
-    break;
-  case NOS_X86_64_AVX_VNNI:
-    Features.AddFeature("avxvnni");
-    break;
-  case NOS_X86_64_AVX_IFMA:
-    Features.AddFeature("avxifma");
-    break;
-  case NOS_X86_64_AVX_VNNI_INT8:
-    Features.AddFeature("avxvnniint8");
-    break;
-  case NOS_X86_64_AVX_VNNI_INT16:
-    Features.AddFeature("avxvnniint16");
-    break;
-  case NOS_X86_64_AVX_NE_CONVERT:
-    Features.AddFeature("avxneconvert");
-    break;
-  case NOS_X86_64_AMX_TILE:
-    Features.AddFeature("amx-tile");
-    break;
-  case NOS_X86_64_AMX_INT8:
-    Features.AddFeature("amx-int8");
-    break;
-  case NOS_X86_64_AMX_BF16:
-    Features.AddFeature("amx-bf16");
-    break;
-  case NOS_X86_64_AMX_FP16:
-    Features.AddFeature("amx-fp16");
-    break;
-  case NOS_X86_64_AMX_COMPLEX:
-    Features.AddFeature("amx-complex");
-    break;
-  case NOS_X86_64_AMX_FP8:
-    Features.AddFeature("amx-fp8");
-    break;
-  case NOS_X86_64_AMX_MOVRS:
-    Features.AddFeature("amx-movrs");
-    break;
-  case NOS_X86_64_AMX_AVX512:
-    Features.AddFeature("amx-avx512");
-    break;
-  case NOS_X86_64_AVX10_1:
-    Features.AddFeature("avx10.1");
-    break;
-  case NOS_X86_64_AVX10_2:
-    Features.AddFeature("avx10.2");
-    break;
-  case NOS_X86_64_APX_F:
-    Features.AddFeature("egpr");
-    Features.AddFeature("push2pop2");
-    Features.AddFeature("ppx");
-    Features.AddFeature("ndd");
-    Features.AddFeature("ccmp");
-    Features.AddFeature("nf");
-    Features.AddFeature("cf");
-    Features.AddFeature("zu");
-    break;
-  case NOS_X86_64_APX_NCI_NDD_NF:
-    Features.AddFeature("ndd");
-    Features.AddFeature("nf");
-    break;
-  default:
-    // Unknown future feature numbers are ignored when disassembling.
-    break;
-  }
+bool NOSFile::isImage() const {
+  const nos_file_rule *Rule = nos_rule_file(kind());
+  return Rule && (Rule->flags & NOS_FILE_RULE_IMAGE);
 }
 
-Expected<SubtargetFeatures> NOSObjectFileBase::getFeatures() const {
-  SubtargetFeatures Features;
-  if (getNOSMachine() == NOS_MACHINE_X86_64) {
-    // Nocturne baseline: x86-64-v4 + FSGSBASE / INVPCID / XSAVES / SHSTK.
-    static constexpr const char *BaselineFeatures[] = {
-        "64bit",     "cx16",      "sahf",     "popcnt",   "sse4.2",
-        "avx",       "avx2",      "fma",      "f16c",     "bmi",
-        "bmi2",      "lzcnt",     "movbe",    "avx512f",  "avx512bw",
-        "avx512cd",  "avx512dq",  "avx512vl", "fsgsbase", "invpcid",
-        "xsave",     "xsaves",    "shstk",
-    };
-    for (const char *F : BaselineFeatures)
-      Features.AddFeature(F);
-    for (uint64_t F : getNOSFeatures())
-      addNOSX86_64Feature(Features, F);
-  }
-  return Features;
+std::vector<StringRef> NOSFile::names(uint64_t First, uint64_t Count) const {
+  std::vector<StringRef> Result;
+  Result.reserve(Count);
+  NOSSpan<nos_name> Names(F.names);
+  for (uint64_t I = First; I < First + Count; ++I)
+    Result.push_back(text(Names[I].name, Names[I].name_bytes));
+  return Result;
 }
 
-Expected<std::unique_ptr<ObjectFile>>
-llvm::object::createNOSObjectFile(MemoryBufferRef Source) {
-  switch (identify_magic(Source.getBuffer())) {
-  case file_magic::nos_object:
-    return NOSObjectFile::create(Source);
-  case file_magic::nos_image:
-    return NOSImageFile::create(Source);
-  default:
-    return errorCodeToError(object_error::invalid_file_type);
-  }
+ArrayRef<uint8_t> NOSFile::tableBytes(uint64_t Kind,
+                                      uint64_t Architecture) const {
+  nos_span S = nos_span_get(&F, Kind, Architecture);
+  return {S.at, S.count * S.stride};
 }
 
-Expected<std::unique_ptr<Binary>>
-llvm::object::createNOSBinary(MemoryBufferRef Source) {
-  return createNOSObjectFile(Source);
+NOSSpan<nos_relocation> NOSFile::chunkRelocations(const nos_chunk &C) const {
+  nos_span All = nos_span_get(&F, NOS_TABLE_RELOCATIONS, NOS_NO_INDEX);
+  nos_span S = {All.at + C.reloc_first * All.stride, C.reloc_count, All.stride};
+  return NOSSpan<nos_relocation>(S);
 }
 
-StringRef llvm::object::getNOSRelocationTypeName(uint64_t Kind) {
-  switch (Kind) {
-  case NOS_RELOC_ABSOLUTE64:
-    return "NOS_RELOC_ABSOLUTE64";
-  case NOS_RELOC_RELATIVE32:
-    return "NOS_RELOC_RELATIVE32";
-  case NOS_RELOC_IMAGE64:
-    return "NOS_RELOC_IMAGE64";
-  case NOS_RELOC_THREAD32:
-    return "NOS_RELOC_THREAD32";
-  case NOS_RELOC_THREAD64:
-    return "NOS_RELOC_THREAD64";
-  case NOS_RELOC_IMPORT_RELATIVE32:
-    return "NOS_RELOC_IMPORT_RELATIVE32";
-  case NOS_RELOC_THREAD_INDEX_RELATIVE32:
-    return "NOS_RELOC_THREAD_INDEX_RELATIVE32";
-  case NOS_RELOC_RELATIVE64:
-    return "NOS_RELOC_RELATIVE64";
-  case NOS_RELOC_THREAD_DIRECT32:
-    return "NOS_RELOC_THREAD_DIRECT32";
-  default:
-    return "NOS_RELOC_UNKNOWN";
-  }
+template <typename Rule>
+static std::string ruleName(const Rule *R, uint64_t Kind) {
+  return R ? std::string(R->name) : std::to_string(Kind);
 }
 
-StringRef llvm::object::getNOSKindName(uint64_t Kind) {
-  switch (Kind) {
-  case NOS_KIND_PROGRAM:
-    return "PROGRAM";
-  case NOS_KIND_LIBRARY:
-    return "LIBRARY";
-  case NOS_KIND_DRIVER:
-    return "DRIVER";
-  case NOS_KIND_KERNEL:
-    return "KERNEL";
-  case NOS_KIND_OBJECT:
-    return "OBJECT";
-  case NOS_KIND_DEBUG:
-    return "DEBUG";
-  default:
-    return "UNKNOWN";
-  }
+std::string llvm::object::getNOSKindName(uint64_t Kind) {
+  return ruleName(nos_rule_file(Kind), Kind);
+}
+std::string llvm::object::getNOSTableKindName(uint64_t Kind) {
+  return ruleName(nos_rule_table(Kind), Kind);
+}
+std::string llvm::object::getNOSRegionKindName(uint64_t Kind) {
+  return ruleName(nos_rule_region(Kind), Kind);
+}
+std::string llvm::object::getNOSChunkKindName(uint64_t Kind) {
+  return ruleName(nos_rule_chunk(Kind), Kind);
+}
+std::string llvm::object::getNOSRelocationKindName(uint64_t Kind) {
+  return ruleName(nos_rule_reloc(Kind), Kind);
 }
 
-StringRef llvm::object::getNOSChunkKindName(uint64_t Kind) {
-  switch (Kind) {
-  case NOS_CHUNK_CODE:
-    return "CODE";
-  case NOS_CHUNK_CONSTANT:
-    return "CONSTANT";
-  case NOS_CHUNK_DATA:
-    return "DATA";
-  case NOS_CHUNK_ZERO:
-    return "ZERO";
-  case NOS_CHUNK_THREAD_DATA:
-    return "THREAD_DATA";
-  case NOS_CHUNK_THREAD_ZERO:
-    return "THREAD_ZERO";
-  case NOS_CHUNK_CONSTRUCTORS:
-    return "CONSTRUCTORS";
-  case NOS_CHUNK_UNWIND:
-    return "UNWIND";
-  case NOS_CHUNK_ATTACHED:
-    return "ATTACHED";
-  default:
-    return "UNKNOWN";
-  }
+std::string llvm::object::describeNOSFault(const nos_fault &Fault) {
+  std::string Where =
+      Fault.table == 0 ? std::string("頭")
+                       : "表 " + getNOSTableKindName(Fault.table);
+  if (Fault.architecture != NOS_NO_INDEX)
+    Where += "（アーキテクチャー " + std::to_string(Fault.architecture) + "）";
+  if (Fault.entry != NOS_NO_INDEX)
+    Where += " の項 " + std::to_string(Fault.entry);
+  return Where + "：" + nos_status_text(Fault.status);
 }
 
-StringRef llvm::object::getNOSRegionKindName(uint64_t Kind) {
-  switch (Kind) {
-  case NOS_REGION_CODE:
-    return "CODE";
-  case NOS_REGION_CONSTANT:
-    return "CONSTANT";
-  case NOS_REGION_BOUND:
-    return "BOUND";
-  case NOS_REGION_DATA:
-    return "DATA";
-  case NOS_REGION_DATA_BOUND:
-    return "DATA_BOUND";
-  case NOS_REGION_ZERO:
-    return "ZERO";
-  default:
-    return "UNKNOWN";
-  }
+namespace {
+// アーキテクチャーの名前（docs/nos.md の 3.11。x86-64 は docs/nocturne-native-abi.md の §0）と LLVM のアーキテクチャー、
+// 巻き戻しの記録の保たれるレジスターの語の並び（docs/nos.md の 3.8。x86-64 は §0 の「巻き戻し」）。アーキテクチャーを足す
+// 時は、項を足す。
+constexpr StringLiteral X86_64Saved[] = {"rbx", "rbp", "r12",
+                                         "r13", "r14", "r15"};
+
+struct NOSArchitecture {
+  StringRef Name;
+  Triple::ArchType Type;
+  ArrayRef<StringLiteral> Saved;
+};
+constexpr NOSArchitecture NOSArchitectures[] = {
+    {"x86-64", Triple::x86_64, X86_64Saved},
+};
+} // namespace
+
+Triple::ArchType llvm::object::getNOSArchitectureType(StringRef Name) {
+  for (const NOSArchitecture &A : NOSArchitectures)
+    if (A.Name == Name)
+      return A.Type;
+  return Triple::UnknownArch;
 }
 
-StringRef llvm::object::getNOSTableKindName(uint64_t Kind) {
-  switch (Kind) {
-  case NOS_TABLE_STRINGS:
-    return "STRINGS";
-  case NOS_TABLE_SHAPES:
-    return "SHAPES";
-  case NOS_TABLE_ADDRESS_MAP:
-    return "ADDRESS_MAP";
-  case NOS_TABLE_ADDRESS_LIST:
-    return "ADDRESS_LIST";
-  case NOS_TABLE_LIBRARIES:
-    return "LIBRARIES";
-  case NOS_TABLE_IMPORTS:
-    return "IMPORTS";
-  case NOS_TABLE_EXPORTS:
-    return "EXPORTS";
-  case NOS_TABLE_EXPORT_INDEX:
-    return "EXPORT_INDEX";
-  case NOS_TABLE_FORWARDS:
-    return "FORWARDS";
-  case NOS_TABLE_THREAD:
-    return "THREAD";
-  case NOS_TABLE_CONSTRUCTORS:
-    return "CONSTRUCTORS";
-  case NOS_TABLE_UNWIND:
-    return "UNWIND";
-  case NOS_TABLE_UNWIND_DESCS:
-    return "UNWIND_DESCS";
-  case NOS_TABLE_ATTACHED:
-    return "ATTACHED";
-  case NOS_TABLE_DEBUG_ID:
-    return "DEBUG_ID";
-  case NOS_TABLE_PROVENANCE:
-    return "PROVENANCE";
-  case NOS_TABLE_DRIVER:
-    return "DRIVER";
-  case NOS_TABLE_DRIVER_RULES:
-    return "DRIVER_RULES";
-  case NOS_TABLE_KERNEL:
-    return "KERNEL";
-  default:
-    return "UNKNOWN";
-  }
+StringRef llvm::object::getNOSArchitectureName(Triple::ArchType Arch) {
+  for (const NOSArchitecture &A : NOSArchitectures)
+    if (A.Type == Arch)
+      return A.Name;
+  return {};
+}
+
+ArrayRef<StringLiteral> llvm::object::getNOSUnwindSavedNames(StringRef Name) {
+  for (const NOSArchitecture &A : NOSArchitectures)
+    if (A.Name == Name)
+      return A.Saved;
+  return {};
 }

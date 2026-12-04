@@ -24,9 +24,7 @@ namespace {
 
 bool hasInitializerSection(LinkGraph &G) {
   if (G.getTargetTriple().isOSBinFormatNOS())
-    return any_of(G.sections(), [](Section &Sec) {
-      return getNOSStructorSection(Sec.getName()).has_value();
-    });
+    return G.findSectionByName(NOSConstructorsSectionName) != nullptr;
 
   bool IsMachO = G.getTargetTriple().isOSBinFormatMachO();
   bool IsElf = G.getTargetTriple().isOSBinFormatELF();

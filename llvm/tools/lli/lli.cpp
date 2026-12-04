@@ -863,16 +863,6 @@ static std::function<void(MemoryBuffer &)> createObjDebugDumper() {
 }
 
 static Error loadDylibs() {
-#if defined(__nocturne__)
-  // JIT コードが呼ぶ中核ライブラリーと C++ ランタイムは C:\Nocturne\Libraries から明示的に開く。
-  for (const char *Lib :
-       {"C:\\Nocturne\\Libraries\\core.NLIB",
-        "C:\\Nocturne\\Libraries\\cxx.NLIB"}) {
-    std::string ErrMsg;
-    if (sys::DynamicLibrary::LoadLibraryPermanently(Lib, &ErrMsg))
-      return make_error<StringError>(ErrMsg, inconvertibleErrorCode());
-  }
-#endif
   for (const auto &Dylib : Dylibs) {
     std::string ErrMsg;
     if (sys::DynamicLibrary::LoadLibraryPermanently(Dylib.c_str(), &ErrMsg))

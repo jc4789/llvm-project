@@ -1389,7 +1389,7 @@ Session::Session(std::unique_ptr<ExecutorProcessControl> EPC, Error &Err)
                               "Debugger support not available: ");
     }
   } else if (TT.isOSBinFormatNOS()) {
-    // ORC のランタイムを使わない。INIT と FINI は NOSPlatform が走らせる。
+    // ORC のランタイムを使わない。構築子は NOSPlatform が走らせる。
     if (auto P = NOSPlatform::Create(*ObjLayer)) {
       NOS = P->get();
       ES.setPlatform(std::move(*P));
@@ -1397,13 +1397,6 @@ Session::Session(std::unique_ptr<ExecutorProcessControl> EPC, Error &Err)
       Err = P.takeError();
       return;
     }
-    if (!NoExec)
-      ObjLayer->addPlugin(ExitOnErr(EHFrameRegistrationPlugin::Create(ES)));
-    // JIT のコードの TLS は実行側のプロセスの中核のライブラリーが作るので、
-    // 実行側がこのプロセスの時だけ。
-    if (!OutOfProcessExecutor.getNumOccurrences() &&
-        !OutOfProcessExecutorConnect.getNumOccurrences())
-      ObjLayer->addPlugin(std::make_unique<NOSThreadLocalPlugin>());
   }
 
   if (auto MainJDOrErr = ES.createJITDylib("main"))
@@ -1476,11 +1469,11 @@ void Session::modifyPassConfig(LinkGraph &G, PassConfiguration &PassConfig) {
 
   if (!CheckFiles.empty() || ShowAddrs)
     PassConfig.PostFixupPasses.push_back([this](LinkGraph &G) {
-      // .NOS のグラフのスロットとスタブも、ELF と同じ JITLink の表
-      // （$__GOT と $__STUBS）にある。
-      if (ES.getTargetTriple().getObjectFormat() == Triple::ELF ||
-          ES.getTargetTriple().getObjectFormat() == Triple::NOS)
+      if (ES.getTargetTriple().getObjectFormat() == Triple::ELF)
         return registerELFGraphInfo(*this, G);
+
+      if (ES.getTargetTriple().getObjectFormat() == Triple::NOS)
+        return registerNOSGraphInfo(*this, G);
 
       if (ES.getTargetTriple().getObjectFormat() == Triple::MachO)
         return registerMachOGraphInfo(*this, G);
@@ -2942,17 +2935,12 @@ static Expected<int> runWithRuntime(Session &S, ExecutorAddr EntryPointAddr) {
 
 static Expected<int> runWithoutRuntime(Session &S,
                                        ExecutorAddr EntryPointAddr) {
+  // .NOS の JIT のコードの破棄子は走らせない（docs/nos.md の 3.7）。
   if (S.NOS)
     for (auto &[JD, Flags] : S.JDSearchOrder)
       if (Error Err = S.NOS->initialize(*JD))
         return std::move(Err);
-  Expected<int> Result =
-      S.ES.getExecutorProcessControl().runAsMain(EntryPointAddr, InputArgv);
-  if (S.NOS && Result)
-    for (auto &[JD, Flags] : reverse(S.JDSearchOrder))
-      if (Error Err = S.NOS->deinitialize(*JD))
-        return std::move(Err);
-  return Result;
+  return S.ES.getExecutorProcessControl().runAsMain(EntryPointAddr, InputArgv);
 }
 
 static Error symbolicateBacktraces() {

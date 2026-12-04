@@ -11,7 +11,6 @@
 
 #include "llvm/BinaryFormat/Dwarf.h"
 #include "llvm/Config/config.h"
-#include "llvm/ExecutionEngine/JITLink/NOS.h"
 #include "llvm/ExecutionEngine/Orc/TargetProcess/RegisterEHFrames.h"
 #include "llvm/Support/DynamicLibrary.h"
 
@@ -671,9 +670,6 @@ Section *getEHFrameSection(LinkGraph &G) {
     break;
   case Triple::ELF:
     EHFrameSectionName = ".eh_frame";
-    break;
-  case Triple::NOS:
-    EHFrameSectionName = NOSUnwindSectionName;
     break;
   default:
     return nullptr;

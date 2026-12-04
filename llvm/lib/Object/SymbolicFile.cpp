@@ -71,7 +71,6 @@ SymbolicFile::createSymbolicFile(MemoryBufferRef Object, file_magic Type,
   case file_magic::wasm_object:
   case file_magic::dxcontainer_object:
   case file_magic::nos_object:
-  case file_magic::nos_image:
     return ObjectFile::createObjectFile(Object, Type, InitContent);
   case file_magic::coff_import_library:
     return std::unique_ptr<SymbolicFile>(new COFFImportFile(Object));
@@ -129,7 +128,6 @@ bool SymbolicFile::isSymbolicFile(file_magic Type, const LLVMContext *Context) {
   case file_magic::coff_object:
   case file_magic::dxcontainer_object:
   case file_magic::nos_object:
-  case file_magic::nos_image:
     return true;
   default:
     return false;

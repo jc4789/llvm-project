@@ -15,6 +15,7 @@
 #include "llvm/Object/NOS.h"
 #include "llvm/Object/Wasm.h"
 #include "llvm/Object/XCOFFObjectFile.h"
+#include <limits>
 
 using namespace llvm;
 using namespace object;
@@ -33,7 +34,7 @@ static unsigned getSectionID(const ObjectFile &O, SectionRef Sec) {
     return M->getSectionID(Sec);
   if (isa<WasmObjectFile>(&O))
     return Sec.getIndex();
-  if (isa<XCOFFObjectFile>(&O))
+  if (isa<XCOFFObjectFile>(&O) || isa<NOSImageFile>(&O))
     return Sec.getIndex();
   return cast<COFFObjectFile>(O).getSectionID(Sec);
 }
@@ -45,6 +46,12 @@ static unsigned getSymbolSectionID(const ObjectFile &O, SymbolRef Sym) {
     return M->getSymbolSectionId(Sym);
   if (const auto *M = dyn_cast<XCOFFObjectFile>(&O))
     return M->getSymbolSectionID(Sym);
+  if (isa<NOSImageFile>(&O)) {
+    // インポートは置き場の領域を持たない
+    section_iterator Sec = cantFail(Sym.getSection());
+    return Sec == O.section_end() ? std::numeric_limits<unsigned>::max()
+                                  : Sec->getIndex();
+  }
   return cast<COFFObjectFile>(O).getSymbolSectionID(Sym);
 }
 
@@ -67,7 +74,8 @@ llvm::object::computeSymbolSizes(const ObjectFile &O) {
     return Ret;
   }
 
-  if (const auto *E = dyn_cast<NOSObjectFileBase>(&O)) {
+  // .NOBJ の名前は大きさを持つ。イメージの名前（エクスポートと道）は持たないので、下の一般の形で、次の名前までの距離にする
+  if (const auto *E = dyn_cast<NOSObjectFile>(&O)) {
     for (SymbolRef Sym : E->symbols())
       Ret.push_back({Sym, E->getSymbolSize(Sym.getRawDataRefImpl())});
     return Ret;

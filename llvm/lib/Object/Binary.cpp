@@ -106,8 +106,9 @@ Expected<std::unique_ptr<Binary>> object::createBinary(MemoryBufferRef Buffer,
   case file_magic::tapi_file:
     return TapiUniversal::create(Buffer);
   case file_magic::nos_object:
+    return NOSObjectFile::create(Buffer);
   case file_magic::nos_image:
-    return createNOSBinary(Buffer);
+    return NOSImage::create(Buffer);
   }
   llvm_unreachable("Unexpected Binary File Type");
 }

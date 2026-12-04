@@ -1353,6 +1353,13 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 include_directories( ${LLVM_INCLUDE_DIR} ${LLVM_MAIN_INCLUDE_DIR})
 
+# .NOS の定義と読み手（common/nos.h、common/nos_read.h）は Nocturne の木が持ち、フォークは写しを持たない。
+set(NOCTURNE_OS_DIR "" CACHE PATH "Nocturne の木の根")
+if(NOT EXISTS "${NOCTURNE_OS_DIR}/common/nos_read.h")
+  message(FATAL_ERROR "NOCTURNE_OS_DIR に Nocturne の木の根を渡す（common/nos_read.h が要る）")
+endif()
+include_directories(${NOCTURNE_OS_DIR})
+
 # when crosscompiling import the executable targets from a file
 if(LLVM_USE_HOST_TOOLS)
   include(CrossCompile)

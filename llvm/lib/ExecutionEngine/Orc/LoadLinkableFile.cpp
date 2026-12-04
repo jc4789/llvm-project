@@ -40,18 +40,18 @@ checkELFRelocatableObject(std::unique_ptr<MemoryBuffer> Obj, const Triple &TT) {
   return std::move(Obj);
 }
 
-/// .NOS のオブジェクトで、マシンが TT のアーキテクチャーか。
+/// .NOBJ で、アーキテクチャー（オブジェクトは一つだけ持つ：docs/nos.md の 5 章）が TT のアーキテクチャーか。
 static Expected<std::unique_ptr<MemoryBuffer>>
 checkNOSRelocatableObject(std::unique_ptr<MemoryBuffer> Obj, const Triple &TT) {
-  Expected<std::unique_ptr<object::NOSObjectFile>> NOSObj =
-      object::NOSObjectFile::create(Obj->getMemBufferRef());
-  if (!NOSObj)
-    return NOSObj.takeError();
+  Expected<object::NOSFile> File = object::NOSFile::read(Obj->getMemBufferRef());
+  if (!File)
+    return File.takeError();
+  StringRef Name = File->architectureName(0);
   if (TT.getArch() != Triple::UnknownArch &&
-      TT.getArch() != (*NOSObj)->getArch())
+      TT.getArch() != object::getNOSArchitectureType(Name))
     return make_error<StringError>(Obj->getBufferIdentifier() +
-                                       " のマシンが " + TT.getArchName() +
-                                       " でない",
+                                       " のアーキテクチャー " + Name +
+                                       " は " + TT.getArchName() + " でない",
                                    inconvertibleErrorCode());
   return std::move(Obj);
 }

@@ -761,7 +761,6 @@ Error LLJITBuilderState::prepareForConstruction() {
   }
 
   // If neither ES nor EPC has been set then create an EPC instance.
-  bool CreatedSelfEPC = !ES && !EPC;
   if (!ES && !EPC) {
     LLVM_DEBUG({
       dbgs() << "ExecutorProcessControl not specified, "
@@ -830,17 +829,10 @@ Error LLJITBuilderState::prepareForConstruction() {
       if (!JTMB->getCodeModel())
         JTMB->setCodeModel(CodeModel::Small);
       JTMB->setRelocationModel(Reloc::PIC_);
-      // .NOS：JIT のコードのスレッドごとの変数は、実行側のプロセスの中核の
-      // ライブラリーが作る（NOSThreadLocalPlugin）。実行側がこのプロセスの時だけ。
-      bool NOSThreadLocals = TT.isOSBinFormatNOS() && CreatedSelfEPC;
-      CreateObjectLinkingLayer = [NOSThreadLocals](
-                                     ExecutionSession &ES,
-                                     jitlink::JITLinkMemoryManager &MemMgr)
+      CreateObjectLinkingLayer =
+          [](ExecutionSession &ES, jitlink::JITLinkMemoryManager &MemMgr)
           -> Expected<std::unique_ptr<ObjectLayer>> {
-        auto Layer = std::make_unique<ObjectLinkingLayer>(ES, MemMgr);
-        if (NOSThreadLocals)
-          Layer->addPlugin(std::make_unique<NOSThreadLocalPlugin>());
-        return std::move(Layer);
+        return std::make_unique<ObjectLinkingLayer>(ES, MemMgr);
       };
     }
   }
@@ -1082,6 +1074,9 @@ LLJIT::LLJIT(LLJITBuilderState &S, Error &Err)
     if ((Err = S.PrePlatformSetup(*this)))
       return;
 
+  // .NOS の JIT のコードは、汎用の土台（__register_frame、atexit、__cxa_atexit、__dso_handle）を通らない。
+  if (!S.SetUpPlatform && TT.isOSBinFormatNOS())
+    S.SetUpPlatform = [](LLJIT &J) { return setUpNOSPlatform(J); };
   if (!S.SetUpPlatform)
     S.SetUpPlatform = setUpGenericLLVMIRPlatform;
 

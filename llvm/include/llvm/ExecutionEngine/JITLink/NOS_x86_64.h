@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// JITLink functions and edge kinds for Nocturne .NOBJ x86-64 objects.
+// .NOBJ の x86-64 のグラフの辺と、それを結ぶ関数。
 //
 //===----------------------------------------------------------------------===//
 
@@ -22,35 +22,17 @@ namespace llvm {
 namespace jitlink {
 namespace nos_x86_64 {
 
-/// .NOS-specific x86-64 edge kinds extending x86_64::EdgeKind_x86_64.
+/// x86_64::EdgeKind_x86_64 に足す、.NOS の辺。
 enum EdgeKind_NOS_x86_64 : Edge::Kind {
-  /// Image-base-relative 64-bit offset:
-  ///   Fixup <- Target - ImageBase + Addend : uint64
+  /// グラフの基 B（getNOSGraphBase）からの差（docs/nos.md の 5.4 の IMAGE64）：
+  ///   Fixup <- Target + Addend - B : uint64
   Image64 = x86_64::FirstPlatformRelocation,
-
-  /// 32-bit offset within the graph's TLS template block:
-  ///   Fixup <- (Target - TLSBase) + Addend : uint32
-  Thread32,
-
-  /// 64-bit offset within the graph's TLS template block:
-  ///   Fixup <- (Target - TLSBase) + Addend : uint64
-  Thread64,
-
-  /// Requests an 8-byte import word in $__NOS_BOUND for Target and transforms
-  /// the edge to x86_64::PCRel32 targeting that import word:
-  ///   Fixup <- ImportSlot - (Fixup + 4) + Addend : int32
-  RequestImportSlotAndTransformToPCRel32,
 };
 
-/// Returns the string name of an x86-64 or .NOS-specific x86-64 edge kind.
+/// x86-64 の辺と .NOS の辺の名前。
 LLVM_ABI const char *getEdgeKindName(Edge::Kind K);
 
 } // end namespace nos_x86_64
-
-/// Create a LinkGraph from a .NOBJ x86-64 relocatable object.
-LLVM_ABI Expected<std::unique_ptr<LinkGraph>>
-createLinkGraphFromNOSObject_x86_64(MemoryBufferRef ObjectBuffer,
-                                    std::shared_ptr<orc::SymbolStringPool> SSP);
 
 /// Link the given .NOS x86-64 LinkGraph.
 LLVM_ABI void link_NOS_x86_64(std::unique_ptr<LinkGraph> G,

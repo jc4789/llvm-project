@@ -172,6 +172,9 @@ ObjectFile::createObjectFile(MemoryBufferRef Object, file_magic Type,
   case file_magic::offload_bundle:
   case file_magic::offload_bundle_compressed:
   case file_magic::spirv_object:
+  // .NOS のイメージは全部のアーキテクチャーを持つ入れ物（NOSImage）で、ObjectFile はそこから引く一つのアーキテクチャーから
+  // 見た物（NOSImageFile）である
+  case file_magic::nos_image:
     return errorCodeToError(object_error::invalid_file_type);
   case file_magic::tapi_file:
     return errorCodeToError(object_error::invalid_file_type);
@@ -209,8 +212,7 @@ ObjectFile::createObjectFile(MemoryBufferRef Object, file_magic Type,
   case file_magic::goff_object:
     return createGOFFObjectFile(Object);
   case file_magic::nos_object:
-  case file_magic::nos_image:
-    return createNOSObjectFile(Object);
+    return NOSObjectFile::create(Object);
   }
   llvm_unreachable("Unexpected Object File Type");
 }
