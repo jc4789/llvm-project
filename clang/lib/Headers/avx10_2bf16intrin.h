@@ -527,71 +527,71 @@ _mm_maskz_min_pbh(__mmask8 __U, __m128bh __A, __m128bh __B) {
       (__mmask8)__U, (__v8bf)_mm_min_pbh(__A, __B), (__v8bf)_mm_setzero_pbh());
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS128 _mm_comieq_sbh(__m128bh __A,
-                                                           __m128bh __B) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS128 _mm_comieq_sbh(__m128bh __A,
+                                                               __m128bh __B) {
   return __builtin_ia32_vcomisbf16eq((__v8bf)__A, (__v8bf)__B);
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS128 _mm_comilt_sbh(__m128bh __A,
-                                                           __m128bh __B) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS128 _mm_comilt_sbh(__m128bh __A,
+                                                               __m128bh __B) {
   return __builtin_ia32_vcomisbf16lt((__v8bf)__A, (__v8bf)__B);
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS128 _mm_comile_sbh(__m128bh __A,
-                                                           __m128bh __B) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS128 _mm_comile_sbh(__m128bh __A,
+                                                               __m128bh __B) {
   return __builtin_ia32_vcomisbf16le((__v8bf)__A, (__v8bf)__B);
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS128 _mm_comigt_sbh(__m128bh __A,
-                                                           __m128bh __B) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS128 _mm_comigt_sbh(__m128bh __A,
+                                                               __m128bh __B) {
   return __builtin_ia32_vcomisbf16gt((__v8bf)__A, (__v8bf)__B);
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS128 _mm_comige_sbh(__m128bh __A,
-                                                           __m128bh __B) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS128 _mm_comige_sbh(__m128bh __A,
+                                                               __m128bh __B) {
   return __builtin_ia32_vcomisbf16ge((__v8bf)__A, (__v8bf)__B);
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS128 _mm_comineq_sbh(__m128bh __A,
-                                                            __m128bh __B) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS128 _mm_comineq_sbh(__m128bh __A,
+                                                                __m128bh __B) {
   return __builtin_ia32_vcomisbf16neq((__v8bf)__A, (__v8bf)__B);
 }
 
 #define _mm256_cmp_pbh_mask(__A, __B, __P)                                     \
-  ((__mmask16)__builtin_ia32_vcmpbf16256_mask((__v16bf)(__m256bh)(__A),        \
-                                              (__v16bf)(__m256bh)(__B),        \
-                                              (int)(__P), (__mmask16) - 1))
+  ((__mmask16)__builtin_ia32_vcmpbf16256_mask(                                 \
+      (__v16bf)(__m256bh)(__A), (__v16bf)(__m256bh)(__B), (__int32)(__P),      \
+      (__mmask16) - 1))
 
 #define _mm256_mask_cmp_pbh_mask(__U, __A, __B, __P)                           \
-  ((__mmask16)__builtin_ia32_vcmpbf16256_mask((__v16bf)(__m256bh)(__A),        \
-                                              (__v16bf)(__m256bh)(__B),        \
-                                              (int)(__P), (__mmask16)(__U)))
+  ((__mmask16)__builtin_ia32_vcmpbf16256_mask(                                 \
+      (__v16bf)(__m256bh)(__A), (__v16bf)(__m256bh)(__B), (__int32)(__P),      \
+      (__mmask16)(__U)))
 
 #define _mm_cmp_pbh_mask(__A, __B, __P)                                        \
   ((__mmask8)__builtin_ia32_vcmpbf16128_mask((__v8bf)(__m128bh)(__A),          \
                                              (__v8bf)(__m128bh)(__B),          \
-                                             (int)(__P), (__mmask8) - 1))
+                                             (__int32)(__P), (__mmask8) - 1))
 
 #define _mm_mask_cmp_pbh_mask(__U, __A, __B, __P)                              \
   ((__mmask8)__builtin_ia32_vcmpbf16128_mask((__v8bf)(__m128bh)(__A),          \
                                              (__v8bf)(__m128bh)(__B),          \
-                                             (int)(__P), (__mmask8)(__U)))
+                                             (__int32)(__P), (__mmask8)(__U)))
 
 #define _mm256_mask_fpclass_pbh_mask(__U, __A, imm)                            \
   ((__mmask16)__builtin_ia32_vfpclassbf16256_mask(                             \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__mmask16)(__U)))
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__mmask16)(__U)))
 
 #define _mm256_fpclass_pbh_mask(__A, imm)                                      \
   ((__mmask16)__builtin_ia32_vfpclassbf16256_mask(                             \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__mmask16) - 1))
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__mmask16) - 1))
 
 #define _mm_mask_fpclass_pbh_mask(__U, __A, imm)                               \
-  ((__mmask8)__builtin_ia32_vfpclassbf16128_mask((__v8bf)(__m128bh)(__A),      \
-                                                 (int)(imm), (__mmask8)(__U)))
+  ((__mmask8)__builtin_ia32_vfpclassbf16128_mask(                              \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__mmask8)(__U)))
 
 #define _mm_fpclass_pbh_mask(__A, imm)                                         \
-  ((__mmask8)__builtin_ia32_vfpclassbf16128_mask((__v8bf)(__m128bh)(__A),      \
-                                                 (int)(imm), (__mmask8) - 1))
+  ((__mmask8)__builtin_ia32_vfpclassbf16128_mask(                              \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__mmask8) - 1))
 
 static __inline__ __m256bh __DEFAULT_FN_ATTRS256
 _mm256_scalef_pbh(__m256bh __A, __m256bh __B) {
@@ -737,92 +737,92 @@ _mm_maskz_rsqrt_pbh(__mmask8 __U, __m128bh __A) {
 
 #define _mm256_reduce_pbh(__A, imm)                                            \
   ((__m256bh)__builtin_ia32_vreducebf16256_mask(                               \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__v16bf)_mm256_undefined_pbh(),   \
-      (__mmask16) - 1))
+      (__v16bf)(__m256bh)(__A), (__int32)(imm),                                \
+      (__v16bf)_mm256_undefined_pbh(), (__mmask16) - 1))
 
 #define _mm256_mask_reduce_pbh(__W, __U, __A, imm)                             \
   ((__m256bh)__builtin_ia32_vreducebf16256_mask(                               \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__v16bf)(__m256bh)(__W),          \
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__v16bf)(__m256bh)(__W),      \
       (__mmask16)(__U)))
 
 #define _mm256_maskz_reduce_pbh(__U, __A, imm)                                 \
   ((__m256bh)__builtin_ia32_vreducebf16256_mask(                               \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__v16bf)_mm256_setzero_pbh(),     \
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__v16bf)_mm256_setzero_pbh(), \
       (__mmask16)(__U)))
 
 #define _mm_reduce_pbh(__A, imm)                                               \
   ((__m128bh)__builtin_ia32_vreducebf16128_mask(                               \
-      (__v8bf)(__m128bh)(__A), (int)(imm), (__v8bf)_mm_undefined_pbh(),        \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__v8bf)_mm_undefined_pbh(),    \
       (__mmask8) - 1))
 
 #define _mm_mask_reduce_pbh(__W, __U, __A, imm)                                \
   ((__m128bh)__builtin_ia32_vreducebf16128_mask(                               \
-      (__v8bf)(__m128bh)(__A), (int)(imm), (__v8bf)(__m128bh)(__W),            \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__v8bf)(__m128bh)(__W),        \
       (__mmask8)(__U)))
 
 #define _mm_maskz_reduce_pbh(__U, __A, imm)                                    \
   ((__m128bh)__builtin_ia32_vreducebf16128_mask(                               \
-      (__v8bf)(__m128bh)(__A), (int)(imm), (__v8bf)_mm_setzero_pbh(),          \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__v8bf)_mm_setzero_pbh(),      \
       (__mmask8)(__U)))
 
 #define _mm256_roundscale_pbh(__A, imm)                                        \
   ((__m256bh)__builtin_ia32_vrndscalebf16_256_mask(                            \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__v16bf)_mm256_setzero_pbh(),     \
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__v16bf)_mm256_setzero_pbh(), \
       (__mmask16) - 1))
 
 #define _mm256_mask_roundscale_pbh(__W, __U, __A, imm)                         \
   ((__m256bh)__builtin_ia32_vrndscalebf16_256_mask(                            \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__v16bf)(__m256bh)(__W),          \
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__v16bf)(__m256bh)(__W),      \
       (__mmask16)(__U)))
 
 #define _mm256_maskz_roundscale_pbh(__U, __A, imm)                             \
   ((__m256bh)__builtin_ia32_vrndscalebf16_256_mask(                            \
-      (__v16bf)(__m256bh)(__A), (int)(imm), (__v16bf)_mm256_setzero_pbh(),     \
+      (__v16bf)(__m256bh)(__A), (__int32)(imm), (__v16bf)_mm256_setzero_pbh(), \
       (__mmask16)(__U)))
 
 #define _mm_roundscale_pbh(__A, imm)                                           \
   ((__m128bh)__builtin_ia32_vrndscalebf16_128_mask(                            \
-      (__v8bf)(__m128bh)(__A), (int)(imm), (__v8bf)_mm_setzero_pbh(),          \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__v8bf)_mm_setzero_pbh(),      \
       (__mmask8) - 1))
 
 #define _mm_mask_roundscale_pbh(__W, __U, __A, imm)                            \
   ((__m128bh)__builtin_ia32_vrndscalebf16_128_mask(                            \
-      (__v8bf)(__m128bh)(__A), (int)(imm), (__v8bf)(__m128bh)(__W),            \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__v8bf)(__m128bh)(__W),        \
       (__mmask8)(__U)))
 
 #define _mm_maskz_roundscale_pbh(__U, __A, imm)                                \
   ((__m128bh)__builtin_ia32_vrndscalebf16_128_mask(                            \
-      (__v8bf)(__m128bh)(__A), (int)(imm), (__v8bf)_mm_setzero_pbh(),          \
+      (__v8bf)(__m128bh)(__A), (__int32)(imm), (__v8bf)_mm_setzero_pbh(),      \
       (__mmask8)(__U)))
 
 #define _mm256_getmant_pbh(__A, __B, __C)                                      \
   ((__m256bh)__builtin_ia32_vgetmantbf16256_mask(                              \
-      (__v16bf)(__m256bh)(__A), (int)(((__C) << 2) | (__B)),                   \
+      (__v16bf)(__m256bh)(__A), (__int32)(((__C) << 2) | (__B)),               \
       (__v16bf)_mm256_undefined_pbh(), (__mmask16) - 1))
 
 #define _mm256_mask_getmant_pbh(__W, __U, __A, __B, __C)                       \
   ((__m256bh)__builtin_ia32_vgetmantbf16256_mask(                              \
-      (__v16bf)(__m256bh)(__A), (int)(((__C) << 2) | (__B)),                   \
+      (__v16bf)(__m256bh)(__A), (__int32)(((__C) << 2) | (__B)),               \
       (__v16bf)(__m256bh)(__W), (__mmask16)(__U)))
 
 #define _mm256_maskz_getmant_pbh(__U, __A, __B, __C)                           \
   ((__m256bh)__builtin_ia32_vgetmantbf16256_mask(                              \
-      (__v16bf)(__m256bh)(__A), (int)(((__C) << 2) | (__B)),                   \
+      (__v16bf)(__m256bh)(__A), (__int32)(((__C) << 2) | (__B)),               \
       (__v16bf)_mm256_setzero_pbh(), (__mmask16)(__U)))
 
 #define _mm_getmant_pbh(__A, __B, __C)                                         \
   ((__m128bh)__builtin_ia32_vgetmantbf16128_mask(                              \
-      (__v8bf)(__m128bh)(__A), (int)(((__C) << 2) | (__B)),                    \
+      (__v8bf)(__m128bh)(__A), (__int32)(((__C) << 2) | (__B)),                \
       (__v8bf)_mm_undefined_pbh(), (__mmask8) - 1))
 
 #define _mm_mask_getmant_pbh(__W, __U, __A, __B, __C)                          \
   ((__m128bh)__builtin_ia32_vgetmantbf16128_mask(                              \
-      (__v8bf)(__m128bh)(__A), (int)(((__C) << 2) | (__B)),                    \
+      (__v8bf)(__m128bh)(__A), (__int32)(((__C) << 2) | (__B)),                \
       (__v8bf)(__m128bh)(__W), (__mmask8)(__U)))
 
 #define _mm_maskz_getmant_pbh(__U, __A, __B, __C)                              \
   ((__m128bh)__builtin_ia32_vgetmantbf16128_mask(                              \
-      (__v8bf)(__m128bh)(__A), (int)(((__C) << 2) | (__B)),                    \
+      (__v8bf)(__m128bh)(__A), (__int32)(((__C) << 2) | (__B)),                \
       (__v8bf)_mm_setzero_pbh(), (__mmask8)(__U)))
 
 static __inline__ __m256bh __DEFAULT_FN_ATTRS256 _mm256_sqrt_pbh(__m256bh __A) {

@@ -11,7 +11,7 @@
 #define LLVM_MC_MCSECTIONNOS_H
 
 #include "llvm/ADT/StringRef.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/MC/MCSection.h"
 #include "llvm/Support/Compiler.h"
 #include <cstdint>

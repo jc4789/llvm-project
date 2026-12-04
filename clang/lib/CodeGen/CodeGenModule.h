@@ -1046,6 +1046,29 @@ public:
 
   void setGVPropertiesAux(llvm::GlobalValue *GV, const NamedDecl *D) const;
 
+  /// Nocturne の印（docs/nos.md の 5.3）：D の印を GV に付ける。宣言が定義に
+  /// なるたびに付け直す。
+  void setNocturneMarks(llvm::GlobalValue *GV, const NamedDecl *D) const;
+
+  /// 関数 F に呼び出しの形の印（docs/nos.md の 3.5）を付ける。D は関数の宣言で、
+  /// 実行時の関数では null。
+  void setNocturneShape(llvm::Function *F, const CGFunctionInfo &Info,
+                        const Decl *D);
+
+  /// C++ の実行時の関数（docs/nocturne-cxx-abi.md の 7 章）を持つライブラリー。
+  static constexpr llvm::StringLiteral NocturneCxxLibrary = "cxx";
+
+  /// ライブラリー Library が持つ実行時の関数 Name の宣言。形の印は C の型から
+  /// 作り、OS のライブラリーの上に立つ環境では Library からのインポートにする
+  /// （docs/nocturne-clang-cli.md の 2.2）。
+  llvm::FunctionCallee
+  CreateNocturneRuntimeFunction(QualType ReturnTy, ArrayRef<QualType> ArgTys,
+                                StringRef Name, StringRef Library,
+                                llvm::AttributeList ExtraAttrs = {});
+
+  /// 関数の任意の道を組んで道の表を書き、libcall のモジュールの旗を書く。
+  void emitNocturneModule();
+
   /// Set the TLS mode for the given LLVM GlobalValue for the thread-local
   /// variable declaration D.
   void setTLSMode(llvm::GlobalValue *GV, const VarDecl &D) const;
@@ -1757,8 +1780,23 @@ public:
   /// Generate a cross-DSO type identifier for MD.
   llvm::ConstantInt *CreateCrossDsoCfiTypeId(llvm::Metadata *MD);
 
-  /// Generate a KCFI type identifier for T.
-  llvm::ConstantInt *CreateKCFITypeId(QualType T, StringRef Salt);
+  /// 前向きの CFI（関数の頭の識別子と、間接の呼び出しの前の照合）を持つか
+  /// （llvm::hasForwardCFI）。
+  bool hasForwardCFI() const;
+
+  /// 関数の型 FnType の関数を間接に呼ぶ時に照らす、前向きの CFI の識別子。
+  /// ThisClass はメンバー関数へのポインターのクラスで、ほかは null。Context は
+  /// 呼ぶ関数（null は翻訳の単位）で、呼び方の形を決める。識別子を持たない
+  /// 呼び方（UEFI の ms_abi）なら null。
+  llvm::ConstantInt *CreateKCFITypeId(QualType FnType,
+                                      const CXXRecordDecl *ThisClass,
+                                      const FunctionDecl *Context);
+
+  /// 関数 GD を間接に呼ぶ時の識別子。Nocturne では、メンバー関数は this を最初の
+  /// 引数に持ち、仮想関数は、その vtable の項を最初に置いた関数の型を持つ。
+  /// Context は呼び方の形を決める関数。識別子を持たない関数なら null。
+  llvm::ConstantInt *CreateKCFITypeId(GlobalDecl GD,
+                                      const FunctionDecl *Context);
 
   /// Create a metadata identifier for the given function type.
   llvm::Metadata *CreateMetadataIdentifierForFnType(QualType T);
@@ -1788,11 +1826,18 @@ public:
   /// Create and attach callee_type metadata to the given call.
   void createCalleeTypeMetadataForIcall(const QualType &QT, llvm::CallBase *CB);
 
-  /// Set type metadata to the given function.
-  void setKCFIType(const FunctionDecl *FD, llvm::Function *F);
+  /// 関数 GD の定義か宣言 F に、前向きの CFI の識別子を付ける。
+  void setKCFIType(GlobalDecl GD, llvm::Function *F);
 
-  /// Emit KCFI type identifier constants and remove unused identifiers.
+  /// F に識別子 Id を付ける（Id が null なら何もしない）。
+  void setKCFIType(llvm::Function *F, llvm::ConstantInt *Id);
+
+  /// 番地を取られない局所の関数の識別子を外す。
   void finalizeKCFITypes();
+
+  /// 構築子と破棄子の表の項 Entry を、表から引数も結果も無い関数として呼べる
+  /// 物にする（識別子を付けるか、型の違う関数を包む）。
+  llvm::Constant *getNullaryTableEntry(llvm::Constant *Entry);
 
   /// Whether this function's return type has no side effects, and thus may
   /// be trivially discarded if it is unused.
@@ -1998,6 +2043,12 @@ private:
 
   /// Process #pragma comment(copyright, ...).
   void ProcessPragmaCommentCopyright(StringRef Comment, bool isFromASTFile);
+
+  /// 関数の型 FnType の前に、隠れた引数 Leading（this と、構築子と解体子の
+  /// 隠れた引数）を置いた型の識別子。
+  llvm::ConstantInt *createForwardCFITypeId(QualType FnType,
+                                            ArrayRef<CanQualType> Leading,
+                                            const FunctionDecl *Context);
 
   bool shouldDropDLLAttribute(const Decl *D, const llvm::GlobalValue *GV) const;
 

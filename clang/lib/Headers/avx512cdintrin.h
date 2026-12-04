@@ -104,7 +104,7 @@ _mm512_broadcastmb_epi64(__mmask8 __A) {
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS
 _mm512_broadcastmw_epi32(__mmask16 __A) {
-  return (__m512i)_mm512_set1_epi32((int)__A);
+  return (__m512i)_mm512_set1_epi32((__int32)__A);
 }
 
 #undef __DEFAULT_FN_ATTRS

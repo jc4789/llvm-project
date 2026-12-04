@@ -293,22 +293,22 @@ _mm512_maskz_min_pbh(__mmask32 __U, __m512bh __A, __m512bh __B) {
 }
 
 #define _mm512_cmp_pbh_mask(__A, __B, __P)                                     \
-  ((__mmask32)__builtin_ia32_vcmpbf16512_mask((__v32bf)(__m512bh)(__A),        \
-                                              (__v32bf)(__m512bh)(__B),        \
-                                              (int)(__P), (__mmask32) - 1))
+  ((__mmask32)__builtin_ia32_vcmpbf16512_mask(                                 \
+      (__v32bf)(__m512bh)(__A), (__v32bf)(__m512bh)(__B), (__int32)(__P),      \
+      (__mmask32) - 1))
 
 #define _mm512_mask_cmp_pbh_mask(__U, __A, __B, __P)                           \
-  ((__mmask32)__builtin_ia32_vcmpbf16512_mask((__v32bf)(__m512bh)(__A),        \
-                                              (__v32bf)(__m512bh)(__B),        \
-                                              (int)(__P), (__mmask32)(__U)))
+  ((__mmask32)__builtin_ia32_vcmpbf16512_mask(                                 \
+      (__v32bf)(__m512bh)(__A), (__v32bf)(__m512bh)(__B), (__int32)(__P),      \
+      (__mmask32)(__U)))
 
 #define _mm512_mask_fpclass_pbh_mask(__U, __A, imm)                            \
   ((__mmask32)__builtin_ia32_vfpclassbf16512_mask(                             \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__mmask32)(__U)))
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__mmask32)(__U)))
 
 #define _mm512_fpclass_pbh_mask(__A, imm)                                      \
   ((__mmask32)__builtin_ia32_vfpclassbf16512_mask(                             \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__mmask32) - 1))
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__mmask32) - 1))
 
 static __inline__ __m512bh __DEFAULT_FN_ATTRS512
 _mm512_scalef_pbh(__m512bh __A, __m512bh __B) {
@@ -385,47 +385,47 @@ _mm512_maskz_rsqrt_pbh(__mmask32 __U, __m512bh __A) {
 
 #define _mm512_reduce_pbh(__A, imm)                                            \
   ((__m512bh)__builtin_ia32_vreducebf16512_mask(                               \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__v32bf)_mm512_undefined_pbh(),   \
-      (__mmask32) - 1))
+      (__v32bf)(__m512bh)(__A), (__int32)(imm),                                \
+      (__v32bf)_mm512_undefined_pbh(), (__mmask32) - 1))
 
 #define _mm512_mask_reduce_pbh(__W, __U, __A, imm)                             \
   ((__m512bh)__builtin_ia32_vreducebf16512_mask(                               \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__v32bf)(__m512bh)(__W),          \
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__v32bf)(__m512bh)(__W),      \
       (__mmask32)(__U)))
 
 #define _mm512_maskz_reduce_pbh(__U, __A, imm)                                 \
   ((__m512bh)__builtin_ia32_vreducebf16512_mask(                               \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__v32bf)_mm512_setzero_pbh(),     \
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__v32bf)_mm512_setzero_pbh(), \
       (__mmask32)(__U)))
 
 #define _mm512_roundscale_pbh(__A, imm)                                        \
   ((__m512bh)__builtin_ia32_vrndscalebf16_mask(                                \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__v32bf)_mm512_setzero_pbh(),     \
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__v32bf)_mm512_setzero_pbh(), \
       (__mmask32) - 1))
 
 #define _mm512_mask_roundscale_pbh(__W, __U, __A, imm)                         \
   ((__m512bh)__builtin_ia32_vrndscalebf16_mask(                                \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__v32bf)(__m512bh)(__W),          \
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__v32bf)(__m512bh)(__W),      \
       (__mmask32)(__U)))
 
 #define _mm512_maskz_roundscale_pbh(__U, __A, imm)                             \
   ((__m512bh)__builtin_ia32_vrndscalebf16_mask(                                \
-      (__v32bf)(__m512bh)(__A), (int)(imm), (__v32bf)_mm512_setzero_pbh(),     \
+      (__v32bf)(__m512bh)(__A), (__int32)(imm), (__v32bf)_mm512_setzero_pbh(), \
       (__mmask32)(__U)))
 
 #define _mm512_getmant_pbh(__A, __B, __C)                                      \
   ((__m512bh)__builtin_ia32_vgetmantbf16512_mask(                              \
-      (__v32bf)(__m512bh)(__A), (int)(((__C) << 2) | (__B)),                   \
+      (__v32bf)(__m512bh)(__A), (__int32)(((__C) << 2) | (__B)),               \
       (__v32bf)_mm512_undefined_pbh(), (__mmask32) - 1))
 
 #define _mm512_mask_getmant_pbh(__W, __U, __A, __B, __C)                       \
   ((__m512bh)__builtin_ia32_vgetmantbf16512_mask(                              \
-      (__v32bf)(__m512bh)(__A), (int)(((__C) << 2) | (__B)),                   \
+      (__v32bf)(__m512bh)(__A), (__int32)(((__C) << 2) | (__B)),               \
       (__v32bf)(__m512bh)(__W), (__mmask32)(__U)))
 
 #define _mm512_maskz_getmant_pbh(__U, __A, __B, __C)                           \
   ((__m512bh)__builtin_ia32_vgetmantbf16512_mask(                              \
-      (__v32bf)(__m512bh)(__A), (int)(((__C) << 2) | (__B)),                   \
+      (__v32bf)(__m512bh)(__A), (__int32)(((__C) << 2) | (__B)),               \
       (__v32bf)_mm512_setzero_pbh(), (__mmask32)(__U)))
 
 static __inline__ __m512bh __DEFAULT_FN_ATTRS512 _mm512_sqrt_pbh(__m512bh __A) {

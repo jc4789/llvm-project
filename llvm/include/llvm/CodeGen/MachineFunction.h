@@ -38,6 +38,7 @@
 #include <cassert>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -406,6 +407,10 @@ class LLVM_ABI MachineFunction {
 
   /// CodeView label annotations.
   std::vector<std::pair<MCSymbol *, MDNode *>> CodeViewAnnotations;
+
+  /// コンパイラーが作る、外の名前（libcall）への呼び出し：名前と、その呼び出しの
+  /// 形の印の bytes（.NOS の docs/nos.md の 3.5。IR の型から作れなければ空）。
+  std::vector<std::pair<StringRef, std::string>> ExternalCalls;
 
   bool CallsEHReturn = false;
   bool CallsUnwindInit = false;
@@ -1230,7 +1235,7 @@ public:
   MachineInstr::ExtraInfo *createMIExtraInfo(
       ArrayRef<MachineMemOperand *> MMOs, MCSymbol *PreInstrSymbol = nullptr,
       MCSymbol *PostInstrSymbol = nullptr, MDNode *HeapAllocMarker = nullptr,
-      MDNode *PCSections = nullptr, uint32_t CFIType = 0,
+      MDNode *PCSections = nullptr, uint64_t CFIType = 0,
       MDNode *MMRAs = nullptr, Value *DS = nullptr);
 
   /// Allocate a string and populate it with the given external symbol name.
@@ -1419,6 +1424,15 @@ public:
 
   ArrayRef<std::pair<MCSymbol *, MDNode *>> getCodeViewAnnotations() const {
     return CodeViewAnnotations;
+  }
+
+  /// 外の名前 Symbol（呼び出しの間ずっと有る文字列）への呼び出しを記録する。
+  void addExternalCall(StringRef Symbol, std::string Shape) {
+    ExternalCalls.emplace_back(Symbol, std::move(Shape));
+  }
+
+  ArrayRef<std::pair<StringRef, std::string>> getExternalCalls() const {
+    return ExternalCalls;
   }
 
   /// Return a reference to the C++ typeinfo for the current function.

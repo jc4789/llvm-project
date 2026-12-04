@@ -25,8 +25,8 @@ static __inline__ short __DEFAULT_FN_ATTRS _movrs_i16(const void *__A) {
   return (short)__builtin_ia32_movrshi((const void *)__A);
 }
 
-static __inline__ int __DEFAULT_FN_ATTRS _movrs_i32(const void *__A) {
-  return (int)__builtin_ia32_movrssi((const void *)__A);
+static __inline__ __int32 __DEFAULT_FN_ATTRS _movrs_i32(const void *__A) {
+  return (__int32)__builtin_ia32_movrssi((const void *)__A);
 }
 
 static __inline__ long long __DEFAULT_FN_ATTRS _movrs_i64(const void *__A) {

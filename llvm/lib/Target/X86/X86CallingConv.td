@@ -471,8 +471,8 @@ def RetCC_X86_32 : CallingConv<[
 
 // Nocturne の結果の返し方（docs/nocturne-native-abi.md の §0「関数の呼び方」）。
 // 整数とポインターは rax・rdx・rdi・rsi、float・double・ベクターは zmm0 の下位。
-// 入らない結果（ベクターのレジスターを二つ要る物、x87 と 128 bit の浮動小数）は
-// CanLowerReturn が断り、呼ぶ側の置き場のアドレスを隠れた最初の引数で渡す。
+// 入らない結果（ベクターのレジスターを二つ要る物）は CanLowerReturn が断り、
+// 呼ぶ側の置き場のアドレスを隠れた最初の引数で渡す。
 def RetCC_X86_64_Nocturne : CallingConv<[
   // 32 bit より狭い結果（bool を含む）は、型の符号に従って 32 bit に拡張する。
   CCIfType<[v1i1, i1, i8, i16], CCPromoteToType<i32>>,
@@ -501,6 +501,12 @@ def RetCC_X86_64_Nocturne : CallingConv<[
 
 // This is the root return-value convention for the X86-64 backend.
 def RetCC_X86_64 : CallingConv<[
+  // Nocturne の対象の呼び方は、§0 の呼び方と、UEFI のファームウェアを呼ぶ Win64
+  // だけである（ほかの呼び方は X86Subtarget::checkNocturneCallingConv が断る）。
+  CCIfSubtarget<"isTargetNocturne()",
+                CCIfCC<"CallingConv::Win64", CCDelegateTo<RetCC_X86_Win64_C>>>,
+  CCIfSubtarget<"isTargetNocturne()", CCDelegateTo<RetCC_X86_64_Nocturne>>,
+
   // HiPE uses RetCC_X86_64_HiPE
   CCIfCC<"CallingConv::HiPE", CCDelegateTo<RetCC_X86_64_HiPE>>,
 
@@ -525,9 +531,6 @@ def RetCC_X86_64 : CallingConv<[
           CCIfSubtarget<"isTargetWin64()",
                         CCDelegateTo<RetCC_X86_Win64_RegCall>>>,
   CCIfCC<"CallingConv::X86_RegCall", CCDelegateTo<RetCC_X86_SysV64_RegCall>>,
-
-  // Nocturne は呼び方を明示しない関数を Nocturne の呼び方にする。
-  CCIfSubtarget<"isTargetNocturne()", CCDelegateTo<RetCC_X86_64_Nocturne>>,
 
   // Mingw64 and native Win64 use Win64 CC
   CCIfSubtarget<"isTargetWin64()", CCDelegateTo<RetCC_X86_Win64_C>>,
@@ -682,9 +685,6 @@ def CC_X86_64_Nocturne : CallingConv<[
   // 値で渡す構造体（byval）は、呼ぶ側がコピーを作り、そのアドレスを渡す。
   CCIfByVal<CCPassIndirect<i64>>,
 
-  // x87 の拡張精度は、レジスターに置かずにアドレスを渡す。
-  CCIfType<[f80], CCPassIndirect<i64>>,
-
   CCIfType<[f16, f32, f64, f128, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16,
             v4f32, v2f64],
            CCIfSubtarget<"hasSSE1()",
@@ -713,8 +713,8 @@ def CC_X86_64_Nocturne : CallingConv<[
             v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
            CCPassIndirect<i64>>,
 
-  // 入れ子の関数の静的なリンク（nest）。§0 に定めが無く、r10 に置く。
-  CCIfNest<CCAssignToReg<[R10]>>,
+  // §0 は、入れ子の関数の静的なリンク（nest）の置き場を持たない。
+  CCIfNest<CCCustom<"CC_X86_64_Nocturne_Nest">>,
 
   CCIfPtr<CCCustom<"CC_X86_64_Pointer">>,
 
@@ -1206,6 +1206,12 @@ def CC_X86_32 : CallingConv<[
 
 // This is the root argument convention for the X86-64 backend.
 def CC_X86_64 : CallingConv<[
+  // Nocturne の対象の呼び方は、§0 の呼び方と、UEFI のファームウェアを呼ぶ Win64
+  // だけである（ほかの呼び方は X86Subtarget::checkNocturneCallingConv が断る）。
+  CCIfSubtarget<"isTargetNocturne()",
+                CCIfCC<"CallingConv::Win64", CCDelegateTo<CC_X86_Win64_C>>>,
+  CCIfSubtarget<"isTargetNocturne()", CCDelegateTo<CC_X86_64_Nocturne>>,
+
   CCIfCC<"CallingConv::GHC", CCDelegateTo<CC_X86_64_GHC>>,
   CCIfCC<"CallingConv::HiPE", CCDelegateTo<CC_X86_64_HiPE>>,
   CCIfCC<"CallingConv::AnyReg", CCDelegateTo<CC_X86_64_AnyReg>>,
@@ -1219,9 +1225,6 @@ def CC_X86_64 : CallingConv<[
   CCIfCC<"CallingConv::X86_RegCall", CCDelegateTo<CC_X86_SysV64_RegCall>>,
   CCIfCC<"CallingConv::PreserveNone", CCDelegateTo<CC_X86_64_Preserve_None>>,
   CCIfCC<"CallingConv::X86_INTR", CCCustom<"CC_X86_Intr">>,
-
-  // Nocturne は呼び方を明示しない関数を Nocturne の呼び方にする。
-  CCIfSubtarget<"isTargetNocturne()", CCDelegateTo<CC_X86_64_Nocturne>>,
 
   // Mingw64 and native Win64 use Win64 CC
   CCIfSubtarget<"isTargetWin64()", CCDelegateTo<CC_X86_Win64_C>>,

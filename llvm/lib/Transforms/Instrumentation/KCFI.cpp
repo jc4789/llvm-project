@@ -23,9 +23,9 @@
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/MDBuilder.h"
 #include "llvm/IR/Module.h"
-#include "llvm/Support/xxhash.h"
 #include "llvm/Target/TargetMachine.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 
 using namespace llvm;
 
@@ -47,7 +47,7 @@ public:
 
 PreservedAnalyses KCFIPass::run(Function &F, FunctionAnalysisManager &AM) {
   Module &M = *F.getParent();
-  if (!M.getModuleFlag("kcfi"))
+  if (!hasForwardCFI(M))
     return PreservedAnalyses::all();
 
   // Find call instructions with KCFI operand bundles.
@@ -71,12 +71,13 @@ PreservedAnalyses KCFIPass::run(Function &F, FunctionAnalysisManager &AM) {
                            "compatible with -fsanitize=kcfi on this target"));
 
   IntegerType *Int32Ty = Type::getInt32Ty(Ctx);
+  IntegerType *Int64Ty = Type::getInt64Ty(Ctx);
   MDNode *VeryUnlikelyWeights = MDBuilder(Ctx).createUnlikelyBranchWeights();
   Triple T(M.getTargetTriple());
 
   for (CallInst *CI : KCFICalls) {
-    // Get the expected hash value.
-    const uint32_t ExpectedHash =
+    // 期待する識別子（64 bit）。
+    const uint64_t ExpectedHash =
         cast<ConstantInt>(CI->getOperandBundle(LLVMContext::OB_kcfi)->Inputs[0])
             ->getZExtValue();
 
@@ -104,13 +105,14 @@ PreservedAnalyses KCFIPass::run(Function &F, FunctionAnalysisManager &AM) {
                             ConstantInt::getSigned(Int32Ty, -2)),
           FuncPtr->getType());
     }
-    Value *HashPtr = Builder.CreateConstInBoundsGEP1_32(Int32Ty, FuncPtr, -1);
-    Value *Test = Builder.CreateICmpNE(Builder.CreateLoad(Int32Ty, HashPtr),
-                                       ConstantInt::get(Int32Ty, ExpectedHash));
+    // 識別子は入口の直前の 8 byte にある。違えば止める（続けない）。
+    Value *HashPtr = Builder.CreateConstInBoundsGEP1_32(Int64Ty, FuncPtr, -1);
+    Value *Test = Builder.CreateICmpNE(Builder.CreateLoad(Int64Ty, HashPtr),
+                                       ConstantInt::get(Int64Ty, ExpectedHash));
     Instruction *ThenTerm =
-        SplitBlockAndInsertIfThen(Test, Call, false, VeryUnlikelyWeights);
+        SplitBlockAndInsertIfThen(Test, Call, true, VeryUnlikelyWeights);
     Builder.SetInsertPoint(ThenTerm);
-    Builder.CreateIntrinsic(Intrinsic::debugtrap, {});
+    Builder.CreateIntrinsic(Intrinsic::trap, {});
     ++NumKCFIChecks;
   }
 

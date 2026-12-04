@@ -89,9 +89,10 @@
 /// PF := 0
 /// CF := 0
 /// \endcode
-static __inline__ void __DEFAULT_FN_ATTRS
-_mm_loadiwkey (unsigned int __ctl, __m128i __intkey,
-               __m128i __enkey_lo, __m128i __enkey_hi) {
+static __inline__ void __DEFAULT_FN_ATTRS _mm_loadiwkey(unsigned __int32 __ctl,
+                                                        __m128i __intkey,
+                                                        __m128i __enkey_lo,
+                                                        __m128i __enkey_hi) {
   __builtin_ia32_loadiwkey (__intkey, __enkey_lo, __enkey_hi, __ctl);
 }
 
@@ -124,8 +125,8 @@ _mm_loadiwkey (unsigned int __ctl, __m128i __intkey,
 /// PF := 0
 /// CF := 0
 /// \endcode
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-_mm_encodekey128_u32(unsigned int __htype, __m128i __key, void *__h) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+_mm_encodekey128_u32(unsigned __int32 __htype, __m128i __key, void *__h) {
   return __builtin_ia32_encodekey128_u32(__htype, (__v2di)__key, __h);
 }
 
@@ -161,9 +162,8 @@ _mm_encodekey128_u32(unsigned int __htype, __m128i __key, void *__h) {
 /// PF := 0
 /// CF := 0
 /// \endcode
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-_mm_encodekey256_u32(unsigned int __htype, __m128i __key_lo, __m128i __key_hi,
-                     void *__h) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS _mm_encodekey256_u32(
+    unsigned __int32 __htype, __m128i __key_lo, __m128i __key_hi, void *__h) {
   return __builtin_ia32_encodekey256_u32(__htype, (__v2di)__key_lo,
                                          (__v2di)__key_hi, __h);
 }

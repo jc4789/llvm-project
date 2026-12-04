@@ -12,6 +12,7 @@ add_llvm_component_library(LLVMX86Desc
   X86MCLFIRewriter.cpp
   X86MachObjectWriter.cpp
   X86MnemonicTables.cpp
+  X86NOSFeatures.cpp
   X86NOSObjectWriter.cpp
   X86ELFObjectWriter.cpp
   X86WinCOFFObjectWriter.cpp

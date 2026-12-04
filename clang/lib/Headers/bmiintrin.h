@@ -68,8 +68,8 @@ __tzcnt_u16(unsigned short __X) {
 /// \returns An unsigned 32-bit integer containing the number of trailing zero
 ///    bits in the operand.
 /// \see { _mm_tzcnt_32 _tzcnt_u32 }
-static __inline__ unsigned int __RELAXED_FN_ATTRS
-__tzcnt_u32(unsigned int __X) {
+static __inline__ unsigned __int32 __RELAXED_FN_ATTRS
+__tzcnt_u32(unsigned __int32 __X) {
   return __builtin_ia32_tzcnt_u32(__X);
 }
 
@@ -84,9 +84,9 @@ __tzcnt_u32(unsigned int __X) {
 /// \returns A 32-bit integer containing the number of trailing zero bits in
 ///    the operand.
 /// \see { __tzcnt_u32 _tzcnt_u32 }
-static __inline__ int __RELAXED_FN_ATTRS
-_mm_tzcnt_32(unsigned int __X) {
-  return (int)__builtin_ia32_tzcnt_u32(__X);
+static __inline__ __int32 __RELAXED_FN_ATTRS
+_mm_tzcnt_32(unsigned __int32 __X) {
+  return (__int32)__builtin_ia32_tzcnt_u32(__X);
 }
 
 /// Counts the number of trailing zero bits in the operand.
@@ -94,7 +94,7 @@ _mm_tzcnt_32(unsigned int __X) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _tzcnt_u32(unsigned int __X);
+/// unsigned __int32 _tzcnt_u32(unsigned __int32 __X);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c TZCNT instruction.
@@ -184,8 +184,8 @@ _mm_tzcnt_64(unsigned long long __X) {
 /// \returns An unsigned integer containing the bitwise AND of the second
 ///    operand with the one's complement of the first operand.
 /// \see _andn_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-__andn_u32(unsigned int __X, unsigned int __Y) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+__andn_u32(unsigned __int32 __X, unsigned __int32 __Y) {
   return ~__X & __Y;
 }
 
@@ -195,7 +195,7 @@ __andn_u32(unsigned int __X, unsigned int __Y) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _andn_u32(unsigned int __X, unsigned int __Y);
+/// unsigned __int32 _andn_u32(unsigned __int32 __X, unsigned __int32 __Y);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ANDN instruction.
@@ -226,8 +226,8 @@ __andn_u32(unsigned int __X, unsigned int __Y) {
 /// \returns An unsigned integer whose least significant bits contain the
 ///    extracted bits.
 /// \see _bextr_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-__bextr_u32(unsigned int __X, unsigned int __Y) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+__bextr_u32(unsigned __int32 __X, unsigned __int32 __Y) {
   return __builtin_ia32_bextr_u32(__X, __Y);
 }
 
@@ -250,8 +250,8 @@ __bextr_u32(unsigned int __X, unsigned int __Y) {
 /// \returns An unsigned integer whose least significant bits contain the
 ///    extracted bits.
 /// \see __bextr_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-_bextr_u32(unsigned int __X, unsigned int __Y, unsigned int __Z) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+_bextr_u32(unsigned __int32 __X, unsigned __int32 __Y, unsigned __int32 __Z) {
   return __builtin_ia32_bextr_u32(__X, ((__Y & 0xff) | ((__Z & 0xff) << 8)));
 }
 
@@ -272,8 +272,8 @@ _bextr_u32(unsigned int __X, unsigned int __Y, unsigned int __Z) {
 /// \returns An unsigned integer whose least significant bits contain the
 ///    extracted bits.
 /// \see __bextr_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-_bextr2_u32(unsigned int __X, unsigned int __Y) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+_bextr2_u32(unsigned __int32 __X, unsigned __int32 __Y) {
   return __builtin_ia32_bextr_u32(__X, __Y);
 }
 
@@ -289,8 +289,8 @@ _bextr2_u32(unsigned int __X, unsigned int __Y) {
 /// \returns An unsigned integer containing the result of clearing the bits from
 ///    the source operand.
 /// \see _blsi_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-__blsi_u32(unsigned int __X) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+__blsi_u32(unsigned __int32 __X) {
   return __X & -__X;
 }
 
@@ -300,7 +300,7 @@ __blsi_u32(unsigned int __X) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _blsi_u32(unsigned int __X);
+/// unsigned __int32 _blsi_u32(unsigned __int32 __X);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c BLSI instruction.
@@ -324,8 +324,8 @@ __blsi_u32(unsigned int __X) {
 ///    An unsigned integer used to create the mask.
 /// \returns An unsigned integer containing the newly created mask.
 /// \see _blsmsk_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-__blsmsk_u32(unsigned int __X) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+__blsmsk_u32(unsigned __int32 __X) {
   return __X ^ (__X - 1);
 }
 
@@ -336,7 +336,7 @@ __blsmsk_u32(unsigned int __X) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _blsmsk_u32(unsigned int __X);
+/// unsigned __int32 _blsmsk_u32(unsigned __int32 __X);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c BLSMSK instruction.
@@ -359,8 +359,8 @@ __blsmsk_u32(unsigned int __X) {
 /// \returns An unsigned integer containing the result of clearing the source
 ///    operand.
 /// \see _blsr_u32
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-__blsr_u32(unsigned int __X) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS
+__blsr_u32(unsigned __int32 __X) {
   return __X & (__X - 1);
 }
 
@@ -370,7 +370,7 @@ __blsr_u32(unsigned int __X) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _bls4_u32(unsigned int __X);
+/// unsigned __int32 _bls4_u32(unsigned __int32 __X);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c BLSR instruction.
@@ -466,7 +466,7 @@ __bextr_u64(unsigned long long __X, unsigned long long __Y) {
 ///    extracted bits.
 /// \see __bextr_u64
 static __inline__ unsigned long long __DEFAULT_FN_ATTRS
-_bextr_u64(unsigned long long __X, unsigned int __Y, unsigned int __Z) {
+_bextr_u64(unsigned long long __X, unsigned __int32 __Y, unsigned __int32 __Z) {
   return __builtin_ia32_bextr_u64(__X, ((__Y & 0xff) | ((__Z & 0xff) << 8)));
 }
 

@@ -13499,9 +13499,23 @@ def err_nocturne_import_empty_library : Error<
 def err_nocturne_import_definition : Error<
   "'nocturne::import' cannot be applied to a definition">;
 def err_nocturne_import_conflict : Error<
-  "'nocturne::import' %select{library '%1' does not match '%2'|optionality does not match}0 on previous declaration">;
-def err_nocturne_export_import_conflict : Error<
-  "'nocturne::export' and 'nocturne::import' cannot be combined on the same declaration">;
+  "'nocturne::import' library '%0' does not match '%1' on previous declaration">;
+def err_nocturne_forward_definition : Error<
+  "'nocturne::export' and 'nocturne::import' together make a forward, which "
+  "cannot have a definition">;
+def err_nocturne_forward_class : Error<
+  "'nocturne::export' and 'nocturne::import' cannot be combined on a class">;
+def err_nocturne_attr_requires : Error<
+  "%0 requires %select{'nocturne::import'|'nocturne::export'}1 on the same "
+  "declaration">;
+def err_nocturne_condition : Error<
+  "%select{condition|feature list}0 '%1' of %2 is not valid: %3">;
+def err_nocturne_path_mismatch : Error<
+  "'nocturne::path' conditions do not match the previous declaration">;
+def err_nocturne_path_duplicate : Error<
+  "'nocturne::path' condition '%0' appears more than once">;
+def err_nocturne_table_not_constant : Error<
+  "'nocturne::table' requires a constant definition with static storage">;
 def err_nocturne_attr_internal_linkage : Error<
   "%0 cannot be applied to a declaration with internal linkage">;
 

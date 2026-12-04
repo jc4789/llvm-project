@@ -9,7 +9,7 @@
 
 #include "NOSDump.h"
 #include "llvm/ADT/StringExtras.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/Object/NOS.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/Endian.h"

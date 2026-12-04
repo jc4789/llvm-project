@@ -1432,6 +1432,27 @@ public:
     return isValidCPUName(Name);
   }
 
+  /// Nocturne の機能の名前（Nocturne の docs/nos.md の 3.11）を引き、その機能で
+  /// 有効にするターゲットの機能を「,」で区切った並びを返す。命令を持たない機能は
+  /// 空の並び。このアーキテクチャーが知らない名前なら std::nullopt。
+  virtual std::optional<StringRef> getNocturneFeature(StringRef Name) const {
+    return std::nullopt;
+  }
+
+  /// Nocturne の機能の名前が、このアーキテクチャーの下限（全部の CPU に求める
+  /// 機能）か。
+  virtual bool isNocturneBaselineFeature(StringRef Name) const { return false; }
+
+  /// 「,」で区切った Nocturne の機能の名前を、このアーキテクチャーの機能
+  /// （頭に Sign の「+」か「-」）にして Out に足す。知らない名前があれば false。
+  bool addNocturneFeatures(StringRef Names, char Sign,
+                           std::vector<std::string> &Out) const;
+
+  /// 道の条件（IsCondition）か、前提の機能の並びの Text（Nocturne の
+  /// docs/nos.md の 5.3）を確かめる。正しければ nullptr、誤りならそのわけ。
+  const char *checkNocturneMachineNames(StringRef Text,
+                                        bool IsCondition) const;
+
   virtual ParsedTargetAttr parseTargetAttr(StringRef Str) const;
 
   /// Determine whether this TargetInfo supports tune in target attribute.

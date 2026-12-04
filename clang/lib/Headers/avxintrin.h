@@ -17,13 +17,13 @@
 typedef double __v4df __attribute__ ((__vector_size__ (32)));
 typedef float __v8sf __attribute__ ((__vector_size__ (32)));
 typedef long long __v4di __attribute__ ((__vector_size__ (32)));
-typedef int __v8si __attribute__ ((__vector_size__ (32)));
+typedef __int32 __v8si __attribute__((__vector_size__(32)));
 typedef short __v16hi __attribute__ ((__vector_size__ (32)));
 typedef char __v32qi __attribute__ ((__vector_size__ (32)));
 
 /* Unsigned types */
 typedef unsigned long long __v4du __attribute__ ((__vector_size__ (32)));
-typedef unsigned int __v8su __attribute__ ((__vector_size__ (32)));
+typedef unsigned __int32 __v8su __attribute__((__vector_size__(32)));
 typedef unsigned short __v16hu __attribute__ ((__vector_size__ (32)));
 typedef unsigned char __v32qu __attribute__ ((__vector_size__ (32)));
 
@@ -389,7 +389,7 @@ _mm256_rcp_ps(__m256 __a)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_round_pd(__m256d V, const int M);
+/// __m256d _mm256_round_pd(__m256d V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VROUNDPD </c> instruction.
@@ -421,7 +421,7 @@ _mm256_rcp_ps(__m256 __a)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_round_ps(__m256 V, const int M);
+/// __m256 _mm256_round_ps(__m256 V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VROUNDPS </c> instruction.
@@ -972,7 +972,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_permute_pd(__m128d A, const int C);
+/// __m128d _mm_permute_pd(__m128d A, const __int32 C);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERMILPD </c> instruction.
@@ -993,8 +993,8 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///      1: Bits [127:64] of the source are copied to bits [127:64] of the
 ///         returned vector.
 /// \returns A 128-bit vector of [2 x double] containing the copied values.
-#define _mm_permute_pd(A, C) \
-  ((__m128d)__builtin_ia32_vpermilpd((__v2df)(__m128d)(A), (int)(C)))
+#define _mm_permute_pd(A, C)                                                   \
+  ((__m128d)__builtin_ia32_vpermilpd((__v2df)(__m128d)(A), (__int32)(C)))
 
 /// Copies the values in a 256-bit vector of [4 x double] as specified by
 ///    the immediate integer operand.
@@ -1002,7 +1002,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_permute_pd(__m256d A, const int C);
+/// __m256d _mm256_permute_pd(__m256d A, const __int32 C);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERMILPD </c> instruction.
@@ -1033,8 +1033,8 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///      1: Bits [255:192] of the source are copied to bits [255:192] of the
 ///         returned vector.
 /// \returns A 256-bit vector of [4 x double] containing the copied values.
-#define _mm256_permute_pd(A, C) \
-  ((__m256d)__builtin_ia32_vpermilpd256((__v4df)(__m256d)(A), (int)(C)))
+#define _mm256_permute_pd(A, C)                                                \
+  ((__m256d)__builtin_ia32_vpermilpd256((__v4df)(__m256d)(A), (__int32)(C)))
 
 /// Copies the values in a 128-bit vector of [4 x float] as specified by
 ///    the immediate integer operand.
@@ -1042,7 +1042,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_permute_ps(__m128 A, const int C);
+/// __m128 _mm_permute_ps(__m128 A, const __int32 C);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERMILPS </c> instruction.
@@ -1089,8 +1089,8 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///      11: Bits [127:96] of the source are copied to bits [127:96] of the
 ///          returned vector.
 /// \returns A 128-bit vector of [4 x float] containing the copied values.
-#define _mm_permute_ps(A, C) \
-  ((__m128)__builtin_ia32_vpermilps((__v4sf)(__m128)(A), (int)(C)))
+#define _mm_permute_ps(A, C)                                                   \
+  ((__m128)__builtin_ia32_vpermilps((__v4sf)(__m128)(A), (__int32)(C)))
 
 /// Copies the values in a 256-bit vector of [8 x float] as specified by
 ///    the immediate integer operand.
@@ -1098,7 +1098,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_permute_ps(__m256 A, const int C);
+/// __m256 _mm256_permute_ps(__m256 A, const __int32 C);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERMILPS </c> instruction.
@@ -1181,8 +1181,8 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///      11: Bits [255:224] of the source are copied to bits [255:224] of the
 ///          returned vector.
 /// \returns A 256-bit vector of [8 x float] containing the copied values.
-#define _mm256_permute_ps(A, C) \
-  ((__m256)__builtin_ia32_vpermilps256((__v8sf)(__m256)(A), (int)(C)))
+#define _mm256_permute_ps(A, C)                                                \
+  ((__m256)__builtin_ia32_vpermilps256((__v8sf)(__m256)(A), (__int32)(C)))
 
 /// Permutes 128-bit data values stored in two 256-bit vectors of
 ///    [4 x double], as specified by the immediate integer operand.
@@ -1190,7 +1190,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_permute2f128_pd(__m256d V1, __m256d V2, const int M);
+/// __m256d _mm256_permute2f128_pd(__m256d V1, __m256d V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERM2F128 </c> instruction.
@@ -1221,9 +1221,9 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///      11: Bits [255:128] of operand \a V2 are copied to bits [255:128] of the
 ///          destination.
 /// \returns A 256-bit vector of [4 x double] containing the copied values.
-#define _mm256_permute2f128_pd(V1, V2, M) \
-  ((__m256d)__builtin_ia32_vperm2f128_pd256((__v4df)(__m256d)(V1), \
-                                            (__v4df)(__m256d)(V2), (int)(M)))
+#define _mm256_permute2f128_pd(V1, V2, M)                                      \
+  ((__m256d)__builtin_ia32_vperm2f128_pd256(                                   \
+      (__v4df)(__m256d)(V1), (__v4df)(__m256d)(V2), (__int32)(M)))
 
 /// Permutes 128-bit data values stored in two 256-bit vectors of
 ///    [8 x float], as specified by the immediate integer operand.
@@ -1231,7 +1231,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_permute2f128_ps(__m256 V1, __m256 V2, const int M);
+/// __m256 _mm256_permute2f128_ps(__m256 V1, __m256 V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERM2F128 </c> instruction.
@@ -1262,9 +1262,9 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///    11: Bits [255:128] of operand \a V2 are copied to bits [255:128] of the
 ///    destination.
 /// \returns A 256-bit vector of [8 x float] containing the copied values.
-#define _mm256_permute2f128_ps(V1, V2, M) \
-  ((__m256)__builtin_ia32_vperm2f128_ps256((__v8sf)(__m256)(V1), \
-                                           (__v8sf)(__m256)(V2), (int)(M)))
+#define _mm256_permute2f128_ps(V1, V2, M)                                      \
+  ((__m256)__builtin_ia32_vperm2f128_ps256(                                    \
+      (__v8sf)(__m256)(V1), (__v8sf)(__m256)(V2), (__int32)(M)))
 
 /// Permutes 128-bit data values stored in two 256-bit integer vectors,
 ///    as specified by the immediate integer operand.
@@ -1272,7 +1272,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256i _mm256_permute2f128_si256(__m256i V1, __m256i V2, const int M);
+/// __m256i _mm256_permute2f128_si256(__m256i V1, __m256i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPERM2F128 </c> instruction.
@@ -1302,9 +1302,9 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///    11: Bits [255:128] of operand \a V2 are copied to bits [255:128] of the
 ///    destination.
 /// \returns A 256-bit integer vector containing the copied values.
-#define _mm256_permute2f128_si256(V1, V2, M) \
-  ((__m256i)__builtin_ia32_vperm2f128_si256((__v8si)(__m256i)(V1), \
-                                            (__v8si)(__m256i)(V2), (int)(M)))
+#define _mm256_permute2f128_si256(V1, V2, M)                                   \
+  ((__m256i)__builtin_ia32_vperm2f128_si256(                                   \
+      (__v8si)(__m256i)(V1), (__v8si)(__m256i)(V2), (__int32)(M)))
 
 /* Vector Blend */
 /// Merges 64-bit double-precision data values stored in either of the
@@ -1314,7 +1314,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_blend_pd(__m256d V1, __m256d V2, const int M);
+/// __m256d _mm256_blend_pd(__m256d V1, __m256d V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VBLENDPD </c> instruction.
@@ -1331,9 +1331,9 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///    destination. When a mask bit is 1, the corresponding 64-bit element in
 ///    operand \a V2 is copied to the same position in the destination.
 /// \returns A 256-bit vector of [4 x double] containing the copied values.
-#define _mm256_blend_pd(V1, V2, M) \
-  ((__m256d)__builtin_ia32_blendpd256((__v4df)(__m256d)(V1), \
-                                      (__v4df)(__m256d)(V2), (int)(M)))
+#define _mm256_blend_pd(V1, V2, M)                                             \
+  ((__m256d)__builtin_ia32_blendpd256((__v4df)(__m256d)(V1),                   \
+                                      (__v4df)(__m256d)(V2), (__int32)(M)))
 
 /// Merges 32-bit single-precision data values stored in either of the
 ///    two 256-bit vectors of [8 x float], as specified by the immediate
@@ -1342,7 +1342,7 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_blend_ps(__m256 V1, __m256 V2, const int M);
+/// __m256 _mm256_blend_ps(__m256 V1, __m256 V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VBLENDPS </c> instruction.
@@ -1359,9 +1359,9 @@ _mm256_permutevar_ps(__m256 __a, __m256i __c) {
 ///    destination. When a mask bit is 1, the corresponding 32-bit element in
 ///    operand \a V2 is copied to the same position in the destination.
 /// \returns A 256-bit vector of [8 x float] containing the copied values.
-#define _mm256_blend_ps(V1, V2, M) \
-  ((__m256)__builtin_ia32_blendps256((__v8sf)(__m256)(V1), \
-                                     (__v8sf)(__m256)(V2), (int)(M)))
+#define _mm256_blend_ps(V1, V2, M)                                             \
+  ((__m256)__builtin_ia32_blendps256((__v8sf)(__m256)(V1),                     \
+                                     (__v8sf)(__m256)(V2), (__int32)(M)))
 
 /// Merges 64-bit double-precision data values stored in either of the
 ///    two 256-bit vectors of [4 x double], as specified by the 256-bit vector
@@ -1432,7 +1432,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_dp_ps(__m256 V1, __m256 V2, const int M);
+/// __m256 _mm256_dp_ps(__m256 V1, __m256 V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VDPPS </c> instruction.
@@ -1475,7 +1475,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_shuffle_ps(__m256 a, __m256 b, const int mask);
+/// __m256 _mm256_shuffle_ps(__m256 a, __m256 b, const __int32 mask);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VSHUFPS </c> instruction.
@@ -1512,9 +1512,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    <c>_MM_SHUFFLE(b6, b4, b2, b0)</c> can create an 8-bit mask of the form
 ///    <c>[b6, b4, b2, b0]</c>.
 /// \returns A 256-bit vector of [8 x float] containing the shuffled values.
-#define _mm256_shuffle_ps(a, b, mask) \
-  ((__m256)__builtin_ia32_shufps256((__v8sf)(__m256)(a), \
-                                    (__v8sf)(__m256)(b), (int)(mask)))
+#define _mm256_shuffle_ps(a, b, mask)                                          \
+  ((__m256)__builtin_ia32_shufps256((__v8sf)(__m256)(a), (__v8sf)(__m256)(b),  \
+                                    (__int32)(mask)))
 
 /// Selects four double-precision values from the 256-bit operands of
 ///    [4 x double], as specified by the immediate value operand.
@@ -1529,7 +1529,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_shuffle_pd(__m256d a, __m256d b, const int mask);
+/// __m256d _mm256_shuffle_pd(__m256d a, __m256d b, const __int32 mask);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VSHUFPD </c> instruction.
@@ -1558,9 +1558,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    Bit [3]=1: Bits [255:192] are copied from \a b to bits [255:192] of the
 ///    destination.
 /// \returns A 256-bit vector of [4 x double] containing the shuffled values.
-#define _mm256_shuffle_pd(a, b, mask) \
-  ((__m256d)__builtin_ia32_shufpd256((__v4df)(__m256d)(a), \
-                                     (__v4df)(__m256d)(b), (int)(mask)))
+#define _mm256_shuffle_pd(a, b, mask)                                          \
+  ((__m256d)__builtin_ia32_shufpd256((__v4df)(__m256d)(a),                     \
+                                     (__v4df)(__m256d)(b), (__int32)(mask)))
 
 /* Compare */
 #define _CMP_EQ_UQ    0x08 /* Equal (unordered, non-signaling)  */
@@ -1600,7 +1600,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_cmp_pd(__m128d a, __m128d b, const int c);
+/// __m128d _mm_cmp_pd(__m128d a, __m128d b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCMPPD </c> instruction.
@@ -1659,7 +1659,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_cmp_ps(__m128 a, __m128 b, const int c);
+/// __m128 _mm_cmp_ps(__m128 a, __m128 b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCMPPS </c> instruction.
@@ -1717,7 +1717,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_cmp_pd(__m256d a, __m256d b, const int c);
+/// __m256d _mm256_cmp_pd(__m256d a, __m256d b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCMPPD </c> instruction.
@@ -1777,7 +1777,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_cmp_ps(__m256 a, __m256 b, const int c);
+/// __m256 _mm256_cmp_ps(__m256 a, __m256 b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCMPPS </c> instruction.
@@ -1838,7 +1838,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_cmp_sd(__m128d a, __m128d b, const int c);
+/// __m128d _mm_cmp_sd(__m128d a, __m128d b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCMPSD </c> instruction.
@@ -1897,7 +1897,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_cmp_ss(__m128 a, __m128 b, const int c);
+/// __m128 _mm_cmp_ss(__m128 a, __m128 b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCMPSS </c> instruction.
@@ -1950,7 +1950,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm256_extract_epi32(__m256i X, const int N);
+/// __int32 _mm256_extract_epi32(__m256i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128+COMPOSITE </c>
@@ -1963,8 +1963,8 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    element is extracted and returned.
 /// \returns A 32-bit integer containing the extracted 32 bits of extended
 ///    packed data.
-#define _mm256_extract_epi32(X, N) \
-  ((int)__builtin_ia32_vec_ext_v8si((__v8si)(__m256i)(X), (int)(N)))
+#define _mm256_extract_epi32(X, N)                                             \
+  ((__int32)__builtin_ia32_vec_ext_v8si((__v8si)(__m256i)(X), (__int32)(N)))
 
 /// Takes a [16 x i16] vector and returns the vector element value
 ///    indexed by the immediate constant operand.
@@ -1972,7 +1972,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm256_extract_epi16(__m256i X, const int N);
+/// __int32 _mm256_extract_epi16(__m256i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128+COMPOSITE </c>
@@ -1985,9 +1985,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    element is extracted and returned.
 /// \returns A 32-bit integer containing the extracted 16 bits of zero extended
 ///    packed data.
-#define _mm256_extract_epi16(X, N) \
-  ((int)(unsigned short)__builtin_ia32_vec_ext_v16hi((__v16hi)(__m256i)(X), \
-                                                     (int)(N)))
+#define _mm256_extract_epi16(X, N)                                             \
+  ((__int32)(unsigned short)__builtin_ia32_vec_ext_v16hi(                      \
+      (__v16hi)(__m256i)(X), (__int32)(N)))
 
 /// Takes a [32 x i8] vector and returns the vector element value
 ///    indexed by the immediate constant operand.
@@ -1995,7 +1995,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm256_extract_epi8(__m256i X, const int N);
+/// __int32 _mm256_extract_epi8(__m256i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128+COMPOSITE </c>
@@ -2008,9 +2008,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    element is extracted and returned.
 /// \returns A 32-bit integer containing the extracted 8 bits of zero extended
 ///    packed data.
-#define _mm256_extract_epi8(X, N) \
-  ((int)(unsigned char)__builtin_ia32_vec_ext_v32qi((__v32qi)(__m256i)(X), \
-                                                    (int)(N)))
+#define _mm256_extract_epi8(X, N)                                              \
+  ((__int32)(unsigned char)__builtin_ia32_vec_ext_v32qi((__v32qi)(__m256i)(X), \
+                                                        (__int32)(N)))
 
 #ifdef __x86_64__
 /// Takes a [4 x i64] vector and returns the vector element value
@@ -2019,7 +2019,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// long long _mm256_extract_epi64(__m256i X, const int N);
+/// long long _mm256_extract_epi64(__m256i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128+COMPOSITE </c>
@@ -2032,8 +2032,8 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    element is extracted and returned.
 /// \returns A 64-bit integer containing the extracted 64 bits of extended
 ///    packed data.
-#define _mm256_extract_epi64(X, N) \
-  ((long long)__builtin_ia32_vec_ext_v4di((__v4di)(__m256i)(X), (int)(N)))
+#define _mm256_extract_epi64(X, N)                                             \
+  ((long long)__builtin_ia32_vec_ext_v4di((__v4di)(__m256i)(X), (__int32)(N)))
 #endif
 
 /// Takes a [8 x i32] vector and replaces the vector element value
@@ -2043,7 +2043,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256i _mm256_insert_epi32(__m256i X, int I, const int N);
+/// __m256i _mm256_insert_epi32(__m256i X, __int32 I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128+COMPOSITE </c>
@@ -2058,10 +2058,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    replaced.
 /// \returns A copy of vector \a X, after replacing its element indexed by
 ///    \a N with \a I.
-#define _mm256_insert_epi32(X, I, N) \
-  ((__m256i)__builtin_ia32_vec_set_v8si((__v8si)(__m256i)(X), \
-                                        (int)(I), (int)(N)))
-
+#define _mm256_insert_epi32(X, I, N)                                           \
+  ((__m256i)__builtin_ia32_vec_set_v8si((__v8si)(__m256i)(X), (__int32)(I),    \
+                                        (__int32)(N)))
 
 /// Takes a [16 x i16] vector and replaces the vector element value
 ///    indexed by the immediate constant operand with a new value. Returns the
@@ -2070,7 +2069,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256i _mm256_insert_epi16(__m256i X, int I, const int N);
+/// __m256i _mm256_insert_epi16(__m256i X, __int32 I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128+COMPOSITE </c>
@@ -2085,9 +2084,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    replaced.
 /// \returns A copy of vector \a X, after replacing its element indexed by
 ///    \a N with \a I.
-#define _mm256_insert_epi16(X, I, N) \
-  ((__m256i)__builtin_ia32_vec_set_v16hi((__v16hi)(__m256i)(X), \
-                                         (int)(I), (int)(N)))
+#define _mm256_insert_epi16(X, I, N)                                           \
+  ((__m256i)__builtin_ia32_vec_set_v16hi((__v16hi)(__m256i)(X), (__int32)(I),  \
+                                         (__int32)(N)))
 
 /// Takes a [32 x i8] vector and replaces the vector element value
 ///    indexed by the immediate constant operand with a new value. Returns the
@@ -2096,7 +2095,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256i _mm256_insert_epi8(__m256i X, int I, const int N);
+/// __m256i _mm256_insert_epi8(__m256i X, __int32 I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128+COMPOSITE </c>
@@ -2111,9 +2110,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    replaced.
 /// \returns A copy of vector \a X, after replacing its element indexed by
 ///    \a N with \a I.
-#define _mm256_insert_epi8(X, I, N) \
-  ((__m256i)__builtin_ia32_vec_set_v32qi((__v32qi)(__m256i)(X), \
-                                         (int)(I), (int)(N)))
+#define _mm256_insert_epi8(X, I, N)                                            \
+  ((__m256i)__builtin_ia32_vec_set_v32qi((__v32qi)(__m256i)(X), (__int32)(I),  \
+                                         (__int32)(N)))
 
 #ifdef __x86_64__
 /// Takes a [4 x i64] vector and replaces the vector element value
@@ -2123,7 +2122,7 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256i _mm256_insert_epi64(__m256i X, int I, const int N);
+/// __m256i _mm256_insert_epi64(__m256i X, __int32 I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128+COMPOSITE </c>
@@ -2138,9 +2137,9 @@ _mm256_blendv_ps(__m256 __a, __m256 __b, __m256 __c) {
 ///    replaced.
 /// \returns A copy of vector \a X, after replacing its element indexed by
 ///     \a N with \a I.
-#define _mm256_insert_epi64(X, I, N) \
-  ((__m256i)__builtin_ia32_vec_set_v4di((__v4di)(__m256i)(X), \
-                                        (long long)(I), (int)(N)))
+#define _mm256_insert_epi64(X, I, N)                                           \
+  ((__m256i)__builtin_ia32_vec_set_v4di((__v4di)(__m256i)(X), (long long)(I),  \
+                                        (__int32)(N)))
 #endif
 
 /* Conversion */
@@ -2307,7 +2306,7 @@ _mm256_cvtsd_f64(__m256d __a) {
 /// \param __a
 ///    A 256-bit vector of [8 x i32].
 /// \returns A 32 bit integer containing the first element of the input vector.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_cvtsi256_si32(__m256i __a) {
   __v8si __b = (__v8si)__a;
   return __b[0];
@@ -2520,8 +2519,8 @@ _mm256_unpacklo_ps(__m256 __a, __m256 __b) {
 /// \param __b
 ///    A 128-bit vector of [2 x double].
 /// \returns the ZF flag in the EFLAGS register.
-static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testz_pd(__m128d __a,
-                                                                 __m128d __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS128_CONSTEXPR
+_mm_testz_pd(__m128d __a, __m128d __b) {
   return __builtin_ia32_vtestzpd((__v2df)__a, (__v2df)__b);
 }
 
@@ -2548,8 +2547,8 @@ static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testz_pd(__m128d __a,
 /// \param __b
 ///    A 128-bit vector of [2 x double].
 /// \returns the CF flag in the EFLAGS register.
-static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testc_pd(__m128d __a,
-                                                                 __m128d __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS128_CONSTEXPR
+_mm_testc_pd(__m128d __a, __m128d __b) {
   return __builtin_ia32_vtestcpd((__v2df)__a, (__v2df)__b);
 }
 
@@ -2577,7 +2576,7 @@ static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testc_pd(__m128d __a,
 /// \param __b
 ///    A 128-bit vector of [2 x double].
 /// \returns 1 if both the ZF and CF flags are set to 0, otherwise returns 0.
-static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS128_CONSTEXPR
 _mm_testnzc_pd(__m128d __a, __m128d __b) {
   return __builtin_ia32_vtestnzcpd((__v2df)__a, (__v2df)__b);
 }
@@ -2605,8 +2604,8 @@ _mm_testnzc_pd(__m128d __a, __m128d __b) {
 /// \param __b
 ///    A 128-bit vector of [4 x float].
 /// \returns the ZF flag.
-static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testz_ps(__m128 __a,
-                                                                 __m128 __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS128_CONSTEXPR
+_mm_testz_ps(__m128 __a, __m128 __b) {
   return __builtin_ia32_vtestzps((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -2633,8 +2632,8 @@ static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testz_ps(__m128 __a,
 /// \param __b
 ///    A 128-bit vector of [4 x float].
 /// \returns the CF flag.
-static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testc_ps(__m128 __a,
-                                                                 __m128 __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS128_CONSTEXPR
+_mm_testc_ps(__m128 __a, __m128 __b) {
   return __builtin_ia32_vtestcps((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -2662,8 +2661,8 @@ static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testc_ps(__m128 __a,
 /// \param __b
 ///    A 128-bit vector of [4 x float].
 /// \returns 1 if both the ZF and CF flags are set to 0, otherwise returns 0.
-static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testnzc_ps(__m128 __a,
-                                                                   __m128 __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS128_CONSTEXPR
+_mm_testnzc_ps(__m128 __a, __m128 __b) {
   return __builtin_ia32_vtestnzcps((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -2690,8 +2689,8 @@ static __inline int __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_testnzc_ps(__m128 __a,
 /// \param __b
 ///    A 256-bit vector of [4 x double].
 /// \returns the ZF flag.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testz_pd(__m256d __a,
-                                                                 __m256d __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm256_testz_pd(__m256d __a, __m256d __b) {
   return __builtin_ia32_vtestzpd256((__v4df)__a, (__v4df)__b);
 }
 
@@ -2718,8 +2717,8 @@ static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testz_pd(__m256d __a,
 /// \param __b
 ///    A 256-bit vector of [4 x double].
 /// \returns the CF flag.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testc_pd(__m256d __a,
-                                                                 __m256d __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm256_testc_pd(__m256d __a, __m256d __b) {
   return __builtin_ia32_vtestcpd256((__v4df)__a, (__v4df)__b);
 }
 
@@ -2747,7 +2746,7 @@ static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testc_pd(__m256d __a,
 /// \param __b
 ///    A 256-bit vector of [4 x double].
 /// \returns 1 if both the ZF and CF flags are set to 0, otherwise returns 0.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_testnzc_pd(__m256d __a, __m256d __b) {
   return __builtin_ia32_vtestnzcpd256((__v4df)__a, (__v4df)__b);
 }
@@ -2775,8 +2774,8 @@ _mm256_testnzc_pd(__m256d __a, __m256d __b) {
 /// \param __b
 ///    A 256-bit vector of [8 x float].
 /// \returns the ZF flag.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testz_ps(__m256 __a,
-                                                                 __m256 __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm256_testz_ps(__m256 __a, __m256 __b) {
   return __builtin_ia32_vtestzps256((__v8sf)__a, (__v8sf)__b);
 }
 
@@ -2803,8 +2802,8 @@ static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testz_ps(__m256 __a,
 /// \param __b
 ///    A 256-bit vector of [8 x float].
 /// \returns the CF flag.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testc_ps(__m256 __a,
-                                                                 __m256 __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm256_testc_ps(__m256 __a, __m256 __b) {
   return __builtin_ia32_vtestcps256((__v8sf)__a, (__v8sf)__b);
 }
 
@@ -2832,8 +2831,8 @@ static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testc_ps(__m256 __a,
 /// \param __b
 ///    A 256-bit vector of [8 x float].
 /// \returns 1 if both the ZF and CF flags are set to 0, otherwise returns 0.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testnzc_ps(__m256 __a,
-                                                                   __m256 __b) {
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm256_testnzc_ps(__m256 __a, __m256 __b) {
   return __builtin_ia32_vtestnzcps256((__v8sf)__a, (__v8sf)__b);
 }
 
@@ -2857,7 +2856,7 @@ static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR _mm256_testnzc_ps(__m256 __a,
 /// \param __b
 ///    A 256-bit integer vector.
 /// \returns the ZF flag.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_testz_si256(__m256i __a, __m256i __b) {
   return __builtin_ia32_ptestz256((__v4di)__a, (__v4di)__b);
 }
@@ -2882,7 +2881,7 @@ _mm256_testz_si256(__m256i __a, __m256i __b) {
 /// \param __b
 ///    A 256-bit integer vector.
 /// \returns the CF flag.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_testc_si256(__m256i __a, __m256i __b) {
   return __builtin_ia32_ptestc256((__v4di)__a, (__v4di)__b);
 }
@@ -2908,7 +2907,7 @@ _mm256_testc_si256(__m256i __a, __m256i __b) {
 /// \param __b
 ///    A 256-bit integer vector.
 /// \returns 1 if both the ZF and CF flags are set to 0, otherwise returns 0.
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_testnzc_si256(__m256i __a, __m256i __b) {
   return __builtin_ia32_ptestnzc256((__v4di)__a, (__v4di)__b);
 }
@@ -2926,7 +2925,7 @@ _mm256_testnzc_si256(__m256i __a, __m256i __b) {
 ///    A 256-bit vector of [4 x double] containing the double-precision
 ///    floating point values with sign bits to be extracted.
 /// \returns The sign bits from the operand, written to bits [3:0].
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_movemask_pd(__m256d __a) {
   return __builtin_ia32_movmskpd256((__v4df)__a);
 }
@@ -2943,7 +2942,7 @@ _mm256_movemask_pd(__m256d __a) {
 ///    A 256-bit vector of [8 x float] containing the single-precision floating
 ///    point values with sign bits to be extracted.
 /// \returns The sign bits from the operand, written to bits [7:0].
-static __inline int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm256_movemask_ps(__m256 __a) {
   return __builtin_ia32_movmskps256((__v8sf)__a);
 }
@@ -3711,9 +3710,8 @@ _mm256_set_ps(float __a, float __b, float __c, float __d,
 ///    A 32-bit integral value used to initialize bits [31:0] of the result.
 /// \returns An initialized 256-bit integer vector.
 static __inline __m256i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm256_set_epi32(int __i0, int __i1, int __i2, int __i3,
-                 int __i4, int __i5, int __i6, int __i7)
-{
+_mm256_set_epi32(__int32 __i0, __int32 __i1, __int32 __i2, __int32 __i3,
+                 __int32 __i4, __int32 __i5, __int32 __i6, __int32 __i7) {
   return __extension__ (__m256i)(__v8si){ __i7, __i6, __i5, __i4, __i3, __i2, __i1, __i0 };
 }
 
@@ -3978,9 +3976,8 @@ _mm256_setr_ps(float __a, float __b, float __c, float __d,
 ///    A 32-bit integral value used to initialize bits [255:224] of the result.
 /// \returns An initialized 256-bit integer vector.
 static __inline __m256i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm256_setr_epi32(int __i0, int __i1, int __i2, int __i3,
-                  int __i4, int __i5, int __i6, int __i7)
-{
+_mm256_setr_epi32(__int32 __i0, __int32 __i1, __int32 __i2, __int32 __i3,
+                  __int32 __i4, __int32 __i5, __int32 __i6, __int32 __i7) {
   return _mm256_set_epi32(__i7, __i6, __i5, __i4, __i3, __i2, __i1, __i0);
 }
 
@@ -4201,8 +4198,7 @@ _mm256_set1_ps(float __w)
 ///    result.
 /// \returns An initialized 256-bit integer vector of [8 x i32].
 static __inline __m256i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm256_set1_epi32(int __i)
-{
+_mm256_set1_epi32(__int32 __i) {
   return _mm256_set_epi32(__i, __i, __i, __i, __i, __i, __i, __i);
 }
 
@@ -4586,7 +4582,7 @@ _mm256_zextsi128_si256(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256 _mm256_insertf128_ps(__m256 V1, __m128 V2, const int M);
+/// __m256 _mm256_insertf128_ps(__m256 V1, __m128 V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128 </c> instruction.
@@ -4609,9 +4605,9 @@ _mm256_zextsi128_si256(__m128i __a) {
 ///    result, and bits [127:0] of \a V1 are copied to bits [127:0] of the
 ///    result.
 /// \returns A 256-bit vector of [8 x float] containing the interleaved values.
-#define _mm256_insertf128_ps(V1, V2, M) \
-  ((__m256)__builtin_ia32_vinsertf128_ps256((__v8sf)(__m256)(V1), \
-                                            (__v4sf)(__m128)(V2), (int)(M)))
+#define _mm256_insertf128_ps(V1, V2, M)                                        \
+  ((__m256)__builtin_ia32_vinsertf128_ps256(                                   \
+      (__v8sf)(__m256)(V1), (__v4sf)(__m128)(V2), (__int32)(M)))
 
 /// Constructs a new 256-bit vector of [4 x double] by first duplicating
 ///    a 256-bit vector of [4 x double] given in the first parameter, and then
@@ -4624,7 +4620,7 @@ _mm256_zextsi128_si256(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256d _mm256_insertf128_pd(__m256d V1, __m128d V2, const int M);
+/// __m256d _mm256_insertf128_pd(__m256d V1, __m128d V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128 </c> instruction.
@@ -4647,9 +4643,9 @@ _mm256_zextsi128_si256(__m128i __a) {
 ///    result, and bits [127:0] of \a V1 are copied to bits [127:0] of the
 ///    result.
 /// \returns A 256-bit vector of [4 x double] containing the interleaved values.
-#define _mm256_insertf128_pd(V1, V2, M) \
-  ((__m256d)__builtin_ia32_vinsertf128_pd256((__v4df)(__m256d)(V1), \
-                                             (__v2df)(__m128d)(V2), (int)(M)))
+#define _mm256_insertf128_pd(V1, V2, M)                                        \
+  ((__m256d)__builtin_ia32_vinsertf128_pd256(                                  \
+      (__v4df)(__m256d)(V1), (__v2df)(__m128d)(V2), (__int32)(M)))
 
 /// Constructs a new 256-bit integer vector by first duplicating a
 ///    256-bit integer vector given in the first parameter, and then replacing
@@ -4662,7 +4658,7 @@ _mm256_zextsi128_si256(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m256i _mm256_insertf128_si256(__m256i V1, __m128i V2, const int M);
+/// __m256i _mm256_insertf128_si256(__m256i V1, __m128i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTF128 </c> instruction.
@@ -4685,9 +4681,9 @@ _mm256_zextsi128_si256(__m128i __a) {
 ///    result, and bits [127:0] of \a V1 are copied to bits [127:0] of the
 ///    result.
 /// \returns A 256-bit integer vector containing the interleaved values.
-#define _mm256_insertf128_si256(V1, V2, M) \
-  ((__m256i)__builtin_ia32_vinsertf128_si256((__v8si)(__m256i)(V1), \
-                                             (__v4si)(__m128i)(V2), (int)(M)))
+#define _mm256_insertf128_si256(V1, V2, M)                                     \
+  ((__m256i)__builtin_ia32_vinsertf128_si256(                                  \
+      (__v8si)(__m256i)(V1), (__v4si)(__m128i)(V2), (__int32)(M)))
 
 /*
    Vector extract.
@@ -4701,7 +4697,7 @@ _mm256_zextsi128_si256(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm256_extractf128_ps(__m256 V, const int M);
+/// __m128 _mm256_extractf128_ps(__m256 V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128 </c> instruction.
@@ -4715,8 +4711,8 @@ _mm256_zextsi128_si256(__m128i __a) {
 ///    result. \n
 ///    If bit [0] of \a M is 1, bits [255:128] of \a V are copied to the result.
 /// \returns A 128-bit vector of [4 x float] containing the extracted bits.
-#define _mm256_extractf128_ps(V, M) \
-  ((__m128)__builtin_ia32_vextractf128_ps256((__v8sf)(__m256)(V), (int)(M)))
+#define _mm256_extractf128_ps(V, M)                                            \
+  ((__m128)__builtin_ia32_vextractf128_ps256((__v8sf)(__m256)(V), (__int32)(M)))
 
 /// Extracts either the upper or the lower 128 bits from a 256-bit vector
 ///    of [4 x double], as determined by the immediate integer parameter, and
@@ -4725,7 +4721,7 @@ _mm256_zextsi128_si256(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm256_extractf128_pd(__m256d V, const int M);
+/// __m128d _mm256_extractf128_pd(__m256d V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128 </c> instruction.
@@ -4739,8 +4735,9 @@ _mm256_zextsi128_si256(__m128i __a) {
 ///    result. \n
 ///    If bit [0] of \a M is 1, bits [255:128] of \a V are copied to the result.
 /// \returns A 128-bit vector of [2 x double] containing the extracted bits.
-#define _mm256_extractf128_pd(V, M) \
-  ((__m128d)__builtin_ia32_vextractf128_pd256((__v4df)(__m256d)(V), (int)(M)))
+#define _mm256_extractf128_pd(V, M)                                            \
+  ((__m128d)__builtin_ia32_vextractf128_pd256((__v4df)(__m256d)(V),            \
+                                              (__int32)(M)))
 
 /// Extracts either the upper or the lower 128 bits from a 256-bit
 ///    integer vector, as determined by the immediate integer parameter, and
@@ -4749,7 +4746,7 @@ _mm256_zextsi128_si256(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm256_extractf128_si256(__m256i V, const int M);
+/// __m128i _mm256_extractf128_si256(__m256i V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTF128 </c> instruction.
@@ -4763,8 +4760,9 @@ _mm256_zextsi128_si256(__m128i __a) {
 ///    result. \n
 ///    If bit [0] of \a M is 1, bits [255:128] of \a V are copied to the result.
 /// \returns A 128-bit integer vector containing the extracted bits.
-#define _mm256_extractf128_si256(V, M) \
-  ((__m128i)__builtin_ia32_vextractf128_si256((__v8si)(__m256i)(V), (int)(M)))
+#define _mm256_extractf128_si256(V, M)                                         \
+  ((__m128i)__builtin_ia32_vextractf128_si256((__v8si)(__m256i)(V),            \
+                                              (__int32)(M)))
 
 /// Constructs a 256-bit floating-point vector of [8 x float] by
 ///    concatenating two 128-bit floating-point vectors of [4 x float].

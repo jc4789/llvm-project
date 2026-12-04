@@ -13,6 +13,7 @@
 #include "llvm/TargetParser/X86TargetParser.h"
 #include "llvm/ADT/Bitset.h"
 #include "llvm/ADT/Enum.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringSwitch.h"
 #include <numeric>
 
@@ -832,4 +833,26 @@ unsigned llvm::X86::getFeaturePriority(ProcessorFeatures Feat) {
   default:
     llvm_unreachable("No Feature Priority for non-CPUSupports Features");
   }
+}
+
+namespace {
+struct NocturneFeature {
+  StringLiteral Name;
+  StringLiteral Features;
+};
+} // namespace
+
+// 項は名前の byte の昇順（X86NocturneFeatures.def）。
+static constexpr NocturneFeature NocturneFeatures[] = {
+#define X86_NOCTURNE_FEATURE(NAME, LLVM) {NAME, LLVM},
+#include "llvm/TargetParser/X86NocturneFeatures.def"
+};
+
+std::optional<StringRef> llvm::X86::getNocturneFeature(StringRef Name) {
+  const NocturneFeature *It = llvm::lower_bound(
+      NocturneFeatures, Name,
+      [](const NocturneFeature &F, StringRef N) { return F.Name < N; });
+  if (It == std::end(NocturneFeatures) || It->Name != Name)
+    return std::nullopt;
+  return StringRef(It->Features);
 }

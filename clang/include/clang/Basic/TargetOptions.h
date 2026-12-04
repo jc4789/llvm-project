@@ -53,6 +53,15 @@ public:
   /// The list of target specific features to enable or disable, as written on the command line.
   std::vector<std::string> FeaturesAsWritten;
 
+  /// Nocturne の機能の名前（Nocturne の docs/nos.md の 3.11）を「+」か「-」付きで
+  /// 書いた並び（--feature=）。ターゲットを作る時に、そのアーキテクチャーの機能へ
+  /// 直して FeaturesAsWritten に足す。
+  std::vector<std::string> NocturneFeatures;
+
+  /// 翻訳単位の全部の関数に作る、関数の任意の道の条件（--path=。照らす順。
+  /// Nocturne の docs/nos.md の 5.3）。
+  std::vector<std::string> NocturnePaths;
+
   /// The list of target specific features to enable or disable -- this should
   /// be a list of strings starting with by '+' or '-'.
   std::vector<std::string> Features;

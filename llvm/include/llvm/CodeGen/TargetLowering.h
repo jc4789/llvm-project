@@ -4855,6 +4855,12 @@ public:
   virtual void markLibCallAttributes(MachineFunction *MF, unsigned CC,
                                      ArgListTy &Args) const {}
 
+  /// .NOS のオブジェクトを出す時、外の名前 Symbol（libcall）への呼び出しと、
+  /// その呼び出しの形の印を MF に記録する（AsmPrinter が名前の印にする）。
+  void noteExternalCall(MachineFunction &MF, StringRef Symbol, Type *RetTy,
+                        bool RetSExt, bool RetZExt, const ArgListTy &Args,
+                        unsigned NumFixedArgs, bool IsVarArg) const;
+
   /// This structure contains the information necessary for lowering
   /// pointer-authenticating indirect calls.  It is equivalent to the "ptrauth"
   /// operand bundle found on the call instruction, if any.

@@ -48,7 +48,7 @@ static __inline__ __m512 __DEFAULT_FN_ATTRS _mm512_maskz_dpph_ps(__mmask16 __U,
 /* VMPSADBW */
 #define _mm512_mpsadbw_epu8(A, B, imm)                                         \
   ((__m512i)__builtin_ia32_mpsadbw512((__v64qi)(__m512i)(A),                   \
-                                      (__v64qi)(__m512i)(B), (int)(imm)))
+                                      (__v64qi)(__m512i)(B), (__int32)(imm)))
 
 #define _mm512_mask_mpsadbw_epu8(W, U, A, B, imm)                              \
   ((__m512i)__builtin_ia32_selectw_512(                                        \

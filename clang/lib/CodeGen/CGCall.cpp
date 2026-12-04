@@ -2265,7 +2265,7 @@ static void getTrivialDefaultFunctionAttributes(
     FuncAttrs.addAttribute("indirect-tls-seg-refs");
   if (CodeGenOpts.NoImplicitFloat)
     FuncAttrs.addAttribute(llvm::Attribute::NoImplicitFloat);
-  if (CodeGenOpts.NocturneNoVectorBoundary)
+  if (LangOpts.isNocturneKernelOrUEFI())
     FuncAttrs.addAttribute("nocturne-no-vector-boundary");
 
   if (AttrOnCallSite) {
@@ -6312,8 +6312,14 @@ RValue CodeGenFunction::EmitCall(const CGFunctionInfo &CallInfo,
   SmallVector<llvm::OperandBundleDef, 1> BundleList =
       getBundlesForFunclet(CalleePtr);
 
-  if (SanOpts.has(SanitizerKind::KCFI) &&
-      !isa_and_nonnull<FunctionDecl>(TargetDecl))
+  // 前向きの CFI：番地が IR の上で決まっていない呼び出しを照らす。Nocturne では
+  // 仮想の呼び出しとメンバー関数へのポインターを含む全部で、no_sanitize でも
+  // 切れない。
+  if (getTarget().getTriple().isOSNocturne()
+          ? !isa<llvm::GlobalValue, llvm::InlineAsm>(
+                CalleePtr->stripPointerCasts())
+          : SanOpts.has(SanitizerKind::KCFI) &&
+                !isa_and_nonnull<FunctionDecl>(TargetDecl))
     EmitKCFIOperandBundle(ConcreteCallee, BundleList);
 
   // Add the pointer-authentication bundle.

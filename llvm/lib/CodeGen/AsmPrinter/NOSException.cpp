@@ -25,7 +25,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "NOSException.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/CodeGen/AsmPrinter.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstr.h"
@@ -134,6 +134,14 @@ void NOSException::frameInstruction(const MCCFIInstruction &Inst) {
     return;
   Row &R = Current;
   auto Saved = [&](unsigned Reg) { return savedIndex(Reg); };
+  // 記録が書けるのは、§0 の保たれる 6 個のレジスターの保存だけである。ほかの
+  // レジスターの保存を黙って捨てると、巻き戻した先でその値が壊れる。
+  auto Foreign = [&](uint64_t Reg) {
+    if (Reg == DwarfRSP)
+      return;
+    unsupported("rbx、rbp、r12〜r15 のほかのレジスター（DWARF の " +
+                Twine(Reg) + " 番）を保存する");
+  };
   switch (Inst.getOperation()) {
   case MCCFIInstruction::OpSameValue:
   case MCCFIInstruction::OpRestore: {
@@ -168,6 +176,8 @@ void NOSException::frameInstruction(const MCCFIInstruction &Inst) {
       R.SavedKnown[I] = true;
     } else if (Reg == DwarfRIP) {
       R.ReturnKnown = Offset == -8;
+    } else {
+      Foreign(Reg);
     }
     return;
   }
@@ -193,6 +203,8 @@ void NOSException::frameInstruction(const MCCFIInstruction &Inst) {
       R.SavedKnown[I] = false;
     else if (Reg == DwarfRIP)
       R.ReturnKnown = false;
+    else if (Inst.getOperation() != MCCFIInstruction::OpUndefined)
+      Foreign(Reg);
     return;
   }
   case MCCFIInstruction::OpEscape: {
@@ -215,6 +227,8 @@ void NOSException::frameInstruction(const MCCFIInstruction &Inst) {
           R.SavedKnown[I] = false;
         else if (Reg == DwarfRIP)
           R.ReturnKnown = false;
+        else
+          Foreign(Reg);
         return;
       }
     }
@@ -248,7 +262,7 @@ std::string NOSException::frameAt(Frame &F) const {
   if (R.CfaRegister == DwarfRSP)
     F.Base = 0;
   else if (R.CfaRegister == DwarfRBP)
-    F.Base = NOS_UNWIND_FRAME_RBP;
+    F.Base = NOS_UNWIND_FRAME_POINTER;
   else
     return "F（CFA）の基準のレジスターが rsp でも rbp でもない";
   if (R.CfaOffset < 0 || R.CfaOffset % 8)
@@ -308,7 +322,7 @@ static void emitImageOffset(AsmPrinter &Asm, const MCSymbol *S) {
     OS.emitInt64(0);
     return;
   }
-  auto Spec = Asm.MAI->getSpecifierForName("NOS_IMAGE");
+  auto Spec = Asm.MAI.getSpecifierForName("NOS_IMAGE");
   assert(Spec && "target MCAsmInfo must register NOS_IMAGE specifier");
   OS.emitValue(MCSymbolRefExpr::create(S, *Spec, Asm.OutContext), 8);
 }

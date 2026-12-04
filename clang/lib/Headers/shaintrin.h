@@ -33,7 +33,7 @@
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_sha1rnds4_epu32(__m128i V1, __m128i V2, const int M);
+/// __m128i _mm_sha1rnds4_epu32(__m128i V1, __m128i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c SHA1RNDS4 instruction.

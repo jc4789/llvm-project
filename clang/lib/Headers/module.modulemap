@@ -89,8 +89,6 @@ module _Builtin_intrinsics [system] [extern_c] {
     textual header "__wmmintrin_aes.h"
     textual header "__wmmintrin_pclmul.h"
 
-    textual header "mm3dnow.h"
-
     explicit module mm_malloc {
       requires !freestanding
       header "mm_malloc.h"

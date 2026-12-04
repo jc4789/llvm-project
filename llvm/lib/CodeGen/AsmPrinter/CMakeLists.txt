@@ -20,6 +20,7 @@ add_llvm_component_library(LLVMAsmPrinter
   DwarfUnit.cpp
   EHStreamer.cpp
   NOSException.cpp
+  NOSMetadata.cpp
   ErlangGCPrinter.cpp
   OcamlGCPrinter.cpp
   PseudoProbePrinter.cpp

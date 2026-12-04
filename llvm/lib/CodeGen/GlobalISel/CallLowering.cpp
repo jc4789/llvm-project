@@ -207,7 +207,7 @@ bool CallLowering::lowerCall(MachineIRBuilder &MIRBuilder, const CallBase &CB,
   auto Bundle = CB.getOperandBundle(LLVMContext::OB_kcfi);
   if (Bundle && CB.isIndirectCall()) {
     Info.CFIType = cast<ConstantInt>(Bundle->Inputs[0]);
-    assert(Info.CFIType->getType()->isIntegerTy(32) && "Invalid CFI type");
+    assert(Info.CFIType->getType()->isIntegerTy(64) && "Invalid CFI type");
   }
 
   if (auto Bundle = CB.getOperandBundle(LLVMContext::OB_deactivation_symbol)) {

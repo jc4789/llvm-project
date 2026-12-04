@@ -173,14 +173,14 @@ private:
   /// `PointerSumType` where it is used.
   class ExtraInfo final
       : TrailingObjects<ExtraInfo, MachineMemOperand *, MCSymbol *, MDNode *,
-                        uint32_t, Value *> {
+                        uint64_t, Value *> {
   public:
     static ExtraInfo *create(BumpPtrAllocator &Allocator,
                              ArrayRef<MachineMemOperand *> MMOs,
                              MCSymbol *PreInstrSymbol = nullptr,
                              MCSymbol *PostInstrSymbol = nullptr,
                              MDNode *HeapAllocMarker = nullptr,
-                             MDNode *PCSections = nullptr, uint32_t CFIType = 0,
+                             MDNode *PCSections = nullptr, uint64_t CFIType = 0,
                              MDNode *MMRAs = nullptr, Value *DS = nullptr) {
       bool HasPreInstrSymbol = PreInstrSymbol != nullptr;
       bool HasPostInstrSymbol = PostInstrSymbol != nullptr;
@@ -190,7 +190,7 @@ private:
       bool HasPCSections = PCSections != nullptr;
       bool HasDS = DS != nullptr;
       auto *Result = new (Allocator.Allocate(
-          totalSizeToAlloc<MachineMemOperand *, MCSymbol *, MDNode *, uint32_t,
+          totalSizeToAlloc<MachineMemOperand *, MCSymbol *, MDNode *, uint64_t,
                            Value *>(
               MMOs.size(), HasPreInstrSymbol + HasPostInstrSymbol,
               HasHeapAllocMarker + HasPCSections + HasMMRAs, HasCFIType, HasDS),
@@ -214,7 +214,7 @@ private:
       if (HasPCSections)
         Result->getTrailingObjects<MDNode *>()[MDNodeIdx++] = PCSections;
       if (HasCFIType)
-        Result->getTrailingObjects<uint32_t>()[0] = CFIType;
+        Result->getTrailingObjects<uint64_t>()[0] = CFIType;
       if (HasMMRAs)
         Result->getTrailingObjects<MDNode *>()[MDNodeIdx++] = MMRAs;
       if (HasDS)
@@ -247,8 +247,8 @@ private:
                  : nullptr;
     }
 
-    uint32_t getCFIType() const {
-      return HasCFIType ? getTrailingObjects<uint32_t>()[0] : 0;
+    uint64_t getCFIType() const {
+      return HasCFIType ? getTrailingObjects<uint64_t>()[0] : 0;
     }
 
     MDNode *getMMRAMetadata() const {
@@ -286,9 +286,9 @@ private:
       return HasPreInstrSymbol + HasPostInstrSymbol;
     }
     size_t numTrailingObjects(OverloadToken<MDNode *>) const {
-      return HasHeapAllocMarker + HasPCSections;
+      return HasHeapAllocMarker + HasPCSections + HasMMRAs;
     }
-    size_t numTrailingObjects(OverloadToken<uint32_t>) const {
+    size_t numTrailingObjects(OverloadToken<uint64_t>) const {
       return HasCFIType;
     }
     size_t numTrailingObjects(OverloadToken<Value *>) const { return HasDS; }
@@ -891,8 +891,8 @@ public:
     return nullptr;
   }
 
-  /// Helper to extract a CFI type hash if one has been added.
-  uint32_t getCFIType() const {
+  /// 前向きの CFI の識別子（無ければ 0）。
+  uint64_t getCFIType() const {
     if (!Info)
       return 0;
     if (ExtraInfo *EI = Info.get<EIIK_OutOfLine>())
@@ -1995,8 +1995,8 @@ public:
 
   LLVM_ABI void setMMRAMetadata(MachineFunction &MF, MDNode *MMRAs);
 
-  /// Set the CFI type for the instruction.
-  LLVM_ABI void setCFIType(MachineFunction &MF, uint32_t Type);
+  /// 前向きの CFI の識別子を付ける（0 は外す）。
+  LLVM_ABI void setCFIType(MachineFunction &MF, uint64_t Type);
 
   LLVM_ABI void setDeactivationSymbol(MachineFunction &MF, Value *DS);
 
@@ -2119,7 +2119,7 @@ private:
   void setExtraInfo(MachineFunction &MF, ArrayRef<MachineMemOperand *> MMOs,
                     MCSymbol *PreInstrSymbol, MCSymbol *PostInstrSymbol,
                     MDNode *HeapAllocMarker, MDNode *PCSections,
-                    uint32_t CFIType, MDNode *MMRAs, Value *DS);
+                    uint64_t CFIType, MDNode *MMRAs, Value *DS);
 };
 
 /// Special DenseMapInfo traits to compare MachineInstr* by *value* of the

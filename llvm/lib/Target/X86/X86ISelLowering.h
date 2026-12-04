@@ -23,17 +23,30 @@ namespace llvm {
   class X86TargetMachine;
 
   namespace X86 {
-    /// Current rounding mode is represented in bits 11:10 of FPSR. These
-    /// values are same as corresponding constants for rounding mode used
-    /// in glibc.
+  /// 丸めの向きの欄 RC の位置。x87 の制御語では bit 11:10（SDM 第 1 巻
+  /// 8.1.5.3）、MXCSR では bit 14:13（SDM 第 1 巻 10.2.3.2）。
+  constexpr unsigned X87RoundingShift = 10;
+  constexpr unsigned MXCSRRoundingShift = 13;
+
+  /// RC の値（SDM 第 1 巻 4.8.4.1 の表 4-9）を、x87 の制御語の RC の位置に
+  /// 置いた物。MXCSR の RC も同じ符号化である。
   enum RoundingMode {
-    rmInvalid = -1,         // For handle Invalid rounding mode
-    rmToNearest = 0,        // FE_TONEAREST
-    rmDownward = 1 << 10,   // FE_DOWNWARD
-    rmUpward = 2 << 10,     // FE_UPWARD
-    rmTowardZero = 3 << 10, // FE_TOWARDZERO
-    rmMask = 3 << 10        // Bit mask selecting rounding mode
+    rmInvalid = -1,
+    rmToNearest = 0 << X87RoundingShift,
+    rmDownward = 1 << X87RoundingShift,
+    rmUpward = 2 << X87RoundingShift,
+    rmTowardZero = 3 << X87RoundingShift,
+    rmMask = 3 << X87RoundingShift
   };
+
+  /// MXCSR の欄（SDM 第 1 巻 10.2.3 の図 10-3）。bit 31:16 は予約で、1 を
+  /// 書くと #GP になる。
+  constexpr uint32_t MXCSRFlags = 0x3F;              // bit 5:0：例外の旗
+  constexpr uint32_t MXCSRExceptionMasks = 0x3F << 7; // bit 12:7：例外の隠し
+  constexpr uint32_t MXCSRRoundingMask = 3u << MXCSRRoundingShift;
+  /// 電源投入の後の値 1F80H（SDM 第 1 巻 11.6.4 の表 11-2）：例外を全部
+  /// 隠し、近い方へ丸め、旗、FTZ、DAZ は 0。
+  constexpr uint32_t MXCSRDefault = MXCSRExceptionMasks;
   }
 
   /// Define some predicates that are used for node matching.

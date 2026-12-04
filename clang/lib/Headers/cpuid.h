@@ -296,37 +296,36 @@
 ///    location pointed to by \a __sig.
 /// \returns Returns 0 if \c CPUID is supported; otherwise returns the value
 ///    that \c CPUID returns in the \c EAX register.
-static __inline unsigned int __get_cpuid_max (unsigned int __leaf,
-                                              unsigned int *__sig)
-{
-    unsigned int __eax, __ebx, __ecx, __edx;
+static __inline unsigned __int32 __get_cpuid_max(unsigned __int32 __leaf,
+                                                 unsigned __int32 *__sig) {
+  unsigned __int32 __eax, __ebx, __ecx, __edx;
 #ifdef __i386__
-    int __cpuid_supported;
+  __int32 __cpuid_supported;
 
-    __asm("  pushf{l|d}\n"
-          "  pop{l|}   {%%|}eax\n"
-          "  mov{l|}   {%%eax,%%ecx|ecx,eax}\n"
-          "  xor{l|}   {$0x00200000,%%eax|eax,0x00200000}\n"
-          "  push{l|}  {%%|}eax\n"
-          "  popf{l|d}\n"
-          "  pushf{l|d}\n"
-          "  pop{l|}   {%%|}eax\n"
-          "  mov{l|}   {$0,%0|%0,0}\n"
-          "  cmp{l|}   {%%eax,%%ecx|ecx,eax}\n"
-          "  je     1f\n"
-          "  mov{l|}   {$1,%0|%0,1}\n"
-          "1:"
-          : "=r"(__cpuid_supported)
-          :
-          : "eax", "ecx");
-    if (!__cpuid_supported)
-        return 0;
+  __asm("  pushf{l|d}\n"
+        "  pop{l|}   {%%|}eax\n"
+        "  mov{l|}   {%%eax,%%ecx|ecx,eax}\n"
+        "  xor{l|}   {$0x00200000,%%eax|eax,0x00200000}\n"
+        "  push{l|}  {%%|}eax\n"
+        "  popf{l|d}\n"
+        "  pushf{l|d}\n"
+        "  pop{l|}   {%%|}eax\n"
+        "  mov{l|}   {$0,%0|%0,0}\n"
+        "  cmp{l|}   {%%eax,%%ecx|ecx,eax}\n"
+        "  je     1f\n"
+        "  mov{l|}   {$1,%0|%0,1}\n"
+        "1:"
+        : "=r"(__cpuid_supported)
+        :
+        : "eax", "ecx");
+  if (!__cpuid_supported)
+    return 0;
 #endif
 
-    __cpuid(__leaf, __eax, __ebx, __ecx, __edx);
-    if (__sig)
-        *__sig = __ebx;
-    return __eax;
+  __cpuid(__leaf, __eax, __ebx, __ecx, __edx);
+  if (__sig)
+    *__sig = __ebx;
+  return __eax;
 }
 
 /// For the requested \c CPUID leaf, queries the processor for information
@@ -355,17 +354,18 @@ static __inline unsigned int __get_cpuid_max (unsigned int __leaf,
 ///    \c CPUID stores output results.
 /// \returns Returns 1 if the requested \c CPUID leaf is supported; otherwise
 ///    returns 0.
-static __inline int __get_cpuid (unsigned int __leaf, unsigned int *__eax,
-                                 unsigned int *__ebx, unsigned int *__ecx,
-                                 unsigned int *__edx)
-{
-    unsigned int __max_leaf = __get_cpuid_max(__leaf & 0x80000000, 0);
+static __inline __int32 __get_cpuid(unsigned __int32 __leaf,
+                                    unsigned __int32 *__eax,
+                                    unsigned __int32 *__ebx,
+                                    unsigned __int32 *__ecx,
+                                    unsigned __int32 *__edx) {
+  unsigned __int32 __max_leaf = __get_cpuid_max(__leaf & 0x80000000, 0);
 
-    if (__max_leaf == 0 || __max_leaf < __leaf)
-        return 0;
+  if (__max_leaf == 0 || __max_leaf < __leaf)
+    return 0;
 
-    __cpuid(__leaf, *__eax, *__ebx, *__ecx, *__edx);
-    return 1;
+  __cpuid(__leaf, *__eax, *__ebx, *__ecx, *__edx);
+  return 1;
 }
 
 /// For the requested \c CPUID leaf and subleaf, queries the processor for
@@ -398,18 +398,17 @@ static __inline int __get_cpuid (unsigned int __leaf, unsigned int *__eax,
 ///    \c CPUID stores output results.
 /// \returns Returns 1 if the requested \c CPUID leaf is supported; otherwise
 ///    returns 0.
-static __inline int __get_cpuid_count (unsigned int __leaf,
-                                       unsigned int __subleaf,
-                                       unsigned int *__eax, unsigned int *__ebx,
-                                       unsigned int *__ecx, unsigned int *__edx)
-{
-    unsigned int __max_leaf = __get_cpuid_max(__leaf & 0x80000000, 0);
+static __inline __int32
+__get_cpuid_count(unsigned __int32 __leaf, unsigned __int32 __subleaf,
+                  unsigned __int32 *__eax, unsigned __int32 *__ebx,
+                  unsigned __int32 *__ecx, unsigned __int32 *__edx) {
+  unsigned __int32 __max_leaf = __get_cpuid_max(__leaf & 0x80000000, 0);
 
-    if (__max_leaf == 0 || __max_leaf < __leaf)
-        return 0;
+  if (__max_leaf == 0 || __max_leaf < __leaf)
+    return 0;
 
-    __cpuid_count(__leaf, __subleaf, *__eax, *__ebx, *__ecx, *__edx);
-    return 1;
+  __cpuid_count(__leaf, __subleaf, *__eax, *__ebx, *__ecx, *__edx);
+  return 1;
 }
 
 // In some configurations, __cpuidex is defined as a builtin (primarily
@@ -441,7 +440,8 @@ static __inline int __get_cpuid_count (unsigned int __leaf,
 /// \param __subleaf
 ///    An unsigned integer that identifies the sublevel (also called the
 ///    "subleaf") at which the \c CPUID instruction will be executed.
-static __inline void __cpuidex(int __cpu_info[4], int __leaf, int __subleaf) {
+static __inline void __cpuidex(__int32 __cpu_info[4], __int32 __leaf,
+                               __int32 __subleaf) {
   __cpuid_count(__leaf, __subleaf, __cpu_info[0], __cpu_info[1], __cpu_info[2],
                 __cpu_info[3]);
 }

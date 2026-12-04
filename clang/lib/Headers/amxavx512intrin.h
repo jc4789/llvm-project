@@ -25,7 +25,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowd2ps(__tile tsrc, unsigned int row);
+/// __m512i _tile_cvtrowd2ps(__tile tsrc, unsigned __int32 row);
 /// \endcode
 ///
 /// \code{.operation}
@@ -59,7 +59,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowd2psi(__tile tsrc, const unsigned int imm8);
+/// __m512i _tile_cvtrowd2psi(__tile tsrc, const unsigned __int32 imm8);
 /// \endcode
 ///
 /// \code{.operation}
@@ -94,7 +94,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2bf16h(__tile tsrc, unsigned int row);
+/// __m512i _tile_cvtrowps2bf16h(__tile tsrc, unsigned __int32 row);
 /// \endcode
 ///
 /// \code{.operation}
@@ -131,7 +131,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2bf16hi(__tile tsrc, const unsigned int imm8);
+/// __m512i _tile_cvtrowps2bf16hi(__tile tsrc, const unsigned __int32 imm8);
 /// \endcode
 ///
 /// \code{.operation}
@@ -168,7 +168,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2bf16l(__tile tsrc, unsigned int row);
+/// __m512i _tile_cvtrowps2bf16l(__tile tsrc, unsigned __int32 row);
 /// \endcode
 ///
 /// \code{.operation}
@@ -205,7 +205,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2bf16li(__tile tsrc, const unsigned int imm8);
+/// __m512i _tile_cvtrowps2bf16li(__tile tsrc, const unsigned __int32 imm8);
 /// \endcode
 ///
 /// \code{.operation}
@@ -242,7 +242,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2phh(__tile tsrc, unsigned int row);
+/// __m512i _tile_cvtrowps2phh(__tile tsrc, unsigned __int32 row);
 /// \endcode
 ///
 /// \code{.operation}
@@ -278,7 +278,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2phhi(__tile tsrc, constunsigned int imm8);
+/// __m512i _tile_cvtrowps2phhi(__tile tsrc, const unsigned __int32 imm8);
 /// \endcode
 ///
 /// \code{.operation}
@@ -315,7 +315,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2phl(__tile tsrc, unsigned int row);
+/// __m512i _tile_cvtrowps2phl(__tile tsrc, unsigned __int32 row);
 /// \endcode
 ///
 /// \code{.operation}
@@ -351,7 +351,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m512i _tile_cvtrowps2phli(__tile tsrc, const unsigned int imm8);
+/// __m512i _tile_cvtrowps2phli(__tile tsrc, const unsigned __int32 imm8);
 /// \endcode
 ///
 /// \code{.operation}
@@ -386,7 +386,7 @@
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m512 _tile_movrow(__tile a, unsigned b);
+/// __m512 _tile_movrow(__tile a, unsigned __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> TILEMOVROW </c> instruction.
@@ -418,7 +418,7 @@
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m512 _tile_movrowi(__tile a, const unsigned b);
+/// __m512 _tile_movrowi(__tile a, const unsigned __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> TILEMOVROW </c> instruction.
@@ -447,34 +447,34 @@
 /// This is internal intrinsic. C/C++ user should avoid calling it directly.
 
 static __inline__ __m512 __DEFAULT_FN_ATTRS_AVX512 _tile_cvtrowd2ps_internal(
-    unsigned short m, unsigned short n, _tile1024i src, unsigned u) {
+    unsigned short m, unsigned short n, _tile1024i src, unsigned __int32 u) {
   return __builtin_ia32_tcvtrowd2ps_internal(m, n, src, u);
 }
 
 static __inline__ __m512bh __DEFAULT_FN_ATTRS_AVX512
 _tile_cvtrowps2bf16h_internal(unsigned short m, unsigned short n,
-                              _tile1024i src, unsigned u) {
+                              _tile1024i src, unsigned __int32 u) {
   return __builtin_ia32_tcvtrowps2bf16h_internal(m, n, src, u);
 }
 
 static __inline__ __m512bh __DEFAULT_FN_ATTRS_AVX512
 _tile_cvtrowps2bf16l_internal(unsigned short m, unsigned short n,
-                              _tile1024i src, unsigned u) {
+                              _tile1024i src, unsigned __int32 u) {
   return __builtin_ia32_tcvtrowps2bf16l_internal(m, n, src, u);
 }
 
 static __inline__ __m512h __DEFAULT_FN_ATTRS_AVX512 _tile_cvtrowps2phh_internal(
-    unsigned short m, unsigned short n, _tile1024i src, unsigned u) {
+    unsigned short m, unsigned short n, _tile1024i src, unsigned __int32 u) {
   return __builtin_ia32_tcvtrowps2phh_internal(m, n, src, u);
 }
 
 static __inline__ __m512h __DEFAULT_FN_ATTRS_AVX512 _tile_cvtrowps2phl_internal(
-    unsigned short m, unsigned short n, _tile1024i src, unsigned u) {
+    unsigned short m, unsigned short n, _tile1024i src, unsigned __int32 u) {
   return __builtin_ia32_tcvtrowps2phl_internal(m, n, src, u);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS_AVX512 _tile_movrow_internal(
-    unsigned short m, unsigned short n, _tile1024i src, unsigned u) {
+    unsigned short m, unsigned short n, _tile1024i src, unsigned __int32 u) {
   return (__m512i)__builtin_ia32_tilemovrow_internal(m, n, src, u);
 }
 
@@ -494,7 +494,7 @@ static __inline__ __m512i __DEFAULT_FN_ATTRS_AVX512 _tile_movrow_internal(
 /// \returns
 ///    The destination v16f32 data. Size is 64 Bytes.
 __DEFAULT_FN_ATTRS_AVX512
-static __m512 __tile_cvtrowd2ps(__tile1024i src0, unsigned src1) {
+static __m512 __tile_cvtrowd2ps(__tile1024i src0, unsigned __int32 src1) {
   return _tile_cvtrowd2ps_internal(src0.row, src0.col, src0.tile, src1);
 }
 
@@ -513,7 +513,7 @@ static __m512 __tile_cvtrowd2ps(__tile1024i src0, unsigned src1) {
 /// \returns
 ///    The destination v32bf16 data. Size is 64 Bytes.
 __DEFAULT_FN_ATTRS_AVX512
-static __m512bh __tile_cvtrowps2bf16h(__tile1024i src0, unsigned src1) {
+static __m512bh __tile_cvtrowps2bf16h(__tile1024i src0, unsigned __int32 src1) {
   return _tile_cvtrowps2bf16h_internal(src0.row, src0.col, src0.tile, src1);
 }
 
@@ -532,7 +532,7 @@ static __m512bh __tile_cvtrowps2bf16h(__tile1024i src0, unsigned src1) {
 /// \returns
 ///    The destination v32bf16 data. Size is 64 Bytes.
 __DEFAULT_FN_ATTRS_AVX512
-static __m512bh __tile_cvtrowps2bf16l(__tile1024i src0, unsigned src1) {
+static __m512bh __tile_cvtrowps2bf16l(__tile1024i src0, unsigned __int32 src1) {
   return _tile_cvtrowps2bf16l_internal(src0.row, src0.col, src0.tile, src1);
 }
 
@@ -551,7 +551,7 @@ static __m512bh __tile_cvtrowps2bf16l(__tile1024i src0, unsigned src1) {
 /// \returns
 ///    The destination v32fp16 data. Size is 64 Bytes.
 __DEFAULT_FN_ATTRS_AVX512
-static __m512h __tile_cvtrowps2phh(__tile1024i src0, unsigned src1) {
+static __m512h __tile_cvtrowps2phh(__tile1024i src0, unsigned __int32 src1) {
   return _tile_cvtrowps2phh_internal(src0.row, src0.col, src0.tile, src1);
 }
 
@@ -570,7 +570,7 @@ static __m512h __tile_cvtrowps2phh(__tile1024i src0, unsigned src1) {
 /// \returns
 ///    The destination v32fp16 data. Size is 64 Bytes.
 __DEFAULT_FN_ATTRS_AVX512
-static __m512h __tile_cvtrowps2phl(__tile1024i src0, unsigned src1) {
+static __m512h __tile_cvtrowps2phl(__tile1024i src0, unsigned __int32 src1) {
   return _tile_cvtrowps2phl_internal(src0.row, src0.col, src0.tile, src1);
 }
 
@@ -588,7 +588,7 @@ static __m512h __tile_cvtrowps2phl(__tile1024i src0, unsigned src1) {
 /// \returns
 ///    The destination v16i32 data. Size is 64 Bytes.
 __DEFAULT_FN_ATTRS_AVX512
-static __m512i __tile_movrow(__tile1024i src0, unsigned src1) {
+static __m512i __tile_movrow(__tile1024i src0, unsigned __int32 src1) {
   return (__m512i)_tile_movrow_internal(src0.row, src0.col, src0.tile, src1);
 }
 

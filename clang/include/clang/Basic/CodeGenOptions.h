@@ -26,7 +26,6 @@
 #include "llvm/Support/Regex.h"
 #include "llvm/Target/TargetOptions.h"
 #include "llvm/Transforms/Instrumentation/AddressSanitizerOptions.h"
-#include "llvm/Transforms/Utils/KCFIHash.h"
 #include <map>
 #include <memory>
 #include <string>
@@ -422,6 +421,11 @@ public:
   /// identifier is unique at link time.
   std::string UniqueSourceFileIdentifier;
 
+  /// Nocturne：この翻訳単位を組み込むイメージの名前（--name=）。コンパイラーが出す
+  /// 呼び出しのうち、このライブラリーへの物はインポートにしない
+  /// （docs/nocturne-clang-cli.md の 2.1、2.2）。
+  std::string NocturneImageName;
+
   enum RemarkKind {
     RK_Missing,            // Remark argument not present on the command line.
     RK_Enabled,            // Remark enabled via '-Rgroup'.
@@ -553,8 +557,6 @@ public:
   /// binary metadata pass should not be instrumented.
   std::vector<std::string> SanitizeMetadataIgnorelistFiles;
 
-  /// Hash algorithm to use for KCFI type IDs.
-  llvm::KCFIHashAlgorithm SanitizeKcfiHash;
 
   /// Name of the stack usage file (i.e., .su file) if user passes
   /// -fstack-usage. If empty, it can be implied that -fstack-usage is not

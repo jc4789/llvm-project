@@ -9381,7 +9381,7 @@ void SelectionDAGBuilder::LowerCallTo(const CallBase &CB, SDValue Callee,
         report_fatal_error(
             "Target doesn't support calls with kcfi operand bundles.");
       CFIType = cast<ConstantInt>(Bundle->Inputs[0]);
-      assert(CFIType->getType()->isIntegerTy(32) && "Invalid CFI type");
+      assert(CFIType->getType()->isIntegerTy(64) && "Invalid CFI type");
     }
   }
 
@@ -11441,6 +11441,10 @@ static AttributeList getReturnAttrs(TargetLowering::CallLoweringInfo &CLI) {
 std::pair<SDValue, SDValue>
 TargetLowering::LowerCallTo(TargetLowering::CallLoweringInfo &CLI) const {
   LLVMContext &Context = CLI.RetTy->getContext();
+  if (const auto *Symbol = dyn_cast<ExternalSymbolSDNode>(CLI.Callee))
+    noteExternalCall(CLI.DAG.getMachineFunction(), Symbol->getSymbol(),
+                     CLI.OrigRetTy, CLI.RetSExt, CLI.RetZExt, CLI.Args,
+                     CLI.NumFixedArgs, CLI.IsVarArg);
 
   // Handle the incoming return values from the call.
   CLI.Ins.clear();

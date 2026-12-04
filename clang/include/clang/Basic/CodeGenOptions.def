@@ -199,7 +199,7 @@ CODEGENOPT(MisExpect         , 1, 0, Benign) ///< Set when -Wmisexpect is enable
 CODEGENOPT(EnableSegmentedStacks , 1, 0, Benign) ///< Set when -fsplit-stack is enabled.
 CODEGENOPT(StackClashProtector, 1, 0, Benign) ///< Set when -fstack-clash-protection is enabled.
 CODEGENOPT(NoImplicitFloat   , 1, 0, Benign) ///< Set when -mno-implicit-float is enabled.
-CODEGENOPT(NocturneNoVectorBoundary, 1, 0, Benign) ///< Nocturne kernel/uefi: forbid float/vector types at function boundaries without changing the single ABI.
+CODEGENOPT(NocturneLibcallImports, 1, 0, Benign) ///< Nocturne user: import compiler-emitted calls into the core library (docs/nocturne-clang-cli.md 2.2).
 CODEGENOPT(NullPointerIsValid , 1, 0, Benign) ///< Assume Null pointer deference is defined.
 CODEGENOPT(StrictLifetimes , 1, 0, Benign) ///< Assume an object is dead
                                            ///< after its destructor returns.
@@ -299,7 +299,6 @@ CODEGENOPT(SanitizeCfiICallNormalizeIntegers, 1, 0, Benign) ///< Normalize integ
                                                             ///< CFI icall function signatures
 CODEGENOPT(SanitizeCfiCanonicalJumpTables, 1, 0, Benign) ///< Make jump table symbols canonical
                                                          ///< instead of creating a local jump table.
-CODEGENOPT(SanitizeKcfiArity, 1, 0, Benign) ///< Embed arity in KCFI patchable function prefix
 CODEGENOPT(SanitizeCoverageType, 2, 0, Benign) ///< Type of sanitizer coverage
                                                ///< instrumentation.
 CODEGENOPT(SanitizeCoverageIndirectCalls, 1, 0, Benign) ///< Enable sanitizer coverage

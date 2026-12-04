@@ -11,7 +11,7 @@
 #define LLVM_MC_MCNOSOBJECTWRITER_H
 
 #include "llvm/ADT/ArrayRef.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/MC/MCObjectWriter.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/TargetParser/Triple.h"

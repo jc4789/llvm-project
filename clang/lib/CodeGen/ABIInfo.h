@@ -28,6 +28,8 @@ class FixedVectorType;
 namespace clang {
 class ASTContext;
 class CodeGenOptions;
+class FunctionDecl;
+class FunctionProtoType;
 class TargetInfo;
 
 namespace CodeGen {
@@ -73,16 +75,13 @@ public:
 
   virtual void computeInfo(CodeGen::CGFunctionInfo &FI) const = 0;
 
-  /// Compute the lowercase-hex encoded .NOS calling-shape seal (docs/nos.md
-  /// §3.5) for a function whose ABI classification has already been computed
-  /// into \p FI. Non-Nocturne targets return an empty string. On Nocturne,
-  /// encountering an unsupported/unencodable type reports a hard compile error
-  /// at \p Loc before returning an empty string so no shapeless symbol is ever
-  /// emitted silently.
-  virtual std::string
-  computeNocturneCallingShape(const CodeGen::CGFunctionInfo &FI,
-                              SourceLocation Loc = SourceLocation()) const {
-    return {};
+  /// 関数の型 FnType の関数を、関数 Context（null は翻訳の単位）の機能で組んだ
+  /// 時に、呼び方が広いベクターの形になるか（Nocturne の
+  /// docs/nocturne-native-abi.md の §0「呼び方の形」）。形を一つしか持たない
+  /// ターゲットは false。
+  virtual bool usesNocturneWideVectorForm(const FunctionProtoType *FnType,
+                                          const FunctionDecl *Context) const {
+    return false;
   }
 
   /// EmitVAArg - Emit the target dependent code to load a value of

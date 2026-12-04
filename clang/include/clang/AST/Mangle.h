@@ -345,6 +345,12 @@ public:
   virtual void mangleThreadLocalInit(const VarDecl *D, raw_ostream &) = 0;
   virtual void mangleThreadLocalWrapper(const VarDecl *D, raw_ostream &) = 0;
 
+  /// 前向きの CFI の識別子の入力（Nocturne の docs/nocturne-native-abi.md の §0）。
+  /// FnType は呼ぶ側から見た関数の型で、this を最初の引数に置き、引数の型を
+  /// 調整し、上の段の修飾と noexcept を除いた物。Wide は広いベクターの形。
+  virtual void mangleCFIFunctionType(const FunctionProtoType *FnType, bool Wide,
+                                     raw_ostream &) = 0;
+
   static bool classof(const MangleContext *C) {
     return C->getKind() == MK_Nocturne;
   }

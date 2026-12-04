@@ -139,8 +139,16 @@ X86LegalizerInfo::X86LegalizerInfo(const X86Subtarget &STI,
       .legalFor(HasSSE2 || UseX87, {s64})
       .legalFor(UseX87, {s80});
 
+  // 浮動小数の制御と状態は、x87 の制御語と状態と、MXCSR にある。x87 が無ければ
+  // MXCSR だけにある（SDM 第 1 巻 10.2.3）。
+  bool UseMXCSROnly = !Subtarget.useSoftFloat() && !Subtarget.hasX87() && HasSSE1;
   getActionDefinitionsBuilder({G_GET_ROUNDING, G_SET_ROUNDING})
-      .customFor({s32});
+      .customFor(UseX87 || UseMXCSROnly, {s32});
+  getActionDefinitionsBuilder(
+      {G_GET_FPENV, G_SET_FPENV, G_GET_FPMODE, G_SET_FPMODE})
+      .customFor(UseMXCSROnly, {s64});
+  getActionDefinitionsBuilder({G_RESET_FPENV, G_RESET_FPMODE})
+      .customIf([=](const LegalityQuery &) { return UseMXCSROnly; });
 
   // merge/unmerge
   for (unsigned Op : {G_MERGE_VALUES, G_UNMERGE_VALUES}) {
@@ -628,6 +636,95 @@ X86LegalizerInfo::X86LegalizerInfo(const X86Subtarget &STI,
   verify(*STI.getInstrInfo());
 }
 
+/// MXCSR を読む。結果は s32。
+static Register readMXCSR(LegalizerHelper &Helper) {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineFunction &MF = MIRBuilder.getMF();
+  MachinePointerInfo PtrInfo;
+  Register StackPtr =
+      Helper.createStackTemporary(TypeSize::getFixed(4), Align(4), PtrInfo)
+          .getReg(0);
+  MIRBuilder.buildInstr(TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
+      .addIntrinsicID(Intrinsic::x86_sse_stmxcsr)
+      .addUse(StackPtr)
+      .addMemOperand(MF.getMachineMemOperand(
+          PtrInfo, MachineMemOperand::MOStore, 4, Align(4)));
+  auto *LoadMMO = MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOLoad,
+                                          4, Align(4));
+  return MIRBuilder.buildLoad(LLT::scalar(32), StackPtr, *LoadMMO).getReg(0);
+}
+
+/// MXCSR に s32 の Value を書く。
+static void writeMXCSR(LegalizerHelper &Helper, Register Value) {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineFunction &MF = MIRBuilder.getMF();
+  MachinePointerInfo PtrInfo;
+  Register StackPtr =
+      Helper.createStackTemporary(TypeSize::getFixed(4), Align(4), PtrInfo)
+          .getReg(0);
+  auto *StoreMMO = MF.getMachineMemOperand(
+      PtrInfo, MachineMemOperand::MOStore, 4, Align(4));
+  MIRBuilder.buildStore(Value, StackPtr, *StoreMMO);
+  MIRBuilder.buildInstr(TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
+      .addIntrinsicID(Intrinsic::x86_sse_ldmxcsr)
+      .addUse(StackPtr)
+      .addMemOperand(MF.getMachineMemOperand(
+          PtrInfo, MachineMemOperand::MOLoad, 4, Align(4)));
+}
+
+/// MXCSR の旗を残し、ほかの bit を s32 の Control の物にする。
+static void setMXCSRControl(LegalizerHelper &Helper, Register Control) {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const LLT s32 = LLT::scalar(32);
+  auto Flags = MIRBuilder.buildAnd(
+      s32, readMXCSR(Helper), MIRBuilder.buildConstant(s32, X86::MXCSRFlags));
+  auto Rest = MIRBuilder.buildAnd(
+      s32, Control, MIRBuilder.buildConstant(s32, ~X86::MXCSRFlags));
+  writeMXCSR(Helper,
+             MIRBuilder.buildOr(s32, Flags, Rest, MachineInstr::Disjoint)
+                 .getReg(0));
+}
+
+/// x87 が無い時の浮動小数の環境と制御のモード（X86ISelLowering.cpp の
+/// SelectionDAG の下げ方と同じ形）。環境は MXCSR を 0 で 64 bit に広げた値、
+/// モードはそこから旗を除いた値で、モードを書く時は旗を変えない。
+static bool legalizeMXCSRState(MachineInstr &MI, LegalizerHelper &Helper) {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const LLT s32 = LLT::scalar(32);
+  switch (MI.getOpcode()) {
+  case TargetOpcode::G_GET_FPENV:
+    MIRBuilder.buildZExt(MI.getOperand(0).getReg(), readMXCSR(Helper));
+    break;
+  case TargetOpcode::G_GET_FPMODE:
+    MIRBuilder.buildZExt(
+        MI.getOperand(0).getReg(),
+        MIRBuilder.buildAnd(s32, readMXCSR(Helper),
+                            MIRBuilder.buildConstant(s32, ~X86::MXCSRFlags)));
+    break;
+  case TargetOpcode::G_SET_FPENV:
+    writeMXCSR(Helper,
+               MIRBuilder.buildTrunc(s32, MI.getOperand(0).getReg()).getReg(0));
+    break;
+  case TargetOpcode::G_RESET_FPENV:
+    writeMXCSR(Helper,
+               MIRBuilder.buildConstant(s32, X86::MXCSRDefault).getReg(0));
+    break;
+  case TargetOpcode::G_SET_FPMODE:
+    setMXCSRControl(
+        Helper,
+        MIRBuilder.buildTrunc(s32, MI.getOperand(0).getReg()).getReg(0));
+    break;
+  case TargetOpcode::G_RESET_FPMODE:
+    setMXCSRControl(
+        Helper, MIRBuilder.buildConstant(s32, X86::MXCSRDefault).getReg(0));
+    break;
+  default:
+    llvm_unreachable("浮動小数の環境と制御のモードの命令でない");
+  }
+  MI.eraseFromParent();
+  return true;
+}
+
 bool X86LegalizerInfo::legalizeCustom(LegalizerHelper &Helper, MachineInstr &MI,
                                       LostDebugLocObserver &LocObserver) const {
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
@@ -652,6 +749,13 @@ bool X86LegalizerInfo::legalizeCustom(LegalizerHelper &Helper, MachineInstr &MI,
     return legalizeGETROUNDING(MI, MRI, Helper);
   case TargetOpcode::G_SET_ROUNDING:
     return legalizeSETROUNDING(MI, MRI, Helper);
+  case TargetOpcode::G_GET_FPENV:
+  case TargetOpcode::G_SET_FPENV:
+  case TargetOpcode::G_RESET_FPENV:
+  case TargetOpcode::G_GET_FPMODE:
+  case TargetOpcode::G_SET_FPMODE:
+  case TargetOpcode::G_RESET_FPMODE:
+    return legalizeMXCSRState(MI, Helper);
   case TargetOpcode::G_GLOBAL_VALUE:
     return legalizeGLOBAL_VALUE(MI, MRI, Helper);
   }
@@ -823,28 +927,6 @@ bool X86LegalizerInfo::legalizeNarrowingStore(MachineInstr &MI,
 bool X86LegalizerInfo::legalizeGETROUNDING(MachineInstr &MI,
                                            MachineRegisterInfo &MRI,
                                            LegalizerHelper &Helper) const {
-  /*
-   The rounding mode is in bits 11:10 of FPSR, and has the following
-   settings:
-     00 Round to nearest
-     01 Round to -inf
-     10 Round to +inf
-     11 Round to 0
-
-  GET_ROUNDING, on the other hand, expects the following:
-    -1 Undefined
-     0 Round to 0
-     1 Round to nearest
-     2 Round to +inf
-     3 Round to -inf
-
-  To perform the conversion, we use a packed lookup table of the four 2-bit
-  values that we can index by FPSP[11:10]
-    0x2d --> (0b00,10,11,01) --> (0,2,3,1) >> FPSR[11:10]
-
-    (0x2d >> ((FPSR >> 9) & 6)) & 3
-  */
-
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
   MachineFunction &MF = MIRBuilder.getMF();
   Register Dst = MI.getOperand(0).getReg();
@@ -853,37 +935,39 @@ bool X86LegalizerInfo::legalizeGETROUNDING(MachineInstr &MI,
   const LLT s16 = LLT::scalar(16);
   const LLT s32 = LLT::scalar(32);
 
-  // Save FP Control Word to stack slot
-  int MemSize = 2;
-  Align Alignment = Align(2);
-  MachinePointerInfo PtrInfo;
-  auto StackTemp = Helper.createStackTemporary(TypeSize::getFixed(MemSize),
-                                               Alignment, PtrInfo);
-  Register StackPtr = StackTemp.getReg(0);
+  // 浮動小数の演算の丸めを決めるレジスターの値を読む。x87 があれば x87 の
+  // 制御語、無ければ MXCSR。
+  Register Control;
+  unsigned RoundingShift;
+  if (Subtarget.hasX87()) {
+    MachinePointerInfo PtrInfo;
+    Register StackPtr =
+        Helper.createStackTemporary(TypeSize::getFixed(2), Align(2), PtrInfo)
+            .getReg(0);
+    MIRBuilder.buildInstr(X86::G_FNSTCW16)
+        .addUse(StackPtr)
+        .addMemOperand(MF.getMachineMemOperand(
+            PtrInfo, MachineMemOperand::MOStore, 2, Align(2)));
+    auto *LoadMMO = MF.getMachineMemOperand(
+        PtrInfo, MachineMemOperand::MOLoad, 2, Align(2));
+    Control =
+        MIRBuilder.buildZExt(s32, MIRBuilder.buildLoad(s16, StackPtr, *LoadMMO))
+            .getReg(0);
+    RoundingShift = X86::X87RoundingShift;
+  } else {
+    Control = readMXCSR(Helper);
+    RoundingShift = X86::MXCSRRoundingShift;
+  }
 
-  auto StoreMMO = MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOStore,
-                                          MemSize, Alignment);
-
-  // Store FP Control Word to stack slot using G_FNSTCW16
-  MIRBuilder.buildInstr(X86::G_FNSTCW16)
-      .addUse(StackPtr)
-      .addMemOperand(StoreMMO);
-
-  // Load FP Control Word from stack slot
-  auto LoadMMO = MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOLoad,
-                                         MemSize, Alignment);
-
-  auto CWD32 =
-      MIRBuilder.buildZExt(s32, MIRBuilder.buildLoad(s16, StackPtr, *LoadMMO));
+  // GET_ROUNDING の値（0 は 0 の方、1 は近い方、2 は正の無限大、3 は負の
+  // 無限大）は、RC の符号化（00 近い方、01 負の無限大、10 正の無限大、11 0
+  // の方：SDM 第 1 巻 4.8.4.1 の表 4-9）と違う。RC の値の順に四つの答えを
+  // 2 bit ずつ詰めた 0x2d を、RC の 2 倍だけ右へずらして訳す。
   auto Shifted8 = MIRBuilder.buildTrunc(
-      s8, MIRBuilder.buildLShr(s32, CWD32, MIRBuilder.buildConstant(s8, 9)));
+      s8, MIRBuilder.buildLShr(s32, Control,
+                               MIRBuilder.buildConstant(s8, RoundingShift - 1)));
   auto Masked32 = MIRBuilder.buildZExt(
       s32, MIRBuilder.buildAnd(s8, Shifted8, MIRBuilder.buildConstant(s8, 6)));
-
-  // LUT is a packed lookup table (0x2d) used to map the 2-bit x87 FPU rounding
-  // mode (from bits 11:10 of the control word) to the values expected by
-  // GET_ROUNDING. The mapping is performed by shifting LUT right by the
-  // extracted rounding mode and masking the result with 3 to obtain the final
   auto LUT = MIRBuilder.buildConstant(s32, 0x2d);
   auto LUTShifted = MIRBuilder.buildLShr(s32, LUT, Masked32);
   auto RetVal =
@@ -906,39 +990,14 @@ bool X86LegalizerInfo::legalizeSETROUNDING(MachineInstr &MI,
   const LLT s16 = LLT::scalar(16);
   const LLT s32 = LLT::scalar(32);
 
-  // Allocate stack slot for control word and MXCSR (4 bytes).
-  int MemSize = 4;
-  Align Alignment = Align(4);
-  MachinePointerInfo PtrInfo;
-  auto StackTemp = Helper.createStackTemporary(TypeSize::getFixed(MemSize),
-                                               Alignment, PtrInfo);
-  Register StackPtr = StackTemp.getReg(0);
-
-  auto StoreMMO =
-      MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOStore, 2, Align(2));
-  MIRBuilder.buildInstr(X86::G_FNSTCW16)
-      .addUse(StackPtr)
-      .addMemOperand(StoreMMO);
-
-  auto LoadMMO =
-      MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOLoad, 2, Align(2));
-  auto CWD16 = MIRBuilder.buildLoad(s16, StackPtr, *LoadMMO);
-
-  // Clear RM field (bits 11:10)
-  auto ClearedCWD =
-      MIRBuilder.buildAnd(s16, CWD16, MIRBuilder.buildConstant(s16, 0xf3ff));
-
-  // Check if Src is a constant
+  // 新しい RC を、x87 の制御語の位置（bit 11:10）に作る。
   auto *SrcDef = MRI.getVRegDef(Src);
   Register RMBits;
-  Register MXCSRRMBits;
-
   if (SrcDef && SrcDef->getOpcode() == TargetOpcode::G_CONSTANT) {
     uint64_t RM = getIConstantFromReg(Src, MRI).getZExtValue();
     int FieldVal = X86::getRoundingModeX86(RM);
 
     if (FieldVal == X86::rmInvalid) {
-      FieldVal = X86::rmToNearest;
       LLVMContext &C = MF.getFunction().getContext();
       C.diagnose(DiagnosticInfoUnsupported(
           MF.getFunction(), "rounding mode is not supported by X86 hardware",
@@ -946,9 +1005,7 @@ bool X86LegalizerInfo::legalizeSETROUNDING(MachineInstr &MI,
       return false;
     }
 
-    FieldVal = FieldVal << 3;
     RMBits = MIRBuilder.buildConstant(s16, FieldVal).getReg(0);
-    MXCSRRMBits = MIRBuilder.buildConstant(s32, FieldVal).getReg(0);
   } else {
     // Convert Src (rounding mode) to bits for control word
     // (0xc9 << (2 * Src + 4)) & 0xc00
@@ -959,65 +1016,54 @@ bool X86LegalizerInfo::legalizeSETROUNDING(MachineInstr &MI,
     auto ShiftAmt8 = MIRBuilder.buildTrunc(s8, ShiftAmt);
     auto Shifted = MIRBuilder.buildShl(s16, MIRBuilder.buildConstant(s16, 0xc9),
                                        ShiftAmt8);
-    RMBits =
-        MIRBuilder.buildAnd(s16, Shifted, MIRBuilder.buildConstant(s16, 0xc00))
-            .getReg(0);
-
-    // For non-constant case, we still need to compute MXCSR bits dynamically
-    auto RMBits32 = MIRBuilder.buildZExt(s32, RMBits);
-    MXCSRRMBits =
-        MIRBuilder.buildShl(s32, RMBits32, MIRBuilder.buildConstant(s32, 3))
-            .getReg(0);
+    RMBits = MIRBuilder
+                 .buildAnd(s16, Shifted,
+                           MIRBuilder.buildConstant(s16, X86::rmMask))
+                 .getReg(0);
   }
-  // Update rounding mode bits
-  auto NewCWD =
-      MIRBuilder.buildOr(s16, ClearedCWD, RMBits, MachineInstr::Disjoint);
 
-  // Store new FP Control Word to stack
-  auto StoreNewMMO =
-      MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOStore, 2, Align(2));
-  MIRBuilder.buildStore(NewCWD, StackPtr, *StoreNewMMO);
+  if (Subtarget.hasX87()) {
+    MachinePointerInfo PtrInfo;
+    Register StackPtr =
+        Helper.createStackTemporary(TypeSize::getFixed(2), Align(2), PtrInfo)
+            .getReg(0);
+    MIRBuilder.buildInstr(X86::G_FNSTCW16)
+        .addUse(StackPtr)
+        .addMemOperand(MF.getMachineMemOperand(
+            PtrInfo, MachineMemOperand::MOStore, 2, Align(2)));
+    auto *LoadMMO = MF.getMachineMemOperand(
+        PtrInfo, MachineMemOperand::MOLoad, 2, Align(2));
+    auto CWD16 = MIRBuilder.buildLoad(s16, StackPtr, *LoadMMO);
 
-  // Load FP control word from the slot using G_FLDCW16
-  auto LoadNewMMO =
-      MF.getMachineMemOperand(PtrInfo, MachineMemOperand::MOLoad, 2, Align(2));
-  MIRBuilder.buildInstr(X86::G_FLDCW16)
-      .addUse(StackPtr)
-      .addMemOperand(LoadNewMMO);
+    // Clear RM field (bits 11:10) and put the new one.
+    auto ClearedCWD = MIRBuilder.buildAnd(
+        s16, CWD16, MIRBuilder.buildConstant(s16, ~X86::rmMask & 0xffff));
+    auto NewCWD =
+        MIRBuilder.buildOr(s16, ClearedCWD, RMBits, MachineInstr::Disjoint);
 
+    auto *StoreMMO = MF.getMachineMemOperand(
+        PtrInfo, MachineMemOperand::MOStore, 2, Align(2));
+    MIRBuilder.buildStore(NewCWD, StackPtr, *StoreMMO);
+    MIRBuilder.buildInstr(X86::G_FLDCW16)
+        .addUse(StackPtr)
+        .addMemOperand(MF.getMachineMemOperand(
+            PtrInfo, MachineMemOperand::MOLoad, 2, Align(2)));
+  }
+
+  // MXCSR の RC は、x87 と同じ符号化で、位置だけが違う（SDM 第 1 巻
+  // 4.8.4.1）。
   if (Subtarget.hasSSE1()) {
-    // Store MXCSR to stack (use STMXCSR)
-    auto StoreMXCSRMMO = MF.getMachineMemOperand(
-        PtrInfo, MachineMemOperand::MOStore, 4, Align(4));
-    MIRBuilder.buildInstr(TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
-        .addIntrinsicID(Intrinsic::x86_sse_stmxcsr)
-        .addUse(StackPtr)
-        .addMemOperand(StoreMXCSRMMO);
-
-    // Load MXCSR from stack
-    auto LoadMXCSRMMO = MF.getMachineMemOperand(
-        PtrInfo, MachineMemOperand::MOLoad, 4, Align(4));
-    auto MXCSR = MIRBuilder.buildLoad(s32, StackPtr, *LoadMXCSRMMO);
-
-    // Clear RM field (bits 14:13)
     auto ClearedMXCSR = MIRBuilder.buildAnd(
-        s32, MXCSR, MIRBuilder.buildConstant(s32, 0xffff9fff));
-
-    // Update rounding mode bits
-    auto NewMXCSR = MIRBuilder.buildOr(s32, ClearedMXCSR, MXCSRRMBits);
-
-    // Store new MXCSR to stack
-    auto StoreNewMXCSRMMO = MF.getMachineMemOperand(
-        PtrInfo, MachineMemOperand::MOStore, 4, Align(4));
-    MIRBuilder.buildStore(NewMXCSR, StackPtr, *StoreNewMXCSRMMO);
-
-    // Load MXCSR from stack (use LDMXCSR)
-    auto LoadNewMXCSRMMO = MF.getMachineMemOperand(
-        PtrInfo, MachineMemOperand::MOLoad, 4, Align(4));
-    MIRBuilder.buildInstr(TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
-        .addIntrinsicID(Intrinsic::x86_sse_ldmxcsr)
-        .addUse(StackPtr)
-        .addMemOperand(LoadNewMXCSRMMO);
+        s32, readMXCSR(Helper),
+        MIRBuilder.buildConstant(s32, ~X86::MXCSRRoundingMask));
+    auto MXCSRRMBits = MIRBuilder.buildShl(
+        s32, MIRBuilder.buildZExt(s32, RMBits),
+        MIRBuilder.buildConstant(
+            s32, X86::MXCSRRoundingShift - X86::X87RoundingShift));
+    writeMXCSR(Helper, MIRBuilder
+                           .buildOr(s32, ClearedMXCSR, MXCSRRMBits,
+                                    MachineInstr::Disjoint)
+                           .getReg(0));
   }
 
   MI.eraseFromParent();

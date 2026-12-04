@@ -788,7 +788,7 @@ bool X86FastISel::handleConstantAddresses(const Value *V, X86AddressMode &AM) {
 
         if (Subtarget->isPICStyleRIPRel() || GVFlags == X86II::MO_GOTPCREL ||
             GVFlags == X86II::MO_GOTPCREL_NORELAX ||
-            GVFlags == X86II::MO_NOS_IMPORT)
+            GVFlags == X86II::MO_NOS_WORD)
           StubAM.Base.Reg = X86::RIP;
 
         LoadReg = createResultReg(RC);
@@ -3572,8 +3572,12 @@ bool X86FastISel::fastLowerCall(CallLoweringInfo &CLI) {
   } else {
     // Direct call.
     assert(GV && "Not a direct call");
-    // See if we need any target-specific flags on the GV operand.
-    unsigned char OpFlags = Subtarget->classifyGlobalFunctionReference(GV);
+    // See if we need any target-specific flags on the GV operand. A call to a
+    // symbol is classified by the symbol, as in the DAG path.
+    unsigned char OpFlags =
+        Symbol ? Subtarget->classifyExternalCall(Symbol->getName(),
+                                                 *GV->getParent())
+               : Subtarget->classifyGlobalFunctionReference(GV);
     if (OpFlags == X86II::MO_PLT && !Is64Bit &&
         TM.getRelocationModel() == Reloc::Static && isa<Function>(GV) &&
         cast<Function>(GV)->isIntrinsic())
@@ -3585,7 +3589,7 @@ bool X86FastISel::fastLowerCall(CallLoweringInfo &CLI) {
                     OpFlags == X86II::MO_GOTPCREL ||
                     OpFlags == X86II::MO_GOTPCREL_NORELAX ||
                     OpFlags == X86II::MO_COFFSTUB ||
-                    OpFlags == X86II::MO_NOS_IMPORT;
+                    OpFlags == X86II::MO_NOS_WORD;
     unsigned CallOpc = NeedLoad
                            ? (Is64Bit ? X86::CALL64m : X86::CALL32m)
                            : (Is64Bit ? X86::CALL64pcrel32 : X86::CALLpcrel32);

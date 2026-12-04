@@ -25,13 +25,6 @@ typedef long long __m128i_u
 /* Type defines.  */
 typedef double __v2df __attribute__((__vector_size__(16)));
 
-/* Unsigned types */
-typedef unsigned long long __v2du __attribute__((__vector_size__(16)));
-
-/* We need an explicitly signed variant for char. Note that this shouldn't
- * appear in the interface though. */
-typedef signed char __v16qs __attribute__((__vector_size__(16)));
-
 #ifdef __SSE2__
 /* Both _Float16 and __bf16 require SSE2 being enabled. */
 typedef _Float16 __v8hf __attribute__((__vector_size__(16), __aligned__(16)));
@@ -52,15 +45,6 @@ typedef __bf16 __m128bh __attribute__((__vector_size__(16), __aligned__(16)));
 #else
 #define __DEFAULT_FN_ATTRS_CONSTEXPR __DEFAULT_FN_ATTRS
 #endif
-
-#define __trunc64(x)                                                           \
-  (__m64) __builtin_shufflevector((__v2di)(x), __extension__(__v2di){}, 0)
-#define __zext128(x)                                                           \
-  (__m128i) __builtin_shufflevector((__v2si)(x), __extension__(__v2si){}, 0,   \
-                                    1, 2, 3)
-#define __anyext128(x)                                                         \
-  (__m128i) __builtin_shufflevector((__v2si)(x), __extension__(__v2si){}, 0,   \
-                                    1, -1, -1)
 
 /// Adds lower double-precision values in both operands and returns the
 ///    sum in the lower 64 bits of the result. The upper 64 bits of the result
@@ -998,8 +982,8 @@ static __inline__ __m128d __DEFAULT_FN_ATTRS _mm_cmpnge_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_comieq_sd(__m128d __a,
-                                                       __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comieq_sd(__m128d __a,
+                                                           __m128d __b) {
   return __builtin_ia32_comisdeq((__v2df)__a, (__v2df)__b);
 }
 
@@ -1022,8 +1006,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_comieq_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_comilt_sd(__m128d __a,
-                                                       __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comilt_sd(__m128d __a,
+                                                           __m128d __b) {
   return __builtin_ia32_comisdlt((__v2df)__a, (__v2df)__b);
 }
 
@@ -1046,8 +1030,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_comilt_sd(__m128d __a,
 ///     A 128-bit vector of [2 x double]. The lower double-precision value is
 ///     compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_comile_sd(__m128d __a,
-                                                       __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comile_sd(__m128d __a,
+                                                           __m128d __b) {
   return __builtin_ia32_comisdle((__v2df)__a, (__v2df)__b);
 }
 
@@ -1070,8 +1054,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_comile_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_comigt_sd(__m128d __a,
-                                                       __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comigt_sd(__m128d __a,
+                                                           __m128d __b) {
   return __builtin_ia32_comisdgt((__v2df)__a, (__v2df)__b);
 }
 
@@ -1094,8 +1078,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_comigt_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_comige_sd(__m128d __a,
-                                                       __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comige_sd(__m128d __a,
+                                                           __m128d __b) {
   return __builtin_ia32_comisdge((__v2df)__a, (__v2df)__b);
 }
 
@@ -1118,8 +1102,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_comige_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_comineq_sd(__m128d __a,
-                                                        __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comineq_sd(__m128d __a,
+                                                            __m128d __b) {
   return __builtin_ia32_comisdneq((__v2df)__a, (__v2df)__b);
 }
 
@@ -1140,8 +1124,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_comineq_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomieq_sd(__m128d __a,
-                                                        __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomieq_sd(__m128d __a,
+                                                            __m128d __b) {
   return __builtin_ia32_ucomisdeq((__v2df)__a, (__v2df)__b);
 }
 
@@ -1164,8 +1148,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomieq_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomilt_sd(__m128d __a,
-                                                        __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomilt_sd(__m128d __a,
+                                                            __m128d __b) {
   return __builtin_ia32_ucomisdlt((__v2df)__a, (__v2df)__b);
 }
 
@@ -1188,8 +1172,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomilt_sd(__m128d __a,
 ///     A 128-bit vector of [2 x double]. The lower double-precision value is
 ///     compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomile_sd(__m128d __a,
-                                                        __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomile_sd(__m128d __a,
+                                                            __m128d __b) {
   return __builtin_ia32_ucomisdle((__v2df)__a, (__v2df)__b);
 }
 
@@ -1212,8 +1196,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomile_sd(__m128d __a,
 ///     A 128-bit vector of [2 x double]. The lower double-precision value is
 ///     compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomigt_sd(__m128d __a,
-                                                        __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomigt_sd(__m128d __a,
+                                                            __m128d __b) {
   return __builtin_ia32_ucomisdgt((__v2df)__a, (__v2df)__b);
 }
 
@@ -1236,8 +1220,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomigt_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison results.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomige_sd(__m128d __a,
-                                                        __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomige_sd(__m128d __a,
+                                                            __m128d __b) {
   return __builtin_ia32_ucomisdge((__v2df)__a, (__v2df)__b);
 }
 
@@ -1260,8 +1244,8 @@ static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomige_sd(__m128d __a,
 ///    A 128-bit vector of [2 x double]. The lower double-precision value is
 ///    compared to the lower double-precision value of \a __a.
 /// \returns An integer containing the comparison result.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_ucomineq_sd(__m128d __a,
-                                                         __m128d __b) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomineq_sd(__m128d __a,
+                                                             __m128d __b) {
   return __builtin_ia32_ucomisdneq((__v2df)__a, (__v2df)__b);
 }
 
@@ -1361,7 +1345,7 @@ static __inline__ __m128i __DEFAULT_FN_ATTRS _mm_cvtpd_epi32(__m128d __a) {
 ///    A 128-bit vector of [2 x double]. The lower 64 bits are used in the
 ///    conversion.
 /// \returns A 32-bit signed integer containing the converted value.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_cvtsd_si32(__m128d __a) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvtsd_si32(__m128d __a) {
   return __builtin_ia32_cvtsd2si((__v2df)__a);
 }
 
@@ -1407,7 +1391,7 @@ _mm_cvtsd_ss(__m128 __a, __m128d __b) {
 ///    converted value from the second parameter. The upper 64 bits are copied
 ///    from the upper 64 bits of the first parameter.
 static __inline__ __m128d __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_cvtsi32_sd(__m128d __a, int __b) {
+_mm_cvtsi32_sd(__m128d __a, __int32 __b) {
   __a[0] = __b;
   return __a;
 }
@@ -1475,7 +1459,7 @@ static __inline__ __m128i __DEFAULT_FN_ATTRS _mm_cvttpd_epi32(__m128d __a) {
 ///    A 128-bit vector of [2 x double]. The lower 64 bits are used in the
 ///    conversion.
 /// \returns A 32-bit signed integer containing the converted value.
-static __inline__ int __DEFAULT_FN_ATTRS _mm_cvttsd_si32(__m128d __a) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvttsd_si32(__m128d __a) {
   return __builtin_ia32_cvttsd2si((__v2df)__a);
 }
 
@@ -1655,9 +1639,9 @@ static __inline__ __m128i __DEFAULT_FN_ATTRS _mm_loadu_si64(void const *__a) {
 /// \returns A 128-bit vector of [4 x i32] containing the loaded value.
 static __inline__ __m128i __DEFAULT_FN_ATTRS _mm_loadu_si32(void const *__a) {
   struct __loadu_si32 {
-    int __v;
+    __int32 __v;
   } __attribute__((__packed__, __may_alias__));
-  int __u = ((const struct __loadu_si32 *)__a)->__v;
+  __int32 __u = ((const struct __loadu_si32 *)__a)->__v;
   return __extension__(__m128i)(__v4si){__u, 0, 0, 0};
 }
 
@@ -2120,7 +2104,7 @@ _mm_add_epi32(__m128i __a, __m128i __b) {
 /// \returns A 64-bit integer containing the sum of both parameters.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_add_si64(__m64 __a,
                                                                   __m64 __b) {
-  return (__m64)(((__v1du)__a)[0] + ((__v1du)__b)[0]);
+  return __trunc64((__v2du)__dup128(__a) + (__v2du)__dup128(__b));
 }
 
 /// Adds the corresponding elements of two 128-bit vectors of [2 x i64],
@@ -2443,8 +2427,8 @@ _mm_mullo_epi16(__m128i __a, __m128i __b) {
 /// \returns A 64-bit integer vector containing the product of both operands.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_mul_su32(__m64 __a,
                                                                   __m64 __b) {
-  return __trunc64(__builtin_ia32_pmuludq128((__v4si)__zext128(__a),
-                                             (__v4si)__zext128(__b)));
+  return __trunc64(
+      __builtin_ia32_pmuludq128((__v4si)__dup128(__a), (__v4si)__dup128(__b)));
 }
 
 /// Multiplies 32-bit unsigned integer values contained in the lower
@@ -2552,7 +2536,7 @@ _mm_sub_epi32(__m128i __a, __m128i __b) {
 ///    the operands.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_sub_si64(__m64 __a,
                                                                   __m64 __b) {
-  return (__m64)(((__v1du)__a)[0] - ((__v1du)__b)[0]);
+  return __trunc64((__v2du)__dup128(__a) - (__v2du)__dup128(__b));
 }
 
 /// Subtracts the corresponding elements of two [2 x i64] vectors.
@@ -2733,7 +2717,7 @@ _mm_xor_si128(__m128i __a, __m128i __b) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_slli_si128(__m128i a, const int imm);
+/// __m128i _mm_slli_si128(__m128i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPSLLDQ / PSLLDQ </c> instruction.
@@ -2746,11 +2730,11 @@ _mm_xor_si128(__m128i __a, __m128i __b) {
 /// \returns A 128-bit integer vector containing the left-shifted value.
 #define _mm_slli_si128(a, imm)                                                 \
   ((__m128i)__builtin_ia32_pslldqi128_byteshift((__v16qi)(__m128i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 #define _mm_bslli_si128(a, imm)                                                \
   ((__m128i)__builtin_ia32_pslldqi128_byteshift((__v16qi)(__m128i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 /// Left-shifts each 16-bit value in the 128-bit integer vector operand
 ///    by the specified number of bits. Low-order bits are cleared.
@@ -2766,7 +2750,7 @@ _mm_xor_si128(__m128i __a, __m128i __b) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the left-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_slli_epi16(__m128i __a, int __count) {
+_mm_slli_epi16(__m128i __a, __int32 __count) {
   return (__m128i)__builtin_ia32_psllwi128((__v8hi)__a, __count);
 }
 
@@ -2802,7 +2786,7 @@ _mm_sll_epi16(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the left-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_slli_epi32(__m128i __a, int __count) {
+_mm_slli_epi32(__m128i __a, __int32 __count) {
   return (__m128i)__builtin_ia32_pslldi128((__v4si)__a, __count);
 }
 
@@ -2838,7 +2822,7 @@ _mm_sll_epi32(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the left-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_slli_epi64(__m128i __a, int __count) {
+_mm_slli_epi64(__m128i __a, __int32 __count) {
   return __builtin_ia32_psllqi128((__v2di)__a, __count);
 }
 
@@ -2875,7 +2859,7 @@ _mm_sll_epi64(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the right-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_srai_epi16(__m128i __a, int __count) {
+_mm_srai_epi16(__m128i __a, __int32 __count) {
   return (__m128i)__builtin_ia32_psrawi128((__v8hi)__a, __count);
 }
 
@@ -2913,7 +2897,7 @@ _mm_sra_epi16(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the right-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_srai_epi32(__m128i __a, int __count) {
+_mm_srai_epi32(__m128i __a, __int32 __count) {
   return (__m128i)__builtin_ia32_psradi128((__v4si)__a, __count);
 }
 
@@ -2942,7 +2926,7 @@ _mm_sra_epi32(__m128i __a, __m128i __count) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_srli_si128(__m128i a, const int imm);
+/// __m128i _mm_srli_si128(__m128i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPSRLDQ / PSRLDQ </c> instruction.
@@ -2955,11 +2939,11 @@ _mm_sra_epi32(__m128i __a, __m128i __count) {
 /// \returns A 128-bit integer vector containing the right-shifted value.
 #define _mm_srli_si128(a, imm)                                                 \
   ((__m128i)__builtin_ia32_psrldqi128_byteshift((__v16qi)(__m128i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 #define _mm_bsrli_si128(a, imm)                                                \
   ((__m128i)__builtin_ia32_psrldqi128_byteshift((__v16qi)(__m128i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 /// Right-shifts each of 16-bit values in the 128-bit integer vector
 ///    operand by the specified number of bits. High-order bits are cleared.
@@ -2975,7 +2959,7 @@ _mm_sra_epi32(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the right-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_srli_epi16(__m128i __a, int __count) {
+_mm_srli_epi16(__m128i __a, __int32 __count) {
   return (__m128i)__builtin_ia32_psrlwi128((__v8hi)__a, __count);
 }
 
@@ -3011,7 +2995,7 @@ _mm_srl_epi16(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the right-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_srli_epi32(__m128i __a, int __count) {
+_mm_srli_epi32(__m128i __a, __int32 __count) {
   return (__m128i)__builtin_ia32_psrldi128((__v4si)__a, __count);
 }
 
@@ -3047,7 +3031,7 @@ _mm_srl_epi32(__m128i __a, __m128i __count) {
 ///    in operand \a __a.
 /// \returns A 128-bit integer vector containing the right-shifted values.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_srli_epi64(__m128i __a, int __count) {
+_mm_srli_epi64(__m128i __a, __int32 __count) {
   return __builtin_ia32_psrlqi128((__v2di)__a, __count);
 }
 
@@ -3374,7 +3358,7 @@ static __inline__ __m128i __DEFAULT_FN_ATTRS _mm_cvttps_epi32(__m128 __a) {
 ///    A 32-bit signed integer operand.
 /// \returns A 128-bit vector of [4 x i32].
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_cvtsi32_si128(int __a) {
+_mm_cvtsi32_si128(__int32 __a) {
   return __extension__(__m128i)(__v4si){__a, 0, 0, 0};
 }
 
@@ -3405,7 +3389,7 @@ _mm_cvtsi64_si128(long long __a) {
 ///    A vector of [4 x i32]. The least significant 32 bits are moved to the
 ///    destination.
 /// \returns A 32-bit signed integer containing the moved value.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_cvtsi128_si32(__m128i __a) {
   __v4si __b = (__v4si)__a;
   return __b[0];
@@ -3558,10 +3542,8 @@ _mm_set_epi64(__m64 __q1, __m64 __q0) {
 ///    vector.
 /// \returns An initialized 128-bit vector of [4 x i32] containing the values
 ///    provided in the operands.
-static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR _mm_set_epi32(int __i3,
-                                                                     int __i2,
-                                                                     int __i1,
-                                                                     int __i0) {
+static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm_set_epi32(__int32 __i3, __int32 __i2, __int32 __i1, __int32 __i0) {
   return __extension__(__m128i)(__v4si){__i0, __i1, __i2, __i3};
 }
 
@@ -3706,7 +3688,8 @@ _mm_set1_epi64(__m64 __q) {
 ///    vector.
 /// \returns An initialized 128-bit vector of [4 x i32] with all elements
 ///    containing the value provided in the operand.
-static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR _mm_set1_epi32(int __i) {
+static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
+_mm_set1_epi32(__int32 __i) {
   return _mm_set_epi32(__i, __i, __i, __i);
 }
 
@@ -3783,7 +3766,7 @@ _mm_setr_epi64(__m64 __q0, __m64 __q1) {
 ///    A 32-bit integral value used to initialize bits [127:96] of the result.
 /// \returns An initialized 128-bit integer vector.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_setr_epi32(int __i0, int __i1, int __i2, int __i3) {
+_mm_setr_epi32(__int32 __i0, __int32 __i1, __int32 __i2, __int32 __i3) {
   return _mm_set_epi32(__i3, __i2, __i1, __i0);
 }
 
@@ -3949,7 +3932,7 @@ static __inline__ void __DEFAULT_FN_ATTRS _mm_storeu_si64(void *__p,
 static __inline__ void __DEFAULT_FN_ATTRS _mm_storeu_si32(void *__p,
                                                           __m128i __b) {
   struct __storeu_si32 {
-    int __v;
+    __int32 __v;
   } __attribute__((__packed__, __may_alias__));
   ((struct __storeu_si32 *)__p)->__v = ((__v4si)__b)[0];
 }
@@ -4074,8 +4057,8 @@ static __inline__ void __DEFAULT_FN_ATTRS _mm_stream_si128(void *__p,
 ///    A 32-bit integer containing the value to be stored.
 static __inline__ void
     __attribute__((__always_inline__, __nodebug__, __target__("sse2")))
-    _mm_stream_si32(void *__p, int __a) {
-  __builtin_ia32_movnti((int *)__p, __a);
+    _mm_stream_si32(void *__p, __int32 __a) {
+  __builtin_ia32_movnti((__int32 *)__p, __a);
 }
 
 #ifdef __x86_64__
@@ -4216,7 +4199,7 @@ _mm_packus_epi16(__m128i __a, __m128i __b) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_extract_epi16(__m128i a, const int imm);
+/// __m128i _mm_extract_epi16(__m128i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPEXTRW / PEXTRW </c> instruction.
@@ -4237,8 +4220,8 @@ _mm_packus_epi16(__m128i __a, __m128i __b) {
 /// \returns An integer, whose lower 16 bits are selected from the 128-bit
 ///    integer vector parameter and the remaining bits are assigned zeros.
 #define _mm_extract_epi16(a, imm)                                              \
-  ((int)(unsigned short)__builtin_ia32_vec_ext_v8hi((__v8hi)(__m128i)(a),      \
-                                                    (int)(imm)))
+  ((__int32)(unsigned short)__builtin_ia32_vec_ext_v8hi((__v8hi)(__m128i)(a),  \
+                                                        (__int32)(imm)))
 
 /// Constructs a 128-bit integer vector by first making a copy of the
 ///    128-bit integer vector parameter, and then inserting the lower 16 bits
@@ -4248,7 +4231,7 @@ _mm_packus_epi16(__m128i __a, __m128i __b) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_insert_epi16(__m128i a, int b, const int imm);
+/// __m128i _mm_insert_epi16(__m128i a, __int32 b, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPINSRW / PINSRW </c> instruction.
@@ -4265,8 +4248,8 @@ _mm_packus_epi16(__m128i __a, __m128i __b) {
 ///    lower 16 bits of \a b are written.
 /// \returns A 128-bit integer vector containing the constructed values.
 #define _mm_insert_epi16(a, b, imm)                                            \
-  ((__m128i)__builtin_ia32_vec_set_v8hi((__v8hi)(__m128i)(a), (int)(b),        \
-                                        (int)(imm)))
+  ((__m128i)__builtin_ia32_vec_set_v8hi((__v8hi)(__m128i)(a), (__int32)(b),    \
+                                        (__int32)(imm)))
 
 /// Copies the values of the most significant bits from each 8-bit
 ///    element in a 128-bit integer vector of [16 x i8] to create a 16-bit mask
@@ -4280,7 +4263,7 @@ _mm_packus_epi16(__m128i __a, __m128i __b) {
 ///    A 128-bit integer vector containing the values with bits to be extracted.
 /// \returns The most significant bits from each 8-bit element in \a __a,
 ///    written to bits [15:0]. The other bits are assigned zeros.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_movemask_epi8(__m128i __a) {
   return __builtin_ia32_pmovmskb128((__v16qi)__a);
 }
@@ -4292,7 +4275,7 @@ _mm_movemask_epi8(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_shuffle_epi32(__m128i a, const int imm);
+/// __m128i _mm_shuffle_epi32(__m128i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPSHUFD / PSHUFD </c> instruction.
@@ -4317,7 +4300,7 @@ _mm_movemask_epi8(__m128i __a) {
 ///    <c>[b6, b4, b2, b0]</c>.
 /// \returns A 128-bit integer vector containing the shuffled values.
 #define _mm_shuffle_epi32(a, imm)                                              \
-  ((__m128i)__builtin_ia32_pshufd((__v4si)(__m128i)(a), (int)(imm)))
+  ((__m128i)__builtin_ia32_pshufd((__v4si)(__m128i)(a), (__int32)(imm)))
 
 /// Constructs a 128-bit integer vector by shuffling four lower 16-bit
 ///    elements of a 128-bit integer vector of [8 x i16], using the immediate
@@ -4326,7 +4309,7 @@ _mm_movemask_epi8(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_shufflelo_epi16(__m128i a, const int imm);
+/// __m128i _mm_shufflelo_epi16(__m128i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPSHUFLW / PSHUFLW </c> instruction.
@@ -4350,7 +4333,7 @@ _mm_movemask_epi8(__m128i __a) {
 ///    <c>[b6, b4, b2, b0]</c>.
 /// \returns A 128-bit integer vector containing the shuffled values.
 #define _mm_shufflelo_epi16(a, imm)                                            \
-  ((__m128i)__builtin_ia32_pshuflw((__v8hi)(__m128i)(a), (int)(imm)))
+  ((__m128i)__builtin_ia32_pshuflw((__v8hi)(__m128i)(a), (__int32)(imm)))
 
 /// Constructs a 128-bit integer vector by shuffling four upper 16-bit
 ///    elements of a 128-bit integer vector of [8 x i16], using the immediate
@@ -4359,7 +4342,7 @@ _mm_movemask_epi8(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_shufflehi_epi16(__m128i a, const int imm);
+/// __m128i _mm_shufflehi_epi16(__m128i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPSHUFHW / PSHUFHW </c> instruction.
@@ -4383,7 +4366,7 @@ _mm_movemask_epi8(__m128i __a) {
 ///    <c>[b6, b4, b2, b0]</c>.
 /// \returns A 128-bit integer vector containing the shuffled values.
 #define _mm_shufflehi_epi16(a, imm)                                            \
-  ((__m128i)__builtin_ia32_pshufhw((__v8hi)(__m128i)(a), (int)(imm)))
+  ((__m128i)__builtin_ia32_pshufhw((__v8hi)(__m128i)(a), (__int32)(imm)))
 
 /// Unpacks the high-order (index 8-15) values from two 128-bit vectors
 ///    of [16 x i8] and interleaves them into a 128-bit vector of [16 x i8].
@@ -4611,7 +4594,7 @@ _mm_unpacklo_epi64(__m128i __a, __m128i __b) {
 /// \returns A 64-bit integer containing the lower 64 bits of the parameter.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_movepi64_pi64(__m128i __a) {
-  return (__m64)__a[0];
+  return __trunc64(__a);
 }
 
 /// Moves the 64-bit operand to a 128-bit integer vector, zeroing the
@@ -4627,7 +4610,7 @@ _mm_movepi64_pi64(__m128i __a) {
 ///    the operand. The upper 64 bits are assigned zeros.
 static __inline__ __m128i __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_movpi64_epi64(__m64 __a) {
-  return __builtin_shufflevector((__v1di)__a, _mm_setzero_si64(), 0, 1);
+  return __zext128(__a);
 }
 
 /// Moves the lower 64 bits of a 128-bit integer vector to a 128-bit
@@ -4700,7 +4683,7 @@ _mm_unpacklo_pd(__m128d __a, __m128d __b) {
 ///    be extracted.
 /// \returns The sign bits from each of the double-precision elements in \a __a,
 ///    written to bits [1:0]. The remaining bits are assigned values of zero.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_movemask_pd(__m128d __a) {
   return __builtin_ia32_movmskpd((__v2df)__a);
 }
@@ -4712,7 +4695,7 @@ _mm_movemask_pd(__m128d __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_shuffle_pd(__m128d a, __m128d b, const int i);
+/// __m128d _mm_shuffle_pd(__m128d a, __m128d b, const __int32 i);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VSHUFPD / SHUFPD </c> instruction.
@@ -4734,7 +4717,7 @@ _mm_movemask_pd(__m128d __a) {
 /// \returns A 128-bit vector of [2 x double] containing the shuffled values.
 #define _mm_shuffle_pd(a, b, i)                                                \
   ((__m128d)__builtin_ia32_shufpd((__v2df)(__m128d)(a), (__v2df)(__m128d)(b),  \
-                                  (int)(i)))
+                                  (__int32)(i)))
 
 /// Casts a 128-bit floating-point vector of [2 x double] into a 128-bit
 ///    floating-point vector of [4 x float].
@@ -4843,7 +4826,7 @@ _mm_castsi128_pd(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_cmp_pd(__m128d a, __m128d b, const int c);
+/// __m128d _mm_cmp_pd(__m128d a, __m128d b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> (V)CMPPD </c> instruction.
@@ -4879,7 +4862,7 @@ _mm_castsi128_pd(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_cmp_sd(__m128d a, __m128d b, const int c);
+/// __m128d _mm_cmp_sd(__m128d a, __m128d b, const __int32 c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> (V)CMPSD </c> instruction.
@@ -4921,8 +4904,6 @@ void _mm_pause(void);
 } // extern "C"
 #endif
 
-#undef __anyext128
-#undef __trunc64
 #undef __DEFAULT_FN_ATTRS
 #undef __DEFAULT_FN_ATTRS_CONSTEXPR
 

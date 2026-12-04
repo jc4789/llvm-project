@@ -13,6 +13,7 @@
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Transforms/Coroutines/CoroShape.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 
 using namespace llvm;
 
@@ -44,6 +45,18 @@ void Lowerer::lowerResumeOrDestroy(CallBase &CB,
                                    CoroSubFnInst::ResumeKind Index) {
   Value *ResumeAddr = makeSubFnCall(CB.getArgOperand(0), Index, &CB);
   CB.setCalledOperand(ResumeAddr);
+  if (!hasForwardCFI(TheModule))
+    return;
+  // 前向きの CFI：枠の欄の関数は void (void *) の識別子を持つ。
+  CallBase *Checked = CallBase::addOperandBundle(
+      &CB, LLVMContext::OB_kcfi,
+      OperandBundleDef("kcfi", ConstantInt::get(
+                                   Type::getInt64Ty(Context),
+                                   getKCFITypeID(KCFIPointerFunctionType))),
+      CB.getIterator());
+  Checked->takeName(&CB);
+  CB.replaceAllUsesWith(Checked);
+  CB.eraseFromParent();
 }
 
 // Coroutine promise field is always at the fixed offset from the beginning of

@@ -14,7 +14,7 @@
 #ifndef __AVX512BWINTRIN_H
 #define __AVX512BWINTRIN_H
 
-typedef unsigned int __mmask32;
+typedef unsigned __int32 __mmask32;
 typedef unsigned long long __mmask64;
 
 /* Define the default attributes for the functions in this file. */
@@ -166,21 +166,21 @@ _kadd_mask64(__mmask64 __A, __mmask64 __B) {
   return (__mmask64)__builtin_ia32_kadddi((__mmask64)__A, (__mmask64)__B);
 }
 
-#define _kshiftli_mask32(A, I) \
-  ((__mmask32)__builtin_ia32_kshiftlisi((__mmask32)(A), (unsigned int)(I)))
+#define _kshiftli_mask32(A, I)                                                 \
+  ((__mmask32)__builtin_ia32_kshiftlisi((__mmask32)(A), (unsigned __int32)(I)))
 
-#define _kshiftri_mask32(A, I) \
-  ((__mmask32)__builtin_ia32_kshiftrisi((__mmask32)(A), (unsigned int)(I)))
+#define _kshiftri_mask32(A, I)                                                 \
+  ((__mmask32)__builtin_ia32_kshiftrisi((__mmask32)(A), (unsigned __int32)(I)))
 
-#define _kshiftli_mask64(A, I) \
-  ((__mmask64)__builtin_ia32_kshiftlidi((__mmask64)(A), (unsigned int)(I)))
+#define _kshiftli_mask64(A, I)                                                 \
+  ((__mmask64)__builtin_ia32_kshiftlidi((__mmask64)(A), (unsigned __int32)(I)))
 
-#define _kshiftri_mask64(A, I) \
-  ((__mmask64)__builtin_ia32_kshiftridi((__mmask64)(A), (unsigned int)(I)))
+#define _kshiftri_mask64(A, I)                                                 \
+  ((__mmask64)__builtin_ia32_kshiftridi((__mmask64)(A), (unsigned __int32)(I)))
 
-static __inline__ unsigned int
+static __inline__ unsigned __int32
     __DEFAULT_FN_ATTRS_CONSTEXPR _cvtmask32_u32(__mmask32 __A) {
-  return (unsigned int)__builtin_ia32_kmovd((__mmask32)__A);
+  return (unsigned __int32)__builtin_ia32_kmovd((__mmask32)__A);
 }
 
 static __inline__ unsigned long long __DEFAULT_FN_ATTRS_CONSTEXPR
@@ -189,7 +189,7 @@ _cvtmask64_u64(__mmask64 __A) {
 }
 
 static __inline__ __mmask32 __DEFAULT_FN_ATTRS_CONSTEXPR
-_cvtu32_mask32(unsigned int __A) {
+_cvtu32_mask32(unsigned __int32 __A) {
   return (__mmask32)__builtin_ia32_kmovd((__mmask32)__A);
 }
 
@@ -219,45 +219,45 @@ static __inline__ void __DEFAULT_FN_ATTRS _store_mask64(__mmask64 *__A,
 
 /* Integer compare */
 
-#define _mm512_cmp_epi8_mask(a, b, p) \
-  ((__mmask64)__builtin_ia32_cmpb512_mask((__v64qi)(__m512i)(a), \
-                                          (__v64qi)(__m512i)(b), (int)(p), \
-                                          (__mmask64)-1))
+#define _mm512_cmp_epi8_mask(a, b, p)                                          \
+  ((__mmask64)__builtin_ia32_cmpb512_mask((__v64qi)(__m512i)(a),               \
+                                          (__v64qi)(__m512i)(b), (__int32)(p), \
+                                          (__mmask64) - 1))
 
-#define _mm512_mask_cmp_epi8_mask(m, a, b, p) \
-  ((__mmask64)__builtin_ia32_cmpb512_mask((__v64qi)(__m512i)(a), \
-                                          (__v64qi)(__m512i)(b), (int)(p), \
+#define _mm512_mask_cmp_epi8_mask(m, a, b, p)                                  \
+  ((__mmask64)__builtin_ia32_cmpb512_mask((__v64qi)(__m512i)(a),               \
+                                          (__v64qi)(__m512i)(b), (__int32)(p), \
                                           (__mmask64)(m)))
 
-#define _mm512_cmp_epu8_mask(a, b, p) \
-  ((__mmask64)__builtin_ia32_ucmpb512_mask((__v64qi)(__m512i)(a), \
-                                           (__v64qi)(__m512i)(b), (int)(p), \
-                                           (__mmask64)-1))
+#define _mm512_cmp_epu8_mask(a, b, p)                                          \
+  ((__mmask64)__builtin_ia32_ucmpb512_mask((__v64qi)(__m512i)(a),              \
+                                           (__v64qi)(__m512i)(b),              \
+                                           (__int32)(p), (__mmask64) - 1))
 
-#define _mm512_mask_cmp_epu8_mask(m, a, b, p) \
-  ((__mmask64)__builtin_ia32_ucmpb512_mask((__v64qi)(__m512i)(a), \
-                                           (__v64qi)(__m512i)(b), (int)(p), \
-                                           (__mmask64)(m)))
+#define _mm512_mask_cmp_epu8_mask(m, a, b, p)                                  \
+  ((__mmask64)__builtin_ia32_ucmpb512_mask((__v64qi)(__m512i)(a),              \
+                                           (__v64qi)(__m512i)(b),              \
+                                           (__int32)(p), (__mmask64)(m)))
 
-#define _mm512_cmp_epi16_mask(a, b, p) \
-  ((__mmask32)__builtin_ia32_cmpw512_mask((__v32hi)(__m512i)(a), \
-                                          (__v32hi)(__m512i)(b), (int)(p), \
-                                          (__mmask32)-1))
+#define _mm512_cmp_epi16_mask(a, b, p)                                         \
+  ((__mmask32)__builtin_ia32_cmpw512_mask((__v32hi)(__m512i)(a),               \
+                                          (__v32hi)(__m512i)(b), (__int32)(p), \
+                                          (__mmask32) - 1))
 
-#define _mm512_mask_cmp_epi16_mask(m, a, b, p) \
-  ((__mmask32)__builtin_ia32_cmpw512_mask((__v32hi)(__m512i)(a), \
-                                          (__v32hi)(__m512i)(b), (int)(p), \
+#define _mm512_mask_cmp_epi16_mask(m, a, b, p)                                 \
+  ((__mmask32)__builtin_ia32_cmpw512_mask((__v32hi)(__m512i)(a),               \
+                                          (__v32hi)(__m512i)(b), (__int32)(p), \
                                           (__mmask32)(m)))
 
-#define _mm512_cmp_epu16_mask(a, b, p) \
-  ((__mmask32)__builtin_ia32_ucmpw512_mask((__v32hi)(__m512i)(a), \
-                                           (__v32hi)(__m512i)(b), (int)(p), \
-                                           (__mmask32)-1))
+#define _mm512_cmp_epu16_mask(a, b, p)                                         \
+  ((__mmask32)__builtin_ia32_ucmpw512_mask((__v32hi)(__m512i)(a),              \
+                                           (__v32hi)(__m512i)(b),              \
+                                           (__int32)(p), (__mmask32) - 1))
 
-#define _mm512_mask_cmp_epu16_mask(m, a, b, p) \
-  ((__mmask32)__builtin_ia32_ucmpw512_mask((__v32hi)(__m512i)(a), \
-                                           (__v32hi)(__m512i)(b), (int)(p), \
-                                           (__mmask32)(m)))
+#define _mm512_mask_cmp_epu16_mask(m, a, b, p)                                 \
+  ((__mmask32)__builtin_ia32_ucmpw512_mask((__v32hi)(__m512i)(a),              \
+                                           (__v32hi)(__m512i)(b),              \
+                                           (__int32)(p), (__mmask32)(m)))
 
 #define _mm512_cmpeq_epi8_mask(A, B) \
     _mm512_cmp_epi8_mask((A), (B), _MM_CMPINT_EQ)
@@ -1329,8 +1329,8 @@ _mm512_maskz_cvtepu8_epi16(__mmask32 __U, __m256i __A) {
                                              (__v32hi)_mm512_setzero_si512());
 }
 
-#define _mm512_shufflehi_epi16(A, imm) \
-  ((__m512i)__builtin_ia32_pshufhw512((__v32hi)(__m512i)(A), (int)(imm)))
+#define _mm512_shufflehi_epi16(A, imm)                                         \
+  ((__m512i)__builtin_ia32_pshufhw512((__v32hi)(__m512i)(A), (__int32)(imm)))
 
 #define _mm512_mask_shufflehi_epi16(W, U, A, imm) \
   ((__m512i)__builtin_ia32_selectw_512((__mmask32)(U), \
@@ -1344,9 +1344,8 @@ _mm512_maskz_cvtepu8_epi16(__mmask32 __U, __m256i __A) {
                                                                        (imm)), \
                                        (__v32hi)_mm512_setzero_si512()))
 
-#define _mm512_shufflelo_epi16(A, imm) \
-  ((__m512i)__builtin_ia32_pshuflw512((__v32hi)(__m512i)(A), (int)(imm)))
-
+#define _mm512_shufflelo_epi16(A, imm)                                         \
+  ((__m512i)__builtin_ia32_pshuflw512((__v32hi)(__m512i)(A), (__int32)(imm)))
 
 #define _mm512_mask_shufflelo_epi16(W, U, A, imm) \
   ((__m512i)__builtin_ia32_selectw_512((__mmask32)(U), \
@@ -1403,20 +1402,20 @@ _mm512_maskz_sll_epi16(__mmask32 __U, __m512i __A, __m128i __B) {
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
-_mm512_slli_epi16(__m512i __A, unsigned int __B) {
-  return (__m512i)__builtin_ia32_psllwi512((__v32hi)__A, (int)__B);
+_mm512_slli_epi16(__m512i __A, unsigned __int32 __B) {
+  return (__m512i)__builtin_ia32_psllwi512((__v32hi)__A, (__int32)__B);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
 _mm512_mask_slli_epi16(__m512i __W, __mmask32 __U, __m512i __A,
-                       unsigned int __B) {
+                       unsigned __int32 __B) {
   return (__m512i)__builtin_ia32_selectw_512((__mmask32)__U,
                                          (__v32hi)_mm512_slli_epi16(__A, __B),
                                          (__v32hi)__W);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
-_mm512_maskz_slli_epi16(__mmask32 __U, __m512i __A, unsigned int __B) {
+_mm512_maskz_slli_epi16(__mmask32 __U, __m512i __A, unsigned __int32 __B) {
   return (__m512i)__builtin_ia32_selectw_512((__mmask32)__U,
                                          (__v32hi)_mm512_slli_epi16(__A, __B),
                                          (__v32hi)_mm512_setzero_si512());
@@ -1424,7 +1423,7 @@ _mm512_maskz_slli_epi16(__mmask32 __U, __m512i __A, unsigned int __B) {
 
 #define _mm512_bslli_epi128(a, imm)                                            \
   ((__m512i)__builtin_ia32_pslldqi512_byteshift((__v64qi)(__m512i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
 _mm512_srlv_epi16(__m512i __A, __m512i __B)
@@ -1490,20 +1489,20 @@ _mm512_maskz_sra_epi16(__mmask32 __U, __m512i __A, __m128i __B) {
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
-_mm512_srai_epi16(__m512i __A, unsigned int __B) {
-  return (__m512i)__builtin_ia32_psrawi512((__v32hi)__A, (int)__B);
+_mm512_srai_epi16(__m512i __A, unsigned __int32 __B) {
+  return (__m512i)__builtin_ia32_psrawi512((__v32hi)__A, (__int32)__B);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
 _mm512_mask_srai_epi16(__m512i __W, __mmask32 __U, __m512i __A,
-                       unsigned int __B) {
+                       unsigned __int32 __B) {
   return (__m512i)__builtin_ia32_selectw_512((__mmask32)__U,
                                          (__v32hi)_mm512_srai_epi16(__A, __B),
                                          (__v32hi)__W);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
-_mm512_maskz_srai_epi16(__mmask32 __U, __m512i __A, unsigned int __B) {
+_mm512_maskz_srai_epi16(__mmask32 __U, __m512i __A, unsigned __int32 __B) {
   return (__m512i)__builtin_ia32_selectw_512((__mmask32)__U,
                                          (__v32hi)_mm512_srai_epi16(__A, __B),
                                          (__v32hi)_mm512_setzero_si512());
@@ -1529,28 +1528,28 @@ _mm512_maskz_srl_epi16(__mmask32 __U, __m512i __A, __m128i __B) {
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
-_mm512_srli_epi16(__m512i __A, unsigned int __B) {
-  return (__m512i)__builtin_ia32_psrlwi512((__v32hi)__A, (int)__B);
+_mm512_srli_epi16(__m512i __A, unsigned __int32 __B) {
+  return (__m512i)__builtin_ia32_psrlwi512((__v32hi)__A, (__int32)__B);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
 _mm512_mask_srli_epi16(__m512i __W, __mmask32 __U, __m512i __A,
-                       unsigned int __B) {
+                       unsigned __int32 __B) {
   return (__m512i)__builtin_ia32_selectw_512((__mmask32)__U,
                                          (__v32hi)_mm512_srli_epi16(__A, __B),
                                          (__v32hi)__W);
 }
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
-_mm512_maskz_srli_epi16(__mmask32 __U, __m512i __A, int __B) {
-  return (__m512i)__builtin_ia32_selectw_512((__mmask32)__U,
-                                         (__v32hi)_mm512_srli_epi16(__A, (unsigned int)__B),
-                                         (__v32hi)_mm512_setzero_si512());
+_mm512_maskz_srli_epi16(__mmask32 __U, __m512i __A, __int32 __B) {
+  return (__m512i)__builtin_ia32_selectw_512(
+      (__mmask32)__U, (__v32hi)_mm512_srli_epi16(__A, (unsigned __int32)__B),
+      (__v32hi)_mm512_setzero_si512());
 }
 
 #define _mm512_bsrli_epi128(a, imm)                                            \
   ((__m512i)__builtin_ia32_psrldqi512_byteshift((__v64qi)(__m512i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 static __inline__ __m512i __DEFAULT_FN_ATTRS512_CONSTEXPR
 _mm512_mask_mov_epi16 (__m512i __W, __mmask32 __U, __m512i __A)
@@ -1844,23 +1843,23 @@ _mm512_mask_permutexvar_epi16(__m512i __W, __mmask32 __M, __m512i __A,
                                     (__v32hi)__W);
 }
 
-#define _mm512_alignr_epi8(A, B, N) \
-  ((__m512i)__builtin_ia32_palignr512((__v64qi)(__m512i)(A), \
-                                      (__v64qi)(__m512i)(B), (int)(N)))
+#define _mm512_alignr_epi8(A, B, N)                                            \
+  ((__m512i)__builtin_ia32_palignr512((__v64qi)(__m512i)(A),                   \
+                                      (__v64qi)(__m512i)(B), (__int32)(N)))
 
-#define _mm512_mask_alignr_epi8(W, U, A, B, N) \
-  ((__m512i)__builtin_ia32_selectb_512((__mmask64)(U), \
-                              (__v64qi)_mm512_alignr_epi8((A), (B), (int)(N)), \
-                              (__v64qi)(__m512i)(W)))
+#define _mm512_mask_alignr_epi8(W, U, A, B, N)                                 \
+  ((__m512i)__builtin_ia32_selectb_512(                                        \
+      (__mmask64)(U), (__v64qi)_mm512_alignr_epi8((A), (B), (__int32)(N)),     \
+      (__v64qi)(__m512i)(W)))
 
-#define _mm512_maskz_alignr_epi8(U, A, B, N) \
-  ((__m512i)__builtin_ia32_selectb_512((__mmask64)(U), \
-                              (__v64qi)_mm512_alignr_epi8((A), (B), (int)(N)), \
-                              (__v64qi)(__m512i)_mm512_setzero_si512()))
+#define _mm512_maskz_alignr_epi8(U, A, B, N)                                   \
+  ((__m512i)__builtin_ia32_selectb_512(                                        \
+      (__mmask64)(U), (__v64qi)_mm512_alignr_epi8((A), (B), (__int32)(N)),     \
+      (__v64qi)(__m512i)_mm512_setzero_si512()))
 
-#define _mm512_dbsad_epu8(A, B, imm) \
-  ((__m512i)__builtin_ia32_dbpsadbw512((__v64qi)(__m512i)(A), \
-                                       (__v64qi)(__m512i)(B), (int)(imm)))
+#define _mm512_dbsad_epu8(A, B, imm)                                           \
+  ((__m512i)__builtin_ia32_dbpsadbw512((__v64qi)(__m512i)(A),                  \
+                                       (__v64qi)(__m512i)(B), (__int32)(imm)))
 
 #define _mm512_mask_dbsad_epu8(W, U, A, B, imm) \
   ((__m512i)__builtin_ia32_selectw_512((__mmask32)(U), \

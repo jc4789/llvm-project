@@ -38,10 +38,9 @@
 /// \param __p
 ///    Pointer to memory for storing the 16-bit random number.
 /// \returns 1 if a random number was generated, 0 if not.
-static __inline__ int __DEFAULT_FN_ATTRS
-_rdseed16_step(unsigned short *__p)
-{
-  return (int) __builtin_ia32_rdseed16_step(__p);
+static __inline__ __int32 __DEFAULT_FN_ATTRS
+_rdseed16_step(unsigned short *__p) {
+  return (__int32)__builtin_ia32_rdseed16_step(__p);
 }
 
 /// Stores a hardware-generated 32-bit random value in the memory at \a __p.
@@ -65,10 +64,9 @@ _rdseed16_step(unsigned short *__p)
 /// \param __p
 ///    Pointer to memory for storing the 32-bit random number.
 /// \returns 1 if a random number was generated, 0 if not.
-static __inline__ int __DEFAULT_FN_ATTRS
-_rdseed32_step(unsigned int *__p)
-{
-  return (int) __builtin_ia32_rdseed32_step(__p);
+static __inline__ __int32 __DEFAULT_FN_ATTRS
+_rdseed32_step(unsigned __int32 *__p) {
+  return (__int32)__builtin_ia32_rdseed32_step(__p);
 }
 
 #ifdef __x86_64__
@@ -93,10 +91,9 @@ _rdseed32_step(unsigned int *__p)
 /// \param __p
 ///    Pointer to memory for storing the 64-bit random number.
 /// \returns 1 if a random number was generated, 0 if not.
-static __inline__ int __DEFAULT_FN_ATTRS
-_rdseed64_step(unsigned long long *__p)
-{
-  return (int) __builtin_ia32_rdseed64_step(__p);
+static __inline__ __int32 __DEFAULT_FN_ATTRS
+_rdseed64_step(unsigned long long *__p) {
+  return (__int32)__builtin_ia32_rdseed64_step(__p);
 }
 #endif
 

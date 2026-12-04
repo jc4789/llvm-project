@@ -15,7 +15,7 @@
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include <cstdint>
 #include <utility>
 #include <vector>

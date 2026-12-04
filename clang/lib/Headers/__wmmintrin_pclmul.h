@@ -22,7 +22,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_clmulepi64_si128(__m128i X, __m128i Y, const int I);
+/// __m128i _mm_clmulepi64_si128(__m128i X, __m128i Y, const __int32 I);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCLMULQDQ </c> instruction.

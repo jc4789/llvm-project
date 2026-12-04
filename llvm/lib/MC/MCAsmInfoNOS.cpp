@@ -8,7 +8,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "llvm/MC/MCAsmInfoNOS.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/Support/raw_ostream.h"

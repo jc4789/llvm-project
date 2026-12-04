@@ -33,13 +33,14 @@ _xrstor(void *__p, unsigned long long __m) {
 
 #ifndef _MSC_VER
 #define _xgetbv(A) __builtin_ia32_xgetbv((long long)(A))
-#define _xsetbv(A, B) __builtin_ia32_xsetbv((unsigned int)(A), (unsigned long long)(B))
+#define _xsetbv(A, B)                                                          \
+  __builtin_ia32_xsetbv((unsigned __int32)(A), (unsigned long long)(B))
 #else
 #ifdef __cplusplus
 extern "C" {
 #endif
-unsigned __int64 __cdecl _xgetbv(unsigned int);
-void __cdecl _xsetbv(unsigned int, unsigned __int64);
+unsigned __int64 __cdecl _xgetbv(unsigned __int32);
+void __cdecl _xsetbv(unsigned __int32, unsigned __int64);
 #ifdef __cplusplus
 }
 #endif

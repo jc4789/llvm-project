@@ -16,7 +16,9 @@
 #include "llvm/IR/Module.h"
 #include "llvm/IR/PassManager.h"
 #include "llvm/Transforms/Scalar/SimplifyCFG.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 #include "llvm/Transforms/Utils/Local.h"
+#include "llvm/Transforms/Utils/ModuleUtils.h"
 
 using namespace llvm;
 
@@ -186,6 +188,8 @@ void Lowerer::lowerCoroNoop(IntrinsicInst *II) {
         M.getDataLayout().getProgramAddressSpace(), "__NoopCoro_ResumeDestroy",
         &M);
     buildDebugInfoForNoopResumeDestroyFunc(NoopFn);
+    // 枠の再開と破棄の欄から void (void *) として間接に呼ばれる。
+    setKCFIType(M, *NoopFn, KCFIPointerFunctionType);
     auto *Entry = BasicBlock::Create(C, "entry", NoopFn);
     ReturnInst::Create(C, Entry);
 

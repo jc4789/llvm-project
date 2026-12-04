@@ -255,8 +255,6 @@ def err_drv_invalid_version_number : Error<
 def err_drv_invalid_version_number_inferred
     : Error<"invalid version number '%0' inferred from '%1'">;
 def err_drv_missing_version_number : Error<"missing version number in '%0'">;
-def err_drv_kcfi_arity_unsupported_target : Error<
-  "target '%0' is unsupported by -fsanitize-kcfi-arity">;
 def err_drv_nocturne_duplicate_option : Error<
   "option '%0' cannot be specified more than once">;
 def err_drv_nocturne_missing_entry : Error<

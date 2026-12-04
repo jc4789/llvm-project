@@ -418,6 +418,16 @@ static bool CC_X86_64_Nocturne_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
   return true;
 }
 
+/// Nocturne の §0 は、入れ子の関数の静的なリンク（nest）の置き場を持たない。
+static bool CC_X86_64_Nocturne_Nest(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
+                                    CCValAssign::LocInfo &LocInfo,
+                                    ISD::ArgFlagsTy &ArgFlags,
+                                    CCState &State) {
+  reportFatalUsageError("関数 '" + State.getMachineFunction().getName() +
+                        "' か、その中の呼び出しが nest の引数を持つ。Nocturne "
+                        "の呼び方（§0）は nest を持たない");
+}
+
 /// Nocturne の §0：8 byte 以下のベクターの型か。LLVM はこれを 16 byte の
 /// ベクターに広げてから呼び方に渡すので、元の IR の型の大きさで見る。
 static bool isNocturneSlotVector(Type *OrigTy, const CCState &State) {

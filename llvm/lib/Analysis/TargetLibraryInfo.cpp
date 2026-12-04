@@ -121,6 +121,10 @@ static void initializeBase(TargetLibraryInfoImpl &TLI, const Triple &T) {
   // is a 16-bit architecture because then it most likely is 16 bits. If that
   // isn't true for a target those defaults should be overridden below.
   TLI.setIntSize(T.isArch16Bit() ? 16 : 32);
+
+  // Nocturne の int は 64 bit（docs/nocturne-native-abi.md の §0 の型の幅）。
+  if (T.isOSNocturne())
+    TLI.setIntSize(64);
 }
 
 /// Initialize the set of available library functions based on the specified

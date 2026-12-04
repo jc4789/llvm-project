@@ -25,7 +25,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_extracti_si64(__m128i x, const int len, const int idx);
+/// __m128i _mm_extracti_si64(__m128i x, const __int32 len, const __int32 idx);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> EXTRQ </c> instruction.
@@ -79,8 +79,8 @@ _mm_extract_si64(__m128i __x, __m128i __y)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_inserti_si64(__m128i x, __m128i y, const int len,
-/// const int idx);
+/// __m128i _mm_inserti_si64(__m128i x, __m128i y, const __int32 len,
+/// const __int32 idx);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> INSERTQ </c> instruction.

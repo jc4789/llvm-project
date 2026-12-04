@@ -388,6 +388,11 @@ public:
   void fillValidCPUList(SmallVectorImpl<StringRef> &Values) const override;
   void fillValidTuneCPUList(SmallVectorImpl<StringRef> &Values) const override;
 
+  std::optional<StringRef> getNocturneFeature(StringRef Name) const override {
+    return llvm::X86::getNocturneFeature(Name);
+  }
+  bool isNocturneBaselineFeature(StringRef Name) const override;
+
   bool setCPU(StringRef Name) override {
     bool Only64Bit = getTriple().getArch() != llvm::Triple::x86;
     CPU = llvm::X86::parseArchX86(Name, Only64Bit);
@@ -1135,17 +1140,33 @@ public:
     return TargetInfo::CharPtrBuiltinVaList;
   }
 
+  // ポインターはどの番地空間でも 64 bit で、32 bit のポインターの番地空間を
+  // 持たない（データの配置の文字列に p270・p271 が無い）。
+  uint64_t getPointerWidthV(LangAS) const override { return PointerWidth; }
+  uint64_t getPointerAlignV(LangAS) const override { return PointerAlign; }
+
+  void adjust(DiagnosticsEngine &Diags, LangOptions &Opts,
+              const TargetInfo *Aux) override {
+    NocturneTargetInfo<X86_64TargetInfo>::adjust(Diags, Opts, Aux);
+    FirmwareCalls = Opts.getNocturneEnvironment() ==
+                    LangOptions::NocturneEnvironmentKind::UEFI;
+  }
+
   // ほかの系の呼び方を選ぶ属性は受け付けない。UEFI のファームウェアを呼ぶ
-  // 関数（ブートローダー）だけが UEFI の仕様の呼び方 ms_abi を使う。
+  // 関数（ブートローダー）だけが UEFI の仕様の呼び方 ms_abi を使う（§0）。
   CallingConvCheckResult checkCallingConvention(CallingConv CC) const override {
     switch (CC) {
     case CC_C:
-    case CC_Win64:
       return CCCR_OK;
+    case CC_Win64:
+      return FirmwareCalls ? CCCR_OK : CCCR_Error;
     default:
       return CCCR_Error;
     }
   }
+
+private:
+  bool FirmwareCalls = false;
 };
 
 // x86_32 Android target

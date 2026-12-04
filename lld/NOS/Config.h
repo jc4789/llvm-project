@@ -13,7 +13,7 @@
 #include "lld/Common/LLVM.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/Support/MemoryBufferRef.h"
 #include <cassert>
 #include <cstdint>

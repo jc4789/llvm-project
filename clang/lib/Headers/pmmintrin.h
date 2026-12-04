@@ -268,9 +268,8 @@ _mm_movedup_pd(__m128d __a)
 ///    Optional extensions for the monitoring state.
 /// \param __hints
 ///    Optional hints for the monitoring state.
-static __inline__ void __DEFAULT_FN_ATTRS
-_mm_monitor(void const *__p, unsigned __extensions, unsigned __hints)
-{
+static __inline__ void __DEFAULT_FN_ATTRS _mm_monitor(
+    void const *__p, unsigned __int32 __extensions, unsigned __int32 __hints) {
   __builtin_ia32_monitor(__p, __extensions, __hints);
 }
 
@@ -291,8 +290,7 @@ _mm_monitor(void const *__p, unsigned __extensions, unsigned __hints)
 /// \param __hints
 ///    Optional hints for the monitoring state, which can vary by processor.
 static __inline__ void __DEFAULT_FN_ATTRS
-_mm_mwait(unsigned __extensions, unsigned __hints)
-{
+_mm_mwait(unsigned __int32 __extensions, unsigned __int32 __hints) {
   __builtin_ia32_mwait(__extensions, __hints);
 }
 

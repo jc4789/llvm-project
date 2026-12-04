@@ -5506,24 +5506,56 @@ def Personality : InheritableAttr {
   let Documentation = [PersonalityDocs];
 }
 
+// .NOBJ の印（Nocturne の docs/nos.md の 5.3）。GNU の綴りは、宣言の指定子の
+// 途中（extern、friend、明示のインスタンス化）に付けるためにある。
 def NocturneExport : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
-  let Spellings = [CXX11<"nocturne", "export">, C23<"nocturne", "export">];
+  let Spellings = [CXX11<"nocturne", "export">, C23<"nocturne", "export">,
+                   GNU<"nocturne_export">];
   let Subjects = SubjectList<[Function, Var, CXXRecord]>;
   let Documentation = [NocturneExportDocs];
 }
 
 def NocturneImport : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
-  let Spellings = [CXX11<"nocturne", "import">, C23<"nocturne", "import">];
-  let Args = [StringArgument<"Library">,
-              EnumArgument<"Optionality", "OptionalityKind", /*is_string=*/false,
-                           ["", "optional"], ["Required", "Optional"],
-                           /*opt=*/1>];
+  let Spellings = [CXX11<"nocturne", "import">, C23<"nocturne", "import">,
+                   GNU<"nocturne_import">];
+  let Args = [StringArgument<"Library">];
   let Subjects = SubjectList<[Function, Var, CXXRecord]>;
-  let StrictEnumParameters = 1;
   let Documentation = [NocturneImportDocs];
-  let AdditionalMembers = [{
-    bool isOptional() const { return optionality == Optional; }
-  }];
+}
+
+def NocturneOptional : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "optional">, C23<"nocturne", "optional">];
+  let Subjects = SubjectList<[Function, Var], ErrorDiag>;
+  let Documentation = [NocturneOptionalDocs];
+}
+
+def NocturneGate : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "gate">, C23<"nocturne", "gate">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let Documentation = [NocturneGateDocs];
+}
+
+// 照らす順に並べる。並びは宣言ごとに書くので、ほかの宣言へ受け継がない
+// （CodeGen は、道を書いた宣言を引く）。
+def NocturnePath : Attr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "path">, C23<"nocturne", "path">];
+  let Args = [StringArgument<"Condition">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let Documentation = [NocturnePathDocs];
+}
+
+def NocturneAssumes : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "assumes">, C23<"nocturne", "assumes">];
+  let Args = [StringArgument<"Features">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let Documentation = [NocturneAssumesDocs];
+}
+
+def NocturneTable : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "table">, C23<"nocturne", "table">];
+  let Args = [StringArgument<"Table">];
+  let Subjects = SubjectList<[GlobalVar], ErrorDiag>;
+  let Documentation = [NocturneTableDocs];
 }
 
 def NocturneKeep : InheritableAttr, TargetSpecificAttr<TargetNocturne> {

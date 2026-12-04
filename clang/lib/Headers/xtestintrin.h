@@ -18,7 +18,7 @@
  * HLE region. */
 /* FIXME: This can be an either or for RTM/HLE. Deal with this when HLE is
  * supported. */
-static __inline__ int
+static __inline__ __int32
     __attribute__((__always_inline__, __nodebug__, __target__("rtm")))
     _xtest(void) {
   return __builtin_ia32_xtest();

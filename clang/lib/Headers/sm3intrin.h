@@ -147,7 +147,7 @@ static __inline__ __m128i __DEFAULT_FN_ATTRS128 _mm_sm3msg2_epi32(__m128i __A,
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_sm3rnds2_epi32(__m128i __A, __m128i __B, __m128i __C, const int
+/// __m128i _mm_sm3rnds2_epi32(__m128i __A, __m128i __B, __m128i __C, const __int32
 /// imm8) \endcode
 ///
 /// This intrinsic corresponds to the \c VSM3RNDS2 instruction.
@@ -231,7 +231,8 @@ static __inline__ __m128i __DEFAULT_FN_ATTRS128 _mm_sm3msg2_epi32(__m128i __A,
 /// dst[MAX:128] := 0
 /// \endcode
 #define _mm_sm3rnds2_epi32(A, B, C, D)                                         \
-  (__m128i) __builtin_ia32_vsm3rnds2((__v4su)A, (__v4su)B, (__v4su)C, (int)D)
+  (__m128i)                                                                    \
+      __builtin_ia32_vsm3rnds2((__v4su)A, (__v4su)B, (__v4su)C, (__int32)D)
 
 #undef __DEFAULT_FN_ATTRS128
 

@@ -21,12 +21,6 @@
   __attribute__((__always_inline__, __nodebug__, __target__("ssse3"),          \
                  __min_vector_width__(128)))
 
-#define __trunc64(x)                                                           \
-  (__m64) __builtin_shufflevector((__v2di)(x), __extension__(__v2di){}, 0)
-#define __zext128(x)                                                           \
-  (__m128i) __builtin_shufflevector((__v2si)(x), __extension__(__v2si){}, 0,   \
-                                    1, 2, 3)
-
 #if defined(__cplusplus) && (__cplusplus >= 201103L)
 #define __DEFAULT_FN_ATTRS_CONSTEXPR __DEFAULT_FN_ATTRS constexpr
 #else
@@ -46,7 +40,7 @@
 /// \returns A 64-bit integer vector containing the absolute values of the
 ///    elements in the operand.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_abs_pi8(__m64 __a) {
-  return (__m64)__builtin_elementwise_abs((__v8qs)__a);
+  return __trunc64(__builtin_elementwise_abs((__v16qs)__dup128(__a)));
 }
 
 /// Computes the absolute value of each of the packed 8-bit signed
@@ -79,7 +73,7 @@ _mm_abs_epi8(__m128i __a) {
 /// \returns A 64-bit integer vector containing the absolute values of the
 ///    elements in the operand.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_abs_pi16(__m64 __a) {
-  return (__m64)__builtin_elementwise_abs((__v4hi)__a);
+  return __trunc64(__builtin_elementwise_abs((__v8hi)__dup128(__a)));
 }
 
 /// Computes the absolute value of each of the packed 16-bit signed
@@ -112,7 +106,7 @@ _mm_abs_epi16(__m128i __a) {
 /// \returns A 64-bit integer vector containing the absolute values of the
 ///    elements in the operand.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_abs_pi32(__m64 __a) {
-  return (__m64)__builtin_elementwise_abs((__v2si)__a);
+  return __trunc64(__builtin_elementwise_abs((__v4si)__dup128(__a)));
 }
 
 /// Computes the absolute value of each of the packed 32-bit signed
@@ -139,7 +133,7 @@ _mm_abs_epi32(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_alignr_epi8(__m128i a, __m128i b, const int n);
+/// __m128i _mm_alignr_epi8(__m128i a, __m128i b, const __int32 n);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c PALIGNR instruction.
@@ -162,7 +156,7 @@ _mm_abs_epi32(__m128i __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m64 _mm_alignr_pi8(__m64 a, __m64 b, const int n);
+/// __m64 _mm_alignr_pi8(__m64 a, __m64 b, const __int32 n);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c PALIGNR instruction.
@@ -176,11 +170,8 @@ _mm_abs_epi32(__m128i __a) {
 /// \returns A 64-bit integer vector containing the concatenated right-shifted
 ///    value.
 #define _mm_alignr_pi8(a, b, n)                                                \
-  ((__m64)__builtin_shufflevector(                                             \
-      (__v2di)__builtin_ia32_psrldqi128_byteshift(                             \
-          (__v16qi)__builtin_shufflevector((__v1di)(a), (__v1di)(b), 1, 0),    \
-          (n)),                                                                \
-      __extension__(__v2di){}, 0))
+  __trunc64(__builtin_ia32_psrldqi128_byteshift(                               \
+      (__v16qi)__builtin_shufflevector((__v1di)(a), (__v1di)(b), 1, 0), (n)))
 
 /// Horizontally adds the adjacent pairs of values contained in 2 packed
 ///    128-bit vectors of [8 x i16].
@@ -523,8 +514,8 @@ _mm_maddubs_epi16(__m128i __a, __m128i __b) {
 ///    \a R3 := (\a __a6 * \a __b6) + (\a __a7 * \a __b7)
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_maddubs_pi16(__m64 __a, __m64 __b) {
-  return __trunc64(__builtin_ia32_pmaddubsw128((__v16qi)__zext128(__a),
-                                               (__v16qi)__zext128(__b)));
+  return __trunc64(__builtin_ia32_pmaddubsw128((__v16qi)__dup128(__a),
+                                               (__v16qi)__dup128(__b)));
 }
 
 /// Multiplies packed 16-bit signed integer values, truncates the 32-bit
@@ -562,8 +553,8 @@ _mm_mulhrs_epi16(__m128i __a, __m128i __b) {
 ///    products of both operands.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_mulhrs_pi16(__m64 __a, __m64 __b) {
-  return __trunc64(__builtin_ia32_pmulhrsw128((__v8hi)__zext128(__a),
-                                              (__v8hi)__zext128(__b)));
+  return __trunc64(
+      __builtin_ia32_pmulhrsw128((__v8hi)__dup128(__a), (__v8hi)__dup128(__b)));
 }
 
 /// Copies the 8-bit integers from a 128-bit integer vector to the
@@ -612,10 +603,8 @@ _mm_shuffle_epi8(__m128i __a, __m128i __b) {
 /// \returns A 64-bit integer vector containing the copied or cleared values.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_shuffle_pi8(__m64 __a, __m64 __b) {
-  return __trunc64(__builtin_ia32_pshufb128(
-      (__v16qi)__builtin_shufflevector((__v2si)(__a), __extension__(__v2si){},
-                                       0, 1, 0, 1),
-      (__v16qi)__zext128(__b)));
+  return __trunc64(
+      __builtin_ia32_pshufb128((__v16qi)__dup128(__a), (__v16qi)__dup128(__b)));
 }
 
 /// For each 8-bit integer in the first source operand, perform one of
@@ -715,8 +704,8 @@ _mm_sign_epi32(__m128i __a, __m128i __b) {
 /// \returns A 64-bit integer vector containing the resultant values.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_sign_pi8(__m64 __a,
                                                                   __m64 __b) {
-  return __trunc64(__builtin_ia32_psignb128((__v16qi)__zext128(__a),
-                                            (__v16qi)__zext128(__b)));
+  return __trunc64(
+      __builtin_ia32_psignb128((__v16qi)__dup128(__a), (__v16qi)__dup128(__b)));
 }
 
 /// For each 16-bit integer in the first source operand, perform one of
@@ -742,7 +731,7 @@ static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_sign_pi8(__m64 __a,
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_sign_pi16(__m64 __a,
                                                                    __m64 __b) {
   return __trunc64(
-      __builtin_ia32_psignw128((__v8hi)__zext128(__a), (__v8hi)__zext128(__b)));
+      __builtin_ia32_psignw128((__v8hi)__dup128(__a), (__v8hi)__dup128(__b)));
 }
 
 /// For each 32-bit integer in the first source operand, perform one of
@@ -768,11 +757,9 @@ static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_sign_pi16(__m64 __a,
 static __inline__ __m64 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_sign_pi32(__m64 __a,
                                                                    __m64 __b) {
   return __trunc64(
-      __builtin_ia32_psignd128((__v4si)__zext128(__a), (__v4si)__zext128(__b)));
+      __builtin_ia32_psignd128((__v4si)__dup128(__a), (__v4si)__dup128(__b)));
 }
 
-#undef __zext128
-#undef __trunc64
 #undef __DEFAULT_FN_ATTRS
 #undef __DEFAULT_FN_ATTRS_CONSTEXPR
 

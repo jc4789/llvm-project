@@ -17,6 +17,7 @@
 #include "llvm/ADT/StringMap.h"
 #include "llvm/Support/Compiler.h"
 #include <array>
+#include <optional>
 
 namespace llvm {
 template <typename T> class SmallVectorImpl;
@@ -176,6 +177,12 @@ LLVM_ABI bool validateCPUSpecificCPUDispatch(StringRef Name);
 LLVM_ABI std::array<uint32_t, 4>
 getCpuSupportsMask(ArrayRef<StringRef> FeatureStrs);
 LLVM_ABI unsigned getFeaturePriority(ProcessorFeatures Feat);
+
+/// Nocturne の機能の名前（Nocturne の docs/nos.md の 3.11。表は
+/// X86NocturneFeatures.def）を引き、その機能で有効にするサブターゲットの機能を
+/// 「,」で区切った並びを返す。命令を持たない機能は空の並び。知らない名前なら
+/// std::nullopt。
+LLVM_ABI std::optional<StringRef> getNocturneFeature(StringRef Name);
 
 } // namespace X86
 } // namespace llvm

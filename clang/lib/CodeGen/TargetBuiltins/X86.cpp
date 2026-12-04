@@ -988,7 +988,6 @@ Value *CodeGenFunction::EmitX86BuiltinExpr(unsigned BuiltinID,
     // TODO: If we had a "freeze" IR instruction to generate a fixed undef
     // value, we should use that here instead of a zero.
     return llvm::Constant::getNullValue(ConvertType(E->getType()));
-  case X86::BI__builtin_ia32_vec_ext_v4hi:
   case X86::BI__builtin_ia32_vec_ext_v16qi:
   case X86::BI__builtin_ia32_vec_ext_v8hi:
   case X86::BI__builtin_ia32_vec_ext_v4si:
@@ -1006,7 +1005,6 @@ Value *CodeGenFunction::EmitX86BuiltinExpr(unsigned BuiltinID,
     // Otherwise we could just do this in the header file.
     return Builder.CreateExtractElement(Ops[0], Index);
   }
-  case X86::BI__builtin_ia32_vec_set_v4hi:
   case X86::BI__builtin_ia32_vec_set_v16qi:
   case X86::BI__builtin_ia32_vec_set_v8hi:
   case X86::BI__builtin_ia32_vec_set_v4si:
@@ -2942,11 +2940,13 @@ Value *CodeGenFunction::EmitX86BuiltinExpr(unsigned BuiltinID,
                                                /*hasSideEffects=*/false);
     Value *IACall = Builder.CreateCall(IA, {FuncId, SubFuncId});
     Value *BasePtr = EmitScalarExpr(E->getArg(0));
+    CharUnits ElementAlign =
+        CGM.getNaturalPointeeTypeAlignment(E->getArg(0)->getType());
     Value *Store = nullptr;
     for (unsigned i = 0; i < 4; i++) {
       Value *Extracted = Builder.CreateExtractValue(IACall, i);
       Value *StorePtr = Builder.CreateConstInBoundsGEP1_32(Int32Ty, BasePtr, i);
-      Store = Builder.CreateAlignedStore(Extracted, StorePtr, getIntAlign());
+      Store = Builder.CreateAlignedStore(Extracted, StorePtr, ElementAlign);
     }
 
     // Return the last store instruction to signal that we have emitted the

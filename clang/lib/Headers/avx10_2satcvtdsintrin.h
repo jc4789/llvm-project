@@ -25,49 +25,53 @@
                  __min_vector_width__(128)))
 
 #define _mm_cvtts_roundsd_i32(__A, __R)                                        \
-  ((int)__builtin_ia32_vcvttsd2sis32((__v2df)(__m128)(__A), (const int)(__R)))
+  ((__int32)__builtin_ia32_vcvttsd2sis32((__v2df)(__m128)(__A),                \
+                                         (const __int32)(__R)))
 
 #define _mm_cvtts_roundsd_si32(__A, __R)                                       \
-  ((int)__builtin_ia32_vcvttsd2sis32((__v2df)(__m128d)(__A), (const int)(__R)))
+  ((__int32)__builtin_ia32_vcvttsd2sis32((__v2df)(__m128d)(__A),               \
+                                         (const __int32)(__R)))
 
 #define _mm_cvtts_roundsd_u32(__A, __R)                                        \
-  ((unsigned int)__builtin_ia32_vcvttsd2usis32((__v2df)(__m128d)(__A),         \
-                                               (const int)(__R)))
+  ((unsigned __int32)__builtin_ia32_vcvttsd2usis32((__v2df)(__m128d)(__A),     \
+                                                   (const __int32)(__R)))
 
 #define _mm_cvtts_roundss_i32(__A, __R)                                        \
-  ((int)__builtin_ia32_vcvttss2sis32((__v4sf)(__m128)(__A), (const int)(__R)))
+  ((__int32)__builtin_ia32_vcvttss2sis32((__v4sf)(__m128)(__A),                \
+                                         (const __int32)(__R)))
 
 #define _mm_cvtts_roundss_si32(__A, __R)                                       \
-  ((int)__builtin_ia32_vcvttss2sis32((__v4sf)(__m128)(__A), (const int)(__R)))
+  ((__int32)__builtin_ia32_vcvttss2sis32((__v4sf)(__m128)(__A),                \
+                                         (const __int32)(__R)))
 
 #define _mm_cvtts_roundss_u32(__A, __R)                                        \
-  ((unsigned int)__builtin_ia32_vcvttss2usis32((__v4sf)(__m128)(__A),          \
-                                               (const int)(__R)))
+  ((unsigned __int32)__builtin_ia32_vcvttss2usis32((__v4sf)(__m128)(__A),      \
+                                                   (const __int32)(__R)))
 
 #ifdef __x86_64__
 #define _mm_cvtts_roundss_u64(__A, __R)                                        \
   ((unsigned long long)__builtin_ia32_vcvttss2usis64((__v4sf)(__m128)(__A),    \
-                                                     (const int)(__R)))
+                                                     (const __int32)(__R)))
 
 #define _mm_cvtts_roundsd_u64(__A, __R)                                        \
   ((unsigned long long)__builtin_ia32_vcvttsd2usis64((__v2df)(__m128d)(__A),   \
-                                                     (const int)(__R)))
+                                                     (const __int32)(__R)))
 
 #define _mm_cvtts_roundss_i64(__A, __R)                                        \
   ((long long)__builtin_ia32_vcvttss2sis64((__v4sf)(__m128)(__A),              \
-                                           (const int)(__R)))
+                                           (const __int32)(__R)))
 
 #define _mm_cvtts_roundss_si64(__A, __R)                                       \
   ((long long)__builtin_ia32_vcvttss2sis64((__v4sf)(__m128)(__A),              \
-                                           (const int)(__R)))
+                                           (const __int32)(__R)))
 
 #define _mm_cvtts_roundsd_si64(__A, __R)                                       \
   ((long long)__builtin_ia32_vcvttsd2sis64((__v2df)(__m128d)(__A),             \
-                                           (const int)(__R)))
+                                           (const __int32)(__R)))
 
 #define _mm_cvtts_roundsd_i64(__A, __R)                                        \
   ((long long)__builtin_ia32_vcvttsd2sis64((__v2df)(__m128d)(__A),             \
-                                           (const int)(__R)))
+                                           (const __int32)(__R)))
 #endif /* __x86_64__ */
 
 // 128 Bit : Double -> int

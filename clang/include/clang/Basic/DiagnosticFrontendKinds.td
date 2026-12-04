@@ -335,6 +335,12 @@ def err_nocturne_vector_register_feature : Error<
 def err_nocturne_no_vector_boundary : Error<
   "浮動小数・ベクター型 %1 は、この環境の関数境界（%select{戻り値|引数|va_arg}0）では使えない"
   "（Nocturne の §0）">;
+def err_nocturne_shape_type : Error<
+  "型 %0 は呼び出しの形の印（Nocturne の docs/nos.md の 3.5）に書けない">;
+def err_nocturne_wide_entry : Error<
+  "関数 %0 と条件 '%1' の道の間で、33〜64 byte の浮動小数の集まりを下限の形と"
+  "広いベクターの形で違えて渡す。同じ名前で形の違う二つの入口を、まだ"
+  "オブジェクトに書けない">;
 
 def err_target_unsupported_type_for_abi
     : Error<"%0 requires %1 type support, but ABI '%2' does not support it">;

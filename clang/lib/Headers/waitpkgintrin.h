@@ -24,17 +24,15 @@ _umonitor (void * __address)
 }
 
 static __inline__ unsigned char __DEFAULT_FN_ATTRS
-_umwait (unsigned int __control, unsigned long long __counter)
-{
-  return __builtin_ia32_umwait (__control,
-    (unsigned int)(__counter >> 32), (unsigned int)__counter);
+_umwait(unsigned __int32 __control, unsigned long long __counter) {
+  return __builtin_ia32_umwait(__control, (unsigned __int32)(__counter >> 32),
+                               (unsigned __int32)__counter);
 }
 
 static __inline__ unsigned char __DEFAULT_FN_ATTRS
-_tpause (unsigned int __control, unsigned long long __counter)
-{
-  return __builtin_ia32_tpause (__control,
-    (unsigned int)(__counter >> 32), (unsigned int)__counter);
+_tpause(unsigned __int32 __control, unsigned long long __counter) {
+  return __builtin_ia32_tpause(__control, (unsigned __int32)(__counter >> 32),
+                               (unsigned __int32)__counter);
 }
 
 #undef __DEFAULT_FN_ATTRS

@@ -1158,7 +1158,7 @@ public:
   void adjust(DiagnosticsEngine &Diags, LangOptions &Opts,
               const TargetInfo *Aux) override {
     OSTargetInfo<Target>::adjust(Diags, Opts, Aux);
-    if (Opts.NocturneNoTLS)
+    if (Opts.isNocturneKernelOrUEFI())
       this->TLSSupported = false;
   }
 
@@ -1168,6 +1168,14 @@ public:
   /// ならない。
   VTableUniquenessKind getVTableUniqueness() const override {
     return VTableUniquenessKind::NeverUnique;
+  }
+
+  /// std::hardware_destructive_interference_size と constructive の値。
+  /// constexpr で構造体の配置に入るので ABI の一部で、全部のアーキテクチャーで
+  /// 同じにする。L2 のプリフェッチャーは、隣の 64 byte の行も取る（AMD 57647）
+  /// ので、64 byte 離した物どうしも干渉しうる。
+  std::pair<unsigned, unsigned> hardwareInterferenceSizes() const override {
+    return std::make_pair(128, 64);
   }
 };
 

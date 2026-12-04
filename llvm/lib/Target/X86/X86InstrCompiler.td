@@ -284,12 +284,13 @@ let isPseudo = 1, isMeta = 1, SchedRW = [WriteSystem] in {
 }
 
 //===----------------------------------------------------------------------===//
-// Pseudo instructions used by KCFI.
+// 前向きの CFI の照合（docs/nocturne-native-abi.md の §0）。$scratch は照合の
+// 一時の値で、呼び出しが使わず、呼び出しが壊すレジスター。
 //===----------------------------------------------------------------------===//
 let
-  Defs = [R10, R11, EFLAGS] in {
+  Defs = [EFLAGS] in {
 def KCFI_CHECK : PseudoI<
-  (outs), (ins GR64:$ptr, i32imm:$type), []>, Sched<[]>;
+  (outs GR64:$scratch), (ins GR64:$ptr, i64imm:$type), []>, Sched<[]>;
 }
 
 //===----------------------------------------------------------------------===//

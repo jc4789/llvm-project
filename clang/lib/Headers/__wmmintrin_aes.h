@@ -122,7 +122,7 @@ _mm_aesimc_si128(__m128i __V)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_aeskeygenassist_si128(__m128i C, const int R);
+/// __m128i _mm_aeskeygenassist_si128(__m128i C, const __int32 R);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> AESKEYGENASSIST </c> instruction.
@@ -132,8 +132,9 @@ _mm_aesimc_si128(__m128i __V)
 /// \param R
 ///    An 8-bit round constant used to generate the AES encryption key.
 /// \returns A 128-bit round key for AES encryption.
-#define _mm_aeskeygenassist_si128(C, R) \
-  ((__m128i)__builtin_ia32_aeskeygenassist128((__v2di)(__m128i)(C), (int)(R)))
+#define _mm_aeskeygenassist_si128(C, R)                                        \
+  ((__m128i)__builtin_ia32_aeskeygenassist128((__v2di)(__m128i)(C),            \
+                                              (__int32)(R)))
 
 #undef __DEFAULT_FN_ATTRS
 

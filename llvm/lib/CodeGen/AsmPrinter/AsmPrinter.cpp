@@ -15,6 +15,7 @@
 #include "DwarfDebug.h"
 #include "DwarfException.h"
 #include "NOSException.h"
+#include "NOSMetadata.h"
 #include "PseudoProbePrinter.h"
 #include "WasmException.h"
 #include "WinCFGuard.h"
@@ -652,7 +653,6 @@ bool AsmPrinter::doInitialization(Module &M) {
   case ExceptionHandling::SjLj:
   case ExceptionHandling::DwarfCFI:
   case ExceptionHandling::ARM:
-  case ExceptionHandling::Nocturne:
     for (auto &F : M.getFunctionList()) {
       if (getFunctionCFISectionType(F) != CFISection::None)
         ModuleCFISection = getFunctionCFISectionType(F);
@@ -700,9 +700,7 @@ bool AsmPrinter::doInitialization(Module &M) {
     ES = new AIXException(this);
     break;
   case ExceptionHandling::Nocturne:
-    // 巻き戻しの表は §0 の記録。DWARF の CFI は -g の .debug_frame にだけ出す。
-    if (ModuleCFISection == CFISection::Debug)
-      EHHandlers.push_back(std::make_unique<DwarfCFIException>(this));
+    // 巻き戻しの表は §0 の記録だけで、DWARF の CFI の節を出さない。
     NOSUnwind = new NOSException(this);
     ES = NOSUnwind;
     break;
@@ -713,6 +711,9 @@ bool AsmPrinter::doInitialization(Module &M) {
   // All CFG modes required the tables emitted.
   if (M.getControlFlowGuardMode() != ControlFlowGuardMode::Disabled)
     Handlers.push_back(std::make_unique<WinCFGuard>(this));
+
+  if (TM.getTargetTriple().isOSBinFormatNOS())
+    Handlers.push_back(std::make_unique<NOSMetadata>(*this));
 
   for (auto &Handler : Handlers)
     Handler->beginModule(&M);
@@ -1050,7 +1051,10 @@ void AsmPrinter::emitFunctionHeader() {
   emitLinkage(&F, CurrentFnSym);
   if (MAI.hasFunctionAlignment()) {
     Align PrefAlign = MF->getPreferredAlignment();
-    if (MAI.useIntegratedAssembler() && MAI.hasPreferredAlignment()) {
+    // 前向きの CFI の識別子（emitKCFITypeId）は入口の直前に置き、その前の詰め物は
+    // 入口の揃えで決まる。揃えを組み立ての時に決める .prefalign は使わない。
+    if (MAI.useIntegratedAssembler() && MAI.hasPreferredAlignment() &&
+        !F.hasMetadata(LLVMContext::MD_kcfi_type)) {
       // Emit .p2align for the effective minimum alignment (which accounts for
       // F's own align attribute via getGVAlignment), then emit .prefalign only
       // when the preferred alignment is greater. The end symbol must be
@@ -1079,7 +1083,7 @@ void AsmPrinter::emitFunctionHeader() {
   if (F.hasPrefixData())
     emitFunctionPrefix({F.getPrefixData()});
 
-  // Emit KCFI type information before patchable-function-prefix nops.
+  // 前向きの CFI の関数の型の識別子。入口の直前に置く。
   emitKCFITypeId(*MF);
 
   // Emit M NOPs for -fpatchable-function-entry=N,M where M>0. We arbitrarily
@@ -1401,6 +1405,10 @@ AsmPrinter::getFunctionCFISectionType(const Function &F) const {
   if (F.isDeclarationForLinker())
     return CFISection::None;
 
+  // Nocturne の巻き戻しの表は §0 の記録で、DWARF の CFI の節を持たない。
+  if (MAI.getExceptionHandlingType() == ExceptionHandling::Nocturne)
+    return CFISection::None;
+
   if (MAI.getExceptionHandlingType() == ExceptionHandling::DwarfCFI &&
       F.needsUnwindTableEntry())
     return CFISection::EH;
@@ -1435,8 +1443,7 @@ void AsmPrinter::emitCFIInstruction(const MachineInstr &MI) {
         MF->getFrameInstructions()[MI.getOperand(0).getCFIIndex()]);
   if (!usesCFIWithoutEH() &&
       ExceptionHandlingType != ExceptionHandling::DwarfCFI &&
-      ExceptionHandlingType != ExceptionHandling::ARM &&
-      ExceptionHandlingType != ExceptionHandling::Nocturne)
+      ExceptionHandlingType != ExceptionHandling::ARM)
     return;
 
   if (getFunctionCFISectionType(*MF) == CFISection::None)
@@ -2974,44 +2981,6 @@ bool AsmPrinter::doFinalization(Module &M) {
     emitRemarksSection(*RS);
 
   TLOF.emitModuleMetadata(*OutStreamer, M);
-
-  // Emit Nocturne calling-shape seals for every defined or declared function,
-  // global variable, and alias carrying the "nos-shape" hex attribute
-  // (docs/nos.md §3.5, §5.2).
-  if (Target.isOSNocturne() || Target.isOSBinFormatNOS()) {
-    auto emitNOSShapeAttr = [&](const GlobalValue &GV,
-                                const GlobalObject *AttrObj) {
-      if (!AttrObj)
-        return;
-      if (GV.isDeclaration() && GV.use_empty())
-        return;
-      StringRef HexShape;
-      if (const auto *F = dyn_cast<Function>(AttrObj)) {
-        if (F->isIntrinsic() || !F->hasFnAttribute("nos-shape"))
-          return;
-        HexShape = F->getFnAttribute("nos-shape").getValueAsString();
-      } else if (const auto *GVar = dyn_cast<GlobalVariable>(AttrObj)) {
-        if (!GVar->hasAttribute("nos-shape"))
-          return;
-        HexShape = GVar->getAttribute("nos-shape").getValueAsString();
-      } else {
-        return;
-      }
-      if (HexShape.empty() || (HexShape.size() & 1) != 0)
-        return;
-      std::string Bytes;
-      if (!tryGetFromHex(HexShape, Bytes))
-        return;
-      OutStreamer->emitNOSShape(getSymbol(&GV), Bytes);
-    };
-
-    for (const Function &F : M.functions())
-      emitNOSShapeAttr(F, &F);
-    for (const GlobalVariable &G : M.globals())
-      emitNOSShapeAttr(G, &G);
-    for (const GlobalAlias &GA : M.aliases())
-      emitNOSShapeAttr(GA, GA.getAliaseeObject());
-  }
 
   if (Target.isOSBinFormatELF()) {
     MachineModuleInfoELF &MMIELF = MMI->getObjFileInfo<MachineModuleInfoELF>();

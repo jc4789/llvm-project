@@ -7448,6 +7448,12 @@ void Sema::CheckCompletedCXXClass(Scope *S, CXXRecordDecl *Record) {
   checkClassLevelDLLAttribute(Record);
   checkClassLevelCodeSegAttribute(Record);
 
+  // エクスポートの印を持つクラスの vtable は、イメージの外へ出すので、この
+  // 翻訳単位で組む（Nocturne の docs/nocturne-cxx-abi.md の 4 章）。
+  if (Record->hasAttr<NocturneExportAttr>() && Record->isDynamicClass() &&
+      !Record->isDependentContext())
+    MarkVTableUsed(Record->getLocation(), Record, /*DefinitionRequired=*/true);
+
   bool ClangABICompat4 =
       Context.getLangOpts().isCompatibleWith(LangOptions::ClangABI::Ver4);
   TargetInfo::CallingConvKind CCK =

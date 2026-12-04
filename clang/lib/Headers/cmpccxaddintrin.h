@@ -59,12 +59,12 @@ typedef enum {
 /// \returns a integer which is the original value of first operand.
 
 #define _cmpccxadd_epi32(__A, __B, __C, __D)                                   \
-  ((int)(__builtin_ia32_cmpccxadd32((void *)(__A), (int)(__B), (int)(__C),     \
-                                    (int)(__D))))
+  ((__int32)(__builtin_ia32_cmpccxadd32((void *)(__A), (__int32)(__B),         \
+                                        (__int32)(__C), (__int32)(__D))))
 
 #define _cmpccxadd_epi64(__A, __B, __C, __D)                                   \
   ((long long)(__builtin_ia32_cmpccxadd64((__A), (long long)(__B),             \
-                                          (long long)(__C), (int)(__D))))
+                                          (long long)(__C), (__int32)(__D))))
 
 #endif // __x86_64__
 #endif // __CMPCCXADDINTRIN_H

@@ -199,32 +199,15 @@ void llvm::removeFromUsedLists(Module &M,
   removeFromUsedList(M, "llvm.compiler.used", ShouldRemove);
 }
 
-void llvm::setKCFIType(Module &M, Function &F, StringRef MangledType) {
-  if (!M.getModuleFlag("kcfi"))
+void llvm::setKCFIType(Module &M, Function &F, StringRef TypeString) {
+  if (!hasForwardCFI(M))
     return;
-  // Matches CodeGenModule::CreateKCFITypeId in Clang.
   LLVMContext &Ctx = M.getContext();
   MDBuilder MDB(Ctx);
-  std::string Type = MangledType.str();
-  if (M.getModuleFlag("cfi-normalize-integers"))
-    Type += ".normalized";
-
-  // Determine which hash algorithm to use
-  auto *MD = dyn_cast_or_null<MDString>(M.getModuleFlag("kcfi-hash"));
-  KCFIHashAlgorithm Algorithm =
-      parseKCFIHashAlgorithm(MD ? MD->getString() : "");
-
   F.setMetadata(LLVMContext::MD_kcfi_type,
                 MDNode::get(Ctx, MDB.createConstant(ConstantInt::get(
-                                     Type::getInt32Ty(Ctx),
-                                     getKCFITypeID(Type, Algorithm)))));
-  // If the module was compiled with -fpatchable-function-entry, ensure
-  // we use the same patchable-function-prefix.
-  if (auto *MD = mdconst::extract_or_null<ConstantInt>(
-          M.getModuleFlag("kcfi-offset"))) {
-    if (unsigned Offset = MD->getZExtValue())
-      F.addFnAttr("patchable-function-prefix", std::to_string(Offset));
-  }
+                                     Type::getInt64Ty(Ctx),
+                                     getKCFITypeID(TypeString)))));
 }
 
 FunctionCallee llvm::declareSanitizerInitFunction(Module &M, StringRef InitName,
@@ -246,7 +229,7 @@ Function *llvm::createSanitizerCtor(Module &M, StringRef CtorName) {
       GlobalValue::InternalLinkage, M.getDataLayout().getProgramAddressSpace(),
       CtorName, &M);
   Ctor->addFnAttr(Attribute::NoUnwind);
-  setKCFIType(M, *Ctor, "_ZTSFvvE"); // void (*)(void)
+  setKCFIType(M, *Ctor, KCFINullaryFunctionType);
   BasicBlock *CtorBB = BasicBlock::Create(M.getContext(), "", Ctor);
   ReturnInst::Create(M.getContext(), CtorBB);
   // Ensure Ctor cannot be discarded, even if in a comdat.

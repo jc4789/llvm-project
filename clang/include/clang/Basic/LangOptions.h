@@ -340,6 +340,9 @@ public:
     PerThread,
   };
 
+  /// Nocturne の実行環境（docs/nocturne-clang-cli.md の 2.2 の --environment=）。
+  enum class NocturneEnvironmentKind { User, Freestanding, Kernel, UEFI };
+
   /// Exclude certain code patterns from being instrumented by arithmetic
   /// overflow sanitizers
   enum OverflowPatternExclusionKind {
@@ -679,6 +682,13 @@ public:
   }
 
   bool isCompatibleWithMSVC() const { return MSCompatibilityVersion > 0; }
+
+  /// 関数の境で浮動小数とベクターの型を誤りにし、スレッドごとのデータを持たない
+  /// Nocturne の環境（カーネル、ドライバー、ブートローダー）。
+  bool isNocturneKernelOrUEFI() const {
+    return getNocturneEnvironment() == NocturneEnvironmentKind::Kernel ||
+           getNocturneEnvironment() == NocturneEnvironmentKind::UEFI;
+  }
 
   bool isCompatibleWithMSVC(MSVCMajorVersion MajorVersion) const {
     return MSCompatibilityVersion >= MajorVersion * 100000U;

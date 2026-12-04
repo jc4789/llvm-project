@@ -28,6 +28,7 @@
 #include "llvm/IR/ConstantRangeList.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/IR/Operator.h"
 #include "llvm/IR/Type.h"
 #include "llvm/Support/Compiler.h"
@@ -2601,6 +2602,15 @@ static bool checkStrictFP(const Function &Caller, const Function &Callee) {
   // conversion of all FP operations in host function to constrained intrinsics.
   return !Callee.getAttributes().hasFnAttr(Attribute::StrictFP) ||
          Caller.getAttributes().hasFnAttr(Attribute::StrictFP);
+}
+
+/// 関数の任意の道を持つ関数は、道の並びが同じ関数にだけ入れる。ほかの関数に
+/// 入れると、読み込みの時の道の選びを通らない（Nocturne の docs/nos.md の
+/// 3.12）。
+static bool checkNocturnePaths(const Function &Caller, const Function &Callee) {
+  Attribute CalleePaths = Callee.getFnAttribute(nos::PathsAttr);
+  return !CalleePaths.isValid() ||
+         CalleePaths == Caller.getFnAttribute(nos::PathsAttr);
 }
 
 template<typename AttrClass>

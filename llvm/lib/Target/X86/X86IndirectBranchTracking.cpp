@@ -22,6 +22,7 @@
 #include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
+#include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineModuleInfo.h"
 #include "llvm/IR/Module.h"
 
@@ -111,10 +112,21 @@ static bool needsPrologueENDBR(MachineFunction &MF, const Module *M) {
   }
 }
 
+bool llvm::X86::hasBranchTargetTracking(const Triple &TT, const Module &M) {
+  return TT.isOSNocturne() || M.getModuleFlag("cf-protection-branch");
+}
+
+bool llvm::X86::useNoTrackPrefix(const Triple &TT, const Module &M) {
+  return !TT.isOSNocturne() && M.getModuleFlag("cf-protection-branch");
+}
+
+bool llvm::X86::hasShadowStack(const Triple &TT, const Module &M) {
+  return TT.isOSNocturne() || M.getModuleFlag("cf-protection-return");
+}
+
 static bool runIndirectBranchTracking(MachineFunction &MF) {
   const Module *M = MF.getFunction().getParent();
-  // Check that the cf-protection-branch is enabled.
-  Metadata *isCFProtectionSupported = M->getModuleFlag("cf-protection-branch");
+  const Triple &TT = MF.getTarget().getTargetTriple();
 
   //  NB: We need to enable IBT in jitted code if JIT compiler is CET
   //  enabled.
@@ -125,7 +137,8 @@ static bool runIndirectBranchTracking(MachineFunction &MF) {
 #else
   bool isJITwithCET = false;
 #endif
-  if (!isCFProtectionSupported && !IndirectBranchTracking && !isJITwithCET)
+  if (!X86::hasBranchTargetTracking(TT, *M) && !IndirectBranchTracking &&
+      !isJITwithCET)
     return false;
 
   // True if the current MF was changed and false otherwise.
@@ -136,6 +149,14 @@ static bool runIndirectBranchTracking(MachineFunction &MF) {
     auto MBB = MF.begin();
     Changed |= addENDBR(*MBB, MBB->begin());
   }
+
+  // 分岐の表の先。NOTRACK を付けない分岐の表の間接の分岐は、ほかの間接の分岐と
+  // 同じに検査を受ける。
+  if (!X86::useNoTrackPrefix(TT, *M))
+    if (const MachineJumpTableInfo *JTI = MF.getJumpTableInfo())
+      for (const MachineJumpTableEntry &JTE : JTI->getJumpTables())
+        for (MachineBasicBlock *Target : JTE.MBBs)
+          Changed |= addENDBR(*Target, Target->begin());
 
   for (auto &MBB : MF) {
     // Find all basic blocks that their address was taken (for example

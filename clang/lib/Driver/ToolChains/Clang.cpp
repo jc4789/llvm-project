@@ -6230,7 +6230,8 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
   }
 
   if (Arg *A = Args.getLastArg(options::OPT_LongDouble_Group)) {
-    if (TC.getTriple().isX86())
+    // Nocturne の long double は double と同じ表現で、選べない（§0）。
+    if (TC.getTriple().isX86() && !TC.getTriple().isOSNocturne())
       A->render(Args, CmdArgs);
     else if (TC.getTriple().isPPC() &&
              (A->getOption().getID() != options::OPT_mlong_double_80))
@@ -7664,8 +7665,9 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
       D.Diag(diag::err_drv_invalid_value)
           << A->getAsString(Args) << A->getValue();
     }
-  } else if (!IsMSVCCompat) {
+  } else if (!IsMSVCCompat && !RawTriple.isOSNocturne()) {
     // Imitate GCC 4.2.1 by default if -fms-compatibility is not in effect.
+    // Nocturne のコンパイラーは、ほかのコンパイラーの版を名乗らない。
     GNUCVer = VersionTuple(4, 2, 1);
   }
   if (!GNUCVer.empty()) {

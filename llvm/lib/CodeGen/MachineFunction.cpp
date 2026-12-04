@@ -228,13 +228,16 @@ void MachineFunction::init() {
   ConstantPool = new (Allocator) MachineConstantPool(getDataLayout());
   Alignment = STI.getTargetLowering()->getMinFunctionAlignment();
 
-  // -fsanitize=function and -fsanitize=kcfi instrument indirect function calls
-  // to load a type hash before the function label. Ensure functions are aligned
-  // by a least 4 to avoid unaligned access, which is especially important for
+  // -fsanitize=function instruments indirect function calls to load a type
+  // hash before the function label. Ensure functions are aligned by a least 4
+  // to avoid unaligned access, which is especially important for
   // -mno-unaligned-access.
-  if (F.hasMetadata(LLVMContext::MD_func_sanitize) ||
-      F.getMetadata(LLVMContext::MD_kcfi_type))
+  if (F.hasMetadata(LLVMContext::MD_func_sanitize))
     Alignment = std::max(Alignment, Align(4));
+  // 前向きの CFI の照合は、入口の直前の 8 byte の識別子を読む。入口を 8 に揃え、
+  // その読みを揃えた読みにする。
+  if (F.getMetadata(LLVMContext::MD_kcfi_type))
+    Alignment = std::max(Alignment, Align(8));
 
   if (AlignAllFunctions)
     Alignment = Align(1ULL << AlignAllFunctions);
@@ -654,7 +657,7 @@ MachineFunction::getMachineMemOperand(const MachineMemOperand *MMO,
 MachineInstr::ExtraInfo *MachineFunction::createMIExtraInfo(
     ArrayRef<MachineMemOperand *> MMOs, MCSymbol *PreInstrSymbol,
     MCSymbol *PostInstrSymbol, MDNode *HeapAllocMarker, MDNode *PCSections,
-    uint32_t CFIType, MDNode *MMRAs, Value *DS) {
+    uint64_t CFIType, MDNode *MMRAs, Value *DS) {
   return MachineInstr::ExtraInfo::create(Allocator, MMOs, PreInstrSymbol,
                                          PostInstrSymbol, HeapAllocMarker,
                                          PCSections, CFIType, MMRAs, DS);

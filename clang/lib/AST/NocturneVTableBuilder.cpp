@@ -850,7 +850,8 @@ private:
               ReturnAdjustment RetAdj = computeReturnAdjustment(RetOff);
               addThunk(Overrider.Method,
                        ThunkInfo(ThisAdj, RetAdj,
-                                 OverriddenMD->getThisType().getTypePtr()));
+                                 OverriddenMD->getThisType().getTypePtr(),
+                                 VTables.findOriginalMethodInMap(OverriddenMD)));
             }
           }
           continue;

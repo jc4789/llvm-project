@@ -40,6 +40,7 @@
 #include "llvm/Transforms/Instrumentation/CFGMST.h"
 #include "llvm/Transforms/Instrumentation/GCOVProfiler.h"
 #include "llvm/Transforms/Utils/Instrumentation.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
 #include <algorithm>
 #include <memory>
@@ -124,7 +125,7 @@ private:
                    function_ref<const TargetLibraryInfo &(Function &F)> GetTLI);
 
   Function *createInternalFunction(FunctionType *FTy, StringRef Name,
-                                   StringRef MangledType = "");
+                                   StringRef TypeString = "");
 
   void emitGlobalConstructor(
       SmallVectorImpl<std::pair<GlobalVariable *, MDNode *>> &CountersBySP);
@@ -978,15 +979,15 @@ bool GCOVProfiler::emitProfileNotes(
 
 Function *GCOVProfiler::createInternalFunction(FunctionType *FTy,
                                                StringRef Name,
-                                               StringRef MangledType /*=""*/) {
+                                               StringRef TypeString /*=""*/) {
   Function *F = Function::createWithDefaultAttr(
       FTy, GlobalValue::InternalLinkage, 0, Name, M);
   F->setUnnamedAddr(GlobalValue::UnnamedAddr::Global);
   F->addFnAttr(Attribute::NoUnwind);
   if (Options.NoRedZone)
     F->addFnAttr(Attribute::NoRedZone);
-  if (!MangledType.empty())
-    setKCFIType(*M, *F, MangledType);
+  if (!TypeString.empty())
+    setKCFIType(*M, *F, TypeString);
   return F;
 }
 
@@ -999,7 +1000,8 @@ void GCOVProfiler::emitGlobalConstructor(
   // be executed at exit and the "__llvm_gcov_reset" function to be executed
   // when "__gcov_flush" is called.
   FunctionType *FTy = FunctionType::get(Type::getVoidTy(*Ctx), false);
-  Function *F = createInternalFunction(FTy, "__llvm_gcov_init", "_ZTSFvvE");
+  Function *F =
+      createInternalFunction(FTy, "__llvm_gcov_init", KCFINullaryFunctionType);
   F->addFnAttr(Attribute::NoInline);
 
   BasicBlock *BB = BasicBlock::Create(*Ctx, "entry", F);
@@ -1100,7 +1102,8 @@ Function *GCOVProfiler::insertCounterWriteout(
   Function *WriteoutF = M->getFunction("__llvm_gcov_writeout");
   if (!WriteoutF)
     WriteoutF =
-        createInternalFunction(WriteoutFTy, "__llvm_gcov_writeout", "_ZTSFvvE");
+        createInternalFunction(WriteoutFTy, "__llvm_gcov_writeout",
+                               KCFINullaryFunctionType);
   WriteoutF->addFnAttr(Attribute::NoInline);
 
   BasicBlock *BB = BasicBlock::Create(*Ctx, "entry", WriteoutF);
@@ -1332,7 +1335,8 @@ Function *GCOVProfiler::insertReset(
   FunctionType *FTy = FunctionType::get(Type::getVoidTy(*Ctx), false);
   Function *ResetF = M->getFunction("__llvm_gcov_reset");
   if (!ResetF)
-    ResetF = createInternalFunction(FTy, "__llvm_gcov_reset", "_ZTSFvvE");
+    ResetF = createInternalFunction(FTy, "__llvm_gcov_reset",
+                                    KCFINullaryFunctionType);
   ResetF->addFnAttr(Attribute::NoInline);
 
   BasicBlock *Entry = BasicBlock::Create(*Ctx, "entry", ResetF);

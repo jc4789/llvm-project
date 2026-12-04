@@ -335,6 +335,11 @@ def warn_dup_category_def : Warning<
 def err_target_unknown_triple : Error<
   "unknown target triple '%0'">;
 def err_target_unknown_cpu : Error<"unknown target CPU '%0'">;
+def err_nocturne_feature : Error<
+  "機能 '%0' %select{はこのアーキテクチャーに無い|はアーキテクチャーの下限で、"
+  "外せない|は頭に '+' か '-' が要る}1">;
+def err_nocturne_path_condition : Error<
+  "道の条件 '%0' が正しくない：%1">;
 def note_valid_options : Note<"valid target CPU values are: %0">;
 def err_target_unsupported_cpu_for_micromips : Error<
   "micromips is not supported for target CPU '%0'">;

@@ -3004,15 +3004,22 @@ void CodeGenFunction::EmitSanitizerStatReport(llvm::SanitizerStatKind SSK) {
 void CodeGenFunction::EmitKCFIOperandBundle(
     const CGCallee &Callee, SmallVectorImpl<llvm::OperandBundleDef> &Bundles) {
   const CGCalleeInfo &CI = Callee.getAbstractInfo();
-  const FunctionProtoType *FP = CI.getCalleeFunctionProtoType();
-  if (!FP)
+  const auto *Caller = dyn_cast_or_null<FunctionDecl>(CurCodeDecl);
+  llvm::ConstantInt *Id = nullptr;
+  if (const FunctionProtoType *FP = CI.getCalleeFunctionProtoType()) {
+    Id = CGM.CreateKCFITypeId(QualType(FP, 0), CI.getThisClass(), Caller);
+  } else if (isa_and_nonnull<FunctionDecl>(CI.getCalleeDecl().getDecl()) &&
+             CGM.getTriple().isOSNocturne()) {
+    // 仮想の呼び出し：項の関数の型の識別子。
+    Id = CGM.CreateKCFITypeId(CI.getCalleeDecl(), Caller);
+  } else if (CGM.getTriple().isOSNocturne()) {
+    CGM.Error(CurCodeDecl ? CurCodeDecl->getLocation() : SourceLocation(),
+              "indirect call without a function type cannot be checked by "
+              "forward CFI");
     return;
-
-  StringRef Salt;
-  if (const auto &Info = FP->getExtraAttributeInfo())
-    Salt = Info.CFISalt;
-
-  Bundles.emplace_back("kcfi", CGM.CreateKCFITypeId(FP->desugar(), Salt));
+  }
+  if (Id)
+    Bundles.emplace_back("kcfi", Id);
 }
 
 llvm::Value *

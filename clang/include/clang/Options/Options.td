@@ -2897,20 +2897,6 @@ defm sanitize_cfi_canonical_jump_tables : BoolOption<"f", "sanitize-cfi-canonica
           "Do not make">,
   BothFlags<[], [ClangOption], " the jump table addresses canonical in the symbol table">>,
   Group<f_clang_Group>;
-def fsanitize_kcfi_arity : Flag<["-"], "fsanitize-kcfi-arity">,
-                           Group<f_clang_Group>,
-                           HelpText<"Embed function arity information into the KCFI patchable function prefix">,
-                           MarshallingInfoFlag<CodeGenOpts<"SanitizeKcfiArity">>;
-def fsanitize_kcfi_hash_EQ
-    : Joined<["-"], "fsanitize-kcfi-hash=">,
-      HelpText<"Select hash algorithm for KCFI type IDs (xxHash64, FNV-1a)">,
-      Visibility<[ClangOption, CC1Option]>,
-      Values<"xxHash64,FNV-1a">,
-      NormalizedValuesScope<"llvm">,
-      NormalizedValues<["KCFIHashAlgorithm::xxHash64",
-                        "KCFIHashAlgorithm::FNV1a"]>,
-      MarshallingInfoEnum<CodeGenOpts<"SanitizeKcfiHash">,
-                          "KCFIHashAlgorithm::xxHash64">;
 defm sanitize_stats : BoolOption<"f", "sanitize-stats",
   CodeGenOpts<"SanitizeStats">, DefaultFalse,
   PosFlag<SetTrue, [], [ClangOption], "Enable">,
@@ -6706,9 +6692,6 @@ def nocturne_tls_model_EQ : Joined<["--"], "tls-model=">,
 def nocturne_simd_instructions_EQ : Joined<["--"], "simd-instructions=">,
   Visibility<[ClangOption]>,
   HelpText<"Permit SIMD instructions in function bodies without changing the Nocturne ABI (yes, no)">;
-def nocturne_shadow_stack_EQ : Joined<["--"], "shadow-stack=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Emit CET_SS shadow-stack compatible code (yes, no)">;
 def nocturne_stack_protector_EQ : Joined<["--"], "stack-protector=">,
   Visibility<[ClangOption]>,
   HelpText<"Fixed GSBASE stack canary protection level (none, basic, strong, all)">;
@@ -6730,6 +6713,18 @@ def nocturne_undefine_EQ : Joined<["--"], "undefine=">,
 def nocturne_lto_EQ : Joined<["--"], "lto=">,
   Visibility<[ClangOption]>,
   HelpText<"Link-time optimization mode (none, thin, full)">;
+def nocturne_frame_pointer_EQ : Joined<["--"], "frame-pointer=">,
+  Visibility<[ClangOption]>,
+  HelpText<"rbp frame pointer policy (none, non-leaf, all)">;
+def nocturne_debug_EQ : Joined<["--"], "debug=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Granularity of the external .NDBG debug tables (none, lines, full)">;
+def nocturne_feature_EQ : Joined<["--"], "feature=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Feature names used by the whole translation unit (+<name> or -<name>, comma-separated; may repeat)">;
+def nocturne_path_EQ : Joined<["--"], "path=">,
+  Visibility<[ClangOption]>,
+  HelpText<"Give every function an optional path for this condition (may repeat; checked in the order given)">;
 def single__module : Flag<["-"], "single_module">;
 def specs_EQ : Joined<["-", "--"], "specs=">, Group<Link_Group>;
 def specs : Separate<["-", "--"], "specs">, Flags<[Unsupported]>;
@@ -6939,7 +6934,6 @@ def _comments_in_macros : Flag<["--"], "comments-in-macros">, Alias<CC>;
 def _comments : Flag<["--"], "comments">, Alias<C>;
 def _compile : Flag<["--"], "compile">, Alias<c>;
 def _constant_cfstrings : Flag<["--"], "constant-cfstrings">;
-def _debug_EQ : Joined<["--"], "debug=">, Alias<g_Flag>;
 def _debug : Flag<["--"], "debug">, Alias<g_Flag>;
 def _define_macro_EQ : Joined<["--"], "define-macro=">, Alias<D>;
 def _define_macro : Separate<["--"], "define-macro">, Alias<D>;
@@ -7716,6 +7710,9 @@ def target_cpu : Separate<["-"], "target-cpu">,
 def target_feature : Separate<["-"], "target-feature">,
   HelpText<"Target specific attributes">,
   MarshallingInfoStringVector<TargetOpts<"FeaturesAsWritten">>;
+def nocturne_feature : Separate<["-"], "nocturne-feature">,
+  HelpText<"Enable (+) or disable (-) a Nocturne feature name for the whole translation unit">,
+  MarshallingInfoStringVector<TargetOpts<"NocturneFeatures">>;
 def triple : Separate<["-"], "triple">,
   HelpText<"Specify target triple (e.g. i686-apple-darwin9)">,
   MarshallingInfoString<TargetOpts<"Triple">, "llvm::Triple::normalize(llvm::sys::getDefaultTargetTriple())">,
@@ -8072,12 +8069,21 @@ def fforbid_guard_variables : Flag<["-"], "fforbid-guard-variables">,
 def no_implicit_float : Flag<["-"], "no-implicit-float">,
   HelpText<"Don't generate implicit floating point or vector instructions">,
   MarshallingInfoFlag<CodeGenOpts<"NoImplicitFloat">>;
-def nocturne_no_vector_boundary : Flag<["-"], "nocturne-no-vector-boundary">,
-  HelpText<"Forbid floating-point and vector types at Nocturne function boundaries (kernel/uefi) without altering the ABI">,
-  MarshallingInfoFlag<CodeGenOpts<"NocturneNoVectorBoundary">>;
-def nocturne_no_tls : Flag<["-"], "nocturne-no-tls">,
-  HelpText<"Forbid thread-local storage in Nocturne kernel/uefi environments">,
-  MarshallingInfoFlag<LangOpts<"NocturneNoTLS">>;
+def nocturne_environment_cc1 : Joined<["-"], "nocturne-environment=">,
+  HelpText<"Nocturne execution environment of the translation unit (user, freestanding, kernel, uefi)">,
+  Values<"user,freestanding,kernel,uefi">,
+  NormalizedValuesScope<"LangOptions::NocturneEnvironmentKind">,
+  NormalizedValues<["User", "Freestanding", "Kernel", "UEFI"]>,
+  MarshallingInfoEnum<LangOpts<"NocturneEnvironment">, "User">;
+def nocturne_image_name : Separate<["-"], "nocturne-image-name">,
+  HelpText<"Name of the Nocturne image this translation unit is built into; compiler-emitted calls into it are not imports">,
+  MarshallingInfoString<CodeGenOpts<"NocturneImageName">>;
+def nocturne_libcall_imports : Flag<["-"], "nocturne-libcall-imports">,
+  HelpText<"Import compiler-emitted calls into the Nocturne core library from it">,
+  MarshallingInfoFlag<CodeGenOpts<"NocturneLibcallImports">>;
+def nocturne_path : Separate<["-"], "nocturne-path">,
+  HelpText<"Give every function in the translation unit an optional path for this Nocturne condition (in order)">,
+  MarshallingInfoStringVector<TargetOpts<"NocturnePaths">>;
 def fdump_vtable_layouts : Flag<["-"], "fdump-vtable-layouts">,
   HelpText<"Dump the layouts of all vtables that will be emitted in a translation unit">,
   MarshallingInfoFlag<LangOpts<"DumpVTableLayouts">>;

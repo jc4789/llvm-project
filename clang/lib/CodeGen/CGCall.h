@@ -45,6 +45,9 @@ class CGCalleeInfo {
   const FunctionProtoType *CalleeProtoTy;
   /// The function declaration of the callee.
   GlobalDecl CalleeDecl;
+  /// メンバー関数へのポインターを通す呼び出しの、ポインターのクラス（呼ぶ先の
+  /// this の型）。
+  const CXXRecordDecl *ThisClass = nullptr;
 
 public:
   explicit CGCalleeInfo() : CalleeProtoTy(nullptr) {}
@@ -52,6 +55,9 @@ public:
       : CalleeProtoTy(calleeProtoTy), CalleeDecl(calleeDecl) {}
   CGCalleeInfo(const FunctionProtoType *calleeProtoTy)
       : CalleeProtoTy(calleeProtoTy) {}
+  CGCalleeInfo(const FunctionProtoType *calleeProtoTy,
+               const CXXRecordDecl *thisClass)
+      : CalleeProtoTy(calleeProtoTy), ThisClass(thisClass) {}
   CGCalleeInfo(GlobalDecl calleeDecl)
       : CalleeProtoTy(nullptr), CalleeDecl(calleeDecl) {}
 
@@ -59,6 +65,7 @@ public:
     return CalleeProtoTy;
   }
   const GlobalDecl getCalleeDecl() const { return CalleeDecl; }
+  const CXXRecordDecl *getThisClass() const { return ThisClass; }
 };
 
 /// All available information about a concrete callee.

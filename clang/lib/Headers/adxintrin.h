@@ -59,10 +59,9 @@ extern "C" {
 /// \param __p
 ///    Pointer to memory for storing the sum.
 /// \returns The 8-bit unsigned carry-out value.
-__INLINE unsigned char __DEFAULT_FN_ATTRS _addcarryx_u32(unsigned char __cf,
-                                                         unsigned int __x,
-                                                         unsigned int __y,
-                                                         unsigned int *__p) {
+__INLINE unsigned char __DEFAULT_FN_ATTRS
+_addcarryx_u32(unsigned char __cf, unsigned __int32 __x, unsigned __int32 __y,
+               unsigned __int32 *__p) {
   return __builtin_ia32_addcarryx_u32(__cf, __x, __y, __p);
 }
 

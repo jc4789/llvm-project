@@ -36,9 +36,7 @@
 ///      ENDFOR
 ///    FI
 /// \endcode
-static __inline void __DEFAULT_FN_ATTRS
-_hreset(int __eax)
-{
+static __inline void __DEFAULT_FN_ATTRS _hreset(__int32 __eax) {
   __asm__ ("hreset $0" :: "a"(__eax));
 }
 

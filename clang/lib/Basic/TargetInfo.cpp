@@ -17,6 +17,7 @@
 #include "clang/Basic/DiagnosticFrontend.h"
 #include "clang/Basic/LangOptions.h"
 #include "llvm/ADT/APFloat.h"
+#include "llvm/BinaryFormat/NOSCondition.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/ErrorHandling.h"
@@ -603,6 +604,40 @@ bool TargetInfo::initFeatureMap(
       setFeatureEnabled(Features, Name.substr(1), Name[0] == '+');
   }
   return true;
+}
+
+bool TargetInfo::addNocturneFeatures(StringRef Names, char Sign,
+                                     std::vector<std::string> &Out) const {
+  SmallVector<StringRef, 8> NameList;
+  Names.split(NameList, ',');
+  for (StringRef Name : NameList) {
+    std::optional<StringRef> Native = getNocturneFeature(Name);
+    if (!Native)
+      return false;
+    SmallVector<StringRef, 8> NativeFeatures;
+    Native->split(NativeFeatures, ',', /*MaxSplit=*/-1, /*KeepEmpty=*/false);
+    for (StringRef Feature : NativeFeatures)
+      Out.push_back((Twine(Sign) + Feature).str());
+  }
+  return true;
+}
+
+const char *TargetInfo::checkNocturneMachineNames(StringRef Text,
+                                                  bool IsCondition) const {
+  llvm::nos::Condition Condition;
+  SmallVector<StringRef, 8> FeatureList;
+  if (const char *Error =
+          IsCondition ? llvm::nos::parseCondition(Text, Condition)
+                      : llvm::nos::parseFeatureList(Text, FeatureList))
+    return Error;
+  ArrayRef<StringRef> Features =
+      IsCondition ? ArrayRef<StringRef>(Condition.Features) : FeatureList;
+  for (StringRef Feature : Features)
+    if (!getNocturneFeature(Feature))
+      return "a feature name is not known for this architecture";
+  if (!Condition.Tune.empty() && !isValidTuneCPUName(Condition.Tune))
+    return "the tuning name is not known for this architecture";
+  return nullptr;
 }
 
 ParsedTargetAttr TargetInfo::parseTargetAttr(StringRef Features) const {

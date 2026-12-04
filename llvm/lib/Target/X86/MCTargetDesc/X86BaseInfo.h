@@ -486,9 +486,9 @@ enum TOF {
   /// reference is actually to the ".refptr.FOO" symbol.  This is used for
   /// stub symbols on windows.
   MO_COFFSTUB,
-  /// MO_NOS_IMPORT - On a Nocturne .NOS symbol operand, RIP-relative reference
-  /// to the symbol's 8-byte import slot (NOS_RELOC_IMPORT_RELATIVE32).
-  MO_NOS_IMPORT,
+  /// MO_NOS_WORD - .NOS で、相手の番地を持つ語（インポートの語か道の語）への
+  /// rip を基準にする参照（NOS_RELOC_WORD_RELATIVE32、docs/nos.md の 5.4）。
+  MO_NOS_WORD,
   /// MO_NOS_THREAD32 - On a Nocturne .NOS TLS symbol operand, 32-bit positive
   /// offset within the image's indexed TLS block (NOS_RELOC_THREAD32).
   MO_NOS_THREAD32,

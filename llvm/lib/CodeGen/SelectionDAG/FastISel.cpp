@@ -989,6 +989,10 @@ bool FastISel::lowerCallTo(const CallInst *CI, MCSymbol *Symbol,
 }
 
 bool FastISel::lowerCallTo(CallLoweringInfo &CLI) {
+  if (CLI.Symbol)
+    TLI.noteExternalCall(*MF, CLI.Symbol->getName(), CLI.RetTy, CLI.RetSExt,
+                         CLI.RetZExt, CLI.Args, CLI.NumFixedArgs,
+                         CLI.IsVarArg);
   // Handle the incoming return values from the call.
   CLI.clearIns();
   SmallVector<EVT, 4> RetTys;

@@ -39,6 +39,7 @@
 #include "llvm/IR/Attributes.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/Function.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Pass.h"
@@ -49,6 +50,7 @@
 #include "llvm/Target/TargetOptions.h"
 #include "llvm/TargetParser/Triple.h"
 #include "llvm/Transforms/CFGuard.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 #include <memory>
 #include <optional>
 
@@ -279,6 +281,15 @@ X86TargetMachine::getSubtargetImpl(const Function &F) const {
     }
   }
 
+  // 関数の任意の道の並びは、語を通る呼び出しを決める（Nocturne の
+  // docs/nos.md の 3.12）。
+  StringRef NocturnePaths = nos::getPaths(F);
+  if (!NocturnePaths.empty()) {
+    Key += 'n';
+    Key += NocturnePaths;
+    Key += '\0';
+  }
+
   // Add CPU to the Key.
   Key += CPU;
 
@@ -311,6 +322,7 @@ X86TargetMachine::getSubtargetImpl(const Function &F) const {
         TargetTriple, CPU, TuneCPU, FS, *this,
         MaybeAlign(F.getParent()->getOverrideStackAlignment()),
         PreferVectorWidthOverride, RequiredVectorWidth);
+    I->setNocturnePaths(NocturnePaths);
   }
   return I.get();
 }
@@ -639,7 +651,7 @@ void X86PassConfig::addPreEmitPass2() {
     // ObjC runtime functions present in the module.
     const Function &F = MF.getFunction();
     const Module *M = F.getParent();
-    return M->getModuleFlag("kcfi") ||
+    return hasForwardCFI(*M) ||
            (TT.isOSDarwin() &&
             (M->getFunction("objc_retainAutoreleasedReturnValue") ||
              M->getFunction("objc_unsafeClaimAutoreleasedReturnValue")));

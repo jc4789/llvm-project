@@ -14642,7 +14642,6 @@ bool VectorExprEvaluator::VisitCallExpr(const CallExpr *E) {
     return Success(APValue(ResultElements.data(), ResultElements.size()), E);
   }
 
-  case clang::X86::BI__builtin_ia32_vec_set_v4hi:
   case clang::X86::BI__builtin_ia32_vec_set_v16qi:
   case clang::X86::BI__builtin_ia32_vec_set_v8hi:
   case clang::X86::BI__builtin_ia32_vec_set_v4si:
@@ -18382,7 +18381,6 @@ bool IntExprEvaluator::VisitBuiltinCallExpr(const CallExpr *E,
     });
   }
 
-  case clang::X86::BI__builtin_ia32_vec_ext_v4hi:
   case clang::X86::BI__builtin_ia32_vec_ext_v16qi:
   case clang::X86::BI__builtin_ia32_vec_ext_v8hi:
   case clang::X86::BI__builtin_ia32_vec_ext_v4si:

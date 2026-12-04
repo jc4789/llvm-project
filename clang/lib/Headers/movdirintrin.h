@@ -15,10 +15,10 @@
 
 /* Move doubleword as direct store */
 static __inline__ void
-__attribute__((__always_inline__, __nodebug__,  __target__("movdiri")))
-_directstoreu_u32 (void *__dst, unsigned int  __value)
-{
-  __builtin_ia32_directstore_u32((unsigned int *)__dst, (unsigned int)__value);
+    __attribute__((__always_inline__, __nodebug__, __target__("movdiri")))
+    _directstoreu_u32(void *__dst, unsigned __int32 __value) {
+  __builtin_ia32_directstore_u32((unsigned __int32 *)__dst,
+                                 (unsigned __int32)__value);
 }
 
 #ifdef __x86_64__

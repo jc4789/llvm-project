@@ -1148,13 +1148,12 @@ bool MIParser::parse(MachineInstr *&MI) {
   MDNode *MMRA = nullptr;
   if (Token.is(MIToken::kw_mmra) && parseMMRA(MMRA))
     return true;
-  unsigned CFIType = 0;
+  uint64_t CFIType = 0;
   if (Token.is(MIToken::kw_cfi_type)) {
     lex();
     if (Token.isNot(MIToken::IntegerLiteral))
       return error("expected an integer literal after 'cfi-type'");
-    // getUnsigned is sufficient for 32-bit integers.
-    if (getUnsigned(CFIType))
+    if (getUint64(CFIType))
       return true;
     lex();
     // Lex past trailing comma if present.

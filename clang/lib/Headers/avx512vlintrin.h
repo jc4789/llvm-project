@@ -754,124 +754,120 @@ _mm_maskz_xor_epi64(__mmask8 __U, __m128i __A, __m128i __B)
   return (__m128i)_mm_mask_xor_epi64(_mm_setzero_si128(), __U, __A, __B);
 }
 
-#define _mm_cmp_epi32_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpd128_mask((__v4si)(__m128i)(a), \
-                                         (__v4si)(__m128i)(b), (int)(p), \
-                                         (__mmask8)-1))
+#define _mm_cmp_epi32_mask(a, b, p)                                            \
+  ((__mmask8)__builtin_ia32_cmpd128_mask((__v4si)(__m128i)(a),                 \
+                                         (__v4si)(__m128i)(b), (__int32)(p),   \
+                                         (__mmask8) - 1))
 
-#define _mm_mask_cmp_epi32_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpd128_mask((__v4si)(__m128i)(a), \
-                                         (__v4si)(__m128i)(b), (int)(p), \
+#define _mm_mask_cmp_epi32_mask(m, a, b, p)                                    \
+  ((__mmask8)__builtin_ia32_cmpd128_mask((__v4si)(__m128i)(a),                 \
+                                         (__v4si)(__m128i)(b), (__int32)(p),   \
                                          (__mmask8)(m)))
 
-#define _mm_cmp_epu32_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpd128_mask((__v4si)(__m128i)(a), \
-                                          (__v4si)(__m128i)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm_cmp_epu32_mask(a, b, p)                                            \
+  ((__mmask8)__builtin_ia32_ucmpd128_mask((__v4si)(__m128i)(a),                \
+                                          (__v4si)(__m128i)(b), (__int32)(p),  \
+                                          (__mmask8) - 1))
 
-#define _mm_mask_cmp_epu32_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpd128_mask((__v4si)(__m128i)(a), \
-                                          (__v4si)(__m128i)(b), (int)(p), \
+#define _mm_mask_cmp_epu32_mask(m, a, b, p)                                    \
+  ((__mmask8)__builtin_ia32_ucmpd128_mask((__v4si)(__m128i)(a),                \
+                                          (__v4si)(__m128i)(b), (__int32)(p),  \
                                           (__mmask8)(m)))
 
-#define _mm256_cmp_epi32_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpd256_mask((__v8si)(__m256i)(a), \
-                                         (__v8si)(__m256i)(b), (int)(p), \
-                                         (__mmask8)-1))
+#define _mm256_cmp_epi32_mask(a, b, p)                                         \
+  ((__mmask8)__builtin_ia32_cmpd256_mask((__v8si)(__m256i)(a),                 \
+                                         (__v8si)(__m256i)(b), (__int32)(p),   \
+                                         (__mmask8) - 1))
 
-#define _mm256_mask_cmp_epi32_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpd256_mask((__v8si)(__m256i)(a), \
-                                         (__v8si)(__m256i)(b), (int)(p), \
+#define _mm256_mask_cmp_epi32_mask(m, a, b, p)                                 \
+  ((__mmask8)__builtin_ia32_cmpd256_mask((__v8si)(__m256i)(a),                 \
+                                         (__v8si)(__m256i)(b), (__int32)(p),   \
                                          (__mmask8)(m)))
 
-#define _mm256_cmp_epu32_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpd256_mask((__v8si)(__m256i)(a), \
-                                          (__v8si)(__m256i)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm256_cmp_epu32_mask(a, b, p)                                         \
+  ((__mmask8)__builtin_ia32_ucmpd256_mask((__v8si)(__m256i)(a),                \
+                                          (__v8si)(__m256i)(b), (__int32)(p),  \
+                                          (__mmask8) - 1))
 
-#define _mm256_mask_cmp_epu32_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpd256_mask((__v8si)(__m256i)(a), \
-                                          (__v8si)(__m256i)(b), (int)(p), \
+#define _mm256_mask_cmp_epu32_mask(m, a, b, p)                                 \
+  ((__mmask8)__builtin_ia32_ucmpd256_mask((__v8si)(__m256i)(a),                \
+                                          (__v8si)(__m256i)(b), (__int32)(p),  \
                                           (__mmask8)(m)))
 
-#define _mm_cmp_epi64_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpq128_mask((__v2di)(__m128i)(a), \
-                                         (__v2di)(__m128i)(b), (int)(p), \
-                                         (__mmask8)-1))
+#define _mm_cmp_epi64_mask(a, b, p)                                            \
+  ((__mmask8)__builtin_ia32_cmpq128_mask((__v2di)(__m128i)(a),                 \
+                                         (__v2di)(__m128i)(b), (__int32)(p),   \
+                                         (__mmask8) - 1))
 
-#define _mm_mask_cmp_epi64_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpq128_mask((__v2di)(__m128i)(a), \
-                                         (__v2di)(__m128i)(b), (int)(p), \
+#define _mm_mask_cmp_epi64_mask(m, a, b, p)                                    \
+  ((__mmask8)__builtin_ia32_cmpq128_mask((__v2di)(__m128i)(a),                 \
+                                         (__v2di)(__m128i)(b), (__int32)(p),   \
                                          (__mmask8)(m)))
 
-#define _mm_cmp_epu64_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpq128_mask((__v2di)(__m128i)(a), \
-                                          (__v2di)(__m128i)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm_cmp_epu64_mask(a, b, p)                                            \
+  ((__mmask8)__builtin_ia32_ucmpq128_mask((__v2di)(__m128i)(a),                \
+                                          (__v2di)(__m128i)(b), (__int32)(p),  \
+                                          (__mmask8) - 1))
 
-#define _mm_mask_cmp_epu64_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpq128_mask((__v2di)(__m128i)(a), \
-                                          (__v2di)(__m128i)(b), (int)(p), \
+#define _mm_mask_cmp_epu64_mask(m, a, b, p)                                    \
+  ((__mmask8)__builtin_ia32_ucmpq128_mask((__v2di)(__m128i)(a),                \
+                                          (__v2di)(__m128i)(b), (__int32)(p),  \
                                           (__mmask8)(m)))
 
-#define _mm256_cmp_epi64_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpq256_mask((__v4di)(__m256i)(a), \
-                                         (__v4di)(__m256i)(b), (int)(p), \
-                                         (__mmask8)-1))
+#define _mm256_cmp_epi64_mask(a, b, p)                                         \
+  ((__mmask8)__builtin_ia32_cmpq256_mask((__v4di)(__m256i)(a),                 \
+                                         (__v4di)(__m256i)(b), (__int32)(p),   \
+                                         (__mmask8) - 1))
 
-#define _mm256_mask_cmp_epi64_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_cmpq256_mask((__v4di)(__m256i)(a), \
-                                         (__v4di)(__m256i)(b), (int)(p), \
+#define _mm256_mask_cmp_epi64_mask(m, a, b, p)                                 \
+  ((__mmask8)__builtin_ia32_cmpq256_mask((__v4di)(__m256i)(a),                 \
+                                         (__v4di)(__m256i)(b), (__int32)(p),   \
                                          (__mmask8)(m)))
 
-#define _mm256_cmp_epu64_mask(a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpq256_mask((__v4di)(__m256i)(a), \
-                                          (__v4di)(__m256i)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm256_cmp_epu64_mask(a, b, p)                                         \
+  ((__mmask8)__builtin_ia32_ucmpq256_mask((__v4di)(__m256i)(a),                \
+                                          (__v4di)(__m256i)(b), (__int32)(p),  \
+                                          (__mmask8) - 1))
 
-#define _mm256_mask_cmp_epu64_mask(m, a, b, p) \
-  ((__mmask8)__builtin_ia32_ucmpq256_mask((__v4di)(__m256i)(a), \
-                                          (__v4di)(__m256i)(b), (int)(p), \
+#define _mm256_mask_cmp_epu64_mask(m, a, b, p)                                 \
+  ((__mmask8)__builtin_ia32_ucmpq256_mask((__v4di)(__m256i)(a),                \
+                                          (__v4di)(__m256i)(b), (__int32)(p),  \
                                           (__mmask8)(m)))
 
-#define _mm256_cmp_ps_mask(a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmpps256_mask((__v8sf)(__m256)(a), \
-                                          (__v8sf)(__m256)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm256_cmp_ps_mask(a, b, p)                                            \
+  ((__mmask8)__builtin_ia32_cmpps256_mask(                                     \
+      (__v8sf)(__m256)(a), (__v8sf)(__m256)(b), (__int32)(p), (__mmask8) - 1))
 
-#define _mm256_mask_cmp_ps_mask(m, a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmpps256_mask((__v8sf)(__m256)(a), \
-                                          (__v8sf)(__m256)(b), (int)(p), \
+#define _mm256_mask_cmp_ps_mask(m, a, b, p)                                    \
+  ((__mmask8)__builtin_ia32_cmpps256_mask(                                     \
+      (__v8sf)(__m256)(a), (__v8sf)(__m256)(b), (__int32)(p), (__mmask8)(m)))
+
+#define _mm256_cmp_pd_mask(a, b, p)                                            \
+  ((__mmask8)__builtin_ia32_cmppd256_mask((__v4df)(__m256d)(a),                \
+                                          (__v4df)(__m256d)(b), (__int32)(p),  \
+                                          (__mmask8) - 1))
+
+#define _mm256_mask_cmp_pd_mask(m, a, b, p)                                    \
+  ((__mmask8)__builtin_ia32_cmppd256_mask((__v4df)(__m256d)(a),                \
+                                          (__v4df)(__m256d)(b), (__int32)(p),  \
                                           (__mmask8)(m)))
 
-#define _mm256_cmp_pd_mask(a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmppd256_mask((__v4df)(__m256d)(a), \
-                                          (__v4df)(__m256d)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm_cmp_ps_mask(a, b, p)                                               \
+  ((__mmask8)__builtin_ia32_cmpps128_mask(                                     \
+      (__v4sf)(__m128)(a), (__v4sf)(__m128)(b), (__int32)(p), (__mmask8) - 1))
 
-#define _mm256_mask_cmp_pd_mask(m, a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmppd256_mask((__v4df)(__m256d)(a), \
-                                          (__v4df)(__m256d)(b), (int)(p), \
-                                          (__mmask8)(m)))
+#define _mm_mask_cmp_ps_mask(m, a, b, p)                                       \
+  ((__mmask8)__builtin_ia32_cmpps128_mask(                                     \
+      (__v4sf)(__m128)(a), (__v4sf)(__m128)(b), (__int32)(p), (__mmask8)(m)))
 
-#define _mm_cmp_ps_mask(a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmpps128_mask((__v4sf)(__m128)(a), \
-                                          (__v4sf)(__m128)(b), (int)(p), \
-                                          (__mmask8)-1))
+#define _mm_cmp_pd_mask(a, b, p)                                               \
+  ((__mmask8)__builtin_ia32_cmppd128_mask((__v2df)(__m128d)(a),                \
+                                          (__v2df)(__m128d)(b), (__int32)(p),  \
+                                          (__mmask8) - 1))
 
-#define _mm_mask_cmp_ps_mask(m, a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmpps128_mask((__v4sf)(__m128)(a), \
-                                          (__v4sf)(__m128)(b), (int)(p), \
-                                          (__mmask8)(m)))
-
-#define _mm_cmp_pd_mask(a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmppd128_mask((__v2df)(__m128d)(a), \
-                                          (__v2df)(__m128d)(b), (int)(p), \
-                                          (__mmask8)-1))
-
-#define _mm_mask_cmp_pd_mask(m, a, b, p)  \
-  ((__mmask8)__builtin_ia32_cmppd128_mask((__v2df)(__m128d)(a), \
-                                          (__v2df)(__m128d)(b), (int)(p), \
+#define _mm_mask_cmp_pd_mask(m, a, b, p)                                       \
+  ((__mmask8)__builtin_ia32_cmppd128_mask((__v2df)(__m128d)(a),                \
+                                          (__v2df)(__m128d)(b), (__int32)(p),  \
                                           (__mmask8)(m)))
 
 static __inline__ __m128d __DEFAULT_FN_ATTRS128_CONSTEXPR
@@ -3095,79 +3091,65 @@ _mm256_maskz_min_epu64(__mmask8 __M, __m256i __A, __m256i __B) {
                                              (__v4di)_mm256_setzero_si256());
 }
 
-#define _mm_roundscale_pd(A, imm) \
-  ((__m128d)__builtin_ia32_rndscalepd_128_mask((__v2df)(__m128d)(A), \
-                                               (int)(imm), \
-                                               (__v2df)_mm_setzero_pd(), \
-                                               (__mmask8)-1))
+#define _mm_roundscale_pd(A, imm)                                              \
+  ((__m128d)__builtin_ia32_rndscalepd_128_mask(                                \
+      (__v2df)(__m128d)(A), (__int32)(imm), (__v2df)_mm_setzero_pd(),          \
+      (__mmask8) - 1))
 
+#define _mm_mask_roundscale_pd(W, U, A, imm)                                   \
+  ((__m128d)__builtin_ia32_rndscalepd_128_mask(                                \
+      (__v2df)(__m128d)(A), (__int32)(imm), (__v2df)(__m128d)(W),              \
+      (__mmask8)(U)))
 
-#define _mm_mask_roundscale_pd(W, U, A, imm) \
-  ((__m128d)__builtin_ia32_rndscalepd_128_mask((__v2df)(__m128d)(A), \
-                                               (int)(imm), \
-                                               (__v2df)(__m128d)(W), \
-                                               (__mmask8)(U)))
+#define _mm_maskz_roundscale_pd(U, A, imm)                                     \
+  ((__m128d)__builtin_ia32_rndscalepd_128_mask(                                \
+      (__v2df)(__m128d)(A), (__int32)(imm), (__v2df)_mm_setzero_pd(),          \
+      (__mmask8)(U)))
 
+#define _mm256_roundscale_pd(A, imm)                                           \
+  ((__m256d)__builtin_ia32_rndscalepd_256_mask(                                \
+      (__v4df)(__m256d)(A), (__int32)(imm), (__v4df)_mm256_setzero_pd(),       \
+      (__mmask8) - 1))
 
-#define _mm_maskz_roundscale_pd(U, A, imm) \
-  ((__m128d)__builtin_ia32_rndscalepd_128_mask((__v2df)(__m128d)(A), \
-                                               (int)(imm), \
-                                               (__v2df)_mm_setzero_pd(), \
-                                               (__mmask8)(U)))
+#define _mm256_mask_roundscale_pd(W, U, A, imm)                                \
+  ((__m256d)__builtin_ia32_rndscalepd_256_mask(                                \
+      (__v4df)(__m256d)(A), (__int32)(imm), (__v4df)(__m256d)(W),              \
+      (__mmask8)(U)))
 
+#define _mm256_maskz_roundscale_pd(U, A, imm)                                  \
+  ((__m256d)__builtin_ia32_rndscalepd_256_mask(                                \
+      (__v4df)(__m256d)(A), (__int32)(imm), (__v4df)_mm256_setzero_pd(),       \
+      (__mmask8)(U)))
 
-#define _mm256_roundscale_pd(A, imm) \
-  ((__m256d)__builtin_ia32_rndscalepd_256_mask((__v4df)(__m256d)(A), \
-                                               (int)(imm), \
-                                               (__v4df)_mm256_setzero_pd(), \
-                                               (__mmask8)-1))
+#define _mm_roundscale_ps(A, imm)                                              \
+  ((__m128)__builtin_ia32_rndscaleps_128_mask(                                 \
+      (__v4sf)(__m128)(A), (__int32)(imm), (__v4sf)_mm_setzero_ps(),           \
+      (__mmask8) - 1))
 
+#define _mm_mask_roundscale_ps(W, U, A, imm)                                   \
+  ((__m128)__builtin_ia32_rndscaleps_128_mask(                                 \
+      (__v4sf)(__m128)(A), (__int32)(imm), (__v4sf)(__m128)(W),                \
+      (__mmask8)(U)))
 
-#define _mm256_mask_roundscale_pd(W, U, A, imm) \
-  ((__m256d)__builtin_ia32_rndscalepd_256_mask((__v4df)(__m256d)(A), \
-                                               (int)(imm), \
-                                               (__v4df)(__m256d)(W), \
-                                               (__mmask8)(U)))
+#define _mm_maskz_roundscale_ps(U, A, imm)                                     \
+  ((__m128)__builtin_ia32_rndscaleps_128_mask(                                 \
+      (__v4sf)(__m128)(A), (__int32)(imm), (__v4sf)_mm_setzero_ps(),           \
+      (__mmask8)(U)))
 
+#define _mm256_roundscale_ps(A, imm)                                           \
+  ((__m256)__builtin_ia32_rndscaleps_256_mask(                                 \
+      (__v8sf)(__m256)(A), (__int32)(imm), (__v8sf)_mm256_setzero_ps(),        \
+      (__mmask8) - 1))
 
-#define _mm256_maskz_roundscale_pd(U, A, imm)  \
-  ((__m256d)__builtin_ia32_rndscalepd_256_mask((__v4df)(__m256d)(A), \
-                                               (int)(imm), \
-                                               (__v4df)_mm256_setzero_pd(), \
-                                               (__mmask8)(U)))
+#define _mm256_mask_roundscale_ps(W, U, A, imm)                                \
+  ((__m256)__builtin_ia32_rndscaleps_256_mask(                                 \
+      (__v8sf)(__m256)(A), (__int32)(imm), (__v8sf)(__m256)(W),                \
+      (__mmask8)(U)))
 
-#define _mm_roundscale_ps(A, imm)  \
-  ((__m128)__builtin_ia32_rndscaleps_128_mask((__v4sf)(__m128)(A), (int)(imm), \
-                                              (__v4sf)_mm_setzero_ps(), \
-                                              (__mmask8)-1))
-
-
-#define _mm_mask_roundscale_ps(W, U, A, imm)  \
-  ((__m128)__builtin_ia32_rndscaleps_128_mask((__v4sf)(__m128)(A), (int)(imm), \
-                                              (__v4sf)(__m128)(W), \
-                                              (__mmask8)(U)))
-
-
-#define _mm_maskz_roundscale_ps(U, A, imm)  \
-  ((__m128)__builtin_ia32_rndscaleps_128_mask((__v4sf)(__m128)(A), (int)(imm), \
-                                              (__v4sf)_mm_setzero_ps(), \
-                                              (__mmask8)(U)))
-
-#define _mm256_roundscale_ps(A, imm)  \
-  ((__m256)__builtin_ia32_rndscaleps_256_mask((__v8sf)(__m256)(A), (int)(imm), \
-                                              (__v8sf)_mm256_setzero_ps(), \
-                                              (__mmask8)-1))
-
-#define _mm256_mask_roundscale_ps(W, U, A, imm)  \
-  ((__m256)__builtin_ia32_rndscaleps_256_mask((__v8sf)(__m256)(A), (int)(imm), \
-                                              (__v8sf)(__m256)(W), \
-                                              (__mmask8)(U)))
-
-
-#define _mm256_maskz_roundscale_ps(U, A, imm)  \
-  ((__m256)__builtin_ia32_rndscaleps_256_mask((__v8sf)(__m256)(A), (int)(imm), \
-                                              (__v8sf)_mm256_setzero_ps(), \
-                                              (__mmask8)(U)))
+#define _mm256_maskz_roundscale_ps(U, A, imm)                                  \
+  ((__m256)__builtin_ia32_rndscaleps_256_mask(                                 \
+      (__v8sf)(__m256)(A), (__int32)(imm), (__v8sf)_mm256_setzero_ps(),        \
+      (__mmask8)(U)))
 
 static __inline__ __m128d __DEFAULT_FN_ATTRS128
 _mm_scalef_pd (__m128d __A, __m128d __B) {
@@ -3276,172 +3258,172 @@ _mm256_maskz_scalef_ps (__mmask8 __U, __m256 __A, __m256 __B) {
                (__mmask8) __U);
 }
 
-#define _mm_i64scatter_pd(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv2df((void *)(addr), (__mmask8)-1, \
-                               (__v2di)(__m128i)(index), \
-                               (__v2df)(__m128d)(v1), (int)(scale))
+#define _mm_i64scatter_pd(addr, index, v1, scale)                              \
+  __builtin_ia32_scatterdiv2df((void *)(addr), (__mmask8) - 1,                 \
+                               (__v2di)(__m128i)(index),                       \
+                               (__v2df)(__m128d)(v1), (__int32)(scale))
 
-#define _mm_mask_i64scatter_pd(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv2df((void *)(addr), (__mmask8)(mask), \
-                               (__v2di)(__m128i)(index), \
-                               (__v2df)(__m128d)(v1), (int)(scale))
+#define _mm_mask_i64scatter_pd(addr, mask, index, v1, scale)                   \
+  __builtin_ia32_scatterdiv2df((void *)(addr), (__mmask8)(mask),               \
+                               (__v2di)(__m128i)(index),                       \
+                               (__v2df)(__m128d)(v1), (__int32)(scale))
 
-#define _mm_i64scatter_epi64(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv2di((void *)(addr), (__mmask8)-1, \
-                               (__v2di)(__m128i)(index), \
-                               (__v2di)(__m128i)(v1), (int)(scale))
+#define _mm_i64scatter_epi64(addr, index, v1, scale)                           \
+  __builtin_ia32_scatterdiv2di((void *)(addr), (__mmask8) - 1,                 \
+                               (__v2di)(__m128i)(index),                       \
+                               (__v2di)(__m128i)(v1), (__int32)(scale))
 
-#define _mm_mask_i64scatter_epi64(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv2di((void *)(addr), (__mmask8)(mask), \
-                               (__v2di)(__m128i)(index), \
-                               (__v2di)(__m128i)(v1), (int)(scale))
+#define _mm_mask_i64scatter_epi64(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scatterdiv2di((void *)(addr), (__mmask8)(mask),               \
+                               (__v2di)(__m128i)(index),                       \
+                               (__v2di)(__m128i)(v1), (__int32)(scale))
 
-#define _mm256_i64scatter_pd(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv4df((void *)(addr), (__mmask8)-1, \
-                               (__v4di)(__m256i)(index), \
-                               (__v4df)(__m256d)(v1), (int)(scale))
+#define _mm256_i64scatter_pd(addr, index, v1, scale)                           \
+  __builtin_ia32_scatterdiv4df((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4di)(__m256i)(index),                       \
+                               (__v4df)(__m256d)(v1), (__int32)(scale))
 
-#define _mm256_mask_i64scatter_pd(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv4df((void *)(addr), (__mmask8)(mask), \
-                               (__v4di)(__m256i)(index), \
-                               (__v4df)(__m256d)(v1), (int)(scale))
+#define _mm256_mask_i64scatter_pd(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scatterdiv4df((void *)(addr), (__mmask8)(mask),               \
+                               (__v4di)(__m256i)(index),                       \
+                               (__v4df)(__m256d)(v1), (__int32)(scale))
 
-#define _mm256_i64scatter_epi64(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv4di((void *)(addr), (__mmask8)-1, \
-                               (__v4di)(__m256i)(index), \
-                               (__v4di)(__m256i)(v1), (int)(scale))
+#define _mm256_i64scatter_epi64(addr, index, v1, scale)                        \
+  __builtin_ia32_scatterdiv4di((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4di)(__m256i)(index),                       \
+                               (__v4di)(__m256i)(v1), (__int32)(scale))
 
-#define _mm256_mask_i64scatter_epi64(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv4di((void *)(addr), (__mmask8)(mask), \
-                               (__v4di)(__m256i)(index), \
-                               (__v4di)(__m256i)(v1), (int)(scale))
+#define _mm256_mask_i64scatter_epi64(addr, mask, index, v1, scale)             \
+  __builtin_ia32_scatterdiv4di((void *)(addr), (__mmask8)(mask),               \
+                               (__v4di)(__m256i)(index),                       \
+                               (__v4di)(__m256i)(v1), (__int32)(scale))
 
-#define _mm_i64scatter_ps(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv4sf((void *)(addr), (__mmask8)-1, \
+#define _mm_i64scatter_ps(addr, index, v1, scale)                              \
+  __builtin_ia32_scatterdiv4sf((void *)(addr), (__mmask8) - 1,                 \
                                (__v2di)(__m128i)(index), (__v4sf)(__m128)(v1), \
-                               (int)(scale))
+                               (__int32)(scale))
 
-#define _mm_mask_i64scatter_ps(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv4sf((void *)(addr), (__mmask8)(mask), \
+#define _mm_mask_i64scatter_ps(addr, mask, index, v1, scale)                   \
+  __builtin_ia32_scatterdiv4sf((void *)(addr), (__mmask8)(mask),               \
                                (__v2di)(__m128i)(index), (__v4sf)(__m128)(v1), \
-                               (int)(scale))
+                               (__int32)(scale))
 
-#define _mm_i64scatter_epi32(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv4si((void *)(addr), (__mmask8)-1, \
-                               (__v2di)(__m128i)(index), \
-                               (__v4si)(__m128i)(v1), (int)(scale))
+#define _mm_i64scatter_epi32(addr, index, v1, scale)                           \
+  __builtin_ia32_scatterdiv4si((void *)(addr), (__mmask8) - 1,                 \
+                               (__v2di)(__m128i)(index),                       \
+                               (__v4si)(__m128i)(v1), (__int32)(scale))
 
-#define _mm_mask_i64scatter_epi32(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv4si((void *)(addr), (__mmask8)(mask), \
-                               (__v2di)(__m128i)(index), \
-                               (__v4si)(__m128i)(v1), (int)(scale))
+#define _mm_mask_i64scatter_epi32(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scatterdiv4si((void *)(addr), (__mmask8)(mask),               \
+                               (__v2di)(__m128i)(index),                       \
+                               (__v4si)(__m128i)(v1), (__int32)(scale))
 
-#define _mm256_i64scatter_ps(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv8sf((void *)(addr), (__mmask8)-1, \
+#define _mm256_i64scatter_ps(addr, index, v1, scale)                           \
+  __builtin_ia32_scatterdiv8sf((void *)(addr), (__mmask8) - 1,                 \
                                (__v4di)(__m256i)(index), (__v4sf)(__m128)(v1), \
-                               (int)(scale))
+                               (__int32)(scale))
 
-#define _mm256_mask_i64scatter_ps(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv8sf((void *)(addr), (__mmask8)(mask), \
+#define _mm256_mask_i64scatter_ps(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scatterdiv8sf((void *)(addr), (__mmask8)(mask),               \
                                (__v4di)(__m256i)(index), (__v4sf)(__m128)(v1), \
-                               (int)(scale))
+                               (__int32)(scale))
 
-#define _mm256_i64scatter_epi32(addr, index, v1, scale) \
-  __builtin_ia32_scatterdiv8si((void *)(addr), (__mmask8)-1, \
-                               (__v4di)(__m256i)(index), \
-                               (__v4si)(__m128i)(v1), (int)(scale))
+#define _mm256_i64scatter_epi32(addr, index, v1, scale)                        \
+  __builtin_ia32_scatterdiv8si((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4di)(__m256i)(index),                       \
+                               (__v4si)(__m128i)(v1), (__int32)(scale))
 
-#define _mm256_mask_i64scatter_epi32(addr, mask, index, v1, scale) \
-  __builtin_ia32_scatterdiv8si((void *)(addr), (__mmask8)(mask), \
-                               (__v4di)(__m256i)(index), \
-                               (__v4si)(__m128i)(v1), (int)(scale))
+#define _mm256_mask_i64scatter_epi32(addr, mask, index, v1, scale)             \
+  __builtin_ia32_scatterdiv8si((void *)(addr), (__mmask8)(mask),               \
+                               (__v4di)(__m256i)(index),                       \
+                               (__v4si)(__m128i)(v1), (__int32)(scale))
 
-#define _mm_i32scatter_pd(addr, index, v1, scale) \
-  __builtin_ia32_scattersiv2df((void *)(addr), (__mmask8)-1, \
-                               (__v4si)(__m128i)(index), \
-                               (__v2df)(__m128d)(v1), (int)(scale))
+#define _mm_i32scatter_pd(addr, index, v1, scale)                              \
+  __builtin_ia32_scattersiv2df((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v2df)(__m128d)(v1), (__int32)(scale))
 
-#define _mm_mask_i32scatter_pd(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv2df((void *)(addr), (__mmask8)(mask), \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v2df)(__m128d)(v1), (int)(scale))
+#define _mm_mask_i32scatter_pd(addr, mask, index, v1, scale)                   \
+  __builtin_ia32_scattersiv2df((void *)(addr), (__mmask8)(mask),               \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v2df)(__m128d)(v1), (__int32)(scale))
 
-#define _mm_i32scatter_epi64(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv2di((void *)(addr), (__mmask8)-1, \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v2di)(__m128i)(v1), (int)(scale))
+#define _mm_i32scatter_epi64(addr, index, v1, scale)                           \
+  __builtin_ia32_scattersiv2di((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v2di)(__m128i)(v1), (__int32)(scale))
 
-#define _mm_mask_i32scatter_epi64(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv2di((void *)(addr), (__mmask8)(mask), \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v2di)(__m128i)(v1), (int)(scale))
+#define _mm_mask_i32scatter_epi64(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scattersiv2di((void *)(addr), (__mmask8)(mask),               \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v2di)(__m128i)(v1), (__int32)(scale))
 
-#define _mm256_i32scatter_pd(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv4df((void *)(addr), (__mmask8)-1, \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v4df)(__m256d)(v1), (int)(scale))
+#define _mm256_i32scatter_pd(addr, index, v1, scale)                           \
+  __builtin_ia32_scattersiv4df((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v4df)(__m256d)(v1), (__int32)(scale))
 
-#define _mm256_mask_i32scatter_pd(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv4df((void *)(addr), (__mmask8)(mask), \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v4df)(__m256d)(v1), (int)(scale))
+#define _mm256_mask_i32scatter_pd(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scattersiv4df((void *)(addr), (__mmask8)(mask),               \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v4df)(__m256d)(v1), (__int32)(scale))
 
-#define _mm256_i32scatter_epi64(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv4di((void *)(addr), (__mmask8)-1, \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v4di)(__m256i)(v1), (int)(scale))
+#define _mm256_i32scatter_epi64(addr, index, v1, scale)                        \
+  __builtin_ia32_scattersiv4di((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v4di)(__m256i)(v1), (__int32)(scale))
 
-#define _mm256_mask_i32scatter_epi64(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv4di((void *)(addr), (__mmask8)(mask), \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v4di)(__m256i)(v1), (int)(scale))
+#define _mm256_mask_i32scatter_epi64(addr, mask, index, v1, scale)             \
+  __builtin_ia32_scattersiv4di((void *)(addr), (__mmask8)(mask),               \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v4di)(__m256i)(v1), (__int32)(scale))
 
-#define _mm_i32scatter_ps(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv4sf((void *)(addr), (__mmask8)-1, \
-                                 (__v4si)(__m128i)(index), (__v4sf)(__m128)(v1), \
-                                 (int)(scale))
+#define _mm_i32scatter_ps(addr, index, v1, scale)                              \
+  __builtin_ia32_scattersiv4sf((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4si)(__m128i)(index), (__v4sf)(__m128)(v1), \
+                               (__int32)(scale))
 
-#define _mm_mask_i32scatter_ps(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv4sf((void *)(addr), (__mmask8)(mask), \
-                                 (__v4si)(__m128i)(index), (__v4sf)(__m128)(v1), \
-                                 (int)(scale))
+#define _mm_mask_i32scatter_ps(addr, mask, index, v1, scale)                   \
+  __builtin_ia32_scattersiv4sf((void *)(addr), (__mmask8)(mask),               \
+                               (__v4si)(__m128i)(index), (__v4sf)(__m128)(v1), \
+                               (__int32)(scale))
 
-#define _mm_i32scatter_epi32(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv4si((void *)(addr), (__mmask8)-1, \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v4si)(__m128i)(v1), (int)(scale))
+#define _mm_i32scatter_epi32(addr, index, v1, scale)                           \
+  __builtin_ia32_scattersiv4si((void *)(addr), (__mmask8) - 1,                 \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v4si)(__m128i)(v1), (__int32)(scale))
 
-#define _mm_mask_i32scatter_epi32(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv4si((void *)(addr), (__mmask8)(mask), \
-                                 (__v4si)(__m128i)(index), \
-                                 (__v4si)(__m128i)(v1), (int)(scale))
+#define _mm_mask_i32scatter_epi32(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scattersiv4si((void *)(addr), (__mmask8)(mask),               \
+                               (__v4si)(__m128i)(index),                       \
+                               (__v4si)(__m128i)(v1), (__int32)(scale))
 
-#define _mm256_i32scatter_ps(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv8sf((void *)(addr), (__mmask8)-1, \
-                                 (__v8si)(__m256i)(index), (__v8sf)(__m256)(v1), \
-                                 (int)(scale))
+#define _mm256_i32scatter_ps(addr, index, v1, scale)                           \
+  __builtin_ia32_scattersiv8sf((void *)(addr), (__mmask8) - 1,                 \
+                               (__v8si)(__m256i)(index), (__v8sf)(__m256)(v1), \
+                               (__int32)(scale))
 
-#define _mm256_mask_i32scatter_ps(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv8sf((void *)(addr), (__mmask8)(mask), \
-                                 (__v8si)(__m256i)(index), (__v8sf)(__m256)(v1), \
-                                 (int)(scale))
+#define _mm256_mask_i32scatter_ps(addr, mask, index, v1, scale)                \
+  __builtin_ia32_scattersiv8sf((void *)(addr), (__mmask8)(mask),               \
+                               (__v8si)(__m256i)(index), (__v8sf)(__m256)(v1), \
+                               (__int32)(scale))
 
-#define _mm256_i32scatter_epi32(addr, index, v1, scale) \
-    __builtin_ia32_scattersiv8si((void *)(addr), (__mmask8)-1, \
-                                 (__v8si)(__m256i)(index), \
-                                 (__v8si)(__m256i)(v1), (int)(scale))
+#define _mm256_i32scatter_epi32(addr, index, v1, scale)                        \
+  __builtin_ia32_scattersiv8si((void *)(addr), (__mmask8) - 1,                 \
+                               (__v8si)(__m256i)(index),                       \
+                               (__v8si)(__m256i)(v1), (__int32)(scale))
 
-#define _mm256_mask_i32scatter_epi32(addr, mask, index, v1, scale) \
-    __builtin_ia32_scattersiv8si((void *)(addr), (__mmask8)(mask), \
-                                 (__v8si)(__m256i)(index), \
-                                 (__v8si)(__m256i)(v1), (int)(scale))
+#define _mm256_mask_i32scatter_epi32(addr, mask, index, v1, scale)             \
+  __builtin_ia32_scattersiv8si((void *)(addr), (__mmask8)(mask),               \
+                               (__v8si)(__m256i)(index),                       \
+                               (__v8si)(__m256i)(v1), (__int32)(scale))
 
-  static __inline__ __m128d __DEFAULT_FN_ATTRS128
-  _mm_mask_sqrt_pd(__m128d __W, __mmask8 __U, __m128d __A) {
-    return (__m128d)__builtin_ia32_selectpd_128((__mmask8)__U,
-                                                (__v2df)_mm_sqrt_pd(__A),
-                                                (__v2df)__W);
-  }
+static __inline__ __m128d __DEFAULT_FN_ATTRS128 _mm_mask_sqrt_pd(__m128d __W,
+                                                                 __mmask8 __U,
+                                                                 __m128d __A) {
+  return (__m128d)__builtin_ia32_selectpd_128(
+      (__mmask8)__U, (__v2df)_mm_sqrt_pd(__A), (__v2df)__W);
+}
 
   static __inline__ __m128d __DEFAULT_FN_ATTRS128
   _mm_maskz_sqrt_pd(__mmask8 __U, __m128d __A) {
@@ -4106,64 +4088,61 @@ _mm256_maskz_scalef_ps (__mmask8 __U, __m256 __A, __m256 __B) {
                                                (__v4di)_mm256_setzero_si256());
   }
 
+#define _mm_rol_epi32(a, b)                                                  \
+    ((__m128i)__builtin_ia32_prold128((__v4si)(__m128i)(a), (__int32)(b)))
 
-#define _mm_rol_epi32(a, b) \
-  ((__m128i)__builtin_ia32_prold128((__v4si)(__m128i)(a), (int)(b)))
+#define _mm_mask_rol_epi32(w, u, a, b)                                       \
+    ((__m128i)__builtin_ia32_selectd_128(                                      \
+        (__mmask8)(u), (__v4si)_mm_rol_epi32((a), (b)), (__v4si)(__m128i)(w)))
 
-#define _mm_mask_rol_epi32(w, u, a, b) \
-  ((__m128i)__builtin_ia32_selectd_128((__mmask8)(u), \
-                                       (__v4si)_mm_rol_epi32((a), (b)), \
-                                       (__v4si)(__m128i)(w)))
+#define _mm_maskz_rol_epi32(u, a, b)                                         \
+    ((__m128i)__builtin_ia32_selectd_128((__mmask8)(u),                        \
+                                         (__v4si)_mm_rol_epi32((a), (b)),      \
+                                         (__v4si)_mm_setzero_si128()))
 
-#define _mm_maskz_rol_epi32(u, a, b) \
-  ((__m128i)__builtin_ia32_selectd_128((__mmask8)(u), \
-                                       (__v4si)_mm_rol_epi32((a), (b)), \
-                                       (__v4si)_mm_setzero_si128()))
+#define _mm256_rol_epi32(a, b)                                               \
+    ((__m256i)__builtin_ia32_prold256((__v8si)(__m256i)(a), (__int32)(b)))
 
-#define _mm256_rol_epi32(a, b) \
-  ((__m256i)__builtin_ia32_prold256((__v8si)(__m256i)(a), (int)(b)))
+#define _mm256_mask_rol_epi32(w, u, a, b)                                    \
+    ((__m256i)__builtin_ia32_selectd_256((__mmask8)(u),                        \
+                                         (__v8si)_mm256_rol_epi32((a), (b)),   \
+                                         (__v8si)(__m256i)(w)))
 
-#define _mm256_mask_rol_epi32(w, u, a, b) \
-  ((__m256i)__builtin_ia32_selectd_256((__mmask8)(u), \
-                                       (__v8si)_mm256_rol_epi32((a), (b)), \
-                                       (__v8si)(__m256i)(w)))
+#define _mm256_maskz_rol_epi32(u, a, b)                                      \
+    ((__m256i)__builtin_ia32_selectd_256((__mmask8)(u),                        \
+                                         (__v8si)_mm256_rol_epi32((a), (b)),   \
+                                         (__v8si)_mm256_setzero_si256()))
 
-#define _mm256_maskz_rol_epi32(u, a, b) \
-  ((__m256i)__builtin_ia32_selectd_256((__mmask8)(u), \
-                                       (__v8si)_mm256_rol_epi32((a), (b)), \
-                                       (__v8si)_mm256_setzero_si256()))
+#define _mm_rol_epi64(a, b)                                                  \
+    ((__m128i)__builtin_ia32_prolq128((__v2di)(__m128i)(a), (__int32)(b)))
 
-#define _mm_rol_epi64(a, b) \
-  ((__m128i)__builtin_ia32_prolq128((__v2di)(__m128i)(a), (int)(b)))
+#define _mm_mask_rol_epi64(w, u, a, b)                                       \
+    ((__m128i)__builtin_ia32_selectq_128(                                      \
+        (__mmask8)(u), (__v2di)_mm_rol_epi64((a), (b)), (__v2di)(__m128i)(w)))
 
-#define _mm_mask_rol_epi64(w, u, a, b) \
-  ((__m128i)__builtin_ia32_selectq_128((__mmask8)(u), \
-                                       (__v2di)_mm_rol_epi64((a), (b)), \
-                                       (__v2di)(__m128i)(w)))
+#define _mm_maskz_rol_epi64(u, a, b)                                         \
+    ((__m128i)__builtin_ia32_selectq_128((__mmask8)(u),                        \
+                                         (__v2di)_mm_rol_epi64((a), (b)),      \
+                                         (__v2di)_mm_setzero_si128()))
 
-#define _mm_maskz_rol_epi64(u, a, b) \
-  ((__m128i)__builtin_ia32_selectq_128((__mmask8)(u), \
-                                       (__v2di)_mm_rol_epi64((a), (b)), \
-                                       (__v2di)_mm_setzero_si128()))
+#define _mm256_rol_epi64(a, b)                                               \
+    ((__m256i)__builtin_ia32_prolq256((__v4di)(__m256i)(a), (__int32)(b)))
 
-#define _mm256_rol_epi64(a, b) \
-  ((__m256i)__builtin_ia32_prolq256((__v4di)(__m256i)(a), (int)(b)))
+#define _mm256_mask_rol_epi64(w, u, a, b)                                    \
+    ((__m256i)__builtin_ia32_selectq_256((__mmask8)(u),                        \
+                                         (__v4di)_mm256_rol_epi64((a), (b)),   \
+                                         (__v4di)(__m256i)(w)))
 
-#define _mm256_mask_rol_epi64(w, u, a, b) \
-  ((__m256i)__builtin_ia32_selectq_256((__mmask8)(u), \
-                                       (__v4di)_mm256_rol_epi64((a), (b)), \
-                                       (__v4di)(__m256i)(w)))
+#define _mm256_maskz_rol_epi64(u, a, b)                                      \
+    ((__m256i)__builtin_ia32_selectq_256((__mmask8)(u),                        \
+                                         (__v4di)_mm256_rol_epi64((a), (b)),   \
+                                         (__v4di)_mm256_setzero_si256()))
 
-#define _mm256_maskz_rol_epi64(u, a, b) \
-  ((__m256i)__builtin_ia32_selectq_256((__mmask8)(u), \
-                                       (__v4di)_mm256_rol_epi64((a), (b)), \
-                                       (__v4di)_mm256_setzero_si256()))
-
-static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_rolv_epi32 (__m128i __A, __m128i __B)
-{
-  return (__m128i)__builtin_elementwise_fshl((__v4su)__A, (__v4su)__A, (__v4su)__B);
-}
+  static __inline__ __m128i
+      __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_rolv_epi32(__m128i __A, __m128i __B) {
+    return (__m128i)__builtin_elementwise_fshl((__v4su)__A, (__v4su)__A,
+                                               (__v4su)__B);
+  }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
 _mm_mask_rolv_epi32 (__m128i __W, __mmask8 __U, __m128i __A, __m128i __B)
@@ -4247,8 +4226,8 @@ _mm256_maskz_rolv_epi64 (__mmask8 __U, __m256i __A, __m256i __B)
                                             (__v4di)_mm256_setzero_si256());
 }
 
-#define _mm_ror_epi32(a, b) \
-  ((__m128i)__builtin_ia32_prord128((__v4si)(__m128i)(a), (int)(b)))
+#define _mm_ror_epi32(a, b)                                                    \
+  ((__m128i)__builtin_ia32_prord128((__v4si)(__m128i)(a), (__int32)(b)))
 
 #define _mm_mask_ror_epi32(w, u, a, b) \
   ((__m128i)__builtin_ia32_selectd_128((__mmask8)(u), \
@@ -4260,8 +4239,8 @@ _mm256_maskz_rolv_epi64 (__mmask8 __U, __m256i __A, __m256i __B)
                                        (__v4si)_mm_ror_epi32((a), (b)), \
                                        (__v4si)_mm_setzero_si128()))
 
-#define _mm256_ror_epi32(a, b) \
-  ((__m256i)__builtin_ia32_prord256((__v8si)(__m256i)(a), (int)(b)))
+#define _mm256_ror_epi32(a, b)                                                 \
+  ((__m256i)__builtin_ia32_prord256((__v8si)(__m256i)(a), (__int32)(b)))
 
 #define _mm256_mask_ror_epi32(w, u, a, b) \
   ((__m256i)__builtin_ia32_selectd_256((__mmask8)(u), \
@@ -4273,8 +4252,8 @@ _mm256_maskz_rolv_epi64 (__mmask8 __U, __m256i __A, __m256i __B)
                                        (__v8si)_mm256_ror_epi32((a), (b)), \
                                        (__v8si)_mm256_setzero_si256()))
 
-#define _mm_ror_epi64(a, b) \
-  ((__m128i)__builtin_ia32_prorq128((__v2di)(__m128i)(a), (int)(b)))
+#define _mm_ror_epi64(a, b)                                                    \
+  ((__m128i)__builtin_ia32_prorq128((__v2di)(__m128i)(a), (__int32)(b)))
 
 #define _mm_mask_ror_epi64(w, u, a, b) \
   ((__m128i)__builtin_ia32_selectq_128((__mmask8)(u), \
@@ -4286,8 +4265,8 @@ _mm256_maskz_rolv_epi64 (__mmask8 __U, __m256i __A, __m256i __B)
                                        (__v2di)_mm_ror_epi64((a), (b)), \
                                        (__v2di)_mm_setzero_si128()))
 
-#define _mm256_ror_epi64(a, b) \
-  ((__m256i)__builtin_ia32_prorq256((__v4di)(__m256i)(a), (int)(b)))
+#define _mm256_ror_epi64(a, b)                                                 \
+  ((__m256i)__builtin_ia32_prorq256((__v4di)(__m256i)(a), (__int32)(b)))
 
 #define _mm256_mask_ror_epi64(w, u, a, b) \
   ((__m256i)__builtin_ia32_selectq_256((__mmask8)(u), \
@@ -4327,35 +4306,31 @@ _mm256_maskz_sll_epi32(__mmask8 __U, __m256i __A, __m128i __B) {
                                              (__v8si)_mm256_setzero_si256());
 }
 
-static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_mask_slli_epi32(__m128i __W, __mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectd_128((__mmask8)__U,
-                                             (__v4si)_mm_slli_epi32(__A, (int)__B),
-                                             (__v4si)__W);
+static __inline__ __m128i __DEFAULT_FN_ATTRS128 _mm_mask_slli_epi32(
+    __m128i __W, __mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectd_128(
+      (__mmask8)__U, (__v4si)_mm_slli_epi32(__A, (__int32)__B), (__v4si)__W);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_maskz_slli_epi32(__mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectd_128((__mmask8)__U,
-                                             (__v4si)_mm_slli_epi32(__A, (int)__B),
-                                             (__v4si)_mm_setzero_si128());
+_mm_maskz_slli_epi32(__mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectd_128(
+      (__mmask8)__U, (__v4si)_mm_slli_epi32(__A, (__int32)__B),
+      (__v4si)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_mask_slli_epi32(__m256i __W, __mmask8 __U, __m256i __A,
-                       unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectd_256((__mmask8)__U,
-                                             (__v8si)_mm256_slli_epi32(__A, (int)__B),
-                                             (__v8si)__W);
+                       unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectd_256(
+      (__mmask8)__U, (__v8si)_mm256_slli_epi32(__A, (__int32)__B), (__v8si)__W);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_slli_epi32(__mmask8 __U, __m256i __A, unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectd_256((__mmask8)__U,
-                                             (__v8si)_mm256_slli_epi32(__A, (int)__B),
-                                             (__v8si)_mm256_setzero_si256());
+_mm256_maskz_slli_epi32(__mmask8 __U, __m256i __A, unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectd_256(
+      (__mmask8)__U, (__v8si)_mm256_slli_epi32(__A, (__int32)__B),
+      (__v8si)_mm256_setzero_si256());
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
@@ -4386,35 +4361,31 @@ _mm256_maskz_sll_epi64(__mmask8 __U, __m256i __A, __m128i __B) {
                                              (__v4di)_mm256_setzero_si256());
 }
 
-static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_mask_slli_epi64(__m128i __W, __mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectq_128((__mmask8)__U,
-                                             (__v2di)_mm_slli_epi64(__A, (int)__B),
-                                             (__v2di)__W);
+static __inline__ __m128i __DEFAULT_FN_ATTRS128 _mm_mask_slli_epi64(
+    __m128i __W, __mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectq_128(
+      (__mmask8)__U, (__v2di)_mm_slli_epi64(__A, (__int32)__B), (__v2di)__W);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_maskz_slli_epi64(__mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectq_128((__mmask8)__U,
-                                             (__v2di)_mm_slli_epi64(__A, (int)__B),
-                                             (__v2di)_mm_setzero_si128());
+_mm_maskz_slli_epi64(__mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectq_128(
+      (__mmask8)__U, (__v2di)_mm_slli_epi64(__A, (__int32)__B),
+      (__v2di)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_mask_slli_epi64(__m256i __W, __mmask8 __U, __m256i __A,
-                       unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectq_256((__mmask8)__U,
-                                             (__v4di)_mm256_slli_epi64(__A, (int)__B),
-                                             (__v4di)__W);
+                       unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectq_256(
+      (__mmask8)__U, (__v4di)_mm256_slli_epi64(__A, (__int32)__B), (__v4di)__W);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_slli_epi64(__mmask8 __U, __m256i __A, unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectq_256((__mmask8)__U,
-                                             (__v4di)_mm256_slli_epi64(__A, (int)__B),
-                                             (__v4di)_mm256_setzero_si256());
+_mm256_maskz_slli_epi64(__mmask8 __U, __m256i __A, unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectq_256(
+      (__mmask8)__U, (__v4di)_mm256_slli_epi64(__A, (__int32)__B),
+      (__v4di)_mm256_setzero_si256());
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
@@ -4661,35 +4632,31 @@ _mm256_maskz_srl_epi32(__mmask8 __U, __m256i __A, __m128i __B) {
                                              (__v8si)_mm256_setzero_si256());
 }
 
-static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_mask_srli_epi32(__m128i __W, __mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectd_128((__mmask8)__U,
-                                             (__v4si)_mm_srli_epi32(__A, (int)__B),
-                                             (__v4si)__W);
+static __inline__ __m128i __DEFAULT_FN_ATTRS128 _mm_mask_srli_epi32(
+    __m128i __W, __mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectd_128(
+      (__mmask8)__U, (__v4si)_mm_srli_epi32(__A, (__int32)__B), (__v4si)__W);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_maskz_srli_epi32(__mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectd_128((__mmask8)__U,
-                                             (__v4si)_mm_srli_epi32(__A, (int)__B),
-                                             (__v4si)_mm_setzero_si128());
+_mm_maskz_srli_epi32(__mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectd_128(
+      (__mmask8)__U, (__v4si)_mm_srli_epi32(__A, (__int32)__B),
+      (__v4si)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_mask_srli_epi32(__m256i __W, __mmask8 __U, __m256i __A,
-                       unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectd_256((__mmask8)__U,
-                                             (__v8si)_mm256_srli_epi32(__A, (int)__B),
-                                             (__v8si)__W);
+                       unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectd_256(
+      (__mmask8)__U, (__v8si)_mm256_srli_epi32(__A, (__int32)__B), (__v8si)__W);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_srli_epi32(__mmask8 __U, __m256i __A, unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectd_256((__mmask8)__U,
-                                             (__v8si)_mm256_srli_epi32(__A, (int)__B),
-                                             (__v8si)_mm256_setzero_si256());
+_mm256_maskz_srli_epi32(__mmask8 __U, __m256i __A, unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectd_256(
+      (__mmask8)__U, (__v8si)_mm256_srli_epi32(__A, (__int32)__B),
+      (__v8si)_mm256_setzero_si256());
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
@@ -4720,35 +4687,31 @@ _mm256_maskz_srl_epi64(__mmask8 __U, __m256i __A, __m128i __B) {
                                              (__v4di)_mm256_setzero_si256());
 }
 
-static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_mask_srli_epi64(__m128i __W, __mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectq_128((__mmask8)__U,
-                                             (__v2di)_mm_srli_epi64(__A, (int)__B),
-                                             (__v2di)__W);
+static __inline__ __m128i __DEFAULT_FN_ATTRS128 _mm_mask_srli_epi64(
+    __m128i __W, __mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectq_128(
+      (__mmask8)__U, (__v2di)_mm_srli_epi64(__A, (__int32)__B), (__v2di)__W);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_maskz_srli_epi64(__mmask8 __U, __m128i __A, unsigned int __B)
-{
-  return (__m128i)__builtin_ia32_selectq_128((__mmask8)__U,
-                                             (__v2di)_mm_srli_epi64(__A, (int)__B),
-                                             (__v2di)_mm_setzero_si128());
+_mm_maskz_srli_epi64(__mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectq_128(
+      (__mmask8)__U, (__v2di)_mm_srli_epi64(__A, (__int32)__B),
+      (__v2di)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_mask_srli_epi64(__m256i __W, __mmask8 __U, __m256i __A,
-                       unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectq_256((__mmask8)__U,
-                                             (__v4di)_mm256_srli_epi64(__A, (int)__B),
-                                             (__v4di)__W);
+                       unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectq_256(
+      (__mmask8)__U, (__v4di)_mm256_srli_epi64(__A, (__int32)__B), (__v4di)__W);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_srli_epi64(__mmask8 __U, __m256i __A, unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectq_256((__mmask8)__U,
-                                             (__v4di)_mm256_srli_epi64(__A, (int)__B),
-                                             (__v4di)_mm256_setzero_si256());
+_mm256_maskz_srli_epi64(__mmask8 __U, __m256i __A, unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectq_256(
+      (__mmask8)__U, (__v4di)_mm256_srli_epi64(__A, (__int32)__B),
+      (__v4di)_mm256_setzero_si256());
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
@@ -5081,25 +5044,25 @@ _mm256_maskz_movedup_pd (__mmask8 __U, __m256d __A)
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_mask_set1_epi32(__m128i __O, __mmask8 __M, int __A) {
+_mm_mask_set1_epi32(__m128i __O, __mmask8 __M, __int32 __A) {
   return (__m128i)__builtin_ia32_selectd_128(__M, (__v4si)_mm_set1_epi32(__A),
                                              (__v4si)__O);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_maskz_set1_epi32(__mmask8 __M, int __A) {
+_mm_maskz_set1_epi32(__mmask8 __M, __int32 __A) {
   return (__m128i)__builtin_ia32_selectd_128(__M, (__v4si)_mm_set1_epi32(__A),
                                              (__v4si)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_mask_set1_epi32(__m256i __O, __mmask8 __M, int __A) {
+_mm256_mask_set1_epi32(__m256i __O, __mmask8 __M, __int32 __A) {
   return (__m256i)__builtin_ia32_selectd_256(
       __M, (__v8si)_mm256_set1_epi32(__A), (__v8si)__O);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_set1_epi32(__mmask8 __M, int __A) {
+_mm256_maskz_set1_epi32(__mmask8 __M, __int32 __A) {
   return (__m256i)__builtin_ia32_selectd_256(
       __M, (__v8si)_mm256_set1_epi32(__A), (__v8si)_mm256_setzero_si256());
 }
@@ -5131,77 +5094,65 @@ _mm256_maskz_set1_epi64(__mmask8 __M, long long __A) {
       __M, (__v4di)_mm256_set1_epi64x(__A), (__v4di)_mm256_setzero_si256());
 }
 
-#define _mm_fixupimm_pd(A, B, C, imm) \
-  ((__m128d)__builtin_ia32_fixupimmpd128_mask((__v2df)(__m128d)(A), \
-                                              (__v2df)(__m128d)(B), \
-                                              (__v2di)(__m128i)(C), (int)(imm), \
-                                              (__mmask8)-1))
+#define _mm_fixupimm_pd(A, B, C, imm)                                          \
+  ((__m128d)__builtin_ia32_fixupimmpd128_mask(                                 \
+      (__v2df)(__m128d)(A), (__v2df)(__m128d)(B), (__v2di)(__m128i)(C),        \
+      (__int32)(imm), (__mmask8) - 1))
 
-#define _mm_mask_fixupimm_pd(A, U, B, C, imm) \
-  ((__m128d)__builtin_ia32_fixupimmpd128_mask((__v2df)(__m128d)(A), \
-                                              (__v2df)(__m128d)(B), \
-                                              (__v2di)(__m128i)(C), (int)(imm), \
-                                              (__mmask8)(U)))
+#define _mm_mask_fixupimm_pd(A, U, B, C, imm)                                  \
+  ((__m128d)__builtin_ia32_fixupimmpd128_mask(                                 \
+      (__v2df)(__m128d)(A), (__v2df)(__m128d)(B), (__v2di)(__m128i)(C),        \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm_maskz_fixupimm_pd(U, A, B, C, imm) \
-  ((__m128d)__builtin_ia32_fixupimmpd128_maskz((__v2df)(__m128d)(A), \
-                                               (__v2df)(__m128d)(B), \
-                                               (__v2di)(__m128i)(C), \
-                                               (int)(imm), (__mmask8)(U)))
+#define _mm_maskz_fixupimm_pd(U, A, B, C, imm)                                 \
+  ((__m128d)__builtin_ia32_fixupimmpd128_maskz(                                \
+      (__v2df)(__m128d)(A), (__v2df)(__m128d)(B), (__v2di)(__m128i)(C),        \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm256_fixupimm_pd(A, B, C, imm) \
-  ((__m256d)__builtin_ia32_fixupimmpd256_mask((__v4df)(__m256d)(A), \
-                                              (__v4df)(__m256d)(B), \
-                                              (__v4di)(__m256i)(C), (int)(imm), \
-                                              (__mmask8)-1))
+#define _mm256_fixupimm_pd(A, B, C, imm)                                       \
+  ((__m256d)__builtin_ia32_fixupimmpd256_mask(                                 \
+      (__v4df)(__m256d)(A), (__v4df)(__m256d)(B), (__v4di)(__m256i)(C),        \
+      (__int32)(imm), (__mmask8) - 1))
 
-#define _mm256_mask_fixupimm_pd(A, U, B, C, imm) \
-  ((__m256d)__builtin_ia32_fixupimmpd256_mask((__v4df)(__m256d)(A), \
-                                              (__v4df)(__m256d)(B), \
-                                              (__v4di)(__m256i)(C), (int)(imm), \
-                                              (__mmask8)(U)))
+#define _mm256_mask_fixupimm_pd(A, U, B, C, imm)                               \
+  ((__m256d)__builtin_ia32_fixupimmpd256_mask(                                 \
+      (__v4df)(__m256d)(A), (__v4df)(__m256d)(B), (__v4di)(__m256i)(C),        \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm256_maskz_fixupimm_pd(U, A, B, C, imm) \
-  ((__m256d)__builtin_ia32_fixupimmpd256_maskz((__v4df)(__m256d)(A), \
-                                               (__v4df)(__m256d)(B), \
-                                               (__v4di)(__m256i)(C), \
-                                               (int)(imm), (__mmask8)(U)))
+#define _mm256_maskz_fixupimm_pd(U, A, B, C, imm)                              \
+  ((__m256d)__builtin_ia32_fixupimmpd256_maskz(                                \
+      (__v4df)(__m256d)(A), (__v4df)(__m256d)(B), (__v4di)(__m256i)(C),        \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm_fixupimm_ps(A, B, C, imm) \
-  ((__m128)__builtin_ia32_fixupimmps128_mask((__v4sf)(__m128)(A), \
-                                             (__v4sf)(__m128)(B), \
-                                             (__v4si)(__m128i)(C), (int)(imm), \
-                                             (__mmask8)-1))
+#define _mm_fixupimm_ps(A, B, C, imm)                                          \
+  ((__m128)__builtin_ia32_fixupimmps128_mask(                                  \
+      (__v4sf)(__m128)(A), (__v4sf)(__m128)(B), (__v4si)(__m128i)(C),          \
+      (__int32)(imm), (__mmask8) - 1))
 
-#define _mm_mask_fixupimm_ps(A, U, B, C, imm) \
-  ((__m128)__builtin_ia32_fixupimmps128_mask((__v4sf)(__m128)(A), \
-                                             (__v4sf)(__m128)(B), \
-                                             (__v4si)(__m128i)(C), (int)(imm), \
-                                             (__mmask8)(U)))
+#define _mm_mask_fixupimm_ps(A, U, B, C, imm)                                  \
+  ((__m128)__builtin_ia32_fixupimmps128_mask(                                  \
+      (__v4sf)(__m128)(A), (__v4sf)(__m128)(B), (__v4si)(__m128i)(C),          \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm_maskz_fixupimm_ps(U, A, B, C, imm) \
-  ((__m128)__builtin_ia32_fixupimmps128_maskz((__v4sf)(__m128)(A), \
-                                              (__v4sf)(__m128)(B), \
-                                              (__v4si)(__m128i)(C), (int)(imm), \
-                                              (__mmask8)(U)))
+#define _mm_maskz_fixupimm_ps(U, A, B, C, imm)                                 \
+  ((__m128)__builtin_ia32_fixupimmps128_maskz(                                 \
+      (__v4sf)(__m128)(A), (__v4sf)(__m128)(B), (__v4si)(__m128i)(C),          \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm256_fixupimm_ps(A, B, C, imm) \
-  ((__m256)__builtin_ia32_fixupimmps256_mask((__v8sf)(__m256)(A), \
-                                             (__v8sf)(__m256)(B), \
-                                             (__v8si)(__m256i)(C), (int)(imm), \
-                                             (__mmask8)-1))
+#define _mm256_fixupimm_ps(A, B, C, imm)                                       \
+  ((__m256)__builtin_ia32_fixupimmps256_mask(                                  \
+      (__v8sf)(__m256)(A), (__v8sf)(__m256)(B), (__v8si)(__m256i)(C),          \
+      (__int32)(imm), (__mmask8) - 1))
 
-#define _mm256_mask_fixupimm_ps(A, U, B, C, imm) \
-  ((__m256)__builtin_ia32_fixupimmps256_mask((__v8sf)(__m256)(A), \
-                                             (__v8sf)(__m256)(B), \
-                                             (__v8si)(__m256i)(C), (int)(imm), \
-                                             (__mmask8)(U)))
+#define _mm256_mask_fixupimm_ps(A, U, B, C, imm)                               \
+  ((__m256)__builtin_ia32_fixupimmps256_mask(                                  \
+      (__v8sf)(__m256)(A), (__v8sf)(__m256)(B), (__v8si)(__m256i)(C),          \
+      (__int32)(imm), (__mmask8)(U)))
 
-#define _mm256_maskz_fixupimm_ps(U, A, B, C, imm) \
-  ((__m256)__builtin_ia32_fixupimmps256_maskz((__v8sf)(__m256)(A), \
-                                              (__v8sf)(__m256)(B), \
-                                              (__v8si)(__m256i)(C), (int)(imm), \
-                                              (__mmask8)(U)))
+#define _mm256_maskz_fixupimm_ps(U, A, B, C, imm)                              \
+  ((__m256)__builtin_ia32_fixupimmps256_maskz(                                 \
+      (__v8sf)(__m256)(A), (__v8sf)(__m256)(B), (__v8si)(__m256i)(C),          \
+      (__int32)(imm), (__mmask8)(U)))
 
 static __inline__ __m128d __DEFAULT_FN_ATTRS128
 _mm_mask_load_pd (__m128d __W, __mmask8 __U, void const *__P)
@@ -6123,33 +6074,31 @@ _mm256_maskz_sra_epi32(__mmask8 __U, __m256i __A, __m128i __B) {
                                              (__v8si)_mm256_setzero_si256());
 }
 
-static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_mask_srai_epi32(__m128i __W, __mmask8 __U, __m128i __A, unsigned int __B) {
-  return (__m128i)__builtin_ia32_selectd_128((__mmask8)__U,
-                                             (__v4si)_mm_srai_epi32(__A, (int)__B),
-                                             (__v4si)__W);
+static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_mask_srai_epi32(
+    __m128i __W, __mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectd_128(
+      (__mmask8)__U, (__v4si)_mm_srai_epi32(__A, (__int32)__B), (__v4si)__W);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_maskz_srai_epi32(__mmask8 __U, __m128i __A, unsigned int __B) {
-  return (__m128i)__builtin_ia32_selectd_128((__mmask8)__U,
-                                             (__v4si)_mm_srai_epi32(__A, (int)__B),
-                                             (__v4si)_mm_setzero_si128());
+_mm_maskz_srai_epi32(__mmask8 __U, __m128i __A, unsigned __int32 __B) {
+  return (__m128i)__builtin_ia32_selectd_128(
+      (__mmask8)__U, (__v4si)_mm_srai_epi32(__A, (__int32)__B),
+      (__v4si)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_mask_srai_epi32(__m256i __W, __mmask8 __U, __m256i __A,
-                       unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectd_256((__mmask8)__U,
-                                             (__v8si)_mm256_srai_epi32(__A, (int)__B),
-                                             (__v8si)__W);
+                       unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectd_256(
+      (__mmask8)__U, (__v8si)_mm256_srai_epi32(__A, (__int32)__B), (__v8si)__W);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_srai_epi32(__mmask8 __U, __m256i __A, unsigned int __B) {
-  return (__m256i)__builtin_ia32_selectd_256((__mmask8)__U,
-                                             (__v8si)_mm256_srai_epi32(__A, (int)__B),
-                                             (__v8si)_mm256_setzero_si256());
+_mm256_maskz_srai_epi32(__mmask8 __U, __m256i __A, unsigned __int32 __B) {
+  return (__m256i)__builtin_ia32_selectd_256(
+      (__mmask8)__U, (__v8si)_mm256_srai_epi32(__A, (__int32)__B),
+      (__v8si)_mm256_setzero_si256());
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
@@ -6191,39 +6140,39 @@ _mm256_maskz_sra_epi64(__mmask8 __U, __m256i __A, __m128i __B) {
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_srai_epi64(__m128i __A, unsigned int __imm) {
-  return (__m128i)__builtin_ia32_psraqi128((__v2di)__A, (int)__imm);
+_mm_srai_epi64(__m128i __A, unsigned __int32 __imm) {
+  return (__m128i)__builtin_ia32_psraqi128((__v2di)__A, (__int32)__imm);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR _mm_mask_srai_epi64(
-    __m128i __W, __mmask8 __U, __m128i __A, unsigned int __imm) {
+    __m128i __W, __mmask8 __U, __m128i __A, unsigned __int32 __imm) {
   return (__m128i)__builtin_ia32_selectq_128((__mmask8)__U, \
                                            (__v2di)_mm_srai_epi64(__A, __imm), \
                                            (__v2di)__W);
 }
 
 static __inline__ __m128i __DEFAULT_FN_ATTRS128_CONSTEXPR
-_mm_maskz_srai_epi64(__mmask8 __U, __m128i __A, unsigned int __imm) {
+_mm_maskz_srai_epi64(__mmask8 __U, __m128i __A, unsigned __int32 __imm) {
   return (__m128i)__builtin_ia32_selectq_128((__mmask8)__U, \
                                            (__v2di)_mm_srai_epi64(__A, __imm), \
                                            (__v2di)_mm_setzero_si128());
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_srai_epi64(__m256i __A, unsigned int __imm) {
-  return (__m256i)__builtin_ia32_psraqi256((__v4di)__A, (int)__imm);
+_mm256_srai_epi64(__m256i __A, unsigned __int32 __imm) {
+  return (__m256i)__builtin_ia32_psraqi256((__v4di)__A, (__int32)__imm);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_mask_srai_epi64(__m256i __W, __mmask8 __U, __m256i __A,
-                       unsigned int __imm) {
+                       unsigned __int32 __imm) {
   return (__m256i)__builtin_ia32_selectq_256((__mmask8)__U, \
                                         (__v4di)_mm256_srai_epi64(__A, __imm), \
                                         (__v4di)__W);
 }
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_maskz_srai_epi64(__mmask8 __U, __m256i __A, unsigned int __imm) {
+_mm256_maskz_srai_epi64(__mmask8 __U, __m256i __A, unsigned __int32 __imm) {
   return (__m256i)__builtin_ia32_selectq_256((__mmask8)__U, \
                                         (__v4di)_mm256_srai_epi64(__A, __imm), \
                                         (__v4di)_mm256_setzero_si256());
@@ -6289,9 +6238,9 @@ _mm256_maskz_srai_epi64(__mmask8 __U, __m256i __A, unsigned int __imm) {
       (__v4di)(__m256i)(A), (__v4di)(__m256i)(B), (__v4di)(__m256i)(C),        \
       (unsigned char)(imm), (__mmask8)(U)))
 
-#define _mm256_shuffle_f32x4(A, B, imm) \
-  ((__m256)__builtin_ia32_shuf_f32x4_256((__v8sf)(__m256)(A), \
-                                         (__v8sf)(__m256)(B), (int)(imm)))
+#define _mm256_shuffle_f32x4(A, B, imm)                                        \
+  ((__m256)__builtin_ia32_shuf_f32x4_256((__v8sf)(__m256)(A),                  \
+                                         (__v8sf)(__m256)(B), (__int32)(imm)))
 
 #define _mm256_mask_shuffle_f32x4(W, U, A, B, imm) \
   ((__m256)__builtin_ia32_selectps_256((__mmask8)(U), \
@@ -6303,9 +6252,9 @@ _mm256_maskz_srai_epi64(__mmask8 __U, __m256i __A, unsigned int __imm) {
                                        (__v8sf)_mm256_shuffle_f32x4((A), (B), (imm)), \
                                        (__v8sf)_mm256_setzero_ps()))
 
-#define _mm256_shuffle_f64x2(A, B, imm) \
-  ((__m256d)__builtin_ia32_shuf_f64x2_256((__v4df)(__m256d)(A), \
-                                          (__v4df)(__m256d)(B), (int)(imm)))
+#define _mm256_shuffle_f64x2(A, B, imm)                                        \
+  ((__m256d)__builtin_ia32_shuf_f64x2_256(                                     \
+      (__v4df)(__m256d)(A), (__v4df)(__m256d)(B), (__int32)(imm)))
 
 #define _mm256_mask_shuffle_f64x2(W, U, A, B, imm) \
   ((__m256d)__builtin_ia32_selectpd_256((__mmask8)(U), \
@@ -6317,9 +6266,9 @@ _mm256_maskz_srai_epi64(__mmask8 __U, __m256i __A, unsigned int __imm) {
                                        (__v4df)_mm256_shuffle_f64x2((A), (B), (imm)), \
                                        (__v4df)_mm256_setzero_pd()))
 
-#define _mm256_shuffle_i32x4(A, B, imm) \
-  ((__m256i)__builtin_ia32_shuf_i32x4_256((__v8si)(__m256i)(A), \
-                                          (__v8si)(__m256i)(B), (int)(imm)))
+#define _mm256_shuffle_i32x4(A, B, imm)                                        \
+  ((__m256i)__builtin_ia32_shuf_i32x4_256(                                     \
+      (__v8si)(__m256i)(A), (__v8si)(__m256i)(B), (__int32)(imm)))
 
 #define _mm256_mask_shuffle_i32x4(W, U, A, B, imm) \
   ((__m256i)__builtin_ia32_selectd_256((__mmask8)(U), \
@@ -6331,9 +6280,9 @@ _mm256_maskz_srai_epi64(__mmask8 __U, __m256i __A, unsigned int __imm) {
                                        (__v8si)_mm256_shuffle_i32x4((A), (B), (imm)), \
                                        (__v8si)_mm256_setzero_si256()))
 
-#define _mm256_shuffle_i64x2(A, B, imm) \
-  ((__m256i)__builtin_ia32_shuf_i64x2_256((__v4di)(__m256i)(A), \
-                                          (__v4di)(__m256i)(B), (int)(imm)))
+#define _mm256_shuffle_i64x2(A, B, imm)                                        \
+  ((__m256i)__builtin_ia32_shuf_i64x2_256(                                     \
+      (__v4di)(__m256i)(A), (__v4di)(__m256i)(B), (__int32)(imm)))
 
 #define _mm256_mask_shuffle_i64x2(W, U, A, B, imm) \
   ((__m256i)__builtin_ia32_selectq_256((__mmask8)(U), \
@@ -7492,41 +7441,37 @@ _mm256_mask_cvtepi64_storeu_epi16 (void * __P, __mmask8 __M, __m256i __A)
 
 #define _mm256_extractf32x4_ps(A, imm)                                         \
   ((__m128)__builtin_ia32_extractf32x4_256_mask(                               \
-      (__v8sf)(__m256)(A), (int)(imm), (__v4sf)_mm_setzero_ps(),               \
+      (__v8sf)(__m256)(A), (__int32)(imm), (__v4sf)_mm_setzero_ps(),           \
       (__mmask8) - 1))
 
-#define _mm256_mask_extractf32x4_ps(W, U, A, imm) \
-  ((__m128)__builtin_ia32_extractf32x4_256_mask((__v8sf)(__m256)(A), \
-                                                (int)(imm), \
-                                                (__v4sf)(__m128)(W), \
-                                                (__mmask8)(U)))
+#define _mm256_mask_extractf32x4_ps(W, U, A, imm)                              \
+  ((__m128)__builtin_ia32_extractf32x4_256_mask(                               \
+      (__v8sf)(__m256)(A), (__int32)(imm), (__v4sf)(__m128)(W),                \
+      (__mmask8)(U)))
 
-#define _mm256_maskz_extractf32x4_ps(U, A, imm) \
-  ((__m128)__builtin_ia32_extractf32x4_256_mask((__v8sf)(__m256)(A), \
-                                                (int)(imm), \
-                                                (__v4sf)_mm_setzero_ps(), \
-                                                (__mmask8)(U)))
+#define _mm256_maskz_extractf32x4_ps(U, A, imm)                                \
+  ((__m128)__builtin_ia32_extractf32x4_256_mask(                               \
+      (__v8sf)(__m256)(A), (__int32)(imm), (__v4sf)_mm_setzero_ps(),           \
+      (__mmask8)(U)))
 
 #define _mm256_extracti32x4_epi32(A, imm)                                      \
   ((__m128i)__builtin_ia32_extracti32x4_256_mask(                              \
-      (__v8si)(__m256i)(A), (int)(imm), (__v4si)_mm_setzero_si128(),           \
+      (__v8si)(__m256i)(A), (__int32)(imm), (__v4si)_mm_setzero_si128(),       \
       (__mmask8) - 1))
 
-#define _mm256_mask_extracti32x4_epi32(W, U, A, imm) \
-  ((__m128i)__builtin_ia32_extracti32x4_256_mask((__v8si)(__m256i)(A), \
-                                                 (int)(imm), \
-                                                 (__v4si)(__m128i)(W), \
-                                                 (__mmask8)(U)))
+#define _mm256_mask_extracti32x4_epi32(W, U, A, imm)                           \
+  ((__m128i)__builtin_ia32_extracti32x4_256_mask(                              \
+      (__v8si)(__m256i)(A), (__int32)(imm), (__v4si)(__m128i)(W),              \
+      (__mmask8)(U)))
 
-#define _mm256_maskz_extracti32x4_epi32(U, A, imm) \
-  ((__m128i)__builtin_ia32_extracti32x4_256_mask((__v8si)(__m256i)(A), \
-                                                 (int)(imm), \
-                                                 (__v4si)_mm_setzero_si128(), \
-                                                 (__mmask8)(U)))
+#define _mm256_maskz_extracti32x4_epi32(U, A, imm)                             \
+  ((__m128i)__builtin_ia32_extracti32x4_256_mask(                              \
+      (__v8si)(__m256i)(A), (__int32)(imm), (__v4si)_mm_setzero_si128(),       \
+      (__mmask8)(U)))
 
-#define _mm256_insertf32x4(A, B, imm) \
-  ((__m256)__builtin_ia32_insertf32x4_256((__v8sf)(__m256)(A), \
-                                          (__v4sf)(__m128)(B), (int)(imm)))
+#define _mm256_insertf32x4(A, B, imm)                                          \
+  ((__m256)__builtin_ia32_insertf32x4_256(                                     \
+      (__v8sf)(__m256)(A), (__v4sf)(__m128)(B), (__int32)(imm)))
 
 #define _mm256_mask_insertf32x4(W, U, A, B, imm) \
   ((__m256)__builtin_ia32_selectps_256((__mmask8)(U), \
@@ -7538,9 +7483,9 @@ _mm256_mask_cvtepi64_storeu_epi16 (void * __P, __mmask8 __M, __m256i __A)
                                   (__v8sf)_mm256_insertf32x4((A), (B), (imm)), \
                                   (__v8sf)_mm256_setzero_ps()))
 
-#define _mm256_inserti32x4(A, B, imm) \
-  ((__m256i)__builtin_ia32_inserti32x4_256((__v8si)(__m256i)(A), \
-                                           (__v4si)(__m128i)(B), (int)(imm)))
+#define _mm256_inserti32x4(A, B, imm)                                          \
+  ((__m256i)__builtin_ia32_inserti32x4_256(                                    \
+      (__v8si)(__m256i)(A), (__v4si)(__m128i)(B), (__int32)(imm)))
 
 #define _mm256_mask_inserti32x4(W, U, A, B, imm) \
   ((__m256i)__builtin_ia32_selectd_256((__mmask8)(U), \
@@ -7552,176 +7497,148 @@ _mm256_mask_cvtepi64_storeu_epi16 (void * __P, __mmask8 __M, __m256i __A)
                                   (__v8si)_mm256_inserti32x4((A), (B), (imm)), \
                                   (__v8si)_mm256_setzero_si256()))
 
-#define _mm_getmant_pd(A, B, C) \
-  ((__m128d)__builtin_ia32_getmantpd128_mask((__v2df)(__m128d)(A), \
-                                             (int)(((C)<<2) | (B)), \
-                                             (__v2df)_mm_setzero_pd(), \
-                                             (__mmask8)-1))
+#define _mm_getmant_pd(A, B, C)                                                \
+  ((__m128d)__builtin_ia32_getmantpd128_mask(                                  \
+      (__v2df)(__m128d)(A), (__int32)(((C) << 2) | (B)),                       \
+      (__v2df)_mm_setzero_pd(), (__mmask8) - 1))
 
-#define _mm_mask_getmant_pd(W, U, A, B, C) \
-  ((__m128d)__builtin_ia32_getmantpd128_mask((__v2df)(__m128d)(A), \
-                                             (int)(((C)<<2) | (B)), \
-                                             (__v2df)(__m128d)(W), \
-                                             (__mmask8)(U)))
+#define _mm_mask_getmant_pd(W, U, A, B, C)                                     \
+  ((__m128d)__builtin_ia32_getmantpd128_mask(                                  \
+      (__v2df)(__m128d)(A), (__int32)(((C) << 2) | (B)), (__v2df)(__m128d)(W), \
+      (__mmask8)(U)))
 
-#define _mm_maskz_getmant_pd(U, A, B, C) \
-  ((__m128d)__builtin_ia32_getmantpd128_mask((__v2df)(__m128d)(A), \
-                                             (int)(((C)<<2) | (B)), \
-                                             (__v2df)_mm_setzero_pd(), \
-                                             (__mmask8)(U)))
+#define _mm_maskz_getmant_pd(U, A, B, C)                                       \
+  ((__m128d)__builtin_ia32_getmantpd128_mask(                                  \
+      (__v2df)(__m128d)(A), (__int32)(((C) << 2) | (B)),                       \
+      (__v2df)_mm_setzero_pd(), (__mmask8)(U)))
 
-#define _mm256_getmant_pd(A, B, C) \
-  ((__m256d)__builtin_ia32_getmantpd256_mask((__v4df)(__m256d)(A), \
-                                             (int)(((C)<<2) | (B)), \
-                                             (__v4df)_mm256_setzero_pd(), \
-                                             (__mmask8)-1))
+#define _mm256_getmant_pd(A, B, C)                                             \
+  ((__m256d)__builtin_ia32_getmantpd256_mask(                                  \
+      (__v4df)(__m256d)(A), (__int32)(((C) << 2) | (B)),                       \
+      (__v4df)_mm256_setzero_pd(), (__mmask8) - 1))
 
-#define _mm256_mask_getmant_pd(W, U, A, B, C) \
-  ((__m256d)__builtin_ia32_getmantpd256_mask((__v4df)(__m256d)(A), \
-                                             (int)(((C)<<2) | (B)), \
-                                             (__v4df)(__m256d)(W), \
-                                             (__mmask8)(U)))
+#define _mm256_mask_getmant_pd(W, U, A, B, C)                                  \
+  ((__m256d)__builtin_ia32_getmantpd256_mask(                                  \
+      (__v4df)(__m256d)(A), (__int32)(((C) << 2) | (B)), (__v4df)(__m256d)(W), \
+      (__mmask8)(U)))
 
-#define _mm256_maskz_getmant_pd(U, A, B, C) \
-  ((__m256d)__builtin_ia32_getmantpd256_mask((__v4df)(__m256d)(A), \
-                                             (int)(((C)<<2) | (B)), \
-                                             (__v4df)_mm256_setzero_pd(), \
-                                             (__mmask8)(U)))
+#define _mm256_maskz_getmant_pd(U, A, B, C)                                    \
+  ((__m256d)__builtin_ia32_getmantpd256_mask(                                  \
+      (__v4df)(__m256d)(A), (__int32)(((C) << 2) | (B)),                       \
+      (__v4df)_mm256_setzero_pd(), (__mmask8)(U)))
 
-#define _mm_getmant_ps(A, B, C) \
-  ((__m128)__builtin_ia32_getmantps128_mask((__v4sf)(__m128)(A), \
-                                            (int)(((C)<<2) | (B)), \
-                                            (__v4sf)_mm_setzero_ps(), \
-                                            (__mmask8)-1))
+#define _mm_getmant_ps(A, B, C)                                                \
+  ((__m128)__builtin_ia32_getmantps128_mask(                                   \
+      (__v4sf)(__m128)(A), (__int32)(((C) << 2) | (B)),                        \
+      (__v4sf)_mm_setzero_ps(), (__mmask8) - 1))
 
-#define _mm_mask_getmant_ps(W, U, A, B, C) \
-  ((__m128)__builtin_ia32_getmantps128_mask((__v4sf)(__m128)(A), \
-                                            (int)(((C)<<2) | (B)), \
-                                            (__v4sf)(__m128)(W), \
-                                            (__mmask8)(U)))
+#define _mm_mask_getmant_ps(W, U, A, B, C)                                     \
+  ((__m128)__builtin_ia32_getmantps128_mask(                                   \
+      (__v4sf)(__m128)(A), (__int32)(((C) << 2) | (B)), (__v4sf)(__m128)(W),   \
+      (__mmask8)(U)))
 
-#define _mm_maskz_getmant_ps(U, A, B, C) \
-  ((__m128)__builtin_ia32_getmantps128_mask((__v4sf)(__m128)(A), \
-                                            (int)(((C)<<2) | (B)), \
-                                            (__v4sf)_mm_setzero_ps(), \
-                                            (__mmask8)(U)))
+#define _mm_maskz_getmant_ps(U, A, B, C)                                       \
+  ((__m128)__builtin_ia32_getmantps128_mask(                                   \
+      (__v4sf)(__m128)(A), (__int32)(((C) << 2) | (B)),                        \
+      (__v4sf)_mm_setzero_ps(), (__mmask8)(U)))
 
-#define _mm256_getmant_ps(A, B, C) \
-  ((__m256)__builtin_ia32_getmantps256_mask((__v8sf)(__m256)(A), \
-                                            (int)(((C)<<2) | (B)), \
-                                            (__v8sf)_mm256_setzero_ps(), \
-                                            (__mmask8)-1))
+#define _mm256_getmant_ps(A, B, C)                                             \
+  ((__m256)__builtin_ia32_getmantps256_mask(                                   \
+      (__v8sf)(__m256)(A), (__int32)(((C) << 2) | (B)),                        \
+      (__v8sf)_mm256_setzero_ps(), (__mmask8) - 1))
 
-#define _mm256_mask_getmant_ps(W, U, A, B, C) \
-  ((__m256)__builtin_ia32_getmantps256_mask((__v8sf)(__m256)(A), \
-                                            (int)(((C)<<2) | (B)), \
-                                            (__v8sf)(__m256)(W), \
-                                            (__mmask8)(U)))
+#define _mm256_mask_getmant_ps(W, U, A, B, C)                                  \
+  ((__m256)__builtin_ia32_getmantps256_mask(                                   \
+      (__v8sf)(__m256)(A), (__int32)(((C) << 2) | (B)), (__v8sf)(__m256)(W),   \
+      (__mmask8)(U)))
 
-#define _mm256_maskz_getmant_ps(U, A, B, C) \
-  ((__m256)__builtin_ia32_getmantps256_mask((__v8sf)(__m256)(A), \
-                                            (int)(((C)<<2) | (B)), \
-                                            (__v8sf)_mm256_setzero_ps(), \
-                                            (__mmask8)(U)))
+#define _mm256_maskz_getmant_ps(U, A, B, C)                                    \
+  ((__m256)__builtin_ia32_getmantps256_mask(                                   \
+      (__v8sf)(__m256)(A), (__int32)(((C) << 2) | (B)),                        \
+      (__v8sf)_mm256_setzero_ps(), (__mmask8)(U)))
 
-#define _mm_mmask_i64gather_pd(v1_old, mask, index, addr, scale) \
-  ((__m128d)__builtin_ia32_gather3div2df((__v2df)(__m128d)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v2di)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i64gather_pd(v1_old, mask, index, addr, scale)               \
+  ((__m128d)__builtin_ia32_gather3div2df(                                      \
+      (__v2df)(__m128d)(v1_old), (void const *)(addr),                         \
+      (__v2di)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i64gather_epi64(v1_old, mask, index, addr, scale) \
-  ((__m128i)__builtin_ia32_gather3div2di((__v2di)(__m128i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v2di)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i64gather_epi64(v1_old, mask, index, addr, scale)            \
+  ((__m128i)__builtin_ia32_gather3div2di(                                      \
+      (__v2di)(__m128i)(v1_old), (void const *)(addr),                         \
+      (__v2di)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i64gather_pd(v1_old, mask, index, addr, scale) \
-  ((__m256d)__builtin_ia32_gather3div4df((__v4df)(__m256d)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4di)(__m256i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i64gather_pd(v1_old, mask, index, addr, scale)            \
+  ((__m256d)__builtin_ia32_gather3div4df(                                      \
+      (__v4df)(__m256d)(v1_old), (void const *)(addr),                         \
+      (__v4di)(__m256i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i64gather_epi64(v1_old, mask, index, addr, scale) \
-  ((__m256i)__builtin_ia32_gather3div4di((__v4di)(__m256i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4di)(__m256i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i64gather_epi64(v1_old, mask, index, addr, scale)         \
+  ((__m256i)__builtin_ia32_gather3div4di(                                      \
+      (__v4di)(__m256i)(v1_old), (void const *)(addr),                         \
+      (__v4di)(__m256i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i64gather_ps(v1_old, mask, index, addr, scale) \
-  ((__m128)__builtin_ia32_gather3div4sf((__v4sf)(__m128)(v1_old), \
-                                        (void const *)(addr), \
-                                        (__v2di)(__m128i)(index), \
-                                        (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i64gather_ps(v1_old, mask, index, addr, scale)               \
+  ((__m128)__builtin_ia32_gather3div4sf(                                       \
+      (__v4sf)(__m128)(v1_old), (void const *)(addr),                          \
+      (__v2di)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i64gather_epi32(v1_old, mask, index, addr, scale) \
-  ((__m128i)__builtin_ia32_gather3div4si((__v4si)(__m128i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v2di)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i64gather_epi32(v1_old, mask, index, addr, scale)            \
+  ((__m128i)__builtin_ia32_gather3div4si(                                      \
+      (__v4si)(__m128i)(v1_old), (void const *)(addr),                         \
+      (__v2di)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i64gather_ps(v1_old, mask, index, addr, scale) \
-  ((__m128)__builtin_ia32_gather3div8sf((__v4sf)(__m128)(v1_old), \
-                                        (void const *)(addr), \
-                                        (__v4di)(__m256i)(index), \
-                                        (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i64gather_ps(v1_old, mask, index, addr, scale)            \
+  ((__m128)__builtin_ia32_gather3div8sf(                                       \
+      (__v4sf)(__m128)(v1_old), (void const *)(addr),                          \
+      (__v4di)(__m256i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i64gather_epi32(v1_old, mask, index, addr, scale) \
-  ((__m128i)__builtin_ia32_gather3div8si((__v4si)(__m128i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4di)(__m256i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i64gather_epi32(v1_old, mask, index, addr, scale)         \
+  ((__m128i)__builtin_ia32_gather3div8si(                                      \
+      (__v4si)(__m128i)(v1_old), (void const *)(addr),                         \
+      (__v4di)(__m256i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i32gather_pd(v1_old, mask, index, addr, scale) \
-  ((__m128d)__builtin_ia32_gather3siv2df((__v2df)(__m128d)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4si)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i32gather_pd(v1_old, mask, index, addr, scale)               \
+  ((__m128d)__builtin_ia32_gather3siv2df(                                      \
+      (__v2df)(__m128d)(v1_old), (void const *)(addr),                         \
+      (__v4si)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i32gather_epi64(v1_old, mask, index, addr, scale) \
-  ((__m128i)__builtin_ia32_gather3siv2di((__v2di)(__m128i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4si)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i32gather_epi64(v1_old, mask, index, addr, scale)            \
+  ((__m128i)__builtin_ia32_gather3siv2di(                                      \
+      (__v2di)(__m128i)(v1_old), (void const *)(addr),                         \
+      (__v4si)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i32gather_pd(v1_old, mask, index, addr, scale) \
-  ((__m256d)__builtin_ia32_gather3siv4df((__v4df)(__m256d)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4si)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i32gather_pd(v1_old, mask, index, addr, scale)            \
+  ((__m256d)__builtin_ia32_gather3siv4df(                                      \
+      (__v4df)(__m256d)(v1_old), (void const *)(addr),                         \
+      (__v4si)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i32gather_epi64(v1_old, mask, index, addr, scale) \
-  ((__m256i)__builtin_ia32_gather3siv4di((__v4di)(__m256i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4si)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i32gather_epi64(v1_old, mask, index, addr, scale)         \
+  ((__m256i)__builtin_ia32_gather3siv4di(                                      \
+      (__v4di)(__m256i)(v1_old), (void const *)(addr),                         \
+      (__v4si)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i32gather_ps(v1_old, mask, index, addr, scale) \
-  ((__m128)__builtin_ia32_gather3siv4sf((__v4sf)(__m128)(v1_old), \
-                                        (void const *)(addr), \
-                                        (__v4si)(__m128i)(index), \
-                                        (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i32gather_ps(v1_old, mask, index, addr, scale)               \
+  ((__m128)__builtin_ia32_gather3siv4sf(                                       \
+      (__v4sf)(__m128)(v1_old), (void const *)(addr),                          \
+      (__v4si)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm_mmask_i32gather_epi32(v1_old, mask, index, addr, scale) \
-  ((__m128i)__builtin_ia32_gather3siv4si((__v4si)(__m128i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v4si)(__m128i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm_mmask_i32gather_epi32(v1_old, mask, index, addr, scale)            \
+  ((__m128i)__builtin_ia32_gather3siv4si(                                      \
+      (__v4si)(__m128i)(v1_old), (void const *)(addr),                         \
+      (__v4si)(__m128i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i32gather_ps(v1_old, mask, index, addr, scale) \
-  ((__m256)__builtin_ia32_gather3siv8sf((__v8sf)(__m256)(v1_old), \
-                                        (void const *)(addr), \
-                                        (__v8si)(__m256i)(index), \
-                                        (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i32gather_ps(v1_old, mask, index, addr, scale)            \
+  ((__m256)__builtin_ia32_gather3siv8sf(                                       \
+      (__v8sf)(__m256)(v1_old), (void const *)(addr),                          \
+      (__v8si)(__m256i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_mmask_i32gather_epi32(v1_old, mask, index, addr, scale) \
-  ((__m256i)__builtin_ia32_gather3siv8si((__v8si)(__m256i)(v1_old), \
-                                         (void const *)(addr), \
-                                         (__v8si)(__m256i)(index), \
-                                         (__mmask8)(mask), (int)(scale)))
+#define _mm256_mmask_i32gather_epi32(v1_old, mask, index, addr, scale)         \
+  ((__m256i)__builtin_ia32_gather3siv8si(                                      \
+      (__v8si)(__m256i)(v1_old), (void const *)(addr),                         \
+      (__v8si)(__m256i)(index), (__mmask8)(mask), (__int32)(scale)))
 
-#define _mm256_permutex_pd(X, C) \
-  ((__m256d)__builtin_ia32_permdf256((__v4df)(__m256d)(X), (int)(C)))
+#define _mm256_permutex_pd(X, C)                                               \
+  ((__m256d)__builtin_ia32_permdf256((__v4df)(__m256d)(X), (__int32)(C)))
 
 #define _mm256_mask_permutex_pd(W, U, X, C) \
   ((__m256d)__builtin_ia32_selectpd_256((__mmask8)(U), \
@@ -7733,8 +7650,8 @@ _mm256_mask_cvtepi64_storeu_epi16 (void * __P, __mmask8 __M, __m256i __A)
                                         (__v4df)_mm256_permutex_pd((X), (C)), \
                                         (__v4df)_mm256_setzero_pd()))
 
-#define _mm256_permutex_epi64(X, C) \
-  ((__m256i)__builtin_ia32_permdi256((__v4di)(__m256i)(X), (int)(C)))
+#define _mm256_permutex_epi64(X, C)                                            \
+  ((__m256i)__builtin_ia32_permdi256((__v4di)(__m256i)(X), (__int32)(C)))
 
 #define _mm256_mask_permutex_epi64(W, U, X, C) \
   ((__m256i)__builtin_ia32_selectq_256((__mmask8)(U), \
@@ -7819,9 +7736,9 @@ _mm256_maskz_permutexvar_epi32(__mmask8 __M, __m256i __X, __m256i __Y) {
                                      (__v8si)_mm256_setzero_si256());
 }
 
-#define _mm_alignr_epi32(A, B, imm) \
-  ((__m128i)__builtin_ia32_alignd128((__v4si)(__m128i)(A), \
-                                     (__v4si)(__m128i)(B), (int)(imm)))
+#define _mm_alignr_epi32(A, B, imm)                                            \
+  ((__m128i)__builtin_ia32_alignd128((__v4si)(__m128i)(A),                     \
+                                     (__v4si)(__m128i)(B), (__int32)(imm)))
 
 #define _mm_mask_alignr_epi32(W, U, A, B, imm) \
   ((__m128i)__builtin_ia32_selectd_128((__mmask8)(U), \
@@ -7833,9 +7750,9 @@ _mm256_maskz_permutexvar_epi32(__mmask8 __M, __m256i __X, __m256i __Y) {
                                     (__v4si)_mm_alignr_epi32((A), (B), (imm)), \
                                     (__v4si)_mm_setzero_si128()))
 
-#define _mm256_alignr_epi32(A, B, imm) \
-  ((__m256i)__builtin_ia32_alignd256((__v8si)(__m256i)(A), \
-                                     (__v8si)(__m256i)(B), (int)(imm)))
+#define _mm256_alignr_epi32(A, B, imm)                                         \
+  ((__m256i)__builtin_ia32_alignd256((__v8si)(__m256i)(A),                     \
+                                     (__v8si)(__m256i)(B), (__int32)(imm)))
 
 #define _mm256_mask_alignr_epi32(W, U, A, B, imm) \
   ((__m256i)__builtin_ia32_selectd_256((__mmask8)(U), \
@@ -7847,9 +7764,9 @@ _mm256_maskz_permutexvar_epi32(__mmask8 __M, __m256i __X, __m256i __Y) {
                                  (__v8si)_mm256_alignr_epi32((A), (B), (imm)), \
                                  (__v8si)_mm256_setzero_si256()))
 
-#define _mm_alignr_epi64(A, B, imm) \
-  ((__m128i)__builtin_ia32_alignq128((__v2di)(__m128i)(A), \
-                                     (__v2di)(__m128i)(B), (int)(imm)))
+#define _mm_alignr_epi64(A, B, imm)                                            \
+  ((__m128i)__builtin_ia32_alignq128((__v2di)(__m128i)(A),                     \
+                                     (__v2di)(__m128i)(B), (__int32)(imm)))
 
 #define _mm_mask_alignr_epi64(W, U, A, B, imm) \
   ((__m128i)__builtin_ia32_selectq_128((__mmask8)(U), \
@@ -7861,9 +7778,9 @@ _mm256_maskz_permutexvar_epi32(__mmask8 __M, __m256i __X, __m256i __Y) {
                                     (__v2di)_mm_alignr_epi64((A), (B), (imm)), \
                                     (__v2di)_mm_setzero_si128()))
 
-#define _mm256_alignr_epi64(A, B, imm) \
-  ((__m256i)__builtin_ia32_alignq256((__v4di)(__m256i)(A), \
-                                     (__v4di)(__m256i)(B), (int)(imm)))
+#define _mm256_alignr_epi64(A, B, imm)                                         \
+  ((__m256i)__builtin_ia32_alignq256((__v4di)(__m256i)(A),                     \
+                                     (__v4di)(__m256i)(B), (__int32)(imm)))
 
 #define _mm256_mask_alignr_epi64(W, U, A, B, imm) \
   ((__m256i)__builtin_ia32_selectq_256((__mmask8)(U), \
@@ -8033,28 +7950,26 @@ _mm256_maskz_cvtph_ps (__mmask8 __U, __m128i __A)
                 (__mmask8) __U);
 }
 
-#define _mm_mask_cvt_roundps_ph(W, U, A, I) \
-  ((__m128i)__builtin_ia32_vcvtps2ph_mask((__v4sf)(__m128)(A), (int)(I), \
-                                          (__v8hi)(__m128i)(W), \
-                                          (__mmask8)(U)))
+#define _mm_mask_cvt_roundps_ph(W, U, A, I)                                    \
+  ((__m128i)__builtin_ia32_vcvtps2ph_mask(                                     \
+      (__v4sf)(__m128)(A), (__int32)(I), (__v8hi)(__m128i)(W), (__mmask8)(U)))
 
-#define _mm_maskz_cvt_roundps_ph(U, A, I) \
-  ((__m128i)__builtin_ia32_vcvtps2ph_mask((__v4sf)(__m128)(A), (int)(I), \
-                                          (__v8hi)_mm_setzero_si128(), \
+#define _mm_maskz_cvt_roundps_ph(U, A, I)                                      \
+  ((__m128i)__builtin_ia32_vcvtps2ph_mask((__v4sf)(__m128)(A), (__int32)(I),   \
+                                          (__v8hi)_mm_setzero_si128(),         \
                                           (__mmask8)(U)))
 
 #define _mm_mask_cvtps_ph  _mm_mask_cvt_roundps_ph
 #define _mm_maskz_cvtps_ph _mm_maskz_cvt_roundps_ph
 
-#define _mm256_mask_cvt_roundps_ph(W, U, A, I) \
-  ((__m128i)__builtin_ia32_vcvtps2ph256_mask((__v8sf)(__m256)(A), (int)(I), \
-                                             (__v8hi)(__m128i)(W), \
-                                             (__mmask8)(U)))
+#define _mm256_mask_cvt_roundps_ph(W, U, A, I)                                 \
+  ((__m128i)__builtin_ia32_vcvtps2ph256_mask(                                  \
+      (__v8sf)(__m256)(A), (__int32)(I), (__v8hi)(__m128i)(W), (__mmask8)(U)))
 
-#define _mm256_maskz_cvt_roundps_ph(U, A, I) \
-  ((__m128i)__builtin_ia32_vcvtps2ph256_mask((__v8sf)(__m256)(A), (int)(I), \
-                                             (__v8hi)_mm_setzero_si128(), \
-                                             (__mmask8)(U)))
+#define _mm256_maskz_cvt_roundps_ph(U, A, I)                                   \
+  ((__m128i)__builtin_ia32_vcvtps2ph256_mask(                                  \
+      (__v8sf)(__m256)(A), (__int32)(I), (__v8hi)_mm_setzero_si128(),          \
+      (__mmask8)(U)))
 
 #define _mm256_mask_cvtps_ph  _mm256_mask_cvt_roundps_ph
 #define _mm256_maskz_cvtps_ph _mm256_maskz_cvt_roundps_ph

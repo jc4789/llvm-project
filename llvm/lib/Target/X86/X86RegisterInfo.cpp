@@ -260,6 +260,14 @@ X86RegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
   if (MF->getFunction().hasFnAttribute("no_caller_saved_registers"))
     CC = CallingConv::X86_INTR;
 
+  // Nocturne の §0 の関数が保つのは、§0 の表のレジスターだけである。保つ組を
+  // 変える属性も、ほかの呼び方として断る。
+  Subtarget.checkNocturneCallingConv(
+      F.hasFnAttribute("no_callee_saved_registers") ? CallingConv::PreserveNone
+                                                    : CC);
+  if (Subtarget.isCallingConvNocturne(CC))
+    return CSR_64_Nocturne_SaveList;
+
   // If atribute specified, override the CSRs normally specified by the
   // calling convention and use the empty set instead.
   if (MF->getFunction().hasFnAttribute("no_callee_saved_registers"))
@@ -377,8 +385,6 @@ X86RegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
     }
     if (CallsEHReturn)
       return CSR_64EHRet_SaveList;
-    if (Subtarget.isCallingConvNocturne(CC))
-      return CSR_64_Nocturne_SaveList;
     return CSR_64_SaveList;
   }
 
@@ -407,6 +413,10 @@ X86RegisterInfo::getCallPreservedMask(const MachineFunction &MF,
   bool HasAVX = Subtarget.hasAVX();
   bool HasAVX512 = Subtarget.hasAVX512();
   bool HasEGPR = Subtarget.hasEGPR();
+
+  Subtarget.checkNocturneCallingConv(CC);
+  if (Subtarget.isCallingConvNocturne(CC))
+    return CSR_64_Nocturne_RegMask;
 
   switch (CC) {
   case CallingConv::GHC:
@@ -518,8 +528,6 @@ X86RegisterInfo::getCallPreservedMask(const MachineFunction &MF,
 
     if (IsWin64 || IsUEFI64)
       return HasEGPR ? CSR_Win64_APX_RegMask : CSR_Win64_RegMask;
-    if (Subtarget.isCallingConvNocturne(CC))
-      return CSR_64_Nocturne_RegMask;
     return CSR_64_RegMask;
   }
 

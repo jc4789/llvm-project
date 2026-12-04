@@ -51,6 +51,7 @@ add_llvm_component_library(LLVMCore
   MDBuilder.cpp
   MemoryModelRelaxationAnnotations.cpp
   Mangler.cpp
+  NOSAttributes.cpp
   Metadata.cpp
   Module.cpp
   ModuleSummaryIndex.cpp

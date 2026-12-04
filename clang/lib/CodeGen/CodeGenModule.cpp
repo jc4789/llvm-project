@@ -57,12 +57,12 @@
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/Analysis/TargetLibraryInfo.h"
 #include "llvm/BinaryFormat/ELF.h"
-#include "llvm/BinaryFormat/nos.h"
 #include "llvm/IR/AttributeMask.h"
 #include "llvm/IR/CallingConv.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/IR/Module.h"
 #include "llvm/IR/ProfileSummary.h"
 #include "llvm/ProfileData/InstrProfReader.h"
@@ -620,6 +620,11 @@ CodeGenModule::CodeGenModule(ASTContext &C,
                                                  Context.getTargetInfo());
     ModuleNameHash = llvm::getUniqueInternalLinkagePostfix(Path);
   }
+
+  // -fsanitize=kcfi の印は、組む間の判定（hasForwardCFI）に要るので先に置く。
+  // Nocturne のターゲットは、印なしで常に前向きの CFI を持つ。
+  if (LangOpts.Sanitize.has(SanitizerKind::KCFI))
+    getModule().addModuleFlag(llvm::Module::Override, "kcfi", 1);
 
   // Record mregparm value now so it is visible through all of codegen.
   if (Context.getTargetInfo().getTriple().getArch() == llvm::Triple::x86)
@@ -1200,8 +1205,10 @@ void CodeGenModule::Release() {
     CodeGenFunction(*this).EmitCfiCheckFail();
     CodeGenFunction(*this).EmitCfiCheckStub();
   }
-  if (LangOpts.Sanitize.has(SanitizerKind::KCFI))
+  if (hasForwardCFI())
     finalizeKCFITypes();
+  // 道の関数は基の関数の写しで、基の型の識別子を受け継ぐ（KCFI の後に組む）。
+  emitNocturneModule();
   emitAtAvailableLinkGuard();
   if (Context.getTargetInfo().getTriple().isWasm())
     EmitMainVoidAlias();
@@ -1453,23 +1460,6 @@ void CodeGenModule::Release() {
             TheModule.getContext(),
             llvm::MDString::get(TheModule.getContext(),
                                 CodeGenOpts.UniqueSourceFileIdentifier)));
-  }
-
-  if (LangOpts.Sanitize.has(SanitizerKind::KCFI)) {
-    getModule().addModuleFlag(llvm::Module::Override, "kcfi", 1);
-    // KCFI assumes patchable-function-prefix is the same for all indirectly
-    // called functions. Store the expected offset for code generation.
-    if (CodeGenOpts.PatchableFunctionEntryOffset)
-      getModule().addModuleFlag(llvm::Module::Override, "kcfi-offset",
-                                CodeGenOpts.PatchableFunctionEntryOffset);
-    if (CodeGenOpts.SanitizeKcfiArity)
-      getModule().addModuleFlag(llvm::Module::Override, "kcfi-arity", 1);
-    // Store the hash algorithm choice for use in LLVM passes
-    getModule().addModuleFlag(
-        llvm::Module::Override, "kcfi-hash",
-        llvm::MDString::get(
-            getLLVMContext(),
-            llvm::stringifyKCFIHashAlgorithm(CodeGenOpts.SanitizeKcfiHash)));
   }
 
   if (CodeGenOpts.CFProtectionReturn &&
@@ -2310,6 +2300,10 @@ void CodeGenModule::setDLLImportDLLExport(llvm::GlobalValue *GV,
 
 void CodeGenModule::setDLLImportDLLExport(llvm::GlobalValue *GV,
                                           const NamedDecl *D) const {
+  if (getTriple().isOSNocturne()) {
+    setNocturneMarks(GV, D);
+    return;
+  }
   if (D && D->isExternallyVisible()) {
     if (D->hasAttr<DLLImportAttr>())
       GV->setDLLStorageClass(llvm::GlobalVariable::DLLImportStorageClass);
@@ -2687,7 +2681,8 @@ void CodeGenModule::EmitCtorList(CtorList &Fns, const char *GlobalName) {
   for (const auto &I : Fns) {
     auto Ctor = Ctors.beginStruct(CtorStructTy);
     Ctor.addInt(Int32Ty, I.Priority);
-    Ctor.add(I.Initializer);
+    Ctor.add(hasForwardCFI() ? getNullaryTableEntry(I.Initializer)
+                             : I.Initializer);
     if (I.AssociatedData)
       Ctor.add(I.AssociatedData);
     else
@@ -2774,29 +2769,100 @@ static QualType GeneralizeFunctionType(ASTContext &Ctx, QualType Ty,
   llvm_unreachable("Encountered unknown FunctionType");
 }
 
-llvm::ConstantInt *CodeGenModule::CreateKCFITypeId(QualType T, StringRef Salt) {
-  T = GeneralizeFunctionType(
-      getContext(), T, getCodeGenOpts().SanitizeCfiICallGeneralizePointers);
-  if (auto *FnType = T->getAs<FunctionProtoType>())
-    T = getContext().getFunctionType(
-        FnType->getReturnType(), FnType->getParamTypes(),
-        FnType->getExtProtoInfo().withExceptionSpec(EST_None));
+bool CodeGenModule::hasForwardCFI() const {
+  return llvm::hasForwardCFI(TheModule);
+}
 
-  std::string OutName;
-  llvm::raw_string_ostream Out(OutName);
-  getCXXABI().getMangleContext().mangleCanonicalTypeName(
-      T, Out, getCodeGenOpts().SanitizeCfiICallNormalizeIntegers);
+llvm::ConstantInt *
+CodeGenModule::createForwardCFITypeId(QualType FnType,
+                                      ArrayRef<CanQualType> Leading,
+                                      const FunctionDecl *Context) {
+  const auto *FT = FnType->castAs<FunctionType>();
+  // UEFI のファームウェアの呼び方の関数は識別子を持たず、その呼び出しは照らさない。
+  if (FT->getCallConv() == CC_Win64)
+    return nullptr;
 
-  if (!Salt.empty())
-    Out << "." << Salt;
+  std::string TypeString;
+  llvm::raw_string_ostream Out(TypeString);
+  if (getTriple().isOSNocturne()) {
+    // docs/nocturne-native-abi.md の §0：引数は調整した後の型で、上の段の修飾と
+    // noexcept を入れない。
+    ASTContext &Ctx = getContext();
+    SmallVector<QualType, 8> Params(Leading.begin(), Leading.end());
+    FunctionProtoType::ExtProtoInfo EPI;
+    if (const auto *FPT = dyn_cast<FunctionProtoType>(FT)) {
+      for (QualType Param : FPT->param_types())
+        Params.push_back(Ctx.getCanonicalParamType(Param));
+      EPI.Variadic = FPT->isVariadic();
+      EPI.TypeQuals = FPT->getMethodQuals();
+      EPI.RefQualifier = FPT->getRefQualifier();
+    }
+    QualType Result =
+        Ctx.getCanonicalType(FT->getReturnType()).getUnqualifiedType();
+    const auto *Adjusted =
+        Ctx.getFunctionType(Result, Params, EPI)->castAs<FunctionProtoType>();
+    bool Wide = getTargetCodeGenInfo().getABIInfo().usesNocturneWideVectorForm(
+        Adjusted, Context);
+    cast<NocturneMangleContext>(getCXXABI().getMangleContext())
+        .mangleCFIFunctionType(Adjusted, Wide, Out);
+  } else {
+    assert(Leading.empty() && "hidden parameters are only encoded on Nocturne");
+    QualType T = GeneralizeFunctionType(
+        getContext(), FnType,
+        getCodeGenOpts().SanitizeCfiICallGeneralizePointers);
+    if (const auto *FPT = T->getAs<FunctionProtoType>())
+      T = getContext().getFunctionType(
+          FPT->getReturnType(), FPT->getParamTypes(),
+          FPT->getExtProtoInfo().withExceptionSpec(EST_None));
+    getCXXABI().getMangleContext().mangleCanonicalTypeName(
+        T, Out, getCodeGenOpts().SanitizeCfiICallNormalizeIntegers);
+    if (const auto *FPT = FnType->getAs<FunctionProtoType>())
+      if (const auto &Info = FPT->getExtraAttributeInfo();
+          Info && !Info.CFISalt.empty())
+        Out << "." << Info.CFISalt;
+    if (getCodeGenOpts().SanitizeCfiICallNormalizeIntegers)
+      Out << ".normalized";
+    if (getCodeGenOpts().SanitizeCfiICallGeneralizePointers)
+      Out << ".generalized";
+  }
 
-  if (getCodeGenOpts().SanitizeCfiICallNormalizeIntegers)
-    Out << ".normalized";
-  if (getCodeGenOpts().SanitizeCfiICallGeneralizePointers)
-    Out << ".generalized";
+  return llvm::ConstantInt::get(Int64Ty, llvm::getKCFITypeID(TypeString));
+}
 
-  return llvm::ConstantInt::get(
-      Int32Ty, llvm::getKCFITypeID(OutName, getCodeGenOpts().SanitizeKcfiHash));
+llvm::ConstantInt *
+CodeGenModule::CreateKCFITypeId(QualType FnType, const CXXRecordDecl *ThisClass,
+                                const FunctionDecl *Context) {
+  SmallVector<CanQualType, 1> Leading;
+  if (ThisClass && getTriple().isOSNocturne()) {
+    ASTContext &Ctx = getContext();
+    Leading.push_back(Ctx.getCanonicalParamType(
+        Ctx.getPointerType(Ctx.getCanonicalTagType(ThisClass))));
+  }
+  return createForwardCFITypeId(FnType, Leading, Context);
+}
+
+llvm::ConstantInt *CodeGenModule::CreateKCFITypeId(GlobalDecl GD,
+                                                   const FunctionDecl *Context) {
+  const auto *FD = cast<FunctionDecl>(GD.getDecl());
+  const auto *MD = dyn_cast<CXXMethodDecl>(FD);
+  if (!getTriple().isOSNocturne() || !MD ||
+      !MD->isImplicitObjectMemberFunction())
+    return createForwardCFITypeId(FD->getType(), {}, Context);
+
+  // 構築子と、仮想でない解体子は、番地を取られない。
+  if (isa<CXXConstructorDecl>(MD) ||
+      (isa<CXXDestructorDecl>(MD) && !MD->isVirtual()))
+    return nullptr;
+
+  GlobalDecl Slot =
+      MD->isVirtual() ? getNocturneVTableContext().findOriginalMethod(GD) : GD;
+  const auto *SlotMD = cast<CXXMethodDecl>(Slot.getDecl());
+  ASTContext &Ctx = getContext();
+  SmallVector<CanQualType, 2> Leading = {Ctx.getCanonicalParamType(
+      Ctx.getPointerType(Ctx.getCanonicalTagType(SlotMD->getParent())))};
+  if (isa<CXXDestructorDecl>(SlotMD))
+    getCXXABI().buildStructorSignature(Slot, Leading);
+  return createForwardCFITypeId(SlotMD->getType(), Leading, Context);
 }
 
 void CodeGenModule::SetLLVMFunctionAttributes(GlobalDecl GD,
@@ -2816,33 +2882,7 @@ void CodeGenModule::SetLLVMFunctionAttributes(GlobalDecl GD,
   }
   F->setAttributes(PAL);
   F->setCallingConv(static_cast<llvm::CallingConv::ID>(CallingConv));
-
-  // Attach .NOS calling-shape seal ("nos-shape", docs/nos.md §3.5) directly
-  // from the ABI-classified CGFunctionInfo.
-  // In C23 (-std=c23), `void f()` means `void f(void)` and already has a
-  // FunctionProtoType. Only pre-C23 K&R unprototyped C declarations
-  // (FunctionNoProtoType without a body) lack parameter types; skip shape
-  // emission on those declarations so they stay shapeless (`shape_bytes == 0`)
-  // until defined (at which point EmitGlobalFunctionDefinition attaches the
-  // concrete shape).
-  if (getTriple().isOSNocturne() &&
-      F->getIntrinsicID() == llvm::Intrinsic::not_intrinsic) {
-    bool HasUnknownProto = false;
-    SourceLocation Loc;
-    if (const Decl *D = GD.getDecl()) {
-      Loc = D->getLocation();
-      if (const auto *FD = dyn_cast<FunctionDecl>(D))
-        HasUnknownProto = FD->getType()->isFunctionNoProtoType() &&
-                          !FD->doesThisDeclarationHaveABody();
-    }
-    if (!HasUnknownProto) {
-      if (std::string Shape =
-              getTargetCodeGenInfo().getABIInfo().computeNocturneCallingShape(
-                  Info, Loc);
-          !Shape.empty())
-        F->addFnAttr("nos-shape", Shape);
-    }
-  }
+  setNocturneShape(F, Info, GD.getDecl());
 }
 
 static void removeImageAccessQualifier(std::string& TyName) {
@@ -3082,11 +3122,6 @@ CodeGenModule::getMostBaseClasses(const CXXRecordDecl *RD) {
   CollectMostBases(RD);
   return MostBases.takeVector();
 }
-
-// .NOS data calling-shape seal (docs/nos.md §3.5): single LE uint64_t word
-// [ NOS_SHAPE_DATA ] (2ull), without size or alignment.
-static_assert(NOS_SHAPE_DATA == 2ull, "NOS_SHAPE_DATA encoding mismatch");
-static constexpr StringLiteral NocturneDataShapeHex = "0200000000000000";
 
 void CodeGenModule::SetLLVMFunctionAttributesForDefinition(const Decl *D,
                                                            llvm::Function *F) {
@@ -3352,8 +3387,9 @@ bool CodeGenModule::GetCPUAndFeaturesAttributes(GlobalDecl GD,
   assert((!TD || !TV) && "both target_version and target specified");
   const auto *SD = FD ? FD->getAttr<CPUSpecificAttr>() : nullptr;
   const auto *TC = FD ? FD->getAttr<TargetClonesAttr>() : nullptr;
+  const auto *NA = FD ? FD->getAttr<NocturneAssumesAttr>() : nullptr;
   bool AddedAttr = false;
-  if (TD || TV || SD || TC) {
+  if (TD || TV || SD || TC || NA) {
     llvm::StringMap<bool> FeatureMap;
     getContext().getFunctionFeatureMap(FeatureMap, GD);
 
@@ -3585,59 +3621,64 @@ void CodeGenModule::createCalleeTypeMetadataForIcall(const QualType &QT,
   CB->setMetadata(llvm::LLVMContext::MD_callee_type, MDN);
 }
 
-void CodeGenModule::setKCFIType(const FunctionDecl *FD, llvm::Function *F) {
-  llvm::LLVMContext &Ctx = F->getContext();
-  llvm::MDBuilder MDB(Ctx);
-  llvm::StringRef Salt;
-
-  if (const auto *FP = FD->getType()->getAs<FunctionProtoType>())
-    if (const auto &Info = FP->getExtraAttributeInfo())
-      Salt = Info.CFISalt;
-
-  F->setMetadata(llvm::LLVMContext::MD_kcfi_type,
-                 llvm::MDNode::get(Ctx, MDB.createConstant(CreateKCFITypeId(
-                                            FD->getType(), Salt))));
+void CodeGenModule::setKCFIType(GlobalDecl GD, llvm::Function *F) {
+  setKCFIType(F, CreateKCFITypeId(GD, dyn_cast<FunctionDecl>(GD.getDecl())));
 }
 
-static bool allowKCFIIdentifier(StringRef Name) {
-  // KCFI type identifier constants are only necessary for external assembly
-  // functions, which means it's safe to skip unusual names. Subset of
-  // MCAsmInfo::isAcceptableChar() and MCAsmInfoXCOFF::isAcceptableChar().
-  return llvm::all_of(Name, [](const char &C) {
-    return llvm::isAlnum(C) || C == '_' || C == '.';
-  });
+void CodeGenModule::setKCFIType(llvm::Function *F, llvm::ConstantInt *Id) {
+  if (!Id)
+    return;
+  llvm::LLVMContext &Ctx = F->getContext();
+  F->setMetadata(llvm::LLVMContext::MD_kcfi_type,
+                 llvm::MDNode::get(Ctx, llvm::MDBuilder(Ctx).createConstant(Id)));
+}
+
+llvm::Constant *CodeGenModule::getNullaryTableEntry(llvm::Constant *Entry) {
+  auto *F = dyn_cast<llvm::Function>(Entry->stripPointerCasts());
+  if (!F)
+    return Entry;
+  llvm::ConstantInt *Id = llvm::ConstantInt::get(
+      Int64Ty, llvm::getKCFITypeID(llvm::KCFINullaryFunctionType));
+  const llvm::MDNode *MD = F->getMetadata(llvm::LLVMContext::MD_kcfi_type);
+  if (!MD) {
+    setKCFIType(F, Id);
+    return Entry;
+  }
+  if (llvm::mdconst::extract<llvm::ConstantInt>(MD->getOperand(0)) == Id)
+    return Entry;
+
+  // 結果を返す関数（int f(void) の constructor）は、表の型の識別子を持つ包みを
+  // 通して呼ぶ。
+  if (!F->arg_empty()) {
+    getDiags().Report(getDiags().getCustomDiagID(
+        DiagnosticsEngine::Error,
+        "function '%0' in a constructor or destructor table takes arguments"))
+        << F->getName();
+    return Entry;
+  }
+  std::string Name = ("__nocturne_table$" + F->getName()).str();
+  if (llvm::Function *Existing = getModule().getFunction(Name))
+    return Existing;
+  llvm::Function *Wrapper = llvm::Function::Create(
+      llvm::FunctionType::get(VoidTy, /*isVarArg=*/false),
+      llvm::GlobalValue::InternalLinkage, Name, &getModule());
+  Wrapper->setDSOLocal(true);
+  Wrapper->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
+  SetLLVMFunctionAttributesForDefinition(nullptr, Wrapper);
+  CGBuilderTy Builder(*this, llvm::BasicBlock::Create(getLLVMContext(),
+                                                      "entry", Wrapper));
+  llvm::CallInst *Call = Builder.CreateCall(F->getFunctionType(), F);
+  Call->setCallingConv(F->getCallingConv());
+  Builder.CreateRetVoid();
+  setKCFIType(Wrapper, Id);
+  return Wrapper;
 }
 
 void CodeGenModule::finalizeKCFITypes() {
-  llvm::Module &M = getModule();
-  for (auto &F : M.functions()) {
-    // Remove KCFI type metadata from non-address-taken local functions.
-    bool AddressTaken = F.hasAddressTaken();
-    if (!AddressTaken && F.hasLocalLinkage())
+  // 番地を取られない局所の関数は、間接に呼ばれない。
+  for (llvm::Function &F : getModule().functions())
+    if (F.hasLocalLinkage() && !F.hasAddressTaken())
       F.eraseMetadata(llvm::LLVMContext::MD_kcfi_type);
-
-    // Generate a constant with the expected KCFI type identifier for all
-    // address-taken function declarations to support annotating indirectly
-    // called assembly functions.
-    if (!AddressTaken || !F.isDeclaration())
-      continue;
-
-    const llvm::ConstantInt *Type;
-    if (const llvm::MDNode *MD = F.getMetadata(llvm::LLVMContext::MD_kcfi_type))
-      Type = llvm::mdconst::extract<llvm::ConstantInt>(MD->getOperand(0));
-    else
-      continue;
-
-    StringRef Name = F.getName();
-    if (!allowKCFIIdentifier(Name))
-      continue;
-
-    std::string Asm = (".weak __kcfi_typeid_" + Name + "\n.set __kcfi_typeid_" +
-                       Name + ", " + Twine(Type->getZExtValue()) + " /* " +
-                       Twine(Type->getSExtValue()) + " */\n")
-                          .str();
-    M.appendModuleInlineAsm(Asm);
-  }
 }
 
 void CodeGenModule::SetFunctionAttributes(GlobalDecl GD, llvm::Function *F,
@@ -3724,8 +3765,8 @@ void CodeGenModule::SetFunctionAttributes(GlobalDecl GD, llvm::Function *F,
   if (CodeGenOpts.CallGraphSection)
     createIndirectFunctionTypeMD(FD, F);
 
-  if (LangOpts.Sanitize.has(SanitizerKind::KCFI))
-    setKCFIType(FD, F);
+  if (hasForwardCFI() && !IsThunk)
+    setKCFIType(GD, F);
 
   if (getLangOpts().OpenMP && FD->hasAttr<OMPDeclareSimdDeclAttr>())
     getOpenMPRuntime().emitDeclareSimdFunction(FD, F);
@@ -5954,15 +5995,8 @@ CodeGenModule::GetOrCreateLLVMGlobal(StringRef MangledName, llvm::Type *Ty,
     if (LangOpts.OpenMP && !LangOpts.OpenMPSimd && D)
       getOpenMPRuntime().registerTargetGlobalVariable(D, Entry);
 
-    if (Entry->getValueType() == Ty && Entry->getAddressSpace() == TargetAS) {
-      if (D && getTriple().isOSNocturne()) {
-        if (auto *ExistingGV = dyn_cast<llvm::GlobalVariable>(Entry)) {
-          if (!ExistingGV->hasAttribute("nos-shape"))
-            ExistingGV->addAttribute("nos-shape", NocturneDataShapeHex);
-        }
-      }
+    if (Entry->getValueType() == Ty && Entry->getAddressSpace() == TargetAS)
       return Entry;
-    }
 
     // If there are two attempts to define the same mangled name, issue an
     // error.
@@ -6045,11 +6079,6 @@ CodeGenModule::GetOrCreateLLVMGlobal(StringRef MangledName, llvm::Type *Ty,
     }
 
     setGVProperties(GV, D);
-
-    // Attach .NOS calling-shape seal on global variable declarations and
-    // definitions (docs/nos.md §3.5): always 1 word [ NOS_SHAPE_DATA ].
-    if (getTriple().isOSNocturne())
-      GV->addAttribute("nos-shape", NocturneDataShapeHex);
 
     // If required by the ABI, treat declarations of static data members with
     // inline initializers as definitions.
@@ -7104,21 +7133,11 @@ void CodeGenModule::EmitGlobalFunctionDefinition(GlobalDecl GD,
 
   SetLLVMFunctionAttributesForDefinition(D, Fn);
 
-  // If the function was first created from a pre-C23 K&R unprototyped
-  // declaration (FunctionNoProtoType without a body) or a raw runtime
-  // declaration without "nos-shape", attach the concrete seal now from the
-  // definition's FI (including pre-C23 `int f() {}`, whose definition takes
-  // zero parameters per C17 6.7.6.3p14). Skip if GetAddrOfFunction already
-  // reported a diagnostic while creating Fn to avoid duplicate errors.
-  if (getTriple().isOSNocturne() &&
-      Fn->getIntrinsicID() == llvm::Intrinsic::not_intrinsic &&
-      !Fn->hasFnAttribute("nos-shape") && !HadErrorInGetAddr) {
-    if (std::string Shape =
-            getTargetCodeGenInfo().getABIInfo().computeNocturneCallingShape(
-                FI, D->getLocation());
-        !Shape.empty())
-      Fn->addFnAttr("nos-shape", Shape);
-  }
+  // 引数の型の無い宣言か、言語の前の段の型を持たない宣言から作った関数は、
+  // 定義の型で形の印を付け直す。
+  if (getTriple().isOSNocturne() && !HadErrorInGetAddr &&
+      llvm::nos::getAttribute(*Fn, llvm::nos::ShapeAttr).value_or("").empty())
+    setNocturneShape(Fn, FI, D);
 
   // EGPR (R16-R31) requires V3 unwind info on Windows x64 because V1/V2 cannot
   // encode extended register numbers. Check per-function so that `target`

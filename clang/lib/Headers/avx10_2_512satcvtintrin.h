@@ -82,18 +82,18 @@
       _MM_FROUND_CUR_DIRECTION))
 
 #define _mm512_ipcvts_roundph_epi8(A, R)                                       \
-  ((__m512i)__builtin_ia32_vcvtph2ibs512_mask((__v32hf)(__m512h)(A),           \
-                                              (__v32hu)_mm512_setzero_si512(), \
-                                              (__mmask32) - 1, (const int)R))
+  ((__m512i)__builtin_ia32_vcvtph2ibs512_mask(                                 \
+      (__v32hf)(__m512h)(A), (__v32hu)_mm512_setzero_si512(), (__mmask32) - 1, \
+      (const __int32)R))
 
 #define _mm512_mask_ipcvts_roundph_epi8(W, U, A, R)                            \
   ((__m512i)__builtin_ia32_vcvtph2ibs512_mask(                                 \
-      (__v32hf)(__m512h)(A), (__v32hu)(W), (__mmask32)(U), (const int)R))
+      (__v32hf)(__m512h)(A), (__v32hu)(W), (__mmask32)(U), (const __int32)R))
 
 #define _mm512_maskz_ipcvts_roundph_epi8(U, A, R)                              \
-  ((__m512i)__builtin_ia32_vcvtph2ibs512_mask((__v32hf)(__m512h)(A),           \
-                                              (__v32hu)_mm512_setzero_si512(), \
-                                              (__mmask32)(U), (const int)R))
+  ((__m512i)__builtin_ia32_vcvtph2ibs512_mask(                                 \
+      (__v32hf)(__m512h)(A), (__v32hu)_mm512_setzero_si512(), (__mmask32)(U),  \
+      (const __int32)R))
 
 #define _mm512_ipcvts_ph_epu8(A)                                               \
   ((__m512i)__builtin_ia32_vcvtph2iubs512_mask(                                \
@@ -113,16 +113,16 @@
 #define _mm512_ipcvts_roundph_epu8(A, R)                                       \
   ((__m512i)__builtin_ia32_vcvtph2iubs512_mask(                                \
       (__v32hf)(__m512h)(A), (__v32hu)_mm512_setzero_si512(), (__mmask32) - 1, \
-      (const int)R))
+      (const __int32)R))
 
 #define _mm512_mask_ipcvts_roundph_epu8(W, U, A, R)                            \
   ((__m512i)__builtin_ia32_vcvtph2iubs512_mask(                                \
-      (__v32hf)(__m512h)(A), (__v32hu)(W), (__mmask32)(U), (const int)R))
+      (__v32hf)(__m512h)(A), (__v32hu)(W), (__mmask32)(U), (const __int32)R))
 
 #define _mm512_maskz_ipcvts_roundph_epu8(U, A, R)                              \
   ((__m512i)__builtin_ia32_vcvtph2iubs512_mask(                                \
       (__v32hf)(__m512h)(A), (__v32hu)_mm512_setzero_si512(), (__mmask32)(U),  \
-      (const int)R))
+      (const __int32)R))
 
 #define _mm512_ipcvts_ps_epi8(A)                                               \
   ((__m512i)__builtin_ia32_vcvtps2ibs512_mask(                                 \
@@ -140,18 +140,18 @@
       _MM_FROUND_CUR_DIRECTION))
 
 #define _mm512_ipcvts_roundps_epi8(A, R)                                       \
-  ((__m512i)__builtin_ia32_vcvtps2ibs512_mask((__v16sf)(__m512)(A),            \
-                                              (__v16su)_mm512_setzero_si512(), \
-                                              (__mmask16) - 1, (const int)R))
+  ((__m512i)__builtin_ia32_vcvtps2ibs512_mask(                                 \
+      (__v16sf)(__m512)(A), (__v16su)_mm512_setzero_si512(), (__mmask16) - 1,  \
+      (const __int32)R))
 
 #define _mm512_mask_ipcvts_roundps_epi8(W, U, A, R)                            \
   ((__m512i)__builtin_ia32_vcvtps2ibs512_mask(                                 \
-      (__v16sf)(__m512)(A), (__v16su)(W), (__mmask16)(U), (const int)R))
+      (__v16sf)(__m512)(A), (__v16su)(W), (__mmask16)(U), (const __int32)R))
 
 #define _mm512_maskz_ipcvts_roundps_epi8(U, A, R)                              \
-  ((__m512i)__builtin_ia32_vcvtps2ibs512_mask((__v16sf)(__m512)(A),            \
-                                              (__v16su)_mm512_setzero_si512(), \
-                                              (__mmask16)(U), (const int)R))
+  ((__m512i)__builtin_ia32_vcvtps2ibs512_mask(                                 \
+      (__v16sf)(__m512)(A), (__v16su)_mm512_setzero_si512(), (__mmask16)(U),   \
+      (const __int32)R))
 
 #define _mm512_ipcvts_ps_epu8(A)                                               \
   ((__m512i)__builtin_ia32_vcvtps2iubs512_mask(                                \
@@ -171,16 +171,16 @@
 #define _mm512_ipcvts_roundps_epu8(A, R)                                       \
   ((__m512i)__builtin_ia32_vcvtps2iubs512_mask(                                \
       (__v16sf)(__m512)(A), (__v16su)_mm512_setzero_si512(), (__mmask16) - 1,  \
-      (const int)R))
+      (const __int32)R))
 
 #define _mm512_mask_ipcvts_roundps_epu8(W, U, A, R)                            \
   ((__m512i)__builtin_ia32_vcvtps2iubs512_mask(                                \
-      (__v16sf)(__m512)(A), (__v16su)(W), (__mmask16)(U), (const int)R))
+      (__v16sf)(__m512)(A), (__v16su)(W), (__mmask16)(U), (const __int32)R))
 
 #define _mm512_maskz_ipcvts_roundps_epu8(U, A, R)                              \
   ((__m512i)__builtin_ia32_vcvtps2iubs512_mask(                                \
       (__v16sf)(__m512)(A), (__v16su)_mm512_setzero_si512(), (__mmask16)(U),   \
-      (const int)R))
+      (const __int32)R))
 
 #define _mm512_ipcvtts_ph_epi8(A)                                              \
   ((__m512i)__builtin_ia32_vcvttph2ibs512_mask(                                \

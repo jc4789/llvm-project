@@ -124,10 +124,11 @@ private:
 
   void LowerFENTRY_CALL(const MachineInstr &MI, X86MCInstLower &MCIL);
 
-  // KCFI specific lowering for X86.
-  uint32_t MaskKCFIType(uint32_t Value);
-  void EmitKCFITypePadding(const MachineFunction &MF, bool HasType = true);
+  // 前向きの CFI（docs/nocturne-native-abi.md の §0）。照合が違った時に止める
+  // ud2 の番地。関数の本体の後ろに、照合の順に並べる。
+  SmallVector<MCSymbol *, 8> CFITraps;
   void LowerKCFI_CHECK(const MachineInstr &MI);
+  void emitCFITraps();
 
   // Address sanitizer specific lowering for X86.
   void LowerASAN_CHECK_MEMACCESS(const MachineInstr &MI);

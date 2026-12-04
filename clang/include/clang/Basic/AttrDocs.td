@@ -10489,20 +10489,65 @@ The attribute is also supported with blocks and in Objective-C.
 def NocturneExportDocs : Documentation {
   let Category = DocCatFunction;
   let Content = [{
-The ``[[nocturne::export]]`` attribute marks a function, variable, or C++ class
-for export in the `.NOS` image export table on Nocturne OS targets.
+``[[nocturne::export]]`` は、関数、変数、C++ のクラスを、イメージのエクスポート
+にする（Nocturne の docs/nos.md の 5.3）。クラスに付けると、その vtable、型の
+記録、インラインでないメンバー関数、静的なデータのメンバーをエクスポートする。
+定義の無い宣言に ``[[nocturne::import("転送の先")]]`` と共に付けると、転送になる。
+宣言の指定子の途中（``extern``、``friend``、明示のインスタンス化）には、
+``__attribute__((__nocturne_export__))`` と書く。
   }];
 }
 
 def NocturneImportDocs : Documentation {
   let Category = DocCatFunction;
   let Content = [{
-The ``[[nocturne::import("library")]]`` attribute marks a function, variable, or
-C++ class declaration as imported from the named Nocturne OS library (`.NLIB`).
-The optional second argument ``optional``
-(``[[nocturne::import("library", optional)]]``) marks the import with
-``NOS_IMPORT_OPTIONAL``, allowing the import slot to resolve to null if the
-symbol is absent in the target library at load time.
+``[[nocturne::import("ライブラリーの名前")]]`` は、関数、変数、C++ のクラスの宣言
+を、そのライブラリーからのインポートにする。呼び出しとデータの参照は、インポート
+の語を通る。宣言の指定子の途中には、
+``__attribute__((__nocturne_import__("ライブラリーの名前")))`` と書く。
+  }];
+}
+
+def NocturneOptionalDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::optional]]`` は、インポートを任意のインポート（``OPTIONAL``）に
+する。相手に名前が無ければ、語は 0 になる。
+  }];
+}
+
+def NocturneGateDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::gate]]`` は、エクスポートする関数を、サンドボックスの中のイメージ
+から呼べる出入口（``GATE``）にする。
+  }];
+}
+
+def NocturnePathDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::path("条件")]]`` は、関数の任意の道を作る（Nocturne の docs/nos.md
+の 3.12、5.3）。照らす順に並べる。条件は、機能の名前、``cpu:<CPU の型の名前>``、
+``tune:<調律の名前>`` を ``,`` で区切った並びである。コンパイラーは、関数の本体を、
+下限の道と、条件の機能を有効にした各道に組む。道を持つ関数の呼び出しと番地は、
+道の語を通る。同じ道の並びを持つ関数の間の呼び出しは、同じ道どうしを直に結ぶ。
+  }];
+}
+
+def NocturneAssumesDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::assumes("機能,…")]]`` は、関数を、その機能を有効にして組み、塊を
+``ASSUMED`` にする。呼ぶ側が CPU の申告を確かめてから呼ぶ関数のためにある。
+  }];
+}
+
+def NocturneTableDocs : Documentation {
+  let Category = DocCatVariable;
+  let Content = [{
+``[[nocturne::table("表の名前")]]`` は、定数を、イメージの表（表の種類の名前を
+小文字にした物）に足す塊にする。
   }];
 }
 

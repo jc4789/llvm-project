@@ -32,9 +32,8 @@
 ///    Optional extensions for the monitoring state.
 /// \param __hints
 ///    Optional hints for the monitoring state.
-static __inline__ void __DEFAULT_FN_ATTRS
-_mm_monitorx(void * __p, unsigned __extensions, unsigned __hints)
-{
+static __inline__ void __DEFAULT_FN_ATTRS _mm_monitorx(
+    void *__p, unsigned __int32 __extensions, unsigned __int32 __hints) {
   __builtin_ia32_monitorx(__p, __extensions, __hints);
 }
 
@@ -52,8 +51,8 @@ _mm_monitorx(void * __p, unsigned __extensions, unsigned __hints)
 /// \param __hints
 ///    Optional hints for the monitoring state, which can vary by processor.
 static __inline__ void __DEFAULT_FN_ATTRS
-_mm_mwaitx(unsigned __extensions, unsigned __hints, unsigned __clock)
-{
+_mm_mwaitx(unsigned __int32 __extensions, unsigned __int32 __hints,
+           unsigned __int32 __clock) {
   __builtin_ia32_mwaitx(__extensions, __hints, __clock);
 }
 

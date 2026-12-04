@@ -13,7 +13,7 @@
 #include "Config.h"
 #include "InputFiles.h"
 #include "Symbols.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include <cstdint>
 #include <vector>
 

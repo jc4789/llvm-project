@@ -887,6 +887,35 @@ TargetInfo *TargetInfo::CreateTargetInfo(DiagnosticsEngine &Diags,
     return nullptr;
   }
 
+  // Nocturne の機能の名前（--feature=）を、このアーキテクチャーの機能に直す。
+  for (StringRef Feature : Opts->NocturneFeatures) {
+    const bool Enable = Feature.consume_front("+");
+    if (!Enable && !Feature.consume_front("-")) {
+      Diags.Report(diag::err_nocturne_feature) << Feature << 2;
+      return nullptr;
+    }
+    SmallVector<StringRef, 8> Names;
+    Feature.split(Names, ',');
+    for (StringRef Name : Names)
+      if (!Enable && Target->isNocturneBaselineFeature(Name)) {
+        Diags.Report(diag::err_nocturne_feature) << Name << 1;
+        return nullptr;
+      }
+    if (!Target->addNocturneFeatures(Feature, Enable ? '+' : '-',
+                                     Opts->FeaturesAsWritten)) {
+      Diags.Report(diag::err_nocturne_feature) << Feature << 0;
+      return nullptr;
+    }
+  }
+
+  // 翻訳単位の全部の関数に作る道の条件（--path=）。
+  for (StringRef Condition : Opts->NocturnePaths)
+    if (const char *Error =
+            Target->checkNocturneMachineNames(Condition, /*IsCondition=*/true)) {
+      Diags.Report(diag::err_nocturne_path_condition) << Condition << Error;
+      return nullptr;
+    }
+
   // Compute the default target features, we need the target to handle this
   // because features may have dependencies on one another.
   llvm::erase_if(Opts->FeaturesAsWritten, [&](StringRef Name) {

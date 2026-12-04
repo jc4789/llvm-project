@@ -1255,16 +1255,25 @@ void MCStreamer::emitCOFFSecNumber(MCSymbol const *Symbol) {}
 
 void MCStreamer::emitCOFFSecOffset(MCSymbol const *Symbol) {}
 
-void MCStreamer::emitNOSExport(MCSymbol *Symbol) {}
+void MCStreamer::emitNOSExport(MCSymbol *Symbol, bool Gate) {}
 
 void MCStreamer::emitNOSImport(MCSymbol *Symbol, StringRef Library,
-                               uint64_t Flags) {}
+                               bool Optional) {}
+
+void MCStreamer::emitNOSForward(MCSymbol *Symbol, StringRef Library) {}
+
+void MCStreamer::emitNOSPath(MCSymbol *Base, MCSymbol *Path,
+                             StringRef Condition) {}
+
+void MCStreamer::emitNOSAssumes(MCSymbol *Symbol, StringRef Features) {}
+
+void MCStreamer::emitNOSTable(MCSymbol *Symbol, StringRef Table) {}
 
 void MCStreamer::emitNOSRepeatable(MCSymbol *Symbol) {}
 
-void MCStreamer::emitNOSKeep() {}
-
 void MCStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {}
+
+void MCStreamer::emitNOSBranchTargets() {}
 
 /// EmitRawText - If this file is backed by an assembly streamer, this dumps
 /// the specified string in the output .s file.  This capability is

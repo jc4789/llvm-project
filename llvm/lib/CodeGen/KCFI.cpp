@@ -23,6 +23,7 @@
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
 #include "llvm/IR/Module.h"
 #include "llvm/InitializePasses.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 
 using namespace llvm;
 
@@ -107,7 +108,7 @@ bool KCFI::emitCheck(MachineBasicBlock &MBB,
 
 bool KCFI::run(MachineFunction &MF) {
   const Module *M = MF.getFunction().getParent();
-  if (!M->getModuleFlag("kcfi"))
+  if (!hasForwardCFI(*M))
     return false;
 
   const auto &SubTarget = MF.getSubtarget();

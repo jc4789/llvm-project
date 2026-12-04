@@ -18,8 +18,8 @@
 #define __DEFAULT_FN_ATTRS                                                     \
   __attribute__((__always_inline__, __nodebug__, __target__("shstk")))
 
-static __inline__ void __DEFAULT_FN_ATTRS _incsspd(int __a) {
-  __builtin_ia32_incsspd((unsigned int)__a);
+static __inline__ void __DEFAULT_FN_ATTRS _incsspd(__int32 __a) {
+  __builtin_ia32_incsspd((unsigned __int32)__a);
 }
 
 #ifdef __x86_64__
@@ -29,23 +29,24 @@ static __inline__ void __DEFAULT_FN_ATTRS _incsspq(unsigned long long __a) {
 #endif /* __x86_64__ */
 
 #ifdef __x86_64__
-static __inline__ void __DEFAULT_FN_ATTRS _inc_ssp(unsigned int __a) {
+static __inline__ void __DEFAULT_FN_ATTRS _inc_ssp(unsigned __int32 __a) {
   __builtin_ia32_incsspq(__a);
 }
 #else /* __x86_64__ */
-static __inline__ void __DEFAULT_FN_ATTRS _inc_ssp(unsigned int __a) {
+static __inline__ void __DEFAULT_FN_ATTRS _inc_ssp(unsigned __int32 __a) {
   __builtin_ia32_incsspd(__a);
 }
 #endif /* __x86_64__ */
 
-static __inline__ unsigned int __DEFAULT_FN_ATTRS _rdsspd(unsigned int __a) {
+static __inline__ unsigned __int32
+    __DEFAULT_FN_ATTRS _rdsspd(unsigned __int32 __a) {
   return __builtin_ia32_rdsspd(__a);
 }
 
-static __inline__ unsigned int __DEFAULT_FN_ATTRS _rdsspd_i32(void) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS _rdsspd_i32(void) {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wuninitialized"
-  unsigned int t;
+  unsigned __int32 t;
   return __builtin_ia32_rdsspd(t);
 #pragma clang diagnostic pop
 }
@@ -69,7 +70,7 @@ static __inline__ unsigned long long __DEFAULT_FN_ATTRS _get_ssp(void) {
   return __builtin_ia32_rdsspq(0);
 }
 #else /* __x86_64__ */
-static __inline__ unsigned int __DEFAULT_FN_ATTRS _get_ssp(void) {
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS _get_ssp(void) {
   return __builtin_ia32_rdsspd(0);
 }
 #endif /* __x86_64__ */
@@ -82,7 +83,8 @@ static __inline__ void __DEFAULT_FN_ATTRS _rstorssp(void * __p) {
   __builtin_ia32_rstorssp(__p);
 }
 
-static __inline__ void __DEFAULT_FN_ATTRS _wrssd(unsigned int __a, void * __p) {
+static __inline__ void __DEFAULT_FN_ATTRS _wrssd(unsigned __int32 __a,
+                                                 void *__p) {
   __builtin_ia32_wrssd(__a, __p);
 }
 
@@ -92,7 +94,8 @@ static __inline__ void __DEFAULT_FN_ATTRS _wrssq(unsigned long long __a, void * 
 }
 #endif /* __x86_64__ */
 
-static __inline__ void __DEFAULT_FN_ATTRS _wrussd(unsigned int __a, void * __p) {
+static __inline__ void __DEFAULT_FN_ATTRS _wrussd(unsigned __int32 __a,
+                                                  void *__p) {
   __builtin_ia32_wrussd(__a, __p);
 }
 

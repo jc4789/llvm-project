@@ -12,6 +12,7 @@
 
 #include "clang/Driver/Tool.h"
 #include "clang/Driver/ToolChain.h"
+#include <optional>
 #include <string>
 
 namespace clang {
@@ -81,6 +82,17 @@ public:
     All,
   };
 
+  enum class FramePointerMode {
+    None,
+    NonLeaf,
+    All,
+  };
+
+  enum class DebugTables {
+    None,
+    Lines,
+  };
+
   Nocturne(const Driver &D, const llvm::Triple &Triple,
            const llvm::opt::ArgList &Args);
 
@@ -125,6 +137,13 @@ public:
 
   std::string computeSysRoot() const override { return SDKPath; }
 
+  /// 前向きの CFI とシャドウスタックは、ターゲットの決まりとして常に持つ
+  /// （docs/nocturne-native-abi.md の §0）。それを切り替える物と、別の形の CFI
+  /// を足す物は持たない。
+  SanitizerMask
+  getSupportedSanitizers(BoundArch BA,
+                         Action::OffloadKind DeviceOffloadKind) const override;
+
   llvm::opt::DerivedArgList *
   TranslateArgs(const llvm::opt::DerivedArgList &Args, BoundArch BA,
                 Action::OffloadKind DeviceOffloadKind) const override;
@@ -142,6 +161,8 @@ public:
   EmitKind getEmitKind() const { return Emit; }
   Environment getEnvironment() const { return Env; }
   bool isLinkEmit() const;
+  /// イメージの名前：--name= か、リンク出力では --out= のファイル名幹。
+  std::optional<std::string> getImageName(const llvm::opt::ArgList &Args) const;
   StringRef getLinkKindName() const;
   bool shouldAutoLinkSDK() const;
   std::string getSystemLibraryPath(StringRef FileName) const;
@@ -154,10 +175,11 @@ private:
   Environment Env = Environment::User;
   TLSModel TLS = TLSModel::Direct;
   StackProtectorMode StackProtector = StackProtectorMode::None;
+  FramePointerMode FramePointer = FramePointerMode::None;
+  DebugTables Debug = DebugTables::None;
   std::string SDKPath;
   bool BuiltinIncludesEnabled = true;
   bool SIMDInstructionsEnabled = true;
-  bool ShadowStackEnabled = true;
   bool ExceptionsEnabled = true;
   bool RTTIEnabled = true;
   bool UnwindEnabled = true;

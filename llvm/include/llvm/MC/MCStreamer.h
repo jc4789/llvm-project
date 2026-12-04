@@ -615,13 +615,31 @@ public:
   /// object writing (i.e., this is not a runtime relocation).
   virtual void emitCOFFSecOffset(MCSymbol const *Symbol);
 
-  /// Nocturne .NOBJ metadata directives (docs/nos.md §5).
-  virtual void emitNOSExport(MCSymbol *Symbol);
+  /// .NOBJ の印（docs/nos.md の 5.2・5.3）。テキストの出力では、同じ意味の指示
+  /// （.nos_export ほか）になる。
+  /// エクスポート。Gate は出入口（NOS_EXPORT_GATE）。
+  virtual void emitNOSExport(MCSymbol *Symbol, bool Gate);
+  /// Library からのインポート。Optional は NOS_IMPORT_OPTIONAL。
   virtual void emitNOSImport(MCSymbol *Symbol, StringRef Library,
-                             uint64_t Flags = 0);
+                             bool Optional);
+  /// 定義の無い Symbol を、ライブラリー Library の同じ名前と形へ転送する。
+  virtual void emitNOSForward(MCSymbol *Symbol, StringRef Library);
+  /// 関数 Base の任意の道 Path。Condition は「,」で区切った名前の並び
+  /// （機能の名前、cpu:<型>、tune:<調律>）。同じ Base の道は照らす順に出す。
+  virtual void emitNOSPath(MCSymbol *Base, MCSymbol *Path,
+                           StringRef Condition);
+  /// Symbol の塊は、呼ぶ側が CPU の申告を確かめてから呼ぶ。Features は
+  /// 「,」で区切った機能の名前。
+  virtual void emitNOSAssumes(MCSymbol *Symbol, StringRef Features);
+  /// Symbol の塊を、表 Table（表の種類の名前を小文字にした物）の塊にする。
+  virtual void emitNOSTable(MCSymbol *Symbol, StringRef Table);
+  /// 複数のオブジェクトが定義してよい名前（NOS_SYM_REPEATABLE）。
   virtual void emitNOSRepeatable(MCSymbol *Symbol);
-  virtual void emitNOSKeep();
+  /// 呼び出しの形の印の bytes（8 の倍数）。
   virtual void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes);
+  /// このオブジェクトの間接の分岐の先は、全部そのアーキテクチャーの着地の
+  /// 命令で始まる（NOS_ARCHITECTURE_BRANCH_TARGETS）。
+  virtual void emitNOSBranchTargets();
 
   /// Emits an lcomm directive with XCOFF csect information.
   ///

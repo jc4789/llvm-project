@@ -25,6 +25,7 @@
 #include "clang/AST/ExprCXX.h"
 #include "clang/AST/ExprObjC.h"
 #include "clang/AST/MangleNumberingContext.h"
+#include "clang/AST/NocturneMarks.h"
 #include "clang/AST/NonTrivialTypeVisitor.h"
 #include "clang/AST/Randstruct.h"
 #include "clang/AST/StmtCXX.h"
@@ -2941,7 +2942,6 @@ static bool mergeDeclAttribute(Sema &S, NamedDecl *D,
     NewAttr = S.mergeNocturneExportAttr(D, *NEA, /*IsRedecl=*/true);
   else if (const auto *NIA = dyn_cast<NocturneImportAttr>(Attr))
     NewAttr = S.mergeNocturneImportAttr(D, *NIA, NIA->getLibrary(),
-                                        NIA->getOptionality(),
                                         /*IsRedecl=*/true);
   else if (const auto *EA = dyn_cast<ErrorAttr>(Attr))
     NewAttr = S.mergeErrorAttr(D, *EA, EA->getUserDiagnostic());
@@ -7266,6 +7266,15 @@ static void checkModularFormatAttr(Sema &S, NamedDecl &ND) {
     S.Diag(ND.getLocation(), diag::err_modular_format_attribute_no_format);
 }
 
+static bool isNocturneDefinition(const NamedDecl &ND) {
+  if (const auto *FD = dyn_cast<FunctionDecl>(&ND))
+    return FD->isDefined();
+  if (const auto *VD = dyn_cast<VarDecl>(&ND))
+    return VD->isThisDeclarationADefinition() != VarDecl::DeclarationOnly;
+  return false;
+}
+
+/// 印（Nocturne の docs/nos.md の 5.3）の組み合わせ。
 static void checkNocturneAttrs(Sema &S, NamedDecl &ND) {
   const Attr *NA = ND.getAttr<NocturneExportAttr>();
   if (!NA)
@@ -7280,18 +7289,56 @@ static void checkNocturneAttrs(Sema &S, NamedDecl &ND) {
     }
   }
 
-  if (const auto *NIA = ND.getAttr<NocturneImportAttr>()) {
-    if (const auto *FD = dyn_cast<FunctionDecl>(&ND);
-        FD && FD->isDefined() && !FD->isInlined()) {
-      S.Diag(NIA->getLocation(), diag::err_nocturne_import_definition);
+  const auto *Export = getNocturneMark<NocturneExportAttr>(ND);
+  const auto *Import = getNocturneMark<NocturneImportAttr>(ND);
+  if (isNocturneDefinition(ND)) {
+    const auto *FD = dyn_cast<FunctionDecl>(&ND);
+    const auto *VD = dyn_cast<VarDecl>(&ND);
+    // 転送（定義の無い宣言に二つの印）は定義を持たない。インポートの宣言の定義は、
+    // インラインの関数と変数（その場で組む写し）だけである。
+    if (ND.hasAttr<NocturneExportAttr>() && ND.hasAttr<NocturneImportAttr>()) {
+      S.Diag(ND.getLocation(), diag::err_nocturne_forward_definition);
       ND.setInvalidDecl();
-    } else if (const auto *VD = dyn_cast<VarDecl>(&ND);
-               VD && !VD->isStaticDataMember() &&
-               VD->isThisDeclarationADefinition() != VarDecl::DeclarationOnly) {
-      S.Diag(VD->getLocation(), diag::err_nocturne_import_definition);
-      if (NIA->getLocation() != VD->getLocation())
-        S.Diag(NIA->getLocation(), diag::note_previous_attribute);
+    } else if (Import && !(FD && FD->isInlined()) && !(VD && VD->isInline())) {
+      S.Diag(ND.getLocation(), diag::err_nocturne_import_definition);
+      if (Import->getLocation() != ND.getLocation())
+        S.Diag(Import->getLocation(), diag::note_previous_attribute);
       ND.setInvalidDecl();
+    }
+  }
+
+  if (const auto *Optional = ND.getAttr<NocturneOptionalAttr>(); Optional &&
+                                                                  !Import)
+    S.Diag(Optional->getLocation(), diag::err_nocturne_attr_requires)
+        << Optional << 0;
+  if (const auto *Gate = ND.getAttr<NocturneGateAttr>(); Gate && !Export)
+    S.Diag(Gate->getLocation(), diag::err_nocturne_attr_requires) << Gate << 1;
+
+  if (const auto *Table = ND.getAttr<NocturneTableAttr>()) {
+    const auto *VD = cast<VarDecl>(&ND);
+    if (!VD->getType().isConstQualified() || VD->getTLSKind()) {
+      S.Diag(Table->getLocation(), diag::err_nocturne_table_not_constant);
+      ND.setInvalidDecl();
+    }
+  }
+
+  // 道の並びは、書いた宣言どうしで同じでなければならない。
+  if (const auto *FD = dyn_cast<FunctionDecl>(&ND);
+      FD && FD->hasAttr<NocturnePathAttr>()) {
+    for (const FunctionDecl *Prev = FD->getPreviousDecl(); Prev;
+         Prev = Prev->getPreviousDecl()) {
+      if (!Prev->hasAttr<NocturnePathAttr>())
+        continue;
+      if (!llvm::equal(FD->specific_attrs<NocturnePathAttr>(),
+                       Prev->specific_attrs<NocturnePathAttr>(),
+                       [](const NocturnePathAttr *A, const NocturnePathAttr *B) {
+                         return A->getCondition() == B->getCondition();
+                       })) {
+        S.Diag(FD->getLocation(), diag::err_nocturne_path_mismatch);
+        S.Diag(Prev->getLocation(), diag::note_previous_declaration);
+        ND.setInvalidDecl();
+      }
+      break;
     }
   }
 }
@@ -14077,8 +14124,9 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
     return;
   }
 
-  // nocturne::import cannot be used on variable definitions.
-  if (VDecl->hasAttr<NocturneImportAttr>() && !VDecl->isStaticDataMember()) {
+  // インポートの変数の定義は、インラインの変数（その場で組む写し）だけである。
+  if (VDecl->hasAttr<NocturneImportAttr>() && !VDecl->isStaticDataMember() &&
+      !VDecl->isInline()) {
     Diag(VDecl->getLocation(), diag::err_nocturne_import_definition);
     VDecl->setInvalidDecl();
     return;
@@ -15469,15 +15517,6 @@ void Sema::FinalizeDeclaration(Decl *ThisDecl) {
     }
   }
 
-  if (const auto *NIA = VD->getAttr<NocturneImportAttr>()) {
-    if (VD->isStaticDataMember() && VD->isOutOfLine() &&
-        VD->isThisDeclarationADefinition()) {
-      Diag(VD->getLocation(), diag::err_nocturne_import_definition);
-      Diag(NIA->getLocation(), diag::note_attribute);
-      VD->setInvalidDecl();
-    }
-  }
-
   // dllimport/dllexport variables cannot be thread local, their TLS index
   // isn't exported with the variable.
   if (DLLAttr && VD->getTLSKind()) {
@@ -16578,11 +16617,12 @@ Decl *Sema::ActOnStartOfFunctionDef(Scope *FnBodyScope, Decl *D,
     return D;
   }
 
-  // nocturne::import cannot be applied to non-inline function definitions.
-  if (FD->hasAttr<NocturneImportAttr>() && !FD->isInlined() &&
-      !FD->isTemplateInstantiation()) {
-    assert(!FD->hasAttr<NocturneExportAttr>());
-    Diag(FD->getLocation(), diag::err_nocturne_import_definition);
+  // インポートの関数の定義はインライン関数だけで、転送は定義を持たない。
+  if (FD->hasAttr<NocturneImportAttr>() && !FD->isTemplateInstantiation() &&
+      (FD->hasAttr<NocturneExportAttr>() || !FD->isInlined())) {
+    Diag(FD->getLocation(), FD->hasAttr<NocturneExportAttr>()
+                                ? diag::err_nocturne_forward_definition
+                                : diag::err_nocturne_import_definition);
     FD->setInvalidDecl();
     return D;
   }

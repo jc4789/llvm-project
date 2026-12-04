@@ -646,6 +646,14 @@ llvm::Constant *CodeGenVTables::maybeEmitThunk(GlobalDecl GD,
     CodeGenFunction(CGM).generateThunk(ThunkFn, FnInfo, GD, TI, IsUnprototyped);
   }
 
+  // サンクは vtable の項の関数なので、その項を最初に置いた関数の型の識別子を
+  // 持つ（Nocturne の docs/nocturne-cxx-abi.md の 3.2）。
+  if (CGM.hasForwardCFI())
+    CGM.setKCFIType(ThunkFn,
+                    CGM.CreateKCFITypeId(TI.Method ? GD.getWithDecl(TI.Method)
+                                                   : GD,
+                                         MD));
+
   setThunkProperties(CGM, TI, ThunkFn, ForVTable, GD);
   return ThunkFn;
 }
@@ -871,10 +879,16 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
       if (CGM.getLangOpts().OpenMP && CGM.getLangOpts().OpenMPIsTargetDevice &&
           CGM.getTriple().isNVPTX())
         return llvm::ConstantPointerNull::get(CGM.GlobalsInt8PtrTy);
-      llvm::FunctionType *fnTy =
-          llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-      llvm::Constant *fn = cast<llvm::Constant>(
-          CGM.CreateRuntimeFunction(fnTy, name).getCallee());
+      // Nocturne の入口は cxx.NLIB が持つ（docs/nocturne-cxx-abi.md の 7 章）。
+      llvm::FunctionCallee callee =
+          NocturneVTables
+              ? CGM.CreateNocturneRuntimeFunction(
+                    CGM.getContext().VoidTy, {}, name,
+                    CodeGenModule::NocturneCxxLibrary)
+              : CGM.CreateRuntimeFunction(
+                    llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false),
+                    name);
+      llvm::Constant *fn = cast<llvm::Constant>(callee.getCallee());
       if (auto f = dyn_cast<llvm::Function>(fn))
         f->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
       return fn;
@@ -1236,10 +1250,11 @@ CodeGenModule::getVTableLinkage(const CXXRecordDecl *RD) {
       llvm::GlobalValue::LinkOnceODRLinkage;
   llvm::GlobalVariable::LinkageTypes NonDiscardableODRLinkage =
       llvm::GlobalValue::WeakODRLinkage;
-  if (RD->hasAttr<DLLExportAttr>()) {
+  if (RD->hasAttr<DLLExportAttr>() || RD->hasAttr<NocturneExportAttr>()) {
     // Cannot discard exported vtables.
     DiscardableODRLinkage = NonDiscardableODRLinkage;
-  } else if (RD->hasAttr<DLLImportAttr>()) {
+  } else if (RD->hasAttr<DLLImportAttr>() ||
+             RD->hasAttr<NocturneImportAttr>()) {
     // Imported vtables are available externally.
     DiscardableODRLinkage = llvm::GlobalVariable::AvailableExternallyLinkage;
     NonDiscardableODRLinkage = llvm::GlobalVariable::AvailableExternallyLinkage;
@@ -1316,11 +1331,15 @@ CodeGenVTables::GenerateClassData(const CXXRecordDecl *RD) {
 bool CodeGenVTables::isVTableExternal(const CXXRecordDecl *RD) {
   assert(RD->isDynamicClass() && "Non-dynamic classes have no VTable.");
 
-  // We always synthesize vtables if they are needed in the MS and Nocturne ABIs
-  // (no key functions; repeatable per-image CONSTANT vtables on Nocturne).
-  if (CGM.getTarget().getCXXABI().isMicrosoft() ||
-      CGM.getTarget().getCXXABI().isNocturne())
+  // We always synthesize vtables if they are needed in the MS ABI.
+  if (CGM.getTarget().getCXXABI().isMicrosoft())
     return false;
+
+  // Nocturne の vtable は、イメージごとに REPEATABLE で一つにする。インポートの
+  // 印を持つクラスの vtable は、それをエクスポートするライブラリーにある
+  // （docs/nocturne-cxx-abi.md の 4 章）。
+  if (CGM.getTarget().getCXXABI().isNocturne())
+    return RD->hasAttr<NocturneImportAttr>();
 
   // If we have an explicit instantiation declaration (and not a
   // definition), the vtable is defined elsewhere.

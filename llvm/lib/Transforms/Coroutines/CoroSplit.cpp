@@ -68,7 +68,9 @@
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/CallGraphUpdater.h"
 #include "llvm/Transforms/Utils/Cloning.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 #include "llvm/Transforms/Utils/Local.h"
+#include "llvm/Transforms/Utils/ModuleUtils.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -1432,6 +1434,11 @@ struct SwitchCoroutineSplitter {
     postSplitCleanup(*ResumeClone);
     postSplitCleanup(*DestroyClone);
     postSplitCleanup(*CleanupClone);
+
+    // 三つは枠の欄から void (void *) として間接に呼ばれるので、写した元の
+    // 関数の識別子でなく、その型の識別子を持つ。
+    for (Function *Clone : {ResumeClone, DestroyClone, CleanupClone})
+      setKCFIType(*F.getParent(), *Clone, KCFIPointerFunctionType);
 
     // Store addresses resume/destroy/cleanup functions in the coroutine frame.
     updateCoroFrame(Shape, ResumeClone, DestroyClone, CleanupClone);

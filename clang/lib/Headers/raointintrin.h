@@ -35,8 +35,8 @@
 /// \code{.operation}
 /// MEM[__A+31:__A] := MEM[__A+31:__A] + __B[31:0]
 /// \endcode
-static __inline__ void __DEFAULT_FN_ATTRS _aadd_i32(int *__A, int __B) {
-  __builtin_ia32_aadd32((int *)__A, __B);
+static __inline__ void __DEFAULT_FN_ATTRS _aadd_i32(__int32 *__A, __int32 __B) {
+  __builtin_ia32_aadd32((__int32 *)__A, __B);
 }
 
 /// Atomically and a 32-bit value at memory operand \a __A and a 32-bit \a __B,
@@ -57,8 +57,8 @@ static __inline__ void __DEFAULT_FN_ATTRS _aadd_i32(int *__A, int __B) {
 /// \code{.operation}
 /// MEM[__A+31:__A] := MEM[__A+31:__A] AND __B[31:0]
 /// \endcode
-static __inline__ void __DEFAULT_FN_ATTRS _aand_i32(int *__A, int __B) {
-  __builtin_ia32_aand32((int *)__A, __B);
+static __inline__ void __DEFAULT_FN_ATTRS _aand_i32(__int32 *__A, __int32 __B) {
+  __builtin_ia32_aand32((__int32 *)__A, __B);
 }
 
 /// Atomically or a 32-bit value at memory operand \a __A and a 32-bit \a __B,
@@ -79,8 +79,8 @@ static __inline__ void __DEFAULT_FN_ATTRS _aand_i32(int *__A, int __B) {
 /// \code{.operation}
 /// MEM[__A+31:__A] := MEM[__A+31:__A] OR __B[31:0]
 /// \endcode
-static __inline__ void __DEFAULT_FN_ATTRS _aor_i32(int *__A, int __B) {
-  __builtin_ia32_aor32((int *)__A, __B);
+static __inline__ void __DEFAULT_FN_ATTRS _aor_i32(__int32 *__A, __int32 __B) {
+  __builtin_ia32_aor32((__int32 *)__A, __B);
 }
 
 /// Atomically xor a 32-bit value at memory operand \a __A and a 32-bit \a __B,
@@ -101,8 +101,8 @@ static __inline__ void __DEFAULT_FN_ATTRS _aor_i32(int *__A, int __B) {
 /// \code{.operation}
 /// MEM[__A+31:__A] := MEM[__A+31:__A] XOR __B[31:0]
 /// \endcode
-static __inline__ void __DEFAULT_FN_ATTRS _axor_i32(int *__A, int __B) {
-  __builtin_ia32_axor32((int *)__A, __B);
+static __inline__ void __DEFAULT_FN_ATTRS _axor_i32(__int32 *__A, __int32 __B) {
+  __builtin_ia32_axor32((__int32 *)__A, __B);
 }
 
 #ifdef __x86_64__

@@ -22,6 +22,7 @@
 #include "llvm/Config/llvm-config.h"
 #include "llvm/IR/ConstantRange.h"
 #include "llvm/IR/Function.h"
+#include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/IntrinsicsX86.h"
@@ -153,6 +154,41 @@ namespace {
   };
 }
 
+/// \p Ty が x86_fp80 か、x86_fp80 を要素に持つか。
+static bool containsX86FP80(const Type *Ty) {
+  if (Ty->isX86_FP80Ty())
+    return true;
+  if (const auto *VT = dyn_cast<VectorType>(Ty))
+    return containsX86FP80(VT->getElementType());
+  if (const auto *AT = dyn_cast<ArrayType>(Ty))
+    return containsX86FP80(AT->getElementType());
+  if (const auto *ST = dyn_cast<StructType>(Ty))
+    return any_of(ST->elements(),
+                  [](const Type *E) { return containsX86FP80(E); });
+  return false;
+}
+
+/// x87 の無い x86-64 では、x86_fp80 の値を置く所が無い（浮動小数の演算は
+/// ベクターのレジスターで行う。Nocturne の long double は double と同じ表現：
+/// docs/nocturne-native-abi.md §0 の型の幅）。関数の形と命令の値に x86_fp80
+/// があれば断る。
+static void rejectX86FP80(const Function &F) {
+  auto Fail = [&F] {
+    reportFatalUsageError("関数 '" + F.getName() +
+                          "' が x86_fp80 を使う。x87 の無い x86-64 では、"
+                          "x86_fp80 は使えない型である");
+  };
+  if (containsX86FP80(F.getFunctionType()->getReturnType()) ||
+      any_of(F.getFunctionType()->params(),
+             [](const Type *P) { return containsX86FP80(P); }))
+    Fail();
+  for (const Instruction &I : instructions(F))
+    if (containsX86FP80(I.getType()) ||
+        any_of(I.operands(),
+               [](const Use &U) { return containsX86FP80(U->getType()); }))
+      Fail();
+}
+
 namespace {
   //===--------------------------------------------------------------------===//
   /// ISel - X86-specific code to select X86 machine instructions for
@@ -184,6 +220,8 @@ namespace {
 
       // OptFor[Min]Size are used in pattern predicates that isel is matching.
       OptForMinSize = MF.getFunction().hasMinSize();
+      if (Subtarget->is64Bit() && !Subtarget->hasX87())
+        rejectX86FP80(MF.getFunction());
       return SelectionDAGISel::runOnMachineFunction(MF);
     }
 
@@ -978,11 +1016,9 @@ void X86DAGToDAGISel::PreprocessISelDAG() {
       int64_t Imm = cast<ConstantSDNode>(N)->getSExtValue();
       int32_t EndbrImm = Subtarget->is64Bit() ? 0xF30F1EFA : 0xF30F1EFB;
       if (Imm == EndbrImm || isEndbrImm64(Imm)) {
-        // Check that the cf-protection-branch is enabled.
-        Metadata *CFProtectionBranch =
-            MF->getFunction().getParent()->getModuleFlag(
-                "cf-protection-branch");
-        if (CFProtectionBranch || IndirectBranchTracking) {
+        if (X86::hasBranchTargetTracking(MF->getTarget().getTargetTriple(),
+                                         *MF->getFunction().getParent()) ||
+            IndirectBranchTracking) {
           SDLoc dl(N);
           SDValue Complement = CurDAG->getConstant(~Imm, dl, VT, false, true);
           Complement = CurDAG->getNOT(dl, Complement, VT);

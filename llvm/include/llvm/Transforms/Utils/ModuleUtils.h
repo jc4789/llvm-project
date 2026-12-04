@@ -54,9 +54,10 @@ using GlobalCtorTransformFn = llvm::function_ref<Constant *(Constant *)>;
 LLVM_ABI void transformGlobalCtors(Module &M, const GlobalCtorTransformFn &Fn);
 LLVM_ABI void transformGlobalDtors(Module &M, const GlobalCtorTransformFn &Fn);
 
-/// Sets the KCFI type for the function. Used for compiler-generated functions
-/// that are indirectly called in instrumented code.
-LLVM_ABI void setKCFIType(Module &M, Function &F, StringRef MangledType);
+/// コンパイラーが作り、間接に呼ばれる関数に、前向きの CFI の識別子を付ける。
+/// TypeString は関数の型の文字列（KCFIHash.h）。モジュールが前向きの CFI を
+/// 持たなければ（hasForwardCFI）何もしない。
+LLVM_ABI void setKCFIType(Module &M, Function &F, StringRef TypeString);
 
 LLVM_ABI FunctionCallee
 declareSanitizerInitFunction(Module &M, StringRef InitName,

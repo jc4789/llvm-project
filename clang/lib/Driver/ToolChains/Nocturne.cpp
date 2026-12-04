@@ -110,6 +110,31 @@ static bool actionHasCXXInput(const Action *A) {
   return false;
 }
 
+// --frame-pointer= の既定を non-leaf にする最適化の水準（最適化なしと、
+// デバッグ向けの -Og）。docs/nocturne-clang-cli.md の 2.4。
+static bool optimizesForDebugging(const ArgList &Args) {
+  const Arg *A = Args.getLastArg(options::OPT_O_Group);
+  if (!A || A->getOption().matches(options::OPT_O0))
+    return true;
+  return A->getOption().matches(options::OPT_O) &&
+         StringRef(A->getValue()) == "g";
+}
+
+// スタック保護のカナリアの、GSBASE からの位置（docs/nocturne-native-abi.md の
+// §0）。UEFI のファームウェアの下の GSBASE には、Nocturne の欄が無い。
+static std::optional<StringRef> canaryOffset(Nocturne::Environment E) {
+  switch (E) {
+  case Nocturne::Environment::User:
+  case Nocturne::Environment::Freestanding:
+    return StringRef("-8");
+  case Nocturne::Environment::Kernel:
+    return StringRef("8");
+  case Nocturne::Environment::UEFI:
+    return std::nullopt;
+  }
+  llvm_unreachable("unhandled Nocturne::Environment");
+}
+
 static void appendSDKSubpath(SmallVectorImpl<char> &Path, StringRef Sub) {
   llvm::sys::path::Style Style =
       StringRef(Path.data(), Path.size()).contains('\\')
@@ -130,7 +155,6 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   ArgStringList CmdArgs;
 
   const Nocturne::EmitKind Emit = TC.getEmitKind();
-  const bool IsMergedObject = (Emit == Nocturne::EmitKind::MergedObject);
   const bool IsProgram = (Emit == Nocturne::EmitKind::Program);
 
   // docs/nos.md §6: nos-link accepts strictly --out=, --kind=, --name=,
@@ -143,22 +167,16 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   CmdArgs.push_back(
       Args.MakeArgString(llvm::Twine("--kind=") + TC.getLinkKindName()));
 
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ)) {
-    CmdArgs.push_back(
-        Args.MakeArgString(llvm::Twine("--name=") + A->getValue()));
-  } else if (!IsMergedObject && Output.isFilename()) {
-    StringRef Name = llvm::sys::path::stem(Output.getFilename());
-    if (!Name.empty())
-      CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--name=") + Name));
-  }
+  if (std::optional<std::string> Name = TC.getImageName(Args))
+    CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--name=") + *Name));
 
-  // docs/nos.md §7: core.NLIB runs process startup and invokes head.entry
-  // directly — no UNIX crt1 object or _start stub.
+  // プログラムの入口は n_process_entry で、core.NLIB が起動の準備の後に呼ぶ
+  // （docs/nocturne-native-abi.md §5、docs/nocturne-clang-cli.md の --entry=）。
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_entry_EQ)) {
     CmdArgs.push_back(
         Args.MakeArgString(llvm::Twine("--entry=") + A->getValue()));
   } else if (IsProgram) {
-    CmdArgs.push_back("--entry=main");
+    CmdArgs.push_back("--entry=n_process_entry");
   }
 
   for (const Arg *A : Args.filtered(options::OPT_nocturne_attach_EQ)) {
@@ -229,6 +247,15 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
            options::OPT_mstack_protector_guard_reg_EQ,
            options::OPT_mstack_protector_guard_offset_EQ,
            options::OPT_mstack_protector_guard_symbol_EQ,
+           options::OPT_fstack_clash_protection,
+           options::OPT_fno_stack_clash_protection,
+           options::OPT_fomit_frame_pointer, options::OPT_fno_omit_frame_pointer,
+           options::OPT_momit_leaf_frame_pointer,
+           options::OPT_mno_omit_leaf_frame_pointer,
+           options::OPT_mreserve_frame_pointer_reg,
+           options::OPT_mno_reserve_frame_pointer_reg, options::OPT_g_Group,
+           options::OPT_fgnuc_version_EQ, options::OPT_fms_extensions,
+           options::OPT_fms_compatibility,
            options::OPT_fexceptions, options::OPT_fno_exceptions,
            options::OPT_fcxx_exceptions, options::OPT_fno_cxx_exceptions,
            options::OPT_frtti, options::OPT_fno_rtti,
@@ -253,22 +280,23 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
   }
 
   // 2. 単一値オプションの重複を禁止する（docs/nocturne-clang-cli.md §1）。
-  for (OptSpecifier Opt : {
-           OptSpecifier(options::OPT_nocturne_emit_EQ),
-           OptSpecifier(options::OPT_nocturne_out_EQ),
-           OptSpecifier(options::OPT_nocturne_name_EQ),
-           OptSpecifier(options::OPT_nocturne_entry_EQ),
-           OptSpecifier(options::OPT_nocturne_environment_EQ),
-           OptSpecifier(options::OPT_nocturne_sdk_EQ),
-           OptSpecifier(options::OPT_nocturne_builtin_includes_EQ),
-           OptSpecifier(options::OPT_nocturne_tls_model_EQ),
-           OptSpecifier(options::OPT_nocturne_simd_instructions_EQ),
-           OptSpecifier(options::OPT_nocturne_shadow_stack_EQ),
-           OptSpecifier(options::OPT_nocturne_stack_protector_EQ),
-           OptSpecifier(options::OPT_nocturne_exceptions_EQ),
-           OptSpecifier(options::OPT_nocturne_rtti_EQ),
-           OptSpecifier(options::OPT_nocturne_unwind_EQ),
-           OptSpecifier(options::OPT_nocturne_lto_EQ),
+  for (options::ID Opt : {
+           options::OPT_nocturne_emit_EQ,
+           options::OPT_nocturne_out_EQ,
+           options::OPT_nocturne_name_EQ,
+           options::OPT_nocturne_entry_EQ,
+           options::OPT_nocturne_environment_EQ,
+           options::OPT_nocturne_sdk_EQ,
+           options::OPT_nocturne_builtin_includes_EQ,
+           options::OPT_nocturne_tls_model_EQ,
+           options::OPT_nocturne_simd_instructions_EQ,
+           options::OPT_nocturne_stack_protector_EQ,
+           options::OPT_nocturne_exceptions_EQ,
+           options::OPT_nocturne_rtti_EQ,
+           options::OPT_nocturne_unwind_EQ,
+           options::OPT_nocturne_lto_EQ,
+           options::OPT_nocturne_frame_pointer_EQ,
+           options::OPT_nocturne_debug_EQ,
        }) {
     checkNoDuplicate(D, Args, Opt);
   }
@@ -347,12 +375,21 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     }
   }
 
-  // 5. リンク専用オプション（--name= / --entry= / --attach=）の検査。
+  // 5. イメージの名前と、リンク専用オプション（--entry= / --attach=）の検査。
+  // --name= はコンパイルでも受け、その名前のライブラリーへのインポートの印を
+  // コンパイラーが出す呼び出しに付けない（docs/nocturne-clang-cli.md の 2.1）。
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ)) {
-    if (!isLinkEmit() || Emit == EmitKind::MergedObject)
+    if (Emit == EmitKind::MergedObject)
       D.Diag(diag::err_drv_argument_not_allowed_with)
           << A->getAsString(Args) << (Twine("--emit=") + emitName(Emit)).str();
   }
+
+  // 機能の名前は cc1 が確かめる。uefi は機能を足さない（2.4）。
+  if (Env == Environment::UEFI)
+    for (const Arg *A : Args.filtered(options::OPT_nocturne_feature_EQ))
+      if (StringRef(A->getValue()).starts_with("+"))
+        D.Diag(diag::err_drv_argument_not_allowed_with)
+            << A->getAsString(Args) << "--environment=uefi";
 
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_entry_EQ)) {
     if (!isLinkEmit() || Emit == EmitKind::Library ||
@@ -453,20 +490,7 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     }
   }
 
-  // 10. --shadow-stack=（uefi は既定 no・yes 禁止、他は既定 yes）。
-  ShadowStackEnabled = (Env != Environment::UEFI);
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_shadow_stack_EQ)) {
-    if (auto V = parseYesNo(D, Args, A)) {
-      if (*V && Env == Environment::UEFI) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << "--environment=uefi";
-      } else {
-        ShadowStackEnabled = *V;
-      }
-    }
-  }
-
-  // 11. --stack-protector=
+  // 10. --stack-protector=
   StackProtector = StackProtectorMode::None;
   if (const Arg *A =
           Args.getLastArg(options::OPT_nocturne_stack_protector_EQ)) {
@@ -481,9 +505,13 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
       StackProtector = StackProtectorMode::All;
     else
       D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
+    if (StackProtector != StackProtectorMode::None && !canaryOffset(Env))
+      D.Diag(diag::err_drv_argument_not_allowed_with)
+          << A->getAsString(Args)
+          << (Twine("--environment=") + envName(Env)).str();
   }
 
-  // 12. --exceptions= / --rtti= / --unwind=（kernel / uefi はすべて禁止）。
+  // 11. --exceptions= / --rtti= / --unwind=（kernel / uefi はすべて禁止）。
   ExceptionsEnabled = (Env == Environment::User);
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_exceptions_EQ)) {
     if (auto V = parseYesNo(D, Args, A)) {
@@ -526,7 +554,7 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     }
   }
 
-  // 13. --lto=（nos-link の LTO 実装前は none 以外エラー）。
+  // 12. --lto=（nos-link の LTO 実装前は none 以外エラー）。
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_lto_EQ)) {
     StringRef V = A->getValue();
     if (V == "thin" || V == "full") {
@@ -535,6 +563,38 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     } else if (V != "none") {
       D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
     }
+  }
+
+  // 13. --frame-pointer=（既定は、最適化なしとデバッグ向けで non-leaf、ほかは none）。
+  FramePointer = optimizesForDebugging(Args) ? FramePointerMode::NonLeaf
+                                             : FramePointerMode::None;
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_frame_pointer_EQ)) {
+    StringRef V = A->getValue();
+    std::optional<FramePointerMode> Parsed =
+        llvm::StringSwitch<std::optional<FramePointerMode>>(V)
+            .Case("none", FramePointerMode::None)
+            .Case("non-leaf", FramePointerMode::NonLeaf)
+            .Case("all", FramePointerMode::All)
+            .Default(std::nullopt);
+    if (Parsed)
+      FramePointer = *Parsed;
+    else
+      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
+  }
+
+  // 14. --debug=（外の .NDBG の粒度。full の局所の変数の表は、表を決めるまで誤り）。
+  Debug = DebugTables::None;
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_debug_EQ)) {
+    StringRef V = A->getValue();
+    if (V == "none")
+      Debug = DebugTables::None;
+    else if (V == "lines")
+      Debug = DebugTables::Lines;
+    else if (V == "full")
+      D.Diag(diag::err_drv_unsupported_opt_for_target)
+          << A->getAsString(Args) << getTripleString();
+    else
+      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
   }
 }
 
@@ -569,6 +629,22 @@ StringRef Nocturne::getLinkKindName() const {
   default:
     return "program";
   }
+}
+
+std::optional<std::string> Nocturne::getImageName(const ArgList &Args) const {
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ))
+    return std::string(A->getValue());
+  // リンク出力の既定は --out= のファイル名幹（docs/nocturne-clang-cli.md の
+  // 2.1）。
+  if (!isLinkEmit() || Emit == EmitKind::MergedObject)
+    return std::nullopt;
+  const Arg *Out = Args.getLastArg(options::OPT_nocturne_out_EQ);
+  StringRef Stem = Out ? llvm::sys::path::stem(Out->getValue(),
+                                               llvm::sys::path::Style::windows)
+                       : StringRef();
+  if (Stem.empty())
+    return std::nullopt;
+  return Stem.str();
 }
 
 bool Nocturne::shouldAutoLinkSDK() const {
@@ -618,12 +694,15 @@ Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
         A->getOption().matches(options::OPT_nocturne_builtin_includes_EQ) ||
         A->getOption().matches(options::OPT_nocturne_tls_model_EQ) ||
         A->getOption().matches(options::OPT_nocturne_simd_instructions_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_shadow_stack_EQ) ||
         A->getOption().matches(options::OPT_nocturne_stack_protector_EQ) ||
         A->getOption().matches(options::OPT_nocturne_exceptions_EQ) ||
         A->getOption().matches(options::OPT_nocturne_rtti_EQ) ||
         A->getOption().matches(options::OPT_nocturne_unwind_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_lto_EQ)) {
+        A->getOption().matches(options::OPT_nocturne_lto_EQ) ||
+        A->getOption().matches(options::OPT_nocturne_frame_pointer_EQ) ||
+        A->getOption().matches(options::OPT_nocturne_debug_EQ) ||
+        A->getOption().matches(options::OPT_nocturne_feature_EQ) ||
+        A->getOption().matches(options::OPT_nocturne_path_EQ)) {
       A->claim();
     }
     DAL->append(A);
@@ -655,37 +734,51 @@ Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
         nullptr, Opts.getOption(options::OPT_fno_asynchronous_unwind_tables));
   }
 
-  if (ShadowStackEnabled)
-    DAL->AddJoinedArg(nullptr, Opts.getOption(options::OPT_fcf_protection_EQ),
-                      "return");
-
-  if (StackProtector != StackProtectorMode::None) {
-    switch (StackProtector) {
-    case StackProtectorMode::Basic:
-      DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fstack_protector));
-      break;
-    case StackProtectorMode::Strong:
-      DAL->AddFlagArg(nullptr,
-                      Opts.getOption(options::OPT_fstack_protector_strong));
-      break;
-    case StackProtectorMode::All:
-      DAL->AddFlagArg(nullptr,
-                      Opts.getOption(options::OPT_fstack_protector_all));
-      break;
-    case StackProtectorMode::None:
-      break;
-    }
-    // 固定 GSBASE スロット（ユーザー [gs:-8]・カーネル [gs:8]）を使う。
-    DAL->AddJoinedArg(nullptr,
-                      Opts.getOption(options::OPT_mstack_protector_guard_EQ),
-                      "tls");
-    DAL->AddJoinedArg(
-        nullptr, Opts.getOption(options::OPT_mstack_protector_guard_reg_EQ),
-        "gs");
+  // カナリアは、環境が決める GSBASE の欄にある。コンパイラーは欄の位置だけを
+  // モジュールに書き、GSBASE から読む。--stack-protector=none でも、関数ごとの
+  // 属性（stack_protect）が保護を求めるので、欄の位置はいつも書く。
+  if (std::optional<StringRef> CanaryOffset = canaryOffset(Env))
     DAL->AddJoinedArg(
         nullptr, Opts.getOption(options::OPT_mstack_protector_guard_offset_EQ),
-        Env == Environment::Kernel ? "8" : "-8");
+        *CanaryOffset);
+  switch (StackProtector) {
+  case StackProtectorMode::None:
+    break;
+  case StackProtectorMode::Basic:
+    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fstack_protector));
+    break;
+  case StackProtectorMode::Strong:
+    DAL->AddFlagArg(nullptr,
+                    Opts.getOption(options::OPT_fstack_protector_strong));
+    break;
+  case StackProtectorMode::All:
+    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fstack_protector_all));
+    break;
   }
+
+  switch (FramePointer) {
+  case FramePointerMode::None:
+    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fomit_frame_pointer));
+    break;
+  case FramePointerMode::NonLeaf:
+    // 葉の関数も rbp を一般のレジスターに使わず、フレームの連なりを保つ。
+    DAL->AddFlagArg(nullptr,
+                    Opts.getOption(options::OPT_fno_omit_frame_pointer));
+    DAL->AddFlagArg(nullptr,
+                    Opts.getOption(options::OPT_momit_leaf_frame_pointer));
+    DAL->AddFlagArg(nullptr,
+                    Opts.getOption(options::OPT_mreserve_frame_pointer_reg));
+    break;
+  case FramePointerMode::All:
+    DAL->AddFlagArg(nullptr,
+                    Opts.getOption(options::OPT_fno_omit_frame_pointer));
+    DAL->AddFlagArg(nullptr,
+                    Opts.getOption(options::OPT_mno_omit_leaf_frame_pointer));
+    break;
+  }
+
+  if (Debug == DebugTables::Lines)
+    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_gline_tables_only));
 
   if (Env == Environment::Kernel)
     DAL->AddJoinedArg(nullptr, Opts.getOption(options::OPT_mharden_sls_EQ),
@@ -725,27 +818,62 @@ void Nocturne::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
   }
 }
 
+SanitizerMask
+Nocturne::getSupportedSanitizers(BoundArch BA,
+                                 Action::OffloadKind DeviceOffloadKind) const {
+  return ToolChain::getSupportedSanitizers(BA, DeviceOffloadKind) &
+         ~(SanitizerKind::KCFI | SanitizerKind::Function | SanitizerKind::CFI |
+           SanitizerKind::CFICastStrict | SanitizerKind::ShadowCallStack);
+}
+
 void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
                                      ArgStringList &CC1Args, BoundArch,
                                      Action::OffloadKind) const {
   // C / C++ インラインアセンブリーは常に Intel 構文（docs/nocturne-native-abi.md §0）。
   CC1Args.push_back("-inline-asm=intel");
 
-  // kernel / uefi では呼び出し規約を分裂させずに単一 ABI のまま境界での
-  // 浮動小数・ベクター型使用をハードエラーにし、TLS も禁止する。
-  if (Env == Environment::Kernel || Env == Environment::UEFI) {
-    CC1Args.push_back("-nocturne-no-vector-boundary");
-    CC1Args.push_back("-nocturne-no-tls");
+  // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤りと、
+  // TLS が無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。
+  CC1Args.push_back(
+      DriverArgs.MakeArgString(Twine("-nocturne-environment=") + envName(Env)));
+
+  // 機能の名前と道の条件（docs/nocturne-clang-cli.md の 2.4）。並べた順のまま。
+  for (const Arg *A : DriverArgs.filtered(options::OPT_nocturne_feature_EQ,
+                                          options::OPT_nocturne_path_EQ)) {
+    CC1Args.push_back(A->getOption().matches(options::OPT_nocturne_feature_EQ)
+                          ? "-nocturne-feature"
+                          : "-nocturne-path");
+    CC1Args.push_back(A->getValue());
   }
 
-  // --simd-instructions=no のときは関数本体での SIMD/x87 命令生成を禁止する
-  // （呼び出し規約は変えない）。ベクターの機能は全部 sse か mmx を前提に持つので、
-  // この三つを切ると、それを前提にする機能も全部切れる。
-  if (!SIMDInstructionsEnabled) {
-    static constexpr const char *DisabledFeatures[] = {"-x87", "-mmx", "-sse"};
-    for (const char *F : DisabledFeatures) {
+  // user 環境は、コンパイラーが出す呼び出しを core.NLIB からインポートする。
+  // 自分のイメージの名前のライブラリーは、インポートにしない（2.1、2.2）。
+  if (Env == Environment::User)
+    CC1Args.push_back("-nocturne-libcall-imports");
+  if (std::optional<std::string> Name = getImageName(DriverArgs)) {
+    CC1Args.push_back("-nocturne-image-name");
+    CC1Args.push_back(DriverArgs.MakeArgString(*Name));
+  }
+
+  // スタックの頁を、低い番地へ向かって一つずつ触る（どの環境もガードの頁を持つ）。
+  CC1Args.push_back("-fstack-clash-protection");
+
+  // CoreFoundation の定数の文字列は無い（__CONSTANT_CFSTRINGS__ を出さない）。
+  CC1Args.push_back("-fno-constant-cfstrings");
+
+  // x87 と MMX は、どの環境でも使わない（docs/nocturne-native-abi.md の §0）。
+  // 浮動小数とベクターは、ベクターのレジスターで扱う。
+  // --simd-instructions=no のときは sse も切る（呼び出し規約は変えない）。
+  // ベクターの機能は全部 sse を前提に持つので、それも全部切れる。
+  static constexpr const char *AlwaysDisabled[] = {"-x87", "-mmx"};
+  static constexpr const char *SIMDDisabled[] = {"-sse"};
+  auto Disable = [&](llvm::ArrayRef<const char *> Features) {
+    for (const char *F : Features) {
       CC1Args.push_back("-target-feature");
       CC1Args.push_back(F);
     }
-  }
+  };
+  Disable(AlwaysDisabled);
+  if (!SIMDInstructionsEnabled)
+    Disable(SIMDDisabled);
 }

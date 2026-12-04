@@ -691,7 +691,7 @@ private:
     bool SchedulerWorklistVisited;
   };
 
-  uint32_t CFIType = 0;
+  uint64_t CFIType = 0;
 
 public:
   //===--------------------------------------------------------------------===//
@@ -1115,8 +1115,8 @@ public:
     return Flags.Flags & SDNodeFlags::PoisonGeneratingFlags;
   }
 
-  void setCFIType(uint32_t Type) { CFIType = Type; }
-  uint32_t getCFIType() const { return CFIType; }
+  void setCFIType(uint64_t Type) { CFIType = Type; }
+  uint64_t getCFIType() const { return CFIType; }
 
   /// Return the number of values defined/returned by this operator.
   unsigned getNumValues() const { return NumValues; }

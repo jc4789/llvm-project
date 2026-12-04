@@ -88,13 +88,28 @@ FunctionPass *createX86InsertVZeroUpperLegacyPass();
 /// This pass inserts ENDBR instructions before indirect jump/call
 /// destinations as part of CET IBT mechanism.
 class X86IndirectBranchTrackingPass
-    : public OptionalPassInfoMixin<X86IndirectBranchTrackingPass> {
+    : public RequiredPassInfoMixin<X86IndirectBranchTrackingPass> {
 public:
   PreservedAnalyses run(MachineFunction &MF,
                         MachineFunctionAnalysisManager &MFAM);
 };
 
 FunctionPass *createX86IndirectBranchTrackingLegacyPass();
+
+namespace X86 {
+/// 間接の分岐の先を全部 ENDBR64 で始めるか。Nocturne では常に
+/// （docs/nocturne-native-abi.md の §0 の前向きの CFI）、ほかのターゲットは
+/// モジュールの印 cf-protection-branch で決める。
+bool hasBranchTargetTracking(const Triple &TT, const Module &M);
+/// 間接の分岐の検査を外す前置 NOTRACK を使うか（分岐の表の間接の分岐と、
+/// nocf_check の呼び出し）。Nocturne は NOTRACK を使わず、分岐の表の先にも
+/// ENDBR64 を置く。
+bool useNoTrackPrefix(const Triple &TT, const Module &M);
+/// シャドウスタックに合うコードを出すか。Nocturne では常に（§0 の
+/// 「シャドウスタックとスタックの切り替え」）、ほかのターゲットはモジュールの印
+/// cf-protection-return で決める。
+bool hasShadowStack(const Triple &TT, const Module &M);
+} // namespace X86
 
 /// Return a pass that pads short functions with NOOPs.
 /// This will prevent a stall when returning on the Atom.

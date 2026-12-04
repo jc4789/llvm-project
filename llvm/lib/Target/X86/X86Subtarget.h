@@ -19,7 +19,9 @@
 #include "X86InstrInfo.h"
 #include "X86SelectionDAGInfo.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
+#include "llvm/ADT/Twine.h"
 #include "llvm/IR/CallingConv.h"
+#include "llvm/Support/ErrorHandling.h"
 #include "llvm/TargetParser/Triple.h"
 #include <bitset>
 #include <climits>
@@ -102,6 +104,10 @@ class X86Subtarget final : public X86GenSubtargetInfo {
 
   /// Required vector width from function attribute.
   unsigned RequiredVectorWidth;
+
+  /// この subtarget で組む関数の任意の道の条件の並び（Nocturne の docs/nos.md
+  /// の 3.12。llvm/IR/NOSAttributes.h の PathsAttr）。道を持たなければ空。
+  std::string NocturnePaths;
 
   bool HasUserReservedRegisters;
 
@@ -312,28 +318,32 @@ public:
   bool isTargetFuchsia() const { return TargetTriple.isOSFuchsia(); }
   bool isTargetNocturne() const { return TargetTriple.isOSNocturne(); }
 
-  /// CC が Nocturne の呼び方（docs/nocturne-native-abi.md の §0）か。Nocturne
-  /// では、ほかの系の呼び方を名指さない関数は、どれも Nocturne の呼び方を使う
-  /// （X86CallingConv.td の CC_X86_64 と RetCC_X86_64 が CC_X86_64_Nocturne と
-  /// RetCC_X86_64_Nocturne に回す呼び方と同じ）。
+  /// CC が Nocturne の呼び方（docs/nocturne-native-abi.md の §0）か。C と、
+  /// LLVM が内部の関数に選ぶ fast・cold・tail は、§0 の呼び方で渡し、§0 の
+  /// レジスターだけを保つ（X86CallingConv.td の CC_X86_64 と RetCC_X86_64 が
+  /// CC_X86_64_Nocturne と RetCC_X86_64_Nocturne に回す呼び方）。
   bool isCallingConvNocturne(CallingConv::ID CC) const {
     if (!Is64Bit || !isTargetNocturne())
       return false;
     switch (CC) {
-    case CallingConv::GHC:
-    case CallingConv::HiPE:
-    case CallingConv::AnyReg:
-    case CallingConv::Win64:
-    case CallingConv::X86_64_SysV:
-    case CallingConv::X86_VectorCall:
-    case CallingConv::X86_RegCall:
-    case CallingConv::PreserveNone:
-    case CallingConv::X86_INTR:
-    case CallingConv::Intel_OCL_BI:
-      return false;
-    default:
+    case CallingConv::C:
+    case CallingConv::Fast:
+    case CallingConv::Cold:
+    case CallingConv::Tail:
       return true;
+    default:
+      return false;
     }
+  }
+
+  /// Nocturne の対象は、§0 の呼び方と、UEFI のファームウェアを呼ぶ Win64 の
+  /// ほかの呼び方を持たない。ほかの呼び方で定義した関数と呼び出しを誤りにする。
+  void checkNocturneCallingConv(CallingConv::ID CC) const {
+    if (isTargetNocturne() && !isCallingConvNocturne(CC) &&
+        CC != CallingConv::Win64)
+      reportFatalUsageError("Nocturne の対象は呼び方 " + Twine(CC) +
+                            " を持たない（§0 の呼び方と、UEFI のファームウェアを"
+                            "呼ぶ Win64 だけ）");
   }
 
   bool isLFI() const { return TargetTriple.isLFI(); }
@@ -421,6 +431,19 @@ public:
                                                 const Module &M) const;
   unsigned char
   classifyGlobalFunctionReference(const GlobalValue *GV) const override;
+  /// コンパイラーが作る外の名前 Name（libcall）への呼び出し。
+  unsigned char classifyExternalCall(StringRef Name, const Module &M) const;
+
+  /// この subtarget で組む関数の、任意の道の条件の並び。
+  void setNocturnePaths(StringRef Paths) { NocturnePaths = Paths.str(); }
+
+private:
+  /// .NOS の参照（docs/nos.md の 3.4、3.12、5.3）。GV が null なのは、コンパイラー
+  /// が作る呼び出しの外の名前（libcall）。
+  unsigned char classifyNOSReference(const GlobalValue *GV, const Module &M,
+                                     bool ForCall) const;
+
+public:
 
   /// Classify a blockaddress reference for the current subtarget according to
   /// how we should reference it in a non-pcrel context.

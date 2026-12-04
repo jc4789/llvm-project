@@ -57,7 +57,7 @@ let Features = "sse2", Attributes = [NoThrow] in {
 }
 
 let Features = "sse4.1", Attributes = [NoThrow, Const, Constexpr, RequiredVectorWidth<128>] in {
-  def vec_set_v2di : X86Builtin<"_Vector<2, long long int>(_Vector<2, long long int>, long long int, _Constant int)">;
+  def vec_set_v2di : X86Builtin<"_Vector<2, long long int>(_Vector<2, long long int>, long long int, _Constant int32_t)">;
 }
 
 let Features = "crc32", Attributes = [NoThrow, Const, Constexpr] in {
@@ -65,18 +65,18 @@ let Features = "crc32", Attributes = [NoThrow, Const, Constexpr] in {
 }
 
 let Features = "avx", Attributes = [NoThrow, Const, Constexpr, RequiredVectorWidth<256>] in {
-  def vec_ext_v4di : X86Builtin<"long long int(_Vector<4, long long int>, _Constant int)">;
-  def vec_set_v4di : X86Builtin<"_Vector<4, long long int>(_Vector<4, long long int>, long long int, _Constant int)">;
+  def vec_ext_v4di : X86Builtin<"long long int(_Vector<4, long long int>, _Constant int32_t)">;
+  def vec_set_v4di : X86Builtin<"_Vector<4, long long int>(_Vector<4, long long int>, long long int, _Constant int32_t)">;
 }
 
 let Features = "fsgsbase", Attributes = [NoThrow] in {
-  def rdfsbase32 : X86Builtin<"unsigned int()">;
+  def rdfsbase32 : X86Builtin<"uint32_t()">;
   def rdfsbase64 : X86Builtin<"unsigned long long int()">;
-  def rdgsbase32 : X86Builtin<"unsigned int()">;
+  def rdgsbase32 : X86Builtin<"uint32_t()">;
   def rdgsbase64 : X86Builtin<"unsigned long long int()">;
-  def wrfsbase32 : X86Builtin<"void(unsigned int)">;
+  def wrfsbase32 : X86Builtin<"void(uint32_t)">;
   def wrfsbase64 : X86Builtin<"void(unsigned long long int)">;
-  def wrgsbase32 : X86Builtin<"void(unsigned int)">;
+  def wrgsbase32 : X86Builtin<"void(uint32_t)">;
   def wrgsbase64 : X86Builtin<"void(unsigned long long int)">;
 }
 
@@ -119,11 +119,11 @@ let Attributes = [NoThrow, Constexpr] in {
 }
 
 let Features = "rdrnd", Attributes = [NoThrow] in {
-  def rdrand64_step : X86Builtin<"unsigned int(unsigned long long int *)">;
+  def rdrand64_step : X86Builtin<"uint32_t(unsigned long long int *)">;
 }
 
 let Features = "rdseed", Attributes = [NoThrow] in {
-  def rdseed64_step : X86Builtin<"unsigned int(unsigned long long int *)">;
+  def rdseed64_step : X86Builtin<"uint32_t(unsigned long long int *)">;
 }
 
 let Features = "bmi", Attributes = [NoThrow, Const, Constexpr] in {
@@ -146,32 +146,32 @@ let Features = "tbm", Attributes = [NoThrow, Const, Constexpr] in {
 }
 
 let Features = "lwp", Attributes = [NoThrow] in {
-  def lwpins64 : X86Builtin<"unsigned char(unsigned long long int, unsigned int, _Constant unsigned int)">;
-  def lwpval64 : X86Builtin<"void(unsigned long long int, unsigned int, _Constant unsigned int)">;
+  def lwpins64 : X86Builtin<"unsigned char(unsigned long long int, uint32_t, _Constant uint32_t)">;
+  def lwpval64 : X86Builtin<"void(unsigned long long int, uint32_t, _Constant uint32_t)">;
 }
 
 let Features = "avx512f", Attributes = [NoThrow, Const, RequiredVectorWidth<128>] in {
-  def vcvtsd2si64 : X86Builtin<"long long int(_Vector<2, double>, _Constant int)">;
-  def vcvtsd2usi64 : X86Builtin<"unsigned long long int(_Vector<2, double>, _Constant int)">;
-  def vcvtss2si64 : X86Builtin<"long long int(_Vector<4, float>, _Constant int)">;
-  def vcvtss2usi64 : X86Builtin<"unsigned long long int(_Vector<4, float>, _Constant int)">;
-  def vcvttsd2si64 : X86Builtin<"long long int(_Vector<2, double>, _Constant int)">;
-  def vcvttsd2usi64 : X86Builtin<"unsigned long long int(_Vector<2, double>, _Constant int)">;
-  def vcvttss2si64 : X86Builtin<"long long int(_Vector<4, float>, _Constant int)">;
-  def vcvttss2usi64 : X86Builtin<"unsigned long long int(_Vector<4, float>, _Constant int)">;
-  def cvtsi2sd64 : X86Builtin<"_Vector<2, double>(_Vector<2, double>, long long int, _Constant int)">;
-  def cvtsi2ss64 : X86Builtin<"_Vector<4, float>(_Vector<4, float>, long long int, _Constant int)">;
-  def cvtusi2sd64 : X86Builtin<"_Vector<2, double>(_Vector<2, double>, unsigned long long int, _Constant int)">;
-  def cvtusi2ss64 : X86Builtin<"_Vector<4, float>(_Vector<4, float>, unsigned long long int, _Constant int)">;
+  def vcvtsd2si64 : X86Builtin<"long long int(_Vector<2, double>, _Constant int32_t)">;
+  def vcvtsd2usi64 : X86Builtin<"unsigned long long int(_Vector<2, double>, _Constant int32_t)">;
+  def vcvtss2si64 : X86Builtin<"long long int(_Vector<4, float>, _Constant int32_t)">;
+  def vcvtss2usi64 : X86Builtin<"unsigned long long int(_Vector<4, float>, _Constant int32_t)">;
+  def vcvttsd2si64 : X86Builtin<"long long int(_Vector<2, double>, _Constant int32_t)">;
+  def vcvttsd2usi64 : X86Builtin<"unsigned long long int(_Vector<2, double>, _Constant int32_t)">;
+  def vcvttss2si64 : X86Builtin<"long long int(_Vector<4, float>, _Constant int32_t)">;
+  def vcvttss2usi64 : X86Builtin<"unsigned long long int(_Vector<4, float>, _Constant int32_t)">;
+  def cvtsi2sd64 : X86Builtin<"_Vector<2, double>(_Vector<2, double>, long long int, _Constant int32_t)">;
+  def cvtsi2ss64 : X86Builtin<"_Vector<4, float>(_Vector<4, float>, long long int, _Constant int32_t)">;
+  def cvtusi2sd64 : X86Builtin<"_Vector<2, double>(_Vector<2, double>, unsigned long long int, _Constant int32_t)">;
+  def cvtusi2ss64 : X86Builtin<"_Vector<4, float>(_Vector<4, float>, unsigned long long int, _Constant int32_t)">;
 }
 
 let Features = "avx512fp16", Attributes = [NoThrow, Const, RequiredVectorWidth<128>] in {
-  def vcvtsh2si64 : X86Builtin<"long long int(_Vector<8, _Float16>, _Constant int)">;
-  def vcvtsh2usi64 : X86Builtin<"unsigned long long int(_Vector<8, _Float16>, _Constant int)">;
-  def vcvtusi642sh : X86Builtin<"_Vector<8, _Float16>(_Vector<8, _Float16>, unsigned long long int, _Constant int)">;
-  def vcvtsi642sh : X86Builtin<"_Vector<8, _Float16>(_Vector<8, _Float16>, long long int, _Constant int)">;
-  def vcvttsh2si64 : X86Builtin<"long long int(_Vector<8, _Float16>, _Constant int)">;
-  def vcvttsh2usi64 : X86Builtin<"unsigned long long int(_Vector<8, _Float16>, _Constant int)">;
+  def vcvtsh2si64 : X86Builtin<"long long int(_Vector<8, _Float16>, _Constant int32_t)">;
+  def vcvtsh2usi64 : X86Builtin<"unsigned long long int(_Vector<8, _Float16>, _Constant int32_t)">;
+  def vcvtusi642sh : X86Builtin<"_Vector<8, _Float16>(_Vector<8, _Float16>, unsigned long long int, _Constant int32_t)">;
+  def vcvtsi642sh : X86Builtin<"_Vector<8, _Float16>(_Vector<8, _Float16>, long long int, _Constant int32_t)">;
+  def vcvttsh2si64 : X86Builtin<"long long int(_Vector<8, _Float16>, _Constant int32_t)">;
+  def vcvttsh2usi64 : X86Builtin<"unsigned long long int(_Vector<8, _Float16>, _Constant int32_t)">;
 }
 
 let Features = "movdiri", Attributes = [NoThrow] in {
@@ -179,10 +179,10 @@ let Features = "movdiri", Attributes = [NoThrow] in {
 }
 
 let Features = "avx10.2", Attributes = [NoThrow, Const, RequiredVectorWidth<128>] in {
-  def vcvttsd2sis64 : X86Builtin<"long long int(_Vector<2, double>, _Constant int)">;
-  def vcvttsd2usis64 : X86Builtin<"unsigned long long int(_Vector<2, double>, _Constant int)">;
-  def vcvttss2sis64 : X86Builtin<"long long int(_Vector<4, float>, _Constant int)">;
-  def vcvttss2usis64 : X86Builtin<"unsigned long long int(_Vector<4, float>, _Constant int)">;
+  def vcvttsd2sis64 : X86Builtin<"long long int(_Vector<2, double>, _Constant int32_t)">;
+  def vcvttsd2usis64 : X86Builtin<"unsigned long long int(_Vector<2, double>, _Constant int32_t)">;
+  def vcvttss2sis64 : X86Builtin<"long long int(_Vector<4, float>, _Constant int32_t)">;
+  def vcvttss2usis64 : X86Builtin<"unsigned long long int(_Vector<4, float>, _Constant int32_t)">;
 }
 
 let Features = "uintr", Attributes = [NoThrow] in {
@@ -199,60 +199,60 @@ let Features = "usermsr", Attributes = [NoThrow] in {
 
 let Features = "amx-tile", Attributes = [NoThrow] in {
   def tile_loadconfig_internal : X86Builtin<"void(void const *)">;
-  def tileloadd64_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, void const *, size_t)">;
+  def tileloadd64_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, void const *, size_t)">;
 }
 
 let Features = "amx-movrs", Attributes = [NoThrow] in {
-  def tileloaddrs64_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, void const *, size_t)">;
+  def tileloaddrs64_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, void const *, size_t)">;
 }
 
 let Features = "amx-tile", Attributes = [NoThrow] in {
-  def tileloaddt164_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, void const *, size_t)">;
+  def tileloaddt164_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, void const *, size_t)">;
 }
 
 let Features = "amx-movrs", Attributes = [NoThrow] in {
-  def tileloaddrst164_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, void const *, size_t)">;
+  def tileloaddrst164_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, void const *, size_t)">;
 }
 
 let Features = "amx-int8", Attributes = [NoThrow] in {
-  def tdpbssd_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tdpbsud_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tdpbusd_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tdpbuud_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
+  def tdpbssd_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tdpbsud_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tdpbusd_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tdpbuud_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
 }
 
 let Features = "amx-tile", Attributes = [NoThrow] in {
-  def tilestored64_internal : X86Builtin<"void(unsigned short, unsigned short, void *, size_t, _Vector<256, int>)">;
-  def tilezero_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short)">;
+  def tilestored64_internal : X86Builtin<"void(unsigned short, unsigned short, void *, size_t, _Vector<256, int32_t>)">;
+  def tilezero_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short)">;
 }
 
 let Features = "amx-bf16", Attributes = [NoThrow] in {
-  def tdpbf16ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
+  def tdpbf16ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
 }
 
 let Features = "amx-fp16", Attributes = [NoThrow] in {
-  def tdpfp16ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
+  def tdpfp16ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
 }
 
 let Features = "amx-complex", Attributes = [NoThrow] in {
-  def tcmmimfp16ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tcmmrlfp16ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
+  def tcmmimfp16ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tcmmrlfp16ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
 }
 
 let Features = "amx-avx512,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<512>] in {
-  def tcvtrowd2ps_internal : X86Builtin<"_Vector<16, float>(unsigned short, unsigned short, _Vector<256, int>, unsigned int)">;
-  def tcvtrowps2bf16h_internal : X86Builtin<"_Vector<32, __bf16>(unsigned short, unsigned short, _Vector<256, int>, unsigned int)">;
-  def tcvtrowps2bf16l_internal : X86Builtin<"_Vector<32, __bf16>(unsigned short, unsigned short, _Vector<256, int>, unsigned int)">;
-  def tcvtrowps2phh_internal : X86Builtin<"_Vector<32, _Float16>(unsigned short, unsigned short, _Vector<256, int>, unsigned int)">;
-  def tcvtrowps2phl_internal : X86Builtin<"_Vector<32, _Float16>(unsigned short, unsigned short, _Vector<256, int>, unsigned int)">;
-  def tilemovrow_internal : X86Builtin<"_Vector<16, int>(unsigned short, unsigned short, _Vector<256, int>, unsigned int)">;
+  def tcvtrowd2ps_internal : X86Builtin<"_Vector<16, float>(unsigned short, unsigned short, _Vector<256, int32_t>, uint32_t)">;
+  def tcvtrowps2bf16h_internal : X86Builtin<"_Vector<32, __bf16>(unsigned short, unsigned short, _Vector<256, int32_t>, uint32_t)">;
+  def tcvtrowps2bf16l_internal : X86Builtin<"_Vector<32, __bf16>(unsigned short, unsigned short, _Vector<256, int32_t>, uint32_t)">;
+  def tcvtrowps2phh_internal : X86Builtin<"_Vector<32, _Float16>(unsigned short, unsigned short, _Vector<256, int32_t>, uint32_t)">;
+  def tcvtrowps2phl_internal : X86Builtin<"_Vector<32, _Float16>(unsigned short, unsigned short, _Vector<256, int32_t>, uint32_t)">;
+  def tilemovrow_internal : X86Builtin<"_Vector<16, int32_t>(unsigned short, unsigned short, _Vector<256, int32_t>, uint32_t)">;
 }
 
 let Features = "amx-fp8", Attributes = [NoThrow] in {
-  def tdpbf8ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tdpbhf8ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tdphbf8ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
-  def tdphf8ps_internal : X86Builtin<"_Vector<256, int>(unsigned short, unsigned short, unsigned short, _Vector<256, int>, _Vector<256, int>, _Vector<256, int>)">;
+  def tdpbf8ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tdpbhf8ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tdphbf8ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
+  def tdphf8ps_internal : X86Builtin<"_Vector<256, int32_t>(unsigned short, unsigned short, unsigned short, _Vector<256, int32_t>, _Vector<256, int32_t>, _Vector<256, int32_t>)">;
 }
 
 let Features = "amx-tile", Attributes = [NoThrow] in {
@@ -294,18 +294,18 @@ let Features = "amx-complex", Attributes = [NoThrow] in {
 }
 
 let Features = "amx-avx512,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<512>] in {
-  def tcvtrowd2ps : X86Builtin<"_Vector<16, float>(_Constant unsigned char, unsigned int)">;
-  def tcvtrowps2bf16h : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, unsigned int)">;
-  def tcvtrowps2bf16l : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, unsigned int)">;
-  def tcvtrowps2phh : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, unsigned int)">;
-  def tcvtrowps2phl : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, unsigned int)">;
-  def tilemovrow : X86Builtin<"_Vector<16, int>(_Constant unsigned char, unsigned int)">;
-  def tcvtrowd2psi : X86Builtin<"_Vector<16, float>(_Constant unsigned char, _Constant unsigned int)">;
-  def tcvtrowps2bf16hi : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, _Constant unsigned int)">;
-  def tcvtrowps2bf16li : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, _Constant unsigned int)">;
-  def tcvtrowps2phhi : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, _Constant unsigned int)">;
-  def tcvtrowps2phli : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, _Constant unsigned int)">;
-  def tilemovrowi : X86Builtin<"_Vector<16, int>(_Constant unsigned char, _Constant unsigned int)">;
+  def tcvtrowd2ps : X86Builtin<"_Vector<16, float>(_Constant unsigned char, uint32_t)">;
+  def tcvtrowps2bf16h : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, uint32_t)">;
+  def tcvtrowps2bf16l : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, uint32_t)">;
+  def tcvtrowps2phh : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, uint32_t)">;
+  def tcvtrowps2phl : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, uint32_t)">;
+  def tilemovrow : X86Builtin<"_Vector<16, int32_t>(_Constant unsigned char, uint32_t)">;
+  def tcvtrowd2psi : X86Builtin<"_Vector<16, float>(_Constant unsigned char, _Constant uint32_t)">;
+  def tcvtrowps2bf16hi : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, _Constant uint32_t)">;
+  def tcvtrowps2bf16li : X86Builtin<"_Vector<32, __bf16>(_Constant unsigned char, _Constant uint32_t)">;
+  def tcvtrowps2phhi : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, _Constant uint32_t)">;
+  def tcvtrowps2phli : X86Builtin<"_Vector<32, _Float16>(_Constant unsigned char, _Constant uint32_t)">;
+  def tilemovrowi : X86Builtin<"_Vector<16, int32_t>(_Constant unsigned char, _Constant uint32_t)">;
 }
 
 let Features = "amx-fp16", Attributes = [NoThrow] in {
@@ -320,12 +320,12 @@ let Features = "amx-fp8", Attributes = [NoThrow] in {
 }
 
 let Features = "prefetchi", Attributes = [NoThrow, Const] in {
-  def prefetchi : X86Builtin<"void(void const *, unsigned int)">;
+  def prefetchi : X86Builtin<"void(void const *, uint32_t)">;
 }
 
 let Features = "cmpccxadd", Attributes = [NoThrow] in {
-  def cmpccxadd32 : X86Builtin<"signed int(void *, signed int, signed int, _Constant int)">;
-  def cmpccxadd64 : X86Builtin<"signed long long int(signed long long int *, signed long long int, signed long long int, _Constant int)">;
+  def cmpccxadd32 : X86Builtin<"int32_t(void *, int32_t, int32_t, _Constant int32_t)">;
+  def cmpccxadd64 : X86Builtin<"signed long long int(signed long long int *, signed long long int, signed long long int, _Constant int32_t)">;
 }
 
 let Features = "raoint", Attributes = [NoThrow] in {
@@ -338,7 +338,7 @@ let Features = "raoint", Attributes = [NoThrow] in {
 let Features = "movrs", Attributes = [NoThrow] in {
   def movrsqi : X86Builtin<"signed char(void const *)">;
   def movrshi : X86Builtin<"signed short(void const *)">;
-  def movrssi : X86Builtin<"signed int(void const *)">;
+  def movrssi : X86Builtin<"int32_t(void const *)">;
   def movrsdi : X86Builtin<"signed long long int(void const *)">;
 }
 
@@ -355,15 +355,15 @@ let Features = "movrs,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<512>]
 }
 
 let Features = "movrs,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<128>] in {
-  def vmovrsd128 : X86Builtin<"_Vector<4, int>(_Vector<4, int const *>)">;
+  def vmovrsd128 : X86Builtin<"_Vector<4, int32_t>(_Vector<4, int32_t const *>)">;
 }
 
 let Features = "movrs,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<256>] in {
-  def vmovrsd256 : X86Builtin<"_Vector<8, int>(_Vector<8, int const *>)">;
+  def vmovrsd256 : X86Builtin<"_Vector<8, int32_t>(_Vector<8, int32_t const *>)">;
 }
 
 let Features = "movrs,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<512>] in {
-  def vmovrsd512 : X86Builtin<"_Vector<16, int>(_Vector<16, int const *>)">;
+  def vmovrsd512 : X86Builtin<"_Vector<16, int32_t>(_Vector<16, int32_t const *>)">;
 }
 
 let Features = "movrs,avx10.2", Attributes = [NoThrow, RequiredVectorWidth<128>] in {

@@ -31,11 +31,14 @@ using namespace clang;
 using namespace CodeGen;
 
 static llvm::FunctionCallee getFreeExceptionFn(CodeGenModule &CGM) {
+  // void n_exc_discard(void *payload);（docs/nocturne-cxx-abi.md の 7 章）
+  if (CGM.getTarget().getCXXABI().isNocturne())
+    return CGM.CreateNocturneRuntimeFunction(
+        CGM.getContext().VoidTy, {CGM.getContext().VoidPtrTy}, "n_exc_discard",
+        CodeGenModule::NocturneCxxLibrary);
+
   llvm::FunctionType *FTy =
     llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
-
-  if (CGM.getTarget().getCXXABI().isNocturne())
-    return CGM.CreateRuntimeFunction(FTy, "n_exc_discard");
 
   // void __cxa_free_exception(void *thrown_exception);
   return CGM.CreateRuntimeFunction(FTy, "__cxa_free_exception");
@@ -66,6 +69,13 @@ static llvm::FunctionCallee getUnexpectedFn(CodeGenModule &CGM) {
 }
 
 llvm::FunctionCallee CodeGenModule::getTerminateFn() {
+  // [[noreturn]] void n_cxx_panic_terminate(void);（docs/nocturne-cxx-abi.md の
+  // 7 章）
+  if (getLangOpts().CPlusPlus && getTarget().getCXXABI().isNocturne())
+    return CreateNocturneRuntimeFunction(getContext().VoidTy, {},
+                                         "n_cxx_panic_terminate",
+                                         NocturneCxxLibrary);
+
   // void __terminate();
 
   llvm::FunctionType *FTy =
@@ -75,10 +85,7 @@ llvm::FunctionCallee CodeGenModule::getTerminateFn() {
 
   // In C++, use std::terminate().
   if (getLangOpts().CPlusPlus &&
-      getTarget().getCXXABI().isNocturne()) {
-    name = "n_cxx_panic_terminate";
-  } else if (getLangOpts().CPlusPlus &&
-             getTarget().getCXXABI().isItaniumFamily()) {
+      getTarget().getCXXABI().isItaniumFamily()) {
     name = "_ZSt9terminatev";
   } else if (getLangOpts().CPlusPlus &&
              getTarget().getCXXABI().isMicrosoft()) {

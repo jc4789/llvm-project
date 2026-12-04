@@ -67,7 +67,7 @@ const MCExpr *X86NOSTargetObjectFile::getTTypeGlobalReference(
     const GlobalValue *GV, unsigned Encoding, const TargetMachine &TM,
     MachineModuleInfo *MMI, MCStreamer &Streamer) const {
   if ((Encoding & DW_EH_PE_indirect) && (Encoding & DW_EH_PE_pcrel))
-    return MCSymbolRefExpr::create(TM.getSymbol(GV), X86::S_NOS_IMPORT,
+    return MCSymbolRefExpr::create(TM.getSymbol(GV), X86::S_NOS_WORD,
                                    getContext());
   return TargetLoweringObjectFileNOS::getTTypeGlobalReference(
       GV, Encoding, TM, MMI, Streamer);

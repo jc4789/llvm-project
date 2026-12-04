@@ -75,7 +75,7 @@
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_mpsadbw_epu8(__m256i X, __m256i Y, const int M);
+/// __m256i _mm256_mpsadbw_epu8(__m256i X, __m256i Y, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VMPSADBW instruction.
@@ -88,9 +88,9 @@
 ///     An unsigned immediate value specifying the starting positions of the
 ///     bytes to operate on.
 /// \returns A 256-bit vector of [16 x i16] containing the result.
-#define _mm256_mpsadbw_epu8(X, Y, M) \
-  ((__m256i)__builtin_ia32_mpsadbw256((__v32qi)(__m256i)(X), \
-                                      (__v32qi)(__m256i)(Y), (int)(M)))
+#define _mm256_mpsadbw_epu8(X, Y, M)                                           \
+  ((__m256i)__builtin_ia32_mpsadbw256((__v32qi)(__m256i)(X),                   \
+                                      (__v32qi)(__m256i)(Y), (__int32)(M)))
 
 /// Computes the absolute value of each signed byte in the 256-bit integer
 ///    vector \a __a and returns each value in the corresponding byte of
@@ -416,7 +416,7 @@ _mm256_adds_epu16(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_alignr_epi8(__m256i a, __m256i b, const int n);
+/// __m256i _mm256_alignr_epi8(__m256i a, __m256i b, const __int32 n);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPALIGNR instruction.
@@ -573,7 +573,7 @@ _mm256_blendv_epi8(__m256i __V1, __m256i __V2, __m256i __M) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_blend_epi16(__m256i V1, __m256i V2, const int M);
+/// __m256i _mm256_blend_epi16(__m256i V1, __m256i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPBLENDW instruction.
@@ -590,9 +590,9 @@ _mm256_blendv_epi8(__m256i __V1, __m256i __V2, __m256i __M) {
 ///    \a M[0] determines the source for elements 0 and 8, \a M[1] for
 ///    elements 1 and 9, and so forth.
 /// \returns A 256-bit vector of [16 x i16] containing the result.
-#define _mm256_blend_epi16(V1, V2, M) \
-  ((__m256i)__builtin_ia32_pblendw256((__v16hi)(__m256i)(V1), \
-                                      (__v16hi)(__m256i)(V2), (int)(M)))
+#define _mm256_blend_epi16(V1, V2, M)                                          \
+  ((__m256i)__builtin_ia32_pblendw256((__v16hi)(__m256i)(V1),                  \
+                                      (__v16hi)(__m256i)(V2), (__int32)(M)))
 
 /// Compares corresponding bytes in the 256-bit integer vectors in \a __a and
 ///    \a __b for equality and returns the outcomes in the corresponding
@@ -1298,7 +1298,7 @@ _mm256_min_epu32(__m256i __a, __m256i __b) {
 /// \param __a
 ///    A 256-bit integer vector containing the source bytes.
 /// \returns The 32-bit integer mask.
-static __inline__ int __DEFAULT_FN_ATTRS256_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS256_CONSTEXPR
 _mm256_movemask_epi8(__m256i __a) {
   return __builtin_ia32_pmovmskb256((__v32qi)__a);
 }
@@ -1870,7 +1870,7 @@ _mm256_shuffle_epi8(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_shuffle_epi32(__m256i a, const int imm);
+/// __m256i _mm256_shuffle_epi32(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSHUFB instruction.
@@ -1883,8 +1883,8 @@ _mm256_shuffle_epi8(__m256i __a, __m256i __b) {
 ///    result, \a imm[3:2] specifies the index for elements 1 and 5, and so
 ///    forth.
 /// \returns A 256-bit vector of [8 x i32] containing the result.
-#define _mm256_shuffle_epi32(a, imm) \
-  ((__m256i)__builtin_ia32_pshufd256((__v8si)(__m256i)(a), (int)(imm)))
+#define _mm256_shuffle_epi32(a, imm)                                           \
+  ((__m256i)__builtin_ia32_pshufd256((__v8si)(__m256i)(a), (__int32)(imm)))
 
 /// Shuffles 16-bit integers from the 256-bit vector of [16 x i16] in \a a
 ///    according to control information in the integer literal \a imm, and
@@ -1906,7 +1906,7 @@ _mm256_shuffle_epi8(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_shufflehi_epi16(__m256i a, const int imm);
+/// __m256i _mm256_shufflehi_epi16(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSHUFHW instruction.
@@ -1919,8 +1919,8 @@ _mm256_shuffle_epi8(__m256i __a, __m256i __b) {
 ///    result, \a imm[3:2] specifies the index for elements 5 and 9, and so
 ///    forth. Indexes are offset by 4 (so 0 means index 4, and so forth).
 /// \returns A 256-bit vector of [16 x i16] containing the result.
-#define _mm256_shufflehi_epi16(a, imm) \
-  ((__m256i)__builtin_ia32_pshufhw256((__v16hi)(__m256i)(a), (int)(imm)))
+#define _mm256_shufflehi_epi16(a, imm)                                         \
+  ((__m256i)__builtin_ia32_pshufhw256((__v16hi)(__m256i)(a), (__int32)(imm)))
 
 /// Shuffles 16-bit integers from the 256-bit vector of [16 x i16] \a a
 ///    according to control information in the integer literal \a imm, and
@@ -1942,7 +1942,7 @@ _mm256_shuffle_epi8(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_shufflelo_epi16(__m256i a, const int imm);
+/// __m256i _mm256_shufflelo_epi16(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSHUFLW instruction.
@@ -1956,8 +1956,8 @@ _mm256_shuffle_epi8(__m256i __a, __m256i __b) {
 ///    result, \a imm[3:2] specifies the index for elements 1 and 9, and so
 ///    forth.
 /// \returns A 256-bit vector of [16 x i16] containing the result.
-#define _mm256_shufflelo_epi16(a, imm) \
-  ((__m256i)__builtin_ia32_pshuflw256((__v16hi)(__m256i)(a), (int)(imm)))
+#define _mm256_shufflelo_epi16(a, imm)                                         \
+  ((__m256i)__builtin_ia32_pshuflw256((__v16hi)(__m256i)(a), (__int32)(imm)))
 
 /// Sets each byte of the result to the corresponding byte of the 256-bit
 ///    integer vector in \a __a, the negative of that byte, or zero, depending
@@ -2026,7 +2026,7 @@ _mm256_sign_epi32(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_slli_si256(__m256i a, const int imm);
+/// __m256i _mm256_slli_si256(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSLLDQ instruction.
@@ -2038,7 +2038,7 @@ _mm256_sign_epi32(__m256i __a, __m256i __b) {
 /// \returns A 256-bit integer vector containing the result.
 #define _mm256_slli_si256(a, imm)                                              \
   ((__m256i)__builtin_ia32_pslldqi256_byteshift((__v32qi)(__m256i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 /// Shifts each 128-bit half of the 256-bit integer vector \a a left by
 ///    \a imm bytes, shifting in zero bytes, and returns the result. If \a imm
@@ -2047,7 +2047,7 @@ _mm256_sign_epi32(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_bslli_epi128(__m256i a, const int imm);
+/// __m256i _mm256_bslli_epi128(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSLLDQ instruction.
@@ -2059,7 +2059,7 @@ _mm256_sign_epi32(__m256i __a, __m256i __b) {
 /// \returns A 256-bit integer vector containing the result.
 #define _mm256_bslli_epi128(a, imm)                                            \
   ((__m256i)__builtin_ia32_pslldqi256_byteshift((__v32qi)(__m256i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 /// Shifts each 16-bit element of the 256-bit vector of [16 x i16] in \a __a
 ///    left by \a __count bits, shifting in zero bits, and returns the result.
@@ -2075,7 +2075,7 @@ _mm256_sign_epi32(__m256i __a, __m256i __b) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [16 x i16] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_slli_epi16(__m256i __a, int __count) {
+_mm256_slli_epi16(__m256i __a, __int32 __count) {
   return (__m256i)__builtin_ia32_psllwi256((__v16hi)__a, __count);
 }
 
@@ -2113,7 +2113,7 @@ _mm256_sll_epi16(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [8 x i32] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_slli_epi32(__m256i __a, int __count) {
+_mm256_slli_epi32(__m256i __a, __int32 __count) {
   return (__m256i)__builtin_ia32_pslldi256((__v8si)__a, __count);
 }
 
@@ -2151,7 +2151,7 @@ _mm256_sll_epi32(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [4 x i64] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_slli_epi64(__m256i __a, int __count) {
+_mm256_slli_epi64(__m256i __a, __int32 __count) {
   return __builtin_ia32_psllqi256((__v4di)__a, __count);
 }
 
@@ -2190,7 +2190,7 @@ _mm256_sll_epi64(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [16 x i16] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_srai_epi16(__m256i __a, int __count) {
+_mm256_srai_epi16(__m256i __a, __int32 __count) {
   return (__m256i)__builtin_ia32_psrawi256((__v16hi)__a, __count);
 }
 
@@ -2230,7 +2230,7 @@ _mm256_sra_epi16(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [8 x i32] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_srai_epi32(__m256i __a, int __count) {
+_mm256_srai_epi32(__m256i __a, __int32 __count) {
   return (__m256i)__builtin_ia32_psradi256((__v8si)__a, __count);
 }
 
@@ -2262,7 +2262,7 @@ _mm256_sra_epi32(__m256i __a, __m128i __count) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_srli_si256(__m256i a, const int imm);
+/// __m256i _mm256_srli_si256(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSRLDQ instruction.
@@ -2274,7 +2274,7 @@ _mm256_sra_epi32(__m256i __a, __m128i __count) {
 /// \returns A 256-bit integer vector containing the result.
 #define _mm256_srli_si256(a, imm)                                              \
   ((__m256i)__builtin_ia32_psrldqi256_byteshift((__v32qi)(__m256i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 /// Shifts each 128-bit half of the 256-bit integer vector in \a a right by
 ///    \a imm bytes, shifting in zero bytes, and returns the result. If
@@ -2283,7 +2283,7 @@ _mm256_sra_epi32(__m256i __a, __m128i __count) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_bsrli_epi128(__m256i a, const int imm);
+/// __m256i _mm256_bsrli_epi128(__m256i a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPSRLDQ instruction.
@@ -2295,7 +2295,7 @@ _mm256_sra_epi32(__m256i __a, __m128i __count) {
 /// \returns A 256-bit integer vector containing the result.
 #define _mm256_bsrli_epi128(a, imm)                                            \
   ((__m256i)__builtin_ia32_psrldqi256_byteshift((__v32qi)(__m256i)(a),         \
-                                                (int)(imm)))
+                                                (__int32)(imm)))
 
 /// Shifts each 16-bit element of the 256-bit vector of [16 x i16] in \a __a
 ///    right by \a __count bits, shifting in zero bits, and returns the result.
@@ -2311,7 +2311,7 @@ _mm256_sra_epi32(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [16 x i16] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_srli_epi16(__m256i __a, int __count) {
+_mm256_srli_epi16(__m256i __a, __int32 __count) {
   return (__m256i)__builtin_ia32_psrlwi256((__v16hi)__a, __count);
 }
 
@@ -2349,7 +2349,7 @@ _mm256_srl_epi16(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [8 x i32] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_srli_epi32(__m256i __a, int __count) {
+_mm256_srli_epi32(__m256i __a, __int32 __count) {
   return (__m256i)__builtin_ia32_psrldi256((__v8si)__a, __count);
 }
 
@@ -2387,7 +2387,7 @@ _mm256_srl_epi32(__m256i __a, __m128i __count) {
 ///    An unsigned integer value specifying the shift count (in bits).
 /// \returns A 256-bit vector of [4 x i64] containing the result.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256_CONSTEXPR
-_mm256_srli_epi64(__m256i __a, int __count) {
+_mm256_srli_epi64(__m256i __a, __int32 __count) {
   return __builtin_ia32_psrlqi256((__v4di)__a, __count);
 }
 
@@ -3007,7 +3007,7 @@ _mm256_broadcastsi128_si256(__m128i __X) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_blend_epi32(__m128i V1, __m128i V2, const int M);
+/// __m128i _mm_blend_epi32(__m128i V1, __m128i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPBLENDDD instruction.
@@ -3022,9 +3022,9 @@ _mm256_broadcastsi128_si256(__m128i __X) {
 ///    corresponds to the index of a copied value. When a mask bit is 0, the
 ///    element is copied from \a V1; otherwise, it is copied from \a V2.
 /// \returns A 128-bit vector of [4 x i32] containing the result.
-#define _mm_blend_epi32(V1, V2, M) \
-  ((__m128i)__builtin_ia32_pblendd128((__v4si)(__m128i)(V1), \
-                                      (__v4si)(__m128i)(V2), (int)(M)))
+#define _mm_blend_epi32(V1, V2, M)                                             \
+  ((__m128i)__builtin_ia32_pblendd128((__v4si)(__m128i)(V1),                   \
+                                      (__v4si)(__m128i)(V2), (__int32)(M)))
 
 /// Merges 32-bit integer elements from either of the two 256-bit vectors of
 ///    [8 x i32] in \a V1 or \a V2 to return a 256-bit vector of [8 x i32],
@@ -3044,7 +3044,7 @@ _mm256_broadcastsi128_si256(__m128i __X) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_blend_epi32(__m256i V1, __m256i V2, const int M);
+/// __m256i _mm256_blend_epi32(__m256i V1, __m256i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPBLENDDD instruction.
@@ -3059,9 +3059,9 @@ _mm256_broadcastsi128_si256(__m128i __X) {
 ///    corresponds to the index of a copied value. When a mask bit is 0, the
 ///    element is copied from \a V1; otherwise, it is copied from \a V2.
 /// \returns A 256-bit vector of [8 x i32] containing the result.
-#define _mm256_blend_epi32(V1, V2, M) \
-  ((__m256i)__builtin_ia32_pblendd256((__v8si)(__m256i)(V1), \
-                                      (__v8si)(__m256i)(V2), (int)(M)))
+#define _mm256_blend_epi32(V1, V2, M)                                          \
+  ((__m256i)__builtin_ia32_pblendd256((__v8si)(__m256i)(V1),                   \
+                                      (__v8si)(__m256i)(V2), (__int32)(M)))
 
 /// Broadcasts the low byte from the 128-bit integer vector in \a __X to all
 ///    bytes of the 256-bit result.
@@ -3225,7 +3225,7 @@ _mm256_permutevar8x32_epi32(__m256i __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256d _mm256_permute4x64_pd(__m256d V, const int M);
+/// __m256d _mm256_permute4x64_pd(__m256d V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPERMPD instruction.
@@ -3237,8 +3237,8 @@ _mm256_permutevar8x32_epi32(__m256i __a, __m256i __b) {
 ///    \a M[1:0] specifies the index in \a a for element 0 of the result,
 ///    \a M[3:2] specifies the index for element 1, and so forth.
 /// \returns A 256-bit vector of [4 x double] containing the result.
-#define _mm256_permute4x64_pd(V, M) \
-  ((__m256d)__builtin_ia32_permdf256((__v4df)(__m256d)(V), (int)(M)))
+#define _mm256_permute4x64_pd(V, M)                                            \
+  ((__m256d)__builtin_ia32_permdf256((__v4df)(__m256d)(V), (__int32)(M)))
 
 /// Sets the result's 256-bit vector of [8 x float] to copies of elements of
 ///    the 256-bit vector of [8 x float] in \a __a as specified by indexes in
@@ -3282,7 +3282,7 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_permute4x64_epi64(__m256i V, const int M);
+/// __m256i _mm256_permute4x64_epi64(__m256i V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPERMQ instruction.
@@ -3294,8 +3294,8 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 ///    \a M[1:0] specifies the index in \a a for element 0 of the result,
 ///    \a M[3:2] specifies the index for element 1, and so forth.
 /// \returns A 256-bit vector of [4 x i64] containing the result.
-#define _mm256_permute4x64_epi64(V, M) \
-  ((__m256i)__builtin_ia32_permdi256((__v4di)(__m256i)(V), (int)(M)))
+#define _mm256_permute4x64_epi64(V, M)                                         \
+  ((__m256i)__builtin_ia32_permdi256((__v4di)(__m256i)(V), (__int32)(M)))
 
 /// Sets each half of the 256-bit result either to zero or to one of the
 ///    four possible 128-bit halves of the 256-bit vectors \a V1 and \a V2,
@@ -3321,7 +3321,7 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_permute2x128_si256(__m256i V1, __m256i V2, const int M);
+/// __m256i _mm256_permute2x128_si256(__m256i V1, __m256i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPERM2I128 instruction.
@@ -3340,8 +3340,9 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 ///    2: the lower half of \a V2 \n
 ///    3: the upper half of \a V2
 /// \returns A 256-bit integer vector containing the result.
-#define _mm256_permute2x128_si256(V1, V2, M) \
-  ((__m256i)__builtin_ia32_permti256((__m256i)(V1), (__m256i)(V2), (int)(M)))
+#define _mm256_permute2x128_si256(V1, V2, M)                                   \
+  ((__m256i)__builtin_ia32_permti256((__m256i)(V1), (__m256i)(V2),             \
+                                     (__int32)(M)))
 
 /// Extracts half of the 256-bit vector \a V to the 128-bit result. If bit 0
 ///     of the immediate \a M is zero, extracts the lower half of the result;
@@ -3350,7 +3351,7 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm256_extracti128_si256(__m256i V, const int M);
+/// __m128i _mm256_extracti128_si256(__m256i V, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VEXTRACTI128 instruction.
@@ -3360,8 +3361,8 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \param M
 ///    An immediate value specifying which half of \a V to extract.
 /// \returns A 128-bit integer vector containing the result.
-#define _mm256_extracti128_si256(V, M) \
-  ((__m128i)__builtin_ia32_extract128i256((__v4di)(__m256i)(V), (int)(M)))
+#define _mm256_extracti128_si256(V, M)                                         \
+  ((__m128i)__builtin_ia32_extract128i256((__v4di)(__m256i)(V), (__int32)(M)))
 
 /// Copies the 256-bit vector \a V1 to the result, then overwrites half of the
 ///     result with the 128-bit vector \a V2. If bit 0 of the immediate \a M
@@ -3371,7 +3372,7 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_inserti128_si256(__m256i V1, __m128i V2, const int M);
+/// __m256i _mm256_inserti128_si256(__m256i V1, __m128i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VINSERTI128 instruction.
@@ -3383,9 +3384,9 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \param M
 ///    An immediate value specifying where to put \a V2 in the result.
 /// \returns A 256-bit integer vector containing the result.
-#define _mm256_inserti128_si256(V1, V2, M) \
-  ((__m256i)__builtin_ia32_insert128i256((__v4di)(__m256i)(V1), \
-                                         (__v2di)(__m128i)(V2), (int)(M)))
+#define _mm256_inserti128_si256(V1, V2, M)                                     \
+  ((__m256i)__builtin_ia32_insert128i256((__v4di)(__m256i)(V1),                \
+                                         (__v2di)(__m128i)(V2), (__int32)(M)))
 
 /// Conditionally loads eight 32-bit integer elements from memory \a __X, if
 ///    the most significant bit of the corresponding element in the mask
@@ -3414,8 +3415,7 @@ _mm256_permutevar8x32_ps(__m256 __a, __m256i __b) {
 /// \returns A 256-bit vector of [8 x i32] containing the loaded or zeroed
 ///    elements.
 static __inline__ __m256i __DEFAULT_FN_ATTRS256
-_mm256_maskload_epi32(int const *__X, __m256i __M)
-{
+_mm256_maskload_epi32(__int32 const *__X, __m256i __M) {
   return (__m256i)__builtin_ia32_maskloadd256((const __v8si *)__X, (__v8si)__M);
 }
 
@@ -3478,8 +3478,7 @@ _mm256_maskload_epi64(long long const *__X, __m256i __M)
 /// \returns A 128-bit vector of [4 x i32] containing the loaded or zeroed
 ///    elements.
 static __inline__ __m128i __DEFAULT_FN_ATTRS128
-_mm_maskload_epi32(int const *__X, __m128i __M)
-{
+_mm_maskload_epi32(__int32 const *__X, __m128i __M) {
   return (__m128i)__builtin_ia32_maskloadd((const __v4si *)__X, (__v4si)__M);
 }
 
@@ -3540,8 +3539,7 @@ _mm_maskload_epi64(long long const *__X, __m128i __M)
 /// \param __Y
 ///    A 256-bit vector of [8 x i32] containing the values to store.
 static __inline__ void __DEFAULT_FN_ATTRS256
-_mm256_maskstore_epi32(int *__X, __m256i __M, __m256i __Y)
-{
+_mm256_maskstore_epi32(__int32 *__X, __m256i __M, __m256i __Y) {
   __builtin_ia32_maskstored256((__v8si *)__X, (__v8si)__M, (__v8si)__Y);
 }
 
@@ -3599,9 +3597,9 @@ _mm256_maskstore_epi64(long long *__X, __m256i __M, __m256i __Y)
 ///    A 128-bit vector of [4 x i32] containing the mask bits.
 /// \param __Y
 ///    A 128-bit vector of [4 x i32] containing the values to store.
-static __inline__ void __DEFAULT_FN_ATTRS128
-_mm_maskstore_epi32(int *__X, __m128i __M, __m128i __Y)
-{
+static __inline__ void __DEFAULT_FN_ATTRS128 _mm_maskstore_epi32(__int32 *__X,
+                                                                 __m128i __M,
+                                                                 __m128i __Y) {
   __builtin_ia32_maskstored((__v4si *)__X, (__v4si)__M, (__v4si)__Y);
 }
 
@@ -3878,7 +3876,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128d _mm_mask_i32gather_pd(__m128d a, const double *m, __m128i i,
-///                               __m128d mask, const int s);
+///                               __m128d mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPD instruction.
@@ -3927,7 +3925,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m256d _mm256_mask_i32gather_pd(__m256d a, const double *m, __m128i i,
-///                                  __m256d mask, const int s);
+///                                  __m256d mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPD instruction.
@@ -3975,7 +3973,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128d _mm_mask_i64gather_pd(__m128d a, const double *m, __m128i i,
-///                               __m128d mask, const int s);
+///                               __m128d mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPD instruction.
@@ -4023,7 +4021,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m256d _mm256_mask_i64gather_pd(__m256d a, const double *m, __m256i i,
-///                                  __m256d mask, const int s);
+///                                  __m256d mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPD instruction.
@@ -4071,7 +4069,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128 _mm_mask_i32gather_ps(__m128 a, const float *m, __m128i i,
-///                              __m128 mask, const int s);
+///                              __m128 mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPS instruction.
@@ -4119,7 +4117,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m256 _mm256_mask_i32gather_ps(__m256 a, const float *m, __m256i i,
-///                                 __m256 mask, const int s);
+///                                 __m256 mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPS instruction.
@@ -4169,7 +4167,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128 _mm_mask_i64gather_ps(__m128 a, const float *m, __m128i i,
-///                              __m128 mask, const int s);
+///                              __m128 mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPS instruction.
@@ -4218,7 +4216,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128 _mm256_mask_i64gather_ps(__m128 a, const float *m, __m256i i,
-///                                 __m128 mask, const int s);
+///                                 __m128 mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPS instruction.
@@ -4265,8 +4263,8 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_mask_i32gather_epi32(__m128i a, const int *m, __m128i i,
-///                                  __m128i mask, const int s);
+/// __m128i _mm_mask_i32gather_epi32(__m128i a, const __int32 *m, __m128i i,
+///                                  __m128i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDD instruction.
@@ -4287,11 +4285,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 128-bit vector of [4 x i32] containing the gathered values.
-#define _mm_mask_i32gather_epi32(a, m, i, mask, s) \
-  ((__m128i)__builtin_ia32_gatherd_d((__v4si)(__m128i)(a), \
-                                     (int const *)(m), \
-                                     (__v4si)(__m128i)(i), \
-                                     (__v4si)(__m128i)(mask), (s)))
+#define _mm_mask_i32gather_epi32(a, m, i, mask, s)                             \
+  ((__m128i)__builtin_ia32_gatherd_d(                                          \
+      (__v4si)(__m128i)(a), (__int32 const *)(m), (__v4si)(__m128i)(i),        \
+      (__v4si)(__m128i)(mask), (s)))
 
 /// Conditionally gathers eight 32-bit integer values, either from the
 ///    256-bit vector of [8 x i32] in \a a, or from memory \a m using scaled
@@ -4313,8 +4310,8 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_mask_i32gather_epi32(__m256i a, const int *m, __m256i i,
-///                                     __m256i mask, const int s);
+/// __m256i _mm256_mask_i32gather_epi32(__m256i a, const __int32 *m, __m256i i,
+///                                     __m256i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDD instruction.
@@ -4335,11 +4332,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 256-bit vector of [8 x i32] containing the gathered values.
-#define _mm256_mask_i32gather_epi32(a, m, i, mask, s) \
-  ((__m256i)__builtin_ia32_gatherd_d256((__v8si)(__m256i)(a), \
-                                        (int const *)(m), \
-                                        (__v8si)(__m256i)(i), \
-                                        (__v8si)(__m256i)(mask), (s)))
+#define _mm256_mask_i32gather_epi32(a, m, i, mask, s)                          \
+  ((__m256i)__builtin_ia32_gatherd_d256(                                       \
+      (__v8si)(__m256i)(a), (__int32 const *)(m), (__v8si)(__m256i)(i),        \
+      (__v8si)(__m256i)(mask), (s)))
 
 /// Conditionally gathers two 32-bit integer values, either from the
 ///    128-bit vector of [4 x i32] in \a a, or from memory \a m using scaled
@@ -4363,8 +4359,8 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_mask_i64gather_epi32(__m128i a, const int *m, __m128i i,
-///                                  __m128i mask, const int s);
+/// __m128i _mm_mask_i64gather_epi32(__m128i a, const __int32 *m, __m128i i,
+///                                  __m128i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQD instruction.
@@ -4386,11 +4382,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 128-bit vector of [4 x i32] containing the gathered values.
-#define _mm_mask_i64gather_epi32(a, m, i, mask, s) \
-  ((__m128i)__builtin_ia32_gatherq_d((__v4si)(__m128i)(a), \
-                                     (int const *)(m), \
-                                     (__v2di)(__m128i)(i), \
-                                     (__v4si)(__m128i)(mask), (s)))
+#define _mm_mask_i64gather_epi32(a, m, i, mask, s)                             \
+  ((__m128i)__builtin_ia32_gatherq_d(                                          \
+      (__v4si)(__m128i)(a), (__int32 const *)(m), (__v2di)(__m128i)(i),        \
+      (__v4si)(__m128i)(mask), (s)))
 
 /// Conditionally gathers four 32-bit integer values, either from the
 ///    128-bit vector of [4 x i32] in \a a, or from memory \a m using scaled
@@ -4412,8 +4407,8 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm256_mask_i64gather_epi32(__m128i a, const int *m, __m256i i,
-///                                     __m128i mask, const int s);
+/// __m128i _mm256_mask_i64gather_epi32(__m128i a, const __int32 *m, __m256i i,
+///                                     __m128i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQD instruction.
@@ -4434,11 +4429,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 128-bit vector of [4 x i32] containing the gathered values.
-#define _mm256_mask_i64gather_epi32(a, m, i, mask, s) \
-  ((__m128i)__builtin_ia32_gatherq_d256((__v4si)(__m128i)(a), \
-                                        (int const *)(m), \
-                                        (__v4di)(__m256i)(i), \
-                                        (__v4si)(__m128i)(mask), (s)))
+#define _mm256_mask_i64gather_epi32(a, m, i, mask, s)                          \
+  ((__m128i)__builtin_ia32_gatherq_d256(                                       \
+      (__v4si)(__m128i)(a), (__int32 const *)(m), (__v4di)(__m256i)(i),        \
+      (__v4si)(__m128i)(mask), (s)))
 
 /// Conditionally gathers two 64-bit integer values, either from the
 ///    128-bit vector of [2 x i64] in \a a, or from memory \a m using scaled
@@ -4461,7 +4455,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128i _mm_mask_i32gather_epi64(__m128i a, const long long *m, __m128i i,
-///                                  __m128i mask, const int s);
+///                                  __m128i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDQ instruction.
@@ -4510,7 +4504,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m256i _mm256_mask_i32gather_epi64(__m256i a, const long long *m,
-///                                     __m128i i, __m256i mask, const int s);
+///                                     __m128i i, __m256i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDQ instruction.
@@ -4558,7 +4552,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m128i _mm_mask_i64gather_epi64(__m128i a, const long long *m, __m128i i,
-///                                  __m128i mask, const int s);
+///                                  __m128i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQQ instruction.
@@ -4606,7 +4600,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///
 /// \code
 /// __m256i _mm256_mask_i64gather_epi64(__m256i a, const long long *m,
-///                                     __m256i i, __m256i mask, const int s);
+///                                     __m256i i, __m256i mask, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQQ instruction.
@@ -4647,7 +4641,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128d _mm_i32gather_pd(const double *m, __m128i i, const int s);
+/// __m128d _mm_i32gather_pd(const double *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPD instruction.
@@ -4683,7 +4677,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256d _mm256_i32gather_pd(const double *m, __m128i i, const int s);
+/// __m256d _mm256_i32gather_pd(const double *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPD instruction.
@@ -4719,7 +4713,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128d _mm_i64gather_pd(const double *m, __m128i i, const int s);
+/// __m128d _mm_i64gather_pd(const double *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPD instruction.
@@ -4754,7 +4748,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256d _mm256_i64gather_pd(const double *m, __m256i i, const int s);
+/// __m256d _mm256_i64gather_pd(const double *m, __m256i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPD instruction.
@@ -4790,7 +4784,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128 _mm_i32gather_ps(const float *m, __m128i i, const int s);
+/// __m128 _mm_i32gather_ps(const float *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPS instruction.
@@ -4825,7 +4819,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256 _mm256_i32gather_ps(const float *m, __m256i i, const int s);
+/// __m256 _mm256_i32gather_ps(const float *m, __m256i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERDPS instruction.
@@ -4863,7 +4857,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128 _mm_i64gather_ps(const float *m, __m128i i, const int s);
+/// __m128 _mm_i64gather_ps(const float *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPS instruction.
@@ -4898,7 +4892,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128 _mm256_i64gather_ps(const float *m, __m256i i, const int s);
+/// __m128 _mm256_i64gather_ps(const float *m, __m256i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VGATHERQPS instruction.
@@ -4933,7 +4927,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_i32gather_epi32(const int *m, __m128i i, const int s);
+/// __m128i _mm_i32gather_epi32(const __int32 *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDD instruction.
@@ -4946,10 +4940,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 128-bit vector of [4 x i32] containing the gathered values.
-#define _mm_i32gather_epi32(m, i, s) \
-  ((__m128i)__builtin_ia32_gatherd_d((__v4si)_mm_undefined_si128(), \
-                                     (int const *)(m), (__v4si)(__m128i)(i), \
-                                     (__v4si)_mm_set1_epi32(-1), (s)))
+#define _mm_i32gather_epi32(m, i, s)                                           \
+  ((__m128i)__builtin_ia32_gatherd_d(                                          \
+      (__v4si)_mm_undefined_si128(), (__int32 const *)(m),                     \
+      (__v4si)(__m128i)(i), (__v4si)_mm_set1_epi32(-1), (s)))
 
 /// Gathers eight 32-bit floating-point values from memory \a m using scaled
 ///    indexes from the 256-bit vector of [8 x i32] in \a i.
@@ -4965,7 +4959,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_i32gather_epi32(const int *m, __m256i i, const int s);
+/// __m256i _mm256_i32gather_epi32(const __int32 *m, __m256i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDD instruction.
@@ -4978,10 +4972,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 256-bit vector of [8 x i32] containing the gathered values.
-#define _mm256_i32gather_epi32(m, i, s) \
-  ((__m256i)__builtin_ia32_gatherd_d256((__v8si)_mm256_undefined_si256(), \
-                                        (int const *)(m), (__v8si)(__m256i)(i), \
-                                        (__v8si)_mm256_set1_epi32(-1), (s)))
+#define _mm256_i32gather_epi32(m, i, s)                                        \
+  ((__m256i)__builtin_ia32_gatherd_d256(                                       \
+      (__v8si)_mm256_undefined_si256(), (__int32 const *)(m),                  \
+      (__v8si)(__m256i)(i), (__v8si)_mm256_set1_epi32(-1), (s)))
 
 /// Gathers two 32-bit integer values from memory \a m using scaled indexes
 ///    from the 128-bit vector of [2 x i64] in \a i. The upper two elements
@@ -4999,7 +4993,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_i64gather_epi32(const int *m, __m128i i, const int s);
+/// __m128i _mm_i64gather_epi32(const __int32 *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQD instruction.
@@ -5012,10 +5006,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 128-bit vector of [4 x i32] containing the gathered values.
-#define _mm_i64gather_epi32(m, i, s) \
-  ((__m128i)__builtin_ia32_gatherq_d((__v4si)_mm_undefined_si128(), \
-                                     (int const *)(m), (__v2di)(__m128i)(i), \
-                                     (__v4si)_mm_set1_epi32(-1), (s)))
+#define _mm_i64gather_epi32(m, i, s)                                           \
+  ((__m128i)__builtin_ia32_gatherq_d(                                          \
+      (__v4si)_mm_undefined_si128(), (__int32 const *)(m),                     \
+      (__v2di)(__m128i)(i), (__v4si)_mm_set1_epi32(-1), (s)))
 
 /// Gathers four 32-bit integer values from memory \a m using scaled indexes
 ///    from the 256-bit vector of [4 x i64] in \a i.
@@ -5031,7 +5025,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm256_i64gather_epi32(const int *m, __m256i i, const int s);
+/// __m128i _mm256_i64gather_epi32(const __int32 *m, __m256i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQD instruction.
@@ -5044,10 +5038,10 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 ///    A literal constant scale factor for the indexes in \a i. Must be
 ///    1, 2, 4, or 8.
 /// \returns A 128-bit vector of [4 x i32] containing the gathered values.
-#define _mm256_i64gather_epi32(m, i, s) \
-  ((__m128i)__builtin_ia32_gatherq_d256((__v4si)_mm_undefined_si128(), \
-                                        (int const *)(m), (__v4di)(__m256i)(i), \
-                                        (__v4si)_mm_set1_epi32(-1), (s)))
+#define _mm256_i64gather_epi32(m, i, s)                                        \
+  ((__m128i)__builtin_ia32_gatherq_d256(                                       \
+      (__v4si)_mm_undefined_si128(), (__int32 const *)(m),                     \
+      (__v4di)(__m256i)(i), (__v4si)_mm_set1_epi32(-1), (s)))
 
 /// Gathers two 64-bit integer values from memory \a m using scaled indexes
 ///    from the 128-bit vector of [4 x i32] in \a i.
@@ -5063,7 +5057,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_i32gather_epi64(const long long *m, __m128i i, const int s);
+/// __m128i _mm_i32gather_epi64(const long long *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDQ instruction.
@@ -5097,7 +5091,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_i32gather_epi64(const long long *m, __m128i i, const int s);
+/// __m256i _mm256_i32gather_epi64(const long long *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERDQ instruction.
@@ -5130,7 +5124,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m128i _mm_i64gather_epi64(const long long *m, __m128i i, const int s);
+/// __m128i _mm_i64gather_epi64(const long long *m, __m128i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQQ instruction.
@@ -5163,7 +5157,7 @@ _mm_srlv_epi64(__m128i __X, __m128i __Y)
 /// \headerfile <immintrin.h>
 ///
 /// \code
-/// __m256i _mm256_i64gather_epi64(const long long *m, __m256i i, const int s);
+/// __m256i _mm256_i64gather_epi64(const long long *m, __m256i i, const __int32 s);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c VPGATHERQQ instruction.

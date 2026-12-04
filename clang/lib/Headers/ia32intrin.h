@@ -38,9 +38,8 @@
 ///    A 32-bit integer operand.
 /// \returns A 32-bit integer containing the bit number.
 /// \see _bit_scan_forward
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-__bsfd(int __A) {
-  return __builtin_ctz((unsigned int)__A);
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR __bsfd(__int32 __A) {
+  return __builtin_ctzg((unsigned __int32)__A);
 }
 
 /// Finds the first set bit starting from the most significant bit. The result
@@ -55,9 +54,8 @@ __bsfd(int __A) {
 ///    A 32-bit integer operand.
 /// \returns A 32-bit integer containing the bit number.
 /// \see _bit_scan_reverse
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-__bsrd(int __A) {
-  return 31 - __builtin_clz((unsigned int)__A);
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR __bsrd(__int32 __A) {
+  return 31 - __builtin_clzg((unsigned __int32)__A);
 }
 
 /// Swaps the bytes in the input, converting little endian to big endian or
@@ -70,9 +68,8 @@ __bsrd(int __A) {
 /// \param __A
 ///    A 32-bit integer operand.
 /// \returns A 32-bit integer containing the swapped bytes.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-__bswapd(int __A) {
-  return (int)__builtin_bswap32((unsigned int)__A);
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR __bswapd(__int32 __A) {
+  return (__int32)__builtin_bswap32((unsigned __int32)__A);
 }
 
 /// Swaps the bytes in the input, converting little endian to big endian or
@@ -85,9 +82,8 @@ __bswapd(int __A) {
 /// \param __A
 ///    A 32-bit integer operand.
 /// \returns A 32-bit integer containing the swapped bytes.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-_bswap(int __A) {
-  return (int)__builtin_bswap32((unsigned int)__A);
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR _bswap(__int32 __A) {
+  return (__int32)__builtin_bswap32((unsigned __int32)__A);
 }
 
 /// Finds the first set bit starting from the least significant bit. The result
@@ -96,7 +92,7 @@ _bswap(int __A) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _bit_scan_forward(int A);
+/// __int32 _bit_scan_forward(__int32 A);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c BSF instruction or the
@@ -114,7 +110,7 @@ _bswap(int __A) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _bit_scan_reverse(int A);
+/// __int32 _bit_scan_reverse(__int32 A);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c BSR instruction or the
@@ -138,8 +134,7 @@ _bswap(int __A) {
 /// \param __A
 ///    A 64-bit integer operand.
 /// \returns A 32-bit integer containing the bit number.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-__bsfq(long long __A) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR __bsfq(long long __A) {
   return (long long)__builtin_ctzll((unsigned long long)__A);
 }
 
@@ -154,8 +149,7 @@ __bsfq(long long __A) {
 /// \param __A
 ///    A 64-bit integer operand.
 /// \returns A 32-bit integer containing the bit number.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-__bsrq(long long __A) {
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR __bsrq(long long __A) {
   return 63 - __builtin_clzll((unsigned long long)__A);
 }
 
@@ -205,10 +199,9 @@ __bswapq(long long __A) {
 /// \returns A 32-bit integer containing the number of bits with value 1 in the
 ///    source operand.
 /// \see _popcnt32
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
-__popcntd(unsigned int __A)
-{
-  return __builtin_popcount(__A);
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+__popcntd(unsigned __int32 __A) {
+  return __builtin_popcountg(__A);
 }
 
 /// Counts the number of bits in the source operand having a value of 1.
@@ -216,7 +209,7 @@ __popcntd(unsigned int __A)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _popcnt32(int A);
+/// __int32 _popcnt32(__int32 A);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c POPCNT instruction or a
@@ -306,9 +299,7 @@ __writeeflags(unsigned long long __f)
 /// This intrinsic corresponds to the \c PUSHFD + \c POP instruction sequence.
 ///
 /// \returns The 32-bit value of the EFLAGS register.
-static __inline__ unsigned int __DEFAULT_FN_ATTRS
-__readeflags(void)
-{
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS __readeflags(void) {
   return __builtin_ia32_readeflags_u32();
 }
 
@@ -321,9 +312,7 @@ __readeflags(void)
 ///
 /// \param __f
 ///    The 32-bit value to write to \c EFLAGS.
-static __inline__ void __DEFAULT_FN_ATTRS
-__writeeflags(unsigned int __f)
-{
+static __inline__ void __DEFAULT_FN_ATTRS __writeeflags(unsigned __int32 __f) {
   __builtin_ia32_writeeflags_u32(__f);
 }
 #endif /* !__x86_64__ */
@@ -338,9 +327,9 @@ __writeeflags(unsigned int __f)
 /// \param __A
 ///    A 32-bit float value.
 /// \returns A 32-bit unsigned integer containing the converted value.
-static __inline__ unsigned int __DEFAULT_FN_ATTRS_CAST
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS_CAST
 _castf32_u32(float __A) {
-  return __builtin_bit_cast(unsigned int, __A);
+  return __builtin_bit_cast(unsigned __int32, __A);
 }
 
 /// Casts a 64-bit float value to a 64-bit unsigned integer value.
@@ -369,7 +358,7 @@ _castf64_u64(double __A) {
 ///    A 32-bit unsigned integer value.
 /// \returns A 32-bit float value containing the converted value.
 static __inline__ float __DEFAULT_FN_ATTRS_CAST
-_castu32_f32(unsigned int __A) {
+_castu32_f32(unsigned __int32 __A) {
   return __builtin_bit_cast(float, __A);
 }
 
@@ -402,9 +391,8 @@ _castu64_f64(unsigned long long __A) {
 ///    An unsigned 8-bit integer operand used to compute the CRC-32C checksum.
 /// \returns The result of adding operand \a __C to the CRC-32C checksum of
 ///    operand \a __D.
-static __inline__ unsigned int __DEFAULT_FN_ATTRS_CRC32
-__crc32b(unsigned int __C, unsigned char __D)
-{
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS_CRC32
+__crc32b(unsigned __int32 __C, unsigned char __D) {
   return __builtin_ia32_crc32qi(__C, __D);
 }
 
@@ -422,9 +410,8 @@ __crc32b(unsigned int __C, unsigned char __D)
 ///    An unsigned 16-bit integer operand used to compute the CRC-32C checksum.
 /// \returns The result of adding operand \a __C to the CRC-32C checksum of
 ///    operand \a __D.
-static __inline__ unsigned int __DEFAULT_FN_ATTRS_CRC32
-__crc32w(unsigned int __C, unsigned short __D)
-{
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS_CRC32
+__crc32w(unsigned __int32 __C, unsigned short __D) {
   return __builtin_ia32_crc32hi(__C, __D);
 }
 
@@ -442,9 +429,8 @@ __crc32w(unsigned int __C, unsigned short __D)
 ///    An unsigned 32-bit integer operand used to compute the CRC-32C checksum.
 /// \returns The result of adding operand \a __C to the CRC-32C checksum of
 ///    operand \a __D.
-static __inline__ unsigned int __DEFAULT_FN_ATTRS_CRC32
-__crc32d(unsigned int __C, unsigned int __D)
-{
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS_CRC32
+__crc32d(unsigned __int32 __C, unsigned __int32 __D) {
   return __builtin_ia32_crc32si(__C, __D);
 }
 
@@ -482,8 +468,7 @@ __crc32q(unsigned long long __C, unsigned long long __D)
 ///    The performance counter to read.
 /// \returns The 64-bit value read from the performance counter.
 /// \see _rdpmc
-static __inline__ unsigned long long __DEFAULT_FN_ATTRS
-__rdpmc(int __A) {
+static __inline__ unsigned long long __DEFAULT_FN_ATTRS __rdpmc(__int32 __A) {
   return __builtin_ia32_rdpmc(__A);
 }
 
@@ -498,7 +483,7 @@ __rdpmc(int __A) {
 ///    The address of where to store the 32-bit \c IA32_TSC_AUX value.
 /// \returns The 64-bit value of the time-stamp counter.
 static __inline__ unsigned long long __DEFAULT_FN_ATTRS
-__rdtscp(unsigned int *__A) {
+__rdtscp(unsigned __int32 *__A) {
   return __builtin_ia32_rdtscp(__A);
 }
 
@@ -522,7 +507,7 @@ __rdtscp(unsigned int *__A) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned long long _rdpmc(int A);
+/// unsigned long long _rdpmc(__int32 A);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c RDPMC instruction.
@@ -552,7 +537,7 @@ _wbinvd(void) {
 ///    The number of bits to rotate the value.
 /// \returns The rotated value.
 static __inline__ unsigned char __DEFAULT_FN_ATTRS_CONSTEXPR
-__rolb(unsigned char __X, int __C) {
+__rolb(unsigned char __X, __int32 __C) {
   return __builtin_rotateleft8(__X, __C);
 }
 
@@ -570,7 +555,7 @@ __rolb(unsigned char __X, int __C) {
 ///    The number of bits to rotate the value.
 /// \returns The rotated value.
 static __inline__ unsigned char __DEFAULT_FN_ATTRS_CONSTEXPR
-__rorb(unsigned char __X, int __C) {
+__rorb(unsigned char __X, __int32 __C) {
   return __builtin_rotateright8(__X, __C);
 }
 
@@ -589,7 +574,7 @@ __rorb(unsigned char __X, int __C) {
 /// \returns The rotated value.
 /// \see _rotwl
 static __inline__ unsigned short __DEFAULT_FN_ATTRS_CONSTEXPR
-__rolw(unsigned short __X, int __C) {
+__rolw(unsigned short __X, __int32 __C) {
   return __builtin_rotateleft16(__X, __C);
 }
 
@@ -608,7 +593,7 @@ __rolw(unsigned short __X, int __C) {
 /// \returns The rotated value.
 /// \see _rotwr
 static __inline__ unsigned short __DEFAULT_FN_ATTRS_CONSTEXPR
-__rorw(unsigned short __X, int __C) {
+__rorw(unsigned short __X, __int32 __C) {
   return __builtin_rotateright16(__X, __C);
 }
 
@@ -626,9 +611,9 @@ __rorw(unsigned short __X, int __C) {
 ///    The number of bits to rotate the value.
 /// \returns The rotated value.
 /// \see _rotl
-static __inline__ unsigned int __DEFAULT_FN_ATTRS_CONSTEXPR
-__rold(unsigned int __X, int __C) {
-  return __builtin_rotateleft32(__X, (unsigned int)__C);
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+__rold(unsigned __int32 __X, __int32 __C) {
+  return __builtin_rotateleft32(__X, (unsigned __int32)__C);
 }
 
 /// Rotates a 32-bit value to the right by the specified number of bits.
@@ -645,9 +630,9 @@ __rold(unsigned int __X, int __C) {
 ///    The number of bits to rotate the value.
 /// \returns The rotated value.
 /// \see _rotr
-static __inline__ unsigned int __DEFAULT_FN_ATTRS_CONSTEXPR
-__rord(unsigned int __X, int __C) {
-  return __builtin_rotateright32(__X, (unsigned int)__C);
+static __inline__ unsigned __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
+__rord(unsigned __int32 __X, __int32 __C) {
+  return __builtin_rotateright32(__X, (unsigned __int32)__C);
 }
 
 #ifdef __x86_64__
@@ -665,7 +650,7 @@ __rord(unsigned int __X, int __C) {
 ///    The number of bits to rotate the value.
 /// \returns The rotated value.
 static __inline__ unsigned long long __DEFAULT_FN_ATTRS_CONSTEXPR
-__rolq(unsigned long long __X, int __C) {
+__rolq(unsigned long long __X, __int32 __C) {
   return __builtin_rotateleft64(__X, (unsigned long long)__C);
 }
 
@@ -683,7 +668,7 @@ __rolq(unsigned long long __X, int __C) {
 ///    The number of bits to rotate the value.
 /// \returns The rotated value.
 static __inline__ unsigned long long __DEFAULT_FN_ATTRS_CONSTEXPR
-__rorq(unsigned long long __X, int __C) {
+__rorq(unsigned long long __X, __int32 __C) {
   return __builtin_rotateright64(__X, (unsigned long long)__C);
 }
 #endif /* __x86_64__ */
@@ -699,7 +684,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned long long _lrotl(unsigned long long a, int b);
+/// unsigned long long _lrotl(unsigned long long a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROL instruction.
@@ -719,7 +704,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned long long _lrotr(unsigned long long a, int b);
+/// unsigned long long _lrotr(unsigned long long a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROR instruction.
@@ -739,7 +724,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _lrotl(unsigned int a, int b);
+/// unsigned __int32 _lrotl(unsigned __int32 a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROL instruction.
@@ -759,7 +744,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _lrotr(unsigned int a, int b);
+/// unsigned __int32 _lrotr(unsigned __int32 a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROR instruction.
@@ -780,7 +765,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _rotl(unsigned int a, int b);
+/// unsigned __int32 _rotl(unsigned __int32 a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROL instruction.
@@ -800,7 +785,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned int _rotr(unsigned int a, int b);
+/// unsigned __int32 _rotr(unsigned __int32 a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROR instruction.
@@ -822,7 +807,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned short _rotwl(unsigned short a, int b);
+/// unsigned short _rotwl(unsigned short a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROL instruction.
@@ -842,7 +827,7 @@ __rorq(unsigned long long __X, int __C) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned short _rotwr(unsigned short a, int b);
+/// unsigned short _rotwr(unsigned short a, __int32 b);
 /// \endcode
 ///
 /// This intrinsic corresponds to the \c ROR instruction.

@@ -45,17 +45,17 @@ _mm512_maskz_cvtx2ps_ph(__mmask32 __U, __m512 __A, __m512 __B) {
 #define _mm512_cvtx_round2ps_ph(A, B, R)                                       \
   ((__m512h)__builtin_ia32_vcvt2ps2phx512_mask(                                \
       (__v16sf)(A), (__v16sf)(B), (__v32hf)_mm512_undefined_ph(),              \
-      (__mmask32)(-1), (const int)(R)))
+      (__mmask32)(-1), (const __int32)(R)))
 
 #define _mm512_mask_cvtx_round2ps_ph(W, U, A, B, R)                            \
   ((__m512h)__builtin_ia32_vcvt2ps2phx512_mask((__v16sf)(A), (__v16sf)(B),     \
                                                (__v32hf)(W), (__mmask32)(U),   \
-                                               (const int)(R)))
+                                               (const __int32)(R)))
 
 #define _mm512_maskz_cvtx_round2ps_ph(U, A, B, R)                              \
   ((__m512h)__builtin_ia32_vcvt2ps2phx512_mask(                                \
       (__v16sf)(A), (__v16sf)(B), (__v32hf)_mm512_setzero_ph(),                \
-      (__mmask32)(U), (const int)(R)))
+      (__mmask32)(U), (const __int32)(R)))
 
 static __inline__ __m256i __DEFAULT_FN_ATTRS512
 _mm512_cvtbiasph_bf8(__m512i __A, __m512h __B) {

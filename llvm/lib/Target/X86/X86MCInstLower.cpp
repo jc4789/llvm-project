@@ -247,8 +247,8 @@ MCOperand X86MCInstLower::LowerSymbolOperand(const MachineOperand &MO,
   case X86II::MO_COFFSTUB:
     break;
 
-  case X86II::MO_NOS_IMPORT:
-    Specifier = X86::S_NOS_IMPORT;
+  case X86II::MO_NOS_WORD:
+    Specifier = X86::S_NOS_WORD;
     break;
   case X86II::MO_NOS_THREAD32:
     Specifier = X86::S_NOS_THREAD32;
@@ -913,50 +913,38 @@ void X86AsmPrinter::LowerFENTRY_CALL(const MachineInstr &MI,
           .addExpr(Op));
 }
 
+/// 前向きの CFI の照合（docs/nocturne-native-abi.md の §0）。識別子の 2 の補数を
+/// 即値で持ち、呼ぶ先の直前の 8 byte に足して 0 かを見る。識別子の bytes は
+/// 関数の頭にしか現れない。
+///   mov  scratch, -識別子
+///   add  scratch, [呼ぶ先 - 8]
+///   jnz  止める所
 void X86AsmPrinter::LowerKCFI_CHECK(const MachineInstr &MI) {
   assert(std::next(MI.getIterator())->isCall() &&
          "KCFI_CHECK not followed by a call instruction");
 
-  // Adjust the offset for patchable-function-prefix. X86InstrInfo::getNop()
-  // returns a 1-byte X86::NOOP, which means the offset is the same in
-  // bytes.  This assumes that patchable-function-prefix is the same for all
-  // functions.
-  const MachineFunction &MF = *MI.getMF();
-  int64_t PrefixNops = MF.getFunction().getFnAttributeAsParsedInteger(
-      "patchable-function-prefix");
+  const Register Scratch = MI.getOperand(0).getReg();
+  const Register Target = MI.getOperand(1).getReg();
+  const uint64_t Type = MI.getOperand(2).getImm();
+  MCInst Mov =
+      MCInstBuilder(X86::MOV64ri).addReg(Scratch).addImm(int64_t(-Type));
+  EmitAndCountInstruction(Mov);
+  MCInst Add = MCInstBuilder(X86::ADD64rm)
+                   .addReg(Scratch)
+                   .addReg(Scratch)
+                   .addReg(Target)
+                   .addImm(1)
+                   .addReg(X86::NoRegister)
+                   .addImm(-8)
+                   .addReg(X86::NoRegister);
+  EmitAndCountInstruction(Add);
 
-  // KCFI allows indirect calls to any location that's preceded by a valid
-  // type identifier. To avoid encoding the full constant into an instruction,
-  // and thus emitting potential call target gadgets at each indirect call
-  // site, load a negated constant to a register and compare that to the
-  // expected value at the call target.
-  const Register AddrReg = MI.getOperand(0).getReg();
-  const uint32_t Type = MI.getOperand(1).getImm();
-  // The check is immediately before the call. If the call target is in R10,
-  // we can clobber R11 for the check instead.
-  unsigned TempReg = AddrReg == X86::R10 ? X86::R11D : X86::R10D;
-  EmitAndCountInstruction(
-      MCInstBuilder(X86::MOV32ri).addReg(TempReg).addImm(-MaskKCFIType(Type)));
-  EmitAndCountInstruction(MCInstBuilder(X86::ADD32rm)
-                              .addReg(X86::NoRegister)
-                              .addReg(TempReg)
-                              .addReg(AddrReg)
-                              .addImm(1)
-                              .addReg(X86::NoRegister)
-                              .addImm(-(PrefixNops + 4))
-                              .addReg(X86::NoRegister));
-
-  MCSymbol *Pass = OutContext.createTempSymbol();
-  EmitAndCountInstruction(
-      MCInstBuilder(X86::JCC_1)
-          .addExpr(MCSymbolRefExpr::create(Pass, OutContext))
-          .addImm(X86::COND_E));
-
-  MCSymbol *Trap = OutContext.createTempSymbol();
-  OutStreamer->emitLabel(Trap);
-  EmitAndCountInstruction(MCInstBuilder(X86::TRAP));
-  emitKCFITrapEntry(MF, Trap);
-  OutStreamer->emitLabel(Pass);
+  MCSymbol *Trap = OutContext.createTempSymbol("cfi_trap");
+  MCInst Branch = MCInstBuilder(X86::JCC_1)
+                      .addExpr(MCSymbolRefExpr::create(Trap, OutContext))
+                      .addImm(X86::COND_NE);
+  EmitAndCountInstruction(Branch);
+  CFITraps.push_back(Trap);
 }
 
 void X86AsmPrinter::LowerASAN_CHECK_MEMACCESS(const MachineInstr &MI) {

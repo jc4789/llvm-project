@@ -220,7 +220,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_round_ps(__m128 X, const int M);
+/// __m128 _mm_round_ps(__m128 X, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VROUNDPS / ROUNDPS </c> instruction.
@@ -255,7 +255,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_round_ss(__m128 X, __m128 Y, const int M);
+/// __m128 _mm_round_ss(__m128 X, __m128 Y, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VROUNDSS / ROUNDSS </c> instruction.
@@ -295,7 +295,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_round_pd(__m128d X, const int M);
+/// __m128d _mm_round_pd(__m128d X, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VROUNDPD / ROUNDPD </c> instruction.
@@ -330,7 +330,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_round_sd(__m128d X, __m128d Y, const int M);
+/// __m128d _mm_round_sd(__m128d X, __m128d Y, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VROUNDSD / ROUNDSD </c> instruction.
@@ -370,7 +370,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_blend_pd(__m128d V1, __m128d V2, const int M);
+/// __m128d _mm_blend_pd(__m128d V1, __m128d V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VBLENDPD / BLENDPD </c> instruction.
@@ -389,7 +389,7 @@
 /// \returns A 128-bit vector of [2 x double] containing the copied values.
 #define _mm_blend_pd(V1, V2, M)                                                \
   ((__m128d)__builtin_ia32_blendpd((__v2df)(__m128d)(V1),                      \
-                                   (__v2df)(__m128d)(V2), (int)(M)))
+                                   (__v2df)(__m128d)(V2), (__int32)(M)))
 
 /// Returns a 128-bit vector of [4 x float] where the values are selected
 ///    from either the first or second operand as specified by the third
@@ -398,7 +398,7 @@
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_blend_ps(__m128 V1, __m128 V2, const int M);
+/// __m128 _mm_blend_ps(__m128 V1, __m128 V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VBLENDPS / BLENDPS </c> instruction.
@@ -417,7 +417,7 @@
 /// \returns A 128-bit vector of [4 x float] containing the copied values.
 #define _mm_blend_ps(V1, V2, M)                                                \
   ((__m128)__builtin_ia32_blendps((__v4sf)(__m128)(V1), (__v4sf)(__m128)(V2),  \
-                                  (int)(M)))
+                                  (__int32)(M)))
 
 /// Returns a 128-bit vector of [2 x double] where the values are
 ///    selected from either the first or second operand as specified by the
@@ -504,7 +504,7 @@ _mm_blendv_epi8(__m128i __V1, __m128i __V2, __m128i __M) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_blend_epi16(__m128i V1, __m128i V2, const int M);
+/// __m128i _mm_blend_epi16(__m128i V1, __m128i V2, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPBLENDW / PBLENDW </c> instruction.
@@ -523,7 +523,7 @@ _mm_blendv_epi8(__m128i __V1, __m128i __V2, __m128i __M) {
 /// \returns A 128-bit vector of [8 x i16] containing the copied values.
 #define _mm_blend_epi16(V1, V2, M)                                             \
   ((__m128i)__builtin_ia32_pblendw128((__v8hi)(__m128i)(V1),                   \
-                                      (__v8hi)(__m128i)(V2), (int)(M)))
+                                      (__v8hi)(__m128i)(V2), (__int32)(M)))
 
 /* SSE4 Dword Multiply Instructions.  */
 /// Multiples corresponding elements of two 128-bit vectors of [4 x i32]
@@ -575,7 +575,7 @@ _mm_mul_epi32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_dp_ps(__m128 X, __m128 Y, const int M);
+/// __m128 _mm_dp_ps(__m128 X, __m128 Y, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VDPPS / DPPS </c> instruction.
@@ -610,7 +610,7 @@ _mm_mul_epi32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128d _mm_dp_pd(__m128d X, __m128d Y, const int M);
+/// __m128d _mm_dp_pd(__m128d X, __m128d Y, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VDPPD / DPPD </c> instruction.
@@ -806,7 +806,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_insert_ps(__m128 X, __m128 Y, const int N);
+/// __m128 _mm_insert_ps(__m128 X, __m128 Y, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VINSERTPS </c> instruction.
@@ -846,7 +846,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_extract_ps(__m128 X, const int N);
+/// __int32 _mm_extract_ps(__m128 X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VEXTRACTPS / EXTRACTPS </c>
@@ -864,13 +864,13 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \returns A 32-bit integer containing the extracted 32 bits of float data.
 #define _mm_extract_ps(X, N)                                                   \
   __builtin_bit_cast(                                                          \
-      int, __builtin_ia32_vec_ext_v4sf((__v4sf)(__m128)(X), (int)(N)))
+      __int32, __builtin_ia32_vec_ext_v4sf((__v4sf)(__m128)(X), (__int32)(N)))
 
 /* Miscellaneous insert and extract macros.  */
 /* Extract a single-precision float from X at index N into D.  */
 #define _MM_EXTRACT_FLOAT(D, X, N)                                             \
   do {                                                                         \
-    (D) = __builtin_ia32_vec_ext_v4sf((__v4sf)(__m128)(X), (int)(N));          \
+    (D) = __builtin_ia32_vec_ext_v4sf((__v4sf)(__m128)(X), (__int32)(N));      \
   } while (0)
 
 /* Or together 2 sets of indexes (X and Y) with the zeroing bits (Z) to create
@@ -890,7 +890,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_insert_epi8(__m128i X, int I, const int N);
+/// __m128i _mm_insert_epi8(__m128i X, __int32 I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPINSRB / PINSRB </c> instruction.
@@ -923,8 +923,8 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 ///    1111: Bits [127:120] of the result are used for insertion.
 /// \returns A 128-bit integer vector containing the constructed values.
 #define _mm_insert_epi8(X, I, N)                                               \
-  ((__m128i)__builtin_ia32_vec_set_v16qi((__v16qi)(__m128i)(X), (int)(I),      \
-                                         (int)(N)))
+  ((__m128i)__builtin_ia32_vec_set_v16qi((__v16qi)(__m128i)(X), (__int32)(I),  \
+                                         (__int32)(N)))
 
 /// Constructs a 128-bit vector of [4 x i32] by first making a copy of
 ///    the 128-bit integer vector parameter, and then inserting the 32-bit
@@ -934,7 +934,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_insert_epi32(__m128i X, int I, const int N);
+/// __m128i _mm_insert_epi32(__m128i X, __int32 I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPINSRD / PINSRD </c> instruction.
@@ -955,8 +955,8 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 ///    11: Bits [127:96] of the result are used for insertion.
 /// \returns A 128-bit integer vector containing the constructed values.
 #define _mm_insert_epi32(X, I, N)                                              \
-  ((__m128i)__builtin_ia32_vec_set_v4si((__v4si)(__m128i)(X), (int)(I),        \
-                                        (int)(N)))
+  ((__m128i)__builtin_ia32_vec_set_v4si((__v4si)(__m128i)(X), (__int32)(I),    \
+                                        (__int32)(N)))
 
 #ifdef __x86_64__
 /// Constructs a 128-bit vector of [2 x i64] by first making a copy of
@@ -967,7 +967,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_insert_epi64(__m128i X, long long I, const int N);
+/// __m128i _mm_insert_epi64(__m128i X, long long I, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPINSRQ / PINSRQ </c> instruction.
@@ -987,7 +987,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \returns A 128-bit integer vector containing the constructed values.
 #define _mm_insert_epi64(X, I, N)                                              \
   ((__m128i)__builtin_ia32_vec_set_v2di((__v2di)(__m128i)(X), (long long)(I),  \
-                                        (int)(N)))
+                                        (__int32)(N)))
 #endif /* __x86_64__ */
 
 /* Extract int from packed integer array at index.  This returns the element
@@ -999,7 +999,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_extract_epi8(__m128i X, const int N);
+/// __int32 _mm_extract_epi8(__m128i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPEXTRB / PEXTRB </c> instruction.
@@ -1029,8 +1029,8 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 ///    128-bit integer vector parameter and the remaining bits are assigned
 ///    zeros.
 #define _mm_extract_epi8(X, N)                                                 \
-  ((int)(unsigned char)__builtin_ia32_vec_ext_v16qi((__v16qi)(__m128i)(X),     \
-                                                    (int)(N)))
+  ((__int32)(unsigned char)__builtin_ia32_vec_ext_v16qi((__v16qi)(__m128i)(X), \
+                                                        (__int32)(N)))
 
 /// Extracts a 32-bit element from the 128-bit integer vector of
 ///    [4 x i32], using the immediate value parameter \a N as a selector.
@@ -1038,7 +1038,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_extract_epi32(__m128i X, const int N);
+/// __int32 _mm_extract_epi32(__m128i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPEXTRD / PEXTRD </c> instruction.
@@ -1055,7 +1055,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \returns  An integer, whose lower 32 bits are selected from the 128-bit
 ///    integer vector parameter and the remaining bits are assigned zeros.
 #define _mm_extract_epi32(X, N)                                                \
-  ((int)__builtin_ia32_vec_ext_v4si((__v4si)(__m128i)(X), (int)(N)))
+  ((__int32)__builtin_ia32_vec_ext_v4si((__v4si)(__m128i)(X), (__int32)(N)))
 
 /// Extracts a 64-bit element from the 128-bit integer vector of
 ///    [2 x i64], using the immediate value parameter \a N as a selector.
@@ -1063,7 +1063,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// long long _mm_extract_epi64(__m128i X, const int N);
+/// long long _mm_extract_epi64(__m128i X, const __int32 N);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPEXTRQ / PEXTRQ </c> instruction
@@ -1078,7 +1078,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 ///    1: Bits [127:64] are returned. \n
 /// \returns  A 64-bit integer.
 #define _mm_extract_epi64(X, N)                                                \
-  ((long long)__builtin_ia32_vec_ext_v2di((__v2di)(__m128i)(X), (int)(N)))
+  ((long long)__builtin_ia32_vec_ext_v2di((__v2di)(__m128i)(X), (__int32)(N)))
 
 /* SSE4 128-bit Packed Integer Comparisons.  */
 /// Tests whether the specified bits in a 128-bit integer vector are all
@@ -1093,7 +1093,7 @@ _mm_max_epu32(__m128i __V1, __m128i __V2) {
 /// \param __V
 ///    A 128-bit integer vector selecting which bits to test in operand \a __M.
 /// \returns TRUE if the specified bits are all zeros; FALSE otherwise.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_testz_si128(__m128i __M, __m128i __V) {
   return __builtin_ia32_ptestz128((__v2di)__M, (__v2di)__V);
 }
@@ -1110,7 +1110,7 @@ _mm_testz_si128(__m128i __M, __m128i __V) {
 /// \param __V
 ///    A 128-bit integer vector selecting which bits to test in operand \a __M.
 /// \returns TRUE if the specified bits are all ones; FALSE otherwise.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_testc_si128(__m128i __M, __m128i __V) {
   return __builtin_ia32_ptestc128((__v2di)__M, (__v2di)__V);
 }
@@ -1128,7 +1128,7 @@ _mm_testc_si128(__m128i __M, __m128i __V) {
 ///    A 128-bit integer vector selecting which bits to test in operand \a __M.
 /// \returns TRUE if the specified bits are neither all zeros nor all ones;
 ///    FALSE otherwise.
-static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR
+static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
 _mm_testnzc_si128(__m128i __M, __m128i __V) {
   return __builtin_ia32_ptestnzc128((__v2di)__M, (__v2di)__V);
 }
@@ -1139,7 +1139,7 @@ _mm_testnzc_si128(__m128i __M, __m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_test_all_ones(__m128i V);
+/// __int32 _mm_test_all_ones(__m128i V);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPTEST / PTEST </c> instruction.
@@ -1156,7 +1156,7 @@ _mm_testnzc_si128(__m128i __M, __m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_test_mix_ones_zeros(__m128i M, __m128i V);
+/// __int32 _mm_test_mix_ones_zeros(__m128i M, __m128i V);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPTEST / PTEST </c> instruction.
@@ -1175,7 +1175,7 @@ _mm_testnzc_si128(__m128i __M, __m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_test_all_zeros(__m128i M, __m128i V);
+/// __int32 _mm_test_all_zeros(__m128i M, __m128i V);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPTEST / PTEST </c> instruction.
@@ -1480,7 +1480,7 @@ _mm_packus_epi32(__m128i __V1, __m128i __V2) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_mpsadbw_epu8(__m128i X, __m128i Y, const int M);
+/// __m128i _mm_mpsadbw_epu8(__m128i X, __m128i Y, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VMPSADBW / MPSADBW </c> instruction.
@@ -1580,7 +1580,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_cmpistrm(__m128i A, __m128i B, const int M);
+/// __m128i _mm_cmpistrm(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRM / PCMPISTRM </c>
@@ -1626,7 +1626,7 @@ _mm_minpos_epu16(__m128i __V) {
 ///    the comparison.
 #define _mm_cmpistrm(A, B, M)                                                  \
   ((__m128i)__builtin_ia32_pcmpistrm128((__v16qi)(__m128i)(A),                 \
-                                        (__v16qi)(__m128i)(B), (int)(M)))
+                                        (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with implicitly defined lengths that is contained in source operands
@@ -1636,7 +1636,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpistri(__m128i A, __m128i B, const int M);
+/// __int32 _mm_cmpistri(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRI / PCMPISTRI </c>
@@ -1679,8 +1679,8 @@ _mm_minpos_epu16(__m128i __V) {
 ///      1: The index of the most significant set bit. \n
 /// \returns Returns an integer representing the result index of the comparison.
 #define _mm_cmpistri(A, B, M)                                                  \
-  ((int)__builtin_ia32_pcmpistri128((__v16qi)(__m128i)(A),                     \
-                                    (__v16qi)(__m128i)(B), (int)(M)))
+  ((__int32)__builtin_ia32_pcmpistri128((__v16qi)(__m128i)(A),                 \
+                                        (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -1690,7 +1690,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_cmpestrm(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __m128i _mm_cmpestrm(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRM / PCMPESTRM </c>
@@ -1739,9 +1739,9 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns a 128-bit integer vector representing the result mask of
 ///    the comparison.
 #define _mm_cmpestrm(A, LA, B, LB, M)                                          \
-  ((__m128i)__builtin_ia32_pcmpestrm128((__v16qi)(__m128i)(A), (int)(LA),      \
-                                        (__v16qi)(__m128i)(B), (int)(LB),      \
-                                        (int)(M)))
+  ((__m128i)__builtin_ia32_pcmpestrm128((__v16qi)(__m128i)(A), (__int32)(LA),  \
+                                        (__v16qi)(__m128i)(B), (__int32)(LB),  \
+                                        (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -1751,7 +1751,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpestri(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __int32 _mm_cmpestri(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRI / PCMPESTRI </c>
@@ -1798,9 +1798,9 @@ _mm_minpos_epu16(__m128i __V) {
 ///      1: The index of the most significant set bit. \n
 /// \returns Returns an integer representing the result index of the comparison.
 #define _mm_cmpestri(A, LA, B, LB, M)                                          \
-  ((int)__builtin_ia32_pcmpestri128((__v16qi)(__m128i)(A), (int)(LA),          \
-                                    (__v16qi)(__m128i)(B), (int)(LB),          \
-                                    (int)(M)))
+  ((__int32)__builtin_ia32_pcmpestri128((__v16qi)(__m128i)(A), (__int32)(LA),  \
+                                        (__v16qi)(__m128i)(B), (__int32)(LB),  \
+                                        (__int32)(M)))
 
 /* SSE4.2 Packed Comparison Intrinsics and EFlag Reading.  */
 /// Uses the immediate operand \a M to perform a comparison of string
@@ -1811,7 +1811,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpistra(__m128i A, __m128i B, const int M);
+/// __int32 _mm_cmpistra(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRI / PCMPISTRI </c>
@@ -1850,8 +1850,8 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns 1 if the bit mask is zero and the length of the string in
 ///    \a B is the maximum; otherwise, returns 0.
 #define _mm_cmpistra(A, B, M)                                                  \
-  ((int)__builtin_ia32_pcmpistria128((__v16qi)(__m128i)(A),                    \
-                                     (__v16qi)(__m128i)(B), (int)(M)))
+  ((__int32)__builtin_ia32_pcmpistria128((__v16qi)(__m128i)(A),                \
+                                         (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with implicitly defined lengths that is contained in source operands
@@ -1861,7 +1861,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpistrc(__m128i A, __m128i B, const int M);
+/// __int32 _mm_cmpistrc(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRI / PCMPISTRI </c>
@@ -1899,8 +1899,8 @@ _mm_minpos_epu16(__m128i __V) {
 ///          to the size of \a A or \a B.
 /// \returns Returns 1 if the bit mask is non-zero, otherwise, returns 0.
 #define _mm_cmpistrc(A, B, M)                                                  \
-  ((int)__builtin_ia32_pcmpistric128((__v16qi)(__m128i)(A),                    \
-                                     (__v16qi)(__m128i)(B), (int)(M)))
+  ((__int32)__builtin_ia32_pcmpistric128((__v16qi)(__m128i)(A),                \
+                                         (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with implicitly defined lengths that is contained in source operands
@@ -1909,7 +1909,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpistro(__m128i A, __m128i B, const int M);
+/// __int32 _mm_cmpistro(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRI / PCMPISTRI </c>
@@ -1947,8 +1947,8 @@ _mm_minpos_epu16(__m128i __V) {
 ///          to the size of \a A or \a B. \n
 /// \returns Returns bit 0 of the resulting bit mask.
 #define _mm_cmpistro(A, B, M)                                                  \
-  ((int)__builtin_ia32_pcmpistrio128((__v16qi)(__m128i)(A),                    \
-                                     (__v16qi)(__m128i)(B), (int)(M)))
+  ((__int32)__builtin_ia32_pcmpistrio128((__v16qi)(__m128i)(A),                \
+                                         (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with implicitly defined lengths that is contained in source operands
@@ -1958,7 +1958,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpistrs(__m128i A, __m128i B, const int M);
+/// __int32 _mm_cmpistrs(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRI / PCMPISTRI </c>
@@ -1997,8 +1997,8 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns 1 if the length of the string in \a A is less than the
 ///    maximum, otherwise, returns 0.
 #define _mm_cmpistrs(A, B, M)                                                  \
-  ((int)__builtin_ia32_pcmpistris128((__v16qi)(__m128i)(A),                    \
-                                     (__v16qi)(__m128i)(B), (int)(M)))
+  ((__int32)__builtin_ia32_pcmpistris128((__v16qi)(__m128i)(A),                \
+                                         (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with implicitly defined lengths that is contained in source operands
@@ -2008,7 +2008,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpistrz(__m128i A, __m128i B, const int M);
+/// __int32 _mm_cmpistrz(__m128i A, __m128i B, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPISTRI / PCMPISTRI </c>
@@ -2047,8 +2047,8 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns 1 if the length of the string in \a B is less than the
 ///    maximum, otherwise, returns 0.
 #define _mm_cmpistrz(A, B, M)                                                  \
-  ((int)__builtin_ia32_pcmpistriz128((__v16qi)(__m128i)(A),                    \
-                                     (__v16qi)(__m128i)(B), (int)(M)))
+  ((__int32)__builtin_ia32_pcmpistriz128((__v16qi)(__m128i)(A),                \
+                                         (__v16qi)(__m128i)(B), (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -2058,7 +2058,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpestra(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __int32 _mm_cmpestra(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRI / PCMPESTRI </c>
@@ -2101,9 +2101,9 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns 1 if the bit mask is zero and the length of the string in
 ///    \a B is the maximum, otherwise, returns 0.
 #define _mm_cmpestra(A, LA, B, LB, M)                                          \
-  ((int)__builtin_ia32_pcmpestria128((__v16qi)(__m128i)(A), (int)(LA),         \
-                                     (__v16qi)(__m128i)(B), (int)(LB),         \
-                                     (int)(M)))
+  ((__int32)__builtin_ia32_pcmpestria128((__v16qi)(__m128i)(A), (__int32)(LA), \
+                                         (__v16qi)(__m128i)(B), (__int32)(LB), \
+                                         (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -2113,7 +2113,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpestrc(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __int32 _mm_cmpestrc(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRI / PCMPESTRI </c>
@@ -2155,9 +2155,9 @@ _mm_minpos_epu16(__m128i __V) {
 ///          to the size of \a A or \a B. \n
 /// \returns Returns 1 if the resulting mask is non-zero, otherwise, returns 0.
 #define _mm_cmpestrc(A, LA, B, LB, M)                                          \
-  ((int)__builtin_ia32_pcmpestric128((__v16qi)(__m128i)(A), (int)(LA),         \
-                                     (__v16qi)(__m128i)(B), (int)(LB),         \
-                                     (int)(M)))
+  ((__int32)__builtin_ia32_pcmpestric128((__v16qi)(__m128i)(A), (__int32)(LA), \
+                                         (__v16qi)(__m128i)(B), (__int32)(LB), \
+                                         (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -2166,7 +2166,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpestro(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __int32 _mm_cmpestro(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRI / PCMPESTRI </c>
@@ -2208,9 +2208,9 @@ _mm_minpos_epu16(__m128i __V) {
 ///          to the size of \a A or \a B.
 /// \returns Returns bit 0 of the resulting bit mask.
 #define _mm_cmpestro(A, LA, B, LB, M)                                          \
-  ((int)__builtin_ia32_pcmpestrio128((__v16qi)(__m128i)(A), (int)(LA),         \
-                                     (__v16qi)(__m128i)(B), (int)(LB),         \
-                                     (int)(M)))
+  ((__int32)__builtin_ia32_pcmpestrio128((__v16qi)(__m128i)(A), (__int32)(LA), \
+                                         (__v16qi)(__m128i)(B), (__int32)(LB), \
+                                         (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -2220,7 +2220,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpestrs(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __int32 _mm_cmpestrs(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRI / PCMPESTRI </c>
@@ -2263,9 +2263,9 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns 1 if the length of the string in \a A is less than the
 ///    maximum, otherwise, returns 0.
 #define _mm_cmpestrs(A, LA, B, LB, M)                                          \
-  ((int)__builtin_ia32_pcmpestris128((__v16qi)(__m128i)(A), (int)(LA),         \
-                                     (__v16qi)(__m128i)(B), (int)(LB),         \
-                                     (int)(M)))
+  ((__int32)__builtin_ia32_pcmpestris128((__v16qi)(__m128i)(A), (__int32)(LA), \
+                                         (__v16qi)(__m128i)(B), (__int32)(LB), \
+                                         (__int32)(M)))
 
 /// Uses the immediate operand \a M to perform a comparison of string
 ///    data with explicitly defined lengths that is contained in source operands
@@ -2275,7 +2275,7 @@ _mm_minpos_epu16(__m128i __V) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// int _mm_cmpestrz(__m128i A, int LA, __m128i B, int LB, const int M);
+/// __int32 _mm_cmpestrz(__m128i A, __int32 LA, __m128i B, __int32 LB, const __int32 M);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPCMPESTRI </c> instruction.
@@ -2317,9 +2317,9 @@ _mm_minpos_epu16(__m128i __V) {
 /// \returns Returns 1 if the length of the string in \a B is less than the
 ///    maximum, otherwise, returns 0.
 #define _mm_cmpestrz(A, LA, B, LB, M)                                          \
-  ((int)__builtin_ia32_pcmpestriz128((__v16qi)(__m128i)(A), (int)(LA),         \
-                                     (__v16qi)(__m128i)(B), (int)(LB),         \
-                                     (int)(M)))
+  ((__int32)__builtin_ia32_pcmpestriz128((__v16qi)(__m128i)(A), (__int32)(LA), \
+                                         (__v16qi)(__m128i)(B), (__int32)(LB), \
+                                         (__int32)(M)))
 
 /* SSE4.2 Compare Packed Data -- Greater Than.  */
 /// Compares each of the corresponding 64-bit values of the 128-bit

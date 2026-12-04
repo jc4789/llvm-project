@@ -12,6 +12,7 @@
 #include "MCTargetDesc/X86MCAsmInfo.h"
 #include "MCTargetDesc/X86MCExpr.h"
 #include "MCTargetDesc/X86MCTargetDesc.h"
+#include "MCTargetDesc/X86NOSFeatures.h"
 #include "MCTargetDesc/X86TargetStreamer.h"
 #include "TargetInfo/X86TargetInfo.h"
 #include "X86Operand.h"
@@ -1252,8 +1253,9 @@ private:
   void applyLVILoadHardeningMitigation(MCInst &Inst, MCStreamer &Out);
 
   /// Wrapper around MCStreamer::emitInstruction(). Possibly adds
-  /// instrumentation around Inst.
-  void emitInstruction(MCInst &Inst, OperandVector &Operands, MCStreamer &Out);
+  /// instrumentation around Inst. Inst を出せなければ、誤りを報告して true を
+  /// 返す。
+  bool emitInstruction(MCInst &Inst, OperandVector &Operands, MCStreamer &Out);
 
   bool matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
                                OperandVector &Operands, MCStreamer &Out,
@@ -4214,8 +4216,16 @@ void X86AsmParser::applyLVILoadHardeningMitigation(MCInst &Inst,
   }
 }
 
-void X86AsmParser::emitInstruction(MCInst &Inst, OperandVector &Operands,
+bool X86AsmParser::emitInstruction(MCInst &Inst, OperandVector &Operands,
                                    MCStreamer &Out) {
+  // .NOS のオブジェクトの書き手は、命令ごとに要る機能の名前を引くので、名前を
+  // 引けない命令は、ここで誤りにする（docs/nos.md の 3.11）。
+  if (getSTI().getTargetTriple().isOSBinFormatNOS() &&
+      !X86::hasNOSFeatureNames(Inst.getOpcode()))
+    return Error(Inst.getLoc(),
+                 "この命令が要る CPU の機能の名前を、作り手の文書から決められ"
+                 "ないので、.NOS のオブジェクトに出せない");
+
   if (LVIInlineAsmHardening &&
       getSTI().hasFeature(X86::FeatureLVIControlFlowIntegrity))
     applyLVICFIMitigation(Inst, Out);
@@ -4225,6 +4235,7 @@ void X86AsmParser::emitInstruction(MCInst &Inst, OperandVector &Operands,
   if (LVIInlineAsmHardening &&
       getSTI().hasFeature(X86::FeatureLVILoadHardening))
     applyLVILoadHardeningMitigation(Inst, Out);
+  return false;
 }
 
 static unsigned getPrefixes(OperandVector &Operands) {
@@ -4302,8 +4313,8 @@ void X86AsmParser::MatchFPUWaitAlias(SMLoc IDLoc, X86Operand &Op,
     MCInst Inst;
     Inst.setOpcode(X86::WAIT);
     Inst.setLoc(IDLoc);
-    if (!MatchingInlineAsm)
-      emitInstruction(Inst, Operands, Out);
+    if (!MatchingInlineAsm && emitInstruction(Inst, Operands, Out))
+      return;
     Operands[0] = X86Operand::CreateToken(Repl, IDLoc);
   }
 }
@@ -4393,8 +4404,8 @@ bool X86AsmParser::matchAndEmitATTInstruction(
         ;
 
     Inst.setLoc(IDLoc);
-    if (!MatchingInlineAsm)
-      emitInstruction(Inst, Operands, Out);
+    if (!MatchingInlineAsm && emitInstruction(Inst, Operands, Out))
+      return true;
     Opcode = Inst.getOpcode();
     return false;
   case Match_InvalidImmUnsignedi4: {
@@ -4504,8 +4515,8 @@ bool X86AsmParser::matchAndEmitATTInstruction(
         ;
 
     Inst.setLoc(IDLoc);
-    if (!MatchingInlineAsm)
-      emitInstruction(Inst, Operands, Out);
+    if (!MatchingInlineAsm && emitInstruction(Inst, Operands, Out))
+      return true;
     Opcode = Inst.getOpcode();
     return false;
   }
@@ -4734,8 +4745,8 @@ bool X86AsmParser::matchAndEmitIntelInstruction(
       while (processInstruction(Inst, Operands))
         ;
     Inst.setLoc(IDLoc);
-    if (!MatchingInlineAsm)
-      emitInstruction(Inst, Operands, Out);
+    if (!MatchingInlineAsm && emitInstruction(Inst, Operands, Out))
+      return true;
     Opcode = Inst.getOpcode();
     return false;
   } else if (NumSuccessfulMatches > 1) {

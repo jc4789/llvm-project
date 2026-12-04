@@ -8199,6 +8199,16 @@ static bool handleFunctionTypeAttr(TypeProcessingState &state, ParsedAttr &attr,
     if (attr.getNumArgs() != 1)
       return true;
 
+    // Nocturne の前向きの CFI の識別子は関数の型だけから決まり、塩を持たない
+    // （docs/nocturne-native-abi.md の §0）。
+    const llvm::Triple &Triple = S.Context.getTargetInfo().getTriple();
+    if (Triple.isOSNocturne()) {
+      S.Diag(attr.getLoc(), diag::err_attribute_not_supported_on_arch)
+          << attr << Triple.getOSName();
+      attr.setInvalid();
+      return true;
+    }
+
     StringRef Argument;
     if (!S.checkStringLiteralArgumentAttr(attr, 0, Argument))
       return true;

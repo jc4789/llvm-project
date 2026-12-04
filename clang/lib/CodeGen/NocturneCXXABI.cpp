@@ -48,6 +48,7 @@
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/Type.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/Transforms/Utils/KCFIHash.h"
 #include <algorithm>
 #include <cstdint>
 #include <utility>
@@ -85,7 +86,6 @@ enum NocturneTypeFlags : uint64_t {
   N_CXX_TYPE_CONST = 1ULL << 1,
   N_CXX_TYPE_VOLATILE = 1ULL << 2,
   N_CXX_TYPE_RESTRICT = 1ULL << 3,
-  N_CXX_TYPE_INCOMPLETE = 1ULL << 4,
   N_CXX_TYPE_NOEXCEPT = 1ULL << 5,
   N_CXX_TYPE_DIAMOND = 1ULL << 6,
 };
@@ -146,50 +146,54 @@ static bool hasDestructorModeParam(const CXXDestructorDecl *DD) {
 // Nocturne Runtime Function Declarations (docs/nocturne-cxx-abi.md §7)
 //===----------------------------------------------------------------------===//
 
+/// 実行時の関数の属性 NoUnwind。
+static llvm::AttributeList noUnwind(CodeGenModule &CGM) {
+  return llvm::AttributeList::get(CGM.getLLVMContext(),
+                                  llvm::AttributeList::FunctionIndex,
+                                  llvm::Attribute::NoUnwind);
+}
+
+static QualType uint64Type(CodeGenModule &CGM) {
+  return CGM.getContext().getIntTypeForBitwidth(64, /*Signed=*/false);
+}
+
 static llvm::FunctionCallee getExcPrepareFn(CodeGenModule &CGM) {
   // void *n_exc_prepare(uint64_t payload_bytes, const struct n_cxx_type *type,
   //                     void (*dtor)(void *));
-  llvm::Type *Args[] = {CGM.Int64Ty, CGM.Int8PtrTy, CGM.Int8PtrTy};
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(
-      FTy, "n_exc_prepare",
-      llvm::AttributeList::get(CGM.getLLVMContext(),
-                               llvm::AttributeList::FunctionIndex,
-                               llvm::Attribute::NoUnwind));
+  ASTContext &Ctx = CGM.getContext();
+  return CGM.CreateNocturneRuntimeFunction(
+      Ctx.VoidPtrTy, {uint64Type(CGM), Ctx.VoidPtrTy, Ctx.VoidPtrTy},
+      "n_exc_prepare", CodeGenModule::NocturneCxxLibrary, noUnwind(CGM));
 }
 
 static llvm::FunctionCallee getExcRaiseFn(CodeGenModule &CGM) {
   // [[noreturn]] void n_exc_raise(void *payload);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, CGM.Int8PtrTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_exc_raise");
+  ASTContext &Ctx = CGM.getContext();
+  return CGM.CreateNocturneRuntimeFunction(Ctx.VoidTy, {Ctx.VoidPtrTy},
+                                           "n_exc_raise",
+                                           CodeGenModule::NocturneCxxLibrary);
 }
 
 static llvm::FunctionCallee getExcEnterFn(CodeGenModule &CGM) {
   // void *n_exc_enter(struct n_unwind_exception *ex, uint64_t mode);
-  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int64Ty};
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(
-      FTy, "n_exc_enter",
-      llvm::AttributeList::get(CGM.getLLVMContext(),
-                               llvm::AttributeList::FunctionIndex,
-                               llvm::Attribute::NoUnwind));
+  ASTContext &Ctx = CGM.getContext();
+  return CGM.CreateNocturneRuntimeFunction(
+      Ctx.VoidPtrTy, {Ctx.VoidPtrTy, uint64Type(CGM)}, "n_exc_enter",
+      CodeGenModule::NocturneCxxLibrary, noUnwind(CGM));
 }
 
 static llvm::FunctionCallee getExcLeaveFn(CodeGenModule &CGM) {
   // void n_exc_leave(void);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_exc_leave");
+  return CGM.CreateNocturneRuntimeFunction(CGM.getContext().VoidTy, {},
+                                           "n_exc_leave",
+                                           CodeGenModule::NocturneCxxLibrary);
 }
 
 static llvm::FunctionCallee getPanicFn(CodeGenModule &CGM) {
   // [[noreturn]] void n_cxx_panic(uint64_t reason);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, CGM.Int64Ty, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_panic");
+  return CGM.CreateNocturneRuntimeFunction(CGM.getContext().VoidTy,
+                                           {uint64Type(CGM)}, "n_cxx_panic",
+                                           CodeGenModule::NocturneCxxLibrary);
 }
 
 // Nocturne dynamic_cast static offset hints (docs/nocturne-cxx-abi.md §7).
@@ -245,40 +249,33 @@ static int64_t computeNocturneCastHint(ASTContext &Ctx,
 static llvm::FunctionCallee getCastFn(CodeGenModule &CGM) {
   // void *n_cxx_cast(const void *obj, const struct n_cxx_type *src,
   //                  const struct n_cxx_type *dst, int64_t known_offset);
-  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int8PtrTy, CGM.Int8PtrTy,
-                        CGM.Int64Ty};
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int8PtrTy, Args, /*isVarArg=*/false);
+  ASTContext &Ctx = CGM.getContext();
   llvm::AttrBuilder FuncAttrs(CGM.getLLVMContext());
   FuncAttrs.addAttribute(llvm::Attribute::NoUnwind);
   FuncAttrs.addAttribute(llvm::Attribute::WillReturn);
   FuncAttrs.addMemoryAttr(llvm::MemoryEffects::readOnly());
   llvm::AttributeList Attrs = llvm::AttributeList::get(
       CGM.getLLVMContext(), llvm::AttributeList::FunctionIndex, FuncAttrs);
-  return CGM.CreateRuntimeFunction(FTy, "n_cxx_cast", Attrs);
+  return CGM.CreateNocturneRuntimeFunction(
+      Ctx.VoidPtrTy,
+      {Ctx.VoidPtrTy, Ctx.VoidPtrTy, Ctx.VoidPtrTy,
+       Ctx.getIntTypeForBitwidth(64, /*Signed=*/true)},
+      "n_cxx_cast", CodeGenModule::NocturneCxxLibrary, Attrs);
 }
 
 static llvm::FunctionCallee getOnceEnterFn(CodeGenModule &CGM) {
   // uint64_t n_once_enter(uint64_t *gate);
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.Int64Ty, CGM.Int8PtrTy, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(
-      FTy, "n_once_enter",
-      llvm::AttributeList::get(CGM.getLLVMContext(),
-                               llvm::AttributeList::FunctionIndex,
-                               llvm::Attribute::NoUnwind));
+  return CGM.CreateNocturneRuntimeFunction(
+      uint64Type(CGM), {CGM.getContext().VoidPtrTy}, "n_once_enter",
+      CodeGenModule::NocturneCxxLibrary, noUnwind(CGM));
 }
 
 static llvm::FunctionCallee getOnceLeaveFn(CodeGenModule &CGM) {
   // void n_once_leave(uint64_t *gate, uint64_t succeeded);
-  llvm::Type *Args[] = {CGM.Int8PtrTy, CGM.Int64Ty};
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.VoidTy, Args, /*isVarArg=*/false);
-  return CGM.CreateRuntimeFunction(
-      FTy, "n_once_leave",
-      llvm::AttributeList::get(CGM.getLLVMContext(),
-                               llvm::AttributeList::FunctionIndex,
-                               llvm::Attribute::NoUnwind));
+  ASTContext &Ctx = CGM.getContext();
+  return CGM.CreateNocturneRuntimeFunction(
+      Ctx.VoidTy, {Ctx.VoidPtrTy, uint64Type(CGM)}, "n_once_leave",
+      CodeGenModule::NocturneCxxLibrary, noUnwind(CGM));
 }
 
 /// Cleanup that calls n_exc_leave() on catch scope exit.
@@ -352,6 +349,14 @@ static void initCatchParam(CodeGenFunction &CGF, const VarDecl &CatchParam,
   TypeEvaluationKind TEK = CGF.getEvaluationKind(CatchType);
   if (TEK != TEK_Aggregate) {
     llvm::Value *AdjustedExn = callExcEnter(CGF, Exn, /*LeaveMightThrow=*/false);
+
+    // catch (std::nullptr_t) の値は空のポインターで、例外のオブジェクトの番地
+    // ではない（docs/nocturne-cxx-abi.md の 7.1）。
+    if (CatchType->isNullPtrType()) {
+      CGF.Builder.CreateStore(llvm::Constant::getNullValue(LLVMCatchTy),
+                              ParamAddr);
+      return;
+    }
 
     if (CatchType->hasPointerRepresentation()) {
       llvm::Value *CastExn =
@@ -445,7 +450,7 @@ class NocturneCXXABI final : public CGCXXABI {
   }
 
   llvm::ConstantInt *getNullMemberDataPointer() const {
-    return llvm::ConstantInt::get(CGM.Int64Ty,
+    return llvm::ConstantInt::get(CGM.getLLVMContext(),
                                   llvm::APInt::getSignedMinValue(64));
   }
 
@@ -661,7 +666,10 @@ public:
   LoadVTablePtr(CodeGenFunction &CGF, Address This,
                 const CXXRecordDecl *RD) override;
 
-  bool exportThunk() override { return true; }
+  // サンクは vtable の項としてだけ使い、エクスポートしない（エクスポートする
+  // のは vtable、型の記録、インラインでないメンバー：docs/nocturne-cxx-abi.md の
+  // 4.1）。
+  bool exportThunk() override { return false; }
   void setThunkLinkage(llvm::Function *Thunk, bool ForVTable, GlobalDecl GD,
                        bool ReturnAdjustment) override;
   llvm::Value *performThisAdjustment(CodeGenFunction &CGF, Address This,
@@ -874,7 +882,7 @@ CGCallee NocturneCXXABI::EmitLoadOfMemberFunctionPointer(
   FnPtr->addIncoming(NVFn, NonVirtualBB);
 
   const auto *FPT = MPT->getPointeeType()->castAs<FunctionProtoType>();
-  return CGCallee(FPT, FnPtr);
+  return CGCallee(CGCalleeInfo(FPT, MPT->getMostRecentCXXRecordDecl()), FnPtr);
 }
 
 llvm::Value *NocturneCXXABI::EmitMemberDataPointerAddress(
@@ -1016,13 +1024,10 @@ llvm::Value *NocturneCXXABI::EmitMemberPointerIsNotNull(
 
 llvm::Constant *
 NocturneCXXABI::getSingleArgCompleteDtor(llvm::FunctionCallee Dtor) {
+  // ランタイムは void (*)(void *) として呼ぶので、その型の前向きの CFI の
+  // 識別子を持つ包みを通す。解体子は this の型と mode の引数を持ち、識別子が
+  // 違う。包みは dtor(obj[, COMPLETE]) を末尾で呼ぶ。
   llvm::FunctionType *FTy = Dtor.getFunctionType();
-  if (FTy->getNumParams() <= 1)
-    return cast<llvm::Constant>(Dtor.getCallee());
-
-  // Unified destructor takes (ptr this, i64 mode), while runtime hooks
-  // (n_exc_prepare, n_atexit, n_thread_atexit) call void(*)(void*).
-  // Synthesize a tiny internal 1-arg wrapper tail-calling dtor(obj, COMPLETE).
   SmallString<256> WrapperName;
   WrapperName.append("__nocturne_dtor1$");
   WrapperName.append(Dtor.getCallee()->getName());
@@ -1037,14 +1042,17 @@ NocturneCXXABI::getSingleArgCompleteDtor(llvm::FunctionCallee Dtor) {
   WrapFn->setDSOLocal(true);
   WrapFn->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
   CGM.SetLLVMFunctionAttributesForDefinition(nullptr, WrapFn);
+  CGM.setKCFIType(WrapFn,
+                  llvm::ConstantInt::get(CGM.Int64Ty,
+                                         llvm::getKCFITypeID(
+                                             llvm::KCFIPointerFunctionType)));
 
   llvm::BasicBlock *BB =
       llvm::BasicBlock::Create(CGM.getLLVMContext(), "entry", WrapFn);
   CGBuilderTy Builder(CGM, BB);
-  llvm::Value *Args[] = {
-      WrapFn->getArg(0),
-      llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_DTOR_COMPLETE),
-  };
+  SmallVector<llvm::Value *, 2> Args = {WrapFn->getArg(0)};
+  if (FTy->getNumParams() > 1)
+    Args.push_back(llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_DTOR_COMPLETE));
   llvm::CallInst *CI = Builder.CreateCall(Dtor, Args);
   if (auto *TargetFn = dyn_cast<llvm::Function>(Dtor.getCallee()))
     CI->setCallingConv(TargetFn->getCallingConv());
@@ -1263,15 +1271,23 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
     getMangleContext().mangleCXXRTTI(Ty, Out);
   }
 
-  // Keep incomplete class RTTI internal under a distinct name so it cannot
-  // collide with a complete definition later in this TU or another TU.
-  SmallString<256> LookupName(SymName);
-  if (IsIncompleteClass)
-    LookupName.append("$incomplete");
-
-  if (llvm::GlobalVariable *Existing =
-          CGM.getModule().getNamedGlobal(LookupName))
-    return Existing;
+  // 不完全なクラスの型の記録は作らず、名前で引く（同じイメージの完全な定義か、
+  // インポート：docs/nocturne-cxx-abi.md の 4.1）。この翻訳単位で後から完全に
+  // なれば、同じ名前の定義が宣言に代わる。インポートの印を持つクラスの型の
+  // 記録は、それをエクスポートするライブラリーにある（4 章）。
+  bool IsElsewhere =
+      RD && (IsIncompleteClass || RD->hasAttr<NocturneImportAttr>());
+  llvm::GlobalVariable *Declared = CGM.getModule().getNamedGlobal(SymName);
+  if (Declared && (!Declared->isDeclaration() || IsElsewhere))
+    return Declared;
+  if (IsElsewhere) {
+    auto *Decl = new llvm::GlobalVariable(
+        CGM.getModule(), CGM.Int64Ty, /*isConstant=*/true,
+        llvm::GlobalValue::ExternalLinkage, /*Initializer=*/nullptr, SymName);
+    Decl->setDSOLocal(true);
+    CGM.setNocturneMarks(Decl, RD);
+    return Decl;
+  }
 
   bool IsInternal = !isExternallyVisible(Ty->getLinkage());
   uint64_t Flags = IsInternal ? N_CXX_TYPE_INTERNAL : 0;
@@ -1289,9 +1305,7 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   switch (Ty->getTypeClass()) {
   case Type::Record: {
     Kind = N_CXX_TYPE_RECORD;
-    if (IsIncompleteClass) {
-      Flags |= N_CXX_TYPE_INCOMPLETE;
-    } else if (RD) {
+    if (RD) {
       if (hasVirtualOrRepeatedBases(RD))
         Flags |= N_CXX_TYPE_DIAMOND;
       BaseCount = RD->getNumBases();
@@ -1315,8 +1329,6 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
       Flags |= N_CXX_TYPE_VOLATILE;
     if (Quals.hasRestrict())
       Flags |= N_CXX_TYPE_RESTRICT;
-    if (UnqualPointee->isIncompleteType() && !UnqualPointee->isVoidType())
-      Flags |= N_CXX_TYPE_INCOMPLETE;
     if (const auto *FPT = UnqualPointee->getAs<FunctionProtoType>()) {
       if (FPT->isNothrow()) {
         Flags |= N_CXX_TYPE_NOEXCEPT;
@@ -1341,8 +1353,6 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
       Flags |= N_CXX_TYPE_VOLATILE;
     if (Quals.hasRestrict())
       Flags |= N_CXX_TYPE_RESTRICT;
-    if (UnqualPointee->isIncompleteType() && !UnqualPointee->isVoidType())
-      Flags |= N_CXX_TYPE_INCOMPLETE;
     if (const auto *FPT = UnqualPointee->getAs<FunctionProtoType>()) {
       if (FPT->isNothrow()) {
         Flags |= N_CXX_TYPE_NOEXCEPT;
@@ -1352,8 +1362,6 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
     }
     QualType RecordTy =
         getContext().getCanonicalTagType(MPT->getMostRecentCXXRecordDecl());
-    if (RecordTy->isIncompleteType())
-      Flags |= N_CXX_TYPE_INCOMPLETE;
     PointeeTI = getAddrOfRTTIDescriptor(UnqualPointee);
     RecordTI = getAddrOfRTTIDescriptor(RecordTy);
     break;
@@ -1416,13 +1424,22 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
     S.addRelativeOffsetToPosition(CGM.Int64Ty, RecordTI, /*position=*/0);
   }
 
-  auto Linkage = (IsInternal || IsIncompleteClass)
-                     ? llvm::GlobalValue::InternalLinkage
-                     : llvm::GlobalValue::LinkOnceODRLinkage;
+  // エクスポートの印を持つクラスの型の記録は、イメージの外へ出すので捨てない。
+  bool IsExported = RD && RD->hasAttr<NocturneExportAttr>();
+  auto Linkage = IsInternal   ? llvm::GlobalValue::InternalLinkage
+                 : IsExported ? llvm::GlobalValue::WeakODRLinkage
+                              : llvm::GlobalValue::LinkOnceODRLinkage;
   llvm::GlobalVariable *GV = S.finishAndCreateGlobal(
-      LookupName, CharUnits::fromQuantity(8), /*constant=*/true, Linkage);
+      SymName, CharUnits::fromQuantity(8), /*constant=*/true, Linkage);
+  if (Declared) {
+    Declared->replaceAllUsesWith(GV);
+    GV->takeName(Declared);
+    Declared->eraseFromParent();
+  }
   GV->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
   GV->setDSOLocal(true);
+  if (RD)
+    CGM.setNocturneMarks(GV, RD);
   if (CGM.supportsCOMDAT() && GV->isWeakForLinker())
     GV->setComdat(CGM.getModule().getOrInsertComdat(GV->getName()));
   return GV;

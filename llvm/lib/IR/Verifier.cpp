@@ -2673,8 +2673,8 @@ void Verifier::verifyFunctionMetadata(
       Constant *C = cast<ConstantAsMetadata>(MD->getOperand(0))->getValue();
       Check(isa<ConstantInt>(C) && isa<IntegerType>(C->getType()),
             "expected a constant integer operand for !kcfi_type", MD);
-      Check(cast<ConstantInt>(C)->getBitWidth() == 32,
-            "expected a 32-bit integer constant operand for !kcfi_type", MD);
+      Check(cast<ConstantInt>(C)->getBitWidth() == 64,
+            "expected a 64-bit integer constant operand for !kcfi_type", MD);
     } else if (Pair.first == Context.getMDKindID("reqd_work_group_size")) {
       MDNode *MD = Pair.second;
       Check(MD->getNumOperands() == 3,
@@ -4076,8 +4076,8 @@ void Verifier::visitCallBase(CallBase &Call) {
       Check(BU.Inputs.size() == 1, "Expected exactly one kcfi bundle operand",
             Call);
       Check(isa<ConstantInt>(BU.Inputs[0]) &&
-                BU.Inputs[0]->getType()->isIntegerTy(32),
-            "Kcfi bundle operand must be an i32 constant", Call);
+                BU.Inputs[0]->getType()->isIntegerTy(64),
+            "Kcfi bundle operand must be an i64 constant", Call);
     } else if (Tag == LLVMContext::OB_preallocated) {
       Check(!FoundPreallocatedBundle, "Multiple preallocated operand bundles",
             Call);

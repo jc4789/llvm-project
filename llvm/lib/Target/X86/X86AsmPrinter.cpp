@@ -26,7 +26,7 @@
 #include "llvm/Analysis/StaticDataProfileInfo.h"
 #include "llvm/BinaryFormat/COFF.h"
 #include "llvm/BinaryFormat/ELF.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/CodeGen/MachineConstantPool.h"
 #include "llvm/CodeGen/MachineModuleInfoImpls.h"
 #include "llvm/CodeGen/MachinePassManager.h"
@@ -131,6 +131,8 @@ void X86AsmPrinter::emitFunctionBodyStart() {
 }
 
 void X86AsmPrinter::emitFunctionBodyEnd() {
+  emitCFITraps();
+
   if (EmitFPOData) {
     auto *XTS =
         static_cast<X86TargetStreamer *>(OutStreamer->getTargetStreamer());
@@ -138,115 +140,46 @@ void X86AsmPrinter::emitFunctionBodyEnd() {
   }
 }
 
-uint32_t X86AsmPrinter::MaskKCFIType(uint32_t Value) {
-  // If the type hash matches an invalid pattern, mask the value.
-  const uint32_t InvalidValues[] = {
-      0xFA1E0FF3, /* ENDBR64 */
-      0xFB1E0FF3, /* ENDBR32 */
-  };
-  for (uint32_t N : InvalidValues) {
-    // LowerKCFI_CHECK emits -Value for indirect call checks, so we must also
-    // mask that. Note that -(Value + 1) == ~Value.
-    if (N == Value || -N == Value)
-      return Value + 1;
+/// 前向きの CFI の照合が違った時に止める所（LowerKCFI_CHECK の jnz の先）。
+/// 照合ごとに ud2 を一つ置き、止まった番地で照合の場所が分かるようにする。
+void X86AsmPrinter::emitCFITraps() {
+  for (MCSymbol *Trap : CFITraps) {
+    OutStreamer->emitLabel(Trap);
+    MCInst Inst = MCInstBuilder(X86::TRAP);
+    EmitAndCountInstruction(Inst);
   }
-  return Value;
+  CFITraps.clear();
 }
 
-void X86AsmPrinter::EmitKCFITypePadding(const MachineFunction &MF,
-                                        bool HasType) {
-  // Keep the function entry aligned, taking patchable-function-prefix into
-  // account if set.
-  int64_t PrefixBytes = MF.getFunction().getFnAttributeAsParsedInteger(
-      "patchable-function-prefix");
-
-  // Also take the type identifier into account if we're emitting
-  // one. Otherwise, just pad with nops. The X86::MOV32ri instruction emitted
-  // in X86AsmPrinter::emitKCFITypeId is 5 bytes long.
-  if (HasType)
-    PrefixBytes += 5;
-
-  emitNops(offsetToAlignment(PrefixBytes, MF.getPreferredAlignment()));
-}
-
-/// emitKCFITypeId - Emit the KCFI type information in architecture specific
-/// format.
+/// 関数の型の識別子を、入口の直前の 8 byte に置く（docs/nocturne-native-abi.md
+/// の §0 の前向きの CFI、docs/nos.md の 5.1）。入口の揃えは関数の揃えのままで、
+/// 塊の先頭と識別子の間を INT3 で詰める（NASM の nos_cfi_entry と同じ並び）。
 void X86AsmPrinter::emitKCFITypeId(const MachineFunction &MF) {
   const Function &F = MF.getFunction();
-  if (!F.getParent()->getModuleFlag("kcfi"))
+  const MDNode *MD = F.getMetadata(LLVMContext::MD_kcfi_type);
+  if (!MD)
     return;
 
-  ConstantInt *Type = nullptr;
-  if (const MDNode *MD = F.getMetadata(LLVMContext::MD_kcfi_type))
-    Type = mdconst::extract<ConstantInt>(MD->getOperand(0));
-
-  // If we don't have a type to emit, just emit padding if needed to maintain
-  // the same alignment for all functions.
-  if (!Type) {
-    EmitKCFITypePadding(MF, /*HasType=*/false);
+  // 入口の前に物を置く仕組みとは一緒に使えない：識別子は入口の直前に要り、
+  // その前の詰め物は塊の先頭からの位置で決まる。
+  if (F.hasPrefixData() || F.hasFnAttribute("patchable-function-prefix") ||
+      F.hasMetadata(LLVMContext::MD_func_sanitize)) {
+    OutContext.reportError(
+        SMLoc(), "function '" + F.getName() +
+                     "' places data before its entry, where the forward CFI "
+                     "type identifier must be");
     return;
   }
 
-  // Emit a function symbol for the type data to avoid unreachable instruction
-  // warnings from binary validation tools, and use the same linkage as the
-  // parent function. Note that using local linkage would result in duplicate
-  // symbols for weak parent functions.
-  MCSymbol *FnSym = OutContext.getOrCreateSymbol("__cfi_" + MF.getName());
-  emitLinkage(&MF.getFunction(), FnSym);
-  if (MAI.hasDotTypeDotSizeDirective())
-    OutStreamer->emitSymbolAttribute(FnSym, MCSA_ELF_TypeFunction);
-  OutStreamer->emitLabel(FnSym);
-
-  // Embed the type hash in the X86::MOV32ri instruction to avoid special
-  // casing object file parsers.
-  EmitKCFITypePadding(MF);
-  unsigned DestReg = X86::EAX;
-
-  if (F.getParent()->getModuleFlag("kcfi-arity")) {
-    // The ArityToRegMap assumes the 64-bit SysV ABI.
-    [[maybe_unused]] const auto &Triple = MF.getTarget().getTargetTriple();
-    assert(Triple.isX86_64() && !Triple.isOSWindows());
-
-    // Determine the function's arity (i.e., the number of arguments) at the ABI
-    // level by counting the number of parameters that are passed
-    // as registers, such as pointers and 64-bit (or smaller) integers. The
-    // Linux x86-64 ABI allows up to 6 integer parameters to be passed in GPRs.
-    // Additional parameters or parameters larger than 64 bits may be passed on
-    // the stack, in which case the arity is denoted as 7. Floating-point
-    // arguments passed in XMM0-XMM7 are not counted toward arity because
-    // floating-point values are not relevant to enforcing kCFI at this time.
-    const unsigned ArityToRegMap[8] = {X86::EAX, X86::ECX, X86::EDX, X86::EBX,
-                                       X86::ESP, X86::EBP, X86::ESI, X86::EDI};
-    int Arity;
-    if (MF.getInfo<X86MachineFunctionInfo>()->getArgumentStackSize() > 0) {
-      Arity = 7;
-    } else {
-      Arity = 0;
-      for (const auto &LI : MF.getRegInfo().liveins()) {
-        auto Reg = LI.first;
-        if (X86::GR8RegClass.contains(Reg) || X86::GR16RegClass.contains(Reg) ||
-            X86::GR32RegClass.contains(Reg) ||
-            X86::GR64RegClass.contains(Reg)) {
-          ++Arity;
-        }
-      }
-    }
-    DestReg = ArityToRegMap[Arity];
-  }
-
-  EmitAndCountInstruction(MCInstBuilder(X86::MOV32ri)
-                              .addReg(DestReg)
-                              .addImm(MaskKCFIType(Type->getZExtValue())));
-
-  if (MAI.hasDotTypeDotSizeDirective()) {
-    MCSymbol *EndSym = OutContext.createTempSymbol("cfi_func_end");
-    OutStreamer->emitLabel(EndSym);
-
-    const MCExpr *SizeExp = MCBinaryExpr::createSub(
-        MCSymbolRefExpr::create(EndSym, OutContext),
-        MCSymbolRefExpr::create(FnSym, OutContext), OutContext);
-    OutStreamer->emitELFSize(FnSym, SizeExp);
-  }
+  constexpr uint64_t IdBytes = 8;
+  constexpr uint8_t INT3 = 0xCC;
+  // AsmPrinter::emitFunctionHeader は、識別子を持つ関数を、この揃えで揃える。
+  Align EntryAlign =
+      getGVAlignment(&F, F.getDataLayout(), MF.getPreferredAlignment());
+  OutStreamer->emitFill(offsetToAlignment(IdBytes, EntryAlign), INT3);
+  OutStreamer->emitIntValue(
+      mdconst::extract<ConstantInt>(MD->getOperand(0))->getZExtValue(),
+      IdBytes);
 }
 
 /// PrintSymbolOperand - Print a raw symbol reference operand.  This handles
@@ -341,7 +274,7 @@ void X86AsmPrinter::PrintSymbolOperand(const MachineOperand &MO,
     MF->getPICBaseSymbol()->print(O, MAI);
     break;
   case X86II::MO_SECREL:    O << "@SECREL32";  break;
-  case X86II::MO_NOS_IMPORT:          O << "@NOS_IMPORT";          break;
+  case X86II::MO_NOS_WORD:          O << "@NOS_WORD";          break;
   case X86II::MO_NOS_THREAD32:        O << "@NOS_THREAD32";        break;
   case X86II::MO_NOS_THREAD_DIRECT32: O << "@NOS_THREAD_DIRECT32"; break;
   case X86II::MO_NOS_THREAD_INDEX:    O << "@NOS_THREAD_INDEX";    break;
@@ -961,6 +894,14 @@ void X86AsmPrinter::emitStartOfAsmFile(Module &M) {
       OutStreamer->switchSection(Cur);
     }
   }
+
+  // このオブジェクトの間接の分岐の先は、X86IndirectBranchTracking が全部
+  // ENDBR64 で始める（docs/nos.md の 3.11 の旗 BRANCH_TARGETS）。モジュールの
+  // アセンブリーの中の先はコンパイラーが確かめられないので、それを持つ
+  // モジュールは宣言しない（書いた人が .nos_branch_targets で宣言する）。
+  if (TT.isOSBinFormatNOS() && X86::hasBranchTargetTracking(TT, M) &&
+      M.getModuleInlineAsm().empty())
+    OutStreamer->emitNOSBranchTargets();
 
   if (TT.isOSBinFormatMachO())
     OutStreamer->switchSection(getObjFileLowering().getTextSection());

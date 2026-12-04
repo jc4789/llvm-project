@@ -313,6 +313,8 @@ public:
                          bool NormalizeIntegers = false) override;
   void mangleCanonicalTypeName(QualType T, raw_ostream &Out,
                                bool NormalizeIntegers = false) override;
+  void mangleCFIFunctionType(const FunctionProtoType *FnType, bool Wide,
+                             raw_ostream &Out) override;
   void mangleStringLiteral(const StringLiteral *SL, raw_ostream &Out) override;
   void mangleStaticGuardVariable(const VarDecl *D, raw_ostream &Out) override;
   void mangleDynamicInitializer(const VarDecl *D, raw_ostream &Out) override;
@@ -3783,6 +3785,19 @@ public:
 
   void mangleSignedIntPublic(int64_t V) { mangleSignedInt(V); }
   void mangleTypePublic(QualType T) { mangleType(T); }
+
+  /// 前向きの CFI の型の文字列：`f(` 引数 `)` 修飾 [`w`] `->` 結果（5.1 の mqual
+  /// の順で、`w` は最後）。
+  void mangleCFIFunctionType(const FunctionProtoType *FPT, bool Wide) {
+    Out << "f(";
+    mangleParamList(FPT);
+    Out << ')';
+    mangleMethodQuals(FPT, /*IsExplicitObjectMethod=*/false);
+    if (Wide)
+      Out << 'w';
+    Out << "->";
+    mangleType(FPT->getReturnType());
+  }
 };
 
 } // end anonymous namespace
@@ -3970,6 +3985,12 @@ void NocturneMangleContextImpl::mangleCanonicalTypeName(
   // Raw canonical `<type>` string without `N!ts:` prefix.
   NocturneNameMangler Mangler(*this, Out, NormalizeIntegers);
   Mangler.mangleTypePublic(T);
+}
+
+void NocturneMangleContextImpl::mangleCFIFunctionType(
+    const FunctionProtoType *FnType, bool Wide, raw_ostream &Out) {
+  NocturneNameMangler Mangler(*this, Out);
+  Mangler.mangleCFIFunctionType(FnType, Wide);
 }
 
 void NocturneMangleContextImpl::mangleStringLiteral(const StringLiteral *,

@@ -11,7 +11,7 @@
 #define LLVM_MC_MCSYMBOLNOS_H
 
 #include "llvm/ADT/StringRef.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/MC/MCSymbol.h"
 #include "llvm/MC/MCSymbolTableEntry.h"
 #include <cstdint>

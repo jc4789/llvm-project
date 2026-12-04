@@ -10548,7 +10548,7 @@ X86InstrInfo::getSerializableDirectMachineOperandTargetFlags() const {
       {MO_TLVP_PIC_BASE, "x86-tlvp-pic-base"},
       {MO_SECREL, "x86-secrel"},
       {MO_COFFSTUB, "x86-coffstub"},
-      {MO_NOS_IMPORT, "x86-nos-import"},
+      {MO_NOS_WORD, "x86-nos-word"},
       {MO_NOS_THREAD32, "x86-nos-thread32"},
       {MO_NOS_THREAD_DIRECT32, "x86-nos-thread-direct32"},
       {MO_NOS_THREAD_INDEX, "x86-nos-thread-index"}};

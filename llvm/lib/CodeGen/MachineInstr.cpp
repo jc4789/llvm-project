@@ -318,7 +318,7 @@ void MachineInstr::setExtraInfo(MachineFunction &MF,
                                 MCSymbol *PreInstrSymbol,
                                 MCSymbol *PostInstrSymbol,
                                 MDNode *HeapAllocMarker, MDNode *PCSections,
-                                uint32_t CFIType, MDNode *MMRAs, Value *DS) {
+                                uint64_t CFIType, MDNode *MMRAs, Value *DS) {
   bool HasPreInstrSymbol = PreInstrSymbol != nullptr;
   bool HasPostInstrSymbol = PostInstrSymbol != nullptr;
   bool HasHeapAllocMarker = HeapAllocMarker != nullptr;
@@ -525,7 +525,7 @@ void MachineInstr::setPCSections(MachineFunction &MF, MDNode *PCSections) {
                getMMRAMetadata(), getDeactivationSymbol());
 }
 
-void MachineInstr::setCFIType(MachineFunction &MF, uint32_t Type) {
+void MachineInstr::setCFIType(MachineFunction &MF, uint64_t Type) {
   // Do nothing if old and new types are the same.
   if (Type == getCFIType())
     return;
@@ -2057,7 +2057,7 @@ void MachineInstr::print(raw_ostream &OS, ModuleSlotTracker &MST,
     OS << " mmra ";
     MMRA->printAsOperand(OS, MST);
   }
-  if (uint32_t CFIType = getCFIType()) {
+  if (uint64_t CFIType = getCFIType()) {
     if (!FirstOp)
       OS << ',';
     OS << " cfi-type " << CFIType;

@@ -246,7 +246,6 @@ set(x86_files
   keylockerintrin.h
   lwpintrin.h
   lzcntintrin.h
-  mm3dnow.h
   mmintrin.h
   movdirintrin.h
   movrs_avx10_2_512intrin.h

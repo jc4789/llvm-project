@@ -11,7 +11,7 @@
 #include "MCTargetDesc/X86MCAsmInfo.h"
 #include "MCTargetDesc/X86MCTargetDesc.h"
 #include "llvm/ADT/SmallVector.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCFixup.h"
 #include "llvm/MC/MCNOSObjectWriter.h"
@@ -167,7 +167,7 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
                 "NOS_RELOC_THREAD_INDEX_RELATIVE32 requires a 4-byte RIP-relative field");
     return 0;
 
-  case X86::S_NOS_IMPORT:
+  case X86::S_NOS_WORD:
     if (Width == 4 && IsPCRel)
       return NOS_RELOC_IMPORT_RELATIVE32;
     reportError(Fixup.getLoc(),

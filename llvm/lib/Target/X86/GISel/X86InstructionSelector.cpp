@@ -643,7 +643,7 @@ static bool X86SelectAddress(MachineInstr &I, const X86TargetMachine &TM,
 
     if (STI.isPICStyleRIPRel() || AM.GVOpFlags == X86II::MO_GOTPCREL ||
         AM.GVOpFlags == X86II::MO_GOTPCREL_NORELAX ||
-        AM.GVOpFlags == X86II::MO_NOS_IMPORT) {
+        AM.GVOpFlags == X86II::MO_NOS_WORD) {
       // Use rip-relative addressing.
       assert(AM.Base.Reg == 0 && AM.IndexReg == 0 &&
              "RIP-relative addresses can't have additional register operands");

@@ -117,7 +117,9 @@ add_clang_library(clangCodeGen
   MicrosoftCXXABI.cpp
   ModuleBuilder.cpp
   ModuleLinker.cpp
+  NocturneAttributes.cpp
   NocturneCXXABI.cpp
+  NocturneTypes.cpp
   ObjectFilePCHContainerWriter.cpp
   PatternInit.cpp
   QualTypeMapper.cpp

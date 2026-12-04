@@ -55,7 +55,7 @@ public:
 private:
   /// 呼び出しの所のフレームの状態。記録の frame と saved になる。
   struct Frame {
-    uint64_t Base = 0;               ///< NOS_UNWIND_FRAME_RBP か 0
+    uint64_t Base = 0;               ///< NOS_UNWIND_FRAME_POINTER か 0
     uint64_t Offset = 0;             ///< F の基準のレジスターからの差
     std::array<uint64_t, 6> Saved{}; ///< nos_obj_unwind の saved
     bool operator==(const Frame &O) const {

@@ -638,9 +638,10 @@ void X86FrameLowering::emitZeroCallUsedRegs(BitVector RegsToZero,
 
   // Zero out FP stack if referenced. Do this outside of the loop below so that
   // it's done only once.
+  // x87 が無ければ、コードは x87 のレジスターに値を置かず、x87 の命令も出さない。
   const X86Subtarget &ST = MF.getSubtarget<X86Subtarget>();
   for (MCRegister Reg : RegsToZero.set_bits()) {
-    if (!X86::RFP80RegClass.contains(Reg))
+    if (!ST.hasX87() || !X86::RFP80RegClass.contains(Reg))
       continue;
 
     unsigned NumFPRegs = ST.is64Bit() ? 8 : 7;

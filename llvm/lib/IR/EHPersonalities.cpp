@@ -52,7 +52,7 @@ EHPersonality llvm::classifyEHPersonality(const Value *Pers) {
       .Case("__gxx_wasm_personality_v0", EHPersonality::Wasm_CXX)
       .Case("__xlcxx_personality_v1", EHPersonality::XL_CXX)
       .Case("__zos_cxx_personality_v2", EHPersonality::ZOS_CXX)
-      .Case("__cxx_unwind_handler", EHPersonality::Nocturne_CXX)
+      .Case("n_exc_match", EHPersonality::Nocturne_CXX)
       .Default(EHPersonality::Unknown);
 }
 
@@ -88,7 +88,7 @@ StringRef llvm::getEHPersonalityName(EHPersonality Pers) {
   case EHPersonality::ZOS_CXX:
     return "__zos_cxx_personality_v2";
   case EHPersonality::Nocturne_CXX:
-    return "__cxx_unwind_handler";
+    return "n_exc_match";
   case EHPersonality::Unknown:
     llvm_unreachable("Unknown EHPersonality!");
   }

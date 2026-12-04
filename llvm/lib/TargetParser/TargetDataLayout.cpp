@@ -417,7 +417,11 @@ static std::string computeX86DataLayout(const Triple &TT) {
     Ret += "-p:32:32";
 
   // Address spaces for 32 bit signed, 32 bit unsigned, and 64 bit pointers.
-  Ret += "-p270:32:32-p271:32:32-p272:64:64";
+  // Nocturne の番地は全部 64 bit で、32 bit のポインターを持たない。
+  if (TT.isOSNocturne())
+    Ret += "-p272:64:64";
+  else
+    Ret += "-p270:32:32-p271:32:32-p272:64:64";
 
   // Some ABIs align 64 bit integers and doubles to 64 bits, others to 32.
   // 128 bit integers are not specified in the 32-bit ABIs but are used
@@ -430,7 +434,8 @@ static std::string computeX86DataLayout(const Triple &TT) {
     Ret += "-i128:128-f64:32:64";
 
   // Some ABIs align long double to 128 bits, others to 32.
-  if (TT.isOSIAMCU())
+  // Nocturne は x87 の拡張精度を持たない（long double は double）。
+  if (TT.isOSIAMCU() || TT.isOSNocturne())
     ; // No f80
   else if (Is64Bit || TT.isOSDarwin() || TT.isWindowsMSVCEnvironment())
     Ret += "-f80:128";

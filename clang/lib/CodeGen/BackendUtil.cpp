@@ -665,8 +665,7 @@ static OptimizationLevel mapToLevel(const CodeGenOptions &Opts) {
   }
 }
 
-static void addKCFIPass(const Triple &TargetTriple, const LangOptions &LangOpts,
-                        PassBuilder &PB) {
+static void addKCFIPass(const Triple &TargetTriple, PassBuilder &PB) {
   // If the back-end supports KCFI operand bundle lowering, skip KCFIPass.
   if (TargetTriple.getArch() == llvm::Triple::x86_64 ||
       TargetTriple.isAArch64(64) || TargetTriple.isRISCV() ||
@@ -674,11 +673,11 @@ static void addKCFIPass(const Triple &TargetTriple, const LangOptions &LangOpts,
       TargetTriple.getArch() == llvm::Triple::hexagon)
     return;
 
+  // 段は、前向きの CFI を持たないモジュール（llvm::hasForwardCFI）では何もしない。
   // Ensure we lower KCFI operand bundles with -O0.
   PB.registerOptimizerLastEPCallback(
       [&](ModulePassManager &MPM, OptimizationLevel Level, ThinOrFullLTOPhase) {
-        if (Level == OptimizationLevel::O0 &&
-            LangOpts.Sanitize.has(SanitizerKind::KCFI))
+        if (Level == OptimizationLevel::O0)
           MPM.addPass(createModuleToFunctionPassAdaptor(KCFIPass()));
       });
 
@@ -686,8 +685,7 @@ static void addKCFIPass(const Triple &TargetTriple, const LangOptions &LangOpts,
   // avoid unnecessary checks.
   PB.registerPeepholeEPCallback(
       [&](FunctionPassManager &FPM, OptimizationLevel Level) {
-        if (Level != OptimizationLevel::O0 &&
-            LangOpts.Sanitize.has(SanitizerKind::KCFI))
+        if (Level != OptimizationLevel::O0)
           FPM.addPass(KCFIPass());
       });
 }
@@ -1085,7 +1083,7 @@ void EmitAssemblyHelper::RunOptimizationPipeline(
     if (!IsThinLTOPostLink) {
       // Most sanitizers only run during PreLink stage.
       addSanitizers(TargetTriple, CodeGenOpts, LangOpts, PB);
-      addKCFIPass(TargetTriple, LangOpts, PB);
+      addKCFIPass(TargetTriple, PB);
       addLowerAllowCheckPass(CodeGenOpts, LangOpts, PB);
 
       PB.registerPipelineStartEPCallback(

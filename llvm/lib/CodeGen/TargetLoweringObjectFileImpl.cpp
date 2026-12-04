@@ -23,7 +23,7 @@
 #include "llvm/BinaryFormat/GOFF.h"
 #include "llvm/BinaryFormat/MachO.h"
 #include "llvm/BinaryFormat/Wasm.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/CodeGen/BasicBlockSectionUtils.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineFunction.h"
@@ -2955,34 +2955,6 @@ TargetLoweringObjectFileGOFF::getStaticXtorSection(unsigned Priority) const {
 //                                  .NOS
 //===----------------------------------------------------------------------===//
 
-static StringRef copyNOSStrToContext(MCContext &Ctx, StringRef S) {
-  if (S.empty())
-    return {};
-  char *Buf = static_cast<char *>(Ctx.allocate(S.size(), 1));
-  std::memcpy(Buf, S.data(), S.size());
-  return StringRef(Buf, S.size());
-}
-
-static bool hasNocturneAttr(const GlobalValue *GV, StringRef Name) {
-  if (const auto *F = dyn_cast<Function>(GV))
-    return F->hasFnAttribute(Name);
-  if (const auto *GVar = dyn_cast<GlobalVariable>(GV))
-    return GVar->hasAttribute(Name);
-  return false;
-}
-
-static std::optional<StringRef> getNocturneAttrValue(const GlobalValue *GV,
-                                                     StringRef Name) {
-  if (const auto *F = dyn_cast<Function>(GV)) {
-    if (F->hasFnAttribute(Name))
-      return F->getFnAttribute(Name).getValueAsString();
-  } else if (const auto *GVar = dyn_cast<GlobalVariable>(GV)) {
-    if (GVar->hasAttribute(Name))
-      return GVar->getAttribute(Name).getValueAsString();
-  }
-  return std::nullopt;
-}
-
 void TargetLoweringObjectFileNOS::Initialize(MCContext &Ctx,
                                              const TargetMachine &TgtM) {
   TargetLoweringObjectFile::Initialize(Ctx, TgtM);
@@ -2996,7 +2968,6 @@ void TargetLoweringObjectFileNOS::getModuleMetadata(Module &M) {
     if (auto *GO = dyn_cast<GlobalObject>(GV))
       Used.insert(GO);
 
-  MCContext &Ctx = getContext();
   const DataLayout &DL = M.getDataLayout();
 
   auto applyMetadata = [&](const GlobalValue &GV) {
@@ -3014,23 +2985,6 @@ void TargetLoweringObjectFileNOS::getModuleMetadata(Module &M) {
           Sym->setFunction();
         if (Base->isThreadLocal())
           Sym->setThread();
-      }
-    }
-
-    if (hasNocturneAttr(&GV, "nocturne-export"))
-      Sym->setExport();
-
-    if (GV.isDeclaration()) {
-      if (auto Lib = getNocturneAttrValue(&GV, "nocturne-import-lib")) {
-        uint64_t IFlags = hasNocturneAttr(&GV, "nocturne-import-optional")
-                              ? NOS_IMPORT_OPTIONAL
-                              : 0;
-        Sym->setImport(copyNOSStrToContext(Ctx, *Lib), IFlags);
-      }
-    } else {
-      if (GV.isWeakForLinker() || GV.hasComdat()) {
-        Sym->setRepeatable();
-        Sym->setScope(NOS_SCOPE_IMAGE);
       }
     }
   };

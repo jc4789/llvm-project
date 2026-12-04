@@ -14,7 +14,7 @@
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAssembler.h"
 #include "llvm/MC/MCCodeEmitter.h"
@@ -1098,7 +1098,7 @@ public:
   NOSX86_64AsmBackend(const Target &T, const MCSubtargetInfo &STI)
       : X86AsmBackend(T, STI), STI(STI) {}
 
-  // .reloc kinds match enum nos_reloc_kind in llvm/BinaryFormat/nos.h.
+  // .reloc kinds match enum nos_reloc_kind in common/nos.h.
   std::optional<MCFixupKind> getFixupKind(StringRef Name) const override {
     unsigned Kind =
         StringSwitch<unsigned>(Name)

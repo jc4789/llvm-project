@@ -60,9 +60,10 @@ std::string X86_MC::ParseX86Triple(const Triple &TT) {
   if (TT.isX32())
     FS += ",+x32";
 
-  // Nocturne's mandatory x86-64 baseline includes FSGSBASE (docs/nocturne-native-abi.md §0).
+  // Nocturne の x86-64 の下限は FSGSBASE を含み、どのフロントエンドから来た
+  // コードも x87 と MMX を使わない（docs/nocturne-native-abi.md §0）。
   if (TT.isOSNocturne())
-    FS += ",+fsgsbase";
+    FS += ",+fsgsbase,-x87,-mmx";
 
   return FS;
 }

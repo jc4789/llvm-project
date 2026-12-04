@@ -7,7 +7,7 @@
  *===-----------------------------------------------------------------------===
  */
 
-#if !defined(__X86INTRIN_H) && !defined(_MM3DNOW_H_INCLUDED)
+#if !defined(__X86INTRIN_H)
 #error "Never use <prfchwintrin.h> directly; include <x86intrin.h> instead."
 #endif
 

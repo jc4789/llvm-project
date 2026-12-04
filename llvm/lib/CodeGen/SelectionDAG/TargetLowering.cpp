@@ -28,6 +28,7 @@
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/Support/DivisionByConstantInfo.h"
@@ -54,6 +55,31 @@ const char *TargetLowering::getTargetNodeName(unsigned Opcode) const {
 
 bool TargetLowering::isPositionIndependent() const {
   return getTargetMachine().isPositionIndependent();
+}
+
+void TargetLowering::noteExternalCall(MachineFunction &MF, StringRef Symbol,
+                                      Type *RetTy, bool RetSExt, bool RetZExt,
+                                      const ArgListTy &Args,
+                                      unsigned NumFixedArgs,
+                                      bool IsVarArg) const {
+  if (!getTargetMachine().getTargetTriple().isOSBinFormatNOS())
+    return;
+  // 名前のある引数だけが形に入る。値の代わりに番地を渡す引数は、IR の型が値の
+  // 種類を表さないので、形を作らない。
+  unsigned Named = IsVarArg ? std::min<size_t>(NumFixedArgs, Args.size())
+                            : Args.size();
+  SmallVector<nos::ShapeValue, 8> Params;
+  bool Encodable = true;
+  for (const ArgListEntry &Arg : ArrayRef(Args).take_front(Named)) {
+    if (Arg.IsByVal || Arg.IsByRef || Arg.IsSRet || Arg.IsInAlloca ||
+        Arg.IsPreallocated || Arg.IsNest)
+      Encodable = false;
+    Params.push_back({Arg.OrigTy, Arg.IsSExt, Arg.IsZExt});
+  }
+  std::optional<std::string> Shape;
+  if (Encodable)
+    Shape = nos::encodeShape({RetTy, RetSExt, RetZExt}, Params, IsVarArg);
+  MF.addExternalCall(Symbol, Shape.value_or(std::string()));
 }
 
 /// Check whether a given call node is in tail position within its function. If

@@ -35,7 +35,7 @@ enum class EHPersonality {
   Wasm_CXX,
   XL_CXX,
   ZOS_CXX,
-  /// Nocturne の C++ の型を照らす関数（§0 の言語の表の handler）。
+  /// Nocturne の C++ の型を照らす関数（§0 の nos_unwind_scope.matcher）。
   Nocturne_CXX,
 };
 

@@ -58,7 +58,7 @@ _cvtsh_ss(unsigned short __a)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// unsigned short _cvtss_sh(float a, const int imm);
+/// unsigned short _cvtss_sh(float a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCVTPS2PH </c> instruction.
@@ -84,7 +84,7 @@ _cvtsh_ss(unsigned short __a)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm_cvtps_ph(__m128 a, const int imm);
+/// __m128i _mm_cvtps_ph(__m128 a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCVTPS2PH </c> instruction.
@@ -130,7 +130,7 @@ _mm_cvtph_ps(__m128i __a)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128i _mm256_cvtps_ph(__m256 a, const int imm);
+/// __m128i _mm256_cvtps_ph(__m256 a, const __int32 imm);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VCVTPS2PH </c> instruction.

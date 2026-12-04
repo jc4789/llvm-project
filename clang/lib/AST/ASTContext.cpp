@@ -13187,21 +13187,33 @@ static GVALinkage basicGVALinkageForFunction(const ASTContext &Context,
 
 static GVALinkage adjustGVALinkageForAttributes(const ASTContext &Context,
                                                 const Decl *D, GVALinkage L) {
-  // See http://msdn.microsoft.com/en-us/library/xa0d9ste.aspx
-  // dllexport/dllimport on inline functions.
-  bool HasNocturneImport = D->hasAttr<NocturneImportAttr>();
-  bool HasNocturneExport = D->hasAttr<NocturneExportAttr>();
-  if (!HasNocturneImport && !HasNocturneExport) {
-    if (const auto *RD = dyn_cast_or_null<CXXRecordDecl>(D->getDeclContext())) {
-      HasNocturneImport = RD->hasAttr<NocturneImportAttr>();
-      HasNocturneExport = RD->hasAttr<NocturneExportAttr>();
-    }
+  // Nocturne の印（docs/nos.md の 5.3）：インラインの定義は、どのイメージでも
+  // その場で組む写しで、インポートの印を持っても、明示のインスタンス化の宣言
+  // （extern template）の後でも写しのまま（docs/nocturne-cxx-abi.md の 4.1）。
+  // 自分にエクスポートの印を持つインラインの定義は、イメージの外へ出すので必ず
+  // 出す。
+  if (Context.getTargetInfo().getCXXABI().isNocturne()) {
+    const auto *FD = dyn_cast<FunctionDecl>(D);
+    const auto *VD = dyn_cast<VarDecl>(D);
+    if (L == GVA_AvailableExternally &&
+        ((FD && FD->isInlined() &&
+          FD->getTemplateSpecializationKind() ==
+              TSK_ExplicitInstantiationDeclaration) ||
+         (VD && VD->isInline() &&
+          VD->getTemplateSpecializationKind() ==
+              TSK_ExplicitInstantiationDeclaration)))
+      return GVA_DiscardableODR;
+    if (D->hasAttr<NocturneExportAttr>() && L == GVA_DiscardableODR)
+      return GVA_StrongODR;
+    return L;
   }
 
-  if (D->hasAttr<DLLImportAttr>() || HasNocturneImport) {
+  // See http://msdn.microsoft.com/en-us/library/xa0d9ste.aspx
+  // dllexport/dllimport on inline functions.
+  if (D->hasAttr<DLLImportAttr>()) {
     if (L == GVA_DiscardableODR || L == GVA_StrongODR)
       return GVA_AvailableExternally;
-  } else if (D->hasAttr<DLLExportAttr>() || HasNocturneExport) {
+  } else if (D->hasAttr<DLLExportAttr>()) {
     if (L == GVA_DiscardableODR)
       return GVA_StrongODR;
   } else if (Context.getLangOpts().CUDA && Context.getLangOpts().CUDAIsDevice) {
@@ -15468,6 +15480,14 @@ void ASTContext::getFunctionFeatureMap(llvm::StringMap<bool> &FeatureMap,
     Features.insert(Features.begin(),
                     Target->getTargetOpts().FeaturesAsWritten.begin(),
                     Target->getTargetOpts().FeaturesAsWritten.end());
+    Target->initFeatureMap(FeatureMap, getDiagnostics(), TargetCPU, Features);
+  } else if (const auto *NA = FD->getAttr<NocturneAssumesAttr>()) {
+    // 前提の機能（Nocturne の docs/nos.md の 5.3）を有効にして組む。名前は Sema
+    // が確かめてある。
+    std::vector<std::string> Features(
+        Target->getTargetOpts().FeaturesAsWritten.begin(),
+        Target->getTargetOpts().FeaturesAsWritten.end());
+    Target->addNocturneFeatures(NA->getFeatures(), '+', Features);
     Target->initFeatureMap(FeatureMap, getDiagnostics(), TargetCPU, Features);
   } else {
     FeatureMap = Target->getTargetOpts().FeatureMap;

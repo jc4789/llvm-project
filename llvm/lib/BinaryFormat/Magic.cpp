@@ -12,7 +12,7 @@
 #include "llvm/ADT/Twine.h"
 #include "llvm/BinaryFormat/COFF.h"
 #include "llvm/BinaryFormat/MachO.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/MemoryBuffer.h"
 
@@ -266,9 +266,9 @@ file_magic llvm::identify_magic(StringRef Magic) {
       return file_magic::coff_object;
     break;
 
-  case 0x89: { // .NOS（llvm/BinaryFormat/nos.h）：magic(8)、kind(8)
-    const unsigned char NOSMagic[] = {NOS_MAGIC_BYTES};
-    if (Magic.size() < 16 || memcmp(Magic.data(), NOSMagic, sizeof NOSMagic))
+  case 0x89: { // .NOS（common/nos.h の struct nos_head）：magic(8)、kind(8)
+    if (Magic.size() < 16 ||
+        support::endian::read64le(Magic.data()) != NOS_MAGIC_U64)
       break;
     uint64_t Kind = support::endian::read64le(Magic.data() + 8);
     if (Kind == NOS_KIND_OBJECT)

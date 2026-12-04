@@ -133,8 +133,9 @@
 /// This intrinsic corresponds to the <c> RDPID </c> instruction.
 ///
 /// \returns The 32-bit contents of the MSR.
-static __inline__ unsigned int __attribute__((__always_inline__, __nodebug__, __target__("rdpid")))
-_rdpid_u32(void) {
+static __inline__ unsigned __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("rdpid")))
+    _rdpid_u32(void) {
   return __builtin_ia32_rdpid();
 }
 
@@ -147,10 +148,10 @@ _rdpid_u32(void) {
 /// \param __p
 ///    A pointer to a 16-bit memory location to place the random value.
 /// \returns 1 if the value was successfully generated, 0 otherwise.
-static __inline__ int __attribute__((__always_inline__, __nodebug__, __target__("rdrnd")))
-_rdrand16_step(unsigned short *__p)
-{
-  return (int)__builtin_ia32_rdrand16_step(__p);
+static __inline__ __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("rdrnd")))
+    _rdrand16_step(unsigned short *__p) {
+  return (__int32)__builtin_ia32_rdrand16_step(__p);
 }
 
 /// Returns a 32-bit hardware-generated random value.
@@ -162,10 +163,10 @@ _rdrand16_step(unsigned short *__p)
 /// \param __p
 ///    A pointer to a 32-bit memory location to place the random value.
 /// \returns 1 if the value was successfully generated, 0 otherwise.
-static __inline__ int __attribute__((__always_inline__, __nodebug__, __target__("rdrnd")))
-_rdrand32_step(unsigned int *__p)
-{
-  return (int)__builtin_ia32_rdrand32_step(__p);
+static __inline__ __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("rdrnd")))
+    _rdrand32_step(unsigned __int32 *__p) {
+  return (__int32)__builtin_ia32_rdrand32_step(__p);
 }
 
 /// Returns a 64-bit hardware-generated random value.
@@ -177,17 +178,17 @@ _rdrand32_step(unsigned int *__p)
 /// \param __p
 ///    A pointer to a 64-bit memory location to place the random value.
 /// \returns 1 if the value was successfully generated, 0 otherwise.
-static __inline__ int __attribute__((__always_inline__, __nodebug__, __target__("rdrnd")))
-_rdrand64_step(unsigned long long *__p)
-{
+static __inline__ __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("rdrnd")))
+    _rdrand64_step(unsigned long long *__p) {
 #ifdef __x86_64__
-  return (int)__builtin_ia32_rdrand64_step(__p);
+  return (__int32)__builtin_ia32_rdrand64_step(__p);
 #else
   // We need to emulate the functionality of 64-bit rdrand with 2 32-bit
   // rdrand instructions.
-  unsigned int __lo, __hi;
-  unsigned int __res_lo = __builtin_ia32_rdrand32_step(&__lo);
-  unsigned int __res_hi = __builtin_ia32_rdrand32_step(&__hi);
+  unsigned __int32 __lo, __hi;
+  unsigned __int32 __res_lo = __builtin_ia32_rdrand32_step(&__lo);
+  unsigned __int32 __res_hi = __builtin_ia32_rdrand32_step(&__hi);
   if (__res_lo && __res_hi) {
     *__p = ((unsigned long long)__hi << 32) | (unsigned long long)__lo;
     return 1;
@@ -206,9 +207,9 @@ _rdrand64_step(unsigned long long *__p)
 /// This intrinsic corresponds to the <c> RDFSBASE </c> instruction.
 ///
 /// \returns The lower 32 bits of the FS base register.
-static __inline__ unsigned int __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
-_readfsbase_u32(void)
-{
+static __inline__ unsigned __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
+    _readfsbase_u32(void) {
   return __builtin_ia32_rdfsbase32();
 }
 
@@ -232,9 +233,9 @@ _readfsbase_u64(void)
 /// This intrinsic corresponds to the <c> RDGSBASE </c> instruction.
 ///
 /// \returns The lower 32 bits of the GS base register.
-static __inline__ unsigned int __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
-_readgsbase_u32(void)
-{
+static __inline__ unsigned __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
+    _readgsbase_u32(void) {
   return __builtin_ia32_rdgsbase32();
 }
 
@@ -259,9 +260,9 @@ _readgsbase_u64(void)
 ///
 /// \param __V
 ///    Value to use for the lower 32 bits of the FS base register.
-static __inline__ void __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
-_writefsbase_u32(unsigned int __V)
-{
+static __inline__ void
+    __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
+    _writefsbase_u32(unsigned __int32 __V) {
   __builtin_ia32_wrfsbase32(__V);
 }
 
@@ -287,9 +288,9 @@ _writefsbase_u64(unsigned long long __V)
 ///
 /// \param __V
 ///    Value to use for the lower 32 bits of the GS base register.
-static __inline__ void __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
-_writegsbase_u32(unsigned int __V)
-{
+static __inline__ void
+    __attribute__((__always_inline__, __nodebug__, __target__("fsgsbase")))
+    _writegsbase_u32(unsigned __int32 __V) {
   __builtin_ia32_wrgsbase32(__V);
 }
 
@@ -359,12 +360,13 @@ _storebe_i16(void * __P, short __D) {
 /// \param __P
 ///    A pointer to the 32-bit value to load.
 /// \returns The byte-swapped value.
-static __inline__ int __attribute__((__always_inline__, __nodebug__, __target__("movbe")))
-_loadbe_i32(void const * __P) {
+static __inline__ __int32
+    __attribute__((__always_inline__, __nodebug__, __target__("movbe")))
+    _loadbe_i32(void const *__P) {
   struct __loadu_i32 {
-    unsigned int __v;
+    unsigned __int32 __v;
   } __attribute__((__packed__, __may_alias__));
-  return (int)__builtin_bswap32(((const struct __loadu_i32*)__P)->__v);
+  return (__int32)__builtin_bswap32(((const struct __loadu_i32 *)__P)->__v);
 }
 
 /// Swap the bytes of a 32-bit value and store it to memory.
@@ -377,12 +379,13 @@ _loadbe_i32(void const * __P) {
 ///    A pointer to the memory for storing the swapped value.
 /// \param __D
 ///    The 32-bit value to be byte-swapped.
-static __inline__ void __attribute__((__always_inline__, __nodebug__, __target__("movbe")))
-_storebe_i32(void * __P, int __D) {
+static __inline__ void
+    __attribute__((__always_inline__, __nodebug__, __target__("movbe")))
+    _storebe_i32(void *__P, __int32 __D) {
   struct __storeu_i32 {
-    unsigned int __v;
+    unsigned __int32 __v;
   } __attribute__((__packed__, __may_alias__));
-  ((struct __storeu_i32*)__P)->__v = __builtin_bswap32((unsigned int)__D);
+  ((struct __storeu_i32 *)__P)->__v = __builtin_bswap32((unsigned __int32)__D);
 }
 
 #ifdef __x86_64__

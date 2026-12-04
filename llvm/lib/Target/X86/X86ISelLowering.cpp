@@ -394,12 +394,21 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
   setOperationAction(ISD::FREM, MVT::f80, LibCall);
   setOperationAction(ISD::FREM, MVT::f128, LibCall);
 
-  if (!Subtarget.useSoftFloat() && Subtarget.hasX87()) {
+  // 浮動小数の制御と状態は、x87 の制御語と状態と、MXCSR にある。x87 が
+  // 無ければ MXCSR だけにある（SDM 第 1 巻 10.2.3）。
+  if (!Subtarget.useSoftFloat() && (Subtarget.hasX87() || Subtarget.hasSSE1())) {
     setOperationAction(ISD::GET_ROUNDING   , MVT::i32  , Custom);
     setOperationAction(ISD::SET_ROUNDING   , MVT::Other, Custom);
     setOperationAction(ISD::GET_FPENV_MEM  , MVT::Other, Custom);
     setOperationAction(ISD::SET_FPENV_MEM  , MVT::Other, Custom);
     setOperationAction(ISD::RESET_FPENV    , MVT::Other, Custom);
+  }
+  if (!Subtarget.useSoftFloat() && !Subtarget.hasX87() && Subtarget.hasSSE1()) {
+    for (MVT VT : {MVT::i8, MVT::i16, MVT::i32, MVT::i64}) {
+      setOperationAction(ISD::GET_FPMODE, VT, Custom);
+      setOperationAction(ISD::SET_FPMODE, VT, Custom);
+    }
+    setOperationAction(ISD::RESET_FPMODE, MVT::Other, Custom);
   }
 
   // Promote the i8 variants and force them on up to i32 which has a shorter
@@ -19650,7 +19659,7 @@ unsigned X86TargetLowering::getGlobalWrapperKind(
 
   // GOTPCREL and .NOS RIP-relative slot references must always use RIP.
   if (OpFlags == X86II::MO_GOTPCREL || OpFlags == X86II::MO_GOTPCREL_NORELAX ||
-      OpFlags == X86II::MO_NOS_IMPORT ||
+      OpFlags == X86II::MO_NOS_WORD ||
       OpFlags == X86II::MO_NOS_THREAD_INDEX)
     return X86ISD::WrapperRIP;
 
@@ -19758,7 +19767,8 @@ SDValue X86TargetLowering::LowerGlobalOrExternal(SDValue Op, SelectionDAG &DAG,
   const Module &Mod = *DAG.getMachineFunction().getFunction().getParent();
   unsigned char OpFlags;
   if (ForCall)
-    OpFlags = Subtarget.classifyGlobalFunctionReference(GV, Mod);
+    OpFlags = GV ? Subtarget.classifyGlobalFunctionReference(GV, Mod)
+                 : Subtarget.classifyExternalCall(ExternalSym, Mod);
   else
     OpFlags = Subtarget.classifyGlobalReference(GV, Mod);
   bool HasPICReg = isGlobalRelativeToPICBase(OpFlags);
@@ -29148,67 +29158,77 @@ SDValue X86TargetLowering::LowerINIT_TRAMPOLINE(SDValue Op,
   }
 }
 
+/// MXCSR を読む。結果は i32 の値と鎖。
+static std::pair<SDValue, SDValue> readMXCSR(SDValue Chain, const SDLoc &DL,
+                                             SelectionDAG &DAG) {
+  MachineFunction &MF = DAG.getMachineFunction();
+  int FI = MF.getFrameInfo().CreateStackObject(4, Align(4), false);
+  SDValue Slot = DAG.getFrameIndex(
+      FI, DAG.getTargetLoweringInfo().getPointerTy(DAG.getDataLayout()));
+  MachinePointerInfo MPI = MachinePointerInfo::getFixedStack(MF, FI);
+  Chain = DAG.getNode(
+      ISD::INTRINSIC_VOID, DL, MVT::Other, Chain,
+      DAG.getTargetConstant(Intrinsic::x86_sse_stmxcsr, DL, MVT::i32), Slot);
+  SDValue Value = DAG.getLoad(MVT::i32, DL, Chain, Slot, MPI, Align(4));
+  return {Value, Value.getValue(1)};
+}
+
+/// MXCSR に i32 の Value を書く。
+static SDValue writeMXCSR(SDValue Chain, SDValue Value, const SDLoc &DL,
+                          SelectionDAG &DAG) {
+  MachineFunction &MF = DAG.getMachineFunction();
+  int FI = MF.getFrameInfo().CreateStackObject(4, Align(4), false);
+  SDValue Slot = DAG.getFrameIndex(
+      FI, DAG.getTargetLoweringInfo().getPointerTy(DAG.getDataLayout()));
+  MachinePointerInfo MPI = MachinePointerInfo::getFixedStack(MF, FI);
+  Chain = DAG.getStore(Chain, DL, Value, Slot, MPI, Align(4));
+  return DAG.getNode(
+      ISD::INTRINSIC_VOID, DL, MVT::Other, Chain,
+      DAG.getTargetConstant(Intrinsic::x86_sse_ldmxcsr, DL, MVT::i32), Slot);
+}
+
 SDValue X86TargetLowering::LowerGET_ROUNDING(SDValue Op,
                                              SelectionDAG &DAG) const {
-  /*
-   The rounding mode is in bits 11:10 of FPSR, and has the following
-   settings:
-     00 Round to nearest
-     01 Round to -inf
-     10 Round to +inf
-     11 Round to 0
-
-  GET_ROUNDING, on the other hand, expects the following:
-    -1 Undefined
-     0 Round to 0
-     1 Round to nearest
-     2 Round to +inf
-     3 Round to -inf
-
-  To perform the conversion, we use a packed lookup table of the four 2-bit
-  values that we can index by FPSP[11:10]
-    0x2d --> (0b00,10,11,01) --> (0,2,3,1) >> FPSR[11:10]
-
-    (0x2d >> ((FPSR & 0xc00) >> 9)) & 3
-  */
-
-  MachineFunction &MF = DAG.getMachineFunction();
-  MVT VT = Op.getSimpleValueType();
   SDLoc DL(Op);
-
-  // Save FP Control Word to stack slot
-  int SSFI = MF.getFrameInfo().CreateStackObject(2, Align(2), false);
-  SDValue StackSlot =
-      DAG.getFrameIndex(SSFI, getPointerTy(DAG.getDataLayout()));
-
-  MachinePointerInfo MPI = MachinePointerInfo::getFixedStack(MF, SSFI);
-
   SDValue Chain = Op.getOperand(0);
-  SDValue Ops[] = {Chain, StackSlot};
-  Chain = DAG.getMemIntrinsicNode(X86ISD::FNSTCW16m, DL,
-                                  DAG.getVTList(MVT::Other), Ops, MVT::i16, MPI,
-                                  Align(2), MachineMemOperand::MOStore);
 
-  // Load FP Control Word from stack slot
-  SDValue CWD = DAG.getLoad(MVT::i16, DL, Chain, StackSlot, MPI, Align(2));
-  Chain = CWD.getValue(1);
+  // 浮動小数の演算の丸めを決めるレジスターの値を読む。x87 があれば x87 の
+  // 制御語、無ければ MXCSR。
+  SDValue Control;
+  unsigned RoundingShift;
+  if (Subtarget.hasX87()) {
+    MachineFunction &MF = DAG.getMachineFunction();
+    int SSFI = MF.getFrameInfo().CreateStackObject(2, Align(2), false);
+    SDValue StackSlot =
+        DAG.getFrameIndex(SSFI, getPointerTy(DAG.getDataLayout()));
+    MachinePointerInfo MPI = MachinePointerInfo::getFixedStack(MF, SSFI);
+    Chain = DAG.getMemIntrinsicNode(
+        X86ISD::FNSTCW16m, DL, DAG.getVTList(MVT::Other), {Chain, StackSlot},
+        MVT::i16, MPI, Align(2), MachineMemOperand::MOStore);
+    SDValue CWD = DAG.getLoad(MVT::i16, DL, Chain, StackSlot, MPI, Align(2));
+    Chain = CWD.getValue(1);
+    Control = DAG.getNode(ISD::ZERO_EXTEND, DL, MVT::i32, CWD);
+    RoundingShift = X86::X87RoundingShift;
+  } else {
+    std::tie(Control, Chain) = readMXCSR(Chain, DL, DAG);
+    RoundingShift = X86::MXCSRRoundingShift;
+  }
 
-  // Mask and turn the control bits into a shift for the lookup table.
-  SDValue Shift =
-    DAG.getNode(ISD::SRL, DL, MVT::i16,
-                DAG.getNode(ISD::AND, DL, MVT::i16,
-                            CWD, DAG.getConstant(0xc00, DL, MVT::i16)),
-                DAG.getConstant(9, DL, MVT::i8));
-  Shift = DAG.getNode(ISD::TRUNCATE, DL, MVT::i8, Shift);
-
-  SDValue LUT = DAG.getConstant(0x2d, DL, MVT::i32);
-  SDValue RetVal =
-    DAG.getNode(ISD::AND, DL, MVT::i32,
-                DAG.getNode(ISD::SRL, DL, MVT::i32, LUT, Shift),
-                DAG.getConstant(3, DL, MVT::i32));
-
-  RetVal = DAG.getZExtOrTrunc(RetVal, DL, VT);
-
+  // GET_ROUNDING の値（0 は 0 の方、1 は近い方、2 は正の無限大、3 は負の
+  // 無限大）は、RC の符号化（00 近い方、01 負の無限大、10 正の無限大、11 0
+  // の方：SDM 第 1 巻 4.8.4.1 の表 4-9）と違う。RC の値の順に四つの答えを
+  // 2 bit ずつ詰めた 0x2d を、RC の 2 倍だけ右へずらして訳す。
+  SDValue Shift = DAG.getNode(
+      ISD::AND, DL, MVT::i32,
+      DAG.getNode(ISD::SRL, DL, MVT::i32, Control,
+                  DAG.getShiftAmountConstant(RoundingShift - 1, MVT::i32, DL)),
+      DAG.getConstant(6, DL, MVT::i32));
+  SDValue RetVal = DAG.getNode(
+      ISD::AND, DL, MVT::i32,
+      DAG.getNode(ISD::SRL, DL, MVT::i32, DAG.getConstant(0x2d, DL, MVT::i32),
+                  DAG.getNode(ISD::TRUNCATE, DL, MVT::i8, Shift)),
+      DAG.getConstant(3, DL, MVT::i32));
+  RetVal = DAG.getZExtOrTrunc(RetVal, DL, Op.getSimpleValueType());
   return DAG.getMergeValues({RetVal, Chain}, DL);
 }
 
@@ -29218,27 +29238,7 @@ SDValue X86TargetLowering::LowerSET_ROUNDING(SDValue Op,
   SDLoc DL(Op);
   SDValue Chain = Op.getNode()->getOperand(0);
 
-  // FP control word may be set only from data in memory. So we need to allocate
-  // stack space to save/load FP control word.
-  int OldCWFrameIdx = MF.getFrameInfo().CreateStackObject(4, Align(4), false);
-  SDValue StackSlot =
-      DAG.getFrameIndex(OldCWFrameIdx, getPointerTy(DAG.getDataLayout()));
-  MachinePointerInfo MPI = MachinePointerInfo::getFixedStack(MF, OldCWFrameIdx);
-  MachineMemOperand *MMO =
-      MF.getMachineMemOperand(MPI, MachineMemOperand::MOStore, 2, Align(2));
-
-  // Store FP control word into memory.
-  SDValue Ops[] = {Chain, StackSlot};
-  Chain = DAG.getMemIntrinsicNode(
-      X86ISD::FNSTCW16m, DL, DAG.getVTList(MVT::Other), Ops, MVT::i16, MMO);
-
-  // Load FP Control Word from stack slot and clear RM field (bits 11:10).
-  SDValue CWD = DAG.getLoad(MVT::i16, DL, Chain, StackSlot, MPI);
-  Chain = CWD.getValue(1);
-  CWD = DAG.getNode(ISD::AND, DL, MVT::i16, CWD.getValue(0),
-                    DAG.getConstant(0xf3ff, DL, MVT::i16));
-
-  // Calculate new rounding mode.
+  // 新しい RC を、x87 の制御語の位置（bit 11:10）に作る。
   SDValue NewRM = Op.getNode()->getOperand(1);
   SDValue RMBits;
   if (auto *CVal = dyn_cast<ConstantSDNode>(NewRM)) {
@@ -29276,57 +29276,91 @@ SDValue X86TargetLowering::LowerSET_ROUNDING(SDValue Op,
         DAG.getNode(ISD::SHL, DL, MVT::i16, DAG.getConstant(0xc9, DL, MVT::i16),
                     ShiftValue);
     RMBits = DAG.getNode(ISD::AND, DL, MVT::i16, Shifted,
-                         DAG.getConstant(0xc00, DL, MVT::i16));
+                         DAG.getConstant(X86::rmMask, DL, MVT::i16));
   }
 
-  // Update rounding mode bits and store the new FP Control Word into stack.
-  CWD = DAG.getNode(ISD::OR, DL, MVT::i16, CWD, RMBits);
-  Chain = DAG.getStore(Chain, DL, CWD, StackSlot, MPI, Align(2));
+  if (Subtarget.hasX87()) {
+    // FP control word may be set only from data in memory. So we need to
+    // allocate stack space to save/load FP control word.
+    int CWFrameIdx = MF.getFrameInfo().CreateStackObject(2, Align(2), false);
+    SDValue StackSlot =
+        DAG.getFrameIndex(CWFrameIdx, getPointerTy(DAG.getDataLayout()));
+    MachinePointerInfo MPI = MachinePointerInfo::getFixedStack(MF, CWFrameIdx);
+    MachineMemOperand *MMO =
+        MF.getMachineMemOperand(MPI, MachineMemOperand::MOStore, 2, Align(2));
 
-  // Load FP control word from the slot.
-  SDValue OpsLD[] = {Chain, StackSlot};
-  MachineMemOperand *MMOL =
-      MF.getMachineMemOperand(MPI, MachineMemOperand::MOLoad, 2, Align(2));
-  Chain = DAG.getMemIntrinsicNode(
-      X86ISD::FLDCW16m, DL, DAG.getVTList(MVT::Other), OpsLD, MVT::i16, MMOL);
+    // Store FP control word into memory.
+    SDValue Ops[] = {Chain, StackSlot};
+    Chain = DAG.getMemIntrinsicNode(
+        X86ISD::FNSTCW16m, DL, DAG.getVTList(MVT::Other), Ops, MVT::i16, MMO);
 
-  // If target supports SSE, set MXCSR as well. Rounding mode is encoded in the
-  // same way but in bits 14:13.
-  if (Subtarget.hasSSE1()) {
-    // Store MXCSR into memory.
-    Chain = DAG.getNode(
-        ISD::INTRINSIC_VOID, DL, DAG.getVTList(MVT::Other), Chain,
-        DAG.getTargetConstant(Intrinsic::x86_sse_stmxcsr, DL, MVT::i32),
-        StackSlot);
-
-    // Load MXCSR from stack slot and clear RM field (bits 14:13).
-    SDValue CWD = DAG.getLoad(MVT::i32, DL, Chain, StackSlot, MPI);
+    // Load FP Control Word from stack slot and clear RM field (bits 11:10).
+    SDValue CWD = DAG.getLoad(MVT::i16, DL, Chain, StackSlot, MPI);
     Chain = CWD.getValue(1);
-    CWD = DAG.getNode(ISD::AND, DL, MVT::i32, CWD.getValue(0),
-                      DAG.getConstant(0xffff9fff, DL, MVT::i32));
-
-    // Shift X87 RM bits from 11:10 to 14:13.
-    RMBits = DAG.getNode(ISD::ZERO_EXTEND, DL, MVT::i32, RMBits);
-    RMBits = DAG.getNode(ISD::SHL, DL, MVT::i32, RMBits,
-                         DAG.getConstant(3, DL, MVT::i8));
+    CWD = DAG.getNode(ISD::AND, DL, MVT::i16, CWD.getValue(0),
+                      DAG.getConstant(~X86::rmMask & 0xffff, DL, MVT::i16));
 
     // Update rounding mode bits and store the new FP Control Word into stack.
-    CWD = DAG.getNode(ISD::OR, DL, MVT::i32, CWD, RMBits);
-    Chain = DAG.getStore(Chain, DL, CWD, StackSlot, MPI, Align(4));
+    CWD = DAG.getNode(ISD::OR, DL, MVT::i16, CWD, RMBits);
+    Chain = DAG.getStore(Chain, DL, CWD, StackSlot, MPI, Align(2));
 
-    // Load MXCSR from the slot.
-    Chain = DAG.getNode(
-        ISD::INTRINSIC_VOID, DL, DAG.getVTList(MVT::Other), Chain,
-        DAG.getTargetConstant(Intrinsic::x86_sse_ldmxcsr, DL, MVT::i32),
-        StackSlot);
+    // Load FP control word from the slot.
+    SDValue OpsLD[] = {Chain, StackSlot};
+    MachineMemOperand *MMOL =
+        MF.getMachineMemOperand(MPI, MachineMemOperand::MOLoad, 2, Align(2));
+    Chain = DAG.getMemIntrinsicNode(X86ISD::FLDCW16m, DL,
+                                    DAG.getVTList(MVT::Other), OpsLD, MVT::i16,
+                                    MMOL);
+  }
+
+  // MXCSR の RC は、x87 と同じ符号化で、位置だけが違う（SDM 第 1 巻
+  // 4.8.4.1）。
+  if (Subtarget.hasSSE1()) {
+    auto [Value, NewChain] = readMXCSR(Chain, DL, DAG);
+    Value = DAG.getNode(ISD::AND, DL, MVT::i32, Value,
+                        DAG.getConstant(~X86::MXCSRRoundingMask, DL, MVT::i32));
+    SDValue Bits = DAG.getNode(
+        ISD::SHL, DL, MVT::i32,
+        DAG.getNode(ISD::ZERO_EXTEND, DL, MVT::i32, RMBits),
+        DAG.getShiftAmountConstant(
+            X86::MXCSRRoundingShift - X86::X87RoundingShift, MVT::i32, DL));
+    Value = DAG.getNode(ISD::OR, DL, MVT::i32, Value, Bits);
+    Chain = writeMXCSR(NewChain, Value, DL, DAG);
   }
 
   return Chain;
 }
 
+// 浮動小数の環境の記憶の中の形。x87 があれば、x87 の環境（FNSTENV の
+// 28 byte）の後ろに MXCSR を置いた 32 byte。x87 が無ければ、浮動小数の制御と
+// 状態は MXCSR だけにあり（SDM 第 1 巻 10.2.3）、環境は MXCSR を 0 で 64 bit
+// に広げた値である（docs/nocturne-native-abi.md §0 の 64 bit の欄、c.NLIB の
+// fenv_t と femode_t）。制御のモードも、同じ 64 bit の値で表す。
 const unsigned X87StateSize = 28;
 const unsigned FPStateSize = 32;
-[[maybe_unused]] const unsigned FPStateSizeInBits = FPStateSize * 8;
+const unsigned MXCSRStateSize = 8;
+
+static unsigned getFPStateSize(const X86Subtarget &Subtarget) {
+  return Subtarget.hasX87() ? FPStateSize : MXCSRStateSize;
+}
+
+static unsigned getMXCSRStateOffset(const X86Subtarget &Subtarget) {
+  return Subtarget.hasX87() ? X87StateSize : 0;
+}
+
+/// 浮動小数の環境と制御のモードの IR の型が、getFPStateSize の大きさの整数で
+/// あることを確かめる。型は IR を作った側が決めるので、違えば誤りを報せる。
+static bool checkFPStateType(EVT VT, const X86Subtarget &Subtarget,
+                             const SDLoc &DL, SelectionDAG &DAG) {
+  unsigned Bits = getFPStateSize(Subtarget) * 8;
+  if (VT.isScalarInteger() && VT.getSizeInBits() == Bits)
+    return true;
+  DAG.getContext()->diagnose(DiagnosticInfoUnsupported(
+      DAG.getMachineFunction().getFunction(),
+      "浮動小数の環境と制御のモードは i" + Twine(Bits) + " で表す",
+      DiagnosticLocation(DL.getDebugLoc())));
+  return false;
+}
 
 SDValue X86TargetLowering::LowerGET_FPENV_MEM(SDValue Op,
                                               SelectionDAG &DAG) const {
@@ -29336,10 +29370,10 @@ SDValue X86TargetLowering::LowerGET_FPENV_MEM(SDValue Op,
   SDValue Ptr = Op->getOperand(1);
   auto *Node = cast<FPStateAccessSDNode>(Op);
   EVT MemVT = Node->getMemoryVT();
-  assert(MemVT.getSizeInBits() == FPStateSizeInBits);
-  MachineMemOperand *MMO = cast<FPStateAccessSDNode>(Op)->getMemOperand();
+  MachineMemOperand *MMO = Node->getMemOperand();
+  if (!checkFPStateType(MemVT, Subtarget, DL, DAG))
+    return Chain;
 
-  // Get x87 state, if it presents.
   if (Subtarget.hasX87()) {
     Chain =
         DAG.getMemIntrinsicNode(X86ISD::FNSTENVm, DL, DAG.getVTList(MVT::Other),
@@ -29355,17 +29389,23 @@ SDValue X86TargetLowering::LowerGET_FPENV_MEM(SDValue Op,
                                 {Chain, Ptr}, MemVT, MMO);
   }
 
-  // If target supports SSE, get MXCSR as well.
   if (Subtarget.hasSSE1()) {
-    // Get pointer to the MXCSR location in memory.
-    MVT PtrVT = DAG.getTargetLoweringInfo().getPointerTy(DAG.getDataLayout());
-    SDValue MXCSRAddr = DAG.getNode(ISD::ADD, DL, PtrVT, Ptr,
-                                    DAG.getConstant(X87StateSize, DL, PtrVT));
-    // Store MXCSR into memory.
+    unsigned Offset = getMXCSRStateOffset(Subtarget);
+    SDValue MXCSRAddr =
+        DAG.getMemBasePlusOffset(Ptr, TypeSize::getFixed(Offset), DL);
     Chain = DAG.getNode(
-        ISD::INTRINSIC_VOID, DL, DAG.getVTList(MVT::Other), Chain,
+        ISD::INTRINSIC_VOID, DL, MVT::Other, Chain,
         DAG.getTargetConstant(Intrinsic::x86_sse_stmxcsr, DL, MVT::i32),
         MXCSRAddr);
+
+    // MXCSR の後ろの、環境の残りの 4 byte を 0 にする。
+    if (!Subtarget.hasX87()) {
+      SDValue HighAddr =
+          DAG.getMemBasePlusOffset(Ptr, TypeSize::getFixed(Offset + 4), DL);
+      Chain = DAG.getStore(Chain, DL, DAG.getConstant(0, DL, MVT::i32),
+                           HighAddr, MMO->getPointerInfo().getWithOffset(4),
+                           commonAlignment(MMO->getAlign(), 4));
+    }
   }
 
   return Chain;
@@ -29375,20 +29415,15 @@ static SDValue createSetFPEnvNodes(SDValue Ptr, SDValue Chain, const SDLoc &DL,
                                    EVT MemVT, MachineMemOperand *MMO,
                                    SelectionDAG &DAG,
                                    const X86Subtarget &Subtarget) {
-  // Set x87 state, if it presents.
   if (Subtarget.hasX87())
     Chain =
         DAG.getMemIntrinsicNode(X86ISD::FLDENVm, DL, DAG.getVTList(MVT::Other),
                                 {Chain, Ptr}, MemVT, MMO);
-  // If target supports SSE, set MXCSR as well.
   if (Subtarget.hasSSE1()) {
-    // Get pointer to the MXCSR location in memory.
-    MVT PtrVT = DAG.getTargetLoweringInfo().getPointerTy(DAG.getDataLayout());
-    SDValue MXCSRAddr = DAG.getNode(ISD::ADD, DL, PtrVT, Ptr,
-                                    DAG.getConstant(X87StateSize, DL, PtrVT));
-    // Load MXCSR from memory.
+    SDValue MXCSRAddr = DAG.getMemBasePlusOffset(
+        Ptr, TypeSize::getFixed(getMXCSRStateOffset(Subtarget)), DL);
     Chain = DAG.getNode(
-        ISD::INTRINSIC_VOID, DL, DAG.getVTList(MVT::Other), Chain,
+        ISD::INTRINSIC_VOID, DL, MVT::Other, Chain,
         DAG.getTargetConstant(Intrinsic::x86_sse_ldmxcsr, DL, MVT::i32),
         MXCSRAddr);
   }
@@ -29402,9 +29437,10 @@ SDValue X86TargetLowering::LowerSET_FPENV_MEM(SDValue Op,
   SDValue Ptr = Op->getOperand(1);
   auto *Node = cast<FPStateAccessSDNode>(Op);
   EVT MemVT = Node->getMemoryVT();
-  assert(MemVT.getSizeInBits() == FPStateSizeInBits);
-  MachineMemOperand *MMO = cast<FPStateAccessSDNode>(Op)->getMemOperand();
-  return createSetFPEnvNodes(Ptr, Chain, DL, MemVT, MMO, DAG, Subtarget);
+  if (!checkFPStateType(MemVT, Subtarget, DL, DAG))
+    return Chain;
+  return createSetFPEnvNodes(Ptr, Chain, DL, MemVT, Node->getMemOperand(), DAG,
+                             Subtarget);
 }
 
 SDValue X86TargetLowering::LowerRESET_FPENV(SDValue Op,
@@ -29414,22 +29450,22 @@ SDValue X86TargetLowering::LowerRESET_FPENV(SDValue Op,
   SDValue Chain = Op.getNode()->getOperand(0);
 
   IntegerType *ItemTy = Type::getInt32Ty(*DAG.getContext());
-  ArrayType *FPEnvTy = ArrayType::get(ItemTy, 8);
   SmallVector<Constant *, 8> FPEnvVals;
 
-  // x87 FPU Control Word: mask all floating-point exceptions, sets rounding to
-  // nearest. FPU precision is set to 53 bits on Windows and 64 bits otherwise
-  // for compatibility with glibc.
-  unsigned X87CW = Subtarget.isTargetWindowsMSVC() ? 0x27F : 0x37F;
-  FPEnvVals.push_back(ConstantInt::get(ItemTy, X87CW));
-  Constant *Zero = ConstantInt::get(ItemTy, 0);
-  for (unsigned I = 0; I < 6; ++I)
-    FPEnvVals.push_back(Zero);
+  if (Subtarget.hasX87()) {
+    // x87 FPU Control Word: mask all floating-point exceptions, sets rounding
+    // to nearest. FPU precision is set to 53 bits on Windows and 64 bits
+    // otherwise for compatibility with glibc.
+    unsigned X87CW = Subtarget.isTargetWindowsMSVC() ? 0x27F : 0x37F;
+    FPEnvVals.push_back(ConstantInt::get(ItemTy, X87CW));
+    Constant *Zero = ConstantInt::get(ItemTy, 0);
+    for (unsigned I = 0; I < 6; ++I)
+      FPEnvVals.push_back(Zero);
+  }
 
-  // MXCSR: mask all floating-point exceptions, sets rounding to nearest, clear
-  // all exceptions, sets DAZ and FTZ to 0.
-  FPEnvVals.push_back(ConstantInt::get(ItemTy, 0x1F80));
-  Constant *FPEnvBits = ConstantArray::get(FPEnvTy, FPEnvVals);
+  FPEnvVals.push_back(ConstantInt::get(ItemTy, X86::MXCSRDefault));
+  Constant *FPEnvBits =
+      ConstantArray::get(ArrayType::get(ItemTy, FPEnvVals.size()), FPEnvVals);
   MVT PtrVT = DAG.getTargetLoweringInfo().getPointerTy(DAG.getDataLayout());
   SDValue Env = DAG.getConstantPool(FPEnvBits, PtrVT);
   MachinePointerInfo MPI =
@@ -29438,6 +29474,53 @@ SDValue X86TargetLowering::LowerRESET_FPENV(SDValue Op,
       MPI, MachineMemOperand::MOLoad, X87StateSize, Align(4));
 
   return createSetFPEnvNodes(Env, Chain, DL, MVT::i32, MMO, DAG, Subtarget);
+}
+
+/// MXCSR の旗を残し、ほかの bit を i32 の Control の物にする。
+static SDValue setMXCSRControl(SDValue Chain, SDValue Control, const SDLoc &DL,
+                               SelectionDAG &DAG) {
+  auto [Value, NewChain] = readMXCSR(Chain, DL, DAG);
+  Value = DAG.getNode(ISD::AND, DL, MVT::i32, Value,
+                      DAG.getConstant(X86::MXCSRFlags, DL, MVT::i32));
+  Control = DAG.getNode(ISD::AND, DL, MVT::i32, Control,
+                        DAG.getConstant(~X86::MXCSRFlags, DL, MVT::i32));
+  return writeMXCSR(NewChain,
+                    DAG.getNode(ISD::OR, DL, MVT::i32, Value, Control), DL,
+                    DAG);
+}
+
+// 制御のモードの三つは、x87 が無い時だけ登録する。モードは MXCSR の旗でない
+// bit で、C23 の fesetmode のとおり、書く時に旗を変えない。
+
+static SDValue LowerGET_FPMODE(SDValue Op, const X86Subtarget &Subtarget,
+                               SelectionDAG &DAG) {
+  SDLoc DL(Op);
+  EVT VT = Op.getValueType();
+  if (!checkFPStateType(VT, Subtarget, DL, DAG))
+    return DAG.getMergeValues({DAG.getUNDEF(VT), Op.getOperand(0)}, DL);
+  auto [Value, Chain] = readMXCSR(Op.getOperand(0), DL, DAG);
+  Value = DAG.getNode(ISD::AND, DL, MVT::i32, Value,
+                      DAG.getConstant(~X86::MXCSRFlags, DL, MVT::i32));
+  return DAG.getMergeValues(
+      {DAG.getNode(ISD::ZERO_EXTEND, DL, VT, Value), Chain}, DL);
+}
+
+static SDValue LowerSET_FPMODE(SDValue Op, const X86Subtarget &Subtarget,
+                               SelectionDAG &DAG) {
+  SDLoc DL(Op);
+  SDValue Mode = Op.getOperand(1);
+  if (!checkFPStateType(Mode.getValueType(), Subtarget, DL, DAG))
+    return Op.getOperand(0);
+  return setMXCSRControl(Op.getOperand(0),
+                         DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, Mode), DL,
+                         DAG);
+}
+
+static SDValue LowerRESET_FPMODE(SDValue Op, SelectionDAG &DAG) {
+  SDLoc DL(Op);
+  return setMXCSRControl(Op.getOperand(0),
+                         DAG.getConstant(X86::MXCSRDefault, DL, MVT::i32), DL,
+                         DAG);
 }
 
 // Generate a GFNI gf2p8affine bitmask for vXi8 bitreverse/shift/rotate.
@@ -34642,6 +34725,9 @@ SDValue X86TargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
   case ISD::GET_FPENV_MEM:      return LowerGET_FPENV_MEM(Op, DAG);
   case ISD::SET_FPENV_MEM:      return LowerSET_FPENV_MEM(Op, DAG);
   case ISD::RESET_FPENV:        return LowerRESET_FPENV(Op, DAG);
+  case ISD::GET_FPMODE:         return LowerGET_FPMODE(Op, Subtarget, DAG);
+  case ISD::SET_FPMODE:         return LowerSET_FPMODE(Op, Subtarget, DAG);
+  case ISD::RESET_FPMODE:       return LowerRESET_FPMODE(Op, DAG);
   case ISD::CTLZ:
   case ISD::CTLZ_ZERO_POISON:   return LowerCTLZ(Op, Subtarget, DAG);
   case ISD::CTTZ:
@@ -38041,7 +38127,8 @@ X86TargetLowering::emitEHSjLjSetJmp(MachineInstr &MI,
     MIB.addMBB(restoreMBB);
   MIB.setMemRefs(MMOs);
 
-  if (MF->getFunction().getParent()->getModuleFlag("cf-protection-return")) {
+  if (X86::hasShadowStack(MF->getTarget().getTargetTriple(),
+                          *MF->getFunction().getParent())) {
     emitSetJmpShadowStackFix(MI, thisMBB);
   }
 
@@ -38313,7 +38400,8 @@ X86TargetLowering::emitEHSjLjLongJmp(MachineInstr &MI,
   MachineBasicBlock *thisMBB = MBB;
 
   // When CET and shadow stack is enabled, we need to fix the Shadow Stack.
-  if (MF->getFunction().getParent()->getModuleFlag("cf-protection-return")) {
+  if (X86::hasShadowStack(MF->getTarget().getTargetTriple(),
+                          *MF->getFunction().getParent())) {
     thisMBB = emitLongJmpShadowStackFix(MI, thisMBB);
   }
 
@@ -63467,8 +63555,7 @@ SDValue X86TargetLowering::expandIndirectJTBranch(const SDLoc &dl,
                                                   int JTI,
                                                   SelectionDAG &DAG) const {
   const Module *M = DAG.getMachineFunction().getFunction().getParent();
-  Metadata *IsCFProtectionSupported = M->getModuleFlag("cf-protection-branch");
-  if (IsCFProtectionSupported) {
+  if (X86::useNoTrackPrefix(DAG.getTarget().getTargetTriple(), *M)) {
     // In case control-flow branch protection is enabled, we need to add
     // notrack prefix to the indirect branch.
     // In order to do that we create NT_BRIND SDNode.
@@ -64106,6 +64193,15 @@ static bool isVKClass(const TargetRegisterClass &RC) {
          RC.hasSuperClassEq(&X86::VK64RegClass);
 }
 
+/// \p RC が x87 のレジスタースタックのクラスか。
+static bool isX87Class(const TargetRegisterClass &RC) {
+  return RC.hasSuperClassEq(&X86::RFP32RegClass) ||
+         RC.hasSuperClassEq(&X86::RFP64RegClass) ||
+         RC.hasSuperClassEq(&X86::RFP80RegClass) ||
+         RC.hasSuperClassEq(&X86::RFP80_7RegClass) ||
+         RC.hasSuperClassEq(&X86::RSTRegClass);
+}
+
 static bool useEGPRInlineAsm(const X86Subtarget &Subtarget) {
   return Subtarget.hasEGPR() && Subtarget.useInlineAsmGPR32();
 }
@@ -64212,6 +64308,8 @@ X86TargetLowering::getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
         return std::make_pair(0U, &X86::GR64_NOREXRegClass);
       break;
     case 'f':  // FP Stack registers.
+      if (!Subtarget.hasX87())
+        break;
       // If SSE is enabled for this VT, use f80 to ensure the isel moves the
       // value to the correct fpstack register class.
       if (VT == MVT::f32 && !isScalarFPTypeInSSEReg(VT))
@@ -64460,11 +64558,17 @@ X86TargetLowering::getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
   std::pair<Register, const TargetRegisterClass*> Res;
   Res = TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
 
+  // x87 が無い時は、x87 のレジスターを、値の置き場にも壊す宣言にも使わない。
+  if (!Subtarget.hasX87() && Res.second && isX87Class(*Res.second))
+    return std::make_pair(0, nullptr);
+
   // Not found as a standard register?
   if (!Res.second) {
     // Only match x87 registers if the VT is one SelectionDAGBuilder can convert
     // to/from f80.
-    if (VT == MVT::Other || VT == MVT::f32 || VT == MVT::f64 || VT == MVT::f80) {
+    if (Subtarget.hasX87() &&
+        (VT == MVT::Other || VT == MVT::f32 || VT == MVT::f64 ||
+         VT == MVT::f80)) {
       // Map st(0) -> st(7) -> ST0
       if (Constraint.size() == 7 && Constraint[0] == '{' &&
           tolower(Constraint[1]) == 's' && tolower(Constraint[2]) == 't' &&
@@ -64683,6 +64787,43 @@ bool X86TargetLowering::supportSwiftError() const {
   return Subtarget.is64Bit();
 }
 
+/// 前向きの CFI の照合（docs/nocturne-native-abi.md の §0）に使える、呼び出しの
+/// 所で空いているレジスター。呼び出しが使わず（呼ぶ先と引数でない）、呼び出しの
+/// 後に値を残さなくてよい物（呼び出しが壊すか、末尾呼び出しでは今の関数が保たない
+/// 物）である。照合の並びの一時の値は r11 を先に選ぶ（NASM の nos_cfi_check と
+/// 同じ）。
+static MCRegister findCFICheckRegister(const MachineInstr &Call,
+                                       MCRegister Avoid) {
+  const MachineFunction &MF = *Call.getMF();
+  const MachineRegisterInfo &MRI = MF.getRegInfo();
+  const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
+  const MCPhysReg *CalleeSaved = TRI.getCalleeSavedRegs(&MF);
+
+  auto IsFree = [&](MCRegister Reg) {
+    if (Reg == Avoid || MRI.isReserved(Reg))
+      return false;
+    for (const MachineOperand &MO : Call.operands()) {
+      if (MO.isRegMask() && !MO.clobbersPhysReg(Reg))
+        return false;
+      if (MO.isReg() && MO.getReg().isValid() &&
+          TRI.regsOverlap(MO.getReg(), Reg))
+        return false;
+    }
+    if (Call.isReturn())
+      for (const MCPhysReg *CSR = CalleeSaved; CSR && *CSR; ++CSR)
+        if (TRI.regsOverlap(*CSR, Reg))
+          return false;
+    return true;
+  };
+
+  if (IsFree(X86::R11))
+    return X86::R11;
+  for (MCPhysReg Reg : X86::GR64RegClass)
+    if (IsFree(Reg))
+      return Reg;
+  report_fatal_error("no free register for a forward CFI check");
+}
+
 MachineInstr *
 X86TargetLowering::EmitKCFICheck(MachineBasicBlock &MBB,
                                  MachineBasicBlock::instr_iterator &MBBI,
@@ -64691,16 +64832,18 @@ X86TargetLowering::EmitKCFICheck(MachineBasicBlock &MBB,
          "Invalid call instruction for a KCFI check");
 
   MachineFunction &MF = *MBB.getParent();
-  // If the call target is a memory operand, unfold it and use R11 for the
-  // call, so KCFI_CHECK won't have to recompute the address.
+  // 呼ぶ先が記憶の中にあれば、空いているレジスターへ読み出して、照合と呼び出しが
+  // 同じ番地を使うようにする。
   switch (MBBI->getOpcode()) {
   case X86::CALL64m:
   case X86::CALL64m_NT:
   case X86::TAILJMPm64:
   case X86::TAILJMPm64_REX: {
     MachineBasicBlock::instr_iterator OrigCall = MBBI;
+    MCRegister TargetReg = findCFICheckRegister(*OrigCall, MCRegister());
     SmallVector<MachineInstr *, 2> NewMIs;
-    if (!TII->unfoldMemoryOperand(MF, *OrigCall, X86::R11, /*UnfoldLoad=*/true,
+    if (!TII->unfoldMemoryOperand(MF, *OrigCall, TargetReg,
+                                  /*UnfoldLoad=*/true,
                                   /*UnfoldStore=*/false, NewMIs))
       report_fatal_error("Failed to unfold memory operand for a KCFI check");
     for (auto *NewMI : NewMIs)
@@ -64718,7 +64861,6 @@ X86TargetLowering::EmitKCFICheck(MachineBasicBlock &MBB,
   }
 
   MachineOperand &Target = MBBI->getOperand(0);
-  Register TargetReg;
   switch (MBBI->getOpcode()) {
   case X86::CALL64r:
   case X86::CALL64r_ImpCall:
@@ -64727,24 +64869,17 @@ X86TargetLowering::EmitKCFICheck(MachineBasicBlock &MBB,
   case X86::TAILJMPr64_REX:
     assert(Target.isReg() && "Unexpected target operand for an indirect call");
     Target.setIsRenamable(false);
-    TargetReg = Target.getReg();
-    break;
-  case X86::CALL64pcrel32:
-  case X86::TAILJMPd64:
-    assert(Target.isSymbol() && "Unexpected target operand for a direct call");
-    // X86TargetLowering::EmitLoweredIndirectThunk always uses r11 for
-    // 64-bit indirect thunk calls.
-    assert(StringRef(Target.getSymbolName()).ends_with("_r11") &&
-           "Unexpected register for an indirect thunk call");
-    TargetReg = X86::R11;
     break;
   default:
-    llvm_unreachable("Unexpected CFI call opcode");
-    break;
+    // 間接の呼び出しを中継の関数（indirect thunk）へ回す形は、照合の後の
+    // 呼び出しが照らした番地を呼ばないので、照合と一緒に使えない。
+    report_fatal_error("forward CFI check on an unsupported call form");
   }
 
+  MCRegister Scratch = findCFICheckRegister(*MBBI, Target.getReg());
   return BuildMI(MBB, MBBI, MIMetadata(*MBBI), TII->get(X86::KCFI_CHECK))
-      .addReg(TargetReg)
+      .addReg(Scratch, RegState::Define | RegState::Dead)
+      .addReg(Target.getReg())
       .addImm(MBBI->getCFIType())
       .getInstr();
 }

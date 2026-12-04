@@ -28,6 +28,7 @@
 #include "llvm/IR/GlobalValue.h"
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/CodeGen.h"
 #include "llvm/Support/CommandLine.h"
@@ -122,14 +123,23 @@ X86Subtarget::classifyLocalReference(const GlobalValue *GV) const {
   return X86II::MO_GOTOFF;
 }
 
-static bool hasNocturneImportAttr(const GlobalValue *GV) {
-  if (!GV || !GV->isDeclaration())
-    return false;
-  if (const auto *F = dyn_cast<Function>(GV))
-    return F->hasFnAttribute("nocturne-import-lib");
-  if (const auto *GVar = dyn_cast<GlobalVariable>(GV))
-    return GVar->hasAttribute("nocturne-import-lib");
-  return false;
+unsigned char X86Subtarget::classifyNOSReference(const GlobalValue *GV,
+                                                 const Module &M,
+                                                 bool ForCall) const {
+  // インポートは、その語を通る。
+  if (!GV)
+    return ForCall && nos::getLibcallLibrary(M) ? X86II::MO_NOS_WORD
+                                                : X86II::MO_NO_FLAG;
+  if (nos::getImportLibrary(*GV))
+    return X86II::MO_NOS_WORD;
+  // 道を持つ関数の番地は、選んだ道の番地で、語を通る。道の並びが同じ関数の
+  // 間の呼び出しは、同じ道どうしなので、この翻訳単位の定義を直に呼ぶ。
+  const auto *F = dyn_cast<Function>(GV);
+  if (!F || nos::getPaths(*F).empty())
+    return X86II::MO_NO_FLAG;
+  if (ForCall && !F->isDeclaration() && nos::getPaths(*F) == NocturnePaths)
+    return X86II::MO_NO_FLAG;
+  return X86II::MO_NOS_WORD;
 }
 
 unsigned char X86Subtarget::classifyGlobalReference(const GlobalValue *GV,
@@ -151,11 +161,8 @@ unsigned char X86Subtarget::classifyGlobalReference(const GlobalValue *GV,
     }
   }
 
-  // Nocturne .NOS (docs/nos.md §5.3): explicitly imported globals load their
-  // address from the 8-byte import slot (NOS_RELOC_IMPORT_RELATIVE32); all
-  // other references use direct RIP-relative addressing (NOS_RELOC_RELATIVE32).
   if (isTargetNOS())
-    return hasNocturneImportAttr(GV) ? X86II::MO_NOS_IMPORT : X86II::MO_NO_FLAG;
+    return classifyNOSReference(GV, M, /*ForCall=*/false);
 
   if (TM.shouldAssumeDSOLocal(GV))
     return classifyLocalReference(GV);
@@ -204,16 +211,20 @@ X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV) const {
   return classifyGlobalFunctionReference(GV, *GV->getParent());
 }
 
+unsigned char X86Subtarget::classifyExternalCall(StringRef Name,
+                                                 const Module &M) const {
+  // .NOS では、同じ名前の宣言が IR にあれば、その宣言と同じに扱う（一つの名前
+  // を、インポートの語と直の呼び出しに分けない）。
+  if (isTargetNOS())
+    return classifyNOSReference(M.getNamedValue(Name), M, /*ForCall=*/true);
+  return classifyGlobalFunctionReference(nullptr, M);
+}
+
 unsigned char
 X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV,
                                               const Module &M) const {
-  // Nocturne .NOS (docs/nos.md §5.3): explicitly imported functions use direct
-  // indirect call through the import slot (`call [rip + sym@NOS_IMPORT]`).
-  // Unannotated extern declarations use direct `call sym` (NOS_RELOC_RELATIVE32)
-  // so nos-link resolves within the image or synthesizes a `jmp [rip + slot]`
-  // stub when resolved against a .NLIB.
   if (isTargetNOS())
-    return hasNocturneImportAttr(GV) ? X86II::MO_NOS_IMPORT : X86II::MO_NO_FLAG;
+    return classifyNOSReference(GV, M, /*ForCall=*/true);
 
   if (TM.shouldAssumeDSOLocal(GV))
     return X86II::MO_NO_FLAG;

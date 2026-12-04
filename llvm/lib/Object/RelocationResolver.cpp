@@ -17,7 +17,7 @@
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
 #include "llvm/BinaryFormat/Wasm.h"
-#include "llvm/BinaryFormat/nos.h"
+#include "common/nos.h"
 #include "llvm/Object/ELFObjectFile.h"
 #include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
