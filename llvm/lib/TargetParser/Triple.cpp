@@ -994,6 +994,9 @@ Triple::SubArchType Triple::parseSubArch(StringRef SubArchName) {
 }
 
 static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
+  // Nocturne の形式は .NOS だけで、アーキテクチャーは .NOS の中の名前が表す（docs/nos.md の 3.11）
+  if (T.getOS() == Triple::Nocturne)
+    return Triple::NOS;
   switch (T.getArch()) {
   case Triple::UnknownArch:
   case Triple::aarch64:
@@ -1006,9 +1009,6 @@ static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
     case Triple::Win32:
     case Triple::UEFI:
       return Triple::COFF;
-    case Triple::Nocturne:
-      // .NOS のマシンは nos.h の enum nos_machine にある x86-64 だけ。
-      return T.getArch() == Triple::x86_64 ? Triple::NOS : Triple::ELF;
     default:
       return T.isOSDarwin() ? Triple::MachO : Triple::ELF;
     }

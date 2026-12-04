@@ -3472,7 +3472,7 @@ void Dumper::printPrivateHeaders() {
 }
 
 static void printFileHeaders(const ObjectFile *O) {
-  if (!O->isELF() && !O->isCOFF() && !O->isXCOFF())
+  if (!O->isELF() && !O->isCOFF() && !O->isXCOFF() && !O->isNOS())
     reportError(O->getFileName(), "Invalid/Unsupported object file format");
 
   Triple::ArchType AT = O->getArch();

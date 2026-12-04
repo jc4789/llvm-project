@@ -42,12 +42,8 @@ Expected<SubtargetFeatures> NOSObjectFileBase::getFeatures() const {
   return SubtargetFeatures();
 }
 
+// 入口を持たない種類（ライブラリーとオブジェクト）の entry は 0（docs/nos.md の 3.11）
 Expected<uint64_t> NOSObjectFileBase::getStartAddress() const {
-  const nos_file_rule *Rule = nos_rule_file(File.kind());
-  if (!(Rule->flags & NOS_FILE_RULE_ENTRY))
-    return createStringError(object_error::parse_failed,
-                             "%s：%s のファイルは入口を持たない",
-                             getFileName().str().c_str(), Rule->name);
   return getNOSArchitecture().entry;
 }
 
