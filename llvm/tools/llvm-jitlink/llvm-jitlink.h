@@ -85,7 +85,7 @@ struct Session {
   orc::JITDylib *MainJD = nullptr;
   orc::JITDylib *ProcessSymsJD = nullptr;
   orc::JITDylib *PlatformJD = nullptr;
-  /// .NOS の時の INIT と FINI のプラットフォーム（ES が持つ）。
+  /// .NOS の時の、構築子を走らせるプラットフォーム（ES が持つ）。
   orc::NOSPlatform *NOS = nullptr;
   std::unique_ptr<orc::ObjectLinkingLayer> ObjLayer;
   std::unique_ptr<LazyLinkingSupport> LazyLinking;
@@ -189,6 +189,9 @@ Error registerMachOGraphInfo(Session &S, jitlink::LinkGraph &G);
 
 /// Record symbols, GOT entries, stubs, and sections for COFF file.
 Error registerCOFFGraphInfo(Session &S, jitlink::LinkGraph &G);
+
+/// .NOBJ のシンボル、語（GOT の項として）、セクションを記録する。
+Error registerNOSGraphInfo(Session &S, jitlink::LinkGraph &G);
 
 /// Adds a statistics gathering plugin if any stats options are used.
 void enableStatistics(Session &S, bool UsingOrcRuntime);

@@ -8,7 +8,7 @@
 //===----------------------------------------------------------------------===//
 //
 // 出す物（docs/nos.md §3.8, §5.1、docs/nocturne-native-abi.md §0、
-// llvm/BinaryFormat/nos.h）：
+// common/nos.h）：
 // - 記録 struct nos_obj_unwind（80 byte）：関数の塊に紐づく NOS_CHUNK_UNWIND
 //   の塊 nos.unwind<接尾辞>。start と scope は NOS_RELOC_IMAGE64
 //   （.quad sym@NOS_IMAGE）。リンカーが (frame, saved[6]) を重複排除して

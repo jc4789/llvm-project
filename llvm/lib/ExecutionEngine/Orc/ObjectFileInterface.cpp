@@ -8,6 +8,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "llvm/ExecutionEngine/Orc/ObjectFileInterface.h"
+#include "llvm/BinaryFormat/Magic.h"
 #include "llvm/ExecutionEngine/JITLink/NOS.h"
 #include "llvm/ExecutionEngine/JITSymbol.h"
 #include "llvm/ExecutionEngine/Orc/Shared/ObjectFormats.h"
@@ -278,31 +279,25 @@ getXCOFFObjectFileSymbolInfo(ExecutionSession &ES,
   return I;
 }
 
-// 記号は JITLink のグラフの外に見える定義（jitlink::getNOSSymbolScope）。
+/// .NOBJ（docs/nos.md の 5 章）の名前は、グラフの外に見える定義（jitlink::getNOSSymbolScope）。
 static Expected<MaterializationUnit::Interface>
-getNOSObjectFileSymbolInfo(ExecutionSession &ES,
-                           const object::NOSObjectFile &Obj) {
+getNOSObjectInterface(ExecutionSession &ES, MemoryBufferRef ObjBuffer) {
+  Expected<object::NOSFile> File = object::NOSFile::read(ObjBuffer);
+  if (!File)
+    return File.takeError();
   MaterializationUnit::Interface I;
-  for (uint64_t K = 0; K < Obj.getNumberOfNOSSymbols(); K++) {
-    jitlink::Scope S = jitlink::getNOSSymbolScope(Obj, K);
-    if (S == jitlink::Scope::Local)
+  for (const nos_symbol &Y : File->table<nos_symbol>(NOS_TABLE_SYMBOLS)) {
+    if (jitlink::getNOSSymbolScope(*File, Y) == jitlink::Scope::Local)
       continue;
-    const nos_symbol &Y = Obj.getNOSSymbol(K);
-    JITSymbolFlags Flags;
-    if (S == jitlink::Scope::Default)
-      Flags |= JITSymbolFlags::Exported;
+    JITSymbolFlags Flags = JITSymbolFlags::Exported;
     if (Y.flags & NOS_SYM_REPEATABLE)
       Flags |= JITSymbolFlags::Weak;
     if (Y.flags & NOS_SYM_FUNCTION)
       Flags |= JITSymbolFlags::Callable;
-    I.SymbolFlags[ES.intern(Obj.getNOSSymbolName(K))] = Flags;
+    I.SymbolFlags[ES.intern(File->text(Y.name, Y.name_bytes))] = Flags;
   }
-  for (uint64_t K = 0; K < Obj.getNumberOfNOSChunks(); K++) {
-    if (Obj.getNOSChunk(K).kind == NOS_CHUNK_CONSTRUCTORS) {
-      addInitSymbol(I, ES, Obj.getFileName());
-      break;
-    }
-  }
+  if (jitlink::hasNOSInitializers(*File))
+    addInitSymbol(I, ES, ObjBuffer.getBufferIdentifier());
   return I;
 }
 
@@ -348,6 +343,9 @@ getGenericObjectFileSymbolInfo(ExecutionSession &ES,
 
 Expected<MaterializationUnit::Interface>
 getObjectFileInterface(ExecutionSession &ES, MemoryBufferRef ObjBuffer) {
+  if (identify_magic(ObjBuffer.getBuffer()) == file_magic::nos_object)
+    return getNOSObjectInterface(ES, ObjBuffer);
+
   auto Obj = object::ObjectFile::createObjectFile(ObjBuffer);
 
   if (!Obj)
@@ -361,8 +359,6 @@ getObjectFileInterface(ExecutionSession &ES, MemoryBufferRef ObjBuffer) {
     return getCOFFObjectFileSymbolInfo(ES, *COFFObj);
   else if (auto *XCOFFObj = dyn_cast<object::XCOFFObjectFile>(Obj->get()))
     return getXCOFFObjectFileSymbolInfo(ES, *XCOFFObj);
-  else if (auto *NOSObj = dyn_cast<object::NOSObjectFile>(Obj->get()))
-    return getNOSObjectFileSymbolInfo(ES, *NOSObj);
 
   return getGenericObjectFileSymbolInfo(ES, **Obj);
 }

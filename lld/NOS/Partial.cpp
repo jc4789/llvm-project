@@ -1,4 +1,4 @@
-//===- Partial.cpp ----------------------------------------------*- C++ -*-===//
+//===- Partial.cpp --------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -6,465 +6,365 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// 部分リンク（--kind=object、docs/nos.md の 5.5）。一つのアーキテクチャーのオブジェクトを、複数の翻訳単位を持つ一つの
+// .NOBJ にまとめる。塊は捨てず（届く塊はイメージのリンクが決める）、REPEATABLE の定義だけを一つにする。解けた参照は定義の
+// 名前に、解けない参照は一つの未定義の名前に、インポートは同じ相手の一つの名前にまとめる。
+//
+//===----------------------------------------------------------------------===//
 
 #include "Partial.h"
-#include "Config.h"
-#include "InputFiles.h"
+#include "Output.h"
 #include "Symbols.h"
 #include "lld/Common/ErrorHandler.h"
 #include "llvm/ADT/DenseMap.h"
-#include "llvm/Support/Endian.h"
-#include "llvm/Support/FileOutputBuffer.h"
-#include <algorithm>
-#include <cstring>
-#include <vector>
+#include "llvm/ADT/STLExtras.h"
+#include <map>
+#include <set>
+#include <tuple>
 
 using namespace llvm;
-using namespace llvm::support::endian;
+using namespace llvm::object;
 
 namespace lld::nos {
 
 namespace {
 
-template <typename T> T readNosStruct(const uint8_t *p) {
-  static_assert(sizeof(T) % 8 == 0, "NOS struct must be a multiple of 8 bytes");
-  uint64_t words[sizeof(T) / 8];
-  for (size_t i = 0; i < sizeof(T) / 8; ++i)
-    words[i] = read64le(p + i * 8);
-  T out{};
-  std::memcpy(&out, words, sizeof(T));
-  return out;
-}
 
-template <typename T> void writeNosStruct(uint8_t *p, const T &val) {
-  static_assert(sizeof(T) % 8 == 0, "NOS struct must be a multiple of 8 bytes");
-  uint64_t words[sizeof(T) / 8];
-  std::memcpy(words, &val, sizeof(T));
-  for (size_t i = 0; i < sizeof(T) / 8; ++i)
-    write64le(p + i * 8, words[i]);
-}
+class ObjectWriter {
+public:
+  explicit ObjectWriter(Partition &p) : p(p) {}
+  void run();
 
-bool checkRange(uint64_t offset, uint64_t bytes, uint64_t total) {
-  uint64_t end = 0;
-  return checkedAdd(offset, bytes, end) && end <= total;
-}
+private:
+  void checkReferences();
+  void addChunks();
+  void addSymbols();
+  void addRelocations();
+  void addPaths();
+  void addDebug();
+  uint64_t symbolFor(ObjectInput &o, uint64_t i);
+  uint64_t newSymbol(const NOSKey &key, uint64_t scope, uint64_t flags,
+                     uint64_t chunk, uint64_t offset, uint64_t size,
+                     uint64_t importIndex);
+  uint64_t importFor(StringRef library, bool optional);
 
-struct OutChunkRecord {
-  const InputChunk *src = nullptr;
-  nos_chunk raw{};
-  std::vector<uint8_t> patchedData; // Used when remapping string/shape offsets
-  ArrayRef<uint8_t> rawData;        // Used for --attach payloads when src == nullptr
+  Partition &p;
+  StringsBuilder strings;
+  ShapesBuilder shapes;
+  NamesBuilder names{strings};
+
+  std::vector<nos_chunk> chunks;
+  std::vector<Chunk *> chunkSource;
+  DenseMap<const Chunk *, uint64_t> chunkIndex;
+  std::map<uint64_t, uint64_t> unitIndex;
+  std::vector<uint8_t> content;
+
+  std::vector<nos_symbol> symbols;
+  std::map<std::pair<const ObjectInput *, uint64_t>, uint64_t> localIndex;
+  DenseMap<const Definition *, uint64_t> definitionIndex;
+  std::map<std::tuple<std::string, std::string, uint64_t>, uint64_t> undefinedIndex;
+  std::map<std::pair<const Import *, uint64_t>, uint64_t> importSymbolIndex;
+
+  std::vector<nos_obj_import> imports;
+  std::map<std::pair<std::string, bool>, uint64_t> importIndex;
+  std::vector<nos_relocation> relocations;
+  std::vector<nos_obj_path> paths;
+  std::vector<nos_obj_debug_function> debugFunctions;
+  std::vector<nos_obj_debug_line> debugLines;
+  std::vector<nos_debug_inline> debugInlines;
 };
+
+/// 解けない参照のうち、同じ名前の定義があるのに結ばない物（形、関数かデータか、スレッドごとのデータかの食い違い）は、
+/// どのリンクでも結ばないので、ここで誤りにする。定義の無い名前は、後のリンクで解く。
+void ObjectWriter::checkReferences() {
+  std::set<std::string> reported;
+  for (ObjectInput *o : p.objects)
+    for (uint64_t i = 0; i < o->symbols.size(); ++i) {
+      const Target &t = o->targets[i];
+      if (t.kind != Target::Kind::Unresolved)
+        continue;
+      auto it = p.definitions.find(o->name(i));
+      if (it != p.definitions.end() && !it->second.empty() &&
+          reported.insert(t.problem).second)
+        error(t.problem);
+    }
+}
+
+void ObjectWriter::addChunks() {
+  for (ObjectInput *o : p.objects)
+    for (Chunk &c : o->chunks) {
+      if (c.kept)
+        continue;
+      nos_chunk x = *c.raw;
+      x.unit = unitIndex.try_emplace(c.unit, unitIndex.size()).first->second;
+      x.data_offset = 0;
+      if (!c.data.empty()) {
+        content.resize(alignUp(content.size(), 8));
+        x.data_offset = content.size();
+        content.insert(content.end(), c.data.begin(), c.data.end());
+      }
+      Span name = strings.add(o->file.text(c.raw->name, c.raw->name_bytes));
+      x.name = name.offset;
+      x.name_bytes = name.bytes;
+      Span features = names.addRun(c.features);
+      x.feature_first = features.offset;
+      x.feature_count = features.bytes;
+      x.reloc_first = 0;
+      x.reloc_count = 0;
+      chunkIndex[&c] = chunks.size();
+      chunks.push_back(x);
+      chunkSource.push_back(&c);
+    }
+}
+
+uint64_t ObjectWriter::newSymbol(const NOSKey &key, uint64_t scope,
+                                 uint64_t flags, uint64_t chunk,
+                                 uint64_t offset, uint64_t size,
+                                 uint64_t importIndex) {
+  nos_symbol y = {};
+  Span name = strings.add(key.Name);
+  Span shape = shapes.add(key.Shape);
+  y.name = name.offset;
+  y.name_bytes = name.bytes;
+  y.shape = shape.offset;
+  y.shape_bytes = shape.bytes;
+  y.scope = scope;
+  y.flags = flags;
+  y.chunk = chunk;
+  y.offset = offset;
+  y.size = size;
+  y.import_index = importIndex;
+  symbols.push_back(y);
+  return symbols.size() - 1;
+}
+
+uint64_t ObjectWriter::importFor(StringRef library, bool optional) {
+  auto [it, inserted] = importIndex.try_emplace({library.str(), optional}, imports.size());
+  if (inserted) {
+    nos_obj_import m = {};
+    Span s = strings.add(library);
+    m.library = s.offset;
+    m.library_bytes = s.bytes;
+    m.flags = optional ? NOS_IMPORT_OPTIONAL : 0;
+    imports.push_back(m);
+  }
+  return it->second;
+}
+
+/// 入力の名前 i（オブジェクト o）の、出力の名前。同じ物を指す名前は、一つの出力の名前になる。
+uint64_t ObjectWriter::symbolFor(ObjectInput &o, uint64_t i) {
+  const nos_symbol &y = o.symbols[i];
+  const Target &t = o.targets[i];
+  if (t.isDefined() && t.definition) {
+    const Definition *d = t.definition;
+    auto it = definitionIndex.find(d);
+    if (it != definitionIndex.end())
+      return it->second;
+    const nos_symbol &dy = d->file->symbols[d->symbol];
+    uint64_t index = newSymbol(d->key, NOS_SCOPE_IMAGE, dy.flags,
+                               chunkIndex.at(keptChunk(d->chunk)), d->offset,
+                               dy.size, NOS_NO_INDEX);
+    definitionIndex[d] = index;
+    return index;
+  }
+  if (t.isDefined()) {
+    auto [it, inserted] = localIndex.try_emplace({&o, i}, 0);
+    if (inserted)
+      it->second = newSymbol(o.key(i), NOS_SCOPE_LOCAL, y.flags,
+                             chunkIndex.at(keptChunk(&o.chunks[y.chunk])), y.offset,
+                             y.size, NOS_NO_INDEX);
+    return it->second;
+  }
+  if (t.isImport()) {
+    auto [it, inserted] = importSymbolIndex.try_emplace({t.import, y.flags}, 0);
+    if (inserted)
+      it->second = newSymbol(t.import->key, NOS_SCOPE_IMAGE, y.flags, NOS_NO_INDEX, 0,
+                             0, importFor(t.import->library, t.import->optional));
+    return it->second;
+  }
+  NOSKey key = o.key(i);
+  uint64_t flags = y.flags & (NOS_SYM_FUNCTION | NOS_SYM_THREAD);
+  auto [it, inserted] =
+      undefinedIndex.try_emplace({key.Name.str(), key.Shape.str(), flags}, 0);
+  if (inserted)
+    it->second = newSymbol(key, NOS_SCOPE_IMAGE, flags, NOS_NO_INDEX, 0, 0, NOS_NO_INDEX);
+  return it->second;
+}
+
+/// 名前の並び：定義（局所の名前を含む）、インポート、解けない参照を、入力の順に。捨てた REPEATABLE の塊の局所の名前は、
+/// 書き換えの項が指す時にだけ足す。
+void ObjectWriter::addSymbols() {
+  for (ObjectInput *o : p.objects)
+    for (uint64_t i = 0; i < o->symbols.size(); ++i) {
+      const nos_symbol &y = o->symbols[i];
+      if ((y.flags & NOS_SYM_DEFINED) && o->chunks[y.chunk].kept &&
+          y.scope == NOS_SCOPE_LOCAL)
+        continue;
+      symbolFor(*o, i);
+    }
+}
+
+void ObjectWriter::addRelocations() {
+  for (uint64_t k = 0; k < chunks.size(); ++k) {
+    Chunk &c = *chunkSource[k];
+    if (c.relocations.empty())
+      continue;
+    chunks[k].reloc_first = relocations.size();
+    chunks[k].reloc_count = c.relocations.size();
+    for (const nos_relocation &r : c.relocations) {
+      nos_relocation x = r;
+      if (r.symbol != NOS_NO_INDEX)
+        x.symbol = symbolFor(*c.file, r.symbol);
+      relocations.push_back(x);
+    }
+  }
+}
+
+void ObjectWriter::addPaths() {
+  for (ObjectInput *o : p.objects)
+    for (const nos_obj_path &pp : o->paths) {
+      const nos_symbol &base = o->symbols[pp.base];
+      // 捨てた REPEATABLE の定義の道は、残した定義のオブジェクトが同じ並びを持つ
+      if ((base.flags & NOS_SYM_DEFINED) && o->chunks[base.chunk].kept)
+        continue;
+      nos_obj_path x = {};
+      x.base = symbolFor(*o, pp.base);
+      x.entry = symbolFor(*o, pp.entry);
+      Span features = names.addRun(o->features(pp.feature_first, pp.feature_count));
+      x.feature_first = features.offset;
+      x.feature_count = features.bytes;
+      Span cpu = strings.add(o->file.text(pp.cpu, pp.cpu_bytes));
+      x.cpu = cpu.offset;
+      x.cpu_bytes = cpu.bytes;
+      paths.push_back(x);
+    }
+}
+
+void ObjectWriter::addDebug() {
+  for (ObjectInput *o : p.objects) {
+    NOSSpan<nos_obj_debug_function> functions =
+        o->file.table<nos_obj_debug_function>(NOS_TABLE_OBJECT_DEBUG_FUNCTIONS);
+    NOSSpan<nos_obj_debug_line> lines =
+        o->file.table<nos_obj_debug_line>(NOS_TABLE_OBJECT_DEBUG_LINES);
+    NOSSpan<nos_debug_inline> inlines =
+        o->file.table<nos_debug_inline>(NOS_TABLE_DEBUG_INLINES);
+    auto path = [&](uint64_t index) {
+      return names.addOne(o->file.names(index, 1).front());
+    };
+    uint64_t inlineBase = debugInlines.size();
+    for (nos_debug_inline x : inlines) {
+      Span name = strings.add(o->file.text(x.name, x.name_bytes));
+      x.name = name.offset;
+      x.name_bytes = name.bytes;
+      x.file = path(x.file);
+      if (x.parent != NOS_NO_INDEX)
+        x.parent += inlineBase;
+      debugInlines.push_back(x);
+    }
+    // 捨てた REPEATABLE の定義の関数は、残した定義のオブジェクトの記録が表す
+    std::vector<uint64_t> moved(functions.size(), NOS_NO_INDEX);
+    for (uint64_t k = 0; k < functions.size(); ++k) {
+      const nos_obj_debug_function &f = functions[k];
+      const nos_symbol &y = o->symbols[f.symbol];
+      if ((y.flags & NOS_SYM_DEFINED) && o->chunks[y.chunk].kept)
+        continue;
+      nos_obj_debug_function x = f;
+      x.symbol = symbolFor(*o, f.symbol);
+      Span name = strings.add(o->file.text(f.name, f.name_bytes));
+      x.name = name.offset;
+      x.name_bytes = name.bytes;
+      moved[k] = debugFunctions.size();
+      debugFunctions.push_back(x);
+    }
+    for (nos_obj_debug_line x : lines) {
+      if (moved[x.function] == NOS_NO_INDEX)
+        continue;
+      x.function = moved[x.function];
+      x.file = path(x.file);
+      if (x.inlined != NOS_NO_INDEX)
+        x.inlined += inlineBase;
+      debugLines.push_back(x);
+    }
+  }
+}
+
+void ObjectWriter::run() {
+  checkReferences();
+  if (errorCount())
+    return;
+  addChunks();
+  addSymbols();
+  addRelocations();
+  addPaths();
+  addDebug();
+
+  // オブジェクトの ARCHITECTURES の機能は、入力の機能の和
+  std::set<StringRef> features;
+  for (ObjectInput *o : p.objects) {
+    const nos_architecture &a = o->file.architectures()[0];
+    for (StringRef f : o->file.names(a.feature_first, a.feature_count))
+      features.insert(f);
+  }
+  nos_architecture arch = {};
+  Span archName = strings.add(p.architecture);
+  arch.name = archName.offset;
+  arch.name_bytes = archName.bytes;
+  arch.flags = p.branchTargets ? NOS_ARCHITECTURE_BRANCH_TARGETS : 0;
+  Span run = names.addRun(std::vector<StringRef>(features.begin(), features.end()));
+  arch.feature_first = run.offset;
+  arch.feature_count = run.bytes;
+
+  std::vector<std::unique_ptr<OutTable>> owned;
+  auto table = [&](uint64_t kind, uint64_t entryBytes) -> OutTable & {
+    owned.push_back(std::make_unique<OutTable>(kind, NOS_NO_INDEX, entryBytes));
+    return *owned.back();
+  };
+  auto fill = [&](uint64_t kind, const auto &entries) {
+    using T = typename std::decay_t<decltype(entries)>::value_type;
+    OutTable &t = table(kind, sizeof(T));
+    for (const T &e : entries)
+      t.add(e);
+    return &t;
+  };
+  table(NOS_TABLE_ARCHITECTURES, sizeof(nos_architecture)).add(arch);
+  OutTable *chunkTable = fill(NOS_TABLE_CHUNKS, chunks);
+  fill(NOS_TABLE_SYMBOLS, symbols);
+  fill(NOS_TABLE_RELOCATIONS, relocations);
+  fill(NOS_TABLE_OBJECT_IMPORTS, imports);
+  fill(NOS_TABLE_OBJECT_PATHS, paths);
+  fill(NOS_TABLE_OBJECT_DEBUG_FUNCTIONS, debugFunctions);
+  fill(NOS_TABLE_OBJECT_DEBUG_LINES, debugLines);
+  fill(NOS_TABLE_DEBUG_INLINES, debugInlines);
+  fill(NOS_TABLE_NAMES, names.entries());
+  table(NOS_TABLE_SHAPES, 0).addBytes(StringRef(shapes.data()));
+  table(NOS_TABLE_STRINGS, 0).addBytes(StringRef(strings.data()));
+
+  std::vector<OutTable *> list;
+  for (const std::unique_ptr<OutTable> &t : owned)
+    list.push_back(t.get());
+  // 塊の中身は表の後ろに置く。CHUNKS の大きさは位置に依らないので、置いた後に位置を書き直す
+  uint64_t base = placeFlatTables(list);
+  chunkTable->content.clear();
+  for (nos_chunk x : chunks) {
+    if (!(nos_rule_chunk(x.kind)->flags & NOS_CHUNK_RULE_CONTENT) || x.bytes == 0)
+      x.data_offset = 0;
+    else
+      x.data_offset += base;
+    chunkTable->add(x);
+  }
+  std::vector<uint8_t> out =
+      writeFlatFile(NOS_KIND_OBJECT, Span{}, list, alignUp(base + content.size(), 8));
+  if (!content.empty())
+    std::memcpy(out.data() + base, content.data(), content.size());
+  if (base + content.size() > NOS_POSITION_MAX)
+    error("オブジェクトが大きすぎる（位置と大きさの和は 2^63 未満：docs/nos.md の 9 章）");
+  else if (verifyOutput(out, "オブジェクト"))
+    writeFile(ctx.arg.out, out);
+}
 
 } // namespace
 
-void writePartialObject() {
-  if (!ctx.libraryFiles.empty()) {
-    error("--kind=object only accepts .NOBJ inputs, not libraries");
-    return;
-  }
-
-  // Union, sort, and deduplicate CPU features.
-  std::vector<uint64_t> features;
-  for (const ObjectFile *obj : ctx.objectFiles)
-    features.insert(features.end(), obj->features.begin(), obj->features.end());
-  std::sort(features.begin(), features.end());
-  features.erase(std::unique(features.begin(), features.end()), features.end());
-
-  StringPool strPool;
-  ShapePool shapePool;
-  std::vector<OutChunkRecord> outChunks;
-  DenseMap<const InputChunk *, uint64_t> chunkMap;
-
-  // Assign sequential translation unit numbers across all input objects.
-  uint64_t totalUnits = 0;
-  for (const ObjectFile *obj : ctx.objectFiles) {
-    uint64_t unitBase = totalUnits;
-    if (!checkedAdd(totalUnits, obj->unitCount, totalUnits)) {
-      error("translation unit count overflow in partial link");
-      return;
-    }
-
-    for (const InputChunk &c : obj->chunks) {
-      if (c.discarded)
-        continue;
-      uint64_t outIdx = static_cast<uint64_t>(outChunks.size());
-      chunkMap[&c] = outIdx;
-
-      OutChunkRecord rec;
-      rec.src = &c;
-      rec.raw.kind = c.kind;
-      rec.raw.flags = c.flags;
-      rec.raw.unit = unitBase + c.unit;
-      rec.raw.align = c.align;
-      rec.raw.data_offset = 0;
-      rec.raw.bytes = c.size;
-      rec.raw.reloc_first = 0;
-      rec.raw.reloc_count = 0;
-      auto [nameOff, nameBytes] = strPool.add(c.name);
-      rec.raw.name = nameOff;
-      rec.raw.name_bytes = nameBytes;
-
-      // Remap string/shape-pool references inside DRIVER and FORWARDS chunks.
-      if ((c.flags & NOS_CHUNK_DRIVER) != 0 && c.size == sizeof(nos_driver)) {
-        nos_driver d = readNosStruct<nos_driver>(c.data.data());
-        if (d.name_bytes > 0 &&
-            checkRange(d.name, d.name_bytes, obj->strings.size())) {
-          StringRef s = obj->strings.slice(
-              static_cast<size_t>(d.name),
-              static_cast<size_t>(d.name + d.name_bytes));
-          auto [off, len] = strPool.add(s);
-          d.name = off;
-          d.name_bytes = len;
-          rec.patchedData.resize(sizeof(nos_driver));
-          writeNosStruct(rec.patchedData.data(), d);
-        }
-      } else if ((c.flags & NOS_CHUNK_FORWARDS) != 0 && c.size > 0 &&
-                 c.size % sizeof(nos_forward) == 0) {
-        uint64_t count = c.size / sizeof(nos_forward);
-        rec.patchedData.resize(static_cast<size_t>(c.size));
-        for (uint64_t i = 0; i < count; ++i) {
-          nos_forward f = readNosStruct<nos_forward>(
-              c.data.data() + i * sizeof(nos_forward));
-          if (f.name_bytes > 0 &&
-              checkRange(f.name, f.name_bytes, obj->strings.size())) {
-            StringRef s = obj->strings.slice(
-                static_cast<size_t>(f.name),
-                static_cast<size_t>(f.name + f.name_bytes));
-            auto [off, len] = strPool.add(s);
-            f.name = off;
-            f.name_bytes = len;
-          }
-          if (f.shape_bytes > 0 && (f.shape & 7) == 0 &&
-              (f.shape_bytes & 7) == 0 &&
-              checkRange(f.shape, f.shape_bytes, obj->shapes.size())) {
-            StringRef s = obj->shapes.slice(
-                static_cast<size_t>(f.shape),
-                static_cast<size_t>(f.shape + f.shape_bytes));
-            auto [off, len] = shapePool.add(s);
-            f.shape = off;
-            f.shape_bytes = len;
-          }
-          if (f.library_bytes > 0 &&
-              checkRange(f.library, f.library_bytes, obj->strings.size())) {
-            StringRef s = obj->strings.slice(
-                static_cast<size_t>(f.library),
-                static_cast<size_t>(f.library + f.library_bytes));
-            auto [off, len] = strPool.add(s);
-            f.library = off;
-            f.library_bytes = len;
-          }
-          if (f.target_bytes > 0 &&
-              checkRange(f.target, f.target_bytes, obj->strings.size())) {
-            StringRef s = obj->strings.slice(
-                static_cast<size_t>(f.target),
-                static_cast<size_t>(f.target + f.target_bytes));
-            auto [off, len] = strPool.add(s);
-            f.target = off;
-            f.target_bytes = len;
-          }
-          writeNosStruct(rec.patchedData.data() + i * sizeof(nos_forward), f);
-        }
-      }
-
-      outChunks.push_back(std::move(rec));
-    }
-  }
-  if (totalUnits == 0)
-    totalUnits = 1;
-
-  for (const AttachedFile &af : ctx.attachedFiles) {
-    OutChunkRecord rec;
-    rec.raw.kind = NOS_CHUNK_ATTACHED;
-    rec.raw.flags = NOS_CHUNK_KEEP;
-    rec.raw.unit = 0;
-    rec.raw.align = 8;
-    rec.raw.bytes = static_cast<uint64_t>(af.mb.getBufferSize());
-    auto [nameOff, nameBytes] = strPool.add(af.name);
-    rec.raw.name = nameOff;
-    rec.raw.name_bytes = nameBytes;
-    rec.rawData = ArrayRef<uint8_t>(
-        reinterpret_cast<const uint8_t *>(af.mb.getBufferStart()),
-        af.mb.getBufferSize());
-    outChunks.push_back(std::move(rec));
-  }
-
-  // Build output symbols and deduplicated imports.
-  std::vector<nos_symbol> outSymbols;
-  std::vector<nos_obj_import> outImports;
-  DenseMap<const ObjectFile *, std::vector<uint64_t>> localSymMaps;
-  DenseMap<const Symbol *, uint64_t> globalSymMap;
-
-  auto internImport = [&](StringRef lib, uint64_t flags) -> uint64_t {
-    auto [libOff, libBytes] = strPool.add(lib);
-    for (uint64_t i = 0; i < outImports.size(); ++i) {
-      if (outImports[static_cast<size_t>(i)].library == libOff &&
-          outImports[static_cast<size_t>(i)].library_bytes == libBytes &&
-          outImports[static_cast<size_t>(i)].flags == flags)
-        return i;
-    }
-    nos_obj_import imp{};
-    imp.library = libOff;
-    imp.library_bytes = libBytes;
-    imp.flags = flags;
-    uint64_t idx = static_cast<uint64_t>(outImports.size());
-    outImports.push_back(imp);
-    return idx;
-  };
-
-  // Emit LOCAL symbols for non-discarded chunks.
-  for (const ObjectFile *obj : ctx.objectFiles) {
-    auto &lmap = localSymMaps[obj];
-    lmap.assign(obj->rawSymbols.size(), NOS_NO_INDEX);
-    for (size_t i = 0; i < obj->rawSymbols.size(); ++i) {
-      const ObjSymbol &raw = obj->rawSymbols[i];
-      if (raw.scope != NOS_SCOPE_LOCAL)
-        continue;
-      const InputChunk *c = &obj->chunks[static_cast<size_t>(raw.chunk)];
-      auto it = chunkMap.find(c);
-      if (it == chunkMap.end())
-        continue;
-
-      uint64_t outIdx = static_cast<uint64_t>(outSymbols.size());
-      lmap[i] = outIdx;
-
-      nos_symbol sym{};
-      auto [nameOff, nameBytes] = strPool.add(raw.name);
-      auto [shapeOff, shapeBytes] = shapePool.add(raw.shape);
-      sym.name = nameOff;
-      sym.name_bytes = nameBytes;
-      sym.shape = shapeOff;
-      sym.shape_bytes = shapeBytes;
-      sym.scope = NOS_SCOPE_LOCAL;
-      sym.flags = raw.flags;
-      sym.chunk = it->second;
-      sym.offset = raw.offset;
-      sym.size = raw.size;
-      sym.import_index = NOS_NO_INDEX;
-      outSymbols.push_back(sym);
-    }
-  }
-
-  // Emit merged IMAGE symbols.
-  for (const Symbol *sym : ctx.symtab->symbols) {
-    uint64_t outIdx = static_cast<uint64_t>(outSymbols.size());
-    globalSymMap[sym] = outIdx;
-
-    nos_symbol out{};
-    auto [nameOff, nameBytes] = strPool.add(sym->name);
-    auto [shapeOff, shapeBytes] = shapePool.add(sym->shape);
-    out.name = nameOff;
-    out.name_bytes = nameBytes;
-    out.shape = shapeOff;
-    out.shape_bytes = shapeBytes;
-    out.scope = NOS_SCOPE_IMAGE;
-    out.flags = sym->flags;
-    out.size = sym->size;
-
-    if (sym->isDefined()) {
-      auto it = chunkMap.find(sym->chunk);
-      if (it == chunkMap.end()) {
-        error("internal error: defined symbol '" + sym->name +
-              "' chunk missing in partial link");
-        return;
-      }
-      out.chunk = it->second;
-      out.offset = sym->offset;
-      out.import_index = NOS_NO_INDEX;
-    } else if (sym->isImported()) {
-      out.chunk = NOS_NO_INDEX;
-      out.offset = 0;
-      out.import_index = internImport(sym->importLib, sym->importFlags);
-    } else {
-      out.chunk = NOS_NO_INDEX;
-      out.offset = 0;
-      out.import_index = NOS_NO_INDEX;
-    }
-    outSymbols.push_back(out);
-  }
-
-  // Remap relocations for all kept chunks.
-  std::vector<nos_relocation> outRelocs;
-  for (OutChunkRecord &rec : outChunks) {
-    const InputChunk *c = rec.src;
-    if (!c)
-      continue;
-    const ObjectFile *obj = c->file;
-    rec.raw.reloc_first = static_cast<uint64_t>(outRelocs.size());
-    rec.raw.reloc_count = static_cast<uint64_t>(c->relocs.size());
-
-    const auto &lmap = localSymMaps[obj];
-    for (const nos_relocation &r : c->relocs) {
-      nos_relocation nr = r;
-      if (r.symbol != NOS_NO_INDEX) {
-        const ObjSymbol &raw = obj->rawSymbols[static_cast<size_t>(r.symbol)];
-        if (raw.scope == NOS_SCOPE_LOCAL) {
-          uint64_t mapped = lmap[static_cast<size_t>(r.symbol)];
-          if (mapped == NOS_NO_INDEX) {
-            error(obj->path + ": relocation references discarded local symbol");
-            return;
-          }
-          nr.symbol = mapped;
-        } else {
-          const Symbol *gsym =
-              obj->resolvedSymbols[static_cast<size_t>(r.symbol)];
-          nr.symbol = globalSymMap[gsym];
-        }
-      }
-      outRelocs.push_back(nr);
-    }
-  }
-
-  if (errorCount() > 0)
-    return;
-
-  // Compute file layout.
-  uint64_t cursor = sizeof(nos_object_head);
-  uint64_t featuresOff = 0;
-  if (!features.empty()) {
-    cursor = alignToU64(cursor, 8);
-    featuresOff = cursor;
-    cursor += static_cast<uint64_t>(features.size()) * sizeof(uint64_t);
-  }
-
-  uint64_t stringsOff = 0;
-  if (!strPool.empty()) {
-    stringsOff = cursor;
-    cursor += strPool.size();
-  }
-
-  uint64_t shapesOff = 0;
-  if (!shapePool.empty()) {
-    cursor = alignToU64(cursor, 8);
-    shapesOff = cursor;
-    cursor += shapePool.size();
-  }
-
-  uint64_t chunksOff = 0;
-  if (!outChunks.empty()) {
-    cursor = alignToU64(cursor, 8);
-    chunksOff = cursor;
-    cursor += static_cast<uint64_t>(outChunks.size()) * sizeof(nos_chunk);
-  }
-
-  uint64_t symbolsOff = 0;
-  if (!outSymbols.empty()) {
-    cursor = alignToU64(cursor, 8);
-    symbolsOff = cursor;
-    cursor += static_cast<uint64_t>(outSymbols.size()) * sizeof(nos_symbol);
-  }
-
-  uint64_t relocsOff = 0;
-  if (!outRelocs.empty()) {
-    cursor = alignToU64(cursor, 8);
-    relocsOff = cursor;
-    cursor += static_cast<uint64_t>(outRelocs.size()) * sizeof(nos_relocation);
-  }
-
-  uint64_t importsOff = 0;
-  if (!outImports.empty()) {
-    cursor = alignToU64(cursor, 8);
-    importsOff = cursor;
-    cursor += static_cast<uint64_t>(outImports.size()) * sizeof(nos_obj_import);
-  }
-
-  for (OutChunkRecord &rec : outChunks) {
-    const bool isZero = (rec.raw.kind == NOS_CHUNK_ZERO ||
-                         rec.raw.kind == NOS_CHUNK_THREAD_ZERO);
-    if (isZero || rec.raw.bytes == 0) {
-      rec.raw.data_offset = 0;
-      continue;
-    }
-    uint64_t aligned = 0;
-    if (!checkedAlignTo(cursor, rec.raw.align, aligned) ||
-        !checkedAdd(aligned, rec.raw.bytes, cursor)) {
-      error("output .NOBJ file size overflow");
-      return;
-    }
-    rec.raw.data_offset = aligned;
-  }
-
-  const uint64_t totalBytes = cursor;
-  Expected<std::unique_ptr<FileOutputBuffer>> bufOrErr =
-      FileOutputBuffer::create(ctx.arg.outFile, static_cast<size_t>(totalBytes));
-  if (!bufOrErr) {
-    error("cannot open output file " + ctx.arg.outFile + ": " +
-          llvm::toString(bufOrErr.takeError()));
-    return;
-  }
-  std::unique_ptr<FileOutputBuffer> buffer = std::move(*bufOrErr);
-  uint8_t *out = buffer->getBufferStart();
-  std::memset(out, 0, static_cast<size_t>(totalBytes));
-
-  nos_object_head head{};
-  head.magic = NOS_MAGIC_U64;
-  head.kind = NOS_KIND_OBJECT;
-  head.machine = NOS_MACHINE_X86_64;
-  head.head_bytes = sizeof(nos_object_head);
-  head.features = featuresOff;
-  head.feature_count = static_cast<uint64_t>(features.size());
-  head.unit_count = totalUnits;
-  head.strings = stringsOff;
-  head.strings_bytes = strPool.size();
-  head.shapes = shapesOff;
-  head.shapes_bytes = shapePool.size();
-  head.chunks = chunksOff;
-  head.chunk_count = static_cast<uint64_t>(outChunks.size());
-  head.chunk_bytes = sizeof(nos_chunk);
-  head.symbols = symbolsOff;
-  head.symbol_count = static_cast<uint64_t>(outSymbols.size());
-  head.symbol_bytes = sizeof(nos_symbol);
-  head.relocations = relocsOff;
-  head.relocation_count = static_cast<uint64_t>(outRelocs.size());
-  head.relocation_bytes = sizeof(nos_relocation);
-  head.imports = importsOff;
-  head.import_count = static_cast<uint64_t>(outImports.size());
-  head.import_bytes = sizeof(nos_obj_import);
-  writeNosStruct(out, head);
-
-  for (size_t i = 0; i < features.size(); ++i)
-    write64le(out + featuresOff + i * sizeof(uint64_t), features[i]);
-
-  if (!strPool.empty())
-    std::memcpy(out + stringsOff, strPool.bytes().data(),
-                static_cast<size_t>(strPool.size()));
-
-  if (!shapePool.empty())
-    std::memcpy(out + shapesOff, shapePool.bytes().data(),
-                static_cast<size_t>(shapePool.size()));
-
-  for (size_t i = 0; i < outChunks.size(); ++i)
-    writeNosStruct(out + chunksOff + i * sizeof(nos_chunk), outChunks[i].raw);
-
-  for (size_t i = 0; i < outSymbols.size(); ++i)
-    writeNosStruct(out + symbolsOff + i * sizeof(nos_symbol), outSymbols[i]);
-
-  for (size_t i = 0; i < outRelocs.size(); ++i)
-    writeNosStruct(out + relocsOff + i * sizeof(nos_relocation), outRelocs[i]);
-
-  for (size_t i = 0; i < outImports.size(); ++i)
-    writeNosStruct(out + importsOff + i * sizeof(nos_obj_import), outImports[i]);
-
-  for (const OutChunkRecord &rec : outChunks) {
-    const bool isZero = (rec.raw.kind == NOS_CHUNK_ZERO ||
-                         rec.raw.kind == NOS_CHUNK_THREAD_ZERO);
-    if (isZero || rec.raw.bytes == 0)
-      continue;
-    if (!rec.patchedData.empty()) {
-      std::memcpy(out + rec.raw.data_offset, rec.patchedData.data(),
-                  static_cast<size_t>(rec.raw.bytes));
-    } else if (rec.src) {
-      std::memcpy(out + rec.raw.data_offset, rec.src->data.data(),
-                  static_cast<size_t>(rec.raw.bytes));
-    } else {
-      std::memcpy(out + rec.raw.data_offset, rec.rawData.data(),
-                  static_cast<size_t>(rec.raw.bytes));
-    }
-  }
-
-  if (Error e = buffer->commit())
-    error("failed to write " + ctx.arg.outFile + ": " +
-          llvm::toString(std::move(e)));
-}
+void writeObject() { ObjectWriter(*ctx.partitions.front()).run(); }
 
 } // namespace lld::nos

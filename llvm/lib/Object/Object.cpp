@@ -126,6 +126,12 @@ LLVMBinaryType LLVMBinaryGetType(LLVMBinaryRef BR) {
         return LLVMBinaryTypeWasm;
       case ID_DXContainer:
         return LLVMBinaryTypeDXcontainer;
+      case ID_NOSImage:
+        return LLVMBinaryTypeNOSImage;
+      case ID_NOSObject:
+        return LLVMBinaryTypeNOSObject;
+      case ID_NOSImageFile:
+        return LLVMBinaryTypeNOSImageFile;
       case ID_StartObjects:
       case ID_EndObjects:
         llvm_unreachable("Marker types are not valid binary kinds!");

@@ -17,7 +17,6 @@
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
 #include "llvm/BinaryFormat/Wasm.h"
-#include "common/nos.h"
 #include "llvm/Object/ELFObjectFile.h"
 #include "llvm/Object/NOS.h"
 #include "llvm/Object/ObjectFile.h"
@@ -798,40 +797,25 @@ static uint64_t resolveWasm64(uint64_t Type, uint64_t Offset, uint64_t S,
   }
 }
 
-// .NOS の x86-64（nos.h の enum nos_reloc_kind）。オブジェクトの塊の
-// アドレスは 0 なので、S は塊の中のオフセット、P は Offset。
-static bool supportsNOSX86_64(uint64_t Type) {
+// .NOS のオブジェクト（docs/nos.md の 5.4）。式はアーキテクチャーに依らない。塊の番地は 0 なので、S は塊の中の位置、P は
+// Offset である。解くのは、式が S、A、P だけで決まる種類で、B、W(S)、T(S)、I を使う種類はリンカーと読み込みが決める。
+static bool supportsNOS(uint64_t Type) {
   switch (Type) {
   case NOS_RELOC_ABSOLUTE64:
   case NOS_RELOC_RELATIVE32:
   case NOS_RELOC_RELATIVE64:
-  case NOS_RELOC_IMAGE64:
-  case NOS_RELOC_THREAD32:
-  case NOS_RELOC_THREAD64:
-  case NOS_RELOC_THREAD_DIRECT32:
     return true;
   default:
     return false;
   }
 }
 
-static uint64_t resolveNOSX86_64(uint64_t Type, uint64_t Offset, uint64_t S,
-                                 uint64_t /*LocData*/, int64_t Addend) {
-  switch (Type) {
-  case NOS_RELOC_ABSOLUTE64:
-  case NOS_RELOC_IMAGE64:
-  case NOS_RELOC_THREAD64:
-    return S + Addend;
-  case NOS_RELOC_THREAD32:
-  case NOS_RELOC_THREAD_DIRECT32:
-    return (S + Addend) & 0xFFFFFFFFULL;
-  case NOS_RELOC_RELATIVE32:
-    return (S + Addend - (Offset + 4)) & 0xFFFFFFFFULL;
-  case NOS_RELOC_RELATIVE64:
-    return S + Addend - Offset;
-  default:
-    llvm_unreachable("Invalid relocation type");
-  }
+static uint64_t resolveNOS(uint64_t Type, uint64_t Offset, uint64_t S,
+                           uint64_t /*LocData*/, int64_t Addend) {
+  uint64_t Value = S + Addend;
+  if (Type != NOS_RELOC_ABSOLUTE64)
+    Value -= Offset;
+  return Value & maskTrailingOnes<uint64_t>(nos_rule_reloc(Type)->bytes * 8);
 }
 
 std::pair<SupportsRelocation, RelocationResolver>
@@ -938,9 +922,9 @@ getRelocationResolver(const ObjectFile &Obj) {
       return {supportsWasm64, resolveWasm64};
     return {nullptr, nullptr};
   } else if (Obj.isNOSObject()) {
-    return {supportsNOSX86_64, resolveNOSX86_64};
-  } else if (Obj.isNOSImage()) {
-    // イメージの DWARF はリンク済みで、リロケーションを持たない
+    return {supportsNOS, resolveNOS};
+  } else if (Obj.isNOSImageFile()) {
+    // イメージは書き換えの項を持たない
     return {nullptr, nullptr};
   }
 
@@ -977,7 +961,7 @@ uint64_t resolveRelocation(RelocationResolver Resolver, const RelocationRef &R,
       }
     }
 
-    if (const auto *NOS = dyn_cast<NOSObjectFileBase>(Obj))
+    if (const auto *NOS = dyn_cast<NOSObjectFile>(Obj))
       Addend = NOS->getRelocationAddend(R.getRawDataRefImpl());
 
     return Resolver(R.getType(), R.getOffset(), S, LocData, Addend);

@@ -1,4 +1,4 @@
-//===- Driver.cpp -----------------------------------------------*- C++ -*-===//
+//===- Driver.cpp ---------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -6,25 +6,28 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// nos-link の入口（docs/nos.md の 6 章）：引数を読み、入力を読み、アーキテクチャーごとに名前を解き、出力の種類ごとの
+// 書き手に渡す。
+//
+//===----------------------------------------------------------------------===//
 
 #include "Config.h"
+#include "Image.h"
 #include "InputFiles.h"
 #include "MarkLive.h"
 #include "Partial.h"
 #include "Symbols.h"
 #include "Uefi.h"
-#include "Writer.h"
 #include "lld/Common/Args.h"
 #include "lld/Common/CommonLinkerContext.h"
 #include "lld/Common/Driver.h"
 #include "lld/Common/ErrorHandler.h"
-#include "lld/Common/Memory.h"
 #include "lld/Common/Version.h"
 #include "llvm/Option/Arg.h"
 #include "llvm/Option/ArgList.h"
 #include "llvm/Option/OptTable.h"
 #include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
 
 using namespace llvm;
 using namespace llvm::opt;
@@ -33,16 +36,7 @@ namespace lld::nos {
 
 Ctx ctx;
 
-Ctx::Ctx() = default;
-Ctx::~Ctx() = default;
-
-void Ctx::reset() {
-  arg = Config();
-  objectFiles.clear();
-  libraryFiles.clear();
-  attachedFiles.clear();
-  symtab.reset();
-}
+void Ctx::reset() { *this = Ctx(); }
 
 namespace {
 
@@ -61,7 +55,7 @@ enum {
 #include "Options.inc"
 #undef OPTTABLE_PREFIXES_TABLE_CODE
 
-static constexpr opt::OptTable::Info optInfo[] = {
+constexpr OptTable::Info optInfo[] = {
 #define OPTION(PREFIX, NAME, ID, KIND, GROUP, ALIAS, ALIASARGS, FLAGS,         \
                VISIBILITY, PARAM, HELPTEXT, HELPTEXTSFORVARIANTS, METAVAR,     \
                VALUES, SUBCOMMANDIDS_OFFSET)                                   \
@@ -71,7 +65,7 @@ static constexpr opt::OptTable::Info optInfo[] = {
    HELPTEXTSFORVARIANTS,                                                       \
    METAVAR,                                                                    \
    OPT_##ID,                                                                   \
-   opt::Option::KIND##Class,                                                   \
+   Option::KIND##Class,                                                        \
    PARAM,                                                                      \
    FLAGS,                                                                      \
    VISIBILITY,                                                                 \
@@ -84,184 +78,195 @@ static constexpr opt::OptTable::Info optInfo[] = {
 #undef OPTION
 };
 
-class NosOptTable : public opt::GenericOptTable {
+class NosOptTable : public GenericOptTable {
 public:
-  NosOptTable()
-      : opt::GenericOptTable(OptionStrTable, OptionPrefixesTable, optInfo) {}
-
-  opt::InputArgList parse(ArrayRef<const char *> argv) {
-    unsigned missingIndex = 0;
-    unsigned missingCount = 0;
-    opt::InputArgList args = this->ParseArgs(argv, missingIndex, missingCount);
-    if (missingCount)
-      error(Twine(args.getArgString(missingIndex)) + ": missing argument");
-    for (auto *arg : args.filtered(OPT_UNKNOWN))
-      error("unknown argument: " + arg->getAsString(args));
-    return args;
-  }
+  NosOptTable() : GenericOptTable(OptionStrTable, OptionPrefixesTable, optInfo) {}
 };
 
-bool parseOutputKind(StringRef s, OutputKind &out) {
-  if (s == "program") {
-    out = OutputKind::Program;
-    return true;
-  }
-  if (s == "library") {
-    out = OutputKind::Library;
-    return true;
-  }
-  if (s == "driver") {
-    out = OutputKind::Driver;
-    return true;
-  }
-  if (s == "kernel") {
-    out = OutputKind::Kernel;
-    return true;
-  }
-  if (s == "object") {
-    out = OutputKind::Object;
-    return true;
-  }
-  if (s == "uefi") {
-    out = OutputKind::Uefi;
-    return true;
-  }
-  return false;
+/// 出力の種類の名前（docs/nos.md の 6 章）
+struct KindRule {
+  StringRef name;
+  OutputKind kind;
+};
+
+const KindRule kindRules[] = {
+    {"program", OutputKind::Program}, {"library", OutputKind::Library},
+    {"driver", OutputKind::Driver},   {"kernel", OutputKind::Kernel},
+    {"object", OutputKind::Object},   {"uefi", OutputKind::Uefi},
+};
+
+StringRef kindName(OutputKind k) {
+  return find_if(kindRules, [&](const KindRule &r) { return r.kind == k; })->name;
 }
 
-void linkerMain(ArrayRef<const char *> argsArr) {
-  NosOptTable parser;
-  opt::InputArgList args = parser.parse(argsArr.slice(1));
-  if (errorCount() > 0)
-    return;
+/// イメージの名前を持つか（頭の name：docs/nos.md の 3.1）
+bool kindNamed(OutputKind k) {
+  return outputIsImageKind(k) &&
+         (nos_rule_file(static_cast<uint64_t>(k))->flags & NOS_FILE_RULE_NAMED);
+}
 
-  if (args.hasArg(OPT_help)) {
-    parser.printHelp(lld::outs(),
-                     (Twine(argsArr[0]) +
-                      " --out=<path> --kind=<kind> [options] <inputs...>")
-                         .str()
-                         .c_str(),
-                     "Nocturne .NOS linker (nos-link)");
+/// 入口を持つか（ARCHITECTURES の入口：docs/nos.md の 3.11。UEFI のアプリケーションは PE の入口）
+bool kindEntry(OutputKind k) {
+  if (k == OutputKind::Uefi)
+    return true;
+  return outputIsImageKind(k) &&
+         (nos_rule_file(static_cast<uint64_t>(k))->flags & NOS_FILE_RULE_ENTRY);
+}
+
+void parseArgs(const InputArgList &args) {
+  Config &c = ctx.arg;
+  for (const Arg *a : args.filtered(OPT_UNKNOWN))
+    error("知らない引数：" + a->getAsString(args));
+  for (const Arg *a : args.filtered(OPT_INPUT))
+    c.inputs.push_back(a->getValue());
+
+  if (const Arg *a = args.getLastArg(OPT_out))
+    c.out = a->getValue();
+  else
+    error("--out= が無い");
+
+  const Arg *kind = args.getLastArg(OPT_kind);
+  if (!kind) {
+    error("--kind= が無い（program、library、driver、kernel、object、uefi）");
     return;
   }
+  const KindRule *rule = find_if(kindRules, [&](const KindRule &r) {
+    return r.name == kind->getValue();
+  });
+  if (rule == std::end(kindRules)) {
+    error("--kind=" + Twine(kind->getValue()) +
+          "：知らない種類（program、library、driver、kernel、object、uefi）");
+    return;
+  }
+  c.kind = rule->kind;
 
+  if (const Arg *a = args.getLastArg(OPT_name)) {
+    c.name = a->getValue();
+    c.hasName = true;
+  }
+  if (const Arg *a = args.getLastArg(OPT_entry)) {
+    c.entry = a->getValue();
+    c.hasEntry = true;
+  }
+  if (kindNamed(c.kind) != c.hasName)
+    error(c.hasName ? "--kind=" + rule->name + " は --name= を持てない"
+                    : "--kind=" + rule->name + " は --name= が要る");
+  if (c.hasName && c.name.empty())
+    error("--name= が空");
+  if (kindEntry(c.kind) != c.hasEntry)
+    error(c.hasEntry ? "--kind=" + rule->name + " は --entry= を持てない"
+                     : "--kind=" + rule->name + " は --entry= が要る");
+
+  for (const Arg *a : args.filtered(OPT_attach)) {
+    auto [name, path] = StringRef(a->getValue()).split('=');
+    if (name.empty() || path.empty()) {
+      error("--attach=" + Twine(a->getValue()) + "：形は --attach=<名>=<パス>");
+      continue;
+    }
+    c.attach.push_back({name.str(), path.str()});
+  }
+  if (const Arg *a = args.getLastArg(OPT_debug_out))
+    c.debugOut = a->getValue();
+  // 添付のデータと .NDBG はイメージのもの（docs/nos.md の 3.9、10 章）
+  if (!outputIsImageKind(c.kind)) {
+    if (!c.attach.empty())
+      error("--kind=" + rule->name + " は --attach= を持てない（添付のデータはイメージの表）");
+    if (!c.debugOut.empty())
+      error("--kind=" + rule->name + " は --debug-out= を持てない（.NDBG はイメージの位置で引く）");
+  }
+}
+
+void readAttached() {
+  for (const AttachSpec &a : ctx.arg.attach) {
+    ErrorOr<std::unique_ptr<MemoryBuffer>> mb =
+        MemoryBuffer::getFile(a.path, /*IsText=*/false,
+                              /*RequiresNullTerminator=*/false);
+    if (std::error_code ec = mb.getError()) {
+      error(a.path + "：開けない：" + ec.message());
+      continue;
+    }
+    ArrayRef<uint8_t> data(
+        reinterpret_cast<const uint8_t *>((*mb)->getBufferStart()),
+        (*mb)->getBufferSize());
+    ctx.buffers.push_back(std::move(*mb));
+    ctx.attachedFiles.push_back({a.name, data});
+  }
+}
+
+void linkerMain(ArrayRef<const char *> argv) {
+  NosOptTable table;
+  unsigned missingIndex, missingCount;
+  InputArgList args = table.ParseArgs(argv.slice(1), missingIndex, missingCount);
+  if (missingCount)
+    error(Twine(args.getArgString(missingIndex)) + "：値が無い");
+  if (args.hasArg(OPT_help)) {
+    table.printHelp(lld::outs(), (std::string(argv[0]) + " [引数] 入力…").c_str(),
+                    "Nocturne のリンカー", false, true);
+    return;
+  }
   if (args.hasArg(OPT_version)) {
     lld::outs() << getLLDVersion() << "\n";
     return;
   }
-
-  ctx.arg.outFile = args.getLastArgValue(OPT_out);
-  if (ctx.arg.outFile.empty()) {
-    error("missing required option --out=<path>");
-    return;
-  }
-
-  if (const opt::Arg *kindArg = args.getLastArg(OPT_kind)) {
-    ctx.arg.hasKind = true;
-    if (!parseOutputKind(kindArg->getValue(), ctx.arg.kind)) {
-      error("invalid --kind='" + StringRef(kindArg->getValue()) +
-            "' (expected program, library, driver, kernel, object, or uefi)");
-      return;
-    }
-  } else {
-    ctx.arg.kind = OutputKind::Program;
-  }
-
-  ctx.arg.imageName = args.getLastArgValue(OPT_name);
-  if (ctx.arg.imageName.empty() && ctx.arg.kind != OutputKind::Object &&
-      ctx.arg.kind != OutputKind::Uefi) {
-    ctx.arg.imageName = saver().save(sys::path::stem(ctx.arg.outFile));
-  }
-
-  ctx.arg.entrySym = args.getLastArgValue(OPT_entry);
-
-  for (const opt::Arg *arg : args.filtered(OPT_attach)) {
-    StringRef val = arg->getValue();
-    auto [name, filePath] = val.split('=');
-    if (name.empty() || filePath.empty()) {
-      error("invalid --attach='" + val + "' (expected --attach=<name>=<path>)");
-      return;
-    }
-    ctx.arg.attachSpecs.push_back({name, filePath});
-  }
-
-  for (const opt::Arg *arg : args.filtered(OPT_INPUT))
-    ctx.arg.inputFiles.push_back(arg->getValue());
-
-  if (ctx.arg.inputFiles.empty()) {
-    error("no input files");
-    return;
-  }
-
-  if (ctx.arg.kind == OutputKind::Program ||
-      ctx.arg.kind == OutputKind::Driver ||
-      ctx.arg.kind == OutputKind::Kernel ||
-      ctx.arg.kind == OutputKind::Uefi) {
-    if (ctx.arg.entrySym.empty()) {
-      error("missing required option --entry=<symbol>");
-      return;
-    }
-  }
-
-  // Load any --attach=<name>=<path> files.
-  for (const auto &[name, filePath] : ctx.arg.attachSpecs) {
-    ErrorOr<std::unique_ptr<MemoryBuffer>> mbOrErr =
-        MemoryBuffer::getFile(filePath);
-    if (std::error_code ec = mbOrErr.getError()) {
-      error("cannot open --attach file " + filePath + ": " + ec.message());
-      continue;
-    }
-    std::unique_ptr<MemoryBuffer> &owned =
-        *make<std::unique_ptr<MemoryBuffer>>(std::move(*mbOrErr));
-    ctx.attachedFiles.push_back({name, filePath, owned->getMemBufferRef()});
-  }
-  if (errorCount() > 0)
+  parseArgs(args);
+  if (errorCount())
     return;
 
-  // Parse all positional .NOBJ / .NLIB / .NKRN input files.
-  for (StringRef path : ctx.arg.inputFiles)
+  for (const std::string &path : ctx.arg.inputs)
     addInputFile(path);
-  if (errorCount() > 0)
+  readAttached();
+  if (errorCount())
     return;
-
-  // Register image-scope symbols and deduplicate NOS_SYM_REPEATABLE.
-  ctx.symtab = std::make_unique<SymbolTable>();
-  registerObjectSymbols();
-  if (errorCount() > 0)
-    return;
-
-  // Partial link (--kind=object) merges input .NOBJ files without dead-stripping.
-  if (ctx.arg.kind == OutputKind::Object) {
-    writePartialObject();
+  if (ctx.objects.empty()) {
+    error("入力に .NOBJ が無い");
     return;
   }
 
-  // Dead-strip unreachable chunks and resolve imports / undefined symbols.
-  markLive();
-  if (errorCount() > 0)
+  OutputKind kind = ctx.arg.kind;
+  makePartitions();
+  if (!outputIsImageKind(kind)) {
+    std::string flag = "--kind=" + kindName(kind).str();
+    if (ctx.partitions.size() != 1)
+      error(flag + " は、一つのアーキテクチャーのオブジェクトだけを受ける（docs/nos.md の 6 章）");
+    if (!ctx.libraries.empty())
+      error(flag + " は、インポートの相手のイメージを受けない");
+  }
+  if (errorCount())
     return;
 
-  resolveImportsAndUndefined();
-  if (errorCount() > 0)
+  for (const std::unique_ptr<Partition> &p : ctx.partitions)
+    resolveSymbols(*p);
+  if (errorCount())
     return;
 
-  if (ctx.arg.kind == OutputKind::Uefi) {
-    writeUefiImage();
+  switch (kind) {
+  case OutputKind::Object:
+    writeObject();
+    return;
+  case OutputKind::Uefi:
+    markLive(*ctx.partitions.front());
+    if (!errorCount())
+      writeUefi();
+    return;
+  default:
+    checkSameInterface();
+    for (const std::unique_ptr<Partition> &p : ctx.partitions)
+      markLive(*p);
+    if (!errorCount())
+      writeImage();
     return;
   }
-
-  writeNosImage();
 }
 
 } // namespace
 
 bool link(ArrayRef<const char *> args, raw_ostream &stdoutOS,
           raw_ostream &stderrOS, bool exitEarly, bool disableOutput) {
+  // unsafeLldMain が解放する
   auto *context = new CommonLinkerContext;
   context->e.initialize(stdoutOS, stderrOS, exitEarly, disableOutput);
   context->e.cleanupCallback = []() { ctx.reset(); };
   context->e.logName = args::getFilenameWithoutExe(args[0]);
-
   linkerMain(args);
   return errorCount() == 0;
 }

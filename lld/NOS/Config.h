@@ -6,157 +6,89 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// nos-link の引数（docs/nos.md の 6 章）と、一回のリンクの全部の状態。
+//
+//===----------------------------------------------------------------------===//
 
 #ifndef LLD_NOS_CONFIG_H
 #define LLD_NOS_CONFIG_H
 
-#include "lld/Common/LLVM.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/ADT/StringRef.h"
 #include "common/nos.h"
-#include "llvm/Support/MemoryBufferRef.h"
-#include <cassert>
+#include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/StringRef.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include <cstdint>
-#include <limits>
+#include <map>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace lld::nos {
 
-class ObjectFile;
-class LibraryFile;
-class SymbolTable;
+struct ObjectInput;
+struct LibraryInput;
+struct Partition;
+struct Import;
 
-enum class OutputKind {
-  Program, // NOS_KIND_PROGRAM (.NOS)
-  Library, // NOS_KIND_LIBRARY (.NLIB)
-  Driver,  // NOS_KIND_DRIVER (.NDRV)
-  Kernel,  // NOS_KIND_KERNEL (.NKRN)
-  Object,  // NOS_KIND_OBJECT (.NOBJ, partial link)
-  Uefi,    // PE32+ EFI_APPLICATION (.EFI)
+/// 出力の種類。uefi のほかは、ファイルの種類（enum nos_kind）の値を持つ。
+enum class OutputKind : uint64_t {
+  Program = NOS_KIND_PROGRAM,
+  Library = NOS_KIND_LIBRARY,
+  Driver = NOS_KIND_DRIVER,
+  Kernel = NOS_KIND_KERNEL,
+  Object = NOS_KIND_OBJECT,
+  Uefi = 0,
 };
 
-struct AttachedFile {
-  StringRef name;
-  StringRef path;
-  llvm::MemoryBufferRef mb;
+struct AttachSpec {
+  std::string name;
+  std::string path;
 };
 
 struct Config {
+  std::string out;
   OutputKind kind = OutputKind::Program;
-  bool hasKind = false;
-  StringRef outFile;
-  StringRef imageName;
-  StringRef entrySym;
-  std::vector<StringRef> inputFiles;
-  std::vector<std::pair<StringRef, StringRef>> attachSpecs;
+  std::string name;
+  bool hasName = false;
+  std::string entry;
+  bool hasEntry = false;
+  std::vector<AttachSpec> attach;
+  std::string debugOut;
+  std::vector<std::string> inputs;
+};
+
+/// 添付のデータ（--attach と、オブジェクトの ATTACHED の塊）
+struct Attached {
+  std::string name;
+  llvm::ArrayRef<uint8_t> data;
 };
 
 struct Ctx {
   Config arg;
-  std::vector<ObjectFile *> objectFiles;
-  std::vector<LibraryFile *> libraryFiles;
-  std::vector<AttachedFile> attachedFiles;
-  std::unique_ptr<SymbolTable> symtab;
+  /// 入力の順
+  std::vector<std::unique_ptr<ObjectInput>> objects;
+  std::vector<std::unique_ptr<LibraryInput>> libraries;
+  /// アーキテクチャーの名前の byte の昇順（出力の ARCHITECTURES の並び）
+  std::vector<std::unique_ptr<Partition>> partitions;
+  /// インポートの相手。鍵は Import::id
+  std::map<std::string, std::unique_ptr<Import>> imports;
+  /// 読んだファイルの記憶（入力と --attach）
+  std::vector<std::unique_ptr<llvm::MemoryBuffer>> buffers;
+  /// --attach のデータ（引数の順）
+  std::vector<Attached> attachedFiles;
+  /// 翻訳単位の数（全部のオブジェクトの和）
+  uint64_t units = 0;
 
-  Ctx();
-  ~Ctx();
   void reset();
 };
 
 extern Ctx ctx;
 
-// Safe unsigned 64-bit arithmetic helpers (docs/nos.md §9).
-inline bool checkedAdd(uint64_t a, uint64_t b, uint64_t &out) {
-  if (a > std::numeric_limits<uint64_t>::max() - b)
-    return false;
-  out = a + b;
-  return true;
+/// 出力の種類がイメージか（オブジェクトと uefi でない）
+inline bool outputIsImageKind(OutputKind k) {
+  return k != OutputKind::Object && k != OutputKind::Uefi;
 }
-
-inline bool checkedMul(uint64_t a, uint64_t b, uint64_t &out) {
-  if (a != 0 && b > std::numeric_limits<uint64_t>::max() / a)
-    return false;
-  out = a * b;
-  return true;
-}
-
-inline bool isPowerOfTwo(uint64_t v) { return v != 0 && (v & (v - 1)) == 0; }
-
-inline bool checkedAlignTo(uint64_t val, uint64_t align, uint64_t &out) {
-  if (align <= 1) {
-    out = val;
-    return true;
-  }
-  uint64_t mask = align - 1;
-  if (val > std::numeric_limits<uint64_t>::max() - mask)
-    return false;
-  out = (val + mask) & ~mask;
-  return true;
-}
-
-inline uint64_t alignToU64(uint64_t val, uint64_t align) {
-  if (align <= 1)
-    return val;
-  return (val + (align - 1)) & ~(align - 1);
-}
-
-// Unsigned-byte lexicographical comparator for UTF-8 strings (docs/nos.md §3.5).
-inline bool utf8BytesLess(StringRef a, StringRef b) {
-  return a.compare(b) < 0;
-}
-
-// Deduplicated UTF-8 string pool returning (offset, bytes) pairs.
-class StringPool {
-public:
-  std::pair<uint64_t, uint64_t> add(StringRef s) {
-    if (s.empty())
-      return {0, 0};
-    auto it = map.find(s);
-    if (it != map.end())
-      return {it->second, static_cast<uint64_t>(s.size())};
-    uint64_t off = static_cast<uint64_t>(data.size());
-    data.append(s.data(), s.size());
-    map.try_emplace(s, off);
-    return {off, static_cast<uint64_t>(s.size())};
-  }
-
-  StringRef bytes() const { return data; }
-  uint64_t size() const { return static_cast<uint64_t>(data.size()); }
-  bool empty() const { return data.empty(); }
-
-private:
-  std::string data;
-  llvm::StringMap<uint64_t> map;
-};
-
-// Deduplicated 8-byte aligned shape pool (NOS_TABLE_SHAPES / nos_object_head::shapes).
-class ShapePool {
-public:
-  std::pair<uint64_t, uint64_t> add(StringRef s) {
-    if (s.empty())
-      return {0, 0};
-    assert((s.size() & 7) == 0 && "NOS shape length must be a multiple of 8");
-    auto it = map.find(s);
-    if (it != map.end())
-      return {it->second, static_cast<uint64_t>(s.size())};
-    assert((data.size() & 7) == 0 && "NOS shape pool must remain 8-byte aligned");
-    uint64_t off = static_cast<uint64_t>(data.size());
-    data.append(s.data(), s.size());
-    map.try_emplace(s, off);
-    return {off, static_cast<uint64_t>(s.size())};
-  }
-
-  StringRef bytes() const { return data; }
-  uint64_t size() const { return static_cast<uint64_t>(data.size()); }
-  bool empty() const { return data.empty(); }
-
-private:
-  std::string data;
-  llvm::StringMap<uint64_t> map;
-};
 
 } // namespace lld::nos
 

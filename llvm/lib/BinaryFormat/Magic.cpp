@@ -8,11 +8,11 @@
 //===----------------------------------------------------------------------===//
 
 #include "llvm/BinaryFormat/Magic.h"
+#include "common/nos_read.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/BinaryFormat/COFF.h"
 #include "llvm/BinaryFormat/MachO.h"
-#include "common/nos.h"
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/MemoryBuffer.h"
 
@@ -266,14 +266,15 @@ file_magic llvm::identify_magic(StringRef Magic) {
       return file_magic::coff_object;
     break;
 
-  case 0x89: { // .NOS（common/nos.h の struct nos_head）：magic(8)、kind(8)
-    if (Magic.size() < 16 ||
+  case 0x89: { // .NOS（common/nos.h、docs/nos.md の 3.1）：頭の magic と kind
+    if (Magic.size() < 2 * sizeof(uint64_t) ||
         support::endian::read64le(Magic.data()) != NOS_MAGIC_U64)
       break;
     uint64_t Kind = support::endian::read64le(Magic.data() + 8);
     if (Kind == NOS_KIND_OBJECT)
       return file_magic::nos_object;
-    if (Kind >= NOS_KIND_PROGRAM && Kind <= NOS_KIND_KERNEL)
+    const nos_file_rule *Rule = nos_rule_file(Kind);
+    if (Rule && (Rule->flags & NOS_FILE_RULE_IMAGE))
       return file_magic::nos_image;
     break;
   }

@@ -2344,6 +2344,17 @@ static void dumpMachOUniversalBinary(MachOUniversalBinary *UB,
   dumpMachOUniversalBinaryArchAll(UB, SymbolList, Filename, ContextPtr);
 }
 
+// .NOS のイメージは全部のアーキテクチャーのコードを持つ（docs/nos.md の 2 章）。アーキテクチャーごとに、そこから見た名前を並べる
+static void dumpNOSImage(const NOSImage *Image,
+                         std::vector<NMSymbol> &SymbolList) {
+  for (uint64_t A = 0; A < Image->getNumberOfArchitectures(); ++A) {
+    std::unique_ptr<NOSImageFile> View = Image->getArchitecture(A);
+    dumpSymbolNamesFromObject(*View, SymbolList, /*PrintSymbolObject=*/false,
+                              /*PrintObjectLabel=*/true, /*ArchiveName=*/{},
+                              Image->getArchitectureName(A));
+  }
+}
+
 static void dumpTapiUniversal(TapiUniversal *TU,
                               std::vector<NMSymbol> &SymbolList,
                               StringRef Filename) {
@@ -2409,6 +2420,8 @@ static std::vector<NMSymbol> dumpSymbolNamesFromFile(StringRef Filename) {
     dumpMachOUniversalBinary(UB, SymbolList, Filename, ContextPtr);
   else if (TapiUniversal *TU = dyn_cast<TapiUniversal>(&Bin))
     dumpTapiUniversal(TU, SymbolList, Filename);
+  else if (const NOSImage *Image = dyn_cast<NOSImage>(&Bin))
+    dumpNOSImage(Image, SymbolList);
   else if (SymbolicFile *O = dyn_cast<SymbolicFile>(&Bin))
     dumpSymbolicFile(O, SymbolList, Filename);
   return SymbolList;

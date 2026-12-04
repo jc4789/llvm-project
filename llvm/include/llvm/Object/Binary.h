@@ -54,6 +54,9 @@ protected:
 
     ID_Offload, // Offloading binary file.
 
+    // .NOS のイメージ（.NOS / .NLIB / .NDRV / .NKRN）の全体。全部のアーキテクチャーを持つ
+    ID_NOSImage,
+
     // Object and children.
     ID_StartObjects,
     ID_COFF,
@@ -75,8 +78,8 @@ protected:
     ID_Wasm,
     ID_DXContainer,
 
-    ID_NOSObject, // .NOS のオブジェクト（.NOBJ）
-    ID_NOSImage,  // .NOS のイメージ（.NOS / .NLIB / .NDRV / .NKRN）
+    ID_NOSObject,    // .NOS のオブジェクト（.NOBJ）
+    ID_NOSImageFile, // .NOS のイメージを、一つのアーキテクチャーから見た物
 
     ID_EndObjects
   };
@@ -170,7 +173,10 @@ public:
 
   bool isNOSObject() const { return TypeID == ID_NOSObject; }
   bool isNOSImage() const { return TypeID == ID_NOSImage; }
-  bool isNOS() const { return isNOSObject() || isNOSImage(); }
+  bool isNOSImageFile() const { return TypeID == ID_NOSImageFile; }
+  bool isNOS() const {
+    return isNOSObject() || isNOSImage() || isNOSImageFile();
+  }
 
   Triple::ObjectFormatType getTripleObjectFormat() const {
     if (isCOFF())

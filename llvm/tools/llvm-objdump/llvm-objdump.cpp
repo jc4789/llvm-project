@@ -389,8 +389,8 @@ static Expected<std::unique_ptr<Dumper>> createDumper(const ObjectFile &Obj) {
     return createXCOFFDumper(*O);
   if (const auto *O = dyn_cast<DXContainerObjectFile>(&Obj))
     return createDXContainerDumper(*O);
-  if (isa<NOSObjectFileBase>(&Obj))
-    return std::make_unique<Dumper>(Obj);
+  if (const auto *O = dyn_cast<NOSObjectFileBase>(&Obj))
+    return createNOSDumper(*O);
 
   return createStringError(errc::invalid_argument,
                            "unsupported object file format");
@@ -558,7 +558,7 @@ static Error getRelocationValueString(const RelocationRef &Rel,
   if (auto *XCOFF = dyn_cast<XCOFFObjectFile>(Obj))
     return getXCOFFRelocationValueString(*XCOFF, Rel, SymbolDescription,
                                          Result);
-  if (auto *NOS = dyn_cast<NOSObjectFileBase>(Obj))
+  if (auto *NOS = dyn_cast<NOSObjectFile>(Obj))
     return getNOSRelocationValueString(NOS, Rel, Result);
   llvm_unreachable("unknown object file format");
 }
@@ -1964,11 +1964,6 @@ disassembleObject(ObjectFile &Obj, const ObjectFile &DbgObj,
       continue;
     }
 
-    // .NOS のセクションとファイルのシンボルは、コードの場所の名前ではない
-    if (isa<NOSObjectFileBase>(Obj) &&
-        (cantFail(Symbol.getFlags()) & SymbolRef::SF_FormatSpecific))
-      continue;
-
     if (MachO) {
       // __mh_(execute|dylib|dylinker|bundle|preload|object)_header are special
       // symbols that support MachO header introspection. They do not bind to
@@ -1985,6 +1980,11 @@ disassembleObject(ObjectFile &Obj, const ObjectFile &DbgObj,
       if (NType & MachO::N_STAB)
         continue;
     }
+
+    // .NOS のインポートは番地を持たないので、番地に名前を付けるのに使わない
+    if (Obj.isNOS() &&
+        (cantFail(Symbol.getFlags()) & SymbolRef::SF_Undefined))
+      continue;
 
     section_iterator SecI = unwrapOrError(Symbol.getSection(), FileName);
     if (SecI != Obj.section_end())
@@ -3364,11 +3364,8 @@ void Dumper::printSymbol(const SymbolRef &Symbol,
     SymName = getXCOFFSymbolDescription(createSymbolInfo(O, Symbol), SymName);
 
   outs() << ' ' << SymName;
-  if (const auto *NOS = dyn_cast<NOSObjectFileBase>(&O)) {
-    StringRef Shape = NOS->getSymbolShape(Symbol.getRawDataRefImpl());
-    if (!Shape.empty())
-      outs() << " [shape=" << toHex(Shape, /*LowerCase=*/true) << ']';
-  }
+  if (const auto *NOS = dyn_cast<NOSObjectFileBase>(&O))
+    printNOSSymbolDetails(outs(), *NOS, Symbol);
   outs() << '\n';
 }
 
@@ -3475,7 +3472,7 @@ void Dumper::printPrivateHeaders() {
 }
 
 static void printFileHeaders(const ObjectFile *O) {
-  if (!O->isELF() && !O->isCOFF() && !O->isXCOFF())
+  if (!O->isELF() && !O->isCOFF() && !O->isXCOFF() && !O->isNOS())
     reportError(O->getFileName(), "Invalid/Unsupported object file format");
 
   Triple::ArchType AT = O->getArch();
@@ -3711,7 +3708,11 @@ static void dumpInput(StringRef file) {
     dumpObject(O);
   else if (MachOUniversalBinary *UB = dyn_cast<MachOUniversalBinary>(&Binary))
     parseInputMachO(UB);
-  else if (OffloadBinary *OB = dyn_cast<OffloadBinary>(&Binary))
+  else if (const NOSImage *Image = dyn_cast<NOSImage>(&Binary)) {
+    // イメージは全部のアーキテクチャーのコードを持つ（docs/nos.md の 2 章）。アーキテクチャーごとに、そこから見た物を表示する
+    for (uint64_t A = 0; A < Image->getNumberOfArchitectures(); ++A)
+      dumpObject(Image->getArchitecture(A).get());
+  } else if (OffloadBinary *OB = dyn_cast<OffloadBinary>(&Binary))
     dumpOffloadSections(*OB);
   else
     reportError(errorCodeToError(object_error::invalid_file_type), file);

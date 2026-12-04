@@ -12,9 +12,8 @@
 
 namespace lld::nos {
 
-// Emit a PE32+ UEFI application (--kind=uefi, EFI_APPLICATION subsystem 10,
-// docs/nos.md §8).
-void writeUefiImage();
+/// 届く塊を決めた後に、UEFI のアプリケーション（--kind=uefi、docs/nos.md の 8 章）を PE32+ で書く。
+void writeUefi();
 
 } // namespace lld::nos
 

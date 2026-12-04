@@ -1,4 +1,4 @@
-//===- NOS.h - Nocturne .NOS/.NOBJ object and image reader ------*- C++ -*-===//
+//===- NOS.h - Nocturne .NOS files ------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,203 +7,386 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// 64-bit .NOS image (.NOS / .NLIB / .NDRV / .NKRN) and .NOBJ object reader
-// implementing docs/nos.md and llvm/BinaryFormat/nos.h.
+// .NOS の形式（Nocturne の docs/nos.md）を読む。形式の定義と規則の検査は、Nocturne の木の common/nos.h と
+// common/nos_read.h（9 章の一つの読み手）が持ち、ここはその上の C++ の包みと ObjectFile の型を持つ。リンカー、
+// llvm-objdump、llvm-nm、JIT がこれを使う。
 //
 //===----------------------------------------------------------------------===//
 
 #ifndef LLVM_OBJECT_NOS_H
 #define LLVM_OBJECT_NOS_H
 
+#include "common/nos.h"
+#include "common/nos_read.h"
+
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/StringRef.h"
-#include "common/nos.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Support/Compiler.h"
-#include "llvm/Support/Endian.h"
 #include "llvm/Support/Error.h"
-#include "llvm/TargetParser/SubtargetFeature.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/TargetParser/Triple.h"
 #include <cstdint>
-#include <cstring>
+#include <iterator>
 #include <memory>
-#include <optional>
-#include <type_traits>
+#include <string>
 #include <vector>
 
 namespace llvm {
 namespace object {
 
-/// Overflow-safe range check: [Offset, Offset + Bytes) lies within [0, Limit).
-inline bool checkNOSRange(uint64_t Limit, uint64_t Offset, uint64_t Bytes) {
-  return Offset <= Limit && Bytes <= Limit - Offset;
-}
+/// 表の項の並び。項は知っている大きさより長くてよい（docs/nos.md の 3.1）ので、項の大きさ（stride）で進む。
+template <typename T> class NOSSpan {
+public:
+  class iterator {
+  public:
+    using iterator_category = std::random_access_iterator_tag;
+    using value_type = T;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const T *;
+    using reference = const T &;
 
-/// Overflow-safe array range check for a strided table of Count entries.
-inline bool checkNOSArrayRange(uint64_t Limit, uint64_t Offset, uint64_t Count,
-                               uint64_t EntryBytes, uint64_t MinEntryBytes) {
-  if (EntryBytes != 0 && EntryBytes < MinEntryBytes)
-    return false;
-  if (Count == 0)
-    return Offset <= Limit;
-  if (EntryBytes < MinEntryBytes)
-    return false;
-  if (Count > UINT64_MAX / EntryBytes)
-    return false;
-  return checkNOSRange(Limit, Offset, Count * EntryBytes);
-}
+    iterator() = default;
+    iterator(const uint8_t *At, uint64_t Stride) : At(At), Stride(Stride) {}
+    reference operator*() const { return *reinterpret_cast<const T *>(At); }
+    pointer operator->() const { return reinterpret_cast<const T *>(At); }
+    reference operator[](difference_type N) const { return *(*this + N); }
+    iterator &operator++() {
+      At += Stride;
+      return *this;
+    }
+    iterator operator++(int) {
+      iterator Old = *this;
+      At += Stride;
+      return Old;
+    }
+    iterator &operator--() {
+      At -= Stride;
+      return *this;
+    }
+    iterator &operator+=(difference_type N) {
+      At += N * static_cast<difference_type>(Stride);
+      return *this;
+    }
+    iterator operator+(difference_type N) const {
+      iterator R = *this;
+      return R += N;
+    }
+    iterator operator-(difference_type N) const { return *this + -N; }
+    difference_type operator-(const iterator &O) const {
+      return (At - O.At) / static_cast<difference_type>(Stride);
+    }
+    bool operator==(const iterator &O) const { return At == O.At; }
+    bool operator!=(const iterator &O) const { return At != O.At; }
+    bool operator<(const iterator &O) const { return At < O.At; }
 
-/// Read an all-uint64_t little-endian structure from unaligned memory safely.
-template <typename T> inline T readNOSStruct(const uint8_t *Ptr) {
-  static_assert(std::is_trivially_copyable_v<T>, "NOS struct must be trivial");
-  static_assert(sizeof(T) % sizeof(uint64_t) == 0,
-                "NOS struct must consist of 64-bit fields");
-  constexpr size_t NumWords = sizeof(T) / sizeof(uint64_t);
-  uint64_t Words[NumWords];
-  for (size_t I = 0; I < NumWords; ++I)
-    Words[I] = support::endian::read64le(Ptr + I * sizeof(uint64_t));
-  T Out;
-  std::memcpy(&Out, Words, sizeof(T));
-  return Out;
-}
+  private:
+    const uint8_t *At = nullptr;
+    uint64_t Stride = sizeof(T);
+  };
 
-inline DataRefImpl makeNOSDataRef(uint64_t Index) {
+  NOSSpan() = default;
+  explicit NOSSpan(nos_span S) : S(S) {}
+
+  uint64_t size() const { return S.count; }
+  bool empty() const { return S.count == 0; }
+  /// 1 項の大きさ（知っている大きさ以上）。
+  uint64_t stride() const { return S.stride; }
+  const T &operator[](uint64_t I) const {
+    return *reinterpret_cast<const T *>(S.at + I * S.stride);
+  }
+  /// 項 E の添字。E はこの並びの項である。
+  uint64_t indexOf(const T &E) const {
+    return (reinterpret_cast<const uint8_t *>(&E) - S.at) / S.stride;
+  }
+  iterator begin() const { return iterator(S.at, S.stride); }
+  iterator end() const { return iterator(S.at + S.count * S.stride, S.stride); }
+  /// 項の bytes の全体（知っている欄より後ろを含む）。
+  ArrayRef<uint8_t> bytes() const { return {S.at, S.count * S.stride}; }
+  nos_span raw() const { return S; }
+
+private:
+  nos_span S = {nullptr, 0, sizeof(T)};
+};
+
+/// 名前と呼び出しの形の印の組（docs/nos.md の 3.5）。形は SHAPES の語の bytes で、形の無い印は空。
+struct NOSKey {
+  StringRef Name;
+  StringRef Shape;
+
+  nos_key raw() const {
+    return {Name.bytes_begin(), Name.size(), Shape.bytes_begin(), Shape.size()};
+  }
+  /// docs/nos.md の「byte の昇順」。
+  int compare(const NOSKey &O) const {
+    nos_key A = raw(), B = O.raw();
+    return nos_compare_keys(&A, &B);
+  }
+  bool operator<(const NOSKey &O) const { return compare(O) < 0; }
+  bool operator==(const NOSKey &O) const {
+    return Name == O.Name && Shape == O.Shape;
+  }
+  bool operator!=(const NOSKey &O) const { return !(*this == O); }
+};
+
+/// nos_read で確かめたファイル。確かめた後の並びと引く関数は、全部ファイルの中を指す。
+class LLVM_ABI NOSFile {
+public:
+  /// Buffer の全体を docs/nos.md の 9 章の規則で確かめる。Buffer の先頭が 8 byte に揃っていなければ、揃った写しを持つ。
+  /// 断った時の文は、どの表のどの項かを書く。Buffer は、この NOSFile と写しが生きる間、生きている。
+  static Expected<NOSFile> read(MemoryBufferRef Buffer);
+
+  /// カーネルが確かめてマップしたイメージを、確かめ直さずに引く（nos_view）。マップしない表は無い物として返る。
+  static NOSFile view(const void *Image);
+
+  const nos_file &raw() const { return F; }
+  const nos_head &head() const { return *F.head; }
+  uint64_t kind() const { return F.head->kind; }
+  bool isObject() const { return kind() == NOS_KIND_OBJECT; }
+  bool isImage() const;
+  /// ファイルの全体（nos_view では空）。
+  ArrayRef<uint8_t> data() const { return {F.base, F.bytes}; }
+  const uint8_t *base() const { return F.base; }
+
+  /// 頭の name。オブジェクトは空。
+  StringRef name() const { return text(F.head->name, F.head->name_bytes); }
+  /// STRINGS の中の文字列。
+  StringRef text(uint64_t Offset, uint64_t Bytes) const {
+    return {reinterpret_cast<const char *>(F.strings.at + Offset), Bytes};
+  }
+  /// SHAPES の中の形の印の bytes。
+  StringRef shapeBytes(uint64_t Offset, uint64_t Bytes) const {
+    return {reinterpret_cast<const char *>(F.shapes.at + Offset), Bytes};
+  }
+  ArrayRef<uint64_t> shapeWords(uint64_t Offset, uint64_t Bytes) const {
+    return {nos_shape(&F, Offset), Bytes / 8};
+  }
+  /// EXPORTS、FORWARDS、IMPORTS、SYMBOLS の項の (name, shape)。
+  NOSKey key(const void *Entry) const {
+    const uint64_t *W = static_cast<const uint64_t *>(Entry);
+    return {text(W[0], W[1]), shapeBytes(W[2], W[3])};
+  }
+  /// NAMES の [First, First + Count) の名前。
+  std::vector<StringRef> names(uint64_t First, uint64_t Count) const;
+
+  /// Architecture（ARCHITECTURES の添字。NOS_NO_INDEX は共通の表だけ）から見える種類 Kind の表の一覧の項。無ければ
+  /// nullptr。
+  const nos_table *tableEntry(uint64_t Kind,
+                              uint64_t Architecture = NOS_NO_INDEX) const {
+    return nos_table_get(&F, Kind, Architecture);
+  }
+  /// Architecture から見える種類 Kind の表の項の並び。無ければ空。
+  template <typename T>
+  NOSSpan<T> table(uint64_t Kind, uint64_t Architecture = NOS_NO_INDEX) const {
+    return NOSSpan<T>(nos_span_get(&F, Kind, Architecture));
+  }
+  /// 項に分けない表（STRINGS、SHAPES、ADDRESS_MAP）の中身。
+  ArrayRef<uint8_t> tableBytes(uint64_t Kind,
+                               uint64_t Architecture = NOS_NO_INDEX) const;
+  NOSSpan<nos_table> tables() const { return NOSSpan<nos_table>(F.tables); }
+
+  NOSSpan<nos_architecture> architectures() const {
+    return NOSSpan<nos_architecture>(F.architectures);
+  }
+  StringRef architectureName(uint64_t Index) const {
+    const nos_architecture &A = architectures()[Index];
+    return text(A.name, A.name_bytes);
+  }
+  /// 名前でアーキテクチャーを引く。無ければ NOS_NO_INDEX。
+  uint64_t findArchitecture(StringRef Name) const {
+    return nos_architecture_find(&F, Name.bytes_begin(), Name.size());
+  }
+  NOSSpan<nos_region> regions() const { return NOSSpan<nos_region>(F.regions); }
+  /// ファイルの中の [Offset, Offset + Bytes)。中身を持つ領域と、マップしない表の中身に使う。
+  ArrayRef<uint8_t> bytes(uint64_t Offset, uint64_t Bytes) const {
+    return {F.base + Offset, Bytes};
+  }
+
+  /// インポート Want を、このライブラリーの EXPORTS と FORWARDS に結ぶ相手（docs/nos.md の 3.4。nos_export_match）。
+  nos_match matchExport(const NOSKey &Want) const {
+    nos_key K = Want.raw();
+    return nos_export_match(&F, &K);
+  }
+
+  /// オブジェクトの塊の中身。
+  ArrayRef<uint8_t> chunkData(const nos_chunk &C) const {
+    return {F.base + C.data_offset, C.bytes};
+  }
+  /// オブジェクトの塊の書き換えの項。
+  NOSSpan<nos_relocation> chunkRelocations(const nos_chunk &C) const;
+
+private:
+  NOSFile() = default;
+
+  std::shared_ptr<MemoryBuffer> Copy;
+  nos_file F = {};
+};
+
+/// nos_read が断った物の場所と理由の文。
+LLVM_ABI std::string describeNOSFault(const nos_fault &Fault);
+
+/// 種類の番号の名前（nos.h の enum の名前から接頭辞を除いた物）。知らない番号は番号の文字列。
+LLVM_ABI std::string getNOSKindName(uint64_t Kind);
+LLVM_ABI std::string getNOSTableKindName(uint64_t Kind);
+LLVM_ABI std::string getNOSRegionKindName(uint64_t Kind);
+LLVM_ABI std::string getNOSChunkKindName(uint64_t Kind);
+LLVM_ABI std::string getNOSRelocationKindName(uint64_t Kind);
+
+/// .NOS のアーキテクチャーの名前（docs/nos.md の 3.11）と LLVM のアーキテクチャーの対応。知らない名前は
+/// Triple::UnknownArch、知らないアーキテクチャーは空。
+LLVM_ABI Triple::ArchType getNOSArchitectureType(StringRef Name);
+LLVM_ABI StringRef getNOSArchitectureName(Triple::ArchType Arch);
+/// 巻き戻しの記録の保たれるレジスターの語（UNWIND_DESCS の saved）の、並びの順のレジスターの名前。並びはアーキテクチャーの
+/// ABI が決める（docs/nos.md の 3.8）。知らないアーキテクチャーは空。
+LLVM_ABI ArrayRef<StringLiteral> getNOSUnwindSavedNames(StringRef Name);
+
+/// ObjectFile の DataRefImpl に、64 bit の添字を入れる。
+inline DataRefImpl toNOSRef(uint64_t Index) {
   DataRefImpl Ref;
-  Ref.d.a = static_cast<uint32_t>(Index & 0xFFFFFFFFULL);
+  Ref.d.a = static_cast<uint32_t>(Index);
   Ref.d.b = static_cast<uint32_t>(Index >> 32);
   return Ref;
 }
-
-inline uint64_t getNOSDataRefIndex(DataRefImpl Ref) {
-  return (static_cast<uint64_t>(Ref.d.b) << 32) |
-         static_cast<uint64_t>(Ref.d.a);
+inline uint64_t fromNOSRef(DataRefImpl Ref) {
+  return static_cast<uint64_t>(Ref.d.b) << 32 | Ref.d.a;
 }
 
-/// Common ObjectFile base for 64-bit .NOBJ objects and .NOS images.
+/// .NOBJ（NOSObjectFile）と、イメージの一つのアーキテクチャーから見た物（NOSImageFile）に共通の ObjectFile。
 class LLVM_ABI NOSObjectFileBase : public ObjectFile {
+public:
+  const NOSFile &getNOSFile() const { return File; }
+  /// ARCHITECTURES の添字。オブジェクトは 0。
+  uint64_t getArchitectureIndex() const { return Architecture; }
+  StringRef getArchitectureName() const {
+    return File.architectureName(Architecture);
+  }
+  const nos_architecture &getNOSArchitecture() const {
+    return File.architectures()[Architecture];
+  }
+  /// そのアーキテクチャーの下限の上に、コードが要る機能の名前（docs/nos.md の 3.11）。
+  std::vector<StringRef> getRequiredFeatures() const;
+
+  /// 名前の呼び出しの形の印の bytes。形の無い印は空。
+  virtual StringRef getSymbolShape(DataRefImpl Symb) const = 0;
+  /// 名前の大きさ。分からなければ 0。
+  virtual uint64_t getSymbolSize(DataRefImpl Symb) const = 0;
+  /// セクションの中身が、読み込みの後に書ける記憶か、実行できる記憶にあるか（docs/nos.md の 3.2）。
+  virtual bool isSectionWritable(DataRefImpl Sec) const = 0;
+  virtual bool isSectionExecutable(DataRefImpl Sec) const = 0;
+
+  bool is64Bit() const override { return true; }
+  uint8_t getBytesInAddress() const override { return 8; }
+  StringRef getFileFormatName() const override { return FormatName; }
+  Triple::ArchType getArch() const override;
+  Triple::OSType getOS() const override { return Triple::Nocturne; }
+  Expected<SubtargetFeatures> getFeatures() const override;
+  Expected<uint64_t> getStartAddress() const override;
+
+  static bool classof(const Binary *V) {
+    return V->isNOSObject() || V->isNOSImageFile();
+  }
+
 protected:
-  NOSObjectFileBase(unsigned int Type, MemoryBufferRef Source)
-      : ObjectFile(Type, Source) {}
+  NOSObjectFileBase(unsigned int Type, MemoryBufferRef Source, NOSFile File,
+                    uint64_t Architecture);
 
   uint64_t getCommonSymbolSizeImpl(DataRefImpl Symb) const override {
     return 0;
   }
   bool isSectionCompressed(DataRefImpl Sec) const override { return false; }
-  bool isDebugSection(DataRefImpl Sec) const override { return false; }
 
-public:
-  bool is64Bit() const override { return true; }
-  uint8_t getBytesInAddress() const override { return 8; }
-  StringRef getFileFormatName() const override;
-  Triple::ArchType getArch() const override;
-  Triple::OSType getOS() const override { return Triple::Nocturne; }
-  Expected<SubtargetFeatures> getFeatures() const override;
-  std::optional<StringRef> tryGetCPUName() const override {
-    return StringRef("x86-64-v4");
-  }
+  NOSFile File;
+  uint64_t Architecture;
 
-  virtual uint64_t getNOSKind() const = 0;
-  virtual uint64_t getNOSMachine() const = 0;
-  virtual ArrayRef<uint64_t> getNOSFeatures() const = 0;
-  virtual uint64_t getSymbolSize(DataRefImpl Symb) const = 0;
-  virtual StringRef getSymbolShape(DataRefImpl Symb) const = 0;
-  virtual int64_t getRelocationAddend(DataRefImpl Rel) const = 0;
-  virtual bool isSectionWritable(DataRefImpl Sec) const = 0;
-  virtual bool isSectionExecutable(DataRefImpl Sec) const = 0;
-  virtual Expected<std::vector<nos_obj_unwind>> getUnwindTable() const = 0;
-
-  static bool classof(const Binary *V) {
-    return V->isNOSObject() || V->isNOSImage();
-  }
+private:
+  std::string FormatName;
 };
 
-/// Reader for relocatable .NOBJ object files (NOS_KIND_OBJECT).
+/// .NOBJ（docs/nos.md の 5 章）。セクションは塊で、番地は全部 0（リンクの前）、名前の番地は塊の中の位置である。
 class LLVM_ABI NOSObjectFile : public NOSObjectFileBase {
 public:
-  NOSObjectFile(MemoryBufferRef Source, Error &Err);
+  static Expected<std::unique_ptr<NOSObjectFile>>
+  create(MemoryBufferRef Source);
 
-  static Expected<std::unique_ptr<NOSObjectFile>> create(MemoryBufferRef Source);
-
-  const nos_object_head &getHeader() const { return Head; }
-  uint64_t getNOSKind() const override { return Head.kind; }
-  uint64_t getNOSMachine() const override { return Head.machine; }
-  ArrayRef<uint64_t> getNOSFeatures() const override { return Features; }
-
-  StringRef getStringTable() const { return Strings; }
-  StringRef getShapeTable() const { return Shapes; }
-  uint64_t getUnitCount() const { return Head.unit_count; }
-
-  uint64_t getNumberOfNOSChunks() const { return Chunks.size(); }
-  const nos_chunk &getNOSChunk(uint64_t Index) const { return Chunks[Index]; }
-  ArrayRef<nos_chunk> getNOSChunks() const { return Chunks; }
-  StringRef getNOSChunkName(uint64_t Index) const;
-  ArrayRef<uint8_t> getNOSChunkData(uint64_t Index) const;
-
-  uint64_t getNumberOfNOSSymbols() const { return Symbols.size(); }
-  const nos_symbol &getNOSSymbol(uint64_t Index) const {
-    return Symbols[Index];
+  NOSSpan<nos_chunk> getChunks() const {
+    return File.table<nos_chunk>(NOS_TABLE_CHUNKS);
   }
-  ArrayRef<nos_symbol> getNOSSymbols() const { return Symbols; }
-  StringRef getNOSSymbolName(uint64_t Index) const;
-  StringRef getNOSSymbolShape(uint64_t Index) const;
-  StringRef getSymbolShape(uint64_t Index) const {
-    return getNOSSymbolShape(Index);
+  NOSSpan<nos_symbol> getNOSSymbols() const {
+    return File.table<nos_symbol>(NOS_TABLE_SYMBOLS);
+  }
+  NOSSpan<nos_relocation> getNOSRelocations() const {
+    return File.table<nos_relocation>(NOS_TABLE_RELOCATIONS);
+  }
+  NOSSpan<nos_obj_import> getObjectImports() const {
+    return File.table<nos_obj_import>(NOS_TABLE_OBJECT_IMPORTS);
+  }
+  NOSSpan<nos_obj_path> getObjectPaths() const {
+    return File.table<nos_obj_path>(NOS_TABLE_OBJECT_PATHS);
   }
 
-  uint64_t getNumberOfNOSRelocations() const { return Relocations.size(); }
-  const nos_relocation &getNOSRelocation(uint64_t Index) const {
-    return Relocations[Index];
+  const nos_chunk &getChunk(DataRefImpl Sec) const {
+    return getChunks()[fromNOSRef(Sec)];
   }
-  ArrayRef<nos_relocation> getNOSRelocations() const { return Relocations; }
-  ArrayRef<nos_relocation> getNOSChunkRelocations(uint64_t ChunkIndex) const;
-
-  uint64_t getNumberOfNOSImports() const { return Imports.size(); }
-  const nos_obj_import &getNOSImport(uint64_t Index) const {
-    return Imports[Index];
+  const nos_symbol &getNOSSymbol(DataRefImpl Symb) const {
+    return getNOSSymbols()[fromNOSRef(Symb)];
   }
-  ArrayRef<nos_obj_import> getNOSImports() const { return Imports; }
-  StringRef getNOSImportLibrary(uint64_t Index) const;
+  const nos_relocation &getNOSRelocation(DataRefImpl Rel) const {
+    return getNOSRelocations()[fromNOSRef(Rel)];
+  }
+  int64_t getRelocationAddend(DataRefImpl Rel) const {
+    return static_cast<int64_t>(getNOSRelocation(Rel).addend);
+  }
+  /// 名前のインポートの相手のライブラリーの名前。インポートでなければ空。
+  StringRef getImportLibrary(const nos_symbol &Symbol) const;
 
-  uint64_t getSymbolSize(DataRefImpl Symb) const override;
   StringRef getSymbolShape(DataRefImpl Symb) const override;
-  int64_t getRelocationAddend(DataRefImpl Rel) const override;
+  uint64_t getSymbolSize(DataRefImpl Symb) const override {
+    return getNOSSymbol(Symb).size;
+  }
   bool isSectionWritable(DataRefImpl Sec) const override;
   bool isSectionExecutable(DataRefImpl Sec) const override;
-  Expected<std::vector<nos_obj_unwind>> getUnwindTable() const override;
 
-  // SymbolicFile / ObjectFile overrides
   void moveSymbolNext(DataRefImpl &Symb) const override;
+  Expected<uint32_t> getSymbolFlags(DataRefImpl Symb) const override;
+  basic_symbol_iterator symbol_begin() const override;
+  basic_symbol_iterator symbol_end() const override;
   Expected<StringRef> getSymbolName(DataRefImpl Symb) const override;
   Expected<uint64_t> getSymbolAddress(DataRefImpl Symb) const override;
   uint64_t getSymbolValueImpl(DataRefImpl Symb) const override;
-  Expected<uint32_t> getSymbolFlags(DataRefImpl Symb) const override;
   Expected<SymbolRef::Type> getSymbolType(DataRefImpl Symb) const override;
   Expected<section_iterator> getSymbolSection(DataRefImpl Symb) const override;
-  basic_symbol_iterator symbol_begin() const override;
-  basic_symbol_iterator symbol_end() const override;
 
   void moveSectionNext(DataRefImpl &Sec) const override;
   Expected<StringRef> getSectionName(DataRefImpl Sec) const override;
-  uint64_t getSectionAddress(DataRefImpl Sec) const override;
-  uint64_t getSectionIndex(DataRefImpl Sec) const override;
-  uint64_t getSectionSize(DataRefImpl Sec) const override;
+  uint64_t getSectionAddress(DataRefImpl Sec) const override { return 0; }
+  uint64_t getSectionIndex(DataRefImpl Sec) const override {
+    return fromNOSRef(Sec);
+  }
+  uint64_t getSectionSize(DataRefImpl Sec) const override {
+    return getChunk(Sec).bytes;
+  }
   Expected<ArrayRef<uint8_t>>
   getSectionContents(DataRefImpl Sec) const override;
-  uint64_t getSectionAlignment(DataRefImpl Sec) const override;
+  uint64_t getSectionAlignment(DataRefImpl Sec) const override {
+    return getChunk(Sec).align;
+  }
   bool isSectionText(DataRefImpl Sec) const override;
   bool isSectionData(DataRefImpl Sec) const override;
   bool isSectionBSS(DataRefImpl Sec) const override;
   bool isSectionVirtual(DataRefImpl Sec) const override;
-  bool isBerkeleyText(DataRefImpl Sec) const override;
-  bool isBerkeleyData(DataRefImpl Sec) const override;
   relocation_iterator section_rel_begin(DataRefImpl Sec) const override;
   relocation_iterator section_rel_end(DataRefImpl Sec) const override;
   section_iterator section_begin() const override;
   section_iterator section_end() const override;
 
   void moveRelocationNext(DataRefImpl &Rel) const override;
-  uint64_t getRelocationOffset(DataRefImpl Rel) const override;
+  uint64_t getRelocationOffset(DataRefImpl Rel) const override {
+    return getNOSRelocation(Rel).offset;
+  }
   symbol_iterator getRelocationSymbol(DataRefImpl Rel) const override;
-  uint64_t getRelocationType(DataRefImpl Rel) const override;
+  uint64_t getRelocationType(DataRefImpl Rel) const override {
+    return getNOSRelocation(Rel).kind;
+  }
   void getRelocationTypeName(DataRefImpl Rel,
                              SmallVectorImpl<char> &Result) const override;
 
@@ -212,102 +395,91 @@ public:
   static bool classof(const Binary *V) { return V->isNOSObject(); }
 
 private:
-  nos_object_head Head = {};
-  std::vector<uint64_t> Features;
-  StringRef Strings;
-  StringRef Shapes;
-  std::vector<nos_chunk> Chunks;
-  std::vector<nos_symbol> Symbols;
-  std::vector<nos_relocation> Relocations;
-  std::vector<nos_obj_import> Imports;
+  NOSObjectFile(MemoryBufferRef Source, NOSFile File);
+
+  /// 塊ごとのセクションの名前：塊の種類の名前に、表の塊は表の種類の名前を、ATTACHED は添付の名前を足した物。
+  std::vector<std::string> ChunkNames;
 };
 
-/// Reader for linked .NOS images (.NOS / .NLIB / .NDRV / .NKRN).
+/// イメージの一つのアーキテクチャーから見える名前。イメージは名前の表を持たないので、名前はエクスポート、その関数の任意の
+/// 道（docs/nos.md の 3.12）、インポートの物である。
+struct NOSImageSymbol {
+  enum KindType : uint8_t {
+    Export, ///< EXPORTS の Entry 番目
+    Path,   ///< EXPORTS の Entry 番目の関数の、CHOICES の Choice 番目の道（下限の道でない物）
+    Import, ///< IMPORTS の Entry 番目
+  };
+  KindType Kind;
+  uint64_t Entry;
+  uint64_t Choice;  ///< Path だけ。ほかは NOS_NO_INDEX
+  uint64_t Address; ///< イメージの中の位置。Import は 0
+  uint64_t Section; ///< 見える領域の並びの位置。Import は NOS_NO_INDEX
+};
+
+/// イメージ（.NOS、.NLIB、.NDRV、.NKRN）を、一つのアーキテクチャーから見た物（docs/nos.md の 2 章、3.1、7 章）。セクションは、
+/// 共通の領域とそのアーキテクチャーの領域で、番地はイメージの中の位置である。表は、共通の表とそのアーキテクチャーの表が見える。
 class LLVM_ABI NOSImageFile : public NOSObjectFileBase {
 public:
-  struct AddressMapEntry {
-    nos_address_map Header;
-    ArrayRef<uint8_t> Bits;
-  };
-
-  NOSImageFile(MemoryBufferRef Source, Error &Err);
-
-  static Expected<std::unique_ptr<NOSImageFile>> create(MemoryBufferRef Source);
-
-  const nos_image_head &getHeader() const { return Head; }
-  uint64_t getNOSKind() const override { return Head.kind; }
-  uint64_t getNOSMachine() const override { return Head.machine; }
-  ArrayRef<uint64_t> getNOSFeatures() const override { return Features; }
-
-  StringRef getImageName() const { return ImageName; }
-  StringRef getStringTable() const { return Strings; }
-  StringRef getShapeTable() const { return Shapes; }
-
-  ArrayRef<nos_region> getRegions() const { return Regions; }
-  ArrayRef<nos_table> getTables() const { return Tables; }
-  const nos_table *findTable(uint64_t Kind) const;
-
-  ArrayRef<AddressMapEntry> getAddressMaps() const { return AddressMaps; }
-  ArrayRef<uint64_t> getAddressList() const { return AddressList; }
-  ArrayRef<nos_library> getLibraries() const { return Libraries; }
-  ArrayRef<nos_import> getImports() const { return Imports; }
-  ArrayRef<nos_export> getExports() const { return Exports; }
-  ArrayRef<nos_export_index> getExportIndex() const { return ExportIndex; }
-  ArrayRef<nos_forward> getForwards() const { return Forwards; }
-  const std::optional<nos_thread> &getThreadInfo() const { return ThreadInfo; }
-  ArrayRef<uint64_t> getConstructors() const { return Constructors; }
-  ArrayRef<nos_unwind> getUnwindEntries() const { return UnwindEntries; }
-  ArrayRef<nos_unwind_frame> getUnwindDescs() const { return UnwindDescs; }
-  ArrayRef<nos_attached> getAttached() const { return Attached; }
-  const std::optional<nos_debug_id> &getDebugID() const { return DebugID; }
-  const std::optional<nos_provenance> &getProvenance() const {
-    return Provenance;
+  /// 見える領域の、REGIONS の添字の並び（位置の昇順）。
+  ArrayRef<uint64_t> getSectionRegions() const { return Regions; }
+  const nos_region &getRegion(DataRefImpl Sec) const {
+    return File.regions()[Regions[fromNOSRef(Sec)]];
   }
-  const std::optional<nos_driver> &getDriverInfo() const { return DriverInfo; }
-  ArrayRef<nos_kernel> getKernelEntries() const { return KernelEntries; }
+  ArrayRef<NOSImageSymbol> getImageSymbols() const { return Symbols; }
+  const NOSImageSymbol &getImageSymbol(DataRefImpl Symb) const {
+    return Symbols[fromNOSRef(Symb)];
+  }
+  /// このアーキテクチャーから見える種類 Kind の表。
+  template <typename T> NOSSpan<T> table(uint64_t Kind) const {
+    return File.table<T>(Kind, Architecture);
+  }
+  /// エクスポートの番地。旗 WORD の項は、その語の道の下限の道の入口（docs/nos.md の 3.12）。
+  uint64_t getExportAddress(uint64_t Export) const;
+  /// 語 Word の PATHS の項。無ければ nullptr。
+  const nos_path *findPath(uint64_t Word) const;
+  /// 位置 Position を含む見える領域の、見える領域の並びの位置。無ければ NOS_NO_INDEX。
+  uint64_t findSection(uint64_t Position) const;
 
-  StringRef getNOSString(uint64_t Offset, uint64_t Bytes) const;
-  StringRef getNOSShape(uint64_t Offset, uint64_t Bytes) const;
-  StringRef getImportShape(uint64_t Index) const;
-  StringRef getExportShape(uint64_t Index) const;
-  StringRef getForwardShape(uint64_t Index) const;
-  Expected<ArrayRef<uint8_t>> getImageBytes(uint64_t Offset,
-                                            uint64_t Bytes) const;
-  Expected<ArrayRef<uint8_t>> getAttachedData(uint64_t Index) const;
-
-  uint64_t getSymbolSize(DataRefImpl Symb) const override;
   StringRef getSymbolShape(DataRefImpl Symb) const override;
-  int64_t getRelocationAddend(DataRefImpl Rel) const override;
+  uint64_t getSymbolSize(DataRefImpl Symb) const override { return 0; }
   bool isSectionWritable(DataRefImpl Sec) const override;
   bool isSectionExecutable(DataRefImpl Sec) const override;
-  Expected<std::vector<nos_obj_unwind>> getUnwindTable() const override;
-  Expected<uint64_t> getStartAddress() const override;
 
-  // SymbolicFile / ObjectFile overrides
   void moveSymbolNext(DataRefImpl &Symb) const override;
-  Expected<StringRef> getSymbolName(DataRefImpl Symb) const override;
-  Expected<uint64_t> getSymbolAddress(DataRefImpl Symb) const override;
-  uint64_t getSymbolValueImpl(DataRefImpl Symb) const override;
   Expected<uint32_t> getSymbolFlags(DataRefImpl Symb) const override;
-  Expected<SymbolRef::Type> getSymbolType(DataRefImpl Symb) const override;
-  Expected<section_iterator> getSymbolSection(DataRefImpl Symb) const override;
   basic_symbol_iterator symbol_begin() const override;
   basic_symbol_iterator symbol_end() const override;
+  Expected<StringRef> getSymbolName(DataRefImpl Symb) const override;
+  Expected<uint64_t> getSymbolAddress(DataRefImpl Symb) const override {
+    return getImageSymbol(Symb).Address;
+  }
+  uint64_t getSymbolValueImpl(DataRefImpl Symb) const override {
+    return getImageSymbol(Symb).Address;
+  }
+  Expected<SymbolRef::Type> getSymbolType(DataRefImpl Symb) const override;
+  Expected<section_iterator> getSymbolSection(DataRefImpl Symb) const override;
 
   void moveSectionNext(DataRefImpl &Sec) const override;
   Expected<StringRef> getSectionName(DataRefImpl Sec) const override;
-  uint64_t getSectionAddress(DataRefImpl Sec) const override;
-  uint64_t getSectionIndex(DataRefImpl Sec) const override;
-  uint64_t getSectionSize(DataRefImpl Sec) const override;
+  uint64_t getSectionAddress(DataRefImpl Sec) const override {
+    return getRegion(Sec).offset;
+  }
+  uint64_t getSectionIndex(DataRefImpl Sec) const override {
+    return Regions[fromNOSRef(Sec)];
+  }
+  uint64_t getSectionSize(DataRefImpl Sec) const override {
+    return getRegion(Sec).bytes;
+  }
   Expected<ArrayRef<uint8_t>>
   getSectionContents(DataRefImpl Sec) const override;
-  uint64_t getSectionAlignment(DataRefImpl Sec) const override;
+  uint64_t getSectionAlignment(DataRefImpl Sec) const override {
+    return getRegion(Sec).align;
+  }
   bool isSectionText(DataRefImpl Sec) const override;
   bool isSectionData(DataRefImpl Sec) const override;
   bool isSectionBSS(DataRefImpl Sec) const override;
   bool isSectionVirtual(DataRefImpl Sec) const override;
-  bool isBerkeleyText(DataRefImpl Sec) const override;
-  bool isBerkeleyData(DataRefImpl Sec) const override;
+  /// イメージは書き換えの項を持たない（番地の補正とインポートの語は、読み込みの時にカーネルが書く：docs/nos.md の 3.3、3.4）。
   relocation_iterator section_rel_begin(DataRefImpl Sec) const override;
   relocation_iterator section_rel_end(DataRefImpl Sec) const override;
   section_iterator section_begin() const override;
@@ -322,55 +494,41 @@ public:
 
   bool isRelocatableObject() const override { return false; }
 
+  static bool classof(const Binary *V) { return V->isNOSImageFile(); }
+
+private:
+  friend class NOSImage;
+  NOSImageFile(MemoryBufferRef Source, NOSFile File, uint64_t Architecture);
+
+  std::vector<uint64_t> Regions;
+  std::vector<NOSImageSymbol> Symbols;
+};
+
+/// イメージの全体。一つのファイルが全部のアーキテクチャーのコードを持ち（docs/nos.md の 2 章）、アーキテクチャーごとに
+/// NOSImageFile として見る。
+class LLVM_ABI NOSImage : public Binary {
+public:
+  static Expected<std::unique_ptr<NOSImage>> create(MemoryBufferRef Source);
+
+  const NOSFile &getNOSFile() const { return File; }
+  uint64_t getNumberOfArchitectures() const {
+    return File.architectures().size();
+  }
+  StringRef getArchitectureName(uint64_t Index) const {
+    return File.architectureName(Index);
+  }
+  /// ARCHITECTURES の Index 番目から見た物。Index は項の数より小さい。
+  std::unique_ptr<NOSImageFile> getArchitecture(uint64_t Index) const;
+  /// 名前のアーキテクチャーから見た物。イメージがそのアーキテクチャーのコードを持たなければ誤り。
+  Expected<std::unique_ptr<NOSImageFile>> getArchitecture(StringRef Name) const;
+
   static bool classof(const Binary *V) { return V->isNOSImage(); }
 
 private:
-  struct ImageSymbol {
-    StringRef Name;
-    StringRef Shape;
-    uint64_t Address = 0;
-    uint64_t RegionIndex = NOS_NO_INDEX;
-    uint32_t Flags = 0;
-    SymbolRef::Type Type = SymbolRef::ST_Unknown;
-  };
+  NOSImage(MemoryBufferRef Source, NOSFile File);
 
-  nos_image_head Head = {};
-  std::vector<uint64_t> Features;
-  StringRef Strings;
-  StringRef Shapes;
-  StringRef ImageName;
-  std::vector<nos_region> Regions;
-  std::vector<nos_table> Tables;
-  std::vector<AddressMapEntry> AddressMaps;
-  std::vector<uint64_t> AddressList;
-  std::vector<nos_library> Libraries;
-  std::vector<nos_import> Imports;
-  std::vector<nos_export> Exports;
-  std::vector<nos_export_index> ExportIndex;
-  std::vector<nos_forward> Forwards;
-  std::optional<nos_thread> ThreadInfo;
-  std::vector<uint64_t> Constructors;
-  std::vector<nos_unwind> UnwindEntries;
-  std::vector<nos_unwind_frame> UnwindDescs;
-  std::vector<nos_attached> Attached;
-  std::optional<nos_debug_id> DebugID;
-  std::optional<nos_provenance> Provenance;
-  std::optional<nos_driver> DriverInfo;
-  std::vector<nos_kernel> KernelEntries;
-  std::vector<ImageSymbol> ImageSymbols;
+  NOSFile File;
 };
-
-LLVM_ABI Expected<std::unique_ptr<Binary>>
-createNOSBinary(MemoryBufferRef Source);
-
-LLVM_ABI Expected<std::unique_ptr<ObjectFile>>
-createNOSObjectFile(MemoryBufferRef Source);
-
-LLVM_ABI StringRef getNOSRelocationTypeName(uint64_t Kind);
-LLVM_ABI StringRef getNOSKindName(uint64_t Kind);
-LLVM_ABI StringRef getNOSChunkKindName(uint64_t Kind);
-LLVM_ABI StringRef getNOSRegionKindName(uint64_t Kind);
-LLVM_ABI StringRef getNOSTableKindName(uint64_t Kind);
 
 } // end namespace object
 } // end namespace llvm

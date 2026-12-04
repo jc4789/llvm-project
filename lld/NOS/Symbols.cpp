@@ -1,4 +1,4 @@
-//===- Symbols.cpp ----------------------------------------------*- C++ -*-===//
+//===- Symbols.cpp --------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -8,376 +8,425 @@
 //===----------------------------------------------------------------------===//
 
 #include "Symbols.h"
-#include "InputFiles.h"
+#include "Arch.h"
 #include "lld/Common/ErrorHandler.h"
-#include "lld/Common/Memory.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
+#include "llvm/ADT/STLExtras.h"
+#include <algorithm>
 
 using namespace llvm;
+using namespace llvm::object;
 
 namespace lld::nos {
 
 namespace {
 
-std::string formatShapeForDiag(StringRef shape) {
-  if (shape.empty())
-    return "<none>";
-  return toHex(shape, /*LowerCase=*/true);
+
+Target defined(Chunk *c, uint64_t offset, uint64_t flags,
+               const Definition *d = nullptr) {
+  Target t;
+  t.kind = Target::Kind::Defined;
+  t.chunk = c;
+  t.offset = offset;
+  t.flags = flags;
+  t.definition = d;
+  return t;
+}
+
+Target unresolved(const Twine &problem) {
+  Target t;
+  t.kind = Target::Kind::Unresolved;
+  t.problem = problem.str();
+  return t;
+}
+
+constexpr uint64_t declarationFlags = NOS_SYM_FUNCTION | NOS_SYM_THREAD;
+constexpr uint64_t definitionFlags =
+    NOS_SYM_FUNCTION | NOS_SYM_THREAD | NOS_SYM_EXPORT | NOS_SYM_GATE;
+
+Import *intern(const ObjectInput &o, uint64_t symbol) {
+  NOSKey key = o.key(symbol);
+  StringRef library = o.importLibrary(symbol);
+  bool optional = o.importOptional(symbol);
+  std::string id = (library + "\xff" + key.Name + "\xff" + key.Shape + "\xff" +
+                    (optional ? "1" : "0"))
+                       .str();
+  std::unique_ptr<Import> &slot = ctx.imports[id];
+  if (!slot) {
+    slot = std::make_unique<Import>();
+    slot->id = id;
+    slot->library = library;
+    slot->key = key;
+    slot->optional = optional;
+  }
+  return slot.get();
+}
+
+/// 名前 b（オブジェクト fb）が、名前 a（オブジェクト fa）と同じ物を指すか。局所の名前は、それぞれのオブジェクトの中の物で、
+/// 比べられないので、どちらも局所であることだけを見る。
+bool sameReference(const ObjectInput &fa, uint64_t a, const ObjectInput &fb,
+                   uint64_t b) {
+  if (a == NOS_NO_INDEX || b == NOS_NO_INDEX)
+    return a == b;
+  const nos_symbol &ya = fa.symbols[a], &yb = fb.symbols[b];
+  if (ya.scope != yb.scope)
+    return false;
+  if (ya.scope == NOS_SCOPE_LOCAL)
+    return true;
+  if (fa.key(a) != fb.key(b))
+    return false;
+  bool ia = ya.flags & NOS_SYM_IMPORT, ib = yb.flags & NOS_SYM_IMPORT;
+  if (ia != ib)
+    return false;
+  return !ia || (fa.importLibrary(a) == fb.importLibrary(b) &&
+                 fa.importOptional(a) == fb.importOptional(b));
+}
+
+/// 同じ (name, shape) の REPEATABLE の定義が、同じ大きさ、中身、書き換えの項を持つか（docs/nos.md の 5.2）。
+bool sameRepeatable(const Chunk &a, const Chunk &b) {
+  const nos_chunk &ra = *a.raw, &rb = *b.raw;
+  if (ra.kind != rb.kind || ra.flags != rb.flags || ra.align != rb.align ||
+      ra.bytes != rb.bytes || ra.table != rb.table ||
+      ra.entry_bytes != rb.entry_bytes || a.data != b.data ||
+      a.features != b.features || a.relocations.size() != b.relocations.size())
+    return false;
+  for (uint64_t i = 0; i < a.relocations.size(); ++i) {
+    const nos_relocation &x = a.relocations[i], &y = b.relocations[i];
+    if (x.offset != y.offset || x.kind != y.kind || x.addend != y.addend ||
+        !sameReference(*a.file, x.symbol, *b.file, y.symbol))
+      return false;
+  }
+  return true;
+}
+
+void define(Partition &p, ObjectInput &o, uint64_t i) {
+  const nos_symbol &y = o.symbols[i];
+  Chunk *c = &o.chunks[y.chunk];
+  NOSKey key = o.key(i);
+  std::vector<std::unique_ptr<Definition>> &defs = p.definitions[key.Name];
+  for (const std::unique_ptr<Definition> &d : defs) {
+    if (d->key.Shape != key.Shape)
+      continue;
+    const nos_symbol &prior = d->file->symbols[d->symbol];
+    bool repeatable = (y.flags & NOS_SYM_REPEATABLE) &&
+                      (prior.flags & NOS_SYM_REPEATABLE);
+    if (!repeatable) {
+      error("「" + key.Name + "」の定義が二つある：" + d->file->path + " と " +
+            o.path);
+      return;
+    }
+    if ((y.flags & definitionFlags) != (prior.flags & definitionFlags) ||
+        y.offset != d->offset || !sameRepeatable(*keptChunk(d->chunk), *c)) {
+      error("REPEATABLE の「" + key.Name + "」の定義が、" + d->file->path +
+            " と " + o.path + " で違う（大きさ、中身、書き換えの項、旗）");
+      return;
+    }
+    Chunk *keep = keptChunk(d->chunk);
+    if (c != keep) {
+      if (c->kept && keptChunk(c) != keep) {
+        error(c->describe() + "：REPEATABLE の定義が、別の塊の定義と組になる");
+        return;
+      }
+      c->kept = keep;
+    }
+    o.targets[i] = defined(keep, d->offset, d->flags, d.get());
+    return;
+  }
+  auto d = std::make_unique<Definition>();
+  d->key = key;
+  d->chunk = c;
+  d->offset = y.offset;
+  d->flags = y.flags;
+  d->file = &o;
+  d->symbol = i;
+  o.targets[i] = defined(c, y.offset, y.flags, d.get());
+  defs.push_back(std::move(d));
+}
+
+/// 参照 want を、名前の定義の並び defs に結ぶ（docs/nos.md の 3.4 と 5.2 の決まり：双方が形を持てば形が同じ物だけ。どちらか
+/// が形の無い印なら、同じ名前の定義が一つの時だけ）。
+const Definition *
+match(const std::vector<std::unique_ptr<Definition>> &defs, const NOSKey &want,
+      std::string &problem) {
+  if (!want.Shape.empty())
+    for (const std::unique_ptr<Definition> &d : defs)
+      if (d->key.Shape == want.Shape)
+        return d.get();
+  bool shapeless = want.Shape.empty() ||
+                   any_of(defs, [](const std::unique_ptr<Definition> &d) {
+                     return d->key.Shape.empty();
+                   });
+  if (!shapeless) {
+    problem = "の定義はあるが、呼び出しの形の印が違う";
+    return nullptr;
+  }
+  if (defs.size() > 1) {
+    problem = "の定義が形の違う物で複数あり、形の無い印からは一つに決まらない";
+    return nullptr;
+  }
+  return defs.front().get();
+}
+
+void reference(Partition &p, ObjectInput &o, uint64_t i) {
+  const nos_symbol &y = o.symbols[i];
+  NOSKey key = o.key(i);
+  auto it = p.definitions.find(key.Name);
+  if (it == p.definitions.end() || it->second.empty()) {
+    o.targets[i] = unresolved(describeSymbol(o, i) +
+                              " の定義が、アーキテクチャー " + p.architecture +
+                              " のオブジェクトに無い（イメージの外の名前は、インポートの印を持つ）");
+    return;
+  }
+  std::string problem;
+  const Definition *d = match(it->second, key, problem);
+  if (!d) {
+    o.targets[i] = unresolved(describeSymbol(o, i) + " " + problem);
+    return;
+  }
+  if ((y.flags ^ d->flags) & declarationFlags) {
+    o.targets[i] = unresolved(
+        describeSymbol(o, i) + " の宣言と、" + d->file->path +
+        " の定義で、関数かデータか、スレッドごとのデータかが食い違う");
+    return;
+  }
+  o.targets[i] = defined(d->chunk, d->offset, d->flags, d);
+}
+
+void addForward(Partition &p, const ObjectInput &o, uint64_t i) {
+  NOSKey key = o.key(i);
+  StringRef library = o.importLibrary(i);
+  for (const ForwardEntry &f : p.forwards) {
+    if (f.key != key)
+      continue;
+    if (f.library != library)
+      error("転送の「" + key.Name + "」の先が二つある：「" + f.library +
+            "」と「" + library + "」");
+    return;
+  }
+  p.forwards.push_back({key, library});
+}
+
+void collectPaths(Partition &p, ObjectInput &o) {
+  for (const nos_obj_path &pp : o.paths) {
+    const nos_symbol &base = o.symbols[pp.base];
+    if (!(base.flags & NOS_SYM_DEFINED)) {
+      error(o.path + "：道の基の名前 " + describeSymbol(o, pp.base) +
+            " が、このオブジェクトで定義されていない");
+      continue;
+    }
+    Chunk *bc = &o.chunks[base.chunk];
+    // 捨てた REPEATABLE の定義の道は、残した定義のオブジェクトが同じ並びを持つ
+    if (bc->kept)
+      continue;
+    PathFunction &f = p.paths[{bc, base.offset}];
+    if (!f.chunk) {
+      f.chunk = bc;
+      f.offset = base.offset;
+    }
+    const Target &entry = o.targets[pp.entry];
+    if (!entry.isDefined() || entry.chunk->kind() != NOS_CHUNK_CODE) {
+      error(o.path + "：道の入口 " + describeSymbol(o, pp.entry) +
+            " が、このイメージの CODE の塊の定義でない");
+      continue;
+    }
+    Choice choice;
+    choice.entry = entry;
+    choice.features = o.features(pp.feature_first, pp.feature_count);
+    choice.cpu = o.file.text(pp.cpu, pp.cpu_bytes);
+    const Chunk &ec = *keptChunk(entry.chunk);
+    if (!(ec.raw->flags & NOS_CHUNK_ASSUMED))
+      error(ec.describe() + "：道の入口の塊が旗 ASSUMED を持たない（docs/nos.md の 5.1）");
+    if (!std::includes(choice.features.begin(), choice.features.end(),
+                       ec.features.begin(), ec.features.end()))
+      error(ec.describe() + "：道の入口の命令が、道の条件に無い機能を要る");
+    f.choices.push_back(std::move(choice));
+  }
 }
 
 } // namespace
 
-Symbol *SymbolTable::intern(StringRef name, StringRef shape) {
-  auto [it, inserted] = map.try_emplace({name, shape}, nullptr);
-  if (inserted) {
-    auto *sym = make<Symbol>();
-    sym->name = name;
-    sym->shape = shape;
-    it->second = sym;
-    symbols.push_back(sym);
-    byName[name].push_back(sym);
-  }
-  return it->second;
+std::string Import::describe() const {
+  return "「" + library.str() + "」の「" + key.Name.str() + "」";
 }
 
-Symbol *SymbolTable::find(StringRef name, StringRef shape) const {
-  auto it = map.find({name, shape});
-  return it != map.end() ? it->second : nullptr;
+PathFunction *Partition::pathAt(const Chunk *c, uint64_t offset) {
+  auto it = paths.find({keptChunk(const_cast<Chunk *>(c)), offset});
+  return it == paths.end() ? nullptr : &it->second;
 }
 
-ArrayRef<Symbol *> SymbolTable::findByName(StringRef name) const {
-  auto it = byName.find(name);
-  if (it == byName.end())
-    return {};
-  return it->second;
-}
-
-Symbol *SymbolTable::findUniqueDefined(StringRef name, bool &ambiguous) const {
-  ambiguous = false;
-  auto it = byName.find(name);
-  if (it == byName.end())
-    return nullptr;
-  Symbol *match = nullptr;
-  for (Symbol *sym : it->second) {
-    if (!sym->isDefined())
-      continue;
-    if (match) {
-      ambiguous = true;
-      return nullptr;
+void makePartitions() {
+  std::map<StringRef, std::vector<ObjectInput *>> byArch;
+  for (const std::unique_ptr<ObjectInput> &o : ctx.objects)
+    byArch[o->architecture].push_back(o.get());
+  // std::map の StringRef の順は byte の昇順（docs/nos.md の 3.11 の ARCHITECTURES の並び）
+  for (auto &[name, objects] : byArch) {
+    auto p = std::make_unique<Partition>();
+    p->architecture = name;
+    p->arch = findArch(name);
+    p->index = ctx.partitions.size();
+    p->objects = objects;
+    p->unitLive.assign(ctx.units, false);
+    for (ObjectInput *o : objects) {
+      o->partition = p.get();
+      p->branchTargets &= o->branchTargets;
     }
-    match = sym;
+    ctx.partitions.push_back(std::move(p));
   }
-  return match;
 }
 
-void registerObjectSymbols() {
-  // Pass 1: register all definitions and explicit imports keyed by (name, shape).
-  // Distinct non-empty shapes with the same name coexist (docs/nos.md §3.4, §5.2).
-  for (ObjectFile *obj : ctx.objectFiles) {
-    for (size_t i = 0; i < obj->rawSymbols.size(); ++i) {
-      const ObjSymbol &raw = obj->rawSymbols[i];
-      if (raw.scope == NOS_SCOPE_LOCAL)
-        continue;
-
-      const bool isDef = (raw.flags & NOS_SYM_DEFINED) != 0;
-      const bool isImp = (raw.flags & NOS_SYM_IMPORT) != 0;
-      if (!isDef && !isImp)
-        continue;
-
-      if (isDef) {
-        // Reject mixing a shaped definition and an unshaped definition of the
-        // same name in the same image.
-        Symbol *shapeKindConflict = nullptr;
-        for (Symbol *other : ctx.symtab->findByName(raw.name)) {
-          if (other->isDefined() &&
-              (other->shape.empty() != raw.shape.empty())) {
-            shapeKindConflict = other;
-            break;
-          }
-        }
-        if (shapeKindConflict) {
-          obj->resolvedSymbols[i] = shapeKindConflict;
-          error("conflicting shaped and unshaped definitions of symbol '" +
-                raw.name + "'\n>>> defined in " +
-                shapeKindConflict->file->path + " (shape " +
-                formatShapeForDiag(shapeKindConflict->shape) +
-                ")\n>>> defined in " + obj->path + " (shape " +
-                formatShapeForDiag(raw.shape) + ")");
-          continue;
-        }
-      }
-
-      Symbol *sym = ctx.symtab->intern(raw.name, raw.shape);
-      obj->resolvedSymbols[i] = sym;
-
-      // Propagate semantic type flags across declarations/definitions.
-      if (raw.flags & NOS_SYM_FUNCTION)
-        sym->flags |= NOS_SYM_FUNCTION;
-      if (raw.flags & NOS_SYM_THREAD)
-        sym->flags |= NOS_SYM_THREAD;
-
-      if (isDef) {
-        InputChunk *chunk = &obj->chunks[static_cast<size_t>(raw.chunk)];
-        if (sym->isImported()) {
-          error("symbol '" + raw.name + "' is both defined in " + obj->path +
-                " and imported from '" + sym->importLib + "' in " +
-                sym->file->path);
-          continue;
-        }
-        if (sym->isDefined()) {
-          const bool oldRep = sym->isRepeatable();
-          const bool newRep = (raw.flags & NOS_SYM_REPEATABLE) != 0;
-          if (oldRep && newRep) {
-            // Keep first repeatable definition; discard duplicate chunk.
-            chunk->discarded = true;
-            if (raw.flags & NOS_SYM_EXPORT)
-              sym->flags |= NOS_SYM_EXPORT;
-          } else if (oldRep != newRep) {
-            error("conflicting repeatable and non-repeatable definitions of "
-                  "symbol '" +
-                  raw.name + "'\n>>> defined in " + sym->file->path +
-                  "\n>>> defined in " + obj->path);
-          } else {
-            error("duplicate symbol: " + raw.name + "\n>>> defined in " +
-                  sym->file->path + "\n>>> defined in " + obj->path);
-          }
-          continue;
-        }
-
-        sym->state = SymbolState::Defined;
-        sym->file = obj;
-        sym->chunk = chunk;
-        sym->offset = raw.offset;
-        sym->size = raw.size;
-        sym->flags |= raw.flags;
-      } else {
-        const ObjImport &imp =
-            obj->rawImports[static_cast<size_t>(raw.importIndex)];
-        if (sym->isDefined()) {
-          error("symbol '" + raw.name + "' is both defined in " +
-                sym->file->path + " and imported from '" + imp.library +
-                "' in " + obj->path);
-          continue;
-        }
-        if (sym->isImported()) {
-          if (sym->importLib != imp.library) {
-            error("symbol '" + raw.name +
-                  "' imported from conflicting libraries '" + sym->importLib +
-                  "' and '" + imp.library + "'");
-          } else if ((imp.flags & NOS_IMPORT_OPTIONAL) == 0) {
-            // If any reference requires the import, drop OPTIONAL.
-            sym->importFlags &= ~NOS_IMPORT_OPTIONAL;
-          }
-          continue;
-        }
-
-        sym->state = SymbolState::Imported;
-        sym->file = obj;
-        sym->importLib = imp.library;
-        sym->importFlags = imp.flags;
-        sym->explicitImport = true;
-        sym->flags |= raw.flags;
-      }
-    }
-  }
-
-  // Pass 2: bind unannotated undefined references independently of object file
-  // order (docs/nos.md §5.2):
-  //  - Shaped ref matches exact (name, shape), or falls back to an unshaped
-  //    definition/import of `name` (preserving the definition's empty shape).
-  //  - Unshaped ref matches a unique defined/imported symbol of `name`, or
-  //    remains undefined for library resolution / ambiguity diagnostics.
-  for (ObjectFile *obj : ctx.objectFiles) {
-    for (size_t i = 0; i < obj->rawSymbols.size(); ++i) {
-      const ObjSymbol &raw = obj->rawSymbols[i];
-      if (raw.scope == NOS_SCOPE_LOCAL)
-        continue;
-      if ((raw.flags & (NOS_SYM_DEFINED | NOS_SYM_IMPORT)) != 0)
-        continue;
-
-      Symbol *sym = nullptr;
-      if (!raw.shape.empty()) {
-        sym = ctx.symtab->find(raw.name, raw.shape);
-        if (!sym) {
-          Symbol *unshaped = ctx.symtab->find(raw.name, StringRef());
-          if (unshaped && (unshaped->isDefined() || unshaped->isImported()))
-            sym = unshaped;
-        }
-        if (!sym)
-          sym = ctx.symtab->intern(raw.name, raw.shape);
-      } else {
-        SmallVector<Symbol *, 2> cands;
-        for (Symbol *cand : ctx.symtab->findByName(raw.name)) {
-          if (cand->isDefined() || cand->isImported())
-            cands.push_back(cand);
-        }
-        if (cands.size() == 1)
-          sym = cands[0];
+void resolveSymbols(Partition &p) {
+  for (ObjectInput *o : p.objects) {
+    for (uint64_t i = 0; i < o->symbols.size(); ++i) {
+      const nos_symbol &y = o->symbols[i];
+      if (y.flags & NOS_SYM_DEFINED) {
+        if (y.scope == NOS_SCOPE_LOCAL)
+          o->targets[i] = defined(&o->chunks[y.chunk], y.offset, y.flags);
         else
-          sym = ctx.symtab->intern(raw.name, StringRef());
+          define(p, *o, i);
+      } else if (y.flags & NOS_SYM_IMPORT) {
+        if (y.flags & NOS_SYM_THREAD) {
+          error(describeSymbol(*o, i) +
+                "：スレッドごとのデータは、イメージの外から取り込めない");
+          continue;
+        }
+        Target t;
+        t.kind = Target::Kind::Import;
+        t.import = intern(*o, i);
+        t.flags = y.flags;
+        o->targets[i] = t;
+        if (y.flags & NOS_SYM_EXPORT)
+          addForward(p, *o, i);
       }
-
-      obj->resolvedSymbols[i] = sym;
-      if (raw.flags & NOS_SYM_FUNCTION)
-        sym->flags |= NOS_SYM_FUNCTION;
-      if (raw.flags & NOS_SYM_THREAD)
-        sym->flags |= NOS_SYM_THREAD;
-      if (!sym->file)
-        sym->file = obj;
     }
   }
+  for (ObjectInput *o : p.objects)
+    for (uint64_t i = 0; i < o->symbols.size(); ++i)
+      if (!(o->symbols[i].flags & (NOS_SYM_DEFINED | NOS_SYM_IMPORT)))
+        reference(p, *o, i);
 
-  // Discard UNWIND chunks whose defining CODE chunk in the same object was
-  // dropped by NOS_SYM_REPEATABLE deduplication.
-  for (ObjectFile *obj : ctx.objectFiles) {
-    for (InputChunk &c : obj->chunks) {
-      if (c.kind != NOS_CHUNK_UNWIND || c.discarded)
+  for (auto &entry : p.definitions)
+    for (const std::unique_ptr<Definition> &d : entry.second) {
+      if (!(d->flags & NOS_SYM_EXPORT))
         continue;
-      bool sawStartReloc = false;
-      bool allDiscarded = true;
-      for (const nos_relocation &r : c.relocs) {
-        if (r.offset % sizeof(nos_obj_unwind) != 0 || r.symbol == NOS_NO_INDEX)
-          continue;
-        sawStartReloc = true;
-        const ObjSymbol &raw =
-            obj->rawSymbols[static_cast<size_t>(r.symbol)];
-        if ((raw.flags & NOS_SYM_DEFINED) != 0) {
-          const InputChunk &orig =
-              obj->chunks[static_cast<size_t>(raw.chunk)];
-          if (!orig.discarded)
-            allDiscarded = false;
-        } else {
-          allDiscarded = false;
-        }
+      if (d->flags & NOS_SYM_THREAD) {
+        error("「" + d->key.Name + "」（" + d->file->path +
+              "）：スレッドごとのデータはエクスポートできない");
+        continue;
       }
-      if (sawStartReloc && allDiscarded)
-        c.discarded = true;
+      p.exports.push_back(
+          {d->key, (d->flags & NOS_SYM_GATE) ? NOS_EXPORT_GATE : 0, d.get()});
+    }
+  llvm::sort(p.exports, [](const ExportEntry &a, const ExportEntry &b) {
+    return a.key < b.key;
+  });
+  llvm::sort(p.forwards, [](const ForwardEntry &a, const ForwardEntry &b) {
+    return a.key < b.key;
+  });
+  for (const ForwardEntry &f : p.forwards) {
+    auto it = llvm::lower_bound(p.exports, f.key,
+                                [](const ExportEntry &e, const NOSKey &k) {
+                                  return e.key < k;
+                                });
+    if (it != p.exports.end() && it->key == f.key)
+      error("「" + f.key.Name + "」が、エクスポートと転送の両方にある");
+  }
+
+  for (ObjectInput *o : p.objects)
+    collectPaths(p, *o);
+  for (auto &[key, f] : p.paths) {
+    Choice base;
+    base.entry = defined(f.chunk, f.offset, NOS_SYM_FUNCTION);
+    f.choices.push_back(std::move(base));
+  }
+
+  if (ctx.arg.hasEntry) {
+    auto it = p.definitions.find(ctx.arg.entry);
+    if (it == p.definitions.end() || it->second.empty()) {
+      error("入口「" + ctx.arg.entry + "」の定義が、アーキテクチャー " +
+            p.architecture + " のオブジェクトに無い");
+    } else if (it->second.size() > 1) {
+      error("入口「" + ctx.arg.entry + "」の定義が、形の違う物で複数ある");
+    } else {
+      const Definition &d = *it->second.front();
+      if (keptChunk(d.chunk)->kind() != NOS_CHUNK_CODE)
+        error("入口「" + ctx.arg.entry + "」が CODE の塊に無い");
+      p.entry = defined(d.chunk, d.offset, d.flags, &d);
     }
   }
 }
 
-void resolveImportsAndUndefined() {
-  for (Symbol *sym : ctx.symtab->symbols) {
-    if (!sym->referenced)
-      continue;
-    if (sym->isDefined())
-      continue;
-
-    if (sym->isImported()) {
-      const bool isOptional = (sym->importFlags & NOS_IMPORT_OPTIONAL) != 0;
-      LibraryFile *targetLib = nullptr;
-      for (LibraryFile *lib : ctx.libraryFiles) {
-        if (lib->imageName == sym->importLib) {
-          targetLib = lib;
-          break;
-        }
-      }
-      if (!targetLib) {
-        if (!isOptional) {
-          error("library '" + sym->importLib + "' required for import '" +
-                sym->name + "' was not provided");
-        }
-      } else {
-        ExportMatch m = targetLib->matchExport(sym->name, sym->shape);
-        if (m == ExportMatch::None) {
-          if (!isOptional) {
-            error("symbol '" + sym->name + "' is not exported by library '" +
-                  sym->importLib + "' (" + targetLib->path + ")");
-          }
-        } else if (m == ExportMatch::ShapeMismatch) {
-          if (!isOptional) {
-            error("calling shape mismatch for '" + sym->name + "' (shape " +
-                  formatShapeForDiag(sym->shape) + ") imported from library '" +
-                  sym->importLib + "' (" + targetLib->path + ")");
-          }
-        } else if (m == ExportMatch::Ambiguous) {
-          error("ambiguous unshaped import of '" + sym->name +
-                "' from library '" + sym->importLib + "' (" + targetLib->path +
-                "): multiple exports with different calling shapes exist");
-        }
-      }
-
-      if (sym->needsJmpStub) {
-        if (!sym->isFunction()) {
-          error("direct relative reference to imported data symbol '" +
-                sym->name + "' from library '" + sym->importLib +
-                "' is not allowed; access via import slot");
-        } else {
-          sym->needsImportSlot = true;
-        }
-      }
-      continue;
-    }
-
-    // Unannotated undefined extern symbol (docs/nos.md §5.2, §5.3):
-    // Nocturne forbids implicit .NLIB import resolution for unannotated extern
-    // symbols; every external reference must carry explicit NOS_SYM_IMPORT.
-    if (sym->shape.empty()) {
-      size_t localMatches = 0;
-      for (Symbol *other : ctx.symtab->findByName(sym->name)) {
-        if (other->isDefined() || other->isImported())
-          localMatches++;
-      }
-      if (localMatches > 1) {
-        error("ambiguous unshaped reference to '" + sym->name + "'" +
-              (sym->file ? (" (referenced by " + sym->file->path + ")")
-                         : Twine()) +
-              ": multiple definitions with different calling shapes exist");
-        continue;
-      }
-    }
-
-    // Check if an object in this link defines/imports the same name with a
-    // different calling shape.
-    Symbol *otherShapeSym = nullptr;
-    for (Symbol *other : ctx.symtab->findByName(sym->name)) {
-      if (other != sym && (other->isDefined() || other->isImported())) {
-        otherShapeSym = other;
-        break;
-      }
-    }
-    if (otherShapeSym) {
-      std::string msg = "calling shape mismatch for '" + sym->name.str() +
-                        "' (referenced with shape " +
-                        formatShapeForDiag(sym->shape);
-      if (sym->file)
-        msg += " by " + sym->file->path.str();
-      msg += ", defined with shape " +
-             formatShapeForDiag(otherShapeSym->shape);
-      if (otherShapeSym->file)
-        msg += " in " + otherShapeSym->file->path.str();
-      msg += ")";
-      error(msg);
-      continue;
-    }
-
-    // Check if any provided .NLIB exports this name only to produce a clear
-    // diagnostic reminding the caller to add [[nocturne::import("...")]].
-    SmallVector<StringRef, 4> exportingLibs;
-    for (LibraryFile *lib : ctx.libraryFiles) {
-      if (lib->hasExport(sym->name))
-        exportingLibs.push_back(lib->imageName);
-    }
-    if (!exportingLibs.empty()) {
-      std::string libs;
-      for (size_t i = 0; i < exportingLibs.size(); ++i) {
-        if (i > 0)
-          libs += ", ";
-        libs += exportingLibs[i].str();
-      }
-      error("undefined symbol '" + sym->name + "'" +
-            (sym->file ? (" (referenced by " + sym->file->path + ")")
-                       : Twine()) +
-            ": exported by library (" + libs +
-            ") but missing explicit [[nocturne::import(\"" + exportingLibs[0] +
-            "\")]] annotation");
-      continue;
-    }
-
-    error("undefined symbol: " + sym->name +
-          (sym->file ? (" (referenced by " + sym->file->path + ")") : Twine()));
+void checkSameInterface() {
+  const Partition &first = *ctx.partitions.front();
+  for (const std::unique_ptr<Partition> &p : ctx.partitions) {
+    auto exportDiffers = [&](const ExportEntry &a, const ExportEntry &b) {
+      return a.key != b.key || a.flags != b.flags;
+    };
+    if (p->exports.size() != first.exports.size() ||
+        !std::equal(p->exports.begin(), p->exports.end(), first.exports.begin(),
+                    [&](const ExportEntry &a, const ExportEntry &b) {
+                      return !exportDiffers(a, b);
+                    }))
+      error("アーキテクチャー " + p->architecture + " と " + first.architecture +
+            " のエクスポートの並び（名前、形、旗 GATE）が違う（docs/nos.md の 2 章）");
+    if (p->forwards.size() != first.forwards.size() ||
+        !std::equal(p->forwards.begin(), p->forwards.end(),
+                    first.forwards.begin(),
+                    [](const ForwardEntry &a, const ForwardEntry &b) {
+                      return a.key == b.key && a.library == b.library;
+                    }))
+      error("アーキテクチャー " + p->architecture + " と " + first.architecture +
+            " の転送の並びが違う（docs/nos.md の 2 章）");
   }
+}
+
+const Target &targetOf(const Chunk &c, const nos_relocation &r) {
+  static const Target none;
+  if (r.symbol == NOS_NO_INDEX)
+    return none;
+  return c.file->targets[r.symbol];
+}
+
+bool checkImport(Import &import) {
+  if (import.checked)
+    return import.valid;
+  import.checked = true;
+  for (const std::unique_ptr<LibraryInput> &lib : ctx.libraries)
+    if (lib->name == import.library)
+      import.lib = lib.get();
+  if (!import.lib) {
+    error("インポート " + import.describe() + "：ライブラリー「" +
+          import.library + "」が入力に無い");
+    return false;
+  }
+  uint64_t want = ctx.arg.kind == OutputKind::Driver ? NOS_KIND_KERNEL
+                                                     : NOS_KIND_LIBRARY;
+  if (import.lib->file.kind() != want) {
+    error("インポート " + import.describe() + "：" + import.lib->path + " は " +
+          getNOSKindName(import.lib->file.kind()) + " で、この出力のインポートの相手は " +
+          getNOSKindName(want));
+    return false;
+  }
+  nos_match m = import.lib->file.matchExport(import.key);
+  switch (m.kind) {
+  case NOS_MATCH_EXPORT:
+  case NOS_MATCH_FORWARD:
+    import.valid = true;
+    break;
+  case NOS_MATCH_NONE:
+    import.valid = import.optional;
+    if (!import.valid)
+      error("インポート " + import.describe() + "：" + import.lib->path +
+            " がこの名前をエクスポートしない");
+    break;
+  case NOS_MATCH_SHAPE:
+    error("インポート " + import.describe() + "：" + import.lib->path +
+          " のエクスポートと、呼び出しの形の印が違う");
+    break;
+  case NOS_MATCH_AMBIGUOUS:
+    error("インポート " + import.describe() + "：" + import.lib->path +
+          " に同じ名前のエクスポートが複数あり、形の無い印からは一つに決まらない");
+    break;
+  }
+  return import.valid;
 }
 
 } // namespace lld::nos

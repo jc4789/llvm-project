@@ -6,66 +6,56 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// .NOBJ からグラフを作る、アーキテクチャーに依らない部分と、アーキテクチャーごとの部分が与える物。
+//
+//===----------------------------------------------------------------------===//
 
 #ifndef LIB_EXECUTIONENGINE_JITLINK_NOSLINKGRAPHBUILDER_H
 #define LIB_EXECUTIONENGINE_JITLINK_NOSLINKGRAPHBUILDER_H
 
-#include "llvm/ADT/DenseMap.h"
 #include "llvm/ExecutionEngine/JITLink/JITLink.h"
 #include "llvm/Object/NOS.h"
 #include "llvm/Support/Error.h"
+#include "llvm/TargetParser/Triple.h"
 #include <cstdint>
 #include <memory>
-#include <vector>
 
 namespace llvm {
 namespace jitlink {
 
-/// Architecture-independent LinkGraph builder for Nocturne 64-bit .NOBJ files.
-class NOSLinkGraphBuilder {
-public:
-  NOSLinkGraphBuilder(const object::NOSObjectFile &Obj,
-                      std::shared_ptr<orc::SymbolStringPool> SSP, Triple TT,
-                      SubtargetFeatures Features, StringRef FileName,
-                      LinkGraph::GetEdgeKindNameFunction GetEdgeKindName);
-  virtual ~NOSLinkGraphBuilder();
-
-  Expected<std::unique_ptr<LinkGraph>> buildGraph();
-
-protected:
-  virtual Error addRelocations() = 0;
-
-  Block *getGraphBlock(uint64_t ChunkIndex) const {
-    return ChunkIndex < GraphBlocks.size() ? GraphBlocks[ChunkIndex] : nullptr;
-  }
-
-  uint64_t getChunkBlockOffset(uint64_t ChunkIndex) const {
-    return ChunkIndex < ChunkBlockOffsets.size() ? ChunkBlockOffsets[ChunkIndex]
-                                                 : 0;
-  }
-
-  Symbol *getGraphSymbol(uint64_t SymIndex) const {
-    return SymIndex < GraphSymbols.size() ? GraphSymbols[SymIndex] : nullptr;
-  }
-
-  Section &getOrCreateSection(StringRef Name, orc::MemProt Prot);
-  Symbol &getOrCreateImageHeaderSymbol();
-  Symbol &getOrCreateThreadIndexSymbol();
-
-  const object::NOSObjectFile &Obj;
-  std::unique_ptr<LinkGraph> G;
-
-  std::vector<Block *> GraphBlocks;
-  std::vector<uint64_t> ChunkBlockOffsets;
-  std::vector<Symbol *> GraphSymbols;
-
-private:
-  Error graphifyChunks();
-  Error graphifySymbols();
-
-  Symbol *ImageHeaderSym = nullptr;
-  Symbol *ThreadIndexSym = nullptr;
+/// docs/nos.md の 5.4 の、番地から決まる式。S は相手の番地、A は加数、P は場所の番地、B はグラフの基
+/// （getNOSGraphBase）。スレッドごとのデータの中の位置 T(S) は、グラフを作る時に決まるので、辺にならない。
+enum NOSFormula : unsigned {
+  NOSAbsolute64, // S + A（64 bit）
+  NOSRelative32, // S + A - P（符号付きの 32 bit）
+  NOSRelative64, // S + A - P（64 bit）
+  NOSImage64,    // S + A - B（64 bit）
+  NOSFormulaCount
 };
+
+/// アーキテクチャーごとの部分（NOS_<アーキテクチャー>.cpp）が与える物。
+struct NOSArchitecture {
+  Triple::ArchType Arch;
+  /// 式ごとの辺の種類（NOSFormula の順）。
+  Edge::Kind Edges[NOSFormulaCount];
+  LinkGraph::GetEdgeKindNameFunction EdgeKindName;
+  void (*Link)(std::unique_ptr<LinkGraph> G,
+               std::unique_ptr<JITLinkContext> Ctx);
+};
+
+extern const NOSArchitecture NOSArchitecture_x86_64;
+
+/// File（Buffer を nos_read で確かめた物）のグラフを作る。ブロックの中身は Buffer を指すので、Buffer はグラフより長く
+/// 生きる。
+Expected<std::unique_ptr<LinkGraph>>
+buildNOSLinkGraph(const object::NOSFile &File, MemoryBufferRef Buffer,
+                  std::shared_ptr<orc::SymbolStringPool> SSP,
+                  const NOSArchitecture &Arch);
+
+/// アーキテクチャーに依らない段：確保の後に巻き戻しの表の frame_desc を書き、書き換えの後に表を start の昇順に並べて
+/// 確かめる。
+void addNOSPasses(PassConfiguration &Config);
 
 } // end namespace jitlink
 } // end namespace llvm

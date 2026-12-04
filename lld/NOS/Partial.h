@@ -12,9 +12,8 @@
 
 namespace lld::nos {
 
-// Merge multiple input .NOBJ files into one multi-TU .NOBJ (--kind=object,
-// docs/nos.md §5.5).
-void writePartialObject();
+/// 名前を解いた後に、全部の入力を一つの .NOBJ（--kind=object、docs/nos.md の 5.5）に書く。
+void writeObject();
 
 } // namespace lld::nos
 

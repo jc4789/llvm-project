@@ -8,7 +8,7 @@
 //===----------------------------------------------------------------------===//
 //
 // Nocturne の平坦 64 bit 巻き戻し記録とスコープ表（docs/nocturne-native-abi.md §0、
-// llvm/BinaryFormat/nos.h の struct nos_obj_unwind / nos_unwind_scope /
+// common/nos.h の struct nos_obj_unwind / nos_unwind_scope /
 // nos_unwind_site / nos_unwind_clause）を出す。
 //
 // 記録の F と保存の場所は、フレームの組み立てが出した CFI_INSTRUCTION の
