@@ -739,15 +739,10 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
   }
 
   // --simd-instructions=no のときは関数本体での SIMD/x87 命令生成を禁止する
-  // （呼び出し規約は変えない）。
+  // （呼び出し規約は変えない）。ベクターの機能は全部 sse か mmx を前提に持つので、
+  // この三つを切ると、それを前提にする機能も全部切れる。
   if (!SIMDInstructionsEnabled) {
-    static constexpr const char *DisabledFeatures[] = {
-        "-mmx",       "-sse",        "-sse2",      "-sse3",
-        "-ssse3",     "-sse4.1",     "-sse4.2",    "-avx",
-        "-avx2",      "-avx512f",    "-avx512bw",  "-avx512cd",
-        "-avx512dq",  "-avx512vl",   "-fma",       "-f16c",
-        "-x87",
-    };
+    static constexpr const char *DisabledFeatures[] = {"-x87", "-mmx", "-sse"};
     for (const char *F : DisabledFeatures) {
       CC1Args.push_back("-target-feature");
       CC1Args.push_back(F);

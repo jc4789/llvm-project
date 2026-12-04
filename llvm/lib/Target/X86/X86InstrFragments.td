@@ -333,7 +333,7 @@ def X86Wrapper    : SDNode<"X86ISD::Wrapper",     SDTX86Wrapper>;
 // relative displacements.
 def X86WrapperRIP : SDNode<"X86ISD::WrapperRIP",  SDTX86Wrapper>;
 
-// Read FSBASE directly via RDFSBASE64 (Nocturne x86-64-v4 FSGSBASE TLS;
+// Read FSBASE directly via RDFSBASE64 (Nocturne FSGSBASE TLS;
 // folds into an FS: segment override in memory operands).
 def X86rdfsbase : SDNode<"X86ISD::RDFSBASE",
                          SDTypeProfile<1, 0, [SDTCisVT<0, i64>]>>;

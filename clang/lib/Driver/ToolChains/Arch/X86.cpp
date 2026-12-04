@@ -108,10 +108,11 @@ std::string x86::getX86TargetCPU(const Driver &D, const ArgList &Args,
   if (Triple.isAndroid())
     return Is64Bit ? "x86-64" : "i686";
 
-  // Nocturne の命令の下限は x86-64-v4（AVX-512 の F・BW・CD・DQ・VL）。
-  // UEFI ブートローダー（--environment=uefi）だけは下限検査の前に動くため x86-64。
+  // Nocturne の命令の下限は x86-64-v3 で、組んだコードはどの CPU でも同じ物になる（組む機械の
+  // CPU を読まない）。下限より上の命令は、CPUID で選ぶ任意の道の中だけに出る。UEFI のブート
+  // ローダー（--environment=uefi）は下限を確かめる前に動くので x86-64。
   if (Triple.isOSNocturne())
-    return isNocturneUEFI(Args) ? "x86-64" : "x86-64-v4";
+    return isNocturneUEFI(Args) ? "x86-64" : "x86-64-v3";
 
   // Everything else goes to x86-64 in 64-bit mode.
   if (Is64Bit)

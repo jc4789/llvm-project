@@ -712,7 +712,6 @@ let Predicates = [HasFSGSBase, In64BitMode], SchedRW = [WriteSystem] in {
   def RDFSBASE64 : RI<0xAE, MRM0r, (outs GR64:$dst), (ins),
                      "rdfsbase{q}\t$dst",
                      [(set GR64:$dst, (int_x86_rdfsbase_64))]>, TB, XS;
-  def : Pat<(i64 (X86rdfsbase)), (RDFSBASE64)>;
   def RDGSBASE : I<0xAE, MRM1r, (outs GR32:$dst), (ins),
                    "rdgsbase{l}\t$dst",
                    [(set GR32:$dst, (int_x86_rdgsbase_32))]>, TB, XS;
@@ -732,6 +731,8 @@ let Predicates = [HasFSGSBase, In64BitMode], SchedRW = [WriteSystem] in {
                       "wrgsbase{q}\t$src",
                       [(int_x86_wrgsbase_64 GR64:$src)]>, TB, XS;
 }
+let Predicates = [HasFSGSBase, In64BitMode] in
+def : Pat<(i64 (X86rdfsbase)), (RDFSBASE64)>;
 
 //===----------------------------------------------------------------------===//
 // INVPCID Instruction
