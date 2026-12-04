@@ -1,4 +1,4 @@
-//===- Writer.h -------------------------------------------------*- C++ -*-===//
+//===- Image.h --------------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,13 +7,13 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef LLD_NOS_WRITER_H
-#define LLD_NOS_WRITER_H
+#ifndef LLD_NOS_IMAGE_H
+#define LLD_NOS_IMAGE_H
 
 namespace lld::nos {
 
-// Lay out and write a NOS image (.NOS, .NLIB, .NDRV, .NKRN).
-void writeNosImage();
+/// 名前を解き、届く塊を決めた後に、イメージ（--kind=program、library、driver、kernel）を書く。
+void writeImage();
 
 } // namespace lld::nos
 

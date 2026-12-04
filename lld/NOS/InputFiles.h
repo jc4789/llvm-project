@@ -6,123 +6,145 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// 入力：オブジェクト（.NOBJ）と、インポートの相手のイメージ（.NLIB、ドライバーは .NKRN）。どちらも docs/nos.md の
+// 9 章の読み手で確かめてから使う。
+//
+//===----------------------------------------------------------------------===//
 
-#ifndef LLD_NOS_INPUTFILES_H
-#define LLD_NOS_INPUTFILES_H
+#ifndef LLD_NOS_INPUT_FILES_H
+#define LLD_NOS_INPUT_FILES_H
 
 #include "Config.h"
 #include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringMap.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/BinaryFormat/nos.h"
-#include "llvm/Support/MemoryBufferRef.h"
-#include <cstdint>
+#include "llvm/Object/NOS.h"
+#include <string>
 #include <vector>
 
 namespace lld::nos {
 
-class ObjectFile;
-class Symbol;
+struct Arch;
+struct Chunk;
+struct Definition;
+struct Import;
+struct Piece;
 
-struct InputChunk {
-  ObjectFile *file = nullptr;
-  uint64_t index = 0;
-  uint64_t kind = 0;  // NOS_CHUNK_*
-  uint64_t flags = 0; // NOS_CHUNK_*
-  uint64_t unit = 0;
-  uint64_t align = 1;
-  uint64_t size = 0;
-  ArrayRef<uint8_t> data;
-  ArrayRef<nos_relocation> relocs;
-  StringRef name; // Used by NOS_CHUNK_ATTACHED
-
-  // Linker state.
-  bool discarded = false;
-  bool live = false;
-  bool hasBoundFixup = false;       // Contains ABSOLUTE64
-  bool hasThreadIndexReloc = false; // Contains THREAD_INDEX_RELATIVE32
-  std::vector<InputChunk *> unwindChunks;
-
-  // Assigned during layout.
-  uint64_t regionRelOffset = 0; // Offset within region or TLS block
-  uint64_t outputOffset = 0;    // Final image offset or UEFI RVA
-};
-
-struct ObjSymbol {
-  StringRef name;
-  StringRef shape;
-  uint64_t scope = NOS_SCOPE_LOCAL;
-  uint64_t flags = 0;
-  uint64_t chunk = NOS_NO_INDEX;
+/// 名前の参照先。定義（塊の中の位置）、インポート、解けなかった参照のどれか。
+struct Target {
+  enum class Kind { None, Defined, Import, Unresolved };
+  Kind kind = Kind::None;
+  /// Defined：定義の塊と位置、名前の旗（NOS_SYM_FUNCTION、NOS_SYM_THREAD）
+  Chunk *chunk = nullptr;
   uint64_t offset = 0;
-  uint64_t size = 0;
-  uint64_t importIndex = NOS_NO_INDEX;
-};
-
-struct ObjImport {
-  StringRef library;
   uint64_t flags = 0;
+  /// Defined の IMAGE の名前の定義
+  const Definition *definition = nullptr;
+  /// Import
+  Import *import = nullptr;
+  /// Unresolved：誤りの文
+  std::string problem;
+
+  bool isDefined() const { return kind == Kind::Defined; }
+  bool isImport() const { return kind == Kind::Import; }
 };
 
-class ObjectFile {
-public:
-  ObjectFile(StringRef path, MemoryBufferRef mb) : path(path), mb(mb) {}
+struct ObjectInput;
 
-  bool parse();
+/// オブジェクトの塊（docs/nos.md の 5.1）
+struct Chunk {
+  ObjectInput *file = nullptr;
+  uint64_t index = 0;
+  const nos_chunk *raw = nullptr;
+  /// リンクの全体で数えた翻訳単位の番号
+  uint64_t unit = 0;
+  llvm::ArrayRef<uint8_t> data;
+  llvm::object::NOSSpan<nos_relocation> relocations;
+  /// CODE の塊の命令が要る機能の名前（byte の昇順）
+  std::vector<llvm::StringRef> features;
 
-  StringRef path;
-  MemoryBufferRef mb;
-  uint64_t fileIndex = 0;
+  /// 入口、エクスポート、表から届く
+  bool live = false;
+  /// REPEATABLE の定義を捨てた塊：残した定義の塊
+  Chunk *kept = nullptr;
+  /// 全部のアーキテクチャーで一つだけ置く塊の組の代表（代表は自分を指す）。組でなければ nullptr
+  Chunk *common = nullptr;
+
+  /// 置いた所：Piece の中の位置
+  Piece *piece = nullptr;
+  uint64_t pieceOffset = 0;
+  /// スレッドごとのデータの塊の、区画の中の位置
+  uint64_t threadOffset = 0;
+  /// 表の塊：オブジェクトの項ごとの、表の中の位置
+  std::vector<uint64_t> entryPositions;
+
+  uint64_t kind() const { return raw->kind; }
+  uint64_t bytes() const { return raw->bytes; }
+  bool isThread() const;
+  bool isTable() const { return raw->table != 0; }
+  std::string describe() const;
+};
+
+/// 捨てた REPEATABLE の定義の塊から、残した定義の塊をたどる
+Chunk *keptChunk(Chunk *c);
+
+/// 捨てた REPEATABLE の定義と共通の組を越えた、置く塊
+Chunk *placed(Chunk *c);
+
+struct ObjectInput {
+  std::string path;
+  llvm::object::NOSFile file;
+  /// 入力の順（ctx.objects の添字）
+  uint64_t order = 0;
+  Partition *partition = nullptr;
+  llvm::StringRef architecture;
+  bool branchTargets = false;
+  std::vector<Chunk> chunks;
+  llvm::object::NOSSpan<nos_symbol> symbols;
+  llvm::object::NOSSpan<nos_obj_import> imports;
+  llvm::object::NOSSpan<nos_obj_path> paths;
+  /// 名前ごとの参照先（Symbols.cpp が書く）
+  std::vector<Target> targets;
+  /// このオブジェクトの翻訳単位の番号の始まり
+  uint64_t unitBase = 0;
   uint64_t unitCount = 0;
-  StringRef strings;
-  StringRef shapes;
-  std::vector<uint64_t> features;
-  std::vector<InputChunk> chunks;
-  std::vector<ObjSymbol> rawSymbols;
-  std::vector<ObjImport> rawImports;
-  std::vector<nos_relocation> relocations;
 
-  // Parallel to rawSymbols: non-null for NOS_SCOPE_IMAGE symbols.
-  std::vector<Symbol *> resolvedSymbols;
+  explicit ObjectInput(llvm::object::NOSFile file) : file(std::move(file)) {}
 
-  // Chunks grouped by translation unit (0 .. unitCount - 1).
-  std::vector<std::vector<InputChunk *>> unitChunks;
-  std::vector<bool> unitLive;
+  llvm::object::NOSKey key(uint64_t symbol) const {
+    return file.key(&symbols[symbol]);
+  }
+  llvm::StringRef name(uint64_t symbol) const { return key(symbol).Name; }
+  /// 名前 symbol のインポートの相手のライブラリーの名前
+  llvm::StringRef importLibrary(uint64_t symbol) const {
+    const nos_obj_import &i = imports[symbols[symbol].import_index];
+    return file.text(i.library, i.library_bytes);
+  }
+  bool importOptional(uint64_t symbol) const {
+    return imports[symbols[symbol].import_index].flags & NOS_IMPORT_OPTIONAL;
+  }
+  std::vector<llvm::StringRef> features(uint64_t first, uint64_t count) const {
+    return file.names(first, count);
+  }
 };
 
-enum class ExportMatch {
-  None,
-  Matched,
-  ShapeMismatch,
-  Ambiguous,
+/// インポートの相手のイメージ
+struct LibraryInput {
+  std::string path;
+  llvm::object::NOSFile file;
+  llvm::StringRef name;
+
+  explicit LibraryInput(llvm::object::NOSFile file) : file(std::move(file)) {}
 };
 
-class LibraryFile {
-public:
-  LibraryFile(StringRef path, MemoryBufferRef mb) : path(path), mb(mb) {}
+/// 入力のファイルを一つ読む。種類は頭の kind で決まる。
+void addInputFile(llvm::StringRef path);
 
-  bool parse();
-  bool hasExport(StringRef name) const { return exports.contains(name); }
-  ExportMatch matchExport(StringRef name, StringRef shape) const;
+/// 名前の参照先の文（誤りの文に使う）
+std::string describeSymbol(const ObjectInput &file, uint64_t symbol);
 
-  StringRef path;
-  MemoryBufferRef mb;
-  uint64_t kind = 0; // NOS_KIND_LIBRARY or NOS_KIND_KERNEL
-  StringRef imageName;
-  // Union of EXPORTS and FORWARDS: name -> deduplicated list of calling shapes.
-  // An empty StringRef entry denotes an unshaped export (shape_bytes == 0).
-  llvm::StringMap<llvm::SmallVector<StringRef, 1>> exports;
-
-private:
-  void addExport(StringRef name, StringRef shape);
-};
-
-// Returns byte width patched by a NOS_RELOC_* kind, or 0 if invalid.
-uint64_t relocWidth(uint64_t kind);
-
-// Read and parse a positional input file (.NOBJ, .NLIB, or .NKRN).
-void addInputFile(StringRef path);
+/// 書き換えの項の場所の文（誤りの文に使う）
+std::string describeRelocation(const Chunk &c, const nos_relocation &r);
 
 } // namespace lld::nos
 

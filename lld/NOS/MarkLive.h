@@ -7,14 +7,15 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef LLD_NOS_MARKLIVE_H
-#define LLD_NOS_MARKLIVE_H
+#ifndef LLD_NOS_MARK_LIVE_H
+#define LLD_NOS_MARK_LIVE_H
 
 namespace lld::nos {
 
-// Perform chunk-level dead-stripping starting from roots (entry, init, fini,
-// exports, metadata chunks, and KEEP constructors) per docs/nos.md §5.1 & §5.5.
-void markLive();
+struct Partition;
+
+/// p の、届く塊と翻訳単位を決める。使われる参照の解けない名前は、ここで誤りにする。
+void markLive(Partition &p);
 
 } // namespace lld::nos
 

@@ -1,4 +1,4 @@
-//===- Uefi.cpp -------------------------------------------------*- C++ -*-===//
+//===- Uefi.cpp -----------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -6,540 +6,351 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// UEFI のアプリケーション（--kind=uefi）。UEFI の仕様がアプリケーションに PE32+ を求めるので、一つのアーキテクチャーの
+// 届く塊を、塊の種類ごとの区画に置いた PE32+ を書く（docs/nos.md の 8 章、PE/COFF の仕様）。ファームウェアが読み込みの
+// 時に結ぶ物（インポート、スレッドごとのデータ、関数の任意の道、表、巻き戻し、添付）は持てない。番地の語は、PE の
+// 基の書き換え（.reloc）で補正する。
+//
+//===----------------------------------------------------------------------===//
 
 #include "Uefi.h"
-#include "Config.h"
-#include "InputFiles.h"
+#include "Arch.h"
+#include "Output.h"
 #include "Symbols.h"
 #include "lld/Common/ErrorHandler.h"
+#include "llvm/BinaryFormat/COFF.h"
 #include "llvm/Support/Endian.h"
-#include "llvm/Support/FileOutputBuffer.h"
-#include <algorithm>
-#include <cstring>
-#include <limits>
-#include <vector>
+#include <deque>
 
 using namespace llvm;
+using namespace llvm::COFF;
 using namespace llvm::support::endian;
 
 namespace lld::nos {
 
 namespace {
 
-constexpr uint64_t kUefiImageBase = 0x0000000140000000ULL;
-constexpr uint32_t kSectionAlign = 0x1000;
-constexpr uint32_t kFileAlign = 0x200;
-
-constexpr uint16_t kDosMagic = 0x5A4D;               // "MZ"
-constexpr uint32_t kPeSignature = 0x00004550;        // "PE\0\0"
-constexpr uint16_t kMachineAmd64 = 0x8664;           // IMAGE_FILE_MACHINE_AMD64
-constexpr uint16_t kPe32PlusMagic = 0x020B;          // PE32+
-constexpr uint16_t kSubsystemEfiApp = 10;            // IMAGE_SUBSYSTEM_EFI_APPLICATION
-constexpr uint16_t kCoffCharacteristics = 0x0022;    // EXECUTABLE_IMAGE | LARGE_ADDRESS_AWARE
-constexpr uint16_t kDllCharacteristics = 0x0160;     // HIGH_ENTROPY_VA | DYNAMIC_BASE | NX_COMPAT
-
-constexpr uint32_t kSecCode = 0x60000020;            // CNT_CODE | MEM_EXECUTE | MEM_READ
-constexpr uint32_t kSecRdata = 0x40000040;           // CNT_INITIALIZED_DATA | MEM_READ
-constexpr uint32_t kSecData = 0xC0000040;            // CNT_INITIALIZED_DATA | MEM_READ | MEM_WRITE
-constexpr uint32_t kSecBss = 0xC0000080;             // CNT_UNINITIALIZED_DATA | MEM_READ | MEM_WRITE
-constexpr uint32_t kSecReloc = 0x42000040;           // CNT_INITIALIZED_DATA | MEM_DISCARDABLE | MEM_READ
-
-constexpr uint16_t kRelBasedAbsolute = 0;
-constexpr uint16_t kRelBasedDir64 = 10;
-
-constexpr uint32_t kDosHeaderSize = 64;
-constexpr uint32_t kPeSigSize = 4;
-constexpr uint32_t kCoffHeaderSize = 20;
-constexpr uint32_t kOptHeaderSize = 240;
-constexpr uint32_t kSectionHeaderSize = 40;
-
-struct PeSection {
-  char name[8] = {};
-  uint32_t virtualSize = 0;
-  uint32_t rva = 0;
-  uint32_t rawSize = 0;
-  uint32_t rawOffset = 0;
-  uint32_t characteristics = 0;
+/// 塊の種類ごとの区画（PE/COFF の仕様の Special Sections）
+struct SectionKind {
+  uint64_t chunkKind;
+  StringRef name;
+  uint32_t characteristics;
 };
 
-bool fitsUint32(uint64_t v) {
-  return v <= std::numeric_limits<uint32_t>::max();
-}
+const SectionKind sectionKinds[] = {
+    {NOS_CHUNK_CODE, ".text", IMAGE_SCN_CNT_CODE | IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_MEM_READ},
+    {NOS_CHUNK_CONSTANT, ".rdata", IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ},
+    {NOS_CHUNK_DATA, ".data",
+     IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE},
+    {NOS_CHUNK_ZERO, ".bss",
+     IMAGE_SCN_CNT_UNINITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE},
+};
 
-bool fitsInt32(int64_t v) {
-  return v >= std::numeric_limits<int32_t>::min() &&
-         v <= std::numeric_limits<int32_t>::max();
-}
+// PE/COFF の仕様の大きさ：MS-DOS の頭の e_lfanew の位置、署名、COFF の頭、PE32+ の任意の頭の決まった欄、データの
+// ディレクトリーの項と数（Optional Header Data Directories の 16 項）、区画の頭。基の書き換えの塊は 4K のページごと
+// （The .reloc Section）。
+constexpr uint64_t dosNewHeaderField = 0x3c;
+constexpr uint64_t dosHeaderBytes = 0x40;
+constexpr uint64_t coffHeaderBytes = 20;
+constexpr uint64_t optionalFixedBytes = 112;
+constexpr uint64_t dataDirectoryBytes = 8;
+constexpr uint64_t dataDirectoryCount = 16;
+constexpr uint64_t sectionHeaderBytes = 40;
+constexpr uint64_t baseRelocationPage = 4096;
 
-bool resolveTargetRva(const ObjectFile *obj, uint64_t symIdx, uint64_t &outRva,
-                      StringRef &outName) {
-  if (symIdx == NOS_NO_INDEX)
-    return false;
-  const ObjSymbol &raw = obj->rawSymbols[static_cast<size_t>(symIdx)];
-  outName = raw.name;
-  if (raw.scope == NOS_SCOPE_LOCAL) {
-    if ((raw.flags & NOS_SYM_DEFINED) == 0)
-      return false;
-    const InputChunk &c = obj->chunks[static_cast<size_t>(raw.chunk)];
-    outRva = c.outputOffset + raw.offset;
-    return true;
+struct Section {
+  StringRef name;
+  uint32_t characteristics = 0;
+  std::vector<Chunk *> chunks;
+  uint64_t rva = 0;
+  uint64_t virtualBytes = 0;
+  /// ファイルの中の位置と大きさ（中身を持たない区画は 0）
+  uint64_t fileOffset = 0;
+  uint64_t rawBytes = 0;
+};
+
+class UefiWriter {
+public:
+  explicit UefiWriter(Partition &p) : p(p), arch(*p.arch) {}
+  void run();
+
+private:
+  bool check();
+  void layout();
+  void applyRelocations(Chunk &c);
+  void buildBaseRelocations();
+  void writeHeaders(uint8_t *b);
+  uint64_t rvaOf(Chunk *c, uint64_t offset) const {
+    c = placed(c);
+    return c->piece->position + offset;
   }
-  const Symbol *sym = obj->resolvedSymbols[static_cast<size_t>(symIdx)];
-  if (!sym || !sym->isDefined() || !sym->chunk)
-    return false;
-  outRva = sym->chunk->outputOffset + sym->offset;
-  return true;
+
+  Partition &p;
+  const Arch &arch;
+  std::vector<Section> sections;
+  std::deque<Piece> pieces;
+  std::vector<uint64_t> dir64;
+  std::vector<uint8_t> relocBlocks;
+  uint64_t headerBytes = 0;
+  uint64_t imageBytes = 0;
+  /// 読み込んだ形（RVA で引く）
+  std::vector<uint8_t> image;
+};
+
+bool UefiWriter::check() {
+  if (!p.exports.empty() || !p.forwards.empty())
+    error("UEFI のアプリケーションはエクスポートと転送を持てない");
+  if (!p.paths.empty())
+    error("UEFI のアプリケーションは関数の任意の道を持てない（道を選ぶ読み込みが無い）");
+  for (ObjectInput *o : p.objects)
+    for (Chunk &c : o->chunks) {
+      if (!c.live)
+        continue;
+      if (c.isTable()) {
+        error(c.describe() + "：UEFI のアプリケーションは表の塊を持てない");
+        continue;
+      }
+      // 要る機能は、読み込みの時に確かめる者がいない（ブートローダーは下限を自分で確かめる：docs/nos.md の 8 章）
+      if (c.kind() == NOS_CHUNK_CODE && !(c.raw->flags & NOS_CHUNK_ASSUMED) &&
+          !c.features.empty())
+        error(c.describe() + "：UEFI のアプリケーションのコードが、アーキテクチャーの下限の外の機能 「" +
+              join(c.features, ",") + "」を要る");
+      if (none_of(sectionKinds, [&](const SectionKind &k) { return k.chunkKind == c.kind(); }))
+        error(c.describe() + "：" + object::getNOSChunkKindName(c.kind()) +
+              " の塊は UEFI のアプリケーションに置けない");
+    }
+  return errorCount() == 0;
 }
 
-std::vector<uint8_t> buildBaseRelocTable(std::vector<uint32_t> &rvas) {
-  std::sort(rvas.begin(), rvas.end());
-  rvas.erase(std::unique(rvas.begin(), rvas.end()), rvas.end());
+void UefiWriter::layout() {
+  uint64_t page = arch.pageBytes;
+  for (const SectionKind &k : sectionKinds) {
+    Section s;
+    s.name = k.name;
+    s.characteristics = k.characteristics;
+    for (ObjectInput *o : p.objects)
+      for (Chunk &c : o->chunks)
+        if (c.live && c.kind() == k.chunkKind)
+          s.chunks.push_back(&c);
+    if (!s.chunks.empty())
+      sections.push_back(std::move(s));
+  }
+  // .reloc は書き換えの数が決まってから足す
+  uint64_t sectionCount = sections.size() + 1;
+  headerBytes = alignUp(dosHeaderBytes + sizeof(PEMagic) + coffHeaderBytes + optionalFixedBytes +
+                            dataDirectoryCount * dataDirectoryBytes +
+                            sectionCount * sectionHeaderBytes,
+                        page);
+  uint64_t rva = headerBytes;
+  for (Section &s : sections) {
+    s.rva = rva;
+    uint64_t at = 0;
+    for (Chunk *c : s.chunks) {
+      if (c->raw->align > page) {
+        error(c->describe() + "：揃え " + Twine(c->raw->align) +
+              " が、区画の揃え（ページ " + Twine(page) + "）を超える");
+        continue;
+      }
+      at = alignUp(at, c->raw->align);
+      pieces.push_back({c->bytes(), c->raw->align, s.rva + at});
+      c->piece = &pieces.back();
+      at += c->bytes();
+    }
+    s.virtualBytes = at;
+    bool zero = s.characteristics & IMAGE_SCN_CNT_UNINITIALIZED_DATA;
+    s.rawBytes = zero ? 0 : alignUp(at, page);
+    rva = alignUp(rva + at, page);
+  }
+  imageBytes = rva;
+}
 
-  std::vector<uint8_t> out;
-  size_t i = 0;
-  while (i < rvas.size()) {
-    uint32_t pageRva = rvas[i] & ~0xFFFu;
-    size_t j = i + 1;
-    while (j < rvas.size() && (rvas[j] & ~0xFFFu) == pageRva)
+void UefiWriter::applyRelocations(Chunk &c) {
+  uint64_t at = c.piece->position;
+  for (const nos_relocation &r : c.relocations) {
+    const Target &t = targetOf(c, r);
+    auto fail = [&](const Twine &msg) { error(describeRelocation(c, r) + "：" + msg); };
+    if (!t.isDefined()) {
+      if (t.isImport())
+        fail("UEFI のアプリケーションはインポートを持てない");
+      continue; // 解けない名前は MarkLive が誤りにした
+    }
+    uint8_t *loc = image.data() + at + r.offset;
+    int64_t S = static_cast<int64_t>(rvaOf(t.chunk, t.offset));
+    int64_t A = static_cast<int64_t>(r.addend);
+    int64_t P = static_cast<int64_t>(at + r.offset);
+    auto put32 = [&](int64_t v) {
+      if (v != static_cast<int32_t>(v))
+        fail("値が 32 bit の幅に届かない（docs/nos.md の 5.4）");
+      else
+        write32le(loc, static_cast<uint32_t>(v));
+    };
+    switch (r.kind) {
+    case NOS_RELOC_ABSOLUTE64:
+      if (c.kind() == NOS_CHUNK_CODE) {
+        fail("CODE の塊に番地の語は置けない");
+        break;
+      }
+      // ImageBase は 0 で、番地の語は RVA を書き、ファームウェアが置いた番地を足す
+      write64le(loc, S + A);
+      dir64.push_back(at + r.offset);
+      break;
+    case NOS_RELOC_RELATIVE32:
+      put32(S + A - P);
+      break;
+    case NOS_RELOC_RELATIVE64:
+      write64le(loc, S + A - P);
+      break;
+    case NOS_RELOC_IMAGE64:
+      write64le(loc, S + A);
+      break;
+    default:
+      fail("UEFI のアプリケーションは、この書き換えを持てない（スレッドごとのデータ、インポートの語、道の語）");
+    }
+  }
+}
+
+/// 基の書き換え（PE/COFF の仕様の The .reloc Section）：4K のページごとの塊に、IMAGE_REL_BASED_DIR64 の項を並べ、塊を
+/// 32 bit に揃える
+void UefiWriter::buildBaseRelocations() {
+  llvm::sort(dir64);
+  for (uint64_t i = 0; i < dir64.size();) {
+    uint64_t pageRva = dir64[i] & ~(baseRelocationPage - 1);
+    uint64_t j = i;
+    while (j < dir64.size() && (dir64[j] & ~(baseRelocationPage - 1)) == pageRva)
       ++j;
-
-    size_t count = j - i;
-    size_t paddedCount = (count + 1) & ~size_t(1);
-    uint32_t blockSize = static_cast<uint32_t>(8 + paddedCount * 2);
-
-    size_t base = out.size();
-    out.resize(base + blockSize, 0);
-    write32le(out.data() + base + 0, pageRva);
-    write32le(out.data() + base + 4, blockSize);
-    for (size_t k = 0; k < count; ++k) {
-      uint16_t entry = static_cast<uint16_t>((kRelBasedDir64 << 12) |
-                                             (rvas[i + k] & 0xFFFu));
-      write16le(out.data() + base + 8 + k * 2, entry);
-    }
-    if (count & 1) {
-      write16le(out.data() + base + 8 + count * 2, kRelBasedAbsolute);
-    }
+    uint64_t entries = j - i;
+    uint64_t blockBytes = 8 + alignUp(entries * 2, 4);
+    uint64_t at = relocBlocks.size();
+    relocBlocks.resize(at + blockBytes, 0);
+    write32le(relocBlocks.data() + at, static_cast<uint32_t>(pageRva));
+    write32le(relocBlocks.data() + at + 4, static_cast<uint32_t>(blockBytes));
+    for (uint64_t k = 0; k < entries; ++k)
+      write16le(relocBlocks.data() + at + 8 + k * 2,
+                static_cast<uint16_t>((IMAGE_REL_BASED_DIR64 << 12) |
+                                      (dir64[i + k] - pageRva)));
     i = j;
   }
-  return out;
+}
+
+void UefiWriter::writeHeaders(uint8_t *b) {
+  // MS-DOS の頭：識別の印と、PE の署名の位置だけを持つ
+  b[0] = 'M';
+  b[1] = 'Z';
+  write32le(b + dosNewHeaderField, dosHeaderBytes);
+  std::memcpy(b + dosHeaderBytes, PEMagic, sizeof(PEMagic));
+
+  uint8_t *coff = b + dosHeaderBytes + sizeof(PEMagic);
+  write16le(coff + 0, arch.peMachine);
+  write16le(coff + 2, static_cast<uint16_t>(sections.size()));
+  write16le(coff + 16, optionalFixedBytes + dataDirectoryCount * dataDirectoryBytes);
+  write16le(coff + 18, IMAGE_FILE_EXECUTABLE_IMAGE | IMAGE_FILE_LARGE_ADDRESS_AWARE);
+
+  uint8_t *opt = coff + coffHeaderBytes;
+  uint64_t code = 0, initialized = 0, uninitialized = 0, baseOfCode = 0;
+  for (const Section &s : sections) {
+    if (s.characteristics & IMAGE_SCN_CNT_CODE) {
+      code += s.rawBytes;
+      if (!baseOfCode)
+        baseOfCode = s.rva;
+    } else if (s.characteristics & IMAGE_SCN_CNT_UNINITIALIZED_DATA) {
+      uninitialized += alignUp(s.virtualBytes, arch.pageBytes);
+    } else {
+      initialized += s.rawBytes;
+    }
+  }
+  write16le(opt + 0, PE32Header::PE32_PLUS);
+  write32le(opt + 4, static_cast<uint32_t>(code));
+  write32le(opt + 8, static_cast<uint32_t>(initialized));
+  write32le(opt + 12, static_cast<uint32_t>(uninitialized));
+  write32le(opt + 16, static_cast<uint32_t>(rvaOf(p.entry.chunk, p.entry.offset)));
+  write32le(opt + 20, static_cast<uint32_t>(baseOfCode));
+  write64le(opt + 24, 0); // ImageBase
+  write32le(opt + 32, static_cast<uint32_t>(arch.pageBytes)); // SectionAlignment
+  write32le(opt + 36, static_cast<uint32_t>(arch.pageBytes)); // FileAlignment
+  write32le(opt + 56, static_cast<uint32_t>(imageBytes));
+  write32le(opt + 60, static_cast<uint32_t>(headerBytes));
+  write16le(opt + 68, IMAGE_SUBSYSTEM_EFI_APPLICATION);
+  write16le(opt + 70, IMAGE_DLL_CHARACTERISTICS_HIGH_ENTROPY_VA |
+                          IMAGE_DLL_CHARACTERISTICS_DYNAMIC_BASE |
+                          IMAGE_DLL_CHARACTERISTICS_NX_COMPAT);
+  write32le(opt + 108, dataDirectoryCount);
+  uint8_t *dirs = opt + optionalFixedBytes;
+  for (const Section &s : sections)
+    if (s.name == ".reloc") {
+      write32le(dirs + BASE_RELOCATION_TABLE * dataDirectoryBytes, static_cast<uint32_t>(s.rva));
+      write32le(dirs + BASE_RELOCATION_TABLE * dataDirectoryBytes + 4,
+                static_cast<uint32_t>(s.virtualBytes));
+    }
+
+  uint8_t *sh = dirs + dataDirectoryCount * dataDirectoryBytes;
+  for (const Section &s : sections) {
+    std::memcpy(sh, s.name.data(), std::min<size_t>(s.name.size(), COFF::NameSize));
+    write32le(sh + 8, static_cast<uint32_t>(s.virtualBytes));
+    write32le(sh + 12, static_cast<uint32_t>(s.rva));
+    write32le(sh + 16, static_cast<uint32_t>(s.rawBytes));
+    write32le(sh + 20, static_cast<uint32_t>(s.fileOffset));
+    write32le(sh + 36, s.characteristics);
+    sh += sectionHeaderBytes;
+  }
+}
+
+void UefiWriter::run() {
+  if (!check())
+    return;
+  layout();
+  if (errorCount())
+    return;
+  image.assign(imageBytes, 0);
+  for (const Section &s : sections)
+    if (s.characteristics & IMAGE_SCN_CNT_CODE)
+      std::memset(image.data() + s.rva, arch.codeFill, s.virtualBytes);
+  for (const Section &s : sections)
+    for (Chunk *c : s.chunks) {
+      if (!c->data.empty())
+        std::memcpy(image.data() + c->piece->position, c->data.data(), c->data.size());
+      applyRelocations(*c);
+    }
+  if (errorCount())
+    return;
+  buildBaseRelocations();
+  if (!relocBlocks.empty()) {
+    Section reloc;
+    reloc.name = ".reloc";
+    reloc.characteristics =
+        IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_DISCARDABLE;
+    reloc.rva = imageBytes;
+    reloc.virtualBytes = relocBlocks.size();
+    reloc.rawBytes = alignUp(relocBlocks.size(), arch.pageBytes);
+    imageBytes += reloc.rawBytes;
+    image.resize(imageBytes, 0);
+    std::memcpy(image.data() + reloc.rva, relocBlocks.data(), relocBlocks.size());
+    sections.push_back(reloc);
+  }
+  // PE32+ の RVA と大きさの欄は 32 bit（PE/COFF の仕様）
+  if (imageBytes > UINT32_MAX) {
+    error("UEFI のアプリケーションが 4 GiB を超え、PE32+ の 32 bit の欄に入らない");
+    return;
+  }
+  // ファイルには、頭と、中身を持つ区画だけを、FileAlignment（ページ）に揃えて続ける
+  uint64_t fileBytes = headerBytes;
+  for (Section &s : sections)
+    if (s.rawBytes) {
+      s.fileOffset = fileBytes;
+      fileBytes += s.rawBytes;
+    }
+  std::vector<uint8_t> out(fileBytes, 0);
+  // 区画の頭の数は .reloc を入れて数えてある。.reloc が無ければ、その分は 0 のまま残る
+  writeHeaders(out.data());
+  for (const Section &s : sections)
+    if (s.rawBytes)
+      std::memcpy(out.data() + s.fileOffset, image.data() + s.rva,
+                  std::min(s.rawBytes, imageBytes - s.rva));
+  writeFile(ctx.arg.out, out);
 }
 
 } // namespace
 
-void writeUefiImage() {
-  if (!ctx.libraryFiles.empty()) {
-    error("--kind=uefi does not support .NLIB/.NKRN imports");
-    return;
-  }
-  if (!ctx.attachedFiles.empty()) {
-    error("--kind=uefi does not support --attach");
-    return;
-  }
-
-  std::vector<InputChunk *> textChunks;
-  std::vector<InputChunk *> rdataChunks;
-  std::vector<InputChunk *> dataChunks;
-  std::vector<InputChunk *> zeroChunks;
-
-  for (ObjectFile *obj : ctx.objectFiles) {
-    for (InputChunk &c : obj->chunks) {
-      if (!c.live || c.discarded)
-        continue;
-      switch (c.kind) {
-      case NOS_CHUNK_CODE:
-        textChunks.push_back(&c);
-        break;
-      case NOS_CHUNK_CONSTANT:
-        rdataChunks.push_back(&c);
-        break;
-      case NOS_CHUNK_DATA:
-        dataChunks.push_back(&c);
-        break;
-      case NOS_CHUNK_ZERO:
-        zeroChunks.push_back(&c);
-        break;
-      case NOS_CHUNK_THREAD_DATA:
-      case NOS_CHUNK_THREAD_ZERO:
-        error(obj->path + ": thread-local storage is not supported in --kind=uefi");
-        return;
-      case NOS_CHUNK_CONSTRUCTORS:
-      case NOS_CHUNK_UNWIND:
-      case NOS_CHUNK_ATTACHED:
-        // Not part of PE32+ UEFI executable image.
-        break;
-      default:
-        error(obj->path + ": unsupported chunk kind " + Twine(c.kind) +
-              " for --kind=uefi");
-        return;
-      }
-    }
-  }
-
-  auto layoutChunks = [](const std::vector<InputChunk *> &chunks,
-                         uint64_t &sizeOut) -> bool {
-    uint64_t cur = 0;
-    for (InputChunk *c : chunks) {
-      if (!checkedAlignTo(cur, c->align, cur))
-        return false;
-      c->regionRelOffset = cur;
-      if (!checkedAdd(cur, c->size, cur))
-        return false;
-    }
-    sizeOut = cur;
-    return true;
-  };
-
-  uint64_t textBytes = 0;
-  uint64_t rdataBytes = 0;
-  uint64_t dataInitBytes = 0;
-  uint64_t dataTotalBytes = 0;
-
-  if (!layoutChunks(textChunks, textBytes) ||
-      !layoutChunks(rdataChunks, rdataBytes) ||
-      !layoutChunks(dataChunks, dataInitBytes)) {
-    error("section layout overflow in --kind=uefi");
-    return;
-  }
-
-  dataTotalBytes = dataInitBytes;
-  for (InputChunk *c : zeroChunks) {
-    if (!checkedAlignTo(dataTotalBytes, c->align, dataTotalBytes)) {
-      error("BSS layout overflow in --kind=uefi");
-      return;
-    }
-    c->regionRelOffset = dataTotalBytes;
-    if (!checkedAdd(dataTotalBytes, c->size, dataTotalBytes)) {
-      error("BSS layout overflow in --kind=uefi");
-      return;
-    }
-  }
-
-  // Assign RVAs starting at kSectionAlign (0x1000).
-  uint64_t rvaCursor = kSectionAlign;
-
-  bool hasText = textBytes > 0;
-  bool hasRdata = rdataBytes > 0;
-  bool hasData = dataTotalBytes > 0;
-
-  PeSection textSec{};
-  PeSection rdataSec{};
-  PeSection dataSec{};
-  PeSection relocSec{};
-
-  if (hasText) {
-    std::memcpy(textSec.name, ".text", 5);
-    textSec.rva = static_cast<uint32_t>(rvaCursor);
-    textSec.virtualSize = static_cast<uint32_t>(textBytes);
-    textSec.characteristics = kSecCode;
-    for (InputChunk *c : textChunks)
-      c->outputOffset = rvaCursor + c->regionRelOffset;
-    rvaCursor = alignToU64(rvaCursor + textBytes, kSectionAlign);
-  }
-
-  if (hasRdata) {
-    std::memcpy(rdataSec.name, ".rdata", 6);
-    rdataSec.rva = static_cast<uint32_t>(rvaCursor);
-    rdataSec.virtualSize = static_cast<uint32_t>(rdataBytes);
-    rdataSec.characteristics = kSecRdata;
-    for (InputChunk *c : rdataChunks)
-      c->outputOffset = rvaCursor + c->regionRelOffset;
-    rvaCursor = alignToU64(rvaCursor + rdataBytes, kSectionAlign);
-  }
-
-  if (hasData) {
-    std::memcpy(dataSec.name, ".data", 5);
-    dataSec.rva = static_cast<uint32_t>(rvaCursor);
-    dataSec.virtualSize = static_cast<uint32_t>(dataTotalBytes);
-    dataSec.characteristics = dataInitBytes > 0 ? kSecData : kSecBss;
-    for (InputChunk *c : dataChunks)
-      c->outputOffset = rvaCursor + c->regionRelOffset;
-    for (InputChunk *c : zeroChunks)
-      c->outputOffset = rvaCursor + c->regionRelOffset;
-    rvaCursor = alignToU64(rvaCursor + dataTotalBytes, kSectionAlign);
-  }
-
-  // Collect all 64-bit base relocation RVAs (ABSOLUTE64).
-  std::vector<uint32_t> baseRelocRvas;
-  auto collectRelocs = [&](const std::vector<InputChunk *> &chunks) -> bool {
-    for (const InputChunk *c : chunks) {
-      for (const nos_relocation &r : c->relocs) {
-        if (r.kind == NOS_RELOC_ABSOLUTE64) {
-          uint64_t siteRva = c->outputOffset + r.offset;
-          if (!fitsUint32(siteRva)) {
-            error("UEFI relocation RVA exceeds 32-bit PE32+ limit");
-            return false;
-          }
-          baseRelocRvas.push_back(static_cast<uint32_t>(siteRva));
-        }
-      }
-    }
-    return true;
-  };
-  if (!collectRelocs(textChunks) || !collectRelocs(rdataChunks) ||
-      !collectRelocs(dataChunks))
-    return;
-
-  std::vector<uint8_t> relocTable = buildBaseRelocTable(baseRelocRvas);
-  bool hasReloc = !relocTable.empty();
-
-  if (hasReloc) {
-    std::memcpy(relocSec.name, ".reloc", 6);
-    relocSec.rva = static_cast<uint32_t>(rvaCursor);
-    relocSec.virtualSize = static_cast<uint32_t>(relocTable.size());
-    relocSec.characteristics = kSecReloc;
-    rvaCursor = alignToU64(rvaCursor + relocTable.size(), kSectionAlign);
-  }
-
-  if (!fitsUint32(rvaCursor)) {
-    error("UEFI PE32+ image size exceeds 4 GiB limit");
-    return;
-  }
-  const uint32_t sizeOfImage = static_cast<uint32_t>(rvaCursor);
-
-  // Build ordered section list and compute file offsets.
-  std::vector<PeSection *> sections;
-  if (hasText)
-    sections.push_back(&textSec);
-  if (hasRdata)
-    sections.push_back(&rdataSec);
-  if (hasData)
-    sections.push_back(&dataSec);
-  if (hasReloc)
-    sections.push_back(&relocSec);
-
-  const uint32_t headersEnd =
-      kDosHeaderSize + kPeSigSize + kCoffHeaderSize + kOptHeaderSize +
-      static_cast<uint32_t>(sections.size()) * kSectionHeaderSize;
-  const uint32_t sizeOfHeaders =
-      static_cast<uint32_t>(alignToU64(headersEnd, kFileAlign));
-  if (sizeOfHeaders > kSectionAlign) {
-    error("UEFI PE32+ headers exceed section alignment");
-    return;
-  }
-
-  uint64_t fileCursor = sizeOfHeaders;
-  if (hasText) {
-    textSec.rawOffset = static_cast<uint32_t>(fileCursor);
-    textSec.rawSize = static_cast<uint32_t>(alignToU64(textBytes, kFileAlign));
-    fileCursor += textSec.rawSize;
-  }
-  if (hasRdata) {
-    rdataSec.rawOffset = static_cast<uint32_t>(fileCursor);
-    rdataSec.rawSize = static_cast<uint32_t>(alignToU64(rdataBytes, kFileAlign));
-    fileCursor += rdataSec.rawSize;
-  }
-  if (hasData) {
-    if (dataInitBytes > 0) {
-      dataSec.rawOffset = static_cast<uint32_t>(fileCursor);
-      dataSec.rawSize =
-          static_cast<uint32_t>(alignToU64(dataInitBytes, kFileAlign));
-      fileCursor += dataSec.rawSize;
-    } else {
-      dataSec.rawOffset = 0;
-      dataSec.rawSize = 0;
-    }
-  }
-  if (hasReloc) {
-    relocSec.rawOffset = static_cast<uint32_t>(fileCursor);
-    relocSec.rawSize =
-        static_cast<uint32_t>(alignToU64(relocTable.size(), kFileAlign));
-    fileCursor += relocSec.rawSize;
-  }
-
-  // Resolve entry point RVA.
-  bool entryAmbiguous = false;
-  const Symbol *entrySym =
-      ctx.symtab->findUniqueDefined(ctx.arg.entrySym, entryAmbiguous);
-  if (entryAmbiguous) {
-    error("UEFI entry symbol '" + ctx.arg.entrySym +
-          "' is ambiguous: multiple definitions with different calling shapes exist");
-    return;
-  }
-  if (!entrySym || !entrySym->isDefined() || !entrySym->chunk) {
-    error("UEFI entry symbol '" + ctx.arg.entrySym + "' is not defined");
-    return;
-  }
-  const uint64_t entryRva64 = entrySym->chunk->outputOffset + entrySym->offset;
-  if (!fitsUint32(entryRva64)) {
-    error("UEFI entry RVA exceeds 32-bit PE32+ limit");
-    return;
-  }
-  const uint32_t entryRva = static_cast<uint32_t>(entryRva64);
-
-  Expected<std::unique_ptr<FileOutputBuffer>> bufOrErr =
-      FileOutputBuffer::create(ctx.arg.outFile, static_cast<size_t>(fileCursor));
-  if (!bufOrErr) {
-    error("cannot open output file " + ctx.arg.outFile + ": " +
-          llvm::toString(bufOrErr.takeError()));
-    return;
-  }
-  std::unique_ptr<FileOutputBuffer> buffer = std::move(*bufOrErr);
-  uint8_t *out = buffer->getBufferStart();
-  std::memset(out, 0, static_cast<size_t>(fileCursor));
-
-  // 1. DOS Header (64 bytes).
-  write16le(out + 0x00, kDosMagic);
-  write32le(out + 0x3C, kDosHeaderSize);
-
-  // 2. PE Signature (4 bytes).
-  write32le(out + 0x40, kPeSignature);
-
-  // 3. COFF File Header (20 bytes at 0x44).
-  uint8_t *coff = out + 0x44;
-  write16le(coff + 0, kMachineAmd64);
-  write16le(coff + 2, static_cast<uint16_t>(sections.size()));
-  write32le(coff + 4, 0); // TimeDateStamp
-  write32le(coff + 8, 0); // PointerToSymbolTable
-  write32le(coff + 12, 0); // NumberOfSymbols
-  write16le(coff + 16, kOptHeaderSize);
-  write16le(coff + 18, kCoffCharacteristics);
-
-  // 4. PE32+ Optional Header (240 bytes at 0x58).
-  uint8_t *opt = out + 0x58;
-  uint32_t sizeOfInitData =
-      rdataSec.rawSize + (dataInitBytes > 0 ? dataSec.rawSize : 0) +
-      relocSec.rawSize;
-  uint32_t sizeOfUninitData = 0;
-  if (hasData && dataTotalBytes > dataInitBytes) {
-    sizeOfUninitData = static_cast<uint32_t>(
-        alignToU64(dataTotalBytes - dataInitBytes, kFileAlign));
-  }
-
-  write16le(opt + 0, kPe32PlusMagic);
-  opt[2] = 1; // MajorLinkerVersion
-  opt[3] = 0; // MinorLinkerVersion
-  write32le(opt + 4, textSec.rawSize);
-  write32le(opt + 8, sizeOfInitData);
-  write32le(opt + 12, sizeOfUninitData);
-  write32le(opt + 16, entryRva);
-  write32le(opt + 20, hasText ? textSec.rva : 0);
-
-  write64le(opt + 24, kUefiImageBase);
-  write32le(opt + 32, kSectionAlign);
-  write32le(opt + 36, kFileAlign);
-  // OS / Image / Subsystem / Win32 versions remain 0.
-  write32le(opt + 56, sizeOfImage);
-  write32le(opt + 60, sizeOfHeaders);
-  write32le(opt + 64, 0); // CheckSum
-  write16le(opt + 68, kSubsystemEfiApp);
-  write16le(opt + 70, kDllCharacteristics);
-  // Stack/Heap reserve/commit and LoaderFlags remain 0.
-  write32le(opt + 108, 16); // NumberOfRvaAndSizes
-
-  if (hasReloc) {
-    // DataDirectory[5] = IMAGE_DIRECTORY_ENTRY_BASERELOC.
-    write32le(opt + 112 + 5 * 8 + 0, relocSec.rva);
-    write32le(opt + 112 + 5 * 8 + 4, static_cast<uint32_t>(relocTable.size()));
-  }
-
-  // 5. Section Headers (40 bytes each at 0x148).
-  uint8_t *sh = out + 0x148;
-  for (size_t i = 0; i < sections.size(); ++i) {
-    const PeSection *s = sections[i];
-    uint8_t *p = sh + i * kSectionHeaderSize;
-    std::memcpy(p + 0, s->name, 8);
-    write32le(p + 8, s->virtualSize);
-    write32le(p + 12, s->rva);
-    write32le(p + 16, s->rawSize);
-    write32le(p + 20, s->rawOffset);
-    write32le(p + 36, s->characteristics);
-  }
-
-  // 6. Copy section payloads and apply relocations.
-  auto copyAndRelocate = [&](const std::vector<InputChunk *> &chunks,
-                             uint32_t secRawOff) {
-    for (const InputChunk *c : chunks) {
-      if (c->size > 0) {
-        std::memcpy(out + secRawOff + c->regionRelOffset, c->data.data(),
-                    static_cast<size_t>(c->size));
-      }
-      const ObjectFile *obj = c->file;
-      for (const nos_relocation &r : c->relocs) {
-        uint8_t *loc = out + secRawOff + c->regionRelOffset + r.offset;
-        const uint64_t siteRva = c->outputOffset + r.offset;
-        const int64_t addend = static_cast<int64_t>(r.addend);
-
-        switch (r.kind) {
-        case NOS_RELOC_ABSOLUTE64: {
-          uint64_t targetRva = 0;
-          StringRef name;
-          if (!resolveTargetRva(obj, r.symbol, targetRva, name)) {
-            error(obj->path + ": unresolved UEFI ABSOLUTE64 target '" + name +
-                  "'");
-            continue;
-          }
-          uint64_t val = static_cast<uint64_t>(
-              static_cast<int64_t>(kUefiImageBase + targetRva) + addend);
-          write64le(loc, val);
-          break;
-        }
-        case NOS_RELOC_IMAGE64: {
-          uint64_t targetRva = 0;
-          StringRef name;
-          if (!resolveTargetRva(obj, r.symbol, targetRva, name)) {
-            error(obj->path + ": unresolved UEFI IMAGE64 target '" + name +
-                  "'");
-            continue;
-          }
-          uint64_t val =
-              static_cast<uint64_t>(static_cast<int64_t>(targetRva) + addend);
-          write64le(loc, val);
-          break;
-        }
-        case NOS_RELOC_RELATIVE32: {
-          uint64_t targetRva = 0;
-          StringRef name;
-          if (!resolveTargetRva(obj, r.symbol, targetRva, name)) {
-            error(obj->path + ": unresolved UEFI RELATIVE32 target '" + name +
-                  "'");
-            continue;
-          }
-          int64_t val = static_cast<int64_t>(targetRva) + addend -
-                        static_cast<int64_t>(siteRva + 4);
-          if (!fitsInt32(val)) {
-            error(obj->path + ": UEFI RELATIVE32 overflow for '" + name + "'");
-            continue;
-          }
-          write32le(loc, static_cast<uint32_t>(static_cast<int32_t>(val)));
-          break;
-        }
-        case NOS_RELOC_RELATIVE64: {
-          uint64_t targetRva = 0;
-          StringRef name;
-          if (!resolveTargetRva(obj, r.symbol, targetRva, name)) {
-            error(obj->path + ": unresolved UEFI RELATIVE64 target '" + name +
-                  "'");
-            continue;
-          }
-          int64_t val = static_cast<int64_t>(targetRva) + addend -
-                        static_cast<int64_t>(siteRva);
-          write64le(loc, static_cast<uint64_t>(val));
-          break;
-        }
-        default:
-          error(obj->path + ": relocation kind " + Twine(r.kind) +
-                " is not supported in --kind=uefi");
-          break;
-        }
-      }
-    }
-  };
-
-  if (hasText)
-    copyAndRelocate(textChunks, textSec.rawOffset);
-  if (hasRdata)
-    copyAndRelocate(rdataChunks, rdataSec.rawOffset);
-  if (hasData && dataInitBytes > 0)
-    copyAndRelocate(dataChunks, dataSec.rawOffset);
-  if (hasReloc)
-    std::memcpy(out + relocSec.rawOffset, relocTable.data(), relocTable.size());
-
-  if (errorCount() > 0)
-    return;
-
-  if (Error e = buffer->commit())
-    error("failed to write " + ctx.arg.outFile + ": " +
-          llvm::toString(std::move(e)));
-}
+void writeUefi() { UefiWriter(*ctx.partitions.front()).run(); }
 
 } // namespace lld::nos

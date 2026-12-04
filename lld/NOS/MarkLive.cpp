@@ -1,4 +1,4 @@
-//===- MarkLive.cpp ---------------------------------------------*- C++ -*-===//
+//===- MarkLive.cpp -------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -6,13 +6,18 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// 届く塊を決める（docs/nos.md の 5.1、5.5）。入口、エクスポート、表の塊からたどり、届かない塊を捨てる。表の塊と旗 KEEP
+// の塊は、その翻訳単位の塊が一つでも残る時に残る。巻き戻しの記録は、記録する関数が残る時に残り、スコープの表を残す。
+//
+//===----------------------------------------------------------------------===//
 
 #include "MarkLive.h"
-#include "Config.h"
-#include "InputFiles.h"
 #include "Symbols.h"
 #include "lld/Common/ErrorHandler.h"
-#include "llvm/ADT/SmallVector.h"
+#include <cstddef>
+#include <map>
+#include <set>
 
 using namespace llvm;
 
@@ -20,170 +25,113 @@ namespace lld::nos {
 
 namespace {
 
-InputChunk *resolveRelocChunk(ObjectFile *obj, uint64_t symIdx) {
-  const ObjSymbol &raw = obj->rawSymbols[static_cast<size_t>(symIdx)];
-  if (raw.scope == NOS_SCOPE_LOCAL) {
-    if ((raw.flags & NOS_SYM_DEFINED) == 0)
-      return nullptr;
-    return &obj->chunks[static_cast<size_t>(raw.chunk)];
+class Marker {
+public:
+  explicit Marker(Partition &p) : p(p) {
+    for (ObjectInput *o : p.objects)
+      for (Chunk &c : o->chunks)
+        if (c.isTable() || (c.raw->flags & NOS_CHUNK_KEEP) ||
+            c.kind() == NOS_CHUNK_ATTACHED)
+          withUnit[c.unit].push_back(&c);
   }
-  Symbol *sym = obj->resolvedSymbols[static_cast<size_t>(symIdx)];
-  if (!sym || !sym->isDefined())
-    return nullptr;
-  return sym->chunk;
-}
 
-bool chunkActivatesUnit(const InputChunk *c) {
-  // ATTACHED (e.g. Rust crate metadata), FORWARDS, and UNWIND do not by
-  // themselves activate a translation unit's constructors/KEEP chunks.
-  if (c->kind == NOS_CHUNK_ATTACHED || c->kind == NOS_CHUNK_UNWIND)
-    return false;
-  if ((c->flags & NOS_CHUNK_FORWARDS) != 0)
-    return false;
-  return true;
-}
+  void run() {
+    if (p.entry.kind != Target::Kind::None)
+      mark(p.entry);
+    for (const ExportEntry &e : p.exports) {
+      Target t;
+      t.kind = Target::Kind::Defined;
+      t.chunk = e.definition->chunk;
+      t.offset = e.definition->offset;
+      mark(t);
+    }
+    do {
+      drain();
+      markUnwindScopes();
+    } while (!work.empty());
+  }
+
+private:
+  void markChunk(Chunk *c) {
+    c = keptChunk(c);
+    if (c->live)
+      return;
+    c->live = true;
+    work.push_back(c);
+  }
+
+  void mark(const Target &t) {
+    switch (t.kind) {
+    case Target::Kind::Defined:
+      markChunk(t.chunk);
+      if (PathFunction *f = p.pathAt(t.chunk, t.offset))
+        for (const Choice &choice : f->choices)
+          markChunk(choice.entry.chunk);
+      return;
+    case Target::Kind::Unresolved:
+      if (reported.insert(t.problem).second)
+        error(t.problem);
+      return;
+    case Target::Kind::Import:
+    case Target::Kind::None:
+      return;
+    }
+  }
+
+  void markUnit(uint64_t unit) {
+    if (p.unitLive[unit])
+      return;
+    p.unitLive[unit] = true;
+    auto it = withUnit.find(unit);
+    if (it != withUnit.end())
+      for (Chunk *c : it->second)
+        markChunk(c);
+  }
+
+  void drain() {
+    while (!work.empty()) {
+      Chunk *c = work.back();
+      work.pop_back();
+      markUnit(c->unit);
+      for (const nos_relocation &r : c->relocations)
+        mark(targetOf(*c, r));
+    }
+  }
+
+  /// 残った関数を記録する巻き戻しの記録の、スコープの表を残す
+  void markUnwindScopes() {
+    for (ObjectInput *o : p.objects)
+      for (Chunk &c : o->chunks) {
+        if (c.kind() != NOS_CHUNK_UNWIND || !p.unitLive[c.unit])
+          continue;
+        uint64_t stride = c.raw->entry_bytes;
+        // 記録ごとの start の相手と scope の相手
+        std::map<uint64_t, const Target *> start, scope;
+        for (const nos_relocation &r : c.relocations) {
+          uint64_t field = r.offset % stride;
+          if (field == offsetof(nos_obj_unwind, start))
+            start[r.offset / stride] = &targetOf(c, r);
+          else if (field == offsetof(nos_obj_unwind, scope))
+            scope[r.offset / stride] = &targetOf(c, r);
+        }
+        for (auto &[record, s] : scope) {
+          auto it = start.find(record);
+          if (it == start.end() || !it->second->isDefined())
+            continue;
+          if (keptChunk(it->second->chunk)->live)
+            mark(*s);
+        }
+      }
+  }
+
+  Partition &p;
+  std::map<uint64_t, std::vector<Chunk *>> withUnit;
+  std::vector<Chunk *> work;
+  std::set<std::string> reported;
+};
 
 } // namespace
 
-void markLive() {
-  // Step 1: Attach each non-discarded UNWIND chunk to the CODE chunk(s)
-  // referenced by its nos_unwind.start relocation(s).
-  for (ObjectFile *obj : ctx.objectFiles) {
-    for (InputChunk &c : obj->chunks) {
-      if (c.kind != NOS_CHUNK_UNWIND || c.discarded)
-        continue;
-      for (const nos_relocation &r : c.relocs) {
-        if (r.offset % sizeof(nos_obj_unwind) != 0 || r.symbol == NOS_NO_INDEX)
-          continue;
-        InputChunk *target = resolveRelocChunk(obj, r.symbol);
-        if (target && !target->discarded)
-          target->unwindChunks.push_back(&c);
-      }
-    }
-  }
-
-  SmallVector<InputChunk *, 256> worklist;
-
-  auto enqueue = [&](InputChunk *start) {
-    if (!start || start->discarded || start->live)
-      return;
-    SmallVector<InputChunk *, 16> pending;
-    start->live = true;
-    pending.push_back(start);
-
-    while (!pending.empty()) {
-      InputChunk *c = pending.pop_back_val();
-      worklist.push_back(c);
-
-      // Activate translation unit (file, unit) so its CONSTRUCTORS and KEEP
-      // chunks survive (docs/nos.md §5.1, §5.5).
-      if (chunkActivatesUnit(c)) {
-        ObjectFile *obj = c->file;
-        size_t u = static_cast<size_t>(c->unit);
-        if (!obj->unitLive[u]) {
-          obj->unitLive[u] = true;
-          for (InputChunk *sibling : obj->unitChunks[u]) {
-            if (sibling->discarded || sibling->live)
-              continue;
-            if (sibling->kind == NOS_CHUNK_CONSTRUCTORS ||
-                (sibling->flags & NOS_CHUNK_KEEP) != 0) {
-              sibling->live = true;
-              pending.push_back(sibling);
-            }
-          }
-        }
-      }
-
-      // Pull in dependent UNWIND chunks for live CODE chunks.
-      for (InputChunk *u : c->unwindChunks) {
-        if (!u->discarded && !u->live) {
-          u->live = true;
-          pending.push_back(u);
-        }
-      }
-    }
-  };
-
-  auto markRootSymbol = [&](StringRef name, bool required, StringRef role) {
-    if (name.empty())
-      return;
-    bool ambiguous = false;
-    Symbol *sym = ctx.symtab->findUniqueDefined(name, ambiguous);
-    if (ambiguous) {
-      error(role + " symbol '" + name +
-            "' is ambiguous: multiple definitions with different calling shapes exist");
-      return;
-    }
-    if (!sym || !sym->isDefined()) {
-      if (required)
-        error(role + " symbol '" + name + "' is not defined");
-      return;
-    }
-    sym->referenced = true;
-    enqueue(sym->chunk);
-  };
-
-  // Step 2: Seed roots.
-  const bool entryRequired = ctx.arg.kind != OutputKind::Library;
-  markRootSymbol(ctx.arg.entrySym, entryRequired, "entry");
-
-  // All exported symbols are roots.
-  for (Symbol *sym : ctx.symtab->symbols) {
-    if (sym->isDefined() && sym->isExport() && sym->chunk &&
-        !sym->chunk->discarded) {
-      sym->referenced = true;
-      enqueue(sym->chunk);
-    }
-  }
-
-  // Special metadata chunks, ATTACHED chunks, and KEEP constructors are roots.
-  for (ObjectFile *obj : ctx.objectFiles) {
-    for (InputChunk &c : obj->chunks) {
-      if (c.discarded)
-        continue;
-      const bool isSpecialTable =
-          (c.flags & (NOS_CHUNK_DRIVER | NOS_CHUNK_DRIVER_RULES |
-                      NOS_CHUNK_KERNEL | NOS_CHUNK_FORWARDS)) != 0;
-      const bool isAttached = (c.kind == NOS_CHUNK_ATTACHED);
-      const bool isKeepCtor =
-          (c.kind == NOS_CHUNK_CONSTRUCTORS && (c.flags & NOS_CHUNK_KEEP) != 0);
-      if (isSpecialTable || isAttached || isKeepCtor)
-        enqueue(&c);
-    }
-  }
-
-  // Step 3: Propagate liveness across relocations.
-  while (!worklist.empty()) {
-    InputChunk *c = worklist.pop_back_val();
-    ObjectFile *obj = c->file;
-    for (const nos_relocation &r : c->relocs) {
-      if (r.symbol == NOS_NO_INDEX)
-        continue;
-      const ObjSymbol &raw = obj->rawSymbols[static_cast<size_t>(r.symbol)];
-      if (raw.scope == NOS_SCOPE_LOCAL) {
-        if ((raw.flags & NOS_SYM_DEFINED) != 0)
-          enqueue(&obj->chunks[static_cast<size_t>(raw.chunk)]);
-        continue;
-      }
-
-      Symbol *sym = obj->resolvedSymbols[static_cast<size_t>(r.symbol)];
-      if (!sym)
-        continue;
-      sym->referenced = true;
-
-      if (r.kind == NOS_RELOC_IMPORT_RELATIVE32)
-        sym->needsImportSlot = true;
-      else if (r.kind == NOS_RELOC_RELATIVE32 ||
-               r.kind == NOS_RELOC_RELATIVE64 ||
-               r.kind == NOS_RELOC_IMAGE64) {
-        if (!sym->isDefined())
-          sym->needsJmpStub = true;
-      }
-
-      if (sym->isDefined())
-        enqueue(sym->chunk);
-    }
-  }
-}
+void markLive(Partition &p) { Marker(p).run(); }
 
 } // namespace lld::nos

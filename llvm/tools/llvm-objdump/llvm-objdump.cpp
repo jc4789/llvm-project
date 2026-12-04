@@ -1981,6 +1981,11 @@ disassembleObject(ObjectFile &Obj, const ObjectFile &DbgObj,
         continue;
     }
 
+    // .NOS のインポートは番地を持たないので、番地に名前を付けるのに使わない
+    if (Obj.isNOS() &&
+        (cantFail(Symbol.getFlags()) & SymbolRef::SF_Undefined))
+      continue;
+
     section_iterator SecI = unwrapOrError(Symbol.getSection(), FileName);
     if (SecI != Obj.section_end())
       AllSymbols[*SecI].push_back(createSymbolInfo(Obj, Symbol));

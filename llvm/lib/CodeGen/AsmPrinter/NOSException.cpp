@@ -308,7 +308,7 @@ static void emitImageOffset(AsmPrinter &Asm, const MCSymbol *S) {
     OS.emitInt64(0);
     return;
   }
-  auto Spec = Asm.MAI->getSpecifierForName("NOS_IMAGE");
+  auto Spec = Asm.MAI.getSpecifierForName("NOS_IMAGE");
   assert(Spec && "target MCAsmInfo must register NOS_IMAGE specifier");
   OS.emitValue(MCSymbolRefExpr::create(S, *Spec, Asm.OutContext), 8);
 }
