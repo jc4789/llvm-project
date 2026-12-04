@@ -27,6 +27,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/BLAKE3.h"
 #include "llvm/Support/Format.h"
+#include <algorithm>
 #include <deque>
 #include <map>
 #include <set>
@@ -517,13 +518,13 @@ void ImageWriter::buildLibraries() {
   for (const ForwardEntry &f : first.forwards)
     forwardSet.insert(f.library);
   forwardLibraries.assign(forwardSet.begin(), forwardSet.end());
+  // 転送の先も、インポートと同じに、入力のライブラリーがその名前を持つかを確かめる
   for (const ForwardEntry &f : first.forwards) {
     Import probe;
     probe.library = f.library;
     probe.key = f.key;
     probe.id = "forward";
-    if (!checkImport(probe))
-      continue;
+    checkImport(probe);
   }
 
   auto libraryIndex = [](const Part &part, StringRef name) {
@@ -647,7 +648,8 @@ void ImageWriter::assignRegions() {
       }
     tpl.totalBytes = at;
     tpl.piece.bytes = tpl.fileBytes;
-    tpl.piece.align = std::max<uint64_t>(tpl.align, 8);
+    // 区画の揃えは THREAD の align が表す。テンプレートは写す元なので、ファイルの中ではページより大きく揃えない
+    tpl.piece.align = std::clamp<uint64_t>(tpl.align, 8, largestPage(arch));
     if (tpl.fileBytes)
       region(tpl.bound ? NOS_REGION_BOUND : NOS_REGION_CONSTANT, arch)
           .body.push_back(&tpl.piece);
@@ -1101,23 +1103,20 @@ uint64_t ImageWriter::largestPage(uint64_t architecture) {
 }
 
 uint64_t ImageWriter::regionAlign(const Region &r) {
-  uint64_t page = 0, largest = 0;
+  uint64_t page = 0;
   std::vector<uint64_t> large;
-  // 揃えがページを超える塊は assignRegions が断っている
+  // 揃えが一番大きなページを超える物は assignRegions が置かない
   for (const Part &part : parts) {
     if (r.architecture != commonArch && r.architecture != part.p->index)
       continue;
     page = std::max(page, part.p->arch->pageBytes);
-    largest = std::max(largest, part.p->arch->pageBytes);
-    for (uint64_t l : part.p->arch->largePageBytes) {
-      large.push_back(l);
-      largest = std::max(largest, l);
-    }
+    large.insert(large.end(), part.p->arch->largePageBytes.begin(),
+                 part.p->arch->largePageBytes.end());
   }
   uint64_t align = page;
   for (std::vector<Piece *> const *list : {&r.head, &r.body})
     for (const Piece *p : *list)
-      align = std::max(align, std::min(p->align, largest));
+      align = std::max(align, p->align);
   // 大きな領域は、大きなページに揃える（docs/nos.md の 3.2）
   for (uint64_t l : large)
     if (r.bytes >= l)
