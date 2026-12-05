@@ -76,9 +76,10 @@ public:
 FunctionPass *createX86FPStackifierLegacyPass();
 
 /// This pass inserts AVX vzeroupper instructions before each call to avoid
-/// transition penalty between functions encoded with AVX and SSE.
+/// transition penalty between functions encoded with AVX and SSE. Nocturne の
+/// 呼び方の決まりなので、最適化をしない関数でも走る。
 class X86InsertVZeroUpperPass
-    : public OptionalPassInfoMixin<X86InsertVZeroUpperPass> {
+    : public RequiredPassInfoMixin<X86InsertVZeroUpperPass> {
 public:
   PreservedAnalyses run(MachineFunction &MF,
                         MachineFunctionAnalysisManager &MFAM);

@@ -95,9 +95,12 @@ static void emitScope(AsmPrinter &Asm, uint64_t Flags, const MCSymbol *Matcher,
 }
 
 void NOSException::beginFunction(const MachineFunction *MF) {
-  // 呼び出しを持つ関数ごとに記録を作る。呼び出しを持たない関数は、巻き戻しの
-  // 途中のフレームにならない（docs/nocturne-native-abi.md の §0）。
-  Active = MF->getFrameInfo().hasCalls();
+  // 巻き戻しが通りうる関数（--unwind=yes の uwtable、例外を出しうる、型を照らす
+  // 関数を持つ）のうち、呼び出しを持つ物が記録を持つ。呼び出しを持たない関数は
+  // 巻き戻しの途中のフレームにならず、例外を使わずに組んだコード（--unwind=no、
+  // kernel、uefi）は記録を持たない（docs/nocturne-native-abi.md の §0）。
+  Active = MF->getFunction().needsUnwindTableEntry() &&
+           MF->getFrameInfo().hasCalls();
   Fragments.clear();
 }
 

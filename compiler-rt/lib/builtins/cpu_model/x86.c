@@ -1,4 +1,4 @@
-//===-- cpu_model/x86.c - Support for __cpu_model builtin  --------*- C -*-===//
+//===-- cpu_model/x86.c - __builtin_cpu_supports の機能の bit ------*- C -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,11 +7,10 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// __builtin_cpu_supports が読む __cpu_model と __cpu_features2 を、CPUID と XCR0
-// の bit だけから作る。作り手、family、model の表を持たず、__builtin_cpu_is が読む
-// 欄（__cpu_vendor、__cpu_type、__cpu_subtype）は 0 のまま（Nocturne の
-// docs/fix-nos-plan.md の 3.3 の 10 と 4.3）。__cpu_indicator_init は、core.NLIB の
-// プロセスの始まりとカーネルの起動が呼ぶ。
+// __builtin_cpu_supports が読む機能の bit の集まり __cpu_features を、CPUID と
+// XCR0 の bit だけから作る。作り手、family、model の表を持たない（Nocturne の
+// docs/fix-nos-plan.md の 3.3 の 10 と 4.3。__builtin_cpu_is は誤り）。
+// __cpu_indicator_init は、core.NLIB のプロセスの始まりとカーネルの起動が呼ぶ。
 //
 //===----------------------------------------------------------------------===//
 
@@ -145,16 +144,11 @@ enum ProcessorFeatures {
   CPU_FEATURE_MAX
 };
 
-// 欄の型と並びは、clang が __builtin_cpu_supports と __builtin_cpu_is を組む時の
-// 形（clang/lib/CodeGen/TargetBuiltins/X86.cpp の 32 bit の欄四つ）と同じ。
-COMPILER_RT_ABI struct __processor_model {
-  uint32_t __cpu_vendor;
-  uint32_t __cpu_type;
-  uint32_t __cpu_subtype;
-  uint32_t __cpu_features[1];
-} __cpu_model;
-
-COMPILER_RT_ABI uint32_t __cpu_features2[(CPU_FEATURE_MAX - 1) / 32];
+// 機能の番号 F は、語 F / 64 の bit F % 64。clang が __builtin_cpu_supports を
+// 組む時の形（clang/lib/CodeGen/TargetBuiltins/X86.cpp の emitNocturneCpuSupports）
+// と同じ。
+#define CPU_FEATURE_WORDS ((CPU_FEATURE_MAX + 63) / 64)
+COMPILER_RT_ABI uint64_t __cpu_features[CPU_FEATURE_WORDS];
 
 // CPUID の leaf（と subleaf）の EAX、EBX、ECX、EDX。その leaf が無ければ true。
 static bool getX86CpuIDAndInfo(uint32_t value, uint32_t *rEAX, uint32_t *rEBX,
@@ -176,11 +170,11 @@ static uint64_t readXCR0(void) {
 }
 
 static void getAvailableFeatures(uint32_t ECX, uint32_t EDX, uint32_t MaxLeaf,
-                                 uint32_t *Features) {
+                                 uint64_t *Features) {
   uint32_t EAX = 0, EBX = 0;
 
-#define hasFeature(F) ((Features[F / 32] >> (F % 32)) & 1)
-#define setFeature(F) Features[F / 32] |= 1U << (F % 32)
+#define hasFeature(F) ((Features[F / 64] >> (F % 64)) & 1)
+#define setFeature(F) Features[F / 64] |= UINT64_C(1) << (F % 64)
 
   if ((EDX >> 15) & 1)
     setFeature(FEATURE_CMOV);
@@ -479,18 +473,10 @@ COMPILER_RT_ABI void __cpu_indicator_init(void) {
 
   uint32_t EAX = 0, EBX = 0, ECX = 0, EDX = 0;
   uint32_t MaxLeaf = 0;
-  uint32_t Features[(CPU_FEATURE_MAX + 31) / 32] = {0};
-  _Static_assert(sizeof(Features) / sizeof(Features[0]) == 4, "");
-  _Static_assert(sizeof(__cpu_features2) / sizeof(__cpu_features2[0]) == 3, "");
 
   if (getX86CpuIDAndInfo(0, &MaxLeaf, &EBX, &ECX, &EDX) || MaxLeaf < 1)
     return;
   getX86CpuIDAndInfo(1, &EAX, &EBX, &ECX, &EDX);
-  getAvailableFeatures(ECX, EDX, MaxLeaf, &Features[0]);
-
-  __cpu_model.__cpu_features[0] = Features[0];
-  __cpu_features2[0] = Features[1];
-  __cpu_features2[1] = Features[2];
-  __cpu_features2[2] = Features[3];
+  getAvailableFeatures(ECX, EDX, MaxLeaf, __cpu_features);
   Initialized = true;
 }

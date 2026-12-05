@@ -280,8 +280,11 @@ static bool insertVZeroUpper(MachineFunction &MF) {
   if (!UseVZeroUpper)
     return false;
 
+  // Nocturne の呼び方（docs/nocturne-native-abi.md の §0）は、ymm・zmm の上位を
+  // 使った関数に、呼び出しと戻りの前の vzeroupper を求める。CPU の調整
+  // （TuningInsertVZEROUPPER）に依らない。
   const X86Subtarget &ST = MF.getSubtarget<X86Subtarget>();
-  if (ST.isTargetNocturne() || !ST.hasAVX() || !ST.insertVZEROUPPER())
+  if (!ST.hasAVX() || (!ST.isTargetNocturne() && !ST.insertVZEROUPPER()))
     return false;
 
   MachineRegisterInfo &MRI = MF.getRegInfo();

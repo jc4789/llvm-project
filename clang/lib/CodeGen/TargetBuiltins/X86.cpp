@@ -14,6 +14,7 @@
 #include "clang/Basic/TargetBuiltins.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/IntrinsicsX86.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/TargetParser/X86TargetParser.h"
 
 using namespace clang;
@@ -715,8 +716,36 @@ Value *CodeGenFunction::EmitX86CpuSupports(ArrayRef<StringRef> FeatureStrs) {
   return EmitX86CpuSupports(llvm::X86::getCpuSupportsMask(FeatureStrs));
 }
 
+/// Nocturne：機能の bit の集まり __cpu_features（core.NLIB の compiler-rt の
+/// cpu_model。機能の番号 F は 64 bit の語 F / 64 の bit F % 64）を読む。
+static Value *emitNocturneCpuSupports(CodeGenFunction &CGF,
+                                      std::array<uint32_t, 4> FeatureMask) {
+  CGBuilderTy &Builder = CGF.Builder;
+  constexpr unsigned Words = std::tuple_size_v<decltype(FeatureMask)> / 2;
+  llvm::Type *Int64Ty = Builder.getInt64Ty();
+  llvm::ArrayType *ATy = llvm::ArrayType::get(Int64Ty, Words);
+  llvm::GlobalVariable *Features = CGF.CGM.CreateNocturneRuntimeVariable(
+      ATy, "__cpu_features", llvm::nos::CoreLibrary);
+  Value *Result = Builder.getTrue();
+  for (unsigned I = 0; I != Words; ++I) {
+    uint64_t Mask = uint64_t(FeatureMask[2 * I]) |
+                    uint64_t(FeatureMask[2 * I + 1]) << 32;
+    if (!Mask)
+      continue;
+    Value *Word = Builder.CreateAlignedLoad(
+        Int64Ty, Builder.CreateConstInBoundsGEP2_32(ATy, Features, 0, I),
+        CharUnits::fromQuantity(8));
+    Value *Bits = Builder.CreateAnd(Word, Mask);
+    Result = Builder.CreateAnd(Result,
+                               Builder.CreateICmpEQ(Bits, Builder.getInt64(Mask)));
+  }
+  return Result;
+}
+
 llvm::Value *
 CodeGenFunction::EmitX86CpuSupports(std::array<uint32_t, 4> FeatureMask) {
+  if (getTarget().getTriple().isOSNocturne())
+    return emitNocturneCpuSupports(*this, FeatureMask);
   Value *Result = Builder.getTrue();
   if (FeatureMask[0] != 0) {
     // Matching the struct layout from the compiler-rt/libgcc structure that is

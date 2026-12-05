@@ -121,17 +121,34 @@ void CodeGenModule::setNocturneMarks(llvm::GlobalValue *GV,
     nos::setAttribute(*GO, nos::TableAttr, Table->getTable());
 }
 
+/// コンパイラーが出す参照の相手 GO（ライブラリー Library の物）をインポートに
+/// するか。自分のイメージが定義する物と、ライブラリーを結ばない環境の物はしない。
+static bool importsRuntime(const CodeGenOptions &Opts,
+                           const llvm::GlobalObject &GO, StringRef Library) {
+  return GO.isDeclaration() && Opts.NocturneLibcallImports &&
+         Library != Opts.NocturneImageName;
+}
+
 llvm::FunctionCallee CodeGenModule::CreateNocturneRuntimeFunction(
     QualType ReturnTy, ArrayRef<QualType> ArgTys, StringRef Name,
     StringRef Library, llvm::AttributeList ExtraAttrs) {
   llvm::FunctionCallee Callee =
       CreateRuntimeFunction(ReturnTy, ArgTys, Name, ExtraAttrs);
-  // 自分のイメージが定義する物は、インポートにしない。
   auto *F = dyn_cast<llvm::Function>(Callee.getCallee());
-  if (F && F->isDeclaration() && getCodeGenOpts().NocturneLibcallImports &&
-      Library != getCodeGenOpts().NocturneImageName)
+  if (F && importsRuntime(getCodeGenOpts(), *F, Library))
     nos::setAttribute(*F, nos::ImportAttr, Library);
   return Callee;
+}
+
+llvm::GlobalVariable *
+CodeGenModule::CreateNocturneRuntimeVariable(llvm::Type *Ty, StringRef Name,
+                                             StringRef Library) {
+  auto *GV = cast<llvm::GlobalVariable>(CreateRuntimeVariable(Ty, Name));
+  if (importsRuntime(getCodeGenOpts(), *GV, Library))
+    nos::setAttribute(*GV, nos::ImportAttr, Library);
+  else
+    GV->setDSOLocal(true);
+  return GV;
 }
 
 //===----------------------------------------------------------------------===//

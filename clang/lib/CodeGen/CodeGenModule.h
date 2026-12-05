@@ -1066,6 +1066,13 @@ public:
                                 StringRef Name, StringRef Library,
                                 llvm::AttributeList ExtraAttrs = {});
 
+  /// ライブラリー Library が持つ実行時の変数 Name の宣言。OS のライブラリーの上に
+  /// 立つ環境では Library からのインポートにし、ほかは自分のイメージの中の名前に
+  /// する（docs/nocturne-clang-cli.md の 2.2）。
+  llvm::GlobalVariable *CreateNocturneRuntimeVariable(llvm::Type *Ty,
+                                                      StringRef Name,
+                                                      StringRef Library);
+
   /// 関数の任意の道を組んで道の表を書き、libcall のモジュールの旗を書く。
   void emitNocturneModule();
 
