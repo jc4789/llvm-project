@@ -2999,10 +2999,13 @@ MCSection *TargetLoweringObjectFileNOS::getChunk(const GlobalObject *GO,
   Name.push_back('.');
   TM.getNameWithPrefix(Name, GO, getMangler(), /*MayAlwaysUsePrivate=*/true);
   uint64_t Flags = Used.count(GO) ? NOS_CHUNK_KEEP : 0;
-  // 印 table の物の塊は、その表の塊にする（docs/nos.md の 5.1・5.3）。
+  // 印 table の物の塊は、その表の塊にする（docs/nos.md の 5.1・5.3）。印を書けない言語（Rust）は、表の名前を指定の
+  // 区画の名前に書く。
   uint64_t Table = 0;
-  if (std::optional<StringRef> TableName =
-          nos::getAttribute(*GO, nos::TableAttr)) {
+  std::optional<StringRef> TableName = nos::getAttribute(*GO, nos::TableAttr);
+  if (!TableName && GO->hasSection() && NOS::chunkTable(GO->getSection()))
+    TableName = GO->getSection();
+  if (TableName) {
     Table = NOS::chunkTable(*TableName);
     if (!Table)
       getContext().reportError(SMLoc(), "表「" + *TableName +
