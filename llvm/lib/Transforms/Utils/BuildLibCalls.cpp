@@ -23,6 +23,7 @@
 #include "llvm/IR/Function.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/IR/Type.h"
 #include "llvm/Support/TypeSize.h"
 #include <optional>
@@ -1594,6 +1595,11 @@ bool llvm::isLibFuncEmittable(const Module *M, const TargetLibraryInfo *TLI,
       return TLI->isValidProtoForLibFunc(*F->getFunctionType(), TheLibFunc, *M);
     return false;
   }
+
+  // Nocturne：新しく作る宣言は libcall のライブラリー（中核のライブラリー）からのインポートになる。どのライブラリーが
+  // その関数を持つかは、プログラムの宣言の印だけが言うので、宣言の無い関数への呼び出しを作らない。
+  if (nos::getLibcallLibrary(*M))
+    return false;
 
   return true;
 }
