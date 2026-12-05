@@ -32,22 +32,22 @@ class SourceLocation;
 namespace diag {
 enum class Group;
 
-// Size of each of the diagnostic categories.
+// 部品ごとの診断の番号の範囲の大きさ。診断の数から生成する。
 enum {
-  DIAG_SIZE_COMMON = 300,
-  DIAG_SIZE_DRIVER = 400,
-  DIAG_SIZE_FRONTEND = 200,
-  DIAG_SIZE_SERIALIZATION = 120,
-  DIAG_SIZE_LEX = 500,
-  DIAG_SIZE_PARSE = 800,
-  DIAG_SIZE_AST = 300,
-  DIAG_SIZE_COMMENT = 100,
-  DIAG_SIZE_CROSSTU = 100,
-  DIAG_SIZE_SEMA = 6000,
-  DIAG_SIZE_ANALYSIS = 100,
-  DIAG_SIZE_REFACTORING = 1000,
-  DIAG_SIZE_INSTALLAPI = 100,
-  DIAG_SIZE_TRAP = 100,
+#include "clang/Basic/DiagnosticCommonSize.inc"
+#include "clang/Basic/DiagnosticDriverSize.inc"
+#include "clang/Basic/DiagnosticFrontendSize.inc"
+#include "clang/Basic/DiagnosticSerializationSize.inc"
+#include "clang/Basic/DiagnosticLexSize.inc"
+#include "clang/Basic/DiagnosticParseSize.inc"
+#include "clang/Basic/DiagnosticASTSize.inc"
+#include "clang/Basic/DiagnosticCommentSize.inc"
+#include "clang/Basic/DiagnosticCrossTUSize.inc"
+#include "clang/Basic/DiagnosticSemaSize.inc"
+#include "clang/Basic/DiagnosticAnalysisSize.inc"
+#include "clang/Basic/DiagnosticRefactoringSize.inc"
+#include "clang/Basic/DiagnosticInstallAPISize.inc"
+#include "clang/Basic/DiagnosticTrapSize.inc"
 };
 // Start position for diagnostics.
 // clang-format off

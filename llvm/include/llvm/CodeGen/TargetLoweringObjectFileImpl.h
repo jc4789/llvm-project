@@ -260,11 +260,12 @@ public:
 class LLVM_ABI TargetLoweringObjectFileNOS : public TargetLoweringObjectFile {
 private:
   mutable unsigned NextUniqueID = 1;
-  /// Globals listed in @llvm.used get NOS_CHUNK_KEEP.
+  /// @llvm.used の物の塊は NOS_CHUNK_KEEP を持つ。
   SmallPtrSet<GlobalObject *, 2> Used;
 
-  MCSection *selectSectionForGlobal(const GlobalObject *GO, SectionKind Kind,
-                                    const TargetMachine &TM) const;
+  /// GO の名前の塊。
+  MCSection *getChunk(const GlobalObject *GO, SectionKind Kind,
+                      const TargetMachine &TM, StringRef Attached) const;
 
 public:
   TargetLoweringObjectFileNOS() = default;

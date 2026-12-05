@@ -148,9 +148,8 @@ createX86MachObjectWriter(bool Is64Bit, uint32_t CPUType, uint32_t CPUSubtype);
 /// Construct an X86 ELF object writer.
 std::unique_ptr<MCObjectTargetWriter>
 createX86ELFObjectWriter(bool IsELF64, uint8_t OSABI, uint16_t EMachine);
-/// .NOS（x86-64）のオブジェクトの書き手。STI はコンパイルの単位の機能。
-std::unique_ptr<MCObjectTargetWriter>
-createX86NOSObjectWriter(const MCSubtargetInfo &STI);
+/// .NOS（x86-64）のオブジェクトの書き手。
+std::unique_ptr<MCObjectTargetWriter> createX86NOSObjectWriter();
 
 /// Construct an X86 Win COFF object writer.
 std::unique_ptr<MCObjectTargetWriter>

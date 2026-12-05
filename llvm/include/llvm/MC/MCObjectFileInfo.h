@@ -368,10 +368,10 @@ public:
 
   MCSection *getStackSizesSection(const MCSection &TextSec) const;
 
-  /// .NOS: child chunk associated with function section \p TextSec (e.g.
-  /// NOS_CHUNK_UNWIND or NOS_CHUNK_CONSTANT language tables).
+  /// .NOS：関数の塊 \p TextSec ごとの塊（巻き戻しの記録とスコープの表）。
+  /// EntryBytes は記録の並びの塊の 1 項の大きさ。
   MCSection *getNOSChildSection(const MCSection &TextSec, StringRef Prefix,
-                                uint64_t ChunkKind) const;
+                                uint64_t Kind, uint64_t EntryBytes = 0) const;
 
   MCSection *getBBAddrMapSection(const MCSection &TextSec) const;
 

@@ -6,47 +6,43 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// 塊の種類と表の名前は、読み手（common/nos_read.h）の語彙の表から引く。種類を
+// 足す時は、その表に項を足すだけで、ここは変わらない。
+//
+//===----------------------------------------------------------------------===//
 
 #include "llvm/MC/MCSectionNOS.h"
-#include "llvm/ADT/StringSwitch.h"
+#include "common/nos_read.h"
+#include "llvm/ADT/StringExtras.h"
 
 using namespace llvm;
 
-StringRef NOS::chunkKindName(uint64_t Kind) {
-  switch (Kind) {
-  case NOS_CHUNK_CODE:
-    return "code";
-  case NOS_CHUNK_CONSTANT:
-    return "constant";
-  case NOS_CHUNK_DATA:
-    return "data";
-  case NOS_CHUNK_ZERO:
-    return "zero";
-  case NOS_CHUNK_THREAD_DATA:
-    return "thread_data";
-  case NOS_CHUNK_THREAD_ZERO:
-    return "thread_zero";
-  case NOS_CHUNK_CONSTRUCTORS:
-    return "constructors";
-  case NOS_CHUNK_UNWIND:
-    return "unwind";
-  case NOS_CHUNK_ATTACHED:
-    return "attached";
-  default:
-    return "unknown";
-  }
+std::string NOS::chunkKindName(uint64_t Kind) {
+  const nos_chunk_rule *Rule = nos_rule_chunk(Kind);
+  return Rule ? StringRef(Rule->name).lower() : std::string();
 }
 
-uint64_t NOS::parseChunkKind(StringRef Name) {
-  return StringSwitch<uint64_t>(Name)
-      .Case("code", NOS_CHUNK_CODE)
-      .Case("constant", NOS_CHUNK_CONSTANT)
-      .Case("data", NOS_CHUNK_DATA)
-      .Case("zero", NOS_CHUNK_ZERO)
-      .Case("thread_data", NOS_CHUNK_THREAD_DATA)
-      .Case("thread_zero", NOS_CHUNK_THREAD_ZERO)
-      .Case("constructors", NOS_CHUNK_CONSTRUCTORS)
-      .Case("unwind", NOS_CHUNK_UNWIND)
-      .Case("attached", NOS_CHUNK_ATTACHED)
-      .Default(0);
+uint64_t NOS::chunkKind(StringRef Name) {
+  // 種類の番号は 1 から隙間なく並ぶ（common/nos.h）。
+  for (uint64_t Kind = 1; const nos_chunk_rule *Rule = nos_rule_chunk(Kind);
+       ++Kind)
+    if (StringRef(Rule->name).lower() == Name)
+      return Kind;
+  return 0;
+}
+
+std::string NOS::tableName(uint64_t Table) {
+  const nos_table_rule *Rule = nos_rule_table(Table);
+  return Rule ? StringRef(Rule->name).lower() : std::string();
+}
+
+uint64_t NOS::chunkTable(StringRef Name) {
+  uint64_t Count;
+  const nos_table_rule *Rules = nos_table_rules(&Count);
+  for (const nos_table_rule &Rule : ArrayRef(Rules, Count))
+    if ((Rule.flags & NOS_TABLE_RULE_CHUNK) &&
+        StringRef(Rule.name).lower() == Name)
+      return Rule.kind;
+  return 0;
 }

@@ -1171,6 +1171,8 @@ void MCObjectFileInfo::initDXContainerObjectFileInfo(const Triple &T) {
 }
 
 void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
+  // 名前を持たない物の塊。名前を持つ関数とデータは TargetLoweringObjectFileNOS
+  // が 1 つずつ別の塊にする（docs/nos.md の 5.1）。
   TextSection = Ctx->getNOSSection("nos.code", NOS_CHUNK_CODE);
   DataSection = Ctx->getNOSSection("nos.data", NOS_CHUNK_DATA);
   BSSSection = Ctx->getNOSSection("nos.zero", NOS_CHUNK_ZERO);
@@ -1178,14 +1180,10 @@ void MCObjectFileInfo::initNOSMCObjectFileInfo(const Triple &T, bool Large) {
   DataRelROSection = Ctx->getNOSSection("nos.constant.bound", NOS_CHUNK_CONSTANT);
   TLSDataSection = Ctx->getNOSSection("nos.thread_data", NOS_CHUNK_THREAD_DATA);
   TLSBSSSection = Ctx->getNOSSection("nos.thread_zero", NOS_CHUNK_THREAD_ZERO);
-  MergeableConst4Section =
-      Ctx->getNOSSection("nos.constant.4", NOS_CHUNK_CONSTANT);
-  MergeableConst8Section =
-      Ctx->getNOSSection("nos.constant.8", NOS_CHUNK_CONSTANT);
-  MergeableConst16Section =
-      Ctx->getNOSSection("nos.constant.16", NOS_CHUNK_CONSTANT);
-  MergeableConst32Section =
-      Ctx->getNOSSection("nos.constant.32", NOS_CHUNK_CONSTANT);
+  MergeableConst4Section = ReadOnlySection;
+  MergeableConst8Section = ReadOnlySection;
+  MergeableConst16Section = ReadOnlySection;
+  MergeableConst32Section = ReadOnlySection;
   StackMapSection = Ctx->getNOSSection("nos.stackmaps", NOS_CHUNK_CONSTANT);
   FaultMapSection = Ctx->getNOSSection("nos.faultmaps", NOS_CHUNK_CONSTANT);
 }
@@ -1290,21 +1288,19 @@ MCObjectFileInfo::getCallGraphSection(const MCSection &TextSec) const {
 
 MCSection *MCObjectFileInfo::getNOSChildSection(const MCSection &TextSec,
                                                 StringRef Prefix,
-                                                uint64_t ChunkKind) const {
-  const auto &NosSec = static_cast<const MCSectionNOS &>(TextSec);
-  StringRef TextName = NosSec.getName();
+                                                uint64_t Kind,
+                                                uint64_t EntryBytes) const {
+  const auto &Text = static_cast<const MCSectionNOS &>(TextSec);
+  StringRef TextName = Text.getName();
   SmallString<64> Name(Prefix);
-  if (TextName == "nos.code" || TextName.starts_with("nos.code.")) {
-    Name += TextName.drop_front(strlen("nos.code"));
-  } else if (TextName == ".nos.code" || TextName.starts_with(".nos.code.")) {
-    Name += TextName.drop_front(strlen(".nos.code"));
+  if (TextName.consume_front("nos.code")) {
+    Name += TextName;
   } else {
     Name.push_back('.');
     Name += TextName;
   }
-  return Ctx->getNOSSection(Name, ChunkKind, /*ChunkFlags=*/0,
-                            /*AttachedName=*/"", NosSec.getComdatSym(),
-                            NosSec.getUniqueID(), &TextSec);
+  return Ctx->getNOSSection(Name, Kind, /*Flags=*/0, /*Table=*/0, EntryBytes,
+                            /*AttachedName=*/"", Text.getUniqueID());
 }
 
 MCSection *

@@ -58,6 +58,7 @@ enum ActionType {
   GenClangDiagsIndexName,
   GenClangDiagsStableIDs,
   GenClangDiagsInterface,
+  GenClangDiagsSize,
   GenClangCommentNodes,
   GenClangDeclNodes,
   GenClangStmtNodes,
@@ -213,6 +214,8 @@ cl::opt<ActionType> Action(
                    "Generate Clang diagnostic stable IDs"),
         clEnumValN(GenClangDiagsInterface, "gen-clang-diags-iface",
                    "Generate Clang diagnostic interface headers"),
+        clEnumValN(GenClangDiagsSize, "gen-clang-diags-size",
+                   "Generate the size of a Clang diagnostic ID range"),
         clEnumValN(GenClangBasicReader, "gen-clang-basic-reader",
                    "Generate Clang BasicReader classes"),
         clEnumValN(GenClangBasicWriter, "gen-clang-basic-writer",
@@ -483,6 +486,9 @@ bool ClangTableGenMain(raw_ostream &OS, const RecordKeeper &Records) {
     break;
   case GenClangDiagsInterface:
     EmitClangDiagsInterface(OS, ClangComponent);
+    break;
+  case GenClangDiagsSize:
+    EmitClangDiagsSize(Records, OS, ClangComponent);
     break;
   case GenClangCommentNodes:
     EmitClangASTNodes(Records, OS, CommentNodeClassName, "");

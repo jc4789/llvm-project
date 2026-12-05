@@ -6,31 +6,41 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// .NOBJ の書き手（docs/nos.md の 5 章）。全体を記憶の上に組み、木の読み手
+// （common/nos_read.h の nos_read）に通してから書く。
+//
+//===----------------------------------------------------------------------===//
 
 #ifndef LLVM_MC_MCNOSOBJECTWRITER_H
 #define LLVM_MC_MCNOSOBJECTWRITER_H
 
-#include "llvm/ADT/ArrayRef.h"
-#include "common/nos.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/SetVector.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringRef.h"
 #include "llvm/MC/MCObjectWriter.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/SMLoc.h"
 #include "llvm/TargetParser/Triple.h"
 #include <cstdint>
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace llvm {
 
 class MCFixup;
+class MCInst;
+class MCSectionNOS;
+class MCSymbol;
+class MCSymbolNOS;
 class MCValue;
 class raw_pwrite_stream;
 
-/// Target-specific hook for writing Nocturne .NOBJ object files.
+/// アーキテクチャーごとの部分。共通の書き手は、アーキテクチャーの名前と、命令が
+/// 要る機能の名前と、書き換えの種類を、ここからだけ引く。
 class LLVM_ABI MCNOSObjectTargetWriter : public MCObjectTargetWriter {
-  const uint64_t Machine;
-
-protected:
-  explicit MCNOSObjectTargetWriter(uint64_t Machine) : Machine(Machine) {}
-
 public:
   ~MCNOSObjectTargetWriter() override = default;
 
@@ -39,20 +49,67 @@ public:
     return W->getFormat() == Triple::NOS;
   }
 
-  uint64_t getMachine() const { return Machine; }
+  /// ARCHITECTURES の名前（docs/nos.md の 3.11）。
+  virtual StringRef getArchitectureName() const = 0;
 
-  /// Map a target fixup and MCValue to one of the NOS_RELOC_* kinds (or 0 on
-  /// error, after reporting a diagnostic).
+  /// Inst が要る機能の名前のうち、下限の外の物を Names に足す。名前の文字列は
+  /// 書き手より長く生きる。
+  virtual void addInstructionFeatures(const MCInst &Inst,
+                                      SmallVectorImpl<StringRef> &Names) const = 0;
+
+  /// 書き換えの種類（enum nos_reloc_kind）。書けなければ誤りを報せて 0。
   virtual uint64_t getRelocKind(const MCFixup &Fixup, const MCValue &Target,
                                 bool IsPCRel) const = 0;
-
-  /// Extra CPU feature IDs (NOS_X86_64_*) required beyond the baseline.
-  virtual ArrayRef<uint64_t> getFeatures() const { return {}; }
 };
 
-/// Create a .NOBJ object file writer.
+class LLVM_ABI NOSObjectWriter final : public MCObjectWriter {
+public:
+  NOSObjectWriter(std::unique_ptr<MCNOSObjectTargetWriter> TargetWriter,
+                  raw_pwrite_stream &OS);
+  ~NOSObjectWriter() override;
+
+  MCNOSObjectTargetWriter &getTargetWriter() const { return *TargetWriter; }
+
+  /// Sec に出した命令の機能の名前を、塊の機能に足す。
+  void addInstruction(const MCSectionNOS &Sec, const MCInst &Inst);
+
+  /// 関数の任意の道（docs/nos.md の 3.12、5.3）。照らす順に呼ぶ。
+  void addPath(const MCSymbol *Base, const MCSymbol *Path, StringRef Condition,
+               SMLoc Loc);
+
+  /// このオブジェクトの間接の分岐の先が、全部着地の命令で始まる。
+  void setBranchTargets() { BranchTargets = true; }
+
+  void setAssembler(MCAssembler *A) override;
+  void reset() override;
+  void recordRelocation(const MCFragment &F, const MCFixup &Fixup,
+                        MCValue Target, uint64_t &FixedValue) override;
+  uint64_t writeObject() override;
+
+private:
+  struct Relocation {
+    uint64_t Offset;
+    const MCSymbolNOS *Symbol; // 相手の名前を持たない種類は nullptr
+    uint64_t Kind;
+    int64_t Addend;
+  };
+  struct Path {
+    const MCSymbolNOS *Base;
+    const MCSymbolNOS *Entry;
+    std::string Condition;
+    SMLoc Loc;
+  };
+
+  std::unique_ptr<MCNOSObjectTargetWriter> TargetWriter;
+  raw_pwrite_stream &OS;
+  DenseMap<const MCSectionNOS *, std::vector<Relocation>> Relocations;
+  DenseMap<const MCSectionNOS *, SmallSetVector<StringRef, 4>> Features;
+  std::vector<Path> Paths;
+  bool BranchTargets = false;
+};
+
 LLVM_ABI std::unique_ptr<MCObjectWriter>
-createNOSObjectWriter(std::unique_ptr<MCNOSObjectTargetWriter> MOTW,
+createNOSObjectWriter(std::unique_ptr<MCNOSObjectTargetWriter> TargetWriter,
                       raw_pwrite_stream &OS);
 
 } // end namespace llvm

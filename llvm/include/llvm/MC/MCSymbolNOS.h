@@ -6,103 +6,77 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// .NOBJ の名前と、名前に付けた印（docs/nos.md の 5.2、5.3）。範囲は、イメージの
+// 中で見える物（IMAGE）と、そうでない物（LOCAL）。定義の有無と、定義の塊から決まる
+// 旗（DEFINED、関数、スレッドごと）は書き手が決める。
+//
+//===----------------------------------------------------------------------===//
 
 #ifndef LLVM_MC_MCSYMBOLNOS_H
 #define LLVM_MC_MCSYMBOLNOS_H
 
-#include "llvm/ADT/StringRef.h"
 #include "common/nos.h"
+#include "llvm/ADT/StringRef.h"
 #include "llvm/MC/MCSymbol.h"
 #include "llvm/MC/MCSymbolTableEntry.h"
 #include <cstdint>
 
 namespace llvm {
 
-class MCExpr;
-
-/// Symbol representation for Nocturne .NOBJ files (docs/nos.md §5.2, §5.3).
-/// Must remain trivially destructible (allocated in MCContext BumpPtrAllocator).
+/// MCContext の BumpPtrAllocator に置くので、自明に壊せる形に保つ。文字列の印は
+/// MCContext::allocateString で写した物を指す。
 class MCSymbolNOS : public MCSymbol {
-  mutable uint64_t Scope = NOS_SCOPE_LOCAL;
-  mutable uint64_t NOSFlags = 0; // bitmask of NOS_SYM_*
-  uint64_t Size = 0;
-  const MCExpr *SizeExpr = nullptr;
-  const char *ImportLib = nullptr;
-  uint64_t ImportLibBytes = 0;
-  uint64_t ImportFlags = 0; // bitmask of NOS_IMPORT_*
-  const char *Shape = nullptr;
-  uint64_t ShapeBytes = 0;
-  mutable bool ScopeSet = false;
-  mutable bool SectionSym = false;
+  mutable uint64_t Marks = 0; // NOS_SYM_EXPORT・GATE・IMPORT・REPEATABLE・FUNCTION・THREAD
+  mutable uint64_t ImportFlags = 0; // NOS_IMPORT_OPTIONAL
+  mutable bool External = false; // 範囲が IMAGE
+  mutable bool Keep = false;
+  mutable StringRef Library;  // インポートの元か、転送の先
+  mutable StringRef Shape;    // 呼び出しの形の印の語（3.5）
+  mutable StringRef Assumes;  // 前提の機能の並び（5.3）
+  mutable uint64_t Table = 0; // 定義の塊を足すイメージの表（5.3）
 
 public:
   MCSymbolNOS(const MCSymbolTableEntry *Name, bool IsTemporary)
       : MCSymbol(Name, IsTemporary) {}
 
-  uint64_t getScope() const { return Scope; }
-  void setScope(uint64_t S) const {
-    Scope = S;
-    ScopeSet = true;
+  void setExternal(bool Value) const { External = Value; }
+  bool isExternal() const { return External; }
+
+  uint64_t getMarks() const { return Marks; }
+  bool hasMark(uint64_t M) const { return (Marks & M) != 0; }
+  void addMarks(uint64_t M) const { Marks |= M; }
+
+  /// 定義の無い宣言のインポート（相手の .NLIB の名前）。
+  void setImport(StringRef Lib, bool Optional) const {
+    Library = Lib;
+    ImportFlags = Optional ? NOS_IMPORT_OPTIONAL : 0;
+    addMarks(NOS_SYM_IMPORT);
   }
-  bool isScopeSet() const { return ScopeSet; }
-
-  uint64_t getNOSFlags() const { return NOSFlags; }
-  void setNOSFlags(uint64_t F) const { NOSFlags = F; }
-  void addNOSFlags(uint64_t F) const { NOSFlags |= F; }
-  bool hasNOSFlag(uint64_t F) const { return (NOSFlags & F) != 0; }
-
-  bool isExport() const { return hasNOSFlag(NOS_SYM_EXPORT); }
-  void setExport() const {
-    addNOSFlags(NOS_SYM_EXPORT);
-    setScope(NOS_SCOPE_IMAGE);
+  /// 転送：定義の無い宣言のエクスポートで、相手は転送の先の .NLIB にある。
+  void setForward(StringRef Lib) const {
+    Library = Lib;
+    ImportFlags = 0;
+    addMarks(NOS_SYM_EXPORT | NOS_SYM_IMPORT);
   }
-
-  bool isImport() const { return hasNOSFlag(NOS_SYM_IMPORT); }
-
-  bool isRepeatable() const { return hasNOSFlag(NOS_SYM_REPEATABLE); }
-  void setRepeatable() const { addNOSFlags(NOS_SYM_REPEATABLE); }
-
-  bool isFunction() const { return hasNOSFlag(NOS_SYM_FUNCTION); }
-  void setFunction() const { addNOSFlags(NOS_SYM_FUNCTION); }
-
-  bool isThread() const { return hasNOSFlag(NOS_SYM_THREAD); }
-  void setThread() const { addNOSFlags(NOS_SYM_THREAD); }
-
-  bool isSectionSym() const { return SectionSym; }
-  void setSectionSym(bool V = true) const { SectionSym = V; }
-
-  uint64_t getSize() const { return Size; }
-  void setSize(uint64_t S) { Size = S; }
-
-  const MCExpr *getSizeExpr() const { return SizeExpr; }
-  void setSizeExpr(const MCExpr *E) { SizeExpr = E; }
-
-  /// Record import metadata. \p PersistentLib must outlive MCContext
-  /// (e.g. copied into MCContext::allocate()).
-  void setImport(StringRef PersistentLib, uint64_t Flags = 0) {
-    ImportLib = PersistentLib.data();
-    ImportLibBytes = PersistentLib.size();
-    ImportFlags = Flags;
-    NOSFlags |= NOS_SYM_IMPORT;
-    setScope(NOS_SCOPE_IMAGE);
-  }
-
-  StringRef getImportLibrary() const {
-    return ImportLib ? StringRef(ImportLib, ImportLibBytes) : StringRef();
-  }
+  StringRef getLibrary() const { return Library; }
   uint64_t getImportFlags() const { return ImportFlags; }
-
-  /// Record calling-shape seal bytes (docs/nos.md §3.5, §5.2).
-  /// \p PersistentShape must outlive MCContext (e.g. copied into
-  /// MCContext::allocate()).
-  void setShape(StringRef PersistentShape) {
-    Shape = PersistentShape.empty() ? nullptr : PersistentShape.data();
-    ShapeBytes = PersistentShape.size();
+  bool isForward() const {
+    return hasMark(NOS_SYM_EXPORT) && hasMark(NOS_SYM_IMPORT);
   }
 
-  StringRef getShape() const {
-    return Shape ? StringRef(Shape, ShapeBytes) : StringRef();
-  }
+  void setShape(StringRef S) const { Shape = S; }
+  StringRef getShape() const { return Shape; }
+
+  void setAssumes(StringRef Features) const { Assumes = Features; }
+  StringRef getAssumes() const { return Assumes; }
+
+  void setTable(uint64_t T) const { Table = T; }
+  uint64_t getTable() const { return Table; }
+
+  /// 定義の塊を、翻訳単位が残る時に残す（@llvm.used、.no_dead_strip）。
+  void setKeep() const { Keep = true; }
+  bool isKeep() const { return Keep; }
 };
 
 } // end namespace llvm

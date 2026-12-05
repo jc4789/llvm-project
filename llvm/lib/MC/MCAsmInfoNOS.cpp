@@ -10,7 +10,6 @@
 #include "llvm/MC/MCAsmInfoNOS.h"
 #include "common/nos.h"
 #include "llvm/MC/MCSectionNOS.h"
-#include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/Support/raw_ostream.h"
 
 using namespace llvm;
@@ -53,6 +52,7 @@ static void printQuotedString(raw_ostream &OS, StringRef S) {
   OS << '"';
 }
 
+// 書き方は lib/MC/MCParser/NOSAsmParser.cpp の .nos_chunk。
 void MCAsmInfoNOS::printSwitchToSection(const MCSection &Section,
                                         uint32_t Subsection, const Triple &T,
                                         raw_ostream &OS) const {
@@ -60,30 +60,19 @@ void MCAsmInfoNOS::printSwitchToSection(const MCSection &Section,
   OS << "\t.nos_chunk\t";
   printQuotedString(OS, Sec.getName());
   OS << ", " << NOS::chunkKindName(Sec.getChunkKind());
-
-  uint64_t Flags = Sec.getChunkFlags();
-  if (Flags & NOS_CHUNK_KEEP)
+  if (Sec.getChunkFlags() & NOS_CHUNK_KEEP)
     OS << ", keep";
-  if (Flags & NOS_CHUNK_DRIVER)
-    OS << ", driver";
-  if (Flags & NOS_CHUNK_DRIVER_RULES)
-    OS << ", driver_rules";
-  if (Flags & NOS_CHUNK_KERNEL)
-    OS << ", kernel";
-  if (Flags & NOS_CHUNK_FORWARDS)
-    OS << ", forwards";
-
-  if (Sec.getChunkKind() == NOS_CHUNK_ATTACHED &&
-      !Sec.getAttachedName().empty()) {
+  if (Sec.getTable())
+    OS << ", table=" << NOS::tableName(Sec.getTable());
+  if (Sec.getEntryBytes())
+    OS << ", entry_bytes=" << Sec.getEntryBytes();
+  if (!Sec.getAttachedName().empty()) {
     OS << ", attached=";
     printQuotedString(OS, Sec.getAttachedName());
   }
-
   if (Sec.isUnique())
     OS << ", unique, " << Sec.getUniqueID();
-
   OS << '\n';
-
   if (Subsection)
     OS << "\t.subsection\t" << Subsection << '\n';
 }

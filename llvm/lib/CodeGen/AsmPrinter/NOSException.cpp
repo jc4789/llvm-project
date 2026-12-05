@@ -35,7 +35,6 @@
 #include "llvm/MC/MCObjectFileInfo.h"
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCStreamer.h"
-#include "llvm/MC/MCSymbolNOS.h"
 
 using namespace llvm;
 
@@ -142,8 +141,7 @@ void NOSException::endModule() {
     bool Repeatable = !GV->hasLocalLinkage();
     OS.switchSection(Ctx.getNOSSection(
         Twine("nos.constant.bound.unwind.") + Target->getName(),
-        NOS_CHUNK_CONSTANT, /*ChunkFlags=*/0, /*AttachedName=*/"",
-        Repeatable ? static_cast<const MCSymbolNOS *>(Word) : nullptr));
+        NOS_CHUNK_CONSTANT));
     OS.emitValueToAlignment(Align(8));
     if (Repeatable)
       OS.emitNOSRepeatable(Word);
@@ -153,9 +151,8 @@ void NOSException::endModule() {
   Words.clear();
 
   if (StopScope) {
-    OS.switchSection(Ctx.getNOSSection(
-        "nos.constant.unwind.stop", NOS_CHUNK_CONSTANT, /*ChunkFlags=*/0,
-        /*AttachedName=*/"", static_cast<const MCSymbolNOS *>(StopScope)));
+    OS.switchSection(
+        Ctx.getNOSSection("nos.constant.unwind.stop", NOS_CHUNK_CONSTANT));
     OS.emitValueToAlignment(Align(8));
     OS.emitNOSRepeatable(StopScope);
     OS.emitLabel(StopScope);
@@ -350,7 +347,8 @@ void NOSException::emitRecords(
     if (!Frag.HasCalls)
       continue;
     OS.switchSection(Ctx.getObjectFileInfo()->getNOSChildSection(
-        *Frag.Section, "nos.unwind", NOS_CHUNK_UNWIND));
+        *Frag.Section, "nos.unwind", NOS_CHUNK_UNWIND,
+        sizeof(nos_obj_unwind) + Frame.Saved.size() * sizeof(uint64_t)));
     OS.emitValueToAlignment(Align(8));
     // struct nos_obj_unwind と、保たれるレジスターの語
     OS.AddComment("start");

@@ -319,12 +319,20 @@ public:
   void emitCOFFImgRel32(MCSymbol const *Symbol, int64_t Offset) override;
   void emitCOFFSecNumber(MCSymbol const *Symbol) override;
   void emitCOFFSecOffset(MCSymbol const *Symbol) override;
-  void emitNOSExport(MCSymbol *Symbol) override;
+  void emitNOSExport(MCSymbol *Symbol, bool Gate) override;
   void emitNOSImport(MCSymbol *Symbol, StringRef Library,
-                     uint64_t Flags = 0) override;
+                     bool Optional) override;
+  void emitNOSForward(MCSymbol *Symbol, StringRef Library) override;
+  void emitNOSPath(MCSymbol *Base, MCSymbol *Path,
+                   StringRef Condition) override;
+  void emitNOSAssumes(MCSymbol *Symbol, StringRef Features) override;
+  void emitNOSTable(MCSymbol *Symbol, StringRef Table) override;
   void emitNOSRepeatable(MCSymbol *Symbol) override;
-  void emitNOSKeep() override;
   void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) override;
+  void emitNOSBranchTargets() override;
+  /// .nos_<Directive> <Symbol>[, "<Text>"]
+  void emitNOSMark(StringRef Directive, const MCSymbol *Symbol,
+                   std::optional<StringRef> Text = std::nullopt);
   void emitXCOFFLocalCommonSymbol(MCSymbol *LabelSym, uint64_t Size,
                                   MCSymbol *CsectSym, Align Alignment) override;
   void emitXCOFFSymbolLinkageWithVisibility(MCSymbol *Symbol,
@@ -1023,48 +1031,68 @@ void MCAsmStreamer::emitCOFFSecOffset(MCSymbol const *Symbol) {
   EmitEOL();
 }
 
-void MCAsmStreamer::emitNOSExport(MCSymbol *Symbol) {
-  OS << "\t.nos_export\t";
+void MCAsmStreamer::emitNOSMark(StringRef Directive, const MCSymbol *Symbol,
+                                std::optional<StringRef> Text) {
+  OS << "\t.nos_" << Directive << '\t';
   Symbol->print(OS, MAI);
+  if (Text) {
+    OS << ", ";
+    PrintQuotedString(*Text, OS);
+  }
+}
+
+void MCAsmStreamer::emitNOSExport(MCSymbol *Symbol, bool Gate) {
+  emitNOSMark("export", Symbol);
+  if (Gate)
+    OS << ", gate";
   EmitEOL();
 }
 
 void MCAsmStreamer::emitNOSImport(MCSymbol *Symbol, StringRef Library,
-                                  uint64_t Flags) {
-  OS << "\t.nos_import\t";
-  Symbol->print(OS, MAI);
-  OS << ", \"";
-  for (char C : Library) {
-    if (C == '"' || C == '\\')
-      OS << '\\';
-    OS << C;
-  }
-  OS << '"';
-  if (Flags & NOS_IMPORT_OPTIONAL)
+                                  bool Optional) {
+  emitNOSMark("import", Symbol, Library);
+  if (Optional)
     OS << ", optional";
   EmitEOL();
 }
 
-void MCAsmStreamer::emitNOSRepeatable(MCSymbol *Symbol) {
-  OS << "\t.nos_repeatable\t";
-  Symbol->print(OS, MAI);
+void MCAsmStreamer::emitNOSForward(MCSymbol *Symbol, StringRef Library) {
+  emitNOSMark("forward", Symbol, Library);
   EmitEOL();
 }
 
-void MCAsmStreamer::emitNOSKeep() {
-  OS << "\t.nos_keep";
+void MCAsmStreamer::emitNOSPath(MCSymbol *Base, MCSymbol *Path,
+                                StringRef Condition) {
+  emitNOSMark("path", Base);
+  OS << ", ";
+  Path->print(OS, MAI);
+  OS << ", ";
+  PrintQuotedString(Condition, OS);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSAssumes(MCSymbol *Symbol, StringRef Features) {
+  emitNOSMark("assumes", Symbol, Features);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSTable(MCSymbol *Symbol, StringRef Table) {
+  emitNOSMark("table", Symbol, Table);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSRepeatable(MCSymbol *Symbol) {
+  emitNOSMark("repeatable", Symbol);
   EmitEOL();
 }
 
 void MCAsmStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {
-  OS << "\t.nos_shape\t";
-  Symbol->print(OS, MAI);
-  OS << ", \"";
-  for (unsigned char B : ShapeBytes) {
-    OS << hexdigit(B >> 4, /*LowerCase=*/true)
-       << hexdigit(B & 0xF, /*LowerCase=*/true);
-  }
-  OS << '"';
+  emitNOSMark("shape", Symbol, toHex(ShapeBytes, /*LowerCase=*/true));
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSBranchTargets() {
+  OS << "\t.nos_branch_targets";
   EmitEOL();
 }
 

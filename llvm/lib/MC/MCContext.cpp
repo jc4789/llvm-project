@@ -886,35 +886,21 @@ MCSectionWasm *MCContext::getWasmSection(const Twine &Section, SectionKind Kind,
   return Result;
 }
 
-MCSectionNOS *MCContext::getNOSSection(const Twine &Section, uint64_t ChunkKind,
-                                       uint64_t ChunkFlags,
+MCSectionNOS *MCContext::getNOSSection(const Twine &Section, uint64_t Kind,
+                                       uint64_t Flags, uint64_t Table,
+                                       uint64_t EntryBytes,
                                        StringRef AttachedName,
-                                       const MCSymbolNOS *ComdatSym,
-                                       unsigned UniqueID,
-                                       const MCSection *LinkedTo) {
-  StringRef ComdatName = ComdatSym ? ComdatSym->getName() : StringRef();
-  auto [It, Inserted] = NOSUniquingMap.insert(std::make_pair(
-      NOSSectionKey{Section.str(), ComdatName, UniqueID}, nullptr));
+                                       unsigned UniqueID) {
+  auto [It, Inserted] = NOSUniquingMap.try_emplace(
+      NOSSectionKey{Section.str(), UniqueID}, nullptr);
   if (!Inserted)
     return It->second;
 
-  StringRef CachedName = It->first.SectionName;
-  StringRef CachedAttached;
-  if (!AttachedName.empty()) {
-    char *Buf = static_cast<char *>(allocate(AttachedName.size(), 1));
-    std::memcpy(Buf, AttachedName.data(), AttachedName.size());
-    CachedAttached = StringRef(Buf, AttachedName.size());
-  }
-
-  std::string BeginName = CachedName.starts_with(".")
-                              ? CachedName.str()
-                              : ("section." + CachedName).str();
-  MCSymbolNOS *Begin = getOrCreateSectionSymbol<MCSymbolNOS>(BeginName);
-  Begin->setSectionSym(true);
-  Begin->setScope(NOS_SCOPE_LOCAL);
+  StringRef Name = It->first.SectionName;
+  auto *Begin = getOrCreateSectionSymbol<MCSymbolNOS>(Name);
   auto *Result = new (NOSAllocator.Allocate())
-      MCSectionNOS(CachedName, ChunkKind, ChunkFlags, CachedAttached, ComdatSym,
-                   UniqueID, LinkedTo, Begin);
+      MCSectionNOS(Name, Kind, Flags, Table, EntryBytes,
+                   allocateString(AttachedName), UniqueID, Begin);
   It->second = Result;
   return Result;
 }

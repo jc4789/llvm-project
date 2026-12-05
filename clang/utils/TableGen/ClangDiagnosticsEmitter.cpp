@@ -1569,6 +1569,21 @@ void clang::EmitClangDiagsCompatIDs(const llvm::RecordKeeper &Records,
     OS << "DIAG_COMPAT_IDS_END()\n";
 }
 
+/// 部品の診断の番号の範囲の大きさ。先頭の印に一つ、診断ごとに一つ、
+/// NUM_BUILTIN_<部品>_DIAGNOSTICS に一つで、最後の物は次の部品の先頭より
+/// 小さい（DiagnosticIDs.cpp の VALIDATE_DIAG_SIZE）。
+void clang::EmitClangDiagsSize(const RecordKeeper &Records, raw_ostream &OS,
+                               const std::string &Component) {
+  if (Component.empty())
+    PrintFatalError("'-gen-clang-diags-size' requires a component name");
+  uint64_t Count = count_if(
+      Records.getAllDerivedDefinitions("Diagnostic"), [&](const Record *R) {
+        return R->getValueAsString("Component") == Component;
+      });
+  OS << "DIAG_SIZE_" << StringRef(Component).upper() << " = " << Count + 2
+     << ",\n";
+}
+
 /// ClangDiagsIntefaceEmitter - Emit the diagnostics interface header for
 /// a Clang component.
 void clang::EmitClangDiagsInterface(llvm::raw_ostream &OS,

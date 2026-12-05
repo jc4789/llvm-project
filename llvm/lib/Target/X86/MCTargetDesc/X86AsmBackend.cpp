@@ -14,7 +14,7 @@
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
-#include "common/nos.h"
+#include "common/nos_read.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAssembler.h"
 #include "llvm/MC/MCCodeEmitter.h"
@@ -1092,35 +1092,23 @@ public:
 };
 
 class NOSX86_64AsmBackend : public X86AsmBackend {
-  const MCSubtargetInfo &STI;
-
 public:
   NOSX86_64AsmBackend(const Target &T, const MCSubtargetInfo &STI)
-      : X86AsmBackend(T, STI), STI(STI) {}
+      : X86AsmBackend(T, STI) {}
 
-  // .reloc kinds match enum nos_reloc_kind in common/nos.h.
+  // .reloc の種類の名前は、読み手の語彙の表（common/nos_read.h の
+  // nos_rule_reloc）の名前。
   std::optional<MCFixupKind> getFixupKind(StringRef Name) const override {
-    unsigned Kind =
-        StringSwitch<unsigned>(Name)
-            .Case("NOS_RELOC_ABSOLUTE64", NOS_RELOC_ABSOLUTE64)
-            .Case("NOS_RELOC_RELATIVE32", NOS_RELOC_RELATIVE32)
-            .Case("NOS_RELOC_IMAGE64", NOS_RELOC_IMAGE64)
-            .Case("NOS_RELOC_THREAD32", NOS_RELOC_THREAD32)
-            .Case("NOS_RELOC_THREAD64", NOS_RELOC_THREAD64)
-            .Case("NOS_RELOC_IMPORT_RELATIVE32", NOS_RELOC_IMPORT_RELATIVE32)
-            .Case("NOS_RELOC_THREAD_INDEX_RELATIVE32",
-                  NOS_RELOC_THREAD_INDEX_RELATIVE32)
-            .Case("NOS_RELOC_RELATIVE64", NOS_RELOC_RELATIVE64)
-            .Case("NOS_RELOC_THREAD_DIRECT32", NOS_RELOC_THREAD_DIRECT32)
-            .Default(0);
-    if (!Kind)
-      return std::nullopt;
-    return static_cast<MCFixupKind>(FirstLiteralRelocationKind + Kind);
+    for (uint64_t Kind = 1; const nos_reloc_rule *Rule = nos_rule_reloc(Kind);
+         ++Kind)
+      if (Name == Rule->name)
+        return static_cast<MCFixupKind>(FirstLiteralRelocationKind + Kind);
+    return std::nullopt;
   }
 
   std::unique_ptr<MCObjectTargetWriter>
   createObjectTargetWriter() const override {
-    return createX86NOSObjectWriter(STI);
+    return createX86NOSObjectWriter();
   }
 };
 
@@ -1592,8 +1580,8 @@ public:
       : MCNOSStreamer(Context, std::move(TAB), std::move(OW),
                       std::move(Emitter)) {}
 
-  void emitInstruction(const MCInst &Inst,
-                       const MCSubtargetInfo &STI) override {
+  void emitInstructionBody(const MCInst &Inst,
+                           const MCSubtargetInfo &STI) override {
     X86_MC::emitInstruction(*this, Inst, STI);
   }
 };

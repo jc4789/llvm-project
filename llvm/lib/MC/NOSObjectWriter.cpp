@@ -1,4 +1,4 @@
-//===- lib/MC/NOSObjectWriter.cpp - .NOBJ Object File Writer --------------===//
+//===- lib/MC/NOSObjectWriter.cpp - .NOS Object Writer --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,561 +7,616 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Emits 64-bit Nocturne .NOBJ object files matching docs/nos.md §5 and
-// common/nos.h.
+// .NOBJ の書き手（docs/nos.md の 5 章）。形は common/nos.h、確かめは
+// common/nos_read.h の nos_read で、書く前に全体を通す。
 //
 //===----------------------------------------------------------------------===//
 
-#include "llvm/ADT/DenseMap.h"
+#include "llvm/MC/MCNOSObjectWriter.h"
+#include "common/nos_read.h"
 #include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "common/nos.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallString.h"
+#include "llvm/ADT/StringMap.h"
 #include "llvm/MC/MCAssembler.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCFixup.h"
-#include "llvm/MC/MCNOSObjectWriter.h"
-#include "llvm/MC/MCObjectWriter.h"
+#include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCSymbolNOS.h"
 #include "llvm/MC/MCValue.h"
-#include "llvm/Support/Alignment.h"
-#include "llvm/Support/EndianStream.h"
 #include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <memory>
-#include <utility>
-#include <vector>
+#include <cstring>
+#include <map>
+#include <optional>
 
 using namespace llvm;
 
 namespace {
 
-struct NOSRelocEntry {
-  uint64_t Offset;
-  const MCSymbolNOS *Symbol; // nullptr for THREAD_INDEX_RELATIVE32
-  uint64_t Kind;             // NOS_RELOC_*
-  uint64_t Addend;
-};
-
-class NOSStringPool {
-  SmallVector<char, 0> Data;
-  DenseMap<StringRef, uint64_t> Index;
+/// STRINGS の中身。同じ文字列は一つにする。
+class StringPool {
+  std::string Data;
+  StringMap<uint64_t> Index;
 
 public:
   std::pair<uint64_t, uint64_t> add(StringRef S) {
     if (S.empty())
       return {0, 0};
-    auto It = Index.find(S);
-    if (It != Index.end())
-      return {It->second, S.size()};
-    uint64_t Off = Data.size();
-    Data.append(S.begin(), S.end());
-    // Re-key with persistent StringRef? Data may reallocate, so store key
-    // backed by S (MCContext symbol/section names outlive writeObject()).
-    Index.try_emplace(S, Off);
-    return {Off, S.size()};
+    auto [It, Inserted] = Index.try_emplace(S, Data.size());
+    if (Inserted)
+      Data.append(S.begin(), S.end());
+    return {It->second, S.size()};
   }
-
-  ArrayRef<char> bytes() const { return Data; }
-  uint64_t size() const { return Data.size(); }
+  StringRef bytes() const { return Data; }
 };
 
-class NOSShapePool {
-  SmallVector<char, 0> Data;
-  DenseMap<StringRef, uint64_t> Index;
+/// NAMES の中身。機能の名前の集合（byte の昇順で重ならない：3.11）を範囲にし、
+/// 同じ集合は同じ範囲にする。
+class NamePool {
+  StringPool &Strings;
+  std::vector<nos_name> Entries;
+  std::map<std::vector<std::string>, uint64_t> Ranges;
 
 public:
-  std::pair<uint64_t, uint64_t> add(StringRef S) {
-    if (S.empty())
+  explicit NamePool(StringPool &Strings) : Strings(Strings) {}
+
+  /// Names は昇順で重ならない。
+  std::pair<uint64_t, uint64_t> add(ArrayRef<StringRef> Names) {
+    if (Names.empty())
       return {0, 0};
-    assert((S.size() & 7) == 0 &&
-           "NOS calling-shape seal must be a multiple of 8 bytes");
-    auto It = Index.find(S);
-    if (It != Index.end())
-      return {It->second, S.size()};
-    assert((Data.size() & 7) == 0 && "NOS shape pool must stay 8-byte aligned");
-    uint64_t Off = Data.size();
-    Data.append(S.begin(), S.end());
-    Index.try_emplace(S, Off);
-    return {Off, S.size()};
+    std::vector<std::string> Key(Names.begin(), Names.end());
+    auto [It, Inserted] = Ranges.try_emplace(std::move(Key), Entries.size());
+    if (Inserted)
+      for (StringRef Name : Names) {
+        auto [Offset, Bytes] = Strings.add(Name);
+        Entries.push_back({Offset, Bytes});
+      }
+    return {It->second, Names.size()};
   }
-
-  ArrayRef<char> bytes() const { return Data; }
-  uint64_t size() const { return Data.size(); }
+  ArrayRef<nos_name> entries() const { return Entries; }
 };
 
-class NOSObjectWriter final : public MCObjectWriter {
-  std::unique_ptr<MCNOSObjectTargetWriter> TargetObjectWriter;
-  raw_pwrite_stream &OS;
-  DenseMap<const MCSectionNOS *, std::vector<NOSRelocEntry>> Relocations;
+/// 名前の並びを、byte の昇順で重ならない集合にする。
+void sortNames(SmallVectorImpl<StringRef> &Names) {
+  llvm::sort(Names);
+  Names.erase(llvm::unique(Names), Names.end());
+}
+
+/// 条件（docs/nos.md の 5.3）：`,` で区切った機能の名前、`cpu:<型>`、
+/// `tune:<調律>`。調律はファイルに入らない。
+struct Condition {
+  SmallVector<StringRef, 8> Features;
+  SmallVector<StringRef, 2> Cpus;
+  bool Tune = false;
+};
+
+std::optional<Condition> parseCondition(StringRef Text, std::string &Error) {
+  Condition C;
+  SmallVector<StringRef, 8> Items;
+  Text.split(Items, ',');
+  for (StringRef Item : Items) {
+    StringRef Name = Item;
+    bool Cpu = Name.consume_front("cpu:");
+    bool Tune = !Cpu && Name.consume_front("tune:");
+    if (!nos_machine_name_valid(reinterpret_cast<const uint8_t *>(Name.data()),
+                                Name.size())) {
+      Error = "条件の項「" + Item.str() +
+              "」が、名前の決まり（docs/nos.md の 3.11）に合わない";
+      return std::nullopt;
+    }
+    if (Cpu)
+      C.Cpus.push_back(Name);
+    else if (Tune)
+      C.Tune = true;
+    else
+      C.Features.push_back(Name);
+  }
+  sortNames(C.Features);
+  sortNames(C.Cpus);
+  return C;
+}
+
+/// 先頭が 8 byte に揃った記憶の上のファイル（読み手は揃った記憶を読む：9 章）。
+class FileImage {
+  std::vector<uint64_t> Words;
+  uint64_t Size = 0;
 
 public:
-  NOSObjectWriter(std::unique_ptr<MCNOSObjectTargetWriter> MOTW,
-                  raw_pwrite_stream &OS)
-      : TargetObjectWriter(std::move(MOTW)), OS(OS) {}
-
-  void setAssembler(MCAssembler *A) override {
-    MCObjectWriter::setAssembler(A);
-    if (TargetObjectWriter)
-      TargetObjectWriter->setAssembler(A);
+  /// Bytes（nullptr は 0）を 8 byte に揃えた位置に置き、その位置を返す。
+  uint64_t append(const void *Bytes, uint64_t Count) {
+    uint64_t Position = alignTo(Size, 8);
+    Size = Position + Count;
+    Words.resize(alignTo(Size, 8) / 8);
+    if (Bytes && Count)
+      std::memcpy(reinterpret_cast<char *>(Words.data()) + Position, Bytes,
+                  Count);
+    return Position;
   }
-
-  void reset() override {
-    Relocations.clear();
-    MCObjectWriter::reset();
+  void write(uint64_t Position, const void *Bytes, uint64_t Count) {
+    std::memcpy(reinterpret_cast<char *>(Words.data()) + Position, Bytes, Count);
   }
-
-  void recordRelocation(const MCFragment &F, const MCFixup &Fixup,
-                        MCValue Target, uint64_t &FixedValue) override;
-
-  uint64_t writeObject() override;
+  const void *data() const { return Words.data(); }
+  uint64_t size() const { return Size; }
 };
+
+template <typename T> StringRef asBytes(ArrayRef<T> Entries) {
+  return StringRef(reinterpret_cast<const char *>(Entries.data()),
+                   Entries.size() * sizeof(T));
+}
 
 } // end anonymous namespace
+
+NOSObjectWriter::NOSObjectWriter(
+    std::unique_ptr<MCNOSObjectTargetWriter> TargetWriter,
+    raw_pwrite_stream &OS)
+    : TargetWriter(std::move(TargetWriter)), OS(OS) {}
+
+NOSObjectWriter::~NOSObjectWriter() = default;
+
+void NOSObjectWriter::setAssembler(MCAssembler *A) {
+  MCObjectWriter::setAssembler(A);
+  TargetWriter->setAssembler(A);
+}
+
+void NOSObjectWriter::reset() {
+  Relocations.clear();
+  Features.clear();
+  Paths.clear();
+  BranchTargets = false;
+  MCObjectWriter::reset();
+}
+
+void NOSObjectWriter::addInstruction(const MCSectionNOS &Sec,
+                                     const MCInst &Inst) {
+  SmallVector<StringRef, 4> Names;
+  TargetWriter->addInstructionFeatures(Inst, Names);
+  if (Names.empty())
+    return;
+  auto &Set = Features[&Sec];
+  for (StringRef Name : Names)
+    Set.insert(Name);
+}
+
+void NOSObjectWriter::addPath(const MCSymbol *Base, const MCSymbol *Path,
+                              StringRef Condition, SMLoc Loc) {
+  Paths.push_back({static_cast<const MCSymbolNOS *>(Base),
+                   static_cast<const MCSymbolNOS *>(Path), Condition.str(),
+                   Loc});
+}
 
 void NOSObjectWriter::recordRelocation(const MCFragment &F,
                                        const MCFixup &Fixup, MCValue Target,
                                        uint64_t &FixedValue) {
-  const auto &FixupSec = static_cast<const MCSectionNOS &>(*F.getParent());
-  uint64_t FixupOffset = Asm->getFragmentOffset(F) + Fixup.getOffset();
-  bool IsPCRel = Fixup.isPCRel();
+  MCContext &Ctx = getContext();
+  const auto &Sec = static_cast<const MCSectionNOS &>(*F.getParent());
+  uint64_t Offset = Asm->getFragmentOffset(F) + Fixup.getOffset();
+  // pc 相対の項の加数は、場所から命令の終わりまでの差を含む（5.4）。X86 では
+  // X86MCCodeEmitter と X86AsmBackend::evaluateFixup がそれを入れている。
   int64_t Addend = Target.getConstant();
+  bool IsPCRel = Fixup.isPCRel();
 
-  const MCSymbol *SubSym = Target.getSubSym();
-  if (SubSym) {
-    if (IsPCRel) {
-      Asm->reportError(Fixup.getLoc(),
-                       "cannot subtract a symbol in a PC-relative fixup");
+  // A - B は、B が書き換えの場所と同じ塊の中にある時だけ、A + 加数 - P で書ける。
+  if (const MCSymbol *Sub = Target.getSubSym()) {
+    if (IsPCRel || !Sub->isInSection() || &Sub->getSection() != &Sec) {
+      Ctx.reportError(Fixup.getLoc(),
+                      "引く名前は、書き換えの場所と同じ塊の中の名前に限る");
       return;
     }
-    if (!SubSym->isInSection() || &SubSym->getSection() != &FixupSec) {
-      Asm->reportError(Fixup.getLoc(),
-                       "cannot represent symbol subtraction across .NOS chunks");
-      return;
-    }
+    Addend += static_cast<int64_t>(Offset) -
+              static_cast<int64_t>(Asm->getSymbolOffset(*Sub));
     IsPCRel = true;
   }
 
-  uint64_t Kind = TargetObjectWriter->getRelocKind(Fixup, Target, IsPCRel);
+  uint64_t Kind = TargetWriter->getRelocKind(Fixup, Target, IsPCRel);
   if (!Kind)
     return;
 
-  if (SubSym) {
-    // Convert (Add - Sub + C) at FixupOffset into RELATIVE64 (S + A - P) or
-    // RELATIVE32 (S + A - (P + 4)).
-    Addend += static_cast<int64_t>(FixupOffset) -
-              static_cast<int64_t>(Asm->getSymbolOffset(*SubSym));
-    if (Kind != NOS_RELOC_RELATIVE64)
-      Addend += 4;
-  } else if (Fixup.isPCRel() && Kind != NOS_RELOC_RELATIVE64) {
-    // X86AsmBackend::evaluateFixup subtracts 4 for 32-bit PC-relative fixups.
-    // .NOS RELATIVE32 / IMPORT_RELATIVE32 / THREAD_INDEX_RELATIVE32 are defined
-    // as Target + Addend - (Offset + 4), so restore +4 here.
-    Addend += 4;
-  }
-
-  const MCSymbolNOS *Sym = nullptr;
-  if (Kind != NOS_RELOC_THREAD_INDEX_RELATIVE32) {
-    const MCSymbol *BaseSym = Target.getAddSym();
-    if (!BaseSym) {
-      Asm->reportError(Fixup.getLoc(), "relocation requires a target symbol");
+  const MCSymbolNOS *Symbol = nullptr;
+  if (!(nos_rule_reloc(Kind)->flags & NOS_RELOC_RULE_NO_SYMBOL)) {
+    const MCSymbol *S = Target.getAddSym();
+    if (!S) {
+      Ctx.reportError(Fixup.getLoc(), "書き換えの相手の名前が無い");
       return;
     }
-
-    // Unwrap equated/variable symbols (aliases).
-    while (BaseSym->isVariable()) {
+    while (S->isVariable()) {
       MCValue V;
-      if (!BaseSym->getVariableValue()->evaluateAsRelocatable(V, Asm) ||
+      if (!S->getVariableValue()->evaluateAsRelocatable(V, Asm) ||
           !V.getAddSym() || V.getSubSym() || V.getSpecifier()) {
-        Asm->reportError(Fixup.getLoc(),
-                         "unsupported variable symbol in .NOS relocation");
+        Ctx.reportError(Fixup.getLoc(), "名前「" + S->getName() +
+                                            "」の値を、名前と加数で書けない");
         return;
       }
       Addend += V.getConstant();
-      BaseSym = V.getAddSym();
+      S = V.getAddSym();
     }
-
-    Sym = static_cast<const MCSymbolNOS *>(BaseSym);
-    if (Sym->isTemporary() && Sym->isInSection()) {
-      Addend += static_cast<int64_t>(Asm->getSymbolOffset(*Sym));
-      Sym = static_cast<const MCSymbolNOS *>(
-          Sym->getSection().getBeginSymbol());
+    // 一時の名前は、その塊の先頭の名前からの位置にする。
+    if (S->isTemporary()) {
+      if (!S->isInSection()) {
+        Ctx.reportError(Fixup.getLoc(),
+                        "一時の名前「" + S->getName() + "」に定義が無い");
+        return;
+      }
+      Addend += static_cast<int64_t>(Asm->getSymbolOffset(*S));
+      S = S->getSection().getBeginSymbol();
     }
-
-    Sym->setUsedInReloc();
-    Asm->registerSymbol(*Sym);
+    Symbol = static_cast<const MCSymbolNOS *>(S);
+    Symbol->setUsedInReloc();
+    Asm->registerSymbol(*Symbol);
   }
 
-  Relocations[&FixupSec].push_back(
-      NOSRelocEntry{FixupOffset, Sym, Kind, static_cast<uint64_t>(Addend)});
+  Relocations[&Sec].push_back({Offset, Symbol, Kind, Addend});
   FixedValue = 0;
 }
 
 uint64_t NOSObjectWriter::writeObject() {
-  const uint64_t StartOffset = OS.tell();
-  support::endian::Writer W(OS, llvm::endianness::little);
-
-  // Resolve defined symbols (including non-temporary aliases) to see which
-  // sections have symbols defined in them.
-  struct ResolvedSym {
-    const MCSymbolNOS *Sym;
-    const MCSectionNOS *Sec; // nullptr if undefined
-    uint64_t Offset;
-  };
-  SmallVector<ResolvedSym, 64> CandidateSyms;
-  DenseSet<const MCSectionNOS *> SectionsWithSyms;
-
-  auto resolveSym = [&](const MCSymbolNOS &Sym, const MCSectionNOS *&OutSec,
-                        uint64_t &OutOff) {
-    if (Sym.isInSection()) {
-      OutSec = static_cast<const MCSectionNOS *>(&Sym.getSection());
-      OutOff = Asm->getSymbolOffset(Sym);
-      return;
-    }
-    if (Sym.isVariable()) {
-      MCValue V;
-      if (Sym.getVariableValue()->evaluateAsRelocatable(V, Asm) &&
-          V.getAddSym() && !V.getSubSym() && V.getAddSym()->isInSection()) {
-        OutSec =
-            static_cast<const MCSectionNOS *>(&V.getAddSym()->getSection());
-        OutOff = Asm->getSymbolOffset(*V.getAddSym()) + V.getConstant();
-        return;
-      }
-    }
-    OutSec = nullptr;
-    OutOff = 0;
+  MCContext &Ctx = getContext();
+  bool Failed = false;
+  auto fail = [&](const Twine &Message) {
+    Ctx.reportError(SMLoc(), Message);
+    Failed = true;
   };
 
-  for (const MCSymbol &BaseSym : Asm->symbols()) {
-    const auto &Sym = static_cast<const MCSymbolNOS &>(BaseSym);
-    if (Sym.isTemporary())
-      continue;
-    if (Sym.isSectionSym() && !Sym.isUsedInReloc())
-      continue;
-
-    const MCSectionNOS *DefSec = nullptr;
-    uint64_t DefOff = 0;
-    resolveSym(Sym, DefSec, DefOff);
-
-    if (!DefSec && !Sym.isUsedInReloc() && !Sym.isImport())
-      continue;
-
-    if (DefSec)
-      SectionsWithSyms.insert(DefSec);
-    CandidateSyms.push_back({&Sym, DefSec, DefOff});
-  }
-
-  // Select chunks to emit.
-  SmallVector<const MCSectionNOS *, 32> EmittedSections;
+  // ---- 塊（5.1） ----
+  struct Chunk {
+    const MCSectionNOS *Sec;
+    nos_chunk Out{};
+    SmallVector<StringRef, 8> Features;
+  };
+  std::vector<Chunk> Chunks;
   DenseMap<const MCSectionNOS *, uint64_t> ChunkIndex;
 
-  for (const MCSection &BaseSec : *Asm) {
+  auto definedIn = [](const MCSymbol &S) -> const MCSectionNOS * {
+    return S.isInSection() ? static_cast<const MCSectionNOS *>(&S.getSection())
+                           : nullptr;
+  };
+  // 名前を定義する塊は、中身が空でも出す。
+  DenseSet<const MCSectionNOS *> Named;
+  for (const MCSymbol &S : Asm->symbols())
+    if (const MCSectionNOS *Sec = definedIn(S);
+        Sec && !S.isTemporary() && &S != Sec->getBeginSymbol())
+      Named.insert(Sec);
+  for (const Path &P : Paths)
+    for (const MCSymbolNOS *S : {P.Base, P.Entry})
+      if (const MCSectionNOS *Sec = definedIn(*S))
+        Named.insert(Sec);
+
+  for (MCSection &BaseSec : *Asm) {
     const auto &Sec = static_cast<const MCSectionNOS &>(BaseSec);
-    uint64_t Size = Asm->getSectionAddressSize(Sec);
-    auto RelIt = Relocations.find(&Sec);
-    bool HasRelocs = RelIt != Relocations.end() && !RelIt->second.empty();
-    bool Keep = Size > 0 || HasRelocs || SectionsWithSyms.contains(&Sec) ||
-                Sec.hasKeep() || Sec.getChunkKind() == NOS_CHUNK_ATTACHED;
-    if (!Keep)
+    uint64_t Bytes = Asm->getSectionAddressSize(Sec);
+    if (Bytes == 0 && !Named.contains(&Sec))
       continue;
-    ChunkIndex[&Sec] = EmittedSections.size();
-    EmittedSections.push_back(&Sec);
+    const nos_chunk_rule *Rule = nos_rule_chunk(Sec.getChunkKind());
+    Chunk C;
+    C.Sec = &Sec;
+    C.Out.kind = Sec.getChunkKind();
+    C.Out.flags = Sec.getChunkFlags();
+    C.Out.align = Sec.getAlign().value();
+    C.Out.bytes = Bytes;
+    C.Out.table = Sec.getTable();
+    if (Rule && (Rule->flags & NOS_CHUNK_RULE_RECORDS))
+      C.Out.entry_bytes = Sec.getEntryBytes();
+    if (auto It = Features.find(&Sec); It != Features.end()) {
+      C.Features.assign(It->second.begin(), It->second.end());
+      sortNames(C.Features);
+    }
+    ChunkIndex[&Sec] = Chunks.size();
+    Chunks.push_back(std::move(C));
   }
 
-  NOSStringPool Strings;
-  NOSShapePool Shapes;
-  SmallVector<nos_symbol, 64> Symbols;
-  SmallVector<nos_obj_import, 16> Imports;
+  auto chunkOf = [&](const MCSymbol &S) -> Chunk * {
+    const MCSectionNOS *Sec = definedIn(S);
+    if (!Sec)
+      return nullptr;
+    auto It = ChunkIndex.find(Sec);
+    return It == ChunkIndex.end() ? nullptr : &Chunks[It->second];
+  };
+
+  // ASSUMED の塊の命令が要る機能は、印の機能の中になければならない（5.1、5.6）。
+  auto assume = [&](Chunk &C, const MCSymbol &S, ArrayRef<StringRef> Allowed,
+                    StringRef Mark) {
+    C.Out.flags |= NOS_CHUNK_ASSUMED;
+    for (StringRef Feature : C.Features)
+      if (!llvm::binary_search(Allowed, Feature))
+        fail("名前「" + S.getName() + "」の命令が要る機能「" + Feature +
+             "」が、" + Mark + "の機能に無い");
+  };
+
+  // ---- 名前（5.2、5.3） ----
+  StringPool Strings;
+  std::string Shapes;
+  StringMap<uint64_t> ShapeIndex;
+  NamePool Names(Strings);
+  std::vector<nos_symbol> Symbols;
+  std::vector<nos_obj_import> Imports;
   DenseMap<const MCSymbolNOS *, uint64_t> SymbolIndex;
 
-  for (const ResolvedSym &RS : CandidateSyms) {
-    const MCSymbolNOS &Sym = *RS.Sym;
-    const bool Defined = RS.Sec != nullptr;
-    uint64_t ChunkIdx = NOS_NO_INDEX;
-    if (Defined) {
-      auto It = ChunkIndex.find(RS.Sec);
-      if (It == ChunkIndex.end())
-        continue;
-      ChunkIdx = It->second;
+  auto addShape = [&](StringRef Shape) -> std::pair<uint64_t, uint64_t> {
+    if (Shape.empty())
+      return {0, 0};
+    auto [It, Inserted] = ShapeIndex.try_emplace(Shape, Shapes.size());
+    if (Inserted)
+      Shapes.append(Shape.begin(), Shape.end());
+    return {It->second, Shape.size()};
+  };
+
+  auto isWanted = [&](const MCSymbolNOS &S) {
+    if (const MCSectionNOS *Sec = definedIn(S)) {
+      if (!ChunkIndex.count(Sec))
+        return false;
+      if (&S == Sec->getBeginSymbol())
+        return S.isUsedInReloc();
+      return !S.isTemporary();
+    }
+    return !S.isTemporary() && (S.isUsedInReloc() || S.isForward());
+  };
+
+  auto addSymbol = [&](const MCSymbolNOS &S) {
+    if (SymbolIndex.count(&S))
+      return;
+    Chunk *C = chunkOf(S);
+    uint64_t Marks = S.getMarks();
+    nos_symbol Y{};
+    std::tie(Y.name, Y.name_bytes) = Strings.add(S.getName());
+    std::tie(Y.shape, Y.shape_bytes) = addShape(S.getShape());
+    Y.chunk = NOS_NO_INDEX;
+    Y.import_index = NOS_NO_INDEX;
+    Y.flags = Marks & (NOS_SYM_FUNCTION | NOS_SYM_THREAD);
+    if (S.getShape().size() >= sizeof(uint64_t)) {
+      uint64_t First;
+      std::memcpy(&First, S.getShape().data(), sizeof First);
+      if (First == NOS_SHAPE_FN)
+        Y.flags |= NOS_SYM_FUNCTION;
     }
 
-    auto [NameOff, NameBytes] = Strings.add(Sym.getName());
-    StringRef RawShape = Sym.getShape();
-    if ((RawShape.size() & 7) != 0) {
-      Asm->reportError(SMLoc(), "symbol '" + Sym.getName() +
-                                    "' has shape length not a multiple of 8");
-      RawShape = {};
-    }
-    auto [ShapeOff, ShapeBytes] = Shapes.add(RawShape);
-
-    uint64_t Scope = NOS_SCOPE_LOCAL;
-    if (!Defined || Sym.isExport() || Sym.isImport() || Sym.isRepeatable())
-      Scope = NOS_SCOPE_IMAGE;
-    else if (Sym.isSectionSym())
-      Scope = NOS_SCOPE_LOCAL;
-    else if (Sym.isScopeSet())
-      Scope = Sym.getScope();
-
-    uint64_t Flags = Sym.getNOSFlags();
-    if (Defined) {
-      Flags |= NOS_SYM_DEFINED;
-      Flags &= ~NOS_SYM_IMPORT;
-      if (Scope == NOS_SCOPE_IMAGE && RS.Sec->getComdatSym() != nullptr)
-        Flags |= NOS_SYM_REPEATABLE;
-      uint64_t CK = RS.Sec->getChunkKind();
-      if (CK == NOS_CHUNK_THREAD_DATA || CK == NOS_CHUNK_THREAD_ZERO)
-        Flags |= NOS_SYM_THREAD;
+    if (C) {
+      if (Marks & NOS_SYM_IMPORT)
+        fail("名前「" + S.getName() +
+             "」は定義を持つので、インポートと転送の印を付けられない");
+      Y.scope =
+          S.isExternal() || (Marks & (NOS_SYM_EXPORT | NOS_SYM_REPEATABLE))
+              ? NOS_SCOPE_IMAGE
+              : NOS_SCOPE_LOCAL;
+      Y.flags |= NOS_SYM_DEFINED |
+                 (Marks & (NOS_SYM_EXPORT | NOS_SYM_GATE | NOS_SYM_REPEATABLE));
+      Y.chunk = ChunkIndex[C->Sec];
+      Y.offset = Asm->getSymbolOffset(S);
+      const nos_chunk_rule *Rule = nos_rule_chunk(C->Out.kind);
+      if (Rule && (Rule->flags & NOS_CHUNK_RULE_CODE))
+        Y.flags |= NOS_SYM_FUNCTION;
+      if (Rule && (Rule->flags & NOS_CHUNK_RULE_THREAD))
+        Y.flags |= NOS_SYM_THREAD;
+      else
+        Y.flags &= ~NOS_SYM_THREAD;
     } else {
-      Flags &= ~(NOS_SYM_DEFINED | NOS_SYM_EXPORT);
-    }
-
-    uint64_t ImportIdx = NOS_NO_INDEX;
-    if (!Defined && (Flags & NOS_SYM_IMPORT)) {
-      StringRef Lib = Sym.getImportLibrary();
-      if (Lib.empty()) {
-        Asm->reportError(SMLoc(), "import symbol '" + Sym.getName() +
-                                      "' has an empty library name");
-        Flags &= ~NOS_SYM_IMPORT;
-      } else {
-        auto [LibOff, LibBytes] = Strings.add(Lib);
-        ImportIdx = Imports.size();
-        nos_obj_import Imp{};
-        Imp.library = LibOff;
-        Imp.library_bytes = LibBytes;
-        Imp.flags = Sym.getImportFlags();
-        Imports.push_back(Imp);
+      Y.scope = NOS_SCOPE_IMAGE;
+      if (Marks & NOS_SYM_REPEATABLE)
+        fail("名前「" + S.getName() +
+             "」：定義の無い参照を 0 にする仕組み（弱い参照）は .NOS に無い");
+      if (Marks & NOS_SYM_GATE)
+        fail("名前「" + S.getName() + "」：出入口の印は定義を持つ名前に付ける");
+      if ((Marks & NOS_SYM_EXPORT) && !S.isForward())
+        fail("名前「" + S.getName() + "」：エクスポートの印の名前に定義が無い");
+      if (Marks & NOS_SYM_IMPORT) {
+        Y.flags |= Marks & (NOS_SYM_IMPORT | NOS_SYM_EXPORT);
+        Y.import_index = Imports.size();
+        nos_obj_import M{};
+        std::tie(M.library, M.library_bytes) = Strings.add(S.getLibrary());
+        M.flags = S.getImportFlags();
+        Imports.push_back(M);
       }
     }
+    SymbolIndex[&S] = Symbols.size();
+    Symbols.push_back(Y);
+  };
 
-    uint64_t SymSize = Sym.getSize();
-    if (SymSize == 0 && Sym.getSizeExpr()) {
-      int64_t Val = 0;
-      if (Sym.getSizeExpr()->evaluateAsAbsolute(Val, *Asm) && Val >= 0)
-        SymSize = static_cast<uint64_t>(Val);
+  for (const MCSymbol &Base : Asm->symbols()) {
+    const auto &S = static_cast<const MCSymbolNOS &>(Base);
+    if (isWanted(S))
+      addSymbol(S);
+  }
+  for (const Path &P : Paths)
+    for (const MCSymbolNOS *S : {P.Base, P.Entry})
+      if (chunkOf(*S))
+        addSymbol(*S);
+
+  // 名前の印が決める塊の性質（5.3）
+  for (const MCSymbol &Base : Asm->symbols()) {
+    const auto &S = static_cast<const MCSymbolNOS &>(Base);
+    Chunk *C = SymbolIndex.count(&S) ? chunkOf(S) : nullptr;
+    if (!C)
+      continue;
+    if (S.isKeep())
+      C->Out.flags |= NOS_CHUNK_KEEP;
+    if (uint64_t Table = S.getTable()) {
+      if (C->Out.table && C->Out.table != Table)
+        fail("名前「" + S.getName() + "」の塊は、ほかの表の塊である");
+      C->Out.table = Table;
     }
-
-    SymbolIndex[&Sym] = Symbols.size();
-    nos_symbol OutSym{};
-    OutSym.name = NameOff;
-    OutSym.name_bytes = NameBytes;
-    OutSym.shape = ShapeOff;
-    OutSym.shape_bytes = ShapeBytes;
-    OutSym.scope = Scope;
-    OutSym.flags = Flags;
-    OutSym.chunk = ChunkIdx;
-    OutSym.offset = Defined ? RS.Offset : 0;
-    OutSym.size = SymSize;
-    OutSym.import_index = ImportIdx;
-    Symbols.push_back(OutSym);
+    if (StringRef Text = S.getAssumes(); !Text.empty()) {
+      std::string Error;
+      std::optional<Condition> Cond = parseCondition(Text, Error);
+      if (Cond && (!Cond->Cpus.empty() || Cond->Tune))
+        Error = "前提の印には機能の名前だけを並べる";
+      if (!Error.empty())
+        fail("名前「" + S.getName() + "」の前提の機能：" + Error);
+      else
+        assume(*C, S, Cond->Features, "前提の印");
+    }
   }
 
-  // Build chunk headers and flattened relocation array.
-  SmallVector<nos_chunk, 32> Chunks;
-  SmallVector<nos_relocation, 64> FlatRelocs;
-  Chunks.reserve(EmittedSections.size());
+  // ---- 関数の任意の道（3.12、5.3） ----
+  std::vector<nos_obj_path> ObjPaths;
+  for (const Path &P : Paths) {
+    Chunk *EntryChunk = chunkOf(*P.Entry);
+    if (!chunkOf(*P.Base) || !EntryChunk) {
+      Ctx.reportError(P.Loc, "道の基の名前と道の名前は、このオブジェクトで定義"
+                             "した名前でなければならない");
+      Failed = true;
+      continue;
+    }
+    std::string Error;
+    std::optional<Condition> Cond = parseCondition(P.Condition, Error);
+    if (!Cond) {
+      Ctx.reportError(P.Loc, Error);
+      Failed = true;
+      continue;
+    }
+    assume(*EntryChunk, *P.Entry, Cond->Features, "道の条件");
+    nos_obj_path Out{};
+    Out.base = SymbolIndex[P.Base];
+    Out.entry = SymbolIndex[P.Entry];
+    std::tie(Out.feature_first, Out.feature_count) = Names.add(Cond->Features);
+    // 型を並べた条件は、型ごとに一つの選ぶ物になる（5.3）。
+    if (Cond->Cpus.empty())
+      ObjPaths.push_back(Out);
+    for (StringRef Cpu : Cond->Cpus) {
+      std::tie(Out.cpu, Out.cpu_bytes) = Strings.add(Cpu);
+      ObjPaths.push_back(Out);
+    }
+  }
 
-  for (const MCSectionNOS *Sec : EmittedSections) {
-    uint64_t RelocFirst = FlatRelocs.size();
-    if (auto It = Relocations.find(Sec); It != Relocations.end()) {
-      for (const NOSRelocEntry &R : It->second) {
-        uint64_t SymIdx = NOS_NO_INDEX;
-        if (R.Symbol) {
-          auto SIt = SymbolIndex.find(R.Symbol);
-          assert(SIt != SymbolIndex.end() &&
-                 "relocation target symbol missing from symbol table");
-          SymIdx = SIt->second;
+  // ---- 塊の項と書き換えの項 ----
+  std::vector<nos_relocation> Relocs;
+  for (Chunk &C : Chunks) {
+    if (C.Out.table) {
+      if (C.Out.kind != NOS_CHUNK_CONSTANT)
+        fail("表「" + NOS::tableName(C.Out.table) +
+             "」の塊は CONSTANT の塊でなければならない");
+      C.Out.entry_bytes = nos_rule_table(C.Out.table)->entry_bytes;
+    }
+    if (C.Out.entry_bytes && C.Out.bytes % C.Out.entry_bytes)
+      fail("塊「" + C.Sec->getName() + "」の大きさが、1 項の大きさ " +
+           Twine(C.Out.entry_bytes) + " の倍数でない");
+    if (C.Out.kind == NOS_CHUNK_ATTACHED)
+      std::tie(C.Out.name, C.Out.name_bytes) =
+          Strings.add(C.Sec->getAttachedName());
+    if (C.Out.kind == NOS_CHUNK_CODE)
+      std::tie(C.Out.feature_first, C.Out.feature_count) =
+          Names.add(C.Features);
+
+    auto It = Relocations.find(C.Sec);
+    if (It == Relocations.end() || It->second.empty())
+      continue;
+    std::vector<Relocation> &List = It->second;
+    llvm::stable_sort(List, [](const Relocation &A, const Relocation &B) {
+      return A.Offset < B.Offset;
+    });
+    C.Out.reloc_first = Relocs.size();
+    for (const Relocation &R : List) {
+      nos_relocation Out{};
+      Out.offset = R.Offset;
+      Out.kind = R.Kind;
+      Out.addend = static_cast<uint64_t>(R.Addend);
+      Out.symbol = NOS_NO_INDEX;
+      if (R.Symbol) {
+        auto SIt = SymbolIndex.find(R.Symbol);
+        if (SIt == SymbolIndex.end()) {
+          fail("書き換えの相手「" + R.Symbol->getName() + "」が名前の表に無い");
+          continue;
         }
-        nos_relocation OutRel{};
-        OutRel.offset = R.Offset;
-        OutRel.symbol = SymIdx;
-        OutRel.kind = R.Kind;
-        OutRel.addend = R.Addend;
-        FlatRelocs.push_back(OutRel);
+        Out.symbol = SIt->second;
       }
+      Relocs.push_back(Out);
     }
-    uint64_t RelocCount = FlatRelocs.size() - RelocFirst;
-    if (RelocCount == 0)
-      RelocFirst = 0;
-
-    uint64_t AttNameOff = 0;
-    uint64_t AttNameBytes = 0;
-    if (Sec->getChunkKind() == NOS_CHUNK_ATTACHED &&
-        !Sec->getAttachedName().empty())
-      std::tie(AttNameOff, AttNameBytes) = Strings.add(Sec->getAttachedName());
-
-    nos_chunk C{};
-    C.kind = Sec->getChunkKind();
-    C.flags = Sec->getChunkFlags();
-    C.unit = 0;
-    C.align = std::max<uint64_t>(Sec->getAlign().value(), 1);
-    C.data_offset = 0; // filled during layout below
-    C.bytes = Asm->getSectionAddressSize(*Sec);
-    C.reloc_first = RelocFirst;
-    C.reloc_count = RelocCount;
-    C.name = AttNameOff;
-    C.name_bytes = AttNameBytes;
-    Chunks.push_back(C);
+    C.Out.reloc_count = Relocs.size() - C.Out.reloc_first;
+    if (C.Out.reloc_count == 0)
+      C.Out.reloc_first = 0;
   }
 
-  ArrayRef<uint64_t> Features = TargetObjectWriter->getFeatures();
+  // ---- アーキテクチャー（3.11）：オブジェクトは一つ ----
+  nos_architecture Arch{};
+  std::tie(Arch.name, Arch.name_bytes) =
+      Strings.add(TargetWriter->getArchitectureName());
+  Arch.flags = BranchTargets ? NOS_ARCHITECTURE_BRANCH_TARGETS : 0;
 
-  // Compute file layout (all metadata tables 8-byte aligned).
-  uint64_t Pos = sizeof(nos_object_head);
-  auto placeTable = [&](uint64_t Bytes) -> uint64_t {
-    if (Bytes == 0)
-      return 0;
-    Pos = alignTo(Pos, 8);
-    uint64_t Off = Pos;
-    Pos += Bytes;
-    return Off;
+  if (Failed)
+    return 0;
+
+  // ---- 並べる：頭、表の一覧、表、塊の中身 ----
+  std::vector<nos_chunk> ChunkEntries;
+  for (const Chunk &C : Chunks)
+    ChunkEntries.push_back(C.Out);
+  struct TableData {
+    uint64_t Kind;
+    StringRef Bytes;
   };
-
-  uint64_t FeaturesOff = placeTable(Features.size() * sizeof(uint64_t));
-  uint64_t ChunksOff = placeTable(Chunks.size() * sizeof(nos_chunk));
-  uint64_t SymbolsOff = placeTable(Symbols.size() * sizeof(nos_symbol));
-  uint64_t RelocsOff = placeTable(FlatRelocs.size() * sizeof(nos_relocation));
-  uint64_t ImportsOff = placeTable(Imports.size() * sizeof(nos_obj_import));
-  uint64_t StringsOff = placeTable(Strings.size());
-  uint64_t ShapesOff = placeTable(Shapes.size());
-
-  for (size_t I = 0; I != Chunks.size(); ++I) {
-    nos_chunk &C = Chunks[I];
-    if (MCSectionNOS::isChunkBss(C.kind) || C.bytes == 0) {
-      C.data_offset = 0;
-      continue;
-    }
-    uint64_t FileAlign = std::max<uint64_t>(C.align, 8);
-    Pos = alignTo(Pos, FileAlign);
-    C.data_offset = Pos;
-    Pos += C.bytes;
-  }
-
-  auto writeZerosTo = [&](uint64_t TargetPos) {
-    uint64_t Cur = OS.tell() - StartOffset;
-    assert(TargetPos >= Cur && "file layout moved backwards");
-    if (TargetPos > Cur)
-      OS.write_zeros(TargetPos - Cur);
+  std::vector<TableData> Tables = {
+      {NOS_TABLE_STRINGS, Strings.bytes()},
+      {NOS_TABLE_SHAPES, Shapes},
+      {NOS_TABLE_NAMES, asBytes(Names.entries())},
+      {NOS_TABLE_ARCHITECTURES, asBytes(ArrayRef(Arch))},
+      {NOS_TABLE_CHUNKS, asBytes(ArrayRef(ChunkEntries))},
+      {NOS_TABLE_SYMBOLS, asBytes(ArrayRef(Symbols))},
+      {NOS_TABLE_RELOCATIONS, asBytes(ArrayRef(Relocs))},
+      {NOS_TABLE_OBJECT_IMPORTS, asBytes(ArrayRef(Imports))},
+      {NOS_TABLE_OBJECT_PATHS, asBytes(ArrayRef(ObjPaths))},
   };
+  llvm::erase_if(Tables, [](const TableData &T) { return T.Bytes.empty(); });
+  llvm::sort(Tables, [](const TableData &A, const TableData &B) {
+    return A.Kind < B.Kind;
+  });
 
-  // 1. Write nos_object_head (184 bytes).
-  W.write<uint64_t>(NOS_MAGIC_U64);
-  W.write<uint64_t>(NOS_KIND_OBJECT);
-  W.write<uint64_t>(TargetObjectWriter->getMachine());
-  W.write<uint64_t>(sizeof(nos_object_head));
-  W.write<uint64_t>(FeaturesOff);
-  W.write<uint64_t>(Features.size());
-  W.write<uint64_t>(1); // unit_count
-  W.write<uint64_t>(StringsOff);
-  W.write<uint64_t>(Strings.size());
-  W.write<uint64_t>(ShapesOff);
-  W.write<uint64_t>(Shapes.size());
-  W.write<uint64_t>(ChunksOff);
-  W.write<uint64_t>(Chunks.size());
-  W.write<uint64_t>(sizeof(nos_chunk));
-  W.write<uint64_t>(SymbolsOff);
-  W.write<uint64_t>(Symbols.size());
-  W.write<uint64_t>(sizeof(nos_symbol));
-  W.write<uint64_t>(RelocsOff);
-  W.write<uint64_t>(FlatRelocs.size());
-  W.write<uint64_t>(sizeof(nos_relocation));
-  W.write<uint64_t>(ImportsOff);
-  W.write<uint64_t>(Imports.size());
-  W.write<uint64_t>(sizeof(nos_obj_import));
-  assert(OS.tell() - StartOffset == sizeof(nos_object_head));
+  FileImage File;
+  nos_head Head{};
+  Head.magic = NOS_MAGIC_U64;
+  Head.kind = NOS_KIND_OBJECT;
+  Head.head_bytes = sizeof(nos_head);
+  Head.table_count = Tables.size();
+  Head.table_bytes = sizeof(nos_table);
+  File.append(nullptr, sizeof Head);
+  Head.tables = File.append(nullptr, Tables.size() * sizeof(nos_table));
+  File.write(0, &Head, sizeof Head);
 
-  // 2. Write features[].
-  if (!Features.empty()) {
-    writeZerosTo(FeaturesOff);
-    for (uint64_t F : Features)
-      W.write<uint64_t>(F);
+  std::vector<nos_table> List(Tables.size());
+  uint64_t ChunkTable = 0;
+  for (auto [T, Out] : zip_equal(Tables, List)) {
+    const nos_table_rule *Rule = nos_rule_table(T.Kind);
+    Out.kind = T.Kind;
+    Out.architecture = NOS_NO_INDEX;
+    Out.offset = File.append(T.Bytes.data(), T.Bytes.size());
+    Out.bytes = T.Bytes.size();
+    Out.entry_bytes = Rule->entry_bytes;
+    Out.flags = (Rule->flags & NOS_TABLE_RULE_REQUIRED) ? NOS_TABLE_REQUIRED : 0;
+    if (T.Kind == NOS_TABLE_CHUNKS)
+      ChunkTable = Out.offset;
   }
+  File.write(Head.tables, List.data(), List.size() * sizeof(nos_table));
 
-  // 3. Write chunks[].
-  if (!Chunks.empty()) {
-    writeZerosTo(ChunksOff);
-    for (const nos_chunk &C : Chunks) {
-      W.write<uint64_t>(C.kind);
-      W.write<uint64_t>(C.flags);
-      W.write<uint64_t>(C.unit);
-      W.write<uint64_t>(C.align);
-      W.write<uint64_t>(C.data_offset);
-      W.write<uint64_t>(C.bytes);
-      W.write<uint64_t>(C.reloc_first);
-      W.write<uint64_t>(C.reloc_count);
-      W.write<uint64_t>(C.name);
-      W.write<uint64_t>(C.name_bytes);
-    }
-  }
-
-  // 4. Write symbols[].
-  if (!Symbols.empty()) {
-    writeZerosTo(SymbolsOff);
-    for (const nos_symbol &S : Symbols) {
-      W.write<uint64_t>(S.name);
-      W.write<uint64_t>(S.name_bytes);
-      W.write<uint64_t>(S.shape);
-      W.write<uint64_t>(S.shape_bytes);
-      W.write<uint64_t>(S.scope);
-      W.write<uint64_t>(S.flags);
-      W.write<uint64_t>(S.chunk);
-      W.write<uint64_t>(S.offset);
-      W.write<uint64_t>(S.size);
-      W.write<uint64_t>(S.import_index);
-    }
-  }
-
-  // 5. Write relocations[].
-  if (!FlatRelocs.empty()) {
-    writeZerosTo(RelocsOff);
-    for (const nos_relocation &R : FlatRelocs) {
-      W.write<uint64_t>(R.offset);
-      W.write<uint64_t>(R.symbol);
-      W.write<uint64_t>(R.kind);
-      W.write<uint64_t>(R.addend);
-    }
-  }
-
-  // 6. Write imports[].
-  if (!Imports.empty()) {
-    writeZerosTo(ImportsOff);
-    for (const nos_obj_import &I : Imports) {
-      W.write<uint64_t>(I.library);
-      W.write<uint64_t>(I.library_bytes);
-      W.write<uint64_t>(I.flags);
-    }
-  }
-
-  // 7. Write UTF-8 string pool.
-  if (Strings.size() > 0) {
-    writeZerosTo(StringsOff);
-    OS.write(Strings.bytes().data(), Strings.size());
-  }
-
-  // 8. Write 8-byte aligned shape pool.
-  if (Shapes.size() > 0) {
-    writeZerosTo(ShapesOff);
-    OS.write(Shapes.bytes().data(), Shapes.size());
-  }
-
-  // 9. Write chunk payloads.
-  for (size_t I = 0; I != EmittedSections.size(); ++I) {
-    const nos_chunk &C = Chunks[I];
-    if (C.data_offset == 0 || C.bytes == 0)
+  // 塊の中身の位置は、中身を置いた後で塊の項に書く。
+  for (auto [Entry, C] : zip_equal(ChunkEntries, Chunks)) {
+    const nos_chunk_rule *Rule = nos_rule_chunk(Entry.kind);
+    if (!Rule || !(Rule->flags & NOS_CHUNK_RULE_CONTENT))
       continue;
-    writeZerosTo(C.data_offset);
-    Asm->writeSectionData(OS, EmittedSections[I]);
-    assert(OS.tell() - StartOffset == C.data_offset + C.bytes);
+    SmallString<256> Data;
+    raw_svector_ostream Stream(Data);
+    Asm->writeSectionData(Stream, C.Sec);
+    Entry.data_offset = File.append(Data.data(), Data.size());
+  }
+  if (!ChunkEntries.empty())
+    File.write(ChunkTable, ChunkEntries.data(),
+               ChunkEntries.size() * sizeof(nos_chunk));
+
+  // ---- 読み手に通す（9 章） ----
+  nos_file Checked;
+  nos_fault Fault = nos_read(File.data(), File.size(), &Checked);
+  if (Fault.status != NOS_OK) {
+    std::string Where =
+        Fault.table ? "表 " + NOS::tableName(Fault.table) : std::string("頭");
+    if (Fault.entry != NOS_NO_INDEX)
+      Where += " の項 " + std::to_string(Fault.entry);
+    fail(Twine("書いた .NOBJ が読み手に断られた：") +
+         nos_status_text(Fault.status) + "（" + Where + "）");
+    return 0;
   }
 
-  return OS.tell() - StartOffset;
+  OS.write(static_cast<const char *>(File.data()), File.size());
+  return File.size();
 }
 
 std::unique_ptr<MCObjectWriter>
-llvm::createNOSObjectWriter(std::unique_ptr<MCNOSObjectTargetWriter> MOTW,
+llvm::createNOSObjectWriter(std::unique_ptr<MCNOSObjectTargetWriter> TW,
                             raw_pwrite_stream &OS) {
-  return std::make_unique<NOSObjectWriter>(std::move(MOTW), OS);
+  return std::make_unique<NOSObjectWriter>(std::move(TW), OS);
 }

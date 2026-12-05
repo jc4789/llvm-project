@@ -1,4 +1,4 @@
-//===- NOSAsmParser.cpp - .NOS Assembly Parser Extension --------*- C++ -*-===//
+//===- NOSAsmParser.cpp - .NOS Assembly Parser ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -6,200 +6,238 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// LLVM の統合アセンブラーの .NOS の指示：塊の切り替えと、印（docs/nos.md の
+// 5.3）。印の指示は MCStreamer の同じ名前の口へそのまま渡す。
+//
+//   .nos_chunk "名前", 種類[, keep][, table=表][, entry_bytes=n]
+//                          [, attached="添付の名前"][, unique, n]
+//   .nos_export 名前[, gate]
+//   .nos_import 名前, "ライブラリー"[, optional]
+//   .nos_forward 名前, "転送の先"
+//   .nos_path 基の名前, 道の名前, "条件"
+//   .nos_assumes 名前, "機能,…"
+//   .nos_table 名前, "表の名前"
+//   .nos_repeatable 名前
+//   .nos_shape 名前, "形の印の 16 進"
+//   .nos_branch_targets
+//
+//===----------------------------------------------------------------------===//
 
 #include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "common/nos.h"
 #include "llvm/MC/MCContext.h"
-#include "llvm/MC/MCExpr.h"
-#include "llvm/MC/MCParser/AsmLexer.h"
 #include "llvm/MC/MCParser/MCAsmParser.h"
 #include "llvm/MC/MCParser/MCAsmParserExtension.h"
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCStreamer.h"
-#include "llvm/Support/SMLoc.h"
-#include <cstdint>
-#include <string>
 
 using namespace llvm;
 
 namespace {
 
-/// Pure Nocturne .NOBJ assembly parser extension (docs/nos.md §5).
-/// Accepts only Nocturne directives (.nos_chunk, .nos_export, .nos_import,
-/// .nos_repeatable, .nos_keep, .nos_shape) — no ELF/GAS section or weak-symbol
-/// directives.
 class NOSAsmParser : public MCAsmParserExtension {
-  template <bool (NOSAsmParser::*HandlerMethod)(StringRef, SMLoc)>
+  template <bool (NOSAsmParser::*Handler)(StringRef, SMLoc)>
   void addDirectiveHandler(StringRef Directive) {
-    MCAsmParser::ExtensionDirectiveHandler Handler = std::make_pair(
-        this, HandleDirective<NOSAsmParser, HandlerMethod>);
-    getParser().addDirectiveHandler(Directive, Handler);
+    getParser().addDirectiveHandler(
+        Directive, std::make_pair(this, HandleDirective<NOSAsmParser, Handler>));
+  }
+
+  bool parseName(MCSymbol *&Symbol) {
+    StringRef Name;
+    if (getParser().parseIdentifier(Name))
+      return TokError("名前が要る");
+    Symbol = getContext().getOrCreateSymbol(Name);
+    return false;
+  }
+
+  bool parseComma() { return parseToken(AsmToken::Comma, "「,」が要る"); }
+
+  bool parseCommaString(std::string &Text) {
+    if (parseComma())
+      return true;
+    if (getLexer().isNot(AsmToken::String))
+      return TokError("\"…\" の文字列が要る");
+    return getParser().parseEscapedString(Text);
+  }
+
+  /// `, 語` が続けば、その語が Word であることを確かめて真を返す。
+  bool parseOptionalWord(StringRef Word, bool &Present) {
+    Present = false;
+    if (!parseOptionalToken(AsmToken::Comma))
+      return false;
+    StringRef Got;
+    SMLoc Loc = getLexer().getLoc();
+    if (getParser().parseIdentifier(Got) || Got != Word)
+      return Error(Loc, "「" + Word + "」が要る");
+    Present = true;
+    return false;
   }
 
 public:
-  NOSAsmParser() = default;
-
   void Initialize(MCAsmParser &Parser) override {
     MCAsmParserExtension::Initialize(Parser);
-    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSChunk>(".nos_chunk");
-    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSExport>(".nos_export");
-    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSImport>(".nos_import");
-    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSRepeatable>(
-        ".nos_repeatable");
-    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSKeep>(".nos_keep");
-    addDirectiveHandler<&NOSAsmParser::ParseDirectiveNOSShape>(".nos_shape");
+    addDirectiveHandler<&NOSAsmParser::parseChunk>(".nos_chunk");
+    addDirectiveHandler<&NOSAsmParser::parseExport>(".nos_export");
+    addDirectiveHandler<&NOSAsmParser::parseImport>(".nos_import");
+    addDirectiveHandler<&NOSAsmParser::parseForward>(".nos_forward");
+    addDirectiveHandler<&NOSAsmParser::parsePath>(".nos_path");
+    addDirectiveHandler<&NOSAsmParser::parseAssumes>(".nos_assumes");
+    addDirectiveHandler<&NOSAsmParser::parseTable>(".nos_table");
+    addDirectiveHandler<&NOSAsmParser::parseRepeatable>(".nos_repeatable");
+    addDirectiveHandler<&NOSAsmParser::parseShape>(".nos_shape");
+    addDirectiveHandler<&NOSAsmParser::parseBranchTargets>(
+        ".nos_branch_targets");
   }
 
-  /// .nos_chunk "name", <kind> [, keep | driver | driver_rules | kernel |
-  ///            forwards | attached="name" | unique, <id>]
-  bool ParseDirectiveNOSChunk(StringRef, SMLoc) {
+  bool parseChunk(StringRef, SMLoc) {
     std::string Name;
-    if (getParser().parseEscapedString(Name))
-      return TokError("expected quoted chunk label in .nos_chunk");
-
-    if (parseToken(AsmToken::Comma, "expected ',' after chunk label"))
+    if (getLexer().isNot(AsmToken::String) ||
+        getParser().parseEscapedString(Name))
+      return TokError("塊の \"名前\" が要る");
+    if (parseComma())
       return true;
-
-    StringRef KindStr;
+    StringRef KindName;
     SMLoc KindLoc = getLexer().getLoc();
-    if (getParser().parseIdentifier(KindStr))
-      return Error(KindLoc, "expected chunk kind in .nos_chunk");
+    if (getParser().parseIdentifier(KindName))
+      return Error(KindLoc, "塊の種類が要る");
+    uint64_t Kind = NOS::chunkKind(KindName);
+    if (!Kind)
+      return Error(KindLoc, "塊の種類「" + KindName + "」は無い");
 
-    uint64_t ChunkKind = NOS::parseChunkKind(KindStr);
-    if (!ChunkKind)
-      return Error(KindLoc, "unknown .NOS chunk kind '" + KindStr + "'");
-
-    uint64_t ChunkFlags = 0;
-    std::string AttachedName;
+    uint64_t Flags = 0, Table = 0, EntryBytes = 0;
+    std::string Attached;
     unsigned UniqueID = MCSection::NonUniqueID;
-
     while (parseOptionalToken(AsmToken::Comma)) {
-      StringRef Opt;
-      SMLoc OptLoc = getLexer().getLoc();
-      if (getParser().parseIdentifier(Opt))
-        return Error(OptLoc, "expected option in .nos_chunk");
-
-      if (Opt == "keep") {
-        ChunkFlags |= NOS_CHUNK_KEEP;
-      } else if (Opt == "driver") {
-        ChunkFlags |= NOS_CHUNK_DRIVER;
-      } else if (Opt == "driver_rules") {
-        ChunkFlags |= NOS_CHUNK_DRIVER_RULES;
-      } else if (Opt == "kernel") {
-        ChunkFlags |= NOS_CHUNK_KERNEL;
-      } else if (Opt == "forwards") {
-        ChunkFlags |= NOS_CHUNK_FORWARDS;
-      } else if (Opt == "attached") {
-        if (parseToken(AsmToken::Equal, "expected '=' after 'attached'"))
+      StringRef Option;
+      SMLoc Loc = getLexer().getLoc();
+      if (getParser().parseIdentifier(Option))
+        return Error(Loc, "塊の指定が要る");
+      if (Option == "keep") {
+        Flags |= NOS_CHUNK_KEEP;
+      } else if (Option == "table") {
+        StringRef TableName;
+        if (parseToken(AsmToken::Equal, "「=」が要る") ||
+            getParser().parseIdentifier(TableName))
           return true;
-        if (getParser().parseEscapedString(AttachedName))
-          return TokError("expected quoted name after 'attached='");
-      } else if (Opt == "unique") {
-        if (parseToken(AsmToken::Comma, "expected ',' after 'unique'"))
+        Table = NOS::chunkTable(TableName);
+        if (!Table)
+          return Error(Loc, "表「" + TableName + "」は表の塊になれない");
+      } else if (Option == "entry_bytes") {
+        int64_t Value;
+        if (parseToken(AsmToken::Equal, "「=」が要る") ||
+            getParser().parseAbsoluteExpression(Value))
           return true;
-        int64_t Val = 0;
-        if (getParser().parseAbsoluteExpression(Val) || Val < 0)
-          return TokError("expected non-negative unique ID in .nos_chunk");
-        UniqueID = static_cast<unsigned>(Val);
+        if (Value <= 0)
+          return Error(Loc, "1 項の大きさは正の数");
+        EntryBytes = Value;
+      } else if (Option == "attached") {
+        if (parseToken(AsmToken::Equal, "「=」が要る") ||
+            getParser().parseEscapedString(Attached))
+          return true;
+      } else if (Option == "unique") {
+        int64_t Value;
+        if (parseComma() || getParser().parseAbsoluteExpression(Value))
+          return true;
+        if (Value < 0 || Value >= MCSection::NonUniqueID)
+          return Error(Loc, "unique の番号が範囲の外");
+        UniqueID = Value;
       } else {
-        return Error(OptLoc, "unknown .nos_chunk option '" + Opt + "'");
+        return Error(Loc, "塊の指定「" + Option + "」は無い");
       }
     }
-
     if (parseEOL())
       return true;
-
-    MCSectionNOS *Sec = getContext().getNOSSection(
-        Name, ChunkKind, ChunkFlags, AttachedName, /*ComdatSym=*/nullptr,
-        UniqueID);
-    getStreamer().switchSection(Sec);
+    getStreamer().switchSection(getContext().getNOSSection(
+        Name, Kind, Flags, Table, EntryBytes, Attached, UniqueID));
     return false;
   }
 
-  /// .nos_export <symbol>
-  bool ParseDirectiveNOSExport(StringRef, SMLoc) {
-    StringRef Name;
-    if (getParser().parseIdentifier(Name))
-      return TokError("expected symbol name in .nos_export");
-    if (parseEOL())
+  bool parseExport(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    bool Gate;
+    if (parseName(Symbol) || parseOptionalWord("gate", Gate) || parseEOL())
       return true;
-    MCSymbol *Sym = getContext().getOrCreateSymbol(Name);
-    getStreamer().emitNOSExport(Sym);
+    getStreamer().emitNOSExport(Symbol, Gate);
     return false;
   }
 
-  /// .nos_import <symbol>, "<library>" [, optional]
-  bool ParseDirectiveNOSImport(StringRef, SMLoc) {
-    StringRef Name;
-    if (getParser().parseIdentifier(Name))
-      return TokError("expected symbol name in .nos_import");
-    if (parseToken(AsmToken::Comma, "expected ',' after symbol name"))
+  bool parseImport(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    std::string Library;
+    bool Optional;
+    if (parseName(Symbol) || parseCommaString(Library) ||
+        parseOptionalWord("optional", Optional) || parseEOL())
       return true;
-    std::string Lib;
-    if (getParser().parseEscapedString(Lib) || Lib.empty())
-      return TokError("expected non-empty library name string in .nos_import");
-
-    uint64_t Flags = 0;
-    if (parseOptionalToken(AsmToken::Comma)) {
-      StringRef Opt;
-      SMLoc OptLoc = getLexer().getLoc();
-      if (getParser().parseIdentifier(Opt) || Opt != "optional")
-        return Error(OptLoc, "expected 'optional' in .nos_import");
-      Flags |= NOS_IMPORT_OPTIONAL;
-    }
-    if (parseEOL())
-      return true;
-
-    MCSymbol *Sym = getContext().getOrCreateSymbol(Name);
-    getStreamer().emitNOSImport(Sym, Lib, Flags);
+    if (Library.empty())
+      return TokError("ライブラリーの名前が空");
+    getStreamer().emitNOSImport(Symbol, Library, Optional);
     return false;
   }
 
-  /// .nos_repeatable <symbol>
-  bool ParseDirectiveNOSRepeatable(StringRef, SMLoc) {
-    StringRef Name;
-    if (getParser().parseIdentifier(Name))
-      return TokError("expected symbol name in .nos_repeatable");
-    if (parseEOL())
+  bool parseForward(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    std::string Library;
+    if (parseName(Symbol) || parseCommaString(Library) || parseEOL())
       return true;
-    MCSymbol *Sym = getContext().getOrCreateSymbol(Name);
-    getStreamer().emitNOSRepeatable(Sym);
+    if (Library.empty())
+      return TokError("転送の先の名前が空");
+    getStreamer().emitNOSForward(Symbol, Library);
     return false;
   }
 
-  /// .nos_keep (marks the current chunk with NOS_CHUNK_KEEP)
-  bool ParseDirectiveNOSKeep(StringRef, SMLoc) {
-    if (parseEOL())
+  bool parsePath(StringRef, SMLoc) {
+    MCSymbol *Base, *Path;
+    std::string Condition;
+    if (parseName(Base) || parseComma() || parseName(Path) ||
+        parseCommaString(Condition) || parseEOL())
       return true;
-    getStreamer().emitNOSKeep();
+    getStreamer().emitNOSPath(Base, Path, Condition);
     return false;
   }
 
-  /// .nos_shape <symbol>, "<hex>"
-  bool ParseDirectiveNOSShape(StringRef, SMLoc) {
-    StringRef Name;
-    if (getParser().parseIdentifier(Name))
-      return TokError("expected symbol name in .nos_shape");
-    if (parseToken(AsmToken::Comma, "expected ',' after symbol name"))
+  bool parseAssumes(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    std::string Features;
+    if (parseName(Symbol) || parseCommaString(Features) || parseEOL())
       return true;
-    SMLoc HexLoc = getLexer().getLoc();
-    std::string HexStr;
-    if (getParser().parseEscapedString(HexStr))
-      return TokError("expected hex string in .nos_shape");
-    if (HexStr.size() % 2 != 0)
-      return Error(HexLoc, "expected even-length hex string in .nos_shape");
+    getStreamer().emitNOSAssumes(Symbol, Features);
+    return false;
+  }
+
+  bool parseTable(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    std::string Table;
+    if (parseName(Symbol) || parseCommaString(Table) || parseEOL())
+      return true;
+    getStreamer().emitNOSTable(Symbol, Table);
+    return false;
+  }
+
+  bool parseRepeatable(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    if (parseName(Symbol) || parseEOL())
+      return true;
+    getStreamer().emitNOSRepeatable(Symbol);
+    return false;
+  }
+
+  bool parseShape(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    std::string Hex;
+    SMLoc Loc = getLexer().getLoc();
+    if (parseName(Symbol) || parseCommaString(Hex) || parseEOL())
+      return true;
     std::string Bytes;
-    if (!tryGetFromHex(HexStr, Bytes))
-      return Error(HexLoc, "invalid hex digit in .nos_shape");
-    if ((Bytes.size() & 7) != 0)
-      return Error(HexLoc,
-                   ".nos_shape byte length must be a multiple of 8 bytes");
+    if (!tryGetFromHex(Hex, Bytes) || Bytes.size() % 8)
+      return Error(Loc, "形の印は 8 byte の倍数の 16 進の文字列");
+    getStreamer().emitNOSShape(Symbol, Bytes);
+    return false;
+  }
+
+  bool parseBranchTargets(StringRef, SMLoc) {
     if (parseEOL())
       return true;
-
-    MCSymbol *Sym = getContext().getOrCreateSymbol(Name);
-    getStreamer().emitNOSShape(Sym, Bytes);
+    getStreamer().emitNOSBranchTargets();
     return false;
   }
 };
@@ -207,7 +245,5 @@ public:
 } // end anonymous namespace
 
 namespace llvm {
-
 MCAsmParserExtension *createNOSAsmParser() { return new NOSAsmParser; }
-
 } // end namespace llvm

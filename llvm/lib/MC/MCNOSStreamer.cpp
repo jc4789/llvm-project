@@ -1,4 +1,4 @@
-//===- lib/MC/MCNOSStreamer.cpp - .NOS Object Output ----------------------===//
+//===- lib/MC/MCNOSStreamer.cpp - .NOS Object Streamer --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -6,20 +6,21 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// 印（docs/nos.md の 5.3）を名前と書き手に記録し、命令ごとに要る機能の名前を
+// 塊に記録する（5.1）。
+//
+//===----------------------------------------------------------------------===//
 
 #include "llvm/MC/MCNOSStreamer.h"
-#include "common/nos.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAssembler.h"
 #include "llvm/MC/MCCodeEmitter.h"
 #include "llvm/MC/MCContext.h"
-#include "llvm/MC/MCExpr.h"
+#include "llvm/MC/MCNOSObjectWriter.h"
 #include "llvm/MC/MCObjectFileInfo.h"
-#include "llvm/MC/MCObjectWriter.h"
 #include "llvm/MC/MCSectionNOS.h"
 #include "llvm/MC/MCSymbolNOS.h"
-#include "llvm/Support/Alignment.h"
-#include <cstring>
 
 using namespace llvm;
 
@@ -30,83 +31,78 @@ MCNOSStreamer::MCNOSStreamer(MCContext &Context,
     : MCObjectStreamer(Context, std::move(TAB), std::move(OW),
                        std::move(Emitter)) {}
 
+NOSObjectWriter &MCNOSStreamer::getWriter() {
+  return static_cast<NOSObjectWriter &>(getAssembler().getWriter());
+}
+
 void MCNOSStreamer::initSections(const MCSubtargetInfo &STI) {
-  MCContext &Ctx = getContext();
-  switchSection(Ctx.getObjectFileInfo()->getTextSection());
-  emitCodeAlignment(Align(Ctx.getObjectFileInfo()->getTextSectionAlignment()),
-                    STI);
+  switchSection(getContext().getObjectFileInfo()->getTextSection());
 }
 
-void MCNOSStreamer::changeSection(MCSection *Section, uint32_t Subsection) {
-  MCObjectStreamer::changeSection(Section, Subsection);
-  auto *Sym = static_cast<MCSymbolNOS *>(Section->getBeginSymbol());
-  Sym->setSectionSym(true);
-  Sym->setScope(NOS_SCOPE_LOCAL);
+void MCNOSStreamer::emitInstruction(const MCInst &Inst,
+                                    const MCSubtargetInfo &STI) {
+  getWriter().addInstruction(
+      static_cast<const MCSectionNOS &>(*getCurrentSectionOnly()), Inst);
+  emitInstructionBody(Inst, STI);
 }
 
-void MCNOSStreamer::emitLabel(MCSymbol *S, SMLoc Loc) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  MCObjectStreamer::emitLabel(Symbol, Loc);
-
-  const auto &Sec = static_cast<const MCSectionNOS &>(*getCurrentSectionOnly());
-  uint64_t Kind = Sec.getChunkKind();
-  if (Kind == NOS_CHUNK_THREAD_DATA || Kind == NOS_CHUNK_THREAD_ZERO)
-    Symbol->setThread();
+void MCNOSStreamer::emitInstructionBody(const MCInst &Inst,
+                                        const MCSubtargetInfo &STI) {
+  MCObjectStreamer::emitInstruction(Inst, STI);
 }
 
-void MCNOSStreamer::emitLabelAtPos(MCSymbol *S, SMLoc Loc, MCFragment &F,
-                                   uint64_t Offset) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  MCObjectStreamer::emitLabelAtPos(Symbol, Loc, F, Offset);
-
-  const auto &Sec = static_cast<const MCSectionNOS &>(*getCurrentSectionOnly());
-  uint64_t Kind = Sec.getChunkKind();
-  if (Kind == NOS_CHUNK_THREAD_DATA || Kind == NOS_CHUNK_THREAD_ZERO)
-    Symbol->setThread();
+static const MCSymbolNOS &asNOS(MCSymbol *S) {
+  return *static_cast<const MCSymbolNOS *>(S);
 }
 
-bool MCNOSStreamer::emitSymbolAttribute(MCSymbol *S, MCSymbolAttr Attribute) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
+bool MCNOSStreamer::emitSymbolAttribute(MCSymbol *Symbol,
+                                        MCSymbolAttr Attribute) {
   getAssembler().registerSymbol(*Symbol);
-
+  const MCSymbolNOS &S = asNOS(Symbol);
   switch (Attribute) {
   case MCSA_Global:
-    Symbol->setScope(NOS_SCOPE_IMAGE);
+    asNOS(Symbol).setExternal(true);
     return true;
   case MCSA_Local:
-    Symbol->setScope(NOS_SCOPE_LOCAL);
+    asNOS(Symbol).setExternal(false);
     return true;
+  // 同じ定義を複数のオブジェクトが持つ名前（5.2）。定義の無い名前に付ければ、
+  // 書き手が誤りにする（.NOS は弱い参照を持たない）。
+  case MCSA_Weak:
   case MCSA_WeakDefinition:
   case MCSA_WeakDefAutoPrivate:
-    // Strictly C++ inline/template duplicate deduplication (REPEATABLE), never
-    // ELF weak-symbol override or weak undefined references (docs/nos.md §5.2).
-    Symbol->setScope(NOS_SCOPE_IMAGE);
-    Symbol->setRepeatable();
+    asNOS(Symbol).setExternal(true);
+    S.addMarks(NOS_SYM_REPEATABLE);
     return true;
-  case MCSA_NoDeadStrip:
+  case MCSA_ELF_TypeFunction:
+    S.addMarks(NOS_SYM_FUNCTION);
+    return true;
+  case MCSA_ELF_TypeTLS:
+    S.addMarks(NOS_SYM_THREAD);
+    return true;
+  case MCSA_ELF_TypeObject:
   case MCSA_Cold:
     return true;
+  case MCSA_NoDeadStrip:
+    S.setKeep();
+    return true;
   case MCSA_Exported:
-    Symbol->setExport();
+    emitNOSExport(Symbol, /*Gate=*/false);
     return true;
   default:
     return false;
   }
 }
 
-void MCNOSStreamer::emitCommonSymbol(MCSymbol *S, uint64_t Size,
+void MCNOSStreamer::emitCommonSymbol(MCSymbol *Symbol, uint64_t Size,
                                      Align ByteAlignment) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
+  // 仮の定義は、名前ごとの ZERO の塊にする。イメージの中で見える物は、同じ大きさ
+  // の定義を一つにまとめる（REPEATABLE）。
   getAssembler().registerSymbol(*Symbol);
-  if (!Symbol->isScopeSet())
-    Symbol->setScope(NOS_SCOPE_IMAGE);
-  if (Symbol->getScope() == NOS_SCOPE_IMAGE)
-    Symbol->setRepeatable();
-  Symbol->setSize(Size);
-
-  MCContext &Ctx = getContext();
-  MCSection *Sec =
-      Ctx.getNOSSection(Twine("nos.zero.") + Symbol->getName(), NOS_CHUNK_ZERO);
+  if (asNOS(Symbol).isExternal())
+    asNOS(Symbol).addMarks(NOS_SYM_REPEATABLE);
+  MCSection *Sec = getContext().getNOSSection(
+      Twine("nos.zero.") + Symbol->getName(), NOS_CHUNK_ZERO);
   pushSection();
   switchSection(Sec);
   emitValueToAlignment(ByteAlignment);
@@ -115,59 +111,75 @@ void MCNOSStreamer::emitCommonSymbol(MCSymbol *S, uint64_t Size,
   popSection();
 }
 
-void MCNOSStreamer::emitLocalCommonSymbol(MCSymbol *S, uint64_t Size,
+void MCNOSStreamer::emitLocalCommonSymbol(MCSymbol *Symbol, uint64_t Size,
                                           Align ByteAlignment) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  getAssembler().registerSymbol(*Symbol);
-  Symbol->setScope(NOS_SCOPE_LOCAL);
+  asNOS(Symbol).setExternal(false);
   emitCommonSymbol(Symbol, Size, ByteAlignment);
 }
 
-void MCNOSStreamer::emitNOSExport(MCSymbol *S) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  getAssembler().registerSymbol(*Symbol);
-  Symbol->setExport();
-}
-
-void MCNOSStreamer::emitNOSImport(MCSymbol *S, StringRef Library,
-                                  uint64_t Flags) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  getAssembler().registerSymbol(*Symbol);
-  MCContext &Ctx = getContext();
-  StringRef PersistentLib;
-  if (!Library.empty()) {
-    char *Buf = static_cast<char *>(Ctx.allocate(Library.size(), 1));
-    std::memcpy(Buf, Library.data(), Library.size());
-    PersistentLib = StringRef(Buf, Library.size());
-  }
-  Symbol->setImport(PersistentLib, Flags);
-}
-
-void MCNOSStreamer::emitNOSRepeatable(MCSymbol *S) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  getAssembler().registerSymbol(*Symbol);
-  Symbol->setScope(NOS_SCOPE_IMAGE);
-  Symbol->setRepeatable();
-}
-
-void MCNOSStreamer::emitNOSKeep() {
-  if (auto *Sec = static_cast<MCSectionNOS *>(getCurrentSectionOnly()))
-    Sec->addChunkFlags(NOS_CHUNK_KEEP);
-}
-
-void MCNOSStreamer::emitNOSShape(MCSymbol *S, StringRef ShapeBytes) {
-  auto *Symbol = static_cast<MCSymbolNOS *>(S);
-  MCContext &Ctx = getContext();
-  StringRef PersistentShape;
-  if (!ShapeBytes.empty()) {
-    char *Buf = static_cast<char *>(Ctx.allocate(ShapeBytes.size(), 1));
-    std::memcpy(Buf, ShapeBytes.data(), ShapeBytes.size());
-    PersistentShape = StringRef(Buf, ShapeBytes.size());
-  }
-  Symbol->setShape(PersistentShape);
-}
-
 void MCNOSStreamer::finishImpl() {
-  emitFrames();
-  this->MCObjectStreamer::finishImpl();
+  // DWARF の CFI はオブジェクトに入らない。巻き戻しの記録は UNWIND の塊にある
+  // （docs/nos.md の 3.8）。
+  if (!getDwarfFrameInfos().empty())
+    getContext().reportError(
+        SMLoc(),
+        ".cfi_* の指示は .NOS に無い（巻き戻しの記録は UNWIND の塊に書く）");
+  MCObjectStreamer::finishImpl();
 }
+
+void MCNOSStreamer::emitNOSExport(MCSymbol *Symbol, bool Gate) {
+  getAssembler().registerSymbol(*Symbol);
+  asNOS(Symbol).setExternal(true);
+  asNOS(Symbol).addMarks(NOS_SYM_EXPORT | (Gate ? NOS_SYM_GATE : 0));
+}
+
+void MCNOSStreamer::emitNOSImport(MCSymbol *Symbol, StringRef Library,
+                                  bool Optional) {
+  getAssembler().registerSymbol(*Symbol);
+  asNOS(Symbol).setExternal(true);
+  asNOS(Symbol).setImport(getContext().allocateString(Library), Optional);
+}
+
+void MCNOSStreamer::emitNOSForward(MCSymbol *Symbol, StringRef Library) {
+  getAssembler().registerSymbol(*Symbol);
+  asNOS(Symbol).setExternal(true);
+  asNOS(Symbol).setForward(getContext().allocateString(Library));
+}
+
+void MCNOSStreamer::emitNOSPath(MCSymbol *Base, MCSymbol *Path,
+                                StringRef Condition) {
+  getAssembler().registerSymbol(*Base);
+  getAssembler().registerSymbol(*Path);
+  getWriter().addPath(Base, Path, Condition, SMLoc());
+}
+
+void MCNOSStreamer::emitNOSAssumes(MCSymbol *Symbol, StringRef Features) {
+  getAssembler().registerSymbol(*Symbol);
+  asNOS(Symbol).setAssumes(getContext().allocateString(Features));
+}
+
+void MCNOSStreamer::emitNOSTable(MCSymbol *Symbol, StringRef Table) {
+  getAssembler().registerSymbol(*Symbol);
+  uint64_t Kind = NOS::chunkTable(Table);
+  if (!Kind) {
+    getContext().reportError(SMLoc(), "表「" + Table +
+                                          "」は表の塊になれる表の名前でない");
+    return;
+  }
+  asNOS(Symbol).setTable(Kind);
+}
+
+void MCNOSStreamer::emitNOSRepeatable(MCSymbol *Symbol) {
+  emitSymbolAttribute(Symbol, MCSA_WeakDefinition);
+}
+
+void MCNOSStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {
+  if (ShapeBytes.size() % 8) {
+    getContext().reportError(SMLoc(), "名前「" + Symbol->getName() +
+                                          "」の形の印が 8 byte の倍数でない");
+    return;
+  }
+  asNOS(Symbol).setShape(getContext().allocateString(ShapeBytes));
+}
+
+void MCNOSStreamer::emitNOSBranchTargets() { getWriter().setBranchTargets(); }

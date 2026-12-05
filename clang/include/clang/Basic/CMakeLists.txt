@@ -18,6 +18,11 @@ macro(clang_diag_gen component)
     -gen-clang-diags-iface -clang-component=${component}
     SOURCE Diagnostic.td
     TARGET ClangDiagnostic${component}Interface)
+
+  clang_tablegen(Diagnostic${component}Size.inc
+    -gen-clang-diags-size -clang-component=${component}
+    SOURCE Diagnostic.td
+    TARGET ClangDiagnostic${component}Size)
 endmacro(clang_diag_gen)
 
 clang_diag_gen(Analysis)

@@ -287,16 +287,14 @@ private:
 
   struct NOSSectionKey {
     std::string SectionName;
-    StringRef GroupName;
     unsigned UniqueID;
 
-    NOSSectionKey(StringRef SectionName, StringRef GroupName,
-                  unsigned UniqueID)
-        : SectionName(SectionName), GroupName(GroupName), UniqueID(UniqueID) {}
+    NOSSectionKey(StringRef SectionName, unsigned UniqueID)
+        : SectionName(SectionName), UniqueID(UniqueID) {}
 
     bool operator<(const NOSSectionKey &Other) const {
-      return std::tie(SectionName, GroupName, UniqueID) <
-             std::tie(Other.SectionName, Other.GroupName, Other.UniqueID);
+      return std::tie(SectionName, UniqueID) <
+             std::tie(Other.SectionName, Other.UniqueID);
     }
   };
 
@@ -674,14 +672,14 @@ public:
   LLVM_ABI MCSectionDXContainer *getDXContainerSection(StringRef Section,
                                                        SectionKind K);
 
-  /// .NOS chunk section (docs/nos.md §5.1). Uniqued by (Name, ComdatName,
-  /// UniqueID). AttachedName is copied into MCContext storage if non-empty.
+  /// .NOBJ の塊（docs/nos.md の 5.1）。(Name, UniqueID) で一つに引く。Kind は
+  /// enum nos_chunk_kind、Flags は NOS_CHUNK_KEEP、Table は表の塊の表の種類、
+  /// EntryBytes は記録の並びの塊（UNWIND）の 1 項の大きさ。
   LLVM_ABI MCSectionNOS *
-  getNOSSection(const Twine &Section, uint64_t ChunkKind,
-                uint64_t ChunkFlags = 0, StringRef AttachedName = "",
-                const MCSymbolNOS *ComdatSym = nullptr,
-                unsigned UniqueID = MCSection::NonUniqueID,
-                const MCSection *LinkedTo = nullptr);
+  getNOSSection(const Twine &Section, uint64_t Kind, uint64_t Flags = 0,
+                uint64_t Table = 0, uint64_t EntryBytes = 0,
+                StringRef AttachedName = "",
+                unsigned UniqueID = MCSection::NonUniqueID);
 
   LLVM_ABI bool hasXCOFFSection(StringRef Section,
                                 XCOFF::CsectProperties CsectProp) const;
