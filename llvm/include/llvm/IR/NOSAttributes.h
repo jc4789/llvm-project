@@ -62,7 +62,8 @@ inline constexpr StringLiteral PathsMetadata = "nocturne.paths";
 /// （LLVM の libcall）をそのライブラリーからのインポートにする
 /// （docs/nocturne-clang-cli.md の 2.2）。
 inline constexpr StringLiteral LibcallImportsFlag = "nocturne-libcall-imports";
-/// libcall と、コンパイラーが出す中核の関数を持つライブラリー（core.NLIB）。
+/// コンパイラーが出す中核の関数（C++ の実行時の支え、CPU の機能の表）と、user
+/// 環境の libcall を持つライブラリー（core.NLIB）。
 inline constexpr StringLiteral CoreLibrary = "core";
 
 /// GO の文字列の属性 Kind の値。無ければ std::nullopt。

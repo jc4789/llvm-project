@@ -76,16 +76,20 @@ struct EnvironmentEntry {
   /// スタックの保護のカナリアの、GSBASE からの位置（docs/nocturne-native-abi.md
   /// の §0）。UEFI のファームウェアの下の GSBASE には Nocturne の欄が無い。
   llvm::StringLiteral CanaryOffset;
+  /// コンパイラーが自分で出す呼び出し（memset、memcpy など）を定義するイメージ
+  /// の名前。空の環境は、それを自分のイメージに組む。
+  llvm::StringLiteral LibcallLibrary;
 
   bool has(EnvironmentTrait T) const { return Traits & T; }
 };
 
 constexpr EnvironmentEntry Environments[] = {
-    {"user", Environment::User, Hosted, SIMDRule::On, "-8"},
-    {"freestanding", Environment::Freestanding, 0, SIMDRule::On, "-8"},
-    {"kernel", Environment::Kernel, Restricted | HardenSLS, SIMDRule::Off, "8"},
+    {"user", Environment::User, Hosted, SIMDRule::On, "-8", "core"},
+    {"freestanding", Environment::Freestanding, 0, SIMDRule::On, "-8", ""},
+    {"kernel", Environment::Kernel, Restricted | HardenSLS, SIMDRule::Off, "8",
+     "kernel"},
     {"uefi", Environment::UEFI, Restricted | FirstLevel, SIMDRule::Forbidden,
-     ""},
+     "", ""},
 };
 
 constexpr unsigned environmentBit(Environment E) {
@@ -1191,10 +1195,13 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
     CC1Args.push_back(A->getValue());
   }
 
-  // user 環境は、コンパイラーが出す呼び出しを中核のライブラリーからインポート
-  // する。自分のイメージの名前のライブラリーは、インポートにしない（2.1、2.2）。
-  if (environmentEntry(Env).has(Hosted))
-    CC1Args.push_back("-nocturne-libcall-imports");
+  // コンパイラーが出す呼び出しは、環境が決めるライブラリー（user は中核の
+  // ライブラリー、kernel はカーネルのイメージ）からインポートする。自分の
+  // イメージの名前のライブラリーは、インポートにしない（2.1、2.2）。
+  if (StringRef Library = environmentEntry(Env).LibcallLibrary;
+      !Library.empty())
+    CC1Args.push_back(
+        DriverArgs.MakeArgString("-nocturne-libcall-imports=" + Library));
   if (std::optional<std::string> Name = getImageName(DriverArgs)) {
     CC1Args.push_back("-nocturne-image-name");
     CC1Args.push_back(DriverArgs.MakeArgString(*Name));

@@ -121,11 +121,14 @@ void CodeGenModule::setNocturneMarks(llvm::GlobalValue *GV,
     nos::setAttribute(*GO, nos::TableAttr, Table->getTable());
 }
 
-/// コンパイラーが出す参照の相手 GO（ライブラリー Library の物）をインポートに
-/// するか。自分のイメージが定義する物と、ライブラリーを結ばない環境の物はしない。
-static bool importsRuntime(const CodeGenOptions &Opts,
+/// コンパイラーが出す参照の相手 GO（OS のライブラリー Library の物）をインポート
+/// にするか。自分のイメージが定義する物と、OS のライブラリーを結ばない環境
+/// （user のほか）の物はしない。
+static bool importsRuntime(const LangOptions &Lang, const CodeGenOptions &Opts,
                            const llvm::GlobalObject &GO, StringRef Library) {
-  return GO.isDeclaration() && Opts.NocturneLibcallImports &&
+  return GO.isDeclaration() &&
+         Lang.getNocturneEnvironment() ==
+             LangOptions::NocturneEnvironmentKind::User &&
          Library != Opts.NocturneImageName;
 }
 
@@ -135,7 +138,7 @@ llvm::FunctionCallee CodeGenModule::CreateNocturneRuntimeFunction(
   llvm::FunctionCallee Callee =
       CreateRuntimeFunction(ReturnTy, ArgTys, Name, ExtraAttrs);
   auto *F = dyn_cast<llvm::Function>(Callee.getCallee());
-  if (F && importsRuntime(getCodeGenOpts(), *F, Library))
+  if (F && importsRuntime(getLangOpts(), getCodeGenOpts(), *F, Library))
     nos::setAttribute(*F, nos::ImportAttr, Library);
   return Callee;
 }
@@ -144,7 +147,7 @@ llvm::GlobalVariable *
 CodeGenModule::CreateNocturneRuntimeVariable(llvm::Type *Ty, StringRef Name,
                                              StringRef Library) {
   auto *GV = cast<llvm::GlobalVariable>(CreateRuntimeVariable(Ty, Name));
-  if (importsRuntime(getCodeGenOpts(), *GV, Library))
+  if (importsRuntime(getLangOpts(), getCodeGenOpts(), *GV, Library))
     nos::setAttribute(*GV, nos::ImportAttr, Library);
   else
     GV->setDSOLocal(true);
@@ -552,10 +555,10 @@ void CodeGenModule::emitNocturneModule() {
   const ABIInfo &ABI = getTargetCodeGenInfo().getABIInfo();
 
   // libcall と中核のライブラリーの関数のインポート（clang-cli の 2.2）。
-  if (getCodeGenOpts().NocturneLibcallImports &&
-      getCodeGenOpts().NocturneImageName != nos::CoreLibrary)
+  if (StringRef Library = getCodeGenOpts().NocturneLibcallLibrary;
+      !Library.empty() && getCodeGenOpts().NocturneImageName != Library)
     M.addModuleFlag(llvm::Module::Error, nos::LibcallImportsFlag,
-                    llvm::MDString::get(Ctx, nos::CoreLibrary));
+                    llvm::MDString::get(Ctx, Library));
 
   // 広いベクターの形を使うコードを有効にする機能（Nocturne の名前と、その
   // LLVM の機能）。形を一つしか持たないターゲットでは空。

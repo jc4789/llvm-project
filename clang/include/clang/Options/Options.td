@@ -8145,9 +8145,9 @@ def nocturne_environment_cc1 : Joined<["-"], "nocturne-environment=">,
 def nocturne_image_name : Separate<["-"], "nocturne-image-name">,
   HelpText<"Name of the Nocturne image this translation unit is built into; compiler-emitted calls into it are not imports">,
   MarshallingInfoString<CodeGenOpts<"NocturneImageName">>;
-def nocturne_libcall_imports : Flag<["-"], "nocturne-libcall-imports">,
-  HelpText<"Import compiler-emitted calls into the Nocturne core library from it">,
-  MarshallingInfoFlag<CodeGenOpts<"NocturneLibcallImports">>;
+def nocturne_libcall_imports_EQ : Joined<["-"], "nocturne-libcall-imports=">,
+  HelpText<"Import compiler-emitted calls (memset, memcpy, ...) from this Nocturne library">,
+  MarshallingInfoString<CodeGenOpts<"NocturneLibcallLibrary">>;
 def nocturne_path : Separate<["-"], "nocturne-path">,
   HelpText<"Give every function in the translation unit an optional path for this Nocturne condition (in order)">,
   MarshallingInfoStringVector<TargetOpts<"NocturnePaths">>;

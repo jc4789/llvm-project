@@ -426,6 +426,11 @@ public:
   /// （docs/nocturne-clang-cli.md の 2.1、2.2）。
   std::string NocturneImageName;
 
+  /// Nocturne：コンパイラーが自分で出す呼び出し（LLVM の libcall）の定義を持つ
+  /// ライブラリーの名前（-nocturne-libcall-imports=）。空なら、そうした呼び出しは
+  /// インポートにしない。値は実行環境が決める。
+  std::string NocturneLibcallLibrary;
+
   enum RemarkKind {
     RK_Missing,            // Remark argument not present on the command line.
     RK_Enabled,            // Remark enabled via '-Rgroup'.
