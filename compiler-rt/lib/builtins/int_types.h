@@ -24,15 +24,10 @@
 #endif
 typedef int32_t si_int;
 typedef uint32_t su_int;
-#if UINT_MAX == 0xFFFFFFFF
-#define clzsi __builtin_clz
-#define ctzsi __builtin_ctz
-#elif ULONG_MAX == 0xFFFFFFFF
-#define clzsi __builtin_clzl
-#define ctzsi __builtin_ctzl
-#else
-#error could not determine appropriate clzsi macro for this system
-#endif
+// 型に依る組み込みは、int の幅に依らず su_int の幅で数える（Nocturne の int は
+// 64 bit：docs/nocturne-native-abi.md の §0「型の幅」）。
+#define clzsi(a) __builtin_clzg((su_int)(a))
+#define ctzsi(a) __builtin_ctzg((su_int)(a))
 
 typedef int64_t di_int;
 typedef uint64_t du_int;

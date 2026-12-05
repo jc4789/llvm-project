@@ -17,11 +17,17 @@
 #ifndef INT_UTIL_H
 #define INT_UTIL_H
 
+#if defined(__nocturne__)
+// Nocturne の builtins は、どの環境（core.NLIB の freestanding、kernel、uefi）でも
+// C の標準ライブラリーの上に立たないので、止めるのはトラップの命令一つで行う。
+#define compilerrt_abort() __builtin_trap()
+#else
 /// \brief Trigger a program abort (or panic for kernel code).
 #define compilerrt_abort() __compilerrt_abort_impl(__FILE__, __LINE__, __func__)
 
 NORETURN void __compilerrt_abort_impl(const char *file, int line,
                                       const char *function);
+#endif
 
 #define COMPILE_TIME_ASSERT(expr) COMPILE_TIME_ASSERT1(expr, __COUNTER__)
 #define COMPILE_TIME_ASSERT1(expr, cnt) COMPILE_TIME_ASSERT2(expr, cnt)

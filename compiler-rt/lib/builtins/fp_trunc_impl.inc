@@ -132,7 +132,8 @@ static __inline dst_t __truncXfYf2__(src_t a) {
       dstSigFrac = 0;
     } else {
       dstExp = 0;
-      const bool sticky = shift && ((significand << (srcBits - shift)) != 0);
+      const bool sticky =
+          shift && (src_rep_t)(significand << (srcBits - shift)) != 0;
       src_rep_t denormalizedSignificand = significand >> shift | sticky;
       dstSigFrac = denormalizedSignificand >> sigFracTailBits;
       const src_rep_t roundBits = denormalizedSignificand & roundMask;

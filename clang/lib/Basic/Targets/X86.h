@@ -1125,6 +1125,9 @@ public:
     // long double は double と同じ表現。x87 の拡張精度は使わない。
     LongDoubleWidth = LongDoubleAlign = 64;
     LongDoubleFormat = &llvm::APFloat::IEEEdouble();
+    // 128 bit の浮動小数 __float128（binary128）を持ち、ベクターのレジスターで
+    // 渡す（§0）。
+    HasFloat128 = true;
     // max_align_t の整列は 16（128 bit のベクターの大きさ）。operator new の
     // 既定の整列も同じ。
     NewAlign = 128;
@@ -1147,6 +1150,11 @@ public:
   // 持たない（データの配置の文字列に p270・p271 が無い）。
   uint64_t getPointerWidthV(LangAS) const override { return PointerWidth; }
   uint64_t getPointerAlignV(LangAS) const override { return PointerAlign; }
+
+  // __builtin_cpu_supports は CPUID の bit だけで答え、作り手と型の表を持たない
+  // ので、__builtin_cpu_is は誤りにする（Nocturne の docs/fix-nos-plan.md の 3.3
+  // の 10）。
+  bool supportsCpuIs() const override { return false; }
 
   void adjust(DiagnosticsEngine &Diags, LangOptions &Opts,
               const TargetInfo *Aux) override {

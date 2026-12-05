@@ -27,6 +27,13 @@
 #else
 #define COMPILER_RT_ABI __attribute__((__pcs__("aapcs")))
 #endif
+#elif defined(__nocturne__) && defined(COMPILER_RT_EXPORT)
+// builtins を自分のイメージに持つ core.NLIB とカーネルは、それをエクスポートし、
+// プログラム、ライブラリー、ドライバーがインポートする（Nocturne の
+// docs/fix-nos-plan.md の 4.3）。ブートローダー（UEFI のアプリケーション）は
+// エクスポートを持てない（nos-link の --kind=uefi が断る）ので、その組みは
+// COMPILER_RT_EXPORT を定義しない。
+#define COMPILER_RT_ABI __attribute__((__nocturne_export__))
 #else
 #define COMPILER_RT_ABI
 #endif

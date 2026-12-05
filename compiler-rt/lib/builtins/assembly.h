@@ -15,6 +15,13 @@
 #ifndef COMPILERRT_ASSEMBLY_H
 #define COMPILERRT_ASSEMBLY_H
 
+// Nocturne の builtins は C だけで書き、このマクロの手書きのアセンブリーを持たない
+// （Nocturne の docs/fix-nos-plan.md の 4.3）。手書きのアセンブリーは nasm -f nos
+// で書く（docs/nos.md の 5.6）。
+#if defined(__nocturne__)
+#error compiler-rt のアセンブリーは Nocturne の対象で組まない
+#endif
+
 #ifdef __CET__
 #if __has_include(<cet.h>)
 #include <cet.h>
@@ -37,11 +44,7 @@
 
 #define NO_EXEC_STACK_DIRECTIVE
 
-// .NOS のアセンブラーは、ELF と同じ .hidden・.type・.size と .L のローカルの
-// ラベルを受け、.rodata は名前から CONSTANT のセクションになる。書き込みと実行の
-// 両方ができる場所は .NOS の形式に無いので、スタックの印は要らない（下の
-// NO_EXEC_STACK_DIRECTIVE は空になる）。
-#elif defined(__ELF__) || defined(__nocturne__)
+#elif defined(__ELF__)
 
 #define HIDDEN(name) .hidden name
 #define LOCAL_LABEL(name) .L_##name
@@ -60,7 +63,7 @@
 #define NO_EXEC_STACK_DIRECTIVE
 #endif
 
-#else // !__APPLE__ && !__ELF__ && !__nocturne__
+#else // !__APPLE__ && !__ELF__
 
 #define HIDDEN(name)
 #define LOCAL_LABEL(name) .L ## name
@@ -338,7 +341,7 @@
 #define DEFINE_AEABI_FUNCTION_ALIAS(aeabi_name, name)
 #endif
 
-#if defined(__ELF__) || defined(__nocturne__)
+#if defined(__ELF__)
 #define END_COMPILERRT_FUNCTION(name)                                          \
   .size SYMBOL_NAME(name), . - SYMBOL_NAME(name)
 #define END_COMPILERRT_OUTLINE_FUNCTION(name)                                  \

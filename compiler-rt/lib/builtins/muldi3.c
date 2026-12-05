@@ -42,7 +42,7 @@ COMPILER_RT_ABI di_int __muldi3(di_int a, di_int b) {
   y.all = b;
   dwords r;
   r.all = __muldsi3(x.s.low, y.s.low);
-  r.s.high += x.s.high * y.s.low + x.s.low * y.s.high;
+  r.s.high += (du_int)x.s.high * y.s.low + (du_int)x.s.low * y.s.high;
   return r.all;
 }
 

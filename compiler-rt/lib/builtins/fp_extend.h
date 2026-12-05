@@ -66,10 +66,7 @@ static const int srcSigFracBits = 10;
 // srcBits - srcSigFracBits - 1
 static const int srcExpBits = 5;
 
-static inline int src_rep_t_clz_impl(src_rep_t a) {
-  return __builtin_clz(a) - 16;
-}
-
+static inline int src_rep_t_clz_impl(src_rep_t a) { return __builtin_clzg(a); }
 #define src_rep_t_clz src_rep_t_clz_impl
 
 #elif defined SRC_BFLOAT16
@@ -85,7 +82,8 @@ static const int srcSigFracBits = 7;
 // -1 accounts for the sign bit.
 // srcBits - srcSigFracBits - 1
 static const int srcExpBits = 8;
-#define src_rep_t_clz __builtin_clz
+static inline int src_rep_t_clz_impl(src_rep_t a) { return __builtin_clzg(a); }
+#define src_rep_t_clz src_rep_t_clz_impl
 
 #else
 #error Source should be half, single, or double precision!

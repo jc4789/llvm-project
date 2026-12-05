@@ -238,14 +238,22 @@ static __inline void wideLeftShift(rep_t *hi, rep_t *lo, unsigned int count) {
   *lo = *lo << count;
 }
 
+// int が rep_t より広いと（Nocturne の int は 64 bit で、binary32 の rep_t は
+// 式の中で int に広がる）、左へ送った bit が rep_t の外に残るので、見る前に
+// rep_t へ戻す。
 static __inline void wideRightShiftWithSticky(rep_t *hi, rep_t *lo,
                                               unsigned int count) {
   if (count < typeWidth) {
-    const bool sticky = (*lo << (typeWidth - count)) != 0;
+    const bool sticky = (rep_t)(*lo << (typeWidth - count)) != 0;
     *lo = *hi << (typeWidth - count) | *lo >> count | sticky;
     *hi = *hi >> count;
   } else if (count < 2 * typeWidth) {
-    const bool sticky = *hi << (2 * typeWidth - count) | *lo;
+    // count == typeWidth なら hi から押し出す bit は無い（幅いっぱいの
+    // 送りは C では未定義）。
+    const bool sticky =
+        (count > typeWidth &&
+         (rep_t)(*hi << (2 * typeWidth - count)) != 0) ||
+        *lo != 0;
     *lo = *hi >> (count - typeWidth) | sticky;
     *hi = 0;
   } else {
