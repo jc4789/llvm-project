@@ -7135,7 +7135,10 @@ std::string llvm::UpgradeDataLayoutString(StringRef DL, StringRef TT) {
   if (!T.isX86())
     return Res;
 
-  AddPtr32Ptr64AddrSpaces();
+  // Nocturne の x86-64 は 32 bit のポインターの番地の空間を持たない（データの並びは
+  // X86TargetMachine の Nocturne の物）。
+  if (!T.isOSNocturne())
+    AddPtr32Ptr64AddrSpaces();
 
   // i128 values need to be 16-byte-aligned. LLVM already called into libgcc
   // for i128 operations prior to this being reflected in the data layout, and
