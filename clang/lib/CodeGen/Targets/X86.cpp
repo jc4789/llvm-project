@@ -3798,17 +3798,16 @@ void NocturneX86_64TargetCodeGenInfo::checkFunctionABI(
   if (ReturnLoc.isInvalid())
     ReturnLoc = FD->getLocation();
   // 常に展開する関数（命令の組み込みの関数を含む）は呼び出しの境界を作らない：展開できなければ LLVM が誤りにする。
-  bool Inlined = FD->hasAttr<AlwaysInlineAttr>();
-  if (!Inlined) {
-    if (checkNoVectorBoundary(CGM, ReturnLoc, FD->getReturnType(), /*Kind=*/0))
+  if (FD->hasAttr<AlwaysInlineAttr>())
+    return;
+  if (checkNoVectorBoundary(CGM, ReturnLoc, FD->getReturnType(), /*Kind=*/0))
+    return;
+  for (const ParmVarDecl *P : FD->parameters()) {
+    SourceLocation Loc = P->getLocation();
+    if (Loc.isInvalid())
+      Loc = P->getBeginLoc();
+    if (checkNoVectorBoundary(CGM, Loc, P->getType(), /*Kind=*/1))
       return;
-    for (const ParmVarDecl *P : FD->parameters()) {
-      SourceLocation Loc = P->getLocation();
-      if (Loc.isInvalid())
-        Loc = P->getBeginLoc();
-      if (checkNoVectorBoundary(CGM, Loc, P->getType(), /*Kind=*/1))
-        return;
-    }
   }
 
   if (FD->getType()->castAs<FunctionType>()->getCallConv() == CC_Win64)
@@ -3850,7 +3849,7 @@ void NocturneX86_64TargetCodeGenInfo::checkFunctionCallABI(
 
   // 呼ばれる関数が分からない呼び出し（関数へのポインター）は、LLVM の X86 の
   // バックエンドが同じ誤りを出す。
-  if (!Callee ||
+  if (!Callee || Callee->hasAttr<AlwaysInlineAttr>() ||
       Callee->getType()->castAs<FunctionType>()->getCallConv() == CC_Win64)
     return;
   // 可変の部分はスタックに置くので、名前のある引数だけを見る。
