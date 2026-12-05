@@ -3797,14 +3797,18 @@ void NocturneX86_64TargetCodeGenInfo::checkFunctionABI(
   SourceLocation ReturnLoc = FD->getReturnTypeSourceRange().getBegin();
   if (ReturnLoc.isInvalid())
     ReturnLoc = FD->getLocation();
-  if (checkNoVectorBoundary(CGM, ReturnLoc, FD->getReturnType(), /*Kind=*/0))
-    return;
-  for (const ParmVarDecl *P : FD->parameters()) {
-    SourceLocation Loc = P->getLocation();
-    if (Loc.isInvalid())
-      Loc = P->getBeginLoc();
-    if (checkNoVectorBoundary(CGM, Loc, P->getType(), /*Kind=*/1))
+  // 常に展開する関数（命令の組み込みの関数を含む）は呼び出しの境界を作らない：展開できなければ LLVM が誤りにする。
+  bool Inlined = FD->hasAttr<AlwaysInlineAttr>();
+  if (!Inlined) {
+    if (checkNoVectorBoundary(CGM, ReturnLoc, FD->getReturnType(), /*Kind=*/0))
       return;
+    for (const ParmVarDecl *P : FD->parameters()) {
+      SourceLocation Loc = P->getLocation();
+      if (Loc.isInvalid())
+        Loc = P->getBeginLoc();
+      if (checkNoVectorBoundary(CGM, Loc, P->getType(), /*Kind=*/1))
+        return;
+    }
   }
 
   if (FD->getType()->castAs<FunctionType>()->getCallConv() == CC_Win64)
@@ -3826,6 +3830,8 @@ void NocturneX86_64TargetCodeGenInfo::checkFunctionCallABI(
     const FunctionDecl *Callee, const CallArgList &Args,
     QualType ReturnType) const {
   if (CGM.getLangOpts().isNocturneKernelOrUEFI()) {
+    if (Callee && Callee->hasAttr<AlwaysInlineAttr>())
+      return;
     QualType RetToCheck = Callee ? Callee->getReturnType() : ReturnType;
     if (checkNoVectorBoundary(CGM, CallLoc, RetToCheck, /*Kind=*/0))
       return;
