@@ -710,7 +710,8 @@ uint64_t NOSObjectWriter::writeObject() {
     SmallString<256> Data;
     raw_svector_ostream Stream(Data);
     Asm->writeSectionData(Stream, C.Sec);
-    Entry.data_offset = File.append(Data.data(), Data.size());
+    if (!Data.empty())
+      Entry.data_offset = File.append(Data.data(), Data.size());
   }
   if (!ChunkEntries.empty())
     File.write(ChunkTable, ChunkEntries.data(),
