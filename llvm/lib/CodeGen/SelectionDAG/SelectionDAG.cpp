@@ -10061,7 +10061,8 @@ SDValue SelectionDAG::getMemcpy(
       .setChain(Chain)
       .setLibCallee(
           Libcalls->getLibcallImplCallingConv(MemCpyImpl),
-          Dst.getValueType().getTypeForEVT(*getContext()),
+          // C の宣言どおり void * を返す（呼び出しの形の印に入る）。
+          PtrTy,
           getExternalSymbol(MemCpyImpl, TLI->getPointerTy(getDataLayout())),
           std::move(Args))
       .setDiscardResult()
@@ -10167,7 +10168,8 @@ SDValue SelectionDAG::getMemmove(SDValue Chain, const SDLoc &dl, SDValue Dst,
       .setChain(Chain)
       .setLibCallee(
           Libcalls->getLibcallImplCallingConv(MemmoveImpl),
-          Dst.getValueType().getTypeForEVT(*getContext()),
+          // C の宣言どおり void * を返す（呼び出しの形の印に入る）。
+          PtrTy,
           getExternalSymbol(MemmoveImpl, TLI->getPointerTy(getDataLayout())),
           std::move(Args))
       .setDiscardResult()
@@ -10278,12 +10280,15 @@ SDValue SelectionDAG::getMemset(SDValue Chain, const SDLoc &dl, SDValue Dst,
   } else {
     RTLIB::LibcallImpl MemsetImpl = Libcalls->getLibcallImpl(RTLIB::MEMSET);
 
+    // C の宣言 void *memset(void *, int, size_t) の型で渡す（呼び出しの形の印に
+    // 入る）。値は int の幅に 0 で広げる（memset は unsigned char に直して使う）。
     TargetLowering::ArgListTy Args;
+    EVT IntVT = EVT::getIntegerVT(Ctx, getLibInfo().getIntSize());
     Args.emplace_back(Dst, PointerType::getUnqual(Ctx));
-    Args.emplace_back(Src, Src.getValueType().getTypeForEVT(Ctx));
+    Args.emplace_back(getZExtOrTrunc(Src, dl, IntVT), IntVT.getTypeForEVT(Ctx));
     Args.emplace_back(Size, DL.getIntPtrType(Ctx));
     CLI.setLibCallee(Libcalls->getLibcallImplCallingConv(MemsetImpl),
-                     Dst.getValueType().getTypeForEVT(Ctx),
+                     PointerType::getUnqual(Ctx),
                      getExternalSymbol(MemsetImpl, TLI->getPointerTy(DL)),
                      std::move(Args));
   }

@@ -493,14 +493,16 @@ static void emitAtomicCmpXchgFailureSet(
   // MonotonicBB is arbitrarily chosen as the default case; in practice, this
   // doesn't matter unless someone is crazy enough to use something that
   // doesn't fold to a constant for the ordering.
+  // case の値は、順序の引数の型（int。64 bit の対象もある）にする。
   llvm::SwitchInst *SI = CGF.Builder.CreateSwitch(FailureOrderVal, MonotonicBB);
+  auto Case = [&](llvm::AtomicOrderingCABI Order) {
+    return llvm::ConstantInt::get(
+        cast<llvm::IntegerType>(FailureOrderVal->getType()), (uint64_t)Order);
+  };
   // Implemented as acquire, since it's the closest in LLVM.
-  SI->addCase(CGF.Builder.getInt32((int)llvm::AtomicOrderingCABI::consume),
-              AcquireBB);
-  SI->addCase(CGF.Builder.getInt32((int)llvm::AtomicOrderingCABI::acquire),
-              AcquireBB);
-  SI->addCase(CGF.Builder.getInt32((int)llvm::AtomicOrderingCABI::seq_cst),
-              SeqCstBB);
+  SI->addCase(Case(llvm::AtomicOrderingCABI::consume), AcquireBB);
+  SI->addCase(Case(llvm::AtomicOrderingCABI::acquire), AcquireBB);
+  SI->addCase(Case(llvm::AtomicOrderingCABI::seq_cst), SeqCstBB);
 
   // Emit all the different atomics
   CGF.Builder.SetInsertPoint(MonotonicBB);
@@ -916,15 +918,17 @@ static void EmitAtomicOp(CodeGenFunction &CGF, AtomicExpr *Expr, Address Dest,
   llvm::BasicBlock *ContBB =
       CGF.createBasicBlock("atomic.scope.continue", CGF.CurFn);
 
-  auto *SC = Builder.CreateIntCast(Scope, Builder.getInt32Ty(), false);
+  // case の値は、範囲の引数の型にし、引数を狭めない。
   // If unsupported sync scope is encountered at run time, assume a fallback
   // sync scope value.
   auto FallBack = ScopeModel->getFallBackValue();
-  llvm::SwitchInst *SI = Builder.CreateSwitch(SC, BB[FallBack]);
+  llvm::SwitchInst *SI = Builder.CreateSwitch(Scope, BB[FallBack]);
   for (auto S : Scopes) {
     auto *B = BB[S];
     if (S != FallBack)
-      SI->addCase(Builder.getInt32(S), B);
+      SI->addCase(
+          llvm::ConstantInt::get(cast<llvm::IntegerType>(Scope->getType()), S),
+          B);
 
     Builder.SetInsertPoint(B);
     EmitAtomicOp(CGF, Expr, Dest, Ptr, Val1, Val2, OriginalVal1, IsWeak,
@@ -1455,8 +1459,13 @@ RValue CodeGenFunction::EmitAtomicExpr(AtomicExpr *E) {
   // MonotonicBB is arbitrarily chosen as the default case; in practice, this
   // doesn't matter unless someone is crazy enough to use something that
   // doesn't fold to a constant for the ordering.
-  Order = Builder.CreateIntCast(Order, Builder.getInt32Ty(), false);
+  // case の値は、順序の引数の型（int。64 bit の対象もある）にし、引数を
+  // 狭めない。
   llvm::SwitchInst *SI = Builder.CreateSwitch(Order, MonotonicBB);
+  auto Case = [&](llvm::AtomicOrderingCABI Ordering) {
+    return llvm::ConstantInt::get(cast<llvm::IntegerType>(Order->getType()),
+                                  (uint64_t)Ordering);
+  };
 
   // Emit all the different atomics
   Builder.SetInsertPoint(MonotonicBB);
@@ -1468,9 +1477,9 @@ RValue CodeGenFunction::EmitAtomicExpr(AtomicExpr *E) {
     EmitAtomicOp(*this, E, Dest, Ptr, Val1, Val2, OriginalVal1, IsWeak,
                  OrderFail, Size, llvm::AtomicOrdering::Acquire, Scope);
     Builder.CreateBr(ContBB);
-    SI->addCase(Builder.getInt32((int)llvm::AtomicOrderingCABI::consume),
+    SI->addCase(Case(llvm::AtomicOrderingCABI::consume),
                 AcquireBB);
-    SI->addCase(Builder.getInt32((int)llvm::AtomicOrderingCABI::acquire),
+    SI->addCase(Case(llvm::AtomicOrderingCABI::acquire),
                 AcquireBB);
   }
   if (!IsLoad) {
@@ -1478,7 +1487,7 @@ RValue CodeGenFunction::EmitAtomicExpr(AtomicExpr *E) {
     EmitAtomicOp(*this, E, Dest, Ptr, Val1, Val2, OriginalVal1, IsWeak,
                  OrderFail, Size, llvm::AtomicOrdering::Release, Scope);
     Builder.CreateBr(ContBB);
-    SI->addCase(Builder.getInt32((int)llvm::AtomicOrderingCABI::release),
+    SI->addCase(Case(llvm::AtomicOrderingCABI::release),
                 ReleaseBB);
   }
   if (!IsLoad && !IsStore) {
@@ -1486,14 +1495,14 @@ RValue CodeGenFunction::EmitAtomicExpr(AtomicExpr *E) {
     EmitAtomicOp(*this, E, Dest, Ptr, Val1, Val2, OriginalVal1, IsWeak,
                  OrderFail, Size, llvm::AtomicOrdering::AcquireRelease, Scope);
     Builder.CreateBr(ContBB);
-    SI->addCase(Builder.getInt32((int)llvm::AtomicOrderingCABI::acq_rel),
+    SI->addCase(Case(llvm::AtomicOrderingCABI::acq_rel),
                 AcqRelBB);
   }
   Builder.SetInsertPoint(SeqCstBB);
   EmitAtomicOp(*this, E, Dest, Ptr, Val1, Val2, OriginalVal1, IsWeak, OrderFail,
                Size, llvm::AtomicOrdering::SequentiallyConsistent, Scope);
   Builder.CreateBr(ContBB);
-  SI->addCase(Builder.getInt32((int)llvm::AtomicOrderingCABI::seq_cst),
+  SI->addCase(Case(llvm::AtomicOrderingCABI::seq_cst),
               SeqCstBB);
 
   // Cleanup and return

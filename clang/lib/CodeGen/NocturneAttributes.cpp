@@ -456,7 +456,7 @@ static void callInNarrowForm(const ABIInfo &ABI, llvm::CallBase *Call) {
       llvm::BasicBlock *Join = llvm::BasicBlock::Create(
           Call->getContext(), "narrow.ret", Call->getFunction(), Normal);
       Normal->replacePhiUsesWith(Invoke->getParent(), Join);
-      llvm::BranchInst::Create(Normal, Join);
+      llvm::UncondBrInst::Create(Normal, Join);
       Normal = Join;
     }
     New = B.CreateInvoke(Narrow, Call->getCalledOperand(), Normal,
@@ -632,7 +632,7 @@ void CodeGenModule::emitNocturneModule() {
   SmallVector<PathSet, 4> Sets;
   for (llvm::Function &F : M)
     if (!F.isDeclaration() && !nos::getPaths(F).empty())
-      Sets.push_back({&F, {}});
+      Sets.push_back({&F, {}, nullptr, {}});
 
   // 道ごとに、基の本体を、条件の機能を有効にして組む写しにする。
   llvm::DenseMap<const llvm::Function *, const PathSet *> SetOf;

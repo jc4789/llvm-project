@@ -222,10 +222,10 @@ public:
                                 bool IsAux = false)
       : MangleContext(C, D, MK_Itanium, IsAux) {}
 
-  virtual void mangleCXXVTT(const CXXRecordDecl *RD, raw_ostream &) = 0;
-  virtual void mangleCXXCtorVTable(const CXXRecordDecl *RD, int64_t Offset,
-                                   const CXXRecordDecl *Type,
-                                   raw_ostream &) = 0;
+  void mangleCXXVTT(const CXXRecordDecl *RD, raw_ostream &) override = 0;
+  void mangleCXXCtorVTable(const CXXRecordDecl *RD, int64_t Offset,
+                           const CXXRecordDecl *Type,
+                           raw_ostream &) override = 0;
   virtual void mangleItaniumThreadLocalInit(const VarDecl *D,
                                             raw_ostream &) = 0;
   virtual void mangleItaniumThreadLocalWrapper(const VarDecl *D,
@@ -236,11 +236,12 @@ public:
   virtual void mangleCXXDtorComdat(const CXXDestructorDecl *D,
                                    raw_ostream &) = 0;
 
-  virtual void mangleLambdaSig(const CXXRecordDecl *Lambda, raw_ostream &) = 0;
+  void mangleLambdaSig(const CXXRecordDecl *Lambda, raw_ostream &) override = 0;
 
   virtual void mangleDynamicStermFinalizer(const VarDecl *D, raw_ostream &) = 0;
 
-  virtual void mangleModuleInitializer(const Module *Module, raw_ostream &) = 0;
+  void mangleModuleInitializer(const Module *Module,
+                               raw_ostream &) override = 0;
 
   // This has to live here, otherwise the CXXNameMangler won't have access to
   // it.

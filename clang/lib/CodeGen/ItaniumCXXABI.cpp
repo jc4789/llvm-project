@@ -609,6 +609,9 @@ CodeGen::CGCXXABI *CodeGen::CreateItaniumCXXABI(CodeGenModule &CGM) {
 
   case TargetCXXABI::Microsoft:
     llvm_unreachable("Microsoft ABI is not Itanium-based");
+
+  case TargetCXXABI::Nocturne:
+    llvm_unreachable("Nocturne の C++ の ABI は CreateNocturneCXXABI が作る");
   }
   llvm_unreachable("bad ABI kind");
 }

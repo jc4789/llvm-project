@@ -44,6 +44,7 @@
 #include "llvm/IR/Mangler.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/IR/Type.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCAsmInfoDarwin.h"
@@ -2998,7 +2999,16 @@ MCSection *TargetLoweringObjectFileNOS::getChunk(const GlobalObject *GO,
   Name.push_back('.');
   TM.getNameWithPrefix(Name, GO, getMangler(), /*MayAlwaysUsePrivate=*/true);
   uint64_t Flags = Used.count(GO) ? NOS_CHUNK_KEEP : 0;
-  return getContext().getNOSSection(Name, Chunk, Flags, /*Table=*/0,
+  // 印 table の物の塊は、その表の塊にする（docs/nos.md の 5.1・5.3）。
+  uint64_t Table = 0;
+  if (std::optional<StringRef> TableName =
+          nos::getAttribute(*GO, nos::TableAttr)) {
+    Table = NOS::chunkTable(*TableName);
+    if (!Table)
+      getContext().reportError(SMLoc(), "表「" + *TableName +
+                                            "」は表の塊になれる表の名前でない");
+  }
+  return getContext().getNOSSection(Name, Chunk, Flags, Table,
                                     /*EntryBytes=*/0, Attached, NextUniqueID++);
 }
 

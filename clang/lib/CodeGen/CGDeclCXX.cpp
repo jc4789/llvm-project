@@ -933,6 +933,26 @@ CodeGenModule::EmitCXXGlobalInitFunc() {
       CXXGlobalInits.empty())
     return;
 
+  bool NamedInterface =
+      CXX20ModuleInits && getContext().getCurrentNamedModule() &&
+      !getContext().getCurrentNamedModule()->isModuleImplementation();
+
+  // 初期化の関数を一つずつ構築子の表の項にする ABI は、まとめる関数を作らない。
+  // 取り込んだモジュールの初期化を表の先頭に置き、順の決まる変数の初期化は
+  // 字句の順（CXXGlobalInits の位置。インラインの変数の LexOrder と同じ数え方）
+  // に並べる。名前付きのモジュールのインターフェースは、取り込む側が呼ぶ
+  // 初期化の関数を下で作る。
+  if (getCXXABI().registersEachGlobalInit() && !NamedInterface) {
+    for (auto [Index, F] : llvm::enumerate(ModuleInits))
+      GlobalCtors.insert(GlobalCtors.begin() + Index,
+                         Structor(65535, 0, F, nullptr));
+    for (auto [Index, F] : llvm::enumerate(CXXGlobalInits))
+      if (F)
+        AddGlobalCtor(F, 65535, Index);
+    CXXGlobalInits.clear();
+    return;
+  }
+
   for (auto *F : CXXGlobalInits)
     ModuleInits.push_back(F);
   CXXGlobalInits.clear();
@@ -942,8 +962,7 @@ CodeGenModule::EmitCXXGlobalInitFunc() {
   // with priority emitted above.  Module implementation units behave the same
   // way as a non-modular TU with imports.
   llvm::Function *Fn;
-  if (CXX20ModuleInits && getContext().getCurrentNamedModule() &&
-      !getContext().getCurrentNamedModule()->isModuleImplementation()) {
+  if (NamedInterface) {
     SmallString<256> InitFnName;
     llvm::raw_svector_ostream Out(InitFnName);
     getCXXABI().getMangleContext().mangleModuleInitializer(

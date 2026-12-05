@@ -119,9 +119,6 @@ void NOSMetadata::endModule() {
     if (std::optional<StringRef> Features =
             nos::getAttribute(*Object, nos::AssumesAttr))
       OS.emitNOSAssumes(Symbol, *Features);
-    if (std::optional<StringRef> Table =
-            nos::getAttribute(*Object, nos::TableAttr))
-      OS.emitNOSTable(Symbol, *Table);
   }
 
   if (const NamedMDNode *Paths = M->getNamedMetadata(nos::PathsMetadata)) {

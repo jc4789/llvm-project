@@ -726,6 +726,9 @@ public:
   bool usesThreadWrapperFunction(const VarDecl *VD) const override {
     return false;
   }
+  /// 変数ごとの初期化の関数 N!init:<path> が、CONSTRUCTORS の項である
+  /// （docs/nocturne-cxx-abi.md の 7.3）。
+  bool registersEachGlobalInit() const override { return true; }
   LValue EmitThreadLocalVarDeclLValue(CodeGenFunction &CGF, const VarDecl *VD,
                                       QualType LValType) override;
 };
@@ -2266,12 +2269,17 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
 }
 
 /// 関数 Fn の番地を一つ持つ定数を、表 Table（docs/nos.md の 3.7）の塊にする。
+/// 項は翻訳単位の中の私的な定数で、オブジェクトの名前にならない（IR の名前は
+/// llvm.compiler.used に入れるために要る）。
 static llvm::GlobalVariable *addTableEntry(CodeGenModule &CGM,
                                            llvm::Function *Fn,
                                            StringRef Table) {
+  // 中核のライブラリーは項を間接に呼ぶので、関数は前向きの CFI の識別子を持つ。
+  llvm::Constant *Target =
+      CGM.hasForwardCFI() ? CGM.getNullaryTableEntry(Fn) : Fn;
   auto *Entry = new llvm::GlobalVariable(
       CGM.getModule(), CGM.GlobalsInt8PtrTy, /*isConstant=*/true,
-      llvm::GlobalValue::InternalLinkage, Fn, Fn->getName() + ".entry");
+      llvm::GlobalValue::PrivateLinkage, Target, Table + ".entry");
   Entry->setAlignment(llvm::Align(8));
   llvm::nos::setAttribute(*Entry, llvm::nos::TableAttr, Table);
   CGM.addCompilerUsedGlobal(Entry);

@@ -132,6 +132,10 @@ public:
 
   virtual bool useSinitAndSterm() const { return false; }
 
+  /// 名前空間の変数の動的な初期化の関数を、翻訳単位の一つの関数にまとめず、
+  /// 一つずつ構築子の表の項にするか。
+  virtual bool registersEachGlobalInit() const { return false; }
+
   /// Returns true if the target allows calling a function through a pointer
   /// with a different signature than the actual function (or equivalently,
   /// bitcasting a function or function pointer to a different function type).

@@ -33,7 +33,7 @@ public:
     return MVT::i8;
   }
 
-  MVT::SimpleValueType getCmpLibcallReturnType() const override {
+  EVT getCmpLibcallReturnType(const SelectionDAG &DAG) const override {
     return MVT::i8;
   }
 
