@@ -786,11 +786,12 @@ void CodeGenModule::EmitCXXModuleInitFunc(Module *Primary) {
     // the guard variable.
     ConstantAddress GuardAddr = ConstantAddress::invalid();
     if (!ModuleInits.empty()) {
-      // Create the guard var.
+      // ゲートはこの初期化の関数だけが使い、名前の符号化の文法
+      // （docs/nocturne-cxx-abi.md の 5.1）に形が無いので、名前を持たない。
       llvm::GlobalVariable *Guard = new llvm::GlobalVariable(
           getModule(), Int8Ty, /*isConstant=*/false,
-          llvm::GlobalVariable::InternalLinkage,
-          llvm::ConstantInt::get(Int8Ty, 0), InitFnName.str() + "__in_chrg");
+          llvm::GlobalVariable::PrivateLinkage,
+          llvm::ConstantInt::get(Int8Ty, 0));
       CharUnits GuardAlign = CharUnits::One();
       Guard->setAlignment(GuardAlign.getAsAlign());
       GuardAddr = ConstantAddress(Guard, Int8Ty, GuardAlign);
