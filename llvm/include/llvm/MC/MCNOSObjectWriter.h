@@ -80,6 +80,15 @@ public:
   /// このオブジェクトの間接の分岐の先が、全部着地の命令で始まる。
   void setBranchTargets() { BranchTargets = true; }
 
+  /// デバッグ情報（docs/nos.md の 10 章）。MCStreamer の emitNOSDebug* と同じ。
+  void addDebugFunction(const MCSymbol *Function, const MCSymbol *End,
+                        StringRef Name);
+  void addDebugInline(uint64_t Index, StringRef Name, StringRef File,
+                      uint64_t Line, uint64_t Column, uint64_t Parent);
+  void addDebugLine(const MCSymbol *Function, const MCSymbol *Label,
+                    StringRef File, uint64_t Line, uint64_t Column,
+                    uint64_t Inlined);
+
   void setAssembler(MCAssembler *A) override;
   void reset() override;
   void recordRelocation(const MCFragment &F, const MCFixup &Fixup,
@@ -99,12 +108,35 @@ private:
     std::string Condition;
     SMLoc Loc;
   };
+  struct DebugFunction {
+    const MCSymbol *Begin;
+    const MCSymbol *End;
+    std::string Name;
+  };
+  struct DebugInline {
+    std::string Name;
+    std::string File;
+    uint64_t Line;
+    uint64_t Column;
+    uint64_t Parent;
+  };
+  struct DebugLine {
+    const MCSymbol *Function;
+    const MCSymbol *Label;
+    std::string File;
+    uint64_t Line;
+    uint64_t Column;
+    uint64_t Inlined;
+  };
 
   std::unique_ptr<MCNOSObjectTargetWriter> TargetWriter;
   raw_pwrite_stream &OS;
   DenseMap<const MCSectionNOS *, std::vector<Relocation>> Relocations;
   DenseMap<const MCSectionNOS *, SmallSetVector<StringRef, 4>> Features;
   std::vector<Path> Paths;
+  std::vector<DebugFunction> DebugFunctions;
+  std::vector<DebugInline> DebugInlines;
+  std::vector<DebugLine> DebugLines;
   bool BranchTargets = false;
 };
 

@@ -1275,6 +1275,19 @@ void MCStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {}
 
 void MCStreamer::emitNOSBranchTargets() {}
 
+void MCStreamer::emitNOSName(MCSymbol *Symbol, StringRef Name) {}
+
+void MCStreamer::emitNOSDebugFunction(MCSymbol *Function, MCSymbol *End,
+                                      StringRef Name) {}
+
+void MCStreamer::emitNOSDebugInline(uint64_t Index, StringRef Name,
+                                    StringRef File, uint64_t Line,
+                                    uint64_t Column, uint64_t Parent) {}
+
+void MCStreamer::emitNOSDebugLine(MCSymbol *Function, MCSymbol *Label,
+                                  StringRef File, uint64_t Line,
+                                  uint64_t Column, uint64_t Inlined) {}
+
 /// EmitRawText - If this file is backed by an assembly streamer, this dumps
 /// the specified string in the output .s file.  This capability is
 /// indicated by the hasRawTextSupport() predicate.

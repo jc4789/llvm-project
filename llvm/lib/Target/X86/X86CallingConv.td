@@ -471,8 +471,8 @@ def RetCC_X86_32 : CallingConv<[
 
 // Nocturne の結果の返し方（docs/nocturne-native-abi.md の §0「関数の呼び方」）。
 // 整数とポインターは rax・rdx・rdi・rsi、float・double・ベクターは zmm0 の下位。
-// 入らない結果（ベクターのレジスターを二つ要る物）は CanLowerReturn が断り、
-// 呼ぶ側の置き場のアドレスを隠れた最初の引数で渡す。
+// 入らない結果は CanLowerReturn が断り、呼ぶ側の置き場のアドレスを隠れた最初の
+// 引数で渡す。
 def RetCC_X86_64_Nocturne : CallingConv<[
   // 32 bit より狭い結果（bool を含む）は、型の符号に従って 32 bit に拡張する。
   CCIfType<[v1i1, i1, i8, i16], CCPromoteToType<i32>>,
@@ -493,8 +493,9 @@ def RetCC_X86_64_Nocturne : CallingConv<[
   CCIfType<[f16, f32, f64, f128, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16,
             v4f32, v2f64],
            CCAssignToReg<[XMM0]>>,
+  // 下限の形の 33〜64 byte の構造体は、ymm0 と ymm1（低い番地の 32 byte が先）。
   CCIfType<[v32i8, v16i16, v8i32, v4i64, v16f16, v16bf16, v8f32, v4f64],
-           CCAssignToReg<[YMM0]>>,
+           CCAssignToReg<[YMM0, YMM1]>>,
   CCIfType<[v64i8, v32i16, v16i32, v8i64, v32f16, v32bf16, v16f32, v8f64],
            CCAssignToReg<[ZMM0]>>
 ]>;
@@ -685,6 +686,10 @@ def CC_X86_64_Nocturne : CallingConv<[
   // 値で渡す構造体（byval）は、呼ぶ側がコピーを作り、そのアドレスを渡す。
   CCIfByVal<CCPassIndirect<i64>>,
 
+  // レジスターを二つ以上要る一つの値（構造体、128 bit の整数、下限の形で ymm
+  // 二つに分かれる構造体）は、全部をレジスターに置くか、アドレスで渡す。
+  CCIfConsecutiveRegs<CCCustom<"CC_X86_64_Nocturne_Block">>,
+
   CCIfType<[f16, f32, f64, f128, v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16,
             v4f32, v2f64],
            CCIfSubtarget<"hasSSE1()",
@@ -719,10 +724,6 @@ def CC_X86_64_Nocturne : CallingConv<[
   CCIfPtr<CCCustom<"CC_X86_64_Pointer">>,
 
   CCIfType<[i32], CCAssignToReg<[EAX, EDX, EDI, ESI, R8D, R9D]>>,
-
-  // 128 bit の整数は、続いた二つのレジスターに下位から置く。二つ残っていなければ
-  // アドレスを渡す。
-  CCIfType<[i64], CCIfConsecutiveRegs<CCCustom<"CC_X86_64_Nocturne_I128">>>,
 
   CCIfType<[i64], CCAssignToReg<[RAX, RDX, RDI, RSI, R8, R9]>>,
 

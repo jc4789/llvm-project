@@ -2773,10 +2773,25 @@ bool CodeGenModule::hasForwardCFI() const {
   return llvm::hasForwardCFI(TheModule);
 }
 
+bool CodeGenModule::isNocturneWideCode(const FunctionDecl *Context) {
+  StringRef Feature =
+      getTargetCodeGenInfo().getABIInfo().nocturneWideFormFeature();
+  std::vector<std::string> Needed;
+  if (Feature.empty() || !getTarget().addNocturneFeatures(Feature, '+', Needed))
+    return false;
+  llvm::StringMap<bool> Map;
+  if (Context)
+    getContext().getFunctionFeatureMap(Map, Context);
+  return llvm::all_of(Needed, [&](StringRef Name) {
+    Name = Name.drop_front();
+    return Context ? Map.lookup(Name) : getTarget().hasFeature(Name);
+  });
+}
+
 llvm::ConstantInt *
 CodeGenModule::createForwardCFITypeId(QualType FnType,
                                       ArrayRef<CanQualType> Leading,
-                                      const FunctionDecl *Context) {
+                                      bool WideCode) {
   const auto *FT = FnType->castAs<FunctionType>();
   // UEFI のファームウェアの呼び方の関数は識別子を持たず、その呼び出しは照らさない。
   if (FT->getCallConv() == CC_Win64)
@@ -2801,8 +2816,10 @@ CodeGenModule::createForwardCFITypeId(QualType FnType,
         Ctx.getCanonicalType(FT->getReturnType()).getUnqualifiedType();
     const auto *Adjusted =
         Ctx.getFunctionType(Result, Params, EPI)->castAs<FunctionProtoType>();
-    bool Wide = getTargetCodeGenInfo().getABIInfo().usesNocturneWideVectorForm(
-        Adjusted, Context);
+    bool Wide =
+        WideCode &&
+        getTargetCodeGenInfo().getABIInfo().hasNocturneFormDependentValue(
+            Adjusted);
     cast<NocturneMangleContext>(getCXXABI().getMangleContext())
         .mangleCFIFunctionType(Adjusted, Wide, Out);
   } else {
@@ -2838,16 +2855,16 @@ CodeGenModule::CreateKCFITypeId(QualType FnType, const CXXRecordDecl *ThisClass,
     Leading.push_back(Ctx.getCanonicalParamType(
         Ctx.getPointerType(Ctx.getCanonicalTagType(ThisClass))));
   }
-  return createForwardCFITypeId(FnType, Leading, Context);
+  return createForwardCFITypeId(FnType, Leading, isNocturneWideCode(Context));
 }
 
 llvm::ConstantInt *CodeGenModule::CreateKCFITypeId(GlobalDecl GD,
-                                                   const FunctionDecl *Context) {
+                                                   bool WideCode) {
   const auto *FD = cast<FunctionDecl>(GD.getDecl());
   const auto *MD = dyn_cast<CXXMethodDecl>(FD);
   if (!getTriple().isOSNocturne() || !MD ||
       !MD->isImplicitObjectMemberFunction())
-    return createForwardCFITypeId(FD->getType(), {}, Context);
+    return createForwardCFITypeId(FD->getType(), {}, WideCode);
 
   // 構築子と、仮想でない解体子は、番地を取られない。
   if (isa<CXXConstructorDecl>(MD) ||
@@ -2862,7 +2879,7 @@ llvm::ConstantInt *CodeGenModule::CreateKCFITypeId(GlobalDecl GD,
       Ctx.getPointerType(Ctx.getCanonicalTagType(SlotMD->getParent())))};
   if (isa<CXXDestructorDecl>(SlotMD))
     getCXXABI().buildStructorSignature(Slot, Leading);
-  return createForwardCFITypeId(SlotMD->getType(), Leading, Context);
+  return createForwardCFITypeId(SlotMD->getType(), Leading, WideCode);
 }
 
 void CodeGenModule::SetLLVMFunctionAttributes(GlobalDecl GD,
@@ -3622,7 +3639,8 @@ void CodeGenModule::createCalleeTypeMetadataForIcall(const QualType &QT,
 }
 
 void CodeGenModule::setKCFIType(GlobalDecl GD, llvm::Function *F) {
-  setKCFIType(F, CreateKCFITypeId(GD, dyn_cast<FunctionDecl>(GD.getDecl())));
+  setKCFIType(F, CreateKCFITypeId(GD, isNocturneWideCode(
+                                          dyn_cast<FunctionDecl>(GD.getDecl()))));
 }
 
 void CodeGenModule::setKCFIType(llvm::Function *F, llvm::ConstantInt *Id) {
@@ -5565,6 +5583,10 @@ void CodeGenModule::setMultiVersionResolverAttributes(llvm::Function *Resolver,
 
 bool CodeGenModule::shouldDropDLLAttribute(const Decl *D,
                                            const llvm::GlobalValue *GV) const {
+  // Nocturne の印は、書いた宣言の全部から setNocturneMarks が決める（後の宣言が
+  // 印を消すことは無い）。
+  if (getTriple().isOSNocturne())
+    return false;
   auto SC = GV->getDLLStorageClass();
   if (SC == llvm::GlobalValue::DefaultStorageClass)
     return false;

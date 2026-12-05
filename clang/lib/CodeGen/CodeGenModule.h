@@ -1794,9 +1794,13 @@ public:
 
   /// 関数 GD を間接に呼ぶ時の識別子。Nocturne では、メンバー関数は this を最初の
   /// 引数に持ち、仮想関数は、その vtable の項を最初に置いた関数の型を持つ。
-  /// Context は呼び方の形を決める関数。識別子を持たない関数なら null。
-  llvm::ConstantInt *CreateKCFITypeId(GlobalDecl GD,
-                                      const FunctionDecl *Context);
+  /// WideCode は、呼び方の形を決めるコードが広いベクターの形を使うか
+  /// （isNocturneWideCode）。識別子を持たない関数なら null。
+  llvm::ConstantInt *CreateKCFITypeId(GlobalDecl GD, bool WideCode);
+
+  /// 関数 Context（null は翻訳の単位）のコードが、広いベクターの形を使うか
+  /// （Nocturne の docs/nocturne-native-abi.md の §0「呼び方の形」）。
+  bool isNocturneWideCode(const FunctionDecl *Context);
 
   /// Create a metadata identifier for the given function type.
   llvm::Metadata *CreateMetadataIdentifierForFnType(QualType T);
@@ -2048,7 +2052,7 @@ private:
   /// 隠れた引数）を置いた型の識別子。
   llvm::ConstantInt *createForwardCFITypeId(QualType FnType,
                                             ArrayRef<CanQualType> Leading,
-                                            const FunctionDecl *Context);
+                                            bool WideCode);
 
   bool shouldDropDLLAttribute(const Decl *D, const llvm::GlobalValue *GV) const;
 

@@ -291,6 +291,16 @@ const EHPersonality &EHPersonality::get(CodeGenFunction &CGF) {
 
 static llvm::FunctionCallee getPersonalityFn(CodeGenModule &CGM,
                                              const EHPersonality &Personality) {
+  // uint64_t n_exc_match(struct n_unwind_exception *ex,
+  //                      const void *catch_type)（docs/nocturne-cxx-abi.md の
+  // 7 章）
+  if (&Personality == &EHPersonality::Nocturne) {
+    ASTContext &Ctx = CGM.getContext();
+    return CGM.CreateNocturneRuntimeFunction(
+        Ctx.getIntTypeForBitwidth(64, /*Signed=*/false),
+        {Ctx.VoidPtrTy, Ctx.getPointerType(Ctx.VoidTy.withConst())},
+        Personality.PersonalityFn, CodeGenModule::NocturneCxxLibrary);
+  }
   return CGM.CreateRuntimeFunction(llvm::FunctionType::get(CGM.Int32Ty, true),
                                    Personality.PersonalityFn,
                                    llvm::AttributeList(), /*Local=*/true);

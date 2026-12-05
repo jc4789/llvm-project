@@ -25,6 +25,7 @@
 #include "NOSException.h"
 #include "common/nos.h"
 #include "llvm/CodeGen/AsmPrinter.h"
+#include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
@@ -94,9 +95,9 @@ static void emitScope(AsmPrinter &Asm, uint64_t Flags, const MCSymbol *Matcher,
 }
 
 void NOSException::beginFunction(const MachineFunction *MF) {
-  // 巻き戻しが通りうる関数（uwtable、例外を出しうる、型を照らす関数を持つ）だけが
-  // 記録を持つ。
-  Active = MF->getFunction().needsUnwindTableEntry();
+  // 呼び出しを持つ関数ごとに記録を作る。呼び出しを持たない関数は、巻き戻しの
+  // 途中のフレームにならない（docs/nocturne-native-abi.md の §0）。
+  Active = MF->getFrameInfo().hasCalls();
   Fragments.clear();
 }
 

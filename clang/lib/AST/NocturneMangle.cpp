@@ -324,8 +324,6 @@ public:
                                  raw_ostream &Out) override;
   void mangleSEHFinallyBlock(GlobalDecl EnclosingDecl,
                              raw_ostream &Out) override;
-  void mangleThreadLocalInit(const VarDecl *D, raw_ostream &Out) override;
-  void mangleThreadLocalWrapper(const VarDecl *D, raw_ostream &Out) override;
   void mangleLambdaSig(const CXXRecordDecl *Lambda, raw_ostream &Out) override;
   void mangleModuleInitializer(const Module *M, raw_ostream &Out) override;
 };
@@ -4030,22 +4028,6 @@ void NocturneMangleContextImpl::mangleSEHFilterExpression(GlobalDecl,
 void NocturneMangleContextImpl::mangleSEHFinallyBlock(GlobalDecl,
                                                      raw_ostream &) {
   llvm_unreachable("Nocturne does not use SEH");
-}
-
-void NocturneMangleContextImpl::mangleThreadLocalInit(const VarDecl *D,
-                                                      raw_ostream &Out) {
-  // N!tls_init:<decl_path> (§5.1)
-  NocturneNameMangler Mangler(*this, Out);
-  Out << "N!tls_init:";
-  Mangler.mangleDeclPath(D);
-}
-
-void NocturneMangleContextImpl::mangleThreadLocalWrapper(const VarDecl *D,
-                                                         raw_ostream &Out) {
-  // N!tls_get:<decl_path> (§5.1)
-  NocturneNameMangler Mangler(*this, Out);
-  Out << "N!tls_get:";
-  Mangler.mangleDeclPath(D);
 }
 
 void NocturneMangleContextImpl::mangleLambdaSig(const CXXRecordDecl *Lambda,

@@ -652,7 +652,7 @@ llvm::Constant *CodeGenVTables::maybeEmitThunk(GlobalDecl GD,
     CGM.setKCFIType(ThunkFn,
                     CGM.CreateKCFITypeId(TI.Method ? GD.getWithDecl(TI.Method)
                                                    : GD,
-                                         MD));
+                                         CGM.isNocturneWideCode(MD)));
 
   setThunkProperties(CGM, TI, ThunkFn, ForVTable, GD);
   return ThunkFn;

@@ -11570,7 +11570,8 @@ TargetLowering::LowerCallTo(TargetLowering::CallLoweringInfo &CLI) const {
   CLI.OutVals.clear();
   for (unsigned i = 0, e = Args.size(); i != e; ++i) {
     SmallVector<Type *, 4> OrigArgTys;
-    ComputeValueTypes(DL, Args[i].OrigTy, OrigArgTys);
+    SmallVector<TypeSize, 4> Offsets;
+    ComputeValueTypes(DL, Args[i].OrigTy, OrigArgTys, &Offsets);
     // FIXME: Split arguments if CLI.IsPostTypeLegalization
     Type *FinalType = Args[i].Ty;
     if (Args[i].IsByVal)
@@ -11718,9 +11719,12 @@ TargetLowering::LowerCallTo(TargetLowering::CallLoweringInfo &CLI) const {
         // if it isn't first piece, alignment must be 1
         // For scalable vectors the scalable part is currently handled
         // by individual targets, so we just use the known minimum size here.
+        // PartOffset は元の引数の頭から数える（構造体の値は、その欄の位置を
+        // 足す）。
         ISD::OutputArg MyFlags(
             Flags, Parts[j].getValueType().getSimpleVT(), VT, OrigArgTy, i,
-            j * Parts[j].getValueType().getStoreSize().getKnownMinValue());
+            Offsets[Value].getKnownMinValue() +
+                j * Parts[j].getValueType().getStoreSize().getKnownMinValue());
         if (NumParts > 1 && j == 0)
           MyFlags.Flags.setSplit();
         else if (j != 0) {
@@ -12112,7 +12116,8 @@ void SelectionDAGISel::LowerArguments(const Function &F) {
   for (const Argument &Arg : F.args()) {
     unsigned ArgNo = Arg.getArgNo();
     SmallVector<Type *, 4> Types;
-    ComputeValueTypes(DAG.getDataLayout(), Arg.getType(), Types);
+    SmallVector<TypeSize, 4> Offsets;
+    ComputeValueTypes(DAG.getDataLayout(), Arg.getType(), Types, &Offsets);
     bool isArgValueUsed = !Arg.use_empty();
     Type *FinalType = Arg.getType();
     if (Arg.hasAttribute(Attribute::ByVal))
@@ -12230,9 +12235,12 @@ void SelectionDAGISel::LowerArguments(const Function &F) {
         // For scalable vectors, use the minimum size; individual targets
         // are responsible for handling scalable vector arguments and
         // return values.
+        // PartOffset は元の引数の頭から数える（構造体の値は、その欄の位置を
+        // 足す）。
         ISD::InputArg MyFlags(
             Flags, RegisterVT, VT, ArgTy, isArgValueUsed, ArgNo,
-            i * RegisterVT.getStoreSize().getKnownMinValue());
+            Offsets[Value].getKnownMinValue() +
+                i * RegisterVT.getStoreSize().getKnownMinValue());
         if (NumRegs > 1 && i == 0)
           MyFlags.Flags.setSplit();
         // if it isn't first piece, alignment must be 1

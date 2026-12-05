@@ -342,8 +342,6 @@ public:
                                       raw_ostream &) = 0;
   virtual void mangleCXXSubVTableArray(const CXXRecordDecl *RD,
                                        raw_ostream &) = 0;
-  virtual void mangleThreadLocalInit(const VarDecl *D, raw_ostream &) = 0;
-  virtual void mangleThreadLocalWrapper(const VarDecl *D, raw_ostream &) = 0;
 
   /// 前向きの CFI の識別子の入力（Nocturne の docs/nocturne-native-abi.md の §0）。
   /// FnType は呼ぶ側から見た関数の型で、this を最初の引数に置き、引数の型を

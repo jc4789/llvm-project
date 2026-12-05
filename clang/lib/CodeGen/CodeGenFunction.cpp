@@ -3011,7 +3011,8 @@ void CodeGenFunction::EmitKCFIOperandBundle(
   } else if (isa_and_nonnull<FunctionDecl>(CI.getCalleeDecl().getDecl()) &&
              CGM.getTriple().isOSNocturne()) {
     // 仮想の呼び出し：項の関数の型の識別子。
-    Id = CGM.CreateKCFITypeId(CI.getCalleeDecl(), Caller);
+    Id = CGM.CreateKCFITypeId(CI.getCalleeDecl(),
+                              CGM.isNocturneWideCode(Caller));
   } else if (CGM.getTriple().isOSNocturne()) {
     CGM.Error(CurCodeDecl ? CurCodeDecl->getLocation() : SourceLocation(),
               "indirect call without a function type cannot be checked by "

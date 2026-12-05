@@ -25,7 +25,9 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/CGFunctionInfo.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/Analysis/VectorUtils.h"
 #include "llvm/BinaryFormat/NOSCondition.h"
+#include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Module.h"
 #include "llvm/IR/NOSAttributes.h"
@@ -301,8 +303,9 @@ void CodeGenModule::setNocturneShape(llvm::Function *F,
   EPI.Variadic = Info.isVariadic();
   const auto *Prototype =
       Context.getFunctionType(Result, Named, EPI)->castAs<FunctionProtoType>();
-  if (getTargetCodeGenInfo().getABIInfo().usesNocturneWideVectorForm(Prototype,
-                                                                     FD))
+  if (getTargetCodeGenInfo().getABIInfo().hasNocturneFormDependentValue(
+          Prototype) &&
+      isNocturneWideCode(FD))
     Flags |= NOS_SHAPE_FN_WIDE;
   Writer.word(NOS_SHAPE_FN);
   Writer.word(Flags);
@@ -332,23 +335,196 @@ void CodeGenModule::setNocturneShape(llvm::Function *F,
 //===----------------------------------------------------------------------===//
 
 namespace {
-/// 道を持つ関数：基と、条件ごとの道の関数（照らす順）。
+/// 一つの道：条件、条件の機能で組んだ写し、基の道の表に書く入口。広いベクターの
+/// 形で組む道の入口は、下限の形の値を広い形に直して写しへ移る包みである。
+struct PathEntry {
+  std::string Condition;
+  llvm::Function *Path;
+  llvm::Function *Entry;
+  bool Wide;
+};
+
+/// 道を持つ関数：基と、条件ごとの道（照らす順）と、広いベクターの形の入口と
+/// その道（照らす順）。
 struct PathSet {
   llvm::Function *Base;
-  SmallVector<std::pair<std::string, llvm::Function *>, 2> Paths;
+  SmallVector<PathEntry, 2> Paths;
+  llvm::Function *WideEntry = nullptr;
+  SmallVector<std::pair<std::string, llvm::Function *>, 2> WidePaths;
 };
 } // namespace
 
-/// F の IR の型が、33〜64 byte の浮動小数の集まりを持つか（下限の形と広い
-/// ベクターの形で渡し方が違う：native-abi の §0「呼び方の形」）。avx512f の無い
-/// 関数の 256 bit より広いベクターは、その集まりだけである（512 bit のベクターの
-/// 型は avx512f の関数でだけ書ける）。
-static bool hasFormDependentValue(const llvm::FunctionType *Type) {
-  auto Wide = [](const llvm::Type *T) {
-    const auto *VT = dyn_cast<llvm::FixedVectorType>(T);
-    return VT && VT->getPrimitiveSizeInBits().getFixedValue() > 256;
+/// 下限の形のコードの関数の型 FT が、形で渡し方の違う値を持つか。
+static bool hasFormDependentValue(const ABIInfo &ABI,
+                                  const llvm::FunctionType *FT) {
+  auto Dependent = [&](const llvm::Type *T) {
+    return ABI.nocturneNarrowFormParts(T) != 0;
   };
-  return Wide(Type->getReturnType()) || llvm::any_of(Type->params(), Wide);
+  return Dependent(FT->getReturnType()) || llvm::any_of(FT->params(), Dependent);
+}
+
+/// 下限の形で渡す時の値の型：等しい部分（低い番地の部分が先）の組。組は一つの
+/// 値なので、バックエンドは部分の全部をレジスターに置くか、アドレスで渡す
+/// （native-abi の §0）。形で違わない値は、そのままの型。
+static llvm::Type *narrowFormValue(const ABIInfo &ABI, llvm::Type *T) {
+  unsigned Parts = ABI.nocturneNarrowFormParts(T);
+  if (!Parts)
+    return T;
+  auto *VT = cast<llvm::FixedVectorType>(T);
+  llvm::Type *Part = llvm::FixedVectorType::get(VT->getElementType(),
+                                                VT->getNumElements() / Parts);
+  return llvm::StructType::get(T->getContext(),
+                               SmallVector<llvm::Type *, 4>(Parts, Part));
+}
+
+static llvm::FunctionType *narrowFormType(const ABIInfo &ABI,
+                                          llvm::FunctionType *FT) {
+  SmallVector<llvm::Type *, 8> Params;
+  for (llvm::Type *T : FT->params())
+    Params.push_back(narrowFormValue(ABI, T));
+  return llvm::FunctionType::get(narrowFormValue(ABI, FT->getReturnType()),
+                                 Params, FT->isVarArg());
+}
+
+/// 値 V を、下限の形の型 To（narrowFormValue）にする。
+static llvm::Value *toNarrowForm(llvm::IRBuilderBase &B, llvm::Value *V,
+                                 llvm::Type *To) {
+  auto *Parts = dyn_cast<llvm::StructType>(To);
+  if (!Parts || V->getType() == To)
+    return V;
+  unsigned Count =
+      cast<llvm::FixedVectorType>(Parts->getElementType(0))->getNumElements();
+  llvm::Value *Result = llvm::PoisonValue::get(To);
+  for (unsigned I = 0, E = Parts->getNumElements(); I != E; ++I)
+    Result = B.CreateInsertValue(
+        Result,
+        B.CreateShuffleVector(V, llvm::createSequentialMask(I * Count, Count, 0)),
+        I);
+  return Result;
+}
+
+/// 下限の形の値 V を、広いベクターの形の型 To にする。
+static llvm::Value *fromNarrowForm(llvm::IRBuilderBase &B, llvm::Value *V,
+                                   llvm::Type *To) {
+  auto *Parts = dyn_cast<llvm::StructType>(V->getType());
+  if (!Parts || V->getType() == To)
+    return V;
+  SmallVector<llvm::Value *, 4> Pieces;
+  for (unsigned I = 0, E = Parts->getNumElements(); I != E; ++I)
+    Pieces.push_back(B.CreateExtractValue(V, I));
+  return llvm::concatenateVectors(B, Pieces);
+}
+
+/// 広いベクターの形のコードから、下限の形の関数を呼ぶ：形で違う値を部分の組に
+/// して渡し、結果の組をつなぐ。
+static void callInNarrowForm(const ABIInfo &ABI, llvm::CallBase *Call) {
+  llvm::FunctionType *Wide = Call->getFunctionType();
+  llvm::FunctionType *Narrow = narrowFormType(ABI, Wide);
+  llvm::IRBuilder<> B(Call);
+  SmallVector<llvm::Value *, 8> Args;
+  for (auto [I, Arg] : llvm::enumerate(Call->args()))
+    Args.push_back(I < Narrow->getNumParams()
+                       ? toNarrowForm(B, Arg, Narrow->getParamType(I))
+                       : Arg);
+  SmallVector<llvm::OperandBundleDef, 1> Bundles;
+  Call->getOperandBundlesAsDefs(Bundles);
+  bool ResultDiffers = Narrow->getReturnType() != Wide->getReturnType();
+
+  llvm::CallBase *New;
+  llvm::Instruction *ResultAt;
+  if (auto *Invoke = dyn_cast<llvm::InvokeInst>(Call)) {
+    llvm::BasicBlock *Normal = Invoke->getNormalDest();
+    if (ResultDiffers) {
+      // 結果をつなぐ所を、例外の無い戻り先の前に置く。
+      llvm::BasicBlock *Join = llvm::BasicBlock::Create(
+          Call->getContext(), "narrow.ret", Call->getFunction(), Normal);
+      Normal->replacePhiUsesWith(Invoke->getParent(), Join);
+      llvm::BranchInst::Create(Normal, Join);
+      Normal = Join;
+    }
+    New = B.CreateInvoke(Narrow, Call->getCalledOperand(), Normal,
+                         Invoke->getUnwindDest(), Args, Bundles);
+    ResultAt = &*Normal->getFirstInsertionPt();
+  } else {
+    auto *NewCall =
+        B.CreateCall(Narrow, Call->getCalledOperand(), Args, Bundles);
+    // 型が変わるので、musttail は保てない。
+    llvm::CallInst::TailCallKind Kind =
+        cast<llvm::CallInst>(Call)->getTailCallKind();
+    NewCall->setTailCallKind(Kind == llvm::CallInst::TCK_MustTail
+                                 ? llvm::CallInst::TCK_Tail
+                                 : Kind);
+    New = NewCall;
+    ResultAt = Call;
+  }
+  New->setCallingConv(Call->getCallingConv());
+  New->setAttributes(llvm::AttributeList::get(
+      Call->getContext(), Call->getAttributes().getFnAttrs(),
+      llvm::AttributeSet(), {}));
+  New->setDebugLoc(Call->getDebugLoc());
+
+  if (!Call->getType()->isVoidTy()) {
+    llvm::IRBuilder<> R(ResultAt);
+    Call->replaceAllUsesWith(fromNarrowForm(R, New, Wide->getReturnType()));
+  }
+  Call->eraseFromParent();
+}
+
+/// 下限の形の入口の、広いベクターの形の道の項：下限の形の値をつないで、広い形の
+/// 写し Wide へ移る（native-abi の §0：avx512f を持つ x86-64 の CPU では、ymm
+/// 二つを VINSERTF64X4 で zmm 一つにまとめる）。機能は写しと同じ。
+static llvm::Function *makeNarrowAdapter(const ABIInfo &ABI,
+                                         llvm::Function *Wide) {
+  llvm::FunctionType *WT = Wide->getFunctionType();
+  llvm::Function *Adapter = llvm::Function::Create(
+      narrowFormType(ABI, WT), llvm::GlobalValue::InternalLinkage,
+      Wide->getName() + ".nos_narrow", Wide->getParent());
+  llvm::LLVMContext &Ctx = Wide->getContext();
+  Adapter->addFnAttrs(
+      llvm::AttrBuilder(Ctx, Wide->getAttributes().getFnAttrs()));
+  for (StringRef Kind : {nos::ShapeAttr, nos::NameAttr, nos::AssumesAttr,
+                         nos::GateAttr, nos::PathsAttr})
+    Adapter->removeFnAttr(Kind);
+  Adapter->setCallingConv(Wide->getCallingConv());
+  Adapter->setDSOLocal(true);
+  Adapter->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
+
+  llvm::IRBuilder<> B(llvm::BasicBlock::Create(Ctx, "", Adapter));
+  SmallVector<llvm::Value *, 8> Args;
+  for (auto [Param, Type] : llvm::zip(Adapter->args(), WT->params()))
+    Args.push_back(fromNarrowForm(B, &Param, Type));
+  llvm::CallInst *Call = B.CreateCall(Wide, Args);
+  Call->setCallingConv(Wide->getCallingConv());
+  Call->setTailCall();
+  if (WT->getReturnType()->isVoidTy())
+    B.CreateRetVoid();
+  else
+    B.CreateRet(toNarrowForm(B, Call, Adapter->getReturnType()));
+  return Adapter;
+}
+
+/// 呼び出しの形の印の bytes が関数の形か（docs/nos.md の 3.5）。
+static bool isFunctionShape(StringRef Shape) {
+  return Shape.size() >= 2 * sizeof(uint64_t) &&
+         llvm::support::endian::read64le(Shape.data()) == NOS_SHAPE_FN;
+}
+
+/// 関数の形の旗の語（2 語目）。関数の形でなければ 0。
+static uint64_t shapeFlags(StringRef Shape) {
+  return isFunctionShape(Shape) ? llvm::support::endian::read64le(
+                                      Shape.data() + sizeof(uint64_t))
+                                : 0;
+}
+
+/// F の呼び出しの形の印の bytes。言語の前の段が付けた印か、IR の型から作る。
+static std::string shapeBytes(const llvm::Function &F) {
+  std::string Bytes;
+  if (std::optional<StringRef> Hex = nos::getAttribute(F, nos::ShapeAttr)) {
+    if (!llvm::tryGetFromHex(*Hex, Bytes))
+      Bytes.clear();
+    return Bytes;
+  }
+  return nos::encodeShape(F).value_or(std::string());
 }
 
 void CodeGenModule::emitNocturneModule() {
@@ -356,6 +532,7 @@ void CodeGenModule::emitNocturneModule() {
     return;
   llvm::Module &M = getModule();
   llvm::LLVMContext &Ctx = getLLVMContext();
+  const ABIInfo &ABI = getTargetCodeGenInfo().getABIInfo();
 
   // libcall と中核のライブラリーの関数のインポート（clang-cli の 2.2）。
   if (getCodeGenOpts().NocturneLibcallImports &&
@@ -363,15 +540,22 @@ void CodeGenModule::emitNocturneModule() {
     M.addModuleFlag(llvm::Module::Error, nos::LibcallImportsFlag,
                     llvm::MDString::get(Ctx, nos::CoreLibrary));
 
-  SmallVector<PathSet, 4> Sets;
-  for (llvm::Function &F : M)
-    if (!F.isDeclaration() && !nos::getPaths(F).empty())
-      Sets.push_back({&F, {}});
-  if (Sets.empty())
-    return;
+  // 広いベクターの形を使うコードを有効にする機能（Nocturne の名前と、その
+  // LLVM の機能）。形を一つしか持たないターゲットでは空。
+  StringRef WideFeature = ABI.nocturneWideFormFeature();
+  std::vector<std::string> WideNeeds;
+  if (!WideFeature.empty())
+    getTarget().addNocturneFeatures(WideFeature, '+', WideNeeds);
 
-  // 関数 F が avx512f を有効にして組むか。
-  auto UsesAVX512F = [&](StringRef FeatureString) {
+  auto FeaturesOf = [&](const llvm::Function &F) {
+    llvm::Attribute A = F.getFnAttribute("target-features");
+    return A.isValid() ? A.getValueAsString().str()
+                       : llvm::join(getTarget().getTargetOpts().Features, ",");
+  };
+  // 機能の並び（LLVM の名前）で組むコードが、広いベクターの形を使うか。
+  auto WideCode = [&](StringRef FeatureString) {
+    if (WideNeeds.empty())
+      return false;
     std::vector<std::string> Features;
     for (StringRef Feature : llvm::split(FeatureString, ','))
       if (!Feature.empty())
@@ -379,108 +563,197 @@ void CodeGenModule::emitNocturneModule() {
     llvm::StringMap<bool> Map;
     getTarget().initFeatureMap(Map, getDiags(), getTarget().getTargetOpts().CPU,
                                Features);
-    return Map.lookup("avx512f");
+    return llvm::all_of(WideNeeds, [&](StringRef Need) {
+      return Map.lookup(Need.drop_front());
+    });
   };
-  auto DeclLocation = [&](const llvm::Function &F) {
+  // 関数の呼び方の形。定義は組む機能から、宣言は形の印の旗から決まる。
+  auto WideFunction = [&](const llvm::Function &F) {
+    if (F.isDeclaration())
+      return (shapeFlags(shapeBytes(F)) & NOS_SHAPE_FN_WIDE) != 0;
+    return WideCode(FeaturesOf(F));
+  };
+  // Nocturne の機能の名前の並びを足した、F の機能の並び。
+  auto WithFeatures = [&](const llvm::Function &F, StringRef Names) {
+    std::vector<std::string> Added;
+    getTarget().addNocturneFeatures(Names, '+', Added);
+    std::string Features = FeaturesOf(F);
+    for (const std::string &Feature : Added)
+      Features += (Features.empty() ? "" : ",") + Feature;
+    return Features;
+  };
+  auto DeclOf = [&](const llvm::Function &F) {
     GlobalDecl GD;
     if (lookupRepresentativeDecl(F.getName(), GD) && GD.getDecl())
-      return GD.getDecl()->getLocation();
-    return SourceLocation();
+      return GD;
+    return GlobalDecl();
   };
+  auto DeclLocation = [&](const llvm::Function &F) {
+    GlobalDecl GD = DeclOf(F);
+    return GD.getDecl() ? GD.getDecl()->getLocation() : SourceLocation();
+  };
+  // Base の写しを、機能の並び Features で組む局所の関数にする。番地は道の語
+  // だけが持つので、前向きの CFI の識別子を持たない。
+  auto CloneWith = [&](llvm::Function *Base, const Twine &Name,
+                       StringRef Features, StringRef Tune) {
+    llvm::ValueToValueMapTy Map;
+    llvm::Function *Copy = llvm::CloneFunction(Base, Map);
+    Copy->setName(Name);
+    Copy->setLinkage(llvm::GlobalValue::InternalLinkage);
+    Copy->setDLLStorageClass(llvm::GlobalValue::DefaultStorageClass);
+    Copy->setVisibility(llvm::GlobalValue::DefaultVisibility);
+    Copy->setComdat(nullptr);
+    Copy->setMetadata(llvm::LLVMContext::MD_kcfi_type, nullptr);
+    for (StringRef Kind : {nos::GateAttr, nos::AssumesAttr, nos::PathsAttr})
+      Copy->removeFnAttr(Kind);
+    Copy->addFnAttr("target-features", Features);
+    if (!Tune.empty())
+      Copy->addFnAttr("tune-cpu", Tune);
+    return Copy;
+  };
+
+  SmallVector<PathSet, 4> Sets;
+  for (llvm::Function &F : M)
+    if (!F.isDeclaration() && !nos::getPaths(F).empty())
+      Sets.push_back({&F, {}});
 
   // 道ごとに、基の本体を、条件の機能を有効にして組む写しにする。
   llvm::DenseMap<const llvm::Function *, const PathSet *> SetOf;
+  llvm::DenseMap<const llvm::Function *, std::pair<const PathSet *, unsigned>>
+      PathOf;
   for (PathSet &Set : Sets) {
     llvm::Function *Base = Set.Base;
-    llvm::Attribute BaseAttr = Base->getFnAttribute("target-features");
-    std::string BaseFeatures =
-        BaseAttr.isValid() ? BaseAttr.getValueAsString().str()
-                           : llvm::join(getTarget().getTargetOpts().Features, ",");
-    bool BaseWide = UsesAVX512F(BaseFeatures);
+    bool FormDependent = !WideFunction(*Base) &&
+                         hasFormDependentValue(ABI, Base->getFunctionType());
     unsigned Index = 0;
     for (StringRef Condition :
          llvm::split(nos::getPaths(*Base), nos::PathSeparator)) {
       nos::Condition Parsed;
       if (nos::parseCondition(Condition, Parsed))
         continue; // Sema と driver が断ってある。
-      std::vector<std::string> Added;
-      getTarget().addNocturneFeatures(llvm::join(Parsed.Features, ","), '+',
-                                      Added);
-      std::string Features = BaseFeatures;
-      for (const std::string &Feature : Added)
-        Features += (Features.empty() ? "" : ",") + Feature;
+      std::string Features =
+          WithFeatures(*Base, llvm::join(Parsed.Features, ","));
+      llvm::Function *Path =
+          CloneWith(Base, Base->getName() + ".nos_path." + Twine(++Index),
+                    Features, Parsed.Tune);
+      bool Wide = FormDependent && WideCode(Features);
+      Set.Paths.push_back({Condition.str(), Path, Path, Wide});
+    }
 
-      if (!BaseWide && UsesAVX512F(Features) &&
-          hasFormDependentValue(Base->getFunctionType())) {
-        getDiags().Report(DeclLocation(*Base), diag::err_nocturne_wide_entry)
-            << Base->getName() << Condition;
-        continue;
+    // 広いベクターの形で組む道を持つ関数は、形ごとに入口を持つ（native-abi の
+    // §0「呼び方の形」）。広い形の入口は、基と同じ名前で、形の印に WIDE を持ち、
+    // 広い形の機能だけを足して組んだ写しを下限の道にし（条件がその機能だけの道
+    // があれば、その写しを使う）、ほかの広い道をその道にする。下限の形の入口の
+    // 広い道の項は、値を広い形に直して広い道へ移る包みにする。
+    if (llvm::any_of(Set.Paths, [](const PathEntry &P) { return P.Wide; })) {
+      std::string Shape = shapeBytes(*Base);
+      if (!isFunctionShape(Shape)) {
+        getDiags().Report(DeclLocation(*Base), diag::err_nocturne_wide_shape)
+            << Base->getName();
+      } else {
+        llvm::support::endian::write64le(Shape.data() + sizeof(uint64_t),
+                                         shapeFlags(Shape) | NOS_SHAPE_FN_WIDE);
+        auto Own = llvm::find_if(Set.Paths, [&](const PathEntry &P) {
+          return P.Condition == WideFeature;
+        });
+        llvm::Function *Entry =
+            Own != Set.Paths.end()
+                ? Own->Path
+                : CloneWith(Base, "", WithFeatures(*Base, WideFeature), "");
+        Entry->setName(Base->getName() + ".nos_wide");
+        Entry->setLinkage(Base->getLinkage());
+        Entry->setVisibility(Base->getVisibility());
+        Entry->setDLLStorageClass(Base->getDLLStorageClass());
+        Entry->setDSOLocal(Base->isDSOLocal());
+        if (std::optional<StringRef> Gate =
+                nos::getAttribute(*Base, nos::GateAttr))
+          Entry->addFnAttr(nos::GateAttr, *Gate);
+        Entry->addFnAttr(nos::NameAttr, Base->getName());
+        Entry->addFnAttr(nos::ShapeAttr,
+                         llvm::toHex(Shape, /*LowerCase=*/true));
+        Entry->addFnAttr(nos::AssumesAttr, WideFeature);
+        // 広い形の入口の番地は、その形で呼ぶコードが取る。
+        if (Base->getMetadata(llvm::LLVMContext::MD_kcfi_type))
+          if (GlobalDecl GD = DeclOf(*Base); GD.getDecl())
+            setKCFIType(Entry, CreateKCFITypeId(GD, /*WideCode=*/true));
+        Set.WideEntry = Entry;
+        for (PathEntry &P : Set.Paths) {
+          if (!P.Wide)
+            continue;
+          if (P.Path != Entry)
+            Set.WidePaths.push_back({P.Condition, P.Path});
+          P.Entry = makeNarrowAdapter(ABI, P.Path);
+        }
       }
-
-      llvm::ValueToValueMapTy Map;
-      llvm::Function *Path = llvm::CloneFunction(Base, Map);
-      Path->setName(Base->getName() + ".nos_path." + Twine(++Index));
-      Path->setLinkage(llvm::GlobalValue::InternalLinkage);
-      Path->setDLLStorageClass(llvm::GlobalValue::DefaultStorageClass);
-      Path->setVisibility(llvm::GlobalValue::DefaultVisibility);
-      Path->setComdat(nullptr);
-      for (StringRef Kind : {nos::GateAttr, nos::AssumesAttr})
-        Path->removeFnAttr(Kind);
-      Path->addFnAttr("target-features", Features);
-      if (!Parsed.Tune.empty())
-        Path->addFnAttr("tune-cpu", Parsed.Tune);
-      Set.Paths.push_back({Condition.str(), Path});
     }
     SetOf[Base] = &Set;
+    for (auto [I, P] : llvm::enumerate(Set.Paths))
+      PathOf[P.Path] = {&Set, unsigned(I)};
   }
 
-  // 同じ並びの道どうしは、語を通らずに、同じ番目の道を直に呼ぶ。広いベクター
-  // の形で組む道から、下限の形の関数を呼ぶことはできない。
-  for (const PathSet &Caller : Sets) {
-    for (unsigned I = 0; I != Caller.Paths.size(); ++I) {
-      llvm::Function *Path = Caller.Paths[I].second;
-      bool PathWide =
-          UsesAVX512F(Path->getFnAttribute("target-features").getValueAsString());
-      for (llvm::Instruction &Inst : llvm::instructions(*Path)) {
-        auto *Call = dyn_cast<llvm::CallBase>(&Inst);
-        llvm::Function *Callee =
-            Call ? Call->getCalledFunction() : nullptr;
-        if (!Callee)
-          continue;
+  // 呼び出しの先。同じ並びの道どうしは、語を通らずに、同じ番目の道を直に呼ぶ。
+  // 広いベクターの形のコードは、広い形の入口を持つ関数をその入口で、下限の形の
+  // 関数を下限の形で呼ぶ。下限の形のコードは、広い形の関数を呼べない（§0）。
+  SmallVector<llvm::CallBase *, 8> NarrowCalls;
+  for (llvm::Function &F : M) {
+    if (F.isDeclaration())
+      continue;
+    bool CallerWide = WideFunction(F);
+    auto Caller = PathOf.find(&F);
+    for (llvm::Instruction &Inst : llvm::instructions(F)) {
+      auto *Call = dyn_cast<llvm::CallBase>(&Inst);
+      llvm::Function *Callee = Call ? Call->getCalledFunction() : nullptr;
+      if (!Callee || Callee->isIntrinsic())
+        continue;
+      if (Caller != PathOf.end()) {
+        auto [CallerSet, I] = Caller->second;
         auto It = SetOf.find(Callee);
         if (It != SetOf.end() &&
-            nos::getPaths(*Callee) == nos::getPaths(*Caller.Base) &&
+            nos::getPaths(*Callee) == nos::getPaths(*CallerSet->Base) &&
             I < It->second->Paths.size()) {
-          Call->setCalledFunction(It->second->Paths[I].second);
+          Call->setCalledFunction(It->second->Paths[I].Path);
           continue;
         }
-        if (!hasFormDependentValue(Callee->getFunctionType()))
-          continue;
-        llvm::Attribute CalleeFeatures =
-            Callee->getFnAttribute("target-features");
-        bool CalleeWide =
-            CalleeFeatures.isValid()
-                ? UsesAVX512F(CalleeFeatures.getValueAsString())
-                : getTarget().hasFeature("avx512f");
-        if (CalleeWide != PathWide)
-          getDiags().Report(DeclLocation(*Caller.Base),
-                            diag::err_nocturne_wide_entry)
-              << Callee->getName() << Caller.Paths[I].first;
       }
+      if (WideNeeds.empty() ||
+          !hasFormDependentValue(ABI, Call->getFunctionType()) ||
+          CallerWide == WideFunction(*Callee))
+        continue;
+      if (!CallerWide) {
+        getDiags().Report(DeclLocation(F), diag::err_nocturne_wide_callee)
+            << Callee->getName();
+        continue;
+      }
+      if (auto It = SetOf.find(Callee);
+          It != SetOf.end() && It->second->WideEntry)
+        Call->setCalledFunction(It->second->WideEntry);
+      else
+        NarrowCalls.push_back(Call);
     }
   }
+  for (llvm::CallBase *Call : NarrowCalls)
+    callInNarrowForm(ABI, Call);
 
-  // 道の表（llvm/IR/NOSAttributes.h の PathsMetadata）。基と道は、番地を取ら
-  // れる関数として最適化から守る（読み込みの時に語から呼ばれる）。
+  // 道の表（llvm/IR/NOSAttributes.h の PathsMetadata）。入口と道は、番地を
+  // 取られる関数として最適化から守る（読み込みの時に語から呼ばれる）。
+  if (Sets.empty())
+    return;
   llvm::NamedMDNode *Table = M.getOrInsertNamedMetadata(nos::PathsMetadata);
+  auto AddPath = [&](llvm::Function *Base, llvm::Function *Path,
+                     StringRef Condition) {
+    addCompilerUsedGlobal(Path);
+    Table->addOperand(llvm::MDNode::get(
+        Ctx, {llvm::ValueAsMetadata::get(Base), llvm::ValueAsMetadata::get(Path),
+              llvm::MDString::get(Ctx, Condition)}));
+  };
   for (const PathSet &Set : Sets) {
     addCompilerUsedGlobal(Set.Base);
-    for (const auto &[Condition, Path] : Set.Paths) {
-      addCompilerUsedGlobal(Path);
-      Table->addOperand(llvm::MDNode::get(
-          Ctx, {llvm::ValueAsMetadata::get(Set.Base),
-                llvm::ValueAsMetadata::get(Path),
-                llvm::MDString::get(Ctx, Condition)}));
-    }
+    for (const PathEntry &P : Set.Paths)
+      AddPath(Set.Base, P.Entry, P.Condition);
+    if (!Set.WideEntry)
+      continue;
+    addCompilerUsedGlobal(Set.WideEntry);
+    for (const auto &[Condition, Path] : Set.WidePaths)
+      AddPath(Set.WideEntry, Path, Condition);
   }
 }

@@ -41,6 +41,10 @@ inline constexpr StringLiteral OptionalAttr = "nocturne-optional";
 /// 言語の前の段が型から作る。持たない関数の宣言は、コンパイラーが自分で作った
 /// 物で、形は IR の型から作る（encodeShape）。
 inline constexpr StringLiteral ShapeAttr = "nocturne-shape";
+/// 名前の表に書く名前（docs/nos.md の 5.2）。持たない物は IR の名前を書く。
+/// 名前が同じで形の違う関数（呼び方の形ごとの入口：native-abi の §0）は、IR では
+/// 別の名前を持ち、この属性で同じ名前を書く。
+inline constexpr StringLiteral NameAttr = "nocturne-name";
 /// 前提の機能（ASSUMED）。値は「,」で区切った機能の名前。
 inline constexpr StringLiteral AssumesAttr = "nocturne-assumes";
 /// 表の塊。値は表の名前。

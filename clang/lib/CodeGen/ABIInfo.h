@@ -75,13 +75,21 @@ public:
 
   virtual void computeInfo(CodeGen::CGFunctionInfo &FI) const = 0;
 
-  /// 関数の型 FnType の関数を、関数 Context（null は翻訳の単位）の機能で組んだ
-  /// 時に、呼び方が広いベクターの形になるか（Nocturne の
-  /// docs/nocturne-native-abi.md の §0「呼び方の形」）。形を一つしか持たない
-  /// ターゲットは false。
-  virtual bool usesNocturneWideVectorForm(const FunctionProtoType *FnType,
-                                          const FunctionDecl *Context) const {
+  /// 呼び方の形（Nocturne の docs/nocturne-native-abi.md の §0）。形を二つ持つ
+  /// ターゲットは、広いベクターの形を使うコードを有効にする機能の名前（Nocturne
+  /// の名前）を返す。形を一つしか持たないターゲットは空。
+  virtual StringRef nocturneWideFormFeature() const { return StringRef(); }
+
+  /// 関数の型 FnType が、二つの形で渡し方の違う値を持つか。
+  virtual bool hasNocturneFormDependentValue(
+      const FunctionProtoType *FnType) const {
     return false;
+  }
+
+  /// 下限の形のコードの IR の値の型 Ty が、形で渡し方の違う値なら、下限の形で
+  /// 渡す時の等しい部分の数（低い番地の部分が先）。ほかは 0。
+  virtual unsigned nocturneNarrowFormParts(const llvm::Type *Ty) const {
+    return 0;
   }
 
   /// EmitVAArg - Emit the target dependent code to load a value of

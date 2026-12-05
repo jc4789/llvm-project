@@ -46,6 +46,7 @@
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
+#include "llvm/IR/NOSAttributes.h"
 #include "llvm/IR/Type.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/Transforms/Utils/KCFIHash.h"
@@ -428,10 +429,6 @@ class NocturneCXXABI final : public CGCXXABI {
   /// Cache of vtable globals keyed by class declaration.
   llvm::DenseMap<const CXXRecordDecl *, llvm::GlobalVariable *> VTables;
 
-  /// List of thread_local wrapper functions to emit at the end of the TU.
-  llvm::SmallVector<std::pair<const VarDecl *, llvm::Function *>, 8>
-      ThreadWrappers;
-
   struct RTTINameInfo {
     llvm::GlobalVariable *GV;
     uint64_t NameBytes;
@@ -470,8 +467,6 @@ class NocturneCXXABI final : public CGCXXABI {
   RTTINameInfo emitRTTINameGlobal(QualType Ty, bool IsInternal);
   llvm::GlobalVariable *emitRTTIBaseArray(const CXXRecordDecl *RD,
                                           bool IsInternal);
-
-  llvm::Function *getOrCreateThreadLocalWrapper(const VarDecl *VD);
 
 public:
   explicit NocturneCXXABI(CodeGenModule &CGM) : CGCXXABI(CGM) {}
@@ -726,8 +721,10 @@ public:
       CodeGenModule &CGM, ArrayRef<const VarDecl *> CXXThreadLocals,
       ArrayRef<llvm::Function *> CXXThreadLocalInits,
       ArrayRef<const VarDecl *> CXXThreadLocalInitVars) override;
+  /// thread_local に触る所は、スレッドの区画から直に読み書きする
+  /// （docs/nocturne-cxx-abi.md の 7.3）。取り出しの関数は無い。
   bool usesThreadWrapperFunction(const VarDecl *VD) const override {
-    return !isEmittedWithConstantInitializer(VD) || mayNeedDestruction(VD);
+    return false;
   }
   LValue EmitThreadLocalVarDeclLValue(CodeGenFunction &CGF, const VarDecl *VD,
                                       QualType LValType) override;
@@ -2268,203 +2265,78 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
   CGF.EmitBlock(EndBB);
 }
 
+/// 関数 Fn の番地を一つ持つ定数を、表 Table（docs/nos.md の 3.7）の塊にする。
+static llvm::GlobalVariable *addTableEntry(CodeGenModule &CGM,
+                                           llvm::Function *Fn,
+                                           StringRef Table) {
+  auto *Entry = new llvm::GlobalVariable(
+      CGM.getModule(), CGM.GlobalsInt8PtrTy, /*isConstant=*/true,
+      llvm::GlobalValue::InternalLinkage, Fn, Fn->getName() + ".entry");
+  Entry->setAlignment(llvm::Align(8));
+  llvm::nos::setAttribute(*Entry, llvm::nos::TableAttr, Table);
+  CGM.addCompilerUsedGlobal(Entry);
+  return Entry;
+}
+
 void NocturneCXXABI::registerGlobalDtor(CodeGenFunction &CGF, const VarDecl &D,
                                         llvm::FunctionCallee Dtor,
                                         llvm::Constant *Addr) {
-  // docs/nocturne-cxx-abi.md §7, docs/nos.md §3.7:
-  //   int n_atexit(void (*fn)(void *), void *arg);
-  //   int n_thread_atexit(void (*fn)(void *), void *arg);
-  llvm::Constant *DtorFn = getSingleArgCompleteDtor(Dtor);
-
-  llvm::Type *ArgTys[] = {CGM.Int8PtrTy, CGM.Int8PtrTy};
-  llvm::FunctionType *FTy =
-      llvm::FunctionType::get(CGM.IntTy, ArgTys, /*isVarArg=*/false);
-
-  StringRef FnName = D.getTLSKind() ? "n_thread_atexit" : "n_atexit";
-  llvm::FunctionCallee AtExitFn = CGM.CreateRuntimeFunction(
-      FTy, FnName,
-      llvm::AttributeList::get(CGM.getLLVMContext(),
-                               llvm::AttributeList::FunctionIndex,
-                               llvm::Attribute::NoUnwind));
-
-  llvm::Value *Args[] = {DtorFn, Addr};
-  CGF.EmitNounwindRuntimeCall(AtExitFn, Args);
-}
-
-//===----------------------------------------------------------------------===//
-// Thread-Local Initialization & Wrapper Functions (docs/nocturne-cxx-abi.md §5)
-//===----------------------------------------------------------------------===//
-
-llvm::Function *
-NocturneCXXABI::getOrCreateThreadLocalWrapper(const VarDecl *VD) {
-  SmallString<256> WrapperName;
+  // 変数ごとの破棄の関数 N!fini:<path> を DESTRUCTORS か THREAD_DESTRUCTORS の
+  // 項にし、構築を終えた所で n_destructor_record に項の番地を渡す
+  // （docs/nocturne-cxx-abi.md の 7.3、docs/nos.md の 3.7）。
+  SmallString<256> Name;
   {
-    llvm::raw_svector_ostream Out(WrapperName);
-    getNocturneMangleContext().mangleThreadLocalWrapper(VD, Out);
+    llvm::raw_svector_ostream Out(Name);
+    getMangleContext().mangleDynamicAtExitDestructor(&D, Out);
   }
-
-  if (llvm::Value *V = CGM.getModule().getNamedValue(WrapperName))
-    return cast<llvm::Function>(V);
-
-  QualType RetQT = VD->getType();
-  if (RetQT->isReferenceType())
-    RetQT = RetQT.getNonReferenceType();
-
-  const CGFunctionInfo &FI = CGM.getTypes().arrangeBuiltinFunctionDeclaration(
-      getContext().getPointerType(RetQT), FunctionArgList());
-  llvm::FunctionType *FnTy = CGM.getTypes().GetFunctionType(FI);
-
-  llvm::GlobalValue::LinkageTypes Linkage;
-  if (!VD->hasDefinition()) {
-    Linkage = llvm::GlobalValue::ExternalLinkage;
-  } else {
-    llvm::GlobalValue::LinkageTypes VarLinkage =
-        CGM.getLLVMLinkageVarDefinition(VD);
-    if (llvm::GlobalValue::isLocalLinkage(VarLinkage))
-      Linkage = VarLinkage;
-    else if (llvm::GlobalValue::isDiscardableIfUnused(VarLinkage))
-      Linkage = llvm::GlobalValue::LinkOnceODRLinkage;
-    else
-      Linkage = llvm::GlobalValue::WeakODRLinkage;
+  const CGFunctionInfo &FI = CGM.getTypes().arrangeNullaryFunction();
+  llvm::Function *Fini = CGM.CreateGlobalInitOrCleanUpFunction(
+      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false), Name.str(), FI,
+      D.getLocation());
+  {
+    CodeGenFunction FiniCGF(CGM);
+    FiniCGF.StartFunction(GlobalDecl(&D, DynamicInitKind::AtExit),
+                          getContext().VoidTy, Fini, FI, FunctionArgList(),
+                          D.getLocation(), D.getLocation());
+    auto AL = ApplyDebugLocation::CreateArtificial(FiniCGF);
+    // 解体子は this と、持つなら壊し方の引数を受ける（1.2）。
+    SmallVector<llvm::Value *, 2> Args = {Addr};
+    if (Dtor.getFunctionType()->getNumParams() > 1)
+      Args.push_back(llvm::ConstantInt::get(CGM.Int64Ty, N_CXX_DTOR_COMPLETE));
+    llvm::CallInst *Call = FiniCGF.Builder.CreateCall(Dtor, Args);
+    if (auto *Target = dyn_cast<llvm::Function>(
+            Dtor.getCallee()->stripPointerCastsAndAliases()))
+      Call->setCallingConv(Target->getCallingConv());
+    FiniCGF.FinishFunction();
   }
+  llvm::GlobalVariable *Entry = addTableEntry(
+      CGM, Fini, D.getTLSKind() ? "thread_destructors" : "destructors");
 
-  llvm::Function *Wrapper = llvm::Function::Create(
-      FnTy, Linkage, WrapperName.str(), &CGM.getModule());
-  if (CGM.supportsCOMDAT() && Wrapper->isWeakForLinker())
-    Wrapper->setComdat(CGM.getModule().getOrInsertComdat(Wrapper->getName()));
-
-  CGM.SetLLVMFunctionAttributes(GlobalDecl(), FI, Wrapper, /*IsThunk=*/false);
-  ThreadWrappers.push_back({VD, Wrapper});
-  return Wrapper;
+  ASTContext &Ctx = CGM.getContext();
+  llvm::FunctionCallee Record = CGM.CreateNocturneRuntimeFunction(
+      Ctx.VoidTy, {Ctx.getPointerType(uint64Type(CGM).withConst())},
+      "n_destructor_record", llvm::nos::CoreLibrary, noUnwind(CGM));
+  CGF.EmitNounwindRuntimeCall(Record, Entry);
 }
 
 void NocturneCXXABI::EmitThreadLocalInitFuncs(
     CodeGenModule &CGM, ArrayRef<const VarDecl *> CXXThreadLocals,
     ArrayRef<llvm::Function *> CXXThreadLocalInits,
     ArrayRef<const VarDecl *> CXXThreadLocalInitVars) {
-  llvm::Function *InitFunc = nullptr;
-
-  llvm::SmallVector<llvm::Function *, 8> OrderedInits;
-  llvm::SmallDenseMap<const VarDecl *, llvm::Function *> UnorderedInits;
-  for (unsigned I = 0; I != CXXThreadLocalInits.size(); ++I) {
-    if (isTemplateInstantiation(
-            CXXThreadLocalInitVars[I]->getTemplateSpecializationKind()))
-      UnorderedInits[CXXThreadLocalInitVars[I]->getCanonicalDecl()] =
-          CXXThreadLocalInits[I];
-    else
-      OrderedInits.push_back(CXXThreadLocalInits[I]);
-  }
-
-  if (!OrderedInits.empty()) {
-    llvm::FunctionType *FTy =
-        llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-    const CGFunctionInfo &FI = CGM.getTypes().arrangeNullaryFunction();
-    InitFunc = CGM.CreateGlobalInitOrCleanUpFunction(
-        FTy, "__nocturne_tls_init", FI, SourceLocation(), /*TLS=*/true);
-
-    llvm::GlobalVariable *Guard = new llvm::GlobalVariable(
-        CGM.getModule(), CGM.Int64Ty, /*isConstant=*/false,
-        llvm::GlobalVariable::InternalLinkage,
-        llvm::ConstantInt::get(CGM.Int64Ty, 0), "__nocturne_tls_guard");
-    Guard->setThreadLocal(true);
-    Guard->setThreadLocalMode(CGM.GetDefaultLLVMTLSModel());
-    CharUnits GuardAlign = CharUnits::fromQuantity(8);
-    Guard->setAlignment(GuardAlign.getAsAlign());
-
-    CodeGenFunction(CGM).GenerateCXXGlobalInitFunc(
-        InitFunc, OrderedInits,
-        ConstantAddress(Guard, CGM.Int64Ty, GuardAlign));
-  }
-
-  // Proactively emit thread wrappers for all non-discardable thread_local
-  // definitions in this TU so external declarations in other TUs can call
-  // N!tls_get:<path> directly.
-  for (const VarDecl *VD : CXXThreadLocals) {
-    if (VD->hasDefinition() &&
-        !isDiscardableGVALinkage(getContext().GetGVALinkageForVariable(VD))) {
-      getOrCreateThreadLocalWrapper(VD);
-    }
-  }
-
-  llvm::LLVMContext &Ctx = CGM.getLLVMContext();
-  llvm::FunctionType *InitFnTy =
-      llvm::FunctionType::get(CGM.VoidTy, /*isVarArg=*/false);
-
-  for (auto [VD, Wrapper] : ThreadWrappers) {
-    if (!VD->hasDefinition()) {
-      Wrapper->setLinkage(llvm::GlobalValue::ExternalLinkage);
-      continue;
-    }
-
-    if (!Wrapper->empty())
-      continue;
-
-    auto *Var = cast<llvm::GlobalVariable>(CGM.GetAddrOfGlobalVar(VD));
-    CGM.SetLLVMFunctionAttributesForDefinition(nullptr, Wrapper);
-    Wrapper->setDSOLocal(true);
-
-    llvm::Function *InitToCall = nullptr;
-    if (usesThreadWrapperFunction(VD)) {
-      InitToCall =
-          isTemplateInstantiation(VD->getTemplateSpecializationKind())
-              ? UnorderedInits.lookup(VD->getCanonicalDecl())
-              : InitFunc;
-
-      // Also expose N!tls_init:<path> when a dynamic initializer exists.
-      if (InitToCall) {
-        SmallString<256> InitFnName;
-        {
-          llvm::raw_svector_ostream Out(InitFnName);
-          getNocturneMangleContext().mangleThreadLocalInit(VD, Out);
-        }
-        if (!CGM.getModule().getNamedValue(InitFnName)) {
-          auto InitLinkage =
-              llvm::GlobalValue::isLocalLinkage(Var->getLinkage())
-                  ? llvm::GlobalValue::InternalLinkage
-                  : llvm::GlobalValue::LinkOnceODRLinkage;
-          llvm::Function *InitStub = llvm::Function::Create(
-              InitFnTy, InitLinkage, InitFnName.str(), &CGM.getModule());
-          if (CGM.supportsCOMDAT() && InitStub->isWeakForLinker())
-            InitStub->setComdat(
-                CGM.getModule().getOrInsertComdat(InitStub->getName()));
-          InitStub->setDSOLocal(true);
-          llvm::BasicBlock *StubBB = llvm::BasicBlock::Create(Ctx, "", InitStub);
-          CGBuilderTy StubBuilder(CGM, StubBB);
-          StubBuilder.CreateCall(InitFnTy, InitToCall);
-          StubBuilder.CreateRetVoid();
-        }
-      }
-    }
-
-    llvm::BasicBlock *Entry = llvm::BasicBlock::Create(Ctx, "", Wrapper);
-    CGBuilderTy Builder(CGM, Entry);
-    if (InitToCall)
-      Builder.CreateCall(InitFnTy, InitToCall);
-
-    llvm::Value *Val = Builder.CreateThreadLocalAddress(Var);
-    if (VD->getType()->isReferenceType()) {
-      CharUnits Align = CGM.getContext().getDeclAlign(VD);
-      Val = Builder.CreateAlignedLoad(Var->getValueType(), Val, Align);
-    }
-    Val = Builder.CreateAddrSpaceCast(Val, Wrapper->getReturnType());
-    Builder.CreateRet(Val);
-  }
+  // 動的な初期化の要る thread_local は、変数ごとの初期化の関数 N!init:<path>
+  // を THREAD_CONSTRUCTORS の項にし、スレッドを作る時に並びの順に走らせる
+  // （docs/nocturne-cxx-abi.md の 7.3）。順の決まらない初期化（テンプレートの
+  // 実体）と、複数の翻訳単位が定義する変数の初期化は、関数の中のゲートで一度
+  // だけ走る（CodeGenFunction::GenerateCXXGlobalVarDeclInitFunc）。
+  for (llvm::Function *Init : CXXThreadLocalInits)
+    addTableEntry(CGM, Init, "thread_constructors");
 }
 
 LValue NocturneCXXABI::EmitThreadLocalVarDeclLValue(CodeGenFunction &CGF,
                                                     const VarDecl *VD,
                                                     QualType LValType) {
-  (void)CGF.CGM.GetAddrOfGlobalVar(VD);
-  llvm::Function *Wrapper = getOrCreateThreadLocalWrapper(VD);
-  llvm::CallInst *CallVal =
-      CGF.Builder.CreateCall(Wrapper, {}, CGF.getBundlesForFunclet(Wrapper));
-  CallVal->setCallingConv(Wrapper->getCallingConv());
-
-  if (VD->getType()->isReferenceType())
-    return CGF.MakeNaturalAlignAddrLValue(CallVal, LValType);
-  return CGF.MakeAddrLValue(CallVal, LValType,
-                            CGF.getContext().getDeclAlign(VD),
-                            AlignmentSource::Decl);
+  llvm_unreachable("thread_local は区画から直に読み書きする "
+                   "（usesThreadWrapperFunction）");
 }
 
 //===----------------------------------------------------------------------===//

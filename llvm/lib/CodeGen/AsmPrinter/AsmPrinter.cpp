@@ -14,6 +14,7 @@
 #include "CodeViewDebug.h"
 #include "DwarfDebug.h"
 #include "DwarfException.h"
+#include "NOSDebug.h"
 #include "NOSException.h"
 #include "NOSMetadata.h"
 #include "PseudoProbePrinter.h"
@@ -711,8 +712,10 @@ bool AsmPrinter::doInitialization(Module &M) {
   if (M.getControlFlowGuardMode() != ControlFlowGuardMode::Disabled)
     Handlers.push_back(std::make_unique<WinCFGuard>(this));
 
-  if (TM.getTargetTriple().isOSBinFormatNOS())
+  if (TM.getTargetTriple().isOSBinFormatNOS()) {
     Handlers.push_back(std::make_unique<NOSMetadata>(*this));
+    Handlers.push_back(std::make_unique<NOSDebug>(*this));
+  }
 
   for (auto &Handler : Handlers)
     Handler->beginModule(&M);

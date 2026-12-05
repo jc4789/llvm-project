@@ -499,9 +499,6 @@ def TargetWindows : TargetSpec {
 def TargetHasDLLImportExport : TargetSpec {
   let CustomCode = [{ Target.getTriple().hasDLLImportExport() }];
 }
-def TargetItaniumCXXABI : TargetSpec {
-  let CustomCode = [{ Target.getCXXABI().isItaniumFamily() }];
-}
 
 def TargetMicrosoftCXXABI : TargetArch<["x86", "x86_64", "arm", "thumb", "aarch64"]> {
   let CustomCode = [{ Target.getCXXABI().isMicrosoft() }];
@@ -516,6 +513,11 @@ def TargetMicrosoftRecordLayout : TargetArch<["x86", "x86_64", "arm", "thumb",
                                               "nvptx64", "spirv", "spirv32",
                                               "spirv64"]> {
   let CustomCode = [{ Target.hasMicrosoftRecordLayout() }];
+}
+
+// クラスの配置が Microsoft の配置でない対象（標準の [[no_unique_address]] の配置を持つ）。
+def TargetStandardRecordLayout : TargetSpec {
+  let CustomCode = [{ !Target.hasMicrosoftRecordLayout() }];
 }
 
 def TargetMustTailAvailable:  TargetSpec {
@@ -2338,7 +2340,7 @@ def NoUniqueAddress : InheritableAttr {
   let Subjects = SubjectList<[NonBitField], ErrorDiag>;
   let Spellings = [CXX11<"", "no_unique_address", 201803>, CXX11<"msvc", "no_unique_address", 201803>];
   let TargetSpecificSpellings = [
-    TargetSpecificSpelling<TargetItaniumCXXABI, [CXX11<"", "no_unique_address", 201803>]>,
+    TargetSpecificSpelling<TargetStandardRecordLayout, [CXX11<"", "no_unique_address", 201803>]>,
     TargetSpecificSpelling<TargetMicrosoftRecordLayout, [CXX11<"msvc", "no_unique_address", 201803>]>,
   ];
   let Documentation = [NoUniqueAddressDocs];

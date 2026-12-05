@@ -32,6 +32,7 @@ MCAsmInfoNOS::MCAsmInfoNOS(const MCTargetOptions &Options)
   HasIdentDirective = false;
   HasPreferredAlignment = true;
   HasDotTypeDotSizeDirective = false;
+  HasSingleParameterDotFile = false;
   InternalSymbolPrefix = ".L";
   WeakDirective = "\t.nos_repeatable\t";
   // .NOS has only two scopes (LOCAL and IMAGE) plus explicit export/import

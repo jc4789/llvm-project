@@ -21,9 +21,16 @@
 //   .nos_repeatable 名前
 //   .nos_shape 名前, "形の印の 16 進"
 //   .nos_branch_targets
+//   .nos_function 名前
+//   .nos_thread 名前
+//   .nos_name 名前, "名前の表に書く名前"
+//   .nos_debug_function 関数の名前, 終わりの名前, "デマングルした名前"
+//   .nos_debug_inline 番号, "関数の名前", "ファイル", 行, 列[, 外側の番号]
+//   .nos_debug_line 関数の名前, 位置の名前, "ファイル", 行, 列[, 展開の番号]
 //
 //===----------------------------------------------------------------------===//
 
+#include "common/nos.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCParser/MCAsmParser.h"
@@ -60,6 +67,25 @@ class NOSAsmParser : public MCAsmParserExtension {
     return getParser().parseEscapedString(Text);
   }
 
+  bool parseCommaNumber(uint64_t &Value) {
+    int64_t Number;
+    SMLoc Loc = getLexer().getLoc();
+    if (parseComma() || getParser().parseAbsoluteExpression(Number))
+      return true;
+    if (Number < 0)
+      return Error(Loc, "0 以上の数が要る");
+    Value = Number;
+    return false;
+  }
+
+  /// `, 数` が続けばその数、続かなければ NOS_NO_INDEX。
+  bool parseOptionalIndex(uint64_t &Value) {
+    Value = NOS_NO_INDEX;
+    if (getLexer().isNot(AsmToken::Comma))
+      return false;
+    return parseCommaNumber(Value);
+  }
+
   /// `, 語` が続けば、その語が Word であることを確かめて真を返す。
   bool parseOptionalWord(StringRef Word, bool &Present) {
     Present = false;
@@ -87,6 +113,13 @@ public:
     addDirectiveHandler<&NOSAsmParser::parseShape>(".nos_shape");
     addDirectiveHandler<&NOSAsmParser::parseBranchTargets>(
         ".nos_branch_targets");
+    addDirectiveHandler<&NOSAsmParser::parseFunction>(".nos_function");
+    addDirectiveHandler<&NOSAsmParser::parseThread>(".nos_thread");
+    addDirectiveHandler<&NOSAsmParser::parseWrittenName>(".nos_name");
+    addDirectiveHandler<&NOSAsmParser::parseDebugFunction>(
+        ".nos_debug_function");
+    addDirectiveHandler<&NOSAsmParser::parseDebugInline>(".nos_debug_inline");
+    addDirectiveHandler<&NOSAsmParser::parseDebugLine>(".nos_debug_line");
   }
 
   bool parseChunk(StringRef, SMLoc) {
@@ -238,6 +271,73 @@ public:
     if (parseEOL())
       return true;
     getStreamer().emitNOSBranchTargets();
+    return false;
+  }
+
+  bool parseFunction(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    if (parseName(Symbol) || parseEOL())
+      return true;
+    getStreamer().emitSymbolAttribute(Symbol, MCSA_ELF_TypeFunction);
+    return false;
+  }
+
+  bool parseThread(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    if (parseName(Symbol) || parseEOL())
+      return true;
+    getStreamer().emitSymbolAttribute(Symbol, MCSA_ELF_TypeTLS);
+    return false;
+  }
+
+  bool parseWrittenName(StringRef, SMLoc) {
+    MCSymbol *Symbol;
+    std::string Name;
+    if (parseName(Symbol) || parseCommaString(Name) || parseEOL())
+      return true;
+    if (Name.empty())
+      return TokError("名前が空");
+    getStreamer().emitNOSName(Symbol, Name);
+    return false;
+  }
+
+  bool parseDebugFunction(StringRef, SMLoc) {
+    MCSymbol *Function, *End;
+    std::string Name;
+    if (parseName(Function) || parseComma() || parseName(End) ||
+        parseCommaString(Name) || parseEOL())
+      return true;
+    getStreamer().emitNOSDebugFunction(Function, End, Name);
+    return false;
+  }
+
+  bool parseDebugInline(StringRef, SMLoc) {
+    int64_t Index;
+    std::string Name, File;
+    uint64_t Line, Column, Parent;
+    SMLoc Loc = getLexer().getLoc();
+    if (getParser().parseAbsoluteExpression(Index))
+      return true;
+    if (Index < 0)
+      return Error(Loc, "展開の番号は 0 以上");
+    if (parseCommaString(Name) || parseCommaString(File) ||
+        parseCommaNumber(Line) || parseCommaNumber(Column) ||
+        parseOptionalIndex(Parent) || parseEOL())
+      return true;
+    getStreamer().emitNOSDebugInline(Index, Name, File, Line, Column, Parent);
+    return false;
+  }
+
+  bool parseDebugLine(StringRef, SMLoc) {
+    MCSymbol *Function, *Label;
+    std::string File;
+    uint64_t Line, Column, Inlined;
+    if (parseName(Function) || parseComma() || parseName(Label) ||
+        parseCommaString(File) || parseCommaNumber(Line) ||
+        parseCommaNumber(Column) || parseOptionalIndex(Inlined) || parseEOL())
+      return true;
+    getStreamer().emitNOSDebugLine(Function, Label, File, Line, Column,
+                                   Inlined);
     return false;
   }
 };

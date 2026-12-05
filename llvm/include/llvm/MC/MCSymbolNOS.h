@@ -35,6 +35,7 @@ class MCSymbolNOS : public MCSymbol {
   mutable StringRef Shape;    // 呼び出しの形の印の語（3.5）
   mutable StringRef Assumes;  // 前提の機能の並び（5.3）
   mutable uint64_t Table = 0; // 定義の塊を足すイメージの表（5.3）
+  mutable StringRef WrittenName; // 名前の表に書く名前。空なら MC の名前
 
 public:
   MCSymbolNOS(const MCSymbolTableEntry *Name, bool IsTemporary)
@@ -73,6 +74,12 @@ public:
 
   void setTable(uint64_t T) const { Table = T; }
   uint64_t getTable() const { return Table; }
+
+  void setWrittenName(StringRef N) const { WrittenName = N; }
+  /// 名前の表に書く名前。
+  StringRef getWrittenName() const {
+    return WrittenName.empty() ? getName() : WrittenName;
+  }
 
   /// 定義の塊を、翻訳単位が残る時に残す（@llvm.used、.no_dead_strip）。
   void setKeep() const { Keep = true; }

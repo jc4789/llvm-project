@@ -330,6 +330,15 @@ public:
   void emitNOSRepeatable(MCSymbol *Symbol) override;
   void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) override;
   void emitNOSBranchTargets() override;
+  void emitNOSName(MCSymbol *Symbol, StringRef Name) override;
+  void emitNOSDebugFunction(MCSymbol *Function, MCSymbol *End,
+                            StringRef Name) override;
+  void emitNOSDebugInline(uint64_t Index, StringRef Name, StringRef File,
+                          uint64_t Line, uint64_t Column,
+                          uint64_t Parent) override;
+  void emitNOSDebugLine(MCSymbol *Function, MCSymbol *Label, StringRef File,
+                        uint64_t Line, uint64_t Column,
+                        uint64_t Inlined) override;
   /// .nos_<Directive> <Symbol>[, "<Text>"]
   void emitNOSMark(StringRef Directive, const MCSymbol *Symbol,
                    std::optional<StringRef> Text = std::nullopt);
@@ -868,6 +877,14 @@ void MCAsmStreamer::emitWeakReference(MCSymbol *Alias, const MCSymbol *Symbol) {
 
 bool MCAsmStreamer::emitSymbolAttribute(MCSymbol *Symbol,
                                         MCSymbolAttr Attribute) {
+  // .NOBJ の名前の旗 FUNCTION と THREAD（docs/nos.md の 5.2）。
+  if (getContext().getObjectFileType() == MCContext::IsNOS &&
+      (Attribute == MCSA_ELF_TypeFunction || Attribute == MCSA_ELF_TypeTLS)) {
+    emitNOSMark(Attribute == MCSA_ELF_TypeFunction ? "function" : "thread",
+                Symbol);
+    EmitEOL();
+    return true;
+  }
   switch (Attribute) {
   case MCSA_Invalid: llvm_unreachable("Invalid symbol attribute");
   case MCSA_ELF_TypeFunction:    /// .type _foo, STT_FUNC  # aka @function
@@ -1093,6 +1110,48 @@ void MCAsmStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {
 
 void MCAsmStreamer::emitNOSBranchTargets() {
   OS << "\t.nos_branch_targets";
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSName(MCSymbol *Symbol, StringRef Name) {
+  emitNOSMark("name", Symbol, Name);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSDebugFunction(MCSymbol *Function, MCSymbol *End,
+                                         StringRef Name) {
+  emitNOSMark("debug_function", Function);
+  OS << ", ";
+  End->print(OS, MAI);
+  OS << ", ";
+  PrintQuotedString(Name, OS);
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSDebugInline(uint64_t Index, StringRef Name,
+                                       StringRef File, uint64_t Line,
+                                       uint64_t Column, uint64_t Parent) {
+  OS << "\t.nos_debug_inline\t" << Index << ", ";
+  PrintQuotedString(Name, OS);
+  OS << ", ";
+  PrintQuotedString(File, OS);
+  OS << ", " << Line << ", " << Column;
+  if (Parent != NOS_NO_INDEX)
+    OS << ", " << Parent;
+  EmitEOL();
+}
+
+void MCAsmStreamer::emitNOSDebugLine(MCSymbol *Function, MCSymbol *Label,
+                                     StringRef File, uint64_t Line,
+                                     uint64_t Column, uint64_t Inlined) {
+  emitNOSMark("debug_line", Function);
+  OS << ", ";
+  Label->print(OS, MAI);
+  OS << ", ";
+  PrintQuotedString(File, OS);
+  OS << ", " << Line << ", " << Column;
+  if (Inlined != NOS_NO_INDEX)
+    OS << ", " << Inlined;
   EmitEOL();
 }
 

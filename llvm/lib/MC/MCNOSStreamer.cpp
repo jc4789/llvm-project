@@ -183,3 +183,31 @@ void MCNOSStreamer::emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) {
 }
 
 void MCNOSStreamer::emitNOSBranchTargets() { getWriter().setBranchTargets(); }
+
+void MCNOSStreamer::emitNOSName(MCSymbol *Symbol, StringRef Name) {
+  if (Name.empty()) {
+    getContext().reportError(SMLoc(), "名前「" + Symbol->getName() +
+                                          "」に付ける名前が空");
+    return;
+  }
+  getAssembler().registerSymbol(*Symbol);
+  asNOS(Symbol).setWrittenName(getContext().allocateString(Name));
+}
+
+void MCNOSStreamer::emitNOSDebugFunction(MCSymbol *Function, MCSymbol *End,
+                                         StringRef Name) {
+  getAssembler().registerSymbol(*Function);
+  getWriter().addDebugFunction(Function, End, Name);
+}
+
+void MCNOSStreamer::emitNOSDebugInline(uint64_t Index, StringRef Name,
+                                       StringRef File, uint64_t Line,
+                                       uint64_t Column, uint64_t Parent) {
+  getWriter().addDebugInline(Index, Name, File, Line, Column, Parent);
+}
+
+void MCNOSStreamer::emitNOSDebugLine(MCSymbol *Function, MCSymbol *Label,
+                                     StringRef File, uint64_t Line,
+                                     uint64_t Column, uint64_t Inlined) {
+  getWriter().addDebugLine(Function, Label, File, Line, Column, Inlined);
+}

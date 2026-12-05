@@ -3629,30 +3629,26 @@ RValue WinX86_64ABIInfo::EmitVAArg(CodeGenFunction &CGF, Address VAListAddr,
 
 namespace {
 /// Nocturne の x86-64 の呼び方（Nocturne の docs/nocturne-native-abi.md の §0
-/// 「関数の呼び方」）。レジスターへの割り当ては LLVM の CC_X86_64_Nocturne と
-/// RetCC_X86_64_Nocturne が行い、ここでは値の種類を決め、引数のレジスターを数えて、
-/// 構造体をレジスターとスタックに分けない。
+/// 「関数の呼び方」）。ここでは値の種類（IR の型）を決める。レジスターへの割り
+/// 当てと、レジスターが足りない時の置き方（スタックの欄か、コピーのアドレス）は、
+/// 関数の呼び方の形を知る LLVM の CC_X86_64_Nocturne と RetCC_X86_64_Nocturne が
+/// 決める。レジスターを二つ以上要る値（構造体、128 bit の整数、下限の形の 33〜64
+/// byte の構造体）は一つの IR の値で渡し、全部をレジスターに置くか、アドレスで
+/// 渡す。
 class NocturneX86_64ABIInfo : public ABIInfo {
-  static constexpr unsigned IntArgRegs = 6;
-  static constexpr unsigned VectorArgRegs = 16;
-  static constexpr unsigned IntResultRegs = 4;
-
   X86AVXABILevel AVXLevel;
 
-  /// 値をどう渡すかと、要るレジスターの数。
+  /// 値をどう渡すか。
   struct Placement {
     ABIArgInfo Info;
-    unsigned IntRegs = 0;
-    unsigned VectorRegs = 0;
-    /// レジスターが足りない時に、値のままスタックの 8 byte の欄に置けるか
-    /// （8 byte 以下の物。ベクターの型と構造体も含む）。置けない物はアドレスで
-    /// 渡す。
-    bool FitsStackSlot = false;
+    /// ベクターのレジスターに置く値（浮動小数、ベクター、規則 1 の構造体）。
+    bool VectorRegister = false;
   };
 
   llvm::Type *vectorAggregateType(QualType Ty, uint64_t Bytes) const;
   void widestFloat(QualType Ty, uint64_t &Bytes, llvm::Type *&Type) const;
   Placement classify(QualType Ty, bool IsResult) const;
+  ABIArgInfo integerRegisters(uint64_t Bytes) const;
   ABIArgInfo indirect(QualType Ty, bool IsResult) const {
     return getNaturalAlignIndirect(Ty, getDataLayout().getAllocaAddrSpace(),
                                    /*ByVal=*/false);
@@ -3669,8 +3665,10 @@ public:
   /// ymm か zmm で渡す値（16 byte より大きいベクターの型と、規則 1 の構造体）
   /// なら、その大きさ。ほかは 0。
   uint64_t wideVectorBytes(QualType Ty) const;
-  bool usesNocturneWideVectorForm(const FunctionProtoType *FnType,
-                                  const FunctionDecl *Context) const override;
+  StringRef nocturneWideFormFeature() const override { return "avx512f"; }
+  bool hasNocturneFormDependentValue(
+      const FunctionProtoType *FnType) const override;
+  unsigned nocturneNarrowFormParts(const llvm::Type *Ty) const override;
   RValue EmitVAArg(CodeGenFunction &CGF, Address VAListAddr, QualType Ty,
                    AggValueSlot Slot) const override;
   RValue EmitMSVAArg(CodeGenFunction &CGF, Address VAListAddr, QualType Ty,
@@ -3778,7 +3776,13 @@ bool NocturneX86_64TargetCodeGenInfo::checkWideVector(
   uint64_t Bytes = getABIInfo<NocturneX86_64ABIInfo>().wideVectorBytes(Ty);
   if (Bytes == 0)
     return false;
-  StringRef Feature = Bytes > 32 ? "avx512f" : "avx";
+  // 512 bit のベクターの型は、どちらの呼び方の形でも zmm で渡す。33〜64 byte の
+  // 構造体は、下限の形では ymm 二つで渡す（§0「呼び方の形」）。
+  QualType Value = Ty.getCanonicalType();
+  if (const auto *AT = Value->getAs<AtomicType>())
+    Value = AT->getValueType();
+  StringRef Feature =
+      Bytes > 32 && Value->isVectorType() ? "avx512f" : "avx";
   llvm::StringMap<bool> Features;
   CGM.getContext().getFunctionFeatureMap(Features, Function);
   if (Features.lookup(Feature))
@@ -3902,10 +3906,31 @@ llvm::Type *NocturneX86_64ABIInfo::vectorAggregateType(QualType Ty,
     Element = llvm::Type::getDoubleTy(getVMContext());
     ElementBytes = 8;
   }
-  uint64_t Count = llvm::divideCeil(Bytes, ElementBytes);
+  // 16 byte を超える物は、レジスターの幅（ymm の 32 byte、zmm の 64 byte）の
+  // ベクターにする。下限の形の 33〜64 byte の物は、LLVM が低い番地の 32 byte を
+  // 先にして ymm 二つに分ける（§0）。幅より上の要素は決まらない。
+  uint64_t Width = Bytes <= 16 ? Bytes : llvm::PowerOf2Ceil(Bytes);
+  uint64_t Count = llvm::divideCeil(Width, ElementBytes);
   if (Count == 1)
     return Element;
   return llvm::FixedVectorType::get(Element, Count);
+}
+
+/// 32 byte 以下の値を、記憶の中の並びのまま 8 byte ごとに整数のレジスター
+/// 1〜4 個に置く（§0 の規則 2）。二つ以上の部分は一つの IR の値（構造体）に
+/// する：バックエンドが、全部をレジスターに置くか、アドレスで渡す。
+ABIArgInfo NocturneX86_64ABIInfo::integerRegisters(uint64_t Bytes) const {
+  llvm::LLVMContext &VMContext = getVMContext();
+  unsigned Count = llvm::divideCeil(Bytes, 8);
+  SmallVector<llvm::Type *, 4> Parts(Count - 1,
+                                     llvm::Type::getInt64Ty(VMContext));
+  Parts.push_back(
+      llvm::IntegerType::get(VMContext, (Bytes - 8 * (Count - 1)) * 8));
+  if (Count == 1)
+    return ABIArgInfo::getDirect(Parts[0]);
+  return ABIArgInfo::getDirect(llvm::StructType::get(VMContext, Parts),
+                               /*Offset=*/0, /*Padding=*/nullptr,
+                               /*CanBeFlattened=*/false);
 }
 
 NocturneX86_64ABIInfo::Placement
@@ -3933,7 +3958,6 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
     // C++ でコピーか破棄が自明でない型は、呼ぶ側のコピーのアドレスで渡す。
     if (!IsResult && getRecordArgABI(UnwrappedTy, getCXXABI())) {
       P.Info = indirect(OrigTy, IsResult);
-      P.IntRegs = 1;
       return P;
     }
     // 大きさ 0 の物と、データのメンバーを一つも持たない物（C++ の空の
@@ -3947,36 +3971,23 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
     if (Bytes <= 64 && !nocturne::containsInteger(getContext(), UnwrappedTy)) {
       if (llvm::Type *Vector = vectorAggregateType(UnwrappedTy, Bytes)) {
         P.Info = ABIArgInfo::getDirect(Vector);
-        P.VectorRegs = 1;
-        P.FitsStackSlot = Bytes <= 8;
+        P.VectorRegister = true;
         return P;
       }
     }
     // 2. それ以外で 32 byte 以下の物は、8 byte ごとに整数のレジスター 1〜4 個。
     if (Bytes <= 32) {
-      llvm::LLVMContext &VMContext = getVMContext();
-      unsigned Count = llvm::divideCeil(Bytes, 8);
-      SmallVector<llvm::Type *, 4> Parts(Count - 1,
-                                         llvm::Type::getInt64Ty(VMContext));
-      Parts.push_back(llvm::IntegerType::get(VMContext,
-                                             (Bytes - 8 * (Count - 1)) * 8));
-      llvm::Type *Coerce = Count == 1 ? Parts[0]
-                                      : llvm::StructType::get(VMContext, Parts);
-      P.Info = ABIArgInfo::getDirect(Coerce);
-      P.IntRegs = Count;
-      P.FitsStackSlot = Bytes <= 8;
+      P.Info = integerRegisters(Bytes);
       return P;
     }
     // 3. それより大きい物はアドレスで渡す。
     P.Info = indirect(OrigTy, IsResult);
-    P.IntRegs = IsResult ? 0 : 1;
     return P;
   }
 
   if (const auto *VT = UnwrappedTy->getAs<VectorType>()) {
     if (Bits > 512) {
       P.Info = indirect(OrigTy, IsResult);
-      P.IntRegs = IsResult ? 0 : 1;
       return P;
     }
     // 要素が一つのベクターは、LLVM が要素の型にするので、同じ大きさの byte の
@@ -3986,39 +3997,33 @@ NocturneX86_64ABIInfo::classify(QualType Ty, bool IsResult) const {
       Coerce = llvm::FixedVectorType::get(llvm::Type::getInt8Ty(getVMContext()),
                                           Bits / 8);
     P.Info = ABIArgInfo::getDirect(Coerce);
-    P.VectorRegs = 1;
-    P.FitsStackSlot = Bits <= 64;
+    P.VectorRegister = true;
     return P;
   }
 
   // 浮動小数は、128 bit のもの（C の __float128、Rust の f128）も、ベクターの
-  // レジスターの下位に置く。8 byte の欄に入らない物は、レジスターが尽きると
-  // アドレスで渡す。
+  // レジスターの下位に置く。
   if (UnwrappedTy->isRealFloatingType()) {
     if (Bits > 128) {
       P.Info = indirect(OrigTy, IsResult);
-      P.IntRegs = IsResult ? 0 : 1;
       return P;
     }
     P.Info = ABIArgInfo::getDirect();
-    P.VectorRegs = 1;
-    P.FitsStackSlot = Bits <= 64;
+    P.VectorRegister = true;
     return P;
   }
 
   // 整数とポインター。128 bit の整数は rax（下位）と rdx（上位）の組か、
-  // 続いた二つの引数のレジスター。
+  // 続いた二つの引数のレジスター。それより大きい _BitInt は、構造体の規則 2
+  // と 3 で、記憶の中と同じ値を渡す。
   if (Bits > 128) {
-    P.Info = indirect(OrigTy, IsResult);
-    P.IntRegs = IsResult ? 0 : 1;
+    P.Info = Bits <= 256 ? integerRegisters(Bits / 8) : indirect(OrigTy, IsResult);
     return P;
   }
   llvm::Type *IRTy = CGT.ConvertType(OrigTy);
   P.Info = (IRTy->isIntegerTy() && isPromotableIntegerTypeForABI(UnwrappedTy))
                ? ABIArgInfo::getExtend(UnwrappedTy, IRTy)
                : ABIArgInfo::getDirect(IRTy);
-  P.IntRegs = Bits > 64 ? 2 : 1;
-  P.FitsStackSlot = Bits <= 64;
   return P;
 }
 
@@ -4031,7 +4036,7 @@ uint64_t NocturneX86_64ABIInfo::wideVectorBytes(QualType Ty) const {
       getRecordArgABI(UnwrappedTy, getCXXABI()))
     return 0;
   Placement P = classify(Ty, /*IsResult=*/false);
-  if (P.VectorRegs == 0 || !P.Info.isDirect())
+  if (!P.VectorRegister || !P.Info.isDirect())
     return 0;
   uint64_t Bytes = getContext().getTypeSizeInChars(Ty).getQuantity();
   return Bytes > 16 ? Bytes : 0;
@@ -4040,22 +4045,25 @@ uint64_t NocturneX86_64ABIInfo::wideVectorBytes(QualType Ty) const {
 /// 二つの形で渡し方が違うのは、33〜64 byte の規則 1 の構造体だけである（下限の
 /// 形は ymm 二つ、広いベクターの形は zmm 一つ）。ベクターの型はどちらの形でも
 /// 同じに渡す。広いベクターの形を使うのは、avx512f を有効にして組んだコード。
-bool NocturneX86_64ABIInfo::usesNocturneWideVectorForm(
-    const FunctionProtoType *FnType, const FunctionDecl *Context) const {
+bool NocturneX86_64ABIInfo::hasNocturneFormDependentValue(
+    const FunctionProtoType *FnType) const {
   auto PassedDifferently = [&](QualType Ty) {
     QualType Value = Ty.getCanonicalType();
     if (const auto *AT = Value->getAs<AtomicType>())
       Value = AT->getValueType();
     return !Value->isVectorType() && wideVectorBytes(Ty) > 32;
   };
-  if (!PassedDifferently(FnType->getReturnType()) &&
-      llvm::none_of(FnType->param_types(), PassedDifferently))
-    return false;
-  if (!Context)
-    return getContext().getTargetInfo().hasFeature("avx512f");
-  llvm::StringMap<bool> Features;
-  getContext().getFunctionFeatureMap(Features, Context);
-  return Features.lookup("avx512f");
+  return PassedDifferently(FnType->getReturnType()) ||
+         llvm::any_of(FnType->param_types(), PassedDifferently);
+}
+
+/// avx512f の無いコードの 256 bit より広いベクターは、規則 1 の 33〜64 byte の
+/// 構造体だけで（512 bit のベクターの型は avx512f のコードでだけ書ける）、
+/// ymm 二つで渡す。
+unsigned
+NocturneX86_64ABIInfo::nocturneNarrowFormParts(const llvm::Type *Ty) const {
+  const auto *VT = dyn_cast<llvm::FixedVectorType>(Ty);
+  return VT && VT->getPrimitiveSizeInBits().getFixedValue() > 256 ? 2 : 0;
 }
 
 void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
@@ -4066,18 +4074,8 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
     return;
   }
 
-  unsigned FreeIntRegs = IntArgRegs;
-  unsigned FreeVectorRegs = VectorArgRegs;
-
-  if (!::classifyReturnType(getCXXABI(), FI, *this)) {
-    Placement R = classify(FI.getReturnType(), /*IsResult=*/true);
-    if (R.IntRegs > IntResultRegs || R.VectorRegs > 1)
-      R.Info = indirect(FI.getReturnType(), /*IsResult=*/true);
-    FI.getReturnInfo() = R.Info;
-  }
-  // 置き場のアドレスは、隠れた最初の引数（rax）。
-  if (FI.getReturnInfo().isIndirect())
-    --FreeIntRegs;
+  if (!::classifyReturnType(getCXXABI(), FI, *this))
+    FI.getReturnInfo() = classify(FI.getReturnType(), /*IsResult=*/true).Info;
 
   unsigned NumRequired = FI.getNumRequiredArgs();
   unsigned ArgNo = 0;
@@ -4103,7 +4101,10 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
         continue;
       }
       Placement P = classify(Ty, /*IsResult=*/false);
-      if (Aggregate || UnwrappedTy->isVectorType() || P.Info.isIndirect())
+      bool Parts = P.Info.isDirect() && P.Info.getCoerceToType() &&
+                   P.Info.getCoerceToType()->isStructTy();
+      if (Aggregate || UnwrappedTy->isVectorType() || Parts ||
+          P.Info.isIndirect())
         Arg.info = ABIArgInfo::getIndirect(CharUnits::fromQuantity(8),
                                            getDataLayout().getAllocaAddrSpace(),
                                            /*ByVal=*/true);
@@ -4112,22 +4113,7 @@ void NocturneX86_64ABIInfo::computeInfo(CGFunctionInfo &FI) const {
       continue;
     }
 
-    Placement P = classify(Arg.type, /*IsResult=*/false);
-    if (P.IntRegs <= FreeIntRegs && P.VectorRegs <= FreeVectorRegs) {
-      FreeIntRegs -= P.IntRegs;
-      FreeVectorRegs -= P.VectorRegs;
-      Arg.info = P.Info;
-      continue;
-    }
-    // レジスターが足りない。8 byte の欄に入る値はスタックに値のまま置き、
-    // ほかはコピーのアドレスを整数の引数として渡す。
-    if (P.FitsStackSlot) {
-      Arg.info = P.Info;
-      continue;
-    }
-    Arg.info = indirect(Arg.type, /*IsResult=*/false);
-    if (FreeIntRegs)
-      --FreeIntRegs;
+    Arg.info = classify(Arg.type, /*IsResult=*/false).Info;
   }
 }
 

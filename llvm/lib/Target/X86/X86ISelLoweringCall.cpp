@@ -149,11 +149,22 @@ static void checkNocturneNoVectorBoundary(
   }
 }
 
+/// Nocturne の §0：アドレスで渡す値のコピーの中の、部分 PartVT の記憶の型。
+/// 構造体の部分（ArgVT）が広げてレジスターの型にした整数なら、広げる前の幅で
+/// 置く（コピーは値の記憶の形で、その外を読み書きしない）。
+static EVT nocturnePartMemoryVT(EVT ArgVT, EVT PartVT) {
+  return ArgVT.isScalarInteger() && PartVT.isScalarInteger() &&
+                 ArgVT.bitsLT(PartVT)
+             ? ArgVT
+             : PartVT;
+}
+
 /// Nocturne の §0 の割り当てを確かめる。どちらも、渡し方を黙って変えずに
 /// コンパイルの誤りにする：
 /// - ymm・zmm で渡すベクターの値は、その幅のレジスターを使える関数でだけ
 ///   渡せる。AVX・AVX-512F を使えない関数では、LLVM がベクターを幅の狭い
-///   レジスターに分けている（ベクターのレジスターを使わないコードは除く）。
+///   レジスターに分けている（ベクターのレジスターを使わないコードと、下限の形
+///   の ymm 二つは除く）。
 /// - 構造体と配列の IR の値を、レジスターとスタックに、または整数とベクターの
 ///   レジスターに分けない。分かれるのは、フロントエンドがレジスターを数え
 ///   違えた時である。
@@ -166,9 +177,12 @@ static void checkNocturneLocations(SelectionDAG &DAG, const SDLoc &dl,
   if (Subtarget.hasSSE1()) {
     for (const ArgT &Arg : Args) {
       EVT VT = Arg.ArgVT;
+      // 下限の形は、512 bit の値（33〜64 byte の構造体）を ymm 二つで渡す。
+      bool NarrowForm = Subtarget.hasAVX() && VT.getSizeInBits() == 512 &&
+                        Arg.VT.getSizeInBits() == 256;
       if (VT.isVector() && VT.getVectorElementType() != MVT::i1 &&
           VT.getSizeInBits() > 128 && VT.getSizeInBits() <= 512 &&
-          Arg.VT.getSizeInBits() < VT.getSizeInBits()) {
+          Arg.VT.getSizeInBits() < VT.getSizeInBits() && !NarrowForm) {
         errorUnsupported(DAG, dl,
                          "ymm・zmm に置くベクターの値は、AVX・AVX-512F を"
                          "使える関数でだけ渡せる（Nocturne の §0）");
@@ -394,6 +408,18 @@ EVT X86TargetLowering::getSetCCResultType(const DataLayout &DL,
 bool X86TargetLowering::functionArgumentNeedsConsecutiveRegisters(
     Type *Ty, CallingConv::ID CallConv, bool isVarArg,
     const DataLayout &DL) const {
+  // Nocturne の §0：レジスターを二つ以上要る一つの値（構造体、下限の形で ymm
+  // 二つに分かれるベクター、128 bit の整数）は、全部をレジスターに置くか、
+  // アドレスで渡す（CC_X86_64_Nocturne_Block）。部分が一つの構造体は、その印を
+  // 持っても、ほかの値と同じ規則で置く。
+  if (Subtarget.isCallingConvNocturne(CallConv)) {
+    if (Ty->isAggregateType())
+      return true;
+    if (Ty->isVectorTy() &&
+        DL.getTypeSizeInBits(Ty) > (Subtarget.hasAVX512() ? 512u : 256u))
+      return true;
+  }
+
   // On x86-64 i128 is split into two i64s and needs to be allocated to two
   // consecutive registers, or spilled to the stack as a whole. On x86-32 i128
   // is split to four i32s and never actually passed in registers, but we use
@@ -2096,8 +2122,14 @@ SDValue X86TargetLowering::LowerFormalArguments(
       while (true) {
         SDValue PartAddress = DAG.getObjectPtrOffset(
             dl, Address, TypeSize::getFixed(Ins[InsIndex].PartOffset));
-        InVals.push_back(DAG.getLoad(ArgLocs[I].getValVT(), dl, Chain,
-                                     PartAddress, MachinePointerInfo()));
+        EVT ValueVT = ArgLocs[I].getValVT();
+        EVT Memory = nocturnePartMemoryVT(Ins[InsIndex].ArgVT, ValueVT);
+        InVals.push_back(
+            Memory == ValueVT
+                ? DAG.getLoad(ValueVT, dl, Chain, PartAddress,
+                              MachinePointerInfo())
+                : DAG.getExtLoad(ISD::EXTLOAD, dl, ValueVT, Chain, PartAddress,
+                                 MachinePointerInfo(), Memory));
         if (I + 1 == E || Ins[InsIndex + 1].OrigArgIndex != ArgIndex ||
             ArgLocs[I + 1].getLocInfo() != CCValAssign::Indirect)
           break;
@@ -2683,16 +2715,34 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
           Chain = CreateCopyOfByValArgument(Arg, Copy, Chain, Flags, DAG, dl);
           Arg = Copy;
         } else {
-          SDValue Copy = DAG.CreateStackTemporary(Outs[OutIndex].ArgVT);
+          // コピーは値の記憶の形：部分を低い番地から並べ、構造体の部分は
+          // 広げる前の幅で置く。
+          uint64_t Bytes = 0;
+          Align Alignment(8);
+          for (unsigned Part = 0; Part != Parts; ++Part) {
+            const ISD::OutputArg &Out = Outs[OutIndex + Part];
+            EVT Memory = nocturnePartMemoryVT(Out.ArgVT,
+                                              OutVals[OutIndex + Part].getValueType());
+            Bytes = std::max<uint64_t>(
+                Bytes, Out.PartOffset + Memory.getStoreSize().getFixedValue());
+            Alignment = std::max(Alignment, DAG.getEVTAlign(Memory));
+          }
+          SDValue Copy =
+              DAG.CreateStackTemporary(TypeSize::getFixed(Bytes), Alignment);
           int FI = cast<FrameIndexSDNode>(Copy)->getIndex();
           SmallVector<SDValue, 2> Stores;
           for (unsigned Part = 0; Part != Parts; ++Part) {
             const ISD::OutputArg &Out = Outs[OutIndex + Part];
-            Stores.push_back(DAG.getStore(
-                Chain, dl, OutVals[OutIndex + Part],
-                DAG.getObjectPtrOffset(dl, Copy,
-                                       TypeSize::getFixed(Out.PartOffset)),
-                MachinePointerInfo::getFixedStack(MF, FI, Out.PartOffset)));
+            SDValue Value = OutVals[OutIndex + Part];
+            SDValue Address = DAG.getObjectPtrOffset(
+                dl, Copy, TypeSize::getFixed(Out.PartOffset));
+            MachinePointerInfo Info =
+                MachinePointerInfo::getFixedStack(MF, FI, Out.PartOffset);
+            EVT Memory = nocturnePartMemoryVT(Out.ArgVT, Value.getValueType());
+            Stores.push_back(Memory == Value.getValueType()
+                                 ? DAG.getStore(Chain, dl, Value, Address, Info)
+                                 : DAG.getTruncStore(Chain, dl, Value, Address,
+                                                     Info, Memory));
           }
           Chain = DAG.getNode(ISD::TokenFactor, dl, MVT::Other, Stores);
           Arg = Copy;

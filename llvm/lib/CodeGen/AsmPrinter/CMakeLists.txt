@@ -19,6 +19,7 @@ add_llvm_component_library(LLVMAsmPrinter
   DwarfStringPool.cpp
   DwarfUnit.cpp
   EHStreamer.cpp
+  NOSDebug.cpp
   NOSException.cpp
   NOSMetadata.cpp
   ErlangGCPrinter.cpp
@@ -41,6 +42,7 @@ add_llvm_component_library(LLVMAsmPrinter
   DebugInfoCodeView
   DebugInfoDWARF
   DebugInfoDWARFLowLevel
+  Demangle
   MC
   MCParser
   ProfileData

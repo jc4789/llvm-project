@@ -640,6 +640,23 @@ public:
   /// このオブジェクトの間接の分岐の先は、全部そのアーキテクチャーの着地の
   /// 命令で始まる（NOS_ARCHITECTURE_BRANCH_TARGETS）。
   virtual void emitNOSBranchTargets();
+  /// Symbol を、名前の表に Name の名前で書く。同じ名前で形の違う入口
+  /// （docs/nocturne-native-abi.md の §0 の呼び方の形）を、MC の別の名前で持つ。
+  virtual void emitNOSName(MCSymbol *Symbol, StringRef Name);
+  /// デバッグ情報（docs/nos.md の 10 章）。Function から End までの命令は、
+  /// デマングルした名前 Name の関数の物。
+  virtual void emitNOSDebugFunction(MCSymbol *Function, MCSymbol *End,
+                                    StringRef Name);
+  /// 展開の項 Index（0 から順に出す）：関数 Name を、File の Line 行 Column 列
+  /// で展開した。Parent は外側の展開の項で、無ければ NOS_NO_INDEX。
+  virtual void emitNOSDebugInline(uint64_t Index, StringRef Name,
+                                  StringRef File, uint64_t Line,
+                                  uint64_t Column, uint64_t Parent);
+  /// 関数 Function の中の Label からの命令は、File の Line 行 Column 列の物。
+  /// Inlined は一番内側の展開の項で、無ければ NOS_NO_INDEX。
+  virtual void emitNOSDebugLine(MCSymbol *Function, MCSymbol *Label,
+                                StringRef File, uint64_t Line,
+                                uint64_t Column, uint64_t Inlined);
 
   /// Emits an lcomm directive with XCOFF csect information.
   ///

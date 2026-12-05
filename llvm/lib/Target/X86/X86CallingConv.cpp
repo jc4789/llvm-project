@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "X86CallingConv.h"
+#include "MCTargetDesc/X86MCTargetDesc.h"
 #include "X86Subtarget.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/CallingConvLower.h"
@@ -375,46 +376,92 @@ static bool CC_X86_64_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
   return true;
 }
 
-/// Nocturne の §0 の 128 bit の整数：続いた二つの整数の引数のレジスターに、
-/// 下位、上位の順に置く。二つ残っていなければ、呼ぶ側が値のコピーを作り、
-/// そのアドレスを整数の引数として渡す（レジスターが一つ残っていればそこ、
-/// なければスタックの 8 byte の欄）。二つの部分は同じ置き場の Indirect になり、
-/// LowerCall と LowerFormalArguments が一つのコピーにまとめる。
-static bool CC_X86_64_Nocturne_I128(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
-                                    CCValAssign::LocInfo &LocInfo,
-                                    ISD::ArgFlagsTy &ArgFlags, CCState &State) {
-  assert(ValVT == MVT::i64 && "Should have i64 parts");
-  SmallVectorImpl<CCValAssign> &PendingMembers = State.getPendingLocs();
-  PendingMembers.push_back(
-      CCValAssign::getPending(ValNo, ValVT, LocVT, LocInfo));
-
+/// Nocturne の §0：レジスターを二つ以上要る一つの値（構造体、128 bit の整数、
+/// 下限の形で ymm 二つに分かれる 33〜64 byte の構造体）は、部分の全部を、続いた
+/// レジスター（整数の部分は整数の引数のレジスター、ベクターの部分はその幅の
+/// ベクターのレジスター）に低い番地の部分から置く。足りなければ、呼ぶ側が値の
+/// コピーを作り、そのアドレスを整数の引数として渡す（整数のレジスターが残って
+/// いればそこ、なければスタックの 8 byte の欄）。部分は同じ置き場の Indirect に
+/// なり、LowerCall と LowerFormalArguments が一つのコピーにまとめる。部分が一つの
+/// 値は、ほかの値と同じ規則で置く。
+static bool CC_X86_64_Nocturne_Block(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
+                                     CCValAssign::LocInfo &LocInfo,
+                                     ISD::ArgFlagsTy &ArgFlags,
+                                     CCState &State) {
+  SmallVectorImpl<CCValAssign> &Pending = State.getPendingLocs();
+  if (Pending.empty() && ArgFlags.isInConsecutiveRegsLast())
+    return false;
+  Pending.push_back(CCValAssign::getPending(ValNo, ValVT, LocVT, LocInfo));
   if (!ArgFlags.isInConsecutiveRegsLast())
     return true;
 
-  assert(PendingMembers.size() == 2 && "Should have two parts");
-
-  static const MCPhysReg Regs[] = {X86::RAX, X86::RDX, X86::RDI,
+  static const MCPhysReg GPRs[] = {X86::RAX, X86::RDX, X86::RDI,
                                    X86::RSI, X86::R8,  X86::R9};
-  ArrayRef<MCPhysReg> Allocated = State.AllocateRegBlock(Regs, 2);
+  static const MCPhysReg XMMs[] = {
+      X86::XMM0, X86::XMM1, X86::XMM2,  X86::XMM3,  X86::XMM4,  X86::XMM5,
+      X86::XMM6, X86::XMM7, X86::XMM8,  X86::XMM9,  X86::XMM10, X86::XMM11,
+      X86::XMM12, X86::XMM13, X86::XMM14, X86::XMM15};
+  static const MCPhysReg YMMs[] = {
+      X86::YMM0, X86::YMM1, X86::YMM2,  X86::YMM3,  X86::YMM4,  X86::YMM5,
+      X86::YMM6, X86::YMM7, X86::YMM8,  X86::YMM9,  X86::YMM10, X86::YMM11,
+      X86::YMM12, X86::YMM13, X86::YMM14, X86::YMM15};
+  static const MCPhysReg ZMMs[] = {
+      X86::ZMM0, X86::ZMM1, X86::ZMM2,  X86::ZMM3,  X86::ZMM4,  X86::ZMM5,
+      X86::ZMM6, X86::ZMM7, X86::ZMM8,  X86::ZMM9,  X86::ZMM10, X86::ZMM11,
+      X86::ZMM12, X86::ZMM13, X86::ZMM14, X86::ZMM15};
+  // 部分の置くレジスターの並び。整数の部分か、同じ幅のベクターの部分だけを
+  // 持つ値でなければ空（フロントエンドが §0 の型にしていない）。
+  auto ListOf = [&](MVT VT) -> ArrayRef<MCPhysReg> {
+    if (VT == MVT::i32 || VT == MVT::i64)
+      return GPRs;
+    if (!VT.isVector())
+      return {};
+    switch (VT.getSizeInBits()) {
+    case 128:
+      return XMMs;
+    case 256:
+      return YMMs;
+    case 512:
+      return ZMMs;
+    default:
+      return {};
+    }
+  };
+  ArrayRef<MCPhysReg> Regs = ListOf(Pending.front().getLocVT());
+  for (const CCValAssign &Part : Pending)
+    if (Regs.empty() || ListOf(Part.getLocVT()).data() != Regs.data() ||
+        (Regs.data() != GPRs &&
+         Part.getLocVT().getSizeInBits() !=
+             Pending.front().getLocVT().getSizeInBits()))
+      reportFatalUsageError(
+          "関数 '" + State.getMachineFunction().getName() +
+          "' か、その中の呼び出しが、整数の部分か同じ幅のベクターの部分だけで"
+          "ない構造体の値を渡す。Nocturne の §0 の値の型はフロントエンドが決める");
+
+  ArrayRef<MCPhysReg> Allocated = State.AllocateRegBlock(Regs, Pending.size());
   if (!Allocated.empty()) {
-    PendingMembers[0].convertToReg(Allocated[0]);
-    PendingMembers[1].convertToReg(Allocated[1]);
-    State.addLoc(PendingMembers[0]);
-    State.addLoc(PendingMembers[1]);
+    for (auto [Part, Reg] : llvm::zip(Pending, Allocated)) {
+      MCRegister Assigned = Reg;
+      if (Part.getLocVT() == MVT::i32)
+        Assigned = getX86SubSuperRegister(Reg, 32);
+      State.addLoc(CCValAssign::getReg(Part.getValNo(), Part.getValVT(),
+                                       Assigned, Part.getLocVT(),
+                                       Part.getLocInfo()));
+    }
   } else {
-    // 二つの部分は、同じ一つのアドレスの置き場を指す。
-    MCRegister Reg = State.AllocateReg(Regs);
+    MCRegister Reg = State.AllocateReg(GPRs);
     int64_t Offset = Reg ? 0 : State.AllocateStack(8, Align(8));
-    for (const CCValAssign &Part : PendingMembers) {
+    for (const CCValAssign &Part : Pending) {
       if (Reg)
-        State.addLoc(CCValAssign::getReg(Part.getValNo(), MVT::i64, Reg,
+        State.addLoc(CCValAssign::getReg(Part.getValNo(), Part.getValVT(), Reg,
                                          MVT::i64, CCValAssign::Indirect));
       else
-        State.addLoc(CCValAssign::getMem(Part.getValNo(), MVT::i64, Offset,
-                                         MVT::i64, CCValAssign::Indirect));
+        State.addLoc(CCValAssign::getMem(Part.getValNo(), Part.getValVT(),
+                                         Offset, MVT::i64,
+                                         CCValAssign::Indirect));
     }
   }
-  PendingMembers.clear();
+  Pending.clear();
   return true;
 }
 

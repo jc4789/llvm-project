@@ -2580,15 +2580,17 @@ let TargetPrefix = "x86" in {  // All intrinsics start with "llvm.x86.".
 //===----------------------------------------------------------------------===//
 // FS/GS Base
 
+// 基の読みは記憶に触れない（SDM 第 2 巻の RDFSBASE/RDGSBASE）。書く物との順は、
+// 副作用どうしの順で保つ。
 let TargetPrefix = "x86" in {  // All intrinsics start with "llvm.x86.".
   def int_x86_rdfsbase_32 : ClangBuiltin<"__builtin_ia32_rdfsbase32">,
-              Intrinsic<[llvm_i32_ty], []>;
+              Intrinsic<[llvm_i32_ty], [], [IntrNoMem, IntrHasSideEffects]>;
   def int_x86_rdgsbase_32 : ClangBuiltin<"__builtin_ia32_rdgsbase32">,
-              Intrinsic<[llvm_i32_ty], []>;
+              Intrinsic<[llvm_i32_ty], [], [IntrNoMem, IntrHasSideEffects]>;
   def int_x86_rdfsbase_64 : ClangBuiltin<"__builtin_ia32_rdfsbase64">,
-              Intrinsic<[llvm_i64_ty], []>;
+              Intrinsic<[llvm_i64_ty], [], [IntrNoMem, IntrHasSideEffects]>;
   def int_x86_rdgsbase_64 : ClangBuiltin<"__builtin_ia32_rdgsbase64">,
-              Intrinsic<[llvm_i64_ty], []>;
+              Intrinsic<[llvm_i64_ty], [], [IntrNoMem, IntrHasSideEffects]>;
   def int_x86_wrfsbase_32 : ClangBuiltin<"__builtin_ia32_wrfsbase32">,
               Intrinsic<[], [llvm_i32_ty]>;
   def int_x86_wrgsbase_32 : ClangBuiltin<"__builtin_ia32_wrgsbase32">,

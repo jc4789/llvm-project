@@ -46,6 +46,15 @@ public:
   void emitNOSRepeatable(MCSymbol *Symbol) override;
   void emitNOSShape(MCSymbol *Symbol, StringRef ShapeBytes) override;
   void emitNOSBranchTargets() override;
+  void emitNOSName(MCSymbol *Symbol, StringRef Name) override;
+  void emitNOSDebugFunction(MCSymbol *Function, MCSymbol *End,
+                            StringRef Name) override;
+  void emitNOSDebugInline(uint64_t Index, StringRef Name, StringRef File,
+                          uint64_t Line, uint64_t Column,
+                          uint64_t Parent) override;
+  void emitNOSDebugLine(MCSymbol *Function, MCSymbol *Label, StringRef File,
+                        uint64_t Line, uint64_t Column,
+                        uint64_t Inlined) override;
 
 protected:
   /// 命令を中身に出す。命令の機能の名前は emitInstruction が先に記録する。

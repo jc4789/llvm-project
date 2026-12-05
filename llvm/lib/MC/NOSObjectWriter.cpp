@@ -30,6 +30,7 @@
 #include <cstring>
 #include <map>
 #include <optional>
+#include <set>
 
 using namespace llvm;
 
@@ -164,6 +165,9 @@ void NOSObjectWriter::reset() {
   Relocations.clear();
   Features.clear();
   Paths.clear();
+  DebugFunctions.clear();
+  DebugInlines.clear();
+  DebugLines.clear();
   BranchTargets = false;
   MCObjectWriter::reset();
 }
@@ -184,6 +188,32 @@ void NOSObjectWriter::addPath(const MCSymbol *Base, const MCSymbol *Path,
   Paths.push_back({static_cast<const MCSymbolNOS *>(Base),
                    static_cast<const MCSymbolNOS *>(Path), Condition.str(),
                    Loc});
+}
+
+void NOSObjectWriter::addDebugFunction(const MCSymbol *Function,
+                                       const MCSymbol *End, StringRef Name) {
+  DebugFunctions.push_back({Function, End, Name.str()});
+}
+
+void NOSObjectWriter::addDebugInline(uint64_t Index, StringRef Name,
+                                     StringRef File, uint64_t Line,
+                                     uint64_t Column, uint64_t Parent) {
+  // 外側の展開は前の項（docs/nos.md の 10 章）。
+  if (Index != DebugInlines.size() ||
+      (Parent != NOS_NO_INDEX && Parent >= Index)) {
+    getContext().reportError(SMLoc(), "展開の項 " + Twine(Index) +
+                                          "：番号は 0 から順で、外側の展開は"
+                                          "前の項");
+    return;
+  }
+  DebugInlines.push_back({Name.str(), File.str(), Line, Column, Parent});
+}
+
+void NOSObjectWriter::addDebugLine(const MCSymbol *Function,
+                                   const MCSymbol *Label, StringRef File,
+                                   uint64_t Line, uint64_t Column,
+                                   uint64_t Inlined) {
+  DebugLines.push_back({Function, Label, File.str(), Line, Column, Inlined});
 }
 
 void NOSObjectWriter::recordRelocation(const MCFragment &F,
@@ -330,6 +360,7 @@ uint64_t NOSObjectWriter::writeObject() {
   NamePool Names(Strings);
   std::vector<nos_symbol> Symbols;
   std::vector<nos_obj_import> Imports;
+  std::map<std::pair<std::string, uint64_t>, uint64_t> ImportIndex;
   DenseMap<const MCSymbolNOS *, uint64_t> SymbolIndex;
 
   auto addShape = [&](StringRef Shape) -> std::pair<uint64_t, uint64_t> {
@@ -358,7 +389,7 @@ uint64_t NOSObjectWriter::writeObject() {
     Chunk *C = chunkOf(S);
     uint64_t Marks = S.getMarks();
     nos_symbol Y{};
-    std::tie(Y.name, Y.name_bytes) = Strings.add(S.getName());
+    std::tie(Y.name, Y.name_bytes) = Strings.add(S.getWrittenName());
     std::tie(Y.shape, Y.shape_bytes) = addShape(S.getShape());
     Y.chunk = NOS_NO_INDEX;
     Y.import_index = NOS_NO_INDEX;
@@ -400,11 +431,15 @@ uint64_t NOSObjectWriter::writeObject() {
         fail("名前「" + S.getName() + "」：エクスポートの印の名前に定義が無い");
       if (Marks & NOS_SYM_IMPORT) {
         Y.flags |= Marks & (NOS_SYM_IMPORT | NOS_SYM_EXPORT);
-        Y.import_index = Imports.size();
-        nos_obj_import M{};
-        std::tie(M.library, M.library_bytes) = Strings.add(S.getLibrary());
-        M.flags = S.getImportFlags();
-        Imports.push_back(M);
+        auto [It, Inserted] = ImportIndex.try_emplace(
+            {S.getLibrary().str(), S.getImportFlags()}, Imports.size());
+        if (Inserted) {
+          nos_obj_import M{};
+          std::tie(M.library, M.library_bytes) = Strings.add(S.getLibrary());
+          M.flags = S.getImportFlags();
+          Imports.push_back(M);
+        }
+        Y.import_index = It->second;
       }
     }
     SymbolIndex[&S] = Symbols.size();
@@ -475,6 +510,85 @@ uint64_t NOSObjectWriter::writeObject() {
       std::tie(Out.cpu, Out.cpu_bytes) = Strings.add(Cpu);
       ObjPaths.push_back(Out);
     }
+  }
+
+  // 同一性は (name, shape) の組（5.2）。
+  {
+    std::set<std::pair<std::string, std::string>> Seen;
+    for (const MCSymbolNOS *S : make_first_range(SymbolIndex))
+      if (!Seen.emplace(S->getWrittenName().str(), S->getShape().str()).second)
+        fail("名前「" + S->getWrittenName() + "」と形の同じ名前が二つある");
+  }
+
+  // ---- デバッグ情報（10 章） ----
+  // 二つの名前が同じ塊にあれば、From から To までの byte 数。
+  auto distance = [&](const MCSymbol &From,
+                      const MCSymbol &To) -> std::optional<uint64_t> {
+    if (!From.isInSection() || !To.isInSection() ||
+        &From.getSection() != &To.getSection())
+      return std::nullopt;
+    uint64_t A = Asm->getSymbolOffset(From), B = Asm->getSymbolOffset(To);
+    if (B < A)
+      return std::nullopt;
+    return B - A;
+  };
+  auto file = [&](StringRef Path) {
+    return Names.add(ArrayRef<StringRef>(Path)).first;
+  };
+  std::vector<nos_obj_debug_function> DebugFunctionEntries;
+  DenseMap<const MCSymbol *, uint64_t> DebugFunctionIndex;
+  for (const DebugFunction &F : DebugFunctions) {
+    const auto &S = static_cast<const MCSymbolNOS &>(*F.Begin);
+    std::optional<uint64_t> Length = distance(*F.Begin, *F.End);
+    if (!chunkOf(S) || !Length || *Length == 0 ||
+        DebugFunctionIndex.count(F.Begin)) {
+      fail("デバッグ情報の関数「" + F.Name +
+           "」の範囲が、一つの塊の中の、ほかと重ならない範囲でない");
+      continue;
+    }
+    addSymbol(S);
+    nos_obj_debug_function Out{};
+    Out.symbol = SymbolIndex[&S];
+    Out.length = *Length;
+    std::tie(Out.name, Out.name_bytes) = Strings.add(F.Name);
+    DebugFunctionIndex[F.Begin] = DebugFunctionEntries.size();
+    DebugFunctionEntries.push_back(Out);
+  }
+  std::vector<nos_debug_inline> DebugInlineEntries;
+  for (const DebugInline &I : DebugInlines) {
+    nos_debug_inline Out{};
+    std::tie(Out.name, Out.name_bytes) = Strings.add(I.Name);
+    Out.file = file(I.File);
+    Out.line = I.Line;
+    Out.column = I.Column;
+    Out.parent = I.Parent;
+    DebugInlineEntries.push_back(Out);
+  }
+  std::vector<nos_obj_debug_line> DebugLineEntries;
+  for (const DebugLine &L : DebugLines) {
+    auto It = DebugFunctionIndex.find(L.Function);
+    std::optional<uint64_t> Offset = distance(*L.Function, *L.Label);
+    if (It == DebugFunctionIndex.end() || !Offset ||
+        *Offset >= DebugFunctionEntries[It->second].length ||
+        (L.Inlined != NOS_NO_INDEX && L.Inlined >= DebugInlineEntries.size())) {
+      fail("デバッグ情報の行（" + L.File + " の " + Twine(L.Line) +
+           " 行）が、デバッグ情報の関数の範囲の中に無い");
+      continue;
+    }
+    nos_obj_debug_line Out{};
+    Out.function = It->second;
+    Out.offset = *Offset;
+    Out.file = file(L.File);
+    Out.line = L.Line;
+    Out.column = L.Column;
+    Out.inlined = L.Inlined;
+    // 中身を持たない命令の後の項は、同じ位置の前の項を置き換える。
+    if (!DebugLineEntries.empty() &&
+        DebugLineEntries.back().function == Out.function &&
+        DebugLineEntries.back().offset == Out.offset)
+      DebugLineEntries.back() = Out;
+    else
+      DebugLineEntries.push_back(Out);
   }
 
   // ---- 塊の項と書き換えの項 ----
@@ -552,6 +666,10 @@ uint64_t NOSObjectWriter::writeObject() {
       {NOS_TABLE_RELOCATIONS, asBytes(ArrayRef(Relocs))},
       {NOS_TABLE_OBJECT_IMPORTS, asBytes(ArrayRef(Imports))},
       {NOS_TABLE_OBJECT_PATHS, asBytes(ArrayRef(ObjPaths))},
+      {NOS_TABLE_OBJECT_DEBUG_FUNCTIONS,
+       asBytes(ArrayRef(DebugFunctionEntries))},
+      {NOS_TABLE_OBJECT_DEBUG_LINES, asBytes(ArrayRef(DebugLineEntries))},
+      {NOS_TABLE_DEBUG_INLINES, asBytes(ArrayRef(DebugInlineEntries))},
   };
   llvm::erase_if(Tables, [](const TableData &T) { return T.Bytes.empty(); });
   llvm::sort(Tables, [](const TableData &A, const TableData &B) {

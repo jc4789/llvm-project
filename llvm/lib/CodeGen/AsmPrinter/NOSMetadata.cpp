@@ -78,11 +78,24 @@ void NOSMetadata::endModule() {
 
     // 形は名前で結ぶ物の印で、局所の名前は持たない。
     MCSymbol *Symbol = Asm.getSymbol(&GV);
-    if (!GV.hasLocalLinkage())
+    const auto *Object = dyn_cast<GlobalObject>(&GV);
+    if (!GV.hasLocalLinkage()) {
       if (std::string Shape = shapeOf(GV); !Shape.empty())
         OS.emitNOSShape(Symbol, Shape);
+      if (Object)
+        if (std::optional<StringRef> Name =
+                nos::getAttribute(*Object, nos::NameAttr))
+          OS.emitNOSName(Symbol, *Name);
+    }
 
-    const auto *Object = dyn_cast<GlobalObject>(&GV);
+    // 定義の無い名前の旗 FUNCTION と THREAD（docs/nos.md の 5.2）。定義の
+    // ある名前の旗は、定義の塊の種類で決まる。
+    if (GV.isDeclarationForLinker()) {
+      if (isa_and_nonnull<Function>(GV.getAliaseeObject()))
+        OS.emitSymbolAttribute(Symbol, MCSA_ELF_TypeFunction);
+      else if (GV.isThreadLocal())
+        OS.emitSymbolAttribute(Symbol, MCSA_ELF_TypeTLS);
+    }
     if (Forward) {
       OS.emitNOSForward(Symbol, *nos::getAttribute(*Object, nos::ImportAttr));
       continue;
@@ -137,6 +150,7 @@ void NOSMetadata::endModule() {
     if (M->getNamedValue(Name))
       continue;
     MCSymbol *Symbol = Asm.GetExternalSymbolSymbol(Name);
+    OS.emitSymbolAttribute(Symbol, MCSA_ELF_TypeFunction);
     if (!Shape.empty())
       OS.emitNOSShape(Symbol, Shape);
     if (LibcallLibrary)
