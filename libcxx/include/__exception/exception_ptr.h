@@ -38,7 +38,7 @@ _LIBCPP_PUSH_MACROS
 struct n_cxx_type;
 
 extern "C" {
-_LIBCPP_OVERRIDABLE_FUNC_VIS void* n_exc_prepare(std::uint64_t, const struct n_cxx_type*, void (*)(void*));
+_LIBCPP_OVERRIDABLE_FUNC_VIS void* n_exc_prepare(std::uint64_t, std::uint64_t, const struct n_cxx_type*);
 _LIBCPP_OVERRIDABLE_FUNC_VIS void n_exc_discard(void*);
 }
 
@@ -134,8 +134,8 @@ template <class _Ep>
 _LIBCPP_HIDE_FROM_ABI exception_ptr __make_exception_ptr_explicit(_Ep& __e) _NOEXCEPT {
   using _Ep2 = __decay_t<_Ep>;
 #      if defined(__nocturne__)
-  auto __cleanup = [](void* __p) { std::__destroy_at(static_cast<_Ep2*>(__p)); };
-  void* __ex     = ::n_exc_prepare(sizeof(_Ep), reinterpret_cast<const ::n_cxx_type*>(&typeid(_Ep)), __cleanup);
+  // オブジェクトを壊す関数は、型の記録の destroy_rel から引く（docs/nocturne-cxx-abi.md の 7.1）。
+  void* __ex = ::n_exc_prepare(sizeof(_Ep2), alignof(_Ep2), reinterpret_cast<const ::n_cxx_type*>(&typeid(_Ep2)));
 
   try {
     ::new (__ex) _Ep2(__e);

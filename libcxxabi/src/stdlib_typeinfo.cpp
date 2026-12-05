@@ -3,6 +3,7 @@
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-FileCopyrightText: Nocturne contributors
 //
 //===----------------------------------------------------------------------===//
 
@@ -10,12 +11,6 @@
 
 namespace std
 {
-
-// type_info
-
-type_info::~type_info()
-{
-}
 
 // bad_cast
 

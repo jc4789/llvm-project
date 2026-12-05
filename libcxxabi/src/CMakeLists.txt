@@ -1,67 +1,17 @@
 # Get sources
-if (NOCTURNE OR "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
-  # Nocturne native 64-bit C++ ABI runtime (docs/nocturne-cxx-abi.md):
-  # Zero Itanium cxa_* / private_typeinfo / fallback_malloc files.
-  # n_atexit and n_thread_atexit live in core.NLIB.
-  set(LIBCXXABI_SOURCES
-    # Native Nocturne C++ ABI runtime
-    nocturne_cxx_abi.cpp
-    # C++ STL files
-    stdlib_exception.cpp
-    stdlib_stdexcept.cpp
-  )
+# Nocturne の C++ のランタイム（docs/nocturne-cxx-abi.md の 6.1、7 章）と、標準の例外の型。
+set(LIBCXXABI_SOURCES
+  nocturne_cxx_abi.cpp
+  nocturne_cxx_type.cpp
+  stdlib_exception.cpp
+  stdlib_stdexcept.cpp
+  stdlib_typeinfo.cpp
+)
 
-  set(LIBCXXABI_HEADERS
-    ../include/nocturne_cxx_abi.h
-  )
-else()
-  set(LIBCXXABI_SOURCES
-    # C++ABI files
-    cxa_aux_runtime.cpp
-    cxa_default_handlers.cpp
-    cxa_demangle.cpp
-    cxa_exception_storage.cpp
-    cxa_guard.cpp
-    cxa_handlers.cpp
-    cxa_vector.cpp
-    cxa_virtual.cpp
-    # C++ STL files
-    stdlib_exception.cpp
-    stdlib_stdexcept.cpp
-    stdlib_typeinfo.cpp
-    # Internal files
-    abort_message.cpp
-    fallback_malloc.cpp
-    private_typeinfo.cpp
-  )
-
-  if (LIBCXXABI_ENABLE_NEW_DELETE_DEFINITIONS)
-    list(APPEND LIBCXXABI_SOURCES
-      stdlib_new_delete.cpp
-    )
-  endif()
-
-  if (LIBCXXABI_ENABLE_EXCEPTIONS)
-    list(APPEND LIBCXXABI_SOURCES
-      cxa_exception.cpp
-    )
-  else()
-    list(APPEND LIBCXXABI_SOURCES
-      cxa_noexception.cpp
-    )
-  endif()
-
-  if (LIBCXXABI_ENABLE_THREADS AND (UNIX OR FUCHSIA) AND NOT (APPLE OR CYGWIN)
-      AND NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX"))
-    list(APPEND LIBCXXABI_SOURCES
-      cxa_thread_atexit.cpp
-    )
-  endif()
-
-  set(LIBCXXABI_HEADERS
-    ../include/cxxabi.h
-  )
-endif()
+set(LIBCXXABI_HEADERS
+  ../include/nocturne_cxx_abi.h
+  nocturne_cxx_runtime.h
+)
 
 # Add all the headers to the project for IDEs.
 if (MSVC_IDE OR XCODE)
@@ -229,42 +179,6 @@ if (LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
     PUBLIC cxxabi_shared_objects runtimes-libc-shared
     PRIVATE ${LIBCXXABI_LIBRARIES})
 
-  # TODO: Move this to libc++'s HandleLibCXXABI.cmake since this is effectively trying to control
-  #       what libc++ re-exports.
-  add_library(cxxabi-reexports INTERFACE)
-  function(export_symbols file)
-    # -exported_symbols_list is only available on Apple platforms
-    if (APPLE)
-      target_link_libraries(cxxabi_shared PRIVATE "-Wl,-exported_symbols_list,${file}")
-    endif()
-  endfunction()
-
-  function(reexport_symbols file)
-    export_symbols("${file}")
-    # -reexported_symbols_list is only available on Apple platforms
-    if (APPLE)
-      target_link_libraries(cxxabi-reexports INTERFACE "-Wl,-reexported_symbols_list,${file}")
-    endif()
-  endfunction()
-
-  export_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/symbols-not-reexported.exp")
-  reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/cxxabiv1.exp")
-  reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/fundamental-types.exp")
-  reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/itanium-base.exp")
-  reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/std-misc.exp")
-
-  if (LIBCXXABI_ENABLE_NEW_DELETE_DEFINITIONS)
-    reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/new-delete.exp")
-  endif()
-
-  # Note that std:: exception types are always defined by the library regardless of
-  # whether the exception runtime machinery is provided.
-  reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/std-exceptions.exp")
-
-  if (LIBCXXABI_ENABLE_EXCEPTIONS)
-    reexport_symbols("${CMAKE_CURRENT_SOURCE_DIR}/../lib/itanium-exceptions.exp")
-
-  endif()
 endif(LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
 
 # Build the static library.

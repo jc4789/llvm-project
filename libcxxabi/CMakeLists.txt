@@ -1,4 +1,3 @@
-# See www/CMake.html for instructions on how to build libcxxabi with CMake.
 
 #===============================================================================
 # Setup Project
@@ -490,5 +489,4 @@ add_subdirectory(src)
 
 if (LIBCXXABI_INCLUDE_TESTS)
   add_subdirectory(test)
-  add_subdirectory(fuzz)
 endif()
