@@ -25,6 +25,7 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/CGFunctionInfo.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/Analysis/VectorUtils.h"
 #include "llvm/BinaryFormat/NOSCondition.h"
 #include "llvm/IR/IRBuilder.h"
@@ -73,6 +74,17 @@ static std::string pathConditions(const FunctionDecl &FD, bool Definition,
   return llvm::join(Conditions, StringRef(&nos::PathSeparator, 1));
 }
 
+/// コンパイラーが出す参照の相手 GO（OS のライブラリー Library の物）をインポート
+/// にするか。自分のイメージが定義する物と、OS のライブラリーを結ばない環境
+/// （user のほか）の物はしない。
+static bool importsRuntime(const LangOptions &Lang, const CodeGenOptions &Opts,
+                           const llvm::GlobalObject &GO, StringRef Library) {
+  return GO.isDeclaration() &&
+         Lang.getNocturneEnvironment() ==
+             LangOptions::NocturneEnvironmentKind::User &&
+         Library != Opts.NocturneImageName;
+}
+
 void CodeGenModule::setNocturneMarks(llvm::GlobalValue *GV,
                                      const NamedDecl *D) const {
   GV->setDLLStorageClass(llvm::GlobalValue::DefaultStorageClass);
@@ -101,6 +113,14 @@ void CodeGenModule::setNocturneMarks(llvm::GlobalValue *GV,
     nos::setAttribute(*GO, nos::ImportAttr, Import->getLibrary());
     if (D->hasAttr<NocturneOptionalAttr>())
       nos::setAttribute(*GO, nos::OptionalAttr);
+  } else if (!Definition && !Export && GO) {
+    // 暗黙に宣言される置換可能な operator new / operator delete は、
+    // ユーザー空間の他イメージでは既定で cxx.NLIB からインポートする。
+    if (const auto *FD = dyn_cast<FunctionDecl>(D);
+        FD && FD->isReplaceableGlobalAllocationFunction() &&
+        importsRuntime(getLangOpts(), getCodeGenOpts(), *GO,
+                       NocturneCxxLibrary))
+      nos::setAttribute(*GO, nos::ImportAttr, NocturneCxxLibrary);
   }
 
   if (auto *F = dyn_cast<llvm::Function>(GV)) {
@@ -119,17 +139,6 @@ void CodeGenModule::setNocturneMarks(llvm::GlobalValue *GV,
   if (const auto *Table = D->getAttr<NocturneTableAttr>(); Table && GO &&
                                                             Definition)
     nos::setAttribute(*GO, nos::TableAttr, Table->getTable());
-}
-
-/// コンパイラーが出す参照の相手 GO（OS のライブラリー Library の物）をインポート
-/// にするか。自分のイメージが定義する物と、OS のライブラリーを結ばない環境
-/// （user のほか）の物はしない。
-static bool importsRuntime(const LangOptions &Lang, const CodeGenOptions &Opts,
-                           const llvm::GlobalObject &GO, StringRef Library) {
-  return GO.isDeclaration() &&
-         Lang.getNocturneEnvironment() ==
-             LangOptions::NocturneEnvironmentKind::User &&
-         Library != Opts.NocturneImageName;
 }
 
 llvm::FunctionCallee CodeGenModule::CreateNocturneRuntimeFunction(
@@ -559,6 +568,44 @@ void CodeGenModule::emitNocturneModule() {
       !Library.empty() && getCodeGenOpts().NocturneImageName != Library)
     M.addModuleFlag(llvm::Module::Error, nos::LibcallImportsFlag,
                     llvm::MDString::get(Ctx, Library));
+
+  // 翻訳単位で [[nocturne::import("<lib>")]] が宣言された extern "C" 関数の
+  // (名前, ライブラリー) をメタデータに残す。組み込み関数や最適化で intrinsic へ
+  // 下がって IR 宣言が消えた後、バックエンドが ExternalSymbol へ戻す時に
+  // LibcallLibrary（core）ではなく正しいライブラリー（c 等）からインポートするため。
+  {
+    llvm::StringSet<> SeenImports;
+    llvm::NamedMDNode *DeclaredMD = nullptr;
+    auto Collect = [&](auto &Self, const DeclContext *DC) -> void {
+      for (const Decl *D : DC->decls()) {
+        if (const auto *LSD = dyn_cast<LinkageSpecDecl>(D)) {
+          Self(Self, LSD);
+          continue;
+        }
+        const auto *FD = dyn_cast<FunctionDecl>(D);
+        if (!FD)
+          continue;
+        const FunctionDecl *Recent = FD->getMostRecentDecl();
+        if (!Recent->isExternC() || Recent->isDefined())
+          continue;
+        const auto *Import = Recent->getAttr<NocturneImportAttr>();
+        if (!Import || Import->getLibrary() == getCodeGenOpts().NocturneImageName)
+          continue;
+        StringRef SymName = Recent->getName();
+        if (SymName.empty() || !SeenImports.insert(SymName).second)
+          continue;
+        if (!DeclaredMD)
+          DeclaredMD = M.getOrInsertNamedMetadata(nos::DeclaredImportsMetadata);
+        SmallVector<llvm::Metadata *, 3> Ops = {
+            llvm::MDString::get(Ctx, SymName),
+            llvm::MDString::get(Ctx, Import->getLibrary())};
+        if (Recent->hasAttr<NocturneOptionalAttr>())
+          Ops.push_back(llvm::MDString::get(Ctx, "optional"));
+        DeclaredMD->addOperand(llvm::MDNode::get(Ctx, Ops));
+      }
+    };
+    Collect(Collect, getContext().getTranslationUnitDecl());
+  }
 
   // 広いベクターの形を使うコードを有効にする機能（Nocturne の名前と、その
   // LLVM の機能）。形を一つしか持たないターゲットでは空。

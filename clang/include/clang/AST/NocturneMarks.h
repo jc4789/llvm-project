@@ -22,20 +22,25 @@
 
 namespace clang {
 
-/// D の印 AttrT。宣言自身の印か、クラスのメンバーなら、そのクラスの印。
+/// D の印 AttrT。宣言自身の印か、クラスのメンバー（ネストしたクラスのメンバーを含む）なら、
+/// 最も内側の印を持つ外側のクラスの印。
 template <typename AttrT> const AttrT *getNocturneMark(const NamedDecl &D) {
   if (const auto *A = D.getAttr<AttrT>())
     return A;
   if (isa<CXXRecordDecl>(D))
     return nullptr;
-  const auto *Class = dyn_cast<CXXRecordDecl>(D.getDeclContext());
-  if (!Class)
-    return nullptr;
   if (const auto *FD = dyn_cast<FunctionDecl>(&D); FD && FD->isInlined())
     return nullptr;
   if (const auto *VD = dyn_cast<VarDecl>(&D); VD && VD->isInline())
     return nullptr;
-  return Class->getAttr<AttrT>();
+  for (const DeclContext *DC = D.getDeclContext();
+       const auto *Class = dyn_cast_or_null<CXXRecordDecl>(DC);
+       DC = Class->getDeclContext()) {
+    if (Class->hasAttr<NocturneExportAttr>() ||
+        Class->hasAttr<NocturneImportAttr>())
+      return Class->getAttr<AttrT>();
+  }
+  return nullptr;
 }
 
 } // namespace clang

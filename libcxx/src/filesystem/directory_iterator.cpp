@@ -23,7 +23,10 @@
 #  define NOMINMAX
 #  include <windows.h>
 #elif defined(__nocturne__)
-#  include <nocturne/core/document.h>
+extern "C" {
+#  include <nocturne/core/frame.h>
+}
+#  include <nocturne/core.h>
 #  include <vector>
 #else
 #  include <dirent.h> // for DIR & friends
@@ -110,8 +113,8 @@ public:
   directory_entry __entry_;
 };
 #elif defined(__nocturne__)
-// フォルダーの項は、流れを開いた時に種類、大きさ、時刻と一緒に全部取る。だから、その間にフォルダーが変わっても
-// （remove_all が消すなど）走査は乱れない。
+// ノードの子は、流れを開いた時に N_STORE_LIST で種類、大きさ、時刻と一緒に全部取る。
+// だから、その間にノードが変わっても（remove_all が消すなど）走査は乱れない。
 class __dir_stream {
 public:
   __dir_stream()                               = delete;
@@ -127,7 +130,16 @@ public:
   }
 
   __dir_stream(const path& root, directory_options opts, error_code& ec) : __root_(root) {
-    n_result r = detail::with_complete_path(root, [&](const string& full) { return list(full); });
+    detail::OwnedHandle dir;
+    n_result r = detail::open_store_path(root, N_STORE_ACCESS_READ | N_ACCESS_QUERY, dir);
+    if (r >= 0) {
+      detail::StoreEntry info;
+      r = detail::query_handle_info(dir.h, info);
+      if (r >= 0 && info.is_file)
+        r = -N_ERR_WRONG_TYPE;
+    }
+    if (r >= 0)
+      r = detail::list_store_children(dir.h, __entries_);
     if (r < 0) {
       ec = detail::native_error(r);
       if (bool(opts & directory_options::skip_permission_denied) && ec == errc::permission_denied)
@@ -144,9 +156,9 @@ public:
 
   bool advance(error_code&) {
     if (__open_ && __next_ < __entries_.size()) {
-      const n_entry& e = __entries_[__next_++];
+      const detail::StoreEntry& e = __entries_[__next_++];
       __entry_.__assign_iter_entry(
-          __root_ / detail::entry_name(e),
+          __root_ / e.name,
           directory_entry::__create_iter_cached_result(
               detail::get_file_type(e), detail::get_file_size(e), detail::get_file_perm(e), detail::get_write_time(e)));
       return true;
@@ -156,30 +168,13 @@ public:
   }
 
 private:
-  // 完全なパスのフォルダーの全部の項。数を聞いてから場所を用意し、その間に増えていれば取り直す。
-  n_result list(const string& full) {
-    size_t capacity = 0;
-    for (;;) {
-      __entries_.assign(capacity, n_entry{});
-      n_result count =
-          n_folder_list(full.data(), full.size(), __entries_.data(), capacity, sizeof(n_entry), 0);
-      if (count < 0)
-        return count;
-      if (static_cast<size_t>(count) <= capacity) {
-        __entries_.resize(static_cast<size_t>(count));
-        return count;
-      }
-      capacity = static_cast<size_t>(count);
-    }
-  }
-
   void close() noexcept {
     __entries_.clear();
     __entries_.shrink_to_fit();
     __open_ = false;
   }
 
-  vector<n_entry> __entries_;
+  vector<detail::StoreEntry> __entries_;
   size_t __next_ = 0;
   bool __open_   = false;
 

@@ -40,8 +40,6 @@ Target unresolved(const Twine &problem) {
 }
 
 constexpr uint64_t declarationFlags = NOS_SYM_FUNCTION | NOS_SYM_THREAD;
-constexpr uint64_t definitionFlags =
-    NOS_SYM_FUNCTION | NOS_SYM_THREAD | NOS_SYM_EXPORT | NOS_SYM_GATE;
 
 Import *intern(const ObjectInput &o, uint64_t symbol) {
   NOSKey key = o.key(symbol);
@@ -114,13 +112,27 @@ void define(Partition &p, ObjectInput &o, uint64_t i) {
             o.path);
       return;
     }
-    if ((y.flags & definitionFlags) != (prior.flags & definitionFlags) ||
-        y.offset != d->offset || !sameRepeatable(*keptChunk(d->chunk), *c)) {
+    Chunk *keep = keptChunk(d->chunk);
+    // C++ のインライン関数・テンプレート実体（CODE）は、翻訳単位ごとのインライン展開や
+    // 最適化で機械語の大きさと中身が変わり得る（docs/nos.md 5.2）。旗と種類の一致を
+    // 確かめて一つを残し、データの塊（vtable・型の記録等）は中身の一致も確かめる。
+    // 同じイメージ内で extern template 宣言側の非 EXPORT と明示的実体化側の EXPORT が
+    // 合流する時は、イメージ全体として EXPORT（と GATE）を引き継ぐ。双方に EXPORT が
+    // ある場合は GATE の一致を求める。
+    bool bothExport = (d->flags & NOS_SYM_EXPORT) && (y.flags & NOS_SYM_EXPORT);
+    bool gateMismatch =
+        bothExport && ((d->flags & NOS_SYM_GATE) != (y.flags & NOS_SYM_GATE));
+    bool mismatch = ((y.flags ^ d->flags) & declarationFlags) != 0 ||
+                    gateMismatch || c->kind() != keep->kind() ||
+                    (c->kind() != NOS_CHUNK_CODE &&
+                     (y.offset != d->offset || !sameRepeatable(*keep, *c)));
+    if (mismatch) {
       error("REPEATABLE の「" + key.Name + "」の定義が、" + d->file->path +
             " と " + o.path + " で違う（大きさ、中身、書き換えの項、旗）");
       return;
     }
-    Chunk *keep = keptChunk(d->chunk);
+    if (y.flags & NOS_SYM_EXPORT)
+      d->flags |= y.flags & (NOS_SYM_EXPORT | NOS_SYM_GATE);
     if (c != keep) {
       if (c->kept && keptChunk(c) != keep) {
         error(c->describe() + "：REPEATABLE の定義が、別の塊の定義と組になる");

@@ -14,6 +14,8 @@
 _LIBCPP_BEGIN_NAMESPACE_STD
 _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 
+#if _LIBCPP_STD_VER >= 26
+
 #if defined(__ANDROID__)
 // UTF-8 is the always the environment encoding on Android.
 std::text_encoding __get_locale_encoding([[maybe_unused]] const char* __name) { return std::text_encoding::id::UTF8; }
@@ -49,6 +51,8 @@ std::text_encoding __get_locale_encoding(const char* __name) {
 }
 
 #endif // __ANDROID__
+
+#endif // _LIBCPP_STD_VER >= 26
 
 _LIBCPP_END_EXPLICIT_ABI_ANNOTATIONS
 _LIBCPP_END_NAMESPACE_STD

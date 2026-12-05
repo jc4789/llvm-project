@@ -32,7 +32,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 // other ABIs, we assume there are no array cookies.
 //
 // [1]: https://itanium-cxx-abi.github.io/cxx-abi/abi.html#array-cookies
-#if defined(_LIBCPP_ABI_ITANIUM) || defined(_LIBCPP_ABI_ITANIUM_WITH_ARM_DIFFERENCES)
+#if defined(_LIBCPP_ABI_ITANIUM) || defined(_LIBCPP_ABI_ITANIUM_WITH_ARM_DIFFERENCES) || defined(_LIBCPP_ABI_NOCTURNE)
 // TODO: Use a builtin instead
 // TODO: We should factor in the choice of the usual deallocation function in this determination:
 //       a cookie may be available in more cases but we ignore those for now.
@@ -44,6 +44,11 @@ struct __has_array_cookie : false_type {};
 #endif
 
 struct __itanium_array_cookie {
+  size_t __element_count;
+};
+
+// docs/nocturne-cxx-abi.md §6.2: 要素 0 の直前 8 byte に uint64_t count を置く。
+struct __nocturne_array_cookie {
   size_t __element_count;
 };
 
@@ -101,6 +106,8 @@ _LIBCPP_HIDE_FROM_ABI _LIBCPP_NO_SANITIZE("address") size_t __get_array_cookie([
 
 #if defined(_LIBCPP_ABI_ITANIUM)
   using _ArrayCookie = __itanium_array_cookie;
+#elif defined(_LIBCPP_ABI_NOCTURNE)
+  using _ArrayCookie = __nocturne_array_cookie;
 #elif defined(_LIBCPP_ABI_ITANIUM_WITH_ARM_DIFFERENCES)
   using _ArrayCookie = __arm_array_cookie<_Tp>;
 #else

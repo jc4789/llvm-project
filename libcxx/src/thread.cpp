@@ -28,7 +28,11 @@
 #if defined(_LIBCPP_WIN32API)
 #  include <windows.h>
 #elif defined(__nocturne__)
-#  include <nocturne/core/machine.h>
+extern "C" {
+#  include <nocturne/core/frame.h>
+}
+#  include <nocturne/core/job.h>
+#  include <nocturne/core/process.h>
 #endif
 
 #if defined(__ELF__) && defined(_LIBCPP_LINK_PTHREAD_LIB)
@@ -80,10 +84,19 @@ unsigned thread::hardware_concurrency() noexcept {
 #elif defined(_LIBCPP_WIN32API)
   return static_cast<unsigned>(GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
 #elif defined(__nocturne__)
-  // スケジューラーがスレッドを走らせる CPU。
-  struct n_processors info = {};
-  info.bytes = sizeof info;
-  return n_cpu_info(&info) >= 0 ? info.scheduler : 0;
+  // このプロセスの job で走れる CPU の数（core/job.h の N_JOB_QUERY_CPUS）。
+  const struct n_startup_frame* start = n_process_startup();
+  if (!start || !start->job)
+    return 0;
+  N_FRAME_OF(struct n_job_cpus) answer = {};
+  n_result r = n_handle_query(start->job, N_TEXT(N_JOB_QUERY_CPUS), &answer.head, sizeof(answer));
+  if (r < 0 || !n_frame_fits(&answer.head, sizeof(answer)) ||
+      !n_frame_is(&answer.head, N_JOB_CPUS_SCHEMA) ||
+      answer.head.payload_bytes < sizeof(struct n_job_cpus))
+    return 0;
+  const auto* cpus = static_cast<const struct n_job_cpus*>(n_frame_payload(&answer.head));
+  uint64_t count   = cpus->usable ? cpus->usable : cpus->online;
+  return static_cast<unsigned>(count);
 #else // defined(CTL_HW) && defined(HW_NCPU)
   // TODO: grovel through /proc or check cpuid on x86 and similar
   // instructions on other architectures.

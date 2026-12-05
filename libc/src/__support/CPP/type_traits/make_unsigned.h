@@ -34,6 +34,10 @@ template <>
 struct make_unsigned<unsigned long> : type_identity<unsigned long> {};
 template <>
 struct make_unsigned<unsigned long long> : type_identity<unsigned long long> {};
+#ifdef __nocturne__
+template <> struct make_unsigned<__int32> : type_identity<unsigned __int32> {};
+template <> struct make_unsigned<unsigned __int32> : type_identity<unsigned __int32> {};
+#endif
 #ifdef LIBC_TYPES_HAS_INT128
 template <> struct make_unsigned<__int128_t> : type_identity<__uint128_t> {};
 template <> struct make_unsigned<__uint128_t> : type_identity<__uint128_t> {};

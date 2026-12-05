@@ -12,6 +12,21 @@
 #include <__ostream/basic_ostream.h>
 #include <istream>
 
+#if defined(__nocturne__)
+
+// docs/nocturne-native-abi.md §5: Nocturne のプロセスは標準入出力を持たない。
+// stdin/stdout/stderr を捏造せず、ios_base::Init のみを提供する。
+_LIBCPP_BEGIN_NAMESPACE_STD
+_LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
+
+ios_base::Init::Init() {}
+ios_base::Init::~Init() {}
+
+_LIBCPP_END_EXPLICIT_ABI_ANNOTATIONS
+_LIBCPP_END_NAMESPACE_STD
+
+#else
+
 #define ABI_NAMESPACE_STR _LIBCPP_TOSTRING(_LIBCPP_ABI_NAMESPACE)
 
 _LIBCPP_BEGIN_NAMESPACE_STD
@@ -157,3 +172,5 @@ ios_base::Init::~Init() {}
 
 _LIBCPP_END_EXPLICIT_ABI_ANNOTATIONS
 _LIBCPP_END_NAMESPACE_STD
+
+#endif // defined(__nocturne__)

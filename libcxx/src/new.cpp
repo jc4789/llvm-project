@@ -24,23 +24,14 @@ inline void __throw_bad_alloc_shim() { std::__throw_bad_alloc(); }
 #  define _LIBCPP_ASSERT_SHIM(expr, str) _LIBCPP_ASSERT(expr, str)
 
 #  if defined(__nocturne__)
-// .NOS（docs/records/nos-20261127/sekkei.md の 2.2）：置き換えられる 20 の形は、
-// C++ のランタイム（cxx.NLIB）が、置き換えられるエクスポート
-// （NOS_EXPORT_REPLACEABLE）として公開の名前でエクスポートし、プログラムが
-// 定義すれば、カーネルがプロセスの全部の参照をプログラムの定義に結ぶ。だから
-// ここでは標準の実装を内部の名前（C の名前）で定義し、公開の名前はどの
-// オブジェクトも定義しない。本体の ::operator new などの呼び出しと、ライブラリーの
-// ほかの所の確保は、定義の無い公開の名前への参照のままで、リンカーが自分の
-// 提供者へのインポート（NOS_IMPORT_OWN）にする。内部の名前と公開の名前の対応は、
-// Nocturne の木の ports/llvm/cxx.exports にある。
-// Nocturne rejects [[gnu::weak]] / __attribute__((weak)); replacement is handled
-// via NOS_EXPORT_REPLACEABLE, so emit strong definitions for the internal names.
+// Nocturne の .NOS は [[gnu::weak]] を持たず、cxx.NLIB が通常の C++ 名で
+// 20 関数をエクスポートする（宣言は <new> の _LIBCPP_OVERRIDABLE_FUNC_VIS）。
 #    undef OVERRIDABLE_FUNCTION
 #    define OVERRIDABLE_FUNCTION
 #    define _LIBCPP_NEW_DELETE_WEAK
-#    define _LIBCPP_NEW_DELETE_NAME(standard, internal) internal
-#    define _LIBCPP_NEW_DELETE_BEGIN _Pragma("GCC visibility push(default)") extern "C" {
-#    define _LIBCPP_NEW_DELETE_END } _Pragma("GCC visibility pop")
+#    define _LIBCPP_NEW_DELETE_NAME(standard, internal) standard
+#    define _LIBCPP_NEW_DELETE_BEGIN
+#    define _LIBCPP_NEW_DELETE_END
 #  else
 #    define _LIBCPP_NEW_DELETE_WEAK [[gnu::weak]]
 #    define _LIBCPP_NEW_DELETE_NAME(standard, internal) standard

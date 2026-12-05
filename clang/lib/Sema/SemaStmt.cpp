@@ -4354,6 +4354,29 @@ StmtResult Sema::BuildReturnStmt(SourceLocation ReturnLoc, Expr *RetValExp,
 StmtResult
 Sema::ActOnCXXCatchBlock(SourceLocation CatchLoc, Decl *ExDecl,
                          Stmt *HandlerBlock) {
+  if (Context.getTargetInfo().getCXXABI().isNocturne() &&
+      !isUnevaluatedContext()) {
+    if (const auto *VD = dyn_cast_or_null<VarDecl>(ExDecl)) {
+      QualType T = VD->getType().getNonReferenceType();
+      while (T->isPointerType())
+        T = T->getPointeeType();
+      auto MarkDestroy = [&](auto &Self, CXXRecordDecl *RD) -> void {
+        if (!RD || !RD->hasDefinition() || RD->isDependentContext() ||
+            RD->hasAttr<NocturneImportAttr>())
+          return;
+        if (!RD->hasTrivialDestructor()) {
+          if (CXXDestructorDecl *DD = RD->getDestructor();
+              DD && !DD->isDeleted() && DD->isDefaulted() && !DD->isDefined())
+            MarkFunctionReferenced(CatchLoc, DD);
+        }
+        for (const CXXBaseSpecifier &Base : RD->bases())
+          if (auto *BaseRD = Base.getType()->getAsCXXRecordDecl())
+            Self(Self, BaseRD->getDefinition());
+      };
+      if (auto *RD = T->getAsCXXRecordDecl())
+        MarkDestroy(MarkDestroy, RD->getDefinition());
+    }
+  }
   // There's nothing to test that ActOnExceptionDecl didn't already test.
   return new (Context)
       CXXCatchStmt(CatchLoc, cast_or_null<VarDecl>(ExDecl), HandlerBlock);

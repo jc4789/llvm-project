@@ -733,7 +733,8 @@ LIBC_INLINE FloatConvertReturn<T> decimal_exp_to_float(
     // If the mantissa is truncated, then the result may be off by the LSB, so
     // check if rounding the mantissa up changes the result. If not, then it's
     // safe, else use the fallback.
-    auto second_output = eisel_lemire<T>({mantissa + 1, exp10}, round);
+    auto second_output =
+        eisel_lemire<T>({static_cast<StorageType>(mantissa + 1), exp10}, round);
     if (second_output.has_value()) {
       if (opt_output->mantissa == second_output->mantissa &&
           opt_output->exponent == second_output->exponent) {
@@ -856,7 +857,8 @@ LIBC_INLINE FloatConvertReturn<T> binary_exp_to_float(ExpandedFloat<T> init_num,
     output.error = ERANGE;
   }
 
-  output.num = {mantissa & FPBits::FRACTION_MASK, biased_exponent};
+  output.num = {static_cast<StorageType>(mantissa & FPBits::FRACTION_MASK),
+                biased_exponent};
   return output;
 }
 

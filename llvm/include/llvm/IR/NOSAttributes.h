@@ -58,6 +58,12 @@ inline constexpr char PathSeparator = ' ';
 /// 名前付きのメタデータ。項は !{ptr 基, ptr 道, !"条件"} で、同じ基の項は照らす
 /// 順に並ぶ。
 inline constexpr StringLiteral PathsMetadata = "nocturne.paths";
+/// 名前付きのメタデータ。翻訳単位で [[nocturne::import("<lib>")]] が宣言された
+/// extern "C" 関数の !{!"名前", !"ライブラリー"}（任意のインポートは 3 項目に
+/// !"optional"）。組み込み関数や最適化で intrinsic へ下がり IR の宣言が消えた後、
+/// バックエンドが ExternalSymbol へ戻した時のインポート元を保つ。
+inline constexpr StringLiteral DeclaredImportsMetadata =
+    "nocturne.declared_imports";
 /// モジュールの旗。値はライブラリーの名前で、コンパイラーが自分で作る呼び出し
 /// （LLVM の libcall）をそのライブラリーからのインポートにする
 /// （docs/nocturne-clang-cli.md の 2.2）。

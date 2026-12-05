@@ -83,12 +83,11 @@ enum NocturneTypeKind : uint64_t {
 };
 
 enum NocturneTypeFlags : uint64_t {
-  N_CXX_TYPE_INTERNAL = 1ULL << 0,
-  N_CXX_TYPE_CONST = 1ULL << 1,
-  N_CXX_TYPE_VOLATILE = 1ULL << 2,
-  N_CXX_TYPE_RESTRICT = 1ULL << 3,
-  N_CXX_TYPE_NOEXCEPT = 1ULL << 5,
-  N_CXX_TYPE_DIAMOND = 1ULL << 6,
+  N_CXX_TYPE_CONST = 1ULL << 0,
+  N_CXX_TYPE_VOLATILE = 1ULL << 1,
+  N_CXX_TYPE_RESTRICT = 1ULL << 2,
+  N_CXX_TYPE_NOEXCEPT = 1ULL << 3,
+  N_CXX_TYPE_DIAMOND = 1ULL << 4,
 };
 
 enum NocturneBaseFlags : uint64_t {
@@ -105,16 +104,6 @@ enum NocturnePanicReason : uint64_t {
   N_CXX_PANIC_BAD_TYPEID = 5,
   N_CXX_PANIC_BAD_ARRAY_LEN = 6,
 };
-
-/// 64-bit FNV-1a hash of a canonical UTF-8 type name (excluding trailing NUL).
-static uint64_t fnv1a64(StringRef S) {
-  uint64_t Hash = 14695981039346656037ULL;
-  for (unsigned char C : S) {
-    Hash ^= C;
-    Hash *= 1099511628211ULL;
-  }
-  return Hash;
-}
 
 /// Returns true if RD has any virtual bases or any repeated (diamond) bases.
 static bool hasVirtualOrRepeatedBases(const CXXRecordDecl *RD) {
@@ -159,11 +148,11 @@ static QualType uint64Type(CodeGenModule &CGM) {
 }
 
 static llvm::FunctionCallee getExcPrepareFn(CodeGenModule &CGM) {
-  // void *n_exc_prepare(uint64_t payload_bytes, const struct n_cxx_type *type,
-  //                     void (*dtor)(void *));
+  // void *n_exc_prepare(uint64_t payload_bytes, uint64_t payload_align,
+  //                     const struct n_cxx_type *type);
   ASTContext &Ctx = CGM.getContext();
   return CGM.CreateNocturneRuntimeFunction(
-      Ctx.VoidPtrTy, {uint64Type(CGM), Ctx.VoidPtrTy, Ctx.VoidPtrTy},
+      Ctx.VoidPtrTy, {uint64Type(CGM), uint64Type(CGM), Ctx.VoidPtrTy},
       "n_exc_prepare", CodeGenModule::NocturneCxxLibrary, noUnwind(CGM));
 }
 
@@ -432,7 +421,6 @@ class NocturneCXXABI final : public CGCXXABI {
   struct RTTINameInfo {
     llvm::GlobalVariable *GV;
     uint64_t NameBytes;
-    uint64_t NameHash;
   };
 
   NocturneMangleContext &getNocturneMangleContext() {
@@ -1097,30 +1085,20 @@ void NocturneCXXABI::emitRethrow(CodeGenFunction &CGF, bool isNoReturn) {
 void NocturneCXXABI::emitThrow(CodeGenFunction &CGF, const CXXThrowExpr *E) {
   QualType ThrowType = E->getSubExpr()->getType();
   uint64_t TypeSize = getContext().getTypeSizeInChars(ThrowType).getQuantity();
+  CharUnits ExnAlign = getContext().getTypeAlignInChars(ThrowType);
 
   llvm::Constant *TypeInfo =
       CGM.GetAddrOfRTTIDescriptor(ThrowType, /*ForEH=*/true);
 
-  llvm::Constant *DtorPtr = llvm::ConstantPointerNull::get(CGM.Int8PtrTy);
-  if (const auto *RT = ThrowType->getAs<RecordType>()) {
-    const auto *RD = cast<CXXRecordDecl>(RT->getDecl());
-    if (!RD->hasTrivialDestructor()) {
-      const CXXDestructorDecl *Dtor = RD->getDestructor();
-      llvm::FunctionCallee DtorCallee =
-          CGM.getAddrAndTypeOfCXXStructor(GlobalDecl(Dtor, Dtor_Unified));
-      DtorPtr = getSingleArgCompleteDtor(DtorCallee);
-    }
-  }
-
   // Allocate and initialize exception header in a single call.
   llvm::Value *PrepareArgs[] = {
-      llvm::ConstantInt::get(CGM.Int64Ty, TypeSize), TypeInfo, DtorPtr};
+      llvm::ConstantInt::get(CGM.Int64Ty, TypeSize),
+      llvm::ConstantInt::get(CGM.Int64Ty, ExnAlign.getQuantity()), TypeInfo};
   llvm::Value *ExnPtr = CGF.EmitNounwindRuntimeCall(
       getExcPrepareFn(CGM), PrepareArgs, "exception");
 
   // Initialize exception object (pushes n_exc_discard EH cleanup and
   // deactivates it upon successful construction).
-  CharUnits ExnAlign = getContext().getTypeAlignInChars(ThrowType);
   CGF.EmitAnyExprToExn(E->getSubExpr(), Address(ExnPtr, CGF.Int8Ty, ExnAlign));
 
   CGF.EmitRuntimeCallOrInvoke(getExcRaiseFn(CGM), ExnPtr)->setDoesNotReturn();
@@ -1169,13 +1147,11 @@ NocturneCXXABI::emitRTTINameGlobal(QualType Ty, bool IsInternal) {
   StringRef SymRef = SymName.str();
   StringRef RawName = SymRef.starts_with("N!ts:") ? SymRef.substr(5) : SymRef;
   uint64_t NameBytes = RawName.size();
-  uint64_t NameHash = fnv1a64(RawName);
 
   if (llvm::GlobalVariable *Existing = CGM.getModule().getNamedGlobal(SymRef))
-    return {Existing, NameBytes, NameHash};
+    return {Existing, NameBytes};
 
-  // Trailing NUL is emitted for std::type_info::name() C-string API; runtime
-  // equality/ordering always uses name_bytes + memcmp.
+  // Trailing NUL is emitted for std::type_info::name() C-string API.
   llvm::Constant *Init =
       llvm::ConstantDataArray::getString(CGM.getLLVMContext(), RawName);
   auto Linkage = IsInternal ? llvm::GlobalValue::InternalLinkage
@@ -1190,7 +1166,7 @@ NocturneCXXABI::emitRTTINameGlobal(QualType Ty, bool IsInternal) {
   if (CGM.supportsCOMDAT() && GV->isWeakForLinker())
     GV->setComdat(CGM.getModule().getOrInsertComdat(GV->getName()));
 
-  return {GV, NameBytes, NameHash};
+  return {GV, NameBytes};
 }
 
 llvm::GlobalVariable *
@@ -1290,7 +1266,7 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   }
 
   bool IsInternal = !isExternallyVisible(Ty->getLinkage());
-  uint64_t Flags = IsInternal ? N_CXX_TYPE_INTERNAL : 0;
+  uint64_t Flags = 0;
 
   RTTINameInfo NameInfo = emitRTTINameGlobal(Ty, IsInternal);
 
@@ -1299,6 +1275,7 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   uint64_t Kind = N_CXX_TYPE_SCALAR;
   uint64_t BaseCount = 0;
   llvm::GlobalVariable *BasesGV = nullptr;
+  llvm::Constant *DestroyFn = nullptr;
   llvm::Constant *PointeeTI = nullptr;
   llvm::Constant *RecordTI = nullptr;
 
@@ -1311,6 +1288,15 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
       BaseCount = RD->getNumBases();
       if (BaseCount > 0)
         BasesGV = emitRTTIBaseArray(RD, IsInternal);
+      if (RD->hasDefinition() && !RD->hasTrivialDestructor()) {
+        if (const CXXDestructorDecl *DD = RD->getDestructor();
+            DD && !DD->isDeleted() &&
+            (DD->isDefined() || DD->isUserProvided())) {
+          llvm::FunctionCallee DtorCallee =
+              CGM.getAddrAndTypeOfCXXStructor(GlobalDecl(DD, Dtor_Unified));
+          DestroyFn = getSingleArgCompleteDtor(DtorCallee);
+        }
+      }
     }
     break;
   }
@@ -1396,29 +1382,31 @@ llvm::Constant *NocturneCXXABI::getAddrOfRTTIDescriptor(QualType Ty) {
   // (field 0).
   ConstantInitBuilder Builder(CGM);
   auto S = Builder.beginStruct();
-  // struct n_cxx_type head (40 bytes):
-  //   { uint64_t kind; uint64_t flags; int64_t name_rel;
-  //     uint64_t name_bytes; uint64_t name_hash; }
+  // struct n_cxx_type head (32 bytes):
+  //   { uint64_t kind; uint64_t flags; int64_t name_rel; uint64_t name_bytes; }
   S.addInt(CGM.Int64Ty, Kind);
   S.addInt(CGM.Int64Ty, Flags);
   S.addRelativeOffsetToPosition(CGM.Int64Ty, NameInfo.GV, /*position=*/0);
   S.addInt(CGM.Int64Ty, NameInfo.NameBytes);
-  S.addInt(CGM.Int64Ty, NameInfo.NameHash);
 
   if (Kind == N_CXX_TYPE_RECORD) {
     // struct n_cxx_record_type (56 bytes):
-    //   { head; uint64_t base_count; int64_t bases_rel; }
+    //   { head; uint64_t base_count; int64_t bases_rel; int64_t destroy_rel; }
     S.addInt(CGM.Int64Ty, BaseCount);
     if (BasesGV)
       S.addRelativeOffsetToPosition(CGM.Int64Ty, BasesGV, /*position=*/0);
     else
       S.addInt(CGM.Int64Ty, 0);
+    if (DestroyFn)
+      S.addRelativeOffsetToPosition(CGM.Int64Ty, DestroyFn, /*position=*/0);
+    else
+      S.addInt(CGM.Int64Ty, 0);
   } else if (Kind == N_CXX_TYPE_POINTER) {
-    // struct n_cxx_pointer_type (48 bytes):
+    // struct n_cxx_pointer_type (40 bytes):
     //   { head; int64_t pointee_rel; }
     S.addRelativeOffsetToPosition(CGM.Int64Ty, PointeeTI, /*position=*/0);
   } else if (Kind == N_CXX_TYPE_MEMBER_PTR) {
-    // struct n_cxx_member_ptr_type (56 bytes):
+    // struct n_cxx_member_ptr_type (48 bytes):
     //   { head; int64_t pointee_rel; int64_t record_rel; }
     S.addRelativeOffsetToPosition(CGM.Int64Ty, PointeeTI, /*position=*/0);
     S.addRelativeOffsetToPosition(CGM.Int64Ty, RecordTI, /*position=*/0);

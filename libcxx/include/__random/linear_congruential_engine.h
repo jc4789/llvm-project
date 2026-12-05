@@ -133,16 +133,16 @@ struct __lce_ta<__a, __c, 0ull, (unsigned long long)(-1), _LCE_Full> {
 // 32
 
 template <unsigned long long __a, unsigned long long __c, unsigned long long __m>
-struct __lce_ta<__a, __c, __m, unsigned(-1), _LCE_Promote> {
-  typedef unsigned result_type;
+struct __lce_ta<__a, __c, __m, static_cast<__UINT32_TYPE__>(-1), _LCE_Promote> {
+  typedef __UINT32_TYPE__ result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
     return static_cast<result_type>(__lce_ta<__a, __c, __m, (unsigned long long)(-1)>::next(__x));
   }
 };
 
 template <unsigned long long _Ap, unsigned long long _Cp, unsigned long long _Mp>
-struct __lce_ta<_Ap, _Cp, _Mp, unsigned(-1), _LCE_Schrage> {
-  typedef unsigned result_type;
+struct __lce_ta<_Ap, _Cp, _Mp, static_cast<__UINT32_TYPE__>(-1), _LCE_Schrage> {
+  typedef __UINT32_TYPE__ result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
     const result_type __a = static_cast<result_type>(_Ap);
     const result_type __c = static_cast<result_type>(_Cp);
@@ -159,8 +159,8 @@ struct __lce_ta<_Ap, _Cp, _Mp, unsigned(-1), _LCE_Schrage> {
 };
 
 template <unsigned long long _Ap, unsigned long long _Mp>
-struct __lce_ta<_Ap, 0ull, _Mp, unsigned(-1), _LCE_Schrage> {
-  typedef unsigned result_type;
+struct __lce_ta<_Ap, 0ull, _Mp, static_cast<__UINT32_TYPE__>(-1), _LCE_Schrage> {
+  typedef __UINT32_TYPE__ result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
     const result_type __a = static_cast<result_type>(_Ap);
     const result_type __m = static_cast<result_type>(_Mp);
@@ -175,8 +175,8 @@ struct __lce_ta<_Ap, 0ull, _Mp, unsigned(-1), _LCE_Schrage> {
 };
 
 template <unsigned long long _Ap, unsigned long long _Cp, unsigned long long _Mp>
-struct __lce_ta<_Ap, _Cp, _Mp, unsigned(-1), _LCE_Part> {
-  typedef unsigned result_type;
+struct __lce_ta<_Ap, _Cp, _Mp, static_cast<__UINT32_TYPE__>(-1), _LCE_Part> {
+  typedef __UINT32_TYPE__ result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
     const result_type __a = static_cast<result_type>(_Ap);
     const result_type __c = static_cast<result_type>(_Cp);
@@ -189,8 +189,8 @@ struct __lce_ta<_Ap, _Cp, _Mp, unsigned(-1), _LCE_Part> {
 };
 
 template <unsigned long long _Ap, unsigned long long _Cp, unsigned long long _Mp>
-struct __lce_ta<_Ap, _Cp, _Mp, unsigned(-1), _LCE_Full> {
-  typedef unsigned result_type;
+struct __lce_ta<_Ap, _Cp, _Mp, static_cast<__UINT32_TYPE__>(-1), _LCE_Full> {
+  typedef __UINT32_TYPE__ result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
     const result_type __a = static_cast<result_type>(_Ap);
     const result_type __c = static_cast<result_type>(_Cp);
@@ -200,8 +200,8 @@ struct __lce_ta<_Ap, _Cp, _Mp, unsigned(-1), _LCE_Full> {
 };
 
 template <unsigned long long _Ap, unsigned long long _Cp>
-struct __lce_ta<_Ap, _Cp, 0ull, unsigned(-1), _LCE_Full> {
-  typedef unsigned result_type;
+struct __lce_ta<_Ap, _Cp, 0ull, static_cast<__UINT32_TYPE__>(-1), _LCE_Full> {
+  typedef __UINT32_TYPE__ result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
     const result_type __a = static_cast<result_type>(_Ap);
     const result_type __c = static_cast<result_type>(_Cp);
@@ -215,7 +215,7 @@ template <unsigned long long __a, unsigned long long __c, unsigned long long __m
 struct __lce_ta<__a, __c, __m, (unsigned short)(-1), __mode> {
   typedef unsigned short result_type;
   _LIBCPP_HIDE_FROM_ABI static result_type next(result_type __x) {
-    return static_cast<result_type>(__lce_ta<__a, __c, __m, unsigned(-1)>::next(__x));
+    return static_cast<result_type>(__lce_ta<__a, __c, __m, static_cast<__UINT32_TYPE__>(-1)>::next(__x));
   }
 };
 

@@ -10,6 +10,7 @@
 #include "NOSMetadata.h"
 #include "common/nos.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/ADT/StringMap.h"
 #include "llvm/CodeGen/AsmPrinter.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/IR/Constants.h"
@@ -142,7 +143,23 @@ void NOSMetadata::endModule() {
     }
   }
 
-  // IR に宣言の無い、コンパイラーが作る呼び出しの相手（libcall）。
+  // IR に宣言の無い、コンパイラーが作る呼び出しの相手（libcall、および
+  // intrinsic から下がった宣言済みのインポート関数）。
+  StringMap<std::pair<StringRef, bool>> DeclaredImports;
+  if (const NamedMDNode *DI =
+          M->getNamedMetadata(nos::DeclaredImportsMetadata)) {
+    for (const MDNode *Entry : DI->operands()) {
+      if (Entry->getNumOperands() < 2)
+        continue;
+      const auto *SymName = dyn_cast<MDString>(Entry->getOperand(0));
+      const auto *LibName = dyn_cast<MDString>(Entry->getOperand(1));
+      if (!SymName || !LibName)
+        continue;
+      bool Optional = Entry->getNumOperands() >= 3;
+      DeclaredImports.try_emplace(SymName->getString(), LibName->getString(),
+                                  Optional);
+    }
+  }
   for (const auto &[Name, Shape] : ExternalCalls) {
     if (M->getNamedValue(Name))
       continue;
@@ -150,7 +167,9 @@ void NOSMetadata::endModule() {
     OS.emitSymbolAttribute(Symbol, MCSA_ELF_TypeFunction);
     if (!Shape.empty())
       OS.emitNOSShape(Symbol, Shape);
-    if (LibcallLibrary)
+    if (auto It = DeclaredImports.find(Name); It != DeclaredImports.end())
+      OS.emitNOSImport(Symbol, It->second.first, It->second.second);
+    else if (LibcallLibrary)
       OS.emitNOSImport(Symbol, *LibcallLibrary, /*Optional=*/false);
   }
 }

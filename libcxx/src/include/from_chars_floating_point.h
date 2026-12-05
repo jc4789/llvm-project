@@ -298,7 +298,7 @@ __from_chars_floating_point_hex(const char* const __first, const char* __last, c
   LIBC_NAMESPACE::shared::ExpandedFloat<_Fp> __expanded_float = {0, 0};
   if (__fractional.__mantissa != 0) {
     auto __temp = LIBC_NAMESPACE::shared::binary_exp_to_float<_Fp>(
-        {__fractional.__mantissa, __exponent},
+        {__fractional.__mantissa, static_cast<int32_t>(__exponent)},
         __fractional.__truncated,
         LIBC_NAMESPACE::shared::RoundDirection::Nearest);
     __expanded_float = __temp.num;
@@ -397,7 +397,7 @@ __from_chars_result<_Fp> __from_chars_floating_point_decimal(
     // take a __first, __n as arguments, since __first points to '-' for
     // negative values.
     auto __temp = LIBC_NAMESPACE::shared::decimal_exp_to_float<_Fp>(
-        {__fractional.__mantissa, __exponent},
+        {__fractional.__mantissa, static_cast<int32_t>(__exponent)},
         __fractional.__truncated,
         LIBC_NAMESPACE::shared::RoundDirection::Nearest,
         __ptr,

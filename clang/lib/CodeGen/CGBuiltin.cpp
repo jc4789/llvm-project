@@ -24,6 +24,7 @@
 #include "ConstantEmitter.h"
 #include "PatternInit.h"
 #include "TargetInfo.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/OSLog.h"
 #include "clang/AST/StmtVisitor.h"
 #include "clang/Basic/DiagnosticFrontend.h"
@@ -249,6 +250,25 @@ llvm::Constant *CodeGenModule::getBuiltinLibFunction(const FunctionDecl *FD,
 
   llvm::FunctionType *Ty =
     cast<llvm::FunctionType>(getTypes().ConvertType(FD->getType()));
+
+  // Nocturne では __builtin_<fn> の合成宣言に [[nocturne::import]] が付かないため、
+  // 翻訳単位で宣言されている実関数の extern "C" 宣言があればそれを引き継ぐ。
+  if (getTriple().isOSNocturne() && FD->getName() != Name) {
+    if (auto It = Context.Idents.find(Name); It != Context.Idents.end()) {
+      for (const NamedDecl *ND :
+           Context.getTranslationUnitDecl()->lookup(It->second)) {
+        if (const auto *LibFD = dyn_cast<FunctionDecl>(ND)) {
+          const FunctionDecl *Recent = LibFD->getMostRecentDecl();
+          if (Recent->isExternC() &&
+              (Recent->hasAttr<NocturneImportAttr>() ||
+               Recent->hasAttr<NocturneExportAttr>())) {
+            D = GlobalDecl(Recent);
+            break;
+          }
+        }
+      }
+    }
+  }
 
   return GetOrCreateLLVMFunction(Name, Ty, D, /*ForVTable=*/false);
 }

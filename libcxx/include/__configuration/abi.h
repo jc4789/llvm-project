@@ -34,6 +34,10 @@
 #  if defined(_WIN32) && defined(_MSC_VER)
 #    define _LIBCPP_ABI_MICROSOFT
 
+// Nocturne native 64-bit C++ ABI (docs/nocturne-cxx-abi.md)
+#  elif defined(__nocturne__)
+#    define _LIBCPP_ABI_NOCTURNE
+
 // 32-bit ARM uses the Itanium ABI with a few differences (array cookies, etc),
 // and so does 64-bit ARM on Apple platforms.
 #  elif defined(__arm__) || (defined(__APPLE__) && defined(__aarch64__))
@@ -49,7 +53,78 @@
 #  endif
 #endif
 
-#if _LIBCPP_ABI_VERSION >= 2
+#if defined(_LIBCPP_ABI_NOCTURNE)
+// docs/nocturne-cxx-abi.md §8: 上流 ABI v2 の設定のうち std::variant の index 縮小以外をすべて有効化
+#  ifndef _LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL
+#    define _LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL
+#  endif
+#  ifndef _LIBCPP_ABI_ALTERNATE_STRING_LAYOUT
+#    define _LIBCPP_ABI_ALTERNATE_STRING_LAYOUT
+#  endif
+#  ifndef _LIBCPP_ABI_ATOMIC_WAIT_NATIVE_BY_SIZE
+#    define _LIBCPP_ABI_ATOMIC_WAIT_NATIVE_BY_SIZE
+#  endif
+#  ifndef _LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI
+#    define _LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI
+#  endif
+#  ifndef _LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI
+#    define _LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI
+#  endif
+#  ifndef _LIBCPP_ABI_FIX_CITYHASH_IMPLEMENTATION
+#    define _LIBCPP_ABI_FIX_CITYHASH_IMPLEMENTATION
+#  endif
+#  ifndef _LIBCPP_ABI_FIX_UNORDERED_CONTAINER_SIZE_TYPE
+#    define _LIBCPP_ABI_FIX_UNORDERED_CONTAINER_SIZE_TYPE
+#  endif
+#  ifndef _LIBCPP_ABI_INCOMPLETE_TYPES_IN_DEQUE
+#    define _LIBCPP_ABI_INCOMPLETE_TYPES_IN_DEQUE
+#  endif
+#  ifndef _LIBCPP_ABI_IOS_ALLOW_ARBITRARY_FILL_VALUE
+#    define _LIBCPP_ABI_IOS_ALLOW_ARBITRARY_FILL_VALUE
+#  endif
+#  ifndef _LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING
+#    define _LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING
+#  endif
+#  ifndef _LIBCPP_ABI_NO_FILESYSTEM_INLINE_NAMESPACE
+#    define _LIBCPP_ABI_NO_FILESYSTEM_INLINE_NAMESPACE
+#  endif
+#  ifndef _LIBCPP_ABI_NO_ITERATOR_BASES
+#    define _LIBCPP_ABI_NO_ITERATOR_BASES
+#  endif
+#  ifndef _LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT
+#    define _LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT
+#  endif
+#  ifndef _LIBCPP_ABI_NO_REVERSE_ITERATOR_SECOND_MEMBER
+#    define _LIBCPP_ABI_NO_REVERSE_ITERATOR_SECOND_MEMBER
+#  endif
+#  ifndef _LIBCPP_ABI_OPTIMIZED_FUNCTION
+#    define _LIBCPP_ABI_OPTIMIZED_FUNCTION
+#  endif
+#  ifndef _LIBCPP_ABI_REGEX_CONSTANTS_NONZERO
+#    define _LIBCPP_ABI_REGEX_CONSTANTS_NONZERO
+#  endif
+#  ifndef _LIBCPP_ABI_VECTOR_LAYOUT_SIZE_BASED
+#    define _LIBCPP_ABI_VECTOR_LAYOUT_SIZE_BASED
+#  endif
+#  ifndef _LIBCPP_ABI_STRING_OPTIMIZED_EXTERNAL_INSTANTIATION
+#    define _LIBCPP_ABI_STRING_OPTIMIZED_EXTERNAL_INSTANTIATION
+#  endif
+#  ifndef _LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY
+#    define _LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY
+#  endif
+#  ifndef _LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW
+#    define _LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW
+#  endif
+#  ifndef _LIBCPP_ABI_TRIVIALLY_COPYABLE_BIT_ITERATOR
+#    define _LIBCPP_ABI_TRIVIALLY_COPYABLE_BIT_ITERATOR
+#  endif
+#  ifndef _LIBCPP_ABI_USE_SMALL_DEQUE_BLOCK_SIZE
+#    define _LIBCPP_ABI_USE_SMALL_DEQUE_BLOCK_SIZE
+#  endif
+#  ifndef _LIBCPP_ABI_VECTORIZED_MERSENNE_TWISTER_ENGINE
+#    define _LIBCPP_ABI_VECTORIZED_MERSENNE_TWISTER_ENGINE
+#  endif
+#elif _LIBCPP_ABI_VERSION >= 2
 // TODO: Move the description of the remaining ABI flags to ABIGuarantees.rst or remove them.
 
 // According to the Standard, `bitset::operator[] const` returns bool

@@ -15,7 +15,7 @@
 #if !defined(__need_infinity_nan)
 #define __need_float_float
 #if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L) ||              \
-    !defined(__STRICT_ANSI__)
+    defined(__nocturne__) || !defined(__STRICT_ANSI__)
 #define __need_infinity_nan
 #endif
 #include <__float_header_macro.h>

@@ -32,6 +32,10 @@
 #  define NOMINMAX
 #  include <windows.h>
 #elif defined(__nocturne__)
+#  include <mutex>
+extern "C" {
+#  include <nocturne/core/frame.h>
+}
 #  include <nocturne/core.h>
 #else
 #  include <dirent.h>
@@ -88,6 +92,60 @@ using parser::createView;
 using parser::PathParser;
 using parser::string_view_t;
 
+#if defined(__nocturne__)
+namespace detail {
+
+namespace {
+mutex& current_dir_mutex() {
+  static mutex m;
+  return m;
+}
+string& current_dir_storage() {
+  static string s;
+  return s;
+}
+} // namespace
+
+n_result get_current_dir(string& out) {
+  lock_guard<mutex> lock(current_dir_mutex());
+  string& cur = current_dir_storage();
+  if (!cur.empty()) {
+    out = cur;
+    return 0;
+  }
+  const struct n_startup_frame* start = n_process_startup();
+  if (!start || !start->program)
+    return -N_ERR_NOT_FOUND;
+  n_result r = query_handle_path(start->program, cur);
+  if (r < 0)
+    return r;
+  out = cur;
+  return 0;
+}
+
+n_result set_current_dir(const path& p) {
+  OwnedHandle h;
+  n_result r = open_store_path(p, N_STORE_ACCESS_READ | N_ACCESS_QUERY, h);
+  if (r < 0)
+    return r;
+  StoreEntry info;
+  r = query_handle_info(h.h, info);
+  if (r < 0)
+    return r;
+  if (info.is_file)
+    return -N_ERR_WRONG_TYPE;
+  string full;
+  r = query_handle_path(h.h, full);
+  if (r < 0)
+    return r;
+  lock_guard<mutex> lock(current_dir_mutex());
+  current_dir_storage() = std::move(full);
+  return 0;
+}
+
+} // namespace detail
+#endif
+
 static path __do_absolute(const path& p, path* cwd, error_code* ec) {
   if (ec)
     ec->clear();
@@ -110,12 +168,12 @@ path __canonical(path const& orig_p, error_code* ec) {
 
   path p = __do_absolute(orig_p, &cwd, ec);
 #if defined(__nocturne__)
-  // リンクが無いので、"." と ".." を解いた完全なパスは、項があれば正規の形。
+  // リンクが無いので、開いたハンドルの N_STORE_QUERY_PATH が正規の形。
+  detail::OwnedHandle h;
+  n_result r = detail::open_store_path(p, N_ACCESS_QUERY, h);
   string full;
-  n_entry e;
-  n_result r = detail::complete_path(p, full);
   if (r >= 0)
-    r = detail::entry_info(full, e);
+    r = detail::query_handle_path(h.h, full);
   if (r < 0)
     return err.report(detail::native_error(r));
   return {full};
@@ -149,7 +207,7 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
   // どの項もリンクではないので、リンクの選びはここで何も変えない。
   (void)sym_status;
   (void)sym_status2;
-  n_entry f_e, t_e;
+  detail::StoreEntry f_e, t_e;
   const file_status f = detail::entry_status(from, f_e, &m_ec1);
   if (m_ec1)
     return err.report(m_ec1);
@@ -159,7 +217,8 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
   if (not status_known(t))
     return err.report(m_ec1);
 
-  if (!exists(f) || (is_directory(f) && is_regular_file(t)) || (exists(t) && f_e.id == t_e.id)) {
+  if (!exists(f) || (is_directory(f) && is_regular_file(t)) ||
+      (exists(t) && f_e.volume_id == t_e.volume_id && f_e.node_id == t_e.node_id)) {
     return err.report(errc::function_not_supported);
   }
 #else
@@ -231,86 +290,25 @@ void __copy(const path& from, const path& to, copy_options options, error_code* 
 }
 
 #if defined(__nocturne__)
-namespace detail {
-namespace {
-
-// 一時のフォルダーの新しい文書。publish が別の名前を与えていなければ、これと一緒に消える。
-struct TemporaryDocument {
-  string name;
-  Document doc;
-
-  TemporaryDocument()                                    = default;
-  TemporaryDocument(const TemporaryDocument&)            = delete;
-  TemporaryDocument& operator=(const TemporaryDocument&) = delete;
-  ~TemporaryDocument() {
-    doc.close();
-    if (!name.empty())
-      n_entry_remove(name.data(), name.size());
-  }
-
-  // どの項も持たない乱数の名前で作る。name は文書ができてから置くので、ほかの者の文書を消さない。
-  n_result create() {
-    static const char digits[] = "0123456789abcdef";
-    string folder;
-    n_result r = temp_folder(folder);
-    for (int tries = 0; r >= 0 && tries < 100; ++tries) {
-      uint64_t number;
-      if ((r = n_random(reinterpret_cast<uint8_t*>(&number), sizeof(number))) < 0)
-        break;
-      char leaf[] = "copy-0000000000000000";
-      for (int i = 0; i < 16; ++i)
-        leaf[5 + i] = digits[(number >> (4 * i)) & 15];
-      string full;
-      if ((r = complete_path(path(folder) / leaf, full)) >= 0 && (r = doc.open(full, N_DOCUMENT_ACCESS_CREATE)) >= 0) {
-        name = std::move(full);
-        break;
-      }
-      if (r != -N_ERR_EXISTS)
-        break;
-      r = 0;
-    }
-    return r < 0 ? r : name.empty() ? -N_ERR_EXISTS : 0;
-  }
-
-  // 書いたものを保存してから、文書に名前 to を与える。replace なら、そこにある文書は同じ保存で消える。
-  n_result publish(const string& to, bool replace) {
-    n_result r = doc.close();
-    if (r >= 0)
-      r = replace ? n_entry_replace(name.data(), name.size(), to.data(), to.size())
-                  : n_entry_move(name.data(), name.size(), to.data(), to.size());
-    if (r >= 0)
-      name.clear();
-    return r;
-  }
-};
-
-} // namespace
-} // namespace detail
-
 bool __copy_file(const path& from, const path& to, copy_options options, error_code* ec) {
   ErrorHandler<bool> err("copy_file", ec, &to, &from);
 
-  string from_full, to_full;
-  n_result r = detail::complete_path(from, from_full);
-  if (r >= 0)
-    r = detail::complete_path(to, to_full);
+  detail::OwnedHandle in;
+  n_result r = detail::open_store_path(from, N_STORE_ACCESS_READ | N_ACCESS_QUERY, in);
   if (r < 0)
     return err.report(detail::native_error(r));
-
-  detail::Document in;
-  if ((r = in.open(from_full, N_DOCUMENT_ACCESS_READ)) < 0)
+  detail::StoreEntry from_e;
+  if ((r = detail::query_handle_info(in.h, from_e)) < 0)
     return err.report(detail::native_error(r));
-  n_entry from_e = {};
-  from_e.bytes   = sizeof from_e;
-  if ((r = n_document_info(in.d, &from_e)) < 0)
-    return err.report(detail::native_error(r));
+  if (!from_e.is_file)
+    return err.report(errc::not_supported);
 
   const bool skip_existing      = bool(copy_options::skip_existing & options);
   const bool update_existing    = bool(copy_options::update_existing & options);
   const bool overwrite_existing = bool(copy_options::overwrite_existing & options);
 
   error_code m_ec;
-  n_entry to_e;
+  detail::StoreEntry to_e;
   file_status to_st = detail::entry_status(to, to_e, &m_ec);
   if (!status_known(to_st))
     return err.report(m_ec);
@@ -319,7 +317,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   if (to_exists && !is_regular_file(to_st))
     return err.report(errc::not_supported);
 
-  if (to_exists && from_e.id == to_e.id)
+  if (to_exists && from_e.volume_id == to_e.volume_id && from_e.node_id == to_e.node_id)
     return err.report(errc::file_exists);
 
   if (to_exists && skip_existing)
@@ -327,8 +325,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
 
   bool ShouldCopy = [&]() {
     if (to_exists && update_existing)
-      return from_e.modified > to_e.modified ||
-             (from_e.modified == to_e.modified && from_e.modified_ns > to_e.modified_ns);
+      return from_e.modified > to_e.modified;
     if (!to_exists || overwrite_existing)
       return true;
     return err.report(errc::file_exists);
@@ -336,30 +333,74 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   if (!ShouldCopy)
     return false;
 
-  // コピーは自分の文書に作り、全部を保存してから to の名前を取る：それより前の失敗は to を前のまま残す。
-  // （replace の形の文書はやめられない：閉じると保存する。）
+  detail::OwnedHandle to_parent;
+  string to_leaf;
+  if ((r = detail::open_store_parent(to, N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE, to_parent, to_leaf)) < 0)
+    return err.report(detail::native_error(r));
+
+  detail::OwnedHandle target;
+  detail::OwnedHandle writer;
+  bool created_new = false;
+  if (to_exists) {
+    if ((r = detail::open_store_child(to_parent.h, to_leaf, N_STORE_ACCESS_WRITE, 0, N_TYPE_FILE, target)) < 0)
+      return err.report(detail::native_error(r));
+    n_handle rw = 0;
+    if ((r = n_handle_call(target.h, N_STORE_REWRITE, &rw, sizeof(rw))) < 0)
+      return err.report(detail::native_error(r));
+    writer.reset(rw, true);
+  } else {
+    if ((r = detail::open_store_child(
+             to_parent.h, to_leaf, N_STORE_ACCESS_WRITE, N_STORE_OPEN_CREATE | N_STORE_OPEN_NEW, N_TYPE_FILE, writer)) <
+        0)
+      return err.report(detail::native_error(r));
+    created_new = true;
+  }
+
   const size_t chunk = 1 << 20;
   unique_ptr<uint8_t[]> buffer(new uint8_t[chunk]);
-  detail::TemporaryDocument out;
-  if ((r = out.create()) < 0)
-    return err.report(detail::native_error(r));
   for (uint64_t offset = 0;;) {
-    n_result n = n_document_read_at(in.d, offset, buffer.get(), chunk);
-    if (n < 0)
+    n_result n = detail::store_io(
+        in.h, N_STORE_READ, offset, reinterpret_cast<uint64_t>(buffer.get()), chunk, 0);
+    if (n < 0) {
+      writer.close();
+      if (created_new) {
+        struct n_store_name rm = {detail::text_of(to_leaf)};
+        n_handle_call(to_parent.h, N_STORE_REMOVE, &rm, sizeof(rm));
+      }
       return err.report(detail::native_error(n));
+    }
     if (n == 0)
       break;
-    n_result written = n_document_write_at(out.doc.d, offset, buffer.get(), static_cast<size_t>(n));
-    if (written < 0)
-      return err.report(detail::native_error(written));
-    if (written != n)
-      return err.report(errc::io_error);
+    uint64_t done = 0;
+    while (done < static_cast<uint64_t>(n)) {
+      n_result w = detail::store_io(
+          writer.h,
+          N_STORE_WRITE,
+          offset + done,
+          reinterpret_cast<uint64_t>(buffer.get() + done),
+          static_cast<uint64_t>(n) - done,
+          0);
+      if (w < 0) {
+        writer.close();
+        if (created_new) {
+          struct n_store_name rm = {detail::text_of(to_leaf)};
+          n_handle_call(to_parent.h, N_STORE_REMOVE, &rm, sizeof(rm));
+        }
+        return err.report(detail::native_error(w));
+      }
+      done += w ? static_cast<uint64_t>(w) : (static_cast<uint64_t>(n) - done);
+    }
     offset += static_cast<uint64_t>(n);
   }
-  // to の文書は、上で to を見た時にあった時だけ置き換える：その後にできたものは頼まれずに上書きしない
-  // （N_ERR_EXISTS）。
-  if ((r = out.publish(to_full, to_exists)) < 0)
+
+  if ((r = detail::store_io(writer.h, N_STORE_COMMIT, 0, 0, 0, 0)) < 0) {
+    writer.close();
+    if (created_new) {
+      struct n_store_name rm = {detail::text_of(to_leaf)};
+      n_handle_call(to_parent.h, N_STORE_REMOVE, &rm, sizeof(rm));
+    }
     return err.report(detail::native_error(r));
+  }
   return true;
 }
 #else
@@ -678,7 +719,15 @@ bool __create_directory(const path& p, error_code* ec) {
   ErrorHandler<bool> err("create_directory", ec, &p);
 
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, [](const string& full) { return n_folder_create(full.data(), full.size()); });
+  detail::OwnedHandle parent;
+  string leaf;
+  n_result r = detail::open_store_parent(p, N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE, parent, leaf);
+  if (r >= 0) {
+    detail::OwnedHandle created;
+    r = detail::open_store_child(
+        parent.h, leaf, N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE, N_STORE_OPEN_CREATE | N_STORE_OPEN_NEW,
+        "node_general", created);
+  }
   if (r >= 0)
     return true;
 
@@ -769,9 +818,8 @@ path __current_path(error_code* ec) {
   ErrorHandler<path> err("current_path", ec);
 
 #if defined(__nocturne__)
-  // アプリの今のフォルダー。完全でないパスはその中。
   string full;
-  n_result r = detail::out_text([](char* text, size_t capacity) { return n_folder(text, capacity); }, full);
+  n_result r = detail::get_current_dir(full);
   if (r < 0)
     return err.report(detail::native_error(r));
   return {full};
@@ -822,7 +870,7 @@ path __current_path(error_code* ec) {
 void __current_path(const path& p, error_code* ec) {
   ErrorHandler<void> err("current_path", ec, &p);
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, [](const string& full) { return n_folder_set(full.data(), full.size()); });
+  n_result r = detail::set_current_dir(p);
   if (r < 0)
     err.report(detail::native_error(r));
 #else
@@ -836,8 +884,7 @@ bool __equivalent(const path& p1, const path& p2, error_code* ec) {
 
   error_code ec1, ec2;
 #if defined(__nocturne__)
-  // 項の id は、パスが名前をどう綴っても、その項そのもの。
-  n_entry e1, e2;
+  detail::StoreEntry e1, e2;
   auto s1 = detail::entry_status(p1, e1, &ec1);
   if (!exists(s1))
     return err.report(errc::not_supported);
@@ -845,7 +892,7 @@ bool __equivalent(const path& p1, const path& p2, error_code* ec) {
   if (!exists(s2))
     return err.report(errc::not_supported);
 
-  return e1.id == e2.id;
+  return e1.volume_id == e2.volume_id && e1.node_id == e2.node_id;
 #else
   StatT st1 = {}, st2 = {};
   auto s1 = detail::posix_stat(p1.native(), st1, &ec1);
@@ -864,7 +911,7 @@ uintmax_t __file_size(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  n_entry st;
+  detail::StoreEntry st;
   file_status fst = detail::entry_status(p, st, &m_ec);
 #else
   StatT st;
@@ -908,7 +955,7 @@ bool __fs_is_empty(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  n_entry pst;
+  detail::StoreEntry pst;
   auto st = detail::entry_status(p, pst, &m_ec);
 #else
   StatT pst;
@@ -939,7 +986,7 @@ file_time_type __last_write_time(const path& p, error_code* ec) {
 
   error_code m_ec;
 #if defined(__nocturne__)
-  n_entry e;
+  detail::StoreEntry e;
   detail::entry_status(p, e, &m_ec);
   if (m_ec)
     return err.report(m_ec);
@@ -961,13 +1008,16 @@ void __last_write_time(const path& p, file_time_type new_time, error_code* ec) {
   ErrorHandler<void> err("last_write_time", ec, &p);
 
 #if defined(__nocturne__)
-  // 項の時刻は最後に変わった時刻で、壁時計の ns（1970 より前でない）で置く（n_entry_set_modified）。
+  // 項の時刻は最後に変わった時刻で、壁時計の ns（N_STORE_SET_MODIFIED）。
   TimeSpec ts;
-  if (!fs_time::convert_to_timespec(ts, new_time) || ts.tv_sec < 0 || ts.tv_sec > INT64_MAX / 1000000000 - 1)
+  if (!fs_time::convert_to_timespec(ts, new_time) || ts.tv_sec < INT64_MIN / 1000000000 + 1 ||
+      ts.tv_sec > INT64_MAX / 1000000000 - 1)
     return err.report(errc::value_too_large);
   int64_t wall_ns = static_cast<int64_t>(ts.tv_sec) * 1000000000 + ts.tv_nsec;
-  n_result r      = detail::with_complete_path(
-      p, [&](const string& full) { return n_entry_set_modified(full.data(), full.size(), wall_ns); });
+  detail::OwnedHandle h;
+  n_result r = detail::open_store_path(p, N_STORE_ACCESS_WRITE, h);
+  if (r >= 0)
+    r = n_handle_call(h.h, N_STORE_SET_MODIFIED, &wall_ns, sizeof(wall_ns));
   if (r < 0)
     return err.report(detail::native_error(r));
 #elif defined(_LIBCPP_WIN32API)
@@ -1102,7 +1152,30 @@ path __read_symlink(const path& p, error_code* ec) {
 bool __remove(const path& p, error_code* ec) {
   ErrorHandler<bool> err("remove", ec, &p);
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, [](const string& full) { return n_entry_remove(full.data(), full.size()); });
+  // N_STORE_REMOVE はノードの下も消すため、空でないディレクトリは規格どおり拒否する。
+  {
+    detail::OwnedHandle target;
+    n_result qr = detail::open_store_path(p, N_STORE_ACCESS_READ | N_ACCESS_QUERY, target);
+    if (qr == -N_ERR_NOT_FOUND || qr == -N_ERR_WRONG_TYPE)
+      return false;
+    if (qr >= 0) {
+      detail::StoreEntry info;
+      if (detail::query_handle_info(target.h, info) >= 0 && !info.is_file) {
+        vector<detail::StoreEntry> children;
+        if (detail::list_store_children(target.h, children) > 0) {
+          err.report(errc::directory_not_empty);
+          return false;
+        }
+      }
+    }
+  }
+  detail::OwnedHandle parent;
+  string leaf;
+  n_result r = detail::open_store_parent(p, N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE, parent, leaf);
+  if (r >= 0) {
+    struct n_store_name args = {detail::text_of(leaf)};
+    r                        = n_handle_call(parent.h, N_STORE_REMOVE, &args, sizeof(args));
+  }
   if (r < 0) {
     if (r != -N_ERR_NOT_FOUND)
       err.report(detail::native_error(r));
@@ -1271,13 +1344,15 @@ uintmax_t __remove_all(const path& p, error_code* ec) {
 void __rename(const path& from, const path& to, error_code* ec) {
   ErrorHandler<void> err("rename", ec, &from, &to);
 #if defined(__nocturne__)
-  // 文書は文書の名前を取れ、その文書は消える。to にあるほかの項は、フォルダーも、N_ERR_EXISTS。
-  string from_full;
-  n_result r = detail::complete_path(from, from_full);
+  detail::OwnedHandle from_parent, to_parent;
+  string from_leaf, to_leaf;
+  n_result r = detail::open_store_parent(from, N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE, from_parent, from_leaf);
   if (r >= 0)
-    r = detail::with_complete_path(to, [&](const string& to_full) {
-      return n_entry_replace(from_full.data(), from_full.size(), to_full.data(), to_full.size());
-    });
+    r = detail::open_store_parent(to, N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE, to_parent, to_leaf);
+  if (r >= 0) {
+    struct n_store_move args = {detail::text_of(from_leaf), to_parent.h, detail::text_of(to_leaf)};
+    r                        = n_handle_call(from_parent.h, N_STORE_REPLACE, &args, sizeof(args));
+  }
   if (r < 0)
     err.report(detail::native_error(r));
 #else
@@ -1289,14 +1364,12 @@ void __rename(const path& from, const path& to, error_code* ec) {
 void __resize_file(const path& p, uintmax_t size, error_code* ec) {
   ErrorHandler<void> err("resize_file", ec, &p);
 #if defined(__nocturne__)
-  n_result r = detail::with_complete_path(p, [&](const string& full) {
-    detail::Document doc;
-    n_result resized = doc.open(full, N_DOCUMENT_ACCESS_EDIT);
-    if (resized >= 0)
-      resized = n_document_set_size(doc.d, size);
-    n_result saved = doc.close();
-    return resized < 0 ? resized : saved;
-  });
+  detail::OwnedHandle h;
+  n_result r = detail::open_store_path(p, N_STORE_ACCESS_WRITE, h);
+  if (r >= 0)
+    r = detail::store_io(h.h, N_STORE_SET_SIZE, size, 0, 0, 0);
+  if (r >= 0)
+    r = detail::store_io(h.h, N_STORE_COMMIT, 0, 0, 0, 0);
   if (r < 0)
     return err.report(detail::native_error(r));
 #else
@@ -1309,17 +1382,19 @@ space_info __space(const path& p, error_code* ec) {
   ErrorHandler<void> err("space", ec, &p);
   space_info si;
 #if defined(__nocturne__)
-  // ボリュームは C: だけ（n_store_space）。
-  struct n_store_usage usage = {};
-  usage.bytes                = sizeof usage;
-  if (n_result r = n_store_space(&usage); r < 0) {
+  detail::OwnedHandle h;
+  n_result r = detail::open_store_path(p, N_ACCESS_QUERY, h);
+  struct n_store_volume vol = {};
+  if (r >= 0)
+    r = detail::query_handle_volume(h.h, vol);
+  if (r < 0) {
     err.report(detail::native_error(r));
     si.capacity = si.free = si.available = static_cast<uintmax_t>(-1);
     return si;
   }
-  si.capacity  = usage.total;
-  si.free      = usage.total - usage.used;
-  si.available = usage.available;
+  si.capacity  = vol.total;
+  si.free      = vol.total >= vol.used ? vol.total - vol.used : 0;
+  si.available = vol.available;
   return si;
 #else
   detail::StatVFS m_svfs = {};

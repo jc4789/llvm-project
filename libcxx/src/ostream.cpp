@@ -12,7 +12,9 @@
 #endif
 #include <ostream>
 
-#include "std_stream.h"
+#if !defined(__nocturne__)
+#  include "std_stream.h"
+#endif
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
@@ -32,8 +34,10 @@ _LIBCPP_EXPORTED_FROM_ABI FILE* __get_ostream_file(ostream& __os) {
     return __buffer->__file_;
 #  endif
 
+#  if !defined(__nocturne__)
   if (auto* __buffer = dynamic_cast<__stdoutbuf<char>*>(__rdbuf))
     return __buffer->__file_;
+#  endif
 #endif // _LIBCPP_HAS_RTTI
 
   return nullptr;

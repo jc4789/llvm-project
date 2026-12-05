@@ -430,7 +430,10 @@ void ImageWriter::collectUnwind(Part &part) {
           error(describeRelocation(c, *s->second) + "：巻き戻しの記録の start が CODE の塊を指していない");
           continue;
         }
-        Chunk *codeChunk = keptChunk(st.chunk);
+        // REPEATABLE で捨てた CODE 塊に付く巻き戻し記録は捨てる。
+        if (st.chunk->kept)
+          continue;
+        Chunk *codeChunk = st.chunk;
         if (!codeChunk->live)
           continue;
         UnwindRecord u;

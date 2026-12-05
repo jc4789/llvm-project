@@ -553,6 +553,25 @@ ExprResult Sema::BuildCXXTypeId(QualType TypeInfoType,
       RequireCompleteType(TypeidLoc, T, diag::err_incomplete_typeid))
     return ExprError();
 
+  if (Context.getTargetInfo().getCXXABI().isNocturne() &&
+      !isUnevaluatedContext()) {
+    auto MarkDestroy = [&](auto &Self, CXXRecordDecl *RD) -> void {
+      if (!RD || !RD->hasDefinition() || RD->isDependentContext() ||
+          RD->hasAttr<NocturneImportAttr>())
+        return;
+      if (!RD->hasTrivialDestructor()) {
+        if (CXXDestructorDecl *DD = RD->getDestructor();
+            DD && !DD->isDeleted() && DD->isDefaulted() && !DD->isDefined())
+          MarkFunctionReferenced(TypeidLoc, DD);
+      }
+      for (const CXXBaseSpecifier &Base : RD->bases())
+        if (auto *BaseRD = Base.getType()->getAsCXXRecordDecl())
+          Self(Self, BaseRD->getDefinition());
+    };
+    if (auto *RD = T->getAsCXXRecordDecl())
+      MarkDestroy(MarkDestroy, RD->getDefinition());
+  }
+
   if (T->isVariablyModifiedType())
     return ExprError(Diag(TypeidLoc, diag::err_variably_modified_typeid) << T);
 
@@ -600,6 +619,22 @@ ExprResult Sema::BuildCXXTypeId(QualType TypeInfoType,
         // We require a vtable to query the type at run time.
         MarkVTableUsed(TypeidLoc, RecordD);
         WasEvaluated = true;
+      } else if (Context.getTargetInfo().getCXXABI().isNocturne() &&
+                 !isUnevaluatedContext()) {
+        auto MarkDestroy = [&](auto &Self, CXXRecordDecl *RD) -> void {
+          if (!RD || !RD->hasDefinition() || RD->isDependentContext() ||
+              RD->hasAttr<NocturneImportAttr>())
+            return;
+          if (!RD->hasTrivialDestructor()) {
+            if (CXXDestructorDecl *DD = RD->getDestructor();
+                DD && !DD->isDeleted() && DD->isDefaulted() && !DD->isDefined())
+              MarkFunctionReferenced(TypeidLoc, DD);
+          }
+          for (const CXXBaseSpecifier &Base : RD->bases())
+            if (auto *BaseRD = Base.getType()->getAsCXXRecordDecl())
+              Self(Self, BaseRD->getDefinition());
+        };
+        MarkDestroy(MarkDestroy, RecordD->getDefinition());
       }
     }
 

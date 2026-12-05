@@ -16,6 +16,9 @@
 #include <ctime>
 #include <errno.h>
 #include <threads.h>
+#if defined(__nocturne__)
+#  include <stdlib.h>
+#endif
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
 #  pragma GCC system_header
@@ -29,9 +32,15 @@ using __libcpp_timespec_t = ::timespec;
 // Mutex
 //
 typedef mtx_t __libcpp_mutex_t;
+#if defined(__nocturne__)
+// user/lib/c/src/threads.c: mtx_init は kind = type + 1 を設定する（0 は未初期化）。
+#  define _LIBCPP_MUTEX_INITIALIZER                                                                                    \
+    { 0, static_cast<uint64_t>(mtx_plain) + 1, 0, 0 }
+#else
 // mtx_t is a struct so using {} for initialization is valid.
-#define _LIBCPP_MUTEX_INITIALIZER                                                                                      \
-  {}
+#  define _LIBCPP_MUTEX_INITIALIZER                                                                                    \
+    {}
+#endif
 
 typedef mtx_t __libcpp_recursive_mutex_t;
 
@@ -147,10 +156,42 @@ inline _LIBCPP_HIDE_FROM_ABI bool __libcpp_thread_isnull(const __libcpp_thread_t
   return __libcpp_thread_get_id(__t) == 0;
 }
 
+#if defined(__nocturne__)
+struct __libcpp_c11_thread_start {
+  void* (*__fn)(void*);
+  void* __arg;
+};
+
+extern "C" {
+static inline int __libcpp_c11_thread_trampoline(void* __raw) {
+  auto* __start    = static_cast<__libcpp_c11_thread_start*>(__raw);
+  void* (*__fn)(void*) = __start->__fn;
+  void* __arg          = __start->__arg;
+  ::free(__start);
+  __fn(__arg);
+  return 0;
+}
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_thread_create(__libcpp_thread_t* __t, void* (*__func)(void*), void* __arg) {
+  auto* __start = static_cast<__libcpp_c11_thread_start*>(::malloc(sizeof(__libcpp_c11_thread_start)));
+  if (__start == nullptr)
+    return ENOMEM;
+  __start->__fn  = __func;
+  __start->__arg = __arg;
+  int __ec       = thrd_create(__t, __libcpp_c11_thread_trampoline, __start);
+  if (__ec != thrd_success) {
+    ::free(__start);
+    return __ec == thrd_nomem ? ENOMEM : __ec;
+  }
+  return 0;
+}
+#else
 inline _LIBCPP_HIDE_FROM_ABI int __libcpp_thread_create(__libcpp_thread_t* __t, void* (*__func)(void*), void* __arg) {
   int __ec = thrd_create(__t, reinterpret_cast<thrd_start_t>(__func), __arg);
   return __ec == thrd_nomem ? ENOMEM : __ec;
 }
+#endif
 
 inline _LIBCPP_HIDE_FROM_ABI __libcpp_thread_id __libcpp_thread_get_current_id() { return thrd_current(); }
 

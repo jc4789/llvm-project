@@ -33,6 +33,18 @@ std::optional<StringRef> nos::getImportLibrary(const GlobalValue &GV) {
   if (!F || F->isIntrinsic() || F->hasFnAttribute(ShapeAttr) ||
       !F->getParent())
     return std::nullopt;
+  if (const NamedMDNode *DI =
+          F->getParent()->getNamedMetadata(DeclaredImportsMetadata)) {
+    StringRef SymName = F->getName();
+    for (const MDNode *Entry : DI->operands()) {
+      if (Entry->getNumOperands() < 2)
+        continue;
+      const auto *NameMD = dyn_cast<MDString>(Entry->getOperand(0));
+      const auto *LibMD = dyn_cast<MDString>(Entry->getOperand(1));
+      if (NameMD && LibMD && NameMD->getString() == SymName)
+        return LibMD->getString();
+    }
+  }
   return getLibcallLibrary(*F->getParent());
 }
 

@@ -76,7 +76,7 @@
 
 #elif defined(__nocturne__)
 
-#  include <nocturne/core/thread.h>
+#  include <nocturne/core/queue.h>
 #  include <nocturne/core/time.h>
 
 #else // <- Add other operating systems here
@@ -368,31 +368,24 @@ static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
 
 #elif defined(__nocturne__)
 
-// Nocturne は 4 byte と 8 byte の語を締め切りまで待つ。締め切りは単調時計の上の
+// Nocturne は 8 byte の語を締め切りまで待つ（core/queue.h）。締め切りは単調時計の上の
 // ns の時刻（N_CLOCK_NEVER は終わり無し）で、今からの時間切れをそれにする。
 template <std::size_t _Size, class MaybeTimeout>
 static void __platform_wait_on_address(void const* __ptr, void const* __val, MaybeTimeout maybe_timeout_ns) {
-  static_assert(_Size == 4 || _Size == 8, "Can only wait on 4- or 8-byte values");
+  static_assert(_Size == 8, "Nocturne n_wait_on_address waits on 8-byte values");
   uint64_t __deadline = N_CLOCK_NEVER;
   if constexpr (!is_same_v<MaybeTimeout, NoTimeout>) {
     __deadline = n_clock_after(static_cast<uint64_t>(maybe_timeout_ns));
   }
-  if constexpr (_Size == 4) {
-    uint32_t __expected;
-    std::memcpy(&__expected, __val, _Size);
-    n_wait_on_address(reinterpret_cast<size_t>(__ptr), __expected, __deadline);
-  } else {
-    uint64_t __expected;
-    std::memcpy(&__expected, __val, _Size);
-    n_wait_on_address64(reinterpret_cast<size_t>(__ptr), __expected, __deadline);
-  }
+  uint64_t __expected;
+  std::memcpy(&__expected, __val, _Size);
+  n_wait_on_address(static_cast<const volatile uint64_t*>(__ptr), __expected, __deadline);
 }
 
 template <std::size_t _Size>
 static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
-  static_assert(_Size == 4 || _Size == 8, "Can only wake up on 4- or 8-byte values");
-  // 数 0 は待つ者を全部目覚めさせる。
-  n_wake_address(reinterpret_cast<size_t>(__ptr), __notify_one ? 1 : 0);
+  static_assert(_Size == 8, "Nocturne n_wake_address wakes 8-byte values");
+  n_wake_address(static_cast<const volatile uint64_t*>(__ptr), __notify_one ? 1 : UINT64_MAX);
 }
 
 #else // <- Add other operating systems here

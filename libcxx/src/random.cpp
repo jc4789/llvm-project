@@ -35,7 +35,7 @@
 #elif defined(_LIBCPP_USING_FUCHSIA_CPRNG)
 #  include <zircon/syscalls.h>
 #elif defined(_LIBCPP_USING_NOCTURNE_RANDOM)
-#  include <nocturne/core/machine.h>
+#  include <nocturne/core/process.h>
 #endif
 
 _LIBCPP_BEGIN_NAMESPACE_STD

@@ -3714,6 +3714,10 @@ void CodeGenModule::SetFunctionAttributes(GlobalDecl GD, llvm::Function *F,
   if (!IsIncompleteFunction)
     SetLLVMFunctionAttributes(GD, getTypes().arrangeGlobalDeclaration(GD), F,
                               IsThunk);
+  else if (getTriple().isOSNocturne())
+    // 不完全な型を持つ宣言は形を書けない。空の値の属性で言語の前の段が作った
+    // 宣言であることを残し、コンパイラーが作る libcall と区別する。
+    F->addFnAttr(llvm::nos::ShapeAttr);
 
   // Add the Returned attribute for "this", except for iOS 5 and earlier
   // where substantial code, including the libstdc++ dylib, was compiled with
@@ -5673,6 +5677,18 @@ llvm::Constant *CodeGenModule::GetOrCreateLLVMFunction(
     if (D && shouldDropDLLAttribute(D, Entry)) {
       Entry->setDLLStorageClass(llvm::GlobalValue::DefaultStorageClass);
       setDSOLocal(Entry);
+    }
+
+    // Nocturne では __builtin_* が先に無印の宣言を作った後から実宣言が来ても
+    // インポートの印を補う。
+    if (getTriple().isOSNocturne() && Entry->isDeclaration()) {
+      if (const auto *ND = dyn_cast_or_null<NamedDecl>(D)) {
+        if (auto *GO = dyn_cast<llvm::GlobalObject>(Entry);
+            GO && !llvm::nos::getAttribute(*GO, llvm::nos::ImportAttr) &&
+            (ND->hasAttr<NocturneImportAttr>() ||
+             ND->hasAttr<NocturneExportAttr>()))
+          setNocturneMarks(Entry, ND);
+      }
     }
 
     // If there are two attempts to define the same mangled name, issue an

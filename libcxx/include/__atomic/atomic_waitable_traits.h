@@ -52,13 +52,13 @@ concept __atomic_waitable = requires(const _Tp __t, memory_order __order) {
 
 #  ifdef __linux__
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY) _APPLY(4)
-#  elif defined(__APPLE__) || defined(__nocturne__)
+#  elif defined(__APPLE__)
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY)                                                                 \
       _APPLY(4)                                                                                                        \
       _APPLY(8)
 #  elif defined(__FreeBSD__) && __SIZEOF_LONG__ == 8
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY) _APPLY(8)
-#  elif defined(_WIN32)
+#  elif defined(_WIN32) || defined(__nocturne__)
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY) _APPLY(8)
 #  else
 #    define _LIBCPP_NATIVE_PLATFORM_WAIT_SIZES(_APPLY) _APPLY(sizeof(__cxx_contention_t))

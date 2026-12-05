@@ -9,7 +9,8 @@
 #include "../../include/refstring.h"
 
 /* For _LIBCPPABI_VERSION */
-#if !defined(_LIBCPP_BUILDING_HAS_NO_ABI_LIBRARY) && (defined(LIBCXX_BUILDING_LIBCXXABI) || defined(LIBCXXRT))
+#if !defined(__nocturne__) && !defined(_LIBCPP_BUILDING_HAS_NO_ABI_LIBRARY) &&                                          \
+    (defined(LIBCXX_BUILDING_LIBCXXABI) || defined(LIBCXXRT))
 #  include <cxxabi.h>
 #endif
 
@@ -40,7 +41,7 @@ runtime_error& runtime_error::operator=(const runtime_error& re) noexcept {
   return *this;
 }
 
-#if !defined(_LIBCPPABI_VERSION) && !defined(LIBSTDCXX)
+#if !defined(__nocturne__) && !defined(_LIBCPPABI_VERSION) && !defined(LIBSTDCXX)
 
 const char* logic_error::what() const noexcept { return __imp_.c_str(); }
 

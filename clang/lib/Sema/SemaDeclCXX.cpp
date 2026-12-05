@@ -7450,8 +7450,11 @@ void Sema::CheckCompletedCXXClass(Scope *S, CXXRecordDecl *Record) {
 
   // エクスポートの印を持つクラスの vtable は、イメージの外へ出すので、この
   // 翻訳単位で組む（Nocturne の docs/nocturne-cxx-abi.md の 4 章）。
+  // 明示的インスタンス化宣言（extern template）では組まない。
   if (Record->hasAttr<NocturneExportAttr>() && Record->isDynamicClass() &&
-      !Record->isDependentContext())
+      !Record->isDependentContext() &&
+      Record->getTemplateSpecializationKind() !=
+          TSK_ExplicitInstantiationDeclaration)
     MarkVTableUsed(Record->getLocation(), Record, /*DefinitionRequired=*/true);
 
   bool ClangABICompat4 =
@@ -19260,6 +19263,23 @@ void Sema::MarkVTableUsed(SourceLocation Loc, CXXRecordDecl *Class,
           MarkFunctionReferenced(Loc, Class->getDestructor());
         }
       }
+    } else if (Context.getTargetInfo().getCXXABI().isNocturne()) {
+      // Nocturne の n_cxx_record_type::destroy_rel のため、vtable から参照される
+      // 型の記録と基底の暗黙デフォルト解体子を定義しておく（docs/nocturne-cxx-abi.md §4.2）。
+      auto MarkDestroy = [&](auto &Self, CXXRecordDecl *RD) -> void {
+        if (!RD || !RD->hasDefinition() || RD->isDependentContext() ||
+            RD->hasAttr<NocturneImportAttr>())
+          return;
+        if (!RD->hasTrivialDestructor()) {
+          if (CXXDestructorDecl *DD = RD->getDestructor();
+              DD && !DD->isDeleted() && DD->isDefaulted() && !DD->isDefined())
+            MarkFunctionReferenced(Loc, DD);
+        }
+        for (const CXXBaseSpecifier &Base : RD->bases())
+          if (auto *BaseRD = Base.getType()->getAsCXXRecordDecl())
+            Self(Self, BaseRD->getDefinition());
+      };
+      MarkDestroy(MarkDestroy, Class->getDefinition());
     }
   }
 

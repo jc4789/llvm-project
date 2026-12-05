@@ -52,15 +52,26 @@ struct once_flag {
   once_flag(const once_flag&)            = delete;
   once_flag& operator=(const once_flag&) = delete;
 
-#if defined(_LIBCPP_ABI_MICROSOFT)
+#if defined(_LIBCPP_ABI_NOCTURNE)
+  // docs/nocturne-cxx-abi.md §6.1, §8: 64 bit ゲートの語（0=未、1=済、2=途中、3=待ち）。
+  typedef uint64_t _State_type;
+
+  static const _State_type _Unset    = 0;
+  static const _State_type _Complete = 1;
+  static const _State_type _Pending  = 2;
+#elif defined(_LIBCPP_ABI_MICROSOFT)
   typedef uintptr_t _State_type;
-#else
-  typedef unsigned long _State_type;
-#endif
 
   static const _State_type _Unset    = 0;
   static const _State_type _Pending  = 1;
   static const _State_type _Complete = ~_State_type(0);
+#else
+  typedef unsigned long _State_type;
+
+  static const _State_type _Unset    = 0;
+  static const _State_type _Pending  = 1;
+  static const _State_type _Complete = ~_State_type(0);
+#endif
 
 private:
   _State_type __state_;

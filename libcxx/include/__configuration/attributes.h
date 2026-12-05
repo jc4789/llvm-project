@@ -47,7 +47,32 @@
 // Visibility attributes
 // ---------------------
 
-#if defined(_LIBCPP_OBJECT_FORMAT_COFF)
+#if defined(__nocturne__)
+
+#  define _LIBCPP_CRT_FUNC
+
+#  if defined(_LIBCPP_DISABLE_VISIBILITY_ANNOTATIONS)
+#    define _LIBCPP_EXTERN_TEMPLATE_TYPE_VIS
+#    define _LIBCPP_CLASS_TEMPLATE_INSTANTIATION_VIS
+#    define _LIBCPP_OVERRIDABLE_FUNC_VIS
+#    define _LIBCPP_EXPORTED_FROM_ABI
+#  elif defined(_LIBCPP_BUILDING_LIBRARY)
+#    define _LIBCPP_EXTERN_TEMPLATE_TYPE_VIS
+#    define _LIBCPP_CLASS_TEMPLATE_INSTANTIATION_VIS __attribute__((__nocturne_export__))
+#    define _LIBCPP_OVERRIDABLE_FUNC_VIS __attribute__((__nocturne_export__))
+#    define _LIBCPP_EXPORTED_FROM_ABI __attribute__((__nocturne_export__))
+#  else
+#    define _LIBCPP_EXTERN_TEMPLATE_TYPE_VIS __attribute__((__nocturne_import__("cxx")))
+#    define _LIBCPP_CLASS_TEMPLATE_INSTANTIATION_VIS
+#    define _LIBCPP_OVERRIDABLE_FUNC_VIS __attribute__((__nocturne_import__("cxx")))
+#    define _LIBCPP_EXPORTED_FROM_ABI __attribute__((__nocturne_import__("cxx")))
+#  endif
+
+#  define _LIBCPP_HIDDEN
+#  define _LIBCPP_TEMPLATE_DATA_VIS
+#  define _LIBCPP_NAMESPACE_VISIBILITY
+
+#elif defined(_LIBCPP_OBJECT_FORMAT_COFF)
 
 #  ifdef _DLL
 #    define _LIBCPP_CRT_FUNC __declspec(dllimport)
@@ -232,7 +257,12 @@
 #define _LIBCPP_NOALIAS __attribute__((__malloc__))
 #define _LIBCPP_NODEBUG [[__gnu__::__nodebug__]]
 #define _LIBCPP_NO_SANITIZE(...) __attribute__((__no_sanitize__(__VA_ARGS__)))
-#define _LIBCPP_INIT_PRIORITY_MAX __attribute__((__init_priority__(100)))
+#if defined(__nocturne__)
+// docs/nos.md 3.7: .NOS は構築子の優先度番号を持たず、依存ライブラリー順で初期化する。
+#  define _LIBCPP_INIT_PRIORITY_MAX
+#else
+#  define _LIBCPP_INIT_PRIORITY_MAX __attribute__((__init_priority__(100)))
+#endif
 #define _LIBCPP_ATTRIBUTE_FORMAT(archetype, format_string_index, first_format_arg_index)                               \
   __attribute__((__format__(archetype, format_string_index, first_format_arg_index)))
 

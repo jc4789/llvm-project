@@ -10,7 +10,9 @@
 #include <__mutex/once_flag.h>
 #include <__utility/exception_guard.h>
 
-#if _LIBCPP_HAS_THREADS
+#if defined(_LIBCPP_ABI_NOCTURNE)
+#  include <nocturne_cxx_abi.h>
+#elif _LIBCPP_HAS_THREADS
 #  include <__thread/support.h>
 #endif
 
@@ -25,13 +27,22 @@ _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 // call into dispatch_once_f instead of here. Relevant radar this code needs to
 // keep in sync with:  7741191.
 
-#if _LIBCPP_HAS_THREADS
+#if !defined(_LIBCPP_ABI_NOCTURNE) && _LIBCPP_HAS_THREADS
 static constinit __libcpp_mutex_t mut  = _LIBCPP_MUTEX_INITIALIZER;
 static constinit __libcpp_condvar_t cv = _LIBCPP_CONDVAR_INITIALIZER;
 #endif
 
 void __call_once(volatile once_flag::_State_type& flag, void* arg, void (*func)(void*)) {
-#if !_LIBCPP_HAS_THREADS
+#if defined(_LIBCPP_ABI_NOCTURNE)
+  // docs/nocturne-cxx-abi.md §6.1, §8: n_once_enter / n_once_leave を使う。
+  uint64_t* gate = const_cast<uint64_t*>(&flag);
+  if (::n_once_enter(gate)) {
+    auto guard = std::__make_exception_guard([gate] { ::n_once_leave(gate, 0); });
+    func(arg);
+    guard.__complete();
+    ::n_once_leave(gate, 1);
+  }
+#elif !_LIBCPP_HAS_THREADS
 
   if (flag == once_flag::_Unset) {
     auto guard = std::__make_exception_guard([&flag] { flag = once_flag::_Unset; });

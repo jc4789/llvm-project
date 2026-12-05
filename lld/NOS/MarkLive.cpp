@@ -118,7 +118,10 @@ private:
           auto it = start.find(record);
           if (it == start.end() || !it->second->isDefined())
             continue;
-          if (keptChunk(it->second->chunk)->live)
+          // REPEATABLE で捨てた CODE 塊の巻き戻し記録は使わない。
+          if (it->second->chunk->kept)
+            continue;
+          if (it->second->chunk->live)
             mark(*s);
         }
       }

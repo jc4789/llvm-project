@@ -10515,6 +10515,16 @@ DeclResult Sema::ActOnExplicitInstantiation(
         Def->addAttr(A);
         dllExportImportClassTemplateSpecialization(*this, Def);
       }
+
+      if (!Def->hasAttr<NocturneExportAttr>() &&
+          Specialization->hasAttr<NocturneExportAttr>()) {
+        auto *A = Specialization->getAttr<NocturneExportAttr>()->clone(
+            getASTContext());
+        A->setInherited(true);
+        Def->addAttr(A);
+        if (Def->isDynamicClass())
+          MarkVTableUsed(TemplateNameLoc, Def, /*DefinitionRequired=*/true);
+      }
     }
 
     // Fix a TSK_ImplicitInstantiation followed by a
