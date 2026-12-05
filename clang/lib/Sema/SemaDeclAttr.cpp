@@ -4176,8 +4176,10 @@ static bool handleFormatAttrCommon(Sema &S, Decl *D, const ParsedAttr &AL,
 
   // checks for the 2nd argument
   Expr *IdxExpr = AL.getArgAsExpr(1);
-  if (!S.checkUInt32Argument(AL, IdxExpr, Info->FormatStringIdx, 2))
+  uint32_t FormatIdx = 0;
+  if (!S.checkUInt32Argument(AL, IdxExpr, FormatIdx, 2))
     return false;
+  Info->FormatStringIdx = FormatIdx;
 
   if (Info->FormatStringIdx < 1 || Info->FormatStringIdx > Info->NumArgs) {
     S.Diag(AL.getLoc(), diag::err_attribute_argument_out_of_bounds)
@@ -5636,7 +5638,7 @@ static void handleCallConvAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
     return;
   case ParsedAttr::AT_RISCVVLSCC: {
     // If the riscv_abi_vlen doesn't have any argument, default ABI_VLEN is 128.
-    unsigned VectorLength = 128;
+    uint32_t VectorLength = 128;
     if (AL.getNumArgs() &&
         !S.checkUInt32Argument(AL, AL.getArgAsExpr(0), VectorLength))
       return;
@@ -5913,7 +5915,7 @@ bool Sema::CheckCallingConvAttr(const ParsedAttr &Attrs, CallingConv &CC,
   case ParsedAttr::AT_RISCVVLSCC: {
     // If the riscv_abi_vlen doesn't have any argument, we set set it to default
     // value 128.
-    unsigned ABIVLen = 128;
+    uint32_t ABIVLen = 128;
     if (Attrs.getNumArgs() &&
         !checkUInt32Argument(Attrs, Attrs.getArgAsExpr(0), ABIVLen)) {
       Attrs.setInvalid();

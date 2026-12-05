@@ -19,6 +19,7 @@
 #include "Output.h"
 #include "Symbols.h"
 #include "lld/Common/ErrorHandler.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/BinaryFormat/COFF.h"
 #include "llvm/Support/Endian.h"
 #include <deque>

@@ -2813,23 +2813,24 @@ void CodeGenFunction::emitByrefStructureInit(const AutoVarEmission &emission) {
           break;
       }
     if (CGM.getLangOpts().ObjCGCBitmapPrint) {
-      printf("\n Inline flag for BYREF variable layout (%d):", flags.getBitMask());
+      llvm::errs() << "\n Inline flag for BYREF variable layout ("
+                   << flags.getBitMask() << "):";
       if (flags & BLOCK_BYREF_HAS_COPY_DISPOSE)
-        printf(" BLOCK_BYREF_HAS_COPY_DISPOSE");
+        llvm::errs() << " BLOCK_BYREF_HAS_COPY_DISPOSE";
       if (flags & BLOCK_BYREF_LAYOUT_MASK) {
         BlockFlags ThisFlag(flags.getBitMask() & BLOCK_BYREF_LAYOUT_MASK);
-        if (ThisFlag ==  BLOCK_BYREF_LAYOUT_EXTENDED)
-          printf(" BLOCK_BYREF_LAYOUT_EXTENDED");
-        if (ThisFlag ==  BLOCK_BYREF_LAYOUT_STRONG)
-          printf(" BLOCK_BYREF_LAYOUT_STRONG");
+        if (ThisFlag == BLOCK_BYREF_LAYOUT_EXTENDED)
+          llvm::errs() << " BLOCK_BYREF_LAYOUT_EXTENDED";
+        if (ThisFlag == BLOCK_BYREF_LAYOUT_STRONG)
+          llvm::errs() << " BLOCK_BYREF_LAYOUT_STRONG";
         if (ThisFlag == BLOCK_BYREF_LAYOUT_WEAK)
-          printf(" BLOCK_BYREF_LAYOUT_WEAK");
+          llvm::errs() << " BLOCK_BYREF_LAYOUT_WEAK";
         if (ThisFlag == BLOCK_BYREF_LAYOUT_UNRETAINED)
-          printf(" BLOCK_BYREF_LAYOUT_UNRETAINED");
+          llvm::errs() << " BLOCK_BYREF_LAYOUT_UNRETAINED";
         if (ThisFlag == BLOCK_BYREF_LAYOUT_NON_OBJECT)
-          printf(" BLOCK_BYREF_LAYOUT_NON_OBJECT");
+          llvm::errs() << " BLOCK_BYREF_LAYOUT_NON_OBJECT";
       }
-      printf("\n");
+      llvm::errs() << "\n";
     }
   }
   storeHeaderField(llvm::ConstantInt::get(IntTy, flags.getBitMask()),

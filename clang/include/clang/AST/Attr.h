@@ -282,11 +282,11 @@ public:
 
 private:
   // Idx is exposed only via accessors that specify specific encodings.
-  unsigned Idx : IdxBitWidth;
+  uint32_t Idx : IdxBitWidth;
   LLVM_PREFERRED_TYPE(bool)
-  unsigned HasThis : 1;
+  uint32_t HasThis : 1;
   LLVM_PREFERRED_TYPE(bool)
-  unsigned IsValid : 1;
+  uint32_t IsValid : 1;
 
   void assertComparable(const ParamIdx &I) const {
     assert(isValid() && I.isValid() &&

@@ -2987,11 +2987,9 @@ public:
   static void dump(ArrayRef<unsigned char> buffer) {
     const unsigned char *s = buffer.data();
     for (unsigned i = 0, e = buffer.size(); i < e; i++)
-      if (!(s[i] & 0xf0))
-        printf("0x0%x%s", s[i], s[i] != 0 ? ", " : "");
-      else
-        printf("0x%x%s", s[i], s[i] != 0 ? ", " : "");
-    printf("\n");
+      llvm::errs() << llvm::format(
+          !(s[i] & 0xf0) ? "0x0%x%s" : "0x%x%s", s[i], s[i] != 0 ? ", " : "");
+    llvm::errs() << "\n";
   }
 };
 } // end anonymous namespace
@@ -3015,7 +3013,7 @@ CGObjCCommonMac::BuildGCBlockLayout(CodeGenModule &CGM,
   llvm::SmallVector<unsigned char, 32> buffer;
   llvm::Constant *C = builder.buildBitmap(*this, buffer);
   if (CGM.getLangOpts().ObjCGCBitmapPrint && !buffer.empty()) {
-    printf("\n block variable layout for block: ");
+    llvm::errs() << "\n block variable layout for block: ";
     builder.dump(buffer);
   }
 
@@ -3431,17 +3429,17 @@ llvm::Constant *CGObjCCommonMac::getBitmapBlockLayout(bool ComputeByrefLayout) {
     // Block variable layout instruction has been inlined.
     if (CGM.getLangOpts().ObjCGCBitmapPrint) {
       if (ComputeByrefLayout)
-        printf("\n Inline BYREF variable layout: ");
+        llvm::errs() << "\n Inline BYREF variable layout: ";
       else
-        printf("\n Inline block variable layout: ");
-      printf("0x0%" PRIx64 "", Result);
+        llvm::errs() << "\n Inline block variable layout: ";
+      llvm::errs() << llvm::format("0x0%" PRIx64 "", Result);
       if (auto numStrong = (Result & 0xF00) >> 8)
-        printf(", BL_STRONG:%d", (int)numStrong);
+        llvm::errs() << ", BL_STRONG:" << (int)numStrong;
       if (auto numByref = (Result & 0x0F0) >> 4)
-        printf(", BL_BYREF:%d", (int)numByref);
+        llvm::errs() << ", BL_BYREF:" << (int)numByref;
       if (auto numWeak = (Result & 0x00F) >> 0)
-        printf(", BL_WEAK:%d", (int)numWeak);
-      printf(", BL_OPERATOR:0\n");
+        llvm::errs() << ", BL_WEAK:" << (int)numWeak;
+      llvm::errs() << ", BL_OPERATOR:0\n";
     }
     return llvm::ConstantInt::get(CGM.IntPtrTy, Result);
   }
@@ -3454,44 +3452,44 @@ llvm::Constant *CGObjCCommonMac::getBitmapBlockLayout(bool ComputeByrefLayout) {
 
   if (CGM.getLangOpts().ObjCGCBitmapPrint) {
     if (ComputeByrefLayout)
-      printf("\n Byref variable layout: ");
+      llvm::errs() << "\n Byref variable layout: ";
     else
-      printf("\n Block variable layout: ");
+      llvm::errs() << "\n Block variable layout: ";
     for (unsigned i = 0, e = BitMap.size(); i != e; i++) {
       unsigned char inst = BitMap[i];
       enum BLOCK_LAYOUT_OPCODE opcode = (enum BLOCK_LAYOUT_OPCODE)(inst >> 4);
       unsigned delta = 1;
       switch (opcode) {
       case BLOCK_LAYOUT_OPERATOR:
-        printf("BL_OPERATOR:");
+        llvm::errs() << "BL_OPERATOR:";
         delta = 0;
         break;
       case BLOCK_LAYOUT_NON_OBJECT_BYTES:
-        printf("BL_NON_OBJECT_BYTES:");
+        llvm::errs() << "BL_NON_OBJECT_BYTES:";
         break;
       case BLOCK_LAYOUT_NON_OBJECT_WORDS:
-        printf("BL_NON_OBJECT_WORD:");
+        llvm::errs() << "BL_NON_OBJECT_WORD:";
         break;
       case BLOCK_LAYOUT_STRONG:
-        printf("BL_STRONG:");
+        llvm::errs() << "BL_STRONG:";
         break;
       case BLOCK_LAYOUT_BYREF:
-        printf("BL_BYREF:");
+        llvm::errs() << "BL_BYREF:";
         break;
       case BLOCK_LAYOUT_WEAK:
-        printf("BL_WEAK:");
+        llvm::errs() << "BL_WEAK:";
         break;
       case BLOCK_LAYOUT_UNRETAINED:
-        printf("BL_UNRETAINED:");
+        llvm::errs() << "BL_UNRETAINED:";
         break;
       }
       // Actual value of word count is one more that what is in the imm.
       // field of the instruction
-      printf("%d", (inst & 0xf) + delta);
+      llvm::errs() << ((inst & 0xf) + delta);
       if (i < e - 1)
-        printf(", ");
+        llvm::errs() << ", ";
       else
-        printf("\n");
+        llvm::errs() << "\n";
     }
   }
 
@@ -6522,9 +6520,10 @@ CGObjCCommonMac::BuildIvarLayout(const ObjCImplementationDecl *OMD,
   llvm::Constant *C = builder.buildBitmap(*this, buffer);
 
   if (CGM.getLangOpts().ObjCGCBitmapPrint && !buffer.empty()) {
-    printf("\n%s ivar layout for class '%s': ",
-           ForStrongLayout ? "strong" : "weak",
-           OMD->getClassInterface()->getName().str().c_str());
+    llvm::errs() << "\n"
+                 << (ForStrongLayout ? "strong" : "weak")
+                 << " ivar layout for class '"
+                 << OMD->getClassInterface()->getName() << "': ";
     builder.dump(buffer);
   }
   return C;

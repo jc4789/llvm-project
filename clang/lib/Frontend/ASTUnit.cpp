@@ -226,7 +226,7 @@ ASTUnit::ASTUnit(bool _MainFileIsAST)
       IncludeBriefCommentsInCodeCompletion(false), UserFilesAreVolatile(false),
       UnsafeToFree(false) {
   if (getenv("LIBCLANG_OBJTRACKING"))
-    fprintf(stderr, "+++ %u translation units\n", ++ActiveASTUnitObjects);
+    llvm::errs() << "+++ " << ++ActiveASTUnitObjects << " translation units\n";
 }
 
 ASTUnit::~ASTUnit() {
@@ -250,7 +250,7 @@ ASTUnit::~ASTUnit() {
   ClearCachedCompletionResults();
 
   if (getenv("LIBCLANG_OBJTRACKING"))
-    fprintf(stderr, "--- %u translation units\n", --ActiveASTUnitObjects);
+    llvm::errs() << "--- " << --ActiveASTUnitObjects << " translation units\n";
 }
 
 void ASTUnit::setPreprocessor(std::shared_ptr<Preprocessor> PP) {
@@ -726,7 +726,7 @@ std::unique_ptr<ASTUnit> ASTUnit::LoadFromASTFile(
 
   // Gather info for preprocessor construction later on.
   std::string ContextHash;
-  unsigned Counter = 0;
+  uint32_t Counter = 0;
   // Using a temporary FileManager since the AST file might specify custom
   // HeaderSearchOptions::VFSOverlayFiles that affect the underlying VFS.
   FileManager TmpFileMgr(FileSystemOpts, VFS);

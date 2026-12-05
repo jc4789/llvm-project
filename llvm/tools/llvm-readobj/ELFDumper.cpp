@@ -4916,7 +4916,9 @@ template <class ELFT> void GNUELFDumper<ELFT>::printProgramHeaders() {
       const char *Data =
           reinterpret_cast<const char *>(this->Obj.base()) + Phdr.p_offset;
       size_t MaxSize = this->Obj.getBufSize() - Phdr.p_offset;
-      size_t Len = strnlen(Data, MaxSize);
+      const char *Nul =
+          static_cast<const char *>(std::memchr(Data, '\0', MaxSize));
+      size_t Len = Nul ? static_cast<size_t>(Nul - Data) : MaxSize;
       if (Len == MaxSize) {
         ReportBadInterp("it is not null-terminated");
         continue;

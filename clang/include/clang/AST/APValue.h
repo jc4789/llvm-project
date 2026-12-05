@@ -189,7 +189,7 @@ public:
   private:
     PtrTy Ptr;
     struct LocalState {
-      unsigned CallIndex, Version;
+      uint32_t CallIndex, Version;
     };
     union {
       LocalState Local;

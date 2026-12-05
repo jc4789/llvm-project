@@ -1055,7 +1055,7 @@ void CodeGenPGO::emitCounterRegionMapping(const Decl *D) {
     assert((!V.Executed.hasValue() || MaxNumCounters > V.Executed) &&
            "TrueCnt should not be reassigned");
     if (V.Skipped.hasValue())
-      MaxNumCounters = std::max(MaxNumCounters, V.Skipped + 1);
+      MaxNumCounters = std::max<unsigned>(MaxNumCounters, V.Skipped + 1);
   }
   NumRegionCounters = MaxNumCounters;
 

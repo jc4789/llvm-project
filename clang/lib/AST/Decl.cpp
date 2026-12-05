@@ -5424,8 +5424,8 @@ unsigned RecordDecl::getODRHash() {
   Hash.AddRecordDecl(this);
   // For RecordDecl the ODRHash is stored in the remaining
   // bits of RecordDeclBits, adjust the hash to accommodate.
-  static_assert(sizeof(Hash.CalculateHash()) * CHAR_BIT == 32);
-  setODRHash(Hash.CalculateHash() >> (32 - NumOdrHashBits));
+  static_assert(sizeof(Hash.CalculateHash()) * CHAR_BIT >= 32);
+  setODRHash((Hash.CalculateHash() & 0xFFFFFFFFu) >> (32 - NumOdrHashBits));
   return RecordDeclBits.ODRHash;
 }
 

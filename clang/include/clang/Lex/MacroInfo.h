@@ -59,13 +59,13 @@ class MacroInfo {
   const Token *ReplacementTokens = nullptr;
 
   /// \see ParameterList
-  unsigned NumParameters = 0;
+  uint32_t NumParameters = 0;
 
   /// \see ReplacementTokens
-  unsigned NumReplacementTokens = 0;
+  uint32_t NumReplacementTokens = 0;
 
   /// Length in characters of the macro definition.
-  mutable unsigned DefinitionLength;
+  mutable uint32_t DefinitionLength;
   mutable bool IsDefinitionLengthCached : 1;
 
   /// True if this macro is function-like, false if it is object-like.

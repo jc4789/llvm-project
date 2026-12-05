@@ -158,7 +158,8 @@ std::optional<StringRef> HeaderMapImpl::getString(unsigned StrTabIdx) const {
   if (MaxLen == 0)
     return std::nullopt;
 
-  unsigned Len = strnlen(Data, MaxLen);
+  const char *Nul = static_cast<const char *>(std::memchr(Data, '\0', MaxLen));
+  unsigned Len = Nul ? static_cast<unsigned>(Nul - Data) : MaxLen;
 
   // Check whether the buffer is null-terminated.
   if (Len == MaxLen && Data[Len - 1])

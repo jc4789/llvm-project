@@ -355,13 +355,15 @@ bool GlobalModuleIndex::loadedModuleFile(ModuleFile *File) {
 }
 
 void GlobalModuleIndex::printStats() {
-  std::fprintf(stderr, "*** Global Module Index Statistics:\n");
+  llvm::errs() << "*** Global Module Index Statistics:\n";
   if (NumIdentifierLookups) {
-    fprintf(stderr, "  %u / %u identifier lookups succeeded (%f%%)\n",
-            NumIdentifierLookupHits, NumIdentifierLookups,
-            (double)NumIdentifierLookupHits*100.0/NumIdentifierLookups);
+    llvm::errs() << "  " << NumIdentifierLookupHits << " / "
+                 << NumIdentifierLookups << " identifier lookups succeeded ("
+                 << ((double)NumIdentifierLookupHits * 100.0 /
+                     NumIdentifierLookups)
+                 << "%)\n";
   }
-  std::fprintf(stderr, "\n");
+  llvm::errs() << "\n";
 }
 
 LLVM_DUMP_METHOD void GlobalModuleIndex::dump() {

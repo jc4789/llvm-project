@@ -70,13 +70,12 @@ TestModuleFileExtension::Reader::Reader(ModuleFileExtension *Ext,
     Expected<unsigned> MaybeRecCode =
         Stream.readRecord(Entry.ID, Record, &Blob);
     if (!MaybeRecCode)
-      fprintf(stderr, "Failed reading rec code: %s\n",
-              toString(MaybeRecCode.takeError()).c_str());
+      llvm::errs() << "Failed reading rec code: "
+                   << toString(MaybeRecCode.takeError()) << "\n";
     switch (MaybeRecCode.get()) {
     case FIRST_EXTENSION_RECORD_ID: {
       StringRef Message = Blob.substr(0, Record[0]);
-      fprintf(stderr, "Read extension block message: %s\n",
-              Message.str().c_str());
+      llvm::errs() << "Read extension block message: " << Message << "\n";
       break;
     }
     }

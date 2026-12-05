@@ -35,6 +35,7 @@
 #include "llvm/Support/Errc.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/LLVMDriver.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
 #include "llvm/Support/StringSaver.h"
 #include "llvm/Support/WithColor.h"
@@ -461,11 +462,24 @@ static object::BuildID parseBuildIDArg(const opt::InputArgList &Args, int ID) {
 // Symbolize markup from stdin and write the result to stdout.
 static void filterMarkup(const opt::InputArgList &Args, LLVMSymbolizer &Symbolizer) {
   MarkupFilter Filter(outs(), Symbolizer, parseColorArg(Args));
+#ifdef __nocturne__
+  if (ErrorOr<std::unique_ptr<MemoryBuffer>> Buf = MemoryBuffer::getSTDIN()) {
+    StringRef Remaining = (*Buf)->getBuffer();
+    while (!Remaining.empty()) {
+      auto [Line, Rest] = Remaining.split('\n');
+      std::string InputString = Line.str();
+      InputString += '\n';
+      Filter.filter(std::move(InputString));
+      Remaining = Rest;
+    }
+  }
+#else
   std::string InputString;
   while (std::getline(std::cin, InputString)) {
     InputString += '\n';
     Filter.filter(std::move(InputString));
   }
+#endif
   Filter.finish();
 }
 
@@ -582,6 +596,21 @@ int llvm_symbolizer_main(int argc, char **argv, const llvm::ToolContext &) {
 
   std::vector<std::string> InputAddresses = Args.getAllArgValues(OPT_INPUT);
   if (InputAddresses.empty()) {
+#ifdef __nocturne__
+    if (ErrorOr<std::unique_ptr<MemoryBuffer>> Buf = MemoryBuffer::getSTDIN()) {
+      StringRef Remaining = (*Buf)->getBuffer();
+      while (!Remaining.empty()) {
+        auto [Line, Rest] = Remaining.split('\n');
+        std::string StrippedInputString = Line.str();
+        llvm::erase_if(StrippedInputString,
+                       [](char c) { return c == '\r' || c == '\n'; });
+        symbolizeInput(Args, BuildID, AdjustVMA, IsAddr2Line, Style,
+                       StrippedInputString, Symbolizer, *Printer);
+        outs().flush();
+        Remaining = Rest;
+      }
+    }
+#else
     const int kMaxInputStringLength = 1024;
     char InputString[kMaxInputStringLength];
 
@@ -594,6 +623,7 @@ int llvm_symbolizer_main(int argc, char **argv, const llvm::ToolContext &) {
                      StrippedInputString, Symbolizer, *Printer);
       outs().flush();
     }
+#endif
   } else {
     Printer->listBegin();
     for (StringRef Address : InputAddresses)

@@ -631,8 +631,8 @@ static void DiagnoseInvalidUnicodeCharacterName(
   for (const auto &Match : Matches) {
     if (Distance == 0)
       Distance = Match.Distance;
-    if (std::max(Distance, Match.Distance) -
-            std::min(Distance, Match.Distance) >
+    if (std::max<unsigned>(Distance, Match.Distance) -
+            std::min<unsigned>(Distance, Match.Distance) >
         3)
       break;
     Distance = Match.Distance;
@@ -1872,10 +1872,10 @@ CharLiteralParser::CharLiteralParser(const char *begin, const char *end,
   assert(PP.getTargetInfo().getWCharWidth() <= 64 &&
          "Assumes sizeof(wchar) on target is <= 64");
 
-  SmallVector<uint32_t, 4> codepoint_buffer;
+  SmallVector<llvm::UTF32, 4> codepoint_buffer;
   codepoint_buffer.resize(end - begin);
-  uint32_t *buffer_begin = &codepoint_buffer.front();
-  uint32_t *buffer_end = buffer_begin + codepoint_buffer.size();
+  llvm::UTF32 *buffer_begin = &codepoint_buffer.front();
+  llvm::UTF32 *buffer_end = buffer_begin + codepoint_buffer.size();
 
   const TextEncoding &TE = PP.getTextEncoding();
   llvm::TextEncodingConverter *Converter = nullptr;
@@ -1908,7 +1908,7 @@ CharLiteralParser::CharLiteralParser(const char *begin, const char *end,
       } while (begin != end && *begin != '\\');
 
       char const *tmp_in_start = start;
-      uint32_t *tmp_out_start = buffer_begin;
+      llvm::UTF32 *tmp_out_start = buffer_begin;
       std::string UTF8String(start, begin);
       llvm::ConversionResult res =
           llvm::ConvertUTF8toUTF32(reinterpret_cast<llvm::UTF8 const **>(&start),
@@ -1932,7 +1932,7 @@ CharLiteralParser::CharLiteralParser(const char *begin, const char *end,
           HadError = true;
         }
       } else {
-        uint32_t *validation_ptr = tmp_out_start;
+        llvm::UTF32 *validation_ptr = tmp_out_start;
         for (; validation_ptr < buffer_begin; ++validation_ptr) {
           if (*validation_ptr > largest_character_for_kind) {
             HadError = true;
@@ -1964,13 +1964,17 @@ CharLiteralParser::CharLiteralParser(const char *begin, const char *end,
     if (begin[1] == 'u' || begin[1] == 'U' || begin[1] == 'N') {
       if (Converter == nullptr) {
         unsigned short UcnLen = 0;
-        if (!ProcessUCNEscape(TokBegin, begin, end, *buffer_begin, UcnLen,
+        uint32_t UcnVal = 0;
+        if (!ProcessUCNEscape(TokBegin, begin, end, UcnVal, UcnLen,
                               FullSourceLoc(Loc, PP.getSourceManager()),
                               &PP.getDiagnostics(), PP.getLangOpts(), true)) {
           HadError = true;
-        } else if (*buffer_begin > largest_character_for_kind) {
-          HadError = true;
-          PP.Diag(Loc, diag::err_character_too_large);
+        } else {
+          *buffer_begin = UcnVal;
+          if (*buffer_begin > largest_character_for_kind) {
+            HadError = true;
+            PP.Diag(Loc, diag::err_character_too_large);
+          }
         }
       } else {
         char Cp[5];

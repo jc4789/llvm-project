@@ -8711,7 +8711,7 @@ bool Compiler<Emitter>::emitBuiltinBitCast(const CastExpr *E) {
   // primitive type, or a record/array.
   bool ToTypeIsUChar = (ToType->isSpecificBuiltinType(BuiltinType::UChar) ||
                         ToType->isSpecificBuiltinType(BuiltinType::Char_U));
-  uint32_t ResultBitWidth = std::max(Ctx.getBitWidth(ToType), 8u);
+  uint32_t ResultBitWidth = std::max<uint32_t>(Ctx.getBitWidth(ToType), 8u);
 
   if (!this->emitBitCastPrim(*ToT, ToTypeIsUChar || ToType->isStdByteType(),
                              ResultBitWidth, TargetSemantics,

@@ -1852,7 +1852,7 @@ bool Lexer::tryConsumeIdentifierUCN(const char *&CurPtr, unsigned Size,
   }
   bool IsExtension = false;
   if (!isAllowedIDChar(CodePoint, LangOpts, IsExtension)) {
-    if (isASCII(CodePoint) || isUnicodeWhitespace(CodePoint))
+    if (isASCII(static_cast<uint32_t>(CodePoint)) || isUnicodeWhitespace(CodePoint))
       return false;
 
     bool DiagnoseAndContinue = !isLexingRawMode() &&
@@ -1906,7 +1906,7 @@ bool Lexer::tryConsumeIdentifierUTF8Char(const char *&CurPtr, Token &Result) {
   bool IsExtension = false;
   if (!isAllowedIDChar(static_cast<uint32_t>(CodePoint), LangOpts,
                        IsExtension)) {
-    if (isASCII(CodePoint) || isUnicodeWhitespace(CodePoint))
+    if (isASCII(static_cast<uint32_t>(CodePoint)) || isUnicodeWhitespace(CodePoint))
       return false;
 
     bool DiagnoseAndContinue = !isLexingRawMode() &&

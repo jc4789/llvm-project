@@ -691,7 +691,7 @@ static llvm::Type *getInlineSpirvConstant(CodeGenModule &CGM,
   llvm::LLVMContext &Ctx = CGM.getLLVMContext();
 
   // Convert the APInt value to an array of uint32_t words
-  llvm::SmallVector<uint32_t> Words;
+  llvm::SmallVector<unsigned> Words;
 
   while (Value.ugt(0)) {
     uint32_t Word = Value.trunc(32).getZExtValue();

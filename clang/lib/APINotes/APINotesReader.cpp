@@ -19,6 +19,7 @@
 #include "llvm/Bitstream/BitstreamReader.h"
 #include "llvm/Support/DJB.h"
 #include "llvm/Support/OnDiskHashTable.h"
+#include <ctime>
 
 namespace clang {
 namespace api_notes {
@@ -347,7 +348,7 @@ public:
   static internal_key_type ReadKey(const uint8_t *Data, unsigned Length) {
     auto CtxID = endian::readNext<uint32_t, llvm::endianness::little>(Data);
     auto NameID = endian::readNext<uint32_t, llvm::endianness::little>(Data);
-    return {CtxID, NameID};
+    return {CtxID, static_cast<uint32_t>(NameID)};
   }
 
   hash_value_type ComputeHash(internal_key_type Key) {
@@ -542,7 +543,7 @@ public:
   static internal_key_type ReadKey(const uint8_t *Data, unsigned Length) {
     auto CtxID = endian::readNext<uint32_t, llvm::endianness::little>(Data);
     auto NameID = endian::readNext<uint32_t, llvm::endianness::little>(Data);
-    return {CtxID, NameID};
+    return {CtxID, static_cast<uint32_t>(NameID)};
   }
 
   hash_value_type ComputeHash(internal_key_type Key) {
@@ -639,7 +640,7 @@ public:
     auto CtxID = endian::readNext<uint32_t, llvm::endianness::little>(Data);
     auto NameID =
         endian::readNext<IdentifierID, llvm::endianness::little>(Data);
-    return {CtxID, NameID};
+    return {CtxID, static_cast<uint32_t>(NameID)};
   }
 
   hash_value_type ComputeHash(internal_key_type Key) {
@@ -716,7 +717,7 @@ public:
     auto CtxID = endian::readNext<uint32_t, llvm::endianness::little>(Data);
     auto nameID =
         endian::readNext<IdentifierID, llvm::endianness::little>(Data);
-    return {CtxID, nameID};
+    return {CtxID, static_cast<uint32_t>(nameID)};
   }
 
   hash_value_type ComputeHash(internal_key_type Key) {
@@ -2539,7 +2540,8 @@ auto APINotesReader::lookupNamespaceID(
   uint32_t RawParentNamespaceID =
       ParentNamespaceID ? ParentNamespaceID->Value : -1;
   auto KnownID = Implementation->ContextIDTable->find(
-      {RawParentNamespaceID, (uint8_t)ContextKind::Namespace, *NamespaceID});
+      {RawParentNamespaceID, (uint8_t)ContextKind::Namespace,
+       static_cast<uint32_t>(*NamespaceID)});
   if (KnownID == Implementation->ContextIDTable->end())
     return std::nullopt;
 

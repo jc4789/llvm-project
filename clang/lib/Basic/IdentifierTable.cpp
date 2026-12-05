@@ -486,14 +486,14 @@ void IdentifierTable::PrintStats() const {
       MaxIdentifierLength = IdLen;
   }
 
-  fprintf(stderr, "\n*** Identifier Table Stats:\n");
-  fprintf(stderr, "# Identifiers:   %d\n", NumIdentifiers);
-  fprintf(stderr, "# Empty Buckets: %d\n", NumEmptyBuckets);
-  fprintf(stderr, "Hash density (#identifiers per bucket): %f\n",
-          NumIdentifiers/(double)NumBuckets);
-  fprintf(stderr, "Ave identifier length: %f\n",
-          (AverageIdentifierSize/(double)NumIdentifiers));
-  fprintf(stderr, "Max identifier length: %d\n", MaxIdentifierLength);
+  llvm::errs() << "\n*** Identifier Table Stats:\n"
+               << "# Identifiers:   " << NumIdentifiers << "\n"
+               << "# Empty Buckets: " << NumEmptyBuckets << "\n"
+               << "Hash density (#identifiers per bucket): "
+               << (NumIdentifiers / (double)NumBuckets) << "\n"
+               << "Ave identifier length: "
+               << (AverageIdentifierSize / (double)NumIdentifiers) << "\n"
+               << "Max identifier length: " << MaxIdentifierLength << "\n";
 
   // Compute statistics about the memory allocated for identifiers.
   HashTable.getAllocator().PrintStats();

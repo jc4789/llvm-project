@@ -287,7 +287,8 @@ bool Context::evaluateString(State &Parent, const Expr *E,
 
     if (Ptr.elemSize() == 1 /* bytes */) {
       const char *Chars = reinterpret_cast<const char *>(Ptr.getRawAddress());
-      unsigned Length = strnlen(Chars, N);
+      const char *Nul = static_cast<const char *>(std::memchr(Chars, '\0', N));
+      unsigned Length = Nul ? static_cast<unsigned>(Nul - Chars) : N;
       // Wasn't null terminated.
       if (N == Length)
         return false;
@@ -340,8 +341,9 @@ std::optional<uint64_t> Context::evaluateStrlen(State &Parent, const Expr *E) {
     unsigned N = Ptr.getNumElems();
     if (Ptr.elemSize() == 1) {
       unsigned Size = N - Ptr.getIndex();
-      Result =
-          strnlen(reinterpret_cast<const char *>(Ptr.getRawAddress()), Size);
+      const char *Chars = reinterpret_cast<const char *>(Ptr.getRawAddress());
+      const char *Nul = static_cast<const char *>(std::memchr(Chars, '\0', Size));
+      Result = Nul ? static_cast<uint64_t>(Nul - Chars) : Size;
       return Result != Size;
     }
 

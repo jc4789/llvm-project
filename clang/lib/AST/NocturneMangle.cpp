@@ -976,17 +976,19 @@ class NocturneNameMangler {
       return;
     }
 
-    unsigned Num = getASTContext().getManglingNumber(TD, Context.isAux());
-    if (Num != 0) {
-      Out << "@unnamed(" << Num << ')';
+    if (TD->isExternallyVisible()) {
+      unsigned Num = getASTContext().getManglingNumber(TD, Context.isAux());
+      if (Num != 0) {
+        Out << "@unnamed(" << Num << ')';
+        return;
+      }
+      reportUnmangleable(TD->getLocation(),
+                         "unnumbered externally visible unnamed tag");
       return;
     }
-    if (!TD->isExternallyVisible()) {
-      Out << "@unnamed(" << Context.getAnonymousStructId(TD) << ')';
-      return;
-    }
-    reportUnmangleable(TD->getLocation(),
-                       "unnumbered externally visible unnamed tag");
+    const FunctionDecl *EnclosingFD =
+        dyn_cast<FunctionDecl>(getEffectiveDeclContext(TD));
+    Out << "@unnamed(" << Context.getAnonymousStructId(TD, EnclosingFD) << ')';
   }
 
   void mangleUnqualifiedName(const NamedDecl *ND) {

@@ -2089,7 +2089,7 @@ void COFFDumper::printCOFFPseudoReloc() {
     }
 
     RVASymbolMap.push_back(
-        {Sec->VirtualAddress + Sym.getValue(), Sym, Sec, Name});
+        {static_cast<uint32_t>(Sec->VirtualAddress + Sym.getValue()), Sym, Sec, Name});
   }
 
   if (!RelocBegin.getRawPtr() || !RelocEnd.getRawPtr()) {

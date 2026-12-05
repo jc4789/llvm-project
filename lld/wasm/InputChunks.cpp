@@ -327,7 +327,7 @@ void InputFunction::calculateSize() {
 
   const uint8_t *secStart = file->codeSection->Content.data();
   const uint8_t *funcStart = secStart + getInputSectionOffset();
-  uint32_t functionSizeLength;
+  unsigned functionSizeLength;
   decodeULEB128(funcStart, &functionSizeLength);
 
   uint32_t start = getInputSectionOffset();
@@ -366,7 +366,7 @@ void InputFunction::writeCompressed(uint8_t *buf) const {
   const uint8_t *funcStart = secStart + getInputSectionOffset();
   const uint8_t *end = funcStart + function->Size;
   uint64_t tombstone = getTombstone();
-  uint32_t count;
+  unsigned count;
   decodeULEB128(funcStart, &count);
   funcStart += count;
 

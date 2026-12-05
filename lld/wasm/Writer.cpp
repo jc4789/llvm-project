@@ -854,7 +854,7 @@ void Writer::calculateExports() {
       export_ = {name, WASM_EXTERNAL_TAG, t->getTagIndex()};
     } else if (auto *d = dyn_cast<DefinedData>(sym)) {
       out.globalSec->dataAddressGlobals.push_back(d);
-      export_ = {name, WASM_EXTERNAL_GLOBAL, globalIndex++};
+      export_ = {name, WASM_EXTERNAL_GLOBAL, static_cast<uint32_t>(globalIndex++)};
     } else {
       auto *t = cast<DefinedTable>(sym);
       export_ = {name, WASM_EXTERNAL_TABLE, t->getTableNumber()};

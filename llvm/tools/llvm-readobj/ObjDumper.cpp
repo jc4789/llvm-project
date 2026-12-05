@@ -76,8 +76,10 @@ void ObjDumper::printAsStringList(StringRef StringContent,
   const uint8_t *StrEnd = StringContent.bytes_end();
 
   while (CurrentWord <= StrEnd) {
-    size_t WordSize = strnlen(reinterpret_cast<const char *>(CurrentWord),
-                              StrEnd - CurrentWord);
+    const char *CurPtr = reinterpret_cast<const char *>(CurrentWord);
+    size_t Rem = static_cast<size_t>(StrEnd - CurrentWord);
+    const char *Nul = static_cast<const char *>(std::memchr(CurPtr, '\0', Rem));
+    size_t WordSize = Nul ? static_cast<size_t>(Nul - CurPtr) : Rem;
     if (!WordSize) {
       CurrentWord++;
       continue;

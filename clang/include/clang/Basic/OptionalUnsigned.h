@@ -30,6 +30,12 @@ template <class T> struct OptionalUnsigned {
   OptionalUnsigned(T Val) : Rep(static_cast<underlying_type>(Val) + 1) {
     assert(has_value());
   }
+  template <class U,
+            std::enable_if_t<std::is_unsigned_v<U> && !std::is_same_v<U, T> &&
+                                 std::is_unsigned_v<T> &&
+                                 sizeof(U) <= sizeof(T),
+                             int> = 0>
+  OptionalUnsigned(U Val) : OptionalUnsigned(static_cast<T>(Val)) {}
   OptionalUnsigned(int) = delete;
 
   constexpr static OptionalUnsigned

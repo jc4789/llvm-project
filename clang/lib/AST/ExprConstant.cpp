@@ -3066,7 +3066,7 @@ static bool handleVectorVectorBinOp(EvalInfo &Info, const BinaryOperator *E,
     APValue RHSElt = RHSValue.getVectorElt(EltNum);
 
     if (EltTy->isIntegerType()) {
-      APSInt EltResult{Info.Ctx.getIntWidth(EltTy),
+      APSInt EltResult{static_cast<uint32_t>(Info.Ctx.getIntWidth(EltTy)),
                        EltTy->isUnsignedIntegerType()};
       bool Success = true;
 
@@ -12103,7 +12103,7 @@ static std::optional<APValue> handleVectorUnaryOperator(ASTContext &Ctx,
            "Vector can only be int or float type");
     // Float types result in an int of the same size, but -1 for true, or 0 for
     // false.
-    APSInt EltResult{Ctx.getIntWidth(ResultTy),
+    APSInt EltResult{static_cast<uint32_t>(Ctx.getIntWidth(ResultTy)),
                      ResultTy->isUnsignedIntegerType()};
     if (Elt.getFloat().isZero())
       EltResult.setAllBits();

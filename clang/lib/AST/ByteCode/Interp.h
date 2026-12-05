@@ -42,7 +42,7 @@
 // platforms. Disable it until all the bugs are fixed here.
 //
 // See https://github.com/llvm/llvm-project/issues/177519 for AArch64.
-#if !defined(__aarch64__) && !defined(__i386__) &&                             \
+#if !defined(__aarch64__) && !defined(__i386__) && !defined(__nocturne__) &&   \
     !__has_feature(address_sanitizer) &&                                       \
     __has_cpp_attribute(clang::preserve_none)
 #define PRESERVE_NONE [[clang::preserve_none]]
@@ -1988,7 +1988,7 @@ bool InitBitField(InterpState &S, CodePtr OpPC, uint32_t FieldOffset,
 
   const Pointer &Field = Ptr.atField(FieldOffset);
 
-  unsigned BitWidth = std::min(FieldBitWidth, Value.bitWidth());
+  unsigned BitWidth = std::min<unsigned>(FieldBitWidth, Value.bitWidth());
   if constexpr (needsAlloc<T>()) {
     T Result = S.allocAP<T>(Value.bitWidth());
     if constexpr (T::isSigned())
@@ -2025,7 +2025,7 @@ bool InitBitFieldActivate(InterpState &S, CodePtr OpPC, uint32_t FieldOffset,
 
   const Pointer &Field = Ptr.atField(FieldOffset);
 
-  unsigned BitWidth = std::min(FieldBitWidth, Value.bitWidth());
+  unsigned BitWidth = std::min<unsigned>(FieldBitWidth, Value.bitWidth());
   if constexpr (needsAlloc<T>()) {
     T Result = S.allocAP<T>(Value.bitWidth());
     if constexpr (T::isSigned())

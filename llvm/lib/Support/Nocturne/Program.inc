@@ -94,6 +94,39 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
     return false;
   }
 
+  // 親の起動フレームが持つ転送可能ハンドルとコマンド起動属性を引き継ぐ。
+  std::vector<n_handle> XferHandles;
+  std::vector<uint64_t> Remap(Sf->handle_count, 0);
+  auto HasTransfer = [](n_handle H) -> bool {
+    if (!H)
+      return false;
+    struct n_frame *TF = nullptr;
+    if (nocturne::queryFrame(H, N_TEXT(N_QUERY_TYPE), N_TYPE_SCHEMA,
+                             sizeof(struct n_type_answer), &TF) < 0)
+      return false;
+    const auto *TA =
+        static_cast<const struct n_type_answer *>(n_frame_payload(TF));
+    bool Ok = (TA->access & N_ACCESS_TRANSFER) != 0;
+    n_free(TF);
+    return Ok;
+  };
+  for (uint64_t I = 0; I < Sf->handle_count; ++I) {
+    if (HasTransfer(Sf->handles[I])) {
+      XferHandles.push_back(Sf->handles[I]);
+      Remap[I] = XferHandles.size();
+    }
+  }
+  auto RemapIdx = [&](uint64_t Old) -> uint64_t {
+    return (Old > 0 && Old <= Remap.size()) ? Remap[Old - 1] : 0;
+  };
+  const struct n_command_start *ParentStart = nullptr;
+  if (Sf->frame && n_frame_fits(Sf->frame, Sf->frame_bytes) &&
+      n_frame_is(Sf->frame, N_COMMAND_START_SCHEMA) &&
+      Sf->frame->payload_bytes >= sizeof(struct n_command_start)) {
+    ParentStart =
+        static_cast<const struct n_command_start *>(n_frame_payload(Sf->frame));
+  }
+
   // 引数を構造化コマンド起動 NFrame（N_COMMAND_START_SCHEMA）として組み立てる。
   uint64_t Extra = Args.size() * sizeof(struct n_command_arg);
   for (StringRef A : Args)
@@ -109,6 +142,13 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
     nocturne::setErrMsg(ErrMsg, "cannot allocate launch frame",
                         make_error_code(errc::not_enough_memory));
     return false;
+  }
+  if (ParentStart) {
+    Start->cwd = RemapIdx(ParentStart->cwd);
+    Start->out = RemapIdx(ParentStart->out);
+    Start->in = RemapIdx(ParentStart->in);
+    Start->ctrl = RemapIdx(ParentStart->ctrl);
+    Start->volume = RemapIdx(ParentStart->volume);
   }
   struct n_frame_slice ArgsSlice = {};
   if (!Args.empty()) {
@@ -146,6 +186,8 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
   Launch.job = Sf->job;
   Launch.frame = LaunchFrame;
   Launch.frame_bytes = LaunchFrameBytes;
+  Launch.handles = XferHandles.empty() ? nullptr : XferHandles.data();
+  Launch.handle_count = XferHandles.size();
   Launch.image = nocturne::textOf(Leaf);
 
   n_handle Proc = 0;

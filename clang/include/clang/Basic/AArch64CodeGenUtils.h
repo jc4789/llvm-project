@@ -62,9 +62,9 @@ enum {
 /// entry from 32 to 16 bytes and avoids storing a name pointer for each entry.
 struct ARMNeonVectorIntrinsicInfo {
   const char *NameHint;
-  unsigned BuiltinID;
-  unsigned LLVMIntrinsic;
-  unsigned AltLLVMIntrinsic;
+  uint32_t BuiltinID;
+  uint32_t LLVMIntrinsic;
+  uint32_t AltLLVMIntrinsic;
   uint64_t TypeModifier;
 
   bool operator<(unsigned RHSBuiltinID) const {
@@ -82,8 +82,8 @@ static_assert(sizeof(ARMNeonVectorIntrinsicInfo) == 16 + 2 * sizeof(void *));
 /// See ARMNeonVectorIntrinsicInfo for the reason that SVE and SME use a
 /// separate structure.
 struct AArch64SVEAndSMEVectorIntrinsicInfo {
-  unsigned BuiltinID;
-  unsigned LLVMIntrinsic;
+  uint32_t BuiltinID;
+  uint32_t LLVMIntrinsic;
   uint64_t TypeModifier;
 
   bool operator<(unsigned RHSBuiltinID) const {

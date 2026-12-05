@@ -2133,7 +2133,7 @@ struct ObjCCategoriesInfo {
   unaligned_decl_id_t DefinitionID;
 
   // Offset into the array of category lists.
-  unsigned Offset;
+  uint32_t Offset;
 
   ObjCCategoriesInfo() = default;
   ObjCCategoriesInfo(LocalDeclID ID, unsigned Offset)

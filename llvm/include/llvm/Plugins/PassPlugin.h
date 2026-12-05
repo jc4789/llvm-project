@@ -134,7 +134,9 @@ private:
 /// }
 /// ```
 extern "C" LLVM_ABI_NOT_EXPORTED ::llvm::PassPluginLibraryInfo
+#ifndef __nocturne__
     LLVM_ATTRIBUTE_WEAK
+#endif
     llvmGetPassPluginInfo();
 #ifdef __clang__
 #pragma clang diagnostic pop

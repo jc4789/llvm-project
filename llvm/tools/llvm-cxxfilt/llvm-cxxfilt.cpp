@@ -14,6 +14,7 @@
 #include "llvm/Option/Option.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/LLVMDriver.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/WithColor.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Host.h"
@@ -188,10 +189,23 @@ int llvm_cxxfilt_main(int argc, char **argv, const llvm::ToolContext &) {
   Types = Args.hasArg(OPT_types);
 
   std::vector<std::string> Decorated = Args.getAllArgValues(OPT_INPUT);
-  if (Decorated.empty())
+  if (Decorated.empty()) {
+#ifdef __nocturne__
+    if (ErrorOr<std::unique_ptr<MemoryBuffer>> Buf = MemoryBuffer::getSTDIN()) {
+      StringRef Remaining = (*Buf)->getBuffer();
+      while (!Remaining.empty()) {
+        auto [Line, Rest] = Remaining.split('\n');
+        if (Line.ends_with('\r'))
+          Line = Line.drop_back();
+        demangleLine(llvm::outs(), Line.str(), true);
+        Remaining = Rest;
+      }
+    }
+#else
     for (std::string Mangled; std::getline(std::cin, Mangled);)
       demangleLine(llvm::outs(), Mangled, true);
-  else
+#endif
+  } else
     for (const auto &Symbol : Decorated)
       demangleLine(llvm::outs(), Symbol, false);
 

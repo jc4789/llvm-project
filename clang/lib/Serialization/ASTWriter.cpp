@@ -2490,7 +2490,8 @@ void ASTWriter::WriteSourceManagerBlock(SourceManager &SourceMgr) {
   {
     RecordData::value_type Record[] = {
         SOURCE_LOCATION_OFFSETS, SLocEntryOffsets.size(),
-        getAdjustedOffset(SourceMgr.getNextLocalOffset()) - 1 /* skip dummy */,
+        static_cast<RecordData::value_type>(
+            getAdjustedOffset(SourceMgr.getNextLocalOffset()) - 1) /* skip dummy */,
         SLocEntryOffsetsBase - SourceManagerBlockOffset};
     Stream.EmitRecordWithBlob(SLocOffsetsAbbrev, Record,
                               bytes(SLocEntryOffsets));

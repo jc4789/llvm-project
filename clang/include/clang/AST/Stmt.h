@@ -120,7 +120,7 @@ protected:
 
     /// The statement class.
     LLVM_PREFERRED_TYPE(StmtClass)
-    unsigned sClass : NumStmtBits;
+    uint32_t sClass : NumStmtBits;
   };
 
   class NullStmtBitfields {
@@ -129,7 +129,7 @@ protected:
     friend class NullStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// True if the null statement was preceded by an empty macro, e.g:
     /// @code
@@ -137,7 +137,7 @@ protected:
     ///   CALL(0);
     /// @endcode
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasLeadingEmptyMacro : 1;
+    uint32_t HasLeadingEmptyMacro : 1;
 
     /// The location of the semi-colon.
     SourceLocation SemiLoc;
@@ -148,21 +148,21 @@ protected:
     friend class CompoundStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// True if the compound statement has one or more pragmas that set some
     /// floating-point features.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFPFeatures : 1;
+    uint32_t HasFPFeatures : 1;
 
-    unsigned NumStmts;
+    uint32_t NumStmts;
   };
 
   class LabelStmtBitfields {
     friend class LabelStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     SourceLocation IdentLoc;
   };
@@ -172,10 +172,10 @@ protected:
     friend class AttributedStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// Number of attributes.
-    unsigned NumAttrs : 32 - NumStmtBits;
+    uint32_t NumAttrs : 32 - NumStmtBits;
 
     /// The location of the attribute.
     SourceLocation AttrLoc;
@@ -186,23 +186,23 @@ protected:
     friend class IfStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// Whether this is a constexpr if, or a consteval if, or neither.
     LLVM_PREFERRED_TYPE(IfStatementKind)
-    unsigned Kind : 3;
+    uint32_t Kind : 3;
 
     /// True if this if statement has storage for an else statement.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasElse : 1;
+    uint32_t HasElse : 1;
 
     /// True if this if statement has storage for a variable declaration.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasVar : 1;
+    uint32_t HasVar : 1;
 
     /// True if this if statement has storage for an init statement.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasInit : 1;
+    uint32_t HasInit : 1;
 
     /// The location of the "if".
     SourceLocation IfLoc;
@@ -212,21 +212,21 @@ protected:
     friend class SwitchStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// True if the SwitchStmt has storage for an init statement.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasInit : 1;
+    uint32_t HasInit : 1;
 
     /// True if the SwitchStmt has storage for a condition variable.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasVar : 1;
+    uint32_t HasVar : 1;
 
     /// If the SwitchStmt is a switch on an enum value, records whether all
     /// the enum values were covered by CaseStmts.  The coverage information
     /// value is meant to be a hint for possible clients.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned AllEnumCasesCovered : 1;
+    uint32_t AllEnumCasesCovered : 1;
 
     /// The location of the "switch".
     SourceLocation SwitchLoc;
@@ -237,11 +237,11 @@ protected:
     friend class WhileStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// True if the WhileStmt has storage for a condition variable.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasVar : 1;
+    uint32_t HasVar : 1;
 
     /// The location of the "while".
     SourceLocation WhileLoc;
@@ -251,7 +251,7 @@ protected:
     friend class DoStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// The location of the "do".
     SourceLocation DoLoc;
@@ -261,7 +261,7 @@ protected:
     friend class ForStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// The location of the "for".
     SourceLocation ForLoc;
@@ -272,7 +272,7 @@ protected:
     friend class IndirectGotoStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// The location of the "goto".
     SourceLocation GotoLoc;
@@ -282,7 +282,7 @@ protected:
     friend class LoopControlStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// The location of the "continue"/"break".
     SourceLocation KwLoc;
@@ -292,11 +292,11 @@ protected:
     friend class ReturnStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// True if this ReturnStmt has storage for an NRVO candidate.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasNRVOCandidate : 1;
+    uint32_t HasNRVOCandidate : 1;
 
     /// The location of the "return".
     SourceLocation RetLoc;
@@ -307,12 +307,12 @@ protected:
     friend class CaseStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// Used by CaseStmt to store whether it is a case statement
     /// of the form case LHS ... RHS (a GNU extension).
     LLVM_PREFERRED_TYPE(bool)
-    unsigned CaseStmtIsGNURange : 1;
+    uint32_t CaseStmtIsGNURange : 1;
 
     /// The location of the "case" or "default" keyword.
     SourceLocation KeywordLoc;
@@ -322,7 +322,7 @@ protected:
     friend class DeferStmt;
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     /// The location of the "defer".
     SourceLocation DeferLoc;
@@ -355,14 +355,14 @@ protected:
     friend class ShuffleVectorExpr; // ctor
 
     LLVM_PREFERRED_TYPE(StmtBitfields)
-    unsigned : NumStmtBits;
+    uint32_t : NumStmtBits;
 
     LLVM_PREFERRED_TYPE(ExprValueKind)
-    unsigned ValueKind : 2;
+    uint32_t ValueKind : 2;
     LLVM_PREFERRED_TYPE(ExprObjectKind)
-    unsigned ObjectKind : 3;
+    uint32_t ObjectKind : 3;
     LLVM_PREFERRED_TYPE(ExprDependence)
-    unsigned Dependent : llvm::BitWidth<ExprDependence>;
+    uint32_t Dependent : llvm::BitWidth<ExprDependence>;
   };
   enum { NumExprBits = NumStmtBits + 5 + llvm::BitWidth<ExprDependence> };
 
@@ -372,35 +372,35 @@ protected:
     friend class ConstantExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The kind of result that is tail-allocated.
     LLVM_PREFERRED_TYPE(ConstantResultStorageKind)
-    unsigned ResultKind : 2;
+    uint32_t ResultKind : 2;
 
     /// The kind of Result as defined by APValue::ValueKind.
     LLVM_PREFERRED_TYPE(APValue::ValueKind)
-    unsigned APValueKind : 4;
+    uint32_t APValueKind : 4;
 
     /// When ResultKind == ConstantResultStorageKind::Int64, true if the
     /// tail-allocated integer is unsigned.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsUnsigned : 1;
+    uint32_t IsUnsigned : 1;
 
     /// When ResultKind == ConstantResultStorageKind::Int64. the BitWidth of the
     /// tail-allocated integer. 7 bits because it is the minimal number of bits
     /// to represent a value from 0 to 64 (the size of the tail-allocated
     /// integer).
-    unsigned BitWidth : 7;
+    uint32_t BitWidth : 7;
 
     /// When ResultKind == ConstantResultStorageKind::APValue, true if the
     /// ASTContext will cleanup the tail-allocated APValue.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasCleanup : 1;
+    uint32_t HasCleanup : 1;
 
     /// True if this ConstantExpr was created for immediate invocation.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsImmediateInvocation : 1;
+    uint32_t IsImmediateInvocation : 1;
   };
 
   class PredefinedExprBitfields {
@@ -408,20 +408,20 @@ protected:
     friend class PredefinedExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(PredefinedIdentKind)
-    unsigned Kind : 4;
+    uint32_t Kind : 4;
 
     /// True if this PredefinedExpr has a trailing "StringLiteral *"
     /// for the predefined identifier.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFunctionName : 1;
+    uint32_t HasFunctionName : 1;
 
     /// True if this PredefinedExpr should be treated as a StringLiteral (for
     /// MSVC compatibility).
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsTransparent : 1;
+    uint32_t IsTransparent : 1;
 
     /// The location of this PredefinedExpr.
     SourceLocation Loc;
@@ -432,24 +432,24 @@ protected:
     friend class DeclRefExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasQualifier : 1;
+    uint32_t HasQualifier : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasTemplateKWAndArgsInfo : 1;
+    uint32_t HasTemplateKWAndArgsInfo : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFoundDecl : 1;
+    uint32_t HasFoundDecl : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HadMultipleCandidates : 1;
+    uint32_t HadMultipleCandidates : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned RefersToEnclosingVariableOrCapture : 1;
+    uint32_t RefersToEnclosingVariableOrCapture : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned CapturedByCopyInLambdaWithExplicitObjectParameter : 1;
+    uint32_t CapturedByCopyInLambdaWithExplicitObjectParameter : 1;
     LLVM_PREFERRED_TYPE(NonOdrUseReason)
-    unsigned NonOdrUseReason : 2;
+    uint32_t NonOdrUseReason : 2;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsImmediateEscalating : 1;
+    uint32_t IsImmediateEscalating : 1;
 
     /// The location of the declaration name itself.
     SourceLocation Loc;
@@ -460,15 +460,15 @@ protected:
     friend class FloatingLiteral;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     static_assert(
         llvm::APFloat::S_MaxSemantics < 32,
         "Too many Semantics enum values to fit in bitfield of size 5");
     LLVM_PREFERRED_TYPE(llvm::APFloat::Semantics)
-    unsigned Semantics : 5; // Provides semantics for APFloat construction
+    uint32_t Semantics : 5; // Provides semantics for APFloat construction
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsExact : 1;
+    uint32_t IsExact : 1;
   };
 
   class StringLiteralBitfields {
@@ -476,52 +476,52 @@ protected:
     friend class StringLiteral;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The kind of this string literal.
     /// One of the enumeration values of StringLiteral::StringKind.
     LLVM_PREFERRED_TYPE(StringLiteralKind)
-    unsigned Kind : 3;
+    uint32_t Kind : 3;
 
     /// The width of a single character in bytes. Only values of 1, 2,
     /// and 4 bytes are supported. StringLiteral::mapCharByteWidth maps
     /// the target + string kind to the appropriate CharByteWidth.
-    unsigned CharByteWidth : 3;
+    uint32_t CharByteWidth : 3;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsPascal : 1;
+    uint32_t IsPascal : 1;
 
     /// The number of concatenated token this string is made of.
     /// This is the number of trailing SourceLocation.
-    unsigned NumConcatenated;
+    uint32_t NumConcatenated;
   };
 
   class CharacterLiteralBitfields {
     friend class CharacterLiteral;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(CharacterLiteralKind)
-    unsigned Kind : 3;
+    uint32_t Kind : 3;
   };
 
   class UnaryOperatorBitfields {
     friend class UnaryOperator;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(UnaryOperatorKind)
-    unsigned Opc : 5;
+    uint32_t Opc : 5;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned CanOverflow : 1;
+    uint32_t CanOverflow : 1;
     //
     /// This is only meaningful for operations on floating point
     /// types when additional values need to be in trailing storage.
     /// It is 0 otherwise.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFPFeatures : 1;
+    uint32_t HasFPFeatures : 1;
 
     SourceLocation Loc;
   };
@@ -530,12 +530,12 @@ protected:
     friend class UnaryExprOrTypeTraitExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(UnaryExprOrTypeTrait)
-    unsigned Kind : 4;
+    uint32_t Kind : 4;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsType : 1; // true if operand is a type, false if an expression.
+    uint32_t IsType : 1; // true if operand is a type, false if an expression.
   };
 
   class ArrayOrMatrixSubscriptExprBitfields {
@@ -544,7 +544,7 @@ protected:
     friend class MatrixSingleSubscriptExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     SourceLocation RBracketLoc;
   };
@@ -553,31 +553,31 @@ protected:
     friend class CallExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
-    unsigned NumPreArgs : 1;
+    uint32_t NumPreArgs : 1;
 
     /// True if the callee of the call expression was found using ADL.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned UsesADL : 1;
+    uint32_t UsesADL : 1;
 
     /// True if the call expression has some floating-point features.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFPFeatures : 1;
+    uint32_t HasFPFeatures : 1;
 
     /// True if the call expression is a must-elide call to a coroutine.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsCoroElideSafe : 1;
+    uint32_t IsCoroElideSafe : 1;
 
     /// Tracks when CallExpr is used to represent an explicit object
     /// member function, in order to adjust the begin location.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ExplicitObjectMemFunUsingMemberSyntax : 1;
+    uint32_t ExplicitObjectMemFunUsingMemberSyntax : 1;
 
     /// Indicates that SourceLocations are cached as
     /// Trailing objects. See the definition of CallExpr.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasTrailingSourceLoc : 1;
+    uint32_t HasTrailingSourceLoc : 1;
   };
 
   enum { NumCallExprBits = 25 };
@@ -587,20 +587,20 @@ protected:
     friend class MemberExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// IsArrow - True if this is "X->F", false if this is "X.F".
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsArrow : 1;
+    uint32_t IsArrow : 1;
 
     /// True if this member expression used a nested-name-specifier to
     /// refer to the member, e.g., "x->Base::f".
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasQualifier : 1;
+    uint32_t HasQualifier : 1;
 
     // True if this member expression found its member via a using declaration.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFoundDecl : 1;
+    uint32_t HasFoundDecl : 1;
 
     /// True if this member expression specified a template keyword
     /// and/or a template argument list explicitly, e.g., x->f<int>,
@@ -608,18 +608,18 @@ protected:
     /// When true, an ASTTemplateKWAndArgsInfo structure and its
     /// TemplateArguments (if any) are present.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasTemplateKWAndArgsInfo : 1;
+    uint32_t HasTemplateKWAndArgsInfo : 1;
 
     /// True if this member expression refers to a method that
     /// was resolved from an overloaded set having size greater than 1.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HadMultipleCandidates : 1;
+    uint32_t HadMultipleCandidates : 1;
 
     /// Value of type NonOdrUseReason indicating why this MemberExpr does
     /// not constitute an odr-use of the named declaration. Meaningful only
     /// when naming a static member.
     LLVM_PREFERRED_TYPE(NonOdrUseReason)
-    unsigned NonOdrUseReason : 2;
+    uint32_t NonOdrUseReason : 2;
 
     /// This is the location of the -> or . in the expression.
     SourceLocation OperatorLoc;
@@ -630,41 +630,41 @@ protected:
     friend class ImplicitCastExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(CastKind)
-    unsigned Kind : 7;
+    uint32_t Kind : 7;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned PartOfExplicitCast : 1; // Only set for ImplicitCastExpr.
+    uint32_t PartOfExplicitCast : 1; // Only set for ImplicitCastExpr.
 
     /// True if the call expression has some floating-point features.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFPFeatures : 1;
+    uint32_t HasFPFeatures : 1;
 
     /// The number of CXXBaseSpecifiers in the cast. 14 bits would be enough
     /// here. ([implimits] Direct and indirect base classes [16384]).
-    unsigned BasePathSize;
+    uint32_t BasePathSize;
   };
 
   class BinaryOperatorBitfields {
     friend class BinaryOperator;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(BinaryOperatorKind)
-    unsigned Opc : 6;
+    uint32_t Opc : 6;
 
     /// This is only meaningful for operations on floating point
     /// types when additional values need to be in trailing storage.
     /// It is 0 otherwise.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFPFeatures : 1;
+    uint32_t HasFPFeatures : 1;
 
     /// Whether or not this BinaryOperator should be excluded from integer
     /// overflow sanitization.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ExcludedOverflowPattern : 1;
+    uint32_t ExcludedOverflowPattern : 1;
 
     SourceLocation OpLoc;
   };
@@ -674,15 +674,15 @@ protected:
     friend class InitListExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether this initializer list originally had a GNU array-range
     /// designator in it. This is a temporary marker used by CodeGen.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HadArrayRangeDesignator : 1;
+    uint32_t HadArrayRangeDesignator : 1;
     // Whether this list is explicitly written in the source (with braces).
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsExplicit : 1;
+    uint32_t IsExplicit : 1;
   };
 
   class ParenListExprBitfields {
@@ -690,10 +690,10 @@ protected:
     friend class ParenListExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The number of expressions in the paren list.
-    unsigned NumExprs;
+    uint32_t NumExprs;
   };
 
   class GenericSelectionExprBitfields {
@@ -701,7 +701,7 @@ protected:
     friend class GenericSelectionExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The location of the "_Generic".
     SourceLocation GenericLoc;
@@ -712,10 +712,10 @@ protected:
     friend class PseudoObjectExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
-    unsigned NumSubExprs : 16;
-    unsigned ResultIndex : 16;
+    uint32_t NumSubExprs : 16;
+    uint32_t ResultIndex : 16;
   };
 
   class SourceLocExprBitfields {
@@ -723,12 +723,12 @@ protected:
     friend class SourceLocExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The kind of source location builtin represented by the SourceLocExpr.
     /// Ex. __builtin_LINE, __builtin_FUNCTION, etc.
     LLVM_PREFERRED_TYPE(SourceLocIdentKind)
-    unsigned Kind : 3;
+    uint32_t Kind : 3;
   };
 
   class ParenExprBitfields {
@@ -737,19 +737,19 @@ protected:
     friend class ParenExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ProducedByFoldExpansion : 1;
+    uint32_t ProducedByFoldExpansion : 1;
   };
 
   class ShuffleVectorExprBitfields {
     friend class ShuffleVectorExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
-    unsigned NumExprs;
+    uint32_t NumExprs;
   };
 
   class StmtExprBitfields {
@@ -757,12 +757,12 @@ protected:
     friend class StmtExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The number of levels of template parameters enclosing this statement
     /// expression. Used to determine if a statement expression remains
     /// dependent after instantiation.
-    unsigned TemplateDepth;
+    uint32_t TemplateDepth;
   };
 
   class ChooseExprBitfields {
@@ -770,7 +770,7 @@ protected:
     friend class ChooseExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
     bool CondIsTrue : 1;
@@ -783,17 +783,17 @@ protected:
     friend class CXXOperatorCallExpr;
 
     LLVM_PREFERRED_TYPE(CallExprBitfields)
-    unsigned : NumCallExprBits;
+    uint32_t : NumCallExprBits;
 
     /// The kind of this overloaded operator. One of the enumerator
     /// value of OverloadedOperatorKind.
     LLVM_PREFERRED_TYPE(OverloadedOperatorKind)
-    unsigned OperatorKind : 6;
+    uint32_t OperatorKind : 6;
 
     /// Whether this is a C++20 rewritten reversed operator, where the
     /// arguments are in reversed source order.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsReversed : 1;
+    uint32_t IsReversed : 1;
   };
 
   class CXXRewrittenBinaryOperatorBitfields {
@@ -801,21 +801,21 @@ protected:
     friend class CXXRewrittenBinaryOperator;
 
     LLVM_PREFERRED_TYPE(CallExprBitfields)
-    unsigned : NumCallExprBits;
+    uint32_t : NumCallExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsReversed : 1;
+    uint32_t IsReversed : 1;
   };
 
   class CXXBoolLiteralExprBitfields {
     friend class CXXBoolLiteralExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The value of the boolean literal.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned Value : 1;
+    uint32_t Value : 1;
 
     /// The location of the boolean literal.
     SourceLocation Loc;
@@ -825,7 +825,7 @@ protected:
     friend class CXXNullPtrLiteralExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The location of the null pointer literal.
     SourceLocation Loc;
@@ -835,16 +835,16 @@ protected:
     friend class CXXThisExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether this is an implicit "this".
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsImplicit : 1;
+    uint32_t IsImplicit : 1;
 
     /// Whether there is a lambda with an explicit object parameter that
     /// captures this "this" by copy.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned CapturedByCopyInLambdaWithExplicitObjectParameter : 1;
+    uint32_t CapturedByCopyInLambdaWithExplicitObjectParameter : 1;
 
     /// The location of the "this".
     SourceLocation Loc;
@@ -855,11 +855,11 @@ protected:
     friend class CXXThrowExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether the thrown variable (if any) is in scope.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsThrownVariableInScope : 1;
+    uint32_t IsThrownVariableInScope : 1;
 
     /// The location of the "throw".
     SourceLocation ThrowLoc;
@@ -870,11 +870,11 @@ protected:
     friend class CXXDefaultArgExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether this CXXDefaultArgExpr rewrote its argument and stores a copy.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasRewrittenInit : 1;
+    uint32_t HasRewrittenInit : 1;
 
     /// The location where the default argument expression was used.
     SourceLocation Loc;
@@ -885,12 +885,12 @@ protected:
     friend class CXXDefaultInitExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether this CXXDefaultInitExprBitfields rewrote its argument and stores
     /// a copy.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasRewrittenInit : 1;
+    uint32_t HasRewrittenInit : 1;
 
     /// The location where the default initializer expression was used.
     SourceLocation Loc;
@@ -901,7 +901,7 @@ protected:
     friend class CXXScalarValueInitExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     SourceLocation RParenLoc;
   };
@@ -912,44 +912,44 @@ protected:
     friend class CXXNewExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Was the usage ::new, i.e. is the global new to be used?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsGlobalNew : 1;
+    uint32_t IsGlobalNew : 1;
 
     /// Do we allocate an array? If so, the first trailing "Stmt *" is the
     /// size expression.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsArray : 1;
+    uint32_t IsArray : 1;
 
     /// Should the alignment be passed to the allocation function?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ShouldPassAlignment : 1;
+    uint32_t ShouldPassAlignment : 1;
 
     /// Should the type identity be passed to the allocation function?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ShouldPassTypeIdentity : 1;
+    uint32_t ShouldPassTypeIdentity : 1;
 
     /// If this is an array allocation, does the usual deallocation
     /// function for the allocated type want to know the allocated size?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned UsualArrayDeleteWantsSize : 1;
+    uint32_t UsualArrayDeleteWantsSize : 1;
 
     // Is initializer expr present?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasInitializer : 1;
+    uint32_t HasInitializer : 1;
 
     /// What kind of initializer syntax used? Could be none, parens, or braces.
     LLVM_PREFERRED_TYPE(CXXNewInitializationStyle)
-    unsigned StoredInitializationStyle : 2;
+    uint32_t StoredInitializationStyle : 2;
 
     /// True if the allocated type was expressed as a parenthesized type-id.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsParenTypeId : 1;
+    uint32_t IsParenTypeId : 1;
 
     /// The number of placement new arguments.
-    unsigned NumPlacementArgs;
+    uint32_t NumPlacementArgs;
   };
 
   class CXXDeleteExprBitfields {
@@ -957,26 +957,26 @@ protected:
     friend class CXXDeleteExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Is this a forced global delete, i.e. "::delete"?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned GlobalDelete : 1;
+    uint32_t GlobalDelete : 1;
 
     /// Is this the array form of delete, i.e. "delete[]"?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ArrayForm : 1;
+    uint32_t ArrayForm : 1;
 
     /// ArrayFormAsWritten can be different from ArrayForm if 'delete' is
     /// applied to pointer-to-array type (ArrayFormAsWritten will be false
     /// while ArrayForm will be true).
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ArrayFormAsWritten : 1;
+    uint32_t ArrayFormAsWritten : 1;
 
     /// Does the usual deallocation function for the element type require
     /// a size_t argument?
     LLVM_PREFERRED_TYPE(bool)
-    unsigned UsualArrayDeleteWantsSize : 1;
+    uint32_t UsualArrayDeleteWantsSize : 1;
 
     /// Location of the expression.
     SourceLocation Loc;
@@ -988,23 +988,23 @@ protected:
     friend class TypeTraitExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The kind of type trait, which is a value of a TypeTrait enumerator.
     LLVM_PREFERRED_TYPE(TypeTrait)
-    unsigned Kind : 8;
+    uint32_t Kind : 8;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsBooleanTypeTrait : 1;
+    uint32_t IsBooleanTypeTrait : 1;
 
     /// If this expression is a non value-dependent boolean trait,
     /// this indicates whether the trait evaluated true or false.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned Value : 1;
+    uint32_t Value : 1;
     /// The number of arguments to this type trait. According to [implimits]
     /// 8 bits would be enough, but we require (and test for) at least 16 bits
     /// to mirror FunctionType.
-    unsigned NumArgs;
+    uint32_t NumArgs;
   };
 
   class DependentScopeDeclRefExprBitfields {
@@ -1013,12 +1013,12 @@ protected:
     friend class DependentScopeDeclRefExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether the name includes info for explicit template
     /// keyword and arguments.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasTemplateKWAndArgsInfo : 1;
+    uint32_t HasTemplateKWAndArgsInfo : 1;
   };
 
   class CXXConstructExprBitfields {
@@ -1026,22 +1026,22 @@ protected:
     friend class CXXConstructExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned Elidable : 1;
+    uint32_t Elidable : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HadMultipleCandidates : 1;
+    uint32_t HadMultipleCandidates : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ListInitialization : 1;
+    uint32_t ListInitialization : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned StdInitListInitialization : 1;
+    uint32_t StdInitListInitialization : 1;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ZeroInitialization : 1;
+    uint32_t ZeroInitialization : 1;
     LLVM_PREFERRED_TYPE(CXXConstructionKind)
-    unsigned ConstructionKind : 3;
+    uint32_t ConstructionKind : 3;
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsImmediateEscalating : 1;
+    uint32_t IsImmediateEscalating : 1;
 
     SourceLocation Loc;
   };
@@ -1051,13 +1051,13 @@ protected:
     friend class ExprWithCleanups;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     // When false, it must not have side effects.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned CleanupsHaveSideEffects : 1;
+    uint32_t CleanupsHaveSideEffects : 1;
 
-    unsigned NumObjects : 32 - 1 - NumExprBits;
+    uint32_t NumObjects : 32 - 1 - NumExprBits;
   };
 
   class CXXUnresolvedConstructExprBitfields {
@@ -1065,10 +1065,10 @@ protected:
     friend class CXXUnresolvedConstructExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The number of arguments used to construct the type.
-    unsigned NumArgs;
+    uint32_t NumArgs;
   };
 
   class CXXDependentScopeMemberExprBitfields {
@@ -1076,22 +1076,22 @@ protected:
     friend class CXXDependentScopeMemberExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether this member expression used the '->' operator or
     /// the '.' operator.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsArrow : 1;
+    uint32_t IsArrow : 1;
 
     /// Whether this member expression has info for explicit template
     /// keyword and arguments.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasTemplateKWAndArgsInfo : 1;
+    uint32_t HasTemplateKWAndArgsInfo : 1;
 
     /// See getFirstQualifierFoundInScope() and the comment listing
     /// the trailing objects.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFirstQualifierFoundInScope : 1;
+    uint32_t HasFirstQualifierFoundInScope : 1;
 
     /// The location of the '->' or '.' operator.
     SourceLocation OperatorLoc;
@@ -1102,20 +1102,20 @@ protected:
     friend class OverloadExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// Whether the name includes info for explicit template
     /// keyword and arguments.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasTemplateKWAndArgsInfo : 1;
+    uint32_t HasTemplateKWAndArgsInfo : 1;
 
     /// Padding used by the derived classes to store various bits. If you
     /// need to add some data here, shrink this padding and add your data
     /// above. NumOverloadExprBits also needs to be updated.
-    unsigned : 32 - NumExprBits - 1;
+    uint32_t : 32 - NumExprBits - 1;
 
     /// The number of results.
-    unsigned NumResults;
+    uint32_t NumResults;
   };
   enum { NumOverloadExprBits = NumExprBits + 1 };
 
@@ -1124,12 +1124,12 @@ protected:
     friend class UnresolvedLookupExpr;
 
     LLVM_PREFERRED_TYPE(OverloadExprBitfields)
-    unsigned : NumOverloadExprBits;
+    uint32_t : NumOverloadExprBits;
 
     /// True if these lookup results should be extended by
     /// argument-dependent lookup if this is the operand of a function call.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned RequiresADL : 1;
+    uint32_t RequiresADL : 1;
   };
   static_assert(sizeof(UnresolvedLookupExprBitfields) <= 4,
                 "UnresolvedLookupExprBitfields must be <= than 4 bytes to"
@@ -1140,16 +1140,16 @@ protected:
     friend class UnresolvedMemberExpr;
 
     LLVM_PREFERRED_TYPE(OverloadExprBitfields)
-    unsigned : NumOverloadExprBits;
+    uint32_t : NumOverloadExprBits;
 
     /// Whether this member expression used the '->' operator or
     /// the '.' operator.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsArrow : 1;
+    uint32_t IsArrow : 1;
 
     /// Whether the lookup results contain an unresolved using declaration.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasUnresolvedUsing : 1;
+    uint32_t HasUnresolvedUsing : 1;
   };
   static_assert(sizeof(UnresolvedMemberExprBitfields) <= 4,
                 "UnresolvedMemberExprBitfields must be <= than 4 bytes to"
@@ -1160,10 +1160,10 @@ protected:
     friend class CXXNoexceptExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned Value : 1;
+    uint32_t Value : 1;
   };
 
   class SubstNonTypeTemplateParmExprBitfields {
@@ -1171,7 +1171,7 @@ protected:
     friend class SubstNonTypeTemplateParmExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The location of the non-type template parameter reference.
     SourceLocation NameLoc;
@@ -1183,24 +1183,24 @@ protected:
     friend class LambdaExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The default capture kind, which is a value of type
     /// LambdaCaptureDefault.
     LLVM_PREFERRED_TYPE(LambdaCaptureDefault)
-    unsigned CaptureDefault : 2;
+    uint32_t CaptureDefault : 2;
 
     /// Whether this lambda had an explicit parameter list vs. an
     /// implicit (and empty) parameter list.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ExplicitParams : 1;
+    uint32_t ExplicitParams : 1;
 
     /// Whether this lambda had the result type explicitly specified.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ExplicitResultType : 1;
+    uint32_t ExplicitResultType : 1;
 
     /// The number of captures.
-    unsigned NumCaptures : 16;
+    uint32_t NumCaptures : 16;
   };
 
   class RequiresExprBitfields {
@@ -1209,10 +1209,10 @@ protected:
     friend class RequiresExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsSatisfied : 1;
+    uint32_t IsSatisfied : 1;
     SourceLocation RequiresKWLoc;
   };
 
@@ -1220,26 +1220,26 @@ protected:
     friend class ArrayTypeTraitExpr;
     friend class ASTStmtReader;
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The trait. An ArrayTypeTrait enum in MSVC compat unsigned.
     LLVM_PREFERRED_TYPE(ArrayTypeTrait)
-    unsigned ATT : 2;
+    uint32_t ATT : 2;
   };
 
   class ExpressionTraitExprBitfields {
     friend class ExpressionTraitExpr;
     friend class ASTStmtReader;
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The trait. A ExpressionTrait enum in MSVC compatible unsigned.
     LLVM_PREFERRED_TYPE(ExpressionTrait)
-    unsigned ET : 31;
+    uint32_t ET : 31;
 
     /// The value of the type trait. Unspecified if dependent.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned Value : 1;
+    uint32_t Value : 1;
   };
 
   class CXXFoldExprBitfields {
@@ -1248,9 +1248,9 @@ protected:
     friend class ASTStmtWriter;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
-    BinaryOperatorKind Opcode;
+    BinaryOperatorKind Opcode : 32;
   };
 
   class PackIndexingExprBitfields {
@@ -1259,12 +1259,12 @@ protected:
     friend class ASTStmtReader;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
     // The size of the trailing expressions.
-    unsigned TransformedExpressions : 31;
+    uint32_t TransformedExpressions : 31;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned FullySubstituted : 1;
+    uint32_t FullySubstituted : 1;
   };
 
   //===--- C++ Coroutines bitfields classes ---===//
@@ -1273,10 +1273,10 @@ protected:
     friend class CoawaitExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsImplicit : 1;
+    uint32_t IsImplicit : 1;
   };
 
   //===--- Obj-C Expression bitfields classes ---===//
@@ -1284,19 +1284,19 @@ protected:
   class ObjCObjectLiteralBitfields {
     friend class ObjCObjectLiteral;
 
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
-    unsigned IsExpressibleAsConstantInitializer : 1;
+    uint32_t IsExpressibleAsConstantInitializer : 1;
   };
 
   class ObjCIndirectCopyRestoreExprBitfields {
     friend class ObjCIndirectCopyRestoreExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     LLVM_PREFERRED_TYPE(bool)
-    unsigned ShouldCopy : 1;
+    uint32_t ShouldCopy : 1;
   };
 
   //===--- Clang Extensions bitfields classes ---===//
@@ -1306,12 +1306,12 @@ protected:
     friend class OpaqueValueExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     /// The OVE is a unique semantic reference to its source expression if this
     /// bit is set to true.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned IsUnique : 1;
+    uint32_t IsUnique : 1;
 
     SourceLocation Loc;
   };
@@ -1320,14 +1320,14 @@ protected:
     friend class ConvertVectorExpr;
 
     LLVM_PREFERRED_TYPE(ExprBitfields)
-    unsigned : NumExprBits;
+    uint32_t : NumExprBits;
 
     //
     /// This is only meaningful for operations on floating point
     /// types when additional values need to be in trailing storage.
     /// It is 0 otherwise.
     LLVM_PREFERRED_TYPE(bool)
-    unsigned HasFPFeatures : 1;
+    uint32_t HasFPFeatures : 1;
   };
 
   union {
