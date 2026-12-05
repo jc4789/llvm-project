@@ -629,10 +629,17 @@ void CodeGenModule::emitNocturneModule() {
     return Copy;
   };
 
+  // 常に展開する関数は、呼ぶ関数の道ごとの写しへ展開されて、自分の道を持たない。
   SmallVector<PathSet, 4> Sets;
-  for (llvm::Function &F : M)
-    if (!F.isDeclaration() && !nos::getPaths(F).empty())
-      Sets.push_back({&F, {}, nullptr, {}});
+  for (llvm::Function &F : M) {
+    if (F.isDeclaration() || nos::getPaths(F).empty())
+      continue;
+    if (F.hasFnAttribute(llvm::Attribute::AlwaysInline)) {
+      F.removeFnAttr(nos::PathsAttr);
+      continue;
+    }
+    Sets.push_back({&F, {}, nullptr, {}});
+  }
 
   // 道ごとに、基の本体を、条件の機能を有効にして組む写しにする。
   llvm::DenseMap<const llvm::Function *, const PathSet *> SetOf;
