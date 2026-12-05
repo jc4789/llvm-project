@@ -18,6 +18,7 @@
 #include "clang/Serialization/ASTReader.h"
 #include "clang/Serialization/ModuleManager.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/Support/IOSandbox.h"
 
 using namespace clang;
 using nocturne::DependencyKind;
@@ -170,6 +171,9 @@ void NocturneDependencyCollector::noteModuleFiles(const ASTUnit &AST) {
 }
 
 bool NocturneDependencyCollector::write(DiagnosticsEngine &Diags) const {
+  // 報告は、主出力と同じくコンパイラーの出力である。cc1 の入出力の囲いは入力の読みを VFS に限るための物で、
+  // 出力のファイルを開く所は囲いの外で行う。
+  auto BypassSandbox = llvm::sys::sandbox::scopedDisable();
   if (llvm::Error E = Report.write(File)) {
     Diags.Report(diag::err_fe_nocturne_deps) << llvm::toString(std::move(E));
     return false;

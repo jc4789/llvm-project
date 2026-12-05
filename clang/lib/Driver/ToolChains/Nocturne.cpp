@@ -225,8 +225,8 @@ constexpr Named FPModels[] = {{"precise"}, {"strict"}, {"fast"}};
 constexpr Named FPContracts[] = {{"on"}, {"off"}, {"fast"}};
 constexpr Named AutoInits[] = {{"none"}, {"zero"}, {"pattern"}};
 constexpr Named SignedOverflows[] = {{"undefined"}, {"trap"}};
-constexpr Named Queries[] = {
-    {"cpus"}, {"features"}, {"diagnostics"}, {"resource-dir"}, {"sdk"}};
+constexpr Named Queries[] = {{"architectures"}, {"cpus"},        {"features"},
+                             {"diagnostics"},   {"resource-dir"}, {"sdk"}};
 // 実行の時の検査は、止める命令で知らせる物だけ。ランタイムを要る種別は、
 // ランタイムを移すまで値に無い（2.4）。
 constexpr Choice<bool> Sanitizers[] = {{"none", false}, {"undefined", true}};
@@ -507,19 +507,13 @@ llvm::Triple Nocturne::computeTargetTriple(const Driver &D,
                                            StringRef DefaultTriple,
                                            const ArgList &Args) {
   llvm::Triple Target(llvm::Triple::normalize(DefaultTriple));
+  const SmallVector<StringRef, 4> Buildable = buildableArchitectures(Target);
 
-  // 組めるアーキテクチャーは、.NOS のアーキテクチャーのうち、このコンパイラー
-  // にコードを作る所（LLVM のターゲット）がある物。コードを作る所を読み込まない
-  // 道具（構文を読むだけの物）では、名前のある全部のアーキテクチャー。
-  const bool HasCodeGenerators = !llvm::TargetRegistry::targets().empty();
-  SmallVector<StringRef, 4> Buildable;
-  for (StringRef Name : llvm::object::getNOSArchitectureNames()) {
-    llvm::Triple T(Target);
-    T.setArch(llvm::object::getNOSArchitectureType(Name));
-    std::string Error;
-    if (!HasCodeGenerators || llvm::TargetRegistry::lookupTarget(T, Error))
-      Buildable.push_back(Name);
-  }
+  // 組めるアーキテクチャーの照会は、一つを選ばない。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_print_EQ))
+    if (StringRef(A->getValue()) == "architectures" &&
+        !Args.hasArg(options::OPT_nocturne_architecture_EQ))
+      return Target;
 
   StringRef Chosen;
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_architecture_EQ)) {
@@ -538,6 +532,23 @@ llvm::Triple Nocturne::computeTargetTriple(const Driver &D,
   }
   Target.setArch(llvm::object::getNOSArchitectureType(Chosen));
   return Target;
+}
+
+SmallVector<StringRef, 4>
+Nocturne::buildableArchitectures(const llvm::Triple &Target) {
+  // 組めるアーキテクチャーは、.NOS のアーキテクチャーのうち、このコンパイラー
+  // にコードを作る所（LLVM のターゲット）がある物。コードを作る所を読み込まない
+  // 道具（構文を読むだけの物）では、名前のある全部のアーキテクチャー。
+  const bool HasCodeGenerators = !llvm::TargetRegistry::targets().empty();
+  SmallVector<StringRef, 4> Buildable;
+  for (StringRef Name : llvm::object::getNOSArchitectureNames()) {
+    llvm::Triple T(Target);
+    T.setArch(llvm::object::getNOSArchitectureType(Name));
+    std::string Error;
+    if (!HasCodeGenerators || llvm::TargetRegistry::lookupTarget(T, Error))
+      Buildable.push_back(Name);
+  }
+  return Buildable;
 }
 
 Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
@@ -888,6 +899,11 @@ void Nocturne::printQuery(StringRef Item) const {
   llvm::raw_ostream &OS = llvm::outs();
   if (Item == "resource-dir") {
     OS << getDriver().ResourceDir << '\n';
+    return;
+  }
+  if (Item == "architectures") {
+    for (StringRef Name : buildableArchitectures(getTriple()))
+      OS << Name << '\n';
     return;
   }
   if (Item == "sdk") {

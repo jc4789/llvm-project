@@ -79,6 +79,10 @@ public:
                                           StringRef DefaultTriple,
                                           const llvm::opt::ArgList &Args);
 
+  /// このコンパイラーが組めるアーキテクチャーの名前（docs/nos.md の 3.11）。
+  static SmallVector<StringRef, 4>
+  buildableArchitectures(const llvm::Triple &Target);
+
   /// Nocturne の入力の型：リンクの入力は .NOBJ・.NLIB・.NKRN、ほかは
   /// --language= か拡張子（2.2）。全部の入力は完全パス（1 章）。
   void buildInputs(const llvm::opt::DerivedArgList &Args,

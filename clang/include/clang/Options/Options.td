@@ -6697,7 +6697,7 @@ def nocturne_verbose_EQ : NocturneArg<"verbose=", "<yes|no>",
 def nocturne_save_temps_EQ : NocturneArg<"save-temps=", "<none|out>",
   "途中の生成物を --out= と同じフォルダーに残す">;
 def nocturne_print_EQ : NocturneArg<"print=", "<項目>",
-  "照会して終わる：cpus、features、diagnostics、resource-dir、sdk">;
+  "照会して終わる：architectures、cpus、features、diagnostics、resource-dir、sdk">;
 
 def nocturne_language_EQ : NocturneArg<"language=", "<言語>",
   "入力の言語：c、c++、assembly、c-header、c++-header、c++-module、ir、bitcode、pcm">;
