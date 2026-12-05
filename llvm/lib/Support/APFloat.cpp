@@ -5417,7 +5417,7 @@ APFloat::opStatus DoubleAPFloat::convertToSignExtendedInteger(
     return HiStatus;
 
   // Convert Lo into a temporary integer of the same width.
-  APSInt LoResult{Width, /*isUnsigned=*/!IsSigned};
+  APSInt LoResult{static_cast<uint32_t>(Width), /*isUnsigned=*/!IsSigned};
   const opStatus LoStatus =
       IntegralLo.convertToInteger(LoResult, rmTowardZero, &LoIsExact);
   if (LoStatus == opInvalidOp)

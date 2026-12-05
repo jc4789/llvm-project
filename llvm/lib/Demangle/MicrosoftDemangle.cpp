@@ -2473,6 +2473,9 @@ Demangler::demangleTemplateParameterList(std::string_view &MangledName) {
 }
 
 void Demangler::dumpBackReferences() {
+#ifdef __nocturne__
+  return;
+#else
   std::printf("%d function parameter backreferences\n",
               (int)Backrefs.FunctionParamCount);
 
@@ -2498,6 +2501,7 @@ void Demangler::dumpBackReferences() {
   }
   if (Backrefs.NamesCount > 0)
     std::printf("\n");
+#endif
 }
 
 std::optional<size_t>

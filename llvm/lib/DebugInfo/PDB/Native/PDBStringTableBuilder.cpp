@@ -124,7 +124,7 @@ static uint32_t computeBucketCount(uint32_t NumStrings) {
       {775795913, 1551591826},
       {1163693870, 2327387740}};
   const auto *Entry = llvm::lower_bound(
-      StringsToBuckets, std::make_pair(NumStrings, 0U), llvm::less_first());
+      StringsToBuckets, std::make_pair(NumStrings, uint32_t(0)), llvm::less_first());
   assert(Entry != std::end(StringsToBuckets));
   return Entry->second;
 }

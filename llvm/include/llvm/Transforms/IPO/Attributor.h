@@ -2756,7 +2756,8 @@ protected:
 };
 
 /// Specialization of the integer state for a bit-wise encoding.
-template <typename base_ty = uint32_t, base_ty BestState = ~base_ty(0),
+template <typename base_ty = uint32_t,
+          base_ty BestState = static_cast<base_ty>(~base_ty(0)),
           base_ty WorstState = 0>
 struct BitIntegerState
     : public IntegerStateBase<base_ty, BestState, WorstState> {
@@ -2818,7 +2819,8 @@ private:
 
 /// Specialization of the integer state for an increasing value, hence ~0u is
 /// the best state and 0 the worst.
-template <typename base_ty = uint32_t, base_ty BestState = ~base_ty(0),
+template <typename base_ty = uint32_t,
+          base_ty BestState = static_cast<base_ty>(~base_ty(0)),
           base_ty WorstState = 0>
 struct IncIntegerState
     : public IntegerStateBase<base_ty, BestState, WorstState> {

@@ -76,9 +76,9 @@ public:
     return 0;
   }
 #elif defined(__nocturne__)
-  // A native thread is named by the id thread_create gave it, never 0.
-  using native_handle_type = int;
-  using id = int;
+  // ネイティブスレッドハンドル（n_handle）とスレッド番号（どちらも 64 bit、0 は無し）。
+  using native_handle_type = uint64_t;
+  using id = uint64_t;
   using start_routine_type = void (*)(void *);
 
   template <typename CalleeTuple> static void ThreadProxy(void *Ptr) {

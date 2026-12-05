@@ -65,6 +65,14 @@ using namespace clang;
 namespace {
 
 static const DeclContext *getEffectiveDeclContext(const Decl *D) {
+  if (const auto *RD = dyn_cast<CXXRecordDecl>(D)) {
+    if (RD->isLambda())
+      if (const auto *ContextParam =
+              dyn_cast_or_null<ParmVarDecl>(RD->getLambdaContextDecl()))
+        if (const DeclContext *ParamDC = ContextParam->getDeclContext())
+          return ParamDC->getRedeclContext();
+  }
+
   if (const auto *VD = dyn_cast<VarDecl>(D))
     if (VD->isExternC())
       return D->getASTContext().getTranslationUnitDecl();
@@ -87,6 +95,13 @@ static const DeclContext *getEffectiveDeclContext(const Decl *D) {
 }
 
 static const DeclContext *getEffectiveParentContext(const DeclContext *DC) {
+  if (const auto *RD = dyn_cast<CXXRecordDecl>(DC)) {
+    if (RD->isLambda())
+      if (const auto *ContextParam =
+              dyn_cast_or_null<ParmVarDecl>(RD->getLambdaContextDecl()))
+        if (const DeclContext *ParamDC = ContextParam->getDeclContext())
+          return ParamDC->getRedeclContext();
+  }
   const DeclContext *Parent = DC->getParent();
   if (!Parent)
     return nullptr;

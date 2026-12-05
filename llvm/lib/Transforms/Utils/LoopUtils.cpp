@@ -991,7 +991,9 @@ bool llvm::setLoopEstimatedTripCount(
     std::swap(BackedgeTakenWeight, LatchExitWeight);
 
   // Set/Update profile metadata.
-  setBranchWeights(*LatchBranch, {BackedgeTakenWeight, LatchExitWeight},
+  setBranchWeights(*LatchBranch,
+                   {static_cast<uint32_t>(BackedgeTakenWeight),
+                    static_cast<uint32_t>(LatchExitWeight)},
                    /*IsExpected=*/false);
 
   return true;

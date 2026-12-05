@@ -1639,7 +1639,7 @@ enum : uint32_t {
   CPU_SUBTYPE_LIB64 = 0x80000000, // 64 bit libraries
 
   // Special CPU subtype constants.
-  CPU_SUBTYPE_MULTIPLE = ~0u
+  CPU_SUBTYPE_MULTIPLE = 0xffffffffu
 };
 
 // Constants for the cpusubtype field.

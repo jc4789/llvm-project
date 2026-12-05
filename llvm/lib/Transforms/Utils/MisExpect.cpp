@@ -150,7 +150,7 @@ void misexpect::verifyMisExpect(const Instruction &I,
 
   // clamp tolerance range to [0, 100)
   uint32_t Tolerance = getMisExpectTolerance(I.getContext());
-  Tolerance = std::clamp(Tolerance, 0u, 99u);
+  Tolerance = std::clamp<uint32_t>(Tolerance, 0u, 99u);
 
   // Allow users to relax checking by N%  i.e., if they use a 5% tolerance,
   // then we check against 0.95*ScaledThreshold

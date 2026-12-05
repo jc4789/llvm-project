@@ -1379,7 +1379,7 @@ PreservedAnalyses AddressSanitizerPass::run(Module &M,
 }
 
 static size_t TypeStoreSizeToSizeIndex(uint32_t TypeSize) {
-  size_t Res = llvm::countr_zero(TypeSize / 8);
+  size_t Res = llvm::countr_zero(static_cast<uint32_t>(TypeSize / 8));
   assert(Res < kNumberOfAccessSizes);
   return Res;
 }
@@ -2004,7 +2004,7 @@ void AddressSanitizer::instrumentAddress(Instruction *OrigIns,
   }
 
   Type *ShadowTy =
-      IntegerType::get(*C, std::max(8U, TypeStoreSize >> Mapping.Scale));
+      IntegerType::get(*C, std::max<uint32_t>(8U, TypeStoreSize >> Mapping.Scale));
   Type *ShadowPtrTy = PointerType::get(*C, ClShadowAddrSpace);
   Value *ShadowPtr = memToShadow(AddrLong, IRB);
   const uint64_t ShadowAlign =

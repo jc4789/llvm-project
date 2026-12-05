@@ -40,7 +40,7 @@
 # include <fcntl.h>
 #endif
 #if defined(__nocturne__)
-#include <cstdio>
+#include <nocturne/core/process.h>
 #endif
 
 using namespace llvm;
@@ -69,10 +69,10 @@ static std::mutex BadAllocErrorHandlerMutex;
 
 static bool write_retry(int fd, const char *buf, size_t count) {
 #if defined(__nocturne__)
-  // The C library's errors are unbuffered: they are written without memory
-  // to allocate, as running out of it is reported here.
-  assert(fd == 2 && "only errors are written here");
-  return fwrite(buf, 1, count, stderr) == count;
+  // ヒープ確保を伴わず直接システムログへ記録する。
+  (void)fd;
+  n_text T = {reinterpret_cast<const uint8_t *>(buf), count};
+  return n_log(T) >= 0;
 #else
   while (count > 0) {
     ssize_t written = sys::RetryAfterSignal(-1, ::write, fd, buf, count);

@@ -123,11 +123,11 @@ public:
   };
 
   ArchitectureSet operator&(const ArchitectureSet &o) {
-    return {ArchSet & o.ArchSet};
+    return {static_cast<ArchSetType>(ArchSet & o.ArchSet)};
   }
 
   ArchitectureSet operator|(const ArchitectureSet &o) {
-    return {ArchSet | o.ArchSet};
+    return {static_cast<ArchSetType>(ArchSet | o.ArchSet)};
   }
 
   ArchitectureSet &operator|=(const ArchitectureSet &o) {

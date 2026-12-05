@@ -3415,7 +3415,8 @@ template <> struct GraphTraits<SDNode*> {
 using LargestSDNode = AlignedCharArrayUnion<AtomicSDNode, TargetIndexSDNode,
                                             BlockAddressSDNode,
                                             GlobalAddressSDNode,
-                                            PseudoProbeSDNode>;
+                                            PseudoProbeSDNode,
+                                            ConstantPoolSDNode>;
 
 /// The SDNode class with the greatest alignment requirement.
 using MostAlignedSDNode = GlobalAddressSDNode;

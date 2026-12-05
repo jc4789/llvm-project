@@ -7,22 +7,23 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Nocturne のライブラリーは .NLIB イメージで、2 箇所規則（C:\Nocturne\Libraries
-// と実行ファイルのフォルダー）で解決して読み込み、エクスポートシンボルを名前で
-// 直接引く（プロバイダー・契約・結び付けの表を持たない）。読み込んだイメージは
-// プロセスの終わりまで外れない。
+// Nocturne のライブラリーは .NLIB イメージで、n_library_load で読み込み、
+// エクスポートシンボルを n_image_symbol で引く。読み込んだイメージはプロセスの
+// 終わりまで外れない。
 //
 //===----------------------------------------------------------------------===//
 
 #include "Nocturne.h"
 #include <cstring>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <vector>
 
 namespace {
 
 struct NocturneLibrary {
-  size_t Base;
+  const struct n_image *Image;
 };
 
 /// SymbolsMutex の下で使う。
@@ -31,80 +32,103 @@ std::vector<std::unique_ptr<NocturneLibrary>> &nocturneLibraries() {
   return Libraries;
 }
 
-void *nocturneLibraryHandle(size_t Base) {
+void *nocturneLibraryHandle(const struct n_image *Image) {
   auto &G = getGlobals();
   SmartScopedLock<true> Lock(G.SymbolsMutex);
   for (auto &L : nocturneLibraries())
-    if (L->Base == Base)
+    if (L->Image == Image)
       return L.get();
-  nocturneLibraries().push_back(std::make_unique<NocturneLibrary>(
-      NocturneLibrary{Base}));
+  nocturneLibraries().push_back(
+      std::make_unique<NocturneLibrary>(NocturneLibrary{Image}));
   return nocturneLibraries().back().get();
 }
 
-std::string nocturneLoadFailure(const char *File, n_result R) {
+std::string formatLinkFailure(const char *File, n_result R,
+                              const struct n_frame *FailureFrame,
+                              uint64_t FailureBytes) {
   std::string Text = std::string(File) + "：";
-  struct n_link_failure F = {};
-  F.bytes = sizeof F;
-  if (n_image_failure(&F) < 0)
-    return Text + sys::nocturne::resultText(R);
-  return Text + sys::nocturne::outText([&F](char *Why, size_t Capacity) {
-           return n_locale_link_failure(&F, Why, Capacity);
-         });
+  if (FailureFrame && n_frame_fits(FailureFrame, FailureBytes) &&
+      n_frame_is(FailureFrame, N_LINK_FAILURE_SCHEMA) &&
+      FailureFrame->payload_bytes >= sizeof(struct n_link_failure)) {
+    const auto *F = static_cast<const struct n_link_failure *>(
+        n_frame_payload(FailureFrame));
+    Text += "リンク失敗(理由=" + std::to_string(F->reason) + ")";
+    if (n_frame_slice_fits(FailureFrame, F->library, 1) && F->library.count) {
+      n_text T = n_frame_text(FailureFrame, F->library);
+      Text += " library=";
+      Text.append(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
+    }
+    if (n_frame_slice_fits(FailureFrame, F->symbol, 1) && F->symbol.count) {
+      n_text T = n_frame_text(FailureFrame, F->symbol);
+      Text += " symbol=";
+      Text.append(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
+    }
+    return Text;
+  }
+  return Text + sys::nocturne::resultText(R);
 }
 
 void *nocturneLoad(const char *File, std::string *Err) {
-  n_document Document;
-  n_result R = n_document_open(File, std::strlen(File), N_DOCUMENT_ACCESS_READ,
-                               &Document);
+  sys::nocturne::OwnedHandle FileHandle;
+  n_result R = sys::nocturne::openStorePath(
+      File, N_STORE_ACCESS_READ | N_STORE_ACCESS_LOAD, FileHandle);
   if (R < 0) {
     if (Err)
       *Err = std::string(File) + "：" + sys::nocturne::resultText(R);
     return nullptr;
   }
-  struct n_image Image = {};
-  Image.bytes = sizeof Image;
-  R = n_image_load(Document, &Image);
-  n_handle_close(n_handle{Document.handle});
-  if (R < 0) {
+  alignas(8) uint8_t FailureBuf[1024] = {};
+  auto *FailureFrame = reinterpret_cast<struct n_frame *>(FailureBuf);
+  const struct n_image *Image = nullptr;
+  R = n_library_load(0, FileHandle.H, FailureFrame, sizeof(FailureBuf), &Image);
+  if (R < 0 || !Image) {
     if (Err)
-      *Err = nocturneLoadFailure(File, R);
+      *Err = formatLinkFailure(File, R, FailureFrame, sizeof(FailureBuf));
     return nullptr;
   }
-  return nocturneLibraryHandle(Image.base);
+  return nocturneLibraryHandle(Image);
 }
 
-// compiler-rt の builtins：各イメージへ静的にリンクされるため .NLIB のエクスポート
-// には出ない。JIT コードから呼ばれる補助関数の実体を返す。
-#define NOCTURNE_RUNTIME_SYMBOLS(X)                                            \
-  X(__divti3) X(__modti3) X(__udivti3) X(__umodti3) X(__divmodti4)             \
-  X(__udivmodti4) X(__multi3) X(__muloti4) X(__mulodi4) X(__mulosi4)           \
-  X(__ashlti3) X(__ashrti3) X(__lshrti3) X(__negti2) X(__popcountti2)          \
-  X(__clzti2) X(__ctzti2) X(__ffsti2) X(__parityti2) X(__cmpti2) X(__ucmpti2)  \
-  X(__fixsfti) X(__fixdfti) X(__fixxfti) X(__fixunssfti) X(__fixunsdfti)       \
-  X(__fixunsxfti) X(__floattisf) X(__floattidf) X(__floattixf)                 \
-  X(__floatuntisf) X(__floatuntidf) X(__floatuntixf) X(__fixxfdi)              \
-  X(__fixunsxfdi) X(__fixunsxfsi) X(__floatdixf) X(__floatundixf)              \
-  X(__extendhfsf2) X(__extendhfdf2) X(__extendhfxf2) X(__truncsfhf2)           \
-  X(__truncdfhf2) X(__truncxfhf2) X(__truncsfbf2) X(__truncdfbf2)              \
-  X(__extendbfsf2) X(__gnu_f2h_ieee) X(__gnu_h2f_ieee) X(__powisf2)            \
-  X(__powidf2) X(__powixf2) X(__mulsc3) X(__muldc3) X(__mulxc3) X(__divsc3)    \
-  X(__divdc3) X(__divxc3)
+// OS 基盤ライブラリー（core.NLIB / c.NLIB / cxx.NLIB）の読み込み済みイメージから
+// JIT 実行時にランタイムシンボル（compiler-rt builtins や C/C++ 関数）を引く。
+const std::vector<const struct n_image *> &systemRuntimeImages() {
+  static std::once_flag Once;
+  static std::vector<const struct n_image *> Images;
+  std::call_once(Once, [] {
+    const struct n_startup_frame *Sf = n_process_startup();
+    if (!Sf || !Sf->system)
+      return;
+    static const char *const LibNames[] = {
+        "Libraries\\core.NLIB",
+        "Libraries\\c.NLIB",
+        "Libraries\\cxx.NLIB",
+    };
+    for (const char *Rel : LibNames) {
+      n_handle Fh = 0;
+      if (n_handle_open(Sf->system, sys::nocturne::textOf(Rel),
+                        N_STORE_ACCESS_READ | N_STORE_ACCESS_LOAD, nullptr,
+                        &Fh) < 0)
+        continue;
+      const struct n_image *Img = nullptr;
+      if (n_library_load(0, Fh, nullptr, 0, &Img) >= 0 && Img)
+        Images.push_back(Img);
+      n_handle_close(Fh);
+    }
+  });
+  return Images;
+}
 
-#define NOCTURNE_DECLARE_RUNTIME(Name)                                         \
-  extern "C" void nocturne_runtime_##Name() asm(#Name);
-NOCTURNE_RUNTIME_SYMBOLS(NOCTURNE_DECLARE_RUNTIME)
-#undef NOCTURNE_DECLARE_RUNTIME
-
-struct NocturneRuntimeSymbol {
-  const char *Name;
-  void (*Address)();
-};
-#define NOCTURNE_RUNTIME_ENTRY(Name) {#Name, &nocturne_runtime_##Name},
-const NocturneRuntimeSymbol NocturneRuntimeSymbols[] = {
-    NOCTURNE_RUNTIME_SYMBOLS(NOCTURNE_RUNTIME_ENTRY)};
-#undef NOCTURNE_RUNTIME_ENTRY
-#undef NOCTURNE_RUNTIME_SYMBOLS
+void *DoSearch(const char *SymbolName) {
+  if (!SymbolName || !*SymbolName)
+    return nullptr;
+  n_text Name = sys::nocturne::textOf(SymbolName);
+  for (const struct n_image *Img : systemRuntimeImages()) {
+    void *Addr = nullptr;
+    if (n_image_symbol(Img, Name, nullptr, 0, &Addr) >= 0 && Addr)
+      return Addr;
+  }
+  return nullptr;
+}
 
 } // namespace
 
@@ -119,14 +143,7 @@ void *DynamicLibrary::HandleSet::DLOpen(const char *File, std::string *Err) {
   return Handle ? Handle : &Invalid;
 }
 
-void DynamicLibrary::HandleSet::DLClose(void *Handle) {}
-
-static void *DoSearch(const char *SymbolName) {
-  for (const NocturneRuntimeSymbol &S : NocturneRuntimeSymbols)
-    if (!strcmp(S.Name, SymbolName))
-      return reinterpret_cast<void *>(S.Address);
-  return nullptr;
-}
+void DynamicLibrary::HandleSet::DLClose(void *Handle) { (void)Handle; }
 
 void *DynamicLibrary::HandleSet::DLSym(void *Handle, const char *Symbol) {
   Globals &G = getGlobals();
@@ -140,6 +157,8 @@ void *DynamicLibrary::HandleSet::DLSym(void *Handle, const char *Symbol) {
     return DoSearch(Symbol);
   }
   auto *L = static_cast<NocturneLibrary *>(Handle);
-  n_result Address = n_image_symbol(L->Base, Symbol, std::strlen(Symbol));
-  return Address < 0 ? nullptr : reinterpret_cast<void *>(Address);
+  void *Addr = nullptr;
+  n_result R =
+      n_image_symbol(L->Image, sys::nocturne::textOf(Symbol), nullptr, 0, &Addr);
+  return R < 0 ? nullptr : Addr;
 }

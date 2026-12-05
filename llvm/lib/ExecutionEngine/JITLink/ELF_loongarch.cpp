@@ -272,7 +272,7 @@ private:
     }
     case AddUleb128: {
       const uint32_t Maxcount = 1 + 64 / 7;
-      uint32_t Count;
+      unsigned Count;
       const char *Error = nullptr;
       uint64_t Orig =
           decodeULEB128((reinterpret_cast<const uint8_t *>(FixupPtr)), &Count,
@@ -320,7 +320,7 @@ private:
     }
     case SubUleb128: {
       const uint32_t Maxcount = 1 + 64 / 7;
-      uint32_t Count;
+      unsigned Count;
       const char *Error = nullptr;
       uint64_t Orig =
           decodeULEB128((reinterpret_cast<const uint8_t *>(FixupPtr)), &Count,

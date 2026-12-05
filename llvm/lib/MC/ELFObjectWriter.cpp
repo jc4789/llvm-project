@@ -788,7 +788,8 @@ static void encodeCrel(ArrayRef<ELFRelocationEntry> Relocs, raw_ostream &OS) {
   using uint = std::conditional_t<Is64, uint64_t, uint32_t>;
   ELF::encodeCrel<Is64>(OS, Relocs, [&](const ELFRelocationEntry &R) {
     uint32_t SymIdx = R.Symbol ? R.Symbol->getIndex() : 0;
-    return ELF::Elf_Crel<Is64>{static_cast<uint>(R.Offset), SymIdx, R.Type,
+    return ELF::Elf_Crel<Is64>{static_cast<uint>(R.Offset), SymIdx,
+                               static_cast<uint32_t>(R.Type),
                                std::make_signed_t<uint>(R.Addend)};
   });
 }

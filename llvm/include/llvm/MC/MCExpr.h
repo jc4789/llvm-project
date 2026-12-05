@@ -49,12 +49,12 @@ public:
 private:
   static const unsigned NumSubclassDataBits = 24;
   static_assert(
-      NumSubclassDataBits == CHAR_BIT * (sizeof(unsigned) - sizeof(ExprKind)),
+      NumSubclassDataBits == CHAR_BIT * (sizeof(uint32_t) - sizeof(ExprKind)),
       "ExprKind and SubclassData together should take up one word");
 
   ExprKind Kind;
   /// Field reserved for use by MCExpr subclasses.
-  unsigned SubclassData : NumSubclassDataBits;
+  uint32_t SubclassData : NumSubclassDataBits;
   SMLoc Loc;
 
   void print(raw_ostream &OS, const MCAsmInfo *MAI,

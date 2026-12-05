@@ -84,9 +84,9 @@ private:
   static_assert(AliasBits + 1 + OffsetBits <= 32,
                 "AliasResult size is intended to be 4 bytes!");
 
-  unsigned int Alias : AliasBits;
-  unsigned int HasOffset : 1;
-  signed int Offset : OffsetBits;
+  uint32_t Alias : AliasBits;
+  uint32_t HasOffset : 1;
+  int32_t Offset : OffsetBits;
 
 public:
   enum Kind : uint8_t {

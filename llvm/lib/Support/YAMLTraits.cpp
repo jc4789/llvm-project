@@ -1108,6 +1108,34 @@ StringRef ScalarTraits<int64_t>::input(StringRef Scalar, void *, int64_t &Val) {
   return StringRef();
 }
 
+#if __SIZEOF_INT__ == 8
+void ScalarTraits<unsigned int>::output(const unsigned int &Val, void *,
+                                        raw_ostream &Out) {
+  Out << Val;
+}
+
+StringRef ScalarTraits<unsigned int>::input(StringRef Scalar, void *,
+                                            unsigned int &Val) {
+  unsigned long long N;
+  if (getAsUnsignedInteger(Scalar, 0, N))
+    return "invalid number";
+  Val = N;
+  return StringRef();
+}
+
+void ScalarTraits<int>::output(const int &Val, void *, raw_ostream &Out) {
+  Out << Val;
+}
+
+StringRef ScalarTraits<int>::input(StringRef Scalar, void *, int &Val) {
+  long long N;
+  if (getAsSignedInteger(Scalar, 0, N))
+    return "invalid number";
+  Val = N;
+  return StringRef();
+}
+#endif
+
 void ScalarTraits<double>::output(const double &Val, void *, raw_ostream &Out) {
   Out << format("%g", Val);
 }

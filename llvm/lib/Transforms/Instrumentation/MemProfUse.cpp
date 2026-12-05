@@ -331,7 +331,8 @@ memprof::extractCallsFromIR(Module &M, const TargetLibraryInfo &TLI,
             }
           }
 
-          LineLocation Loc = {GetOffset(DIL), DIL->getColumn()};
+          LineLocation Loc = {static_cast<uint32_t>(GetOffset(DIL)),
+                              static_cast<uint32_t>(DIL->getColumn())};
           Calls[CallerGUID].emplace_back(Loc, CalleeGUID);
           CalleeName = CallerName;
           IsLeaf = false;
@@ -992,12 +993,12 @@ bool MemProfUsePass::annotateGlobalVariables(
     return false;
 
   if (!DataAccessProf) {
-    M.addModuleFlag(Module::Warning, "EnableDataAccessProf", 0U);
+    M.addModuleFlag(Module::Warning, "EnableDataAccessProf", uint32_t(0));
     // FIXME: Add a diagnostic message without failing the compilation when
     // data access profile payload is not available.
     return false;
   }
-  M.addModuleFlag(Module::Warning, "EnableDataAccessProf", 1U);
+  M.addModuleFlag(Module::Warning, "EnableDataAccessProf", uint32_t(1));
 
   bool Changed = false;
   // Iterate all global variables in the module and annotate them based on

@@ -45,10 +45,10 @@ namespace dwarf {
 enum LLVMConstants : uint32_t {
   /// LLVM mock tags (see also llvm/BinaryFormat/Dwarf.def).
   /// \{
-  DW_TAG_invalid = ~0U,             ///< Tag for invalid results.
-  DW_VIRTUALITY_invalid = ~0U,      ///< Virtuality for invalid results.
-  DW_MACINFO_invalid = ~0U,         ///< Macinfo type for invalid results.
-  DW_APPLE_ENUM_KIND_invalid = ~0U, ///< Enum kind for invalid results.
+  DW_TAG_invalid = 0xffffffffu,             ///< Tag for invalid results.
+  DW_VIRTUALITY_invalid = 0xffffffffu,      ///< Virtuality for invalid results.
+  DW_MACINFO_invalid = 0xffffffffu,         ///< Macinfo type for invalid results.
+  DW_APPLE_ENUM_KIND_invalid = 0xffffffffu, ///< Enum kind for invalid results.
   /// \}
 
   /// Special values for an initial length field.

@@ -1640,7 +1640,7 @@ bool IRTranslator::translateGetElementPtr(const User &U,
   if (const Instruction *I = dyn_cast<Instruction>(&U))
     PtrAddFlags = MachineInstr::copyFlagsFromInstruction(*I);
 
-  auto PtrAddFlagsWithConst = [&](int64_t Offset) {
+  auto PtrAddFlagsWithConst = [&](int64_t Offset) -> uint32_t {
     // For nusw/inbounds GEP with an offset that is nonnegative when interpreted
     // as signed, assume there is no unsigned overflow.
     if (Offset >= 0 && (PtrAddFlags & MachineInstr::MIFlag::NoUSWrap))

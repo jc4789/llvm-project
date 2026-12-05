@@ -105,14 +105,14 @@ protected:
   ///
   /// Note, this should *NOT* be used directly by any class other than User.
   /// User uses this value to find the Use list.
-  enum : unsigned { NumUserOperandsBits = 28 };
-  unsigned NumUserOperands : NumUserOperandsBits;
+  enum : uint32_t { NumUserOperandsBits = 28 };
+  uint32_t NumUserOperands : NumUserOperandsBits;
 
   // Use the same type as the bitfield above so that MSVC will pack them.
-  unsigned IsUsedByMD : 1;
-  unsigned HasName : 1;
-  unsigned HasHungOffUses : 1;
-  unsigned HasDescriptor : 1;
+  uint32_t IsUsedByMD : 1;
+  uint32_t HasName : 1;
+  uint32_t HasHungOffUses : 1;
+  uint32_t HasDescriptor : 1;
 
 private:
   Type *VTy;

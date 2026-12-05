@@ -390,10 +390,13 @@ RValue CodeGenFunction::EmitCXXMemberOrOperatorMemberCallExpr(
           *this, Dtor, Dtor_Complete, This.getAddress(),
           cast<CXXMemberCallExpr>(CE), CallOrInvoke);
     } else {
-      GlobalDecl GD(Dtor, Dtor_Complete);
+      const bool IsNocturneABI = getTarget().getCXXABI().isNocturne();
+      GlobalDecl GD(Dtor, IsNocturneABI ? Dtor_Unified : Dtor_Complete);
       CGCallee Callee;
       if (getLangOpts().AppleKext && Dtor->isVirtual() && HasQualifier)
         Callee = BuildAppleKextVirtualCall(Dtor, Qualifier, Ty);
+      else if (IsNocturneABI)
+        Callee = CGCallee::forDirect(CGM.getAddrOfCXXStructor(GD), GD);
       else if (!DevirtualizedMethod)
         Callee =
             CGCallee::forDirect(CGM.getAddrOfCXXStructor(GD, FInfo, Ty), GD);
@@ -403,9 +406,17 @@ RValue CodeGenFunction::EmitCXXMemberOrOperatorMemberCallExpr(
 
       QualType ThisTy =
           IsArrow ? Base->getType()->getPointeeType() : Base->getType();
+      llvm::Value *ImplicitParam = nullptr;
+      QualType ImplicitParamTy;
+      if (IsNocturneABI) {
+        ImplicitParam = CGM.getCXXABI().getCXXDestructorImplicitParam(
+            *this, Dtor, Dtor_Complete, /*ForVirtualBase=*/false,
+            /*Delegating=*/false);
+        if (ImplicitParam)
+          ImplicitParamTy = getContext().getSizeType();
+      }
       EmitCXXDestructorCall(GD, Callee, This.getPointer(*this), ThisTy,
-                            /*ImplicitParam=*/nullptr,
-                            /*ImplicitParamTy=*/QualType(), CE, CallOrInvoke);
+                            ImplicitParam, ImplicitParamTy, CE, CallOrInvoke);
     }
     return RValue::get(nullptr);
   }

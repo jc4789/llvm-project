@@ -6736,7 +6736,7 @@ bool CodeGenPrepare::tryToPromoteExts(
     // FIXME: It would be possible to propagate a negative value instead of
     // conservatively ceiling it to 0.
     TotalCreatedInstsCost =
-        std::max((long long)0, (TotalCreatedInstsCost - ExtCost));
+        std::max<long long>(0, (TotalCreatedInstsCost - ExtCost));
     if (!StressExtLdPromotion &&
         (TotalCreatedInstsCost > 1 ||
          !isPromotedInstructionLegal(*TLI, *DL, PromotedVal) ||

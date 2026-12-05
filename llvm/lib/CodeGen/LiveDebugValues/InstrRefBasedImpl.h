@@ -503,16 +503,16 @@ private:
   /// machine-value for every operand, and sets them to the corresponding
   /// machine-values when we have found all of them.
   DbgOpID DbgOps[MAX_DBG_OPS];
-  unsigned OpCount;
+  uint32_t OpCount;
 
 public:
   /// For a NoVal or VPHI DbgValue, which block it was generated in.
-  int BlockNo;
+  int32_t BlockNo;
 
   /// Qualifiers for the ValueIDNum above.
   DbgValueProperties Properties;
 
-  typedef enum {
+  typedef enum : uint32_t {
     Undef, // Represents a DBG_VALUE $noreg in the transfer function only.
     Def,   // This value is defined by some combination of constants,
            // instructions, or PHI values.

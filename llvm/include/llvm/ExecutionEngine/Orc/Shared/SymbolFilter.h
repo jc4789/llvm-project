@@ -69,7 +69,7 @@ private:
     float ln2 = std::log(2.0f);
     float M = -1.0f * SymbolCount * std::log(FalsePositiveRate) / (ln2 * ln2);
     BloomSize = static_cast<uint32_t>(std::ceil(M / BitsPerEntry));
-    BloomShift = std::min(6u, log2ceil(SymbolCount));
+    BloomShift = std::min<uint32_t>(6u, log2ceil(SymbolCount));
     BloomTable.resize(BloomSize, 0);
   }
 
@@ -90,7 +90,7 @@ private:
   }
 
   static constexpr uint32_t log2ceil(uint32_t V) {
-    return V <= 1 ? 0 : 32 - countl_zero(V - 1);
+    return V <= 1 ? 0 : 32 - countl_zero(static_cast<uint32_t>(V - 1));
   }
 };
 

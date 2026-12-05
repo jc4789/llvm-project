@@ -247,7 +247,7 @@ Error decodeCrel(
     if (!Cur)
       break;
     EntryHandler(
-        {Offset << Shift, SymIdx, Type, std::make_signed_t<uint>(Addend)});
+        {static_cast<uint>(Offset << Shift), SymIdx, Type, std::make_signed_t<uint>(Addend)});
   }
   return Cur.takeError();
 }

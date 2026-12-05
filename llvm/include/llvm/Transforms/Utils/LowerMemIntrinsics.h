@@ -38,7 +38,7 @@ LLVM_ABI void createMemCpyLoopUnknownSize(
     Instruction *InsertBefore, Value *SrcAddr, Value *DstAddr, Value *CopyLen,
     Align SrcAlign, Align DestAlign, bool SrcIsVolatile, bool DstIsVolatile,
     bool CanOverlap, const TargetTransformInfo &TTI,
-    std::optional<unsigned> AtomicSize = std::nullopt,
+    std::optional<uint32_t> AtomicSize = std::nullopt,
     std::optional<uint64_t> AverageTripCount = std::nullopt);
 
 /// Emit a loop implementing the semantics of an llvm.memcpy whose size is a

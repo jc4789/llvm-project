@@ -307,7 +307,7 @@ public:
   }
 
   OffsetAndUnitID getDieOffsetAndUnitID() const {
-    return {getDieOffset(), getUnitID(), isTU()};
+    return {getDieOffset(), static_cast<uint32_t>(getUnitID()), isTU()};
   }
 
   unsigned getDieTag() const { return DieTag; }

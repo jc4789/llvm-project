@@ -70,7 +70,10 @@ bool sameReference(const ObjectInput &fa, uint64_t a, const ObjectInput &fb,
     return false;
   if (ya.scope == NOS_SCOPE_LOCAL)
     return true;
-  if (fa.key(a) != fb.key(b))
+  NOSKey ka = fa.key(a), kb = fb.key(b);
+  if (ka.Name != kb.Name)
+    return false;
+  if (!ka.Shape.empty() && !kb.Shape.empty() && ka.Shape != kb.Shape)
     return false;
   bool ia = ya.flags & NOS_SYM_IMPORT, ib = yb.flags & NOS_SYM_IMPORT;
   if (ia != ib)

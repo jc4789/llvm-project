@@ -76,7 +76,7 @@ protected:
 
   unsigned char SubclassData1 : 1;
   unsigned short SubclassData16 = 0;
-  unsigned SubclassData32 = 0;
+  uint32_t SubclassData32 = 0;
 
 public:
   enum MetadataKind {

@@ -342,7 +342,7 @@ inline unsigned Log2_64(uint64_t Value) {
 /// (32 bit edition).
 /// Ex. Log2_32_Ceil(32) == 5, Log2_32_Ceil(1) == 0, Log2_32_Ceil(6) == 3
 inline unsigned Log2_32_Ceil(uint32_t Value) {
-  return 32 - llvm::countl_zero(Value - 1);
+  return 32 - llvm::countl_zero<uint32_t>(Value - 1);
 }
 
 /// Return the ceil log base 2 of the specified value, 64 if the value is zero.

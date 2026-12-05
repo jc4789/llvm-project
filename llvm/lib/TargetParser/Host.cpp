@@ -654,7 +654,13 @@ StringRef sys::detail::getHostCPUNameForBPF() {
 static bool getX86CpuIDAndInfo(unsigned value, unsigned *rEAX, unsigned *rEBX,
                                unsigned *rECX, unsigned *rEDX) {
 #if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
-  return !__get_cpuid(value, rEAX, rEBX, rECX, rEDX);
+  uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
+  bool ok = __get_cpuid(static_cast<uint32_t>(value), &eax, &ebx, &ecx, &edx);
+  *rEAX = eax;
+  *rEBX = ebx;
+  *rECX = ecx;
+  *rEDX = edx;
+  return !ok;
 #elif defined(_MSC_VER)
   // The MSVC intrinsic is portable across x86 and x64.
   int registers[4];
@@ -717,7 +723,15 @@ static bool getX86CpuIDAndInfoEx(unsigned value, unsigned subleaf,
   // the __get_cpuid_count function and share the MSVC implementation between
   // all three.
 #if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
-  return !__get_cpuid_count(value, subleaf, rEAX, rEBX, rECX, rEDX);
+  uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
+  bool ok = __get_cpuid_count(static_cast<uint32_t>(value),
+                              static_cast<uint32_t>(subleaf), &eax, &ebx, &ecx,
+                              &edx);
+  *rEAX = eax;
+  *rEBX = ebx;
+  *rECX = ecx;
+  *rEDX = edx;
+  return !ok;
 #elif defined(_MSC_VER)
   int registers[4];
   __cpuidex(registers, value, subleaf);

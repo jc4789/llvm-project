@@ -46,7 +46,7 @@
 
 #define MAYBE_UNUSED(x) (void)((x))
 
-#if defined(IS_X86)
+#if defined(IS_X86) && !defined(__nocturne__)
 static uint64_t xgetbv(void) {
 #if defined(_MSC_VER)
   return _xgetbv(0);
@@ -114,6 +114,10 @@ static
 #endif
     enum cpu_feature
     get_cpu_features(void) {
+#if defined(__nocturne__)
+  /* Nocturne x86-64 下限は x86-64-v3（SSE2/SSSE3/SSE4.1/AVX/AVX2 常備、AVX-512 なし） */
+  return (enum cpu_feature)(SSE2 | SSSE3 | SSE41 | AVX | AVX2);
+#else
 
   /* If TSAN detects a data race here, try compiling with -DBLAKE3_ATOMICS=1 */
   enum cpu_feature features = ATOMIC_LOAD(g_cpu_features);
@@ -164,6 +168,7 @@ static
     return 0;
 #endif
   }
+#endif
 }
 
 void blake3_compress_in_place(uint32_t cv[8],

@@ -171,7 +171,7 @@ LIBC_INLINE float erff(float x) {
   double xsq = xd * xd;
 
   constexpr uint32_t EIGHT = 3 << FPBits::FRACTION_LEN;
-  int idx = static_cast<int>(FPBits(x_abs + EIGHT).get_val());
+  int idx = static_cast<int>(FPBits(static_cast<uint32_t>(x_abs + EIGHT)).get_val());
 
   double x4 = xsq * xsq;
   double c0 = fputil::multiply_add(xsq, COEFFS[idx][1], COEFFS[idx][0]);

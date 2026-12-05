@@ -26,40 +26,40 @@ namespace ISD {
 
   struct ArgFlagsTy {
   private:
-    unsigned IsZExt : 1;     ///< Zero extended
-    unsigned IsSExt : 1;     ///< Sign extended
-    unsigned IsNoExt : 1;    ///< No extension
-    unsigned IsInReg : 1;    ///< Passed in register
-    unsigned IsSRet : 1;     ///< Hidden struct-ret ptr
-    unsigned IsByVal : 1;    ///< Struct passed by value
-    unsigned IsByRef : 1;    ///< Passed in memory
-    unsigned IsNest : 1;     ///< Nested fn static chain
-    unsigned IsReturned : 1; ///< Always returned
-    unsigned IsSplit : 1;
-    unsigned IsInAlloca : 1;   ///< Passed with inalloca
-    unsigned IsPreallocated : 1; ///< ByVal without the copy
-    unsigned IsSplitEnd : 1;   ///< Last part of a split
-    unsigned IsSwiftSelf : 1;  ///< Swift self parameter
-    unsigned IsSwiftAsync : 1;  ///< Swift async context parameter
-    unsigned IsSwiftError : 1; ///< Swift error parameter
-    unsigned IsCFGuardTarget : 1; ///< Control Flow Guard target
-    unsigned IsHva : 1;        ///< HVA field for
-    unsigned IsHvaStart : 1;   ///< HVA structure start
-    unsigned IsSecArgPass : 1; ///< Second argument
-    unsigned MemAlign : 6; ///< Log 2 of alignment when arg is passed in memory
+    uint32_t IsZExt : 1;     ///< Zero extended
+    uint32_t IsSExt : 1;     ///< Sign extended
+    uint32_t IsNoExt : 1;    ///< No extension
+    uint32_t IsInReg : 1;    ///< Passed in register
+    uint32_t IsSRet : 1;     ///< Hidden struct-ret ptr
+    uint32_t IsByVal : 1;    ///< Struct passed by value
+    uint32_t IsByRef : 1;    ///< Passed in memory
+    uint32_t IsNest : 1;     ///< Nested fn static chain
+    uint32_t IsReturned : 1; ///< Always returned
+    uint32_t IsSplit : 1;
+    uint32_t IsInAlloca : 1;   ///< Passed with inalloca
+    uint32_t IsPreallocated : 1; ///< ByVal without the copy
+    uint32_t IsSplitEnd : 1;   ///< Last part of a split
+    uint32_t IsSwiftSelf : 1;  ///< Swift self parameter
+    uint32_t IsSwiftAsync : 1;  ///< Swift async context parameter
+    uint32_t IsSwiftError : 1; ///< Swift error parameter
+    uint32_t IsCFGuardTarget : 1; ///< Control Flow Guard target
+    uint32_t IsHva : 1;        ///< HVA field for
+    uint32_t IsHvaStart : 1;   ///< HVA structure start
+    uint32_t IsSecArgPass : 1; ///< Second argument
+    uint32_t MemAlign : 6; ///< Log 2 of alignment when arg is passed in memory
                            ///< (including byval/byref). The max alignment is
                            ///< verified in IR verification.
-    unsigned OrigAlign : 5;    ///< Log 2 of original alignment
-    unsigned IsInConsecutiveRegsLast : 1;
-    unsigned IsInConsecutiveRegs : 1;
-    unsigned IsCopyElisionCandidate : 1; ///< Argument copy elision candidate
-    unsigned IsPointer : 1;
+    uint32_t OrigAlign : 5;    ///< Log 2 of original alignment
+    uint32_t IsInConsecutiveRegsLast : 1;
+    uint32_t IsInConsecutiveRegs : 1;
+    uint32_t IsCopyElisionCandidate : 1; ///< Argument copy elision candidate
+    uint32_t IsPointer : 1;
     /// Whether this is part of a variable argument list (non-fixed).
-    unsigned IsVarArg : 1;
+    uint32_t IsVarArg : 1;
 
-    unsigned ByValOrByRefSize = 0; ///< Byval or byref struct size
+    uint32_t ByValOrByRefSize = 0; ///< Byval or byref struct size
 
-    unsigned PointerAddrSpace = 0; ///< Address space of pointer argument
+    uint32_t PointerAddrSpace = 0; ///< Address space of pointer argument
 
   public:
     ArgFlagsTy()
@@ -70,7 +70,7 @@ namespace ISD {
           IsSecArgPass(0), MemAlign(0), OrigAlign(0),
           IsInConsecutiveRegsLast(0), IsInConsecutiveRegs(0),
           IsCopyElisionCandidate(0), IsPointer(0), IsVarArg(0) {
-      static_assert(sizeof(*this) == 4 * sizeof(unsigned), "flags are too big");
+      static_assert(sizeof(*this) == 4 * sizeof(uint32_t), "flags are too big");
     }
 
     bool isZExt() const { return IsZExt; }

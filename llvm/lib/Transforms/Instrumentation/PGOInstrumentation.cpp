@@ -499,7 +499,7 @@ struct SelectInstVisitor : public InstVisitor<SelectInstVisitor> {
   Function &F;
   unsigned NSIs = 0;             // Number of select instructions instrumented.
   VisitMode Mode = VM_counting;  // Visiting mode.
-  unsigned *CurCtrIdx = nullptr; // Pointer to current counter index.
+  uint32_t *CurCtrIdx = nullptr; // Pointer to current counter index.
   unsigned TotalNumCtrs = 0;     // Total number of counters
   GlobalValue *FuncNameVar = nullptr;
   uint64_t FuncHash = 0;
@@ -519,7 +519,7 @@ struct SelectInstVisitor : public InstVisitor<SelectInstVisitor> {
   // Ind is a pointer to the counter index variable; \p TotalNC
   // is the total number of counters; \p FNV is the pointer to the
   // PGO function name var; \p FHash is the function hash.
-  void instrumentSelects(unsigned *Ind, unsigned TotalNC, GlobalValue *FNV,
+  void instrumentSelects(uint32_t *Ind, unsigned TotalNC, GlobalValue *FNV,
                          uint64_t FHash) {
     Mode = VM_instrument;
     CurCtrIdx = Ind;
@@ -530,7 +530,7 @@ struct SelectInstVisitor : public InstVisitor<SelectInstVisitor> {
   }
 
   // Visit the IR stream and annotate all select instructions.
-  void annotateSelects(PGOUseFunc *UF, unsigned *Ind) {
+  void annotateSelects(PGOUseFunc *UF, uint32_t *Ind) {
     Mode = VM_annotate;
     UseFunc = UF;
     CurCtrIdx = Ind;

@@ -122,7 +122,7 @@ BindingInfo BindingInfoBuilder::calculateBindingInfo(
       ReportOverlap(*this, B);
       if (B.UpperBound < ~0u)
         LastFreeRange.LowerBound =
-            std::max(LastFreeRange.LowerBound, B.UpperBound + 1);
+            std::max<uint32_t>(LastFreeRange.LowerBound, B.UpperBound + 1);
       else
         S->FreeRanges.pop_back();
     }

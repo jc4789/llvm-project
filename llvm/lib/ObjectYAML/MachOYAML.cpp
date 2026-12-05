@@ -35,7 +35,8 @@ namespace yaml {
 
 void ScalarTraits<char_16>::output(const char_16 &Val, void *,
                                    raw_ostream &Out) {
-  auto Len = strnlen(&Val[0], 16);
+  const void *Zero = std::memchr(&Val[0], '\0', 16);
+  size_t Len = Zero ? static_cast<size_t>(static_cast<const char *>(Zero) - &Val[0]) : 16;
   Out << StringRef(&Val[0], Len);
 }
 

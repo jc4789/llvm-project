@@ -33,12 +33,11 @@
 #if defined(__nocturne__)
 #include "Nocturne/Nocturne.h"
 #include "llvm/Support/Signals.h"
-// An app's input, output and log are the streams its launcher named, at the
-// handle numbers the C library reports (sys::fs::getStdinHandle and the
-// others), not the first three numbers.
-#define STDIN_FILENO sys::fs::getStdinHandle()
-#define STDOUT_FILENO sys::fs::getStdoutHandle()
-#define STDERR_FILENO sys::fs::getStderrHandle()
+// Nocturne には POSIX fd は無い。0/1/2 は Nocturne/Path.inc がコマンド出力チャンネル
+// または n_log へ結ぶローカル予約番号。
+#define STDIN_FILENO 0
+#define STDOUT_FILENO 1
+#define STDERR_FILENO 2
 #else
 #include <sys/stat.h>
 

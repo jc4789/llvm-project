@@ -1605,8 +1605,9 @@ void VPlanTransforms::addMinimumVectorEpilogueIterationCheck(
   // TODO: Improve the estimate by taking the estimated trip count into
   // consideration.
   unsigned EstimatedSkipCount = std::min(MainLoopStep, EpilogueLoopStep);
-  const uint32_t Weights[] = {EstimatedSkipCount,
-                              MainLoopStep - EstimatedSkipCount};
+  const uint32_t Weights[] = {
+      static_cast<uint32_t>(EstimatedSkipCount),
+      static_cast<uint32_t>(MainLoopStep - EstimatedSkipCount)};
   MDBuilder MDB(Plan.getContext());
   MDNode *BranchWeights =
       MDB.createBranchWeights(Weights, /*IsExpected=*/false);

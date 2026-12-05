@@ -175,11 +175,11 @@ namespace sys {
   };
 
 #if defined(__nocturne__)
-  /// Nocturne のコードの領域（docs/nocturne-native-abi.md §7 の n_code_*）。Nocturne のプロセスのマップに
-  /// 書けて実行できる頁は一度も無く、実行できる頁を作るのは入れ（install）だけで、Memory は実行の権利を
-  /// 出さない。JIT は先に領域の番地を取り、その番地へ向けて別の書ける記憶にコードを組み、組み終えた区画の
-  /// 中身をカーネルに領域の新しい頁へコピーさせる。入れた頁は外す（remove）まで変わらない。領域を壊すと、入れた
-  /// 全部が外れ、番地が返る。
+  /// Nocturne のコードの領域（docs/nocturne-native-abi.md §7 の n_code_install と
+  /// N_SANDBOX_CODE_REMOVE）。Nocturne の予約頁に実行の権利は無く、実行できる頁を
+  /// 作るのは sandbox 内の入れ（install）だけである。JIT は先に sandbox 内の番地を
+  /// 予約し、別の書ける記憶にコードを組んでから、カーネルに新しい頁へコピーさせる。
+  /// 入れた頁は外す（remove）まで変わらず、領域を壊すと番地が返る。
   class LLVM_ABI CodeRegion {
   public:
     /// 入れる区画。Content の頭の ContentSize バイトをコピーし、Size までの残りは 0。
@@ -215,7 +215,6 @@ namespace sys {
     std::error_code remove(size_t Offset, size_t NumBytes);
 
   private:
-    int32_t Handle = -1; ///< 領域のハンドル（n_code の番号）。-1 は空
     char *Base = nullptr;
     size_t Size = 0;
   };

@@ -20,7 +20,8 @@ bool llvm::hasForwardCFI(const Module &M) {
 }
 
 uint64_t llvm::getKCFITypeID(StringRef TypeString) {
-  BLAKE3Result<> Digest = BLAKE3::hash<>(arrayRefFromStringRef(TypeString));
+  BLAKE3Result<> Digest = BLAKE3::hash<>(ArrayRef<uint8_t>(
+      reinterpret_cast<const uint8_t *>(TypeString.data()), TypeString.size()));
   uint64_t Id = support::endian::read64le(Digest.data());
   // 照合は -Id を足して 0 かを見るので、-Id == Id になる値は使わない。
   if (Id == 0 || Id == (uint64_t(1) << 63))

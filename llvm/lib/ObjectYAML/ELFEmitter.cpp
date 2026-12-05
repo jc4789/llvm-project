@@ -1214,7 +1214,7 @@ void ELFState<ELFT>::writeSectionContent(
           (static_cast<typename ELFT::uint>(Rel.Offset) - Offset) >> Shift;
       Offset = Rel.Offset;
       uint8_t B =
-          DeltaOffset * 8 + (SymIdx != CurSymIdx) + (Type != Rel.Type ? 2 : 0) +
+          DeltaOffset * 8 + (SymIdx != CurSymIdx) + (Type != Rel.Type.value ? 2 : 0) +
           (Addend != static_cast<typename ELFT::uint>(Rel.Addend) ? 4 : 0);
       if (DeltaOffset < 0x10) {
         CBA.write(B);

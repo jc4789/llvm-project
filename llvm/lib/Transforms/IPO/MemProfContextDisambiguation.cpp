@@ -1243,7 +1243,8 @@ void CallsiteContextGraph<DerivedCCG, FuncTy, CallTy>::ContextNode::
     }
   }
   std::shared_ptr<ContextEdge> Edge = std::make_shared<ContextEdge>(
-      this, Caller, (uint8_t)AllocType, DenseSet<uint32_t>({ContextId}));
+      this, Caller, (uint8_t)AllocType,
+      DenseSet<uint32_t>({static_cast<uint32_t>(ContextId)}));
   CallerEdges.push_back(Edge);
   Caller->CalleeEdges.push_back(Edge);
 }

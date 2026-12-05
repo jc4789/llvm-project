@@ -32,8 +32,8 @@ struct RegisterAggr;
 
 using RegisterId = uint32_t;
 
-template <typename T>
-bool disjoint(const std::set<T> &A, const std::set<T> &B) {
+template <typename T, typename U>
+bool disjoint(const std::set<T> &A, const std::set<U> &B) {
   auto ItA = A.begin(), EndA = A.end();
   auto ItB = B.begin(), EndB = B.end();
   while (ItA != EndA && ItB != EndB) {

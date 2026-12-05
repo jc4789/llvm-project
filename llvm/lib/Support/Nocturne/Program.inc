@@ -7,15 +7,13 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// アプリは、プログラムの完全なパスから n_app_launch で起動し、引数、環境、入力と出力と記録の流れを渡す。
-// 引数と環境は、項ごとに後ろに 0 の byte を置いて並べた文。今のフォルダーは起動元のもの、どの流れが端末へ
-// つながるかは起動元が言う（n_launch_terminal）。アプリのハンドルが終わりと結果を知らせる。
+// プログラムの起動と待機を現行 64 bit ネイティブ ABI（n_process_launch、
+// N_COMMAND_START_SCHEMA、completion_queue 見張り、N_PROCESS_QUERY_END）で
+// 実装する。環境変数・端末フラグ・POSIX パイプは持たない。
 //
 //===----------------------------------------------------------------------===//
 
 #include "Nocturne.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/Support/Errc.h"
 #include "llvm/Support/FileSystem.h"
@@ -27,22 +25,13 @@
 using namespace llvm;
 using namespace sys;
 
-ProcessInfo::ProcessInfo() : Pid(0), Process(-1), ReturnCode(0) {}
+ProcessInfo::ProcessInfo() : Pid(0), Process(0), ReturnCode(0) {}
 
 ErrorOr<std::string> sys::findProgramByName(StringRef Name,
                                             ArrayRef<StringRef> Paths) {
   assert(!Name.empty() && "Must have a name!");
-  // フォルダーを含む名前は、プログラムそのものを名指す。
   if (Name.find_first_of("\\/:") != StringRef::npos)
     return std::string(Name);
-
-  // PATH は無い：プログラムはパッケージが宣言するコマンドの名前で引く（n_find_program）。
-  if (Paths.empty()) {
-    std::string Program = nocturne::findProgram(Name);
-    if (Program.empty())
-      return errc::no_such_file_or_directory;
-    return Program;
-  }
 
   for (StringRef Path : Paths) {
     if (Path.empty())
@@ -52,47 +41,22 @@ ErrorOr<std::string> sys::findProgramByName(StringRef Name,
     if (fs::can_execute(FilePath))
       return std::string(FilePath);
   }
+
+  // 探索パス未指定時は自プログラムノード内から探す。
+  const struct n_startup_frame *Sf = n_process_startup();
+  if (Sf && Sf->program) {
+    std::string Base;
+    if (nocturne::queryHandlePath(Sf->program, Base) >= 0 && !Base.empty()) {
+      SmallString<256> Candidate(Base);
+      path::append(Candidate, Name);
+      if (fs::can_execute(Candidate))
+        return std::string(Candidate);
+      Candidate += ".NOS";
+      if (fs::can_execute(Candidate))
+        return std::string(Candidate);
+    }
+  }
   return errc::no_such_file_or_directory;
-}
-
-// 付け替え（redirect）で子が Index（0 は入力、1 は出力、2 は記録）として受ける流れ：名指した文書か、空なら
-// 無し。出力は文書を空にしてから始める。子は終わりに書くので、同じ文書に送った出力と誤りは後ろへ続く。
-static Expected<fs::file_t> openRedirect(StringRef Path, int Index) {
-  if (Path.empty())
-    return fs::kInvalidFile;
-  if (Index == 0)
-    return fs::openNativeFileForRead(Path);
-  Expected<fs::file_t> H =
-      fs::openNativeFileForWrite(Path, fs::CD_OpenAlways, fs::OF_None);
-  if (!H)
-    return H;
-  if (std::error_code EC = fs::resize_file(*H, 0)) {
-    fs::closeFile(*H);
-    return errorCodeToError(EC);
-  }
-  return H;
-}
-
-// 項を、それぞれ後ろに 0 の byte を置いて並べた文。
-template <typename Range> static std::string packStrings(const Range &Items) {
-  std::string Packed;
-  for (const auto &Item : Items) {
-    Packed.append(Item.data(), Item.size());
-    Packed.push_back('\0');
-  }
-  return Packed;
-}
-
-// このアプリの起動の環境の全部（子が環境を継ぐ時）。
-static std::string inheritedEnvironment() {
-  std::string Packed;
-  for (size_t I = 0, N = n_environment_count(); I < N; ++I) {
-    Packed += nocturne::outText([I](char *Text, size_t Capacity) {
-      return n_environment(I, Text, Capacity);
-    });
-    Packed.push_back('\0');
-  }
-  return Packed;
 }
 
 static bool Execute(ProcessInfo &PI, StringRef Program,
@@ -101,72 +65,110 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
                     ArrayRef<std::optional<StringRef>> Redirects,
                     unsigned MemoryLimit, std::string *ErrMsg,
                     BitVector *AffinityMask, bool DetachProcess) {
+  (void)Env;
+  (void)Redirects;
+  (void)MemoryLimit;
+  (void)DetachProcess;
   assert(!AffinityMask && "Nocturne does not place an app on chosen CPUs");
-  // 系はアプリの記憶の上限を決める API を持たないので、MemoryLimit は使わない。
 
-  SmallString<256> Path;
-  if (std::error_code EC = nocturne::completePath(Program, Path)) {
+  const struct n_startup_frame *Sf = n_process_startup();
+  if (!Sf || !Sf->job) {
+    nocturne::setErrMsg(ErrMsg, "cannot launch '" + Program + "'",
+                        make_error_code(errc::operation_not_permitted));
+    return false;
+  }
+
+  SmallString<256> FullPath;
+  if (std::error_code EC = nocturne::completePath(Program, FullPath)) {
     nocturne::setErrMsg(ErrMsg, "cannot find '" + Program + "'", EC);
     return false;
   }
 
-  // このアプリ自身の流れか、付け替えが名指す文書か、無し（負）。
-  n_handle Streams[3] = {{-1}, {-1}, {-1}};
-  n_input(&Streams[0]);
-  n_output(&Streams[1]);
-  n_log(&Streams[2]);
-  fs::file_t Opened[3] = {fs::kInvalidFile, fs::kInvalidFile,
-                          fs::kInvalidFile};
-  scope_exit CloseOpened([&] {
-    for (fs::file_t H : Opened)
-      if (H != fs::kInvalidFile)
-        fs::closeFile(H);
-  });
-  for (int I = 0; I < 3; ++I) {
-    if (Redirects.empty() || !Redirects[I])
-      continue;
-    Expected<fs::file_t> H = openRedirect(*Redirects[I], I);
-    if (!H) {
-      nocturne::setErrMsg(ErrMsg,
-                          "cannot open '" + *Redirects[I] + "' for " +
-                              (I ? "output" : "input"),
-                          errorToErrorCode(H.takeError()));
-      return false;
-    }
-    Opened[I] = *H;
-    Streams[I] = n_handle{*H};
+  nocturne::OwnedHandle Parent;
+  std::string Leaf;
+  n_result R = nocturne::openStoreParent(
+      FullPath, N_STORE_ACCESS_READ | N_STORE_ACCESS_LAUNCH, Parent, Leaf);
+  if (R < 0) {
+    nocturne::setErrMsg(ErrMsg, "cannot open program node for '" + Program + "'",
+                        nocturne::errorCode(R));
+    return false;
   }
 
-  std::string Arguments = packStrings(Args);
-  std::string Environment = Env ? packStrings(*Env) : inheritedEnvironment();
+  // 引数を構造化コマンド起動 NFrame（N_COMMAND_START_SCHEMA）として組み立てる。
+  uint64_t Extra = Args.size() * sizeof(struct n_command_arg);
+  for (StringRef A : Args)
+    Extra += (A.size() + 7) & ~uint64_t(7);
+  SmallString<256> Cwd;
+  (void)fs::current_path(Cwd);
+  Extra += (Cwd.size() + 7) & ~uint64_t(7);
+
+  struct n_frame_build B = {};
+  auto *Start = static_cast<struct n_command_start *>(
+      n_frame_build_begin(&B, sizeof(struct n_command_start), Extra));
+  if (!Start) {
+    nocturne::setErrMsg(ErrMsg, "cannot allocate launch frame",
+                        make_error_code(errc::not_enough_memory));
+    return false;
+  }
+  struct n_frame_slice ArgsSlice = {};
+  if (!Args.empty()) {
+    auto *ArgItems = static_cast<struct n_command_arg *>(n_frame_build_room(
+        &B, sizeof(struct n_command_arg), Args.size(), &ArgsSlice));
+    if (!ArgItems) {
+      n_free(B.payload);
+      nocturne::setErrMsg(ErrMsg, "cannot build launch args",
+                          make_error_code(errc::not_enough_memory));
+      return false;
+    }
+    for (size_t I = 0; I < Args.size(); ++I) {
+      ArgItems[I] = {};
+      ArgItems[I].kind = N_COMMAND_ARG_TEXT;
+      ArgItems[I].text = n_frame_build_text(&B, nocturne::textOf(Args[I]));
+    }
+  }
+  Start->args = ArgsSlice;
+  if (!Cwd.empty())
+    Start->cwd_path = n_frame_build_text(&B, nocturne::textOf(Cwd));
+
+  struct n_frame *LaunchFrame = nullptr;
+  uint64_t LaunchFrameBytes = 0;
+  R = n_frame_build_end(&B, N_COMMAND_START_SCHEMA, nullptr, 0, &LaunchFrame,
+                        &LaunchFrameBytes);
+  if (R < 0) {
+    nocturne::setErrMsg(ErrMsg, "cannot finalize launch frame",
+                        nocturne::errorCode(R));
+    return false;
+  }
 
   struct n_launch Launch = {};
   Launch.bytes = sizeof Launch;
-  Launch.arguments = Arguments.data();
-  Launch.arguments_bytes = Arguments.size();
-  Launch.environment = Environment.data();
-  Launch.environment_bytes = Environment.size();
-  Launch.input = Streams[0];
-  Launch.output = Streams[1];
-  Launch.log = Streams[2];
-  Launch.interrupts = n_handle{-1};
-  Launch.identity_grant = n_handle{-1};
-  Launch.table = n_handle{-1};
-  // 切り離したアプリは、このアプリの端末の仕事に入らない。付け替えた流れは文書で、このアプリの端末ではない。
-  if (!DetachProcess)
-    Launch.terminal = n_launch_terminal(Streams[0], Streams[1], Streams[2]);
-  n_app App;
-  n_result R = n_app_launch(Path.data(), Path.size(), &Launch, &App);
+  Launch.program = Parent.H;
+  Launch.job = Sf->job;
+  Launch.frame = LaunchFrame;
+  Launch.frame_bytes = LaunchFrameBytes;
+  Launch.image = nocturne::textOf(Leaf);
+
+  n_handle Proc = 0;
+  R = n_process_launch(&Launch, &Proc);
+  n_free(LaunchFrame);
   if (R < 0) {
     nocturne::setErrMsg(ErrMsg, "cannot launch '" + Program + "'",
                         nocturne::errorCode(R));
     return false;
   }
 
-  uint64_t Id = 0;
-  n_app_id(App, &Id);
-  PI.Pid = static_cast<procid_t>(Id);
-  PI.Process = App.handle;
+  uint64_t ProcNum = 0;
+  struct n_frame *InfoFrame = nullptr;
+  if (nocturne::queryFrame(Proc, N_TEXT(N_PROCESS_QUERY_INFO),
+                           N_PROCESS_INFO_SCHEMA, sizeof(struct n_process_info),
+                           &InfoFrame) >= 0) {
+    const auto *Info =
+        static_cast<const struct n_process_info *>(n_frame_payload(InfoFrame));
+    ProcNum = Info->number;
+    n_free(InfoFrame);
+  }
+  PI.Pid = ProcNum ? ProcNum : static_cast<procid_t>(Proc);
+  PI.Process = Proc;
   return true;
 }
 
@@ -175,64 +177,99 @@ ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
                             std::string *ErrMsg,
                             std::optional<ProcessStatistics> *ProcStat,
                             bool Polling) {
-  assert(PI.Pid && "invalid pid to wait on, process not started?");
-  const n_app App{PI.Process};
-  // アプリが走るのに使ったものを、系は待つ側に言わない。
+  assert(PI.Process && "invalid process handle to wait on");
+  const n_handle Proc = PI.Process;
   if (ProcStat)
     ProcStat->reset();
 
-  // 待ちの締め切りは単調時計の上の時刻：SecondsToWait が無ければ終わり無し、0（過ぎた時刻）は待たずに見る。
+  const struct n_startup_frame *Sf = n_process_startup();
+  n_handle Job = Sf ? Sf->job : 0;
+  n_handle Cq = 0;
+  n_result R =
+      n_object_create(N_TEXT(N_TYPE_COMPLETION_QUEUE), Job, nullptr, &Cq);
+  if (R < 0) {
+    nocturne::setErrMsg(ErrMsg, "Error creating completion_queue",
+                        nocturne::errorCode(R));
+    ProcessInfo Fail = PI;
+    Fail.ReturnCode = -1;
+    return Fail;
+  }
+
   uint64_t Deadline =
-      !SecondsToWait ? N_CLOCK_NEVER
-      : *SecondsToWait
-          ? n_clock_after(uint64_t(*SecondsToWait) * 1000000000)
-          : 0;
-  struct n_app_end End = {};
-  End.bytes = sizeof End;
-  n_result R = n_app_result(App, Deadline, &End);
-  if (R == -N_ERR_NOT_READY || (R == -N_ERR_TIMEOUT && Polling))
-    return ProcessInfo(); // まだ走っている。
+      !SecondsToWait
+          ? N_CLOCK_NEVER
+          : *SecondsToWait
+                ? n_clock_after(uint64_t(*SecondsToWait) * N_NS_PER_S)
+                : 0;
+
+  R = n_handle_watch(Proc, N_PROCESS_ENDED, Cq, 1);
+  if (R >= 0) {
+    struct n_completion Ev = {};
+    R = n_cq_wait(Cq, &Ev, 1, 1, Deadline);
+  }
+
+  if ((R == -N_ERR_NOT_READY || R == -N_ERR_TIMEOUT) && Polling) {
+    n_handle_close(Cq);
+    return ProcessInfo();
+  }
 
   ProcessInfo WaitResult = PI;
   if (R == -N_ERR_TIMEOUT) {
-    // それと、それが起動したアプリを止め、終わりを待つ。
-    n_app_stop(App, N_APP_STOP_OPTIONS_TREE);
-    n_app_result(App, N_CLOCK_NEVER, &End);
-    n_handle_close(n_handle{PI.Process});
+    (void)n_handle_call(Proc, N_PROCESS_TERMINATE, nullptr, 0);
+    struct n_completion Ev = {};
+    (void)n_cq_wait(Cq, &Ev, 1, 1, N_CLOCK_NEVER);
+    n_handle_close(Cq);
+    n_handle_close(Proc);
     if (ErrMsg)
       *ErrMsg = "Child timed out";
     WaitResult.ReturnCode = -2;
     return WaitResult;
   }
-  n_handle_close(n_handle{PI.Process});
-  if (R < 0) {
+  n_handle_close(Cq);
+
+  if (R < 0 && R != -N_ERR_CLOSED) {
+    n_handle_close(Proc);
     nocturne::setErrMsg(ErrMsg, "Error waiting for child process",
                         nocturne::errorCode(R));
     WaitResult.ReturnCode = -1;
     return WaitResult;
   }
-  if (End.kind == N_APP_END_KIND_EXITED) {
-    WaitResult.ReturnCode = End.exited.code;
+
+  struct n_frame *EndFrame = nullptr;
+  R = nocturne::queryFrame(Proc, N_TEXT(N_PROCESS_QUERY_END),
+                           N_PROCESS_END_SCHEMA, sizeof(struct n_process_end),
+                           &EndFrame);
+  n_handle_close(Proc);
+  if (R < 0) {
+    nocturne::setErrMsg(ErrMsg, "Error querying child process end",
+                        nocturne::errorCode(R));
+    WaitResult.ReturnCode = -1;
     return WaitResult;
   }
-  // 自分で終わらなかった：fault、打ち切り、止め。ほかの系のシグナルと同じく、文は終わり方を言い、結果は -2。
-  if (ErrMsg)
-    *ErrMsg = nocturne::outText([&End](char *Text, size_t Capacity) {
-      return n_app_end_text(&End, Text, Capacity);
-    });
-  WaitResult.ReturnCode = -2;
+  const auto *End =
+      static_cast<const struct n_process_end *>(n_frame_payload(EndFrame));
+  if (End->kind == N_PROCESS_EXITED) {
+    WaitResult.ReturnCode = static_cast<int>(End->code);
+  } else {
+    if (ErrMsg)
+      *ErrMsg = "Child ended abnormally (kind=" + std::to_string(End->kind) +
+                ")";
+    WaitResult.ReturnCode = -2;
+  }
+  n_free(EndFrame);
   return WaitResult;
 }
 
 std::error_code llvm::sys::ChangeStdinMode(fs::OpenFlags Flags) {
+  (void)Flags;
   return std::error_code();
 }
 
 std::error_code llvm::sys::ChangeStdoutMode(fs::OpenFlags Flags) {
+  (void)Flags;
   return std::error_code();
 }
 
-// 文書とチャネルはバイトをそのまま運び、文字を訳さない。
 std::error_code llvm::sys::ChangeStdinToBinary() { return std::error_code(); }
 
 std::error_code llvm::sys::ChangeStdoutToBinary() { return std::error_code(); }
@@ -240,6 +277,7 @@ std::error_code llvm::sys::ChangeStdoutToBinary() { return std::error_code(); }
 std::error_code
 llvm::sys::writeFileWithEncoding(StringRef FileName, StringRef Contents,
                                  WindowsEncodingMethod Encoding /*unused*/) {
+  (void)Encoding;
   std::error_code EC;
   raw_fd_ostream OS(FileName, EC, fs::OF_None);
   if (EC)
@@ -253,10 +291,7 @@ llvm::sys::writeFileWithEncoding(StringRef FileName, StringRef Contents,
 
 bool llvm::sys::commandLineFitsWithinSystemLimits(StringRef Program,
                                                   ArrayRef<StringRef> Args) {
-  // 起動の上限（N_LAUNCH_MAX_BYTES）は、パス、今のフォルダー、引数と環境の文に、項ごとの 8 byte を足して数える。
-  // パスと引数で半分までにして、残りを環境とフォルダーに残す。
-  uint64_t Bytes = Program.size() + 1 + 8;
-  for (StringRef Arg : Args)
-    Bytes += Arg.size() + 1 + 8;
-  return Bytes <= N_LAUNCH_MAX_BYTES / 2;
+  (void)Program;
+  (void)Args;
+  return true;
 }

@@ -139,7 +139,8 @@ runAsVoidFunctionWrapper(const char *ArgData, size_t ArgSize) {
   return WrapperFunction<rt::SPSRunAsVoidFunctionSignature>::handle(
              ArgData, ArgSize,
              [](ExecutorAddr MainAddr) -> int32_t {
-               return runAsVoidFunction(MainAddr.toPtr<int32_t (*)(void)>());
+               return static_cast<int32_t>(
+                   runAsVoidFunction(MainAddr.toPtr<int (*)(void)>()));
              })
       .release();
 }
@@ -149,8 +150,8 @@ runAsIntFunctionWrapper(const char *ArgData, size_t ArgSize) {
   return WrapperFunction<rt::SPSRunAsIntFunctionSignature>::handle(
              ArgData, ArgSize,
              [](ExecutorAddr MainAddr, int32_t Arg) -> int32_t {
-               return runAsIntFunction(MainAddr.toPtr<int32_t (*)(int32_t)>(),
-                                       Arg);
+               return static_cast<int32_t>(
+                   runAsIntFunction(MainAddr.toPtr<int (*)(int)>(), Arg));
              })
       .release();
 }

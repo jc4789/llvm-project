@@ -97,7 +97,7 @@ public:
   // Create IR reoptimize request fucntion call.
   static void createReoptimizeCall(Module &M, Instruction &IP,
                                    ReOptMaterializationUnitID MUID,
-                                   unsigned CurVersion);
+                                   uint32_t CurVersion);
 
   Error handleRemoveResources(JITDylib &JD, ResourceKey K) override;
   void handleTransferResources(JITDylib &JD, ResourceKey DstK,

@@ -145,7 +145,7 @@ llvm::object::decodeBBAddrMapPayload(AddressExtractor &Extractor,
             MetadataDecodeErr = MetadataOrErr.takeError();
             break;
           }
-          BBEntries.push_back({ID, Offset + PrevBBEndOffset, Size,
+          BBEntries.push_back({ID, static_cast<uint32_t>(Offset + PrevBBEndOffset), Size,
                                *MetadataOrErr, CallsiteEndOffsets, Hash});
           PrevBBEndOffset += Offset + Size;
         }

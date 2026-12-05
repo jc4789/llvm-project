@@ -159,7 +159,7 @@ Error PDBFile::parseFileHeaders() {
   uint32_t BlocksRemaining = getBlockCount();
   uint32_t BI = 0;
   for (auto Byte : FpmBytes) {
-    uint32_t BlocksThisByte = std::min(BlocksRemaining, 8U);
+    uint32_t BlocksThisByte = std::min<uint32_t>(BlocksRemaining, 8U);
     for (uint32_t I = 0; I < BlocksThisByte; ++I) {
       if (Byte & (1 << I))
         ContainerLayout.FreePageMap[BI] = true;

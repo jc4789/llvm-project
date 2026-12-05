@@ -125,11 +125,11 @@ public:
   LLVM_ABI static FixedPointSemantics getFromOpaqueInt(uint32_t);
 
 private:
-  unsigned Width          : WidthBitWidth;
-  signed int LsbWeight    : LsbWeightBitWidth;
-  unsigned IsSigned       : 1;
-  unsigned IsSaturated    : 1;
-  unsigned HasUnsignedPadding : 1;
+  uint32_t Width          : WidthBitWidth;
+  int32_t LsbWeight       : LsbWeightBitWidth;
+  uint32_t IsSigned       : 1;
+  uint32_t IsSaturated    : 1;
+  uint32_t HasUnsignedPadding : 1;
 };
 
 static_assert(sizeof(FixedPointSemantics) == 4, "");

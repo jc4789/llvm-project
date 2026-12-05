@@ -300,6 +300,15 @@ namespace llvm {
     }
     bool parseStringConstant(std::string &Result);
     LLVM_ABI bool parseUInt32(unsigned &Val);
+#if __SIZEOF_INT__ == 8
+    bool parseUInt32(uint32_t &Val) {
+      unsigned Tmp = 0;
+      if (parseUInt32(Tmp))
+        return true;
+      Val = static_cast<uint32_t>(Tmp);
+      return false;
+    }
+#endif
     bool parseUInt32(unsigned &Val, LocTy &Loc) {
       Loc = Lex.getLoc();
       return parseUInt32(Val);

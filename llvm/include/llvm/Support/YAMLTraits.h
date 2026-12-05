@@ -1165,6 +1165,20 @@ template <> struct ScalarTraits<int64_t> {
   static QuotingType mustQuote(StringRef) { return QuotingType::None; }
 };
 
+#if __SIZEOF_INT__ == 8
+template <> struct ScalarTraits<unsigned int> {
+  LLVM_ABI static void output(const unsigned int &, void *, raw_ostream &);
+  LLVM_ABI static StringRef input(StringRef, void *, unsigned int &);
+  static QuotingType mustQuote(StringRef) { return QuotingType::None; }
+};
+
+template <> struct ScalarTraits<int> {
+  LLVM_ABI static void output(const int &, void *, raw_ostream &);
+  LLVM_ABI static StringRef input(StringRef, void *, int &);
+  static QuotingType mustQuote(StringRef) { return QuotingType::None; }
+};
+#endif
+
 template <> struct ScalarTraits<float> {
   LLVM_ABI static void output(const float &, void *, raw_ostream &);
   LLVM_ABI static StringRef input(StringRef, void *, float &);
@@ -1615,7 +1629,20 @@ void IO::processKeyWithDefault(StringRef Key, std::optional<T> &Val,
     }                                                                          \
     operator const _base &() const { return value; }                           \
     bool operator==(const _type &rhs) const { return value == rhs.value; }     \
-    bool operator==(const _base &rhs) const { return value == rhs; }           \
+    template <typename _U,                                                     \
+              std::enable_if_t<std::is_convertible_v<_U, _base> &&             \
+                                   !std::is_same_v<std::decay_t<_U>, _type>,   \
+                               int> = 0>                                       \
+    bool operator==(const _U &rhs) const {                                     \
+      return value == static_cast<_base>(rhs);                                 \
+    }                                                                          \
+    template <typename _U,                                                     \
+              std::enable_if_t<std::is_convertible_v<_U, _base> &&             \
+                                   !std::is_same_v<std::decay_t<_U>, _type>,   \
+                               int> = 0>                                       \
+    bool operator!=(const _U &rhs) const {                                     \
+      return value != static_cast<_base>(rhs);                                 \
+    }                                                                          \
     bool operator<(const _type &rhs) const { return value < rhs.value; }       \
     _base value;                                                               \
     using BaseType = _base;                                                    \

@@ -538,7 +538,7 @@ LIBC_INLINE bool is_odd_integer(float x) {
   uint32_t x_u = cpp::bit_cast<uint32_t>(x);
   int32_t x_e =
       static_cast<int32_t>((x_u & FPBits::EXP_MASK) >> FPBits::FRACTION_LEN);
-  int32_t lsb = cpp::countr_zero(x_u | FPBits::EXP_MASK);
+  int32_t lsb = cpp::countr_zero(static_cast<uint32_t>(x_u | FPBits::EXP_MASK));
   constexpr int32_t UNIT_EXPONENT =
       FPBits::EXP_BIAS + static_cast<int32_t>(FPBits::FRACTION_LEN);
   return (x_e + lsb == UNIT_EXPONENT);
@@ -549,7 +549,7 @@ LIBC_INLINE bool is_integer(float x) {
   uint32_t x_u = cpp::bit_cast<uint32_t>(x);
   int32_t x_e =
       static_cast<int32_t>((x_u & FPBits::EXP_MASK) >> FPBits::FRACTION_LEN);
-  int32_t lsb = cpp::countr_zero(x_u | FPBits::EXP_MASK);
+  int32_t lsb = cpp::countr_zero(static_cast<uint32_t>(x_u | FPBits::EXP_MASK));
   constexpr int32_t UNIT_EXPONENT =
       FPBits::EXP_BIAS + static_cast<int32_t>(FPBits::FRACTION_LEN);
   return (x_e + lsb >= UNIT_EXPONENT);
@@ -770,7 +770,8 @@ LIBC_INLINE float powf(float x, float y) {
         // x^y will be overflow / underflow in single precision.  Set y to a
         // large enough exponent but not too large, so that the computations
         // won't be overflow in double precision.
-        y = cpp::bit_cast<float>((y_u & FloatBits::SIGN_MASK) + 0x4f800000U);
+        y = cpp::bit_cast<float>(
+            static_cast<uint32_t>((y_u & FloatBits::SIGN_MASK) + 0x4f800000U));
       }
     }
   }
@@ -876,7 +877,7 @@ LIBC_INLINE float powf(float x, float y) {
   int idx_x = static_cast<int>(x_mant >> (FloatBits::FRACTION_LEN - 7));
   // Add the hidden bit to the mantissa.
   // 1 <= m_x < 2
-  float m_x = cpp::bit_cast<float>(x_mant | 0x3f800000);
+  float m_x = cpp::bit_cast<float>(static_cast<uint32_t>(x_mant | 0x3f800000));
 
   // Reduced argument for log2(m_x):
   //   dx = r * m_x - 1.

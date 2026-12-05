@@ -248,8 +248,9 @@ class file_status : public basic_file_status {
   uint32_t VolumeSerialNumber = 0;
   uint64_t PathHash = 0;
 #elif defined(__nocturne__)
-  // The entry's identity on C:, which stays with it when it moves and is
-  // never given to another entry. There are no links: one name per entry.
+  // The entry's volume and node identity, which stays with it when it moves
+  // and is never given to another entry. There are no links: one name per entry.
+  uint64_t VolumeID = 0;
   uint64_t EntryID = 0;
 #endif
 
@@ -278,12 +279,12 @@ public:
         NumLinks(LinkCount), VolumeSerialNumber(VolumeSerialNumber),
         PathHash(PathHash) {}
   #elif defined(__nocturne__)
-  file_status(file_type Type, perms Perms, uint64_t EntryID,
+  file_status(file_type Type, perms Perms, uint64_t VolumeID, uint64_t EntryID,
               int64_t ModifiedSeconds, uint32_t ModifiedNanoseconds,
               uint64_t Size)
       : basic_file_status(Type, Perms, ModifiedSeconds, ModifiedNanoseconds,
                           Size),
-        EntryID(EntryID) {}
+        VolumeID(VolumeID), EntryID(EntryID) {}
   #endif
 
   LLVM_ABI UniqueID getUniqueID() const;

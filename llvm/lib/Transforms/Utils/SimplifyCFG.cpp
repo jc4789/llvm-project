@@ -6609,7 +6609,9 @@ static Value *foldSwitchToSelect(const SwitchCaseResultVectorTy &ResultVector,
         // Condition == SecondCase.
         assert(BranchWeights.size() == 3);
         setBranchWeights(
-            *SI, {BranchWeights[2], BranchWeights[0] + BranchWeights[1]},
+            *SI,
+            {BranchWeights[2],
+             static_cast<uint32_t>(BranchWeights[0] + BranchWeights[1])},
             /*IsExpected=*/false, /*ElideAllZero=*/true);
       }
     }
@@ -6625,10 +6627,11 @@ static Value *foldSwitchToSelect(const SwitchCaseResultVectorTy &ResultVector,
       size_t FirstCasePos = (Condition != nullptr);
       size_t SecondCasePos = FirstCasePos + 1;
       uint32_t DefaultCase = (Condition != nullptr) ? BranchWeights[0] : 0;
-      setBranchWeights(*SI,
-                       {BranchWeights[FirstCasePos],
-                        DefaultCase + BranchWeights[SecondCasePos]},
-                       /*IsExpected=*/false, /*ElideAllZero=*/true);
+      setBranchWeights(
+          *SI,
+          {BranchWeights[FirstCasePos],
+           static_cast<uint32_t>(DefaultCase + BranchWeights[SecondCasePos])},
+          /*IsExpected=*/false, /*ElideAllZero=*/true);
     }
     return Ret;
   }
@@ -6674,7 +6677,8 @@ static Value *foldSwitchToSelect(const SwitchCaseResultVectorTy &ResultVector,
             assert(BranchWeights.size() >= 2);
             setBranchWeights(
                 *SI,
-                {accumulate(drop_begin(BranchWeights), 0U), BranchWeights[0]},
+                {accumulate(drop_begin(BranchWeights), uint32_t(0)),
+                 BranchWeights[0]},
                 /*IsExpected=*/false, /*ElideAllZero=*/true);
           }
           return Ret;
@@ -6700,7 +6704,8 @@ static Value *foldSwitchToSelect(const SwitchCaseResultVectorTy &ResultVector,
           assert(BranchWeights.size() >= 2);
           setBranchWeights(
               *SI,
-              {accumulate(drop_begin(BranchWeights), 0U), BranchWeights[0]},
+              {accumulate(drop_begin(BranchWeights), uint32_t(0)),
+               BranchWeights[0]},
               /*IsExpected=*/false, /*ElideAllZero=*/true);
         }
         return Ret;
@@ -6719,7 +6724,9 @@ static Value *foldSwitchToSelect(const SwitchCaseResultVectorTy &ResultVector,
       if (auto *SI = dyn_cast<SelectInst>(Ret); SI && HasBranchWeights) {
         assert(BranchWeights.size() >= 2);
         setBranchWeights(
-            *SI, {accumulate(drop_begin(BranchWeights), 0U), BranchWeights[0]},
+            *SI,
+            {accumulate(drop_begin(BranchWeights), uint32_t(0)),
+             BranchWeights[0]},
             /*IsExpected=*/false, /*ElideAllZero=*/true);
       }
       return Ret;

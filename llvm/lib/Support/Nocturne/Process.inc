@@ -7,8 +7,8 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// アプリは環境を getenv で読む。入力、出力、記録は起動元が名指した流れ（n_input、n_output、n_log）で、
-// どれが端末へつながるかは起動元が言う。端末は ANSI のエスケープの並びを読む。
+// Nocturne には環境変数・テレタイプ・ANSI エスケープ・標準入出力 fd は無い。
+// プロセス番号・使用時間・ページ数・乱数・即時終了を core.NLIB で直接実装する。
 //
 //===----------------------------------------------------------------------===//
 
@@ -21,40 +21,74 @@ using namespace llvm;
 using namespace sys;
 
 Process::Pid Process::getProcessId() {
-  return static_cast<Pid>(n_app_self());
+  static Pid CachedPid = 0;
+  if (CachedPid)
+    return CachedPid;
+  const struct n_startup_frame *Sf = n_process_startup();
+  if (!Sf || !Sf->process)
+    return 0;
+  struct n_frame *Frame = nullptr;
+  if (nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_INFO),
+                           N_PROCESS_INFO_SCHEMA, sizeof(struct n_process_info),
+                           &Frame) >= 0) {
+    const auto *Info =
+        static_cast<const struct n_process_info *>(n_frame_payload(Frame));
+    CachedPid = static_cast<Pid>(Info->number);
+    n_free(Frame);
+  }
+  return CachedPid;
 }
 
-// 予約、commit、保護の単位は契約の頁の大きさ（N_PAGE_BYTES）。
-Expected<unsigned> Process::getPageSize() { return N_PAGE_BYTES; }
+Expected<unsigned> Process::getPageSize() {
+  return static_cast<unsigned>(n_memory_page_bytes());
+}
 
 size_t Process::GetMallocUsage() {
-  size_t Heap = 0, Used = 0;
-  n_heap_usage(&Heap, &Used);
+  const struct n_startup_frame *Sf = n_process_startup();
+  if (!Sf || !Sf->process)
+    return 0;
+  struct n_frame *Frame = nullptr;
+  size_t Used = 0;
+  if (nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_USAGE),
+                           N_PROCESS_USAGE_SCHEMA,
+                           sizeof(struct n_process_usage), &Frame) >= 0) {
+    const auto *Usage =
+        static_cast<const struct n_process_usage *>(n_frame_payload(Frame));
+    Used = static_cast<size_t>(Usage->private_pages * n_memory_page_bytes());
+    n_free(Frame);
+  }
   return Used;
 }
 
-// 系はアプリのスレッドが使った CPU の時間を一つの数で返し（n_app_cpu_ns）、利用者の時間とカーネルの時間を
-// 分けない。
 void Process::GetTimeUsage(TimePoint<> &elapsed,
                            std::chrono::nanoseconds &user_time,
                            std::chrono::nanoseconds &sys_time) {
   elapsed = std::chrono::system_clock::now();
-  user_time = std::chrono::nanoseconds(n_app_cpu_ns());
+  user_time = std::chrono::nanoseconds::zero();
   sys_time = std::chrono::nanoseconds::zero();
+  const struct n_startup_frame *Sf = n_process_startup();
+  if (!Sf || !Sf->process)
+    return;
+  struct n_frame *Frame = nullptr;
+  if (nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_USAGE),
+                           N_PROCESS_USAGE_SCHEMA,
+                           sizeof(struct n_process_usage), &Frame) >= 0) {
+    const auto *Usage =
+        static_cast<const struct n_process_usage *>(n_frame_payload(Frame));
+    user_time = std::chrono::nanoseconds(Usage->cpu_ns);
+    n_free(Frame);
+  }
 }
 
-// 系はコアのファイルを書かない。
+// コアダンプファイルは書かない。
 void Process::PreventCoreFiles() { coreFilesPrevented = true; }
 
+// Nocturne に環境変数は無い。
 std::optional<std::string> Process::GetEnv(StringRef Name) {
-  std::string NameStr = Name.str();
-  const char *Val = ::getenv(NameStr.c_str());
-  if (!Val)
-    return std::nullopt;
-  return std::string(Val);
+  (void)Name;
+  return std::nullopt;
 }
 
-// 起動元が渡さなかった流れは無い：読み書きは失敗し、代わりのハンドルは無い。
 std::error_code Process::FixupStandardFileDescriptors() {
   return std::error_code();
 }
@@ -63,74 +97,38 @@ std::error_code Process::SafelyCloseFileDescriptor(int FD) {
   return nocturne::close(FD);
 }
 
-// 入力、出力、記録の流れのハンドルの番号。無ければ -1。
-static int standardStream(n_result (*Get)(n_handle *)) {
-  n_handle H;
-  return Get(&H) < 0 ? -1 : H.handle;
-}
-
-bool Process::StandardInIsUserInput() {
-  return FileDescriptorIsDisplayed(standardStream(n_input));
-}
-
-bool Process::StandardOutIsDisplayed() {
-  return FileDescriptorIsDisplayed(standardStream(n_output));
-}
-
-bool Process::StandardErrIsDisplayed() {
-  return FileDescriptorIsDisplayed(standardStream(n_log));
-}
-
+// Nocturne はテレタイプ・文字セル端末・ANSI エスケープを持たない。
+bool Process::StandardInIsUserInput() { return false; }
+bool Process::StandardOutIsDisplayed() { return false; }
+bool Process::StandardErrIsDisplayed() { return false; }
 bool Process::FileDescriptorIsDisplayed(int fd) {
-  return fd >= 0 && n_terminal(n_handle{fd});
-}
-
-// 流れがつながる端末の今の升の列の数。端末でなければ 0。
-static unsigned terminalColumns(int fd) {
-  struct n_terminal_grid Grid = {};
-  if (fd < 0 || n_terminal_size(n_handle{fd}, &Grid) < 0)
-    return 0;
-  return Grid.columns;
-}
-
-unsigned Process::StandardOutColumns() {
-  return terminalColumns(standardStream(n_output));
-}
-
-unsigned Process::StandardErrColumns() {
-  return terminalColumns(standardStream(n_log));
-}
-
-bool Process::FileDescriptorHasColors(int fd) {
-  return FileDescriptorIsDisplayed(fd);
-}
-
-bool Process::StandardOutHasColors() {
-  return FileDescriptorHasColors(standardStream(n_output));
-}
-
-bool Process::StandardErrHasColors() {
-  return FileDescriptorHasColors(standardStream(n_log));
-}
-
-void Process::UseANSIEscapeCodes(bool /*enable*/) {
-  // 端末はいつも ANSI のエスケープの並びを読む。
-}
-
-bool Process::ColorNeedsFlush() {
-  // 色は出力の中のエスケープの並び。
+  (void)fd;
   return false;
 }
+unsigned Process::StandardOutColumns() { return 0; }
+unsigned Process::StandardErrColumns() { return 0; }
+bool Process::FileDescriptorHasColors(int fd) {
+  (void)fd;
+  return false;
+}
+bool Process::StandardOutHasColors() { return false; }
+bool Process::StandardErrHasColors() { return false; }
+void Process::UseANSIEscapeCodes(bool /*enable*/) {}
+bool Process::ColorNeedsFlush() { return false; }
 
 const char *Process::OutputColor(char code, bool bold, bool bg) {
-  return colorcodes[bg ? 1 : 0][bold ? 1 : 0][code & 15];
+  (void)code;
+  (void)bold;
+  (void)bg;
+  (void)colorcodes;
+  return "";
 }
-
-const char *Process::OutputBold(bool bg) { return "\033[1m"; }
-
-const char *Process::OutputReverse() { return "\033[7m"; }
-
-const char *Process::ResetColor() { return "\033[0m"; }
+const char *Process::OutputBold(bool bg) {
+  (void)bg;
+  return "";
+}
+const char *Process::OutputReverse() { return ""; }
+const char *Process::ResetColor() { return ""; }
 
 unsigned llvm::sys::Process::GetRandomNumber() {
   unsigned Number = 0;
@@ -139,4 +137,6 @@ unsigned llvm::sys::Process::GetRandomNumber() {
   return Number;
 }
 
-[[noreturn]] void Process::ExitNoCleanup(int RetCode) { _Exit(RetCode); }
+[[noreturn]] void Process::ExitNoCleanup(int RetCode) {
+  n_process_exit_now(static_cast<int64_t>(RetCode));
+}

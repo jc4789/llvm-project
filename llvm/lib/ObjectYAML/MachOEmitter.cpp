@@ -352,8 +352,11 @@ Error MachOWriter::writeSectionData(raw_ostream &OS) {
                   Sec.sectname, Sec.segname, OS.tell(), fileStart,
                   Sec.offset.value));
 
-        StringRef SectName(Sec.sectname,
-                           strnlen(Sec.sectname, sizeof(Sec.sectname)));
+        const void *Zero = std::memchr(Sec.sectname, '\0', sizeof(Sec.sectname));
+        size_t SectNameLen =
+            Zero ? static_cast<size_t>(static_cast<const char *>(Zero) - Sec.sectname)
+                 : sizeof(Sec.sectname);
+        StringRef SectName(Sec.sectname, SectNameLen);
         // If the section's content is specified in the 'DWARF' entry, we will
         // emit it regardless of the section's segname.
         if (Obj.DWARF.getNonEmptySectionNames().count(SectName.substr(2))) {

@@ -6258,7 +6258,8 @@ void VPlanTransforms::addBranchWeightToMiddleTerminator(
   assert(VectorStep > 0 && "trip count should not be zero");
   MDBuilder MDB(Plan.getContext());
   MDNode *BranchWeights =
-      MDB.createBranchWeights({1, VectorStep - 1}, /*IsExpected=*/false);
+      MDB.createBranchWeights({1, static_cast<uint32_t>(VectorStep - 1)},
+                              /*IsExpected=*/false);
   MiddleTerm->setMetadata(LLVMContext::MD_prof, BranchWeights);
 }
 

@@ -41,7 +41,7 @@ HalfWords encodeImmBT4BlT1BlxT2(int64_t Value) {
   constexpr uint32_t J1J2 = 0x2800;
   uint32_t Imm11H = (Value >> 12) & 0x07ff;
   uint32_t Imm11L = (Value >> 1) & 0x07ff;
-  return HalfWords{Imm11H, Imm11L | J1J2};
+  return HalfWords{Imm11H, static_cast<uint32_t>(Imm11L | J1J2)};
 }
 
 /// Decode 22-bit immediate value for branch instructions without J1J2 range
@@ -67,7 +67,8 @@ LLVM_ABI HalfWords encodeImmBT4BlT1BlxT2_J1J2(int64_t Value) {
   uint32_t J2 = (((~(Value >> 11)) ^ (Value >> 13)) & 0x0800);
   uint32_t Imm10 = (Value >> 12) & 0x03ff;
   uint32_t Imm11 = (Value >> 1) & 0x07ff;
-  return HalfWords{S | Imm10, J1 | J2 | Imm11};
+  return HalfWords{static_cast<uint32_t>(S | Imm10),
+                   static_cast<uint32_t>(J1 | J2 | Imm11)};
 }
 
 /// Decode 25-bit immediate value for branch instructions with J1J2 range
@@ -112,7 +113,8 @@ LLVM_ABI HalfWords encodeImmMovtT1MovwT3(uint16_t Value) {
   uint32_t Imm1 = (Value >> 11) & 0x01;
   uint32_t Imm3 = (Value >> 8) & 0x07;
   uint32_t Imm8 = Value & 0xff;
-  return HalfWords{Imm1 << 10 | Imm4, Imm3 << 12 | Imm8};
+  return HalfWords{static_cast<uint32_t>(Imm1 << 10 | Imm4),
+                   static_cast<uint32_t>(Imm3 << 12 | Imm8)};
 }
 
 /// Decode 16-bit immediate value from move instruction formats MOVT T1 and

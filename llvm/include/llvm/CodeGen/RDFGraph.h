@@ -243,7 +243,7 @@
 // RDF uses uint32_t to refer to registers. This is to ensure that the type
 // size remains specific. In other places, registers are often stored using
 // unsigned.
-static_assert(sizeof(uint32_t) == sizeof(unsigned), "Those should be equal");
+static_assert(sizeof(uint32_t) <= sizeof(unsigned), "uint32_t should fit in unsigned");
 
 namespace llvm {
 

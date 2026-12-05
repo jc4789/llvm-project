@@ -140,7 +140,7 @@ template <>
 struct MachOBuilderLoadCommand<MachO::LC_RPATH>
     : public MachOBuilderLoadCommandImplBase<MachO::LC_RPATH> {
   MachOBuilderLoadCommand(std::string Path)
-      : MachOBuilderLoadCommandImplBase(12u), Path(std::move(Path)) {
+      : MachOBuilderLoadCommandImplBase(uint32_t(12u)), Path(std::move(Path)) {
     cmdsize += (this->Path.size() + 1 + 3) & ~0x3;
   }
 

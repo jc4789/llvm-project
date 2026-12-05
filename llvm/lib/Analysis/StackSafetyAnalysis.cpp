@@ -128,7 +128,7 @@ template <typename CalleeTy> struct UseInfo {
                            typename CallInfo<CalleeTy>::Less>;
   CallsTy Calls;
 
-  UseInfo(unsigned PointerSize) : Range{PointerSize, false} {}
+  UseInfo(unsigned PointerSize) : Range{static_cast<uint32_t>(PointerSize), false} {}
 
   void updateRange(const ConstantRange &R) { Range = unionNoWrap(Range, R); }
   void addRange(const Instruction *I, const ConstantRange &R, bool IsSafe) {

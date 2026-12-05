@@ -1968,13 +1968,13 @@ bool LLParser::parseStringConstant(std::string &Result) {
 
 /// parseUInt32
 ///   ::= uint32
-bool LLParser::parseUInt32(uint32_t &Val) {
+bool LLParser::parseUInt32(unsigned &Val) {
   if (Lex.getKind() != lltok::APSInt || Lex.getAPSIntVal().isSigned())
     return tokError("expected integer");
   uint64_t Val64 = Lex.getAPSIntVal().getLimitedValue(0xFFFFFFFFULL+1);
-  if (Val64 != unsigned(Val64))
+  if (Val64 != uint32_t(Val64))
     return tokError("expected 32-bit integer (too large)");
-  Val = Val64;
+  Val = static_cast<uint32_t>(Val64);
   Lex.Lex();
   return false;
 }

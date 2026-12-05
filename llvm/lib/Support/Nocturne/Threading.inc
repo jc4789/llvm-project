@@ -7,98 +7,164 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// スレッドは Nocturne のスレッド（n_thread_create）で、プロセスを分け合い、n_thread_create が返す番号で
-// 名指す。CPU への置き方はスケジューラーが決め、アプリが CPU を選ぶことは無い。
+// スレッドは現行 64 bit ネイティブ ABI（n_thread_create、N_THREAD_*、
+// completion_queue 見張り）で実装する。
 //
 //===----------------------------------------------------------------------===//
 
+#include "Nocturne.h"
 #include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/thread.h"
-#include "Nocturne.h"
+#include <memory>
 
 namespace llvm {
+
+namespace {
+
+struct ThreadTrampoline {
+  thread::start_routine_type Func;
+  void *Arg;
+};
+
+void nocturneThreadEntry(void *Context, n_handle /*Thread*/) {
+  std::unique_ptr<ThreadTrampoline> Box(
+      static_cast<ThreadTrampoline *>(Context));
+  Box->Func(Box->Arg);
+}
+
+uint64_t queryThreadNumber(n_handle H) {
+  if (!H)
+    return 0;
+  struct n_frame *Frame = nullptr;
+  if (sys::nocturne::queryFrame(H, N_TEXT(N_THREAD_QUERY_INFO),
+                                N_THREAD_INFO_SCHEMA,
+                                sizeof(struct n_thread_info), &Frame) < 0)
+    return 0;
+  const auto *Info =
+      static_cast<const struct n_thread_info *>(n_frame_payload(Frame));
+  uint64_t Num = Info->number;
+  n_free(Frame);
+  return Num;
+}
+
+} // namespace
 
 thread::native_handle_type
 llvm_execute_on_thread_impl(thread::start_routine_type ThreadFunc, void *Arg,
                             std::optional<unsigned> StackSizeInBytes) {
-  n_result Thread =
-      n_thread_create(ThreadFunc, Arg, StackSizeInBytes.value_or(0));
-  if (Thread < 0)
+  const struct n_startup_frame *Sf = n_process_startup();
+  n_handle Job = Sf ? Sf->job : 0;
+  auto *Box = new ThreadTrampoline{ThreadFunc, Arg};
+  n_handle Handle = 0;
+  n_result R = n_thread_create(Job, &nocturneThreadEntry, Box,
+                               StackSizeInBytes.value_or(0), &Handle);
+  if (R < 0) {
+    delete Box;
     report_fatal_error("n_thread_create failed: " +
-                       Twine(sys::nocturne::resultText(Thread)));
-  return static_cast<thread::native_handle_type>(Thread);
+                       Twine(sys::nocturne::resultText(R)));
+  }
+  return static_cast<thread::native_handle_type>(Handle);
 }
 
 void llvm_thread_join_impl(thread::native_handle_type Thread) {
-  n_result R = n_thread_join(Thread);
+  if (!Thread)
+    return;
+  const struct n_startup_frame *Sf = n_process_startup();
+  n_handle Job = Sf ? Sf->job : 0;
+  n_handle Cq = 0;
+  n_result R =
+      n_object_create(N_TEXT(N_TYPE_COMPLETION_QUEUE), Job, nullptr, &Cq);
   if (R < 0)
-    report_fatal_error("n_thread_join failed: " +
+    report_fatal_error("completion_queue create failed: " +
                        Twine(sys::nocturne::resultText(R)));
+  R = n_handle_watch(Thread, N_THREAD_ENDED, Cq, 1);
+  if (R >= 0) {
+    struct n_completion Ev = {};
+    n_cq_wait(Cq, &Ev, 1, 1, N_CLOCK_NEVER);
+  }
+  n_handle_close(Cq);
+  n_handle_close(Thread);
 }
 
 void llvm_thread_detach_impl(thread::native_handle_type Thread) {
-  n_result R = n_thread_detach(Thread);
-  if (R < 0)
-    report_fatal_error("n_thread_detach failed: " +
-                       Twine(sys::nocturne::resultText(R)));
+  if (Thread)
+    n_handle_close(Thread);
 }
 
 thread::id llvm_thread_get_id_impl(thread::native_handle_type Thread) {
-  return Thread;
+  return queryThreadNumber(Thread);
 }
 
-thread::id llvm_thread_get_current_id_impl() { return n_thread_id(); }
+thread::id llvm_thread_get_current_id_impl() {
+  thread_local uint64_t CachedId = 0;
+  if (!CachedId)
+    CachedId = queryThreadNumber(n_thread_self());
+  return CachedId;
+}
 
 } // namespace llvm
 
-uint64_t llvm::get_threadid() { return n_thread_id(); }
+uint64_t llvm::get_threadid() {
+  return llvm::llvm_thread_get_current_id_impl();
+}
 
-// 系は 31 byte を越える名前を UTF-8 の並びを割らない所で切る（n_thread_name）。
-uint32_t llvm::get_max_thread_name_length() { return 31; }
+uint32_t llvm::get_max_thread_name_length() { return 63; }
 
 void llvm::set_thread_name(const Twine &Name) {
   SmallString<64> Storage;
   StringRef NameStr = Name.toStringRef(Storage);
-  n_thread_name(NameStr.data(), NameStr.size());
+  (void)n_handle_call(n_thread_self(), N_THREAD_NAME,
+                      const_cast<char *>(NameStr.data()), NameStr.size());
 }
 
-// 系はスレッドの名前を読み返す API を持たない。
-void llvm::get_thread_name(SmallVectorImpl<char> &Name) { Name.clear(); }
+void llvm::get_thread_name(SmallVectorImpl<char> &Name) {
+  Name.clear();
+  struct n_frame *Frame = nullptr;
+  if (sys::nocturne::queryFrame(n_thread_self(), N_TEXT(N_THREAD_QUERY_INFO),
+                                N_THREAD_INFO_SCHEMA,
+                                sizeof(struct n_thread_info), &Frame) < 0)
+    return;
+  const auto *Info =
+      static_cast<const struct n_thread_info *>(n_frame_payload(Frame));
+  if (n_frame_slice_fits(Frame, Info->name, 1)) {
+    n_text T = n_frame_text(Frame, Info->name);
+    Name.append(reinterpret_cast<const char *>(T.utf8_ptr),
+                reinterpret_cast<const char *>(T.utf8_ptr) + T.byte_len);
+  }
+  n_free(Frame);
+}
 
-// 優先度を公平の級の重み（1 から N_SCHEDULE_WEIGHT_DEFAULT）に対応させる：Default は既定の重み、Low は既定の 8 分の 1
-// （手の空いた CPU があれば走り、争えば既定のスレッドに譲る）、Background は一番小さい重み（ほかが欲しがる間は
-// ほとんど走らない）。
 llvm::SetThreadPriorityResult
 llvm::set_thread_priority(ThreadPriority Priority) {
-  uint64_t Weight = N_SCHEDULE_WEIGHT_DEFAULT;
+  struct n_schedule S = {};
+  S.sched_class = N_SCHEDULE_FAIR;
+  S.weight = N_SCHEDULE_WEIGHT_NORMAL;
   if (Priority == ThreadPriority::Low)
-    Weight = N_SCHEDULE_WEIGHT_DEFAULT / 8;
+    S.weight = N_SCHEDULE_WEIGHT_NORMAL / 8;
   else if (Priority == ThreadPriority::Background)
-    Weight = 1;
-  return n_thread_schedule(0, N_SCHEDULE_FAIR, Weight) < 0
+    S.weight = 1;
+  return n_handle_call(n_thread_self(), N_THREAD_SCHEDULE, &S, sizeof S) < 0
              ? SetThreadPriorityResult::FAILURE
              : SetThreadPriorityResult::SUCCESS;
 }
 
-// スケジューラーがスレッドを走らせる CPU。
 static int computeHostNumHardwareThreads() {
-  struct n_processors Info = {};
-  Info.bytes = sizeof Info;
-  if (n_cpu_info(&Info) < 0 || Info.scheduler == 0)
-    return 1;
-  return static_cast<int>(Info.scheduler);
+  return static_cast<int>(n_parallel_helpers() + 1);
 }
 
 void llvm::ThreadPoolStrategy::apply_thread_strategy(
-    unsigned ThreadPoolNum) const {}
+    unsigned ThreadPoolNum) const {
+  (void)ThreadPoolNum;
+}
 
 llvm::BitVector llvm::get_thread_affinity_mask() { return {}; }
 
-unsigned llvm::get_cpus() { return 1; }
+unsigned llvm::get_cpus() {
+  return static_cast<unsigned>(n_parallel_helpers() + 1);
+}
 
-// 系は core とハードウェアのスレッドを分けて言わない。
 int llvm::get_physical_cores() { return computeHostNumHardwareThreads(); }

@@ -28,7 +28,7 @@ public:
   enum : uint32_t {
     // The target register number for an abstract frame pointer. The value is
     // an arbitrary value that doesn't collide with any real target register.
-    VirtualFP = ~0U
+    VirtualFP = 0xffffffffu
   };
 
   MachineLocation() = default;

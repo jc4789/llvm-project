@@ -1041,7 +1041,7 @@ bool BPIConstruction::calcEstimatedHeuristics(const BasicBlock *BB) {
         // Avoid adjustment of ZERO weight since it should remain unchanged.
         Weight != static_cast<uint32_t>(BlockExecWeight::ZERO)) {
       // Scale down loop exiting weight by trip count.
-      Weight = std::max(
+      Weight = std::max<uint32_t>(
           static_cast<uint32_t>(BlockExecWeight::LOWEST_NON_ZERO),
           Weight.value_or(static_cast<uint32_t>(BlockExecWeight::DEFAULT)) /
               TC);
@@ -1051,7 +1051,7 @@ bool BPIConstruction::calcEstimatedHeuristics(const BasicBlock *BB) {
         // Avoid adjustment of ZERO weight since it should remain unchanged.
         Weight != static_cast<uint32_t>(BlockExecWeight::ZERO)) {
       // 'Unlikely' blocks have twice lower weight.
-      Weight = std::max(
+      Weight = std::max<uint32_t>(
           static_cast<uint32_t>(BlockExecWeight::LOWEST_NON_ZERO),
           Weight.value_or(static_cast<uint32_t>(BlockExecWeight::DEFAULT)) / 2);
     }

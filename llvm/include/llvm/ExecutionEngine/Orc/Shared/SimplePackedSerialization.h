@@ -186,6 +186,40 @@ public:
   }
 };
 
+#if __SIZEOF_INT__ == 8
+template <> class SPSSerializationTraits<int32_t, int> {
+public:
+  static size_t size(const int &) { return sizeof(int32_t); }
+  static bool serialize(SPSOutputBuffer &OB, const int &Value) {
+    return SPSSerializationTraits<int32_t, int32_t>::serialize(
+        OB, static_cast<int32_t>(Value));
+  }
+  static bool deserialize(SPSInputBuffer &IB, int &Value) {
+    int32_t Tmp = 0;
+    if (!SPSSerializationTraits<int32_t, int32_t>::deserialize(IB, Tmp))
+      return false;
+    Value = Tmp;
+    return true;
+  }
+};
+
+template <> class SPSSerializationTraits<uint32_t, unsigned int> {
+public:
+  static size_t size(const unsigned int &) { return sizeof(uint32_t); }
+  static bool serialize(SPSOutputBuffer &OB, const unsigned int &Value) {
+    return SPSSerializationTraits<uint32_t, uint32_t>::serialize(
+        OB, static_cast<uint32_t>(Value));
+  }
+  static bool deserialize(SPSInputBuffer &IB, unsigned int &Value) {
+    uint32_t Tmp = 0;
+    if (!SPSSerializationTraits<uint32_t, uint32_t>::deserialize(IB, Tmp))
+      return false;
+    Value = Tmp;
+    return true;
+  }
+};
+#endif
+
 // Any empty placeholder suitable as a substitute for void when deserializing
 class SPSEmpty {};
 

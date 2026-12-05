@@ -756,11 +756,21 @@ raw_ostream &operator<<(raw_ostream &OS, const ScaledNumber<DigitsT> &X) {
   bool operator op(T1 L, const ScaledNumber<DigitsT> &R) {                     \
     return 0 op R.compareTo(T2(L));                                            \
   }
+#if __SIZEOF_INT__ == 8
+#define SCALED_NUMBER_COMPARE_TO(op)                                           \
+  SCALED_NUMBER_COMPARE_TO_TYPE(op, uint64_t, uint64_t)                        \
+  SCALED_NUMBER_COMPARE_TO_TYPE(op, unsigned int, uint64_t)                    \
+  SCALED_NUMBER_COMPARE_TO_TYPE(op, uint32_t, uint64_t)                        \
+  SCALED_NUMBER_COMPARE_TO_TYPE(op, int64_t, int64_t)                          \
+  SCALED_NUMBER_COMPARE_TO_TYPE(op, int, int64_t)                              \
+  SCALED_NUMBER_COMPARE_TO_TYPE(op, int32_t, int64_t)
+#else
 #define SCALED_NUMBER_COMPARE_TO(op)                                           \
   SCALED_NUMBER_COMPARE_TO_TYPE(op, uint64_t, uint64_t)                        \
   SCALED_NUMBER_COMPARE_TO_TYPE(op, uint32_t, uint64_t)                        \
   SCALED_NUMBER_COMPARE_TO_TYPE(op, int64_t, int64_t)                          \
   SCALED_NUMBER_COMPARE_TO_TYPE(op, int32_t, int64_t)
+#endif
 SCALED_NUMBER_COMPARE_TO(< )
 SCALED_NUMBER_COMPARE_TO(> )
 SCALED_NUMBER_COMPARE_TO(== )
@@ -844,7 +854,8 @@ template <class DigitsT> void ScaledNumber<DigitsT>::shiftLeft(int32_t Shift) {
   }
 
   // Shift as much as we can in the exponent.
-  int32_t ScaleShift = std::min(Shift, ScaledNumbers::MaxScale - Scale);
+  int32_t ScaleShift =
+      std::min<int32_t>(Shift, ScaledNumbers::MaxScale - Scale);
   Scale += ScaleShift;
   if (ScaleShift == Shift)
     return;
@@ -874,7 +885,8 @@ template <class DigitsT> void ScaledNumber<DigitsT>::shiftRight(int32_t Shift) {
   }
 
   // Shift as much as we can in the exponent.
-  int32_t ScaleShift = std::min(Shift, Scale - ScaledNumbers::MinScale);
+  int32_t ScaleShift =
+      std::min<int32_t>(Shift, Scale - ScaledNumbers::MinScale);
   Scale -= ScaleShift;
   if (ScaleShift == Shift)
     return;

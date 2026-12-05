@@ -233,7 +233,8 @@ Expected<Slice> Slice::create(const IRObjectFile &IRO, uint32_t Align) {
   // for instance, thumb is treated as ARM by the MachOUniversal object.
   std::string ArchName(
       MachOObjectFile::getArchTriple(CPUType, CPUSubType).getArchName());
-  return Slice{IRO, CPUType, CPUSubType, std::move(ArchName), Align};
+  return Slice{IRO, static_cast<uint32_t>(CPUType),
+               static_cast<uint32_t>(CPUSubType), std::move(ArchName), Align};
 }
 
 template <typename FatArchTy> struct FatArchTraits {

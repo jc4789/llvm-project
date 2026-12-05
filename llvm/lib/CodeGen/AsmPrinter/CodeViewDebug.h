@@ -57,10 +57,10 @@ public:
   struct LocalVarDef {
     /// Indicates that variable data is stored in memory relative to the
     /// specified register.
-    int InMemory : 1;
+    int32_t InMemory : 1;
 
     /// Offset of variable data in memory.
-    int DataOffset : 31;
+    int32_t DataOffset : 31;
 
     /// Non-zero if this is a piece of an aggregate.
     uint32_t IsSubfield : 1;

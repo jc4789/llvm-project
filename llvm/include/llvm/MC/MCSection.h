@@ -129,7 +129,7 @@ private:
       bool EmitNops;
       // The maximum number of bytes to emit; if the alignment
       // cannot be satisfied in this width then this fragment is ignored.
-      unsigned MaxBytesToEmit;
+      uint32_t MaxBytesToEmit;
       // Value to use for filling padding bytes.
       int64_t Fill;
     } align;

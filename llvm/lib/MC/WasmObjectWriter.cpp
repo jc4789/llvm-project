@@ -1596,7 +1596,7 @@ uint64_t WasmObjectWriter::writeOneObject(MCAssembler &Asm,
           auto &Section = static_cast<MCSectionWasm &>(WS.getSection());
           if (const MCSymbolWasm *C = Section.getGroup()) {
             Comdats[C->getName()].emplace_back(
-                WasmComdatEntry{wasm::WASM_COMDAT_FUNCTION, Index});
+                WasmComdatEntry{wasm::WASM_COMDAT_FUNCTION, static_cast<uint32_t>(Index)});
           }
 
           if (WS.hasExportName()) {

@@ -38,7 +38,7 @@ struct Struct32B {
 #endif
 }
 static_assert(sizeof(SmallVector<void *, 0>) ==
-                  sizeof(unsigned) * 2 + sizeof(void *),
+                  sizeof(uint32_t) * 2 + sizeof(void *),
               "wasted space in SmallVector size 0");
 static_assert(alignof(SmallVector<Struct16B, 0>) >= alignof(Struct16B),
               "wrong alignment for 16-byte aligned T");
@@ -49,7 +49,7 @@ static_assert(sizeof(SmallVector<Struct16B, 0>) >= alignof(Struct16B),
 static_assert(sizeof(SmallVector<Struct32B, 0>) >= alignof(Struct32B),
               "missing padding for 32-byte aligned T");
 static_assert(sizeof(SmallVector<void *, 1>) ==
-                  sizeof(unsigned) * 2 + sizeof(void *) * 2,
+                  sizeof(uint32_t) * 2 + sizeof(void *) * 2,
               "wasted space in SmallVector size 1");
 
 static_assert(sizeof(SmallVector<char, 0>) ==

@@ -204,9 +204,9 @@ MLInlineAdvisor::MLInlineAdvisor(
     // Add the IR2Vec features to the feature map
     auto IR2VecDim = IR2VecVocabResult->getDimension();
     FeatureMap.push_back(
-        TensorSpec::createSpec<float>("callee_embedding", {IR2VecDim}));
+        TensorSpec::createSpec<float>("callee_embedding", {static_cast<int64_t>(IR2VecDim)}));
     FeatureMap.push_back(
-        TensorSpec::createSpec<float>("caller_embedding", {IR2VecDim}));
+        TensorSpec::createSpec<float>("caller_embedding", {static_cast<int64_t>(IR2VecDim)}));
   }
   if (InteractiveIncludeDefault)
     FeatureMap.push_back(DefaultDecisionSpec);

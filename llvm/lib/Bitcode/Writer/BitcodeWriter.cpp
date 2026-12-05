@@ -4529,15 +4529,15 @@ static void collectMemProfCallStacks(
   // The interfaces in ProfileData/MemProf.h use a type alias for a stack frame
   // id offset into the index of the full stack frames. The ModuleSummaryIndex
   // currently uses unsigned. Make sure these stay in sync.
-  static_assert(std::is_same_v<LinearFrameId, unsigned>);
+  static_assert(sizeof(LinearFrameId) <= sizeof(unsigned));
   for (auto &AI : FS->allocs()) {
     for (auto &MIB : AI.MIBs) {
-      SmallVector<unsigned> StackIdIndices;
+      SmallVector<LinearFrameId> StackIdIndices;
       StackIdIndices.reserve(MIB.StackIdIndices.size());
       for (auto Id : MIB.StackIdIndices)
         StackIdIndices.push_back(GetStackIndex(Id));
       // The CallStackId is the size at the time this context was inserted.
-      CallStacks.insert({CallStacks.size(), StackIdIndices});
+      CallStacks.insert({static_cast<CallStackId>(CallStacks.size()), StackIdIndices});
     }
   }
 }
@@ -4551,7 +4551,7 @@ static DenseMap<CallStackId, LinearCallStackId> writeMemoryProfileRadixTree(
     MapVector<CallStackId, llvm::SmallVector<LinearFrameId>> &&CallStacks,
     BitstreamWriter &Stream, unsigned RadixAbbrev) {
   assert(!CallStacks.empty());
-  DenseMap<unsigned, FrameStat> FrameHistogram =
+  DenseMap<LinearFrameId, FrameStat> FrameHistogram =
       computeFrameHistogram<LinearFrameId>(CallStacks);
   CallStackRadixTreeBuilder<LinearFrameId> Builder;
   // We don't need a MemProfFrameIndexes map as we have already converted the
@@ -4786,7 +4786,7 @@ void ModuleBitcodeWriterBase::writePerModuleGlobalValueSummary() {
 
   for (const auto &GVI : valueIds()) {
     Stream.EmitRecord(bitc::FS_VALUE_GUID,
-                      ArrayRef<uint32_t>{GVI.second,
+                      ArrayRef<uint32_t>{static_cast<uint32_t>(GVI.second),
                                          static_cast<uint32_t>(GVI.first >> 32),
                                          static_cast<uint32_t>(GVI.first)},
                       ValueGuidAbbrev);
@@ -5060,7 +5060,7 @@ void IndexBitcodeWriter::writeCombinedGlobalValueSummary() {
 
   for (const auto &GVI : valueIds()) {
     Stream.EmitRecord(bitc::FS_VALUE_GUID,
-                      ArrayRef<uint32_t>{GVI.second,
+                      ArrayRef<uint32_t>{static_cast<uint32_t>(GVI.second),
                                          static_cast<uint32_t>(GVI.first >> 32),
                                          static_cast<uint32_t>(GVI.first)},
                       ValueGuidAbbrev);
@@ -5590,7 +5590,7 @@ static void emitDarwinBCHeaderAndTrailer(SmallVectorImpl<char> &Buffer,
   unsigned BCSize = Buffer.size() - BWH_HeaderSize;
 
   // Write the magic and version.
-  unsigned Position = 0;
+  uint32_t Position = 0;
   writeInt32ToBuffer(0x0B17C0DE, Buffer, Position);
   writeInt32ToBuffer(0, Buffer, Position); // Version.
   writeInt32ToBuffer(BCOffset, Buffer, Position);

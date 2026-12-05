@@ -378,13 +378,13 @@ public:
   /// Describe known properties for a set of pointers.
   struct PointersChainInfo {
     /// All the GEPs in a set have same base address.
-    unsigned IsSameBaseAddress : 1;
+    uint32_t IsSameBaseAddress : 1;
     /// These properties only valid if SameBaseAddress is set.
     /// True if all pointers are separated by a unit stride.
-    unsigned IsUnitStride : 1;
+    uint32_t IsUnitStride : 1;
     /// True if distance between any two neigbouring pointers is a known value.
-    unsigned IsKnownStride : 1;
-    unsigned Reserved : 29;
+    uint32_t IsKnownStride : 1;
+    uint32_t Reserved : 29;
 
     bool isSameBase() const { return IsSameBaseAddress; }
     bool isUnitStride() const { return IsSameBaseAddress && IsUnitStride; }

@@ -171,12 +171,12 @@ LIBC_INLINE float128 atan2f128(float128 y, float128 x) {
   // Take 24 leading bits of num and den to convert to float for fast division.
   // We also multiply the numerator by 64 using integer addition directly to the
   // exponent field.
-  float num_f =
-      cpp::bit_cast<float>(static_cast<uint32_t>(num.mantissa >> 104) +
-                           (6U << fputil::FPBits<float>::FRACTION_LEN));
-  float den_f = cpp::bit_cast<float>(
+  float num_f = cpp::bit_cast<float>(static_cast<uint32_t>(
+      static_cast<uint32_t>(num.mantissa >> 104) +
+      (6U << fputil::FPBits<float>::FRACTION_LEN)));
+  float den_f = cpp::bit_cast<float>(static_cast<uint32_t>(
       static_cast<uint32_t>(den.mantissa >> 104) +
-      (static_cast<uint32_t>(exp_diff) << fputil::FPBits<float>::FRACTION_LEN));
+      (static_cast<uint32_t>(exp_diff) << fputil::FPBits<float>::FRACTION_LEN)));
 
   float k = fputil::nearest_integer(num_f / den_f);
   unsigned idx = static_cast<unsigned>(k);

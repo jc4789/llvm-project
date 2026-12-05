@@ -83,7 +83,7 @@ static void handleMethodOverloadList(ArrayRef<uint8_t> Content,
     uint32_t Len = 8;
 
     uint16_t Attrs = support::endian::read16le(Content.data());
-    Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+    Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
 
     if (LLVM_UNLIKELY(isIntroVirtual(Attrs)))
       Len += 4;
@@ -98,7 +98,7 @@ static uint32_t handleBaseClass(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 2: Padding
   // 4: TypeIndex
   // 8: Encoded Integer
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   return 8 + getEncodedIntegerLength(Data.drop_front(8));
 }
 
@@ -119,7 +119,7 @@ static uint32_t handleDataMember(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 4: TypeIndex
   // 8: Encoded Integer
   // <next>: Name
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   uint32_t Size = 8 + getEncodedIntegerLength(Data.drop_front(8));
   return Size + getCStringLength(Data.drop_front(Size));
 }
@@ -130,7 +130,7 @@ static uint32_t handleOverloadedMethod(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 2: Padding
   // 4: TypeIndex
   // 8: Name
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   return 8 + getCStringLength(Data.drop_front(8));
 }
 
@@ -143,7 +143,7 @@ static uint32_t handleOneMethod(ArrayRef<uint8_t> Data, uint32_t Offset,
   //   8: VFTableOffset
   // <next>: Name
   uint32_t Size = 8;
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
 
   uint16_t Attrs = support::endian::read16le(Data.drop_front(2).data());
   if (LLVM_UNLIKELY(isIntroVirtual(Attrs)))
@@ -158,7 +158,7 @@ static uint32_t handleNestedType(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 2: Padding
   // 4: TypeIndex
   // 8: Name
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   return 8 + getCStringLength(Data.drop_front(8));
 }
 
@@ -168,7 +168,7 @@ static uint32_t handleStaticDataMember(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 2: Padding
   // 4: TypeIndex
   // 8: Name
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   return 8 + getCStringLength(Data.drop_front(8));
 }
 
@@ -182,7 +182,7 @@ static uint32_t handleVirtualBaseClass(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 12: Encoded Integer
   // <next>: Encoded Integer
   uint32_t Size = 12;
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 2});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 2});
   Size += getEncodedIntegerLength(Data.drop_front(Size));
   Size += getEncodedIntegerLength(Data.drop_front(Size));
   return Size;
@@ -193,7 +193,7 @@ static uint32_t handleVFPtr(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 0: Kind
   // 2: Padding
   // 4: TypeIndex
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   return 8;
 }
 
@@ -202,7 +202,7 @@ static uint32_t handleListContinuation(ArrayRef<uint8_t> Data, uint32_t Offset,
   // 0: Kind
   // 2: Padding
   // 4: TypeIndex
-  Refs.push_back({TiRefKind::TypeRef, Offset + 4, 1});
+  Refs.push_back({TiRefKind::TypeRef, static_cast<uint32_t>(Offset + 4), 1});
   return 8;
 }
 
