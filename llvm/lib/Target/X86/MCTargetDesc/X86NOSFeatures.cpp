@@ -11,9 +11,7 @@
 #include "X86BaseInfo.h"
 #include "common/x86_64/cpu_baseline.h"
 #include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/Twine.h"
 #include "llvm/MC/MCInst.h"
-#include "llvm/Support/ErrorHandling.h"
 #include <iterator>
 
 using namespace llvm;
@@ -53,21 +51,10 @@ static void addName(SmallVectorImpl<StringRef> &Names, StringRef Name) {
     Names.push_back(Name);
 }
 
-bool X86::hasNOSFeatureNames(unsigned Opcode) {
-  assert(Opcode < std::size(NOSInstrFeatureSet) && "命令の番号が表の外にある");
-  return NOSInstrFeatureSet[Opcode] != NOSUnnamedFeatureSet;
-}
-
 void X86::addNOSFeatures(const MCInst &Inst,
                          SmallVectorImpl<StringRef> &Names) {
-  unsigned Opcode = Inst.getOpcode();
-  if (!hasNOSFeatureNames(Opcode))
-    reportFatalInternalError(
-        "命令の番号 " + Twine(Opcode) +
-        " が要る機能の名前を、作り手の文書から決められない");
-
   const NOSBaseline &B = baseline();
-  unsigned Set = NOSInstrFeatureSet[Opcode];
+  unsigned Set = NOSInstrFeatureSet[Inst.getOpcode()];
   for (unsigned I = NOSFeatureSetBegin[Set], E = NOSFeatureSetBegin[Set + 1];
        I != E; ++I) {
     unsigned Name = NOSFeatureSetNames[I];

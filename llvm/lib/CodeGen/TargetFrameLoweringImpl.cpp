@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -182,6 +183,13 @@ TargetFrameLowering::DwarfFrameBase
 TargetFrameLowering::getDwarfFrameBase(const MachineFunction &MF) const {
   const TargetRegisterInfo *RI = MF.getSubtarget().getRegisterInfo();
   return DwarfFrameBase{DwarfFrameBase::Register, {RI->getFrameRegister(MF).id()}};
+}
+
+Expected<TargetFrameLowering::NOSUnwindFrame>
+TargetFrameLowering::getNOSUnwindFrame(const MachineFunction &MF) const {
+  return createStringError(Twine("アーキテクチャー ") +
+                           MF.getTarget().getTargetTriple().getArchName() +
+                           " は、Nocturne の巻き戻しの記録を作らない");
 }
 
 void TargetFrameLowering::spillCalleeSavedRegister(

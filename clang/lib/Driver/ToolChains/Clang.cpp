@@ -17,6 +17,7 @@
 #include "Arch/Sparc.h"
 #include "Arch/SystemZ.h"
 #include "Hexagon.h"
+#include "Nocturne.h"
 #include "PS4CPU.h"
 #include "ToolChains/Cuda.h"
 #include "clang/Basic/CLWarnings.h"
@@ -231,16 +232,24 @@ static bool ShouldEnableAutolink(const ArgList &Args, const ToolChain &TC,
 }
 
 /// Add a CC1 option to specify the debug compilation directory.
-static const char *addDebugCompDirArg(const ArgList &Args,
+/// Nocturne のコンパイラーは作業フォルダーを持たない
+/// （docs/nocturne-clang-cli.md の 1 章）ので、入力のフォルダーを使う。
+static const char *addDebugCompDirArg(const Driver &D, const ArgList &Args,
                                       ArgStringList &CmdArgs,
-                                      const llvm::vfs::FileSystem &VFS) {
+                                      StringRef BaseInput) {
   std::string DebugCompDir;
   if (Arg *A = Args.getLastArg(options::OPT_ffile_compilation_dir_EQ,
                                options::OPT_fdebug_compilation_dir_EQ))
     DebugCompDir = A->getValue();
 
-  if (DebugCompDir.empty()) {
-    if (llvm::ErrorOr<std::string> CWD = VFS.getCurrentWorkingDirectory())
+  if (DebugCompDir.empty() && D.isNocturneMode()) {
+    DebugCompDir = llvm::sys::path::parent_path(
+        BaseInput, toolchains::Nocturne::getPathStyle(BaseInput));
+    if (DebugCompDir.empty())
+      return nullptr;
+  } else if (DebugCompDir.empty()) {
+    if (llvm::ErrorOr<std::string> CWD =
+            D.getVFS().getCurrentWorkingDirectory())
       DebugCompDir = std::move(*CWD);
     else
       return nullptr;
@@ -1137,17 +1146,22 @@ void Clang::AddPreprocessingOptions(Compilation &C, const JobAction &JA,
   // Parse additional include paths from environment variables.
   // FIXME: We should probably sink the logic for handling these from the
   // frontend into the driver. It will allow deleting 4 otherwise unused flags.
-  // CPATH - included following the user specified includes (but prior to
-  // builtin and standard includes).
-  addDirectoryList(Args, CmdArgs, "-I", "CPATH");
-  // C_INCLUDE_PATH - system includes enabled when compiling C.
-  addDirectoryList(Args, CmdArgs, "-c-isystem", "C_INCLUDE_PATH");
-  // CPLUS_INCLUDE_PATH - system includes enabled when compiling C++.
-  addDirectoryList(Args, CmdArgs, "-cxx-isystem", "CPLUS_INCLUDE_PATH");
-  // OBJC_INCLUDE_PATH - system includes enabled when compiling ObjC.
-  addDirectoryList(Args, CmdArgs, "-objc-isystem", "OBJC_INCLUDE_PATH");
-  // OBJCPLUS_INCLUDE_PATH - system includes enabled when compiling ObjC++.
-  addDirectoryList(Args, CmdArgs, "-objcxx-isystem", "OBJCPLUS_INCLUDE_PATH");
+  // Nocturne のコンパイラーは環境変数を読まない（docs/nocturne-clang-cli.md の
+  // 1 章）。
+  if (!D.isNocturneMode()) {
+    // CPATH - included following the user specified includes (but prior to
+    // builtin and standard includes).
+    addDirectoryList(Args, CmdArgs, "-I", "CPATH");
+    // C_INCLUDE_PATH - system includes enabled when compiling C.
+    addDirectoryList(Args, CmdArgs, "-c-isystem", "C_INCLUDE_PATH");
+    // CPLUS_INCLUDE_PATH - system includes enabled when compiling C++.
+    addDirectoryList(Args, CmdArgs, "-cxx-isystem", "CPLUS_INCLUDE_PATH");
+    // OBJC_INCLUDE_PATH - system includes enabled when compiling ObjC.
+    addDirectoryList(Args, CmdArgs, "-objc-isystem", "OBJC_INCLUDE_PATH");
+    // OBJCPLUS_INCLUDE_PATH - system includes enabled when compiling ObjC++.
+    addDirectoryList(Args, CmdArgs, "-objcxx-isystem",
+                     "OBJCPLUS_INCLUDE_PATH");
+  }
 
   // While adding the include arguments, we also attempt to retrieve the
   // arguments of related offloading toolchains or arguments that are specific
@@ -1199,7 +1213,8 @@ void Clang::AddPreprocessingOptions(Compilation &C, const JobAction &JA,
   Args.AddLastArg(CmdArgs, options::OPT_ffile_reproducible,
                   options::OPT_fno_file_reproducible);
 
-  if (const char *Epoch = std::getenv("SOURCE_DATE_EPOCH")) {
+  if (const char *Epoch =
+          D.isNocturneMode() ? nullptr : std::getenv("SOURCE_DATE_EPOCH")) {
     CmdArgs.push_back("-source-date-epoch");
     CmdArgs.push_back(Args.MakeArgString(Epoch));
   }
@@ -2911,7 +2926,10 @@ static void CollectArgsForIntegratedAssembler(Compilation &C,
       C.getDriver().embedBitcodeMarkerOnly())
     Args.AddLastArg(CmdArgs, options::OPT_fembed_bitcode_EQ);
 
-  if (const char *AsSecureLogFile = getenv("AS_SECURE_LOG_FILE")) {
+  // Nocturne のコンパイラーは環境変数を読まない（docs/nocturne-clang-cli.md の
+  // 1 章）。
+  if (const char *AsSecureLogFile =
+          D.isNocturneMode() ? nullptr : getenv("AS_SECURE_LOG_FILE")) {
     CmdArgs.push_back("-as-secure-log-file");
     CmdArgs.push_back(Args.MakeArgString(AsSecureLogFile));
   }
@@ -3210,7 +3228,8 @@ static void RenderFloatingPointOptions(const ToolChain &TC, const Driver &D,
       StringRef Val = A->getValue();
       if (Val == "fast" || Val == "on" || Val == "off" ||
           Val == "fast-honor-pragmas") {
-        if (Val != FPContract && LastFpContractOverrideOption != "") {
+        if (Val != FPContract && LastFpContractOverrideOption != "" &&
+            !D.isNocturneMode()) {
           D.Diag(clang::diag::warn_drv_overriding_option)
               << LastFpContractOverrideOption
               << Args.MakeArgString("-ffp-contract=" + Val);
@@ -4644,7 +4663,8 @@ static bool getDebugSimpleTemplateNames(const ToolChain &TC, const Driver &D,
 static void
 renderDebugOptions(const ToolChain &TC, const Driver &D, const llvm::Triple &T,
                    const ArgList &Args, types::ID InputType,
-                   ArgStringList &CmdArgs, const InputInfo &Output,
+                   StringRef BaseInput, ArgStringList &CmdArgs,
+                   const InputInfo &Output,
                    llvm::codegenoptions::DebugInfoKind &DebugInfoKind,
                    DwarfFissionKind &DwarfFission) {
   bool IRInput = isLLVMIR(InputType);
@@ -5035,7 +5055,7 @@ renderDebugOptions(const ToolChain &TC, const Driver &D, const llvm::Triple &T,
 
   // Add in -fdebug-compilation-dir if necessary.
   const char *DebugCompilationDir =
-      addDebugCompDirArg(Args, CmdArgs, D.getVFS());
+      addDebugCompDirArg(D, Args, CmdArgs, BaseInput);
 
   addDebugPrefixMapArg(D, TC, Args, CmdArgs);
 
@@ -6387,6 +6407,7 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
 
   TC.addClangTargetOptions(Args, CmdArgs, JA.getOffloadingArch(),
                            JA.getOffloadingDeviceKind());
+  TC.addClangReportArgs(C, CmdArgs);
 
   addMCModel(D, Args, Triple, RelocationModel, CmdArgs);
 
@@ -6423,8 +6444,8 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
   llvm::codegenoptions::DebugInfoKind DebugInfoKind =
       llvm::codegenoptions::NoDebugInfo;
   DwarfFissionKind DwarfFission = DwarfFissionKind::None;
-  renderDebugOptions(TC, D, RawTriple, Args, InputType, CmdArgs, Output,
-                     DebugInfoKind, DwarfFission);
+  renderDebugOptions(TC, D, RawTriple, Args, InputType, Input.getBaseInput(),
+                     CmdArgs, Output, DebugInfoKind, DwarfFission);
 
   // Add the split debug info name to the command lines here so we
   // can propagate it to the backend.
@@ -6744,12 +6765,6 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
             D.Diag(diag::err_drv_sycl_requires_cxx17) << Std->getAsString(Args);
         }
       }
-      if (RawTriple.isOSNocturne() &&
-          StringRef(Std->getValue()).starts_with("gnu")) {
-        // Nocturne uses ISO C / ISO C++ only — no GNU language dialects.
-        D.Diag(diag::err_drv_unsupported_opt_for_target)
-            << Std->getAsString(Args) << RawTriple.getTriple();
-      }
       Std->render(Args, CmdArgs);
     }
 
@@ -6942,9 +6957,10 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
     if (V.getAsInteger(0, MessageLength))
       D.Diag(diag::err_drv_invalid_argument_to_option)
           << V << A->getOption().getName();
-  } else {
+  } else if (!D.isNocturneMode()) {
     // If -fmessage-length=N was not specified, determine whether this is a
     // terminal and, if so, implicitly define -fmessage-length appropriately.
+    // Nocturne のコンパイラーの診断は、端末の桁で折り返さない。
     MessageLength = llvm::sys::Process::StandardErrColumns();
   }
   if (MessageLength != 0)
@@ -7801,8 +7817,11 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
   Args.AddLastArg(CmdArgs, options::OPT_finline_max_stacksize_EQ);
 
   // FIXME: Find a better way to determine whether we are in C++20.
+  // Nocturne の C++ は一つの最新の版だけを持つ（docs/nocturne-clang-cli.md の
+  // 2.2）。
   bool HaveCxx20 =
-      Std &&
+      D.isNocturneMode() ||
+      (Std &&
       (Std->containsValue("c++2a") || Std->containsValue("gnu++2a") ||
        Std->containsValue("c++20") || Std->containsValue("gnu++20") ||
        Std->containsValue("c++2b") || Std->containsValue("gnu++2b") ||
@@ -7811,7 +7830,7 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
        Std->containsValue("gnu++2c") || Std->containsValue("c++26") ||
        Std->containsValue("gnu++26") || Std->containsValue("c++26preview") ||
        Std->containsValue("c++2d") || Std->containsValue("gnu++2d") ||
-       Std->containsValue("c++latest") || Std->containsValue("gnu++latest"));
+       Std->containsValue("c++latest") || Std->containsValue("gnu++latest")));
   bool HaveModules =
       RenderModulesOptions(C, D, Args, Input, Output, HaveCxx20, CmdArgs);
 
@@ -9314,7 +9333,7 @@ void ClangAs::ConstructJob(Compilation &C, const JobAction &JA,
 
   // Add the -fdebug-compilation-dir flag if needed.
   const char *DebugCompilationDir =
-      addDebugCompDirArg(Args, CmdArgs, C.getDriver().getVFS());
+      addDebugCompDirArg(C.getDriver(), Args, CmdArgs, Input.getBaseInput());
 
   if (SourceAction->getType() == types::TY_Asm ||
       SourceAction->getType() == types::TY_PP_Asm) {

@@ -6,19 +6,38 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// Nocturne のコンパイラーの起動（docs/nocturne-clang-cli.md）。引数は全部
+// --名前=値 の形で、ビルドの宣言の項目（docs/build.md の 4 節）と 1 対 1 に
+// 対応する。ここで引数を読んで確かめ、clang のドライバーと cc1 の形に直し、
+// リンクでは nos-link（docs/nos.md の 6 章）を起動する。
+//
+//===----------------------------------------------------------------------===//
 
 #include "Nocturne.h"
+#include "clang/Basic/DiagnosticIDs.h"
+#include "clang/Basic/NocturneDependencies.h"
+#include "clang/Basic/NocturneDiagnostics.h"
+#include "clang/Basic/TargetInfo.h"
+#include "clang/Basic/TargetOptions.h"
 #include "clang/Driver/Action.h"
-#include "clang/Driver/CommonArgs.h"
 #include "clang/Driver/Compilation.h"
 #include "clang/Driver/Driver.h"
+#include "clang/Driver/InputInfo.h"
+#include "clang/Driver/Job.h"
 #include "clang/Driver/Types.h"
 #include "clang/Options/Options.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringSwitch.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/Twine.h"
+#include "llvm/MC/TargetRegistry.h"
+#include "llvm/Object/NOS.h"
 #include "llvm/Option/ArgList.h"
+#include "llvm/Support/FileSystem.h"
 #include "llvm/Support/Path.h"
+#include "llvm/Support/raw_ostream.h"
+#include <memory>
 #include <optional>
 
 using namespace clang::driver;
@@ -28,119 +47,409 @@ using namespace llvm::opt;
 
 namespace {
 
-static std::optional<bool> parseYesNo(const Driver &D, const ArgList &Args,
-                                      const Arg *A) {
-  StringRef V = A->getValue();
-  if (V == "yes")
-    return true;
-  if (V == "no")
-    return false;
-  D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-  return std::nullopt;
+using EmitKind = Nocturne::EmitKind;
+using Environment = Nocturne::Environment;
+using TLSModel = Nocturne::TLSModel;
+using FramePointerMode = Nocturne::FramePointerMode;
+
+// 実行環境（2.2 の「4 つの実行環境の定義」）。
+enum EnvironmentTrait : unsigned {
+  /// OS の上の C と C++（SDK、C++ の例外と RTTI の既定、中核のライブラリーから
+  /// インポートする libcall）を持つ。持たない環境は -ffreestanding。
+  Hosted = 1 << 0,
+  /// TLS、例外、RTTI、巻き戻しの記録を持たない。
+  Restricted = 1 << 1,
+  /// アーキテクチャーの最初の水準で動き、下限の上の機能を足せない。
+  FirstLevel = 1 << 2,
+  /// 関数の戻りの後の投機を止める命令（-mharden-sls=return）を出す。
+  HardenSLS = 1 << 3,
+};
+
+/// --simd-instructions=（関数の本体の SIMD の命令）の既定と、yes を受けるか。
+enum class SIMDRule { On, Off, Forbidden };
+
+struct EnvironmentEntry {
+  llvm::StringLiteral Name;
+  Environment Kind;
+  unsigned Traits;
+  SIMDRule SIMD;
+  /// スタックの保護のカナリアの、GSBASE からの位置（docs/nocturne-native-abi.md
+  /// の §0）。UEFI のファームウェアの下の GSBASE には Nocturne の欄が無い。
+  llvm::StringLiteral CanaryOffset;
+
+  bool has(EnvironmentTrait T) const { return Traits & T; }
+};
+
+constexpr EnvironmentEntry Environments[] = {
+    {"user", Environment::User, Hosted, SIMDRule::On, "-8"},
+    {"freestanding", Environment::Freestanding, 0, SIMDRule::On, "-8"},
+    {"kernel", Environment::Kernel, Restricted | HardenSLS, SIMDRule::Off, "8"},
+    {"uefi", Environment::UEFI, Restricted | FirstLevel, SIMDRule::Forbidden,
+     ""},
+};
+
+constexpr unsigned environmentBit(Environment E) {
+  return 1u << static_cast<unsigned>(E);
+}
+constexpr unsigned AnyEnvironment = ~0u;
+constexpr unsigned UserOrFreestanding =
+    environmentBit(Environment::User) |
+    environmentBit(Environment::Freestanding);
+
+/// --entry= の扱い：書けない、書かなければ n_process_entry、要る。
+enum class EntryRule { Forbidden, ProcessDefault, Required };
+
+// プログラムの入口は n_process_entry で、中核のライブラリーが起動の準備の後に
+// 呼ぶ（docs/nocturne-native-abi.md の §5、2.1）。
+constexpr llvm::StringLiteral ProcessEntry = "n_process_entry";
+
+/// --tls-model= の既定と、direct を受けるか。
+enum class TLSRule { DirectDefault, IndexedDefault, IndexedOnly };
+
+// 出力の種類（2.1）。
+struct EmitEntry {
+  llvm::StringLiteral Name;
+  EmitKind Kind;
+  /// nos-link の --kind=。リンクしない出力は空。
+  llvm::StringLiteral LinkKind;
+  /// ドライバーの段の旗（-c、-S、-E、-fsyntax-only、--precompile）。リンクの
+  /// 出力は 0。
+  unsigned Stage;
+  /// LLVM の IR で出すか（-emit-llvm）。
+  bool LLVMOutput;
+  /// 受ける実行環境（environmentBit の和）。user を受ければ既定は user、
+  /// ほかは受ける一つ。
+  unsigned AllowedEnvironments;
+  EntryRule Entry;
+  TLSRule TLS;
+};
+
+constexpr EmitEntry Emits[] = {
+    {"object", EmitKind::Object, "", options::OPT_c, false, AnyEnvironment,
+     EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"merged-object", EmitKind::MergedObject, "object", 0, false,
+     AnyEnvironment, EntryRule::Forbidden, TLSRule::IndexedDefault},
+    {"assembly", EmitKind::Assembly, "", options::OPT_S, false, AnyEnvironment,
+     EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"preprocess", EmitKind::Preprocess, "", options::OPT_E, false,
+     AnyEnvironment, EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"syntax-only", EmitKind::SyntaxOnly, "", options::OPT_fsyntax_only, false,
+     AnyEnvironment, EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"ir", EmitKind::IR, "", options::OPT_S, true, AnyEnvironment,
+     EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"bitcode", EmitKind::Bitcode, "", options::OPT_c, true, AnyEnvironment,
+     EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"module-interface", EmitKind::ModuleInterface, "",
+     options::OPT__precompile, false, AnyEnvironment, EntryRule::Forbidden,
+     TLSRule::DirectDefault},
+    {"pch", EmitKind::PCH, "", options::OPT__precompile, false, AnyEnvironment,
+     EntryRule::Forbidden, TLSRule::DirectDefault},
+    {"program", EmitKind::Program, "program", 0, false, UserOrFreestanding,
+     EntryRule::ProcessDefault, TLSRule::DirectDefault},
+    {"library", EmitKind::Library, "library", 0, false, UserOrFreestanding,
+     EntryRule::Forbidden, TLSRule::IndexedOnly},
+    {"driver", EmitKind::Driver, "driver", 0, false,
+     environmentBit(Environment::Kernel), EntryRule::Required,
+     TLSRule::DirectDefault},
+    {"kernel", EmitKind::Kernel, "kernel", 0, false,
+     environmentBit(Environment::Kernel), EntryRule::Required,
+     TLSRule::DirectDefault},
+    {"uefi", EmitKind::UEFI, "uefi", 0, false,
+     environmentBit(Environment::UEFI), EntryRule::Required,
+     TLSRule::DirectDefault},
+};
+
+template <typename T> struct Choice {
+  llvm::StringLiteral Name;
+  T Value;
+};
+
+/// 値の名前だけを確かめる引数の表の項。
+struct Named {
+  llvm::StringLiteral Name;
+};
+
+constexpr Choice<bool> YesNo[] = {{"yes", true}, {"no", false}};
+
+constexpr Choice<TLSModel> TLSModels[] = {{"direct", TLSModel::Direct},
+                                          {"indexed", TLSModel::Indexed}};
+
+constexpr Choice<unsigned> StackProtectors[] = {
+    {"none", 0},
+    {"basic", options::OPT_fstack_protector},
+    {"strong", options::OPT_fstack_protector_strong},
+    {"all", options::OPT_fstack_protector_all}};
+
+constexpr Choice<FramePointerMode> FramePointers[] = {
+    {"none", FramePointerMode::None},
+    {"non-leaf", FramePointerMode::NonLeaf},
+    {"all", FramePointerMode::All}};
+
+// 最適化の水準と、clang の -O の値。最適化なしとデバッグ向けは、フレーム
+// ポインターの既定を non-leaf にする（2.4）。
+struct OptimizeEntry {
+  llvm::StringLiteral Name;
+  llvm::StringLiteral Level;
+  bool KeepsFrames;
+};
+constexpr OptimizeEntry Optimizations[] = {{"none", "0", true},
+                                           {"debug", "g", true},
+                                           {"fast", "3", false},
+                                           {"size", "s", false},
+                                           {"minsize", "z", false}};
+
+// .NDBG の表の粒度。full（局所の変数の表）は、表を決めるまで使えない（2.4）。
+struct DebugEntry {
+  llvm::StringLiteral Name;
+  bool Tables;
+  llvm::StringLiteral NotReady;
+};
+constexpr DebugEntry DebugLevels[] = {
+    {"none", false, ""},
+    {"lines", true, ""},
+    {"full", true,
+     "局所の変数の表は、まだ決まっていない（docs/nos.md の 10 章）"}};
+
+// リンクの時の最適化。nos-link が LTO を持つまで none だけ（2.4）。
+struct LTOEntry {
+  llvm::StringLiteral Name;
+  llvm::StringLiteral NotReady;
+};
+constexpr LTOEntry LTOModes[] = {
+    {"none", ""},
+    {"thin", "nos-link はリンクの時の最適化をまだ持たない"},
+    {"full", "nos-link はリンクの時の最適化をまだ持たない"}};
+
+// 値の名前を確かめて、clang の引数へ移す引数の値。
+constexpr Named FPModels[] = {{"precise"}, {"strict"}, {"fast"}};
+constexpr Named FPContracts[] = {{"on"}, {"off"}, {"fast"}};
+constexpr Named AutoInits[] = {{"none"}, {"zero"}, {"pattern"}};
+constexpr Named SignedOverflows[] = {{"undefined"}, {"trap"}};
+constexpr Named Queries[] = {
+    {"cpus"}, {"features"}, {"diagnostics"}, {"resource-dir"}, {"sdk"}};
+// 実行の時の検査は、止める命令で知らせる物だけ。ランタイムを要る種別は、
+// ランタイムを移すまで値に無い（2.4）。
+constexpr Choice<bool> Sanitizers[] = {{"none", false}, {"undefined", true}};
+constexpr Choice<bool> SaveTemps[] = {{"none", false}, {"out", true}};
+
+constexpr Choice<DiagnosticOptions::TextDiagnosticFormat> DiagnosticFormats[] =
+    {{"text", DiagnosticOptions::Clang},
+     {"json", DiagnosticOptions::JSON},
+     {"sarif", DiagnosticOptions::SARIF}};
+
+// 警告の基の組と、その -W の名前。none は全部の警告を消す。
+struct WarningSet {
+  llvm::StringLiteral Name;
+  llvm::ArrayRef<llvm::StringLiteral> Groups;
+  bool Silence;
+};
+constexpr llvm::StringLiteral AllWarnings[] = {"all"};
+constexpr llvm::StringLiteral ExtraWarnings[] = {"all", "extra"};
+constexpr WarningSet WarningSets[] = {{"default", {}, false},
+                                      {"all", AllWarnings, false},
+                                      {"extra", ExtraWarnings, false},
+                                      {"none", {}, true}};
+
+// 警告ごとの制御と、警告の名前の前に付ける -W の接頭辞。
+struct WarningAction {
+  llvm::StringLiteral Name;
+  llvm::ArrayRef<llvm::StringLiteral> Forms;
+};
+constexpr llvm::StringLiteral WarningOff[] = {"no-"};
+constexpr llvm::StringLiteral WarningWarn[] = {"", "no-error="};
+constexpr llvm::StringLiteral WarningError[] = {"error="};
+constexpr WarningAction WarningActions[] = {
+    {"off", WarningOff}, {"warn", WarningWarn}, {"error", WarningError}};
+
+constexpr Choice<llvm::StringLiteral> DepsModuleScopes[] = {
+    {"none", "none"}, {"direct", "direct"}, {"all", "all"}};
+
+// 入力の言語（2.2）と、言語を決める拡張子。
+struct LanguageEntry {
+  llvm::StringLiteral Name;
+  llvm::StringLiteral Extension;
+  types::ID Type;
+};
+constexpr LanguageEntry Languages[] = {
+    {"c", "c", types::TY_C},
+    {"c++", "cpp", types::TY_CXX},
+    {"assembly", "s", types::TY_PP_Asm},
+    {"c-header", "", types::TY_CHeader},
+    {"c++-header", "", types::TY_CXXHeader},
+    {"c++-module", "cppm", types::TY_CXXModule},
+    {"ir", "ll", types::TY_LLVM_IR},
+    {"bitcode", "bc", types::TY_LLVM_BC},
+    {"pcm", "npcm", types::TY_ModuleFile},
+};
+
+// リンクの入力の拡張子（docs/nos.md の 2 章）。
+constexpr llvm::StringLiteral LinkInputExtensions[] = {"NOBJ", "NLIB", "NKRN"};
+
+// Nocturne の形式の拡張子（docs/nos.md の 2 章）。
+struct SuffixEntry {
+  types::ID Type;
+  const char *Suffix;
+};
+constexpr SuffixEntry Suffixes[] = {{types::TY_Object, "NOBJ"},
+                                    {types::TY_ModuleFile, "npcm"},
+                                    {types::TY_PCH, "npch"}};
+
+// 何度も書ける引数（2 章と 3 章の「複数」が可の物）。ほかの --名前=値 の引数は
+// 一度だけ書ける。
+constexpr unsigned RepeatableOptions[] = {
+    options::OPT_nocturne_attach_EQ,     options::OPT_nocturne_include_EQ,
+    options::OPT_embed_dir_EQ,           options::OPT_nocturne_define_EQ,
+    options::OPT_nocturne_undefine_EQ,   options::OPT_nocturne_module_file_EQ,
+    options::OPT_nocturne_module_dir_EQ, options::OPT_nocturne_feature_EQ,
+    options::OPT_nocturne_path_EQ,       options::OPT_nocturne_sanitizer_EQ,
+    options::OPT_nocturne_remap_path_EQ, options::OPT_nocturne_warning_EQ,
+    options::OPT_nocturne_deps_extra_EQ,
+};
+
+// 値が完全パスの引数（1 章）。--attach= と --module-file= は値の中のパス。
+constexpr unsigned PathOptions[] = {
+    options::OPT_nocturne_out_EQ,
+    options::OPT_nocturne_module_output_EQ,
+    options::OPT_nocturne_include_EQ,
+    options::OPT_embed_dir_EQ,
+    options::OPT_nocturne_use_pch_EQ,
+    options::OPT_nocturne_module_dir_EQ,
+    options::OPT_nocturne_pgo_use_EQ,
+    options::OPT_nocturne_pgo_sample_EQ,
+    options::OPT_nocturne_debug_out_EQ,
+    options::OPT_nocturne_time_trace_EQ,
+    options::OPT_nocturne_diagnostics_out_EQ,
+    options::OPT_nocturne_deps_out_EQ,
+    options::OPT_nocturne_deps_extra_EQ,
+};
+
+// 値をそのまま clang のドライバーの引数に移す引数と、書かない時の既定
+// （空は既定を渡さない）。
+struct Rename {
+  unsigned From;
+  unsigned To;
+  llvm::StringLiteral Default;
+};
+constexpr Rename Renames[] = {
+    {options::OPT_nocturne_include_EQ, options::OPT_I, ""},
+    {options::OPT_nocturne_define_EQ, options::OPT_D, ""},
+    {options::OPT_nocturne_undefine_EQ, options::OPT_U, ""},
+    {options::OPT_nocturne_use_pch_EQ, options::OPT_include_pch, ""},
+    {options::OPT_nocturne_module_file_EQ, options::OPT_fmodule_file, ""},
+    {options::OPT_nocturne_module_dir_EQ, options::OPT_fprebuilt_module_path,
+     ""},
+    {options::OPT_nocturne_module_name_EQ, options::OPT_fmodule_name_EQ, ""},
+    {options::OPT_nocturne_remap_path_EQ, options::OPT_ffile_prefix_map_EQ, ""},
+    {options::OPT_nocturne_pgo_use_EQ, options::OPT_fprofile_use_EQ, ""},
+    {options::OPT_nocturne_pgo_sample_EQ, options::OPT_fprofile_sample_use_EQ,
+     ""},
+    {options::OPT_nocturne_time_trace_EQ, options::OPT_ftime_trace_EQ, ""},
+    {options::OPT_nocturne_fp_model_EQ, options::OPT_ffp_model_EQ, "precise"},
+    {options::OPT_nocturne_fp_contract_EQ, options::OPT_ffp_contract, "on"},
+    {options::OPT_nocturne_template_depth_EQ, options::OPT_ftemplate_depth_EQ,
+     "1024"},
+    {options::OPT_nocturne_constexpr_depth_EQ, options::OPT_fconstexpr_depth_EQ,
+     "512"},
+    {options::OPT_nocturne_constexpr_steps_EQ, options::OPT_fconstexpr_steps_EQ,
+     "1048576"},
+    {options::OPT_nocturne_bracket_depth_EQ, options::OPT_fbracket_depth_EQ,
+     "2048"},
+    {options::OPT_nocturne_error_limit_EQ, options::OPT_ferror_limit_EQ, "20"},
+};
+
+// 値が非負の整数の引数（2.5）。
+constexpr unsigned CountOptions[] = {
+    options::OPT_nocturne_template_depth_EQ,
+    options::OPT_nocturne_constexpr_depth_EQ,
+    options::OPT_nocturne_constexpr_steps_EQ,
+    options::OPT_nocturne_bracket_depth_EQ,
+    options::OPT_nocturne_error_limit_EQ,
+};
+
+/// 表 Table の項から、引数 A の値の名前の物を引く。無ければ使える値を挙げて
+/// 誤りにする。
+template <typename Entry>
+const Entry *choose(const Driver &D, const Arg *A,
+                    llvm::ArrayRef<Entry> Table) {
+  StringRef Value = A->getValue();
+  for (const Entry &E : Table)
+    if (E.Name == Value)
+      return &E;
+  SmallVector<StringRef, 16> Names;
+  for (const Entry &E : Table)
+    Names.push_back(E.Name);
+  D.Diag(diag::err_drv_nocturne_invalid_value)
+      << A->getSpelling() << Value << llvm::join(Names, "、");
+  return nullptr;
 }
 
-static void checkNoDuplicate(const Driver &D, const ArgList &Args,
-                             OptSpecifier Id) {
-  unsigned Count = 0;
-  const Arg *First = nullptr;
-  for (const Arg *A : Args.filtered(Id)) {
-    if (++Count == 1)
-      First = A;
-  }
-  if (Count > 1 && First)
-    D.Diag(diag::err_drv_nocturne_duplicate_option) << First->getSpelling();
+/// 一度だけ書ける引数 Id の値を、表 Table から引く。書かなければ Default。
+template <typename Entry>
+const Entry *chooseLast(const Driver &D, const ArgList &Args, unsigned Id,
+                        llvm::ArrayRef<Entry> Table, const Entry *Default) {
+  const Arg *A = Args.getLastArg(Id);
+  if (!A)
+    return Default;
+  const Entry *E = choose(D, A, Table);
+  return E ? E : Default;
 }
 
-static StringRef envName(Nocturne::Environment E) {
-  switch (E) {
-  case Nocturne::Environment::User:
-    return "user";
-  case Nocturne::Environment::Freestanding:
-    return "freestanding";
-  case Nocturne::Environment::Kernel:
-    return "kernel";
-  case Nocturne::Environment::UEFI:
-    return "uefi";
-  }
-  llvm_unreachable("unhandled Nocturne::Environment");
+template <typename T>
+T chooseValue(const Driver &D, const ArgList &Args, unsigned Id,
+              llvm::ArrayRef<Choice<T>> Table, T Default) {
+  const Arg *A = Args.getLastArg(Id);
+  if (!A)
+    return Default;
+  const Choice<T> *C = choose(D, A, Table);
+  return C ? C->Value : Default;
 }
 
-static StringRef emitName(Nocturne::EmitKind K) {
-  switch (K) {
-  case Nocturne::EmitKind::Object:
-    return "object";
-  case Nocturne::EmitKind::MergedObject:
-    return "merged-object";
-  case Nocturne::EmitKind::Assembly:
-    return "assembly";
-  case Nocturne::EmitKind::Preprocess:
-    return "preprocess";
-  case Nocturne::EmitKind::SyntaxOnly:
-    return "syntax-only";
-  case Nocturne::EmitKind::IR:
-    return "ir";
-  case Nocturne::EmitKind::Bitcode:
-    return "bitcode";
-  case Nocturne::EmitKind::ModuleInterface:
-    return "module-interface";
-  case Nocturne::EmitKind::PCH:
-    return "pch";
-  case Nocturne::EmitKind::Program:
-    return "program";
-  case Nocturne::EmitKind::Library:
-    return "library";
-  case Nocturne::EmitKind::Driver:
-    return "driver";
-  case Nocturne::EmitKind::Kernel:
-    return "kernel";
-  case Nocturne::EmitKind::UEFI:
-    return "uefi";
-  }
-  llvm_unreachable("unhandled Nocturne::EmitKind");
+bool yes(const Driver &D, const ArgList &Args, unsigned Id, bool Default) {
+  return chooseValue(D, Args, Id, llvm::ArrayRef(YesNo), Default);
 }
 
-static bool actionHasCXXInput(const Action *A) {
+/// 引数 A を、Context（たとえば --emit=kernel）と共に使えないとする。
+void notAllowed(const Driver &D, const ArgList &Args, const Arg *A,
+                const Twine &Context) {
+  D.Diag(diag::err_drv_nocturne_not_allowed_with)
+      << A->getAsString(Args) << Context.str();
+}
+
+const EmitEntry &emitEntry(EmitKind Kind) {
+  return *llvm::find_if(Emits,
+                        [&](const EmitEntry &E) { return E.Kind == Kind; });
+}
+
+const EnvironmentEntry &environmentEntry(Environment Kind) {
+  return *llvm::find_if(
+      Environments, [&](const EnvironmentEntry &E) { return E.Kind == Kind; });
+}
+
+bool isFullPath(StringRef P) {
+  return llvm::sys::path::is_absolute(P, Nocturne::getPathStyle(P));
+}
+
+/// 「<名>=<パス>」と「[<名>=]<パス>」の値のパスの所。
+StringRef pathOfNamedValue(StringRef Value, bool NameRequired) {
+  auto [Name, Path] = Value.split('=');
+  if (Path.empty() && !NameRequired)
+    return Name;
+  return Path;
+}
+
+bool actionHasCXXInput(const Action *A) {
   if (!A)
     return false;
   if (types::isCXX(A->getType()))
     return true;
-  for (const Action *In : A->getInputs())
-    if (actionHasCXXInput(In))
-      return true;
-  return false;
+  return llvm::any_of(A->getInputs(), actionHasCXXInput);
 }
 
-// --frame-pointer= の既定を non-leaf にする最適化の水準（最適化なしと、
-// デバッグ向けの -Og）。docs/nocturne-clang-cli.md の 2.4。
-static bool optimizesForDebugging(const ArgList &Args) {
-  const Arg *A = Args.getLastArg(options::OPT_O_Group);
-  if (!A || A->getOption().matches(options::OPT_O0))
-    return true;
-  return A->getOption().matches(options::OPT_O) &&
-         StringRef(A->getValue()) == "g";
-}
-
-// スタック保護のカナリアの、GSBASE からの位置（docs/nocturne-native-abi.md の
-// §0）。UEFI のファームウェアの下の GSBASE には、Nocturne の欄が無い。
-static std::optional<StringRef> canaryOffset(Nocturne::Environment E) {
-  switch (E) {
-  case Nocturne::Environment::User:
-  case Nocturne::Environment::Freestanding:
-    return StringRef("-8");
-  case Nocturne::Environment::Kernel:
-    return StringRef("8");
-  case Nocturne::Environment::UEFI:
-    return std::nullopt;
-  }
-  llvm_unreachable("unhandled Nocturne::Environment");
-}
-
-static void appendSDKSubpath(SmallVectorImpl<char> &Path, StringRef Sub) {
+void appendPath(SmallVectorImpl<char> &Path, const Twine &A,
+                const Twine &B = "") {
   llvm::sys::path::Style Style =
-      StringRef(Path.data(), Path.size()).contains('\\')
-          ? llvm::sys::path::Style::windows
-          : llvm::sys::path::Style::native;
-  llvm::sys::path::append(Path, Style, Sub);
+      Nocturne::getPathStyle(StringRef(Path.data(), Path.size()));
+  llvm::sys::path::append(Path, Style, A, B);
 }
 
 } // namespace
@@ -152,59 +461,41 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
                                            const char *LinkingOutput) const {
   const auto &TC = static_cast<const toolchains::Nocturne &>(getToolChain());
   const Driver &D = TC.getDriver();
+  const EmitEntry &Emit = emitEntry(TC.getEmitKind());
   ArgStringList CmdArgs;
 
-  const Nocturne::EmitKind Emit = TC.getEmitKind();
-  const bool IsProgram = (Emit == Nocturne::EmitKind::Program);
-
-  // docs/nos.md §6: nos-link accepts strictly --out=, --kind=, --name=,
-  // --entry=, --attach=, and direct .NOBJ / .NLIB / .NKRN inputs.
+  // nos-link の引数は docs/nos.md の 6 章の --out=、--kind=、--name=、
+  // --entry=、--attach=、--debug-out= と、.NOBJ・.NLIB・.NKRN の入力。
   assert((Output.isFilename() || Output.isNothing()) && "Invalid output.");
   if (Output.isFilename())
     CmdArgs.push_back(
-        Args.MakeArgString(llvm::Twine("--out=") + Output.getFilename()));
-
-  CmdArgs.push_back(
-      Args.MakeArgString(llvm::Twine("--kind=") + TC.getLinkKindName()));
-
+        Args.MakeArgString(Twine("--out=") + Output.getFilename()));
+  CmdArgs.push_back(Args.MakeArgString(Twine("--kind=") + Emit.LinkKind));
   if (std::optional<std::string> Name = TC.getImageName(Args))
-    CmdArgs.push_back(Args.MakeArgString(llvm::Twine("--name=") + *Name));
-
-  // プログラムの入口は n_process_entry で、core.NLIB が起動の準備の後に呼ぶ
-  // （docs/nocturne-native-abi.md §5、docs/nocturne-clang-cli.md の --entry=）。
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_entry_EQ)) {
+    CmdArgs.push_back(Args.MakeArgString(Twine("--name=") + *Name));
+  StringRef Entry = Args.getLastArgValue(options::OPT_nocturne_entry_EQ,
+                                         Emit.Entry == EntryRule::ProcessDefault
+                                             ? StringRef(ProcessEntry)
+                                             : StringRef());
+  if (!Entry.empty())
+    CmdArgs.push_back(Args.MakeArgString(Twine("--entry=") + Entry));
+  for (const Arg *A : Args.filtered(options::OPT_nocturne_attach_EQ))
+    CmdArgs.push_back(Args.MakeArgString(Twine("--attach=") + A->getValue()));
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_debug_out_EQ))
     CmdArgs.push_back(
-        Args.MakeArgString(llvm::Twine("--entry=") + A->getValue()));
-  } else if (IsProgram) {
-    CmdArgs.push_back("--entry=n_process_entry");
-  }
+        Args.MakeArgString(Twine("--debug-out=") + A->getValue()));
 
-  for (const Arg *A : Args.filtered(options::OPT_nocturne_attach_EQ)) {
-    CmdArgs.push_back(
-        Args.MakeArgString(llvm::Twine("--attach=") + A->getValue()));
-  }
-
-  bool HasCXXInput = D.CCCIsCXX() || actionHasCXXInput(&JA);
-  for (const InputInfo &II : Inputs) {
-    if (II.isFilename()) {
+  for (const InputInfo &II : Inputs)
+    if (II.isFilename())
       CmdArgs.push_back(II.getFilename());
-      continue;
-    }
-    if (II.isNothing())
-      continue;
-    const Arg &A = II.getInputArg();
-    if (A.getOption().matches(options::OPT_Z_reserved_lib_stdcxx))
-      HasCXXInput = true;
-  }
 
-  // OS ビルド（--sdk=none）とプログラムビルド（--sdk=<パス> の user 環境）を
-  // 完全分離する（docs/nocturne-clang-cli.md §2.2）。
+  // プログラムのビルドは、SDK の隣の Libraries の中核のライブラリー
+  // （compiler-rt の builtins もエクスポートする）と、C++ では cxx.NLIB を
+  // リンクの入力に足す。静的にリンクする物は無い（2.2）。
   if (TC.shouldAutoLinkSDK()) {
-    if (HasCXXInput)
+    CmdArgs.push_back(Args.MakeArgString(TC.getSDKLibraryPath("core.NLIB")));
+    if (D.CCCIsCXX() || actionHasCXXInput(&JA))
       TC.AddCXXStdlibLibArgs(Args, CmdArgs);
-    CmdArgs.push_back(Args.MakeArgString(TC.getSystemLibraryPath("core.NLIB")));
-    CmdArgs.push_back(
-        TC.getCompilerRTArgString(Args, "builtins", ToolChain::FT_Object));
   }
 
   const char *Exec = Args.MakeArgString(TC.GetLinkerPath());
@@ -212,580 +503,619 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
                                          Exec, CmdArgs, Inputs, Output));
 }
 
+llvm::Triple Nocturne::computeTargetTriple(const Driver &D,
+                                           StringRef DefaultTriple,
+                                           const ArgList &Args) {
+  llvm::Triple Target(llvm::Triple::normalize(DefaultTriple));
+
+  // 組めるアーキテクチャーは、.NOS のアーキテクチャーのうち、このコンパイラー
+  // にコードを作る所（LLVM のターゲット）がある物。コードを作る所を読み込まない
+  // 道具（構文を読むだけの物）では、名前のある全部のアーキテクチャー。
+  const bool HasCodeGenerators = !llvm::TargetRegistry::targets().empty();
+  SmallVector<StringRef, 4> Buildable;
+  for (StringRef Name : llvm::object::getNOSArchitectureNames()) {
+    llvm::Triple T(Target);
+    T.setArch(llvm::object::getNOSArchitectureType(Name));
+    std::string Error;
+    if (!HasCodeGenerators || llvm::TargetRegistry::lookupTarget(T, Error))
+      Buildable.push_back(Name);
+  }
+
+  StringRef Chosen;
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_architecture_EQ)) {
+    if (!llvm::is_contained(Buildable, A->getValue())) {
+      D.Diag(diag::err_drv_nocturne_architecture_unknown)
+          << A->getValue() << llvm::join(Buildable, "、");
+      return Target;
+    }
+    Chosen = A->getValue();
+  } else if (Buildable.size() == 1) {
+    Chosen = Buildable.front();
+  } else {
+    D.Diag(diag::err_drv_nocturne_architecture_choice)
+        << llvm::join(Buildable, "、");
+    return Target;
+  }
+  Target.setArch(llvm::object::getNOSArchitectureType(Chosen));
+  return Target;
+}
+
 Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
                    const ArgList &Args)
     : ToolChain(D, Triple, Args) {
   getProgramPaths().push_back(getDriver().Dir);
 
-  // 1. UNIX / GNU / ELF / ABI 破壊ドライバー遺産を全面拒否する
-  //    （docs/nocturne-clang-cli.md §1, §4）。
-  for (const Arg *A : Args.filtered(
-           // ライブラリー・ヘッダー制御の UNIX 遺産
-           options::OPT_nostdlib, options::OPT_nostdlibxx,
-           options::OPT_nodefaultlibs, options::OPT_nolibc,
-           options::OPT_nostartfiles, options::OPT_stdlib_EQ,
-           options::OPT_rtlib_EQ, options::OPT_unwindlib_EQ,
-           options::OPT_nostdinc, options::OPT_nostdincxx,
-           options::OPT_nostdlibinc, options::OPT_nobuiltininc,
-           options::OPT__sysroot_EQ, options::OPT__sysroot,
-           options::OPT_isysroot, options::OPT_masm_EQ,
-           // リンカー・ELF・PIE 遺産
-           options::OPT_shared, options::OPT_r, options::OPT_e, options::OPT_s,
-           options::OPT_l, options::OPT_L, options::OPT_Wl_COMMA,
-           options::OPT_Xlinker, options::OPT_static, options::OPT_static_pie,
-           options::OPT_pie, options::OPT_no_pie, options::OPT_nopie,
-           options::OPT_rdynamic, options::OPT_T_Group, options::OPT_t,
-           options::OPT_fuse_ld_EQ, options::OPT_fpic, options::OPT_fPIC,
-           options::OPT_fno_pic, options::OPT_fno_PIC, options::OPT_fpie,
-           options::OPT_fPIE, options::OPT_fno_pie, options::OPT_fno_PIE,
-           // Nocturne 固有オプションに置き換えた GCC/UNIX フラグ
-           options::OPT_mred_zone, options::OPT_mno_red_zone,
-           options::OPT_ftlsmodel_EQ, options::OPT_fcf_protection_EQ,
-           options::OPT_fstack_protector, options::OPT_fstack_protector_strong,
-           options::OPT_fstack_protector_all, options::OPT_fno_stack_protector,
-           options::OPT_mstack_protector_guard_EQ,
-           options::OPT_mstack_protector_guard_reg_EQ,
-           options::OPT_mstack_protector_guard_offset_EQ,
-           options::OPT_mstack_protector_guard_symbol_EQ,
-           options::OPT_fstack_clash_protection,
-           options::OPT_fno_stack_clash_protection,
-           options::OPT_fomit_frame_pointer, options::OPT_fno_omit_frame_pointer,
-           options::OPT_momit_leaf_frame_pointer,
-           options::OPT_mno_omit_leaf_frame_pointer,
-           options::OPT_mreserve_frame_pointer_reg,
-           options::OPT_mno_reserve_frame_pointer_reg, options::OPT_g_Group,
-           options::OPT_fgnuc_version_EQ, options::OPT_fms_extensions,
-           options::OPT_fms_compatibility,
-           options::OPT_fexceptions, options::OPT_fno_exceptions,
-           options::OPT_fcxx_exceptions, options::OPT_fno_cxx_exceptions,
-           options::OPT_frtti, options::OPT_fno_rtti,
-           options::OPT_funwind_tables, options::OPT_fno_unwind_tables,
-           options::OPT_fasynchronous_unwind_tables,
-           options::OPT_fno_asynchronous_unwind_tables,
-           options::OPT_ffreestanding, options::OPT_fhosted,
-           options::OPT_mabi_EQ, options::OPT_mcmodel_EQ, options::OPT_flto,
-           options::OPT_flto_EQ, options::OPT_fno_lto,
-           // 単一 ABI 破壊フラグ（docs/nocturne-clang-cli.md §4）
-           options::OPT_fshort_enums, options::OPT_fpack_struct,
-           options::OPT_fpack_struct_EQ, options::OPT_fmax_type_align_EQ,
-           options::OPT_fnew_alignment_EQ, options::OPT_fno_sized_deallocation,
-           options::OPT_fno_aligned_allocation,
-           options::OPT_fno_elide_constructors, options::OPT_fno_char8__t,
-           options::OPT_mstack_alignment, options::OPT_fno_strict_aliasing,
-           options::OPT_flax_vector_conversions,
-           options::OPT_flax_vector_conversions_EQ,
-           options::OPT_fwritable_strings)) {
-    D.Diag(diag::err_drv_unsupported_opt_for_target)
-        << A->getAsString(Args) << getTripleString();
-  }
+  // Nocturne の対象は Nocturne のコンパイラーでだけ使え、ほかの起動の形の誤りは
+  // BuildCompilation が出す。
+  if (!D.isNocturneMode())
+    return;
 
-  // 2. 単一値オプションの重複を禁止する（docs/nocturne-clang-cli.md §1）。
-  for (options::ID Opt : {
-           options::OPT_nocturne_emit_EQ,
-           options::OPT_nocturne_out_EQ,
-           options::OPT_nocturne_name_EQ,
-           options::OPT_nocturne_entry_EQ,
-           options::OPT_nocturne_environment_EQ,
-           options::OPT_nocturne_sdk_EQ,
-           options::OPT_nocturne_builtin_includes_EQ,
-           options::OPT_nocturne_tls_model_EQ,
-           options::OPT_nocturne_simd_instructions_EQ,
-           options::OPT_nocturne_stack_protector_EQ,
-           options::OPT_nocturne_exceptions_EQ,
-           options::OPT_nocturne_rtti_EQ,
-           options::OPT_nocturne_unwind_EQ,
-           options::OPT_nocturne_lto_EQ,
-           options::OPT_nocturne_frame_pointer_EQ,
-           options::OPT_nocturne_debug_EQ,
-       }) {
-    checkNoDuplicate(D, Args, Opt);
-  }
-
-  // 3. --emit= の解析（既定: program）。
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_emit_EQ)) {
-    StringRef V = A->getValue();
-    std::optional<EmitKind> Parsed =
-        llvm::StringSwitch<std::optional<EmitKind>>(V)
-            .Case("object", EmitKind::Object)
-            .Case("merged-object", EmitKind::MergedObject)
-            .Case("assembly", EmitKind::Assembly)
-            .Case("preprocess", EmitKind::Preprocess)
-            .Case("syntax-only", EmitKind::SyntaxOnly)
-            .Case("ir", EmitKind::IR)
-            .Case("bitcode", EmitKind::Bitcode)
-            .Case("module-interface", EmitKind::ModuleInterface)
-            .Case("pch", EmitKind::PCH)
-            .Case("program", EmitKind::Program)
-            .Case("library", EmitKind::Library)
-            .Case("driver", EmitKind::Driver)
-            .Case("kernel", EmitKind::Kernel)
-            .Case("uefi", EmitKind::UEFI)
-            .Default(std::nullopt);
-    if (Parsed)
-      Emit = *Parsed;
-    else
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-  } else if (Args.hasArg(options::OPT_E)) {
-    Emit = EmitKind::Preprocess;
-  } else if (Args.hasArg(options::OPT_fsyntax_only)) {
-    Emit = EmitKind::SyntaxOnly;
-  } else if (Args.hasArg(options::OPT_S)) {
-    Emit = Args.hasArg(options::OPT_emit_llvm) ? EmitKind::IR
-                                               : EmitKind::Assembly;
-  } else if (Args.hasArg(options::OPT_c)) {
-    Emit = Args.hasArg(options::OPT_emit_llvm) ? EmitKind::Bitcode
-                                               : EmitKind::Object;
-  } else {
-    Emit = EmitKind::Program;
-  }
-
-  // 4. --environment= の決定と --emit= との整合検査。
-  Environment DefaultEnv = Environment::User;
-  if (Emit == EmitKind::Driver || Emit == EmitKind::Kernel)
-    DefaultEnv = Environment::Kernel;
-  else if (Emit == EmitKind::UEFI)
-    DefaultEnv = Environment::UEFI;
-  Env = DefaultEnv;
-
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_environment_EQ)) {
-    StringRef V = A->getValue();
-    std::optional<Environment> Parsed =
-        llvm::StringSwitch<std::optional<Environment>>(V)
-            .Case("user", Environment::User)
-            .Case("freestanding", Environment::Freestanding)
-            .Case("kernel", Environment::Kernel)
-            .Case("uefi", Environment::UEFI)
-            .Default(std::nullopt);
-    if (!Parsed) {
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-    } else {
-      Env = *Parsed;
-      if ((Emit == EmitKind::Driver || Emit == EmitKind::Kernel) &&
-          Env != Environment::Kernel) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << (Twine("--emit=") + emitName(Emit)).str();
-      } else if (Emit == EmitKind::UEFI && Env != Environment::UEFI) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << "--emit=uefi";
-      } else if ((Emit == EmitKind::Program || Emit == EmitKind::Library) &&
-                 (Env == Environment::Kernel || Env == Environment::UEFI)) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << (Twine("--emit=") + emitName(Emit)).str();
-      }
-    }
-  }
-
-  // 5. イメージの名前と、リンク専用オプション（--entry= / --attach=）の検査。
-  // --name= はコンパイルでも受け、その名前のライブラリーへのインポートの印を
-  // コンパイラーが出す呼び出しに付けない（docs/nocturne-clang-cli.md の 2.1）。
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ)) {
-    if (Emit == EmitKind::MergedObject)
-      D.Diag(diag::err_drv_argument_not_allowed_with)
-          << A->getAsString(Args) << (Twine("--emit=") + emitName(Emit)).str();
-  }
-
-  // 機能の名前は cc1 が確かめる。uefi は機能を足さない（2.4）。
-  if (Env == Environment::UEFI)
-    for (const Arg *A : Args.filtered(options::OPT_nocturne_feature_EQ))
-      if (StringRef(A->getValue()).starts_with("+"))
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << "--environment=uefi";
-
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_entry_EQ)) {
-    if (!isLinkEmit() || Emit == EmitKind::Library ||
-        Emit == EmitKind::MergedObject) {
-      D.Diag(diag::err_drv_argument_not_allowed_with)
-          << A->getAsString(Args) << (Twine("--emit=") + emitName(Emit)).str();
-    }
-  } else if (Emit == EmitKind::Driver || Emit == EmitKind::Kernel ||
-             Emit == EmitKind::UEFI) {
-    D.Diag(diag::err_drv_nocturne_missing_entry) << emitName(Emit);
-  }
-
-  for (const Arg *A : Args.filtered(options::OPT_nocturne_attach_EQ)) {
-    if (!isLinkEmit() || Emit == EmitKind::MergedObject) {
-      D.Diag(diag::err_drv_argument_not_allowed_with)
-          << A->getAsString(Args) << (Twine("--emit=") + emitName(Emit)).str();
+  // 一度だけ書ける引数の重複は誤り（1 章）。
+  llvm::SmallDenseMap<unsigned, const Arg *> Seen;
+  for (const Arg *A : Args) {
+    const Option &O = A->getOption();
+    if (O.getKind() != Option::JoinedClass ||
+        !O.hasVisibilityFlag(options::NocturneOption) ||
+        llvm::is_contained(RepeatableOptions, O.getID()))
       continue;
-    }
-    StringRef V = A->getValue();
-    auto [Name, Path] = V.split('=');
-    if (Name.empty() || Path.empty())
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
+    if (!Seen.try_emplace(O.getID(), A).second)
+      D.Diag(diag::err_drv_nocturne_duplicate_option) << A->getSpelling();
   }
 
-  // 6. --sdk= の解析（OS ビルドとプログラムビルドの完全分離）。
+  // パスは完全パスで渡す（1 章）。値が非負の整数の引数は、その形を確かめる。
+  for (const Arg *A : Args) {
+    const unsigned Id = A->getOption().getID();
+    if (llvm::is_contained(PathOptions, Id) && !isFullPath(A->getValue()))
+      D.Diag(diag::err_drv_nocturne_not_full_path) << A->getAsString(Args);
+    uint64_t Count;
+    if (llvm::is_contained(CountOptions, Id) &&
+        StringRef(A->getValue()).getAsInteger(10, Count))
+      D.Diag(diag::err_drv_nocturne_invalid_value)
+          << A->getSpelling() << A->getValue() << "非負整数";
+  }
+  for (const Arg *A : Args.filtered(options::OPT_nocturne_attach_EQ,
+                                    options::OPT_nocturne_module_file_EQ)) {
+    const bool NameRequired =
+        A->getOption().matches(options::OPT_nocturne_attach_EQ);
+    StringRef Path = pathOfNamedValue(A->getValue(), NameRequired);
+    if (NameRequired && pathOfNamedValue(A->getValue(), true).empty())
+      D.Diag(diag::err_drv_nocturne_invalid_value)
+          << A->getSpelling() << A->getValue() << "<名>=<完全パス>";
+    else if (!isFullPath(Path))
+      D.Diag(diag::err_drv_nocturne_not_full_path) << A->getAsString(Args);
+  }
+
+  // --emit=（2.1）。
+  const EmitEntry *EmitInfo =
+      chooseLast(D, Args, options::OPT_nocturne_emit_EQ, llvm::ArrayRef(Emits),
+                 &emitEntry(EmitKind::Program));
+  Emit = EmitInfo->Kind;
+  const std::string EmitContext = (Twine("--emit=") + EmitInfo->Name).str();
+
+  DryRun = yes(D, Args, options::OPT_nocturne_dry_run_EQ, false);
+  Verbose = yes(D, Args, options::OPT_nocturne_verbose_EQ, false);
+  KeepTemps = chooseValue(D, Args, options::OPT_nocturne_save_temps_EQ,
+                          llvm::ArrayRef(SaveTemps), false);
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_print_EQ))
+    choose(D, A, llvm::ArrayRef(Queries));
+
+  // --environment=（2.2）。出力が受ける環境（driver と kernel は kernel、uefi
+  // は uefi、program と library は user か freestanding）から選ぶ。
+  const auto Allows = [&](const EnvironmentEntry &E) {
+    return (EmitInfo->AllowedEnvironments & environmentBit(E.Kind)) != 0;
+  };
+  const EnvironmentEntry *EnvInfo = llvm::find_if(Environments, Allows);
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_environment_EQ)) {
+    if (const EnvironmentEntry *Chosen =
+            choose(D, A, llvm::ArrayRef(Environments))) {
+      if (Allows(*Chosen))
+        EnvInfo = Chosen;
+      else
+        notAllowed(D, Args, A, EmitContext);
+    }
+  }
+  Env = EnvInfo->Kind;
+  const std::string EnvContext =
+      (Twine("--environment=") + EnvInfo->Name).str();
+
+  // イメージの名前、入口、添付（2.1）。--name= はコンパイルでも受け、その名前の
+  // ライブラリーへのインポートの印を、コンパイラーが出す呼び出しに付けない。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ))
+    if (Emit == EmitKind::MergedObject)
+      notAllowed(D, Args, A, EmitContext);
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_entry_EQ)) {
+    if (EmitInfo->Entry == EntryRule::Forbidden)
+      notAllowed(D, Args, A, EmitContext);
+  } else if (EmitInfo->Entry == EntryRule::Required) {
+    D.Diag(diag::err_drv_nocturne_required) << "--entry=" << EmitContext;
+  }
+  const bool ImageLink = isLinkEmit() && Emit != EmitKind::MergedObject;
+  for (const Arg *A : Args.filtered(options::OPT_nocturne_attach_EQ))
+    if (!ImageLink)
+      notAllowed(D, Args, A, EmitContext);
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_debug_out_EQ))
+    if (!isLinkEmit())
+      notAllowed(D, Args, A, EmitContext);
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_module_output_EQ))
+    if (Emit != EmitKind::Object)
+      notAllowed(D, Args, A, EmitContext);
+
+  // --sdk=（2.3）：user 環境だけが SDK を持つ。
+  SDKPath = EnvInfo->has(Hosted) ? "C:\\Nocturne\\SDK" : "";
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_sdk_EQ)) {
     StringRef V = A->getValue();
-    if (V.empty()) {
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-    } else if (V == "none") {
+    if (V == "none")
       SDKPath.clear();
-    } else if (Env != Environment::User) {
-      D.Diag(diag::err_drv_argument_not_allowed_with)
-          << A->getAsString(Args)
-          << (Twine("--environment=") + envName(Env)).str();
-    } else {
+    else if (!EnvInfo->has(Hosted))
+      notAllowed(D, Args, A, EnvContext);
+    else if (!isFullPath(V))
+      D.Diag(diag::err_drv_nocturne_not_full_path) << A->getAsString(Args);
+    else
       SDKPath = V.str();
-    }
-  } else if (Env == Environment::User) {
-    SDKPath = "C:\\Nocturne\\SDK";
-  } else {
-    SDKPath.clear();
   }
+  BuiltinIncludesEnabled =
+      yes(D, Args, options::OPT_nocturne_builtin_includes_EQ, true);
 
-  // SDK が有効な user 環境のみ OS ライブラリーフォルダーを探索対象にする。
-  // <sdk>\Lib は持たない（docs/nocturne-clang-cli.md §2.3）。
-  if (Env == Environment::User && !SDKPath.empty())
-    getFilePaths().push_back("C:\\Nocturne\\Libraries");
-
-  // 7. --builtin-includes=
-  BuiltinIncludesEnabled = true;
-  if (const Arg *A =
-          Args.getLastArg(options::OPT_nocturne_builtin_includes_EQ)) {
-    if (auto V = parseYesNo(D, Args, A))
-      BuiltinIncludesEnabled = *V;
-  }
-
-  // 8. --tls-model=（kernel / uefi は禁止、library の direct は禁止）。
-  if (Env == Environment::Kernel || Env == Environment::UEFI) {
-    TLS = TLSModel::Disabled;
-    if (const Arg *A = Args.getLastArg(options::OPT_nocturne_tls_model_EQ)) {
-      D.Diag(diag::err_drv_argument_not_allowed_with)
-          << A->getAsString(Args)
-          << (Twine("--environment=") + envName(Env)).str();
-    }
-  } else {
-    TLS = (Emit == EmitKind::Library || Emit == EmitKind::MergedObject)
-              ? TLSModel::Indexed
-              : TLSModel::Direct;
-    if (const Arg *A = Args.getLastArg(options::OPT_nocturne_tls_model_EQ)) {
-      StringRef V = A->getValue();
-      if (V == "direct") {
-        if (Emit == EmitKind::Library) {
-          D.Diag(diag::err_drv_argument_not_allowed_with)
-              << A->getAsString(Args) << "--emit=library";
-        }
-        TLS = TLSModel::Direct;
-      } else if (V == "indexed") {
-        TLS = TLSModel::Indexed;
-      } else {
-        D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-      }
+  // --tls-model=（2.1）。
+  TLS = EnvInfo->has(Restricted)                  ? TLSModel::Disabled
+        : EmitInfo->TLS == TLSRule::DirectDefault ? TLSModel::Direct
+                                                  : TLSModel::Indexed;
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_tls_model_EQ)) {
+    if (EnvInfo->has(Restricted)) {
+      notAllowed(D, Args, A, EnvContext);
+    } else if (const Choice<TLSModel> *C =
+                   choose(D, A, llvm::ArrayRef(TLSModels))) {
+      if (C->Value == TLSModel::Direct && EmitInfo->TLS == TLSRule::IndexedOnly)
+        notAllowed(D, Args, A, EmitContext);
+      else
+        TLS = C->Value;
     }
   }
 
-  // 9. --simd-instructions=（呼び出し規約は変えない。uefi で yes はエラー）。
-  SIMDInstructionsEnabled =
-      (Env != Environment::Kernel && Env != Environment::UEFI);
+  // --simd-instructions=（2.4）。呼び出しの形は変えない。
+  SIMDInstructionsEnabled = EnvInfo->SIMD == SIMDRule::On;
   if (const Arg *A =
           Args.getLastArg(options::OPT_nocturne_simd_instructions_EQ)) {
-    if (auto V = parseYesNo(D, Args, A)) {
-      if (*V && Env == Environment::UEFI) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << "--environment=uefi";
-      } else {
-        SIMDInstructionsEnabled = *V;
-      }
+    if (const Choice<bool> *C = choose(D, A, llvm::ArrayRef(YesNo))) {
+      if (C->Value && EnvInfo->SIMD == SIMDRule::Forbidden)
+        notAllowed(D, Args, A, EnvContext);
+      else
+        SIMDInstructionsEnabled = C->Value;
     }
   }
 
-  // 10. --stack-protector=
-  StackProtector = StackProtectorMode::None;
-  if (const Arg *A =
-          Args.getLastArg(options::OPT_nocturne_stack_protector_EQ)) {
-    StringRef V = A->getValue();
-    if (V == "none")
-      StackProtector = StackProtectorMode::None;
-    else if (V == "basic")
-      StackProtector = StackProtectorMode::Basic;
-    else if (V == "strong")
-      StackProtector = StackProtectorMode::Strong;
-    else if (V == "all")
-      StackProtector = StackProtectorMode::All;
+  // --feature=（2.4）。名前は cc1 が確かめる。
+  if (EnvInfo->has(FirstLevel))
+    for (const Arg *A : Args.filtered(options::OPT_nocturne_feature_EQ))
+      if (StringRef(A->getValue()).starts_with("+"))
+        notAllowed(D, Args, A, EnvContext);
+
+  // --stack-protector=（2.4）。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_stack_protector_EQ))
+    if (const Choice<unsigned> *C =
+            choose(D, A, llvm::ArrayRef(StackProtectors))) {
+      if (C->Value && EnvInfo->CanaryOffset.empty())
+        notAllowed(D, Args, A, EnvContext);
+      else
+        StackProtectorOption = C->Value;
+    }
+
+  // --exceptions=、--rtti=、--unwind=（2.4）。kernel と uefi は持たない。
+  auto restrictedYesNo = [&](unsigned Id, bool Default) {
+    const Arg *A = Args.getLastArg(Id);
+    if (!A)
+      return Default;
+    const Choice<bool> *C = choose(D, A, llvm::ArrayRef(YesNo));
+    if (!C)
+      return Default;
+    if (C->Value && EnvInfo->has(Restricted)) {
+      notAllowed(D, Args, A, EnvContext);
+      return false;
+    }
+    return C->Value;
+  };
+  ExceptionsEnabled = restrictedYesNo(options::OPT_nocturne_exceptions_EQ,
+                                      EnvInfo->has(Hosted));
+  RTTIEnabled =
+      restrictedYesNo(options::OPT_nocturne_rtti_EQ, EnvInfo->has(Hosted));
+  UnwindEnabled =
+      restrictedYesNo(options::OPT_nocturne_unwind_EQ, ExceptionsEnabled);
+
+  // --optimize= と --frame-pointer=（2.4）。
+  const OptimizeEntry *Opt =
+      chooseLast(D, Args, options::OPT_nocturne_optimize_EQ,
+                 llvm::ArrayRef(Optimizations), &Optimizations[0]);
+  OptimizeLevel = Opt->Level;
+  FramePointer = chooseValue(D, Args, options::OPT_nocturne_frame_pointer_EQ,
+                             llvm::ArrayRef(FramePointers),
+                             Opt->KeepsFrames ? FramePointerMode::NonLeaf
+                                              : FramePointerMode::None);
+
+  // 値の名前を確かめるだけの引数（値は clang の引数へそのまま移す）。
+  for (auto [Id, Table] :
+       {std::pair{options::OPT_nocturne_fp_model_EQ, llvm::ArrayRef(FPModels)},
+        std::pair{options::OPT_nocturne_fp_contract_EQ,
+                  llvm::ArrayRef(FPContracts)},
+        std::pair{options::OPT_nocturne_auto_init_EQ,
+                  llvm::ArrayRef(AutoInits)},
+        std::pair{options::OPT_nocturne_signed_overflow_EQ,
+                  llvm::ArrayRef(SignedOverflows)}})
+    if (const Arg *A = Args.getLastArg(Id))
+      choose(D, A, Table);
+
+  // --debug=（2.4）。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_debug_EQ))
+    if (const DebugEntry *E = choose(D, A, llvm::ArrayRef(DebugLevels))) {
+      if (!E->NotReady.empty())
+        D.Diag(diag::err_drv_nocturne_not_ready)
+            << A->getAsString(Args) << E->NotReady;
+      DebugTables = E->Tables;
+    }
+
+  // --lto=（2.4）。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_lto_EQ))
+    if (const LTOEntry *E = choose(D, A, llvm::ArrayRef(LTOModes)))
+      if (!E->NotReady.empty())
+        D.Diag(diag::err_drv_nocturne_not_ready)
+            << A->getAsString(Args) << E->NotReady;
+
+  // --pgo-use= と --pgo-sample= は一つのプロファイルの二つの形（ビルドの宣言の
+  // pgo の mode）。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_pgo_sample_EQ))
+    if (Args.hasArg(options::OPT_nocturne_pgo_use_EQ))
+      notAllowed(D, Args, A, "--pgo-use=");
+
+  // --sanitizer=（2.4）。none は、それより前の物を消す。
+  for (const Arg *A : Args.filtered(options::OPT_nocturne_sanitizer_EQ))
+    if (const Choice<bool> *C = choose(D, A, llvm::ArrayRef(Sanitizers)))
+      UndefinedSanitizer = C->Value;
+
+  // --warnings=、--warning=（2.5）。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_warnings_EQ))
+    choose(D, A, llvm::ArrayRef(WarningSets));
+  for (const Arg *A : Args.filtered(options::OPT_nocturne_warning_EQ)) {
+    auto [Name, Action] = StringRef(A->getValue()).rsplit('=');
+    auto Known = [Wanted = Action](const WarningAction &W) {
+      return W.Name == Wanted;
+    };
+    if (Action.empty() || llvm::none_of(WarningActions, Known))
+      D.Diag(diag::err_drv_nocturne_invalid_value)
+          << A->getSpelling() << A->getValue()
+          << "<警告の名前>=off、<警告の名前>=warn、<警告の名前>=error";
+    else if (!DiagnosticIDs::getGroupForWarningOption(Name))
+      D.Diag(diag::err_drv_nocturne_invalid_value)
+          << A->getSpelling() << A->getValue() << "--print=diagnostics の名前";
+  }
+  yes(D, Args, options::OPT_nocturne_warnings_as_errors_EQ, false);
+
+  // --diagnostics=、--diagnostics-out=（2.5）。
+  DiagnosticsFormat =
+      chooseValue(D, Args, options::OPT_nocturne_diagnostics_EQ,
+                  llvm::ArrayRef(DiagnosticFormats), DiagnosticOptions::Clang);
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_diagnostics_out_EQ))
+    if (!clang::nocturne::isStructured(DiagnosticsFormat))
+      notAllowed(D, Args, A, "--diagnostics=text");
+
+  // 依存の報告（3.1）。
+  DepsSystem = yes(D, Args, options::OPT_nocturne_deps_system_EQ, true);
+  DepsMisses = yes(D, Args, options::OPT_nocturne_deps_misses_EQ, true);
+  DepsModules = chooseValue(D, Args, options::OPT_nocturne_deps_modules_EQ,
+                            llvm::ArrayRef(DepsModuleScopes),
+                            llvm::StringLiteral("direct"));
+}
+
+void Nocturne::buildInputs(const DerivedArgList &Args,
+                           InputList &Inputs) const {
+  const Driver &D = getDriver();
+  const LanguageEntry *Forced = nullptr;
+  if (Arg *A = Args.getLastArg(options::OPT_nocturne_language_EQ)) {
+    A->claim();
+    Forced = choose(D, A, llvm::ArrayRef(Languages));
+  }
+
+  for (const Arg *A : Args) {
+    if (A->getOption().getKind() != Option::InputClass)
+      continue;
+    StringRef Path = A->getValue();
+    if (!isFullPath(Path)) {
+      D.Diag(diag::err_drv_nocturne_not_full_path) << Path;
+      continue;
+    }
+    StringRef Extension =
+        llvm::sys::path::extension(Path, Nocturne::getPathStyle(Path));
+    Extension.consume_front(".");
+
+    types::ID Type = types::TY_INVALID;
+    if (llvm::any_of(LinkInputExtensions, [&](StringRef E) {
+          return Extension.equals_insensitive(E);
+        }))
+      Type = types::TY_Object;
+    else if (Forced)
+      Type = Forced->Type;
     else
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-    if (StackProtector != StackProtectorMode::None && !canaryOffset(Env))
-      D.Diag(diag::err_drv_argument_not_allowed_with)
-          << A->getAsString(Args)
-          << (Twine("--environment=") + envName(Env)).str();
-  }
+      for (const LanguageEntry &L : Languages)
+        if (!L.Extension.empty() && Extension.equals_insensitive(L.Extension))
+          Type = L.Type;
 
-  // 11. --exceptions= / --rtti= / --unwind=（kernel / uefi はすべて禁止）。
-  ExceptionsEnabled = (Env == Environment::User);
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_exceptions_EQ)) {
-    if (auto V = parseYesNo(D, Args, A)) {
-      if (*V && (Env == Environment::Kernel || Env == Environment::UEFI)) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args)
-            << (Twine("--environment=") + envName(Env)).str();
-      } else {
-        ExceptionsEnabled = *V;
-      }
+    if (Type == types::TY_INVALID) {
+      D.Diag(diag::err_drv_nocturne_unknown_input_kind) << Path;
+      continue;
     }
-  }
-
-  RTTIEnabled = (Env == Environment::User);
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_rtti_EQ)) {
-    if (auto V = parseYesNo(D, Args, A)) {
-      if (*V && (Env == Environment::Kernel || Env == Environment::UEFI)) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args)
-            << (Twine("--environment=") + envName(Env)).str();
-      } else {
-        RTTIEnabled = *V;
-      }
-    }
-  }
-
-  UnwindEnabled = ExceptionsEnabled;
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_unwind_EQ)) {
-    if (auto V = parseYesNo(D, Args, A)) {
-      if (*V && (Env == Environment::Kernel || Env == Environment::UEFI)) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args)
-            << (Twine("--environment=") + envName(Env)).str();
-      } else if (!*V && ExceptionsEnabled) {
-        D.Diag(diag::err_drv_argument_not_allowed_with)
-            << A->getAsString(Args) << "--exceptions=yes";
-      } else {
-        UnwindEnabled = *V;
-      }
-    }
-  }
-
-  // 12. --lto=（nos-link の LTO 実装前は none 以外エラー）。
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_lto_EQ)) {
-    StringRef V = A->getValue();
-    if (V == "thin" || V == "full") {
-      D.Diag(diag::err_drv_unsupported_opt_for_target)
-          << A->getAsString(Args) << getTripleString();
-    } else if (V != "none") {
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-    }
-  }
-
-  // 13. --frame-pointer=（既定は、最適化なしとデバッグ向けで non-leaf、ほかは none）。
-  FramePointer = optimizesForDebugging(Args) ? FramePointerMode::NonLeaf
-                                             : FramePointerMode::None;
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_frame_pointer_EQ)) {
-    StringRef V = A->getValue();
-    std::optional<FramePointerMode> Parsed =
-        llvm::StringSwitch<std::optional<FramePointerMode>>(V)
-            .Case("none", FramePointerMode::None)
-            .Case("non-leaf", FramePointerMode::NonLeaf)
-            .Case("all", FramePointerMode::All)
-            .Default(std::nullopt);
-    if (Parsed)
-      FramePointer = *Parsed;
-    else
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
-  }
-
-  // 14. --debug=（外の .NDBG の粒度。full の局所の変数の表は、表を決めるまで誤り）。
-  Debug = DebugTables::None;
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_debug_EQ)) {
-    StringRef V = A->getValue();
-    if (V == "none")
-      Debug = DebugTables::None;
-    else if (V == "lines")
-      Debug = DebugTables::Lines;
-    else if (V == "full")
-      D.Diag(diag::err_drv_unsupported_opt_for_target)
-          << A->getAsString(Args) << getTripleString();
-    else
-      D.Diag(diag::err_drv_invalid_value) << A->getSpelling() << V;
+    if (D.DiagnoseInputExistence(Path, Type, /*TypoCorrect=*/false))
+      Inputs.push_back(std::make_pair(Type, A));
   }
 }
 
-bool Nocturne::isLinkEmit() const {
-  switch (Emit) {
-  case EmitKind::MergedObject:
-  case EmitKind::Program:
-  case EmitKind::Library:
-  case EmitKind::Driver:
-  case EmitKind::Kernel:
-  case EmitKind::UEFI:
-    return true;
-  default:
-    return false;
-  }
+bool Nocturne::addDriverArgs(DerivedArgList &Args) const {
+  const Driver &D = getDriver();
+  const OptTable &Opts = D.getOpts();
+  const EmitEntry &EmitInfo = emitEntry(Emit);
+
+  const Arg *Out = Args.getLastArg(options::OPT_nocturne_out_EQ);
+  if (Out)
+    Args.AddSeparateArg(Out, Opts.getOption(options::OPT_o), Out->getValue());
+
+  const Arg *EmitArg = Args.getLastArg(options::OPT_nocturne_emit_EQ);
+  if (EmitInfo.Stage)
+    Args.AddFlagArg(EmitArg, Opts.getOption(EmitInfo.Stage));
+  if (EmitInfo.LLVMOutput)
+    Args.AddFlagArg(EmitArg, Opts.getOption(options::OPT_emit_llvm));
+
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_module_output_EQ))
+    Args.AddJoinedArg(A, Opts.getOption(options::OPT_fmodule_output_EQ),
+                      A->getValue());
+
+  if (DryRun)
+    Args.AddFlagArg(Args.getLastArg(options::OPT_nocturne_dry_run_EQ),
+                    Opts.getOption(options::OPT__HASH_HASH_HASH));
+  if (Verbose)
+    Args.AddFlagArg(Args.getLastArg(options::OPT_nocturne_verbose_EQ),
+                    Opts.getOption(options::OPT_v));
+
+  // --out= は、syntax-only と --dry-run=yes と、照会して終わる起動のほかで要る
+  // （2.1）。
+  const bool Query = Args.hasArg(options::OPT_help) ||
+                     Args.hasArg(options::OPT__version) ||
+                     Args.hasArg(options::OPT_nocturne_print_EQ);
+  if (!Out && !Query && !DryRun && Emit != EmitKind::SyntaxOnly)
+    D.Diag(diag::err_drv_nocturne_required)
+        << "--out=" << (Twine("--emit=") + EmitInfo.Name).str();
+
+  return KeepTemps;
 }
 
-StringRef Nocturne::getLinkKindName() const {
-  switch (Emit) {
-  case EmitKind::MergedObject:
-    return "object";
-  case EmitKind::Program:
-    return "program";
-  case EmitKind::Library:
-    return "library";
-  case EmitKind::Driver:
-    return "driver";
-  case EmitKind::Kernel:
-    return "kernel";
-  case EmitKind::UEFI:
-    return "uefi";
-  default:
-    return "program";
+void Nocturne::printQuery(StringRef Item) const {
+  llvm::raw_ostream &OS = llvm::outs();
+  if (Item == "resource-dir") {
+    OS << getDriver().ResourceDir << '\n';
+    return;
   }
+  if (Item == "sdk") {
+    OS << (SDKPath.empty() ? StringRef("none") : StringRef(SDKPath)) << '\n';
+    return;
+  }
+  if (Item == "diagnostics") {
+    // --warning= に書ける警告の名前。
+    for (const std::string &Flag : DiagnosticIDs::getDiagnosticFlags()) {
+      StringRef Name(Flag);
+      if (Name.consume_front("-W") && !Name.starts_with("no-"))
+        OS << Name << '\n';
+    }
+    return;
+  }
+
+  // 調律の名前（道の条件の tune:）と機能の名前は、このアーキテクチャーの
+  // ターゲットが持つ（docs/nos.md の 3.11、5.3）。
+  if (Item != "cpus" && Item != "features")
+    return;
+  TargetOptions Options;
+  Options.Triple = getTriple().str();
+  std::unique_ptr<TargetInfo> Target(
+      TargetInfo::CreateTargetInfo(getDriver().getDiags(), Options));
+  if (!Target)
+    return;
+  SmallVector<StringRef, 256> Names;
+  if (Item == "cpus")
+    Target->fillValidTuneCPUList(Names);
+  else if (Item == "features")
+    Target->fillNocturneFeatureNames(Names);
+  for (StringRef Name : Names)
+    OS << Name << '\n';
 }
+
+llvm::sys::path::Style Nocturne::getPathStyle(StringRef Path) {
+  return Path.size() >= 2 && llvm::isAlpha(Path[0]) && Path[1] == ':'
+             ? llvm::sys::path::Style::windows
+             : llvm::sys::path::Style::native;
+}
+
+const char *Nocturne::getFileSuffix(types::ID Type) {
+  for (const SuffixEntry &E : Suffixes)
+    if (E.Type == Type)
+      return E.Suffix;
+  return nullptr;
+}
+
+bool Nocturne::isLinkEmit() const { return !emitEntry(Emit).LinkKind.empty(); }
 
 std::optional<std::string> Nocturne::getImageName(const ArgList &Args) const {
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_name_EQ))
     return std::string(A->getValue());
-  // リンク出力の既定は --out= のファイル名幹（docs/nocturne-clang-cli.md の
-  // 2.1）。
+  // リンクの出力の既定は --out= のファイル名の幹（2.1）。
   if (!isLinkEmit() || Emit == EmitKind::MergedObject)
     return std::nullopt;
   const Arg *Out = Args.getLastArg(options::OPT_nocturne_out_EQ);
-  StringRef Stem = Out ? llvm::sys::path::stem(Out->getValue(),
-                                               llvm::sys::path::Style::windows)
-                       : StringRef();
+  if (!Out)
+    return std::nullopt;
+  StringRef Stem = llvm::sys::path::stem(
+      Out->getValue(), Nocturne::getPathStyle(Out->getValue()));
   if (Stem.empty())
     return std::nullopt;
   return Stem.str();
 }
 
 bool Nocturne::shouldAutoLinkSDK() const {
-  return Env == Environment::User && !SDKPath.empty() &&
+  return environmentEntry(Env).has(Hosted) && !SDKPath.empty() &&
          (Emit == EmitKind::Program || Emit == EmitKind::Library);
 }
 
-std::string Nocturne::getSystemLibraryPath(StringRef FileName) const {
-  SmallString<128> P("C:\\Nocturne\\Libraries");
-  llvm::sys::path::append(P, llvm::sys::path::Style::windows, FileName);
+std::string Nocturne::getSDKLibraryPath(StringRef FileName) const {
+  // SDK のフォルダーの隣の Libraries（既定の SDK では C:\Nocturne\Libraries）。
+  llvm::sys::path::Style Style = Nocturne::getPathStyle(SDKPath);
+  SmallString<128> P(llvm::sys::path::parent_path(SDKPath, Style));
+  llvm::sys::path::append(P, Style, "Libraries", FileName);
   return std::string(P);
 }
 
-Tool *Nocturne::buildLinker() const { return new tools::nocturne::Linker(*this); }
+Tool *Nocturne::buildLinker() const {
+  return new tools::nocturne::Linker(*this);
+}
 
 void Nocturne::AddCXXStdlibLibArgs(const ArgList &Args,
                                    ArgStringList &CmdArgs) const {
   if (shouldAutoLinkSDK())
-    CmdArgs.push_back(Args.MakeArgString(getSystemLibraryPath("cxx.NLIB")));
+    CmdArgs.push_back(Args.MakeArgString(getSDKLibraryPath("cxx.NLIB")));
 }
 
-DerivedArgList *
-Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
-                        Action::OffloadKind) const {
+DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
+                                        Action::OffloadKind) const {
   auto *DAL = new DerivedArgList(Args.getBaseArgs());
   const OptTable &Opts = getDriver().getOpts();
+  auto Flag = [&](unsigned Id) {
+    DAL->AddFlagArg(nullptr, Opts.getOption(Id));
+  };
+  auto Joined = [&](unsigned Id, StringRef Value) {
+    DAL->AddJoinedArg(nullptr, Opts.getOption(Id), Value);
+  };
+  auto Move = [&](const Arg *Base, unsigned Id, StringRef Value) {
+    const Option O = Opts.getOption(Id);
+    if (O.getKind() == Option::SeparateClass ||
+        O.getKind() == Option::JoinedOrSeparateClass)
+      DAL->AddSeparateArg(Base, O, Value);
+    else
+      DAL->AddJoinedArg(Base, O, Value);
+  };
 
+  // 引数は全部そのまま渡し（コンパイラーとリンカーのジョブが Nocturne の引数
+  // も読む）、Nocturne の引数の直後に、それを直した clang の引数を置く（並びは
+  // 書いた順のまま）。--environment= は、決めた環境の一つに置き換える（ジョブ
+  // は、--emit= から環境を決め直さない）。
   for (Arg *A : Args) {
-    // すでに Nocturne ツールチェーン側で消費・配線する引数は claim しておく。
-    if (A->getOption().matches(options::OPT_nocturne_define_EQ)) {
-      DAL->AddJoinedArg(A, Opts.getOption(options::OPT_D), A->getValue());
+    const Option &O = A->getOption();
+    if (O.matches(options::OPT_nocturne_environment_EQ)) {
       A->claim();
       continue;
-    }
-    if (A->getOption().matches(options::OPT_nocturne_undefine_EQ)) {
-      DAL->AddJoinedArg(A, Opts.getOption(options::OPT_U), A->getValue());
-      A->claim();
-      continue;
-    }
-    if (A->getOption().matches(options::OPT_nocturne_emit_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_out_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_name_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_entry_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_attach_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_environment_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_sdk_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_builtin_includes_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_tls_model_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_simd_instructions_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_stack_protector_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_exceptions_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_rtti_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_unwind_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_lto_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_frame_pointer_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_debug_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_feature_EQ) ||
-        A->getOption().matches(options::OPT_nocturne_path_EQ)) {
-      A->claim();
     }
     DAL->append(A);
+    if (!O.hasVisibilityFlag(options::NocturneOption) ||
+        O.matches(options::OPT_embed_dir_EQ))
+      continue;
+    A->claim();
+    for (const Rename &R : Renames)
+      if (O.matches(R.From))
+        Move(A, R.To, A->getValue());
+  }
+  Joined(options::OPT_nocturne_environment_EQ, environmentEntry(Env).Name);
+  for (const Rename &R : Renames)
+    if (!R.Default.empty() && !Args.hasArg(R.From))
+      Move(nullptr, R.To, R.Default);
+
+  // SDK の C++ のモジュール（<sdk>\Modules）は、--module-dir= の後に探す。
+  if (environmentEntry(Env).has(Hosted) && !SDKPath.empty()) {
+    SmallString<128> Modules(SDKPath);
+    appendPath(Modules, "Modules");
+    Joined(options::OPT_fprebuilt_module_path, Modules);
   }
 
-  if (Env != Environment::User)
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_ffreestanding));
+  const EnvironmentEntry &EnvInfo = environmentEntry(Env);
+  if (!EnvInfo.has(Hosted))
+    Flag(options::OPT_ffreestanding);
+
+  Joined(options::OPT_O, OptimizeLevel);
 
   if (TLS == TLSModel::Direct)
-    DAL->AddJoinedArg(nullptr, Opts.getOption(options::OPT_ftlsmodel_EQ),
-                      "local-exec");
+    Joined(options::OPT_ftlsmodel_EQ, "local-exec");
   else if (TLS == TLSModel::Indexed)
-    DAL->AddJoinedArg(nullptr, Opts.getOption(options::OPT_ftlsmodel_EQ),
-                      "global-dynamic");
+    Joined(options::OPT_ftlsmodel_EQ, "global-dynamic");
 
   if (ExceptionsEnabled) {
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fexceptions));
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fcxx_exceptions));
+    Flag(options::OPT_fexceptions);
+    Flag(options::OPT_fcxx_exceptions);
   } else {
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fno_exceptions));
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fno_cxx_exceptions));
+    Flag(options::OPT_fno_exceptions);
+    Flag(options::OPT_fno_cxx_exceptions);
   }
-
+  Flag(RTTIEnabled ? options::OPT_frtti : options::OPT_fno_rtti);
   if (UnwindEnabled) {
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_funwind_tables));
+    Flag(options::OPT_funwind_tables);
   } else {
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fno_unwind_tables));
-    DAL->AddFlagArg(
-        nullptr, Opts.getOption(options::OPT_fno_asynchronous_unwind_tables));
+    Flag(options::OPT_fno_unwind_tables);
+    Flag(options::OPT_fno_asynchronous_unwind_tables);
   }
 
-  // カナリアは、環境が決める GSBASE の欄にある。コンパイラーは欄の位置だけを
-  // モジュールに書き、GSBASE から読む。--stack-protector=none でも、関数ごとの
-  // 属性（stack_protect）が保護を求めるので、欄の位置はいつも書く。
-  if (std::optional<StringRef> CanaryOffset = canaryOffset(Env))
-    DAL->AddJoinedArg(
-        nullptr, Opts.getOption(options::OPT_mstack_protector_guard_offset_EQ),
-        *CanaryOffset);
-  switch (StackProtector) {
-  case StackProtectorMode::None:
-    break;
-  case StackProtectorMode::Basic:
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fstack_protector));
-    break;
-  case StackProtectorMode::Strong:
-    DAL->AddFlagArg(nullptr,
-                    Opts.getOption(options::OPT_fstack_protector_strong));
-    break;
-  case StackProtectorMode::All:
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fstack_protector_all));
-    break;
-  }
+  // カナリアは、環境が決める GSBASE の欄にある。--stack-protector=none でも、
+  // 関数ごとの属性（stack_protect）が保護を求めるので、欄の位置はいつも書く。
+  if (!EnvInfo.CanaryOffset.empty())
+    Joined(options::OPT_mstack_protector_guard_offset_EQ, EnvInfo.CanaryOffset);
+  if (StackProtectorOption)
+    Flag(StackProtectorOption);
 
   switch (FramePointer) {
   case FramePointerMode::None:
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_fomit_frame_pointer));
+    Flag(options::OPT_fomit_frame_pointer);
     break;
   case FramePointerMode::NonLeaf:
     // 葉の関数も rbp を一般のレジスターに使わず、フレームの連なりを保つ。
-    DAL->AddFlagArg(nullptr,
-                    Opts.getOption(options::OPT_fno_omit_frame_pointer));
-    DAL->AddFlagArg(nullptr,
-                    Opts.getOption(options::OPT_momit_leaf_frame_pointer));
-    DAL->AddFlagArg(nullptr,
-                    Opts.getOption(options::OPT_mreserve_frame_pointer_reg));
+    Flag(options::OPT_fno_omit_frame_pointer);
+    Flag(options::OPT_momit_leaf_frame_pointer);
+    Flag(options::OPT_mreserve_frame_pointer_reg);
     break;
   case FramePointerMode::All:
-    DAL->AddFlagArg(nullptr,
-                    Opts.getOption(options::OPT_fno_omit_frame_pointer));
-    DAL->AddFlagArg(nullptr,
-                    Opts.getOption(options::OPT_mno_omit_leaf_frame_pointer));
+    Flag(options::OPT_fno_omit_frame_pointer);
+    Flag(options::OPT_mno_omit_leaf_frame_pointer);
     break;
   }
 
-  if (Debug == DebugTables::Lines)
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_gline_tables_only));
+  if (DebugTables)
+    Flag(options::OPT_gline_tables_only);
 
-  if (Env == Environment::Kernel)
-    DAL->AddJoinedArg(nullptr, Opts.getOption(options::OPT_mharden_sls_EQ),
-                      "return");
+  if (EnvInfo.has(HardenSLS))
+    Joined(options::OPT_mharden_sls_EQ, "return");
 
   if (!SIMDInstructionsEnabled)
-    DAL->AddFlagArg(nullptr, Opts.getOption(options::OPT_mno_implicit_float));
+    Flag(options::OPT_mno_implicit_float);
+
+  if (Args.getLastArgValue(options::OPT_nocturne_signed_overflow_EQ) == "trap")
+    Flag(options::OPT_ftrapv);
+  StringRef AutoInit = Args.getLastArgValue(options::OPT_nocturne_auto_init_EQ);
+  if (!AutoInit.empty() && AutoInit != "none")
+    Joined(options::OPT_ftrivial_auto_var_init, AutoInit);
+
+  if (UndefinedSanitizer) {
+    Joined(options::OPT_fsanitize_EQ, "undefined");
+    Joined(options::OPT_fsanitize_trap_EQ, "undefined");
+  }
+
+  // 警告：基の組、誤りへの格上げ、警告ごとの制御の順（後の物が勝つ）。
+  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_warnings_EQ)) {
+    for (const WarningSet &W : WarningSets)
+      if (W.Name == A->getValue()) {
+        for (StringRef Group : W.Groups)
+          Joined(options::OPT_W_Joined, Group);
+        if (W.Silence)
+          Flag(options::OPT_w);
+      }
+  }
+  if (Args.getLastArgValue(options::OPT_nocturne_warnings_as_errors_EQ) ==
+      "yes")
+    Joined(options::OPT_W_Joined, "error");
+  for (const Arg *A : Args.filtered(options::OPT_nocturne_warning_EQ)) {
+    auto [Name, Action] = StringRef(A->getValue()).rsplit('=');
+    for (const WarningAction &W : WarningActions)
+      if (W.Name == Action)
+        for (StringRef Form : W.Forms)
+          Joined(options::OPT_W_Joined, DAL->MakeArgString(Twine(Form) + Name));
+  }
 
   return DAL;
 }
@@ -798,22 +1128,20 @@ void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
     addSystemInclude(DriverArgs, CC1Args, P);
   }
 
-  // --sdk=none（および user 以外の環境）では SDK ヘッダーを一切探索しない。
-  if (Env == Environment::User && !SDKPath.empty()) {
+  // SDK の見出しは、SDK を持つ user 環境だけが探す（2.2）。
+  if (environmentEntry(Env).has(Hosted) && !SDKPath.empty()) {
     SmallString<128> P(SDKPath);
-    appendSDKSubpath(P, "Include");
+    appendPath(P, "Include");
     addSystemInclude(DriverArgs, CC1Args, P);
   }
 }
 
 void Nocturne::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
                                             ArgStringList &CC1Args) const {
-  // --sdk=none（および user 以外の環境）では SDK C++ ヘッダーを一切探索しない。
-  // 配置は <sdk>\Include\C++（Include/c++/v1 は持たない）。
-  if (Env == Environment::User && !SDKPath.empty()) {
+  // SDK の C++ の見出しは <sdk>\Include\C++（2.3）。
+  if (environmentEntry(Env).has(Hosted) && !SDKPath.empty()) {
     SmallString<128> P(SDKPath);
-    appendSDKSubpath(P, "Include");
-    appendSDKSubpath(P, "C++");
+    appendPath(P, "Include", "C++");
     addSystemInclude(DriverArgs, CC1Args, P);
   }
 }
@@ -829,15 +1157,16 @@ Nocturne::getSupportedSanitizers(BoundArch BA,
 void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
                                      ArgStringList &CC1Args, BoundArch,
                                      Action::OffloadKind) const {
-  // C / C++ インラインアセンブリーは常に Intel 構文（docs/nocturne-native-abi.md §0）。
+  // C と C++ のインラインアセンブリーは Intel 構文（docs/nocturne-native-abi.md
+  // の §0）。
   CC1Args.push_back("-inline-asm=intel");
 
-  // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤りと、
-  // TLS が無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。
-  CC1Args.push_back(
-      DriverArgs.MakeArgString(Twine("-nocturne-environment=") + envName(Env)));
+  // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤り、TLS が
+  // 無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。
+  CC1Args.push_back(DriverArgs.MakeArgString(Twine("-nocturne-environment=") +
+                                             environmentEntry(Env).Name));
 
-  // 機能の名前と道の条件（docs/nocturne-clang-cli.md の 2.4）。並べた順のまま。
+  // 機能の名前と道の条件（2.4）。並べた順のまま。
   for (const Arg *A : DriverArgs.filtered(options::OPT_nocturne_feature_EQ,
                                           options::OPT_nocturne_path_EQ)) {
     CC1Args.push_back(A->getOption().matches(options::OPT_nocturne_feature_EQ)
@@ -846,25 +1175,32 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
     CC1Args.push_back(A->getValue());
   }
 
-  // user 環境は、コンパイラーが出す呼び出しを core.NLIB からインポートする。
-  // 自分のイメージの名前のライブラリーは、インポートにしない（2.1、2.2）。
-  if (Env == Environment::User)
+  // user 環境は、コンパイラーが出す呼び出しを中核のライブラリーからインポート
+  // する。自分のイメージの名前のライブラリーは、インポートにしない（2.1、2.2）。
+  if (environmentEntry(Env).has(Hosted))
     CC1Args.push_back("-nocturne-libcall-imports");
   if (std::optional<std::string> Name = getImageName(DriverArgs)) {
     CC1Args.push_back("-nocturne-image-name");
     CC1Args.push_back(DriverArgs.MakeArgString(*Name));
   }
 
-  // スタックの頁を、低い番地へ向かって一つずつ触る（どの環境もガードの頁を持つ）。
+  // 診断に出すパスの置き換え（--remap-path= の「診断」）。
+  for (const Arg *A :
+       DriverArgs.filtered(options::OPT_nocturne_remap_path_EQ)) {
+    CC1Args.push_back("-nocturne-diagnostics-path-map");
+    CC1Args.push_back(A->getValue());
+  }
+
+  // スタックの頁を、低い番地へ向かって一つずつ触る（どの環境もガードの頁を
+  // 持つ）。
   CC1Args.push_back("-fstack-clash-protection");
 
   // CoreFoundation の定数の文字列は無い（__CONSTANT_CFSTRINGS__ を出さない）。
   CC1Args.push_back("-fno-constant-cfstrings");
 
   // x87 と MMX は、どの環境でも使わない（docs/nocturne-native-abi.md の §0）。
-  // 浮動小数とベクターは、ベクターのレジスターで扱う。
-  // --simd-instructions=no のときは sse も切る（呼び出し規約は変えない）。
-  // ベクターの機能は全部 sse を前提に持つので、それも全部切れる。
+  // --simd-instructions=no のときは sse も切る（呼び出しの形は変えない。
+  // ベクターの機能は全部 sse を前提に持つので、それも全部切れる）。
   static constexpr const char *AlwaysDisabled[] = {"-x87", "-mmx"};
   static constexpr const char *SIMDDisabled[] = {"-sse"};
   auto Disable = [&](llvm::ArrayRef<const char *> Features) {
@@ -876,4 +1212,105 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
   Disable(AlwaysDisabled);
   if (!SIMDInstructionsEnabled)
     Disable(SIMDDisabled);
+}
+
+void Nocturne::addClangReportArgs(Compilation &C,
+                                  ArgStringList &CC1Args) const {
+  const ArgList &Args = C.getArgs();
+  // cc1 の各ジョブは、自分の部分を一時ファイルに書く。全部のジョブの後に
+  // finishCompilation がまとめる。
+  auto Fragment = [&](StringRef Suffix) {
+    return C.addTempFile(
+        Args.MakeArgString(getDriver().GetTemporaryPath("report", Suffix)));
+  };
+
+  if (Args.hasArg(options::OPT_nocturne_deps_out_EQ)) {
+    const char *Path = Fragment("ndep");
+    DepsFragments.push_back(Path);
+    CC1Args.push_back("-nocturne-deps-file");
+    CC1Args.push_back(Path);
+    if (DepsSystem)
+      CC1Args.push_back("-nocturne-deps-system");
+    if (DepsMisses)
+      CC1Args.push_back("-nocturne-deps-misses");
+    CC1Args.push_back(
+        Args.MakeArgString(Twine("-nocturne-deps-modules=") + DepsModules));
+  }
+
+  if (clang::nocturne::isStructured(DiagnosticsFormat)) {
+    const char *Path = Fragment("json");
+    DiagnosticsFragments.push_back(Path);
+    CC1Args.push_back("-fdiagnostics-format");
+    CC1Args.push_back(DiagnosticsFormat == DiagnosticOptions::SARIF ? "sarif"
+                                                                    : "json");
+    CC1Args.push_back("-nocturne-diagnostics-file");
+    CC1Args.push_back(Path);
+  }
+}
+
+bool Nocturne::finishCompilation(Compilation &C, bool Succeeded) const {
+  const Driver &D = getDriver();
+  const ArgList &Args = C.getArgs();
+  if (!D.isNocturneMode())
+    return true;
+  bool Written = true;
+
+  // 依存の報告（3 章）。失敗の時は出力しない（前の報告も残さない）。何も
+  // 走らせない起動（--dry-run=yes と、照会して終わる起動）は書かない。
+  const Arg *DepsOut = Args.getLastArg(options::OPT_nocturne_deps_out_EQ);
+  if (DepsOut && !DryRun) {
+    if (!Succeeded) {
+      llvm::sys::fs::remove(DepsOut->getValue());
+    } else if (!C.getJobs().empty()) {
+      using Kind = clang::nocturne::DependencyKind;
+      clang::nocturne::DependencyReport Report;
+      // 生成した全部の成果物：主出力、.npcm、.NDBG。
+      if (Emit != EmitKind::SyntaxOnly)
+        if (const Arg *A = Args.getLastArg(options::OPT_nocturne_out_EQ))
+          Report.add(Kind::Out, A->getValue());
+      for (unsigned Id : {options::OPT_nocturne_module_output_EQ,
+                          options::OPT_nocturne_debug_out_EQ})
+        if (const Arg *A = Args.getLastArg(Id))
+          Report.add(Kind::Out, A->getValue());
+      for (const Arg *A : Args.filtered(options::OPT_INPUT))
+        Report.add(Kind::In, A->getValue());
+      for (const Arg *A : Args.filtered(options::OPT_nocturne_use_pch_EQ,
+                                        options::OPT_nocturne_pgo_use_EQ,
+                                        options::OPT_nocturne_pgo_sample_EQ,
+                                        options::OPT_nocturne_deps_extra_EQ))
+        Report.add(Kind::Dep, A->getValue());
+
+      llvm::Error Error = llvm::Error::success();
+      for (const std::string &Fragment : DepsFragments)
+        if (!Error)
+          Error = Report.addFile(Fragment);
+      if (!Error)
+        Error = Report.write(DepsOut->getValue());
+      if (Error) {
+        D.Diag(diag::err_drv_nocturne_report)
+            << "依存の報告" << DepsOut->getValue()
+            << llvm::toString(std::move(Error));
+        llvm::sys::fs::remove(DepsOut->getValue());
+        Written = false;
+      }
+    }
+  }
+
+  // 構造化した診断（2.5）。成功でも失敗でも書く。ドライバー自身の診断を先に
+  // 置くので、ドライバーがこの後に出す診断は無い。
+  if (clang::nocturne::isStructured(DiagnosticsFormat) &&
+      D.NocturneDriverDiagnostics) {
+    StringRef Out =
+        Args.getLastArgValue(options::OPT_nocturne_diagnostics_out_EQ);
+    if (llvm::Error Error = clang::nocturne::writeStructuredDiagnostics(
+            DiagnosticsFormat, DiagnosticsFragments,
+            *D.NocturneDriverDiagnostics, Out)) {
+      // 構造化した文書を書けない時は、そのことを知らせる先は標準エラーだけ。
+      llvm::errs() << D.Name << ": error: 構造化した診断 '" << Out
+                   << "' を書けない：" << llvm::toString(std::move(Error))
+                   << '\n';
+      Written = false;
+    }
+  }
+  return Written;
 }

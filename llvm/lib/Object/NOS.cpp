@@ -133,6 +133,13 @@ StringRef llvm::object::getNOSArchitectureName(Triple::ArchType Arch) {
   return {};
 }
 
+SmallVector<StringRef> llvm::object::getNOSArchitectureNames() {
+  SmallVector<StringRef> Names;
+  for (const NOSArchitecture &A : NOSArchitectures)
+    Names.push_back(A.Name);
+  return Names;
+}
+
 ArrayRef<StringLiteral> llvm::object::getNOSUnwindSavedNames(StringRef Name) {
   for (const NOSArchitecture &A : NOSArchitectures)
     if (A.Name == Name)

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -412,12 +413,14 @@ public:
 ///    SarifDocumentWriter::createRun, before invoking any of the result
 ///    aggregation methods such as SarifDocumentWriter::appendResult etc.
 class SarifDocumentWriter {
-private:
-  const llvm::StringRef SchemaURI{
+public:
+  /// SARIF の文書の "$schema"（SARIF 2.1.0 の 3.13.3）と "version"（3.13.2）。
+  static constexpr llvm::StringLiteral SchemaURI =
       "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/"
-      "sarif-schema-2.1.0.json"};
-  const llvm::StringRef SchemaVersion{"2.1.0"};
+      "sarif-schema-2.1.0.json";
+  static constexpr llvm::StringLiteral SchemaVersion = "2.1.0";
 
+private:
   /// \internal
   /// Return a pointer to the current tool. Asserts that a run exists.
   llvm::json::Object &getCurrentTool();
@@ -509,6 +512,9 @@ public:
   /// reported diagnostics, resulting in an expensive call.
   llvm::json::Object createDocument();
 
+  /// \p Filename を指す URI（RFC 3986）。完全パスは file の URI、それ以外は
+  /// 相対の参照にする。ドライブ文字と区切りで始まるパスは、どのホストでも完全
+  /// パスとして読む。
   static std::string fileNameToURI(llvm::StringRef Filename);
 
 private:

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -23,6 +24,7 @@
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/PointerUnion.h"
 #include "llvm/ADT/StringRef.h"
+#include <string>
 
 namespace clang {
 
@@ -78,10 +80,6 @@ protected:
                                      ArrayRef<CharSourceRange> Ranges,
                                      DiagOrStoredDiag Info) = 0;
 
-  virtual void emitDiagnosticLoc(FullSourceLoc Loc, PresumedLoc PLoc,
-                                 DiagnosticsEngine::Level Level,
-                                 ArrayRef<CharSourceRange> Ranges) = 0;
-
   virtual void emitCodeContext(FullSourceLoc Loc,
                                DiagnosticsEngine::Level Level,
                                SmallVectorImpl<CharSourceRange> &Ranges,
@@ -97,6 +95,11 @@ protected:
                                DiagnosticsEngine::Level Level) {}
   virtual void endDiagnostic(DiagOrStoredDiag D,
                              DiagnosticsEngine::Level Level) {}
+
+  /// 診断に出すファイルの名前：-fdiagnostics-absolute-paths の時は完全パスに
+  /// し、そのあと NocturneDiagnosticsPathMap の最初に合う接頭辞を置き換える。
+  std::string displayFilename(StringRef Filename,
+                              const SourceManager &SM) const;
 
 private:
   void emitBasicNote(StringRef Message);
@@ -135,6 +138,12 @@ public:
 
   void emitStoredDiagnostic(StoredDiagnostic &Diag);
 };
+
+/// \p Ranges を、点 \p CaretLoc と同じファイルの、その点の周りに出す範囲に
+/// 写す。マクロの展開の中の範囲は、点と同じ展開の段まで呼び出し元を辿る。
+void mapDiagnosticRanges(FullSourceLoc CaretLoc,
+                         ArrayRef<CharSourceRange> Ranges,
+                         SmallVectorImpl<CharSourceRange> &SpellingRanges);
 
 /// Subclass of DiagnosticRender that turns all subdiagostics into explicit
 /// notes.  It is up to subclasses to further define the behavior.

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -233,6 +234,9 @@ public:
   Register getInitialCFARegister(const MachineFunction &MF) const override;
 
   DwarfFrameBase getDwarfFrameBase(const MachineFunction &MF) const override;
+
+  Expected<NOSUnwindFrame>
+  getNOSUnwindFrame(const MachineFunction &MF) const override;
 
   /// Return true if the function has a redzone (accessible bytes past the
   /// frame of the top of stack function) as part of it's ABI.

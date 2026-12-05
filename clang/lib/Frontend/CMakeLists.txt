@@ -30,10 +30,10 @@ add_clang_library(clangFrontend
   LogDiagnosticPrinter.cpp
   ModuleDependencyCollector.cpp
   MultiplexConsumer.cpp
+  NocturneDependencyCollector.cpp
+  NocturneDiagnosticPrinter.cpp
   PrecompiledPreamble.cpp
   PrintPreprocessedOutput.cpp
-  SARIFDiagnostic.cpp
-  SARIFDiagnosticPrinter.cpp
   SerializedDiagnosticPrinter.cpp
   SerializedDiagnosticReader.cpp
   StandaloneDiagnostic.cpp

@@ -97,6 +97,11 @@ def FC1Option : OptionVisibility;
 // are made available when the driver is running in DXC compatibility mode.
 def DXCOption : OptionVisibility;
 
+// NocturneOption - Nocturne のコンパイラー（既定の対象が Nocturne の clang）の
+// 引数。Nocturne のコンパイラーは、この見え方の引数だけを受ける
+// （docs/nocturne-clang-cli.md）。
+def NocturneOption : OptionVisibility;
+
 /////////
 // Docs
 
@@ -804,8 +809,10 @@ def L : JoinedOrSeparate<["-"], "L">, Flags<[RenderJoined]>, Group<Link_Group>,
     Visibility<[ClangOption, FlangOption]>,
     MetaVarName<"<dir>">, HelpText<"Add directory to library search path">;
 def embed_dir_EQ : Joined<["--"], "embed-dir=">, Group<Preprocessor_Group>,
-    Visibility<[ClangOption, CC1Option]>, MetaVarName<"<dir>">,
-    HelpText<"Add directory to embed search path">;
+    Visibility<[ClangOption, CC1Option, NocturneOption]>, MetaVarName<"<dir>">,
+    HelpText<"Add directory to embed search path">,
+    HelpTextForVariants<[NocturneOption],
+                        "#embed で探すフォルダー（完全パス）。複数書ける">;
 def MD : Flag<["-"], "MD">, Group<M_Group>,
     HelpText<"Write a depfile containing user and system headers">;
 def MMD : Flag<["-"], "MMD">, Group<M_Group>,
@@ -5265,6 +5272,8 @@ def help : Flag<["-", "--"], "help">,
                 FC1Option, FlangOption, DXCOption]>,
     HelpText<"Display available options">,
     MarshallingInfoFlag<FrontendOpts<"ShowHelp">>;
+def nocturne_help : Flag<["--"], "help">, Visibility<[NocturneOption]>,
+  Alias<help>, HelpText<"引数の一覧を表示して終わる">;
 def ibuiltininc : Flag<["-"], "ibuiltininc">, Group<clang_i_Group>,
   HelpText<"Enable builtin #include directories even when -nostdinc is used "
            "before or after -ibuiltininc. "
@@ -6662,69 +6671,131 @@ def segs__read__ : Joined<["-"], "segs_read_">;
 def shared_libgcc : Flag<["-"], "shared-libgcc">;
 def shared : Flag<["-", "--"], "shared">, Group<Link_Group>,
   Visibility<[ClangOption, FlangOption]>;
-def nocturne_emit_EQ : Joined<["--"], "emit=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne output kind (object, merged-object, assembly, preprocess, syntax-only, ir, bitcode, module-interface, pch, program, library, driver, kernel, uefi)">;
-def nocturne_out_EQ : Joined<["--"], "out=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne primary output file path">;
-def nocturne_name_EQ : Joined<["--"], "name=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne .NOS image name">;
-def nocturne_entry_EQ : Joined<["--"], "entry=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne .NOS entry point symbol name">;
-def nocturne_attach_EQ : Joined<["--"], "attach=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Attach a named data file to the .NOS image (<name>=<path>)">;
-def nocturne_environment_EQ : Joined<["--"], "environment=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne execution environment (user, freestanding, kernel, uefi)">;
-def nocturne_sdk_EQ : Joined<["--"], "sdk=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne SDK directory path, or 'none' for OS builds">;
-def nocturne_builtin_includes_EQ : Joined<["--"], "builtin-includes=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Search compiler builtin headers (yes, no)">;
-def nocturne_tls_model_EQ : Joined<["--"], "tls-model=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Nocturne TLS access model (direct, indexed)">;
-def nocturne_simd_instructions_EQ : Joined<["--"], "simd-instructions=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Permit SIMD instructions in function bodies without changing the Nocturne ABI (yes, no)">;
-def nocturne_stack_protector_EQ : Joined<["--"], "stack-protector=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Fixed GSBASE stack canary protection level (none, basic, strong, all)">;
-def nocturne_exceptions_EQ : Joined<["--"], "exceptions=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Enable C++ exception handling (yes, no)">;
-def nocturne_rtti_EQ : Joined<["--"], "rtti=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Enable C++ RTTI emission (yes, no)">;
-def nocturne_unwind_EQ : Joined<["--"], "unwind=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Emit NOS_TABLE_UNWIND entries (yes, no)">;
-def nocturne_define_EQ : Joined<["--"], "define=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Define preprocessor macro (<name> or <name>=<value>)">;
-def nocturne_undefine_EQ : Joined<["--"], "undefine=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Undefine preprocessor macro (<name>)">;
-def nocturne_lto_EQ : Joined<["--"], "lto=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Link-time optimization mode (none, thin, full)">;
-def nocturne_frame_pointer_EQ : Joined<["--"], "frame-pointer=">,
-  Visibility<[ClangOption]>,
-  HelpText<"rbp frame pointer policy (none, non-leaf, all)">;
-def nocturne_debug_EQ : Joined<["--"], "debug=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Granularity of the external .NDBG debug tables (none, lines, full)">;
-def nocturne_feature_EQ : Joined<["--"], "feature=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Feature names used by the whole translation unit (+<name> or -<name>, comma-separated; may repeat)">;
-def nocturne_path_EQ : Joined<["--"], "path=">,
-  Visibility<[ClangOption]>,
-  HelpText<"Give every function an optional path for this condition (may repeat; checked in the order given)">;
+// Nocturne のコンパイラーの引数（docs/nocturne-clang-cli.md）。Nocturne のコンパイラー
+// （既定の対象が Nocturne の clang）は、この見え方の引数だけを受ける。
+class NocturneArg<string name, string meta, string help>
+  : Joined<["--"], name>, Visibility<[NocturneOption]>, MetaVarName<meta>,
+    HelpText<help>;
+
+def nocturne_emit_EQ : NocturneArg<"emit=", "<種類>",
+  "出力の種類：object、merged-object、assembly、preprocess、syntax-only、ir、"
+  "bitcode、module-interface、pch、program、library、driver、kernel、uefi（既定は program）">;
+def nocturne_out_EQ : NocturneArg<"out=", "<完全パス>", "主出力のファイル">;
+def nocturne_module_output_EQ : NocturneArg<"module-output=", "<完全パス>",
+  "--emit=object と同時に C++ のモジュールのインターフェース（.npcm）を書き出す所">;
+def nocturne_name_EQ : NocturneArg<"name=", "<イメージの名前>",
+  "イメージの名前（リンクの出力の既定は --out= のファイル名の幹）">;
+def nocturne_entry_EQ : NocturneArg<"entry=", "<シンボル>", "入口のシンボル">;
+def nocturne_attach_EQ : NocturneArg<"attach=", "<名>=<完全パス>",
+  "ファイルを添付のデータとしてイメージに入れる。複数書ける">;
+def nocturne_tls_model_EQ : NocturneArg<"tls-model=", "<方式>",
+  "スレッドごとのデータの参照の方式：direct、indexed">;
+def nocturne_dry_run_EQ : NocturneArg<"dry-run=", "<yes|no>",
+  "実行せず、中で起動する引数の並びを表示する">;
+def nocturne_verbose_EQ : NocturneArg<"verbose=", "<yes|no>",
+  "見出しの探す順と、中で起動する引数の並びを表示する">;
+def nocturne_save_temps_EQ : NocturneArg<"save-temps=", "<none|out>",
+  "途中の生成物を --out= と同じフォルダーに残す">;
+def nocturne_print_EQ : NocturneArg<"print=", "<項目>",
+  "照会して終わる：cpus、features、diagnostics、resource-dir、sdk">;
+
+def nocturne_language_EQ : NocturneArg<"language=", "<言語>",
+  "入力の言語：c、c++、assembly、c-header、c++-header、c++-module、ir、bitcode、pcm">;
+def nocturne_architecture_EQ : NocturneArg<"architecture=", "<名前>",
+  "出す .NOBJ のアーキテクチャー（x86-64 など）">;
+def nocturne_environment_EQ : NocturneArg<"environment=", "<環境>",
+  "実行環境：user、freestanding、kernel、uefi">;
+
+def nocturne_sdk_EQ : NocturneArg<"sdk=", "<完全パス|none>",
+  "SDK の場所。none は OS 本体のビルド">;
+def nocturne_builtin_includes_EQ : NocturneArg<"builtin-includes=", "<yes|no>",
+  "コンパイラーの組み込みの見出しを探す">;
+def nocturne_include_EQ : NocturneArg<"include=", "<完全パス>",
+  "見出しを探すフォルダー（書いた順）。複数書ける">;
+def nocturne_define_EQ : NocturneArg<"define=", "<名前>[=<値>]",
+  "マクロを定義する。複数書ける">;
+def nocturne_undefine_EQ : NocturneArg<"undefine=", "<名前>",
+  "マクロの定義を消す。複数書ける">;
+def nocturne_use_pch_EQ : NocturneArg<"use-pch=", "<.npch の完全パス>",
+  "プリコンパイル済みの見出しを読む">;
+def nocturne_module_file_EQ : NocturneArg<"module-file=", "[<モジュール名>=]<.npcm の完全パス>",
+  "C++ のモジュールを明示して取り込む。複数書ける">;
+def nocturne_module_dir_EQ : NocturneArg<"module-dir=", "<完全パス>",
+  "C++ の .npcm を探すフォルダー。複数書ける">;
+def nocturne_module_name_EQ : NocturneArg<"module-name=", "<モジュール名>",
+  "モジュールの実装の単位が属するモジュールの名前">;
+
+def nocturne_optimize_EQ : NocturneArg<"optimize=", "<水準>",
+  "最適化の水準：none、debug、fast、size、minsize">;
+def nocturne_simd_instructions_EQ : NocturneArg<"simd-instructions=", "<yes|no>",
+  "関数の本体で SIMD の命令を使う（呼び方は変えない）">;
+def nocturne_fp_model_EQ : NocturneArg<"fp-model=", "<モデル>",
+  "浮動小数の演算のモデル：precise、strict、fast">;
+def nocturne_fp_contract_EQ : NocturneArg<"fp-contract=", "<on|off|fast>",
+  "積和の融合（FMA）">;
+def nocturne_signed_overflow_EQ : NocturneArg<"signed-overflow=", "<undefined|trap>",
+  "符号付きの整数のあふれの扱い">;
+def nocturne_frame_pointer_EQ : NocturneArg<"frame-pointer=", "<none|non-leaf|all>",
+  "rbp のフレームポインターを保つ方針">;
+def nocturne_unwind_EQ : NocturneArg<"unwind=", "<yes|no>",
+  "巻き戻しの記録（NOS_TABLE_UNWIND）を出す">;
+def nocturne_exceptions_EQ : NocturneArg<"exceptions=", "<yes|no>", "C++ の例外">;
+def nocturne_rtti_EQ : NocturneArg<"rtti=", "<yes|no>", "C++ の RTTI">;
+def nocturne_auto_init_EQ : NocturneArg<"auto-init=", "<none|zero|pattern>",
+  "初めの値の無い自動変数を自動で初期化する">;
+def nocturne_stack_protector_EQ : NocturneArg<"stack-protector=", "<none|basic|strong|all>",
+  "GSBASE の決まった欄のカナリアによるスタックの保護">;
+def nocturne_feature_EQ : NocturneArg<"feature=", "+<機能>|-<機能>",
+  "翻訳単位の全部に使う機能の名前。複数書ける">;
+def nocturne_path_EQ : NocturneArg<"path=", "<条件>",
+  "翻訳単位の全部の関数に、その条件の任意の道を作る。複数書ける（書いた順に照らす）">;
+def nocturne_lto_EQ : NocturneArg<"lto=", "<none|thin|full>", "リンクの時の最適化">;
+def nocturne_pgo_use_EQ : NocturneArg<"pgo-use=", "<完全パス>",
+  "プロファイルから最適化する">;
+def nocturne_pgo_sample_EQ : NocturneArg<"pgo-sample=", "<完全パス>",
+  "サンプルのプロファイルから最適化する">;
+def nocturne_sanitizer_EQ : NocturneArg<"sanitizer=", "<none|undefined>",
+  "実行の時の検査（undefined は止める命令で知らせる）。複数書ける">;
+def nocturne_debug_EQ : NocturneArg<"debug=", "<none|lines|full>",
+  "外の .NDBG の粒度">;
+def nocturne_debug_out_EQ : NocturneArg<"debug-out=", "<完全パス>",
+  "外の .NDBG の出力の所">;
+def nocturne_remap_path_EQ : NocturneArg<"remap-path=", "<元の接頭辞>=<新しい接頭辞>",
+  "__FILE__、診断、.NDBG のパスの置き換え。複数書ける">;
+def nocturne_time_trace_EQ : NocturneArg<"time-trace=", "<完全パス>",
+  "コンパイルの時間の記録の出力">;
+
+def nocturne_template_depth_EQ : NocturneArg<"template-depth=", "<非負整数>",
+  "テンプレートの具体化の深さの上限（既定 1024）">;
+def nocturne_constexpr_depth_EQ : NocturneArg<"constexpr-depth=", "<非負整数>",
+  "定数式の評価の呼び出しの深さの上限（既定 512）">;
+def nocturne_constexpr_steps_EQ : NocturneArg<"constexpr-steps=", "<非負整数>",
+  "定数式の評価の段数の上限（既定 1048576）">;
+def nocturne_bracket_depth_EQ : NocturneArg<"bracket-depth=", "<非負整数>",
+  "括弧の入れ子の上限（既定 2048）">;
+def nocturne_diagnostics_EQ : NocturneArg<"diagnostics=", "<text|json|sarif>",
+  "診断の出力の形式">;
+def nocturne_diagnostics_out_EQ : NocturneArg<"diagnostics-out=", "<完全パス>",
+  "構造化した診断の出力の所">;
+def nocturne_warnings_EQ : NocturneArg<"warnings=", "<default|all|extra|none>",
+  "警告の基の組">;
+def nocturne_warning_EQ : NocturneArg<"warning=", "<警告の名前>=<off|warn|error>",
+  "警告ごとの制御（書いた順）。複数書ける">;
+def nocturne_warnings_as_errors_EQ : NocturneArg<"warnings-as-errors=", "<yes|no>",
+  "警告を誤りとして扱う">;
+def nocturne_error_limit_EQ : NocturneArg<"error-limit=", "<非負整数>",
+  "誤りの数の上限（既定 20。0 は上限なし）">;
+
+def nocturne_deps_out_EQ : NocturneArg<"deps-out=", "<完全パス>",
+  "依存の報告（NDEP）の出力の所">;
+def nocturne_deps_system_EQ : NocturneArg<"deps-system=", "<yes|no>",
+  "SDK の見出しを DEP と MISS に含める">;
+def nocturne_deps_misses_EQ : NocturneArg<"deps-misses=", "<yes|no>",
+  "探す順の前の、無かった候補のパスを MISS に記録する">;
+def nocturne_deps_modules_EQ : NocturneArg<"deps-modules=", "<none|direct|all>",
+  "C++ の .npcm の依存を MOD に記録する範囲">;
+def nocturne_deps_extra_EQ : NocturneArg<"deps-extra=", "<完全パス>",
+  "DEP に足す依存のファイル。複数書ける">;
 def single__module : Flag<["-"], "single_module">;
 def specs_EQ : Joined<["-", "--"], "specs=">, Group<Link_Group>;
 def specs : Separate<["-", "--"], "specs">, Flags<[Unsupported]>;
@@ -6964,9 +7035,6 @@ def _include_with_prefix_before_EQ : Joined<["--"], "include-with-prefix-before=
 def _include_with_prefix_before : Separate<["--"], "include-with-prefix-before">, Alias<iwithprefixbefore>;
 def _include_with_prefix_EQ : Joined<["--"], "include-with-prefix=">, Alias<iwithprefix>;
 def _include_with_prefix : Separate<["--"], "include-with-prefix">, Alias<iwithprefix>;
-def _include_EQ : Joined<["--"], "include=">, Alias<include_>;
-def _language_EQ : Joined<["--"], "language=">, Alias<x>;
-def _language : Separate<["--"], "language">, Alias<x>;
 def _library_directory_EQ : Joined<["--"], "library-directory=">, Alias<L>;
 def _library_directory : Separate<["--"], "library-directory">, Alias<L>;
 def _no_line_commands : Flag<["--"], "no-line-commands">, Alias<P>;
@@ -6976,8 +7044,6 @@ def _no_undefined : Flag<["--"], "no-undefined">, Flags<[LinkerInput]>;
 def _no_warnings : Flag<["--"], "no-warnings">,
   Visibility<[ClangOption, CC1Option, FlangOption, FC1Option]>,
   Alias<w>;
-def _optimize_EQ : Joined<["--"], "optimize=">, Alias<O>;
-def _optimize : Flag<["--"], "optimize">, Alias<O>;
 def _output_class_directory_EQ : Joined<["--"], "output-class-directory=">, Alias<foutput_class_dir_EQ>;
 def _output_class_directory : Separate<["--"], "output-class-directory">, Alias<foutput_class_dir_EQ>;
 def _output_EQ : Joined<["--"], "output=">, Alias<o>;
@@ -7006,8 +7072,9 @@ def _serialize_diags : Separate<["-", "--"], "serialize-diagnostics">,
   HelpText<"Serialize compiler diagnostics to a file">;
 // We give --version different semantics from -version.
 def _version : Flag<["--"], "version">,
-  Visibility<[ClangOption, CLOption, DXCOption, FlangOption]>,
-  HelpText<"Print version information">;
+  Visibility<[ClangOption, CLOption, DXCOption, FlangOption, NocturneOption]>,
+  HelpText<"Print version information">,
+  HelpTextForVariants<[NocturneOption], "版を表示して終わる">;
 def _signed_char : Flag<["--"], "signed-char">, Alias<fsigned_char>;
 def _std : Separate<["--"], "std">, Alias<std_EQ>;
 def _stdlib : Separate<["--"], "stdlib">, Alias<stdlib_EQ>;
@@ -8369,6 +8436,20 @@ let Visibility = [CC1Option] in {
 def sys_header_deps : Flag<["-"], "sys-header-deps">,
   HelpText<"Include system headers in dependency output">,
   MarshallingInfoFlag<DependencyOutputOpts<"IncludeSystemHeaders">>;
+def nocturne_deps_file : Separate<["-"], "nocturne-deps-file">,
+  HelpText<"この翻訳単位の依存の報告（NDEP。docs/nocturne-clang-cli.md の 3 章）を書くファイル">,
+  MarshallingInfoString<DependencyOutputOpts<"NocturneDepsFile">>;
+def nocturne_deps_system : Flag<["-"], "nocturne-deps-system">,
+  HelpText<"システムの見出しのフォルダーの物も、NDEP の DEP と MISS に含める">,
+  MarshallingInfoFlag<DependencyOutputOpts<"NocturneDepsSystem">>;
+def nocturne_deps_misses : Flag<["-"], "nocturne-deps-misses">,
+  HelpText<"探す順の前で無かった候補のパスを、NDEP の MISS に記録する">,
+  MarshallingInfoFlag<DependencyOutputOpts<"NocturneDepsMisses">>;
+def nocturne_deps_modules_cc1 : Joined<["-"], "nocturne-deps-modules=">,
+  HelpText<"C++ の .npcm を NDEP の MOD に記録する範囲">,
+  Values<"none,direct,all">,
+  NormalizedValues<["MFDK_None", "MFDK_Direct", "MFDK_All"]>,
+  MarshallingInfoEnum<DependencyOutputOpts<"NocturneDepsModules">, "MFDK_None">;
 def module_file_deps_EQ : Joined<["-"], "module-file-deps=">,
   HelpText<"Include module files in dependency output">,
   Values<"none,all,direct">,
@@ -8406,9 +8487,15 @@ def diagnostic_serialized_file : Separate<["-"], "serialize-diagnostic-file">,
 
 def fdiagnostics_format : Separate<["-"], "fdiagnostics-format">,
   HelpText<"Change diagnostic formatting to match IDE and command line tools">,
-  Values<"clang,msvc,vi,sarif,SARIF">,
-  NormalizedValuesScope<"DiagnosticOptions">, NormalizedValues<["Clang", "MSVC", "Vi", "SARIF", "SARIF"]>,
+  Values<"clang,msvc,vi,sarif,SARIF,json">,
+  NormalizedValuesScope<"DiagnosticOptions">, NormalizedValues<["Clang", "MSVC", "Vi", "SARIF", "SARIF", "JSON"]>,
   MarshallingInfoEnum<DiagnosticOpts<"Format">, "Clang">;
+def nocturne_diagnostics_file : Separate<["-"], "nocturne-diagnostics-file">,
+  HelpText<"構造化した診断（-fdiagnostics-format の sarif と json）を書くファイル">,
+  MarshallingInfoString<DiagnosticOpts<"NocturneDiagnosticsFile">>;
+def nocturne_diagnostics_path_map : Separate<["-"], "nocturne-diagnostics-path-map">,
+  HelpText<"診断に出すパスの接頭辞の置き換え（<元>=<新>）。書いた順に照らす">,
+  MarshallingInfoStringVector<DiagnosticOpts<"NocturneDiagnosticsPathMap">>;
 def fdiagnostics_show_category : Separate<["-"], "fdiagnostics-show-category">,
   HelpText<"Print diagnostic category">,
   Values<"none,id,name">,

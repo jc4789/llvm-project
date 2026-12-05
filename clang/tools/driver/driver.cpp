@@ -14,6 +14,7 @@
 #include "clang/Driver/Driver.h"
 #include "clang/Basic/DiagnosticOptions.h"
 #include "clang/Basic/HeaderInclude.h"
+#include "clang/Basic/NocturneDiagnostics.h"
 #include "clang/Basic/Stack.h"
 #include "clang/Config/config.h"
 #include "clang/Driver/Compilation.h"
@@ -51,6 +52,7 @@
 #include "llvm/Support/VirtualFileSystem.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Host.h"
+#include "llvm/TargetParser/Triple.h"
 #include <memory>
 #include <optional>
 #include <set>
@@ -260,11 +262,20 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
   bool ClangCLMode =
       IsClangCL(getDriverMode(ProgName, llvm::ArrayRef(Args).slice(1)));
 
+  // Nocturne のコンパイラー（既定の対象が Nocturne の clang）は、引数のファイル、
+  // 環境変数、プログラムの名前の接頭辞を読まない（docs/nocturne-clang-cli.md の
+  // 1 章と 5 章）。
+  const bool NocturneMode =
+      llvm::Triple(llvm::sys::getDefaultTargetTriple()).isOSNocturne();
+
   auto VFS = llvm::vfs::getRealFileSystem();
 
-  if (llvm::Error Err = expandResponseFiles(Args, ClangCLMode, A, VFS.get())) {
-    llvm::errs() << toString(std::move(Err)) << '\n';
-    return 1;
+  if (!NocturneMode) {
+    if (llvm::Error Err =
+            expandResponseFiles(Args, ClangCLMode, A, VFS.get())) {
+      llvm::errs() << toString(std::move(Err)) << '\n';
+      return 1;
+    }
   }
 
   // Handle -cc1 integrated tools.
@@ -316,7 +327,8 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
   llvm::StringSet<> SavedStrings;
   // Handle CCC_OVERRIDE_OPTIONS, used for editing a command line behind the
   // scenes.
-  if (const char *OverrideStr = ::getenv("CCC_OVERRIDE_OPTIONS")) {
+  if (const char *OverrideStr =
+          NocturneMode ? nullptr : ::getenv("CCC_OVERRIDE_OPTIONS")) {
     // FIXME: Driver shouldn't take extra initial argument.
     driver::applyOverrideOptions(Args, OverrideStr, SavedStrings,
                                  "CCC_OVERRIDE_OPTIONS", &llvm::errs());
@@ -335,17 +347,41 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
                            .Case("-fintegrated-cc1", false)
                            .Default(UseNewCC1Process);
 
-  std::unique_ptr<DiagnosticOptions> DiagOpts = CreateAndPopulateDiagOpts(Args);
+  // Nocturne のコンパイラーの診断は色を付けず（端末の制御の列を出さない）、
+  // --diagnostics=json か sarif の時は、ドライバー自身の診断も構造化した文書に
+  // 入れる（2.5）。
+  std::unique_ptr<DiagnosticOptions> DiagOpts;
+  std::optional<nocturne::DriverDiagnosticsCollector> NocturneCollector;
+  if (NocturneMode) {
+    DiagOpts = std::make_unique<DiagnosticOptions>();
+    DiagOpts->setShowColors(ShowColorsKind::Off);
+    unsigned MissingIndex, MissingCount;
+    llvm::opt::InputArgList Parsed = getDriverOptTable().ParseArgs(
+        llvm::ArrayRef(Args).slice(1), MissingIndex, MissingCount,
+        llvm::opt::Visibility(options::NocturneOption));
+    StringRef Format =
+        Parsed.getLastArgValue(options::OPT_nocturne_diagnostics_EQ);
+    if (Format == "json" || Format == "sarif")
+      NocturneCollector.emplace();
+  } else {
+    DiagOpts = CreateAndPopulateDiagOpts(Args);
+  }
   // Driver's diagnostics don't use suppression mappings, so don't bother
   // parsing them. CC1 still receives full args, so this doesn't impact other
   // actions.
   DiagOpts->DiagnosticSuppressionMappingsFile.clear();
 
-  TextDiagnosticPrinter *DiagClient =
-      new TextDiagnosticPrinter(llvm::errs(), *DiagOpts);
-  FixupDiagPrefixExeName(DiagClient, ProgName);
+  DiagnosticConsumer *DiagClient;
+  if (NocturneCollector) {
+    DiagClient = &*NocturneCollector;
+  } else {
+    auto *TextClient = new TextDiagnosticPrinter(llvm::errs(), *DiagOpts);
+    FixupDiagPrefixExeName(TextClient, ProgName);
+    DiagClient = TextClient;
+  }
 
-  DiagnosticsEngine Diags(DiagnosticIDs::create(), *DiagOpts, DiagClient);
+  DiagnosticsEngine Diags(DiagnosticIDs::create(), *DiagOpts, DiagClient,
+                          /*ShouldOwnClient=*/!NocturneCollector);
 
   if (!DiagOpts->DiagnosticSerializationFile.empty()) {
     auto SerializedConsumer =
@@ -359,6 +395,8 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
 
   Driver TheDriver(Path, llvm::sys::getDefaultTargetTriple(), Diags,
                    /*Title=*/"clang LLVM compiler", VFS);
+  if (NocturneCollector)
+    TheDriver.NocturneDriverDiagnostics = &*NocturneCollector;
   auto TargetAndMode = ToolChain::getTargetAndModeFromProgramName(ProgName);
   TheDriver.setTargetAndMode(TargetAndMode);
   // If -canonical-prefixes is set, GetExecutablePath will have resolved Path
@@ -369,10 +407,14 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
   if (ToolContext.NeedsPrependArg || CanonicalPrefixes)
     TheDriver.setPrependArg(ToolContext.PrependArg);
 
-  insertTargetAndModeArgs(TargetAndMode, Args, SavedStrings);
+  // Nocturne のコンパイラーの起動の形（clang か clang++）は、プログラムの名前
+  // から BuildCompilation が決める。
+  if (!NocturneMode) {
+    insertTargetAndModeArgs(TargetAndMode, Args, SavedStrings);
 
-  if (!SetBackdoorDriverOutputsFromEnvVars(TheDriver))
-    return 1;
+    if (!SetBackdoorDriverOutputsFromEnvVars(TheDriver))
+      return 1;
+  }
 
   auto ExecuteCC1WithContext = [&ToolContext,
                                 &VFS](SmallVectorImpl<const char *> &ArgV) {
@@ -403,7 +445,10 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
     }
     ReproLevel = *Level;
   }
-  if (!!::getenv("FORCE_CLANG_DIAGNOSTICS_CRASH"))
+  // Nocturne のコンパイラーは、落ちた時の再現の台本（シェルの台本）を作らない。
+  if (NocturneMode)
+    ReproLevel = Driver::ReproLevel::Off;
+  else if (!!::getenv("FORCE_CLANG_DIAGNOSTICS_CRASH"))
     ReproLevel = Driver::ReproLevel::Always;
 
   int Res = 1;
@@ -446,9 +491,15 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
     }
   }
 
+  // 全部のジョブの後の報告（依存の報告、構造化した診断）。
+  if (!TheDriver.finishCompilation(*C, Res == 0 && !C->containsError() &&
+                                           !Diags.hasErrorOccurred()) &&
+      Res == 0)
+    Res = 1;
+
   // Print the bug report message that would be printed if we did actually
   // crash, but only if we're crashing due to FORCE_CLANG_DIAGNOSTICS_CRASH.
-  if (::getenv("FORCE_CLANG_DIAGNOSTICS_CRASH"))
+  if (!NocturneMode && ::getenv("FORCE_CLANG_DIAGNOSTICS_CRASH"))
     llvm::dbgs() << llvm::getBugReportMsg();
   if (FailingCommand != nullptr &&
     TheDriver.maybeGenerateCompilationDiagnostics(CommandStatus, ReproLevel,

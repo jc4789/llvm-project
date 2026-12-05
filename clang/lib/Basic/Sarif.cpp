@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -61,47 +62,47 @@ static std::string percentEncodeURICharacter(char C) {
   return "%" + llvm::toHex(StringRef(&C, 1));
 }
 
-/// \internal
-/// \brief Return a URI representing the given file name.
-///
-/// \param Filename The filename to be represented as URI.
-///
-/// \return RFC3986 URI representing the input file name.
 std::string SarifDocumentWriter::fileNameToURI(StringRef Filename) {
-  SmallString<32> Ret = StringRef("file://");
+  sys::path::Style Style = sys::path::Style::native;
+  if (!sys::path::is_absolute(Filename, Style) &&
+      sys::path::is_absolute(Filename, sys::path::Style::windows))
+    Style = sys::path::Style::windows;
 
-  // Get the root name to see if it has a URI authority.
-  StringRef Root = sys::path::root_name(Filename);
-  if (Root.starts_with("//")) {
-    // There is an authority, so add it to the URI.
-    Ret += Root.drop_front(2).str();
-  } else if (!Root.empty()) {
-    // There is no authority, so end the component and add the root to the URI.
-    Ret += Twine("/" + Root).str();
-  }
-
-  auto Iter = sys::path::begin(Filename), End = sys::path::end(Filename);
-  assert(Iter != End && "Expected there to be a non-root path component.");
-  // Add the rest of the path components, encoding any reserved characters;
-  // we skip past the first path component, as it was handled it above.
-  for (StringRef Component : llvm::make_range(++Iter, End)) {
-    // For reasons unknown to me, we may get a backslash with Windows native
-    // paths for the initial backslash following the drive component, which
-    // we need to ignore as a URI path part.
-    if (Component == "\\")
-      continue;
-
-    // Add the separator between the previous path part and the one being
-    // currently processed.
-    Ret += "/";
-
-    // URI encode the part.
-    for (char C : Component) {
-      Ret += percentEncodeURICharacter(C);
+  auto IsSeparator = [&](char C) { return sys::path::is_separator(C, Style); };
+  std::string Ret;
+  if (!sys::path::is_absolute(Filename, Style)) {
+    // 相対の参照（RFC 3986 の 4.2）。最初の区分の ':' が scheme の区切りと
+    // 読まれないよう、':' は全部符号化する。根の区切りは '/' になる。
+    for (StringRef Component : llvm::make_range(sys::path::begin(Filename, Style),
+                                                sys::path::end(Filename))) {
+      if (llvm::all_of(Component, IsSeparator)) {
+        Ret += '/';
+        continue;
+      }
+      if (!Ret.empty() && Ret.back() != '/')
+        Ret += '/';
+      for (char C : Component)
+        Ret += C == ':' ? std::string("%3A") : percentEncodeURICharacter(C);
     }
+    return Ret;
   }
 
-  return std::string(Ret);
+  // 二つの区切りで始まる根の名前は URI の authority になる。
+  Ret = "file://";
+  StringRef Root = sys::path::root_name(Filename, Style);
+  if (Root.size() > 2 && IsSeparator(Root[0]) && IsSeparator(Root[1]))
+    Ret += Root.drop_front(2);
+  else if (!Root.empty())
+    Ret += ("/" + Root).str();
+
+  StringRef Relative = sys::path::relative_path(Filename, Style);
+  for (StringRef Component : llvm::make_range(sys::path::begin(Relative, Style),
+                                              sys::path::end(Relative))) {
+    Ret += '/';
+    for (char C : Component)
+      Ret += percentEncodeURICharacter(C);
+  }
+  return Ret;
 }
 ///  @}
 

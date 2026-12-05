@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -1189,69 +1190,42 @@ OptionalFileEntryRef Preprocessor::LookupFile(
 }
 
 OptionalFileEntryRef Preprocessor::LookupEmbedFile(StringRef Filename,
+                                                   SourceLocation FilenameLoc,
                                                    bool isAngled,
                                                    bool OpenFile) {
-  FileManager &FM = this->getFileManager();
-  if (llvm::sys::path::is_absolute(Filename)) {
-    // lookup path or immediately fail
-    return FM.getOptionalFileRef(Filename, OpenFile, /*CacheFailure=*/true,
-                                 /*IsText=*/false);
-  }
-
-  auto SeparateComponents = [](SmallVectorImpl<char> &LookupPath,
-                               StringRef StartingFrom, StringRef FileName,
-                               bool RemoveInitialFileComponentFromLookupPath) {
-    llvm::sys::path::native(StartingFrom, LookupPath);
-    if (RemoveInitialFileComponentFromLookupPath)
-      llvm::sys::path::remove_filename(LookupPath);
-    if (!LookupPath.empty() &&
-        !llvm::sys::path::is_separator(LookupPath.back())) {
-      LookupPath.push_back(llvm::sys::path::get_separator().front());
-    }
-    LookupPath.append(FileName.begin(), FileName.end());
+  // \#embed の資源は見出しでないので、システムの見出しのフォルダーの物にしない。
+  auto Lookup = [&](StringRef Path) -> OptionalFileEntryRef {
+    llvm::ErrorOr<OptionalFileEntryRef> File =
+        HeaderInfo.lookupCandidate(Path, /*IsSystem=*/false, OpenFile,
+                                   /*CacheFailures=*/true, /*IsText=*/false);
+    if (File)
+      return *File;
+    Diag(FilenameLoc, diag::err_cannot_open_file)
+        << Path << File.getError().message();
+    return std::nullopt;
   };
 
-  // Otherwise, it's search time!
-  SmallString<512> LookupPath;
-  // Non-angled lookup
-  if (!isAngled) {
-    OptionalFileEntryRef LookupFromFile = getCurrentFileLexer()->getFileEntry();
-    if (LookupFromFile) {
-      // Use file-based lookup.
-      SmallString<1024> TmpDir;
-      TmpDir = LookupFromFile->getDir().getName();
-      llvm::sys::path::append(TmpDir, Filename);
-      if (!TmpDir.empty()) {
-        OptionalFileEntryRef ShouldBeEntry = FM.getOptionalFileRef(
-            TmpDir, OpenFile, /*CacheFailure=*/true, /*IsText=*/false);
-        if (ShouldBeEntry)
-          return ShouldBeEntry;
-      }
-    }
+  if (llvm::sys::path::is_absolute(Filename))
+    return Lookup(Filename);
 
-    // Otherwise, do working directory lookup.
-    LookupPath.clear();
-    auto MaybeWorkingDirEntry = FM.getOptionalDirectoryRef(".");
-    if (MaybeWorkingDirEntry) {
-      DirectoryEntryRef WorkingDirEntry = *MaybeWorkingDirEntry;
-      StringRef WorkingDir = WorkingDirEntry.getName();
-      if (!WorkingDir.empty()) {
-        SeparateComponents(LookupPath, WorkingDir, Filename, false);
-        OptionalFileEntryRef ShouldBeEntry = FM.getOptionalFileRef(
-            LookupPath, OpenFile, /*CacheFailure=*/true, /*IsText=*/false);
-        if (ShouldBeEntry)
-          return ShouldBeEntry;
-      }
+  // "" の資源は、取り込むファイルのフォルダーを先に探す。作業のフォルダーは
+  // 探さない（Nocturne の docs/nocturne-clang-cli.md の 1 章）。
+  SmallString<1024> Candidate;
+  if (!isAngled) {
+    if (OptionalFileEntryRef Includer =
+            getCurrentFileLexer()->getFileEntry()) {
+      Candidate = Includer->getDir().getName();
+      llvm::sys::path::append(Candidate, Filename);
+      if (OptionalFileEntryRef File = Lookup(Candidate))
+        return File;
     }
   }
 
-  for (const auto &Entry : PPOpts.EmbedEntries) {
-    LookupPath.clear();
-    SeparateComponents(LookupPath, Entry, Filename, false);
-    OptionalFileEntryRef ShouldBeEntry = FM.getOptionalFileRef(
-        LookupPath, OpenFile, /*CacheFailure=*/true, /*IsText=*/false);
-    if (ShouldBeEntry)
-      return ShouldBeEntry;
+  for (const std::string &Dir : PPOpts.EmbedEntries) {
+    Candidate = Dir;
+    llvm::sys::path::append(Candidate, Filename);
+    if (OptionalFileEntryRef File = Lookup(Candidate))
+      return File;
   }
   return std::nullopt;
 }
@@ -4141,8 +4115,8 @@ void Preprocessor::HandleEmbedDirective(SourceLocation HashLoc,
   if (Filename.empty())
     return;
 
-  OptionalFileEntryRef MaybeFileRef =
-      this->LookupEmbedFile(Filename, isAngled, /*OpenFile=*/true);
+  OptionalFileEntryRef MaybeFileRef = this->LookupEmbedFile(
+      Filename, FilenameTok.getLocation(), isAngled, /*OpenFile=*/true);
   if (!MaybeFileRef) {
     // could not find file
     if (Callbacks && Callbacks->EmbedFileNotFound(Filename)) {

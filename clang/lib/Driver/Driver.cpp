@@ -191,7 +191,8 @@ Driver::Driver(StringRef DriverExecutable, StringRef TargetTriple,
       CCPrintProcessStats(false), CCPrintInternalStats(false),
       TargetTriple(TargetTriple), Saver(Alloc), PrependArg(nullptr),
       PreferredLinker(CLANG_DEFAULT_LINKER), CheckInputsExist(true),
-      ProbePrecompiled(true), SuppressMissingInputWarning(false) {
+      ProbePrecompiled(true), SuppressMissingInputWarning(false),
+      NocturneMode(llvm::Triple(TargetTriple).isOSNocturne()) {
   // Provide a sane fallback if no VFS is specified.
   if (!this->VFS)
     this->VFS = llvm::vfs::getRealFileSystem();
@@ -287,7 +288,17 @@ InputArgList Driver::ParseArgStrings(ArrayRef<const char *> ArgStrings,
     unsigned DiagID;
     auto ArgString = A->getAsString(Args);
     std::string Nearest;
-    if (getOpts().findNearest(ArgString, Nearest, VisibilityMask) > 1) {
+    if (NocturneMode) {
+      // Nocturne のコンパイラーの引数は、docs/nocturne-clang-cli.md の物だけ
+      // （1 章）。ほかの見え方の引数を勧めない。
+      if (getOpts().findNearest(ArgString, Nearest, VisibilityMask) > 1) {
+        DiagID = diag::err_drv_nocturne_unknown_argument;
+        Diags.Report(DiagID) << ArgString;
+      } else {
+        DiagID = diag::err_drv_nocturne_unknown_argument_suggest;
+        Diags.Report(DiagID) << ArgString << Nearest;
+      }
+    } else if (getOpts().findNearest(ArgString, Nearest, VisibilityMask) > 1) {
       if (IsFlangMode()) {
         if (getOpts().findExact(ArgString, Nearest,
                                 llvm::opt::Visibility(options::FC1Option))) {
@@ -1456,6 +1467,11 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
   if (!DriverMode.empty())
     setDriverMode(DriverMode);
 
+  // Nocturne のコンパイラーの起動の形は、C と C++ の名前（clang、clang++）だけ。
+  // clang++ は、C++ のランタイム（cxx.NLIB）をリンクの入力に足す。
+  if (NocturneMode && !CCCIsCC() && !CCCIsCXX())
+    Diag(diag::err_drv_nocturne_driver_mode) << Name;
+
   // FIXME: What are we going to do with -V and -b?
 
   // Arguments specified in command line.
@@ -1463,8 +1479,9 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
   CLOptions = std::make_unique<InputArgList>(
       ParseArgStrings(ArgList.slice(1), /*UseDriverMode=*/true, ContainsError));
 
-  // Try parsing configuration file.
-  if (!ContainsError)
+  // Try parsing configuration file. Nocturne のコンパイラーは設定ファイルを
+  // 読まない（引数の並びが入力の全部：docs/nocturne-clang-cli.md の 1 章）。
+  if (!ContainsError && !NocturneMode)
     ContainsError = loadConfigFiles();
   bool HasConfigFileHead = !ContainsError && CfgOptionsHead;
   bool HasConfigFileTail = !ContainsError && CfgOptionsTail;
@@ -1606,7 +1623,8 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
     PrefixDirs.push_back(A->getValue(0));
   }
   if (std::optional<std::string> CompilerPathValue =
-          llvm::sys::Process::GetEnv("COMPILER_PATH")) {
+          NocturneMode ? std::nullopt
+                       : llvm::sys::Process::GetEnv("COMPILER_PATH")) {
     StringRef CompilerPath = *CompilerPathValue;
     while (!CompilerPath.empty()) {
       std::pair<StringRef, StringRef> Split =
@@ -1665,13 +1683,15 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
   // treating them as PCH, implicit modules or C++20 ones.
   // TODO: inferring the mode like this seems fragile (it meets the objective
   // of not requiring anything new for operation, however).
+  // Nocturne の C++ は C++23 だけ（cc1 の既定）。
   const Arg *Std = Args.getLastArg(options::OPT_std_EQ);
   ModulesModeCXX20 =
-      !Args.hasArg(options::OPT_fmodules) && Std &&
-      (Std->containsValue("c++20") || Std->containsValue("c++2a") ||
-       Std->containsValue("c++23") || Std->containsValue("c++2b") ||
-       Std->containsValue("c++26") || Std->containsValue("c++2c") ||
-       Std->containsValue("c++2d") || Std->containsValue("c++latest"));
+      NocturneMode ||
+      (!Args.hasArg(options::OPT_fmodules) && Std &&
+       (Std->containsValue("c++20") || Std->containsValue("c++2a") ||
+        Std->containsValue("c++23") || Std->containsValue("c++2b") ||
+        Std->containsValue("c++26") || Std->containsValue("c++2c") ||
+        Std->containsValue("c++2d") || Std->containsValue("c++latest")));
 
   // Process -fmodule-header{=} flags.
   if (Arg *A = Args.getLastArg(options::OPT_fmodule_header_EQ,
@@ -1698,8 +1718,10 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
       std::make_unique<InputArgList>(std::move(Args));
 
   // Owned by the host.
-  const ToolChain &TC =
-      getToolChain(*UArgs, computeTargetTriple(*this, TargetTriple, *UArgs));
+  const ToolChain &TC = getToolChain(
+      *UArgs, NocturneMode ? toolchains::Nocturne::computeTargetTriple(
+                                 *this, TargetTriple, *UArgs)
+                           : computeTargetTriple(*this, TargetTriple, *UArgs));
 
   {
     SmallVector<std::string> MultilibMacroDefinesStr =
@@ -1722,47 +1744,18 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
   // Perform the default argument translations.
   DerivedArgList *TranslatedArgs = TranslateInputArgs(*UArgs);
 
-  // Check if the environment version is valid except wasm case.
+  // Nocturne のコンパイラーの段の引数。Nocturne の対象は、Nocturne の
+  // コンパイラーの既定の対象としてだけ使える（ほかの起動の形の引数を受けない）。
   llvm::Triple Triple = TC.getTriple();
-  if (Triple.isOSNocturne()) {
-    const llvm::opt::OptTable &Opts = getOpts();
-    if (Arg *OutArg = TranslatedArgs->getLastArg(options::OPT_nocturne_out_EQ)) {
-      if (TranslatedArgs->hasArg(options::OPT_o)) {
-        Diag(diag::err_drv_argument_not_allowed_with)
-            << OutArg->getAsString(*TranslatedArgs) << "-o";
-      } else {
-        TranslatedArgs->AddSeparateArg(OutArg, Opts.getOption(options::OPT_o),
-                                       OutArg->getValue());
-      }
-    }
-    if (Arg *EmitArg =
-            TranslatedArgs->getLastArg(options::OPT_nocturne_emit_EQ)) {
-      StringRef EmitVal = EmitArg->getValue();
-      if (EmitVal == "preprocess") {
-        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_E));
-      } else if (EmitVal == "module-interface" || EmitVal == "pch") {
-        TranslatedArgs->AddFlagArg(EmitArg,
-                                   Opts.getOption(options::OPT__precompile));
-      } else if (EmitVal == "syntax-only") {
-        TranslatedArgs->AddFlagArg(EmitArg,
-                                   Opts.getOption(options::OPT_fsyntax_only));
-      } else if (EmitVal == "assembly") {
-        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_S));
-      } else if (EmitVal == "ir") {
-        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_S));
-        TranslatedArgs->AddFlagArg(EmitArg,
-                                   Opts.getOption(options::OPT_emit_llvm));
-      } else if (EmitVal == "bitcode") {
-        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_c));
-        TranslatedArgs->AddFlagArg(EmitArg,
-                                   Opts.getOption(options::OPT_emit_llvm));
-      } else if (EmitVal == "object") {
-        TranslatedArgs->AddFlagArg(EmitArg, Opts.getOption(options::OPT_c));
-      }
-      // Link emit kinds (merged-object, program, library, driver, kernel, uefi)
-      // run through phases::Link and invoke nos-link.
-    }
+  if (NocturneMode) {
+    if (static_cast<const toolchains::Nocturne &>(TC).addDriverArgs(
+            *TranslatedArgs))
+      SaveTemps = SaveTempsObj;
+  } else if (Triple.isOSNocturne()) {
+    Diag(diag::err_drv_nocturne_not_default_target) << Triple.str();
   }
+
+  // Check if the environment version is valid except wasm case.
   if (!Triple.isWasm()) {
     StringRef TripleVersionName = Triple.getEnvironmentVersionString();
     StringRef TripleObjectFormat =
@@ -2365,8 +2358,10 @@ void Driver::setUpResponseFiles(Compilation &C, Command &Cmd) {
   // Since commandLineFitsWithinSystemLimits() may underestimate system's
   // capacity if the tool does not support response files, there is a chance/
   // that things will just work without a response file, so we silently just
-  // skip it.
-  if (Cmd.getResponseFileSupport().ResponseKind ==
+  // skip it. Nocturne のコンパイラーは引数のファイルを使わない
+  // （docs/nocturne-clang-cli.md の 5 章）。
+  if (NocturneMode ||
+      Cmd.getResponseFileSupport().ResponseKind ==
           ResponseFileSupport::RF_None ||
       llvm::sys::commandLineFitsWithinSystemLimits(Cmd.getExecutable(),
                                                    Cmd.getArguments()))
@@ -2463,6 +2458,10 @@ int Driver::ExecuteCompilation(
     }
   }
   return Res;
+}
+
+bool Driver::finishCompilation(Compilation &C, bool Succeeded) {
+  return C.getDefaultToolChain().finishCompilation(C, Succeeded);
 }
 
 void Driver::PrintHelp(bool ShowHidden) const {
@@ -2607,6 +2606,13 @@ void Driver::HandleAutocompletions(StringRef PassedFlags) const {
 bool Driver::HandleImmediateArgs(Compilation &C) {
   // The order these options are handled in gcc is all over the place, but we
   // don't expect inconsistencies w.r.t. that to matter in practice.
+
+  if (NocturneMode)
+    if (const Arg *A = C.getArgs().getLastArg(options::OPT_nocturne_print_EQ)) {
+      static_cast<const toolchains::Nocturne &>(C.getDefaultToolChain())
+          .printQuery(A->getValue());
+      return false;
+    }
 
   if (C.getArgs().hasArg(options::OPT_dumpmachine)) {
     llvm::outs() << C.getDefaultToolChain().getTripleString() << '\n';
@@ -3137,6 +3143,11 @@ static types::ID CXXHeaderUnitType(ModuleHeaderMode HM) {
 // Construct a the list of inputs and their types.
 void Driver::BuildInputs(const ToolChain &TC, DerivedArgList &Args,
                          InputList &Inputs) const {
+  if (NocturneMode) {
+    static_cast<const toolchains::Nocturne &>(TC).buildInputs(Args, Inputs);
+    return;
+  }
+
   const llvm::opt::OptTable &Opts = getOpts();
   // Track the current user specified (-x) input. We also explicitly track the
   // argument used to set the type; we only want to claim the type when we
@@ -6550,9 +6561,9 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
   llvm::PrettyStackTraceString CrashInfo("Computing output path");
 
   auto GetTempSuffix = [&](types::ID Type) {
-    if (Type == types::TY_Object &&
-        C.getDefaultToolChain().getTriple().isOSBinFormatNOS())
-      return "NOBJ";
+    if (NocturneMode)
+      if (const char *Suffix = toolchains::Nocturne::getFileSuffix(Type))
+        return Suffix;
     return types::getTypeTempSuffix(Type, IsCLMode() || IsDXCMode());
   };
 
@@ -6730,20 +6741,6 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
           MakeCLOutputFilename(C.getArgs(), "", BaseName, types::TY_Image);
     } else {
       const char *DefaultName = getDefaultImageName();
-      if (C.getDefaultToolChain().getTriple().isOSBinFormatNOS()) {
-        StringRef Emit =
-            C.getArgs().getLastArgValue(options::OPT_nocturne_emit_EQ);
-        if (Emit == "merged-object")
-          DefaultName = "a.NOBJ";
-        else if (Emit == "library")
-          DefaultName = "a.NLIB";
-        else if (Emit == "driver")
-          DefaultName = "a.NDRV";
-        else if (Emit == "kernel")
-          DefaultName = "a.NKRN";
-        else if (Emit == "uefi")
-          DefaultName = "a.EFI";
-      }
       SmallString<128> Output(DefaultName);
       // HIP image for device compilation with -fno-gpu-rdc is per compilation
       // unit.
@@ -6940,6 +6937,18 @@ static bool ScanDirForExecutable(SmallString<128> &Dir, StringRef Name) {
 }
 
 std::string Driver::GetProgramPath(StringRef Name, const ToolChain &TC) const {
+  // Nocturne のコンパイラーは、道具（nos-link）をツールチェーンのプログラムの
+  // フォルダー（コンパイラーと同じフォルダー）からだけ探し、環境変数を読まない
+  // （docs/nocturne-clang-cli.md の 1 章）。
+  if (NocturneMode) {
+    SmallVector<StringRef, 4> Folders(TC.getProgramPaths().begin(),
+                                      TC.getProgramPaths().end());
+    if (llvm::ErrorOr<std::string> P =
+            llvm::sys::findProgramByName(Name, Folders))
+      return *P;
+    return std::string(Name);
+  }
+
   SmallVector<std::string, 2> TargetSpecificExecutables;
   generatePrefixedToolNames(Name, TC, TargetSpecificExecutables);
 
@@ -7492,6 +7501,8 @@ bool Driver::GetReleaseVersion(StringRef Str,
 
 llvm::opt::Visibility
 Driver::getOptionVisibilityMask(bool UseDriverMode) const {
+  if (NocturneMode)
+    return llvm::opt::Visibility(options::NocturneOption);
   if (!UseDriverMode)
     return llvm::opt::Visibility(options::ClangOption);
   if (IsCLMode())

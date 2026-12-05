@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -55,6 +56,7 @@
 #include "llvm/IR/Module.h"
 #include "llvm/IR/ModuleSlotTracker.h"
 #include "llvm/IR/Value.h"
+#include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCSymbol.h"
 #include "llvm/MC/SectionKind.h"
@@ -737,6 +739,12 @@ void MachineFunction::print(raw_ostream &OS, const SlotIndexes *Indexes) const {
 
 /// True if this function needs frame moves for debug or exceptions.
 bool MachineFunction::needsFrameMoves() const {
+  // Nocturne の巻き戻しの記録は、フレームを組む所が直に作る
+  // （TargetFrameLowering::getNOSUnwindFrame）。スタックの一覧はシャドウスタック
+  // から作り、.NDBG はフレームの記述を持たないので、DWARF の CFI は要らない。
+  if (getTarget().getMCAsmInfo().getExceptionHandlingType() ==
+      ExceptionHandling::Nocturne)
+    return false;
   // TODO: Ideally, what we'd like is to have a switch that allows emitting
   // synchronous (precise at call-sites only) CFA into .eh_frame. However, even
   // under this switch, we'd like .debug_frame to be precise when using -g. At

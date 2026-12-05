@@ -7,14 +7,13 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Nocturne の平坦 64 bit 巻き戻し記録とスコープ表（docs/nocturne-native-abi.md §0、
-// common/nos.h の struct nos_obj_unwind / nos_unwind_scope /
-// nos_unwind_site / nos_unwind_clause）を出す。
+// 関数の巻き戻しの記録（struct nos_obj_unwind）と、捕捉と片付けのスコープの表
+// （struct nos_unwind_scope・nos_unwind_site・nos_unwind_clause）を出す
+// （docs/nos.md の 3.8・5.1、docs/nocturne-native-abi.md の §0）。
 //
-// 記録の F と保存の場所は、フレームの組み立てが出した CFI_INSTRUCTION の
-// 並び（CFIInstrInserter と CFIFixup の後なので、命令の並びの順に読めば、
-// どの命令の所でも正しい）を、呼び出しの命令の所で読んで決める。記録は、
-// 呼び出しの所の状態が同じ範囲ごとに一つ。
+// 記録のフレームの戻し方は、フレームを組む所が関数ごとに一つ作る
+// （TargetFrameLowering::getNOSUnwindFrame）。記録は、呼び出しを持つ関数の塊
+// ごとに一つで、塊の全体を覆う。
 //
 //===----------------------------------------------------------------------===//
 
@@ -22,15 +21,13 @@
 #define LLVM_LIB_CODEGEN_ASMPRINTER_NOSEXCEPTION_H
 
 #include "EHStreamer.h"
-#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/SmallVector.h"
-#include <array>
-#include <utility>
+#include "llvm/CodeGen/TargetFrameLowering.h"
 
 namespace llvm {
 
 class GlobalValue;
-class MCCFIInstruction;
 class MCSection;
 class MCSymbol;
 
@@ -46,80 +43,34 @@ public:
   void beginBasicBlockSection(const MachineBasicBlock &MBB) override;
   void endBasicBlockSection(const MachineBasicBlock &MBB) override;
 
-  /// フレームの組み立ての CFI の命令を一つ読む（AsmPrinter の
-  /// emitCFIInstruction が、出す前に渡す）。
-  void frameInstruction(const MCCFIInstruction &Inst);
-  /// 呼び出しの命令の前に呼ぶ。
-  void beginCall(const MachineInstr &MI);
-
 private:
-  /// 呼び出しの所のフレームの状態。記録の frame と saved になる。
-  struct Frame {
-    uint64_t Base = 0;               ///< NOS_UNWIND_FRAME_POINTER か 0
-    uint64_t Offset = 0;             ///< F の基準のレジスターからの差
-    std::array<uint64_t, 6> Saved{}; ///< nos_obj_unwind の saved
-    bool operator==(const Frame &O) const {
-      return Base == O.Base && Offset == O.Offset && Saved == O.Saved;
-    }
-    bool operator!=(const Frame &O) const { return !(*this == O); }
-  };
-
-  /// CFI の規則の一行（CFA と、記録が持つレジスターの保存の場所）。
-  struct Row {
-    unsigned CfaRegister = 0;
-    int64_t CfaOffset = 0;
-    /// CFA がレジスターと差で決まる（式でない）。
-    bool CfaKnown = true;
-    /// 戻りのアドレスが [CFA - 8] にある。
-    bool ReturnKnown = true;
-    /// 記録の saved の順のレジスターの、CFA からの差。0 は保存していない。
-    std::array<int64_t, 6> Saved{};
-    /// 保存の場所が CFA からの差で書ける（別のレジスターや式でない）。
-    std::array<bool, 6> SavedKnown{true, true, true, true, true, true};
-  };
-
-  struct Range {
-    MCSymbol *Begin;
-    MCSymbol *End;
-    Frame State;
-  };
-
-  /// 関数のセクションの一つの部分（-fbasic-block-sections と分割で、関数は
-  /// 複数のセクションに分かれる）。
+  /// 関数の塊の一つ（基本ブロックの区画と関数の分割で、関数は複数の塊に
+  /// 分かれる）。
   struct Fragment {
     MCSection *Section;
     MCSymbol *Begin;
     MCSymbol *End = nullptr;
-    SmallVector<Range, 1> Ranges;
-    // 開いている範囲。
-    MCSymbol *RangeBegin;
-    bool HaveState = false;
-    Frame State;
+    bool HasCalls;
   };
 
-  /// 今の行から、呼び出しの所の状態を作る。書けなければ理由を返す。
-  std::string frameAt(Frame &F) const;
-  /// x86-64 のレジスターの DWARF の番号から、記録の saved の番号。無ければ -1。
-  int savedIndex(unsigned DwarfRegister) const;
-  void unsupported(const Twine &Why);
-  MCSymbol *getOrCreateMatcherSlot(const GlobalValue *MatcherGV);
-  void emitScopeTables(SmallVectorImpl<MCSymbol *> &Scopes);
-  void emitRecords(ArrayRef<MCSymbol *> Scopes);
+  /// GV（型の記録か、型を照らす関数）の番地を持つ語。語は BOUND に置かれ、
+  /// GV が同じイメージの物なら補正の対象の語、インポートならインポートの語に
+  /// なる（docs/nos.md の 3.8）。
+  MCSymbol *wordFor(const GlobalValue *GV);
+  /// 旗 STOP だけを持ち、場所も節も持たないスコープ。
+  MCSymbol *stopScope();
+  /// 塊ごとのスコープ（無ければ nullptr）を Scopes に書く。
+  void emitScopes(const MachineFunction &MF, bool Stop,
+                  SmallVectorImpl<MCSymbol *> &Scopes);
+  void emitRecords(const MachineFunction &MF,
+                   const TargetFrameLowering::NOSUnwindFrame &Frame,
+                   ArrayRef<MCSymbol *> Scopes);
 
-  // レジスターの DWARF の番号（beginModule の後に引く）。
-  unsigned DwarfRSP = 0, DwarfRBP = 0, DwarfRIP = 0;
-  std::array<unsigned, 6> DwarfSaved{};
-
-  bool Active = false;   ///< この関数に記録を作る
-  bool Reported = false; ///< この関数の書けないフレームをもう報告した
-  Row Current;
-  SmallVector<Row, 2> Remembered;
+  bool Active = false;
   SmallVector<Fragment, 1> Fragments;
-
-  // 型照合関数（personality）ごとの 1 語 BOUND スロット（REPEATABLE で
-  // イメージ全体で 1 語に重複排除される）。
-  DenseMap<const GlobalValue *, MCSymbol *> MatcherSlotMap;
-  SmallVector<std::pair<const GlobalValue *, MCSymbol *>, 2> MatcherSlots;
+  /// モジュールの語（endModule で出す）。
+  MapVector<const GlobalValue *, MCSymbol *> Words;
+  MCSymbol *StopScope = nullptr;
 };
 
 } // namespace llvm

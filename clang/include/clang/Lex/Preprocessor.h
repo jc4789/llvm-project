@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -2566,11 +2567,13 @@ public:
   /// resource. \p isAngled indicates whether the file reference is for
   /// system \#include's or not (i.e. using <> instead of ""). If \p OpenFile
   /// is true, the file looked up is opened for reading, otherwise it only
-  /// validates that the file exists.
+  /// validates that the file exists. A candidate that cannot be looked up
+  /// for a reason other than its absence is diagnosed at \p FilenameLoc.
   ///
   /// Returns std::nullopt on failure.
-  OptionalFileEntryRef LookupEmbedFile(StringRef Filename, bool isAngled,
-                                       bool OpenFile);
+  OptionalFileEntryRef LookupEmbedFile(StringRef Filename,
+                                       SourceLocation FilenameLoc,
+                                       bool isAngled, bool OpenFile);
 
   /// Return true if we're in the top-level file, not in a \#include.
   bool isInPrimaryFile() const;

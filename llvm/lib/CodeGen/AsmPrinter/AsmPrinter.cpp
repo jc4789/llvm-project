@@ -701,8 +701,7 @@ bool AsmPrinter::doInitialization(Module &M) {
     break;
   case ExceptionHandling::Nocturne:
     // 巻き戻しの表は §0 の記録だけで、DWARF の CFI の節を出さない。
-    NOSUnwind = new NOSException(this);
-    ES = NOSUnwind;
+    ES = new NOSException(this);
     break;
   }
   if (ES)
@@ -1437,10 +1436,6 @@ bool AsmPrinter::usesCFIWithoutEH() const {
 
 void AsmPrinter::emitCFIInstruction(const MachineInstr &MI) {
   ExceptionHandling ExceptionHandlingType = MAI.getExceptionHandlingType();
-  // Nocturne の巻き戻しの記録は、どの CFI の命令も命令の並びの順に読む。
-  if (NOSUnwind)
-    NOSUnwind->frameInstruction(
-        MF->getFrameInstructions()[MI.getOperand(0).getCFIIndex()]);
   if (!usesCFIWithoutEH() &&
       ExceptionHandlingType != ExceptionHandling::DwarfCFI &&
       ExceptionHandlingType != ExceptionHandling::ARM)
@@ -2158,8 +2153,6 @@ void AsmPrinter::emitFunctionBody() {
 
       for (auto &Handler : Handlers)
         Handler->beginInstruction(&MI);
-      if (NOSUnwind && MI.isCall() && !MI.isReturn())
-        NOSUnwind->beginCall(MI);
 
       if (isVerbose())
         emitComments(MI, STI, OutStreamer->getCommentOS());
@@ -3082,7 +3075,6 @@ bool AsmPrinter::doFinalization(Module &M) {
   // keeping all the user-added handlers alive until the AsmPrinter is
   // destroyed.
   EHHandlers.clear();
-  NOSUnwind = nullptr;
   Handlers.erase(Handlers.begin() + NumUserHandlers, Handlers.end());
   DD = nullptr;
 

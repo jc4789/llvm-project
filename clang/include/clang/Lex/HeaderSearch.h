@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -27,6 +28,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/StringSet.h"
 #include "llvm/Support/Allocator.h"
+#include "llvm/Support/ErrorOr.h"
 #include <cassert>
 #include <cstddef>
 #include <memory>
@@ -233,6 +235,19 @@ using SearchDirIterator = detail::SearchDirIteratorImpl<false>;
 using ConstSearchDirRange = llvm::iterator_range<ConstSearchDirIterator>;
 using SearchDirRange = llvm::iterator_range<SearchDirIterator>;
 
+/// 見出しと \#embed の資源を探して、無かった物を知らせる。依存の報告（Nocturne
+/// の NDEP の MISS）に、探す結果が変わりうるパスを書くために使う。
+class HeaderSearchCallbacks {
+  virtual void anchor();
+
+public:
+  virtual ~HeaderSearchCallbacks() = default;
+
+  /// 探す順で照らした候補のファイル \p Path に、ファイルが無かった。
+  /// \p IsSystem は、候補がシステムの見出しのフォルダーの物であること。
+  virtual void candidateMissing(StringRef Path, bool IsSystem) {}
+};
+
 /// Encapsulates the information needed to find the file referenced
 /// by a \#include or \#include_next, (sub-)framework lookup, etc.
 class HeaderSearch {
@@ -276,6 +291,11 @@ class HeaderSearch {
   /// list which is a prefix of 'x' determines whether the file is treated as
   /// a system header.
   std::vector<std::pair<std::string, bool>> SystemHeaderPrefixes;
+
+  /// 探す先として与えられて無かったフォルダーと、それがシステムの見出しの物か。
+  std::vector<std::pair<std::string, bool>> MissingSearchDirs;
+
+  llvm::SmallVector<std::unique_ptr<HeaderSearchCallbacks>, 1> Callbacks;
 
   /// The context hash used in SpecificModuleCachePath (unless suppressed).
   std::string ContextHash;
@@ -430,6 +450,29 @@ public:
   FileManager &getFileMgr() const { return FileMgr; }
 
   DiagnosticsEngine &getDiags() const { return Diags; }
+
+  void addHeaderSearchCallbacks(std::unique_ptr<HeaderSearchCallbacks> CB) {
+    Callbacks.push_back(std::move(CB));
+  }
+
+  /// 探す先として与えられたフォルダー \p Path が無かった。
+  void noteMissingSearchDir(StringRef Path, bool IsSystem) {
+    MissingSearchDirs.emplace_back(Path.str(), IsSystem);
+  }
+
+  /// 探す先として与えられて無かったフォルダーと、それがシステムの見出しの物か。
+  ArrayRef<std::pair<std::string, bool>> getMissingSearchDirs() const {
+    return MissingSearchDirs;
+  }
+
+  /// 候補のファイル \p Path を照らす。\p IsSystem は、候補がシステムの見出しの
+  /// フォルダーの物であること。ファイルが無ければ空を返し、無いことを callbacks
+  /// に知らせる。ほかの失敗は、その誤りの符号を返す。
+  llvm::ErrorOr<OptionalFileEntryRef> lookupCandidate(StringRef Path,
+                                                      bool IsSystem,
+                                                      bool OpenFile,
+                                                      bool CacheFailures,
+                                                      bool IsText);
 
   /// Interface for setting the file search paths.
   void SetSearchPaths(std::vector<DirectoryLookup> dirs, unsigned angledDirIdx,

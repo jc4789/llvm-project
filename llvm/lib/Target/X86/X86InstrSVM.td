@@ -18,6 +18,12 @@ let SchedRW = [WriteSystem] in {
 // 0F 01 D9
 def VMMCALL : I<0x01, MRM_D9, (outs), (ins), "vmmcall", []>, TB;
 
+// F3 0F 01 D9 と F2 0F 01 D9（APM 第 3 巻の VMMCALL/VMGEXIT）。F2 の形は逆
+// アセンブルだけで、アセンブラーは F3 の形を出す。
+def VMGEXIT : I<0x01, MRM_D9, (outs), (ins), "vmgexit", []>, TB, XS;
+let isCodeGenOnly = 1, ForceDisassemble = 1 in
+def VMGEXIT_F2 : I<0x01, MRM_D9, (outs), (ins), "vmgexit", []>, TB, XD;
+
 // 0F 01 DC
 def STGI : I<0x01, MRM_DC, (outs), (ins), "stgi", []>, TB;
 

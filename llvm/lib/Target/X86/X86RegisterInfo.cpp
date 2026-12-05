@@ -396,6 +396,11 @@ X86RegisterInfo::getIPRACSRegs(const MachineFunction *MF) const {
   return Is64Bit ? CSR_IPRA_64_SaveList : CSR_IPRA_32_SaveList;
 }
 
+ArrayRef<MCPhysReg> X86RegisterInfo::getNOSUnwindSavedRegs() const {
+  // 生成した並びは 0 で終わる。
+  return ArrayRef(CSR_64_Nocturne_SaveList).drop_back();
+}
+
 const MCPhysReg *X86RegisterInfo::getCalleeSavedRegsViaCopy(
     const MachineFunction *MF) const {
   assert(MF && "Invalid MachineFunction pointer.");

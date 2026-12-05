@@ -84,7 +84,7 @@ class DiagnosticOptions {
   friend class CompilerInvocationBase;
 
 public:
-  enum TextDiagnosticFormat { Clang, MSVC, Vi, SARIF };
+  enum TextDiagnosticFormat { Clang, MSVC, Vi, SARIF, JSON };
 
   // Default values.
   enum {
@@ -139,6 +139,14 @@ public:
   /// The list of -Wsystem-headers-in-module=... options used to override
   /// whether -Wsystem-headers is enabled on a per-module basis.
   std::vector<std::string> SystemHeaderWarningsModules;
+
+  /// 構造化した診断（SARIF と JSON）を書くファイル。空なら標準エラーへ。
+  std::string NocturneDiagnosticsFile;
+
+  /// 診断に出すパスの接頭辞の置き換え（「元=新」。書いた順に照らし、最初に
+  /// 合う物を使う）。Nocturne の --remap-path=（docs/nocturne-clang-cli.md の
+  /// 2.4）。
+  std::vector<std::string> NocturneDiagnosticsPathMap;
 
 public:
   // Define accessors/mutators for diagnostic options of enumeration type.

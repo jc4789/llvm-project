@@ -38,7 +38,6 @@ namespace llvm {
 
 class AddrLabelMap;
 class AsmPrinterHandler;
-class NOSException;
 class BasicBlock;
 class BlockAddress;
 class Constant;
@@ -238,10 +237,6 @@ protected:
 
   /// A handle to the EH info emitter (if present).
   SmallVector<std::unique_ptr<EHStreamer>, 1> EHHandlers;
-
-  /// Nocturne の巻き戻しの記録を作る EHHandlers の一つ（ExceptionHandling::
-  /// Nocturne の時）。CFI の命令と呼び出しの命令を、出す前に渡す。
-  NOSException *NOSUnwind = nullptr;
 
   // A vector of all Debuginfo emitters we should use. Protected so that
   // targets can add their own. This vector maintains ownership of the

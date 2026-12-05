@@ -4232,6 +4232,65 @@ X86FrameLowering::getDwarfFrameBase(const MachineFunction &MF) const {
   return DwarfFrameBase{DwarfFrameBase::Register, {FrameRegister}};
 }
 
+Expected<TargetFrameLowering::NOSUnwindFrame>
+X86FrameLowering::getNOSUnwindFrame(const MachineFunction &MF) const {
+  const MachineFrameInfo &MFI = MF.getFrameInfo();
+  const X86MachineFunctionInfo *X86FI = MF.getInfo<X86MachineFunctionInfo>();
+  if (X86FI->hasSwiftAsyncContext())
+    return createStringError(
+        "保存した rbp の値に印を立てるフレーム（swiftasync）を戻せない");
+
+  ArrayRef<MCPhysReg> Order = TRI->getNOSUnwindSavedRegs();
+  NOSUnwindFrame Frame;
+  Frame.Saved.assign(Order.size(), 0);
+  // F からの差 Offset に保存したレジスター Reg を、記録の saved に書く。
+  auto Save = [&](MCRegister Reg, int64_t Offset) -> Error {
+    const MCPhysReg *It = llvm::find(Order, Reg.id());
+    if (It == Order.end())
+      return createStringError(
+          Twine("§0 の保たれるレジスターのほかのレジスター ") +
+          TRI->getName(Reg) + " を保存する");
+    if (Offset > -2 * int64_t(SlotSize) || Offset % SlotSize)
+      return createStringError(Twine(TRI->getName(Reg)) +
+                               " の保存の場所（F" + Twine(Offset) +
+                               "）が [F - 8n]（n ≥ 2）でない");
+    Frame.Saved[It - Order.begin()] = uint64_t(-Offset) / SlotSize;
+    return Error::success();
+  };
+
+  // 保存の場所は、F（呼び出した側の rsp：戻りの番地の上）からの差である
+  // （assignCalleeSavedSpillSlots）。
+  for (const CalleeSavedInfo &I : MFI.getCalleeSavedInfo()) {
+    if (I.isSpilledToReg())
+      return createStringError(Twine(TRI->getName(I.getReg())) +
+                               " を、スタックでなくレジスターに保存する");
+    if (Error E = Save(I.getReg(), MFI.getObjectOffset(I.getFrameIdx())))
+      return std::move(E);
+  }
+
+  // 末尾呼び出しのために前置きが戻りの番地の下に空ける所（emitPrologue）。
+  uint64_t TailCallArgReserveSize = -X86FI->getTCReturnAddrDelta();
+  if (hasFP(MF)) {
+    // 前置きは、空けた所の下に rbp を積み、その番地を rbp にする。前置きの後で
+    // rbp は変わらないので、F はどの呼び出しの所でも rbp から同じ差にある。
+    int64_t FramePointerSlot = 2 * SlotSize + TailCallArgReserveSize;
+    Frame.FramePointer = true;
+    Frame.Offset = FramePointerSlot;
+    if (Error E = Save(TRI->getFrameRegister(MF).asMCReg(), -FramePointerSlot))
+      return std::move(E);
+    return Frame;
+  }
+
+  // rsp を基準にする関数は、呼び出しの所の rsp の深さが変わらない時だけ、一つの
+  // 記録で書ける：呼び出しの枠を前置きで取っておく関数で、X86CallFrameOptimization
+  // は、記録の要る rbp の無い関数を push の並びにしない。
+  if (!hasReservedCallFrame(MF))
+    return createStringError(
+        "rbp を基準にしない関数で、呼び出しの所の rsp の深さが変わる");
+  Frame.Offset = MFI.getStackSize() + SlotSize;
+  return Frame;
+}
+
 namespace {
 // Struct used by orderFrameObjects to help sort the stack objects.
 struct X86FrameSortingObject {

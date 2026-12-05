@@ -255,10 +255,36 @@ def err_drv_invalid_version_number : Error<
 def err_drv_invalid_version_number_inferred
     : Error<"invalid version number '%0' inferred from '%1'">;
 def err_drv_missing_version_number : Error<"missing version number in '%0'">;
+// Nocturne のコンパイラーの引数（docs/nocturne-clang-cli.md）。
+def err_drv_nocturne_unknown_argument : Error<
+  "引数 '%0' は無い（Nocturne のコンパイラーの引数は --名前=値 の形で、"
+  "一覧は --help）">;
+def err_drv_nocturne_unknown_argument_suggest : Error<
+  "引数 '%0' は無い。'%1' のことか">;
 def err_drv_nocturne_duplicate_option : Error<
-  "option '%0' cannot be specified more than once">;
-def err_drv_nocturne_missing_entry : Error<
-  "'--entry=' is required when '--emit=%0'">;
+  "'%0' は一度だけ書ける">;
+def err_drv_nocturne_invalid_value : Error<
+  "'%0' の値 '%1' は使えない（使える値：%2）">;
+def err_drv_nocturne_not_allowed_with : Error<
+  "'%0' は '%1' と共に使えない">;
+def err_drv_nocturne_required : Error<
+  "'%0' が要る（%1）">;
+def err_drv_nocturne_not_full_path : Error<
+  "'%0' は完全パスでない（作業フォルダーと応答ファイルは使わない）">;
+def err_drv_nocturne_unknown_input_kind : Error<
+  "入力 '%0' の種類を拡張子から決められない（--language= で書く）">;
+def err_drv_nocturne_architecture_choice : Error<
+  "'--architecture=' が要る（このコンパイラーが組めるアーキテクチャー：%0）">;
+def err_drv_nocturne_architecture_unknown : Error<
+  "アーキテクチャー '%0' は、このコンパイラーでは組めない（組める物：%1）">;
+def err_drv_nocturne_not_default_target : Error<
+  "対象 '%0' は、既定の対象が Nocturne のコンパイラーでだけ使える">;
+def err_drv_nocturne_driver_mode : Error<
+  "名前 '%0' の起動の形は、Nocturne のコンパイラーに無い（clang と clang++ だけ）">;
+def err_drv_nocturne_not_ready : Error<
+  "'%0' は、まだ使えない（%1）">;
+def err_drv_nocturne_report : Error<
+  "%0 '%1' を書けない：%2">;
 def err_drv_no_linker_llvm_support : Error<
   "'%0': unable to pass LLVM bit-code files to linker">;
 def err_drv_no_ast_support : Error<

@@ -856,3 +856,8 @@ std::optional<StringRef> llvm::X86::getNocturneFeature(StringRef Name) {
     return std::nullopt;
   return StringRef(It->Features);
 }
+
+void llvm::X86::fillNocturneFeatureNames(SmallVectorImpl<StringRef> &Names) {
+  for (const NocturneFeature &F : NocturneFeatures)
+    Names.push_back(F.Name);
+}

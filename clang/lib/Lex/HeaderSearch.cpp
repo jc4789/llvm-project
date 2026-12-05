@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -79,6 +80,8 @@ HeaderFileInfo::getControllingMacro(ExternalPreprocessorSource *External) {
 }
 
 ExternalHeaderFileInfoSource::~ExternalHeaderFileInfoSource() = default;
+
+void HeaderSearchCallbacks::anchor() {}
 
 HeaderSearch::HeaderSearch(const HeaderSearchOptions &HSOpts,
                            SourceManager &SourceMgr, DiagnosticsEngine &Diags,
@@ -446,6 +449,27 @@ StringRef DirectoryLookup::getName() const {
   return getHeaderMap()->getFileName();
 }
 
+llvm::ErrorOr<OptionalFileEntryRef>
+HeaderSearch::lookupCandidate(StringRef Path, bool IsSystem, bool OpenFile,
+                              bool CacheFailures, bool IsText) {
+  llvm::Expected<FileEntryRef> File =
+      FileMgr.getFileRef(Path, OpenFile, CacheFailures, IsText);
+  if (File)
+    return OptionalFileEntryRef(*File);
+
+  std::error_code EC = llvm::errorToErrorCode(File.takeError());
+  // 名前の形が違うパスには、ファイルを置けない。
+  if (EC == llvm::errc::invalid_argument)
+    return OptionalFileEntryRef();
+  if (EC == llvm::errc::no_such_file_or_directory ||
+      EC == llvm::errc::is_a_directory || EC == llvm::errc::not_a_directory) {
+    for (const std::unique_ptr<HeaderSearchCallbacks> &CB : Callbacks)
+      CB->candidateMissing(Path, IsSystem);
+    return OptionalFileEntryRef();
+  }
+  return EC;
+}
+
 OptionalFileEntryRef HeaderSearch::getFileAndSuggestModule(
     StringRef FileName, SourceLocation IncludeLoc, const DirectoryEntry *Dir,
     bool IsSystemHeaderDir, Module *RequestingModule,
@@ -453,24 +477,23 @@ OptionalFileEntryRef HeaderSearch::getFileAndSuggestModule(
     bool CacheFailures /*=true*/) {
   // If we have a module map that might map this header, load it and
   // check whether we'll have a suggestion for a module.
-  auto File = getFileMgr().getFileRef(FileName, OpenFile, CacheFailures);
+  llvm::ErrorOr<OptionalFileEntryRef> File =
+      lookupCandidate(FileName, IsSystemHeaderDir, OpenFile, CacheFailures,
+                      /*IsText=*/true);
   if (!File) {
     // For rare, surprising errors (e.g. "out of file handles"), diag the EC
     // message.
-    std::error_code EC = llvm::errorToErrorCode(File.takeError());
-    if (EC != llvm::errc::no_such_file_or_directory &&
-        EC != llvm::errc::invalid_argument &&
-        EC != llvm::errc::is_a_directory && EC != llvm::errc::not_a_directory) {
-      Diags.Report(IncludeLoc, diag::err_cannot_open_file)
-          << FileName << EC.message();
-    }
+    Diags.Report(IncludeLoc, diag::err_cannot_open_file)
+        << FileName << File.getError().message();
     return std::nullopt;
   }
+  if (!*File)
+    return std::nullopt;
 
   // If there is a module that corresponds to this header, suggest it.
   if (!findUsableModuleForHeader(
-          *File, Dir ? Dir : File->getFileEntry().getDir(), RequestingModule,
-          SuggestedModule, IsSystemHeaderDir))
+          **File, Dir ? Dir : (*File)->getFileEntry().getDir(),
+          RequestingModule, SuggestedModule, IsSystemHeaderDir))
     return std::nullopt;
 
   return *File;

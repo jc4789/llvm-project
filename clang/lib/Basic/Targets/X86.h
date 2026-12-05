@@ -391,6 +391,9 @@ public:
   std::optional<StringRef> getNocturneFeature(StringRef Name) const override {
     return llvm::X86::getNocturneFeature(Name);
   }
+  void fillNocturneFeatureNames(SmallVectorImpl<StringRef> &Names) const override {
+    llvm::X86::fillNocturneFeatureNames(Names);
+  }
   bool isNocturneBaselineFeature(StringRef Name) const override;
 
   bool setCPU(StringRef Name) override {

@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -26,7 +27,7 @@
 #include "clang/Frontend/FrontendActions.h"
 #include "clang/Frontend/FrontendPluginRegistry.h"
 #include "clang/Frontend/LogDiagnosticPrinter.h"
-#include "clang/Frontend/SARIFDiagnosticPrinter.h"
+#include "clang/Frontend/NocturneDiagnosticPrinter.h"
 #include "clang/Frontend/SerializedDiagnosticPrinter.h"
 #include "clang/Frontend/TextDiagnosticPrinter.h"
 #include "clang/Frontend/Utils.h"
@@ -372,10 +373,13 @@ IntrusiveRefCntPtr<DiagnosticsEngine> CompilerInstance::createDiagnostics(
 
   // Create the diagnostic client for reporting errors or for
   // implementing -verify.
+  std::error_code StructuredOpenError;
   if (Client) {
     Diags->setClient(Client, ShouldOwnClient);
-  } else if (Opts.getFormat() == DiagnosticOptions::SARIF) {
-    Diags->setClient(new SARIFDiagnosticPrinter(llvm::errs(), Opts));
+  } else if (nocturne::isStructured(Opts.getFormat())) {
+    auto *Printer = new nocturne::StructuredDiagnosticPrinter(Opts);
+    StructuredOpenError = Printer->openError();
+    Diags->setClient(Printer);
   } else
     Diags->setClient(new TextDiagnosticPrinter(llvm::errs(), Opts));
 
@@ -392,6 +396,11 @@ IntrusiveRefCntPtr<DiagnosticsEngine> CompilerInstance::createDiagnostics(
 
   // Configure our handling of diagnostics.
   ProcessWarningOptions(*Diags, Opts, VFS);
+
+  // 開けなかったファイルの代わりに、文書は標準エラーへ書かれる。
+  if (StructuredOpenError)
+    Diags->Report(diag::err_fe_nocturne_diagnostics)
+        << Opts.NocturneDiagnosticsFile << StructuredOpenError.message();
 
   return Diags;
 }
@@ -1021,6 +1030,14 @@ bool CompilerInstance::ExecuteAction(FrontendAction &Act) {
   llvm::sort(getCodeGenOpts().TocDataVarsUserSpecified);
   llvm::sort(getCodeGenOpts().NoTocDataVars);
 
+  // 依存の報告（NDEP）の部分は、翻訳単位の全部が成った時だけ書く。
+  std::shared_ptr<NocturneDependencyCollector> NocturneDeps;
+  if (!getDependencyOutputOpts().NocturneDepsFile.empty()) {
+    NocturneDeps =
+        std::make_shared<NocturneDependencyCollector>(getDependencyOutputOpts());
+    addDependencyCollector(NocturneDeps);
+  }
+
   for (const FrontendInputFile &FIF : getFrontendOpts().Inputs) {
     // Reset the ID tables if we are reusing the SourceManager and parsing
     // regular files.
@@ -1030,12 +1047,18 @@ bool CompilerInstance::ExecuteAction(FrontendAction &Act) {
     ModuleImportResults.clear();
 
     if (Act.BeginSourceFile(*this, FIF)) {
+      // AST のファイルの入力は自分の読み手で読まれ、その読み手に集め手は付かない。
+      if (NocturneDeps && Act.isCurrentFileAST())
+        NocturneDeps->noteModuleFiles(Act.getCurrentASTUnit());
       if (llvm::Error Err = Act.Execute()) {
         consumeError(std::move(Err)); // FIXME this drops errors on the floor.
       }
       Act.EndSourceFile();
     }
   }
+
+  if (NocturneDeps && !getDiagnostics().getClient()->getNumErrors())
+    NocturneDeps->write(getDiagnostics());
 
   printDiagnosticStats();
 
@@ -1066,7 +1089,9 @@ bool CompilerInstance::ExecuteAction(FrontendAction &Act) {
 }
 
 void CompilerInstance::printDiagnosticStats() {
-  if (!getDiagnosticOpts().ShowCarets)
+  // 構造化した診断の文書は、数を項として持たず、文字の行を混ぜない。
+  if (!getDiagnosticOpts().ShowCarets ||
+      nocturne::isStructured(getDiagnosticOpts().getFormat()))
     return;
 
   raw_ostream &OS = getVerboseOutputStream();

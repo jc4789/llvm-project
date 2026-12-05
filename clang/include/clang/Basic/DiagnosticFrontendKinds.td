@@ -113,6 +113,9 @@ def err_fe_invalid_code_complete_file : Error<
     "cannot locate code-completion file %0">, DefaultFatal;
 def err_fe_dependency_file_requires_MT : Error<
     "-dependency-file requires at least one -MT or -MQ option">;
+def err_fe_nocturne_deps : Error<"依存の報告（NDEP）を書けない：%0">;
+def err_fe_nocturne_diagnostics : Error<
+    "構造化した診断のファイル '%0' を開けない：%1">;
 def err_fe_invalid_plugin_name : Error<
     "unable to find plugin '%0'">;
 def err_fe_expected_compiler_job : Error<

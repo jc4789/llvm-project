@@ -844,6 +844,12 @@ let Uses = [ECX], Defs = [EAX, EDX] in
 }
 
 //===----------------------------------------------------------------------===//
+// MCOMMIT - Commit Stores to Memory（APM 第 3 巻の MCOMMIT：F3 0F 01 FA）。
+
+let SchedRW = [WriteSystem], Defs = [EFLAGS] in
+  def MCOMMIT : I<0x01, MRM_FA, (outs), (ins), "mcommit", []>, TB, XS;
+
+//===----------------------------------------------------------------------===//
 // Platform Configuration instruction
 
 // From ISA docs:

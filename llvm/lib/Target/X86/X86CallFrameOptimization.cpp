@@ -150,9 +150,10 @@ bool X86CallFrameOptimizationImpl::isLegal(MachineFunction &MF) {
        (MF.getFunction().needsUnwindTableEntry() && !TFL->hasFP(MF))))
     return false;
 
-  // Nocturne の巻き戻しの記録（§0）は、範囲の中の呼び出しの所の F を一つの
-  // 基準のレジスターと定数で書く。rsp を基準にする関数で呼び出しごとに rsp の
-  // 深さが変わると、呼び出しごとに記録が分かれるので、push の並びにしない。
+  // Nocturne の巻き戻しの記録（§0）は、関数の全部の呼び出しの所の F を、一つの
+  // 基準のレジスターと定数で書く（X86FrameLowering::getNOSUnwindFrame）。rsp を
+  // 基準にする関数は、呼び出しの所の rsp の深さが変わると書けないので、push の
+  // 並びにしない。
   if (STI->isTargetNOS() &&
       (!MF.getLandingPads().empty() ||
        MF.getFunction().needsUnwindTableEntry()) &&

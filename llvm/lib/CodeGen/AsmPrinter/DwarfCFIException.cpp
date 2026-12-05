@@ -92,13 +92,6 @@ void DwarfCFIException::beginFunction(const MachineFunction *MF) {
     LSDAEncoding != dwarf::DW_EH_PE_omit;
 
   const MCAsmInfo &MAI = MF->getContext().getAsmInfo();
-  // Nocturne：巻き戻しの表は NOSException が出す。ここは -g の .debug_frame
-  // だけで、personality と LSDA を持たない。
-  if (MAI.getExceptionHandlingType() == ExceptionHandling::Nocturne) {
-    shouldEmitPersonality = shouldEmitLSDA = false;
-    shouldEmitCFI = shouldEmitMoves;
-    return;
-  }
   if (MAI.getExceptionHandlingType() != ExceptionHandling::None)
     shouldEmitCFI =
         MAI.usesCFIForEH() && (shouldEmitPersonality || shouldEmitMoves);

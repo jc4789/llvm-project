@@ -49,6 +49,14 @@ set_source_files_properties("${version_inc}"
   PROPERTIES GENERATED TRUE
              HEADER_FILE_ONLY TRUE)
 
+# NDEP のパスの名前の規則と同一の判定は、ストアのコード（Nocturne の木の
+# common/store/names.c）で行う。ストアの見出しは互いを common からの名前で取り込む。
+set(nocturne_store_names "${NOCTURNE_OS_DIR}/common/store/names.c")
+set_source_files_properties(NocturneDependencies.cpp "${nocturne_store_names}"
+  PROPERTIES INCLUDE_DIRECTORIES "${NOCTURNE_OS_DIR}/common")
+set_source_files_properties("${nocturne_store_names}"
+  PROPERTIES COMPILE_OPTIONS "-std=c23")
+
 if(CLANG_VENDOR)
   set_source_files_properties(Version.cpp
     PROPERTIES COMPILE_DEFINITIONS "CLANG_VENDOR=\"${CLANG_VENDOR} \"")
@@ -75,6 +83,8 @@ add_clang_library(clangBasic
   LangStandards.cpp
   MakeSupport.cpp
   Module.cpp
+  NocturneDependencies.cpp
+  NocturneDiagnostics.cpp
   ObjCRuntime.cpp
   OffloadArch.cpp
   OpenCLOptions.cpp
@@ -128,6 +138,7 @@ add_clang_library(clangBasic
   Warnings.cpp
   XRayInstr.cpp
   XRayLists.cpp
+  ${nocturne_store_names}
   ${version_inc}
 
   DEPENDS

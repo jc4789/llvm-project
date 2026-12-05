@@ -12,17 +12,19 @@
 // 付けた名前を小文字にした物で、SDM 第 1 巻（253665-093）21 章の表の Field Name
 // を使い、そこに無い欄は、その欄を定義した作り手の文書の名前を使う：Intel の
 // ISE（319433-063）、APX（355828-009）、AVX10.2（361050-007）、AMD の APM
-// （40332 r4.05）の付録 E、AMD の 69192 r1.00。
+// （40332 r4.05）の付録 E、AMD の 69192 r1.00、兆芯の Padlock Instruction Set
+// Reference（2026-02-27）。
 //
 // 命令がどの欄を要るかは、作り手の命令の参照（SDM 第 2 巻と第 3 巻、ISE、APX、
-// AVX10.2、APM）の CPUID の欄と例外の条件、SDM 第 1 巻の 15 章と 21 章による。x86-64 の下限の名前も
-// 書き、下限を除くのは、名前を引く側（X86NOSFeatures.cpp）である。
+// AVX10.2、APM）の CPUID の欄と例外の条件、SDM 第 1 巻の 15 章と 21 章による。
+// x86-64 の下限の名前も書き、下限を除くのは、名前を引く側
+// （X86NOSFeatures.cpp）である。
 //
 // X86NOSFeatureNamesEmitter が、符号化を持つ全部の命令について、述語の名前（機能の
 // 述語の組に X86NOSPredicateSetNames があれば、その名前）と、合う
 // X86NOSInstrNames の名前の和を作る。述語にも X86NOSInstrNames にも名前が無い
 // 命令、名前の宣言が無い述語を持つ命令、合う命令の無い組と正規表現は、誤りに
-// なる。
+// なる（docs/nos.md の 3.11）。
 //
 //===----------------------------------------------------------------------===//
 
@@ -47,9 +49,6 @@ class X86NOSInstrNames<list<string> names, list<string> patterns> {
   // 立っていれば、命令の名前は Names だけで、述語とほかの宣言を使わない
   // （ほかの宣言が合えば誤り）。述語が命令の要る機能と違う所に使う。
   bit IgnorePredicates = false;
-  // 下ろしてあれば、作り手の文書から名前を決められない命令で、.NOS の
-  // オブジェクトに出せない（docs/nos.md の 3.11）。
-  bit Known = true;
 }
 
 // 述語の機能を、命令がそのまま要るのではない命令の名前。
@@ -62,12 +61,6 @@ class X86NOSInstrOnlyNames<list<string> names, list<string> patterns>
 // どの x86-64 の CPU でも動くので、何も要らない。
 class X86NOSHintInstrs<list<string> patterns>
     : X86NOSInstrOnlyNames<[], patterns>;
-
-// 作り手の公式の文書から要る機能の名前を決められない命令。
-class X86NOSUnnamedInstrs<list<string> patterns>
-    : X86NOSInstrNames<[], patterns> {
-  let Known = false;
-}
 
 //===----------------------------------------------------------------------===//
 // 機能の述語
@@ -292,8 +285,9 @@ def : X86NOSInstrNames<[], [
   "SWAPGS", "CPUID", "RDPMC", "RSM",
   // VMX の non-root と、SVM のゲストで動く命令。ゲストの CPUID は VMX と SVM を
   // 申告しないことがあり、CPU が動く形で決める（SDM 第 3 巻の VMCALL、VMFUNC、
-  // TDCALL、APM 第 3 巻の VMMCALL）。
-  "VMCALL", "VMFUNC", "VMMCALL", "TDCALL"
+  // TDCALL、APM 第 3 巻の VMMCALL/VMGEXIT。VMGEXIT は、SEV-ES のゲストの外では
+  // VMMCALL として動く）。
+  "VMCALL", "VMFUNC", "VMMCALL", "VMGEXIT(_F2)?", "TDCALL"
 ]>;
 
 //===----------------------------------------------------------------------===//
@@ -391,6 +385,8 @@ def : X86NOSInstrNames<["sev-snp"], [
 ]>;
 def : X86NOSInstrNames<["rmpquery"], ["RMPQUERY"]>;
 def : X86NOSInstrNames<["invlpgb"], ["INVLPGB(32|64)", "TLBSYNC"]>;
+// APM 第 3 巻の MCOMMIT：CPUID Fn8000_0008_EBX[MCOMMIT]。
+def : X86NOSInstrNames<["mcommit"], ["MCOMMIT"]>;
 
 //===----------------------------------------------------------------------===//
 // APX の形（APX の 6〜9 章の命令ごとの CPUID の欄）
@@ -455,11 +451,18 @@ def : X86NOSHintInstrs<[
 ]>;
 
 //===----------------------------------------------------------------------===//
-// 要る機能の名前を決められない命令
+// Padlock（CPUID C000_0001h の EDX）
 //===----------------------------------------------------------------------===//
 
-// VIA PadLock の命令。CPUID の欄（C000_0001h）を定義する作り手の公式の文書が
-// 無い。
-def : X86NOSUnnamedInstrs<[
-  "XSTORE", "XCRYPT(ECB|CBC|CTR|CFB|OFB)", "XSHA1", "XSHA256", "MONTMUL"
-]>;
+// 兆芯の Padlock Instruction Set Reference は、命令ごとに「存在する」と
+// 「使える（enabled）」の二つの欄を定義し、欄に名前を付けない。命令は「使える」
+// の欄を要る（同書の注 2）。名前は、欄の説明が挙げる最初の命令の名前を小文字に
+// して、説明の語 enabled を付けた物。
+// EDX[3]
+def : X86NOSInstrNames<["xstore_enabled"], ["XSTORE"]>;
+// EDX[7]
+def : X86NOSInstrNames<["xcrypt_enabled"], ["XCRYPT(ECB|CBC|CTR|CFB|OFB)"]>;
+// EDX[11]
+def : X86NOSInstrNames<["xsha1_enabled"], ["XSHA1", "XSHA256"]>;
+// EDX[13]
+def : X86NOSInstrNames<["montmul_enabled"], ["MONTMUL"]>;

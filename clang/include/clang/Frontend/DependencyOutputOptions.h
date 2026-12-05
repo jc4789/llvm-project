@@ -93,6 +93,19 @@ public:
   /// The directory to copy module dependencies to when collecting them.
   std::string ModuleDependencyOutputDir;
 
+  /// この翻訳単位の依存の報告（NDEP。Nocturne の docs/nocturne-clang-cli.md の
+  /// 3 章）を書くファイル。空なら書かない。
+  std::string NocturneDepsFile;
+
+  /// システムの見出しのフォルダーの物も、NDEP の DEP と MISS に含める。
+  bool NocturneDepsSystem = false;
+
+  /// 探す順の前で無かった候補のパスを、NDEP の MISS に記録する。
+  bool NocturneDepsMisses = false;
+
+  /// C++ の .npcm を NDEP の MOD に記録する範囲。
+  ModuleFileDepsKind NocturneDepsModules = MFDK_None;
+
 public:
   DependencyOutputOptions()
       : IncludeSystemHeaders(0), ShowHeaderIncludes(0), UsePhonyTargets(0),

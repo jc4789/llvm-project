@@ -165,6 +165,7 @@ bool InitHeaderSearch::AddUnmappedPath(const Twine &Path, IncludeDirGroup Group,
     }
   }
 
+  Headers.noteMissingSearchDir(MappedPathStr, SrcMgr::isSystem(Type));
   if (Verbose)
     llvm::errs() << "ignoring nonexistent directory \""
                  << MappedPathStr << "\"\n";

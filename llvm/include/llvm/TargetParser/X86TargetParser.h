@@ -184,6 +184,9 @@ LLVM_ABI unsigned getFeaturePriority(ProcessorFeatures Feat);
 /// std::nullopt。
 LLVM_ABI std::optional<StringRef> getNocturneFeature(StringRef Name);
 
+/// Nocturne の機能の名前の全部を、名前の byte の昇順で Names に足す。
+LLVM_ABI void fillNocturneFeatureNames(SmallVectorImpl<StringRef> &Names);
+
 } // namespace X86
 } // namespace llvm
 

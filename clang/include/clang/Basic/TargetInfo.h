@@ -1439,6 +1439,11 @@ public:
     return std::nullopt;
   }
 
+  /// このアーキテクチャーの Nocturne の機能の名前の全部を、名前の byte の昇順で
+  /// Names に足す。
+  virtual void fillNocturneFeatureNames(SmallVectorImpl<StringRef> &Names) const {
+  }
+
   /// Nocturne の機能の名前が、このアーキテクチャーの下限（全部の CPU に求める
   /// 機能）か。
   virtual bool isNocturneBaselineFeature(StringRef Name) const { return false; }

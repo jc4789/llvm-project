@@ -20,6 +20,7 @@
 #include "common/nos_read.h"
 
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Support/Compiler.h"
@@ -236,6 +237,8 @@ LLVM_ABI std::string getNOSRelocationKindName(uint64_t Kind);
 /// Triple::UnknownArch、知らないアーキテクチャーは空。
 LLVM_ABI Triple::ArchType getNOSArchitectureType(StringRef Name);
 LLVM_ABI StringRef getNOSArchitectureName(Triple::ArchType Arch);
+/// .NOS のアーキテクチャーの名前の全部（表の順）。
+LLVM_ABI SmallVector<StringRef> getNOSArchitectureNames();
 /// 巻き戻しの記録の保たれるレジスターの語（UNWIND_DESCS の saved）の、並びの順のレジスターの名前。並びはアーキテクチャーの
 /// ABI が決める（docs/nos.md の 3.8）。知らないアーキテクチャーは空。
 LLVM_ABI ArrayRef<StringLiteral> getNOSUnwindSavedNames(StringRef Name);

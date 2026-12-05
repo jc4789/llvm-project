@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -9,6 +10,7 @@
 #include "clang/Frontend/DiagnosticRenderer.h"
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/DiagnosticOptions.h"
+#include "clang/Basic/FileManager.h"
 #include "clang/Basic/LLVM.h"
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/SourceManager.h"
@@ -18,8 +20,10 @@
 #include "clang/Lex/Lexer.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/Support/Path.h"
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
 #include <cassert>
@@ -135,6 +139,46 @@ void DiagnosticRenderer::emitDiagnostic(FullSourceLoc Loc,
   LastLevel = Level;
 
   endDiagnostic(D, Level);
+}
+
+std::string DiagnosticRenderer::displayFilename(StringRef Filename,
+                                                const SourceManager &SM) const {
+  SmallString<256> Name(Filename);
+  if (DiagOpts.AbsolutePath) {
+    auto File = SM.getFileManager().getOptionalFileRef(Filename);
+    if (File) {
+      // We want to print a simplified absolute path, i. e. without "dots".
+      //
+      // The hardest part here are the paths like "<part1>/<link>/../<part2>".
+      // On Unix-like systems, we cannot just collapse "<link>/..", because
+      // paths are resolved sequentially, and, thereby, the path
+      // "<part1>/<part2>" may point to a different location. That is why
+      // we use FileManager::getCanonicalName(), which expands all indirections
+      // with llvm::sys::fs::real_path() and caches the result.
+      //
+      // On the other hand, it would be better to preserve as much of the
+      // original path as possible, because that helps a user to recognize it.
+      // real_path() expands all links, which sometimes too much. Luckily,
+      // on Windows we can just use llvm::sys::path::remove_dots(), because,
+      // on that system, both aforementioned paths point to the same place.
+#ifdef _WIN32
+      Name = File->getName();
+      SM.getFileManager().makeAbsolutePath(Name);
+      llvm::sys::path::native(Name);
+      llvm::sys::path::remove_dots(Name, /*remove_dot_dot=*/true);
+#else
+      Name = SM.getFileManager().getCanonicalName(*File);
+#endif
+    }
+  }
+
+  // 「元=新」を書いた順に照らす。
+  for (StringRef Mapping : DiagOpts.NocturneDiagnosticsPathMap) {
+    auto [From, To] = Mapping.split('=');
+    if (llvm::sys::path::replace_path_prefix(Name, From, To))
+      break;
+  }
+  return std::string(Name);
 }
 
 void DiagnosticRenderer::emitStoredDiagnostic(StoredDiagnostic &Diag) {
@@ -338,19 +382,15 @@ static void computeCommonMacroArgExpansionFileIDs(
                         std::back_inserter(CommonArgExpansions));
 }
 
-// Helper function to fix up source ranges.  It takes in an array of ranges,
-// and outputs an array of ranges where we want to draw the range highlighting
-// around the location specified by CaretLoc.
-//
 // To find locations which correspond to the caret, we crawl the macro caller
 // chain for the beginning and end of each range.  If the caret location
 // is in a macro expansion, we search each chain for a location
 // in the same expansion as the caret; otherwise, we crawl to the top of
 // each chain. Two locations are part of the same macro expansion
 // iff the FileID is the same.
-static void
-mapDiagnosticRanges(FullSourceLoc CaretLoc, ArrayRef<CharSourceRange> Ranges,
-                    SmallVectorImpl<CharSourceRange> &SpellingRanges) {
+void clang::mapDiagnosticRanges(
+    FullSourceLoc CaretLoc, ArrayRef<CharSourceRange> Ranges,
+    SmallVectorImpl<CharSourceRange> &SpellingRanges) {
   FileID CaretLocFileID = CaretLoc.getFileID();
 
   const SourceManager *SM = &CaretLoc.getManager();

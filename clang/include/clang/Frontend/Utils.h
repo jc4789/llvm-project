@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -15,6 +16,7 @@
 
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/LLVM.h"
+#include "clang/Basic/NocturneDependencies.h"
 #include "clang/Frontend/DependencyOutputOptions.h"
 #include "clang/Options/OptionUtils.h"
 #include "llvm/ADT/ArrayRef.h"
@@ -34,6 +36,7 @@
 namespace clang {
 
 class ASTReader;
+class ASTUnit;
 class CompilerInstance;
 class CompilerInvocation;
 class DiagnosticsEngine;
@@ -131,6 +134,39 @@ private:
   ModuleFileDepsKind IncludeModuleFiles;
   DependencyOutputFormat OutputFormat;
   unsigned InputFileIndex;
+};
+
+/// 翻訳単位の依存の報告（Nocturne の NDEP。docs/nocturne-clang-cli.md の 3 章）の
+/// 部分を集めて書く：DEP、MOD、MISS。ドライバーが部分を集め、OUT と IN（入力の
+/// ソース。途中の生成物を読むジョブの入力は IN でない）を足して一つにする。
+class NocturneDependencyCollector final : public DependencyCollector {
+public:
+  explicit NocturneDependencyCollector(const DependencyOutputOptions &Opts);
+
+  void attachToPreprocessor(Preprocessor &PP) override;
+  void attachToASTReader(ASTReader &R) override;
+
+  /// 開いたファイル（見出し、\#embed の資源、モジュールの対応表）。
+  void noteFile(StringRef Path, bool IsSystem);
+
+  /// 探して無かった候補のファイル、または探す先として与えられて無かったフォルダー。
+  void noteMissing(StringRef Path, bool IsSystem);
+
+  /// 読んだ C++ のモジュールのファイル。\p Direct は、翻訳単位が直に取り込んだこと。
+  void noteModuleFile(StringRef Path, bool Direct);
+
+  /// 入力の AST のファイルを読んだ \p AST が読んだモジュールのファイル。
+  void noteModuleFiles(const ASTUnit &AST);
+
+  /// 部分をファイルに書く。失敗は \p Diags に報告し、何も書かない。
+  bool write(DiagnosticsEngine &Diags) const;
+
+private:
+  std::string File;
+  bool System;
+  bool Misses;
+  ModuleFileDepsKind Modules;
+  nocturne::DependencyReport Report;
 };
 
 /// Collects the dependencies for imported modules into a directory.  Users

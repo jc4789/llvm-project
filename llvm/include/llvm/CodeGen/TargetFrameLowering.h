@@ -2,6 +2,7 @@
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
@@ -14,9 +15,11 @@
 #define LLVM_CODEGEN_TARGETFRAMELOWERING_H
 
 #include "llvm/ADT/BitVector.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineOptimizationRemarkEmitter.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/Error.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/TypeSize.h"
 #include <vector>
@@ -491,6 +494,23 @@ public:
   /// Return the frame base information to be encoded in the DWARF subprogram
   /// debug info.
   virtual DwarfFrameBase getDwarfFrameBase(const MachineFunction &MF) const;
+
+  /// 呼び出しの命令の所のフレームの戻し方（Nocturne の巻き戻しの記録：
+  /// docs/nocturne-native-abi.md の §0）。
+  struct NOSUnwindFrame {
+    /// F の基準。真ならフレームポインター、偽ならスタックポインター。
+    bool FramePointer = false;
+    /// F の、基準のレジスターからの差（byte）。
+    uint64_t Offset = 0;
+    /// 保たれるレジスターごとの n（[F - 8n] に保存。0 は保存していない）。
+    /// 並びと数は、アーキテクチャーの ABI が決める。
+    SmallVector<uint64_t, 8> Saved;
+  };
+
+  /// MF の全部の呼び出しの命令の所で同じ、フレームの戻し方を作る。そう書けない
+  /// 関数は、理由を誤りで返す。
+  virtual Expected<NOSUnwindFrame>
+  getNOSUnwindFrame(const MachineFunction &MF) const;
 
   /// If frame pointer or base pointer is clobbered by an instruction, we should
   /// spill/restore it around that instruction.

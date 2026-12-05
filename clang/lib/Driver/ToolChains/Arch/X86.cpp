@@ -21,12 +21,10 @@ using namespace clang::driver::tools;
 using namespace clang;
 using namespace llvm::opt;
 
+// Nocturne のツールチェーンは、決めた実行環境を --environment= の一つにして
+// ジョブに渡す。
 static bool isNocturneUEFI(const ArgList &Args) {
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_environment_EQ))
-    return StringRef(A->getValue()) == "uefi";
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_emit_EQ))
-    return StringRef(A->getValue()) == "uefi";
-  return false;
+  return Args.getLastArgValue(options::OPT_nocturne_environment_EQ) == "uefi";
 }
 
 std::string x86::getX86TargetCPU(const Driver &D, const ArgList &Args,

@@ -12,8 +12,7 @@
 // 述語ごとの名前（X86NOSPredicateNames）、機能の述語の組ごとの名前
 // （X86NOSPredicateSetNames）、命令の名前の正規表現ごとの名前
 // （X86NOSInstrNames）から組を作る。符号化できる命令は全部、述語か正規表現の
-// どちらかで名前を決めるか、名前を決められない命令として宣言されていなければ
-// ならず、そうでない命令があれば誤りにする。
+// どちらかで名前を決めなければならず、そうでない命令があれば誤りにする。
 //
 //===----------------------------------------------------------------------===//
 
@@ -30,7 +29,6 @@
 #include "llvm/TableGen/Record.h"
 #include "llvm/TableGen/TableGenBackend.h"
 #include <map>
-#include <optional>
 
 using namespace llvm;
 
@@ -42,7 +40,6 @@ struct InstrEntry {
   std::vector<std::pair<std::string, Regex>> Patterns;
   std::vector<unsigned> Names;
   bool IgnorePredicates;
-  bool Known;
   std::vector<bool> PatternUsed;
 };
 
@@ -73,8 +70,7 @@ class X86NOSFeatureNamesEmitter {
   void readPredicates();
   void readPredicateSets();
   void readEntries();
-  // 命令の名前の組。名前を決められないと宣言された命令は std::nullopt。
-  std::optional<std::vector<unsigned>> classify(const CodeGenInstruction &Inst);
+  std::vector<unsigned> classify(const CodeGenInstruction &Inst);
 
 public:
   X86NOSFeatureNamesEmitter(const RecordKeeper &R) : Records(R), Target(R) {}
@@ -152,15 +148,8 @@ void X86NOSFeatureNamesEmitter::readPredicateSets() {
 void X86NOSFeatureNamesEmitter::readEntries() {
   for (const Record *Def :
        Records.getAllDerivedDefinitions("X86NOSInstrNames")) {
-    InstrEntry E{Def,
-                 {},
-                 readNames(Def),
-                 Def->getValueAsBit("IgnorePredicates"),
-                 Def->getValueAsBit("Known"),
-                 {}};
-    if (!E.Known && !E.Names.empty())
-      PrintFatalError(Def->getLoc(),
-                      "名前を決められない命令の宣言が、名前を持っている");
+    InstrEntry E{
+        Def, {}, readNames(Def), Def->getValueAsBit("IgnorePredicates"), {}};
     for (StringRef P : Def->getValueAsListOfStrings("Patterns")) {
       Regex R(("^(" + P + ")$").str());
       std::string Err;
@@ -176,7 +165,7 @@ void X86NOSFeatureNamesEmitter::readEntries() {
   }
 }
 
-std::optional<std::vector<unsigned>>
+std::vector<unsigned>
 X86NOSFeatureNamesEmitter::classify(const CodeGenInstruction &Inst) {
   const Record *Def = Inst.TheDef;
   StringRef InstName = Def->getName();
@@ -191,7 +180,7 @@ X86NOSFeatureNamesEmitter::classify(const CodeGenInstruction &Inst) {
       }
     if (!Matched)
       continue;
-    if (E.IgnorePredicates || !E.Known)
+    if (E.IgnorePredicates)
       Exclusive.push_back(&E);
     else
       Additive.push_back(&E);
@@ -203,8 +192,6 @@ X86NOSFeatureNamesEmitter::classify(const CodeGenInstruction &Inst) {
                       "命令 " + InstName +
                           " に、述語を使わない宣言とほかの宣言が共に合う：" +
                           Exclusive.front()->Def->getName());
-    if (!Exclusive.front()->Known)
-      return std::nullopt;
     return Exclusive.front()->Names;
   }
 
@@ -254,23 +241,14 @@ void X86NOSFeatureNamesEmitter::run(raw_ostream &OS) {
   readPredicateSets();
   readEntries();
 
-  // 名前を決められない命令の組の番号は、組の数（どの組の番号とも重ならない）。
+  // 符号化を持たない命令（X86 の命令でない物と擬似の命令）は、オブジェクトに
+  // 出ないので、名前を持たない。
   ArrayRef<const CodeGenInstruction *> Insts = Target.getInstructions();
-  std::vector<std::optional<std::vector<unsigned>>> InstSets(Insts.size());
-  for (auto [I, Inst] : enumerate(Insts)) {
-    const Record *Def = Inst->TheDef;
-    if (!Def->isSubClassOf("X86Inst")) {
-      InstSets[I] = std::vector<unsigned>();
-      continue;
-    }
-    X86Disassembler::RecognizableInstrBase RI(*Inst);
-    if (RI.Form == X86Local::Pseudo) {
-      // 符号化を持たない命令は、オブジェクトに出ない。
-      InstSets[I] = std::vector<unsigned>();
-      continue;
-    }
-    InstSets[I] = classify(*Inst);
-  }
+  std::vector<std::vector<unsigned>> InstSets(Insts.size());
+  for (auto [I, Inst] : enumerate(Insts))
+    if (Inst->TheDef->isSubClassOf("X86Inst") &&
+        X86Disassembler::RecognizableInstrBase(*Inst).Form != X86Local::Pseudo)
+      InstSets[I] = classify(*Inst);
 
   for (const PredicateSetEntry &S : PredicateSets)
     if (!S.Used)
@@ -293,23 +271,16 @@ void X86NOSFeatureNamesEmitter::run(raw_ostream &OS) {
   std::map<std::vector<unsigned>, unsigned> SetIndex;
   std::vector<const std::vector<unsigned> *> Sets;
   std::vector<unsigned> InstSet(Insts.size());
-  std::vector<std::vector<unsigned>> Ranked(Insts.size());
   for (auto [I, S] : enumerate(InstSets)) {
-    if (!S)
-      continue;
-    std::vector<unsigned> &R = Ranked[I];
-    for (unsigned N : *S)
+    std::vector<unsigned> R;
+    for (unsigned N : S)
       R.push_back(Rank[N]);
     sort(R);
-    auto [It, Inserted] = SetIndex.try_emplace(R, Sets.size());
+    auto [It, Inserted] = SetIndex.try_emplace(std::move(R), Sets.size());
     if (Inserted)
       Sets.push_back(&It->first);
     InstSet[I] = It->second;
   }
-  unsigned UnnamedSet = Sets.size();
-  for (auto [I, S] : enumerate(InstSets))
-    if (!S)
-      InstSet[I] = UnnamedSet;
 
   uint64_t NumSetNames = 0;
   for (const std::vector<unsigned> *S : Sets)
@@ -351,12 +322,8 @@ void X86NOSFeatureNamesEmitter::run(raw_ostream &OS) {
   }
   OS << "  " << Begin << ",\n};\n\n";
 
-  OS << "// 名前を決められない命令の組の番号。\n";
-  OS << "static constexpr " << getMinimalTypeForRange(UnnamedSet)
-     << " NOSUnnamedFeatureSet = " << UnnamedSet << ";\n\n";
-
   OS << "// 命令の番号ごとの組の番号。\n";
-  OS << "static constexpr " << getMinimalTypeForRange(UnnamedSet)
+  OS << "static constexpr " << getMinimalTypeForRange(Sets.size())
      << " NOSInstrFeatureSet[] = {\n";
   for (auto [I, Inst] : enumerate(Insts))
     OS << "  " << InstSet[I] << ", // " << Inst->TheDef->getName() << "\n";

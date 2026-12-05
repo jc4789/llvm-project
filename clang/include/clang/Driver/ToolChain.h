@@ -56,6 +56,7 @@ class ObjCRuntime;
 
 namespace driver {
 
+class Compilation;
 class Driver;
 class InputInfo;
 class SanitizerArgs;
@@ -766,6 +767,17 @@ public:
 
   /// Add warning options that need to be passed to cc1 for this target.
   virtual void addClangWarningOptions(llvm::opt::ArgStringList &CC1Args) const;
+
+  /// cc1 のジョブが書く報告（依存、構造化した診断）の引数を足す。報告の部分の
+  /// ファイルは C の一時ファイルにし、finishCompilation がまとめる。
+  virtual void addClangReportArgs(Compilation &C,
+                                  llvm::opt::ArgStringList &CC1Args) const {}
+
+  /// 全部のジョブの後（Succeeded は全部が成功したか）に、報告を書く。報告を
+  /// 書けなければ false。
+  virtual bool finishCompilation(Compilation &C, bool Succeeded) const {
+    return true;
+  }
 
   /// Get the list of extra macro defines requested by the multilib
   /// configuration.
