@@ -2080,7 +2080,8 @@ llvm::Value *NocturneCXXABI::performReturnAdjustment(
 //===----------------------------------------------------------------------===//
 
 CharUnits NocturneCXXABI::getArrayCookieSizeImpl(QualType ElementType) {
-  return std::max(CharUnits::fromQuantity(16),
+  // docs/nocturne-cxx-abi.md §6.2: H = alignTo(8, alignof(T))
+  return std::max(CharUnits::fromQuantity(8),
                   getContext().getTypeAlignInChars(ElementType));
 }
 
@@ -2096,23 +2097,15 @@ Address NocturneCXXABI::InitializeArrayCookie(CodeGenFunction &CGF,
   Address ElementPtr =
       CGF.Builder.CreateConstInBoundsByteGEP(NewPtr, CookieSize);
 
-  // struct n_cxx_array_header { uint64_t count; uint64_t header_bytes; }
-  // stored immediately before element 0 at (uint8_t *)ElementPtr - 16.
+  // docs/nocturne-cxx-abi.md §6.2: store uint64_t count at (uint8_t *)ElementPtr - 8.
   Address CountPtr = CGF.Builder
                          .CreateConstInBoundsByteGEP(
-                             ElementPtr, -CharUnits::fromQuantity(16))
+                             ElementPtr, -CharUnits::fromQuantity(8))
                          .withElementType(CGM.Int64Ty);
-  Address HeaderBytesPtr = CGF.Builder
-                               .CreateConstInBoundsByteGEP(
-                                   ElementPtr, -CharUnits::fromQuantity(8))
-                               .withElementType(CGM.Int64Ty);
 
   llvm::Value *Count64 =
       CGF.Builder.CreateZExtOrTrunc(NumElements, CGM.Int64Ty);
   CGF.Builder.CreateStore(Count64, CountPtr);
-  CGF.Builder.CreateStore(
-      llvm::ConstantInt::get(CGM.Int64Ty, CookieSize.getQuantity()),
-      HeaderBytesPtr);
 
   return ElementPtr;
 }
@@ -2134,24 +2127,16 @@ void NocturneCXXABI::ReadArrayCookie(CodeGenFunction &CGF, Address Ptr,
 
   CookieSize = getArrayCookieSizeImpl(ElementType);
 
-  // Read { count, header_bytes } from (uint8_t *)Ptr - 16 and compute
-  // AllocPtr = (uint8_t *)Ptr - header_bytes.
+  // docs/nocturne-cxx-abi.md §6.2: read count from [Ptr - 8] and compute AllocPtr = Ptr - H.
   Address CountPtr = CGF.Builder
                          .CreateConstInBoundsByteGEP(
-                             Ptr, -CharUnits::fromQuantity(16))
+                             Ptr, -CharUnits::fromQuantity(8))
                          .withElementType(CGM.Int64Ty);
-  Address HeaderBytesPtr = CGF.Builder
-                               .CreateConstInBoundsByteGEP(
-                                   Ptr, -CharUnits::fromQuantity(8))
-                               .withElementType(CGM.Int64Ty);
 
   NumElements = CGF.Builder.CreateLoad(CountPtr, "array.count");
-  llvm::Value *HeaderBytes =
-      CGF.Builder.CreateLoad(HeaderBytesPtr, "array.header_bytes");
-  llvm::Value *NegHeaderBytes =
-      CGF.Builder.CreateNeg(HeaderBytes, "array.neg_header_bytes");
-  AllocPtr = CGF.Builder.CreateInBoundsGEP(
-      CGF.Int8Ty, Ptr.emitRawPointer(CGF), NegHeaderBytes, "array.alloc_ptr");
+  AllocPtr = CGF.Builder
+                 .CreateConstInBoundsByteGEP(Ptr, -CookieSize)
+                 .emitRawPointer(CGF);
 }
 
 llvm::Value *NocturneCXXABI::readArrayCookieImpl(CodeGenFunction &CGF,
@@ -2161,7 +2146,7 @@ llvm::Value *NocturneCXXABI::readArrayCookieImpl(CodeGenFunction &CGF,
   Address CountPtr = CGF.Builder
                          .CreateConstInBoundsByteGEP(
                              AllocPtr.withElementType(CGF.Int8Ty),
-                             CookieSize - CharUnits::fromQuantity(16))
+                             CookieSize - CharUnits::fromQuantity(8))
                          .withElementType(CGM.Int64Ty);
   return CGF.Builder.CreateLoad(CountPtr, "array.count");
 }
