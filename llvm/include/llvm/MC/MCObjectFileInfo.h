@@ -368,7 +368,7 @@ public:
 
   MCSection *getStackSizesSection(const MCSection &TextSec) const;
 
-  /// .NOS：関数の塊 \p TextSec ごとの塊（巻き戻しの記録とスコープの表）。
+  /// NOS：関数の塊 \p TextSec ごとの塊（巻き戻しの記録とスコープの表）。
   /// EntryBytes は記録の並びの塊の 1 項の大きさ。
   MCSection *getNOSChildSection(const MCSection &TextSec, StringRef Prefix,
                                 uint64_t Kind, uint64_t EntryBytes = 0) const;

@@ -14,6 +14,7 @@
 #define LLVM_CLANG_DRIVER_CREATEASTUNITFROMARGS_H
 
 #include "clang/Frontend/ASTUnit.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 
 namespace clang {
 
@@ -73,7 +74,8 @@ std::unique_ptr<ASTUnit> CreateASTUnitFromCommandLine(
     bool ForSerialization = false, bool RetainExcludedConditionalBlocks = false,
     std::optional<StringRef> ModuleFormat = std::nullopt,
     std::unique_ptr<ASTUnit> *ErrAST = nullptr,
-    IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS = nullptr);
+    IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS = nullptr,
+    llvm::function_ref<void(CompilerInvocation &)> Adjust = {});
 
 } // namespace clang
 

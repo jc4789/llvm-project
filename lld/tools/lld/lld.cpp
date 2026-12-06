@@ -10,11 +10,11 @@
 // function is a thin wrapper which dispatches to the platform specific
 // driver.
 //
-// lld is a single executable that contains linkers for Nocturne (.NOS) and
+// lld is a single executable that contains linkers for Nocturne (NOS) and
 // WebAssembly. The main function dispatches according to argv[0] (command
 // name):
 //
-//  - nos-link:  Nocturne (.NOS)
+//  - nos-link:  Nocturne (NOS)
 //  - wasm-ld:   WebAssembly
 //
 // lld can be invoked as "lld" along with "-flavor" option. This is for

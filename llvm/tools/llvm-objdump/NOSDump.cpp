@@ -1,4 +1,4 @@
-//===-- NOSDump.cpp - .NOS-specific dumper --------------------------------===//
+//===-- NOSDump.cpp - NOS-specific dumper --------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// .NOS（docs/nos.md）の表示。ファイルは NOSFile（common/nos_read.h の nos_read）が確かめた物で、ここは確かめた表を読んで
+// NOS（docs/nos.md）の表示。ファイルは NOSFile（common/nos_read.h の nos_read）が確かめた物で、ここは確かめた表を読んで
 // 書くだけである。イメージは、一つのアーキテクチャーから見た物（NOSImageFile）ごとに表示する。
 //
 //===----------------------------------------------------------------------===//

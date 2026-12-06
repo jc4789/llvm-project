@@ -54,7 +54,7 @@ protected:
 
     ID_Offload, // Offloading binary file.
 
-    // .NOS のイメージ（.NOS / .NLIB / .NDRV / .NKRN）の全体。全部のアーキテクチャーを持つ
+    // イメージ（.NOS / .NLIB / .NDRV / .NKRN）の全体。全部のアーキテクチャーを持つ
     ID_NOSImage,
 
     // Object and children.
@@ -78,8 +78,8 @@ protected:
     ID_Wasm,
     ID_DXContainer,
 
-    ID_NOSObject,    // .NOS のオブジェクト（.NOBJ）
-    ID_NOSImageFile, // .NOS のイメージを、一つのアーキテクチャーから見た物
+    ID_NOSObject,    // NOS のオブジェクト（.NOBJ）
+    ID_NOSImageFile, // イメージを、一つのアーキテクチャーから見た物
 
     ID_EndObjects
   };

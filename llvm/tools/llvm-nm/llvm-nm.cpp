@@ -1079,7 +1079,7 @@ static char getSymbolNMTypeChar(WasmObjectFile &Obj, basic_symbol_iterator I) {
   return 'd';
 }
 
-// .NOS：セクションの役割（オブジェクト）かリージョン（イメージ）から。
+// NOS：セクションの役割（オブジェクト）かリージョン（イメージ）から。
 static char getSymbolNMTypeChar(NOSObjectFileBase &Obj, symbol_iterator I) {
   Expected<section_iterator> SecIOrErr = I->getSection();
   if (!SecIOrErr) {
@@ -2344,7 +2344,7 @@ static void dumpMachOUniversalBinary(MachOUniversalBinary *UB,
   dumpMachOUniversalBinaryArchAll(UB, SymbolList, Filename, ContextPtr);
 }
 
-// .NOS のイメージは全部のアーキテクチャーのコードを持つ（docs/nos.md の 2 章）。アーキテクチャーごとに、そこから見た名前を並べる
+// イメージは全部のアーキテクチャーのコードを持つ（docs/nos.md の 2 章）。アーキテクチャーごとに、そこから見た名前を並べる
 static void dumpNOSImage(const NOSImage *Image,
                          std::vector<NMSymbol> &SymbolList) {
   for (uint64_t A = 0; A < Image->getNumberOfArchitectures(); ++A) {

@@ -1,4 +1,4 @@
-//===- lib/MC/MCAsmInfoNOS.cpp - .NOS Asm properties ----------------------===//
+//===- lib/MC/MCAsmInfoNOS.cpp - NOS Asm properties ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -17,7 +17,7 @@ using namespace llvm;
 void MCAsmInfoNOS::anchor() {}
 
 MCSection *MCAsmInfoNOS::getStackSection(MCContext &Ctx, bool Exec) const {
-  // .NOS has no .note.GNU-stack section; non-executable stacks are enforced by
+  // NOS has no .note.GNU-stack section; non-executable stacks are enforced by
   // the OS and image regions (docs/nos.md §3.2).
   return nullptr;
 }
@@ -35,7 +35,7 @@ MCAsmInfoNOS::MCAsmInfoNOS(const MCTargetOptions &Options)
   HasSingleParameterDotFile = false;
   InternalSymbolPrefix = ".L";
   WeakDirective = "\t.nos_repeatable\t";
-  // .NOS has only two scopes (LOCAL and IMAGE) plus explicit export/import
+  // NOS has only two scopes (LOCAL and IMAGE) plus explicit export/import
   // marks (docs/nos.md §5.2, §5.3); no ELF visibility tiers or weak symbols.
   HiddenVisibilityAttr = MCSA_Invalid;
   HiddenDeclarationVisibilityAttr = MCSA_Invalid;

@@ -228,7 +228,7 @@ bool TargetMachine::shouldAssumeDSOLocal(const GlobalValue *GV) const {
   if (TT.isOSBinFormatGOFF())
     return true;
 
-  // .NOS には実行時のシンボルの差し替えが無く、イメージの中の定義はイメージの
+  // NOS には実行時のシンボルの差し替えが無く、イメージの中の定義はイメージの
   // 中の参照から必ず使われる。宣言はほかのイメージからのインポートか、解決
   // されない弱いシンボル（0）でありうる。
   if (TT.isOSBinFormatNOS())

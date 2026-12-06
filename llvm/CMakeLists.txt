@@ -1351,7 +1351,7 @@ endif()
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
-# .NOS の形式の定義（common/nos.h）と読み手（common/nos_read.h）は Nocturne の木にあり、フォークは写しを持たない
+# NOS の形式の定義（common/nos.h）と読み手（common/nos_read.h）は Nocturne の木にあり、フォークは写しを持たない
 # （docs/fix-nos-plan.md の 2.5）。NOCTURNE_OS_DIR は木の根で、コードは "common/nos.h" で取り込む。
 set(NOCTURNE_OS_DIR "" CACHE PATH "Nocturne の木の根（common/nos.h を持つ所）")
 if(NOT EXISTS "${NOCTURNE_OS_DIR}/common/nos.h" OR NOT EXISTS "${NOCTURNE_OS_DIR}/common/nos_read.h")

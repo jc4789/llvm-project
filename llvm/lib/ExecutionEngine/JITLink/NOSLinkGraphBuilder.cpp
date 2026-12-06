@@ -147,7 +147,7 @@ bool hasContent(const nos_chunk &C) {
 
 constexpr char ZeroWord[8] = {};
 
-/// グラフの対象：形式は .NOS で、Triple の OS ごとの既定の形式に頼らない。
+/// グラフの対象：形式は NOS で、Triple の OS ごとの既定の形式に頼らない。
 Triple graphTriple(Triple::ArchType Arch) {
   Triple T(Triple::getArchTypeName(Arch), "unknown", "nocturne");
   T.setObjectFormat(Triple::NOS);

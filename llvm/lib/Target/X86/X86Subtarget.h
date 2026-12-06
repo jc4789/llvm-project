@@ -438,7 +438,7 @@ public:
   void setNocturnePaths(StringRef Paths) { NocturnePaths = Paths.str(); }
 
 private:
-  /// .NOS の参照（docs/nos.md の 3.4、3.12、5.3）。GV が null なのは、コンパイラー
+  /// NOS の参照（docs/nos.md の 3.4、3.12、5.3）。GV が null なのは、コンパイラー
   /// が作る呼び出しの外の名前（libcall）。
   unsigned char classifyNOSReference(const GlobalValue *GV, const Module &M,
                                      bool ForCall) const;

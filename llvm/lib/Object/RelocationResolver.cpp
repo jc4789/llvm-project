@@ -797,7 +797,7 @@ static uint64_t resolveWasm64(uint64_t Type, uint64_t Offset, uint64_t S,
   }
 }
 
-// .NOS のオブジェクト（docs/nos.md の 5.4）。式はアーキテクチャーに依らない。塊の番地は 0 なので、S は塊の中の位置、P は
+// NOS のオブジェクト（docs/nos.md の 5.4）。式はアーキテクチャーに依らない。塊の番地は 0 なので、S は塊の中の位置、P は
 // Offset である。解くのは、式が S、A、P だけで決まる種類で、B、W(S)、T(S)、I を使う種類はリンカーと読み込みが決める。
 static bool supportsNOS(uint64_t Type) {
   switch (Type) {

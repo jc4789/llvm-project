@@ -2952,7 +2952,7 @@ TargetLoweringObjectFileGOFF::getStaticXtorSection(unsigned Priority) const {
 }
 
 //===----------------------------------------------------------------------===//
-//                                  .NOS
+//                                  NOS
 //===----------------------------------------------------------------------===//
 
 void TargetLoweringObjectFileNOS::Initialize(MCContext &Ctx,
@@ -3065,7 +3065,7 @@ static MCSection *getNOSStructorTable(MCContext &Ctx, unsigned Priority,
                                       uint64_t Table) {
   // 表は並びの順に走り、優先度の番号を持たない（3.7）。
   if (Priority != 65535)
-    Ctx.reportError(SMLoc(), "構築子と破棄子の優先度の番号は .NOS に無い（"
+    Ctx.reportError(SMLoc(), "構築子と破棄子の優先度の番号は NOS に無い（"
                              "docs/nos.md の 3.7）");
   return Ctx.getNOSSection(Twine("nos.") + NOS::tableName(Table),
                            NOS_CHUNK_CONSTANT, /*Flags=*/0, Table);

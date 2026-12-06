@@ -1,4 +1,4 @@
-//===-- X86NOSObjectWriter.cpp - X86 .NOS Writer --------------------------===//
+//===-- X86NOSObjectWriter.cpp - X86 NOS Writer --------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -108,7 +108,7 @@ uint64_t X86NOSObjectWriter::getRelocKind(const MCFixup &Fixup,
     return Form.Kind;
   }
   reportError(Fixup.getLoc(),
-              Twine(".NOS の書き換えの種類で書けない参照（") +
+              Twine("NOS の書き換えの種類で書けない参照（") +
                   (IsPCRel ? "pc 相対、" : "") + Twine(Bytes) + " byte の欄）");
   return 0;
 }

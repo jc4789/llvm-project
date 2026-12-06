@@ -192,11 +192,11 @@ void MCObjectStreamer::emitFrames() {
   if (!getNumFrameInfos())
     return;
 
-  // .NOS uses Nocturne unwind chunks (NOS_CHUNK_UNWIND), never DWARF CFI.
+  // NOS uses Nocturne unwind chunks (NOS_CHUNK_UNWIND), never DWARF CFI.
   if (getContext().getObjectFileType() == MCContext::IsNOS) {
     getContext().reportError(
         SMLoc(),
-        ".NOS does not support DWARF CFI frames; use Nocturne unwind chunks");
+        "NOS does not support DWARF CFI frames; use Nocturne unwind chunks");
     return;
   }
 

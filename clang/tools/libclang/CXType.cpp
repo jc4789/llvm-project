@@ -64,6 +64,8 @@ static CXTypeKind GetBuiltinTypeKind(const BuiltinType *BT) {
     BTCASE(Float16);
     BTCASE(Float128);
     BTCASE(Ibm128);
+    BTCASE(Int32);
+    BTCASE(UInt32);
     BTCASE(NullPtr);
     BTCASE(Overload);
     BTCASE(Dependent);
@@ -618,6 +620,8 @@ CXString clang_getTypeKindSpelling(enum CXTypeKind K) {
     TKIND(Float16);
     TKIND(Float128);
     TKIND(Ibm128);
+    TKIND(Int32);
+    TKIND(UInt32);
     TKIND(NullPtr);
     TKIND(Overload);
     TKIND(Dependent);

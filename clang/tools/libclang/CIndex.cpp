@@ -4357,8 +4357,6 @@ clang_parseTranslationUnit_Impl(CXIndex CIdx, const char *source_filename,
   Args->insert(Args->end(), command_line_args,
                command_line_args + num_command_line_args);
 
-  if (!FoundSpellCheckingArgument)
-    Args->insert(Args->begin() + 1, "-fno-spell-checking");
 
   // The 'source_filename' argument is optional.  If the caller does not
   // specify it then it is assumed that the source file is specified
@@ -4368,14 +4366,19 @@ clang_parseTranslationUnit_Impl(CXIndex CIdx, const char *source_filename,
   if (source_filename)
     Args->push_back(source_filename);
 
-  // Do we need the detailed preprocessing record?
-  if (options & CXTranslationUnit_DetailedPreprocessingRecord) {
-    Args->push_back("-Xclang");
-    Args->push_back("-detailed-preprocessing-record");
-  }
-
-  // Suppress any editor placeholder diagnostics.
-  Args->push_back("-fallow-editor-placeholders");
+  // libclang の決める設定は前の段へ直に入れる：Nocturne のコンパイラーの引数
+  // （docs/nocturne-clang-cli.md）には、これらの綴りが無い。
+  const bool DetailedRecord =
+      options & CXTranslationUnit_DetailedPreprocessingRecord;
+  auto Adjust = [&](CompilerInvocation &CI) {
+    if (!FoundSpellCheckingArgument)
+      CI.getLangOpts().SpellChecking = false;
+    // Do we need the detailed preprocessing record?
+    if (DetailedRecord)
+      CI.getPreprocessorOpts().DetailedRecord = true;
+    // Suppress any editor placeholder diagnostics.
+    CI.getLangOpts().AllowEditorPlaceholders = true;
+  };
 
   unsigned NumErrors = Diags->getClient()->getNumErrors();
   std::unique_ptr<ASTUnit> ErrUnit;
@@ -4399,7 +4402,7 @@ clang_parseTranslationUnit_Impl(CXIndex CIdx, const char *source_filename,
       /*AllowPCHWithCompilerErrors=*/true, SkipFunctionBodies, SingleFileParse,
       /*UserFilesAreVolatile=*/true, ForSerialization, RetainExcludedCB,
       CXXIdx->getPCHContainerOperations()->getRawReader().getFormats().front(),
-      &ErrUnit);
+      &ErrUnit, /*VFS=*/nullptr, Adjust);
 
   // Early failures in LoadFromCommandLine may return with ErrUnit unset.
   if (!Unit && !ErrUnit)
@@ -4560,6 +4563,11 @@ unsigned clang_Cursor_isFunctionInlined(CXCursor C) {
     return false;
   }
   return FD->isInlined();
+}
+
+unsigned clang_Cursor_isFunctionNoReturn(CXCursor C) {
+  const FunctionDecl *FD = dyn_cast_or_null<FunctionDecl>(getCursorDecl(C));
+  return FD && FD->isNoReturn();
 }
 
 static StringLiteral *getCFSTR_value(CallExpr *callExpr) {

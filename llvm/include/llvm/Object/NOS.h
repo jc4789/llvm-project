@@ -1,4 +1,4 @@
-//===- NOS.h - Nocturne .NOS files ------------------------------*- C++ -*-===//
+//===- NOS.h - Nocturne NOS files ------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// .NOS の形式（Nocturne の docs/nos.md）を読む。形式の定義と規則の検査は、Nocturne の木の common/nos.h と
+// NOS の形式（Nocturne の docs/nos.md）を読む。形式の定義と規則の検査は、Nocturne の木の common/nos.h と
 // common/nos_read.h（9 章の一つの読み手）が持ち、ここはその上の C++ の包みと ObjectFile の型を持つ。リンカー、
 // llvm-objdump、llvm-nm、JIT がこれを使う。
 //
@@ -233,11 +233,11 @@ LLVM_ABI std::string getNOSRegionKindName(uint64_t Kind);
 LLVM_ABI std::string getNOSChunkKindName(uint64_t Kind);
 LLVM_ABI std::string getNOSRelocationKindName(uint64_t Kind);
 
-/// .NOS のアーキテクチャーの名前（docs/nos.md の 3.11）と LLVM のアーキテクチャーの対応。知らない名前は
+/// NOS のアーキテクチャーの名前（docs/nos.md の 3.11）と LLVM のアーキテクチャーの対応。知らない名前は
 /// Triple::UnknownArch、知らないアーキテクチャーは空。
 LLVM_ABI Triple::ArchType getNOSArchitectureType(StringRef Name);
 LLVM_ABI StringRef getNOSArchitectureName(Triple::ArchType Arch);
-/// .NOS のアーキテクチャーの名前の全部（表の順）。
+/// NOS のアーキテクチャーの名前の全部（表の順）。
 LLVM_ABI SmallVector<StringRef> getNOSArchitectureNames();
 /// 巻き戻しの記録の保たれるレジスターの語（UNWIND_DESCS の saved）の、並びの順のレジスターの名前。並びはアーキテクチャーの
 /// ABI が決める（docs/nos.md の 3.8）。知らないアーキテクチャーは空。

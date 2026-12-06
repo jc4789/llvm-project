@@ -3265,7 +3265,7 @@ void tools::addMCModel(const Driver &D, const llvm::opt::ArgList &Args,
       Ok = CM == "small" || CM == "medium" ||
            (CM == "large" && Triple.isRISCV64());
     } else if (Triple.getArch() == llvm::Triple::x86_64) {
-      // .NOS の CODE はイメージのアドレスを絶対値で持たないので、large は無い。
+      // NOS の CODE はイメージのアドレスを絶対値で持たないので、large は無い。
       Ok = llvm::is_contained({"small", "kernel", "medium"}, CM) ||
            (CM == "large" && !Triple.isOSBinFormatNOS());
     } else if (Triple.isNVPTX() || Triple.isAMDGPU() || Triple.isSPIRV()) {

@@ -172,7 +172,7 @@ ObjectFile::createObjectFile(MemoryBufferRef Object, file_magic Type,
   case file_magic::offload_bundle:
   case file_magic::offload_bundle_compressed:
   case file_magic::spirv_object:
-  // .NOS のイメージは全部のアーキテクチャーを持つ入れ物（NOSImage）で、ObjectFile はそこから引く一つのアーキテクチャーから
+  // イメージは全部のアーキテクチャーを持つ入れ物（NOSImage）で、ObjectFile はそこから引く一つのアーキテクチャーから
   // 見た物（NOSImageFile）である
   case file_magic::nos_image:
     return errorCodeToError(object_error::invalid_file_type);

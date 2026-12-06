@@ -1,4 +1,4 @@
-//===- NOSAsmParser.cpp - .NOS Assembly Parser ----------------------------===//
+//===- NOSAsmParser.cpp - NOS Assembly Parser ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// LLVM の統合アセンブラーの .NOS の指示：塊の切り替えと、印（docs/nos.md の
+// LLVM の統合アセンブラーの NOS の指示：塊の切り替えと、印（docs/nos.md の
 // 5.3）。印の指示は MCStreamer の同じ名前の口へそのまま渡す。
 //
 //   .nos_chunk "名前", 種類[, keep][, table=表][, entry_bytes=n]

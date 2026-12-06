@@ -2938,8 +2938,11 @@ enum CXTypeKind {
   CXType_ULongAccum = 38,
   CXType_BFloat16 = 39,
   CXType_Ibm128 = 40,
+  /* Nocturne の 32 bit の整数（__int32、unsigned __int32）。 */
+  CXType_Int32 = 41,
+  CXType_UInt32 = 42,
   CXType_FirstBuiltin = CXType_Void,
-  CXType_LastBuiltin = CXType_Ibm128,
+  CXType_LastBuiltin = CXType_UInt32,
 
   CXType_Complex = 100,
   CXType_Pointer = 101,
@@ -3356,6 +3359,12 @@ CINDEX_LINKAGE unsigned clang_Cursor_isMacroBuiltin(CXCursor C);
  * inline declaration.
  */
 CINDEX_LINKAGE unsigned clang_Cursor_isFunctionInlined(CXCursor C);
+
+/**
+ * Determine whether a CXCursor that is a function declaration never returns
+ * ([[noreturn]], _Noreturn, or the noreturn attribute).
+ */
+CINDEX_LINKAGE unsigned clang_Cursor_isFunctionNoReturn(CXCursor C);
 
 /**
  * Determine whether a CXType has the "volatile" qualifier set,

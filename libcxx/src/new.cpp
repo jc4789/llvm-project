@@ -24,7 +24,7 @@ inline void __throw_bad_alloc_shim() { std::__throw_bad_alloc(); }
 #  define _LIBCPP_ASSERT_SHIM(expr, str) _LIBCPP_ASSERT(expr, str)
 
 #  if defined(__nocturne__)
-// Nocturne の .NOS は [[gnu::weak]] を持たず、cxx.NLIB が通常の C++ 名で
+// Nocturne の NOS は [[gnu::weak]] を持たず、cxx.NLIB が通常の C++ 名で
 // 20 関数をエクスポートする（宣言は <new> の _LIBCPP_OVERRIDABLE_FUNC_VIS）。
 #    undef OVERRIDABLE_FUNCTION
 #    define OVERRIDABLE_FUNCTION

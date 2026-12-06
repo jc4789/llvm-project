@@ -2935,7 +2935,7 @@ static Expected<int> runWithRuntime(Session &S, ExecutorAddr EntryPointAddr) {
 
 static Expected<int> runWithoutRuntime(Session &S,
                                        ExecutorAddr EntryPointAddr) {
-  // .NOS の JIT のコードの破棄子は走らせない（docs/nos.md の 3.7）。
+  // NOS の JIT のコードの破棄子は走らせない（docs/nos.md の 3.7）。
   if (S.NOS)
     for (auto &[JD, Flags] : S.JDSearchOrder)
       if (Error Err = S.NOS->initialize(*JD))

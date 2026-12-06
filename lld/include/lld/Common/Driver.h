@@ -16,7 +16,7 @@ namespace lld {
 enum Flavor {
   Invalid,
   Wasm, // -flavor wasm
-  Nos,  // -flavor nos（Nocturne の .NOS。nos-link）
+  Nos,  // -flavor nos（Nocturne の NOS。nos-link）
 };
 
 using Driver = bool (*)(llvm::ArrayRef<const char *>, llvm::raw_ostream &,

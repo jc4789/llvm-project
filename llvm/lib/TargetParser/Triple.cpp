@@ -994,7 +994,7 @@ Triple::SubArchType Triple::parseSubArch(StringRef SubArchName) {
 }
 
 static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
-  // Nocturne の形式は .NOS だけで、アーキテクチャーは .NOS の中の名前が表す（docs/nos.md の 3.11）
+  // Nocturne の形式は NOS だけで、アーキテクチャーは NOS の中の名前が表す（docs/nos.md の 3.11）
   if (T.getOS() == Triple::Nocturne)
     return Triple::NOS;
   switch (T.getArch()) {

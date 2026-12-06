@@ -540,7 +540,7 @@ llvm::Triple Nocturne::computeTargetTriple(const Driver &D,
 
 SmallVector<StringRef, 4>
 Nocturne::buildableArchitectures(const llvm::Triple &Target) {
-  // 組めるアーキテクチャーは、.NOS のアーキテクチャーのうち、このコンパイラー
+  // 組めるアーキテクチャーは、NOS のアーキテクチャーのうち、このコンパイラー
   // にコードを作る所（LLVM のターゲット）がある物。コードを作る所を読み込まない
   // 道具（構文を読むだけの物）では、名前のある全部のアーキテクチャー。
   const bool HasCodeGenerators = !llvm::TargetRegistry::targets().empty();

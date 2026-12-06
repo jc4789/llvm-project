@@ -1,4 +1,4 @@
-//===-- NOSDump.h - .NOS-specific dumper ------------------------*- C++ -*-===//
+//===-- NOSDump.h - NOS-specific dumper ------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -38,7 +38,7 @@ Error getNOSRelocationValueString(const object::NOSObjectFile *Obj,
                                   const object::RelocationRef &Rel,
                                   llvm::SmallVectorImpl<char> &Result);
 
-/// -t の名前の行の後ろに足す、.NOS の名前の中身（呼び出しの形、旗、インポートの相手、道の条件）。
+/// -t の名前の行の後ろに足す、NOS の名前の中身（呼び出しの形、旗、インポートの相手、道の条件）。
 void printNOSSymbolDetails(raw_ostream &OS,
                            const object::NOSObjectFileBase &Obj,
                            const object::SymbolRef &Symbol);

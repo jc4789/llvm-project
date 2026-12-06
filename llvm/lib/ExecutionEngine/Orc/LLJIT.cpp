@@ -1074,7 +1074,7 @@ LLJIT::LLJIT(LLJITBuilderState &S, Error &Err)
     if ((Err = S.PrePlatformSetup(*this)))
       return;
 
-  // .NOS の JIT のコードは、汎用の土台（__register_frame、atexit、__cxa_atexit、__dso_handle）を通らない。
+  // NOS の JIT のコードは、汎用の土台（__register_frame、atexit、__cxa_atexit、__dso_handle）を通らない。
   if (!S.SetUpPlatform && TT.isOSBinFormatNOS())
     S.SetUpPlatform = [](LLJIT &J) { return setUpNOSPlatform(J); };
   if (!S.SetUpPlatform)

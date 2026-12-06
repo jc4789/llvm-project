@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// .NOBJ（docs/nos.md の 5 章）と、.NOS の ObjectFile に共通の部分。ファイルは NOSFile（common/nos_read.h の nos_read）が
+// .NOBJ（docs/nos.md の 5 章）と、NOS の ObjectFile に共通の部分。ファイルは NOSFile（common/nos_read.h の nos_read）が
 // 確かめた物で、ここは確かめた表を ObjectFile の口に写すだけである。
 //
 //===----------------------------------------------------------------------===//
@@ -36,7 +36,7 @@ Triple::ArchType NOSObjectFileBase::getArch() const {
   return getNOSArchitectureType(getArchitectureName());
 }
 
-// .NOS の機能の名前は、CPU の作り手が CPUID の欄に付けた名前（docs/nocturne-native-abi.md の §0）で、LLVM の subtarget の
+// NOS の機能の名前は、CPU の作り手が CPUID の欄に付けた名前（docs/nocturne-native-abi.md の §0）で、LLVM の subtarget の
 // 機能の名前ではない。命令と名前の対応はターゲットが持ち、Object は持たない。要る機能は getRequiredFeatures で引く。
 Expected<SubtargetFeatures> NOSObjectFileBase::getFeatures() const {
   return SubtargetFeatures();

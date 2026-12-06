@@ -1,4 +1,4 @@
-//===- lib/MC/NOSObjectWriter.cpp - .NOS Object Writer --------------------===//
+//===- lib/MC/NOSObjectWriter.cpp - NOS Object Writer --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -424,7 +424,7 @@ uint64_t NOSObjectWriter::writeObject() {
       Y.scope = NOS_SCOPE_IMAGE;
       if (Marks & NOS_SYM_REPEATABLE)
         fail("名前「" + S.getName() +
-             "」：定義の無い参照を 0 にする仕組み（弱い参照）は .NOS に無い");
+             "」：定義の無い参照を 0 にする仕組み（弱い参照）は NOS に無い");
       if (Marks & NOS_SYM_GATE)
         fail("名前「" + S.getName() + "」：出入口の印は定義を持つ名前に付ける");
       if ((Marks & NOS_SYM_EXPORT) && !S.isForward())

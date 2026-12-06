@@ -1,4 +1,4 @@
-//===--------- NOS.h - Generic JIT link functions for .NOS ------*- C++ -*-===//
+//===--------- NOS.h - Generic JIT link functions for NOS ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -107,7 +107,7 @@ LLVM_ABI Expected<std::unique_ptr<LinkGraph>>
 createLinkGraphFromNOSObject(MemoryBufferRef ObjectBuffer,
                              std::shared_ptr<orc::SymbolStringPool> SSP);
 
-/// Link the given .NOS LinkGraph.
+/// Link the given NOS LinkGraph.
 LLVM_ABI void link_NOS(std::unique_ptr<LinkGraph> G,
                        std::unique_ptr<JITLinkContext> Ctx);
 

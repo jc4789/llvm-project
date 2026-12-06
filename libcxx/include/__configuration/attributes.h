@@ -258,7 +258,7 @@
 #define _LIBCPP_NODEBUG [[__gnu__::__nodebug__]]
 #define _LIBCPP_NO_SANITIZE(...) __attribute__((__no_sanitize__(__VA_ARGS__)))
 #if defined(__nocturne__)
-// docs/nos.md 3.7: .NOS は構築子の優先度番号を持たず、依存ライブラリー順で初期化する。
+// docs/nos.md 3.7: NOS は構築子の優先度番号を持たず、依存ライブラリー順で初期化する。
 #  define _LIBCPP_INIT_PRIORITY_MAX
 #else
 #  define _LIBCPP_INIT_PRIORITY_MAX __attribute__((__init_priority__(100)))

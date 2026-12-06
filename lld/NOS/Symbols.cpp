@@ -344,6 +344,15 @@ void resolveSymbols(Partition &p) {
     if (it != p.exports.end() && it->key == f.key)
       error("「" + f.key.Name + "」が、エクスポートと転送の両方にある");
   }
+  // プログラム（実行ファイル）はエクスポートを持たず、転送はライブラリーだけが持つ。ほかのコードが呼ぶ物は .NLIB に
+  // 置く（Nocturne の docs/nos.md の 3.1、3.5）。
+  if (ctx.arg.kind == OutputKind::Program)
+    for (const ExportEntry &e : p.exports)
+      error("「" + e.key.Name + "」（" + e.definition->file->path +
+            "）：プログラム（実行ファイル）はエクスポートを持たない。ほかのコードが呼ぶ物は .NLIB に置く");
+  if (ctx.arg.kind != OutputKind::Library)
+    for (const ForwardEntry &f : p.forwards)
+      error("「" + f.key.Name + "」：転送はライブラリー（.NLIB）だけが持つ");
 
   for (ObjectInput *o : p.objects)
     collectPaths(p, *o);

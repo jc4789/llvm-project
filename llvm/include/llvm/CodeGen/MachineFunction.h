@@ -409,7 +409,7 @@ class LLVM_ABI MachineFunction {
   std::vector<std::pair<MCSymbol *, MDNode *>> CodeViewAnnotations;
 
   /// コンパイラーが作る、外の名前（libcall）への呼び出し：名前と、その呼び出しの
-  /// 形の印の bytes（.NOS の docs/nos.md の 3.5。IR の型から作れなければ空）。
+  /// 形の印の bytes（NOS の docs/nos.md の 3.5。IR の型から作れなければ空）。
   std::vector<std::pair<StringRef, std::string>> ExternalCalls;
 
   bool CallsEHReturn = false;

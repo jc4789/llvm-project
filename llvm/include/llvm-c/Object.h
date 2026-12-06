@@ -56,9 +56,9 @@ typedef enum {
   LLVMBinaryTypeWasm,                 /**< Web Assembly. */
   LLVMBinaryTypeOffload,              /**< Offloading fatbinary. */
   LLVMBinaryTypeDXcontainer,          /**< DirectX Binary Container. */
-  LLVMBinaryTypeNOSImage,     /**< .NOS のイメージ（全部のアーキテクチャー）。 */
-  LLVMBinaryTypeNOSObject,    /**< .NOS のオブジェクト（.NOBJ）。 */
-  LLVMBinaryTypeNOSImageFile, /**< .NOS のイメージの一つのアーキテクチャー。 */
+  LLVMBinaryTypeNOSImage,     /**< イメージ（全部のアーキテクチャー）。 */
+  LLVMBinaryTypeNOSObject,    /**< NOS のオブジェクト（.NOBJ）。 */
+  LLVMBinaryTypeNOSImageFile, /**< イメージの一つのアーキテクチャー。 */
 
 } LLVMBinaryType;
 

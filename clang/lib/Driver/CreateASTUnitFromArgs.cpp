@@ -70,7 +70,8 @@ std::unique_ptr<ASTUnit> clang::CreateASTUnitFromCommandLine(
     bool UserFilesAreVolatile, bool ForSerialization,
     bool RetainExcludedConditionalBlocks, std::optional<StringRef> ModuleFormat,
     std::unique_ptr<ASTUnit> *ErrAST,
-    IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS) {
+    IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS,
+    llvm::function_ref<void(CompilerInvocation &)> Adjust) {
   assert(Diags.get() && "no DiagnosticsEngine was provided");
 
   // If no VFS was provided, create one that tracks the physical file system.
@@ -115,6 +116,10 @@ std::unique_ptr<ASTUnit> clang::CreateASTUnitFromCommandLine(
 
   if (ModuleFormat)
     CI->getHeaderSearchOpts().ModuleFormat = std::string(*ModuleFormat);
+
+  // 呼び手の決める前の段の設定（libclang の綴りの確かめ、詳しい前処理の記録）は、利用者の引数の綴りを通さずに入れる。
+  if (Adjust)
+    Adjust(*CI);
 
   // Create the AST unit.
   std::unique_ptr<ASTUnit> AST;

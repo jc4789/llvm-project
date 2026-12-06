@@ -551,7 +551,7 @@ public:
   }
   bool shouldEmitExactDynamicCast(QualType DestRecordTy) override {
     // VTables are per-image CONSTANT tables (NOS_SYM_REPEATABLE), not globally
-    // unique across .NOS images; n_cxx_cast compares via 64-bit FNV-1a hash
+    // unique across NOS images; n_cxx_cast compares via 64-bit FNV-1a hash
     // and length-bounded memcmp.
     return false;
   }

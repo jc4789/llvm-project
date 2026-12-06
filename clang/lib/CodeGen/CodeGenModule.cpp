@@ -2219,7 +2219,7 @@ static bool shouldAssumeDSOLocal(const CodeGenModule &CGM,
   if (TT.isOSBinFormatCOFF() || (TT.isOSWindows() && TT.isOSBinFormatMachO()))
     return true;
 
-  // .NOS には実行時のシンボルの差し替えが無く、イメージの中の定義はイメージの
+  // NOS には実行時のシンボルの差し替えが無く、イメージの中の定義はイメージの
   // 中の参照から必ず使われる。宣言はほかのイメージからのインポートでありうる
   // （docs/nos.md §5.2, §5.3）。
   if (TT.isOSBinFormatNOS())
@@ -3830,8 +3830,8 @@ void CodeGenModule::addCompilerUsedGlobal(llvm::GlobalValue *GV) {
 void CodeGenModule::addUsedOrCompilerUsedGlobal(llvm::GlobalValue *GV) {
   assert((isa<llvm::Function>(GV) || !GV->isDeclaration()) &&
          "Only globals with definition can force usage.");
-  // ELF と .NOS では、used はコンパイラーに残させるだけで、リンカーに残させる
-  // のは retain / [[nocturne::keep]]（.NOS の NOS_CHUNK_KEEP）。
+  // ELF と NOS では、used はコンパイラーに残させるだけで、リンカーに残させる
+  // のは retain / [[nocturne::keep]]（NOS の NOS_CHUNK_KEEP）。
   if (getTriple().isOSBinFormatELF() || getTriple().isOSBinFormatNOS())
     LLVMCompilerUsed.emplace_back(GV);
   else

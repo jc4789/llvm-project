@@ -105,7 +105,7 @@ public:
   bool HasNativeLLVMSupport() const override { return true; }
   bool IsMathErrnoDefault() const override { return false; }
 
-  // .NOS のイメージは全部、位置に依らないコードである。TLS の方式は
+  // イメージは全部、位置に依らないコードである。TLS の方式は
   // --tls-model= で決める。
   bool isPICDefault() const override { return true; }
   bool isPIEDefault(const llvm::opt::ArgList &Args) const override {

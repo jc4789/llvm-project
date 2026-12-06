@@ -882,7 +882,7 @@ public:
   /// Tests whether the OS uses the Wasm binary format.
   bool isOSBinFormatWasm() const { return getObjectFormat() == Triple::Wasm; }
 
-  /// OS が .NOS の形式（Nocturne）を使うか。
+  /// OS が NOS の形式（Nocturne）を使うか。
   bool isOSBinFormatNOS() const { return getObjectFormat() == Triple::NOS; }
 
   /// Tests whether the OS uses the XCOFF binary format.

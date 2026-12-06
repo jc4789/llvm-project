@@ -1,4 +1,4 @@
-//===- NOSAttributes.h - .NOS の印を IR で運ぶ名前 -------------*- C++ -*-===//
+//===- NOSAttributes.h - NOS の印を IR で運ぶ名前 -------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.

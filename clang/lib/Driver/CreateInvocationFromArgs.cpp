@@ -45,10 +45,14 @@ createInvocation(ArrayRef<const char *> ArgList, CreateInvocationOptions Opts) {
   SmallVector<const char *, 16> Args(ArgList);
 
   // FIXME: Find a cleaner way to force the driver into restricted modes.
+  // Nocturne のコンパイラーは --emit=syntax-only だけを受ける
+  // （docs/nocturne-clang-cli.md の 2.1）。
+  const bool Nocturne =
+      llvm::Triple(llvm::sys::getDefaultTargetTriple()).isOSNocturne();
   Args.insert(
       llvm::find_if(
           Args, [](const char *Elem) { return llvm::StringRef(Elem) == "--"; }),
-      "-fsyntax-only");
+      Nocturne ? "--emit=syntax-only" : "-fsyntax-only");
 
   // FIXME: We shouldn't have to pass in the path info.
   driver::Driver TheDriver(Args[0], llvm::sys::getDefaultTargetTriple(), *Diags,

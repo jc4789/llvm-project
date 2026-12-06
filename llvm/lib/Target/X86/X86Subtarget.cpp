@@ -213,7 +213,7 @@ X86Subtarget::classifyGlobalFunctionReference(const GlobalValue *GV) const {
 
 unsigned char X86Subtarget::classifyExternalCall(StringRef Name,
                                                  const Module &M) const {
-  // .NOS では、同じ名前の宣言が IR にあれば、その宣言と同じに扱う（一つの名前
+  // NOS では、同じ名前の宣言が IR にあれば、その宣言と同じに扱う（一つの名前
   // を、インポートの語と直の呼び出しに分けない）。
   if (isTargetNOS())
     return classifyNOSReference(M.getNamedValue(Name), M, /*ForCall=*/true);

@@ -69,9 +69,9 @@ MCStreamer *Target::createMCObjectStreamer(
                            std::move(Emitter));
     break;
   case Triple::NOS:
-    // .NOS の書き手（リロケーションの種類）を持つターゲットだけが登録する。
+    // NOS の書き手（リロケーションの種類）を持つターゲットだけが登録する。
     if (!NOSStreamerCtorFn)
-      reportFatalUsageError("このターゲットは .NOS のオブジェクトを書けない");
+      reportFatalUsageError("このターゲットは NOS のオブジェクトを書けない");
     S = NOSStreamerCtorFn(Ctx, std::move(TAB), std::move(OW),
                           std::move(Emitter));
     break;

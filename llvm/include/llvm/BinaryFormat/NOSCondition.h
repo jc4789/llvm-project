@@ -1,4 +1,4 @@
-//===- NOSCondition.h - .NOS の道の条件と機能の並び -------------*- C++ -*-===//
+//===- NOSCondition.h - NOS の道の条件と機能の並び -------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.

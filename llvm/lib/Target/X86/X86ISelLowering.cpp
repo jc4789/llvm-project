@@ -19657,7 +19657,7 @@ unsigned X86TargetLowering::getGlobalWrapperKind(
        OpFlags == X86II::MO_DLLIMPORT))
     return X86ISD::WrapperRIP;
 
-  // GOTPCREL and .NOS RIP-relative slot references must always use RIP.
+  // GOTPCREL and NOS RIP-relative slot references must always use RIP.
   if (OpFlags == X86II::MO_GOTPCREL || OpFlags == X86II::MO_GOTPCREL_NORELAX ||
       OpFlags == X86II::MO_NOS_WORD ||
       OpFlags == X86II::MO_NOS_THREAD_INDEX)
@@ -20025,7 +20025,7 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
   return DAG.getNode(ISD::ADD, dl, PtrVT, ThreadPointer, Offset);
 }
 
-// Lower ISD::GlobalTLSAddress for Nocturne .NOS (docs/nos.md §3.6).
+// Lower ISD::GlobalTLSAddress for Nocturne NOS (docs/nos.md §3.6).
 // Nocturne native FSGSBASE TLS (docs/nos.md §3.6, docs/nocturne-native-abi.md §0):
 // - LocalExec (program): FSBASE points directly to the program's TLS block
 //   (positive offsets 0..T, no SysV %fs:0 self-pointer). Memory ops fold

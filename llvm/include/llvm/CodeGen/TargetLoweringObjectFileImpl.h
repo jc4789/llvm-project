@@ -253,7 +253,7 @@ public:
                                   const MCSymbol *KeySym) const override;
 };
 
-/// Nocturne .NOS / .NOBJ target lowering object file (docs/nos.md §5).
+/// Nocturne NOS target lowering object file (docs/nos.md §5).
 /// Places each function and global in its own chunk so nos-link can garbage-
 /// collect unreachable chunks and separate address-bearing data into BOUND /
 /// DATA_BOUND regions.

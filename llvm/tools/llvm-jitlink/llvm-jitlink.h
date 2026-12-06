@@ -85,7 +85,7 @@ struct Session {
   orc::JITDylib *MainJD = nullptr;
   orc::JITDylib *ProcessSymsJD = nullptr;
   orc::JITDylib *PlatformJD = nullptr;
-  /// .NOS の時の、構築子を走らせるプラットフォーム（ES が持つ）。
+  /// NOS の時の、構築子を走らせるプラットフォーム（ES が持つ）。
   orc::NOSPlatform *NOS = nullptr;
   std::unique_ptr<orc::ObjectLinkingLayer> ObjLayer;
   std::unique_ptr<LazyLinkingSupport> LazyLinking;

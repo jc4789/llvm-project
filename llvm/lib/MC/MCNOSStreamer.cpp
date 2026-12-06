@@ -1,4 +1,4 @@
-//===- lib/MC/MCNOSStreamer.cpp - .NOS Object Streamer --------------------===//
+//===- lib/MC/MCNOSStreamer.cpp - NOS Object Streamer --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -67,7 +67,7 @@ bool MCNOSStreamer::emitSymbolAttribute(MCSymbol *Symbol,
     asNOS(Symbol).setExternal(false);
     return true;
   // 同じ定義を複数のオブジェクトが持つ名前（5.2）。定義の無い名前に付ければ、
-  // 書き手が誤りにする（.NOS は弱い参照を持たない）。
+  // 書き手が誤りにする（NOS は弱い参照を持たない）。
   case MCSA_Weak:
   case MCSA_WeakDefinition:
   case MCSA_WeakDefAutoPrivate:
@@ -123,7 +123,7 @@ void MCNOSStreamer::finishImpl() {
   if (!getDwarfFrameInfos().empty())
     getContext().reportError(
         SMLoc(),
-        ".cfi_* の指示は .NOS に無い（巻き戻しの記録は UNWIND の塊に書く）");
+        ".cfi_* の指示は NOS に無い（巻き戻しの記録は UNWIND の塊に書く）");
   MCObjectStreamer::finishImpl();
 }
 

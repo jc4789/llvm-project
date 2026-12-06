@@ -164,13 +164,13 @@ void X86NOSMCAsmInfo::anchor() {}
 X86NOSMCAsmInfo::X86NOSMCAsmInfo(const Triple &T,
                                  const MCTargetOptions &Options)
     : MCAsmInfoNOS(Options) {
-  assert(T.isX86_64() && "X86 の .NOS のマシンは x86-64 だけ");
+  assert(T.isX86_64() && "X86 の NOS のマシンは x86-64 だけ");
   CodePointerSize = CalleeSaveStackSlotSize = 8;
   // オペランドは「書き込む先、読む元」の順（Nocturne の
   // docs/nocturne-native-abi.md の §0「アセンブリーの書き方」）。AT&T 構文は
   // 受け付けない。
   AssemblerDialect = Intel;
-  // .NOS images do not contain DWARF (separate .NDBG format, docs/nos.md §3.9).
+  // NOS images do not contain DWARF (separate .NDBG format, docs/nos.md §3.9).
   SupportsDebugInformation = false;
   // Nocturne unwind tables (docs/nos.md §3.8, docs/nocturne-native-abi.md §0).
   ExceptionsType = ExceptionHandling::Nocturne;

@@ -59,7 +59,7 @@ namespace llvm {
                               MCStreamer &Streamer) const override;
   };
 
-  /// Nocturne .NOS / .NOBJ target object file for x86-64.
+  /// Nocturne NOS target object file for x86-64.
   class X86NOSTargetObjectFile : public TargetLoweringObjectFileNOS {
   public:
     X86NOSTargetObjectFile() = default;

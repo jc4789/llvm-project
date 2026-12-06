@@ -244,7 +244,7 @@ public:
     return SupportDebugThreadLocalLocation;
   }
 
-  /// 定義が実行中のメモリに置かれるか。偽なら（.NOS の宣言のセクションなど）、
+  /// 定義が実行中のメモリに置かれるか。偽なら（NOS の宣言のセクションなど）、
   /// アドレスが無いので、デバッグ情報は場所を書かない。
   virtual bool isGlobalMapped(const GlobalObject *GO,
                               const TargetMachine &TM) const {

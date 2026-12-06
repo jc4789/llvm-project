@@ -266,7 +266,7 @@ file_magic llvm::identify_magic(StringRef Magic) {
       return file_magic::coff_object;
     break;
 
-  case 0x89: { // .NOS（common/nos.h、docs/nos.md の 3.1）：頭の magic と kind
+  case 0x89: { // NOS（common/nos.h、docs/nos.md の 3.1）：頭の magic と kind
     if (Magic.size() < 2 * sizeof(uint64_t) ||
         support::endian::read64le(Magic.data()) != NOS_MAGIC_U64)
       break;
