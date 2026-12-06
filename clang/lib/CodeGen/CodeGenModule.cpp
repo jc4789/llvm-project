@@ -37,6 +37,7 @@
 #include "clang/AST/DeclObjC.h"
 #include "clang/AST/DeclTemplate.h"
 #include "clang/AST/Mangle.h"
+#include "clang/AST/NocturneMarks.h"
 #include "clang/AST/RecursiveASTVisitor.h"
 #include "clang/AST/StmtVisitor.h"
 #include "clang/Basic/Builtins.h"
@@ -5679,16 +5680,20 @@ llvm::Constant *CodeGenModule::GetOrCreateLLVMFunction(
       setDSOLocal(Entry);
     }
 
-    // Nocturne では __builtin_* が先に無印の宣言を作った後から実宣言が来ても
-    // インポートの印を補う。
+    // Nocturne では __builtin_* やランタイム関数が先に無印の宣言を作った後から
+    // 実宣言・実定義が来ても、インポート・エクスポートの印と前向き CFI の型を補う。
     if (getTriple().isOSNocturne() && Entry->isDeclaration()) {
       if (const auto *ND = dyn_cast_or_null<NamedDecl>(D)) {
         if (auto *GO = dyn_cast<llvm::GlobalObject>(Entry);
             GO && !llvm::nos::getAttribute(*GO, llvm::nos::ImportAttr) &&
-            (ND->hasAttr<NocturneImportAttr>() ||
-             ND->hasAttr<NocturneExportAttr>()))
+            (getNocturneMark<NocturneImportAttr>(*ND) ||
+             getNocturneMark<NocturneExportAttr>(*ND)))
           setNocturneMarks(Entry, ND);
       }
+      if (auto *F = dyn_cast<llvm::Function>(Entry);
+          F && D && hasForwardCFI() && !IsThunk &&
+          !F->getMetadata(llvm::LLVMContext::MD_kcfi_type))
+        setKCFIType(GD, F);
     }
 
     // If there are two attempts to define the same mangled name, issue an
