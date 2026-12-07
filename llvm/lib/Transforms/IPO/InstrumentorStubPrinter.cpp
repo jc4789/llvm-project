@@ -11,7 +11,11 @@
 //===----------------------------------------------------------------------===//
 
 #include "llvm/Transforms/IPO/Instrumentor.h"
-#include "llvm/Transforms/IPO/InstrumentorVariables.inc"
+
+// The runtime helper's text, read where it is compiled (no build-time configure step).
+static constexpr char InstrumentorRuntimeHelper[] = {
+#embed "../../../include/llvm/Transforms/IPO/InstrumentorRuntimeHelper.h"
+    , 0};
 
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringExtras.h"
