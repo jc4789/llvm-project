@@ -35,7 +35,6 @@
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/iterator_range.h"
@@ -846,8 +845,7 @@ public:
       bool UserFilesAreVolatile, bool ForSerialization,
       bool RetainExcludedConditionalBlocks,
       std::optional<StringRef> ModuleFormat, std::unique_ptr<ASTUnit> *ErrAST,
-      IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS,
-      llvm::function_ref<void(CompilerInvocation &)> Adjust);
+      IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS);
 
   /// Reparse the source files using the same command-line options that
   /// were originally used to produce this translation unit.
