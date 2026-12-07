@@ -705,7 +705,9 @@ bool ClangTableGenMain(raw_ostream &OS, const RecordKeeper &Records) {
 }
 }
 
-int main(int argc, char **argv) {
+// The tool's body, apart from main, so that an entry point other than main (Nocturne's
+// ports/llvm/tblgen_entry.cpp) can run it, as llvm-tblgen's tblgen_main does.
+int clang_tblgen_main(int argc, char **argv) {
   sys::PrintStackTraceOnErrorSignal(argv[0]);
   PrettyStackTraceProgram X(argc, argv);
   cl::ParseCommandLineOptions(argc, argv);
@@ -723,3 +725,5 @@ int main(int argc, char **argv) {
 int __lsan_is_turned_off() { return 1; }
 #endif  // __has_feature(address_sanitizer)
 #endif  // defined(__has_feature)
+
+int main(int argc, char **argv) { return clang_tblgen_main(argc, argv); }
