@@ -846,6 +846,7 @@ void MergeFunctions::writeAlias(Function *F, Function *G) {
     F->setAlignment(std::nullopt);
   GA->takeName(G);
   GA->setVisibility(G->getVisibility());
+  GA->setDLLStorageClass(G->getDLLStorageClass());
   GA->setUnnamedAddr(GlobalValue::UnnamedAddr::Global);
 
   removeUsers(G);
