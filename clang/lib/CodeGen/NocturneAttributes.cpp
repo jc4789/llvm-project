@@ -569,6 +569,16 @@ void CodeGenModule::emitNocturneModule() {
     M.addModuleFlag(llvm::Module::Error, nos::LibcallImportsFlag,
                     llvm::MDString::get(Ctx, Library));
 
+  // 印 table の定義は、どこからも指されない表の項で、旗 KEEP の物と同じく
+  // 翻訳単位が残る時に残る（docs/nos.md の 5.1）。リンクの時の最適化（5.7）は、
+  // @llvm.used の物を、残る翻訳単位の根にする。
+  for (llvm::GlobalObject &GO : M.global_objects())
+    if (!GO.isDeclaration() && nos::getAttribute(GO, nos::TableAttr) &&
+        llvm::none_of(LLVMUsed, [&](const llvm::WeakTrackingVH &V) {
+          return V == &GO;
+        }))
+      addUsedGlobal(&GO);
+
   // 翻訳単位で [[nocturne::import("<lib>")]] が宣言された extern "C" 関数の
   // (名前, ライブラリー) をメタデータに残す。組み込み関数や最適化で intrinsic へ
   // 下がって IR 宣言が消えた後、バックエンドが ExternalSymbol へ戻す時に

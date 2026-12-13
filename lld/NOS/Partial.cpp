@@ -344,7 +344,7 @@ void ObjectWriter::run() {
   for (const std::unique_ptr<OutTable> &t : owned)
     list.push_back(t.get());
   // 塊の中身は表の後ろに置く。CHUNKS の大きさは位置に依らないので、置いた後に位置を書き直す
-  uint64_t base = placeFlatTables(list);
+  uint64_t base = object::placeNOSFlatTables(list);
   chunkTable->content.clear();
   for (nos_chunk x : chunks) {
     if (!(nos_rule_chunk(x.kind)->flags & NOS_CHUNK_RULE_CONTENT) || x.bytes == 0)
@@ -354,7 +354,7 @@ void ObjectWriter::run() {
     chunkTable->add(x);
   }
   std::vector<uint8_t> out =
-      writeFlatFile(NOS_KIND_OBJECT, Span{}, list, alignUp(base + content.size(), 8));
+      object::writeNOSFlatFile(NOS_KIND_OBJECT, Span{}, list, alignUp(base + content.size(), 8));
   if (!content.empty())
     std::memcpy(out.data() + base, content.data(), content.size());
   if (base + content.size() > NOS_POSITION_MAX)

@@ -2243,7 +2243,8 @@ void NocturneCXXABI::EmitGuardedInit(CodeGenFunction &CGF, const VarDecl &D,
 
 /// 関数 Fn の番地を一つ持つ定数を、表 Table（docs/nos.md の 3.7）の塊にする。
 /// 項は翻訳単位の中の私的な定数で、オブジェクトの名前にならない（IR の名前は
-/// llvm.compiler.used に入れるために要る）。
+/// llvm.used に入れるために要る）。表の塊は、旗 KEEP の塊と同じく、翻訳単位が
+/// 残る時に残る（5.1、5.7）。
 static llvm::GlobalVariable *addTableEntry(CodeGenModule &CGM,
                                            llvm::Function *Fn,
                                            StringRef Table) {
@@ -2255,7 +2256,7 @@ static llvm::GlobalVariable *addTableEntry(CodeGenModule &CGM,
       llvm::GlobalValue::PrivateLinkage, Target, Table + ".entry");
   Entry->setAlignment(llvm::Align(8));
   llvm::nos::setAttribute(*Entry, llvm::nos::TableAttr, Table);
-  CGM.addCompilerUsedGlobal(Entry);
+  CGM.addUsedGlobal(Entry);
   return Entry;
 }
 

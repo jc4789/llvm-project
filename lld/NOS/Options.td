@@ -29,6 +29,14 @@ def debug_out : Joined<["--"], "debug-out=">,
   MetaVarName<"<パス>">,
   HelpText<"デバッグ情報（.NDBG）の出力のファイル">;
 
+def lto : Joined<["--"], "lto=">,
+  MetaVarName<"<型>">,
+  HelpText<"中間表現の入力をまとめて最適化してコードにする型：none、thin、full">;
+
+def optimize : Joined<["--"], "optimize=">,
+  MetaVarName<"<水準>">,
+  HelpText<"リンクの時の最適化の水準：none、debug、fast、size、minsize（既定は none）">;
+
 def version : Flag<["--"], "version">,
   HelpText<"版を表示して終わる">;
 

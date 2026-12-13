@@ -51,7 +51,7 @@ std::string describeRelocation(const Chunk &c, const nos_relocation &r) {
   return s;
 }
 
-static void addObject(StringRef path, NOSFile f) {
+ObjectInput *addObject(StringRef path, NOSFile f) {
   auto obj = std::make_unique<ObjectInput>(std::move(f));
   ObjectInput &o = *obj;
   o.path = path.str();
@@ -60,7 +60,7 @@ static void addObject(StringRef path, NOSFile f) {
   if (!findArch(o.architecture)) {
     error(path + "：アーキテクチャー「" + o.architecture +
           "」を、このリンカーは知らない");
-    return;
+    return nullptr;
   }
   o.branchTargets =
       o.file.architectures()[0].flags & NOS_ARCHITECTURE_BRANCH_TARGETS;
@@ -86,6 +86,20 @@ static void addObject(StringRef path, NOSFile f) {
   ctx.units += o.unitCount;
   o.targets.resize(o.symbols.size());
   ctx.objects.push_back(std::move(obj));
+  return &o;
+}
+
+/// オブジェクトの中間表現の翻訳単位を、リンクの時の最適化の入力に足す。
+static void addIR(StringRef path, const NOSFile &f) {
+  NOSSpan<nos_obj_ir> entries = f.table<nos_obj_ir>(NOS_TABLE_OBJECT_IR);
+  for (uint64_t i = 0; i < entries.size(); ++i) {
+    auto ir = std::make_unique<IRInput>(f);
+    ir->path = (path + "（中間表現 " + Twine(i) + "）").str();
+    ir->architecture = f.architectureName(0);
+    ir->module = f.bytes(entries[i].data_offset, entries[i].bytes);
+    ir->position = ctx.objects.size();
+    ctx.irInputs.push_back(std::move(ir));
+  }
 }
 
 static void addLibrary(StringRef path, NOSFile f) {
@@ -112,7 +126,10 @@ void addInputFile(StringRef path) {
   }
   switch (f->kind()) {
   case NOS_KIND_OBJECT:
-    addObject(path, std::move(*f));
+    addIR(path, *f);
+    if (!f->table<nos_chunk>(NOS_TABLE_CHUNKS).empty() ||
+        !f->table<nos_symbol>(NOS_TABLE_SYMBOLS).empty())
+      addObject(path, std::move(*f));
     return;
   case NOS_KIND_LIBRARY:
   case NOS_KIND_KERNEL:

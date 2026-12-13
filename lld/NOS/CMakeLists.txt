@@ -9,6 +9,7 @@ add_lld_library(lldNOS
   Driver.cpp
   Image.cpp
   InputFiles.cpp
+  LTO.cpp
   MarkLive.cpp
   Output.cpp
   Partial.cpp
@@ -16,10 +17,15 @@ add_lld_library(lldNOS
   Uefi.cpp
 
   LINK_COMPONENTS
+  ${LLVM_TARGETS_TO_BUILD}
   BinaryFormat
+  BitReader
+  Core
+  LTO
   Object
   Option
   Support
+  TargetParser
 
   LINK_LIBS
   lldCommon

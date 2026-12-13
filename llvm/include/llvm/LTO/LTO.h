@@ -175,6 +175,7 @@ public:
     using irsymtab::Symbol::getSectionName;
     using irsymtab::Symbol::isExecutable;
     using irsymtab::Symbol::isUsed;
+    using irsymtab::Symbol::isDLLExport;
 
     // Returns whether this symbol is a library call that LTO code generation
     // may emit references to. Such symbols must be considered external, as

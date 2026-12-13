@@ -22,13 +22,17 @@
 #include <string>
 #include <vector>
 
+namespace llvm::object {
+struct NOSPiece;
+}
+
 namespace lld::nos {
 
 struct Arch;
 struct Chunk;
 struct Definition;
 struct Import;
-struct Piece;
+using Piece = llvm::object::NOSPiece;
 
 /// 名前の参照先。定義（塊の中の位置）、インポート、解けなかった参照のどれか。
 struct Target {
@@ -108,6 +112,8 @@ struct ObjectInput {
   /// このオブジェクトの翻訳単位の番号の始まり
   uint64_t unitBase = 0;
   uint64_t unitCount = 0;
+  /// リンカーが中間表現からコードにしたオブジェクト。翻訳単位は、コードにする前に残ると決めた物で、全部残る
+  bool compiled = false;
 
   explicit ObjectInput(llvm::object::NOSFile file) : file(std::move(file)) {}
 
@@ -128,6 +134,19 @@ struct ObjectInput {
   }
 };
 
+/// 中間表現の翻訳単位一つ（オブジェクトの OBJECT_IR の項：docs/nos.md の 5.7）
+struct IRInput {
+  /// ファイルのパスと項の番号
+  std::string path;
+  llvm::object::NOSFile file;
+  llvm::StringRef architecture;
+  llvm::ArrayRef<uint8_t> module;
+  /// 入力の順で、この翻訳単位より前にあるオブジェクトの数
+  uint64_t position = 0;
+
+  explicit IRInput(llvm::object::NOSFile file) : file(std::move(file)) {}
+};
+
 /// インポートの相手のイメージ
 struct LibraryInput {
   std::string path;
@@ -139,6 +158,9 @@ struct LibraryInput {
 
 /// 入力のファイルを一つ読む。種類は頭の kind で決まる。
 void addInputFile(llvm::StringRef path);
+
+/// オブジェクトを入力の最後に足す。
+ObjectInput *addObject(llvm::StringRef path, llvm::object::NOSFile f);
 
 /// 名前の参照先の文（誤りの文に使う）
 std::string describeSymbol(const ObjectInput &file, uint64_t symbol);

@@ -186,8 +186,8 @@ void writeDebugFile(StringRef path, ArrayRef<uint8_t> debugId,
   std::vector<OutTable *> list;
   for (const std::unique_ptr<OutTable> &t : owned)
     list.push_back(t.get());
-  uint64_t bytes = placeFlatTables(list);
-  std::vector<uint8_t> out = writeFlatFile(NOS_KIND_DEBUG, name, list, bytes);
+  uint64_t bytes = object::placeNOSFlatTables(list);
+  std::vector<uint8_t> out = object::writeNOSFlatFile(NOS_KIND_DEBUG, name, list, bytes);
   if (verifyOutput(out, ".NDBG"))
     writeFile(path, out);
 }

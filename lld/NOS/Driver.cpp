@@ -15,6 +15,7 @@
 #include "Config.h"
 #include "Image.h"
 #include "InputFiles.h"
+#include "LTO.h"
 #include "MarkLive.h"
 #include "Partial.h"
 #include "Symbols.h"
@@ -95,6 +96,38 @@ const KindRule kindRules[] = {
     {"object", OutputKind::Object},   {"uefi", OutputKind::Uefi},
 };
 
+/// リンクの時の最適化の型の名前（docs/nos.md の 6 章）
+struct LTORule {
+  StringRef name;
+  LTOMode mode;
+};
+
+const LTORule ltoRules[] = {
+    {"none", LTOMode::None}, {"thin", LTOMode::Thin}, {"full", LTOMode::Full}};
+
+/// 最適化の水準の名前（clang の --optimize= と同じ名前）と、中間表現の最適化の水準。大きさの水準は、関数の属性が持つ。
+struct OptimizeRule {
+  StringRef name;
+  unsigned level;
+};
+
+const OptimizeRule optimizeRules[] = {
+    {"none", 0}, {"debug", 1}, {"fast", 3}, {"size", 2}, {"minsize", 2}};
+
+/// 表 rules の中の、引数 a の値の名前の項。無ければ誤りにして nullptr
+template <typename Rule, size_t N>
+const Rule *chooseRule(const Arg *a, const Rule (&rules)[N]) {
+  const Rule *r =
+      find_if(rules, [&](const Rule &x) { return x.name == a->getValue(); });
+  if (r != std::end(rules))
+    return r;
+  std::string names;
+  for (const Rule &x : rules)
+    names += (names.empty() ? "" : "、") + x.name.str();
+  error(a->getSpelling() + a->getValue() + "：知らない値（" + names + "）");
+  return nullptr;
+}
+
 StringRef kindName(OutputKind k) {
   return find_if(kindRules, [&](const KindRule &r) { return r.kind == k; })->name;
 }
@@ -167,6 +200,15 @@ void parseArgs(const InputArgList &args) {
   }
   if (const Arg *a = args.getLastArg(OPT_debug_out))
     c.debugOut = a->getValue();
+  if (const Arg *a = args.getLastArg(OPT_lto))
+    if (const LTORule *r = chooseRule(a, ltoRules))
+      c.lto = r->mode;
+  if (const Arg *a = args.getLastArg(OPT_optimize)) {
+    if (c.lto == LTOMode::None)
+      error(a->getAsString(args) + " は --lto=thin か --lto=full と使う");
+    else if (const OptimizeRule *r = chooseRule(a, optimizeRules))
+      c.optimizeLevel = r->level;
+  }
   // 添付のデータと .NDBG はイメージのもの（docs/nos.md の 3.9、10 章）
   if (!outputIsImageKind(c.kind)) {
     if (!c.attach.empty())
@@ -215,6 +257,9 @@ void linkerMain(ArrayRef<const char *> argv) {
   for (const std::string &path : ctx.arg.inputs)
     addInputFile(path);
   readAttached();
+  if (errorCount())
+    return;
+  compileIR();
   if (errorCount())
     return;
   if (ctx.objects.empty()) {

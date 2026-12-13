@@ -8148,6 +8148,9 @@ def nocturne_image_name : Separate<["-"], "nocturne-image-name">,
 def nocturne_libcall_imports_EQ : Joined<["-"], "nocturne-libcall-imports=">,
   HelpText<"Import compiler-emitted calls (memset, memcpy, ...) from this Nocturne library">,
   MarshallingInfoString<CodeGenOpts<"NocturneLibcallLibrary">>;
+def nocturne_ir_object : Flag<["-"], "nocturne-ir-object">,
+  HelpText<"Write the bitcode inside a Nocturne object (.NOBJ) whose IR table holds it">,
+  MarshallingInfoFlag<CodeGenOpts<"NocturneIRObject">>;
 def nocturne_path : Separate<["-"], "nocturne-path">,
   HelpText<"Give every function in the translation unit an optional path for this Nocturne condition (in order)">,
   MarshallingInfoStringVector<TargetOpts<"NocturnePaths">>;

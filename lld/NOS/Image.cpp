@@ -1074,7 +1074,7 @@ void ImageWriter::placeTables() {
     region(NOS_REGION_CONSTANT, t->architecture).head.push_back(&t->piece);
   }
   uint64_t count = count_if(tableMap, [](auto &e) { return !e.second->content.empty(); });
-  headPiece.bytes = headBytes(count);
+  headPiece.bytes = object::nosHeadBytes(count);
   headPiece.align = 8;
 }
 
@@ -1288,7 +1288,7 @@ void ImageWriter::writeContent() {
   for (auto &[key, t] : tableMap)
     if (!t->content.empty())
       list.push_back(t.get());
-  llvm::sort(list, [](const OutTable *a, const OutTable *b) { return tableBefore(a, b); });
+  llvm::sort(list, [](const OutTable *a, const OutTable *b) { return object::nosTableBefore(a, b); });
   // DEBUG_ID と PROVENANCE は、その範囲を 0 にしたファイルから計算するので、writeIdentity が書く
   for (const OutTable *t : list)
     if (t->kind != NOS_TABLE_DEBUG_ID && t->kind != NOS_TABLE_PROVENANCE)
@@ -1297,7 +1297,7 @@ void ImageWriter::writeContent() {
     if (!attached[i].data.empty())
       std::memcpy(out.data() + attachedPieces[i]->position, attached[i].data.data(),
                   attached[i].data.size());
-  writeHead(out.data(), static_cast<uint64_t>(ctx.arg.kind), strings.add(ctx.arg.name), list);
+  object::writeNOSHead(out.data(), static_cast<uint64_t>(ctx.arg.kind), strings.add(ctx.arg.name), list);
 }
 
 /// DEBUG_ID と PROVENANCE（docs/nos.md の 3.9、10 章）。どちらも、その表の範囲を 0 にしたファイルから計算する。

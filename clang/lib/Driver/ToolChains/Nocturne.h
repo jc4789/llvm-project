@@ -176,6 +176,8 @@ public:
   bool shouldAutoLinkSDK() const;
   /// SDK の隣の Libraries の FileName の完全パス（2.2）。
   std::string getSDKLibraryPath(StringRef FileName) const;
+  /// --lto= の型。リンクしない出力では LTOK_None。
+  LTOKind getDefaultLTOMode() const override { return LTOMode; }
 
 protected:
   Tool *buildLinker() const override;
@@ -193,6 +195,7 @@ private:
   /// --optimize= の -O の値。
   StringRef OptimizeLevel = "0";
   bool DebugTables = false;
+  LTOKind LTOMode = LTOK_None;
   std::string SDKPath;
   bool BuiltinIncludesEnabled = true;
   bool SIMDInstructionsEnabled = true;

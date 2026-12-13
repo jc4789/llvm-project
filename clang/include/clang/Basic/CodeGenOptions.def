@@ -183,6 +183,7 @@ CODEGENOPT(EnableSplitLTOUnit, 1, 0, Benign) ///< Enable LTO unit splitting to s
                                              /// devirtualization that require whole
                                              /// program IR support.
 CODEGENOPT(UnifiedLTO, 1, 0, Benign) ///< Use the unified LTO pipeline.
+CODEGENOPT(NocturneIRObject, 1, 0, Benign) ///< Nocturne：中間表現を NOS のオブジェクトに入れて出す（docs/nos.md の 5.7）
 CODEGENOPT(IncrementalLinkerCompatible, 1, 0, Benign) ///< Emit an object file which can
                                                       ///< be used with an incremental
                                                       ///< linker.

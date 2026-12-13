@@ -214,15 +214,11 @@ constexpr DebugEntry DebugLevels[] = {
     {"full", true,
      "局所の変数の表は、まだ決まっていない（docs/nos.md の 10 章）"}};
 
-// リンクの時の最適化。nos-link が LTO を持つまで none だけ（2.4）。
-struct LTOEntry {
-  llvm::StringLiteral Name;
-  llvm::StringLiteral NotReady;
-};
-constexpr LTOEntry LTOModes[] = {
-    {"none", ""},
-    {"thin", "nos-link はリンクの時の最適化をまだ持たない"},
-    {"full", "nos-link はリンクの時の最適化をまだ持たない"}};
+// リンクの時の最適化（2.4）。thin と full は、コンパイラーが中間表現の
+// オブジェクトを出し、リンカーがまとめて最適化してコードにする（docs/nos.md の
+// 5.7）。
+constexpr Choice<LTOKind> LTOModes[] = {
+    {"none", LTOK_None}, {"thin", LTOK_Thin}, {"full", LTOK_Full}};
 
 // 値の名前を確かめて、clang の引数へ移す引数の値。
 constexpr Named FPModels[] = {{"precise"}, {"strict"}, {"fast"}};
@@ -295,6 +291,7 @@ struct SuffixEntry {
   const char *Suffix;
 };
 constexpr SuffixEntry Suffixes[] = {{types::TY_Object, "NOBJ"},
+                                    {types::TY_LTO_BC, "NOBJ"},
                                     {types::TY_ModuleFile, "npcm"},
                                     {types::TY_PCH, "npch"}};
 
@@ -424,6 +421,12 @@ const EmitEntry &emitEntry(EmitKind Kind) {
                         [&](const EmitEntry &E) { return E.Kind == Kind; });
 }
 
+/// 出力がリンクする物（オブジェクトかリンクの出力）か。リンクの時の最適化は、
+/// この出力の翻訳単位を中間表現にする。
+bool isLinkedOutput(const EmitEntry &E) {
+  return !E.LinkKind.empty() || (E.Stage == options::OPT_c && !E.LLVMOutput);
+}
+
 const EnvironmentEntry &environmentEntry(Environment Kind) {
   return *llvm::find_if(
       Environments, [&](const EnvironmentEntry &E) { return E.Kind == Kind; });
@@ -488,6 +491,15 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_debug_out_EQ))
     CmdArgs.push_back(
         Args.MakeArgString(Twine("--debug-out=") + A->getValue()));
+  // リンクの時の最適化の型と水準は、コンパイルの物と同じ（docs/nos.md の 6 章）。
+  if (TC.getDefaultLTOMode() != LTOK_None) {
+    CmdArgs.push_back(Args.MakeArgString(
+        Twine("--lto=") + Args.getLastArgValue(options::OPT_nocturne_lto_EQ)));
+    CmdArgs.push_back(Args.MakeArgString(
+        Twine("--optimize=") +
+        Args.getLastArgValue(options::OPT_nocturne_optimize_EQ,
+                             Optimizations[0].Name)));
+  }
 
   for (const InputInfo &II : Inputs)
     if (II.isFilename())
@@ -767,12 +779,12 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
       DebugTables = E->Tables;
     }
 
-  // --lto=（2.4）。
-  if (const Arg *A = Args.getLastArg(options::OPT_nocturne_lto_EQ))
-    if (const LTOEntry *E = choose(D, A, llvm::ArrayRef(LTOModes)))
-      if (!E->NotReady.empty())
-        D.Diag(diag::err_drv_nocturne_not_ready)
-            << A->getAsString(Args) << E->NotReady;
+  // --lto=（2.4）。リンクしない出力（アセンブリー、IR など）には効かない。
+  if (isLinkedOutput(*EmitInfo))
+    LTOMode = chooseValue(D, Args, options::OPT_nocturne_lto_EQ,
+                          llvm::ArrayRef(LTOModes), LTOK_None);
+  else if (const Arg *A = Args.getLastArg(options::OPT_nocturne_lto_EQ))
+    choose(D, A, llvm::ArrayRef(LTOModes));
 
   // --pgo-use= と --pgo-sample= は一つのプロファイルの二つの形（ビルドの宣言の
   // pgo の mode）。
@@ -1053,6 +1065,11 @@ DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
 
   Joined(options::OPT_O, OptimizeLevel);
 
+  // リンクの時の最適化は、thin と full のどちらでも同じ中間表現を出し、どちらで
+  // まとめるかはリンカーが決める（docs/nos.md の 5.7）。
+  if (LTOMode != LTOK_None)
+    Flag(options::OPT_funified_lto);
+
   if (TLS == TLSModel::Direct)
     Joined(options::OPT_ftlsmodel_EQ, "local-exec");
   else if (TLS == TLSModel::Indexed)
@@ -1180,6 +1197,11 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
   // C と C++ のインラインアセンブリーは Intel 構文（docs/nocturne-native-abi.md
   // の §0）。
   CC1Args.push_back("-inline-asm=intel");
+
+  // リンクの時の最適化の中間表現は、オブジェクト（.NOBJ）の OBJECT_IR の表に
+  // 入れて出す（docs/nos.md の 5.7）。
+  if (LTOMode != LTOK_None)
+    CC1Args.push_back("-nocturne-ir-object");
 
   // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤り、TLS が
   // 無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。

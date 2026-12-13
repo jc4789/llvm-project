@@ -28,6 +28,7 @@ namespace lld::nos {
 
 struct ObjectInput;
 struct LibraryInput;
+struct IRInput;
 struct Partition;
 struct Import;
 
@@ -40,6 +41,9 @@ enum class OutputKind : uint64_t {
   Object = NOS_KIND_OBJECT,
   Uefi = 0,
 };
+
+/// リンクの時の最適化の型（--lto=：docs/nos.md の 5.7）
+enum class LTOMode { None, Thin, Full };
 
 struct AttachSpec {
   std::string name;
@@ -55,6 +59,9 @@ struct Config {
   bool hasEntry = false;
   std::vector<AttachSpec> attach;
   std::string debugOut;
+  LTOMode lto = LTOMode::None;
+  /// --optimize= の最適化の水準（0 から 3）
+  unsigned optimizeLevel = 0;
   std::vector<std::string> inputs;
 };
 
@@ -69,6 +76,8 @@ struct Ctx {
   /// 入力の順
   std::vector<std::unique_ptr<ObjectInput>> objects;
   std::vector<std::unique_ptr<LibraryInput>> libraries;
+  /// 中間表現の翻訳単位（入力の順）
+  std::vector<std::unique_ptr<IRInput>> irInputs;
   /// アーキテクチャーの名前の byte の昇順（出力の ARCHITECTURES の並び）
   std::vector<std::unique_ptr<Partition>> partitions;
   /// インポートの相手。鍵は Import::id

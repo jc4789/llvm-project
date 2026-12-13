@@ -41,6 +41,8 @@
 #include "llvm/IRPrinter/IRPrintingPasses.h"
 #include "llvm/LTO/LTOBackend.h"
 #include "llvm/MC/TargetRegistry.h"
+#include "llvm/Object/NOS.h"
+#include "llvm/Object/NOSWriter.h"
 #include "llvm/Object/OffloadBinary.h"
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Passes/StandardInstrumentations.h"
@@ -1538,7 +1540,20 @@ void clang::emitBackendOutput(CompilerInstance &CI, CodeGenOptions &CGOpts,
   }
 
   EmitAssemblyHelper AsmHelper(CI, CGOpts, M, VFS);
-  AsmHelper.emitAssembly(Action, std::move(OS), BC);
+  if (CGOpts.NocturneIRObject && Action == Backend_EmitBC) {
+    // リンカーがコードにする中間表現を、オブジェクトの OBJECT_IR の表に入れる（docs/nos.md の 5.7）。
+    SmallVector<char, 0> Bitcode;
+    AsmHelper.emitAssembly(Action, std::make_unique<raw_svector_ostream>(Bitcode),
+                           BC);
+    ArrayRef<uint8_t> Module(reinterpret_cast<const uint8_t *>(Bitcode.data()),
+                             Bitcode.size());
+    std::vector<uint8_t> Object = object::writeNOSIRObject(
+        object::getNOSArchitectureName(M->getTargetTriple().getArch()),
+        {Module});
+    OS->write(reinterpret_cast<const char *>(Object.data()), Object.size());
+  } else {
+    AsmHelper.emitAssembly(Action, std::move(OS), BC);
+  }
 
   // Verify clang's TargetInfo DataLayout against the LLVM TargetMachine's
   // DataLayout.

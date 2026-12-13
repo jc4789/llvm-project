@@ -9,6 +9,7 @@
 
 #include "NOSMetadata.h"
 #include "common/nos.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/CodeGen/AsmPrinter.h"
@@ -123,11 +124,17 @@ void NOSMetadata::endModule() {
   }
 
   if (const NamedMDNode *Paths = M->getNamedMetadata(nos::PathsMetadata)) {
+    // 道は、基の関数を定義するモジュールが書く。リンクの時の最適化では、ほかの
+    // モジュールから取り込んだ関数（定義を持たない基）の項と、REPEATABLE の基の
+    // 同じ条件の項が、モジュールに入る（docs/nos.md の 5.7）。
+    SmallDenseSet<std::pair<const Function *, const MDString *>, 8> Written;
     for (const MDNode *Entry : Paths->operands()) {
       const auto *Base =
           Entry->getNumOperands() == 3
               ? mdconst::dyn_extract_or_null<Function>(Entry->getOperand(0))
               : nullptr;
+      if (Base && Base->isDeclarationForLinker())
+        continue;
       const auto *Path =
           Base ? mdconst::dyn_extract_or_null<Function>(Entry->getOperand(1))
                : nullptr;
@@ -138,6 +145,8 @@ void NOSMetadata::endModule() {
             SMLoc(), "malformed '" + nos::PathsMetadata + "' entry");
         continue;
       }
+      if (!Written.insert({Base, Condition}).second)
+        continue;
       OS.emitNOSPath(Asm.getSymbol(Base), Asm.getSymbol(Path),
                      Condition->getString());
     }

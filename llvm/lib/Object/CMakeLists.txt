@@ -23,6 +23,7 @@ add_llvm_component_library(LLVMObject
   NOS.cpp
   NOSImageFile.cpp
   NOSObjectFile.cpp
+  NOSWriter.cpp
   Object.cpp
   ObjectFile.cpp
   OffloadBinary.cpp
