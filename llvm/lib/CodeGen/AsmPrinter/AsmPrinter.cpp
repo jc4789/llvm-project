@@ -3701,8 +3701,9 @@ void AsmPrinter::emitXXStructorList(const DataLayout &DL, const Constant *List,
     return;
 
   // Emit the structors in reverse order if we are using the .ctor/.dtor
-  // initialization scheme.
-  if (!TM.Options.UseInitArray)
+  // initialization scheme. NOS の CONSTRUCTORS と DESTRUCTORS は並びの順に走り
+  // （docs/nos.md の 3.7）、.ctors の仕組みを持たないので、並びは宣言の順のまま。
+  if (!TM.Options.UseInitArray && !TM.getTargetTriple().isOSBinFormatNOS())
     std::reverse(Structors.begin(), Structors.end());
 
   const Align Align = DL.getPointerPrefAlignment(DL.getProgramAddressSpace());
