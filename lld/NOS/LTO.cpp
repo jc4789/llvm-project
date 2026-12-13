@@ -11,8 +11,8 @@
 //
 // 中間表現の翻訳単位が残るかは、最適化の前に、モジュールの要約の参照でたどって決める。根は、入口、エクスポート、コードの
 // オブジェクトに現れる名前、コードの生成が呼ぶことのある名前で、残る翻訳単位の @llvm.used と構築子と破棄子の表も根に
-// なる。名前の定義は、入力の順で最初の物が勝つ（REPEATABLE の決まり：5.2）。残る翻訳単位だけを最適化に渡すので、使わ
-// ない翻訳単位の構築子は走らない（5.5）。
+// なる。名前の定義は、入力の順で最初の物が勝ち、REPEATABLE の定義のどれかがエクスポートなら最初のエクスポートの物が
+// 勝つ（5.2）。残る翻訳単位だけを最適化に渡すので、使わない翻訳単位の構築子は走らない（5.5）。
 //
 // 最適化が出すコードのオブジェクトは、最初の中間表現の翻訳単位の場所に置き、後のリンクは普通の入力として扱う。
 //
@@ -110,7 +110,7 @@ private:
   BumpPtrAllocator alloc;
   StringSaver saver{alloc};
 
-  /// 名前（GUID）ごとの、要約に定義を持つ最初の翻訳単位
+  /// 名前（GUID）ごとの、定義を持つ翻訳単位（エクスポートの定義を先に）
   DenseMap<GUID, size_t> definer;
   DenseMap<GUID, uint64_t> nativeDefinedAt;
   DenseSet<GUID> reached;
@@ -229,6 +229,11 @@ void IRLink::markLiveUnits() {
     return;
   }
 
+  // 名前を定義する翻訳単位は、勝つ定義（compile）と同じく、エクスポートの定義があればその最初の物、無ければ最初の物。
+  for (size_t i = 0; i < units.size(); ++i)
+    for (const lto::InputFile::Symbol &s : units[i].file->symbols())
+      if (!s.isUndefined() && s.isDLLExport())
+        definer.try_emplace(guidOf(s.getIRName().empty() ? s.getName() : s.getIRName()), i);
   for (size_t i = 0; i < units.size(); ++i)
     for (const std::unique_ptr<ModuleSummaryIndex> &index : units[i].summaries)
       for (const auto &[g, info] : *index)
@@ -320,11 +325,21 @@ void IRLink::compile() {
                ctx.arg.lto == LTOMode::Thin ? lto::LTO::LTOK_UnifiedThin
                                             : lto::LTO::LTOK_UnifiedRegular);
 
+  // 名前ごとの勝つ定義は入力の順で最初の物。ただし REPEATABLE の定義のどれかがエクスポートなら、最初のエクスポートの
+  // 定義が勝つ：コードのオブジェクトの REPEATABLE が一つになる時と同じく、イメージはその名前をエクスポートする
+  // （docs/nos.md の 5.7）。
+  StringSet<> exportedPick;
   for (size_t i = 0; i < units.size(); ++i)
     if (units[i].live)
-      for (const lto::InputFile::Symbol &s : units[i].file->symbols())
-        if (!s.isUndefined())
-          prevailing.try_emplace(s.getName(), i);
+      for (const lto::InputFile::Symbol &s : units[i].file->symbols()) {
+        if (s.isUndefined())
+          continue;
+        auto [it, first] = prevailing.try_emplace(s.getName(), i);
+        if (s.isDLLExport() && (first || !exportedPick.contains(s.getName()))) {
+          it->second = i;
+          exportedPick.insert(s.getName());
+        }
+      }
   for (size_t i = 0; i < units.size(); ++i) {
     if (!units[i].live)
       continue;
