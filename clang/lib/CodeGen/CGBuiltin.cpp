@@ -4319,11 +4319,16 @@ RValue CodeGenFunction::EmitBuiltinExpr(const GlobalDecl GD, unsigned BuiltinID,
   case Builtin::BI__builtin_prefetch: {
     Value *Locality, *RW, *Address = EmitScalarExpr(E->getArg(0));
     unsigned ICEArguments = (1 << 1) | (1 << 2);
-    // FIXME: Technically these constants should of type 'int', yes?
-    RW = (E->getNumArgs() > 1) ? EmitScalarOrConstFoldImmArg(ICEArguments, 1, E)
-                               : llvm::ConstantInt::get(Int32Ty, 0);
+    // 引数は int で、llvm.prefetch の項は i32（int の幅はターゲットが決める）。
+    RW = (E->getNumArgs() > 1)
+             ? Builder.CreateIntCast(
+                   EmitScalarOrConstFoldImmArg(ICEArguments, 1, E), Int32Ty,
+                   /*isSigned=*/true)
+             : llvm::ConstantInt::get(Int32Ty, 0);
     Locality = (E->getNumArgs() > 2)
-                   ? EmitScalarOrConstFoldImmArg(ICEArguments, 2, E)
+                   ? Builder.CreateIntCast(
+                         EmitScalarOrConstFoldImmArg(ICEArguments, 2, E),
+                         Int32Ty, /*isSigned=*/true)
                    : llvm::ConstantInt::get(Int32Ty, 3);
     Value *Data = llvm::ConstantInt::get(Int32Ty, 1);
     Function *F = CGM.getIntrinsic(Intrinsic::prefetch, Address->getType());
@@ -7123,6 +7128,12 @@ RValue CodeGenFunction::EmitBuiltinExpr(const GlobalDecl GD, unsigned BuiltinID,
         if (PTy->isX86_AMXTy())
           ArgValue = Builder.CreateIntrinsic(Intrinsic::x86_cast_vector_to_tile,
                                              {ArgValue->getType()}, {ArgValue});
+        // 組み込み関数の整数の引数（int など）の幅はターゲットが決め、命令の項の
+        // 幅と違うことがある：値として移す。
+        else if (PTy->isIntegerTy() && ArgValue->getType()->isIntegerTy())
+          ArgValue = Builder.CreateIntCast(
+              ArgValue, PTy,
+              E->getArg(i)->getType()->isSignedIntegerOrEnumerationType());
         else
           ArgValue = Builder.CreateBitCast(ArgValue, PTy);
       }
@@ -7152,6 +7163,10 @@ RValue CodeGenFunction::EmitBuiltinExpr(const GlobalDecl GD, unsigned BuiltinID,
       if (V->getType()->isX86_AMXTy())
         V = Builder.CreateIntrinsic(Intrinsic::x86_cast_tile_to_vector, {RetTy},
                                     {V});
+      // 命令の整数の値を、組み込み関数の戻りの型（int など）の幅へ移す。
+      else if (RetTy->isIntegerTy() && V->getType()->isIntegerTy())
+        V = Builder.CreateIntCast(
+            V, RetTy, BuiltinRetType->isSignedIntegerOrEnumerationType());
       else
         V = Builder.CreateBitCast(V, RetTy);
     }
