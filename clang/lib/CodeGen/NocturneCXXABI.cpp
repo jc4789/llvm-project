@@ -778,7 +778,16 @@ NocturneCXXABI::buildMemberFunctionPointer(const CXXMethodDecl *MD,
     Target = llvm::ConstantInt::get(CGM.Int64Ty, Slot);
     Kind = llvm::ConstantInt::get(CGM.Int64Ty, 1);
   } else {
-    llvm::Constant *FnPtr = CGM.GetAddrOfFunction(MD);
+    // 宣言の型は、定義と呼び出しと同じ this を持つ形。型の決まらない関数（不完全な型を引数に持つ）は、関数でない型を
+    // 渡し、定義の型に任せる。
+    CodeGenTypes &Types = CGM.getTypes();
+    const auto *FPT = MD->getType()->castAs<FunctionProtoType>();
+    llvm::Type *Ty =
+        Types.isFuncTypeConvertible(FPT)
+            ? static_cast<llvm::Type *>(
+                  Types.GetFunctionType(Types.arrangeCXXMethodDeclaration(MD)))
+            : CGM.Int64Ty;
+    llvm::Constant *FnPtr = CGM.GetAddrOfFunction(MD, Ty);
     Target = llvm::ConstantExpr::getPtrToInt(FnPtr, CGM.Int64Ty);
     Kind = llvm::ConstantInt::get(CGM.Int64Ty, 0);
   }
