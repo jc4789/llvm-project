@@ -127,7 +127,10 @@ void addInputFile(StringRef path) {
   switch (f->kind()) {
   case NOS_KIND_OBJECT:
     addIR(path, *f);
-    if (!f->table<nos_chunk>(NOS_TABLE_CHUNKS).empty() ||
+    // 中間表現だけのオブジェクトは、ネイティブの入力にならない（compileIR が組んだ物を足す）。中間表現も塊も無い
+    // オブジェクト（中身の無い翻訳単位）は入力で、部分リンクの出力も中身の無いオブジェクトになる。
+    if (f->table<nos_obj_ir>(NOS_TABLE_OBJECT_IR).empty() ||
+        !f->table<nos_chunk>(NOS_TABLE_CHUNKS).empty() ||
         !f->table<nos_symbol>(NOS_TABLE_SYMBOLS).empty())
       addObject(path, std::move(*f));
     return;
