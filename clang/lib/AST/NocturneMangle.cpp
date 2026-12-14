@@ -3422,6 +3422,15 @@ public:
       mangleBuiltinType(BT);
       return;
     }
+    // 整数を幅と符号で書く形では、列挙は値を持つ整数の型と同じ（列挙の名前を持たない言語の型と同じ文字列になる）。
+    if (NormalizeIntegers)
+      if (const auto *ET = dyn_cast<EnumType>(Ty)) {
+        QualType Integer = ET->getDecl()->getDefinitionOrSelf()->getIntegerType();
+        if (!Integer.isNull()) {
+          mangleType(Integer);
+          return;
+        }
+      }
 
     // `auto` / `decltype(auto)` (unconstrained primitives, unregistered) and
     // constrained `@cauto(...)` / `@cdauto(...)` (registered compound types).
@@ -3828,7 +3837,7 @@ public:
   void mangleTypePublic(QualType T) { mangleType(T); }
 
   /// 前向きの CFI の型の文字列：`f(` 引数 `)` 修飾 [`w`] `->` 結果（5.1 の mqual
-  /// の順で、`w` は最後）。
+  /// の順で、`w` は最後）。整数と列挙は幅と符号で書く（docs/nocturne-native-abi.md の §0）。
   void mangleCFIFunctionType(const FunctionProtoType *FPT, bool Wide) {
     Out << "f(";
     mangleParamList(FPT);
@@ -4030,7 +4039,7 @@ void NocturneMangleContextImpl::mangleCanonicalTypeName(
 
 void NocturneMangleContextImpl::mangleCFIFunctionType(
     const FunctionProtoType *FnType, bool Wide, raw_ostream &Out) {
-  NocturneNameMangler Mangler(*this, Out);
+  NocturneNameMangler Mangler(*this, Out, /*NormalizeIntegers=*/true);
   Mangler.mangleCFIFunctionType(FnType, Wide);
 }
 
