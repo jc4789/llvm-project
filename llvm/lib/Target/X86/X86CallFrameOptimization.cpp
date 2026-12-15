@@ -151,13 +151,14 @@ bool X86CallFrameOptimizationImpl::isLegal(MachineFunction &MF) {
     return false;
 
   // Nocturne の巻き戻しの記録（§0）は、関数の全部の呼び出しの所の F を、一つの
-  // 基準のレジスターと定数で書く（X86FrameLowering::getNOSUnwindFrame）。rsp を
-  // 基準にする関数は、呼び出しの所の rsp の深さが変わると書けないので、push の
-  // 並びにしない。
+  // 基準のレジスターと定数で書き（X86FrameLowering::getNOSUnwindFrame）、呼び出しの
+  // 所で積んだ引数の大きさを持たない。着地の rsp は呼び出しの所の値なので、push で
+  // 積んだ引数は着地の後も残り、その分だけ出口の pop がずれる。rsp を基準にする
+  // 関数は、呼び出しの所の rsp の深さが変わると記録を書けない。どちらの関数も push
+  // の並びにしない。
   if (STI->isTargetNOS() &&
       (!MF.getLandingPads().empty() ||
-       MF.getFunction().needsUnwindTableEntry()) &&
-      !TFL->hasFP(MF))
+       (MF.getFunction().needsUnwindTableEntry() && !TFL->hasFP(MF))))
     return false;
 
   // It is not valid to change the stack pointer outside the prolog/epilog
