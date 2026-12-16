@@ -54,7 +54,7 @@ void FoldingSetNodeID::AddString(StringRef String) {
 
   unsigned Units = Size / 4;
   unsigned Pos = 0;
-  const uint32_t *Base = (const uint32_t *)String.data();
+  const unsigned *Base = (const unsigned*) String.data();
 
   // If the string is aligned do a bulk transfer.
   if (!((intptr_t)Base & 3)) {

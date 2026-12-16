@@ -107,7 +107,6 @@
 
 #include "llvm/Support/Compiler.h"
 #include <cstddef>
-#include <cstdint>
 #include <string>
 
 #if defined(_WIN32)
@@ -127,7 +126,7 @@ namespace llvm {
     bit mask & shift operations.
 ------------------------------------------------------------------------ */
 
-using UTF32 = uint32_t;    /* at least 32 bits */
+using UTF32 = unsigned int;    /* at least 32 bits */
 using UTF16 = unsigned short;  /* at least 16 bits */
 using UTF8 = unsigned char;    /* typically 8 bits */
 using Boolean = unsigned char; /* 0 or 1 */
