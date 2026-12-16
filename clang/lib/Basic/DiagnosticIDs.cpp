@@ -589,7 +589,8 @@ DiagnosticIDs::getDiagnosticSeverity(unsigned DiagID, SourceLocation Loc,
   // (whether by default or downgraded from Error via e.g. -Wno-error or #pragma
   // diagnostic.)
   // FIXME: Should -w be ignored for custom warnings without a group?
-  if (State->IgnoreAllWarnings) {
+  // 起動の引数で名前を挙げて有効にした警告は、-w より優先する（--warnings=none と --warning= の組）。
+  if (State->IgnoreAllWarnings && !(Mapping.isUser() && !Mapping.isPragma())) {
     if ((!IsCustomDiag || CustomDiagInfo->getDescription(DiagID).GetGroup()) &&
         (Result == diag::Severity::Warning ||
          (Result >= diag::Severity::Error &&

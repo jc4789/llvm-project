@@ -165,7 +165,7 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
     uint32_t V = Value;
     V = V - ((V >> 1) & 0x55555555);
     V = (V & 0x33333333) + ((V >> 2) & 0x33333333);
-    return int(((V + (V >> 4) & 0xF0F0F0F) * 0x1010101) >> 24);
+    return int(static_cast<uint32_t>((V + (V >> 4) & 0xF0F0F0F) * 0x1010101) >> 24);
 #endif
   } else {
 #if defined(__GNUC__)

@@ -4579,6 +4579,20 @@ def warn_impcast_nonnegative_result : Warning<
 def warn_impcast_integer_64_32 : Warning<
   "implicit conversion loses integer precision: %0 to %1">,
   InGroup<Shorten64To32>, DefaultIgnore;
+def warn_int_width_wrap : Warning<
+  "32 bit を超えた所が落ちずに%select{右シフト|除算か剰余|比較|番地の計算|真偽|浮動小数への変換|幅の広い値}1に出る（式は %0 bit の int で計算される）">,
+  InGroup<IntWidthWrap>;
+def warn_int_width_wrap_plain : Warning<
+  "32 bit を超えた所が落ちずに%select{右シフト|除算か剰余|比較|番地の計算|真偽|浮動小数への変換|幅の広い値}1に出る（式は %0 bit の int で計算される）">,
+  InGroup<IntWidthWrapPlain>, DefaultIgnore;
+def warn_int_width_widen : Warning<
+  "32 bit を超えた所が落ちずに%select{右シフト|除算か剰余|比較|番地の計算|真偽|浮動小数への変換|幅の広い値}1に出る（式は %0 bit の int で計算される）">,
+  InGroup<IntWidthWiden>, DefaultIgnore;
+def warn_int_width_layout : Warning<
+  "%0 bit の int を、大きさの違う数と同じ記憶に重ねる%select{ポインターの変換|memcpy|union}1">,
+  InGroup<IntWidthLayout>;
+def warn_int_width_layout_loose : Warning<warn_int_width_layout.Summary>,
+  InGroup<IntWidthLayoutLoose>, DefaultIgnore;
 def warn_impcast_integer_precision_constant : Warning<
   "implicit conversion from %2 to %3 changes value from %0 to %1">,
   InGroup<ConstantConversion>;
