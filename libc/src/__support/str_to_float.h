@@ -183,9 +183,8 @@ eisel_lemire(ExpandedFloat<T> init_num,
     ++exp2;
   }
 
-  // The if block is equivalent to (but has fewer branches than):
-  //   if exp2 <= 0 || exp2 >= 0x7FF { etc }
-  if (static_cast<uint32_t>(exp2) - 1 >= (1 << FPBits::EXP_LEN) - 2) {
+  // Nocturne の int は 64 bit で、uint32_t の引き算は 32 bit に巻かないので、二つの境を比べる。
+  if (exp2 <= 0 || exp2 >= FPBits::MAX_BIASED_EXPONENT) {
     return cpp::nullopt;
   }
 

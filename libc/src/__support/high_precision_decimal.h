@@ -408,7 +408,7 @@ public:
     }
     // Left
     else if (shift_amount > 0) {
-      while (static_cast<uint32_t>(shift_amount) > MAX_SHIFT_AMOUNT) {
+      while (shift_amount > static_cast<int32_t>(MAX_SHIFT_AMOUNT)) {
         this->left_shift(MAX_SHIFT_AMOUNT);
         shift_amount -= MAX_SHIFT_AMOUNT;
       }
@@ -416,7 +416,7 @@ public:
     }
     // Right
     else {
-      while (static_cast<uint32_t>(shift_amount) < -MAX_SHIFT_AMOUNT) {
+      while (shift_amount < -static_cast<int32_t>(MAX_SHIFT_AMOUNT)) {
         this->right_shift(MAX_SHIFT_AMOUNT);
         shift_amount += MAX_SHIFT_AMOUNT;
       }
