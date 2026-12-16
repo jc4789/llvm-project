@@ -10,7 +10,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CheckIntWidth.h"
 #include "TypeLocBuilder.h"
 #include "clang/AST/ASTConsumer.h"
 #include "clang/AST/ASTContext.h"
@@ -19287,9 +19286,6 @@ void Sema::ActOnTagFinishDefinition(Scope *S, Decl *TagD,
     if (RecordDecl *RD = dyn_cast<RecordDecl>(Tag))
       RD->completeDefinition();
   }
-
-  if (Tag->isUnion())
-    sema::checkIntWidth(*this, cast<RecordDecl>(Tag));
 
   if (auto *RD = dyn_cast<CXXRecordDecl>(Tag)) {
     FieldCollector->FinishClass();

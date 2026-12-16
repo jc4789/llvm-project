@@ -12,7 +12,6 @@
 //===----------------------------------------------------------------------===//
 
 #include "CheckExprLifetime.h"
-#include "CheckIntWidth.h"
 #include "clang/AST/APValue.h"
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/ASTDiagnostic.h"
@@ -14475,7 +14474,6 @@ void Sema::CheckImplicitConversions(Expr *E, SourceLocation CC) {
 
   // This is not the right CC for (e.g.) a variable initialization.
   AnalyzeImplicitConversions(*this, E, CC);
-  sema::checkIntWidth(*this, E);
 }
 
 void Sema::CheckBoolLikeConversion(Expr *E, SourceLocation CC) {

@@ -116,18 +116,6 @@ def DeprecatedOFast : DiagGroup<"deprecated-ofast">;
 def ObjCSignedCharBoolImplicitIntConversion :
   DiagGroup<"objc-signed-char-bool-implicit-int-conversion">;
 def Shorten64To32 : DiagGroup<"shorten-64-to-32">;
-// int が 32 bit より広い対象で、32 bit で巻き戻るつもりの計算が広がる所
-// （lib/Sema/CheckIntWidth.cpp）。wrap は幅が 32 bit と宣言された型、wrap-plain は
-// 幅を言わない int、widen は巻き戻りを前提にしたかが式だけでは決まらない物、layout は
-// 記憶の上で int を大きさの違う数と重ねる所、layout-loose はそのうち、byte の並びと union を
-// 通す、重ね方だけでは誤りと決まらない物。
-def IntWidthWrap : DiagGroup<"int-width-wrap">;
-def IntWidthWrapPlain : DiagGroup<"int-width-wrap-plain">;
-def IntWidthWiden : DiagGroup<"int-width-widen">;
-def IntWidthLayout : DiagGroup<"int-width-layout">;
-def IntWidthLayoutLoose : DiagGroup<"int-width-layout-loose">;
-def IntWidth : DiagGroup<"int-width", [IntWidthWrap, IntWidthWrapPlain, IntWidthWiden,
-                                       IntWidthLayout, IntWidthLayoutLoose]>;
 def ImplicitIntConversionOnNegation : DiagGroup<"implicit-int-conversion-on-negation">;
 def ImplicitIntConversion
     : DiagGroup<
