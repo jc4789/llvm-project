@@ -148,7 +148,7 @@ LIBC_THREAD_MODE_EXTERNAL.
 #define LIBC_PREFERED_TYPE(TYPE)
 #endif
 
-#if __has_attribute(ext_vector_type) &&                                        \
+#if __has_cpp_attribute(tsuki::ext_vector_type) &&                            \
     LIBC_HAS_FEATURE(ext_vector_type_boolean)
 #define LIBC_HAS_VECTOR_TYPE 1
 #else
