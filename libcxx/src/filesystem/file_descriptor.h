@@ -196,7 +196,6 @@ inline n_result query_handle_path(n_handle h, string& out) {
   if (r < 0)
     return r;
   const auto* ans = static_cast<const struct n_store_path*>(n_frame_payload(frame));
-  if (!n_frame_slice_fits(frame, ans->path, 1)) {
     n_free(frame);
     return -N_ERR_CORRUPT;
   }
@@ -212,7 +211,6 @@ inline n_result query_handle_info(n_handle h, StoreEntry& out) {
   if (r < 0)
     return r;
   const auto* info = static_cast<const struct n_store_info*>(n_frame_payload(frame));
-  if (!n_frame_slice_fits(frame, info->type, 1) || !n_frame_slice_fits(frame, info->name, 1)) {
     n_free(frame);
     return -N_ERR_CORRUPT;
   }
@@ -526,7 +524,6 @@ inline n_result list_store_children(n_handle h, vector<StoreEntry>& out) {
     }
     const auto* children = static_cast<const struct n_store_child*>(n_frame_payload(frame));
     for (uint64_t i = 0; i < count; ++i) {
-      if (!n_frame_slice_fits(frame, children[i].name, 1) || !n_frame_slice_fits(frame, children[i].type, 1)) {
         n_free(mem);
         return -N_ERR_CORRUPT;
       }

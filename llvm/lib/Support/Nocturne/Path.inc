@@ -169,7 +169,6 @@ n_result getCurrentDirString(std::string &Out) {
         Sf->frame->payload_bytes >= sizeof(struct n_command_start)) {
       const auto *Start = static_cast<const struct n_command_start *>(
           n_frame_payload(Sf->frame));
-      if (n_frame_slice_fits(Sf->frame, Start->cwd_path, 1) &&
           Start->cwd_path.count) {
         n_text T = n_frame_text(Sf->frame, Start->cwd_path);
         St.Path = normalizeNocturnePath(
@@ -286,8 +285,6 @@ n_result listStoreChildren(n_handle H, std::vector<nocturne::StoreEntry> &Out) {
     const auto *Children =
         static_cast<const struct n_store_child *>(n_frame_payload(Frame));
     for (uint64_t I = 0; I < Count; ++I) {
-      if (!n_frame_slice_fits(Frame, Children[I].name, 1) ||
-          !n_frame_slice_fits(Frame, Children[I].type, 1)) {
         n_free(Mem);
         return -N_ERR_CORRUPT;
       }

@@ -199,7 +199,6 @@ inline n_result queryHandlePath(n_handle H, std::string &Out) {
     return R;
   const auto *Ans =
       static_cast<const struct n_store_path *>(n_frame_payload(Frame));
-  if (!n_frame_slice_fits(Frame, Ans->path, 1)) {
     n_free(Frame);
     return -N_ERR_CORRUPT;
   }
@@ -217,8 +216,6 @@ inline n_result queryHandleInfo(n_handle H, StoreEntry &Out) {
     return R;
   const auto *Info =
       static_cast<const struct n_store_info *>(n_frame_payload(Frame));
-  if (!n_frame_slice_fits(Frame, Info->type, 1) ||
-      !n_frame_slice_fits(Frame, Info->name, 1)) {
     n_free(Frame);
     return -N_ERR_CORRUPT;
   }
