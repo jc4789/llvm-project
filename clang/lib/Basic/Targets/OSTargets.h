@@ -1147,6 +1147,10 @@ protected:
   void getOSDefines(const LangOptions &Opts, const llvm::Triple &Triple,
                     MacroBuilder &Builder) const override {
     Builder.defineMacro("__nocturne__");
+    // 64 bit の Nocturne の ABI（ポインターと int が 64 bit：docs/nocturne-native-abi.md の §0）。名前は ISO/IEC 9899:2024
+    // の 6.10.10.1 の 2（定義済みのマクロは _ と大文字か __ で始まる）に従う。
+    if (Triple.isArch64Bit())
+      Builder.defineMacro("_NOS64");
   }
 
 public:

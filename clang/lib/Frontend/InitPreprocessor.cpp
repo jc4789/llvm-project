@@ -852,36 +852,8 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
                                        const PreprocessorOptions &PPOpts,
                                        const CodeGenOptions &CGOpts,
                                        MacroBuilder &Builder) {
-  // Compiler version introspection macros.
-  Builder.defineMacro("__llvm__");  // LLVM Backend
-  Builder.defineMacro("__clang__"); // Clang Frontend
-#define TOSTR2(X) #X
-#define TOSTR(X) TOSTR2(X)
-  Builder.defineMacro("__clang_major__", TOSTR(CLANG_VERSION_MAJOR));
-  Builder.defineMacro("__clang_minor__", TOSTR(CLANG_VERSION_MINOR));
-  Builder.defineMacro("__clang_patchlevel__", TOSTR(CLANG_VERSION_PATCHLEVEL));
-#undef TOSTR
-#undef TOSTR2
-  Builder.defineMacro("__clang_version__",
-                      "\"" CLANG_VERSION_STRING " "
-                      + getClangFullRepositoryVersion() + "\"");
-
-  if (LangOpts.GNUCVersion != 0) {
-    // Major, minor, patch, are given two decimal places each, so 4.2.1 becomes
-    // 40201.
-    unsigned GNUCMajor = LangOpts.GNUCVersion / 100 / 100;
-    unsigned GNUCMinor = LangOpts.GNUCVersion / 100 % 100;
-    unsigned GNUCPatch = LangOpts.GNUCVersion % 100;
-    Builder.defineMacro("__GNUC__", Twine(GNUCMajor));
-    Builder.defineMacro("__GNUC_MINOR__", Twine(GNUCMinor));
-    Builder.defineMacro("__GNUC_PATCHLEVEL__", Twine(GNUCPatch));
-    Builder.defineMacro("__GXX_ABI_VERSION", "1002");
-
-    if (LangOpts.CPlusPlus) {
-      Builder.defineMacro("__GNUG__", Twine(GNUCMajor));
-      Builder.defineMacro("__GXX_WEAK__");
-    }
-  }
+  // コンパイラーの名前は、的の OS が定義する __nocturne__ だけで、ほかのコンパイラー（GNU、clang、LLVM）の名前と版を
+  // 名乗らない。
 
   // Define macros for the C11 / C++11 memory orderings
   Builder.defineMacro("__ATOMIC_RELAXED", "0");
@@ -928,19 +900,11 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
   // Support for #pragma redefine_extname (Sun compatibility)
   Builder.defineMacro("__PRAGMA_REDEFINE_EXTNAME", "1");
 
-  // Previously this macro was set to a string aiming to achieve compatibility
-  // with GCC 4.2.1. Now, just return the full Clang version
-  Builder.defineMacro("__VERSION__", "\"" +
-                      Twine(getClangFullCPPVersion()) + "\"");
-
   // Initialize language-specific preprocessor defines.
 
   // Standard conforming mode?
   if (!LangOpts.GNUMode && !LangOpts.MSVCCompat)
     Builder.defineMacro("__STRICT_ANSI__");
-
-  if (LangOpts.GNUCVersion && LangOpts.CPlusPlus11)
-    Builder.defineMacro("__GXX_EXPERIMENTAL_CXX0X__");
 
   if (TI.getTriple().isOSCygMing()) {
     // Set ABI defining macros for libstdc++ for MinGW and Cygwin, where the
@@ -1018,8 +982,6 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
 
   if (!LangOpts.MSVCCompat && LangOpts.Exceptions)
     Builder.defineMacro("__EXCEPTIONS");
-  if (LangOpts.GNUCVersion && LangOpts.RTTI)
-    Builder.defineMacro("__GXX_RTTI");
 
   if (CGOpts.hasSjLjExceptions())
     Builder.defineMacro("__USING_SJLJ_EXCEPTIONS__");
@@ -1043,27 +1005,6 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
       Builder.defineMacro("_WCHAR_T_DEFINED");
       Builder.defineMacro("_NATIVE_WCHAR_T_DEFINED");
     }
-  }
-
-  // Macros to help identify the narrow and wide character sets. This is set
-  // to fexec-charset. If fexec-charset is not specified, the default is the
-  // system charset.
-  Builder.defineMacro("__clang_literal_encoding__",
-                      Twine("\"" +
-                            (LangOpts.LiteralEncoding.empty()
-                                 ? TI.getDefaultOrdinaryLiteralEncoding()
-                                 : LangOpts.LiteralEncoding) +
-                            "\""));
-
-  if (TI.getTypeWidth(TI.getWCharType()) >= 32) {
-    // FIXME: 32-bit wchar_t signals UTF-32. This may change
-    // if -fwide-exec-charset= is ever supported.
-    Builder.defineMacro("__clang_wide_literal_encoding__", "\"UTF-32\"");
-  } else {
-    // FIXME: Less-than 32-bit wchar_t generally means UTF-16
-    // (e.g., Windows, 32-bit IBM). This may need to be
-    // updated if -fwide-exec-charset= is ever supported.
-    Builder.defineMacro("__clang_wide_literal_encoding__", "\"UTF-16\"");
   }
 
   if (CGOpts.OptimizationLevel != 0)
@@ -1354,17 +1295,6 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
   else
     Builder.defineMacro("__FINITE_MATH_ONLY__", "0");
 
-  if (LangOpts.GNUCVersion) {
-    if (LangOpts.GNUInline || LangOpts.CPlusPlus)
-      Builder.defineMacro("__GNUC_GNU_INLINE__");
-    else
-      Builder.defineMacro("__GNUC_STDC_INLINE__");
-
-    // The value written by __atomic_test_and_set.
-    // FIXME: This is target-dependent.
-    Builder.defineMacro("__GCC_ATOMIC_TEST_AND_SET_TRUEVAL", "1");
-  }
-
   // GCC defines these macros in both C and C++ modes despite them being needed
   // mostly for STL implementations in C++.
   auto [Destructive, Constructive] = TI.hardwareInterferenceSizes();
@@ -1399,8 +1329,6 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
 #undef DEFINE_LOCK_FREE_MACRO
   };
   addLockFreeMacros("__CLANG_ATOMIC_");
-  if (LangOpts.GNUCVersion)
-    addLockFreeMacros("__GCC_ATOMIC_");
 
   if (CGOpts.getInlining() == CodeGenOptions::OnlyAlwaysInlining)
     Builder.defineMacro("__NO_INLINE__");

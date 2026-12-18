@@ -7667,30 +7667,6 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
       Args.hasArg(options::OPT_fms_runtime_lib_EQ))
     ProcessVSRuntimeLibrary(getToolChain(), Args, CmdArgs);
 
-  // Handle -fgcc-version, if present.
-  VersionTuple GNUCVer;
-  if (Arg *A = Args.getLastArg(options::OPT_fgnuc_version_EQ)) {
-    // Check that the version has 1 to 3 components and the minor and patch
-    // versions fit in two decimal digits.
-    StringRef Val = A->getValue();
-    Val = Val.empty() ? "0" : Val; // Treat "" as 0 or disable.
-    bool Invalid = GNUCVer.tryParse(Val);
-    unsigned Minor = GNUCVer.getMinor().value_or(0);
-    unsigned Patch = GNUCVer.getSubminor().value_or(0);
-    if (Invalid || GNUCVer.getBuild() || Minor >= 100 || Patch >= 100) {
-      D.Diag(diag::err_drv_invalid_value)
-          << A->getAsString(Args) << A->getValue();
-    }
-  } else if (!IsMSVCCompat && !RawTriple.isOSNocturne()) {
-    // Imitate GCC 4.2.1 by default if -fms-compatibility is not in effect.
-    // Nocturne のコンパイラーは、ほかのコンパイラーの版を名乗らない。
-    GNUCVer = VersionTuple(4, 2, 1);
-  }
-  if (!GNUCVer.empty()) {
-    CmdArgs.push_back(
-        Args.MakeArgString("-fgnuc-version=" + GNUCVer.getAsString()));
-  }
-
   VersionTuple MSVT = TC.computeMSVCVersion(&D, Args);
   if (!MSVT.empty())
     CmdArgs.push_back(

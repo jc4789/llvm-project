@@ -3802,14 +3802,6 @@ void CompilerInvocationBase::GenerateLangArgs(const LangOptions &Opts,
       GenerateArg(Consumer, OPT_fobjc_subscripting_legacy_runtime);
   }
 
-  if (Opts.GNUCVersion != 0) {
-    unsigned Major = Opts.GNUCVersion / 100 / 100;
-    unsigned Minor = (Opts.GNUCVersion / 100) % 100;
-    unsigned Patch = Opts.GNUCVersion % 100;
-    GenerateArg(Consumer, OPT_fgnuc_version_EQ,
-                Twine(Major) + "." + Twine(Minor) + "." + Twine(Patch));
-  }
-
   if (Opts.IgnoreXCOFFVisibility)
     GenerateArg(Consumer, OPT_mignore_xcoff_visibility);
 
@@ -4212,21 +4204,6 @@ bool CompilerInvocation::ParseLangArgs(LangOptions &Opts, ArgList &Args,
     if (Args.hasArg(OPT_fobjc_subscripting_legacy_runtime))
       Opts.ObjCSubscriptingLegacyRuntime =
         (Opts.ObjCRuntime.getKind() == ObjCRuntime::FragileMacOSX);
-  }
-
-  if (Arg *A = Args.getLastArg(options::OPT_fgnuc_version_EQ)) {
-    // Check that the version has 1 to 3 components and the minor and patch
-    // versions fit in two decimal digits.
-    VersionTuple GNUCVer;
-    bool Invalid = GNUCVer.tryParse(A->getValue());
-    unsigned Major = GNUCVer.getMajor();
-    unsigned Minor = GNUCVer.getMinor().value_or(0);
-    unsigned Patch = GNUCVer.getSubminor().value_or(0);
-    if (Invalid || GNUCVer.getBuild() || Minor >= 100 || Patch >= 100) {
-      Diags.Report(diag::err_drv_invalid_value)
-          << A->getAsString(Args) << A->getValue();
-    }
-    Opts.GNUCVersion = Major * 100 * 100 + Minor * 100 + Patch;
   }
 
   if (T.isOSAIX() && (Args.hasArg(OPT_mignore_xcoff_visibility)))
