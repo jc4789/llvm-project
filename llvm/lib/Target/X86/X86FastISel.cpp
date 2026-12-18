@@ -3659,8 +3659,23 @@ bool X86FastISel::fastLowerCall(CallLoweringInfo &CLI) {
     }
 
     // Copy out the result.
-    BuildMI(*FuncInfo.MBB, FuncInfo.InsertPt, MIMD,
-            TII.get(TargetOpcode::COPY), CopyReg).addReg(SrcReg);
+    if (VA.isExtInLoc()) {
+      // 位置の型が値の型より広い（Nocturne の §0 は、32 bit より狭い結果を 32 bit に拡張して返す）：位置の
+      // レジスターを写し、値の幅の下位の部分を取る。
+      MVT ValVT = VA.getValVT();
+      assert((ValVT == MVT::i8 || ValVT == MVT::i16) &&
+             "拡張して返す結果は i8 か i16");
+      Register LocCopy = createResultReg(TLI.getRegClassFor(VA.getLocVT()));
+      BuildMI(*FuncInfo.MBB, FuncInfo.InsertPt, MIMD,
+              TII.get(TargetOpcode::COPY), LocCopy).addReg(SrcReg);
+      Register Low = fastEmitInst_extractsubreg(
+          ValVT, LocCopy, ValVT == MVT::i8 ? X86::sub_8bit : X86::sub_16bit);
+      BuildMI(*FuncInfo.MBB, FuncInfo.InsertPt, MIMD,
+              TII.get(TargetOpcode::COPY), CopyReg).addReg(Low);
+    } else {
+      BuildMI(*FuncInfo.MBB, FuncInfo.InsertPt, MIMD,
+              TII.get(TargetOpcode::COPY), CopyReg).addReg(SrcReg);
+    }
     InRegs.push_back(VA.getLocReg());
 
     // Round the f80 to the right size, which also moves it to the appropriate
