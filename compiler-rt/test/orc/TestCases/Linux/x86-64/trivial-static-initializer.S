@@ -4,7 +4,7 @@
 // does not run then main will return 1, causing the test to be treated as a
 // failure.
 //
-// RUN: %clang -c -o %t %s
+// RUN: %tsuki -c -o %t %s
 // RUN: %llvm_jitlink %t
 
 	.text

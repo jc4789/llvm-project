@@ -52,7 +52,7 @@ int main() {
 /*
 REQUIRES: system-linux,fuser
 
-RUN: %clang %cflags %s -o %t.exe -Wl,-q -pie -fpie
+RUN: %tsuki %cflags %s -o %t.exe -Wl,-q -pie -fpie
 
 RUN: llvm-bolt %t.exe --instrument --instrumentation-file=%t.fdata \
 RUN:   --conservative-instrumentation -o %t.instrumented_conservative \

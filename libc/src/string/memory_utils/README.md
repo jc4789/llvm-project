@@ -84,11 +84,11 @@ In the following example we use the `generic` implementation for the small sizes
 
 ### The `builtin` scope
 
-Ultimately we would like the compiler to provide the code for the `block` function. For this we rely on dedicated builtins available in Clang (e.g., [`__builtin_memset_inline`](https://clang.llvm.org/docs/LanguageExtensions.html#guaranteed-inlined-memset))
+Ultimately we would like the compiler to provide the code for the `block` function. For this we rely on dedicated builtins available in Tsuki (e.g., [`__builtin_memset_inline`](https://tsuki.llvm.org/docs/LanguageExtensions.html#guaranteed-inlined-memset))
 
 ### The `generic` scope
 
-In this scope we define pure C++ implementations using native integral types and clang vector extensions.
+In this scope we define pure C++ implementations using native integral types and tsuki vector extensions.
 
 ### The arch specific scopes
 

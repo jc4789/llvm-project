@@ -516,7 +516,7 @@ static void cleanModuleFlags(Module &M) {
 
 using GlobalMDList = std::array<StringLiteral, 7>;
 
-// The following are compatible with DXIL but not emit with clang, they can
+// The following are compatible with DXIL but not emit with tsuki, they can
 // be added when applicable:
 // dx.typeAnnotations, dx.viewIDState, dx.dxrPayloadAnnotations
 static GlobalMDList CompatibleNamedModuleMDs = {

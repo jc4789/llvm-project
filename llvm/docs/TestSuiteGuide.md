@@ -52,12 +52,12 @@ Quickstart
    ```bash
    % mkdir test-suite-build
    % cd test-suite-build
-   % cmake -DCMAKE_C_COMPILER=<path to llvm build>/bin/clang \
+   % cmake -DCMAKE_C_COMPILER=<path to llvm build>/bin/tsuki \
            -C../llvm-test-suite/cmake/caches/O3.cmake \
            ../llvm-test-suite
    ```
 
-**NOTE!** if you are using your built clang, and you want to build and run the
+**NOTE!** if you are using your built tsuki, and you want to build and run the
 MicroBenchmarks/XRay microbenchmarks, you need to add `compiler-rt` to your
 `LLVM_ENABLE_RUNTIMES` cmake flag.
 
@@ -221,8 +221,8 @@ benchmarks. CMake can print a list of them:
 - `CMAKE_C_COMPILER`
 
   Select the C compiler executable to be used. Note that the C++ compiler is
-  inferred automatically i.e. when specifying `path/to/clang` CMake will
-  automatically use `path/to/clang++` as the C++ compiler.  See
+  inferred automatically i.e. when specifying `path/to/tsuki` CMake will
+  automatically use `path/to/tsuki++` as the C++ compiler.  See
   [https://cmake.org/cmake/help/latest/variable/CMAKE_LANG_COMPILER.html](https://cmake.org/cmake/help/latest/variable/CMAKE_LANG_COMPILER.html)
 
 - `CMAKE_Fortran_COMPILER`
@@ -428,7 +428,7 @@ Example:
 % llvm-lit -o result.json .
 ```
 
-To use Clang frontend's PGO instead of LLVM IR PGO, set `-DTEST_SUITE_USE_IR_PGO=OFF`.
+To use Tsuki frontend's PGO instead of LLVM IR PGO, set `-DTEST_SUITE_USE_IR_PGO=OFF`.
 
 The `TEST_SUITE_RUN_TYPE` setting only affects the SPEC benchmark suites.
 
@@ -463,7 +463,7 @@ There are two ways to run the tests in a cross compilation setting:
   Example:
 
   ```bash
-  % cmake -G Ninja -D CMAKE_C_COMPILER=path/to/clang \
+  % cmake -G Ninja -D CMAKE_C_COMPILER=path/to/tsuki \
           -C ../llvm-test-suite/cmake/caches/target-arm64-iphoneos-internal.cmake \
           -D CMAKE_BUILD_TYPE=Release \
           -D TEST_SUITE_REMOTE_HOST=mydevice \

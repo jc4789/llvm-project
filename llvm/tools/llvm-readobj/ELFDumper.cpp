@@ -1165,7 +1165,7 @@ constexpr EnumStringDef<unsigned, 2> C6000ElfOSABIDefs[] = {
     {{"C6000_LINUX", "Linux C6000"}, ELF::ELFOSABI_C6000_LINUX}};
 constexpr auto C6000ElfOSABI = BUILD_ENUM_STRINGS(C6000ElfOSABIDefs);
 
-// clang-format off
+// tsuki-format off
 constexpr EnumStringDef<unsigned, 2> ElfMachineTypeDefs[] = {
   ENUM_ENT(EM_NONE,          "None"),
   ENUM_ENT(EM_M32,           "WE32100"),
@@ -1333,7 +1333,7 @@ constexpr EnumStringDef<unsigned, 2> ElfMachineTypeDefs[] = {
   ENUM_ENT(EM_LOONGARCH,     "LoongArch"),
   ENUM_ENT(EM_INTELGT,       "Intel Graphics Technology"),
 };
-// clang-format on
+// tsuki-format on
 constexpr auto ElfMachineType = BUILD_ENUM_STRINGS(ElfMachineTypeDefs);
 
 constexpr EnumStringDef<unsigned, 2> ElfSymbolBindingsDefs[] = {
@@ -3311,7 +3311,7 @@ MipsGOTParser<ELFT>::getPltSym(const Entry *E) const {
   }
 }
 
-// clang-format off
+// tsuki-format off
 constexpr EnumStringDef<unsigned> ElfMipsISAExtTypeDefs[] = {
   {{"None"},                    Mips::AFL_EXT_NONE},
   {{"Broadcom SB-1"},           Mips::AFL_EXT_SB1},
@@ -3334,7 +3334,7 @@ constexpr EnumStringDef<unsigned> ElfMipsISAExtTypeDefs[] = {
   {{"Toshiba R3900"},           Mips::AFL_EXT_3900},
   {{"Toshiba R5900"},           Mips::AFL_EXT_5900},
 };
-// clang-format on
+// tsuki-format on
 constexpr auto ElfMipsISAExtType = BUILD_ENUM_STRINGS(ElfMipsISAExtTypeDefs);
 
 constexpr EnumStringDef<unsigned> ElfMipsASEFlagsDefs[] = {

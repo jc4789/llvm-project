@@ -1,4 +1,4 @@
-// RUN: %clang_dfsan %s -o %t && %run %t
+// RUN: %tsuki_dfsan %s -o %t && %run %t
 //
 // Tests that labels are propagated through function calls.
 

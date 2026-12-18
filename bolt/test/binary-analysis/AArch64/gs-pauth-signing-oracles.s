@@ -1,4 +1,4 @@
-// RUN: %clang %cflags -march=armv8.3-a+pauth-lr -Wl,--no-relax %s -o %t.exe
+// RUN: %tsuki %cflags -march=armv8.3-a+pauth-lr -Wl,--no-relax %s -o %t.exe
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-sign-oracles                         %t.exe 2>&1 | FileCheck -check-prefixes=CHECK,NOFPAC %s
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-sign-oracles --auth-traps-on-failure %t.exe 2>&1 | FileCheck -check-prefixes=CHECK,FPAC %s
 

@@ -1,7 +1,7 @@
 // We can't unwind stack if we're running coroutines on heap-allocated
 // memory. Make sure we don't report these leaks.
 
-// RUN: %clangxx_lsan %s -o %t
+// RUN: %tsukixx_lsan %s -o %t
 //
 // Heap-allocated
 // RUN: %env_lsan_opts= %run %t 2>&1

@@ -333,7 +333,7 @@ struct SetTraverse : public Base {
   using Base::operator();
   static Set Default() { return {}; }
   static Set Combine(Set &&x, Set &&y) {
-#if defined __GNUC__ && !defined __APPLE__ && !(CLANG_LIBRARIES)
+#if defined __GNUC__ && !defined __APPLE__ && !(TSUKI_LIBRARIES)
     x.merge(y);
 #else
     // std::set::merge() not available (yet)

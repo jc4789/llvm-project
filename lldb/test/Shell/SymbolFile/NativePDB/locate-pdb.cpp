@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // REQUIRES: lld, x86
 
 // Test that lldb can find the PDB file that corresponds to the executable.  The linker
@@ -12,7 +12,7 @@
 // RUN: rm -f %t/executable/foo.exe %t/executable/bar.pdb
 // RUN: mkdir -p %t/symbols
 // RUN: rm -f %t/symbols/bar.pdb
-// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t/executable/foo.obj -- %s
+// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t/executable/foo.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t/executable/foo.obj \
 // RUN:     -out:%t/executable/foo.exe -pdb:%t/symbols/bar.pdb
 

@@ -16,7 +16,7 @@ int main() {
 // RUN: llvm-symbolizer --obj=%t/print_context.o 0x0 --print-source-context-lines=5 | FileCheck %s
 
 // Inputs/print_context.o built with plain -g -c from this source file
-// Specifying -Xclang -fdebug-compilation-dir -Xclang . to make the debug info
+// Specifying -Xtsuki -fdebug-compilation-dir -Xtsuki . to make the debug info
 // location independent.
 
 // CHECK: inc

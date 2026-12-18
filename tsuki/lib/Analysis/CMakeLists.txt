@@ -1,0 +1,54 @@
+set(LLVM_LINK_COMPONENTS
+  FrontendOpenMP
+  Support
+  )
+
+add_tsuki_library(tsukiAnalysis
+  AnalysisDeclContext.cpp
+  AnnexKDetection.cpp
+  BodyFarm.cpp
+  CalledOnceCheck.cpp
+  CFG.cpp
+  CFGBackEdges.cpp
+  CFGReachabilityAnalysis.cpp
+  CFGStmtMap.cpp
+  CallGraph.cpp
+  CloneDetection.cpp
+  CocoaConventions.cpp
+  ConstructionContext.cpp
+  Consumed.cpp
+  CodeInjector.cpp
+  Dominators.cpp
+  ExprMutationAnalyzer.cpp
+  FixitUtil.cpp
+  IntervalPartition.cpp
+  IssueHash.cpp
+  LiveVariables.cpp
+  MacroExpansionContext.cpp
+  ObjCNoReturn.cpp
+  PathDiagnostic.cpp
+  PostOrderCFGView.cpp
+  ProgramPoint.cpp
+  ReachableCode.cpp
+  RetainSummaryManager.cpp
+  ThreadSafety.cpp
+  ThreadSafetyCommon.cpp
+  ThreadSafetyLogical.cpp
+  ThreadSafetyTIL.cpp
+  UninitializedValues.cpp
+  UnsafeBufferUsage.cpp
+
+  LINK_LIBS
+  tsukiAST
+  tsukiASTMatchers
+  tsukiBasic
+  tsukiLex
+
+  DEPENDS
+  omp_gen
+  TsukiDriverOptions
+  )
+
+add_subdirectory(plugins)
+add_subdirectory(FlowSensitive)
+add_subdirectory(LifetimeSafety)

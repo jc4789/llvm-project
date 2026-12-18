@@ -36,7 +36,7 @@
 # CHECK:      {{.*}} | S_END [size = 4]
 
 # source code to re-generate:
-# clang-cl /Z7 /GS- /GR- /c foo.cpp
+# tsuki-cl /Z7 /GS- /GR- /c foo.cpp
 #
 # struct Struct {
 #   int x;
@@ -135,7 +135,7 @@ main:                                   # @main
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"clang version 8.0.0 "  # Null-terminated compiler version string
+	.asciz	"tsuki version 8.0.0 "  # Null-terminated compiler version string
 .Ltmp5:
 .Ltmp3:
 	.p2align	2

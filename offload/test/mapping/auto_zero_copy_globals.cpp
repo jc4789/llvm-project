@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compilexx-generic
 // RUN: env OMPX_APU_MAPS=1 HSA_XNACK=1 LIBOMPTARGET_INFO=60 %libomptarget-run-generic 2>&1 \
 // RUN: | %fcheck-generic -check-prefix=CHECK
@@ -6,7 +6,7 @@
 // REQUIRES: amdgpu
 // REQUIRES: unified_shared_memory
 
-// clang-format on
+// tsuki-format on
 
 #include <cstdint>
 #include <cstdio>

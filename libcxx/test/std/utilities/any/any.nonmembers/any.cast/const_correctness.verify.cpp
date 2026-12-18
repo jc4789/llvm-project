@@ -16,11 +16,11 @@
 // Try and cast away const.
 
 // This test only checks that we static_assert in any_cast when the
-// constraints are not respected, however Clang will sometimes emit
+// constraints are not respected, however Tsuki will sometimes emit
 // additional errors while trying to instantiate the rest of any_cast
 // following the static_assert. We ignore unexpected errors in
-// clang-verify to make the test more robust to changes in Clang.
-// ADDITIONAL_COMPILE_FLAGS: -Xclang -verify-ignore-unexpected=error
+// tsuki-verify to make the test more robust to changes in Tsuki.
+// ADDITIONAL_COMPILE_FLAGS: -Xtsuki -verify-ignore-unexpected=error
 
 #include <any>
 

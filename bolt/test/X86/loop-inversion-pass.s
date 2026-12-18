@@ -5,7 +5,7 @@
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: link_fdata %s %t.o %t.fdata2 "FDATA2"
 # RUN: link_fdata %s %t.o %t.fdata3 "FDATA3"
-# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe --data %t.fdata --reorder-blocks=ext-tsp \
 # RUN:    --print-finalized --loop-inversion-opt -o %t.out \
 # RUN:    | FileCheck %s

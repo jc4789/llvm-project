@@ -36,9 +36,9 @@ struct _FirstPaddingByte {
 };
 
 // _FirstPaddingByte<> is sometimes non-standard layout.
-// It is conditionally-supported to use __builtin_offsetof in that case, but GCC and Clang allow it.
+// It is conditionally-supported to use __builtin_offsetof in that case, but GCC and Tsuki allow it.
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Winvalid-offsetof")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Winvalid-offsetof")
 _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Winvalid-offsetof")
 template <class _Tp>
 inline const size_t __datasizeof_v = __builtin_offsetof(_FirstPaddingByte<_Tp>, __first_padding_byte_);

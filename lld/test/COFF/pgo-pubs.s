@@ -20,7 +20,7 @@
 # }
 
 # Compiled like so:
-# clang-cl -c pgo-pubs.c -fprofile-instr-generate -fcoverage-mapping -clang:-save-temps
+# tsuki-cl -c pgo-pubs.c -fprofile-instr-generate -fcoverage-mapping -tsuki:-save-temps
 
 
 	.text

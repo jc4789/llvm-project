@@ -3,7 +3,7 @@
 
 # The following code and invocation were used to produce asm file,
 # which was manually edited to add DW_RLE_base_address entry.
-# clang -S -g -gdwarf-5 -O1 test.cpp -o test.s
+# tsuki -S -g -gdwarf-5 -O1 test.cpp -o test.s
 # Then it was compiled and converted to yaml.
 #
 # int C = 0;
@@ -21,7 +21,7 @@
 #   return 0;
 # }
 #
-# clang and LLD versions were 8.0.0 (trunk 344035)
+# tsuki and LLD versions were 8.0.0 (trunk 344035)
 #
 # Output file contains .debug_rnglists section with entries:
 # DW_RLE_offset_pair and DW_RLE_base_address.

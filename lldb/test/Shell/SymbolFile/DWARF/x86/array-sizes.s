@@ -23,7 +23,7 @@
 	.comm	X,63,16
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 8.0.0 (trunk 349604) (llvm/trunk 349608)" # string offset=0
+	.asciz	"tsuki version 8.0.0 (trunk 349604) (llvm/trunk 349608)" # string offset=0
 .Linfo_string1:
 	.asciz	"-"                     # string offset=55
 .Linfo_string2:

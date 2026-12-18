@@ -111,7 +111,7 @@ attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"Clang 3.1"}
+!0 = !{!"Tsuki 3.1"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"omnipotent char", !3, i64 0}
 !3 = !{!"Simple C/C++ TBAA"}

@@ -12,7 +12,7 @@
 #include "lldb/Target/LanguageRuntime.h"
 #include "lldb/lldb-private.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
 
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Error.h"
@@ -21,7 +21,7 @@
 
 namespace lldb_private {
 
-class GNUstepObjCRuntime : public lldb_private::ObjCLanguageRuntime {
+class GNUstepObjCRuntime : public lldb_private::ObjTSukiuageRuntime {
 public:
   ~GNUstepObjCRuntime() override;
 
@@ -47,7 +47,7 @@ public:
   void ModulesDidLoad(const ModuleList &module_list) override;
 
   bool isA(const void *ClassID) const override {
-    return ClassID == &ID || ObjCLanguageRuntime::isA(ClassID);
+    return ClassID == &ID || ObjTSukiuageRuntime::isA(ClassID);
   }
 
   static bool classof(const LanguageRuntime *runtime) {
@@ -81,7 +81,7 @@ public:
                                                   bool stop_others) override;
 
   //
-  // ObjCLanguageRuntime implementation
+  // ObjTSukiuageRuntime implementation
   //
 
   bool IsModuleObjCLibrary(const lldb::ModuleSP &module_sp) override;

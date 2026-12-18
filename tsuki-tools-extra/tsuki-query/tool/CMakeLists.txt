@@ -1,0 +1,19 @@
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/..)
+
+add_tsuki_tool(tsuki-query
+  TsukiQuery.cpp
+  )
+tsuki_target_link_libraries(tsuki-query
+  PRIVATE
+  tsukiAST
+  tsukiASTMatchers
+  tsukiBasic
+  tsukiDynamicASTMatchers
+  tsukiFrontend
+  tsukiSerialization
+  tsukiTooling
+  )
+target_link_libraries(tsuki-query
+  PRIVATE
+  tsukiQuery
+  )

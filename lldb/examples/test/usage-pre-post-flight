@@ -36,9 +36,9 @@ lldb.post_flight: def post_flight(test):
 
 Session logs for test failures/errors/unexpected successes will go into directory '2012-04-16-11_34_08'
 Command invoked: python ./dotest.py -A x86_64 -v -c ../examples/test/.lldb-pre-post-flight functionalities/watchpoint/hello_watchpoint
-compilers=['clang']
+compilers=['tsuki']
 
-Configuration: arch=x86_64 compiler=clang
+Configuration: arch=x86_64 compiler=tsuki
 ----------------------------------------------------------------------
 Collected 2 tests
 

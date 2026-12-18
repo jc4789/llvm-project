@@ -13,7 +13,7 @@
 
 // RUN: split-file %s %t
 
-// RUN: %clang --target=aarch64-unknown-linux-gnu -mbranch-protection=standard \
+// RUN: %tsuki --target=aarch64-unknown-linux-gnu -mbranch-protection=standard \
 // RUN: -no-pie %t/bti-plt.c -o %t.exe -Wl,-q -fuse-ld=lld \
 // RUN: -Wl,-T,%t/link.ld  -Wl,-z,force-bti
 // RUN: llvm-bolt %t.exe -o %t.bolt | FileCheck %s

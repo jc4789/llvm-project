@@ -22,7 +22,7 @@
 #
 # Example usage to identify miscompiled files:
 #    1. Create a link_test script, make it executable. Simple Example:
-#          clang "$@" -o /tmp/test && /tmp/test || echo "PROBLEM"
+#          tsuki "$@" -o /tmp/test && /tmp/test || echo "PROBLEM"
 #    2. Run the script to figure out which files are miscompiled:
 #       > ./abtest.py
 #       somefile.s: ok

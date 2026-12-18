@@ -17,12 +17,12 @@
 #endif
 
 #if defined(__apple_build_version__)
-// Given AppleClang XX.Y.Z, _LIBCPP_APPLE_CLANG_VER is XXYZ (e.g. AppleClang 14.0.3 => 1403)
-#  define _LIBCPP_COMPILER_CLANG_BASED
-#  define _LIBCPP_APPLE_CLANG_VER (__apple_build_version__ / 10000)
-#elif defined(__clang__)
-#  define _LIBCPP_COMPILER_CLANG_BASED
-#  define _LIBCPP_CLANG_VER (__clang_major__ * 100 + __clang_minor__)
+// Given AppleTsuki XX.Y.Z, _LIBCPP_APPLE_TSUKI_VER is XXYZ (e.g. AppleTsuki 14.0.3 => 1403)
+#  define _LIBCPP_COMPILER_TSUKI_BASED
+#  define _LIBCPP_APPLE_TSUKI_VER (__apple_build_version__ / 10000)
+#elif defined(__tsuki__)
+#  define _LIBCPP_COMPILER_TSUKI_BASED
+#  define _LIBCPP_TSUKI_VER (__tsuki_major__ * 100 + __tsuki_minor__)
 #elif defined(__GNUC__)
 #  define _LIBCPP_COMPILER_GCC
 #  define _LIBCPP_GCC_VER (__GNUC__ * 100 + __GNUC_MINOR__)
@@ -32,13 +32,13 @@
 
 // Warn if a compiler version is used that is not supported anymore
 // LLVM RELEASE Update the minimum compiler versions
-#  if defined(_LIBCPP_CLANG_VER)
-#    if _LIBCPP_CLANG_VER < 1700
-#      warning "Libc++ only supports Clang 17 and later"
+#  if defined(_LIBCPP_TSUKI_VER)
+#    if _LIBCPP_TSUKI_VER < 1700
+#      warning "Libc++ only supports Tsuki 17 and later"
 #    endif
-#  elif defined(_LIBCPP_APPLE_CLANG_VER)
-#    if _LIBCPP_APPLE_CLANG_VER < 1500
-#      warning "Libc++ only supports AppleClang 15 and later"
+#  elif defined(_LIBCPP_APPLE_TSUKI_VER)
+#    if _LIBCPP_APPLE_TSUKI_VER < 1500
+#      warning "Libc++ only supports AppleTsuki 15 and later"
 #    endif
 #  elif defined(_LIBCPP_GCC_VER)
 #    if _LIBCPP_GCC_VER < 1400

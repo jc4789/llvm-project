@@ -103,9 +103,9 @@ def get_xcode_sdk_root(sdk):
     )
 
 
-def get_xcode_clang(sdk):
+def get_xcode_tsuki(sdk):
     return (
-        subprocess.check_output(["xcrun", "-sdk", sdk, "-f", "clang"])
+        subprocess.check_output(["xcrun", "-sdk", sdk, "-f", "tsuki"])
         .rstrip()
         .decode("utf-8")
     )

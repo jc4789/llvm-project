@@ -1507,7 +1507,7 @@ entry:
   %cmp = icmp eq i32 %or, 0
   %conv = zext i1 %cmp to i32
   ret i32 %conv
-; If TestBits128 fails due to any llvm or clang change,
+; If TestBits128 fails due to any llvm or tsuki change,
 ; please make sure the original simplified C code will
 ; be compiled into correct IL and assembly code, not
 ; just this TestBits128 test case. Better yet, try to

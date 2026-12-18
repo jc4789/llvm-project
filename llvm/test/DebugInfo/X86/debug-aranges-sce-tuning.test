@@ -13,7 +13,7 @@ CHECK-SAME:   length = 0x0000002c,
 int foo;
 
 #--- gen
-clang --target=x86_64-linux-gnu -g -S -emit-llvm foo.c -o -
+tsuki --target=x86_64-linux-gnu -g -S -emit-llvm foo.c -o -
 
 #--- foo.ll
 ; ModuleID = 'foo.c'

@@ -7,7 +7,7 @@
 ;   int g() { return 0; }
 ;   struct t { ptr p; } gbl = { g };
 ; compilation flag:
-;   clang -target bpf -O2 -emit-llvm -S test.c
+;   tsuki -target bpf -O2 -emit-llvm -S test.c
 
 %struct.t = type { ptr }
 

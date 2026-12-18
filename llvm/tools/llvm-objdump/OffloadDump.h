@@ -18,7 +18,7 @@ namespace llvm {
 void dumpOffloadSections(const object::OffloadBinary &OB);
 void dumpOffloadBinary(const object::ObjectFile &O, StringRef ArchName);
 
-/// Dump fat binary in binary clang-offload-bundler format
+/// Dump fat binary in binary tsuki-offload-bundler format
 void dumpOffloadBundleFatBinary(const object::ObjectFile &O,
                                 StringRef ArchName);
 } // namespace llvm

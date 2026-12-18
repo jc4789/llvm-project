@@ -71,7 +71,7 @@
   
   !0 = !{i32 1, !"wchar_size", i32 4}
   !1 = !{i32 7, !"PIC Level", i32 2}
-  !2 = !{!"clang version 6.0.0 (trunk 318832)"}
+  !2 = !{!"tsuki version 6.0.0 (trunk 318832)"}
   !3 = !{!4, !4, i64 0}
   !4 = !{!"long long", !5, i64 0}
   !5 = !{!"omnipotent char", !6, i64 0}

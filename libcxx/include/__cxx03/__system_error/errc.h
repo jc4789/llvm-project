@@ -117,7 +117,7 @@ enum class errc
 // https://github.com/llvm/llvm-project/pull/80542 libc++ no longer deprecates
 // the macros. Since C libraries may start to deprecate these POSIX macros the
 // deprecation warning avoidance is kept.
-#if defined(_LIBCPP_COMPILER_CLANG_BASED)
+#if defined(_LIBCPP_COMPILER_TSUKI_BASED)
 #  define _LIBCPP_SUPPRESS_DEPRECATED_ERRC_PUSH _LIBCPP_SUPPRESS_DEPRECATED_PUSH
 #  define _LIBCPP_SUPPRESS_DEPRECATED_ERRC_POP _LIBCPP_SUPPRESS_DEPRECATED_POP
 #else
@@ -181,7 +181,7 @@ _LIBCPP_DECLARE_STRONG_ENUM(errc){
     no_child_process                   = ECHILD,
     no_link                            = ENOLINK,
     no_lock_available                  = ENOLCK,
-    // clang-format off
+    // tsuki-format off
     no_message_available _LIBCPP_DEPRECATED =
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_PUSH
 #ifdef ENODATA
@@ -191,11 +191,11 @@ _LIBCPP_DECLARE_STRONG_ENUM(errc){
 #endif
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_POP
     ,
-    // clang-format on
+    // tsuki-format on
     no_message         = ENOMSG,
     no_protocol_option = ENOPROTOOPT,
     no_space_on_device = ENOSPC,
-    // clang-format off
+    // tsuki-format off
     no_stream_resources _LIBCPP_DEPRECATED =
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_PUSH
 #ifdef ENOSR
@@ -205,14 +205,14 @@ _LIBCPP_DECLARE_STRONG_ENUM(errc){
 #endif
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_POP
     ,
-    // clang-format on
+    // tsuki-format on
     no_such_device_or_address = ENXIO,
     no_such_device            = ENODEV,
     no_such_file_or_directory = ENOENT,
     no_such_process           = ESRCH,
     not_a_directory           = ENOTDIR,
     not_a_socket              = ENOTSOCK,
-    // clang-format off
+    // tsuki-format off
     not_a_stream _LIBCPP_DEPRECATED =
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_PUSH
 #ifdef ENOSTR
@@ -222,7 +222,7 @@ _LIBCPP_DECLARE_STRONG_ENUM(errc){
 #endif
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_POP
     ,
-    // clang-format on
+    // tsuki-format on
     not_connected                  = ENOTCONN,
     not_enough_memory              = ENOMEM,
     not_supported                  = ENOTSUP,
@@ -240,7 +240,7 @@ _LIBCPP_DECLARE_STRONG_ENUM(errc){
     resource_unavailable_try_again = EAGAIN,
     result_out_of_range            = ERANGE,
     state_not_recoverable          = ENOTRECOVERABLE,
-    // clang-format off
+    // tsuki-format off
     stream_timeout _LIBCPP_DEPRECATED =
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_PUSH
 #ifdef ETIME
@@ -250,7 +250,7 @@ _LIBCPP_DECLARE_STRONG_ENUM(errc){
 #endif
     _LIBCPP_SUPPRESS_DEPRECATED_ERRC_POP
     ,
-    // clang-format on
+    // tsuki-format on
     text_file_busy                = ETXTBSY,
     timed_out                     = ETIMEDOUT,
     too_many_files_open_in_system = ENFILE,

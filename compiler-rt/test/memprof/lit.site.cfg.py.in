@@ -3,7 +3,7 @@
 # Tool-specific config options.
 config.name_suffix = "@MEMPROF_TEST_CONFIG_SUFFIX@"
 config.target_cflags = "@MEMPROF_TEST_TARGET_CFLAGS@"
-config.clang = "@MEMPROF_TEST_TARGET_CC@"
+config.tsuki = "@MEMPROF_TEST_TARGET_CC@"
 config.bits = "@MEMPROF_TEST_BITS@"
 config.memprof_dynamic = @MEMPROF_TEST_DYNAMIC@
 config.target_arch = "@MEMPROF_TEST_TARGET_ARCH@"

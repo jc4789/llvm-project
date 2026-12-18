@@ -43,9 +43,9 @@
 #if defined(__cplusplus) && __cplusplus > 201402L &&                           \
     ORC_RT_HAS_CPP_ATTRIBUTE(nodiscard)
 #define ORC_RT_NODISCARD [[nodiscard]]
-#elif ORC_RT_HAS_CPP_ATTRIBUTE(clang::warn_unused_result)
-#define ORC_RT_NODISCARD [[clang::warn_unused_result]]
-// Clang in C++14 mode claims that it has the 'nodiscard' attribute, but also
+#elif ORC_RT_HAS_CPP_ATTRIBUTE(tsuki::warn_unused_result)
+#define ORC_RT_NODISCARD [[tsuki::warn_unused_result]]
+// Tsuki in C++14 mode claims that it has the 'nodiscard' attribute, but also
 // warns in the pedantic mode that 'nodiscard' is a C++17 extension (PR33518).
 // Use the 'nodiscard' attribute in C++14 mode only with GCC.
 // TODO: remove this workaround when PR33518 is resolved.

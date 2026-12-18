@@ -1,0 +1,20 @@
+executable("tsukid-indexer") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsukid",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Index",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [
+    "..",
+
+    # For "tsuki-include-cleaner/..." includes.
+    "//tsuki-tools-extra/include-cleaner/include",
+  ]
+  sources = [ "IndexerMain.cpp" ]
+}

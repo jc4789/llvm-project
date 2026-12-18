@@ -28,5 +28,5 @@ Sections:
   - Type: CUSTOM
     Name: producers
     Tools:
-      - Name:   clang
+      - Name:   tsuki
         Version: 9.0.0

@@ -58,7 +58,7 @@ static void basic_test() {
   for (int i = 0; i < cwd_depth; ++i)
     dot_dot_to_root /= "..";
   path relative_cwd = cwd.native().substr(cwd.root_path().native().size());
-  // clang-format off
+  // tsuki-format off
   struct {
     fs::path input;
     fs::path base;
@@ -131,7 +131,7 @@ static void basic_test() {
       {"a/b/c", "a/b/c", "."},
       {"a/b", "c/d", "../../a/b"}
   };
-  // clang-format on
+  // tsuki-format on
   for (auto& TC : TestCases) {
     std::error_code ec    = GetTestEC();
     fs::path p            = TC.input;

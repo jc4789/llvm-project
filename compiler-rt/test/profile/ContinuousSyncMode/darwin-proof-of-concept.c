@@ -7,7 +7,7 @@
 // REQUIRES: darwin, target={{arm64.*}}
 
 // Align counters and data to the maximum expected page size (16K).
-// RUN: %clang -g -o %t %s \
+// RUN: %tsuki -g -o %t %s \
 // RUN:   -Wl,-sectalign,__DATA,__pcnts,0x4000 \
 // RUN:   -Wl,-sectalign,__DATA,__pdata,0x4000
 

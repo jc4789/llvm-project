@@ -1,0 +1,14 @@
+static_library("Testing") {
+  output_name = "tsukiTesting"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  testonly = true
+  deps = [
+    "//tsuki/lib/Basic",
+    "//llvm/lib/Support",
+    "//third-party/unittest:gtest",
+  ]
+  sources = [
+    "CommandLineArgs.cpp",
+    "TestAST.cpp",
+  ]
+}

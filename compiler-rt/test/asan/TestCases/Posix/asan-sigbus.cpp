@@ -1,6 +1,6 @@
 // Check handle_bus flag
 // Defaults to true
-// RUN: %clangxx_asan -std=c++11 %s -o %t
+// RUN: %tsukixx_asan -std=c++11 %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s -check-prefix=CHECK-BUS
 // RUN: %env_asan_opts=handle_sigbus=0 not --crash %run %t 2>&1 | FileCheck %s
 

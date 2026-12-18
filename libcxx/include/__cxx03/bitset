@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_BITSET
 #define _LIBCPP___CXX03_BITSET
 
-// clang-format off
+// tsuki-format off
 
 /*
     bitset synopsis
@@ -124,7 +124,7 @@ template <size_t N> struct hash<std::bitset<N>>;
 
 */
 
-// clang-format on
+// tsuki-format on
 
 #include <__cxx03/__algorithm/count.h>
 #include <__cxx03/__algorithm/fill.h>

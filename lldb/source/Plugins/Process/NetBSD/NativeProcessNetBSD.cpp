@@ -19,7 +19,7 @@
 
 // System includes - They have to be included after framework includes because
 // they define some macros which collide with variable names in other modules
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/sysctl.h>
@@ -27,7 +27,7 @@
 #include <uvm/uvm_prot.h>
 #include <elf.h>
 #include <util.h>
-// clang-format on
+// tsuki-format on
 
 using namespace lldb;
 using namespace lldb_private;

@@ -6,7 +6,7 @@ RUN: echo "742261418966908927" >> %t.proftext
 RUN: echo "1" >> %t.proftext
 RUN: echo "1" >> %t.proftext
 
-To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/clang
+To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/tsuki
 RUN: llvm-profdata merge %t.proftext %p/Inputs/basic.memprofraw --profiled-binary %p/Inputs/basic.memprofexe -o %t.prof
 RUN: llvm-profdata show %t.prof | FileCheck %s
 

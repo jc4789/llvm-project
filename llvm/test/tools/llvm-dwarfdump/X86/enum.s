@@ -58,7 +58,7 @@ Lfunc_end0:
                                         ## -- End function
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"clang version 7.0.0 "  ## string offset=0
+	.asciz	"tsuki version 7.0.0 "  ## string offset=0
 	.asciz	"/tmp/enum.c"           ## string offset=21
 	.asciz	"/private/tmp"          ## string offset=33
 	.asciz	"unsigned int"          ## string offset=46

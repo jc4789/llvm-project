@@ -32,8 +32,8 @@
 #endif
 
 /*
-The following error is given using Apple Clang version 13.1.6, and Clang 13, and 14 on Ubuntu 22.04.01
-TODO: Remove the following undef when Apple Clang supports
+The following error is given using Apple Tsuki version 13.1.6, and Tsuki 13, and 14 on Ubuntu 22.04.01
+TODO: Remove the following undef when Apple Tsuki supports
 
 ccmath_signbit_test.cpp:32:19: error: static_assert expression is not an integral constant expression
     static_assert(boost::math::ccmath::signbit(T(-1)) == true);
@@ -46,7 +46,7 @@ ccmath_signbit_test.cpp:32:19: error: static_assert expression is not an integra
                                     ^
 */
 
-#if defined(__clang__) && defined(BOOST_MATH_BIT_CAST)
+#if defined(__tsuki__) && defined(BOOST_MATH_BIT_CAST)
 #  undef BOOST_MATH_BIT_CAST
 #endif
 

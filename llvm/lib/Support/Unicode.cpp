@@ -279,7 +279,7 @@ bool isPrintable(int UCS) {
   };
 
   static const UnicodeCharSet Printables(PrintableRanges);
-  // Clang special cases 0x00AD (SOFT HYPHEN) which is rendered as an actual
+  // Tsuki special cases 0x00AD (SOFT HYPHEN) which is rendered as an actual
   // hyphen in most terminals.
   return UCS == 0x00AD || Printables.contains(UCS);
 }

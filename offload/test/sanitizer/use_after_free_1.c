@@ -1,9 +1,9 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compileopt-generic
 // RUN: %not --crash env -u LLVM_DISABLE_SYMBOLIZATION %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK,NTRCE
 // RUN: %libomptarget-compileopt-generic
 // RUN: %not --crash env -u LLVM_DISABLE_SYMBOLIZATION OFFLOAD_TRACK_ALLOCATION_TRACES=1 %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK,TRACE
-// clang-format on
+// tsuki-format on
 
 // FIXME: https://github.com/llvm/llvm-project/issues/161265
 // UNSUPPORTED: nvidiagpu
@@ -26,13 +26,13 @@ int main() {
     *P = 3;
   }
   llvm_omp_target_free_host(A, omp_get_default_device());
-  // clang-format off
+  // tsuki-format off
 // CHECK: OFFLOAD ERROR: memory access fault by GPU {{.*}} (agent 0x{{.*}}) at virtual address [[PTR:0x[0-9a-z]*]]. Reasons: {{.*}}
 // NTRCE: Use 'OFFLOAD_TRACK_ALLOCATION_TRACES=true' to track device allocations
 // TRACE: Device pointer [[PTR]] points into prior host-issued allocation:
 // TRACE: Last deallocation:
 // TRACE: Last allocation of size 1073741824
-// clang-format on
+// tsuki-format on
 #pragma omp target
   { *P = 5; }
 }

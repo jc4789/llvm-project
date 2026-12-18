@@ -42,7 +42,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "z", scope: !2, file: !3, line: 2, type: !8, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 19.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 19.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "repro.c", directory: "/home/gbtozers/dev/upstream-llvm")
 !4 = !{!0, !5}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -57,7 +57,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !14 = !{i32 1, !"min_enum_size", i32 4}
 !15 = !{i32 7, !"frame-pointer", i32 2}
 !16 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!17 = !{!"clang version 19.0.0git"}
+!17 = !{!"tsuki version 19.0.0git"}
 !18 = distinct !DISubprogram(name: "func1", scope: !3, file: !3, line: 4, type: !19, scopeLine: 5, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !21)
 !19 = !DISubroutineType(types: !20)
 !20 = !{null}

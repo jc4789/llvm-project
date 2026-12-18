@@ -304,7 +304,7 @@ static uint32_t g_contained_z31[] = {sve_z31, LLDB_INVALID_REGNUM};
 // Default offset SVE Z registers and all corresponding pseudo registers
 // ( S, D and V registers) is zero and will be configured during execution.
 
-// clang-format off
+// tsuki-format off
 
 // Defines sve pseudo vector (V) register with 16-byte size
 #define DEFINE_VREG_SVE(vreg, zreg)                                            \
@@ -566,7 +566,7 @@ static lldb_private::RegisterInfo g_register_infos_arm64_sve_le[] = {
 
     // DEFINE FFR
     DEFINE_PREG(ffr)
-    // clang-format on
+    // tsuki-format on
 };
 
 #endif // DECLARE_REGISTER_INFOS_ARM64_SVE_STRUCT

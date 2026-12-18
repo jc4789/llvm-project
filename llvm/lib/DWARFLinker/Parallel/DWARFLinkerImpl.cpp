@@ -28,10 +28,10 @@ DWARFLinkerImpl::DWARFLinkerImpl(MessageHandlerTy ErrorHandler,
 
 DWARFLinkerImpl::LinkContext::LinkContext(LinkingGlobalData &GlobalData,
                                           DWARFFile &File, uint64_t ObjFileIdx,
-                                          StringMap<uint64_t> &ClangModules,
+                                          StringMap<uint64_t> &TsukiModules,
                                           std::atomic<size_t> &UniqueUnitID)
     : OutputSections(GlobalData), InputDWARFFile(File),
-      ObjectFileIdx(ObjFileIdx), ClangModules(ClangModules),
+      ObjectFileIdx(ObjFileIdx), TsukiModules(TsukiModules),
       UniqueUnitID(UniqueUnitID) {
 
   if (File.Dwarf) {
@@ -62,7 +62,7 @@ void DWARFLinkerImpl::LinkContext::addModulesCompileUnit(
 void DWARFLinkerImpl::addObjectFile(DWARFFile &File, ObjFileLoaderTy Loader,
                                     CompileUnitHandlerTy OnCUDieLoaded) {
   ObjectContexts.emplace_back(std::make_unique<LinkContext>(
-      GlobalData, File, ObjectContexts.size(), ClangModules, UniqueUnitID));
+      GlobalData, File, ObjectContexts.size(), TsukiModules, UniqueUnitID));
 
   if (ObjectContexts.back()->InputDWARFFile.Dwarf) {
     for (const std::unique_ptr<DWARFUnit> &CU :
@@ -88,7 +88,7 @@ void DWARFLinkerImpl::setEstimatedObjfilesAmount(unsigned ObjFilesNum) {
 
 Error DWARFLinkerImpl::link() {
   // UniqueUnitID is initialized by the constructor and must not be reset
-  // here. addObjectFile() may have already handed out IDs to clang module
+  // here. addObjectFile() may have already handed out IDs to tsuki module
   // CUs loaded from .pcm files, and the IDs handed out below must stay
   // disjoint from those.
 
@@ -152,7 +152,7 @@ Error DWARFLinkerImpl::link() {
       }
     }
 
-    // Clang module units decide their ODR availability from their own
+    // Tsuki module units decide their ODR availability from their own
     // language, so they have to be part of this scan as well. A module unit
     // can be the only ODR unit of a link, and any unit which deduplicates
     // types requires the artificial type unit to exist.
@@ -341,12 +341,12 @@ static std::string getPCMFile(const DWARFDie &CUDie,
   return PCMFile;
 }
 
-std::pair<bool, bool> DWARFLinkerImpl::LinkContext::isClangModuleRef(
+std::pair<bool, bool> DWARFLinkerImpl::LinkContext::isTsukiModuleRef(
     const DWARFDie &CUDie, std::string &PCMFile, unsigned Indent, bool Quiet) {
   if (PCMFile.empty())
     return std::make_pair(false, false);
 
-  // Clang module DWARF skeleton CUs abuse this for the path to the module.
+  // Tsuki module DWARF skeleton CUs abuse this for the path to the module.
   uint64_t DwoId = getDwoId(CUDie);
 
   std::string Name = dwarf::toString(CUDie.find(dwarf::DW_AT_name), "");
@@ -359,13 +359,13 @@ std::pair<bool, bool> DWARFLinkerImpl::LinkContext::isClangModuleRef(
 
   if (!Quiet && GlobalData.getOptions().Verbose) {
     outs().indent(Indent);
-    outs() << "Found clang module reference " << PCMFile;
+    outs() << "Found tsuki module reference " << PCMFile;
   }
 
-  auto Cached = ClangModules.find(PCMFile);
-  if (Cached != ClangModules.end()) {
+  auto Cached = TsukiModules.find(PCMFile);
+  if (Cached != TsukiModules.end()) {
     // FIXME: Until PR27449 (https://llvm.org/bugs/show_bug.cgi?id=27449) is
-    // fixed in clang, only warn about DWO_id mismatches in verbose mode.
+    // fixed in tsuki, only warn about DWO_id mismatches in verbose mode.
     // ASTFileSignatures will change randomly when a module is rebuilt.
     if (!Quiet && GlobalData.getOptions().Verbose && (Cached->second != DwoId))
       GlobalData.warn(
@@ -382,7 +382,7 @@ std::pair<bool, bool> DWARFLinkerImpl::LinkContext::isClangModuleRef(
 }
 
 /// If this compile unit is really a skeleton CU that points to a
-/// clang module, register it in ClangModules and return true.
+/// tsuki module, register it in TsukiModules and return true.
 ///
 /// A skeleton CU is a CU without children, a DW_AT_gnu_dwo_name
 /// pointing to the module, and a DW_AT_gnu_dwo_id with the module
@@ -392,38 +392,38 @@ bool DWARFLinkerImpl::LinkContext::registerModuleReference(
     CompileUnitHandlerTy OnCUDieLoaded, unsigned Indent) {
   std::string PCMFile =
       getPCMFile(CUDie, GlobalData.getOptions().ObjectPrefixMap);
-  std::pair<bool, bool> IsClangModuleRef =
-      isClangModuleRef(CUDie, PCMFile, Indent, false);
+  std::pair<bool, bool> IsTsukiModuleRef =
+      isTsukiModuleRef(CUDie, PCMFile, Indent, false);
 
-  if (!IsClangModuleRef.first)
+  if (!IsTsukiModuleRef.first)
     return false;
 
-  if (IsClangModuleRef.second)
+  if (IsTsukiModuleRef.second)
     return true;
 
   if (GlobalData.getOptions().Verbose)
     outs() << " ...\n";
 
-  // Cyclic dependencies are disallowed by Clang, but we still
+  // Cyclic dependencies are disallowed by Tsuki, but we still
   // shouldn't run into an infinite loop, so mark it as processed now.
-  ClangModules.insert({PCMFile, getDwoId(CUDie)});
+  TsukiModules.insert({PCMFile, getDwoId(CUDie)});
 
   if (Error E =
-          loadClangModule(Loader, CUDie, PCMFile, OnCUDieLoaded, Indent + 2)) {
+          loadTsukiModule(Loader, CUDie, PCMFile, OnCUDieLoaded, Indent + 2)) {
     consumeError(std::move(E));
     return false;
   }
   return true;
 }
 
-Error DWARFLinkerImpl::LinkContext::loadClangModule(
+Error DWARFLinkerImpl::LinkContext::loadTsukiModule(
     ObjFileLoaderTy Loader, const DWARFDie &CUDie, const std::string &PCMFile,
     CompileUnitHandlerTy OnCUDieLoaded, unsigned Indent) {
 
   uint64_t DwoId = getDwoId(CUDie);
   std::string ModuleName = dwarf::toString(CUDie.find(dwarf::DW_AT_name), "");
 
-  /// Using a SmallString<0> because loadClangModule() is recursive.
+  /// Using a SmallString<0> because loadTsukiModule() is recursive.
   SmallString<0> Path(GlobalData.getOptions().PrependPath);
   if (sys::path::is_relative(PCMFile))
     resolveRelativeObjectPath(Path, CUDie);
@@ -432,7 +432,7 @@ Error DWARFLinkerImpl::LinkContext::loadClangModule(
   // guarantee and the lifetime is limited.
 
   if (Loader == nullptr) {
-    GlobalData.error("cann't load clang module: loader is not specified.",
+    GlobalData.error("cann't load tsuki module: loader is not specified.",
                      InputDWARFFile.FileName);
     return Error::success();
   }
@@ -452,12 +452,12 @@ Error DWARFLinkerImpl::LinkContext::loadClangModule(
       if (Unit) {
         std::string Err =
             (PCMFile +
-             ": Clang modules are expected to have exactly 1 compile unit.\n");
+             ": Tsuki modules are expected to have exactly 1 compile unit.\n");
         GlobalData.error(Err, InputDWARFFile.FileName);
         return make_error<StringError>(Err, inconvertibleErrorCode());
       }
       // FIXME: Until PR27449 (https://llvm.org/bugs/show_bug.cgi?id=27449) is
-      // fixed in clang, only warn about DWO_id mismatches in verbose mode.
+      // fixed in tsuki, only warn about DWO_id mismatches in verbose mode.
       // ASTFileSignatures will change randomly when a module is rebuilt.
       uint64_t PCMDwoId = getDwoId(ChildCUDie);
       if (PCMDwoId != DwoId) {
@@ -468,7 +468,7 @@ Error DWARFLinkerImpl::LinkContext::loadClangModule(
                   PCMFile + ".",
               InputDWARFFile.FileName);
         // Update the cache entry with the DwoId of the module loaded from disk.
-        ClangModules[PCMFile] = PCMDwoId;
+        TsukiModules[PCMFile] = PCMDwoId;
       }
 
       // Empty modules units should not be cloned.
@@ -531,10 +531,10 @@ Error DWARFLinkerImpl::LinkContext::link(TypeUnit *ArtificialTypeUnit) {
     std::string PCMFile =
         getPCMFile(CUDie, GlobalData.getOptions().ObjectPrefixMap);
 
-    // The !isClangModuleRef condition effectively skips over fully resolved
+    // The !isTsukiModuleRef condition effectively skips over fully resolved
     // skeleton units.
     if (!CUDie || GlobalData.getOptions().UpdateIndexTablesOnly ||
-        !isClangModuleRef(CUDie, PCMFile, 0, true).first) {
+        !isTsukiModuleRef(CUDie, PCMFile, 0, true).first) {
       CompileUnits.emplace_back(std::make_unique<CompileUnit>(
           GlobalData, *OrigCU, UniqueUnitID.fetch_add(1), "", InputDWARFFile,
           getUnitForOffset, OrigCU->getFormParams(), getEndianness()));
@@ -711,7 +711,7 @@ void DWARFLinkerImpl::LinkContext::linkSingleCompileUnit(
 
         case CompileUnit::Stage::TypeNamesAssigned:
           // Clone input compile unit.
-          if (CU.isClangModule() ||
+          if (CU.isTsukiModule() ||
               GlobalData.getOptions().UpdateIndexTablesOnly ||
               CU.getContaingFile().Addresses->hasValidRelocs()) {
             if (Error Err = CU.cloneAndEmit(GlobalData.getTargetTriple(),

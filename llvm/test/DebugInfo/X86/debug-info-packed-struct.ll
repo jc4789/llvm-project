@@ -1,5 +1,5 @@
-; Generated from tools/clang/test/CodeGen/debug-info-packed-struct.c
-; ModuleID = 'llvm/tools/clang/test/CodeGen/debug-info-packed-struct.c'
+; Generated from tools/tsuki/test/CodeGen/debug-info-packed-struct.c
+; ModuleID = 'llvm/tools/tsuki/test/CodeGen/debug-info-packed-struct.c'
 source_filename = "test/DebugInfo/X86/debug-info-packed-struct.ll"
 target datalayout = "e-m:o-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-apple-darwin"
@@ -144,13 +144,13 @@ target triple = "x86_64-apple-darwin"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "l0", scope: !2, file: !8, line: 88, type: !40, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 3.7.0 (trunk 240791) (llvm/trunk 240790)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !4, globals: !5, imports: !4)
-!3 = !DIFile(filename: "/llvm/tools/clang/test/CodeGen/<stdin>", directory: "/llvm/_build.ninja.release")
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 3.7.0 (trunk 240791) (llvm/trunk 240790)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !4, globals: !5, imports: !4)
+!3 = !DIFile(filename: "/llvm/tools/tsuki/test/CodeGen/<stdin>", directory: "/llvm/_build.ninja.release")
 !4 = !{}
 !5 = !{!0, !6, !17, !29}
 !6 = !DIGlobalVariableExpression(var: !7, expr: !DIExpression())
 !7 = !DIGlobalVariable(name: "l1", scope: !2, file: !8, line: 89, type: !9, isLocal: false, isDefinition: true)
-!8 = !DIFile(filename: "/llvm/tools/clang/test/CodeGen/debug-info-packed-struct.c", directory: "/llvm/_build.ninja.release")
+!8 = !DIFile(filename: "/llvm/tools/tsuki/test/CodeGen/debug-info-packed-struct.c", directory: "/llvm/_build.ninja.release")
 !9 = !DICompositeType(tag: DW_TAG_structure_type, name: "layout1", file: !8, line: 34, size: 96, elements: !10)
 !10 = !{!11, !13, !15}
 !11 = !DIDerivedType(tag: DW_TAG_member, name: "l1_ofs0", scope: !9, file: !8, line: 35, baseType: !12, size: 8)
@@ -193,5 +193,5 @@ target triple = "x86_64-apple-darwin"
 !48 = !DIDerivedType(tag: DW_TAG_member, name: "l0_ofs16", scope: !40, file: !8, line: 18, baseType: !16, size: 1, offset: 128, flags: DIFlagBitField)
 !49 = !{i32 2, !"Dwarf Version", i32 2}
 !50 = !{i32 2, !"Debug Info Version", i32 3}
-!51 = !{!"clang version 3.7.0 (trunk 240791) (llvm/trunk 240790)"}
+!51 = !{!"tsuki version 3.7.0 (trunk 240791) (llvm/trunk 240790)"}
 

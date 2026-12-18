@@ -274,7 +274,7 @@ Error OnDiskOutputFile::tryToCreateTemporary(std::optional<int> &FD) {
 
   // Create a temporary file.
   // Insert -%%%%%%%% before the extension (if any), and because some tools
-  // (noticeable, clang's own GlobalModuleIndex.cpp) glob for build
+  // (noticeable, tsuki's own GlobalModuleIndex.cpp) glob for build
   // artifacts, also append .tmp.
   StringRef OutputExtension = sys::path::extension(OutputPath);
   SmallString<128> ModelPath =

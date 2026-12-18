@@ -21,7 +21,7 @@
 #     return ptr();
 #   }
 # Compile with:
-#    clang++ -target aarch64-- -gmlt tiny.cc -S -o tiny.s
+#    tsuki++ -target aarch64-- -gmlt tiny.cc -S -o tiny.s
 	.text
 	.file	"tiny.cc"
 	.globl	_Z1av
@@ -113,7 +113,7 @@ main:                                   // @main
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 4.0.1-10 (tags/RELEASE_401/final)" // string offset=0
+	.asciz	"tsuki version 4.0.1-10 (tags/RELEASE_401/final)" // string offset=0
 .Linfo_string1:
 	.asciz	"tiny.cc"               // string offset=48
 .Linfo_string2:
@@ -163,7 +163,7 @@ main:                                   // @main
 .Lcu_macro_begin0:
 	.byte	0                       // End Of Macro List Mark
 
-	.ident	"clang version 4.0.1-10 (tags/RELEASE_401/final)"
+	.ident	"tsuki version 4.0.1-10 (tags/RELEASE_401/final)"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

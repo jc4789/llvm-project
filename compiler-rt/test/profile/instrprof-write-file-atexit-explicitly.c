@@ -1,8 +1,8 @@
 // RUN: rm -f %t.profraw
-// RUN: %clang_profgen -o %t -O3 %s
+// RUN: %tsuki_profgen -o %t -O3 %s
 // RUN: %run %t %t.profraw
 // RUN: llvm-profdata merge -o %t.profdata %t.profraw
-// RUN: %clang_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
+// RUN: %tsuki_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
 
 #include "profile_test.h"
 

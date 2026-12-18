@@ -26,7 +26,7 @@ namespace lldb_private {
 /// LLDB uses expressions for various purposes, notably to call functions
 /// and as a backend for the expr command.  UtilityFunction encapsulates a
 /// self-contained function meant to be used from other code.  Utility
-/// functions can perform error-checking for ClangUserExpressions,
+/// functions can perform error-checking for TsukiUserExpressions,
 class UtilityFunction : public Expression {
   // LLVM RTTI support
   static char ID;

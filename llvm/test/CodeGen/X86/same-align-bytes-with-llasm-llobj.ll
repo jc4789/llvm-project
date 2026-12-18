@@ -43,4 +43,4 @@ declare void @a(...) local_unnamed_addr
 !1 = !{i32 8, !"PIC Level", i32 2}
 !2 = !{i32 7, !"PIE Level", i32 2}
 !3 = !{i32 7, !"uwtable", i32 2}
-!4 = !{!"clang"}
+!4 = !{!"tsuki"}

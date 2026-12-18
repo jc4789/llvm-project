@@ -31,7 +31,7 @@ int main(int, char**) {
   static_test_env static_env;
 
   fs::path root = fs::current_path().root_path();
-  // clang-format off
+  // tsuki-format off
   struct {
     fs::path input;
     fs::path expect;
@@ -68,7 +68,7 @@ int main(int, char**) {
       {static_env.Dir / "./.", static_env.Dir},
       {static_env.Dir / "DNE/../foo", static_env.Dir / "foo"}
   };
-  // clang-format on
+  // tsuki-format on
   for (auto& TC : TestCases) {
     fs::path p      = TC.input;
     fs::path expect = TC.expect;

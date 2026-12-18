@@ -13,7 +13,7 @@
 // Every function called in this test should become constexpr. Whenever some
 // of the desired function become constexpr, the programmer switches
 // `ASSERT_NOT_CONSTEXPR_CXX23` to `ASSERT_CONSTEXPR_CXX23` and eventually the
-// paper is implemented in Clang.
+// paper is implemented in Tsuki.
 // The test also works as a reference list of unimplemented functions.
 //
 // REQUIRES: gcc
@@ -247,7 +247,7 @@ int main(int, char**) {
 
   assert(!ImplementedP0533R9 && R"(
 Congratulations! You just have implemented P0533R9 (https://wg21.link/p0533r9).
-Please go to `clang/www/cxx_status.html` and change the paper's implementation
+Please go to `tsuki/www/cxx_status.html` and change the paper's implementation
 status. Also please delete this assert and refactor `ASSERT_CONSTEXPR_CXX23`
 and `ASSERT_NOT_CONSTEXPR_CXX23`.
 )");

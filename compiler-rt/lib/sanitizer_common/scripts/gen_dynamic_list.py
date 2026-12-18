@@ -10,7 +10,7 @@
 # Generates the list of functions that should be exported from sanitizer
 # runtimes. The output format is recognized by --dynamic-list linker option.
 # Usage:
-#   gen_dynamic_list.py libclang_rt.*san*.a [ files ... ]
+#   gen_dynamic_list.py libtsuki_rt.*san*.a [ files ... ]
 #
 # ===------------------------------------------------------------------------===#
 from __future__ import print_function

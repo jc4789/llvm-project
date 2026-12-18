@@ -15,7 +15,7 @@
 #   return inc(&x);
 # }
 #
-# Build as : clang -g -O2 addr.c
+# Build as : tsuki -g -O2 addr.c
 
 RUN: llvm-symbolizer --print-address --obj=%p/Inputs/addr.exe < %p/Inputs/addr.inp | FileCheck %s
 RUN: llvm-symbolizer --addresses --obj=%p/Inputs/addr.exe < %p/Inputs/addr.inp | FileCheck %s

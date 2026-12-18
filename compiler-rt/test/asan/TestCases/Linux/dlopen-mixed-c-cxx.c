@@ -1,5 +1,5 @@
-// RUN: %clangxx_asan -xc++ -shared -fPIC -o %t.so - < %s
-// RUN: %clang_asan %s -o %t.out -ldl
+// RUN: %tsukixx_asan -xc++ -shared -fPIC -o %t.so - < %s
+// RUN: %tsuki_asan %s -o %t.out -ldl
 //
 // RUN: env ASAN_OPTIONS=verbosity=1 not %t.out %t.so 2>&1 | FileCheck %s
 //

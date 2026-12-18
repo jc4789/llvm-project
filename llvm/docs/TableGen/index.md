@@ -30,9 +30,9 @@ description of TableGen. See
 
 The current major users of TableGen are
 {doc}`The LLVM Target-Independent Code Generator <../CodeGenerator>` and the
-[Clang diagnostics and attributes][clang-diagnostics-and-attributes].
+[Tsuki diagnostics and attributes][tsuki-diagnostics-and-attributes].
 
-[clang-diagnostics-and-attributes]: https://clang.llvm.org/docs/UsersManual.html#controlling-errors-and-warnings
+[tsuki-diagnostics-and-attributes]: https://tsuki.llvm.org/docs/UsersManual.html#controlling-errors-and-warnings
 
 Note that if you work with TableGen frequently and use emacs or vim,
 you can find an emacs "TableGen mode" and a vim language file in the

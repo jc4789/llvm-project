@@ -10,12 +10,12 @@
 // RUN: cp $(which llvm-symbolizer) %t.bin
 // RUN: rm -rf %t.dir
 // RUN: mkdir %t.dir
-// RUN: %clangxx -O0 %s -o %t && cd %t.dir
+// RUN: %tsukixx -O0 %s -o %t && cd %t.dir
 // RUN: %env_tool_opts=external_symbolizer_path=%d/external_symbolizer_path.cpp.tmp.bin/llvm-symbolizer \
 // RUN:   %run %t 2>&1 | FileCheck %s --check-prefix=FOUND
 // RUN: rm -rf %t.bin/llvm-symbolizer
 // RUN: cd ..
-// RUN: %clangxx -O0 %s -o %t && cd %t.dir
+// RUN: %tsukixx -O0 %s -o %t && cd %t.dir
 // RUN: %env_tool_opts=external_symbolizer_path=%d/external_symbolizer_path.cpp.tmp.bin/llvm-symbolizer \
 // RUN:   %run %t 2>&1 | FileCheck %s --check-prefix=NOT-FOUND
 

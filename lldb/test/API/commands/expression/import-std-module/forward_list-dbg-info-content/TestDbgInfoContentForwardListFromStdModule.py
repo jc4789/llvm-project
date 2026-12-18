@@ -9,7 +9,7 @@ from lldbsuite.test import lldbutil
 
 class TestDbgInfoContentForwardList(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(macos_version=["<", "15.0"])
     @skipIf(macos_sdk_version=["<", "16.0"])
     def test(self):
@@ -21,7 +21,7 @@ class TestDbgInfoContentForwardList(TestBase):
 
         self.runCmd("settings set target.import-std-module true")
 
-        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             list_type = "std::forward_list<Foo>"

@@ -17,8 +17,8 @@ int main()
   return 1;
 }
 
-$ clang++ -O2 -g main.cpp -c -o main.o
-$ clang++ main.o -o main.out
+$ tsuki++ -O2 -g main.cpp -c -o main.o
+$ tsuki++ main.o -o main.out
 
 RUN: dsymutil --linker parallel -oso-prepend-path %p/../../Inputs %p/../../Inputs/private/tmp/keep_func/main.out -o %t.omit.dSYM
 RUN: dsymutil --linker parallel -oso-prepend-path %p/../../Inputs %p/../../Inputs/private/tmp/keep_func/main.out -o %t.keep.dSYM -keep-function-for-static

@@ -28,7 +28,7 @@
 
 ; The object file is generated using the following commands:
 ;
-; clang++ -Xclang -disable-O0-optnone -Xclang -disable-llvm-passes
+; tsuki++ -Xtsuki -disable-O0-optnone -Xtsuki -disable-llvm-passes
 ;         -fno-discard-value-names -emit-llvm -S -g -O0
 ;         DW_AT_GNU_template_name.cpp -o DW_AT_GNU_template_name.ll
 ; llc --filetype=obj DW_AT_GNU_template_name.ll -o DW_AT_GNU_template_name.o

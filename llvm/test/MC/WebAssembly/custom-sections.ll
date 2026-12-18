@@ -9,7 +9,7 @@ target triple = "wasm32-unknown-unknown"
 !2 = !{ !"green", !"qux" }
 !wasm.custom_sections = !{ !0, !1, !2 }
 
-!3 = !{ !"clang version 123"}
+!3 = !{ !"tsuki version 123"}
 !llvm.ident = !{!3}
 
 ; CHECK:  Section {

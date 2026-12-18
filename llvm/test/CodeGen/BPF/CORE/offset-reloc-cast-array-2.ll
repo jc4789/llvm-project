@@ -13,7 +13,7 @@
 ;     return get_value(_(&cast_to_arr(&arg->d[0])[0][2][3].b));
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -g -S -emit-llvm -Xclang -disable-llvm-passes test.c
+;   tsuki -target bpf -O2 -g -S -emit-llvm -Xtsuki -disable-llvm-passes test.c
 
 target triple = "bpf"
 
@@ -85,7 +85,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !llvm.module.flags = !{!20, !21, !22}
 !llvm.ident = !{!23}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 10.0.0 (trunk 367256) (llvm/trunk 367266)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 10.0.0 (trunk 367256) (llvm/trunk 367266)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "/tmp/home/yhs/work/tests/llvm/cast")
 !2 = !{}
 !3 = !{!4, !15, !5, !18}
@@ -108,7 +108,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !20 = !{i32 2, !"Dwarf Version", i32 4}
 !21 = !{i32 2, !"Debug Info Version", i32 3}
 !22 = !{i32 1, !"wchar_size", i32 4}
-!23 = !{!"clang version 10.0.0 (trunk 367256) (llvm/trunk 367266)"}
+!23 = !{!"tsuki version 10.0.0 (trunk 367256) (llvm/trunk 367266)"}
 !24 = distinct !DISubprogram(name: "test", scope: !1, file: !1, line: 8, type: !25, scopeLine: 8, flags: DIFlagPrototyped, isDefinition: true, isOptimized: true, unit: !0, retainedNodes: !33)
 !25 = !DISubroutineType(types: !26)
 !26 = !{!11, !27}

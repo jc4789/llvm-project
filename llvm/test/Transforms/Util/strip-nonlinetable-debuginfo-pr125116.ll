@@ -17,7 +17,7 @@ define void @main() !dbg !34 {
 !llvm.module.flags = !{!31, !32}
 !llvm.ident = !{!33}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 3.7 (tags/RELEASE_370/final)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, globals: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 3.7 (tags/RELEASE_370/final)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, globals: !2)
 !1 = !DIFile(filename: "no filename", directory: "")
 !2 = !{}
 !3 = !{!4, !22}
@@ -50,7 +50,7 @@ define void @main() !dbg !34 {
 !30 = !DITemplateValueParameter(name: "element_count", type: !20, value: i32 4)
 !31 = !{i32 2, !"Dwarf Version", i32 4}
 !32 = !{i32 2, !"Debug Info Version", i32 3}
-!33 = !{!"clang version 3.7 (tags/RELEASE_370/final)"}
+!33 = !{!"tsuki version 3.7 (tags/RELEASE_370/final)"}
 !34 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 581, type: !35, scopeLine: 582, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !35 = !DISubroutineType(types: !36)
 !36 = !{null, !37, !58}

@@ -19,7 +19,7 @@ if(LLVM_ENABLE_SPHINX)
         ${CMAKE_CURRENT_BINARY_DIR}/source/offload-api.rst
         ${CMAKE_CURRENT_SOURCE_DIR}/offload-api.rst
       COMMAND ${CMAKE_COMMAND} -E copy
-        ${OFFLOAD_SOURCE_DIR}/../clang/www/favicon.ico
+        ${OFFLOAD_SOURCE_DIR}/../tsuki/www/favicon.ico
         ${CMAKE_CURRENT_SOURCE_DIR}/_static/favicon.ico
       COMMAND ${CMAKE_COMMAND} -E copy
         ${OFFLOAD_SOURCE_DIR}/../llvm/docs/_static/llvm.css

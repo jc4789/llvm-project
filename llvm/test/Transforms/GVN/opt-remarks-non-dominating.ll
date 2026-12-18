@@ -184,9 +184,9 @@ attributes #1 = { nounwind }
 !llvm.dbg.cu = !{!1}
 !llvm.module.flags = !{!4, !5, !6}
 
-!0 = !{!"clang version 10.0.0 (git@github.com:llvm/llvm-project.git a2f6ae9abffcba260c22bb235879f0576bf3b783)"}
+!0 = !{!"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git a2f6ae9abffcba260c22bb235879f0576bf3b783)"}
 
-!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang version 4.0.0 (trunk 282540) (llvm/trunk 282542)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, enums: !3)
+!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki version 4.0.0 (trunk 282540) (llvm/trunk 282542)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, enums: !3)
 !2 = !DIFile(filename: "/tmp/s.c", directory: "/tmp")
 !3 = !{}
 !4 = !{i32 2, !"Dwarf Version", i32 4}

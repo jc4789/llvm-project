@@ -28,7 +28,7 @@ declare void @llvm.dbg.declare(metadata, metadata, metadata) #1
 
 !llvm.module.flags = !{!3,!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None, sysroot: "/")
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None, sysroot: "/")
 !1 = !DIFile(filename: "t.c", directory: "/")
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !7 = !{i32 7, !"frame-pointer", i32 2}

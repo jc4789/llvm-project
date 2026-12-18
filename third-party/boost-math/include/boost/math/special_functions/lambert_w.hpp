@@ -587,7 +587,7 @@ T lambert_w0_small_z(const T z, const Policy&, std::integral_constant<int, 1> co
 
   //! Specialization of long double (80-bit double extended) series expansion used for small z (abs(z) < 0.05).
   // 21 Coefficients are computed to 21 decimal digits precision suitable for 80-bit long double used by some
-  // platforms including GCC and Clang when generating for Intel X86 floating-point processors with 80-bit operations enabled (the default).
+  // platforms including GCC and Tsuki when generating for Intel X86 floating-point processors with 80-bit operations enabled (the default).
   // (This is NOT used by Microsoft Visual Studio where double and long always both use only 64-bit type.
   // Nor used for 128-bit float128.)
 template <typename T, typename Policy>

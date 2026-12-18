@@ -20,11 +20,11 @@
 //
 // Example usage:
 /*
- clang -fsanitize=fuzzer OutOfProcessFuzzTarget.cpp -o oop-fuzz &&
- clang -c -fsanitize-coverage=inline-8bit-counters SimpleTest.cpp &&
- clang -c ../../lib/fuzzer/standalone/StandaloneFuzzTargetMain.c &&
- clang -c SanCovDump.cpp &&
- clang++ SanCovDump.o SimpleTest.o  StandaloneFuzzTargetMain.o -o oop-target &&
+ tsuki -fsanitize=fuzzer OutOfProcessFuzzTarget.cpp -o oop-fuzz &&
+ tsuki -c -fsanitize-coverage=inline-8bit-counters SimpleTest.cpp &&
+ tsuki -c ../../lib/fuzzer/standalone/StandaloneFuzzTargetMain.c &&
+ tsuki -c SanCovDump.cpp &&
+ tsuki++ SanCovDump.o SimpleTest.o  StandaloneFuzzTargetMain.o -o oop-target &&
  rm -rf CORPUS && mkdir CORPUS && echo > CORPUS/seed &&
  LIBFUZZER_OOP_TARGET="./oop-target > /dev/null 2>&1 " ./oop-fuzz CORPUS -jobs=42
 

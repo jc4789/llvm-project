@@ -11,7 +11,7 @@
 ;   static void h(int x, int y);
 ; };
 ; A *p = new A;
-; $ clang t.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ tsuki t.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK:       MemberFunction ([[STATIC_VOID:0x.*]]) {
 ; CHECK-NEXT:    TypeLeafKind: LF_MFUNCTION (0x1009)
@@ -108,7 +108,7 @@ attributes #2 = { builtin }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "p", linkageName: "\01?p@@3PAUA@@A", scope: !2, file: !3, line: 7, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 6.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 6.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "t.cpp", directory: "D:\5Csrc\5Ct", checksumkind: CSK_MD5, checksum: "168f4e5caded7d526f64a37783785c64")
 !4 = !{}
 !5 = !{!0}
@@ -130,7 +130,7 @@ attributes #2 = { builtin }
 !21 = !{i32 2, !"CodeView", i32 1}
 !22 = !{i32 2, !"Debug Info Version", i32 3}
 !23 = !{i32 1, !"wchar_size", i32 2}
-!24 = !{!"clang version 6.0.0 "}
+!24 = !{!"tsuki version 6.0.0 "}
 !25 = distinct !DISubprogram(name: "??__Ep@@YAXXZ", scope: !3, file: !3, line: 7, type: !10, isLocal: true, isDefinition: true, scopeLine: 7, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !26 = !DILocation(line: 7, column: 8, scope: !25)
 !27 = !DILocation(line: 7, column: 12, scope: !25)

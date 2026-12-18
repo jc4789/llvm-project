@@ -1,7 +1,7 @@
-// RUN: %clang++ -std=gnu++11 -O2 -ffast-math -g %s -o %t
+// RUN: %tsuki++ -std=gnu++11 -O2 -ffast-math -g %s -o %t
 // RUN: %dexter -w \
 // RUN:     --binary %t %dexter_lldb_args -- %s | FileCheck %s
-// RUN: %clang++ -std=gnu++11 -O0 -ffast-math -g %s -o %t
+// RUN: %tsuki++ -std=gnu++11 -O0 -ffast-math -g %s -o %t
 // RUN: %dexter -w \
 // RUN:     --binary %t %dexter_lldb_args -- %s | FileCheck %s
 
@@ -39,7 +39,7 @@ float test_distributivity(float A, float B, float C) {
 //// therefore, ((A + B) + C) + (A + (B + C)))
 //// can be rewritten as
 //// 2.0f * ((A + B) + C)
-//// Clang is currently unable to spot this optimization
+//// Tsuki is currently unable to spot this optimization
 //// opportunity with fastmath.
 __attribute__((optnone))
 float test_associativity(float A, float B, float C) {
@@ -71,7 +71,7 @@ float test_simplify_fp_operations(float A, float B) {
 }
 
 //// Again, this is a simple return A + B.
-//// Clang is unable to spot the opportunity to fold the code sequence.
+//// Tsuki is unable to spot the opportunity to fold the code sequence.
 __attribute__((optnone))
 float test_simplify_fp_operations_2(float A, float B, float C) {
   float result = A + C; // !dex_label fp_operations_2_result

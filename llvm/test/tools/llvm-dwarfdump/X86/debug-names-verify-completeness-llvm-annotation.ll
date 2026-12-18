@@ -27,7 +27,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "g1", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true, annotations: !7)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !5)
 !3 = !DIFile(filename: "t.c", directory: "/tmp")
 !5 = !{!0}
 !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)

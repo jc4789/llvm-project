@@ -17,7 +17,7 @@ Input object file reconstruction:
 ;   return D.V2();
 ; }
 
-clang-cl /Z7 /GS- /GR- /c main.cpp /Foglobals-dia-vfunc-simple.obj
+tsuki-cl /Z7 /GS- /GR- /c main.cpp /Foglobals-dia-vfunc-simple.obj
 
 RUN: lld-link /debug /nodefaultlib /entry:main /out:%t.exe %S/Inputs/globals-dia-vfunc-simple.obj
 RUN: llvm-pdbutil pretty -classes %t.pdb | FileCheck %s

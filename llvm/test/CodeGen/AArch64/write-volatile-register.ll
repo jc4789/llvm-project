@@ -10,7 +10,7 @@
 ; register live via READ_REGISTER + CopyFromReg instead.
 ;
 ; For Windows-specific tests with reserved GP register x18 see
-; clang/test/CodeGen/arm64-microsoft-intrinsics.c.
+; tsuki/test/CodeGen/arm64-microsoft-intrinsics.c.
 
 ; -- Stack pointer -----------------------------------------------------------
 ; sp is the canonical GP test: it is always accessible regardless of ABI.

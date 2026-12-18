@@ -1,21 +1,21 @@
 # Two-stage build of Flang with the 2nd stage optimized using BOLT and PGO
 
 set(BOLT_PGO_CMAKE_CACHE "PGO" CACHE STRING "")
-set(LLVM_ENABLE_PROJECTS "bolt;clang;flang;lld" CACHE STRING "")
+set(LLVM_ENABLE_PROJECTS "bolt;tsuki;flang;lld" CACHE STRING "")
 set(LLVM_ENABLE_RUNTIMES "compiler-rt;flang-rt;libunwind;openmp" CACHE STRING "")
 
-set(CLANG_BOOTSTRAP_TARGETS
-  stage2-clang-bolt
+set(TSUKI_BOOTSTRAP_TARGETS
+  stage2-tsuki-bolt
   stage2-flang-bolt
-  stage2-check-clang
+  stage2-check-tsuki
   stage2-check-flang
   stage2-distribution
   stage2-install-distribution
   CACHE STRING "")
-set(BOOTSTRAP_CLANG_BOOTSTRAP_TARGETS
-  clang-bolt
+set(BOOTSTRAP_TSUKI_BOOTSTRAP_TARGETS
+  tsuki-bolt
   flang-bolt
-  check-clang
+  check-tsuki
   check-flang
   distribution
   install-distribution

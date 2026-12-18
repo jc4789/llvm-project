@@ -43,4 +43,4 @@ attributes #2 = { nounwind willreturn }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 12.0.0"}
+!0 = !{!"tsuki version 12.0.0"}

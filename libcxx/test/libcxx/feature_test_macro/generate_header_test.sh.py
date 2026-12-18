@@ -45,7 +45,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <algorithm>
 
-// clang-format off
+// tsuki-format off
 
 #include <algorithm>
 #include "test_macros.h"
@@ -126,7 +126,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
                 "any": """\
@@ -145,7 +145,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <any>
 
-// clang-format off
+// tsuki-format off
 
 #include <any>
 #include "test_macros.h"
@@ -194,7 +194,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
                 "barrier": """\
@@ -215,7 +215,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <barrier>
 
-// clang-format off
+// tsuki-format off
 
 #include <barrier>
 #include "test_macros.h"
@@ -279,7 +279,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
                 "charconv": """\
@@ -298,7 +298,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <charconv>
 
-// clang-format off
+// tsuki-format off
 
 #if !defined(_WIN32) && __has_include(<charconv>)
 #  include <charconv>
@@ -373,7 +373,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
                 "format": """\
@@ -392,7 +392,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <format>
 
-// clang-format off
+// tsuki-format off
 
 #include <format>
 #include "test_macros.h"
@@ -456,7 +456,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
                 "numeric": """\
@@ -475,7 +475,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <numeric>
 
-// clang-format off
+// tsuki-format off
 
 #include <numeric>
 #include "test_macros.h"
@@ -524,7 +524,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
                 "variant": """\
@@ -543,7 +543,7 @@ class Test(unittest.TestCase):
 
 // Test the feature test macros defined by <variant>
 
-// clang-format off
+// tsuki-format off
 
 #include <variant>
 #include "test_macros.h"
@@ -610,7 +610,7 @@ class Test(unittest.TestCase):
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on
 
 """,
             }

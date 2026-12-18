@@ -1,6 +1,6 @@
 // Tests dfsan_flush().
-// RUN: %clang_dfsan %s -o %t && %run %t
-// RUN: %clang_dfsan -DORIGIN_TRACKING -mllvm -dfsan-track-origins=1 %s -o %t && %run %t
+// RUN: %tsuki_dfsan %s -o %t && %run %t
+// RUN: %tsuki_dfsan -DORIGIN_TRACKING -mllvm -dfsan-track-origins=1 %s -o %t && %run %t
 
 #include <sanitizer/dfsan_interface.h>
 #include <assert.h>

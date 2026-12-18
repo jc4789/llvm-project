@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=3 -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %clang %cflags -dwarf-3 %t1.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -dwarf-3 %t1.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.exe | FileCheck --check-prefix=PRECHECK %s
 # RUN: llvm-dwarfdump --show-form --verbose --debug-ranges %t.bolt > %t.txt
@@ -34,7 +34,7 @@
 # POSTCHECK-SAME: 0x[[#ADDR_2_END]]
 
 
-# clang++ -g -gdwarf-3 -emit-llvm -S -O2 main.cpp
+# tsuki++ -g -gdwarf-3 -emit-llvm -S -O2 main.cpp
 #
 # void use(int * x, int * y) {
 # *x += 4;
@@ -398,7 +398,7 @@ y:
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 14.0.0" # string offset=0
+	.asciz	"tsuki version 14.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=134
 .Linfo_string2:
@@ -421,7 +421,7 @@ y:
 	.asciz	"argv"                          # string offset=192
 .Linfo_string11:
 	.asciz	"char"                          # string offset=197
-	.ident	"clang version 14.0.0"
+	.ident	"tsuki version 14.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

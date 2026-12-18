@@ -61,7 +61,7 @@ declare !callback !6 void @__kmpc_fork_call(ptr, i32, ptr, ...)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"Debian clang version 11.0.0-++20200709100646+c92a8c0a0f6-1~exp1~20200709201313.3348"}
+!1 = !{!"Debian tsuki version 11.0.0-++20200709100646+c92a8c0a0f6-1~exp1~20200709201313.3348"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"any pointer", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

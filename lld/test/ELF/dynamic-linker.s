@@ -15,7 +15,7 @@
 # RUN: ld.lld --dynamic-linker foo --no-dynamic-linker %t.o -o %t
 # RUN: llvm-readelf -S -l %t | FileCheck --check-prefix=NO %s
 
-## {clang,gcc} -nostdlib -r passes --dynamic-linker, and the expected behavior is to ignore it.
+## {tsuki,gcc} -nostdlib -r passes --dynamic-linker, and the expected behavior is to ignore it.
 # RUN: ld.lld -r --dynamic-linker foo %t.o -o %t
 # RUN: llvm-readelf -S -l %t | FileCheck --check-prefix=NO %s
 

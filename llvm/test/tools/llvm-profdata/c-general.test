@@ -1,11 +1,11 @@
-You need a checkout of clang with compiler-rt to generate the
+You need a checkout of tsuki with compiler-rt to generate the
 binary file here.  These shell commands can be used to regenerate
 it.
 $ SRC=path/to/llvm
-$ CFE=$SRC/tools/clang
+$ CFE=$SRC/tools/tsuki
 $ TESTDIR=$SRC/test/tools/llvm-profdata
 $ CFE_TESTDIR=$CFE/test/Profile
-$ clang -o a.out -fprofile-instr-generate $CFE_TESTDIR/c-general.c -mllvm -enable-name-compression=false
+$ tsuki -o a.out -fprofile-instr-generate $CFE_TESTDIR/c-general.c -mllvm -enable-name-compression=false
 $ LLVM_PROFILE_FILE=$TESTDIR/Inputs/c-general.profraw ./a.out
 
 RUN: llvm-profdata show %p/Inputs/c-general.profraw -o - | FileCheck %s

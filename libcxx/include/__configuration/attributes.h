@@ -278,8 +278,8 @@
 #  define _LIBCPP_USING_IF_EXISTS
 #endif
 
-#if __has_cpp_attribute(_Clang::__no_destroy__)
-#  define _LIBCPP_NO_DESTROY [[_Clang::__no_destroy__]]
+#if __has_cpp_attribute(_Tsuki::__no_destroy__)
+#  define _LIBCPP_NO_DESTROY [[_Tsuki::__no_destroy__]]
 #else
 #  define _LIBCPP_NO_DESTROY
 #endif
@@ -290,8 +290,8 @@
 #  define _LIBCPP_DIAGNOSE_WARNING(...)
 #endif
 
-#if __has_attribute(__diagnose_if__) && !defined(_LIBCPP_APPLE_CLANG_VER) &&                                           \
-    (!defined(_LIBCPP_CLANG_VER) || _LIBCPP_CLANG_VER >= 2001)
+#if __has_attribute(__diagnose_if__) && !defined(_LIBCPP_APPLE_TSUKI_VER) &&                                           \
+    (!defined(_LIBCPP_TSUKI_VER) || _LIBCPP_TSUKI_VER >= 2001)
 #  define _LIBCPP_DIAGNOSE_IF(...) __attribute__((__diagnose_if__(__VA_ARGS__)))
 #else
 #  define _LIBCPP_DIAGNOSE_IF(...)
@@ -304,8 +304,8 @@
       "warning",                                                                                                       \
       "nonnull")
 
-#if __has_cpp_attribute(_Clang::__lifetimebound__)
-#  define _LIBCPP_LIFETIMEBOUND [[_Clang::__lifetimebound__]]
+#if __has_cpp_attribute(_Tsuki::__lifetimebound__)
+#  define _LIBCPP_LIFETIMEBOUND [[_Tsuki::__lifetimebound__]]
 #else
 #  define _LIBCPP_LIFETIMEBOUND
 #endif
@@ -317,33 +317,33 @@
 #  define _LIBCPP_CTOR_LIFETIMEBOUND
 #endif
 
-#if __has_cpp_attribute(_Clang::__noescape__)
-#  define _LIBCPP_NOESCAPE [[_Clang::__noescape__]]
+#if __has_cpp_attribute(_Tsuki::__noescape__)
+#  define _LIBCPP_NOESCAPE [[_Tsuki::__noescape__]]
 #else
 #  define _LIBCPP_NOESCAPE
 #endif
 
-#if __has_cpp_attribute(_Clang::__no_specializations__)
+#if __has_cpp_attribute(_Tsuki::__no_specializations__)
 #  define _LIBCPP_NO_SPECIALIZATIONS                                                                                   \
-    [[_Clang::__no_specializations__("Users are not allowed to specialize this standard library entity")]]
+    [[_Tsuki::__no_specializations__("Users are not allowed to specialize this standard library entity")]]
 #else
 #  define _LIBCPP_NO_SPECIALIZATIONS
 #endif
 
-#if __has_cpp_attribute(_Clang::__preferred_name__)
-#  define _LIBCPP_PREFERRED_NAME(x) [[_Clang::__preferred_name__(x)]]
+#if __has_cpp_attribute(_Tsuki::__preferred_name__)
+#  define _LIBCPP_PREFERRED_NAME(x) [[_Tsuki::__preferred_name__(x)]]
 #else
 #  define _LIBCPP_PREFERRED_NAME(x)
 #endif
 
-#if __has_cpp_attribute(_Clang::__scoped_lockable__)
-#  define _LIBCPP_SCOPED_LOCKABLE [[_Clang::__scoped_lockable__]]
+#if __has_cpp_attribute(_Tsuki::__scoped_lockable__)
+#  define _LIBCPP_SCOPED_LOCKABLE [[_Tsuki::__scoped_lockable__]]
 #else
 #  define _LIBCPP_SCOPED_LOCKABLE
 #endif
 
-#if __has_cpp_attribute(_Clang::__capability__)
-#  define _LIBCPP_CAPABILITY(...) [[_Clang::__capability__(__VA_ARGS__)]]
+#if __has_cpp_attribute(_Tsuki::__capability__)
+#  define _LIBCPP_CAPABILITY(...) [[_Tsuki::__capability__(__VA_ARGS__)]]
 #else
 #  define _LIBCPP_CAPABILITY(...)
 #endif
@@ -354,20 +354,20 @@
 #  define _LIBCPP_ACQUIRE_CAPABILITY(...)
 #endif
 
-#if __has_cpp_attribute(_Clang::__try_acquire_capability__)
-#  define _LIBCPP_TRY_ACQUIRE_CAPABILITY(...) [[_Clang::__try_acquire_capability__(__VA_ARGS__)]]
+#if __has_cpp_attribute(_Tsuki::__try_acquire_capability__)
+#  define _LIBCPP_TRY_ACQUIRE_CAPABILITY(...) [[_Tsuki::__try_acquire_capability__(__VA_ARGS__)]]
 #else
 #  define _LIBCPP_TRY_ACQUIRE_CAPABILITY(...)
 #endif
 
-#if __has_cpp_attribute(_Clang::__acquire_shared_capability__)
-#  define _LIBCPP_ACQUIRE_SHARED_CAPABILITY [[_Clang::__acquire_shared_capability__]]
+#if __has_cpp_attribute(_Tsuki::__acquire_shared_capability__)
+#  define _LIBCPP_ACQUIRE_SHARED_CAPABILITY [[_Tsuki::__acquire_shared_capability__]]
 #else
 #  define _LIBCPP_ACQUIRE_SHARED_CAPABILITY
 #endif
 
-#if __has_cpp_attribute(_Clang::__try_acquire_shared_capability__)
-#  define _LIBCPP_TRY_ACQUIRE_SHARED_CAPABILITY(...) [[_Clang::__try_acquire_shared_capability__(__VA_ARGS__)]]
+#if __has_cpp_attribute(_Tsuki::__try_acquire_shared_capability__)
+#  define _LIBCPP_TRY_ACQUIRE_SHARED_CAPABILITY(...) [[_Tsuki::__try_acquire_shared_capability__(__VA_ARGS__)]]
 #else
 #  define _LIBCPP_TRY_ACQUIRE_SHARED_CAPABILITY(...)
 #endif
@@ -378,8 +378,8 @@
 #  define _LIBCPP_RELEASE_CAPABILITY(...)
 #endif
 
-#if __has_cpp_attribute(_Clang::__release_shared_capability__)
-#  define _LIBCPP_RELEASE_SHARED_CAPABILITY [[_Clang::__release_shared_capability__]]
+#if __has_cpp_attribute(_Tsuki::__release_shared_capability__)
+#  define _LIBCPP_RELEASE_SHARED_CAPABILITY [[_Tsuki::__release_shared_capability__]]
 #else
 #  define _LIBCPP_RELEASE_SHARED_CAPABILITY
 #endif
@@ -390,8 +390,8 @@
 #  define _LIBCPP_REQUIRES_CAPABILITY(...)
 #endif
 
-#if __has_cpp_attribute(_Clang::__no_thread_safety_analysis__)
-#  define _LIBCPP_NO_THREAD_SAFETY_ANALYSIS [[_Clang::__no_thread_safety_analysis__]]
+#if __has_cpp_attribute(_Tsuki::__no_thread_safety_analysis__)
+#  define _LIBCPP_NO_THREAD_SAFETY_ANALYSIS [[_Tsuki::__no_thread_safety_analysis__]]
 #else
 #  define _LIBCPP_NO_THREAD_SAFETY_ANALYSIS
 #endif
@@ -497,8 +497,8 @@
 #  define _LIBCPP_DEPRECATED_WITH_CHAR8_T
 #endif
 
-#if __has_cpp_attribute(_Clang::__no_field_protection__)
-#  define _LIBCPP_DISABLE_POINTER_FIELD_PROTECTION [[_Clang::__no_field_protection__]]
+#if __has_cpp_attribute(_Tsuki::__no_field_protection__)
+#  define _LIBCPP_DISABLE_POINTER_FIELD_PROTECTION [[_Tsuki::__no_field_protection__]]
 #else
 #  define _LIBCPP_DISABLE_POINTER_FIELD_PROTECTION
 #endif

@@ -1,12 +1,12 @@
 # Link a shared library with COMPILER_RT_TEST_COMPILER.
-# clang_link_shared(<output.so>
+# tsuki_link_shared(<output.so>
 #                   OBJECTS <list of input objects>
 #                   LINK_FLAGS <list of link flags>
 #                   DEPS <list of dependencies>)
-macro(clang_link_shared so_file)
+macro(tsuki_link_shared so_file)
   cmake_parse_arguments(SOURCE "" "" "OBJECTS;LINK_FLAGS;DEPS" ${ARGN})
   if(NOT COMPILER_RT_STANDALONE_BUILD)
-    list(APPEND SOURCE_DEPS clang)
+    list(APPEND SOURCE_DEPS tsuki)
   endif()
   add_custom_command(
     OUTPUT ${so_file}

@@ -56,4 +56,4 @@ attributes #1 = { nounwind readnone }
 attributes #2 = { nounwind }
 
 !llvm.ident = !{!1}
-!1 = !{!"clang version 3.5.1 (tags/RELEASE_351/final)"}
+!1 = !{!"tsuki version 3.5.1 (tags/RELEASE_351/final)"}

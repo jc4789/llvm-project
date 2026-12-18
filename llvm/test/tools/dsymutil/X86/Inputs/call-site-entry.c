@@ -11,8 +11,8 @@
  *
  * 2. Compile with call site info enabled.
  *
- *    clang -g -O1 -Xclang -disable-llvm-passes call-site-entry.c -c -o call-site-entry.macho.x86_64.o
- *    clang call-site-entry.macho.x86_64.o -o call-site-entry.macho.x86_64
+ *    tsuki -g -O1 -Xtsuki -disable-llvm-passes call-site-entry.c -c -o call-site-entry.macho.x86_64.o
+ *    tsuki call-site-entry.macho.x86_64.o -o call-site-entry.macho.x86_64
  *
  * 3. Copy the binaries back into the repo's Inputs directory. You'll need
  *    -oso-prepend-path=%p to link.

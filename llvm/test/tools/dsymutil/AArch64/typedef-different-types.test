@@ -70,9 +70,9 @@ struct FooC { char z; };
 MyType globalDeep = nullptr;
 
 #--- gen
-clang++ --target=arm64-apple-darwin -g -O0 -c a.cpp -o a.o && obj2yaml a.o
-clang++ --target=arm64-apple-darwin -g -O0 -c ptr_b.cpp -o ptr_b.o && obj2yaml ptr_b.o
-clang++ --target=arm64-apple-darwin -g -O0 -c deep.cpp -o deep.o && obj2yaml deep.o
+tsuki++ --target=arm64-apple-darwin -g -O0 -c a.cpp -o a.o && obj2yaml a.o
+tsuki++ --target=arm64-apple-darwin -g -O0 -c ptr_b.cpp -o ptr_b.o && obj2yaml ptr_b.o
+tsuki++ --target=arm64-apple-darwin -g -O0 -c deep.cpp -o deep.o && obj2yaml deep.o
 
 #--- a.yaml
 --- !mach-o
@@ -290,7 +290,7 @@ LinkEditData:
     - ''
 DWARF:
   debug_str:
-    - 'clang version 23.0.0git (/home/peterrong/llvm-project/clang 07707707f21a5b65f6b0ddf08c9df1f22f4fe006)'
+    - 'tsuki version 23.0.0git (/home/peterrong/llvm-project/tsuki 07707707f21a5b65f6b0ddf08c9df1f22f4fe006)'
     - g.cpp
     - '/'
     - '/tmp/typedef-test'
@@ -675,7 +675,7 @@ LinkEditData:
     - ''
 DWARF:
   debug_str:
-    - 'clang version 23.0.0git (/home/peterrong/llvm-project/clang 07707707f21a5b65f6b0ddf08c9df1f22f4fe006)'
+    - 'tsuki version 23.0.0git (/home/peterrong/llvm-project/tsuki 07707707f21a5b65f6b0ddf08c9df1f22f4fe006)'
     - ptr_b.cpp
     - '/'
     - '/tmp/typedef-test'
@@ -1076,7 +1076,7 @@ LinkEditData:
     - ''
 DWARF:
   debug_str:
-    - 'clang version 23.0.0git (/home/peterrong/llvm-project/clang 07707707f21a5b65f6b0ddf08c9df1f22f4fe006)'
+    - 'tsuki version 23.0.0git (/home/peterrong/llvm-project/tsuki 07707707f21a5b65f6b0ddf08c9df1f22f4fe006)'
     - deep.cpp
     - '/'
     - '/tmp/typedef-test'

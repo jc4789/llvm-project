@@ -80,7 +80,7 @@
   Caveats
  ---------------------------------
 
- Version checking only works on clang on OSX - you will get an error if you try
+ Version checking only works on tsuki on OSX - you will get an error if you try
  to enable it on any other OS/compiler
  If you want to enable version checking on other platforms, you will need to
  define appropriate implementations for
@@ -99,7 +99,7 @@
 // if you want the version checking to work on other OS/compiler, define
 // appropriate IMPL_DEPRECATED/IMPL_TOONEW and define
 // LLDB_API_CHECK_VERSIONING_WORKS when you are ready to go live
-#if defined(__APPLE__) && defined(__clang__)
+#if defined(__APPLE__) && defined(__tsuki__)
 #define LLDB_API_IMPL_DEPRECATED __attribute__((deprecated))
 #define LLDB_API_IMPL_TOONEW __attribute__((unavailable))
 #define LLDB_API_CHECK_VERSIONING_WORKS

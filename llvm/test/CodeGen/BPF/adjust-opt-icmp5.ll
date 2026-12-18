@@ -11,7 +11,7 @@
 ;     return bar(*p);
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm -Xclang -disable-llvm-passes test.c
+;   tsuki -target bpf -O2 -S -emit-llvm -Xtsuki -disable-llvm-passes test.c
 
 ; Function Attrs: nounwind
 define dso_local i32 @test(ptr noundef %p) #0 {
@@ -62,7 +62,7 @@ attributes #1 = { "frame-pointer"="all" "no-trapping-math"="true" "stack-protect
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"clang version 15.0.0 (https://github.com/llvm/llvm-project.git 0d37a76d31c05372908908ff2f01fc58bbf575e8)"}
+!2 = !{!"tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 0d37a76d31c05372908908ff2f01fc58bbf575e8)"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"any pointer", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

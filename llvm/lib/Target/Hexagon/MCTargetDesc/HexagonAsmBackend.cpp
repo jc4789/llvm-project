@@ -98,7 +98,7 @@ public:
   }
 
   MCFixupKindInfo getFixupKindInfo(MCFixupKind Kind) const override {
-    // clang-format off
+    // tsuki-format off
     const static MCFixupKindInfo Infos[Hexagon::NumTargetFixupKinds] = {
       // This table *must* be in same the order of fixup_* kinds in
       // HexagonFixupKinds.h.
@@ -203,7 +203,7 @@ public:
       { "fixup_Hexagon_LD_PLT_B22_PCREL_X", 0,  32,     0 },
       { "fixup_Hexagon_LD_PLT_B32_PCREL_X", 0,  32,     0 },
     };
-    // clang-format on
+    // tsuki-format on
 
     if (Kind < FirstTargetFixupKind)
       return MCAsmBackend::getFixupKindInfo(Kind);

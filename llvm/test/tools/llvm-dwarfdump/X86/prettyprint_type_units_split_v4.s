@@ -6,7 +6,7 @@
 #   struct t1 { };
 #   t1 v1;
 #
-# $ clang++ -S -g -fdebug-types-section -gsplit-dwarf -o test.5.split.s -gdwarf-5 -g
+# $ tsuki++ -S -g -fdebug-types-section -gsplit-dwarf -o test.5.split.s -gdwarf-5 -g
 
 # CHECK: DW_TAG_variable
 # CHECK:   DW_AT_type ({{.*}} "t1")
@@ -85,7 +85,7 @@ v1:
 .Linfo_string1:
 	.asciz	"t1"                            # string offset=3
 .Linfo_string2:
-	.asciz	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git c9e46219f38da5c3fbfe41012173dc893516826e)" # string offset=6
+	.asciz	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git c9e46219f38da5c3fbfe41012173dc893516826e)" # string offset=6
 .Linfo_string3:
 	.asciz	"test.cpp"                      # string offset=107
 .Linfo_string4:
@@ -236,7 +236,7 @@ v1:
 	.asciz	"t1"                            # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git c9e46219f38da5c3fbfe41012173dc893516826e)"
+	.ident	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git c9e46219f38da5c3fbfe41012173dc893516826e)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

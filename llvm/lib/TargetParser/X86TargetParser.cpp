@@ -281,7 +281,7 @@ static constexpr FeatureBitset FeaturesC86_4G_M8 =
 // listed here before, which means it doesn't support -march, -mtune and so on.
 // FIXME: Remove OnlyForCPUDispatchSpecific after all CPUs here support both
 // cpu_dispatch/specific() feature and -march, -mtune, and so on.
-// clang-format off
+// tsuki-format off
 constexpr EnumStringDef<ProcInfo> ProcessorDefs[] = {
  // Empty processor. Include X87 and CMPXCHG8 for backwards compatibility.
   { {""}, {CK_None, ~0U, FeatureX87 | FeatureCMPXCHG8B, '\0', false} },
@@ -472,7 +472,7 @@ constexpr EnumStringDef<ProcInfo> ProcessorDefs[] = {
   // Geode processors.
   { {"geode"}, {CK_Geode, ~0U, FeaturesGeode, '\0', false} },
 };
-// clang-format on
+// tsuki-format on
 constexpr auto Processors = BUILD_ENUM_STRINGS(ProcessorDefs);
 
 constexpr const char *NoTuneList[] = {"x86-64-v2", "x86-64-v3", "x86-64-v4"};
@@ -571,7 +571,7 @@ constexpr FeatureBitset ImpliedFeaturesVZEROUPPER = {};
 constexpr FeatureBitset ImpliedFeaturesX87 = {};
 constexpr FeatureBitset ImpliedFeaturesXSAVE = {};
 
-// Not really CPU features, but need to be in the table because clang uses
+// Not really CPU features, but need to be in the table because tsuki uses
 // target features to communicate them to the backend.
 constexpr FeatureBitset ImpliedFeaturesRETPOLINE_EXTERNAL_THUNK = {};
 constexpr FeatureBitset ImpliedFeaturesRETPOLINE_INDIRECT_BRANCHES = {};

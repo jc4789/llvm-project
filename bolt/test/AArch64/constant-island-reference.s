@@ -1,7 +1,7 @@
 // Test BOLT won't ignore function having reference to constant island
 // that is defined in another function.
 
-// RUN: %clang %cxxflags -fuse-ld=lld %s -o %t.so -Wl,-q -no-pie
+// RUN: %tsuki %cxxflags -fuse-ld=lld %s -o %t.so -Wl,-q -no-pie
 // RUN: llvm-bolt %t.so -o %t.bolt.so --strict
 
   .text

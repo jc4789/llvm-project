@@ -73,8 +73,8 @@ else()
   # Note that we check this later (for both build types) but we can provide a
   # more useful error message when built in-tree. We assume that LLVM tools are
   # always available so don't warn here.
-  if( NOT LLVM_RUNTIMES_BUILD AND NOT clang IN_LIST LLVM_ENABLE_PROJECTS )
-    message(FATAL_ERROR "Clang is not enabled, but is required to build libclc in-tree")
+  if( NOT LLVM_RUNTIMES_BUILD AND NOT tsuki IN_LIST LLVM_ENABLE_PROJECTS )
+    message(FATAL_ERROR "Tsuki is not enabled, but is required to build libclc in-tree")
   endif()
 
   # The package version is required to find the resource directory.
@@ -86,9 +86,9 @@ else()
   get_host_tool_path( opt OPT opt_exe opt_target )
 
   # Setup the paths where libclc runtimes should be stored. By default, in an
-  # in-tree build we place the libraries in clang's resource driectory.
-  include(GetClangResourceDir)
-  get_clang_resource_dir( LIBCLC_INSTALL_DIR )
+  # in-tree build we place the libraries in tsuki's resource driectory.
+  include(GetTsukiResourceDir)
+  get_tsuki_resource_dir( LIBCLC_INSTALL_DIR )
   cmake_path( APPEND LIBCLC_INSTALL_DIR "lib" )
   cmake_path( APPEND LLVM_BINARY_DIR ${LIBCLC_INSTALL_DIR}
     OUTPUT_VARIABLE LIBCLC_OUTPUT_LIBRARY_DIR
@@ -130,8 +130,8 @@ foreach( tool IN ITEMS opt llvm-link )
   endif()
 endforeach()
 
-# Determine the clang target triple.
-set(clang_triple ${LIBCLC_TARGET})
+# Determine the tsuki target triple.
+set(tsuki_triple ${LIBCLC_TARGET})
 
 # Address space values.
 set(private_addrspace_val 0)
@@ -157,17 +157,17 @@ if(LIBCLC_TARGET_ARCH IN_LIST LIBCLC_ARCHS_SPIRV)
     set(opt_flags)
   endif()
 elseif(LIBCLC_TARGET_ARCH IN_LIST LIBCLC_ARCHS_AMDGPU)
-  list(APPEND target_compile_flags "SHELL:-Xclang -mcode-object-version=none")
+  list(APPEND target_compile_flags "SHELL:-Xtsuki -mcode-object-version=none")
 endif()
 if(LIBCLC_TARGET_ARCH IN_LIST LIBCLC_ARCHS_AMDGPU OR LIBCLC_TARGET_ARCH IN_LIST LIBCLC_ARCHS_NVPTX)
   list(APPEND target_compile_flags -fvisibility=hidden)
-  list(APPEND target_compile_flags "SHELL:-Xclang -fapply-global-visibility-to-externs")
+  list(APPEND target_compile_flags "SHELL:-Xtsuki -fapply-global-visibility-to-externs")
 endif()
 
 # Common compile options shared by CLC and OpenCL libraries.
 set(compile_flags
   -flto
-  --target=${clang_triple}
+  --target=${tsuki_triple}
   -nostdlib
   -nostdlibinc
   -cl-no-stdinc
@@ -206,9 +206,9 @@ libclc_add_builtin_library(${LIBCLC_CLC_TARGET}
 set(LIBCLC_OPENCL_TARGET opencl)
 libclc_add_library(libclc-${LIBCLC_TARGET}
   ARCH ${LIBCLC_TARGET_ARCH}
-  TRIPLE ${clang_triple}
+  TRIPLE ${tsuki_triple}
   TARGET_TRIPLE ${LIBCLC_TARGET}
-  COMPILE_OPTIONS ${compile_flags} "SHELL:-Xclang -fdeclare-opencl-builtins"
+  COMPILE_OPTIONS ${compile_flags} "SHELL:-Xtsuki -fdeclare-opencl-builtins"
   INCLUDE_DIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/clc/include
     ${CMAKE_CURRENT_SOURCE_DIR}/opencl/include

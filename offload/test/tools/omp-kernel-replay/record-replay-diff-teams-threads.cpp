@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compilexx-generic
 // RUN: rm -rf %t.testdir
 // RUN: mkdir -p %t.testdir
@@ -35,7 +35,7 @@
 
 // REPLAY-ERROR1: [llvm-omp-kernel-replay] Error: number of threads ({{[0-9]+}}) is out of the allowed limits (min,max: 1,{{[0-9]+}})
 // REPLAY-ERROR2: [llvm-omp-kernel-replay] Error: number of teams (2) is out of the allowed limits (min,max: 1,1)
-// clang-format on
+// tsuki-format on
 
 #include <cstdint>
 #include <cstdio>

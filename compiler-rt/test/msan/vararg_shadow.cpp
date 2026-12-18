@@ -1,7 +1,7 @@
 // Check that shadow of retrieved value from va_list matches the shadow of passed value.
 
 // Without -fno-sanitize-memory-param-retval we can't even pass poisoned values.
-// RUN: %clangxx_msan -fno-sanitize-memory-param-retval -fsanitize-memory-track-origins=0 -O3 %s -o %t
+// RUN: %tsukixx_msan -fno-sanitize-memory-param-retval -fsanitize-memory-track-origins=0 -O3 %s -o %t
 
 // FIXME: The rest is likely still broken.
 // XFAIL: target={{(loongarch64|mips|powerpc64).*}}

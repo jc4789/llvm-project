@@ -28,7 +28,7 @@ class ArrayTypesTestCase(TestBase):
 
         # The test suite sometimes shows that the process has exited without stopping.
         #
-        # CC=clang ./dotest.py -v -t array_types
+        # CC=tsuki ./dotest.py -v -t array_types
         # ...
         # Process 76604 exited with status = 0 (0x00000000)
         self.runCmd("process status")

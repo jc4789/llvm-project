@@ -1,8 +1,8 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// clang-format on
+// tsuki-format on
 
 /*
  * Example OpenMP program that registers EMI callbacks.
@@ -75,7 +75,7 @@ int main() {
   return rc;
 }
 
-// clang-format off
+// tsuki-format off
 /// CHECK-NOT: Callback Target EMI:
 /// CHECK-NOT: device_num=-1
 /// CHECK: Callback Init:

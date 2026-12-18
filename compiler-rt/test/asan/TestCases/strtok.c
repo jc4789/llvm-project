@@ -1,4 +1,4 @@
-// RUN: %clang_asan %s -o %t
+// RUN: %tsuki_asan %s -o %t
 
 // Test overflows with strict_string_checks
 

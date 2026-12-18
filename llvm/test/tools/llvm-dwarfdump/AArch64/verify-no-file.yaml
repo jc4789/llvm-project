@@ -245,7 +245,7 @@ LinkEditData:
     - ''
 DWARF:
   debug_str:
-    - 'Apple clang version 16.0.0 (clang-1600.0.9.14)'
+    - 'Apple tsuki version 16.0.0 (tsuki-1600.0.9.14)'
     - '/tmp/test.cpp'
     - '/Library/Developer/CommandLineTools/SDKs/MacOSX14.4.sdk'
     - MacOSX14.4.sdk

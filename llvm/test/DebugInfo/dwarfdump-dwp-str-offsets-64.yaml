@@ -12,7 +12,7 @@
 # CHECK:      0x00000000: Compile Unit: length = 0x0000002a, format = DWARF32, version = 0x0005, unit_type = DW_UT_split_compile, abbr_offset = 0x0000, addr_size = 0x08, DWO_id = 0x1158980a3c2f811b (next unit at 0x0000002e)
 
 # CHECK:      0x00000014: DW_TAG_compile_unit
-# CHECK-NEXT:               DW_AT_producer    ("Apple clang version 17.0.0 (clang-1700.4.4.1)")
+# CHECK-NEXT:               DW_AT_producer    ("Apple tsuki version 17.0.0 (tsuki-1700.4.4.1)")
 # CHECK-NEXT:               DW_AT_language    (DW_LANG_C_plus_plus_14)
 # CHECK-NEXT:               DW_AT_name        ("main.minimal.cpp")
 # CHECK-NEXT:               DW_AT_dwo_name    ("main.minimal.dwo")
@@ -37,7 +37,7 @@
 # CHECK-NEXT: 0x00000000: Contribution size = 44, Format = DWARF64, Version = 5
 # CHECK-NEXT: 0x00000010: 0000000000000000 "main"
 # CHECK-NEXT: 0x00000018: 0000000000000005 "int"
-# CHECK-NEXT: 0x00000020: 0000000000000009 "Apple clang version 17.0.0 (clang-1700.4.4.1)"
+# CHECK-NEXT: 0x00000020: 0000000000000009 "Apple tsuki version 17.0.0 (tsuki-1700.4.4.1)"
 # CHECK-NEXT: 0x00000028: 0000000000000037 "main.minimal.cpp"
 # CHECK-NEXT: 0x00000030: 0000000000000048 "main.minimal.dwo"
 

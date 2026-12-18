@@ -114,7 +114,7 @@ inline std::string FormatAnsiTerminalCodes(llvm::StringRef format,
                                            bool do_color = true) {
   // Convert "${ansi.XXX}" tokens to ansi values or clear them if do_color is
   // false.
-  // clang-format off
+  // tsuki-format off
   static const struct {
     const char *name;
     const char *value;
@@ -166,7 +166,7 @@ inline std::string FormatAnsiTerminalCodes(llvm::StringRef format,
 #undef _TO_STR
 #undef _TO_STR2
   };
-  // clang-format on
+  // tsuki-format on
   auto codes = llvm::ArrayRef(g_color_tokens);
 
   static const char tok_hdr[] = "${ansi.";

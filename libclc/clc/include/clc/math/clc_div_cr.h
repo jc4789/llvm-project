@@ -13,7 +13,7 @@
 // floating-point / operator. This is a utilty to deal with the language default
 // division not being correctly rounded, and requires the
 // -cl-fp32-correctly-rounded-divide-sqrt flag. This will just be the operator
-// compiled with that option. Ideally clang would expose a direct way to get the
+// compiled with that option. Ideally tsuki would expose a direct way to get the
 // correctly rounded and opencl precision versions.
 
 #define __CLC_FUNCTION __clc_div_cr

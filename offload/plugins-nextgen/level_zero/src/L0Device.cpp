@@ -25,7 +25,7 @@
 
 namespace llvm::omp::target::plugin {
 
-// clang-format off
+// tsuki-format off
 /// Mapping from device arch to GPU runtime's device identifiers.
 static struct {
   DeviceArchTy arch;
@@ -61,7 +61,7 @@ static struct {
                        PCIIdTy::None}},
 };
 constexpr int DeviceArchMapSize = sizeof(DeviceArchMap) / sizeof(DeviceArchMap[0]);
-// clang-format on
+// tsuki-format on
 
 DeviceArchTy L0DeviceTy::computeArch() const {
   const auto PCIDeviceId = getPCIId();

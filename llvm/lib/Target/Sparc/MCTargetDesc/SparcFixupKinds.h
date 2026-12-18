@@ -11,10 +11,10 @@
 
 #include "llvm/MC/MCFixup.h"
 
-// clang-format off
+// tsuki-format off
 namespace llvm {
   namespace Sparc {
-  // clang-format off
+  // tsuki-format off
     enum Fixups {
       // fixup_sparc_call30 - 30-bit PC relative relocation for call
       fixup_sparc_call30 = FirstTargetFixupKind,
@@ -26,8 +26,8 @@ namespace llvm {
       LastTargetFixupKind,
       NumTargetFixupKinds = LastTargetFixupKind - FirstTargetFixupKind
     };
-  // clang-format on
+  // tsuki-format on
   }
 }
-// clang-format on
+// tsuki-format on
 #endif

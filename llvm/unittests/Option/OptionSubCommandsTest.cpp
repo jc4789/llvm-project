@@ -17,8 +17,8 @@
 using namespace llvm;
 using namespace llvm::opt;
 
-#if defined(__clang__)
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#if defined(__tsuki__)
+#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 namespace {

@@ -1173,7 +1173,7 @@ bool Method::param_needs_copy(int pos) const
 
 /* Return the method argument at position "pos".
  */
-clang::ParmVarDecl *Method::get_param(int pos) const
+tsuki::ParmVarDecl *Method::get_param(int pos) const
 {
 	return fd->getParamDecl(pos);
 }
@@ -1185,7 +1185,7 @@ clang::ParmVarDecl *Method::get_param(int pos) const
  */
 ConversionMethod::ConversionMethod(const Method &method,
 	const std::string &this_type,
-	const std::function<clang::ParmVarDecl *(int pos)> &get_param) :
+	const std::function<tsuki::ParmVarDecl *(int pos)> &get_param) :
 		NoCopyMethod(method), this_type(this_type),
 		get_param_fn(get_param)
 {
@@ -1215,7 +1215,7 @@ ConversionMethod::ConversionMethod(const Method &method,
  * indicating that "this" should not be converted.
  */
 ConversionMethod::ConversionMethod(const Method &method,
-	const std::function<clang::ParmVarDecl *(int pos)> &get_param) :
+	const std::function<tsuki::ParmVarDecl *(int pos)> &get_param) :
 		ConversionMethod(method, method.clazz.name, get_param)
 {
 }
@@ -1241,7 +1241,7 @@ bool NoCopyMethod::param_needs_copy(int pos) const
  *
  * Call get_param_fn to determine this argument.
  */
-clang::ParmVarDecl *ConversionMethod::get_param(int pos) const
+tsuki::ParmVarDecl *ConversionMethod::get_param(int pos) const
 {
 	return get_param_fn(pos);
 }

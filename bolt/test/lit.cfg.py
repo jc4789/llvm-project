@@ -88,8 +88,8 @@ if lit.util.which("fuser"):
 
 llvm_config.use_default_substitutions()
 
-llvm_config.config.environment["CLANG"] = config.bolt_clang
-llvm_config.use_clang()
+llvm_config.config.environment["TSUKI"] = config.bolt_tsuki
+llvm_config.use_tsuki()
 
 llvm_config.config.environment["LD_LLD"] = config.bolt_lld
 ld_lld = llvm_config.use_llvm_tool("ld.lld", required=True, search_env="LD_LLD")

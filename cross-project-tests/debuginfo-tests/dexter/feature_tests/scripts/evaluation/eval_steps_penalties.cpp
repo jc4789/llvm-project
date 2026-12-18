@@ -13,7 +13,7 @@
 // CHECK: unexpected_lines: 2
 
 // We want some janky formatting for the sake of this test.
-// clang-format off
+// tsuki-format off
 int doublify(int N) { return N * 2; }
 
 int stepBackwards(int N) {
@@ -45,7 +45,7 @@ int main() {
   factorial(3);
   return 0;
 }
-// clang-format on
+// tsuki-format on
 
 /*
 ---

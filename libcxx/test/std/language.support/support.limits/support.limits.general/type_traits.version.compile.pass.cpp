@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <type_traits>
 
-// clang-format off
+// tsuki-format off
 
 #include <type_traits>
 #include "test_macros.h"
@@ -995,4 +995,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on

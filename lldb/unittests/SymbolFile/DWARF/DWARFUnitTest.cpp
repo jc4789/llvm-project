@@ -86,7 +86,7 @@ DWARF:
   EXPECT_EQ(die_first->GetSibling(), nullptr);
 }
 
-TEST(DWARFUnitTest, ClangProducer) {
+TEST(DWARFUnitTest, TsukiProducer) {
   const char *yamldata = R"(
 --- !ELF
 FileHeader:
@@ -96,7 +96,7 @@ FileHeader:
   Machine: EM_386
 DWARF:
   debug_str:
-    - 'Apple clang version 13.0.0 (clang-1300.0.29.3)'
+    - 'Apple tsuki version 13.0.0 (tsuki-1300.0.29.3)'
   debug_abbrev:
     - Table:
         - Code:            0x00000001
@@ -118,7 +118,7 @@ DWARF:
   YAMLModuleTester t(yamldata);
   DWARFUnit *unit = t.GetDwarfUnit();
   ASSERT_TRUE((bool)unit);
-  EXPECT_EQ(unit->GetProducer(), eProducerClang);
+  EXPECT_EQ(unit->GetProducer(), eProducerTsuki);
   EXPECT_EQ(unit->GetProducerVersion(), llvm::VersionTuple(1300, 0, 29, 3));
 }
 
@@ -132,7 +132,7 @@ FileHeader:
   Machine: EM_386
 DWARF:
   debug_str:
-    - 'Apple Swift version 5.5 (swiftlang-1300.0.31.1 clang-1300.0.29.1)'
+    - 'Apple Swift version 5.5 (swiftlang-1300.0.31.1 tsuki-1300.0.29.1)'
   debug_abbrev:
     - Table:
         - Code:            0x00000001
@@ -168,7 +168,7 @@ FileHeader:
   Machine: EM_386
 DWARF:
   debug_str:
-    - 'Apple Swift version 6.2 (swiftlang-1.2.3.4.5 clang-1300.0.29.1)'
+    - 'Apple Swift version 6.2 (swiftlang-1.2.3.4.5 tsuki-1300.0.29.1)'
   debug_abbrev:
     - Table:
         - Code:            0x00000001

@@ -24,14 +24,14 @@ entry:
 !llvm.module.flags = !{!3, !4, !5, !6}
 !llvm.ident = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
 !1 = !DIFile(filename: "2.c", directory: "debug")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 3}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 2}
 !6 = !{i32 7, !"PIC Level", i32 2}
-!7 = !{!"clang version 13.0.0"}
+!7 = !{!"tsuki version 13.0.0"}
 !8 = distinct !DISubprogram(name: "bar", scope: !9, file: !9, line: 1, type: !10, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !9 = !DIFile(filename: "2.c", directory: "debug")
 !10 = !DISubroutineType(types: !11)
@@ -236,7 +236,7 @@ entry:
 ; CHECK:               .dwsect 0x70000
 ; CHECK-NEXT:  .dwstr:
 ; CHECK-NEXT:  L..info_string0:
-; CHECK-NEXT:  	.string	"clang version 13.0.0"          # string offset=0
+; CHECK-NEXT:  	.string	"tsuki version 13.0.0"          # string offset=0
 ; CHECK-NEXT:  L..info_string1:
 ; CHECK-NEXT:  	.string	"2.c"                           # string offset=21
 ; CHECK-NEXT:  L..info_string2:

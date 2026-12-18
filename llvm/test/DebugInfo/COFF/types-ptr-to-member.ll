@@ -19,7 +19,7 @@
 ; struct Incomplete;
 ; int Incomplete::**ppmd;
 ; void (Incomplete::**ppmf)();
-; $ clang t.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ tsuki t.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK: CodeViewTypes [
 
@@ -192,7 +192,7 @@ target triple = "x86_64-pc-windows-msvc19.0.23918"
 
 !0 = distinct !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "pmd_a", linkageName: "\01?pmd_a@@3PEQA@@HEQ1@", scope: !2, file: !3, line: 6, type: !65, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 3.9.0 (trunk 273036) (llvm/trunk 273053)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 3.9.0 (trunk 273036) (llvm/trunk 273053)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "t.cpp", directory: "D:\5Csrc\5Cllvm\5Cbuild")
 !4 = !{}
 !5 = !{!0, !6, !21, !25, !29, !35, !41, !47, !53, !58}
@@ -259,5 +259,5 @@ target triple = "x86_64-pc-windows-msvc19.0.23918"
 !66 = !{i32 2, !"CodeView", i32 1}
 !67 = !{i32 2, !"Debug Info Version", i32 3}
 !68 = !{i32 1, !"PIC Level", i32 2}
-!69 = !{!"clang version 3.9.0 (trunk 273036) (llvm/trunk 273053)"}
+!69 = !{!"tsuki version 3.9.0 (trunk 273036) (llvm/trunk 273053)"}
 

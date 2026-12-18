@@ -106,10 +106,10 @@ TEST(IntrinsicNameLookup, NonNullterminatedStringRef) {
   EXPECT_EQ(memcpy_inline, lookupIntrinsicID(S));
 }
 
-// Tests to verify getIntrinsicForClangBuiltin.
-TEST(IntrinsicNameLookup, ClangBuiltinLookup) {
+// Tests to verify getIntrinsicForTsukiBuiltin.
+TEST(IntrinsicNameLookup, TsukiBuiltinLookup) {
   using namespace Intrinsic;
-  static constexpr std::tuple<StringRef, StringRef, ID> ClangTests[] = {
+  static constexpr std::tuple<StringRef, StringRef, ID> TsukiTests[] = {
       {"__builtin_adjust_trampoline", "", adjust_trampoline},
       {"__builtin_trap", "", trap},
       {"__builtin_arm_chkfeat", "aarch64", aarch64_chkfeat},
@@ -132,8 +132,8 @@ TEST(IntrinsicNameLookup, ClangBuiltinLookup) {
       {"__builtin_arm_cdp", "x86", not_intrinsic},
   };
 
-  for (const auto &[Builtin, Target, ID] : ClangTests)
-    EXPECT_EQ(ID, getIntrinsicForClangBuiltin(Target, Builtin));
+  for (const auto &[Builtin, Target, ID] : TsukiTests)
+    EXPECT_EQ(ID, getIntrinsicForTsukiBuiltin(Target, Builtin));
 }
 
 // Tests to verify getIntrinsicForMSBuiltin.

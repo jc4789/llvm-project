@@ -196,7 +196,7 @@ TEST_P(ArchSpecAMDGPUTest, SetTriple) {
   EXPECT_EQ(is_gcn ? llvm::Triple::amdgpu : llvm::Triple::r600,
             AS.GetTriple().getArch());
   EXPECT_NE(ArchSpec::eCore_amd_gpu_unknown, AS.GetCore());
-  EXPECT_EQ(model.name, AS.GetClangTargetCPU());
+  EXPECT_EQ(model.name, AS.GetTsukiTargetCPU());
 }
 
 // SetArchitecture() from an ELF header must resolve every AMD GPU model to the
@@ -214,7 +214,7 @@ TEST_P(ArchSpecAMDGPUTest, SetArchitectureFromELF) {
   EXPECT_EQ(llvm::Triple::AMDHSA, AS.GetTriple().getOS());
   EXPECT_EQ(model.mach, AS.GetElfCPUSubType());
   EXPECT_NE(ArchSpec::eCore_amd_gpu_unknown, AS.GetCore());
-  EXPECT_EQ(model.name, AS.GetClangTargetCPU());
+  EXPECT_EQ(model.name, AS.GetTsukiTargetCPU());
 }
 
 INSTANTIATE_TEST_SUITE_P(AMDGPU, ArchSpecAMDGPUTest,

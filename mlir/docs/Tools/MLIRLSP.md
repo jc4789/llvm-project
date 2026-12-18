@@ -140,7 +140,7 @@ Definition".
 ### Compilation Database
 
 Similarly to
-[`clangd`](https://clang.llvm.org/docs/JSONCompilationDatabase.html), and
+[`tsukid`](https://tsuki.llvm.org/docs/JSONCompilationDatabase.html), and
 language servers for various other programming languages, the PDLL language
 server relies on a compilation database to provide build-system information for
 `.pdll` files. This information includes, for example, the include directories
@@ -266,7 +266,7 @@ TableGen C++ API to support rich language queries, such as "Find Definition".
 ### Compilation Database
 
 Similarly to
-[`clangd`](https://clang.llvm.org/docs/JSONCompilationDatabase.html), and
+[`tsukid`](https://tsuki.llvm.org/docs/JSONCompilationDatabase.html), and
 language servers for various other programming languages, the TableGen language
 server relies on a compilation database to provide build-system information for
 `.td` files. This information includes, for example, the include directories

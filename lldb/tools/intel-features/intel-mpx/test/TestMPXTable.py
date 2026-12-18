@@ -15,7 +15,7 @@ class TestMPXTable(TestBase):
     def setUp(self):
         TestBase.setUp(self)
 
-    @skipIf(compiler="clang")
+    @skipIf(compiler="tsuki")
     @skipIf(oslist=no_match(["linux"]))
     @skipIf(archs=no_match(["i386", "x86_64"]))
     @skipIf(compiler="gcc", compiler_version=["<", "5"])  # GCC version >= 5 supports

@@ -2,7 +2,7 @@
 ## using DWARF5 debug info, with multiple functions in one section.
 
 ## Generated with this compile command, with the source code in Inputs/debug.c:
-## clang --target=arm--none-eabi -march=armv7-a -c debug.c -O1 -gdwarf-3 -S -o -
+## tsuki --target=arm--none-eabi -march=armv7-a -c debug.c -O1 -gdwarf-3 -S -o -
 
 # RUN: llvm-mc -triple armv8a--none-eabi < %s -filetype=obj --dwarf-version=5 | \
 # RUN:     llvm-objdump - -d --debug-vars --no-show-raw-insn | \
@@ -100,7 +100,7 @@ bar:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",%progbits,1
 .Linfo_string0:
-	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
+	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
 .Linfo_string1:
 	.asciz	"/work/llvm/src/llvm/test/tools/llvm-objdump/ARM/Inputs/debug.c"
 .Linfo_string2:
@@ -374,7 +374,7 @@ bar:
 	.long	.Lfunc_begin0
 	.long	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
+	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
 	.section	".note.GNU-stack","",%progbits
 	.addrsig
 	.eabi_attribute	30, 1

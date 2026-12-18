@@ -1,0 +1,15 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("CrossTUTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/CrossTU",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+    "//llvm/lib/Target:TargetsToBuild",
+  ]
+  sources = [ "CrossTranslationUnitTest.cpp" ]
+}

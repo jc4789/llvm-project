@@ -4,7 +4,7 @@
 # REQUIRES: x86_64-linux
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %clangxx %cxxflags %t.o -o %t.exe -Wl,-q -no-pie
+# RUN: %tsukixx %cxxflags %t.o -o %t.exe -Wl,-q -no-pie
 # RUN: llvm-bolt %t.exe -o %t.bolt --split-functions --split-strategy=all \
 # RUN:         --print-split --print-only=_Z3foov 2>&1 | \
 # RUN:     FileCheck %s --check-prefix=CHECK-SPLIT

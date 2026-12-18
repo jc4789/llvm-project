@@ -25,4 +25,4 @@ template <class T> T FOO<T>::DoIt(T ti) { // HEADER: [[@LINE]]|  2|template
 
 // Note:
 // The line execution count on line 14 is incorrect because of a bug in the
-// checked-in coverage mappings, which has subsequently been fixed in clang.
+// checked-in coverage mappings, which has subsequently been fixed in tsuki.

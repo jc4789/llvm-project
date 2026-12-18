@@ -1718,7 +1718,7 @@ void computeCalleeSaveRegisterPairs(const AArch64FrameLowering &AFL,
 
   bool FPAfterSVECalleeSaves = AFL.hasSVECalleeSavesAboveFrameRecord(MF);
   // Windows AAPCS has x9-x15 as volatile registers, x16-x17 as intra-procedural
-  // scratch, x18 as platform reserved. However, clang has extended calling
+  // scratch, x18 as platform reserved. However, tsuki has extended calling
   // convensions such as preserve_most and preserve_all which treat these as
   // CSR. As such, the ARM64 unwind uOPs bias registers by 19. We use ARM64EC
   // uOPs which have separate restrictions. We need to check for that.

@@ -6,7 +6,7 @@ Introduction
 ============
 
 This document contains information about successfully releasing LLVM ---
-including sub-projects: e.g., ``clang`` and ``compiler-rt`` --- to the public.
+including sub-projects: e.g., ``tsuki`` and ``compiler-rt`` --- to the public.
 It is the Release Manager's responsibility to ensure that a high quality build
 of LLVM is released.
 
@@ -245,19 +245,19 @@ candidate tarballs are put on the website, and the LLVM community is notified.
 
 We ask that all LLVM developers test the release in any the following ways:
 
-#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the appropriate ``clang``
+#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the appropriate ``tsuki``
    binary.  Build LLVM.  Run ``make check`` and the full LLVM test suite (``make
    TEST=nightly report``).
 
-#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the ``clang`` sources.  Compile
+#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the ``tsuki`` sources.  Compile
    everything.  Run ``make check`` and the full LLVM test suite (``make
    TEST=nightly report``).
 
-#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the appropriate ``clang``
+#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the appropriate ``tsuki``
    binary. Build whole programs with it (ex. Chromium, Firefox, Apache) for
    your platform.
 
-#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the appropriate ``clang``
+#. Download ``llvm-X.Y``, ``llvm-test-X.Y``, and the appropriate ``tsuki``
    binary. Build *your* programs with it and check for conformance and
    performance regressions.
 

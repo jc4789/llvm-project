@@ -65,11 +65,11 @@ extern "C" void _start(t1) {}
 struct t1 { } vb;
 #--- gen
 echo '#--- a.tu.s'
-clang --target=x86_64-linux -S -O1 -g -gpubnames -fdebug-types-section a.cc -o -
+tsuki --target=x86_64-linux -S -O1 -g -gpubnames -fdebug-types-section a.cc -o -
 echo '#--- a.foreign-tu.s'
-clang --target=x86_64-linux -S -O1 -g -gpubnames -fdebug-types-section -gsplit-dwarf a.cc -o -
+tsuki --target=x86_64-linux -S -O1 -g -gpubnames -fdebug-types-section -gsplit-dwarf a.cc -o -
 echo '#--- b.s'
-clang --target=x86_64-linux -S -O1 -g -gpubnames b.cc -o -
+tsuki --target=x86_64-linux -S -O1 -g -gpubnames b.cc -o -
 .endif
 #--- a.tu.s
 	.text

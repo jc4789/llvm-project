@@ -30,7 +30,7 @@ static void dump_type_value(lldb_private::CompilerType &fields_type, T value,
 
   // For the bitfield types we generate, it is expected that the fields are
   // in what is usually a big endian order. Most significant field first.
-  // This is also clang's internal ordering and the order we want to print
+  // This is also tsuki's internal ordering and the order we want to print
   // them. On a big endian host this all matches up, for a little endian
   // host we have to swap the order of the fields before display.
   if (target_order == lldb::ByteOrder::eByteOrderLittle) {

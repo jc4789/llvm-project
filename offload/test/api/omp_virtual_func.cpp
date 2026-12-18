@@ -41,7 +41,7 @@ int test_virtual_implicit_map() {
 #pragma omp target map(from : result1, result2, result3, result4, result5,     \
                            result6)
     {
-      // These calls will fail if Clang does not
+      // These calls will fail if Tsuki does not
       // translate/attach the vtable pointer in each object
       result1 = p1->foo();
       result2 = p1->bar();

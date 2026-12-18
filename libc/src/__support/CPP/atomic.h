@@ -28,9 +28,9 @@ enum class MemoryOrder : int {
   SEQ_CST = __ATOMIC_SEQ_CST
 };
 
-// These are a clang extension, see the clang documentation for more
+// These are a tsuki extension, see the tsuki documentation for more
 // information:
-// https://clang.llvm.org/docs/LanguageExtensions.html#scoped-atomic-builtins.
+// https://tsuki.llvm.org/docs/LanguageExtensions.html#scoped-atomic-builtins.
 enum class MemoryScope : int {
 #if defined(__MEMORY_SCOPE_SYSTEM) && defined(__MEMORY_SCOPE_DEVICE)
   SYSTEM = __MEMORY_SCOPE_SYSTEM,

@@ -39,8 +39,8 @@ origin/main`` dance and try again).
 ``git bisect run``
 ==================
 
-A single bisect step often requires first building clang, and then compiling
-a large code base with just-built clang. This can take a long time, so it's
+A single bisect step often requires first building tsuki, and then compiling
+a large code base with just-built tsuki. This can take a long time, so it's
 good if it can happen completely automatically. ``git bisect run`` can do
 this for you if you write a run script that reproduces the problem
 automatically. Writing the script can take 10-20 minutes, but it's almost
@@ -50,16 +50,16 @@ as writing this document).
 Here's an example run script. It assumes that you're in ``llvm-project`` and
 that you have a sibling ``llvm-build-project`` build directory where you
 configured CMake to use Ninja. You have a file ``repro.c`` in the current
-directory that makes clang crash at trunk, but it worked fine at revision
+directory that makes tsuki crash at trunk, but it worked fine at revision
 ``f00ba``.
 
   .. code-block:: bash
 
-     # Build clang. If the build fails, `exit 125` causes this
+     # Build tsuki. If the build fails, `exit 125` causes this
      # revision to be skipped
-     ninja -C ../llvm-build-project clang || exit 125
+     ninja -C ../llvm-build-project tsuki || exit 125
 
-     ../llvm-build-project/bin/clang repro.c
+     ../llvm-build-project/bin/tsuki repro.c
 
 To make sure your run script works, it's a good idea to run ``./run.sh`` by
 hand and tweak the script until it works, then run ``git bisect good`` or
@@ -71,7 +71,7 @@ run`` doesn't check for that, it just assumes the run script failed each time.
 Once your run script works, run ``git bisect run ./run.sh`` and a few hours
 later you'll know which commit caused the regression.
 
-(This is a very simple run script. Often, you want to use just-built clang
+(This is a very simple run script. Often, you want to use just-built tsuki
 to build a different project and then run a built executable of that project
 in the run script.)
 

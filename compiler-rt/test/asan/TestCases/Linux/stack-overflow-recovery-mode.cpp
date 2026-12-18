@@ -1,6 +1,6 @@
 // Test that ASan doesn't hang on stack overflow in recovery mode.
 //
-// RUN: %clang_asan -O0 -fsanitize-recover=address %s -o %t
+// RUN: %tsuki_asan -O0 -fsanitize-recover=address %s -o %t
 // RUN: %env_asan_opts=halt_on_error=false not %run %t 2>&1 | FileCheck %s
 
 // Issue #109771

@@ -3,7 +3,7 @@
 
 // REQUIRES: system-linux,bolt-runtime,target=x86_64{{.*}}
 
-// RUN: %clangxx %cxxflags -static -Wl,-q %s -o %t.exe -Wl,--entry=_start
+// RUN: %tsukixx %cxxflags -static -Wl,-q %s -o %t.exe -Wl,--entry=_start
 // RUN: llvm-bolt %t.exe -o %t.instr -instrument \
 // RUN:   --instrumentation-file=%t.fdata -instrumentation-sleep-time=1
 // RUN: llvm-readelf -SW %t.instr | grep -v bolt > %t.sections

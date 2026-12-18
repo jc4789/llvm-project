@@ -16,7 +16,7 @@
 ; so debug instructions are placed wherever they were in the IR.
 ;
 ; Original test case, in which 'xyzzy' became unavailable because its DBG_VALUE
-; landed far from any uses, compiled "clang -O2 -g" with inlining,
+; landed far from any uses, compiled "tsuki -O2 -g" with inlining,
 ;
 ;    int ext(void);
 ;
@@ -95,7 +95,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !3 = !{i32 2, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
-!6 = !{!"clang version 8.0.0"}
+!6 = !{!"tsuki version 8.0.0"}
 !7 = distinct !DISubprogram(name: "bar", scope: !1, file: !1, line: 19, type: !8, scopeLine: 20, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !11)
 !8 = !DISubroutineType(types: !9)
 !9 = !{!10, !10, !10}

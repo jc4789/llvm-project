@@ -1,4 +1,4 @@
-import("//clang/runtimes.gni")
+import("//tsuki/runtimes.gni")
 import("//libcxx/config.gni")
 import("//llvm/utils/gn/build/symlink_or_copy.gni")
 

@@ -283,7 +283,7 @@ LinkEditData:
 DWARF:
   debug_str:
     - ''
-    - 'Apple clang version 12.0.0 (clang-1200.0.32.29)'
+    - 'Apple tsuki version 12.0.0 (tsuki-1200.0.32.29)'
     - '../main.cpp'
     - '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX11.1.sdk'
     - MacOSX11.1.sdk

@@ -168,7 +168,7 @@ class StdStringViewDataFormatterTestCase(TestBase):
     @expectedFailureAll(
         bugnumber="llvm.org/pr36109", debug_info="gmodules", triple=".*-android"
     )
-    # Inline namespace is randomly ignored as Clang due to broken lookup inside
+    # Inline namespace is randomly ignored as Tsuki due to broken lookup inside
     # the std namespace.
     @expectedFailureAll(debug_info="gmodules")
     @add_test_categories(["libc++"])

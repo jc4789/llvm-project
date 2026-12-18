@@ -77,7 +77,7 @@
 // struct context { int x[4]; } __attribute__((preserve_static_offset));
 //
 //   struct context *ctx = ...;
-// #pragma clang loop unroll(full)
+// #pragma tsuki loop unroll(full)
 //   for (int i = 0; i < 4; ++i)
 //     foo(ctx->x[i]);
 //

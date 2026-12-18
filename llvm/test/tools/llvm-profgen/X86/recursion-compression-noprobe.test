@@ -63,7 +63,7 @@
 ;CHECK:  65532: 1
 
 ; original code:
-; clang -O3 -g test.c -o a.out
+; tsuki -O3 -g test.c -o a.out
 #include <stdio.h>
 
 int fb(int n) {

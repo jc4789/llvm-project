@@ -16,7 +16,7 @@
 ;     return 0;
 ;   }
 ; Compilation flag:
-;  clang -target bpf -O2 -S -emit-llvm t.c
+;  tsuki -target bpf -O2 -S -emit-llvm t.c
 
 %struct.t = type { i8, i8, i8 }
 

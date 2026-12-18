@@ -1,4 +1,4 @@
-// RUN: %clangxx -fsanitize=realtime %s -o %t
+// RUN: %tsukixx -fsanitize=realtime %s -o %t
 // RUN: env RTSAN_OPTIONS="halt_on_error=false,print_stats_on_exit=true" %run %t 2>&1 | FileCheck %s
 // RUN: env RTSAN_OPTIONS="halt_on_error=false,suppress_equal_stacks=false" %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-DUPLICATES
 
@@ -10,17 +10,17 @@
 
 const int kNumViolations = 10;
 
-void violation() [[clang::nonblocking]] {
+void violation() [[tsuki::nonblocking]] {
   for (int i = 0; i < kNumViolations; i++)
     usleep(1);
 }
 
-void violation2() [[clang::nonblocking]] {
+void violation2() [[tsuki::nonblocking]] {
   for (int i = 0; i < kNumViolations; i++)
     violation();
 }
 
-void double_violation() [[clang::nonblocking]] {
+void double_violation() [[tsuki::nonblocking]] {
   violation();
   violation2();
 }

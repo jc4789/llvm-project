@@ -65,7 +65,7 @@ main:
 	.section	".linker-options","e",@llvm_linker_options
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"Swift version 4.2-dev effective-4.1.50 (LLVM a4b1bcaa22, Clang 257fa19143, Swift 836ad071bd)"
+	.asciz	"Swift version 4.2-dev effective-4.1.50 (LLVM a4b1bcaa22, Tsuki 257fa19143, Swift 836ad071bd)"
 .Linfo_string1:
 	.asciz	"/home/jonas/swift/build/Ninja-RelWithDebInfoAssert/swift-linux-x86_64/test-linux-x86_64/DebugInfo/Output/local-vars.swift.gyb.tmp.swift"
 .Linfo_string2:

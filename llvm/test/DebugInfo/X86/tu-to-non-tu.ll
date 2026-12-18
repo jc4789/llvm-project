@@ -15,7 +15,7 @@
 ; type))
 
 ; Built from the following source, compiled with this command:
-; $ clang++-tot decl.cpp -g -fdebug-types-section -c
+; $ tsuki++-tot decl.cpp -g -fdebug-types-section -c
 ; And modified (as noted in the comments) to produce some "simplified" and "mangled"
 ; simplified template names, to ensure they get template parameters in declarations
 ; created in type units.
@@ -231,7 +231,7 @@ attributes #1 = { nofree nosync nounwind readnone speculatable willreturn }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "v1", scope: !2, file: !3, line: 8, type: !71, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 15.0.0 (git@github.com:llvm/llvm-project.git 862896df6210f6660514f9f68051cd0371832f37)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 15.0.0 (git@github.com:llvm/llvm-project.git 862896df6210f6660514f9f68051cd0371832f37)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.cpp", directory: "/usr/local/google/home/blaikie/dev/scratch", checksumkind: CSK_MD5, checksum: "84728cc618f91cd3bdecda0aa2d09c2d")
 !4 = !{!0, !5, !13, !32, !46, !60, !69}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -315,7 +315,7 @@ attributes #1 = { nofree nosync nounwind readnone speculatable willreturn }
 !83 = !{i32 1, !"wchar_size", i32 4}
 !84 = !{i32 7, !"uwtable", i32 2}
 !85 = !{i32 7, !"frame-pointer", i32 2}
-!86 = !{!"clang version 15.0.0 (git@github.com:llvm/llvm-project.git 862896df6210f6660514f9f68051cd0371832f37)"}
+!86 = !{!"tsuki version 15.0.0 (git@github.com:llvm/llvm-project.git 862896df6210f6660514f9f68051cd0371832f37)"}
 !87 = distinct !DISubprogram(name: "f1", linkageName: "_ZN6non_tu2f1Ev", scope: !74, file: !3, line: 4, type: !78, scopeLine: 4, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !77, retainedNodes: !12)
 !88 = !DILocalVariable(name: "this", arg: 1, scope: !87, type: !89, flags: DIFlagArtificial | DIFlagObjectPointer)
 !89 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !74, size: 64)

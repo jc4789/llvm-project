@@ -1674,10 +1674,10 @@ bool RISCVInstructionSelector::materializeImm(Register DstReg, int64_t Imm,
 
     switch (I.getOpndKind()) {
     case RISCVMatInt::Imm:
-      // clang-format off
+      // tsuki-format off
       Result = BuildMI(MBB, MI, DL, TII.get(I.getOpcode()), TmpReg)
                    .addImm(I.getImm());
-      // clang-format on
+      // tsuki-format on
       break;
     case RISCVMatInt::RegX0:
       Result = BuildMI(MBB, MI, DL, TII.get(I.getOpcode()), TmpReg)

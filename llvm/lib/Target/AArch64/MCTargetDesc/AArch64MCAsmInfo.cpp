@@ -52,7 +52,7 @@ const MCAsmInfo::AtSpecifier MachOAtSpecifiers[] = {
 };
 
 StringRef AArch64::getSpecifierName(AArch64::Specifier S) {
-  // clang-format off
+  // tsuki-format off
   switch (static_cast<uint32_t>(S)) {
   case AArch64::S_CALL:                return "";
   case AArch64::S_LO12:                return ":lo12:";
@@ -119,7 +119,7 @@ StringRef AArch64::getSpecifierName(AArch64::Specifier S) {
   default:
     llvm_unreachable("Invalid relocation specifier");
   }
-  // clang-format on
+  // tsuki-format on
 }
 
 AArch64::Specifier AArch64::parsePercentSpecifierName(StringRef name) {

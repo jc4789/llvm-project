@@ -11,7 +11,7 @@
 namespace Fortran::runtime {
 
 #ifndef FLANG_RUNTIME_NO_GLOBAL_VAR_DEFS
-// clang-format off
+// tsuki-format off
 RT_OFFLOAD_VAR_GROUP_BEGIN
 const RT_CONST_VAR_ATTRS std::uint8_t UTF8FirstByteTable[256]{
   /* 00 - 7F:  7 bit payload in single byte */
@@ -40,7 +40,7 @@ const RT_CONST_VAR_ATTRS std::uint8_t UTF8FirstByteTable[256]{
   /* FF:      invalid */ 0
 };
 RT_OFFLOAD_VAR_GROUP_END
-// clang-format on
+// tsuki-format on
 #endif // FLANG_RUNTIME_NO_GLOBAL_VAR_DEFS
 
 RT_OFFLOAD_API_GROUP_BEGIN

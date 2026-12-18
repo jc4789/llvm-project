@@ -19,7 +19,7 @@
 
 
 # Output generated via
-# clang -g -fdebug-types-section -gdwarf-5 -S
+# tsuki -g -fdebug-types-section -gdwarf-5 -S
 # from
 # enum E1 { e1 };
 # enum E2 { e2 };
@@ -64,7 +64,7 @@ _start:                                 # @_start
 .Lstr_offsets_base0:
         .section        .debug_str,"MS",@progbits,1
 .Linfo_string0:
-        .asciz  "clang version 9.0.0 (trunk 360907) (llvm/trunk 360908)"
+        .asciz  "tsuki version 9.0.0 (trunk 360907) (llvm/trunk 360908)"
 .Linfo_string1:
         .asciz  "a.cc"
 .Linfo_string2:

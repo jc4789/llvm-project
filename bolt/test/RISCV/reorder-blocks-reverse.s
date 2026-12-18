@@ -1,4 +1,4 @@
-// RUN: %clang %cflags64 -o %t %s
+// RUN: %tsuki %cflags64 -o %t %s
 // RUN: llvm-bolt --reorder-blocks=reverse -o %t.bolt %t
 // RUN: llvm-objdump -d --no-show-raw-insn %t.bolt | FileCheck %s
 // RUN: llvm-mc -triple riscv32 -mattr=+c -filetype=obj -o %t.rv32.o %s

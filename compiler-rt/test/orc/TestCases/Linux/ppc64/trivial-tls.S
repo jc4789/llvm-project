@@ -1,4 +1,4 @@
-// RUN: %clang -c -o %t %s
+// RUN: %tsuki -c -o %t %s
 // RUN: %llvm_jitlink %t
 
 // REQUIRES: disabled

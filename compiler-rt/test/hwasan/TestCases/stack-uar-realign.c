@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan -g %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsuki_hwasan -g %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 // Dynamic stack realignment causes debug info locations to use non-FP-relative
 // offsets because stack frames are realigned below FP, which means that we

@@ -18,7 +18,7 @@
 ;   }
 ;
 ; Compilation Flags:
-;   clang --target=bpf -mcpu=v4 -O2 -emit-llvm -S test.c
+;   tsuki --target=bpf -mcpu=v4 -O2 -emit-llvm -S test.c
 
 .ifdef GEN
 ;--- test.ll

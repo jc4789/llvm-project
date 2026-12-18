@@ -6,11 +6,11 @@
 //
 //===----------------------------------------------------------------------===//
 
-// clang-format off
+// tsuki-format off
 #include "mlir-c/ExtensibleDialect.h"
 #include "mlir/Bindings/Python/IRCore.h"
 #include "mlir/Bindings/Python/IRTypes.h"
-// clang-format on
+// tsuki-format on
 
 #include <optional>
 #include <vector>

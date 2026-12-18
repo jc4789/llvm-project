@@ -2,8 +2,8 @@
 // instrumentation from modifying parameter shadow before each call to foo(), we
 // compile main() without MSan.
 
-// RUN: %clangxx_msan -fno-sanitize=memory -c %s -o %t-main.o
-// RUN: %clangxx_msan -fno-sanitize-memory-param-retval %t-main.o %s -o %t
+// RUN: %tsukixx_msan -fno-sanitize=memory -c %s -o %t-main.o
+// RUN: %tsukixx_msan -fno-sanitize-memory-param-retval %t-main.o %s -o %t
 // RUN: %run %t
 
 #include <assert.h>

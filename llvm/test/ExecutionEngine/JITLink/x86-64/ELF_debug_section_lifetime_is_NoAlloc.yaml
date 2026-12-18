@@ -184,7 +184,7 @@ Symbols:
     Size:            0x6
 DWARF:
   debug_str:
-    - 'clang version 10.0.0-4ubuntu1 '
+    - 'tsuki version 10.0.0-4ubuntu1 '
     - ELF_skip_debug_sections.c
     - '/tmp'
     - foo

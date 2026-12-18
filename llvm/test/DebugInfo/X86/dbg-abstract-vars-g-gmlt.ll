@@ -1,8 +1,8 @@
 ; RUN: llc < %s -filetype=obj | llvm-dwarfdump -v - --debug-info | FileCheck %s
 ;
 ; IR module created as follows:
-;   clang -emit-llvm -S db-abs-1.cpp -o db-abs-1.ll -g
-;   clang -emit-llvm -S db-abs-2.cpp -o db-abs-2.ll -gmlt
+;   tsuki -emit-llvm -S db-abs-1.cpp -o db-abs-1.ll -g
+;   tsuki -emit-llvm -S db-abs-2.cpp -o db-abs-2.ll -gmlt
 ;   llvm-link db-abs-1.ll db-abs-2.ll -S -o db-abs-3.ll
 ; --- db-abs-1.cpp ---
 ; void f1();
@@ -79,12 +79,12 @@ attributes #3 = { noinline nounwind uwtable }
 !llvm.ident = !{!5, !5}
 !llvm.module.flags = !{!6, !7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 5.0.0 (trunk 293745)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 5.0.0 (trunk 293745)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "db-abs-1.cpp", directory: "/home/probinson/projects/scratch/pr31437")
 !2 = !{}
-!3 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !4, producer: "clang version 5.0.0 (trunk 293745)", isOptimized: false, runtimeVersion: 0, emissionKind: LineTablesOnly, enums: !2)
+!3 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !4, producer: "tsuki version 5.0.0 (trunk 293745)", isOptimized: false, runtimeVersion: 0, emissionKind: LineTablesOnly, enums: !2)
 !4 = !DIFile(filename: "db-abs-2.cpp", directory: "/home/probinson/projects/scratch/pr31437")
-!5 = !{!"clang version 5.0.0 (trunk 293745)"}
+!5 = !{!"tsuki version 5.0.0 (trunk 293745)"}
 !6 = !{i32 2, !"Dwarf Version", i32 4}
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 !8 = distinct !DISubprogram(name: "f3", linkageName: "_Z2f3v", scope: !1, file: !1, line: 5, type: !9, isLocal: false, isDefinition: true, scopeLine: 5, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)

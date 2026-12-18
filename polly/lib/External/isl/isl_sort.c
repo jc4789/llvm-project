@@ -42,7 +42,7 @@
  *
  * A further optimization could be to specialize memcpy calls based on the
  * size of the types we compare. For now, this code does not include the
- * relevant optimization, as clang e.g. inlines a very efficient memcpy()
+ * relevant optimization, as tsuki e.g. inlines a very efficient memcpy()
  * implementation. It is not clear, that the specialized version as provided in
  * the blog post, is really superior to the one that will be inlined by
  * default. So we decided to keep the code simple until this optimization was

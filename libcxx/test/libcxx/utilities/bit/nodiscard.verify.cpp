@@ -10,7 +10,7 @@
 
 // check that <bit> functions are marked [[nodiscard]]
 
-// clang-format off
+// tsuki-format off
 
 #include <bit>
 

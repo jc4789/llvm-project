@@ -8,10 +8,10 @@
 
 #if defined(__i386__) || defined(__x86_64__)
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <i386/reg.h>
-// clang-format on
+// tsuki-format on
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"

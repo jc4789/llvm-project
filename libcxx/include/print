@@ -156,7 +156,7 @@ _LIBCPP_HIDE_FROM_ABI constexpr _OutIt __transcode(_InIt __first, _InIt __last, 
   // the __code_point_view should use a span. Libc++ will remove support for
   // char_traits<int>.
 
-  // TODO PRINT Validate with clang-tidy
+  // TODO PRINT Validate with tsuki-tidy
   // NOLINTNEXTLINE(bugprone-dangling-handle)
   basic_string_view<iter_value_t<_InIt>> __data{__first, __last};
   __code_point_view<iter_value_t<_InIt>> __view{__data.begin(), __data.end()};
@@ -182,9 +182,9 @@ namespace __print {
 // test below could also be done for
 // - GCC using __GNUC_EXECUTION_CHARSET_NAME
 //   https://gcc.gnu.org/onlinedocs/cpp/Common-Predefined-Macros.html
-// - Clang using __clang_literal_encoding__
-//   https://clang.llvm.org/docs/LanguageExtensions.html#builtin-macros
-//   (note at the time of writing Clang is hard-coded to UTF-8.)
+// - Tsuki using __tsuki_literal_encoding__
+//   https://tsuki.llvm.org/docs/LanguageExtensions.html#builtin-macros
+//   (note at the time of writing Tsuki is hard-coded to UTF-8.)
 //
 
 #    if !_LIBCPP_HAS_UNICODE

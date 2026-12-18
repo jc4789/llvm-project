@@ -187,7 +187,7 @@ y:
 .Linfo_string8:
 	.asciz	"char"                          # string offset=38
 .Linfo_string9:
-	.asciz	"clang version 15.0.0" # string offset=43
+	.asciz	"tsuki version 15.0.0" # string offset=43
 .Linfo_string10:
 	.asciz	"main.cpp"                      # string offset=177
 .Linfo_string11:
@@ -454,7 +454,7 @@ y:
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z3usePiS_

@@ -4,7 +4,7 @@
 // not a multiple of 4.
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %clang %cflags -fPIC -pie %t.o -o %t.exe -nostdlib -Wl,-q
+# RUN: %tsuki %cflags -fPIC -pie %t.o -o %t.exe -nostdlib -Wl,-q
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-bolt %t.exe -o %t.bolt --use-old-text=0 --lite=0 \
 # RUN:   --align-functions-max-bytes=1 \

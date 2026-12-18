@@ -41,7 +41,7 @@ define ptr @rv_marker_1_retain() {
 ; WINABI-NEXT:   nop
 ;
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   ret ptr %call
 }
 
@@ -56,7 +56,7 @@ define ptr @rv_marker_1_unsafeClaim() {
 ; CHECK-NEXT:    retq
 ;
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
   ret ptr %call
 }
 
@@ -78,7 +78,7 @@ define void @rv_marker_2_select(i32 %c) {
 entry:
   %tobool.not = icmp eq i32 %c, 0
   %.sink = select i1 %tobool.not, i32 2, i32 1
-  %call1 = call ptr @foo0(i32 %.sink) [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call1 = call ptr @foo0(i32 %.sink) [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   tail call void @foo2(ptr %call1)
   ret void
 }
@@ -100,7 +100,7 @@ define void @rv_marker_3() personality ptr @__gxx_personality_v0 {
 ; CHECK-NEXT: Ltmp0:
 ;
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   invoke void @objc_object(ptr %call) #5
           to label %invoke.cont unwind label %lpad
 
@@ -134,7 +134,7 @@ define void @rv_marker_4() personality ptr @__gxx_personality_v0 {
 entry:
   %s = alloca %struct.S, align 1
   call void @llvm.lifetime.start.p0(i64 1, ptr nonnull %s) #2
-  %call = invoke ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = invoke ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
           to label %invoke.cont unwind label %lpad
 
 invoke.cont:                                      ; preds = %entry
@@ -184,7 +184,7 @@ define ptr @rv_marker_5_indirect_call() {
 ;
 entry:
   %lv = load ptr, ptr @fptr, align 8
-  %call = call ptr %lv() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = call ptr %lv() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   tail call void @foo2(ptr %call)
   ret ptr %call
 }
@@ -204,7 +204,7 @@ define void @rv_marker_multiarg(i64 %a, i64 %b, i64 %c) {
 ; CHECK-NEXT:    popq    %rax
 ; CHECK-NEXT:    retq
 ;
-  %r = call ptr @foo(i64 %c, i64 %b, i64 %a) [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %r = call ptr @foo(i64 %c, i64 %b, i64 %a) [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   ret void
 }
 
@@ -217,7 +217,7 @@ define void @test_nonlazybind() {
 ; CHECK-NEXT:  movq    %rax, %rdi
 ; CHECK-NEXT:  callq   _objc_retainAutoreleasedReturnValue
 ;
-  %call1 = notail call ptr @foo_nonlazybind() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call1 = notail call ptr @foo_nonlazybind() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   ret void
 }
 
@@ -257,11 +257,11 @@ entry:
   br i1 %c.0, label %then, label %else
 
 then:
-  %call.0 = notail call ptr @fn1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call.0 = notail call ptr @fn1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   br label %exit
 
 else:
-  %call.1 = notail call ptr @fn2() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call.1 = notail call ptr @fn2() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   br label %exit
 
 exit:

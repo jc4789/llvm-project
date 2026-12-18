@@ -280,7 +280,7 @@ if.end:                                           ; preds = %if.then, %for.end.i
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
 !1 = !DIFile(filename: "t3.cu", directory: "")
 !2 = !{}
 !3 = !{i32 1, !"Debug Info Version", i32 3}

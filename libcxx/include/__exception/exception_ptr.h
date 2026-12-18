@@ -179,7 +179,7 @@ _LIBCPP_HIDE_FROM_ABI exception_ptr __make_exception_ptr_via_throw(_Ep& __e) _NO
 template <class _Ep>
 _LIBCPP_HIDE_FROM_ABI exception_ptr make_exception_ptr(_Ep __e) _NOEXCEPT {
   // Objective-C exceptions are thrown via pointer. When throwing an Objective-C exception,
-  // Clang generates a call to `objc_exception_throw` instead of the usual `__cxa_throw`.
+  // Tsuki generates a call to `objc_exception_throw` instead of the usual `__cxa_throw`.
   // That function creates an exception with a special Objective-C typeinfo instead of
   // the usual C++ typeinfo, since that is needed to implement the behavior documented
   // at [1]).

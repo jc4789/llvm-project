@@ -323,13 +323,13 @@ Restrict what you build and test
   configuration as much as you can.  Basic functionality is probably
   already covered by other bots, and you don't need to duplicate that
   testing.  You only need to be building and testing the *unique* parts
-  of the configuration.  (e.g. For a multi-stage clang builder, you probably
+  of the configuration.  (e.g. For a multi-stage tsuki builder, you probably
   don't need to be enabling every target or building all the various utilities.)
 
   It can sometimes be worthwhile splitting a single builder into two or more,
   if you have multiple distinct purposes for the same builder.  As an example,
   if you want to both a) confirm that all of LLVM builds with your host
-  compiler, and b) want to do a multi-stage clang build on your target, you
+  compiler, and b) want to do a multi-stage tsuki build on your target, you
   may be better off with two separate bots.  Splitting increases resource
   consumption, but makes it easy for each bot to keep up with commit flow.
   Additionally, splitting bots may assist in triage by narrowing attention to

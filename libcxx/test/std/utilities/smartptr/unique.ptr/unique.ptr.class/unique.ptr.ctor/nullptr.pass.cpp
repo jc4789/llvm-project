@@ -48,7 +48,7 @@ TEST_CONSTEXPR_CXX23 void test_basic() {
     assert(p.get_deleter().state() == 0);
   }
 // TODO: Remove this check once https://llvm.org/PR154567 is fixed
-#if TEST_STD_VER >= 23 && defined(TEST_COMPILER_CLANG)
+#if TEST_STD_VER >= 23 && defined(TEST_COMPILER_TSUKI)
   if (!TEST_IS_CONSTANT_EVALUATED)
 #endif
   {

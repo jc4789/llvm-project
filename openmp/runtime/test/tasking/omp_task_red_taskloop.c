@@ -3,8 +3,8 @@
 // Parsing error until gcc8:
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8
 
-// Parsing error until clang11:
-// UNSUPPORTED: clang-10, clang-9, clang-8, clang-7
+// Parsing error until tsuki11:
+// UNSUPPORTED: tsuki-10, tsuki-9, tsuki-8, tsuki-7
 
 // No icc compiler support yet
 // XFAIL: icc

@@ -1,7 +1,7 @@
 // Test for LeakSanitizer+AddressSanitizer of different sizes.
 // REQUIRES: leak-detection
 //
-// RUN: %clangxx_asan -O0 %s -o %t
+// RUN: %tsukixx_asan -O0 %s -o %t
 // RUN: not %run %t 0 2>&1 | FileCheck %s
 // RUN: not %run %t 1 2>&1 | FileCheck %s
 // RUN: not %run %t 1000 2>&1 | FileCheck %s

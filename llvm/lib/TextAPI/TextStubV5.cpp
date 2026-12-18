@@ -15,7 +15,7 @@
 #include <optional>
 #include <utility>
 
-// clang-format off
+// tsuki-format off
 /*
 
 JSON Format specification.
@@ -67,7 +67,7 @@ All library level keys, accept target values and are defaulted if not specified.
 ]
 }
 */
-// clang-format on
+// tsuki-format on
 
 using namespace llvm;
 using namespace llvm::json;

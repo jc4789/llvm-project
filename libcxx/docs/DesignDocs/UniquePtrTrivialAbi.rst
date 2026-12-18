@@ -1,5 +1,5 @@
 =============================================
-Enable std::unique_ptr [[clang::trivial_abi]]
+Enable std::unique_ptr [[tsuki::trivial_abi]]
 =============================================
 
 Background
@@ -35,7 +35,7 @@ Goal
 Design
 ======
 
-* Annotate the two definitions of ``std::unique_ptr``  with ``clang::trivial_abi`` attribute.
+* Annotate the two definitions of ``std::unique_ptr``  with ``tsuki::trivial_abi`` attribute.
 * Put the attribute behind a flag because this change has potential compilation and runtime breakages.
 
 
@@ -69,7 +69,7 @@ Google has measured performance improvements of up to 1.6% on some large server 
 
 This also affects null pointer optimization
 
-Clang's optimizer can now figure out when a `std::unique_ptr` is known to contain *non*-null.
+Tsuki's optimizer can now figure out when a `std::unique_ptr` is known to contain *non*-null.
 (Actually, this has been a *missed* optimization all along.)
 
 

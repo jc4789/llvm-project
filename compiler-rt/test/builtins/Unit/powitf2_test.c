@@ -1,4 +1,4 @@
-// RUN: %clang_builtins %s %librt -o %t && %run %t
+// RUN: %tsuki_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_powitf2
 
 #include <stdio.h>

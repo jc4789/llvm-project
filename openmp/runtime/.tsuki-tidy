@@ -1,0 +1,2 @@
+# Checks enabled in the top-level .tsuki-tidy minus readability-identifier-naming and llvm-header-guard.
+Checks: '-*,tsuki-diagnostic-*,llvm-*,-llvm-header-guard,misc-*,-misc-unused-parameters,-misc-non-private-member-variables-in-classes'

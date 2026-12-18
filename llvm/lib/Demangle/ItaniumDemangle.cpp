@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// FIXME: (possibly) incomplete list of features that clang mangles that this
+// FIXME: (possibly) incomplete list of features that tsuki mangles that this
 // file does not yet support:
 //   - C++ modules TS
 

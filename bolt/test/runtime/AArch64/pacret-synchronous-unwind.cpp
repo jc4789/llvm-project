@@ -6,7 +6,7 @@
 //
 // REQUIRES: system-linux,bolt-runtime
 //
-// RUN: %clangxx --target=aarch64-unknown-linux-gnu \
+// RUN: %tsukixx --target=aarch64-unknown-linux-gnu \
 // RUN: -mbranch-protection=pac-ret \
 // RUN: -fno-asynchronous-unwind-tables \
 // RUN: %s -o %t.exe -Wl,-q

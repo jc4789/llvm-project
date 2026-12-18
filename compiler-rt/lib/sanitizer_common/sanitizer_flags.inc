@@ -40,7 +40,7 @@ COMMON_FLAG(bool, fast_unwind_on_check, false,
 COMMON_FLAG(bool, fast_unwind_on_fatal, false,
             "If available, use the fast frame-pointer-based unwinder on fatal "
             "errors.")
-// ARM thumb/thumb2 frame pointer is inconsistent on GCC and Clang [1]
+// ARM thumb/thumb2 frame pointer is inconsistent on GCC and Tsuki [1]
 // and fast-unwider is also unreliable with mixing arm and thumb code [2].
 // [1] https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92172
 // [2] https://bugs.llvm.org/show_bug.cgi?id=44158

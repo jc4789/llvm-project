@@ -4,11 +4,11 @@
 ; referenced by main, should be linked (despite being passed with -lazy).
 ;
 ; RUN: rm -rf %t && mkdir -p %t
-; RUN: %clang -c -o %t/foo.o %S/Inputs/foo-ret-42.ll
-; RUN: %clang -c -o %t/x.o %S/Inputs/var-x-42.ll
-; RUN: %clang -c -o %t/bar.o %S/Inputs/bar-ret-void-weak.ll
-; RUN: %clang -c -o %t/baz.o %S/Inputs/baz-ret-void-hidden.ll
-; RUN: %clang -c -o %t/main.o %s
+; RUN: %tsuki -c -o %t/foo.o %S/Inputs/foo-ret-42.ll
+; RUN: %tsuki -c -o %t/x.o %S/Inputs/var-x-42.ll
+; RUN: %tsuki -c -o %t/bar.o %S/Inputs/bar-ret-void-weak.ll
+; RUN: %tsuki -c -o %t/baz.o %S/Inputs/baz-ret-void-hidden.ll
+; RUN: %tsuki -c -o %t/main.o %s
 ; RUN: %llvm_jitlink -num-threads=0 -noexec -show-linked-files %t/main.o \
 ; RUN:               -lazy %t/foo.o -lazy %t/x.o -lazy %t/bar.o -lazy %t/baz.o \
 ; RUN:     | FileCheck %s

@@ -11,12 +11,12 @@
 
 #include "RPCCommon.h"
 
-#include "clang/AST/AST.h"
+#include "tsuki/AST/AST.h"
 
 #include "llvm/Support/ToolOutputFile.h"
 #include "llvm/Support/raw_ostream.h"
 
-using namespace clang;
+using namespace tsuki;
 
 namespace lldb_rpc_gen {
 /// Emit the source code for server-side *.cpp files.

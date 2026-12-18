@@ -1,7 +1,7 @@
 // Ensure that we have a quiet startup when we don't have the XRay
 // instrumentation sleds.
 //
-// RUN: %clangxx -std=c++11 %s -o %t %xraylib
+// RUN: %tsukixx -std=c++11 %s -o %t %xraylib
 // RUN: env XRAY_OPTIONS="patch_premain=true verbosity=1" %run %t 2>&1 | \
 // RUN:    FileCheck %s --check-prefix NOISY
 // RUN: env XRAY_OPTIONS="patch_premain=true verbosity=0" %run %t 2>&1 | \

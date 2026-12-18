@@ -3,12 +3,12 @@ from lldbsuite.test.lldbtest import *
 from lldbsuite.test import lldbutil
 
 """
-This test ensures that we only create Clang AST nodes in our module AST
+This test ensures that we only create Tsuki AST nodes in our module AST
 when we actually need them.
 
 All tests in this file behave like this:
   1. Use LLDB to do something (expression evaluation, breakpoint setting, etc.).
-  2. Check that certain Clang AST nodes were not loaded during the previous
+  2. Check that certain Tsuki AST nodes were not loaded during the previous
      step.
 """
 
@@ -21,10 +21,10 @@ class TestCase(TestBase):
         # Only build this test once.
         self.build()
 
-    # Clang declaration kind we are looking for.
+    # Tsuki declaration kind we are looking for.
     class_decl_kind = "CXXRecordDecl"
     # FIXME: This shouldn't be a CXXRecordDecl, but that's how we model
-    # structs in Clang.
+    # structs in Tsuki.
     struct_decl_kind = "CXXRecordDecl"
 
     # The decls we use in this program in the format that
@@ -60,7 +60,7 @@ class TestCase(TestBase):
         self.assert_decl_not_loaded(self.unused_class_member_decl)
 
     def get_ast_dump(self):
-        """Returns the dumped Clang AST of the module as a string"""
+        """Returns the dumped Tsuki AST of the module as a string"""
         res = lldb.SBCommandReturnObject()
         ci = self.dbg.GetCommandInterpreter()
         ci.HandleCommand("target modules dump ast a.out", res)
@@ -69,8 +69,8 @@ class TestCase(TestBase):
 
     def decl_in_line(self, line, decl):
         """
-        Returns true iff the given line declares the given Clang decl.
-        The line is expected to be in the form of Clang's AST dump.
+        Returns true iff the given line declares the given Tsuki decl.
+        The line is expected to be in the form of Tsuki's AST dump.
         """
         line = line.rstrip() + "\n"
         decl_kind = "-" + decl[0] + " "
@@ -84,7 +84,7 @@ class TestCase(TestBase):
 
     def decl_completed_in_line(self, line, decl):
         """
-        Returns true iff the given line declares the given Clang decl and
+        Returns true iff the given line declares the given Tsuki decl and
         the decl was completed (i.e., it has no undeserialized declarations
         in it).
         """
@@ -93,7 +93,7 @@ class TestCase(TestBase):
             and not "<undeserialized declarations>" in line
         )
 
-    # The following asserts are used for checking if certain Clang declarations
+    # The following asserts are used for checking if certain Tsuki declarations
     # were loaded or not since the target was created.
 
     def assert_decl_loaded(self, decl):

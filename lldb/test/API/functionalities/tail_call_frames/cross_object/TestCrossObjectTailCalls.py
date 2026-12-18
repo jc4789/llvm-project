@@ -9,7 +9,7 @@ from lldbsuite.test import lldbutil
 
 @skipIfWasm  # no unwinder support for tail-call frames
 class TestCrossObjectTailCalls(TestBase):
-    @skipIf(compiler="clang", compiler_version=["<", "22.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "22.0"])
     @skipIf(dwarf_version=["<", "4"])
     @expectedFailureAll(oslist=["windows"], bugnumber="llvm.org/pr26265")
     def test_cross_object_tail_calls(self):

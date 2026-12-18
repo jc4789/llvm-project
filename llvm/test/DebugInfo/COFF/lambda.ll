@@ -13,7 +13,7 @@
 ; -----------------------------------------------------------------------------
 ;
 ; To regenerate the IR below compile the source code:
-;   $ clang lambda.cxx -S -emit-llvm -g -gcodeview
+;   $ tsuki lambda.cxx -S -emit-llvm -g -gcodeview
 ;
 ; CHECK:      FieldList ([[FIELDLIST_ID:0x[0-9A-F]+]]) {
 ; CHECK-NEXT:   TypeLeafKind: LF_FIELDLIST ({{.*}})
@@ -111,14 +111,14 @@ attributes #2 = { noinline nounwind optnone "correctly-rounded-divide-sqrt-fp-ma
 !llvm.module.flags = !{!3, !4, !5, !6}
 !llvm.ident = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 7.0.0 (trunk)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 7.0.0 (trunk)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "lambda.cxx", directory: "C:\5Cpath\5Cto", checksumkind: CSK_MD5, checksum: "8d860c432e3763effaf1658460a496c0")
 !2 = !{}
 !3 = !{i32 1, !"NumRegisterParameters", i32 0}
 !4 = !{i32 2, !"CodeView", i32 1}
 !5 = !{i32 2, !"Debug Info Version", i32 3}
 !6 = !{i32 1, !"wchar_size", i32 2}
-!7 = !{!"clang version 7.0.0 (trunk)"}
+!7 = !{!"tsuki version 7.0.0 (trunk)"}
 !8 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 1, type: !9, isLocal: false, isDefinition: true, scopeLine: 1, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)
 !9 = !DISubroutineType(types: !10)
 !10 = !{!11, !11, !12, !12}

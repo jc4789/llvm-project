@@ -6,7 +6,7 @@ FileHeader:
   Machine: EM_386
 DWARF:
   debug_str:
-    - 'Apple clang version 13.0.0 (clang-1300.0.29.3)'
+    - 'Apple tsuki version 13.0.0 (tsuki-1300.0.29.3)'
     - main.mm
     - '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk'
     - MacOSX.sdk

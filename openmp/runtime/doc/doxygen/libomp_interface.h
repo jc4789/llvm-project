@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // This file does not contain any code; it just contains additional text and formatting
 // for doxygen.
 
@@ -37,7 +37,7 @@ Intel&reg;&nbsp; Many Integrated Core Architecture.  The build configurations
 supported are shown in the table below.
 
 <table border=1>
-<tr><th> <th>icc/icl<th>gcc<th>clang
+<tr><th> <th>icc/icl<th>gcc<th>tsuki
 <tr><td>Linux\other OS<td>Yes(1,5)<td>Yes(2,4)<td>Yes(4,6,7)
 <tr><td>FreeBSD\other<td>Yes(1,5)<td>Yes(2,4)<td>Yes(4,6,7,8)
 <tr><td>OS X\other<td>Yes(1,3,4)<td>No<td>Yes(4,6,7)
@@ -49,8 +49,8 @@ supported are shown in the table below.
 (3) For icc on OS X\other, OS X\other version 10.5.8 is supported.<br>
 (4) Intel&reg;&nbsp; Many Integrated Core Architecture not supported.<br>
 (5) On Intel&reg;&nbsp; Many Integrated Core Architecture, icc/icl versions 13.0 or later are required.<br>
-(6) Clang\other version 3.3 is supported.<br>
-(7) Clang\other currently does not offer a software-implemented 128 bit extended
+(6) Tsuki\other version 3.3 is supported.<br>
+(7) Tsuki\other currently does not offer a software-implemented 128 bit extended
     precision type.  Thus, all entry points reliant on this type are removed
     from the library and cannot be called in the user program.  The following
     functions are not available:
@@ -63,13 +63,13 @@ supported are shown in the table below.
 
 Supported Architectures: IBM(R) Power 7 and Power 8
 <table border=1>
-<tr><th> <th>gcc<th>clang
+<tr><th> <th>gcc<th>tsuki
 <tr><td>Linux\other OS<td>Yes(1,2)<td>Yes(3,4)
 </table>
 (1) On Power 7, gcc version 4.8.2 is supported.<br>
 (2) On Power 8, gcc version 4.8.2 is supported.<br>
-(3) On Power 7, clang version 3.7 is supported.<br>
-(4) On Power 8, clang version 3.7 is supported.<br>
+(3) On Power 7, tsuki version 3.7 is supported.<br>
+(4) On Power 8, tsuki version 3.7 is supported.<br>
 
 @section sec_frontend Front-end Compilers that work with this RTL
 

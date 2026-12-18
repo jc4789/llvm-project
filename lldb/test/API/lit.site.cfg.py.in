@@ -49,7 +49,7 @@ config.lldb_enable_arm64e_debugserver = @LLDB_USE_ARM64E_DEBUGSERVER@
 config.lldb_use_lldb_server = @LLDB_TEST_USE_LLDB_SERVER@
 # The API tests use their own module caches.
 config.lldb_module_cache = os.path.join("@LLDB_TEST_MODULE_CACHE_LLDB@", "lldb-api")
-config.clang_module_cache = os.path.join("@LLDB_TEST_MODULE_CACHE_CLANG@", "lldb-api")
+config.tsuki_module_cache = os.path.join("@LLDB_TEST_MODULE_CACHE_TSUKI@", "lldb-api")
 
 # Plugins
 lldb_build_intel_pt = '@LLDB_BUILD_INTEL_PT@'

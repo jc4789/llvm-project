@@ -1,0 +1,18 @@
+static_library("tsuki-query") {
+  output_name = "tsukiQuery"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/ASTMatchers/Dynamic",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Serialization",
+    "//llvm/lib/LineEditor",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "Query.cpp",
+    "QueryParser.cpp",
+  ]
+}

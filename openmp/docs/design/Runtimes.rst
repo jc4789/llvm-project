@@ -759,7 +759,7 @@ LIBOMPTARGET_PROFILE
 """"""""""""""""""""
 
 ``LIBOMPTARGET_PROFILE`` allows ``libomptarget`` to generate time profile output
-similar to Clang's ``-ftime-trace`` option. This generates a JSON file based on
+similar to Tsuki's ``-ftime-trace`` option. This generates a JSON file based on
 `Chrome Tracing`_ that can be viewed with ``chrome://tracing`` or the
 `Speedscope App`_. The output will be saved to the filename specified by the
 environment variable. For multi-threaded applications, profiling in ``libomp``
@@ -855,7 +855,7 @@ provide the following output from the runtime library.
 
 .. code-block:: console
 
-    $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O3 -gline-tables-only zaxpy.cpp -o zaxpy
+    $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O3 -gline-tables-only zaxpy.cpp -o zaxpy
     $ env LIBOMPTARGET_INFO=-1 ./zaxpy
 
 .. code-block:: text
@@ -994,7 +994,7 @@ going wrong.
 
 .. code-block:: console
 
-    $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O3 -gline-tables-only sum.cpp -o sum
+    $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O3 -gline-tables-only sum.cpp -o sum
     $ ./sum
 
 .. code-block:: text
@@ -1016,7 +1016,7 @@ time of failure.
 
 .. code-block:: console
 
-    $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O3 -gline-tables-only sum.cpp -o sum
+    $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O3 -gline-tables-only sum.cpp -o sum
     $ env LIBOMPTARGET_INFO=4 ./sum
 
 .. code-block:: text
@@ -1104,7 +1104,7 @@ LIBOMPTARGET_JIT_OPT_LEVEL
 
 This environment variable can be used to change the optimization pipeline used
 to optimize the embedded device code as part of the device JIT. The value is
-corresponds to the ``-O{0,1,2,3}`` command line argument passed to ``clang``.
+corresponds to the ``-O{0,1,2,3}`` command line argument passed to ``tsuki``.
 
 LIBOMPTARGET_JIT_SKIP_OPT
 """"""""""""""""""""""""""
@@ -1590,7 +1590,7 @@ being used.
 
 .. code-block:: console
 
-    $ clang++ hello.c -fopenmp --offload-arch=gfx90a -lcgpu
+    $ tsuki++ hello.c -fopenmp --offload-arch=gfx90a -lcgpu
     $ env LIBOMPTARGET_DEBUG=1 ./a.out
     PluginInterface --> Running an RPC server on device 0
     ...

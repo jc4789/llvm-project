@@ -8,7 +8,7 @@ declare void @"StreamingCompatCleanup::~StreamingCompatCleanup"(ptr %this) nounw
 
 declare void @may_throw() "aarch64_pstate_sm_compatible"
 
-; This test models the kind of IR clang would emit for the following C++:
+; This test models the kind of IR tsuki would emit for the following C++:
 ;
 ; struct StreamingCleanup {
 ;     ~StreamingCleanup() __arm_streaming

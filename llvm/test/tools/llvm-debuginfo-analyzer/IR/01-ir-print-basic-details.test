@@ -18,22 +18,22 @@
 ; sorted by the debug information internal offset; it includes its lexical
 ; level and debug info format.
 
-; RUN: llvm-as %p/Inputs/test-clang.ll -o %t.test-clang.bc
+; RUN: llvm-as %p/Inputs/test-tsuki.ll -o %t.test-tsuki.bc
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level,format \
 ; RUN:                         --output-sort=offset \
 ; RUN:                         --print=scopes,symbols,types,lines,instructions \
-; RUN:                         %t.test-clang.bc 2>&1 | \
+; RUN:                         %t.test-tsuki.bc 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level,format \
 ; RUN:                         --output-sort=offset \
 ; RUN:                         --print=elements \
-; RUN:                         %t.test-clang.bc 2>&1 | \
+; RUN:                         %t.test-tsuki.bc 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [000]           {File} '{{.*}}test-clang.bc' -> Bitcode IR
+; ONE-NEXT: [000]           {File} '{{.*}}test-tsuki.bc' -> Bitcode IR
 ; ONE-EMPTY:
 ; ONE-NEXT: [001]             {CompileUnit} 'test.cpp'
 ; ONE-NEXT: [002]     2         {Function} extern not_inlined 'foo' -> 'int'

@@ -252,11 +252,11 @@ DeviceContext::loadBinary(llvm::StringRef Directory,
     llvm::StringRef Details =
         OlResult->Details ? OlResult->Details : "No details provided";
 
-    // clang-format off
+    // tsuki-format off
     return llvm::createStringError(
       llvm::Twine(Details) +
       " (code " + llvm::Twine(OlResult->Code) + ")");
-    // clang-format on
+    // tsuki-format on
   }
 
   return std::shared_ptr<DeviceImage>(
@@ -276,11 +276,11 @@ DeviceContext::getKernelHandle(ol_program_handle_t ProgramHandle,
     llvm::StringRef Details =
         OlResult->Details ? OlResult->Details : "No details provided";
 
-    // clang-format off
+    // tsuki-format off
     return llvm::createStringError(
       llvm::Twine(Details) +
       " (code " + llvm::Twine(OlResult->Code) + ")");
-    // clang-format on
+    // tsuki-format on
   }
 
   return Handle;

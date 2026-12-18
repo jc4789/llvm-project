@@ -1,4 +1,4 @@
-; These tests are based on clang/test/CodeGenCXX/mangle-ms-cxx11.cpp
+; These tests are based on tsuki/test/CodeGenCXX/mangle-ms-cxx11.cpp
 
 ; RUN: llvm-undname < %s | FileCheck %s
 

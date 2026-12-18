@@ -7,7 +7,7 @@ from lldbsuite.test import lldbutil
 
 @skipIfWasm  # _Float16/__bf16 are unsupported on the wasm target
 class TestCase(TestBase):
-    @skipIf(compiler="clang", compiler_version=["<", "17.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "17.0"])
     def test(self):
         self.build()
         lldbutil.run_to_source_breakpoint(
@@ -24,7 +24,7 @@ class TestCase(TestBase):
         )
 
         # When __bf16 is actually __fp16, f1 looks like it inherits from itself.
-        # Which clang allows but LLDB fails to evaluate.
+        # Which tsuki allows but LLDB fails to evaluate.
         if not is_arm_32_bit:
             self.expect_expr("f1", result_type="Foo<__fp16>")
 

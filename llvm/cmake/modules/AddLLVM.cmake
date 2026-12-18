@@ -5,7 +5,7 @@ include(LLVM-Config)
 include(DetermineGCCCompatible)
 
 # get_subproject_title(titlevar)
-#   Set ${outvar} to the title of the current LLVM subproject (Clang, MLIR ...)
+#   Set ${outvar} to the title of the current LLVM subproject (Tsuki, MLIR ...)
 #
 # The title is set in the subproject's top-level using the variable
 # LLVM_SUBPROJECT_TITLE. If it does not exist, it is assumed it is LLVM itself.
@@ -198,10 +198,10 @@ function(add_llvm_symbol_exports target_name export_file)
       COMMENT "Creating export file for ${target_name}")
     set(export_file_linker_flag "${CMAKE_CURRENT_BINARY_DIR}/${native_export_file}")
     if(MSVC)
-      # cl.exe or clang-cl, i.e. MSVC style command line interface
+      # cl.exe or tsuki-cl, i.e. MSVC style command line interface
       set(export_file_linker_flag "LINKER:/DEF:${export_file_linker_flag}")
     elseif(CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
-      # clang in msvc mode, calling a link.exe/lld-link style linker
+      # tsuki in msvc mode, calling a link.exe/lld-link style linker
       set(export_file_linker_flag "-Wl,/DEF:${export_file_linker_flag}")
     elseif(MINGW OR CYGWIN)
       # ${export_file_linker_flag}, which is the plain file name, works as is
@@ -734,12 +734,12 @@ function(llvm_add_library name)
   endif()
   set_target_properties(${name} PROPERTIES FOLDER "${subproject_title}/Libraries")
 
-  ## If were compiling with clang-cl use /Zc:dllexportInlines- to exclude inline
+  ## If were compiling with tsuki-cl use /Zc:dllexportInlines- to exclude inline
   ## class members from being dllexport'ed to reduce compile time.
   ## This will also keep us below the 64k exported symbol limit
-  ## https://blog.llvm.org/2018/11/30-faster-windows-builds-with-clang-cl_14.html
+  ## https://blog.llvm.org/2018/11/30-faster-windows-builds-with-tsuki-cl_14.html
   if(LLVM_BUILD_LLVM_DYLIB AND NOT LLVM_DYLIB_EXPORT_INLINES AND
-     MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Clang)
+     MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Tsuki)
     target_compile_options(${name} PUBLIC /Zc:dllexportInlines-)
     if(TARGET ${obj_name})
       target_compile_options(${obj_name} PUBLIC /Zc:dllexportInlines-)
@@ -755,7 +755,7 @@ function(llvm_add_library name)
     # When building shared objects for each target there are some internal APIs
     # that are used across shared objects which we can't hide.
     if (LLVM_BUILD_LLVM_DYLIB_VIS AND NOT BUILD_SHARED_LIBS AND NOT APPLE AND
-        (NOT (WIN32 OR CYGWIN) OR ((MINGW OR CYGWIN) AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")) AND
+        (NOT (WIN32 OR CYGWIN) OR ((MINGW OR CYGWIN) AND CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")) AND
         NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX") AND
         NOT DEFINED CMAKE_CXX_VISIBILITY_PRESET)
 
@@ -910,7 +910,7 @@ function(llvm_add_library name)
     llvm_externalize_debuginfo(${name})
     llvm_codesign(${name} ENTITLEMENTS ${ARG_ENTITLEMENTS} BUNDLE_PATH ${ARG_BUNDLE_PATH})
   endif()
-  # clang and newer versions of ninja use high-resolutions timestamps,
+  # tsuki and newer versions of ninja use high-resolutions timestamps,
   # but older versions of libtool on Darwin don't, so the archive will
   # often get an older timestamp than the last object that was added
   # or updated.  To fix this, we add a custom command to touch archive
@@ -1119,9 +1119,9 @@ macro(generate_llvm_objects name)
 
     set(INITLLVM_ARGS "")
 
-    # When Clang is invoked as an OS utility (e.g., c17), it needs to follow the POSIX specification
+    # When Tsuki is invoked as an OS utility (e.g., c17), it needs to follow the POSIX specification
     # for how utilities respond to signals.
-    if(${name} STREQUAL "clang")
+    if(${name} STREQUAL "tsuki")
       set(INITLLVM_ARGS ", /*InstallPipeSignalExitHandler=*/true, /*NeedsPOSIXUtilitySignalHandling=*/true")
     endif()
 
@@ -1282,7 +1282,7 @@ macro(add_llvm_executable name)
   endif()
 
   if(LLVM_BUILD_LLVM_DYLIB_VIS AND NOT LLVM_DYLIB_EXPORT_INLINES AND
-     MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Clang)
+     MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Tsuki)
     # This has to match how the libraries the executable is linked to are built or there be linker errors.
     target_compile_options(${name} PRIVATE /Zc:dllexportInlines-)
   endif()
@@ -1530,8 +1530,8 @@ function(export_executable_symbols target)
     # we aren't exporting.
     set_target_properties(${target} PROPERTIES INTERFACE_LINK_LIBRARIES "${other_libs}")
     # The default import library suffix that cmake uses for cygwin/mingw is
-    # ".dll.a", but for clang.exe that causes a collision with libclang.dll,
-    # where the import libraries of both get named libclang.dll.a. Use a suffix
+    # ".dll.a", but for tsuki.exe that causes a collision with libtsuki.dll,
+    # where the import libraries of both get named libtsuki.dll.a. Use a suffix
     # of ".exe.a" to avoid this.
     if(CYGWIN OR MINGW)
       set_target_properties(${target} PROPERTIES IMPORT_SUFFIX ".exe.a")
@@ -1803,7 +1803,7 @@ function(add_llvm_subdirectory project type name)
   endif()
 endfunction()
 
-# Add external project that may want to be built as part of llvm such as Clang,
+# Add external project that may want to be built as part of llvm such as Tsuki,
 # lld, and Polly. This adds two options. One for the source directory of the
 # project, which defaults to ${CMAKE_CURRENT_SOURCE_DIR}/${name}. Another to
 # enable or disable building it with everything else.
@@ -2265,7 +2265,7 @@ function(add_lit_target target comment)
   set_target_properties(${target} PROPERTIES XCODE_GENERATE_SCHEME ON)
 endfunction()
 
-# Convert a target name like check-clang to a variable name like CLANG.
+# Convert a target name like check-tsuki to a variable name like TSUKI.
 function(umbrella_lit_testsuite_var target outvar)
   if (NOT target MATCHES "^check-")
     message(FATAL_ERROR "umbrella lit suites must be check-*, not '${target}'")

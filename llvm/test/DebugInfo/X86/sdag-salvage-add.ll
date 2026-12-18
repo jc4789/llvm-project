@@ -80,7 +80,7 @@ attributes #3 = { nounwind }
 !llvm.module.flags = !{!25, !26, !27, !28}
 !llvm.ident = !{!29}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 6.0.0 (trunk 316467) (llvm/trunk 316466)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 6.0.0 (trunk 316467) (llvm/trunk 316466)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
 !1 = !DIFile(filename: "test.c", directory: "/")
 !2 = !{}
 !3 = !{!4, !18}
@@ -109,7 +109,7 @@ attributes #3 = { nounwind }
 !26 = !{i32 2, !"Debug Info Version", i32 3}
 !27 = !{i32 1, !"wchar_size", i32 4}
 !28 = !{i32 7, !"PIC Level", i32 2}
-!29 = !{!"clang version 6.0.0 (trunk 316467) (llvm/trunk 316466)"}
+!29 = !{!"tsuki version 6.0.0 (trunk 316467) (llvm/trunk 316466)"}
 !30 = !DILocation(line: 18, column: 14, scope: !6)
 !31 = !DILocation(line: 20, column: 37, scope: !6)
 !37 = !DILocation(line: 20, column: 44, scope: !6)

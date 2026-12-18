@@ -1,12 +1,12 @@
-// RUN: %clangxx_msan -O0 %s -o %t && %run %t
-// RUN: %clangxx_msan -O1 %s -o %t && %run %t
-// RUN: %clangxx_msan -O2 %s -o %t && %run %t
-// RUN: %clangxx_msan -O3 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O0 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O1 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O2 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O3 %s -o %t && %run %t
 
-// RUN: %clangxx_msan -O0 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
-// RUN: %clangxx_msan -O1 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
-// RUN: %clangxx_msan -O2 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
-// RUN: %clangxx_msan -O3 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O0 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O1 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O2 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O3 -D_FILE_OFFSET_BITS=64 %s -o %t && %run %t
 
 // Test that readdir64 is intercepted as well as readdir.
 

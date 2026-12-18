@@ -12,7 +12,7 @@
 
 // Test that invalid memory order arguments are diagnosed where possible.
 
-// clang-format off
+// tsuki-format off
 
 #include <atomic>
 

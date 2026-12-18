@@ -133,7 +133,7 @@ SMECallAttrs::SMECallAttrs(const CallBase &CB,
     CalledFn = SMEAttrs(*CalledFunction, RTLCI);
 
   // FIXME: We probably should not allow SME attributes on direct calls but
-  // clang duplicates streaming mode attributes at each callsite.
+  // tsuki duplicates streaming mode attributes at each callsite.
   assert((IsIndirect || ((Callsite | CalledFn) == CalledFn)) &&
          "SME attributes at callsite do not match declaration");
 

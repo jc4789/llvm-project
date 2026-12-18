@@ -29,7 +29,7 @@ constexpr bool test_signed() {
 
   static_assert(noexcept(std::saturating_add(minVal, maxVal)));
 
-  // clang-format off
+  // tsuki-format off
 
   // Limit values (-1, 0, 1, min, max)
 
@@ -86,7 +86,7 @@ constexpr bool test_signed() {
     assert(std::saturating_add(x, y) == maxVal); // saturated
   }
 
-  // clang-format on
+  // tsuki-format on
 
   return true;
 }
@@ -100,7 +100,7 @@ constexpr bool test_unsigned() {
 
   static_assert(noexcept(std::saturating_add(minVal, maxVal)));
 
-  // clang-format off
+  // tsuki-format off
 
   // Litmit values (0, 1, min, max)
 
@@ -135,7 +135,7 @@ constexpr bool test_unsigned() {
     assert(std::saturating_add(maxVal,           y) == maxVal); // saturated
   }
 
-  // clang-format on
+  // tsuki-format on
 
   return true;
 }

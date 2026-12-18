@@ -38,7 +38,7 @@ define dso_local ptr @rv_marker_1_retain() {
 ; CHECK-NEXT:    ldp x29, x30, [sp], #16 ; 16-byte Folded Reload
 ; CHECK-NEXT:    ret
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   ret ptr %call
 }
 
@@ -55,7 +55,7 @@ define dso_local ptr @rv_marker_1_unsafeClaim() {
 ; CHECK-NEXT:    ldp x29, x30, [sp], #16 ; 16-byte Folded Reload
 ; CHECK-NEXT:    ret
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
   ret ptr %call
 }
 
@@ -77,7 +77,7 @@ define dso_local void @rv_marker_2_select(i32 %c) {
 entry:
   %tobool.not = icmp eq i32 %c, 0
   %.sink = select i1 %tobool.not, i32 2, i32 1
-  %call1 = call ptr @foo0(i32 %.sink) [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call1 = call ptr @foo0(i32 %.sink) [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   tail call void @foo2(ptr %call1)
   ret void
 }
@@ -209,7 +209,7 @@ define dso_local void @rv_marker_3() personality ptr @__gxx_personality_v0 {
 ; CHECK-GI-NEXT:  Lcst_end0:
 ; CHECK-GI-NEXT:    .p2align 2, 0x0
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   invoke void @objc_object(ptr %call) #5
           to label %invoke.cont unwind label %lpad
 
@@ -383,7 +383,7 @@ define dso_local void @rv_marker_4() personality ptr @__gxx_personality_v0 {
 entry:
   %s = alloca %struct.S, align 1
   call void @llvm.lifetime.start.p0(i64 1, ptr nonnull %s) #2
-  %call = invoke ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = invoke ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
           to label %invoke.cont unwind label %lpad
 
 invoke.cont:                                      ; preds = %entry
@@ -464,7 +464,7 @@ define dso_local ptr @rv_marker_5_indirect_call() {
 ; CHECK-GI-NEXT:    .loh AdrpLdr Lloh8, Lloh9
 entry:
   %0 = load ptr, ptr @fptr, align 8
-  %call = call ptr %0() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  %call = call ptr %0() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   tail call void @foo2(ptr %call)
   ret ptr %call
 }
@@ -501,7 +501,7 @@ define dso_local void @rv_marker_multiarg(i64 %a, i64 %b, i64 %c) {
 ; CHECK-GI-NEXT:    bl _objc_retainAutoreleasedReturnValue
 ; CHECK-GI-NEXT:    ldp x29, x30, [sp], #16 ; 16-byte Folded Reload
 ; CHECK-GI-NEXT:    ret
-  call ptr @foo(i64 %c, i64 %b, i64 %a) [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  call ptr @foo(i64 %c, i64 %b, i64 %a) [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
   ret void
 }
 
@@ -517,7 +517,7 @@ define dso_local ptr @rv_marker_claim() {
 ; CHECK-NEXT:    ldp x29, x30, [sp], #16 ; 16-byte Folded Reload
 ; CHECK-NEXT:    ret
 entry:
-  %call = call ptr @foo1() [ "clang.arc.attachedcall"(ptr @objc_claimAutoreleasedReturnValue) ]
+  %call = call ptr @foo1() [ "tsuki.arc.attachedcall"(ptr @objc_claimAutoreleasedReturnValue) ]
   ret ptr %call
 }
 

@@ -27,7 +27,7 @@ X86_VENDOR(VENDOR_OTHER, "other", 5)
 #define X86_CPU_TYPE(ENUM, STR, ABI_VALUE)
 #endif
 
-// This list must match what is implemented in libgcc and compilert-rt. Clang
+// This list must match what is implemented in libgcc and compilert-rt. Tsuki
 // uses this to know how to implement __builtin_cpu_is.
 X86_CPU_TYPE(INTEL_BONNELL,          "bonnell",          1)
 X86_CPU_TYPE(INTEL_CORE2,            "core2",            2)
@@ -66,7 +66,7 @@ X86_CPU_TYPE(AMDFAM1A,               "amdfam1a",         20)
 #define X86_CPU_SUBTYPE(ENUM, STR, ABI_VALUE)
 #endif
 
-// This list must match what is implemented in libgcc and compilert-rt. Clang
+// This list must match what is implemented in libgcc and compilert-rt. Tsuki
 // uses this to know how to implement __builtin_cpu_is.
 X86_CPU_SUBTYPE(INTEL_COREI7_NEHALEM,        "nehalem",                 1)
 X86_CPU_SUBTYPE(INTEL_COREI7_WESTMERE,       "westmere",                2)

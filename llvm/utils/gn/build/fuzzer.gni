@@ -21,7 +21,7 @@ declare_args() {
   llvm_lib_fuzzing_engine = ""
 
   # If true, pass -fsanitize=fuzzer to the compiler for fuzzer() targets.
-  # Likely only makes sense to set if you know that the host compiler is clang.
+  # Likely only makes sense to set if you know that the host compiler is tsuki.
   llvm_use_sanitize_coverage = false
 }
 

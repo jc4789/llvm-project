@@ -6,7 +6,7 @@
 target datalayout = "e-m:e-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnu"
 
-; #pragma clang loop  vectorize(enable) unroll_count(4) vectorize_width(8)
+; #pragma tsuki loop  vectorize(enable) unroll_count(4) vectorize_width(8)
 ;
 ; Unroll count metadata should be replaced with unroll(disable).  Vectorize
 ; metadata should be untouched.
@@ -35,7 +35,7 @@ for.end:                                          ; preds = %for.body
 !3 = !{!"llvm.loop.unroll.count", i32 4}
 !4 = !{!"llvm.loop.vectorize.width", i32 8}
 
-; #pragma clang loop unroll(full)
+; #pragma tsuki loop unroll(full)
 ;
 ; An unroll disable metadata node is only added for the unroll count case.
 ; In this case, the loop has a full unroll metadata but can't be fully unrolled
@@ -66,7 +66,7 @@ for.end:                                          ; preds = %for.body, %entry
 !5 = !{!5, !6}
 !6 = !{!"llvm.loop.unroll.full"}
 
-; #pragma clang loop unroll(disable)
+; #pragma tsuki loop unroll(disable)
 ;
 ; Unroll metadata should not change.
 ;

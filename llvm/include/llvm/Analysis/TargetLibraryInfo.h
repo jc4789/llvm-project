@@ -395,7 +395,7 @@ public:
       return false;
     switch (F) {
     default: break;
-      // clang-format off
+      // tsuki-format off
     case LibFunc_acos:         case LibFunc_acosf:      case LibFunc_acosl:
     case LibFunc_asin:         case LibFunc_asinf:      case LibFunc_asinl:
     case LibFunc_atan2:        case LibFunc_atan2f:     case LibFunc_atan2l:
@@ -419,7 +419,7 @@ public:
     case LibFunc_memccpy:      case LibFunc_mempcpy:    case LibFunc_tan:
     case LibFunc_tanf:         case LibFunc_tanl:       case LibFunc_tanh:
     case LibFunc_tanhf:        case LibFunc_tanhl:
-      // clang-format on
+      // tsuki-format on
       return true;
     }
     return false;

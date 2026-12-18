@@ -1,4 +1,4 @@
-// RUN: %clang -std=c11 -O0 %s -o %t && %run %t
+// RUN: %tsuki -std=c11 -O0 %s -o %t && %run %t
 #include <stdlib.h>
 extern void *aligned_alloc (size_t alignment, size_t size);
 int main() {

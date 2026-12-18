@@ -1,0 +1,26 @@
+import("//tsuki/lib/StaticAnalyzer/Frontend/enable.gni")
+
+static_library("FrontendTool") {
+  output_name = "tsukiFrontendTool"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/include/tsuki/Config",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/CodeGen",
+    "//tsuki/lib/Driver",
+    "//tsuki/lib/ExtractAPI",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Frontend/Rewrite",
+    "//tsuki/lib/Options",
+    "//tsuki/lib/ScalableStaticAnalysis/Analyses",
+    "//tsuki/lib/ScalableStaticAnalysis/Core",
+    "//tsuki/lib/ScalableStaticAnalysis/Frontend",
+    "//tsuki/lib/ScalableStaticAnalysis/SourceTransformation",
+    "//llvm/lib/Option",
+    "//llvm/lib/Support",
+  ]
+  if (tsuki_enable_static_analyzer) {
+    deps += [ "//tsuki/lib/StaticAnalyzer/Frontend" ]
+  }
+  sources = [ "ExecuteCompilerInvocation.cpp" ]
+}

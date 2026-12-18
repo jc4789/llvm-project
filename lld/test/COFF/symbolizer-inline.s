@@ -7,7 +7,7 @@
 
 # Compiled from this cpp code, with modifications to add extra inline line and
 # file changes:
-# clang -cc1 -triple x86_64-windows-msvc -gcodeview -S test.cpp
+# tsuki -cc1 -triple x86_64-windows-msvc -gcodeview -S test.cpp
 #
 # __attribute__((always_inline)) int inlinee_2(int x) {
 #   return x + 1;
@@ -140,7 +140,7 @@ main:                                   # @main
 	movl	$11, 24(%rsp)
 .Ltmp6:
 # Same test as above but modify the .cv_inline_linetable to use an annotation
-# that clang doesn't emit.
+# that tsuki doesn't emit.
 # CHECK-NOT: inlinee_2
 # CHECK: main
 # CHECK-NEXT: C:\src\test.cpp:11:7
@@ -179,7 +179,7 @@ main:                                   # @main
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"clang version 12.0.0 (https://github.com/llvm/llvm-project.git 2ef947fe318d081b12add3d411bbb2af6373c66d)" # Null-terminated compiler version string
+	.asciz	"tsuki version 12.0.0 (https://github.com/llvm/llvm-project.git 2ef947fe318d081b12add3d411bbb2af6373c66d)" # Null-terminated compiler version string
 	.p2align	2
 .Ltmp12:
 .Ltmp10:

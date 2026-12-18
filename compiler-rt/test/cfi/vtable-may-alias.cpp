@@ -1,4 +1,4 @@
-// RUN: %clangxx_cfi -o %t %s
+// RUN: %tsukixx_cfi -o %t %s
 // RUN: %run %t
 
 // In this example, both __typeid_A_global_addr and __typeid_B_global_addr will

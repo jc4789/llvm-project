@@ -126,7 +126,7 @@ template <typename T>
 typename T::mapped_type *const DenseMapTest<T>::dummy_value_ptr = nullptr;
 
 // Register these types for testing.
-// clang-format off
+// tsuki-format off
 using DenseMapTestTypes = ::testing::Types<
     DenseMap<uint32_t, uint32_t>,
     DenseMap<uint32_t *, uint32_t *>,
@@ -138,7 +138,7 @@ using DenseMapTestTypes = ::testing::Types<
     SmallDenseMap<CtorTester, CtorTester, 4, CtorTesterMapInfo>,
     SmallDenseMap<EnumClass, uint32_t>,
     SmallDenseMap<std::optional<uint32_t>, uint32_t>>;
-// clang-format on
+// tsuki-format on
 
 TYPED_TEST_SUITE(DenseMapTest, DenseMapTestTypes, );
 

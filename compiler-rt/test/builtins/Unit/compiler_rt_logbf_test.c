@@ -1,4 +1,4 @@
-// RUN: %clang_builtins %s %librt -o %t && %run %t
+// RUN: %tsuki_builtins %s %librt -o %t && %run %t
 
 #define SINGLE_PRECISION
 #include "fp_lib.h"

@@ -1,0 +1,24 @@
+static_library("fuchsia") {
+  output_name = "tsukiTidyFuchsiaModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/google",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "DefaultArgumentsCallsCheck.cpp",
+    "DefaultArgumentsDeclarationsCheck.cpp",
+    "FuchsiaTidyModule.cpp",
+    "OverloadedOperatorCheck.cpp",
+    "StaticallyConstructedObjectsCheck.cpp",
+    "TemporaryObjectsCheck.cpp",
+    "TrailingReturnCheck.cpp",
+    "VirtualInheritanceCheck.cpp",
+  ]
+}

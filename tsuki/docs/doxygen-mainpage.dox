@@ -1,0 +1,15 @@
+/// \mainpage tsuki
+///
+/// \section main_intro Introduction
+/// Welcome to the tsuki project.
+///
+/// This documentation describes the **internal** software that makes
+/// up tsuki, not the **external** use of tsuki. There are no instructions
+/// here on how to use tsuki, only the APIs that make up the software. For
+/// usage instructions, please see the programmer's guide or reference
+/// manual.
+///
+/// \section main_caveat Caveat
+/// This documentation is generated directly from the source code with doxygen.
+/// Since tsuki is constantly under active development, what you're about to
+/// read is out of date!

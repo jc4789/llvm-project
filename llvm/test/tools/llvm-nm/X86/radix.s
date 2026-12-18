@@ -185,7 +185,7 @@ i24:
 	.size	i24, 4
 
 
-	.ident	"clang version 3.6.0 (tags/RELEASE_360/final)"
+	.ident	"tsuki version 3.6.0 (tags/RELEASE_360/final)"
 	.section	".note.GNU-stack","",@progbits
 
 //CHECK:    0000000000000000 B i0

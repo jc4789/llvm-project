@@ -40,7 +40,7 @@ with ThreadSanitizer option.
 
 <a id="org9a459f1"></a>
 
-# Build Archer within Clang/LLVM
+# Build Archer within Tsuki/LLVM
 
 This distribution of Archer is automatically built with the OpenMP runtime
 and automatically loaded by the OpenMP runtime.
@@ -57,13 +57,13 @@ and automatically loaded by the OpenMP runtime.
 To use archer, compile the application with the extra flag
 `-fsanitize=thread`:
 
-    clang -O3 -g -fopenmp -fsanitize=thread app.c
-    clang++ -O3 -g -fopenmp -fsanitize=thread app.cpp
+    tsuki -O3 -g -fopenmp -fsanitize=thread app.c
+    tsuki++ -O3 -g -fopenmp -fsanitize=thread app.cpp
 
-To compile Fortran applications, compile with gfortran, link with clang:
+To compile Fortran applications, compile with gfortran, link with tsuki:
 
     gfortran -g -c -fopenmp -fsanitize=thread app.f
-    clang -fopenmp -fsanitize=thread app.o -lgfortran
+    tsuki -fopenmp -fsanitize=thread app.o -lgfortran
 
 
 <a id="org110062c"></a>
@@ -195,7 +195,7 @@ Suppose our program is called *myprogram.c*:
 
 We compile the program as follow:
 
-    clang -fsanitize=thread -fopenmp -g myprogram.c -o myprogram
+    tsuki -fsanitize=thread -fopenmp -g myprogram.c -o myprogram
 
 Now we can run the program with the following commands:
 

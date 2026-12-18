@@ -5,7 +5,7 @@
 ; (char, int, uint16_t, uint32_t, uint64_t, negative ints) and NOT emitted
 ; for 128-bit integers or floating-point arrays.
 ;
-; Reduced from clang output for:
+; Reduced from tsuki output for:
 ;   using uint16_t = unsigned short;
 ;   using uint32_t = unsigned int;
 ;   using uint64_t = unsigned long long;
@@ -102,7 +102,7 @@ declare void @_Z3usePKv(ptr)
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "STR", linkageName: "_ZN4Test3STRE", scope: !2, file: !7, line: 9, type: !17, isLocal: false, isDefinition: true, declaration: !16)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.cpp", directory: "/tmp")
 !4 = !{!0, !5, !58, !60, !62, !64, !66, !68, !70, !72}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())

@@ -138,7 +138,7 @@
 #define LLDB_INVALID_ADDRESS_MASK UINT64_MAX
 
 // ignore GCC function attributes
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 #define __attribute__(X)
 #endif
 
@@ -147,7 +147,7 @@
 #define LLDB_DEPRECATED(MSG)                                                   \
   [[deprecated("This method is no longer supported: " MSG)]]
 
-#if defined(__clang__)
+#if defined(__tsuki__)
 #define LLDB_DEPRECATED_FIXME(MSG, FIX) __attribute__((deprecated(MSG, FIX)))
 #else
 #define LLDB_DEPRECATED_FIXME(MSG, FIX) LLDB_DEPRECATED(MSG)

@@ -1,11 +1,11 @@
-// RUN: %clangxx_tsan %s -o %t -DLockType=PthreadMutex
+// RUN: %tsukixx_tsan %s -o %t -DLockType=PthreadMutex
 // RUN: %deflake %run %t | FileCheck %s --check-prefix=CHECK --check-prefix=CHECK-NOT-SECOND
 // RUN: %env_tsan_opts=second_deadlock_stack=1 %deflake %run %t | FileCheck %s --check-prefix=CHECK --check-prefix=CHECK-SECOND
-// RUN: %clangxx_tsan %s -o %t -DLockType=PthreadSpinLock
+// RUN: %tsukixx_tsan %s -o %t -DLockType=PthreadSpinLock
 // RUN: %deflake %run %t | FileCheck %s
-// RUN: %clangxx_tsan %s -o %t -DLockType=PthreadRWLock
+// RUN: %tsukixx_tsan %s -o %t -DLockType=PthreadRWLock
 // RUN: %deflake %run %t | FileCheck %s --check-prefix=CHECK --check-prefix=CHECK-RD
-// RUN: %clangxx_tsan %s -o %t -DLockType=PthreadRecursiveMutex
+// RUN: %tsukixx_tsan %s -o %t -DLockType=PthreadRecursiveMutex
 // RUN: %deflake %run %t | FileCheck %s --check-prefix=CHECK --check-prefix=CHECK-REC
 #include "test.h"
 #undef NDEBUG

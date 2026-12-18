@@ -5,7 +5,7 @@
 #       padding with `.fill` directive, so it is likely to 
 #       overflow when packed with other files.
 # 
-# clang -g -S -gsplit-dwarf -gdwarf-4 hello.c
+# tsuki -g -S -gsplit-dwarf -gdwarf-4 hello.c
 #
 # #include <stdio.h>
 # void hello() {
@@ -97,7 +97,7 @@ hello:                                  # @hello
 .Linfo_string0:
 	.asciz	"hello"                         # string offset=0
 .Linfo_string1:
-	.asciz	"clang version 11.1.0 (https://github.com/llvm/llvm-project.git 173544ee3d09cdce8665f2097f677c31e1f1a9a1)" # string offset=6
+	.asciz	"tsuki version 11.1.0 (https://github.com/llvm/llvm-project.git 173544ee3d09cdce8665f2097f677c31e1f1a9a1)" # string offset=6
 .Linfo_string2:
 	.asciz	"hello.c"                       # string offset=111
 .Linfo_string3:
@@ -187,7 +187,7 @@ hello:                                  # @hello
 	.long	48                              # Compilation Unit Length
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 11.1.0 (https://github.com/llvm/llvm-project.git 173544ee3d09cdce8665f2097f677c31e1f1a9a1)"
+	.ident	"tsuki version 11.1.0 (https://github.com/llvm/llvm-project.git 173544ee3d09cdce8665f2097f677c31e1f1a9a1)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym printf

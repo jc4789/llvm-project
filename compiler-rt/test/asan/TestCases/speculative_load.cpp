@@ -1,8 +1,8 @@
 // Verifies that speculative loads from unions do not happen under asan.
-// RUN: %clangxx_asan -O0 %s -o %t && %run %t 2>&1
-// RUN: %clangxx_asan -O1 %s -o %t && %run %t 2>&1
-// RUN: %clangxx_asan -O2 %s -o %t && %run %t 2>&1
-// RUN: %clangxx_asan -O3 %s -o %t && %run %t 2>&1
+// RUN: %tsukixx_asan -O0 %s -o %t && %run %t 2>&1
+// RUN: %tsukixx_asan -O1 %s -o %t && %run %t 2>&1
+// RUN: %tsukixx_asan -O2 %s -o %t && %run %t 2>&1
+// RUN: %tsukixx_asan -O3 %s -o %t && %run %t 2>&1
 
 // MSVC doesn't support GCC style inline assembly
 // UNSUPPORTED: msvc

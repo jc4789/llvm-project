@@ -1,4 +1,4 @@
-// RUN: %clang_lsan %s -o %t
+// RUN: %tsuki_lsan %s -o %t
 // RUN: %env_lsan_opts=use_stacks=0 not %run %t 2>&1 | FileCheck %s
 
 /// Fails when only leak sanitizer is enabled

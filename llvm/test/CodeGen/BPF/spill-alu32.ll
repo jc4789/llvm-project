@@ -9,7 +9,7 @@
 ;     return 0;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -S -emit-llvm -O2 -mcpu=v3 t.c
+;   tsuki -target bpf -S -emit-llvm -O2 -mcpu=v3 t.c
 
 ; Function Attrs: nounwind
 define dso_local i32 @test(i32 %a, i32 %b, i32 %c, i64 %d, i32 %e) local_unnamed_addr #0 {

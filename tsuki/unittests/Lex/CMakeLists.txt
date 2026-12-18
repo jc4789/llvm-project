@@ -1,0 +1,25 @@
+add_tsuki_unittest(LexTests
+  DependencyDirectivesScannerTest.cpp
+  HeaderMapTest.cpp
+  HeaderSearchTest.cpp
+  LexerTest.cpp
+  LexHLSLRootSignatureTest.cpp
+  ModuleDeclStateTest.cpp
+  ModuleMapTest.cpp
+  NoTrivialPPDirectiveTracerTest.cpp
+  PPCallbacksTest.cpp
+  PPConditionalDirectiveRecordTest.cpp
+  PPDependencyDirectivesTest.cpp
+  PPMemoryAllocationsTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiLex
+  tsukiParse
+  tsukiSema
+  LINK_LIBS
+  LLVMTestingAnnotations
+  LLVMTestingSupport
+  LLVM_COMPONENTS
+  Support
+  )

@@ -1,0 +1,10 @@
+add_tsuki_unittest(TsukiSupportTests
+  TimeProfilerTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiFrontend
+  tsukiSerialization
+  LLVM_COMPONENTS
+  Support
+  )

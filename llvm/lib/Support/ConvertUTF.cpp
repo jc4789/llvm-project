@@ -71,13 +71,13 @@
  * This code extensively uses fall-through switches.
  * Keep the compiler from warning about that.
  */
-#if defined(__clang__) && defined(__has_warning)
+#if defined(__tsuki__) && defined(__has_warning)
 # if __has_warning("-Wimplicit-fallthrough")
 #  define ConvertUTF_DISABLE_WARNINGS \
-    _Pragma("clang diagnostic push")  \
-    _Pragma("clang diagnostic ignored \"-Wimplicit-fallthrough\"")
+    _Pragma("tsuki diagnostic push")  \
+    _Pragma("tsuki diagnostic ignored \"-Wimplicit-fallthrough\"")
 #  define ConvertUTF_RESTORE_WARNINGS \
-    _Pragma("clang diagnostic pop")
+    _Pragma("tsuki diagnostic pop")
 # endif
 #elif defined(__GNUC__)
 # define ConvertUTF_DISABLE_WARNINGS \

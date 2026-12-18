@@ -37,9 +37,9 @@ else ()
   set(POLLY_TEST_EXTRA_PATHS "")
   set(POLLY_TEST_DEPS llvm-config opt LLVMPolly FileCheck not count)
 
-  if (TARGET clang)
-    set(POLLY_TEST_C_COMPILER "${LLVM_TOOLS_BINARY_DIR}/clang${CMAKE_EXECUTABLE_SUFFIX}")
-    list(APPEND POLLY_TEST_DEPS clang)
+  if (TARGET tsuki)
+    set(POLLY_TEST_C_COMPILER "${LLVM_TOOLS_BINARY_DIR}/tsuki${CMAKE_EXECUTABLE_SUFFIX}")
+    list(APPEND POLLY_TEST_DEPS tsuki)
   endif ()
 endif()
 
@@ -101,13 +101,13 @@ if (POLLY_BUNDLED_ISL)
 endif (POLLY_BUNDLED_ISL)
 
 # Run polly-check-format as part of polly-check only if we are compiling with
-# clang, so clang-format is available.
-# if (TARGET clang-format) would be preferable, but this target is only added
+# tsuki, so tsuki-format is available.
+# if (TARGET tsuki-format) would be preferable, but this target is only added
 # after Polly, i.e. there is no such target yet at this point. The CMake cache
-# entry LLVM_TOOL_CLANG_BUILD will only be defined after clang has been
+# entry LLVM_TOOL_TSUKI_BUILD will only be defined after tsuki has been
 # configured at least once, i.e. format will be checked only after a rerun of
 # CMake's configure.
-if (LLVM_TOOL_CLANG_BUILD)
+if (LLVM_TOOL_TSUKI_BUILD)
   add_dependencies(check-polly polly-check-format)
 endif ()
 

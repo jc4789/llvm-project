@@ -1,6 +1,6 @@
 # Cross project tests, for tests that require access to multiple projects across
-# LLVM (e.g. clang, lld and lldb).
-# The subset inside debuginfo-tests invoke clang to generate programs with
+# LLVM (e.g. tsuki, lld and lldb).
+# The subset inside debuginfo-tests invoke tsuki to generate programs with
 # various types of debug info, and then run those programs under a debugger
 # such as GDB or LLDB to verify the results.
 set(LLVM_SUBPROJECT_TITLE "Cross-Project")
@@ -34,8 +34,8 @@ set(CROSS_PROJECT_TEST_DEPS
   split-file
   )
 
-if ("clang" IN_LIST LLVM_ENABLE_PROJECTS)
-  list(APPEND CROSS_PROJECT_TEST_DEPS clang)
+if ("tsuki" IN_LIST LLVM_ENABLE_PROJECTS)
+  list(APPEND CROSS_PROJECT_TEST_DEPS tsuki)
 endif()
 
 if ("mlir" IN_LIST LLVM_ENABLE_PROJECTS)
@@ -99,7 +99,7 @@ add_lit_testsuite(check-intrinsic-headers "Running intrinsic header tests"
 add_lit_testsuite(check-cross-amdgpu "Running AMDGPU cross-project tests"
   ${CMAKE_CURRENT_BINARY_DIR}/amdgpu
   EXCLUDE_FROM_CHECK_ALL
-  DEPENDS clang
+  DEPENDS tsuki
   )
 
 # DTLTO tests.

@@ -11,9 +11,9 @@
 #include "PDBASTParser.h"
 #include "PDBLocationToDWARFExpression.h"
 
-#include "clang/Lex/Lexer.h"
+#include "tsuki/Lex/Lexer.h"
 
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/Mangled.h"
 #include "lldb/Core/Module.h"
@@ -414,11 +414,11 @@ SymbolFilePDB::ParseCompileUnitFunctionForPDBFunc(const PDBSymbolFunc &pdb_func,
   }
 
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_type_system =
-    llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_type_system)
+  TypeSystemTsuki *tsuki_type_system =
+    llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_type_system)
     return nullptr;
-  clang_type_system->GetPDBParser()->GetDeclForSymbol(pdb_func);
+  tsuki_type_system->GetPDBParser()->GetDeclForSymbol(pdb_func);
 
   return func_sp.get();
 }
@@ -651,11 +651,11 @@ lldb_private::Type *SymbolFilePDB::ResolveTypeUID(lldb::user_id_t type_uid) {
   }
 
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_type_system =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_type_system)
+  TypeSystemTsuki *tsuki_type_system =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_type_system)
     return nullptr;
-  PDBASTParser *pdb = clang_type_system->GetPDBParser();
+  PDBASTParser *pdb = tsuki_type_system->GetPDBParser();
   if (!pdb)
     return nullptr;
 
@@ -687,13 +687,13 @@ bool SymbolFilePDB::CompleteType(lldb_private::CompilerType &compiler_type) {
     return false;
   }
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
+  TypeSystemTsuki *tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
 
-  if (!clang_ast_ctx)
+  if (!tsuki_ast_ctx)
     return false;
 
-  PDBASTParser *pdb = clang_ast_ctx->GetPDBParser();
+  PDBASTParser *pdb = tsuki_ast_ctx->GetPDBParser();
   if (!pdb)
     return false;
 
@@ -709,12 +709,12 @@ lldb_private::CompilerDecl SymbolFilePDB::GetDeclForUID(lldb::user_id_t uid) {
     return CompilerDecl();
   }
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_ast_ctx)
+  TypeSystemTsuki *tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_ast_ctx)
     return CompilerDecl();
 
-  PDBASTParser *pdb = clang_ast_ctx->GetPDBParser();
+  PDBASTParser *pdb = tsuki_ast_ctx->GetPDBParser();
   if (!pdb)
     return CompilerDecl();
 
@@ -726,7 +726,7 @@ lldb_private::CompilerDecl SymbolFilePDB::GetDeclForUID(lldb::user_id_t uid) {
   if (!decl)
     return CompilerDecl();
 
-  return clang_ast_ctx->GetCompilerDecl(decl);
+  return tsuki_ast_ctx->GetCompilerDecl(decl);
 }
 
 lldb_private::CompilerDeclContext
@@ -740,12 +740,12 @@ SymbolFilePDB::GetDeclContextForUID(lldb::user_id_t uid) {
   }
 
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_ast_ctx)
+  TypeSystemTsuki *tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_ast_ctx)
     return CompilerDeclContext();
 
-  PDBASTParser *pdb = clang_ast_ctx->GetPDBParser();
+  PDBASTParser *pdb = tsuki_ast_ctx->GetPDBParser();
   if (!pdb)
     return CompilerDeclContext();
 
@@ -757,7 +757,7 @@ SymbolFilePDB::GetDeclContextForUID(lldb::user_id_t uid) {
   if (!decl_context)
     return GetDeclContextContainingUID(uid);
 
-  return clang_ast_ctx->CreateDeclContext(decl_context);
+  return tsuki_ast_ctx->CreateDeclContext(decl_context);
 }
 
 lldb_private::CompilerDeclContext
@@ -771,12 +771,12 @@ SymbolFilePDB::GetDeclContextContainingUID(lldb::user_id_t uid) {
   }
 
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_ast_ctx)
+  TypeSystemTsuki *tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_ast_ctx)
     return CompilerDeclContext();
 
-  PDBASTParser *pdb = clang_ast_ctx->GetPDBParser();
+  PDBASTParser *pdb = tsuki_ast_ctx->GetPDBParser();
   if (!pdb)
     return CompilerDeclContext();
 
@@ -787,7 +787,7 @@ SymbolFilePDB::GetDeclContextContainingUID(lldb::user_id_t uid) {
   auto decl_context = pdb->GetDeclContextContainingSymbol(*symbol);
   assert(decl_context);
 
-  return clang_ast_ctx->CreateDeclContext(decl_context);
+  return tsuki_ast_ctx->CreateDeclContext(decl_context);
 }
 
 void SymbolFilePDB::ParseDeclsForContext(
@@ -801,17 +801,17 @@ void SymbolFilePDB::ParseDeclsForContext(
   }
 
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_ast_ctx)
+  TypeSystemTsuki *tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_ast_ctx)
     return;
 
-  PDBASTParser *pdb = clang_ast_ctx->GetPDBParser();
+  PDBASTParser *pdb = tsuki_ast_ctx->GetPDBParser();
   if (!pdb)
     return;
 
   pdb->ParseDeclsForDeclContext(
-      static_cast<clang::DeclContext *>(decl_ctx.GetOpaqueDeclContext()));
+      static_cast<tsuki::DeclContext *>(decl_ctx.GetOpaqueDeclContext()));
 }
 
 uint32_t
@@ -1522,22 +1522,22 @@ void SymbolFilePDB::AddSymbols(lldb_private::Symtab &symtab) {
   symtab.Finalize();
 }
 
-void SymbolFilePDB::DumpClangAST(Stream &s, llvm::StringRef filter,
+void SymbolFilePDB::DumpTsukiAST(Stream &s, llvm::StringRef filter,
                                  bool show_color) {
   auto type_system_or_err =
       GetTypeSystemForLanguage(lldb::eLanguageTypeC_plus_plus);
   if (auto err = type_system_or_err.takeError()) {
     LLDB_LOG_ERROR(GetLog(LLDBLog::Symbols), std::move(err),
-                   "Unable to dump ClangAST: {0}");
+                   "Unable to dump TsukiAST: {0}");
     return;
   }
 
   auto ts = *type_system_or_err;
-  TypeSystemClang *clang_type_system =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_type_system)
+  TypeSystemTsuki *tsuki_type_system =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_type_system)
     return;
-  clang_type_system->Dump(s.AsRawOstream(), filter, show_color);
+  tsuki_type_system->Dump(s.AsRawOstream(), filter, show_color);
 }
 
 void SymbolFilePDB::FindTypesByRegex(
@@ -1745,12 +1745,12 @@ PDBASTParser *SymbolFilePDB::GetPDBAstParser() {
   }
 
   auto ts = *type_system_or_err;
-  auto *clang_type_system =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_type_system)
+  auto *tsuki_type_system =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_type_system)
     return nullptr;
 
-  return clang_type_system->GetPDBParser();
+  return tsuki_type_system->GetPDBParser();
 }
 
 lldb_private::CompilerDeclContext
@@ -1765,18 +1765,18 @@ SymbolFilePDB::FindNamespace(lldb_private::ConstString name,
     return CompilerDeclContext();
   }
   auto ts = *type_system_or_err;
-  auto *clang_type_system =
-      llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang_type_system)
+  auto *tsuki_type_system =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki_type_system)
     return CompilerDeclContext();
 
-  PDBASTParser *pdb = clang_type_system->GetPDBParser();
+  PDBASTParser *pdb = tsuki_type_system->GetPDBParser();
   if (!pdb)
     return CompilerDeclContext();
 
-  clang::DeclContext *decl_context = nullptr;
+  tsuki::DeclContext *decl_context = nullptr;
   if (parent_decl_ctx)
-    decl_context = static_cast<clang::DeclContext *>(
+    decl_context = static_cast<tsuki::DeclContext *>(
         parent_decl_ctx.GetOpaqueDeclContext());
 
   auto namespace_decl =
@@ -1784,7 +1784,7 @@ SymbolFilePDB::FindNamespace(lldb_private::ConstString name,
   if (!namespace_decl)
     return CompilerDeclContext();
 
-  return clang_type_system->CreateDeclContext(namespace_decl);
+  return tsuki_type_system->CreateDeclContext(namespace_decl);
 }
 
 IPDBSession &SymbolFilePDB::GetPDBSession() { return *m_session_up; }

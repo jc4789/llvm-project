@@ -6,7 +6,7 @@ static int g_static_var = 123;
 int main (int argc, char const *argv[])
 {
     static int static_var = 123;
-    g_static_var = 123; // clang bug. Need to touch this variable, otherwise it disappears.
+    g_static_var = 123; // tsuki bug. Need to touch this variable, otherwise it disappears.
     int i = 0;                                  // breakpoint 1
     for (i=0; i<1; ++i)
     {

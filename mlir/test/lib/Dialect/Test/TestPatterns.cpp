@@ -548,7 +548,7 @@ public:
     MLIRContext *ctx = &getContext();
     mlir::RewritePatternSet patterns(ctx);
     patterns.add<
-        // clang-format off
+        // tsuki-format off
         ChangeBlockOp,
         CloneOp,
         CloneRegionBeforeOp,
@@ -559,7 +559,7 @@ public:
         MoveBeforeParentOp,
         ReplaceWithNewOp,
         SplitBlockHere
-        // clang-format on
+        // tsuki-format on
         >(ctx);
     SmallVector<Operation *> ops;
     getOperation()->walk([&](Operation *op) {

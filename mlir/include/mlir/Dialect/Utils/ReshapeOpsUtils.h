@@ -487,7 +487,7 @@ getLinearizedDimensions(ArrayRef<ReassociationIndices> reassociationIndices);
 /// class provides two functions that assist with directly forming the result
 /// of the extract slice by "tiling the CollapseShapeOp by 1".
 //// Example:
-// clang-format off
+// tsuki-format off
 /// ```
 /// %0 = linalg.generic ... -> tensor<3x7x11x10xf32>
 /// %1 = tensor.collapse_shape %0 [[0, 1, 2], [3]] : ... to tensor<341x10xf32>
@@ -511,7 +511,7 @@ getLinearizedDimensions(ArrayRef<ReassociationIndices> reassociationIndices);
 ///    scf.yield %6 : tensor<10x10xf32>
 /// }
 /// ```
-// clang-format on
+// tsuki-format on
 class SliceFromCollapseHelper {
 public:
   SliceFromCollapseHelper(ArrayRef<ReassociationIndices> reassociationIndices,

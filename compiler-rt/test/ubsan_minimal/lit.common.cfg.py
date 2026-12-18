@@ -20,19 +20,19 @@ config.name = "UBSan-Minimal" + config.name_suffix
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.clang] + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + compile_flags) + " "
 
 
 target_cflags = [get_required_attr(config, "target_cflags")]
-clang_ubsan_cflags = ["-fsanitize-minimal-runtime"] + target_cflags
-clang_ubsan_cxxflags = config.cxx_mode_flags + clang_ubsan_cflags
+tsuki_ubsan_cflags = ["-fsanitize-minimal-runtime"] + target_cflags
+tsuki_ubsan_cxxflags = config.cxx_mode_flags + tsuki_ubsan_cflags
 
-# Define %clang_min_runtime and %clangxx_min_runtime substitutions to use in test RUN lines.
+# Define %tsuki_min_runtime and %tsukixx_min_runtime substitutions to use in test RUN lines.
 config.substitutions.append(
-    ("%clang_min_runtime ", build_invocation(clang_ubsan_cflags))
+    ("%tsuki_min_runtime ", build_invocation(tsuki_ubsan_cflags))
 )
 config.substitutions.append(
-    ("%clangxx_min_runtime ", build_invocation(clang_ubsan_cxxflags))
+    ("%tsukixx_min_runtime ", build_invocation(tsuki_ubsan_cxxflags))
 )
 
 # Default test suffixes.

@@ -6,7 +6,7 @@ declare !dbg !12 i32 @declared_only()
 !llvm.dbg.cu = !{!5}
 
 !2 = !{i32 2, !"Debug Info Version", i32 3}
-!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !6, producer: "clang", emissionKind: FullDebug)
+!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !6, producer: "tsuki", emissionKind: FullDebug)
 !6 = !DIFile(filename: "a.cpp", directory: "/")
 !7 = !{}
 !11 = !DISubroutineType(types: !7)

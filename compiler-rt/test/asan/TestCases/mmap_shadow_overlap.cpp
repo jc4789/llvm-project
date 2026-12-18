@@ -1,6 +1,6 @@
 // Test that mmap with MAP_FIXED fails when attempting to overlap shadow memory.
 //
-// RUN: %clangxx_asan %s -o %t
+// RUN: %tsukixx_asan %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 //
 // REQUIRES: !windows

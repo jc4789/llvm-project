@@ -92,7 +92,7 @@ define i32 @f3(float %x) {
   ret i32 %xres
 }
 
-; Test float isnormal, from clang.
+; Test float isnormal, from tsuki.
 define i32 @f4(float %x) {
 ; CHECK-LABEL: f4:
 ; CHECK:       # %bb.0:
@@ -128,7 +128,7 @@ define i32 @f5(float %x) {
   ret i32 %xres
 }
 
-; Test isnormal, from clang.
+; Test isnormal, from tsuki.
 define i32 @f6(double %x) {
 ; CHECK-LABEL: f6:
 ; CHECK:       # %bb.0:
@@ -147,7 +147,7 @@ define i32 @f6(double %x) {
   ret i32 %xres
 }
 
-; Test isinf || isnan, from clang.
+; Test isinf || isnan, from tsuki.
 define i32 @f7(double %x) {
 ; CHECK-LABEL: f7:
 ; CHECK:       # %bb.0:

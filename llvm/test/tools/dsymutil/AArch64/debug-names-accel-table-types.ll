@@ -49,7 +49,7 @@ target triple = "arm64-apple-macosx14.5.0"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "q", scope: !2, file: !3, line: 9, type: !11, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 1", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: Apple)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 1", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: Apple)
 !3 = !DIFile(filename: "t.c", directory: "/")
 !4 = !{!0, !5}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -68,4 +68,4 @@ target triple = "arm64-apple-macosx14.5.0"
 !18 = !{i32 8, !"PIC Level", i32 2}
 !19 = !{i32 7, !"uwtable", i32 1}
 !20 = !{i32 7, !"frame-pointer", i32 1}
-!21 = !{!"clang version 1"}
+!21 = !{!"tsuki version 1"}

@@ -40,7 +40,7 @@
 #define _LIBCPP_SRC_INCLUDE_RYU_D2FIXED_H
 
 // Avoid formatting to keep the changes with the original code minimal.
-// clang-format off
+// tsuki-format off
 
 #include <__config>
 #include <cstdint>
@@ -55,6 +55,6 @@ void __append_nine_digits(uint32_t __digits, char* const __result);
 
 _LIBCPP_END_NAMESPACE_STD
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP_SRC_INCLUDE_RYU_D2FIXED_H

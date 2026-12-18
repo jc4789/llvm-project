@@ -62,7 +62,7 @@ main:
 	.size	main, .Lfunc_end0-.Lfunc_begin0
 	.cfi_endproc
 
-	.ident	"clang version 17.0.0"
+	.ident	"tsuki version 17.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _ZTISt9exception

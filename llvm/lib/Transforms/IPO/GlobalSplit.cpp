@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // This pass uses inrange annotations on GEP indices to split globals where
-// beneficial. Clang currently attaches these annotations to references to
+// beneficial. Tsuki currently attaches these annotations to references to
 // virtual table globals under the Itanium ABI for the benefit of the
 // whole-program virtual call optimization and control flow integrity passes.
 //

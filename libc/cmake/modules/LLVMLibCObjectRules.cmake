@@ -363,20 +363,20 @@ function(create_entrypoint_object fq_target_name)
   endif()
 
   if(LLVM_LIBC_ENABLE_LINTING AND TARGET ${internal_target_name})
-    if(NOT LLVM_LIBC_CLANG_TIDY)
+    if(NOT LLVM_LIBC_TSUKI_TIDY)
       message(FATAL_ERROR "Something is wrong!  LLVM_LIBC_ENABLE_LINTING is "
-              "ON but LLVM_LIBC_CLANG_TIDY is not set.")
+              "ON but LLVM_LIBC_TSUKI_TIDY is not set.")
     endif()
 
-    # We only want a second invocation of clang-tidy to run
+    # We only want a second invocation of tsuki-tidy to run
     # restrict-system-libc-headers if the compiler-resource-dir was set in
     # order to prevent false-positives due to a mismatch between the host
-    # compiler and the compiled clang-tidy.
+    # compiler and the compiled tsuki-tidy.
     if(COMPILER_RESOURCE_DIR)
       # We run restrict-system-libc-headers with --system-headers to prevent
       # transitive inclusion through compler provided headers.
       set(restrict_system_headers_check_invocation
-        COMMAND ${LLVM_LIBC_CLANG_TIDY} --system-headers
+        COMMAND ${LLVM_LIBC_TSUKI_TIDY} --system-headers
         --checks="-*,llvmlibc-restrict-system-libc-headers"
         # We explicitly set the resource dir here to match the
         # resource dir of the host compiler.
@@ -392,19 +392,19 @@ function(create_entrypoint_object fq_target_name)
 
     add_custom_target(
       ${fq_target_name}.__lint__
-      # --quiet is used to surpress warning statistics from clang-tidy like:
+      # --quiet is used to surpress warning statistics from tsuki-tidy like:
       #     Suppressed X warnings (X in non-user code).
-      # There seems to be a bug in clang-tidy where by even with --quiet some
-      # messages from clang's own diagnostics engine leak through:
+      # There seems to be a bug in tsuki-tidy where by even with --quiet some
+      # messages from tsuki's own diagnostics engine leak through:
       #     X warnings generated.
       # Until this is fixed upstream, we use -fno-caret-diagnostics to surpress
       # these.
-      COMMAND ${LLVM_LIBC_CLANG_TIDY}
+      COMMAND ${LLVM_LIBC_TSUKI_TIDY}
               "--extra-arg=-fno-caret-diagnostics" --quiet
               # Path to directory containing compile_commands.json
               -p ${PROJECT_BINARY_DIR}
               ${ADD_ENTRYPOINT_OBJ_SRCS}
-      # See above: this might be a second invocation of clang-tidy depending on
+      # See above: this might be a second invocation of tsuki-tidy depending on
       # the conditions above.
       ${restrict_system_headers_check_invocation}
       # We have two options for running commands, add_custom_command and
@@ -484,7 +484,7 @@ function(add_implementation name impl_name)
     "REQUIRE;SRCS;HDRS;DEPENDS;COMPILE_OPTIONS;MLLVM_COMPILE_OPTIONS" # Multi value arguments
     ${ARGN})
 
-  if("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+  if("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki")
     # Note that '-mllvm' needs to be prefixed with 'SHELL:' to prevent CMake flag deduplication.
     foreach(opt IN LISTS ADD_IMPL_MLLVM_COMPILE_OPTIONS)
       list(APPEND ADD_IMPL_COMPILE_OPTIONS "SHELL:-mllvm ${opt}")

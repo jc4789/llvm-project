@@ -68,10 +68,10 @@ static void printArgs(llvm::raw_ostream &os, llvm::ArrayRef<Remark::Arg> args) {
 
 /// Print the remark to the given output stream.
 /// Example output:
-// clang-format off
+// tsuki-format off
 /// [Missed] Category: Loop | Pass:Unroller |  Function=main | Reason="tripCount=4 < threshold=256"
 /// [Failure] LoopOptimizer | Reason="failed due to unsupported pattern"
-// clang-format on
+// tsuki-format on
 void Remark::print(llvm::raw_ostream &os, bool printLocation) const {
   // Header: [Type] pass:remarkName
   StringRef type = getRemarkTypeString();

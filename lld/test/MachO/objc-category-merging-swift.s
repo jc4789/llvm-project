@@ -60,7 +60,7 @@
 
 ;  ================== Generated from Swift: ==================
 ;; > xcrun swiftc --version
-;; swift-driver version: 1.109.2 Apple Swift version 6.0 (swiftlang-6.0.0.3.300 clang-1600.0.20.10)
+;; swift-driver version: 1.109.2 Apple Swift version 6.0 (swiftlang-6.0.0.3.300 tsuki-1600.0.20.10)
 ;; > xcrun swiftc -S SimpleClass.swift -o SimpleClass.s
 ; import Foundation
 ; @objc class SimpleClass: NSObject {

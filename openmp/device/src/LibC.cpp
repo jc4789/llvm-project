@@ -40,7 +40,7 @@ extern "C" {
 }
 
 namespace ompx {
-[[clang::no_builtin("printf")]] int printf(const char *Format, ...) {
+[[tsuki::no_builtin("printf")]] int printf(const char *Format, ...) {
   __builtin_va_list vlist;
   __builtin_va_start(vlist, Format);
   return ::vprintf(Format, vlist);

@@ -17,7 +17,7 @@
 ;   v1.MemberFunc(1,20,0);
 ;   return 1;
 ; }
-; $ clang t.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ tsuki t.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK:  MemberFuncId (0x100B) {
 ; CHECK:    TypeLeafKind: LF_MFUNC_ID (0x1602)
@@ -83,7 +83,7 @@ attributes #2 = { noinline nounwind optnone uwtable "correctly-rounded-divide-sq
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "funcVar", linkageName: "\01?funcVar@@3P6AXHMZZEA", scope: !2, file: !3, line: 4, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "t.cpp", directory: "D:\5Cupstream\5Cllvm\5Ctest\5CDebugInfo\5CCOFF", checksumkind: CSK_MD5, checksum: "d6582aff49f975763b736524db75f999")
 !4 = !{}
 !5 = !{!0}
@@ -97,7 +97,7 @@ attributes #2 = { noinline nounwind optnone uwtable "correctly-rounded-divide-sq
 !13 = !{i32 2, !"Debug Info Version", i32 3}
 !14 = !{i32 1, !"wchar_size", i32 2}
 !15 = !{i32 7, !"PIC Level", i32 2}
-!16 = !{!"clang version 7.0.0 "}
+!16 = !{!"tsuki version 7.0.0 "}
 !17 = distinct !DISubprogram(name: "f", linkageName: "\01?f@@YAHXZ", scope: !3, file: !3, line: 11, type: !18, isLocal: false, isDefinition: true, scopeLine: 11, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !18 = !DISubroutineType(types: !19)
 !19 = !{!10}

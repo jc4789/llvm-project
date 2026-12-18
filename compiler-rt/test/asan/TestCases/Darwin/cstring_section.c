@@ -1,6 +1,6 @@
 // Test that AddressSanitizer moves constant strings into a separate section.
 
-// RUN: %clang_asan -c -o %t %s
+// RUN: %tsuki_asan -c -o %t %s
 // RUN: llvm-objdump -s %t | FileCheck %s --implicit-check-not="Hello."
 
 // Check that "Hello.\n" is in __asan_cstring and not in __cstring.

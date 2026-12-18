@@ -3,7 +3,7 @@
 ; Test basic inline assembly can actually be assembled by the assembler.
 
 ; .ll code below is the result of this code run thru
-; clang -target wasm32-unknown-unknown-wasm -O2 -S -emit-llvm test.c
+; tsuki -target wasm32-unknown-unknown-wasm -O2 -S -emit-llvm test.c
 
 ; int main(int argc, const char *argv[]) {
 ;   int src = 1;

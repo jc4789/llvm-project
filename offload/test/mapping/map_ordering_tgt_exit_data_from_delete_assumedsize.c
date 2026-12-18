@@ -30,10 +30,10 @@ int main() {
     }
 
 #pragma omp target exit data map(from : p2x[0]) map(delete : p1x[ : ])
-    // clang-format off
+    // tsuki-format off
     // DEBUG: omptarget --> Pointer HstPtr=0x[[#%x,HOST_ADDR:]] falls within a range previously released
     // DEBUG: omptarget --> Moving {{.*}} bytes (tgt:0x{{.*}}) -> (hst:0x{{0*}}[[#HOST_ADDR]])
-    // clang-format on
+    // tsuki-format on
 
     // CHECK: After tgt exit data: 222
     printf("After tgt exit data: %d\n", x[1]);

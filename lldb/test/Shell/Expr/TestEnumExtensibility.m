@@ -1,6 +1,6 @@
 // UNSUPPORTED: system-linux, system-windows
 
-// RUN: %clangxx_host %s -c -g -o %t
+// RUN: %tsukixx_host %s -c -g -o %t
 // RUN: %lldb %t \
 // RUN:   -o "target var gClosed gOpen gNS gNSOpts" \
 // RUN:   -o "image dump ast" \

@@ -129,7 +129,7 @@ main:
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 7.0.0 (trunk 335774) (llvm/trunk 335775)"
+	.asciz	"tsuki version 7.0.0 (trunk 335774) (llvm/trunk 335775)"
 .Linfo_string1:
 	.asciz	"tiny.cc"
 .Linfo_string2:
@@ -177,7 +177,7 @@ main:
 .set _Z1av, .L.cfi.jumptable
 	.type	_Z1bv,@function
 .set _Z1bv, .L.cfi.jumptable+4
-	.ident	"clang version 7.0.0 (trunk 335774) (llvm/trunk 335775)"
+	.ident	"tsuki version 7.0.0 (trunk 335774) (llvm/trunk 335775)"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

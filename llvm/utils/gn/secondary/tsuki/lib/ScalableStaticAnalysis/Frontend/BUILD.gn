@@ -1,0 +1,13 @@
+static_library("Frontend") {
+  output_name = "tsukiScalableStaticAnalysisFrontend"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/ScalableStaticAnalysis/Core",
+    "//tsuki/lib/Sema",
+    "//llvm/lib/Support",
+  ]
+  sources = [ "TUSummaryExtractorFrontendAction.cpp" ]
+}

@@ -3,7 +3,7 @@
 ; RUN:   | FileCheck %s
 
 ; void test(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(2, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(2, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 64] = a[i] + b[i];
 ;   }

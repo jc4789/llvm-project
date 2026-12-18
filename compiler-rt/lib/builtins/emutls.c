@@ -26,7 +26,7 @@
 #define EMUTLS_SKIP_DESTRUCTOR_ROUNDS 0
 #endif
 
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 // MSVC raises a warning about a nonstandard extension being used for the 0
 // sized element in this array. Disable this for warn-as-error builds.
 #pragma warning(push)
@@ -39,7 +39,7 @@ typedef struct emutls_address_array {
   void *data[];
 } emutls_address_array;
 
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 #pragma warning(pop)
 #endif
 

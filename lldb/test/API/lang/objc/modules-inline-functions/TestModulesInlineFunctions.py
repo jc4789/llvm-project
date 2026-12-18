@@ -21,7 +21,7 @@ class ModulesInlineFunctionsTestCase(TestBase):
         )
 
         self.runCmd(
-            'settings set target.clang-module-search-paths "'
+            'settings set target.tsuki-module-search-paths "'
             + self.getSourceDir()
             + '"'
         )

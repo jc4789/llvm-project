@@ -12,6 +12,6 @@ int main() {
 // $ cp fission-ranges.cc /tmp/dbginfo/
 // $ cd /tmp/dbginfo
 // $ gcc -gsplit-dwarf -O2 -fPIC fission-ranges.cc -c -o obj2.o
-// $ clang -gsplit-dwarf -O2 -fsanitize=address -fPIC -Dmain=foo fission-ranges.cc -c -o obj1.o
+// $ tsuki -gsplit-dwarf -O2 -fsanitize=address -fPIC -Dmain=foo fission-ranges.cc -c -o obj1.o
 // $ gcc obj1.o obj2.o -shared -o <output>
 // $ objcopy --remove-section=.debug_aranges <output>

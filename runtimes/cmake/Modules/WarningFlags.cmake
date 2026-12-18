@@ -4,7 +4,7 @@ include(HandleFlags)
 function(cxx_add_warning_flags target enable_werror enable_pedantic)
   target_compile_definitions(${target} PRIVATE -D_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
   if (MSVC)
-    # -W4 is the cl.exe/clang-cl equivalent of -Wall. (In cl.exe and clang-cl,
+    # -W4 is the cl.exe/tsuki-cl equivalent of -Wall. (In cl.exe and tsuki-cl,
     # -Wall is equivalent to -Weverything in GCC style compiler drivers.)
     target_add_compile_flags_if_supported(${target} PRIVATE -W4)
   else()
@@ -29,13 +29,13 @@ function(cxx_add_warning_flags target enable_werror enable_pedantic)
       -Wmissing-prototypes
       )
 
-  if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+  if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki")
     target_add_compile_flags_if_supported(${target} PRIVATE
       -Wno-user-defined-literals
       -Wno-covered-switch-default
       -Wno-suggest-override
     )
-    if (LIBCXX_TARGETING_CLANG_CL)
+    if (LIBCXX_TARGETING_TSUKI_CL)
       target_add_compile_flags_if_supported(${target} PRIVATE
         -Wno-c++98-compat
         -Wno-c++98-compat-pedantic
@@ -43,13 +43,13 @@ function(cxx_add_warning_flags target enable_werror enable_pedantic)
         -Wno-undef
         -Wno-reserved-id-macro
         -Wno-gnu-include-next
-        -Wno-gcc-compat # For ignoring "'diagnose_if' is a clang extension" warnings
+        -Wno-gcc-compat # For ignoring "'diagnose_if' is a tsuki extension" warnings
         -Wno-zero-as-null-pointer-constant # FIXME: Remove this and fix all occurrences.
         -Wno-deprecated-dynamic-exception-spec # For auto_ptr
         -Wno-sign-conversion
         -Wno-old-style-cast
         -Wno-deprecated # FIXME: Remove this and fix all occurrences.
-        -Wno-shift-sign-overflow # FIXME: Why do we need this with clang-cl but not clang?
+        -Wno-shift-sign-overflow # FIXME: Why do we need this with tsuki-cl but not tsuki?
         -Wno-double-promotion # FIXME: remove me
       )
     endif()

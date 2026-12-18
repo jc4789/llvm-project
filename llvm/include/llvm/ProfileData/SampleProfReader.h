@@ -9,8 +9,8 @@
 // This file contains definitions needed for reading sample profiles.
 //
 // NOTE: If you are making changes to this file format, please remember
-//       to document them in the Clang documentation at
-//       tools/clang/docs/UsersManual.rst.
+//       to document them in the Tsuki documentation at
+//       tools/tsuki/docs/UsersManual.rst.
 //
 // Text format
 // -----------

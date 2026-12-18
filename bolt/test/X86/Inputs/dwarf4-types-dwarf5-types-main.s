@@ -399,7 +399,7 @@ main:                                   # @main
 .Ldebug_info_end2:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 15.0.0" # string offset=0
+	.asciz	"tsuki version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=146
 .Linfo_string2:
@@ -428,7 +428,7 @@ main:                                   # @main
 	.asciz	"f2"                            # string offset=263
 .Linfo_string14:
 	.asciz	"Foo2"                          # string offset=266
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

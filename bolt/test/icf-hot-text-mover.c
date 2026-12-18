@@ -2,10 +2,10 @@
 // Hot text mover functions are placed in special sections (e.g., .never_hugify)
 // to avoid being placed on hot/huge pages.
 
-// clang-format off
+// tsuki-format off
 
 // REQUIRES: system-linux, asserts
-// RUN: %clang %cflags -O0 %s -o %t.exe -Wl,-q
+// RUN: %tsuki %cflags -O0 %s -o %t.exe -Wl,-q
 // RUN: llvm-bolt %t.exe --icf --hot-text-move-sections=.never_hugify \
 // RUN:   -debug-only=bolt-icf -o %t.bolt 2>&1 | FileCheck %s
 

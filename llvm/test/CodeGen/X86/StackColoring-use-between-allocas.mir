@@ -74,7 +74,7 @@
 
   !0 = !{i32 1, !"wchar_size", i32 4}
   !1 = !{i32 7, !"PIC Level", i32 2}
-  !2 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git 82093e8fb7d65486ff450d33bf386aabd0d194f7)"}
+  !2 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 82093e8fb7d65486ff450d33bf386aabd0d194f7)"}
   !3 = !{i64 0, i64 16, !4}
   !4 = !{!5, !5, i64 0}
   !5 = !{!"omnipotent char", !6, i64 0}

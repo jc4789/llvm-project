@@ -5,7 +5,7 @@
 ; RUN: llc < %s -mtriple=armv7-linux-android -mcpu=cortex-a8 | FileCheck %s --check-prefix=SINCOS-GNU
 
 ; Combine sin / cos into a single call unless they may write errno (as
-; captured by readnone attrbiute, controlled by clang -fmath-errno
+; captured by readnone attrbiute, controlled by tsuki -fmath-errno
 ; setting).
 ; rdar://12856873
 

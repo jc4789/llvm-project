@@ -1,0 +1,31 @@
+static_library("google") {
+  output_name = "tsukiTidyGoogleModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/readability",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "AvoidNSObjectNewCheck.cpp",
+    "AvoidThrowingObjCExceptionCheck.cpp",
+    "AvoidUnderscoreInGoogletestNameCheck.cpp",
+    "DefaultArgumentsCheck.cpp",
+    "ExplicitMakePairCheck.cpp",
+    "FloatTypesCheck.cpp",
+    "FunctionNamingCheck.cpp",
+    "GlobalNamesInHeadersCheck.cpp",
+    "GlobalVariableDeclarationCheck.cpp",
+    "GoogleTidyModule.cpp",
+    "IntegerTypesCheck.cpp",
+    "OverloadedUnaryAndCheck.cpp",
+    "TodoCommentCheck.cpp",
+    "UpgradeGoogletestCaseCheck.cpp",
+    "UsingNamespaceDirectiveCheck.cpp",
+  ]
+}

@@ -20,9 +20,9 @@ namespace lldb_private {
 class DeclVendor {
 public:
   enum DeclVendorKind {
-    eClangModuleDeclVendor,
+    eTsukiModuleDeclVendor,
     eAppleObjCDeclVendor,
-    eLastClangDeclVendor,
+    eLastTsukiDeclVendor,
   };
   // Constructors and Destructors
   DeclVendor(DeclVendorKind kind) : m_kind(kind) {}

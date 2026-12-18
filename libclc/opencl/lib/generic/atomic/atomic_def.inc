@@ -33,7 +33,7 @@
       volatile ADDRSPACE __CLC_ATOMIC_GENTYPE *Ptr, memory_order Order,        \
       memory_scope Scope) {                                                    \
     return __CLC_IMPL_FUNCTION((ADDRSPACE __CLC_GENTYPE *)Ptr, Order,          \
-                               __opencl_get_clang_memory_scope(Scope));        \
+                               __opencl_get_tsuki_memory_scope(Scope));        \
   }
 #elif defined(__CLC_RETURN_VOID)
 #define __CLC_DEFINE_ATOMIC(ADDRSPACE)                                         \
@@ -41,7 +41,7 @@
       volatile ADDRSPACE __CLC_ATOMIC_GENTYPE *Ptr, __CLC_GENTYPE Value,       \
       memory_order Order, memory_scope Scope) {                                \
     __CLC_IMPL_FUNCTION((ADDRSPACE __CLC_GENTYPE *)Ptr, Value, Order,          \
-                        __opencl_get_clang_memory_scope(Scope));               \
+                        __opencl_get_tsuki_memory_scope(Scope));               \
   }
 #elif defined(__CLC_COMPARE_EXCHANGE)
 #define __CLC_DEFINE_ATOMIC(ADDRSPACE)                                         \
@@ -52,7 +52,7 @@
     __CLC_GENTYPE Comparator = *Expected;                                      \
     __CLC_GENTYPE RetValue = __CLC_IMPL_FUNCTION(                              \
         (ADDRSPACE __CLC_GENTYPE *)Ptr, Comparator, Desired, Success, Failure, \
-        __opencl_get_clang_memory_scope(Scope));                               \
+        __opencl_get_tsuki_memory_scope(Scope));                               \
     if (Comparator != RetValue) {                                              \
       *Expected = RetValue;                                                    \
       return false;                                                            \
@@ -65,7 +65,7 @@
       volatile ADDRSPACE __CLC_ATOMIC_GENTYPE *Ptr, __CLC_GENTYPE Value,       \
       memory_order Order, memory_scope Scope) {                                \
     return __CLC_IMPL_FUNCTION((ADDRSPACE __CLC_GENTYPE *)Ptr, Value, Order,   \
-                               __opencl_get_clang_memory_scope(Scope));        \
+                               __opencl_get_tsuki_memory_scope(Scope));        \
   }
 #endif
 

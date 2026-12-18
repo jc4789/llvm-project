@@ -106,7 +106,7 @@ and from the command line.
   ``CHECK-NOT``\ s.
 
   For example, "``--implicit-check-not warning:``" can be useful when testing
-  diagnostic messages from tools that don't have an option similar to ``clang
+  diagnostic messages from tools that don't have an option similar to ``tsuki
   -verify``. With this option FileCheck will verify that input does not contain
   warnings not covered by any ``CHECK:`` patterns.
 
@@ -512,13 +512,13 @@ The "CHECK-DAG:" directive
 
 If it's necessary to match strings that don't occur in a strictly sequential
 order, "``CHECK-DAG:``" could be used to verify them between two matches (or
-before the first match, or after the last match). For example, clang emits
+before the first match, or after the last match). For example, tsuki emits
 vtable globals in reverse order. Using ``CHECK-DAG:``, we can keep the checks
 in the natural order:
 
 .. code-block:: c++
 
-    // RUN: %clang_cc1 %s -emit-llvm -o - | FileCheck %s
+    // RUN: %tsuki_cc1 %s -emit-llvm -o - | FileCheck %s
 
     struct Foo { virtual void method(); };
     Foo f;  // emit vtable

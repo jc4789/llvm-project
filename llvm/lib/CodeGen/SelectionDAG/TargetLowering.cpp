@@ -6389,7 +6389,7 @@ TargetLowering::ConstraintWeight
       break;
     case 'r': // general register.
     case 'g': // general register, memory operand or immediate integer.
-              // note: Clang converts "g" to "imr".
+              // note: Tsuki converts "g" to "imr".
       if (CallOperandVal->getType()->isIntegerTy())
         weight = CW_Register;
       break;

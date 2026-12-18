@@ -1,8 +1,8 @@
-# We want to clang-format the generated files if possible, since OffloadAPI.h is
+# We want to tsuki-format the generated files if possible, since OffloadAPI.h is
 # the main public header for liboffload. Generate them in a temporary location,
-# then clang-format and copy them to the proper location. If clang-format is
+# then tsuki-format and copy them to the proper location. If tsuki-format is
 # missing just copy them.
-# Ideally we'd just clang-format them in place and avoid the copy but cmake
+# Ideally we'd just tsuki-format them in place and avoid the copy but cmake
 # gets confused about the same path being a byproduct of two custom commands.
 
 set(LLVM_TARGET_DEFINITIONS ${CMAKE_CURRENT_SOURCE_DIR}/OffloadAPI.td)
@@ -23,12 +23,12 @@ offload_tablegen(OffloadPrint.hpp -gen-print-header)
 add_public_tablegen_target(OffloadGenerate)
 
 add_custom_target(OffloadAPI DEPENDS OffloadGenerate)
-find_program(clang_format clang-format PATHS ${LLVM_TOOLS_BINARY_DIR} NO_DEFAULT_PATH)
-if (clang_format)
+find_program(tsuki_format tsuki-format PATHS ${LLVM_TOOLS_BINARY_DIR} NO_DEFAULT_PATH)
+if (tsuki_format)
     foreach(file IN LISTS files_to_copy)
       add_custom_command(
           OUTPUT ${file}
-          COMMAND ${clang_format} -i generated/${file}.gen
+          COMMAND ${tsuki_format} -i generated/${file}.gen
           COMMAND ${CMAKE_COMMAND} -E copy_if_different generated/${file}.gen ${CMAKE_CURRENT_BINARY_DIR}/${file}
           DEPENDS generated/${file}.gen
       )
@@ -36,7 +36,7 @@ if (clang_format)
       add_dependencies(OffloadAPI OffloadAPI.${file})
     endforeach()
 else()
-    message(WARNING "clang-format not found, the generated Offload API headers will not be formatted")
+    message(WARNING "tsuki-format not found, the generated Offload API headers will not be formatted")
     foreach(file IN LISTS files_to_copy)
         add_custom_command(
             OUTPUT ${file}

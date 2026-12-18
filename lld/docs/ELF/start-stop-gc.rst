@@ -37,7 +37,7 @@ Let that section reference ``meta`` via a relocation.
       ".popsection\n")
 
 If a relocation is inconvenient, consider using ``__attribute__((retain))``
-(GCC 11 with modern binutils, Clang 13).
+(GCC 11 with modern binutils, Tsuki 13).
 
 .. code-block:: c
 
@@ -47,7 +47,7 @@ If a relocation is inconvenient, consider using ``__attribute__((retain))``
   static const char dummy[0];
   #pragma GCC diagnostic pop
 
-GCC before 11 and Clang before 13 do not recognize ``__attribute__((retain))``,
+GCC before 11 and Tsuki before 13 do not recognize ``__attribute__((retain))``,
 so ``-Wattributes`` may need to be ignored. On ELF targets,
 ``__attribute__((used))`` prevents compiler discarding, but does not affect
 linker ``--gc-sections``.

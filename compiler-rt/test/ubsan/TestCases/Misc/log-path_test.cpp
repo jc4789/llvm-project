@@ -3,7 +3,7 @@
 // FIXME: https://code.google.com/p/address-sanitizer/issues/detail?id=316
 // XFAIL: android
 
-// RUN: %clangxx -fsanitize=undefined %s -O1 -o %t
+// RUN: %tsukixx -fsanitize=undefined %s -O1 -o %t
 
 // Regular run.
 // RUN: %run %t -4 2> %t.out

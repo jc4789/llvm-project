@@ -19,7 +19,7 @@
 # CHECK-EMPTY:
 
 # Test file generated with:
-#   clang -O2 --target=x86_64-windows-msvc test.c -nostdlib -c -o test.obj
+#   tsuki -O2 --target=x86_64-windows-msvc test.c -nostdlib -c -o test.obj
 #   lld-link -debug:symtab -dll -out:test.dll -entry:entry -export:exportFnAlias=aliasFunc -export:exportIntAlias=aliasInt test.obj
 # test.c:
 #   __declspec(dllexport) int exportInt;

@@ -18,7 +18,7 @@
 
 #ifndef ATOMIC_LLONG_LOCK_FREE
 #  if __has_extension(c_atomic) || __has_extension(cxx_atomic)
-#    define ATOMIC_LLONG_LOCK_FREE __CLANG_ATOMIC_LLONG_LOCK_FREE
+#    define ATOMIC_LLONG_LOCK_FREE __TSUKI_ATOMIC_LLONG_LOCK_FREE
 #  elif __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7)
 #    define ATOMIC_LLONG_LOCK_FREE __GCC_ATOMIC_LLONG_LOCK_FREE
 #  else
@@ -105,7 +105,7 @@ TEST(SanitizerCommon, AtomicStoreLoad) {
       ();
 }
 
-// Clang crashes while compiling this test for Android:
+// Tsuki crashes while compiling this test for Android:
 // http://llvm.org/bugs/show_bug.cgi?id=15587
 #if !SANITIZER_ANDROID
 template<typename T>

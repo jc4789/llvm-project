@@ -1,0 +1,12 @@
+[
+{
+  "directory": "DIR",
+  "command": "tsuki --analyze DIR/static-analyzer_tsuki.c",
+  "file": "DIR/static-analyzer_tsuki.c"
+},
+{
+  "directory": "DIR",
+  "command": "tsuki-cl --analyze -- DIR/static-analyzer_tsukicl.c",
+  "file": "DIR/static-analyzer_tsukicl.c"
+}
+]

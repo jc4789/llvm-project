@@ -2,7 +2,7 @@
 // protocol pointers will not be uniqued correctly and @protocol(NSObject) will
 // not match the runtime's pointer.
 //
-// RUN: %clang -c -o %t.o %s
+// RUN: %tsuki -c -o %t.o %s
 // RUN: %llvm_jitlink -preload libobjc.A.dylib %t.o
 //
 // REQUIRES: jit-compatible-osx-swift-runtime

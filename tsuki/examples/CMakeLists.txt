@@ -1,0 +1,13 @@
+if(NOT TSUKI_BUILD_EXAMPLES)
+  set_property(DIRECTORY PROPERTY EXCLUDE_FROM_ALL ON)
+  set(EXCLUDE_FROM_ALL ON)
+endif()
+
+if(TSUKI_PLUGIN_SUPPORT)
+  add_subdirectory(LLVMPrintFunctionNames)
+  add_subdirectory(PrintFunctionNames)
+  add_subdirectory(AnnotateFunctions)
+  add_subdirectory(Attribute)
+  add_subdirectory(CallSuperAttribute)
+  add_subdirectory(PluginsOrder)
+endif()

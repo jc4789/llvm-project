@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // REQUIRES: msvc
 
 // RUN: %build --compiler=msvc --nodefaultlib --std c++20 -o %t.exe -- %s

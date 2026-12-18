@@ -29,7 +29,7 @@ template <class _Tp>
 using __make_signed_t = __make_signed(_Tp);
 
 #else
-// clang-format off
+// tsuki-format off
 typedef __type_list<signed char,
         __type_list<signed short,
         __type_list<signed int,
@@ -43,7 +43,7 @@ typedef __type_list<signed char,
         >
 #  endif
         > > > > > __signed_types;
-// clang-format on
+// tsuki-format on
 
 template <class _Tp, bool = is_integral<_Tp>::value || is_enum<_Tp>::value>
 struct __make_signed{};
@@ -53,7 +53,7 @@ struct __make_signed<_Tp, true> {
   typedef typename __find_first<__signed_types, sizeof(_Tp)>::type type;
 };
 
-// clang-format off
+// tsuki-format off
 template <> struct __make_signed<bool,               true> {};
 template <> struct __make_signed<  signed short,     true> {typedef short     type;};
 template <> struct __make_signed<unsigned short,     true> {typedef short     type;};
@@ -67,7 +67,7 @@ template <> struct __make_signed<unsigned long long, true> {typedef long long ty
 template <> struct __make_signed<__int128_t,         true> {typedef __int128_t type;};
 template <> struct __make_signed<__uint128_t,        true> {typedef __int128_t type;};
 #  endif
-// clang-format on
+// tsuki-format on
 
 template <class _Tp>
 using __make_signed_t = __copy_cv_t<_Tp, typename __make_signed<__remove_cv_t<_Tp> >::type>;

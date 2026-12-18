@@ -1,7 +1,7 @@
 // Check that we detect malloc/delete mismatch only if the appropriate flag
 // is set.
 
-// RUN: %clangxx_asan -g %s -o %t 2>&1
+// RUN: %tsukixx_asan -g %s -o %t 2>&1
 
 // Find error and provide malloc context.
 // RUN: %env_asan_opts=alloc_dealloc_mismatch=1 not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK --check-prefix=ALLOC-STACK

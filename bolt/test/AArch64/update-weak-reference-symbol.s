@@ -1,6 +1,6 @@
 // This test checks whether BOLT can correctly handle relocations against weak symbols.
 
-// RUN: %clang %cflags -Wl,-z,notext -shared -Wl,-q %s -o %t.so
+// RUN: %tsuki %cflags -Wl,-z,notext -shared -Wl,-q %s -o %t.so
 // RUN: llvm-bolt %t.so -o %t.so.bolt
 // RUN: llvm-nm -n %t.so.bolt > %t.out.txt
 // RUN: llvm-objdump -z -dj .rodata %t.so.bolt >> %t.out.txt

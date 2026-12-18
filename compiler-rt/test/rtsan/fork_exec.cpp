@@ -1,8 +1,8 @@
-// RUN: %clangxx -fsanitize=realtime -DIS_NONBLOCKING=1 %s -o %t
+// RUN: %tsukixx -fsanitize=realtime -DIS_NONBLOCKING=1 %s -o %t
 // RUN: %env_rtsan_opts="halt_on_error=true" not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-HALT
 // RUN: %env_rtsan_opts="halt_on_error=false" %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-NOHALT
 
-// RUN: %clangxx -fsanitize=realtime -DIS_NONBLOCKING=0 %s -o %t
+// RUN: %tsukixx -fsanitize=realtime -DIS_NONBLOCKING=0 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-OK
 // RUN: %env_rtsan_opts="halt_on_error=false" %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-OK
 
@@ -18,7 +18,7 @@
 #include <unistd.h>
 
 #if IS_NONBLOCKING
-#  define MAYBE_NONBLOCKING [[clang::nonblocking]]
+#  define MAYBE_NONBLOCKING [[tsuki::nonblocking]]
 #else
 #  define MAYBE_NONBLOCKING
 #endif

@@ -12,7 +12,7 @@ It relies on:
 
 ```shell
 cd llvm-project
-cmake -B/tmp/build -Sllvm -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;libc' -DCMAKE_BUILD_TYPE=Release -DLIBC_INCLUDE_BENCHMARKS=Yes -G Ninja
+cmake -B/tmp/build -Sllvm -DLLVM_ENABLE_PROJECTS='tsuki;tsuki-tools-extra;libc' -DCMAKE_BUILD_TYPE=Release -DLIBC_INCLUDE_BENCHMARKS=Yes -G Ninja
 ninja -C /tmp/build libc.src.string.<mem_function>_benchmark
 ```
 

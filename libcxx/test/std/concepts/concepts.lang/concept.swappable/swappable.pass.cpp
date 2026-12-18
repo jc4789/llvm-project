@@ -33,7 +33,7 @@ struct expected {
   T y;
 };
 
-// clang-format off
+// tsuki-format off
 // Checks [concept.swappable]/2.1
 template <class T, class U>
 requires std::same_as<std::remove_cvref_t<T>, std::remove_cvref_t<U> > &&
@@ -64,7 +64,7 @@ constexpr bool check_swap_23(T x, T y) {
   std::ranges::swap(x, y);
   return x == e.x && y == e.y;
 }
-// clang-format on
+// tsuki-format on
 
 constexpr bool check_lvalue_adl_swappable() {
   auto x = lvalue_adl_swappable(0);

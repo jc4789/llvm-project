@@ -37,7 +37,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", runtimeVersion: 0, emissionKind: FullDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", runtimeVersion: 0, emissionKind: FullDebug)
 !1 = !DIFile(filename: "test.cc", directory: "")
 !2 = !{}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

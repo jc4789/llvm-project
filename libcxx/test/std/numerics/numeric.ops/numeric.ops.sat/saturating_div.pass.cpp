@@ -29,7 +29,7 @@ constexpr bool test_signed() {
 
   static_assert(noexcept(std::saturating_div(minVal, maxVal)));
 
-  // clang-format off
+  // tsuki-format off
 
   // Limit values (-1, 0, 1, min, max)
 
@@ -77,7 +77,7 @@ constexpr bool test_signed() {
     assert(std::saturating_div(biggerVal, lesserVal) == IntegerT{1});
   }
 
-  // clang-format on
+  // tsuki-format on
 
   return true;
 }
@@ -90,7 +90,7 @@ constexpr bool test_unsigned() {
   std::same_as<IntegerT> decltype(auto) _ = std::saturating_div(minVal, maxVal);
   static_assert(noexcept(std::saturating_div(minVal, maxVal)));
 
-  // clang-format off
+  // tsuki-format off
 
   // No limit values (0, 1, min, max)
 
@@ -119,7 +119,7 @@ constexpr bool test_unsigned() {
 
   // Unsigned integer division never overflows
 
-  // clang-format on
+  // tsuki-format on
 
   return true;
 }

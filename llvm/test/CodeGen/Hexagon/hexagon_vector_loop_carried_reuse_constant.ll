@@ -71,7 +71,7 @@ attributes #1 = { nounwind readnone }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"QuIC LLVM Hexagon Clang version hexagon-clang-82-2622 (based on LLVM 5.0.0)"}
+!0 = !{!"QuIC LLVM Hexagon Tsuki version hexagon-tsuki-82-2622 (based on LLVM 5.0.0)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

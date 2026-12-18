@@ -65,7 +65,7 @@ entry:
   call void @use_block(ptr %block) nounwind
   call void @llvm.objc.destroyWeak(ptr %block.captured) nounwind
   call void @llvm.objc.destroyWeak(ptr %w) nounwind
-  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 

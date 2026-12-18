@@ -33,7 +33,7 @@ Roadmap
   ``haveActiveVectorLength()``?).
 
 Result: VP usable for IR-level vectorizers (LV, VPlan, RegionVectorizer),
-potential integration in Clang with builtins.
+potential integration in Tsuki with builtins.
 
 2. CodeGen support
 ------------------

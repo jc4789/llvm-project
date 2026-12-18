@@ -33,7 +33,7 @@ attributes #0 = { nounwind }
 
 !llvm.ident = !{!0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0}
 
-!0 = !{!"Clang $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR (based on LLVM 3.9.0)"}
+!0 = !{!"Tsuki $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR (based on LLVM 3.9.0)"}
 !1 = !{!"branch_weights", i32 1073741824, i32 0}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"h", !4}

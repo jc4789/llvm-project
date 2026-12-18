@@ -35,7 +35,7 @@ For any other contradictions, consider the
 [golden rule](https://llvm.org/docs/CodingStandards.html#introduction)
 before choosing to update the style of existing code.
 
-All new code in LLDB should be formatted with clang-format. Existing code may
+All new code in LLDB should be formatted with tsuki-format. Existing code may
 not conform and should be updated prior to being modified. Bulk reformatting
 is discouraged.
 
@@ -98,7 +98,7 @@ be removed wherever possible.
 
 ## Error handling and use of assertions in LLDB
 
-Contrary to Clang, which is typically a short-lived process, LLDB
+Contrary to Tsuki, which is typically a short-lived process, LLDB
 debuggers stay up and running for a long time, often serving multiple
 debug sessions initiated by an IDE. For this reason LLDB code needs to
 be extra thoughtful about how to handle errors. Below are a couple

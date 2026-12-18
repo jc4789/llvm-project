@@ -1,0 +1,12 @@
+add_tsuki_unittest(CrossTUTests
+  CrossTranslationUnitTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiCrossTU
+  tsukiFrontend
+  tsukiSerialization
+  tsukiTooling
+  LLVM_COMPONENTS
+  Support
+  )

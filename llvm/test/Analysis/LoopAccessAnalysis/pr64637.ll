@@ -2,7 +2,7 @@
 ; RUN: opt -S -passes='print<access-info>' -pass-remarks-analysis=loop-vectorize -disable-output < %s 2>&1 | FileCheck %s
 
 ; Test that LoopVectorize don't report 'Use #pragma loop distribute(enable) to allow loop distribution'
-; when we already add #pragma clang loop distribute(enable).
+; when we already add #pragma tsuki loop distribute(enable).
 ;
 ; Testcase derived from the following C:
 ;
@@ -10,7 +10,7 @@
 ; void foo (int *restrict y, int *restrict x, int *restrict indices, int n)
 ; {
 ;   int k = 3;
-;   #pragma clang loop distribute(enable)
+;   #pragma tsuki loop distribute(enable)
 ;   for (int i = 0; i < n; i++) {
 ;     y[i + k * M] = y[i + k* M] + 1;
 ;     y[i + k * (M+1)] = indices[i] + 2;

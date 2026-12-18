@@ -17,7 +17,7 @@
 ;     return bar(ret);
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm -Xclang -disable-llvm-passes test.c
+;   tsuki -target bpf -O2 -S -emit-llvm -Xtsuki -disable-llvm-passes test.c
 
 ; Function Attrs: nounwind
 define dso_local i32 @test() {
@@ -81,7 +81,7 @@ declare void @llvm.lifetime.end.p0(i64 immarg, ptr nocapture)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 12.0.0 (https://github.com/llvm/llvm-project.git ca9c5433a6c31e372092fcd8bfd0e4fddd7e8784)"}
+!1 = !{!"tsuki version 12.0.0 (https://github.com/llvm/llvm-project.git ca9c5433a6c31e372092fcd8bfd0e4fddd7e8784)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"int", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

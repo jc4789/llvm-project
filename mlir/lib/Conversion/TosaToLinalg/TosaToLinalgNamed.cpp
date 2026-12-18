@@ -1128,7 +1128,7 @@ void mlir::tosa::populateTosaToLinalgNamedConversionPatterns(
         patterns->getContext());
   }
   patterns->add<
-      // clang-format off
+      // tsuki-format off
       ConvConverter<tosa::Conv3DOp, linalg::Conv3DNdhwcDhwcfOp, linalg::Conv3DNdhwcDhwcfQOp>,
       DepthwiseConvConverter,
       MatMulConverter,
@@ -1139,5 +1139,5 @@ void mlir::tosa::populateTosaToLinalgNamedConversionPatterns(
   patterns->add<
       MaxPool2dConverter
     >(converter, patterns->getContext());
-  // clang-format on
+  // tsuki-format on
 }

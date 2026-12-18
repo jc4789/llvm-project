@@ -13,7 +13,7 @@
 # - Verify generated profile
 REQUIRES: system-linux,bolt-runtime
 
-RUN: %clang %cflags -pie %p/Inputs/basic-instrumentation.s -Wl,-q -o %t.exe
+RUN: %tsuki %cflags -pie %p/Inputs/basic-instrumentation.s -Wl,-q -o %t.exe
 RUN: llvm-readelf -d %t.exe | FileCheck --check-prefix=DYN-FINI %s
 RUN: llvm-readelf -r %t.exe | FileCheck --check-prefix=RELOC-PIE %s
 RUN: llvm-bolt %t.exe -o %t --instrument \
@@ -23,7 +23,7 @@ RUN: rm -f %t.*.fdata
 RUN: %t
 RUN: cat %t.*.fdata | FileCheck %s
 
-RUN: %clang %cflags -pie %p/Inputs/basic-instrumentation.s -Wl,-q,-fini=0 -o %t-no-fini.exe
+RUN: %tsuki %cflags -pie %p/Inputs/basic-instrumentation.s -Wl,-q,-fini=0 -o %t-no-fini.exe
 RUN: llvm-readelf -d %t-no-fini.exe | FileCheck --check-prefix=DYN-NO-FINI %s
 RUN: llvm-readelf -r %t-no-fini.exe | FileCheck --check-prefix=RELOC-PIE %s
 RUN: llvm-bolt %t-no-fini.exe -o %t-no-fini --instrument \
@@ -33,7 +33,7 @@ RUN: rm -f %t-no-fini.*.fdata
 RUN: %t-no-fini
 RUN: cat %t-no-fini.*.fdata | FileCheck %s
 
-RUN: %clang %cflags -no-pie %p/Inputs/basic-instrumentation.s -Wl,-q,-fini=0 -o %t-no-pie-no-fini.exe
+RUN: %tsuki %cflags -no-pie %p/Inputs/basic-instrumentation.s -Wl,-q,-fini=0 -o %t-no-pie-no-fini.exe
 RUN: llvm-readelf -d %t-no-pie-no-fini.exe | FileCheck --check-prefix=DYN-NO-FINI %s
 RUN: llvm-readelf -r %t-no-pie-no-fini.exe | FileCheck --check-prefix=RELOC-NO-PIE %s
 RUN: llvm-bolt %t-no-pie-no-fini.exe -o %t-no-pie-no-fini --instrument \

@@ -23,7 +23,7 @@ struct R {
   bool operator()(S2, S2) const;
 };
 
-// clang-format off
+// tsuki-format off
 template<class F, class T, class U>
 requires std::relation<F, T, U>
 constexpr bool check_equivalence_relation_subsumes_relation() {
@@ -35,14 +35,14 @@ requires std::equivalence_relation<F, T, U> && true
 constexpr bool check_equivalence_relation_subsumes_relation() {
   return true;
 }
-// clang-format on
+// tsuki-format on
 
 static_assert(check_equivalence_relation_subsumes_relation<int (*)(int, int), int, int>());
 static_assert(check_equivalence_relation_subsumes_relation<int (*)(int, double), int, double>());
 static_assert(check_equivalence_relation_subsumes_relation<R, S1, S1>());
 static_assert(check_equivalence_relation_subsumes_relation<R, S1, S2>());
 
-// clang-format off
+// tsuki-format off
 template<class F, class T, class U>
 requires std::relation<F, T, U> && true
 constexpr bool check_relation_subsumes_equivalence_relation() {
@@ -54,14 +54,14 @@ requires std::equivalence_relation<F, T, U>
 constexpr bool check_relation_subsumes_equivalence_relation() {
   return false;
 }
-// clang-format on
+// tsuki-format on
 
 static_assert(check_relation_subsumes_equivalence_relation<int (*)(int, int), int, int>());
 static_assert(check_relation_subsumes_equivalence_relation<int (*)(int, double), int, double>());
 static_assert(check_relation_subsumes_equivalence_relation<R, S1, S1>());
 static_assert(check_relation_subsumes_equivalence_relation<R, S1, S2>());
 
-// clang-format off
+// tsuki-format off
 template<class F, class T, class U>
 requires std::equivalence_relation<F, T, T> && std::equivalence_relation<F, U, U>
 constexpr bool check_equivalence_relation_subsumes_itself() {
@@ -73,7 +73,7 @@ requires std::equivalence_relation<F, T, U>
 constexpr bool check_equivalence_relation_subsumes_itself() {
   return true;
 }
-// clang-format on
+// tsuki-format on
 
 static_assert(
     check_equivalence_relation_subsumes_itself<int (*)(int, int), int, int>());

@@ -3094,7 +3094,7 @@ struct GenericStmt {
 // R1503 interface-stmt -> INTERFACE [generic-spec] | ABSTRACT INTERFACE
 struct InterfaceStmt {
   UNION_CLASS_BOILERPLATE(InterfaceStmt);
-  // Workaround for clang with libstc++10 bug
+  // Workaround for tsuki with libstc++10 bug
   InterfaceStmt(Abstract x) : u{x} {}
 
   std::variant<std::optional<GenericSpec>, Abstract> u;

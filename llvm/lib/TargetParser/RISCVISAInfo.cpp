@@ -110,7 +110,7 @@ void RISCVISAInfo::printSupportedExtensions(StringMap<StringRef> &DescMap) {
     outs().indent(4) << P.Name << "\n";
 
   outs() << "\nUse -march to specify the target's extension.\n"
-            "For example, clang -march=rv32i_v1p0\n";
+            "For example, tsuki -march=rv32i_v1p0\n";
 }
 
 void RISCVISAInfo::printEnabledExtensions(

@@ -30,7 +30,7 @@ extern const char *TestMainArgv0;
 
 namespace {
 
-const char *CodeViewClang = "test-codeview-clang.o";
+const char *CodeViewTsuki = "test-codeview-tsuki.o";
 const char *CodeViewMsvc = "test-codeview-msvc.o";
 const char *CodeViewMsvcLib = "test-codeview-msvc.lib";
 const char *CodeViewMsvcLibContentName =
@@ -65,8 +65,8 @@ std::unique_ptr<LVReader> createReader(LVReaderHandler &ReaderHandler,
   return Reader;
 }
 
-// Check the logical elements basic properties (Clang - Codeview).
-void checkElementPropertiesClangCodeview(LVReader *Reader) {
+// Check the logical elements basic properties (Tsuki - Codeview).
+void checkElementPropertiesTsukiCodeview(LVReader *Reader) {
   LVScopeRoot *Root = Reader->getScopesRoot();
   LVScopeCompileUnit *CompileUnit =
       static_cast<LVScopeCompileUnit *>(getFirstScopeChild(Root));
@@ -74,10 +74,10 @@ void checkElementPropertiesClangCodeview(LVReader *Reader) {
       static_cast<LVScopeFunction *>(getFirstScopeChild(CompileUnit));
 
   EXPECT_EQ(Root->getFileFormatName(), "COFF-x86-64");
-  EXPECT_EQ(Root->getName(), CodeViewClang);
+  EXPECT_EQ(Root->getName(), CodeViewTsuki);
 
   EXPECT_EQ(CompileUnit->getBaseAddress(), 0u);
-  EXPECT_TRUE(CompileUnit->getProducer().starts_with("clang"));
+  EXPECT_TRUE(CompileUnit->getProducer().starts_with("tsuki"));
   EXPECT_EQ(CompileUnit->getName(), "test.cpp");
   LVSourceLanguage Language = CompileUnit->getSourceLanguage();
   EXPECT_TRUE(Language.isValid());
@@ -470,8 +470,8 @@ void elementProperties(SmallString<128> &InputsDir) {
   // Check logical elements properties.
   {
     std::unique_ptr<LVReader> Reader =
-        createReader(ReaderHandler, InputsDir, CodeViewClang);
-    checkElementPropertiesClangCodeview(Reader.get());
+        createReader(ReaderHandler, InputsDir, CodeViewTsuki);
+    checkElementPropertiesTsukiCodeview(Reader.get());
   }
   {
     std::unique_ptr<LVReader> Reader =
@@ -517,7 +517,7 @@ void elementSelection(SmallString<128> &InputsDir) {
 
   // Check logical elements selection.
   {
-    std::vector<SelectionInfo> DataClang = {
+    std::vector<SelectionInfo> DataTsuki = {
         {"* const int", &LVElement::getIsType},
         {"CONSTANT", &LVElement::getIsSymbol},
         {"INTEGER", &LVElement::getIsType},
@@ -530,8 +530,8 @@ void elementSelection(SmallString<128> &InputsDir) {
         {"movl", &LVElement::getIsLine},
         {"movl", &LVElement::getIsLine}};
     std::unique_ptr<LVReader> Reader =
-        createReader(ReaderHandler, InputsDir, CodeViewClang);
-    checkElementSelection(Reader.get(), DataClang, DataClang.size());
+        createReader(ReaderHandler, InputsDir, CodeViewTsuki);
+    checkElementSelection(Reader.get(), DataTsuki, DataTsuki.size());
   }
   {
     std::vector<SelectionInfo> DataMsvc = {
@@ -571,7 +571,7 @@ void compareElements(SmallString<128> &InputsDir) {
 
   // Check logical comparison.
   std::unique_ptr<LVReader> Reference =
-      createReader(ReaderHandler, InputsDir, CodeViewClang);
+      createReader(ReaderHandler, InputsDir, CodeViewTsuki);
   std::unique_ptr<LVReader> Target =
       createReader(ReaderHandler, InputsDir, CodeViewMsvc);
   checkElementComparison(Reference.get(), Target.get());

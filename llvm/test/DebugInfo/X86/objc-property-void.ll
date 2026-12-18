@@ -17,7 +17,7 @@
 ; @end
 ;
 ; with:
-; clang -S -emit-llvm -O0 -g
+; tsuki -S -emit-llvm -O0 -g
 
 ; ModuleID = '-'
 target datalayout = "e-m:o-i64:64-f80:128-n8:16:32:64-S128"

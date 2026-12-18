@@ -178,7 +178,7 @@ std::optional<MCFixupKind> SparcAsmBackend::getFixupKind(StringRef Name) const {
 }
 
 MCFixupKindInfo SparcAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
-  // clang-format off
+  // tsuki-format off
   const static MCFixupKindInfo InfosBE[Sparc::NumTargetFixupKinds] = {
       // name                    offset bits flags
       {"fixup_sparc_call30",     2,     30,  0},
@@ -190,7 +190,7 @@ MCFixupKindInfo SparcAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_sparc_call30",     0,     30,  0},
       {"fixup_sparc_13",         0,     13,  0},
   };
-  // clang-format on
+  // tsuki-format on
 
   if (!mc::isRelocation(Kind)) {
     if (Kind < FirstTargetFixupKind)

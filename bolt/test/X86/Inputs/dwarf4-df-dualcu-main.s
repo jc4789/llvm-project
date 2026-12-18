@@ -1,4 +1,4 @@
-# clang++ -g -gdwarf-4 -emit-llvm -S main.cpp
+# tsuki++ -g -gdwarf-4 -emit-llvm -S main.cpp
 # llc -O0 -mtriple=x86_64-unknown-linux-gnu main.ll
 # void use(int * x, int * y) {
 # *x += 4;
@@ -181,7 +181,7 @@ y:
 .Linfo_string8:
 	.asciz	"char"                          # string offset=38
 .Linfo_string9:
-	.asciz	"clang version 15.0.0"          # string offset=43
+	.asciz	"tsuki version 15.0.0"          # string offset=43
 .Linfo_string10:
 	.asciz	"main.cpp"                      # string offset=64
 .Linfo_string11:
@@ -414,7 +414,7 @@ y:
 	.quad	y
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

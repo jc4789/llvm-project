@@ -758,13 +758,13 @@ struct ThrowInfo {
 
 ORC_RT_INTERFACE void __stdcall __orc_rt_coff_cxx_throw_exception(
     void *pExceptionObject, ThrowInfo *pThrowInfo) {
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wmultichar"
+#ifdef __tsuki__
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wmultichar"
 #endif
   constexpr uint32_t EH_EXCEPTION_NUMBER = 'msc' | 0xE0000000;
-#ifdef __clang__
-#pragma clang diagnostic pop
+#ifdef __tsuki__
+#pragma tsuki diagnostic pop
 #endif
   constexpr uint32_t EH_MAGIC_NUMBER1 = 0x19930520;
   auto BaseAddr = COFFPlatformRuntimeState::get().findJITDylibBaseByPC(

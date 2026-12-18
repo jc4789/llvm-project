@@ -105,14 +105,14 @@ attributes #4 = { mustprogress nocallback nofree nosync nounwind willreturn memo
 !llvm.ident = !{!7}
 !llvm.pseudo_probe_desc = !{!8, !9, !10}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 17.0.0 ", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 17.0.0 ", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
 !1 = !DIFile(filename: "file.c", directory: "/tmp/")
 !2 = !{i32 2, !"Debug Info Version", i32 3}
 !3 = !{i32 1, !"wchar_size", i32 4}
 !4 = !{i32 7, !"uwtable", i32 2}
 !5 = !{i32 7, !"frame-pointer", i32 2}
 !6 = !{i32 1, !"EnableSplitLTOUnit", i32 0}
-!7 = !{!"clang version 17.0.0"}
+!7 = !{!"tsuki version 17.0.0"}
 !8 = !{i64 6699318081062747564, i64 4294967295, !"foo"}
 !9 = !{i64 7289175272376759421, i64 562954248388607, !"func"}
 !10 = !{i64 -2624081020897602054, i64 281582081721716, !"main"}

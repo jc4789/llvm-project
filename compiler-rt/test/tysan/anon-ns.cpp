@@ -1,6 +1,6 @@
-// RUN: %clangxx_tysan -O0 %s -c -o %t.o
-// RUN: %clangxx_tysan -O0 %s -DPMAIN -c -o %tm.o
-// RUN: %clangxx_tysan -O0 %t.o %tm.o -o %t
+// RUN: %tsukixx_tysan -O0 %s -c -o %t.o
+// RUN: %tsukixx_tysan -O0 %s -DPMAIN -c -o %tm.o
+// RUN: %tsukixx_tysan -O0 %t.o %tm.o -o %t
 // RUN: %run %t >%t.out 2>&1
 // RUN: FileCheck %s < %t.out
 

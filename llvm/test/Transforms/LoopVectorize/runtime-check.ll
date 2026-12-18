@@ -584,7 +584,7 @@ exit:
 !6 = !DILocation(line: 100, column: 1, scope: !5)
 !7 = !DILocation(line: 101, column: 1, scope: !5)
 !8 = !DILocation(line: 102, column: 1, scope: !5)
-!9 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
+!9 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
   file: !10,
   isOptimized: true, flags: "-O2",
   splitDebugFilename: "abc.debug", emissionKind: 2)

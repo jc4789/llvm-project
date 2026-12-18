@@ -566,7 +566,7 @@ namespace X86Disassembler {
 /// We distinguish between bases (EA_BASE_*) and registers that just happen
 /// to be referred to when Mod == 0b11 (EA_REG_*).
 enum EABase {
-  // clang-format off
+  // tsuki-format off
   EA_BASE_NONE,
 #define ENTRY(x) EA_BASE_##x,
   ALL_EA_BASES
@@ -575,7 +575,7 @@ enum EABase {
   ALL_REGS
 #undef ENTRY
   EA_max
-  // clang-format on
+  // tsuki-format on
 };
 
 /// All possible values of the SIB index field.
@@ -583,7 +583,7 @@ enum EABase {
 /// sib is synonymous with NONE.
 /// Vector SIB: index can be XMM or YMM.
 enum SIBIndex {
-  // clang-format off
+  // tsuki-format off
   SIB_INDEX_NONE,
 #define ENTRY(x) SIB_INDEX_##x,
   ALL_EA_BASES
@@ -592,32 +592,32 @@ enum SIBIndex {
   REGS_ZMM
 #undef ENTRY
   SIB_INDEX_max
-  // clang-format on
+  // tsuki-format on
 };
 
 /// All possible values of the SIB base field.
 enum SIBBase {
-  // clang-format off
+  // tsuki-format off
   SIB_BASE_NONE,
 #define ENTRY(x) SIB_BASE_##x,
   ALL_SIB_BASES
 #undef ENTRY
   SIB_BASE_max
-  // clang-format on
+  // tsuki-format on
 };
 
 /// Possible displacement types for effective-address computations.
 enum EADisplacement { EA_DISP_NONE, EA_DISP_8, EA_DISP_16, EA_DISP_32 };
 
 /// All possible values of the reg field in the ModR/M byte.
-// clang-format off
+// tsuki-format off
 enum Reg {
 #define ENTRY(x) MODRM_REG_##x,
   ALL_REGS
 #undef ENTRY
   MODRM_REG_max
 };
-// clang-format on
+// tsuki-format on
 
 /// All possible segment overrides.
 enum SegmentOverride {

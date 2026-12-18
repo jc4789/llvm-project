@@ -141,7 +141,7 @@ void test() {
 #if TEST_STD_VER >= 17
     using M = std::mutex;
     M m0, m1, m2;
-    // clang-format off
+    // tsuki-format off
     std::scoped_lock<>{};                                   // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::scoped_lock<M>{m0};                                // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::scoped_lock<M, M>{m0, m1};                         // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
@@ -151,7 +151,7 @@ void test() {
     std::scoped_lock<M>{std::adopt_lock, m0};               // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::scoped_lock<M, M>{std::adopt_lock, m0, m1};        // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::scoped_lock<M, M, M>{std::adopt_lock, m0, m1, m2}; // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
-    // clang-format on
+    // tsuki-format on
 #endif
   }
 
@@ -161,7 +161,7 @@ void test() {
     M m;
     std::unique_lock<M> other;
 
-    // clang-format off
+    // tsuki-format off
     std::unique_lock<M>();                        // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     (std::unique_lock<M>)(m);                     // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::unique_lock<M>(m, std::defer_lock_t());  // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
@@ -170,7 +170,7 @@ void test() {
     std::unique_lock<M>(m, time_point);           // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::unique_lock<M>(m, duration);             // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::unique_lock<M>(std::move(other));        // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
-    // clang-format on
+    // tsuki-format on
 
     std::unique_lock<M> lock;
 
@@ -186,10 +186,10 @@ void test() {
   // std::lock_guard
   {
     std::mutex m;
-    // clang-format off
+    // tsuki-format off
     (std::lock_guard<std::mutex>)(m);                    // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
     std::lock_guard<std::mutex>(m, std::adopt_lock_t()); // expected-warning {{ignoring temporary created by a constructor declared with 'nodiscard' attribute}}
-    // clang-format on
+    // tsuki-format on
   }
 
 #if TEST_STD_VER >= 17

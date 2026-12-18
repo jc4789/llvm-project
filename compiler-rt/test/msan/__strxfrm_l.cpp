@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -std=c++11 -O0 -g %s -o %t && %run %t
+// RUN: %tsukixx_msan -std=c++11 -O0 -g %s -o %t && %run %t
 // REQUIRES: x86_64-linux
 
 #include <assert.h>

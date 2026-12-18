@@ -8,7 +8,7 @@
 #include "generator.h"
 
 using namespace std;
-using namespace clang;
+using namespace tsuki;
 
 /* A type printer for converting argument and return types
  * to string representations of the corresponding types

@@ -28,8 +28,8 @@ extern const char *TestMainArgv0;
 
 namespace {
 
-const char *IrClang = "test-clang.ll";
-const char *BcClang = "test-clang.bc";
+const char *IrTsuki = "test-tsuki.ll";
+const char *BcTsuki = "test-tsuki.bc";
 const char *DwarfGcc = "test-dwarf-gcc.o";
 
 // Helper function to get the first compile unit.
@@ -67,10 +67,10 @@ void checkElementProperties(LVReader *Reader) {
   LVScopeCompileUnit *CompileUnit = getFirstCompileUnit(Root);
 
   EXPECT_EQ(Root->getFileFormatName(), "LLVM IR");
-  EXPECT_EQ(Root->getName(), IrClang);
+  EXPECT_EQ(Root->getName(), IrTsuki);
 
   EXPECT_EQ(CompileUnit->getBaseAddress(), 0u);
-  EXPECT_TRUE(CompileUnit->getProducer().starts_with("clang"));
+  EXPECT_TRUE(CompileUnit->getProducer().starts_with("tsuki"));
   EXPECT_EQ(CompileUnit->getName(), "test.cpp");
 
   EXPECT_EQ(CompileUnit->lineCount(), 0u);
@@ -272,7 +272,7 @@ void elementProperties(SmallString<128> &InputsDir) {
 
   // Check logical elements properties.
   std::unique_ptr<LVReader> Reader =
-      createReader(ReaderHandler, InputsDir, IrClang);
+      createReader(ReaderHandler, InputsDir, IrTsuki);
   checkElementProperties(Reader.get());
 }
 
@@ -303,7 +303,7 @@ void elementSelection(SmallString<128> &InputsDir) {
 
   // Check logical elements selection.
   std::unique_ptr<LVReader> Reader =
-      createReader(ReaderHandler, InputsDir, BcClang);
+      createReader(ReaderHandler, InputsDir, BcTsuki);
   checkElementSelection(Reader.get());
 }
 
@@ -327,7 +327,7 @@ void compareElements(SmallString<128> &InputsDir) {
 
   // Check logical comparison.
   std::unique_ptr<LVReader> Reference =
-      createReader(ReaderHandler, InputsDir, BcClang);
+      createReader(ReaderHandler, InputsDir, BcTsuki);
   std::unique_ptr<LVReader> Target =
       createReader(ReaderHandler, InputsDir, DwarfGcc);
   checkElementComparison(Reference.get(), Target.get());

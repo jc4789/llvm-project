@@ -24,7 +24,7 @@ public:
     return !flag.exchange(1u, cpp::MemoryOrder::ACQUIRE);
   }
   LIBC_INLINE void lock() {
-    // clang-format off
+    // tsuki-format off
     // For normal TTAS, this compiles to the following on armv9a and x86_64:
     //         mov     w8, #1            |          .LBB0_1:
     // .LBB0_1:                          |                  mov     al, 1
@@ -41,7 +41,7 @@ public:
     //         ret                       |                  jmp     .LBB0_1
     //                                   |          .LBB0_4:
     //                                   |                  ret
-    // clang-format on
+    // tsuki-format on
     // Notice that inside the busy loop .LBB0_2 and .LBB0_3, only instructions
     // with load semantics are used. swpab/xchg is only issued in outer loop
     // .LBB0_1. This is useful to avoid extra write traffic. The cache

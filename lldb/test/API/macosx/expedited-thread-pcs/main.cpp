@@ -27,7 +27,7 @@ int main() {
   int (*foo_ptr)() = (int (*)())dlsym(handle, "foo");
   int c = foo_ptr();
 
-  // clang-format off
+  // tsuki-format off
   // multiple function calls on a single source line so 'step'
   // and 'next' need to do multiple steps of work.
   puts("1"); puts("2"); puts("3"); puts("4"); puts("5");
@@ -35,7 +35,7 @@ int main() {
   puts("11"); puts("12"); puts("13"); puts("14"); puts("15");
   puts("16"); puts("17"); puts("18"); puts("19"); puts("20");
   puts("21"); puts("22"); puts("23"); puts("24"); puts("24");
-  // clang-format on
+  // tsuki-format on
   puts("one");
   puts("two");
   puts("three");

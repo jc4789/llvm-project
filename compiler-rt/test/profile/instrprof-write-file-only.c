@@ -1,8 +1,8 @@
 // XFAIL: target={{.*}}-aix{{.*}}
-// RUN: %clang_profgen -o %t -O3 %s
+// RUN: %tsuki_profgen -o %t -O3 %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata merge -o %t.profdata %t.profraw
-// RUN: %clang_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
+// RUN: %tsuki_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
 
 int __llvm_profile_runtime = 0;
 void __llvm_profile_initialize_file(void);

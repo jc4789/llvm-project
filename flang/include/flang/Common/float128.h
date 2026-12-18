@@ -43,7 +43,7 @@
  * still do not support __float128 fully.
  */
 #if __x86_64__
-#if __GNUC__ >= 7 || __clang_major__ >= 7
+#if __GNUC__ >= 7 || __tsuki_major__ >= 7
 #define HAS_FLOAT128 1
 #endif
 #elif defined __PPC__ && __GNUC__ >= 8
@@ -75,7 +75,7 @@ typedef __float128 CFloat128Type;
 
 #ifndef __cplusplus
 /*
- * Use mode() attribute supported by GCC and Clang.
+ * Use mode() attribute supported by GCC and Tsuki.
  * Adjust it for other compilers as needed.
  */
 #if !defined(_ARCH_PPC) || defined(__LONG_DOUBLE_IEEE128__)

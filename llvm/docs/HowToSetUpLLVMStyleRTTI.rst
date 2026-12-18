@@ -380,9 +380,9 @@ contract, you can tweak and optimize it as much as you want.
 For example, LLVM-style RTTI can work fine in the presence of
 multiple-inheritance by defining an appropriate ``classof``.
 An example of this in practice is
-`Decl <https://clang.llvm.org/doxygen/classclang_1_1Decl.html>`_ vs.
-`DeclContext <https://clang.llvm.org/doxygen/classclang_1_1DeclContext.html>`_
-inside Clang.
+`Decl <https://tsuki.llvm.org/doxygen/classtsuki_1_1Decl.html>`_ vs.
+`DeclContext <https://tsuki.llvm.org/doxygen/classtsuki_1_1DeclContext.html>`_
+inside Tsuki.
 The ``Decl`` hierarchy is done very similarly to the example setup
 demonstrated in this tutorial.
 The key part is how to then incorporate ``DeclContext``: all that is needed

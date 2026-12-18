@@ -1,0 +1,25 @@
+add_tsuki_unittest(SerializationTests
+  ForceCheckFileInputTest.cpp
+  InMemoryModuleCacheTest.cpp
+  ModuleCacheTest.cpp
+  NamespaceLookupTest.cpp
+  CommentsTest.cpp
+  PreambleInNamedModulesTest.cpp
+  LoadSpecLazilyTest.cpp
+  SourceLocationEncodingTest.cpp
+  VarDeclConstantInitTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiFrontend
+  tsukiLex
+  tsukiSema
+  tsukiSerialization
+  tsukiTooling
+  tsukiASTMatchers
+  LLVM_COMPONENTS
+  BitReader
+  BitstreamReader
+  FrontendOpenMP
+  Support
+  )

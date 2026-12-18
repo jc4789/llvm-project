@@ -797,7 +797,7 @@ attributes #2 = { nocallback nofree nosync nounwind willreturn memory(none) }
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"uwtable", i32 2}
 !2 = !{i32 7, !"frame-pointer", i32 1}
-!3 = !{!"clang version 20.0.0git"}
+!3 = !{!"tsuki version 20.0.0git"}
 !4 = distinct !{!4, !5}
 !5 = !{!"llvm.loop.mustprogress"}
 ;.

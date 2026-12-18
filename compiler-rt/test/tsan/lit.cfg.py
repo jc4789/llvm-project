@@ -49,15 +49,15 @@ else:
 
 tsan_incdir = config.test_source_root + "/../"
 # Setup default compiler flags used with -fsanitize=thread option.
-clang_tsan_cflags = (
+tsuki_tsan_cflags = (
     ["-fsanitize=thread", "-Wall"]
     + [config.target_cflags]
     + config.debug_info_flags
     + extra_cflags
     + ["-I%s" % tsan_incdir]
 )
-clang_tsan_cxxflags = (
-    config.cxx_mode_flags + clang_tsan_cflags + ["-std=c++11"] + ["-I%s" % tsan_incdir]
+tsuki_tsan_cxxflags = (
+    config.cxx_mode_flags + tsuki_tsan_cflags + ["-std=c++11"] + ["-I%s" % tsan_incdir]
 )
 # Add additional flags if we're using instrumented libc++.
 # Instrumented libcxx currently not supported on Darwin.
@@ -72,18 +72,18 @@ if config.has_libcxx and config.target_os != "Darwin":
     libcxx_incdir = os.path.join(libcxx_path, "include", "c++", "v1")
     libcxx_libdir = os.path.join(libcxx_path, "lib")
     libcxx_a = os.path.join(libcxx_libdir, "libc++.a")
-    clang_tsan_cxxflags += ["-nostdinc++", "-I%s" % libcxx_incdir]
+    tsuki_tsan_cxxflags += ["-nostdinc++", "-I%s" % libcxx_incdir]
     config.substitutions.append(("%link_libcxx_tsan", libcxx_a))
 else:
     config.substitutions.append(("%link_libcxx_tsan", ""))
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.clang] + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + compile_flags) + " "
 
 
-config.substitutions.append(("%clang_tsan ", build_invocation(clang_tsan_cflags)))
-config.substitutions.append(("%clangxx_tsan ", build_invocation(clang_tsan_cxxflags)))
+config.substitutions.append(("%tsuki_tsan ", build_invocation(tsuki_tsan_cflags)))
+config.substitutions.append(("%tsukixx_tsan ", build_invocation(tsuki_tsan_cxxflags)))
 
 # Define CHECK-%os to check for OS-dependent output.
 config.substitutions.append(("CHECK-%os", ("CHECK-" + config.target_os)))

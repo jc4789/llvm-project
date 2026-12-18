@@ -132,7 +132,7 @@ cleanup:                                          ; preds = %for.body7.preheader
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 1, !"min_enum_size", i32 4}
-!2 = !{!"clang version 3.9.0"}
+!2 = !{!"tsuki version 3.9.0"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"int", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

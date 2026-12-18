@@ -239,7 +239,7 @@ static uptr *UncompressLzw(const u8 *from, const u8 *from_end, uptr *to,
   return to;
 }
 
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 #  pragma warning(push)
 // Disable 'nonstandard extension used: zero-sized array in struct/union'.
 #  pragma warning(disable : 4200)
@@ -251,7 +251,7 @@ struct PackedHeader {
   u8 data[];
 };
 }  // namespace
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 #  pragma warning(pop)
 #endif
 

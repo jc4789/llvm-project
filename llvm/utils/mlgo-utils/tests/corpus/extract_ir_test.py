@@ -315,7 +315,7 @@ def test_load_bazel_aquery():
                 {"mnemonic": "not-link", "arguments": []},
                 {
                     "mnemonic": "CppLink",
-                    "arguments": ["clang", "-o", "output_binary", "test1.o", "test2.o"],
+                    "arguments": ["tsuki", "-o", "output_binary", "test1.o", "test2.o"],
                 },
             ]
         },

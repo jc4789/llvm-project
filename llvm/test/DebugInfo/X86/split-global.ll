@@ -34,7 +34,7 @@ target triple = "x86_64-apple-macosx10.12.0"
 !llvm.module.flags = !{!10, !11}
 
 !0 = distinct !DIGlobalVariable(name: "point", scope: !1, file: !2, line: 1, type: !5, isLocal: false, isDefinition: true)
-!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4)
+!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4)
 !2 = !DIFile(filename: "g.c", directory: "/")
 !3 = !{}
 !4 = !{!12, !13, !14, !15, !17, !18, !20}

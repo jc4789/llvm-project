@@ -10,7 +10,7 @@
 ; CHECK: cmpq {{%[a-z]+}}, wibble2(%rip)
 
 ; Regenerate test with this command: 
-;   clang -emit-llvm -S -O2 -g
+;   tsuki -emit-llvm -S -O2 -g
 ; from this source:
 ;   struct Foo {
 ;     bool bat();

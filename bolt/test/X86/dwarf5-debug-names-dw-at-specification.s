@@ -1,5 +1,5 @@
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s   -o %tmain.o
-# RUN: %clang %cflags -gdwarf-5 %tmain.o -o %tmain.exe
+# RUN: %tsuki %cflags -gdwarf-5 %tmain.o -o %tmain.exe
 # RUN: llvm-bolt %tmain.exe -o %tmain.exe.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --debug-info -r 0 --debug-names %tmain.exe.bolt > %tlog.txt
 # RUN: cat %tlog.txt | FileCheck -check-prefix=BOLT %s
@@ -159,7 +159,7 @@
 # BOLT-NEXT:    ]
 # BOLT-NEXT:  }
 
-# clang++ main.cpp -O2 -g2 -gdwarf-5 -gpubnames -S
+# tsuki++ main.cpp -O2 -g2 -gdwarf-5 -gpubnames -S
 # struct A {
 #   static int fully_specified;
 #   static int smem[];
@@ -494,7 +494,7 @@ _ZN1A4smemE:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)" # string offset=0
+	.asciz	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=104
 .Linfo_string2:
@@ -687,7 +687,7 @@ _ZN1A4smemE:
                                         # End of list: char
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)"
+	.ident	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

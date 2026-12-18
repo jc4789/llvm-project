@@ -9,7 +9,7 @@
 ;   static volatile const int_ptr v4 = 0;
 ;   long foo() { return (long)(v1 - v2 + v3 - v4); }
 ; Compilation flag:
-;   clang -target bpf -O2 -g -S -emit-llvm test.c
+;   tsuki -target bpf -O2 -g -S -emit-llvm test.c
 
 @v1 = internal global ptr null, align 8, !dbg !0
 @v2 = internal global ptr null, align 8, !dbg !8
@@ -147,7 +147,7 @@ define dso_local i64 @foo() local_unnamed_addr !dbg !27 {
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "v1", scope: !2, file: !3, line: 2, type: !22, isLocal: true, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 8.0.20181009 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !5, globals: !7, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 8.0.20181009 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !5, globals: !7, nameTableKind: None)
 !3 = !DIFile(filename: "test.c", directory: "/home/yhs/work/tests/llvm/bugs")
 !4 = !{}
 !5 = !{!6}
@@ -171,7 +171,7 @@ define dso_local i64 @foo() local_unnamed_addr !dbg !27 {
 !23 = !{i32 2, !"Dwarf Version", i32 4}
 !24 = !{i32 2, !"Debug Info Version", i32 3}
 !25 = !{i32 1, !"wchar_size", i32 4}
-!26 = !{!"clang version 8.0.20181009 "}
+!26 = !{!"tsuki version 8.0.20181009 "}
 !27 = distinct !DISubprogram(name: "foo", scope: !3, file: !3, line: 6, type: !28, isLocal: false, isDefinition: true, scopeLine: 6, isOptimized: true, unit: !2, retainedNodes: !4)
 !28 = !DISubroutineType(types: !5)
 !29 = !DILocation(line: 6, column: 28, scope: !27)

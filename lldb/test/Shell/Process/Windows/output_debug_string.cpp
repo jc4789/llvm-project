@@ -1,5 +1,5 @@
 // REQUIRES: target-windows
-// RUN: %build --compiler=clang-cl -o %t.exe -- %s
+// RUN: %build --compiler=tsuki-cl -o %t.exe -- %s
 // RUN: %lldb -f %t.exe -o "log enable windows process" -o r -o q | FileCheck %s
 
 #include <Windows.h>

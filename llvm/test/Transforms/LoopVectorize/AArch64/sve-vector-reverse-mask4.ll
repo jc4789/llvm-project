@@ -2,7 +2,7 @@
 ; This is the loop in c++ being vectorize in this file with
 ; vector.reverse
 
-;#pragma clang loop vectorize_width(4, scalable)
+;#pragma tsuki loop vectorize_width(4, scalable)
 ;  for (long int i = N - 1; i >= 0; i--)
 ;  {
 ;    if (cond[i])

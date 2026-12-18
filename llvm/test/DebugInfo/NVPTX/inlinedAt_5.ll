@@ -144,7 +144,7 @@ _Z5foo10ii.exit:                                  ; preds = %if.then.i.i.i.i.i.i
 !nvvm.annotations = !{!3}
 !llvm.module.flags = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)
 !1 = !DIFile(filename: "t5.cu", directory: "")
 !2 = !{}
 !3 = !{ptr @_Z6kernelii, !"kernel", i32 1}

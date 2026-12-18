@@ -713,7 +713,7 @@ void __kmp_threadprivate_resize_cache(int newCapacity) {
       // compiler_cache is still pointing at old cache, and if so, we
       // can point it at the new cache with an atomic compare&swap
       // operation. (Old method will always work, but we should shift
-      // to new method (commented line below) when Intel and Clang
+      // to new method (commented line below) when Intel and Tsuki
       // compilers use new method.)
       (void)KMP_COMPARE_AND_STORE_PTR(tp_cache_addr->compiler_cache, old_cache,
                                       my_cache);

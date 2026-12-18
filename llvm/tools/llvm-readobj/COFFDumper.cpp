@@ -420,7 +420,7 @@ constexpr EnumStringDef<COFF::DLLCharacteristics> PEDLLCharacteristicsDefs[] = {
 constexpr auto PEDLLCharacteristics =
     BUILD_ENUM_STRINGS(PEDLLCharacteristicsDefs);
 
-// clang-format off
+// tsuki-format off
 constexpr EnumStringDef<COFF::ExtendedDLLCharacteristics> PEExtendedDLLCharacteristicsDefs[] = {
         LLVM_READOBJ_ENUM_ENT(COFF, IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT                                ),
         LLVM_READOBJ_ENUM_ENT(COFF, IMAGE_DLL_CHARACTERISTICS_EX_CET_COMPAT_STRICT_MODE                    ),
@@ -432,7 +432,7 @@ constexpr EnumStringDef<COFF::ExtendedDLLCharacteristics> PEExtendedDLLCharacter
         LLVM_READOBJ_ENUM_ENT(COFF, IMAGE_DLL_CHARACTERISTICS_EX_HOTPATCH_COMPATIBLE                       ),
 };
 constexpr auto PEExtendedDLLCharacteristics = BUILD_ENUM_STRINGS(PEExtendedDLLCharacteristicsDefs);
-// clang-format on
+// tsuki-format on
 
 constexpr EnumStringDef<COFF::SectionCharacteristics>
     ImageSectionCharacteristicsDefs[] = {

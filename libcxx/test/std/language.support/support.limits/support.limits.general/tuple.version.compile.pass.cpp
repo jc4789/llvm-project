@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <tuple>
 
-// clang-format off
+// tsuki-format off
 
 #include <tuple>
 #include "test_macros.h"
@@ -314,4 +314,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on

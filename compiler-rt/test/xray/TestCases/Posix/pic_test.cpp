@@ -1,6 +1,6 @@
 // Test to check if we handle pic code properly.
 
-// RUN: %clangxx_xray -fxray-instrument -std=c++11 -ffunction-sections \
+// RUN: %tsukixx_xray -fxray-instrument -std=c++11 -ffunction-sections \
 // RUN:     -fdata-sections -fpic -fpie -Wl,--gc-sections %s -o %t
 // RUN: rm -f pic-test-logging-*
 // RUN: env XRAY_OPTIONS="patch_premain=true verbosity=1 xray_mode=xray-basic \
@@ -13,10 +13,10 @@
 
 #include <cstdio>
 
-[[clang::xray_always_instrument]]
+[[tsuki::xray_always_instrument]]
 unsigned short foo (unsigned b);
 
-[[clang::xray_always_instrument]]
+[[tsuki::xray_always_instrument]]
 unsigned short bar (unsigned short a)
 {
   printf("bar() is always instrumented!\n");

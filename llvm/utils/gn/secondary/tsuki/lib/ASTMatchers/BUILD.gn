@@ -1,0 +1,14 @@
+static_library("ASTMatchers") {
+  output_name = "tsukiASTMatchers"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "ASTMatchFinder.cpp",
+    "ASTMatchersInternal.cpp",
+    "LowLevelHelpers.cpp",
+  ]
+}

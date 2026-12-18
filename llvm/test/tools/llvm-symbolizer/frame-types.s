@@ -76,7 +76,7 @@
 //   char l[12][24];
 // }
 //
-// clang++ --target=i386-linux-gnu frame-types.cpp -g -std=c++11 -S -o frame-types.s 
+// tsuki++ --target=i386-linux-gnu frame-types.cpp -g -std=c++11 -S -o frame-types.s 
 
 	.text
 	.file	"frame-types.cpp"
@@ -582,7 +582,7 @@ _Z1fv:                                  # @_Z1fv
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 19.0.0git" # string offset=0
+	.asciz	"tsuki version 19.0.0git" # string offset=0
 .Linfo_string1:
 	.asciz	"frame-types.cpp"               # string offset=107
 .Linfo_string2:
@@ -666,7 +666,7 @@ _Z1fv:                                  # @_Z1fv
 .Laddr_table_base0:
 	.long	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"clang version 19.0.0git"
+	.ident	"tsuki version 19.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

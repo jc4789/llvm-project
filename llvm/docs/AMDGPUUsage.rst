@@ -49,7 +49,7 @@ LLVM
 Target Triples
 --------------
 
-Use the Clang option ``--target=<Architecture><SubArch>-<Vendor>-<OS>-<Environment>``
+Use the Tsuki option ``--target=<Architecture><SubArch>-<Vendor>-<OS>-<Environment>``
 to specify the target triple.
 
 .. note::
@@ -227,7 +227,7 @@ subarch is selected for the merged module.
 Processors
 ----------
 
-Use the Clang options ``-mcpu=<target-id>`` or ``--offload-arch=<target-id>`` to
+Use the Tsuki options ``-mcpu=<target-id>`` or ``--offload-arch=<target-id>`` to
 specify the AMDGPU processor together with optional target features. See
 :ref:`amdgpu-target-id` and :ref:`amdgpu-target-features` for AMD GPU target
 specific information.
@@ -878,7 +878,7 @@ execution, or a reduction in performance.
 The target features supported by each processor are listed in
 :ref:`amdgpu-processors`.
 
-Target features are controlled by exactly one of the following Clang
+Target features are controlled by exactly one of the following Tsuki
 options:
 
 ``-mcpu=<target-id>`` or ``--offload-arch=<target-id>``
@@ -910,7 +910,7 @@ For example:
      :name: amdgpu-target-features-table
 
      =============== ============================ ==================================================
-     Target Feature  Clang Option to Control      Description
+     Target Feature  Tsuki Option to Control      Description
      Name
      =============== ============================ ==================================================
      cumode          - ``-m[no-]cumode``          Control the wavefront execution mode used
@@ -1025,8 +1025,8 @@ consumed by the AMDGPU backend during code generation.
 Target ID
 ---------
 
-AMDGPU supports target IDs. See `Clang Offload Bundler
-<https://clang.llvm.org/docs/ClangOffloadBundler.html>`_ for a general
+AMDGPU supports target IDs. See `Tsuki Offload Bundler
+<https://tsuki.llvm.org/docs/TsukiOffloadBundler.html>`_ for a general
 description. The AMDGPU target specific information is:
 
 **processor**
@@ -1050,8 +1050,8 @@ description. The AMDGPU target specific information is:
 Code Object V2 to V3 Target ID
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The target ID syntax for code object V2 to V3 is the same as defined in `Clang
-Offload Bundler <https://clang.llvm.org/docs/ClangOffloadBundler.html>`_ except
+The target ID syntax for code object V2 to V3 is the same as defined in `Tsuki
+Offload Bundler <https://tsuki.llvm.org/docs/TsukiOffloadBundler.html>`_ except
 when used in the :ref:`amdgpu-assembler-directive-amdgcn-target` assembler
 directive and the bundle entry ID. In those cases it has the following BNF
 syntax:
@@ -1073,8 +1073,8 @@ Embedding Bundled Code Objects
 ------------------------------
 
 AMDGPU supports the HIP and OpenMP languages that perform code object embedding
-as described in `Clang Offload Bundler
-<https://clang.llvm.org/docs/ClangOffloadBundler.html>`_.
+as described in `Tsuki Offload Bundler
+<https://tsuki.llvm.org/docs/TsukiOffloadBundler.html>`_.
 
 .. note::
 
@@ -2476,11 +2476,11 @@ The AMDGPU backend supports the following LLVM IR attributes.
      ================================================ ==========================================================
      "amdgpu-flat-work-group-size"="min,max"          Specify the minimum and maximum flat work group sizes that
                                                       will be specified when the kernel is dispatched. Generated
-                                                      by the ``amdgpu_flat_work_group_size`` CLANG attribute [CLANG-ATTR]_.
+                                                      by the ``amdgpu_flat_work_group_size`` TSUKI attribute [TSUKI-ATTR]_.
                                                       If the ``reqd_work_group_size`` metadata is present, the product
                                                       of its three workgroup size dimensions must match both ``min``
                                                       and ``max``.
-                                                      The IR implied default value is 1,1024. Clang may emit this attribute
+                                                      The IR implied default value is 1,1024. Tsuki may emit this attribute
                                                       with more restrictive bounds depending on language defaults.
                                                       If the actual block or workgroup size exceeds the limit at any point during
                                                       the execution, the behavior is undefined. For example, even if there is
@@ -2492,14 +2492,14 @@ The AMDGPU backend supports the following LLVM IR attributes.
                                                       varies by OS and language (for OpenCL see
                                                       :ref:`opencl-kernel-implicit-arguments-appended-for-amdhsa-os-table`).
      "amdgpu-num-sgpr"="n"                            Deprecated. Specifies the number of SGPRs to use. Generated
-                                                      by the ``amdgpu_num_sgpr`` CLANG attribute [CLANG-ATTR]_.
+                                                      by the ``amdgpu_num_sgpr`` TSUKI attribute [TSUKI-ATTR]_.
                                                       Use ``"amdgpu-waves-per-eu"`` instead.
      "amdgpu-num-vgpr"="n"                            Deprecated. Specifies the number of VGPRs to use. Generated
-                                                      by the ``amdgpu_num_vgpr`` CLANG attribute [CLANG-ATTR]_.
+                                                      by the ``amdgpu_num_vgpr`` TSUKI attribute [TSUKI-ATTR]_.
                                                       Use ``"amdgpu-waves-per-eu"`` instead.
      "amdgpu-waves-per-eu"="m,n"                      Specify the minimum and maximum number of waves per
                                                       execution unit. Generated by the ``amdgpu_waves_per_eu``
-                                                      CLANG attribute [CLANG-ATTR]_. This is an optimization hint,
+                                                      TSUKI attribute [TSUKI-ATTR]_. This is an optimization hint,
                                                       and the backend may not be able to satisfy the request. If
                                                       the specified range is incompatible with the function's
                                                       "amdgpu-flat-work-group-size" value, the implied occupancy
@@ -2641,7 +2641,7 @@ The AMDGPU backend supports the following LLVM IR attributes.
 
      "amdgpu-max-num-workgroups"="x,y,z"              Specify the maximum number of work groups for the kernel dispatch in the
                                                       X, Y, and Z dimensions. Each number must be >= 1. Generated by the
-                                                      ``amdgpu_max_num_work_groups`` CLANG attribute [CLANG-ATTR]_. Clang only
+                                                      ``amdgpu_max_num_work_groups`` TSUKI attribute [TSUKI-ATTR]_. Tsuki only
                                                       emits this attribute when all the three numbers are >= 1.
 
      "amdgpu-hidden-argument"                         This attribute is used internally by the backend to mark function arguments
@@ -3016,16 +3016,16 @@ The AMDGPU backend uses the following ELF header:
     runtime ABI for code object V3. Can no longer be emitted by this version of LLVM.
 
   * ``ELFABIVERSION_AMDGPU_HSA_V4`` is used to specify the version of AMD HSA
-    runtime ABI for code object V4. Specify using the Clang option
+    runtime ABI for code object V4. Specify using the Tsuki option
     ``-mcode-object-version=4``.
 
   * ``ELFABIVERSION_AMDGPU_HSA_V5`` is used to specify the version of AMD HSA
-    runtime ABI for code object V5. Specify using the Clang option
+    runtime ABI for code object V5. Specify using the Tsuki option
     ``-mcode-object-version=5``. This is the default code object
     version if not specified.
 
   * ``ELFABIVERSION_AMDGPU_HSA_V6`` is used to specify the version of AMD HSA
-    runtime ABI for code object V6. Specify using the Clang option
+    runtime ABI for code object V6. Specify using the Tsuki option
     ``-mcode-object-version=6``.
 
   * ``ELFABIVERSION_AMDGPU_PAL`` is used to specify the version of AMD PAL
@@ -4652,11 +4652,11 @@ See DWARF Version 5 section 6.2.4.1 which is updated by *DWARF Extensions For
 Heterogeneous Debugging* section :ref:`DW_LNCT_LLVM_source
 <amdgpu-dwarf-line-number-information-dw-lnct-llvm-source>`.
 
-The Clang option used to control source embedding in AMDGPU is defined in
-:ref:`amdgpu-clang-debug-options-table`.
+The Tsuki option used to control source embedding in AMDGPU is defined in
+:ref:`amdgpu-tsuki-debug-options-table`.
 
-  .. table:: AMDGPU Clang Debug Options
-     :name: amdgpu-clang-debug-options-table
+  .. table:: AMDGPU Tsuki Debug Options
+     :name: amdgpu-tsuki-debug-options-table
 
      ==================== ==================================================
      Debug Flag           Description
@@ -20191,7 +20191,7 @@ convention.
 The following is not part of the AMDGPU kernel calling convention but describes
 how the AMDGPU implements function calls:
 
-1.  Clang decides the kernarg layout to match the *HSA Programmer's Language
+1.  Tsuki decides the kernarg layout to match the *HSA Programmer's Language
     Reference* [HSA]_.
 
     - All structs are passed directly.
@@ -20352,21 +20352,21 @@ equal to 16 bytes, are decomposed recursively into their base type fields, and
 each field is passed as if a separate argument. For input arguments, if the
 called function requires the struct to be in memory, for example because its
 address is taken, then the function body is responsible for allocating a stack
-location and copying the field arguments into it. Clang terms this *direct
+location and copying the field arguments into it. Tsuki terms this *direct
 struct*.
 
 The source language input struct type arguments that are greater than 16 bytes,
 are passed by reference. The caller is responsible for allocating a stack
 location to make a copy of the struct value and pass the address as the input
 argument. The called function is responsible to perform the dereference when
-accessing the input argument. Clang terms this *by-value struct*.
+accessing the input argument. Tsuki terms this *by-value struct*.
 
 A source language result struct type argument that is greater than 16 bytes, is
 returned by reference. The caller is responsible for allocating a stack location
 to hold the result value and passes the address as the last input argument
 (before the implicit input arguments). In this case there are no result
 arguments. The called function is responsible to perform the dereference when
-storing the result value. Clang terms this *structured return (sret)*.
+storing the result value. Tsuki terms this *structured return (sret)*.
 
 *TODO: correct the ``sret`` definition.*
 
@@ -20469,7 +20469,7 @@ The input and result arguments are assigned in order in the following manner:
 
   .. TODO::
 
-    Check the Clang source code to decipher how function arguments and return
+    Check the Tsuki source code to decipher how function arguments and return
     results are handled. Also see the AMDGPU specific values used.
 
 * VGPR arguments are assigned to consecutive VGPRs starting at VGPR0 up to
@@ -22085,7 +22085,7 @@ Additional Documentation
 .. [AMD-ROCm] `AMD ROCm™ Platform <https://rocmdocs.amd.com/>`__
 .. [AMD-ROCm-github] `AMD ROCm™ github <http://github.com/ROCm>`__
 .. [AMD-ROCm-Release-Notes] `AMD ROCm Release Notes <https://github.com/ROCm/ROCm>`__
-.. [CLANG-ATTR] `Attributes in Clang <https://clang.llvm.org/docs/AttributeReference.html>`__
+.. [TSUKI-ATTR] `Attributes in Tsuki <https://tsuki.llvm.org/docs/AttributeReference.html>`__
 .. [DWARF] `DWARF Debugging Information Format <http://dwarfstd.org/>`__
 .. [ELF] `Executable and Linkable Format (ELF) <http://www.sco.com/developers/gabi/>`__
 .. [HRF] `Heterogeneous-race-free Memory Models <https://research.cs.wisc.edu/multifacet/papers/asplos14_hrf.pdf>`__

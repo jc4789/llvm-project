@@ -6,7 +6,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown -mattr=+v8.3a %s -o %t.o
-# RUN: %clang %cflags -O0 %t.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -O0 %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt --inline-all --print-inline  --print-only=_Z3barP1A  \
 # RUN: %t.exe -o %t.bolt  | FileCheck %s
 

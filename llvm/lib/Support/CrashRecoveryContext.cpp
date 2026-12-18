@@ -82,7 +82,7 @@ public:
       longjmp(JumpBuffer, 1);
 
     // Otherwise let the caller decide of the outcome of the crash. Currently
-    // this occurs when using SEH on Windows with MSVC or clang-cl.
+    // this occurs when using SEH on Windows with MSVC or tsuki-cl.
   }
 };
 
@@ -227,7 +227,7 @@ static int ExceptionFilter(_EXCEPTION_POINTERS *Except) {
   return EXCEPTION_EXECUTE_HANDLER;
 }
 
-#if defined(__clang__) && defined(_M_IX86)
+#if defined(__tsuki__) && defined(_M_IX86)
 // Work around PR44697.
 __attribute__((optnone))
 #endif
@@ -249,7 +249,7 @@ bool CrashRecoveryContext::RunSafely(function_ref<void()> Fn) {
 #else // !_MSC_VER
 
 #if defined(_WIN32)
-// This is a non-MSVC compiler, probably mingw gcc or clang without
+// This is a non-MSVC compiler, probably mingw gcc or tsuki without
 // -fms-extensions. Use vectored exception handling (VEH).
 //
 // On Windows, we can make use of vectored exception handling to catch most
@@ -398,7 +398,7 @@ static void CrashRecoverySignalHandler(int Signal) {
   // https://pubs.opengroup.org/onlinepubs/9699919799/xrat/V4_xcu_chap02.html
   int RetCode = 128 + Signal;
 
-  // Don't consider a broken pipe as a crash (see clang/lib/Driver/Driver.cpp)
+  // Don't consider a broken pipe as a crash (see tsuki/lib/Driver/Driver.cpp)
   if (Signal == SIGPIPE)
     RetCode = EX_IOERR;
 

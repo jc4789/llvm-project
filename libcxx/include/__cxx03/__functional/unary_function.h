@@ -30,7 +30,7 @@ struct __unary_function_keep_layout_base {
 };
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 template <class _Arg, class _Result>
 using __unary_function = unary_function<_Arg, _Result>;
 _LIBCPP_DIAGNOSTIC_POP

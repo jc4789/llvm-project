@@ -47,12 +47,12 @@ write_lit_config("lit_site_cfg") {
 
     # Only used if LLVM_USE_SANITIZER includes asan and the host OS is macOS.
     # The GN build currently never uses LLVM_USE_SANITIZER. (See also
-    # CMAKE_CXX_COMPILER in clang/test/BUILD.gn.)
+    # CMAKE_CXX_COMPILER in tsuki/test/BUILD.gn.)
     "HOST_CC=cc",
 
     # Only used if LLVM_USE_SANITIZER includes lsan and the host OS is macOS.
     # The GN build currently never uses LLVM_USE_SANITIZER. (See also
-    # CMAKE_CXX_COMPILER in clang/test/BUILD.gn.)
+    # CMAKE_CXX_COMPILER in tsuki/test/BUILD.gn.)
     "HOST_CXX=c++",
 
     # Only used for detecting a 32-bit build and in a belt-and-suspenders check

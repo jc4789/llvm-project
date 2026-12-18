@@ -11,7 +11,7 @@
 # RUN: echo "settings append target.debug-file-search-paths %t/dir2" >> %t/init.input
 # RUN: echo "settings append target.debug-file-search-paths %t/dir3" >> %t/init.input
 
-# RUN: %build --compiler=clang-cl --nodefaultlib --output=%t/build/a.exe %t/main.cpp
+# RUN: %build --compiler=tsuki-cl --nodefaultlib --output=%t/build/a.exe %t/main.cpp
 
 # Regular setup - PDB is at the original path
 # RUN: %lldb -S %t/init.input -s %t/check.input %t/build/a.exe | FileCheck --check-prefix=BOTH-ORIG %s

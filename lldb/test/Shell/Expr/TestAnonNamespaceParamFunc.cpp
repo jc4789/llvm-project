@@ -1,5 +1,5 @@
-// Tests that we can evaluate functions that Clang
-// classifies as having clang::Linkage::UniqueExternal
+// Tests that we can evaluate functions that Tsuki
+// classifies as having tsuki::Linkage::UniqueExternal
 // linkage. In this case, a function whose argument
 // is not legally usable outside this TU.
 

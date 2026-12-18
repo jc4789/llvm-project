@@ -1,4 +1,4 @@
-// RUN: %clang -O0 %s -o %t && %run %t
+// RUN: %tsuki -O0 %s -o %t && %run %t
 // UNSUPPORTED: darwin
 
 #include <assert.h>

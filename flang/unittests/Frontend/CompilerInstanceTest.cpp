@@ -9,8 +9,8 @@
 #include "flang/Frontend/CompilerInstance.h"
 #include "flang/Frontend/CompilerInvocation.h"
 #include "flang/Frontend/TextDiagnosticPrinter.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Options/Options.h"
+#include "tsuki/Basic/DiagnosticOptions.h"
+#include "tsuki/Options/Options.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/TargetSelect.h"
 #include "llvm/TargetParser/Host.h"
@@ -72,7 +72,7 @@ TEST(CompilerInstance, AllowDiagnosticLogWithUnownedDiagnosticConsumer) {
   // 1. Set-up a basic DiagnosticConsumer
   std::string diagnosticOutput;
   llvm::raw_string_ostream diagnosticsOS(diagnosticOutput);
-  clang::DiagnosticOptions diagPrinterOpts;
+  tsuki::DiagnosticOptions diagPrinterOpts;
   auto diagPrinter = std::make_unique<Fortran::frontend::TextDiagnosticPrinter>(
       diagnosticsOS, diagPrinterOpts);
 
@@ -80,19 +80,19 @@ TEST(CompilerInstance, AllowDiagnosticLogWithUnownedDiagnosticConsumer) {
   CompilerInstance compInst;
 
   // 3. Set-up DiagnosticOptions
-  clang::DiagnosticOptions diagOpts;
+  tsuki::DiagnosticOptions diagOpts;
   // Tell the diagnostics engine to emit the diagnostic log to STDERR. This
   // ensures that a chained diagnostic consumer is created so that the test can
   // exercise the unowned diagnostic consumer in a chained consumer.
   diagOpts.DiagnosticLogFile = "-";
 
   // 4. Create a DiagnosticEngine with an unowned consumer
-  IntrusiveRefCntPtr<clang::DiagnosticsEngine> diags =
+  IntrusiveRefCntPtr<tsuki::DiagnosticsEngine> diags =
       compInst.createDiagnostics(diagOpts, diagPrinter.get(),
           /*ShouldOwnClient=*/false);
 
   // 5. Report a diagnostic
-  diags->Report(clang::diag::err_expected) << "no crash";
+  diags->Report(tsuki::diag::err_expected) << "no crash";
 
   // 6. Verify that the reported diagnostic wasn't lost and did end up in the
   // output stream
@@ -116,9 +116,9 @@ TEST(CompilerInstance,
   auto &context = compInst.createNewSemanticsContext();
 
   EXPECT_EQ(context.openAccDefaultNoneScalarsStrictDisableOption(),
-      clang::getDriverOptTable()
+      tsuki::getDriverOptTable()
           .getOptionPrefixedName(
-              clang::options::OPT_fno_openacc_default_none_scalars_strict)
+              tsuki::options::OPT_fno_openacc_default_none_scalars_strict)
           .str());
 }
 } // namespace

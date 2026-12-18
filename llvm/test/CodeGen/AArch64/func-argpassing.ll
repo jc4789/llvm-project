@@ -86,7 +86,7 @@ define dso_local double @return_double() {
 ; CHECK-NOFP-NOT: ldr d0,
 }
 
-; This is the kind of IR clang will produce for returning a struct
+; This is the kind of IR tsuki will produce for returning a struct
 ; small enough to go into registers. Not all that pretty, but it
 ; works.
 define [2 x i64] @return_struct() {

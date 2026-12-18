@@ -29,7 +29,7 @@ class Operation;
 /// nullptr when the translation fails.
 /// Verifies the produced LLVM module, except when `disableVerification` is set.
 /// An optional \p fs can be provided to avoid direct filesystem access (e.g.,
-/// to comply with the IO sandbox in clang -cc1). When null, the real filesystem
+/// to comply with the IO sandbox in tsuki -cc1). When null, the real filesystem
 /// is used.
 std::unique_ptr<llvm::Module>
 translateModuleToLLVMIR(Operation *module, llvm::LLVMContext &llvmContext,

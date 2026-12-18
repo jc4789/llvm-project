@@ -1249,7 +1249,7 @@ EVT X86TargetLowering::getTypeForExtReturn(LLVMContext &Context, EVT VT,
   if (VT == MVT::i1 || (!Darwin && (VT == MVT::i8 || VT == MVT::i16))) {
     // The ABI does not require i1, i8 or i16 to be extended.
     //
-    // On Darwin, there is code in the wild relying on Clang's old behaviour of
+    // On Darwin, there is code in the wild relying on Tsuki's old behaviour of
     // always extending i8/i16 return values, so keep doing that for now.
     // (PR26665).
     ReturnMVT = MVT::i8;
@@ -3145,12 +3145,12 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
   } else if (IsCFGuardCall) {
     Chain = DAG.getNode(X86ISD::CALL_GLOBALADDR, dl, NodeTys, Ops);
   } else if (CLI.CB && objcarc::hasAttachedCallOpBundle(CLI.CB)) {
-    // Calls with a "clang.arc.attachedcall" bundle are special. They should be
+    // Calls with a "tsuki.arc.attachedcall" bundle are special. They should be
     // expanded to the call, directly followed by a special marker sequence and
     // a call to a ObjC library function. Use the CALL_RVMARKER to do that.
     assert(!isTailCall &&
-           "tail calls cannot be marked with clang.arc.attachedcall");
-    assert(Is64Bit && "clang.arc.attachedcall is only supported in 64bit mode");
+           "tail calls cannot be marked with tsuki.arc.attachedcall");
+    assert(Is64Bit && "tsuki.arc.attachedcall is only supported in 64bit mode");
 
     // Add a target global address for the retainRV/claimRV runtime function
     // just before the call target.

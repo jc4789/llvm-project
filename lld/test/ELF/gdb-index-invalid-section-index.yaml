@@ -2,7 +2,7 @@
 # RUN: ld.lld --gdb-index %t.o -o /dev/null
 
 ## We used to crash if a DWARFAddressRange has invalid SectionIndex (-1).
-## Such DWARFAddressRange can be produced by clang -c -gdwarf-5 -gmlt before r360678.
+## Such DWARFAddressRange can be produced by tsuki -c -gdwarf-5 -gmlt before r360678.
 
 --- !ELF
 FileHeader:

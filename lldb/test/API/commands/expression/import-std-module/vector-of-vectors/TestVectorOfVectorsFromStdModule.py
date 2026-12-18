@@ -9,7 +9,7 @@ from lldbsuite.test import lldbutil
 
 class TestVectorOfVectors(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(macos_version=["<", "15.0"])
     @skipIf(
         bugnumber="ASTImport of lambdas not supported: https://github.com/llvm/llvm-project/issues/149477"
@@ -22,7 +22,7 @@ class TestVectorOfVectors(TestBase):
             self, "// Set break point at this line.", lldb.SBFileSpec("main.cpp")
         )
 
-        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             vector_type = "std::vector<int>"

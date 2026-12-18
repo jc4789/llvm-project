@@ -6,7 +6,7 @@ REQUIRES: ld.lld
 
 RUN: rm -rf %t && split-file %s %t && cd %t
 
-RUN: %clang --target=x86_64-linux-gnu -O2 t1.c t2.c -flto=thin -c
+RUN: %tsuki --target=x86_64-linux-gnu -O2 t1.c t2.c -flto=thin -c
 
 RUN: llvm-ar rcs t.a t1.o t2.o
 
@@ -14,7 +14,7 @@ DEFINE: %{tdir} = dummy-to-make-lit-work
 DEFINE: %{action} = dummy-to-make-lit-work
 DEFINE: %{test-temps-dtlto} = \
 DEFINE:   mkdir %{tdir} && %python %S/test_temps.py %{tdir} %{action} \
-DEFINE:     %clang --target=x86_64-linux-gnu -nostdlib -O2 -flto=thin \
+DEFINE:     %tsuki --target=x86_64-linux-gnu -nostdlib -O2 -flto=thin \
 DEFINE:       -fuse-ld=lld -Wl,--whole-archive t.a -o %{tdir}/t.elf -shared \
 DEFINE:       -fthinlto-distributor=%python \
 DEFINE:       -Xthinlto-distributor=%S/local_codegen_and_wait.py

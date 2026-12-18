@@ -1,6 +1,6 @@
 # This test produces DWARF that contains a union type whose DW_TAG_member does
 # not have a DW_AT_data_member_location set to zero. This is how GCC emits
-# debug information for unions. There was code in the DWARFASTParserClang that
+# debug information for unions. There was code in the DWARFASTParserTsuki that
 # was emitting an invalid error in this case. This test verifies that this
 # error does not get emitted.
 #

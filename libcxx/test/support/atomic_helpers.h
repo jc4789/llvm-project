@@ -16,13 +16,13 @@
 
 #include "test_macros.h"
 
-#if defined(TEST_COMPILER_CLANG)
-#  define TEST_ATOMIC_CHAR_LOCK_FREE __CLANG_ATOMIC_CHAR_LOCK_FREE
-#  define TEST_ATOMIC_SHORT_LOCK_FREE __CLANG_ATOMIC_SHORT_LOCK_FREE
-#  define TEST_ATOMIC_INT_LOCK_FREE __CLANG_ATOMIC_INT_LOCK_FREE
-#  define TEST_ATOMIC_LONG_LOCK_FREE __CLANG_ATOMIC_LONG_LOCK_FREE
-#  define TEST_ATOMIC_LLONG_LOCK_FREE __CLANG_ATOMIC_LLONG_LOCK_FREE
-#  define TEST_ATOMIC_POINTER_LOCK_FREE __CLANG_ATOMIC_POINTER_LOCK_FREE
+#if defined(TEST_COMPILER_TSUKI)
+#  define TEST_ATOMIC_CHAR_LOCK_FREE __TSUKI_ATOMIC_CHAR_LOCK_FREE
+#  define TEST_ATOMIC_SHORT_LOCK_FREE __TSUKI_ATOMIC_SHORT_LOCK_FREE
+#  define TEST_ATOMIC_INT_LOCK_FREE __TSUKI_ATOMIC_INT_LOCK_FREE
+#  define TEST_ATOMIC_LONG_LOCK_FREE __TSUKI_ATOMIC_LONG_LOCK_FREE
+#  define TEST_ATOMIC_LLONG_LOCK_FREE __TSUKI_ATOMIC_LLONG_LOCK_FREE
+#  define TEST_ATOMIC_POINTER_LOCK_FREE __TSUKI_ATOMIC_POINTER_LOCK_FREE
 #elif defined(TEST_COMPILER_GCC)
 #  define TEST_ATOMIC_CHAR_LOCK_FREE __GCC_ATOMIC_CHAR_LOCK_FREE
 #  define TEST_ATOMIC_SHORT_LOCK_FREE __GCC_ATOMIC_SHORT_LOCK_FREE
@@ -50,9 +50,9 @@ constexpr int msvc_is_lock_free_macro_value() {
 #  error "Unknown compiler"
 #endif
 
-#ifdef TEST_COMPILER_CLANG
-#  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wc++11-extensions"
+#ifdef TEST_COMPILER_TSUKI
+#  pragma tsuki diagnostic push
+#  pragma tsuki diagnostic ignored "-Wc++11-extensions"
 #endif
 
 enum class LockFreeStatus : int { unknown = -1, never = 0, sometimes = 1, always = 2 };
@@ -113,8 +113,8 @@ static_assert(LockFreeStatusInfo<int>::value == LockFreeStatus::always, "");
 #undef TEST_ATOMIC_LLONG_LOCK_FREE
 #undef TEST_ATOMIC_POINTER_LOCK_FREE
 
-#ifdef TEST_COMPILER_CLANG
-#  pragma clang diagnostic pop
+#ifdef TEST_COMPILER_TSUKI
+#  pragma tsuki diagnostic pop
 #endif
 
 struct UserAtomicType {

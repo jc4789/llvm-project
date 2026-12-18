@@ -7,7 +7,7 @@ define i32 @_Z3foov() local_unnamed_addr !dbg !9 {
 !llvm.linker.options = !{}
 
 !2 = !{i32 2, !"Debug Info Version", i32 3}
-!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !6, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
+!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !6, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
 !6 = !DIFile(filename: "t.cpp", directory: "/")
 !7 = !{}
 ; CHECK: function definition may only have a distinct !dbg attachment

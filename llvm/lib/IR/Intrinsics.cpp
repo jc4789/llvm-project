@@ -836,8 +836,8 @@ Function *Intrinsic::getDeclarationIfExists(Module *M, ID id,
   return M->getFunction(getName(id, OverloadTys, M, FT));
 }
 
-// This defines the "Intrinsic::getIntrinsicForClangBuiltin()" method.
-#define GET_LLVM_INTRINSIC_FOR_CLANG_BUILTIN
+// This defines the "Intrinsic::getIntrinsicForTsukiBuiltin()" method.
+#define GET_LLVM_INTRINSIC_FOR_TSUKI_BUILTIN
 #include "llvm/IR/IntrinsicImpl.inc"
 
 // This defines the "Intrinsic::getIntrinsicForMSBuiltin()" method.

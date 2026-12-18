@@ -146,7 +146,7 @@ TEST(StructuralHashTest, InstructionType) {
 TEST(StructuralHashTest, IgnoredMetadata) {
   LLVMContext Ctx;
   std::unique_ptr<Module> M1 = parseIR(Ctx, "@a = global i32 1\n");
-  // clang-format off
+  // tsuki-format off
   std::unique_ptr<Module> M2 = parseIR(
       Ctx, R"(
         @a = global i32 1
@@ -158,7 +158,7 @@ TEST(StructuralHashTest, IgnoredMetadata) {
         !0 = !{}
         !1 = !{ptr @llvm.embedded.object, !".llvm.lto"}
         )");
-  // clang-format on
+  // tsuki-format on
   EXPECT_EQ(StructuralHash(*M1), StructuralHash(*M2));
 }
 

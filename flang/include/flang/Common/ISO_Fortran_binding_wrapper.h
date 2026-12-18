@@ -20,7 +20,7 @@
  * C/C++ programs.
  */
 
-/* clang-format off */
+/* tsuki-format off */
 #include <stddef.h>
 #include "api-attrs.h"
 #ifdef __cplusplus
@@ -33,6 +33,6 @@ namespace ISO {
 } // namespace ISO
 } // namespace Fortran
 #endif /* __cplusplus */
-/* clang-format on */
+/* tsuki-format on */
 
 #endif /* FORTRAN_COMMON_ISO_FORTRAN_BINDING_WRAPPER_H_ */

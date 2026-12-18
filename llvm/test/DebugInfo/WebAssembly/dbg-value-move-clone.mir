@@ -26,7 +26,7 @@
 
   !llvm.dbg.cu = !{!0}
   !llvm.module.flags = !{!4}
-  !0 = distinct !DICompileUnit(language: DW_LANG_Rust, file: !2, producer: "clang LLVM (rustc version 1.30.0-dev)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !1, globals: !1)
+  !0 = distinct !DICompileUnit(language: DW_LANG_Rust, file: !2, producer: "tsuki LLVM (rustc version 1.30.0-dev)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !1, globals: !1)
   !1 = !{}
   !2 = !DIFile(filename: "<unknown>", directory: "")
   !3 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "&str", file: !2, size: 64, align: 32, elements: !{}, identifier: "111094d970b097647de579f9c509ef08")

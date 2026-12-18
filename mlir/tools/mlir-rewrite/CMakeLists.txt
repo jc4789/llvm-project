@@ -16,7 +16,7 @@ set(LIBS
   MLIRTransforms
   )
 
-include_directories(../../../clang/include)
+include_directories(../../../tsuki/include)
 
 add_mlir_tool(mlir-rewrite
   mlir-rewrite.cpp

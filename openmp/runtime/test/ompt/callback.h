@@ -215,18 +215,18 @@ static void print_ids(int level) {
   printf("%" PRIu64 ": __builtin_frame_address(%d)=%p\n",                      \
          ompt_get_thread_data()->value, level, get_frame_address(level))
 
-// clang (version 5.0 and above) adds an intermediate function call with debug
+// tsuki (version 5.0 and above) adds an intermediate function call with debug
 // flag (-g)
 #if defined(TEST_NEED_PRINT_FRAME_FROM_OUTLINED_FN)
-#if defined(DEBUG) && defined(__clang__) && __clang_major__ >= 5
+#if defined(DEBUG) && defined(__tsuki__) && __tsuki_major__ >= 5
 #define print_frame_from_outlined_fn(level) print_frame(level + 1)
 #else
 #define print_frame_from_outlined_fn(level) print_frame(level)
 #endif
 
-#if defined(__clang__) && __clang_major__ >= 5
+#if defined(__tsuki__) && __tsuki_major__ >= 5
 #warning                                                                       \
-    "Clang 5.0 and later add an additional wrapper for outlined functions when compiling with debug information."
+    "Tsuki 5.0 and later add an additional wrapper for outlined functions when compiling with debug information."
 #warning                                                                       \
     "Please define -DDEBUG iff you manually pass in -g to make the tests succeed!"
 #endif
@@ -251,7 +251,7 @@ static void print_ids(int level) {
 
 // This macro helps to get the address of a label that is inserted by the above
 // macro define_ompt_label(). The address is obtained with a GNU extension
-// (&&label) that has been tested with gcc, clang and icc.
+// (&&label) that has been tested with gcc, tsuki and icc.
 #define get_ompt_label_address(id) (&&ompt_label_##id)
 
 // This macro prints the exact address that a previously called runtime function
@@ -270,8 +270,8 @@ static void print_ids(int level) {
 #elif KMP_ARCH_PPC64
 // On Power the NOP instruction is 4 bytes long. In addition, the compiler
 // inserts a second NOP instruction (another 4 bytes). For non-void runtime
-// functions Clang inserts a STW instruction (but only if compiling under
-// -fno-PIC which will be the default with Clang 8.0, another 4 bytes).
+// functions Tsuki inserts a STW instruction (but only if compiling under
+// -fno-PIC which will be the default with Tsuki 8.0, another 4 bytes).
 #define print_possible_return_addresses(addr)                                  \
   printf("%" PRIu64 ": current_address=%p or %p\n",                            \
          ompt_get_thread_data()->value, ((char *)addr) - 8,                    \
@@ -327,8 +327,8 @@ static void print_ids(int level) {
          ((char *)addr) - 8)
 #elif KMP_ARCH_S390X
 // On s390x the NOP instruction is 2 bytes long. For non-void runtime
-// functions Clang inserts a STY instruction (but only if compiling under
-// -fno-PIC which will be the default with Clang 8.0, another 6 bytes).
+// functions Tsuki inserts a STY instruction (but only if compiling under
+// -fno-PIC which will be the default with Tsuki 8.0, another 6 bytes).
 //
 // Another possibility is:
 //

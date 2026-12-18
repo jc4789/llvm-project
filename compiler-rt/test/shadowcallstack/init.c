@@ -1,4 +1,4 @@
-// RUN: %clang_scs %s -o %t
+// RUN: %tsuki_scs %s -o %t
 // RUN: %run %t
 
 // Basic smoke test for the runtime

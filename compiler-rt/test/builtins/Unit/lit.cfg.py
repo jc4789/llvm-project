@@ -32,7 +32,7 @@ def get_required_attr(config, attr_name):
 
 def get_library_path(file):
     cmd = subprocess.Popen(
-        [config.clang.strip(), "-print-file-name=%s" % file]
+        [config.tsuki.strip(), "-print-file-name=%s" % file]
         + shlex.split(config.target_cflags),
         stdout=subprocess.PIPE,
         env=config.environment,
@@ -49,7 +49,7 @@ def get_library_path(file):
 
 def get_libgcc_file_name():
     cmd = subprocess.Popen(
-        [config.clang.strip(), "-print-libgcc-file-name"]
+        [config.tsuki.strip(), "-print-libgcc-file-name"]
         + shlex.split(config.target_cflags),
         stdout=subprocess.PIPE,
         env=config.environment,
@@ -77,15 +77,15 @@ config.test_source_root = os.path.dirname(__file__)
 is_msvc = get_required_attr(config, "is_msvc")
 if is_msvc:
     base_lib = os.path.join(
-        config.compiler_rt_libdir, "clang_rt.builtins%s.lib " % config.target_suffix
+        config.compiler_rt_libdir, "tsuki_rt.builtins%s.lib " % config.target_suffix
     )
     config.substitutions.append(("%librt ", base_lib))
 elif config.target_os == "Darwin":
-    base_lib = os.path.join(config.compiler_rt_libdir, "libclang_rt.osx.a ")
+    base_lib = os.path.join(config.compiler_rt_libdir, "libtsuki_rt.osx.a ")
     config.substitutions.append(("%librt ", base_lib + " -lSystem "))
 elif config.target_os == "Windows":
     base_lib = os.path.join(
-        config.compiler_rt_libdir, "libclang_rt.builtins%s.a" % config.target_suffix
+        config.compiler_rt_libdir, "libtsuki_rt.builtins%s.a" % config.target_suffix
     )
     if sys.platform in ["win32"] and execute_external:
         # Don't pass dosish path separator to msys bash.exe.
@@ -99,7 +99,7 @@ elif config.target_os == "Windows":
     )
 else:
     base_lib = os.path.join(
-        config.compiler_rt_libdir, "libclang_rt.builtins%s.a" % config.target_suffix
+        config.compiler_rt_libdir, "libtsuki_rt.builtins%s.a" % config.target_suffix
     )
     if sys.platform in ["win32"] and execute_external:
         # Don't pass dosish path separator to msys bash.exe.
@@ -125,7 +125,7 @@ else:
 builtins_test_crt = get_required_attr(config, "builtins_test_crt")
 if builtins_test_crt:
     base_obj = os.path.join(
-        config.compiler_rt_libdir, "clang_rt.%%s%s.o" % config.target_suffix
+        config.compiler_rt_libdir, "tsuki_rt.%%s%s.o" % config.target_suffix
     )
     if sys.platform in ["win32"] and execute_external:
         # Don't pass dosish path separator to msys bash.exe.
@@ -163,14 +163,14 @@ target_cflags = [get_required_attr(config, "target_cflags")]
 target_cflags += ["-fno-builtin", "-I", builtins_source_dir]
 target_cflags += extra_link_flags
 target_cxxflags = config.cxx_mode_flags + target_cflags
-clang_builtins_static_cflags = [""] + config.debug_info_flags + target_cflags
-clang_builtins_static_cxxflags = config.cxx_mode_flags + clang_builtins_static_cflags
+tsuki_builtins_static_cflags = [""] + config.debug_info_flags + target_cflags
+tsuki_builtins_static_cxxflags = config.cxx_mode_flags + tsuki_builtins_static_cflags
 
-clang_builtins_cflags = clang_builtins_static_cflags
-clang_builtins_cxxflags = clang_builtins_static_cxxflags
+tsuki_builtins_cflags = tsuki_builtins_static_cflags
+tsuki_builtins_cxxflags = tsuki_builtins_static_cxxflags
 
 # FIXME: Right now we don't compile the C99 complex builtins when using
-# clang-cl. Fix that.
+# tsuki-cl. Fix that.
 if not is_msvc and config.target_arch not in ("amdgcn", "nvptx64"):
     config.available_features.add("c99-complex")
 
@@ -178,20 +178,20 @@ builtins_is_msvc = get_required_attr(config, "builtins_is_msvc")
 if not builtins_is_msvc:
     config.available_features.add("int128")
 
-clang_wrapper = ""
+tsuki_wrapper = ""
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([clang_wrapper, config.clang] + compile_flags) + " "
+    return " " + " ".join([tsuki_wrapper, config.tsuki] + compile_flags) + " "
 
 
-config.substitutions.append(("%clang ", build_invocation(target_cflags)))
-config.substitutions.append(("%clangxx ", build_invocation(target_cxxflags)))
+config.substitutions.append(("%tsuki ", build_invocation(target_cflags)))
+config.substitutions.append(("%tsukixx ", build_invocation(target_cxxflags)))
 config.substitutions.append(
-    ("%clang_builtins ", build_invocation(clang_builtins_cflags))
+    ("%tsuki_builtins ", build_invocation(tsuki_builtins_cflags))
 )
 config.substitutions.append(
-    ("%clangxx_builtins ", build_invocation(clang_builtins_cxxflags))
+    ("%tsukixx_builtins ", build_invocation(tsuki_builtins_cxxflags))
 )
 
 # Default test suffixes.

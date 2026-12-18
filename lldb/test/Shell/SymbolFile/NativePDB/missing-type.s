@@ -1,4 +1,4 @@
-# clang-format off
+# tsuki-format off
 # REQUIRES: lld, x86
 
 # Test when type index is missing in FieldList.

@@ -4,7 +4,7 @@
 ; RUN: %llc_dwarf -filetype=obj -o %t.o < %s
 ; RUN: llvm-dwarfdump -v -debug-info %t.o | FileCheck %s -check-prefix=CHECK 
 
-; LLVM IR generated using: clang -emit-llvm -S -g -gdwarf-5
+; LLVM IR generated using: tsuki -emit-llvm -S -g -gdwarf-5
 ;
 ; struct C
 ; {
@@ -52,7 +52,7 @@ attributes #1 = { nounwind readnone }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "a", linkageName: "_ZN1C1aE", scope: !2, file: !3, line: 8, type: !5, isLocal: false, isDefinition: true, declaration: !8)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 18.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !4, globals: !14, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 18.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !4, globals: !14, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
 !3 = !DIFile(filename: "main.cpp", directory: "/tmp", checksumkind: CSK_MD5, checksum: "b2547f7df8f54777c012dbfbd626f155")
 !4 = !{!5, !6}
 !5 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
@@ -75,7 +75,7 @@ attributes #1 = { nounwind readnone }
 !22 = !{i32 8, !"PIC Level", i32 2}
 !23 = !{i32 7, !"uwtable", i32 1}
 !24 = !{i32 7, !"frame-pointer", i32 1}
-!25 = !{!"clang version 18.0.0"}
+!25 = !{!"tsuki version 18.0.0"}
 !26 = distinct !DISubprogram(name: "main", scope: !3, file: !3, line: 10, type: !27, scopeLine: 11, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !29)
 !27 = !DISubroutineType(types: !28)
 !28 = !{!5}

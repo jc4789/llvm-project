@@ -406,7 +406,7 @@ bool lto::opt(const Config &Conf, TargetMachine *TM, unsigned Task, Module &Mod,
     // FIXME: the motivation for capturing post-merge bitcode and command line
     // is replicating the compilation environment from bitcode, without needing
     // to understand the dependencies (the functions to be imported). This
-    // assumes a clang - based invocation, case in which we have the command
+    // assumes a tsuki - based invocation, case in which we have the command
     // line.
     // It's not very clear how the above motivation would map in the
     // linker-based case, so we currently don't plumb the command line args in

@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan -O0 %s -o %t
+// RUN: %tsuki_hwasan -O0 %s -o %t
 // RUN: %env_hwasan_opts=tag_bits=7 %run %t 2>&1
 
 /// Running this once doesn't really prove anything, but it is a smoke test

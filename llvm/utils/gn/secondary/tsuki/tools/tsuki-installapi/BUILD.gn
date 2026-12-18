@@ -1,0 +1,27 @@
+import("//llvm/utils/TableGen/tablegen.gni")
+import("//llvm/utils/gn/build/driver_executable.gni")
+
+tablegen("InstallAPIOpts") {
+  visibility = [ ":tsuki-installapi" ]
+  args = [ "-gen-opt-parser-defs" ]
+}
+
+driver_executable("tsuki-installapi") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    ":InstallAPIOpts",
+    "//tsuki/lib/Driver",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/InstallAPI",
+    "//tsuki/lib/Options",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+    "//llvm/lib/TargetParser",
+    "//llvm/lib/TextAPI",
+    "//llvm/lib/TextAPI/BinaryReader",
+  ]
+  sources = [
+    "TsukiInstallAPI.cpp",
+    "Options.cpp",
+  ]
+}

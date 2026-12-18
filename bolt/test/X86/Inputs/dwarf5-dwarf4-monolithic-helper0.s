@@ -280,7 +280,7 @@ fooVar0:
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 15.0.0" # string offset=0
+	.asciz	"tsuki version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"helper0.cpp"                   # string offset=134
 .Linfo_string2:
@@ -301,7 +301,7 @@ fooVar0:
 	.asciz	"foo0"                          # string offset=244
 .Linfo_string10:
 	.asciz	"argc"                          # string offset=249
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

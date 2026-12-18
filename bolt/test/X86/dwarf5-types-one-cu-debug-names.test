@@ -1,5 +1,5 @@
 ; RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf5-types-debug-names-main.s   -o %tmain.o
-; RUN: %clang %cflags -gdwarf-5 %tmain.o -o %tmain.exe
+; RUN: %tsuki %cflags -gdwarf-5 %tmain.o -o %tmain.exe
 ; RUN: llvm-bolt %tmain.exe -o %tmain.exe.bolt --update-debug-sections
 ; RUN: llvm-dwarfdump --debug-info --debug-names %tmain.exe.bolt > %tlog.txt
 ; RUN: cat %tlog.txt | FileCheck -check-prefix=BOLT %s

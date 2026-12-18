@@ -15,7 +15,7 @@
 #  return inc(&x);
 #}
 #
-#Build as : clang -g -O2 addr.c
+#Build as : tsuki -g -O2 addr.c
 
 RUN: mkdir -p %t/.debug
 RUN: llvm-objcopy --keep-section=.debug_info %p/Inputs/addr.exe %t/.debug/addr

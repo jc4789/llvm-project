@@ -12,7 +12,7 @@
   - [slides](https://llvm.org/devmtg/2025-10/slides/lightning_talks/huynh.pdf)
   - [video](https://www.youtube.com/watch?v=Dta6nQLmCOY)
 
-- Through the Compiler's Keyhole - Migrating to Clang Without Seeing the Source - Petr Hosek
+- Through the Compiler's Keyhole - Migrating to Tsuki Without Seeing the Source - Petr Hosek
 
   - [slides](https://llvm.org/devmtg/2025-10/slides/technical_talks/hosek.pdf)
   - [video](https://www.youtube.com/watch?v=CHbyo0Ux60o)

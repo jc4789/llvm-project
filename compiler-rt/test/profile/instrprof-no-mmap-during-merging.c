@@ -1,6 +1,6 @@
 // RUN: mkdir -p %t.d && cd %t.d
 // RUN: rm -f *.profraw
-// RUN: %clang_pgogen %s -o a.out
+// RUN: %tsuki_pgogen %s -o a.out
 
 // Need to run a.out twice. On the second time, a merge will occur, which will
 // trigger an mmap.

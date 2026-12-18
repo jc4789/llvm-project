@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// This file contains support for writing profiling data for clang's
+// This file contains support for writing profiling data for tsuki's
 // instrumentation based PGO and coverage.
 //
 //===----------------------------------------------------------------------===//

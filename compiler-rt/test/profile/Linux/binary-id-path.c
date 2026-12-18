@@ -1,7 +1,7 @@
 // REQUIRES: linux
 // RUN: split-file %s %t.dir
-// RUN: %clang_profgen -Wl,--build-id=sha1 -o %t.dir/foo %t.dir/foo.c
-// RUN: %clang_profgen -Wl,--build-id=sha1 -o %t.dir/bar %t.dir/bar.c
+// RUN: %tsuki_profgen -Wl,--build-id=sha1 -o %t.dir/foo %t.dir/foo.c
+// RUN: %tsuki_profgen -Wl,--build-id=sha1 -o %t.dir/bar %t.dir/bar.c
 
 // Check that foo and bar have the same signatures.
 // RUN: rm -rf %t.profdir
@@ -16,7 +16,7 @@
 // RUN: llvm-profdata show --binary-ids %t.profdata | FileCheck %s --check-prefix=BINARY-ID
 
 // Check fallback to the default name if binary ID is missing.
-// RUN: %clang_profgen -Wl,--build-id=none -o %t.dir/foo %t.dir/foo.c
+// RUN: %tsuki_profgen -Wl,--build-id=none -o %t.dir/foo %t.dir/foo.c
 // RUN: env LLVM_PROFILE_FILE=%t.profdir/%b.profraw %run %t.dir/foo 2>&1 | FileCheck %s --check-prefix=MISSING
 
 // MERGE-ERROR: LLVM Profile Error: Profile Merging of file {{.*}}.profraw failed: File exists

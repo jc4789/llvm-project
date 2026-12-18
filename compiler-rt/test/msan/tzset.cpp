@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -O0 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O0 %s -o %t && %run %t
 
 #include <stdlib.h>
 #include <string.h>

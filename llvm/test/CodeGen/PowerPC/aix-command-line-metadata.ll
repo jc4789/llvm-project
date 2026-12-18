@@ -25,5 +25,5 @@
 ; OBJ: 0030 696e6720 656c7365 20313233 0a000000  ing else 123....
 
 !llvm.commandline = !{!0, !1}
-!0 = !{!"clang -command -line"}
+!0 = !{!"tsuki -command -line"}
 !1 = !{!"something else 123"}

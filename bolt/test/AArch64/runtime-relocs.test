@@ -23,7 +23,7 @@ CHECKEXE: {{.*}} R_AARCH64_JUMP_SLOT    {{.*}} inc + 0
 
 // Check traditional TLS relocations R_AARCH64_TLS_DTPMOD64 and
 // R_AARCH64_TLS_DTPREL64 emitted correctly after bolt. Since these
-// relocations are obsolete and clang and lld does not support them,
+// relocations are obsolete and tsuki and lld does not support them,
 // the initial binary was built with gcc and ld with -mtls-dialect=trad flag.
 
 RUN: yaml2obj %p/Inputs/tls-trad.yaml &> %t.trad.so

@@ -1,8 +1,8 @@
 #include <benchmark/benchmark.h>
 
-#ifdef __clang__
-#pragma clang diagnostic ignored "-Wreturn-type"
-#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#ifdef __tsuki__
+#pragma tsuki diagnostic ignored "-Wreturn-type"
+#pragma tsuki diagnostic ignored "-Wmissing-prototypes"
 #endif
 BENCHMARK_DISABLE_DEPRECATED_WARNING
 
@@ -66,7 +66,7 @@ extern "C" void test_with_lvalue() {
   int x = 101;
   benchmark::DoNotOptimize(x);
   // CHECK-GNU: movl $101, %eax
-  // CHECK-CLANG: movl $101, -{{[0-9]+}}(%[[REG:[a-z]+]])
+  // CHECK-TSUKI: movl $101, -{{[0-9]+}}(%[[REG:[a-z]+]])
   // CHECK: ret
 }
 
@@ -164,7 +164,7 @@ extern "C" int test_inc_integer() {
   // CHECK: {{(addl \$1,|incl)}} [[DEST]]
   // CHECK: {{(addl \$1,|incl)}} [[DEST]]
   // CHECK: {{(addl \$1,|incl)}} [[DEST]]
-  // CHECK-CLANG: movl [[DEST]], %eax
+  // CHECK-TSUKI: movl [[DEST]], %eax
   // CHECK: ret
   return x;
 }
@@ -173,7 +173,7 @@ extern "C" int test_inc_integer() {
 extern "C" void test_pointer_rvalue() {
   // CHECK: movl $42, [[DEST:.*]]
   // CHECK: leaq [[DEST]], %rax
-  // CHECK-CLANG: movq %rax, -{{[0-9]+}}(%[[REG:[a-z]+]])
+  // CHECK-TSUKI: movq %rax, -{{[0-9]+}}(%[[REG:[a-z]+]])
   // CHECK: ret
   int x = 42;
   benchmark::DoNotOptimize(&x);
@@ -183,7 +183,7 @@ extern "C" void test_pointer_rvalue() {
 extern "C" void test_pointer_const_lvalue() {
   // CHECK: movl $42, [[DEST:.*]]
   // CHECK: leaq [[DEST]], %rax
-  // CHECK-CLANG: movq %rax, -{{[0-9]+}}(%[[REG:[a-z]+]])
+  // CHECK-TSUKI: movq %rax, -{{[0-9]+}}(%[[REG:[a-z]+]])
   // CHECK: ret
   int x = 42;
   int* const xp = &x;
@@ -194,7 +194,7 @@ extern "C" void test_pointer_const_lvalue() {
 extern "C" void test_pointer_lvalue() {
   // CHECK: movl $42, [[DEST:.*]]
   // CHECK: leaq [[DEST]], %rax
-  // CHECK-CLANG: movq %rax, -{{[0-9]+}}(%[[REG:[a-z+]+]])
+  // CHECK-TSUKI: movq %rax, -{{[0-9]+}}(%[[REG:[a-z+]+]])
   // CHECK: ret
   int x = 42;
   int* xp = &x;

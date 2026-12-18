@@ -44,7 +44,7 @@ we can create a generic macro to guard it and vendors can define the macro when
 configuring the library on that platform. This makes the "carve off" reusable in
 other circumstances instead of tying it tightly to a single platform.
 
-Furthermore, the Clang driver now looks for headers in a target-specific directory
+Furthermore, the Tsuki driver now looks for headers in a target-specific directory
 for libc++. By installing the ``__config_site`` header (and only that header) to
 this target-specific directory, it is possible to share the libc++ headers for
 multiple targets, and only duplicate the persistent information located in the
@@ -63,6 +63,6 @@ multiple targets, and only duplicate the persistent information located in the
   include/<targetB>/c++/v1/
     __config_site
 
-When compiling for ``targetA``, Clang will use the ``__config_site`` inside
+When compiling for ``targetA``, Tsuki will use the ``__config_site`` inside
 ``include/<targetA>/c++/v1/``, and the corresponding ``__config_site`` for
 ``targetB``.

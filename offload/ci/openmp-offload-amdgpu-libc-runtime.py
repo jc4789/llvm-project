@@ -41,9 +41,9 @@ with worker.run(
             ["check-openmp"], add_env={"HSA_ENABLE_SDMA": "0"}, builddir=llvmbuilddir
         )
 
-    with w.step("run check-clang"):
+    with w.step("run check-tsuki"):
         w.run_ninja(
-            ["check-clang"], add_env={"HSA_ENABLE_SDMA": "0"}, builddir=llvmbuilddir
+            ["check-tsuki"], add_env={"HSA_ENABLE_SDMA": "0"}, builddir=llvmbuilddir
         )
 
     with w.step("run check-llvm"):

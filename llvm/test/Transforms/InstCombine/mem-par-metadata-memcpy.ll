@@ -7,7 +7,7 @@
 ; #include <string.h>
 ; void test(char* out, long size)
 ; {
-;     #pragma clang loop vectorize(assume_safety)
+;     #pragma tsuki loop vectorize(assume_safety)
 ;     for (long i = 0; i < size; i+=2) {
 ;         memcpy(&(out[i]), &(out[i+size]), 2);
 ;     }

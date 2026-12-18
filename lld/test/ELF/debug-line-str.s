@@ -17,8 +17,8 @@
 #   return foo();
 # }
 #
-# clang -gdwarf-5 test.cpp -o test.s -S
-# clang version 8.0.0 (trunk 343487)
+# tsuki -gdwarf-5 test.cpp -o test.s -S
+# tsuki version 8.0.0 (trunk 343487)
 
 .text
 .file "test.cpp"

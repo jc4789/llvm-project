@@ -432,7 +432,7 @@ main:                                   # @main
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 9.0.0 (trunk 355041)" # string offset=0
+	.asciz	"tsuki version 9.0.0 (trunk 355041)" # string offset=0
 .Linfo_string1:
 	.asciz	"fib.c"                 # string offset=35
 .Linfo_string2:
@@ -1145,7 +1145,7 @@ main:                                   # @main
 	.section	.debug_macinfo,"",@progbits
 	.byte	0                       # End Of Macro List Mark
 
-	.ident	"clang version 9.0.0 (trunk 355041)"
+	.ident	"tsuki version 9.0.0 (trunk 355041)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

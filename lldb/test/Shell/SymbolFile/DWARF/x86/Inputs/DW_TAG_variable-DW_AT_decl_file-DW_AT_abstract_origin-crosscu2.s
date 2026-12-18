@@ -146,7 +146,7 @@ other:                              # @other
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 11.0.0 + hand coding"
+	.asciz	"tsuki version 11.0.0 + hand coding"
 .Linfo_string1:
 	.asciz	"inlinevar2.c"
 .Linfo_string2:

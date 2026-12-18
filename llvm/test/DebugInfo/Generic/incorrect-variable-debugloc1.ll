@@ -12,7 +12,7 @@
 ; The proper way to describe a constant value is DW_OP_constu <const>, DW_OP_stack_value.
 ; For values < 32 we emit the canonical DW_OP_lit<const>.
 
-; Generated with clang -S -emit-llvm -g -O2 test.cpp
+; Generated with tsuki -S -emit-llvm -g -O2 test.cpp
 
 ; extern int func();
 ;
@@ -56,7 +56,7 @@ attributes #2 = { nounwind readnone }
 !llvm.module.flags = !{!12, !13}
 !llvm.ident = !{!14}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.6.0 (trunk 223522)", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !2, globals: !2, imports: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.6.0 (trunk 223522)", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !2, globals: !2, imports: !2)
 !1 = !DIFile(filename: "test.cpp", directory: "/home/kromanova/ngh/ToT_latest/llvm/test/DebugInfo")
 !2 = !{}
 !4 = distinct !DISubprogram(name: "main", line: 3, isLocal: false, isDefinition: true, flags: DIFlagPrototyped, isOptimized: true, unit: !0, scopeLine: 4, file: !1, scope: !5, type: !6, retainedNodes: !9)
@@ -69,7 +69,7 @@ attributes #2 = { nounwind readnone }
 !11 = !DIDerivedType(tag: DW_TAG_volatile_type, baseType: !8)
 !12 = !{i32 2, !"Dwarf Version", i32 2}
 !13 = !{i32 2, !"Debug Info Version", i32 3}
-!14 = !{!"clang version 3.6.0 (trunk 223522)"}
+!14 = !{!"tsuki version 3.6.0 (trunk 223522)"}
 !15 = !{i32 13}
 !16 = !DIExpression()
 !17 = !DILocation(line: 5, column: 16, scope: !4)

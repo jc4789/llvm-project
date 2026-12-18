@@ -1131,7 +1131,7 @@ entry:
 define i64 @PR14059.2(ptr %phi) {
 ; Check that SROA can split up alloca-wide integer loads and stores where the
 ; underlying alloca has smaller components that are accessed independently. This
-; shows up particularly with ABI lowering patterns coming out of Clang that rely
+; shows up particularly with ABI lowering patterns coming out of Tsuki that rely
 ; on the particular register placement of a single large integer return value.
 ;
 ; CHECK-LABEL: @PR14059.2(

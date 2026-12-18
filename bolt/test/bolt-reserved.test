@@ -1,7 +1,7 @@
 # Check that BOLT marks segment containing .bolt_reserved as executable
 
 # RUN: split-file %s %t
-# RUN: %clang %cflags %t/src.c -Wl,--script=%t/ld.script -Wl,-q -o %t.exe
+# RUN: %tsuki %cflags %t/src.c -Wl,--script=%t/ld.script -Wl,-q -o %t.exe
 
 # Confirm the segment is not executable
 # RUN: llvm-readelf -We %t.exe | FileCheck %s --check-prefix=CHECK-SEG-BEFORE

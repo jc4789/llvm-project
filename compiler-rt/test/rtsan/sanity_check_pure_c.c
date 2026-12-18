@@ -1,6 +1,6 @@
-// RUN: %clang -fsanitize=realtime %s -o %t
+// RUN: %tsuki -fsanitize=realtime %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
-// RUN: %clang %s -o %t
+// RUN: %tsuki %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-NO-SANITIZE
 #ifdef __cplusplus
 #  error "This test must be built in C mode"

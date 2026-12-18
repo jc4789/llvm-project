@@ -689,7 +689,7 @@ SameKindExprs<CAT, 2> AsSameKindExprs(
         } else {
           return {SameExprs<XTy>{std::move(kx), ConvertTo(kx, std::move(ky))}};
         }
-#if !__clang__ && 100 * __GNUC__ + __GNUC_MINOR__ == 801
+#if !__tsuki__ && 100 * __GNUC__ + __GNUC_MINOR__ == 801
         // Silence a bogus warning about a missing return with G++ 8.1.0.
         // Doesn't execute, but must be correctly typed.
         CHECK(!"can't happen");

@@ -1,9 +1,9 @@
-// clang-format off
+// tsuki-format off
 // REQUIRES: lld, x86
 
 // Test various interesting cases for AST reconstruction.
-// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 \
-// RUN:   -Xclang -fkeep-static-consts -c /Fo%t.obj -- %s
+// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 \
+// RUN:   -Xtsuki -fkeep-static-consts -c /Fo%t.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb
 // RUN: %lldb -f %t.exe -s \
 // RUN:     %p/Inputs/nested-types.lldbinit 2>&1 | FileCheck %s
@@ -46,7 +46,7 @@ struct T {
 template<typename Param>
 class U {
 public:
-  // See llvm.org/pr39607.  clang-cl currently doesn't emit an important debug
+  // See llvm.org/pr39607.  tsuki-cl currently doesn't emit an important debug
   // info record for nested template instantiations, so we can't reconstruct
   // a proper DeclContext hierarchy for these.  As such, U<X>::V<Y> will show up
   // in the global namespace.
@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
 // CHECK: (lldb) target variable -T GlobalEnum
 // CHECK: (const S::NestedEnum) GlobalEnum = EnumValue1
 // CHECK: (lldb) target modules dump ast
-// CHECK: Dumping clang ast for 1 modules.
+// CHECK: Dumping tsuki ast for 1 modules.
 // CHECK: TranslationUnitDecl {{.*}}
 
 // CHECK: |-CXXRecordDecl {{.*}} struct S definition

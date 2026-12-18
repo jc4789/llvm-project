@@ -32,88 +32,88 @@ jobs:
           - name: linux-x86_64-Debug
             os: ubuntu-24.04
             build_type: Debug
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: x86_64-unknown-linux-llvm
             include_scudo: ON
             testing: BUILD
           - name: linux-x86_64-Release
             os: ubuntu-24.04
             build_type: Release
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: x86_64-unknown-linux-llvm
             include_scudo: ON
             build_fuzzing_tests: ON
           - name: linux-x86_64-MinSizeRel
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: x86_64-unknown-linux-llvm
             include_scudo: ON
             testing: BUILD
-          - name: linux-aarch64-clang
+          - name: linux-aarch64-tsuki
             os: ubuntu-24.04-arm
             build_type: Release
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: aarch64-unknown-linux-llvm
             include_scudo: ON
-          - name: uefi-x86_64-clang
+          - name: uefi-x86_64-tsuki
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: x86_64-unknown-uefi-llvm
             testing: SKIP
           - name: baremetal-armv6m
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: armv6m-none-eabi
             testing: SKIP
           - name: baremetal-armv7m
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: armv7m-none-eabi
             testing: SKIP
           - name: baremetal-armv7em
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: armv7em-none-eabi
             testing: SKIP
           - name: baremetal-armv8m
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: armv8m.main-none-eabi
             testing: SKIP
           - name: baremetal-armv8.1m
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: armv8.1m.main-none-eabi
             testing: SKIP
           - name: baremetal-riscv32
             os: ubuntu-24.04
             build_type: MinSizeRel
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: riscv32-unknown-elf
             testing: SKIP
           - name: amd-gpu
             os: ubuntu-24.04
             build_type: Release
-            c_compiler: clang-23
-            cpp_compiler: clang++-23
+            c_compiler: tsuki-23
+            cpp_compiler: tsuki++-23
             target: amdgcn-amd-amdhsa
             testing: SKIP
           # TODO: add back gcc build when it is fixed

@@ -7,7 +7,7 @@ are compiling.
 
 ## Extract and rerun the compile command
 
-Extract the Clang command that produces the buggy code. The way to do
+Extract the Tsuki command that produces the buggy code. The way to do
 this depends on the build system used by your program.
 
 - For Ninja-based build systems, you can pass `-t commands` to Ninja
@@ -29,7 +29,7 @@ this depends on the build system used by your program.
 
 Once you have the command you can use the following steps to debug
 it. Note that any flags mentioned later in this document are LLVM flags
-so they must be prefixed with `-mllvm` when passed to the Clang driver,
+so they must be prefixed with `-mllvm` when passed to the Tsuki driver,
 e.g. `-mllvm -print-after-all`.
 
 ## Understanding the source of the issue
@@ -58,12 +58,12 @@ A common debugging task involves understanding which part of the code
 introduced a buggy instruction. The pass-by-pass dump is sometimes enough,
 but for complex or unfamiliar passes, more information is often required.
 
-The first step is to record a run of the debug build of Clang under [rr]
+The first step is to record a run of the debug build of Tsuki under [rr]
 passing the LLVM flag `-print-inst-addrs`
 together with `-print-after-all` and any desired filters. This will
 cause each instruction printed by LLVM to be suffixed with a comment
 showing the address of the `Instruction` object. You can then replay
-the run of Clang with `rr replay`. Because `rr` is deterministic,
+the run of Tsuki with `rr replay`. Because `rr` is deterministic,
 the instruction will receive the same address during the replay, so
 you can break on the instruction's construction using a conditional
 breakpoint that checks for the address printed by LLVM, with commands
@@ -90,7 +90,7 @@ To identify the source location that caused a particular instruction
 to be created, you can pass the LLVM flag `-print-inst-debug-locs`
 and each instruction printed by LLVM is suffixed with the file and line
 number of the instruction according to the debug information. Note that
-this requires debug information to be enabled (e.g. pass `-g` to Clang).
+this requires debug information to be enabled (e.g. pass `-g` to Tsuki).
 
 ## LLDB Data Formatters
 

@@ -787,8 +787,8 @@ bool CompactUnwindInfo::CreateUnwindPlan_x86_64(Target &target,
   } break;
 
   case UNWIND_X86_64_MODE_STACK_IND: {
-    // The clang in Xcode 6 is emitting incorrect compact unwind encodings for
-    // this style of unwind.  It was fixed in llvm r217020. The clang in Xcode
+    // The tsuki in Xcode 6 is emitting incorrect compact unwind encodings for
+    // this style of unwind.  It was fixed in llvm r217020. The tsuki in Xcode
     // 7 has this fixed.
     return false;
   } break;

@@ -20,14 +20,14 @@ entry:
 !llvm.module.flags = !{!3, !4, !5, !6}
 !llvm.ident = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
 !1 = !DIFile(filename: "1.c", directory: "debug")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 2}
 !6 = !{i32 7, !"PIC Level", i32 2}
-!7 = !{!"clang version 12.0.0"}
+!7 = !{!"tsuki version 12.0.0"}
 !8 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 1, type: !9, scopeLine: 2, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !9 = !DISubroutineType(types: !10)
 !10 = !{!11}
@@ -168,7 +168,7 @@ entry:
 ; ASM32:               .dwsect 0x70000
 ; ASM32-NEXT:  .dwstr:
 ; ASM32-NEXT:  L..info_string0:
-; ASM32-NEXT:          .string "clang version 12.0.0"          # string offset=0
+; ASM32-NEXT:          .string "tsuki version 12.0.0"          # string offset=0
 ; ASM32-NEXT:  L..info_string1:
 ; ASM32-NEXT:          .string "1.c"                           # string offset=21
 ; ASM32-NEXT:  L..info_string2:
@@ -371,7 +371,7 @@ entry:
 ; ASM64:               .dwsect 0x70000
 ; ASM64-NEXT:  .dwstr:
 ; ASM64-NEXT:  L..info_string0:
-; ASM64-NEXT:          .string "clang version 12.0.0"          # string offset=0
+; ASM64-NEXT:          .string "tsuki version 12.0.0"          # string offset=0
 ; ASM64-NEXT:  L..info_string1:
 ; ASM64-NEXT:          .string "1.c"                           # string offset=21
 ; ASM64-NEXT:  L..info_string2:
@@ -468,7 +468,7 @@ entry:
 ; DWARF32:       .debug_info contents:
 ; DWARF32-NEXT:  0x00000000: Compile Unit: length = 0x00000053, format = DWARF32, version = 0x0004, abbr_offset = 0x0000, addr_size = 0x04 (next unit at 0x00000057)
 ; DWARF32:       0x0000000b: DW_TAG_compile_unit
-; DWARF32-NEXT:                DW_AT_producer    ("clang version 12.0.0")
+; DWARF32-NEXT:                DW_AT_producer    ("tsuki version 12.0.0")
 ; DWARF32-NEXT:                DW_AT_language    (DW_LANG_C99)
 ; DWARF32-NEXT:                DW_AT_name        ("1.c")
 ; DWARF32-NEXT:                DW_AT_stmt_list   (0x00000000)

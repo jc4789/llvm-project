@@ -231,9 +231,9 @@ TABLES_HPP_TEMPLATE = """
 _LIBCPP_BEGIN_NAMESPACE_STD
 
 namespace __escaped_output_table {{
-// clang-format off
+// tsuki-format off
 {content}
-// clang-format on
+// tsuki-format on
 }} // namespace __escaped_output_table
 
 _LIBCPP_END_NAMESPACE_STD

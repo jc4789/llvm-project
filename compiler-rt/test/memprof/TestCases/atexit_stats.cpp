@@ -1,6 +1,6 @@
 // Check atexit option.
 
-// RUN: %clangxx_memprof -O0 %s -o %t
+// RUN: %tsukixx_memprof -O0 %s -o %t
 // RUN: %env_memprof_opts=print_text=true:log_path=stderr:atexit=1 %run %t 2>&1 | FileCheck %s
 // RUN: %env_memprof_opts=print_text=true:log_path=stderr:atexit=0 %run %t 2>&1 | FileCheck %s --check-prefix=NOATEXIT
 

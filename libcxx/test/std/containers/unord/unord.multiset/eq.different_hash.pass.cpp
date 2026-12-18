@@ -109,7 +109,7 @@ void test(T (&vals)[N]) {
 int main(int, char**) {
   {
     std::size_t vals[] = {
-        // clang-format off
+        // tsuki-format off
         1,
         2, 2,
         3, 3, 3,
@@ -120,7 +120,7 @@ int main(int, char**) {
         8, 8, 8, 8, 8, 8, 8, 8,
         9, 9, 9, 9, 9, 9, 9, 9, 9,
         10
-        // clang-format on
+        // tsuki-format on
     };
     test(vals);
   }

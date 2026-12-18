@@ -1,5 +1,5 @@
-// RUN: %clangxx_tsan -O1 %s -o %t -DORDER1 && %deflake %run %t | FileCheck %s
-// RUN: %clangxx_tsan -O1 %s -o %t -DORDER2 && %deflake %run %t | FileCheck %s
+// RUN: %tsukixx_tsan -O1 %s -o %t -DORDER1 && %deflake %run %t | FileCheck %s
+// RUN: %tsukixx_tsan -O1 %s -o %t -DORDER2 && %deflake %run %t | FileCheck %s
 #include "test.h"
 
 volatile int X;

@@ -2,8 +2,8 @@
 // disassembled by BOLT.
 
 // REQUIRES: system-linux
-// RUN: %clangxx %cxxflags -O3 -no-pie -c %s -o %t.o
-// RUN: %clangxx %cxxflags -O3 -no-pie -fuse-ld=lld %t.o -o %t
+// RUN: %tsukixx %cxxflags -O3 -no-pie -c %s -o %t.o
+// RUN: %tsukixx %cxxflags -O3 -no-pie -fuse-ld=lld %t.o -o %t
 // RUN: llvm-objcopy --rename-section \
 // RUN: .gcc_except_table=.gcc_except_table.main %t
 // RUN: llvm-readelf -SW %t | FileCheck %s

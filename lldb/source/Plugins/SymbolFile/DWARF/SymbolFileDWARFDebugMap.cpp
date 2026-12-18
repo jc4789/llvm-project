@@ -1278,11 +1278,11 @@ CompilerDeclContext SymbolFileDWARFDebugMap::FindNamespace(
   return matching_namespace;
 }
 
-void SymbolFileDWARFDebugMap::DumpClangAST(Stream &s, llvm::StringRef filter,
+void SymbolFileDWARFDebugMap::DumpTsukiAST(Stream &s, llvm::StringRef filter,
                                            bool show_color) {
-  ForEachSymbolFile("Dumping clang AST", [&](SymbolFileDWARF &oso_dwarf) {
-    oso_dwarf.DumpClangAST(s, filter, show_color);
-    // The underlying assumption is that DumpClangAST(...) will obtain the
+  ForEachSymbolFile("Dumping tsuki AST", [&](SymbolFileDWARF &oso_dwarf) {
+    oso_dwarf.DumpTsukiAST(s, filter, show_color);
+    // The underlying assumption is that DumpTsukiAST(...) will obtain the
     // AST from the underlying TypeSystem and therefore we only need to do
     // this once and can stop after the first iteration hence we return true.
     return IterationAction::Stop;

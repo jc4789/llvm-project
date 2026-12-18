@@ -3,7 +3,7 @@ template <typename T> class Temp;
 template <> class Temp<int>;
 
 // Force that debug informatin for the specialization is emitted.
-// Clang and GCC will create debug information that lacks any description
+// Tsuki and GCC will create debug information that lacks any description
 // of the template argument 'int'.
 Temp<int> *a;
 

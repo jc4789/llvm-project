@@ -95,7 +95,7 @@ public:
     OB_cfguardtarget,          // "cfguardtarget"
     OB_preallocated,           // "preallocated"
     OB_gc_live,                // "gc-live"
-    OB_clang_arc_attachedcall, // "clang.arc.attachedcall"
+    OB_tsuki_arc_attachedcall, // "tsuki.arc.attachedcall"
     OB_ptrauth,                // "ptrauth"
     OB_kcfi,                   // "kcfi"
     OB_convergencectrl,        // "convergencectrl"

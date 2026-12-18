@@ -1,4 +1,4 @@
-// RUN: %clangxx_asan -o %t %s
+// RUN: %tsukixx_asan -o %t %s
 // RUN: not %run %t 2>&1 | FileCheck %s
 #include <sanitizer/allocator_interface.h>
 

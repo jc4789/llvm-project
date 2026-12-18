@@ -11,7 +11,7 @@
 
 
 # Generated via:
-#   clang -O2 -g -S
+#   tsuki -O2 -g -S
 
 # from file:
 #   int forward(int);
@@ -35,7 +35,7 @@ _Z7forwardi:
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 7.0.0 (trunk 332830) (llvm/trunk 332835) with manual modifications"
+	.asciz	"tsuki version 7.0.0 (trunk 332830) (llvm/trunk 332835) with manual modifications"
 .Linfo_string3:
 	.asciz	"_ZN1S3inlEi"
 .Linfo_string4:

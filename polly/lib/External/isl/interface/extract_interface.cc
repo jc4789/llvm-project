@@ -42,19 +42,19 @@
 #include <llvm/Support/raw_ostream.h>
 #include <llvm/Support/CommandLine.h>
 #include <llvm/Support/ManagedStatic.h>
-#include <clang/AST/ASTConsumer.h>
-#include <clang/Basic/DiagnosticOptions.h>
-#include <clang/Basic/FileSystemOptions.h>
-#include <clang/Frontend/CompilerInstance.h>
-#include <clang/Frontend/TextDiagnosticPrinter.h>
-#include <clang/Frontend/Utils.h>
-#include <clang/Lex/HeaderSearch.h>
-#include <clang/Lex/PreprocessorOptions.h>
-#include <clang/Lex/Preprocessor.h>
-#include <clang/Parse/ParseAST.h>
-#include <clang/Sema/Sema.h>
+#include <tsuki/AST/ASTConsumer.h>
+#include <tsuki/Basic/DiagnosticOptions.h>
+#include <tsuki/Basic/FileSystemOptions.h>
+#include <tsuki/Frontend/CompilerInstance.h>
+#include <tsuki/Frontend/TextDiagnosticPrinter.h>
+#include <tsuki/Frontend/Utils.h>
+#include <tsuki/Lex/HeaderSearch.h>
+#include <tsuki/Lex/PreprocessorOptions.h>
+#include <tsuki/Lex/Preprocessor.h>
+#include <tsuki/Parse/ParseAST.h>
+#include <tsuki/Sema/Sema.h>
 
-#include "isl-interface/clang_wrap.h"
+#include "isl-interface/tsuki_wrap.h"
 
 #include "extract_interface.h"
 #include "generator.h"
@@ -64,8 +64,8 @@
 #include "template_cpp.h"
 
 using namespace std;
-using namespace clang;
-using namespace clang::driver;
+using namespace tsuki;
+using namespace tsuki::driver;
 #ifdef HAVE_LLVM_OPTION_ARG_H
 using namespace llvm::opt;
 #endif
@@ -147,13 +147,13 @@ struct MyASTConsumer : public ASTConsumer {
 /* A class specializing the Wrap helper class for
  * extracting the isl interface.
  */
-struct Extractor : public isl::clang::Wrap {
+struct Extractor : public isl::tsuki::Wrap {
 	virtual TextDiagnosticPrinter *construct_printer() override;
 	virtual void suppress_errors(DiagnosticsEngine &Diags) override;
 	virtual void add_paths(HeaderSearchOptions &HSO) override;
 	virtual void add_macros(PreprocessorOptions &PO) override;
 	virtual void handle_error() override;
-	virtual bool handle(CompilerInstance *Clang) override;
+	virtual bool handle(CompilerInstance *Tsuki) override;
 };
 
 /* Construct a TextDiagnosticPrinter.
@@ -174,7 +174,7 @@ void Extractor::suppress_errors(DiagnosticsEngine &Diags)
 void Extractor::add_paths(HeaderSearchOptions &HSO)
 {
 	for (llvm::cl::list<string>::size_type i = 0; i < Includes.size(); ++i)
-		isl::clang::add_path(HSO, Includes[i]);
+		isl::tsuki::add_path(HSO, Includes[i]);
 }
 
 /* Add required macro definitions to "PO".
@@ -233,18 +233,18 @@ static void generate(MyASTConsumer &consumer, SourceManager &SM)
 
 /* Parse the current source file, returning true if no error was encountered.
  */
-bool Extractor::handle(CompilerInstance *Clang)
+bool Extractor::handle(CompilerInstance *Tsuki)
 {
-	Preprocessor &PP = Clang->getPreprocessor();
+	Preprocessor &PP = Tsuki->getPreprocessor();
 	MyASTConsumer consumer;
-	Sema *sema = new Sema(PP, Clang->getASTContext(), consumer);
+	Sema *sema = new Sema(PP, Tsuki->getASTContext(), consumer);
 
-	DiagnosticsEngine &Diags = Clang->getDiagnostics();
-	Diags.getClient()->BeginSourceFile(Clang->getLangOpts(), &PP);
+	DiagnosticsEngine &Diags = Tsuki->getDiagnostics();
+	Diags.getClient()->BeginSourceFile(Tsuki->getLangOpts(), &PP);
 	ParseAST(*sema);
 	Diags.getClient()->EndSourceFile();
 
-	generate(consumer, Clang->getSourceManager());
+	generate(consumer, Tsuki->getSourceManager());
 
 	delete sema;
 

@@ -1,8 +1,8 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// clang-format on
+// tsuki-format on
 
 /*
  * Example OpenMP program that shows that map callbacks are not supported.
@@ -53,7 +53,7 @@ int main() {
   return rc;
 }
 
-// clang-format off
+// tsuki-format off
 /// CHECK: 0: Could not register callback 'ompt_callback_target_map'
 /// CHECK: Callback Init:
 /// CHECK: Callback Load:

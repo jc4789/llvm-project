@@ -1,7 +1,7 @@
 // Build with "cl.exe /Zi /GR- /GS- -EHs-c- every-function.cpp /link /debug /nodefaultlib /incremental:no /entry:main"
 // Getting functions with the correct calling conventions requires building in x86.
 
-// clang-format off
+// tsuki-format off
 void *__purecall = 0;
 
 void __cdecl operator delete(void *,unsigned int) {}

@@ -304,7 +304,7 @@ __cpp_lib_void_t                                        201411L <type_traits>
 #    pragma GCC system_header
 #  endif
 
-// clang-format off
+// tsuki-format off
 
 #if _LIBCPP_STD_VER >= 14
 # define __cpp_lib_chrono_udls                          201304L
@@ -648,6 +648,6 @@ __cpp_lib_void_t                                        201411L <type_traits>
 
 #endif // __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP_VERSIONH

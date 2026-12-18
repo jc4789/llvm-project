@@ -3,7 +3,7 @@
 # RUN: ld.lld %t.o %t.o -o /dev/null
 # RUN: ld.lld -r --fatal-warnings %t.o %t.o -o /dev/null
 
-## Similar to PPC64, clang/gcc PPC32 may emit a .rela.got2 which references a local symbol
+## Similar to PPC64, tsuki/gcc PPC32 may emit a .rela.got2 which references a local symbol
 ## defined in a discarded .rodata section. Unfortunately, .got2 cannot be placed in a comdat
 ## because for lwz 3, .LC0-.LTOC(30), we cannot define .LC0 in a different .got2 section.
 

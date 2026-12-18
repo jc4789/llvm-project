@@ -1,5 +1,5 @@
 // Test for incorrect use of __lsan_ignore_object().
-// RUN: %clangxx_lsan %s -o %t
+// RUN: %tsukixx_lsan %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

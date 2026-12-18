@@ -1,7 +1,7 @@
 ## Verify that binary analyses warn about functions for which BOLT could not
 ## reconstruct the CFG, since analysis results are less reliable for them.
 
-// RUN: %clang %cflags %s %p/../../Inputs/asm_main.c -o %t.exe
+// RUN: %tsuki %cflags %s %p/../../Inputs/asm_main.c -o %t.exe
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-pac-ret %t.exe 2>&1 \
 // RUN:   | FileCheck --check-prefix=SUMMARY %s
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-pac-ret -v=1 %t.exe 2>&1 \

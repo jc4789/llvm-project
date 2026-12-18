@@ -78,6 +78,6 @@ option to configure test execution:
 Example:
 
 ```bash
-<build>/bin/llvm-lit  --param libsycl_compiler=path/to/clang++ \
+<build>/bin/llvm-lit  --param libsycl_compiler=path/to/tsuki++ \
         <build>/runtimes/runtimes-bins/libsycl/test
 ```

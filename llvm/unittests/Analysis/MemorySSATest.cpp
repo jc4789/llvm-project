@@ -1774,12 +1774,12 @@ TEST_F(MemorySSATest, TestNoDbgInsts) {
 
       !llvm.dbg.cu = !{!0}
 
-      !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+      !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
       !1 = !DIFile(filename: "repro.cpp", directory: ".")
       !2 = !{}
       !3 = !{i32 7, !"Dwarf Version", i32 4}
       !4 = !{i32 2, !"Debug Info Version", i32 3}
-      !5 = !{!"clang version 15.0.0"}
+      !5 = !{!"tsuki version 15.0.0"}
       !6 = !DILocalVariable(name: "i", scope: !7, file: !1, line: 24, type: !10)
       !7 = distinct !DILexicalBlock(scope: !8, file: !1, line: 23, column: 12)
       !8 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !1, file: !1, line: 23, type: !9, scopeLine: 23, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)

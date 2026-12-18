@@ -25,7 +25,7 @@ define void @test_empty_pool() {
 define void @test_autorelease_to_release() {
 ; CHECK-LABEL: define void @test_autorelease_to_release() {
 ; CHECK-NEXT:    [[OBJ:%.*]] = call ptr @create_object()
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0:[0-9]+]], !clang.imprecise_release [[META0:![0-9]+]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0:[0-9]+]], !tsuki.imprecise_release [[META0:![0-9]+]]
 ; CHECK-NEXT:    ret void
 ;
   %obj = call ptr @create_object()
@@ -117,7 +117,7 @@ define void @test_empty_pool_with_cast() {
 define void @test_autorelease_shadowing_basic() {
 ; CHECK-LABEL: define void @test_autorelease_shadowing_basic() {
 ; CHECK-NEXT:    [[OBJ:%.*]] = call ptr @create_object()
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
 ; CHECK-NEXT:    ret void
 ;
   %obj = call ptr @create_object()
@@ -137,8 +137,8 @@ define void @test_multiple_nested_shadowing() {
 ; CHECK-LABEL: define void @test_multiple_nested_shadowing() {
 ; CHECK-NEXT:    [[OBJ1:%.*]] = call ptr @create_object()
 ; CHECK-NEXT:    [[OBJ2:%.*]] = call ptr @create_object()
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ2]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ2]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
 ; CHECK-NEXT:    ret void
 ;
   %obj1 = call ptr @create_object()
@@ -166,8 +166,8 @@ define void @test_autorelease_outside_inner_pool() {
 ; CHECK-LABEL: define void @test_autorelease_outside_inner_pool() {
 ; CHECK-NEXT:    [[OBJ1:%.*]] = call ptr @create_object()
 ; CHECK-NEXT:    [[OBJ2:%.*]] = call ptr @create_object()
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ2]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ2]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
 ; CHECK-NEXT:    ret void
 ;
   %obj1 = call ptr @create_object()
@@ -209,8 +209,8 @@ define void @test_complex_shadowing() {
 ; CHECK-NEXT:    [[OBJ1:%.*]] = call ptr @create_object()
 ; CHECK-NEXT:    [[OBJ2:%.*]] = call ptr @create_object()
 ; CHECK-NEXT:    [[OBJ3:%.*]] = call ptr @create_object()
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ2]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ2]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
 ; CHECK-NEXT:    [[INNER2_POOL:%.*]] = call ptr @llvm.objc.autoreleasePoolPush() #[[ATTR0]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = call ptr @llvm.objc.autorelease(ptr [[OBJ3]]) #[[ATTR0]]
 ; CHECK-NEXT:    call void @llvm.objc.autoreleasePoolPop(ptr [[INNER2_POOL]]) #[[ATTR0]]
@@ -273,7 +273,7 @@ define void @test_incomplete_pairs_inner_shadowing() {
 ; CHECK-LABEL: define void @test_incomplete_pairs_inner_shadowing() {
 ; CHECK-NEXT:    [[OBJ:%.*]] = call ptr @create_object()
 ; CHECK-NEXT:    [[OUTER_POOL:%.*]] = call ptr @llvm.objc.autoreleasePoolPush() #[[ATTR0]]
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
 ; CHECK-NEXT:    ret void
 ;
   %obj = call ptr @create_object()
@@ -332,7 +332,7 @@ define void @test_cross_function_inner_pool_callee() {
 ; CHECK-LABEL: define void @test_cross_function_inner_pool_callee() {
 ; CHECK-NEXT:    [[INNER_POOL:%.*]] = call ptr @llvm.objc.autoreleasePoolPush() #[[ATTR0]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = call ptr @create_object()
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0]], !clang.imprecise_release [[META0]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) #[[ATTR0]], !tsuki.imprecise_release [[META0]]
 ; CHECK-NEXT:    call void @llvm.objc.autoreleasePoolPop(ptr [[INNER_POOL]]) #[[ATTR0]]
 ; CHECK-NEXT:    ret void
 ;

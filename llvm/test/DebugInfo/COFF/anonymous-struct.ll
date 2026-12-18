@@ -46,7 +46,7 @@ target triple = "i686-pc-windows-msvc18.0.0"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "s", scope: !2, file: !6, line: 5, type: !7, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 3.9.0 (trunk 274261) (llvm/trunk 274262)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 3.9.0 (trunk 274261) (llvm/trunk 274262)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "-", directory: "/usr/local/google/home/majnemer/llvm/src")
 !4 = !{}
 !5 = !{!0}
@@ -61,5 +61,5 @@ target triple = "i686-pc-windows-msvc18.0.0"
 !14 = !DIDerivedType(tag: DW_TAG_member, name: "a", scope: !12, file: !6, line: 4, baseType: !10, size: 32, align: 32)
 !15 = !{i32 2, !"CodeView", i32 1}
 !16 = !{i32 2, !"Debug Info Version", i32 3}
-!17 = !{!"clang version 3.9.0 (trunk 274261) (llvm/trunk 274262)"}
+!17 = !{!"tsuki version 3.9.0 (trunk 274261) (llvm/trunk 274262)"}
 

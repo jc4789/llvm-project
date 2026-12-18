@@ -21,8 +21,8 @@ int foo(int arg) {
 }
 
 /* This file was also used to create basic2-custom-linetable.macho.x86_64.o
-   with a custom clang that had different settings for the linetable
+   with a custom tsuki that had different settings for the linetable
    encoding constants: line_base == -1 and line_range == 4.
 
-   clang -c -g basic2.c -o basic2-custom-linetable.macho.x86_64.o 
+   tsuki -c -g basic2.c -o basic2-custom-linetable.macho.x86_64.o 
 */

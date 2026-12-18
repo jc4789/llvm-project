@@ -10,10 +10,10 @@
 #include "internal_macros.h"
 #include "log.h"
 
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__GNUC__) || defined(__tsuki__)
 #define BENCHMARK_NOEXCEPT noexcept
 #define BENCHMARK_NOEXCEPT_OP(x) noexcept(x)
-#elif defined(_MSC_VER) && !defined(__clang__)
+#elif defined(_MSC_VER) && !defined(__tsuki__)
 #if _MSC_VER >= 1900
 #define BENCHMARK_NOEXCEPT noexcept
 #define BENCHMARK_NOEXCEPT_OP(x) noexcept(x)
@@ -92,7 +92,7 @@ class CheckHandler {
 #define BM_CHECK(b) ::benchmark::internal::GetNullLogInstance()
 #endif
 
-// clang-format off
+// tsuki-format off
 // preserve whitespacing between operators for alignment
 #define BM_CHECK_EQ(a, b) BM_CHECK((a) == (b))
 #define BM_CHECK_NE(a, b) BM_CHECK((a) != (b))
@@ -107,6 +107,6 @@ class CheckHandler {
 #define BM_CHECK_FLOAT_LE(a, b, eps) BM_CHECK((b) - (a) > -(eps))
 #define BM_CHECK_FLOAT_GT(a, b, eps) BM_CHECK((a) - (b) >  (eps))
 #define BM_CHECK_FLOAT_LT(a, b, eps) BM_CHECK((b) - (a) >  (eps))
-//clang-format on
+//tsuki-format on
 
 #endif  // CHECK_H_

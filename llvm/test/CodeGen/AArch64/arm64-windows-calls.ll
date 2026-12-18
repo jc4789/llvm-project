@@ -234,7 +234,7 @@ entry:
 }
 
 ; The following tests correspond to tests in
-; clang/test/CodeGenCXX/microsoft-abi-sret-and-byval.cpp
+; tsuki/test/CodeGenCXX/microsoft-abi-sret-and-byval.cpp
 
 ; Pod is a trivial HFA
 %struct.Pod = type { [2 x double] }

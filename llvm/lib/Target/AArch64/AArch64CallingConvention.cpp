@@ -176,7 +176,7 @@ static bool CC_AArch64_Custom_Block(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
     return true;
 
   // [N x i32] arguments get packed into x-registers on Darwin's arm64_32
-  // because that's how the armv7k Clang front-end emits small structs.
+  // because that's how the armv7k Tsuki front-end emits small structs.
   unsigned EltsPerReg = (IsDarwinILP32 && LocVT.SimpleTy == MVT::i32) ? 2 : 1;
   ArrayRef<MCPhysReg> RegResult = State.AllocateRegBlock(
       RegList, alignTo(PendingMembers.size(), EltsPerReg) / EltsPerReg);

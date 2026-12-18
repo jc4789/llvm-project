@@ -101,7 +101,7 @@ entry:
 }
 
 
-; Based on clang/test/CodeGenCXX/member-function-pointer-calls.cpp.
+; Based on tsuki/test/CodeGenCXX/member-function-pointer-calls.cpp.
 ; Check that vf1 and vf2 are inlined into g1 and g2.
 ; CHECK: @_Z2g1v()
 ; CHECK-NOT: }

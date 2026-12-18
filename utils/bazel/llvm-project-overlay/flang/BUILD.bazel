@@ -207,7 +207,7 @@ cc_library(
         ":ParserHeaders",
         ":SemanticsHeaders",
         ":SupportHeaders",
-        "//clang:basic",
+        "//tsuki:basic",
         "//llvm:Option",
         "//llvm:Plugins",
         "//llvm:Support",

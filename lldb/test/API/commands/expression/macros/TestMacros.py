@@ -5,9 +5,9 @@ from lldbsuite.test import lldbutil
 
 
 class TestMacros(TestBase):
-    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
     @expectedFailureAll(
-        compiler="clang", bugnumber="clang does not emit .debug_macro[.dwo] sections."
+        compiler="tsuki", bugnumber="tsuki does not emit .debug_macro[.dwo] sections."
     )
     @expectedFailureAll(
         debug_info="dwo",
@@ -122,7 +122,7 @@ class TestMacros(TestBase):
             result.GetError().Fail(), "Printing MACRO_2 fails in the header file"
         )
 
-        # Check that the macro definitions do not trigger bogus Clang
+        # Check that the macro definitions do not trigger bogus Tsuki
         # diagnostics about macro redefinitions.
         result = frame.EvaluateExpression("does_not_parse")
         self.assertNotIn("macro redefined", str(result.GetError()))

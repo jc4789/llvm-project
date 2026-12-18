@@ -1,0 +1,26 @@
+# This file allows users to call find_package(Tsuki) and pick up our targets.
+
+@TSUKI_CONFIG_CODE@
+
+set(LLVM_VERSION @LLVM_VERSION_MAJOR@.@LLVM_VERSION_MINOR@.@LLVM_VERSION_PATCH@)
+find_package(LLVM ${LLVM_VERSION} EXACT REQUIRED CONFIG
+             HINTS "@TSUKI_CONFIG_LLVM_CMAKE_DIR@")
+
+set(TSUKI_EXPORTED_TARGETS "@TSUKI_EXPORTS@")
+set(TSUKI_CMAKE_DIR "@TSUKI_CONFIG_CMAKE_DIR@")
+set(TSUKI_INCLUDE_DIRS "@TSUKI_CONFIG_INCLUDE_DIRS@")
+set(TSUKI_LINK_TSUKI_DYLIB "@TSUKI_LINK_TSUKI_DYLIB@")
+set(TSUKI_DEFAULT_LINKER "@TSUKI_DEFAULT_LINKER@")
+
+# Provide all our library targets to users. Skip when
+# LLVM_OMIT_EXPORTS_FROM_CONFIG flag is set.
+if(NOT LLVM_OMIT_EXPORTS_FROM_CONFIG)
+  @TSUKI_CONFIG_INCLUDE_EXPORTS@
+endif()
+
+# By creating tsuki-tablegen-targets here, subprojects that depend on Tsuki's
+# tablegen-generated headers can always depend on this target whether building
+# in-tree with Tsuki or not.
+if(NOT TARGET tsuki-tablegen-targets)
+  add_custom_target(tsuki-tablegen-targets)
+endif()

@@ -12,10 +12,10 @@ declare ptr @returner()
 
 ; CHECK-LABEL: define void @test0(
 ; CHECK: invoke.cont:
-; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW:#[0-9]+]], !clang.imprecise_release !0
+; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW:#[0-9]+]], !tsuki.imprecise_release !0
 ; CHECK:   ret void
 ; CHECK: lpad:
-; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW]], !clang.imprecise_release !0
+; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW]], !tsuki.imprecise_release !0
 ; CHECK:   ret void
 ; CHECK-NEXT: }
 define void @test0(ptr %zipFile) personality ptr @__gxx_personality_v0 {
@@ -26,13 +26,13 @@ entry:
           to label %invoke.cont unwind label %lpad
 
 invoke.cont:                                      ; preds = %entry
-  call void @llvm.objc.release(ptr %zipFile) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %zipFile) nounwind, !tsuki.imprecise_release !0
   ret void
 
 lpad:                                             ; preds = %entry
   %exn = landingpad {ptr, i32}
            cleanup
-  call void @llvm.objc.release(ptr %zipFile) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %zipFile) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -40,11 +40,11 @@ lpad:                                             ; preds = %entry
 
 ; CHECK-LABEL: define void @test1(
 ; CHECK: invoke.cont:
-; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW]], !clang.imprecise_release !0
+; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW]], !tsuki.imprecise_release !0
 ; CHECK:   call void @callee()
 ; CHECK:   br label %done
 ; CHECK: lpad:
-; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW]], !clang.imprecise_release !0
+; CHECK:   call void @llvm.objc.release(ptr %zipFile) [[NUW]], !tsuki.imprecise_release !0
 ; CHECK:   call void @callee()
 ; CHECK:   br label %done
 ; CHECK: done:
@@ -68,7 +68,7 @@ lpad:                                             ; preds = %entry
   br label %done
 
 done:
-  call void @llvm.objc.release(ptr %zipFile) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %zipFile) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -88,16 +88,16 @@ done:
 define void @test2() personality ptr @__objc_personality_v0 {
 entry:
   %call = invoke ptr @objc_msgSend()
-          to label %invoke.cont unwind label %finally.rethrow, !clang.arc.no_objc_arc_exceptions !0
+          to label %invoke.cont unwind label %finally.rethrow, !tsuki.arc.no_objc_arc_exceptions !0
 
 invoke.cont:                                      ; preds = %entry
   %tmp1 = tail call ptr @llvm.objc.retainAutoreleasedReturnValue(ptr %call) nounwind
-  call void @objc_msgSend(), !clang.arc.no_objc_arc_exceptions !0
+  call void @objc_msgSend(), !tsuki.arc.no_objc_arc_exceptions !0
   invoke void @use_pointer(ptr %call)
-          to label %finally.cont unwind label %finally.rethrow, !clang.arc.no_objc_arc_exceptions !0
+          to label %finally.cont unwind label %finally.rethrow, !tsuki.arc.no_objc_arc_exceptions !0
 
 finally.cont:                                     ; preds = %invoke.cont
-  tail call void @llvm.objc.release(ptr %call) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %call) nounwind, !tsuki.imprecise_release !0
   ret void
 
 finally.rethrow:                                  ; preds = %invoke.cont, %entry
@@ -121,11 +121,11 @@ entry:
 
 if.then:
   invoke void @use_pointer(ptr %p)
-          to label %if.end unwind label %lpad, !clang.arc.no_objc_arc_exceptions !0
+          to label %if.end unwind label %lpad, !tsuki.arc.no_objc_arc_exceptions !0
 
 if.else:
   invoke void @use_pointer(ptr %p)
-          to label %if.end unwind label %lpad, !clang.arc.no_objc_arc_exceptions !0
+          to label %if.end unwind label %lpad, !tsuki.arc.no_objc_arc_exceptions !0
 
 lpad:
   %r = landingpad { ptr, i32 }
@@ -183,7 +183,7 @@ if.end:
 define void @test5() personality ptr @__objc_personality_v0 {
 entry:
   %z = invoke ptr @returner()
-          to label %if.end unwind label %lpad, !clang.arc.no_objc_arc_exceptions !0
+          to label %if.end unwind label %lpad, !tsuki.arc.no_objc_arc_exceptions !0
 
 lpad:
   %r13 = landingpad { ptr, i32 }
@@ -203,7 +203,7 @@ if.end:
 define void @test6() personality ptr @__objc_personality_v0 {
 entry:
   %z = invoke ptr @returner()
-          to label %if.end unwind label %lpad, !clang.arc.no_objc_arc_exceptions !0
+          to label %if.end unwind label %lpad, !tsuki.arc.no_objc_arc_exceptions !0
 
 lpad:
   %r13 = landingpad { ptr, i32 }

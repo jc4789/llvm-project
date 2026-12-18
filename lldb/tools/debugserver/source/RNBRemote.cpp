@@ -4027,7 +4027,7 @@ rnb_err_t RNBRemote::HandlePacket_v(const char *p) {
           return HandlePacket_ILLFORMED(
               __FILE__, __LINE__, p, "Could not parse signal in vCont packet");
       // Fall through to next case...
-        [[clang::fallthrough]];
+        [[tsuki::fallthrough]];
       case 'c':
         // Continue
         thread_action.state = eStateRunning;
@@ -4040,7 +4040,7 @@ rnb_err_t RNBRemote::HandlePacket_v(const char *p) {
           return HandlePacket_ILLFORMED(
               __FILE__, __LINE__, p, "Could not parse signal in vCont packet");
       // Fall through to next case...
-        [[clang::fallthrough]];
+        [[tsuki::fallthrough]];
       case 's':
         // Step
         thread_action.state = eStateStepping;

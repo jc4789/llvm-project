@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_VECTOR
 #define _LIBCPP_VECTOR
 
-// clang-format off
+// tsuki-format off
 
 /*
     vector synopsis
@@ -302,7 +302,7 @@ template<class T, class charT> requires is-vector-bool-reference<T> // Since C++
 
 */
 
-// clang-format on
+// tsuki-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/vector>

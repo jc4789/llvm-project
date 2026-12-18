@@ -1,7 +1,7 @@
-// RUN: %clang_msan -O0 %s -o %t && %run %t >%t.out 2>&1
-// RUN: %clang_msan -O1 %s -o %t && %run %t >%t.out 2>&1
-// RUN: %clang_msan -O2 %s -o %t && %run %t >%t.out 2>&1
-// RUN: %clang_msan -O3 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsuki_msan -O0 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsuki_msan -O1 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsuki_msan -O2 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsuki_msan -O3 %s -o %t && %run %t >%t.out 2>&1
 
 // Test that strdup in C programs is intercepted.
 // GLibC headers translate strdup to __strdup at -O1 and higher.

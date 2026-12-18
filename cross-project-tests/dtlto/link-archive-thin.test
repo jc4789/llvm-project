@@ -6,7 +6,7 @@ REQUIRES: lld-link
 RUN: rm -rf %t && split-file %s %t && cd %t
 
 ## Compile bitcode. -O2 is required for cross-module importing.
-RUN: %clang -O2 --target=x86_64-pc-windows-msvc -flto=thin -c \
+RUN: %tsuki -O2 --target=x86_64-pc-windows-msvc -flto=thin -c \
 RUN:   foo.c bar.c dog.c cat.c start.c
 
 ## Generate thin archives.
@@ -29,7 +29,7 @@ RUN:   %t/foo.lib %t/lib/bar.lib ../start.lib %t/cat.lib \
 RUN:   /includeoptional:dog ../dog.lib \
 RUN:   -thinlto-distributor:%python \
 RUN:   -thinlto-distributor-arg:%llvm_src_root/utils/dtlto/local.py \
-RUN:   -thinlto-remote-compiler:%clang \
+RUN:   -thinlto-remote-compiler:%tsuki \
 RUN:   /lldsavetemps
 
 ## Check that the required output files have been created.
@@ -51,7 +51,7 @@ OUTPUTS-DAG:   foo.3.[[#PID]].native.o{{$}}
 OUTPUTS-DAG:   bar.4.[[#PID]].native.o{{$}}
 
 
-## It is important that cross-module inlining occurs for this test to show that Clang can
+## It is important that cross-module inlining occurs for this test to show that Tsuki can
 ## successfully load the bitcode file dependencies recorded in the summary indices.
 ## Explicitly check that the expected importing has occurred.
 

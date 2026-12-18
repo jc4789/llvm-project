@@ -8,7 +8,7 @@
 
 // check that <algorithm> functions are marked [[nodiscard]]
 
-// clang-format off
+// tsuki-format off
 
 #include <algorithm>
 #include <functional>

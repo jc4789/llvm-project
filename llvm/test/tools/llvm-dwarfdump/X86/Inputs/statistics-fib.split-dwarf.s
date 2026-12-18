@@ -765,7 +765,7 @@ main:                                   # @main
 .Linfo_string13:
 	.asciz	"char"                  # string offset=94
 .Linfo_string14:
-	.asciz	"clang version 9.0.0 (trunk 358316)" # string offset=99
+	.asciz	"tsuki version 9.0.0 (trunk 358316)" # string offset=99
 .Linfo_string15:
 	.asciz	"fibonacci.cc"          # string offset=134
 .Linfo_string16:
@@ -1352,7 +1352,7 @@ main:                                   # @main
 	.long	0                       # End Mark
 .LpubTypes_end0:
 
-	.ident	"clang version 9.0.0 (trunk 358316)"
+	.ident	"tsuki version 9.0.0 (trunk 358316)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

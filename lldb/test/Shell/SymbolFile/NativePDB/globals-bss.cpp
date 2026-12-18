@@ -1,8 +1,8 @@
-// clang-format off
+// tsuki-format off
 // REQUIRES: lld, x86
 
 // Make sure we can read variables from BSS
-// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t.obj -- %s
+// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb
 // RUN: llvm-readobj -S %t.exe | FileCheck --check-prefix=BSS %s
 // RUN: %lldb -f %t.exe -s \

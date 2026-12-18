@@ -14,7 +14,7 @@
 ;     return 0;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -S -emit-llvm t.c
 
 %struct.ipv6_key_t = type { i32, i128, i16 }
 
@@ -49,7 +49,7 @@ declare void @llvm.lifetime.end.p0(i64 immarg, ptr nocapture)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git 55fc7a47f8f18f84b44ff16f4e7a420c0a42ddf1)"}
+!1 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 55fc7a47f8f18f84b44ff16f4e7a420c0a42ddf1)"}
 !2 = !{!3, !4, i64 0}
 !3 = !{!"ipv6_key_t", !4, i64 0, !7, i64 16, !8, i64 32}
 !4 = !{!"int", !5, i64 0}

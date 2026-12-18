@@ -1,4 +1,4 @@
-if(CLANG_ENABLE_PROTO_FUZZER)
+if(TSUKI_ENABLE_PROTO_FUZZER)
   set(LLVM_LINK_COMPONENTS
     Support
     )
@@ -13,15 +13,15 @@ if(CLANG_ENABLE_PROTO_FUZZER)
     find_package(Protobuf REQUIRED)
     add_definitions(-DGOOGLE_PROTOBUF_NO_RTTI)
     include_directories(${PROTOBUF_INCLUDE_DIRS})
-    include_directories(${CMAKE_CURRENT_BINARY_DIR}/../../../../clang/tools/clang-fuzzer PRIVATE ..)
-    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../../../clang/tools/clang-fuzzer)
+    include_directories(${CMAKE_CURRENT_BINARY_DIR}/../../../../tsuki/tools/tsuki-fuzzer PRIVATE ..)
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../../../tsuki/tools/tsuki-fuzzer)
 
-    set(CLANG_CMAKE_MODULE_PATH
-      ${CMAKE_CURRENT_SOURCE_DIR}/../../../../clang/cmake/modules)
+    set(TSUKI_CMAKE_MODULE_PATH
+      ${CMAKE_CURRENT_SOURCE_DIR}/../../../../tsuki/cmake/modules)
 
     set(CMAKE_MODULE_PATH
       ${CMAKE_MODULE_PATH}
-      ${CLANG_CMAKE_MODULE_PATH})
+      ${TSUKI_CMAKE_MODULE_PATH})
 
 
     set (PBM_PREFIX lldb_protobuf_mutator)
@@ -32,9 +32,9 @@ if(CLANG_ENABLE_PROTO_FUZZER)
       PRIVATE
       ${ProtobufMutator_LIBRARIES}
       ${LLVM_LIB_FUZZING_ENGINE}
-      clangHandleCXX
-      clangCXXProto
-      clangProtoToCXX
+      tsukiHandleCXX
+      tsukiCXXProto
+      tsukiProtoToCXX
       liblldb
       )
 
@@ -43,7 +43,7 @@ if(CLANG_ENABLE_PROTO_FUZZER)
       # Create and compile a simple C program using the command line. This is
       # needed because LLDB's expression evaluator needs a legitmate target
       # instead of a dummy target
-      COMMAND echo 'int main (int argc, char** argv) { return 0\; }' | clang -o main.out -xc -
+      COMMAND echo 'int main (int argc, char** argv) { return 0\; }' | tsuki -o main.out -xc -
       )
 
     # Create a directory for storing the fuzzer's artifacts and run the fuzzer with arguments that will

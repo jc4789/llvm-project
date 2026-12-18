@@ -14,7 +14,7 @@ from lldbsuite.test.lldbtest import *
 from lldbsuite.test import lldbutil
 
 # rdar://problem/9087739
-# test failure: objc_optimized does not work for "-C clang -A i386"
+# test failure: objc_optimized does not work for "-C tsuki -A i386"
 
 
 @skipUnlessDarwin

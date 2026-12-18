@@ -1,4 +1,4 @@
-// RUN: %clang -c -o %t %s
+// RUN: %tsuki -c -o %t %s
 // RUN: %llvm_jitlink -preload libobjc.A.dylib %t
 //
 // REQUIRES: jit-compatible-osx-swift-runtime

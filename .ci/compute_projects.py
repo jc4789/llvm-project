@@ -18,22 +18,22 @@ import sys
 # configuration built/tested in the premerge CI.
 PROJECT_DEPENDENCIES = {
     "llvm": set(),
-    "clang": {"llvm"},
-    "CIR": {"clang", "mlir"},
-    "bolt": {"clang", "lld", "llvm"},
-    "clang-tools-extra": {"clang", "llvm"},
-    "compiler-rt": {"clang", "lld"},
-    "cross-project-tests": {"clang", "lldb", "lld"},
-    "libc": {"clang", "lld"},
-    "openmp": {"clang", "lld"},
-    "flang": {"llvm", "clang"},
+    "tsuki": {"llvm"},
+    "CIR": {"tsuki", "mlir"},
+    "bolt": {"tsuki", "lld", "llvm"},
+    "tsuki-tools-extra": {"tsuki", "llvm"},
+    "compiler-rt": {"tsuki", "lld"},
+    "cross-project-tests": {"tsuki", "lldb", "lld"},
+    "libc": {"tsuki", "lld"},
+    "openmp": {"tsuki", "lld"},
+    "flang": {"llvm", "tsuki"},
     "flang-rt": {"flang"},
-    "lldb": {"llvm", "clang"},
-    "libclc": {"llvm", "clang"},
+    "lldb": {"llvm", "tsuki"},
+    "libclc": {"llvm", "tsuki"},
     "lld": {"llvm"},
     "mlir": {"llvm"},
     "polly": {"llvm"},
-    "offload": {"clang", "lld", "flang"},
+    "offload": {"tsuki", "lld", "flang"},
 }
 
 # This mapping describes the additional projects that should be tested when a
@@ -41,11 +41,11 @@ PROJECT_DEPENDENCIES = {
 # just invert the dependencies list to give more control over what exactly is
 # tested.
 DEPENDENTS_TO_TEST = {
-    "libc-shared": {"llvm", "clang"},
+    "libc-shared": {"llvm", "tsuki"},
     "llvm": {
         "bolt",
-        "clang",
-        "clang-tools-extra",
+        "tsuki",
+        "tsuki-tools-extra",
         "lld",
         "lldb",
         "mlir",
@@ -54,17 +54,17 @@ DEPENDENTS_TO_TEST = {
         "cross-project-tests",
     },
     "lld": {"bolt", "cross-project-tests"},
-    "clang": {"clang-tools-extra", "cross-project-tests", "lldb"},
+    "tsuki": {"tsuki-tools-extra", "cross-project-tests", "lldb"},
     "mlir": {"flang"},
     # Test everything if ci scripts are changed.
     ".ci": {
         "llvm",
-        "clang",
+        "tsuki",
         "CIR",
         "lld",
         "lldb",
         "bolt",
-        "clang-tools-extra",
+        "tsuki-tools-extra",
         "mlir",
         "polly",
         "flang",
@@ -82,8 +82,8 @@ DEPENDENT_RUNTIMES_TO_BUILD = {
 # This mapping describes runtimes that should be tested when the key project is
 # touched.
 DEPENDENT_RUNTIMES_TO_TEST = {
-    "clang": {"compiler-rt", "libc"},
-    "clang-tools-extra": {"libc"},
+    "tsuki": {"compiler-rt", "libc"},
+    "tsuki-tools-extra": {"libc"},
     "libc": {"libc"},
     "libc-shared": {"libcxx", "libcxxabi", "libunwind"},
     "libclc": {"libclc"},
@@ -96,7 +96,7 @@ DEPENDENT_RUNTIMES_TO_TEST = {
 }
 DEPENDENT_RUNTIMES_TO_TEST_NEEDS_RECONFIG = {
     "llvm": {"libcxx", "libcxxabi", "libunwind"},
-    "clang": {"libcxx", "libcxxabi", "libunwind"},
+    "tsuki": {"libcxx", "libcxxabi", "libunwind"},
     ".ci": {"libcxx", "libcxxabi", "libunwind"},
 }
 
@@ -146,7 +146,7 @@ EXCLUDE_MAC = {
 }
 
 PROJECT_CHECK_TARGETS = {
-    "clang-tools-extra": "check-clang-tools",
+    "tsuki-tools-extra": "check-tsuki-tools",
     "compiler-rt": "check-compiler-rt",
     "cross-project-tests": "check-cross-project",
     "libcxx": "check-cxx",
@@ -154,8 +154,8 @@ PROJECT_CHECK_TARGETS = {
     "libunwind": "check-unwind",
     "lldb": "check-lldb",
     "llvm": "check-llvm",
-    "clang": "check-clang check-clang-python",
-    "CIR": "check-clang-cir",
+    "tsuki": "check-tsuki check-tsuki-python",
+    "CIR": "check-tsuki-cir",
     "bolt": "check-bolt",
     "lld": "check-lld",
     "flang": "check-flang",
@@ -186,9 +186,9 @@ RUNTIMES = {
 # for the metaproject should be mapped to the name of the project below.
 # Multiple paths can map to the same metaproject.
 META_PROJECTS = {
-    ("clang", "lib", "CIR"): "CIR",
-    ("clang", "test", "CIR"): "CIR",
-    ("clang", "include", "clang", "CIR"): "CIR",
+    ("tsuki", "lib", "CIR"): "CIR",
+    ("tsuki", "test", "CIR"): "CIR",
+    ("tsuki", "include", "tsuki", "CIR"): "CIR",
     ("*", "docs"): "docs",
     ("llvm", "utils", "gn"): "gn",
     (".github", "workflows", "premerge.yaml"): ".ci",
@@ -351,7 +351,7 @@ def get_env_variables(modified_files: list[str], platform: str) -> Set[str]:
     )
 
     # CIR is used as a pseudo-project in this script. It is built as part of the
-    # clang build, but it requires an explicit option to enable. We set that
+    # tsuki build, but it requires an explicit option to enable. We set that
     # option here, and remove it from the projects_to_build list.
     enable_cir = "ON" if "CIR" in projects_to_build else "OFF"
     # Remove any metaprojects from the list of projects to build.

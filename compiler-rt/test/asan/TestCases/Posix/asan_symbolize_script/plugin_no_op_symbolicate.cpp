@@ -1,7 +1,7 @@
 // UNSUPPORTED: ios, android
 // Check plugin command line args get parsed and that plugin functions get called as expected.
 
-// RUN: %clangxx_asan -O0 -g %s -o %t.executable
+// RUN: %tsukixx_asan -O0 -g %s -o %t.executable
 // RUN: not %env_asan_opts=symbolize=0 %run %t.executable > %t.log 2>&1
 // RUN: %asan_symbolize --plugins %S/plugin_no_op.py --log-level info -l %t.log --unlikely-option-name-XXX=15 2>&1 | FileCheck %s
 

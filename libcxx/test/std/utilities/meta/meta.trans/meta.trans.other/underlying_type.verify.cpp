@@ -31,7 +31,7 @@ enum E1 { E1Zero, E1One, E1Two = sizeof(std::underlying_type<E1>::type) }; // ex
 // enum struct E5            { E5Zero, E5One, E5Two = sizeof(std::underlying_type<E5>::type) };
 // enum class E6 : unsigned  { E6Zero, E6One, E6Two = sizeof(std::underlying_type<E6>::type) };
 
-// These error messages will have to change if clang ever gets fixed. But at least they're being rejected.
+// These error messages will have to change if tsuki ever gets fixed. But at least they're being rejected.
 enum E7        : std::underlying_type_t<E7> {}; // expected-error {{use of undeclared identifier 'E7'}}
 enum class E8  : std::underlying_type_t<E8> {}; // expected-error {{use of undeclared identifier 'E8'}}
 enum struct E9 : std::underlying_type_t<E9> {}; // expected-error {{use of undeclared identifier 'E9'}}

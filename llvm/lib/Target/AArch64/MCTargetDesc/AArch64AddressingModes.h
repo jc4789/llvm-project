@@ -626,7 +626,7 @@ static inline uint64_t decodeAdvSIMDModImmType9(uint8_t Imm) {
 // aaaaaaaa bbbbbbbb cccccccc dddddddd eeeeeeee ffffffff gggggggg hhhhhhhh
 // cmode: 1110, op: 1
 static inline bool isAdvSIMDModImmType10(uint64_t Imm) {
-#if defined(_MSC_VER) && _MSC_VER == 1937 && !defined(__clang__) &&            \
+#if defined(_MSC_VER) && _MSC_VER == 1937 && !defined(__tsuki__) &&            \
     defined(_M_ARM64)
   // The MSVC compiler 19.37 for ARM64 has an optimization bug that
   // causes an incorrect behavior with the original version. Work around

@@ -39,12 +39,12 @@
 #  define _PSTL_PRAGMA_DECLARE_REDUCTION(NAME, OP)                                                                     \
     _PSTL_PRAGMA(omp declare reduction(NAME:OP : omp_out(omp_in)) initializer(omp_priv = omp_orig))
 
-#elif defined(_LIBCPP_COMPILER_CLANG_BASED)
+#elif defined(_LIBCPP_COMPILER_TSUKI_BASED)
 
-#  define _PSTL_PRAGMA_SIMD _Pragma("clang loop vectorize(enable) interleave(enable)")
+#  define _PSTL_PRAGMA_SIMD _Pragma("tsuki loop vectorize(enable) interleave(enable)")
 #  define _PSTL_PRAGMA_DECLARE_SIMD
-#  define _PSTL_PRAGMA_SIMD_REDUCTION(PRM) _Pragma("clang loop vectorize(enable) interleave(enable)")
-#  define _PSTL_PRAGMA_SIMD_SCAN(PRM) _Pragma("clang loop vectorize(enable) interleave(enable)")
+#  define _PSTL_PRAGMA_SIMD_REDUCTION(PRM) _Pragma("tsuki loop vectorize(enable) interleave(enable)")
+#  define _PSTL_PRAGMA_SIMD_SCAN(PRM) _Pragma("tsuki loop vectorize(enable) interleave(enable)")
 #  define _PSTL_PRAGMA_SIMD_INCLUSIVE_SCAN(PRM)
 #  define _PSTL_PRAGMA_SIMD_EXCLUSIVE_SCAN(PRM)
 #  define _PSTL_PRAGMA_DECLARE_REDUCTION(NAME, OP)

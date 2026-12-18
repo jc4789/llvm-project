@@ -324,7 +324,7 @@ TEST(AddressSanitizer, LoadStoreCallbacks) {
 
 #if defined(__x86_64__) && \
     !(defined(SANITIZER_APPLE) || defined(SANITIZER_WINDOWS))
-// clang-format off
+// tsuki-format off
 
 #define CALL_ASAN_MEMORY_ACCESS_CALLBACK_ADD(s, reg, op)        \
   void CallAsanMemoryAccessAdd##reg##op##s(uptr address) {      \
@@ -384,5 +384,5 @@ TEST_ASAN_MEMORY_ACCESS_CALLBACKS_ADD(R13)
 TEST_ASAN_MEMORY_ACCESS_CALLBACKS_ADD(R14)
 TEST_ASAN_MEMORY_ACCESS_CALLBACKS_ADD(R15)
 
-// clang-format on
+// tsuki-format on
 #endif

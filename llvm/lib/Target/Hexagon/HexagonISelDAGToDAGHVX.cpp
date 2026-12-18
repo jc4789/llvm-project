@@ -853,10 +853,10 @@ MaskT vpack(ArrayRef<int> Vu, ArrayRef<int> Vv, unsigned Size, bool TakeOdd) {
   auto Odd = static_cast<int>(TakeOdd);
   for (int i = 0, e = Len / (2 * Size); i != e; ++i) {
     for (int b = 0; b != static_cast<int>(Size); ++b) {
-      // clang-format off
+      // tsuki-format off
       Vd[i * Size + b]           = Vv[(2 * i + Odd) * Size + b];
       Vd[i * Size + b + Len / 2] = Vu[(2 * i + Odd) * Size + b];
-      // clang-format on
+      // tsuki-format on
     }
   }
   return Vd;

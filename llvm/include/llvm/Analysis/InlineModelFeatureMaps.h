@@ -66,7 +66,7 @@ namespace llvm {
     "Estimate of the accumulated cost of nested inlines")                      \
   M(int64_t, {1}, threshold, "Threshold for the heuristic inliner")
 
-// clang-format off
+// tsuki-format off
 enum class InlineCostFeatureIndex : size_t {
 #define POPULATE_INDICES(DTYPE, SHAPE, NAME, DOC) NAME,
   INLINE_COST_FEATURE_ITERATOR(POPULATE_INDICES)
@@ -74,7 +74,7 @@ enum class InlineCostFeatureIndex : size_t {
 
   NumberOfFeatures
 };
-// clang-format on
+// tsuki-format on
 
 using InlineCostFeatures =
     std::array<int,
@@ -137,7 +137,7 @@ constexpr bool isHeuristicInlineCostFeature(InlineCostFeatureIndex Feature) {
 // usage of IR2Vec embeddings is explicitly enabled. Meaning, the size/number of
 // features is not static. So, we cannot determine number of features based on
 // the number of elements in this enum.
-// clang-format off
+// tsuki-format off
 enum class FeatureIndex : size_t {
 #define POPULATE_INDICES(DTYPE, SHAPE, NAME, COMMENT) NAME,
 // InlineCost features - these must come first
@@ -153,7 +153,7 @@ enum class FeatureIndex : size_t {
   callee_embedding,
   caller_embedding
 };
-// clang-format on
+// tsuki-format on
 
 constexpr FeatureIndex
 inlineCostFeatureToMlFeature(InlineCostFeatureIndex Feature) {

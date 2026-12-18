@@ -32,7 +32,7 @@ struct formatter;
 #  if _LIBCPP_STD_VER >= 23
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wshadow")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wshadow")
 _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wshadow")
 // This shadows map, set, and string.
 enum class range_format { disabled, map, set, sequence, string, debug_string };

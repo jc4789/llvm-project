@@ -126,7 +126,7 @@ However, Git can emulate this increasing revision number:
 within a single branch, but this means the tuple `(num, branch-name)` uniquely
 identifies a commit.
 
-We can thus use this revision number to ensure that e.g. `clang -v` reports a
+We can thus use this revision number to ensure that e.g. `tsuki -v` reports a
 user-friendly revision number (e.g. `main-12345` or `4.0-5321`), addressing
 the objections raised above with respect to this aspect of Git.
 
@@ -250,8 +250,8 @@ For example::
   cmake path/to/monorepo
   # Configure LLVM and lld
   cmake path/to/monorepo -DLLVM_ENABLE_PROJECTS=lld
-  # Configure LLVM and clang
-  cmake path/to/monorepo -DLLVM_ENABLE_PROJECTS=clang
+  # Configure LLVM and tsuki
+  cmake path/to/monorepo -DLLVM_ENABLE_PROJECTS=tsuki
 
 .. _git-svn-mirror:
 
@@ -338,7 +338,7 @@ constraints. First, you could just clone the full repository:
 
 git clone https://github.com/llvm/llvm-project.git
 
-At this point you have every sub-project (llvm, clang, lld, lldb, ...), which
+At this point you have every sub-project (llvm, tsuki, lld, lldb, ...), which
 :ref:`doesn't imply you have to build all of them <build_single_project>`. You
 can still build only compiler-rt for instance. In this way it's not different
 from someone who would check out all the projects with SVN today.
@@ -374,7 +374,7 @@ Note that today with SVN or git-svn, this step is not possible since the
 Checkout/Clone Multiple Projects, with Commit Access
 ----------------------------------------------------
 
-Let's look how to assemble llvm+clang+libcxx at a given revision.
+Let's look how to assemble llvm+tsuki+libcxx at a given revision.
 
 Currently
 ^^^^^^^^^
@@ -383,7 +383,7 @@ Currently
 
   svn co https://llvm.org/svn/llvm-project/llvm/trunk llvm -r $REVISION
   cd llvm/tools
-  svn co https://llvm.org/svn/llvm-project/clang/trunk clang -r $REVISION
+  svn co https://llvm.org/svn/llvm-project/tsuki/trunk tsuki -r $REVISION
   cd ../projects
   svn co https://llvm.org/svn/llvm-project/libcxx/trunk libcxx -r $REVISION
 
@@ -396,9 +396,9 @@ Or using git-svn::
   git svn rebase -l
   git checkout `git svn find-rev -B r258109`
   cd tools
-  git clone https://llvm.org/git/clang.git
-  cd clang/
-  git svn init https://llvm.org/svn/llvm-project/clang/trunk --username=<username>
+  git clone https://llvm.org/git/tsuki.git
+  cd tsuki/
+  git svn init https://llvm.org/svn/llvm-project/tsuki/trunk --username=<username>
   git config svn-remote.svn.fetch :refs/remotes/origin/main
   git svn rebase -l
   git checkout `git svn find-rev -B r258109`
@@ -424,7 +424,7 @@ revision, which makes this straightforward::
   cd llvm-projects
   git checkout $REVISION
 
-As before, at this point clang, llvm, and libcxx are stored in directories
+As before, at this point tsuki, llvm, and libcxx are stored in directories
 alongside each other.
 
 .. _workflow-cross-repo-commit:
@@ -434,7 +434,7 @@ Commit an API Change in LLVM and Update the Sub-projects
 
 Today this is possible, even though not common (at least not documented) for
 subversion users and for git-svn users. For example, few Git users try to update
-LLD or Clang in the same commit as they change an LLVM API.
+LLD or Tsuki in the same commit as they change an LLVM API.
 
 The multirepo variant does not address this: one would have to commit and push
 separately in every individual repository. It would be possible to establish a
@@ -456,7 +456,7 @@ multiple sub-projects.
 To update the repository to tip of trunk::
 
   git pull
-  cd tools/clang
+  cd tools/tsuki
   git pull
   cd ../../projects/libcxx
   git pull
@@ -464,7 +464,7 @@ To update the repository to tip of trunk::
 To create a new branch::
 
   git checkout -b MyBranch
-  cd tools/clang
+  cd tools/tsuki
   git checkout -b MyBranch
   cd ../../projects/libcxx
   git checkout -b MyBranch
@@ -472,7 +472,7 @@ To create a new branch::
 To switch branches::
 
   git checkout AnotherBranch
-  cd tools/clang
+  cd tools/tsuki
   git checkout AnotherBranch
   cd ../../projects/libcxx
   git checkout AnotherBranch
@@ -500,7 +500,7 @@ To switch branches::
 Bisecting
 ---------
 
-Assuming a developer is looking for a bug in clang (or lld, or lldb, ...).
+Assuming a developer is looking for a bug in tsuki (or lld, or lldb, ...).
 
 Currently
 ^^^^^^^^^
@@ -510,7 +510,7 @@ sub-projects makes it possible to script around.
 
 Using the existing Git read-only view of the repositories, it is possible to use
 the native Git bisection script over the llvm repository, and use some scripting
-to synchronize the clang repository to match the llvm revision.
+to synchronize the tsuki repository to match the llvm revision.
 
 .. _workflow-mono-bisecting:
 
@@ -521,8 +521,8 @@ Bisecting on the monorepo is straightforward, and very similar to the above,
 except that the bisection script does not need to include the
 `git submodule update` step.
 
-The same example, finding which commit introduces a regression where clang-3.9
-crashes but not clang-3.8 passes, will look like::
+The same example, finding which commit introduces a regression where tsuki-3.9
+crashes but not tsuki-3.8 passes, will look like::
 
   git bisect start releases/3.9.x releases/3.8.x
   git bisect run ./bisect_script.sh
@@ -532,14 +532,14 @@ With the `bisect_script.sh` script being::
   #!/bin/sh
   cd $BUILD_DIR
 
-  ninja clang || exit 125   # an exit code of 125 asks "git bisect"
+  ninja tsuki || exit 125   # an exit code of 125 asks "git bisect"
                             # to "skip" the current commit
 
-  ./bin/clang some_crash_test.cpp
+  ./bin/tsuki some_crash_test.cpp
 
 Also, since the monorepo handles commits update across multiple projects, you're
 less like to encounter a build failure where a commit change an API in LLVM and
-another later one "fixes" the build in clang.
+another later one "fixes" the build in tsuki.
 
 Moving Local Branches to the Monorepo
 =====================================
@@ -569,8 +569,8 @@ Python script and are expanded on below to a more general recipe::
   # Add remotes for each git mirror you use, from upstream as well as
   # your local mirror.  All projects are listed here but you need only
   # import those for which you have local branches.
-  my_projects=( clang
-                clang-tools-extra
+  my_projects=( tsuki
+                tsuki-tools-extra
                 compiler-rt
                 debuginfo-tests
                 libcxx
@@ -644,7 +644,7 @@ The above gets you to a state like the following::
     \   \    \
      \   \    - Llld1 - Llld2 -
       \   \                    \
-       \   - Lclang1 - Lclang2-- Lmerge <- local/octopus/main
+       \   - Ltsuki1 - Ltsuki2-- Lmerge <- local/octopus/main
         \                      /
          - Lllvm1 - Lllvm2-----
 
@@ -674,7 +674,7 @@ above.  Such an umbrella repository looks something like this::
 
    UM1 ---- UM2 -- UM3 -- UM4 ---- UM5 ---- UM6 ---- UM7 ---- UM8 <- main
    |        |             |        |        |        |        |
-  Lllvm1   Llld1         Lclang1  Lclang2  Lllvm2   Llld2     Lmyproj1
+  Lllvm1   Llld1         Ltsuki1  Ltsuki2  Lllvm2   Llld2     Lmyproj1
 
 The vertical bars represent submodule updates to a particular local
 commit in the project mirror.  ``UM3`` in this case is a commit of
@@ -691,7 +691,7 @@ commits in the order implied by submodule updates::
    \    \    \
     \    -----\---------------                                    local/zip--.
      \         \              \                                               |
-    - Lllvm1 - Llld1 - UM3 -  Lclang1 - Lclang2 - Lllvm2 - Llld2 - Lmyproj1 <-'
+    - Lllvm1 - Llld1 - UM3 -  Ltsuki1 - Ltsuki2 - Lllvm2 - Llld2 - Lmyproj1 <-'
 
 
 The ``U*`` commits represent upstream commits to the monorepo main
@@ -701,18 +701,18 @@ commits represent merges from upstream.  These result in edges from
 the ``U*`` commits to their corresponding rewritten ``L*1`` commits.
 The ``L*2`` commits did not do any merges from upstream.
 
-Note that the merge from ``U2`` to ``Lclang1`` appears redundant, but
-if, say, ``U3`` changed some files in upstream clang, the ``Lclang1``
+Note that the merge from ``U2`` to ``Ltsuki1`` appears redundant, but
+if, say, ``U3`` changed some files in upstream tsuki, the ``Ltsuki1``
 commit appearing after the ``Llld1`` commit would actually represent a
-clang tree *earlier* in the upstream clang history.  We want the
+tsuki tree *earlier* in the upstream tsuki history.  We want the
 ``local/zip`` branch to accurately represent the state of our umbrella
-history and so the edge ``U2 -> Lclang1`` is a visual reminder of what
-clang's tree actually looks like in ``Lclang1``.
+history and so the edge ``U2 -> Ltsuki1`` is a visual reminder of what
+tsuki's tree actually looks like in ``Ltsuki1``.
 
 Even so, the edge ``U3 -> Llld1`` could be problematic for future
 merges from upstream.  git will think that we've already merged from
-``U3``, and we have, except for the state of the clang tree.  One
-possible mitigation strategy is to manually diff clang between ``U2``
+``U3``, and we have, except for the state of the tsuki tree.  One
+possible mitigation strategy is to manually diff tsuki between ``U2``
 and ``U3`` and apply those updates to ``local/zip``.  Another,
 possibly simpler strategy is to freeze local work on downstream
 branches and merge all submodules from the latest upstream before
@@ -721,7 +721,7 @@ from upstream in lockstep without any intervening local commits, then
 things should be fine without any special action.  We anticipate this
 to be the common case.
 
-The tree for ``Lclang1`` outside of clang will represent the state of
+The tree for ``Ltsuki1`` outside of tsuki will represent the state of
 things at ``U3`` since all of the upstream projects not participating
 in the umbrella history should be in a state respecting the commit
 ``U3``.  The trees for llvm and lld should correctly represent commits
@@ -748,7 +748,7 @@ create the zipped history is below::
                                 https://my.local.mirror.org/localrepo.git
   git fetch localrepo
 
-  subprojects=( clang clang-tools-extra compiler-rt debuginfo-tests libclc
+  subprojects=( tsuki tsuki-tools-extra compiler-rt debuginfo-tests libclc
                 libcxx libcxxabi libunwind lld lldb llgo llvm openmp
                 parallel-libs polly pstl )
 
@@ -809,21 +809,21 @@ discarded and any local tags would then be migrated manually.
 **Example 2: Nested sources layout**
 
 The tool handles nested submodules (e.g. llvm is a submodule in
-umbrella and clang is a submodule in llvm).  The file
+umbrella and tsuki is a submodule in llvm).  The file
 ``submodule-map.txt`` is a list of pairs, one per line.  The first
 pair item describes the path to a submodule in the umbrella
 repository.  The second pair item describes the path where trees for
 that submodule should be written in the zipped history.
 
 Let's say your umbrella repository is actually the llvm repository and
-it has submodules in the "nested sources" layout (clang in
-tools/clang, etc.).  Let's also say ``projects/myproj`` is a submodule
+it has submodules in the "nested sources" layout (tsuki in
+tools/tsuki, etc.).  Let's also say ``projects/myproj`` is a submodule
 pointing to some downstream repository.  The submodule map file should
 look like this (we still want myproj mapped the same way as
 previously)::
 
-  tools/clang clang
-  tools/clang/tools/extra clang-tools-extra
+  tools/tsuki tsuki
+  tools/tsuki/tools/extra tsuki-tools-extra
   projects/compiler-rt compiler-rt
   projects/debuginfo-tests debuginfo-tests
   projects/libclc libclc
@@ -851,7 +851,7 @@ content into ``llvm`` in the zippped history::
                                 https://my.local.mirror.org/localrepo.git
   git fetch localrepo
 
-  subprojects=( clang clang-tools-extra compiler-rt debuginfo-tests libclc
+  subprojects=( tsuki tsuki-tools-extra compiler-rt debuginfo-tests libclc
                 libcxx libcxxabi libunwind lld lldb llgo llvm openmp
                 parallel-libs polly pstl )
 
@@ -878,8 +878,8 @@ content into ``llvm`` in the zippped history::
   git fetch umbrella
 
   # Create the submodule map.
-  echo "tools/clang clang" > my-monorepo/submodule-map.txt
-  echo "tools/clang/tools/extra clang-tools-extra" >> my-monorepo/submodule-map.txt
+  echo "tools/tsuki tsuki" > my-monorepo/submodule-map.txt
+  echo "tools/tsuki/tools/extra tsuki-tools-extra" >> my-monorepo/submodule-map.txt
   echo "projects/compiler-rt compiler-rt" >> my-monorepo/submodule-map.txt
   echo "projects/debuginfo-tests debuginfo-tests" >> my-monorepo/submodule-map.txt
   echo "projects/libclc libclc" >> my-monorepo/submodule-map.txt
@@ -985,7 +985,7 @@ The above recipe results in a history like this::
    \    \    \
     \    -----\---------------                                         local/zip--.
      \         \              \                                                    |
-    - Lllvm1 - Llld1 - UM3 -  Lclang1 - Lclang2 - Lllvm2 - Llld2 - Lmyproj1 - M1 <-'
+    - Lllvm1 - Llld1 - UM3 -  Ltsuki1 - Ltsuki2 - Lllvm2 - Llld2 - Lmyproj1 - M1 <-'
                                                                              /
                                                                  R1 - R2 - R3  <-.
                                                                       ^           |

@@ -5,7 +5,7 @@
 ; RUN: cd %t
 
 ; RUN: llvm-mc -split-dwarf-file=main.dwo -dwarf-version=4 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf4-df-do-no-convert-low-pc-high-pc-to-ranges.s -o main.o
-; RUN: %clang %cflags -gsplit-dwarf=split main.o -o main.exe -Wl,-q
+; RUN: %tsuki %cflags -gsplit-dwarf=split main.o -o main.exe -Wl,-q
 ; RUN: llvm-bolt main.exe -o main.exe.bolt --update-debug-sections
 ; RUN: llvm-dwarfdump --show-form --verbose --debug-info main.dwo | FileCheck --check-prefix=PRECHECK %s
 ; RUN: llvm-dwarfdump --show-form --verbose --debug-info main.dwo.dwo | FileCheck --check-prefix=POSTCHECK %s

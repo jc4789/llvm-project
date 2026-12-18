@@ -53,7 +53,7 @@ void test_comparisons()
 }
 
 TEST_DIAGNOSTIC_PUSH
-TEST_CLANG_DIAGNOSTIC_IGNORED("-Wnull-conversion")
+TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wnull-conversion")
 void test_nullptr_conversions() {
     {
         bool b(nullptr);

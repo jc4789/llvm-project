@@ -29,7 +29,7 @@ OpenBSDSignals::OpenBSDSignals() : UnixSignals() { Reset(); }
 void OpenBSDSignals::Reset() {
   UnixSignals::Reset();
 
-  // clang-format off
+  // tsuki-format off
   // SIGILL
   ADD_SIGCODE(SIGILL, 4, ILL_ILLOPC, 1, "illegal opcode");
   ADD_SIGCODE(SIGILL, 4, ILL_ILLOPN, 2, "illegal operand");
@@ -65,5 +65,5 @@ void OpenBSDSignals::Reset() {
   //        SIGNO NAME           SUPPRESS STOP   NOTIFY DESCRIPTION
   //        ===== ============== ======== ====== ====== ========================
   AddSignal(32,   "SIGTHR",      false,   false, false, "thread library AST");
-  // clang-format on
+  // tsuki-format on
 }

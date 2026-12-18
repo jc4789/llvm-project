@@ -1,18 +1,18 @@
 static_library("NativePDB") {
   output_name = "lldbPluginSymbolFileNativePDB"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
-    "//clang/lib/AST",
-    "//clang/lib/Lex",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Lex",
     "//lldb/source/Core",
     "//lldb/source/Plugins/ObjectFile/PDB",
     "//lldb/source/Symbol",
     "//lldb/source/Utility",
 
-    #"//lldb/source/Plugins/TypeSystem/Clang", # 3-hop dependency cycle.
+    #"//lldb/source/Plugins/TypeSystem/Tsuki", # 3-hop dependency cycle.
     "//llvm/lib/DebugInfo/CodeView",
     "//llvm/lib/DebugInfo/PDB",
     "//llvm/lib/Support",
@@ -25,7 +25,7 @@ static_library("NativePDB") {
     "CodeViewRegisterMapping.cpp",
     "CompileUnitIndex.cpp",
     "DWARFLocationExpression.cpp",
-    "PdbAstBuilderClang.cpp",
+    "PdbAstBuilderTsuki.cpp",
     "PdbFPOProgramToDWARFExpression.cpp",
     "PdbIndex.cpp",
     "PdbSymUid.cpp",

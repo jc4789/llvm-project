@@ -10,11 +10,11 @@
 
 #include "NativeRegisterContextFreeBSD_x86.h"
 
-// clang-format off
+// tsuki-format off
 #include <x86/fpu.h>
 #include <x86/specialreg.h>
 #include <cpuid.h>
-// clang-format on
+// tsuki-format on
 
 #include "lldb/Host/HostInfo.h"
 #include "lldb/Utility/DataBufferHeap.h"

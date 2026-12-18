@@ -145,12 +145,12 @@ class UniqueTypesTestCase2(TestBase):
         self.expect_expr("n1", result_type="Foo<int>::Nested<char>")
         self.expect_expr("n2", result_type="Foo<int>::Nested<ns::Bar>")
 
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(compiler_version=["<", "15.0"])
     def test_simple_template_names(self):
         self.do_test(dict(CFLAGS_EXTRAS="-gsimple-template-names"))
 
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(compiler_version=["<", "15.0"])
     def test_no_simple_template_names(self):
         self.do_test(dict(CFLAGS_EXTRAS="-gno-simple-template-names"))

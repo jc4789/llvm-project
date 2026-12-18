@@ -607,7 +607,7 @@ bool VFSelectionContext::runtimeChecksRequired() {
     reportVectorizationFailure(
         "Runtime ptr check is required with -Os/-Oz",
         "runtime pointer checks needed. Enable vectorization of this "
-        "loop with '#pragma clang loop vectorize(enable)' when "
+        "loop with '#pragma tsuki loop vectorize(enable)' when "
         "compiling with -Os/-Oz",
         "CantVersionLoopWithOptForSize", ORE, L);
     return true;
@@ -617,7 +617,7 @@ bool VFSelectionContext::runtimeChecksRequired() {
     reportVectorizationFailure(
         "Runtime SCEV check is required with -Os/-Oz",
         "runtime SCEV checks needed. Enable vectorization of this "
-        "loop with '#pragma clang loop vectorize(enable)' when "
+        "loop with '#pragma tsuki loop vectorize(enable)' when "
         "compiling with -Os/-Oz",
         "CantVersionLoopWithOptForSize", ORE, L);
     return true;

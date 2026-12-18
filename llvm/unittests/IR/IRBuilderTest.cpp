@@ -1099,7 +1099,7 @@ TEST_F(IRBuilderTest, createArtificialSubprogram) {
   DIBuilder DIB(*M);
   auto File = DIB.createFile("main.c", "/");
   auto CU = DIB.createCompileUnit(DISourceLanguageName(dwarf::DW_LANG_C), File,
-                                  "clang",
+                                  "tsuki",
                                   /*isOptimized=*/true, /*Flags=*/"",
                                   /*Runtime Version=*/0);
   auto Type = DIB.createSubroutineType(DIB.getOrCreateTypeArray({}));
@@ -1179,7 +1179,7 @@ TEST_F(IRBuilderTest, appendDebugInfo) {
     DIBuilder DIB(*M);
     auto *File = DIB.createFile("main.c", "/");
     CU = DIB.createCompileUnit(DISourceLanguageName(dwarf::DW_LANG_C), File,
-                               "clang",
+                               "tsuki",
                                /*isOptimized=*/true, /*Flags=*/"",
                                /*Runtime Version=*/0);
     auto *ByteTy = DIB.createBasicType("byte0", 8, dwarf::DW_ATE_signed);
@@ -1410,7 +1410,7 @@ TEST_F(IRBuilderTest, finalizeSubprogram) {
   DIBuilder DIB(*M);
   auto File = DIB.createFile("main.c", "/");
   auto CU = DIB.createCompileUnit(
-      DISourceLanguageName(dwarf::DW_LANG_C_plus_plus), File, "clang",
+      DISourceLanguageName(dwarf::DW_LANG_C_plus_plus), File, "tsuki",
       /*isOptimized=*/true, /*Flags=*/"",
       /*Runtime Version=*/0);
   auto FuncType = DIB.createSubroutineType(DIB.getOrCreateTypeArray({}));

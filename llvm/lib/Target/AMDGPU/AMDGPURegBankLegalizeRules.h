@@ -435,7 +435,7 @@ class RegBankLegalizeRules {
     SetOfRulesForOpcode *RuleSet;
 
   public:
-    // Used for clang-format line breaks and to force  writing all rules for
+    // Used for tsuki-format line breaks and to force  writing all rules for
     // opcode in same place.
     template <class AliasMap, class RulesMap>
     RuleSetInitializer(std::initializer_list<unsigned> OpcList,

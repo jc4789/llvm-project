@@ -1,6 +1,6 @@
 ; Test input for ../X86/module-odr-language.test.
 ;
-; Stands in for a Clang module built as C++: one compile unit whose language
+; Stands in for a Tsuki module built as C++: one compile unit whose language
 ; is an ODR language, holding the module's type definitions, a forward
 ; declaration and a member function declaration under DW_TAG_module.
 

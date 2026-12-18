@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compileopt-generic -fopenmp-target-jit \
 // RUN:     -DTGT1_DIRECTIVE="target"                          \
 // RUN:     -DLOOP_DIRECTIVE="for"
@@ -21,7 +21,7 @@
 // RUN: env LIBOMPTARGET_JIT_PRE_OPT_IR_MODULE=%t.pre.ll     \
 // RUN:     LIBOMPTARGET_JIT_SKIP_OPT=true                   \
 // RUN:     %libomptarget-run-generic
-// clang-format on
+// tsuki-format on
 
 // REQUIRES: gpu
 // XFAIL: intelgpu

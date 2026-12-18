@@ -9,7 +9,7 @@ void f3() {
 // $ cat > other.cpp
 // extern int i;
 // int i;
-// $ clang++ other.cpp split-dwarf-multiple-cu.cpp -g -c -Xclang \
-//     -fdebug-compilation-dir -Xclang . -emit-llvm -S
+// $ tsuki++ other.cpp split-dwarf-multiple-cu.cpp -g -c -Xtsuki \
+//     -fdebug-compilation-dir -Xtsuki . -emit-llvm -S
 // $ llvm-link other.ll split-dwarf-multiple-cu.ll -o split-dwarf-multiple-cu.bc
-// $ clang++ -gsplit-dwarf split-dwarf-multiple-cu.bc -c
+// $ tsuki++ -gsplit-dwarf split-dwarf-multiple-cu.bc -c

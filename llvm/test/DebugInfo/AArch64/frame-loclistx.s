@@ -1,6 +1,6 @@
 // Test dwarf-5 DW_AT_location [DW_FORM_loclistx].
 
-// Built with "clang -c -target aarch64-linux -gdwarf-5 -O3 -S" from the following source:
+// Built with "tsuki -c -target aarch64-linux -gdwarf-5 -O3 -S" from the following source:
 // void use(int *);
 // void f(void) {
 //   int x = 1;
@@ -63,7 +63,7 @@ _Z1fv:                                  // @_Z1fv
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git 0a094679914ccea0f9c8f03165132172544d9799)" // string offset=0
+	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git 0a094679914ccea0f9c8f03165132172544d9799)" // string offset=0
 .Linfo_string1:
 	.asciz	"/tmp/dbg.c"            // string offset=101
 .Linfo_string2:
@@ -298,7 +298,7 @@ _Z1fv:                                  // @_Z1fv
 .Laddr_table_base0:
 	.xword	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git 0a094679914ccea0f9c8f03165132172544d9799)"
+	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git 0a094679914ccea0f9c8f03165132172544d9799)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

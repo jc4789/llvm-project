@@ -7,7 +7,7 @@
 # CHECK-EMPTY:
 
 # Test file generated with:
-#   clang -O2 --target=x86_64-windows-msvc test.c -nostdlib -c -o test.obj
+#   tsuki -O2 --target=x86_64-windows-msvc test.c -nostdlib -c -o test.obj
 #   lld-link -dll -out:test.dll -entry:entry -export:LoadLibrary=kernel32.LoadLibrary test.obj
 # test.c:
 #   void entry(void) {}

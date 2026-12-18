@@ -23,32 +23,32 @@ namespace llvm {
 namespace objcarc {
 
 inline const char *getRVMarkerModuleFlagStr() {
-  return "clang.arc.retainAutoreleasedReturnValueMarker";
+  return "tsuki.arc.retainAutoreleasedReturnValueMarker";
 }
 
 inline bool hasAttachedCallOpBundle(const CallBase *CB) {
   // Ignore the bundle if the return type is void. Global optimization passes
   // can turn the called function's return type to void. That should happen only
-  // if the call doesn't return and the call to @llvm.objc.clang.arc.noop.use
+  // if the call doesn't return and the call to @llvm.objc.tsuki.arc.noop.use
   // no longer consumes the function return or is deleted. In that case, it's
   // not necessary to emit the marker instruction or calls to the ARC runtime
   // functions.
   return !CB->getFunctionType()->getReturnType()->isVoidTy() &&
-         CB->getOperandBundle(LLVMContext::OB_clang_arc_attachedcall)
+         CB->getOperandBundle(LLVMContext::OB_tsuki_arc_attachedcall)
              .has_value();
 }
 
-/// This function returns operand bundle clang_arc_attachedcall's argument,
+/// This function returns operand bundle tsuki_arc_attachedcall's argument,
 /// which is the address of the ARC runtime function.
 inline std::optional<Function *> getAttachedARCFunction(const CallBase *CB) {
-  auto B = CB->getOperandBundle(LLVMContext::OB_clang_arc_attachedcall);
+  auto B = CB->getOperandBundle(LLVMContext::OB_tsuki_arc_attachedcall);
   if (!B)
     return std::nullopt;
 
   return cast<Function>(B->Inputs[0]);
 }
 
-/// This function determines whether the clang_arc_attachedcall should be
+/// This function determines whether the tsuki_arc_attachedcall should be
 /// emitted with or without the marker.
 /// Concretely, this is the difference between:
 ///   objc_retainAutoreleasedReturnValue
@@ -69,7 +69,7 @@ inline bool isRetainOrClaimRV(ARCInstKind Kind) {
 }
 
 /// This function returns the ARCInstKind of the function attached to operand
-/// bundle clang_arc_attachedcall. It returns std::nullopt if the call doesn't
+/// bundle tsuki_arc_attachedcall. It returns std::nullopt if the call doesn't
 /// have the operand bundle or the operand is null. Otherwise it returns either
 /// RetainRV or UnsafeClaimRV.
 inline ARCInstKind getAttachedARCFunctionKind(const CallBase *CB) {

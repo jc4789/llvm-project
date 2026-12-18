@@ -1,7 +1,7 @@
 // RUN: %libomp-compile-and-run
 //
 // XFAIL: icc
-// UNSUPPORTED: clang-4, clang-5, clang-6, clang-7, clang-8, clang-9, clang-10
+// UNSUPPORTED: tsuki-4, tsuki-5, tsuki-6, tsuki-7, tsuki-8, tsuki-9, tsuki-10
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8
 
 #include <stdio.h>

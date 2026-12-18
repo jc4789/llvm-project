@@ -1,5 +1,5 @@
 // REQUIRES: target-is-powerpc64le
-// RUN: %clang_builtins %s %librt -o %t && %run %t
+// RUN: %tsuki_builtins %s %librt -o %t && %run %t
 
 /*
  * Test case execution for: long double __floattitf (__int128_t)

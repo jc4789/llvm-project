@@ -64,7 +64,7 @@ namespace AArch64 {
 using Specifier = uint16_t;
 
 enum {
-  // clang-format off
+  // tsuki-format off
   S_None         = 0,
   // Symbol locations specifying (roughly speaking) what calculation should be
   // performed to construct the final address for the relocated
@@ -177,7 +177,7 @@ enum {
   S_MACHO_TLVPPAGEOFF,
 
   S_INVALID  = 0xfff
-  // clang-format on
+  // tsuki-format on
 };
 
 /// Return the string representation of the ELF relocation specifier

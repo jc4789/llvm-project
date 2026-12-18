@@ -1021,7 +1021,7 @@ void AddDebugInfoPass::runOnOperation() {
 
   mlir::LLVM::DIFileAttr fileAttr =
       mlir::LLVM::DIFileAttr::get(context, fileName, filePath);
-  // Match Clang style by starting with the full compiler version and
+  // Match Tsuki style by starting with the full compiler version and
   // appending -dwarf-debug-flags content when provided.
   std::string producerString = Fortran::common::getFlangFullVersion();
   if (!dwarfDebugFlags.empty())

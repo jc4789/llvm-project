@@ -72,7 +72,7 @@ class TaggedPointerChildrenTestCase(TestBase):
     def test_registered_synthetic_takes_precedence(self):
         """
         A synthetic child provider registered for the type must still fire for
-        a tagged pointer. ObjCLanguage's hardcoded "no children" provider is
+        a tagged pointer. ObjTSukiuage's hardcoded "no children" provider is
         only a fallback and must be consulted after any registered synthetic.
         """
         self.build()

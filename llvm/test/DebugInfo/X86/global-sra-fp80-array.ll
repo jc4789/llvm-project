@@ -17,7 +17,7 @@ target triple = "x86_64-unknown-linux-gnu"
 ;   return (array[0] + array[1]) > 0;
 ; }
 ;
-; using clang -O0 -g2 -S -emit-llvm
+; using tsuki -O0 -g2 -S -emit-llvm
 
 @array = internal global [2 x x86_fp80] zeroinitializer, align 16, !dbg !0
 
@@ -93,7 +93,7 @@ attributes #1 = { nounwind readnone speculatable }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "array", scope: !2, file: !3, line: 1, type: !6, isLocal: true, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 7.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 7.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "array.c", directory: "/")
 !4 = !{}
 !5 = !{!0}
@@ -104,7 +104,7 @@ attributes #1 = { nounwind readnone speculatable }
 !10 = !{i32 2, !"Dwarf Version", i32 4}
 !11 = !{i32 2, !"Debug Info Version", i32 3}
 !12 = !{i32 1, !"wchar_size", i32 4}
-!13 = !{!"clang version 7.0.0"}
+!13 = !{!"tsuki version 7.0.0"}
 !14 = distinct !DISubprogram(name: "main", scope: !3, file: !3, line: 4, type: !15, isLocal: false, isDefinition: true, scopeLine: 5, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !15 = !DISubroutineType(types: !16)
 !16 = !{!17, !17, !18}

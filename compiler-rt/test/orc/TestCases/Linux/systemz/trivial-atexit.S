@@ -4,7 +4,7 @@
 //   which is not true in general. See
 //   https://github.com/llvm/llvm-project/issues/74641
 //
-// RUN: %clang -c -o %t %s
+// RUN: %tsuki -c -o %t %s
 // RUN: %llvm_jitlink %t
 
         .text

@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan %s -o %t && %env_hwasan_opts=random_tags=1 %run %t
+// RUN: %tsuki_hwasan %s -o %t && %env_hwasan_opts=random_tags=1 %run %t
 
 #include <pthread.h>
 #include <sanitizer/hwasan_interface.h>

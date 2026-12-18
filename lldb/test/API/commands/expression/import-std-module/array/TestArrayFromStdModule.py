@@ -9,7 +9,7 @@ from lldbsuite.test import lldbutil
 
 class TestCase(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(macos_version=["<", "15.0"])
     @skipIf(
         bugnumber="ASTImport of lambdas not supported: https://github.com/llvm/llvm-project/issues/149477"

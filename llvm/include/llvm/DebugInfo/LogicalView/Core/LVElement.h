@@ -69,7 +69,7 @@ using LVElementDispatch = std::map<LVElementKind, LVElementGetFunction>;
 using LVElementRequest = std::vector<LVElementGetFunction>;
 
 // Assume 8-bit bytes; this is consistent, e.g. with
-// lldb/source/Plugins/SymbolFile/DWARF/DWARFASTParserClang.cpp.
+// lldb/source/Plugins/SymbolFile/DWARF/DWARFASTParserTsuki.cpp.
 constexpr unsigned int DWARF_CHAR_BIT = 8u;
 
 class LLVM_ABI LVElement : public LVObject {

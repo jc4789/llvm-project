@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -O2 %s -o %t && \
+// RUN: %tsukixx_msan -O2 %s -o %t && \
 // RUN:     not %run %t 2>&1 | FileCheck %s
 
 #include <stdlib.h>

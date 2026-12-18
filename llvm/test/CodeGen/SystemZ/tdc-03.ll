@@ -142,7 +142,7 @@ define i32 @f10(fp128 %x) {
   ret i32 %xres
 }
 
-; Compare fabs for one with inf - clang's isfinite
+; Compare fabs for one with inf - tsuki's isfinite
 define i32 @f11(double %x) {
 ; CHECK-LABEL: f11
 ; CHECK: tcdb %f0, 4032
@@ -152,7 +152,7 @@ define i32 @f11(double %x) {
   ret i32 %xres
 }
 
-; Compare fabs for oeq with inf - clang's isinf
+; Compare fabs for oeq with inf - tsuki's isinf
 define i32 @f12(double %x) {
 ; CHECK-LABEL: f12
 ; CHECK: tcdb %f0, 48

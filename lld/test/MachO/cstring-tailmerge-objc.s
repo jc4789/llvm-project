@@ -29,7 +29,7 @@ __attribute__((objc_root_class))
 void *_objc_empty_cache;
 void *_objc_empty_vtable;
 ;--- gen
-clang -Oz -target arm64-apple-darwin a.mm -S -o -
+tsuki -Oz -target arm64-apple-darwin a.mm -S -o -
 ;--- a.s
 	.build_version macos, 11, 0
 	.section	__TEXT,__text,regular,pure_instructions

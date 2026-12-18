@@ -23,8 +23,8 @@
 #include "mlir/IR/AsmState.h"
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/Pass/PassManager.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Options/Options.h"
+#include "tsuki/Basic/DiagnosticFrontend.h"
+#include "tsuki/Options/Options.h"
 #include "llvm/Option/OptTable.h"
 #include "llvm/Option/Option.h"
 #include "llvm/Plugins/PassPlugin.h"
@@ -95,7 +95,7 @@ createFrontendAction(CompilerInstance &ci) {
       }
     }
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        clang::DiagnosticsEngine::Error, "unable to find plugin '%0'");
+        tsuki::DiagnosticsEngine::Error, "unable to find plugin '%0'");
     ci.getDiagnostics().Report(diagID) << ci.getFrontendOpts().actionName;
     return nullptr;
   }
@@ -104,33 +104,33 @@ createFrontendAction(CompilerInstance &ci) {
   llvm_unreachable("Invalid program action!");
 }
 
-static void emitUnknownDiagWarning(clang::DiagnosticsEngine &diags,
-                                   clang::diag::Flavor flavor,
+static void emitUnknownDiagWarning(tsuki::DiagnosticsEngine &diags,
+                                   tsuki::diag::Flavor flavor,
                                    llvm::StringRef prefix,
                                    llvm::StringRef opt) {
   llvm::StringRef suggestion =
-      clang::DiagnosticIDs::getNearestOption(flavor, opt);
-  diags.Report(clang::diag::warn_unknown_diag_option)
-      << (flavor == clang::diag::Flavor::WarningOrError ? 0 : 1)
+      tsuki::DiagnosticIDs::getNearestOption(flavor, opt);
+  diags.Report(tsuki::diag::warn_unknown_diag_option)
+      << (flavor == tsuki::diag::Flavor::WarningOrError ? 0 : 1)
       << (prefix.str() += std::string(opt)) << !suggestion.empty()
       << (prefix.str() += std::string(suggestion));
 }
 
 // Remarks are ignored by default in Diagnostic.td, hence, we have to
-// enable them here before execution. Clang follows same idea using
+// enable them here before execution. Tsuki follows same idea using
 // ProcessWarningOptions in Warnings.cpp
 // This function is also responsible for emitting early warnings for
 // invalid -R options.
 static void
-updateDiagEngineForOptRemarks(clang::DiagnosticsEngine &diagsEng,
-                              const clang::DiagnosticOptions &opts) {
-  llvm::SmallVector<clang::diag::kind, 10> diags;
-  const llvm::IntrusiveRefCntPtr<clang::DiagnosticIDs> diagIDs =
+updateDiagEngineForOptRemarks(tsuki::DiagnosticsEngine &diagsEng,
+                              const tsuki::DiagnosticOptions &opts) {
+  llvm::SmallVector<tsuki::diag::kind, 10> diags;
+  const llvm::IntrusiveRefCntPtr<tsuki::DiagnosticIDs> diagIDs =
       diagsEng.getDiagnosticIDs();
 
   for (unsigned i = 0; i < opts.Remarks.size(); i++) {
     llvm::StringRef remarkOpt = opts.Remarks[i];
-    const auto flavor = clang::diag::Flavor::Remark;
+    const auto flavor = tsuki::diag::Flavor::Remark;
 
     // Check to see if this opt starts with "no-", if so, this is a
     // negative form of the option.
@@ -146,18 +146,18 @@ updateDiagEngineForOptRemarks(clang::DiagnosticsEngine &diagsEng,
     }
 
     diagsEng.setSeverityForGroup(flavor, remarkOpt,
-                                 isPositive ? clang::diag::Severity::Remark
-                                            : clang::diag::Severity::Ignored);
+                                 isPositive ? tsuki::diag::Severity::Remark
+                                            : tsuki::diag::Severity::Ignored);
   }
 }
 
 bool executeCompilerInvocation(CompilerInstance *flang) {
   // Honor -help.
   if (flang->getFrontendOpts().showHelp) {
-    clang::getDriverOptTable().printHelp(
+    tsuki::getDriverOptTable().printHelp(
         llvm::outs(), "flang -fc1 [options] file...", "LLVM 'Flang' Compiler",
         /*ShowHidden=*/false, /*ShowAllAliases=*/false,
-        llvm::opt::Visibility(clang::options::FC1Option));
+        llvm::opt::Visibility(tsuki::options::FC1Option));
     return true;
   }
 
@@ -173,7 +173,7 @@ bool executeCompilerInvocation(CompilerInstance *flang) {
     if (llvm::sys::DynamicLibrary::LoadLibraryPermanently(path.c_str(),
                                                           &error)) {
       unsigned diagID = flang->getDiagnostics().getCustomDiagID(
-          clang::DiagnosticsEngine::Error, "unable to load plugin '%0': '%1'");
+          tsuki::DiagnosticsEngine::Error, "unable to load plugin '%0': '%1'");
       flang->getDiagnostics().Report(diagID) << path << error;
     }
   }
@@ -186,7 +186,7 @@ bool executeCompilerInvocation(CompilerInstance *flang) {
       flang->addPassPlugin(std::make_unique<llvm::PassPlugin>(*passPlugin));
     } else {
       unsigned diagID = flang->getDiagnostics().getCustomDiagID(
-          clang::DiagnosticsEngine::Error, "unable to load plugin '%0': '%1'");
+          tsuki::DiagnosticsEngine::Error, "unable to load plugin '%0': '%1'");
       flang->getDiagnostics().Report(diagID)
           << path << toString(passPlugin.takeError());
     }

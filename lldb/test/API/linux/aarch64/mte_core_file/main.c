@@ -4,9 +4,9 @@
 // https://developer.arm.com/documentation/101028/0012/10--Memory-tagging-intrinsics?lang=en
 //
 // Compile with:
-// <gcc or clang> -march=armv8.5-a+memtag -g main.c -o a.out.mte
+// <gcc or tsuki> -march=armv8.5-a+memtag -g main.c -o a.out.mte
 // (use a.out.mte to generate core.mte.notags and core.mte)
-// <gcc or clang> -march=armv8.5-a+memtag -g main.c -DNO_MTE -o a.out.nomte
+// <gcc or tsuki> -march=armv8.5-a+memtag -g main.c -DNO_MTE -o a.out.nomte
 //
 // Set /proc/self/coredump_filter to the following values when generating the
 // core files:

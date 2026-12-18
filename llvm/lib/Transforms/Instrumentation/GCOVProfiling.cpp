@@ -217,7 +217,7 @@ static StringRef getFunctionName(const DISubprogram *SP) {
 
 /// Extract a filename for a DIScope.
 ///
-/// Prefer relative paths in the coverage notes. Clang also may split
+/// Prefer relative paths in the coverage notes. Tsuki also may split
 /// up absolute paths into a directory and filename component. When
 /// the relative path doesn't exist, reconstruct the absolute path.
 static SmallString<128> getFilename(const DIScope *SP, vfs::FileSystem &VFS) {

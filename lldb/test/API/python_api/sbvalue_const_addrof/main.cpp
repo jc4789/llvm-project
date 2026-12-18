@@ -26,7 +26,7 @@ ThreadInfo g_thread1 = { 0x1111, "thread1", { 0x1000, 0x1001, 0x1002, 0x1003, 0x
 ThreadInfo *g_thread_list_ptr = &g_thread1;
 
 int main(int argc, char const *argv[]) {
-  // clang-format off
+  // tsuki-format off
   printf ("g_thread_list is %p\n", g_thread_list_ptr);
   return 0; //% v = self.dbg.GetSelectedTarget().FindFirstGlobalVariable('g_thread_list_ptr')
   //% self.assertTrue(v.AddressOf().IsValid())

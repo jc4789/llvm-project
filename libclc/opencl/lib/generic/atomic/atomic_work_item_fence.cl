@@ -13,6 +13,6 @@
 _CLC_OVERLOAD _CLC_DEF void atomic_work_item_fence(cl_mem_fence_flags flags,
                                                    memory_order order,
                                                    memory_scope scope) {
-  __clc_mem_fence(__opencl_get_clang_memory_scope(scope), order,
+  __clc_mem_fence(__opencl_get_tsuki_memory_scope(scope), order,
                   __opencl_get_memory_semantics(flags));
 }

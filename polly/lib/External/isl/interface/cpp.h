@@ -34,7 +34,7 @@ struct Method {
 	int c_num_params() const;
 	virtual int num_params() const;
 	virtual bool param_needs_copy(int pos) const;
-	virtual clang::ParmVarDecl *get_param(int pos) const;
+	virtual tsuki::ParmVarDecl *get_param(int pos) const;
 	virtual void print_param_use(ostream &os, int pos) const;
 	bool is_subclass_mutator() const;
 	static void on_arg_list(int start, int end,
@@ -96,16 +96,16 @@ struct NoCopyMethod : Method {
  */
 struct ConversionMethod : NoCopyMethod {
 	ConversionMethod(const Method &method, const std::string &this_type,
-		const std::function<clang::ParmVarDecl *(int pos)> &get_param);
+		const std::function<tsuki::ParmVarDecl *(int pos)> &get_param);
 	ConversionMethod(const Method &method, const std::string &this_type);
 	ConversionMethod(const Method &method,
-		const std::function<clang::ParmVarDecl *(int pos)> &get_param);
-	virtual clang::ParmVarDecl *get_param(int pos) const override;
+		const std::function<tsuki::ParmVarDecl *(int pos)> &get_param);
+	virtual tsuki::ParmVarDecl *get_param(int pos) const override;
 
 	void print_call(std::ostream &os, const std::string &ns) const;
 
 	const std::string this_type;
-	const std::function<clang::ParmVarDecl *(int pos)> get_param_fn;
+	const std::function<tsuki::ParmVarDecl *(int pos)> get_param_fn;
 };
 
 /* A specialized generated C++ method for setting an enum.

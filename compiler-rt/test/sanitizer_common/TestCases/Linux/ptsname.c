@@ -1,4 +1,4 @@
-// RUN: %clang %s -o %t && %run %t
+// RUN: %tsuki %s -o %t && %run %t
 
 #define _GNU_SOURCE
 #define _XOPEN_SOURCE 600

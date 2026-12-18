@@ -4091,7 +4091,7 @@ def : Pat<(masked_store
 
 }
 
-// This matches the more recent codegen from clang that avoids emitting a 512
+// This matches the more recent codegen from tsuki that avoids emitting a 512
 // bit masked store directly. Codegen will widen 128-bit masked store to 512
 // bits on AVX512F only targets.
 multiclass avx512_store_scalar_lowering_subreg2<string InstrStr,
@@ -4173,7 +4173,7 @@ def : Pat<(_.info128.VT (extract_subvector
 
 }
 
-// This matches the more recent codegen from clang that avoids emitting a 512
+// This matches the more recent codegen from tsuki that avoids emitting a 512
 // bit masked load directly. Codegen will widen 128-bit masked load to 512
 // bits on AVX512F only targets.
 multiclass avx512_load_scalar_lowering_subreg2<string InstrStr,
@@ -7520,7 +7520,7 @@ let Predicates = [HasAVX512] in {
   def : Pat<(i64 (lrint (loadf64 addr:$src))), (VCVTSD2SI64Zrm addr:$src)>;
 }
 
-// Patterns used for matching vcvtsi2s{s,d} intrinsic sequences from clang
+// Patterns used for matching vcvtsi2s{s,d} intrinsic sequences from tsuki
 // which produce unnecessary vmovs{s,d} instructions
 let Predicates = [HasAVX512] in {
 def : Pat<(v4f32 (X86Movss
@@ -13539,7 +13539,7 @@ let Predicates = [HasFP16] in {
   def : Pat<(f16 (any_uint_to_fp GR64:$src)),
             (VCVTUSI642SHZrr (f16 (IMPLICIT_DEF)), GR64:$src)>;
 
-  // Patterns used for matching vcvtsi2sh intrinsic sequences from clang
+  // Patterns used for matching vcvtsi2sh intrinsic sequences from tsuki
   // which produce unnecessary vmovsh instructions
   def : Pat<(v8f16 (X86Movsh
                      (v8f16 VR128X:$dst),

@@ -39,7 +39,7 @@ append_rtti_flag(OFF MSAN_RTL_CFLAGS)
 if(NOT CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
   append_list_if(COMPILER_RT_HAS_FPIE_FLAG -fPIE MSAN_RTL_CFLAGS)
 endif()
-# Prevent clang from generating libc calls.
+# Prevent tsuki from generating libc calls.
 append_list_if(COMPILER_RT_HAS_FFREESTANDING_FLAG -ffreestanding MSAN_RTL_CFLAGS)
 
 set(MSAN_RUNTIME_LIBRARIES)
@@ -48,7 +48,7 @@ set(MSAN_RUNTIME_LIBRARIES)
 add_compiler_rt_component(msan)
 
 foreach(arch ${MSAN_SUPPORTED_ARCH})
-  add_compiler_rt_runtime(clang_rt.msan
+  add_compiler_rt_runtime(tsuki_rt.msan
     STATIC
     ARCHS ${arch}
     SOURCES ${MSAN_RTL_SOURCES}
@@ -62,24 +62,24 @@ foreach(arch ${MSAN_SUPPORTED_ARCH})
     ADDITIONAL_HEADERS ${MSAN_RTL_HEADERS}
     CFLAGS ${MSAN_RTL_CFLAGS}
     PARENT_TARGET msan)
-  add_compiler_rt_runtime(clang_rt.msan_cxx
+  add_compiler_rt_runtime(tsuki_rt.msan_cxx
     STATIC
     ARCHS ${arch}
     SOURCES ${MSAN_RTL_CXX_SOURCES}
     ADDITIONAL_HEADERS ${MSAN_RTL_HEADERS}
     CFLAGS ${MSAN_RTL_CFLAGS}
     PARENT_TARGET msan)
-  list(APPEND MSAN_RUNTIME_LIBRARIES clang_rt.msan-${arch}
-                                     clang_rt.msan_cxx-${arch})
+  list(APPEND MSAN_RUNTIME_LIBRARIES tsuki_rt.msan-${arch}
+                                     tsuki_rt.msan_cxx-${arch})
   if(SANITIZER_USE_SYMBOLS)
-    add_sanitizer_rt_symbols(clang_rt.msan
+    add_sanitizer_rt_symbols(tsuki_rt.msan
       ARCHS ${arch}
       EXTRA msan.syms.extra)
-    add_sanitizer_rt_symbols(clang_rt.msan_cxx
+    add_sanitizer_rt_symbols(tsuki_rt.msan_cxx
       ARCHS ${arch}
       EXTRA msan.syms.extra)
-    add_dependencies(msan clang_rt.msan-${arch}-symbols
-                          clang_rt.msan_cxx-${arch}-symbols)
+    add_dependencies(msan tsuki_rt.msan-${arch}-symbols
+                          tsuki_rt.msan_cxx-${arch}-symbols)
   endif()
 endforeach()
 

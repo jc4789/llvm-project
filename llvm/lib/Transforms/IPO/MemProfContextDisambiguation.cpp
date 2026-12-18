@@ -6391,7 +6391,7 @@ bool MemProfContextDisambiguation::processModule(
   // AllocationType passed to addStackNodesForMIB during CCG construction.
   // Note that we specifically check this after applying imports above, so that
   // the option isn't needed to be passed to distributed ThinLTO backend
-  // clang processes, which won't necessarily have visibility into the linker
+  // tsuki processes, which won't necessarily have visibility into the linker
   // dependences. Instead the information is communicated from the LTO link to
   // the backends via the combined summary index.
   if (!SupportsHotColdNew)

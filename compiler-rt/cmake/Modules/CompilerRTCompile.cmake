@@ -1,4 +1,4 @@
-# On Windows, CMAKE_*_FLAGS are built for MSVC but we use the GCC clang.exe,
+# On Windows, CMAKE_*_FLAGS are built for MSVC but we use the GCC tsuki.exe,
 # which uses completely different flags. Translate some common flag types, and
 # drop the rest.
 function(translate_msvc_cflags out_flags msvc_flags)
@@ -11,20 +11,20 @@ function(translate_msvc_cflags out_flags msvc_flags)
   # Make space separated -D and -U flags into joined flags.
   string(REGEX REPLACE ";-\([DU]\);" ";-\\1" msvc_flags "${msvc_flags}")
 
-  set(clang_flags "")
+  set(tsuki_flags "")
   foreach(flag ${msvc_flags})
     if ("${flag}" MATCHES "^-[DU]")
       # Pass through basic command line macro definitions (-DNDEBUG).
-      list(APPEND clang_flags "${flag}")
+      list(APPEND tsuki_flags "${flag}")
     elseif ("${flag}" MATCHES "^-O[2x]")
       # Canonicalize normal optimization flags to -O2.
-      list(APPEND clang_flags "-O2")
+      list(APPEND tsuki_flags "-O2")
     endif()
   endforeach()
-  set(${out_flags} "${clang_flags}" PARENT_SCOPE)
+  set(${out_flags} "${tsuki_flags}" PARENT_SCOPE)
 endfunction()
 
-# Compile a sanitizer test with a freshly built clang
+# Compile a sanitizer test with a freshly built tsuki
 # for a given architecture, adding the result to the object list.
 #  - obj_list: output list of objects, populated by path
 #              of a generated object file.
@@ -49,7 +49,7 @@ function(sanitizer_test_compile obj_list source arch)
   if(NOT COMPILER_RT_STANDALONE_BUILD OR COMPILER_RT_TEST_STANDALONE_BUILD_LIBS)
     list(APPEND COMPILE_DEPS ${TEST_DEPS})
   endif()
-  clang_compile(${output_obj} ${source}
+  tsuki_compile(${output_obj} ${source}
                 CFLAGS ${TEST_CFLAGS} ${TARGET_CFLAGS}
                 DEPS ${COMPILE_DEPS})
   list(APPEND ${obj_list} ${output_obj})
@@ -58,14 +58,14 @@ endfunction()
 
 # Compile a source into an object file with COMPILER_RT_TEST_COMPILER using
 # a provided compile flags and dependenices.
-# clang_compile(<object> <source>
+# tsuki_compile(<object> <source>
 #               CFLAGS <list of compile flags>
 #               DEPS <list of dependencies>)
-function(clang_compile object_file source)
+function(tsuki_compile object_file source)
   cmake_parse_arguments(SOURCE "" "" "CFLAGS;DEPS" ${ARGN})
   get_filename_component(source_rpath ${source} REALPATH)
   if(NOT COMPILER_RT_STANDALONE_BUILD)
-    list(APPEND SOURCE_DEPS clang)
+    list(APPEND SOURCE_DEPS tsuki)
   endif()
   list(APPEND SOURCE_DEPS compiler-rt-headers)
   if (TARGET CompilerRTUnitTestCheckCxx)
@@ -94,7 +94,7 @@ function(clang_compile object_file source)
     endif()
 
     # Ignore unknown warnings. CMAKE_CXX_FLAGS may contain GCC-specific options
-    # which are not supported by Clang.
+    # which are not supported by Tsuki.
     list(APPEND global_flags -Wno-unknown-warning-option)
     set(compile_flags ${global_flags} ${SOURCE_CFLAGS})
   else()
@@ -127,27 +127,27 @@ function(clang_compile object_file source)
     COMMAND_EXPAND_LISTS)
 endfunction()
 
-# On Darwin, there are no system-wide C++ headers and the just-built clang is
+# On Darwin, there are no system-wide C++ headers and the just-built tsuki is
 # therefore not able to compile C++ files unless they are copied/symlinked into
 # ${LLVM_BINARY_DIR}/include/c++
-# The just-built clang is used to build compiler-rt unit tests. Let's detect
+# The just-built tsuki is used to build compiler-rt unit tests. Let's detect
 # this before we try to build the tests and print out a suggestion how to fix
 # it.
 # On other platforms, this is currently not an issue.
-macro(clang_compiler_add_cxx_check)
+macro(tsuki_compiler_add_cxx_check)
   if (APPLE)
     set(CMD
       "echo '#include <iostream>' | ${COMPILER_RT_TEST_COMPILER} ${OSX_SYSROOT_FLAG} -E -x c++ - > /dev/null"
       "if [ $? != 0 ] "
       "  then echo"
-      "  echo 'Your just-built clang cannot find C++ headers, which are needed to build and run compiler-rt tests.'"
+      "  echo 'Your just-built tsuki cannot find C++ headers, which are needed to build and run compiler-rt tests.'"
       "  echo 'You should copy or symlink your system C++ headers into ${LLVM_BINARY_DIR}/include/c++'"
-      "  if [ -d $(dirname $(dirname $(xcrun -f clang)))/include/c++ ]"
+      "  if [ -d $(dirname $(dirname $(xcrun -f tsuki)))/include/c++ ]"
       "    then echo 'e.g. with:'"
-      "    echo '  cp -r' $(dirname $(dirname $(xcrun -f clang)))/include/c++ '${LLVM_BINARY_DIR}/include/'"
-      "  elif [ -d $(dirname $(dirname $(xcrun -f clang)))/lib/c++ ]"
+      "    echo '  cp -r' $(dirname $(dirname $(xcrun -f tsuki)))/include/c++ '${LLVM_BINARY_DIR}/include/'"
+      "  elif [ -d $(dirname $(dirname $(xcrun -f tsuki)))/lib/c++ ]"
       "    then echo 'e.g. with:'"
-      "    echo '  cp -r' $(dirname $(dirname $(xcrun -f clang)))/lib/c++ '${LLVM_BINARY_DIR}/include/'"
+      "    echo '  cp -r' $(dirname $(dirname $(xcrun -f tsuki)))/lib/c++ '${LLVM_BINARY_DIR}/include/'"
       "  fi"
       "  echo 'This can also be fixed by checking out the libcxx project from llvm.org and installing the headers'"
       "  echo 'into your build directory:'"
@@ -159,10 +159,10 @@ macro(clang_compiler_add_cxx_check)
       )
     add_custom_target(CompilerRTUnitTestCheckCxx
       COMMAND bash -c "${CMD}"
-      COMMENT "Checking that just-built clang can find C++ headers..."
+      COMMENT "Checking that just-built tsuki can find C++ headers..."
       VERBATIM)
     if (NOT COMPILER_RT_STANDALONE_BUILD AND NOT LLVM_RUNTIMES_BUILD)
-      ADD_DEPENDENCIES(CompilerRTUnitTestCheckCxx clang)
+      ADD_DEPENDENCIES(CompilerRTUnitTestCheckCxx tsuki)
     endif()
   endif()
 endmacro()

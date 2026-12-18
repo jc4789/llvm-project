@@ -270,7 +270,7 @@ if(NOT APPLE)
     DEFS ${ASAN_DYNAMIC_DEFINITIONS})
 endif()
 
-# Build ASan runtimes shipped with Clang.
+# Build ASan runtimes shipped with Tsuki.
 add_compiler_rt_component(asan)
 
 if(APPLE)
@@ -280,7 +280,7 @@ if(APPLE)
   add_weak_symbols("sanitizer_common" WEAK_SYMBOL_LINK_FLAGS)
   add_weak_symbols("xray" WEAK_SYMBOL_LINK_FLAGS)
 
-  add_compiler_rt_runtime(clang_rt.asan
+  add_compiler_rt_runtime(tsuki_rt.asan
     SHARED
     OS ${SANITIZER_COMMON_SUPPORTED_OS}
     ARCHS ${ASAN_SUPPORTED_ARCH}
@@ -298,7 +298,7 @@ if(APPLE)
     DEFS ${ASAN_DYNAMIC_DEFINITIONS}
     PARENT_TARGET asan)
 
-  add_compiler_rt_runtime(clang_rt.asan_static
+  add_compiler_rt_runtime(tsuki_rt.asan_static
     STATIC
     ARCHS ${ASAN_SUPPORTED_ARCH}
     OBJECT_LIBS RTAsan_static
@@ -318,7 +318,7 @@ else()
     RTLSanCommon
     RTUbsan)
   if (NOT WIN32)
-    add_compiler_rt_runtime(clang_rt.asan
+    add_compiler_rt_runtime(tsuki_rt.asan
       STATIC
       ARCHS ${ASAN_SUPPORTED_ARCH}
       OBJECT_LIBS RTAsan_preinit
@@ -328,7 +328,7 @@ else()
       DEFS ${ASAN_COMMON_DEFINITIONS}
       PARENT_TARGET asan)
 
-    add_compiler_rt_runtime(clang_rt.asan_cxx
+    add_compiler_rt_runtime(tsuki_rt.asan_cxx
       STATIC
       ARCHS ${ASAN_SUPPORTED_ARCH}
       OBJECT_LIBS RTAsan_cxx
@@ -336,7 +336,7 @@ else()
       DEFS ${ASAN_COMMON_DEFINITIONS}
       PARENT_TARGET asan)
 
-    add_compiler_rt_runtime(clang_rt.asan_static
+    add_compiler_rt_runtime(tsuki_rt.asan_static
       STATIC
       ARCHS ${ASAN_SUPPORTED_ARCH}
       OBJECT_LIBS RTAsan_static
@@ -344,7 +344,7 @@ else()
       DEFS ${ASAN_COMMON_DEFINITIONS}
       PARENT_TARGET asan)
 
-    add_compiler_rt_runtime(clang_rt.asan-preinit
+    add_compiler_rt_runtime(tsuki_rt.asan-preinit
       STATIC
       ARCHS ${ASAN_SUPPORTED_ARCH}
       OBJECT_LIBS RTAsan_preinit
@@ -358,15 +358,15 @@ else()
   foreach(arch ${ASAN_SUPPORTED_ARCH})
     if (COMPILER_RT_HAS_VERSION_SCRIPT)
       if(WIN32)
-        set(SANITIZER_RT_VERSION_LIST_LIBS clang_rt.asan-${arch})
+        set(SANITIZER_RT_VERSION_LIST_LIBS tsuki_rt.asan-${arch})
       else()
-        set(SANITIZER_RT_VERSION_LIST_LIBS clang_rt.asan-${arch} clang_rt.asan_cxx-${arch})
+        set(SANITIZER_RT_VERSION_LIST_LIBS tsuki_rt.asan-${arch} tsuki_rt.asan_cxx-${arch})
       endif()
-      add_sanitizer_rt_version_list(clang_rt.asan-dynamic-${arch}
+      add_sanitizer_rt_version_list(tsuki_rt.asan-dynamic-${arch}
                                     LIBS ${SANITIZER_RT_VERSION_LIST_LIBS}
                                     EXTRA asan.syms.extra)
       set(VERSION_SCRIPT_FLAG
-           -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/clang_rt.asan-dynamic-${arch}.vers)
+           -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.asan-dynamic-${arch}.vers)
       # The Solaris 11.4 linker supports a subset of GNU ld version scripts,
       # but requires a special option to enable it.
       if (COMPILER_RT_HAS_GNU_VERSION_SCRIPT_COMPAT)
@@ -375,13 +375,13 @@ else()
       set_property(SOURCE
         ${CMAKE_CURRENT_BINARY_DIR}/dummy.cpp
         APPEND PROPERTY
-        OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/clang_rt.asan-dynamic-${arch}.vers)
+        OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.asan-dynamic-${arch}.vers)
     else()
       set(VERSION_SCRIPT_FLAG)
     endif()
 
     set(ASAN_DYNAMIC_WEAK_INTERCEPTION)
-    add_compiler_rt_runtime(clang_rt.asan
+    add_compiler_rt_runtime(tsuki_rt.asan
       SHARED
       ARCHS ${arch}
       OBJECT_LIBS ${ASAN_COMMON_RUNTIME_OBJECT_LIBS}
@@ -390,7 +390,7 @@ else()
               # The only purpose of RTAsan_dynamic_version_script_dummy is to
               # carry a dependency of the shared runtime on the version script.
               # Replacing it with a straightforward
-              # add_dependencies(clang_rt.asan-dynamic-${arch} clang_rt.asan-dynamic-${arch}-version-list)
+              # add_dependencies(tsuki_rt.asan-dynamic-${arch} tsuki_rt.asan-dynamic-${arch}-version-list)
               # generates an order-only dependency in ninja.
               RTAsan_dynamic_version_script_dummy
               RTUbsan_cxx
@@ -403,13 +403,13 @@ else()
       PARENT_TARGET asan)
 
     if (SANITIZER_USE_SYMBOLS AND NOT ${arch} STREQUAL "i386")
-      add_sanitizer_rt_symbols(clang_rt.asan_cxx
+      add_sanitizer_rt_symbols(tsuki_rt.asan_cxx
         ARCHS ${arch})
-      add_dependencies(asan clang_rt.asan_cxx-${arch}-symbols)
-      add_sanitizer_rt_symbols(clang_rt.asan
+      add_dependencies(asan tsuki_rt.asan_cxx-${arch}-symbols)
+      add_sanitizer_rt_symbols(tsuki_rt.asan
         ARCHS ${arch}
         EXTRA asan.syms.extra)
-      add_dependencies(asan clang_rt.asan-${arch}-symbols)
+      add_dependencies(asan tsuki_rt.asan-${arch}-symbols)
     endif()
 
     if (WIN32)
@@ -422,7 +422,7 @@ else()
         CFLAGS ${ASAN_CFLAGS} ${DYNAMIC_RUNTIME_THUNK_CFLAGS}
         DEFS ${ASAN_COMMON_DEFINITIONS})
 
-      add_compiler_rt_runtime(clang_rt.asan_dynamic_runtime_thunk
+      add_compiler_rt_runtime(tsuki_rt.asan_dynamic_runtime_thunk
         STATIC
         ARCHS ${arch}
         OBJECT_LIBS AsanDynamicRuntimeThunk
@@ -444,7 +444,7 @@ else()
           CFLAGS ${ASAN_DYNAMIC_CFLAGS} ${STATIC_RUNTIME_THUNK_CFLAGS}
           DEFS ${ASAN_DYNAMIC_DEFINITIONS})
 
-        add_compiler_rt_runtime(clang_rt.asan_static_runtime_thunk
+        add_compiler_rt_runtime(tsuki_rt.asan_static_runtime_thunk
           STATIC
           ARCHS ${arch}
           OBJECT_LIBS AsanStaticRuntimeThunk

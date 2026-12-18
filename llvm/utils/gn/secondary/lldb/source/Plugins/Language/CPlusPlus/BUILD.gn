@@ -12,7 +12,7 @@ lldb_tablegen("LanguageCPlusPlusPropertiesEnum") {
 static_library("CPlusPlus") {
   output_name = "lldbPluginCPlusPlusLanguage"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
@@ -22,7 +22,7 @@ static_library("CPlusPlus") {
     "//lldb/source/DataFormatters",
     "//lldb/source/Host",
     "//lldb/source/Plugins/LanguageRuntime/CPlusPlus",
-    "//lldb/source/Plugins/TypeSystem/Clang",
+    "//lldb/source/Plugins/TypeSystem/Tsuki",
     "//lldb/source/Symbol",
     "//lldb/source/Target",
     "//lldb/source/Utility",
@@ -30,7 +30,7 @@ static_library("CPlusPlus") {
     "//llvm/lib/Support",
   ]
 
-  # Reaches into Plugins/Language/ClangCommon.
+  # Reaches into Plugins/Language/TsukiCommon.
   include_dirs = [ "//lldb/source" ]
   sources = [
     "BlockPointer.cpp",

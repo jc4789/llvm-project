@@ -68,7 +68,7 @@ entry:
 !8 = !{i32 1, !"wchar_size", i32 4}
 !9 = !{i32 1, !"Virtual Function Elim", i32 0}
 !10 = !{i32 1, !"EnableSplitLTOUnit", i32 0}
-!11 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git 85247c1e898f88d65154b9a437b4bd83fcad8d52)"}
+!11 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 85247c1e898f88d65154b9a437b4bd83fcad8d52)"}
 !12 = !{!13, !13, i64 0}
 !13 = !{!"vtable pointer", !14, i64 0}
 !14 = !{!"Simple C++ TBAA"}

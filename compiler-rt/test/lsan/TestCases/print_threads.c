@@ -1,4 +1,4 @@
-// RUN: %clang_lsan %s -o %t && %env_lsan_opts=log_threads=1 %run %t 2>&1 | FileCheck %s
+// RUN: %tsuki_lsan %s -o %t && %env_lsan_opts=log_threads=1 %run %t 2>&1 | FileCheck %s
 
 // XFAIL: hwasan
 

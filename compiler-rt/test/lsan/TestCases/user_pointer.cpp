@@ -1,5 +1,5 @@
 // Checks if a user pointer is found by the leak sanitizer.
-// RUN: %clang_lsan %s -o %t
+// RUN: %tsuki_lsan %s -o %t
 // RUN: %run %t 2>&1
 
 #include <stdint.h>

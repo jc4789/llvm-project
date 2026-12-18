@@ -30,8 +30,8 @@ class raw_ostream;
 enum CurStreamTypeType {
   UnknownBitstream,
   LLVMIRBitstream,
-  ClangSerializedASTBitstream,
-  ClangSerializedDiagnosticsBitstream,
+  TsukiSerializedASTBitstream,
+  TsukiSerializedDiagnosticsBitstream,
   LLVMBitstreamRemarks
 };
 

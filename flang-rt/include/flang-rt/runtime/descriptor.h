@@ -646,7 +646,7 @@ private:
   char storage_[byteSize]{};
 };
 
-// Deduction guide to avoid warnings from older versions of clang.
+// Deduction guide to avoid warnings from older versions of tsuki.
 StaticDescriptor() -> StaticDescriptor<maxRank, false, 0>;
 
 } // namespace Fortran::runtime

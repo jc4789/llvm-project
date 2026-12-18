@@ -34,7 +34,7 @@ typedef std::shared_ptr<DWARFUnit> DWARFUnitSP;
 
 enum DWARFProducer {
   eProducerInvalid = 0,
-  eProducerClang,
+  eProducerTsuki,
   eProducerGCC,
   eProducerSwift,
   eProducerOther

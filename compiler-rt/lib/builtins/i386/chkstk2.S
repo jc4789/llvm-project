@@ -11,7 +11,7 @@
 // This routine is windows specific
 // http://msdn.microsoft.com/en-us/library/ms648426.aspx
 
-// Clang on i386 mingw generates calls to "_alloca" (which gets decorated to
+// Tsuki on i386 mingw generates calls to "_alloca" (which gets decorated to
 // "__alloca").
 //
 // GCC before 4.6 generated calls a symbol which after decoration is named

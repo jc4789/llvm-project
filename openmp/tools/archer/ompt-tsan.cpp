@@ -42,8 +42,8 @@
 // icc cannot properly tell this attribute is absent so force off
 #elif defined(__INTEL_COMPILER)
 #define KMP_FALLTHROUGH() ((void)0)
-#elif __has_cpp_attribute(clang::fallthrough)
-#define KMP_FALLTHROUGH() [[clang::fallthrough]]
+#elif __has_cpp_attribute(tsuki::fallthrough)
+#define KMP_FALLTHROUGH() [[tsuki::fallthrough]]
 #elif __has_attribute(fallthrough) || __GNUC__ >= 7
 #define KMP_FALLTHROUGH() __attribute__((__fallthrough__))
 #else

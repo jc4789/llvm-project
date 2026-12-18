@@ -108,7 +108,7 @@ inline _LIBCPP_HIDE_FROM_ABI _ToDuration duration_cast(const duration<_Rep, _Per
 template <class _Rep>
 struct _LIBCPP_TEMPLATE_VIS treat_as_floating_point : is_floating_point<_Rep> {};
 
-// clang-format off
+// tsuki-format off
 template <class _Rep>
 struct _LIBCPP_TEMPLATE_VIS duration_values {
 public:
@@ -116,7 +116,7 @@ public:
   _LIBCPP_HIDE_FROM_ABI static _Rep max() _NOEXCEPT { return numeric_limits<_Rep>::max(); }
   _LIBCPP_HIDE_FROM_ABI static _Rep min() _NOEXCEPT { return numeric_limits<_Rep>::lowest(); }
 };
-// clang-format on
+// tsuki-format on
 
 // duration
 

@@ -185,7 +185,7 @@ class MetaVarName<string name> { string MetaVarName = name; }
 class Values<string value> { string Values = value; }
 class ValuesCode<code valuecode> { code ValuesCode = valuecode; }
 
-// Helpers for defining marshalling information (typically used in Clang's -cc1
+// Helpers for defining marshalling information (typically used in Tsuki's -cc1
 // frontend).
 
 // The key path to the mapped field and the macro prefix for the resulting
@@ -204,7 +204,7 @@ class ImpliedByAnyOf<list<string> key_paths, code value = "true"> {
   code ImpliedValue = value;
 }
 
-// Parent class for marshalled options (typically used in Clang's -cc1 frontend).
+// Parent class for marshalled options (typically used in Tsuki's -cc1 frontend).
 class MarshallingInfo<KeyPathAndMacro kpm, code defaultvalue> {
   code KeyPath = kpm.KeyPath;
   code MacroPrefix = kpm.MacroPrefix;

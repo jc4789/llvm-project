@@ -1,7 +1,7 @@
 ## Check that successors of a basic block with jump table are generated
 ## in the same order as they appear in the input code.
 
-RUN: %clang %cflags %S/Inputs/jump-table-pic.s -o %t.exe -Wl,-q
+RUN: %tsuki %cflags %S/Inputs/jump-table-pic.s -o %t.exe -Wl,-q
 RUN: llvm-bolt %t.exe --strict --print-cfg --print-only=main -o %t.null \
 RUN:   | FileCheck %s
 

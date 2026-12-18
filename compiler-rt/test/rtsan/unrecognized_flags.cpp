@@ -1,4 +1,4 @@
-// RUN: %clangxx -fsanitize=realtime %s -o %t
+// RUN: %tsukixx -fsanitize=realtime %s -o %t
 // RUN: env RTSAN_OPTIONS="verbosity=1,asdf=1" %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: ios
 

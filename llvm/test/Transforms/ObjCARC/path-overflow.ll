@@ -335,7 +335,7 @@ msgSend.nullinit506:                              ; preds = %msgSend.cont501
   br label %msgSend.cont507
 
 msgSend.cont507:                                  ; preds = %msgSend.nullinit506, %msgSend.call505
-  call void @llvm.objc.release(ptr @_unnamed_cfstring) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr @_unnamed_cfstring) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -780,7 +780,7 @@ bb184:                                            ; preds = %bb182
 bb186:                                            ; preds = %bb184
   %tmp188 = call ptr @llvm.objc.retainAutoreleasedReturnValue(ptr %tmp185)
   %tmp189 = call ptr @llvm.objc.retain(ptr %tmp188)
-  call void @llvm.objc.release(ptr %tmp189), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp189), !tsuki.imprecise_release !0
   br i1 %arg, label %bb197, label %bb190
 
 bb190:                                            ; preds = %bb186
@@ -1636,14 +1636,14 @@ invoke.cont554:                                   ; preds = %invoke.cont548
           to label %invoke.cont.i2148 unwind label %lpad.i2150
 
 invoke.cont.i2148:                                ; preds = %invoke.cont554
-  call void @llvm.objc.release(ptr %tmp499) #3, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp499) #3, !tsuki.imprecise_release !0
   invoke void @objc_msgSend(ptr undef, ptr undef, ptr undef, ptr @_unnamed_cfstring)
           to label %invoke.cont566 unwind label %lpad565
 
 lpad.i2150:                                       ; preds = %invoke.cont554
   %tmp500 = landingpad { ptr, i32 }
           cleanup
-  call void @llvm.objc.release(ptr %tmp499) #3, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp499) #3, !tsuki.imprecise_release !0
   unreachable
 
 invoke.cont566:                                   ; preds = %invoke.cont.i2148
@@ -1926,7 +1926,7 @@ if.then10:                                        ; preds = %entry
   br label %if.end13
 
 if.end13:                                         ; preds = %if.then10, %entry
-  %0 = call ptr @objc_msgSend(ptr undef, ptr undef, ptr @_unnamed_cfstring, i64 2, ptr @_unnamed_cfstring_2, i8 signext 0), !clang.arc.no_objc_arc_exceptions !0
+  %0 = call ptr @objc_msgSend(ptr undef, ptr undef, ptr @_unnamed_cfstring, i64 2, ptr @_unnamed_cfstring_2, i8 signext 0), !tsuki.arc.no_objc_arc_exceptions !0
   br i1 %arg, label %if.then17, label %if.end18
 
 if.then17:                                        ; preds = %if.end13
@@ -2162,7 +2162,7 @@ if.then398:                                       ; preds = %if.end392
 
 if.end399:                                        ; preds = %if.then398, %if.end392
   invoke void @objc_msgSend(ptr undef, ptr undef)
-          to label %eh.cont unwind label %lpad, !clang.arc.no_objc_arc_exceptions !0
+          to label %eh.cont unwind label %lpad, !tsuki.arc.no_objc_arc_exceptions !0
 
 eh.cont:                                          ; preds = %if.end399
   br i1 %arg, label %if.then430, label %if.end439.critedge
@@ -2181,7 +2181,7 @@ if.end439.critedge:                               ; preds = %eh.cont
   br label %if.end439
 
 if.end439:                                        ; preds = %if.end439.critedge, %if.then430
-  call void @llvm.objc.release(ptr %0), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %0), !tsuki.imprecise_release !0
   unreachable
 
 return:                                           ; No predecessors!

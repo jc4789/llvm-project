@@ -61,11 +61,11 @@
 #include "lldb/lldb-forward.h"
 #include "lldb/lldb-private-enumerations.h"
 
-#include "clang/Driver/CreateInvocationFromArgs.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/CompilerInvocation.h"
-#include "clang/Frontend/FrontendActions.h"
-#include "clang/Serialization/ObjectFilePCHContainerReader.h"
+#include "tsuki/Driver/CreateInvocationFromArgs.h"
+#include "tsuki/Frontend/CompilerInstance.h"
+#include "tsuki/Frontend/CompilerInvocation.h"
+#include "tsuki/Frontend/FrontendActions.h"
+#include "tsuki/Serialization/ObjectFilePCHContainerReader.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/FileSystem.h"
@@ -1718,7 +1718,7 @@ static size_t LookupTypeInModule(Target *target,
     for (TypeSP type_sp : type_list.Types()) {
       if (!type_sp)
         continue;
-      // Resolve the clang type so that any forward references to types
+      // Resolve the tsuki type so that any forward references to types
       // that haven't yet been parsed will get parsed.
       type_sp->GetFullCompilerType();
       type_sp->GetDescription(&strm, eDescriptionLevelFull, true, target);
@@ -1762,7 +1762,7 @@ static size_t LookupTypeHere(Target *target, CommandInterpreter &interpreter,
 
   TypeSP type_sp(type_list.GetTypeAtIndex(0));
   if (type_sp) {
-    // Resolve the clang type so that any forward references to types that
+    // Resolve the tsuki type so that any forward references to types that
     // haven't yet been parsed will get parsed.
     type_sp->GetFullCompilerType();
     type_sp->GetDescription(&strm, eDescriptionLevelFull, true, target);
@@ -2181,17 +2181,17 @@ protected:
   }
 };
 
-class CommandObjectTargetModulesDumpClangPCMInfo : public CommandObjectParsed {
+class CommandObjectTargetModulesDumpTsukiPCMInfo : public CommandObjectParsed {
 public:
-  CommandObjectTargetModulesDumpClangPCMInfo(CommandInterpreter &interpreter)
+  CommandObjectTargetModulesDumpTsukiPCMInfo(CommandInterpreter &interpreter)
       : CommandObjectParsed(
             interpreter, "target modules dump pcm-info",
-            "Dump information about the given clang module (pcm).") {
+            "Dump information about the given tsuki module (pcm).") {
     // Take a single file argument.
     AddSimpleArgumentList(eArgTypeFilename);
   }
 
-  ~CommandObjectTargetModulesDumpClangPCMInfo() override = default;
+  ~CommandObjectTargetModulesDumpTsukiPCMInfo() override = default;
 
 protected:
   void DoExecute(Args &command, CommandReturnObject &result) override {
@@ -2214,8 +2214,8 @@ protected:
       return;
     }
 
-    const char *clang_args[] = {"clang", pcm_path};
-    clang::CompilerInstance compiler(clang::createInvocation(clang_args));
+    const char *tsuki_args[] = {"tsuki", pcm_path};
+    tsuki::CompilerInstance compiler(tsuki::createInvocation(tsuki_args));
     compiler.setVirtualFileSystem(
         FileSystem::Instance().GetVirtualFileSystem());
     compiler.createDiagnostics();
@@ -2224,27 +2224,27 @@ protected:
     // outside of the current scope, possibly statically.
     std::shared_ptr<llvm::raw_ostream> Out(
         &result.GetOutputStream().AsRawOstream(), [](llvm::raw_ostream *) {});
-    clang::DumpModuleInfoAction dump_module_info(Out);
+    tsuki::DumpModuleInfoAction dump_module_info(Out);
     // DumpModuleInfoAction requires ObjectFilePCHContainerReader.
     compiler.getPCHContainerOperations()->registerReader(
-        std::make_unique<clang::ObjectFilePCHContainerReader>());
+        std::make_unique<tsuki::ObjectFilePCHContainerReader>());
 
     if (compiler.ExecuteAction(dump_module_info))
       result.SetStatus(eReturnStatusSuccessFinishResult);
   }
 };
 
-#pragma mark CommandObjectTargetModulesDumpClangAST
+#pragma mark CommandObjectTargetModulesDumpTsukiAST
 
-// Clang AST dumping command
+// Tsuki AST dumping command
 
-class CommandObjectTargetModulesDumpClangAST
+class CommandObjectTargetModulesDumpTsukiAST
     : public CommandObjectTargetModulesModuleAutoComplete {
 public:
-  CommandObjectTargetModulesDumpClangAST(CommandInterpreter &interpreter)
+  CommandObjectTargetModulesDumpTsukiAST(CommandInterpreter &interpreter)
       : CommandObjectTargetModulesModuleAutoComplete(
             interpreter, "target modules dump ast",
-            "Dump the clang ast for a given module's symbol file.",
+            "Dump the tsuki ast for a given module's symbol file.",
             "target modules dump ast [--filter <name>] [<file1> ...]",
             eCommandRequiresTarget),
         m_filter(LLDB_OPT_SET_1, false, "filter", 'f', 0, eArgTypeName,
@@ -2257,7 +2257,7 @@ public:
 
   Options *GetOptions() override { return &m_option_group; }
 
-  ~CommandObjectTargetModulesDumpClangAST() override = default;
+  ~CommandObjectTargetModulesDumpTsukiAST() override = default;
 
   OptionGroupOptions m_option_group;
   OptionGroupString m_filter;
@@ -2277,13 +2277,13 @@ protected:
 
     if (command.GetArgumentCount() == 0) {
       // Dump all ASTs for all modules images
-      result.GetOutputStream().Format("Dumping clang ast for {0} modules.\n",
+      result.GetOutputStream().Format("Dumping tsuki ast for {0} modules.\n",
                                       num_modules);
       for (ModuleSP module_sp : module_list.ModulesNoLocking()) {
-        if (INTERRUPT_REQUESTED(GetDebugger(), "Interrupted dumping clang ast"))
+        if (INTERRUPT_REQUESTED(GetDebugger(), "Interrupted dumping tsuki ast"))
           break;
         if (SymbolFile *sf = module_sp->GetSymbolFile())
-          sf->DumpClangAST(result.GetOutputStream(), filter,
+          sf->DumpTsukiAST(result.GetOutputStream(), filter,
                            GetCommandInterpreter().GetDebugger().GetUseColor());
       }
       result.SetStatus(eReturnStatusSuccessFinishResult);
@@ -2307,13 +2307,13 @@ protected:
 
       for (size_t i = 0; i < num_matches; ++i) {
         if (INTERRUPT_REQUESTED(GetDebugger(),
-              "Interrupted in dump clang ast list with {0} of {1} dumped.",
+              "Interrupted in dump tsuki ast list with {0} of {1} dumped.",
               i, num_matches))
           break;
 
         Module *m = module_list.GetModulePointerAtIndex(i);
         if (SymbolFile *sf = m->GetSymbolFile())
-          sf->DumpClangAST(result.GetOutputStream(), filter,
+          sf->DumpTsukiAST(result.GetOutputStream(), filter,
                            GetCommandInterpreter().GetDebugger().GetUseColor());
       }
     }
@@ -2707,14 +2707,14 @@ public:
                        new CommandObjectTargetModulesDumpSymfile(interpreter)));
     LoadSubCommand(
         "ast", CommandObjectSP(
-                   new CommandObjectTargetModulesDumpClangAST(interpreter)));
+                   new CommandObjectTargetModulesDumpTsukiAST(interpreter)));
     LoadSubCommand("line-table",
                    CommandObjectSP(new CommandObjectTargetModulesDumpLineTable(
                        interpreter)));
     LoadSubCommand(
         "pcm-info",
         CommandObjectSP(
-            new CommandObjectTargetModulesDumpClangPCMInfo(interpreter)));
+            new CommandObjectTargetModulesDumpTsukiPCMInfo(interpreter)));
     LoadSubCommand("separate-debug-info",
                    CommandObjectSP(
                        new CommandObjectTargetModulesDumpSeparateDebugInfoFiles(

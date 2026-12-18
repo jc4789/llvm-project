@@ -6,7 +6,7 @@ int main() {
   constexpr uint32_t fill = 0x0F0F0F0F;
 
   uint32_t eax, ebx, ecx, edx, esi, edi;
-  // need to use 64-bit types due to bug in clang
+  // need to use 64-bit types due to bug in tsuki
   // https://bugs.llvm.org/show_bug.cgi?id=41748
   uint64_t esp, ebp;
 

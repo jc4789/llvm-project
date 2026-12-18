@@ -1,4 +1,4 @@
-// RUN: %clangxx_lsan -O2 %s --std=c++14 -o %t && %run %t
+// RUN: %tsukixx_lsan -O2 %s --std=c++14 -o %t && %run %t
 
 #include <atomic>
 #include <memory>

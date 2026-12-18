@@ -266,7 +266,7 @@ void DWARFUnit::ExtractDIEsRWLocked() {
       if (!m_first_die)
         AddUnitDIE(m_die_array.front());
 
-      // With -fsplit-dwarf-inlining, clang will emit non-empty skeleton compile
+      // With -fsplit-dwarf-inlining, tsuki will emit non-empty skeleton compile
       // units. We are not able to access these DIE *and* the dwo file
       // simultaneously. We also don't need to do that as the dwo file will
       // contain a superset of information. So, we don't even attempt to parse
@@ -844,7 +844,7 @@ bool DWARFUnit::LinkToSkeletonUnit(DWARFUnit &skeleton_unit) {
 }
 
 bool DWARFUnit::Supports_unnamed_objc_bitfields() {
-  if (GetProducer() == eProducerClang)
+  if (GetProducer() == eProducerTsuki)
     return GetProducerVersion() >= llvm::VersionTuple(425, 0, 13);
   // Assume all other compilers didn't have incorrect ObjC bitfield info.
   return true;
@@ -863,17 +863,17 @@ void DWARFUnit::ParseProducerInfo() {
 
   static const RegularExpression g_swiftlang_version_regex(llvm::StringRef(
       R"(swiftlang-([0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(\.[0-9]+)?))"));
-  static const RegularExpression g_clang_version_regex(
-      llvm::StringRef(R"(clang-([0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?))"));
+  static const RegularExpression g_tsuki_version_regex(
+      llvm::StringRef(R"(tsuki-([0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?))"));
 
   llvm::SmallVector<llvm::StringRef, 3> matches;
   if (g_swiftlang_version_regex.Execute(producer, &matches)) {
     m_producer_version.tryParse(matches[1]);
     m_producer = eProducerSwift;
-  } else if (producer.contains("clang")) {
-    if (g_clang_version_regex.Execute(producer, &matches))
+  } else if (producer.contains("tsuki")) {
+    if (g_tsuki_version_regex.Execute(producer, &matches))
       m_producer_version.tryParse(matches[1]);
-    m_producer = eProducerClang;
+    m_producer = eProducerTsuki;
   } else if (producer.contains("GNU")) {
     m_producer = eProducerGCC;
   }

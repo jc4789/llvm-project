@@ -2,7 +2,7 @@
 // and be called in the correct cases.
 //
 // RUN: rm -f arg0-arg1-logging-*
-// RUN: %clangxx_xray -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=true verbosity=1 xray_logfile_base=arg0-arg1-logging-" %run %t
 
 // REQUIRES: target={{(aarch64|x86_64)-.*}}
@@ -16,12 +16,12 @@ using namespace std;
 bool arg0loggercalled = false;
 void arg0logger(int32_t, XRayEntryType) { arg0loggercalled = true; }
 
-[[clang::xray_always_instrument]] void arg0fn() { printf("hello, arg0!\n"); }
+[[tsuki::xray_always_instrument]] void arg0fn() { printf("hello, arg0!\n"); }
 
 bool arg1loggercalled = false;
 void arg1logger(int32_t, XRayEntryType, uint64_t) { arg1loggercalled = true; }
 
-[[ clang::xray_always_instrument, clang::xray_log_args(1) ]] void
+[[ tsuki::xray_always_instrument, tsuki::xray_log_args(1) ]] void
 arg1fn(uint64_t arg1) {
   printf("hello, arg1!\n");
 }

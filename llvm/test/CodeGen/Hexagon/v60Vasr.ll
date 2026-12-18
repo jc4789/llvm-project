@@ -233,7 +233,7 @@ attributes #1 = { nounwind readnone }
 !llvm.ident = !{!0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0}
 !llvm.module.flags = !{!1, !2, !3}
 
-!0 = !{!"Clang $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR (based on LLVM 3.8.0)"}
+!0 = !{!"Tsuki $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR (based on LLVM 3.8.0)"}
 !1 = !{i32 2, !"halide_use_soft_float_abi", i32 0}
 !2 = !{i32 2, !"halide_mcpu", !"hexagonv60"}
 !3 = !{i32 2, !"halide_mattrs", !"+hvx"}

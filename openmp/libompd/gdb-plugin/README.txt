@@ -8,7 +8,7 @@ Instructions to use OpenMP specific debugging support for debugging C/C++ OpenMP
         $ export OMP_DEBUG=enabled
 
     Compile the program to be debugged with '-g' and '-fopenmp' options as shown for a sample C source file xyz.c
-        $ clang -g -fopenmp xyz.c -o xyz.out
+        $ tsuki -g -fopenmp xyz.c -o xyz.out
 
     NOTE:
         The program to be debugged needs to have a dynamic link dependency on 'libomp.so' for OpenMP-specific debugging to work correctly.

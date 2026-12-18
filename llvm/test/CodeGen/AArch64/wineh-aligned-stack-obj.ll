@@ -5,7 +5,7 @@
 
 ; Generated from this C++ code:
 ; https://godbolt.org/z/cGzGfqq34
-; > clang --target=aarch64-pc-windows-msvc test.cpp
+; > tsuki --target=aarch64-pc-windows-msvc test.cpp
 ; ```
 ; // Large object: alignment seems to be important?
 ; struct alignas(128) BigObj {

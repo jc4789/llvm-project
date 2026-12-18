@@ -1,4 +1,4 @@
-// RUN: %clangxx -O0 -g %s -lutil -o %t
+// RUN: %tsukixx -O0 -g %s -lutil -o %t
 
 // Ignore leaks as this is not the point of test, but HWASAN repors one here.
 // RUN: %env_tool_opts=detect_leaks=0 %run %t | FileCheck %s

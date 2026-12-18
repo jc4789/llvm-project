@@ -1,0 +1,19 @@
+add_tsuki_unittest(InterpTests
+  BitcastBuffer.cpp
+  Descriptor.cpp
+  toAPValue.cpp
+  Pointer.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiASTMatchers
+  tsukiBasic
+  tsukiFrontend
+  tsukiSerialization
+  tsukiTooling
+  LINK_LIBS
+  tsukiTesting
+  LLVM_COMPONENTS
+  FrontendOpenMP
+  Support
+  TargetParser
+  )

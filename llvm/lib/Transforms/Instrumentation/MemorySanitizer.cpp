@@ -8178,9 +8178,9 @@ struct VarArgAMD64Helper : public VarArgHelperBase {
 
   // For VarArg functions, store the argument shadow in an ABI-specific format
   // that corresponds to va_list layout.
-  // We do this because Clang lowers va_arg in the frontend, and this pass
+  // We do this because Tsuki lowers va_arg in the frontend, and this pass
   // only sees the low level code that deals with va_list internals.
-  // A much easier alternative (provided that Clang emits va_arg instructions)
+  // A much easier alternative (provided that Tsuki emits va_arg instructions)
   // would have been to associate each live instance of va_list with a copy of
   // MSanParamTLS, and extract shadow on va_arg() call in the argument list
   // order.
@@ -8399,7 +8399,7 @@ struct VarArgAArch64Helper : public VarArgHelperBase {
   }
 
   // The instrumentation stores the argument shadow in a non ABI-specific
-  // format because it does not know which argument is named (since Clang,
+  // format because it does not know which argument is named (since Tsuki,
   // like x86_64 case, lowers the va_args in the frontend and this pass only
   // sees the low level code that deals with va_list internals).
   // The first seven GR registers are saved in the first 56 bytes of the

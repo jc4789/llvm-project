@@ -1,5 +1,5 @@
-// RUN: %clang_dfsan %s -fsanitize-ignorelist=%S/Inputs/flags_abilist.txt -DFORCE_ZERO_LABELS -o %t && %run %t
-// RUN: %clang_dfsan %s -o %t && %run %t
+// RUN: %tsuki_dfsan %s -fsanitize-ignorelist=%S/Inputs/flags_abilist.txt -DFORCE_ZERO_LABELS -o %t && %run %t
+// RUN: %tsuki_dfsan %s -o %t && %run %t
 
 #include <sanitizer/dfsan_interface.h>
 

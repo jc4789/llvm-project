@@ -621,7 +621,7 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
   // Do not attempt to close stdout or stderr. We used to try to maintain the
   // property that tools that support writing file to stdout should not also
   // write informational output to stdout, but in practice we were never able to
-  // maintain this invariant. Many features have been added to LLVM and clang
+  // maintain this invariant. Many features have been added to LLVM and tsuki
   // (-fdump-record-layouts, optimization remarks, etc) that print to stdout, so
   // users must simply be aware that mixed output and remarks is a possibility.
 #if defined(__nocturne__)

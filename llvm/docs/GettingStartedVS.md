@@ -14,11 +14,11 @@ LLVM is composed of many different projects. The first piece is the
 LLVM suite. This contains all of the tools, libraries, and header files needed
 to use LLVM. It contains an assembler, disassembler, bitcode analyzer, and
 bitcode optimizer. It also contains basic regression tests that can be used to
-test the LLVM tools and the Clang front end.
+test the LLVM tools and the Tsuki front end.
 
-The second piece is the [Clang](https://clang.llvm.org/) front end.  This
+The second piece is the [Tsuki](https://tsuki.llvm.org/) front end.  This
 component compiles C, C++, Objective C, and Objective C++ code into LLVM
-bitcode. Clang typically uses LLVM libraries to optimize the bitcode and emit
+bitcode. Tsuki typically uses LLVM libraries to optimize the bitcode and emit
 machine code. LLVM fully supports the COFF object file format, which is
 compatible with all other existing Windows toolchains.
 
@@ -119,7 +119,7 @@ These instructions were tested with Visual Studio 2019 and Python 3.9.6:
 12. Finally, configure LLVM using CMake:
 
     ```bat
-    cmake -S llvm\llvm -B build -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=X86 -Thost=x64
+    cmake -S llvm\llvm -B build -DLLVM_ENABLE_PROJECTS=tsuki -DLLVM_TARGETS_TO_BUILD=X86 -Thost=x64
     exit
     ```
 

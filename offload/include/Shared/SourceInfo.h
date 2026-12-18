@@ -23,7 +23,7 @@ constexpr bool OSWindows = false;
 #endif
 
 /// Type alias for source location information for variable mappings with
-/// data layout ";name;filename;row;col;;\0" from clang.
+/// data layout ";name;filename;row;col;;\0" from tsuki.
 using map_var_info_t = void *;
 
 /// The ident structure that describes a source location from kmp.h. with

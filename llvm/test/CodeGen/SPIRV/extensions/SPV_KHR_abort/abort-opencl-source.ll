@@ -2,14 +2,14 @@
 ; RUN: llc -O0 -mtriple=spirv64-unknown-unknown --spirv-ext=+SPV_KHR_abort %s -o - | FileCheck %s
 ; RUN: %if spirv-tools %{ llc -O0 -mtriple=spirv64-unknown-unknown --spirv-ext=+SPV_KHR_abort %s -o - -filetype=obj | spirv-val %}
 
-;; This test models the actual LLVM IR that Clang produces for OpenCL C calls
+;; This test models the actual LLVM IR that Tsuki produces for OpenCL C calls
 ;; to `__spirv_AbortKHR`, including the trailing `ret void` (the OpenCL ABI
 ;; emits the call as a regular spir_func call followed by a return). The
 ;; backend must drop the trailing return because `OpAbortKHR` is itself a
 ;; SPIR-V function-termination instruction; the resulting block must have no
 ;; instructions after `OpAbortKHR`.
 ;;
-;; Source (compiled with: clang -cc1 -triple spir64-unknown-unknown
+;; Source (compiled with: tsuki -cc1 -triple spir64-unknown-unknown
 ;;        -cl-std=CL2.0 -finclude-default-header -emit-llvm -O0):
 ;;
 ;;   void __spirv_AbortKHR(uint);

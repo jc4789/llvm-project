@@ -73,9 +73,9 @@ void RewriteBuffer::RemoveText(unsigned OrigOffset, unsigned Size,
       // removed text and at the start of the line, but that's not true if
       // edits were previously made earlier on the line.  This bug is also
       // documented by a FIXME on the definition of
-      // clang::Rewriter::RewriteOptions::RemoveLineIfEmpty.  A reproducer for
+      // tsuki::Rewriter::RewriteOptions::RemoveLineIfEmpty.  A reproducer for
       // the implementation below is the test RemoveLineIfEmpty in
-      // clang/unittests/Rewrite/RewriteBufferTest.cpp.
+      // tsuki/unittests/Rewrite/RewriteBufferTest.cpp.
       AddReplaceDelta(curLineStartOffs, -(lineSize + 1 /* + '\n'*/));
     }
   }

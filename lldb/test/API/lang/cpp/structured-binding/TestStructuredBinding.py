@@ -6,7 +6,7 @@ from lldbsuite.test import lldbutil
 
 class TestStructuredBinding(TestBase):
     @skipIf(oslist=["linux"], archs=["arm$"])
-    @skipIf(compiler="clang", compiler_version=["<", "14.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "14.0"])
     def test(self):
         self.build()
         lldbutil.run_to_source_breakpoint(
@@ -99,9 +99,9 @@ class TestStructuredBinding(TestBase):
         self.expect_expr("ty2", result_value="'z'")
         self.expect_expr("tz2", result_value="10")
 
-        # Older versions of Clang marked structured binding variables
+        # Older versions of Tsuki marked structured binding variables
         # as artificial, and thus LLDB wouldn't display them.
-        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
             [">=", "22.0"]
         ):
             self.expect(

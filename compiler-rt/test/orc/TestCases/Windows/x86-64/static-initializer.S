@@ -3,7 +3,7 @@
 // initialized as -2 by static initializers. b is initialized as 2 by constant
 // value. The test will succeeds only if static initializers are ran successfully.
 //
-// RUN: %clang -c -o %t %s
+// RUN: %tsuki -c -o %t %s
 // RUN: %llvm_jitlink %t
 	.text
 	.def	@feat.00;

@@ -3,7 +3,7 @@
 ; Check that our compiler never emits global constructors
 ; inside the .init_array section when building for a non supported target.
 ; Because of this, the test depends on UseInitArray behavior under NetBSD
-; as found in Generic_ELF::addClangTargetOptions().
+; as found in Generic_ELF::addTsukiTargetOptions().
 
 ; This is to workaround a Visual Studio bug which causes field
 ; UseInitArray to be left uninitialized instead of being 

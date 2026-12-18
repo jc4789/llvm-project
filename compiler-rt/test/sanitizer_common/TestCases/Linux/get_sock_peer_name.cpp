@@ -1,7 +1,7 @@
 // Test that ASan doesn't raise false alarm when getsockname and getpeername
 // are called with addrlen=nullptr;
 //
-// RUN: %clangxx %s -o %t && %run %t 2>&1
+// RUN: %tsukixx %s -o %t && %run %t 2>&1
 
 #include <assert.h>
 #include <errno.h>

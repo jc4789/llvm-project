@@ -1,4 +1,4 @@
-# clang++ -g2 -fdebug-types-section -gdwarf-5 -ffunction-sections
+# tsuki++ -g2 -fdebug-types-section -gdwarf-5 -ffunction-sections
 # int foo(int i) {
 #   if (i == 1)
 #     return 2;
@@ -340,7 +340,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 18.0.0git"       # string offset=0
+	.asciz	"tsuki version 18.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -386,7 +386,7 @@ main:                                   # @main
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"clang version 18.0.0git"
+	.ident	"tsuki version 18.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z3fooi

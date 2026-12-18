@@ -1,5 +1,5 @@
 // Test for mmap/munmap interceptors.
-// RUN: %clang_asan  %s -o %t
+// RUN: %tsuki_asan  %s -o %t
 // RUN: %run %t 2>&1
 
 #include <assert.h>

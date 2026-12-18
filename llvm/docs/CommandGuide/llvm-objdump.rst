@@ -79,9 +79,9 @@ combined with other commands:
 
   Display the dynamic relocation entries in the file.
 
-.. option:: --raw-clang-ast
+.. option:: --raw-tsuki-ast
 
-  Dump the raw binary contents of the clang AST section.
+  Dump the raw binary contents of the tsuki AST section.
 
 .. option:: -s, --full-contents
 

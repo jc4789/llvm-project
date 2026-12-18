@@ -7,15 +7,15 @@
 #
 # RUN: split-file %s %t
 #
-# RUN: %clang_host %t/main.m -c -g -gmodules -fmodules -fcxx-modules \
+# RUN: %tsuki_host %t/main.m -c -g -gmodules -fmodules -fcxx-modules \
 # RUN:             -fmodule-map-file=%t/module.modulemap \
 # RUN:             -fmodules-cache-path=%t/ModuleCache -o %t/main.o
 #
-# RUN: %clang_host %t/module.m -c -g -gmodules -fmodules -fcxx-modules \
+# RUN: %tsuki_host %t/module.m -c -g -gmodules -fmodules -fcxx-modules \
 # RUN:             -fmodule-map-file=%t/module.modulemap \
 # RUN:             -fmodules-cache-path=%t/ModuleCache -o %t/module.o
 #
-# RUN: %clang_host %t/*.o -framework Foundation -o %t.out
+# RUN: %tsuki_host %t/*.o -framework Foundation -o %t.out
 #
 # RUN: rm -r %t/ModuleCache
 #

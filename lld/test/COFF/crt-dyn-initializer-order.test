@@ -18,7 +18,7 @@
 #     std::cout << "It works!" << std::endl;
 #   return 0;
 # }
-# // using `clang-cl /c a.cpp | lld-link a.obj` works
+# // using `tsuki-cl /c a.cpp | lld-link a.obj` works
 # // using `cl /c a.cpp | lld-link a.obj` fails without lld/COFF/Writer.cpp/Writer::sortSectionChunks()
 
 # RUN: yaml2obj %s -o %t.obj

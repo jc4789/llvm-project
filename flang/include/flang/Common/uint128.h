@@ -276,7 +276,7 @@ private:
 using UnsignedInt128 = Int128<false>;
 using SignedInt128 = Int128<true>;
 
-#if !AVOID_NATIVE_UINT128_T && (defined __GNUC__ || defined __clang__) && \
+#if !AVOID_NATIVE_UINT128_T && (defined __GNUC__ || defined __tsuki__) && \
     defined __SIZEOF_INT128__
 #define USING_NATIVE_INT128_T 1
 using uint128_t = __uint128_t;

@@ -68,8 +68,8 @@ class StdRangesRefViewDataFormatterTestCase(TestBase):
             ],
         )
 
-    @skipIf(compiler=no_match("clang"))
-    @skipIf(compiler="clang", compiler_version=["<", "16.0"])
+    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler="tsuki", compiler_version=["<", "16.0"])
     @add_test_categories(["libc++"])
     def test_libcxx(self):
         self.build(dictionary={"USE_LIBCPP": 1})

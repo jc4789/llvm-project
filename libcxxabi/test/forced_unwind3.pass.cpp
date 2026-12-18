@@ -25,8 +25,8 @@
 #include <tuple>
 #include <__cxxabi_config.h>
 
-// TODO: dump version back to 14 once clang is updated on the CI.
-#if defined(_LIBCXXABI_ARM_EHABI) && defined(__clang__) && __clang_major__ < 15
+// TODO: dump version back to 14 once tsuki is updated on the CI.
+#if defined(_LIBCXXABI_ARM_EHABI) && defined(__tsuki__) && __tsuki_major__ < 15
 // _Unwind_ForcedUnwind is not available or broken before version 14.
 int main(int, char**) { return 0; }
 

@@ -1,0 +1,32 @@
+static_library("android") {
+  output_name = "tsukiTidyAndroidModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "AndroidTidyModule.cpp",
+    "CloexecAccept4Check.cpp",
+    "CloexecAcceptCheck.cpp",
+    "CloexecCheck.cpp",
+    "CloexecCreatCheck.cpp",
+    "CloexecDupCheck.cpp",
+    "CloexecEpollCreate1Check.cpp",
+    "CloexecEpollCreateCheck.cpp",
+    "CloexecFopenCheck.cpp",
+    "CloexecInotifyInit1Check.cpp",
+    "CloexecInotifyInitCheck.cpp",
+    "CloexecMemfdCreateCheck.cpp",
+    "CloexecOpenCheck.cpp",
+    "CloexecPipe2Check.cpp",
+    "CloexecPipeCheck.cpp",
+    "CloexecSocketCheck.cpp",
+    "ComparisonInTempFailureRetryCheck.cpp",
+  ]
+}

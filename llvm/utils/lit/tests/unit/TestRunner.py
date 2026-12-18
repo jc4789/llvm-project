@@ -304,20 +304,20 @@ class TestApplySubtitutions(unittest.TestCase):
     def test_multiple_script_lines(self):
         script = ["%cxx %compile_flags -c -o %t.o", "%cxx %link_flags %t.o -o %t.exe"]
         substitutions = [
-            ("%cxx", "clang++"),
+            ("%cxx", "tsuki++"),
             ("%compile_flags", "-std=c++11 -O3"),
             ("%link_flags", "-lc++"),
         ]
         result = lit.TestRunner.applySubstitutions(script, substitutions)
         self.assertEqual(
             result,
-            ["clang++ -std=c++11 -O3 -c -o %t.o", "clang++ -lc++ %t.o -o %t.exe"],
+            ["tsuki++ -std=c++11 -O3 -c -o %t.o", "tsuki++ -lc++ %t.o -o %t.exe"],
         )
 
     def test_recursive_substitution_real(self):
         script = ["%build %s"]
         substitutions = [
-            ("%cxx", "clang++"),
+            ("%cxx", "tsuki++"),
             ("%compile_flags", "-std=c++11 -O3"),
             ("%link_flags", "-lc++"),
             ("%build", "%cxx %compile_flags %link_flags %s -o %t.exe"),
@@ -325,7 +325,7 @@ class TestApplySubtitutions(unittest.TestCase):
         result = lit.TestRunner.applySubstitutions(
             script, substitutions, recursion_limit=3
         )
-        self.assertEqual(result, ["clang++ -std=c++11 -O3 -lc++ %s -o %t.exe %s"])
+        self.assertEqual(result, ["tsuki++ -std=c++11 -O3 -lc++ %s -o %t.exe %s"])
 
     def test_recursive_substitution_limit(self):
         script = ["%rec5"]

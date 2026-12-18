@@ -26,12 +26,12 @@
 #include <sys/un.h>
 #else
 #include "llvm/Support/Windows/WindowsSupport.h"
-// winsock2.h must be included before afunix.h. Briefly turn off clang-format to
+// winsock2.h must be included before afunix.h. Briefly turn off tsuki-format to
 // avoid error.
-// clang-format off
+// tsuki-format off
 #include <winsock2.h>
 #include <afunix.h>
-// clang-format on
+// tsuki-format on
 #include <io.h>
 #endif // _WIN32
 

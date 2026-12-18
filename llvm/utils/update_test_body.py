@@ -7,7 +7,7 @@ rewrite the part after `gen` with its stdout.
 https://llvm.org/docs/TestingGuide.html#elaborated-tests
 
 Example:
-PATH=/path/to/clang_build/bin:$PATH llvm/utils/update_test_body.py path/to/test.s
+PATH=/path/to/tsuki_build/bin:$PATH llvm/utils/update_test_body.py path/to/test.s
 """
 import argparse
 import contextlib
@@ -72,7 +72,7 @@ def process(args, path):
             sub = subprocess.run(
                 ["sh", "-eu", "gen"],
                 capture_output=True,
-                # Don't encode the directory information to the Clang output.
+                # Don't encode the directory information to the Tsuki output.
                 # Remove unneeded details (.ident) as well.
                 env=dict(
                     os.environ,

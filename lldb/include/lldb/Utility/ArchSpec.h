@@ -423,7 +423,7 @@ public:
   ///
   /// \return A string representing target CPU for the current
   ///         architecture.
-  std::string GetClangTargetCPU() const;
+  std::string GetTsukiTargetCPU() const;
 
   /// Return a string representing target application ABI.
   ///

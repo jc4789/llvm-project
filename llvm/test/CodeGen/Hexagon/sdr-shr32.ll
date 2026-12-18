@@ -19,4 +19,4 @@ attributes #1 = { nounwind readnone }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"Clang $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR (based on LLVM 3.7.0)"}
+!0 = !{!"Tsuki $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR (based on LLVM 3.7.0)"}

@@ -4,7 +4,7 @@
 # RUN: llvm-mc --filetype=obj --triple x86_64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt \
 # RUN:         --print-estimate-edge-counts --data=%t.fdata \
 # RUN:     2>&1 | FileCheck --check-prefix=WITHOUTINFERENCE %s

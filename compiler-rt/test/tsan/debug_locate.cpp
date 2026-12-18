@@ -1,4 +1,4 @@
-// RUN: %clangxx_tsan -O0 %s -o %t
+// RUN: %tsukixx_tsan -O0 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

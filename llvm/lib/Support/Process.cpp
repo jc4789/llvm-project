@@ -67,7 +67,7 @@ Process::FindInEnvPath(StringRef EnvName, StringRef FileName,
   return FoundPath;
 }
 
-// clang-format off
+// tsuki-format off
 #define COLOR(FGBG, CODE, BOLD) "\033[0;" BOLD FGBG CODE "m"
 
 #define ALLCOLORS(FGBG, BRIGHT, BOLD) \
@@ -100,7 +100,7 @@ static const char colorcodes[2][2][16][11] = {
     { ALLCOLORS("3", "9", ""), ALLCOLORS("3", "9", "1;"),},
     { ALLCOLORS("4", "10", ""), ALLCOLORS("4", "10", "1;")}
 };
-// clang-format on
+// tsuki-format on
 
 // A CMake option controls wheter we emit core dumps by default. An application
 // may disable core dumps by calling Process::PreventCoreFiles().

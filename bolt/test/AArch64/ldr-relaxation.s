@@ -3,7 +3,7 @@
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:    --defsym FAIL=1 %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.so -Wl,-q
 # RUN: not llvm-bolt %t.so -o %t.bolt 2>&1 | FileCheck %s --check-prefix=FAIL
 
 # FAIL: BOLT-ERROR: cannot relax LDR in non-simple function _start
@@ -25,7 +25,7 @@ _start:
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:    --defsym NOT_NEEDED=1 %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.so -Wl,-q
 # RUN: llvm-bolt %t.so -o %t.bolt
 # RUN: llvm-objdump -d %t.bolt | FileCheck %s --check-prefix=NOT_NEEDED
 
@@ -49,7 +49,7 @@ _start:
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:    --defsym RELAX_SIMPLE=1 %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.so -Wl,-q
 # RUN: llvm-bolt %t.so -o %t.bolt
 # RUN: llvm-objdump -d %t.bolt | FileCheck %s --check-prefix=RELAX
 
@@ -73,7 +73,7 @@ _start:
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:    --defsym RELAX_NON_SIMPLE=1 %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.so -Wl,-q
 # RUN: llvm-bolt %t.so -o %t.bolt
 # RUN: llvm-objdump -d %t.bolt | FileCheck %s --check-prefix=RELAX
 
@@ -95,7 +95,7 @@ _start:
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:    --defsym RELAX_SIMPLE_WREG=1 %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.so -Wl,-q
 # RUN: llvm-bolt %t.so -o %t.bolt
 # RUN: llvm-objdump -d %t.bolt | FileCheck %s --check-prefix=RELAXW
 
@@ -118,7 +118,7 @@ _start:
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:    --defsym RELAX_SIMPLE_LDRSW=1 %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.so -Wl,-q
 # RUN: llvm-bolt %t.so -o %t.bolt
 # RUN: llvm-objdump -d %t.bolt | FileCheck %s --check-prefix=RELAX_LDRSW
 

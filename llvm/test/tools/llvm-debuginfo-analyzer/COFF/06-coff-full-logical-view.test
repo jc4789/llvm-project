@@ -20,14 +20,14 @@
 
 ; RUN: llvm-debuginfo-analyzer --attribute=all \
 ; RUN:                         --print=all \
-; RUN:                         %p/Inputs/test-codeview-clang.o 2>&1 | \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [0x0000000000][000]            {File} '{{.*}}test-codeview-clang.o' -> COFF-x86-64
+; ONE-NEXT: [0x0000000000][000]            {File} '{{.*}}test-codeview-tsuki.o' -> COFF-x86-64
 ; ONE-EMPTY:
 ; ONE-NEXT: [0x0000000000][001]              {CompileUnit} 'test.cpp'
-; ONE-NEXT: [0x0000000000][002]                {Producer} 'clang version 15.0.0 {{.*}}'
+; ONE-NEXT: [0x0000000000][002]                {Producer} 'tsuki version 15.0.0 {{.*}}'
 ; ONE-NEXT: [0x0000000000][002]                {Language} 'Cpp'
 ; ONE-NEXT:                                    {Directory} 'test.cpp'
 ; ONE-NEXT:                                    {Directory} 'x:/tests/input'

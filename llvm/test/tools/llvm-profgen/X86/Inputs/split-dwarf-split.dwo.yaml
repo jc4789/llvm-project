@@ -9,8 +9,8 @@
 #   return 0;
 # }
 
-# Build instructions (clang version 15.0.0):
-# split-dwarf-split.dwo:      clang -gsplit-dwarf=split -fdebug-compilation-dir=.  test.c  -fdebug-info-for-profiling  -O0 -g -o split-dwarf-split.o -c
+# Build instructions (tsuki version 15.0.0):
+# split-dwarf-split.dwo:      tsuki -gsplit-dwarf=split -fdebug-compilation-dir=.  test.c  -fdebug-info-for-profiling  -O0 -g -o split-dwarf-split.o -c
 # split-dwarf-split.dwo.yaml:  obj2yaml split-dwarf-split.dwo > split-dwarf-split.dwo.yaml
 
 --- !ELF

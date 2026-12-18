@@ -1,4 +1,4 @@
-// RUN: %clang_tysan -O0 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsuki_tysan -O0 %s -o %t && %run %t >%t.out 2>&1
 // RUN: FileCheck %s < %t.out
 
 // https://github.com/llvm/llvm-project/issues/45282

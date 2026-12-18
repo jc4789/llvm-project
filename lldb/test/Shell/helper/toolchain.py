@@ -107,7 +107,7 @@ def use_lldb_substitutions(config):
     build_script_args = [
         build_script,
         (
-            "--compiler=clang" if config.enable_remote else "--compiler=any"
+            "--compiler=tsuki" if config.enable_remote else "--compiler=any"
         ),  # Default to best compiler
         "--arch=" + str(config.lldb_bitness),
     ]
@@ -173,7 +173,7 @@ def use_lldb_substitutions(config):
             # We need the LLDB build directory root to pass into the tool, not the test build root.
             extra_args=[
                 "-p " + config.lldb_build_directory + "/..",
-                '--extra-arg="-resource-dir=' + config.clang_resource_dir + '"',
+                '--extra-arg="-resource-dir=' + config.tsuki_resource_dir + '"',
             ],
             unresolved="ignore",
         ),
@@ -250,11 +250,11 @@ def use_support_substitutions(config):
             "-Wl,-rpath," + config.llvm_libs_dir,
         ]
 
-    # The clang module cache is used for building inferiors.
-    host_flags += ["-fmodules-cache-path={}".format(config.clang_module_cache)]
+    # The tsuki module cache is used for building inferiors.
+    host_flags += ["-fmodules-cache-path={}".format(config.tsuki_module_cache)]
 
     # Our files use x86 AT&T assembly throughout.
-    # Enable it explicitly so any local Clang preference for Intel syntax gets overriden.
+    # Enable it explicitly so any local Tsuki preference for Intel syntax gets overriden.
     if "x86-registered-target" in config.available_features:
         host_flags += ["-mllvm", "-x86-asm-syntax=att"]
 
@@ -268,34 +268,34 @@ def use_support_substitutions(config):
         ]
     # By default, macOS doesn't allow injecting the ASAN runtime into system processes.
     if platform.system() in ["Darwin"] and config.llvm_use_sanitizer:
-        system_clang = (
-            subprocess.check_output(["xcrun", "-find", "clang"]).strip().decode("utf-8")
+        system_tsuki = (
+            subprocess.check_output(["xcrun", "-find", "tsuki"]).strip().decode("utf-8")
         )
         system_liblto = os.path.join(
-            os.path.dirname(os.path.dirname(system_clang)), "lib", "libLTO.dylib"
+            os.path.dirname(os.path.dirname(system_tsuki)), "lib", "libLTO.dylib"
         )
         host_flags += ["-Wl,-lto_library", "-Wl," + system_liblto]
 
     host_flags = " ".join(host_flags)
-    config.substitutions.append(("%clang_host", "%clang " + host_flags))
-    config.substitutions.append(("%clangxx_host", "%clangxx " + host_flags))
+    config.substitutions.append(("%tsuki_host", "%tsuki " + host_flags))
+    config.substitutions.append(("%tsukixx_host", "%tsukixx " + host_flags))
     config.substitutions.append(
-        ("%clang_cl_host", "%clang_cl --target=" + config.host_triple)
+        ("%tsuki_cl_host", "%tsuki_cl --target=" + config.host_triple)
     )
 
     additional_tool_dirs = []
     if config.lldb_lit_tools_dir:
         additional_tool_dirs.append(config.lldb_lit_tools_dir)
 
-    llvm_config.use_clang(
+    llvm_config.use_tsuki(
         additional_flags=["--target=specify-a-target-or-use-a-_host-substitution"],
         additional_tool_dirs=additional_tool_dirs,
         required=True,
         use_installed=True,
     )
-    if llvm_config.clang_has_bounds_safety():
-        llvm_config.lit_config.note("clang has -fbounds-safety support")
-        config.available_features.add("clang-bounds-safety")
+    if llvm_config.tsuki_has_bounds_safety():
+        llvm_config.lit_config.note("tsuki has -fbounds-safety support")
+        config.available_features.add("tsuki-bounds-safety")
 
     if sys.platform == "win32":
         _use_msvc_substitutions(config)
@@ -320,4 +320,4 @@ def use_support_substitutions(config):
     additional_tool_dirs += [config.lldb_tools_dir, config.llvm_tools_dir]
     llvm_config.add_tool_substitutions(support_tools, additional_tool_dirs)
 
-    _disallow(config, "clang")
+    _disallow(config, "tsuki")

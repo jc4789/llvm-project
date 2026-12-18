@@ -15,11 +15,11 @@
 #define ORC_RT_C_COMPILER_H
 
 /* Helper to promote strict prototype warnings to errors */
-#ifdef __clang__
+#ifdef __tsuki__
 #define ORC_RT_C_STRICT_PROTOTYPES_BEGIN                                       \
-  _Pragma("clang diagnostic push")                                             \
-      _Pragma("clang diagnostic error \"-Wstrict-prototypes\"")
-#define ORC_RT_C_STRICT_PROTOTYPES_END _Pragma("clang diagnostic pop")
+  _Pragma("tsuki diagnostic push")                                             \
+      _Pragma("tsuki diagnostic error \"-Wstrict-prototypes\"")
+#define ORC_RT_C_STRICT_PROTOTYPES_END _Pragma("tsuki diagnostic pop")
 #else
 #define ORC_RT_C_STRICT_PROTOTYPES_BEGIN
 #define ORC_RT_C_STRICT_PROTOTYPES_END
@@ -51,7 +51,7 @@
 /* ORC_RT_C_NOTHROW indicates that a function won't throw a C++ exception. */
 #if defined(__cplusplus)
 #define ORC_RT_C_NOTHROW noexcept
-#elif defined(__GNUC__) || defined(__clang__)
+#elif defined(__GNUC__) || defined(__tsuki__)
 #define ORC_RT_C_NOTHROW __attribute__((nothrow))
 #else
 #define ORC_RT_C_NOTHROW
@@ -61,7 +61,7 @@
    printf-style format string at argument position FmtIdx, with the variadic
    arguments beginning at FirstArg, so the compiler can check the format string
    against its arguments. Indices are 1-based. */
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__GNUC__) || defined(__tsuki__)
 #define ORC_RT_C_FORMAT_PRINTF(FmtIdx, FirstArg)                               \
   __attribute__((format(printf, FmtIdx, FirstArg)))
 #else

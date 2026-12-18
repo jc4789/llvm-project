@@ -1,0 +1,9 @@
+import("//tsuki/utils/TableGen/tsuki_tablegen.gni")
+
+tsuki_tablegen("Nodes") {
+  args = [ "-gen-tsuki-syntax-node-list" ]
+}
+tsuki_tablegen("NodeClasses") {
+  td_file = "Nodes.td"
+  args = [ "-gen-tsuki-syntax-node-classes" ]
+}

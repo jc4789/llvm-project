@@ -1,9 +1,9 @@
 // Check that we can patch and un-patch on demand, and that logging gets invoked
 // appropriately.
 //
-// RUN: %clangxx_xray -fxray-instrument -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -fxray-instrument -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_xray -fxray-instrument -fno-xray-function-index -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -fxray-instrument -fno-xray-function-index -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t 2>&1 | FileCheck %s
 
 // UNSUPPORTED: target-is-mips64,target-is-mips64el
@@ -19,7 +19,7 @@ void test_handler(int32_t fid, XRayEntryType type) {
   called = true;
 }
 
-[[clang::xray_always_instrument]] void always_instrument() {
+[[tsuki::xray_always_instrument]] void always_instrument() {
   printf("always instrumented called\n");
 }
 

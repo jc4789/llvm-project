@@ -21,7 +21,7 @@
 #include "sanitizer_list.h"
 #include "sanitizer_mutex.h"
 
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #endif
@@ -412,7 +412,7 @@ const SymbolizedStack *SkipInternalFrames(const SymbolizedStack *frames);
 void ReportMmapWriteExec(int prot, int mflags);
 
 // Math
-#if SANITIZER_WINDOWS && !defined(__clang__) && !defined(__GNUC__)
+#if SANITIZER_WINDOWS && !defined(__tsuki__) && !defined(__GNUC__)
 extern "C" {
 unsigned char _BitScanForward(unsigned long *index, unsigned long mask);
 unsigned char _BitScanReverse(unsigned long *index, unsigned long mask);
@@ -426,7 +426,7 @@ unsigned char _BitScanReverse64(unsigned long *index, unsigned __int64 mask);
 inline uptr MostSignificantSetBitIndex(uptr x) {
   CHECK_NE(x, 0U);
   unsigned long up;
-#if !SANITIZER_WINDOWS || defined(__clang__) || defined(__GNUC__)
+#if !SANITIZER_WINDOWS || defined(__tsuki__) || defined(__GNUC__)
 # ifdef _WIN64
   up = SANITIZER_WORDSIZE - 1 - __builtin_clzll(x);
 # else
@@ -443,7 +443,7 @@ inline uptr MostSignificantSetBitIndex(uptr x) {
 inline uptr LeastSignificantSetBitIndex(uptr x) {
   CHECK_NE(x, 0U);
   unsigned long up;
-#if !SANITIZER_WINDOWS || defined(__clang__) || defined(__GNUC__)
+#if !SANITIZER_WINDOWS || defined(__tsuki__) || defined(__GNUC__)
 # ifdef _WIN64
   up = __builtin_ctzll(x);
 # else
@@ -947,7 +947,7 @@ typedef void (*RangeIteratorCallback)(uptr begin, uptr end, void *arg);
 
 void WriteToSyslog(const char *buffer);
 
-#if defined(SANITIZER_WINDOWS) && defined(_MSC_VER) && !defined(__clang__)
+#if defined(SANITIZER_WINDOWS) && defined(_MSC_VER) && !defined(__tsuki__)
 #define SANITIZER_WIN_TRACE 1
 #else
 #define SANITIZER_WIN_TRACE 0
@@ -995,7 +995,7 @@ void MaybeStartBackgroudThread();
 // compiler from recognising it and turning it into an actual call to
 // memset/memcpy/etc.
 static inline void SanitizerBreakOptimization(void *arg) {
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
   _ReadWriteBarrier();
 #else
   __asm__ __volatile__("" : : "r" (arg) : "memory");

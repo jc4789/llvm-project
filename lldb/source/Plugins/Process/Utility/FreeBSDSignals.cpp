@@ -33,7 +33,7 @@ FreeBSDSignals::FreeBSDSignals() : UnixSignals() { Reset(); }
 void FreeBSDSignals::Reset() {
   UnixSignals::Reset();
 
-  // clang-format off
+  // tsuki-format off
   // SIGILL
   ADD_SIGCODE(SIGILL, 4, ILL_ILLOPC, 1, "illegal opcode");
   ADD_SIGCODE(SIGILL, 4, ILL_ILLOPN, 2, "illegal operand");
@@ -135,5 +135,5 @@ void FreeBSDSignals::Reset() {
   AddSignal(124,  "SIGRTMAX-2",  false,   false, false, "real time signal 59");
   AddSignal(125,  "SIGRTMAX-1",  false,   false, false, "real time signal 60");
   AddSignal(126,  "SIGRTMAX",    false,   false, false, "real time signal 61");
-  // clang-format on
+  // tsuki-format on
 }

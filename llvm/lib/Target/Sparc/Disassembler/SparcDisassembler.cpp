@@ -61,7 +61,7 @@ LLVMInitializeSparcDisassembler() {
                                          createSparcDisassembler);
 }
 
-// clang-format off
+// tsuki-format off
 static constexpr unsigned IntRegDecoderTable[] = {
   SP::G0,  SP::G1,  SP::G2,  SP::G3,
   SP::G4,  SP::G5,  SP::G6,  SP::G7,
@@ -141,7 +141,7 @@ static constexpr uint16_t CPPairDecoderTable[] = {
   SP::C16_C17, SP::C18_C19, SP::C20_C21, SP::C22_C23,
   SP::C24_C25, SP::C26_C27, SP::C28_C29, SP::C30_C31
 };
-// clang-format on
+// tsuki-format on
 
 static DecodeStatus DecodeIntRegsRegisterClass(MCInst &Inst, unsigned RegNo,
                                                uint64_t Address,

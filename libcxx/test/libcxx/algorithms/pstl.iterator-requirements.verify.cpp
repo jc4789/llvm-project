@@ -19,7 +19,7 @@
 // PSTL can lead to subtle bugs.
 
 // Ignore spurious errors after the initial static_assert failure.
-// ADDITIONAL_COMPILE_FLAGS: -Xclang -verify-ignore-unexpected=error
+// ADDITIONAL_COMPILE_FLAGS: -Xtsuki -verify-ignore-unexpected=error
 
 // We only diagnose this in C++20 and above because we implement the checks with concepts.
 // UNSUPPORTED: c++17

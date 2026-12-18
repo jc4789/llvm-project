@@ -7,7 +7,7 @@
 
 ## The DXContainer described below was generated with:
 
-## `clang-dxc -T cs_6_7 test.hlsl /Fo temp.dxo`
+## `tsuki-dxc -T cs_6_7 test.hlsl /Fo temp.dxo`
 ## `obj2yaml temp.dxo`
 
 ## and has the DXIL section trimmed for readability.

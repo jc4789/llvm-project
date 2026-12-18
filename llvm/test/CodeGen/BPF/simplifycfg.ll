@@ -30,7 +30,7 @@
 ;     return frame_ptr == 0;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -Xclang -disable-llvm-passes -S -emit-llvm t.c -o t.ll
+;   tsuki -target bpf -O2 -Xtsuki -disable-llvm-passes -S -emit-llvm t.c -o t.ll
 
 target datalayout = "e-m:e-p:64:64-i64:64-i128:128-n32:64-S128"
 target triple = "bpf"
@@ -112,7 +112,7 @@ declare void @llvm.lifetime.end.p0(i64 immarg, ptr nocapture)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 12.0.0 (https://github.com/llvm/llvm-project.git 1b3c1c543269da36ae41ab84f646cf98d2e5b1e5)"}
+!1 = !{!"tsuki version 12.0.0 (https://github.com/llvm/llvm-project.git 1b3c1c543269da36ae41ab84f646cf98d2e5b1e5)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"int", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

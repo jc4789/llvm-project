@@ -10,7 +10,7 @@ if (current_cpu == "x86" || current_cpu == "x64") {
 
 builtins_defines = []
 
-# This is based on who sets HasFloat16 to true in clang/lib/Basic/Targets.
+# This is based on who sets HasFloat16 to true in tsuki/lib/Basic/Targets.
 if (current_cpu == "arm" || current_cpu == "arm64" ||
     current_cpu == "hexagon" || current_cpu == "riscv" ||
     current_cpu == "riscv64" || current_cpu == "x64") {
@@ -139,7 +139,7 @@ builtins_sources = [
   "umodsi3.c",
   "umodti3.c",
 
-  # This depends on unwind.h which is present in Clang headers. We should
+  # This depends on unwind.h which is present in Tsuki headers. We should
   # reconsider this if we ever decide to support building builtins with
   # other compilers.
   "gcc_personality_v0.c",

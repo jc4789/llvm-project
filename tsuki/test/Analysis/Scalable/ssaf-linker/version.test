@@ -1,0 +1,5 @@
+// Test tsuki-ssaf-linker version
+
+// RUN: tsuki-ssaf-linker --version | FileCheck %s
+
+// CHECK: tsuki-ssaf-linker

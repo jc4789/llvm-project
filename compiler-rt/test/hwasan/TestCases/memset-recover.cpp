@@ -1,4 +1,4 @@
-// RUN: %clangxx_hwasan %s -o %t
+// RUN: %tsukixx_hwasan %s -o %t
 // RUN: %env_hwasan_opts=halt_on_error=0 not %run %t 2>&1 | FileCheck %s --implicit-check-not=RETURN_FROM_TEST --check-prefixes=CHECK,RECOVER
 // RUN: %env_hwasan_opts=halt_on_error=1 not %run %t 2>&1 | FileCheck %s --implicit-check-not=RETURN_FROM_TEST
 

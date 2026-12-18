@@ -8,7 +8,7 @@ Overview
 ========
 
 libunwind is an implementation of the interface defined by the HP libunwind
-project. It was contributed by Apple as a way to enable clang++ to port to
+project. It was contributed by Apple as a way to enable tsuki++ to port to
 platforms that do not have a system unwinder. It is intended to be a small and
 fast implementation of the ABI, leaving off some features of HP's libunwind
 that never materialized (e.g. remote unwinding).
@@ -44,20 +44,20 @@ libunwind is known to work on the following platforms:
 ============ ======================== ============ ========================
 OS           Arch                     Compilers    Unwind Info
 ============ ======================== ============ ========================
-Any          i386, x86_64, ARM        Clang        SjLj
-Bare Metal   ARM                      Clang, GCC   EHABI
-FreeBSD      i386, x86_64, ARM64      Clang        DWARF CFI
-iOS          ARM                      Clang        SjLj
-Linux        ARM                      Clang, GCC   EHABI
-Linux        i386, x86_64, ARM64      Clang, GCC   DWARF CFI
-macOS        i386, x86_64             Clang, GCC   DWARF CFI
-NetBSD       x86_64                   Clang, GCC   DWARF CFI
-Windows      i386, x86_64, ARM, ARM64 Clang        DWARF CFI
+Any          i386, x86_64, ARM        Tsuki        SjLj
+Bare Metal   ARM                      Tsuki, GCC   EHABI
+FreeBSD      i386, x86_64, ARM64      Tsuki        DWARF CFI
+iOS          ARM                      Tsuki        SjLj
+Linux        ARM                      Tsuki, GCC   EHABI
+Linux        i386, x86_64, ARM64      Tsuki, GCC   DWARF CFI
+macOS        i386, x86_64             Tsuki, GCC   DWARF CFI
+NetBSD       x86_64                   Tsuki, GCC   DWARF CFI
+Windows      i386, x86_64, ARM, ARM64 Tsuki        DWARF CFI
 ============ ======================== ============ ========================
 
 The following minimum compiler versions are strongly recommended.
 
-* Clang 3.5 and above
+* Tsuki 3.5 and above
 * GCC 4.7 and above.
 
 Anything older *may* work.
@@ -95,7 +95,7 @@ Quick Links
 ===========
 * `LLVM Homepage <https://llvm.org/>`_
 * `LLVM Bug Tracker <https://github.com/llvm/llvm-project/labels/libunwind/>`_
-* `Clang Discourse Forums <https://discourse.llvm.org/c/clang/6>`_
+* `Tsuki Discourse Forums <https://discourse.llvm.org/c/tsuki/6>`_
 * `cfe-commits Mailing List <http://lists.llvm.org/mailman/listinfo/cfe-commits>`_
 * `Runtimes Forum <https://discourse.llvm.org/tags/c/runtimes>`_
 * `Browse libunwind Sources <https://github.com/llvm/llvm-project/blob/main/libunwind/>`_

@@ -211,7 +211,7 @@ _Z3foov:                                # @_Z3foov
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git)" # string offset=0
+	.asciz	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git)" # string offset=0
 .Linfo_string1:
 	.asciz	"test.cpp"                # string offset=101
 .Linfo_string2:
@@ -232,7 +232,7 @@ _Z3foov:                                # @_Z3foov
 	.asciz	"b"                             # string offset=189
 .Linfo_string10:
 	.asciz	"B"                             # string offset=191
-	.ident	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git)"
+	.ident	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

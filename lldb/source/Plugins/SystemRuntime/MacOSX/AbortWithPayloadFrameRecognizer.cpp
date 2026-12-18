@@ -19,7 +19,7 @@
 #include "lldb/Utility/StructuredData.h"
 #include "lldb/ValueObject/ValueObjectConstResult.h"
 
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 
 using namespace lldb;
 using namespace lldb_private;
@@ -73,8 +73,8 @@ AbortWithPayloadFrameRecognizer::RecognizeFrame(lldb::StackFrameSP frame_sp) {
     LLDB_LOG(log, "abort_with_payload recognizer: invalid process.");
   }
 
-  TypeSystemClangSP scratch_ts_sp =
-      ScratchTypeSystemClang::GetForTarget(process->GetTarget());
+  TypeSystemTsukiSP scratch_ts_sp =
+      ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
   if (!scratch_ts_sp) {
     LLDB_LOG(log, "abort_with_payload recognizer: invalid scratch typesystem.");
     return {};
@@ -91,28 +91,28 @@ AbortWithPayloadFrameRecognizer::RecognizeFrame(lldb::StackFrameSP frame_sp) {
   Value input_value_void_ptr;
   Value input_value_char_ptr;
 
-  CompilerType clang_void_ptr_type =
+  CompilerType tsuki_void_ptr_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
-  CompilerType clang_char_ptr_type =
+  CompilerType tsuki_char_ptr_type =
       scratch_ts_sp->GetBasicType(eBasicTypeChar).GetPointerType();
-  CompilerType clang_uint64_type =
+  CompilerType tsuki_uint64_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(lldb::eEncodingUint,
                                                          64);
-  CompilerType clang_uint32_type =
+  CompilerType tsuki_uint32_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(lldb::eEncodingUint,
                                                          32);
-  CompilerType clang_char_star_type =
+  CompilerType tsuki_char_star_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(lldb::eEncodingUint,
                                                          64);
 
   input_value_32.SetValueType(Value::ValueType::Scalar);
-  input_value_32.SetCompilerType(clang_uint32_type);
+  input_value_32.SetCompilerType(tsuki_uint32_type);
   input_value_64.SetValueType(Value::ValueType::Scalar);
-  input_value_64.SetCompilerType(clang_uint64_type);
+  input_value_64.SetCompilerType(tsuki_uint64_type);
   input_value_void_ptr.SetValueType(Value::ValueType::Scalar);
-  input_value_void_ptr.SetCompilerType(clang_void_ptr_type);
+  input_value_void_ptr.SetCompilerType(tsuki_void_ptr_type);
   input_value_char_ptr.SetValueType(Value::ValueType::Scalar);
-  input_value_char_ptr.SetCompilerType(clang_char_ptr_type);
+  input_value_char_ptr.SetCompilerType(tsuki_char_ptr_type);
 
   arg_values.PushValue(input_value_32);
   arg_values.PushValue(input_value_64);

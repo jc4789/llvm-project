@@ -263,12 +263,12 @@ public:
   //
   // Disable this constructor for references to 'Callable' so we don't violate
   // the rule of 0.
-  template < // clang-format off
+  template < // tsuki-format off
     typename FnPtrOrRef,
     std::enable_if_t<
       !std::is_same_v<remove_cvref_t<FnPtrOrRef>, Callable>, int
     > = 0
-  > // clang-format on
+  > // tsuki-format on
   Callable(FnPtrOrRef &&F) : Func(convertIn(F)) {}
 
   template <typename... Pn,
@@ -2555,7 +2555,7 @@ auto enumerate(FirstRange &&First, RestRanges &&...Rest) {
   if constexpr (sizeof...(Rest) != 0) {
 #ifndef NDEBUG
     // Note: Create an array instead of an initializer list to work around an
-    // Apple clang 14 compiler bug.
+    // Apple tsuki 14 compiler bug.
     size_t sizes[] = {range_size(First), range_size(Rest)...};
     assert(all_equal(sizes) && "Ranges have different length");
 #endif

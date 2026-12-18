@@ -90,7 +90,7 @@ public:
     /// Does DIE transitively refer an incomplete decl?
     bool Incomplete : 1;
 
-    /// Is DIE in the clang module scope?
+    /// Is DIE in the tsuki module scope?
     bool InModuleScope : 1;
 
     /// Is ODR marking done?
@@ -108,8 +108,8 @@ public:
   };
 
   CompileUnit(DWARFUnit &OrigUnit, unsigned ID, bool CanUseODR,
-              StringRef ClangModuleName)
-      : OrigUnit(OrigUnit), ID(ID), ClangModuleName(ClangModuleName) {
+              StringRef TsukiModuleName)
+      : OrigUnit(OrigUnit), ID(ID), TsukiModuleName(TsukiModuleName) {
     Info.resize(OrigUnit.getNumDIEs());
 
     auto CUDie = OrigUnit.getUnitDIE(false);
@@ -148,12 +148,12 @@ public:
   dwarf::Tag getTag() const { return OrigUnit.getUnitDIE().getTag(); }
 
   bool hasODR() const { return HasODR; }
-  bool isClangModule() const { return !ClangModuleName.empty(); }
+  bool isTsukiModule() const { return !TsukiModuleName.empty(); }
   LLVM_ABI uint16_t getLanguage();
   /// Return the DW_AT_LLVM_sysroot of the compile unit or an empty StringRef.
   LLVM_ABI StringRef getSysRoot();
 
-  const std::string &getClangModuleName() const { return ClangModuleName; }
+  const std::string &getTsukiModuleName() const { return TsukiModuleName; }
 
   DIEInfo &getInfo(unsigned Idx) { return Info[Idx]; }
   const DIEInfo &getInfo(unsigned Idx) const { return Info[Idx]; }
@@ -357,8 +357,8 @@ private:
   /// The DW_AT_LLVM_sysroot of this unit.
   std::string SysRoot;
 
-  /// If this is a Clang module, this holds the module's name.
-  std::string ClangModuleName;
+  /// If this is a Tsuki module, this holds the module's name.
+  std::string TsukiModuleName;
 };
 
 } // end of namespace classic

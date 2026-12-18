@@ -190,7 +190,7 @@ static_assert(!HasNoexceptSpaceship<std::constant_wrapper<WithOps{6}>, std::cons
               "strong_ordering is not a structural type, so the call falls back to runtime implicit conversion and "
               "operator<=>, which is noexcept(false)");
 
-// clang-format off
+// tsuki-format off
 // Non-structural types use implicit conversion to underlying type
 static_assert(HasEqual<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{3}>>);
 static_assert(HasNotEqual<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{3}>>);
@@ -205,7 +205,7 @@ static_assert(!HasNoexceptLess<std::constant_wrapper<OpsReturnNonStructural{6}>,
 static_assert(!HasNoexceptLessEqual<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{3}>>);
 static_assert(!HasNoexceptGreater<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{3}>>);
 static_assert(!HasNoexceptGreaterEqual<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{3}>>);
-// clang-format on
+// tsuki-format on
 
 constexpr bool test() {
   {

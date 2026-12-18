@@ -101,7 +101,7 @@ if p.poll() is not None:
 
 if action == "kill":
     if IS_WIN:
-        # Note that CTRL_C_EVENT does not appear to work for clang.
+        # Note that CTRL_C_EVENT does not appear to work for tsuki.
         p.send_signal(signal.CTRL_BREAK_EVENT)
     else:
         os.killpg(p.pid, signal.SIGINT)

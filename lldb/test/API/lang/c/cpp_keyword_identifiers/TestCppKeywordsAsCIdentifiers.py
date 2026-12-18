@@ -5,7 +5,7 @@ from lldbsuite.test import lldbutil
 
 
 class TestCase(TestBase):
-    # FIXME: Clang on Windows somehow thinks static_assert is a C keyword.
+    # FIXME: Tsuki on Windows somehow thinks static_assert is a C keyword.
     @skipIfWindows
     @no_debug_info_test
     def test(self):

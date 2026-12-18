@@ -10,18 +10,18 @@
 #include "server/RPCServerHeaderEmitter.h"
 #include "server/RPCServerSourceEmitter.h"
 
-#include "clang/AST/AST.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/CodeGen/ObjectFilePCHContainerWriter.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendAction.h"
-#include "clang/Frontend/FrontendActions.h"
-#include "clang/Serialization/ObjectFilePCHContainerReader.h"
-#include "clang/Tooling/CommonOptionsParser.h"
-#include "clang/Tooling/Tooling.h"
+#include "tsuki/AST/AST.h"
+#include "tsuki/AST/ASTConsumer.h"
+#include "tsuki/AST/ASTContext.h"
+#include "tsuki/AST/RecursiveASTVisitor.h"
+#include "tsuki/Basic/SourceManager.h"
+#include "tsuki/CodeGen/ObjectFilePCHContainerWriter.h"
+#include "tsuki/Frontend/CompilerInstance.h"
+#include "tsuki/Frontend/FrontendAction.h"
+#include "tsuki/Frontend/FrontendActions.h"
+#include "tsuki/Serialization/ObjectFilePCHContainerReader.h"
+#include "tsuki/Tooling/CommonOptionsParser.h"
+#include "tsuki/Tooling/Tooling.h"
 
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/CommandLine.h"
@@ -29,9 +29,9 @@
 #include "llvm/Support/ToolOutputFile.h"
 #include "llvm/Support/raw_ostream.h"
 
-using namespace clang;
-using namespace clang::driver;
-using namespace clang::tooling;
+using namespace tsuki;
+using namespace tsuki::driver;
+using namespace tsuki::tooling;
 
 static llvm::cl::OptionCategory RPCGenCategory("Tool for generating LLDBRPC");
 
@@ -391,7 +391,7 @@ int main(int argc, const char *argv[]) {
   PCHOpts->registerWriter(std::make_unique<ObjectFilePCHContainerWriter>());
   PCHOpts->registerReader(std::make_unique<ObjectFilePCHContainerReader>());
 
-  ClangTool T(OP.getCompilations(), OP.getSourcePathList(), PCHOpts);
+  TsukiTool T(OP.getCompilations(), OP.getSourcePathList(), PCHOpts);
 
   if (!EmitAmalgamatedServerHeader(OP.getSourcePathList())) {
     llvm::errs() << "Failed to create amalgamated server header\n";

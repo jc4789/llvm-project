@@ -17,7 +17,7 @@ from typing import List, Optional
 Run idt on the headers changed in a PR and (optionally) post the resulting
 LLVM_ABI annotation diff as a PR comment.
 
-The heavy lifting (per-category clang flags, system-header-prefix isolation,
+The heavy lifting (per-category tsuki flags, system-header-prefix isolation,
 output filtering, the `hasBody` / out-of-line distinction) lives in `idt`
 itself (the standalone `compnerd/ids` tool, built separately and passed
 via `--idt-path`). This script is a thin orchestrator: it picks which
@@ -182,7 +182,7 @@ EXPORT_MACRO = {name: macro for name, _fragment, macro in CATEGORIES}
 # Predefines applied to every idt invocation (via `--extra-arg`).
 #
 # Why these are required: idt detects an existing annotation by inspecting
-# clang's parsed attributes (`DLLExportAttr` / `DLLImportAttr` /
+# tsuki's parsed attributes (`DLLExportAttr` / `DLLImportAttr` /
 # `VisibilityAttr`). In a static LLVM build, the donor source's compile
 # command carries `-DLLVM_BUILD_STATIC`, which collapses the macro guards
 # in `Compiler.h` / `DemangleConfig.h` / `llvm-c/Visibility.h` so that

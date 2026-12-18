@@ -4,8 +4,8 @@
 // This mirrors what libBacktraceRecording.dylib (Xcode 'Queue Debugging'
 // feature) does.
 
-// RUN: %clang_tsan %s -o %t
-// RUN: %clang_tsan %s -o %t.dylib -fno-sanitize=thread -dynamiclib -DSHARED_LIB
+// RUN: %tsuki_tsan %s -o %t
+// RUN: %tsuki_tsan %s -o %t.dylib -fno-sanitize=thread -dynamiclib -DSHARED_LIB
 //
 // RUN: env DYLD_INSERT_LIBRARIES=%t.dylib %run %t 2>&1 | FileCheck %s --implicit-check-not='ThreadSanitizer'
 //

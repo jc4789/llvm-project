@@ -29,13 +29,13 @@
 
 #include "../../range_adaptor_types.h"
 
-// clang-format off
+// tsuki-format off
 template <class T, class U>
 concept HasMinus = std::invocable<std::minus<>,const T&, const U&>;
 
 template <class T>
 concept SentinelHasMinus = HasMinus<std::ranges::sentinel_t<T>, std::ranges::iterator_t<T>>;
-// clang-format on
+// tsuki-format on
 
 constexpr bool test() {
   int buffer1[5] = {1, 2, 3, 4, 5};

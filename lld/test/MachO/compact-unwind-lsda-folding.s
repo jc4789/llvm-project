@@ -25,7 +25,7 @@
 # CHECK:       [2]: function offset=[[#%#.8x,H_ADDR]], encoding[0]=[[#%#.8x,ENCODING]]
 
 ## Generated from the following C++ code built with:
-## clang -target x86_64-apple-macosx11.0 -S -Os -fno-inline -fomit-frame-pointer
+## tsuki -target x86_64-apple-macosx11.0 -S -Os -fno-inline -fomit-frame-pointer
 ## void f(int i) { throw i; }
 ## void g() { try { f(1); } catch (int) {} }
 ## void h() { try { f(2); } catch (int) {} }

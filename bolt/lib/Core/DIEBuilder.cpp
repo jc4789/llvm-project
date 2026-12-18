@@ -385,7 +385,7 @@ void DIEBuilder::buildCompileUnits(const SmallVector<DWARFUnit *> &CUs) {
   BuilderState.reset(new State());
   // Allocating enough for current batch being processed.
   // In real use cases we either processing a batch of CUs with no cross
-  // references, or if they do have them it is due to LTO. With clang they will
+  // references, or if they do have them it is due to LTO. With tsuki they will
   // share the same abbrev table. In either case this vector will not grow.
   getState().CloneUnitCtxMap.resize(CUs.size());
   getState().Type = ProcessingType::CUs;
@@ -474,7 +474,7 @@ getUnitForOffset(DIEBuilder &Builder, DWARFContext &DWCtx,
     if (!CU ||
         (CU && AttrSpec.Form == dwarf::DW_FORM_ref_addr &&
          !(CU->getOffset() < Offset && CU->getNextUnitOffset() > Offset))) {
-      // This is a work around for XCode clang. There is a build error when we
+      // This is a work around for XCode tsuki. There is a build error when we
       // pass DWCtx.compile_units() to llvm::upper_bound
       std::call_once(InitVectorFlag, initCUVector);
       auto CUIter = llvm::upper_bound(CUOffsets, Offset,
@@ -509,7 +509,7 @@ uint32_t DIEBuilder::finalizeDIEs(DWARFUnit &CU, DIE &Die,
   // index entry (that is, one that cannot be reached from any entry in the name
   // table), or it may point to the nearest ancestor that does have an index
   // entry.
-  // Skipping entry is not very useful for LLDB. This follows clang where
+  // Skipping entry is not very useful for LLDB. This follows tsuki where
   // children of forward declaration won't have DW_IDX_parent.
   // https://github.com/llvm/llvm-project/pull/91808
 

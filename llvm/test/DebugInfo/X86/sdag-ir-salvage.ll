@@ -47,7 +47,7 @@ attributes #0 = { nounwind readnone speculatable }
 !llvm.module.flags = !{!25, !26, !27, !28}
 !llvm.ident = !{!29}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "test.c", directory: ".")
 !2 = !{}
 !6 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 18, type: !7, scopeLine: 19, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !14)
@@ -60,5 +60,5 @@ attributes #0 = { nounwind readnone speculatable }
 !26 = !{i32 2, !"Debug Info Version", i32 3}
 !27 = !{i32 1, !"wchar_size", i32 4}
 !28 = !{i32 7, !"PIC Level", i32 2}
-!29 = !{!"clang"}
+!29 = !{!"tsuki"}
 !30 = !DILocation(line: 18, column: 14, scope: !6)

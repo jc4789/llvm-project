@@ -1,7 +1,7 @@
 // RUN: rm -rf %t
 // RUN: mkdir -p %t
 // RUN: cd %t
-// RUN: %clang_profgen -o %t/binary %s
+// RUN: %tsuki_profgen -o %t/binary %s
 //
 // Check that a dir separator is appended after %t is subsituted.
 // RUN: env TMPDIR="%t" LLVM_PROFILE_FILE="%%traw1.profraw" %run %t/binary

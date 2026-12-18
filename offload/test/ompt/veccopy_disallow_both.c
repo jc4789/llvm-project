@@ -1,8 +1,8 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// clang-format on
+// tsuki-format on
 
 /*
  * Example OpenMP program that shows that both EMI and non-EMI
@@ -56,7 +56,7 @@ int main() {
   return rc;
 }
 
-// clang-format off
+// tsuki-format off
 /// CHECK: Callback Init:
 /// CHECK: Callback Load:
 /// CHECK: Callback Target EMI: kind=ompt_target endpoint=ompt_scope_begin

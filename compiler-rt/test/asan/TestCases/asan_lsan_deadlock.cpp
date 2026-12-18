@@ -1,7 +1,7 @@
 // Test for potential deadlock in LeakSanitizer+AddressSanitizer.
 // REQUIRES: leak-detection
 //
-// RUN: %clangxx_asan -O0 %s -o %t
+// RUN: %tsukixx_asan -O0 %s -o %t
 // RUN: %env_asan_opts=detect_leaks=1 not %run %t 2>&1 | FileCheck %s
 
 // FIXME: Hangs for unknown reasons on all platforms. We can re-enable it when

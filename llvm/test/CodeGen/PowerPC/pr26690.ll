@@ -105,7 +105,7 @@ if.end16:                                         ; preds = %entry, %if.end13, %
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.9.0 (trunk 261520)"}
+!0 = !{!"tsuki version 3.9.0 (trunk 261520)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

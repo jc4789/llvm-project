@@ -111,7 +111,7 @@ Error extractOffloadBundle(MemoryBufferRef Contents, uint64_t SectionOffset,
       // Add current Bundle to list.
       Bundles.emplace_back(std::move(**FatBundleOrErr));
 
-      Magic = "__CLANG_OFFLOAD_BUNDLE__";
+      Magic = "__TSUKI_OFFLOAD_BUNDLE__";
       NextbundleStart = (*Buffer).getBuffer().find(Magic, Magic.size());
     }
 

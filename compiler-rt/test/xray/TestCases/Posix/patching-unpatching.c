@@ -5,9 +5,9 @@
 // due to std::__throw_system_error(int) being present in XRay libraries.
 // See https://github.com/llvm/llvm-project/issues/141598
 //
-// RUN: %clang_xray -fxray-instrument -std=c23 %s -o %t
+// RUN: %tsuki_xray -fxray-instrument -std=c23 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t 2>&1 | FileCheck %s
-// RUN: %clang_xray -fxray-instrument -fno-xray-function-index -std=c23 %s -o %t
+// RUN: %tsuki_xray -fxray-instrument -fno-xray-function-index -std=c23 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t 2>&1 | FileCheck %s
 
 // UNSUPPORTED: target-is-mips64,target-is-mips64el
@@ -24,7 +24,7 @@ void test_handler(int32_t fid, enum XRayEntryType type) {
   called = true;
 }
 
-[[clang::xray_always_instrument]] void always_instrument() {
+[[tsuki::xray_always_instrument]] void always_instrument() {
   printf("always instrumented called\n");
 }
 

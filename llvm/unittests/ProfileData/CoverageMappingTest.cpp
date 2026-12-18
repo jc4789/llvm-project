@@ -299,7 +299,7 @@ TEST(CoverageMappingTest, expression_subst) {
 
   auto C = [](unsigned ID) { return Counter::getCounter(ID); };
   auto A = [&](Counter LHS, Counter RHS) { return Builder.add(LHS, RHS); };
-  // returns {E, N} in clangCodeGen
+  // returns {E, N} in tsukiCodeGen
   auto getBranchCounterPair = [&](Counter E, Counter P, Counter N) {
     auto Skipped = Builder.subtract(P, E);
     MapToExpand[N] = Builder.subst(Skipped, MapToExpand);

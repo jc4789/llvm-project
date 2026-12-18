@@ -1,4 +1,4 @@
-// RUN: %clang_asan %s -o %t -framework Foundation
+// RUN: %tsuki_asan %s -o %t -framework Foundation
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #import <Foundation/Foundation.h>

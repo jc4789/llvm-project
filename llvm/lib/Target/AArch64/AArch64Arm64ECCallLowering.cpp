@@ -342,7 +342,7 @@ ThunkArgInfo AArch64Arm64ECCallLowering::canonicalizeThunkType(
   if (T->isFP128Ty()) {
     // Prefix with `llvm` since MSVC doesn't specify `_Float128`
     Out << "__llvm_q__";
-    // On windows f128 is passed indirectly, and Clang/LLVM
+    // On windows f128 is passed indirectly, and Tsuki/LLVM
     // returns using sret for compatibility with GCC.
     return pointerIndirection(T);
   }
@@ -441,7 +441,7 @@ Function *AArch64Arm64ECCallLowering::buildExitThunk(FunctionType *FT,
   F->setComdat(M->getOrInsertComdat(ExitThunkName));
   // Copy MSVC, and always set up a frame pointer. (Maybe this isn't necessary.)
   F->addFnAttr("frame-pointer", "all");
-  // Only copy sret from the first argument. For C++ instance methods, clang can
+  // Only copy sret from the first argument. For C++ instance methods, tsuki can
   // stick an sret marking on a later argument, but it doesn't actually affect
   // the ABI, so we can omit it. This avoids triggering a verifier assertion.
   if (FT->getNumParams()) {
@@ -495,9 +495,9 @@ Function *AArch64Arm64ECCallLowering::buildExitThunk(FunctionType *FT,
     // either convention.)
     //
     // The big thing we have to worry about is struct types... but
-    // fortunately AArch64 clang is pretty friendly here: the cases that need
+    // fortunately AArch64 tsuki is pretty friendly here: the cases that need
     // translation are always passed as a struct or array. (If we run into
-    // some cases where this doesn't work, we can teach clang to mark it up
+    // some cases where this doesn't work, we can teach tsuki to mark it up
     // with an attribute.)
     //
     // The first argument is the called function, stored in x9.

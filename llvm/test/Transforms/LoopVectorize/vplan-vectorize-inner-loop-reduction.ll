@@ -5,7 +5,7 @@
 ; from following C code:
 ; void inner_loop_reduction(const ptr restrict in_a, const ptr restrict in_b, ptr restrict out)
 ; {
-;     #pragma clang loop vectorize(enable)
+;     #pragma tsuki loop vectorize(enable)
 ;     for (int i = 0; i < 1000; ++i) {
 ;         double a = in_a[i];
 ;         double b = in_b[i];

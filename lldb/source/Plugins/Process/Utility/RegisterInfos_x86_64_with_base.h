@@ -189,7 +189,7 @@
         RegisterInfos_x86_64_with_base_shared::g_invalidate_##reg64, nullptr,  \
   }
 
-// clang-format off
+// tsuki-format off
 static RegisterInfo g_register_infos_x86_64_with_base[] = {
 // General purpose registers     EH_Frame              DWARF                 Generic                     Process Plugin
 //  ===========================  ==================    ================      =========================   ====================
@@ -301,7 +301,7 @@ static RegisterInfo g_register_infos_x86_64_with_base[] = {
     DEFINE_DR(dr, 0), DEFINE_DR(dr, 1), DEFINE_DR(dr, 2), DEFINE_DR(dr, 3),
     DEFINE_DR(dr, 4), DEFINE_DR(dr, 5), DEFINE_DR(dr, 6), DEFINE_DR(dr, 7)};
 
-// clang-format on
+// tsuki-format on
 
 static_assert(
     (sizeof(g_register_infos_x86_64_with_base) /

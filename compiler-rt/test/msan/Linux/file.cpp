@@ -1,5 +1,5 @@
-// RUN: %clangxx_msan -std=c++11 -O0 %s -o %t && %run %t
-// RUN: %clangxx_msan -std=c++11 -fsanitize-memory-track-origins -O0 %s -o %t && %run %t
+// RUN: %tsukixx_msan -std=c++11 -O0 %s -o %t && %run %t
+// RUN: %tsukixx_msan -std=c++11 -fsanitize-memory-track-origins -O0 %s -o %t && %run %t
 
 #include <assert.h>
 #include <stdio.h>

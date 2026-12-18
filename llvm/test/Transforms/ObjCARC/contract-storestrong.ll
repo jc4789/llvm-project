@@ -68,8 +68,8 @@ entry:
 ; CHECK-NEXT:    %x0 = tail call ptr @llvm.objc.retain(ptr %newValue) [[NUW]]
 ; CHECK-NEXT:    %x1 = load ptr, ptr @x, align 8
 ; CHECK-NEXT:    store ptr %x0, ptr @x, align 8
-; CHECK-NEXT:    tail call void @use_pointer(ptr %x1), !clang.arc.no_objc_arc_exceptions !0
-; CHECK-NEXT:    tail call void @llvm.objc.release(ptr %x1) [[NUW]], !clang.imprecise_release !0
+; CHECK-NEXT:    tail call void @use_pointer(ptr %x1), !tsuki.arc.no_objc_arc_exceptions !0
+; CHECK-NEXT:    tail call void @llvm.objc.release(ptr %x1) [[NUW]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ; CHECK-NEXT:  }
 define void @test3(ptr %newValue) {
@@ -77,8 +77,8 @@ entry:
   %x0 = tail call ptr @llvm.objc.retain(ptr %newValue) nounwind
   %x1 = load ptr, ptr @x, align 8
   store ptr %newValue, ptr @x, align 8
-  tail call void @use_pointer(ptr %x1), !clang.arc.no_objc_arc_exceptions !0
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @use_pointer(ptr %x1), !tsuki.arc.no_objc_arc_exceptions !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -90,7 +90,7 @@ entry:
 ; CHECK-NEXT:     %x1 = load ptr, ptr @x, align 8
 ; CHECK-NEXT:     store ptr %x0, ptr @x, align 8
 ; CHECK-NEXT:     %t = icmp eq ptr %x1, %foo
-; CHECK-NEXT:     tail call void @llvm.objc.release(ptr %x1) [[NUW]], !clang.imprecise_release !0
+; CHECK-NEXT:     tail call void @llvm.objc.release(ptr %x1) [[NUW]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:     ret i1 %t
 ; CHECK-NEXT:   }
 define i1 @test4(ptr %newValue, ptr %foo) {
@@ -99,7 +99,7 @@ entry:
   %x1 = load ptr, ptr @x, align 8
   store ptr %newValue, ptr @x, align 8
   %t = icmp eq ptr %x1, %foo
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   ret i1 %t
 }
 
@@ -115,7 +115,7 @@ entry:
   %x1 = load ptr, ptr @x, align 8
   %t = icmp eq ptr %x1, %foo
   store ptr %newValue, ptr @x, align 8
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   ret i1 %t
 }
 
@@ -129,7 +129,7 @@ define i1 @test6(ptr %newValue, ptr %foo) {
 entry:
   %x0 = tail call ptr @llvm.objc.retain(ptr %newValue) nounwind
   %x1 = load ptr, ptr @x, align 8
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   %t = icmp eq ptr %x1, %foo
   store ptr %newValue, ptr @x, align 8
   ret i1 %t
@@ -180,9 +180,9 @@ entry:
 define i1 @test9(ptr %newValue, ptr %foo, ptr %unrelated_ptr) {
 entry:
   %x0 = tail call ptr @llvm.objc.retain(ptr %newValue) nounwind
-  tail call void @llvm.objc.release(ptr %unrelated_ptr) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %unrelated_ptr) nounwind, !tsuki.imprecise_release !0
   %x1 = load ptr, ptr @x, align 8
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   %t = icmp eq ptr %x1, %foo
   store ptr %newValue, ptr @x, align 8
   ret i1 %t
@@ -197,7 +197,7 @@ entry:
   %x0 = tail call ptr @llvm.objc.retain(ptr %newValue) nounwind
   call void @use_pointer(ptr %unrelated_ptr)
   %x1 = load ptr, ptr @x, align 8
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   %t = icmp eq ptr %x1, %foo
   store ptr %newValue, ptr @x, align 8
   ret i1 %t
@@ -212,7 +212,7 @@ entry:
   %x0 = tail call ptr @llvm.objc.retain(ptr %newValue) nounwind
   %t = icmp eq ptr %newValue, %foo
   %x1 = load ptr, ptr @x, align 8
-  tail call void @llvm.objc.release(ptr %x1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x1) nounwind, !tsuki.imprecise_release !0
   store ptr %newValue, ptr @x, align 8
   ret i1 %t
 }

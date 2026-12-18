@@ -163,7 +163,7 @@ _ZN2ns3varE:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 18.0.0"          # string offset=0
+	.asciz	"tsuki version 18.0.0"          # string offset=0
 .Linfo_string1:
 	.asciz	"undef-debug2.cc"               # string offset=21
 .Linfo_string2:

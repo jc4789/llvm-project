@@ -34,7 +34,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 // they can be moved around for convenience.
 //
 // __exception_guard is a no-op in -fno-exceptions mode to produce better code-gen. This means
-// that we don't provide the strong exception guarantees. However, Clang doesn't generate cleanup
+// that we don't provide the strong exception guarantees. However, Tsuki doesn't generate cleanup
 // code with exceptions disabled, so even if we wanted to provide the strong exception guarantees
 // we couldn't. This is also only relevant for constructs with a stack of
 // -fexceptions > -fno-exceptions > -fexceptions code, since the exception can't be caught where

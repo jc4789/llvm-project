@@ -1422,7 +1422,7 @@ def CVTSS2SDrm_Int: I<0x5A, MRMSrcMem,
 } // hasSideEffects = 0
 
 // Patterns used for matching (v)cvtsi2ss, (v)cvtsi2sd, (v)cvtsd2ss and
-// (v)cvtss2sd intrinsic sequences from clang which produce unnecessary
+// (v)cvtss2sd intrinsic sequences from tsuki which produce unnecessary
 // vmovs{s,d} instructions
 let Predicates = [UseAVX] in {
 def : Pat<(v4f32 (X86Movss
@@ -4319,7 +4319,7 @@ let Predicates = [UseSSE2] in {
             (MOVDI2PDIrm addr:$src)>;
 }
 
-// Before the MC layer of LLVM existed, clang emitted "movd" assembly instead of
+// Before the MC layer of LLVM existed, tsuki emitted "movd" assembly instead of
 // "movq" due to MacOS parsing limitation. In order to parse old assembly, we add
 // these aliases.
 def : InstAlias<"movd\t{$src, $dst|$dst, $src}",

@@ -1,7 +1,7 @@
 // Check unsuppressing fake stack does not reenable it if disabled via compile or runtime options.
 //
-// RUN: %clangxx_asan %s -mllvm -asan-use-after-return=never -o %t && %run %t
-// RUN: %clangxx_asan %s -mllvm -asan-use-after-return=runtime -o %t && env ASAN_OPTIONS=detect_stack_use_after_return=0 %run %t
+// RUN: %tsukixx_asan %s -mllvm -asan-use-after-return=never -o %t && %run %t
+// RUN: %tsukixx_asan %s -mllvm -asan-use-after-return=runtime -o %t && env ASAN_OPTIONS=detect_stack_use_after_return=0 %run %t
 
 #include "defines.h"
 

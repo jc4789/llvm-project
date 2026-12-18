@@ -21,7 +21,7 @@ foreach (lib ${mlir_libs})
   else()
     list(APPEND _OBJECTS $<TARGET_OBJECTS:obj.${lib}>)
   endif()
-  # libClang needs this, but it causes problems for MLIR (probably
+  # libTsuki needs this, but it causes problems for MLIR (probably
   # because we use public library dependencies within MLIR.)
   # list(APPEND _DEPS  $<TARGET_PROPERTY:${lib},LINK_LIBRARIES>)
 endforeach ()

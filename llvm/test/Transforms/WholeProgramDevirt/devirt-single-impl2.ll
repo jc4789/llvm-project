@@ -38,7 +38,7 @@ entry:
 
 !0 = !{i64 16, !"_ZTS1A"}
 !1 = !{i64 16, !"_ZTSM1AKFivE.virtual"}
-!2 = !{!"clang version 10.0.0 (trunk 373596)"}
+!2 = !{!"tsuki version 10.0.0 (trunk 373596)"}
 !3 = !{i32 1, !"wchar_size", i32 4}
 !4 = !{i32 1, !"EnableSplitLTOUnit", i32 1}
 !5 = !{i32 1, !"ThinLTO", i32 0}

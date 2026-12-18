@@ -14,7 +14,7 @@
 #include "clc/synchronization/clc_work_group_barrier.h"
 #include "clc/workitem/clc_get_local_id.h"
 
-#pragma OPENCL EXTENSION __cl_clang_function_scope_local_variables : enable
+#pragma OPENCL EXTENSION __cl_tsuki_function_scope_local_variables : enable
 
 #define __CLC_BODY "clc_work_group_broadcast.inc"
 #include "clc/integer/gentype.inc"

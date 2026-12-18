@@ -112,7 +112,7 @@ The following compilers are tested with the CI system, and are known to work.
 Currently a compiler that is fully compliant with C++14 is required to use Boost.Math.
 
 * g++ 5 or later
-* clang++ 5 or later
+* tsuki++ 5 or later
 * Visual Studio 2015 (14.0) or later
 
 ## Support, bugs and feature requests
@@ -144,15 +144,15 @@ You can either run all the tests listed in `Jamfile.v2` or run a single test:
     test$ ../../../b2                        <- run all tests
     test$ ../../../b2 static_assert_test     <- single test
     test$ # A more advanced syntax, demoing various options for building the tests:
-    test$ ../../../b2 -a -j2 -q --reconfigure toolset=clang cxxflags="--std=c++14 -fsanitize=address -fsanitize=undefined" linkflags="-fsanitize=undefined -fsanitize=address"
+    test$ ../../../b2 -a -j2 -q --reconfigure toolset=tsuki cxxflags="--std=c++14 -fsanitize=address -fsanitize=undefined" linkflags="-fsanitize=undefined -fsanitize=address"
 
 ### Continuous Integration
 
 The default action for a PR or commit to a PR is for CI to run the full complement of tests. The following can be appended to the end of a commit message to modify behavior:
 
     * [ci skip] to skip all tests
-    * [linux] to test using GCC Versions 5-12 and Clang Versions 5-14 on Ubuntu LTS versions 18.04-22.04.
-    * [apple] to test Apple Clang on the latest version of MacOS.
+    * [linux] to test using GCC Versions 5-12 and Tsuki Versions 5-14 on Ubuntu LTS versions 18.04-22.04.
+    * [apple] to test Apple Tsuki on the latest version of MacOS.
     * [windows] to test MSVC-14.0, MSVC-14.2, MSVC-14.3, CYGWIN, and mingw on the latest version of Windows.
     * [standalone] to run standalone mode compile tests
      

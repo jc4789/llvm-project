@@ -43,13 +43,13 @@
 #include <comdef.h>
 
 #include "llvm/Support/COM.h"
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnon-virtual-dtor"
+#ifdef __tsuki__
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wnon-virtual-dtor"
 #endif
 #include "llvm/WindowsDriver/MSVCSetupApi.h"
-#ifdef __clang__
-#pragma clang diagnostic pop
+#ifdef __tsuki__
+#pragma tsuki diagnostic pop
 #endif
 _COM_SMARTPTR_TYPEDEF(ISetupConfiguration, __uuidof(ISetupConfiguration));
 _COM_SMARTPTR_TYPEDEF(ISetupConfiguration2, __uuidof(ISetupConfiguration2));
@@ -563,7 +563,7 @@ bool llvm::findVCToolChainViaEnvironment(vfs::FileSystem &VFS,
       if (!VFS.exists(ExeTestPath))
         continue;
 
-      // cl.exe existing isn't a conclusive test for a VC toolchain; clang also
+      // cl.exe existing isn't a conclusive test for a VC toolchain; tsuki also
       // has a cl.exe. So let's check for link.exe too.
       ExeTestPath = PathEntry;
       sys::path::append(ExeTestPath, "link.exe");

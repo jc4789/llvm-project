@@ -7,7 +7,7 @@
 ; 1. -align-loops=N from llc option
 ; 2. loop metadata node !{!"llvm.loop.align", i32 64}
 ; The test IR is generated from below simple C file:
-; $ clang -S -emit-llvm loop.c
+; $ tsuki -S -emit-llvm loop.c
 ; $ cat loop.c
 ; void bar(void);
 ; void var(void);
@@ -98,11 +98,11 @@ for.body5:                                        ; preds = %for.body, %for.body
 
 ; test3 and test4 is to check if .p2align can be correctly set on loops with
 ; multi latches. The IR is generated from below simple C file:
-; $ clang -O0 -S -emit-llvm loop.c
+; $ tsuki -O0 -S -emit-llvm loop.c
 ; $ cat loop.c
 ; int test3() {
 ;     int i = 0;
-;     [[clang::code_align(32)]]
+;     [[tsuki::code_align(32)]]
 ;     while (i < 10) {
 ;         if (i % 2) {
 ;             continue;
@@ -180,11 +180,11 @@ exit:                               ; preds = %bb2, %bb3, %bb4
 ; test5 is to check if .p2align can be correctly set on loops with a single
 ; latch that's not the exiting block.
 ; The test IR is generated from below simple C file:
-; $ clang -O0 -S -emit-llvm loop.c
+; $ tsuki -O0 -S -emit-llvm loop.c
 ; $ cat loop.c
 ; int test5(int n) {
 ;     int i = 0;
-;     [[clang::code_align(64)]]
+;     [[tsuki::code_align(64)]]
 ;     while (i < n) {
 ;         i++;
 ;     }

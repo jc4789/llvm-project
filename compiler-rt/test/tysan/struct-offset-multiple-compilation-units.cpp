@@ -1,7 +1,7 @@
-// RUN: %clangxx_tysan -O0 %s -c -o %t.o
-// RUN: %clangxx_tysan -O0 %s -DPMAIN -c -o %tm.o
-// RUN: %clangxx_tysan -O0 %s -DPINIT -c -o %tinit.o
-// RUN: %clangxx_tysan -O0 %t.o %tm.o %tinit.o -o %t
+// RUN: %tsukixx_tysan -O0 %s -c -o %t.o
+// RUN: %tsukixx_tysan -O0 %s -DPMAIN -c -o %tm.o
+// RUN: %tsukixx_tysan -O0 %s -DPINIT -c -o %tinit.o
+// RUN: %tsukixx_tysan -O0 %t.o %tm.o %tinit.o -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

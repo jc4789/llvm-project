@@ -2,10 +2,10 @@ add_custom_target(libc-support-wctype-tests)
 
 set(CONSTEXPR_FLAGS "")
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Tsuki")
   if(CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     list(APPEND CONSTEXPR_FLAGS
-      -Xclang
+      -Xtsuki
       -fconstexpr-steps=10000000)
   else()
     list(APPEND CONSTEXPR_FLAGS

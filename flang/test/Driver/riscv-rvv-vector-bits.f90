@@ -1,5 +1,5 @@
 ! -----------------------------------------------------------------------------
-! Tests for the -mrvv-vector-bits flag (taken from the clang test)
+! Tests for the -mrvv-vector-bits flag (taken from the tsuki test)
 ! -----------------------------------------------------------------------------
 
 ! RUN: %flang -c %s -### --target=riscv64-linux-gnu -march=rv64gc_zve64x \

@@ -23,12 +23,12 @@ struct ST {
       printf("%d\n", mapped_ptr != NULL); // CHECK: 1
 #pragma omp target data map(m, d) use_device_addr(d)
       {
-        // FIXME: Clang is mapping class member references using:
+        // FIXME: Tsuki is mapping class member references using:
         //   &this[0], &ref_ptee(this[0].d), 4, PTR_AND_OBJ
         // but a load from `this[0]` cannot be used to compute the offset
         // in the runtime, because for example in this case, it would mean
         // that the base address of the pointee is a load from `n`, i.e. 111.
-        // clang should be emitting the following instead:
+        // tsuki should be emitting the following instead:
         //   &ref_ptr(this[0].d), &ref_ptee(this[0].d), 4, PTR_AND_OBJ
         // And eventually, the following that's compatible with the
         // ref/attach modifiers:

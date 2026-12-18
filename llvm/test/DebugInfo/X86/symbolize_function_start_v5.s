@@ -99,7 +99,7 @@ f1:                                     # @f1
 .Linfo_string0:
 	.asciz	"f1"                            # string offset=0
 .Linfo_string1:
-	.asciz	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git e7fdff403e849b18d93cd4a5cb760cba66a92c0b)" # string offset=3
+	.asciz	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git e7fdff403e849b18d93cd4a5cb760cba66a92c0b)" # string offset=3
 .Linfo_string2:
 	.asciz	"test.c"                        # string offset=104
 .Linfo_string3:
@@ -195,7 +195,7 @@ f1:                                     # @f1
 	.long	40                              # Compilation Unit Length
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git e7fdff403e849b18d93cd4a5cb760cba66a92c0b)"
+	.ident	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git e7fdff403e849b18d93cd4a5cb760cba66a92c0b)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

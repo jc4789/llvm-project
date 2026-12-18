@@ -23,7 +23,7 @@ exit:		; preds = %next
 
 define void @test2(ptr %a) nounwind {
 entry:
-; clang uses i8 constants for booleans, so we test with an i8 1.
+; tsuki uses i8 constants for booleans, so we test with an i8 1.
 ; CHECK-LABEL: test2:
 ; CHECK: movzbl {{.*}} %eax
 ; CHECK-NEXT: xorb $1, %al

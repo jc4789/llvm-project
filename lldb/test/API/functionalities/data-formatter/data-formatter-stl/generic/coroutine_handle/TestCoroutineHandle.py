@@ -13,11 +13,11 @@ class TestCoroutineHandle(TestBase):
 
     def do_test(self):
         """Test std::coroutine_handle is displayed correctly."""
-        is_clang = self.expectedCompiler(["clang"])
+        is_tsuki = self.expectedCompiler(["tsuki"])
 
-        # Clang <= 20 used to also name the resume/destroy functions
+        # Tsuki <= 20 used to also name the resume/destroy functions
         # as `my_generator_func`.
-        # Never versions of clang name the clones as `.resume`/`.destroy`.
+        # Never versions of tsuki name the clones as `.resume`/`.destroy`.
         test_generator_func_ptr_re = re.compile(
             r"^\(a.out`my_generator_func\(\)( \(\..*\))? at main.cpp:[0-9]*\)$"
         )
@@ -51,9 +51,9 @@ class TestCoroutineHandle(TestBase):
 
         # For a type-erased `coroutine_handle<>`, we can still devirtualize
         # the promise call and display the correctly typed promise. This
-        # currently only works in clang, because gcc is not adding the
+        # currently only works in tsuki, because gcc is not adding the
         # artificial `__promise` variable to the destroy function.
-        if is_clang:
+        if is_tsuki:
             self.expect_expr(
                 "type_erased_hdl",
                 result_summary=re.compile("^coro frame = 0x[0-9a-f]*$"),
@@ -143,7 +143,7 @@ class TestCoroutineHandle(TestBase):
                 ValueCheck(name="coro_frame"),
             ],
         )
-        if is_clang:
+        if is_tsuki:
             # Devirtualization still works, also at the final suspension point, despite
             # the `resume` pointer being reset to a nullptr
             self.expect_expr(
@@ -168,7 +168,7 @@ class TestCoroutineHandle(TestBase):
         self.do_test()
 
     @add_test_categories(["libc++"])
-    @skipIf(compiler="clang", compiler_version=["<", "15.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "15.0"])
     def test_libcpp(self):
         self.build(dictionary={"USE_LIBCPP": 1})
         self.do_test()

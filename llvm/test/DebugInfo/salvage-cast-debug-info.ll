@@ -18,7 +18,7 @@ entry:
 
 !0 = !{i32 1, !"wchar_size", i32 2}
 !1 = !{i32 7, !"PIC Level", i32 2}
-!2 = !{!"clang version 10.0.0 "}
+!2 = !{!"tsuki version 10.0.0 "}
 
 ; CHECK: [[V1]] = !DILocalVariable(
 ; CHECK: [[V2]] = !DILocalVariable(

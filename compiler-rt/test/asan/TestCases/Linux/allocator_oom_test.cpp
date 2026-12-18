@@ -11,7 +11,7 @@
 // exporting when the underlying bug causing ulimits to not apply to run lines
 // that use env options is fixed.
 
-// RUN: %clangxx_asan -O0 %s -o %t
+// RUN: %tsukixx_asan -O0 %s -o %t
 // RUN: ulimit -v 22024290304
 // RUN: not %run %t malloc 2>&1 \
 // RUN:   | FileCheck %s --check-prefixes=CHECK-MALLOC,CHECK-CRASH

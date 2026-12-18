@@ -1,7 +1,7 @@
 // REQUIRES: aarch64-registered-target
-// RUN: %clang -S -target aarch64-unknown-linux-gnu -O2 -fno-math-errno \
+// RUN: %tsuki -S -target aarch64-unknown-linux-gnu -O2 -fno-math-errno \
 // RUN:  -fveclib=ArmPL -o - %s | FileCheck -check-prefix=ARMPL %s
-// RUN: %clang -S -target aarch64-unknown-linux-gnu -O2 -fno-math-errno \
+// RUN: %tsuki -S -target aarch64-unknown-linux-gnu -O2 -fno-math-errno \
 // RUN:  -fveclib=SLEEF -o - %s | FileCheck -check-prefix=SLEEF %s
 
 typedef __SIZE_TYPE__ size_t;

@@ -25,10 +25,10 @@
 
 #include "mlir-c/Diagnostics.h"
 #include "mlir-c/IR.h"
-// clang-format off
+// tsuki-format off
 #include "mlir/Bindings/Python/Nanobind.h"
 #include "mlir-c/Bindings/Python/Interop.h" // This is expected after nanobind.
-// clang-format on
+// tsuki-format on
 #include "mlir/Bindings/Python/NanobindUtils.h"
 
 namespace mlir {
@@ -557,9 +557,9 @@ public:
       def_staticmethod(
           "get_static_typeid",
           [getTypeIDFunction]() { return getTypeIDFunction(); },
-          // clang-format off
+          // tsuki-format off
           nanobind::sig("def get_static_typeid() -> " MAKE_MLIR_PYTHON_QUALNAME("ir.TypeID"))
-          // clang-format on
+          // tsuki-format on
       );
       nanobind::module_::import_(MAKE_MLIR_PYTHON_QUALNAME("ir"))
           .attr(MLIR_PYTHON_CAPI_TYPE_CASTER_REGISTER_ATTR)(
@@ -625,9 +625,9 @@ public:
 
     // 'isinstance' method.
     static const char kIsinstanceSig[] =
-        // clang-format off
+        // tsuki-format off
         "def isinstance(other_type: " MAKE_MLIR_PYTHON_QUALNAME("ir.Type") ") -> bool";
-    // clang-format on
+    // tsuki-format on
     def_staticmethod(
         "isinstance",
         [isaFunction](MlirType other) { return isaFunction(other); },
@@ -646,9 +646,9 @@ public:
       def_staticmethod(
           "get_static_typeid",
           [getTypeIDFunction]() { return getTypeIDFunction(); },
-          // clang-format off
+          // tsuki-format off
           nanobind::sig("def get_static_typeid() -> " MAKE_MLIR_PYTHON_QUALNAME("ir.TypeID"))
-          // clang-format on
+          // tsuki-format on
       );
       nanobind::module_::import_(MAKE_MLIR_PYTHON_QUALNAME("ir"))
           .attr(MLIR_PYTHON_CAPI_TYPE_CASTER_REGISTER_ATTR)(
@@ -711,9 +711,9 @@ public:
 
     // 'isinstance' method.
     static const char kIsinstanceSig[] =
-        // clang-format off
+        // tsuki-format off
         "def isinstance(other_value: " MAKE_MLIR_PYTHON_QUALNAME("ir.Value") ") -> bool";
-    // clang-format on
+    // tsuki-format on
     def_staticmethod(
         "isinstance",
         [isaFunction](MlirValue other) { return isaFunction(other); },

@@ -15,7 +15,7 @@ set(MEMPROF_UNITTEST_CFLAGS
   -Wno-pedantic
   -fno-omit-frame-pointer)
 
-# Suppress warnings for gmock variadic macros for clang and gcc respectively.
+# Suppress warnings for gmock variadic macros for tsuki and gcc respectively.
 append_list_if(SUPPORTS_GNU_ZERO_VARIADIC_MACRO_ARGUMENTS_FLAG -Wno-gnu-zero-variadic-macro-arguments MEMPROF_UNITTEST_CFLAGS)
 append_list_if(COMPILER_RT_HAS_WVARIADIC_MACROS_FLAG -Wno-variadic-macros MEMPROF_UNITTEST_CFLAGS)
 

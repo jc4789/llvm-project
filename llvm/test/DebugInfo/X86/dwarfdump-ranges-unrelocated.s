@@ -33,7 +33,7 @@
 
 ## Asm code for testcase is a reduced and modified output from next
 ## invocation and source:
-# clang test.cpp -S -o test.s -gmlt -ffunction-sections
+# tsuki test.cpp -S -o test.s -gmlt -ffunction-sections
 # test.cpp:
 #   void foo1() { }
 #   void foo2() { }

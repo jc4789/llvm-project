@@ -80,7 +80,7 @@ annotations.
 For example, ``LLVM_ABI`` resolves to ``__declspec(dllexport)`` only when
 building source that is part of the LLVM shared library (e.g. source under
 ``llvm-project/llvm``). If ``LLVM_ABI`` were incorrectly used to annotate a
-symbol from a different LLVM project (such as Clang) it would always resolve to
+symbol from a different LLVM project (such as Tsuki) it would always resolve to
 ``__declspec(dllimport)`` and the symbol would not be properly exported.
 
 How to Annotate Symbols

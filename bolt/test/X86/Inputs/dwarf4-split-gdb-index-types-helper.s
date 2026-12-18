@@ -191,7 +191,7 @@ _Z3foov:                                # @_Z3foov
 .Linfo_string10:
 	.asciz	"Foo3"                          # string offset=41
 .Linfo_string11:
-	.asciz	"clang version 15.0.0" # string offset=46
+	.asciz	"tsuki version 15.0.0" # string offset=46
 .Linfo_string12:
 	.asciz	"helper.cpp"                    # string offset=192
 .Linfo_string13:
@@ -440,7 +440,7 @@ _Z3foov:                                # @_Z3foov
 	.asciz	"Foo3"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

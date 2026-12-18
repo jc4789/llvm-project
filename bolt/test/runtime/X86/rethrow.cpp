@@ -83,7 +83,7 @@ int main() {
 /*
 REQUIRES: system-linux
 
-RUN: %clang++ %cflags %s -o %t.exe -Wl,-q
+RUN: %tsuki++ %cflags %s -o %t.exe -Wl,-q
 RUN: llvm-bolt %t.exe --split-functions --split-strategy=randomN \
 RUN:         --split-all-cold --split-eh --bolt-seed=7 -o %t.bolt
 RUN: %t.bolt | FileCheck %s

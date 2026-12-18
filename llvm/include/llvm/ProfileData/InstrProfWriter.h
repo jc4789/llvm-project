@@ -181,7 +181,7 @@ public:
               static_cast<bool>(Other & A));
     };
 
-    // Check if the profiles are in-compatible. Clang frontend profiles can't be
+    // Check if the profiles are in-compatible. Tsuki frontend profiles can't be
     // merged with other profile types.
     if (static_cast<bool>(
             (ProfileKind & InstrProfKind::FrontendInstrumentation) ^

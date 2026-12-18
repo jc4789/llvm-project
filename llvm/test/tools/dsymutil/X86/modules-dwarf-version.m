@@ -1,7 +1,7 @@
 /* Compile with (using the module from the modules.m teastcase):
-   clang -c -fmodules -fmodule-map-file=modules.modulemap \
+   tsuki -c -fmodules -fmodule-map-file=modules.modulemap \
      -gdwarf-2 -gmodules -fmodules-cache-path=. \
-     -Xclang -fdisable-module-hash modules.m -o 1.o
+     -Xtsuki -fdisable-module-hash modules.m -o 1.o
 */
 
 // RUN: rm -rf %t.dir

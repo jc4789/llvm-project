@@ -3,7 +3,7 @@
 
 # REQUIRES: system-linux, asserts
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %clang %cflags %t1.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %t1.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt --no-threads %t.exe --icf -debug-only=bolt-icf \
 # RUN:        -o %t.bolt 2>&1 | FileCheck --check-prefix=ICFCHECK %s
 # RUN: llvm-bolt --no-threads %t.exe --icf=safe -debug-only=bolt-icf \
@@ -23,22 +23,22 @@
 # SAFEICFCHECKNOCFG-NEXT: ICF iteration 1
 # SAFEICFCHECKNOCFG-NEXT: folding barSubFunc into fooSubFunc
 
-## clang++ -c main.cpp -o main.o
+## tsuki++ -c main.cpp -o main.o
 ## extern int FooVar;
 ## extern int BarVar;
-## [[clang::noinline]]
+## [[tsuki::noinline]]
 ## int fooSub(int a, int b) {
 ##   return a - b;
 ## }
-## [[clang::noinline]]
+## [[tsuki::noinline]]
 ## int barSub(int a, int b) {
 ##   return a - b;
 ## }
-## [[clang::noinline]]
+## [[tsuki::noinline]]
 ## int fooAdd(int a, int b) {
 ##   return a + b;
 ## }
-## [[clang::noinline]]
+## [[tsuki::noinline]]
 ## int barAdd(int a, int b) {
 ##   return a + b;
 ## }

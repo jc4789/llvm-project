@@ -14,7 +14,7 @@
 #
 # Compile with:
 #
-#   $ clang -g inlined.c -O0 -S -o inlined.s
+#   $ tsuki -g inlined.c -O0 -S -o inlined.s
 #
 #   Manually patch the DW_AT_abstract_origin to point to the
 #   DW_TAG_base_type and DW_TAG_compile_unit respectively.
@@ -96,7 +96,7 @@ Lfunc_end2:
                                         ## -- End function
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"clang version 6.0.0 (trunk 315286) (llvm/trunk 315291)" ## string offset=0
+	.asciz	"tsuki version 6.0.0 (trunk 315286) (llvm/trunk 315291)" ## string offset=0
 	.asciz	"inlined.c"             ## string offset=55
 	.asciz	"/private/tmp"          ## string offset=65
 	.asciz	"f1"                    ## string offset=78

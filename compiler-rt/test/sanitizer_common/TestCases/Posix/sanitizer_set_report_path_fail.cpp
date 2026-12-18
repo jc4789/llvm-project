@@ -1,4 +1,4 @@
-// RUN: %clangxx -O2 %s -o %t
+// RUN: %tsukixx -O2 %s -o %t
 
 // Case 1: Try setting a path that is an invalid/inaccessible directory.
 // RUN: not %run %t 2>&1 | FileCheck %s --check-prefix=ERROR1

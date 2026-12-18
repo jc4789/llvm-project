@@ -13,7 +13,7 @@
 ;
 ; IR generated with command:
 ;
-;   clang -cc1 -O2 -ffast-math -emit-llvm -disable-llvm-passes -triple x86_64-unknown-unknown -o - <srcfile>
+;   tsuki -cc1 -O2 -ffast-math -emit-llvm -disable-llvm-passes -triple x86_64-unknown-unknown -o - <srcfile>
 
 target datalayout = "e-m:e-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-unknown"
@@ -49,7 +49,7 @@ declare double @exp(double)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 5.0.0"}
+!0 = !{!"tsuki version 5.0.0"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"float", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

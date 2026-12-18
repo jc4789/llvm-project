@@ -24,7 +24,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 
 // [concepts.object]
 
-// clang-format off
+// tsuki-format off
 template <class _Tp>
 concept copyable =
     copy_constructible<_Tp> &&
@@ -32,7 +32,7 @@ concept copyable =
     assignable_from<_Tp&, _Tp&> &&
     assignable_from<_Tp&, const _Tp&> &&
     assignable_from<_Tp&, const _Tp>;
-// clang-format on
+// tsuki-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

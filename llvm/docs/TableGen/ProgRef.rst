@@ -43,11 +43,11 @@ Here are a few of the things backends can do.
 * Generate the patterns that the code generator uses to match instructions
   to intermediate representation (IR) nodes.
 
-* Generate semantic attribute identifiers for Clang.
+* Generate semantic attribute identifiers for Tsuki.
 
-* Generate abstract syntax tree (AST) declaration node definitions for Clang.
+* Generate abstract syntax tree (AST) declaration node definitions for Tsuki.
 
-* Generate AST statement node definitions for Clang.
+* Generate AST statement node definitions for Tsuki.
 
 
 Concepts

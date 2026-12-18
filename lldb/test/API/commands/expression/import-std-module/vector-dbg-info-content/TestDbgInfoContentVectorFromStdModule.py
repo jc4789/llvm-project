@@ -10,8 +10,8 @@ from lldbsuite.test import lldbutil
 
 class TestDbgInfoContentVector(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("clang"))
-    @skipIf(compiler="clang", compiler_version=["<", "12.0"])
+    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler="tsuki", compiler_version=["<", "12.0"])
     @skipIf(macos_version=["<", "14.0"])
     @skipIf(
         bugnumber="ASTImport of lambdas not supported: https://github.com/llvm/llvm-project/issues/149477"
@@ -26,7 +26,7 @@ class TestDbgInfoContentVector(TestBase):
 
         self.runCmd("settings set target.import-std-module true")
 
-        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             vector_type = "std::vector<Foo>"

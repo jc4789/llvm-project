@@ -788,7 +788,7 @@
 ; This is technically not a valid u32 string since the character in it is not
 ; <= 0x10FFFF like unicode demands. (Also, the crc doesn't match the contents.)
 ; It's here because this input used to cause a stack overflow in outputHex().
-; Both cl.exe and clang-cl produce it for `const char32_t* s = U"\x11223344";`
+; Both cl.exe and tsuki-cl produce it for `const char32_t* s = U"\x11223344";`
 
 ??_C@_07LJGFEJEB@D3?$CC?$BB?$AA?$AA?$AA?$AA@)
 ; CHECK: U"\x11223344"

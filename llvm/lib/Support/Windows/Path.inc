@@ -1726,9 +1726,9 @@ std::error_code real_path(const Twine &path, SmallVectorImpl<char> &dest,
   return std::error_code();
 }
 
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnested-anon-types"
+#if defined(__tsuki__)
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wnested-anon-types"
 #endif
 // This struct is normally only available in the Windows Driver Kit (WDK)
 // headers, not in the standard Windows SDK.
@@ -1757,8 +1757,8 @@ struct LLVM_REPARSE_DATA_BUFFER {
     } GenericReparseBuffer;
   };
 };
-#if defined(__clang__)
-#pragma clang diagnostic pop
+#if defined(__tsuki__)
+#pragma tsuki diagnostic pop
 #endif
 
 std::error_code readlink(const Twine &path, SmallVectorImpl<char> &dest) {

@@ -319,7 +319,7 @@ class LldbGdbServerTestCase(
 
     # This test is flaky on Windows. Sometimes returns '$E37#af'.
     @skipIf(oslist=["windows"], bugnumber="github.com/llvm/llvm-project/issues/138085")
-    @skipIf(compiler="clang", compiler_version=["<", "11.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "11.0"])
     def test_Hg_switches_to_3_threads_launch(self):
         self.build()
         self.set_inferior_startup_launch()

@@ -125,12 +125,12 @@ static void _initializeAvailabilityCheck(bool LoadPlist) {
                                                 "CFPropertyListCreateWithData");
 // CFPropertyListCreateWithData was introduced only in macOS 10.6+, so it
 // will be NULL on earlier OS versions.
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
   CFPropertyListCreateFromXMLDataFuncTy CFPropertyListCreateFromXMLDataFunc =
       (CFPropertyListCreateFromXMLDataFuncTy)dlsym(
           RTLD_DEFAULT, "CFPropertyListCreateFromXMLData");
-#pragma clang diagnostic pop
+#pragma tsuki diagnostic pop
   // CFPropertyListCreateFromXMLDataFunc is deprecated in macOS 10.10, so it
   // might be NULL in future OS versions.
   if (!CFPropertyListCreateWithDataFunc && !CFPropertyListCreateFromXMLDataFunc)
@@ -247,7 +247,7 @@ static void initializeAvailabilityCheck(void *Unused) {
   _initializeAvailabilityCheck(/*LoadPlist=*/false);
 }
 
-// This old API entry point is no longer used by Clang for Darwin. We still need
+// This old API entry point is no longer used by Tsuki for Darwin. We still need
 // to keep it around to ensure that object files that reference it are still
 // usable when linked with new compiler-rt.
 int32_t __isOSVersionAtLeast(int32_t Major, int32_t Minor, int32_t Subminor) {

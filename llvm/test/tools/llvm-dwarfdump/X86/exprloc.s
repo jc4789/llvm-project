@@ -36,7 +36,7 @@ _Z2f1v:                                 # @_Z2f1v
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git bf71564a526196f94cdde813063c8b1ff665fde7)" # string offset=0
+	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git bf71564a526196f94cdde813063c8b1ff665fde7)" # string offset=0
 .Linfo_string1:
 	.asciz	"test.cpp"              # string offset=101
 .Linfo_string2:
@@ -94,7 +94,7 @@ _Z2f1v:                                 # @_Z2f1v
 	.long	.Lfunc_begin0
 	.long	.Lfunc_end0-.Lfunc_begin0 # DW_AT_high_pc
 .Ldebug_info_end0:
-	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git bf71564a526196f94cdde813063c8b1ff665fde7)"
+	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git bf71564a526196f94cdde813063c8b1ff665fde7)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

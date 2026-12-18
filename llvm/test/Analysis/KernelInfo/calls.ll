@@ -106,7 +106,7 @@ define void @i() {
 !llvm.dbg.cu = !{!1}
 
 !0 = !{i32 2, !"Debug Info Version", i32 3}
-!1 = distinct !DICompileUnit(language: DW_LANG_C11, file: !2, producer: "clang version 19.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!1 = distinct !DICompileUnit(language: DW_LANG_C11, file: !2, producer: "tsuki version 19.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !2 = !DIFile(filename: "test.c", directory: "/tmp")
 !3 = !{null}
 !4 = !{}

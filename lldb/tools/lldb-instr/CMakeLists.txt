@@ -3,13 +3,13 @@ add_lldb_tool(lldb-instr
 
   LINK_COMPONENTS
     Support
-  CLANG_LIBS
-    clangAST
-    clangBasic
-    clangCodeGen
-    clangFrontend
-    clangLex
-    clangRewrite
-    clangSerialization
-    clangTooling
+  TSUKI_LIBS
+    tsukiAST
+    tsukiBasic
+    tsukiCodeGen
+    tsukiFrontend
+    tsukiLex
+    tsukiRewrite
+    tsukiSerialization
+    tsukiTooling
   )

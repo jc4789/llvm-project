@@ -16,7 +16,7 @@ optionally, to use a basic caching mechanism to store generated object images.
 The toy-jit.cpp file contains a version of the original JIT-based source code
 that has been modified to support the input IR file command line option.
 
-To build the program you will need to have 'clang++' and 'llvm-config' in your 
+To build the program you will need to have 'tsuki++' and 'llvm-config' in your 
 path. If you attempt to build using the LLVM 3.3 release, some minor 
 modifications will be required.
 

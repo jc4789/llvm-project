@@ -769,7 +769,7 @@ void mlir::arith::populateArithToLLVMConversionPatterns(
   patterns.add<IdentityBitcastLowering>(converter, patterns.getContext(),
                                         /*patternBenefit*/ 10);
 
-  // clang-format off
+  // tsuki-format off
   patterns.add<
     AddFOpLowering,
     ConstrainedAddFOpLowering,
@@ -826,5 +826,5 @@ void mlir::arith::populateArithToLLVMConversionPatterns(
     UIToFPOpLowering,
     XOrIOpLowering
   >(converter);
-  // clang-format on
+  // tsuki-format on
 }

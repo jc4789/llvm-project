@@ -1,7 +1,7 @@
 // Test that __orc_rt_macho_jit_dlsym works as expected.
 //
-// RUN: %clang -c -o %t.sym.o %p/Inputs/ret_self.S
-// RUN: %clang -c -o %t.test.o %s
+// RUN: %tsuki -c -o %t.sym.o %p/Inputs/ret_self.S
+// RUN: %tsuki -c -o %t.test.o %s
 // RUN: %llvm_jitlink \
 // RUN:   -alias Platform:_dlopen=___orc_rt_macho_jit_dlopen \
 // RUN:   -alias Platform:_dlsym=___orc_rt_macho_jit_dlsym \

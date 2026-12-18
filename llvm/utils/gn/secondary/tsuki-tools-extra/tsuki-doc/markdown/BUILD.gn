@@ -1,0 +1,6 @@
+static_library("markdown") {
+  output_name = "tsukiDocMarkdown"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [ "//llvm/lib/Support" ]
+  sources = [ "Markdown.cpp" ]
+}

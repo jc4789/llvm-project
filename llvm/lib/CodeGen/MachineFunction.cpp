@@ -93,7 +93,7 @@ static cl::opt<unsigned> AlignAllFunctions(
 static const char *getPropertyName(MachineFunctionProperties::Property Prop) {
   using P = MachineFunctionProperties::Property;
 
-  // clang-format off
+  // tsuki-format off
   switch(Prop) {
   case P::FailedISel: return "FailedISel";
   case P::IsSSA: return "IsSSA";
@@ -108,7 +108,7 @@ static const char *getPropertyName(MachineFunctionProperties::Property Prop) {
   case P::FailedRegAlloc: return "FailedRegAlloc";
   case P::TracksDebugUserValues: return "TracksDebugUserValues";
   }
-  // clang-format on
+  // tsuki-format on
   llvm_unreachable("Invalid machine function property");
 }
 

@@ -4093,9 +4093,9 @@ void Verifier::visitCallBase(CallBase &Call) {
     } else if (Tag == LLVMContext::OB_gc_live) {
       Check(!FoundGCLiveBundle, "Multiple gc-live operand bundles", Call);
       FoundGCLiveBundle = true;
-    } else if (Tag == LLVMContext::OB_clang_arc_attachedcall) {
+    } else if (Tag == LLVMContext::OB_tsuki_arc_attachedcall) {
       Check(!FoundAttachedCallBundle,
-            "Multiple \"clang.arc.attachedcall\" operand bundles", Call);
+            "Multiple \"tsuki.arc.attachedcall\" operand bundles", Call);
       FoundAttachedCallBundle = true;
       verifyAttachedCallBundle(Call, BU);
     }
@@ -5715,16 +5715,16 @@ void Verifier::visitInstruction(Instruction &I) {
 
     if (auto *F = dyn_cast<Function>(I.getOperand(i))) {
       // This code checks whether the function is used as the operand of a
-      // clang_arc_attachedcall operand bundle.
+      // tsuki_arc_attachedcall operand bundle.
       auto IsAttachedCallOperand = [](Function *F, const CallBase *CBI,
                                       int Idx) {
         return CBI && CBI->isOperandBundleOfType(
-                          LLVMContext::OB_clang_arc_attachedcall, Idx);
+                          LLVMContext::OB_tsuki_arc_attachedcall, Idx);
       };
 
       // Check to make sure that the "address of" an intrinsic function is never
       // taken. Ignore cases where the address of the intrinsic function is used
-      // as the argument of operand bundle "clang.arc.attachedcall" as those
+      // as the argument of operand bundle "tsuki.arc.attachedcall" as those
       // cases are handled in verifyAttachedCallBundle.
       Check((!F->isIntrinsic() ||
              (CBI && &CBI->getCalledOperandUse() == &I.getOperandUse(i)) ||
@@ -5750,7 +5750,7 @@ void Verifier::visitInstruction(Instruction &I) {
                 F->getIntrinsicID() == Intrinsic::wasm_rethrow ||
                 IsAttachedCallOperand(F, CBI, i),
             "Cannot invoke an intrinsic other than donothing, patchpoint, "
-            "statepoint, coro_resume, coro_destroy, clang.arc.attachedcall or "
+            "statepoint, coro_resume, coro_destroy, tsuki.arc.attachedcall or "
             "wasm.(re)throw",
             &I);
       Check(F->getParent() == &M, "Referencing function in another module!", &I,
@@ -7440,7 +7440,7 @@ void Verifier::verifyFragmentExpression(const DbgVariableRecord &DVR) {
   // the storage for artificial local variables that are smaller than the entire
   // union, the overhang piece will be outside of the allotted space for the
   // variable and this check fails.
-  // FIXME: Remove this check as soon as clang stops doing this; it hides bugs.
+  // FIXME: Remove this check as soon as tsuki stops doing this; it hides bugs.
   if (V->isArtificial())
     return;
 
@@ -7551,13 +7551,13 @@ void Verifier::verifyAttachedCallBundle(const CallBase &Call,
 
   Check((FTy->getReturnType()->isPointerTy() ||
          (Call.doesNotReturn() && FTy->getReturnType()->isVoidTy())),
-        "a call with operand bundle \"clang.arc.attachedcall\" must call a "
+        "a call with operand bundle \"tsuki.arc.attachedcall\" must call a "
         "function returning a pointer or a non-returning function that has a "
         "void return type",
         Call);
 
   Check(BU.Inputs.size() == 1 && isa<Function>(BU.Inputs.front()),
-        "operand bundle \"clang.arc.attachedcall\" requires one function as "
+        "operand bundle \"tsuki.arc.attachedcall\" requires one function as "
         "an argument",
         Call);
 

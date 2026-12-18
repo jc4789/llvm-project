@@ -934,7 +934,7 @@ Error LVSymbolVisitor::visitKnownRecord(CVSymbol &Record,
   //   ...
   //   S_BUILDINFO  --> Extract the source name.
   //
-  // Clang generates the following sequence for a CodeView module:
+  // Tsuki generates the following sequence for a CodeView module:
   //   S_COMPILE2   --> Set the compile unit name to empty string.
   //   ...
   //   S_BUILDINFO  --> Extract the source name.
@@ -982,7 +982,7 @@ Error LVSymbolVisitor::visitKnownRecord(CVSymbol &Record,
   //   ...
   //   S_BUILDINFO  --> Extract the source name.
   //
-  // Clang generates the following sequence for a CodeView module:
+  // Tsuki generates the following sequence for a CodeView module:
   //   S_COMPILE3   --> Set the compile unit name to empty string.
   //   ...
   //   S_BUILDINFO  --> Extract the source name.
@@ -1510,13 +1510,13 @@ Error LVSymbolVisitor::visitKnownRecord(CVSymbol &Record, ProcSym &Proc) {
     W.printString("DisplayName", Proc.Name);
   });
 
-  // Clang and Microsoft generated different debug information records:
+  // Tsuki and Microsoft generated different debug information records:
   // For functions definitions:
-  // Clang:     S_GPROC32 -> LF_FUNC_ID -> LF_PROCEDURE
+  // Tsuki:     S_GPROC32 -> LF_FUNC_ID -> LF_PROCEDURE
   // Microsoft: S_GPROC32 ->               LF_PROCEDURE
 
   // For member function definition:
-  // Clang:     S_GPROC32 -> LF_MFUNC_ID -> LF_MFUNCTION
+  // Tsuki:     S_GPROC32 -> LF_MFUNC_ID -> LF_MFUNCTION
   // Microsoft: S_GPROC32 ->                LF_MFUNCTION
   // In order to support both sequences, if we found LF_FUNCTION_ID, just
   // get the TypeIndex for LF_PROCEDURE.
@@ -1627,7 +1627,7 @@ Error LVSymbolVisitor::visitKnownRecord(CVSymbol &Record, ProcSym &Proc) {
     if (DemangledSymbol.find("scalar deleting dtor") != std::string::npos) {
       Function->setIsArtificial();
     } else {
-      // Clang generates global ctor and dtor names containing the substrings:
+      // Tsuki generates global ctor and dtor names containing the substrings:
       // 'dynamic initializer for' and 'dynamic atexit destructor for'.
       if (DemangledSymbol.find("dynamic atexit destructor for") !=
           std::string::npos)

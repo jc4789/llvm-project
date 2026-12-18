@@ -1,4 +1,4 @@
-// RUN: %clang -std=c23 -O0 %s -o %t && %run %t
+// RUN: %tsuki -std=c23 -O0 %s -o %t && %run %t
 // UNSUPPORTED: ubsan
 
 #include <stddef.h>

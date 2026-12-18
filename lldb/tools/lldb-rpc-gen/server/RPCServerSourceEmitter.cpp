@@ -9,8 +9,8 @@
 #include "RPCServerSourceEmitter.h"
 #include "RPCCommon.h"
 
-#include "clang/AST/AST.h"
-#include "clang/Frontend/CompilerInstance.h"
+#include "tsuki/AST/AST.h"
+#include "tsuki/Frontend/CompilerInstance.h"
 
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
@@ -19,7 +19,7 @@
 
 #include <map>
 
-using namespace clang;
+using namespace tsuki;
 using namespace lldb_rpc_gen;
 
 // For methods with pointer return types, it's important that we know how big

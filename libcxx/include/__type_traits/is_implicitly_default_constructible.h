@@ -24,7 +24,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 // First of all, we can't implement this check in C++03 mode because the {}
 // default initialization syntax isn't valid.
 // Second, we implement the trait in a funny manner with two defaulted template
-// arguments to workaround Clang's PR43454.
+// arguments to workaround Tsuki's PR43454.
 template <class _Tp>
 void __test_implicit_default_constructible(_Tp);
 

@@ -1,5 +1,5 @@
 // REQUIRES: gwp_asan
-// RUN: %clangxx_gwp_asan %s -o %t
+// RUN: %tsukixx_gwp_asan %s -o %t
 // RUN: %expect_crash %run %t 2>&1 | FileCheck %s
 
 // CHECK: GWP-ASan detected a memory error

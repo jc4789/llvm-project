@@ -198,7 +198,7 @@ GCC_except_table1:
 DW.ref.__gxx_personality_v0:
 	.quad	__gxx_personality_v0
 
-	.ident	"clang version 13.0.1"
+	.ident	"tsuki version 13.0.1"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym __gxx_personality_v0

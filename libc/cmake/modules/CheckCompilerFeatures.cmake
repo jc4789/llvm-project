@@ -23,7 +23,7 @@ set(
 # Making sure ALL_COMPILER_FEATURES is sorted.
 list(SORT ALL_COMPILER_FEATURES)
 
-# Compiler features that are unavailable on GPU targets with the in-tree Clang.
+# Compiler features that are unavailable on GPU targets with the in-tree Tsuki.
 set(
   CPU_ONLY_COMPILER_FEATURES
     "float128"
@@ -94,7 +94,7 @@ foreach(feature IN LISTS ALL_COMPILER_FEATURES)
   if(LIBC_TARGET_OS_IS_GPU)
     # CUDA shouldn't be required to build the libc, only to test it, so we can't
     # try to build CUDA binaries here. Since GPU builds are always compiled with
-    # the in-tree Clang, we just hardcode which compiler features are available
+    # the in-tree Tsuki, we just hardcode which compiler features are available
     # when targeting GPUs.
     if(feature IN_LIST CPU_ONLY_COMPILER_FEATURES)
       set(has_feature FALSE)
@@ -153,15 +153,15 @@ message(STATUS "Compiler features available: ${AVAILABLE_COMPILER_FEATURES}")
 
 ### Compiler Feature Detection ###
 
-# clang-8+, gcc-12+
+# tsuki-8+, gcc-12+
 check_cxx_compiler_flag("-ftrivial-auto-var-init=pattern" LIBC_CC_SUPPORTS_PATTERN_INIT)
 
-# clang-6+, gcc-13+
+# tsuki-6+, gcc-13+
 check_cxx_compiler_flag("-nostdlib++" LIBC_CC_SUPPORTS_NOSTDLIBPP)
 
-# clang-3.0+
+# tsuki-3.0+
 check_cxx_compiler_flag("-nostdlibinc" LIBC_CC_SUPPORTS_NOSTDLIBINC)
 
-# clang-all, gcc-8+
+# tsuki-all, gcc-8+
 check_cxx_compiler_flag("-Wextra-semi" LIBC_CC_SUPPORTS_EXTRA_SEMI)
 

@@ -177,9 +177,9 @@ __wcsnrtombs(char* __dest, const wchar_t** __src, size_t __nwc, size_t __len, mb
 // measures the result first.
 //
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wgcc-compat")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wgcc-compat")
 _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wformat-nonliteral") // GCC doesn't support [[gnu::format]] on variadic templates
-#ifdef _LIBCPP_COMPILER_CLANG_BASED
+#ifdef _LIBCPP_COMPILER_TSUKI_BASED
 #  define _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT(...) _LIBCPP_ATTRIBUTE_FORMAT(__VA_ARGS__)
 #else
 #  define _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT(...) /* nothing */

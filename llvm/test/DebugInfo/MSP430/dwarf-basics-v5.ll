@@ -4,7 +4,7 @@
 
 ; This file was based on output of
 ;
-;   clang -target msp430-elf -S -emit-llvm -gdwarf-5 -Os dwarf-basics-v5.c
+;   tsuki -target msp430-elf -S -emit-llvm -gdwarf-5 -Os dwarf-basics-v5.c
 ;
 ; for the following dwarf-basics-v5.c
 ;
@@ -24,7 +24,7 @@
 ; CHECK: Compile Unit: length = 0x{{.*}}, format = DWARF32, version = 0x0005, unit_type = DW_UT_compile, abbr_offset = 0x0000, addr_size = 0x04 (next unit at 0x{{.*}})
 
 ; CHECK: DW_TAG_compile_unit
-; CHECK:   DW_AT_producer    ("clang version 17.0.0 (git@...)")
+; CHECK:   DW_AT_producer    ("tsuki version 17.0.0 (git@...)")
 ; CHECK:   DW_AT_language    (DW_LANG_C11)
 ; CHECK:   DW_AT_name        ("dwarf-basics-v5.c")
 ; CHECK:   DW_AT_str_offsets_base    (0x00000008)
@@ -128,12 +128,12 @@ attributes #1 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !llvm.module.flags = !{!2, !3, !4}
 !llvm.ident = !{!5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 17.0.0 (git@...)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 17.0.0 (git@...)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "dwarf-basics-v5.c", directory: "/tmp", checksumkind: CSK_MD5, checksum: "ead340d457001e2ce340630cfa3a9cb8")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 1, !"wchar_size", i32 2}
-!5 = !{!"clang version 17.0.0 (git@...)"}
+!5 = !{!"tsuki version 17.0.0 (git@...)"}
 !6 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 5, type: !7, scopeLine: 6, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !16)
 !7 = !DISubroutineType(types: !8)
 !8 = !{!9, !10, !11}

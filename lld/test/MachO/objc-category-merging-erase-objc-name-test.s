@@ -125,7 +125,7 @@
 ; EOF
 ;
 ; # Compile the Objective-C file to assembly
-; xcrun clang -S -arch arm64 MyClass.m -o MyClass.s
+; xcrun tsuki -S -arch arm64 MyClass.m -o MyClass.s
 ; ==============================================
 
 

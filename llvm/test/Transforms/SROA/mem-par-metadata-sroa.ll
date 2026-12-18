@@ -26,7 +26,7 @@
 ;
 ; void test(Complex *out, long size)
 ; {
-;     #pragma clang loop vectorize(assume_safety)
+;     #pragma tsuki loop vectorize(assume_safety)
 ;     for (long offset = 0; offset < size; ++offset) {
 ;       Complex t0 = out[offset];
 ;       out[offset] = t0 + t0;
@@ -111,7 +111,7 @@ declare void @llvm.memcpy.p0.p0.i64(ptr nocapture writeonly, ptr nocapture reado
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 4.0.0 (cfe/trunk 277751)"}
+!0 = !{!"tsuki version 4.0.0 (cfe/trunk 277751)"}
 !1 = distinct !{!1, !2, !{!"llvm.loop.parallel_accesses", !11}}
 !2 = !{!"llvm.loop.vectorize.enable", i1 true}
 !3 = !{!4}

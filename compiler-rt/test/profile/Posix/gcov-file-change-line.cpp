@@ -1,5 +1,5 @@
 // RUN: rm -rf %t && split-file %s %t && cd %t
-// RUN: %clangxx --coverage main.cpp -o t
+// RUN: %tsukixx --coverage main.cpp -o t
 // RUN: %run ./t
 // RUN: llvm-cov gcov -t t-main. | FileCheck %s
 

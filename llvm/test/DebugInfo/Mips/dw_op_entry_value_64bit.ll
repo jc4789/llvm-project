@@ -14,7 +14,7 @@
 ;;   return b;
 ;; }
 ;; Using command:
-;; clang -g -O2 -target mips64-linux-gnu m.c -c -S -emit-llvm
+;; tsuki -g -O2 -target mips64-linux-gnu m.c -c -S -emit-llvm
 ;; Confirm that info from callSites attribute is used as entry_value in DIExpression.
 
 ;; Test mips64:
@@ -55,7 +55,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !llvm.module.flags = !{!8, !9, !10, !11}
 !llvm.ident = !{!12}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 11.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 11.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "m.c", directory: "/dir")
 !2 = !{}
 !3 = !{!4}
@@ -67,7 +67,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !9 = !{i32 2, !"Debug Info Version", i32 3}
 !10 = !{i32 1, !"wchar_size", i32 4}
 !11 = !{i32 7, !"PIC Level", i32 1}
-!12 = !{!"clang version 11.0.0"}
+!12 = !{!"tsuki version 11.0.0"}
 !13 = distinct !DISubprogram(name: "fn2", scope: !1, file: !1, line: 2, type: !5, scopeLine: 2, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !14)
 !14 = !{!15, !16, !17, !18}
 !15 = !DILocalVariable(name: "a", arg: 1, scope: !13, file: !1, line: 2, type: !7)

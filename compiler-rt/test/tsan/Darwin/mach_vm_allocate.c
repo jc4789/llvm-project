@@ -1,6 +1,6 @@
 // Test that mach_vm_[de]allocate resets shadow memory status.
 //
-// RUN: %clang_tsan %s -o %t
+// RUN: %tsuki_tsan %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --implicit-check-not='ThreadSanitizer'
 
 // <mach/mach_vm.h> is not provided by the simulator SDK.

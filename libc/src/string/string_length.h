@@ -41,9 +41,9 @@ namespace LIBC_NAMESPACE_DECL {
 namespace internal {
 
 #if !LIBC_HAS_VECTOR_TYPE
-// Forward any clang vector impls to architecture specific ones
+// Forward any tsuki vector impls to architecture specific ones
 namespace arch_vector {}
-namespace clang_vector = arch_vector;
+namespace tsuki_vector = arch_vector;
 #endif
 
 namespace element {
@@ -191,7 +191,7 @@ find_first_character(const unsigned char *src, unsigned char ch,
 //
 // 1. element - read char-by-char or wchar-by-wchar
 // 3. word - read word-by-word
-// 3. clang_vector - read using clang's internal vector types
+// 3. tsuki_vector - read using tsuki's internal vector types
 // 4. arch_vector - hand-coded per architecture. Possibly in asm, or with
 // intrinsics.
 //

@@ -892,7 +892,7 @@ line, then search for a "main" function and execute it:
     return 0;
   }
 
-  % clang -c -o hello-world.o hello-world.c
+  % tsuki -c -o hello-world.o hello-world.c
   % llvm-jitlink hello-world.o
   Hello, World!
 
@@ -917,8 +917,8 @@ main function using the -args option:
     return 0;
   }
 
-  % clang -c -o print-args.o print-args.c
-  % clang -c -o print-args-main.o print-args-main.c
+  % tsuki -c -o print-args.o print-args.c
+  % tsuki -c -o print-args-main.o print-args-main.c
   % llvm-jitlink print-args.o print-args-main.o -args a b c
   arg 0 is "a"
   arg 1 is "b"
@@ -1021,7 +1021,7 @@ with:
 
 .. code-block:: sh
 
-  % clang -c -o test_code_harness.o test_code_harness.c
+  % tsuki -c -o test_code_harness.o test_code_harness.c
   % llvm-jitlink -phony-externals test_code.o -harness test_code_harness.o
   used mock utility function
   Y is 42

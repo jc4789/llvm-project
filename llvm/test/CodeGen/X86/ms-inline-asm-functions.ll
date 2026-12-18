@@ -2,14 +2,14 @@
 ;; operator. Use `-no-integrated-as` to disable AsmParser formatting.
 ; RUN: llc -no-integrated-as -x86-asm-syntax=intel < %s | FileCheck %s
 
-;; This file was compiled from clang/test/CodeGen/ms-inline-asm-functions.c,
+;; This file was compiled from tsuki/test/CodeGen/ms-inline-asm-functions.c,
 ;; using the following command line:
 ;;
-;; bin/clang -cc1 -internal-isystem lib/clang/17/include -nostdsysteminc \
-;;           ../llvm-project/clang/test/CodeGen/ms-inline-asm-functions.c \
+;; bin/tsuki -cc1 -internal-isystem lib/tsuki/17/include -nostdsysteminc \
+;;           ../llvm-project/tsuki/test/CodeGen/ms-inline-asm-functions.c \
 ;;           -triple i386-pc-windows-msvc -fms-extensions -S -o out.ll
 
-source_filename = "/llvm-project/clang/test/CodeGen/ms-inline-asm-functions.c"
+source_filename = "/llvm-project/tsuki/test/CodeGen/ms-inline-asm-functions.c"
 target datalayout = "e-m:x-p:32:32-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32-a:0:32-S32"
 target triple = "i386-pc-windows-msvc"
 
@@ -98,7 +98,7 @@ attributes #3 = { nounwind }
 !0 = !{i32 1, !"NumRegisterParameters", i32 0}
 !1 = !{i32 1, !"wchar_size", i32 2}
 !2 = !{i32 1, !"MaxTLSAlign", i32 65536}
-!3 = !{!"clang version 17.0.0"}
+!3 = !{!"tsuki version 17.0.0"}
 !4 = !{i64 528}
 !5 = !{i64 892}
 !6 = !{i64 1183}

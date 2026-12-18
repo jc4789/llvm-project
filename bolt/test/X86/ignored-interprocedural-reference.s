@@ -4,7 +4,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.exe -nostdlib -Wl,-q
+# RUN: %tsuki %cflags %t.o -o %t.exe -nostdlib -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.out --enable-bat -funcs=main
 # RUN: link_fdata %s %t.out %t.preagg PREAGG
 # RUN: perf2bolt %t.out -p %t.preagg --pa -o %t.fdata -w %t.yaml

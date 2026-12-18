@@ -16,7 +16,7 @@ declare ptr @llvm.coro.begin(token, ptr writeonly)
 declare token @llvm.coro.save(ptr)
 declare i8 @llvm.coro.suspend(token, i1)
 
-declare void @__clang_call_terminate()
+declare void @__tsuki_call_terminate()
 
 define void @_ZN1S12promise_typeD2Ev() personality ptr null {
   invoke void @_Z4funcv()
@@ -28,7 +28,7 @@ define void @_ZN1S12promise_typeD2Ev() personality ptr null {
 2:                                                ; preds = %0
   %3 = landingpad { ptr, i32 }
           catch ptr null
-  call void @__clang_call_terminate()
+  call void @__tsuki_call_terminate()
   unreachable
 }
 declare void @_Z4funcv()

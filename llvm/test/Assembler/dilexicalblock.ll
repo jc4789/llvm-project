@@ -7,7 +7,7 @@
 !llvm.module.flags = !{!11}
 !llvm.dbg.cu = !{!0}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
                              file: !1,
                              isOptimized: true, flags: "-O2",
                              splitDebugFilename: "abc.debug", emissionKind: 2)

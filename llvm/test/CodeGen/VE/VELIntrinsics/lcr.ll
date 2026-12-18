@@ -127,4 +127,4 @@ define i64 @fidcr_ss7(i64 noundef %0) {
   ret i64 %2
 }
 
-!2 = !{!"clang version 15.0.0 (git@kaz7.github.com:sx-aurora-dev/llvm-project.git e0c5640dba6e9ba1cd29ed8d59b85c6378e48ac7)"}
+!2 = !{!"tsuki version 15.0.0 (git@kaz7.github.com:sx-aurora-dev/llvm-project.git e0c5640dba6e9ba1cd29ed8d59b85c6378e48ac7)"}

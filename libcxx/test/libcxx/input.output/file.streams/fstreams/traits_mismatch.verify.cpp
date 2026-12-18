@@ -23,7 +23,7 @@ std::basic_fstream<char, std::char_traits<wchar_t> > f;
 
 // expected-error@*:* 13 {{only virtual member functions can be marked 'override'}}
 
-// FIXME: As of commit r324062 Clang incorrectly generates a diagnostic about mismatching
+// FIXME: As of commit r324062 Tsuki incorrectly generates a diagnostic about mismatching
 // exception specifications for types which are already invalid for one reason or another.
 // For now we tolerate this diagnostic.
 // expected-error@*:* 0-1 {{exception specification of overriding function is more lax than base version}}

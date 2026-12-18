@@ -55,7 +55,7 @@ __CLC_DEFINE_ATOMIC_FLAG_TEST_AND_SET()
       memory_scope scope) {                                                    \
     return __clc_atomic_flag_test_and_set(                                     \
         (ADDRSPACE int *)object, order,                                        \
-        __opencl_get_clang_memory_scope(scope));                               \
+        __opencl_get_tsuki_memory_scope(scope));                               \
   }
 
 __CLC_DEFINE_ATOMIC_FLAG_TEST_AND_SET(global)

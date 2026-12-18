@@ -132,7 +132,7 @@ TEST(Local, ReplaceDbgDeclare) {
 
       !llvm.dbg.cu = !{!0}
       !llvm.module.flags = !{!3, !4}
-      !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 6.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+      !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 6.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
       !1 = !DIFile(filename: "t2.c", directory: "foo")
       !2 = !{}
       !3 = !{i32 2, !"Dwarf Version", i32 4}
@@ -503,7 +503,7 @@ struct SalvageDebugInfoTest : ::testing::Test {
       }
       !llvm.dbg.cu = !{!0}
       !llvm.module.flags = !{!3, !4}
-      !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 6.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+      !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 6.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
       !1 = !DIFile(filename: "t2.c", directory: "foo")
       !2 = !{}
       !3 = !{i32 2, !"Dwarf Version", i32 4}
@@ -647,13 +647,13 @@ TEST(Local, FindDbgRecords) {
   !llvm.module.flags = !{!2, !3, !9}
   !llvm.ident = !{!10}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 17.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 17.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
   !1 = !DIFile(filename: "test.cpp", directory: "/")
   !2 = !{i32 7, !"Dwarf Version", i32 5}
   !3 = !{i32 2, !"Debug Info Version", i32 3}
   !4 = !{i32 1, !"wchar_size", i32 4}
   !9 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-  !10 = !{!"clang version 17.0.0"}
+  !10 = !{!"tsuki version 17.0.0"}
   !11 = distinct !DISubprogram(name: "fun", linkageName: "fun", scope: !1, file: !1, line: 1, type: !12, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !14)
   !12 = !DISubroutineType(types: !13)
   !13 = !{null}
@@ -1259,7 +1259,7 @@ TEST(Local, ReplaceDbgVariableRecord) {
       }
       !llvm.dbg.cu = !{!0}
       !llvm.module.flags = !{!3, !4}
-      !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 6.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+      !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 6.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
       !1 = !DIFile(filename: "t2.c", directory: "foo")
       !2 = !{}
       !3 = !{i32 2, !"Dwarf Version", i32 4}

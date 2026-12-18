@@ -17,7 +17,7 @@ entry:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!7, !8}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", emissionKind: FullDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", emissionKind: FullDebug)
 !1 = !DIFile(filename: "x.c", directory: "/")
 !2 = distinct !DISubprogram(name: "foo", scope: !0, isDefinition: true, unit: !0, type: !10)
 !3 = !DILocalVariable(name: "a", arg: 1, scope: !2, file: !1, line: 1, type: !5)

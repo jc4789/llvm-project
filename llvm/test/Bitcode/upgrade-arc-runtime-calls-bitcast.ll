@@ -18,4 +18,4 @@ attributes #0 = { nounwind }
 
 !llvm.module.flags = !{!0}
 
-!0 = !{i32 1, !"clang.arc.retainAutoreleasedReturnValueMarker", !"mov\09fp, fp\09\09; marker for objc_retainAutoreleaseReturnValue"}
+!0 = !{i32 1, !"tsuki.arc.retainAutoreleasedReturnValueMarker", !"mov\09fp, fp\09\09; marker for objc_retainAutoreleaseReturnValue"}

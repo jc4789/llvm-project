@@ -8,7 +8,7 @@
 ; {
 ;   int i1, i2;
 ;
-; #pragma clang loop vectorize(enable)
+; #pragma tsuki loop vectorize(enable)
 ;   for (i1 = 0; i1 < 8; i1++) {
 ;     arr2[i1] = i1;
 ;     for (i2 = 0; i2 < 8; i2++)

@@ -15,8 +15,8 @@ set(OFFLOAD_TBLGEN_EXECUTABLE ${LLVM_RUNTIME_OUTPUT_INTDIR}/offload-tblgen)
 set(OMP_KERNEL_REPLAY ${LLVM_RUNTIME_OUTPUT_INTDIR}/llvm-omp-kernel-replay)
 
 # Set the information that we know.
-set(OPENMP_TEST_COMPILER_ID "Clang")
-# Cannot use CLANG_VERSION because we are not guaranteed that this is already set.
+set(OPENMP_TEST_COMPILER_ID "Tsuki")
+# Cannot use TSUKI_VERSION because we are not guaranteed that this is already set.
 set(OPENMP_TEST_COMPILER_VERSION "${LLVM_VERSION}")
 set(OPENMP_TEST_COMPILER_VERSION_MAJOR "${LLVM_VERSION_MAJOR}")
 set(OPENMP_TEST_COMPILER_VERSION_MAJOR_MINOR "${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}")
@@ -91,7 +91,7 @@ function(add_offload_testsuite target comment)
     ${comment}
     ${ARG_UNPARSED_ARGUMENTS}
     ${extra_args}
-    DEPENDS clang FileCheck not ${ARG_DEPENDS}
+    DEPENDS tsuki FileCheck not ${ARG_DEPENDS}
     ARGS ${ARG_ARGS}
   )
 endfunction()

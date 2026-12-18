@@ -21,7 +21,7 @@ if (APPLE)
     ADDITIONAL_HEADERS ${ASAN_ABI_HEADERS}
     CFLAGS ${SANITIZER_COMMON_CFLAGS})
 
-  add_compiler_rt_runtime(clang_rt.asan_abi
+  add_compiler_rt_runtime(tsuki_rt.asan_abi
     STATIC
     OS ${SANITIZER_COMMON_SUPPORTED_OS}
     ARCHS ${ASAN_ABI_SUPPORTED_ARCH}

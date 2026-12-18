@@ -1,6 +1,6 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compilexx-generic && %libomptarget-run-generic 2>&1 | %fcheck-generic
-// clang-format on
+// tsuki-format on
 
 // UNSUPPORTED: aarch64-unknown-linux-gnu
 // UNSUPPORTED: x86_64-unknown-linux-gnu

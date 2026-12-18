@@ -15,11 +15,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "bolt;clang;clang-tools-extra;cross-project-tests;flang;lld;lldb;llvm;mlir;polly",
+            "bolt;tsuki;tsuki-tools-extra;cross-project-tests;flang;lld;lldb;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-bolt check-clang check-clang-python check-clang-tools check-cross-project check-flang check-lld check-lldb check-llvm check-mlir check-polly",
+            "check-bolt check-tsuki check-tsuki-python check-tsuki-tools check-cross-project check-flang check-lld check-lldb check-llvm check-mlir check-polly",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -40,11 +40,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;clang-tools-extra;lld;llvm;mlir;polly",
+            "tsuki;tsuki-tools-extra;lld;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-clang-tools check-lld check-llvm check-mlir check-polly",
+            "check-tsuki check-tsuki-python check-tsuki-tools check-lld check-llvm check-mlir check-polly",
         )
         self.assertEqual(env_variables["runtimes_to_build"], "")
         self.assertEqual(
@@ -62,11 +62,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;clang-tools-extra;lld;llvm;mlir",
+            "tsuki;tsuki-tools-extra;lld;llvm;mlir",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-clang-tools check-lld check-llvm check-mlir",
+            "check-tsuki check-tsuki-python check-tsuki-tools check-lld check-llvm check-mlir",
         )
         self.assertEqual(env_variables["runtimes_to_build"], "")
         self.assertEqual(
@@ -78,17 +78,17 @@ class TestComputeProjects(unittest.TestCase):
             "",
         )
 
-    def test_clang(self):
+    def test_tsuki(self):
         env_variables = compute_projects.get_env_variables(
-            ["clang/CMakeLists.txt"], "Linux"
+            ["tsuki/CMakeLists.txt"], "Linux"
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;clang-tools-extra;cross-project-tests;lld;lldb;llvm",
+            "tsuki;tsuki-tools-extra;cross-project-tests;lld;lldb;llvm",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-clang-tools check-cross-project check-lldb",
+            "check-tsuki check-tsuki-python check-tsuki-tools check-cross-project check-lldb",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -107,17 +107,17 @@ class TestComputeProjects(unittest.TestCase):
             "OFF",
         )
 
-    def test_clang_windows(self):
+    def test_tsuki_windows(self):
         env_variables = compute_projects.get_env_variables(
-            ["clang/CMakeLists.txt"], "Windows"
+            ["tsuki/CMakeLists.txt"], "Windows"
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;clang-tools-extra;lld;llvm",
+            "tsuki;tsuki-tools-extra;lld;llvm",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-clang-tools",
+            "check-tsuki check-tsuki-python check-tsuki-tools",
         )
         self.assertEqual(env_variables["runtimes_to_build"], "compiler-rt")
         self.assertEqual(
@@ -136,7 +136,7 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;lld",
+            "tsuki;lld",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
@@ -158,15 +158,15 @@ class TestComputeProjects(unittest.TestCase):
 
     def test_cir(self):
         env_variables = compute_projects.get_env_variables(
-            ["clang/lib/CIR/CMakeLists.txt"], "Linux"
+            ["tsuki/lib/CIR/CMakeLists.txt"], "Linux"
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;clang-tools-extra;cross-project-tests;lld;lldb;llvm;mlir",
+            "tsuki;tsuki-tools-extra;cross-project-tests;lld;lldb;llvm;mlir",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-clang-cir check-clang-tools check-cross-project check-lldb",
+            "check-tsuki check-tsuki-python check-tsuki-cir check-tsuki-tools check-cross-project check-lldb",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -186,7 +186,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["bolt/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "bolt;clang;lld;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "bolt;tsuki;lld;llvm")
         self.assertEqual(env_variables["project_check_targets"], "check-bolt")
         self.assertEqual(env_variables["runtimes_to_build"], "")
         self.assertEqual(env_variables["runtimes_check_targets"], "")
@@ -196,7 +196,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["lldb/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;lldb;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;lldb;llvm")
         self.assertEqual(env_variables["project_check_targets"], "check-lldb")
         self.assertEqual(env_variables["runtimes_to_build"], "")
         self.assertEqual(env_variables["runtimes_check_targets"], "")
@@ -206,7 +206,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["mlir/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;flang;llvm;mlir")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;flang;llvm;mlir")
         self.assertEqual(
             env_variables["project_check_targets"], "check-flang check-mlir"
         )
@@ -219,7 +219,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["flang/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;flang;lld;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;flang;lld;llvm")
         self.assertEqual(env_variables["project_check_targets"], "check-flang")
         self.assertEqual(env_variables["runtimes_to_build"], "flang-rt;openmp")
         self.assertEqual(env_variables["runtimes_check_targets"], "check-flang-rt")
@@ -258,7 +258,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["libc/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;lld")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;lld")
         self.assertEqual(env_variables["project_check_targets"], "")
         self.assertEqual(env_variables["runtimes_to_build"], "libc")
         self.assertEqual(env_variables["runtimes_check_targets"], "check-libc")
@@ -268,7 +268,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["libclc/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;llvm")
         self.assertEqual(env_variables["project_check_targets"], "")
         self.assertEqual(env_variables["runtimes_to_build"], "")
         self.assertEqual(
@@ -303,11 +303,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "bolt;clang;clang-tools-extra;flang;lld;lldb;llvm;mlir;polly",
+            "bolt;tsuki;tsuki-tools-extra;flang;lld;lldb;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-bolt check-clang check-clang-python check-clang-cir check-clang-tools check-flang check-lld check-lldb check-llvm check-mlir check-polly",
+            "check-bolt check-tsuki check-tsuki-python check-tsuki-cir check-tsuki-tools check-flang check-lld check-lldb check-llvm check-mlir check-polly",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -328,11 +328,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;clang-tools-extra;lld;llvm;mlir;polly",
+            "tsuki;tsuki-tools-extra;lld;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-clang-cir check-clang-tools check-lld check-llvm check-mlir check-polly",
+            "check-tsuki check-tsuki-python check-tsuki-cir check-tsuki-tools check-lld check-llvm check-mlir check-polly",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -351,7 +351,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["lldb/CMakeLists.txt"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;lld;lldb;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;lld;lldb;llvm")
         self.assertEqual(env_variables["project_check_targets"], "check-lldb")
         self.assertEqual(
             env_variables["runtimes_to_build"], "compiler-rt;libcxx;libcxxabi;libunwind"
@@ -359,14 +359,14 @@ class TestComputeProjects(unittest.TestCase):
         self.assertEqual(env_variables["runtimes_check_targets"], "")
         self.assertEqual(env_variables["runtimes_check_targets_needs_reconfig"], "")
 
-    def test_clang_tools_extra(self):
+    def test_tsuki_tools_extra(self):
         env_variables = compute_projects.get_env_variables(
-            ["clang-tools-extra/CMakeLists.txt"], "Linux"
+            ["tsuki-tools-extra/CMakeLists.txt"], "Linux"
         )
         self.assertEqual(
-            env_variables["projects_to_build"], "clang;clang-tools-extra;lld;llvm"
+            env_variables["projects_to_build"], "tsuki;tsuki-tools-extra;lld;llvm"
         )
-        self.assertEqual(env_variables["project_check_targets"], "check-clang-tools")
+        self.assertEqual(env_variables["project_check_targets"], "check-tsuki-tools")
         self.assertEqual(env_variables["runtimes_to_build"], "libc")
         self.assertEqual(env_variables["runtimes_check_targets"], "check-libc")
         self.assertEqual(env_variables["runtimes_check_targets_needs_reconfig"], "")
@@ -377,11 +377,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "bolt;clang;clang-tools-extra;flang;lld;lldb;llvm;mlir;polly",
+            "bolt;tsuki;tsuki-tools-extra;flang;lld;lldb;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-bolt check-clang check-clang-python check-clang-cir check-clang-tools check-flang check-lld check-lldb check-llvm check-mlir check-polly",
+            "check-bolt check-tsuki check-tsuki-python check-tsuki-cir check-tsuki-tools check-flang check-lld check-lldb check-llvm check-mlir check-polly",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -412,11 +412,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "bolt;clang;clang-tools-extra;flang;lld;lldb;llvm;mlir;polly",
+            "bolt;tsuki;tsuki-tools-extra;flang;lld;lldb;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-bolt check-clang check-clang-python check-clang-cir check-clang-tools check-flang check-lld check-lldb check-llvm check-mlir check-polly",
+            "check-bolt check-tsuki check-tsuki-python check-tsuki-cir check-tsuki-tools check-flang check-lld check-lldb check-llvm check-mlir check-polly",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -437,11 +437,11 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "bolt;clang;clang-tools-extra;cross-project-tests;flang;lld;lldb;llvm;mlir;polly",
+            "bolt;tsuki;tsuki-tools-extra;cross-project-tests;flang;lld;lldb;llvm;mlir;polly",
         )
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-bolt check-clang check-clang-python check-clang-tools check-cross-project check-flang check-lit check-lld check-lldb check-llvm check-mlir check-polly",
+            "check-bolt check-tsuki check-tsuki-python check-tsuki-tools check-cross-project check-flang check-lit check-lld check-lldb check-llvm check-mlir check-polly",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"],
@@ -462,7 +462,7 @@ class TestComputeProjects(unittest.TestCase):
         )
         self.assertEqual(
             env_variables["projects_to_build"],
-            "clang;cross-project-tests;lld;lldb;llvm",
+            "tsuki;cross-project-tests;lld;lldb;llvm",
         )
         self.assertEqual(env_variables["project_check_targets"], "check-cross-project")
         self.assertEqual(env_variables["runtimes_to_build"], "")
@@ -473,7 +473,7 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["lldb/CMakeLists.txt"], "Windows"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;lld;lldb;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;lld;lldb;llvm")
         self.assertEqual(env_variables["project_check_targets"], "check-lldb")
         self.assertEqual(env_variables["runtimes_to_build"], "compiler-rt")
         self.assertEqual(env_variables["runtimes_check_targets"], "")
@@ -483,10 +483,10 @@ class TestComputeProjects(unittest.TestCase):
         env_variables = compute_projects.get_env_variables(
             ["libc/shared/math/acos.h"], "Linux"
         )
-        self.assertEqual(env_variables["projects_to_build"], "clang;lld;llvm")
+        self.assertEqual(env_variables["projects_to_build"], "tsuki;lld;llvm")
         self.assertEqual(
             env_variables["project_check_targets"],
-            "check-clang check-clang-python check-llvm",
+            "check-tsuki check-tsuki-python check-llvm",
         )
         self.assertEqual(
             env_variables["runtimes_to_build"], "libc;libcxx;libcxxabi;libunwind"

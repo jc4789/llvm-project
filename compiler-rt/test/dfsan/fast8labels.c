@@ -1,4 +1,4 @@
-// RUN: %clang_dfsan %s -o %t
+// RUN: %tsuki_dfsan %s -o %t
 // RUN: %run %t
 //
 #include <sanitizer/dfsan_interface.h>

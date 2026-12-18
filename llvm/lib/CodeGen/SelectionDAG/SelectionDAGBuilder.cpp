@@ -3455,7 +3455,7 @@ void SelectionDAGBuilder::visitInvoke(const InvokeInst &I) {
                         {LLVMContext::OB_deopt, LLVMContext::OB_gc_transition,
                          LLVMContext::OB_gc_live, LLVMContext::OB_funclet,
                          LLVMContext::OB_cfguardtarget, LLVMContext::OB_ptrauth,
-                         LLVMContext::OB_clang_arc_attachedcall,
+                         LLVMContext::OB_tsuki_arc_attachedcall,
                          LLVMContext::OB_kcfi});
 
   const Value *Callee(I.getCalledOperand());
@@ -7044,7 +7044,7 @@ void SelectionDAGBuilder::visitIntrinsicCall(const CallInst &I,
   case Intrinsic::roundeven:
   case Intrinsic::canonicalize: {
     unsigned Opcode;
-    // clang-format off
+    // tsuki-format off
     switch (Intrinsic) {
     default: llvm_unreachable("Impossible intrinsic");  // Can't reach here.
     case Intrinsic::sqrt:         Opcode = ISD::FSQRT;         break;
@@ -7068,7 +7068,7 @@ void SelectionDAGBuilder::visitIntrinsicCall(const CallInst &I,
     case Intrinsic::roundeven:    Opcode = ISD::FROUNDEVEN;    break;
     case Intrinsic::canonicalize: Opcode = ISD::FCANONICALIZE; break;
     }
-    // clang-format on
+    // tsuki-format on
 
     setValue(&I, DAG.getNode(Opcode, sdl,
                              getValue(I.getArgOperand(0)).getValueType(),
@@ -7086,7 +7086,7 @@ void SelectionDAGBuilder::visitIntrinsicCall(const CallInst &I,
   case Intrinsic::lrint:
   case Intrinsic::llrint: {
     unsigned Opcode;
-    // clang-format off
+    // tsuki-format off
     switch (Intrinsic) {
     default: llvm_unreachable("Impossible intrinsic");  // Can't reach here.
     case Intrinsic::lround:  Opcode = ISD::LROUND;  break;
@@ -7094,7 +7094,7 @@ void SelectionDAGBuilder::visitIntrinsicCall(const CallInst &I,
     case Intrinsic::lrint:   Opcode = ISD::LRINT;   break;
     case Intrinsic::llrint:  Opcode = ISD::LLRINT;  break;
     }
-    // clang-format on
+    // tsuki-format on
 
     EVT RetVT = TLI.getValueType(DAG.getDataLayout(), I.getType());
     setValue(&I, DAG.getNode(Opcode, sdl, RetVT,
@@ -10001,7 +10001,7 @@ void SelectionDAGBuilder::visitCall(const CallInst &I) {
       I, "calls",
       {LLVMContext::OB_deopt, LLVMContext::OB_funclet,
        LLVMContext::OB_cfguardtarget, LLVMContext::OB_preallocated,
-       LLVMContext::OB_clang_arc_attachedcall, LLVMContext::OB_kcfi,
+       LLVMContext::OB_tsuki_arc_attachedcall, LLVMContext::OB_kcfi,
        LLVMContext::OB_convergencectrl, LLVMContext::OB_deactivation_symbol});
 
   SDValue Callee = getValue(I.getCalledOperand());

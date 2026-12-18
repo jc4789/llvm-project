@@ -30,7 +30,7 @@
   !llvm.ident = !{!2}
   !0 = !{i32 1, !"wchar_size", i32 4}
   !1 = !{i32 7, !"uwtable", i32 1}
-  !2 = !{!"clang version 13.0.0 (https://github.com/llvm/llvm-project.git c42dd5dbb015afaef99cf876195c474c63c2393e)"}
+  !2 = !{!"tsuki version 13.0.0 (https://github.com/llvm/llvm-project.git c42dd5dbb015afaef99cf876195c474c63c2393e)"}
   !3 = !{!4, !4, i64 0}
   !4 = !{!"any pointer", !5, i64 0}
   !5 = !{!"omnipotent char", !6, i64 0}

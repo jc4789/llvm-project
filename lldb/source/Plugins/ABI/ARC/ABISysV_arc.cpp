@@ -318,7 +318,7 @@ Status ABISysV_arc::SetReturnValueObject(StackFrameSP &frame_sp,
 
   CompilerType compiler_type = new_value_sp->GetCompilerType();
   if (!compiler_type) {
-    result = Status::FromErrorString("Null clang type for return value.");
+    result = Status::FromErrorString("Null tsuki type for return value.");
     return result;
   }
 

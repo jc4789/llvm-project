@@ -19,7 +19,7 @@
 ;     return __builtin_btf_type_id(*(typeof(do_smth) *)do_smth, 1);
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -g -S -emit-llvm -Xclang -disable-llvm-passes test.c
+;   tsuki -target bpf -O2 -g -S -emit-llvm -Xtsuki -disable-llvm-passes test.c
 
 define dso_local i32 @prog1() #0 !dbg !13 {
   %1 = call i64 @llvm.bpf.btf.type.id(i32 0, i64 1), !dbg !17, !llvm.preserve.access.index !3
@@ -87,7 +87,7 @@ attributes #2 = { "frame-pointer"="all" "no-trapping-math"="true" "stack-protect
 !llvm.ident = !{!8}
 !llvm.errno.tbaa = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 4be42b923d6f5074112d22da4f73f2eb9cef5adf)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 4be42b923d6f5074112d22da4f73f2eb9cef5adf)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "/tmp/home/yhs/tmp/tmp3", checksumkind: CSK_MD5, checksum: "5eb5e0736b75af551ca1934d9ff741db")
 !2 = !{!3}
 !3 = !DIBasicType(name: "char", size: 8, encoding: DW_ATE_signed_char)
@@ -95,7 +95,7 @@ attributes #2 = { "frame-pointer"="all" "no-trapping-math"="true" "stack-protect
 !5 = !{i32 2, !"Debug Info Version", i32 3}
 !6 = !{i32 1, !"wchar_size", i32 4}
 !7 = !{i32 7, !"frame-pointer", i32 2}
-!8 = !{!"clang version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 4be42b923d6f5074112d22da4f73f2eb9cef5adf)"}
+!8 = !{!"tsuki version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 4be42b923d6f5074112d22da4f73f2eb9cef5adf)"}
 !9 = !{!10, !10, i64 0}
 !10 = !{!"int", !11, i64 0}
 !11 = !{!"omnipotent char", !12, i64 0}

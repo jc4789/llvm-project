@@ -1,5 +1,5 @@
 // Check that when forking in basic logging mode, we get the different tids for child and parent
-// RUN: %clangxx_xray -g -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -g -std=c++11 %s -o %t
 // RUN: rm -f fork-basic-logging-test-*
 // RUN: env XRAY_OPTIONS="patch_premain=true xray_logfile_base=fork-basic-logging-test- \
 // RUN:     xray_mode=xray-basic verbosity=1 xray_naive_log_func_duration_threshold_us=0" \
@@ -44,7 +44,7 @@ static uintptr_t syscall_gettid() {
 
 static uint64_t parent_tid;
 
-[[clang::xray_always_instrument]]
+[[tsuki::xray_always_instrument]]
 uint64_t __attribute__((noinline)) log_syscall_gettid()
 {
 	//don't optimize this function away
@@ -53,19 +53,19 @@ uint64_t __attribute__((noinline)) log_syscall_gettid()
 	return tid;
 }
 
-[[clang::xray_always_instrument, clang::xray_log_args(1)]]
+[[tsuki::xray_always_instrument, tsuki::xray_log_args(1)]]
 void __attribute__((noinline)) print_parent_tid(uint64_t tid)
 {
 	printf("Parent with tid %lu", tid);
 }
 
-[[clang::xray_always_instrument, clang::xray_log_args(1)]]
+[[tsuki::xray_always_instrument, tsuki::xray_log_args(1)]]
 void __attribute__((noinline)) print_child_tid(uint64_t tid)
 {
 	printf("Child with tid %lu", tid);
 }
 
-[[clang::xray_always_instrument]] void __attribute__((noinline)) print_parent_or_child()
+[[tsuki::xray_always_instrument]] void __attribute__((noinline)) print_parent_or_child()
 {
 	uint64_t tid = syscall_gettid();
 	if(tid == parent_tid)

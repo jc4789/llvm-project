@@ -1,9 +1,9 @@
 /*
 RUN: rm -fr %t.profdir
-RUN: %clang_profgen=%t.profdir/default_%m.profraw -o %t -O2 %s
+RUN: %tsuki_profgen=%t.profdir/default_%m.profraw -o %t -O2 %s
 RUN: %run %t  2>&1 | FileCheck %s --check-prefix=NO_EXIT_WRITE
 RUN: llvm-profdata merge -o %t.profdata %t.profdir
-RUN: %clang_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s  --check-prefix=PROF
+RUN: %tsuki_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s  --check-prefix=PROF
 
 NO_EXIT_WRITE: Profile data not written to file: already written
 */

@@ -115,21 +115,21 @@ RUN <<EOF
   install_gcc $((GCC_HEAD_VERSION - 1)) # The latest release. The only supported version.
   install_gcc $((GCC_HEAD_VERSION - 2)) # This version is not supported by the library anymore, but is used for CI transitions.
 
-  install_clang() {
-    sudo /tmp/ce-infra/bin/ce_install install compilers/c++/clang $1.1.0
-    sudo ln -s /opt/compiler-explorer/clang-$1.1.0/bin/clang   /usr/bin/clang-$1
-    sudo ln -s /opt/compiler-explorer/clang-$1.1.0/bin/clang++ /usr/bin/clang++-$1
+  install_tsuki() {
+    sudo /tmp/ce-infra/bin/ce_install install compilers/c++/tsuki $1.1.0
+    sudo ln -s /opt/compiler-explorer/tsuki-$1.1.0/bin/tsuki   /usr/bin/tsuki-$1
+    sudo ln -s /opt/compiler-explorer/tsuki-$1.1.0/bin/tsuki++ /usr/bin/tsuki++-$1
   }
 
-  # Install the various Clang versions we need
-  # Clang trunk needs special handling due to it being a nightly build
-  sudo /tmp/ce-infra/bin/ce_install --enable nightly install compilers/c++/nightly/clang trunk
-  sudo ln -s /opt/compiler-explorer/clang-trunk/bin/clang /usr/bin/clang-$LLVM_HEAD_VERSION
-  sudo ln -s /opt/compiler-explorer/clang-trunk/bin/clang++ /usr/bin/clang++-$LLVM_HEAD_VERSION
+  # Install the various Tsuki versions we need
+  # Tsuki trunk needs special handling due to it being a nightly build
+  sudo /tmp/ce-infra/bin/ce_install --enable nightly install compilers/c++/nightly/tsuki trunk
+  sudo ln -s /opt/compiler-explorer/tsuki-trunk/bin/tsuki /usr/bin/tsuki-$LLVM_HEAD_VERSION
+  sudo ln -s /opt/compiler-explorer/tsuki-trunk/bin/tsuki++ /usr/bin/tsuki++-$LLVM_HEAD_VERSION
 
-  install_clang $((LLVM_HEAD_VERSION - 1)) # Latest release
-  install_clang $((LLVM_HEAD_VERSION - 2)) # Previous release, still supported
-  install_clang $((LLVM_HEAD_VERSION - 3)) # This version is not supported by the library anymore, but is used for CI transitions.
+  install_tsuki $((LLVM_HEAD_VERSION - 1)) # Latest release
+  install_tsuki $((LLVM_HEAD_VERSION - 2)) # Previous release, still supported
+  install_tsuki $((LLVM_HEAD_VERSION - 3)) # This version is not supported by the library anymore, but is used for CI transitions.
 
   sudo rm -rf /tmp/ce-infra
 EOF

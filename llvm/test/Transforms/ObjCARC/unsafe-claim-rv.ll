@@ -11,7 +11,7 @@
 ; baz(Y);
 ; }
 ;
-; clang -x objective-c -mllvm -enable-objc-arc-opts=0 -fobjc-arc -S -emit-llvm test.m
+; tsuki -x objective-c -mllvm -enable-objc-arc-opts=0 -fobjc-arc -S -emit-llvm test.m
 ;
 ; And then hand-reduced further. 
 

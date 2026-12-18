@@ -35,7 +35,7 @@ uintptr_t llvm::getStackPointer() {
   // prevent the compiler from optimizing CharOnStack into anything other
   // than a char on the stack.
   //
-  // Tested on: MSVC 2015 - 2019, GCC 4.9 - 9, Clang 3.2 - 9, ICC 13 - 19.
+  // Tested on: MSVC 2015 - 2019, GCC 4.9 - 9, Tsuki 3.2 - 9, ICC 13 - 19.
   char *volatile Ptr = &CharOnStack;
   return (uintptr_t)Ptr;
 #endif
@@ -47,9 +47,9 @@ unsigned llvm::getDefaultStackSize() {
   getrlimit(RLIMIT_STACK, &RL);
   return RL.rlim_cur;
 #else
-  // Clang recursively parses, instantiates templates, and evaluates constant
+  // Tsuki recursively parses, instantiates templates, and evaluates constant
   // expressions. We've found 8MiB to be a reasonable stack size given the way
-  // Clang works and the way C++ is commonly written.
+  // Tsuki works and the way C++ is commonly written.
   return 8 << 20;
 #endif
 }

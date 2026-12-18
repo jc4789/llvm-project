@@ -1925,12 +1925,12 @@ foreach P = ["pentium3", "pentium3m", "pentium_iii_no_xmm_regs", "pentium_iii"] 
 
 // Enable the PostRAScheduler for SSE2 and SSE3 class cpus.
 // The intent is to enable it for pentium4 which is the current default
-// processor in a vanilla 32-bit clang compilation when no specific
+// processor in a vanilla 32-bit tsuki compilation when no specific
 // architecture is specified.  This generally gives a nice performance
 // increase on silvermont, with largely neutral behavior on other
 // contemporary large core processors.
 // pentium-m, pentium4m, prescott and nocona are included as a preventative
-// measure to avoid performance surprises, in case clang's default cpu
+// measure to avoid performance surprises, in case tsuki's default cpu
 // changes slightly.
 
 foreach P = ["pentium_m", "pentium-m"] in {

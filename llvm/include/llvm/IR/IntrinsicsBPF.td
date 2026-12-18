@@ -12,32 +12,32 @@
 
 // Specialized loads from packet
 let TargetPrefix = "bpf" in {  // All intrinsics start with "llvm.bpf."
-  def int_bpf_load_byte : ClangBuiltin<"__builtin_bpf_load_byte">,
+  def int_bpf_load_byte : TsukiBuiltin<"__builtin_bpf_load_byte">,
               DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_ptr_ty, llvm_i64_ty], [IntrReadMem]>;
-  def int_bpf_load_half : ClangBuiltin<"__builtin_bpf_load_half">,
+  def int_bpf_load_half : TsukiBuiltin<"__builtin_bpf_load_half">,
               DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_ptr_ty, llvm_i64_ty], [IntrReadMem]>;
-  def int_bpf_load_word : ClangBuiltin<"__builtin_bpf_load_word">,
+  def int_bpf_load_word : TsukiBuiltin<"__builtin_bpf_load_word">,
               DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_ptr_ty, llvm_i64_ty], [IntrReadMem]>;
-  def int_bpf_pseudo : ClangBuiltin<"__builtin_bpf_pseudo">,
+  def int_bpf_pseudo : TsukiBuiltin<"__builtin_bpf_pseudo">,
               Intrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty]>;
-  def int_bpf_preserve_field_info : ClangBuiltin<"__builtin_bpf_preserve_field_info">,
+  def int_bpf_preserve_field_info : TsukiBuiltin<"__builtin_bpf_preserve_field_info">,
               Intrinsic<[llvm_i32_ty], [llvm_anyptr_ty, llvm_i64_ty],
               [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_bpf_btf_type_id : ClangBuiltin<"__builtin_bpf_btf_type_id">,
+  def int_bpf_btf_type_id : TsukiBuiltin<"__builtin_bpf_btf_type_id">,
               Intrinsic<[llvm_i64_ty], [llvm_i32_ty, llvm_i64_ty],
               [IntrNoMem]>;
-  def int_bpf_preserve_type_info : ClangBuiltin<"__builtin_bpf_preserve_type_info">,
+  def int_bpf_preserve_type_info : TsukiBuiltin<"__builtin_bpf_preserve_type_info">,
               Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i64_ty],
               [IntrNoMem]>;
-  def int_bpf_preserve_enum_value : ClangBuiltin<"__builtin_bpf_preserve_enum_value">,
+  def int_bpf_preserve_enum_value : TsukiBuiltin<"__builtin_bpf_preserve_enum_value">,
               Intrinsic<[llvm_i64_ty], [llvm_i32_ty, llvm_ptr_ty, llvm_i64_ty],
               [IntrNoMem]>;
-  def int_bpf_passthrough : ClangBuiltin<"__builtin_bpf_passthrough">,
+  def int_bpf_passthrough : TsukiBuiltin<"__builtin_bpf_passthrough">,
               Intrinsic<[llvm_any_ty], [llvm_i32_ty, llvm_any_ty], [IntrNoMem]>;
-  def int_bpf_compare : ClangBuiltin<"__builtin_bpf_compare">,
+  def int_bpf_compare : TsukiBuiltin<"__builtin_bpf_compare">,
               Intrinsic<[llvm_i1_ty], [llvm_i32_ty, llvm_anyint_ty, llvm_anyint_ty],
               [IntrNoMem]>;
-  def int_bpf_getelementptr_and_load : ClangBuiltin<"__builtin_bpf_getelementptr_and_load">,
+  def int_bpf_getelementptr_and_load : TsukiBuiltin<"__builtin_bpf_getelementptr_and_load">,
               Intrinsic<[llvm_any_ty],
                         [llvm_ptr_ty,     // base ptr for getelementptr
                          llvm_i1_ty,      // volatile
@@ -56,7 +56,7 @@ let TargetPrefix = "bpf" in {  // All intrinsics start with "llvm.bpf."
                          ImmArg    <ArgIndex<4>>, // alignment
                          ImmArg    <ArgIndex<5>>, // inbounds
                         ]>;
-  def int_bpf_getelementptr_and_store : ClangBuiltin<"__builtin_bpf_getelementptr_and_store">,
+  def int_bpf_getelementptr_and_store : TsukiBuiltin<"__builtin_bpf_getelementptr_and_store">,
               Intrinsic<[],
                         [llvm_any_ty,     // value to store
                          llvm_ptr_ty,     // base ptr for getelementptr

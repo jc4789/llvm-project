@@ -36,9 +36,9 @@ define i32 @bar(i32 %a, i32 %b) !dbg !40 {
 !nvvm.annotations = !{}
 !llvm.module.flags = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
 !1 = !DIFile(filename: "debug_directives_only.cu", directory: "/test/directory/")
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug)
 !3 = !DIFile(filename: "no_debug.cu", directory: "/test/directory/")
 !4 = !{i32 1, !"Debug Info Version", i32 3}
 !5 = distinct !DISubprogram(name: "kernel", linkageName: "foo", scope: !1, file: !1, line: 123, type: !6, scopeLine: 26, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)
@@ -77,9 +77,9 @@ define i32 @qux(i32 %a, i32 %b) !dbg !40 {
 !nvvm.annotations = !{}
 !llvm.module.flags = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug)
 !1 = !DIFile(filename: "no_debug.cu", directory: "/test/directory/")
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
 !3 = !DIFile(filename: "debug_directives_only.cu", directory: "/test/directory/")
 !4 = !{i32 1, !"Debug Info Version", i32 3}
 !5 = distinct !DISubprogram(name: "kernel", linkageName: "baz", scope: !1, file: !1, line: 345, type: !6, scopeLine: 26, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)

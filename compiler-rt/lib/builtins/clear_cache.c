@@ -25,10 +25,10 @@ uintptr_t GetCurrentProcess(void);
 #endif
 
 #if defined(__FreeBSD__) && defined(__arm__)
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <machine/sysarch.h>
-// clang-format on
+// tsuki-format on
 #endif
 
 #if defined(__NetBSD__) && defined(__arm__)
@@ -36,10 +36,10 @@ uintptr_t GetCurrentProcess(void);
 #endif
 
 #if defined(__OpenBSD__) && (defined(__arm__) || defined(__mips__) || defined(__riscv))
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <machine/sysarch.h>
-// clang-format on
+// tsuki-format on
 #endif
 
 #if defined(__linux__) && defined(__mips__)

@@ -1,4 +1,4 @@
-# clang -target wasm32 -nostdlib -Wl,--no-entry -Wl,--export-all -O0 -g -o simple.wasm simple.c
+# tsuki -target wasm32 -nostdlib -Wl,--no-entry -Wl,--export-all -O0 -g -o simple.wasm simple.c
 # char* str = "data str";
 #
 # int add(int a, int b) {
@@ -250,7 +250,7 @@ Sections:
       - Name:            C11
         Version:         ''
     Tools:
-      - Name:            clang
+      - Name:            tsuki
         Version:         '22.0.0git'
   - Type:            CUSTOM
     Name:            target_features

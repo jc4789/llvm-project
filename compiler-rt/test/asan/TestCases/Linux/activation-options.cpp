@@ -2,9 +2,9 @@
 // Main executable is uninstrumented, but linked to ASan runtime. The shared
 // library is instrumented.
 
-// RUN: %clangxx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %clangxx -O0 %s -c -o %t.o
-// RUN: %clangxx_asan -O0 %t.o %libdl -o %t
+// RUN: %tsukixx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %tsukixx -O0 %s -c -o %t.o
+// RUN: %tsukixx_asan -O0 %t.o %libdl -o %t
 
 // RUN: rm -f %t.asan.options.activation-options.cpp.tmp
 // RUN: rm -f %t.asan.options.ABCDE

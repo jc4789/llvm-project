@@ -1,7 +1,7 @@
-// RUN: %clangxx -fsanitize=realtime %s -o %t
+// RUN: %tsukixx -fsanitize=realtime %s -o %t
 // RUN: %env_rtsan_opts="halt_on_error=false" %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-RTSAN,CHECK
 
-// RUN: %clangxx %s -o %t
+// RUN: %tsukixx %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // UNSUPPORTED: ios
@@ -36,9 +36,9 @@ public:
 };
 
 // Apple has deprecated `syscall`, ignore that error
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-int main() [[clang::nonblocking]] {
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+int main() [[tsuki::nonblocking]] {
   ScopedFileCleanup cleanup;
 
   {
@@ -70,7 +70,7 @@ int main() [[clang::nonblocking]] {
   unlink(GetTemporaryFilePath());
   printf("DONE\n");
 }
-#pragma clang diagnostic pop
+#pragma tsuki diagnostic pop
 
 // CHECK-NOT: ASSERTION FAILED
 // CHECK-RTSAN-COUNT-6: Intercepted call to real-time unsafe function `syscall`

@@ -12,7 +12,7 @@
 ;;   b();
 ;; }
 ;;
-;; $ clang -O1 -g test.c -emit-llvm -S -o -
+;; $ tsuki -O1 -g test.c -emit-llvm -S -o -
 ;;
 ;; Check the assignment c[d] isn't tracked (--implicit-check-not and
 ;; no assertion triggered, see llvm.org/PR65004).
@@ -61,7 +61,7 @@ declare void @llvm.dbg.assign(metadata, metadata, metadata, metadata, metadata, 
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "a", scope: !2, file: !3, line: 1, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 17.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 17.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.c", directory: "/")
 !4 = !{!0}
 !5 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
@@ -72,7 +72,7 @@ declare void @llvm.dbg.assign(metadata, metadata, metadata, metadata, metadata, 
 !10 = !{i32 7, !"PIE Level", i32 2}
 !11 = !{i32 7, !"uwtable", i32 2}
 !12 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!13 = !{!"clang version 17.0.0"}
+!13 = !{!"tsuki version 17.0.0"}
 !14 = distinct !DISubprogram(name: "b", scope: !3, file: !3, line: 2, type: !15, scopeLine: 2, flags: DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !17)
 !15 = !DISubroutineType(types: !16)
 !16 = !{null}

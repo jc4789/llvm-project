@@ -1,6 +1,6 @@
 // Test thread_local_quarantine_size_kb
 
-// RUN: %clangxx_asan  %s -o %t
+// RUN: %tsukixx_asan  %s -o %t
 // RUN: %env_asan_opts=thread_local_quarantine_size_kb=64:quarantine_size_mb=64:verbosity=1 %run %t 2>&1 | \
 // RUN:   FileCheck %s --allow-empty --check-prefix=CHECK-SMALL-LOCAL-CACHE-SMALL-OVERHEAD
 // RUN: %env_asan_opts=thread_local_quarantine_size_kb=0:quarantine_size_mb=0 %run %t 2>&1 | \

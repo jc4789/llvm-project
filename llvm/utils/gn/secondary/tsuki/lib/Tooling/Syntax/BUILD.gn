@@ -1,0 +1,22 @@
+static_library("Syntax") {
+  output_name = "tsukiToolingSyntax"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/include/tsuki/Tooling/Syntax:Nodes",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//llvm/lib/Support",
+  ]
+  public_deps = [ "//tsuki/include/tsuki/Tooling/Syntax:NodeClasses" ]
+  sources = [
+    "BuildTree.cpp",
+    "ComputeReplacements.cpp",
+    "Mutations.cpp",
+    "Nodes.cpp",
+    "Synthesis.cpp",
+    "TokenBufferTokenManager.cpp",
+    "Tokens.cpp",
+    "Tree.cpp",
+  ]
+}

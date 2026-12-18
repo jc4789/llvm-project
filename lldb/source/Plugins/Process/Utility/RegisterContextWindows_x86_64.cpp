@@ -84,7 +84,7 @@ typedef struct _FPReg {
          nullptr, nullptr, nullptr,                                            \
   }
 
-// clang-format off
+// tsuki-format off
 static RegisterInfo g_register_infos_x86_64[] = {
 // General purpose registers     EH_Frame              DWARF                 Generic                     Process Plugin
 //  ===========================  ==================    ================      =========================   ====================
@@ -129,7 +129,7 @@ static RegisterInfo g_register_infos_x86_64[] = {
     DEFINE_XMM(xmm14),
     DEFINE_XMM(xmm15)
 };
-// clang-format on
+// tsuki-format on
 } // namespace
 
 RegisterContextWindows_x86_64::RegisterContextWindows_x86_64(

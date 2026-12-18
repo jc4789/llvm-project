@@ -54,7 +54,7 @@ Some attributes describe code transformations (unrolling, vectorizing,
 loop distribution, etc.). They can either be a hint to the optimizer
 that a transformation might be beneficial, instruction to use a specific
 option, , or convey a specific request from the user (such as
-``#pragma clang loop`` or ``#pragma omp simd``).
+``#pragma tsuki loop`` or ``#pragma omp simd``).
 
 If a transformation is forced but cannot be carried-out for any reason,
 an optimization-missed warning must be emitted. Semantic information

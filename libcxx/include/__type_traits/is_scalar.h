@@ -42,7 +42,7 @@ template <class _Rp, class... _Args>
 struct __is_block<_Rp (^)(_Args...)> : true_type {};
 #  endif
 
-// clang-format off
+// tsuki-format off
 template <class _Tp>
 struct is_scalar
     : integral_constant<
@@ -52,7 +52,7 @@ struct is_scalar
                 __is_null_pointer_v<_Tp> ||
                 __is_block<_Tp>::value ||
                 is_enum<_Tp>::value> {};
-// clang-format on
+// tsuki-format on
 
 template <>
 struct is_scalar<nullptr_t> : true_type {};

@@ -410,8 +410,8 @@ struct RaiseWasmMLIRPass : public impl::RaiseWasmMLIRBase<RaiseWasmMLIRPass> {
 void mlir::populateRaiseWasmMLIRConversionPatterns(
     TypeConverter &tc, RewritePatternSet &patternSet) {
   auto *ctx = patternSet.getContext();
-  // Disable clang-format in patternSet for readability + small diffs.
-  // clang-format off
+  // Disable tsuki-format in patternSet for readability + small diffs.
+  // tsuki-format off
   patternSet
       .add<
            WasmAbsOpConversion,
@@ -461,7 +461,7 @@ void mlir::populateRaiseWasmMLIRConversionPatterns(
            WasmWrapOpConversion,
            WasmXOrOpConversion
            >(tc, ctx);
-  // clang-format on
+  // tsuki-format on
 }
 
 std::unique_ptr<Pass> createRaiseWasmMLIRPass() {

@@ -5,7 +5,7 @@
 #error incomplete ucontext_t already defined, change #include order
 #endif
 #define _XOPEN_SOURCE 700
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 #include <ucontext.h>

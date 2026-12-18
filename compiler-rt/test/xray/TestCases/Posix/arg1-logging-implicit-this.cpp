@@ -1,6 +1,6 @@
 // Intercept the implicit 'this' argument of class member functions.
 //
-// RUN: %clangxx_xray -g -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -g -std=c++11 %s -o %t
 // RUN: rm -f log-args-this-*
 // RUN: env XRAY_OPTIONS="patch_premain=true verbosity=1 xray_logfile_base=log-args-this-" %run %t
 
@@ -11,7 +11,7 @@
 
 class A {
  public:
-  [[clang::xray_always_instrument, clang::xray_log_args(1)]] void f() {
+  [[tsuki::xray_always_instrument, tsuki::xray_log_args(1)]] void f() {
     // does nothing.
   }
 };

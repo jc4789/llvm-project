@@ -58,7 +58,7 @@ ProgramHeaders:
 
 ## Test that --section works with --fault-map-section.
 # RUN: yaml2obj %s --docnum=2 -o %t.o
-# RUN: llvm-objdump %t.o --fault-map-section -j __clangast \
+# RUN: llvm-objdump %t.o --fault-map-section -j __tsukiast \
 # RUN:   | FileCheck %s --check-prefixes=FAULTMAP,NO-FAULTMAP
 # RUN: llvm-objdump %t.o --fault-map-section -j .llvm_faultmaps \
 # RUN:   | FileCheck %s --check-prefixes=FAULTMAP,WITH-FAULTMAP
@@ -68,14 +68,14 @@ ProgramHeaders:
 # WITH-FAULTMAP-NEXT: Version: 0x1
 # WITH-FAULTMAP-NEXT: NumFunctions: 0
 
-## Test that --section works with --raw-clang-ast.
-# RUN: llvm-objdump %t.o --raw-clang-ast -j .llvm_faultmaps \
+## Test that --section works with --raw-tsuki-ast.
+# RUN: llvm-objdump %t.o --raw-tsuki-ast -j .llvm_faultmaps \
 # RUN:   | FileCheck %s --check-prefix=NO-AST --allow-empty
-# RUN: llvm-objdump %t.o --raw-clang-ast -j __clangast \
-# RUN:   | FileCheck %s --check-prefix=CLANG-AST
+# RUN: llvm-objdump %t.o --raw-tsuki-ast -j __tsukiast \
+# RUN:   | FileCheck %s --check-prefix=TSUKI-AST
 
 # NO-AST-NOT: {{.}}
-# CLANG-AST: foobar
+# TSUKI-AST: foobar
 
 --- !ELF
 FileHeader:
@@ -87,7 +87,7 @@ Sections:
   - Name:    .llvm_faultmaps
     Type:    SHT_PROGBITS
     Content: '0100000000000000'
-  - Name:    __clangast
+  - Name:    __tsukiast
     Type:    SHT_PROGBITS
     Content: '666f6f626172' # "foobar"
 

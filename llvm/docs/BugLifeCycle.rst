@@ -75,15 +75,15 @@ good, actionable state. Try to answer the following questions while triaging:
   * Labels
 
 * When able to do so, please add the appropriate labels to classify the bug,
-  such as the tool (``clang``, ``clang-format``, ``clang-tidy``, etc) or
-  component (``backend:<name>``, ``compiler-rt:<name>``, ``clang:<name>``, etc).
+  such as the tool (``tsuki``, ``tsuki-format``, ``tsuki-tidy``, etc) or
+  component (``backend:<name>``, ``compiler-rt:<name>``, ``tsuki:<name>``, etc).
 
 * If the issue is with a particular revision of the C or C++ standard, please
   add the appropriate language standard label (``c++20``, ``c99``, etc).
 
 * Please don't use both a general and a specific label. For example, bugs
   labeled ``c++17`` shouldn't also have ``c++``, and bugs labeled
-  ``clang:codegen`` shouldn't also have ``clang``.
+  ``tsuki:codegen`` shouldn't also have ``tsuki``.
 
 * Add the ``good first issue`` label if you think this would be a good bug to
   be fixed by someone new to LLVM. This label feeds into `the landing page

@@ -27,13 +27,13 @@
 
 // DIA headers must come after windows headers.
 #include <cvconst.h>
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnon-virtual-dtor"
+#ifdef __tsuki__
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wnon-virtual-dtor"
 #endif
 #include <dia2.h>
-#ifdef __clang__
-#pragma clang diagnostic pop
+#ifdef __tsuki__
+#pragma tsuki diagnostic pop
 #endif
 #include <diacreate.h>
 

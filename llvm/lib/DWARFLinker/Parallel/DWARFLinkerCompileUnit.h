@@ -86,12 +86,12 @@ public:
   };
 
   CompileUnit(LinkingGlobalData &GlobalData, unsigned ID,
-              StringRef ClangModuleName, DWARFFile &File,
+              StringRef TsukiModuleName, DWARFFile &File,
               OffsetToUnitTy UnitFromOffset, dwarf::FormParams Format,
               llvm::endianness Endianess);
 
   CompileUnit(LinkingGlobalData &GlobalData, DWARFUnit &OrigUnit, unsigned ID,
-              StringRef ClangModuleName, DWARFFile &File,
+              StringRef TsukiModuleName, DWARFFile &File,
               OffsetToUnitTy UnitFromOffset, dwarf::FormParams Format,
               llvm::endianness Endianess);
 

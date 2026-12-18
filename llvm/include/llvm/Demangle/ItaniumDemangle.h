@@ -31,9 +31,9 @@
 #include <type_traits>
 #include <utility>
 
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wunused-template"
+#if defined(__tsuki__)
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wunused-template"
 #endif
 
 DEMANGLE_NAMESPACE_BEGIN
@@ -5147,7 +5147,7 @@ Node *AbstractManglingParser<Derived, Alloc>::parseRequiresExpr() {
       // the requires expression is already inside a constraint expression, in
       // which case it makes no difference, or we're in a requires-expression
       // that might be partially-substituted, where the language behavior is
-      // not yet settled and clang mangles after substitution.
+      // not yet settled and tsuki mangles after substitution.
       Node *NestedReq = getDerived().parseExpr();
       if (NestedReq == nullptr)
         return nullptr;
@@ -6259,8 +6259,8 @@ inline void OutputBuffer::printRight(const Node &N) { N.printRight(*this); }
 
 DEMANGLE_NAMESPACE_END
 
-#if defined(__clang__)
-#pragma clang diagnostic pop
+#if defined(__tsuki__)
+#pragma tsuki diagnostic pop
 #endif
 
 #endif // DEMANGLE_ITANIUMDEMANGLE_H

@@ -48,7 +48,7 @@ struct __make_signed<_Tp, true> {
   typedef typename __find_first<__signed_types, sizeof(_Tp)>::type type;
 };
 
-// clang-format off
+// tsuki-format off
 template <> struct __make_signed<bool,               true> {};
 template <> struct __make_signed<  signed short,     true> {typedef short     type;};
 template <> struct __make_signed<unsigned short,     true> {typedef short     type;};
@@ -62,7 +62,7 @@ template <> struct __make_signed<unsigned long long, true> {typedef long long ty
 template <> struct __make_signed<__int128_t,         true> {typedef __int128_t type;};
 template <> struct __make_signed<__uint128_t,        true> {typedef __int128_t type;};
 #  endif
-// clang-format on
+// tsuki-format on
 
 template <class _Tp>
 using __make_signed_t = __copy_cv_t<_Tp, typename __make_signed<__remove_cv_t<_Tp> >::type>;

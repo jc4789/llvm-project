@@ -681,7 +681,7 @@ bool X86ExpandPseudoImpl::expandMI(MachineBasicBlock &MBB,
       MI.removeOperand(i);
     unsigned Opc;
     switch (Opcode) {
-      // clang-format off
+      // tsuki-format off
     case X86::PTCMMIMFP16PSV:  Opc = X86::TCMMIMFP16PS; break;
     case X86::PTCMMRLFP16PSV:  Opc = X86::TCMMRLFP16PS; break;
     case X86::PTDPBSSDV:   Opc = X86::TDPBSSD; break;
@@ -694,7 +694,7 @@ bool X86ExpandPseudoImpl::expandMI(MachineBasicBlock &MBB,
     case X86::PTDPBHF8PSV: Opc = X86::TDPBHF8PS; break;
     case X86::PTDPHBF8PSV: Opc = X86::TDPHBF8PS; break;
     case X86::PTDPHF8PSV: Opc = X86::TDPHF8PS; break;
-    // clang-format on
+    // tsuki-format on
     default:
       llvm_unreachable("Unexpected Opcode");
     }

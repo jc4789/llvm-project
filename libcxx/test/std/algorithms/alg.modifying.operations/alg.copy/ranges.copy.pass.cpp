@@ -58,7 +58,7 @@ static_assert(!HasCopyR<InputRangeNotSentinelEqualityComparableWith, int*>);
 
 static_assert(std::is_same_v<std::ranges::copy_result<int, long>, std::ranges::in_out_result<int, long>>);
 
-// clang-format off
+// tsuki-format off
 template <class In, class Out, class Sent = In>
 constexpr void test_iterators() {
   { // simple test
@@ -100,7 +100,7 @@ constexpr void test_iterators() {
     }
   }
 }
-// clang-format on
+// tsuki-format on
 
 #if TEST_STD_VER >= 23
 constexpr bool test_vector_bool(std::size_t N) {

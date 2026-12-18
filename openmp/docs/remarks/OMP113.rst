@@ -41,7 +41,7 @@ target device.
 
 .. code-block:: console
 
-   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass-missed=openmp-opt omp113.cpp
+   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass-missed=openmp-opt omp113.cpp
    missed.cpp:4:7: remark: Could not move globalized variable to the stack. Variable is
    potentially captured in call. Mark parameter as `__attribute__((noescape))` to
    override. [OMP113]
@@ -70,7 +70,7 @@ correct.
 
 .. code-block:: console
 
-   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp113.cpp
+   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp113.cpp
    missed.cpp:4:7: remark: Moving globalized variable to the stack. [OMP110]
    int x;
        ^

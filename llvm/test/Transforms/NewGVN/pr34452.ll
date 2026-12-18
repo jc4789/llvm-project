@@ -40,7 +40,7 @@ declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 6.0.0 (trunk 311664) (llvm/trunk 311666)"}
+!0 = !{!"tsuki version 6.0.0 (trunk 311664) (llvm/trunk 311666)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

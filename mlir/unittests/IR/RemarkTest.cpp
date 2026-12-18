@@ -243,7 +243,7 @@ TEST(Remark, TestOutputOptimizationRemarkDiagnostic) {
     remark::failed(loc, remark::RemarkOpts::name("").category(categoryUnroll))
         << remark::reason("failed due to unsupported pattern");
   }
-  // clang-format off
+  // tsuki-format off
   // Remarks now include RemarkId=N, so use substring checks.
   unsigned long expectedSize = 5;
   ASSERT_EQ(seenMsg.size(), expectedSize);
@@ -267,7 +267,7 @@ TEST(Remark, TestOutputOptimizationRemarkDiagnostic) {
   EXPECT_THAT(seenMsg[4], HasSubstr("[Failure]"));
   EXPECT_THAT(seenMsg[4], HasSubstr("Category:Unroll |"));
   EXPECT_THAT(seenMsg[4], HasSubstr("Reason=\"failed due to unsupported pattern\""));
-  // clang-format on
+  // tsuki-format on
 }
 
 /// Custom remark streamer that prints remarks to stderr.

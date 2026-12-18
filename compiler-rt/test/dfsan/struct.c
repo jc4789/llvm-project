@@ -1,5 +1,5 @@
-// RUN: %clang_dfsan %s -O1 -o %t && %run %t
-// RUN: %clang_dfsan %s -O0 -DO0 -o %t && %run %t
+// RUN: %tsuki_dfsan %s -O1 -o %t && %run %t
+// RUN: %tsuki_dfsan %s -O0 -DO0 -o %t && %run %t
 
 #include <assert.h>
 #include <sanitizer/dfsan_interface.h>

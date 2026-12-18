@@ -1,6 +1,6 @@
 // Check that constructors and destructors are run in the expected order.
 //
-// RUN: %clang -c -o %t.o %s
+// RUN: %tsuki -c -o %t.o %s
 // RUN: %llvm_jitlink %t.o | FileCheck %s
 //
 // REQUIRES: system-linux && host-arch-compatible

@@ -140,7 +140,7 @@ main:                                           # @main
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string_producer:
-	.asciz	"clang version 12.0.0" # string offset=0
+	.asciz	"tsuki version 12.0.0" # string offset=0
 .Linfo_string_source:
 	.asciz	"source.c" # string offset=130
 .Linfo_string_directory:
@@ -149,7 +149,7 @@ main:                                           # @main
 	.asciz	"main"
 .Linfo_string_int:
 	.asciz	"int"
-	.ident	"clang version 12.0.0"
+	.ident	"tsuki version 12.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 

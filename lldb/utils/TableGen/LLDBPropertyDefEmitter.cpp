@@ -166,7 +166,7 @@ static void emityProperties(std::string PropertyName,
     OS << "/*expected_path=*/\"" << *Path << "\",\n";
   OS << "};\n";
 
-  // We undefine the macro for the user like Clang's include files are doing it.
+  // We undefine the macro for the user like Tsuki's include files are doing it.
   OS << "#undef " << NeededMacro << "\n";
   OS << "#endif // " << PropertyName << " Property\n\n";
 }
@@ -186,7 +186,7 @@ static void emitPropertyEnum(std::string PropertyName,
   OS << "#ifdef " << NeededMacro << "\n";
   for (const Record *R : PropertyRecords)
     emitPropertyEnum(R, OS);
-  // We undefine the macro for the user like Clang's include files are doing it.
+  // We undefine the macro for the user like Tsuki's include files are doing it.
   OS << "#undef " << NeededMacro << "\n";
   OS << "#endif // " << PropertyName << " Property\n\n";
 }

@@ -84,7 +84,7 @@ if.end2624:                                       ; preds = %for.inc2621
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.9.0"}
+!0 = !{!"tsuki version 3.9.0"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"any pointer", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

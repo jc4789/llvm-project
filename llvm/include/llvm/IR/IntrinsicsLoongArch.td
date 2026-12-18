@@ -59,7 +59,7 @@ defm int_loongarch_masked_cmpxchg : MaskedAtomicRMWFiveOpIntrinsics;
 class BaseInt<list<LLVMType> ret_types, list<LLVMType> param_types,
               list<IntrinsicProperty> intr_properties = []>
     : Intrinsic<ret_types, param_types, intr_properties>,
-      ClangBuiltin<!subst("int_loongarch", "__builtin_loongarch", NAME)>;
+      TsukiBuiltin<!subst("int_loongarch", "__builtin_loongarch", NAME)>;
 
 def int_loongarch_break : BaseInt<[], [llvm_i32_ty], [ImmArg<ArgIndex<0>>]>;
 def int_loongarch_cacop_d : BaseInt<[], [llvm_i64_ty, llvm_i64_ty, llvm_i64_ty],
@@ -143,12 +143,12 @@ def int_loongarch_frsqrte_d : BaseInt<[llvm_double_ty], [llvm_double_ty],
 class VecInt<list<LLVMType> ret_types, list<LLVMType> param_types,
              list<IntrinsicProperty> intr_properties = []>
     : Intrinsic<ret_types, param_types, intr_properties>,
-      ClangBuiltin<!subst("int_loongarch", "__builtin", NAME)>;
+      TsukiBuiltin<!subst("int_loongarch", "__builtin", NAME)>;
 
 class DefaultAttrsVecInt<list<LLVMType> ret_types, list<LLVMType> param_types,
              list<IntrinsicProperty> intr_properties = []>
     : DefaultAttrsIntrinsic<ret_types, param_types, intr_properties>,
-      ClangBuiltin<!subst("int_loongarch", "__builtin", NAME)>;
+      TsukiBuiltin<!subst("int_loongarch", "__builtin", NAME)>;
 
 //===----------------------------------------------------------------------===//
 // LSX

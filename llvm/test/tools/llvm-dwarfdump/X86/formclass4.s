@@ -16,7 +16,7 @@ e foo() {
   return *E;
 }
 #--- gen
-clang --target=x86_64-apple-macosx -O2 -gdwarf-4 -S a.cpp -o -
+tsuki --target=x86_64-apple-macosx -O2 -gdwarf-4 -S a.cpp -o -
 .endif
 
 	.section	__TEXT,__text,regular,pure_instructions
@@ -62,7 +62,7 @@ Lfunc_end0:
                                         ## -- End function
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"clang version 9.0.0 (git@github.com:llvm/llvm-project.git 10de39548976ae224709acdc1c337e33cf12f3c0)" ## string offset=0
+	.asciz	"tsuki version 9.0.0 (git@github.com:llvm/llvm-project.git 10de39548976ae224709acdc1c337e33cf12f3c0)" ## string offset=0
 	.asciz	"a.cpp"                 ## string offset=100
 	.asciz	"/private/tmp"          ## string offset=106
 	.asciz	"foo"                   ## string offset=119

@@ -35,7 +35,7 @@ ret
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"clang version SENTINEL" # Null-terminated compiler version string
+	.asciz	"tsuki version SENTINEL" # Null-terminated compiler version string
 	.p2align	2
 .Ltmp8:
 .Ltmp6:

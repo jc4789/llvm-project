@@ -1,4 +1,4 @@
-// RUN: %clangxx -O0 %s -o %t && %run %t
+// RUN: %tsukixx -O0 %s -o %t && %run %t
 
 #include <assert.h>
 #include <locale.h>

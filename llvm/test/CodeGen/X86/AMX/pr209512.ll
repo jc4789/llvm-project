@@ -18,7 +18,7 @@ attributes #2 = { nounwind }
 !llvm.dbg.cu = !{!1}
 
 !0 = !{i32 2, !"Debug Info Version", i32 3}
-!1 = distinct !DICompileUnit(language: DW_LANG_C11, file: !2, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, nameTableKind: None)
+!1 = distinct !DICompileUnit(language: DW_LANG_C11, file: !2, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, nameTableKind: None)
 !2 = !DIFile(filename: "test.c", directory: "/tmp")
 !3 = !{}
 !4 = distinct !DISubprogram(name: "test_debug_instr", linkageName: "test_debug_instr", scope: !2, file: !2, line: 1, type: !9, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !1, retainedNodes: !3)

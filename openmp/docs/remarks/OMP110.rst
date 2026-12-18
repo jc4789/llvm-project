@@ -44,7 +44,7 @@ Fortunately, this optimization can undo this by looking at its usage.
 
 .. code-block:: console
 
-  $ clang++ -fopenmp -fopenmp-targets=nvptx64 omp110.cpp -O1 -Rpass=openmp-opt
+  $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 omp110.cpp -O1 -Rpass=openmp-opt
   omp110.cpp:6:7: remark: Moving globalized variable to the stack. [OMP110]
     int x;
         ^
@@ -67,9 +67,9 @@ the current scope, but they can again be removed once the usage is visible.
 
 .. code-block:: console
 
-  $ clang++ -fopenmp -fopenmp-targets=nvptx64 omp110.cpp -O1 -Rpass=openmp-opt
+  $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 omp110.cpp -O1 -Rpass=openmp-opt
   In file included from omp110.cpp:1:
-  In file included from /usr/bin/clang/lib/clang/13.0.0/include/openmp_wrappers/complex:27:
+  In file included from /usr/bin/tsuki/lib/tsuki/13.0.0/include/openmp_wrappers/complex:27:
   /usr/include/c++/8/complex:328:20: remark: Moving globalized variable to the stack. [OMP110]
         complex<_Tp> __r = __x;
                      ^

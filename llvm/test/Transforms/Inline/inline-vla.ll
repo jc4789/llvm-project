@@ -30,4 +30,4 @@ declare void @llvm.memcpy.p0.p0.i64(ptr nocapture, ptr nocapture readonly, i64, 
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.5.0 (trunk 205695) (llvm/trunk 205706)"}
+!0 = !{!"tsuki version 3.5.0 (trunk 205695) (llvm/trunk 205706)"}

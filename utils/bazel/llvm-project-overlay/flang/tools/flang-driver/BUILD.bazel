@@ -20,9 +20,9 @@ cc_binary(
         "fc1_main.cpp",
     ],
     deps = [
-        "//clang:basic",
-        "//clang:driver",
-        "//clang:options",
+        "//tsuki:basic",
+        "//tsuki:driver",
+        "//tsuki:options",
         "//flang:FrontendHeaders",
         "//flang:FrontendToolHeaders",
         "//flang:config",

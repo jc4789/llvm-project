@@ -1,31 +1,31 @@
-// RUN: %clangxx_cfi -c -DTU1 -o %t1.o %s
-// RUN: %clangxx_cfi -c -DTU2 -o %t2.o %S/../cfi/anon-namespace.cpp
-// RUN: %clangxx_cfi -o %t1 %t1.o %t2.o
+// RUN: %tsukixx_cfi -c -DTU1 -o %t1.o %s
+// RUN: %tsukixx_cfi -c -DTU2 -o %t2.o %S/../cfi/anon-namespace.cpp
+// RUN: %tsukixx_cfi -o %t1 %t1.o %t2.o
 // RUN: %expect_crash %run %t1 2>&1 | FileCheck --check-prefix=CFI %s
 
-// RUN: %clangxx_cfi -c -DTU1 -DB32 -o %t1.o %s
-// RUN: %clangxx_cfi -c -DTU2 -DB32 -o %t2.o %S/../cfi/anon-namespace.cpp
-// RUN: %clangxx_cfi -o %t2 %t1.o %t2.o
+// RUN: %tsukixx_cfi -c -DTU1 -DB32 -o %t1.o %s
+// RUN: %tsukixx_cfi -c -DTU2 -DB32 -o %t2.o %S/../cfi/anon-namespace.cpp
+// RUN: %tsukixx_cfi -o %t2 %t1.o %t2.o
 // RUN: %expect_crash %run %t2 2>&1 | FileCheck --check-prefix=CFI %s
 
-// RUN: %clangxx_cfi -c -DTU1 -DB64 -o %t1.o %s
-// RUN: %clangxx_cfi -c -DTU2 -DB64 -o %t2.o %S/../cfi/anon-namespace.cpp
-// RUN: %clangxx_cfi -o %t3 %t1.o %t2.o
+// RUN: %tsukixx_cfi -c -DTU1 -DB64 -o %t1.o %s
+// RUN: %tsukixx_cfi -c -DTU2 -DB64 -o %t2.o %S/../cfi/anon-namespace.cpp
+// RUN: %tsukixx_cfi -o %t3 %t1.o %t2.o
 // RUN: %expect_crash %run %t3 2>&1 | FileCheck --check-prefix=CFI %s
 
-// RUN: %clangxx_cfi -c -DTU1 -DBM -o %t1.o %s
-// RUN: %clangxx_cfi -c -DTU2 -DBM -o %t2.o %S/../cfi/anon-namespace.cpp
-// RUN: %clangxx_cfi -o %t4 %t1.o %t2.o
+// RUN: %tsukixx_cfi -c -DTU1 -DBM -o %t1.o %s
+// RUN: %tsukixx_cfi -c -DTU2 -DBM -o %t2.o %S/../cfi/anon-namespace.cpp
+// RUN: %tsukixx_cfi -o %t4 %t1.o %t2.o
 // RUN: %expect_crash %run %t4 2>&1 | FileCheck --check-prefix=CFI %s
 
-// RUN: %clangxx -c -DTU1 -o %t1.o %s
-// RUN: %clangxx -c -DTU2 -o %t2.o %S/../cfi/anon-namespace.cpp
-// RUN: %clangxx -o %t5 %t1.o %t2.o
+// RUN: %tsukixx -c -DTU1 -o %t1.o %s
+// RUN: %tsukixx -c -DTU2 -o %t2.o %S/../cfi/anon-namespace.cpp
+// RUN: %tsukixx -o %t5 %t1.o %t2.o
 // RUN: %run %t5 2>&1 | FileCheck --check-prefix=NCFI %s
 
-// RUN: %clangxx_cfi_diag -c -DTU1 -o %t1.o %s
-// RUN: %clangxx_cfi_diag -c -DTU2 -o %t2.o %S/../cfi/anon-namespace.cpp
-// RUN: %clangxx_cfi_diag -o %t6 %t1.o %t2.o
+// RUN: %tsukixx_cfi_diag -c -DTU1 -o %t1.o %s
+// RUN: %tsukixx_cfi_diag -c -DTU2 -o %t2.o %S/../cfi/anon-namespace.cpp
+// RUN: %tsukixx_cfi_diag -o %t6 %t1.o %t2.o
 // RUN: %run %t6 2>&1 | FileCheck --check-prefix=CFI-DIAG %s
 
 // Tests that the CFI mechanism treats classes in the anonymous namespace in

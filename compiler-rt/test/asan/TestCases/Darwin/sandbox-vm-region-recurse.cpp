@@ -1,9 +1,9 @@
 // Check that if mach_vm_region_recurse is disallowed by sandbox, we report a message saying so.
 
-// RUN: %clangxx_asan -O0 %s -o %t
+// RUN: %tsukixx_asan -O0 %s -o %t
 // RUN: not %run sandbox-exec -p '(version 1)(allow default)(deny syscall-mig (kernel-mig-routine mach_vm_region_recurse))' %t 2>&1 | FileCheck --check-prefix=CHECK-DENY %s
 // RUN: not %run %t 2>&1 | FileCheck --check-prefix=CHECK-ALLOW %s
-// RUN: %clangxx_asan -O3 %s -o %t
+// RUN: %tsukixx_asan -O3 %s -o %t
 // RUN: not %run sandbox-exec -p '(version 1)(allow default)(deny syscall-mig (kernel-mig-routine mach_vm_region_recurse))' %t 2>&1 | FileCheck --check-prefix=CHECK-DENY %s
 // RUN: not %run %t 2>&1 | FileCheck --check-prefix=CHECK-ALLOW %s
 

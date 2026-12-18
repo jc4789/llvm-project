@@ -1,7 +1,7 @@
 struct Outer {
   typedef int HookToOuter;
   // When importing this type, we have to import all of it before adding it
-  // via the FieldDecl to 'Outer'. If we don't do this, then Clang will
+  // via the FieldDecl to 'Outer'. If we don't do this, then Tsuki will
   // while adding 'NestedClassMember' ask for the full type of 'NestedClass'
   // which then will start pulling in the 'RefToOuter' member. That member
   // will import the typedef above and add it to 'Outer'. And adding a
@@ -13,9 +13,9 @@ struct Outer {
   } NestedClassMember;
 };
 
-// We query the members of base classes of a type by doing a lookup via Clang.
+// We query the members of base classes of a type by doing a lookup via Tsuki.
 // As this tests is trying to find a borked lookup, we need a base class here
-// to make our 'GetChildMemberWithName' use the Clang lookup.
+// to make our 'GetChildMemberWithName' use the Tsuki lookup.
 struct In : Outer {};
 
 In test_var;

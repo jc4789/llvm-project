@@ -48,7 +48,7 @@ class ForwardDeclarationTestCase(TestBase):
 
     @no_debug_info_test
     @skipIfDarwin
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(compiler_version=["<", "8.0"])
     def test_debug_names(self):
         """Test that we are able to find complete types when using DWARF v5
@@ -56,7 +56,7 @@ class ForwardDeclarationTestCase(TestBase):
         self.do_test(dict(CFLAGS_EXTRAS="-gdwarf-5 -gpubnames"))
 
     @no_debug_info_test
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     def test_simple_template_names(self):
         """Test that we are able to find complete types when using DWARF v5
         accelerator tables"""

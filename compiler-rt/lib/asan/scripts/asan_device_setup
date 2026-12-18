@@ -174,10 +174,10 @@ adb_wait_for_device
 
 get_device_arch ARCH ARCH64
 echo "Target architecture: $ARCH"
-ASAN_RT="libclang_rt.asan-$ARCH-android.so"
+ASAN_RT="libtsuki_rt.asan-$ARCH-android.so"
 if [[ -n $ARCH64 ]]; then
   echo "Target architecture: $ARCH64"
-  ASAN_RT64="libclang_rt.asan-$ARCH64-android.so"
+  ASAN_RT64="libtsuki_rt.asan-$ARCH64-android.so"
 fi
 
 RELEASE=$(adb_shell getprop ro.build.version.release)
@@ -237,12 +237,12 @@ elif [[ -f "$HERE/$ASAN_RT" ]]; then
 elif [[ $(basename "$HERE") == "bin" ]]; then
     # We could be in the toolchain's base directory.
     # Consider ../lib, ../lib/asan, ../lib/linux,
-    # ../lib/clang/$VERSION/lib/linux, and ../lib64/clang/$VERSION/lib/linux.
+    # ../lib/tsuki/$VERSION/lib/linux, and ../lib64/tsuki/$VERSION/lib/linux.
     P=$(ls "$HERE"/../lib/"$ASAN_RT" \
            "$HERE"/../lib/asan/"$ASAN_RT" \
            "$HERE"/../lib/linux/"$ASAN_RT" \
-           "$HERE"/../lib/clang/*/lib/linux/"$ASAN_RT" \
-           "$HERE"/../lib64/clang/*/lib/linux/"$ASAN_RT" 2>/dev/null | sort | tail -1)
+           "$HERE"/../lib/tsuki/*/lib/linux/"$ASAN_RT" \
+           "$HERE"/../lib64/tsuki/*/lib/linux/"$ASAN_RT" 2>/dev/null | sort | tail -1)
     if [[ -n "$P" ]]; then
         ASAN_RT_PATH="$(dirname "$P")"
     fi
@@ -310,10 +310,10 @@ fi
 
 ASAN_OPTIONS=start_deactivated=1
 
-# The name of a symlink to libclang_rt.asan-$ARCH-android.so used in LD_PRELOAD.
+# The name of a symlink to libtsuki_rt.asan-$ARCH-android.so used in LD_PRELOAD.
 # The idea is to have the same name in lib and lib64 to keep it from falling
 # apart when a 64-bit process spawns a 32-bit one, inheriting the environment.
-ASAN_RT_SYMLINK=symlink-to-libclang_rt.asan
+ASAN_RT_SYMLINK=symlink-to-libtsuki_rt.asan
 
 function generate_zygote_wrapper { # from, to
   local _from=$1

@@ -522,7 +522,7 @@ inline void PrintTo(char8_t c, ::std::ostream* os) {
 }
 #endif
 
-// gcc/clang __{u,}int128_t
+// gcc/tsuki __{u,}int128_t
 #if defined(__SIZEOF_INT128__)
 GTEST_API_ void PrintTo(__uint128_t v, ::std::ostream* os);
 GTEST_API_ void PrintTo(__int128_t v, ::std::ostream* os);

@@ -1,0 +1,12 @@
+[
+{
+  "directory": "DIR",
+  "command": "tsuki -E DIR/no-werror_input.cpp -IInputs -std=c++17 -Weverything -Werror",
+  "file": "DIR/no-werror.cpp"
+},
+{
+  "directory": "DIR",
+  "command": "tsuki-cl /E /IInputs /std:c++17 -Weverything -Werror -- DIR/no-werror_input_tsukicl.cpp",
+  "file": "DIR/no-werror_tsukicl.cpp"
+}
+]

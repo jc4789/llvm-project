@@ -1,9 +1,9 @@
 #include <set>
-#include <clang/AST/Decl.h>
+#include <tsuki/AST/Decl.h>
 #include "generator.h"
 
 using namespace std;
-using namespace clang;
+using namespace tsuki;
 
 class python_generator : public generator {
 private:

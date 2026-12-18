@@ -24,7 +24,7 @@
 ;    return v1->c + v2->c + v3->c + v4.c + v5;
 ;  }
 ; Compilation flag:
-;  clang -target bpf -O2 -g -S -emit-llvm t.c
+;  tsuki -target bpf -O2 -g -S -emit-llvm t.c
 
 ; Function Attrs: nofree norecurse nosync nounwind memory(argmem: readwrite, inaccessiblemem: readwrite)
 define dso_local i32 @use(ptr nofree noundef readonly captures(none) %0, ptr nofree noundef readonly captures(none) %1, ptr nofree noundef captures(address) %2, ptr nofree noundef captures(address) %3, i32 noundef %4) local_unnamed_addr #0 !dbg !11 {
@@ -84,13 +84,13 @@ attributes #0 = { nofree norecurse nosync nounwind memory(argmem: readwrite, ina
 !llvm.ident = !{!6}
 !llvm.errno.tbaa = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 19865cd9403e3a25d2ab36f87d28f3d212342a7e)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 19865cd9403e3a25d2ab36f87d28f3d212342a7e)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "t.c", directory: "/tmp/home/yhs/tests/typedef-tag-noptr", checksumkind: CSK_MD5, checksum: "837ae8c69aac4a5303c9a401fdefea04")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 7, !"frame-pointer", i32 2}
 !5 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!6 = !{!"clang version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 19865cd9403e3a25d2ab36f87d28f3d212342a7e)"}
+!6 = !{!"tsuki version 23.0.0git (git@github.com:yonghong-song/llvm-project.git 19865cd9403e3a25d2ab36f87d28f3d212342a7e)"}
 !7 = !{!8, !8, i64 0}
 !8 = !{!"int", !9, i64 0}
 !9 = !{!"omnipotent char", !10, i64 0}

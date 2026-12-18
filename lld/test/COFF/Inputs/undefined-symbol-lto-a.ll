@@ -62,7 +62,7 @@ attributes #2 = { nounwind }
 !4 = !{i32 7, !"PIC Level", i32 2}
 !5 = !{i32 1, !"ThinLTO", i32 0}
 !6 = !{i32 1, !"EnableSplitLTOUnit", i32 0}
-!7 = !{!"clang version 9.0.0 (git@github.com:llvm/llvm-project.git 1a285c27fdf6407ceed3398e015d00559f5f533d)"}
+!7 = !{!"tsuki version 9.0.0 (git@github.com:llvm/llvm-project.git 1a285c27fdf6407ceed3398e015d00559f5f533d)"}
 
 ^0 = module: (path: "t.obj", hash: (0, 0, 0, 0, 0))
 ^1 = gv: (name: "__ImageBase") ; guid = 434928772013489304

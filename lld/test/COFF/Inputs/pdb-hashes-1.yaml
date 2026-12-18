@@ -49,7 +49,7 @@ sections:
               BackendMinor:    0
               BackendBuild:    0
               BackendQFE:      0
-              Version:         'clang version 7.0.0 '
+              Version:         'tsuki version 7.0.0 '
       - !FrameData
         Frames:          
           - CodeSize:        65
@@ -147,7 +147,7 @@ sections:
         RelocOffset:     0
         RelocSegment:    0
         Blocks:          
-          - FileName:        'D:\src\llvmbuild\clang\Debug\x86\obj1.cpp'
+          - FileName:        'D:\src\llvmbuild\tsuki\Debug\x86\obj1.cpp'
             Lines:           
               - Offset:          0
                 LineStart:       3
@@ -170,16 +170,16 @@ sections:
               UDTName:         'NS::Foo'
       - !FileChecksums
         Checksums:       
-          - FileName:        'D:\src\llvmbuild\clang\Debug\x86\obj1.cpp'
+          - FileName:        'D:\src\llvmbuild\tsuki\Debug\x86\obj1.cpp'
             Kind:            MD5
             Checksum:        65C9E387F88362A8EB2B49539DD5A655
-          - FileName:        'D:\src\llvmbuild\clang\Debug\x86\obj.h'
+          - FileName:        'D:\src\llvmbuild\tsuki\Debug\x86\obj.h'
             Kind:            MD5
             Checksum:        D3AE9D06B0C1F06ABE75A0557053ED6B
       - !StringTable
         Strings:         
-          - 'D:\src\llvmbuild\clang\Debug\x86\obj1.cpp'
-          - 'D:\src\llvmbuild\clang\Debug\x86\obj.h'
+          - 'D:\src\llvmbuild\tsuki\Debug\x86\obj1.cpp'
+          - 'D:\src\llvmbuild\tsuki\Debug\x86\obj.h'
           - '$T0 .raSearch = $eip $T0 ^ = $esp $T0 4 + = '
           - '$T0 .raSearch = $eip $T0 ^ = $esp $T0 4 + = $ebp $T0 4 - ^ = '
           - '$T0 $ebp 4 + = $eip $T0 ^ = $esp $T0 4 + = $ebp $T0 4 - ^ = '
@@ -296,7 +296,7 @@ sections:
       - Kind:            LF_STRING_ID
         StringId:        
           Id:              0
-          String:          'D:\src\llvmbuild\clang\Debug\x86\obj.h'
+          String:          'D:\src\llvmbuild\tsuki\Debug\x86\obj.h'
       - Kind:            LF_UDT_SRC_LINE
         UdtSourceLine:   
           UDT:             4105
@@ -407,7 +407,7 @@ sections:
         RelocOffset:     0
         RelocSegment:    0
         Blocks:          
-          - FileName:        'D:\src\llvmbuild\clang\Debug\x86\obj.h'
+          - FileName:        'D:\src\llvmbuild\tsuki\Debug\x86\obj.h'
             Lines:           
               - Offset:          0
                 LineStart:       3

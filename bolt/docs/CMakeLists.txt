@@ -27,9 +27,9 @@ if (LLVM_ENABLE_DOXYGEN)
       "Filename of the Qt Compressed help file")
     set(BOLT_DOXYGEN_QHP_NAMESPACE "org.llvm.bolt" CACHE STRING
       "Namespace under which the intermediate Qt Help Project file lives")
-    set(BOLT_DOXYGEN_QHP_CUST_FILTER_NAME "Clang ${BOLT_VERSION}" CACHE STRING
+    set(BOLT_DOXYGEN_QHP_CUST_FILTER_NAME "Tsuki ${BOLT_VERSION}" CACHE STRING
       "See http://qt-project.org/doc/qt-4.8/qthelpproject.html#custom-filters")
-    set(BOLT_DOXYGEN_QHP_CUST_FILTER_ATTRS "Clang,${BOLT_VERSION}" CACHE STRING
+    set(BOLT_DOXYGEN_QHP_CUST_FILTER_ATTRS "Tsuki,${BOLT_VERSION}" CACHE STRING
       "See http://qt-project.org/doc/qt-4.8/qthelpproject.html#filter-attributes")
     set(bolt_doxygen_generate_qhp "YES")
     set(bolt_doxygen_qch_filename "${BOLT_DOXYGEN_QCH_FILENAME}")

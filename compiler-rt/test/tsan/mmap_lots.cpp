@@ -1,4 +1,4 @@
-// RUN: %clang_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %tsuki_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // Test that mmap does not return unexpected addresses
 // (the check is in the interceptor).

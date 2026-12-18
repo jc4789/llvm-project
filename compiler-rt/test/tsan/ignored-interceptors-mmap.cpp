@@ -1,4 +1,4 @@
-// RUN: %clangxx_tsan -O0 %s -o %t
+// RUN: %tsukixx_tsan -O0 %s -o %t
 // RUN: not %run %t          2>&1 | FileCheck %s --check-prefix=CHECK-RACE
 // Test size larger than clear_shadow_mmap_threshold, which is handled differently.
 // RUN: not %run %t - 262144 2>&1 | FileCheck %s --check-prefix=CHECK-RACE

@@ -14,14 +14,14 @@ Ideas for things to do:
 
 - cross builds using GN's toolchain feature
 
-- move clang_tablegen into lib/ for private files
+- move tsuki_tablegen into lib/ for private files
 - add dead code stripping
 - move run_tablegen.py from build to tablegen folder
-- figure out why -Iclang/Support gets added so often
+- figure out why -Itsuki/Support gets added so often
   => https://groups.google.com/a/chromium.org/forum/?oldui=1#!msg/gn-dev/0S7KRGIXcDI/E4ahA1jQFQAJ
   => Fixed in https://gn-review.googlesource.com/c/gn/+/11701 !
      `llvm/utils/gn/get.py` to get new gn binary with the fix
 - plugin() template with working rpath, exports thingers
-  - then port clang_build_examples and enable by default so that clang
+  - then port tsuki_build_examples and enable by default so that tsuki
     plugin tests run by default
 - plugin_host() template

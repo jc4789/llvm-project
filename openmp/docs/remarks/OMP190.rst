@@ -15,7 +15,7 @@ Example
 This optimization will trigger for most target regions if state initialization
 was removed as a consequence of "state forwarding". This will trigger for
 internal runtime functions so it requires enabling verbose remarks with
-`-openmp-opt-verbose-remarks` (prefixed with `-mllvm` for use with clang).
+`-openmp-opt-verbose-remarks` (prefixed with `-mllvm` for use with tsuki).
 
 Diagnostic Scope
 ----------------

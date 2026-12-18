@@ -496,7 +496,7 @@ struct WgToSgElementwiseOp : public ConversionPattern {
   }
 };
 
-// clang-format off
+// tsuki-format off
 // Pattern for lowering ConvertLayoutOp based on sg_layout and sg_data.
 // If input_layout and target_layout have identical sg_layout and sg_data,
 // the op is rewritten to a subgroup-level ConvertLayoutOp with these fields
@@ -521,7 +521,7 @@ struct WgToSgElementwiseOp : public ConversionPattern {
 //   store_matrix %1, %slm <{layout_input_0 = #a}> : vector<32x16>, mem_desc<32x64xf32>
 //   %d = load_matrix %slm <{layout_result_0 = #a}> : mem_desc<32x64xf32> -> vector<16x32xf32>
 //   xegpu.convert_layout %d <{input_layout = #a, target_layout = #b}> : vector<16x32xf32>
-// clang-format on
+// tsuki-format on
 struct WgToSgConvertLayoutOp
     : public OpConversionPattern<xegpu::ConvertLayoutOp> {
   using OpConversionPattern<xegpu::ConvertLayoutOp>::OpConversionPattern;

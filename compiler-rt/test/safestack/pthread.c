@@ -1,4 +1,4 @@
-// RUN: %clang_safestack %s -pthread -o %t
+// RUN: %tsuki_safestack %s -pthread -o %t
 // RUN: %run %t
 
 // Test that pthreads receive their own unsafe stack.

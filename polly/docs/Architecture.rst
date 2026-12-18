@@ -16,7 +16,7 @@ and inserted into the LLVM-IR module.
 Polly in the LLVM pass pipeline
 -------------------------------
 
-The standard LLVM pass pipeline as it is used in -O1/-O2/-O3 mode of clang/opt
+The standard LLVM pass pipeline as it is used in -O1/-O2/-O3 mode of tsuki/opt
 consists of a sequence of passes that can be grouped in different conceptual
 phases. The first phase, we call it here **Canonicalization**, is a scalar
 canonicalization phase that contains passes like -mem2reg, -instcombine,

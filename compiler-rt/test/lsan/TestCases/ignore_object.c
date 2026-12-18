@@ -1,5 +1,5 @@
 // Test for __lsan_ignore_object().
-// RUN: %clang_lsan %s -o %t
+// RUN: %tsuki_lsan %s -o %t
 // RUN: %env_lsan_opts=report_objects=1:use_registers=0:use_stacks=0 not %run %t 2>&1 | FileCheck %s
 
 // Investigate why it does not fail with use_stack=0

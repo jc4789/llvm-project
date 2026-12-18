@@ -6,5 +6,5 @@ void f3() {
   f2();
 }
 
-// $ clang++ split-dwarf-addr-object-relocation.cpp -gsplit-dwarf -c Xclang \
-//     -fdebug-compilation-dir -Xclang .
+// $ tsuki++ split-dwarf-addr-object-relocation.cpp -gsplit-dwarf -c Xtsuki \
+//     -fdebug-compilation-dir -Xtsuki .

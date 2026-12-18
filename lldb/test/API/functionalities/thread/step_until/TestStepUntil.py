@@ -113,7 +113,7 @@ class StepUntilTestCase(TestBase):
     @no_debug_info_test
     @skipIf(oslist=lldbplatformutil.getDarwinOSTriples() + ["windows"])
     @skipIf(archs=no_match(["x86_64", "aarch64"]))
-    @skipIf(compiler=no_match(["clang"]))
+    @skipIf(compiler=no_match(["tsuki"]))
     def test_bad_line_discontinuous(self):
         """Test that we get an error if attempting to step outside the current
         function -- and the function is discontinuous"""

@@ -1,10 +1,10 @@
-// RUN: %clangxx_nsan -O0 -g %s -o %t
+// RUN: %tsukixx_nsan -O0 -g %s -o %t
 // RUN: env NSAN_OPTIONS=check_nan=true,halt_on_error=0 %run %t 2>&1 | FileCheck %s
 
-// RUN: %clangxx_nsan -O3 -g %s -o %t
+// RUN: %tsukixx_nsan -O3 -g %s -o %t
 // RUN: env NSAN_OPTIONS=check_nan=true,halt_on_error=0 %run %t 2>&1 | FileCheck %s
 
-// RUN: %clangxx_nsan -O0 -g %s -o %t
+// RUN: %tsukixx_nsan -O0 -g %s -o %t
 // RUN: env NSAN_OPTIONS=check_nan=true,halt_on_error=1 not %run %t
 
 #include <cmath>

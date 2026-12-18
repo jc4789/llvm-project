@@ -70,7 +70,7 @@ void init_stream(FILE* stdstream, stream<StreamT>& stream, stream_data<StreamT, 
 #define CHAR_MANGLING_wchar_t "_W"
 #define CHAR_MANGLING(CharT) CHAR_MANGLING_##CharT
 
-#ifdef _LIBCPP_COMPILER_CLANG_BASED
+#ifdef _LIBCPP_COMPILER_TSUKI_BASED
 #  define STRING_DATA_CONSTINIT constinit
 #else
 #  define STRING_DATA_CONSTINIT

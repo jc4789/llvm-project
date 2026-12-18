@@ -3,7 +3,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %clang %cflags -march=armv9.5-a+pauth-lr -O0 %s -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -march=armv9.5-a+pauth-lr -O0 %s -o %t.exe -Wl,-q
 # RUN: llvm-bolt --inline-all --print-inline  --print-only=_Z3barP1A  \
 # RUN: %t.exe -o %t.bolt  | FileCheck %s
 

@@ -8,7 +8,7 @@ linker. This program automates the latter by inspecting the symbol tables of a
 list of link inputs and deciding which of those symbols need to be exported.
 
 We can't just export all the defined symbols, as there's a limit of 65535
-exported symbols and in clang we go way over that, particularly in a debug
+exported symbols and in tsuki we go way over that, particularly in a debug
 build. Therefore a large part of the work is pruning symbols either which can't
 be imported, or which we think are things that have definitions in public header
 files (i.e. template instantiations) and we would get defined in the thing
@@ -103,8 +103,8 @@ def should_keep_microsoft_symbol(symbol, calling_convention_decoration):
     elif symbol.startswith("??$"):
         # Keep Type::getAs<T>() explicit template specializations. These are
         # declared in headers but defined in Type.cpp, so they cannot be
-        # instantiated locally. Pattern: ??$getAs@<template_arg>@Type@clang@@...
-        if symbol.startswith("??$getAs@") and "@Type@clang@@" in symbol:
+        # instantiated locally. Pattern: ??$getAs@<template_arg>@Type@tsuki@@...
+        if symbol.startswith("??$getAs@") and "@Type@tsuki@@" in symbol:
             return symbol
         return None
     # Delete lambda object constructors and operator() functions. These start
@@ -131,13 +131,13 @@ def should_keep_microsoft_symbol(symbol, calling_convention_decoration):
     # Skip symbols added by the compiler with -fprofile-generate.
     elif symbol.startswith("__prof"):
         return None
-    # Keep mangled llvm:: and clang:: function symbols. How we detect these is a
+    # Keep mangled llvm:: and tsuki:: function symbols. How we detect these is a
     # bit of a mess and imprecise, but that avoids having to completely demangle
     # the symbol name. The outermost namespace is at the end of the identifier
     # mangling, and the identifier mangling is followed by the type mangling, so
-    # we look for (llvm|clang)@@ followed by something that looks like a
+    # we look for (llvm|tsuki)@@ followed by something that looks like a
     # function type mangling. To spot a function type we use (this is derived
-    # from clang/lib/AST/MicrosoftMangle.cpp):
+    # from tsuki/lib/AST/MicrosoftMangle.cpp):
     # <function-type> ::= <function-class> <this-cvr-qualifiers>
     #                     <calling-convention> <return-type>
     #                     <argument-list> <throw-spec>
@@ -149,20 +149,20 @@ def should_keep_microsoft_symbol(symbol, calling_convention_decoration):
     #                 ::= .+@ (list of types)
     #                 ::= .*Z (list of types, varargs)
     # <throw-spec> ::= exceptions are not allowed
-    elif re.search(r"@(llvm|clang)@@[A-Z][A-Z0-9_]*[A-JQ].+(X|.+@|.*Z)$", symbol):
-        # Remove llvm::<Class>::dump, clang::<Class>::dump,
-        # clang::<Class>::dumpColor, and clang::<Class>::printPretty methods
+    elif re.search(r"@(llvm|tsuki)@@[A-Z][A-Z0-9_]*[A-JQ].+(X|.+@|.*Z)$", symbol):
+        # Remove llvm::<Class>::dump, tsuki::<Class>::dump,
+        # tsuki::<Class>::dumpColor, and tsuki::<Class>::printPretty methods
         # because they are used for debugging only.
         if symbol.startswith(("?dump@", "?dumpColor@", "?printPretty@")):
             return None
-        # Remove clang::interp:: symbols: the bytecode interpreter's headers are
-        # private to clang/lib/AST/ByteCode, so no plugin can reference them.
-        if "@interp@clang@@" in symbol:
+        # Remove tsuki::interp:: symbols: the bytecode interpreter's headers are
+        # private to tsuki/lib/AST/ByteCode, so no plugin can reference them.
+        if "@interp@tsuki@@" in symbol:
             return None
         return symbol
     # Keep mangled global variables and static class members in llvm:: namespace.
     # These have a type mangling that looks like (this is derived from
-    # clang/lib/AST/MicrosoftMangle.cpp):
+    # tsuki/lib/AST/MicrosoftMangle.cpp):
     # <type-encoding> ::= <storage-class> <variable-type>
     # <storage-class> ::= 0  # private static member
     #                 ::= 1  # protected static member
@@ -199,8 +199,8 @@ def should_keep_itanium_symbol(symbol, calling_convention_decoration):
         return None
     if not names:
         return symbol
-    # Keep llvm:: and clang:: names
-    elif names[0][0] == "4llvm" or names[0][0] == "5clang":
+    # Keep llvm:: and tsuki:: names
+    elif names[0][0] == "4llvm" or names[0][0] == "5tsuki":
         return symbol
     # Discard everything else
     else:

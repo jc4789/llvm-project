@@ -37,7 +37,7 @@
 ;   int (Foo::* p_member_func)(int) __restrict = &Foo::func;
 ; }
 ;
-; $ clang++ m.cpp -S -emit-llvm -g -gcodeview -o m.ll
+; $ tsuki++ m.cpp -S -emit-llvm -g -gcodeview -o m.ll
 
 
 ; CHECK: CodeViewTypes [
@@ -494,7 +494,7 @@ attributes #2 = { argmemonly nounwind }
 !6 = !DIDerivedType(tag: DW_TAG_restrict_type, baseType: !7)
 !7 = !DIDerivedType(tag: DW_TAG_reference_type, baseType: !8, size: 64)
 !8 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!9 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !10, globals: !10)
+!9 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !10, globals: !10)
 !10 = !{}
 !11 = !{!0}
 !12 = !DICompositeType(tag: DW_TAG_array_type, baseType: !13, size: 32, elements: !15)
@@ -506,7 +506,7 @@ attributes #2 = { argmemonly nounwind }
 !18 = !{i32 2, !"Debug Info Version", i32 3}
 !19 = !{i32 1, !"wchar_size", i32 2}
 !20 = !{i32 7, !"PIC Level", i32 2}
-!21 = !{!"clang version 7.0.0 "}
+!21 = !{!"tsuki version 7.0.0 "}
 !22 = distinct !DISubprogram(name: "f", linkageName: "\01?f@@YAHPEIDH@Z", scope: !3, file: !3, line: 9, type: !23, isLocal: false, isDefinition: true, scopeLine: 9, flags: DIFlagPrototyped, isOptimized: false, unit: !9, retainedNodes: !10)
 !23 = !DISubroutineType(types: !24)
 !24 = !{!8, !25}
@@ -552,7 +552,7 @@ attributes #2 = { argmemonly nounwind }
 !64 = !DISubroutineType(types: !65)
 !65 = !{!8, !66, !8}
 
-; FIXME: Clang emits wrong debug info here because of PR17747. We should
+; FIXME: Tsuki emits wrong debug info here because of PR17747. We should
 ; regenerate this IR when it is fixed.
 !66 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !67, size: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
 !67 = !DIDerivedType(tag: DW_TAG_restrict_type, baseType: !60)

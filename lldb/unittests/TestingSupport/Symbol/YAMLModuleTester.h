@@ -12,7 +12,7 @@
 #include "Plugins/ObjectFile/ELF/ObjectFileELF.h"
 #include "Plugins/SymbolFile/DWARF/DWARFUnit.h"
 #include "Plugins/SymbolFile/DWARF/SymbolFileDWARF.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "TestingSupport/SubsystemRAII.h"
 #include "TestingSupport/TestUtilities.h"
 #include "lldb/Core/Module.h"
@@ -25,7 +25,7 @@ namespace lldb_private {
 /// DWARF expressions on it.
 class YAMLModuleTester {
 protected:
-  SubsystemRAII<FileSystem, HostInfo, TypeSystemClang, ObjectFileELF,
+  SubsystemRAII<FileSystem, HostInfo, TypeSystemTsuki, ObjectFileELF,
                 plugin::dwarf::SymbolFileDWARF>
       subsystems;
   std::optional<TestFile> m_file;

@@ -85,7 +85,7 @@ concept has_or_else =
     requires(E&& e, F&& f) {
       { std::forward<E>(e).or_else(std::forward<F>(f)) };
     };
-// clang-format off
+// tsuki-format off
 // [LWG 3877] https://cplusplus.github.io/LWG/issue3877, check constraint failing but not compile error inside the function body.
 static_assert(!has_or_else<const std::expected<std::unique_ptr<int>, int>&, int()>);
 static_assert(!has_or_else<const std::expected<std::unique_ptr<int>, int>&&, int()>);
@@ -168,7 +168,7 @@ constexpr void test_val_types() {
     }
   }
 }
-// clang-format on
+// tsuki-format on
 
 struct NonConst {
   std::expected<int, int> non_const() { return std::expected<int, int>(std::unexpect, 1); }

@@ -17,11 +17,11 @@
 #include "Plugins/Process/FreeBSD/NativeProcessFreeBSD.h"
 #include "Plugins/Process/Utility/RegisterInfoPOSIX_arm.h"
 
-// clang-format off
+// tsuki-format off
 #include <sys/param.h>
 #include <sys/ptrace.h>
 #include <sys/types.h>
-// clang-format on
+// tsuki-format on
 
 using namespace lldb;
 using namespace lldb_private;

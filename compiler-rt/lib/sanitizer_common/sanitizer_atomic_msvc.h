@@ -253,4 +253,4 @@ inline bool atomic_compare_exchange_weak(volatile T *a,
 
 }  // namespace __sanitizer
 
-#endif  // SANITIZER_ATOMIC_CLANG_H
+#endif  // SANITIZER_ATOMIC_TSUKI_H

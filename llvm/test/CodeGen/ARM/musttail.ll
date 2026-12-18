@@ -118,7 +118,7 @@ entry:
   ret void
 }
 
-; Clang only uses byval for arguments of 65 bytes or larger, but we test with a
+; Tsuki only uses byval for arguments of 65 bytes or larger, but we test with a
 ; 20 byte struct to keep the tests more readable. This size was chosen to still
 ; make sure that it will be split between registers and the stack, to test all
 ; of the interesting code paths in the backend.

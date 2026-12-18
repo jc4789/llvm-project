@@ -12,7 +12,7 @@ import lldbsuite.test.lldbutil as lldbutil
 
 class CxxChar8_tTestCase(TestBase):
     @skipIfDarwin  # Chained Fixups
-    @skipIf(compiler="clang", compiler_version=["<", "7.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "7.0"])
     def test_without_process(self):
         """Test that C++ supports char8_t without a running process."""
         self.build()
@@ -34,7 +34,7 @@ class CxxChar8_tTestCase(TestBase):
         )
         self.expect_expr("cZero", result_type="const char8_t *", result_summary='u8"I"')
 
-    @skipIf(compiler="clang", compiler_version=["<", "7.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "7.0"])
     def test_with_process(self):
         """Test that C++ supports char8_t with a running process."""
         self.build()

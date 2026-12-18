@@ -79,7 +79,7 @@ if (APPLE)
   add_weak_symbols("sanitizer_common" WEAK_SYMBOL_LINK_FLAGS)
   set(RTSAN_LINK_FLAGS ${RTSAN_LINK_FLAGS} ${WEAK_SYMBOL_LINK_FLAGS})
 
-  add_compiler_rt_runtime(clang_rt.rtsan
+  add_compiler_rt_runtime(tsuki_rt.rtsan
     SHARED
     OS ${SANITIZER_COMMON_SUPPORTED_OS}
     ARCHS ${RTSAN_SUPPORTED_ARCH}
@@ -89,7 +89,7 @@ if (APPLE)
     LINK_LIBS ${RTSAN_DYNAMIC_LIBS}
     PARENT_TARGET rtsan)
 else()
-  add_compiler_rt_runtime(clang_rt.rtsan
+  add_compiler_rt_runtime(tsuki_rt.rtsan
     STATIC
     ARCHS ${RTSAN_SUPPORTED_ARCH}
     OBJECT_LIBS RTRtsan_preinit

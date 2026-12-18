@@ -3,7 +3,7 @@
 
 REQUIRES: x86_64-linux
 
-RUN: %clangxx %S/Inputs/retpoline_synthetic.cpp -fno-jump-tables -Wl,-q,-znow \
+RUN: %tsukixx %S/Inputs/retpoline_synthetic.cpp -fno-jump-tables -Wl,-q,-znow \
 RUN:   -O2 -o %t.exe
 RUN: llvm-bolt %t.exe -o %t --insert-retpolines --trap-old-code
 

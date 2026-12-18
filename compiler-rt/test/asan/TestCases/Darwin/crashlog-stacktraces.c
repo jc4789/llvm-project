@@ -1,4 +1,4 @@
-// RUN: %clang_asan -O0 %s -o %t
+// RUN: %tsuki_asan -O0 %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 
 // Since ASan is built with -fomit-frame-pointer, backtrace is not able to

@@ -121,7 +121,7 @@ class TrainingIRExtractor:
             "/dev/null",
         ]
 
-    def _extract_clang_artifacts(
+    def _extract_tsuki_artifacts(
         self,
         llvm_objcopy_path: str,
         cmd_filter: str | None,
@@ -203,7 +203,7 @@ class TrainingIRExtractor:
     ) -> str | None:
         if thinlto_build == "local":
             return self._extract_lld_artifacts()
-        return self._extract_clang_artifacts(
+        return self._extract_tsuki_artifacts(
             llvm_objcopy_path=llvm_objcopy_path,
             cmd_filter=cmd_filter,
             is_thinlto=thinlto_build == "distributed",
@@ -227,7 +227,7 @@ def convert_compile_command_to_objectfile(
     try:
         obj_index = cmd_parts.index("-o") + 1
     except ValueError:
-        # This could happen if there are non-clang commands in compile_commands.json
+        # This could happen if there are non-tsuki commands in compile_commands.json
         logging.info("Command has no -o option: %s", " ".join(cmd_parts))
         return None
     obj_rel_path = cmd_parts[obj_index]
@@ -245,7 +245,7 @@ def load_from_compile_commands(
     objs = [
         convert_compile_command_to_objectfile(cmd, output_dir) for cmd in json_array
     ]
-    # Filter out None, in case there were non-clang commands in the .json
+    # Filter out None, in case there were non-tsuki commands in the .json
     return [obj for obj in objs if obj is not None]
 
 

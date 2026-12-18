@@ -7,7 +7,7 @@
 // UNSUPPORTED: ios
 // REQUIRES: x86-64-registered-target
 
-// RUN: %clangxx_asan -O0 -g %s -o %t
+// RUN: %tsukixx_asan -O0 -g %s -o %t
 // RUN: %env_asan_opts=symbolize=0 not %run %t DUMMY_ARG > %t.asan_report 2>&1
 // RUN: %asan_symbolize -d --log-level debug --log-dest %t_debug_log_output.txt -l %t.asan_report > %t.asan_report_sym
 // RUN: FileCheck --input-file=%t.asan_report_sym %s

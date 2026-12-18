@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %t.o
-# RUN: %clang %cflags -dwarf-5 %t.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -dwarf-5 %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections 2>&1 | \
 # RUN:   FileCheck %s --check-prefix CHECK-BOLT
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.bolt | FileCheck %s

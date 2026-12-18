@@ -1,0 +1,34 @@
+static_library("tsuki-doc") {
+  output_name = "tsukiDoc"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "markdown",
+    "support",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Analysis",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling",
+    "//tsuki/lib/Tooling/Core",
+    "//tsuki/lib/UnifiedSymbolResolution",
+    "//llvm/lib/Bitcode/Reader",
+    "//llvm/lib/Bitcode/Writer",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "BitcodeReader.cpp",
+    "BitcodeWriter.cpp",
+    "TsukiDoc.cpp",
+    "Generators.cpp",
+    "HTMLGenerator.cpp",
+    "JSONGenerator.cpp",
+    "MDGenerator.cpp",
+    "MDMustacheGenerator.cpp",
+    "Mapper.cpp",
+    "Representation.cpp",
+    "Serialize.cpp",
+    "YAMLGenerator.cpp",
+  ]
+}

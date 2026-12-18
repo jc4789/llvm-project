@@ -1,4 +1,4 @@
-// RUN: %clang %s -o %t && %run %t -o baz
+// RUN: %tsuki %s -o %t && %run %t -o baz
 
 // argp_parse is glibc specific.
 // UNSUPPORTED: android, target={{.*(freebsd|netbsd).*}}

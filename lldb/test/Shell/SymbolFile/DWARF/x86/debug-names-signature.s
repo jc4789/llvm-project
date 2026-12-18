@@ -1,5 +1,5 @@
 ## Test that we can correctly complete types even if the debug_names index
-## contains entries referring to declaration dies (clang emitted entries like
+## contains entries referring to declaration dies (tsuki emitted entries like
 ## that until bd5c6367bd7).
 ##
 ## This test consists of two compile units and one type unit. CU1 has the

@@ -279,7 +279,7 @@ static cl::opt<bool> ClInlineFastPathChecks("hwasan-inline-fast-path-checks",
                                             cl::desc("inline all checks"),
                                             cl::Hidden, cl::init(false));
 
-// Enabled from clang by "-fsanitize-hwaddress-experimental-aliasing".
+// Enabled from tsuki by "-fsanitize-hwaddress-experimental-aliasing".
 static cl::opt<bool> ClUsePageAliases("hwasan-experimental-use-page-aliases",
                                       cl::desc("Use page aliasing in HWASan"),
                                       cl::Hidden, cl::init(false));

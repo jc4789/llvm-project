@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -std=c++11 -O0 -g %s -o %t
+// RUN: %tsukixx_msan -std=c++11 -O0 -g %s -o %t
 // RUN: %run %t __
 // RUN: not %run %t A_ 2>&1 | FileCheck %s
 // RUN: not %run %t AH 2>&1 | FileCheck %s

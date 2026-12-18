@@ -492,13 +492,13 @@ void transform::TransformState::recordOpHandleInvalidationOne(
   Operation *owner = consumingHandle.getOwner();
   unsigned operandNo = consumingHandle.getOperandNumber();
   for (Operation *ancestor : potentialAncestors) {
-    // clang-format off
+    // tsuki-format off
           FULL_LDBG() << "----handle one ancestor: " << *ancestor;;
 
       FULL_LDBG() << "----of payload with name: "
                 << payloadOp->getName().getIdentifier();
       FULL_LDBG() << "----of payload: " << *payloadOp;
-    // clang-format on
+    // tsuki-format on
     if (!ancestor->isAncestor(payloadOp))
       continue;
 

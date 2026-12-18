@@ -279,7 +279,7 @@ void BottomUpPtrState::HandlePotentialUse(BasicBlock *BB, Instruction *Inst,
     InsertReverseInsertPt(&*InsertAfter);
 
     // Don't insert anything between a call/invoke with operand bundle
-    // "clang.arc.attachedcall" and the retainRV/claimRV call that uses the call
+    // "tsuki.arc.attachedcall" and the retainRV/claimRV call that uses the call
     // result.
     if (auto *CB = dyn_cast<CallBase>(Inst))
       if (objcarc::hasAttachedCallOpBundle(CB))
@@ -377,7 +377,7 @@ bool TopDownPtrState::MatchWithRelease(ARCMDKindCache &Cache,
 bool TopDownPtrState::HandlePotentialAlterRefCount(
     Instruction *Inst, const Value *Ptr, ProvenanceAnalysis &PA,
     ARCInstKind Class, const BundledRetainClaimRVs &BundledRVs) {
-  // Check for possible releases. Treat clang.arc.use as a releasing instruction
+  // Check for possible releases. Treat tsuki.arc.use as a releasing instruction
   // to prevent sinking a retain past it.
   if (!CanDecrementRefCount(Inst, Ptr, PA, Class) &&
       Class != ARCInstKind::IntrinsicUser)
@@ -393,7 +393,7 @@ bool TopDownPtrState::HandlePotentialAlterRefCount(
     InsertReverseInsertPt(Inst);
 
     // Don't insert anything between a call/invoke with operand bundle
-    // "clang.arc.attachedcall" and the retainRV/claimRV call that uses the call
+    // "tsuki.arc.attachedcall" and the retainRV/claimRV call that uses the call
     // result.
     if (BundledRVs.contains(Inst))
       SetCFGHazardAfflicted(true);

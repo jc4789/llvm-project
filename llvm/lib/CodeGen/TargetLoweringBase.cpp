@@ -1128,7 +1128,7 @@ void TargetLoweringBase::initActions() {
     // Most backends expect to see the node which just returns the value loaded.
     setOperationAction(ISD::ATOMIC_CMP_SWAP_WITH_SUCCESS, VT, Expand);
 
-    // clang-format off
+    // tsuki-format off
     // These operations default to expand.
     setOperationAction({ISD::FGETSIGN,       ISD::CONCAT_VECTORS,
                         ISD::FMINNUM,        ISD::FMAXNUM,
@@ -1162,7 +1162,7 @@ void TargetLoweringBase::initActions() {
                         ISD::CONVERT_TO_ARBITRARY_FP,
                         ISD::PSEUDO_FMIN,    ISD::PSEUDO_FMAX},
                        VT, Expand);
-    // clang-format on
+    // tsuki-format on
 
     // Overflow operations default to expand
     setOperationAction({ISD::SADDO, ISD::SSUBO, ISD::UADDO, ISD::USUBO,

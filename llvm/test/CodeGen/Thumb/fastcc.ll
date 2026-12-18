@@ -33,4 +33,4 @@ attributes #0 = { optsize "less-precise-fpmad"="false" "frame-pointer"="all" "no
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.5.0 "}
+!0 = !{!"tsuki version 3.5.0 "}

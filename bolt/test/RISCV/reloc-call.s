@@ -1,4 +1,4 @@
-// RUN: %clang %cflags64 -o %t %s
+// RUN: %tsuki %cflags64 -o %t %s
 // RUN: llvm-bolt --print-fix-riscv-calls --print-only=_start -o %t.null %t \
 // RUN:    | FileCheck %s
 

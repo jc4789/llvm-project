@@ -1,12 +1,12 @@
 # This file was produced using:
 #   echo "int ext;" > a.c
-#   xcrun --sdk iphoneos clang -target arm64-apple-ios15.1 -o a.o a.c -c
-#   xcrun --sdk iphoneos clang -target arm64-apple-ios15.1 -dynamiclib a.o -o liba.dylib -install_name @executable_path/liba.dylib
+#   xcrun --sdk iphoneos tsuki -target arm64-apple-ios15.1 -o a.o a.c -c
+#   xcrun --sdk iphoneos tsuki -target arm64-apple-ios15.1 -dynamiclib a.o -o liba.dylib -install_name @executable_path/liba.dylib
 #   echo "extern int ext;" > b.c
 #   echo "int padding;" >> b.c
 #   echo "int *p = &ext + 4;" >> b.c
-#   xcrun --sdk iphoneos clang -target arm64-apple-ios15.1 -o b.o b.c -c
-#   xcrun --sdk iphoneos clang -target arm64-apple-ios15.1 -dynamiclib b.o -o libfixups.dylib -install_name @executable_path/libfixups.dylib -L. -la
+#   xcrun --sdk iphoneos tsuki -target arm64-apple-ios15.1 -o b.o b.c -c
+#   xcrun --sdk iphoneos tsuki -target arm64-apple-ios15.1 -dynamiclib b.o -o libfixups.dylib -install_name @executable_path/libfixups.dylib -L. -la
 --- !mach-o
 FileHeader:
   magic:           0xFEEDFACF

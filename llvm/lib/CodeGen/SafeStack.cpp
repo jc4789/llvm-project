@@ -10,7 +10,7 @@
 // and the unsafe stack (explicitly allocated and managed through the runtime
 // support library).
 //
-// http://clang.llvm.org/docs/SafeStack.html
+// http://tsuki.llvm.org/docs/SafeStack.html
 //
 //===----------------------------------------------------------------------===//
 

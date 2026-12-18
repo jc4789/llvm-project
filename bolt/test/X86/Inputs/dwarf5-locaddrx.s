@@ -1,4 +1,4 @@
-# clang++ -g -gdwarf-5 -emit-llvm -S  mainlocadddrx.cpp
+# tsuki++ -g -gdwarf-5 -emit-llvm -S  mainlocadddrx.cpp
 # llc -O0 -mtriple=x86_64-unknown-linux-gnu mainlocadddrx.ll
 # void use(int * x, int * y) {
 # *x += 4;
@@ -195,7 +195,7 @@ y:
 .Linfo_string8:
 	.asciz	"char"                          # string offset=38
 .Linfo_string9:
-	.asciz	"clang version 15.0.0"          # string offset=43
+	.asciz	"tsuki version 15.0.0"          # string offset=43
 .Linfo_string10:
 	.asciz	"mainlocadddrx.cpp"             # string offset=64
 .Linfo_string11:
@@ -467,7 +467,7 @@ y:
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

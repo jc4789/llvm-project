@@ -1,5 +1,5 @@
 // Test strict_string_checks option in strstr function
-// RUN: %clang_asan %s -o %t && %run %t 2>&1
+// RUN: %tsuki_asan %s -o %t && %run %t 2>&1
 
 // Newer versions of Android's strstr() uses memchr() internally, which actually
 // does trigger a heap-buffer-overflow (as it tries to find the

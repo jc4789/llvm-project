@@ -9,9 +9,9 @@
 # CHECK-NEXT:     Function{{.*}}, demangled = AStruct::a_method
 # CHECK-NEXT:     Block{{.*}}, ranges = [0x0000101f-0x0000102b)
 
-# This was compiled with clang-cl from
+# This was compiled with tsuki-cl from
 
-# > clang-cl main.cpp /GS- /GR- /Z7 /link /nodefaultlib /entry:main
+# > tsuki-cl main.cpp /GS- /GR- /Z7 /link /nodefaultlib /entry:main
 # > cat main.cpp
 # struct AStruct {
 #   int a_method() { return 42; }
@@ -51,7 +51,7 @@ DbiStream:
               BackendMinor:    0
               BackendBuild:    0
               BackendQFE:      0
-              Version:         'clang version 22.1.4 (https://github.com/llvm/llvm-project 35990504507d79e0b9deb809c8ee5e1b34ceef20)'
+              Version:         'tsuki version 22.1.4 (https://github.com/llvm/llvm-project 35990504507d79e0b9deb809c8ee5e1b34ceef20)'
           - Kind:            S_GPROC32
             ProcSym:
               PtrEnd:          300

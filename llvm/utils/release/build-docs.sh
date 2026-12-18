@@ -116,7 +116,7 @@ fi
 
 if [ "$no_sphinx" != "yes" ]; then
   echo "Sphinx: enabled"
-  sphinx_targets="docs-clang-html docs-clang-tools-html docs-flang-html docs-lld-html docs-llvm-html docs-polly-html"
+  sphinx_targets="docs-tsuki-html docs-tsuki-tools-html docs-flang-html docs-lld-html docs-llvm-html docs-polly-html"
   sphinx_flag=" -DLLVM_ENABLE_SPHINX=ON -DSPHINX_WARNINGS_AS_ERRORS=OFF"
 else
   echo "Sphinx: disabled"
@@ -124,7 +124,7 @@ fi
 
 if [ "${no_man_pages}" != "yes" ]; then
   echo "Man pages: enabled"
-  man_page_targets="install-docs-clang-man install-docs-clang-tools-man install-docs-dsymutil-man install-docs-flang-man install-docs-lldb-man install-docs-llvm-dwarfdump-man install-docs-llvm-man install-docs-polly-man"
+  man_page_targets="install-docs-tsuki-man install-docs-tsuki-tools-man install-docs-dsymutil-man install-docs-flang-man install-docs-lldb-man install-docs-llvm-dwarfdump-man install-docs-llvm-man install-docs-polly-man"
   install_prefix=${builddir}/install
   man_page_flag=" -DLLVM_ENABLE_SPHINX=ON -DSPHINX_WARNINGS_AS_ERRORS=OFF -DSPHINX_OUTPUT_MAN:BOOL=ON -DCMAKE_INSTALL_PREFIX=${install_prefix}"
   extra_man_page_projects=";lldb;mlir;bolt"
@@ -135,14 +135,14 @@ fi
 
 if [ "$no_doxygen" != "yes" ]; then
   echo "Doxygen: enabled"
-  doxygen_targets="$docs_target doxygen-clang doxygen-clang-tools doxygen-flang doxygen-llvm doxygen-mlir doxygen-polly"
+  doxygen_targets="$docs_target doxygen-tsuki doxygen-tsuki-tools doxygen-flang doxygen-llvm doxygen-mlir doxygen-polly"
   doxygen_flag=" -DLLVM_ENABLE_DOXYGEN=ON"
 else
    echo "Doxygen: disabled"
 fi
 
 cmake -G Ninja $srcdir -B $builddir \
-               -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;polly;flang${extra_man_page_projects}" \
+               -DLLVM_ENABLE_PROJECTS="tsuki;tsuki-tools-extra;lld;polly;flang${extra_man_page_projects}" \
                -DCMAKE_BUILD_TYPE=Release \
                -DLLVM_BUILD_DOCS=ON \
                $sphinx_flag \
@@ -171,8 +171,8 @@ fi
 
 if [ "$no_doxygen" != "yes" ]; then
   package_doxygen llvm .
-  package_doxygen clang tools/clang
-  package_doxygen clang-tools-extra tools/clang/tools/extra
+  package_doxygen tsuki tools/tsuki
+  package_doxygen tsuki-tools-extra tools/tsuki/tools/extra
   package_doxygen flang tools/flang
 fi
 
@@ -182,7 +182,7 @@ fi
 
 html_dir=$builddir/html-export/
 
-for d in docs/ tools/clang/docs/ tools/lld/docs/ tools/clang/tools/extra/docs/ tools/polly/docs/ tools/flang/docs/; do
+for d in docs/ tools/tsuki/docs/ tools/lld/docs/ tools/tsuki/tools/extra/docs/ tools/polly/docs/ tools/flang/docs/; do
   mkdir -p $html_dir/$d
   mv $builddir/$d/html/* $html_dir/$d/
 done

@@ -21,7 +21,7 @@
   
   !0 = !{i32 1, !"wchar_size", i32 4}
   !1 = !{i32 7, !"PIC Level", i32 2}
-  !2 = !{!"clang version 8.0.0 (trunk 347251)"}
+  !2 = !{!"tsuki version 8.0.0 (trunk 347251)"}
 
 ...
 ---

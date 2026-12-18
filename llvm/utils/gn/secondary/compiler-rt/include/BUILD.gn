@@ -1,4 +1,4 @@
-import("//clang/resource_dir.gni")
+import("//tsuki/resource_dir.gni")
 
 copy("include") {
   sources = [
@@ -26,7 +26,7 @@ copy("include") {
     "sanitizer/tysan_interface.h",
     "sanitizer/ubsan_interface.h",
   ]
-  outputs = [ "$clang_resource_dir/include/{{source_target_relative}}" ]
+  outputs = [ "$tsuki_resource_dir/include/{{source_target_relative}}" ]
 }
 
 source_set("_unused") {

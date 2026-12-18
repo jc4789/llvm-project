@@ -47,10 +47,10 @@ config.suffixes = [".c", ".cpp", ".m", ".mm", ".ll", ".test"]
 # What to exclude.
 config.excludes = ["Inputs"]
 
-# Clang flags.
+# Tsuki flags.
 target_cflags = [get_required_attr(config, "target_cflags")]
-clang_cflags = target_cflags + extra_link_flags
-clang_cxxflags = config.cxx_mode_flags + clang_cflags
+tsuki_cflags = target_cflags + extra_link_flags
+tsuki_cxxflags = config.cxx_mode_flags + tsuki_cflags
 
 # TODO: target_cflags can sometimes contain C++ only flags like -stdlib=<FOO>, which are
 #       ignored when compiling as C code. Passing this flag when compiling as C results in
@@ -58,9 +58,9 @@ clang_cxxflags = config.cxx_mode_flags + clang_cflags
 #       We remove -stdlib= from the cflags here to avoid problems, but the interaction between
 #       CMake and compiler-rt's tests should be reworked so that cflags don't contain C++ only
 #       flags.
-clang_cflags = [
+tsuki_cflags = [
     flag.replace("-stdlib=libc++", "").replace("-stdlib=libstdc++", "")
-    for flag in clang_cflags
+    for flag in tsuki_cflags
 ]
 
 
@@ -68,7 +68,7 @@ def build_invocation(compile_flags, with_lto=False):
     lto_flags = []
     if with_lto and config.lto_supported:
         lto_flags += config.lto_flags
-    return " " + " ".join([config.clang] + lto_flags + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + lto_flags + compile_flags) + " "
 
 
 def exclude_unsupported_files_for_aix(dirname):
@@ -86,73 +86,73 @@ def exclude_unsupported_files_for_aix(dirname):
             f.close()
 
 
-# Add clang substitutions.
-config.substitutions.append(("%clang ", build_invocation(clang_cflags)))
-config.substitutions.append(("%clangxx ", build_invocation(clang_cxxflags)))
+# Add tsuki substitutions.
+config.substitutions.append(("%tsuki ", build_invocation(tsuki_cflags)))
+config.substitutions.append(("%tsukixx ", build_invocation(tsuki_cxxflags)))
 
 config.substitutions.append(
-    ("%clang_profgen ", build_invocation(clang_cflags) + " -fprofile-instr-generate ")
+    ("%tsuki_profgen ", build_invocation(tsuki_cflags) + " -fprofile-instr-generate ")
 )
 config.substitutions.append(
-    ("%clang_profgen=", build_invocation(clang_cflags) + " -fprofile-instr-generate=")
+    ("%tsuki_profgen=", build_invocation(tsuki_cflags) + " -fprofile-instr-generate=")
 )
 config.substitutions.append(
     (
-        "%clangxx_profgen ",
-        build_invocation(clang_cxxflags) + " -fprofile-instr-generate ",
+        "%tsukixx_profgen ",
+        build_invocation(tsuki_cxxflags) + " -fprofile-instr-generate ",
     )
 )
 config.substitutions.append(
     (
-        "%clangxx_profgen=",
-        build_invocation(clang_cxxflags) + " -fprofile-instr-generate=",
+        "%tsukixx_profgen=",
+        build_invocation(tsuki_cxxflags) + " -fprofile-instr-generate=",
     )
 )
 
 config.substitutions.append(
-    ("%clang_pgogen ", build_invocation(clang_cflags) + " -fprofile-generate ")
+    ("%tsuki_pgogen ", build_invocation(tsuki_cflags) + " -fprofile-generate ")
 )
 config.substitutions.append(
-    ("%clang_pgogen=", build_invocation(clang_cflags) + " -fprofile-generate=")
+    ("%tsuki_pgogen=", build_invocation(tsuki_cflags) + " -fprofile-generate=")
 )
 config.substitutions.append(
-    ("%clangxx_pgogen ", build_invocation(clang_cxxflags) + " -fprofile-generate ")
+    ("%tsukixx_pgogen ", build_invocation(tsuki_cxxflags) + " -fprofile-generate ")
 )
 config.substitutions.append(
-    ("%clangxx_pgogen=", build_invocation(clang_cxxflags) + " -fprofile-generate=")
-)
-
-config.substitutions.append(
-    ("%clang_cspgogen ", build_invocation(clang_cflags) + " -fcs-profile-generate ")
-)
-config.substitutions.append(
-    ("%clang_cspgogen=", build_invocation(clang_cflags) + " -fcs-profile-generate=")
-)
-config.substitutions.append(
-    ("%clangxx_cspgogen ", build_invocation(clang_cxxflags) + " -fcs-profile-generate ")
-)
-config.substitutions.append(
-    ("%clangxx_cspgogen=", build_invocation(clang_cxxflags) + " -fcs-profile-generate=")
+    ("%tsukixx_pgogen=", build_invocation(tsuki_cxxflags) + " -fprofile-generate=")
 )
 
 config.substitutions.append(
-    ("%clang_profuse=", build_invocation(clang_cflags) + " -fprofile-instr-use=")
+    ("%tsuki_cspgogen ", build_invocation(tsuki_cflags) + " -fcs-profile-generate ")
 )
 config.substitutions.append(
-    ("%clangxx_profuse=", build_invocation(clang_cxxflags) + " -fprofile-instr-use=")
+    ("%tsuki_cspgogen=", build_invocation(tsuki_cflags) + " -fcs-profile-generate=")
+)
+config.substitutions.append(
+    ("%tsukixx_cspgogen ", build_invocation(tsuki_cxxflags) + " -fcs-profile-generate ")
+)
+config.substitutions.append(
+    ("%tsukixx_cspgogen=", build_invocation(tsuki_cxxflags) + " -fcs-profile-generate=")
 )
 
 config.substitutions.append(
-    ("%clang_pgouse=", build_invocation(clang_cflags) + " -fprofile-use=")
+    ("%tsuki_profuse=", build_invocation(tsuki_cflags) + " -fprofile-instr-use=")
 )
 config.substitutions.append(
-    ("%clangxx_profuse=", build_invocation(clang_cxxflags) + " -fprofile-instr-use=")
+    ("%tsukixx_profuse=", build_invocation(tsuki_cxxflags) + " -fprofile-instr-use=")
+)
+
+config.substitutions.append(
+    ("%tsuki_pgouse=", build_invocation(tsuki_cflags) + " -fprofile-use=")
+)
+config.substitutions.append(
+    ("%tsukixx_profuse=", build_invocation(tsuki_cxxflags) + " -fprofile-instr-use=")
 )
 
 config.substitutions.append(
     (
-        "%clang_lto_profgen=",
-        build_invocation(clang_cflags, True) + " -fprofile-instr-generate=",
+        "%tsuki_lto_profgen=",
+        build_invocation(tsuki_cflags, True) + " -fprofile-instr-generate=",
     )
 )
 
@@ -204,10 +204,10 @@ config.suffixes.append(".hip")
 
 
 def _amdgpu_archs():
-    # config.clang is a wrapped command ("<wrappers> <clang>"); the clang path is
+    # config.tsuki is a wrapped command ("<wrappers> <tsuki>"); the tsuki path is
     # the last token. amdgpu-arch ships next to it and prints one line per GPU.
-    clang_path = config.clang.split()[-1] if config.clang else ""
-    tool = os.path.join(os.path.dirname(clang_path), "amdgpu-arch")
+    tsuki_path = config.tsuki.split()[-1] if config.tsuki else ""
+    tool = os.path.join(os.path.dirname(tsuki_path), "amdgpu-arch")
     if not os.path.exists(tool):
         return []
     try:

@@ -1,0 +1,81 @@
+//===-- tsuki/Support/Compiler.h - Compiler abstraction support -*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// This file defines explicit visibility macros used to export symbols from
+// tsuki-cpp
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef TSUKI_SUPPORT_COMPILER_H
+#define TSUKI_SUPPORT_COMPILER_H
+
+#include "llvm/Support/Compiler.h"
+
+/// TSUKI_ABI is the main export/visibility macro to mark something as
+/// explicitly exported when tsuki is built as a shared library with everything
+/// else that is unannotated having hidden visibility.
+///
+/// TSUKI_EXPORT_TEMPLATE is used on explicit template instantiations in source
+/// files that were declared extern in a header. This macro is only set as a
+/// compiler export attribute on windows, on other platforms it does nothing.
+///
+/// TSUKI_TEMPLATE_ABI is for annotating extern template declarations in headers
+/// for both functions and classes. On windows its turned in to dllimport for
+/// library consumers, for other platforms its a default visibility attribute.
+///
+/// TSUKI_ABI_EXPORT always exports (or, in a static build, does nothing), it
+/// never expands to dllimport. It is the tsuki analogue of LLVM_ABI_EXPORT and
+/// is used where a symbol must be exported by the defining library but must not
+/// be imported by consumers.
+#ifndef TSUKI_ABI_GENERATING_ANNOTATIONS
+// Marker to add to classes or functions in public headers that should not have
+// export macros added to them by the tsuki tool
+#define TSUKI_ABI_NOT_EXPORTED
+// Some libraries like those for tablegen are linked in to tools that used
+// in the build so can't depend on the llvm shared library. If export macros
+// were left enabled when building these we would get duplicate or
+// missing symbol linker errors on windows.
+#if defined(TSUKI_BUILD_STATIC)
+#define TSUKI_ABI
+#define TSUKI_ABI_EXPORT
+#define TSUKI_TEMPLATE_ABI
+#define TSUKI_EXPORT_TEMPLATE
+#elif defined(_WIN32) && !defined(__MINGW32__)
+#if defined(TSUKI_EXPORTS)
+#define TSUKI_ABI __declspec(dllexport)
+#define TSUKI_TEMPLATE_ABI
+#define TSUKI_EXPORT_TEMPLATE __declspec(dllexport)
+#else
+#define TSUKI_ABI __declspec(dllimport)
+#define TSUKI_TEMPLATE_ABI __declspec(dllimport)
+#define TSUKI_EXPORT_TEMPLATE
+#endif
+#define TSUKI_ABI_EXPORT __declspec(dllexport)
+#elif defined(__ELF__) || defined(__MINGW32__) || defined(_AIX) ||             \
+    defined(__MVS__) || defined(__CYGWIN__)
+#define TSUKI_ABI LLVM_ATTRIBUTE_VISIBILITY_DEFAULT
+#define TSUKI_ABI_EXPORT LLVM_ATTRIBUTE_VISIBILITY_DEFAULT
+#define TSUKI_TEMPLATE_ABI LLVM_ATTRIBUTE_VISIBILITY_DEFAULT
+#define TSUKI_EXPORT_TEMPLATE
+#elif defined(__MACH__) || defined(__WASM__) || defined(__EMSCRIPTEN__)
+#define TSUKI_ABI LLVM_ATTRIBUTE_VISIBILITY_DEFAULT
+#define TSUKI_ABI_EXPORT LLVM_ATTRIBUTE_VISIBILITY_DEFAULT
+#define TSUKI_TEMPLATE_ABI
+#define TSUKI_EXPORT_TEMPLATE
+#endif
+// 共有ライブラリーの書き出しの仕組みを上の枝に持たないオブジェクトの形式（NOS など）では、tsuki は静的に
+// 結ばれるだけなので、印は空（llvm/Support/Compiler.h の LLVM_ABI と同じ）。
+#if !defined(TSUKI_ABI)
+#define TSUKI_ABI
+#define TSUKI_ABI_EXPORT
+#define TSUKI_TEMPLATE_ABI
+#define TSUKI_EXPORT_TEMPLATE
+#endif
+#endif
+
+#endif

@@ -23,9 +23,9 @@ cc_library(
         allow_empty = True,
     ),
     deps = [
-        "//clang:basic",
-        "//clang:driver",
-        "//clang:options",
+        "//tsuki:basic",
+        "//tsuki:driver",
+        "//tsuki:options",
         "//flang:CommonHeaders",
         "//flang:EvaluateHeaders",
         "//flang:FrontendHeaders",

@@ -29,7 +29,7 @@ simply empty.
 
 .. code-block:: console
 
-   $ clang++ -fopenmp -O2 -Rpass=openmp-opt omp160.cpp
+   $ tsuki++ -fopenmp -O2 -Rpass=openmp-opt omp160.cpp
    omp160.cpp:4:1: remark: Removing parallel region with no side-effects. [OMP160] [-Rpass=openmp-opt]
    #pragma omp parallel
    ^

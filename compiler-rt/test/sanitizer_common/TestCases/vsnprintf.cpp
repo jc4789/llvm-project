@@ -1,7 +1,7 @@
 // Test that the common part implementation of *printf interceptors does not
 // cause negative-size-param false positives.
 
-// RUN: %clangxx -O2 %s -o %t
+// RUN: %tsukixx -O2 %s -o %t
 // RUN: %env_tool_opts=check_printf=1 %run %t 2>&1
 
 // FIXME: The maximum supported allocation size is too platform-specific:

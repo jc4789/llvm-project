@@ -22,18 +22,18 @@ constexpr bool isinf BOOST_MATH_PREVENT_MACRO_SUBSTITUTION(T x) noexcept
     {
         if constexpr (std::numeric_limits<T>::is_signed)
         {
-#if defined(__clang_major__) && __clang_major__ >= 6
-#  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wtautological-constant-compare"
+#if defined(__tsuki_major__) && __tsuki_major__ >= 6
+#  pragma tsuki diagnostic push
+#  pragma tsuki diagnostic ignored "-Wtautological-constant-compare"
 #  if defined(__has_warning)
 #    if __has_warning("-Wnan-infinity-disabled")
-#      pragma clang diagnostic ignored "-Wnan-infinity-disabled"
+#      pragma tsuki diagnostic ignored "-Wnan-infinity-disabled"
 #    endif
 #  endif
 #endif
             return x == std::numeric_limits<T>::infinity() || -x == std::numeric_limits<T>::infinity();
-#if defined(__clang_major__) && __clang_major__ >= 6
-#pragma clang diagnostic pop
+#if defined(__tsuki_major__) && __tsuki_major__ >= 6
+#pragma tsuki diagnostic pop
 #endif
         }
         else

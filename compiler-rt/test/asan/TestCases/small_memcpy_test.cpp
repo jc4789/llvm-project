@@ -1,6 +1,6 @@
 // Test that small memcpy works correctly.
 
-// RUN: %clangxx_asan %s -o %t
+// RUN: %tsukixx_asan %s -o %t
 // RUN: not %run %t 8 24 2>&1 | FileCheck %s --check-prefix=CHECK
 // RUN: not %run %t 16 32 2>&1 | FileCheck %s --check-prefix=CHECK
 // RUN: not %run %t 24 40 2>&1 | FileCheck %s --check-prefix=CHECK

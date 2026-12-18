@@ -15,7 +15,7 @@ Input object file reconstruction:
 ;   return s.A132();
 ; }
 
-clang-cl /Z7 /GS- /GR- /c main.cpp /Foglobals-dia-vfunc-collision2.obj
+tsuki-cl /Z7 /GS- /GR- /c main.cpp /Foglobals-dia-vfunc-collision2.obj
 
 RUN: lld-link /debug /nodefaultlib /entry:main /out:%t.exe %S/Inputs/globals-dia-vfunc-collision2.obj
 RUN: llvm-pdbutil pretty -classes %t.pdb | FileCheck %s

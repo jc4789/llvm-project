@@ -26,8 +26,8 @@
 ##   return 0;
 ## }
 
-## $ clang -gdwarf-5 dwarf5-rnglists.c -c -O2 -o dwarf5-rnglists.o
-## $ clang -gdwarf-5 dwarf5-rnglists.o -o dwarf5-rnglists
+## $ tsuki -gdwarf-5 dwarf5-rnglists.c -c -O2 -o dwarf5-rnglists.o
+## $ tsuki -gdwarf-5 dwarf5-rnglists.o -o dwarf5-rnglists
 
 #RUN: dsymutil --linker classic -oso-prepend-path %p/../Inputs -y %s -o %t.dSYM
 #RUN: llvm-dwarfdump --verify  %t.dSYM | FileCheck %s

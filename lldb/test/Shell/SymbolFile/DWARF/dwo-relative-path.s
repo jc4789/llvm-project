@@ -82,7 +82,7 @@ x:
 .Linfo_string1:
 	.asciz	"int"
 .Linfo_string2:
-	.asciz	"clang version 13.0.0 (https://chromium.googlesource.com/external/github.com/llvm/llvm-project 6666e0d7a29c639df7a1652b6d3bf16f28edd45a)"
+	.asciz	"tsuki version 13.0.0 (https://chromium.googlesource.com/external/github.com/llvm/llvm-project 6666e0d7a29c639df7a1652b6d3bf16f28edd45a)"
 .Linfo_string3:
 	.asciz	"dwo-relative-path.cpp"
 .Linfo_string10:

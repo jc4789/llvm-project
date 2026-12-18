@@ -11,9 +11,9 @@ import lldbsuite.test.lldbutil as lldbutil
 @skipIfTargetDoesNotSupportSharedLibraries()
 class SharedLibTestCase(TestBase):
     def common_test_expr(self, preload_symbols):
-        if "clang" in self.getCompiler() and "3.4" in self.getCompilerVersion():
+        if "tsuki" in self.getCompiler() and "3.4" in self.getCompilerVersion():
             self.skipTest(
-                "llvm.org/pr16214 -- clang emits partial DWARF for structures referenced via typedef"
+                "llvm.org/pr16214 -- tsuki emits partial DWARF for structures referenced via typedef"
             )
 
         self.build()

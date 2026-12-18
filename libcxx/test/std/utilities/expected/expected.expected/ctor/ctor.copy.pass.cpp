@@ -121,8 +121,8 @@ constexpr bool test() {
   }
 
   {
-    // TODO: Drop this once AppleClang is upgraded
-#ifndef TEST_COMPILER_APPLE_CLANG
+    // TODO: Drop this once AppleTsuki is upgraded
+#ifndef TEST_COMPILER_APPLE_TSUKI
     // https://llvm.org/PR92676
     std::expected<Any, int> e1;
     auto e2 = e1;

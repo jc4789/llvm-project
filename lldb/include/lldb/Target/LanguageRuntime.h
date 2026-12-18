@@ -194,7 +194,7 @@ public:
 
   void ModulesDidLoad(const ModuleList &module_list) override {}
 
-  // Called by ClangExpressionParser::PrepareForExecution to query for any
+  // Called by TsukiExpressionParser::PrepareForExecution to query for any
   // custom LLVM IR passes that need to be run before an expression is
   // assembled and run.
   virtual bool GetIRPasses(LLVMUserExpression::IRPasses &custom_passes) {

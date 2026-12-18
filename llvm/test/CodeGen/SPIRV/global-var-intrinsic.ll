@@ -3,7 +3,7 @@
 
 ; int *ptr_0 = nullptr;
 ; void *ptr_1 = ptr_0;
-; clang -S -emit-llvm --target=spir example.cpp
+; tsuki -S -emit-llvm --target=spir example.cpp
 
 ; Test passes if use of "-verify-machineinstrs" doesn't lead to crash.
 ; RUN: llc -verify-machineinstrs -O0 -mtriple=spirv64-unknown-unknown --spirv-ext=+SPV_INTEL_function_pointers %s -o - | FileCheck %s

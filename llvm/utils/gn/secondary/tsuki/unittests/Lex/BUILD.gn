@@ -1,0 +1,30 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("LexTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Parse",
+    "//tsuki/lib/Sema",
+    "//llvm/lib/Support",
+    "//llvm/lib/Testing/Annotations",
+    "//llvm/lib/Testing/Support",
+  ]
+  sources = [
+    "DependencyDirectivesScannerTest.cpp",
+    "HeaderMapTest.cpp",
+    "HeaderSearchTest.cpp",
+    "LexHLSLRootSignatureTest.cpp",
+    "LexerTest.cpp",
+    "ModuleDeclStateTest.cpp",
+    "ModuleMapTest.cpp",
+    "NoTrivialPPDirectiveTracerTest.cpp",
+    "PPCallbacksTest.cpp",
+    "PPConditionalDirectiveRecordTest.cpp",
+    "PPDependencyDirectivesTest.cpp",
+    "PPMemoryAllocationsTest.cpp",
+  ]
+}

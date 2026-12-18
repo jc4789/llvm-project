@@ -81,7 +81,7 @@ target triple = "x86_64-pc-windows-msvc19.0.23918"
 
 !0 = distinct !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "x", linkageName: "\01?x@@3W4BigThing@@A", scope: !2, file: !3, line: 5698, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 3.9.0 (trunk 273198) (llvm/trunk 273223)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5704)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 3.9.0 (trunk 273198) (llvm/trunk 273223)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5704)
 !3 = !DIFile(filename: "t.cpp", directory: "D:\5Csrc\5Cllvm\5Cbuild_x86")
 !4 = !{!5}
 !5 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "BigThing", file: !3, line: 1, baseType: !6, size: 32, align: 32, elements: !7, identifier: ".?AW4BigThing@@")
@@ -5787,5 +5787,5 @@ target triple = "x86_64-pc-windows-msvc19.0.23918"
 !5705 = !{i32 2, !"CodeView", i32 1}
 !5706 = !{i32 2, !"Debug Info Version", i32 3}
 !5707 = !{i32 1, !"PIC Level", i32 2}
-!5708 = !{!"clang version 3.9.0 (trunk 273198) (llvm/trunk 273223)"}
+!5708 = !{!"tsuki version 3.9.0 (trunk 273198) (llvm/trunk 273223)"}
 

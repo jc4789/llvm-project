@@ -190,7 +190,7 @@ void releasePagesToOS(UNUSED uptr BaseAddress, uptr Offset, uptr Size,
 const char *getEnv(const char *Name) { return getenv(Name); }
 
 // Note: we need to flag these methods with __TA_NO_THREAD_SAFETY_ANALYSIS
-// because the Fuchsia implementation of sync_mutex_t has clang thread safety
+// because the Fuchsia implementation of sync_mutex_t has tsuki thread safety
 // annotations. Were we to apply proper capability annotations to the top level
 // HybridMutex class itself, they would not be needed. As it stands, the
 // thread analysis thinks that we are locking the mutex and accidentally leaving

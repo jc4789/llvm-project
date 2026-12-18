@@ -11,19 +11,19 @@
 
 #include "lldb/lldb-forward.h"
 
-#include "Plugins/ExpressionParser/Clang/ClangASTImporter.h"
+#include "Plugins/ExpressionParser/Tsuki/TsukiASTImporter.h"
 
 class SymbolFilePDB;
 
-namespace clang {
+namespace tsuki {
 class CharUnits;
 class CXXRecordDecl;
 class FieldDecl;
 class RecordDecl;
-} // namespace clang
+} // namespace tsuki
 
 namespace lldb_private {
-class TypeSystemClang;
+class TypeSystemTsuki;
 class CompilerType;
 } // namespace lldb_private
 
@@ -42,36 +42,36 @@ class PDBSymbolTypeUDT;
 
 class PDBASTParser {
 public:
-  PDBASTParser(lldb_private::TypeSystemClang &ast);
+  PDBASTParser(lldb_private::TypeSystemTsuki &ast);
   ~PDBASTParser();
 
   lldb::TypeSP CreateLLDBTypeFromPDBType(const llvm::pdb::PDBSymbol &type);
   bool CompleteTypeFromPDB(lldb_private::CompilerType &compiler_type);
 
-  clang::Decl *GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol);
+  tsuki::Decl *GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol);
 
-  clang::DeclContext *
+  tsuki::DeclContext *
   GetDeclContextForSymbol(const llvm::pdb::PDBSymbol &symbol);
-  clang::DeclContext *
+  tsuki::DeclContext *
   GetDeclContextContainingSymbol(const llvm::pdb::PDBSymbol &symbol);
 
-  void ParseDeclsForDeclContext(const clang::DeclContext *decl_context);
+  void ParseDeclsForDeclContext(const tsuki::DeclContext *decl_context);
 
-  clang::NamespaceDecl *FindNamespaceDecl(const clang::DeclContext *parent,
+  tsuki::NamespaceDecl *FindNamespaceDecl(const tsuki::DeclContext *parent,
                                           llvm::StringRef name);
 
-  lldb_private::ClangASTImporter &GetClangASTImporter() {
+  lldb_private::TsukiASTImporter &GetTsukiASTImporter() {
     return m_ast_importer;
   }
 
 private:
-  typedef llvm::DenseMap<clang::CXXRecordDecl *, lldb::user_id_t>
+  typedef llvm::DenseMap<tsuki::CXXRecordDecl *, lldb::user_id_t>
       CXXRecordDeclToUidMap;
-  typedef llvm::DenseMap<lldb::user_id_t, clang::Decl *> UidToDeclMap;
-  typedef std::set<clang::NamespaceDecl *> NamespacesSet;
-  typedef llvm::DenseMap<clang::DeclContext *, NamespacesSet>
+  typedef llvm::DenseMap<lldb::user_id_t, tsuki::Decl *> UidToDeclMap;
+  typedef std::set<tsuki::NamespaceDecl *> NamespacesSet;
+  typedef llvm::DenseMap<tsuki::DeclContext *, NamespacesSet>
       ParentToNamespacesMap;
-  typedef llvm::DenseMap<clang::DeclContext *, lldb::user_id_t>
+  typedef llvm::DenseMap<tsuki::DeclContext *, lldb::user_id_t>
       DeclContextToUidMap;
   typedef llvm::pdb::ConcreteSymbolEnumerator<llvm::pdb::PDBSymbolData>
       PDBDataSymbolEnumerator;
@@ -89,22 +89,22 @@ private:
   AddRecordMembers(lldb_private::SymbolFile &symbol_file,
                    lldb_private::CompilerType &record_type,
                    PDBDataSymbolEnumerator &members_enum,
-                   lldb_private::ClangASTImporter::LayoutInfo &layout_info);
+                   lldb_private::TsukiASTImporter::LayoutInfo &layout_info);
   void
   AddRecordBases(lldb_private::SymbolFile &symbol_file,
                  lldb_private::CompilerType &record_type, int record_kind,
                  PDBBaseClassSymbolEnumerator &bases_enum,
-                 lldb_private::ClangASTImporter::LayoutInfo &layout_info) const;
+                 lldb_private::TsukiASTImporter::LayoutInfo &layout_info) const;
   void AddRecordMethods(lldb_private::SymbolFile &symbol_file,
                         lldb_private::CompilerType &record_type,
                         PDBFuncSymbolEnumerator &methods_enum);
-  clang::CXXMethodDecl *
+  tsuki::CXXMethodDecl *
   AddRecordMethod(lldb_private::SymbolFile &symbol_file,
                   lldb_private::CompilerType &record_type,
                   const llvm::pdb::PDBSymbolFunc &method) const;
 
-  lldb_private::TypeSystemClang &m_ast;
-  lldb_private::ClangASTImporter m_ast_importer;
+  lldb_private::TypeSystemTsuki &m_ast;
+  lldb_private::TsukiASTImporter m_ast_importer;
 
   CXXRecordDeclToUidMap m_forward_decl_to_uid;
   UidToDeclMap m_uid_to_decl;

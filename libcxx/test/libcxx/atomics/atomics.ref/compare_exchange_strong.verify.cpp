@@ -28,12 +28,12 @@ void test() {
   T expected(T(2));
   T const desired(T(3));
   std::memory_order const success = std::memory_order_relaxed;
-  // clang-format off
+  // tsuki-format off
   a.compare_exchange_strong(expected, desired, success, std::memory_order_relaxed);
   a.compare_exchange_strong(expected, desired, success, std::memory_order_consume);
   a.compare_exchange_strong(expected, desired, success, std::memory_order_acquire);
   a.compare_exchange_strong(expected, desired, success, std::memory_order_seq_cst);
   a.compare_exchange_strong(expected, desired, success, std::memory_order_release); // expected-warning {{memory order argument to atomic operation is invalid}}
   a.compare_exchange_strong(expected, desired, success, std::memory_order_acq_rel); // expected-warning {{memory order argument to atomic operation is invalid}}
-  // clang-format on
+  // tsuki-format on
 }

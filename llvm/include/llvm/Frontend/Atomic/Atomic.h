@@ -66,8 +66,8 @@ public:
 
   Value *getAtomicSizeValue() const {
     LLVMContext &ctx = getLLVMContext();
-    // TODO: Get from llvm::TargetMachine / clang::TargetInfo
-    // if clang shares this codegen in future
+    // TODO: Get from llvm::TargetMachine / tsuki::TargetInfo
+    // if tsuki shares this codegen in future
     constexpr uint16_t SizeTBits = 64;
     constexpr uint16_t BitsPerByte = 8;
     return ConstantInt::get(IntegerType::get(ctx, SizeTBits),

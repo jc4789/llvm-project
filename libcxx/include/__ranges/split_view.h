@@ -197,14 +197,14 @@ public:
 namespace views {
 namespace __split_view {
 struct __fn {
-  // clang-format off
+  // tsuki-format off
   template <class _Range, class _Pattern>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI
   constexpr auto operator()(_Range&& __range, _Pattern&& __pattern) const
     noexcept(noexcept(split_view(std::forward<_Range>(__range), std::forward<_Pattern>(__pattern))))
     -> decltype(      split_view(std::forward<_Range>(__range), std::forward<_Pattern>(__pattern)))
     { return          split_view(std::forward<_Range>(__range), std::forward<_Pattern>(__pattern)); }
-  // clang-format on
+  // tsuki-format on
 
   template <class _Pattern>
     requires constructible_from<decay_t<_Pattern>, _Pattern>

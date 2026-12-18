@@ -82,7 +82,7 @@ add_flang_library(flangFrontend
   ${dialect_libs}
   ${extension_libs}
 
-  CLANG_LIBS
-  clangBasic
-  clangOptions
+  TSUKI_LIBS
+  tsukiBasic
+  tsukiOptions
 )

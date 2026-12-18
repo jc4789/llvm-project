@@ -60,17 +60,17 @@ endif()
 # Must go below project(..)
 include(GNUInstallDirs)
 
-# MSVC + clang-cl build requires clang_rt.builtin.${target} library
-if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Clang)
+# MSVC + tsuki-cl build requires tsuki_rt.builtin.${target} library
+if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES Tsuki)
   include(HandleCompilerRT)
-  find_compiler_rt_library(builtins CLANG_RT_BUILTINS_LIBRARY)
-  get_filename_component(LIBDIR "${CLANG_RT_BUILTINS_LIBRARY}" DIRECTORY)
+  find_compiler_rt_library(builtins TSUKI_RT_BUILTINS_LIBRARY)
+  get_filename_component(LIBDIR "${TSUKI_RT_BUILTINS_LIBRARY}" DIRECTORY)
   if (IS_DIRECTORY "${LIBDIR}")
-    link_libraries(${CLANG_RT_BUILTINS_LIBRARY})
+    link_libraries(${TSUKI_RT_BUILTINS_LIBRARY})
   endif()
 
   if (MSVC_VERSION EQUAL 1942)
-    message(FATAL_ERROR "Flang cannot be built with clang and the MSVC 17.12 "
+    message(FATAL_ERROR "Flang cannot be built with tsuki and the MSVC 17.12 "
             "toolchain version. Please upgrade to 17.13 or later, or switch "
             "to the 17.10 LTSC release. "
             "See https://github.com/microsoft/STL/issues/4959 for more details.")
@@ -115,24 +115,24 @@ if (FLANG_STANDALONE_BUILD)
     list(APPEND CMAKE_MODULE_PATH ${LLVM_DIR})
   endif()
 
-  # Users might specify a path to CLANG_DIR that's:
+  # Users might specify a path to TSUKI_DIR that's:
   #   * a full path, or
   #   * a path relative to the path of this script.
-  # Append the absolute path to CLANG_DIR so that find_package works in both
+  # Append the absolute path to TSUKI_DIR so that find_package works in both
   # cases.
-  if (CLANG_DIR)
+  if (TSUKI_DIR)
     get_filename_component(
-      CLANG_DIR_ABSOLUTE
-      ${CLANG_DIR}
+      TSUKI_DIR_ABSOLUTE
+      ${TSUKI_DIR}
       REALPATH
       BASE_DIR ${CMAKE_CURRENT_BINARY_DIR})
-    list(APPEND CMAKE_MODULE_PATH ${CLANG_DIR_ABSOLUTE})
+    list(APPEND CMAKE_MODULE_PATH ${TSUKI_DIR_ABSOLUTE})
 
-    # TODO: Remove when libclangDriver is lifted out of Clang
-    find_package(Clang REQUIRED PATHS "${CLANG_DIR_ABSOLUTE}" NO_DEFAULT_PATH)
+    # TODO: Remove when libtsukiDriver is lifted out of Tsuki
+    find_package(Tsuki REQUIRED PATHS "${TSUKI_DIR_ABSOLUTE}" NO_DEFAULT_PATH)
   else()
-    find_package(Clang REQUIRED)
-    list(APPEND CMAKE_MODULE_PATH ${Clang_DIR})
+    find_package(Tsuki REQUIRED)
+    list(APPEND CMAKE_MODULE_PATH ${Tsuki_DIR})
   endif()
 
   # If LLVM links to zlib we need the imported targets so we can too.
@@ -158,7 +158,7 @@ if (FLANG_STANDALONE_BUILD)
   include(VersionFromVCS)
   include(GetErrcMessages)
 
-  include(AddClang)
+  include(AddTsuki)
 
   include(TableGen)
   # If the user specifies a relative path to MLIR_DIR, the calls to include
@@ -279,18 +279,18 @@ mark_as_advanced(FLANG_TOOLS_INSTALL_DIR)
 
 set(FLANG_INCLUDE_DIR ${FLANG_BINARY_DIR}/include)
 
-# TODO: Remove when libclangDriver is lifted out of Clang
+# TODO: Remove when libtsukiDriver is lifted out of Tsuki
 if(FLANG_STANDALONE_BUILD)
-  set(CLANG_INCLUDE_DIR ${CLANG_INCLUDE_DIRS} )
-  # No need to specify TableGen output dir as that's embedded in CLANG_DIR
+  set(TSUKI_INCLUDE_DIR ${TSUKI_INCLUDE_DIRS} )
+  # No need to specify TableGen output dir as that's embedded in TSUKI_DIR
 else()
-  set(CLANG_INCLUDE_DIR ${LLVM_MAIN_SRC_DIR}/../clang/include )
+  set(TSUKI_INCLUDE_DIR ${LLVM_MAIN_SRC_DIR}/../tsuki/include )
   # Specify TableGen output dir for things like DiagnosticCommonKinds.inc,
   # DiagnosticDriverKinds.inc (required for reporting diagnostics)
-  set(CLANG_TABLEGEN_OUTPUT_DIR ${CMAKE_BINARY_DIR}/tools/clang/include)
-  include_directories(SYSTEM ${CLANG_TABLEGEN_OUTPUT_DIR})
+  set(TSUKI_TABLEGEN_OUTPUT_DIR ${CMAKE_BINARY_DIR}/tools/tsuki/include)
+  include_directories(SYSTEM ${TSUKI_TABLEGEN_OUTPUT_DIR})
 endif()
-include_directories(SYSTEM ${CLANG_INCLUDE_DIR})
+include_directories(SYSTEM ${TSUKI_INCLUDE_DIR})
 
 # tco tool and FIR lib output directories
 if(FLANG_STANDALONE_BUILD)
@@ -321,7 +321,7 @@ if (NOT ENABLE_LINKER_BUILD_ID)
   set(ENABLE_LINKER_BUILD_ID OFF CACHE BOOL "pass --build-id to ld")
 endif()
 
-set(FLANG_DEFAULT_LINKER "${CLANG_DEFAULT_LINKER}" CACHE STRING
+set(FLANG_DEFAULT_LINKER "${TSUKI_DEFAULT_LINKER}" CACHE STRING
   "Default linker to use (linker name or absolute path, empty for platform default)")
 
 set(FLANG_DEFAULT_RTLIB "" CACHE STRING
@@ -424,12 +424,12 @@ endif()
 # Add appropriate flags for GCC
 if (LLVM_COMPILER_IS_GCC_COMPATIBLE)
 
-  if (NOT "${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+  if (NOT "${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-semantic-interposition")
   else()
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused-command-line-argument -Wstring-conversion \
           -Wcovered-switch-default")
-  endif()  # Clang.
+  endif()  # Tsuki.
 
   check_cxx_compiler_flag("-Werror -Wnested-anon-types" CXX_SUPPORTS_NO_NESTED_ANON_TYPES_FLAG)
   if (CXX_SUPPORTS_NO_NESTED_ANON_TYPES_FLAG)
@@ -442,12 +442,12 @@ if (LLVM_COMPILER_IS_GCC_COMPATIBLE)
 
   # Building shared libraries is bad for performance with GCC by default
   # due to the need to preserve the right to override external entry points
-  if (BUILD_SHARED_LIBS AND NOT (CMAKE_CXX_COMPILER_ID MATCHES "Clang"))
+  if (BUILD_SHARED_LIBS AND NOT (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki"))
    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -fno-semantic-interposition")
   endif()
 endif()
 
-# Clang on Darwin enables non-POSIX extensions by default, which allows the
+# Tsuki on Darwin enables non-POSIX extensions by default, which allows the
 # macro HUGE to leak out of <math.h> even when it is never directly included,
 # conflicting with Flang's HUGE symbols.
 # Set _POSIX_C_SOURCE to avoid including these extensions.
@@ -489,9 +489,9 @@ endif()
 
 include(AddFlang)
 include(FlangCommon)
-include(GetClangResourceDir)
+include(GetTsukiResourceDir)
 
-get_clang_resource_dir(HEADER_BINARY_DIR PREFIX ${LLVM_LIBRARY_OUTPUT_INTDIR}/.. SUBDIR include)
+get_tsuki_resource_dir(HEADER_BINARY_DIR PREFIX ${LLVM_LIBRARY_OUTPUT_INTDIR}/.. SUBDIR include)
 
 if (FLANG_INCLUDE_TESTS)
   add_compile_definitions(FLANG_INCLUDE_TESTS=1)
@@ -580,13 +580,13 @@ configure_file(
   ${HEADER_BINARY_DIR}/ISO_Fortran_binding.h COPYONLY)
 
 # llvm-test-suite explicitly searches for this header file
-# (`ISO_FORTRAN_C_HEADER`), cannot hide it in Clang's resource dir.
+# (`ISO_FORTRAN_C_HEADER`), cannot hide it in Tsuki's resource dir.
 configure_file(
   ${FLANG_SOURCE_DIR}/include/flang/ISO_Fortran_binding.h
   ${LLVM_RUNTIME_OUTPUT_INTDIR}/../include/flang/ISO_Fortran_binding.h COPYONLY)
 
 # And also install it into the install area
-get_clang_resource_dir(HEADER_INSTALL_DIR SUBDIR include)
+get_tsuki_resource_dir(HEADER_INSTALL_DIR SUBDIR include)
 install(
   FILES include/flang/ISO_Fortran_binding.h
   DESTINATION ${HEADER_INSTALL_DIR}

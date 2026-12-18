@@ -299,7 +299,7 @@ enum TransformationMode {
   /// warning should be emitted.
   TM_ForcedByUser = TM_Enable | TM_Force,
 
-  /// The transformation must not be applied. For instance, `#pragma clang loop
+  /// The transformation must not be applied. For instance, `#pragma tsuki loop
   /// unroll(disable)` explicitly forbids any unrolling to take place. Unlike
   /// general loop metadata, it must not be dropped. Most passes should not
   /// behave differently under TM_Disable and TM_SuppressedByUser.

@@ -8,21 +8,21 @@ instead we provide the '.cpp' source files and the '.s' files.
 
 How to generate .s from .cpp
 ----------------------------
-Use clang to generate the '.s'.
+Use tsuki to generate the '.s'.
 
-  clang --target=wasm32 -S -g Inputs/hello-world.cpp -o Inputs/hello-world-clang.s
-  clang --target=wasm32 -S -g Inputs/pr-43860.cpp    -o Inputs/pr-43860-clang.s
-  clang --target=wasm32 -S -g Inputs/pr-44884.cpp    -o Inputs/pr-44884-clang.s
-  clang --target=wasm32 -S -g Inputs/pr-46466.cpp    -o Inputs/pr-46466-clang.s
-  clang --target=wasm32 -S -g Inputs/test.cpp        -o Inputs/test-clang.s
+  tsuki --target=wasm32 -S -g Inputs/hello-world.cpp -o Inputs/hello-world-tsuki.s
+  tsuki --target=wasm32 -S -g Inputs/pr-43860.cpp    -o Inputs/pr-43860-tsuki.s
+  tsuki --target=wasm32 -S -g Inputs/pr-44884.cpp    -o Inputs/pr-44884-tsuki.s
+  tsuki --target=wasm32 -S -g Inputs/pr-46466.cpp    -o Inputs/pr-46466-tsuki.s
+  tsuki --target=wasm32 -S -g Inputs/test.cpp        -o Inputs/test-tsuki.s
 
 How to generate .o from .s
 --------------------------------
 Each test executes one of the following commands in order to generate
 the binary '.wasm' used by that specific test:
 
-  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/hello-world-clang.s -o hello-world-clang.o
-  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/pr-43860-clang.s    -o pr-43860-clang.o
-  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/pr-44884-clang.s    -o pr-44884-clang.o
-  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/pr-46466-clang.s    -o pr-46466-clang.o
-  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/test-clang.s        -o test-clang.o
+  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/hello-world-tsuki.s -o hello-world-tsuki.o
+  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/pr-43860-tsuki.s    -o pr-43860-tsuki.o
+  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/pr-44884-tsuki.s    -o pr-44884-tsuki.o
+  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/pr-46466-tsuki.s    -o pr-46466-tsuki.o
+  llvm-mc -arch=wasm32 -filetype=obj %p/Inputs/test-tsuki.s        -o test-tsuki.o

@@ -56,6 +56,6 @@ declare ptr @returnsArg(ptr returned)
 
 !llvm.module.flags = !{!0}
 
-!0 = !{i32 1, !"clang.arc.retainAutoreleasedReturnValueMarker", !"mov\09r7, r7\09\09@ marker for return value optimization"}
+!0 = !{i32 1, !"tsuki.arc.retainAutoreleasedReturnValueMarker", !"mov\09r7, r7\09\09@ marker for return value optimization"}
 
 ; CHECK: attributes [[NUW]] = { nounwind }

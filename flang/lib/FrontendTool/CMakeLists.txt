@@ -18,8 +18,8 @@ add_flang_library(flangFrontendTool
   MLIR_LIBS
   MLIRPass
 
-  CLANG_LIBS
-  clangBasic
-  clangOptions
-  clangDriver
+  TSUKI_LIBS
+  tsukiBasic
+  tsukiOptions
+  tsukiDriver
 )

@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Hashing of types for Clang's undefined behavior checker.
+// Hashing of types for Tsuki's undefined behavior checker.
 //
 //===----------------------------------------------------------------------===//
 #ifndef UBSAN_TYPE_HASH_H

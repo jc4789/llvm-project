@@ -6,7 +6,7 @@ REQUIRES: x86-registered-target,ld.lld,llvm-ar
 
 RUN: rm -rf %t && split-file %s %t && cd %t
 
-RUN: %clang -O2 --target=x86_64-linux-gnu -flto=thin -c usebar.cc \
+RUN: %tsuki -O2 --target=x86_64-linux-gnu -flto=thin -c usebar.cc \
 RUN:   -fno-rtti -fno-exceptions -fsplit-lto-unit 
 
 # Sanity check that multi-module bitcode was produced.
@@ -18,7 +18,7 @@ TWO: bitcode file contains 2 module(s)
 RUN: llvm-ar rcs usebar.a usebar.o
 
 # Build with DTLTO.
-RUN: %clang -O2 --target=x86_64-linux-gnu -flto=thin -fuse-ld=lld \
+RUN: %tsuki -O2 --target=x86_64-linux-gnu -flto=thin -fuse-ld=lld \
 RUN:   -nostdlib -shared -Wl,--whole-archive,--allow-shlib-undefined usebar.a \
 RUN:   -fthinlto-distributor=%python \
 RUN:   -Xthinlto-distributor=%llvm_src_root/utils/dtlto/local.py \

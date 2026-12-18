@@ -2,7 +2,7 @@
 // is scanned.
 // FIXME: Find a way to reduce this without AppKit to remove Mac requirement.
 // UNSUPPORTED: ios
-// RUN: %clangxx_lsan %s  -o %t -framework Cocoa -fno-objc-arc
+// RUN: %tsukixx_lsan %s  -o %t -framework Cocoa -fno-objc-arc
 // RUN: %env_lsan_opts="report_objects=1" %run %t 2>&1  && echo "" | FileCheck %s
 
 #import <Cocoa/Cocoa.h>

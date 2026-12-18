@@ -1,10 +1,10 @@
 // Check that concurent GetCurrentThread does not crash.
-// RUN: %clangxx_lsan -O3 -pthread %s -o %t && %run %t 100
+// RUN: %tsukixx_lsan -O3 -pthread %s -o %t && %run %t 100
 
 // REQUIRES: lsan-standalone
 
 // For unknown reason linker can't resolve GetCurrentThread on
-// https://ci.chromium.org/p/chromium/builders/try/mac_upload_clang.
+// https://ci.chromium.org/p/chromium/builders/try/mac_upload_tsuki.
 // UNSUPPORTED: darwin
 
 #include <pthread.h>

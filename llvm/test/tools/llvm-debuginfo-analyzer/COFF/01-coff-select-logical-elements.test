@@ -23,11 +23,11 @@
 ; RUN:                         --select=INTe --select=movl \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,instructions,summary \
-; RUN:                         %p/Inputs/test-codeview-clang.o 2>&1 | \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [000]           {File} 'test-codeview-clang.o'
+; ONE-NEXT: [000]           {File} 'test-codeview-tsuki.o'
 ; ONE-EMPTY:
 ; ONE-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; ONE-NEXT: [003]           {TypeAlias} 'INTEGER' -> 'int'
@@ -53,12 +53,12 @@
 ; RUN:                         --select=INTe \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types \
-; RUN:                         %p/Inputs/test-codeview-clang.o \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o \
 ; RUN:                         %p/Inputs/test-codeview-msvc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
 ; TWO:      Logical View:
-; TWO-NEXT: [000]           {File} 'test-codeview-clang.o'
+; TWO-NEXT: [000]           {File} 'test-codeview-tsuki.o'
 ; TWO-EMPTY:
 ; TWO-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; TWO-NEXT: [003]           {TypeAlias} 'INTEGER' -> 'int'
@@ -78,12 +78,12 @@
 ; RUN:                         --select=?foo@@YAHPEBHI_N@Z \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols \
-; RUN:                         %p/Inputs/test-codeview-clang.o \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o \
 ; RUN:                         %p/Inputs/test-codeview-msvc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THREE %s
 
 ; THREE:      Logical View:
-; THREE-NEXT: [000]           {File} 'test-codeview-clang.o'
+; THREE-NEXT: [000]           {File} 'test-codeview-tsuki.o'
 ; THREE-EMPTY:
 ; THREE-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; THREE-NEXT: [002]           {Function} extern not_inlined 'foo' -> 'int'

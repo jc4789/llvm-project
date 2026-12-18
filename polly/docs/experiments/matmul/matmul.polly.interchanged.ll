@@ -198,7 +198,7 @@ declare void @llvm.memset.p0i8.i64(i8* nocapture writeonly, i8, i64, i1)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 8.0.0 (trunk 342834) (llvm/trunk 342856)"}
+!1 = !{!"tsuki version 8.0.0 (trunk 342834) (llvm/trunk 342856)"}
 !2 = distinct !{!2, !3, !"polly.alias.scope.MemRef_A"}
 !3 = distinct !{!3, !"polly.alias.scope.domain"}
 !4 = !{!5}

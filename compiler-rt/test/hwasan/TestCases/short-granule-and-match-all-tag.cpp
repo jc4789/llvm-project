@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan -mllvm -hwasan-match-all-tag=0 %s -o %t && %run %t
+// RUN: %tsuki_hwasan -mllvm -hwasan-match-all-tag=0 %s -o %t && %run %t
 
 #include <sanitizer/hwasan_interface.h>
 #include <stdlib.h>

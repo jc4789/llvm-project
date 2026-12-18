@@ -1,6 +1,6 @@
 // Checks that we do not print a faraway buffer overrun if we find a
 // use-after-free.
-// RUN: %clang_hwasan -O0 %s -o %t
+// RUN: %tsuki_hwasan -O0 %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK
 
 #include <sanitizer/hwasan_interface.h>

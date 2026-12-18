@@ -16,7 +16,7 @@ class TestWeakSymbolsInExpressions(TestBase):
     NO_DEBUG_INFO_TESTCASE = True
 
     @skipUnlessDarwin
-    @skipIf(compiler="clang", compiler_version=["<", "19.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "19.0"])
     def test_weak_symbol_in_expr(self):
         """Tests that we can refer to weak symbols in expressions."""
         self.build()
@@ -68,7 +68,7 @@ class TestWeakSymbolsInExpressions(TestBase):
         # search paths, and then run @import to introduce it into the expression
         # context:
         self.dbg.HandleCommand(
-            "settings set target.clang-module-search-paths " + self.getSourceDir()
+            "settings set target.tsuki-module-search-paths " + self.getSourceDir()
         )
 
         self.frame = thread.frames[0]

@@ -1,0 +1,12 @@
+[
+    {
+      "directory": "DIR",
+      "command": "tsuki -c -IDIR -IDIR/foodir -IInputs DIR/headerwithdirname_input.cpp",
+      "file": "DIR/headerwithdirname_input.cpp"
+    },
+    {
+      "directory": "DIR",
+      "command": "tsuki-cl /c /IDIR /IDIR/foodir -IInputs -- DIR/headerwithdirname_input_tsukicl.cpp",
+      "file": "DIR/headerwithdirname_input_tsukicl.cpp"
+    }
+]

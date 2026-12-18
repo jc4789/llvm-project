@@ -1,6 +1,6 @@
 REQUIRES: x86_64-linux
 
-To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/clang
+To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/tsuki
 RUN: llvm-profdata show --memory %p/Inputs/inline.memprofraw --profiled-binary %p/Inputs/inline.memprofexe | FileCheck %s
 
 CHECK:  MemprofProfile:

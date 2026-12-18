@@ -113,7 +113,7 @@ declare void @eggs7(ptr, i32, i32, i32) unnamed_addr align 2
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.8.0 (trunk 252700) (llvm/trunk 252705)"}
+!0 = !{!"tsuki version 3.8.0 (trunk 252700) (llvm/trunk 252705)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

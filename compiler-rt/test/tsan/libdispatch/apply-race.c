@@ -1,4 +1,4 @@
-// RUN: %clang_tsan %s -o %t
+// RUN: %tsuki_tsan %s -o %t
 // RUN: %deflake %run %t 2>&1 | FileCheck %s
 
 #include <dispatch/dispatch.h>

@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // Diagnostics class to manage error messages. Implementation shares similarity
-// to clang-query Diagnostics.
+// to tsuki-query Diagnostics.
 //
 //===----------------------------------------------------------------------===//
 

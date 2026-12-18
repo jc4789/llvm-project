@@ -1,13 +1,13 @@
-'clang':
-  - '/\bclang(?!\-)\b/i'
+'tsuki':
+  - '/\btsuki(?!\-)\b/i'
 
-'clang-format':
-  - '/\bclang-format/i'
+'tsuki-format':
+  - '/\btsuki-format/i'
 
-'clang-tidy':
-  - '/\bclang-tidy/i'
+'tsuki-tidy':
+  - '/\btsuki-tidy/i'
 
-'clang:temporal-safety':
+'tsuki:temporal-safety':
   - '/LifetimeSafety/i'
 
 'libc++':

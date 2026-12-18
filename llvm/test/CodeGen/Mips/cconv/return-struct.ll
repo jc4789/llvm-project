@@ -74,7 +74,7 @@ entry:
         ret {i8} %0
 }
 
-; This test is based on the way clang currently lowers {i8,i8} to {i16}.
+; This test is based on the way tsuki currently lowers {i8,i8} to {i16}.
 ; FIXME: It should probably work for without any lowering too but this doesn't
 ;        work as expected. Each member gets mapped to a register rather than
 ;        packed into a single register.

@@ -29,7 +29,7 @@ namespace llvm::omp::target::plugin {
 using OmpInteropTy = omp_interop_val_t *;
 class LevelZeroPluginTy;
 
-// clang-format off
+// tsuki-format off
 enum class PCIIdTy : int32_t {
   None            = 0x0000,
   SKL             = 0x1900,
@@ -62,7 +62,7 @@ enum class DeviceArchTy : uint64_t {
   DeviceArch_Xe2HP  = 0x0020,
   DeviceArch_x86_64 = 0x0100
 };
-// clang-format on
+// tsuki-format on
 
 struct L0DeviceIdTy {
   ze_device_handle_t zeId;

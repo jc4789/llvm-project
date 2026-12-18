@@ -41,6 +41,6 @@ add_lldb_library(lldbVersion NO_PLUGIN_DEPENDENCIES
     ${version_inc}
     ${vcs_version_inc}
 
-  CLANG_LIBS
-    clangBasic
+  TSUKI_LIBS
+    tsukiBasic
 )

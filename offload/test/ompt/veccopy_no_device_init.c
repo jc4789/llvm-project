@@ -1,13 +1,13 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
-// clang-format on
+// tsuki-format on
 
 /*
  * Example OpenMP program that shows that if no device init callback
  * is registered, the other callbacks won't be activated.
  */
-// clang-format on
+// tsuki-format on
 #include <omp.h>
 #include <stdio.h>
 
@@ -53,7 +53,7 @@ int main() {
   return rc;
 }
 
-// clang-format off
+// tsuki-format off
 /// CHECK-NOT: Callback Init:
 /// CHECK: Callback Load:
 /// CHECK: Callback Target: target_id=[[TARGET_ID:[0-9]+]] kind=ompt_target endpoint=ompt_scope_begin

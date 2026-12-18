@@ -1060,7 +1060,7 @@ void ObjCARCOpt::OptimizeIndividualCallImpl(Function &F, Instruction *Inst,
   // If Arg is a PHI, and one or more incoming values to the
   // PHI are null, and the call is control-equivalent to the PHI, and there
   // are no relevant side effects between the PHI and the call, and the call
-  // is not a release that doesn't have the clang.imprecise_release tag, the
+  // is not a release that doesn't have the tsuki.imprecise_release tag, the
   // call could be pushed up to just those paths with non-null incoming
   // values. For now, don't bother splitting critical edges for this.
   if (Class == ARCInstKind::Release &&
@@ -1782,7 +1782,7 @@ void ObjCARCOpt::MoveCalls(Value *Arg, RRInfo &RetainsToMove,
     addOpBundleForFunclet(InsertPt->getParent(), BundleList);
     CallInst *Call =
         CallInst::Create(Decl, Arg, BundleList, "", InsertPt->getIterator());
-    // Attach a clang.imprecise_release metadata tag, if appropriate.
+    // Attach a tsuki.imprecise_release metadata tag, if appropriate.
     if (MDNode *M = ReleasesToMove.ReleaseMetadata)
       Call->setMetadata(MDKindCache.get(ARCMDKindID::ImpreciseRelease), M);
     Call->setDoesNotThrow();

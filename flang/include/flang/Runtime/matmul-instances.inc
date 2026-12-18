@@ -21,7 +21,7 @@
 #error "Define MATMUL_FORCE_ALL_TYPES to 0 or 1 before including this file"
 #endif
 
-// clang-format off
+// tsuki-format off
 
 #define FOREACH_MATMUL_TYPE_PAIR(macro)         \
   macro(Integer, 1, Integer, 1)                 \
@@ -335,4 +335,4 @@ FOREACH_MATMUL_LOGICAL_TYPE_PAIR(MATMUL_DIRECT_INSTANCE)
 #undef MATMUL_DIRECT_INSTANCE
 #undef MATMUL_FORCE_ALL_TYPES
 
-// clang-format on
+// tsuki-format on

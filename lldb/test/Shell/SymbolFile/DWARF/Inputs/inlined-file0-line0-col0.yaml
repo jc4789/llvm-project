@@ -289,7 +289,7 @@ LinkEditData:
     - ''
 DWARF:
   debug_str:
-    - clang version 16.0.0.prerel
+    - tsuki version 16.0.0.prerel
     - inlined-file0-line0-col0.c
     - '/tmp/tmp.o5FdSk4Xkz'
     - g1

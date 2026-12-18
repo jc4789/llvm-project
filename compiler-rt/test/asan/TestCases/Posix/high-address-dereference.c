@@ -4,7 +4,7 @@
 // that ASan does not misrepresent such cases as "NULL dereferences".
 
 // REQUIRES: x86_64-target-arch
-// RUN: %clang_asan %s -o %t
+// RUN: %tsuki_asan %s -o %t
 // RUN: %env_asan_opts=print_scariness=1 not %run %t 0x0000000000000000 2>&1 | FileCheck %s --check-prefixes=ZERO,HINT-PAGE0
 // RUN: %env_asan_opts=print_scariness=1 not %run %t 0x0000000000000FFF 2>&1 | FileCheck %s --check-prefixes=LOW1,HINT-PAGE0
 // RUN: %env_asan_opts=print_scariness=1 not %run %t 0x0000000000001000 2>&1 | FileCheck %s --check-prefixes=LOW2,HINT-NONE

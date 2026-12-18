@@ -455,14 +455,14 @@ static Expected<CurStreamTypeType> ReadSignature(BitstreamCursor &Stream) {
     if (Error Err = tryRead(Signature[3], 8))
       return std::move(Err);
     if (Signature[2] == 'C' && Signature[3] == 'H')
-      return ClangSerializedASTBitstream;
+      return TsukiSerializedASTBitstream;
   } else if (Signature[0] == 'D' && Signature[1] == 'I') {
     if (Error Err = tryRead(Signature[2], 8))
       return std::move(Err);
     if (Error Err = tryRead(Signature[3], 8))
       return std::move(Err);
     if (Signature[2] == 'A' && Signature[3] == 'G')
-      return ClangSerializedDiagnosticsBitstream;
+      return TsukiSerializedDiagnosticsBitstream;
   } else if (Signature[0] == 'R' && Signature[1] == 'M') {
     if (Error Err = tryRead(Signature[2], 8))
       return std::move(Err);
@@ -651,11 +651,11 @@ void BitcodeAnalyzer::printStats(BCDumpOptions O,
   case LLVMIRBitstream:
     O.OS << "LLVM IR\n";
     break;
-  case ClangSerializedASTBitstream:
-    O.OS << "Clang Serialized AST\n";
+  case TsukiSerializedASTBitstream:
+    O.OS << "Tsuki Serialized AST\n";
     break;
-  case ClangSerializedDiagnosticsBitstream:
-    O.OS << "Clang Serialized Diagnostics\n";
+  case TsukiSerializedDiagnosticsBitstream:
+    O.OS << "Tsuki Serialized Diagnostics\n";
     break;
   case LLVMBitstreamRemarks:
     O.OS << "LLVM Remarks\n";

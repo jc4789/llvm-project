@@ -81,7 +81,7 @@
 # base_type
 # CHECK:   DW_AT_type{{.*}}"int"
 
-# FIXME: This might change in clang to std::nullptr_t which would be more
+# FIXME: This might change in tsuki to std::nullptr_t which would be more
 # accurate and not be ambiguous with some arbitrary ::nullptr_t a user could
 # define. If that change is made, this code/test should be fixed too.
 # nullptr_t unspecified type
@@ -1131,7 +1131,7 @@ _Z2f1v:                                 # @_Z2f1v
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git e1e74f6cd6ce41ce8303a5a91f29736808fccc36)" # string offset=0
+	.asciz	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git e1e74f6cd6ce41ce8303a5a91f29736808fccc36)" # string offset=0
 .Linfo_string1:
 	.asciz	"test.cpp"                      # string offset=101
 .Linfo_string2:
@@ -1198,7 +1198,7 @@ _Z2f1v:                                 # @_Z2f1v
 	.asciz	"unsigned long long"            # string offset=346
 .Linfo_string33:
 	.asciz	"t1"                            # string offset=365
-	.ident	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git e1e74f6cd6ce41ce8303a5a91f29736808fccc36)"
+	.ident	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git e1e74f6cd6ce41ce8303a5a91f29736808fccc36)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym v1

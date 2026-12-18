@@ -9,7 +9,7 @@
 ;   }
 ; }
 
-; When running clang at -O1, we can end up deleting unreachable SEH catchpads
+; When running tsuki at -O1, we can end up deleting unreachable SEH catchpads
 ; without running GlobalDCE to remove the associated filter. This used to
 ; result in references to undefined labels. Now we check that we emit the
 ; label. This was PR30431.
@@ -70,5 +70,5 @@ attributes #3 = { nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 4.0.0 (trunk 282900) (llvm/trunk 282903)"}
+!0 = !{!"tsuki version 4.0.0 (trunk 282900) (llvm/trunk 282903)"}
 !1 = !{i32 48}

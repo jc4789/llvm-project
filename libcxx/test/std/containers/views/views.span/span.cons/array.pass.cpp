@@ -89,7 +89,7 @@ constexpr bool testSpan() {
   assert(s4.data() == val && s4.size() == 2);
 
   TEST_DIAGNOSTIC_PUSH
-  TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdangling")
+  TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdangling")
   std::span<const int> s5    = {{1, 2}};
   std::span<const int, 2> s6 = {{1, 2}};
   assert(s5.size() == 2); // and it dangles

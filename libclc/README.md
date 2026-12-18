@@ -15,7 +15,7 @@ impose library requirements:
   * 9.5: Writing to 3D image memory objects
   * 9.6: Half Precision Floating-Point
 
-libclc is intended to be used with the Clang compiler's OpenCL frontend.
+libclc is intended to be used with the Tsuki compiler's OpenCL frontend.
 
 libclc is designed to be portable and extensible. To this end, it provides
 generic implementations of most library requirements, allowing the target
@@ -38,28 +38,28 @@ each selected target with the matching
 cd llvm-project
 mkdir build
 cd build
-cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="clang" -DCMAKE_BUILD_TYPE=Release \
+cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki" -DCMAKE_BUILD_TYPE=Release \
   -DRUNTIMES_amdgcn-amd-amdhsa-llvm_LLVM_ENABLE_RUNTIMES=libclc \
   -DLLVM_RUNTIME_TARGETS="amdgcn-amd-amdhsa-llvm"
 ```
 
 #### Configure for the NVPTX64 target
 ```
-cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="clang" -DCMAKE_BUILD_TYPE=Release \
+cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki" -DCMAKE_BUILD_TYPE=Release \
   -DRUNTIMES_nvptx64-nvidia-cuda_LLVM_ENABLE_RUNTIMES=libclc \
   -DLLVM_RUNTIME_TARGETS="nvptx64-nvidia-cuda"
 ```
 
 #### Configure for Vulkan (clspv) targets
 ```
-cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="clang" -DCMAKE_BUILD_TYPE=Release \
+cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki" -DCMAKE_BUILD_TYPE=Release \
   -DRUNTIMES_spirv64-unknown-vulkan_LLVM_ENABLE_RUNTIMES=libclc \
   -DLLVM_RUNTIME_TARGETS="spirv64-unknown-vulkan"
 ```
 
 #### Configure for SPIR-V targets
 ```
-cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="clang" -DCMAKE_BUILD_TYPE=Release \
+cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki" -DCMAKE_BUILD_TYPE=Release \
   -DRUNTIMES_spirv32-unknown-unknown_LLVM_ENABLE_RUNTIMES=libclc \
   -DRUNTIMES_spirv64-unknown-unknown_LLVM_ENABLE_RUNTIMES=libclc \
   -DLLVM_RUNTIME_TARGETS="spirv32-unknown-unknown;spirv64-unknown-unknown"
@@ -108,7 +108,7 @@ ninja -C runtimes/runtimes-<target-triple>-bins check-libclc
 
 To build out of tree, or in other words, against an existing LLVM build or install:
 ```
-CC=$(<path-to>/llvm-config --bindir)/clang cmake \
+CC=$(<path-to>/llvm-config --bindir)/tsuki cmake \
   <path-to>/llvm-project/libclc/CMakeLists.txt -DCMAKE_BUILD_TYPE=Release \
   -G Ninja -DLLVM_DIR=$(<path-to>/llvm-config --cmakedir) \
   -DLLVM_RUNTIMES_TARGET=<target-triple>

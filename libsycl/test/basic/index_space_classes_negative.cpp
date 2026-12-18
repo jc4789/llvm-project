@@ -1,5 +1,5 @@
-// RUN: %clangxx -fsycl %s -fsyntax-only -Xclang -verify \
-// RUN: -Xclang -verify-ignore-unexpected=note
+// RUN: %tsukixx -fsycl %s -fsyntax-only -Xtsuki -verify \
+// RUN: -Xtsuki -verify-ignore-unexpected=note
 
 #include <sycl/sycl.hpp>
 

@@ -30,7 +30,7 @@ using namespace llvm::jitlink;
 // extern "C" void b() noexcept {}
 // extern "C" void c() noexcept {}
 //
-// % clang++ --target=arm64-apple-darwin -femit-dwarf-unwind=always -c -o foo.o
+// % tsuki++ --target=arm64-apple-darwin -femit-dwarf-unwind=always -c -o foo.o
 // \
 //   foo.c
 // % xxd -i foo.o

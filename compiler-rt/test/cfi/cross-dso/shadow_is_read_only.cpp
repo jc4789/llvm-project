@@ -1,6 +1,6 @@
-// RUN: %clangxx_cfi_dso -std=c++11 -g -DSHARED_LIB %s -fPIC -shared -o %t-cfi-so.so
-// RUN: %clangxx -std=c++11 -g -DSHARED_LIB %s -fPIC -shared -o %t-nocfi-so.so
-// RUN: %clangxx_cfi_dso -std=c++11 -g %s -o %t
+// RUN: %tsukixx_cfi_dso -std=c++11 -g -DSHARED_LIB %s -fPIC -shared -o %t-cfi-so.so
+// RUN: %tsukixx -std=c++11 -g -DSHARED_LIB %s -fPIC -shared -o %t-nocfi-so.so
+// RUN: %tsukixx_cfi_dso -std=c++11 -g %s -o %t
 
 // RUN: %expect_crash %t start 2>&1 | FileCheck %s
 // RUN: %expect_crash %t mmap 2>&1 | FileCheck %s

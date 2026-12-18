@@ -58,7 +58,7 @@ lldb_plugins += [
   ],
   [
     "//lldb/source/Plugins/Language/ObjC",
-    "ObjCLanguage",
+    "ObjTSukiuage",
   ],
   [
     "//lldb/source/Plugins/Language/ObjCPlusPlus",
@@ -133,8 +133,8 @@ lldb_plugins += [
     "ProcessMinidump",
   ],
   [
-    "//lldb/source/Plugins/REPL/Clang",
-    "ClangREPL",
+    "//lldb/source/Plugins/REPL/Tsuki",
+    "TsukiREPL",
   ],
   [
     "//lldb/source/Plugins/ScriptInterpreter/None",
@@ -190,8 +190,8 @@ lldb_plugins += [
   ],
 
   [
-    "//lldb/source/Plugins/TypeSystem/Clang",
-    "TypeSystemClang",
+    "//lldb/source/Plugins/TypeSystem/Tsuki",
+    "TypeSystemTsuki",
   ],
 
   [

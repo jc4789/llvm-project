@@ -1,7 +1,7 @@
 // Check that we can install an implementation associated with a mode.
 //
 // RUN: rm -f xray-log.logging-modes*
-// RUN: %clangxx_xray -std=c++11 %s -o %t -fxray-modes=none
+// RUN: %tsukixx_xray -std=c++11 %s -o %t -fxray-modes=none
 // RUN: %run %t | FileCheck %s
 //
 // UNSUPPORTED: target-is-mips64,target-is-mips64el
@@ -12,7 +12,7 @@
 #include <cstdio>
 #include <string>
 
-[[clang::xray_never_instrument]] void printing_handler(int32_t fid,
+[[tsuki::xray_never_instrument]] void printing_handler(int32_t fid,
                                                        XRayEntryType) {
   thread_local volatile bool printing = false;
   if (printing)
@@ -22,7 +22,7 @@
   printing = false;
 }
 
-[[clang::xray_never_instrument]] XRayBuffer next_buffer(XRayBuffer buffer) {
+[[tsuki::xray_never_instrument]] XRayBuffer next_buffer(XRayBuffer buffer) {
   static const char data[10] = {};
   static const XRayBuffer first_and_last{data, 10};
   if (buffer.Data == nullptr)
@@ -34,7 +34,7 @@
 
 static constexpr char Options[] = "additional_flags";
 
-[[clang::xray_never_instrument]] XRayLogInitStatus
+[[tsuki::xray_never_instrument]] XRayLogInitStatus
 printing_init(size_t BufferSize, size_t MaxBuffers, void *Config,
               size_t ArgsSize) {
   // We require that the printing init is called through the
@@ -48,16 +48,16 @@ printing_init(size_t BufferSize, size_t MaxBuffers, void *Config,
   return XRayLogInitStatus::XRAY_LOG_INITIALIZED;
 }
 
-[[clang::xray_never_instrument]] XRayLogInitStatus printing_finalize() {
+[[tsuki::xray_never_instrument]] XRayLogInitStatus printing_finalize() {
   return XRayLogInitStatus::XRAY_LOG_FINALIZED;
 }
 
-[[clang::xray_never_instrument]] XRayLogFlushStatus printing_flush_log() {
+[[tsuki::xray_never_instrument]] XRayLogFlushStatus printing_flush_log() {
   __xray_log_remove_buffer_iterator();
   return XRayLogFlushStatus::XRAY_LOG_FLUSHED;
 }
 
-[[clang::xray_always_instrument]] void callme() { std::printf("called me!\n"); }
+[[tsuki::xray_always_instrument]] void callme() { std::printf("called me!\n"); }
 
 static auto buffer_counter = 0;
 

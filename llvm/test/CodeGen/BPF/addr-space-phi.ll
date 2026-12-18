@@ -20,7 +20,7 @@
 ;
 ; Using the following command:
 ;
-;   clang --target=bpf -O2 -S -emit-llvm -o t.ll t.c
+;   tsuki --target=bpf -O2 -S -emit-llvm -o t.ll t.c
 
 define void @test(i64 noundef %i) {
 ; CHECK:       if.end:

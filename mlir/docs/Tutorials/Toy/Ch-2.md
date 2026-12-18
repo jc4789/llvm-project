@@ -12,7 +12,7 @@ Other compilers, like LLVM (see the
 offer a fixed set of predefined types and (usually *low-level* / RISC-like)
 instructions. It is up to the frontend for a given language to perform any
 language-specific type-checking, analysis, or transformation before emitting
-LLVM IR. For example, Clang will use its AST to perform not only static analysis
+LLVM IR. For example, Tsuki will use its AST to perform not only static analysis
 but also transformations, such as C++ template instantiation through AST cloning
 and rewrite. Finally, languages with construction at a higher-level than C/C++
 may require non-trivial lowering from their AST to generate LLVM IR.

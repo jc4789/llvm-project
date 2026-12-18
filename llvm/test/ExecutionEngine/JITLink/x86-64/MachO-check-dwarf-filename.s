@@ -207,7 +207,7 @@ Lsection_str_off:
 Lstr_offsets_base0:
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"Apple clang version 16.0.0 (clang-1600.0.26.3)" ## string offset=0
+	.asciz	"Apple tsuki version 16.0.0 (tsuki-1600.0.26.3)" ## string offset=0
 	.asciz	"check-dwarf-filename.c"        ## string offset=47
 	.asciz	"/Library/Developer/CommandLineTools/SDKs/MacOSX15.0.sdk" ## string offset=70
 	.asciz	"MacOSX15.0.sdk"                ## string offset=126

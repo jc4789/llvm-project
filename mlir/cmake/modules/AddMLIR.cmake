@@ -264,7 +264,7 @@ function(_check_llvm_components_usage name)
   # LINK_COMPONENTS is necessary to allow libLLVM.so to be properly
   # substituted for individual library dependencies if LLVM_LINK_LLVM_DYLIB
   # Perhaps this should be in llvm_add_library instead?  However, it fails
-  # on libclang-cpp.so
+  # on libtsuki-cpp.so
   get_property(llvm_component_libs GLOBAL PROPERTY LLVM_COMPONENT_LIBS)
   foreach(lib ${ARGN})
     if(${lib} IN_LIST llvm_component_libs)

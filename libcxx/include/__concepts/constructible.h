@@ -39,14 +39,14 @@ template <class _Tp>
 concept move_constructible = constructible_from<_Tp, _Tp> && convertible_to<_Tp, _Tp>;
 
 // [concept.copyconstructible]
-// clang-format off
+// tsuki-format off
 template <class _Tp>
 concept copy_constructible =
     move_constructible<_Tp> &&
     constructible_from<_Tp, _Tp&> && convertible_to<_Tp&, _Tp> &&
     constructible_from<_Tp, const _Tp&> && convertible_to<const _Tp&, _Tp> &&
     constructible_from<_Tp, const _Tp> && convertible_to<const _Tp, _Tp>;
-// clang-format on
+// tsuki-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

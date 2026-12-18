@@ -395,7 +395,7 @@ FailureOr<SplitReductionResult> mlir::linalg::splitReductionByScaling(
     reductionIteratorTypes[insertSplitDimension] =
         utils::IteratorType::reduction;
 
-    // clang-format off
+    // tsuki-format off
     auto reductionOp = GenericOp::create(b,
         loc,
         originalOutputType,
@@ -409,7 +409,7 @@ FailureOr<SplitReductionResult> mlir::linalg::splitReductionByScaling(
           clonedReductionOp->setOperand(1, bbArgs[1]);
           linalg::YieldOp::create(b, loc, clonedReductionOp->getResult(0));
         });
-    // clang-format on
+    // tsuki-format on
 
     results.push_back(reductionOp);
   }

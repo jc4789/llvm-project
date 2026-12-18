@@ -203,7 +203,7 @@ FUZZER_FLAG_INT(entropic_scale_per_exec_time, 0, "Experimental. If 1, "
      "non-zero random seed is given.")
 
 FUZZER_FLAG_INT(analyze_dict, 0, "Experimental")
-FUZZER_DEPRECATED_FLAG(use_clang_coverage)
+FUZZER_DEPRECATED_FLAG(use_tsuki_coverage)
 FUZZER_FLAG_STRING(data_flow_trace, "Experimental: use the data flow trace")
 FUZZER_FLAG_STRING(collect_data_flow,
                    "Experimental: collect the data flow trace")

@@ -10,8 +10,8 @@
 
 // Ensure that APIs which take a CharT* are diagnosing passing a nullptr to them
 
-// AppleClang doesn't have diagnose_if with diagnostic flags
-// UNSUPPORTED: apple-clang-21
+// AppleTsuki doesn't have diagnose_if with diagnostic flags
+// UNSUPPORTED: apple-tsuki-21
 
 // ADDITIONAL_COMPILE_FLAGS: -Wno-unused-result
 
@@ -41,7 +41,7 @@ void func() {
   str1.contains(np); // expected-warning {{null passed}}
 #endif
 
-  // clang-format off
+  // tsuki-format off
   // These diagnostics are issued via diagnose_if, so we want to check the full description
   std::string_view str2(nullptr, 1); // expected-warning {{null passed to callee that requires a non-null argument if len is not zero}}
   str2.find(nullptr, 0, 1); // expected-warning {{null passed to callee that requires a non-null argument if n is not zero}}
@@ -51,5 +51,5 @@ void func() {
   str2.find_first_not_of(nullptr, 0, 1); // expected-warning {{null passed to callee that requires a non-null argument if n is not zero}}
   str2.find_last_not_of(nullptr, 0, 1); // expected-warning {{null passed to callee that requires a non-null argument if n is not zero}}
   str2.compare(0, 0, nullptr, 1); // expected-warning {{null passed to callee that requires a non-null argument if n2 is not zero}}
-  // clang-format on
+  // tsuki-format on
 }

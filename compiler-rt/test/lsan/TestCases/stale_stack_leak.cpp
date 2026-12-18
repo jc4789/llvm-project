@@ -7,7 +7,7 @@
 // except at the bottom of the dead frame. Building at -O1 or greater solves
 // this problem, because the compiler is smart enough to stash the argument in a
 // callee-saved register for rematerialization instead.
-// RUN: %clangxx_lsan -O1 %s -o %t
+// RUN: %tsukixx_lsan -O1 %s -o %t
 
 // RUN: %env_lsan_opts="report_objects=1:use_registers=0:use_stacks=1" not %run %t 2>&1 | FileCheck %s
 // RUN: %env_lsan_opts="report_objects=1:use_registers=0:use_stacks=1:exitcode=0" %run %t 2>&1 | FileCheck --check-prefix=CHECK-sanity %s

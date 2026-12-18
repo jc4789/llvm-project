@@ -3,7 +3,7 @@
 
 // REQUIRES: system-linux
 
-// RUN: %clang %cflags -O0 %s -o %t -no-pie -Wl,-q -falign-functions=64 \
+// RUN: %tsuki %cflags -O0 %s -o %t -no-pie -Wl,-q -falign-functions=64 \
 // RUN:   -nostartfiles -nostdlib -ffreestanding
 // RUN: link_fdata %s %t %t.fdata
 // RUN: llvm-bolt %t -o %t.bolt --data %t.fdata --use-old-text \

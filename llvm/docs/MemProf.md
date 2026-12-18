@@ -31,7 +31,7 @@ This section describes how to use MemProf to profile and optimize your applicati
 To enable MemProf instrumentation, compile your application with the `-fmemory-profile` flag. Make sure to include debug information (`-gmlt` and `-fdebug-info-for-profiling`) and frame pointers to ensure accurate stack traces and line number reporting.
 
 ```bash
-clang++ -fmemory-profile -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-optimize-sibling-calls -fdebug-info-for-profiling -gmlt -O2 -fno-pie -no-pie -Wl,-z,noseparate-code -Wl,--build-id source.cpp -o app
+tsuki++ -fmemory-profile -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-optimize-sibling-calls -fdebug-info-for-profiling -gmlt -O2 -fno-pie -no-pie -Wl,-z,noseparate-code -Wl,--build-id source.cpp -o app
 ```
 
 ```{note}
@@ -76,7 +76,7 @@ Merge MemProf profiles with standard PGO instrumentation profiles if you have bo
 Feed the indexed profile back into the compiler using the `-fmemory-profile-use=` option (or low-level passes options).
 
 ```bash
-clang++ -fmemory-profile-use=memprof.memprofdata -O2 -Wl,-mllvm,-enable-memprof-context-disambiguation -Wl,-mllvm,-optimize-hot-cold-new -Wl,-mllvm,-supports-hot-cold-new source.cpp -o optimized_app -ltcmalloc
+tsuki++ -fmemory-profile-use=memprof.memprofdata -O2 -Wl,-mllvm,-enable-memprof-context-disambiguation -Wl,-mllvm,-optimize-hot-cold-new -Wl,-mllvm,-supports-hot-cold-new source.cpp -o optimized_app -ltcmalloc
 ```
 
 If invoking the optimizer directly via `opt`:
@@ -137,7 +137,7 @@ To enable this feature, pass the following flags to the compiler:
 - `-Wl,-script=<linker_script>`: Group hot and/or cold data sections, and order the data sections.
 
 ```bash
-clang++ -fmemory-profile-use=memprof.memprofdata -fpartition-static-data-sections -fuse-ld=lld -Wl,-z,keep-data-section-prefix -O2 source.cpp -o optimized_app
+tsuki++ -fmemory-profile-use=memprof.memprofdata -fpartition-static-data-sections -fuse-ld=lld -Wl,-z,keep-data-section-prefix -O2 source.cpp -o optimized_app
 ```
 
 The optimized layout clusters hot static data, improving dTLB and cache efficiency.
@@ -268,7 +268,7 @@ You can create MemProf profiles in YAML format for testing purposes. This is use
    llvm-profdata merge --memprof-version=4 profile.yaml -o profile.memprofdata
    ```
 
-3. **Run the Compiler:** Use the indexed profile with `opt` or `clang`.
+3. **Run the Compiler:** Use the indexed profile with `opt` or `tsuki`.
 
    ```bash
    opt -passes='memprof-use<profile-filename=profile.memprofdata>' test.ll -S

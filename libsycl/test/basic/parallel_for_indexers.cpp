@@ -1,5 +1,5 @@
 // REQUIRES: any-device
-// RUN: %clangxx -fsycl -Wno-error=deprecated-declarations %s -o %t.out
+// RUN: %tsukixx -fsycl -Wno-error=deprecated-declarations %s -o %t.out
 // RUN: %t.out
 
 #include <sycl/sycl.hpp>

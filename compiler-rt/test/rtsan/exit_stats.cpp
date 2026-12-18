@@ -1,4 +1,4 @@
-// RUN: %clangxx -fsanitize=realtime %s -o %t
+// RUN: %tsukixx -fsanitize=realtime %s -o %t
 // RUN: %env_rtsan_opts="halt_on_error=false,print_stats_on_exit=true" %run %t 2>&1 | FileCheck %s
 // RUN: %env_rtsan_opts="halt_on_error=true,print_stats_on_exit=true" not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-HALT
 // RUN: %env_rtsan_opts="suppressions=%s.supp,print_stats_on_exit=true" not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-SUPPRESSIONS
@@ -9,7 +9,7 @@
 
 #include <unistd.h>
 
-void violation() [[clang::nonblocking]] {
+void violation() [[tsuki::nonblocking]] {
   const int kNumViolations = 10;
   for (int i = 0; i < kNumViolations; i++) {
     usleep(1);

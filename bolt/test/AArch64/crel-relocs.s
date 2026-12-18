@@ -1,7 +1,7 @@
 ## Check that BOLT accepts relocation mode when code relocations are stored
 ## in SHT_CREL.
 
-# RUN: %clang %cflags -Wno-unused-command-line-argument -fuse-ld=lld \
+# RUN: %tsuki %cflags -Wno-unused-command-line-argument -fuse-ld=lld \
 # RUN:   -Wl,--emit-relocs -Wa,--allow-experimental-crel,--crel %s -o %t.exe
 # RUN: llvm-readelf -S %t.exe | FileCheck %s --check-prefix=SECTIONS
 # RUN: llvm-bolt %t.exe -o %t.bolt -relocs --print-cfg \

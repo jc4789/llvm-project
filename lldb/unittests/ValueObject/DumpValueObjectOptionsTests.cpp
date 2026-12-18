@@ -8,9 +8,9 @@
 
 #include "Plugins/Platform/Linux/PlatformLinux.h"
 #include "Plugins/ScriptInterpreter/None/ScriptInterpreterNone.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "TestingSupport/SubsystemRAII.h"
-#include "TestingSupport/Symbol/ClangTestUtils.h"
+#include "TestingSupport/Symbol/TsukiTestUtils.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/DataFormatters/DumpValueObjectOptions.h"
 #include "lldb/ValueObject/ValueObject.h"
@@ -68,7 +68,7 @@ public:
     ASSERT_TRUE(m_process_sp);
     m_exe_ctx = ExecutionContext(m_process_sp);
 
-    m_holder = std::make_unique<clang_utils::TypeSystemClangHolder>("test");
+    m_holder = std::make_unique<tsuki_utils::TypeSystemTsukiHolder>("test");
     m_type_system = m_holder->GetAST();
   }
 
@@ -102,7 +102,7 @@ public:
         32);
     CompilerType enum_type = m_type_system->CreateEnumerationType(
         "TestEnum", m_type_system->GetTranslationUnitDecl(),
-        OptionalClangModuleID(), Declaration(), int_type, false);
+        OptionalTsukiModuleID(), Declaration(), int_type, false);
 
     m_type_system->StartTagDeclarationDefinition(enum_type);
     Declaration decl;
@@ -115,14 +115,14 @@ public:
   }
 
   ExecutionContext m_exe_ctx;
-  TypeSystemClang *m_type_system;
+  TypeSystemTsuki *m_type_system;
 
 private:
   SubsystemRAII<FileSystem, HostInfo, platform_linux::PlatformLinux,
                 ScriptInterpreterNone>
       m_subsystems;
 
-  std::unique_ptr<clang_utils::TypeSystemClangHolder> m_holder;
+  std::unique_ptr<tsuki_utils::TypeSystemTsukiHolder> m_holder;
   lldb::DebuggerSP m_debugger_sp;
   lldb::TargetSP m_target_sp;
   lldb::PlatformSP m_platform_sp;

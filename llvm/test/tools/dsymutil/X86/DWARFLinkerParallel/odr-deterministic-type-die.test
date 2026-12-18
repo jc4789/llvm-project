@@ -29,8 +29,8 @@
 #     #include "types.h"
 #     int funcB(MyType *t) { return t->getSum() + 1; }
 #
-#   cd dir_a && clang++ -g -O0 -c -I../include a.cpp -o a.o
-#   cd dir_b && clang++ -g -O0 -c -I../include b.cpp -o b.o
+#   cd dir_a && tsuki++ -g -O0 -c -I../include a.cpp -o a.o
+#   cd dir_b && tsuki++ -g -O0 -c -I../include b.cpp -o b.o
 
 ---
 triple:          'x86_64-apple-darwin'

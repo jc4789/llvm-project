@@ -1,6 +1,6 @@
 // Check that dispatch_once() is always intercepted.
 
-// RUN: %clang_tsan %s -o %t
+// RUN: %tsuki_tsan %s -o %t
 // RUN: not %env_tsan_opts=ignore_noninstrumented_modules=0 %run %t 2>&1 | FileCheck %s
 
 #include <dispatch/dispatch.h>

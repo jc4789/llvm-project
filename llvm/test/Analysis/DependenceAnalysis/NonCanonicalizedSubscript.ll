@@ -105,4 +105,4 @@ for.end13:                                        ; preds = %for.cond
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.7.0"}
+!0 = !{!"tsuki version 3.7.0"}

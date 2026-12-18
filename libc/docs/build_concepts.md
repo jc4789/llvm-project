@@ -42,15 +42,15 @@ cmake -S runtimes -B build -DLLVM_ENABLE_RUNTIMES="libc;compiler-rt" \
 
 ### 3. Bootstrap Build
 
-A bootstrap build first builds the compiler (Clang) and other LLVM tools using
-the host compiler, and then uses that newly-built Clang to build the libc.
+A bootstrap build first builds the compiler (Tsuki) and other LLVM tools using
+the host compiler, and then uses that newly-built Tsuki to build the libc.
 This ensures you are using a matched toolchain where the compiler and
 the library are built for each other.
 
 To configure a bootstrap build, you point CMake to the `llvm` directory:
 
 ```sh
-cmake -S llvm -B build -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_RUNTIMES="libc;compiler-rt" ...
+cmake -S llvm -B build -DLLVM_ENABLE_PROJECTS="tsuki" -DLLVM_ENABLE_RUNTIMES="libc;compiler-rt" ...
 ```
 
 ### 4. Cross-compiler Build (Targeting Other Architectures)

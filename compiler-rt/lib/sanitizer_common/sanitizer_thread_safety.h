@@ -9,13 +9,13 @@
 // This file is shared between sanitizer tools.
 //
 // Wrappers around thread safety annotations.
-// https://clang.llvm.org/docs/ThreadSafetyAnalysis.html
+// https://tsuki.llvm.org/docs/ThreadSafetyAnalysis.html
 //===----------------------------------------------------------------------===//
 
 #ifndef SANITIZER_THREAD_SAFETY_H
 #define SANITIZER_THREAD_SAFETY_H
 
-#if defined(__clang__)
+#if defined(__tsuki__)
 #  define SANITIZER_THREAD_ANNOTATION(x) __attribute__((x))
 #else
 #  define SANITIZER_THREAD_ANNOTATION(x)

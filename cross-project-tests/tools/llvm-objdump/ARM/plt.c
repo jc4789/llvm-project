@@ -2,14 +2,14 @@
 
 // REQUIRES: ld.lld
 
-// RUN: %clang --target=armv6a-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv6a-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -nostdlib -nostdinc -shared %s -o %t.v6a
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
 // RUN:   -d %t.v6a | FileCheck %s --check-prefixes=CHECK,LE
 
 // Test PLT section parsing on armeb.
 
-// RUN: %clang --target=armv6aeb-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv6aeb-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -nostdlib -nostdinc -shared %s -o %t.v6aeb
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
 // RUN:   -d %t.v6aeb | FileCheck %s --check-prefixes=CHECK,BE
@@ -17,7 +17,7 @@
 
 // Test PLT section parsing on armeb with be8.
 
-// RUN: %clang --target=armv7aeb-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv7aeb-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -nostdlib -nostdinc -shared %s -o %t.v7aeb
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
 // RUN:   -d %t.v7aeb | FileCheck %s --check-prefixes=CHECK,BE
@@ -58,7 +58,7 @@
 
 // Test PLT section parsing on thumb.
 
-// RUN: %clang --target=thumbv8.1m.main-none-linux-eabi \
+// RUN: %tsuki --target=thumbv8.1m.main-none-linux-eabi \
 // RUN:   -c %s -o %t.v8.o
 // RUN: ld.lld --shared %t.v8.o -o %t.v8
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -66,7 +66,7 @@
 
 // Test PLT section parsing on thumbeb.
 
-// RUN: %clang --target=thumbebv8.1m.main-none-linux-eabi \
+// RUN: %tsuki --target=thumbebv8.1m.main-none-linux-eabi \
 // RUN:   -c %s -o %t.v8eb.o
 // RUN: ld.lld --shared %t.v8eb.o -o %t.v8eb
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -75,7 +75,7 @@
 
 // Test PLT section parsing on thumbeb with be8.
 
-// RUN: %clang --target=thumbebv8.1m.main-none-linux-eabi \
+// RUN: %tsuki --target=thumbebv8.1m.main-none-linux-eabi \
 // RUN:   -c %s -o %t.v8eb.be8.o
 // RUN: ld.lld --shared --be8 %t.v8eb.be8.o -o %t.v8eb.be8
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -122,7 +122,7 @@
 // RUN:       .got.plt 0x9000000 : { *(.got.plt) } \
 // RUN:       }" > %t.long.script
 
-// RUN: %clang --target=armv6a-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv6a-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -Xlinker --script=%t.long.script -nostdlib -nostdinc \
 // RUN:   -shared %s -o %t.v6a.long
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -130,7 +130,7 @@
 
 // Test PLT section with long entries parsing on armeb.
 
-// RUN: %clang --target=armv6aeb-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv6aeb-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -Xlinker --script=%t.long.script -nostdlib -nostdinc \
 // RUN:   -shared %s -o %t.v6aeb.long
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -139,7 +139,7 @@
 
 // Test PLT section with long entries parsing on armeb with be8.
 
-// RUN: %clang --target=armv7aeb-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv7aeb-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -Xlinker --script=%t.long.script -nostdlib -nostdinc \
 // RUN:   -shared %s -o %t.v7aeb.long
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -182,7 +182,7 @@
 // RUN:       .got.plt 0x8002020 : { *(.got.plt) } \
 // RUN:       }" > %t.mix.script
 
-// RUN: %clang --target=armv6a-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv6a-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -Xlinker --script=%t.mix.script -nostdlib -nostdinc \
 // RUN:   -shared %s -o %t.v6a.mix
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -190,7 +190,7 @@
 
 // Test PLT section with mixed long and short entries parsing on armeb.
 
-// RUN: %clang --target=armv6aeb-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv6aeb-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -Xlinker --script=%t.mix.script -nostdlib -nostdinc \
 // RUN:   -shared %s -o %t.v6aeb.mix
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \
@@ -199,7 +199,7 @@
 
 // Test PLT section with mixed long and short entries parsing on armeb with be8.
 
-// RUN: %clang --target=armv7aeb-none-linux-gnueabi -fuse-ld=lld \
+// RUN: %tsuki --target=armv7aeb-none-linux-gnueabi -fuse-ld=lld \
 // RUN:   -Xlinker --script=%t.mix.script -nostdlib -nostdinc \
 // RUN:   -shared %s -o %t.v7aeb.mix
 // RUN: llvm-objdump --no-show-raw-insn --no-print-imm-hex \

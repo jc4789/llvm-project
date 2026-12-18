@@ -91,13 +91,13 @@ MONOREPO_ROOT="${MONOREPO_ROOT:="$(git rev-parse --show-toplevel)"}"
 RESULTS_DIR="${RESULTS_DIR:=${MONOREPO_ROOT}/build/${BUILDER}}"
 
 case "${BUILDER}" in
-apple-m5-clang21)
+apple-m5-tsuki21)
     export SDKROOT=$(xcrun --show-sdk-path)
-    COMPILER=$(brew --prefix)/opt/llvm/bin/clang++
+    COMPILER=$(brew --prefix)/opt/llvm/bin/tsuki++
     BENCHMARK_SUITE_VERSION=0eefb2682bf8c04954c46e91916b5164d8424702
 ;;
 apple-m5-xcode26)
-    COMPILER=clang++
+    COMPILER=tsuki++
     BENCHMARK_SUITE_VERSION=0eefb2682bf8c04954c46e91916b5164d8424702
 ;;
 *)

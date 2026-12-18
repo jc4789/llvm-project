@@ -1,4 +1,4 @@
-# clang++ main.cpp -g2 -gsplit-dwarf -S -fdebug-compilation-dir=.
+# tsuki++ main.cpp -g2 -gsplit-dwarf -S -fdebug-compilation-dir=.
 # Modified assembly so that DW_AT_dwo_name has a partial path.
 # int main() { return 0; }
 
@@ -96,7 +96,7 @@ main:                                   # @main
 .Linfo_string1:
 	.asciz	"int"                           # string offset=5
 .Linfo_string2:
-	.asciz	"clang version 18.0.0"          # string offset=9
+	.asciz	"tsuki version 18.0.0"          # string offset=9
 .Linfo_string3:
 	.asciz	"main.cpp"                      # string offset=30
 .Linfo_string4:
@@ -214,7 +214,7 @@ main:                                   # @main
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 18.0.0"
+	.ident	"tsuki version 18.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

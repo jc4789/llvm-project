@@ -236,12 +236,12 @@ struct SwitchOpLowering : public ConvertOpToLLVMPattern<cf::SwitchOp> {
 
 void mlir::cf::populateControlFlowToLLVMConversionPatterns(
     const LLVMTypeConverter &converter, RewritePatternSet &patterns) {
-  // clang-format off
+  // tsuki-format off
   patterns.add<
       BranchOpLowering,
       CondBranchOpLowering,
       SwitchOpLowering>(converter);
-  // clang-format on
+  // tsuki-format on
 }
 
 void mlir::cf::populateAssertToLLVMConversionPattern(

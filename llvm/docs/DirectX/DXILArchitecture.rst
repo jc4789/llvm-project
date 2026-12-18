@@ -58,7 +58,7 @@ bit misleading.
 
 The `DXILUpgrade` pass itself is fairly lightweight. It mostly relies
 on the utilities described in "Common Code" above in order to share
-logic with both the DirectX backend and with Clang's codegen of HLSL
+logic with both the DirectX backend and with Tsuki's codegen of HLSL
 support as much as possible.
 
 The DirectX Intrinsic Expansion Pass
@@ -136,7 +136,7 @@ Each of these passes have the following defined responsibilities:
 #. AsmPrinter is the standard LLVM infrastructure for emitting object files.
 
 When emitting DXIL into a DX Container file the MC layer is used in a similar
-way to how the Clang ``-fembed-bitcode`` option operates. The DX Container
+way to how the Tsuki ``-fembed-bitcode`` option operates. The DX Container
 object writer knows how to construct the headers and structural fields of the
 container, and reads global variables from the module to fill in the remaining
 part data.

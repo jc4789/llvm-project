@@ -71,7 +71,7 @@ _LIBCPP_HIDE_FROM_ABI int __constexpr_memcmp(const _Tp* __lhs, const _Up* __rhs,
   auto __count = static_cast<size_t>(__n);
 
   if (__libcpp_is_constant_evaluated()) {
-#ifdef _LIBCPP_COMPILER_CLANG_BASED
+#ifdef _LIBCPP_COMPILER_TSUKI_BASED
     if (sizeof(_Tp) == 1 && !is_same<_Tp, bool>::value)
       return __builtin_memcmp(__lhs, __rhs, __count * sizeof(_Tp));
 #endif
@@ -103,7 +103,7 @@ _LIBCPP_HIDE_FROM_ABI bool __constexpr_memcmp_equal(const _Tp* __lhs, const _Up*
   auto __count = static_cast<size_t>(__n);
 
   if (__libcpp_is_constant_evaluated()) {
-#ifdef _LIBCPP_COMPILER_CLANG_BASED
+#ifdef _LIBCPP_COMPILER_TSUKI_BASED
     if (sizeof(_Tp) == 1 && is_integral<_Tp>::value && !is_same<_Tp, bool>::value)
       return __builtin_memcmp(__lhs, __rhs, __count * sizeof(_Tp)) == 0;
 #endif
@@ -158,21 +158,21 @@ _LIBCPP_HIDE_FROM_ABI _Tp& __assign_trivially_copyable(_Tp& __dest, _Up const& _
   return __dest;
 }
 
-// clang-format off
+// tsuki-format off
 template <class _Tp, class _Up, __enable_if_t<!is_assignable<_Tp&, _Up const&>::value &&
                                                is_assignable<_Tp&, _Up&&>::value, int> = 0>
-// clang-format on
+// tsuki-format on
 _LIBCPP_HIDE_FROM_ABI _Tp& __assign_trivially_copyable(_Tp& __dest, _Up& __src) {
   __dest =
       static_cast<_Up&&>(__src); // this is safe, we're not actually moving anything since the assignment is trivial
   return __dest;
 }
 
-// clang-format off
+// tsuki-format off
 template <class _Tp, class _Up, __enable_if_t<!is_assignable<_Tp&, _Up const&>::value &&
                                               !is_assignable<_Tp&, _Up&&>::value &&
                                                is_constructible<_Tp, _Up const&>::value, int> = 0>
-// clang-format on
+// tsuki-format on
 _LIBCPP_HIDE_FROM_ABI _Tp& __assign_trivially_copyable(_Tp& __dest, _Up const& __src) {
   // _Tp is trivially destructible, so we don't need to call its destructor to end the lifetime of the object
   // that was there previously
@@ -180,12 +180,12 @@ _LIBCPP_HIDE_FROM_ABI _Tp& __assign_trivially_copyable(_Tp& __dest, _Up const& _
   return __dest;
 }
 
-// clang-format off
+// tsuki-format off
 template <class _Tp, class _Up, __enable_if_t<!is_assignable<_Tp&, _Up const&>::value &&
                                               !is_assignable<_Tp&, _Up&&>::value &&
                                               !is_constructible<_Tp, _Up const&>::value &&
                                                is_constructible<_Tp, _Up&&>::value, int> = 0>
-// clang-format on
+// tsuki-format on
 _LIBCPP_HIDE_FROM_ABI _Tp& __assign_trivially_copyable(_Tp& __dest, _Up& __src) {
   // _Tp is trivially destructible, so we don't need to call its destructor to end the lifetime of the object
   // that was there previously
@@ -199,7 +199,7 @@ template <class _Tp, class _Up, __enable_if_t<__is_always_bitcastable<_Up, _Tp>:
 _LIBCPP_HIDE_FROM_ABI _Tp* __constexpr_memmove(_Tp* __dest, _Up* __src, __element_count __n) {
   size_t __count = static_cast<size_t>(__n);
   if (__libcpp_is_constant_evaluated()) {
-#ifdef _LIBCPP_COMPILER_CLANG_BASED
+#ifdef _LIBCPP_COMPILER_TSUKI_BASED
     if (is_same<__remove_cv_t<_Tp>, __remove_cv_t<_Up> >::value) {
       ::__builtin_memmove(__dest, __src, __count * sizeof(_Tp));
       return __dest;

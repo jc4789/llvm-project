@@ -27,7 +27,7 @@ define ptr @test0(ptr %buffer, i1 %arg) nounwind {
 
 ._crit_edge:                                      ; preds = %.lr.ph, %0
   %2 = tail call ptr @llvm.objc.retain(ptr %buffer) nounwind
-  tail call void @llvm.objc.release(ptr %buffer) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %buffer) nounwind, !tsuki.imprecise_release !0
   %3 = tail call ptr @llvm.objc.autoreleaseReturnValue(ptr %buffer) nounwind
   ret ptr %buffer
 }
@@ -47,7 +47,7 @@ define ptr @test1(i1 %arg) nounwind {
 
 ._crit_edge:                                      ; preds = %.lr.ph, %0
   %2 = tail call ptr @llvm.objc.retain(ptr %buffer) nounwind
-  tail call void @llvm.objc.release(ptr %buffer) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %buffer) nounwind, !tsuki.imprecise_release !0
   %3 = tail call ptr @llvm.objc.autoreleaseReturnValue(ptr %buffer) nounwind
   ret ptr %buffer
 }

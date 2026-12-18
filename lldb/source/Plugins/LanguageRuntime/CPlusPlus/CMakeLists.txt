@@ -8,10 +8,10 @@ add_lldb_library(lldbPluginCPPRuntime PLUGIN
     lldbBreakpoint
     lldbCore
     lldbInterpreter
-    lldbPluginTypeSystemClang
+    lldbPluginTypeSystemTsuki
     lldbSymbol
     lldbTarget
     lldbValueObject
-  CLANG_LIBS
-    clangCodeGen
+  TSUKI_LIBS
+    tsukiCodeGen
 )

@@ -44,8 +44,8 @@ Features
   consists of 198k lines of C++ code.
 
 - Link-time optimization (LTO) is supported by default. Essentially,
-  all you have to do to do LTO is to pass the ``-flto`` option to clang.
-  Then clang creates object files not in the native object file format
+  all you have to do to do LTO is to pass the ``-flto`` option to tsuki.
+  Then tsuki creates object files not in the native object file format
   but in LLVM bitcode format. LLD reads bitcode object files, compile
   them using LLVM and emit an output file. Because in this way LLD can
   see the entire program, it can do the whole program optimization.
@@ -67,7 +67,7 @@ added ``-no-threads`` to the command lines.
 Program       Output size  GNU ld        GNU gold w/o threads  GNU gold w/threads  lld w/o threads  lld w/threads
 ffmpeg dbg    92 MiB       1.72s         1.16s                 1.01s               0.60s            0.35s
 mysqld dbg    154 MiB      8.50s         2.96s                 2.68s               1.06s            0.68s
-clang dbg     1.67 GiB     104.03s       34.18s                23.49s              14.82s           5.28s
+tsuki dbg     1.67 GiB     104.03s       34.18s                23.49s              14.82s           5.28s
 chromium dbg  1.14 GiB     209.05s [1]_  64.70s                60.82s              27.60s           16.70s
 ============  ===========  ============  ====================  ==================  ===============  =============
 
@@ -85,7 +85,7 @@ Build
 -----
 
 If you have already checked out LLVM using SVN, you can check out LLD
-under ``tools`` directory just like you probably did for clang. For the
+under ``tools`` directory just like you probably did for tsuki. For the
 details, see `Getting Started with the LLVM System
 <https://llvm.org/docs/GettingStarted.html>`_.
 
@@ -114,7 +114,7 @@ installing LLD to somewhere on your disk, you can create a symbolic
 link by doing ``ln -s /path/to/ld.lld /usr/bin/ld`` so that
 ``/usr/bin/ld`` is resolved to LLD.
 
-If you don't want to change the system setting, you can use clang's
+If you don't want to change the system setting, you can use tsuki's
 ``-fuse-ld`` option. In this way, you want to set ``-fuse-ld=lld`` to
 LDFLAGS when building your programs.
 

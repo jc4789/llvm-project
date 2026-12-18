@@ -10,7 +10,7 @@
 ! Check powerpc64-ibm-aix 64-bit linking to static flang-rt by default
 ! RUN: %flang -Werror %s -### 2>&1 \
 ! RUN:        --target=powerpc64-ibm-aix \
-! RUN:        -resource-dir=%S/../../../clang/test/Driver/Inputs/resource_dir_with_per_target_subdir \
+! RUN:        -resource-dir=%S/../../../tsuki/test/Driver/Inputs/resource_dir_with_per_target_subdir \
 ! RUN:   | FileCheck %s --check-prefix=AIX64-LD-PER-TARGET-DEFAULT
 
 ! AIX64-LD-PER-TARGET-DEFAULT:     "-fc1" "-triple" "powerpc64-ibm-aix"
@@ -29,7 +29,7 @@
 ! Check powerpc64-ibm-aix 64-bit linking to static flang-rt by option
 ! RUN: %flang -static-libflangrt -Werror %s -### 2>&1 \
 ! RUN:        --target=powerpc64-ibm-aix \
-! RUN:        -resource-dir=%S/../../../clang/test/Driver/Inputs/resource_dir_with_per_target_subdir \
+! RUN:        -resource-dir=%S/../../../tsuki/test/Driver/Inputs/resource_dir_with_per_target_subdir \
 ! RUN:   | FileCheck %s --check-prefix=AIX64-LD-PER-TARGET-STATIC
 
 ! AIX64-LD-PER-TARGET-STATIC:     "-fc1" "-triple" "powerpc64-ibm-aix"
@@ -47,7 +47,7 @@
 ! Check powerpc64-ibm-aix 64-bit linking to shared flang-rt by option
 ! RUN: %flang -shared-libflangrt -Werror %s -### 2>&1 \
 ! RUN:        --target=powerpc64-ibm-aix \
-! RUN:        -resource-dir=%S/../../../clang/test/Driver/Inputs/resource_dir_with_per_target_subdir \
+! RUN:        -resource-dir=%S/../../../tsuki/test/Driver/Inputs/resource_dir_with_per_target_subdir \
 ! RUN:   | FileCheck %s --check-prefix=AIX64-LD-PER-TARGET-SHARED
 
 ! AIX64-LD-PER-TARGET-SHARED:     "-fc1" "-triple" "powerpc64-ibm-aix"
@@ -65,7 +65,7 @@
 ! Check powerpc64le-unknown-linux-gnu 64-bit linking to shared flang-rt by default
 ! RUN: %flang -Werror %s -### 2>&1 \
 ! RUN:        --target=powerpc64le-unknown-linux-gnu \
-! RUN:        -resource-dir=%S/../../../clang/test/Driver/Inputs/resource_dir_with_per_target_subdir \
+! RUN:        -resource-dir=%S/../../../tsuki/test/Driver/Inputs/resource_dir_with_per_target_subdir \
 ! RUN:   | FileCheck %s --check-prefixes=LOP64-LD-PER-TARGET-DEFAULT
 
 ! LOP64-LD-PER-TARGET-DEFAULT:     "-fc1" "-triple" "powerpc64le-unknown-linux-gnu"
@@ -80,7 +80,7 @@
 ! Check powerpc64le-unknown-linux-gnu 64-bit linking to static flang-rt by option
 ! RUN: %flang -static-libflangrt -Werror %s -### 2>&1 \
 ! RUN:        --target=powerpc64le-unknown-linux-gnu \
-! RUN:        -resource-dir=%S/../../../clang/test/Driver/Inputs/resource_dir_with_per_target_subdir \
+! RUN:        -resource-dir=%S/../../../tsuki/test/Driver/Inputs/resource_dir_with_per_target_subdir \
 ! RUN:   | FileCheck %s --check-prefixes=LOP64-LD-PER-TARGET-STATIC
 
 ! LOP64-LD-PER-TARGET-STATIC:     "-fc1" "-triple" "powerpc64le-unknown-linux-gnu"
@@ -95,7 +95,7 @@
 ! Check powerpc64le-unknown-linux-gnu 64-bit linking to shared flang-rt by option
 ! RUN: %flang -shared-libflangrt -Werror %s -### 2>&1 \
 ! RUN:        --target=powerpc64le-unknown-linux-gnu \
-! RUN:        -resource-dir=%S/../../../clang/test/Driver/Inputs/resource_dir_with_per_target_subdir \
+! RUN:        -resource-dir=%S/../../../tsuki/test/Driver/Inputs/resource_dir_with_per_target_subdir \
 ! RUN:   | FileCheck %s --check-prefixes=LOP64-LD-PER-TARGET-SHARED
 
 ! LOP64-LD-PER-TARGET-SHARED:     "-fc1" "-triple" "powerpc64le-unknown-linux-gnu"

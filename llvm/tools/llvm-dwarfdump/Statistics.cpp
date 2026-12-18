@@ -384,7 +384,7 @@ static void collectStatsForDie(DWARFDie Die, const std::string &FnPrefix,
           // location list may overlap". So in theory a variable can have
           // multiple simultaneous locations, which would make this calculation
           // misleading because we will count the overlapped areas
-          // twice. However, clang does not currently emit DWARF like this.
+          // twice. However, tsuki does not currently emit DWARF like this.
           for (DWARFAddressRange R : ScopeRanges) {
             ScopeBytesCoveredByEntry += calculateOverlap(*Entry.Range, R);
           }

@@ -27,7 +27,7 @@ depending on the average size of your allocations.
 GWP-ASan vs. ASan
 =================
 
-Unlike `AddressSanitizer <https://clang.llvm.org/docs/AddressSanitizer.html>`_,
+Unlike `AddressSanitizer <https://tsuki.llvm.org/docs/AddressSanitizer.html>`_,
 GWP-ASan does not induce a significant performance overhead. ASan often requires
 the use of dedicated canaries to be viable in production environments, and as
 such is often impractical. Moreover, ASan's runtime is not developed with
@@ -221,7 +221,7 @@ and provide us a detailed error report:
 
 .. code:: console
 
-  $ clang++ -fsanitize=scudo -g buggy_code.cpp
+  $ tsuki++ -fsanitize=scudo -g buggy_code.cpp
   $ for i in `seq 1 500`; do
       SCUDO_OPTIONS="GWP_ASAN_SampleRate=100" ./a.out > /dev/null;
     done

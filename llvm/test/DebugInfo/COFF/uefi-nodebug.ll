@@ -11,6 +11,6 @@ target triple = "x86_64-unknown-uefi"
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "clang", emissionKind: NoDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "tsuki", emissionKind: NoDebug)
 !1 = !DIFile(filename: "empty", directory: "path/to")
 !2 = !{i32 2, !"Debug Info Version", i32 3}

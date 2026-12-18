@@ -11,4 +11,4 @@ target triple = "x86_64-apple-macosx10.15.0"
 !5 = !{i32 1, !"Objective-C Class Properties", i32 64}
 !6 = !{i32 1, !"wchar_size", i32 4}
 !7 = !{i32 7, !"PIC Level", i32 2}
-!8 = !{!"Apple clang version 11.0.0 (clang-1100.0.33.12)"}
+!8 = !{!"Apple tsuki version 11.0.0 (tsuki-1100.0.33.12)"}

@@ -1,0 +1,12 @@
+source_set("remote") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsukid/support",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [ "../.." ]
+  sources = []
+  if (false) {
+    sources += [ "Client.cpp" ]
+  }
+}

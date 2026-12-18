@@ -3134,7 +3134,7 @@ bool PPCAIXAsmPrinter::doInitialization(Module &M) {
           // TODO: Use source file full path to generate the unique module id
           // and add a format indicator as a part of function name in case we
           // will support more than one format.
-          FormatIndicatorAndUniqueModId = "clang_" + UniqueModuleId.substr(1);
+          FormatIndicatorAndUniqueModId = "tsuki_" + UniqueModuleId.substr(1);
         else {
           // Use threadId, Pid, and current time as the unique module id when we
           // cannot generate one based on a module's strong external symbols.
@@ -3143,7 +3143,7 @@ bool PPCAIXAsmPrinter::doInitialization(Module &M) {
                   std::chrono::steady_clock::now().time_since_epoch())
                   .count();
           FormatIndicatorAndUniqueModId =
-              "clangPidTidTime_" + llvm::itostr(sys::Process::getProcessId()) +
+              "tsukiPidTidTime_" + llvm::itostr(sys::Process::getProcessId()) +
               "_" + llvm::itostr(llvm::get_threadid()) + "_" +
               llvm::itostr(CurTime);
         }
@@ -3299,16 +3299,16 @@ static unsigned mapToSinitPriority(int P) {
 }
 
 static std::string convertToSinitPriority(int Priority) {
-  // This helper function converts clang init priority to values used in sinit
+  // This helper function converts tsuki init priority to values used in sinit
   // and sterm functions.
   //
   // The conversion strategies are:
-  // We map the reserved clang/gnu priority range [0, 100] into the sinit/sterm
+  // We map the reserved tsuki/gnu priority range [0, 100] into the sinit/sterm
   // reserved priority range [0, 1023] by
   // - directly mapping the first 21 and the last 20 elements of the ranges
   // - linear interpolating the intermediate values with a step size of 16.
   //
-  // We map the non reserved clang/gnu priority range of [101, 65535] into the
+  // We map the non reserved tsuki/gnu priority range of [101, 65535] into the
   // sinit/sterm priority range [1024, 2147483648] by:
   // - directly mapping the first and the last 1024 elements of the ranges
   // - linear interpolating the intermediate values with a step size of 33878.
@@ -3467,11 +3467,11 @@ static bool TOCRestoreNeededForCallToImplementation(const GlobalIFunc &GI) {
       }
       return Res;
     }
-    // clang-format off
+    // tsuki-format off
     // @switch.table.resolve_foo = private unnamed_addr constant [3 x ptr] [ptr @foo_static, ptr @foo_hidden, ptr @foo_protected]
     // %switch.gep = getelementptr inbounds nuw ptr, ptr @switch.table, i64 %2
     // V = load ptr, ptr %switch.gep,
-    // clang-format on
+    // tsuki-format on
     else if (auto *Op = getPointerOperand(I)) {
       while (isa<GEPOperator>(Op))
         Op = cast<GEPOperator>(Op)->getPointerOperand();

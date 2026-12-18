@@ -1,0 +1,15 @@
+import("//tsuki-tools-extra/tsukid/xpc/enable.gni")
+
+group("unittests") {
+  deps = [
+    "tsuki-apply-replacements:TsukiApplyReplacementsTests",
+    "tsuki-change-namespace:TsukiChangeNamespaceTests",
+    "tsuki-doc:TsukiDocTests",
+    "tsuki-include-fixer:TsukiIncludeFixerTests",
+    "tsuki-include-fixer/find-all-symbols:FindAllSymbolsTests",
+    "tsuki-move:TsukiMoveTests",
+    "tsuki-query:TsukiQueryTests",
+    "tsuki-tidy:TsukiTidyTests",
+  ]
+  testonly = true
+}

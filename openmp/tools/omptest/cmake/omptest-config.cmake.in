@@ -28,5 +28,5 @@ set(omptest_LIBRARY_DIR         "${LIBOMP_LIBRARY_INSTALL_PATH}")
 
 # Provide compiler default values.
 set(LLVM_BIN_INSTALL_DIR "${LLVM_ROOT}/bin")
-set(omptest_C_COMPILER   "${LLVM_BIN_INSTALL_DIR}/clang")
-set(omptest_CXX_COMPILER "${LLVM_BIN_INSTALL_DIR}/clang++")
+set(omptest_C_COMPILER   "${LLVM_BIN_INSTALL_DIR}/tsuki")
+set(omptest_CXX_COMPILER "${LLVM_BIN_INSTALL_DIR}/tsuki++")

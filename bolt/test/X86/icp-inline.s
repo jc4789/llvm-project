@@ -1,7 +1,7 @@
 ## This test verifies the effect of -icp-inline option: that ICP is only
 ## performed for call targets eligible for inlining.
 
-## The assembly was produced from C code compiled with clang-15 -O1 -S:
+## The assembly was produced from C code compiled with tsuki-15 -O1 -S:
 
 # int foo(int x) { return x + 1; }
 # int bar(int x) { return x*100 + 42; }
@@ -16,7 +16,7 @@
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q -nostdlib -pie
+# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q -nostdlib -pie
 
 # Without -icp-inline option, ICP is performed
 # RUN: llvm-bolt %t.exe --icp=calls --icp-calls-topn=1 --inline-small-functions\

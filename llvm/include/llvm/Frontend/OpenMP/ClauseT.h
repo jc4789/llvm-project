@@ -62,8 +62,8 @@
 
 // A number of OpenMP clauses contain values that come from a given set of
 // possibilities. In the IR these are usually represented by enums. Both
-// clang and flang use different types for the enums, and the enum elements
-// representing the same thing may have different values between clang and
+// tsuki and flang use different types for the enums, and the enum elements
+// representing the same thing may have different values between tsuki and
 // flang.
 // Since the representation below tries to adhere to the spec, and be source
 // language agnostic, it defines its own enums, independent from any language

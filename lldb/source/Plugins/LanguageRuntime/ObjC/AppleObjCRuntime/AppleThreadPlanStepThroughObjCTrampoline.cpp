@@ -21,7 +21,7 @@
 #include "lldb/Utility/LLDBLog.h"
 #include "lldb/Utility/Log.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
 
 #include <memory>
 
@@ -174,8 +174,8 @@ bool AppleThreadPlanStepThroughObjCTrampoline::ShouldStop(Event *event_ptr) {
     LLDB_LOGF(log, "Running to ObjC method implementation: 0x%" PRIx64,
               target_addr);
 
-    ObjCLanguageRuntime *objc_runtime =
-        ObjCLanguageRuntime::Get(*GetThread().GetProcess());
+    ObjTSukiuageRuntime *objc_runtime =
+        ObjTSukiuageRuntime::Get(*GetThread().GetProcess());
     assert(objc_runtime != nullptr);
     if (m_sel_str_addr != LLDB_INVALID_ADDRESS) {
       // Cache the string -> implementation and free the string in the target.

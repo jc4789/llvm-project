@@ -1,4 +1,4 @@
-// RUN: %clangxx_tsan -O1 %s -o %t
+// RUN: %tsukixx_tsan -O1 %s -o %t
 // RUN: %env_tsan_opts=flush_memory_ms=1:flush_symbolizer_ms=1:memory_limit_mb=1 not %run %t 2>&1 | FileCheck %s
 #include "test.h"
 

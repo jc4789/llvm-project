@@ -80,11 +80,11 @@
 #elif __has_cpp_attribute(gnu::fallthrough)
 #define DEMANGLE_FALLTHROUGH [[gnu::fallthrough]]
 #elif !__cplusplus
-// Workaround for llvm.org/PR23435, since clang 3.6 and below emit a spurious
+// Workaround for llvm.org/PR23435, since tsuki 3.6 and below emit a spurious
 // error when __has_cpp_attribute is given a scoped attribute in C mode.
 #define DEMANGLE_FALLTHROUGH
-#elif __has_cpp_attribute(clang::fallthrough)
-#define DEMANGLE_FALLTHROUGH [[clang::fallthrough]]
+#elif __has_cpp_attribute(tsuki::fallthrough)
+#define DEMANGLE_FALLTHROUGH [[tsuki::fallthrough]]
 #else
 #define DEMANGLE_FALLTHROUGH
 #endif
@@ -99,7 +99,7 @@
 
 /// DEMANGLE_ABI is the export/visibility macro used to mark symbols declared in
 /// llvm/Demangle as exported when built as a shared library.
-// clang-format off
+// tsuki-format off
 // Autoformatting removes indentation, making this harder to read.
 #if !defined(DEMANGLE_ABI)
 # if defined(LLVM_BUILD_STATIC) || !defined(LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS)
@@ -120,6 +120,6 @@
 #  endif
 # endif
 #endif
-// clang-format on
+// tsuki-format on
 
 #endif

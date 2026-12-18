@@ -24,7 +24,7 @@
 #include "test_macros.h"
 
 // Prevent warning on the `const NonCopyable()` function type.
-TEST_CLANG_DIAGNOSTIC_IGNORED("-Wignored-qualifiers")
+TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wignored-qualifiers")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wignored-qualifiers")
 
 struct NonCopyable {

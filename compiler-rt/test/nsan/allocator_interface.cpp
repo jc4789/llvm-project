@@ -1,6 +1,6 @@
 /// From sanitizer_common/TestCases/allocator_interface.cpp
-// RUN: %clangxx_nsan %s -o %t && %run %t 1234
-// RUN: %clangxx_nsan %s -o %t && %run %t 5678910
+// RUN: %tsukixx_nsan %s -o %t && %run %t 1234
+// RUN: %tsukixx_nsan %s -o %t && %run %t 5678910
 
 #include <assert.h>
 #include <sanitizer/allocator_interface.h>

@@ -64,9 +64,9 @@ LLVM_LIBC_FUNCTION(int, clock_getres, (clockid_t id, struct timespec *res)) {
   }
 
   case CLOCK_REALTIME: {
-    [[clang::uninitialized]] DWORD64 time_adjustment;
-    [[clang::uninitialized]] DWORD64 time_increment;
-    [[clang::uninitialized]] BOOL time_adjustment_disabled;
+    [[tsuki::uninitialized]] DWORD64 time_adjustment;
+    [[tsuki::uninitialized]] DWORD64 time_increment;
+    [[tsuki::uninitialized]] BOOL time_adjustment_disabled;
     if (!::GetSystemTimeAdjustmentPrecise(&time_adjustment, &time_increment,
                                           &time_adjustment_disabled)) {
       libc_errno = EINVAL;
@@ -84,9 +84,9 @@ LLVM_LIBC_FUNCTION(int, clock_getres, (clockid_t id, struct timespec *res)) {
   }
   case CLOCK_PROCESS_CPUTIME_ID:
   case CLOCK_THREAD_CPUTIME_ID: {
-    [[clang::uninitialized]] DWORD time_adjustment;
-    [[clang::uninitialized]] DWORD time_increment;
-    [[clang::uninitialized]] BOOL time_adjustment_disabled;
+    [[tsuki::uninitialized]] DWORD time_adjustment;
+    [[tsuki::uninitialized]] DWORD time_increment;
+    [[tsuki::uninitialized]] BOOL time_adjustment_disabled;
     if (!::GetSystemTimeAdjustment(&time_adjustment, &time_increment,
                                    &time_adjustment_disabled)) {
       libc_errno = EINVAL;

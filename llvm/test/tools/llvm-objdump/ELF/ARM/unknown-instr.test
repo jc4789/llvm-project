@@ -6,7 +6,7 @@
 ## can fail when it e.g. is not given the right set of architecture features,
 ## for example when the source is compiled with:
 ##
-##   clang -march=..+ext1+ext2
+##   tsuki -march=..+ext1+ext2
 ##
 ## and disassembly is attempted with:
 ##

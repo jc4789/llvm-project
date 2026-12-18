@@ -19,8 +19,8 @@ INSTALL_DIR="${BUILD_DIR}/install"
 
 mkdir -p artifacts/reproducers
 
-# Make sure any clang reproducers will end up as artifacts
-export CLANG_CRASH_DIAGNOSTICS_DIR=`realpath artifacts/reproducers`
+# Make sure any tsuki reproducers will end up as artifacts
+export TSUKI_CRASH_DIAGNOSTICS_DIR=`realpath artifacts/reproducers`
 
 projects="${1}"
 targets="${2}"
@@ -53,7 +53,7 @@ cmake -S "${MONOREPO_ROOT}"/llvm -B "${BUILD_DIR}" \
       -G Ninja \
       -D CMAKE_PREFIX_PATH="${HOME}/.local" \
       -D CMAKE_BUILD_TYPE=Release \
-      -D CLANG_ENABLE_CIR=${enable_cir} \
+      -D TSUKI_ENABLE_CIR=${enable_cir} \
       -D LLVM_ENABLE_ASSERTIONS=ON \
       -D LLVM_BUILD_EXAMPLES=ON \
       -D COMPILER_RT_BUILD_LIBFUZZER=OFF \
@@ -88,8 +88,8 @@ if [[ -n "${runtime_targets}" ]]; then
   cp ${BUILD_DIR}/.ninja_log ninja_runtimes.ninja_log
 fi
 
-# Compiling runtimes with just-built Clang and running their tests
-# as an additional testing for Clang.
+# Compiling runtimes with just-built Tsuki and running their tests
+# as an additional testing for Tsuki.
 if [[ -n "${runtime_targets_needs_reconfig}" ]]; then
   start-group "CMake Runtimes C++26"
 
@@ -104,14 +104,14 @@ if [[ -n "${runtime_targets_needs_reconfig}" ]]; then
     |& tee ninja_runtimes_needs_reconfig1.log
   cp ${BUILD_DIR}/.ninja_log ninja_runtimes_needs_reconig.ninja_log
 
-  start-group "CMake Runtimes Clang Modules"
+  start-group "CMake Runtimes Tsuki Modules"
 
   cmake \
-    -D LIBCXX_TEST_PARAMS="enable_modules=clang" \
-    -D LIBCXXABI_TEST_PARAMS="enable_modules=clang" \
+    -D LIBCXX_TEST_PARAMS="enable_modules=tsuki" \
+    -D LIBCXXABI_TEST_PARAMS="enable_modules=tsuki" \
     "${BUILD_DIR}"
 
-  start-group "ninja Runtimes Clang Modules"
+  start-group "ninja Runtimes Tsuki Modules"
 
   ninja -C "${BUILD_DIR}" ${runtime_targets_needs_reconfig} \
     |& tee ninja_runtimes_needs_reconfig2.log

@@ -1,9 +1,9 @@
-# TODO: This file assumes the Clang toolchain so it'd be better if it lived in
-# Clang, except there already is clang/runtime directory which contains
+# TODO: This file assumes the Tsuki toolchain so it'd be better if it lived in
+# Tsuki, except there already is tsuki/runtime directory which contains
 # similar although simpler functionality. We should figure out how to merge
 # the two files.
 
-set(COMMON_CMAKE_ARGS "-DHAVE_LLVM_LIT=ON;-DCLANG_RESOURCE_DIR=${CLANG_RESOURCE_DIR};-DLLVM_LIBDIR_SUFFIX=${LLVM_LIBDIR_SUFFIX}")
+set(COMMON_CMAKE_ARGS "-DHAVE_LLVM_LIT=ON;-DTSUKI_RESOURCE_DIR=${TSUKI_RESOURCE_DIR};-DLLVM_LIBDIR_SUFFIX=${LLVM_LIBDIR_SUFFIX}")
 if(APPLE AND CMAKE_OSX_SYSROOT AND (LLVM_TARGET_TRIPLE STREQUAL LLVM_HOST_TRIPLE))
   # Only propagate the host sysroot for native runtimes builds.
   list(APPEND RUNTIMES_CMAKE_ARGS "-DCMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}")
@@ -206,7 +206,7 @@ if(compiler_rt_path)
   endif()
   if("default" IN_LIST builtin_targets)
     builtin_default_target(${compiler_rt_path}
-      DEPENDS clang-resource-headers)
+      DEPENDS tsuki-resource-headers)
     list(REMOVE_ITEM builtin_targets "default")
   else()
     add_custom_target(builtins)
@@ -222,7 +222,7 @@ if(compiler_rt_path)
     check_apple_target(${target} builtin)
 
     builtin_register_target(${compiler_rt_path} ${target}
-      DEPENDS clang-resource-headers
+      DEPENDS tsuki-resource-headers
       CMAKE_ARGS -DLLVM_DEFAULT_TARGET_TRIPLE=${target}
       EXTRA_ARGS TARGET_TRIPLE ${target})
 
@@ -233,8 +233,8 @@ if(compiler_rt_path)
   set(builtins_dep builtins)
   # We don't need to depend on the builtins if we're building instrumented
   # because the next stage will use the same compiler used to build this stage.
-  if(NOT LLVM_BUILD_INSTRUMENTED AND CLANG_ENABLE_BOOTSTRAP)
-    add_dependencies(clang-bootstrap-deps builtins)
+  if(NOT LLVM_BUILD_INSTRUMENTED AND TSUKI_ENABLE_BOOTSTRAP)
+    add_dependencies(tsuki-bootstrap-deps builtins)
   endif()
 endif()
 
@@ -545,7 +545,7 @@ if(build_runtimes)
 
   if(LLVM_INCLUDE_TESTS)
     foreach(dep FileCheck
-                clang
+                tsuki
                 flang-lazy
                 count
                 lld
@@ -602,7 +602,7 @@ if(build_runtimes)
     endforeach()
   endif()
   if(libclc_enabled)
-    foreach(dep clang llvm-link opt llvm-ar llvm-ranlib llvm-spirv)
+    foreach(dep tsuki llvm-link opt llvm-ar llvm-ranlib llvm-spirv)
       if(TARGET ${dep})
         list(APPEND extra_deps ${dep})
       endif()
@@ -616,21 +616,21 @@ if(build_runtimes)
   endif()
   # Tools needed by build_symbolizer.sh.
   if("compiler-rt" IN_LIST LLVM_ENABLE_RUNTIMES AND COMPILER_RT_ENABLE_INTERNAL_SYMBOLIZER)
-    foreach(dep clang llvm-tblgen opt llvm-ar llvm-link)
+    foreach(dep tsuki llvm-tblgen opt llvm-ar llvm-link)
       if(TARGET ${dep})
         list(APPEND extra_deps ${dep})
       endif()
     endforeach()
   endif()
   if("openmp" IN_LIST LLVM_ENABLE_RUNTIMES OR "offload" IN_LIST LLVM_ENABLE_RUNTIMES)
-    foreach(dep opt llvm-link llvm-extract clang llvm-offload-binary clang-nvlink-wrapper)
+    foreach(dep opt llvm-link llvm-extract tsuki llvm-offload-binary tsuki-nvlink-wrapper)
       if(TARGET ${dep})
         list(APPEND extra_deps ${dep})
       endif()
     endforeach()
   endif()
   if("libsycl" IN_LIST LLVM_ENABLE_RUNTIMES)
-    foreach(dep clang-linker-wrapper clang-sycl-linker clang llvm-offload-binary)
+    foreach(dep tsuki-linker-wrapper tsuki-sycl-linker tsuki llvm-offload-binary)
       if(TARGET ${dep})
         list(APPEND extra_deps ${dep})
       endif()
@@ -647,8 +647,8 @@ if(build_runtimes)
     if(TARGET llvm-offload-binary)
       list(APPEND extra_deps llvm-offload-binary)
     endif()
-    if(TARGET clang-nvlink-wrapper)
-      list(APPEND extra_deps clang-nvlink-wrapper)
+    if(TARGET tsuki-nvlink-wrapper)
+      list(APPEND extra_deps tsuki-nvlink-wrapper)
     endif()
   endif()
   if(LLVM_LIBC_FULL_BUILD)
@@ -824,16 +824,16 @@ ${_flag_values}\
     endif()
   endif()
 
-  if(NOT LLVM_BUILD_INSTRUMENTED AND CLANG_ENABLE_BOOTSTRAP)
+  if(NOT LLVM_BUILD_INSTRUMENTED AND TSUKI_ENABLE_BOOTSTRAP)
     # TODO: This is a hack needed because the libcxx headers are copied into the
-    # build directory during configuration. Without that step the clang in the
+    # build directory during configuration. Without that step the tsuki in the
     # build directory cannot find the C++ headers in certain configurations.
     # I need to build a mechanism for runtime projects to provide CMake code
     # that executes at LLVM configuration time to handle this case.
-    add_dependencies(clang-bootstrap-deps runtimes-configure)
+    add_dependencies(tsuki-bootstrap-deps runtimes-configure)
     # We need to add the runtimes as a dependency because compiler-rt can be
     # built as part of runtimes and we need the profile runtime for PGO
-    add_dependencies(clang-bootstrap-deps runtimes)
+    add_dependencies(tsuki-bootstrap-deps runtimes)
   endif()
 
   if(LLVM_INCLUDE_TESTS)

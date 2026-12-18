@@ -35,7 +35,7 @@ main:                                   # @main
 	.cfi_endproc
                                         # -- End function
 .Linfo_string0:
-	.asciz	"clang version 17.0.0" # string offset=0
+	.asciz	"tsuki version 17.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"dwarf5.c"                      # string offset=101
 .Linfo_string2:
@@ -49,5 +49,5 @@ main:                                   # @main
 	.long	.Linfo_string1
 	.long	.Linfo_string2
 .Lstr_off_end:
-	.ident	"clang version 17.0.0"
+	.ident	"tsuki version 17.0.0"
 .Lline_table_start0:

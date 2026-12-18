@@ -7,7 +7,7 @@
 
 # REQUIRES: system-linux,bolt-runtime,target=x86_64-{{.*}}
 
-# RUN: %clang %cflags %s -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %s -o %t.exe -Wl,-q
 # RUN: link_fdata %s %t.exe %t.fdata
 
 # Funcs file lists foo and bar (baz is intentionally omitted).

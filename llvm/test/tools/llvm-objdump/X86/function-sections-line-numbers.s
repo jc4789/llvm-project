@@ -5,7 +5,7 @@
 #void f1() {}
 #void f2() {}
 #
-# clang -gdwarf-5 -ffunction-sections test.cpp -o test.s -S
+# tsuki -gdwarf-5 -ffunction-sections test.cpp -o test.s -S
 
 # RUN: llvm-mc -filetype=obj -triple=x86_64-unknown-linux -dwarf-version=5 %s -o %t.o
 # RUN: llvm-objdump -d --line-numbers -r -s --section-headers -t %t.o | FileCheck %s
@@ -79,7 +79,7 @@ _Z2f2v:                                 # @_Z2f2v
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 9.0.0 (https://github.com/llvm/llvm-project.git ebfc1e5af7a65381d858612517e6414ef58df482)" # string offset=0
+	.asciz	"tsuki version 9.0.0 (https://github.com/llvm/llvm-project.git ebfc1e5af7a65381d858612517e6414ef58df482)" # string offset=0
 .Linfo_string1:
 	.asciz	"test.cpp"              # string offset=104
 .Linfo_string2:

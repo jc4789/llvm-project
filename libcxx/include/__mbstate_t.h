@@ -28,7 +28,7 @@
 // in the global namespace.
 
 // We define this here to support older versions of glibc <wchar.h> that do
-// not define this for clang. This is also set in libc++'s <wchar.h> header,
+// not define this for tsuki. This is also set in libc++'s <wchar.h> header,
 // and we need to do so here too to avoid a different function signature given
 // a different include order.
 #ifdef __cplusplus

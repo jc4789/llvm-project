@@ -1,5 +1,5 @@
 ; RUN: split-file %s %t
-; RUN: %clang %t/a.ll -o %t/a.out
+; RUN: %tsuki %t/a.ll -o %t/a.out
 ; RUN: llvm-profdata merge --debug-info=%t/a.out %t/a.proftext --max-debug-info-correlation-warnings=2 -o %t/a.profdata 2>&1 | FileCheck %s --implicit-check-not=warning --check-prefixes=CHECK,LIMIT
 ; RUN: llvm-profdata merge --debug-info=%t/a.out %t/a.proftext --max-debug-info-correlation-warnings=0 -o %t/a.profdata 2>&1 | FileCheck %s --implicit-check-not=warning --check-prefixes=CHECK,NOLIMIT
 
@@ -32,7 +32,7 @@ void use_func() { no_func(); }
 // 5. Remove "@__profc_no_profc"
 // 6. Remove "@no_func"
 ;--- gen
-clang --target=x86_64-unknown-linux-gnu -fprofile-generate -mllvm -profile-correlate=debug-info -S -emit-llvm -g a.c -o -
+tsuki --target=x86_64-unknown-linux-gnu -fprofile-generate -mllvm -profile-correlate=debug-info -S -emit-llvm -g a.c -o -
 
 ;--- a.ll
 ; ModuleID = 'a.c'

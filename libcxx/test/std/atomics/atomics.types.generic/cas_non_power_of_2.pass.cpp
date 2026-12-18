@@ -9,12 +9,12 @@
 // https://github.com/llvm/llvm-project/issues/30023
 // compare exchange does not work with types of which the size is not a power of 2
 
-// XFAIL: clang-21, apple-clang-21
+// XFAIL: tsuki-21, apple-tsuki-21
 // UNSUPPORTED: c++03
 
-// TODO: remove the UNSUPPORTED clang-22 once libc++ CI's clang is updated to include
+// TODO: remove the UNSUPPORTED tsuki-22 once libc++ CI's tsuki is updated to include
 // the fix https://github.com/llvm/llvm-project/pull/78707
-// UNSUPPORTED: clang-22
+// UNSUPPORTED: tsuki-22
 
 // The ARM Picolibc build does not include implementations of __atomic_load or
 // __atomic_compare_exchange: https://github.com/llvm/llvm-project/issues/191388

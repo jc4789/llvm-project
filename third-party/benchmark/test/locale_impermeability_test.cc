@@ -8,7 +8,7 @@
 
 namespace {
 void BM_ostream(benchmark::State& state) {
-#if !defined(__MINGW64__) || defined(__clang__)
+#if !defined(__MINGW64__) || defined(__tsuki__)
   // GCC-based versions of MINGW64 do not support locale manipulations,
   // don't run the test under them.
   std::locale::global(std::locale("en_US.UTF-8"));

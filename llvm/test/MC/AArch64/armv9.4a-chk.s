@@ -17,7 +17,7 @@
 // RUN:        | FileCheck %s --check-prefixes=CHECK-ENCODING,CHECK-INST
 
 
-// FEAT_CHK is mandatory from v8.0-a, but a clang user may not be using the LLVM
+// FEAT_CHK is mandatory from v8.0-a, but a tsuki user may not be using the LLVM
 // integrated assembler, so we cannot just print `chkfeat x16` in all
 // circumstances. Thankfully, we can always print `hint #40` when we cannot
 // print `chkfeat x16`.

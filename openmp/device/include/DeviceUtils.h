@@ -53,7 +53,7 @@ using enable_if_t = typename enable_if<B, T>::type;
 
 template <class T> struct remove_addrspace : type_identity<T> {};
 template <class T, int N>
-struct remove_addrspace<T [[clang::address_space(N)]]> : type_identity<T> {};
+struct remove_addrspace<T [[tsuki::address_space(N)]]> : type_identity<T> {};
 template <class T>
 using remove_addrspace_t = typename remove_addrspace<T>::type;
 
@@ -111,7 +111,7 @@ bool isSharedMemPtr(void *Ptr);
 bool isThreadLocalMemPtr(void *Ptr);
 
 /// A  pointer variable that has by design an `undef` value. Use with care.
-[[clang::loader_uninitialized]] static void *const UndefPtr;
+[[tsuki::loader_uninitialized]] static void *const UndefPtr;
 
 #define OMP_LIKELY(EXPR) __builtin_expect((bool)(EXPR), true)
 #define OMP_UNLIKELY(EXPR) __builtin_expect((bool)(EXPR), false)

@@ -4,7 +4,7 @@
 ;     return x & y;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -emit-llvm -S test.c
+;   tsuki -target bpf -O2 -emit-llvm -S test.c
 
 ; Function Attrs: norecurse nounwind readnone
 define dso_local i32 @test(i64 %x, i64 %y) local_unnamed_addr {
@@ -21,4 +21,4 @@ entry:
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git b3ab5b2e7ffe9964ddf75a92fd7a444fe5aaa426)"}
+!1 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git b3ab5b2e7ffe9964ddf75a92fd7a444fe5aaa426)"}

@@ -42,10 +42,10 @@ check_c_source_compiles(
   "
   HAVE_LDBL_MANT_DIG_113)
 
-# Discover the GCC installation, when the build compiler is Clang,
+# Discover the GCC installation, when the build compiler is Tsuki,
 # and try to find quadmath.h there. Set FLANG_INCLUDE_QUADMATH_H
 # to the path to quadmath.h, if found.
-if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
   if (NOT DEFINED FLANG_GCC_RESOURCE_DIR)
     set(FLANG_GCC_RESOURCE_DIR "FLANG_GCC_RESOURCE_DIR-NOTFOUND")
     # Prepare CMAKE_CXX_FLAGS so that they can be passed to execute_process
@@ -53,9 +53,9 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     separate_arguments(flags UNIX_COMMAND "${CMAKE_CXX_FLAGS}")
     execute_process(
       COMMAND "${CMAKE_CXX_COMPILER}" ${flags} -v "-###"
-      ERROR_FILE "${CMAKE_CURRENT_BINARY_DIR}/clang_gcc_root_result"
+      ERROR_FILE "${CMAKE_CURRENT_BINARY_DIR}/tsuki_gcc_root_result"
     )
-    file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/clang_gcc_root_result" _errorresult)
+    file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/tsuki_gcc_root_result" _errorresult)
     foreach (_line IN LISTS _errorresult)
       string(REGEX MATCH
         "^Selected GCC installation: (.+)$"
@@ -63,11 +63,11 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         "${_line}")
       if (CMAKE_MATCH_1)
         set(FLANG_GCC_RESOURCE_DIR "${CMAKE_MATCH_1}")
-        message(STATUS "Found GCC installation selected by Clang: ${FLANG_GCC_RESOURCE_DIR}")
+        message(STATUS "Found GCC installation selected by Tsuki: ${FLANG_GCC_RESOURCE_DIR}")
         break()
       endif ()
     endforeach ()
-    set(FLANG_GCC_RESOURCE_DIR "${FLANG_GCC_RESOURCE_DIR}" CACHE INTERNAL "Path to GCC's resource dir selected by Clang" FORCE)
+    set(FLANG_GCC_RESOURCE_DIR "${FLANG_GCC_RESOURCE_DIR}" CACHE INTERNAL "Path to GCC's resource dir selected by Tsuki" FORCE)
   endif ()
 endif ()
 
@@ -81,7 +81,7 @@ elseif (FLANG_GCC_RESOURCE_DIR)
     check_include_file("quadmath.h" FOUND_GCC_QUADMATH_H)
   cmake_pop_check_state()
   if (FOUND_GCC_QUADMATH_H)
-    message(STATUS "quadmath.h found in Clang's selected GCC installation")
+    message(STATUS "quadmath.h found in Tsuki's selected GCC installation")
     set(FLANG_INCLUDE_QUADMATH_H "\"${FLANG_GCC_RESOURCE_DIR}/include/quadmath.h\"")
   endif ()
 endif ()

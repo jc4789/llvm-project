@@ -18,7 +18,7 @@
 ;     return add(a, b) + sub(a, b);
 ;   }
 ; compilation flag:
-;   clang -target bpf -O2 -emit-llvm -S test.c
+;   tsuki -target bpf -O2 -emit-llvm -S test.c
 
 define dso_local i32 @test(i32 %a, i32 %b) local_unnamed_addr #0 {
 entry:

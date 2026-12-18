@@ -143,4 +143,4 @@ define void @vec3(i64 %n, ptr, ptr) {
 
 !llvm.ident = !{!0}
 
-!0 = !{!"Ubuntu clang version 3.7.1-3ubuntu4 (tags/RELEASE_371/final) (based on LLVM 3.7.1)"}
+!0 = !{!"Ubuntu tsuki version 3.7.1-3ubuntu4 (tags/RELEASE_371/final) (based on LLVM 3.7.1)"}

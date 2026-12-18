@@ -75,7 +75,7 @@ class Test(unittest.TestCase):
             revert_checker._LogEntry(
                 "97572fa6e9daecd648873496fd11f7d1e25a55f0",
                 "[NFC] use hasAnyOperatorName and hasAnyOverloadedOperatorName "
-                "functions in clang-tidy matchers",
+                "functions in tsuki-tidy matchers",
             ),
         ]
 

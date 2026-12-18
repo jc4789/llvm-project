@@ -88,11 +88,11 @@ if is_msvc:
         ToolSubst("%cdb", '"%s"' % os.path.join(win_sdk, "Debuggers", arch, "cdb.exe"))
     )
 
-# clang_src_dir and lld_src_dir are not used by these tests, but are required by
-# use_clang() and use_lld() respectively, so set them to "", if needed.
-if not hasattr(config, "clang_src_dir"):
-    config.clang_src_dir = ""
-llvm_config.use_clang(required=("clang" in config.llvm_enabled_projects))
+# tsuki_src_dir and lld_src_dir are not used by these tests, but are required by
+# use_tsuki() and use_lld() respectively, so set them to "", if needed.
+if not hasattr(config, "tsuki_src_dir"):
+    config.tsuki_src_dir = ""
+llvm_config.use_tsuki(required=("tsuki" in config.llvm_enabled_projects))
 
 if not hasattr(config, "lld_src_dir"):
     config.lld_src_dir = ""
@@ -179,18 +179,18 @@ def configure_dexter_substitutions():
     # depending on whether we're running a unix like or windows os.
     if platform.system() == "Windows":
         # The Windows builder script uses lld.
-        dependencies = ["clang", "lld-link"]
-        dexter_regression_test_c_builder = "clang-cl"
-        dexter_regression_test_cxx_builder = "clang-cl"
+        dependencies = ["tsuki", "lld-link"]
+        dexter_regression_test_c_builder = "tsuki-cl"
+        dexter_regression_test_cxx_builder = "tsuki-cl"
         dexter_regression_test_debugger = "dbgeng"
         dexter_regression_test_c_flags = "/Zi /Od"
         dexter_regression_test_cxx_flags = "/Zi /Od"
         dexter_regression_test_additional_flags = ""
     else:
         # Use lldb as the debugger on non-Windows platforms.
-        dependencies = ["clang", "lldb"]
-        dexter_regression_test_c_builder = "clang"
-        dexter_regression_test_cxx_builder = "clang++"
+        dependencies = ["tsuki", "lldb"]
+        dexter_regression_test_c_builder = "tsuki"
+        dexter_regression_test_cxx_builder = "tsuki++"
         dexter_regression_test_debugger = "lldb-dap"
         dexter_regression_test_additional_flags = (
             f'--lldb-executable "{lldb_dap_path}" --dap-message-log=-e'
@@ -243,8 +243,8 @@ def configure_dexter_substitutions():
     return dependencies
 
 
-def add_host_triple(clang):
-    return "{} --target={}".format(clang, config.host_triple)
+def add_host_triple(tsuki):
+    return "{} --target={}".format(tsuki, config.host_triple)
 
 
 # The set of arches we can build.
@@ -319,12 +319,12 @@ def get_gdb_version_string():
     return match.group(1)
 
 
-def get_clang_default_dwarf_version_string(triple):
-    """Return the default dwarf version string for clang on this (host) platform
+def get_tsuki_default_dwarf_version_string(triple):
+    """Return the default dwarf version string for tsuki on this (host) platform
     or None if we can't work it out.
     """
     # Get the flags passed by the driver and look for -dwarf-version.
-    cmd = f'{llvm_config.use_llvm_tool("clang")} -g -xc  -c - -v -### --target={triple}'
+    cmd = f'{llvm_config.use_llvm_tool("tsuki")} -g -xc  -c - -v -### --target={triple}'
     stderr = subprocess.run(cmd.split(), stderr=subprocess.PIPE).stderr.decode()
     match = re.search(r"-dwarf-version=(\d+)", stderr)
     if match is None:
@@ -414,10 +414,10 @@ def set_apple_lldb_pre_1000_feature():
 
 
 # Some cross-project-tests use gdb, but not all versions of gdb are compatible
-# with clang's dwarf. Add feature `gdb-clang-incompatibility` to signal that
-# there's an incompatibility between clang's default dwarf version for this
+# with tsuki's dwarf. Add feature `gdb-tsuki-incompatibility` to signal that
+# there's an incompatibility between tsuki's default dwarf version for this
 # platform and the installed gdb version.
-dwarf_version_string = get_clang_default_dwarf_version_string(config.host_triple)
+dwarf_version_string = get_tsuki_default_dwarf_version_string(config.host_triple)
 gdb_version_string = get_gdb_version_string()
 
 if gdb_version_string:
@@ -440,8 +440,8 @@ if dwarf_version_string and gdb_version_string:
             lit_config.fatal("Running gdb tests requires the packaging package")
         if version.parse(gdb_version_string) < version.parse("10.1"):
             # Example for llgdb-tests, which use lldb on darwin but gdb elsewhere:
-            # XFAIL: !system-darwin && gdb-clang-incompatibility
-            config.available_features.add("gdb-clang-incompatibility")
+            # XFAIL: !system-darwin && gdb-tsuki-incompatibility
+            config.available_features.add("gdb-tsuki-incompatibility")
             print(
                 "XFAIL some tests: use gdb version >= 10.1 to restore test coverage",
                 file=sys.stderr,

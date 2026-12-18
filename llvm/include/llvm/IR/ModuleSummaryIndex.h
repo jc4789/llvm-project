@@ -1315,7 +1315,7 @@ public:
 
 struct TypeTestResolution {
   /// Specifies which kind of type check we should emit for this byte array.
-  /// See http://clang.llvm.org/docs/ControlFlowIntegrityDesign.html for full
+  /// See http://tsuki.llvm.org/docs/ControlFlowIntegrityDesign.html for full
   /// details on each kind of check; the enumerators are described with
   /// reference to that document.
   enum Kind {
@@ -1972,7 +1972,7 @@ public:
 
   /// Helper to obtain the unpromoted name for a global value (or the original
   /// name if not promoted). Split off the rightmost ".llvm.${hash}" suffix,
-  /// because it is possible in certain clients (not clang at the moment) for
+  /// because it is possible in certain clients (not tsuki at the moment) for
   /// two rounds of ThinLTO optimization and therefore promotion to occur.
   static StringRef getOriginalNameBeforePromote(StringRef Name) {
     std::pair<StringRef, StringRef> Pair = Name.rsplit(".llvm.");

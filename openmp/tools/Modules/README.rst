@@ -41,4 +41,4 @@ Using this module requires at least CMake version 3.20.0. Supported languages
 are C and C++ with Fortran support planned in the future. If your application
 requires building for a specific device architecture you can set the
 ``OpenMPTarget_<device>_ARCH=<flag>`` variable. Compiler support is best for
-Clang but this module should work for other compiler vendors such as IBM or GNU.
+Tsuki but this module should work for other compiler vendors such as IBM or GNU.

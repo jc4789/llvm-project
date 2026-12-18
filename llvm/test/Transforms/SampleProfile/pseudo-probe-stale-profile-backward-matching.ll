@@ -67,7 +67,7 @@ attributes #1 = { mustprogress nocallback nofree nosync nounwind willreturn memo
 !llvm.ident = !{!8}
 !llvm.pseudo_probe_desc = !{!13}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 19.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 19.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test_probe_bm.c", directory: "/tmp")
 !2 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 !3 = !{i32 7, !"Dwarf Version", i32 5}
@@ -75,7 +75,7 @@ attributes #1 = { mustprogress nocallback nofree nosync nounwind willreturn memo
 !5 = !{i32 1, !"wchar_size", i32 4}
 !6 = !{i32 7, !"uwtable", i32 2}
 !7 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!8 = !{!"clang version 19.0.0"}
+!8 = !{!"tsuki version 19.0.0"}
 !9 = !DIFile(filename: "test_probe_bm.c", directory: "/tmp")
 !10 = distinct !DISubprogram(name: "test_backward_matching_probe", scope: !9, file: !9, line: 10, type: !11, scopeLine: 10, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)
 !11 = !DISubroutineType(types: !12)

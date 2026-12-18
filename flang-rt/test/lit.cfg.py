@@ -92,8 +92,8 @@ tools = [
         unresolved="fatal",
     ),
     ToolSubst(
-        "%clang",
-        command=FindTool("clang"),
+        "%tsuki",
+        command=FindTool("tsuki"),
         unresolved="fatal",
     ),
     ToolSubst("%cc", command=config.cc, unresolved="fatal"),

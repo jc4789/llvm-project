@@ -81,7 +81,7 @@ entry:
 attributes #0 = { "target-cpu"="x86-64" "target-features"="+fxsr,+mmx,+sse,+sse2,+x87" }
 
 
-!0 = !{!"clang version 5.0.0 (trunk 296467) (llvm/trunk 296476)"}
+!0 = !{!"tsuki version 5.0.0 (trunk 296467) (llvm/trunk 296476)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"double", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

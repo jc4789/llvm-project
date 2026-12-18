@@ -37,14 +37,14 @@ private:
     .uuid = {}
   };
 
-  static constexpr char libclang_rt_dylib_name[] =
-      "libclang_rt.\0\0\0";  // 8 bytes aligned, padded with zeros per loader.h
+  static constexpr char libtsuki_rt_dylib_name[] =
+      "libtsuki_rt.\0\0\0";  // 8 bytes aligned, padded with zeros per loader.h
   static constexpr char uninstrumented_dylib_name[] =
       "uninst___rt.\0\0\0";  // 8 bytes aligned, padded with zeros per loader.h
 
   static constexpr dylib_command mock_dylib_command = {
       .cmd = LC_LOAD_DYLIB,
-      .cmdsize = sizeof(dylib_command) + sizeof(libclang_rt_dylib_name),
+      .cmdsize = sizeof(dylib_command) + sizeof(libtsuki_rt_dylib_name),
       .dylib = {.name = {.offset = sizeof(dylib_command)}}};
 
   static constexpr uuid_command mock_trap_command = {
@@ -93,7 +93,7 @@ public:
                                     // the following string
         back_inserter(mock_header));
    const char(&dylib_name)[16] =
-       instrumented ? libclang_rt_dylib_name : uninstrumented_dylib_name;
+       instrumented ? libtsuki_rt_dylib_name : uninstrumented_dylib_name;
    copy((unsigned char *)dylib_name,
         ((unsigned char *)dylib_name) + sizeof(dylib_name),
         back_inserter(mock_header));

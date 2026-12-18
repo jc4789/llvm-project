@@ -1,0 +1,20 @@
+static_library("concurrency") {
+  output_name = "tsukiTidyConcurrencyModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Analysis",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Serialization",
+    "//tsuki/lib/Tooling",
+  ]
+  sources = [
+    "ConcurrencyTidyModule.cpp",
+    "MtUnsafeCheck.cpp",
+    "ThreadCanceltypeAsynchronousCheck.cpp",
+  ]
+}

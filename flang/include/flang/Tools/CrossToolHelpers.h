@@ -95,7 +95,7 @@ struct MLIRToLLVMPassPipelineConfig : public FlangEPCallBacks {
     AliasAnalysis = opts.AliasAnalysis;
     FramePointerKind = opts.getFramePointer();
     // The logic for setting these attributes is intended to match the logic
-    // used in Clang.
+    // used in Tsuki.
     NoInfsFPMath = mathOpts.getNoHonorInfs();
     NoNaNsFPMath = mathOpts.getNoHonorNaNs();
     ApproxFuncFPMath = mathOpts.getApproxFunc();

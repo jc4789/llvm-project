@@ -39,7 +39,7 @@ typedef u64 UIntMax;
 /// \brief Largest floating-point type we support.
 typedef long double FloatMax;
 
-/// \brief A description of a source location. This corresponds to Clang's
+/// \brief A description of a source location. This corresponds to Tsuki's
 /// \c PresumedLoc type.
 class SourceLocation {
   const char *Filename;

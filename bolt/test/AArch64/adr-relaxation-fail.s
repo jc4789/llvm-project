@@ -2,7 +2,7 @@
 ## cannot be relaxed.
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q -static
+# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q -static
 # RUN: not llvm-bolt %t.exe -o %t.bolt 2>&1 | FileCheck %s
 # RUN: not llvm-bolt %t.exe -o %t.bolt --strict 2>&1 | FileCheck %s
 

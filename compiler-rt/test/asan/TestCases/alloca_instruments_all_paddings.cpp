@@ -1,5 +1,5 @@
-// RUN: %clangxx_asan -O0 -mllvm -asan-instrument-dynamic-allocas %s -o %t
-// RUN: %clangxx_asan -O3 -mllvm -asan-instrument-dynamic-allocas %s -o %t
+// RUN: %tsukixx_asan -O0 -mllvm -asan-instrument-dynamic-allocas %s -o %t
+// RUN: %tsukixx_asan -O3 -mllvm -asan-instrument-dynamic-allocas %s -o %t
 // RUN: %run %t 2>&1
 //
 // MSVC does not support asan-instrument-dynamic-allocas yet

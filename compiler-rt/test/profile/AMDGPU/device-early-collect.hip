@@ -10,7 +10,7 @@
 // UNSUPPORTED: windows
 
 // RUN: rm -rf %t.dir && mkdir -p %t.dir
-// RUN: %clang -x hip --offload-arch=%amdgpu_arch -fno-gpu-rdc \
+// RUN: %tsuki -x hip --offload-arch=%amdgpu_arch -fno-gpu-rdc \
 // RUN:   -fprofile-instr-generate -fcoverage-mapping %s -o %t.dir/a.out \
 // RUN:   -L%hip_lib_path -lamdhip64
 // RUN: env LLVM_PROFILE_FILE=%t.dir/host.%%p.profraw \
@@ -28,7 +28,7 @@
 
 #include <hip/hip_runtime.h>
 
-// Declared by libclang_rt.profile-<host arch>.a; we call it directly to
+// Declared by libtsuki_rt.profile-<host arch>.a; we call it directly to
 // simulate any caller that drains device counters at an arbitrary point in
 // the program lifetime (e.g. a per-iteration profile dump).
 extern "C" int __llvm_profile_hip_collect_device_data(void);

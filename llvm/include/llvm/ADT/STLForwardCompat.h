@@ -31,7 +31,7 @@ namespace llvm {
 //===----------------------------------------------------------------------===//
 
 namespace numbers {
-// clang-format off
+// tsuki-format off
 template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
 inline constexpr T e_v          = T(0x1.5bf0a8b145769P+1); // (2.7182818284590452354) https://oeis.org/A001113
 template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
@@ -75,7 +75,7 @@ inline constexpr double inv_sqrt2  = inv_sqrt2_v<double>;
 inline constexpr double sqrt3      = sqrt3_v<double>;
 inline constexpr double inv_sqrt3  = inv_sqrt3_v<double>;
 inline constexpr double phi        = phi_v<double>;
-// clang-format on
+// tsuki-format on
 } // namespace numbers
 
 template <typename T>

@@ -161,7 +161,7 @@ if(COMPILER_RT_TARGET_AMDGPU OR "${COMPILER_RT_DEFAULT_TARGET_ARCH}" MATCHES "nv
   append_list_if(COMPILER_RT_HAS_FLTO_FLAG -flto EXTRA_FLAGS)
   if(COMPILER_RT_TARGET_AMDGPU)
     append_list_if(COMPILER_RT_HAS_CODE_OBJECT_VERSION_FLAG
-                   "SHELL:-Xclang -mcode-object-version=none" EXTRA_FLAGS)
+                   "SHELL:-Xtsuki -mcode-object-version=none" EXTRA_FLAGS)
   elseif("${COMPILER_RT_DEFAULT_TARGET_ARCH}" MATCHES "nvptx")
     list(APPEND EXTRA_FLAGS --cuda-feature=+ptx63)
   endif()
@@ -196,7 +196,7 @@ if(COMPILER_RT_GPU_BUILD AND TARGET runtimes-libc-headers)
 endif()
 
 if(APPLE)
-  add_compiler_rt_runtime(clang_rt.profile
+  add_compiler_rt_runtime(tsuki_rt.profile
     STATIC
     OS ${PROFILE_SUPPORTED_OS}
     ARCHS ${PROFILE_SUPPORTED_ARCH}
@@ -206,7 +206,7 @@ if(APPLE)
     LINK_LIBS ${PROFILE_LINK_LIBS}
     PARENT_TARGET profile)
 else()
-  add_compiler_rt_runtime(clang_rt.profile
+  add_compiler_rt_runtime(tsuki_rt.profile
     STATIC
     ARCHS ${PROFILE_SUPPORTED_ARCH}
     CFLAGS ${EXTRA_FLAGS}
@@ -221,12 +221,12 @@ if("${CMAKE_SYSTEM_NAME}" MATCHES "^(Linux|Windows)$")
   set(PROFILE_ROCM_SUPPORTED_OS ON)
 endif()
 
-# clang_rt.profile_rocm: self-contained host-side profile runtime for HIP/ROCm
-# device PGO on Linux and Windows. It is a superset of clang_rt.profile (all
+# tsuki_rt.profile_rocm: self-contained host-side profile runtime for HIP/ROCm
+# device PGO on Linux and Windows. It is a superset of tsuki_rt.profile (all
 # base sources plus InstrProfilingPlatformROCm.cpp and its interceptor
 # dependency), built entirely /MD on Windows so a single CRT model holds within
-# the archive and clang_rt.profile is left untouched (/MT, no ROCm). The driver
-# links it ahead of clang_rt.profile, which then stays inert.
+# the archive and tsuki_rt.profile is left untouched (/MT, no ROCm). The driver
+# links it ahead of tsuki_rt.profile, which then stays inert.
 if(COMPILER_RT_BUILD_PROFILE_ROCM AND NOT COMPILER_RT_PROFILE_BAREMETAL
    AND PROFILE_ROCM_SUPPORTED_OS AND COMPILER_RT_HAS_INTERCEPTION
    AND TARGET RTInterception.${COMPILER_RT_DEFAULT_TARGET_ARCH}
@@ -257,7 +257,7 @@ if(COMPILER_RT_BUILD_PROFILE_ROCM AND NOT COMPILER_RT_PROFILE_BAREMETAL
       get_target_property(_profile_hsa_inc hsa-runtime64::hsa-runtime64
                           INTERFACE_INCLUDE_DIRECTORIES)
       if(_profile_hsa_inc)
-        message(STATUS "clang_rt.profile_rocm: verifying HSA ABI against "
+        message(STATUS "tsuki_rt.profile_rocm: verifying HSA ABI against "
                        "${_profile_hsa_inc}")
         list(APPEND PROFILE_ROCM_FLAGS -DPROFILE_VERIFY_HSA_ABI=1)
         foreach(_inc ${_profile_hsa_inc})
@@ -268,7 +268,7 @@ if(COMPILER_RT_BUILD_PROFILE_ROCM AND NOT COMPILER_RT_PROFILE_BAREMETAL
   endif()
 
   # The interceptor path needs sanitizer_common symbols; merge the same object
-  # libs as clang_rt.cfi so the archive stays self-contained.
+  # libs as tsuki_rt.cfi so the archive stays self-contained.
   set(PROFILE_ROCM_OBJECT_LIBS
     RTInterception
     RTSanitizerCommon
@@ -276,11 +276,11 @@ if(COMPILER_RT_BUILD_PROFILE_ROCM AND NOT COMPILER_RT_PROFILE_BAREMETAL
 
   if(MSVC)
     # These merged object libs are built /MD; match it so the archive is
-    # CRT-consistent. clang_rt.profile stays /MT.
+    # CRT-consistent. tsuki_rt.profile stays /MT.
     set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
   endif()
 
-  add_compiler_rt_runtime(clang_rt.profile_rocm
+  add_compiler_rt_runtime(tsuki_rt.profile_rocm
     STATIC
     ARCHS ${PROFILE_SUPPORTED_ARCH}
     OBJECT_LIBS ${PROFILE_ROCM_OBJECT_LIBS}

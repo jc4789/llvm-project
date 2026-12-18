@@ -47,7 +47,7 @@ invoke.cont93:                                    ; preds = %entry
           to label %invoke.cont102 unwind label %lpad100
 
 invoke.cont102:                                   ; preds = %invoke.cont93
-  call void @llvm.objc.release(ptr %tmp2) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp2) nounwind, !tsuki.imprecise_release !0
   unreachable
 
 lpad91:                                           ; preds = %entry
@@ -58,7 +58,7 @@ lpad91:                                           ; preds = %entry
 lpad100:                                          ; preds = %invoke.cont93
   %exn100 = landingpad {ptr, i32}
               cleanup
-  call void @llvm.objc.release(ptr %tmp2) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp2) nounwind, !tsuki.imprecise_release !0
   unreachable
 }
 

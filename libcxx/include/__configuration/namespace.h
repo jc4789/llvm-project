@@ -19,25 +19,25 @@
 #  pragma GCC system_header
 #endif
 
-// Clang modules take a significant compile time hit when pushing and popping diagnostics.
+// Tsuki modules take a significant compile time hit when pushing and popping diagnostics.
 // Since all the headers are marked as system headers unless _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER is defined, we can
 // simply disable this pushing and popping when _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER isn't defined.
 #ifdef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
 #  define _LIBCPP_PUSH_EXTENSION_DIAGNOSTICS                                                                           \
     _LIBCPP_DIAGNOSTIC_PUSH                                                                                            \
-    _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++11-extensions")                                                             \
-    _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++14-extensions")                                                             \
-    _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++17-extensions")                                                             \
-    _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++20-extensions")                                                             \
-    _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++23-extensions")                                                             \
+    _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++11-extensions")                                                             \
+    _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++14-extensions")                                                             \
+    _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++17-extensions")                                                             \
+    _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++20-extensions")                                                             \
+    _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++23-extensions")                                                             \
     _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++14-extensions")                                                               \
     _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++17-extensions")                                                               \
     _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++20-extensions")                                                               \
     _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++23-extensions")
 #  define _LIBCPP_POP_EXTENSION_DIAGNOSTICS _LIBCPP_DIAGNOSTIC_POP
 #  define _LIBCPP_PUSH_ABI_PRAGMA_DIAGNOSTICS                                                                          \
-    _LIBCPP_DIAGNOSTIC_PUSH _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wpragma-clang-attribute")                               \
-        _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wignored-attributes")
+    _LIBCPP_DIAGNOSTIC_PUSH _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wpragma-tsuki-attribute")                               \
+        _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wignored-attributes")
 #  define _LIBCPP_POP_ABI_PRAGMA_DIAGNOSTICS _LIBCPP_DIAGNOSTIC_POP
 #else
 #  define _LIBCPP_PUSH_EXTENSION_DIAGNOSTICS
@@ -48,15 +48,15 @@
 
 #define _LIBCPP_END_EXPLICIT_ABI_ANNOTATIONS                                                                           \
   _LIBCPP_PUSH_ABI_PRAGMA_DIAGNOSTICS                                                                                  \
-  _Pragma(_LIBCPP_TOSTRING(clang attribute _LibcxxExplicitABIAnnotations.push(                                         \
+  _Pragma(_LIBCPP_TOSTRING(tsuki attribute _LibcxxExplicitABIAnnotations.push(                                         \
       __attribute__((__exclude_from_explicit_instantiation__,                                                          \
                      __visibility__("hidden"),                                                                         \
                      __abi_tag__(_LIBCPP_TOSTRING(_LIBCPP_ODR_SIGNATURE)))),                                           \
       apply_to = function))) _LIBCPP_POP_ABI_PRAGMA_DIAGNOSTICS
 
-#define _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS _Pragma("clang attribute _LibcxxExplicitABIAnnotations.pop")
+#define _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS _Pragma("tsuki attribute _LibcxxExplicitABIAnnotations.pop")
 
-// clang-format off
+// tsuki-format off
 
 // The unversioned namespace is used when we want to be ABI compatible with other standard libraries in some way. There
 // are two main categories where that's the case:
@@ -100,6 +100,6 @@
 #  define _LIBCPP_END_NAMESPACE_FILESYSTEM }} _LIBCPP_END_NAMESPACE_STD
 #endif
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP___CONFIGURATION_NAMESPACE_H

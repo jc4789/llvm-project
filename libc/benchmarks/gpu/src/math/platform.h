@@ -27,7 +27,7 @@ extern const LIBC_INLINE_VAR uint8_t __oclc_finite_only_opt = 0;
 extern const LIBC_INLINE_VAR uint32_t __oclc_ISA_version = 9000;
 }
 
-// These aliases cause clang to emit the control constants with ODR linkage.
+// These aliases cause tsuki to emit the control constants with ODR linkage.
 // This allows us to link against the symbols without preventing them from being
 // optimized out or causing symbol collisions.
 [[gnu::alias("__oclc_unsafe_math_opt")]] const uint8_t __oclc_unsafe_math_opt__;

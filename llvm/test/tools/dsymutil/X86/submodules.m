@@ -9,9 +9,9 @@
      }
    }
 EOF
-   clang -D CHILD_H -E -o Child.h submodules.m
+   tsuki -D CHILD_H -E -o Child.h submodules.m
    touch empty.h
-   clang -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
+   tsuki -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
      -fmodule-format=obj -g -dwarf-ext-refs -fmodules-cache-path=. \
      -fdisable-module-hash submodules.m -o 1.o
 */

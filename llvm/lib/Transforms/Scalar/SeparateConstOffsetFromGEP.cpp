@@ -431,7 +431,7 @@ private:
   /// pointer size before computing the address
   /// (http://llvm.org/docs/LangRef.html#id181).
   ///
-  /// This canonicalization is very likely already done in clang and
+  /// This canonicalization is very likely already done in tsuki and
   /// instcombine. Therefore, the program will probably remain the same.
   ///
   /// Returns true if the module changes.

@@ -4,7 +4,7 @@
 
 ; Source for embedded-source.c
 ; To regenerate this file:
-;   clang -gdwarf-5 -gembed-source embedded-source.c -o embedded-source
+;   tsuki -gdwarf-5 -gembed-source embedded-source.c -o embedded-source
 ;
 ; int main(int argc, char *argv[]) {
 ;   int i = 2;

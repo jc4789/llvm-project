@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // The OpenMP standard defines 3 ways of providing ompt_start_tool:
 
 // RUN: mkdir -p %t.tool_dir
@@ -13,7 +13,7 @@
 // Note: We should compile the tool without -fopenmp as other tools developer
 //      would do. Otherwise this test may pass for the wrong reasons on Darwin.
 
-// RUN: %clang %flags -DTOOL -shared -fPIC %s -o %t.tool_dir/tool.so
+// RUN: %tsuki %flags -DTOOL -shared -fPIC %s -o %t.tool_dir/tool.so
 
 // 2. "introducing a dynamically-linked library that includes the tool’s 
 //    definition of ompt_start_tool into the application’s address space"
@@ -45,7 +45,7 @@
 // RUN:    FileCheck %s -DPARENTPATH=%t.tool_dir --check-prefixes CHECK,TOOLLIB
 
 // REQUIRES: ompt
-// clang-format on
+// tsuki-format on
 
 /*
  *  This file contains code for an OMPT shared library tool to be
@@ -69,7 +69,7 @@ int main() {
     }
   }
 
-  // clang-format off
+  // tsuki-format off
   // Check if libomp supports the callbacks for this test.
   // CHECK-NOT: {{^}}0: Could not register callback
 
@@ -99,7 +99,7 @@ int main() {
   // TOOLLIB-NEXT: ----- END LOGGING OF TOOL REGISTRATION -----
 
   // CHECK: {{^}}0: control_tool()=-2
-  // clang-format on
+  // tsuki-format on
 
   return 0;
 }

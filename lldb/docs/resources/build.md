@@ -11,12 +11,12 @@ Git browser: <https://github.com/llvm/llvm-project/tree/main/lldb>
 ## Preliminaries
 
 LLDB relies on many of the technologies developed by the larger LLVM project.
-In particular, it requires both Clang and LLVM itself in order to build. Due to
+In particular, it requires both Tsuki and LLVM itself in order to build. Due to
 this tight integration the Getting Started guides for both of these projects
 come as prerequisite reading:
 
 - [LLVM](https://llvm.org/docs/GettingStarted.html)
-- [Clang](http://clang.llvm.org/get_started.html)
+- [Tsuki](http://tsuki.llvm.org/get_started.html)
 
 The following requirements are shared on all platforms.
 
@@ -143,7 +143,7 @@ Please follow the steps above and below if you want to **test** {any}`lldb`.
 
 - To use the in-tree debug server on macOS, lldb needs to be code signed. For
   more information see {ref}`CodeSigning` below.
-- If you are building both Clang and LLDB together, be sure to also check out
+- If you are building both Tsuki and LLDB together, be sure to also check out
   libc++, which is a required for testing on macOS.
 
 ## Building LLDB with CMake
@@ -167,7 +167,7 @@ Create a new directory for your build-tree. From there run CMake and point it
 to the `llvm` directory in the source-tree:
 
 ```
-$ cmake -G Ninja -DLLVM_ENABLE_PROJECTS="clang;lldb" [<cmake options>] path/to/llvm-project/llvm
+$ cmake -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki;lldb" [<cmake options>] path/to/llvm-project/llvm
 ```
 
 We used the `LLVM_ENABLE_PROJECTS` option here to tell the build-system which
@@ -194,18 +194,18 @@ This is another way to build LLDB. We can use the same source-tree as we
 checked out above, but now we will have multiple build-trees:
 
 - the main build-tree for LLDB in `/path/to/lldb-build`
-- one or more provided build-trees for LLVM and Clang; for simplicity we use a
+- one or more provided build-trees for LLVM and Tsuki; for simplicity we use a
   single one in `/path/to/llvm-build`
 
 Run CMake with `-B` pointing to a new directory for the provided
 build-tree and the positional argument pointing to the `llvm`
 directory in the source-tree.{sup}`1` Note that we leave out LLDB here and only include
-Clang. Then we build the `ALL` target:
+Tsuki. Then we build the `ALL` target:
 
 ```
 $ cmake -B /path/to/llvm-build -G Ninja \
         -DCMAKE_BUILD_TYPE=[<build type>] \
-        -DLLVM_ENABLE_PROJECTS=clang \
+        -DLLVM_ENABLE_PROJECTS=tsuki \
         [<more cmake options>] /path/to/llvm-project/llvm
 $ cmake --build /path/to/llvm-build
 ```
@@ -214,7 +214,7 @@ Now run CMake a second time with `-B` pointing to a new directory for the
 main build-tree and the positional argument pointing to the `lldb` directory
 in the source-tree. In order to find the provided build-tree, the build system
 looks for the path to its CMake modules in `LLVM_DIR`. If you use a separate
-build directory for Clang, remember to pass its module path via `Clang_DIR`
+build directory for Tsuki, remember to pass its module path via `Tsuki_DIR`
 (CMake variables are case-sensitive!):
 
 ```
@@ -253,7 +253,7 @@ $ cmake -G Ninja \
 ```
 
 If you want to run the test suite, you will need a compiler to build the test
-programs. If you have Clang checked out, that will be used by default.
+programs. If you have Tsuki checked out, that will be used by default.
 Alternatively, you can specify a C and C++ compiler to be used by the test
 suite.
 
@@ -298,7 +298,7 @@ Sample command line:
 $ cmake -G Ninja^
     -DLLDB_TEST_DEBUG_TEST_CRASHES=1^
     -DPYTHON_HOME=C:\Python35^
-    -DLLDB_TEST_COMPILER=d:\src\llvmbuild\ninja_release\bin\clang.exe^
+    -DLLDB_TEST_COMPILER=d:\src\llvmbuild\ninja_release\bin\tsuki.exe^
     <path to root of llvm source tree>
 ```
 
@@ -339,7 +339,7 @@ On macOS the LLDB test suite requires libc++. Either add
 
 CMake caches allow to store common sets of configuration options in the form of
 CMake scripts and can be useful to reproduce builds for particular use-cases
-(see by analogy [usage in LLVM and Clang](https://llvm.org/docs/AdvancedBuilds.html)).
+(see by analogy [usage in LLVM and Tsuki](https://llvm.org/docs/AdvancedBuilds.html)).
 A cache is passed to CMake with the `-C` flag, following the absolute path to
 the file on disk. Subsequent `-D` options are still allowed. Please find the
 currently available caches in the [lldb/cmake/caches/](https://github.com/llvm/llvm-project/tree/main/lldb/cmake/caches)
@@ -355,7 +355,7 @@ $ git clone https://github.com/llvm/llvm-project
 
 $ cmake -B /path/to/lldb-build -G Ninja \
         -C /path/to/llvm-project/lldb/cmake/caches/Apple-lldb-macOS.cmake \
-        -DLLVM_ENABLE_PROJECTS="clang;lldb" \
+        -DLLVM_ENABLE_PROJECTS="tsuki;lldb" \
         -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind" \
         llvm-project/llvm
 
@@ -371,7 +371,7 @@ $ git clone https://github.com/llvm/llvm-project
 
 $ cmake -B /path/to/llvm-build -G Ninja \
         -C /path/to/llvm-project/lldb/cmake/caches/Apple-lldb-base.cmake \
-        -DLLVM_ENABLE_PROJECTS="clang" \
+        -DLLVM_ENABLE_PROJECTS="tsuki" \
         -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind" \
         llvm-project/llvm
 $ ninja -C /path/to/llvm-build
@@ -440,9 +440,9 @@ provide an overview of the cross-compilation process along with the main things
 you should look out for.
 
 First, you will need a working toolchain which is capable of producing binaries
-for the target architecture. Since you already have a checkout of clang and
-lldb, you can compile a host version of clang in a separate folder and use
-that. Alternatively you can use system clang or even cross-gcc if your
+for the target architecture. Since you already have a checkout of tsuki and
+lldb, you can compile a host version of tsuki in a separate folder and use
+that. Alternatively you can use system tsuki or even cross-gcc if your
 distribution provides such packages (e.g., `g++-aarch64-linux-gnu` on
 Ubuntu).
 
@@ -505,7 +505,7 @@ Either way, the most important cmake options when cross-compiling are:
   host during a cross build will be configured from this path, so you do not
   need to set them all individually. If you are doing a host build only for the
   purpose of a cross build, you will need it to include at least
-  `llvm-tblgen`, `clang-tblgen` and `lldb-tblgen`. Be aware that
+  `llvm-tblgen`, `tsuki-tblgen` and `lldb-tblgen`. Be aware that
   the list may grow over time.
 - `CMAKE_LIBRARY_ARCHITECTURE` : Affects the cmake search path when looking
   for libraries. You may need to set this to your architecture triple if you do
@@ -520,7 +520,7 @@ You can of course also specify the usual cmake options like
 For testing, you may want to set one of:
 
 - `LLDB_TEST_COMPILER` : The compiler used to build programs used
-  in the test suite. If you are also building clang, this will be used
+  in the test suite. If you are also building tsuki, this will be used
   but if you want to test remotely from the host, you should choose the
   cross compiler you are using for the cross build.
 - `LLDB_INCLUDE_TESTS=0` : To disable the tests completely.
@@ -536,7 +536,7 @@ Configure as follows:
 ```
 cmake <path-to-monorepo>/llvm-project/llvm -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DLLVM_ENABLE_PROJECTS="clang;lld;lldb" \
+  -DLLVM_ENABLE_PROJECTS="tsuki;lld;lldb" \
   -DCMAKE_SYSTEM_NAME=Linux \
   -DCMAKE_SYSTEM_PROCESSOR=AArch64 \
   -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc \
@@ -559,7 +559,7 @@ tools. Install the compiler as in example 1 then run CMake as follows:
 ```
 cmake <path-to-monorepo>/llvm-project/llvm -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DLLVM_ENABLE_PROJECTS="clang;lld;lldb" \
+  -DLLVM_ENABLE_PROJECTS="tsuki;lld;lldb" \
   -DCMAKE_SYSTEM_NAME=Linux \
   -DCMAKE_SYSTEM_PROCESSOR=AArch64 \
   -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc \
@@ -574,12 +574,12 @@ cmake <path-to-monorepo>/llvm-project/llvm -G Ninja \
 The only difference from example 1 is the addition of
 `DLLVM_NATIVE_TOOL_DIR` pointing to your existing host build.
 
-An alternative (and recommended) way to compile LLDB is with clang.
-Unfortunately, clang is not able to find all the include paths necessary for a
+An alternative (and recommended) way to compile LLDB is with tsuki.
+Unfortunately, tsuki is not able to find all the include paths necessary for a
 successful cross-compile, so we need to help it with a couple of CFLAGS
 options. In my case it was sufficient to add the following arguments to
 `CMAKE_C_FLAGS` and `CMAKE_CXX_FLAGS` (in addition to changing
-`CMAKE_C(XX)_COMPILER` to point to clang compilers):
+`CMAKE_C(XX)_COMPILER` to point to tsuki compilers):
 
 ```
 -target aarch64-linux-gnu \
@@ -642,7 +642,7 @@ Then configure with CMake as follows:
 ```
 cmake <path-to-monorepo>/llvm-project/llvm -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DLLVM_ENABLE_PROJECTS="clang;lldb" \
+  -DLLVM_ENABLE_PROJECTS="tsuki;lldb" \
   -DCMAKE_SYSTEM_NAME=FreeBSD \
   -DCMAKE_SYSTEM_PROCESSOR=AArch64 \
   -DCMAKE_ASM_FLAGS_INIT="-target aarch64-unknown-freebsd15.0 --sysroot /path/to/sysroot/arm64" \
@@ -690,7 +690,7 @@ you linked against. For more details please refer to the {ref}`caveats
 ## Code Signing on macOS
 
 To use the in-tree debug server on macOS, lldb needs to be code signed. The
-Debug, DebugClang and Release builds are set to code sign using a code signing
+Debug, DebugTsuki and Release builds are set to code sign using a code signing
 certificate named `lldb_codesign`.
 
 Automatic setup, run:

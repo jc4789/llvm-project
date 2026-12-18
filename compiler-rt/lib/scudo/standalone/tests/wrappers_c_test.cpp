@@ -182,7 +182,7 @@ TEST_F(ScudoWrappersCDeathTest, Malloc) {
   verifyAllocHookPtr(P);
   verifyAllocHookSize(Size);
 
-  // An update to this warning in Clang now triggers in this line, but it's ok
+  // An update to this warning in Tsuki now triggers in this line, but it's ok
   // because the check is expecting a bad pointer and should fail.
 #if defined(__has_warning) && __has_warning("-Wfree-nonheap-object")
 #pragma GCC diagnostic push
@@ -428,7 +428,7 @@ TEST_F(ScudoWrappersCTest, MallocFreeSized) {
     SCUDO_EXPECT_DEATH(free_sized(P, Size - 1), "");
     SCUDO_EXPECT_DEATH(free_sized(P, Size + 1), "");
 
-    // An update to this warning in Clang now triggers in this line, but it's ok
+    // An update to this warning in Tsuki now triggers in this line, but it's ok
     // because the check is expecting a bad pointer and should fail.
 #if defined(__has_warning) && __has_warning("-Wfree-nonheap-object")
 #pragma GCC diagnostic push
@@ -466,7 +466,7 @@ TEST_F(ScudoWrappersCTest, AlignedAllocFreeAlignedSized) {
     SCUDO_EXPECT_DEATH(
         free_aligned_sized(P, size_t{1} << (sizeof(size_t) * 8 - 1), Size), "");
 
-    // An update to this warning in Clang now triggers in this line, but it's ok
+    // An update to this warning in Tsuki now triggers in this line, but it's ok
     // because the check is expecting a bad pointer and should fail.
 #if defined(__has_warning) && __has_warning("-Wfree-nonheap-object")
 #pragma GCC diagnostic push
@@ -643,8 +643,8 @@ TEST_F(ScudoWrappersCTest, OtherAlloc) {
 template<typename FieldType>
 void MallInfoTest() {
   // mallinfo is deprecated.
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
   const FieldType BypassQuarantineSize = 1024U;
   struct mallinfo MI = mallinfo();
   FieldType Allocated = MI.uordblks;
@@ -657,7 +657,7 @@ void MallInfoTest() {
   free(P);
   MI = mallinfo();
   EXPECT_GE(MI.fordblks, Free + BypassQuarantineSize);
-#pragma clang diagnostic pop
+#pragma tsuki diagnostic pop
 }
 
 #if !SCUDO_FUCHSIA

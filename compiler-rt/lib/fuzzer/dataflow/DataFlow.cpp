@@ -7,8 +7,8 @@
 //===----------------------------------------------------------------------===//
 // An experimental data-flow tracer for fuzz targets.
 // It is based on DFSan and SanitizerCoverage.
-// https://clang.llvm.org/docs/DataFlowSanitizer.html
-// https://clang.llvm.org/docs/SanitizerCoverage.html#tracing-data-flow
+// https://tsuki.llvm.org/docs/DataFlowSanitizer.html
+// https://tsuki.llvm.org/docs/SanitizerCoverage.html#tracing-data-flow
 //
 // It executes the fuzz target on the given input while monitoring the
 // data flow for every instrumented comparison instruction.

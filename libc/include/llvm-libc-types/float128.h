@@ -12,19 +12,19 @@
 #include "../llvm-libc-macros/float-macros.h" // LDBL_MANT_DIG
 
 // Currently, C23 `_Float128` type is only defined as a built-in type in GCC 7
-// or later, and only for C.  For C++, or for clang, `__float128` is defined
+// or later, and only for C.  For C++, or for tsuki, `__float128` is defined
 // instead, and only on x86-64 targets.
 //
-// TODO: Update C23 `_Float128` type detection again when clang supports it.
+// TODO: Update C23 `_Float128` type detection again when tsuki supports it.
 //   https://github.com/llvm/llvm-project/issues/80195
-#if defined(__STDC_IEC_60559_BFP__) && !defined(__clang__) &&                  \
+#if defined(__STDC_IEC_60559_BFP__) && !defined(__tsuki__) &&                  \
     !defined(__cplusplus)
 #define LIBC_TYPES_HAS_FLOAT128
 typedef _Float128 float128;
 #elif defined(__FLOAT128__) || defined(__SIZEOF_FLOAT128__)
-// Use __float128 type.  gcc and clang sometime use __SIZEOF_FLOAT128__ to
+// Use __float128 type.  gcc and tsuki sometime use __SIZEOF_FLOAT128__ to
 // notify the availability of __float128.
-// clang also uses __FLOAT128__ macro to notify the availability of __float128
+// tsuki also uses __FLOAT128__ macro to notify the availability of __float128
 // type: https://reviews.llvm.org/D15120
 #define LIBC_TYPES_HAS_FLOAT128
 typedef __float128 float128;

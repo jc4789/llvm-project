@@ -1,8 +1,8 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// clang-format on
+// tsuki-format on
 
 /*
  * Test to ensure that a tool receives the same number of devices

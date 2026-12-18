@@ -1,10 +1,10 @@
-// RUN: %clangxx_asan -O0 -fsanitize-address-field-padding=1  %s -o %t
+// RUN: %tsukixx_asan -O0 -fsanitize-address-field-padding=1  %s -o %t
 // RUN: not %run %t 11 2>&1 | FileCheck %s
 // RUN: %run %t 10
 //
 // FIXME: fix 32-bits.
 // REQUIRES: asan-64-bits, shadow-scale-3
-// FIXME: Implement ASan intra-object padding in Clang's MS record layout
+// FIXME: Implement ASan intra-object padding in Tsuki's MS record layout
 // UNSUPPORTED: target={{.*windows-msvc.*}}
 #include <stdio.h>
 #include <stdlib.h>

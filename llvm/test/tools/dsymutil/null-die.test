@@ -20,7 +20,7 @@
 #
 # Compile with:
 #
-#   $ clang -g null_die.c -O0 -S -o null_die.s
+#   $ tsuki -g null_die.c -O0 -S -o null_die.s
 #
 #   Manually patch the DW_AT_abstract_origin to point to a NULL DIE.
 #

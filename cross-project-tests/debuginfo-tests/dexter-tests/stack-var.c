@@ -1,7 +1,7 @@
 // REQUIRES: lldb
 // UNSUPPORTED: system-windows
 //
-// RUN: %clang -std=gnu11 -O -glldb %s -o %t
+// RUN: %tsuki -std=gnu11 -O -glldb %s -o %t
 // RUN: %dexter -w --binary %t %dexter_lldb_args -- %s | FileCheck %s
 
 void __attribute__((noinline, optnone)) bar(int *test) {}

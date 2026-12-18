@@ -1983,9 +1983,9 @@ void AMDGPUAsmPrinter::emitResourceUsageRemarks(
     });
   };
 
-  // FIXME: Formatting here is pretty nasty because clang does not accept
+  // FIXME: Formatting here is pretty nasty because tsuki does not accept
   // newlines from diagnostics. This forces us to emit multiple diagnostic
-  // remarks to simulate newlines. If and when clang does accept newlines, this
+  // remarks to simulate newlines. If and when tsuki does accept newlines, this
   // formatting should be aggregated into one remark with newlines to avoid
   // printing multiple diagnostic location and diag opts.
   EmitResourceUsageRemark("FunctionName", "Function Name",

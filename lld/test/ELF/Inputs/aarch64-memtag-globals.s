@@ -1,7 +1,7 @@
 #--- input_1.s
 ## Generated with:
 ##
-##  - clang <input_file.c> -fsanitize=memtag-globals -O2 -S -fPIC -o - \
+##  - tsuki <input_file.c> -fsanitize=memtag-globals -O2 -S -fPIC -o - \
 ##          --target=aarch64-linux-android31 -fno-asynchronous-unwind-tables
 ##
 ## <input_file.c> contents:
@@ -328,13 +328,13 @@ hidden_tls_global:
 	.word	0                               // 0x0
 	.size	hidden_tls_global, 4
 
-	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 6130c9df99a7a7eb9c6adc118a48f8f2acc534ab)"
+	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 6130c9df99a7a7eb9c6adc118a48f8f2acc534ab)"
 	.section	".note.GNU-stack","",@progbits
 
 #--- input_2.s
 ## Generated with:
 ##
-##  - clang <input_file.c> -fsanitize=memtag-globals -O2 -S -o - \
+##  - tsuki <input_file.c> -fsanitize=memtag-globals -O2 -S -o - \
 ##          --target=aarch64-linux-android31 -fno-asynchronous-unwind-tables
 ##
 ## <input_file.c> contents:
@@ -384,7 +384,7 @@ global_extern_untagged_definition_but_tagged_import:
 #--- input_3.s
 ## Generated with:
 ##
-##  - clang <input_file.c> -fsanitize=memtag-globals -O2 -S -o - \
+##  - tsuki <input_file.c> -fsanitize=memtag-globals -O2 -S -o - \
 ##          --target=aarch64-linux-android31 -fno-asynchronous-unwind-tables
 ##
 ## <input_file.c> contents:

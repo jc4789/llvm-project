@@ -21,7 +21,7 @@
 ;     return __builtin_memcmp(&id1, &id2, sizeof(id1)) == 0;
 ;   }
 ; Compilation flags:
-;   clang -target bpf -S -O2 t.c -emit-llvm
+;   tsuki -target bpf -S -O2 t.c -emit-llvm
 
 
 %struct.build_id = type { [20 x i8] }
@@ -74,4 +74,4 @@ attributes #4 = { nounwind }
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"clang version 15.0.0 (https://github.com/llvm/llvm-project.git dea65874b2505f8f5e8e51fd8cad6908feb375ec)"}
+!2 = !{!"tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git dea65874b2505f8f5e8e51fd8cad6908feb375ec)"}

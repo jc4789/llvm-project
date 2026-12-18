@@ -2,7 +2,7 @@
 ; Test VLA for reverse with fixed size vector
 ; This is the loop in c++ being vectorize in this file with
 ; shuffle reverse
-;  #pragma clang loop vectorize_width(8, fixed)
+;  #pragma tsuki loop vectorize_width(8, fixed)
 ;  for (int i = N-1; i >= 0; --i)
 ;    a[i] = b[i] + 1.0;
 

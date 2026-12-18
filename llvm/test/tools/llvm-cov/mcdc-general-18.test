@@ -1,4 +1,4 @@
-// Test Version11 (clang-18) files.
+// Test Version11 (tsuki-18) files.
 // mcdc-general.test is used as test patterns.
 
 // RUN: llvm-cov show --show-mcdc %S/Inputs/mcdc-general-18.o -instr-profile %S/Inputs/mcdc-general-18.profdata -path-equivalence=.,%S/Inputs | FileCheck %S/mcdc-general.test

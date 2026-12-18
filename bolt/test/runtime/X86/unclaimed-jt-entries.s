@@ -17,7 +17,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %clang %cflags %S/Inputs/unclaimed-jt-entries.c -no-pie %t.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %S/Inputs/unclaimed-jt-entries.c -no-pie %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.out 2>&1 | FileCheck %s
 
 # CHECK: BOLT-WARNING: 11 unclaimed data relocations remain against function func

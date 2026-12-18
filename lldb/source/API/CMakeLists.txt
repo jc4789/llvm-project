@@ -255,23 +255,23 @@ if(NOT WIN32 OR MINGW)
   )
 endif()
 
-# The Clang expression parser in LLDB requires the Clang resource directory to function.
-if (TARGET clang-resource-headers)
-  # If building alongside Clang, just add a dependency to ensure it is build together with liblldb.
-  add_dependencies(liblldb clang-resource-headers)
+# The Tsuki expression parser in LLDB requires the Tsuki resource directory to function.
+if (TARGET tsuki-resource-headers)
+  # If building alongside Tsuki, just add a dependency to ensure it is build together with liblldb.
+  add_dependencies(liblldb tsuki-resource-headers)
 else()
   # In a standalone build create a symlink from the LLDB library directory that points to the
-  # resource directory in the Clang library directory. LLDB searches relative to its install path,
-  # and the symlink is created in the same relative path as the resource directory of Clang when
-  # building alongside Clang.
+  # resource directory in the Tsuki library directory. LLDB searches relative to its install path,
+  # and the symlink is created in the same relative path as the resource directory of Tsuki when
+  # building alongside Tsuki.
   # When building the LLDB framework, this isn't necessary as there we copy everything we need into
-  # the framework (including the Clang resourece directory).
+  # the framework (including the Tsuki resourece directory).
   if(NOT LLDB_BUILD_FRAMEWORK)
-    set(LLDB_CLANG_RESOURCE_DIR "$<TARGET_FILE_DIR:liblldb>/clang")
+    set(LLDB_TSUKI_RESOURCE_DIR "$<TARGET_FILE_DIR:liblldb>/tsuki")
     add_custom_command(TARGET liblldb POST_BUILD
-      COMMENT "Linking Clang resource dir into LLDB build directory: ${LLDB_CLANG_RESOURCE_DIR}"
+      COMMENT "Linking Tsuki resource dir into LLDB build directory: ${LLDB_TSUKI_RESOURCE_DIR}"
       COMMAND ${CMAKE_COMMAND} -E create_symlink
-      "${LLDB_EXTERNAL_CLANG_RESOURCE_DIR}" "${LLDB_CLANG_RESOURCE_DIR}"
+      "${LLDB_EXTERNAL_TSUKI_RESOURCE_DIR}" "${LLDB_TSUKI_RESOURCE_DIR}"
     )
   endif()
 endif()

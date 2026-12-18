@@ -1,4 +1,4 @@
-// RUN: %clang_scudo %s -o %t
+// RUN: %tsuki_scudo %s -o %t
 // RUN: %run %t 2>&1
 
 // Verifies that calling malloc in a preinit_array function succeeds, and that

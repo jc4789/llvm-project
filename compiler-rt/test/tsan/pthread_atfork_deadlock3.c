@@ -1,4 +1,4 @@
-// RUN: %clang_tsan -O1 %s -o %t && %deflake %run %t > %t.out
+// RUN: %tsuki_tsan -O1 %s -o %t && %deflake %run %t > %t.out
 // RUN: FileCheck %s --check-prefixes=CHECK,PARENT --input-file %t.out
 // RUN: FileCheck %s --check-prefixes=CHECK,CHILD --input-file %t.out
 // Regression test for

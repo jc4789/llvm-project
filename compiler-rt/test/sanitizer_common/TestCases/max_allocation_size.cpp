@@ -4,7 +4,7 @@
 // allocator_may_return_null=1 the allocator should return nullptr and set errno
 // to the appropriate error code.
 //
-// RUN: %clangxx -O0 %s -o %t
+// RUN: %tsukixx -O0 %s -o %t
 // RUN: %run %t malloc 2>&1 | FileCheck %s --check-prefix=CHECK-NOTNULL
 // RUN: %env_tool_opts=max_allocation_size_mb=3 %run %t malloc 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-NOTNULL

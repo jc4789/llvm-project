@@ -5,7 +5,7 @@
 // REQUIRES: hip, amdgpu
 //
 // Step 1: Build instrumented binary.
-// RUN: %clang -x hip -fprofile-instr-generate -fcoverage-mapping \
+// RUN: %tsuki -x hip -fprofile-instr-generate -fcoverage-mapping \
 // RUN:   --offload-arch=%amdgpu_arch %s -o %t.instr \
 // RUN:   -L%hip_lib_path -lamdhip64
 //
@@ -19,7 +19,7 @@
 // RUN: llvm-profdata merge -o %t.profdata %t.dir/
 //
 // Step 4: Build optimized binary with profile data.
-// RUN: %clang -x hip -fprofile-instr-use=%t.profdata \
+// RUN: %tsuki -x hip -fprofile-instr-use=%t.profdata \
 // RUN:   --offload-arch=%amdgpu_arch %s -o %t.opt \
 // RUN:   -L%hip_lib_path -lamdhip64 -O2
 //

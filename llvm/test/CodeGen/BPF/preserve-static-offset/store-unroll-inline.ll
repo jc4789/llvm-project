@@ -23,7 +23,7 @@
 ;    
 ;    void quux(struct foo *p){
 ;      unsigned long i = 0;
-;    #pragma clang loop unroll(full)
+;    #pragma tsuki loop unroll(full)
 ;      while (i < 2) {
 ;        bar(p->b, i);
 ;        ++i;
@@ -31,7 +31,7 @@
 ;    }
 ;
 ; Compilation flag:
-;   clang -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
+;   tsuki -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
 ;       | opt -passes=function(sroa) -S -o -
 
 %struct.foo = type { i32, [4 x i32] }
@@ -94,7 +94,7 @@ attributes #3 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang"}
+!1 = !{!"tsuki"}
 !2 = distinct !{!2, !3, !4}
 !3 = !{!"llvm.loop.mustprogress"}
 !4 = !{!"llvm.loop.unroll.full"}

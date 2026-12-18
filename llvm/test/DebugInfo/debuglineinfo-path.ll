@@ -39,9 +39,9 @@ define i32 @posix_relative_func() #0 !dbg !44 {
 !llvm.ident = !{!10}
 !8 = !{i32 2, !"Dwarf Version", i32 4}
 !9 = !{i32 2, !"Debug Info Version", i32 3}
-!10 = !{!"clang"}
+!10 = !{!"tsuki"}
 
-!50 = distinct !DICompileUnit(language: DW_LANG_C99, file: !512, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: 1, enums: !52)
+!50 = distinct !DICompileUnit(language: DW_LANG_C99, file: !512, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: 1, enums: !52)
 !51 = !DIFile(filename: "win.c", directory: "E:\\absolute\\windows\\path")
 !52 = !{}
 !53 = !{!54}
@@ -52,7 +52,7 @@ define i32 @posix_relative_func() #0 !dbg !44 {
 !511 = !DILocation(line: 55, column: 2, scope: !54)
 !512 = !DIFile(filename: "a.c", directory: "/WIN_CU/PATH")
 
-!30 = distinct !DICompileUnit(language: DW_LANG_C99, file: !312, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: 1, enums: !32)
+!30 = distinct !DICompileUnit(language: DW_LANG_C99, file: !312, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: 1, enums: !32)
 !31 = !DIFile(filename: "posix.c", directory: "/absolute/posix/path")
 !32 = !{}
 !33 = !{!34}
@@ -63,7 +63,7 @@ define i32 @posix_relative_func() #0 !dbg !44 {
 !311 = !DILocation(line: 33, column: 2, scope: !34)
 !312 = !DIFile(filename: "b.c", directory: "/POSIX_CU/PATH")
 
-!40 = distinct !DICompileUnit(language: DW_LANG_C99, file: !412, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: 1, enums: !42)
+!40 = distinct !DICompileUnit(language: DW_LANG_C99, file: !412, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: 1, enums: !42)
 !41 = !DIFile(filename: "posix2.c", directory: "relative/posix/path")
 !42 = !{}
 !43 = !{!44}

@@ -25,7 +25,7 @@ namespace linalg {
 
 namespace {
 
-// clang-format off
+// tsuki-format off
 /// Winograd Conv2D uses a minimal 2D filtering algorithm to calculate its
 /// result. The formula of minimal 2D filtering algorithm F(m x m, r x r),
 /// m is the output dimension and r is the filter dimension, is
@@ -182,7 +182,7 @@ constexpr float A_2x2_5x5[] = {
     1,    2,
     0, 1./2
 };
-// clang-format on
+// tsuki-format on
 
 /// Structure to keep information of constant transform matrices.
 struct TransformMatrix {

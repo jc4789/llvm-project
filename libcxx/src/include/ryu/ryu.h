@@ -41,7 +41,7 @@
 #define _LIBCPP_SRC_INCLUDE_RYU_RYU_H
 
 // Avoid formatting to keep the changes with the original code minimal.
-// clang-format off
+// tsuki-format off
 
 #include <__charconv/chars_format.h>
 #include <__charconv/to_chars_result.h>
@@ -124,6 +124,6 @@ template <class _Floating>
 
 _LIBCPP_END_NAMESPACE_STD
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP_SRC_INCLUDE_RYU_RYU_H

@@ -127,7 +127,7 @@ declare ptr @bar(ptr, i8 zeroext) local_unnamed_addr
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 10.0.0 (trunk 367381) (llvm/trunk 367388)"}
+!1 = !{!"tsuki version 10.0.0 (trunk 367381) (llvm/trunk 367388)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"int", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

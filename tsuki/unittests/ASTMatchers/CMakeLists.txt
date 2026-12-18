@@ -1,0 +1,22 @@
+add_tsuki_unittest(ASTMatchersTests
+  ASTMatchersInternalTest.cpp
+  ASTMatchersNodeTest.cpp
+  ASTMatchersNarrowingTest.cpp
+  ASTMatchersTraversalTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiASTMatchers
+  tsukiBasic
+  tsukiFrontend
+  tsukiSerialization
+  tsukiTooling
+  LINK_LIBS
+  tsukiTesting
+  LLVMTestingSupport
+  LLVM_COMPONENTS
+  FrontendOpenMP
+  Support
+  TargetParser
+  )
+
+add_subdirectory(Dynamic)

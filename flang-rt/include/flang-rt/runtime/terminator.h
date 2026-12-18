@@ -42,9 +42,9 @@ public:
   // non-literal. A more precise control would be
   // __attribute__((format_arg(2))), but it requires the function
   // to return 'char *', which does not work well with noreturn.
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wformat-security"
+#if defined(__tsuki__)
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wformat-security"
 #elif defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat-security"
@@ -75,8 +75,8 @@ public:
 #endif
   }
 
-#if defined(__clang__)
-#pragma clang diagnostic pop
+#if defined(__tsuki__)
+#pragma tsuki diagnostic pop
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
@@ -130,8 +130,8 @@ RT_API_ATTRS void NotifyOtherImagesOfErrorTermination(int);
 #if defined(__CUDACC__)
   // NVCC supports __trap().
   __trap();
-#elif defined(__clang__)
-  // Clang supports __builtin_trap().
+#elif defined(__tsuki__)
+  // Tsuki supports __builtin_trap().
   __builtin_trap();
 #else
 #error "unsupported compiler"

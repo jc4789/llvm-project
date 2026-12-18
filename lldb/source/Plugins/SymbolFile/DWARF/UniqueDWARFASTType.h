@@ -36,7 +36,7 @@ public:
   void UpdateToDefDIE(const DWARFDIE &def_die, Declaration &declaration,
                       int32_t byte_size) {
     // Need to update Type ID to refer to the definition DIE, because
-    // it's used in DWARFASTParserClang::ParseCXXMethod to determine if we need
+    // it's used in DWARFASTParserTsuki::ParseCXXMethod to determine if we need
     // to copy cxx method types from a declaration DIE to this definition DIE.
     m_type_sp->SetID(def_die.GetID());
     if (declaration.IsValid())

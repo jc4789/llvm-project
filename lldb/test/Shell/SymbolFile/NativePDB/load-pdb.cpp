@@ -1,11 +1,11 @@
-// clang-format off
+// tsuki-format off
 // REQUIRES: lld, x86
 
 // Test that lldb load PDB file by command `target symbols add`
 
 // RUN: mkdir -p %t/executable
 // RUN: rm -f %t/executable/foo.exe %t/executable/bar.pdb
-// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t/executable/foo.obj -- %s
+// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t/executable/foo.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t/executable/foo.obj \
 // RUN:     -out:%t/executable/foo.exe -pdb:%t/executable/foo.pdb
 // Rename the PDB file so that the name is different from the name inside the executable (foo.exe).

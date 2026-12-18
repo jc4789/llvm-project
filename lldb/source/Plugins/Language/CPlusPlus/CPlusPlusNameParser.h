@@ -9,7 +9,7 @@
 #ifndef LLDB_SOURCE_PLUGINS_LANGUAGE_CPLUSPLUS_CPLUSPLUSNAMEPARSER_H
 #define LLDB_SOURCE_PLUGINS_LANGUAGE_CPLUSPLUS_CPLUSPLUSNAMEPARSER_H
 
-#include "clang/Lex/Lexer.h"
+#include "tsuki/Lex/Lexer.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 
@@ -61,7 +61,7 @@ private:
   // A C++ definition to parse.
   llvm::StringRef m_text;
   // Tokens extracted from m_text.
-  llvm::SmallVector<clang::Token, 30> m_tokens;
+  llvm::SmallVector<tsuki::Token, 30> m_tokens;
   // Index of the next token to look at from m_tokens.
   size_t m_next_token_index = 0;
 
@@ -117,13 +117,13 @@ private:
   bool HasMoreTokens();
   void Advance();
   void TakeBack();
-  bool ConsumeToken(clang::tok::TokenKind kind);
+  bool ConsumeToken(tsuki::tok::TokenKind kind);
 
   template <typename... Ts> bool ConsumeToken(Ts... kinds);
   Bookmark SetBookmark();
   size_t GetCurrentPosition();
-  clang::Token &Peek();
-  bool ConsumeBrackets(clang::tok::TokenKind left, clang::tok::TokenKind right);
+  tsuki::Token &Peek();
+  bool ConsumeBrackets(tsuki::tok::TokenKind left, tsuki::tok::TokenKind right);
 
   std::optional<ParsedFunction> ParseFunctionImpl(bool expect_return_type);
 
@@ -179,7 +179,7 @@ private:
   std::optional<ParsedNameRanges> ParseFullNameImpl();
   llvm::StringRef GetTextForRange(const Range &range);
 
-  // Populate m_tokens by calling clang lexer on m_text.
+  // Populate m_tokens by calling tsuki lexer on m_text.
   void ExtractTokens();
 };
 

@@ -1,5 +1,5 @@
 // Sanitizer should not crash if pthread_create fails.
-// RUN: %clangxx -pthread %s -o %t && %run %t
+// RUN: %tsukixx -pthread %s -o %t && %run %t
 
 // pthread_create with lsan i386 does not fail here.
 // UNSUPPORTED: i386-linux && lsan

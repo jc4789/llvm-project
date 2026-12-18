@@ -6,7 +6,7 @@
 // windows header is "Dumping process modules" (ignored here)
 // we should consider unifying the message cross platform
 
-// RUN: %clangxx -DUSING_%tool_name %s -o %t -w
+// RUN: %tsukixx -DUSING_%tool_name %s -o %t -w
 
 // RUN: %env_tool_opts="print_module_map=0:halt_on_error=1" not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK,CHECK-MM0
 // RUN: %env_tool_opts="print_module_map=1:halt_on_error=1" not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK,CHECK-MM1

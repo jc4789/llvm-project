@@ -2,7 +2,7 @@
 ; RUN: %if spirv-tools %{ llc -O0 -mtriple=spirv-vulkan-unknown %s -o - -filetype=obj | spirv-val %}
 
 ; This file generated from the following command:
-; clang -cc1 -triple spirv-vulkan-compute -x hlsl -emit-llvm -finclude-default-header -o - - <<EOF
+; tsuki -cc1 -triple spirv-vulkan-compute -x hlsl -emit-llvm -finclude-default-header -o - - <<EOF
 ; [numthreads(1, 1, 1)]
 ; void main() {
 ;   int idx = WaveGetLaneIndex();
@@ -64,5 +64,5 @@ attributes #3 = { convergent nocallback nofree nosync nounwind willreturn memory
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 4, !"dx.disable_optimizations", i32 1}
-!2 = !{!"clang version 19.0.0git (/usr/local/google/home/nathangauer/projects/llvm-project/clang bc6fd04b73a195981ee77823cf1382d04ab96c44)"}
+!2 = !{!"tsuki version 19.0.0git (/usr/local/google/home/nathangauer/projects/llvm-project/tsuki bc6fd04b73a195981ee77823cf1382d04ab96c44)"}
 

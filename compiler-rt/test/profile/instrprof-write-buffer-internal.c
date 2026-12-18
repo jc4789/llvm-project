@@ -3,7 +3,7 @@
 // instrprof-write-buffer-internal.c.tmp.buf.profraw: Invalid instrumentation profile data (file header is corrupt)
 
 // RUN: rm -f %t.buf.profraw %t.profraw
-// RUN: %clang_profgen -w -o %t %s
+// RUN: %tsuki_profgen -w -o %t %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t %t.buf.profraw
 // RUN: llvm-profdata show %t.buf.profraw | FileCheck %s -check-prefix=WRITE-BUFFER
 // RUN: not llvm-profdata show %t.profraw 2>&1 | FileCheck %s -check-prefix=ALREADY-DUMPED

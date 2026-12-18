@@ -31,7 +31,7 @@ public:
       // NumberOfTries*NumberOfYields block of pauses mixed with tryLocks. This
       // is large, ugly and unneeded, a compact loop is better for our purpose
       // here. Use a pragma to tell the compiler not to unroll the loop.
-#ifdef __clang__
+#ifdef __tsuki__
 #pragma nounroll
 #endif
     for (u8 I = 0U; I < NumberOfTries; I++) {

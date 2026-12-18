@@ -298,7 +298,7 @@ __uninitialized_allocator_relocate(_Alloc& __alloc, _Tp* __first, _Tp* __last, _
     __guard.__complete();
     std::__allocator_destroy(__alloc, __first, __last);
   } else {
-    // Casting to void* to suppress clang complaining that this is technically UB.
+    // Casting to void* to suppress tsuki complaining that this is technically UB.
     __builtin_memcpy(static_cast<void*>(__result), __first, sizeof(_Tp) * (__last - __first));
   }
 }

@@ -227,7 +227,7 @@ _ZN1BI1DED2Ev.exit:                               ; preds = %entry, %if.then.i.i
   ret void
 }
 
-declare hidden void @__clang_call_terminate()
+declare hidden void @__tsuki_call_terminate()
 
 define void @_ZN1BI1DED2Ev(ptr nocapture readonly %this, i1 %arg) unnamed_addr uwtable align 2 {
 ; CHECK-LABEL: @_ZN1BI1DED2Ev(

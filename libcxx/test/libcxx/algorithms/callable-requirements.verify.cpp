@@ -9,7 +9,7 @@
 // UNSUPPORTED: c++03
 
 // Ignore spurious errors after the initial static_assert failure.
-// ADDITIONAL_COMPILE_FLAGS: -Xclang -verify-ignore-unexpected=error
+// ADDITIONAL_COMPILE_FLAGS: -Xtsuki -verify-ignore-unexpected=error
 
 // <algorithm>
 

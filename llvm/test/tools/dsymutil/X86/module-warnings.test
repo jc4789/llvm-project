@@ -12,7 +12,7 @@
 #    echo 'typedef int bar;' >Bar.h
 #    echo '@import Bar; typedef bar foo;' >Foo.h
 #    echo '@import Foo; foo f() { return 0; }' >module-warnings.m
-#    clang -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
+#    tsuki -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
 #      -fmodule-format=obj -debug-info-kind=standalone -dwarf-ext-refs \
 #      -fmodules-cache-path=ModuleCache \
 #      -fdisable-module-hash module-warnings.m -o 1.o

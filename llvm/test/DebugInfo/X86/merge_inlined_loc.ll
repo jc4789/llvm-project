@@ -1,6 +1,6 @@
 ; RUN: llc %s -mtriple=x86_64-unknown-unknown -o - | FileCheck %s
 
-; Generated with "clang -g -c -emit-llvm -S -O3"
+; Generated with "tsuki -g -c -emit-llvm -S -O3"
 
 ; This will test several features of merging debug locations. Importantly,
 ; locations with the same source line but different scopes should be merged to
@@ -76,13 +76,13 @@ declare dso_local void @_Z6commonv() local_unnamed_addr
 !llvm.module.flags = !{!3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 8.0.0 (trunk 340559) (llvm/trunk 340572)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 8.0.0 (trunk 340559) (llvm/trunk 340572)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
 !1 = !DIFile(filename: "merge_loc.cpp", directory: "/usr/local/google/home/blaikie/dev/scratch")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
-!6 = !{!"clang version 8.0.0 (trunk 340559) (llvm/trunk 340572)"}
+!6 = !{!"tsuki version 8.0.0 (trunk 340559) (llvm/trunk 340572)"}
 !7 = distinct !DISubprogram(name: "f1", linkageName: "_Z2f1v", scope: !1, file: !1, line: 12, type: !8, isLocal: false, isDefinition: true, scopeLine: 12, flags: DIFlagPrototyped, isOptimized: true, unit: !0, retainedNodes: !2)
 !8 = !DISubroutineType(types: !9)
 !9 = !{null}

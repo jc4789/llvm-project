@@ -171,7 +171,7 @@ class FoundationTestCase(TestBase):
         )
 
         # rdar://problem/8651752
-        # don't crash trying to ask clang how many children an empty record has
+        # don't crash trying to ask tsuki how many children an empty record has
         self.runCmd("frame variable *_cmd")
 
         # rdar://problem/8492646

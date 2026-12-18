@@ -1,4 +1,4 @@
-// RUN: %clangxx -O0 -g %s -o %t
+// RUN: %tsukixx -O0 -g %s -o %t
 //
 
 // bionic/netdb.cpp is not implemented.

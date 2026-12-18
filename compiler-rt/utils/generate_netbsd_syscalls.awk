@@ -50,10 +50,10 @@ BEGIN {
     usage()
   }
 
-  # accept overloading CLANGFORMAT from environment
-  clangformat = "clang-format"
-  if ("CLANGFORMAT" in ENVIRON) {
-    clangformat = ENVIRON["CLANGFORMAT"]
+  # accept overloading TSUKIFORMAT from environment
+  tsukiformat = "tsuki-format"
+  if ("TSUKIFORMAT" in ENVIRON) {
+    tsukiformat = ENVIRON["TSUKIFORMAT"]
   }
 
   # parsing specific symbols
@@ -225,7 +225,7 @@ END {
   # Generate sanitizer_syscalls_netbsd.inc
 
   # open pipe
-  cmd = clangformat " > " outputh
+  cmd = tsukiformat " > " outputh
 
   pcmd("//===-- netbsd_syscall_hooks.h --------------------------------------------===//")
   pcmd("//")
@@ -373,7 +373,7 @@ END {
   # Generate sanitizer_syscalls_netbsd.inc
 
   # open pipe
-  cmd = clangformat " > " outputinc
+  cmd = tsukiformat " > " outputinc
 
   pcmd("//===-- sanitizer_syscalls_netbsd.inc ---------------------------*- C++ -*-===//")
   pcmd("//")

@@ -13,7 +13,7 @@
 // UNSUPPORTED: windows
 
 // RUN: rm -rf %t.dir && mkdir -p %t.dir
-// RUN: %clang -x hip --offload-arch=%amdgpu_arch \
+// RUN: %tsuki -x hip --offload-arch=%amdgpu_arch \
 // RUN:   -fprofile-instr-generate -fcoverage-mapping %s -o %t.dir/a.out \
 // RUN:   -L%hip_lib_path -lamdhip64
 // RUN: env LLVM_PROFILE_FILE=%t.dir/host.%%p.profraw \

@@ -1,0 +1,9 @@
+source_set("unimplemented") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsukid/support",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [ "../../.." ]
+  sources = [ "UnimplementedClient.cpp" ]
+}

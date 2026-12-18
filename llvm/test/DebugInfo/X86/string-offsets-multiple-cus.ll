@@ -8,9 +8,9 @@
 ; the string offsets section.
 ;
 ; Constructed from the following sources with
-; clang -gdwarf-5 -emit-llvm -S a.cpp
-; clang -gdwarf-5 -emit-llvm -S b.cpp
-; clang -gdwarf-5 -emit-llvm -S c.cpp
+; tsuki -gdwarf-5 -emit-llvm -S a.cpp
+; tsuki -gdwarf-5 -emit-llvm -S b.cpp
+; tsuki -gdwarf-5 -emit-llvm -S c.cpp
 ; llvm-link a.ll b.ll c.ll -o test.bc
 ; llvm-dis test.bc -o test.ll
 ;
@@ -129,7 +129,7 @@ source_filename = "llvm-link"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "glob1", scope: !2, file: !3, line: 2, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !10)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !10)
 !3 = !DIFile(filename: "a1.cpp", directory: "/home/test", checksumkind: CSK_MD5, checksum: "2ca3eeed18355d6ebbae671eafda5aae")
 !4 = !{!5}
 !5 = distinct !DICompositeType(tag: DW_TAG_enumeration_type, name: "E1", file: !3, line: 1, size: 32, elements: !6, identifier: "_ZTS2E1")
@@ -140,7 +140,7 @@ source_filename = "llvm-link"
 !10 = !{!0}
 !11 = !DIGlobalVariableExpression(var: !12, expr: !DIExpression())
 !12 = distinct !DIGlobalVariable(name: "glob2", scope: !13, file: !14, line: 2, type: !16, isLocal: false, isDefinition: true)
-!13 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !14, producer: "clang version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !15, globals: !21)
+!13 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !14, producer: "tsuki version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !15, globals: !21)
 !14 = !DIFile(filename: "b.cpp", directory: "/home/test", checksumkind: CSK_MD5, checksum: "0e254f89617ecb6c4e5473546a99435c")
 !15 = !{!16}
 !16 = distinct !DICompositeType(tag: DW_TAG_enumeration_type, name: "E2", file: !14, line: 1, size: 32, elements: !17, identifier: "_ZTS2E2")
@@ -151,7 +151,7 @@ source_filename = "llvm-link"
 !21 = !{!11}
 !22 = !DIGlobalVariableExpression(var: !23, expr: !DIExpression())
 !23 = distinct !DIGlobalVariable(name: "glob3", scope: !24, file: !25, line: 2, type: !27, isLocal: false, isDefinition: true)
-!24 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !25, producer: "clang version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !26, globals: !32)
+!24 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !25, producer: "tsuki version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !26, globals: !32)
 !25 = !DIFile(filename: "c.cpp", directory: "/home/test", checksumkind: CSK_MD5, checksum: "7835aaaa683fa09d295adef0e934d392")
 !26 = !{!27}
 !27 = distinct !DICompositeType(tag: DW_TAG_enumeration_type, name: "E3", file: !25, line: 1, size: 32, elements: !28, identifier: "_ZTS2E3")
@@ -160,7 +160,7 @@ source_filename = "llvm-link"
 !30 = !DIEnumerator(name: "h", value: 1)
 !31 = !DIEnumerator(name: "i", value: 2)
 !32 = !{!22}
-!33 = !{!"clang version 7.0.0 (trunk 322415)"}
+!33 = !{!"tsuki version 7.0.0 (trunk 322415)"}
 !34 = !{i32 2, !"Dwarf Version", i32 5}
 !35 = !{i32 2, !"Debug Info Version", i32 3}
 !36 = !{i32 1, !"wchar_size", i32 4}

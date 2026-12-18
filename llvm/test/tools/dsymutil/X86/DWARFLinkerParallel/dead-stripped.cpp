@@ -10,7 +10,7 @@
 // RUN: --check-prefixes=CHECK-LLVM
 
 // The test was compiled with:
-// clang++ -O2 -g -c dead-strip.cpp -o 1.o
+// tsuki++ -O2 -g -c dead-strip.cpp -o 1.o
 
 // The goal of the test is to exercise dsymutil's behavior in presence of
 // functions/variables that have been dead-stripped by the linker but

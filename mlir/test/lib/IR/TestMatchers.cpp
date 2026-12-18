@@ -88,13 +88,13 @@ static void test1(FunctionOpInterface f) {
       << "Pattern mul(mul(mul(*), mul(*)), mul(mul(*), mul(*))) matched "
       << countMatches(f, p8) << " times\n";
 
-  // clang-format off
+  // tsuki-format off
   auto mulOfMuladd = m_Op<arith::MulFOp>(m_Op<arith::MulFOp>(), m_Op<arith::AddFOp>());
   auto mulOfAnyadd = m_Op<arith::MulFOp>(m_Any(), m_Op<arith::AddFOp>());
   auto p9 = m_Op<arith::MulFOp>(m_Op<arith::MulFOp>(
                      mulOfMuladd, m_Op<arith::MulFOp>()),
                    m_Op<arith::MulFOp>(mulOfAnyadd, mulOfAnyadd));
-  // clang-format on
+  // tsuki-format on
   llvm::outs() << "Pattern mul(mul(mul(mul(*), add(*)), mul(*)), mul(mul(*, "
                   "add(*)), mul(*, add(*)))) matched "
                << countMatches(f, p9) << " times\n";

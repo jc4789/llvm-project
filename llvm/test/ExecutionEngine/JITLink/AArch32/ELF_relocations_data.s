@@ -105,7 +105,7 @@ prel31:
 	.size   prel31,.-prel31
 
 # This test is executable with any 4-byte external target:
-#  > echo "unsigned target = 42;" | clang -target armv7-linux-gnueabihf -o target.o -c -xc -
+#  > echo "unsigned target = 42;" | tsuki -target armv7-linux-gnueabihf -o target.o -c -xc -
 #  > llvm-jitlink target.o armv7/out.o
 #
 	.globl  main

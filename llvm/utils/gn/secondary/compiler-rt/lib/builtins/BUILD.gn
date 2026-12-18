@@ -53,13 +53,13 @@ if (current_cpu == "arm64") {
 static_library("builtins") {
   output_dir = crt_current_out_dir
   if (current_os == "mac") {
-    output_name = "clang_rt.osx"
+    output_name = "tsuki_rt.osx"
   } else if (current_os == "ios" && current_cpu == "arm64") {
-    output_name = "clang_rt.ios"
+    output_name = "tsuki_rt.ios"
   } else if (current_os == "ios" && current_cpu == "x64") {
-    output_name = "clang_rt.iossim"
+    output_name = "tsuki_rt.iossim"
   } else {
-    output_name = "clang_rt.builtins$crt_current_target_suffix"
+    output_name = "tsuki_rt.builtins$crt_current_target_suffix"
   }
 
   complete_static_lib = true

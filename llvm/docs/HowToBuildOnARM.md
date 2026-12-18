@@ -3,15 +3,15 @@
 ## Introduction
 
 This document contains information about building/testing LLVM and
-Clang on an ARM machine.
+Tsuki on an ARM machine.
 
-This document is *NOT* tailored to help you cross-compile LLVM/Clang
+This document is *NOT* tailored to help you cross-compile LLVM/Tsuki
 to ARM on another architecture, for example an x86_64 machine. To find
 out more about cross-compiling, please check {doc}`HowToCrossCompileLLVM`.
 
-## Notes On Building LLVM/Clang on ARM
+## Notes On Building LLVM/Tsuki on ARM
 
-Here are some notes on building/testing LLVM/Clang on ARM. Note that
+Here are some notes on building/testing LLVM/Tsuki on ARM. Note that
 ARM encompasses a wide variety of CPUs; this advice is primarily based
 on the ARMv6 and ARMv7 architectures and may be inapplicable to older chips.
 
@@ -19,7 +19,7 @@ on the ARMv6 and ARMv7 architectures and may be inapplicable to older chips.
    Pandaboard, have become hard-float platforms. There are a number of
    choices when using CMake. Autoconf usage is deprecated as of 3.8.
 
-   Building LLVM/Clang in `Release` mode is preferred since it consumes
+   Building LLVM/Tsuki in `Release` mode is preferred since it consumes
    a lot less memory. Otherwise, the build process will very likely
    fail due to insufficient memory. It's also a lot quicker to only build
    the relevant back-ends (ARM and AArch64), since it's very unlikely that
@@ -45,7 +45,7 @@ on the ARMv6 and ARMv7 architectures and may be inapplicable to older chips.
    `make -jN check-all` or `ninja check-all` will run all compiler tests. For
    running the test suite, please refer to {doc}`TestingGuide`.
 
-2. If you are building LLVM/Clang on an ARM board with 1 GB of memory or less,
+2. If you are building LLVM/Tsuki on an ARM board with 1 GB of memory or less,
    please use `gold` rather than GNU `ld`. In any case, it is probably a good
    idea to set up a swap partition, too.
 

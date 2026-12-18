@@ -163,13 +163,13 @@ terminate.lpad:                                   ; preds = %ehcleanup
   %8 = landingpad { ptr, i32 }
           catch ptr null
   %9 = extractvalue { ptr, i32 } %8, 0
-  call void @__clang_call_terminate(ptr %9)
+  call void @__tsuki_call_terminate(ptr %9)
   unreachable
 }
 
 declare void @_Z4foo2Pci(ptr, i32)
 
-define linkonce_odr hidden void @__clang_call_terminate(ptr) {
+define linkonce_odr hidden void @__tsuki_call_terminate(ptr) {
   %2 = tail call ptr @__cxa_begin_catch(ptr %0)
   tail call void @_ZSt9terminatev()
   unreachable

@@ -164,12 +164,12 @@ return:                                           ; preds = %if.then, %entry
   ret ptr %retval
 }
 
-; Kill calls to @llvm.objc.clang.arc.use(...)
+; Kill calls to @llvm.objc.tsuki.arc.use(...)
 ; CHECK-LABEL: define void @test9(
-; CHECK-NOT: clang.arc.use
+; CHECK-NOT: tsuki.arc.use
 ; CHECK: }
 define void @test9(ptr %a, ptr %b) {
-  call void (...) @llvm.objc.clang.arc.use(ptr %a, ptr %b) nounwind
+  call void (...) @llvm.objc.tsuki.arc.use(ptr %a, ptr %b) nounwind
   ret void
 }
 
@@ -227,10 +227,10 @@ define void @test13() {
 }
 
 ; CHECK-LABEL: define void @test14(
-; CHECK-NOT: clang.arc.noop.use
+; CHECK-NOT: tsuki.arc.noop.use
 ; CHECK: ret void
 define void @test14(ptr %a, ptr %b) {
-  call void (...) @llvm.objc.clang.arc.noop.use(ptr %a, ptr %b) nounwind
+  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %a, ptr %b) nounwind
   ret void
 }
 
@@ -250,7 +250,7 @@ define void @test15(ptr %x) {
   ret void
 }
 
-declare void @llvm.objc.clang.arc.use(...) nounwind
-declare void @llvm.objc.clang.arc.noop.use(...) nounwind
+declare void @llvm.objc.tsuki.arc.use(...) nounwind
+declare void @llvm.objc.tsuki.arc.noop.use(...) nounwind
 
 ; CHECK: attributes [[NUW]] = { nounwind }

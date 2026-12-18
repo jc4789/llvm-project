@@ -9,7 +9,7 @@
 // won't be matched with any function, and result in the behavior we are aiming
 // for here.
 //
-// RUN: %clangxx %s %ctxprofilelib -I%t_include -O2 -o %t.bin \
+// RUN: %tsukixx %s %ctxprofilelib -I%t_include -O2 -o %t.bin \
 // RUN:   -mllvm -profile-context-root="<autodetect>" -g -Wl,-export-dynamic
 //
 // Run the binary, and observe the profile fetch handler's output.

@@ -123,7 +123,7 @@ attributes #5 = { nocallback nofree nosync nounwind willreturn memory(argmem: re
 !llvm.module.flags = !{!3, !4, !5, !6, !7, !8, !9}
 !llvm.ident = !{!10}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 17.0.20210610", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 17.0.20210610", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: ".")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 5}
@@ -133,7 +133,7 @@ attributes #5 = { nocallback nofree nosync nounwind willreturn memory(argmem: re
 !7 = !{i32 7, !"PIE Level", i32 2}
 !8 = !{i32 7, !"uwtable", i32 2}
 !9 = !{i32 7, !"frame-pointer", i32 2}
-!10 = !{!"clang version 17.0.20210610"}
+!10 = !{!"tsuki version 17.0.20210610"}
 !11 = distinct !DISubprogram(name: "foo", linkageName: "_ZN9Container3fooEv", scope: !1, file: !1, line: 20, type: !12, scopeLine: 20, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !13, retainedNodes: !2)
 !12 = !DISubroutineType(types: !2)
 !13 = !DISubprogram(name: "foo", linkageName: "_ZN9Container3fooEv", scope: !14, file: !1, line: 20, type: !12, scopeLine: 20, flags: DIFlagPublic | DIFlagPrototyped, spFlags: 0)

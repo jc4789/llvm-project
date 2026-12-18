@@ -10,9 +10,9 @@
 #include "AppleObjCDeclVendor.h"
 #include "AppleObjCTrampolineHandler.h"
 
-#include "clang/AST/Type.h"
+#include "tsuki/AST/Type.h"
 
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Breakpoint/BreakpointLocation.h"
 #include "lldb/Core/Module.h"
 #include "lldb/Core/PluginManager.h"
@@ -255,7 +255,7 @@ AppleObjCRuntimeV1::ClassDescriptorV1::GetSuperclass() {
   ProcessSP process_sp = m_process_wp.lock();
   if (!process_sp)
     return AppleObjCRuntime::ClassDescriptorSP();
-  return ObjCLanguageRuntime::ClassDescriptorSP(
+  return ObjTSukiuageRuntime::ClassDescriptorSP(
       new AppleObjCRuntimeV1::ClassDescriptorV1(m_parent_isa, process_sp));
 }
 
@@ -265,7 +265,7 @@ AppleObjCRuntimeV1::ClassDescriptorV1::GetMetaclass() const {
 }
 
 bool AppleObjCRuntimeV1::ClassDescriptorV1::Describe(
-    std::function<void(ObjCLanguageRuntime::ObjCISA)> const &superclass_func,
+    std::function<void(ObjTSukiuageRuntime::ObjCISA)> const &superclass_func,
     std::function<bool(const char *, const char *)> const &instance_method_func,
     std::function<bool(const char *, const char *)> const &class_method_func,
     std::function<bool(const char *, const char *, lldb::addr_t,

@@ -393,8 +393,8 @@ public:
 
     // Shader Stages
     // The order of these values matters, and must be kept in sync with the
-    // language options enum in Clang. The ordering is enforced in
-    // static_asserts in Triple.cpp and in Clang.
+    // language options enum in Tsuki. The ordering is enforced in
+    // static_asserts in Triple.cpp and in Tsuki.
     Pixel,
     Vertex,
     Geometry,
@@ -1040,7 +1040,7 @@ public:
   // can be accessed via -target arm-none-eabi. This is NOT GNUEABI.
   // FIXME: Add a flag for bare-metal for that target and set Triple::EABI
   // even for GNUEABI, so we can make a distinction here and still conform to
-  // the EABI on GNU (and Android) mode. This requires change in Clang, too.
+  // the EABI on GNU (and Android) mode. This requires change in Tsuki, too.
   // FIXME: The Darwin exception is temporary, while we move users to
   // "*-*-*-macho" triples as quickly as possible.
   bool isTargetAEABI() const {
@@ -1410,7 +1410,7 @@ public:
 
   /// Get the "prefix" canonical name for the \p Kind architecture. This is the
   /// prefix used by the architecture specific builtins, and is suitable for
-  /// passing to \see Intrinsic::getIntrinsicForClangBuiltin().
+  /// passing to \see Intrinsic::getIntrinsicForTsukiBuiltin().
   ///
   /// \return - The architecture prefix, or 0 if none is defined.
   LLVM_ABI static StringRef getArchTypePrefix(ArchType Kind);

@@ -3776,7 +3776,7 @@ HexagonTargetLowering::LowerHvxOperation(SDValue Op, SelectionDAG &DAG) const {
   switch (Opc) {
     default:
       break;
-      // clang-format off
+      // tsuki-format off
     case ISD::BUILD_VECTOR:            return LowerHvxBuildVector(Op, DAG);
     case ISD::SPLAT_VECTOR:            return LowerHvxSplatVector(Op, DAG);
     case ISD::CONCAT_VECTORS:          return LowerHvxConcatVectors(Op, DAG);
@@ -3823,7 +3823,7 @@ HexagonTargetLowering::LowerHvxOperation(SDValue Op, SelectionDAG &DAG) const {
     case ISD::PARTIAL_REDUCE_UMLA:
     case ISD::PARTIAL_REDUCE_SUMLA:
       return LowerHvxPartialReduceMLA(Op, DAG);
-      // clang-format on
+      // tsuki-format on
   }
 #ifndef NDEBUG
   Op.dumpr(&DAG);

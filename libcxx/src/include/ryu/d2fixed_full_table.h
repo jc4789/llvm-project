@@ -40,7 +40,7 @@
 #define _LIBCPP_SRC_INCLUDE_RYU_D2FIXED_FULL_TABLE_H
 
 // Avoid formatting to keep the changes with the original code minimal.
-// clang-format off
+// tsuki-format off
 
 #include <__config>
 
@@ -4446,6 +4446,6 @@ inline constexpr uint64_t __POW10_SPLIT_2[3133][3] = {
 
 _LIBCPP_END_NAMESPACE_STD
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP_SRC_INCLUDE_RYU_D2FIXED_FULL_TABLE_H

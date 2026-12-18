@@ -1,6 +1,6 @@
 REQUIRES: x86_64-linux
 
-To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/clang
+To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/tsuki
 RUN: llvm-profdata show --memory %p/Inputs/basic-histogram.memprofraw --profiled-binary %p/Inputs/basic-histogram.memprofexe -o - | FileCheck %s
 
 We expect 5 MIBs, each with different AccessHistogramValues.

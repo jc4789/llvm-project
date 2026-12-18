@@ -303,7 +303,7 @@ LLVM_C_ABI void LLVMDIBuilderFinalizeSubprogram(LLVMDIBuilderRef Builder,
  * \param SplitDebugInlining    Whether to emit inline debug info.
  * \param DebugInfoForProfiling Whether to emit extra debug info for
  *                              profile collection.
- * \param SysRoot         The Clang system root (value of -isysroot).
+ * \param SysRoot         The Tsuki system root (value of -isysroot).
  * \param SysRootLen      The length of the C string passed to \c SysRoot.
  * \param SDK           The SDK. On Darwin, the last component of the sysroot.
  * \param SDKLen        The length of the C string passed to \c SDK.

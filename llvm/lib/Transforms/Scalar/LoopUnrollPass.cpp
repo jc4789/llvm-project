@@ -753,7 +753,7 @@ static bool hasUnrollFullPragma(const Loop *L) {
 }
 
 // Returns true if the loop has an unroll(enable) pragma. This metadata is used
-// for both "#pragma unroll" and "#pragma clang loop unroll(enable)" directives.
+// for both "#pragma unroll" and "#pragma tsuki loop unroll(enable)" directives.
 static bool hasUnrollEnablePragma(const Loop *L) {
   return getUnrollMetadataForLoop(L, "llvm.loop.unroll.enable");
 }

@@ -23,7 +23,7 @@ that are run at ``CodeGenOptLevel::None`` and passes which are required for regi
 allocation.
 
 The ``-opt-bisect-limit`` option can be used with any tool, including front ends
-such as clang, that uses the core LLVM library for optimization and code
+such as tsuki, that uses the core LLVM library for optimization and code
 generation.  The exact syntax for invoking the option is discussed below.
 
 This feature is not intended to replace other debugging tools such as bugpoint.
@@ -52,12 +52,12 @@ opt-bisect-limit.  All optimizations with a higher index value will be skipped.
 In order to use the ``-opt-bisect-limit`` option with a driver that provides a
 wrapper around the LLVM core library, an additional prefix option may be
 required, as defined by the driver.  For example, to use this option with
-clang, the ``-mllvm`` prefix must be used.  A typical clang invocation would look
+tsuki, the ``-mllvm`` prefix must be used.  A typical tsuki invocation would look
 like this:
 
 ::
 
-  clang -O2 -mllvm -opt-bisect-limit=256 my_file.c
+  tsuki -O2 -mllvm -opt-bisect-limit=256 my_file.c
 
 The ``-opt-bisect-limit`` option may also be applied to link-time optimizations by
 using a prefix to indicate that this is a plug-in option for the linker. The
@@ -66,9 +66,9 @@ following syntax will set a bisect limit for LTO transformations:
 ::
 
   # When using lld, or ld64 (macOS)
-  clang -flto -Wl,-mllvm,-opt-bisect-limit=256 my_file.o my_other_file.o
+  tsuki -flto -Wl,-mllvm,-opt-bisect-limit=256 my_file.o my_other_file.o
   # When using Gold
-  clang -flto -Wl,-plugin-opt,-opt-bisect-limit=256 my_file.o my_other_file.o
+  tsuki -flto -Wl,-plugin-opt,-opt-bisect-limit=256 my_file.o my_other_file.o
 
 LTO passes are run by a library instance invoked by the linker. Therefore any
 passes run in the primary driver compilation phase are not affected by options

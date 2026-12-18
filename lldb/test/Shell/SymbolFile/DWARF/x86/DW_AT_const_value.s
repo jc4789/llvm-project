@@ -8,7 +8,7 @@
 # RUN:   -o exit | FileCheck %s
 
 # CHECK-LABEL: target variable
-## Variable specified via DW_FORM_udata. This is typical for clang (10).
+## Variable specified via DW_FORM_udata. This is typical for tsuki (10).
 # CHECK: (unsigned long) udata = 4742474247424742
 ## Variables specified via fixed-size forms. This is typical for gcc (9).
 # CHECK: (unsigned long) data1 = 47

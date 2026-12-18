@@ -1,0 +1,4 @@
+tsukid_lit_site_cfg_file =
+    "$root_gen_dir/tsuki-tools-extra/tsukid/test/lit.site.cfg.py"
+tsukid_lit_unit_site_cfg_file =
+    "$root_gen_dir/tsuki-tools-extra/tsukid/unittests/lit.site.cfg.py"

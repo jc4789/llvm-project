@@ -27,7 +27,7 @@ target datalayout = "e-m:e-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128"
 ; would be a dependence between vector lanes for vectors greater than 256 bits.
 ;
 ; void test1(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(4, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(4, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 8] = a[i] + b[i];
 ;   }
@@ -76,7 +76,7 @@ exit:
 ; Scalable vectorization unfeasible, clamp VF from (8, scalable) -> (4, fixed).
 ;
 ; void test2(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(8, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(8, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 4] = a[i] + b[i];
 ;   }
@@ -124,7 +124,7 @@ exit:
 ; words per 128-bits (unpacked).
 ;
 ; void test3(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(2, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(2, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 32] = a[i] + b[i];
 ;   }
@@ -173,7 +173,7 @@ exit:
 ; words per 128-bits (packed).
 ;
 ; void test4(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(4, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(4, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 32] = a[i] + b[i];
 ;   }
@@ -224,7 +224,7 @@ exit:
 ; words per 128-bits (packed).
 ;
 ; void test5(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(4, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(4, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 128] = a[i] + b[i];
 ;   }
@@ -272,7 +272,7 @@ exit:
 ; Specifies a vector of <vscale x 16 x i32>, i.e. maximum of 256 x i32.
 ;
 ; void test6(int *a, int *b, int N) {
-;   #pragma clang loop vectorize(enable) vectorize_width(16, scalable)
+;   #pragma tsuki loop vectorize(enable) vectorize_width(16, scalable)
 ;   for (int i=0; i<N; ++i) {
 ;     a[i + 128] = a[i] + b[i];
 ;   }

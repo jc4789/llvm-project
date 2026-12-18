@@ -68,28 +68,28 @@ config.substitutions.append(
 if lit.util.which("strace"):
     config.available_features.add("strace")
 
-clang_cflags = ["-O0", config.target_cflags] + config.debug_info_flags
+tsuki_cflags = ["-O0", config.target_cflags] + config.debug_info_flags
 if config.android:
-    clang_cflags = clang_cflags + ["-fno-emulated-tls"]
-clang_cxxflags = config.cxx_mode_flags + clang_cflags
+    tsuki_cflags = tsuki_cflags + ["-fno-emulated-tls"]
+tsuki_cxxflags = config.cxx_mode_flags + tsuki_cflags
 lsan_incdir = config.test_source_root + "/../"
-clang_lsan_cflags = clang_cflags + lsan_cflags + ["-I%s" % lsan_incdir]
-clang_lsan_cxxflags = clang_cxxflags + lsan_cflags + ["-I%s" % lsan_incdir]
+tsuki_lsan_cflags = tsuki_cflags + lsan_cflags + ["-I%s" % lsan_incdir]
+tsuki_lsan_cxxflags = tsuki_cxxflags + lsan_cflags + ["-I%s" % lsan_incdir]
 
-config.clang_cflags = clang_cflags
-config.clang_cxxflags = clang_cxxflags
+config.tsuki_cflags = tsuki_cflags
+config.tsuki_cxxflags = tsuki_cxxflags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.clang] + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + compile_flags) + " "
 
 
-config.substitutions.append(("%clang ", build_invocation(clang_cflags)))
-config.substitutions.append(("%clangxx ", build_invocation(clang_cxxflags)))
-config.substitutions.append(("%clang_lsan ", build_invocation(clang_lsan_cflags)))
-config.substitutions.append(("%clangxx_lsan ", build_invocation(clang_lsan_cxxflags)))
-config.substitutions.append(("%clang_hwasan ", build_invocation(clang_lsan_cflags)))
-config.substitutions.append(("%clangxx_hwasan ", build_invocation(clang_lsan_cxxflags)))
+config.substitutions.append(("%tsuki ", build_invocation(tsuki_cflags)))
+config.substitutions.append(("%tsukixx ", build_invocation(tsuki_cxxflags)))
+config.substitutions.append(("%tsuki_lsan ", build_invocation(tsuki_lsan_cflags)))
+config.substitutions.append(("%tsukixx_lsan ", build_invocation(tsuki_lsan_cxxflags)))
+config.substitutions.append(("%tsuki_hwasan ", build_invocation(tsuki_lsan_cflags)))
+config.substitutions.append(("%tsukixx_hwasan ", build_invocation(tsuki_lsan_cxxflags)))
 
 
 # LeakSanitizer tests are currently supported on

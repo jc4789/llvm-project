@@ -229,7 +229,7 @@ bool InstrumentationRuntimeUBSan::NotifyBreakpointHit(
 
 const RegularExpression &
 InstrumentationRuntimeUBSan::GetPatternForRuntimeLibrary() {
-  static RegularExpression regex(llvm::StringRef("libclang_rt\\.(a|t|ub)san_"));
+  static RegularExpression regex(llvm::StringRef("libtsuki_rt\\.(a|t|ub)san_"));
   return regex;
 }
 

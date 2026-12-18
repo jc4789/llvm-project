@@ -29,7 +29,7 @@ llvm::Error SystemInitializerTest::Initialize() {
   if (auto e = SystemInitializerCommon::Initialize())
     return e;
 
-  // Initialize LLVM and Clang
+  // Initialize LLVM and Tsuki
   llvm::InitializeAllTargets();
   llvm::InitializeAllAsmPrinters();
   llvm::InitializeAllTargetMCs();

@@ -1,4 +1,4 @@
-import("//clang/runtimes.gni")
+import("//tsuki/runtimes.gni")
 
 declare_args() {
   # Use exceptions.

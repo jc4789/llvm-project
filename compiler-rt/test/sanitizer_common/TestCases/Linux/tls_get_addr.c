@@ -1,5 +1,5 @@
-// RUN: %clang -g %s -o %t
-// RUN: %clang -g %s -DBUILD_SO -fPIC -o %t-so.so -shared
+// RUN: %tsuki -g %s -o %t
+// RUN: %tsuki -g %s -DBUILD_SO -fPIC -o %t-so.so -shared
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: glibc

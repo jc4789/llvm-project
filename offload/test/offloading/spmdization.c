@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compileopt-generic
 // RUN: env LIBOMPTARGET_INFO=16 \
 // RUN:   %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK,SPMD
@@ -6,7 +6,7 @@
 // RUN:   -Xoffload-linker -mllvm=--openmp-opt-disable-spmdization
 // RUN: env LIBOMPTARGET_INFO=16 \
 // RUN:   %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK,GENERIC
-// clang-format on
+// tsuki-format on
 
 // REQUIRES: gpu
 // https://github.com/llvm/llvm-project/issues/182119

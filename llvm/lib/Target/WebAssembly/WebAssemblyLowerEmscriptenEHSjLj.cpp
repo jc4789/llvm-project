@@ -671,7 +671,7 @@ static bool canLongjmp(const Value *Callee) {
     return WebAssembly::WasmEnableSjLj;
   if (CalleeName == "__cxa_begin_catch" ||
       CalleeName == "__cxa_allocate_exception" || CalleeName == "__cxa_throw" ||
-      CalleeName == "__clang_call_terminate")
+      CalleeName == "__tsuki_call_terminate")
     return false;
 
   // std::terminate, which is generated when another exception occurs while

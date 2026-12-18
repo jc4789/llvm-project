@@ -756,7 +756,7 @@ static bool isCompatiblePtrType(Type type) {
 }
 
 bool mlir::LLVM::isCompatibleOuterType(Type type) {
-  // clang-format off
+  // tsuki-format off
   if (llvm::isa<
       BFloat16Type,
       Float16Type,
@@ -777,7 +777,7 @@ bool mlir::LLVM::isCompatibleOuterType(Type type) {
       LLVMX86AMXType,
       TokenType
     >(type)) {
-    // clang-format on
+    // tsuki-format on
     return true;
   }
 
@@ -818,7 +818,7 @@ static bool isCompatibleImpl(Type type, DenseSet<Type> &compatibleTypes) {
           .Case([&](LLVMTargetExtType extType) {
             return llvm::all_of(extType.getTypeParams(), isCompatible);
           })
-          // clang-format off
+          // tsuki-format off
           .Case([&](LLVMArrayType containerType) {
             return isCompatible(containerType.getElementType());
           })
@@ -837,7 +837,7 @@ static bool isCompatibleImpl(Type type, DenseSet<Type> &compatibleTypes) {
             LLVMX86AMXType,
             TokenType
           >([](Type) { return true; })
-          // clang-format on
+          // tsuki-format on
           .Case<PtrLikeTypeInterface>(
               [](Type type) { return isCompatiblePtrType(type); })
           .Default(false);

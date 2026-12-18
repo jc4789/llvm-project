@@ -103,7 +103,7 @@ void InitializePlatformInterceptors();
 #    define ASAN_INTERCEPT__UNWIND_SJLJ_RAISEEXCEPTION 0
 #  endif
 
-// Clang on AIX neither uses `__cxa_atexit` nor links against a library with
+// Tsuki on AIX neither uses `__cxa_atexit` nor links against a library with
 // such.
 // TODO: Consider intercepting `atexit` and `unatexit` on AIX.
 #  if !SANITIZER_WINDOWS && !SANITIZER_AIX

@@ -5,9 +5,9 @@
      }
 EOF
    touch Empty.h
-   clang -c -fmodules -fmodule-map-file=modules.modulemap \
+   tsuki -c -fmodules -fmodule-map-file=modules.modulemap \
      -g -gmodules -fmodules-cache-path=. \
-     -Xclang -fdisable-module-hash modules-empty.m -o 1.o
+     -Xtsuki -fdisable-module-hash modules-empty.m -o 1.o
 */
 
 // RUN: rm -rf %t.dir

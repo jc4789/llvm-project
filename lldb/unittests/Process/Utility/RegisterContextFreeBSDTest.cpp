@@ -6,13 +6,13 @@
 //
 //===----------------------------------------------------------------------===//
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <machine/reg.h>
 #if defined(__arm__)
 #include <machine/vfp.h>
 #endif
-// clang-format on
+// tsuki-format on
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"

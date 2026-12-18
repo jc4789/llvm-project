@@ -23,7 +23,7 @@
 
 // Newer toolchains define __get_cpuid_count in cpuid.h, but some
 // older-but-still-supported ones (e.g. gcc 5.4.0) don't, so we
-// define it locally here, following the definition in clang/lib/Headers.
+// define it locally here, following the definition in tsuki/lib/Headers.
 static inline int get_cpuid_count(unsigned int __leaf,
                                   unsigned int __subleaf,
                                   unsigned int *__eax, unsigned int *__ebx,

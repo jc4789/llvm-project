@@ -1,0 +1,814 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+cc_test(
+    name = "ast_tests",
+    size = "medium",
+    srcs = glob(
+        [
+            "AST/*.cpp",
+            "AST/*.h",
+        ],
+        allow_empty = False,
+    ),
+    shard_count = 20,
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//llvm:Core",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_library(
+    name = "ast_matchers_tests_hdrs",
+    testonly = 1,
+    hdrs = glob(
+        ["ASTMatchers/*.h"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast_matchers",
+        "//tsuki:frontend",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_test(
+    name = "ast_matchers_tests",
+    size = "medium",
+    srcs = glob(
+        ["ASTMatchers/*.cpp"],
+        allow_empty = False,
+    ),
+    shard_count = 20,
+    deps = [
+        ":ast_matchers_tests_hdrs",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:frontend",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "ast_matchers_dynamic_tests",
+    size = "small",
+    srcs = glob(
+        ["ASTMatchers/Dynamic/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        ":ast_matchers_tests_hdrs",
+        "//tsuki:ast_matchers",
+        "//tsuki:ast_matchers_dynamic",
+        "//tsuki:frontend",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_library(
+    name = "dataflow_testing_support",
+    testonly = 1,
+    srcs = ["Analysis/FlowSensitive/TestingSupport.cpp"],
+    hdrs = ["Analysis/FlowSensitive/TestingSupport.h"],
+    deps = [
+        "//tsuki:analysis",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:lex",
+        "//tsuki:serialization",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:TestingAnnotations",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_library(
+    name = "dataflow_mock_headers",
+    testonly = 1,
+    srcs = ["Analysis/FlowSensitive/MockHeaders.cpp"],
+    hdrs = ["Analysis/FlowSensitive/MockHeaders.h"],
+)
+
+cc_library(
+    name = "dataflow_solver_test",
+    testonly = 1,
+    hdrs = ["Analysis/FlowSensitive/SolverTest.h"],
+    deps = [
+        ":dataflow_testing_support",
+        "//tsuki:analysis",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_test(
+    name = "analysis_tests",
+    size = "small",
+    srcs = glob(
+        [
+            "Analysis/*.cpp",
+            "Analysis/*.h",
+        ],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:analysis",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_library(
+    name = "unchecked_statusor_access_model_test_fixture",
+    testonly = 1,
+    srcs = ["Analysis/FlowSensitive/UncheckedStatusOrAccessModelTestFixture.cpp"],
+    hdrs = ["Analysis/FlowSensitive/UncheckedStatusOrAccessModelTestFixture.h"],
+    deps = [
+        ":dataflow_mock_headers",
+        ":dataflow_testing_support",
+        "//tsuki:analysis",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:TestingADT",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_test(
+    name = "analysis_flow_sensitive_tests",
+    srcs = glob(
+        [
+            "Analysis/FlowSensitive/*.cpp",
+            "Analysis/FlowSensitive/*.h",
+        ],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:analysis",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:serialization",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:TestingADT",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "basic_tests",
+    size = "small",
+    srcs = glob(
+        ["Basic/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//llvm:Support",
+        "//llvm:TestingSupport",
+        "//llvm:config",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "codegen_tests",
+    size = "small",
+    srcs = glob(
+        [
+            "CodeGen/*.cpp",
+            "CodeGen/*.h",
+        ],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:codegen",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//tsuki:sema",
+        "//llvm:Core",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "format_tests",
+    size = "medium",
+    srcs = glob(
+        [
+            "Format/*.cpp",
+            "Format/*.h",
+        ],
+        allow_empty = False,
+    ),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    features = ["-layering_check"],  # #include "../../lib/Format/TokenAnalyzer.h"
+    shard_count = 20,
+    deps = [
+        ":tooling_tests_hdrs",
+        "//tsuki:basic",
+        "//tsuki:format",
+        "//tsuki:frontend",
+        "//tsuki:tooling_core",
+        "//llvm:Support",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "frontend_tests",
+    size = "small",
+    srcs = glob(
+        ["Frontend/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:codegen",
+        "//tsuki:driver",
+        "//tsuki:driver_options_inc_gen",
+        "//tsuki:frontend",
+        "//tsuki:frontend_tool",
+        "//tsuki:lex",
+        "//tsuki:sema",
+        "//tsuki:serialization",
+        "//tsuki:tooling",
+        "//llvm:Option",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "lex_tests",
+    size = "small",
+    srcs = glob(
+        [
+            "Lex/*.cpp",
+            "Lex/*.h",
+        ],
+        allow_empty = False,
+    ),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//tsuki:sema",
+        "//tsuki:serialization",
+        "//llvm:Support",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "rewrite_tests",
+    size = "small",
+    srcs = glob(
+        ["Rewrite/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:rewrite",
+        "//tsuki:tooling",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "sema_tests",
+    size = "small",
+    srcs = glob(
+        ["Sema/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        ":ast_matchers_tests_hdrs",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:driver",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//tsuki:sema",
+        "//tsuki:tooling",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_library(
+    name = "static_analyzer_test_headers",
+    testonly = 1,
+    hdrs = glob(
+        ["StaticAnalyzer/*.h"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:analysis",
+        "//tsuki:ast_matchers",
+        "//tsuki:crosstu",
+        "//tsuki:frontend",
+        "//tsuki:static_analyzer_core",
+        "//tsuki:static_analyzer_frontend",
+        "//tsuki:tooling",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_test(
+    name = "static_analyzer_tests",
+    size = "small",
+    srcs = glob(
+        ["StaticAnalyzer/*.cpp"],
+        allow_empty = False,
+        exclude = [
+            # New test has unused-variable warnings.
+            "StaticAnalyzer/ParamRegionTest.cpp",
+        ],
+    ),
+    deps = [
+        ":static_analyzer_test_headers",
+        "//tsuki:analysis",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:static_analyzer_core",
+        "//tsuki:static_analyzer_frontend",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:config",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_library(
+    name = "tooling_tests_hdrs",
+    testonly = 1,
+    hdrs = glob(
+        ["Tooling/*.h"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:rewrite",
+        "//tsuki:tooling",
+        "//tsuki:tooling_core",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_test(
+    name = "tooling_tests",
+    size = "medium",
+    srcs = glob(
+        ["Tooling/*.cpp"],
+        allow_empty = False,
+    ),
+    shard_count = 20,
+    deps = [
+        ":tooling_tests_hdrs",
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:dependency_scanning",
+        "//tsuki:driver",
+        "//tsuki:format",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:rewrite",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//tsuki:tooling_core",
+        "//tsuki:tooling_inclusions",
+        "//tsuki:tooling_refactoring",
+        "//tsuki:transformer",
+        "//llvm:MC",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+# A library to carefully expose the tooling headers using the include prefix
+# expected by the `tooling_recursive_ast_visitor_tests`.
+cc_library(
+    name = "tooling_recursive_ast_visitor_tests_tooling_hdrs",
+    testonly = 1,
+    hdrs = glob(
+        ["Tooling/*.h"],
+        allow_empty = False,
+    ),
+    strip_include_prefix = "Tooling",
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:rewrite",
+        "//tsuki:tooling",
+        "//tsuki:tooling_core",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_test(
+    name = "tooling_recursive_ast_visitor_tests",
+    size = "medium",
+    srcs = glob(
+        ["Tooling/RecursiveASTVisitorTests/*.cpp"],
+        allow_empty = False,
+    ) + [
+        "Tooling/RecursiveASTVisitorTests/CallbacksCommon.h",
+    ],
+    deps = [
+        ":tooling_recursive_ast_visitor_tests_tooling_hdrs",
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:tooling",
+        "//tsuki:tooling_syntax",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "tooling_syntax_tests",
+    size = "medium",
+    srcs = glob(
+        [
+            "Tooling/Syntax/*.cpp",
+            "Tooling/Syntax/*.h",
+        ],
+        allow_empty = False,
+    ),
+    shard_count = 20,
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:driver",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:testing",
+        "//tsuki:tooling",
+        "//tsuki:tooling_core",
+        "//tsuki:tooling_syntax",
+        "//llvm:Support",
+        "//llvm:TestingAnnotations",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "libtsuki_tests",
+    size = "small",
+    srcs = glob(
+        ["libtsuki/*.cpp"],
+        allow_empty = False,
+    ) + [
+        "libtsuki/TestUtils.h",
+    ],
+    args = select({
+        "@platforms//os:windows": [
+            # Need to disable the VFS tests that don't use Windows friendly
+            # paths. These are also disabled on Windows in the CMake build.
+            "--gtest_filter=-*VirtualFileOverlay*",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = [
+        "//tsuki:libtsuki",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "crosstu_tests",
+    size = "small",
+    srcs = glob(
+        ["CrossTU/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:crosstu",
+        "//tsuki:frontend",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "driver_tests",
+    size = "small",
+    srcs = glob(
+        [
+            "Driver/*.cpp",
+            "Driver/*.h",
+        ],
+        allow_empty = False,
+        exclude = [
+            "Driver/GCCVersionTest.cpp",  # Includes private headers
+        ],
+    ),
+    deps = [
+        "//tsuki:basic",
+        "//tsuki:driver",
+        "//tsuki:frontend",
+        "//tsuki:options",
+        "//llvm:FrontendDebug",
+        "//llvm:MC",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "parse_tests",
+    size = "small",
+    srcs = glob(
+        ["Parse/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "directory_watcher_tests",
+    size = "small",
+    srcs = glob(
+        ["DirectoryWatcher/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:directory_watcher",
+        "//llvm:Support",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "index_tests",
+    size = "small",
+    srcs = glob(
+        ["Index/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:index",
+        "//tsuki:lex",
+        "//tsuki:tooling",
+        "//tsuki:unified_symbol_resolution",
+        "//llvm:Support",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "install_api_tests",
+    size = "small",
+    srcs = glob(
+        ["InstallAPI/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:install_api",
+        "//llvm:Support",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "interpreter_tests",
+    size = "small",
+    srcs = glob(
+        [
+            "Interpreter/*.cpp",
+            "Interpreter/*.h",
+        ],
+        allow_empty = False,
+    ),
+    args = [
+        # TODO: some tests fail with: "JIT session error: Symbols not found:
+        # [ _ZnwmPv26__tsuki_Interpreter_NewTag, __tsuki_Interpreter_SetValueWithAlloc ]
+        "--gtest_filter=-InterpreterTest.*:OutOfProcessInterpreterTest.*",
+    ],
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:basic",
+        "//tsuki:codegen",
+        "//tsuki:config",
+        "//tsuki:frontend",
+        "//tsuki:interpreter",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//tsuki:sema",
+        "//llvm:LineEditor",
+        "//llvm:MC",
+        "//llvm:OrcJIT",
+        "//llvm:OrcShared",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+        "//llvm:TestingSupport",
+        "//llvm:ir_headers",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "serialization_tests",
+    size = "small",
+    srcs = glob(
+        ["Serialization/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:driver",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:parse",
+        "//tsuki:serialization",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "support_tests",
+    size = "small",
+    srcs = glob(
+        ["Support/*.cpp"],
+        allow_empty = False,
+    ),
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "scalable_static_analysis_tests",
+    size = "small",
+    srcs = glob([
+        "ScalableStaticAnalysis/**/*.cpp",
+        "ScalableStaticAnalysis/**/*.h",
+    ]),
+    features = ["-layering_check"],  # #include "../../lib/ScalableStaticAnalysis/Core/ModelStringConversions.h"
+    includes = ["ScalableStaticAnalysis"],
+    deps = [
+        "//tsuki:ast",
+        "//tsuki:ast_matchers",
+        "//tsuki:basic",
+        "//tsuki:frontend",
+        "//tsuki:lex",
+        "//tsuki:scalable_static_analysis_analyses",
+        "//tsuki:scalable_static_analysis_core",
+        "//tsuki:scalable_static_analysis_frontend",
+        "//tsuki:scalable_static_analysis_source_transformation",
+        "//tsuki:support",
+        "//tsuki:tooling",
+        "//llvm:Support",
+        "//llvm:TestingSupport",
+        "//third-party/unittest:gmock",
+        "//third-party/unittest:gtest",
+        "//third-party/unittest:gtest_main",
+    ],
+)

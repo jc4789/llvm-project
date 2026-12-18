@@ -1,0 +1,4 @@
+declare_args() {
+  # Whether to build tsukid's XPC components.
+  tsukid_build_xpc = current_os == "mac"
+}

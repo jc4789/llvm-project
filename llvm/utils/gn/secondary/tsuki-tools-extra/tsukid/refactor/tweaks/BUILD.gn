@@ -1,0 +1,42 @@
+# A target containing all code tweaks (i.e. mini-refactorings) provided by
+# tsukid.
+# Built as a source_set to make sure the linker does not remove global
+# constructors that register individual tweaks in a global registry.
+source_set("tweaks") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsukid",
+    "//tsuki-tools-extra/tsukid/support",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [
+    "../..",
+
+    # For "tsuki-include-cleaner/..." includes.
+    "//tsuki-tools-extra/include-cleaner/include",
+  ]
+  sources = [
+    "AddUsing.cpp",
+    "AnnotateHighlightings.cpp",
+    "DefineInline.cpp",
+    "DefineOutline.cpp",
+    "DumpAST.cpp",
+    "ExpandDeducedType.cpp",
+    "ExpandMacro.cpp",
+    "ExtractFunction.cpp",
+    "ExtractVariable.cpp",
+    "MemberwiseConstructor.cpp",
+    "ObjCLocalizeStringLiteral.cpp",
+    "ObjCMemberwiseInitializer.cpp",
+    "OverridePureVirtuals.cpp",
+    "PopulateSwitch.cpp",
+    "RawStringLiteral.cpp",
+    "RemoveUsingNamespace.cpp",
+    "ScopifyEnum.cpp",
+    "SpecialMembers.cpp",
+    "SwapBinaryOperands.cpp",
+    "SwapIfBranches.cpp",
+  ]
+}

@@ -23,13 +23,13 @@ void dumpCallback(MlirStringRef message, void *userData) {
 }
 
 void testExportSMTLIB(MlirContext ctx) {
-  // clang-format off
+  // tsuki-format off
   const char *testSMT = 
     "func.func @test() {\n"
     "  smt.solver() : () -> () { }\n"
     "  return\n"
     "}\n";
-  // clang-format on
+  // tsuki-format on
 
   MlirModule module =
       mlirModuleCreateParse(ctx, mlirStringRefCreateFromCString(testSMT));

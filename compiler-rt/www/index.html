@@ -36,12 +36,12 @@
     <b>sanitizer runtimes</b> - runtime libraries that are required to run
     the code with sanitizer instrumentation. This includes runtimes for:
     <ul>
-    <li><a href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a></li>
-    <li><a href="https://clang.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a></li>
-    <li><a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">UndefinedBehaviorSanitizer</a></li>
-    <li><a href="https://clang.llvm.org/docs/MemorySanitizer.html">MemorySanitizer</a></li>
-    <li><a href="https://clang.llvm.org/docs/LeakSanitizer.html">LeakSanitizer</a></li>
-    <li><a href="https://clang.llvm.org/docs/DataFlowSanitizer.html">DataFlowSanitizer</a></li>
+    <li><a href="https://tsuki.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a></li>
+    <li><a href="https://tsuki.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a></li>
+    <li><a href="https://tsuki.llvm.org/docs/UndefinedBehaviorSanitizer.html">UndefinedBehaviorSanitizer</a></li>
+    <li><a href="https://tsuki.llvm.org/docs/MemorySanitizer.html">MemorySanitizer</a></li>
+    <li><a href="https://tsuki.llvm.org/docs/LeakSanitizer.html">LeakSanitizer</a></li>
+    <li><a href="https://tsuki.llvm.org/docs/DataFlowSanitizer.html">DataFlowSanitizer</a></li>
     </ul>
   </li>
   <li>
@@ -63,11 +63,11 @@
   <!--=====================================================================-->
 
   <p>Currently compiler-rt is primarily used by
-    the <a href="https://clang.llvm.org">Clang</a>
+    the <a href="https://tsuki.llvm.org">Tsuki</a>
     and <a href="https://llvm.org">LLVM</a> projects as the implementation for
     the runtime compiler support libraries. For more information on using
-    compiler-rt with Clang, please see the Clang
-    <a href="https://clang.llvm.org/get_started.html">Getting Started</a>
+    compiler-rt with Tsuki, please see the Tsuki
+    <a href="https://tsuki.llvm.org/get_started.html">Getting Started</a>
     page.</p>
 
   <!--=====================================================================-->
@@ -81,7 +81,7 @@
    </ul>
 
    <p>Most sanitizer runtimes are supported only on Linux x86-64. See tool-specific
-   pages in <a href="https://clang.llvm.org/docs/index.html">Clang docs</a> for more
+   pages in <a href="https://tsuki.llvm.org/docs/index.html">Tsuki docs</a> for more
    details.</p>
 
   <!--=====================================================================-->
@@ -109,8 +109,8 @@
   <h2>Get it and get involved!</h2>
   <!--=====================================================================-->
 
-  <p>Generally, you need to build LLVM/Clang in order to build compiler-rt. You
-    can build it either together with llvm and clang, or separately.
+  <p>Generally, you need to build LLVM/Tsuki in order to build compiler-rt. You
+    can build it either together with llvm and tsuki, or separately.
 
   <p>To build it together, simply add compiler-rt to the -DLLVM_ENABLE_RUNTIMES= option to
     cmake.
@@ -128,10 +128,10 @@
 
   <p>Tests for sanitizer runtimes are ported to
   <a href="https://llvm.org/docs/CommandGuide/lit.html">llvm-lit</a> and are
-  run by <b>make check-all</b> command in LLVM/Clang/compiler-rt build tree.</p>
+  run by <b>make check-all</b> command in LLVM/Tsuki/compiler-rt build tree.</p>
 
   <p>compiler-rt libraries are installed to the system with <b>make install</b>
-  command in either LLVM/Clang/compiler-rt or standalone
+  command in either LLVM/Tsuki/compiler-rt or standalone
   compiler-rt build tree.</p>
 
   <p>If you have questions, please ask on the <a href="https://discourse.llvm.org/c/runtimes/64">

@@ -218,7 +218,7 @@ void RuntimeLibcallEmitter::emitNameMatchHashTable(
   });
 
   // Early exiting on the symbol name provides a significant speedup in the miss
-  // case on the set of symbols in a clang binary. Emit this as an inlinable
+  // case on the set of symbols in a tsuki binary. Emit this as an inlinable
   // precondition in the header.
   //
   // The empty check is also used to get sensible behavior on anonymous

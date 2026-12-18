@@ -1,0 +1,39 @@
+import("//tsuki-tools-extra/tsukid/xpc/enable.gni")
+
+executable("tsukid") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsukid",
+    "//tsuki-tools-extra/tsukid:features",
+    "//tsuki-tools-extra/tsukid/index/remote/unimplemented",
+    "//tsuki-tools-extra/tsukid/refactor/tweaks",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Format",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Headers",
+    "//tsuki/lib/Sema",
+    "//tsuki/lib/Tooling",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/Support",
+  ]
+  if (tsukid_build_xpc) {
+    deps += [
+      "//tsuki-tools-extra/tsukid/xpc:conversions",
+      "//tsuki-tools-extra/tsukid/xpc:transport",
+    ]
+  }
+
+  include_dirs = [
+    "..",
+
+    # For "tsuki-include-cleaner/..." includes.
+    "//tsuki-tools-extra/include-cleaner/include",
+  ]
+  sources = [
+    "Check.cpp",
+    "TsukidMain.cpp",
+    "TsukidToolMain.cpp",
+  ]
+}

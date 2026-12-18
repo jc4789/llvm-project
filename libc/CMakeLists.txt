@@ -52,7 +52,7 @@ set(LIBC_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 # The top-level directory in which libc is being built.
 set(LIBC_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
 
-set(LIBC_ENABLE_USE_BY_CLANG OFF CACHE BOOL "Whether or not to place libc in a build directory findable by a just built clang")
+set(LIBC_ENABLE_USE_BY_TSUKI OFF CACHE BOOL "Whether or not to place libc in a build directory findable by a just built tsuki")
 
 # Defining a global namespace to enclose all libc functions.
 set(default_namespace "__llvm_libc")
@@ -78,7 +78,7 @@ message(STATUS "Setting LIBC_NAMESPACE namespace to '${LIBC_NAMESPACE}'")
 add_compile_definitions(LIBC_NAMESPACE=${LIBC_NAMESPACE})
 
 # Flags to pass down to the compiler while building the libc functions.
-set(LIBC_COMPILE_OPTIONS_DEFAULT "" CACHE STRING "Architecture to tell clang to optimize for (e.g. -march=... or -mcpu=...)")
+set(LIBC_COMPILE_OPTIONS_DEFAULT "" CACHE STRING "Architecture to tell tsuki to optimize for (e.g. -march=... or -mcpu=...)")
 set(LIBC_TEST_COMPILE_OPTIONS_DEFAULT "" CACHE STRING "Common compile options for all the tests.")
 
 set(LIBC_LINK_OPTIONS_DEFAULT "" CACHE STRING "Arguments used when linking.")
@@ -244,12 +244,12 @@ if(LLVM_ENABLE_PER_TARGET_RUNTIME_DIR)
 endif()
 
 # TODO: Use common runtimes infrastructure for output and install paths
-if(LLVM_ENABLE_PER_TARGET_RUNTIME_DIR AND (LIBC_ENABLE_USE_BY_CLANG OR LIBC_TARGET_OS_IS_GPU))
+if(LLVM_ENABLE_PER_TARGET_RUNTIME_DIR AND (LIBC_ENABLE_USE_BY_TSUKI OR LIBC_TARGET_OS_IS_GPU))
   set(LIBC_INCLUDE_DIR ${LLVM_BINARY_DIR}/include/${LLVM_DEFAULT_TARGET_TRIPLE})
   set(LIBC_INSTALL_INCLUDE_DIR ${CMAKE_INSTALL_INCLUDEDIR}/${LLVM_DEFAULT_TARGET_TRIPLE})
   set(LIBC_LIBRARY_DIR ${LLVM_LIBRARY_OUTPUT_INTDIR}/${LIBC_TARGET_SUBDIR})
 else()
-  if(NOT LIBC_ENABLE_USE_BY_CLANG)
+  if(NOT LIBC_ENABLE_USE_BY_TSUKI)
     set(LIBC_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include)
     set(LIBC_LIBRARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/lib)
   elseif(LLVM_LIBRARY_OUTPUT_INTDIR)
@@ -289,54 +289,54 @@ endif()
 include(LLVMLibCCheckMPFR)
 include(LLVMLibCCheckMPC)
 
-if(LLVM_LIBC_CLANG_TIDY)
+if(LLVM_LIBC_TSUKI_TIDY)
   set(LLVM_LIBC_ENABLE_LINTING ON)
 endif()
 
 if(LLVM_LIBC_ENABLE_LINTING)
-  if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Tsuki")
     set(LLVM_LIBC_ENABLE_LINTING OFF)
-    message(WARNING "C++ compiler is not clang++, linting with be disabled.")
+    message(WARNING "C++ compiler is not tsuki++, linting with be disabled.")
   else()
-    if (NOT LLVM_LIBC_CLANG_TIDY)
-      find_program(LLVM_LIBC_CLANG_TIDY NAMES clang-tidy)
+    if (NOT LLVM_LIBC_TSUKI_TIDY)
+      find_program(LLVM_LIBC_TSUKI_TIDY NAMES tsuki-tidy)
     endif()
 
-    if(LLVM_LIBC_CLANG_TIDY)
-      # Check clang-tidy major version.
-      execute_process(COMMAND ${LLVM_LIBC_CLANG_TIDY} "--version"
-        OUTPUT_VARIABLE CLANG_TIDY_OUTPUT
-        ERROR_VARIABLE CLANG_TIDY_ERROR
-        RESULT_VARIABLE CLANG_TIDY_RESULT)
+    if(LLVM_LIBC_TSUKI_TIDY)
+      # Check tsuki-tidy major version.
+      execute_process(COMMAND ${LLVM_LIBC_TSUKI_TIDY} "--version"
+        OUTPUT_VARIABLE TSUKI_TIDY_OUTPUT
+        ERROR_VARIABLE TSUKI_TIDY_ERROR
+        RESULT_VARIABLE TSUKI_TIDY_RESULT)
 
-      if(CLANG_TIDY_RESULT AND NOT CLANG_TIDY_RESULT EQUAL 0)
-        message(FATAL_ERROR "Failed to execute '${LLVM_LIBC_CLANG_TIDY} --version'
-          output : '${CLANG_TIDY_OUTPUT}'
-          error  : '${CLANG_TIDY_ERROR}'
-          result : '${CLANG_TIDY_RESULT}'
+      if(TSUKI_TIDY_RESULT AND NOT TSUKI_TIDY_RESULT EQUAL 0)
+        message(FATAL_ERROR "Failed to execute '${LLVM_LIBC_TSUKI_TIDY} --version'
+          output : '${TSUKI_TIDY_OUTPUT}'
+          error  : '${TSUKI_TIDY_ERROR}'
+          result : '${TSUKI_TIDY_RESULT}'
           ")
       endif()
-      string(REGEX MATCH "[0-9]+" CLANG_TIDY_VERSION "${CLANG_TIDY_OUTPUT}")
-      string(REGEX MATCH "[0-9]+" CLANG_MAJOR_VERSION
+      string(REGEX MATCH "[0-9]+" TSUKI_TIDY_VERSION "${TSUKI_TIDY_OUTPUT}")
+      string(REGEX MATCH "[0-9]+" TSUKI_MAJOR_VERSION
         "${CMAKE_CXX_COMPILER_VERSION}")
 
-      if(NOT CLANG_TIDY_VERSION EQUAL CLANG_MAJOR_VERSION)
+      if(NOT TSUKI_TIDY_VERSION EQUAL TSUKI_MAJOR_VERSION)
         set(LLVM_LIBC_ENABLE_LINTING OFF)
         message(WARNING "
-          'clang-tidy' (version ${CLANG_TIDY_VERSION}) is not the same as
-          'clang' (version ${CLANG_MAJOR_VERSION}).  Linting will
+          'tsuki-tidy' (version ${TSUKI_TIDY_VERSION}) is not the same as
+          'tsuki' (version ${TSUKI_MAJOR_VERSION}).  Linting will
           be disabled.
 
-          The path to the clang-tidy binary can be set manually by passing
-          -DLLVM_LIBC_CLANG_TIDY=<path/to/clang-tidy> to CMake.")
+          The path to the tsuki-tidy binary can be set manually by passing
+          -DLLVM_LIBC_TSUKI_TIDY=<path/to/tsuki-tidy> to CMake.")
       endif()
       add_custom_target(libc-lint)
     else()
       message(FATAL_ERROR "
-        Linting is enabled but 'clang-tidy' is not found!
+        Linting is enabled but 'tsuki-tidy' is not found!
 
-        The path to the clang-tidy binary can be set manually by passing
-        -DLLVM_LIBC_CLANG_TIDY=<path/to/clang-tidy> to CMake.
+        The path to the tsuki-tidy binary can be set manually by passing
+        -DLLVM_LIBC_TSUKI_TIDY=<path/to/tsuki-tidy> to CMake.
 
         To disable linting set LLVM_LIBC_ENABLE_LINTING to OFF
         (pass -DLLVM_LIBC_ENABLE_LINTING=OFF to cmake).")

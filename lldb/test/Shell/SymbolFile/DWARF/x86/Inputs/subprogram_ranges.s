@@ -162,7 +162,7 @@ i:
 	.quad	0
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 12.0.0 (git@github.com:llvm/llvm-project.git 439e8f6c05584c36ea3f79d9b83a78098d40e629)" # string offset=0
+	.asciz	"tsuki version 12.0.0 (git@github.com:llvm/llvm-project.git 439e8f6c05584c36ea3f79d9b83a78098d40e629)" # string offset=0
 .Linfo_string1:
 	.asciz	"subprogram_ranges.c"           # string offset=101
 .Linfo_string2:
@@ -173,7 +173,7 @@ i:
 	.asciz	"int"                           # string offset=169
 .Linfo_string5:
 	.asciz	"var"                           # string offset=173
-	.ident	"clang version 12.0.0 (git@github.com:llvm/llvm-project.git 439e8f6c05584c36ea3f79d9b83a78098d40e629)"
+	.ident	"tsuki version 12.0.0 (git@github.com:llvm/llvm-project.git 439e8f6c05584c36ea3f79d9b83a78098d40e629)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym i

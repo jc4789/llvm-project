@@ -1,4 +1,4 @@
-// RUN: %clangxx_asan -O1 %s -o %t && %run %t
+// RUN: %tsukixx_asan -O1 %s -o %t && %run %t
 
 #include <stdio.h>
 #include <stdlib.h>

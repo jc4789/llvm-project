@@ -1,12 +1,12 @@
 // Check that without suppressions, we catch the issue.
-// RUN: %clangxx_asan -O0 %s -o %t
+// RUN: %tsukixx_asan -O0 %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck --check-prefix=CHECK-CRASH %s
 
 // If the executable is started from a different location, we should still
 // find the suppression file located relative to the location of the executable.
 // RUN: rm -rf %t-dir
 // RUN: mkdir -p %t-dir
-// RUN: %clangxx_asan -O0 %s -o %t-dir/exec
+// RUN: %tsukixx_asan -O0 %s -o %t-dir/exec
 // RUN: echo "interceptor_via_fun:crash_function" > \
 // RUN:   %t-dir/supp.txt
 // RUN: %env_asan_opts=suppressions='"supp.txt"' \

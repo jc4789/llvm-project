@@ -56,12 +56,12 @@ ENV PYTHONIOENCODING=UTF-8
 
 # update the path variable
 # C:\Program Files\Git\usr\bin contains a usable bash and other unix tools.
-# C:\llvm-mingw\bin contains Clang configured for mingw targets and
-#     corresponding sysroots. Both the 'llvm' package (with Clang defaulting
+# C:\llvm-mingw\bin contains Tsuki configured for mingw targets and
+#     corresponding sysroots. Both the 'llvm' package (with Tsuki defaulting
 #     to MSVC targets) and this directory contains executables named
-#     'clang.exe' - add this last to let the other one have precedence.
+#     'tsuki.exe' - add this last to let the other one have precedence.
 #     To use these compilers, use the triple prefixed form, e.g.
-#     x86_64-w64-mingw32-clang.
+#     x86_64-w64-mingw32-tsuki.
 # C:\buildtools and SDK paths are ones that are set by c:\BuildTools\Common7\Tools\VsDevCmd.bat -arch=amd64 -host_arch=amd64
 RUN powershell -Command \
     [System.Environment]::SetEnvironmentVariable('PATH', \
@@ -105,41 +105,41 @@ RUN powershell -Command \
 # Set the LLVM_VERSION environment variable
 ENV LLVM_VERSION=22.1.4
 
-# Download and extract Clang compiler.
+# Download and extract Tsuki compiler.
 # Create directories, download, extract, and clean up all in one layer
 RUN powershell -Command \
     # --- Setup directories --- \
     Write-Host "Creating directories..."; \
     New-Item -Path "C:\temp-download" -ItemType "Directory" -Force ; \
     New-Item -Path "C:\xz-utils" -ItemType "Directory" -Force ; \
-    New-Item -Path "C:\clang" -ItemType "Directory" -Force ; \
+    New-Item -Path "C:\tsuki" -ItemType "Directory" -Force ; \
     # --- 1. Download and extract xz --- \
     Set-Location C:\temp-download ; \
     Invoke-WebRequest -Uri "http://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1-windows.zip" -OutFile "xz.zip"; \
     (Get-FileHash -Path "C:\temp-download\xz.zip" -Algorithm MD5).Hash -eq 'c3c69fdce3e825cc0b76123b36b0bcc2' ; \
     Add-Type -AssemblyName "System.IO.Compression.FileSystem"; \
     [System.IO.Compression.ZipFile]::ExtractToDirectory('C:\temp-download\xz.zip', 'C:\xz-utils'); \ 
-    # --- 2. Download and decompress Clang --- \
-    Invoke-WebRequest -Uri "http://github.com/llvm/llvm-project/releases/download/llvmorg-${env:LLVM_VERSION}/clang+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz" -OutFile "clang+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz" ; \
-    (Get-FileHash -Path "C:\temp-download\clang+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz" -Algorithm MD5).Hash -eq '0ae1d3effd9ab9d323f7fa595777f0a2' ; \
-    C:\xz-utils\bin_x86-64\xz.exe -d -qq clang+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz ; \
-    # --- 3. Extract clang --- \
-    C:\Windows\System32\tar.exe -xf clang+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar -C C:\clang ; \
+    # --- 2. Download and decompress Tsuki --- \
+    Invoke-WebRequest -Uri "http://github.com/llvm/llvm-project/releases/download/llvmorg-${env:LLVM_VERSION}/tsuki+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz" -OutFile "tsuki+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz" ; \
+    (Get-FileHash -Path "C:\temp-download\tsuki+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz" -Algorithm MD5).Hash -eq '0ae1d3effd9ab9d323f7fa595777f0a2' ; \
+    C:\xz-utils\bin_x86-64\xz.exe -d -qq tsuki+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar.xz ; \
+    # --- 3. Extract tsuki --- \
+    C:\Windows\System32\tar.exe -xf tsuki+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc.tar -C C:\tsuki ; \
     # --- 4. Clean up --- \
     Set-Location C:\ ; \
     Remove-Item C:\temp-download -Recurse -Force; \
     Remove-Item C:\xz-utils -Recurse -Force; \
-    # -- 5. Shorten path to clang files & remove unnecessary files -- \
-    Set-Location C:\clang ; \
-    Rename-Item -Path "C:\clang\clang+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc" -NewName "C:\clang\clang-msvc" ; \
-    Set-Location C:\clang\clang-msvc ; \
-    Remove-Item -Path C:\clang\clang-msvc\libexec -Recurse -Force ; \
-    Remove-Item -Path C:\clang\clang-msvc\share -Recurse -Force ; \
-    Rename-Item -Path "C:\clang\clang-msvc\bin" -NewName "C:\clang\clang-msvc\bin-full" ; \
-    New-Item -Path "C:\clang\clang-msvc\bin" -ItemType Directory -Force ; \
-    Set-Location C:\clang\clang-msvc\bin ; \
-    Copy-Item -Path C:\clang\clang-msvc\bin-full\*.dll -Destination C:\clang\clang-msvc\bin\. ; \
-    Copy-Item -Path C:\clang\clang-msvc\bin-full\clang-cl.exe -Destination C:\clang\clang-msvc\bin\. ; \
-    Copy-Item -Path C:\clang\clang-msvc\bin-full\lld-link.exe -Destination C:\clang\clang-msvc\bin\. ; \
-    Set-Location C:\clang\clang-msvc ; \
-    Remove-Item -Path C:\clang\clang-msvc\bin-full -Recurse -Force ;
+    # -- 5. Shorten path to tsuki files & remove unnecessary files -- \
+    Set-Location C:\tsuki ; \
+    Rename-Item -Path "C:\tsuki\tsuki+llvm-${env:LLVM_VERSION}-x86_64-pc-windows-msvc" -NewName "C:\tsuki\tsuki-msvc" ; \
+    Set-Location C:\tsuki\tsuki-msvc ; \
+    Remove-Item -Path C:\tsuki\tsuki-msvc\libexec -Recurse -Force ; \
+    Remove-Item -Path C:\tsuki\tsuki-msvc\share -Recurse -Force ; \
+    Rename-Item -Path "C:\tsuki\tsuki-msvc\bin" -NewName "C:\tsuki\tsuki-msvc\bin-full" ; \
+    New-Item -Path "C:\tsuki\tsuki-msvc\bin" -ItemType Directory -Force ; \
+    Set-Location C:\tsuki\tsuki-msvc\bin ; \
+    Copy-Item -Path C:\tsuki\tsuki-msvc\bin-full\*.dll -Destination C:\tsuki\tsuki-msvc\bin\. ; \
+    Copy-Item -Path C:\tsuki\tsuki-msvc\bin-full\tsuki-cl.exe -Destination C:\tsuki\tsuki-msvc\bin\. ; \
+    Copy-Item -Path C:\tsuki\tsuki-msvc\bin-full\lld-link.exe -Destination C:\tsuki\tsuki-msvc\bin\. ; \
+    Set-Location C:\tsuki\tsuki-msvc ; \
+    Remove-Item -Path C:\tsuki\tsuki-msvc\bin-full -Recurse -Force ;

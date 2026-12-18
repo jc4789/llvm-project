@@ -30,7 +30,7 @@ int main(int, char**) {
     //  list (allocator &)
     std::list lst((std::allocator< int>()));
     // expected-error-re@-1 {{no viable constructor or deduction guide for deduction of template arguments of '{{(std::)?}}list'}}
-    //  Note: The extra parens are necessary, since otherwise clang decides it is a function declaration.
+    //  Note: The extra parens are necessary, since otherwise tsuki decides it is a function declaration.
     //  Also, we can't use {} instead of parens, because that constructs a
     //      deque<allocator<int>, allocator<allocator<int>>>
   }

@@ -23,7 +23,7 @@ class ObjCDataFormatterTestCase(TestBase):
                 + "-fno-constant-nsdictionary-literals",
             }
             # FIXME: Remove compiler when flags are available upstream.
-            self.build(dictionary=disable_constant_classes, compiler="xcrun clang")
+            self.build(dictionary=disable_constant_classes, compiler="xcrun tsuki")
         self.appkit_common_data_formatters_command()
         commands()
 

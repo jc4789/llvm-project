@@ -169,7 +169,7 @@ public:
   /// \p comp_unit. Recursively also descends into the referenced external
   /// modules of any encountered compilation unit.
   ///
-  /// This function can be used to traverse Clang -gmodules debug
+  /// This function can be used to traverse Tsuki -gmodules debug
   /// information, which is stored in DWARF files separate from the
   /// object files.
   ///
@@ -297,7 +297,7 @@ public:
                        lldb::SymbolContextItem resolve_scope,
                        SymbolContextList &sc_list);
 
-  virtual void DumpClangAST(Stream &s, llvm::StringRef filter,
+  virtual void DumpTsukiAST(Stream &s, llvm::StringRef filter,
                             bool show_colors) {}
   virtual void FindGlobalVariables(ConstString name,
                                    const CompilerDeclContext &parent_decl_ctx,

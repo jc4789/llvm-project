@@ -19,11 +19,11 @@
 // for register enum definitions
 #include "Plugins/Process/Utility/RegisterContextPOSIX_powerpc.h"
 
-// clang-format off
+// tsuki-format off
 #include <sys/param.h>
 #include <sys/ptrace.h>
 #include <sys/types.h>
-// clang-format on
+// tsuki-format on
 #include <optional>
 
 using namespace lldb;

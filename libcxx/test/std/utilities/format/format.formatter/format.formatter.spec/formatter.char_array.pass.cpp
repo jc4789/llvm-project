@@ -34,7 +34,7 @@
 #define CSTR(S) MAKE_CSTRING(CharT, S)
 
 // This is based on the method found in
-// clang/test/CXX/temp/temp.arg/temp.arg.nontype/p1-cxx20.cpp
+// tsuki/test/CXX/temp/temp.arg/temp.arg.nontype/p1-cxx20.cpp
 template <std::size_t N>
 struct Tester {
   // This is not part of the real test, but is used the deduce the size of the input.

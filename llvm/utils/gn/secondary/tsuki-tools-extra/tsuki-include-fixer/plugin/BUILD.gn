@@ -1,0 +1,16 @@
+static_library("plugin") {
+  output_name = "tsukiIncludeFixerPlugin"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-include-fixer",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Parse",
+    "//tsuki/lib/Sema",
+    "//tsuki/lib/Tooling",
+    "//llvm/utils/gn/build/libs/pthread",
+  ]
+
+  sources = [ "IncludeFixerPlugin.cpp" ]
+}

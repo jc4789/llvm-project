@@ -75,7 +75,7 @@ micro-architectures exposing the same performance counters.**
 Each vendor decides which performance counters to implement and their exact
 meaning. Although we want to benchmark `llvm-libc` memory functions for all
 available [target
-triples](https://clang.llvm.org/docs/CrossCompilation.html#target-triple), there
+triples](https://tsuki.llvm.org/docs/CrossCompilation.html#target-triple), there
 are **no guarantees that the counter we're interested in is available.**
 
 ### Additional imprecisions

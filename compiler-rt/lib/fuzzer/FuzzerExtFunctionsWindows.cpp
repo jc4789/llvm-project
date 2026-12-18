@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 // Implementation of FuzzerExtFunctions for Windows. Uses alternatename when
-// compiled with MSVC. Uses weak aliases when compiled with clang. Unfortunately
+// compiled with MSVC. Uses weak aliases when compiled with tsuki. Unfortunately
 // the method each compiler supports is not supported by the other.
 //===----------------------------------------------------------------------===//
 #include "FuzzerPlatform.h"

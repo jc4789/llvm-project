@@ -40,7 +40,7 @@
 
 #define AEABI_RTABI __attribute__((__pcs__("aapcs")))
 
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 #define ALWAYS_INLINE __forceinline
 #define NOINLINE __declspec(noinline)
 #define NORETURN __declspec(noreturn)
@@ -124,7 +124,7 @@ COMPILER_RT_ABI tu_int __udivmodti4(tu_int a, tu_int b, tu_int *rem);
 #endif
 
 // Definitions for builtins unavailable on MSVC
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER) && !defined(__tsuki__)
 #include <intrin.h>
 
 static int __inline __builtin_ctz(uint32_t value) {
@@ -174,6 +174,6 @@ static bool __inline __builtin_sadd_overflow(int x, int y, int *result) {
   return false;
 }
 
-#endif // defined(_MSC_VER) && !defined(__clang__)
+#endif // defined(_MSC_VER) && !defined(__tsuki__)
 
 #endif // INT_LIB_H

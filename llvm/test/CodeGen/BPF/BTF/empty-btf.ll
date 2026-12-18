@@ -4,7 +4,7 @@
 ; Source code:
 ;   int test(int arg) { return arg; }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -S -emit-llvm t.c
 
 ; Function Attrs: norecurse nounwind readnone
 define dso_local i32 @test(i32 returned) local_unnamed_addr #0 {
@@ -19,4 +19,4 @@ attributes #0 = { norecurse nounwind readnone }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 8.0.20181009 "}
+!1 = !{!"tsuki version 8.0.20181009 "}

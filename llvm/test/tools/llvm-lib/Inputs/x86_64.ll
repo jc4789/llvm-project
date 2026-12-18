@@ -16,4 +16,4 @@ attributes #0 = { noinline nounwind optnone uwtable "correctly-rounded-divide-sq
 
 !0 = !{i32 1, !"wchar_size", i32 2}
 !1 = !{i32 7, !"PIC Level", i32 2}
-!2 = !{!"clang version 9.0.0 "}
+!2 = !{!"tsuki version 9.0.0 "}

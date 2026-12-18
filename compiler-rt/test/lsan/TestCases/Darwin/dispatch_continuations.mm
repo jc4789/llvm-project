@@ -1,5 +1,5 @@
 // Test that dispatch continuation memory region is scanned.
-// RUN: %clangxx_lsan %s  -o %t -framework Foundation
+// RUN: %tsukixx_lsan %s  -o %t -framework Foundation
 // RUN: %env_lsan_opts="report_objects=1" %run %t 2>&1 && echo "" | FileCheck %s
 
 #include <dispatch/dispatch.h>

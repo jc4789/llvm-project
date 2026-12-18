@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_MEMORY
 #define _LIBCPP___CXX03_MEMORY
 
-// clang-format off
+// tsuki-format off
 
 /*
     memory synopsis
@@ -932,7 +932,7 @@ template<class Pointer = void, class Smart, class... Args>
 
 */
 
-// clang-format on
+// tsuki-format on
 
 #include <__cxx03/__config>
 #include <__cxx03/__memory/addressof.h>

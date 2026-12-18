@@ -68,7 +68,7 @@
 
 ; CHECK: !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 ; CHECK: !1 = distinct !DIGlobalVariable(name: "__7DF23CF5_x@c", scope: !2, file: !3, type: !8, isLocal: true, isDefinition: true)
-; CHECK: !2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+; CHECK: !2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 ; CHECK: !3 = !DIFile(filename: "a/x.c", directory: "/tmp")
 ; CHECK: !4 = !{!0, !5, !9, !12}
 ; CHECK: !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -83,7 +83,7 @@
 ; CHECK: !14 = !DIFile(filename: "./b/./../b/x.c", directory: "a/d/p")
 ; CHECK: !15 = !{i32 2, !"CodeView", i32 1}
 ; CHECK: !16 = !{i32 2, !"Debug Info Version", i32 3}
-; CHECK: !17 = !{!"clang"}
+; CHECK: !17 = !{!"tsuki"}
 ; CHECK: !18 = !{!"/alternatename:__CheckForDebuggerJustMyCode=__JustMyCode_Default"}
 ; CHECK: !19 = distinct !DISubprogram(name: "f", scope: !3, file: !3, line: 1, type: !20, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !22)
 ; CHECK: !20 = !DISubroutineType(types: !21)
@@ -140,7 +140,7 @@ define void @w7() !dbg !28 {
 !llvm.module.flags = !{!17, !18}
 !llvm.ident = !{!19}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "a/x.c", directory: "/tmp")
 !2 = !DIFile(filename: "x.c", directory: "/tmp/a")
 !3 = !DIFile(filename: "./x.c", directory: "C:\\\\a\\\\b\\\\")
@@ -152,7 +152,7 @@ define void @w7() !dbg !28 {
 !9 = !DIFile(filename: "./b/./../b\\x.c", directory: "a/d/p")
 !17 = !{i32 2, !"CodeView", i32 1}
 !18 = !{i32 2, !"Debug Info Version", i32 3}
-!19 = !{!"clang"}
+!19 = !{!"tsuki"}
 !20 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 1, type: !31, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !33)
 !21 = distinct !DISubprogram(name: "f", scope: !2, file: !2, line: 1, type: !31, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !33)
 !22 = distinct !DISubprogram(name: "f", scope: !3, file: !3, line: 1, type: !31, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !33)

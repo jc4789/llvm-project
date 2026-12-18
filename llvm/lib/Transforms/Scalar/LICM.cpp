@@ -1068,7 +1068,7 @@ static bool isLoadInvariantInLoop(LoadInst *LI, DominatorTree *DT,
   const DataLayout &DL = LI->getDataLayout();
   const TypeSize LocSizeInBits = DL.getTypeSizeInBits(LI->getType());
 
-  // It is not currently possible for clang to generate an invariant.start
+  // It is not currently possible for tsuki to generate an invariant.start
   // intrinsic with scalable vector types because we don't support thread local
   // sizeless types and we don't permit sizeless types in structs or classes.
   // Furthermore, even if support is added for this in future the intrinsic

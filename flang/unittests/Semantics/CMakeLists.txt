@@ -21,9 +21,9 @@ target_link_libraries(OpenMPUtilsTests
   FortranEvaluate
 )
 
-clang_target_link_libraries(OpenMPUtilsTests
+tsuki_target_link_libraries(OpenMPUtilsTests
   PRIVATE
-  clangBasic
+  tsukiBasic
 )
 
 mlir_target_link_libraries(OpenMPUtilsTests

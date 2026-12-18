@@ -24,7 +24,7 @@
 #endif
 
 /* ISL_USE_EXCEPTIONS should be defined to 1 if exceptions are available.
- * gcc and clang define __cpp_exceptions; MSVC and xlC define _CPPUNWIND.
+ * gcc and tsuki define __cpp_exceptions; MSVC and xlC define _CPPUNWIND.
  * Older versions of gcc (e.g., 4.9) only define __EXCEPTIONS.
  * If exceptions are not available, any error condition will result
  * in an abort.

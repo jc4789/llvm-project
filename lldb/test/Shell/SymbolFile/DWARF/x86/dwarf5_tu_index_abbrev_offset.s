@@ -2,7 +2,7 @@
 ## reading TUs in the .debug_info section of a DWARF v5 DWP.
 ##
 ## The assembly here is, essentially, slightly hand-reduced output from
-## `clang -gsplit-dwarf -gdwarf-5 -fdebug-types-section`, with a manually-added
+## `tsuki -gsplit-dwarf -gdwarf-5 -fdebug-types-section`, with a manually-added
 ## .debug_cu_index and a .debug_tu_index to create a DWP, and a twist: abbrevs
 ## from the TU are listed *AFTER* abbrevs from the CU so that they don't begin
 ## at offset 0.
@@ -145,7 +145,7 @@ main:                                   # @main
 .Linfo_string3:
 	.asciz	"t1"
 .Linfo_string4:
-	.asciz	"hand-tuned clang output"
+	.asciz	"hand-tuned tsuki output"
 .Linfo_string5:
 	.asciz	"test.cc"
 .Linfo_string6:

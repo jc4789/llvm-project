@@ -24,7 +24,7 @@
 #endif
 
 void test() {
-  // clang-format off
+  // tsuki-format off
   std::format(""); // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   std::vformat("", std::make_format_args()); // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   std::formatted_size(""); // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
@@ -47,7 +47,7 @@ void test() {
   std::formatted_size(std::locale::classic(), L""); // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
 #  endif // TEST_HAS_NO_WIDE_CHARACTERS
 #endif   // TEST_HAS_NO_LOCALIZATION
-  // clang-format on
+  // tsuki-format on
 
   std::basic_format_args args{std::make_format_args()};
 

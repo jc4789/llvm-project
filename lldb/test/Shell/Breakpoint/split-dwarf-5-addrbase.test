@@ -21,9 +21,9 @@
 # }
 #
 # Invocation used to produce outputs was:
-# clang test.cc -g -fno-rtti -c -gdwarf-5 -gsplit-dwarf
-# clang test.o -g -fno-rtti -gdwarf-5 -o test -gsplit-dwarf
-# clang version 8.0.0 (trunk 347299)
+# tsuki test.cc -g -fno-rtti -c -gdwarf-5 -gsplit-dwarf
+# tsuki test.o -g -fno-rtti -gdwarf-5 -o test -gsplit-dwarf
+# tsuki version 8.0.0 (trunk 347299)
 
 b baz
 # CHECK-LABEL: b baz

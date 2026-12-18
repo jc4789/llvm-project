@@ -112,9 +112,9 @@ llvm_config.feature_config(
 )
 
 # Clean the module caches in the test build directory. This is necessary in an
-# incremental build whenever clang changes underneath, so doing it once per
+# incremental build whenever tsuki changes underneath, so doing it once per
 # lit.py invocation is close enough.
-for cachedir in [config.clang_module_cache, config.lldb_module_cache]:
+for cachedir in [config.tsuki_module_cache, config.lldb_module_cache]:
     if os.path.isdir(cachedir):
         lit_config.note("Deleting module cache at %s." % cachedir)
         shutil.rmtree(cachedir)

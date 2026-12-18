@@ -54,7 +54,7 @@ namespace __pstl {
 namespace __libdispatch {
 // ::dispatch_apply is marked as __attribute__((nothrow)) because it doesn't let exceptions propagate, and neither do
 // we.
-// TODO: Do we want to add [[_Clang::__callback__(__func, __context, __)]]?
+// TODO: Do we want to add [[_Tsuki::__callback__(__func, __context, __)]]?
 _LIBCPP_EXPORTED_FROM_ABI void
 __dispatch_apply(size_t __chunk_count, void* __context, void (*__func)(void* __context, size_t __chunk)) noexcept;
 

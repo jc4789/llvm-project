@@ -37,15 +37,15 @@ foreach(path ${api_headers})
 
 endforeach()
 
-# Make sure that the clang-resource-dir is set correctly or else the tool will
+# Make sure that the tsuki-resource-dir is set correctly or else the tool will
 # fail to run. This is only needed when we do a standalone build.
-set(clang_resource_dir_arg)
-if (TARGET clang-resource-headers)
-  set(clang_resource_headers_dir
-    $<TARGET_PROPERTY:clang-resource-headers,INTERFACE_INCLUDE_DIRECTORIES>)
-  set(clang_resource_dir_arg --extra-arg="-resource-dir=${clang_resource_headers_dir}/..")
+set(tsuki_resource_dir_arg)
+if (TARGET tsuki-resource-headers)
+  set(tsuki_resource_headers_dir
+    $<TARGET_PROPERTY:tsuki-resource-headers,INTERFACE_INCLUDE_DIRECTORIES>)
+  set(tsuki_resource_dir_arg --extra-arg="-resource-dir=${tsuki_resource_headers_dir}/..")
 else()
-  set(clang_resource_dir_arg --extra-arg="-resource-dir=${LLDB_EXTERNAL_CLANG_RESOURCE_DIR}")
+  set(tsuki_resource_dir_arg --extra-arg="-resource-dir=${LLDB_EXTERNAL_TSUKI_RESOURCE_DIR}")
 endif()
 
 set(sysroot_arg)
@@ -77,4 +77,4 @@ add_custom_target(lldb-rpc-generate-sources
   ${lldb_rpc_gen_byproducts}
   lldb-sbapi-dwarf-enums)
 
-add_dependencies(lldb-rpc-generate-sources clang-resource-headers)
+add_dependencies(lldb-rpc-generate-sources tsuki-resource-headers)

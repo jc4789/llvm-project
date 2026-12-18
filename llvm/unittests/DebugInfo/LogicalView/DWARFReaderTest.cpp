@@ -31,11 +31,11 @@ extern const char *TestMainArgv0;
 
 namespace {
 
-const char *DwarfClang = "test-dwarf-clang.o";
+const char *DwarfTsuki = "test-dwarf-tsuki.o";
 // Two compile units: one declares `extern int foo_printf(const char *, ...);`
 // and another one that defines the function.
-const char *DwarfClangUnspecParams = "test-dwarf-clang-unspec-params.elf";
-const char *DwarfClangModule = "test-dwarf-clang-module.o";
+const char *DwarfTsukiUnspecParams = "test-dwarf-tsuki-unspec-params.elf";
+const char *DwarfTsukiModule = "test-dwarf-tsuki-module.o";
 const char *DwarfGcc = "test-dwarf-gcc.o";
 
 // Helper function to get the first compile unit.
@@ -74,10 +74,10 @@ void checkElementProperties(LVReader *Reader) {
   LVScopeCompileUnit *CompileUnit = getFirstCompileUnit(Root);
 
   EXPECT_EQ(Root->getFileFormatName(), "elf64-x86-64");
-  EXPECT_EQ(Root->getName(), DwarfClang);
+  EXPECT_EQ(Root->getName(), DwarfTsuki);
 
   EXPECT_EQ(CompileUnit->getBaseAddress(), 0u);
-  EXPECT_TRUE(CompileUnit->getProducer().starts_with("clang"));
+  EXPECT_TRUE(CompileUnit->getProducer().starts_with("tsuki"));
   EXPECT_EQ(CompileUnit->getName(), "test.cpp");
   LVSourceLanguage Language = CompileUnit->getSourceLanguage();
   EXPECT_TRUE(Language.isValid());
@@ -158,7 +158,7 @@ void checkUnspecifiedParameters(LVReader *Reader) {
   LVScopeCompileUnit *CompileUnit = getFirstCompileUnit(Root);
 
   EXPECT_EQ(Root->getFileFormatName(), "elf64-x86-64");
-  EXPECT_EQ(Root->getName(), DwarfClangUnspecParams);
+  EXPECT_EQ(Root->getName(), DwarfTsukiUnspecParams);
 
   const LVPublicNames &PublicNames = CompileUnit->getPublicNames();
   ASSERT_EQ(PublicNames.size(), 1u);
@@ -183,7 +183,7 @@ void checkScopeModule(LVReader *Reader) {
   LVScopeCompileUnit *CompileUnit = getFirstCompileUnit(Root);
 
   EXPECT_EQ(Root->getFileFormatName(), "Mach-O 64-bit x86-64");
-  EXPECT_EQ(Root->getName(), DwarfClangModule);
+  EXPECT_EQ(Root->getName(), DwarfTsukiModule);
 
   LVElement *FirstChild = *(CompileUnit->getChildren().begin());
   ASSERT_NE(FirstChild, nullptr);
@@ -324,13 +324,13 @@ void elementProperties(SmallString<128> &InputsDir) {
 
   // Check logical elements properties.
   std::unique_ptr<LVReader> Reader =
-      createReader(ReaderHandler, InputsDir, DwarfClang);
+      createReader(ReaderHandler, InputsDir, DwarfTsuki);
   checkElementProperties(Reader.get());
 
-  Reader = createReader(ReaderHandler, InputsDir, DwarfClangUnspecParams);
+  Reader = createReader(ReaderHandler, InputsDir, DwarfTsukiUnspecParams);
   checkUnspecifiedParameters(Reader.get());
 
-  Reader = createReader(ReaderHandler, InputsDir, DwarfClangModule);
+  Reader = createReader(ReaderHandler, InputsDir, DwarfTsukiModule);
   checkScopeModule(Reader.get());
 }
 
@@ -385,7 +385,7 @@ void compareElements(SmallString<128> &InputsDir) {
 
   // Check logical comparison.
   std::unique_ptr<LVReader> Reference =
-      createReader(ReaderHandler, InputsDir, DwarfClang);
+      createReader(ReaderHandler, InputsDir, DwarfTsuki);
   std::unique_ptr<LVReader> Target =
       createReader(ReaderHandler, InputsDir, DwarfGcc);
   checkElementComparison(Reference.get(), Target.get());

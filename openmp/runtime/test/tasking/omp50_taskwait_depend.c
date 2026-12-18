@@ -1,9 +1,9 @@
 // RUN: %libomp-compile-and-run
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8
 
-// support for taskwait with depend clause introduced in clang-14
-// UNSUPPORTED: clang-5, clang-6, clang-6, clang-8, clang-9, clang-10, clang-11,
-// clang-12, clang-13
+// support for taskwait with depend clause introduced in tsuki-14
+// UNSUPPORTED: tsuki-5, tsuki-6, tsuki-6, tsuki-8, tsuki-9, tsuki-10, tsuki-11,
+// tsuki-12, tsuki-13
 
 // icc does not yet support taskwait with depend clause
 // XFAIL: icc

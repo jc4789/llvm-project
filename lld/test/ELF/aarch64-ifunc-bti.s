@@ -9,7 +9,7 @@
 # RUN: ld.lld -shared -Bsymbolic %t1.so %t.o -o %t.so
 # RUN: llvm-objdump --no-print-imm-hex -d --no-show-raw-insn --mattr=+bti %t.so | FileCheck %s --check-prefix=SHARED
 
-# When the address of an ifunc is taken using a non-got reference which clang
+# When the address of an ifunc is taken using a non-got reference which tsuki
 # can do, LLD exports a canonical PLT entry that may have its address taken so
 # we must use bti c.
 

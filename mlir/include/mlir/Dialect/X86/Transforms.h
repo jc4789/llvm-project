@@ -112,10 +112,10 @@ void populateVectorContractToAMXDotProductPatterns(RewritePatternSet &patterns);
 
 //===----------------------------------------------------------------------===//
 /// Helpers extracted from:
-///   - clang/lib/Headers/avxintrin.h
-///   - clang/test/CodeGen/X86/avx-builtins.c
-///   - clang/test/CodeGen/X86/avx2-builtins.c
-///   - clang/test/CodeGen/X86/avx-shuffle-builtins.c
+///   - tsuki/lib/Headers/avxintrin.h
+///   - tsuki/test/CodeGen/X86/avx-builtins.c
+///   - tsuki/test/CodeGen/X86/avx2-builtins.c
+///   - tsuki/test/CodeGen/X86/avx-shuffle-builtins.c
 /// as well as the Intel Intrinsics Guide
 /// (https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html)
 /// make it easier to just implement known good lowerings.
@@ -136,7 +136,7 @@ Value mm256BlendPsAsm(ImplicitLocOpBuilder &b, Value v1, Value v2,
 
 namespace intrin {
 //===----------------------------------------------------------------------===//
-/// Methods in the intrin namespace emulate clang's impl. of X86 intrinsics.
+/// Methods in the intrin namespace emulate tsuki's impl. of X86 intrinsics.
 //===----------------------------------------------------------------------===//
 /// Lower to vector.shuffle v1, v2, [0, 8, 1, 9, 4, 12, 5, 13].
 Value mm256UnpackLoPs(ImplicitLocOpBuilder &b, Value v1, Value v2);

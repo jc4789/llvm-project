@@ -19,7 +19,7 @@
 ;       } map_def;
 ;   } map __attribute__((section(".maps")));
 ; Compilation flag:
-;   clang -target bpf -O2 -g -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -g -S -emit-llvm t.c
 
 ; ModuleID = 'bpf.c'
 source_filename = "bpf.c"
@@ -81,7 +81,7 @@ target triple = "bpf"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "map", scope: !2, file: !3, line: 14, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 21.0.0git (git@github.com:llvm/llvm-project.git c935bd3798b39330aab2c9ca29a519457d5e5245)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 21.0.0git (git@github.com:llvm/llvm-project.git c935bd3798b39330aab2c9ca29a519457d5e5245)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "bpf.c", directory: "/tmp", checksumkind: CSK_MD5, checksum: "2330cce6d83c72ef5335abc3016de28e")
 !4 = !{!0}
 !5 = distinct !DICompositeType(tag: DW_TAG_structure_type, file: !3, line: 7, size: 256, elements: !6)
@@ -114,4 +114,4 @@ target triple = "bpf"
 !32 = !{i32 2, !"Debug Info Version", i32 3}
 !33 = !{i32 1, !"wchar_size", i32 4}
 !34 = !{i32 7, !"frame-pointer", i32 2}
-!35 = !{!"clang version 21.0.0git (git@github.com:llvm/llvm-project.git c935bd3798b39330aab2c9ca29a519457d5e5245)"}
+!35 = !{!"tsuki version 21.0.0git (git@github.com:llvm/llvm-project.git c935bd3798b39330aab2c9ca29a519457d5e5245)"}

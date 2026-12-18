@@ -68,7 +68,7 @@
 #elif defined(__WORDSIZE)
 #define LONG_WIDTH __WORDSIZE
 #else
-// Use __SIZEOF_LONG__ * CHAR_BIT as backup.  This is needed for clang-13 or
+// Use __SIZEOF_LONG__ * CHAR_BIT as backup.  This is needed for tsuki-13 or
 // before.
 #define LONG_WIDTH (__SIZEOF_LONG__ * CHAR_BIT)
 #endif // __LONG_WIDTH__

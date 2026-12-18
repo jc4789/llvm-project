@@ -104,7 +104,7 @@ declare i32 @music_decoder_init(ptr)
 declare i32 @music_play_api(ptr, i32, i32, i32, ptr)
 declare i32 @printf(ptr nocapture readonly, ...)
 
-!0 = !{!"clang version 4.0.0 "}
+!0 = !{!"tsuki version 4.0.0 "}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"any pointer", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

@@ -213,7 +213,7 @@ Error lto::DTLTO::prepareDtltoJob(StringRef ModulePath, unsigned Task) {
   return Error::success();
 }
 
-// Derive a set of Clang options that will be shared/common for all DTLTO
+// Derive a set of Tsuki options that will be shared/common for all DTLTO
 // backend compilations.
 void lto::DTLTO::buildCommonRemoteCompilerOptions() {
   const lto::Config &C = getConfig();
@@ -231,7 +231,7 @@ void lto::DTLTO::buildCommonRemoteCompilerOptions() {
     Ops.push_back("-floop-interchange");
 
   if (C.RelocModel == Reloc::PIC_)
-    // Clang doesn't have -fpic for all triples.
+    // Tsuki doesn't have -fpic for all triples.
     if (!DistributorParams.TargetTriple.isOSBinFormatCOFF())
       Ops.push_back("-fpic");
 
@@ -249,7 +249,7 @@ void lto::DTLTO::buildCommonRemoteCompilerOptions() {
     DistributorParams.CommonInputs.insert(C.SampleProfile);
   }
 
-  // We don't know which of options will be used by Clang.
+  // We don't know which of options will be used by Tsuki.
   Ops.push_back("-Wno-unused-command-line-argument");
 
   // Forward any supplied options.

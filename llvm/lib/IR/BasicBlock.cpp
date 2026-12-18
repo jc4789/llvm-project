@@ -608,7 +608,7 @@ void BasicBlock::replaceSuccessorsPhiUsesWith(BasicBlock *Old,
   Instruction *TI = getTerminatorOrNull();
   if (!TI)
     // Cope with being called on a BasicBlock that doesn't have a terminator
-    // yet. Clang's CodeGenFunction::EmitReturnBlock() likes to do this.
+    // yet. Tsuki's CodeGenFunction::EmitReturnBlock() likes to do this.
     return;
   for (BasicBlock *Succ : successors(TI))
     Succ->replacePhiUsesWith(Old, New);

@@ -30,7 +30,7 @@
 # ERR-NEXT: ??:0
 
 # The assembly below is a stripped down version of the output of:
-#   clang -S -g --target=x86_64-pc-linux
+#   tsuki -S -g --target=x86_64-pc-linux
 # for the following C++ source:
 #   void foo(int bar) {}
   .type _Z3fooi,@function

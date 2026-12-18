@@ -8,7 +8,7 @@ lldb_tablegen("CommandOptions") {
 static_library("Commands") {
   output_name = "lldbCommands"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [

@@ -7,7 +7,7 @@
 ; * Missing logical instructions for: --print=instructions
 ;   Only 'foo' showing logical instructions.
 
-; pr-incorrect-instructions-dwarf-clang.cpp
+; pr-incorrect-instructions-dwarf-tsuki.cpp
 ;  1 int ABCDE = 56; int XYZ = ABCDE * 65;
 ;  2 int bar(int Param) {
 ;  3   return Param + 999999 * Param - 66;
@@ -33,13 +33,13 @@
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level \
 ; RUN:                         --print=lines,instructions \
-; RUN:                         %p/Inputs/pr-incorrect-instructions-dwarf-clang.o 2>&1 | \
+; RUN:                         %p/Inputs/pr-incorrect-instructions-dwarf-tsuki.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [000]           {File} 'pr-incorrect-instructions-dwarf-clang.o'
+; ONE-NEXT: [000]           {File} 'pr-incorrect-instructions-dwarf-tsuki.o'
 ; ONE-EMPTY:
-; ONE-NEXT: [001]             {CompileUnit} 'pr-incorrect-instructions-dwarf-clang.cpp'
+; ONE-NEXT: [001]             {CompileUnit} 'pr-incorrect-instructions-dwarf-tsuki.cpp'
 ; ONE-NEXT: [002]     2         {Function} extern not_inlined 'bar' -> 'int'
 ; ONE-NEXT: [003]     2           {Line}
 ; ONE-NEXT: [003]                 {Code} 'pushq	%rbp'
@@ -136,13 +136,13 @@
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level \
 ; RUN:                         --print=instructions \
-; RUN:                         %p/Inputs/pr-incorrect-instructions-dwarf-clang.o 2>&1 | \
+; RUN:                         %p/Inputs/pr-incorrect-instructions-dwarf-tsuki.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
 ; TWO:      Logical View:
-; TWO-NEXT: [000]           {File} 'pr-incorrect-instructions-dwarf-clang.o'
+; TWO-NEXT: [000]           {File} 'pr-incorrect-instructions-dwarf-tsuki.o'
 ; TWO-EMPTY:
-; TWO-NEXT: [001]             {CompileUnit} 'pr-incorrect-instructions-dwarf-clang.cpp'
+; TWO-NEXT: [001]             {CompileUnit} 'pr-incorrect-instructions-dwarf-tsuki.cpp'
 ; TWO-NEXT: [002]     2         {Function} extern not_inlined 'bar' -> 'int'
 ; TWO-NEXT: [003]                 {Code} 'pushq	%rbp'
 ; TWO-NEXT: [003]                 {Code} 'movq	%rsp, %rbp'

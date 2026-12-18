@@ -1,6 +1,6 @@
 # int foo() { return 0; }
 # int main() { return foo(); }
-# clang++ -ffunction-sections -g2 -gdwarf-4 -gsplit-dwarf -S main.cpp
+# tsuki++ -ffunction-sections -g2 -gdwarf-4 -gsplit-dwarf -S main.cpp
 
 .text
 	.file	"main.cpp"
@@ -113,7 +113,7 @@ main:                                   # @main
 .Linfo_string3:
 	.asciz	"main"                          # string offset=16
 .Linfo_string4:
-	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=21
+	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=21
 .Linfo_string5:
 	.asciz	"main.cpp"                      # string offset=126
 .Linfo_string6:
@@ -266,7 +266,7 @@ main:                                   # @main
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
+	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z3foov

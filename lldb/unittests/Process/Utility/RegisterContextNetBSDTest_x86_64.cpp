@@ -8,10 +8,10 @@
 
 #if defined(__x86_64__)
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <amd64/reg.h>
-// clang-format on
+// tsuki-format on
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"

@@ -1,4 +1,4 @@
-// RUN: %clang_pgogen %s -fno-integrated-as -o %t.out && %t.out
+// RUN: %tsuki_pgogen %s -fno-integrated-as -o %t.out && %t.out
 
 // candidates
 __attribute__((visibility("hidden"))) int my_foo() { return 4; }

@@ -1,0 +1,30 @@
+static_library("llvm") {
+  output_name = "tsukiTidyLLVMModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/readability",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "FormatvStringCheck.cpp",
+    "HeaderGuardCheck.cpp",
+    "IncludeOrderCheck.cpp",
+    "LLVMTidyModule.cpp",
+    "PreferIsaOrDynCastInConditionalsCheck.cpp",
+    "PreferRegisterOverUnsignedCheck.cpp",
+    "PreferStaticOverAnonymousNamespaceCheck.cpp",
+    "RedundantCastingCheck.cpp",
+    "TwineLocalCheck.cpp",
+    "TypeSwitchCaseTypesCheck.cpp",
+    "UseNewMLIROpBuilderCheck.cpp",
+    "UseRangesCheck.cpp",
+    "UseVectorUtilsCheck.cpp",
+  ]
+}

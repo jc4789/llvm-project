@@ -104,7 +104,7 @@ if(APPLE)
     add_weak_symbols("ubsan" WEAK_SYMBOL_LINK_FLAGS)
     add_weak_symbols("sanitizer_common" WEAK_SYMBOL_LINK_FLAGS)
 
-    add_compiler_rt_runtime(clang_rt.ubsan
+    add_compiler_rt_runtime(tsuki_rt.ubsan
       SHARED
       OS ${UBSAN_SUPPORTED_OS}
       ARCHS ${UBSAN_SUPPORTED_ARCH}
@@ -119,7 +119,7 @@ if(APPLE)
       PARENT_TARGET ubsan)
 
     if (NOT APPLE)
-      add_compiler_rt_runtime(clang_rt.ubsan
+      add_compiler_rt_runtime(tsuki_rt.ubsan
         STATIC
         OS ${UBSAN_SUPPORTED_OS}
         ARCHS ${UBSAN_SUPPORTED_ARCH}
@@ -184,7 +184,7 @@ else()
       CFLAGS ${UBSAN_STANDALONE_CFLAGS})
 
     # Standalone UBSan runtimes.
-    add_compiler_rt_runtime(clang_rt.ubsan_standalone
+    add_compiler_rt_runtime(tsuki_rt.ubsan_standalone
       STATIC
       ARCHS ${UBSAN_SUPPORTED_ARCH}
       SOURCES
@@ -201,14 +201,14 @@ else()
       CFLAGS ${UBSAN_CFLAGS}
       PARENT_TARGET ubsan)
 
-    add_compiler_rt_runtime(clang_rt.ubsan_standalone_cxx
+    add_compiler_rt_runtime(tsuki_rt.ubsan_standalone_cxx
       STATIC
       ARCHS ${UBSAN_SUPPORTED_ARCH}
       OBJECT_LIBS RTUbsan_cxx
       CFLAGS ${UBSAN_CXXFLAGS}
       PARENT_TARGET ubsan)
 
-    add_compiler_rt_runtime(clang_rt.ubsan_loop_detect
+    add_compiler_rt_runtime(tsuki_rt.ubsan_loop_detect
       STATIC
       ARCHS ${UBSAN_SUPPORTED_ARCH}
       OBJECT_LIBS RTUbsan_loop_detect
@@ -223,12 +223,12 @@ else()
         CFLAGS ${UBSAN_CFLAGS})
 
       foreach(arch ${UBSAN_SUPPORTED_ARCH})
-        add_sanitizer_rt_version_list(clang_rt.ubsan_standalone-dynamic-${arch}
-                                      LIBS clang_rt.ubsan_standalone-${arch}
-                                           clang_rt.ubsan_standalone_cxx-${arch}
+        add_sanitizer_rt_version_list(tsuki_rt.ubsan_standalone-dynamic-${arch}
+                                      LIBS tsuki_rt.ubsan_standalone-${arch}
+                                           tsuki_rt.ubsan_standalone_cxx-${arch}
                                       EXTRA ubsan.syms.extra)
         set(VERSION_SCRIPT_FLAG
-            -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/clang_rt.ubsan_standalone-dynamic-${arch}.vers)
+            -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.ubsan_standalone-dynamic-${arch}.vers)
         # The Solaris 11.4 linker supports a subset of GNU ld version scripts,
         # but requires a special option to enable it.
         if (COMPILER_RT_HAS_GNU_VERSION_SCRIPT_COMPAT)
@@ -237,9 +237,9 @@ else()
         set_property(SOURCE
           ${CMAKE_CURRENT_BINARY_DIR}/dummy.cpp
           APPEND PROPERTY
-          OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/clang_rt.ubsan_standalone-dynamic-${arch}.vers)
+          OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.ubsan_standalone-dynamic-${arch}.vers)
 
-        add_compiler_rt_runtime(clang_rt.ubsan_standalone
+        add_compiler_rt_runtime(tsuki_rt.ubsan_standalone
           SHARED
           ARCHS ${arch}
           OBJECT_LIBS RTSanitizerCommon
@@ -260,15 +260,15 @@ else()
 
       set(ARCHS_FOR_SYMBOLS ${UBSAN_SUPPORTED_ARCH})
       list(REMOVE_ITEM ARCHS_FOR_SYMBOLS i386)
-      add_sanitizer_rt_symbols(clang_rt.ubsan_standalone
+      add_sanitizer_rt_symbols(tsuki_rt.ubsan_standalone
         ARCHS ${ARCHS_FOR_SYMBOLS}
         PARENT_TARGET ubsan
         EXTRA ubsan.syms.extra)
-      add_sanitizer_rt_symbols(clang_rt.ubsan_standalone_cxx
+      add_sanitizer_rt_symbols(tsuki_rt.ubsan_standalone_cxx
         ARCHS ${ARCHS_FOR_SYMBOLS}
         PARENT_TARGET ubsan
         EXTRA ubsan.syms.extra)
-      add_sanitizer_rt_symbols(clang_rt.ubsan_loop_detect
+      add_sanitizer_rt_symbols(tsuki_rt.ubsan_loop_detect
         ARCHS ${ARCHS_FOR_SYMBOLS}
         PARENT_TARGET ubsan)
     endif()

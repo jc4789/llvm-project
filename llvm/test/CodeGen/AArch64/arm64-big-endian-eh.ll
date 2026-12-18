@@ -47,7 +47,7 @@ terminate.lpad:                                   ; preds = %lpad1
   %4 = landingpad { ptr, i32 }
           catch ptr null
   %5 = extractvalue { ptr, i32 } %4, 0
-  tail call void @__clang_call_terminate(ptr %5) #3
+  tail call void @__tsuki_call_terminate(ptr %5) #3
   unreachable
 }
 
@@ -60,7 +60,7 @@ declare ptr @__cxa_begin_catch(ptr)
 declare void @__cxa_end_catch()
 
 ; Function Attrs: noinline noreturn nounwind
-define linkonce_odr hidden void @__clang_call_terminate(ptr) #1 {
+define linkonce_odr hidden void @__tsuki_call_terminate(ptr) #1 {
   %2 = tail call ptr @__cxa_begin_catch(ptr %0) #2
   tail call void @_ZSt9terminatev() #3
   unreachable

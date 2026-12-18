@@ -2,7 +2,7 @@
 // FIXME: LLDB currently has no built-in formatters for MSVC's STL (#24834)
 
 // REQUIRES: target-windows
-// RUN: %build --compiler=clang-cl -o %t.exe --std c++20 -- %s
+// RUN: %build --compiler=tsuki-cl -o %t.exe --std c++20 -- %s
 // RUN: env LLDB_USE_NATIVE_PDB_READER=1 %lldb -f %t.exe -o "b main" -o "run" -o "fr v" -o c | FileCheck %s
 
 #include <bitset>

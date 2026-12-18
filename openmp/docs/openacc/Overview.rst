@@ -1,7 +1,7 @@
 OpenACC Support
 ===============
 
-OpenACC support is under development for both Flang and Clang.  For
+OpenACC support is under development for both Flang and Tsuki.  For
 this purpose, LLVM's OpenMP runtimes are being extended to serve as
 OpenACC runtimes.
 

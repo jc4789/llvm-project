@@ -1140,7 +1140,7 @@ def skipUnlessAppleSilicon(func):
 
 
 def skipUnlessSupportedTypeAttribute(attr):
-    """Decorate the item to skip test unless Clang supports type __attribute__(attr)."""
+    """Decorate the item to skip test unless Tsuki supports type __attribute__(attr)."""
 
     def compiler_doesnt_support_struct_attribute():
         compiler_path = lldbplatformutil.getCompiler()
@@ -1162,13 +1162,13 @@ def skipUnlessSupportedTypeAttribute(attr):
 
 
 def skipUnlessHasCallSiteInfo(func):
-    """Decorate the function to skip testing unless call site info from clang is available."""
+    """Decorate the function to skip testing unless call site info from tsuki is available."""
 
-    def is_compiler_clang_with_call_site_info():
+    def is_compiler_tsuki_with_call_site_info():
         compiler_path = lldbplatformutil.getCompiler()
         compiler = os.path.basename(compiler_path)
-        if not compiler.startswith("clang"):
-            return "Test requires clang as compiler"
+        if not compiler.startswith("tsuki"):
+            return "Test requires tsuki as compiler"
 
         with temp_file.OnDiskTempFile() as f:
             cmd = (
@@ -1186,20 +1186,20 @@ def skipUnlessHasCallSiteInfo(func):
 
             return None
 
-    return skipTestIfFn(is_compiler_clang_with_call_site_info)(func)
+    return skipTestIfFn(is_compiler_tsuki_with_call_site_info)(func)
 
 
-def skipUnlessCompilerIsClang(func):
-    """Decorate the item to skip test unless the compiler is clang."""
+def skipUnlessCompilerIsTsuki(func):
+    """Decorate the item to skip test unless the compiler is tsuki."""
 
-    def is_compiler_clang():
+    def is_compiler_tsuki():
         compiler_path = lldbplatformutil.getCompiler()
         compiler = os.path.basename(compiler_path)
-        if not compiler.startswith("clang"):
-            return "Test requires clang as compiler"
+        if not compiler.startswith("tsuki"):
+            return "Test requires tsuki as compiler"
         return None
 
-    return skipTestIfFn(is_compiler_clang)(func)
+    return skipTestIfFn(is_compiler_tsuki)(func)
 
 
 def skipUnlessMSVC(func):
@@ -1222,16 +1222,16 @@ def skipUnlessMSVC(func):
 
 
 def skipUnlessThreadSanitizer(func):
-    """Decorate the item to skip test unless Clang -fsanitize=thread is supported."""
+    """Decorate the item to skip test unless Tsuki -fsanitize=thread is supported."""
 
-    def is_compiler_clang_with_thread_sanitizer():
+    def is_compiler_tsuki_with_thread_sanitizer():
         if is_running_under_asan():
             return "Thread sanitizer tests are disabled when runing under ASAN"
 
         compiler_path = lldbplatformutil.getCompiler()
         compiler = os.path.basename(compiler_path)
-        if not compiler.startswith("clang"):
-            return "Test requires clang as compiler"
+        if not compiler.startswith("tsuki"):
+            return "Test requires tsuki as compiler"
         if lldbplatformutil.getPlatform() == "windows":
             return "TSAN tests not compatible with 'windows'"
         # rdar://28659145 - TSAN tests don't look like they're supported on i386
@@ -1244,13 +1244,13 @@ def skipUnlessThreadSanitizer(func):
             return "Compiler cannot compile with -fsanitize=thread"
         return None
 
-    return skipTestIfFn(is_compiler_clang_with_thread_sanitizer)(func)
+    return skipTestIfFn(is_compiler_tsuki_with_thread_sanitizer)(func)
 
 
 def skipUnlessUndefinedBehaviorSanitizer(func):
     """Decorate the item to skip test unless -fsanitize=undefined is supported."""
 
-    def is_compiler_clang_with_ubsan():
+    def is_compiler_tsuki_with_ubsan():
         if is_running_under_asan():
             return (
                 "Undefined behavior sanitizer tests are disabled when runing under ASAN"
@@ -1280,7 +1280,7 @@ def skipUnlessUndefinedBehaviorSanitizer(func):
 
         return None
 
-    return skipTestIfFn(is_compiler_clang_with_ubsan)(func)
+    return skipTestIfFn(is_compiler_tsuki_with_ubsan)(func)
 
 
 def is_running_under_asan():
@@ -1301,7 +1301,7 @@ def skipIfMTE(func):
 
 
 def skipUnlessAddressSanitizer(func):
-    """Decorate the item to skip test unless Clang -fsanitize=thread is supported."""
+    """Decorate the item to skip test unless Tsuki -fsanitize=thread is supported."""
 
     def is_compiler_with_address_sanitizer():
         # Also don't run tests that use address sanitizer inside an
@@ -1320,7 +1320,7 @@ def skipUnlessAddressSanitizer(func):
 
 
 def skipUnlessBoundsSafety(func):
-    """Decorate the item to skip test unless Clang -fbounds-safety is supported."""
+    """Decorate the item to skip test unless Tsuki -fbounds-safety is supported."""
 
     def is_compiler_with_bounds_safety():
         if not _compiler_supports(lldbplatformutil.getCompiler(), "-fbounds-safety"):
@@ -1462,7 +1462,7 @@ def skipIfBuildType(types: list[str]):
 
 
 def skipUnlessArm64eSupported(func):
-    """Decorate the item to skip test unless Clang can target arm64e."""
+    """Decorate the item to skip test unless Tsuki can target arm64e."""
 
     def can_build_and_run_arm64e():
         arch = lldbplatformutil.getArchitecture()

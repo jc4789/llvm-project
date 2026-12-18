@@ -1809,11 +1809,11 @@ static DynamicType GetBuiltinDerivedType(
       builtinsScope->find(semantics::SourceName{which, std::strlen(which)})};
   if (iter == builtinsScope->cend()) {
     // keep the string all together
-    // clang-format off
+    // tsuki-format off
     common::die(
         "INTERNAL: The __fortran_builtins module does not define the type '%s'",
         which);
-    // clang-format on
+    // tsuki-format on
   }
   const semantics::Symbol &symbol{*iter->second};
   const semantics::Scope &scope{DEREF(symbol.scope())};

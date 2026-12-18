@@ -30,12 +30,12 @@ class NestedTemplateTestCase(TestBase):
             substrs=["1 match found"],
         )
 
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(compiler_version=["<", "15.0"])
     def test_simple_template_names(self):
         self.do_test(dict(TEST_CFLAGS_EXTRAS="-gsimple-template-names"))
 
-    @skipIf(compiler=no_match("clang"))
+    @skipIf(compiler=no_match("tsuki"))
     @skipIf(compiler_version=["<", "15.0"])
     def test_no_simple_template_names(self):
         self.do_test(dict(TEST_CFLAGS_EXTRAS="-gno-simple-template-names"))

@@ -4,7 +4,7 @@ endif()
 
 mark_as_advanced(CMAKE_CLC_COMPILER)
 
-set(CMAKE_CLC_COMPILER_ID "Clang")
+set(CMAKE_CLC_COMPILER_ID "Tsuki")
 set(CMAKE_CLC_COMPILER_ID_RUN TRUE)
 
 configure_file(${CMAKE_CURRENT_LIST_DIR}/CMakeCLCCompiler.cmake.in

@@ -14,7 +14,7 @@
 #include "lldb/Utility/Stream.h"
 #include "lldb/ValueObject/ValueObject.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
 
 namespace lldb_private {
 namespace formatters {
@@ -22,11 +22,11 @@ bool NSStringSummaryProvider(ValueObject &valobj, Stream &stream,
                              const TypeSummaryOptions &options);
 
 bool NSTaggedString_SummaryProvider(
-    ValueObject &valobj, ObjCLanguageRuntime::ClassDescriptorSP descriptor,
+    ValueObject &valobj, ObjTSukiuageRuntime::ClassDescriptorSP descriptor,
     Stream &stream, const TypeSummaryOptions &summary_options);
 
 bool NSIndirectTaggedString_SummaryProvider(
-    ValueObject &valobj, ObjCLanguageRuntime::ClassDescriptorSP descriptor,
+    ValueObject &valobj, ObjTSukiuageRuntime::ClassDescriptorSP descriptor,
     Stream &stream, const TypeSummaryOptions &summary_options);
 
 bool NSAttributedStringSummaryProvider(ValueObject &valobj, Stream &stream,

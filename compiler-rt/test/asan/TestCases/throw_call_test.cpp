@@ -1,6 +1,6 @@
-// RUN: %clangxx_asan %s -o %t && %run %t
+// RUN: %tsukixx_asan %s -o %t && %run %t
 // http://code.google.com/p/address-sanitizer/issues/detail?id=147 (not fixed).
-// BROKEN: %clangxx_asan %s -o %t -static-libstdc++ && %run %t
+// BROKEN: %tsukixx_asan %s -o %t -static-libstdc++ && %run %t
 
 // MSVC doesn't support GCC style inline ASM
 // UNSUPPORTED: msvc

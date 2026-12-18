@@ -163,17 +163,17 @@ if (FLANG_RT_INCLUDE_CUF)
   find_package(CUDAToolkit REQUIRED)
 endif()
 
-# A recently added check in clang emits warnings for feclearexcept and fesetround:
+# A recently added check in tsuki emits warnings for feclearexcept and fesetround:
 #   'fesetround' used without enabling floating-point exception behavior; use
 #         'pragma STDC FENV_ACCESS ON' or compile with
 #         '-ffp-exception-behavior=maytrap' [-Werror,-Wfenv-access]
 # This breaks the CI build (because of -Werror).
-if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki")
   check_cxx_compiler_flag("-Werror -Wno-fenv-access" CXX_SUPPORTS_NO_FENV_ACCESS_FLAG)
   if (CXX_SUPPORTS_NO_FENV_ACCESS_FLAG)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-fenv-access")
   endif()
-endif()  # Clang
+endif()  # Tsuki
 
 
 ########################
@@ -197,7 +197,7 @@ check_cxx_source_compiles(
 # line via -DFORTRAN_SUPPORTS_REAL16=YES/NO
 check_fortran_quadmath_support()
 
-# Search for clang_rt.builtins library. Need in addition to msvcrt.
+# Search for tsuki_rt.builtins library. Need in addition to msvcrt.
 if (WIN32)
   find_compiler_rt_library(builtins FLANG_RT_BUILTINS_LIBRARY)
 endif ()

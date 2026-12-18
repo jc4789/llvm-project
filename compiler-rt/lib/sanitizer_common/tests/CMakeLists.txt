@@ -1,6 +1,6 @@
 include(CompilerRTCompile)
 
-clang_compiler_add_cxx_check()
+tsuki_compiler_add_cxx_check()
 
 # FIXME: use SANITIZER_COMMON_SUPPORTED_ARCH here
 filter_available_targets(SANITIZER_UNITTEST_SUPPORTED_ARCH x86_64 i386 mips64 mips64el riscv64 sparcv9 sparc)
@@ -86,7 +86,7 @@ set(SANITIZER_TEST_LINK_FLAGS_COMMON
   ${SANITIZER_TEST_CXX_LIBRARIES})
 
 # -gline-tables-only must be enough for these tests, so use it if possible.
-if(COMPILER_RT_TEST_COMPILER_ID MATCHES "Clang")
+if(COMPILER_RT_TEST_COMPILER_ID MATCHES "Tsuki")
   list(APPEND SANITIZER_TEST_CFLAGS_COMMON -gline-tables-only)
 else()
   list(APPEND SANITIZER_TEST_CFLAGS_COMMON -g)
@@ -116,7 +116,7 @@ endif()
 
 # MSVC linker is allocating 1M for the stack by default, which is not
 # enough for the unittests. Some unittests require more than 2M.
-# The default stack size for clang is 8M.
+# The default stack size for tsuki is 8M.
 if(MSVC)
   list(APPEND SANITIZER_TEST_LINK_FLAGS_COMMON -Wl,/STACK:0xC00000)
 elseif (MINGW)
@@ -188,7 +188,7 @@ macro(add_sanitizer_tests_for_arch arch)
     # independent of libc, by linking this binary without libc (here) and
     # executing it (unit test in sanitizer_nolibc_test.cpp).
     get_target_flags_for_arch(${arch} TARGET_FLAGS)
-    clang_compile(sanitizer_nolibc_test_main.${arch}.o
+    tsuki_compile(sanitizer_nolibc_test_main.${arch}.o
                   sanitizer_nolibc_test_main.cpp
                   CFLAGS ${SANITIZER_TEST_CFLAGS_COMMON} ${TARGET_FLAGS}
                   DEPS ${SANITIZER_TEST_COMPILE_DEPS})
@@ -204,7 +204,7 @@ macro(add_sanitizer_tests_for_arch arch)
 endmacro()
 
 if(COMPILER_RT_CAN_EXECUTE_TESTS AND NOT ANDROID)
-  # We use just-built clang to build sanitizer_common unittests, so we must
+  # We use just-built tsuki to build sanitizer_common unittests, so we must
   # be sure that produced binaries would work.
   if(APPLE)
     add_sanitizer_common_lib("RTSanitizerCommon.test.osx"

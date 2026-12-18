@@ -78,7 +78,7 @@ public:
   void EmitDefaultArgValuesTable(const CodeGenIntrinsicTable &Ints,
                                  raw_ostream &OS);
   void EmitIntrinsicToBuiltinMap(const CodeGenIntrinsicTable &Ints,
-                                 bool IsClang, raw_ostream &OS);
+                                 bool IsTsuki, raw_ostream &OS);
 };
 
 // Helper class to use with `TableGen::Emitter::OptClass`.
@@ -139,7 +139,7 @@ void IntrinsicEmitter::run(raw_ostream &OS, bool Enums) {
     // Emit the default-argument values table and lookup function.
     EmitDefaultArgValuesTable(Ints, OS);
 
-    // Emit code to translate Clang builtins into LLVM intrinsics.
+    // Emit code to translate Tsuki builtins into LLVM intrinsics.
     EmitIntrinsicToBuiltinMap(Ints, true, OS);
 
     // Emit code to translate MS builtins into LLVM intrinsics.
@@ -1022,9 +1022,9 @@ Intrinsic::getAllDefaultArgValues(ID IID) {
 }
 
 void IntrinsicEmitter::EmitIntrinsicToBuiltinMap(
-    const CodeGenIntrinsicTable &Ints, bool IsClang, raw_ostream &OS) {
-  StringRef CompilerName = IsClang ? "Clang" : "MS";
-  StringRef UpperCompilerName = IsClang ? "CLANG" : "MS";
+    const CodeGenIntrinsicTable &Ints, bool IsTsuki, raw_ostream &OS) {
+  StringRef CompilerName = IsTsuki ? "Tsuki" : "MS";
+  StringRef UpperCompilerName = IsTsuki ? "TSUKI" : "MS";
 
   // map<TargetPrefix, pair<map<BuiltinName, EnumName>, CommonPrefix>.
   // Note that we iterate over both the maps in the code below and both
@@ -1038,7 +1038,7 @@ void IntrinsicEmitter::EmitIntrinsicToBuiltinMap(
   std::map<StringRef, BIMEntryTy> BuiltinMap;
 
   for (const CodeGenIntrinsic &Int : Ints) {
-    StringRef BuiltinName = IsClang ? Int.ClangBuiltinName : Int.MSBuiltinName;
+    StringRef BuiltinName = IsTsuki ? Int.TsukiBuiltinName : Int.MSBuiltinName;
     if (BuiltinName.empty())
       continue;
     // Get the map for this target prefix.

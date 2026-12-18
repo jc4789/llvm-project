@@ -334,7 +334,7 @@ macro(_mlir_python_eh_rtti_flags)
   set(eh_rtti_enable)
   if(MSVC)
     set(eh_rtti_enable /EHsc /GR)
-  elseif(LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL)
+  elseif(LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL)
     set(eh_rtti_enable -frtti -fexceptions)
   endif()
 endmacro()
@@ -372,7 +372,7 @@ function(build_nanobind_lib)
   )
 
   if(NOT MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES
-     AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
+     AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL))
     # Avoid some warnings from upstream nanobind.
     # If a superproject set MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES, let
     # the super project handle compile options as it wishes.
@@ -1043,7 +1043,7 @@ function(add_mlir_python_extension libname extname nb_library_target_name)
   endif()
 
   if (NOT MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES
-      AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
+      AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL))
     # Avoid some warnings from upstream nanobind.
     # If a superproject set MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES, let
     # the super project handle compile options as it wishes.

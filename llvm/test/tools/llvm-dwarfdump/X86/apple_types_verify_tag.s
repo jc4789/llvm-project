@@ -14,7 +14,7 @@
 	.comm	_i,4,2                  ## @i
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"clang version 6.0.0 (trunk 309427) (llvm/trunk 309432)" ## string offset=0
+	.asciz	"tsuki version 6.0.0 (trunk 309427) (llvm/trunk 309432)" ## string offset=0
 	.asciz	"basic.c"               ## string offset=55
 	.asciz	"/Users/sgravani/Development/tests" ## string offset=63
 	.asciz	"i"                     ## string offset=97

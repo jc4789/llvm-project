@@ -6,13 +6,13 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/Basic/TargetInfo.h"
+#include "tsuki/AST/ASTContext.h"
+#include "tsuki/Basic/TargetInfo.h"
 
 #include "Cocoa.h"
 
 #include "Plugins/LanguageRuntime/ObjC/AppleObjCRuntime/AppleObjCRuntime.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 
 #include "lldb/DataFormatters/FormattersHelpers.h"
 #include "lldb/Expression/FunctionCaller.h"
@@ -330,12 +330,12 @@ bool lldb_private::formatters::NSArraySummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -449,7 +449,7 @@ lldb_private::formatters::NSArrayMSyntheticFrontEndBase::
     NSArrayMSyntheticFrontEndBase(lldb::ValueObjectSP valobj_sp)
     : SyntheticChildrenFrontEnd(*valobj_sp), m_exe_ctx_ref(), m_id_type() {
   if (valobj_sp) {
-    TypeSystemClangSP scratch_ts_sp = ScratchTypeSystemClang::GetForTarget(
+    TypeSystemTsukiSP scratch_ts_sp = ScratchTypeSystemTsuki::GetForTarget(
         *valobj_sp->GetExecutionContextRef().GetTargetSP());
     if (scratch_ts_sp)
       m_id_type = CompilerType(
@@ -579,7 +579,7 @@ lldb_private::formatters::GenericNSArrayISyntheticFrontEnd<D32, D64, Inline>::
   if (valobj_sp) {
     CompilerType type = valobj_sp->GetCompilerType();
     if (type) {
-      TypeSystemClangSP scratch_ts_sp = ScratchTypeSystemClang::GetForTarget(
+      TypeSystemTsukiSP scratch_ts_sp = ScratchTypeSystemTsuki::GetForTarget(
           *valobj_sp->GetExecutionContextRef().GetTargetSP());
       if (scratch_ts_sp)
         m_id_type = scratch_ts_sp->GetType(
@@ -727,8 +727,8 @@ lldb_private::formatters::NSArray1SyntheticFrontEnd::GetChildAtIndex(
   static const ConstString g_zero("[0]");
 
   if (idx == 0) {
-    TypeSystemClangSP scratch_ts_sp =
-        ScratchTypeSystemClang::GetForTarget(*m_backend.GetTargetSP());
+    TypeSystemTsukiSP scratch_ts_sp =
+        ScratchTypeSystemTsuki::GetForTarget(*m_backend.GetTargetSP());
     if (scratch_ts_sp) {
       CompilerType id_type(scratch_ts_sp->GetBasicType(lldb::eBasicTypeObjCID));
       return m_backend.GetSyntheticChildAtOffset(
@@ -749,7 +749,7 @@ lldb_private::formatters::NSArraySyntheticFrontEndCreator(
   if (!process_sp)
     return nullptr;
   AppleObjCRuntime *runtime = llvm::dyn_cast_or_null<AppleObjCRuntime>(
-      ObjCLanguageRuntime::Get(*process_sp));
+      ObjTSukiuageRuntime::Get(*process_sp));
   if (!runtime)
     return nullptr;
 
@@ -763,7 +763,7 @@ lldb_private::formatters::NSArraySyntheticFrontEndCreator(
       return nullptr;
   }
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(*valobj_sp));
 
   if (!descriptor || !descriptor->IsValid())

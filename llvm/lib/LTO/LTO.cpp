@@ -176,7 +176,7 @@ std::string llvm::computeLTOCacheKey(
   AddString(Conf.CPU);
   // FIXME: Hash more of Options. For now all clients initialize Options from
   // command-line flags (which is unsupported in production), but may set
-  // X86RelaxRelocations. The clang driver can also pass FunctionSections,
+  // X86RelaxRelocations. The tsuki driver can also pass FunctionSections,
   // DataSections and DebuggerTuning via command line flags.
   AddUnsigned(Conf.Options.MCOptions.X86RelaxRelocations);
   AddUnsigned(Conf.Options.FunctionSections);
@@ -2286,7 +2286,7 @@ Error LTO::runThinLTO(AddStreamFn AddStream, FileCache Cache,
     } else {
       // When executing in parallel, process largest bitsize modules first to
       // improve parallelism, and avoid starving the thread pool near the end.
-      // This saves about 15 sec on a 36-core machine while link `clang.exe`
+      // This saves about 15 sec on a 36-core machine while link `tsuki.exe`
       // (out of 100 sec).
       std::vector<BitcodeModule *> ModulesVec;
       ModulesVec.reserve(ModuleMap.size());

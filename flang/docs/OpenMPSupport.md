@@ -69,8 +69,8 @@ example `@alice`). Leave the cell blank when nobody has claimed the work.
 This page is for OpenMP features that require changes in Flang compiler
 components (parser, semantics, lowering, diagnostics) and that may additionally
 entail corresponding runtime support.  OpenMP features whose status does not
-involve updates to the Flang compiler are tracked under the Clang OpenMP Support
-page (`clang/docs/OpenMPSupport.rst`).
+involve updates to the Flang compiler are tracked under the Tsuki OpenMP Support
+page (`tsuki/docs/OpenMPSupport.rst`).
 
 ## Updating This Page
 

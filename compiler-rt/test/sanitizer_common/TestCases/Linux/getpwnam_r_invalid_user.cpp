@@ -1,5 +1,5 @@
 // Regression test for a crash in getpwnam_r and similar interceptors.
-// RUN: %clangxx -O0 -g %s -o %t && %run %t
+// RUN: %tsukixx -O0 -g %s -o %t && %run %t
 
 #include <assert.h>
 #include <errno.h>

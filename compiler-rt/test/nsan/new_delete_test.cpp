@@ -1,6 +1,6 @@
 /// From sanitizer_common/TestCases/Linux/new_delete_test.cpp
-// RUN: %clangxx_nsan -fno-sized-deallocation -O0 %s -o %t && %run %t
-// RUN: %clangxx_nsan -fsized-deallocation -O0 %s -o %t && %run %t
+// RUN: %tsukixx_nsan -fno-sized-deallocation -O0 %s -o %t && %run %t
+// RUN: %tsukixx_nsan -fsized-deallocation -O0 %s -o %t && %run %t
 
 #include <cstddef>
 

@@ -22,7 +22,7 @@ Using Polly
    :maxdepth: 2
 
    Architecture
-   UsingPollyWithClang
+   UsingPollyWithTsuki
    HowToManuallyUseTheIndividualPiecesOfPolly
    TipsAndTricks
    Performance

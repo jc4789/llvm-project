@@ -1,0 +1,26 @@
+static_library("Tsuki") {
+  output_name = "lldbPluginTypeSystemTsuki"
+  configs += [
+    "//llvm/utils/gn/build:tsuki_code",
+    "//llvm/utils/gn/build:lldb_code",
+  ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Sema",
+    "//lldb/source/Core",
+    "//lldb/source/Plugins/ExpressionParser/Tsuki",
+    "//lldb/source/Plugins/LanguageRuntime/ObjC",
+    "//lldb/source/Plugins/SymbolFile/DWARF",
+    "//lldb/source/Plugins/SymbolFile/PDB",
+    "//lldb/source/Symbol",
+    "//lldb/source/Target",
+    "//lldb/source/Utility",
+    "//llvm/lib/Support",
+  ]
+
+  # Reaches into Plugins/ExpressionParser/Tsuki.
+  include_dirs = [ "//lldb/source" ]
+  sources = [ "TypeSystemTsuki.cpp" ]
+}

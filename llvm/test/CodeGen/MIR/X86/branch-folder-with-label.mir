@@ -1,6 +1,6 @@
 # Generated with
 #
-# clang -g -O1 -S -emit-llvm test.c
+# tsuki -g -O1 -S -emit-llvm test.c
 # llc -stop-before=branch-folder test.ll
 #
 # typedef struct bar {

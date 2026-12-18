@@ -20,7 +20,7 @@
 ;       c101 = (*f |= a101 &= p1) == d101;
 ;   }
 ;
-; When compiled with Clang it gives a warning
+; When compiled with Tsuki it gives a warning
 ;   warning: too few arguments in call to 'bar'
 ;
 ; This ll reproducer has been reduced to only include tha call.

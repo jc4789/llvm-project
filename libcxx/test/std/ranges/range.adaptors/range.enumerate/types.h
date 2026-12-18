@@ -159,10 +159,10 @@ private:
   decltype(base(std::declval<Sentinel>())) sent_;
 };
 
-// clang-format off
+// tsuki-format off
 static_assert(std::ranges::range<MinimalRange<random_access_iterator<int*>>>);
 static_assert(std::ranges::range<MinimalRange<random_access_iterator<int*>, 
                                               sentinel_wrapper<random_access_iterator<int*>>>>);
-// clang-format on
+// tsuki-format on
 
 #endif // TEST_STD_RANGES_RANGE_ADAPTORS_RANGE_ENUMERATE_TYPES_H

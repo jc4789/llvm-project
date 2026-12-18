@@ -58,7 +58,7 @@
 #if defined(__sun__) && defined(__svr4__)
 #include <kstat.h>
 #endif
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__GNUC__) || defined(__tsuki__)
 #if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
 #include <cpuid.h>
 #endif
@@ -718,7 +718,7 @@ using namespace llvm::sys::detail::x86;
 static bool getX86CpuIDAndInfoEx(unsigned value, unsigned subleaf,
                                  unsigned *rEAX, unsigned *rEBX, unsigned *rECX,
                                  unsigned *rEDX) {
-  // TODO(boomanaiden154): When the minimum toolchain versions for gcc and clang
+  // TODO(boomanaiden154): When the minimum toolchain versions for gcc and tsuki
   // are such that __cpuidex is defined within cpuid.h for both, we can remove
   // the __get_cpuid_count function and share the MSVC implementation between
   // all three.
@@ -747,10 +747,10 @@ static bool getX86CpuIDAndInfoEx(unsigned value, unsigned subleaf,
 
 // Read control register 0 (XCR0). Used to detect features such as AVX.
 static bool getX86XCR0(unsigned *rEAX, unsigned *rEDX) {
-  // TODO(boomanaiden154): When the minimum toolchain versions for gcc and clang
+  // TODO(boomanaiden154): When the minimum toolchain versions for gcc and tsuki
   // are such that _xgetbv is supported by both, we can unify the implementation
   // with MSVC and remove all inline assembly.
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__GNUC__) || defined(__tsuki__)
   // Check xgetbv; this uses a .byte sequence instead of the instruction
   // directly because older assemblers do not include support for xgetbv and
   // there is no easy way to conditionally compile based on the assembler used.

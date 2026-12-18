@@ -37,9 +37,9 @@ void f1() {
   // CHECK: x0_mappedptr != null
 
 #pragma omp target enter data map(to : p[0 : 0]) // Implies: attach(auto)
-  // clang-format off
+  // tsuki-format off
   // DEBUG: omptarget --> Treating ATTACH(auto) as ATTACH(always) because LIBOMPTARGET_TREAT_ATTACH_AUTO_AS_ALWAYS is true
-  // clang-format on
+  // tsuki-format on
 
 #pragma omp target map(present, alloc : p) map(from : p0_deviceaddr)
   {

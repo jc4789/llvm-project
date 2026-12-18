@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -O0 %s -o %t && %run %t
+// RUN: %tsukixx_msan -O0 %s -o %t && %run %t
 
 int main(void) {
   int i;

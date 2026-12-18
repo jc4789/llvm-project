@@ -1,6 +1,6 @@
 // Test that ASan doesn't raise false alarm when MSG_TRUNC is present.
 //
-// RUN: %clangxx %s -o %t && %run %t 2>&1
+// RUN: %tsukixx %s -o %t && %run %t 2>&1
 //
 // UNSUPPORTED: android
 

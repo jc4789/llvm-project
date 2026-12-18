@@ -20,7 +20,7 @@
 #endif
 
 #include "Plugins/Platform/gdb-server/PlatformRemoteGDBServer.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Breakpoint/BreakpointLocation.h"
 #include "lldb/Breakpoint/BreakpointSite.h"
 #include "lldb/Core/Debugger.h"
@@ -358,11 +358,11 @@ uint32_t PlatformWindows::DoLoadImage(Process *process,
         invocation->DeallocateFunctionResults(context, injected_parameters);
       });
 
-  TypeSystemClangSP scratch_ts_sp =
-      ScratchTypeSystemClang::GetForTarget(process->GetTarget());
+  TypeSystemTsukiSP scratch_ts_sp =
+      ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
   if (!scratch_ts_sp) {
     error = Status::FromErrorString(
-        "LoadLibrary error: unable to get (clang) type system");
+        "LoadLibrary error: unable to get (tsuki) type system");
     return LLDB_INVALID_IMAGE_TOKEN;
   }
 
@@ -677,7 +677,7 @@ PlatformWindows::GetSoftwareBreakpointTrapOpcode(Target &target,
 std::unique_ptr<UtilityFunction>
 PlatformWindows::MakeLoadImageUtilityFunction(ExecutionContext &context,
                                               Status &status) {
-  // FIXME(compnerd) `-fdeclspec` is not passed to the clang instance?
+  // FIXME(compnerd) `-fdeclspec` is not passed to the tsuki instance?
   static constexpr const char kLoaderDecls[] = R"(
 extern "C" {
 // errhandlingapi.h
@@ -797,8 +797,8 @@ void * __lldb_LoadLibraryHelper(const wchar_t *name, const wchar_t *paths,
     return nullptr;
   }
 
-  TypeSystemClangSP scratch_ts_sp =
-      ScratchTypeSystemClang::GetForTarget(target);
+  TypeSystemTsukiSP scratch_ts_sp =
+      ScratchTypeSystemTsuki::GetForTarget(target);
   if (!scratch_ts_sp)
     return nullptr;
 
@@ -842,7 +842,7 @@ void * __lldb_LoadLibraryHelper(const wchar_t *name, const wchar_t *paths,
 Status PlatformWindows::EvaluateLoaderExpression(Process *process,
                                                  const char *expression,
                                                  ValueObjectSP &value) {
-  // FIXME(compnerd) `-fdeclspec` is not passed to the clang instance?
+  // FIXME(compnerd) `-fdeclspec` is not passed to the tsuki instance?
   static constexpr const char kLoaderDecls[] = R"(
 extern "C" {
 // libloaderapi.h

@@ -594,15 +594,15 @@ public:
     m_sdk_build = std::move(sdk_build);
   }
 
-  // Override this to return true if your platform supports Clang modules. You
-  // may also need to override AddClangModuleCompilationOptions to pass the
-  // right Clang flags for your platform.
+  // Override this to return true if your platform supports Tsuki modules. You
+  // may also need to override AddTsukiModuleCompilationOptions to pass the
+  // right Tsuki flags for your platform.
   virtual bool SupportsModules() { return false; }
 
   // Appends the platform-specific options required to find the modules for the
   // current platform.
   virtual void
-  AddClangModuleCompilationOptions(Target *target,
+  AddTsukiModuleCompilationOptions(Target *target,
                                    std::vector<std::string> &options);
 
   FileSpec GetWorkingDirectory();

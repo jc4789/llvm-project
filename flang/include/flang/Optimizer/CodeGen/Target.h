@@ -151,7 +151,7 @@ public:
   // used by C/C++ compiler that builds Fortran runtime. As in the above
   // example the callee will expect the caller to zero extend the second
   // argument up to the size of the C/C++'s 'int' type.
-  // The corresponding handling in clang is done in
+  // The corresponding handling in tsuki is done in
   // DefaultABIInfo::classifyArgumentType(), and the logic may brielfy
   // be explained as some sort of extension is required if the integer
   // type is shorter than the size of 'int' for the target.
@@ -165,7 +165,7 @@ public:
   // It is not clear how to handle signless integer types.
   // From the point of Fortran-C interface all supported integer types
   // seem to be signed except for CFI_type_Bool/bool that is supported
-  // via signless 'i1', but that is treated as unsigned type by clang
+  // via signless 'i1', but that is treated as unsigned type by tsuki
   // (e.g. 'bool' arguments are using 'zeroext' ABI).
   virtual Marshalling integerArgumentType(mlir::Location loc,
                                           mlir::IntegerType argTy) const = 0;

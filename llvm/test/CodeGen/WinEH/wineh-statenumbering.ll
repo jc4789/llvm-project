@@ -214,4 +214,4 @@ attributes #1 = { noreturn }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.8.0 (trunk 245153) (llvm/trunk 245238)"}
+!0 = !{!"tsuki version 3.8.0 (trunk 245153) (llvm/trunk 245238)"}

@@ -1,0 +1,13 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("TsukiApplyReplacementsTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-apply-replacements",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Tooling/Core",
+    "//tsuki/lib/Tooling/Refactoring",
+  ]
+  include_dirs = [ "//tsuki-tools-extra/tsuki-apply-replacements/include" ]
+  sources = [ "ApplyReplacementsTest.cpp" ]
+}

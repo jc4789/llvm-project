@@ -1,4 +1,4 @@
-# clang-format off
+# tsuki-format off
 # REQUIRES: lld, x86
 
 # RUN: llvm-mc -triple=x86_64-windows-msvc --filetype=obj %s > %t.obj
@@ -7,7 +7,7 @@
 # RUN:     %p/Inputs/local-variables-registers.lldbinit 2>&1 | FileCheck %s
 
 # This file is compiled from following source file:
-# clang-cl /Z7 /O1 /Falocal-variables-registers.s a.cpp
+# tsuki-cl /Z7 /O1 /Falocal-variables-registers.s a.cpp
 # struct S {
 #   int x;
 #   char y;
@@ -255,7 +255,7 @@ main:                                   # @main
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"clang version 13.0.0"          # Null-terminated compiler version string
+	.asciz	"tsuki version 13.0.0"          # Null-terminated compiler version string
 	.p2align	2
 .Ltmp12:
 .Ltmp10:

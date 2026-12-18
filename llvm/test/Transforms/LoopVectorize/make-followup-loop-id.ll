@@ -6,7 +6,7 @@
 ; loop should be applied to the vector loop as well.
 ;
 ; void f(float *a, float x) {
-;   #pragma clang loop vectorize(enable) unroll_count(8)
+;   #pragma tsuki loop vectorize(enable) unroll_count(8)
 ;   for (int i = 0; i < 1024; i++) {
 ;     a[i] *= x;
 ;   }

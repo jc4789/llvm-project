@@ -36,5 +36,5 @@ declare i32 @foo(ptr %arg)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 5.0.0 (trunk 304489)"}
+!1 = !{!"tsuki version 5.0.0 (trunk 304489)"}
 !2 = !{!"branch_weights", i32 2000, i32 1}

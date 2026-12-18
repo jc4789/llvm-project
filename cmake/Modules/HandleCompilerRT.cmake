@@ -53,8 +53,8 @@ endfunction()
 function(find_compiler_rt_library name variable)
   cmake_parse_arguments(ARG "SHARED" "TARGET;FLAGS" "" ${ARGN})
   # While we can use compiler-rt runtimes with other compilers, we need to
-  # query the compiler for runtime location and thus we require Clang.
-  if(NOT CMAKE_CXX_COMPILER_ID MATCHES Clang)
+  # query the compiler for runtime location and thus we require Tsuki.
+  if(NOT CMAKE_CXX_COMPILER_ID MATCHES Tsuki)
     set(${variable} "NOTFOUND" PARENT_SCOPE)
     return()
   endif()
@@ -63,21 +63,21 @@ function(find_compiler_rt_library name variable)
     set(target "${CMAKE_CXX_COMPILER_TARGET}")
   endif()
   if(NOT DEFINED COMPILER_RT_LIBRARY_builtins_${target})
-    # If the cache variable is not defined, invoke Clang and then
+    # If the cache variable is not defined, invoke Tsuki and then
     # set it with cache_compiler_rt_library.
-    set(clang_command ${CMAKE_CXX_COMPILER} "${ARG_FLAGS}")
+    set(tsuki_command ${CMAKE_CXX_COMPILER} "${ARG_FLAGS}")
     if(target)
-      list(APPEND clang_command "--target=${target}")
+      list(APPEND tsuki_command "--target=${target}")
     endif()
     get_property(cxx_flags CACHE CMAKE_CXX_FLAGS PROPERTY VALUE)
     string(REPLACE " " ";" cxx_flags "${cxx_flags}")
-    list(APPEND clang_command ${cxx_flags})
+    list(APPEND tsuki_command ${cxx_flags})
     set(cmd_prefix "")
-    if(MSVC AND ${CMAKE_CXX_COMPILER_ID} MATCHES "Clang")
-      set(cmd_prefix "/clang:")
+    if(MSVC AND ${CMAKE_CXX_COMPILER_ID} MATCHES "Tsuki")
+      set(cmd_prefix "/tsuki:")
     endif()
     execute_process(
-      COMMAND ${clang_command} "${cmd_prefix}--rtlib=compiler-rt" "${cmd_prefix}-print-libgcc-file-name"
+      COMMAND ${tsuki_command} "${cmd_prefix}--rtlib=compiler-rt" "${cmd_prefix}-print-libgcc-file-name"
       RESULT_VARIABLE had_error
       OUTPUT_VARIABLE library_file
     )
@@ -86,7 +86,7 @@ function(find_compiler_rt_library name variable)
     get_filename_component(dirname ${library_file} DIRECTORY)
     if(APPLE)
       execute_process(
-        COMMAND ${clang_command} "--print-resource-dir"
+        COMMAND ${tsuki_command} "--print-resource-dir"
         RESULT_VARIABLE had_error
         OUTPUT_VARIABLE resource_dir
       )
@@ -94,7 +94,7 @@ function(find_compiler_rt_library name variable)
       set(dirname "${resource_dir}/lib/darwin")
     endif()
     get_filename_component(basename ${library_file} NAME)
-    if(basename MATCHES ".*clang_rt\.([a-z0-9_\-]+)\.(a|lib)")
+    if(basename MATCHES ".*tsuki_rt\.([a-z0-9_\-]+)\.(a|lib)")
       set(from_name ${CMAKE_MATCH_1})
       get_component_name(${CMAKE_MATCH_1} to_name)
       string(REPLACE "${from_name}" "${to_name}" basename "${basename}")
@@ -107,7 +107,7 @@ function(find_compiler_rt_library name variable)
     return()
   endif()
   if(NOT DEFINED COMPILER_RT_LIBRARY_${name}_${target})
-    # Clang gives only the builtins library path. Other library paths are
+    # Tsuki gives only the builtins library path. Other library paths are
     # obtained by substituting "builtins" with ${name} in the builtins
     # path and then checking if the resultant path exists. The result of
     # this check is also cached by cache_compiler_rt_library.

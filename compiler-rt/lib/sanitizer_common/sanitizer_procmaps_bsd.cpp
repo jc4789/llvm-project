@@ -15,10 +15,10 @@
 #include "sanitizer_common.h"
 #include "sanitizer_procmaps.h"
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <sys/sysctl.h>
-// clang-format on
+// tsuki-format on
 #include <unistd.h>
 #if SANITIZER_FREEBSD
 #include <sys/user.h>

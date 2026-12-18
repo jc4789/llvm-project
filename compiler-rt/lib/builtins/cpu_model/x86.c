@@ -18,7 +18,7 @@
 
 #include <cpuid.h>
 
-// 機能の番号は、clang が __builtin_cpu_supports から読む bit の位置
+// 機能の番号は、tsuki が __builtin_cpu_supports から読む bit の位置
 // （llvm/TargetParser/X86TargetParser.def の ABI_VALUE）と同じ。
 enum ProcessorFeatures {
   FEATURE_CMOV = 0,
@@ -144,8 +144,8 @@ enum ProcessorFeatures {
   CPU_FEATURE_MAX
 };
 
-// 機能の番号 F は、語 F / 64 の bit F % 64。clang が __builtin_cpu_supports を
-// 組む時の形（clang/lib/CodeGen/TargetBuiltins/X86.cpp の emitNocturneCpuSupports）
+// 機能の番号 F は、語 F / 64 の bit F % 64。tsuki が __builtin_cpu_supports を
+// 組む時の形（tsuki/lib/CodeGen/TargetBuiltins/X86.cpp の emitNocturneCpuSupports）
 // と同じ。
 #define CPU_FEATURE_WORDS ((CPU_FEATURE_MAX + 63) / 64)
 COMPILER_RT_ABI uint64_t __cpu_features[CPU_FEATURE_WORDS];

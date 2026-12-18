@@ -77,7 +77,7 @@ using u32string _LIBCPP_AVAILABILITY_PMR = basic_string<char32_t>;
 
 #endif // _LIBCPP_STD_VER >= 17
 
-// clang-format off
+// tsuki-format off
 template <class _CharT, class _Traits, class _Allocator>
 class _LIBCPP_PREFERRED_NAME(string)
 #if _LIBCPP_HAS_WIDE_CHARACTERS
@@ -100,7 +100,7 @@ class _LIBCPP_PREFERRED_NAME(string)
       _LIBCPP_PREFERRED_NAME(pmr::u32string)
 #endif
       basic_string;
-// clang-format on
+// tsuki-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

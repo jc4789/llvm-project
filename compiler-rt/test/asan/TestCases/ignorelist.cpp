@@ -3,13 +3,13 @@
 // RUN: echo "fun:*brokenFunction*" > %tmp
 // RUN: echo "global:*badGlobal*" >> %tmp
 // RUN: echo "src:*ignorelist-extra.cpp" >> %tmp
-// RUN: %clangxx_asan -fsanitize-ignorelist=%tmp -O0 %s -o %t \
+// RUN: %tsukixx_asan -fsanitize-ignorelist=%tmp -O0 %s -o %t \
 // RUN: %p/Helpers/ignorelist-extra.cpp && %run %t 2>&1
-// RUN: %clangxx_asan -fsanitize-ignorelist=%tmp -O1 %s -o %t \
+// RUN: %tsukixx_asan -fsanitize-ignorelist=%tmp -O1 %s -o %t \
 // RUN: %p/Helpers/ignorelist-extra.cpp && %run %t 2>&1
-// RUN: %clangxx_asan -fsanitize-ignorelist=%tmp -O2 %s -o %t \
+// RUN: %tsukixx_asan -fsanitize-ignorelist=%tmp -O2 %s -o %t \
 // RUN: %p/Helpers/ignorelist-extra.cpp && %run %t 2>&1
-// RUN: %clangxx_asan -fsanitize-ignorelist=%tmp -O3 %s -o %t \
+// RUN: %tsukixx_asan -fsanitize-ignorelist=%tmp -O3 %s -o %t \
 // RUN: %p/Helpers/ignorelist-extra.cpp && %run %t 2>&1
 
 // badGlobal is accessed improperly, but we ignorelisted it. Align

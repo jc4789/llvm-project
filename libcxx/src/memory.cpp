@@ -136,7 +136,7 @@ __sp_mut& __get_sp_mut(const void* p) {
 #if _LIBCPP_AVAILABILITY_MINIMUM_HEADER_VERSION < 21
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmissing-prototypes")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmissing-prototypes")
 // This function only exists for ABI compatibility and we therefore don't provide a declaration in the headers
 _LIBCPP_EXPORTED_FROM_ABI void* align(size_t alignment, size_t size, void*& ptr, size_t& space) {
   return __align_inline::align(alignment, size, ptr, space);

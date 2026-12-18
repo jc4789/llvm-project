@@ -1,4 +1,4 @@
-## clang++ -fbasic-block-sections=all -ffunction-sections -g2 -gdwarf-4 -gsplit-dwarf -fdebug-compilation-dir='.'
+## tsuki++ -fbasic-block-sections=all -ffunction-sections -g2 -gdwarf-4 -gsplit-dwarf -fdebug-compilation-dir='.'
 ## __attribute__((always_inline))
 ## int doStuffOther(int val) {
 ##   if (val)
@@ -298,7 +298,7 @@ _Z9mainOtheriPPKc.__part.2:             # %_Z12doStuffOtheri.exit
 .Linfo_string11:
 	.asciz	"char"                          # string offset=114
 .Linfo_string12:
-	.asciz	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)" # string offset=119
+	.asciz	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)" # string offset=119
 .Linfo_string13:
 	.asciz	"mainOther.cpp"                 # string offset=223
 .Linfo_string14:
@@ -703,7 +703,7 @@ _Z9mainOtheriPPKc.__part.2:             # %_Z12doStuffOtheri.exit
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)"
+	.ident	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

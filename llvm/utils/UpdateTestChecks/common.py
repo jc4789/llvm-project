@@ -1111,7 +1111,7 @@ class FunctionTestBuilder:
                         self._func_order[prefix].append(func)
                     else:
                         # An earlier RUN line used this check prefixes but didn't produce
-                        # a body for this function. This happens in Clang tests that use
+                        # a body for this function. This happens in Tsuki tests that use
                         # preprocesser directives to exclude individual functions from some
                         # RUN lines.
                         self._func_dict[prefix][func] = None
@@ -2541,7 +2541,7 @@ METADATA_FILTERS = [
     (
         r"(?<=\")(.+ )?(\w+ version )[\d.]+(?:[^\" ]*)(?: \([^)]+\))?",
         r"{{.*}}\2{{.*}}",
-    ),  # preface with glob also, to capture optional CLANG_VENDOR
+    ),  # preface with glob also, to capture optional TSUKI_VENDOR
     (r'(!DIFile\(filename: ")(.+/)?([^/]+", directory: )"[^"]*"', r"\1{{.*}}\3{{.*}}"),
 ]
 METADATA_FILTERS_RE = [(re.compile(f), r) for (f, r) in METADATA_FILTERS]
@@ -2732,7 +2732,7 @@ def get_autogennote_suffix(parser, args):
             "opt_binary",
             "llc_binary",
             "llubi_binary",
-            "clang",
+            "tsuki",
             "opt",
             "llvm_bin",
             "verbose",

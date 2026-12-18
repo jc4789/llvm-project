@@ -24,7 +24,7 @@ class TestFrameVarDILGlobalVariableLookup(TestBase):
         oslist=[lldbplatformutil.getDarwinOSTriples()],
     )
     @expectedFailureAll(
-        compiler="clang",
+        compiler="tsuki",
         compiler_version=["<", "19.0"],
         oslist=[lldbplatformutil.getDarwinOSTriples()],
     )

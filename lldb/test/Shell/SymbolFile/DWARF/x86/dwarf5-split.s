@@ -84,7 +84,7 @@ i:
 .Linfo_string2:
 	.asciz	"main"
 .Linfo_string3:
-	.asciz	"hand-tuned clang output"
+	.asciz	"hand-tuned tsuki output"
 .Linfo_string4:
 	.asciz	"hello.c"
 .Linfo_string5:

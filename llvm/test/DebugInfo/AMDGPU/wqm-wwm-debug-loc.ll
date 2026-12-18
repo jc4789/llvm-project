@@ -40,7 +40,7 @@ declare i32 @llvm.amdgcn.strict.wqm.i32(i32)
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!4, !5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "wqm_wwm_test.cl", directory: "/tmp")
 !2 = !{}
 !4 = !{i32 2, !"Dwarf Version", i32 4}

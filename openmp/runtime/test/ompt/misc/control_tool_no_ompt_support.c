@@ -1,6 +1,6 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomp-compile-and-run
-// clang-format on
+// tsuki-format on
 
 #include <omp.h>
 #include <stdio.h>
@@ -12,11 +12,11 @@ int main() {
     printf("control_tool result = %d\n", result);
   }
 
-  // clang-format off
+  // tsuki-format off
   // Check if libomp correctly reports -2 (no tool) if no tool is attached.
 
   // CHECK: control_tool result = -2
-  // clang-format on
+  // tsuki-format on
 
   return 0;
 }

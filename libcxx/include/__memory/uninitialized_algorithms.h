@@ -424,7 +424,7 @@ _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX14 void __uninitialized_allocat
     __guard.__complete();
     std::__allocator_destroy(__alloc, __first, __last);
   } else {
-    // Casting to void* to suppress clang complaining that this is technically UB.
+    // Casting to void* to suppress tsuki complaining that this is technically UB.
     __builtin_memcpy(static_cast<void*>(std::__to_address(__result)),
                      std::__to_address(__first),
                      sizeof(_ValueType) * (__last - __first));

@@ -38,4 +38,4 @@
 ; CHECK-NEXT:     62b:	ret                                    fib:8
 
 ; symbolize.perfbin is from the following compile commands:
-; clang %S/Inputs/symbolize.ll -shared -fPIC -o %S/Inputs/symbolize.perfbin
+; tsuki %S/Inputs/symbolize.ll -shared -fPIC -o %S/Inputs/symbolize.perfbin

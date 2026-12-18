@@ -1776,14 +1776,14 @@ static __inline void _xend() {
 /* This is a macro, the argument must be a single byte constant which can be
    evaluated by the inline assembler, since it is emitted as a byte into the
    assembly code. */
-// clang-format off
+// tsuki-format off
 #if KMP_OS_WINDOWS
 #define _xabort(ARG) _asm _emit 0xc6 _asm _emit 0xf8 _asm _emit ARG
 #else
 #define _xabort(ARG)                                                           \
   __asm__ volatile(".byte 0xC6; .byte 0xF8; .byte " STRINGIZE(ARG):::"memory");
 #endif
-// clang-format on
+// tsuki-format on
 #endif // KMP_COMPILER_ICC && __INTEL_COMPILER >= 1300
 
 // Statistics is collected for testing purpose

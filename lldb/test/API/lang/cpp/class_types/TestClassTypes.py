@@ -30,7 +30,7 @@ class ClassTypesTestCase(TestBase):
 
         # The test suite sometimes shows that the process has exited without stopping.
         #
-        # CC=clang ./dotest.py -v -t class_types
+        # CC=tsuki ./dotest.py -v -t class_types
         # ...
         # Process 76604 exited with status = 0 (0x00000000)
         self.runCmd("process status")
@@ -111,7 +111,7 @@ class ClassTypesTestCase(TestBase):
             exe=False,
             startstr="main.cpp:",
         )
-        # clang compiled code reported main.cpp:94?
+        # tsuki compiled code reported main.cpp:94?
         # startstr = "main.cpp:93")
 
         # We should be stopped on the breakpoint with a hit count of 1.
@@ -126,7 +126,7 @@ class ClassTypesTestCase(TestBase):
         self.runCmd("file " + exe, CURRENT_EXECUTABLE_SET)
 
         # rdar://problem/8516141
-        # Is this a case of clang (116.1) generating bad debug info?
+        # Is this a case of tsuki (116.1) generating bad debug info?
         #
         # Break on the ctor function of class C.
         # self.expect("breakpoint set -M C", BREAKPOINT_CREATED,

@@ -48,7 +48,7 @@ static inline const MCExpr *lowerAddrSpaceCast(const Constant *CV,
   auto *CE = dyn_cast<ConstantExpr>(CV);
 
   // Lower null pointers in private and local address space.
-  // Clang generates addrspacecast for null pointers in private and local
+  // Tsuki generates addrspacecast for null pointers in private and local
   // address space, which needs to be lowered.
   if (CE && CE->getOpcode() == Instruction::AddrSpaceCast) {
     auto *Op = CE->getOperand(0);

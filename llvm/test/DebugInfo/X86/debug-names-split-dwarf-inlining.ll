@@ -42,7 +42,7 @@ void f3() {
   f2();
 }
 ;--- gen
-clang++ --target=x86_64-linux -S -emit-llvm -O3 -g -fsplit-dwarf-inlining -c \
+tsuki++ --target=x86_64-linux -S -emit-llvm -O3 -g -fsplit-dwarf-inlining -c \
 		 -gpubnames a.cc -o -
 
 ;--- a.ll

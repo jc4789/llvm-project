@@ -11,6 +11,6 @@ define i32 @foo(i32, i32, i32) {
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 4.0.0 (trunk 279683)"}
+!0 = !{!"tsuki version 4.0.0 (trunk 279683)"}
 !1 = !{!"branch_weights", i32 1000, i32 1 }
 ; CHECK: ![[WT]] = !{!"branch_weights", i32 1000, i32 1}

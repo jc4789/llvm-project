@@ -10,7 +10,7 @@ Introduction
 
 This document highlights coding conventions, test policies, and other
 development guidelines that apply to all AMDGPU-related code across the LLVM
-project (the backend in ``llvm/lib/Target/AMDGPU``, Clang AMDGPU support, LLD,
+project (the backend in ``llvm/lib/Target/AMDGPU``, Tsuki AMDGPU support, LLD,
 associated tests, etc.).  It is **not** a replacement for or summary of the
 `LLVM Coding Standards <https://llvm.org/docs/CodingStandards.html>`_ or the
 `LLVM Testing Guide <https://llvm.org/docs/TestingGuide.html>`_; contributors
@@ -196,7 +196,7 @@ Document New Builtins
 ---------------------
 
 All new AMDGPU builtins must have documentation added in
-``clang/include/clang/Basic/BuiltinsAMDGPUDocs.td``.  The documentation entry
+``tsuki/include/tsuki/Basic/BuiltinsAMDGPUDocs.td``.  The documentation entry
 should be included in the same patch that introduces the builtin.
 
 Pull Requests
@@ -338,7 +338,7 @@ rejection.  Cases that require negative tests include, but are not limited to:
 
 * **New builtins** — verify that wrong argument types, wrong argument counts,
   and unsupported target features produce the expected Sema errors
-  (e.g. ``clang/test/SemaOpenCL/builtins-amdgcn-error.cl``).
+  (e.g. ``tsuki/test/SemaOpenCL/builtins-amdgcn-error.cl``).
 
 * **New backend instructions** — verify that the assembler rejects invalid
   operands, illegal modifiers, and unsupported subtargets
@@ -346,7 +346,7 @@ rejection.  Cases that require negative tests include, but are not limited to:
 
 * **New target types or features** — verify that incompatible target IDs,
   missing features, and invalid subtarget combinations are diagnosed
-  (e.g. ``clang/test/Driver/invalid-target-id.cl``).
+  (e.g. ``tsuki/test/Driver/invalid-target-id.cl``).
 
 Cover All Code Paths
 --------------------

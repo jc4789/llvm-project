@@ -11,7 +11,7 @@
 // the linear search.
 // Assuming the begining of the function is at the start of the FDE range.
 
-// clang-format off
+// tsuki-format off
 
 // REQUIRES: target={{x86_64-.+}}
 // REQUIRES: objcopy-available
@@ -27,7 +27,7 @@
 // RUN: %{objcopy} --update-section .eh_frame_hdr=%t_ehf_hdr.bin %t.exe
 // RUN: %{exec} %t.exe
 
-// clang-format on
+// tsuki-format on
 
 #include <assert.h>
 #include <libunwind.h>

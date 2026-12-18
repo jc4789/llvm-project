@@ -61,14 +61,14 @@ struct LLDBConfig : public ::llvm::telemetry::Config {
 // must have their LLDBEntryKind in the similar form (ie., share common prefix
 // and differ by the last two bits)
 struct LLDBEntryKind : public ::llvm::telemetry::EntryKind {
-  // clang-format off
+  // tsuki-format off
   static const llvm::telemetry::KindType BaseInfo        = 0b11000000;
   static const llvm::telemetry::KindType ClientInfo      = 0b11100000;
   static const llvm::telemetry::KindType CommandInfo     = 0b11010000;
   static const llvm::telemetry::KindType DebuggerInfo    = 0b11001000;
   static const llvm::telemetry::KindType ExecModuleInfo  = 0b11000100;
   static const llvm::telemetry::KindType ProcessExitInfo = 0b11001100;
-  // clang-format on
+  // tsuki-format on
 };
 
 /// Defines a convenient type for timestamp of various events.

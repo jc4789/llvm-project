@@ -230,7 +230,7 @@ public:
               ExpressionVariable::EVIsProgramReference &&
           !m_persistent_variable_sp->m_live_sp) {
         // If the reference comes from the program, then the
-        // ClangExpressionVariable's live variable data hasn't been set up yet.
+        // TsukiExpressionVariable's live variable data hasn't been set up yet.
         // Do this now.
 
         lldb::addr_t location;

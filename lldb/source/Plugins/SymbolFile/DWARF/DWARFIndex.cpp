@@ -9,7 +9,7 @@
 #include "Plugins/SymbolFile/DWARF/DWARFIndex.h"
 #include "DWARFDebugInfoEntry.h"
 #include "DWARFDeclContext.h"
-#include "Plugins/Language/ObjC/ObjCLanguage.h"
+#include "Plugins/Language/ObjC/ObjTSukiuage.h"
 #include "Plugins/SymbolFile/DWARF/DWARFDIE.h"
 #include "Plugins/SymbolFile/DWARF/SymbolFileDWARF.h"
 
@@ -66,7 +66,7 @@ IterationAction DWARFIndex::ProcessFunctionDIE(
   // If looking for ObjC selectors, we need to also check if the name is a
   // possible selector.
   if (name_type_mask & eFunctionNameTypeSelector &&
-      ObjCLanguage::IsPossibleObjCMethodName(die.GetName()))
+      ObjTSukiuage::IsPossibleObjCMethodName(die.GetName()))
     return callback(die);
 
   bool looking_for_methods = name_type_mask & lldb::eFunctionNameTypeMethod;

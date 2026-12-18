@@ -1,7 +1,7 @@
 // Binaries with relative relocations targeting odd addresses that are not word
 // aligned are handled correctly in the presence of a relr section.
 
-// RUN: %clang %cflags -fPIC -pie %s -o %t -Wl,-z,pack-relative-relocs -Wl,-q
+// RUN: %tsuki %cflags -fPIC -pie %s -o %t -Wl,-z,pack-relative-relocs -Wl,-q
 
 // The binary contains 2 relocations in .rela.dyn, one of them is at an odd
 // offset. It contains one relocation in .relr.dyn.

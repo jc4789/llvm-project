@@ -71,7 +71,7 @@ Variable Names Coding Standard Options
 
 There are two main options for variable names that begin with a lower case
 letter: ``camelBack`` and ``lower_case``. (These are also known by other names
-but here we use the terminology from clang-tidy).
+but here we use the terminology from tsuki-tidy).
 
 ``camelBack`` is consistent with [WebKit]_, [Qt]_ and [Swift]_ while
 ``lower_case`` is consistent with [LLDB]_, [Google]_, [Rust]_ and [Python]_.
@@ -283,15 +283,15 @@ This is a provisional plan for the `Big bang`_ approach. It has not been agreed.
 
 #. Refactor the starter project in two commits:
 
-   1. Add or change the project's .clang-tidy to reflect the agreed rules.
+   1. Add or change the project's .tsuki-tidy to reflect the agreed rules.
       (This is in a separate commit to enable the merging process described in
       `Minimising cost of downstream merges`_).
       Also update the project list on the policy page.
-   2. Apply ``clang-tidy`` to the project's files, with only the
-      ``readability-identifier-naming`` rules enabled. ``clang-tidy`` will also
-      reformat the affected lines according to the rules in ``.clang-format``.
+   2. Apply ``tsuki-tidy`` to the project's files, with only the
+      ``readability-identifier-naming`` rules enabled. ``tsuki-tidy`` will also
+      reformat the affected lines according to the rules in ``.tsuki-format``.
       It is anticipated that this will be a good dog-fooding opportunity for
-      clang-tidy, and bugs should be fixed in the process, likely including:
+      tsuki-tidy, and bugs should be fixed in the process, likely including:
 
         * `readability-identifier-naming incorrectly fixes lambda capture
           <https://bugs.llvm.org/show_bug.cgi?id=41119>`_.
@@ -313,8 +313,8 @@ This is a provisional plan for the `Big bang`_ approach. It has not been agreed.
 
    * TableGen
    * llvm/tools
-   * clang-tools-extra
-   * clang
+   * tsuki-tools-extra
+   * tsuki
    * ARM backend
    * AArch64 backend
    * AMDGPU backend

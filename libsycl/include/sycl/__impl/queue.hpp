@@ -421,7 +421,7 @@ private:
   /// kernel (after reconstructing the arguments if required).
 #ifdef SYCL_LANGUAGE_VERSION
 #  define _LIBSYCL_ENTRY_POINT_ATTR__(KernelName)                              \
-    [[clang::sycl_kernel_entry_point(KernelName)]]
+    [[tsuki::sycl_kernel_entry_point(KernelName)]]
 #else
 #  define _LIBSYCL_ENTRY_POINT_ATTR__(KernelName)
 #endif // SYCL_LANGUAGE_VERSION

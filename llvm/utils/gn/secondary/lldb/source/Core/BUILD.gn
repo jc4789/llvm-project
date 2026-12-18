@@ -19,14 +19,14 @@ write_cmake_config("SafeAutoloadPaths.inc") {
 static_library("Core") {
   output_name = "lldbCore"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
     ":CoreProperties",
     ":CorePropertiesEnum",
     ":SafeAutoloadPaths.inc",
-    "//clang/lib/Driver",
+    "//tsuki/lib/Driver",
 
     #"//lldb/source/Breakpoint", # Dependency cycle.
     #"//lldb/source/DataFormatters", # Dependency cycle.

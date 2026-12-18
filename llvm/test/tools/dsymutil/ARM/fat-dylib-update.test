@@ -18,7 +18,7 @@ CHECK: /Contents/Resources/DWARF/fat-test.arm.dylib(armv7):	file format Mach-O a
 CHECK: .debug_info contents:
 CHECK:  Compile Unit: length = 0x00000034, format = DWARF32, version = 0x0002, abbr_offset = 0x0000, addr_size = 0x04 (next unit at 0x00000038)
 CHECK:  DW_TAG_compile_unit [1] *
-CHECK:    DW_AT_producer [DW_FORM_strp]	( .debug_str[0x00000001] = "clang version 3.8.0 (trunk 243776)")
+CHECK:    DW_AT_producer [DW_FORM_strp]	( .debug_str[0x00000001] = "tsuki version 3.8.0 (trunk 243776)")
 CHECK:    DW_AT_language [DW_FORM_data2]	(DW_LANG_C99)
 CHECK:    DW_AT_name [DW_FORM_strp]	( .debug_str[0x00000024] = "fat-test.c")
 CHECK:    DW_AT_stmt_list [DW_FORM_data4]	(0x00000000)
@@ -68,7 +68,7 @@ CHECK: /Contents/Resources/DWARF/fat-test.arm.dylib(armv7s):	file format Mach-O 
 CHECK: .debug_info contents:
 CHECK:  Compile Unit: length = 0x00000034, format = DWARF32, version = 0x0002, abbr_offset = 0x0000, addr_size = 0x04 (next unit at 0x00000038)
 CHECK:  DW_TAG_compile_unit [1] *
-CHECK:    DW_AT_producer [DW_FORM_strp]	( .debug_str[0x00000001] = "clang version 3.8.0 (trunk 243776)")
+CHECK:    DW_AT_producer [DW_FORM_strp]	( .debug_str[0x00000001] = "tsuki version 3.8.0 (trunk 243776)")
 CHECK:    DW_AT_language [DW_FORM_data2]	(DW_LANG_C99)
 CHECK:    DW_AT_name [DW_FORM_strp]	( .debug_str[0x00000024] = "fat-test.c")
 CHECK:    DW_AT_stmt_list [DW_FORM_data4]	(0x00000000)
@@ -117,7 +117,7 @@ CHECK: /Contents/Resources/DWARF/fat-test.arm.dylib(arm64):	file format Mach-O a
 CHECK: .debug_info contents:
 CHECK:  Compile Unit: length = 0x00000038, format = DWARF32, version = 0x0002, abbr_offset = 0x0000, addr_size = 0x08 (next unit at 0x0000003c)
 CHECK:  DW_TAG_compile_unit [1] *
-CHECK:    DW_AT_producer [DW_FORM_strp]	( .debug_str[0x00000001] = "clang version 3.8.0 (trunk 243776)")
+CHECK:    DW_AT_producer [DW_FORM_strp]	( .debug_str[0x00000001] = "tsuki version 3.8.0 (trunk 243776)")
 CHECK:    DW_AT_language [DW_FORM_data2]	(DW_LANG_C99)
 CHECK:    DW_AT_name [DW_FORM_strp]	( .debug_str[0x00000024] = "fat-test.c")
 CHECK:    DW_AT_stmt_list [DW_FORM_data4]	(0x00000000)

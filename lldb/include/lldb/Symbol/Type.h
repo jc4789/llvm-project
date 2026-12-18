@@ -71,7 +71,7 @@ FLAGS_ENUM(TypeQueryOptions){
     /// the full context. If not set, TypeQuery::m_context can contain a partial
     /// type match where the full context isn't fully specified.
     e_exact_match = (1u << 0),
-    /// If set, TypeQuery::m_context is a clang module compiler context. If not
+    /// If set, TypeQuery::m_context is a tsuki module compiler context. If not
     /// set TypeQuery::m_context is normal type lookup context.
     e_module_search = (1u << 1),
     /// If set, the query will ignore all Module entries in the type context,
@@ -193,11 +193,11 @@ public:
   ///
   /// Clients can manually create compiler contexts and use these to find
   /// matches when searching for types. There are two types of contexts that
-  /// are supported when doing type searchs: type contexts and clang module
+  /// are supported when doing type searchs: type contexts and tsuki module
   /// contexts. Type contexts have contexts that specify the type and its
-  /// containing declaration context like namespaces and classes. Clang module
+  /// containing declaration context like namespaces and classes. Tsuki module
   /// contexts specify contexts more completely to find exact matches within
-  /// clang module debug information. They will include the modules that the
+  /// tsuki module debug information. They will include the modules that the
   /// type is included in and any functions that the type might be defined in.
   /// This allows very fine-grained type resolution.
   ///
@@ -289,8 +289,8 @@ public:
 
   /// The \a m_context can be used in two ways: normal types searching with
   /// the context containing a stanadard declaration context for a type, or
-  /// with the context being more complete for exact matches in clang modules.
-  /// Set this to true if you wish to search for a type in clang module.
+  /// with the context being more complete for exact matches in tsuki modules.
+  /// Set this to true if you wish to search for a type in tsuki module.
   bool GetModuleSearch() const { return (m_options & e_module_search) != 0; }
 
   /// Returns true if the type query is supposed to find only a single matching
@@ -517,16 +517,16 @@ public:
 
   const lldb_private::Declaration &GetDeclaration() const;
 
-  // Get the clang type, and resolve definitions for any
+  // Get the tsuki type, and resolve definitions for any
   // class/struct/union/enum types completely.
   CompilerType GetFullCompilerType();
 
-  // Get the clang type, and resolve definitions enough so that the type could
+  // Get the tsuki type, and resolve definitions enough so that the type could
   // have layout performed. This allows ptrs and refs to
   // class/struct/union/enum types remain forward declarations.
   CompilerType GetLayoutCompilerType();
 
-  // Get the clang type and leave class/struct/union/enum types as forward
+  // Get the tsuki type and leave class/struct/union/enum types as forward
   // declarations if they haven't already been fully defined.
   CompilerType GetForwardCompilerType();
 

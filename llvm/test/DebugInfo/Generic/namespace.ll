@@ -130,7 +130,7 @@
 ; CHECK: DW_TAG_base_type
 ; CHECK: NULL
 
-; IR generated from clang/test/CodeGenCXX/debug-info-namespace.cpp, file paths
+; IR generated from tsuki/test/CodeGenCXX/debug-info-namespace.cpp, file paths
 ; changed to protect the guilty. The C++ source code is:
 ; // RUN...
 ; // RUN...
@@ -273,7 +273,7 @@ attributes #1 = { nounwind readnone }
 !llvm.module.flags = !{!57, !58}
 !llvm.ident = !{!59}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.6.0 ", isOptimized: false, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !30, imports: !33)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.6.0 ", isOptimized: false, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !30, imports: !33)
 !1 = !DIFile(filename: "debug-info-namespace.cpp", directory: "/tmp")
 !2 = !{}
 !3 = !{!4, !8}
@@ -331,7 +331,7 @@ attributes #1 = { nounwind readnone }
 !56 = !DIImportedEntity(tag: DW_TAG_imported_declaration, file: !5, line: 42, scope: !7, entity: !31)
 !57 = !{i32 2, !"Dwarf Version", i32 3}
 !58 = !{i32 2, !"Debug Info Version", i32 3}
-!59 = !{!"clang version 3.6.0 "}
+!59 = !{!"tsuki version 3.6.0 "}
 !60 = !DILocation(line: 3, column: 12, scope: !10)
 !61 = !DILocalVariable(name: "", line: 4, arg: 1, scope: !14, file: !18, type: !13)
 !62 = !DIExpression()

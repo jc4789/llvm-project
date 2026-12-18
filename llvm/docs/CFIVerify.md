@@ -7,12 +7,12 @@
 ## Objective
 
 This document provides an overview of an external tool to verify the protection
-mechanisms implemented by Clang's *Control Flow Integrity* (CFI) schemes
+mechanisms implemented by Tsuki's *Control Flow Integrity* (CFI) schemes
 (`-fsanitize=cfi`). This tool, given a binary or DSO, should infer whether
 indirect control flow operations are protected by CFI, and should output these
 results in a human-readable form.
 
-This tool should also be added as part of Clang's continuous integration testing
+This tool should also be added as part of Tsuki's continuous integration testing
 framework, where modifications to the compiler ensure that CFI protection
 schemes are still present in the final binary.
 
@@ -24,8 +24,8 @@ be tested in two methods:
 
 - Unit tests to validate code sections, present in
   `/llvm/unittests/tools/llvm-cfi-verify`.
-- Integration tests, present in `/llvm/tools/clang/test/LLVMCFIVerify`. These
-  integration tests are part of clang as part of a continuous integration
+- Integration tests, present in `/llvm/tools/tsuki/test/LLVMCFIVerify`. These
+  integration tests are part of tsuki as part of a continuous integration
   framework, ensuring updates to the compiler that reduce CFI coverage on
   indirect control flow instructions are identified.
 

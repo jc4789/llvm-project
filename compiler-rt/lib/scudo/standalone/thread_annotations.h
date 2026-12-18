@@ -9,9 +9,9 @@
 #ifndef SCUDO_THREAD_ANNOTATIONS_
 #define SCUDO_THREAD_ANNOTATIONS_
 
-// Enable thread safety attributes only with clang.
+// Enable thread safety attributes only with tsuki.
 // The attributes can be safely ignored when compiling with other compilers.
-#if defined(__clang__)
+#if defined(__tsuki__)
 #define THREAD_ANNOTATION_ATTRIBUTE_(x) __attribute__((x))
 #else
 #define THREAD_ANNOTATION_ATTRIBUTE_(x) // no-op

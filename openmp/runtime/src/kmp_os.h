@@ -52,19 +52,19 @@
 /* ------------------------- Compiler recognition ---------------------- */
 #define KMP_COMPILER_ICC 0
 #define KMP_COMPILER_GCC 0
-#define KMP_COMPILER_CLANG 0
+#define KMP_COMPILER_TSUKI 0
 #define KMP_COMPILER_MSVC 0
 #define KMP_COMPILER_ICX 0
 
-#if __INTEL_CLANG_COMPILER
+#if __INTEL_TSUKI_COMPILER
 #undef KMP_COMPILER_ICX
 #define KMP_COMPILER_ICX 1
 #elif defined(__INTEL_COMPILER)
 #undef KMP_COMPILER_ICC
 #define KMP_COMPILER_ICC 1
-#elif defined(__clang__)
-#undef KMP_COMPILER_CLANG
-#define KMP_COMPILER_CLANG 1
+#elif defined(__tsuki__)
+#undef KMP_COMPILER_TSUKI
+#define KMP_COMPILER_TSUKI 1
 #elif defined(__GNUC__)
 #undef KMP_COMPILER_GCC
 #define KMP_COMPILER_GCC 1
@@ -102,8 +102,8 @@
 /* _Quad is already defined for icc */
 #undef KMP_HAVE_QUAD
 #define KMP_HAVE_QUAD 1
-#elif KMP_COMPILER_CLANG
-/* Clang doesn't support a software-implemented
+#elif KMP_COMPILER_TSUKI
+/* Tsuki doesn't support a software-implemented
    128-bit extended precision type yet */
 typedef long double _Quad;
 #elif KMP_COMPILER_GCC
@@ -356,8 +356,8 @@ extern "C" {
 // icc cannot properly tell this attribute is absent so force off
 #elif KMP_COMPILER_ICC
 #define KMP_FALLTHROUGH() ((void)0)
-#elif __has_cpp_attribute(clang::fallthrough)
-#define KMP_FALLTHROUGH() [[clang::fallthrough]]
+#elif __has_cpp_attribute(tsuki::fallthrough)
+#define KMP_FALLTHROUGH() [[tsuki::fallthrough]]
 #elif __has_attribute(fallthrough) || __GNUC__ >= 7
 #define KMP_FALLTHROUGH() __attribute__((__fallthrough__))
 #else
@@ -466,9 +466,9 @@ enum kmp_mem_fence_type {
 
 #if KMP_ASM_INTRINS && KMP_OS_WINDOWS &&                                       \
     !((KMP_ARCH_AARCH64 || KMP_ARCH_ARM || KMP_ARCH_ARM64EC) &&                \
-      (KMP_COMPILER_CLANG || KMP_COMPILER_GCC))
+      (KMP_COMPILER_TSUKI || KMP_COMPILER_GCC))
 
-#if KMP_MSVC_COMPAT && !KMP_COMPILER_CLANG
+#if KMP_MSVC_COMPAT && !KMP_COMPILER_TSUKI
 #pragma intrinsic(InterlockedExchangeAdd)
 #pragma intrinsic(InterlockedCompareExchange)
 #pragma intrinsic(InterlockedExchange)
@@ -520,7 +520,7 @@ extern kmp_int64 __kmp_test_then_add64(volatile kmp_int64 *p, kmp_int64 v);
 extern kmp_uint64 __kmp_test_then_or64(volatile kmp_uint64 *p, kmp_uint64 v);
 extern kmp_uint64 __kmp_test_then_and64(volatile kmp_uint64 *p, kmp_uint64 v);
 
-#if KMP_ARCH_AARCH64 && KMP_COMPILER_MSVC && !KMP_COMPILER_CLANG
+#if KMP_ARCH_AARCH64 && KMP_COMPILER_MSVC && !KMP_COMPILER_TSUKI
 #define KMP_TEST_THEN_INC64(p) _InterlockedExchangeAdd64((p), 1LL)
 #define KMP_TEST_THEN_INC_ACQ64(p) _InterlockedExchangeAdd64_acq((p), 1LL)
 #define KMP_TEST_THEN_ADD4_64(p) _InterlockedExchangeAdd64((p), 4LL)
@@ -1305,7 +1305,7 @@ extern void *__kmp_lookup_symbol(const char *name, bool next = false);
 #define KMP_DLSYM_NEXT(name) dlsym(RTLD_NEXT, name)
 #endif
 
-// MSVC doesn't have this, but clang/clang-cl does.
+// MSVC doesn't have this, but tsuki/tsuki-cl does.
 #ifndef __has_builtin
 #define __has_builtin(x) 0
 #endif

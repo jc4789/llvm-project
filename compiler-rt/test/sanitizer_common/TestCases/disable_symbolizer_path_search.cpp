@@ -1,6 +1,6 @@
 // REQUIRES: disable_symbolizer_path_search
 
-// RUN: %clangxx %s -o %t
+// RUN: %tsukixx %s -o %t
 // RUN: %env_unset_tool_symbolizer_path \
 // RUN: %env_tool_opts=verbosity=3 %run %t 2>&1 | FileCheck %s
 

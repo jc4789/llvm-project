@@ -1,6 +1,6 @@
 *~
 darwin_fat
-clang_darwin
+tsuki_darwin
 multi_arch
 *.sw?
 *.pyc

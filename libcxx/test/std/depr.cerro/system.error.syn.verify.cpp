@@ -10,7 +10,7 @@
 // Since the macros are not provided newer POSIX versions it is expected the
 // macros will be retroactively removed from C++. (The deprecation was
 // retroactively.)
-// UNSUPPORTED: apple-clang && (c++03 || clang-modules-build)
+// UNSUPPORTED: apple-tsuki && (c++03 || tsuki-modules-build)
 
 // <system_error>
 

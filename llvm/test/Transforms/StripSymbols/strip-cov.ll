@@ -13,7 +13,7 @@ target triple = "x86_64-unknown-linux-gnu"
 !llvm.module.flags = !{!3}
 !llvm.gcov = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 4.0.0 (trunk 284352) (llvm/trunk 284353)", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 4.0.0 (trunk 284352) (llvm/trunk 284353)", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug, enums: !2)
 !1 = !DIFile(filename: "/dev/null", directory: "/home/davide/work/llvm/build/bin")
 !2 = !{}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

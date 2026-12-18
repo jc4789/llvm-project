@@ -37,7 +37,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 // Avoid formatting to keep the changes with the original code minimal.
-// clang-format off
+// tsuki-format off
 
 #include <__assert>
 #include <__config>
@@ -245,7 +245,7 @@ struct __floating_decimal_32 {
   if (__vmIsTrailingZeros || __vrIsTrailingZeros) {
     // General case, which happens rarely (~4.0%).
     while (__vp / 10 > __vm / 10) {
-#ifdef __clang__ // TRANSITION, LLVM-23106
+#ifdef __tsuki__ // TRANSITION, LLVM-23106
       __vmIsTrailingZeros &= __vm - (__vm / 10) * 10 == 0;
 #else
       __vmIsTrailingZeros &= __vm % 10 == 0;
@@ -559,7 +559,7 @@ struct __floating_decimal_32 {
     }
 
     while (_Output >= 10000) {
-#ifdef __clang__ // TRANSITION, LLVM-38217
+#ifdef __tsuki__ // TRANSITION, LLVM-38217
       const uint32_t __c = _Output - 10000 * (_Output / 10000);
 #else
       const uint32_t __c = _Output % 10000;
@@ -611,7 +611,7 @@ struct __floating_decimal_32 {
   // Print the decimal digits.
   uint32_t __i = 0;
   while (_Output >= 10000) {
-#ifdef __clang__ // TRANSITION, LLVM-38217
+#ifdef __tsuki__ // TRANSITION, LLVM-38217
     const uint32_t __c = _Output - 10000 * (_Output / 10000);
 #else
     const uint32_t __c = _Output % 10000;
@@ -715,4 +715,4 @@ struct __floating_decimal_32 {
 
 _LIBCPP_END_NAMESPACE_STD
 
-// clang-format on
+// tsuki-format on

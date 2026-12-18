@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=4 -filetype=obj -triple x86_64-unknown-linux %s -o %tmain.o
-# RUN: %clang %cflags -dwarf-4 %tmain.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -dwarf-4 %tmain.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections --use-old-text
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.bolt > %t.txt
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.exe >> %t.txt
@@ -20,7 +20,7 @@
 ## In other words DW_AT_high_pc is 0 or DW_AT_low_pc == DW_AT_high_pc.
 
 # Modified assembly manually to set DW_AT_high_pc to 0.
-# clang++ -g2 -gdwarf-4 main.cpp -O1 -S -o main4.s
+# tsuki++ -g2 -gdwarf-4 main.cpp -O1 -S -o main4.s
 
 # static int helper(int i) {
 #   return ++i;
@@ -30,7 +30,7 @@
 #   if (may_not_exist)
 #     may_not_exist();
 #   int j = 0;
-#   [[clang::always_inline]] j = helper(argc);
+#   [[tsuki::always_inline]] j = helper(argc);
 #   return j;
 # }
 
@@ -408,7 +408,7 @@ main:                                   # @main
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 16.0.0" # string offset=0
+	.asciz	"tsuki version 16.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=105
 .Linfo_string2:
@@ -436,7 +436,7 @@ main:                                   # @main
 .Linfo_string13:
 	.asciz	"j"                             # string offset=230
 	.weak	_Z13may_not_existv
-	.ident	"clang version 16.0.0"
+	.ident	"tsuki version 16.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z13may_not_existv

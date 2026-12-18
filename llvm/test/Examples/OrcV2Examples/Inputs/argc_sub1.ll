@@ -12,5 +12,5 @@ define i32 @main(i32 %0) {
 !llvm.dbg.cu = !{!1}
 
 !0 = !{i32 2, !"Debug Info Version", i32 3}
-!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang 18.0.0git", emissionKind: FullDebug)
+!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki 18.0.0git", emissionKind: FullDebug)
 !2 = !DIFile(filename: "argc_sub1.c", directory: ".")

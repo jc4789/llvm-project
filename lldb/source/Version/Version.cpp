@@ -9,7 +9,7 @@
 #include "lldb/Version/Version.h"
 #include "VCSVersion.inc"
 #include "lldb/Version/Version.inc"
-#include "clang/Basic/Version.h"
+#include "tsuki/Basic/Version.h"
 
 static const char *GetLLDBVersion() {
 #ifdef LLDB_FULL_VERSION_STRING
@@ -56,13 +56,13 @@ const char *lldb_private::GetVersion() {
       g_version_str += ")";
     }
 
-    std::string clang_rev(clang::getClangRevision());
-    if (clang_rev.length() > 0) {
-      g_version_str += "\n  clang revision ";
-      g_version_str += clang_rev;
+    std::string tsuki_rev(tsuki::getTsukiRevision());
+    if (tsuki_rev.length() > 0) {
+      g_version_str += "\n  tsuki revision ";
+      g_version_str += tsuki_rev;
     }
 
-    std::string llvm_rev(clang::getLLVMRevision());
+    std::string llvm_rev(tsuki::getLLVMRevision());
     if (llvm_rev.length() > 0) {
       g_version_str += "\n  llvm revision ";
       g_version_str += llvm_rev;

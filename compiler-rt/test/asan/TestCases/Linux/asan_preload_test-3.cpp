@@ -1,12 +1,12 @@
 // Regression test for PR33206
 //
-// RUN: %clang -DDYN=1 -DMALLOC=1 -fPIC -shared %s -o %t-dso1.so
-// RUN: %clang -DDYN=1 -DMALLOC=1 -fPIC -shared %s -o %t-dso2.so %t-dso1.so
-// RUN: %clang %s -o %t-1 %t-dso2.so
+// RUN: %tsuki -DDYN=1 -DMALLOC=1 -fPIC -shared %s -o %t-dso1.so
+// RUN: %tsuki -DDYN=1 -DMALLOC=1 -fPIC -shared %s -o %t-dso2.so %t-dso1.so
+// RUN: %tsuki %s -o %t-1 %t-dso2.so
 // RUN: env LD_PRELOAD=%shared_libasan %run %t-1 2>&1 | FileCheck %s
-// RUN: %clang -DDYN=1 -DREALLOC=1 -fPIC -shared %s -o %t-dso3.so
-// RUN: %clang -DDYN=1 -DREALLOC=1 -fPIC -shared %s -o %t-dso4.so %t-dso3.so
-// RUN: %clang %s -o %t-2 %t-dso4.so
+// RUN: %tsuki -DDYN=1 -DREALLOC=1 -fPIC -shared %s -o %t-dso3.so
+// RUN: %tsuki -DDYN=1 -DREALLOC=1 -fPIC -shared %s -o %t-dso4.so %t-dso3.so
+// RUN: %tsuki %s -o %t-2 %t-dso4.so
 // RUN: env LD_PRELOAD=%shared_libasan %run %t-2 2>&1 | FileCheck %s
 // REQUIRES: asan-dynamic-runtime
 

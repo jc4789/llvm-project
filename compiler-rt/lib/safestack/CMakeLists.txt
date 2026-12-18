@@ -10,7 +10,7 @@ include_directories(../../include)
 set(SAFESTACK_CFLAGS ${SANITIZER_COMMON_CFLAGS})
 
 foreach(arch ${SAFESTACK_SUPPORTED_ARCH})
-  add_compiler_rt_runtime(clang_rt.safestack
+  add_compiler_rt_runtime(tsuki_rt.safestack
     STATIC
     ARCHS ${arch}
     SOURCES ${SAFESTACK_SOURCES}

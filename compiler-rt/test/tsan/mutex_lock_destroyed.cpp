@@ -1,4 +1,4 @@
-// RUN: %clangxx_tsan %s -o %t
+// RUN: %tsukixx_tsan %s -o %t
 // RUN: %deflake %run %t | FileCheck %s
 // RUN: %deflake %run %t 1 | FileCheck %s
 

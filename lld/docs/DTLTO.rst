@@ -79,5 +79,5 @@ Some LLD LTO options (e.g., ``/lto-sample-profile:<file>``) are supported.
 Currently, other options are silently accepted but do not have the intended
 effect. Support for such options could be expanded in the future.
 
-Currently, there is no DTLTO command line interface supplied for ``clang-cl``,
+Currently, there is no DTLTO command line interface supplied for ``tsuki-cl``,
 as users are expected to invoke LLD directly.

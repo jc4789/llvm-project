@@ -1,6 +1,6 @@
 // Test interaction of Asan recovery mode with asynch signals.
 //
-// RUN: %clang_asan -fsanitize-recover=address -pthread %s -o %t
+// RUN: %tsuki_asan -fsanitize-recover=address -pthread %s -o %t
 //
 // RUN: %env_asan_opts=halt_on_error=false:suppress_equal_pcs=false %run %t 100 >%t.log 2>&1 || true
 // Collision will almost always get triggered but we still need to check the unlikely case:

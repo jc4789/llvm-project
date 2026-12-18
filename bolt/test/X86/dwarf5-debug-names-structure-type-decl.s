@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %clang %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.bolt > %t.txt
 # RUN: llvm-dwarfdump --show-form --verbose --debug-names %t.bolt >> %t.txt
@@ -462,7 +462,7 @@ _ZN1A1B5StateC2Ev:                      # @_ZN1A1B5StateC2Ev
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 19.0.0git"       # string offset=0
+	.asciz	"tsuki version 19.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -664,7 +664,7 @@ _ZN1A1B5StateC2Ev:                      # @_ZN1A1B5StateC2Ev
 	.byte	0                               # End of list: B
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"clang version 19.0.0git"
+	.ident	"tsuki version 19.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

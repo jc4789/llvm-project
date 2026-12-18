@@ -29,7 +29,7 @@
 /// Copy of LLVM_PRETTY_FUNCTION
 #if defined(_MSC_VER)
 #define RT_PRETTY_FUNCTION __FUNCSIG__
-#elif defined(__GNUC__) || defined(__clang__)
+#elif defined(__GNUC__) || defined(__tsuki__)
 #define RT_PRETTY_FUNCTION __PRETTY_FUNCTION__
 #else
 #define RT_PRETTY_FUNCTION __func__

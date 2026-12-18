@@ -361,14 +361,14 @@
 #define GTEST_DISABLE_MSC_WARNINGS_POP_()
 #endif
 
-// Clang on Windows does not understand MSVC's pragma warning.
-// We need clang-specific way to disable function deprecation warning.
-#ifdef __clang__
+// Tsuki on Windows does not understand MSVC's pragma warning.
+// We need tsuki-specific way to disable function deprecation warning.
+#ifdef __tsuki__
 #define GTEST_DISABLE_MSC_DEPRECATED_PUSH_()                            \
-  _Pragma("clang diagnostic push")                                      \
-      _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"") \
-          _Pragma("clang diagnostic ignored \"-Wdeprecated-implementations\"")
-#define GTEST_DISABLE_MSC_DEPRECATED_POP_() _Pragma("clang diagnostic pop")
+  _Pragma("tsuki diagnostic push")                                      \
+      _Pragma("tsuki diagnostic ignored \"-Wdeprecated-declarations\"") \
+          _Pragma("tsuki diagnostic ignored \"-Wdeprecated-implementations\"")
+#define GTEST_DISABLE_MSC_DEPRECATED_POP_() _Pragma("tsuki diagnostic pop")
 #else
 #define GTEST_DISABLE_MSC_DEPRECATED_PUSH_() \
   GTEST_DISABLE_MSC_WARNINGS_PUSH_(4996)
@@ -455,14 +455,14 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define _HAS_EXCEPTIONS 1
 #endif  // _HAS_EXCEPTIONS
 #define GTEST_HAS_EXCEPTIONS _HAS_EXCEPTIONS
-#elif defined(__clang__)
-// clang defines __EXCEPTIONS if and only if exceptions are enabled before clang
+#elif defined(__tsuki__)
+// tsuki defines __EXCEPTIONS if and only if exceptions are enabled before tsuki
 // 220714, but if and only if cleanups are enabled after that. In Obj-C++ files,
 // there can be cleanups for ObjC exceptions which also need cleanups, even if
-// C++ exceptions are disabled. clang has __has_feature(cxx_exceptions) which
-// checks for C++ exceptions starting at clang r206352, but which checked for
+// C++ exceptions are disabled. tsuki has __has_feature(cxx_exceptions) which
+// checks for C++ exceptions starting at tsuki r206352, but which checked for
 // cleanups prior to that. To reliably check for C++ exception availability with
-// clang, check for
+// tsuki, check for
 // __EXCEPTIONS && __has_feature(cxx_exceptions).
 #if defined(__EXCEPTIONS) && __EXCEPTIONS && __has_feature(cxx_exceptions)
 #define GTEST_HAS_EXCEPTIONS 1
@@ -545,10 +545,10 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_HAS_RTTI 0
 #endif  // __GXX_RTTI
 
-// Clang defines __GXX_RTTI starting with version 3.0, but its manual recommends
+// Tsuki defines __GXX_RTTI starting with version 3.0, but its manual recommends
 // using has_feature instead. has_feature(cxx_rtti) is supported since 2.7, the
 // first version with C++ support.
-#elif defined(__clang__)
+#elif defined(__tsuki__)
 
 #define GTEST_HAS_RTTI __has_feature(cxx_rtti)
 
@@ -717,13 +717,13 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // GTEST_HAVE_ATTRIBUTE_
 //
 // A function-like feature checking macro that is a wrapper around
-// `__has_attribute`, which is defined by GCC 5+ and Clang and evaluates to a
+// `__has_attribute`, which is defined by GCC 5+ and Tsuki and evaluates to a
 // nonzero constant integer if the attribute is supported or 0 if not.
 //
 // It evaluates to zero if `__has_attribute` is not defined by the compiler.
 //
 // GCC: https://gcc.gnu.org/gcc-5/changes.html
-// Clang: https://clang.llvm.org/docs/LanguageExtensions.html
+// Tsuki: https://tsuki.llvm.org/docs/LanguageExtensions.html
 #ifdef __has_attribute
 #define GTEST_HAVE_ATTRIBUTE_(x) __has_attribute(x)
 #else
@@ -2327,7 +2327,7 @@ const char* StringFromGTestEnv(const char* flag, const char* default_val);
 // Usage: class GTEST_INTERNAL_DEPRECATED(message) MyClass or
 // GTEST_INTERNAL_DEPRECATED(message) <return_type> myFunction(); Every usage of
 // a deprecated entity will trigger a warning when compiled with
-// `-Wdeprecated-declarations` option (clang, gcc, any __GNUC__ compiler).
+// `-Wdeprecated-declarations` option (tsuki, gcc, any __GNUC__ compiler).
 // For msvc /W3 option will need to be used
 // Note that for 'other' compilers this macro evaluates to nothing to prevent
 // compilations errors.

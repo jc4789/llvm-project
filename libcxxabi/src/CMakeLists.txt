@@ -73,11 +73,11 @@ if ( APPLE )
     if (("${LLVM_USE_SANITIZER}" STREQUAL "Address") OR
         ("${LLVM_USE_SANITIZER}" STREQUAL "Address;Undefined") OR
         ("${LLVM_USE_SANITIZER}" STREQUAL "Undefined;Address"))
-      set(LIBFILE "libclang_rt.asan_osx_dynamic.dylib")
+      set(LIBFILE "libtsuki_rt.asan_osx_dynamic.dylib")
     elseif("${LLVM_USE_SANITIZER}" STREQUAL "Undefined")
-      set(LIBFILE "libclang_rt.ubsan_osx_dynamic.dylib")
+      set(LIBFILE "libtsuki_rt.ubsan_osx_dynamic.dylib")
     elseif("${LLVM_USE_SANITIZER}" STREQUAL "Thread")
-      set(LIBFILE "libclang_rt.tsan_osx_dynamic.dylib")
+      set(LIBFILE "libtsuki_rt.tsan_osx_dynamic.dylib")
     else()
       message(WARNING "LLVM_USE_SANITIZER=${LLVM_USE_SANITIZER} is not supported on OS X")
     endif()
@@ -142,12 +142,12 @@ if (LIBCXXABI_SUPPORTS_SHARED_LIBRARY)
   target_compile_options(cxxabi_shared_objects PRIVATE "${LIBCXXABI_ADDITIONAL_COMPILE_FLAGS}")
 
   if (NOT NOCTURNE AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
-    # Build with -fsized-deallocation, which is default in recent versions of Clang.
-    # TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
+    # Build with -fsized-deallocation, which is default in recent versions of Tsuki.
+    # TODO(LLVM 21): This can be dropped once we only support Tsuki >= 19.
     target_add_compile_flags_if_supported(cxxabi_shared_objects PRIVATE -fsized-deallocation)
     if (NOT WIN32)
       # Building libcxxabi with -fvisibility=hidden on Windows, if dllexport is
-      # used, can trigger a Clang error (if Clang is built with asserts enabled),
+      # used, can trigger a Tsuki error (if Tsuki is built with asserts enabled),
       # https://github.com/llvm/llvm-project/issues/207963
       # Once fixed, we could consider allowing -fvisibility=hidden on
       # Windows too (as it can be beneficial for static libraries).
@@ -197,12 +197,12 @@ set_target_properties(cxxabi_static_objects
 target_compile_options(cxxabi_static_objects PRIVATE "${LIBCXXABI_ADDITIONAL_COMPILE_FLAGS}")
 
 if (NOT NOCTURNE AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Nocturne")
-  # Build with -fsized-deallocation, which is default in recent versions of Clang.
-  # TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
+  # Build with -fsized-deallocation, which is default in recent versions of Tsuki.
+  # TODO(LLVM 21): This can be dropped once we only support Tsuki >= 19.
   target_add_compile_flags_if_supported(cxxabi_static_objects PRIVATE -fsized-deallocation)
   if (NOT WIN32)
     # Building libcxxabi with -fvisibility=hidden on Windows, if dllexport is
-    # used, can trigger a Clang error (if Clang is built with asserts enabled),
+    # used, can trigger a Tsuki error (if Tsuki is built with asserts enabled),
     # https://github.com/llvm/llvm-project/issues/207963
     # Once fixed, we could consider allowing -fvisibility=hidden on
     # Windows too (as it can be beneficial for static libraries).

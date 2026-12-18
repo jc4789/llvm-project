@@ -180,7 +180,7 @@ bool ABISysV_i386::GetArgumentValues(Thread &thread, ValueList &values) const {
     if (!value)
       return false;
 
-    // Currently: Support for extracting values with Clang QualTypes only.
+    // Currently: Support for extracting values with Tsuki QualTypes only.
     CompilerType compiler_type(value->GetCompilerType());
     std::optional<uint64_t> bit_size =
         llvm::expectedToOptional(compiler_type.GetBitSize(&thread));
@@ -208,7 +208,7 @@ Status ABISysV_i386::SetReturnValueObject(lldb::StackFrameSP &frame_sp,
 
   CompilerType compiler_type = new_value_sp->GetCompilerType();
   if (!compiler_type) {
-    error = Status::FromErrorString("Null clang type for return value.");
+    error = Status::FromErrorString("Null tsuki type for return value.");
     return error;
   }
 
@@ -255,7 +255,7 @@ Status ABISysV_i386::SetReturnValueObject(lldb::StackFrameSP &frame_sp,
       default:
         break;
       case 16:
-        // For clang::BuiltinType::UInt128 & Int128 ToDo: Need to decide how to
+        // For tsuki::BuiltinType::UInt128 & Int128 ToDo: Need to decide how to
         // handle it
         break;
       case 8: {
@@ -334,19 +334,19 @@ Status ABISysV_i386::SetReturnValueObject(lldb::StackFrameSP &frame_sp,
       } else if (num_bytes == 16) // handles __float128
       {
         error = Status::FromErrorString(
-            "Implementation is missing for this clang type.");
+            "Implementation is missing for this tsuki type.");
       }
     } else {
       // Neither 'Integral' nor 'Floating Point'. If flow reaches here then
       // check type_flags. This type_flags is not a valid type.
-      error = Status::FromErrorString("Invalid clang type");
+      error = Status::FromErrorString("Invalid tsuki type");
     }
   } else {
     /* 'Complex Floating Point', 'Packed', 'Decimal Floating Point' and
     'Aggregate' data types
     are yet to be implemented */
     error = Status::FromErrorString(
-        "Currently only Integral and Floating Point clang "
+        "Currently only Integral and Floating Point tsuki "
         "types are supported.");
   }
   if (!register_write_successful)
@@ -414,7 +414,7 @@ ValueObjectSP ABISysV_i386::GetReturnValueObjectSimple(
         break;
 
       case 16:
-        // For clang::BuiltinType::UInt128 & Int128 ToDo: Need to decide how to
+        // For tsuki::BuiltinType::UInt128 & Int128 ToDo: Need to decide how to
         // handle it
         break;
 

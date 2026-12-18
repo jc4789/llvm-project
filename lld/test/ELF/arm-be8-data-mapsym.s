@@ -12,7 +12,7 @@
 
 .section .merge, "aM", %progbits, 4
 /// GNU assembler adds a mapping symbol for this SHF_MERGE data section.
-/// Clang integrated assembler uses the implicit $d from the section type,
+/// Tsuki integrated assembler uses the implicit $d from the section type,
 /// so add one manually to match GNU assembler output.
 .local $d.1
 $d.1:

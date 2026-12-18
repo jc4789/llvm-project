@@ -4,7 +4,7 @@
 // RUN: mkdir -p %t-dir
 // RUN: touch %t-dir/a %t-dir/b %t-dir/c
 
-// RUN: %clang %s -DTEMP_DIR='"'"%t-dir"'"' -o %t && %run %t 2>&1
+// RUN: %tsuki %s -DTEMP_DIR='"'"%t-dir"'"' -o %t && %run %t 2>&1
 
 #include <dirent.h>
 #include <stdio.h>

@@ -21,7 +21,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <sys/types.h>
-// clang-format off
+// tsuki-format off
 #include <windows.h>
 // These must be included after windows.h.
 // architecture need to be set before including
@@ -29,7 +29,7 @@
 #include <libloaderapi.h>
 #include <stringapiset.h>
 #include <psapi.h>
-// clang-format on
+// tsuki-format on
 
 namespace fuzzer {
 

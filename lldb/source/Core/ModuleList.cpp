@@ -35,7 +35,7 @@
 #include "lldb/Host/windows/PosixApi.h"
 #endif
 
-#include "clang/Driver/Driver.h"
+#include "tsuki/Driver/Driver.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/Threading.h"
@@ -85,8 +85,8 @@ ModuleListProperties::ModuleListProperties() {
                                            [this] { UpdateSymlinkMappings(); });
 
   llvm::SmallString<128> path;
-  if (clang::driver::Driver::getDefaultModuleCachePath(path)) {
-    lldbassert(SetClangModulesCachePath(FileSpec(path)));
+  if (tsuki::driver::Driver::getDefaultModuleCachePath(path)) {
+    lldbassert(SetTsukiModulesCachePath(FileSpec(path)));
   }
 
   path.clear();
@@ -125,13 +125,13 @@ SymbolSharedCacheUse ModuleListProperties::GetSharedCacheBinaryLoading() const {
                g_modulelist_properties[idx].default_uint_value));
 }
 
-FileSpec ModuleListProperties::GetClangModulesCachePath() const {
-  const uint32_t idx = ePropertyClangModulesCachePath;
+FileSpec ModuleListProperties::GetTsukiModulesCachePath() const {
+  const uint32_t idx = ePropertyTsukiModulesCachePath;
   return GetPropertyAtIndexAs<FileSpec>(idx, {});
 }
 
-bool ModuleListProperties::SetClangModulesCachePath(const FileSpec &path) {
-  const uint32_t idx = ePropertyClangModulesCachePath;
+bool ModuleListProperties::SetTsukiModulesCachePath(const FileSpec &path) {
+  const uint32_t idx = ePropertyTsukiModulesCachePath;
   return SetPropertyAtIndex(idx, path);
 }
 
@@ -1396,7 +1396,7 @@ bool ModuleList::LoadScriptingResourceInTargetForModule(Module &module,
     case eLoadScriptFromSymFileWarn:
       debugger.ReportWarning(
           llvm::formatv(
-              // clang-format off
+              // tsuki-format off
 R"('{0}' contains {1} debug script. To run this script in this debug session:
 
     command script import "{2}"
@@ -1405,7 +1405,7 @@ To run all discovered debug scripts in this session:
 
     settings set target.load-script-from-symbol-file true
 )",
-              // clang-format on
+              // tsuki-format on
               module.GetFileSpec().GetFileNameStrippingExtension(),
               trusted ? "a trusted" : "an untrusted",
               scripting_fspec.GetPath()),

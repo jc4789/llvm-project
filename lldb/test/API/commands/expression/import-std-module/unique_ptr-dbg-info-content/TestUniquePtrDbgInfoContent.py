@@ -9,10 +9,10 @@ from lldbsuite.test import lldbutil
 
 class TestUniquePtrDbgInfoContent(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("clang"))
-    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
+    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
     @skipIf(macos_version=["<", "15.0"])
-    @skipIfLinux  # s.reset() causes link errors on ubuntu 18.04/Clang 9
+    @skipIfLinux  # s.reset() causes link errors on ubuntu 18.04/Tsuki 9
     @skipIf(macos_sdk_version=["<", "16.0"])
     def test(self):
         self.build()
@@ -23,7 +23,7 @@ class TestUniquePtrDbgInfoContent(TestBase):
 
         self.runCmd("settings set target.import-std-module true")
 
-        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             ptr_type = "std::unique_ptr<Foo>"

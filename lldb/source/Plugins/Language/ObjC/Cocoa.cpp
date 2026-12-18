@@ -41,12 +41,12 @@ bool lldb_private::formatters::NSBundleSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -92,12 +92,12 @@ bool lldb_private::formatters::NSTimeZoneSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -141,12 +141,12 @@ bool lldb_private::formatters::NSNotificationSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -190,12 +190,12 @@ bool lldb_private::formatters::NSMachPortSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -237,12 +237,12 @@ bool lldb_private::formatters::NSIndexSetSummaryProvider(
     return false;
 
   AppleObjCRuntime *runtime = llvm::dyn_cast_or_null<AppleObjCRuntime>(
-      ObjCLanguageRuntime::Get(*process_sp));
+      ObjTSukiuageRuntime::Get(*process_sp));
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -440,12 +440,12 @@ bool lldb_private::formatters::NSNumberSummaryProvider(
     return false;
 
   Log *log = GetLog(LLDBLog::DataFormatters);
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -573,7 +573,7 @@ bool lldb_private::formatters::NSNumberSummaryProvider(
       Status error;
 
       AppleObjCRuntime *runtime = llvm::dyn_cast_or_null<AppleObjCRuntime>(
-          ObjCLanguageRuntime::Get(*process_sp));
+          ObjTSukiuageRuntime::Get(*process_sp));
 
       const bool new_format =
           (runtime && runtime->GetFoundationVersion() >= 1400);
@@ -781,12 +781,12 @@ bool lldb_private::formatters::NSURLSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -905,12 +905,12 @@ bool lldb_private::formatters::NSDateSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -979,7 +979,7 @@ bool lldb_private::formatters::NSDateSummaryProvider(
   // Accomodate for the __NSTaggedDate format introduced in Foundation 1600.
   if (class_name == g_NSTaggedDate) {
     auto *runtime = llvm::dyn_cast_or_null<AppleObjCRuntime>(
-        ObjCLanguageRuntime::Get(*process_sp));
+        ObjTSukiuageRuntime::Get(*process_sp));
     if (runtime && runtime->GetFoundationVersion() >= 1600)
       date_value = decodeTaggedTimeInterval(value_bits << 4);
   }
@@ -1007,12 +1007,12 @@ bool lldb_private::formatters::ObjCClassSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptorFromISA(valobj.GetValueAsUnsigned(0)));
 
   if (!descriptor || !descriptor->IsValid())
@@ -1067,12 +1067,12 @@ bool lldb_private::formatters::NSDataSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -1167,7 +1167,7 @@ bool lldb_private::formatters::ObjCBooleanSummaryProvider(
     return false;
 
   if (AppleObjCRuntime *objc_runtime = llvm::dyn_cast_or_null<AppleObjCRuntime>(
-          ObjCLanguageRuntime::Get(*process_sp))) {
+          ObjTSukiuageRuntime::Get(*process_sp))) {
     lldb::addr_t cf_true = LLDB_INVALID_ADDRESS,
                  cf_false = LLDB_INVALID_ADDRESS;
     objc_runtime->GetValuesForGlobalCFBooleans(cf_true, cf_false);

@@ -40,7 +40,7 @@ attributes #0 = { mustprogress noinline norecurse nounwind optnone ssp uwtable(s
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "glbl", scope: !2, file: !3, line: 1, type: !8, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 19.0.0git (git@github.com:llvm/llvm-project.git cf311a1131b9aef3e66b2a20ad49cfc77212754b)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk", sdk: "MacOSX15.0.sdk")
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git cf311a1131b9aef3e66b2a20ad49cfc77212754b)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk", sdk: "MacOSX15.0.sdk")
 !3 = !DIFile(filename: "test.cpp", directory: "/tmp", checksumkind: CSK_MD5, checksum: "1aea094a645b8409da5183136c5297f0")
 !4 = !{!0, !5, !9, !13}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -63,7 +63,7 @@ attributes #0 = { mustprogress noinline norecurse nounwind optnone ssp uwtable(s
 !22 = !{i32 8, !"PIC Level", i32 2}
 !23 = !{i32 7, !"uwtable", i32 1}
 !24 = !{i32 7, !"frame-pointer", i32 1}
-!25 = !{!"clang version 19.0.0git (git@github.com:llvm/llvm-project.git cf311a1131b9aef3e66b2a20ad49cfc77212754b)"}
+!25 = !{!"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git cf311a1131b9aef3e66b2a20ad49cfc77212754b)"}
 !26 = distinct !DISubprogram(name: "main", scope: !3, file: !3, line: 8, type: !27, scopeLine: 8, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2)
 !27 = !DISubroutineType(types: !28)
 !28 = !{!8}

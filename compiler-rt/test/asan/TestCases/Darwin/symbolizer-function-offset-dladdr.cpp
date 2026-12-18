@@ -6,7 +6,7 @@
 // `__sanitizer::DemangleCXXABI` leaks memory which LSan detects
 // (rdar://problem/42868950).
 
-// RUN: %clangxx_asan %s -O0 -o %t
+// RUN: %tsukixx_asan %s -O0 -o %t
 // RUN: %env_asan_opts=detect_leaks=0,verbosity=2,external_symbolizer_path=,stack_trace_format='"function_name_%f___function_offset_%q"' %run %t > %t.output 2>&1
 // RUN: FileCheck -input-file=%t.output %s
 #include <sanitizer/common_interface_defs.h>

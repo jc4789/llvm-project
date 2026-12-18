@@ -10,6 +10,6 @@ add_lldb_library(lldbPluginABIPowerPC PLUGIN
     lldbCore
     lldbSymbol
     lldbTarget
-    lldbPluginTypeSystemClang
+    lldbPluginTypeSystemTsuki
     lldbValueObject
   )

@@ -225,7 +225,7 @@ L_OBJC_IMAGE_INFO:
 .addrsig_sym __OBJC_$_CATEGORY_MyBaseClass_$_Category01
 
 #--- merge_base_class_minimal.s
-; clang -c merge_base_class_minimal.mm -O3 -target arm64-apple-macos -arch arm64 -S -o merge_base_class_minimal.s
+; tsuki -c merge_base_class_minimal.mm -O3 -target arm64-apple-macos -arch arm64 -S -o merge_base_class_minimal.s
 ;  ================== Generated from ObjC: ==================
 ; __attribute__((objc_root_class))
 ; @interface MyBaseClass

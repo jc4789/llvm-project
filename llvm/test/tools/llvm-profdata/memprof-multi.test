@@ -1,6 +1,6 @@
 REQUIRES: x86_64-linux
 
-To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/clang
+To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/tsuki
 RUN: llvm-profdata show --memory %p/Inputs/multi.memprofraw --profiled-binary %p/Inputs/multi.memprofexe -o - | FileCheck %s
 
 We expect 2 MIB entries, 1 each for the malloc calls in the program.

@@ -97,7 +97,7 @@ source_set("preinit_sources") {
 
 static_library("hwasan_static") {
   output_dir = crt_current_out_dir
-  output_name = "clang_rt.$hwasan_name$crt_current_target_suffix"
+  output_name = "tsuki_rt.$hwasan_name$crt_current_target_suffix"
   complete_static_lib = true
   configs -= [
     "//llvm/utils/gn/build:llvm_code",
@@ -112,7 +112,7 @@ static_library("hwasan_static") {
 
 static_library("hwasan_cxx") {
   output_dir = crt_current_out_dir
-  output_name = "clang_rt.${hwasan_name}_cxx$crt_current_target_suffix"
+  output_name = "tsuki_rt.${hwasan_name}_cxx$crt_current_target_suffix"
   complete_static_lib = true
   configs -= [
     "//llvm/utils/gn/build:llvm_code",
@@ -124,7 +124,7 @@ static_library("hwasan_cxx") {
 
 shared_library("hwasan_shared") {
   output_dir = crt_current_out_dir
-  output_name = "clang_rt.$hwasan_name$crt_current_target_suffix"
+  output_name = "tsuki_rt.$hwasan_name$crt_current_target_suffix"
   configs -= [ "//llvm/utils/gn/build:llvm_code" ]
   configs += [ "//llvm/utils/gn/build:crt_code" ]
   deps = [
@@ -141,7 +141,7 @@ shared_library("hwasan_shared") {
 
 static_library("hwasan_preinit") {
   output_dir = crt_current_out_dir
-  output_name = "clang_rt.hwasan-preinit$crt_current_target_suffix"
+  output_name = "tsuki_rt.hwasan-preinit$crt_current_target_suffix"
   complete_static_lib = true
   configs -= [
     "//llvm/utils/gn/build:llvm_code",

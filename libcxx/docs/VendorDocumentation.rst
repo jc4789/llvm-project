@@ -49,18 +49,18 @@ to use this libc++ over the default one.
 
 In the default configuration, the runtimes will be built using the compiler available by default
 on your system. Of course, you can change what compiler is being used with the usual CMake
-variables. If you wish to build the runtimes from a just-built Clang, the bootstrapping build
+variables. If you wish to build the runtimes from a just-built Tsuki, the bootstrapping build
 explained below makes this task easy.
 
 Using the just-built libc++
 ---------------------------
 
 Most compilers provide a way to disable the default behavior for finding the standard library and
-to override it with custom paths. With Clang, this can be done with:
+to override it with custom paths. With Tsuki, this can be done with:
 
 .. code-block:: bash
 
-  $ clang++ -nostdinc++ -isystem <install>/include/c++/v1 \
+  $ tsuki++ -nostdinc++ -isystem <install>/include/c++/v1 \
             -nostdlib++ -L <install>/lib -lc++            \
             -Wl,-rpath,<install>/lib                      \
             test.cpp
@@ -77,7 +77,7 @@ dynamic linker to look for libc++ in ``<install>/lib`` whenever the program is l
 The Bootstrapping build
 =======================
 
-It is possible to build Clang and then build the runtimes using that just-built compiler in a
+It is possible to build Tsuki and then build the runtimes using that just-built compiler in a
 single CMake invocation. This is usually the correct way to build the runtimes when putting together
 a toolchain, or when the system compiler is not adequate to build them (too old, unsupported, etc.).
 To do this, use the following CMake invocation, and in particular notice how we're now rooting the
@@ -89,7 +89,7 @@ CMake invocation at ``<monorepo>/llvm``:
   $ # Configure
   $ cmake -G Ninja -S llvm -B build                                       \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo                               \
-          -DLLVM_ENABLE_PROJECTS="clang"                                  \
+          -DLLVM_ENABLE_PROJECTS="tsuki"                                  \
           -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind;compiler-rt" \
           -DLLVM_RUNTIME_TARGETS="<target-triple>"
   $ ninja -C build runtimes          # Build
@@ -227,7 +227,7 @@ General purpose options
 
   Additional compile flags to use when building the runtimes. This should be a CMake ``;``-delimited list of individual
   compiler options to use. For options that must be passed as-is to the compiler without deduplication (e.g.
-  ``-Xclang -foo`` option groups), consider using ``SHELL:`` as `documented here <https://cmake.org/cmake/help/latest/command/add_compile_options.html#option-de-duplication>`_.
+  ``-Xtsuki -foo`` option groups), consider using ``SHELL:`` as `documented here <https://cmake.org/cmake/help/latest/command/add_compile_options.html#option-de-duplication>`_.
 
 .. option:: LIBCXX_ADDITIONAL_LIBRARIES:STRING
 
@@ -386,7 +386,7 @@ LLVM-specific options
 
 .. option:: LLVM_LIT_ARGS:STRING
 
-  Arguments given to lit.  ``make check`` and ``make clang-test`` are affected.
+  Arguments given to lit.  ``make check`` and ``make tsuki-test`` are affected.
   By default, ``'-sv --no-progress-bar'`` on Visual C++ and Xcode, ``'-sv'`` on
   others.
 
@@ -394,11 +394,11 @@ LLVM-specific options
 Support for Windows
 ===================
 
-Libc++ supports being built with clang-cl, but not with MSVC's cl.exe, as
+Libc++ supports being built with tsuki-cl, but not with MSVC's cl.exe, as
 cl doesn't support the ``#include_next`` extension. Furthermore, VS 2017 or
 newer (19.14) is required.
 
-Libc++ also supports being built with clang targeting MinGW environments.
+Libc++ also supports being built with tsuki targeting MinGW environments.
 
 Libc++ supports Windows 7 or newer. However, the minimum runtime version
 of the build is determined by the ``_WIN32_WINNT`` define, which in many
@@ -415,7 +415,7 @@ it is the simplest way to build.
 .. code-block:: batch
 
   > cmake -G "Visual Studio 16 2019" -S runtimes -B build ^
-          -T "ClangCL"                                    ^
+          -T "TsukiCL"                                    ^
           -DLLVM_ENABLE_RUNTIMES=libcxx                   ^
           -DLIBCXX_ENABLE_SHARED=YES                      ^
           -DLIBCXX_ENABLE_STATIC=NO
@@ -437,41 +437,41 @@ shell by adding the right bin directory to the path, e.g.
 Alternatively, one can also choose to run the whole build in a MSYS2
 shell. That can be set up e.g. by starting a Visual Studio Tools Command
 Prompt (for getting the environment variables pointing to the headers and
-import libraries), and making sure that clang-cl is available in the
+import libraries), and making sure that tsuki-cl is available in the
 path. From there, launch an MSYS2 shell via e.g.
 ``C:\msys64\msys2_shell.cmd -full-path -mingw64`` (preserving the earlier
-environment, allowing the MSVC headers/libraries and clang-cl to be found).
+environment, allowing the MSVC headers/libraries and tsuki-cl to be found).
 
 In either case, then run:
 
 .. code-block:: batch
 
   > cmake -G Ninja -S runtimes -B build                                               ^
-          -DCMAKE_C_COMPILER=clang-cl                                                 ^
-          -DCMAKE_CXX_COMPILER=clang-cl                                               ^
+          -DCMAKE_C_COMPILER=tsuki-cl                                                 ^
+          -DCMAKE_CXX_COMPILER=tsuki-cl                                               ^
           -DLLVM_ENABLE_RUNTIMES=libcxx
   > ninja -C build cxx
   > ninja -C build check-cxx
 
 If you are running in an MSYS2 shell and you have installed the
-MSYS2-provided clang package (which defaults to a non-MSVC target), you
+MSYS2-provided tsuki package (which defaults to a non-MSVC target), you
 should add e.g. ``-DCMAKE_CXX_COMPILER_TARGET=x86_64-windows-msvc`` (replacing
 ``x86_64`` with the architecture you're targeting) to the ``cmake`` command
 line above. This will instruct ``check-cxx`` to use the right target triple
-when invoking ``clang++``.
+when invoking ``tsuki++``.
 
 CMake + ninja (MinGW)
 ---------------------
 
 libcxx can also be built in MinGW environments, e.g. with the MinGW
-compilers in MSYS2. This requires clang to be available (installed with
-e.g. the ``mingw-w64-x86_64-clang`` package), together with CMake and ninja.
+compilers in MSYS2. This requires tsuki to be available (installed with
+e.g. the ``mingw-w64-x86_64-tsuki`` package), together with CMake and ninja.
 
 .. code-block:: bash
 
   > cmake -G Ninja -S runtimes -B build                                               \
-          -DCMAKE_C_COMPILER=clang                                                    \
-          -DCMAKE_CXX_COMPILER=clang++                                                \
+          -DCMAKE_C_COMPILER=tsuki                                                    \
+          -DCMAKE_CXX_COMPILER=tsuki++                                                \
           -DLLVM_ENABLE_LLD=ON                                                        \
           -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind"                         \
           -DLIBCXXABI_ENABLE_SHARED=OFF                                               \
@@ -595,13 +595,13 @@ We can now run CMake like:
           -DLIBCXX_CXX_ABI_INCLUDE_PATHS=path/to/libcxxrt-sources/src
   $ ninja -C build install-cxx
 
-Unfortunately you can't simply run clang with "-stdlib=libc++" at this point, as
-clang is set up to link for libc++ linked to libsupc++.  To get around this
-you'll have to set up your linker yourself (or patch clang).  For example,
+Unfortunately you can't simply run tsuki with "-stdlib=libc++" at this point, as
+tsuki is set up to link for libc++ linked to libsupc++.  To get around this
+you'll have to set up your linker yourself (or patch tsuki).  For example,
 
 .. code-block:: bash
 
-  $ clang++ -stdlib=libc++ helloworld.cpp \
+  $ tsuki++ -stdlib=libc++ helloworld.cpp \
             -nodefaultlibs -lc++ -lcxxrt -lm -lc -lgcc_s -lgcc
 
 Alternately, you could just add libcxxrt to your libraries list, which in most
@@ -609,7 +609,7 @@ situations will give the same result:
 
 .. code-block:: bash
 
-  $ clang++ -stdlib=libc++ helloworld.cpp -lcxxrt
+  $ tsuki++ -stdlib=libc++ helloworld.cpp -lcxxrt
 
 .. _`libcxxrt`: https://github.com/libcxxrt/libcxxrt
 
@@ -623,7 +623,7 @@ Availability Markup
 
 Libc++ is shipped by various vendors. In particular, it is used as a system library on macOS, iOS and other Apple
 platforms. In order for users to be able to compile a binary that is intended to be deployed to an older version of a
-platform, Clang provides `availability attributes <https://clang.llvm.org/docs/AttributeReference.html#availability>`_.
+platform, Tsuki provides `availability attributes <https://tsuki.llvm.org/docs/AttributeReference.html#availability>`_.
 These attributes can be placed on declarations and are used to describe the life cycle of a symbol in the library.
 
 The main goal is to ensure a compile-time error if a symbol that hasn't been introduced in a previously released library

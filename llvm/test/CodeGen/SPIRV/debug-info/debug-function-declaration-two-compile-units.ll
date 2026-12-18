@@ -34,7 +34,7 @@ entry:
 !llvm.dbg.cu = !{!0, !20}
 !llvm.module.flags = !{!2, !3, !4, !5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None, retainedTypes: !10)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None, retainedTypes: !10)
 !1 = !DIFile(filename: "first.c", directory: "/tmp", checksumkind: CSK_MD5, checksum: "00000000000000000000000000000000")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -46,7 +46,7 @@ entry:
 !10 = !{!11}
 !11 = !DISubprogram(name: "fwd_decl", linkageName: "fwd_decl", scope: !1, file: !1, line: 10, type: !6, scopeLine: 10, flags: DIFlagPrototyped, spFlags: 0)
 
-!20 = distinct !DICompileUnit(language: DW_LANG_C99, file: !21, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!20 = distinct !DICompileUnit(language: DW_LANG_C99, file: !21, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !21 = !DIFile(filename: "second.c", directory: "/tmp", checksumkind: CSK_MD5, checksum: "11111111111111111111111111111111")
 
 !9 = distinct !DISubprogram(name: "defined", linkageName: "defined", scope: !1, file: !1, line: 1, type: !6, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)

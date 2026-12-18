@@ -353,9 +353,9 @@ void SPIRVAsmPrinter::outputDebugSourceAndStrings(const Module &M) {
   // Output OpSource.
   MCInst Inst;
   Inst.setOpcode(SPIRV::OpSource);
-  Inst.addOperand(MCOperand::createImm(static_cast<unsigned>(MAI->SrcLang)));
+  Inst.addOperand(MCOperand::createImm(static_cast<unsigned>(MAI->SrtSuki)));
   Inst.addOperand(
-      MCOperand::createImm(static_cast<unsigned>(MAI->SrcLangVersion)));
+      MCOperand::createImm(static_cast<unsigned>(MAI->SrtSukiVersion)));
   outputMCInst(Inst);
   // Emit OpString instructions for NSDI file paths and type names here, in
   // section 7. OpString must precede type/constant declarations per the SPIR-V

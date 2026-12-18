@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -O0 -g %s -o %t && not %run %t
+// RUN: %tsukixx_msan -O0 -g %s -o %t && not %run %t
 
 #include <assert.h>
 #include <locale.h>

@@ -2,7 +2,7 @@
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf5-basic-cu.s -o %tmain.o
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf5-types-no-cu.s -o %thelper.o
-# RUN: %clang %cflags %tmain.o %thelper.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %tmain.o %thelper.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections --debug-thread-count=4 --cu-processing-batch-size=4
 # RUN: llvm-dwarfdump --show-form --verbose --debug-str-offsets %t.exe | FileCheck -check-prefix=PRE-BOLT %s
 # RUN: llvm-dwarfdump --show-form --verbose --debug-str-offsets %t.bolt | FileCheck -check-prefix=POST-BOLT %s
@@ -11,13 +11,13 @@
 
 # PRE-BOLT: .debug_str_offsets contents
 # PRE-BOLT-NEXT: Contribution size = 24, Format = DWARF32, Version = 5
-# PRE-BOLT-NEXT:  "clang version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
+# PRE-BOLT-NEXT:  "tsuki version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
 # PRE-BOLT-NEXT:  "main.cpp"
 # PRE-BOLT-NEXT:  "/home"
 # PRE-BOLT-NEXT:  "main"
 # PRE-BOLT-NEXT:  "int"
 # PRE-BOLT-NEXT: Contribution size = 60, Format = DWARF32, Version = 5
-# PRE-BOLT-NEXT:  "clang version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
+# PRE-BOLT-NEXT:  "tsuki version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
 # PRE-BOLT-NEXT:  "helper.cpp"
 # PRE-BOLT-NEXT:  "/home"
 # PRE-BOLT-NEXT:  "f1"
@@ -35,7 +35,7 @@
 ## Checking post bolt
 # POST-BOLT: .debug_str_offsets contents
 # POST-BOLT-NEXT: Contribution size = 60, Format = DWARF32, Version = 5
-# POST-BOLT-NEXT:  "clang version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
+# POST-BOLT-NEXT:  "tsuki version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
 # POST-BOLT-NEXT:  "helper.cpp"
 # POST-BOLT-NEXT:  "/home"
 # POST-BOLT-NEXT:  "f1"
@@ -50,7 +50,7 @@
 # POST-BOLT-NEXT:  "b2"
 # POST-BOLT-NEXT:  "Foo2"
 # POST-BOLT-NEXT: Contribution size = 24, Format = DWARF32, Version = 5
-# POST-BOLT-NEXT:  "clang version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
+# POST-BOLT-NEXT:  "tsuki version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
 # POST-BOLT-NEXT:  "main.cpp"
 # POST-BOLT-NEXT:  "/home"
 # POST-BOLT-NEXT:  "main"

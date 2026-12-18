@@ -1,6 +1,6 @@
 # REQUIRES: mips
 ## Check that we ignore R_MIPS_JALR relocations agains non-function symbols.
-## Older versions of clang were erroneously generating them for function pointers
+## Older versions of tsuki were erroneously generating them for function pointers
 ## loaded from any table (not just the GOT) as well as against TLS function
 ## pointers (when using the local-dynamic model), so we need to ignore these
 ## relocations to avoid generating binaries that crash when executed.

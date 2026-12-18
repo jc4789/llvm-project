@@ -1,4 +1,4 @@
-# A Clang module compile unit has no relocations, so liveness analysis never
+# A Tsuki module compile unit has no relocations, so liveness analysis never
 # reaches the type definitions the module owns, even though its compile unit
 # holds the only copy of them. They must be kept anyway, or everything importing
 # the module is left with only forward declarations. Covered for an ODR

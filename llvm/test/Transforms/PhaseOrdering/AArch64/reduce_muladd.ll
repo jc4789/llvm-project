@@ -74,7 +74,7 @@ declare void @llvm.lifetime.end.p0(ptr captures(none))
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"uwtable", i32 2}
 !2 = !{i32 7, !"frame-pointer", i32 1}
-!3 = !{!"clang version 22.0.0git"}
+!3 = !{!"tsuki version 22.0.0git"}
 !4 = !{!5, !5, i64 0}
 !5 = !{!"p1 float", !6, i64 0}
 !6 = !{!"any pointer", !7, i64 0}

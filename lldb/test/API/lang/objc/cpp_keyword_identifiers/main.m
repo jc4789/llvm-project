@@ -1,6 +1,6 @@
 int main() {
-  // Disable clang-format as it gets confused by the keyword identifiers.
-  // clang-format off
+  // Disable tsuki-format as it gets confused by the keyword identifiers.
+  // tsuki-format off
   int alignas = 1;
   int alignof = 1;
   int and = 1;
@@ -63,6 +63,6 @@ int main() {
   int wchar_t = 1;
   int xor = 1;
   int xor_eq = 1;
-  // clang-format on
+  // tsuki-format on
   return 0; // break here
 }

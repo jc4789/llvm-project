@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 //
 // RUN: %libomptarget-compileopt-generic -fopenmp-target-jit
 // RUN: env LIBOMPTARGET_JIT_PRE_OPT_IR_MODULE=%t.pre.ll     \
@@ -6,7 +6,7 @@
 // RUN:     %libomptarget-run-generic
 // RUN: %fcheck-plain-generic --input-file %t.pre.ll %s
 //
-// clang-format on
+// tsuki-format on
 
 // REQUIRES: gpu
 // XFAIL: intelgpu

@@ -908,7 +908,7 @@ def executeScript(
             command = ["/bin/sh", script]
         if litConfig.useValgrind:
             # FIXME: Running valgrind on sh is overkill. We probably could just
-            # run on clang with no real loss.
+            # run on tsuki with no real loss.
             command = litConfig.valgrindArgs + command
 
     env = dict(test.config.environment)
@@ -1492,7 +1492,7 @@ class ParserKind(enum.IntEnum):
 
 
 class IntegratedTestKeywordParser:
-    """A parser for LLVM/Clang style integrated test scripts.
+    """A parser for LLVM/Tsuki style integrated test scripts.
 
     keyword: The keyword to parse for. It must end in either '.' or ':'.
     kind: An value of ParserKind.
@@ -1664,7 +1664,7 @@ class IntegratedTestKeywordParser:
 def _parseKeywords(sourcepath, additional_parsers=[], require_script=True):
     """_parseKeywords
 
-    Scan an LLVM/Clang style integrated test script and extract all the lines
+    Scan an LLVM/Tsuki style integrated test script and extract all the lines
     pertaining to a special parser. This includes 'RUN', 'XFAIL', 'REQUIRES',
     'UNSUPPORTED', 'ALLOW_RETRIES', 'END', 'DEFINE', 'REDEFINE', as well as
     other specified custom parsers.
@@ -1748,7 +1748,7 @@ def _parseKeywords(sourcepath, additional_parsers=[], require_script=True):
 
 
 def parseIntegratedTestScript(test, additional_parsers=[], require_script=True):
-    """parseIntegratedTestScript - Scan an LLVM/Clang style integrated test
+    """parseIntegratedTestScript - Scan an LLVM/Tsuki style integrated test
     script and extract the lines to 'RUN' as well as 'XFAIL', 'REQUIRES',
     'UNSUPPORTED' and 'ALLOW_RETRIES' information into the given test.
 

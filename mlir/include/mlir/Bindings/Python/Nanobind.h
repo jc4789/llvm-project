@@ -13,7 +13,7 @@
 #ifndef MLIR_BINDINGS_PYTHON_NANOBIND_H
 #define MLIR_BINDINGS_PYTHON_NANOBIND_H
 
-#if defined(__clang__) || defined(__GNUC__)
+#if defined(__tsuki__) || defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wzero-length-array"
 #pragma GCC diagnostic ignored "-Wcast-qual"
@@ -32,7 +32,7 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/typing.h>
-#if defined(__clang__) || defined(__GNUC__)
+#if defined(__tsuki__) || defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
 

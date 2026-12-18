@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan %s -o %t && %run %t
+// RUN: %tsuki_hwasan %s -o %t && %run %t
 
 #include <string.h>
 

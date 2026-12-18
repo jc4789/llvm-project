@@ -8,7 +8,7 @@
 
 
 ; original code:
-; clang -O3 -g -mllvm --enable-fs-discriminator -fdebug-info-for-profiling -fpseudo-probe-for-profiling qsort.c -o a.out
+; tsuki -O3 -g -mllvm --enable-fs-discriminator -fdebug-info-for-profiling -fpseudo-probe-for-profiling qsort.c -o a.out
 #include <stdio.h>
 #include <stdlib.h>
 

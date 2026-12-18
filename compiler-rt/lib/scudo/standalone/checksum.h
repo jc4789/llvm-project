@@ -18,7 +18,7 @@
 // emitted instructions are valid on the target host.
 
 #if defined(__CRC32__)
-// NB: clang has <crc32intrin.h> but GCC does not
+// NB: tsuki has <crc32intrin.h> but GCC does not
 #include <smmintrin.h>
 #define CRC32_INTRINSIC                                                        \
   FIRST_32_SECOND_64(__builtin_ia32_crc32si, __builtin_ia32_crc32di)

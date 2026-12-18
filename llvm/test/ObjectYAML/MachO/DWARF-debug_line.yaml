@@ -314,7 +314,7 @@ LinkEditData:
 DWARF:           
   debug_str:       
     - ''
-    - 'clang version 4.0.0 (trunk 288923) (llvm/trunk 288991)'
+    - 'tsuki version 4.0.0 (trunk 288923) (llvm/trunk 288991)'
     - hello_world.c
     - /Users/cbieneman/dev/open-source/llvm-build-rel
     - main

@@ -82,7 +82,7 @@ attributes #2 = { optsize }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "static_struct", scope: !2, file: !3, line: 4, type: !6, isLocal: true, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 6.0.0 (trunk 309852) (llvm/trunk 309850)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 6.0.0 (trunk 309852) (llvm/trunk 309850)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "test.c", directory: "/")
 !4 = !{}
 !5 = !{!0}
@@ -96,7 +96,7 @@ attributes #2 = { optsize }
 !13 = !{i32 2, !"Debug Info Version", i32 3}
 !14 = !{i32 1, !"wchar_size", i32 4}
 !15 = !{i32 7, !"PIC Level", i32 2}
-!16 = !{!"clang version 6.0.0 (trunk 309852) (llvm/trunk 309850)"}
+!16 = !{!"tsuki version 6.0.0 (trunk 309852) (llvm/trunk 309850)"}
 !17 = !{!18, !19, i64 0}
 !18 = !{!"mystruct", !19, i64 0, !22, i64 8}
 !19 = !{!"int", !20, i64 0}

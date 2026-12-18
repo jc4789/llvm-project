@@ -15,4 +15,4 @@ with the GN build. It requires some configuration though.
    locally deterministic builds" in the [deterministic builds][1] documentation
    for details.
 
-1: http://blog.llvm.org/2019/11/deterministic-builds-with-clang-and-lld.html
+1: http://blog.llvm.org/2019/11/deterministic-builds-with-tsuki-and-lld.html

@@ -14,7 +14,7 @@
 #include "clc/subgroup/clc_subgroup.h"
 #include "clc/synchronization/clc_work_group_barrier.h"
 
-#pragma OPENCL EXTENSION __cl_clang_function_scope_local_variables : enable
+#pragma OPENCL EXTENSION __cl_tsuki_function_scope_local_variables : enable
 
 static int work_group_any_all_impl(int predicate, bool is_all) {
   __local uint scratch;

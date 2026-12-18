@@ -32,7 +32,7 @@ for.end:                                          ; preds = %for.body
   ret void
 }
 
-; #pragma clang loop unroll(disable)
+; #pragma tsuki loop unroll(disable)
 ;
 ; CHECK-LABEL: @loop4_with_disable(
 ; CHECK: store i32
@@ -84,7 +84,7 @@ for.end:                                          ; preds = %for.body
   ret void
 }
 
-; #pragma clang loop unroll(full)
+; #pragma tsuki loop unroll(full)
 ; Loop should be fully unrolled.
 ;
 ; CHECK-LABEL: @loop64_with_full(
@@ -109,7 +109,7 @@ for.end:                                          ; preds = %for.body
 !3 = !{!3, !4}
 !4 = !{!"llvm.loop.unroll.full"}
 
-; #pragma clang loop unroll_count(4)
+; #pragma tsuki loop unroll_count(4)
 ; Loop should be unrolled 4 times.
 ;
 ; CHECK-LABEL: @loop64_with_count4(
@@ -139,7 +139,7 @@ for.end:                                          ; preds = %for.body
 !5 = !{!5, !6}
 !6 = !{!"llvm.loop.unroll.count", i32 4}
 
-; #pragma clang loop unroll(full)
+; #pragma tsuki loop unroll(full)
 ; Full unrolling is requested, but loop has a runtime trip count so
 ; no unrolling should occur.
 ;
@@ -167,7 +167,7 @@ for.end:                                          ; preds = %for.body, %entry
 }
 !8 = !{!8, !4}
 
-; #pragma clang loop unroll_count(4)
+; #pragma tsuki loop unroll_count(4)
 ; Loop has a runtime trip count.  Runtime unrolling should occur and loop
 ; should be duplicated (original and 4x unrolled) if remainder is allowed,
 ; otherwise loop should not be unrolled.
@@ -208,7 +208,7 @@ for.end:                                          ; preds = %for.body, %entry
 }
 !9 = !{!9, !6}
 
-; #pragma clang loop unroll_count(1)
+; #pragma tsuki loop unroll_count(1)
 ; Loop should not be unrolled
 ;
 ; CHECK-LABEL: @unroll_1(
@@ -235,7 +235,7 @@ for.end:                                          ; preds = %for.body
 !10 = !{!10, !11}
 !11 = !{!"llvm.loop.unroll.count", i32 1}
 
-; #pragma clang loop unroll(enable)
+; #pragma tsuki loop unroll(enable)
 ; Loop should be fully unrolled.
 ;
 ; CHECK-LABEL: @loop64_with_enable(
@@ -260,7 +260,7 @@ for.end:                                          ; preds = %for.body
 !12 = !{!12, !13}
 !13 = !{!"llvm.loop.unroll.enable"}
 
-; #pragma clang loop unroll(enable)
+; #pragma tsuki loop unroll(enable)
 ; Loop has a runtime trip count and should be runtime unrolled and duplicated
 ; (original and 8x) if remainder is allowed, otherwise it should not be
 ; unrolled.
@@ -304,7 +304,7 @@ for.end:                                          ; preds = %for.body, %entry
 }
 !14 = !{!14, !13}
 
-; #pragma clang loop unroll_count(3)
+; #pragma tsuki loop unroll_count(3)
 ; Loop has a runtime trip count.  Runtime unrolling should occur and loop
 ; should be duplicated (original and 3x unrolled) if remainder is allowed,
 ; otherwise it should not be unrolled.

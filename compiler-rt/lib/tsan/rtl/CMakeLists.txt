@@ -135,7 +135,7 @@ if(APPLE)
   add_weak_symbols("ubsan" WEAK_SYMBOL_LINK_FLAGS)
   add_weak_symbols("sanitizer_common" WEAK_SYMBOL_LINK_FLAGS)
 
-  add_compiler_rt_runtime(clang_rt.tsan
+  add_compiler_rt_runtime(tsuki_rt.tsan
     SHARED
     OS ${TSAN_SUPPORTED_OS}
     ARCHS ${TSAN_SUPPORTED_ARCH}
@@ -181,7 +181,7 @@ else()
         COMMAND env "CC=${CMAKE_C_COMPILER} ${CMAKE_C_COMPILER_ARG1}"
                 EXTRA_CFLAGS=${EXTRA_CFLAGS}
                 IN_TMPDIR=1 SILENT=1 ${BUILDGO_SCRIPT}
-        DEPENDS clang_rt.tsan-${arch} ${BUILDGO_SCRIPT}
+        DEPENDS tsuki_rt.tsan-${arch} ${BUILDGO_SCRIPT}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../go
         COMMENT "Checking TSan Go runtime..."
         VERBATIM)
@@ -195,7 +195,7 @@ else()
 	COMMAND env "CC=${CMAKE_C_COMPILER} ${CMAKE_C_COMPILER_ARG1}"
 		EXTRA_CFLAGS=${EXTRA_CFLAGS}
 		IN_TMPDIR=1 SILENT=1 ${BUILDGO_SCRIPT}
-	DEPENDS clang_rt.tsan-${arch} ${BUILDGO_SCRIPT}
+	DEPENDS tsuki_rt.tsan-${arch} ${BUILDGO_SCRIPT}
 	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../go
 	COMMENT "Checking TSan Go runtime..."
 	VERBATIM)
@@ -209,7 +209,7 @@ else()
 	COMMAND env "CC=${CMAKE_C_COMPILER} ${CMAKE_C_COMPILER_ARG1}"
 		EXTRA_CFLAGS=${EXTRA_CFLAGS}
 		IN_TMPDIR=1 SILENT=1 ${BUILDGO_SCRIPT}
-	DEPENDS clang_rt.tsan-${arch} ${BUILDGO_SCRIPT}
+	DEPENDS tsuki_rt.tsan-${arch} ${BUILDGO_SCRIPT}
 	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../go
 	COMMENT "Checking TSan Go runtime..."
 	VERBATIM)
@@ -235,14 +235,14 @@ else()
 	COMMAND env "CC=${CMAKE_C_COMPILER} ${CMAKE_C_COMPILER_ARG1}"
 		EXTRA_CFLAGS=${EXTRA_CFLAGS}
 		IN_TMPDIR=1 SILENT=1 ${BUILDGO_SCRIPT}
-	DEPENDS clang_rt.tsan-${arch} ${BUILDGO_SCRIPT}
+	DEPENDS tsuki_rt.tsan-${arch} ${BUILDGO_SCRIPT}
 	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../go
 	COMMENT "Checking TSan Go runtime..."
 	VERBATIM)
     else()
       set(TSAN_ASM_SOURCES)
     endif()
-    add_compiler_rt_runtime(clang_rt.tsan
+    add_compiler_rt_runtime(tsuki_rt.tsan
       STATIC
       ARCHS ${arch}
       SOURCES ${TSAN_SOURCES} ${TSAN_ASM_SOURCES} ${TSAN_PREINIT_SOURCES}
@@ -256,16 +256,16 @@ else()
       ADDITIONAL_HEADERS ${TSAN_HEADERS}
       CFLAGS ${TSAN_RTL_CFLAGS}
       PARENT_TARGET tsan)
-    add_compiler_rt_runtime(clang_rt.tsan_cxx
+    add_compiler_rt_runtime(tsuki_rt.tsan_cxx
       STATIC
       ARCHS ${arch}
       SOURCES ${TSAN_CXX_SOURCES}
       ADDITIONAL_HEADERS ${TSAN_HEADERS}
       CFLAGS ${TSAN_RTL_CFLAGS}
       PARENT_TARGET tsan)
-    list(APPEND TSAN_RUNTIME_LIBRARIES clang_rt.tsan-${arch}
-                                       clang_rt.tsan_cxx-${arch})
-    add_compiler_rt_runtime(clang_rt.tsan
+    list(APPEND TSAN_RUNTIME_LIBRARIES tsuki_rt.tsan-${arch}
+                                       tsuki_rt.tsan_cxx-${arch})
+    add_compiler_rt_runtime(tsuki_rt.tsan
       SHARED
       ARCHS ${arch}
       SOURCES ${TSAN_SOURCES} ${TSAN_ASM_SOURCES}
@@ -282,16 +282,16 @@ else()
       LINK_LIBS ${TSAN_DYNAMIC_LINK_LIBS}
       LINK_FLAGS ${SANITIZER_COMMON_LINK_FLAGS}
       PARENT_TARGET tsan)
-    add_sanitizer_rt_symbols(clang_rt.tsan
+    add_sanitizer_rt_symbols(tsuki_rt.tsan
       ARCHS ${arch}
       EXTRA tsan.syms.extra)
-    add_sanitizer_rt_symbols(clang_rt.tsan_cxx
+    add_sanitizer_rt_symbols(tsuki_rt.tsan_cxx
       ARCHS ${arch}
       EXTRA tsan.syms.extra)
-    add_dependencies(tsan clang_rt.tsan-${arch}
-                          clang_rt.tsan_cxx-${arch}
-                          clang_rt.tsan-${arch}-symbols
-                          clang_rt.tsan_cxx-${arch}-symbols)
+    add_dependencies(tsan tsuki_rt.tsan-${arch}
+                          tsuki_rt.tsan_cxx-${arch}
+                          tsuki_rt.tsan-${arch}-symbols
+                          tsuki_rt.tsan_cxx-${arch}-symbols)
   endforeach()
 endif()
 

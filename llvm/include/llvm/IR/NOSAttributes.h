@@ -66,7 +66,7 @@ inline constexpr StringLiteral DeclaredImportsMetadata =
     "nocturne.declared_imports";
 /// モジュールの旗。値はライブラリーの名前で、コンパイラーが自分で作る呼び出し
 /// （LLVM の libcall）をそのライブラリーからのインポートにする
-/// （docs/nocturne-clang-cli.md の 2.2）。
+/// （docs/nocturne-tsuki-cli.md の 2.2）。
 inline constexpr StringLiteral LibcallImportsFlag = "nocturne-libcall-imports";
 /// コンパイラーが出す中核の関数（C++ の実行時の支え、CPU の機能の表）と、user
 /// 環境の libcall を持つライブラリー（core.NLIB）。

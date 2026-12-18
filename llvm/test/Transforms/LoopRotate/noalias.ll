@@ -152,13 +152,13 @@ declare void @llvm.experimental.noalias.scope.decl(metadata)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang"}
+!1 = !{!"tsuki"}
 !2 = !{!3}
 !3 = distinct !{!3, !4, !"test_loop_rotate_XX: pA"}
 !4 = distinct !{!4, !"test_loop_rotate_XX"}
 
 ; CHECK: !0 = !{i32 1, !"wchar_size", i32 4}
-; CHECK: !1 = !{!"clang"}
+; CHECK: !1 = !{!"tsuki"}
 ; CHECK: !2 = !{!3}
 ; CHECK: !3 = distinct !{!3, !4, !"test_loop_rotate_XX: pA:pre.rot"}
 ; CHECK: !4 = distinct !{!4, !"test_loop_rotate_XX"}

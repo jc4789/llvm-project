@@ -28,7 +28,7 @@ class UniversalTestCase(TestBase):
         hasattr(os, "uname") and os.uname()[4] in ["x86_64"], "requires x86_64"
     )
     @skipIfDarwinEmbedded  # this test file assumes we're targetting an x86 system
-    @skipIf(compiler="clang", compiler_version=["<", "7.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "7.0"])
     def test_sbdebugger_create_target_with_file_and_target_triple(self):
         """Test the SBDebugger.CreateTargetWithFileAndTargetTriple() API."""
         # Invoke the default build rule.
@@ -54,7 +54,7 @@ class UniversalTestCase(TestBase):
         hasattr(os, "uname") and os.uname()[4] in ["x86_64"], "requires x86_64"
     )
     @skipIfDarwinEmbedded  # this test file assumes we're targetting an x86 system
-    @skipIf(compiler="clang", compiler_version=["<", "7.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "7.0"])
     def test_process_launch_for_universal(self):
         """Test process launch of a universal binary."""
         if not haswellOrLater():

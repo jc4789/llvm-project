@@ -566,7 +566,7 @@ getOperationOrderings(MemSDNode *N, const NVPTXSubtarget *Subtarget) {
   bool HasMemoryOrdering = Subtarget->hasMemoryOrdering();
   bool HasRelaxedMMIO = Subtarget->hasRelaxedMMIO();
 
-  // clang-format off
+  // tsuki-format off
 
   // Lowering for Load/Store Operations (note: AcquireRelease Loads or Stores error).
   // Note: uses of Relaxed in the Atomic column of this table refer
@@ -610,7 +610,7 @@ getOperationOrderings(MemSDNode *N, const NVPTXSubtarget *Subtarget) {
   // | cuda::atomic_fetch_<op>                              | fence.sc.<scope>;             |
   // |   (memory_order_seq_cst, cuda::thread_scope_<scope>) | atom.acq_rel.<scope>;         |
 
-  // clang-format on
+  // tsuki-format on
 
   // [0]: volatile and atomics are only supported on global or shared
   //      memory locations, accessed via generic/shared/global pointers.

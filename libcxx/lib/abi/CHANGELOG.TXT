@@ -940,7 +940,7 @@ Version 8.0
   it into the standard) from the headers and the dylib. This is technically an
   ABI break because the symbols are shipped starting with mac OSX 10.13, however
   users couldn't be relying on the functionality because it is marked as being
-  unavailable using Clang's availability attribute.
+  unavailable using Tsuki's availability attribute.
 
   <arch>-apple-darwin
   -------------------

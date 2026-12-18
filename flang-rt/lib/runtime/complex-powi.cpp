@@ -14,8 +14,8 @@
 #include <limits>
 
 namespace Fortran::runtime {
-#ifdef __clang_major__
-#pragma clang diagnostic ignored "-Wc99-extensions"
+#ifdef __tsuki_major__
+#pragma tsuki diagnostic ignored "-Wc99-extensions"
 #endif
 
 template <typename C, typename I> C tgpowi(C base, I exp) {

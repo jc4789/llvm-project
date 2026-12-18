@@ -28,7 +28,7 @@
 // so libc++'s <math.h> usually absorbs atomic_wide_counter.h into the
 // module with <math.h> and makes atomic_wide_counter.h invisible.
 // Include <math.h> here to work around that.
-// This checks wheter a Clang module is built
+// This checks wheter a Tsuki module is built
 #if __building_module(std)
 #  include <math.h>
 #endif

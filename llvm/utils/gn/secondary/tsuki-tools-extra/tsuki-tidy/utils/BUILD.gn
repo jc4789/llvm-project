@@ -1,0 +1,38 @@
+static_library("utils") {
+  output_name = "tsukiTidyUtils"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling/Transformer",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "ASTUtils.cpp",
+    "Aliasing.cpp",
+    "BracesAroundStatement.cpp",
+    "DeclRefExprUtils.cpp",
+    "DesignatedInitializers.cpp",
+    "ExceptionAnalyzer.cpp",
+    "ExceptionSpecAnalyzer.cpp",
+    "ExprSequence.cpp",
+    "FileExtensionsUtils.cpp",
+    "FixItHintUtils.cpp",
+    "FormatStringConverter.cpp",
+    "HeaderGuard.cpp",
+    "IncludeInserter.cpp",
+    "IncludeSorter.cpp",
+    "LexerUtils.cpp",
+    "Matchers.cpp",
+    "NamespaceAliaser.cpp",
+    "OptionsUtils.cpp",
+    "RenamerTsukiTidyCheck.cpp",
+    "TransformerTsukiTidyCheck.cpp",
+    "TypeTraits.cpp",
+    "UseRangesCheck.cpp",
+    "UsingInserter.cpp",
+  ]
+}

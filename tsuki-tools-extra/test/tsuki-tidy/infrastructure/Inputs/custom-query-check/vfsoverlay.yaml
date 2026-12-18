@@ -1,0 +1,44 @@
+version: 0
+roots:
+  - name: OUT_DIR
+    type: directory
+    contents:
+      - name: .tsuki-tidy
+        type: file
+        external-contents: INPUT_DIR/root-tsuki-tidy.yml
+      - name: cqc-main.cpp
+        type: file
+        external-contents: MAIN_FILE
+      - name: subdir
+        type: directory
+        contents:
+          - name: cqc-main.cpp
+            type: file
+            external-contents: MAIN_FILE
+      - name: subdir-override
+        type: directory
+        contents:
+          - name: cqc-main.cpp
+            type: file
+            external-contents: MAIN_FILE
+          - name: .tsuki-tidy
+            type: file
+            external-contents: INPUT_DIR/override-tsuki-tidy.yml
+      - name: subdir-empty
+        type: directory
+        contents:
+          - name: cqc-main.cpp
+            type: file
+            external-contents: MAIN_FILE
+          - name: .tsuki-tidy
+            type: file
+            external-contents: INPUT_DIR/empty-tsuki-tidy.yml
+      - name: subdir-append
+        type: directory
+        contents:
+          - name: cqc-main.cpp
+            type: file
+            external-contents: MAIN_FILE
+          - name: .tsuki-tidy
+            type: file
+            external-contents: INPUT_DIR/append-tsuki-tidy.yml

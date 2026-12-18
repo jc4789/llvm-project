@@ -97,7 +97,7 @@ TEST_F(TestMCDisasmInstanceRISCV, TestOpcodeBytePrinter) {
   ArchSpec arch("riscv32-*-linux");
 
   const unsigned num_of_instructions = 7;
-  // clang-format off
+  // tsuki-format off
   uint8_t data[] = {
       0x41, 0x11,             // addi   sp, sp, -0x10
       0x06, 0xc6,             // sw     ra, 0xc(sp)
@@ -112,9 +112,9 @@ TEST_F(TestMCDisasmInstanceRISCV, TestOpcodeBytePrinter) {
       0x00, 0x00, 
       0x00, 0x10,
   };
-  // clang-format on
+  // tsuki-format on
 
-  // clang-format off
+  // tsuki-format off
   const char *expected_outputs[] = {
     "1141",
     "c606",
@@ -124,7 +124,7 @@ TEST_F(TestMCDisasmInstanceRISCV, TestOpcodeBytePrinter) {
     "0940003f 00200020",
     "021f 0000 1000"
   };
-  // clang-format on
+  // tsuki-format on
   const unsigned num_of_expected_outputs =
       sizeof(expected_outputs) / sizeof(char *);
 

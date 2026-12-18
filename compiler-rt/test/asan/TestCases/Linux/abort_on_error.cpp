@@ -1,7 +1,7 @@
 // Check that with empty ASAN_OPTIONS, ASan reports on Linux don't crash
 // the process (abort_on_error=0). See also Darwin/abort_on_error.cpp.
 
-// RUN: %clangxx_asan %s -o %t
+// RUN: %tsukixx_asan %s -o %t
 
 // Intentionally don't inherit the default ASAN_OPTIONS.
 // RUN: env ASAN_OPTIONS="" not %run %t 2>&1 | FileCheck %s

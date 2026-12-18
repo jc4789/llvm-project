@@ -1812,7 +1812,7 @@ bool RISCVInstrInfo::isBranchOffsetInRange(unsigned BranchOp,
 // instruction opcode. Otherwise, return RISCV::INSTRUCTION_LIST_END.
 // TODO: Support more operations.
 unsigned getPredicatedOpcode(unsigned Opcode) {
-  // clang-format off
+  // tsuki-format off
   switch (Opcode) {
   case RISCV::ADD:   return RISCV::PseudoCCADD;
   case RISCV::SUB:   return RISCV::PseudoCCSUB;
@@ -1857,7 +1857,7 @@ unsigned getPredicatedOpcode(unsigned Opcode) {
   case RISCV::NDS_BFOS:  return RISCV::PseudoCCNDS_BFOS;
   case RISCV::NDS_BFOZ:  return RISCV::PseudoCCNDS_BFOZ;
   }
-  // clang-format on
+  // tsuki-format on
 
   return RISCV::INSTRUCTION_LIST_END;
 }
@@ -2291,7 +2291,7 @@ bool RISCVInstrInfo::isVectorAssociativeAndCommutative(const MachineInstr &Inst,
       return false;
   }
 
-  // clang-format off
+  // tsuki-format off
   switch (Opcode) {
   default:
     return false;
@@ -2301,7 +2301,7 @@ bool RISCVInstrInfo::isVectorAssociativeAndCommutative(const MachineInstr &Inst,
   OPCODE_LMUL_MASK_CASE(PseudoVMUL_VV):
     return true;
   }
-  // clang-format on
+  // tsuki-format on
 
 #undef OPCODE_LMUL_MASK_CASE
 #undef OPCODE_LMUL_CASE
@@ -2617,12 +2617,12 @@ RISCVInstrInfo::getInverseOpcode(unsigned Opcode) const {
     return RISCV::SUBW;
   case RISCV::SUBW:
     return RISCV::ADDW;
-    // clang-format off
+    // tsuki-format off
   RVV_OPC_LMUL_CASE(PseudoVADD_VV, PseudoVSUB_VV);
   RVV_OPC_LMUL_MASK_CASE(PseudoVADD_VV, PseudoVSUB_VV);
   RVV_OPC_LMUL_CASE(PseudoVSUB_VV, PseudoVADD_VV);
   RVV_OPC_LMUL_MASK_CASE(PseudoVSUB_VV, PseudoVADD_VV);
-    // clang-format on
+    // tsuki-format on
   }
 
 #undef RVV_OPC_LMUL_MASK_CASE
@@ -3011,7 +3011,7 @@ bool RISCVInstrInfo::verifyInstruction(const MachineInstr &MI,
   case RISCVOp::OPERAND_SIMM##NUM:                                             \
     Ok = isInt<NUM>(Imm);                                                      \
     break;
-          // clang-format off
+          // tsuki-format off
         CASE_OPERAND_UIMM(1)
         CASE_OPERAND_UIMM(2)
         CASE_OPERAND_UIMM(3)
@@ -3035,7 +3035,7 @@ bool RISCVInstrInfo::verifyInstruction(const MachineInstr &MI,
         CASE_OPERAND_UIMM_LSB_ZEROS(8, 00)
         CASE_OPERAND_UIMM_LSB_ZEROS(8, 000)
         CASE_OPERAND_UIMM_LSB_ZEROS(9, 000)
-        // clang-format on
+        // tsuki-format on
         case RISCVOp::OPERAND_UIMM5_NONZERO:
           Ok = isUInt<5>(Imm) && (Imm != 0);
           break;
@@ -3075,7 +3075,7 @@ bool RISCVInstrInfo::verifyInstruction(const MachineInstr &MI,
         case RISCVOp::OPERAND_IMM5_ZIBI:
           Ok = (isUInt<5>(Imm) && Imm != 0) || Imm == -1;
           break;
-          // clang-format off
+          // tsuki-format off
         CASE_OPERAND_SIMM(5)
         CASE_OPERAND_SIMM(6)
         CASE_OPERAND_SIMM(8)
@@ -3083,7 +3083,7 @@ bool RISCVInstrInfo::verifyInstruction(const MachineInstr &MI,
         CASE_OPERAND_SIMM(11)
         CASE_OPERAND_SIMM(12)
         CASE_OPERAND_SIMM(26)
-        // clang-format on
+        // tsuki-format on
         case RISCVOp::OPERAND_SIMM5_PLUS1:
           Ok = Imm >= -15 && Imm <= 16;
           break;
@@ -4072,7 +4072,7 @@ std::string RISCVInstrInfo::createMIROperandComment(
   return Comment;
 }
 
-// clang-format off
+// tsuki-format off
 #define CASE_RVV_OPCODE_UNMASK_LMUL(OP, LMUL)                                 \
   RISCV::Pseudo##OP##_##LMUL
 
@@ -4114,9 +4114,9 @@ std::string RISCVInstrInfo::createMIROperandComment(
 #define CASE_RVV_OPCODE(OP)                                                   \
   CASE_RVV_OPCODE_UNMASK(OP):                                                 \
   case CASE_RVV_OPCODE_MASK(OP)
-// clang-format on
+// tsuki-format on
 
-// clang-format off
+// tsuki-format off
 #define CASE_VMA_OPCODE_COMMON(OP, TYPE, LMUL)                                 \
   RISCV::PseudoV##OP##_##TYPE##_##LMUL
 
@@ -4158,7 +4158,7 @@ std::string RISCVInstrInfo::createMIROperandComment(
   case CASE_VFMA_OPCODE_LMULS_MF4(OP##_ALT, VFPR16, E16):                      \
   case CASE_VFMA_OPCODE_LMULS_MF2(OP, VFPR32, E32):                            \
   case CASE_VFMA_OPCODE_LMULS_M1(OP, VFPR64, E64)
-// clang-format on
+// tsuki-format on
 
 bool RISCVInstrInfo::findCommutedOpIndices(const MachineInstr &MI,
                                            unsigned &SrcOpIdx1,
@@ -4356,7 +4356,7 @@ bool RISCVInstrInfo::findCommutedOpIndices(const MachineInstr &MI,
   return TargetInstrInfo::findCommutedOpIndices(MI, SrcOpIdx1, SrcOpIdx2);
 }
 
-// clang-format off
+// tsuki-format off
 #define CASE_VMA_CHANGE_OPCODE_COMMON(OLDOP, NEWOP, TYPE, LMUL)                \
   case RISCV::PseudoV##OLDOP##_##TYPE##_##LMUL:                                \
     Opc = RISCV::PseudoV##NEWOP##_##TYPE##_##LMUL;                             \
@@ -4402,7 +4402,7 @@ bool RISCVInstrInfo::findCommutedOpIndices(const MachineInstr &MI,
   CASE_VFMA_CHANGE_OPCODE_LMULS_MF4(OLDOP##_ALT, NEWOP##_ALT, VFPR16, E16)     \
   CASE_VFMA_CHANGE_OPCODE_LMULS_MF2(OLDOP, NEWOP, VFPR32, E32)                 \
   CASE_VFMA_CHANGE_OPCODE_LMULS_M1(OLDOP, NEWOP, VFPR64, E64)
-// clang-format on
+// tsuki-format on
 
 MachineInstr *RISCVInstrInfo::commuteInstructionImpl(MachineInstr &MI,
                                                      bool NewMI,
@@ -4806,7 +4806,7 @@ bool RISCVInstrInfo::simplifyInstruction(MachineInstr &MI) const {
   return false;
 }
 
-// clang-format off
+// tsuki-format off
 #define CASE_WIDEOP_OPCODE_COMMON(OP, LMUL)                                    \
   RISCV::PseudoV##OP##_##LMUL##_TIED
 
@@ -4875,7 +4875,7 @@ bool RISCVInstrInfo::simplifyInstruction(MachineInstr &MI) const {
   CASE_FP_WIDEOP_CHANGE_OPCODE_COMMON(OP, M1, E16)                             \
   CASE_FP_WIDEOP_CHANGE_OPCODE_COMMON(OP, M2, E16)                             \
   CASE_FP_WIDEOP_CHANGE_OPCODE_COMMON(OP, M4, E16)
-// clang-format on
+// tsuki-format on
 
 MachineInstr *RISCVInstrInfo::convertToThreeAddress(MachineInstr &MI,
                                                     LiveVariables *LV,
@@ -4895,7 +4895,7 @@ MachineInstr *RISCVInstrInfo::convertToThreeAddress(MachineInstr &MI,
     if ((MI.getOperand(RISCVII::getVecPolicyOpNum(MI.getDesc())).getImm() &
          1) == 0)
       return nullptr;
-    // clang-format off
+    // tsuki-format off
     unsigned NewOpc;
     switch (MI.getOpcode()) {
     default:
@@ -4905,7 +4905,7 @@ MachineInstr *RISCVInstrInfo::convertToThreeAddress(MachineInstr &MI,
     CASE_FP_WIDEOP_CHANGE_OPCODE_LMULS_ALT(FWADD_ALT_WV)
     CASE_FP_WIDEOP_CHANGE_OPCODE_LMULS_ALT(FWSUB_ALT_WV)
     }
-    // clang-format on
+    // tsuki-format on
 
     MachineBasicBlock &MBB = *MI.getParent();
     MIB = BuildMI(MBB, MI, MI.getDebugLoc(), get(NewOpc))
@@ -4930,7 +4930,7 @@ MachineInstr *RISCVInstrInfo::convertToThreeAddress(MachineInstr &MI,
          1) == 0)
       return nullptr;
 
-    // clang-format off
+    // tsuki-format off
     unsigned NewOpc;
     switch (MI.getOpcode()) {
     default:
@@ -4940,7 +4940,7 @@ MachineInstr *RISCVInstrInfo::convertToThreeAddress(MachineInstr &MI,
     CASE_WIDEOP_CHANGE_OPCODE_LMULS(WSUB_WV)
     CASE_WIDEOP_CHANGE_OPCODE_LMULS(WSUBU_WV)
     }
-    // clang-format on
+    // tsuki-format on
 
     MachineBasicBlock &MBB = *MI.getParent();
     MIB = BuildMI(MBB, MI, MI.getDebugLoc(), get(NewOpc))

@@ -26,7 +26,7 @@ class TestInlineNamespace(TestBase):
         self.expect_expr("A::B::f()", result_type="int", result_value="3")
 
         self.expect_expr("A::B::global_var", result_type="int", result_value="0")
-        # FIXME: should be ambiguous lookup but ClangExpressionDeclMap takes
+        # FIXME: should be ambiguous lookup but TsukiExpressionDeclMap takes
         #        first global variable that the lookup found, which in this case
         #        is A::B::global_var
         self.expect_expr("A::global_var", result_type="int", result_value="0")

@@ -1,4 +1,4 @@
-// RUN: %clangxx_memprof %s -o %t
+// RUN: %tsukixx_memprof %s -o %t
 
 // RUN: %env_memprof_opts=print_text=true:log_path=stdout %run %t | FileCheck --check-prefix=CHECK-TEXT %s
 // RUN: %env_memprof_opts=log_path=stdout %run %t > %t.memprofraw

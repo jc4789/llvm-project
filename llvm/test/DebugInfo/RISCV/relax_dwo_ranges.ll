@@ -114,7 +114,7 @@ int main() {
 }
 
 #--- gen
-clang -g -S -emit-llvm -gsplit-dwarf --target=riscv64 -march=rv64gc -O0 relax_dwo_ranges.cpp -o -
+tsuki -g -S -emit-llvm -gsplit-dwarf --target=riscv64 -march=rv64gc -O0 relax_dwo_ranges.cpp -o -
 
 #--- relax_dwo_ranges.ll
 ; ModuleID = 'relax_dwo_ranges.cpp'

@@ -20,9 +20,9 @@ add_lldb_library(lldbPluginAppleObjCRuntime PLUGIN
     lldbTarget
     lldbUtility
     lldbValueObject
-    lldbPluginExpressionParserClang
+    lldbPluginExpressionParserTsuki
     lldbPluginCPPRuntime
-    lldbPluginTypeSystemClang
-  CLANG_LIBS
-    clangAST
+    lldbPluginTypeSystemTsuki
+  TSUKI_LIBS
+    tsukiAST
   )

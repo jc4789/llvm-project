@@ -1,8 +1,8 @@
 # Assembly generated from building the following C++ code with the following
-# command using trunk clang. Then, basic block at .LBB1_7 was moved before the
+# command using trunk tsuki. Then, basic block at .LBB1_7 was moved before the
 # landing pad.
 #
-# clang --target=x86_64-linux -O2 -fPIC -fno-inline exceptions-failed-split.cpp
+# tsuki --target=x86_64-linux -O2 -fPIC -fno-inline exceptions-failed-split.cpp
 #
 #		#include <stdio.h>
 #		#include <stdint.h>
@@ -285,7 +285,7 @@ main:                                   # @main
 	.size	DW.ref.__gxx_personality_v0, 8
 DW.ref.__gxx_personality_v0:
 	.quad	__gxx_personality_v0
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym __gxx_personality_v0

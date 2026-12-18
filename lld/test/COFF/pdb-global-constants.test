@@ -7,7 +7,7 @@
 # Test that lld deduplicates S_CONSTANT records with the same name and value.
 #
 # Compiled from this C code, using
-# clang t.cpp -g -gcodeview -S
+# tsuki t.cpp -g -gcodeview -S
 #
 # %t-a.cpp:
 # const int Foo = 41;

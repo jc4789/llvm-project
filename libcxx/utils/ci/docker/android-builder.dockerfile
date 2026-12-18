@@ -11,8 +11,8 @@
 #
 #   $ docker build --file libcxx/utils/ci/docker/android-builder.dockerfile \
 #                --build-arg BASE_IMAGE_VERSION=<sha>                       \
-#                --build-arg ANDROID_CLANG_VERSION=<version>                \
-#                --build-arg ANDROID_CLANG_PREBUILTS_COMMIT=<sha>           \
+#                --build-arg ANDROID_TSUKI_VERSION=<version>                \
+#                --build-arg ANDROID_TSUKI_PREBUILTS_COMMIT=<sha>           \
 #                --build-arg ANDROID_SYSROOT_COMMIT=<sha> .
 #
 # This image also gets built on every push to `main` that modifies these Docker
@@ -30,8 +30,8 @@
 ARG BASE_IMAGE_VERSION
 FROM ghcr.io/llvm/libcxx-linux-builder-base:${BASE_IMAGE_VERSION}
 
-ARG ANDROID_CLANG_VERSION
-ARG ANDROID_CLANG_PREBUILTS_COMMIT
+ARG ANDROID_TSUKI_VERSION
+ARG ANDROID_TSUKI_PREBUILTS_COMMIT
 ARG ANDROID_SYSROOT_COMMIT
 
 # Install the Android platform tools (e.g. adb) into /opt/android/sdk.
@@ -46,20 +46,20 @@ EOF
 
 # Install the current Android compiler. Specify the prebuilts commit to retrieve
 # this compiler version even after it's removed from HEAD.
-ENV ANDROID_CLANG_VERSION=$ANDROID_CLANG_VERSION
-ENV ANDROID_CLANG_PREBUILTS_COMMIT=$ANDROID_CLANG_PREBUILTS_COMMIT
+ENV ANDROID_TSUKI_VERSION=$ANDROID_TSUKI_VERSION
+ENV ANDROID_TSUKI_PREBUILTS_COMMIT=$ANDROID_TSUKI_PREBUILTS_COMMIT
 RUN <<EOF
     set -e
     git clone --filter=blob:none --sparse \
-        https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 \
-        /opt/android/clang
-    git -C /opt/android/clang checkout ${ANDROID_CLANG_PREBUILTS_COMMIT}
-    git -C /opt/android/clang sparse-checkout add clang-${ANDROID_CLANG_VERSION}
-    rm -fr /opt/android/clang/.git
-    ln -sf /opt/android/clang/clang-${ANDROID_CLANG_VERSION} /opt/android/clang/clang-current
+        https://android.googlesource.com/platform/prebuilts/tsuki/host/linux-x86 \
+        /opt/android/tsuki
+    git -C /opt/android/tsuki checkout ${ANDROID_TSUKI_PREBUILTS_COMMIT}
+    git -C /opt/android/tsuki sparse-checkout add tsuki-${ANDROID_TSUKI_VERSION}
+    rm -fr /opt/android/tsuki/.git
+    ln -sf /opt/android/tsuki/tsuki-${ANDROID_TSUKI_VERSION} /opt/android/tsuki/tsuki-current
     # The "git sparse-checkout" and "ln" commands succeed even if nothing was
     # checked out, so use this "ls" command to fix that.
-    ls /opt/android/clang/clang-current/bin/clang
+    ls /opt/android/tsuki/tsuki-current/bin/tsuki
 EOF
 
 # Install an Android sysroot. New Android sysroots are available at

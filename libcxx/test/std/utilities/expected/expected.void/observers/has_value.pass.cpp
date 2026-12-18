@@ -49,8 +49,8 @@ constexpr bool test() {
   // "expected.expected/observers/has_value.pass.cpp".
   {
     const std::expected<void, TailClobberer<1>> e(std::unexpect);
-    // clang-cl does not support [[no_unique_address]] yet.
-#if !(defined(TEST_COMPILER_CLANG) && defined(_MSC_VER))
+    // tsuki-cl does not support [[no_unique_address]] yet.
+#if !(defined(TEST_COMPILER_TSUKI) && defined(_MSC_VER))
     LIBCPP_STATIC_ASSERT(sizeof(TailClobberer<1>) == sizeof(e));
 #endif
     assert(!e.has_value());

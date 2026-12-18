@@ -12,7 +12,7 @@ REQUIRES: ld.lld,system-windows
 
 RUN: rm -rf %t && split-file %s %t && cd %t
 
-RUN: %clang --target=x86_64-linux-gnu -O2 t1.c t2.c -flto=thin -c
+RUN: %tsuki --target=x86_64-linux-gnu -O2 t1.c t2.c -flto=thin -c
 
 RUN: llvm-ar rcs t.a t1.o t2.o
 
@@ -20,7 +20,7 @@ RUN: llvm-ar rcs t.a t1.o t2.o
 # removed. Note that the use of the name "locked" for the output directory
 # triggers special behaviour in test_temps.py.
 RUN: mkdir locked && %python %S/test_temps.py locked lock \
-RUN:   %clang --target=x86_64-linux-gnu -nostdlib -O2 -flto=thin \
+RUN:   %tsuki --target=x86_64-linux-gnu -nostdlib -O2 -flto=thin \
 RUN:     -fuse-ld=lld -Wl,--whole-archive t.a -o locked/t.elf -shared \
 RUN:     -fthinlto-distributor=%python \
 RUN:     -Xthinlto-distributor=%S/local_codegen_and_wait.py 2>&1 \

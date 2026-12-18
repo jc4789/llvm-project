@@ -46,7 +46,7 @@ private:
       std::string_view v(__PRETTY_FUNCTION__);
       // Extract the "xyz" from the "pretty function" string:
       // "... [with T = xyz; std::string_view = ...]"
-#ifdef __clang__
+#ifdef __tsuki__
       std::string_view front("[T = ");
       std::string_view back("]");
 #else

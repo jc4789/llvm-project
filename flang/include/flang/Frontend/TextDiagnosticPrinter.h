@@ -20,14 +20,14 @@
 #ifndef FORTRAN_FRONTEND_TEXTDIAGNOSTICPRINTER_H
 #define FORTRAN_FRONTEND_TEXTDIAGNOSTICPRINTER_H
 
-#include "clang/Basic/Diagnostic.h"
+#include "tsuki/Basic/Diagnostic.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/Support/raw_ostream.h"
 
-namespace clang {
+namespace tsuki {
 class DiagnosticOptions;
 class DiagnosticsEngine;
-} // namespace clang
+} // namespace tsuki
 
 using llvm::IntrusiveRefCntPtr;
 using llvm::raw_ostream;
@@ -35,23 +35,23 @@ using llvm::raw_ostream;
 namespace Fortran::frontend {
 class TextDiagnostic;
 
-class TextDiagnosticPrinter : public clang::DiagnosticConsumer {
+class TextDiagnosticPrinter : public tsuki::DiagnosticConsumer {
   raw_ostream &os;
-  clang::DiagnosticOptions &diagOpts;
+  tsuki::DiagnosticOptions &diagOpts;
 
   /// A string to prefix to error messages.
   std::string prefix;
 
 public:
-  TextDiagnosticPrinter(raw_ostream &os, clang::DiagnosticOptions &diags);
+  TextDiagnosticPrinter(raw_ostream &os, tsuki::DiagnosticOptions &diags);
   ~TextDiagnosticPrinter() override;
 
   /// Set the diagnostic printer prefix string, which will be printed at the
   /// start of any diagnostics. If empty, no prefix string is used.
   void setPrefix(std::string value) { prefix = std::move(value); }
 
-  void HandleDiagnostic(clang::DiagnosticsEngine::Level level,
-                        const clang::Diagnostic &info) override;
+  void HandleDiagnostic(tsuki::DiagnosticsEngine::Level level,
+                        const tsuki::Diagnostic &info) override;
 
   void printLocForRemarks(llvm::raw_svector_ostream &diagMessageStream,
                           llvm::StringRef &diagMsg);

@@ -74,7 +74,7 @@ attributes #0 = { argmemonly nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 5.0.0  (llvm/trunk 299971)"}
+!0 = !{!"tsuki version 5.0.0  (llvm/trunk 299971)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

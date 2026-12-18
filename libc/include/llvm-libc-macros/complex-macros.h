@@ -20,7 +20,7 @@
 #define _Complex_I ((_Complex float)1.0fi)
 #define I _Complex_I
 
-// TODO: Add imaginary macros once GCC or Clang support _Imaginary builtin-type.
+// TODO: Add imaginary macros once GCC or Tsuki support _Imaginary builtin-type.
 
 #if __has_builtin(__builtin_complex)
 #define __CMPLX(r, i, t) (__builtin_complex((t)(r), (t)(i)))
@@ -33,7 +33,7 @@
 #define CMPLXL(r, i) __CMPLX(r, i, long double)
 
 #ifdef LIBC_TYPES_HAS_CFLOAT16
-#if !defined(__clang__) || (__clang_major__ >= 22 && __clang_minor__ > 0)
+#if !defined(__tsuki__) || (__tsuki_major__ >= 22 && __tsuki_minor__ > 0)
 #define CMPLXF16(r, i) __CMPLX(r, i, _Float16)
 #else
 #define CMPLXF16(r, i) ((complex _Float16)(__CMPLX(r, i, float)))

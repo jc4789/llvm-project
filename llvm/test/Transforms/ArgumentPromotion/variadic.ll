@@ -2,7 +2,7 @@
 ; RUN: opt < %s -passes=argpromotion -S | FileCheck %s
 
 ; Unused arguments from variadic functions cannot be eliminated as that changes
-; their classiciation according to the SysV amd64 ABI. Clang and other frontends
+; their classiciation according to the SysV amd64 ABI. Tsuki and other frontends
 ; bake in the classification when they use things like byval, as in this test.
 
 target datalayout = "e-m:e-i64:64-f80:128-n8:16:32:64-S128"

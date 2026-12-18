@@ -13,7 +13,7 @@
 ; OBJ-NEXT:    Machine: X64 (0xD0)
 ; OBJ-NEXT:    FrontendVersion: {{[0-9.]*}}
 ; OBJ-NEXT:    BackendVersion: {{[0-9.]*}}
-; OBJ-NEXT:    VersionName: Apple Swift version 5.0 (swiftlang-1001.0.45.7 clang-1001.0.37.7)
+; OBJ-NEXT:    VersionName: Apple Swift version 5.0 (swiftlang-1001.0.45.7 tsuki-1001.0.37.7)
 ; OBJ-NEXT:  }
 
 
@@ -30,7 +30,7 @@ entry:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3, !4, !5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_Swift, file: !1, producer: "Apple Swift version 5.0 (swiftlang-1001.0.45.7 clang-1001.0.37.7)", isOptimized: false, runtimeVersion: 5, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_Swift, file: !1, producer: "Apple Swift version 5.0 (swiftlang-1001.0.45.7 tsuki-1001.0.37.7)", isOptimized: false, runtimeVersion: 5, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "t.d", directory: "asdf")
 !2 = !{}
 !3 = !{i32 2, !"CodeView", i32 1}

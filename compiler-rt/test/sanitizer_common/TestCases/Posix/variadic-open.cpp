@@ -1,4 +1,4 @@
-// RUN: %clangxx -O1 %s -o %t
+// RUN: %tsukixx -O1 %s -o %t
 // RUN: rm -rf %t.tmp
 // RUN: %run %t 1
 // RUN: %run %t 2

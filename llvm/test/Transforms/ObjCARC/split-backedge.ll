@@ -16,7 +16,7 @@ entry:
 
 while.body:                                       ; preds = %while.cond
   %call = invoke ptr @returner()
-          to label %invoke.cont unwind label %lpad, !clang.arc.no_objc_arc_exceptions !0
+          to label %invoke.cont unwind label %lpad, !tsuki.arc.no_objc_arc_exceptions !0
 
 invoke.cont:                                      ; preds = %while.body
   %t0 = call ptr @llvm.objc.retain(ptr %call) nounwind

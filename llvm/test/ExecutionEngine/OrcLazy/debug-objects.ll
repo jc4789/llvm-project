@@ -13,7 +13,7 @@
 ; CHECK: .debug_info contents:
 ; CHECK: format = DWARF32
 ; CHECK: DW_TAG_compile_unit
-; CHECK:               DW_AT_producer	("clang version 18.0.0git")
+; CHECK:               DW_AT_producer	("tsuki version 18.0.0git")
 ; CHECK:               DW_AT_language	(DW_LANG_C11)
 ; CHECK:               DW_AT_name	("source-file.c")
 ; CHECK:               DW_AT_comp_dir	("/workspace")
@@ -58,7 +58,7 @@ entry:
 
 !0 = !{i32 2, !"Debug Info Version", i32 3}
 !1 = !DIFile(filename: "source-file.c", directory: "/workspace")
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 18.0.0git", emissionKind: FullDebug)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 18.0.0git", emissionKind: FullDebug)
 !3 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 1, type: !4, scopeLine: 1, unit: !2, retainedNodes: !7)
 !4 = !DISubroutineType(types: !5)
 !5 = !{!6}

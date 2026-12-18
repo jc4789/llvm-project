@@ -29,14 +29,14 @@ define internal ptr @callee4(ptr %a0) {
   ret ptr @g0;
 }
 
-declare void @llvm.objc.clang.arc.noop.use(...)
+declare void @llvm.objc.tsuki.arc.noop.use(...)
 
 ; CHECK-LABEL: define ptr @test4(
-; CHECK: tail call ptr @callee4() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK: tail call ptr @callee4() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 
 define ptr @test4() {
-  %call = tail call ptr @callee4(ptr @g0) [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call)
+  %call = tail call ptr @callee4(ptr @g0) [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call)
   ret ptr @g0
 }
 

@@ -20,7 +20,7 @@ It provides information on the execution time, memory usage, and other details o
 
 .. code-block:: console
 
- $ clang -c foo.c -o foo.o -O3 -fsave-optimization-record
+ $ tsuki -c foo.c -o foo.o -O3 -fsave-optimization-record
 
 Then, you create a report using the :program:`llvm-opt-report` command with the YAML optimization record file :file:`foo.opt.yaml` as input.
 
@@ -39,7 +39,7 @@ foo.lst is the generated optimization report.
   4          | void Test(int *res, int *c, int *d, int *p, int n) {
   5          |   int i;
   6          |
-  7          | #pragma clang loop vectorize(assume_safety)
+  7          | #pragma tsuki loop vectorize(assume_safety)
   8     V4,1 |   for (i = 0; i < 1600; i++) {
   9          |     res[i] = (p[i] == 0) ? res[i] : res[i] + d[i];
  10          |   }

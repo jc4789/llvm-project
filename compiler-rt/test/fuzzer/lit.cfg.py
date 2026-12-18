@@ -57,7 +57,7 @@ config.substitutions.append(("%python", '"%s"' % (sys.executable)))
 
 
 def generate_compiler_cmd(is_cpp=True, fuzzer_enabled=True, msan_enabled=False):
-    compiler_cmd = config.clang
+    compiler_cmd = config.tsuki
     extra_cmd = ""
 
     if is_cpp:
@@ -73,7 +73,7 @@ def generate_compiler_cmd(is_cpp=True, fuzzer_enabled=True, msan_enabled=False):
         sanitizers.append("fuzzer")
     sanitizers_cmd = "-fsanitize=%s" % ",".join(sanitizers)
 
-    # Since clang_rt.fuzzer-x86_64.lib is built without -fsanitize=address and
+    # Since tsuki_rt.fuzzer-x86_64.lib is built without -fsanitize=address and
     # we're building with that flag here, the MSVC STL needs all libs to be
     # compiled with the same -fsanitize flags, see:
     # https://learn.microsoft.com/en-us/cpp/sanitizers/error-container-overflow?view=msvc-170

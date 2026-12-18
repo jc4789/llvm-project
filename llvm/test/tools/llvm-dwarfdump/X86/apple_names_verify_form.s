@@ -15,7 +15,7 @@
 	.comm	_j,4,2                  ## @j
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"Apple LLVM version 8.1.0 (clang-802.0.35)" ## string offset=0
+	.asciz	"Apple LLVM version 8.1.0 (tsuki-802.0.35)" ## string offset=0
 	.asciz	"basic.c"               ## string offset=42
 	.asciz	"/Users/sgravani/Development/tests" ## string offset=50
 	.asciz	"i"                     ## string offset=84

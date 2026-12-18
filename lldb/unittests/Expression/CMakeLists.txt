@@ -4,8 +4,8 @@ if ("AArch64" IN_LIST LLVM_TARGETS_TO_BUILD)
 endif()
 
 add_lldb_unittest(ExpressionTests
-  ClangParserTest.cpp
-  ClangExpressionDeclMapTest.cpp
+  TsukiParserTest.cpp
+  TsukiExpressionDeclMapTest.cpp
   DiagnosticManagerTest.cpp
   DWARFExpressionTest.cpp
   CppModuleConfigurationTest.cpp
@@ -22,8 +22,8 @@ add_lldb_unittest(ExpressionTests
     lldbPluginObjectFileWasm
     lldbPluginSymbolVendorWasm
     lldbPluginPlatformLinux
-    lldbPluginExpressionParserClang
-    lldbPluginTypeSystemClang
+    lldbPluginExpressionParserTsuki
+    lldbPluginTypeSystemTsuki
     lldbUtility
     lldbUtilityHelpers
     lldbSymbolHelpers

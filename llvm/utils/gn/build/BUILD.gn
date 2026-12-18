@@ -32,20 +32,20 @@ declare_args() {
   # Makes the build output independent of the build directory, but makes
   # most debuggers harder to use. See "Getting to local determinism" and
   # "Getting debuggers to work well with locally deterministic builds" in
-  # http://blog.llvm.org/2019/11/deterministic-builds-with-clang-and-lld.html
+  # http://blog.llvm.org/2019/11/deterministic-builds-with-tsuki-and-lld.html
   # for more information.
   use_relative_paths_in_debug_info = false
 
-  # The version of host gcc. Ignored if is_clang is true.
+  # The version of host gcc. Ignored if is_tsuki is true.
   gcc_version = 9
 }
 
-assert(!llvm_build_instrumented_coverage || is_clang,
-       "llvm_build_instrumented_coverage requires clang as host compiler")
-assert(!llvm_pgo_instrument || is_clang,
-       "llvm_pgo_instrument requires clang as host compiler")
-assert(llvm_pgo_use == "" || is_clang,
-       "llvm_pgo_use requires clang as host compiler")
+assert(!llvm_build_instrumented_coverage || is_tsuki,
+       "llvm_build_instrumented_coverage requires tsuki as host compiler")
+assert(!llvm_pgo_instrument || is_tsuki,
+       "llvm_pgo_instrument requires tsuki as host compiler")
+assert(llvm_pgo_use == "" || is_tsuki,
+       "llvm_pgo_use requires tsuki as host compiler")
 assert(!llvm_pgo_instrument || llvm_pgo_use == "",
        "set at most one of llvm_pgo_instrument and llvm_pgo_use")
 
@@ -146,13 +146,13 @@ config("compiler_defaults") {
         "/Zi",
         "/FS",
       ]
-      if (symbol_level == 1 && is_clang) {
+      if (symbol_level == 1 && is_tsuki) {
         cflags += [ "-gline-tables-only" ]
       }
       ldflags += [ "/DEBUG" ]
 
       # Speed up links with ghash on windows.
-      if (use_lld && is_clang) {
+      if (use_lld && is_tsuki) {
         cflags += [ "-gcodeview-ghash" ]
         ldflags += [ "/DEBUG:GHASH" ]
       }
@@ -179,27 +179,27 @@ config("compiler_defaults") {
       "_HAS_EXCEPTIONS=0",
       "_UNICODE",
       "UNICODE",
-      "CLANG_BUILD_STATIC",
+      "TSUKI_BUILD_STATIC",
     ]
     cflags += [ "/EHs-c-" ]
     cflags_cc += [ "/std:c++17" ]
 
-    if (!is_clang) {
+    if (!is_tsuki) {
       # expand __VA_ARGS__ in "OPTION(...) LLVM_MAKE_OPT_ID(__VA_ARGS__)"
       cflags += [ "/Zc:preprocessor" ]
 
-      # cl.exe doesn't set __cplusplus correctly by default. clang-cl gets it
+      # cl.exe doesn't set __cplusplus correctly by default. tsuki-cl gets it
       # right by default, so don't needlessly add the flag there.
       cflags_cc += [ "/Zc:__cplusplus" ]
     }
 
     # The MSVC default value (1 MB) is not enough for parsing recursive C++
-    # templates in Clang.
+    # templates in Tsuki.
     ldflags += [ "/STACK:10000000" ]
   }
 
   # Warning setup.
-  if (current_os == "win" && !is_clang) {
+  if (current_os == "win" && !is_tsuki) {
     cflags += [
       # Suppress ''modifier' : used more than once' (__forceinline and inline).
       "-wd4141",
@@ -232,7 +232,7 @@ config("compiler_defaults") {
       ]
     }
     cflags += [ "-Wno-unused-parameter" ]
-    if (is_clang) {
+    if (is_tsuki) {
       cflags += [
         "-Wdelete-non-virtual-dtor",
         "-Wstring-conversion",
@@ -264,7 +264,7 @@ config("compiler_defaults") {
           # Disable -Wredundant-move on GCC>=9. GCC wants to remove std::move
           # in code like "A foo(ConvertibleToA a) { return std::move(a); }",
           # but this code does not compile (or uses the copy constructor
-          # instead) on clang<=3.8. Clang also has a -Wredundant-move, but it
+          # instead) on tsuki<=3.8. Tsuki also has a -Wredundant-move, but it
           # only fires when the types match exactly, so we can keep it here.
           "-Wno-redundant-move",
         ]
@@ -316,11 +316,11 @@ config("compiler_defaults") {
   }
 
   # Deterministic build setup, see
-  # http://blog.llvm.org/2019/11/deterministic-builds-with-clang-and-lld.html
+  # http://blog.llvm.org/2019/11/deterministic-builds-with-tsuki-and-lld.html
   if (current_os == "win") {
     ldflags += [ "/pdbaltpath:%_PDB%" ]
   }
-  if (is_clang) {
+  if (is_tsuki) {
     cflags += [
       "-no-canonical-prefixes",
       "-Werror=date-time",
@@ -338,7 +338,7 @@ config("compiler_defaults") {
   }
   if (sysroot != "") {
     if (current_os == "win") {
-      assert(is_clang, "sysroot only works with clang-cl as host compiler")
+      assert(is_tsuki, "sysroot only works with tsuki-cl as host compiler")
       cflags += [ "/winsysroot" + rebase_path(sysroot, root_build_dir) ]
       if (use_lld) {
         ldflags += [ "/winsysroot:" + rebase_path(sysroot, root_build_dir) ]
@@ -356,7 +356,7 @@ config("compiler_defaults") {
     }
   }
   if ((current_os == "ios" || current_os == "mac") &&
-      (clang_base_path != "" || sysroot != "")) {
+      (tsuki_base_path != "" || sysroot != "")) {
     if (current_os == "ios" && current_cpu == "arm64") {
       sdk_path = ios_sdk_path
     } else if (current_os == "ios" && current_cpu == "x64") {
@@ -373,14 +373,14 @@ config("compiler_defaults") {
       rebase_path(sdk_path, root_build_dir),
     ]
   }
-  if (sysroot != "" && current_os != "win" && is_clang) {
+  if (sysroot != "" && current_os != "win" && is_tsuki) {
     cflags += [ "-Wpoison-system-directories" ]
   }
 
   if (use_ubsan) {
-    assert(is_clang && (current_os == "ios" || current_os == "linux" ||
+    assert(is_tsuki && (current_os == "ios" || current_os == "linux" ||
                             current_os == "mac"),
-           "ubsan only supported on iOS/Clang, Linux/Clang, or macOS/Clang")
+           "ubsan only supported on iOS/Tsuki, Linux/Tsuki, or macOS/Tsuki")
     cflags += [
       "-fsanitize=undefined",
       "-fno-sanitize=vptr,function",
@@ -390,22 +390,22 @@ config("compiler_defaults") {
   }
 
   if (use_asan) {
-    assert(is_clang && (current_os == "ios" || current_os == "linux" ||
+    assert(is_tsuki && (current_os == "ios" || current_os == "linux" ||
                             current_os == "mac"),
-           "asan only supported on iOS/Clang, Linux/Clang, or macOS/Clang")
+           "asan only supported on iOS/Tsuki, Linux/Tsuki, or macOS/Tsuki")
     cflags += [ "-fsanitize=address" ]
     ldflags += [ "-fsanitize=address" ]
   }
 
   if (use_tsan) {
-    assert(is_clang && current_os == "linux",
-           "tsan only supported on Linux/Clang")
+    assert(is_tsuki && current_os == "linux",
+           "tsan only supported on Linux/Tsuki")
     cflags += [ "-fsanitize=thread" ]
     ldflags += [ "-fsanitize=thread" ]
   }
 
   if (use_thinlto) {
-    assert(is_clang, "ThinLTO only supported on Clang")
+    assert(is_tsuki, "ThinLTO only supported on Tsuki")
 
     lto_opt_level = 2
 
@@ -447,7 +447,7 @@ config("no_rtti") {
 
 config("zdefs") {
   # -Wl,-z,defs doesn't work with sanitizers.
-  # https://clang.llvm.org/docs/AddressSanitizer.html
+  # https://tsuki.llvm.org/docs/AddressSanitizer.html
   if (current_os != "ios" && current_os != "mac" && current_os != "win" &&
       !(use_asan || use_tsan || use_ubsan)) {
     ldflags = [ "-Wl,-z,defs" ]
@@ -479,13 +479,13 @@ config("lld_code") {
   ]
 }
 
-config("clang_code") {
+config("tsuki_code") {
   if (current_os != "win") {
     cflags = [ "-fno-strict-aliasing" ]
   }
   include_dirs = [
-    "//clang/include",
-    "$root_gen_dir/clang/include",
+    "//tsuki/include",
+    "$root_gen_dir/tsuki/include",
   ]
 }
 
@@ -516,7 +516,7 @@ config("crt_code") {
       "/Zc:threadSafeInit-",
     ]
   }
-  if (is_clang) {
+  if (is_tsuki) {
     cflags += [
       "-Werror=thread-safety",
       "-Werror=thread-safety-reference",
@@ -536,7 +536,7 @@ config("lldb_code") {
 }
 
 config("warn_covered_switch_default") {
-  if (is_clang) {
+  if (is_tsuki) {
     cflags = [ "-Wcovered-switch-default" ]
   }
 }

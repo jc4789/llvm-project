@@ -1,0 +1,18 @@
+add_tsuki_unittest(DynamicASTMatchersTests
+  VariantValueTest.cpp
+  ParserTest.cpp
+  RegistryTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiASTMatchers
+  tsukiBasic
+  tsukiDynamicASTMatchers
+  tsukiFrontend
+  tsukiSerialization
+  tsukiTooling
+  LINK_LIBS
+  tsukiTesting
+  LLVM_COMPONENTS
+  FrontendOpenMP
+  Support
+  )

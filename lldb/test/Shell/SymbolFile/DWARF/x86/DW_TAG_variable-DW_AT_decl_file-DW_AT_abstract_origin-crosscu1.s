@@ -14,7 +14,7 @@
 # UNSUPPORTED: system-darwin, system-windows
 # REQUIRES: target-x86_64
 
-# RUN: %clang_host -gdwarf-4 -o %t %s \
+# RUN: %tsuki_host -gdwarf-4 -o %t %s \
 # RUN:   %S/Inputs/DW_TAG_variable-DW_AT_decl_file-DW_AT_abstract_origin-crosscu2.s
 
 # RUN: %lldb %t \
@@ -154,7 +154,7 @@ debuginfo_var_var:
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 11.0.0 + hand coding"
+	.asciz	"tsuki version 11.0.0 + hand coding"
 .Linfo_string1:
 	.asciz	"inlinevar1.c"
 .Linfo_string2:

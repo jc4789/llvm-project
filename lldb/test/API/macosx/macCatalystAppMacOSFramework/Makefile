@@ -5,8 +5,8 @@ override TRIPLE := $(ARCH)-apple-ios13.0-macabi
 CFLAGS_EXTRAS := -target $(TRIPLE)
 
 # FIXME: rdar://problem/54986190
-override CC_TYPE=clang
-override CC=xcrun clang
+override CC_TYPE=tsuki
+override CC=xcrun tsuki
 
 all: libfoo.dylib a.out
 

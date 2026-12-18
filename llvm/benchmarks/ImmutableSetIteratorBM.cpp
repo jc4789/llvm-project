@@ -17,12 +17,12 @@
 //               client usage.
 //   * Skip    - a walk that calls skipSubTree on the tree iterator at every
 //               other node, the pattern used by ImutAVLTree::isEqual and the
-//               tree canonicalization that the clang static analyzer relies on.
+//               tree canonicalization that the tsuki static analyzer relies on.
 //
 // It also measures tree canonicalization directly:
 //   * CanonicalizeSharedEqual - re-canonicalize a freshly built tree that is
 //               structurally equal to, and shares subtrees with, a tree already
-//               in the factory's cache. This is the clang static analyzer's hot
+//               in the factory's cache. This is the tsuki static analyzer's hot
 //               path when equivalent ProgramStates are re-derived on many
 //               paths, and it exercises ImutAVLFactory::getCanonicalTree ->
 //               ImutAVLTree::isEqual.
@@ -120,7 +120,7 @@ static void BM_CompareSamePosition(benchmark::State &State) {
 
 // Re-canonicalize a freshly built tree that is structurally equal to a tree
 // already in the factory's cache and shares most of its subtrees. This mirrors
-// the clang static analyzer, where equivalent ProgramStates re-derived on many
+// the tsuki static analyzer, where equivalent ProgramStates re-derived on many
 // paths are canonicalized against ones already cached. Adding then removing an
 // absent (largest) key rebuilds only the right spine while sharing the rest of
 // Base's subtrees, so getCanonicalTree confirms equality against a structurally

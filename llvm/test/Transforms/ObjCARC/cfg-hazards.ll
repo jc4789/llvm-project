@@ -24,7 +24,7 @@ define void @test0(ptr %digits) {
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i64 [[INC]], 12
 ; CHECK-NEXT:    br i1 [[CMP]], label [[FOR_BODY]], label [[FOR_END:%.*]]
 ; CHECK:       for.end:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[DIGITS]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[DIGITS]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -40,7 +40,7 @@ for.body:                                         ; preds = %for.body, %entry
   br i1 %cmp, label %for.body, label %for.end
 
 for.end:                                          ; preds = %for.body
-  call void @llvm.objc.release(ptr %digits) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %digits) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -57,7 +57,7 @@ define void @test1(ptr %digits) {
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i64 [[INC]], 12
 ; CHECK-NEXT:    br i1 [[CMP]], label [[FOR_BODY]], label [[FOR_END:%.*]]
 ; CHECK:       for.end:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[DIGITS]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[DIGITS]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -73,7 +73,7 @@ for.body:                                         ; preds = %for.body, %entry
   br i1 %cmp, label %for.body, label %for.end
 
 for.end:                                          ; preds = %for.body
-  call void @llvm.objc.release(ptr %digits) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %digits) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -90,7 +90,7 @@ define void @test2(ptr %digits) {
 ; CHECK-NEXT:    br i1 [[CMP]], label [[FOR_BODY]], label [[FOR_END:%.*]]
 ; CHECK:       for.end:
 ; CHECK-NEXT:    call void @use_pointer(ptr [[DIGITS]])
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[DIGITS]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[DIGITS]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -106,7 +106,7 @@ for.body:                                         ; preds = %for.body, %entry
 
 for.end:                                          ; preds = %for.body
   call void @use_pointer(ptr %digits)
-  call void @llvm.objc.release(ptr %digits) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %digits) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -121,7 +121,7 @@ define void @test3(ptr %a, i1 %arg) nounwind {
 ; CHECK-NEXT:    store i8 0, ptr [[A]], align 1
 ; CHECK-NEXT:    br i1 %arg, label [[LOOP]], label [[EXIT:%.*]]
 ; CHECK:       exit:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -136,7 +136,7 @@ loop:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -153,7 +153,7 @@ define void @test4(ptr %a, i1 %arg) nounwind {
 ; CHECK-NEXT:    store i8 0, ptr [[A]], align 1
 ; CHECK-NEXT:    br i1 %arg, label [[LOOP]], label [[EXIT:%.*]]
 ; CHECK:       exit:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -172,7 +172,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -190,7 +190,7 @@ define void @test5(ptr %a, i1 %arg) nounwind {
 ; CHECK-NEXT:    br i1 %arg, label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
 ; CHECK-NEXT:    call void @use_pointer(ptr [[A]])
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -211,7 +211,7 @@ more:
 exit:
   call void @use_pointer(ptr %a)
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -229,7 +229,7 @@ define void @test6(ptr %a, i1 %arg) nounwind {
 ; CHECK-NEXT:    br i1 %arg, label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
 ; CHECK-NEXT:    call void @use_pointer(ptr [[A]])
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -250,7 +250,7 @@ more:
 exit:
   call void @use_pointer(ptr %a)
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -268,7 +268,7 @@ define void @test7(ptr %a, i1 %arg) nounwind {
 ; CHECK:       more:
 ; CHECK-NEXT:    br i1 %arg, label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -289,7 +289,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -307,7 +307,7 @@ define void @test8(ptr %a, i1 %arg) nounwind {
 ; CHECK:       more:
 ; CHECK-NEXT:    br i1 %arg, label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -328,7 +328,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -363,7 +363,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -398,7 +398,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -431,7 +431,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -451,7 +451,7 @@ define void @test12(ptr %a, i1 %arg) nounwind {
 ; CHECK-NEXT:    br i1 %arg, label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
 ; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]]
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -470,7 +470,7 @@ more:
 
 exit:
   call void @llvm.objc.release(ptr %a) nounwind
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -490,10 +490,10 @@ define void @test13(ptr %a, i1 %arg) nounwind {
 ; CHECK-NEXT:    store ptr [[A]], ptr [[BLOCK]], align 8
 ; CHECK-NEXT:    call void @block_callee(ptr [[BLOCK]])
 ; CHECK-NEXT:    [[RELOADED_A:%.*]] = load ptr, ptr [[BLOCK]], align 8
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[RELOADED_A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[RELOADED_A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    br i1 %arg, label [[LOOP]], label [[EXIT:%.*]]
 ; CHECK:       exit:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[A]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -506,11 +506,11 @@ loop:
   store ptr %a, ptr %block, align 8
   call void @block_callee(ptr %block)
   %reloaded_a = load ptr, ptr %block, align 8
-  call void @llvm.objc.release(ptr %reloaded_a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %reloaded_a) nounwind, !tsuki.imprecise_release !0
   br i1 %arg, label %loop, label %exit
 
 exit:
-  call void @llvm.objc.release(ptr %a) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a) nounwind, !tsuki.imprecise_release !0
   ret void
 }
 
@@ -541,7 +541,7 @@ define void @test14(ptr %val0, i8 %val1) {
 ; CHECK-NEXT:    call void @use_pointer(ptr [[V1]])
 ; CHECK-NEXT:    br label [[IF_END27]]
 ; CHECK:       if.end27:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[V1]]) #[[ATTR0]], !clang.imprecise_release !0
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[V1]]) #[[ATTR0]], !tsuki.imprecise_release !0
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -574,7 +574,7 @@ for.end:
   br label %if.end27
 
 if.end27:
-  call void @llvm.objc.release(ptr %v1) #0, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %v1) #0, !tsuki.imprecise_release !0
   ret void
 }
 

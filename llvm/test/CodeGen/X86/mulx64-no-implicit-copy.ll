@@ -7,7 +7,7 @@
 ; In SysV x86-64 ABI the 3rd integer argument arrives in %rdx.
 
 ; Pure 64x64->128 multiply: arg 'a' is the 3rd argument, arriving in %rdx.
-; The mul i128 node is emitted with operands in (b, a) order (as clang does);
+; The mul i128 node is emitted with operands in (b, a) order (as tsuki does);
 define void @mul64_u128_a_in_rdx(ptr %hi, ptr %lo, i64 %a, i64 %b) {
 ; CHECK-LABEL: mul64_u128_a_in_rdx:
 ; CHECK:       # %bb.0:

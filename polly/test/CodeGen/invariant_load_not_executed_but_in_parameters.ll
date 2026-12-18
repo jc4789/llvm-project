@@ -106,4 +106,4 @@ declare void @_ZN4Exp_C2E7Exptype4Type2Op(ptr, i32, i32, i32) unnamed_addr align
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.8.0"}
+!0 = !{!"tsuki version 3.8.0"}

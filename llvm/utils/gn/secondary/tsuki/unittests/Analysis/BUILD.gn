@@ -1,0 +1,26 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("TsukiAnalysisTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Analysis",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Testing",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "CFGBackEdgesTest.cpp",
+    "CFGDominatorTree.cpp",
+    "CFGTest.cpp",
+    "CloneDetectionTest.cpp",
+    "ExprMutationAnalyzerTest.cpp",
+    "IntervalPartitionTest.cpp",
+    "LifetimeSafetyTest.cpp",
+    "MacroExpansionContextTest.cpp",
+    "UnsafeBufferUsageTest.cpp",
+  ]
+}

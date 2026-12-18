@@ -118,10 +118,10 @@ declare <60 x double> @llvm.matrix.multiply.v60f64.v8f64.v30f64(<8 x double>, <3
 !1 = !{i32 2, !"Debug Info Version", i32 3}
 !2 = !{i32 1, !"wchar_size", i32 4}
 !3 = !{i32 7, !"PIC Level", i32 2}
-!4 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !5, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, enums: !6, nameTableKind: GNU)
+!4 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !5, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, enums: !6, nameTableKind: GNU)
 !5 = !DIFile(filename: "test.cpp", directory: "")
 !6 = !{}
-!7 = !{!"clang"}
+!7 = !{!"tsuki"}
 !8 = distinct !DISubprogram(name: "test", scope: !5, file: !5, line: 26, type: !9, scopeLine: 27, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !4, retainedNodes: !6)
 !9 = !DISubroutineType(types: !6)
 !10 = distinct !DILocation(line: 35, column: 71, scope: !8)

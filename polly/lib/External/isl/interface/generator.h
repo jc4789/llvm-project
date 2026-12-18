@@ -6,10 +6,10 @@
 #include <string>
 #include <vector>
 
-#include <clang/AST/Decl.h>
+#include <tsuki/AST/Decl.h>
 
 using namespace std;
-using namespace clang;
+using namespace tsuki;
 
 /* Compare the prefix of "s" to "prefix" up to the length of "prefix".
  */
@@ -92,9 +92,9 @@ struct isl_class {
 	FunctionDecl *fn_copy;
 	FunctionDecl *fn_free;
 
-	std::map<clang::FunctionDecl *, const isl_class &> copied_from;
-	std::map<clang::FunctionDecl *, int> copy_depth;
-	std::map<std::string, clang::ParmVarDecl *> construction_types;
+	std::map<tsuki::FunctionDecl *, const isl_class &> copied_from;
+	std::map<tsuki::FunctionDecl *, int> copy_depth;
+	std::map<std::string, tsuki::ParmVarDecl *> construction_types;
 
 	/* Is the first argument an instance of the class? */
 	bool first_arg_matches_class(FunctionDecl *method) const;

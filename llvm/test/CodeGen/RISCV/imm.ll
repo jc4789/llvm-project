@@ -25,7 +25,7 @@
 
 ; TODO: It would be preferable if anyext constant returns were sign rather
 ; than zero extended. See PR39092. For now, mark returns as explicitly signext
-; (this matches what Clang would generate for equivalent C/C++ anyway).
+; (this matches what Tsuki would generate for equivalent C/C++ anyway).
 
 define signext i32 @zero() nounwind {
 ; RV32I-LABEL: zero:

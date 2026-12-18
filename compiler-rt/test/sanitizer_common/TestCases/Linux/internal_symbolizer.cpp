@@ -1,4 +1,4 @@
-// RUN: %clangxx %s -o %t -g && %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx %s -o %t -g && %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: internal_symbolizer
 

@@ -15,7 +15,7 @@ int main(void) {
 void bar(void) {
 }
 
-$ clang-cl -fdebug-compilation-dir . -no-canonical-prefixes -c -Z7 pdb_lines*.c
+$ tsuki-cl -fdebug-compilation-dir . -no-canonical-prefixes -c -Z7 pdb_lines*.c
 $ obj2yaml pdb_lines_1.obj > pdb_lines_1_relative.yaml
 $ obj2yaml pdb_lines_2.obj > pdb_lines_2_relative.yaml
 
@@ -92,7 +92,7 @@ CHECK-NEXT:         String:          pdb_lines_1.c
 CHECK-NEXT:     - Kind:            LF_STRING_ID
 CHECK-NEXT:       StringId:
 CHECK-NEXT:         Id:              0
-CHECK-NEXT:         String:          'buildninjaRel\bin\clang-cl.exe'
+CHECK-NEXT:         String:          'buildninjaRel\bin\tsuki-cl.exe'
 
 POSIX-LABEL:  - Module:          '/usr/src/pdb_lines_1_relative.obj'
 POSIX-NEXT:     ObjFile:         '/usr/src/pdb_lines_1_relative.obj'
@@ -142,4 +142,4 @@ POSIX-NEXT:         String:          pdb_lines_1.c
 POSIX-NEXT:     - Kind:            LF_STRING_ID
 POSIX-NEXT:       StringId:
 POSIX-NEXT:         Id:              0
-POSIX-NEXT:         String:          'buildninjaRel\bin\clang-cl.exe'
+POSIX-NEXT:         String:          'buildninjaRel\bin\tsuki-cl.exe'

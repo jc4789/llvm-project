@@ -20,7 +20,7 @@ else()
   set(WEAK_SYMBOL_LINK_FLAGS)
 endif()
 
-add_compiler_rt_runtime(clang_rt.stats
+add_compiler_rt_runtime(tsuki_rt.stats
   ${STATS_LIB_FLAVOR}
   ARCHS ${SANITIZER_COMMON_SUPPORTED_ARCH}
   OS ${STATS_SUPPORTED_OS}
@@ -34,7 +34,7 @@ add_compiler_rt_runtime(clang_rt.stats
   LINK_LIBS ${STATS_LINK_LIBS}
   PARENT_TARGET stats)
 
-add_compiler_rt_runtime(clang_rt.stats_client
+add_compiler_rt_runtime(tsuki_rt.stats_client
   STATIC
   ARCHS ${SANITIZER_COMMON_SUPPORTED_ARCH}
   OS ${STATS_SUPPORTED_OS}

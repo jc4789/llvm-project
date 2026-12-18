@@ -1,7 +1,7 @@
 ; RUN: opt < %s -passes='module(sancov-module)' -sanitizer-coverage-level=3 -sanitizer-coverage-trace-pc -S | FileCheck %s --check-prefix=CHECK
 
 ; Generated from this C++ source:
-; $ clang -O2 t.cpp -S -emit-llvm
+; $ tsuki -O2 t.cpp -S -emit-llvm
 ; void g();
 ; struct Foo { Foo(); ~Foo(); };
 ; int f() {
@@ -107,4 +107,4 @@ attributes #4 = { nounwind }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"PIC Level", i32 2}
-!1 = !{!"clang version 5.0.0 "}
+!1 = !{!"tsuki version 5.0.0 "}

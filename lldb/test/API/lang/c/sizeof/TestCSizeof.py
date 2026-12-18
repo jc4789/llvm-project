@@ -10,7 +10,7 @@ class TestCase(TestBase):
         self.build()
         self.createTestTarget()
 
-        # Empty structs are not allowed in C, but Clang/GCC allow them and
+        # Empty structs are not allowed in C, but Tsuki/GCC allow them and
         # give them a size of 0.
         self.expect_expr("sizeof(Empty) == sizeof_empty", result_value="true")
         self.expect_expr(

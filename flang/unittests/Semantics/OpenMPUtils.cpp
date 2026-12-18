@@ -127,7 +127,7 @@ TEST_F(OpenMPUtilsTest, AffectedNestDepthNoClauses) {
   EXPECT_TRUE(parseTree.has_value());
 
   if (parseTree) {
-    // clang-format off
+    // tsuki-format off
     // The AST for the test program is
     // Program -> ProgramUnit -> MainProgram
     // | SpecificationPart
@@ -148,7 +148,7 @@ TEST_F(OpenMPUtilsTest, AffectedNestDepthNoClauses) {
     // | | | | | Block
     // | | | | | EndDoStmt ->
     // | EndProgramStmt ->
-    // clang-format on
+    // tsuki-format on
     auto &mainProgram =
         parser::UnwrapRef<parser::MainProgram>(parseTree->v.front());
     auto &body = std::get<parser::ExecutionPart>(mainProgram.t).v;

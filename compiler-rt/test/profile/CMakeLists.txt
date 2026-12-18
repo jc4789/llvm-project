@@ -23,7 +23,7 @@ foreach(arch ${PROFILE_TEST_ARCH})
   set(PROFILE_TEST_TARGET_ARCH ${arch})
   get_test_cc_for_arch(${arch} PROFILE_TEST_TARGET_CC PROFILE_TEST_TARGET_CFLAGS)
   # On MSVC, Profile-* tests must link with the same CRT model as the
-  # clang_rt.profile static archive they exercise. When that archive pulls
+  # tsuki_rt.profile static archive they exercise. When that archive pulls
   # in RTInterception / RTSanitizerCommon object libraries, those are built
   # with MultiThreadedDLL (/MD), so the .objs reference __imp_* symbols;
   # the test binary defaults to /MT and fails to link (LNK2019 __imp__stricmp

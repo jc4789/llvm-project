@@ -15,10 +15,10 @@
 using namespace lldb_private;
 using namespace lldb_private::process_freebsd;
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
-// clang-format on
+// tsuki-format on
 
 NativeProcessFreeBSD &NativeRegisterContextFreeBSD::GetProcess() {
   return static_cast<NativeProcessFreeBSD &>(m_thread.GetProcess());

@@ -1,5 +1,5 @@
 // Check that without suppressions, we catch the issue.
-// RUN: %clangxx_asan -O0 %s -o %t -framework Foundation
+// RUN: %tsukixx_asan -O0 %s -o %t -framework Foundation
 // RUN: not %run %t 2>&1 | FileCheck --check-prefix=CHECK-CRASH %s
 
 // Check that suppressing the interceptor by name works.

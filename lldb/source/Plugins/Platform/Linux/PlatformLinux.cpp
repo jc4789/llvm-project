@@ -414,9 +414,9 @@ CompilerType PlatformLinux::GetSiginfoType(const llvm::Triple &triple) {
   {
     std::lock_guard<std::mutex> guard(m_mutex);
     if (!m_type_system)
-      m_type_system = std::make_shared<TypeSystemClang>("siginfo", triple);
+      m_type_system = std::make_shared<TypeSystemTsuki>("siginfo", triple);
   }
-  TypeSystemClang *ast = m_type_system.get();
+  TypeSystemTsuki *ast = m_type_system.get();
 
   bool si_errno_then_code = true;
 
@@ -446,16 +446,16 @@ CompilerType PlatformLinux::GetSiginfoType(const llvm::Triple &triple) {
   CompilerType &band_type = long_type;
 
   CompilerType sigval_type = ast->CreateRecordType(
-      nullptr, OptionalClangModuleID(), "__lldb_sigval_t",
-      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalTsukiModuleID(), "__lldb_sigval_t",
+      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(sigval_type);
   ast->AddFieldToRecordType(sigval_type, "sival_int", int_type, 0);
   ast->AddFieldToRecordType(sigval_type, "sival_ptr", voidp_type, 0);
   ast->CompleteTagDeclarationDefinition(sigval_type);
 
   CompilerType sigfault_bounds_type = ast->CreateRecordType(
-      nullptr, OptionalClangModuleID(), "",
-      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalTsukiModuleID(), "",
+      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(sigfault_bounds_type);
   ast->AddFieldToRecordType(
       sigfault_bounds_type, "_addr_bnd",
@@ -470,8 +470,8 @@ CompilerType PlatformLinux::GetSiginfoType(const llvm::Triple &triple) {
 
   // siginfo_t
   CompilerType siginfo_type = ast->CreateRecordType(
-      nullptr, OptionalClangModuleID(), "__lldb_siginfo_t",
-      llvm::to_underlying(clang::TagTypeKind::Struct), lldb::eLanguageTypeC);
+      nullptr, OptionalTsukiModuleID(), "__lldb_siginfo_t",
+      llvm::to_underlying(tsuki::TagTypeKind::Struct), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(siginfo_type);
   ast->AddFieldToRecordType(siginfo_type, "si_signo", int_type, 0);
 
@@ -489,8 +489,8 @@ CompilerType PlatformLinux::GetSiginfoType(const llvm::Triple &triple) {
 
   // union used to hold the signal data
   CompilerType union_type = ast->CreateRecordType(
-      nullptr, OptionalClangModuleID(), "",
-      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalTsukiModuleID(), "",
+      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(union_type);
 
   ast->AddFieldToRecordType(

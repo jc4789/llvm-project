@@ -1,5 +1,5 @@
 // REQUIRES: system-linux
-// RUN: %clangxx -no-pie -Wl,-q %s -o %t.exe
+// RUN: %tsukixx -no-pie -Wl,-q %s -o %t.exe
 // RUN: llvm-bolt %t.exe -o %t.bolt.exe -lite=false
 // RUN: not --crash %t.bolt.exe 2>&1 | FileCheck %s --check-prefix=CHECK-FAIL
 // CHECK-FAIL: Should pass one argument

@@ -1,4 +1,4 @@
-import("//clang/runtimes.gni")
+import("//tsuki/runtimes.gni")
 import("//compiler-rt/target.gni")
 
 declare_args() {

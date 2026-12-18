@@ -845,7 +845,7 @@ enum {
   X(0x63, EF_AMDGPU_MACH_AMDGCN_GFX13_GENERIC, "gfx13-generic")
 
 enum : unsigned {
-  // clang-format off
+  // tsuki-format off
 
   // Processor selection mask for EF_AMDGPU_MACH_* values.
   EF_AMDGPU_MACH = 0x0ff,
@@ -857,7 +857,7 @@ enum : unsigned {
   AMDGPU_MACH_LIST(X)
 #undef X
 
-  // clang-format on
+  // tsuki-format on
 
   EF_AMDGPU_MACH_R600_RESERVED_FIRST = 0x011,
   EF_AMDGPU_MACH_R600_RESERVED_LAST = 0x01f,

@@ -1,4 +1,4 @@
-// RUN: %clangxx_cfi -o %t1 %s
+// RUN: %tsukixx_cfi -o %t1 %s
 // RUN: %expect_crash %run %t1 a 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t1 b 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t1 c 2>&1 | FileCheck --check-prefix=FAIL %s
@@ -8,7 +8,7 @@
 // RUN: %expect_crash %run %t1 g 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %run %t1 h 2>&1 | FileCheck --check-prefix=PASS %s
 
-// RUN: %clangxx_cfi -DB32 -o %t2 %s
+// RUN: %tsukixx_cfi -DB32 -o %t2 %s
 // RUN: %expect_crash %run %t2 a 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t2 b 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t2 c 2>&1 | FileCheck --check-prefix=FAIL %s
@@ -18,7 +18,7 @@
 // RUN: %expect_crash %run %t2 g 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %run %t2 h 2>&1 | FileCheck --check-prefix=PASS %s
 
-// RUN: %clangxx_cfi -DB64 -o %t3 %s
+// RUN: %tsukixx_cfi -DB64 -o %t3 %s
 // RUN: %expect_crash %run %t3 a 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t3 b 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t3 c 2>&1 | FileCheck --check-prefix=FAIL %s
@@ -28,7 +28,7 @@
 // RUN: %expect_crash %run %t3 g 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %run %t3 h 2>&1 | FileCheck --check-prefix=PASS %s
 
-// RUN: %clangxx_cfi -DBM -o %t4 %s
+// RUN: %tsukixx_cfi -DBM -o %t4 %s
 // RUN: %expect_crash %run %t4 a 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t4 b 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t4 c 2>&1 | FileCheck --check-prefix=FAIL %s
@@ -38,7 +38,7 @@
 // RUN: %expect_crash %run %t4 g 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %run %t4 h 2>&1 | FileCheck --check-prefix=PASS %s
 
-// RUN: %clangxx_cfi -fsanitize=cfi-cast-strict -o %t5 %s
+// RUN: %tsukixx_cfi -fsanitize=cfi-cast-strict -o %t5 %s
 // RUN: %expect_crash %run %t5 a 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t5 b 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t5 c 2>&1 | FileCheck --check-prefix=FAIL %s
@@ -48,7 +48,7 @@
 // RUN: %expect_crash %run %t5 g 2>&1 | FileCheck --check-prefix=FAIL %s
 // RUN: %expect_crash %run %t5 h 2>&1 | FileCheck --check-prefix=FAIL %s
 
-// RUN: %clangxx -o %t6 %s
+// RUN: %tsukixx -o %t6 %s
 // RUN: %run %t6 a 2>&1 | FileCheck --check-prefix=PASS %s
 // RUN: %run %t6 b 2>&1 | FileCheck --check-prefix=PASS %s
 // RUN: %run %t6 c 2>&1 | FileCheck --check-prefix=PASS %s
@@ -58,7 +58,7 @@
 // RUN: %run %t6 g 2>&1 | FileCheck --check-prefix=PASS %s
 // RUN: %run %t6 h 2>&1 | FileCheck --check-prefix=PASS %s
 
-// RUN: %clangxx_cfi_diag -o %t7 %s
+// RUN: %tsukixx_cfi_diag -o %t7 %s
 // RUN: %run %t7 a 2>&1 | FileCheck --check-prefix=CFI-DIAG-D %s
 // RUN: %run %t7 b 2>&1 | FileCheck --check-prefix=CFI-DIAG-D %s
 // RUN: %run %t7 c 2>&1 | FileCheck --check-prefix=CFI-DIAG-D %s

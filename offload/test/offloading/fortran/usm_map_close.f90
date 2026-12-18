@@ -1,8 +1,8 @@
 ! Test for map type close, verifying it appropriately places memory
 ! near/on device when utilised in USM mode.
-! REQUIRES: clang, flang, amdgpu
+! REQUIRES: tsuki, flang, amdgpu
 
-! RUN: %clang -c -fopenmp -fopenmp-targets=amdgpu-amd-amdhsa \
+! RUN: %tsuki -c -fopenmp -fopenmp-targets=amdgpu-amd-amdhsa \
 ! RUN:   %S/../../Inputs/target-use-dev-ptr.c -o target-use-dev-ptr_c.o
 ! RUN: %libomptarget-compile-fortran-generic target-use-dev-ptr_c.o
 ! RUN: env HSA_XNACK=1 \

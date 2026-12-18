@@ -1,4 +1,4 @@
-// RUN: %clangxx -O0 -g %s -o %t -lutil && %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx -O0 -g %s -o %t -lutil && %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>
 #include <stdio.h>

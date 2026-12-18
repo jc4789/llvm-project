@@ -1,4 +1,4 @@
-// RUN: %clang_scudo %s -o %t
+// RUN: %tsuki_scudo %s -o %t
 // RUN:                                     not %run %t malloc     2>&1 | FileCheck %s
 // RUN: %env_scudo_opts=QuarantineSizeKb=64 not %run %t quarantine 2>&1 | FileCheck %s
 

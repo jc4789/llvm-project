@@ -4,7 +4,7 @@
  * REQUIRES: x86_64-linux,bolt-runtime
  *
  * Compile the source
- * RUN: %clang -fPIC %s -o %t.exe -Wl,-q
+ * RUN: %tsuki -fPIC %s -o %t.exe -Wl,-q
  *
  * Profile collection: instrument the binary
  * RUN: llvm-bolt %t.exe --instrument --instrumentation-file=%t.fdata -o \
@@ -39,7 +39,7 @@
  * RUN: llvm-strip --strip-unneeded %t.o
  *
  * Recompile the binary
- * RUN: %clang -fPIC %t.o -o %t.exe.reopt -Wl,-q
+ * RUN: %tsuki -fPIC %t.o -o %t.exe.reopt -Wl,-q
  *
  * Finally consume reoptimized file with reconstructed fdata
  * RUN: llvm-bolt %t.exe.reopt -p %t.fdata.reconst -o %t.null \

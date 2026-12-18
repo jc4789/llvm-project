@@ -1,5 +1,5 @@
-// RUN: %clang_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
-// RUN: %clang_tsan -O1 -DACCESS_OFFSET=4 %s -o %t && %deflake %run %t | FileCheck %s
+// RUN: %tsuki_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
+// RUN: %tsuki_tsan -O1 -DACCESS_OFFSET=4 %s -o %t && %deflake %run %t | FileCheck %s
 #include <stdlib.h>
 
 #ifndef ACCESS_OFFSET

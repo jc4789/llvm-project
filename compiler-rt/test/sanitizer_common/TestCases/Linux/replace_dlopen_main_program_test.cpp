@@ -1,6 +1,6 @@
 // Test 'test_only_replace_dlopen_main_program' flag
 
-// RUN: %clangxx %s -pie -fPIE -o %t
+// RUN: %tsukixx %s -pie -fPIE -o %t
 // RUN: env %tool_options='test_only_replace_dlopen_main_program=true' %run %t
 // RUN: env %tool_options='test_only_replace_dlopen_main_program=false' not %run %t
 

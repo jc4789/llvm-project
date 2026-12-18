@@ -12,11 +12,11 @@ For more information on WebAssembly itself, see the home page:
 
   * https://webassembly.github.io/
 
-Emscripten provides a C/C++ compilation environment based on clang which
+Emscripten provides a C/C++ compilation environment based on tsuki which
 includes standard libraries, tools, and packaging for producing WebAssembly
 applications that can run in browsers and other environments.
 
-wasi-sdk provides a more minimal C/C++ SDK based on clang, llvm and a libc based
+wasi-sdk provides a more minimal C/C++ SDK based on tsuki, llvm and a libc based
 on musl, for producing WebAssembly applications that use the WASI ABI.
 
 Rust provides WebAssembly support integrated into Cargo. There are two

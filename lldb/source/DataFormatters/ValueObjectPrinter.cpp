@@ -235,7 +235,7 @@ bool ValueObjectPrinter::IsAggregate() {
 }
 
 bool ValueObjectPrinter::IsInstancePointer() {
-  // you need to do this check on the value's clang type
+  // you need to do this check on the value's tsuki type
   ValueObject &valobj = GetMostSpecializedValue();
   if (m_is_instance_ptr == eLazyBoolCalculate)
     m_is_instance_ptr = (valobj.GetValue().GetCompilerType().GetTypeInfo() &

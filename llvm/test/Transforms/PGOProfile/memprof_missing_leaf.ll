@@ -7,7 +7,7 @@
 ; REQUIRES: x86_64-linux
 
 ;; # To generate below LLVM IR for use in matching.
-;; $ clang++ -gmlt -fdebug-info-for-profiling -S memprof_missing_leaf.cc \
+;; $ tsuki++ -gmlt -fdebug-info-for-profiling -S memprof_missing_leaf.cc \
 ;; 	-O2 -emit-llvm
 ;;
 ;; where memprof_missing_leaf.cc is as follows:
@@ -24,10 +24,10 @@
 ;; #define USE_MUSTTAIL 0
 ;; #endif
 ;;
-;; // clang::musttail requires that the argument signature matches that of the caller.
+;; // tsuki::musttail requires that the argument signature matches that of the caller.
 ;; void *bar(std::size_t s) {
 ;; #if USE_MUSTTAIL
-;;   [[clang::musttail]] return ::operator new (s);
+;;   [[tsuki::musttail]] return ::operator new (s);
 ;; #else
 ;;   return new char[s];
 ;; #endif
@@ -104,7 +104,7 @@ attributes #4 = { builtin nounwind }
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2, !3, !4, !5, !6, !7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 18.0.0 (git@github.com:llvm/llvm-project.git 71bf052ec90e77cb4aa66505d47cbc4b6016ac1d)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 71bf052ec90e77cb4aa66505d47cbc4b6016ac1d)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
 !1 = !DIFile(filename: "memprof_missing_leaf.cc", directory: ".", checksumkind: CSK_MD5, checksum: "f1445a8699406a6b826128704d257677")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

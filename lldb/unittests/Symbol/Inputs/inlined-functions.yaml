@@ -144,7 +144,7 @@ LinkEditData:
     - ''
 DWARF:           
   debug_str:       
-    - 'Apple LLVM version 10.0.1 (clang-1001.0.46.3)'
+    - 'Apple LLVM version 10.0.1 (tsuki-1001.0.46.3)'
     - inlined-functions.cpp
     - '/Users/aadsm/Projects/llvm-project/lldb/unittests/Symbol/Inputs'
     - sum3

@@ -1,11 +1,11 @@
 static_library("ObjC") {
-  output_name = "lldbPluginObjCLanguage"
+  output_name = "lldbPluginObjTSukiuage"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
-    "//clang/lib/AST",
+    "//tsuki/lib/AST",
     "//lldb/source/Core",
     "//lldb/source/DataFormatters",
     "//lldb/source/Expression",
@@ -16,7 +16,7 @@ static_library("ObjC") {
     "//lldb/source/Utility",
     "//lldb/source/ValueObject",
 
-    #"//lldb/source/Plugins/TypeSystem/Clang", # 3-hop dependency cycle.
+    #"//lldb/source/Plugins/TypeSystem/Tsuki", # 3-hop dependency cycle.
     "//llvm/lib/Support",
   ]
 
@@ -34,6 +34,6 @@ static_library("ObjC") {
     "NSIndexPath.cpp",
     "NSSet.cpp",
     "NSString.cpp",
-    "ObjCLanguage.cpp",
+    "ObjTSukiuage.cpp",
   ]
 }

@@ -848,7 +848,7 @@ bool IndirectCallPromoter::tryToPromoteWithVTableCmp(
 
   // Update value profiles for 'CB' and 'VPtr', assuming that each 'CB' has a
   // a distinct 'VPtr'.
-  // FIXME: When Clang `-fstrict-vtable-pointers` is enabled, a vtable might be
+  // FIXME: When Tsuki `-fstrict-vtable-pointers` is enabled, a vtable might be
   // used to load multiple virtual functions. The vtable profiles needs to be
   // updated properly in that case (e.g, for each indirect call annotate both
   // type profiles and function profiles in one !prof).

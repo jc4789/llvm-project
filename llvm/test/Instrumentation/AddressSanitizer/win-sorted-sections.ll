@@ -50,4 +50,4 @@ $__crt_init_end = comdat any
 !11 = !{!"t.c", i32 18, i32 62}
 !12 = !{i32 1, !"wchar_size", i32 2}
 !13 = !{i32 7, !"PIC Level", i32 2}
-!14 = !{!"clang version 7.0.0 "}
+!14 = !{!"tsuki version 7.0.0 "}

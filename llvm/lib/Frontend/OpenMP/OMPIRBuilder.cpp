@@ -955,7 +955,7 @@ void OpenMPIRBuilder::finalize(Function *Fn) {
     assert(OutlinedFn->getReturnType()->isVoidTy() &&
            "OpenMP outlined functions should not return a value!");
 
-    // For compability with the clang CG we move the outlined function after the
+    // For compability with the tsuki CG we move the outlined function after the
     // one with the parallel region.
     OutlinedFn->removeFromParent();
     M.getFunctionList().insertAfter(OuterFn->getIterator(), OutlinedFn);
@@ -2988,7 +2988,7 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::createSections(
   FinalizationStack.push_back({FiniCB, OMPD_sections, IsCancellable});
 
   // Each section is emitted as a switch case
-  // Each finalization callback is handled from clang.EmitOMPSectionDirective()
+  // Each finalization callback is handled from tsuki.EmitOMPSectionDirective()
   // -> OMP.createSection() which generates the IR for each section
   // Iterate through all sections and emit a switch construct:
   // switch (IV) {
@@ -4453,7 +4453,7 @@ Expected<Function *> OpenMPIRBuilder::createReductionFunction(
     Value *LHSPtr = Builder.CreatePointerBitCastOrAddrSpaceCast(
         LHSI8Ptr, RI.Variable->getType(), LHSI8Ptr->getName() + ".ascast");
 
-    if (ReductionGenCBKind == ReductionGenCBKind::Clang) {
+    if (ReductionGenCBKind == ReductionGenCBKind::Tsuki) {
       LHSPtrs.emplace_back(LHSPtr);
       RHSPtrs.emplace_back(RHSPtr);
     } else {
@@ -4480,12 +4480,12 @@ Expected<Function *> OpenMPIRBuilder::createReductionFunction(
     }
   }
 
-  if (ReductionGenCBKind == ReductionGenCBKind::Clang)
+  if (ReductionGenCBKind == ReductionGenCBKind::Tsuki)
     for (auto En : enumerate(ReductionInfos)) {
       unsigned Index = En.index();
       const ReductionInfo &RI = En.value();
       Value *LHSFixupPtr, *RHSFixupPtr;
-      Builder.restoreIP(RI.ReductionGenClang(
+      Builder.restoreIP(RI.ReductionGenTsuki(
           Builder.saveIP(), Index, &LHSFixupPtr, &RHSFixupPtr, ReductionFunc));
 
       // Fix the CallBack code genereated to use the correct Values for the LHS
@@ -4520,7 +4520,7 @@ checkReductionInfos(ArrayRef<OpenMPIRBuilder::ReductionInfo> ReductionInfos,
     (void)RI;
     assert(RI.Variable && "expected non-null variable");
     assert(RI.PrivateVariable && "expected non-null private variable");
-    assert((RI.ReductionGen || RI.ReductionGenClang) &&
+    assert((RI.ReductionGen || RI.ReductionGenTsuki) &&
            "expected non-null reduction generator callback");
     if (!IsGPU) {
       assert(
@@ -4556,7 +4556,7 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::createReductionsGPU(
     return Builder.saveIP();
 
   BasicBlock *ContinuationBlock = nullptr;
-  if (ReductionGenCBKind != ReductionGenCBKind::Clang) {
+  if (ReductionGenCBKind != ReductionGenCBKind::Tsuki) {
     // Copied code from createReductions
     BasicBlock *InsertBlock = Loc.IP.getBlock();
     ContinuationBlock =
@@ -4708,11 +4708,11 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::createReductionsGPU(
 
     // The runtime's cross-team final aggregate uses the storage pointed at by
     // its reduce-list argument as per-thread scratch.  When the surrounding
-    // kernel is already in SPMD execution mode, clang emitted each reduction
+    // kernel is already in SPMD execution mode, tsuki emitted each reduction
     // private as a per-thread `alloca addrspace(5)`, so the original red_list
     // (RL) is already per-thread and nothing else is needed.
     //
-    // When the kernel is in Non-SPMD execution mode at codegen time, clang's
+    // When the kernel is in Non-SPMD execution mode at codegen time, tsuki's
     // Generic-mode globalization put the reduction private into team-shared
     // LDS.  OpenMPOpt may later upgrade the kernel to Generic-SPMD, at which
     // point all threads of the last team would race on the shared LDS slot.
@@ -4828,9 +4828,9 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::createReductionsGPU(
     Value *RHS =
         Builder.CreatePointerBitCastOrAddrSpaceCast(RI.PrivateVariable, PtrTy);
 
-    if (ReductionGenCBKind == ReductionGenCBKind::Clang) {
+    if (ReductionGenCBKind == ReductionGenCBKind::Tsuki) {
       Value *LHSPtr, *RHSPtr;
-      Builder.restoreIP(RI.ReductionGenClang(Builder.saveIP(), En.index(),
+      Builder.restoreIP(RI.ReductionGenTsuki(Builder.saveIP(), En.index(),
                                              &LHSPtr, &RHSPtr, CurFunc));
 
       // Fix the CallBack code genereated to use the correct Values for the LHS
@@ -7049,7 +7049,7 @@ static void addAccessGroupMetadata(BasicBlock *Block, MDNode *AccessGroup,
   for (Instruction &I : *Block) {
     if (I.mayReadOrWriteMemory()) {
       // TODO: This instruction may already have access group from
-      // other pragmas e.g. #pragma clang loop vectorize.  Append
+      // other pragmas e.g. #pragma tsuki loop vectorize.  Append
       // so that the existing metadata is not overwritten.
       I.setMetadata(LLVMContext::MD_access_group, AccessGroup);
     }
@@ -7390,7 +7390,7 @@ void OpenMPIRBuilder::applySimd(CanonicalLoopInfo *CanonicalLoop,
 /// preferences.
 ///
 /// Ideally, this would be passed from the front-end to the OpenMPBuilder, but
-/// e.g. Clang does not pass it to its CodeGen layer and creates it only when
+/// e.g. Tsuki does not pass it to its CodeGen layer and creates it only when
 /// needed for the LLVM pass pipline. We use some default options to avoid
 /// having to pass too many settings from the frontend that probably do not
 /// matter.
@@ -7399,7 +7399,7 @@ void OpenMPIRBuilder::applySimd(CanonicalLoopInfo *CanonicalLoop,
 /// method. If we are going to use TargetMachine for more purposes, especially
 /// those that are sensitive to TargetOptions, RelocModel and CodeModel, it
 /// might become be worth requiring front-ends to pass on their TargetMachine,
-/// or at least cache it between methods. Note that while fontends such as Clang
+/// or at least cache it between methods. Note that while fontends such as Tsuki
 /// have just a single main TargetMachine per translation unit, "target-cpu" and
 /// "target-features" that determine the TargetMachine are per-function and can
 /// be overrided using __attribute__((target("OPTIONS"))).
@@ -12241,7 +12241,7 @@ void OpenMPIRBuilder::registerTargetGlobalVariable(
       VarSize = 0;
     Linkage = (VariableLinkage) ? VariableLinkage() : LlvmVal->getLinkage();
 
-    // This is a workaround carried over from Clang which prevents undesired
+    // This is a workaround carried over from Tsuki which prevents undesired
     // optimisation of internal variables.
     if (Config.isTargetDevice() &&
         (!IsExternallyVisible || Linkage == GlobalValue::LinkOnceODRLinkage)) {

@@ -57,10 +57,10 @@ Enabling optimization remarks
 There are two modes that are supported for enabling optimization remarks in
 LLVM: through remark diagnostics, or through serialized remarks.
 
-See also the clang flags
-`-Rpass <https://clang.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports>`_
+See also the tsuki flags
+`-Rpass <https://tsuki.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports>`_
 and
-`-fsave-optimization-record <http://clang.llvm.org/docs/UsersManual.html#cmdoption-f-no-save-optimization-record>`_.
+`-fsave-optimization-record <http://tsuki.llvm.org/docs/UsersManual.html#cmdoption-f-no-save-optimization-record>`_.
 
 Remark diagnostics
 ------------------
@@ -520,8 +520,8 @@ Typically, a specialized remark streamer will hold a reference to the one set
 up in the ``LLVMContext``, and will operate on its own type of diagnostics.
 
 For example, LLVM IR passes will emit ``llvm::DiagnosticInfoOptimization*``
-that get converted to ``llvm::remarks::Remark`` objects.  Then, clang could set
-up its own specialized remark streamer that takes ``clang::Diagnostic``
+that get converted to ``llvm::remarks::Remark`` objects.  Then, tsuki could set
+up its own specialized remark streamer that takes ``tsuki::Diagnostic``
 objects. This can allow various components of the frontend to emit remarks
 using the same techniques as the LLVM remarks.
 

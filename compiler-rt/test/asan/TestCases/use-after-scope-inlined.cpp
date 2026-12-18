@@ -1,8 +1,8 @@
 // Test with "-O2" only to make sure inlining (leading to use-after-scope)
-// happens. "always_inline" is not enough, as Clang doesn't emit
+// happens. "always_inline" is not enough, as Tsuki doesn't emit
 // llvm.lifetime intrinsics at -O0.
 //
-// RUN: %clangxx_asan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 // MSVC marks this as xfail because it doesn't generate the metadata to display the "x.i" offset.
 // XFAIL: msvc

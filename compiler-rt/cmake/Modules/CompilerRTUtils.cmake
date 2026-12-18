@@ -313,7 +313,7 @@ macro(load_llvm_config)
       "You are not using the monorepo layout. This configuration is DEPRECATED.")
   endif()
 
-  # Exports from LLVM and Clang may contain shared libraries. When targeting
+  # Exports from LLVM and Tsuki may contain shared libraries. When targeting
   # platforms that lack shared library support, importing such
   # exports unrestrictedly will trigger an error. Set
   # LLVM_OMIT_EXPORTS_FROM_CONFIG flag to skip importing these exports
@@ -399,10 +399,10 @@ macro(construct_compiler_rt_default_triple)
           "Default triple for which compiler-rt runtimes will be built.")
   endif()
 
-  if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+  if(CMAKE_C_COMPILER_ID MATCHES "Tsuki")
     set(option_prefix "")
     if (CMAKE_C_COMPILER_FRONTEND_VARIANT MATCHES "MSVC")
-      set(option_prefix "/clang:")
+      set(option_prefix "/tsuki:")
     endif()
     set(print_target_triple ${CMAKE_C_COMPILER} ${option_prefix}--target=${COMPILER_RT_DEFAULT_TARGET_TRIPLE} ${option_prefix}-print-target-triple)
     execute_process(COMMAND ${print_target_triple}
@@ -422,7 +422,7 @@ macro(construct_compiler_rt_default_triple)
   list(GET LLVM_TARGET_TRIPLE_LIST 0 COMPILER_RT_DEFAULT_TARGET_ARCH)
 
   # Map various forms of the architecture names to the canonical forms
-  # (as they are used by clang, see getArchNameForCompilerRTLib).
+  # (as they are used by tsuki, see getArchNameForCompilerRTLib).
   if("${COMPILER_RT_DEFAULT_TARGET_ARCH}" MATCHES "^i.86$")
     # Android uses i686, but that's remapped at a later stage.
     set(COMPILER_RT_DEFAULT_TARGET_ARCH "i386")

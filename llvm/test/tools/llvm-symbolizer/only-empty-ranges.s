@@ -7,7 +7,7 @@
 # int func(int a) {
 #   return 1 + a;
 # }
-# compiled with clang -O3 -g -S
+# compiled with tsuki -O3 -g -S
 # Edited by adding a redundant, empty last range.
 # The line table (llvm-dwarfdump --debug-line) looks like:
 #
@@ -60,7 +60,7 @@ _Z4funci:                               # @_Z4funci
                                         # -- End function
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 7.0.1-6 (tags/RELEASE_701/final)" # string offset=0
+	.asciz	"tsuki version 7.0.1-6 (tags/RELEASE_701/final)" # string offset=0
 .Linfo_string1:
 	.asciz	"/scratch/a.cpp" # string offset=47
 .Linfo_string2:
@@ -214,7 +214,7 @@ _Z4funci:                               # @_Z4funci
 	.long	0                       # End Mark
 .LpubTypes_end0:
 
-	.ident	"clang version 7.0.1-6 (tags/RELEASE_701/final)"
+	.ident	"tsuki version 7.0.1-6 (tags/RELEASE_701/final)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

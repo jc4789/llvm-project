@@ -1,4 +1,4 @@
-// RUN: %clangxx_tsan %s -o %t
+// RUN: %tsukixx_tsan %s -o %t
 // RUN: %env_tsan_opts=verbosity=2:external_symbolizer_path= %deflake %run %t | FileCheck %s
 #include "../test.h"
 

@@ -9,7 +9,7 @@
 # RUN:   -o %t/near.o
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %t/far.s \
 # RUN:   -o %t/far.o
-# RUN: %clang %cflags %t/main.o %t/near.o %t/far.o -o %t/main.exe -Wl,-q -static
+# RUN: %tsuki %cflags %t/main.o %t/near.o %t/far.o -o %t/main.exe -Wl,-q -static
 # RUN: llvm-bolt %t/main.exe -o %t/main.bolt --keep-nops --print-disasm \
 # RUN:   --print-only=_start | FileCheck %s
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 #
-# ====- clang-tidy-helper, runs clang-tidy from the ci --*- python -*-------==#
+# ====- tsuki-tidy-helper, runs tsuki-tidy from the ci --*- python -*-------==#
 #
 # Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # ==-------------------------------------------------------------------------==#
-"""A helper script to run clang-tidy linter in GitHub actions
+"""A helper script to run tsuki-tidy linter in GitHub actions
 
 This script is run by GitHub actions to ensure that the code in PR's conform to
 the coding style of LLVM. The canonical source of this script is in the LLVM
@@ -35,7 +35,7 @@ class LintArgs:
     verbose: bool = True
     issue_number: int = 0
     build_path: str = "build"
-    clang_tidy_binary: str = "clang-tidy"
+    tsuki_tidy_binary: str = "tsuki-tidy"
     doc8_binary: str = "doc8"
 
     def __init__(self, args: argparse.Namespace) -> None:
@@ -50,7 +50,7 @@ class LintArgs:
             self.issue_number = args.issue_number
             self.verbose = args.verbose
             self.build_path = args.build_path
-            self.clang_tidy_binary = args.clang_tidy_binary
+            self.tsuki_tidy_binary = args.tsuki_tidy_binary
             self.doc8_binary = args.doc8_binary
 
 
@@ -178,24 +178,24 @@ View the output from {self.name} here.
             return False
 
 
-class ClangTidyLintHelper(LintHelper):
-    name: Final = "clang-tidy"
+class TsukiTidyLintHelper(LintHelper):
+    name: Final = "tsuki-tidy"
     friendly_name: Final = "C/C++ code linter"
 
     def instructions(self, files_to_lint: Sequence[str], args: LintArgs) -> str:
         files_str = " ".join(files_to_lint)
         return f"""
 git diff -U0 origin/main...HEAD -- {files_str} |
-python3 clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py \
+python3 tsuki-tools-extra/tsuki-tidy/tool/tsuki-tidy-diff.py \
   -path {args.build_path} -p1 -quiet"""
 
     def filter_changed_files(self, changed_files: Sequence[str]) -> Sequence[str]:
-        clang_tidy_changed_files = [
+        tsuki_tidy_changed_files = [
             arg for arg in changed_files if "third-party" not in arg
         ]
 
         filtered_files: List[str] = []
-        for filepath in clang_tidy_changed_files:
+        for filepath in tsuki_tidy_changed_files:
             _, ext = os.path.splitext(filepath)
             if ext not in (".c", ".cpp", ".cxx", ".h", ".hpp", ".hxx"):
                 continue
@@ -206,8 +206,8 @@ python3 clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py \
         return filtered_files
 
     def _should_lint_file(self, filepath: str) -> bool:
-        # TODO: Add more rules when enabling other projects to use clang-tidy in CI.
-        return filepath.startswith("clang-tools-extra/clang-tidy/")
+        # TODO: Add more rules when enabling other projects to use tsuki-tidy in CI.
+        return filepath.startswith("tsuki-tools-extra/tsuki-tidy/")
 
     def run_linter_tool(self, files_to_lint: Sequence[str], args: LintArgs) -> str:
         if not files_to_lint:
@@ -241,7 +241,7 @@ python3 clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py \
             return ""
 
         tidy_diff_cmd = [
-            "clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py",
+            "tsuki-tools-extra/tsuki-tidy/tool/tsuki-tidy-diff.py",
             "-path",
             args.build_path,
             "-p1",
@@ -249,7 +249,7 @@ python3 clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py \
         ]
 
         if args.verbose:
-            print(f"Running clang-tidy-diff: {' '.join(tidy_diff_cmd)}")
+            print(f"Running tsuki-tidy-diff: {' '.join(tidy_diff_cmd)}")
 
         proc = subprocess.run(
             tidy_diff_cmd,
@@ -260,12 +260,12 @@ python3 clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py \
             check=False,
         )
 
-        clean_output = self._clean_clang_tidy_output(proc.stdout.strip())
+        clean_output = self._clean_tsuki_tidy_output(proc.stdout.strip())
         return clean_output
 
-    def _clean_clang_tidy_output(self, output: str) -> str:
+    def _clean_tsuki_tidy_output(self, output: str) -> str:
         """
-        - Remove 'Running clang-tidy in X threads...' line
+        - Remove 'Running tsuki-tidy in X threads...' line
         - Remove 'N warnings generated.' line
         - Strip leading workspace path from file paths
         """
@@ -276,7 +276,7 @@ python3 clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py \
         cleaned_lines = []
 
         for line in lines:
-            if line.startswith("Running clang-tidy in") or line.endswith("generated."):
+            if line.startswith("Running tsuki-tidy in") or line.endswith("generated."):
                 continue
 
             # Remove everything up to rightmost "llvm-project/" for correct files names
@@ -296,7 +296,7 @@ class Doc8LintHelper(LintHelper):
     friendly_name: Final = "RST documentation linter"
 
     def instructions(self, files_to_lint: Iterable[str], args: LintArgs) -> str:
-        return f"doc8 -q {' '.join(files_to_lint)} --config clang-tools-extra/clang-tidy/doc8.ini"
+        return f"doc8 -q {' '.join(files_to_lint)} --config tsuki-tools-extra/tsuki-tidy/doc8.ini"
 
     def create_comment_text(
         self, linter_output: str, files_to_lint: Sequence[str], args: LintArgs
@@ -318,7 +318,7 @@ class Doc8LintHelper(LintHelper):
     def _should_lint_file(self, filepath: str) -> bool:
         return (
             os.path.splitext(filepath)[1] == ".rst"
-            and filepath.startswith("clang-tools-extra/docs/clang-tidy/")
+            and filepath.startswith("tsuki-tools-extra/docs/tsuki-tidy/")
             and os.path.exists(filepath)
         )
 
@@ -330,7 +330,7 @@ class Doc8LintHelper(LintHelper):
             args.doc8_binary,
             "-q",
             "--config",
-            "clang-tools-extra/clang-tidy/doc8.ini",
+            "tsuki-tools-extra/tsuki-tidy/doc8.ini",
         ]
         doc8_cmd.extend(files_to_lint)
 
@@ -360,7 +360,7 @@ class Doc8LintHelper(LintHelper):
         return f"doc8 exited with return code {proc.returncode} but no output."
 
 
-ALL_LINTERS = (ClangTidyLintHelper(), Doc8LintHelper())
+ALL_LINTERS = (TsukiTidyLintHelper(), Doc8LintHelper())
 
 
 if __name__ == "__main__":
@@ -396,10 +396,10 @@ if __name__ == "__main__":
         help="Path to build directory with compile_commands.json",
     )
     parser.add_argument(
-        "--clang-tidy-binary",
+        "--tsuki-tidy-binary",
         type=str,
-        default="clang-tidy",
-        help="Path to clang-tidy binary",
+        default="tsuki-tidy",
+        help="Path to tsuki-tidy binary",
     )
     parser.add_argument(
         "--doc8-binary",

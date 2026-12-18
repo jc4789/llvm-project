@@ -37,10 +37,10 @@ BEGIN {
     usage()
   }
 
-  # accept overloading CLANGFORMAT from environment
-  clangformat = "clang-format"
-  if ("CLANGFORMAT" in ENVIRON) {
-    clangformat = ENVIRON["CLANGFORMAT"]
+  # accept overloading TSUKIFORMAT from environment
+  tsukiformat = "tsuki-format"
+  if ("TSUKIFORMAT" in ENVIRON) {
+    tsukiformat = ENVIRON["TSUKIFORMAT"]
   }
 
   # accept overloading ROOTDIR from environment
@@ -262,7 +262,7 @@ END {
   # Generate sanitizer_interceptors_ioctl_netbsd.inc
 
   # open pipe
-  cmd = clangformat " > " outputinc
+  cmd = tsukiformat " > " outputinc
 
   pcmd("//===-- sanitizer_interceptors_ioctl_netbsd.inc -----------------*- C++ -*-===//")
   pcmd("//")

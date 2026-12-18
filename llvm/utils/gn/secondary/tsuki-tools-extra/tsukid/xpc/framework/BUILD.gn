@@ -1,0 +1,120 @@
+import("//llvm/utils/gn/build/symlink_or_copy.gni")
+import("//llvm/utils/gn/build/write_cmake_config.gni")
+
+# create_tsukid_xpc_framework() in cmake creates both the TsukidXPC.framework
+# bundle and the tsukid.xpc bundle within it in a single action.
+# Since GN has some native support for macOS bundles, it's more natural
+# to have one create_bundle() each for both TsukidXPC.framework and tsukid.xpc.
+# See `llvm/utils/gn/gn.py help create_bundle` and ../cmake/modules.
+
+######################################################################
+# tsukid.xpc bundle
+
+write_cmake_config("XPCServiceInfo.plist") {
+  input = "../cmake/XPCServiceInfo.plist.in"
+  output = "$target_gen_dir/XPCServiceInfo.plist"
+  service_name = "tsukid"
+  values = [
+    "TSUKID_XPC_SERVICE_NAME=$service_name",
+    "TSUKID_XPC_SERVICE_BUNDLE_NAME=org.llvm.$service_name",
+  ]
+}
+
+bundle_data("tsukixpc_bundle_xpc_service_info_plist") {
+  public_deps = [ ":XPCServiceInfo.plist" ]
+  sources = [ "$target_gen_dir/XPCServiceInfo.plist" ]
+  outputs = [ "{{bundle_contents_dir}}/Info.plist" ]
+}
+
+bundle_data("tsukixpc_bundle_xpc_service_executable") {
+  public_deps = [ "//tsuki-tools-extra/tsukid/tool:tsukid" ]
+  sources = [ "$root_out_dir/bin/tsukid" ]
+  outputs = [ "{{bundle_executable_dir}}/{{source_file_part}}" ]
+}
+
+create_bundle("tsukid.xpc") {
+  # .app directory structure.
+  # Since this target only exists to be copied into TsukidXPC.framework,
+  # put it in $target_gen_dir, not $root_out_dir.
+  bundle_root_dir = "$target_gen_dir/$target_name"
+  bundle_contents_dir = "$bundle_root_dir/Contents"
+  bundle_executable_dir = "$bundle_contents_dir/MacOS"
+
+  deps = [
+    ":tsukixpc_bundle_xpc_service_executable",
+    ":tsukixpc_bundle_xpc_service_info_plist",
+  ]
+}
+
+######################################################################
+# TsukidXPC.framework
+
+write_cmake_config("Info.plist") {
+  input = "../cmake/Info.plist.in"
+  output = "$target_gen_dir/Info.plist"
+  values = [ "TSUKID_XPC_FRAMEWORK_NAME=TsukidXPC" ]
+}
+
+bundle_data("tsukidxpc_bundle_info_plist") {
+  public_deps = [ ":Info.plist" ]
+  sources = [ "$target_gen_dir/Info.plist" ]
+  outputs = [ "{{bundle_resources_dir}}/{{source_file_part}}" ]
+}
+
+shared_library("TsukidXPCLib") {
+  deps = [ "//tsuki-tools-extra/tsukid/tool:tsukid" ]
+  sources = [ "TsukidXPC.cpp" ]
+}
+
+bundle_data("tsukidxpc_bundle_executable") {
+  public_deps = [ ":TsukidXPCLib" ]
+  sources = [ "$root_out_dir/lib/libTsukidXPCLib.dylib" ]
+  outputs = [ "{{bundle_executable_dir}}/TsukidXPC" ]
+}
+
+bundle_data("tsukidxpc_bundle_xpc") {
+  public_deps = [ ":tsukid.xpc" ]
+  sources = [ "$target_gen_dir/tsukid.xpc" ]
+  outputs = [ "{{bundle_contents_dir}}/XPCServices/{{source_file_part}}" ]
+}
+
+# .framework bundle symlinks:
+# - ./TsukidXPC -> Versions/Current/TsukidXPC
+# - ./Resources -> Versions/Current/Resources
+# - ./XPCServices -> Versions/Current/XPCServices
+# - ./Versions/Current -> Versions/A
+# Since bundles are a mac thing, we know that symlink_or_copy() will symlink
+# and not copy, and hence creating the symlink before the target exists is safe.
+symlinks = [
+  "TsukidXPC",
+  "Resources",
+  "XPCServices",
+]
+foreach(target, symlinks) {
+  symlink_or_copy("tsukidxpc_symlink_$target") {
+    source = "Versions/Current/$target"
+    output = "$root_out_dir/lib/TsukidXPC.framework/$target"
+  }
+}
+symlink_or_copy("tsukidxpc_symlink_Versions_Current") {
+  source = "A"
+  output = "$root_out_dir/lib/TsukidXPC.framework/Versions/Current"
+}
+
+create_bundle("TsukidXPC.framework") {
+  # .framework directory structure.
+  bundle_root_dir = "$root_out_dir/lib/$target_name"
+  bundle_contents_dir = "$bundle_root_dir/Versions/A"
+  bundle_executable_dir = "$bundle_contents_dir"
+  bundle_resources_dir = "$bundle_contents_dir/Resources"
+
+  deps = [
+    ":tsukidxpc_bundle_executable",
+    ":tsukidxpc_bundle_info_plist",
+    ":tsukidxpc_bundle_xpc",
+    ":tsukidxpc_symlink_Versions_Current",
+  ]
+  foreach(target, symlinks) {
+    deps += [ ":tsukidxpc_symlink_$target" ]
+  }
+}

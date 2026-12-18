@@ -1,4 +1,4 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compilexx-generic
 // RUN: env OMPX_APU_MAPS=1 HSA_XNACK=1 LIBOMPTARGET_INFO=30 %libomptarget-run-generic 2>&1 \
 // RUN: | %fcheck-generic -check-prefix=INFO_ZERO -check-prefix=CHECK
@@ -10,7 +10,7 @@
 // REQUIRES: amdgpu
 // REQUIRES: unified_shared_memory
 
-// clang-format on
+// tsuki-format on
 
 #include <cstdio>
 
@@ -25,7 +25,7 @@ int main() {
   for (int i = 0; i < n; i++)
     b[i] = i;
 
-    // clang-format off
+    // tsuki-format off
   // INFO_ZERO: Return HstPtrBegin 0x{{.*}} Size=4096 for unified shared memory
   // INFO_ZERO: Return HstPtrBegin 0x{{.*}} Size=4096 for unified shared memory
 
@@ -33,7 +33,7 @@ int main() {
   // INFO_COPY: Creating new map entry with HstPtrBase=0x{{.*}}, HstPtrBegin=0x{{.*}}, TgtAllocBegin=0x{{.*}}, TgtPtrBegin=0x{{.*}}, Size=4096,
   // INFO_COPY: Mapping exists with HstPtrBegin=0x{{.*}}, TgtPtrBegin=0x{{.*}}, Size=4096, DynRefCount=1 (update suppressed)
   // INFO_COPY: Mapping exists with HstPtrBegin=0x{{.*}}, TgtPtrBegin=0x{{.*}}, Size=4096, DynRefCount=1 (update suppressed)
-// clang-format on
+// tsuki-format on
 #pragma omp target teams distribute parallel for map(tofrom : a[ : n])         \
     map(to : b[ : n])
   for (int i = 0; i < n; i++)

@@ -1,0 +1,5 @@
+executable("tsuki-fuzzer-dictionary") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  sources = [ "dictionary.c" ]
+  deps = [ "//tsuki/lib/Basic" ]
+}

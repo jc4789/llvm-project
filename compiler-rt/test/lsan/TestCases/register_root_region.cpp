@@ -1,5 +1,5 @@
 // Test for __lsan_(un)register_root_region().
-// RUN: %clangxx_lsan %s -o %t
+// RUN: %tsukixx_lsan %s -o %t
 // RUN: %env_lsan_opts=use_stacks=0:use_registers=0 %run %t
 // RUN: %env_lsan_opts=use_stacks=0:use_registers=0 not %run %t foo 2>&1 | FileCheck %s
 // RUN: %env_lsan_opts=use_stacks=0:use_registers=0:use_root_regions=0 not %run %t 2>&1 | FileCheck %s

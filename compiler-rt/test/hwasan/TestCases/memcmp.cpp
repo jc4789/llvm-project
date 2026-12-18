@@ -1,7 +1,7 @@
-// RUN: %clangxx_hwasan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_hwasan -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_hwasan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_hwasan -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_hwasan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_hwasan -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_hwasan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_hwasan -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>
 #include <sanitizer/hwasan_interface.h>

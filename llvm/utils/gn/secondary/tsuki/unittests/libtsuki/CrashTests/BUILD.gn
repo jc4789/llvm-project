@@ -1,0 +1,10 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("libtsukiCrashTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [ "//tsuki/tools/libtsuki" ]
+  sources = [ "LibtsukiCrashTest.cpp" ]
+  if (host_os == "mac") {
+    ldflags = [ "-Wl,-rpath," + rebase_path("$root_out_dir/lib") ]
+  }
+}

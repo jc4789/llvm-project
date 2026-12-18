@@ -15,7 +15,7 @@ class TestCase(PExpectTest):
     SHARED_BUILD_TESTCASE = False
 
     @skipIf(macos_version=["<", "14.0"], asan=True)
-    @skipIf(compiler="clang", compiler_version=["<", "11.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "11.0"])
     @skipIf(oslist=["linux"], archs=["arm$", "aarch64"])
     def test(self):
         self.build(dictionary={"CXX_SOURCES": "cat.cpp"})

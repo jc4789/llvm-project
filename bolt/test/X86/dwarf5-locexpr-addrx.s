@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %tmain.o
-# RUN: %clang %cflags -dwarf-5 %tmain.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -dwarf-5 %tmain.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.exe | FileCheck --check-prefix=PRECHECK %s
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.bolt | FileCheck --check-prefix=POSTCHECK %s
@@ -26,7 +26,7 @@
 # POSTCHECK-EMPTY:
 # POSTCHECK: DW_AT_inline [DW_FORM_implicit_const] (DW_INL_inlined)
 
-# clang++ main.cpp -g -O2
+# tsuki++ main.cpp -g -O2
 # void use(int * x, int * y) {
 # *x += 4;
 # *y -= 2;
@@ -408,7 +408,7 @@ y:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 15.0.0" # string offset=0
+	.asciz	"tsuki version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=134
 .Linfo_string2:
@@ -456,7 +456,7 @@ y:
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

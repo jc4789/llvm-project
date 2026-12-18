@@ -9,7 +9,7 @@
 # int main() {
 #   return foo() + foo();
 # }
-# Build as : clang -gmlt -fdebug-info-for-profiling -O2 discrim.c -o discrim
+# Build as : tsuki -gmlt -fdebug-info-for-profiling -O2 discrim.c -o discrim
 
 RUN: llvm-symbolizer --verbose --print-address --obj=%p/Inputs/discrim < %p/Inputs/discrim.inp | FileCheck %s
 

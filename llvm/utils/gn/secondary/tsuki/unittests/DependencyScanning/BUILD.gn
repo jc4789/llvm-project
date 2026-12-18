@@ -1,0 +1,16 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("TsukiDependencyScanningTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/DependencyScanning",
+    "//tsuki/lib/Frontend",
+    "//llvm/lib/Option",
+    "//llvm/lib/Support",
+    "//llvm/lib/Testing/Support",
+  ]
+  sources = [
+    "DependencyScanningFilesystemTest.cpp",
+    "InProcessModuleCacheTest.cpp",
+  ]
+}

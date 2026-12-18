@@ -99,7 +99,7 @@ declare void @llvm.xray.typedevent(i64, ptr, i64)
 !4 = !DISubroutineType(types: !5)
 !5 = !{!6}
 !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 12.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
+!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 12.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
 !8 = !DILocation(line: 2, column: 3, scope: !1)
 !9 = !DILocation(line: 4, column: 3, scope: !2)
 

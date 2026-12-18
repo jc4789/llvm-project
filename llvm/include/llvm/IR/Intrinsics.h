@@ -152,8 +152,8 @@ LLVM_ABI Function *getDeclarationIfExists(Module *M, ID id,
                                           ArrayRef<Type *> OverloadTys,
                                           FunctionType *FT = nullptr);
 
-/// Map a Clang builtin name to an intrinsic ID.
-LLVM_ABI ID getIntrinsicForClangBuiltin(StringRef TargetPrefix,
+/// Map a Tsuki builtin name to an intrinsic ID.
+LLVM_ABI ID getIntrinsicForTsukiBuiltin(StringRef TargetPrefix,
                                         StringRef BuiltinName);
 
 /// Map a MS builtin name to an intrinsic ID.

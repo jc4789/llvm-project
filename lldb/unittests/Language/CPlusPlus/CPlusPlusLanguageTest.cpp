@@ -55,13 +55,13 @@ TEST(CPlusPlusLanguage, MethodNameParsing) {
        "operator<<<std::char_traits<char> >",
        "(std::basic_ostream<char, std::char_traits<char> >&, char const*)", "",
        "std::operator<<<std::char_traits<char> >"},
-      {"operator delete[](void*, clang::ASTContext const&, unsigned long)", "",
+      {"operator delete[](void*, tsuki::ASTContext const&, unsigned long)", "",
        "", "operator delete[]",
-       "(void*, clang::ASTContext const&, unsigned long)", "",
+       "(void*, tsuki::ASTContext const&, unsigned long)", "",
        "operator delete[]"},
-      {"std::optional<clang::PostInitializer>::operator bool() const", "",
-       "std::optional<clang::PostInitializer>", "operator bool", "()", "const",
-       "std::optional<clang::PostInitializer>::operator bool"},
+      {"std::optional<tsuki::PostInitializer>::operator bool() const", "",
+       "std::optional<tsuki::PostInitializer>", "operator bool", "()", "const",
+       "std::optional<tsuki::PostInitializer>::operator bool"},
       {"(anonymous namespace)::FactManager::operator[](unsigned short)", "",
        "(anonymous namespace)::FactManager", "operator[]", "(unsigned short)",
        "", "(anonymous namespace)::FactManager::operator[]"},
@@ -357,7 +357,7 @@ TEST(CPlusPlusLanguage, ExtractContextAndIdentifier) {
        "operator>"},
       {"`anonymous namespace'::S::<<::__l2::Foo",
        "`anonymous namespace'::S::<<::__l2", "Foo"},
-      // These cases are idiosyncratic in how clang generates debug info for
+      // These cases are idiosyncratic in how tsuki generates debug info for
       // names when we have template parameters. They are not valid C++ names
       // but if we fix this we need to support them for older compilers.
       {"A::operator><A::B>", "A", "operator><A::B>"},

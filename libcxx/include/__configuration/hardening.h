@@ -91,12 +91,12 @@
 //
 // - `_LIBCPP_ASSERT_UNCATEGORIZED` -- for assertions that haven't been properly classified yet.
 
-// clang-format off
+// tsuki-format off
 #  define _LIBCPP_HARDENING_MODE_NONE      (1 << 1)
 #  define _LIBCPP_HARDENING_MODE_FAST      (1 << 2)
 #  define _LIBCPP_HARDENING_MODE_EXTENSIVE (1 << 4) // Deliberately not ordered.
 #  define _LIBCPP_HARDENING_MODE_DEBUG     (1 << 3)
-// clang-format on
+// tsuki-format on
 
 #ifndef _LIBCPP_HARDENING_MODE
 
@@ -145,13 +145,13 @@ _LIBCPP_HARDENING_MODE_DEBUG
 //   `ignore` semantic when evaluating hardened preconditions in the Library. Libc++ allows using this semantic for
 //   hardened preconditions, however, be aware that using `ignore` does not produce a conforming "Hardened"
 //   implementation, unlike the other semantics above.
-// clang-format off
+// tsuki-format off
 #  define _LIBCPP_ASSERTION_SEMANTIC_HARDENING_DEPENDENT (1 << 1)
 #  define _LIBCPP_ASSERTION_SEMANTIC_IGNORE              (1 << 2)
 #  define _LIBCPP_ASSERTION_SEMANTIC_OBSERVE             (1 << 3)
 #  define _LIBCPP_ASSERTION_SEMANTIC_QUICK_ENFORCE       (1 << 4)
 #  define _LIBCPP_ASSERTION_SEMANTIC_ENFORCE             (1 << 5)
-// clang-format on
+// tsuki-format on
 
 // If the user attempts to configure the assertion semantic, check that it is allowed in the current environment.
 #if defined(_LIBCPP_ASSERTION_SEMANTIC)

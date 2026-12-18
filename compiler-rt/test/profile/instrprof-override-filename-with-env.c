@@ -1,7 +1,7 @@
-// RUN: %clang_profgen=%t.bad.profraw -o %t -O3 %s
+// RUN: %tsuki_profgen=%t.bad.profraw -o %t -O3 %s
 // RUN: env LLVM_PROFILE_FILE=%t.good.profraw %run %t %t.bad.profraw
 // RUN: llvm-profdata merge -o %t.profdata %t.good.profraw
-// RUN: %clang_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
+// RUN: %tsuki_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
 
 void bar () {}
 int main(int argc, const char *argv[]) {

@@ -47,7 +47,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 
 #if _LIBCPP_STD_VER >= 20
 
-// These types are required to make __atomic_is_always_lock_free work across GCC and Clang.
+// These types are required to make __atomic_is_always_lock_free work across GCC and Tsuki.
 // The purpose of this trick is to make sure that we provide an object with the correct alignment
 // to __atomic_is_always_lock_free, since that answer depends on the alignment.
 template <size_t _Alignment>

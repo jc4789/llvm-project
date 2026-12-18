@@ -105,7 +105,7 @@ declare void @llvm.lifetime.end(i64, ptr nocapture)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"Ubuntu clang version 3.7.1-3ubuntu4 (tags/RELEASE_371/final) (based on LLVM 3.7.1)"}
+!0 = !{!"Ubuntu tsuki version 3.7.1-3ubuntu4 (tags/RELEASE_371/final) (based on LLVM 3.7.1)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"float", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

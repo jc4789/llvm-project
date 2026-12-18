@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %clang %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q -Wl,-gc-sections -fuse-ld=lld -Wl,--entry=main
+# RUN: %tsuki %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q -Wl,-gc-sections -fuse-ld=lld -Wl,--entry=main
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --debug-info %t.exe | FileCheck --check-prefix=PRECHECK %s
 # RUN: llvm-dwarfdump --debug-info %t.bolt | FileCheck --check-prefix=POSTCHECK %s
@@ -29,7 +29,7 @@
 
 ## Tests BOLT path that handles DW_AT_ranges with no output function ranges.
 
-## clang++ main.cpp -O0 -fno-inline-functions -fbasic-block-sections=all -g2 -S
+## tsuki++ main.cpp -O0 -fno-inline-functions -fbasic-block-sections=all -g2 -S
 ## int helper(int argc) {
 ##   int x = argc;
 ##   if (x == 3)
@@ -482,7 +482,7 @@ main.__part.3:                          # %if.end
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git a1d8664d409cac2a923176a8e9a731385bde279e)" # string offset=0
+	.asciz	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git a1d8664d409cac2a923176a8e9a731385bde279e)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=108
 .Linfo_string2:
@@ -531,7 +531,7 @@ main.__part.3:                          # %if.end
 	.quad	main.__part.3
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git a1d8664d409cac2a923176a8e9a731385bde279e)"
+	.ident	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git a1d8664d409cac2a923176a8e9a731385bde279e)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

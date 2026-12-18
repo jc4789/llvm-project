@@ -15,4 +15,4 @@ attributes #0 = { noinline nounwind optnone uwtable "correctly-rounded-divide-sq
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 2}
-!1 = !{!"clang version 9.0.0 "}
+!1 = !{!"tsuki version 9.0.0 "}

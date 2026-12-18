@@ -299,7 +299,7 @@ static bool globalVariableNeedsRedirect(GlobalVariable *GV) {
   if (!GV->isConstant()) {
     if (GV->getName().starts_with("??_R")) {
       // This is the name mangling prefix that MSVC uses for RTTI data.
-      // Clang is currently generating RTTI data that is marked non-constant.
+      // Tsuki is currently generating RTTI data that is marked non-constant.
       // We override that and treat it like it is constant.
       return false;
     }

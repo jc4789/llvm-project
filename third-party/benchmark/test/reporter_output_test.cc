@@ -827,13 +827,13 @@ void BM_UserStats(benchmark::State& state) {
     state.SetIterationTime(150 / 10e8);
   }
 }
-// clang-format off
+// tsuki-format off
 BENCHMARK(BM_UserStats)
   ->Repetitions(3)
   ->Iterations(5)
   ->UseManualTime()
   ->ComputeStatistics("", UserStatistics);
-// clang-format on
+// tsuki-format on
 
 // check that user-provided stats is calculated, and is after the default-ones
 // empty string as name is intentional, it would sort before anything else
@@ -958,14 +958,14 @@ void BM_UserPercentStats(benchmark::State& state) {
     state.SetIterationTime(150 / 10e8);
   }
 }
-// clang-format off
+// tsuki-format off
 BENCHMARK(BM_UserPercentStats)
   ->Repetitions(3)
   ->Iterations(5)
   ->UseManualTime()
   ->Unit(benchmark::TimeUnit::kNanosecond)
   ->ComputeStatistics("", UserPercentStatistics, benchmark::StatisticUnit::kPercentage);
-// clang-format on
+// tsuki-format on
 
 // check that UserPercent-provided stats is calculated, and is after the
 // default-ones empty string as name is intentional, it would sort before

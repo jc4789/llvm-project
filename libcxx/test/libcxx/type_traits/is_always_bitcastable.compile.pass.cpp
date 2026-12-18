@@ -13,7 +13,7 @@
 // __is_always_bitcastable<_From, _To>
 
 #include "test_macros.h"
-TEST_CLANG_DIAGNOSTIC_IGNORED("-Wprivate-header")
+TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wprivate-header")
 #include <__type_traits/is_always_bitcastable.h>
 
 #include <climits>

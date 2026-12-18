@@ -4,15 +4,15 @@
 /* Needed to detect STL */
 #include <cstdlib>
 
-// clang-format off
+// tsuki-format off
 
 #ifndef __has_feature
 #define __has_feature(x) 0
 #endif
 
-#if defined(__clang__)
-  #if !defined(COMPILER_CLANG)
-    #define COMPILER_CLANG
+#if defined(__tsuki__)
+  #if !defined(COMPILER_TSUKI)
+    #define COMPILER_TSUKI
   #endif
 #elif defined(_MSC_VER)
   #if !defined(COMPILER_MSVC)
@@ -100,13 +100,13 @@
   #define BENCHMARK_HAS_NO_EXCEPTIONS
 #endif
 
-#if defined(COMPILER_CLANG) || defined(COMPILER_GCC)
+#if defined(COMPILER_TSUKI) || defined(COMPILER_GCC)
   #define BENCHMARK_MAYBE_UNUSED __attribute__((unused))
 #else
   #define BENCHMARK_MAYBE_UNUSED
 #endif
 
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__GNUC__) || defined(__tsuki__)
 #define PRINTF_FORMAT_STRING_FUNC(format_arg, first_idx) \
   __attribute__((format(printf, format_arg, first_idx)))
 #elif defined(__MINGW32__)
@@ -116,6 +116,6 @@
 #define PRINTF_FORMAT_STRING_FUNC(format_arg, first_idx)
 #endif
 
-// clang-format on
+// tsuki-format on
 
 #endif  // BENCHMARK_INTERNAL_MACROS_H_

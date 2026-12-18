@@ -1,7 +1,7 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomp-compile && %libomp-run | FileCheck %s
 // REQUIRES: ompt
-// clang-format on
+// tsuki-format on
 #include "callback.h"
 #include <omp.h>
 
@@ -54,7 +54,7 @@ int main() {
     }
   }
 
-  // clang-format off
+  // tsuki-format off
   // Check if libomp supports the callbacks for this test.
 
   // CHECK: 0: NULL_POINTER=[[NULL:.*$]]
@@ -70,7 +70,7 @@ int main() {
 
   // CHECK-NOT: {{^}}[[THREAD_ID]]: impl_name is NULL
   // CHECK-NOT: {{^}}[[THREAD_ID]]: mutex_impls enumeration did not end
-  // clang-format on
+  // tsuki-format on
 
   return 0;
 }

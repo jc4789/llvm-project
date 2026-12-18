@@ -17,6 +17,6 @@ define internal i32 @"__hidden#2878_"() #0 !dbg !12 {
 !14 = !{!17}
 !16 = !DIFile(filename: "f.m", directory: "/")
 !17 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "e", scope: !18, file: !16, line: 13, size: 32, align: 32, flags: DIFlagFwdDecl)
-!18 = distinct !DICompileUnit(language: DW_LANG_ObjC, file: !16, producer: "clang", isOptimized: true, runtimeVersion: 2, emissionKind: 1, enums: !14, retainedTypes: !14, globals: !5, imports: !5)
+!18 = distinct !DICompileUnit(language: DW_LANG_ObjC, file: !16, producer: "tsuki", isOptimized: true, runtimeVersion: 2, emissionKind: 1, enums: !14, retainedTypes: !14, globals: !5, imports: !5)
 !482 = !{i32 2, !"Debug Info Version", i32 3}
 !634 = !DILocation(line: 143, column: 5, scope: !12)

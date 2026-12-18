@@ -4,7 +4,7 @@
 // REQUIRES: gpu
 // XFAIL: intelgpu
 
-// clang-format off
+// tsuki-format off
 
 #include <omp.h>
 #include <stdio.h>

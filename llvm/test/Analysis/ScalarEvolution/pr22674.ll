@@ -86,7 +86,7 @@ return:                                           ; preds = %_ZNK4llvm9Attribute
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"PIC Level", i32 2}
-!1 = !{!"clang version 3.7.0 (ssh://llvm@gnu-4.sc.intel.com/export/server/git/llvm/clang 4c31740d4f81614b6d278c7825cfdae5a1c78799) (llvm/llvm.git b693958bd09144aed90312709a7e2ccf7124eb53)"}
+!1 = !{!"tsuki version 3.7.0 (ssh://llvm@gnu-4.sc.intel.com/export/server/git/llvm/tsuki 4c31740d4f81614b6d278c7825cfdae5a1c78799) (llvm/llvm.git b693958bd09144aed90312709a7e2ccf7124eb53)"}
 !2 = !{!3, !7, i64 4}
 !3 = !{!"_ZTSSt4pairIjPN4llvm16AttributeSetNodeEE", !4, i64 0, !7, i64 4}
 !4 = !{!"int", !5, i64 0}

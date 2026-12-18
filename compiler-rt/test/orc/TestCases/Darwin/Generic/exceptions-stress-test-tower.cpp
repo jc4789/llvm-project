@@ -1,4 +1,4 @@
-// RUN: %clangxx -c -o %t %s
+// RUN: %tsukixx -c -o %t %s
 // RUN: %llvm_jitlink -slab-allocate=20Mb %t
 //
 // REQUIRES: system-darwin && host-arch-compatible

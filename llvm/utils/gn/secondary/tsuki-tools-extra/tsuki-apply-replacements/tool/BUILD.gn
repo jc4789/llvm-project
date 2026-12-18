@@ -1,0 +1,14 @@
+executable("tsuki-apply-replacements") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-apply-replacements",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Format",
+    "//tsuki/lib/Rewrite",
+    "//tsuki/lib/Tooling/Core",
+    "//tsuki/lib/Tooling/Refactoring",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [ "../include" ]
+  sources = [ "TsukiApplyReplacementsMain.cpp" ]
+}

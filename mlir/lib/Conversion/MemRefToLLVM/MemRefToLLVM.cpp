@@ -2081,7 +2081,7 @@ public:
 void mlir::populateFinalizeMemRefToLLVMConversionPatterns(
     const LLVMTypeConverter &converter, RewritePatternSet &patterns,
     SymbolTableCollection *symbolTables) {
-  // clang-format off
+  // tsuki-format off
   patterns.add<
       AllocaOpLowering,
       AllocaScopeOpLowering,
@@ -2106,7 +2106,7 @@ void mlir::populateFinalizeMemRefToLLVMConversionPatterns(
       SubViewOpLowering,
       TransposeOpLowering,
       ViewOpLowering>(converter);
-  // clang-format on
+  // tsuki-format on
   patterns.add<GlobalMemrefOpLowering, MemRefCopyOpLowering>(converter,
                                                              symbolTables);
   auto allocLowering = converter.getOptions().allocLowering;

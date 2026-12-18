@@ -77,7 +77,7 @@ define <4 x float> @double_negative_vector(<4 x float> %x, <4 x float> %y) {
 }
 
 ; This test used to fail, depending on how llc was built (e.g. using
-; clang/gcc), due to order of argument evaluation not being well defined. We
+; tsuki/gcc), due to order of argument evaluation not being well defined. We
 ; ended up hitting llvm_unreachable in getNegatedExpression when building with
 ; gcc. Just make sure that we get a deterministic result.
 define float @fdiv_fneg_combine(float %a0, float %a1, float %a2) {

@@ -1,5 +1,5 @@
 ! Check that -ftime-report flag is passed as-is to fc1. The value of the flag
-! is only checked there. This behavior intentionally mirrors that of clang.
+! is only checked there. This behavior intentionally mirrors that of tsuki.
 !
 ! RUN: %flang -### -c -ftime-report %s 2>&1 | FileCheck %s --check-prefix=CHECK-DRIVER
 

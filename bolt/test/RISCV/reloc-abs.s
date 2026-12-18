@@ -1,4 +1,4 @@
-// RUN: %clang %cflags64 -Wl,--defsym='__global_pointer$'=0x2800 -o %t %s
+// RUN: %tsuki %cflags64 -Wl,--defsym='__global_pointer$'=0x2800 -o %t %s
 // RUN: llvm-bolt --print-cfg --print-only=_start -o %t.null %t \
 // RUN:    | FileCheck %s
 // RUN: llvm-mc -triple riscv32 -mattr=+c -filetype=obj -o %t.rv32.o %s

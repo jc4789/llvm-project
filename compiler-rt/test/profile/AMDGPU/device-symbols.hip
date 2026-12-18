@@ -1,6 +1,6 @@
 // The decoupled drain reads only the canonical __llvm_profile_sections bounds
 // table provided by the device profile runtime (InstrProfilingPlatformGPU.c),
-// since clang no longer emits a per-TU struct. Assert that symbol is present
+// since tsuki no longer emits a per-TU struct. Assert that symbol is present
 // in the device ELF's dynamic symbol table (protected visibility) for both
 // non-RDC and RDC device compiles. This is the contract the drainer depends on.
 //
@@ -9,7 +9,7 @@
 // RUN: rm -rf %t.dir && mkdir -p %t.dir
 
 // --- non-RDC ---
-// RUN: %clang -x hip --offload-arch=%amdgpu_arch -fno-gpu-rdc \
+// RUN: %tsuki -x hip --offload-arch=%amdgpu_arch -fno-gpu-rdc \
 // RUN:   -fprofile-instr-generate -fcoverage-mapping %s -o %t.dir/a.out \
 // RUN:   -L%hip_lib_path -lamdhip64
 // Extraction failure here would make the readelf invocation succeed against
@@ -19,7 +19,7 @@
 // RUN:   | FileCheck %s
 
 // --- RDC ---
-// RUN: %clang -x hip --offload-arch=%amdgpu_arch -fgpu-rdc \
+// RUN: %tsuki -x hip --offload-arch=%amdgpu_arch -fgpu-rdc \
 // RUN:   -fprofile-instr-generate -fcoverage-mapping %s -o %t.dir/b.out \
 // RUN:   -L%hip_lib_path -lamdhip64
 // RUN: llvm-objdump --offloading %t.dir/b.out > /dev/null

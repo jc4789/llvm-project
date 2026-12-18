@@ -32,8 +32,8 @@
 #include "llvm/Support/ErrorExtras.h"
 #include "llvm/Support/MemoryBuffer.h"
 
-#include "Plugins/ExpressionParser/Clang/ClangASTMetadata.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/ExpressionParser/Tsuki/TsukiASTMetadata.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 
 #include <memory>
 #include <optional>
@@ -275,7 +275,7 @@ void SymbolFileCTF::InitializeObject() {
   }
 
   auto ts = *type_system_or_err;
-  m_ast = llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
+  m_ast = llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
   LazyBool optimized = eLazyBoolNo;
   m_comp_unit_sp = std::make_shared<CompileUnit>(
       m_objfile_sp->GetModule(), nullptr, "", 0, eLanguageTypeC, optimized);
@@ -319,25 +319,25 @@ uint32_t GetVLen(uint32_t data) {
 
 static uint32_t GetBytes(uint32_t bits) { return bits / sizeof(unsigned); }
 
-static clang::TagTypeKind TranslateRecordKind(CTFType::Kind type) {
+static tsuki::TagTypeKind TranslateRecordKind(CTFType::Kind type) {
   switch (type) {
   case CTFType::Kind::eStruct:
-    return clang::TagTypeKind::Struct;
+    return tsuki::TagTypeKind::Struct;
   case CTFType::Kind::eUnion:
-    return clang::TagTypeKind::Union;
+    return tsuki::TagTypeKind::Union;
   default:
     lldbassert(false && "Invalid record kind!");
-    return clang::TagTypeKind::Struct;
+    return tsuki::TagTypeKind::Struct;
   }
 }
 
 llvm::Expected<TypeSP>
 SymbolFileCTF::CreateInteger(const CTFInteger &ctf_integer) {
   lldb::BasicType basic_type =
-      TypeSystemClang::GetBasicTypeEnumeration(ctf_integer.name);
+      TypeSystemTsuki::GetBasicTypeEnumeration(ctf_integer.name);
   if (basic_type == eBasicTypeInvalid)
     return llvm::createStringErrorV(
-        "unsupported integer type: no corresponding basic clang "
+        "unsupported integer type: no corresponding basic tsuki "
         "type for '{0}'",
         ctf_integer.name);
 
@@ -409,7 +409,7 @@ SymbolFileCTF::CreateTypedef(const CTFTypedef &ctf_typedef) {
         "could not find typedef underlying type: {0}", ctf_typedef.type);
 
   CompilerType target_ast_type = underlying_type->GetFullCompilerType();
-  clang::DeclContext *decl_ctx = m_ast->GetTranslationUnitDecl();
+  tsuki::DeclContext *decl_ctx = m_ast->GetTranslationUnitDecl();
   CompilerType ast_typedef = target_ast_type.CreateTypedef(
       ctf_typedef.name.data(), m_ast->CreateDeclContext(decl_ctx), 0);
 
@@ -446,7 +446,7 @@ llvm::Expected<lldb::TypeSP>
 SymbolFileCTF::CreateEnum(const CTFEnum &ctf_enum) {
   Declaration decl;
   CompilerType enum_type = m_ast->CreateEnumerationType(
-      ctf_enum.name, m_ast->GetTranslationUnitDecl(), OptionalClangModuleID(),
+      ctf_enum.name, m_ast->GetTranslationUnitDecl(), OptionalTsukiModuleID(),
       decl, m_ast->GetBasicType(eBasicTypeInt),
       /*is_scoped=*/false);
 
@@ -455,7 +455,7 @@ SymbolFileCTF::CreateEnum(const CTFEnum &ctf_enum) {
     m_ast->AddEnumerationValueToEnumerationType(
         enum_type, value_decl, value.name.data(), value.value, ctf_enum.size);
   }
-  TypeSystemClang::CompleteTagDeclarationDefinition(enum_type);
+  TypeSystemTsuki::CompleteTagDeclarationDefinition(enum_type);
 
   return MakeType(ctf_enum.uid, ConstString(), 0, nullptr, LLDB_INVALID_UID,
                   Type::eEncodingIsUID, decl, enum_type,
@@ -477,7 +477,7 @@ SymbolFileCTF::CreateFunction(const CTFFunction &ctf_function) {
 
   CompilerType func_type = m_ast->CreateFunctionType(
       ret_type->GetFullCompilerType(), arg_types, ctf_function.variadic, 0,
-      clang::CallingConv::CC_C);
+      tsuki::CallingConv::CC_C);
 
   Declaration decl;
   return MakeType(ctf_function.uid, ConstString(ctf_function.name), 0, nullptr,
@@ -487,9 +487,9 @@ SymbolFileCTF::CreateFunction(const CTFFunction &ctf_function) {
 
 llvm::Expected<lldb::TypeSP>
 SymbolFileCTF::CreateRecord(const CTFRecord &ctf_record) {
-  const clang::TagTypeKind tag_kind = TranslateRecordKind(ctf_record.kind);
+  const tsuki::TagTypeKind tag_kind = TranslateRecordKind(ctf_record.kind);
   CompilerType record_type = m_ast->CreateRecordType(
-      nullptr, OptionalClangModuleID(), ctf_record.name.data(),
+      nullptr, OptionalTsukiModuleID(), ctf_record.name.data(),
       llvm::to_underlying(tag_kind), eLanguageTypeC);
   m_compiler_types[record_type.GetOpaqueQualType()] = &ctf_record;
   Declaration decl;
@@ -530,7 +530,7 @@ bool SymbolFileCTF::CompleteType(CompilerType &compiler_type) {
     assert(field_type && "field must be complete");
     const uint32_t field_size =
         llvm::expectedToOptional(field_type->GetByteSize(nullptr)).value_or(0);
-    TypeSystemClang::AddFieldToRecordType(compiler_type, field.name,
+    TypeSystemTsuki::AddFieldToRecordType(compiler_type, field.name,
                                           field_type->GetFullCompilerType(),
                                           field_size);
   }
@@ -547,8 +547,8 @@ bool SymbolFileCTF::CompleteType(CompilerType &compiler_type) {
 llvm::Expected<lldb::TypeSP>
 SymbolFileCTF::CreateForward(const CTFForward &ctf_forward) {
   CompilerType forward_compiler_type = m_ast->CreateRecordType(
-      nullptr, OptionalClangModuleID(), ctf_forward.name,
-      llvm::to_underlying(clang::TagTypeKind::Struct), eLanguageTypeC);
+      nullptr, OptionalTsukiModuleID(), ctf_forward.name,
+      llvm::to_underlying(tsuki::TagTypeKind::Struct), eLanguageTypeC);
   Declaration decl;
   return MakeType(ctf_forward.uid, ConstString(ctf_forward.name), 0, nullptr,
                   LLDB_INVALID_UID, Type::eEncodingIsUID, decl,
@@ -818,7 +818,7 @@ size_t SymbolFileCTF::ParseFunctions(CompileUnit &cu) {
       // Create function type.
       CompilerType func_type = m_ast->CreateFunctionType(
           ret_type ? ret_type->GetFullCompilerType() : CompilerType(),
-          arg_types, is_variadic, 0, clang::CallingConv::CC_C);
+          arg_types, is_variadic, 0, tsuki::CallingConv::CC_C);
       lldb::user_id_t function_type_uid = m_types.size() + 1;
       TypeSP type_sp =
           MakeType(function_type_uid, symbol->GetName(), 0, nullptr,

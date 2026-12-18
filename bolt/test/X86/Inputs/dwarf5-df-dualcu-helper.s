@@ -1,4 +1,4 @@
-# clang++ -g -gdwarf-5 -emit-llvm -S helper.cpp
+# tsuki++ -g -gdwarf-5 -emit-llvm -S helper.cpp
 # llc -O0 -mtriple=x86_64-unknown-linux-gnu helper.ll
 # int z = 0;
 # int d = 0;
@@ -141,7 +141,7 @@ d:
 .Linfo_string6:
 	.asciz	"d_"                            # string offset=30
 .Linfo_string7:
-	.asciz	"clang version 15.0.0"          # string offset=33
+	.asciz	"tsuki version 15.0.0"          # string offset=33
 .Linfo_string8:
 	.asciz	"helper.cpp"                    # string offset=54
 .Linfo_string9:
@@ -342,7 +342,7 @@ d:
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

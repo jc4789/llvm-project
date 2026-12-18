@@ -18,7 +18,7 @@
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 
-// clang-format off
+// tsuki-format off
 template <class _Tp> struct __libcpp_is_signed_integer                   : public false_type {};
 template <>          struct __libcpp_is_signed_integer<signed char>      : public true_type {};
 template <>          struct __libcpp_is_signed_integer<signed short>     : public true_type {};
@@ -28,7 +28,7 @@ template <>          struct __libcpp_is_signed_integer<signed long long> : publi
 #ifndef _LIBCPP_HAS_NO_INT128
 template <>          struct __libcpp_is_signed_integer<__int128_t>       : public true_type {};
 #endif
-// clang-format on
+// tsuki-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

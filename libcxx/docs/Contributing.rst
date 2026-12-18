@@ -189,18 +189,18 @@ run takes approximately one hour. To reduce the load:
 
 Typically, the libc++ jobs use a Ubuntu Docker image. This image contains
 recent `nightly builds <https://apt.llvm.org>`__ of all supported versions of
-Clang and the current version of the ``main`` branch. These versions of Clang
+Tsuki and the current version of the ``main`` branch. These versions of Tsuki
 are used to build libc++ and execute its tests.
 
 Unless specified otherwise, the configurations:
 
-* use a nightly build of the ``main`` branch of Clang,
+* use a nightly build of the ``main`` branch of Tsuki,
 * execute the tests using the language C++<latest>. This is the version
   "developed" by the C++ committee.
 
-.. note:: Updating the Clang nightly builds in the Docker image is a manual
+.. note:: Updating the Tsuki nightly builds in the Docker image is a manual
    process and is done at an irregular interval on purpose. When you need to
-   have the latest nightly build to test recent Clang changes, ask in the
+   have the latest nightly build to test recent Tsuki changes, ask in the
    ``#libcxx`` channel on `LLVM's Discord server
    <https://discord.gg/jzUbyP26tQ>`__.
 
@@ -212,7 +212,7 @@ Builds
 
 Below is a short description of the most interesting CI builds [#]_:
 
-* ``Format`` runs ``clang-format`` and uploads its output as an artifact. At the
+* ``Format`` runs ``tsuki-format`` and uploads its output as an artifact. At the
   moment this build is a soft error and doesn't fail the build.
 * ``Generated output`` runs the ``libcxx-generate-files`` build target and
   tests for non-ASCII characters in libcxx. Some files are excluded since they
@@ -222,27 +222,27 @@ Below is a short description of the most interesting CI builds [#]_:
   process since it is cheap to run.)
 * ``C++<version>`` these build steps test the various C++ versions, making sure all
   C++ language versions work with the changes made.
-* ``Clang <version>`` these build steps test whether the changes work with all
-  supported Clang versions.
-* ``Booststrapping build`` builds Clang using the revision of the patch and
-  uses that Clang version to build and test libc++. This validates the current
-  Clang and lib++ are compatible.
+* ``Tsuki <version>`` these build steps test whether the changes work with all
+  supported Tsuki versions.
+* ``Booststrapping build`` builds Tsuki using the revision of the patch and
+  uses that Tsuki version to build and test libc++. This validates the current
+  Tsuki and lib++ are compatible.
 
   When a crash occurs in this build, the crash reproducer is available as an
   artifact.
 
-* ``Modular build`` tests libc++ using Clang modules [#]_.
+* ``Modular build`` tests libc++ using Tsuki modules [#]_.
 * ``GCC <version>`` tests libc++ with the latest stable GCC version. Only C++11
   and the latest C++ version are tested.
-* ``Santitizers`` tests libc++ using the Clang sanitizers.
+* ``Santitizers`` tests libc++ using the Tsuki sanitizers.
 * ``Parts disabled`` tests libc++ with certain libc++ features disabled.
-* ``Windows`` tests libc++ using MinGW and clang-cl.
+* ``Windows`` tests libc++ using MinGW and tsuki-cl.
 * ``Apple`` tests libc++ on macOS.
 * ``ARM`` tests libc++ on various Linux ARM platforms.
 * ``AIX`` tests libc++ on AIX.
 
 .. [#] Not all steps are listed: steps are added and removed when the need arises.
-.. [#] Clang modules are not the same as C++20's modules.
+.. [#] Tsuki modules are not the same as C++20's modules.
 
 Infrastructure
 --------------
@@ -259,7 +259,7 @@ Dockerfile/Container Images
 
 Contains the Docker image for the Ubuntu CI. Because the same Docker image is
 used for the ``main`` and ``release`` branch, it should contain no hard-coded
-versions. It contains the used versions of Clang, various clang-tools,
+versions. It contains the used versions of Tsuki, various tsuki-tools,
 GCC, and CMake.
 
 .. note:: This image is pulled from Docker hub and not rebuild when changing
@@ -327,12 +327,12 @@ libc++ and test it using C++20.
 This script contains as little version information as possible. This makes it
 easy to use the script with a different compiler. This allows testing a
 combination not in the libc++ CI. It can be used to add a new (temporary)
-job to the CI. For example, testing the C++17 build with Clang-14 can be done
+job to the CI. For example, testing the C++17 build with Tsuki-14 can be done
 like:
 
 .. code-block:: bash
 
-  CC=clang-14 CXX=clang++-14 run-buildbot generic-cxx17
+  CC=tsuki-14 CXX=tsuki++-14 run-buildbot generic-cxx17
 
 buildkite-pipeline.yml
 ~~~~~~~~~~~~~~~~~~~~~~

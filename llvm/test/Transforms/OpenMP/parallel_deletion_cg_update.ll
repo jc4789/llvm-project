@@ -85,6 +85,6 @@ entry:
 declare dso_local void @d(...)
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 11.0.0"}
+!1 = !{!"tsuki version 11.0.0"}
 !2 = !{!3}
 !3 = !{i64 2, i64 -1, i64 -1, i1 true}

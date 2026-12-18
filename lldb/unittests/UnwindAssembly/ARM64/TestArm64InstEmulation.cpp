@@ -64,7 +64,7 @@ TEST_F(TestArm64InstEmulation, TestSimpleDarwinFunction) {
   UnwindPlan unwind_plan(eRegisterKindLLDB);
   UnwindPlan::Row::AbstractRegisterLocation regloc;
 
-  // 'int main() { }' compiled for arm64-apple-ios with clang
+  // 'int main() { }' compiled for arm64-apple-ios with tsuki
   uint8_t data[] = {
       0xfd, 0x7b, 0xbf, 0xa9, // 0xa9bf7bfd :  stp x29, x30, [sp, #-0x10]!
       0xfd, 0x03, 0x00, 0x91, // 0x910003fd :  mov x29, sp
@@ -535,7 +535,7 @@ TEST_F(TestArm64InstEmulation, TestRegisterDoubleSpills) {
   UnwindPlan unwind_plan(eRegisterKindLLDB);
   UnwindPlan::Row::AbstractRegisterLocation regloc;
 
-  // this file built with clang for iOS arch arm64 optimization -Os
+  // this file built with tsuki for iOS arch arm64 optimization -Os
   // #include <stdio.h>
   // double foo(double in) {
   // double arr[32];
@@ -869,7 +869,7 @@ TEST_F(TestArm64InstEmulation, TestPrologueStartsWithStrD8) {
   UnwindPlan unwind_plan(eRegisterKindLLDB);
   UnwindPlan::Row::AbstractRegisterLocation regloc;
 
-  // The sample function is built with 'clang --target aarch64 -O1':
+  // The sample function is built with 'tsuki --target aarch64 -O1':
   //
   //   int bar(float x);
   //   int foo(float x) {
@@ -879,7 +879,7 @@ TEST_F(TestArm64InstEmulation, TestPrologueStartsWithStrD8) {
   // The function uses one floating point register and spills it with
   // 'str d8, [sp, #-0x20]!'.
 
-  // clang-format off
+  // tsuki-format off
   uint8_t data[] = {
       // prologue
       0xe8, 0x0f, 0x1e, 0xfc, //  0: fc1e0fe8    str  d8, [sp, #-0x20]!
@@ -893,7 +893,7 @@ TEST_F(TestArm64InstEmulation, TestPrologueStartsWithStrD8) {
       0xe8, 0x07, 0x42, 0xfc, // 24: fc4207e8    ldr  d8, [sp], #0x20
       0xc0, 0x03, 0x5f, 0xd6, // 28: d65f03c0    ret
   };
-  // clang-format on
+  // tsuki-format on
 
   // UnwindPlan we expect:
   //   0: CFA=sp +0 =>
@@ -977,7 +977,7 @@ TEST_F(TestArm64InstEmulation, TestMidFunctionEpilogueAndBackwardsJump) {
   UnwindPlan unwind_plan(eRegisterKindLLDB);
   UnwindPlan::Row::AbstractRegisterLocation regloc;
 
-  // clang-format off
+  // tsuki-format off
   uint8_t data[] = {
       0xff, 0xc3, 0x00, 0xd1, // <+0>:  sub    sp, sp, #0x30
       0xfd, 0x7b, 0x02, 0xa9, // <+4>:  stp    x29, x30, [sp, #0x20]
@@ -1015,7 +1015,7 @@ TEST_F(TestArm64InstEmulation, TestMidFunctionEpilogueAndBackwardsJump) {
   //
   // row[x]:   52: CFA=fp+16 => fp=[CFA-16] lr=[CFA-8]
   // row[x]:   56: CFA=fp+16 => fp=[CFA-16] lr=[CFA-8] x22=[CFA-32], x23=[CFA-24]
-  // clang-format on
+  // tsuki-format on
 
   sample_range = AddressRange(0x1000, sizeof(data));
 

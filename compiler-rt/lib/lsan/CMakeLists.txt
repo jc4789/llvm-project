@@ -52,7 +52,7 @@ if(COMPILER_RT_HAS_LSAN)
     add_weak_symbols("lsan" WEAK_SYMBOL_LINK_FLAGS)
     add_weak_symbols("sanitizer_common" WEAK_SYMBOL_LINK_FLAGS)
 
-    add_compiler_rt_runtime(clang_rt.lsan
+    add_compiler_rt_runtime(tsuki_rt.lsan
       SHARED
       OS ${LSAN_SUPPORTED_OS}
       ARCHS ${LSAN_SUPPORTED_ARCH}
@@ -70,7 +70,7 @@ if(COMPILER_RT_HAS_LSAN)
       PARENT_TARGET lsan)
   else()
     foreach(arch ${LSAN_SUPPORTED_ARCH})
-      add_compiler_rt_runtime(clang_rt.lsan
+      add_compiler_rt_runtime(tsuki_rt.lsan
         STATIC
         ARCHS ${arch}
         SOURCES ${LSAN_SOURCES}

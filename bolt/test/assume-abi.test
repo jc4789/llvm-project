@@ -3,5 +3,5 @@
 
 REQUIRES: system-linux, target-x86_64
 
-RUN: %clang %cflags %p/Inputs/hello.c -o %t -Wl,-q
+RUN: %tsuki %cflags %p/Inputs/hello.c -o %t -Wl,-q
 RUN: llvm-bolt %t -o %t.bolt --assume-abi --indirect-call-promotion=all

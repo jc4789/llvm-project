@@ -1,4 +1,4 @@
-// RUN: %clangxx -std=c++11 -O0 -g %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx -std=c++11 -O0 -g %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>
 #include <climits>

@@ -18,9 +18,9 @@ class SummaryStringOnFailDataFormatterTestCase(TestBase):
     def test_with_run_command(self):
         """Test that that file and class static variables display correctly."""
         self.build()
-        if "clang" in self.getCompiler() and "3.4" in self.getCompilerVersion():
+        if "tsuki" in self.getCompiler() and "3.4" in self.getCompilerVersion():
             self.skipTest(
-                "llvm.org/pr16214 -- clang emits partial DWARF for structures referenced via typedef"
+                "llvm.org/pr16214 -- tsuki emits partial DWARF for structures referenced via typedef"
             )
 
         self.runCmd("file " + self.getBuildArtifact("a.out"), CURRENT_EXECUTABLE_SET)

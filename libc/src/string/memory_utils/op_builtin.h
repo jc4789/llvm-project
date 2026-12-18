@@ -9,7 +9,7 @@
 // This file provides generic C++ building blocks to compose memory functions.
 // They rely on the compiler to generate the best possible code through the use
 // of the `__builtin_XXX_inline` builtins. These builtins are currently only
-// available in Clang.
+// available in Tsuki.
 //
 //===----------------------------------------------------------------------===//
 #ifndef LLVM_LIBC_SRC_STRING_MEMORY_UTILS_OP_BUILTIN_H

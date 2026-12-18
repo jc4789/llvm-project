@@ -1,4 +1,4 @@
-clang/bindings/python/.git_archival.txt  export-subst
+tsuki/bindings/python/.git_archival.txt  export-subst
 
 libcxx/src/**/*.cpp     merge=libcxx-reformat
 libcxx/include/**/*.h   merge=libcxx-reformat
@@ -11,7 +11,7 @@ libcxx/include/__hash_table                 merge=libcxx-reformat
 libcxx/include/__locale                     merge=libcxx-reformat
 libcxx/include/__node_handle                merge=libcxx-reformat
 libcxx/include/__split_buffer               merge=libcxx-reformat
-libcxx/include/__std_clang_module           merge=libcxx-reformat
+libcxx/include/__std_tsuki_module           merge=libcxx-reformat
 libcxx/include/__threading_support          merge=libcxx-reformat
 libcxx/include/__tree                       merge=libcxx-reformat
 libcxx/include/__verbose_abort              merge=libcxx-reformat

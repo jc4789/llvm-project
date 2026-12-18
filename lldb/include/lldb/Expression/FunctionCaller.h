@@ -33,7 +33,7 @@ namespace lldb_private {
 /// to the function and the arguments that should be passed to that function,
 /// and producing a special-purpose JIT-compiled function that accepts a void*
 /// pointing to this struct as its only argument and calls the function in the
-/// struct with the written arguments.  This method lets Clang handle the
+/// struct with the written arguments.  This method lets Tsuki handle the
 /// vagaries of function calling conventions.
 ///
 /// The simplest use of the FunctionCaller is to construct it with a function
@@ -68,7 +68,7 @@ public:
   ///     process.
   ///
   /// \param[in] return_type
-  ///     An opaque Clang QualType for the function result.  Should be
+  ///     An opaque Tsuki QualType for the function result.  Should be
   ///     defined in ast_context.
   ///
   /// \param[in] function_address
@@ -261,7 +261,7 @@ public:
   void DeallocateFunctionResults(ExecutionContext &exe_ctx,
                                  lldb::addr_t args_addr);
 
-  /// Interface for ClangExpression
+  /// Interface for TsukiExpression
 
   /// Return the string that the parser should parse.  Must be a full
   /// translation unit.
@@ -296,14 +296,14 @@ protected:
 
   lldb::ModuleWP m_jit_module_wp;
   std::string
-      m_name; ///< The name of this clang function - for debugging purposes.
+      m_name; ///< The name of this tsuki function - for debugging purposes.
 
   Function *m_function_ptr; ///< The function we're going to call. May be
                             ///nullptr if we don't have debug info for the
                             ///function.
   Address m_function_addr;  ///< If we don't have the FunctionSP, we at least
                             ///need the address & return type.
-  CompilerType m_function_return_type; ///< The opaque clang qual type for the
+  CompilerType m_function_return_type; ///< The opaque tsuki qual type for the
                                        ///function return type.
 
   std::string m_wrapper_function_name; ///< The name of the wrapper function.

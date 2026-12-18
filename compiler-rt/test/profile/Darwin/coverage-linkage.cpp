@@ -1,9 +1,9 @@
 /// Test instrumentation can handle various linkages.
-// RUN: %clang_profgen -fcoverage-mapping %s -o %t
+// RUN: %tsuki_profgen -fcoverage-mapping %s -o %t
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata show %t.profraw --all-functions | FileCheck %s
 
-// RUN: %clang_profgen -fcoverage-mapping -Wl,-dead_strip %s -o %t
+// RUN: %tsuki_profgen -fcoverage-mapping -Wl,-dead_strip %s -o %t
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata show %t.profraw --all-functions | FileCheck %s
 

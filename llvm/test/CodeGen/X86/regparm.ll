@@ -45,4 +45,4 @@ attributes #1 = { argmemonly nounwind }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"NumRegisterParameters", i32 3}
-!1 = !{!"clang version 4.0.0 (trunk 288025) (llvm/trunk 288033)"}
+!1 = !{!"tsuki version 4.0.0 (trunk 288025) (llvm/trunk 288033)"}

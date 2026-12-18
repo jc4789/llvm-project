@@ -486,7 +486,7 @@ attributes #7 = { noreturn nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.6.0 (trunk 215115) (llvm/trunk 215117)"}
+!0 = !{!"tsuki version 3.6.0 (trunk 215115) (llvm/trunk 215117)"}
 !1 = !{!2, !4, i64 0}
 !2 = !{!"_ZTSSs", !3, i64 0}
 !3 = !{!"_ZTSNSs12_Alloc_hiderE", !4, i64 0}

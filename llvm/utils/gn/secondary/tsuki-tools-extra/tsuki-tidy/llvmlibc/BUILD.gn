@@ -1,0 +1,21 @@
+static_library("llvmlibc") {
+  output_name = "tsukiTidyLLVMLibcModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "CalleeNamespaceCheck.cpp",
+    "ImplementationInNamespaceCheck.cpp",
+    "InlineFunctionDeclCheck.cpp",
+    "LLVMLibcTidyModule.cpp",
+    "RestrictSystemLibcHeadersCheck.cpp",
+  ]
+}

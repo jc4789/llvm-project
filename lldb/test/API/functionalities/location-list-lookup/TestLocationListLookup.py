@@ -44,7 +44,7 @@ class LocationListLookupTestCase(TestBase):
         self.check_local_vars(self.launch(), check_expr=False)
 
     @skipIf(dwarf_version=["<", "3"])
-    @skipIf(compiler="clang", compiler_version=["<", "12.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "12.0"])
     @skipUnlessDarwin
     def test_loclist_expr(self):
         self.build()

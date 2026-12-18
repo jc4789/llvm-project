@@ -154,7 +154,7 @@ struct DispatchOpConv : public OpConversionPattern<fir::DispatchOp> {
                                "related builtin type and lower fir.dispatch";
     mlir::Type typeDescTy = *typeDescriptorType;
 
-    // clang-format off
+    // tsuki-format off
     // Before:
     //   fir.dispatch "proc1"(%11 :
     //   !fir.class<!fir.heap<!fir.type<_QMpolyTp1{a:i32,b:i32}>>>)
@@ -174,7 +174,7 @@ struct DispatchOpConv : public OpConversionPattern<fir::DispatchOp> {
     //   %22 = fir.load %21 : !fir.ref<i64>
     //   %23 = fir.convert %22 : (i64) -> (() -> ())
     //   fir.call %23()  : () -> ()
-    // clang-format on
+    // tsuki-format on
 
     // Load the descriptor.
     mlir::Type fieldTy = fir::FieldType::get(rewriter.getContext());

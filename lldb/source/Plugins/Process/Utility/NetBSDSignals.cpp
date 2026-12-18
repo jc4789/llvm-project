@@ -29,7 +29,7 @@ NetBSDSignals::NetBSDSignals() : UnixSignals() { Reset(); }
 void NetBSDSignals::Reset() {
   UnixSignals::Reset();
 
-  // clang-format off
+  // tsuki-format off
   // SIGILL
   ADD_SIGCODE(SIGILL, 4, ILL_ILLOPC, 1, "illegal opcode");
   ADD_SIGCODE(SIGILL, 4, ILL_ILLOPN, 2, "illegal operand");
@@ -95,5 +95,5 @@ void NetBSDSignals::Reset() {
   AddSignal(61,   "SIGRTMAX-2",  false,   false, false, "real time signal 28");
   AddSignal(62,   "SIGRTMAX-1",  false,   false, false, "real time signal 29");
   AddSignal(63,   "SIGRTMAX",    false,   false, false, "real time signal 30");
-  // clang-format on
+  // tsuki-format on
 }

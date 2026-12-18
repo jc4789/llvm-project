@@ -1,4 +1,4 @@
-// RUN: %clang %cflags -march=armv8.3-a %s -o %t.exe -Wl,--emit-relocs
+// RUN: %tsuki %cflags -march=armv8.3-a %s -o %t.exe -Wl,--emit-relocs
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-all %t.exe 2>&1 | FileCheck %s
 
 // Test what instructions can be used to terminate the program abnormally
@@ -101,7 +101,7 @@ brk_key_db:
 //       return 42;
 //     }
 //
-// Clang produces the following assembly:
+// Tsuki produces the following assembly:
 //
 //     test_trap:
 //             brk     #0x1
@@ -134,10 +134,10 @@ brk_gcc_builtin_trap:
         ret
         .size   brk_gcc_builtin_trap, .-brk_gcc_builtin_trap
 
-        .globl  brk_clang_builtin_trap
-        .type   brk_clang_builtin_trap,@function
-brk_clang_builtin_trap:
-// CHECK-NOT: brk_clang_builtin_trap
+        .globl  brk_tsuki_builtin_trap
+        .type   brk_tsuki_builtin_trap,@function
+brk_tsuki_builtin_trap:
+// CHECK-NOT: brk_tsuki_builtin_trap
         cbz     x0, 1f
         autia   x2, x3
         cbz     x1, 2f
@@ -147,12 +147,12 @@ brk_clang_builtin_trap:
 2:
         ldr     x0, [x2]
         ret
-        .size   brk_clang_builtin_trap, .-brk_clang_builtin_trap
+        .size   brk_tsuki_builtin_trap, .-brk_tsuki_builtin_trap
 
-        .globl  brk_clang_builtin_debugtrap
-        .type   brk_clang_builtin_debugtrap,@function
-brk_clang_builtin_debugtrap:
-// CHECK-LABEL: GS-PAUTH: authentication oracle found in function brk_clang_builtin_debugtrap, basic block {{[^,]+}}, at address
+        .globl  brk_tsuki_builtin_debugtrap
+        .type   brk_tsuki_builtin_debugtrap,@function
+brk_tsuki_builtin_debugtrap:
+// CHECK-LABEL: GS-PAUTH: authentication oracle found in function brk_tsuki_builtin_debugtrap, basic block {{[^,]+}}, at address
 // CHECK-NEXT:  The instruction is     {{[0-9a-f]+}}:      autia   x2, x3
 // CHECK-NEXT:  The 0 instructions that leak the affected registers are:
         cbz     x0, 1f
@@ -164,7 +164,7 @@ brk_clang_builtin_debugtrap:
 2:
         ldr     x0, [x2]
         ret
-        .size   brk_clang_builtin_debugtrap, .-brk_clang_builtin_debugtrap
+        .size   brk_tsuki_builtin_debugtrap, .-brk_tsuki_builtin_debugtrap
 
 // Conservatively assume BRK with an unknown immediate operand as not suitable
 // for terminating the program on security violation.

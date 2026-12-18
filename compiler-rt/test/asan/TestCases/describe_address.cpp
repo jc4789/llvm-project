@@ -1,4 +1,4 @@
-// RUN: %clangxx_asan -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <sanitizer/asan_interface.h>
 

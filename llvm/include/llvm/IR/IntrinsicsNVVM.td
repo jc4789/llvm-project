@@ -1256,7 +1256,7 @@ def V4S32 : TexVector<"v4s32", !listsplat(llvm_i32_ty, 4)>;
 def V4U32 : TexVector<"v4u32", !listsplat(llvm_i32_ty, 4)>;
 
 class NVVMBuiltin :
-  ClangBuiltin<!strconcat("__", !substr(NAME, !size("int_")))> {
+  TsukiBuiltin<!strconcat("__", !substr(NAME, !size("int_")))> {
     assert !eq(!substr(NAME, 0, !size("int_nvvm_")), "int_nvvm_"),
            "NVVMBuiltin must be a NVVM intrinsic starting with 'int_nvvm_'";
 }
@@ -2323,7 +2323,7 @@ multiclass PTXReadSRegIntrinsic_v4i32<list<list<IntrinsicProperty>> properties =
     def suffixes[i] : PTXReadSRegIntrinsic_r32<properties[i]>;
 }
 
-// Same, but without automatic clang builtins. It will be used for
+// Same, but without automatic tsuki builtins. It will be used for
 // registers that require particular GPU or PTX version.
 multiclass PTXReadSRegIntrinsicNB_v4i32<list<list<IntrinsicProperty>> properties = [[], [], [], []]> {
   assert !eq(!size(properties), 4), "properties must be a list of 4 lists";

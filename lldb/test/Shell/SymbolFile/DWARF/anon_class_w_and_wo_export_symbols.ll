@@ -18,8 +18,8 @@
 ; } a;
 ;```
 ;
-; RUN: %clangxx_host -g -c -o %t.o %s
-; RUN: lldb-test symbols -dump-clang-ast %t.o | FileCheck %s
+; RUN: %tsukixx_host -g -c -o %t.o %s
+; RUN: lldb-test symbols -dump-tsuki-ast %t.o | FileCheck %s
 ; RUN: llvm-dwarfdump %t.o | FileCheck %s --check-prefix DWARFDUMP
 
 %struct.A = type { %struct.anon, %struct.anon.0, %struct.anon.1 }
@@ -35,7 +35,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "a", scope: !2, file: !3, line: 11, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 10.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 10.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "anon_old_new.cpp", directory: "/dir")
 !4 = !{}
 !5 = !{!0}
@@ -67,7 +67,7 @@
 !20 = !DIDerivedType(tag: DW_TAG_member, name: "z", scope: !18, file: !3, line: 9, baseType: !12, size: 32)
 !21 = !{i32 2, !"Dwarf Version", i32 4}
 !22 = !{i32 2, !"Debug Info Version", i32 3}
-!23 = !{!"clang version 10.0.0"}
+!23 = !{!"tsuki version 10.0.0"}
 
 ; DWARFDUMP: DW_TAG_structure_type
 ; DWARFDUMP: DW_AT_name	("A")

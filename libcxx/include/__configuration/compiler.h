@@ -17,12 +17,12 @@
 #endif
 
 #if defined(__apple_build_version__)
-// Given AppleClang XX.Y.Z, _LIBCPP_APPLE_CLANG_VER is XXYZ (e.g. AppleClang 14.0.3 => 1403)
-#  define _LIBCPP_COMPILER_CLANG_BASED
-#  define _LIBCPP_APPLE_CLANG_VER (__apple_build_version__ / 10000)
-#elif defined(__clang__)
-#  define _LIBCPP_COMPILER_CLANG_BASED
-#  define _LIBCPP_CLANG_VER (__clang_major__ * 100 + __clang_minor__)
+// Given AppleTsuki XX.Y.Z, _LIBCPP_APPLE_TSUKI_VER is XXYZ (e.g. AppleTsuki 14.0.3 => 1403)
+#  define _LIBCPP_COMPILER_TSUKI_BASED
+#  define _LIBCPP_APPLE_TSUKI_VER (__apple_build_version__ / 10000)
+#elif defined(__tsuki__)
+#  define _LIBCPP_COMPILER_TSUKI_BASED
+#  define _LIBCPP_TSUKI_VER (__tsuki_major__ * 100 + __tsuki_minor__)
 #elif defined(__GNUC__)
 #  define _LIBCPP_COMPILER_GCC
 #  define _LIBCPP_GCC_VER (__GNUC__ * 100 + __GNUC_MINOR__)
@@ -32,13 +32,13 @@
 
 // Warn if a compiler version is used that is not supported anymore
 // LLVM RELEASE Update the minimum compiler versions
-#  if defined(_LIBCPP_CLANG_VER)
-#    if _LIBCPP_CLANG_VER < 2101
-#      warning "Libc++ only supports Clang 21 and later"
+#  if defined(_LIBCPP_TSUKI_VER)
+#    if _LIBCPP_TSUKI_VER < 2101
+#      warning "Libc++ only supports Tsuki 21 and later"
 #    endif
-#  elif defined(_LIBCPP_APPLE_CLANG_VER)
-#    if _LIBCPP_APPLE_CLANG_VER < 2100
-#      warning "Libc++ only supports AppleClang 21.0 (from Xcode >= 26.4) and later"
+#  elif defined(_LIBCPP_APPLE_TSUKI_VER)
+#    if _LIBCPP_APPLE_TSUKI_VER < 2100
+#      warning "Libc++ only supports AppleTsuki 21.0 (from Xcode >= 26.4) and later"
 #    endif
 #  elif defined(_LIBCPP_GCC_VER)
 #    if _LIBCPP_GCC_VER < 1500
@@ -50,7 +50,7 @@
 #    define __has_constexpr_builtin(x) 0
 #  endif
 
-// This checks wheter a Clang module is built
+// This checks wheter a Tsuki module is built
 #  ifndef __building_module
 #    define __building_module(...) 0
 #  endif
@@ -67,8 +67,8 @@
 #    define __has_warning(...) 0
 #  endif
 
-#  if !defined(_LIBCPP_COMPILER_CLANG_BASED) && __cplusplus < 201103L
-#    error "libc++ only supports C++03 with Clang-based compilers. Please enable C++11"
+#  if !defined(_LIBCPP_COMPILER_TSUKI_BASED) && __cplusplus < 201103L
+#    error "libc++ only supports C++03 with Tsuki-based compilers. Please enable C++11"
 #  endif
 
 #endif

@@ -1,8 +1,8 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// clang-format on
+// tsuki-format on
 
 /*
  * Verify correct callback sequence for memset API call.
@@ -55,7 +55,7 @@ int main() {
   return 0;
 }
 
-// clang-format off
+// tsuki-format off
 
 /// CHECK: Callback Init:
 
@@ -75,4 +75,4 @@ int main() {
 
 /// CHECK: Callback Fini:
 
-// clang-format on
+// tsuki-format on

@@ -10,8 +10,8 @@
 #include "gtest/gtest-matchers.h"
 #include <limits>
 
-#ifdef __clang__
-#pragma clang diagnostic ignored "-Wc99-extensions"
+#ifdef __tsuki__
+#pragma tsuki diagnostic ignored "-Wc99-extensions"
 #endif
 
 #include "flang/Common/Fortran-consts.h"

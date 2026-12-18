@@ -25,12 +25,12 @@ struct View : std::ranges::view_base {
   int* end() const;
 };
 
-// clang-format off
+// tsuki-format off
 static_assert( std::is_default_constructible_v<std::ranges::split_view<View<true >, View<true >>>);
 static_assert(!std::is_default_constructible_v<std::ranges::split_view<View<false>, View<true >>>);
 static_assert(!std::is_default_constructible_v<std::ranges::split_view<View<true >, View<false>>>);
 static_assert(!std::is_default_constructible_v<std::ranges::split_view<View<false>, View<false>>>);
-// clang-format on
+// tsuki-format on
 
 constexpr bool test() {
   {

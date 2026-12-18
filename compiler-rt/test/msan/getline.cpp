@@ -1,11 +1,11 @@
 // RUN: echo "abcde" > %t-testdata
 // RUN: echo "12345" >> %t-testdata
-// RUN: %clangxx_msan -O0 %s -o %t && %run %t %t-testdata
-// RUN: %clangxx_msan -O2 %s -o %t && %run %t %t-testdata
-// RUN: %clang_msan -O0 -xc %s -o %t && %run %t %t-testdata
-// RUN: %clang_msan -O2 -xc %s -o %t && %run %t %t-testdata
-// RUN: %clang_msan -O0 -xc -D_GNU_SOURCE=1 %s -o %t && %run %t %t-testdata
-// RUN: %clang_msan -O2 -xc -D_GNU_SOURCE=1 %s -o %t && %run %t %t-testdata
+// RUN: %tsukixx_msan -O0 %s -o %t && %run %t %t-testdata
+// RUN: %tsukixx_msan -O2 %s -o %t && %run %t %t-testdata
+// RUN: %tsuki_msan -O0 -xc %s -o %t && %run %t %t-testdata
+// RUN: %tsuki_msan -O2 -xc %s -o %t && %run %t %t-testdata
+// RUN: %tsuki_msan -O0 -xc -D_GNU_SOURCE=1 %s -o %t && %run %t %t-testdata
+// RUN: %tsuki_msan -O2 -xc -D_GNU_SOURCE=1 %s -o %t && %run %t %t-testdata
 
 #if defined(__FreeBSD__)
 #define _WITH_GETLINE  // To declare getline().

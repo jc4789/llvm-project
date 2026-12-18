@@ -1,8 +1,8 @@
-// RUN: %clang -x c -fsanitize=pointer-overflow %s -o %t
+// RUN: %tsuki -x c -fsanitize=pointer-overflow %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-NOTYPE
 // RUN: %env_ubsan_opts=report_error_type=1 %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-TYPE
 
-// RUN: %clangxx -fsanitize=pointer-overflow %s -o %t
+// RUN: %tsukixx -fsanitize=pointer-overflow %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-NOTYPE
 // RUN: %env_ubsan_opts=report_error_type=1 %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-TYPE
 

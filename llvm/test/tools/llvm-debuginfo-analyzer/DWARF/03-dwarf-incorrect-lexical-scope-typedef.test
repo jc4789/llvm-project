@@ -22,26 +22,26 @@
 ; scopes.
 
 ; The above test is used to illustrates a scope issue found in the
-; Clang compiler.
+; Tsuki compiler.
 ; PR44884: https://bugs.llvm.org/show_bug.cgi?id=44884
 ; PR44229: https://github.com/llvm/llvm-project/issues/44229
 
-; In the following logical views, we can see that the Clang compiler
+; In the following logical views, we can see that the Tsuki compiler
 ; emits both typedefs at the same lexical scope (3), which is wrong.
 ; GCC emit correct lexical scope for both typedefs.
 
 ; RUN: llvm-debuginfo-analyzer --attribute=language,level,format,producer \
 ; RUN:                         --output-sort=kind \
 ; RUN:                         --print=symbols,types,lines \
-; RUN:                         %p/Inputs/pr-44884-dwarf-clang.o \
+; RUN:                         %p/Inputs/pr-44884-dwarf-tsuki.o \
 ; RUN:                         %p/Inputs/pr-44884-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [000]           {File} 'pr-44884-dwarf-clang.o' -> elf64-x86-64
+; ONE-NEXT: [000]           {File} 'pr-44884-dwarf-tsuki.o' -> elf64-x86-64
 ; ONE-EMPTY:
 ; ONE-NEXT: [001]             {CompileUnit} 'pr-44884.cpp'
-; ONE-NEXT: [002]               {Producer} 'clang version 15.0.0 {{.*}}'
+; ONE-NEXT: [002]               {Producer} 'tsuki version 15.0.0 {{.*}}'
 ; ONE-NEXT: [002]               {Language} 'DW_LANG_C_plus_plus_14'
 ; ONE-NEXT: [002]     1         {Function} extern not_inlined 'bar' -> 'int'
 ; ONE-NEXT: [003]     1           {Parameter} 'Input' -> 'float'
@@ -114,7 +114,7 @@
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
 ; TWO:      Logical View:
-; TWO-NEXT: [000]           {File} 'pr-44884-dwarf-clang.o' -> elf64-x86-64
+; TWO-NEXT: [000]           {File} 'pr-44884-dwarf-tsuki.o' -> elf64-x86-64
 ; TWO-EMPTY:
 ; TWO-NEXT: [001]           {CompileUnit} 'pr-44884.cpp'
 ; TWO-NEXT: [003]     7     {TypeAlias} 'FLOAT' -> 'float'

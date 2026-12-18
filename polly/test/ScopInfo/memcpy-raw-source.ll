@@ -48,4 +48,4 @@ for.inc104:                                       ; preds = %for.body74
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 4.0.0 (trunk 285057) (llvm/trunk 285063)"}
+!0 = !{!"tsuki version 4.0.0 (trunk 285057) (llvm/trunk 285063)"}

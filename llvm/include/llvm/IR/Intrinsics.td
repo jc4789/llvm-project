@@ -822,11 +822,11 @@ class DefaultAttrsIntrinsic<list<LLVMType> ret_types,
                             intr_properties, name,
                             sd_properties, /*disable_default_attributes*/ 0> {}
 
-/// ClangBuiltin - If this intrinsic exactly corresponds to a Clang builtin,
+/// TsukiBuiltin - If this intrinsic exactly corresponds to a Tsuki builtin,
 /// this specifies the name of the builtin. This provides automatic CBE and CFE
 /// support.
-class ClangBuiltin<string name> {
-  string ClangBuiltinName = name;
+class TsukiBuiltin<string name> {
+  string TsukiBuiltinName = name;
 }
 
 class MSBuiltin<string name> {
@@ -835,7 +835,7 @@ class MSBuiltin<string name> {
 
 /// RequiresTargetFeatures - If this intrinsic requires target features,
 /// this specifies the required feature expression using feature names from the
-/// target's subtarget feature table. The expression grammar matches Clang
+/// target's subtarget feature table. The expression grammar matches Tsuki
 /// builtins: comma means AND, | means OR, comma has higher precedence than |,
 /// and parentheses group expressions.
 class RequiresTargetFeatures<string features> {
@@ -935,9 +935,9 @@ def int_objc_storeStrong                  : Intrinsic<[],
 def int_objc_storeWeak                    : Intrinsic<[llvm_ptr_ty],
                                                       [llvm_ptr_ty,
                                                        llvm_ptr_ty]>;
-def int_objc_clang_arc_use                : Intrinsic<[],
+def int_objc_tsuki_arc_use                : Intrinsic<[],
                                                       [llvm_vararg_ty]>;
-def int_objc_clang_arc_noop_use           : DefaultAttrsIntrinsic<[],
+def int_objc_tsuki_arc_noop_use           : DefaultAttrsIntrinsic<[],
                                                      [llvm_vararg_ty],
                                                      [IntrInaccessibleMemOnly]>;
 def int_objc_retainedObject               : Intrinsic<[llvm_ptr_ty],
@@ -1026,15 +1026,15 @@ def int_seh_scope_end : Intrinsic<[], [], [IntrNoMem]>;
 // Note: we treat stacksave/stackrestore as writemem because we don't otherwise
 // model their dependencies on allocas.
 def int_stacksave     : DefaultAttrsIntrinsic<[llvm_anyptr_ty]>,
-                        ClangBuiltin<"__builtin_stack_save">;
+                        TsukiBuiltin<"__builtin_stack_save">;
 def int_stackrestore  : DefaultAttrsIntrinsic<[], [llvm_anyptr_ty]>,
-                        ClangBuiltin<"__builtin_stack_restore">;
+                        TsukiBuiltin<"__builtin_stack_restore">;
 
 def int_get_dynamic_area_offset : DefaultAttrsIntrinsic<[llvm_anyint_ty]>;
 
 def int_thread_pointer : DefaultAttrsIntrinsic<
                              [llvm_anyptr_ty], [], [IntrNoMem]>,
-                         ClangBuiltin<"__builtin_thread_pointer">;
+                         TsukiBuiltin<"__builtin_thread_pointer">;
 
 // IntrInaccessibleMemOrArgMemOnly is a little more pessimistic than strictly
 // necessary for prefetch, however it does conveniently prevent the prefetch
@@ -1340,7 +1340,7 @@ def int_objectsize : DefaultAttrsIntrinsic<[llvm_anyint_ty],
                                [IntrNoMem, IntrSpeculatable,
                                 ImmArg<ArgIndex<1>>, ImmArg<ArgIndex<2>>,
                                 ImmArg<ArgIndex<3>>]>,
-                               ClangBuiltin<"__builtin_object_size">;
+                               TsukiBuiltin<"__builtin_object_size">;
 
 //===--------------- Access to Floating Point Environment -----------------===//
 //
@@ -1682,7 +1682,7 @@ def int_eh_exceptioncode : Intrinsic<[llvm_i32_ty], [llvm_token_ty], [IntrNoMem]
 // callee-saved registers to be saved and restored (regardless of whether they
 // are used) in the calling function. It is used by libgcc_eh.
 def int_eh_unwind_init: Intrinsic<[]>,
-                        ClangBuiltin<"__builtin_unwind_init">;
+                        TsukiBuiltin<"__builtin_unwind_init">;
 
 def int_eh_dwarf_cfa  : Intrinsic<[llvm_ptr_ty], [llvm_i32_ty]>;
 
@@ -1726,11 +1726,11 @@ def int_init_trampoline : DefaultAttrsIntrinsic<
     [], [llvm_ptr_ty, llvm_ptr_ty, llvm_ptr_ty],
     [IntrArgMemOnly, NoCapture<ArgIndex<0>>, WriteOnly<ArgIndex<0>>,
      ReadNone<ArgIndex<1>>, ReadNone<ArgIndex<2>>]>,
-    ClangBuiltin<"__builtin_init_trampoline">;
+    TsukiBuiltin<"__builtin_init_trampoline">;
 
 def int_adjust_trampoline : DefaultAttrsIntrinsic<
     [llvm_ptr_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>,
-    ClangBuiltin<"__builtin_adjust_trampoline">;
+    TsukiBuiltin<"__builtin_adjust_trampoline">;
 
 //===------------------------ Overflow Intrinsics -------------------------===//
 //
@@ -2052,9 +2052,9 @@ def int_coro_subfn_addr : DefaultAttrsIntrinsic<
 def int_trap : Intrinsic<[], [],
                   [IntrNoReturn, IntrCold, IntrInaccessibleMemOnly,
                    IntrWriteMem]>,
-               ClangBuiltin<"__builtin_trap">;
+               TsukiBuiltin<"__builtin_trap">;
 def int_debugtrap : Intrinsic<[]>,
-                    ClangBuiltin<"__builtin_debugtrap">;
+                    TsukiBuiltin<"__builtin_debugtrap">;
 def int_ubsantrap : Intrinsic<[], [llvm_i8_ty],
                               [IntrNoReturn, IntrCold, ImmArg<ArgIndex<0>>,
                                IntrInaccessibleMemOnly, IntrWriteMem]>;
@@ -2068,7 +2068,7 @@ def int_allow_ubsan_check : DefaultAttrsIntrinsic<[llvm_i1_ty], [llvm_i8_ty],
 // Return true if runtime check is allowed.
 def int_allow_runtime_check : DefaultAttrsIntrinsic<[llvm_i1_ty],
     [llvm_metadata_ty], [IntrInaccessibleMemOnly, NoUndef<RetIndex>]>,
-    ClangBuiltin<"__builtin_allow_runtime_check">;
+    TsukiBuiltin<"__builtin_allow_runtime_check">;
 
 // Return true if the specific sanitizer is enabled for the function.
 def int_allow_sanitize_address

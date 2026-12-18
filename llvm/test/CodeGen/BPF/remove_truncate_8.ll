@@ -13,7 +13,7 @@
 ;     return 3;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -S -emit-llvm t.c
 
 %struct.loc_prog = type { i32, i32 }
 

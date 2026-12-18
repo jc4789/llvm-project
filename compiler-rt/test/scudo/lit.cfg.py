@@ -10,10 +10,10 @@ config.test_source_root = os.path.dirname(__file__)
 
 # Path to the shared library
 shared_libscudo = os.path.join(
-    config.compiler_rt_libdir, "libclang_rt.scudo%s.so" % config.target_suffix
+    config.compiler_rt_libdir, "libtsuki_rt.scudo%s.so" % config.target_suffix
 )
 shared_minlibscudo = os.path.join(
-    config.compiler_rt_libdir, "libclang_rt.scudo_minimal%s.so" % config.target_suffix
+    config.compiler_rt_libdir, "libtsuki_rt.scudo_minimal%s.so" % config.target_suffix
 )
 
 # Test suffixes.
@@ -40,14 +40,14 @@ scudo_flags = ["-fsanitize=scudo"]
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.clang] + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + compile_flags) + " "
 
 
 # Add substitutions.
-config.substitutions.append(("%clang ", build_invocation(c_flags)))
-config.substitutions.append(("%clang_scudo ", build_invocation(c_flags + scudo_flags)))
+config.substitutions.append(("%tsuki ", build_invocation(c_flags)))
+config.substitutions.append(("%tsuki_scudo ", build_invocation(c_flags + scudo_flags)))
 config.substitutions.append(
-    ("%clangxx_scudo ", build_invocation(cxx_flags + scudo_flags))
+    ("%tsukixx_scudo ", build_invocation(cxx_flags + scudo_flags))
 )
 config.substitutions.append(("%shared_libscudo", shared_libscudo))
 config.substitutions.append(("%shared_minlibscudo", shared_minlibscudo))

@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -O0 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsukixx_msan -O0 %s -o %t && %run %t >%t.out 2>&1
 // FileCheck %s <%t.out
 
 #include <sanitizer/msan_interface.h>

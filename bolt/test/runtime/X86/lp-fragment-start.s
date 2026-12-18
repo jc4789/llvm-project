@@ -5,7 +5,7 @@
 # RUN: llvm-mc --filetype=obj --triple x86_64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %clang++ %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %tsuki++ %cflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --split-functions --data=%t.fdata \
 # RUN:         --print-split --print-only=main --split-eh --split-all-cold \
 # RUN:     2>&1 | FileCheck --check-prefix=BOLT-CHECK %s
@@ -146,7 +146,7 @@ GCC_except_table0:
         .size   DW.ref.__gxx_personality_v0, 8
 DW.ref.__gxx_personality_v0:
         .quad   __gxx_personality_v0
-        .ident  "clang version 14.0.0 (https://github.com/llvm/llvm-project.git 329fda39c507e8740978d10458451dcdb21563be)"
+        .ident  "tsuki version 14.0.0 (https://github.com/llvm/llvm-project.git 329fda39c507e8740978d10458451dcdb21563be)"
         .section        ".note.GNU-stack","",@progbits
         .addrsig
         .addrsig_sym __gxx_personality_v0

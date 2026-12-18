@@ -18,7 +18,7 @@
 ;   void g() override;     // Virtual
 ; };
 ; C *p = new C;
-; $ clang t.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ tsuki t.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK:      OneMethod {
 ; CHECK-NEXT:   TypeLeafKind: LF_ONEMETHOD (0x1511)
@@ -231,7 +231,7 @@ attributes #6 = { nounwind }
 
 !0 = distinct !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "p", linkageName: "\01?p@@3PEAUC@@EA", scope: !2, file: !3, line: 13, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 3.9.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 3.9.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "t.cpp", directory: "D:\5Csrc\5Cllvm\5Cbuild")
 !4 = !{}
 !5 = !{!0}
@@ -268,7 +268,7 @@ attributes #6 = { nounwind }
 !36 = !{i32 2, !"CodeView", i32 1}
 !37 = !{i32 2, !"Debug Info Version", i32 3}
 !38 = !{i32 1, !"PIC Level", i32 2}
-!39 = !{!"clang version 3.9.0 "}
+!39 = !{!"tsuki version 3.9.0 "}
 !40 = distinct !DISubprogram(name: "??__Ep@@YAXXZ", scope: !3, file: !3, line: 13, type: !41, isLocal: true, isDefinition: true, scopeLine: 13, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !41 = !DISubroutineType(types: !42)
 !42 = !{null}

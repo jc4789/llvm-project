@@ -12,13 +12,13 @@
 #include <cstdlib>
 
 #if defined(__NetBSD__)
-// clang-format off
+// tsuki-format off
 #include <sys/param.h>
 #include <sys/types.h>
 #include <sys/sysctl.h>
 #include <err.h>
 #include <unistd.h>
-// clang-format on
+// tsuki-format on
 #endif
 
 using namespace llvm;

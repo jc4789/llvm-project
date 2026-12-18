@@ -91,9 +91,9 @@ TEST(InstSizes, INLINEASM_BR) {
   std::unique_ptr<LoongArchInstrInfo> II = createInstrInfo(TM.get());
 
   runChecks(TM.get(), II.get(), "",
-            // clang-format off
+            // tsuki-format off
             "  INLINEASM_BR &nop, 1 /* sideeffect attdialect */, 13 /* imm */, %jump-table.0\n",
-            // clang-format on
+            // tsuki-format on
             [](LoongArchInstrInfo &II, MachineFunction &MF) {
               auto I = MF.begin()->begin();
               EXPECT_EQ(4u, II.getInstSizeInBytes(*I));
@@ -117,14 +117,14 @@ TEST(InstSizes, AtomicPseudo) {
 
   runChecks(
       TM.get(), II.get(), "",
-      // clang-format off
+      // tsuki-format off
       "    dead early-clobber renamable $r10, dead early-clobber renamable $r11 = PseudoMaskedAtomicLoadAdd32 renamable $r7, renamable $r6, renamable $r8, 4\n"
       "    dead early-clobber renamable $r10, dead early-clobber renamable $r11 = PseudoAtomicLoadAdd32 renamable $r7, renamable $r6, renamable $r8\n"
       "    dead early-clobber renamable $r5, dead early-clobber renamable $r9, dead early-clobber renamable $r10 = PseudoMaskedAtomicLoadUMax32 renamable $r7, renamable $r6, renamable $r8, 4\n"
       "    early-clobber renamable $r9, dead early-clobber renamable $r10, dead early-clobber renamable $r11 = PseudoMaskedAtomicLoadMax32 killed renamable $r6, killed renamable $r5, killed renamable $r7, killed renamable $r8, 4\n"
       "    dead early-clobber renamable $r5, dead early-clobber renamable $r9 = PseudoCmpXchg32 renamable $r7, renamable $r4, renamable $r6, 4\n"
       "    dead early-clobber renamable $r5, dead early-clobber renamable $r9 = PseudoMaskedCmpXchg32 killed renamable $r7, killed renamable $r4, killed renamable $r6, killed renamable $r8, 4\n",
-      // clang-format on
+      // tsuki-format on
       [](LoongArchInstrInfo &II, MachineFunction &MF) {
         auto I = MF.begin()->begin();
         EXPECT_EQ(36u, II.getInstSizeInBytes(*I));
@@ -147,9 +147,9 @@ TEST(InstSizes, StatePoint) {
 
   runChecks(
       TM.get(), II.get(), "  declare zeroext i1 @return_i1()\n",
-      // clang-format off
+      // tsuki-format off
       "  STATEPOINT 0, 0, 0, target-flags(loongarch-call-plt) @return_i1, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, implicit-def $r3, implicit-def $r4\n",
-      // clang-format on
+      // tsuki-format on
       [](LoongArchInstrInfo &II, MachineFunction &MF) {
         auto I = MF.begin()->begin();
         EXPECT_EQ(4u, II.getInstSizeInBytes(*I));

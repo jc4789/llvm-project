@@ -3,15 +3,15 @@
 // ../Linux/interface_symbols.c
 
 // This is needed to run the preprocessor to exclude symbols guarded by platform
-// RUN: %clangxx -x c++-header -o - -E %p/../../../../lib/asan/asan_interface.inc  \
+// RUN: %tsukixx -x c++-header -o - -E %p/../../../../lib/asan/asan_interface.inc  \
 // RUN:  | sed "s/INTERFACE_FUNCTION/\nINTERFACE_FUNCTION/g" >  %t.asan_interface.inc
 
-// RUN: %clangxx_asan -dead_strip -O2 %s -o %t.exe
+// RUN: %tsukixx_asan -dead_strip -O2 %s -o %t.exe
 //
 // note: we can not use -D on Darwin.
-// RUN: %clang_asan %s -fsanitize=address -### 2>&1                       \
-// RUN:   | grep "libclang_rt.asan_osx_dynamic.dylib"                     \
-// RUN:   | sed -e 's/.*"\(.*libclang_rt.asan_osx_dynamic.dylib\)".*/\1/' \
+// RUN: %tsuki_asan %s -fsanitize=address -### 2>&1                       \
+// RUN:   | grep "libtsuki_rt.asan_osx_dynamic.dylib"                     \
+// RUN:   | sed -e 's/.*"\(.*libtsuki_rt.asan_osx_dynamic.dylib\)".*/\1/' \
 // RUN:   | tr -d '\n' > %t.compiler_runtime_path
 // RUN: nm -g %{readfile:%t.compiler_runtime_path}                                         \
 // RUN:  | grep " [TU] "                                                                   \

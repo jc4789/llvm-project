@@ -197,7 +197,7 @@ implementation.
 
 For `GlobalOp`'s, the processing is a little more complex. We
 currently leverage the `registerTargetGlobalVariable` and
-`getAddrOfDeclareTargetVar` `OMPIRBuilder` functions shared with Clang.
+`getAddrOfDeclareTargetVar` `OMPIRBuilder` functions shared with Tsuki.
 These two functions invoke each other depending on the clauses and options
 provided to the `OMPIRBuilder` (in particular, unified shared memory). Their
 main purposes are the generation of a new global device pointer with a

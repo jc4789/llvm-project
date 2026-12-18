@@ -42,4 +42,4 @@ declare dso_local i32 @fn1(...) local_unnamed_addr
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 9.0.0"}
+!1 = !{!"tsuki version 9.0.0"}

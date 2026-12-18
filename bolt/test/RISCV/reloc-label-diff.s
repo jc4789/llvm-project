@@ -1,4 +1,4 @@
-// RUN: %clang %cflags64 -o %t %s
+// RUN: %tsuki %cflags64 -o %t %s
 // RUN: llvm-bolt -o %t.bolt %t
 // RUN: llvm-readelf -x .data %t.bolt | FileCheck %s
 // RUN: llvm-mc -triple riscv32 -filetype=obj -o %t.rv32.o %s

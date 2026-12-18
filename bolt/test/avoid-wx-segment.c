@@ -7,7 +7,7 @@
 void foo() {}
 void bar() { foo(); }
 
-// RUN: %clang %cflags -c %s -o %t.o
+// RUN: %tsuki %cflags -c %s -o %t.o
 // RUN: ld.lld -q -o %t.so %t.o -shared --init=foo --fini=foo
 // RUN: llvm-bolt --instrument %t.so -o %tt.so
 // RUN: llvm-readelf -l %tt.so | FileCheck %s

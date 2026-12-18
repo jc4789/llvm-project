@@ -1,4 +1,4 @@
-// RUN: %clang_lsan %s -o %t
+// RUN: %tsuki_lsan %s -o %t
 // RUN: %run %t
 
 #include <assert.h>

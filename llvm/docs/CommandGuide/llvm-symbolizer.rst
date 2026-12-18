@@ -76,8 +76,8 @@ These files are built as follows:
 
 .. code-block:: console
 
-  $ clang -g test.cpp -o test.elf
-  $ clang -g -O2 test.cpp -o inlined.elf
+  $ tsuki -g test.cpp -o test.elf
+  $ tsuki -g -O2 test.cpp -o inlined.elf
 
 Example 1 - addresses and object on command-line:
 
@@ -185,7 +185,7 @@ shows --relativenames.
 
   $ pwd
   /tmp
-  $ clang -g foo/test.cpp -o test.elf
+  $ tsuki -g foo/test.cpp -o test.elf
   $ llvm-symbolizer --obj=test.elf 0x4004a0
   main
   /tmp/foo/test.cpp:15:0
@@ -225,7 +225,7 @@ These files are built as follows:
 
 .. code-block:: console
 
-  $ clang -g -O2 -S test.c -o test.s
+  $ tsuki -g -O2 -S test.c -o test.s
   $ llvm-mc -filetype=obj -triple=x86_64-unknown-linux  test.s -o test.o
 
 .. code-block:: console
@@ -369,7 +369,7 @@ OPTIONS
     topmost caller when inlined frames are not shown.
 
   * Prints an address's debug-data discriminator when it is non-zero. One way to
-    produce discriminators is to compile with clang's -fdebug-info-for-profiling.
+    produce discriminators is to compile with tsuki's -fdebug-info-for-profiling.
 
   ``JSON`` style provides a machine-readable output in JSON. If addresses are
     supplied via stdin, the output JSON will be a series of individual objects.
@@ -392,7 +392,7 @@ OPTIONS
     baz() at /tmp/test.cpp:11
     foo() at /tmp/test.cpp:6
 
-    $ clang -g -fdebug-info-for-profiling test.cpp -o profiling.elf
+    $ tsuki -g -fdebug-info-for-profiling test.cpp -o profiling.elf
     $ llvm-symbolizer --output-style=GNU --obj=profiling.elf 0x401167 -p --no-inlines
     main at /tmp/test.cpp:15 (discriminator 2)
 

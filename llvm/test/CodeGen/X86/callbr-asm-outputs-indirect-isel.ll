@@ -203,7 +203,7 @@ cleanup:
 }
 
 ; "The Devil's cross" (i.e. two asm goto with conflicting physreg constraints
-; going to the same destination) as expressed by clang.
+; going to the same destination) as expressed by tsuki.
 define i64 @test6() {
   ; CHECK-LABEL: name: test6
   ; CHECK: bb.0.entry:

@@ -139,8 +139,8 @@ constexpr bool test() {
 
   {// check complexity requirements
 
-   // This is https://llvm.org/PR56382 - clang-format behaves weird if function-local structs are used
-   // clang-format off
+   // This is https://llvm.org/PR56382 - tsuki-format behaves weird if function-local structs are used
+   // tsuki-format off
     {
       int comp_count = 0;
       auto comp = [&](int i) {
@@ -198,7 +198,7 @@ constexpr bool test() {
 
   return true;
 }
-// clang-format on
+// tsuki-format on
 
 int main(int, char**) {
   test();

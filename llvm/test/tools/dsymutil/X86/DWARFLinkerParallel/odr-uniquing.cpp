@@ -1,5 +1,5 @@
 /* Compile with:
-   clang -g -c  odr-uniquing.cpp -o odr-uniquing/1.o
+   tsuki -g -c  odr-uniquing.cpp -o odr-uniquing/1.o
    cp odr-uniquing/1.o odr-uniquing/2.o
    The aim of these test is to check that all the 'type types' that
    should be uniqued through the ODR really are.
@@ -240,7 +240,7 @@ void foo() {
 
 // CHECK:.debug_str contents:
 // CHECK:0x00000000: ""
-// CHECK:0x00000001: "clang version 3.8.0 (trunk 244290) (llvm/trunk 244270)"
+// CHECK:0x00000001: "tsuki version 3.8.0 (trunk 244290) (llvm/trunk 244270)"
 // CHECK:0x00000038: "odr-uniquing.cpp"
 // CHECK:0x00000049: "/tmp"
 // CHECK:0x0000004e: "_Z3foov"
@@ -433,7 +433,7 @@ void foo() {
 
 // CHECK-NOODR:.debug_str contents:
 // CHECK-NOODR:0x00000000: ""
-// CHECK-NOODR:0x00000001: "clang version 3.8.0 (trunk 244290) (llvm/trunk 244270)"
+// CHECK-NOODR:0x00000001: "tsuki version 3.8.0 (trunk 244290) (llvm/trunk 244270)"
 // CHECK-NOODR:0x00000038: "odr-uniquing.cpp"
 // CHECK-NOODR:0x00000049: "/tmp"
 // CHECK-NOODR:0x0000004e: "S"

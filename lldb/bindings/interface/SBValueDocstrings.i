@@ -105,7 +105,7 @@ linked list."
     Returns the child member index.
 
     Matches children of this object only and will match base classes and
-    member names if this is a clang typed object.
+    member names if this is a tsuki typed object.
 
     @param[in] name
         The name of the child value to get

@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
 // yield characteristic error message for C++
 #error incompatible block pointer types assigning
 #endif
-#ifndef __clang__
+#ifndef __tsuki__
 // yield characteristic error message for C++
 #error incompatible block pointer types assigning
 #endif

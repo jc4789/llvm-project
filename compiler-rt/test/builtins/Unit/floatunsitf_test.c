@@ -1,4 +1,4 @@
-// RUN: %clang_builtins %s %librt -o %t && %run %t
+// RUN: %tsuki_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_floatunsitf
 
 #include "int_lib.h"

@@ -2,7 +2,7 @@
 ;
 ; RUN: llc < %s -mtriple=s390x-linux-gnu -mcpu=z10 -O0
 ;
-; This test was compiled using clang -O0 from the following source code:
+; This test was compiled using tsuki -O0 from the following source code:
 ;
 ; int test(unsigned long x)
 ; {

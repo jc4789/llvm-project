@@ -47,5 +47,5 @@ attributes #0 = { nounwind readnone speculatable }
 !4 = distinct !DISubprogram(name: "test_it", scope: !3, file: !3, line: 35, type: !5, scopeLine: 36, unit: !7)
 !5 = !DISubroutineType(types: !6)
 !6 = !{}
-!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
+!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
 !8 = !DILocation(line: 47, column: 2, scope: !2)

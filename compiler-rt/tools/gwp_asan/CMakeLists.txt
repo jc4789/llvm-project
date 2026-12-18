@@ -1,4 +1,4 @@
-# Build the stack trace compressor fuzzer. This will require Clang >= 6.0.0, as
+# Build the stack trace compressor fuzzer. This will require Tsuki >= 6.0.0, as
 # -fsanitize=fuzzer-no-link was not a valid command line flag prior to this.
 if (LLVM_USE_SANITIZE_COVERAGE)
   add_executable(stack_trace_compressor_fuzzer

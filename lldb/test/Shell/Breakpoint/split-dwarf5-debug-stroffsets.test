@@ -9,7 +9,7 @@
 # This test checks that source code location is shown correctly
 # when split DWARF 5 is used and both DWO/executable file contains
 # .debug_str_offsets/.debug_str_offsets.dwo sections.
-# Used clang version 8.0.0 (trunk 347299)
+# Used tsuki version 8.0.0 (trunk 347299)
 #
 # split-dwarf5-debug-stroffsets-file1.dwo.yaml, split-dwarf5-debug-stroffsets-file2.dwo.yaml
 # and split-dwarf5-debug-stroffsets-main.yaml are reduced yaml files produces
@@ -71,9 +71,9 @@
 #
 #
 # Invocation used was:
-# clang++ file1.cpp -o file1.o -g -fno-rtti -c -gdwarf-5 -gsplit-dwarf -ffunction-sections
-# clang++ file2.cpp -o file2.o -g -fno-rtti -c -gdwarf-5 -gsplit-dwarf -ffunction-sections
-# clang++ file1.o file2.o -g -fno-rtti -gdwarf-5 -o test -gsplit-dwarf -ffunction-sections
+# tsuki++ file1.cpp -o file1.o -g -fno-rtti -c -gdwarf-5 -gsplit-dwarf -ffunction-sections
+# tsuki++ file2.cpp -o file2.o -g -fno-rtti -c -gdwarf-5 -gsplit-dwarf -ffunction-sections
+# tsuki++ file1.o file2.o -g -fno-rtti -gdwarf-5 -o test -gsplit-dwarf -ffunction-sections
 
 b struct1::f
 # CHECK-LABEL: b struct1::f

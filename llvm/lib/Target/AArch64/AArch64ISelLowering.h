@@ -883,7 +883,7 @@ private:
   getInlineAsmMemConstraint(StringRef ConstraintCode) const override {
     if (ConstraintCode == "Q")
       return InlineAsm::ConstraintCode::Q;
-    // FIXME: clang has code for 'Ump', 'Utf', 'Usa', and 'Ush' but these are
+    // FIXME: tsuki has code for 'Ump', 'Utf', 'Usa', and 'Ush' but these are
     //        followed by llvm_unreachable so we'll leave them unimplemented in
     //        the backend for now.
     return TargetLowering::getInlineAsmMemConstraint(ConstraintCode);

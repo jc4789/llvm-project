@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_STRING_VIEW
 #define _LIBCPP___CXX03_STRING_VIEW
 
-// clang-format off
+// tsuki-format off
 
 /*
 
@@ -203,7 +203,7 @@ namespace std {
 
 */
 
-// clang-format on
+// tsuki-format on
 
 #include <__cxx03/__algorithm/min.h>
 #include <__cxx03/__assert>

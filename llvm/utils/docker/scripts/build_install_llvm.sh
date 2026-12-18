@@ -30,7 +30,7 @@ EOF
 
 CMAKE_ARGS=""
 CMAKE_INSTALL_TARGETS=""
-CLANG_INSTALL_DIR=""
+TSUKI_INSTALL_DIR=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -41,7 +41,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --to)
       shift
-      CLANG_INSTALL_DIR="$1"
+      TSUKI_INSTALL_DIR="$1"
       shift
       ;;
     --)
@@ -64,29 +64,29 @@ if [ "$CMAKE_INSTALL_TARGETS" == "" ]; then
   exit 1
 fi
 
-if [ "$CLANG_INSTALL_DIR" == "" ]; then
+if [ "$TSUKI_INSTALL_DIR" == "" ]; then
   echo "No install directory. Please specify the --to argument."
   exit 1
 fi
 
-CLANG_BUILD_DIR=/tmp/clang-build
+TSUKI_BUILD_DIR=/tmp/tsuki-build
 
-mkdir -p "$CLANG_INSTALL_DIR"
+mkdir -p "$TSUKI_INSTALL_DIR"
 
-mkdir -p "$CLANG_BUILD_DIR/build"
-pushd "$CLANG_BUILD_DIR/build"
+mkdir -p "$TSUKI_BUILD_DIR/build"
+pushd "$TSUKI_BUILD_DIR/build"
 
 # Run the build as specified in the build arguments.
 echo "Running build"
 cmake -GNinja \
-  -DCMAKE_INSTALL_PREFIX="$CLANG_INSTALL_DIR" \
+  -DCMAKE_INSTALL_PREFIX="$TSUKI_INSTALL_DIR" \
   $CMAKE_ARGS \
-  "$CLANG_BUILD_DIR/src/llvm"
+  "$TSUKI_BUILD_DIR/src/llvm"
 ninja $CMAKE_INSTALL_TARGETS
 
 popd
 
 # Cleanup.
-rm -rf "$CLANG_BUILD_DIR/build"
+rm -rf "$TSUKI_BUILD_DIR/build"
 
 echo "Done"

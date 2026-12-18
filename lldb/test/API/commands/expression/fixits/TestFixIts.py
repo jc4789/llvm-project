@@ -160,7 +160,7 @@ class ExprCommandWithFixits(TestBase):
         self.assertIn("using declaration resolved to type without 'typename'", errmsg)
         self.assertIn("fixed expression suggested:", errmsg)
         self.assertIn("using typename T::TypeDef", errmsg)
-        # The second Fix-It shouldn't be suggested here as Clang should have
+        # The second Fix-It shouldn't be suggested here as Tsuki should have
         # aborted the parsing process.
         self.assertNotIn("i->m", errmsg)
 

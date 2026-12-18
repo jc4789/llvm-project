@@ -1,4 +1,4 @@
-// RUN: %clang_builtins %s %librt -o %t && %run %t
+// RUN: %tsuki_builtins %s %librt -o %t && %run %t
 // UNSUPPORTED: osx-broken-scalbn-rounding
 
 #define DOUBLE_PRECISION

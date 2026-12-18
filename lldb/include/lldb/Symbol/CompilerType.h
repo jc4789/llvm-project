@@ -41,7 +41,7 @@ public:
   /// This constructor should only be called from the respective TypeSystem
   /// implementation.
   ///
-  /// \see lldb_private::TypeSystemClang::GetType(clang::QualType)
+  /// \see lldb_private::TypeSystemTsuki::GetType(tsuki::QualType)
   CompilerType(lldb::TypeSystemWP type_system,
                lldb::opaque_compiler_type_t type);
 
@@ -241,11 +241,11 @@ public:
   /// denote that we're in a recursive check of virtual base classes and we
   /// have already seen a virtual base class (so should only check direct
   /// base classes).
-  /// Note: This may only be defined in TypeSystemClang.
+  /// Note: This may only be defined in TypeSystemTsuki.
   bool IsVirtualBase(CompilerType target_base, CompilerType *virtual_base,
                      bool carry_virtual = false) const;
 
-  /// This may only be defined in TypeSystemClang.
+  /// This may only be defined in TypeSystemTsuki.
   bool IsContextuallyConvertibleToBool() const;
 
   bool IsBasicType() const;
@@ -463,13 +463,13 @@ public:
       uint64_t &language_flags) const;
 
   /// Lookup a child given a name. This function will match base class names and
-  /// member member names in "clang_type" only, not descendants.
+  /// member member names in "tsuki_type" only, not descendants.
   llvm::Expected<uint32_t>
   GetIndexOfChildWithName(llvm::StringRef name,
                           bool omit_empty_base_classes) const;
 
   /// Lookup a child member given a name. This function will match member names
-  /// only and will descend into "clang_type" children in search for the first
+  /// only and will descend into "tsuki_type" children in search for the first
   /// member in this class, or any base class that matches "name".
   ///
   /// \param child_indexes returns an index path for the result.

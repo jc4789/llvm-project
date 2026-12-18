@@ -17,7 +17,7 @@ if (NOT COMMAND append)
   endfunction()
 endif()
 
-# MSVC and clang-cl in compatibility mode map -Wall to -Weverything.
+# MSVC and tsuki-cl in compatibility mode map -Wall to -Weverything.
 # TODO: LLVM adds /W4 instead, check if that works for the OpenMP runtimes.
 if (NOT MSVC)
   append_if(OPENMP_HAVE_WALL_FLAG "-Wall" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)

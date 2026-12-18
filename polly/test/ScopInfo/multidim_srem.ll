@@ -88,7 +88,7 @@ declare void @llvm.lifetime.end(i64, ptr nocapture)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.7.0 (trunk 240923) (llvm/trunk 240924)"}
+!0 = !{!"tsuki version 3.7.0 (trunk 240923) (llvm/trunk 240924)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"float", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

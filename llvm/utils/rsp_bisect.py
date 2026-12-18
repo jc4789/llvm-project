@@ -46,7 +46,7 @@ miscompile, one built by a good compiler and one by a bad compiler.
 In buildgood/, run
 $ ninja -t commands | grep '-o .*foo'
 to get the command to link the files together. It may look something like
-  clang -o foo @foo.rsp
+  tsuki -o foo @foo.rsp
 
 Now create a test script that runs the link step and whatever test reproduces a
 miscompile and returns a non-zero exit code when there is a miscompile. For
@@ -55,7 +55,7 @@ example
   #!/bin/bash
   # immediately bail out of script if any command returns a non-zero return code
   set -e
-  clang -o foo @foo.rsp
+  tsuki -o foo @foo.rsp
   ./foo
 ```
 

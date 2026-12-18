@@ -6,7 +6,7 @@
 ;; covers the translation of a SCEVCastExpr to DIExpression containg 
 ;; DW_OP_LLVM_CONVERT. This IR produced from:
 ;;
-;; clang -S -emit-llvm -Xclang -disable-llvm-passes -g lsr-basic.cpp -o
+;; tsuki -S -emit-llvm -Xtsuki -disable-llvm-passes -g lsr-basic.cpp -o
 ;; Then executing opt -O2 up to the the loopFullUnroll pass.
 ;; void mul_pow_of_2_to_shift(unsigned size, unsigned *data) {
 ;; 
@@ -65,7 +65,7 @@ attributes #0 = { nofree nosync nounwind readnone speculatable willreturn }
 !llvm.module.flags = !{!84, !85, !86, !87, !88}
 !llvm.ident = !{!89}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, imports: !3, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, imports: !3, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "cast.cpp", directory: "/test")
 !2 = !{}
 !3 = !{!4, !12, !16, !20, !24, !27, !29, !31, !33, !35, !37, !39, !41, !44, !46, !51, !55, !59, !63, !65, !67, !69, !71, !73, !75, !77, !79, !82}
@@ -154,7 +154,7 @@ attributes #0 = { nofree nosync nounwind readnone speculatable willreturn }
 !86 = !{i32 1, !"wchar_size", i32 4}
 !87 = !{i32 7, !"uwtable", i32 1}
 !88 = !{i32 7, !"frame-pointer", i32 2}
-!89 = !{!"clang version 13.0.0"}
+!89 = !{!"tsuki version 13.0.0"}
 !90 = distinct !DISubprogram(name: "zext_scev", linkageName: "_Z9zext_scevPljs", scope: !1, file: !1, line: 4, type: !91, scopeLine: 4, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !91 = !DISubroutineType(types: !92)
 !92 = !{null, !93, !56, !13}

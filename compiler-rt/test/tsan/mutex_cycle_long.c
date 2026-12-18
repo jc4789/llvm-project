@@ -1,4 +1,4 @@
-// RUN: %clangxx_tsan %s -o %t
+// RUN: %tsukixx_tsan %s -o %t
 // RUN: not %run %t 5 2>&1 | FileCheck %s
 // RUN: not %run %t 10 2>&1 | FileCheck %s
 // RUN: not %run %t 15 2>&1 | FileCheck %s

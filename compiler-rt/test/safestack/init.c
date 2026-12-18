@@ -1,4 +1,4 @@
-// RUN: %clang_safestack %s -o %t
+// RUN: %tsuki_safestack %s -o %t
 // RUN: %run %t
 
 // Basic smoke test for the runtime library.

@@ -1,0 +1,17 @@
+executable("pp-trace") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Options",
+    "//tsuki/lib/Serialization",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "PPCallbacksTracker.cpp",
+    "PPTrace.cpp",
+  ]
+}

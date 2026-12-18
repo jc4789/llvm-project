@@ -14,11 +14,11 @@
 #ifndef _LIBSYCL_CL_SYCL_HPP
 #define _LIBSYCL_CL_SYCL_HPP
 
-#if defined(__clang__)
-#  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wpedantic"
+#if defined(__tsuki__)
+#  pragma tsuki diagnostic push
+#  pragma tsuki diagnostic ignored "-Wpedantic"
 #  warning "CL/sycl.hpp is deprecated, use sycl/sycl.hpp"
-#  pragma clang diagnostic pop
+#  pragma tsuki diagnostic pop
 #endif
 
 #include <sycl/sycl.hpp>

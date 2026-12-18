@@ -18,7 +18,7 @@
 ; . there is always one local variable to check that is accessed
 ;   correctly
 ;
-; The LLVM-IR below was produced by clang on the following C++ code:
+; The LLVM-IR below was produced by tsuki on the following C++ code:
 ;extern "C" int g();
 ;extern "C" int novla_nodynamicrealign_call(int i1, int i2, int i3, int i4, int i5, int i6, int i7, int i8, int i9, int i10,
 ;                                             double d1, double d2, double d3, double d4, double d5, double d6, double d7, double d8, double d9, double d10)

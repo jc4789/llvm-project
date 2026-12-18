@@ -1,4 +1,4 @@
-// RUN: %clangxx %s -o %t
+// RUN: %tsukixx %s -o %t
 // RUN: %env_tool_opts=enable_symbolizer_markup=1 %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: linux

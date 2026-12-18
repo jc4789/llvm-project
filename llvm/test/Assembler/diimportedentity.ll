@@ -12,7 +12,7 @@
 !8 = !DISubroutineType(types: !9)
 !9 = !{null}
 
-!1 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
+!1 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
                              file: !2,
                              isOptimized: true, flags: "-O2",
                              splitDebugFilename: "abc.debug", emissionKind: 2)

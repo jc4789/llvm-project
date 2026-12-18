@@ -22,7 +22,7 @@
   !llvm.ident = !{!8}
   !llvm.errno.tbaa = !{!9}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 22.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 22.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
   !1 = !DIFile(filename: "c1.i", directory: "/")
   !2 = !{i32 7, !"Dwarf Version", i32 5}
   !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -30,7 +30,7 @@
   !5 = !{i32 7, !"uwtable", i32 2}
   !6 = !{i32 7, !"frame-pointer", i32 4}
   !7 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-  !8 = !{!"clang version 22.0.0git"}
+  !8 = !{!"tsuki version 22.0.0git"}
   !9 = !{!10, !10, i64 0}
   !10 = !{!"int", !11, i64 0}
   !11 = !{!"omnipotent char", !12, i64 0}

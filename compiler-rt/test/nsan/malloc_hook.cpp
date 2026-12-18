@@ -1,4 +1,4 @@
-// RUN: %clangxx_nsan %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_nsan %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <sanitizer/allocator_interface.h>
 #include <stdlib.h>

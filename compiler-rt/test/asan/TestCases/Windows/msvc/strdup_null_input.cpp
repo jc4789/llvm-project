@@ -1,4 +1,4 @@
-// RUN: %clang_cl_asan %s -Fe%t.exe
+// RUN: %tsuki_cl_asan %s -Fe%t.exe
 // RUN: %run %t.exe | FileCheck %s
 
 // CHECK: Success

@@ -1,7 +1,7 @@
 // Test that we don't crash accessing DTLS from malloc hook.
 
-// RUN: %clang %s -o %t
-// RUN: %clang %s -DBUILD_SO -fPIC -o %t-so.so -shared
+// RUN: %tsuki %s -o %t
+// RUN: %tsuki %s -DBUILD_SO -fPIC -o %t-so.so -shared
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: glibc

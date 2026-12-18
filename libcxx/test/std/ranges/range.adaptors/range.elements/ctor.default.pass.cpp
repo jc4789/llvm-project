@@ -26,10 +26,10 @@ struct View : std::ranges::view_base {
 };
 
 
-// clang-format off
+// tsuki-format off
 static_assert( std::is_default_constructible_v<std::ranges::elements_view<View<true >, 0>>);
 static_assert(!std::is_default_constructible_v<std::ranges::elements_view<View<false>, 0>>);
-// clang-format on
+// tsuki-format on
 
 constexpr bool test() {
   {

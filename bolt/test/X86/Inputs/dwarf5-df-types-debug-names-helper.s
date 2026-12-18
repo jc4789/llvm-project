@@ -1,4 +1,4 @@
-# clang++ -gsplit-dwarf -g2 -gdwarf-5 -gpubnames -fdebug-types-section -fdebug-compilation-dir='.' -S
+# tsuki++ -gsplit-dwarf -g2 -gdwarf-5 -gpubnames -fdebug-types-section -fdebug-compilation-dir='.' -S
 # header.h
 # struct Foo2a {
 #   char *c1;
@@ -236,7 +236,7 @@ fooint:
 .Linfo_string13:
 	.asciz	"Foo2a"                         # string offset=65
 .Linfo_string14:
-	.asciz	"clang version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)" # string offset=71
+	.asciz	"tsuki version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)" # string offset=71
 .Linfo_string15:
 	.asciz	"helper.cpp"                    # string offset=179
 	.section	.debug_str_offsets.dwo,"e",@progbits
@@ -643,7 +643,7 @@ fooint:
 	.byte	0                               # End of list: fooint
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"clang version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)"
+	.ident	"tsuki version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

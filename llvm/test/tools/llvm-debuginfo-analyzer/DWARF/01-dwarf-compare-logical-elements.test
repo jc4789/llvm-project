@@ -21,15 +21,15 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=view \
 ; RUN:                         --print=symbols,types \
-; RUN:                         %p/Inputs/test-dwarf-clang.o \
+; RUN:                         %p/Inputs/test-dwarf-tsuki.o \
 ; RUN:                         %p/Inputs/test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
-; ONE:      Reference: 'test-dwarf-clang.o'
+; ONE:      Reference: 'test-dwarf-tsuki.o'
 ; ONE-NEXT: Target:    'test-dwarf-gcc.o'
 ; ONE-EMPTY:
 ; ONE-NEXT: Logical View:
-; ONE-NEXT:  [000]           {File} 'test-dwarf-clang.o'
+; ONE-NEXT:  [000]           {File} 'test-dwarf-tsuki.o'
 ; ONE-EMPTY:
 ; ONE-NEXT:  [001]             {CompileUnit} 'test.cpp'
 ; ONE-NEXT:  [002]     1         {TypeAlias} 'INTPTR' -> '* const int'
@@ -50,11 +50,11 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
-; RUN:                         %p/Inputs/test-dwarf-clang.o \
+; RUN:                         %p/Inputs/test-dwarf-tsuki.o \
 ; RUN:                         %p/Inputs/test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
-; TWO:      Reference: 'test-dwarf-clang.o'
+; TWO:      Reference: 'test-dwarf-tsuki.o'
 ; TWO-NEXT: Target:    'test-dwarf-gcc.o'
 ; TWO-EMPTY:
 ; TWO-NEXT: (1) Missing Types:
@@ -80,11 +80,11 @@
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
 ; RUN:                         %p/Inputs/test-dwarf-gcc.o \
-; RUN:                         %p/Inputs/test-dwarf-clang.o 2>&1 | \
+; RUN:                         %p/Inputs/test-dwarf-tsuki.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THR %s
 
 ; THR:      Reference: 'test-dwarf-gcc.o'
-; THR-NEXT: Target:    'test-dwarf-clang.o'
+; THR-NEXT: Target:    'test-dwarf-tsuki.o'
 ; THR-EMPTY:
 ; THR-NEXT: (1) Missing Types:
 ; THR-NEXT: -[004]     4     {TypeAlias} 'INTEGER' -> 'int'

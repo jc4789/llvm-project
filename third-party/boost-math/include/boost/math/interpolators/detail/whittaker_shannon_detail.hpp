@@ -36,7 +36,7 @@ public:
         Real z = x;
         auto it = m_y.begin();
 
-        // For some reason, neither clang nor g++ will cache the address of m_y.end() in a register.
+        // For some reason, neither tsuki nor g++ will cache the address of m_y.end() in a register.
         // Hence make a copy of it:
         auto end = m_y.end();
         while(it != end)

@@ -76,7 +76,7 @@ declare <2 x double> @llvm.ppc.vsx.xvmaxdp(<2 x double>, <2 x double>)
 
 ; Generated from C source:
 
-; % clang -O1 -maltivec -mvsx -S -emit-llvm vsx-minmax.c
+; % tsuki -O1 -maltivec -mvsx -S -emit-llvm vsx-minmax.c
 ;
 ;volatile vector float vf = { -1.5, 2.5, -3.5, 4.5 };
 ;vector double vd = { 3.5, -7.5 };

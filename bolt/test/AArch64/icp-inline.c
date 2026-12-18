@@ -1,6 +1,6 @@
 // This test verifies inlining after indirect call promotion on AArch64.
 
-// RUN: %clang %cflags -O0 %s -o %t.exe -Wl,-q
+// RUN: %tsuki %cflags -O0 %s -o %t.exe -Wl,-q
 // RUN: link_fdata %s %t.exe %t.fdata
 // RUN: llvm-bolt %t.exe --icp=calls --icp-calls-topn=1 \
 // RUN:   --inline-small-functions -o %t.null --lite=0 --assume-abi \

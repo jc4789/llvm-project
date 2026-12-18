@@ -49,9 +49,9 @@ Watchpoint::Watchpoint(Target &target, lldb::addr_t addr, uint32_t size,
           m_type =
               ts->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 8 * size);
         } else {
-          CompilerType clang_uint8_type =
+          CompilerType tsuki_uint8_type =
               ts->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 8);
-          m_type = clang_uint8_type.GetArrayType(size);
+          m_type = tsuki_uint8_type.GetArrayType(size);
         }
       } else
         LLDB_LOG_ERROR(GetLog(LLDBLog::Watchpoints), std::move(err),

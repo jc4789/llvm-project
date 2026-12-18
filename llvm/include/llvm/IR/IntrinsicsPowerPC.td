@@ -18,7 +18,7 @@
 let TargetPrefix = "ppc" in {  // All intrinsics start with "llvm.ppc.".
   // dcba/dcbf/dcbi/dcbst/dcbt/dcbz/dcbzl(PPC970) instructions.
   def int_ppc_dcba  : Intrinsic<[], [llvm_ptr_ty], []>;
-  def int_ppc_dcbf : ClangBuiltin<"__builtin_dcbf">,
+  def int_ppc_dcbf : TsukiBuiltin<"__builtin_dcbf">,
                       Intrinsic<[], [llvm_ptr_ty], [IntrArgMemOnly]>;
   def int_ppc_dcbfps : Intrinsic<[], [llvm_ptr_ty], [IntrArgMemOnly]>;
   def int_ppc_dcbstps : Intrinsic<[], [llvm_ptr_ty], [IntrArgMemOnly]>;
@@ -30,164 +30,164 @@ let TargetPrefix = "ppc" in {  // All intrinsics start with "llvm.ppc.".
   def int_ppc_dcbzl : Intrinsic<[], [llvm_ptr_ty], []>;
 
   // Emit pseudo instruction as fence of instruction motion
-  def int_ppc_fence : ClangBuiltin<"__builtin_ppc_fence">,
+  def int_ppc_fence : TsukiBuiltin<"__builtin_ppc_fence">,
                       DefaultAttrsIntrinsic<[], [],
                                             [IntrNoMerge, IntrHasSideEffects]>;
 
   // Get content from current FPSCR register
-  def int_ppc_readflm : ClangBuiltin<"__builtin_readflm">,
+  def int_ppc_readflm : TsukiBuiltin<"__builtin_readflm">,
                         DefaultAttrsIntrinsic<[llvm_double_ty], [],
                                               [IntrNoMerge, IntrHasSideEffects]>;
-  def int_ppc_mffsl : ClangBuiltin<"__builtin_ppc_mffsl">,
+  def int_ppc_mffsl : TsukiBuiltin<"__builtin_ppc_mffsl">,
                       DefaultAttrsIntrinsic<[llvm_double_ty], [],
                                             [IntrNoMerge, IntrHasSideEffects]>;
 
   // Set FPSCR register, and return previous content
-  def int_ppc_setflm : ClangBuiltin<"__builtin_setflm">,
+  def int_ppc_setflm : TsukiBuiltin<"__builtin_setflm">,
                        DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty],
                                              [IntrHasSideEffects]>;
 
   // Intrinsics for [double]word extended forms of divide instructions
-  def int_ppc_divwe : ClangBuiltin<"__builtin_divwe">,
+  def int_ppc_divwe : TsukiBuiltin<"__builtin_divwe">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_divweu : ClangBuiltin<"__builtin_divweu">,
+  def int_ppc_divweu : TsukiBuiltin<"__builtin_divweu">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_divde : ClangBuiltin<"__builtin_divde">,
+  def int_ppc_divde : TsukiBuiltin<"__builtin_divde">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_divdeu : ClangBuiltin<"__builtin_divdeu">,
+  def int_ppc_divdeu : TsukiBuiltin<"__builtin_divdeu">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_unpack_longdouble : ClangBuiltin<"__builtin_unpack_longdouble">,
+  def int_ppc_unpack_longdouble : TsukiBuiltin<"__builtin_unpack_longdouble">,
       DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_ppcf128_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_pack_longdouble : ClangBuiltin<"__builtin_pack_longdouble">,
+  def int_ppc_pack_longdouble : TsukiBuiltin<"__builtin_pack_longdouble">,
       DefaultAttrsIntrinsic<[llvm_ppcf128_ty], [llvm_double_ty, llvm_double_ty],
                             [IntrNoMem]>;
 
   // Generate a random number
-  def int_ppc_darn : ClangBuiltin<"__builtin_darn">,
+  def int_ppc_darn : TsukiBuiltin<"__builtin_darn">,
                      DefaultAttrsIntrinsic<[llvm_i64_ty], [],
                                            [IntrNoMerge, IntrHasSideEffects]>;
-  def int_ppc_darnraw : ClangBuiltin<"__builtin_darn_raw">,
+  def int_ppc_darnraw : TsukiBuiltin<"__builtin_darn_raw">,
                      DefaultAttrsIntrinsic<[llvm_i64_ty], [],
                                            [IntrNoMerge, IntrHasSideEffects]>;
-  def int_ppc_darn32 : ClangBuiltin<"__builtin_darn_32">,
+  def int_ppc_darn32 : TsukiBuiltin<"__builtin_darn_32">,
                      DefaultAttrsIntrinsic<[llvm_i32_ty], [],
                                            [IntrNoMerge, IntrHasSideEffects]>;
 
   // Bit permute doubleword
-  def int_ppc_bpermd : ClangBuiltin<"__builtin_bpermd">,
+  def int_ppc_bpermd : TsukiBuiltin<"__builtin_bpermd">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                             [IntrNoMem]>;
 
   // Parallel Bits Deposit/Extract Doubleword Builtins.
   def int_ppc_pdepd
-      : ClangBuiltin<"__builtin_pdepd">,
+      : TsukiBuiltin<"__builtin_pdepd">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_pextd
-      : ClangBuiltin<"__builtin_pextd">,
+      : TsukiBuiltin<"__builtin_pextd">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
 
   // Centrifuge Doubleword Builtin.
   def int_ppc_cfuged
-      : ClangBuiltin<"__builtin_cfuged">,
+      : TsukiBuiltin<"__builtin_cfuged">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
 
   // Count Leading / Trailing Zeroes under bit Mask Builtins.
   def int_ppc_cntlzdm
-      : ClangBuiltin<"__builtin_cntlzdm">,
+      : TsukiBuiltin<"__builtin_cntlzdm">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_cnttzdm
-      : ClangBuiltin<"__builtin_cnttzdm">,
+      : TsukiBuiltin<"__builtin_cnttzdm">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
 
   def int_ppc_truncf128_round_to_odd
-      : ClangBuiltin<"__builtin_truncf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_truncf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_f128_ty], [IntrNoMem]>;
   def int_ppc_sqrtf128_round_to_odd
-      : ClangBuiltin<"__builtin_sqrtf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_sqrtf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_f128_ty], [llvm_f128_ty], [IntrNoMem]>;
   def int_ppc_addf128_round_to_odd
-      : ClangBuiltin<"__builtin_addf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_addf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_f128_ty], [llvm_f128_ty,llvm_f128_ty],
                               [IntrNoMem]>;
   def int_ppc_subf128_round_to_odd
-      : ClangBuiltin<"__builtin_subf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_subf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_f128_ty], [llvm_f128_ty,llvm_f128_ty],
                               [IntrNoMem]>;
   def int_ppc_mulf128_round_to_odd
-      : ClangBuiltin<"__builtin_mulf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_mulf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_f128_ty], [llvm_f128_ty,llvm_f128_ty],
                               [IntrNoMem]>;
   def int_ppc_divf128_round_to_odd
-      : ClangBuiltin<"__builtin_divf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_divf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_f128_ty], [llvm_f128_ty,llvm_f128_ty],
                               [IntrNoMem]>;
   def int_ppc_fmaf128_round_to_odd
-      : ClangBuiltin<"__builtin_fmaf128_round_to_odd">,
+      : TsukiBuiltin<"__builtin_fmaf128_round_to_odd">,
         DefaultAttrsIntrinsic<[llvm_f128_ty],
                               [llvm_f128_ty,llvm_f128_ty,llvm_f128_ty],
                               [IntrNoMem]>;
   def int_ppc_scalar_extract_expq
-      : ClangBuiltin<"__builtin_vsx_scalar_extract_expq">,
+      : TsukiBuiltin<"__builtin_vsx_scalar_extract_expq">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_f128_ty], [IntrNoMem]>;
   def int_ppc_scalar_insert_exp_qp
-      : ClangBuiltin<"__builtin_vsx_scalar_insert_exp_qp">,
+      : TsukiBuiltin<"__builtin_vsx_scalar_insert_exp_qp">,
         DefaultAttrsIntrinsic<[llvm_f128_ty], [llvm_f128_ty, llvm_i64_ty],
                               [IntrNoMem]>;
 
   // Intrinsics defined to maintain XL compatibility
   def int_ppc_tdw
-      : ClangBuiltin<"__builtin_ppc_tdw">,
+      : TsukiBuiltin<"__builtin_ppc_tdw">,
         Intrinsic <[], [llvm_i64_ty, llvm_i64_ty, llvm_i32_ty], [ImmArg<ArgIndex<2>>]>;
   def int_ppc_tw
-      : ClangBuiltin<"__builtin_ppc_tw">,
+      : TsukiBuiltin<"__builtin_ppc_tw">,
         Intrinsic <[], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], [ImmArg<ArgIndex<2>>]>;
   def int_ppc_trapd
-      : ClangBuiltin<"__builtin_ppc_trapd">,
+      : TsukiBuiltin<"__builtin_ppc_trapd">,
         Intrinsic <[], [llvm_i64_ty], []>;
   def int_ppc_trap
-      : ClangBuiltin<"__builtin_ppc_trap">,
+      : TsukiBuiltin<"__builtin_ppc_trap">,
         Intrinsic <[], [llvm_i32_ty], []>;
   def int_ppc_fcfid
-      : ClangBuiltin<"__builtin_ppc_fcfid">,
+      : TsukiBuiltin<"__builtin_ppc_fcfid">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fcfud
-      : ClangBuiltin<"__builtin_ppc_fcfud">,
+      : TsukiBuiltin<"__builtin_ppc_fcfud">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fctid
-      : ClangBuiltin<"__builtin_ppc_fctid">,
+      : TsukiBuiltin<"__builtin_ppc_fctid">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fctidz
-      : ClangBuiltin<"__builtin_ppc_fctidz">,
+      : TsukiBuiltin<"__builtin_ppc_fctidz">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fctiw
-      : ClangBuiltin<"__builtin_ppc_fctiw">,
+      : TsukiBuiltin<"__builtin_ppc_fctiw">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fctiwz
-      : ClangBuiltin<"__builtin_ppc_fctiwz">,
+      : TsukiBuiltin<"__builtin_ppc_fctiwz">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fctudz
-      : ClangBuiltin<"__builtin_ppc_fctudz">,
+      : TsukiBuiltin<"__builtin_ppc_fctudz">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fctuwz
-      : ClangBuiltin<"__builtin_ppc_fctuwz">,
+      : TsukiBuiltin<"__builtin_ppc_fctuwz">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_rlwimi
-      : ClangBuiltin<"__builtin_ppc_rlwimi">,
+      : TsukiBuiltin<"__builtin_ppc_rlwimi">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty, llvm_i32_ty],
                               [IntrNoMem, ImmArg<ArgIndex<2>>, ImmArg<ArgIndex<3>>]>;
   def int_ppc_rlwnm
-      : ClangBuiltin<"__builtin_ppc_rlwnm">,
+      : TsukiBuiltin<"__builtin_ppc_rlwnm">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty],
                               [IntrNoMem, ImmArg<ArgIndex<2>>]>;
   def int_ppc_rldimi
@@ -242,14 +242,14 @@ let TargetPrefix = "ppc" in {  // All PPC intrinsics start with "llvm.ppc.".
   class PowerPC_Vec_Intrinsic<string GCCIntSuffix, list<LLVMType> ret_types,
                               list<LLVMType> param_types,
                               list<IntrinsicProperty> properties>
-    : ClangBuiltin<!strconcat("__builtin_altivec_", GCCIntSuffix)>,
+    : TsukiBuiltin<!strconcat("__builtin_altivec_", GCCIntSuffix)>,
       DefaultAttrsIntrinsic<ret_types, param_types, properties>;
 
   /// PowerPC_VSX_Intrinsic - Base class for all VSX intrinsics.
   class PowerPC_VSX_Intrinsic<string GCCIntSuffix, list<LLVMType> ret_types,
                               list<LLVMType> param_types,
                               list<IntrinsicProperty> properties>
-    : ClangBuiltin<!strconcat("__builtin_vsx_", GCCIntSuffix)>,
+    : TsukiBuiltin<!strconcat("__builtin_vsx_", GCCIntSuffix)>,
       DefaultAttrsIntrinsic<ret_types, param_types, properties>;
 }
 
@@ -398,31 +398,31 @@ class PowerPC_VSX_WWW_Intrinsic<string GCCIntSuffix>
 
 let TargetPrefix = "ppc" in {  // All intrinsics start with "llvm.ppc.".
   // Data Stream Control.
-  def int_ppc_altivec_dss : ClangBuiltin<"__builtin_altivec_dss">,
+  def int_ppc_altivec_dss : TsukiBuiltin<"__builtin_altivec_dss">,
               Intrinsic<[], [llvm_i32_ty], []>;
-  def int_ppc_altivec_dssall : ClangBuiltin<"__builtin_altivec_dssall">,
+  def int_ppc_altivec_dssall : TsukiBuiltin<"__builtin_altivec_dssall">,
               Intrinsic<[], [], []>;
-  def int_ppc_altivec_dst : ClangBuiltin<"__builtin_altivec_dst">,
+  def int_ppc_altivec_dst : TsukiBuiltin<"__builtin_altivec_dst">,
               Intrinsic<[],
                         [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty],
                         []>;
-  def int_ppc_altivec_dstt : ClangBuiltin<"__builtin_altivec_dstt">,
+  def int_ppc_altivec_dstt : TsukiBuiltin<"__builtin_altivec_dstt">,
               Intrinsic<[],
                         [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty],
                         []>;
-  def int_ppc_altivec_dstst : ClangBuiltin<"__builtin_altivec_dstst">,
+  def int_ppc_altivec_dstst : TsukiBuiltin<"__builtin_altivec_dstst">,
               Intrinsic<[],
                         [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty],
                         []>;
-  def int_ppc_altivec_dststt : ClangBuiltin<"__builtin_altivec_dststt">,
+  def int_ppc_altivec_dststt : TsukiBuiltin<"__builtin_altivec_dststt">,
               Intrinsic<[],
                         [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty],
                         []>;
 
   // VSCR access.
-  def int_ppc_altivec_mfvscr : ClangBuiltin<"__builtin_altivec_mfvscr">,
+  def int_ppc_altivec_mfvscr : TsukiBuiltin<"__builtin_altivec_mfvscr">,
               Intrinsic<[llvm_v8i16_ty], [], [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_mtvscr : ClangBuiltin<"__builtin_altivec_mtvscr">,
+  def int_ppc_altivec_mtvscr : TsukiBuiltin<"__builtin_altivec_mtvscr">,
               Intrinsic<[], [llvm_v4i32_ty], [IntrNoMem, IntrHasSideEffects]>;
 
 
@@ -463,437 +463,437 @@ let TargetPrefix = "ppc" in {  // All intrinsics start with "llvm.ppc.".
                                     [IntrWriteMem, IntrArgMemOnly]>;
 
   // Comparisons setting a vector.
-  def int_ppc_altivec_vcmpbfp : ClangBuiltin<"__builtin_altivec_vcmpbfp">,
+  def int_ppc_altivec_vcmpbfp : TsukiBuiltin<"__builtin_altivec_vcmpbfp">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4f32_ty, llvm_v4f32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpeqfp : ClangBuiltin<"__builtin_altivec_vcmpeqfp">,
+  def int_ppc_altivec_vcmpeqfp : TsukiBuiltin<"__builtin_altivec_vcmpeqfp">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4f32_ty, llvm_v4f32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgefp : ClangBuiltin<"__builtin_altivec_vcmpgefp">,
+  def int_ppc_altivec_vcmpgefp : TsukiBuiltin<"__builtin_altivec_vcmpgefp">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4f32_ty, llvm_v4f32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtfp : ClangBuiltin<"__builtin_altivec_vcmpgtfp">,
+  def int_ppc_altivec_vcmpgtfp : TsukiBuiltin<"__builtin_altivec_vcmpgtfp">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4f32_ty, llvm_v4f32_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequd : ClangBuiltin<"__builtin_altivec_vcmpequd">,
+  def int_ppc_altivec_vcmpequd : TsukiBuiltin<"__builtin_altivec_vcmpequd">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsd : ClangBuiltin<"__builtin_altivec_vcmpgtsd">,
+  def int_ppc_altivec_vcmpgtsd : TsukiBuiltin<"__builtin_altivec_vcmpgtsd">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtud : ClangBuiltin<"__builtin_altivec_vcmpgtud">,
+  def int_ppc_altivec_vcmpgtud : TsukiBuiltin<"__builtin_altivec_vcmpgtud">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequw : ClangBuiltin<"__builtin_altivec_vcmpequw">,
+  def int_ppc_altivec_vcmpequw : TsukiBuiltin<"__builtin_altivec_vcmpequw">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsw : ClangBuiltin<"__builtin_altivec_vcmpgtsw">,
+  def int_ppc_altivec_vcmpgtsw : TsukiBuiltin<"__builtin_altivec_vcmpgtsw">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtuw : ClangBuiltin<"__builtin_altivec_vcmpgtuw">,
+  def int_ppc_altivec_vcmpgtuw : TsukiBuiltin<"__builtin_altivec_vcmpgtuw">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnew : ClangBuiltin<"__builtin_altivec_vcmpnew">,
+  def int_ppc_altivec_vcmpnew : TsukiBuiltin<"__builtin_altivec_vcmpnew">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnezw : ClangBuiltin<"__builtin_altivec_vcmpnezw">,
+  def int_ppc_altivec_vcmpnezw : TsukiBuiltin<"__builtin_altivec_vcmpnezw">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequh : ClangBuiltin<"__builtin_altivec_vcmpequh">,
+  def int_ppc_altivec_vcmpequh : TsukiBuiltin<"__builtin_altivec_vcmpequh">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsh : ClangBuiltin<"__builtin_altivec_vcmpgtsh">,
+  def int_ppc_altivec_vcmpgtsh : TsukiBuiltin<"__builtin_altivec_vcmpgtsh">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtuh : ClangBuiltin<"__builtin_altivec_vcmpgtuh">,
+  def int_ppc_altivec_vcmpgtuh : TsukiBuiltin<"__builtin_altivec_vcmpgtuh">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpneh : ClangBuiltin<"__builtin_altivec_vcmpneh">,
+  def int_ppc_altivec_vcmpneh : TsukiBuiltin<"__builtin_altivec_vcmpneh">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnezh : ClangBuiltin<"__builtin_altivec_vcmpnezh">,
+  def int_ppc_altivec_vcmpnezh : TsukiBuiltin<"__builtin_altivec_vcmpnezh">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequb : ClangBuiltin<"__builtin_altivec_vcmpequb">,
+  def int_ppc_altivec_vcmpequb : TsukiBuiltin<"__builtin_altivec_vcmpequb">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsb : ClangBuiltin<"__builtin_altivec_vcmpgtsb">,
+  def int_ppc_altivec_vcmpgtsb : TsukiBuiltin<"__builtin_altivec_vcmpgtsb">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtub : ClangBuiltin<"__builtin_altivec_vcmpgtub">,
+  def int_ppc_altivec_vcmpgtub : TsukiBuiltin<"__builtin_altivec_vcmpgtub">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpneb : ClangBuiltin<"__builtin_altivec_vcmpneb">,
+  def int_ppc_altivec_vcmpneb : TsukiBuiltin<"__builtin_altivec_vcmpneb">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnezb : ClangBuiltin<"__builtin_altivec_vcmpnezb">,
+  def int_ppc_altivec_vcmpnezb : TsukiBuiltin<"__builtin_altivec_vcmpnezb">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequq : ClangBuiltin<"__builtin_altivec_vcmpequq">,
+  def int_ppc_altivec_vcmpequq : TsukiBuiltin<"__builtin_altivec_vcmpequq">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsq : ClangBuiltin<"__builtin_altivec_vcmpgtsq">,
+  def int_ppc_altivec_vcmpgtsq : TsukiBuiltin<"__builtin_altivec_vcmpgtsq">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtuq : ClangBuiltin<"__builtin_altivec_vcmpgtuq">,
+  def int_ppc_altivec_vcmpgtuq : TsukiBuiltin<"__builtin_altivec_vcmpgtuq">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpequq_p : ClangBuiltin<"__builtin_altivec_vcmpequq_p">,
+  def int_ppc_altivec_vcmpequq_p : TsukiBuiltin<"__builtin_altivec_vcmpequq_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v1i128_ty,llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsq_p : ClangBuiltin<"__builtin_altivec_vcmpgtsq_p">,
+  def int_ppc_altivec_vcmpgtsq_p : TsukiBuiltin<"__builtin_altivec_vcmpgtsq_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v1i128_ty,llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtuq_p : ClangBuiltin<"__builtin_altivec_vcmpgtuq_p">,
+  def int_ppc_altivec_vcmpgtuq_p : TsukiBuiltin<"__builtin_altivec_vcmpgtuq_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v1i128_ty,llvm_v1i128_ty],
                             [IntrNoMem]>;
 
   // Predicate Comparisons.  The first operand specifies interpretation of CR6.
-  def int_ppc_altivec_vcmpbfp_p : ClangBuiltin<"__builtin_altivec_vcmpbfp_p">,
+  def int_ppc_altivec_vcmpbfp_p : TsukiBuiltin<"__builtin_altivec_vcmpbfp_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpeqfp_p : ClangBuiltin<"__builtin_altivec_vcmpeqfp_p">,
+  def int_ppc_altivec_vcmpeqfp_p : TsukiBuiltin<"__builtin_altivec_vcmpeqfp_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgefp_p : ClangBuiltin<"__builtin_altivec_vcmpgefp_p">,
+  def int_ppc_altivec_vcmpgefp_p : TsukiBuiltin<"__builtin_altivec_vcmpgefp_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtfp_p : ClangBuiltin<"__builtin_altivec_vcmpgtfp_p">,
+  def int_ppc_altivec_vcmpgtfp_p : TsukiBuiltin<"__builtin_altivec_vcmpgtfp_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequd_p : ClangBuiltin<"__builtin_altivec_vcmpequd_p">,
+  def int_ppc_altivec_vcmpequd_p : TsukiBuiltin<"__builtin_altivec_vcmpequd_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v2i64_ty,llvm_v2i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsd_p : ClangBuiltin<"__builtin_altivec_vcmpgtsd_p">,
+  def int_ppc_altivec_vcmpgtsd_p : TsukiBuiltin<"__builtin_altivec_vcmpgtsd_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v2i64_ty,llvm_v2i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtud_p : ClangBuiltin<"__builtin_altivec_vcmpgtud_p">,
+  def int_ppc_altivec_vcmpgtud_p : TsukiBuiltin<"__builtin_altivec_vcmpgtud_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v2i64_ty,llvm_v2i64_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequw_p : ClangBuiltin<"__builtin_altivec_vcmpequw_p">,
+  def int_ppc_altivec_vcmpequw_p : TsukiBuiltin<"__builtin_altivec_vcmpequw_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4i32_ty,llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsw_p : ClangBuiltin<"__builtin_altivec_vcmpgtsw_p">,
+  def int_ppc_altivec_vcmpgtsw_p : TsukiBuiltin<"__builtin_altivec_vcmpgtsw_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4i32_ty,llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtuw_p : ClangBuiltin<"__builtin_altivec_vcmpgtuw_p">,
+  def int_ppc_altivec_vcmpgtuw_p : TsukiBuiltin<"__builtin_altivec_vcmpgtuw_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4i32_ty,llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnew_p : ClangBuiltin<"__builtin_altivec_vcmpnew_p">,
+  def int_ppc_altivec_vcmpnew_p : TsukiBuiltin<"__builtin_altivec_vcmpnew_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4i32_ty,llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnezw_p : ClangBuiltin<"__builtin_altivec_vcmpnezw_p">,
+  def int_ppc_altivec_vcmpnezw_p : TsukiBuiltin<"__builtin_altivec_vcmpnezw_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v4i32_ty,llvm_v4i32_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequh_p : ClangBuiltin<"__builtin_altivec_vcmpequh_p">,
+  def int_ppc_altivec_vcmpequh_p : TsukiBuiltin<"__builtin_altivec_vcmpequh_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v8i16_ty,llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsh_p : ClangBuiltin<"__builtin_altivec_vcmpgtsh_p">,
+  def int_ppc_altivec_vcmpgtsh_p : TsukiBuiltin<"__builtin_altivec_vcmpgtsh_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v8i16_ty,llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtuh_p : ClangBuiltin<"__builtin_altivec_vcmpgtuh_p">,
+  def int_ppc_altivec_vcmpgtuh_p : TsukiBuiltin<"__builtin_altivec_vcmpgtuh_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v8i16_ty,llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpneh_p : ClangBuiltin<"__builtin_altivec_vcmpneh_p">,
+  def int_ppc_altivec_vcmpneh_p : TsukiBuiltin<"__builtin_altivec_vcmpneh_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v8i16_ty,llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnezh_p : ClangBuiltin<"__builtin_altivec_vcmpnezh_p">,
+  def int_ppc_altivec_vcmpnezh_p : TsukiBuiltin<"__builtin_altivec_vcmpnezh_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v8i16_ty,llvm_v8i16_ty],
                             [IntrNoMem]>;
 
-  def int_ppc_altivec_vcmpequb_p : ClangBuiltin<"__builtin_altivec_vcmpequb_p">,
+  def int_ppc_altivec_vcmpequb_p : TsukiBuiltin<"__builtin_altivec_vcmpequb_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v16i8_ty,llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtsb_p : ClangBuiltin<"__builtin_altivec_vcmpgtsb_p">,
+  def int_ppc_altivec_vcmpgtsb_p : TsukiBuiltin<"__builtin_altivec_vcmpgtsb_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v16i8_ty,llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpgtub_p : ClangBuiltin<"__builtin_altivec_vcmpgtub_p">,
+  def int_ppc_altivec_vcmpgtub_p : TsukiBuiltin<"__builtin_altivec_vcmpgtub_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v16i8_ty,llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpneb_p : ClangBuiltin<"__builtin_altivec_vcmpneb_p">,
+  def int_ppc_altivec_vcmpneb_p : TsukiBuiltin<"__builtin_altivec_vcmpneb_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v16i8_ty,llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vcmpnezb_p : ClangBuiltin<"__builtin_altivec_vcmpnezb_p">,
+  def int_ppc_altivec_vcmpnezb_p : TsukiBuiltin<"__builtin_altivec_vcmpnezb_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_i32_ty,llvm_v16i8_ty,llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vclzlsbb : ClangBuiltin<"__builtin_altivec_vclzlsbb">,
+  def int_ppc_altivec_vclzlsbb : TsukiBuiltin<"__builtin_altivec_vclzlsbb">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],[llvm_v16i8_ty],[IntrNoMem]>;
-  def int_ppc_altivec_vctzlsbb : ClangBuiltin<"__builtin_altivec_vctzlsbb">,
+  def int_ppc_altivec_vctzlsbb : TsukiBuiltin<"__builtin_altivec_vctzlsbb">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],[llvm_v16i8_ty],[IntrNoMem]>;
-  def int_ppc_altivec_vprtybw : ClangBuiltin<"__builtin_altivec_vprtybw">,
+  def int_ppc_altivec_vprtybw : TsukiBuiltin<"__builtin_altivec_vprtybw">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty],[llvm_v4i32_ty],[IntrNoMem]>;
-  def int_ppc_altivec_vprtybd : ClangBuiltin<"__builtin_altivec_vprtybd">,
+  def int_ppc_altivec_vprtybd : TsukiBuiltin<"__builtin_altivec_vprtybd">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],[llvm_v2i64_ty],[IntrNoMem]>;
-  def int_ppc_altivec_vprtybq : ClangBuiltin<"__builtin_altivec_vprtybq">,
+  def int_ppc_altivec_vprtybq : TsukiBuiltin<"__builtin_altivec_vprtybq">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty],[llvm_v1i128_ty],[IntrNoMem]>;
 
   // BCD intrinsics.
-  def int_ppc_national2packed: ClangBuiltin<"__builtin_ppc_national2packed">,
+  def int_ppc_national2packed: TsukiBuiltin<"__builtin_ppc_national2packed">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty],[llvm_v16i8_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_packed2national: ClangBuiltin<"__builtin_ppc_packed2national">,
+  def int_ppc_packed2national: TsukiBuiltin<"__builtin_ppc_packed2national">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty],[llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_packed2zoned: ClangBuiltin<"__builtin_ppc_packed2zoned">,
+  def int_ppc_packed2zoned: TsukiBuiltin<"__builtin_ppc_packed2zoned">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty],[llvm_v16i8_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_zoned2packed: ClangBuiltin<"__builtin_ppc_zoned2packed">,
+  def int_ppc_zoned2packed: TsukiBuiltin<"__builtin_ppc_zoned2packed">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty],[llvm_v16i8_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_cdtbcdd : ClangBuiltin<"__builtin_ppc_cdtbcd">,
+  def int_ppc_cdtbcdd : TsukiBuiltin<"__builtin_ppc_cdtbcd">,
     DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_cbcdtdd: ClangBuiltin<"__builtin_ppc_cbcdtd">,
+  def int_ppc_cbcdtdd: TsukiBuiltin<"__builtin_ppc_cbcdtd">,
     DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_addg6sd: ClangBuiltin<"__builtin_ppc_addg6s">,
+  def int_ppc_addg6sd: TsukiBuiltin<"__builtin_ppc_addg6s">,
     DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_cdtbcd : ClangBuiltin<"__builtin_cdtbcd">,
+  def int_ppc_cdtbcd : TsukiBuiltin<"__builtin_cdtbcd">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty], [IntrNoMem]>;
-  def int_ppc_cbcdtd: ClangBuiltin<"__builtin_cbcdtd">,
+  def int_ppc_cbcdtd: TsukiBuiltin<"__builtin_cbcdtd">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty], [IntrNoMem]>;
-  def int_ppc_addg6s: ClangBuiltin<"__builtin_addg6s">,
+  def int_ppc_addg6s: TsukiBuiltin<"__builtin_addg6s">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty], [IntrNoMem]>;
 
   // BCD Format conversion intrinsics 
-  def int_ppc_bcdcopysign : ClangBuiltin<"__builtin_ppc_bcdcopysign">,
+  def int_ppc_bcdcopysign : TsukiBuiltin<"__builtin_ppc_bcdcopysign">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty], [IntrNoMem]>; 
-  def int_ppc_bcdsetsign : ClangBuiltin<"__builtin_ppc_bcdsetsign">,
+  def int_ppc_bcdsetsign : TsukiBuiltin<"__builtin_ppc_bcdsetsign">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty], 
     [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 
-  def int_ppc_bcdshift : ClangBuiltin<"__builtin_ppc_bcdshift">,
+  def int_ppc_bcdshift : TsukiBuiltin<"__builtin_ppc_bcdshift">,
 		DefaultAttrsIntrinsic<
 		[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty, llvm_i32_ty],
 		[IntrNoMem, ImmArg<ArgIndex<2>>]>;
 
-	def int_ppc_bcdshiftround : ClangBuiltin<"__builtin_ppc_bcdshiftround">,
+	def int_ppc_bcdshiftround : TsukiBuiltin<"__builtin_ppc_bcdshiftround">,
 		DefaultAttrsIntrinsic<
     [llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty, llvm_i32_ty],
 		[IntrNoMem, ImmArg<ArgIndex<2>>]>;
 
-	def int_ppc_bcdtruncate : ClangBuiltin<"__builtin_ppc_bcdtruncate">,
+	def int_ppc_bcdtruncate : TsukiBuiltin<"__builtin_ppc_bcdtruncate">,
 		DefaultAttrsIntrinsic<
 		[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty, llvm_i32_ty],
 		[IntrNoMem, ImmArg<ArgIndex<2>>]>;
 
-	def int_ppc_bcdunsignedtruncate : ClangBuiltin<"__builtin_ppc_bcdunsignedtruncate">,
+	def int_ppc_bcdunsignedtruncate : TsukiBuiltin<"__builtin_ppc_bcdunsignedtruncate">,
 		DefaultAttrsIntrinsic<
 		[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty],
 		[IntrNoMem]>;
 
-	def int_ppc_bcdunsignedshift : ClangBuiltin<"__builtin_ppc_bcdunsignedshift">,
+	def int_ppc_bcdunsignedshift : TsukiBuiltin<"__builtin_ppc_bcdunsignedshift">,
 		DefaultAttrsIntrinsic<
 		[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty],
 		[IntrNoMem]>;
 
-  def int_ppc_bcdadd : ClangBuiltin<"__builtin_ppc_bcdadd">,
+  def int_ppc_bcdadd : TsukiBuiltin<"__builtin_ppc_bcdadd">,
     DefaultAttrsIntrinsic<
     [llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
     [IntrNoMem, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_bcdadd_p : ClangBuiltin<"__builtin_ppc_bcdadd_p">,
+  def int_ppc_bcdadd_p : TsukiBuiltin<"__builtin_ppc_bcdadd_p">,
     DefaultAttrsIntrinsic<
     [llvm_i32_ty], [llvm_i32_ty, llvm_v16i8_ty, llvm_v16i8_ty],
     [IntrNoMem, ImmArg<ArgIndex<0>>]>;
-  def int_ppc_bcdsub : ClangBuiltin<"__builtin_ppc_bcdsub">,
+  def int_ppc_bcdsub : TsukiBuiltin<"__builtin_ppc_bcdsub">,
     DefaultAttrsIntrinsic<
     [llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
     [IntrNoMem, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_bcdsub_p : ClangBuiltin<"__builtin_ppc_bcdsub_p">,
+  def int_ppc_bcdsub_p : TsukiBuiltin<"__builtin_ppc_bcdsub_p">,
     DefaultAttrsIntrinsic<
     [llvm_i32_ty], [llvm_i32_ty, llvm_v16i8_ty, llvm_v16i8_ty],
     [IntrNoMem, ImmArg<ArgIndex<0>>]>;
 
   // P10 Vector Extract with Mask
-  def int_ppc_altivec_vextractbm : ClangBuiltin<"__builtin_altivec_vextractbm">,
+  def int_ppc_altivec_vextractbm : TsukiBuiltin<"__builtin_altivec_vextractbm">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextracthm : ClangBuiltin<"__builtin_altivec_vextracthm">,
+  def int_ppc_altivec_vextracthm : TsukiBuiltin<"__builtin_altivec_vextracthm">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextractwm : ClangBuiltin<"__builtin_altivec_vextractwm">,
+  def int_ppc_altivec_vextractwm : TsukiBuiltin<"__builtin_altivec_vextractwm">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextractdm : ClangBuiltin<"__builtin_altivec_vextractdm">,
+  def int_ppc_altivec_vextractdm : TsukiBuiltin<"__builtin_altivec_vextractdm">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_v2i64_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextractqm : ClangBuiltin<"__builtin_altivec_vextractqm">,
+  def int_ppc_altivec_vextractqm : TsukiBuiltin<"__builtin_altivec_vextractqm">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_v1i128_ty], [IntrNoMem]>;
 
   // P10 Vector Expand with Mask
-  def int_ppc_altivec_vexpandbm : ClangBuiltin<"__builtin_altivec_vexpandbm">,
+  def int_ppc_altivec_vexpandbm : TsukiBuiltin<"__builtin_altivec_vexpandbm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vexpandhm : ClangBuiltin<"__builtin_altivec_vexpandhm">,
+  def int_ppc_altivec_vexpandhm : TsukiBuiltin<"__builtin_altivec_vexpandhm">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vexpandwm : ClangBuiltin<"__builtin_altivec_vexpandwm">,
+  def int_ppc_altivec_vexpandwm : TsukiBuiltin<"__builtin_altivec_vexpandwm">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vexpanddm : ClangBuiltin<"__builtin_altivec_vexpanddm">,
+  def int_ppc_altivec_vexpanddm : TsukiBuiltin<"__builtin_altivec_vexpanddm">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vexpandqm : ClangBuiltin<"__builtin_altivec_vexpandqm">,
+  def int_ppc_altivec_vexpandqm : TsukiBuiltin<"__builtin_altivec_vexpandqm">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_v1i128_ty], [IntrNoMem]>;
 
   // P10 Vector Count with Mask intrinsics.
-  def int_ppc_altivec_vcntmbb : ClangBuiltin<"__builtin_altivec_vcntmbb">,
+  def int_ppc_altivec_vcntmbb : TsukiBuiltin<"__builtin_altivec_vcntmbb">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_altivec_vcntmbh : ClangBuiltin<"__builtin_altivec_vcntmbh">,
+  def int_ppc_altivec_vcntmbh : TsukiBuiltin<"__builtin_altivec_vcntmbh">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_v8i16_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_altivec_vcntmbw : ClangBuiltin<"__builtin_altivec_vcntmbw">,
+  def int_ppc_altivec_vcntmbw : TsukiBuiltin<"__builtin_altivec_vcntmbw">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_v4i32_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_altivec_vcntmbd : ClangBuiltin<"__builtin_altivec_vcntmbd">,
+  def int_ppc_altivec_vcntmbd : TsukiBuiltin<"__builtin_altivec_vcntmbd">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_v2i64_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 
   // P10 Move to VSR with Mask Intrinsics.
-  def int_ppc_altivec_mtvsrbm : ClangBuiltin<"__builtin_altivec_mtvsrbm">,
+  def int_ppc_altivec_mtvsrbm : TsukiBuiltin<"__builtin_altivec_mtvsrbm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_altivec_mtvsrhm : ClangBuiltin<"__builtin_altivec_mtvsrhm">,
+  def int_ppc_altivec_mtvsrhm : TsukiBuiltin<"__builtin_altivec_mtvsrhm">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_altivec_mtvsrwm : ClangBuiltin<"__builtin_altivec_mtvsrwm">,
+  def int_ppc_altivec_mtvsrwm : TsukiBuiltin<"__builtin_altivec_mtvsrwm">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_altivec_mtvsrdm : ClangBuiltin<"__builtin_altivec_mtvsrdm">,
+  def int_ppc_altivec_mtvsrdm : TsukiBuiltin<"__builtin_altivec_mtvsrdm">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_i64_ty], [IntrNoMem]>;
-  def int_ppc_altivec_mtvsrqm : ClangBuiltin<"__builtin_altivec_mtvsrqm">,
+  def int_ppc_altivec_mtvsrqm : TsukiBuiltin<"__builtin_altivec_mtvsrqm">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_i64_ty], [IntrNoMem]>;
 
   // P10 Vector Parallel Bits Deposit/Extract Doubleword Builtins.
-  def int_ppc_altivec_vpdepd : ClangBuiltin<"__builtin_altivec_vpdepd">,
+  def int_ppc_altivec_vpdepd : TsukiBuiltin<"__builtin_altivec_vpdepd">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vpextd : ClangBuiltin<"__builtin_altivec_vpextd">,
+  def int_ppc_altivec_vpextd : TsukiBuiltin<"__builtin_altivec_vpextd">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
 
   // P10 Vector String Isolate Intrinsics.
-  def int_ppc_altivec_vstribr : ClangBuiltin<"__builtin_altivec_vstribr">,
+  def int_ppc_altivec_vstribr : TsukiBuiltin<"__builtin_altivec_vstribr">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vstribl : ClangBuiltin<"__builtin_altivec_vstribl">,
+  def int_ppc_altivec_vstribl : TsukiBuiltin<"__builtin_altivec_vstribl">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vstrihr : ClangBuiltin<"__builtin_altivec_vstrihr">,
+  def int_ppc_altivec_vstrihr : TsukiBuiltin<"__builtin_altivec_vstrihr">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vstrihl : ClangBuiltin<"__builtin_altivec_vstrihl">,
+  def int_ppc_altivec_vstrihl : TsukiBuiltin<"__builtin_altivec_vstrihl">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty], [IntrNoMem]>;
   // Predicate Intrinsics: The first operand specifies interpretation of CR6.
-  def int_ppc_altivec_vstribr_p : ClangBuiltin<"__builtin_altivec_vstribr_p">,
+  def int_ppc_altivec_vstribr_p : TsukiBuiltin<"__builtin_altivec_vstribr_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vstribl_p : ClangBuiltin<"__builtin_altivec_vstribl_p">,
+  def int_ppc_altivec_vstribl_p : TsukiBuiltin<"__builtin_altivec_vstribl_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vstrihr_p : ClangBuiltin<"__builtin_altivec_vstrihr_p">,
+  def int_ppc_altivec_vstrihr_p : TsukiBuiltin<"__builtin_altivec_vstrihr_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vstrihl_p : ClangBuiltin<"__builtin_altivec_vstrihl_p">,
+  def int_ppc_altivec_vstrihl_p : TsukiBuiltin<"__builtin_altivec_vstrihl_p">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
 
   // P10 Vector Centrifuge Builtin.
-  def int_ppc_altivec_vcfuged : ClangBuiltin<"__builtin_altivec_vcfuged">,
+  def int_ppc_altivec_vcfuged : TsukiBuiltin<"__builtin_altivec_vcfuged">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
 
   // P10 Vector Gather Every Nth Bit Builtin.
-  def int_ppc_altivec_vgnb : ClangBuiltin<"__builtin_altivec_vgnb">,
+  def int_ppc_altivec_vgnb : TsukiBuiltin<"__builtin_altivec_vgnb">,
       DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_v1i128_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 
    // P10 Vector Clear Bytes
-   def int_ppc_altivec_vclrlb :  ClangBuiltin<"__builtin_altivec_vclrlb">,
+   def int_ppc_altivec_vclrlb :  TsukiBuiltin<"__builtin_altivec_vclrlb">,
        DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty],
                              [IntrNoMem]>;
-   def int_ppc_altivec_vclrrb :  ClangBuiltin<"__builtin_altivec_vclrrb">,
+   def int_ppc_altivec_vclrrb :  TsukiBuiltin<"__builtin_altivec_vclrrb">,
        DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_i32_ty],
                              [IntrNoMem]>;
 
   // P10 Vector Shift Double Bit Immediate.
-  def int_ppc_altivec_vsldbi : ClangBuiltin<"__builtin_altivec_vsldbi">,
+  def int_ppc_altivec_vsldbi : TsukiBuiltin<"__builtin_altivec_vsldbi">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_altivec_vsrdbi : ClangBuiltin<"__builtin_altivec_vsrdbi">,
+  def int_ppc_altivec_vsrdbi : TsukiBuiltin<"__builtin_altivec_vsrdbi">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>]>;
 
   // P10 Vector Insert.
-  def int_ppc_altivec_vinsblx : ClangBuiltin<"__builtin_altivec_vinsblx">,
+  def int_ppc_altivec_vinsblx : TsukiBuiltin<"__builtin_altivec_vinsblx">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinsbrx : ClangBuiltin<"__builtin_altivec_vinsbrx">,
+  def int_ppc_altivec_vinsbrx : TsukiBuiltin<"__builtin_altivec_vinsbrx">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinshlx : ClangBuiltin<"__builtin_altivec_vinshlx">,
+  def int_ppc_altivec_vinshlx : TsukiBuiltin<"__builtin_altivec_vinshlx">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty],
                             [llvm_v8i16_ty, llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinshrx : ClangBuiltin<"__builtin_altivec_vinshrx">,
+  def int_ppc_altivec_vinshrx : TsukiBuiltin<"__builtin_altivec_vinshrx">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty],
                             [llvm_v8i16_ty, llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinswlx : ClangBuiltin<"__builtin_altivec_vinswlx">,
+  def int_ppc_altivec_vinswlx : TsukiBuiltin<"__builtin_altivec_vinswlx">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty],
                             [llvm_v4i32_ty, llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinswrx : ClangBuiltin<"__builtin_altivec_vinswrx">,
+  def int_ppc_altivec_vinswrx : TsukiBuiltin<"__builtin_altivec_vinswrx">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty],
                             [llvm_v4i32_ty, llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinsdlx : ClangBuiltin<"__builtin_altivec_vinsdlx">,
+  def int_ppc_altivec_vinsdlx : TsukiBuiltin<"__builtin_altivec_vinsdlx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v2i64_ty, llvm_i64_ty, llvm_i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinsdrx : ClangBuiltin<"__builtin_altivec_vinsdrx">,
+  def int_ppc_altivec_vinsdrx : TsukiBuiltin<"__builtin_altivec_vinsdrx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v2i64_ty, llvm_i64_ty, llvm_i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinsbvlx : ClangBuiltin<"__builtin_altivec_vinsbvlx">,
+  def int_ppc_altivec_vinsbvlx : TsukiBuiltin<"__builtin_altivec_vinsbvlx">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_i32_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinsbvrx : ClangBuiltin<"__builtin_altivec_vinsbvrx">,
+  def int_ppc_altivec_vinsbvrx : TsukiBuiltin<"__builtin_altivec_vinsbvrx">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_i32_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinshvlx : ClangBuiltin<"__builtin_altivec_vinshvlx">,
+  def int_ppc_altivec_vinshvlx : TsukiBuiltin<"__builtin_altivec_vinshvlx">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty],
                             [llvm_v8i16_ty, llvm_i32_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
- def int_ppc_altivec_vinshvrx : ClangBuiltin<"__builtin_altivec_vinshvrx">,
+ def int_ppc_altivec_vinshvrx : TsukiBuiltin<"__builtin_altivec_vinshvrx">,
      DefaultAttrsIntrinsic<[llvm_v8i16_ty],
                             [llvm_v8i16_ty, llvm_i32_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinswvlx : ClangBuiltin<"__builtin_altivec_vinswvlx">,
+  def int_ppc_altivec_vinswvlx : TsukiBuiltin<"__builtin_altivec_vinswvlx">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty],
                             [llvm_v4i32_ty, llvm_i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vinswvrx : ClangBuiltin<"__builtin_altivec_vinswvrx">,
+  def int_ppc_altivec_vinswvrx : TsukiBuiltin<"__builtin_altivec_vinswvrx">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty],
                             [llvm_v4i32_ty, llvm_i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
@@ -907,35 +907,35 @@ let TargetPrefix = "ppc" in {  // All intrinsics start with "llvm.ppc.".
                             [llvm_v2i64_ty, llvm_i64_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>]>;
   // P10 Vector Extract.
-  def int_ppc_altivec_vextdubvlx : ClangBuiltin<"__builtin_altivec_vextdubvlx">,
+  def int_ppc_altivec_vextdubvlx : TsukiBuiltin<"__builtin_altivec_vextdubvlx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextdubvrx : ClangBuiltin<"__builtin_altivec_vextdubvrx">,
+  def int_ppc_altivec_vextdubvrx : TsukiBuiltin<"__builtin_altivec_vextdubvrx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextduhvlx : ClangBuiltin<"__builtin_altivec_vextduhvlx">,
+  def int_ppc_altivec_vextduhvlx : TsukiBuiltin<"__builtin_altivec_vextduhvlx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v8i16_ty, llvm_v8i16_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextduhvrx : ClangBuiltin<"__builtin_altivec_vextduhvrx">,
+  def int_ppc_altivec_vextduhvrx : TsukiBuiltin<"__builtin_altivec_vextduhvrx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v8i16_ty, llvm_v8i16_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextduwvlx : ClangBuiltin<"__builtin_altivec_vextduwvlx">,
+  def int_ppc_altivec_vextduwvlx : TsukiBuiltin<"__builtin_altivec_vextduwvlx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v4i32_ty, llvm_v4i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextduwvrx : ClangBuiltin<"__builtin_altivec_vextduwvrx">,
+  def int_ppc_altivec_vextduwvrx : TsukiBuiltin<"__builtin_altivec_vextduwvrx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v4i32_ty, llvm_v4i32_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextddvlx : ClangBuiltin<"__builtin_altivec_vextddvlx">,
+  def int_ppc_altivec_vextddvlx : TsukiBuiltin<"__builtin_altivec_vextddvlx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v2i64_ty, llvm_v2i64_ty, llvm_i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vextddvrx : ClangBuiltin<"__builtin_altivec_vextddvrx">,
+  def int_ppc_altivec_vextddvrx : TsukiBuiltin<"__builtin_altivec_vextddvrx">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                             [llvm_v2i64_ty, llvm_v2i64_ty, llvm_i32_ty],
                             [IntrNoMem]>;
@@ -993,230 +993,230 @@ def int_ppc_altivec_vsubcuq : PowerPC_Vec_QQQ_Intrinsic<"vsubcuq">;
 
 let TargetPrefix = "ppc" in {  // All PPC intrinsics start with "llvm.ppc.".
   // Saturating multiply-adds.
-  def int_ppc_altivec_vmhaddshs : ClangBuiltin<"__builtin_altivec_vmhaddshs">,
+  def int_ppc_altivec_vmhaddshs : TsukiBuiltin<"__builtin_altivec_vmhaddshs">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty,
                              llvm_v8i16_ty, llvm_v8i16_ty],
                              [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vmhraddshs : ClangBuiltin<"__builtin_altivec_vmhraddshs">,
+  def int_ppc_altivec_vmhraddshs : TsukiBuiltin<"__builtin_altivec_vmhraddshs">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty,
                              llvm_v8i16_ty, llvm_v8i16_ty],
                              [IntrNoMem, IntrHasSideEffects]>;
 
-  def int_ppc_altivec_vmaddfp : ClangBuiltin<"__builtin_altivec_vmaddfp">,
+  def int_ppc_altivec_vmaddfp : TsukiBuiltin<"__builtin_altivec_vmaddfp">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty,
                              llvm_v4f32_ty, llvm_v4f32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vnmsubfp : ClangBuiltin<"__builtin_altivec_vnmsubfp">,
+  def int_ppc_altivec_vnmsubfp : TsukiBuiltin<"__builtin_altivec_vnmsubfp">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty,
                              llvm_v4f32_ty, llvm_v4f32_ty], [IntrNoMem]>;
 
   // Vector Multiply Sum Instructions.
-  def int_ppc_altivec_vmsummbm : ClangBuiltin<"__builtin_altivec_vmsummbm">,
+  def int_ppc_altivec_vmsummbm : TsukiBuiltin<"__builtin_altivec_vmsummbm">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v16i8_ty, llvm_v16i8_ty,
                              llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vmsumshm : ClangBuiltin<"__builtin_altivec_vmsumshm">,
+  def int_ppc_altivec_vmsumshm : TsukiBuiltin<"__builtin_altivec_vmsumshm">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty,
                              llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vmsumshs : ClangBuiltin<"__builtin_altivec_vmsumshs">,
+  def int_ppc_altivec_vmsumshs : TsukiBuiltin<"__builtin_altivec_vmsumshs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty,
                              llvm_v4i32_ty], [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vmsumubm : ClangBuiltin<"__builtin_altivec_vmsumubm">,
+  def int_ppc_altivec_vmsumubm : TsukiBuiltin<"__builtin_altivec_vmsumubm">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v16i8_ty, llvm_v16i8_ty,
                              llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vmsumuhm : ClangBuiltin<"__builtin_altivec_vmsumuhm">,
+  def int_ppc_altivec_vmsumuhm : TsukiBuiltin<"__builtin_altivec_vmsumuhm">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty,
                              llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vmsumudm : ClangBuiltin<"__builtin_altivec_vmsumudm">,
+  def int_ppc_altivec_vmsumudm : TsukiBuiltin<"__builtin_altivec_vmsumudm">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_v2i64_ty, llvm_v2i64_ty,
                              llvm_v1i128_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vmsumuhs : ClangBuiltin<"__builtin_altivec_vmsumuhs">,
+  def int_ppc_altivec_vmsumuhs : TsukiBuiltin<"__builtin_altivec_vmsumuhs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty,
                              llvm_v4i32_ty], [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vmsumcud : ClangBuiltin<"__builtin_altivec_vmsumcud">,
+  def int_ppc_altivec_vmsumcud : TsukiBuiltin<"__builtin_altivec_vmsumcud">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty],
                             [llvm_v2i64_ty, llvm_v2i64_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
 
   // Vector Multiply Instructions.
-  def int_ppc_altivec_vmulesb : ClangBuiltin<"__builtin_altivec_vmulesb">,
+  def int_ppc_altivec_vmulesb : TsukiBuiltin<"__builtin_altivec_vmulesb">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmulesh : ClangBuiltin<"__builtin_altivec_vmulesh">,
+  def int_ppc_altivec_vmulesh : TsukiBuiltin<"__builtin_altivec_vmulesh">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmulesw : ClangBuiltin<"__builtin_altivec_vmulesw">,
+  def int_ppc_altivec_vmulesw : TsukiBuiltin<"__builtin_altivec_vmulesw">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
   def int_ppc_altivec_vmulesd : PowerPC_Vec_QDD_Intrinsic<"vmulesd">;
-  def int_ppc_altivec_vmuleub : ClangBuiltin<"__builtin_altivec_vmuleub">,
+  def int_ppc_altivec_vmuleub : TsukiBuiltin<"__builtin_altivec_vmuleub">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmuleuh : ClangBuiltin<"__builtin_altivec_vmuleuh">,
+  def int_ppc_altivec_vmuleuh : TsukiBuiltin<"__builtin_altivec_vmuleuh">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmuleuw : ClangBuiltin<"__builtin_altivec_vmuleuw">,
+  def int_ppc_altivec_vmuleuw : TsukiBuiltin<"__builtin_altivec_vmuleuw">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
   def int_ppc_altivec_vmuleud : PowerPC_Vec_QDD_Intrinsic<"vmuleud">;
 
-  def int_ppc_altivec_vmulosb : ClangBuiltin<"__builtin_altivec_vmulosb">,
+  def int_ppc_altivec_vmulosb : TsukiBuiltin<"__builtin_altivec_vmulosb">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmulosh : ClangBuiltin<"__builtin_altivec_vmulosh">,
+  def int_ppc_altivec_vmulosh : TsukiBuiltin<"__builtin_altivec_vmulosh">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmulosw : ClangBuiltin<"__builtin_altivec_vmulosw">,
+  def int_ppc_altivec_vmulosw : TsukiBuiltin<"__builtin_altivec_vmulosw">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
   def int_ppc_altivec_vmulosd : PowerPC_Vec_QDD_Intrinsic<"vmulosd">;
-  def int_ppc_altivec_vmuloub : ClangBuiltin<"__builtin_altivec_vmuloub">,
+  def int_ppc_altivec_vmuloub : TsukiBuiltin<"__builtin_altivec_vmuloub">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmulouh : ClangBuiltin<"__builtin_altivec_vmulouh">,
+  def int_ppc_altivec_vmulouh : TsukiBuiltin<"__builtin_altivec_vmulouh">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vmulouw : ClangBuiltin<"__builtin_altivec_vmulouw">,
+  def int_ppc_altivec_vmulouw : TsukiBuiltin<"__builtin_altivec_vmulouw">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
   def int_ppc_altivec_vmuloud : PowerPC_Vec_QDD_Intrinsic<"vmuloud">;
 
   // Vector Sum Instructions.
-  def int_ppc_altivec_vsumsws : ClangBuiltin<"__builtin_altivec_vsumsws">,
+  def int_ppc_altivec_vsumsws : TsukiBuiltin<"__builtin_altivec_vsumsws">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vsum2sws : ClangBuiltin<"__builtin_altivec_vsum2sws">,
+  def int_ppc_altivec_vsum2sws : TsukiBuiltin<"__builtin_altivec_vsum2sws">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vsum4sbs : ClangBuiltin<"__builtin_altivec_vsum4sbs">,
+  def int_ppc_altivec_vsum4sbs : TsukiBuiltin<"__builtin_altivec_vsum4sbs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v16i8_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vsum4shs : ClangBuiltin<"__builtin_altivec_vsum4shs">,
+  def int_ppc_altivec_vsum4shs : TsukiBuiltin<"__builtin_altivec_vsum4shs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vsum4ubs : ClangBuiltin<"__builtin_altivec_vsum4ubs">,
+  def int_ppc_altivec_vsum4ubs : TsukiBuiltin<"__builtin_altivec_vsum4ubs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v16i8_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
 
   // Vector Sign Extension Instructions
-  def int_ppc_altivec_vextsb2w : ClangBuiltin<"__builtin_altivec_vextsb2w">,
+  def int_ppc_altivec_vextsb2w : TsukiBuiltin<"__builtin_altivec_vextsb2w">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextsb2d : ClangBuiltin<"__builtin_altivec_vextsb2d">,
+  def int_ppc_altivec_vextsb2d : TsukiBuiltin<"__builtin_altivec_vextsb2d">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextsh2w : ClangBuiltin<"__builtin_altivec_vextsh2w">,
+  def int_ppc_altivec_vextsh2w : TsukiBuiltin<"__builtin_altivec_vextsh2w">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextsh2d : ClangBuiltin<"__builtin_altivec_vextsh2d">,
+  def int_ppc_altivec_vextsh2d : TsukiBuiltin<"__builtin_altivec_vextsh2d">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextsw2d : ClangBuiltin<"__builtin_altivec_vextsw2d">,
+  def int_ppc_altivec_vextsw2d : TsukiBuiltin<"__builtin_altivec_vextsw2d">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vextsd2q : ClangBuiltin<"__builtin_altivec_vextsd2q">,
+  def int_ppc_altivec_vextsd2q : TsukiBuiltin<"__builtin_altivec_vextsd2q">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty], [llvm_v2i64_ty], [IntrNoMem]>;
 
   // Other multiplies.
-  def int_ppc_altivec_vmladduhm : ClangBuiltin<"__builtin_altivec_vmladduhm">,
+  def int_ppc_altivec_vmladduhm : TsukiBuiltin<"__builtin_altivec_vmladduhm">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v8i16_ty, llvm_v8i16_ty,
                              llvm_v8i16_ty], [IntrNoMem]>;
 
   // Packs.
-  def int_ppc_altivec_vpkpx : ClangBuiltin<"__builtin_altivec_vpkpx">,
+  def int_ppc_altivec_vpkpx : TsukiBuiltin<"__builtin_altivec_vpkpx">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vpkshss : ClangBuiltin<"__builtin_altivec_vpkshss">,
+  def int_ppc_altivec_vpkshss : TsukiBuiltin<"__builtin_altivec_vpkshss">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vpkshus : ClangBuiltin<"__builtin_altivec_vpkshus">,
+  def int_ppc_altivec_vpkshus : TsukiBuiltin<"__builtin_altivec_vpkshus">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vpkswss : ClangBuiltin<"__builtin_altivec_vpkswss">,
+  def int_ppc_altivec_vpkswss : TsukiBuiltin<"__builtin_altivec_vpkswss">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vpkswus : ClangBuiltin<"__builtin_altivec_vpkswus">,
+  def int_ppc_altivec_vpkswus : TsukiBuiltin<"__builtin_altivec_vpkswus">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vpksdss : ClangBuiltin<"__builtin_altivec_vpksdss">,
+  def int_ppc_altivec_vpksdss : TsukiBuiltin<"__builtin_altivec_vpksdss">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
-  def int_ppc_altivec_vpksdus : ClangBuiltin<"__builtin_altivec_vpksdus">,
+  def int_ppc_altivec_vpksdus : TsukiBuiltin<"__builtin_altivec_vpksdus">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
   // vpkuhum is lowered to a shuffle.
-  def int_ppc_altivec_vpkuhus : ClangBuiltin<"__builtin_altivec_vpkuhus">,
+  def int_ppc_altivec_vpkuhus : TsukiBuiltin<"__builtin_altivec_vpkuhus">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v8i16_ty, llvm_v8i16_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
   // vpkuwum is lowered to a shuffle.
-  def int_ppc_altivec_vpkuwus : ClangBuiltin<"__builtin_altivec_vpkuwus">,
+  def int_ppc_altivec_vpkuwus : TsukiBuiltin<"__builtin_altivec_vpkuwus">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v4i32_ty, llvm_v4i32_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
   // vpkudum is lowered to a shuffle.
-  def int_ppc_altivec_vpkudus : ClangBuiltin<"__builtin_altivec_vpkudus">,
+  def int_ppc_altivec_vpkudus : TsukiBuiltin<"__builtin_altivec_vpkudus">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem, IntrHasSideEffects]>;
 
   // Unpacks.
-  def int_ppc_altivec_vupkhpx : ClangBuiltin<"__builtin_altivec_vupkhpx">,
+  def int_ppc_altivec_vupkhpx : TsukiBuiltin<"__builtin_altivec_vupkhpx">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupkhsb : ClangBuiltin<"__builtin_altivec_vupkhsb">,
+  def int_ppc_altivec_vupkhsb : TsukiBuiltin<"__builtin_altivec_vupkhsb">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupkhsh : ClangBuiltin<"__builtin_altivec_vupkhsh">,
+  def int_ppc_altivec_vupkhsh : TsukiBuiltin<"__builtin_altivec_vupkhsh">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupkhsw : ClangBuiltin<"__builtin_altivec_vupkhsw">,
+  def int_ppc_altivec_vupkhsw : TsukiBuiltin<"__builtin_altivec_vupkhsw">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupklpx : ClangBuiltin<"__builtin_altivec_vupklpx">,
+  def int_ppc_altivec_vupklpx : TsukiBuiltin<"__builtin_altivec_vupklpx">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupklsb : ClangBuiltin<"__builtin_altivec_vupklsb">,
+  def int_ppc_altivec_vupklsb : TsukiBuiltin<"__builtin_altivec_vupklsb">,
       DefaultAttrsIntrinsic<[llvm_v8i16_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupklsh : ClangBuiltin<"__builtin_altivec_vupklsh">,
+  def int_ppc_altivec_vupklsh : TsukiBuiltin<"__builtin_altivec_vupklsh">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v8i16_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vupklsw : ClangBuiltin<"__builtin_altivec_vupklsw">,
+  def int_ppc_altivec_vupklsw : TsukiBuiltin<"__builtin_altivec_vupklsw">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v4i32_ty], [IntrNoMem]>;
 
 
   // FP <-> integer conversion.
-  def int_ppc_altivec_vcfsx : ClangBuiltin<"__builtin_altivec_vcfsx">,
+  def int_ppc_altivec_vcfsx : TsukiBuiltin<"__builtin_altivec_vcfsx">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4i32_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_altivec_vcfux : ClangBuiltin<"__builtin_altivec_vcfux">,
+  def int_ppc_altivec_vcfux : TsukiBuiltin<"__builtin_altivec_vcfux">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4i32_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_altivec_vctsxs : ClangBuiltin<"__builtin_altivec_vctsxs">,
+  def int_ppc_altivec_vctsxs : TsukiBuiltin<"__builtin_altivec_vctsxs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4f32_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
-  def int_ppc_altivec_vctuxs : ClangBuiltin<"__builtin_altivec_vctuxs">,
+  def int_ppc_altivec_vctuxs : TsukiBuiltin<"__builtin_altivec_vctuxs">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4f32_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 
-  def int_ppc_altivec_vrfim : ClangBuiltin<"__builtin_altivec_vrfim">,
+  def int_ppc_altivec_vrfim : TsukiBuiltin<"__builtin_altivec_vrfim">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vrfin : ClangBuiltin<"__builtin_altivec_vrfin">,
+  def int_ppc_altivec_vrfin : TsukiBuiltin<"__builtin_altivec_vrfin">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vrfip : ClangBuiltin<"__builtin_altivec_vrfip">,
+  def int_ppc_altivec_vrfip : TsukiBuiltin<"__builtin_altivec_vrfip">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vrfiz : ClangBuiltin<"__builtin_altivec_vrfiz">,
+  def int_ppc_altivec_vrfiz : TsukiBuiltin<"__builtin_altivec_vrfiz">,
       DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty], [IntrNoMem]>;
 
   // Add Extended Quadword
-  def int_ppc_altivec_vaddeuqm : ClangBuiltin<"__builtin_altivec_vaddeuqm">,
+  def int_ppc_altivec_vaddeuqm : TsukiBuiltin<"__builtin_altivec_vaddeuqm">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty],
                             [llvm_v1i128_ty, llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vaddecuq : ClangBuiltin<"__builtin_altivec_vaddecuq">,
+  def int_ppc_altivec_vaddecuq : TsukiBuiltin<"__builtin_altivec_vaddecuq">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty],
                             [llvm_v1i128_ty, llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
 
   // Sub Extended Quadword
-  def int_ppc_altivec_vsubeuqm : ClangBuiltin<"__builtin_altivec_vsubeuqm">,
+  def int_ppc_altivec_vsubeuqm : TsukiBuiltin<"__builtin_altivec_vsubeuqm">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty],
                             [llvm_v1i128_ty, llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vsubecuq : ClangBuiltin<"__builtin_altivec_vsubecuq">,
+  def int_ppc_altivec_vsubecuq : TsukiBuiltin<"__builtin_altivec_vsubecuq">,
       DefaultAttrsIntrinsic<[llvm_v1i128_ty],
                             [llvm_v1i128_ty, llvm_v1i128_ty, llvm_v1i128_ty],
                             [IntrNoMem]>;
 
   // P10 Vector Count Leading / Trailing Zeroes under bit Mask Builtins.
-  def int_ppc_altivec_vclzdm : ClangBuiltin<"__builtin_altivec_vclzdm">,
+  def int_ppc_altivec_vclzdm : TsukiBuiltin<"__builtin_altivec_vclzdm">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vctzdm : ClangBuiltin<"__builtin_altivec_vctzdm">,
+  def int_ppc_altivec_vctzdm : TsukiBuiltin<"__builtin_altivec_vctzdm">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v2i64_ty],
                             [IntrNoMem]>;
 }
@@ -1255,18 +1255,18 @@ let TargetPrefix = "ppc" in {  // All PPC intrinsics start with "llvm.ppc.".
   def int_ppc_altivec_lvsr :
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_ptr_ty], [IntrNoMem]>;
 
-  def int_ppc_altivec_vperm : ClangBuiltin<"__builtin_altivec_vperm_4si">,
+  def int_ppc_altivec_vperm : TsukiBuiltin<"__builtin_altivec_vperm_4si">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty,
                              llvm_v4i32_ty, llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vsel : ClangBuiltin<"__builtin_altivec_vsel_4si">,
+  def int_ppc_altivec_vsel : TsukiBuiltin<"__builtin_altivec_vsel_4si">,
       DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty,
                              llvm_v4i32_ty, llvm_v4i32_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vgbbd : ClangBuiltin<"__builtin_altivec_vgbbd">,
+  def int_ppc_altivec_vgbbd : TsukiBuiltin<"__builtin_altivec_vgbbd">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty], [IntrNoMem]>;
-  def int_ppc_altivec_vbpermq : ClangBuiltin<"__builtin_altivec_vbpermq">,
+  def int_ppc_altivec_vbpermq : TsukiBuiltin<"__builtin_altivec_vbpermq">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_altivec_vbpermd : ClangBuiltin<"__builtin_altivec_vbpermd">,
+  def int_ppc_altivec_vbpermd : TsukiBuiltin<"__builtin_altivec_vbpermd">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
 }
@@ -1280,24 +1280,24 @@ def int_ppc_altivec_vrsqrtefp : PowerPC_Vec_FF_Intrinsic<"vrsqrtefp">;
 // Crypto
 let TargetPrefix = "ppc" in {  // All PPC intrinsics start with "llvm.ppc.".
   def int_ppc_altivec_crypto_vsbox :
-      ClangBuiltin<"__builtin_altivec_crypto_vsbox">,
+      TsukiBuiltin<"__builtin_altivec_crypto_vsbox">,
       DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty], [IntrNoMem]>;
   def int_ppc_altivec_crypto_vpermxor :
-      ClangBuiltin<"__builtin_altivec_crypto_vpermxor">,
+      TsukiBuiltin<"__builtin_altivec_crypto_vpermxor">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty,
                              llvm_v16i8_ty], [IntrNoMem]>;
   def int_ppc_altivec_crypto_vpermxor_be :
-      ClangBuiltin<"__builtin_altivec_crypto_vpermxor_be">,
+      TsukiBuiltin<"__builtin_altivec_crypto_vpermxor_be">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty], [llvm_v16i8_ty, llvm_v16i8_ty,
                              llvm_v16i8_ty], [IntrNoMem]>;
 
 def int_ppc_altivec_crypto_vshasigmad :
-    ClangBuiltin<"__builtin_altivec_crypto_vshasigmad">,
+    TsukiBuiltin<"__builtin_altivec_crypto_vshasigmad">,
     DefaultAttrsIntrinsic<[llvm_v2i64_ty], [llvm_v2i64_ty, llvm_i32_ty,
                            llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>,
                            ImmArg<ArgIndex<2>>]>;
 def int_ppc_altivec_crypto_vshasigmaw :
-    ClangBuiltin<"__builtin_altivec_crypto_vshasigmaw">,
+    TsukiBuiltin<"__builtin_altivec_crypto_vshasigmaw">,
     DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_v4i32_ty, llvm_i32_ty,
                            llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>,
                            ImmArg<ArgIndex<2>>]>;
@@ -1489,57 +1489,57 @@ def int_ppc_vsx_xvrdpip :
     DefaultAttrsIntrinsic<[llvm_v2f64_ty], [llvm_v2f64_ty], [IntrNoMem]>;
 
 // Vector reciprocal estimate
-def int_ppc_vsx_xvresp : ClangBuiltin<"__builtin_vsx_xvresp">,
+def int_ppc_vsx_xvresp : TsukiBuiltin<"__builtin_vsx_xvresp">,
     DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvredp : ClangBuiltin<"__builtin_vsx_xvredp">,
+def int_ppc_vsx_xvredp : TsukiBuiltin<"__builtin_vsx_xvredp">,
     DefaultAttrsIntrinsic<[llvm_v2f64_ty], [llvm_v2f64_ty], [IntrNoMem]>;
 
 // Vector rsqrte
-def int_ppc_vsx_xvrsqrtesp : ClangBuiltin<"__builtin_vsx_xvrsqrtesp">,
+def int_ppc_vsx_xvrsqrtesp : TsukiBuiltin<"__builtin_vsx_xvrsqrtesp">,
     DefaultAttrsIntrinsic<[llvm_v4f32_ty], [llvm_v4f32_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvrsqrtedp : ClangBuiltin<"__builtin_vsx_xvrsqrtedp">,
+def int_ppc_vsx_xvrsqrtedp : TsukiBuiltin<"__builtin_vsx_xvrsqrtedp">,
     DefaultAttrsIntrinsic<[llvm_v2f64_ty], [llvm_v2f64_ty], [IntrNoMem]>;
 
 // Vector compare
 def int_ppc_vsx_xvcmpeqdp :
       PowerPC_VSX_Intrinsic<"xvcmpeqdp", [llvm_v2i64_ty],
                             [llvm_v2f64_ty, llvm_v2f64_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvcmpeqdp_p : ClangBuiltin<"__builtin_vsx_xvcmpeqdp_p">,
+def int_ppc_vsx_xvcmpeqdp_p : TsukiBuiltin<"__builtin_vsx_xvcmpeqdp_p">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],
                           [llvm_i32_ty,llvm_v2f64_ty,llvm_v2f64_ty],
                           [IntrNoMem]>;
 def int_ppc_vsx_xvcmpeqsp :
       PowerPC_VSX_Intrinsic<"xvcmpeqsp", [llvm_v4i32_ty],
                             [llvm_v4f32_ty, llvm_v4f32_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvcmpeqsp_p : ClangBuiltin<"__builtin_vsx_xvcmpeqsp_p">,
+def int_ppc_vsx_xvcmpeqsp_p : TsukiBuiltin<"__builtin_vsx_xvcmpeqsp_p">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],
                           [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                           [IntrNoMem]>;
 def int_ppc_vsx_xvcmpgedp :
       PowerPC_VSX_Intrinsic<"xvcmpgedp", [llvm_v2i64_ty],
                             [llvm_v2f64_ty, llvm_v2f64_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvcmpgedp_p : ClangBuiltin<"__builtin_vsx_xvcmpgedp_p">,
+def int_ppc_vsx_xvcmpgedp_p : TsukiBuiltin<"__builtin_vsx_xvcmpgedp_p">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],
                           [llvm_i32_ty,llvm_v2f64_ty,llvm_v2f64_ty],
                           [IntrNoMem]>;
 def int_ppc_vsx_xvcmpgesp :
       PowerPC_VSX_Intrinsic<"xvcmpgesp", [llvm_v4i32_ty],
                             [llvm_v4f32_ty, llvm_v4f32_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvcmpgesp_p : ClangBuiltin<"__builtin_vsx_xvcmpgesp_p">,
+def int_ppc_vsx_xvcmpgesp_p : TsukiBuiltin<"__builtin_vsx_xvcmpgesp_p">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],
                           [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                           [IntrNoMem]>;
 def int_ppc_vsx_xvcmpgtdp :
       PowerPC_VSX_Intrinsic<"xvcmpgtdp", [llvm_v2i64_ty],
                             [llvm_v2f64_ty, llvm_v2f64_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvcmpgtdp_p : ClangBuiltin<"__builtin_vsx_xvcmpgtdp_p">,
+def int_ppc_vsx_xvcmpgtdp_p : TsukiBuiltin<"__builtin_vsx_xvcmpgtdp_p">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],
                           [llvm_i32_ty,llvm_v2f64_ty,llvm_v2f64_ty],
                           [IntrNoMem]>;
 def int_ppc_vsx_xvcmpgtsp :
       PowerPC_VSX_Intrinsic<"xvcmpgtsp", [llvm_v4i32_ty],
                             [llvm_v4f32_ty, llvm_v4f32_ty], [IntrNoMem]>;
-def int_ppc_vsx_xvcmpgtsp_p : ClangBuiltin<"__builtin_vsx_xvcmpgtsp_p">,
+def int_ppc_vsx_xvcmpgtsp_p : TsukiBuiltin<"__builtin_vsx_xvcmpgtsp_p">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],
                           [llvm_i32_ty,llvm_v4f32_ty,llvm_v4f32_ty],
                           [IntrNoMem]>;
@@ -1652,25 +1652,25 @@ def int_ppc_vsx_xxgenpcvdm :
 
 // P10 VSX Vector permute extended.
 def int_ppc_vsx_xxpermx : 
-    ClangBuiltin<"__builtin_vsx_xxpermx">,
+    TsukiBuiltin<"__builtin_vsx_xxpermx">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                           [llvm_v16i8_ty,llvm_v16i8_ty,llvm_v16i8_ty,
                            llvm_i32_ty],
                           [IntrNoMem, ImmArg<ArgIndex<3>>]>;
 // P10 VSX Vector Blend Variable.
-def int_ppc_vsx_xxblendvb: ClangBuiltin<"__builtin_vsx_xxblendvb">,
+def int_ppc_vsx_xxblendvb: TsukiBuiltin<"__builtin_vsx_xxblendvb">,
     DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                           [llvm_v16i8_ty, llvm_v16i8_ty, llvm_v16i8_ty],
                           [IntrNoMem]>;
-def int_ppc_vsx_xxblendvh: ClangBuiltin<"__builtin_vsx_xxblendvh">,
+def int_ppc_vsx_xxblendvh: TsukiBuiltin<"__builtin_vsx_xxblendvh">,
     DefaultAttrsIntrinsic<[llvm_v8i16_ty],
                           [llvm_v8i16_ty, llvm_v8i16_ty,llvm_v8i16_ty],
                           [IntrNoMem]>;
-def int_ppc_vsx_xxblendvw: ClangBuiltin<"__builtin_vsx_xxblendvw">,
+def int_ppc_vsx_xxblendvw: TsukiBuiltin<"__builtin_vsx_xxblendvw">,
     DefaultAttrsIntrinsic<[llvm_v4i32_ty],
                           [llvm_v4i32_ty, llvm_v4i32_ty, llvm_v4i32_ty],
                           [IntrNoMem]>;
-def int_ppc_vsx_xxblendvd: ClangBuiltin<"__builtin_vsx_xxblendvd">,
+def int_ppc_vsx_xxblendvd: TsukiBuiltin<"__builtin_vsx_xxblendvd">,
     DefaultAttrsIntrinsic<[llvm_v2i64_ty],
                           [llvm_v2i64_ty, llvm_v2i64_ty, llvm_v2i64_ty],
                           [IntrNoMem]>;
@@ -1681,58 +1681,58 @@ def int_ppc_vsx_xxblendvd: ClangBuiltin<"__builtin_vsx_xxblendvd">,
 
 let TargetPrefix = "ppc" in {  // All intrinsics start with "llvm.ppc.".
 
-def int_ppc_tbegin : ClangBuiltin<"__builtin_tbegin">,
+def int_ppc_tbegin : TsukiBuiltin<"__builtin_tbegin">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty], [ImmArg<ArgIndex<0>>]>;
-def int_ppc_tend : ClangBuiltin<"__builtin_tend">,
+def int_ppc_tend : TsukiBuiltin<"__builtin_tend">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty], [ImmArg<ArgIndex<0>>]>;
 
-def int_ppc_tabort : ClangBuiltin<"__builtin_tabort">,
+def int_ppc_tabort : TsukiBuiltin<"__builtin_tabort">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty], []>;
-def int_ppc_tabortwc : ClangBuiltin<"__builtin_tabortwc">,
+def int_ppc_tabortwc : TsukiBuiltin<"__builtin_tabortwc">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], []>;
-def int_ppc_tabortwci : ClangBuiltin<"__builtin_tabortwci">,
+def int_ppc_tabortwci : TsukiBuiltin<"__builtin_tabortwci">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], []>;
-def int_ppc_tabortdc : ClangBuiltin<"__builtin_tabortdc">,
+def int_ppc_tabortdc : TsukiBuiltin<"__builtin_tabortdc">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], []>;
-def int_ppc_tabortdci : ClangBuiltin<"__builtin_tabortdci">,
+def int_ppc_tabortdci : TsukiBuiltin<"__builtin_tabortdci">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], []>;
 
-def int_ppc_tcheck : ClangBuiltin<"__builtin_tcheck">,
+def int_ppc_tcheck : TsukiBuiltin<"__builtin_tcheck">,
       Intrinsic<[llvm_i32_ty], [], []>;
-def int_ppc_treclaim : ClangBuiltin<"__builtin_treclaim">,
+def int_ppc_treclaim : TsukiBuiltin<"__builtin_treclaim">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty], []>;
-def int_ppc_trechkpt : ClangBuiltin<"__builtin_trechkpt">,
+def int_ppc_trechkpt : TsukiBuiltin<"__builtin_trechkpt">,
       Intrinsic<[llvm_i32_ty], [], []>;
-def int_ppc_tsr : ClangBuiltin<"__builtin_tsr">,
+def int_ppc_tsr : TsukiBuiltin<"__builtin_tsr">,
       Intrinsic<[llvm_i32_ty], [llvm_i32_ty], []>;
 
-def int_ppc_get_texasr : ClangBuiltin<"__builtin_get_texasr">,
+def int_ppc_get_texasr : TsukiBuiltin<"__builtin_get_texasr">,
       Intrinsic<[llvm_i64_ty], [], []>;
-def int_ppc_get_texasru : ClangBuiltin<"__builtin_get_texasru">,
+def int_ppc_get_texasru : TsukiBuiltin<"__builtin_get_texasru">,
       Intrinsic<[llvm_i64_ty], [], []>;
-def int_ppc_get_tfhar : ClangBuiltin<"__builtin_get_tfhar">,
+def int_ppc_get_tfhar : TsukiBuiltin<"__builtin_get_tfhar">,
       Intrinsic<[llvm_i64_ty], [], []>;
-def int_ppc_get_tfiar : ClangBuiltin<"__builtin_get_tfiar">,
+def int_ppc_get_tfiar : TsukiBuiltin<"__builtin_get_tfiar">,
       Intrinsic<[llvm_i64_ty], [], []>;
 
-def int_ppc_set_texasr : ClangBuiltin<"__builtin_set_texasr">,
+def int_ppc_set_texasr : TsukiBuiltin<"__builtin_set_texasr">,
       Intrinsic<[], [llvm_i64_ty], []>;
-def int_ppc_set_texasru : ClangBuiltin<"__builtin_set_texasru">,
+def int_ppc_set_texasru : TsukiBuiltin<"__builtin_set_texasru">,
       Intrinsic<[], [llvm_i64_ty], []>;
-def int_ppc_set_tfhar : ClangBuiltin<"__builtin_set_tfhar">,
+def int_ppc_set_tfhar : TsukiBuiltin<"__builtin_set_tfhar">,
       Intrinsic<[], [llvm_i64_ty], []>;
-def int_ppc_set_tfiar : ClangBuiltin<"__builtin_set_tfiar">,
+def int_ppc_set_tfiar : TsukiBuiltin<"__builtin_set_tfiar">,
       Intrinsic<[], [llvm_i64_ty], []>;
 
 // Extended mnemonics
-def int_ppc_tendall : ClangBuiltin<"__builtin_tendall">,
+def int_ppc_tendall : TsukiBuiltin<"__builtin_tendall">,
       Intrinsic<[llvm_i32_ty], [], []>;
-def int_ppc_tresume : ClangBuiltin<"__builtin_tresume">,
+def int_ppc_tresume : TsukiBuiltin<"__builtin_tresume">,
       Intrinsic<[llvm_i32_ty], [], []>;
-def int_ppc_tsuspend : ClangBuiltin<"__builtin_tsuspend">,
+def int_ppc_tsuspend : TsukiBuiltin<"__builtin_tsuspend">,
       Intrinsic<[llvm_i32_ty], [], []>;
 
-def int_ppc_ttest : ClangBuiltin<"__builtin_ttest">,
+def int_ppc_ttest : TsukiBuiltin<"__builtin_ttest">,
       Intrinsic<[llvm_i64_ty], [], []>;
 
 // We currently use llvm.ppc.cfence in the context of atomic load which
@@ -1742,7 +1742,7 @@ def int_ppc_ttest : ClangBuiltin<"__builtin_ttest">,
 def int_ppc_cfence : Intrinsic<[], [llvm_any_ty], []>;
 
 // PowerPC set FPSCR Intrinsic Definitions.
-def int_ppc_setrnd : ClangBuiltin<"__builtin_setrnd">,
+def int_ppc_setrnd : TsukiBuiltin<"__builtin_setrnd">,
       DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_i32_ty], [IntrHasSideEffects]>;
 }
 
@@ -1933,21 +1933,21 @@ let TargetPrefix = "ppc" in {
 
 // XL Compat intrinsics.
 let TargetPrefix = "ppc" in {
-  def int_ppc_dcbfl : ClangBuiltin<"__builtin_ppc_dcbfl">,
+  def int_ppc_dcbfl : TsukiBuiltin<"__builtin_ppc_dcbfl">,
                       Intrinsic<[], [llvm_ptr_ty], [IntrArgMemOnly]>;
-  def int_ppc_dcbflp : ClangBuiltin<"__builtin_ppc_dcbflp">,
+  def int_ppc_dcbflp : TsukiBuiltin<"__builtin_ppc_dcbflp">,
                        Intrinsic<[], [llvm_ptr_ty], [IntrArgMemOnly]>;
-  def int_ppc_dcbst : ClangBuiltin<"__builtin_ppc_dcbst">,
+  def int_ppc_dcbst : TsukiBuiltin<"__builtin_ppc_dcbst">,
                       Intrinsic<[], [llvm_ptr_ty], []>;
-  def int_ppc_dcbt  : ClangBuiltin<"__builtin_ppc_dcbt">,
+  def int_ppc_dcbt  : TsukiBuiltin<"__builtin_ppc_dcbt">,
                       Intrinsic<[], [llvm_ptr_ty],
     [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
-  def int_ppc_dcbtst : ClangBuiltin<"__builtin_ppc_dcbtst">,
+  def int_ppc_dcbtst : TsukiBuiltin<"__builtin_ppc_dcbtst">,
                        Intrinsic<[], [llvm_ptr_ty],
     [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
-  def int_ppc_dcbz  : ClangBuiltin<"__builtin_ppc_dcbz">,
+  def int_ppc_dcbz  : TsukiBuiltin<"__builtin_ppc_dcbz">,
                       Intrinsic<[], [llvm_ptr_ty], []>;
-  def int_ppc_icbt : ClangBuiltin<"__builtin_ppc_icbt">,
+  def int_ppc_icbt : TsukiBuiltin<"__builtin_ppc_icbt">,
                      Intrinsic<[], [llvm_ptr_ty], []>;
   
   // Population Count in each Byte.
@@ -1955,22 +1955,22 @@ let TargetPrefix = "ppc" in {
       DefaultAttrsIntrinsic<[llvm_anyint_ty], [llvm_anyint_ty], [IntrNoMem]>;
   
   // sync instruction (i.e. sync 0, a.k.a hwsync)
-  def int_ppc_sync : ClangBuiltin<"__builtin_ppc_sync">,
+  def int_ppc_sync : TsukiBuiltin<"__builtin_ppc_sync">,
                      Intrinsic<[], [], []>;
-  def int_ppc_iospace_sync : ClangBuiltin<"__builtin_ppc_iospace_sync">,
+  def int_ppc_iospace_sync : TsukiBuiltin<"__builtin_ppc_iospace_sync">,
                              Intrinsic<[], [], []>;
   // isync instruction
-  def int_ppc_isync : ClangBuiltin<"__builtin_ppc_isync">,
+  def int_ppc_isync : TsukiBuiltin<"__builtin_ppc_isync">,
                       Intrinsic<[], [], []>;
   // lwsync is sync 1
-  def int_ppc_lwsync : ClangBuiltin<"__builtin_ppc_lwsync">,
+  def int_ppc_lwsync : TsukiBuiltin<"__builtin_ppc_lwsync">,
                        Intrinsic<[], [], []>;
-  def int_ppc_iospace_lwsync : ClangBuiltin<"__builtin_ppc_iospace_lwsync">,
+  def int_ppc_iospace_lwsync : TsukiBuiltin<"__builtin_ppc_iospace_lwsync">,
                                Intrinsic<[], [], []>;
   // eieio instruction
-  def int_ppc_eieio : ClangBuiltin<"__builtin_ppc_eieio">,
+  def int_ppc_eieio : TsukiBuiltin<"__builtin_ppc_eieio">,
                       Intrinsic<[],[],[]>;
-  def int_ppc_iospace_eieio : ClangBuiltin<"__builtin_ppc_iospace_eieio">,
+  def int_ppc_iospace_eieio : TsukiBuiltin<"__builtin_ppc_iospace_eieio">,
                               Intrinsic<[],[],[]>;
   def int_ppc_lbarx :
     Intrinsic<[llvm_i32_ty], [llvm_ptr_ty], [IntrInaccessibleMemOrArgMemOnly]>;
@@ -1982,50 +1982,50 @@ let TargetPrefix = "ppc" in {
     Intrinsic<[llvm_i64_ty],[llvm_ptr_ty], [IntrInaccessibleMemOrArgMemOnly]>;
 
   def int_ppc_stdcx :
-    ClangBuiltin<"__builtin_ppc_stdcx">,
+    TsukiBuiltin<"__builtin_ppc_stdcx">,
     Intrinsic<[llvm_i32_ty], [llvm_ptr_ty, llvm_i64_ty],
               [IntrInaccessibleMemOrArgMemOnly, IntrNoDuplicate]>;
   def int_ppc_stwcx :
-    ClangBuiltin<"__builtin_ppc_stwcx">,
+    TsukiBuiltin<"__builtin_ppc_stwcx">,
     Intrinsic<[llvm_i32_ty], [llvm_ptr_ty, llvm_i32_ty],
               [IntrInaccessibleMemOrArgMemOnly, IntrNoDuplicate]>;
   def int_ppc_sthcx :
     Intrinsic<[llvm_i32_ty], [ llvm_ptr_ty, llvm_i32_ty],
               [IntrInaccessibleMemOrArgMemOnly, IntrNoDuplicate]>;
   def int_ppc_stbcx :
-    ClangBuiltin<"__builtin_ppc_stbcx">,
+    TsukiBuiltin<"__builtin_ppc_stbcx">,
     Intrinsic<[llvm_i32_ty], [llvm_ptr_ty, llvm_i32_ty],
               [IntrInaccessibleMemOrArgMemOnly, IntrNoDuplicate]>;
-  def int_ppc_dcbtstt : ClangBuiltin<"__builtin_ppc_dcbtstt">,
+  def int_ppc_dcbtstt : TsukiBuiltin<"__builtin_ppc_dcbtstt">,
                         Intrinsic<[], [llvm_ptr_ty],
                                   [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
-  def int_ppc_dcbtt : ClangBuiltin<"__builtin_ppc_dcbtt">,
+  def int_ppc_dcbtt : TsukiBuiltin<"__builtin_ppc_dcbtt">,
                       Intrinsic<[], [llvm_ptr_ty],
                                 [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
-  def int_ppc_mftbu : ClangBuiltin<"__builtin_ppc_mftbu">,
+  def int_ppc_mftbu : TsukiBuiltin<"__builtin_ppc_mftbu">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [], [IntrNoMem]>;
-  def int_ppc_mfmsr : ClangBuiltin<"__builtin_ppc_mfmsr">,
+  def int_ppc_mfmsr : TsukiBuiltin<"__builtin_ppc_mfmsr">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], [], [IntrNoMem]>;
   def int_ppc_mfspr
       : DefaultAttrsIntrinsic<[llvm_anyint_ty], [llvm_i32_ty], [ImmArg<ArgIndex<0>>]>;
   def int_ppc_mtmsr
-      : ClangBuiltin<"__builtin_ppc_mtmsr">, Intrinsic<[], [llvm_i32_ty], []>;
+      : TsukiBuiltin<"__builtin_ppc_mtmsr">, Intrinsic<[], [llvm_i32_ty], []>;
   def int_ppc_mtspr
       : DefaultAttrsIntrinsic<[], [llvm_i32_ty, llvm_anyint_ty], [ImmArg<ArgIndex<0>>]>;
-  def int_ppc_stfiw : ClangBuiltin<"__builtin_ppc_stfiw">,
+  def int_ppc_stfiw : TsukiBuiltin<"__builtin_ppc_stfiw">,
                       DefaultAttrsIntrinsic<[], [llvm_ptr_ty, llvm_double_ty],
                                             [IntrWriteMem]>;
   // compare
   def int_ppc_cmpeqb
-      : ClangBuiltin<"__builtin_ppc_cmpeqb">,
+      : TsukiBuiltin<"__builtin_ppc_cmpeqb">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_cmprb
-      : ClangBuiltin<"__builtin_ppc_cmprb">,
+      : TsukiBuiltin<"__builtin_ppc_cmprb">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty,
                               llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
   def int_ppc_setb
-      : ClangBuiltin<"__builtin_ppc_setb">,
+      : TsukiBuiltin<"__builtin_ppc_setb">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_cmpb
@@ -2033,31 +2033,31 @@ let TargetPrefix = "ppc" in {
                               [llvm_anyint_ty, llvm_anyint_ty], [IntrNoMem]>;
   // multiply
   def int_ppc_mulhd
-      : ClangBuiltin<"__builtin_ppc_mulhd">,
+      : TsukiBuiltin<"__builtin_ppc_mulhd">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_mulhdu
-      : ClangBuiltin<"__builtin_ppc_mulhdu">,
+      : TsukiBuiltin<"__builtin_ppc_mulhdu">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_mulhw
-      : ClangBuiltin<"__builtin_ppc_mulhw">,
+      : TsukiBuiltin<"__builtin_ppc_mulhw">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty],
                               [IntrNoMem]>;
   def int_ppc_mulhwu
-      : ClangBuiltin<"__builtin_ppc_mulhwu">,
+      : TsukiBuiltin<"__builtin_ppc_mulhwu">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty],
                               [IntrNoMem]>;
   def int_ppc_maddhd
-      : ClangBuiltin<"__builtin_ppc_maddhd">,
+      : TsukiBuiltin<"__builtin_ppc_maddhd">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty,
                                llvm_i64_ty], [IntrNoMem]>;
   def int_ppc_maddhdu
-      : ClangBuiltin<"__builtin_ppc_maddhdu">,
+      : TsukiBuiltin<"__builtin_ppc_maddhdu">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty,
                                llvm_i64_ty], [IntrNoMem]>;
   def int_ppc_maddld
-      : ClangBuiltin<"__builtin_ppc_maddld">,
+      : TsukiBuiltin<"__builtin_ppc_maddld">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty,
                                llvm_i64_ty], [IntrNoMem]>;
   // load
@@ -2065,40 +2065,40 @@ let TargetPrefix = "ppc" in {
       : DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_ptr_ty],
                               [IntrReadMem, IntrArgMemOnly]>;
   def int_ppc_load4r
-      : ClangBuiltin<"__builtin_ppc_load4r">,
+      : TsukiBuiltin<"__builtin_ppc_load4r">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_ptr_ty],
                               [IntrReadMem, IntrArgMemOnly]>;
   def int_ppc_load8r
-      : ClangBuiltin<"__builtin_ppc_load8r">,
+      : TsukiBuiltin<"__builtin_ppc_load8r">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_ptr_ty],
                               [IntrReadMem, IntrArgMemOnly]>;
   // store
   def int_ppc_store2r
-      : ClangBuiltin<"__builtin_ppc_store2r">,
+      : TsukiBuiltin<"__builtin_ppc_store2r">,
         Intrinsic<[], [llvm_i32_ty, llvm_ptr_ty], [IntrWriteMem]>;
   def int_ppc_store4r
-      : ClangBuiltin<"__builtin_ppc_store4r">,
+      : TsukiBuiltin<"__builtin_ppc_store4r">,
         Intrinsic<[], [llvm_i32_ty, llvm_ptr_ty], [IntrWriteMem]>;
   def int_ppc_store8r
-      : ClangBuiltin<"__builtin_ppc_store8r">,
+      : TsukiBuiltin<"__builtin_ppc_store8r">,
         Intrinsic<[], [llvm_i64_ty, llvm_ptr_ty], [IntrWriteMem]>;
   def int_ppc_insert_exp
-      : ClangBuiltin<"__builtin_ppc_insert_exp">,
+      : TsukiBuiltin<"__builtin_ppc_insert_exp">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty, llvm_i64_ty],
                               [IntrNoMem]>;
   def int_ppc_extract_exp
-      : ClangBuiltin<"__builtin_ppc_extract_exp">,
+      : TsukiBuiltin<"__builtin_ppc_extract_exp">,
         DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_extract_sig
-      : ClangBuiltin<"__builtin_ppc_extract_sig">,
+      : TsukiBuiltin<"__builtin_ppc_extract_sig">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_mtfsb0
-      : ClangBuiltin<"__builtin_ppc_mtfsb0">,
+      : TsukiBuiltin<"__builtin_ppc_mtfsb0">,
         DefaultAttrsIntrinsic<[], [llvm_i32_ty],
                               [IntrNoMem, IntrHasSideEffects,
                                ImmArg<ArgIndex<0>>]>;
   def int_ppc_mtfsb1
-      : ClangBuiltin<"__builtin_ppc_mtfsb1">,
+      : TsukiBuiltin<"__builtin_ppc_mtfsb1">,
         DefaultAttrsIntrinsic<[], [llvm_i32_ty],
                               [IntrNoMem, IntrHasSideEffects,
                                ImmArg<ArgIndex<0>>]>;
@@ -2107,27 +2107,27 @@ let TargetPrefix = "ppc" in {
                               [IntrNoMem, IntrHasSideEffects,
                                ImmArg<ArgIndex<0>>]>;
   def int_ppc_mtfsfi
-      : ClangBuiltin<"__builtin_ppc_mtfsfi">,
+      : TsukiBuiltin<"__builtin_ppc_mtfsfi">,
         DefaultAttrsIntrinsic<[], [llvm_i32_ty, llvm_i32_ty],
                               [IntrNoMem, IntrHasSideEffects,
                                ImmArg<ArgIndex<0>>,ImmArg<ArgIndex<1>>]>;
   def int_ppc_fmsub
-      : ClangBuiltin<"__builtin_ppc_fmsub">,
+      : TsukiBuiltin<"__builtin_ppc_fmsub">,
         DefaultAttrsIntrinsic<[llvm_double_ty],
                               [llvm_double_ty, llvm_double_ty, llvm_double_ty],
                               [IntrNoMem]>;
   def int_ppc_fmsubs
-      : ClangBuiltin<"__builtin_ppc_fmsubs">,
+      : TsukiBuiltin<"__builtin_ppc_fmsubs">,
         DefaultAttrsIntrinsic<[llvm_float_ty],
                               [llvm_float_ty, llvm_float_ty, llvm_float_ty],
                               [IntrNoMem]>;
   def int_ppc_fnmadd
-      : ClangBuiltin<"__builtin_ppc_fnmadd">,
+      : TsukiBuiltin<"__builtin_ppc_fnmadd">,
         DefaultAttrsIntrinsic<[llvm_double_ty],
                               [llvm_double_ty, llvm_double_ty, llvm_double_ty],
                               [IntrNoMem]>;
   def int_ppc_fnmadds
-      : ClangBuiltin<"__builtin_ppc_fnmadds">,
+      : TsukiBuiltin<"__builtin_ppc_fnmadds">,
         DefaultAttrsIntrinsic<[llvm_float_ty],
                               [llvm_float_ty, llvm_float_ty, llvm_float_ty],
                               [IntrNoMem]>;
@@ -2137,38 +2137,38 @@ let TargetPrefix = "ppc" in {
                                LLVMMatchType<0>],
                               [IntrNoMem]>;
   def int_ppc_fre
-      : ClangBuiltin<"__builtin_ppc_fre">,
+      : TsukiBuiltin<"__builtin_ppc_fre">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fres
-      : ClangBuiltin<"__builtin_ppc_fres">,
+      : TsukiBuiltin<"__builtin_ppc_fres">,
         DefaultAttrsIntrinsic<[llvm_float_ty], [llvm_float_ty], [IntrNoMem]>;
   def int_ppc_addex
-      : ClangBuiltin<"__builtin_ppc_addex">,
+      : TsukiBuiltin<"__builtin_ppc_addex">,
         DefaultAttrsIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty, llvm_i32_ty],
                               [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_fsel : ClangBuiltin<"__builtin_ppc_fsel">,
+  def int_ppc_fsel : TsukiBuiltin<"__builtin_ppc_fsel">,
       DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty, llvm_double_ty, 
                              llvm_double_ty], [IntrNoMem]>;
-  def int_ppc_fsels : ClangBuiltin<"__builtin_ppc_fsels">,
+  def int_ppc_fsels : TsukiBuiltin<"__builtin_ppc_fsels">,
       DefaultAttrsIntrinsic<[llvm_float_ty], [llvm_float_ty, llvm_float_ty,
                              llvm_float_ty], [IntrNoMem]>;
-  def int_ppc_frsqrte : ClangBuiltin<"__builtin_ppc_frsqrte">,
+  def int_ppc_frsqrte : TsukiBuiltin<"__builtin_ppc_frsqrte">,
       DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
-  def int_ppc_frsqrtes : ClangBuiltin<"__builtin_ppc_frsqrtes">,
+  def int_ppc_frsqrtes : TsukiBuiltin<"__builtin_ppc_frsqrtes">,
       DefaultAttrsIntrinsic<[llvm_float_ty], [llvm_float_ty], [IntrNoMem]>;
-  def int_ppc_compare_exp_uo : ClangBuiltin<"__builtin_ppc_compare_exp_uo">,
+  def int_ppc_compare_exp_uo : TsukiBuiltin<"__builtin_ppc_compare_exp_uo">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_double_ty, llvm_double_ty],
                             [IntrNoMem]>;
-  def int_ppc_compare_exp_lt : ClangBuiltin<"__builtin_ppc_compare_exp_lt">,
+  def int_ppc_compare_exp_lt : TsukiBuiltin<"__builtin_ppc_compare_exp_lt">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], 
                             [llvm_double_ty, llvm_double_ty],
                             [IntrNoMem]>;
-  def int_ppc_compare_exp_gt : ClangBuiltin<"__builtin_ppc_compare_exp_gt">,
+  def int_ppc_compare_exp_gt : TsukiBuiltin<"__builtin_ppc_compare_exp_gt">,
       DefaultAttrsIntrinsic<[llvm_i32_ty],
                             [llvm_double_ty, llvm_double_ty],
                             [IntrNoMem]>;
-  def int_ppc_compare_exp_eq : ClangBuiltin<"__builtin_ppc_compare_exp_eq">,
+  def int_ppc_compare_exp_eq : TsukiBuiltin<"__builtin_ppc_compare_exp_eq">,
       DefaultAttrsIntrinsic<[llvm_i32_ty], 
                             [llvm_double_ty, llvm_double_ty],
                             [IntrNoMem]>;
@@ -2176,10 +2176,10 @@ let TargetPrefix = "ppc" in {
       : DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_anyfloat_ty, llvm_i32_ty],
                               [IntrNoMem, ImmArg<ArgIndex<1>>]>;
   def int_ppc_fnabs
-      : ClangBuiltin<"__builtin_ppc_fnabs">,
+      : TsukiBuiltin<"__builtin_ppc_fnabs">,
         DefaultAttrsIntrinsic<[llvm_double_ty], [llvm_double_ty], [IntrNoMem]>;
   def int_ppc_fnabss
-      : ClangBuiltin<"__builtin_ppc_fnabss">,
+      : TsukiBuiltin<"__builtin_ppc_fnabss">,
         DefaultAttrsIntrinsic<[llvm_float_ty], [llvm_float_ty], [IntrNoMem]>;
 
   def int_ppc_convert_f128_to_ppcf128
@@ -2218,127 +2218,127 @@ let TargetPrefix = "ppc" in {
 
 // AMO intrisics
 let TargetPrefix = "ppc" in {
- def int_ppc_amo_lwat : ClangBuiltin<"__builtin_amo_lwat">,
+ def int_ppc_amo_lwat : TsukiBuiltin<"__builtin_amo_lwat">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],[llvm_ptr_ty,
                            llvm_i32_ty, llvm_i32_ty],
                           [IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
- def int_ppc_amo_ldat : ClangBuiltin<"__builtin_amo_ldat">,
+ def int_ppc_amo_ldat : TsukiBuiltin<"__builtin_amo_ldat">,
     DefaultAttrsIntrinsic<[llvm_i64_ty],[llvm_ptr_ty,
                            llvm_i64_ty, llvm_i32_ty],
                           [IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_amo_lwat_cond : ClangBuiltin<"__builtin_amo_lwat_cond">,
+  def int_ppc_amo_lwat_cond : TsukiBuiltin<"__builtin_amo_lwat_cond">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],[llvm_ptr_ty,
                            llvm_i32_ty],
                           [IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
- def int_ppc_amo_ldat_cond : ClangBuiltin<"__builtin_amo_ldat_cond">,
+ def int_ppc_amo_ldat_cond : TsukiBuiltin<"__builtin_amo_ldat_cond">,
     DefaultAttrsIntrinsic<[llvm_i64_ty],[llvm_ptr_ty,
                            llvm_i32_ty],
                           [IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 
-  def int_ppc_amo_stwat : ClangBuiltin<"__builtin_amo_stwat">,
+  def int_ppc_amo_stwat : TsukiBuiltin<"__builtin_amo_stwat">,
     DefaultAttrsIntrinsic<[],[llvm_ptr_ty,
                            llvm_i32_ty, llvm_i32_ty],
                           [IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
- def int_ppc_amo_stdat : ClangBuiltin<"__builtin_amo_stdat">,
+ def int_ppc_amo_stdat : TsukiBuiltin<"__builtin_amo_stdat">,
     DefaultAttrsIntrinsic<[],[llvm_ptr_ty,
                            llvm_i64_ty, llvm_i32_ty],
                           [IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
- def int_ppc_amo_lwat_csne : ClangBuiltin<"__builtin_amo_lwat_csne">,
+ def int_ppc_amo_lwat_csne : TsukiBuiltin<"__builtin_amo_lwat_csne">,
     DefaultAttrsIntrinsic<[llvm_i32_ty],[llvm_ptr_ty,
                            llvm_i32_ty, llvm_i32_ty],
                           [IntrArgMemOnly]>;
- def int_ppc_amo_ldat_csne : ClangBuiltin<"__builtin_amo_ldat_csne">,
+ def int_ppc_amo_ldat_csne : TsukiBuiltin<"__builtin_amo_ldat_csne">,
     DefaultAttrsIntrinsic<[llvm_i64_ty],[llvm_ptr_ty,
                            llvm_i64_ty, llvm_i64_ty],
                           [IntrArgMemOnly]>;
 
   // Elliptic Curve Cryptography Intrinsics
-  def int_ppc_xxmulmul : ClangBuiltin<"__builtin_xxmulmul">,
+  def int_ppc_xxmulmul : TsukiBuiltin<"__builtin_xxmulmul">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_xxmulmulhiadd : ClangBuiltin<"__builtin_xxmulmulhiadd">,
+  def int_ppc_xxmulmulhiadd : TsukiBuiltin<"__builtin_xxmulmulhiadd">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty,
                              llvm_i32_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>,
                              ImmArg<ArgIndex<3>>, ImmArg<ArgIndex<4>>]>;
-  def int_ppc_xxmulmulloadd : ClangBuiltin<"__builtin_xxmulmulloadd">,
+  def int_ppc_xxmulmulloadd : TsukiBuiltin<"__builtin_xxmulmulloadd">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty,
                              llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>,
                              ImmArg<ArgIndex<3>>]>;
-  def int_ppc_xxssumudm : ClangBuiltin<"__builtin_xxssumudm">,
+  def int_ppc_xxssumudm : TsukiBuiltin<"__builtin_xxssumudm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_xxssumudmc : ClangBuiltin<"__builtin_xxssumudmc">,
+  def int_ppc_xxssumudmc : TsukiBuiltin<"__builtin_xxssumudmc">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<2>>]>;
-  def int_ppc_xxssumudmcext : ClangBuiltin<"__builtin_xxssumudmcext">,
+  def int_ppc_xxssumudmcext : TsukiBuiltin<"__builtin_xxssumudmcext">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty, llvm_v16i8_ty,
                              llvm_i32_ty],
                             [IntrNoMem, ImmArg<ArgIndex<3>>]>;
-  def int_ppc_xsaddadduqm : ClangBuiltin<"__builtin_xsaddadduqm">,
+  def int_ppc_xsaddadduqm : TsukiBuiltin<"__builtin_xsaddadduqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsaddaddsuqm : ClangBuiltin<"__builtin_xsaddaddsuqm">,
+  def int_ppc_xsaddaddsuqm : TsukiBuiltin<"__builtin_xsaddaddsuqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsaddsubuqm : ClangBuiltin<"__builtin_xsaddsubuqm">,
+  def int_ppc_xsaddsubuqm : TsukiBuiltin<"__builtin_xsaddsubuqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsaddsubsuqm : ClangBuiltin<"__builtin_xsaddsubsuqm">,
+  def int_ppc_xsaddsubsuqm : TsukiBuiltin<"__builtin_xsaddsubsuqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsmerge2t1uqm : ClangBuiltin<"__builtin_xsmerge2t1uqm">,
+  def int_ppc_xsmerge2t1uqm : TsukiBuiltin<"__builtin_xsmerge2t1uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsmerge2t2uqm : ClangBuiltin<"__builtin_xsmerge2t2uqm">,
+  def int_ppc_xsmerge2t2uqm : TsukiBuiltin<"__builtin_xsmerge2t2uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsmerge2t3uqm : ClangBuiltin<"__builtin_xsmerge2t3uqm">,
+  def int_ppc_xsmerge2t3uqm : TsukiBuiltin<"__builtin_xsmerge2t3uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsmerge3t1uqm : ClangBuiltin<"__builtin_xsmerge3t1uqm">,
+  def int_ppc_xsmerge3t1uqm : TsukiBuiltin<"__builtin_xsmerge3t1uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase2t1uqm : ClangBuiltin<"__builtin_xsrebase2t1uqm">,
+  def int_ppc_xsrebase2t1uqm : TsukiBuiltin<"__builtin_xsrebase2t1uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase2t2uqm : ClangBuiltin<"__builtin_xsrebase2t2uqm">,
+  def int_ppc_xsrebase2t2uqm : TsukiBuiltin<"__builtin_xsrebase2t2uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase2t3uqm : ClangBuiltin<"__builtin_xsrebase2t3uqm">,
+  def int_ppc_xsrebase2t3uqm : TsukiBuiltin<"__builtin_xsrebase2t3uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase2t4uqm : ClangBuiltin<"__builtin_xsrebase2t4uqm">,
+  def int_ppc_xsrebase2t4uqm : TsukiBuiltin<"__builtin_xsrebase2t4uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase3t1uqm : ClangBuiltin<"__builtin_xsrebase3t1uqm">,
+  def int_ppc_xsrebase3t1uqm : TsukiBuiltin<"__builtin_xsrebase3t1uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase3t2uqm : ClangBuiltin<"__builtin_xsrebase3t2uqm">,
+  def int_ppc_xsrebase3t2uqm : TsukiBuiltin<"__builtin_xsrebase3t2uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;
-  def int_ppc_xsrebase3t3uqm : ClangBuiltin<"__builtin_xsrebase3t3uqm">,
+  def int_ppc_xsrebase3t3uqm : TsukiBuiltin<"__builtin_xsrebase3t3uqm">,
       DefaultAttrsIntrinsic<[llvm_v16i8_ty],
                             [llvm_v16i8_ty, llvm_v16i8_ty],
                             [IntrNoMem]>;

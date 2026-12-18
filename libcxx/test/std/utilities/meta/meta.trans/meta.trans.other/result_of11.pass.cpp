@@ -23,7 +23,7 @@
 
 // Ignore warnings about volatile in parameters being deprecated.
 // We know it is, but we still have to test it.
-TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-volatile")
+TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-volatile")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wvolatile")
 // MSVC warning C5215: a function parameter with a volatile qualified type is deprecated in C++20
 TEST_MSVC_DIAGNOSTIC_IGNORED(5215)

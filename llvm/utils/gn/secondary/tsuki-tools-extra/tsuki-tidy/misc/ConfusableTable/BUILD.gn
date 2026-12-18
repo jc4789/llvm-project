@@ -1,0 +1,4 @@
+executable("tsuki-tidy-confusable-chars-gen") {
+  deps = [ "//llvm/lib/Support" ]
+  sources = [ "BuildConfusableTable.cpp" ]
+}

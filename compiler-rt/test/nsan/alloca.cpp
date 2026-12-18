@@ -1,7 +1,7 @@
-// RUN: %clangxx_nsan -O0 -g %s -o %t
+// RUN: %tsukixx_nsan -O0 -g %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
-// RUN: %clangxx_nsan -O3 -g %s -o %t
+// RUN: %tsukixx_nsan -O3 -g %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <cstddef>

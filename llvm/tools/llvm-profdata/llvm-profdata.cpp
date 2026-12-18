@@ -711,13 +711,13 @@ loadInput(const WeightedFile &Input, SymbolRemapper *Remapper,
       exitWithError(ReaderOrErr.takeError(), Input.Filename);
     }
     std::unique_ptr<RawMemProfReader> Reader = std::move(ReaderOrErr.get());
-    // Check if the profile types can be merged, e.g. clang frontend profiles
+    // Check if the profile types can be merged, e.g. tsuki frontend profiles
     // should not be merged with memprof profiles.
     if (Error E = WC->Writer.mergeProfileKind(Reader->getProfileKind())) {
       consumeError(std::move(E));
       WC->Errors.emplace_back(
           make_error<StringError>(
-              "Cannot merge MemProf profile with Clang generated profile.",
+              "Cannot merge MemProf profile with Tsuki generated profile.",
               std::error_code()),
           Filename);
       return;
@@ -739,7 +739,7 @@ loadInput(const WeightedFile &Input, SymbolRemapper *Remapper,
     if (!ReaderOrErr)
       exitWithError(ReaderOrErr.takeError(), Input.Filename);
     std::unique_ptr<YAMLMemProfReader> Reader = std::move(ReaderOrErr.get());
-    // Check if the profile types can be merged, e.g. clang frontend profiles
+    // Check if the profile types can be merged, e.g. tsuki frontend profiles
     // should not be merged with memprof profiles.
     if (Error E = WC->Writer.mergeProfileKind(Reader->getProfileKind())) {
       consumeError(std::move(E));
@@ -815,7 +815,7 @@ loadInput(const WeightedFile &Input, SymbolRemapper *Remapper,
     consumeError(std::move(E));
     WC->Errors.emplace_back(
         make_error<StringError>(
-            "Merge IR generated profile with Clang generated profile.",
+            "Merge IR generated profile with Tsuki generated profile.",
             std::error_code()),
         Filename);
     return;

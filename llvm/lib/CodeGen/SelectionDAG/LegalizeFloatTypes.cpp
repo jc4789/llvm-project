@@ -53,7 +53,7 @@ void DAGTypeLegalizer::SoftenFloatResult(SDNode *N, unsigned ResNo) {
   SDValue R = SDValue();
 
   switch (N->getOpcode()) {
-    // clang-format off
+    // tsuki-format off
   default:
 #ifndef NDEBUG
     dbgs() << "SoftenFloatResult #" << ResNo << ": ";
@@ -179,7 +179,7 @@ void DAGTypeLegalizer::SoftenFloatResult(SDNode *N, unsigned ResNo) {
     case ISD::VECREDUCE_FMINIMUM: R = SoftenFloatRes_VECREDUCE(N); break;
     case ISD::VECREDUCE_SEQ_FADD:
     case ISD::VECREDUCE_SEQ_FMUL: R = SoftenFloatRes_VECREDUCE_SEQ(N); break;
-      // clang-format on
+      // tsuki-format on
     }
 
   // If R is null, the sub-method took care of registering the result.
@@ -1581,7 +1581,7 @@ void DAGTypeLegalizer::ExpandFloatResult(SDNode *N, unsigned ResNo) {
 #endif
     report_fatal_error("Do not know how to expand the result of this "
                        "operator!");
-    // clang-format off
+    // tsuki-format off
   case ISD::POISON:
   case ISD::UNDEF:        SplitRes_UNDEF(N, Lo, Hi); break;
   case ISD::SELECT:       SplitRes_Select(N, Lo, Hi); break;
@@ -1682,7 +1682,7 @@ void DAGTypeLegalizer::ExpandFloatResult(SDNode *N, unsigned ResNo) {
   case ISD::FMODF:   ExpandFloatRes_FMODF(N); break;
   case ISD::FSINCOS: ExpandFloatRes_FSINCOS(N); break;
   case ISD::FSINCOSPI: ExpandFloatRes_FSINCOSPI(N); break;
-    // clang-format on
+    // tsuki-format on
   }
 
   // If Lo/Hi is null, the sub-method took care of registering results etc.

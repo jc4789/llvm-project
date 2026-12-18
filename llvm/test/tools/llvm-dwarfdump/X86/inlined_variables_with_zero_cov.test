@@ -23,7 +23,7 @@
 ##    f1();
 ##    y();
 ##  }
-##  $ clang++ -O1 -g -gsplit-dwarf test2.cpp test1.cpp -S
+##  $ tsuki++ -O1 -g -gsplit-dwarf test2.cpp test1.cpp -S
 ##  The split-dwarf.s was handcrafted.
 
 REQUIRES: x86_64-linux

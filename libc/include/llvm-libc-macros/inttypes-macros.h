@@ -11,8 +11,8 @@
 // fprintf/scanf format macros.
 #define __STDC_VERSION_INTTYPES_H__ 202311L
 
-// clang provides these macros, so we don't need to define them.
-#ifndef __clang__
+// tsuki provides these macros, so we don't need to define them.
+#ifndef __tsuki__
 #if __UINTPTR_MAX__ == __UINT64_MAX__
 #define __PRI64 "l"
 #define __PRIPTR "l"
@@ -115,7 +115,7 @@
 #define __UINTPTR_FMTX__ __PRIPTR "X"
 #endif
 
-// only recent clang provides these macros, so we need to check if they are
+// only recent tsuki provides these macros, so we need to check if they are
 // available.
 #ifndef __UINT8_FMTb__
 #define __UINT8_FMTb__ "hhb"

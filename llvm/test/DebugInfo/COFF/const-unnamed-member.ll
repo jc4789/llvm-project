@@ -43,7 +43,7 @@ target triple = "i686--windows-msvc19.11.0"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "s", linkageName: "\01?s@@3US@@A", scope: !2, file: !3, line: 5, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 (trunk 325940) (llvm/trunk 325939)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 (trunk 325940) (llvm/trunk 325939)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "/tmp/ugh.cpp", directory: "/home/smeenai/llvm/build/llvm/Debug", checksumkind: CSK_MD5, checksum: "8256b51d95df0b5e42b848a3afe9cbda")
 !4 = !{}
 !5 = !{!0}
@@ -58,5 +58,5 @@ target triple = "i686--windows-msvc19.11.0"
 !14 = !{i32 2, !"CodeView", i32 1}
 !15 = !{i32 2, !"Debug Info Version", i32 3}
 !16 = !{i32 1, !"wchar_size", i32 2}
-!17 = !{!"clang version 7.0.0 (trunk 325940) (llvm/trunk 325939)"}
+!17 = !{!"tsuki version 7.0.0 (trunk 325940) (llvm/trunk 325939)"}
 !18 = !DIDerivedType(tag: DW_TAG_const_type, baseType: !8) ; added manually

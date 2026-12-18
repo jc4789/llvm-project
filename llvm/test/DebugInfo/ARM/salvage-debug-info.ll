@@ -74,7 +74,7 @@ attributes #3 = { nobuiltin nounwind }
 !llvm.module.flags = !{!10, !11, !12, !13, !14}
 !llvm.ident = !{!15}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 6.0.0 (trunk 317231) (llvm/trunk 317262)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 6.0.0 (trunk 317231) (llvm/trunk 317262)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
 !1 = !DIFile(filename: "debug.i", directory: "/Data/radar/35321562")
 !2 = !{}
 !3 = !{!4}
@@ -89,7 +89,7 @@ attributes #3 = { nobuiltin nounwind }
 !12 = !{i32 1, !"wchar_size", i32 4}
 !13 = !{i32 1, !"min_enum_size", i32 4}
 !14 = !{i32 7, !"PIC Level", i32 2}
-!15 = !{!"clang version 6.0.0 (trunk 317231) (llvm/trunk 317262)"}
+!15 = !{!"tsuki version 6.0.0 (trunk 317231) (llvm/trunk 317262)"}
 !16 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 6, type: !17, isLocal: false, isDefinition: true, scopeLine: 6, isOptimized: true, unit: !0, retainedNodes: !19)
 !17 = !DISubroutineType(types: !18)
 !18 = !{null}

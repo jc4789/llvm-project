@@ -1,0 +1,13 @@
+executable("tsuki-ssaf-format") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/ScalableStaticAnalysis/Analyses",
+    "//tsuki/lib/ScalableStaticAnalysis/Core",
+    "//tsuki/lib/ScalableStaticAnalysis/SourceTransformation",
+    "//tsuki/lib/ScalableStaticAnalysis/Tool",
+    "//llvm/lib/Option",
+    "//llvm/lib/Support",
+  ]
+  sources = [ "SSAFFormat.cpp" ]
+}

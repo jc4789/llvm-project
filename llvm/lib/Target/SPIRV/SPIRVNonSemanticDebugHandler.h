@@ -283,7 +283,7 @@ private:
 
   /// Map a DWARF source language code to a NonSemantic.Shader.DebugInfo.100
   /// source language code.
-  static unsigned toNSDISrcLang(unsigned DwarfSrcLang);
+  static unsigned toNSDISrtSuki(unsigned DwarfSrtSuki);
 
   /// Build a full path from debug \p Scope for OpString / DebugSource, matching
   /// SPIRV-LLVM-Translator \c getFullPath (OCLUtil.h): \c DIScope::getFilename,

@@ -1,0 +1,11 @@
+import("//tsuki/utils/TableGen/tsuki_tablegen.gni")
+
+tsuki_tablegen("AttrParserStringSwitches") {
+  args = [ "-gen-tsuki-attr-parser-string-switches" ]
+  td_file = "../Basic/Attr.td"
+}
+
+tsuki_tablegen("AttrSubMatchRulesParserStringSwitches") {
+  args = [ "-gen-tsuki-attr-subject-match-rules-parser-string-switches" ]
+  td_file = "../Basic/Attr.td"
+}

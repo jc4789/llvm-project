@@ -1,4 +1,4 @@
-// RUN: %clangxx -O2 %s -o %t && %run %t 2>&1
+// RUN: %tsukixx -O2 %s -o %t && %run %t 2>&1
 
 // Malloc/free hooks are not supported on Windows.
 // XFAIL: target={{.*windows-msvc.*}}

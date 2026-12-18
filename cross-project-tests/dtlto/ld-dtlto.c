@@ -5,7 +5,7 @@
 
 // RUN: rm -rf %t && mkdir %t && cd %t
 
-// RUN: %clang --target=x86_64-linux-gnu %s -flto=thin -fuse-ld=lld \
+// RUN: %tsuki --target=x86_64-linux-gnu %s -flto=thin -fuse-ld=lld \
 // RUN:   -fthinlto-distributor=%python \
 // RUN:   -Xthinlto-distributor=%llvm_src_root/utils/dtlto/local.py \
 // RUN:   -Wl,--thinlto-remote-compiler-arg=--save-temps \

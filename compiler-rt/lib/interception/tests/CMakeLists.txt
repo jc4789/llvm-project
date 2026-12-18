@@ -33,7 +33,7 @@ set(INTERCEPTION_TEST_LINK_FLAGS_COMMON
   ${SANITIZER_TEST_CXX_LIBRARIES})
 
 # -gline-tables-only must be enough for these tests, so use it if possible.
-if(COMPILER_RT_TEST_COMPILER_ID MATCHES "Clang")
+if(COMPILER_RT_TEST_COMPILER_ID MATCHES "Tsuki")
   list(APPEND INTERCEPTION_TEST_CFLAGS_COMMON -gline-tables-only)
 else()
   list(APPEND INTERCEPTION_TEST_CFLAGS_COMMON -g)
@@ -112,7 +112,7 @@ macro(add_interception_tests_for_arch arch)
 endmacro()
 
 if(COMPILER_RT_CAN_EXECUTE_TESTS AND NOT ANDROID AND NOT APPLE)
-  # We use just-built clang to build interception unittests, so we must
+  # We use just-built tsuki to build interception unittests, so we must
   # be sure that produced binaries would work.
   if(APPLE)
     add_interceptor_lib("RTInterception.test.osx"

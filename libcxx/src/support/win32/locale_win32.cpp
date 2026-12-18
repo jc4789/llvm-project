@@ -394,7 +394,7 @@ int __snprintf(char* ret, size_t n, __locale_t loc, const char* format, ...) {
 #else
   __locale_guard __current(loc);
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
+  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   int result = std::vsnprintf(ret, n, format, ap);
   _LIBCPP_DIAGNOSTIC_POP
 #endif
@@ -411,7 +411,7 @@ static int __libcpp_vasprintf(char** sptr, const char* __restrict format, va_lis
   va_list ap_copy;
   va_copy(ap_copy, ap);
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
+  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   int count = vsnprintf(nullptr, 0, format, ap_copy);
   _LIBCPP_DIAGNOSTIC_POP
   va_end(ap_copy);
@@ -424,7 +424,7 @@ static int __libcpp_vasprintf(char** sptr, const char* __restrict format, va_lis
   // If we haven't used exactly what was required, something is wrong.
   // Maybe bug in vsnprintf. Report the error and return.
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
+  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   if (vsnprintf(p, buffer_size, format, ap) != count) {
     _LIBCPP_DIAGNOSTIC_POP
     free(p);

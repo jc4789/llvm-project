@@ -47,16 +47,16 @@
 #cmakedefine01 _LIBCPP_LIBC_LLVM_LIBC
 
 // __USE_MINGW_ANSI_STDIO gets redefined on MinGW
-#ifdef __clang__
-#  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wmacro-redefined"
+#ifdef __tsuki__
+#  pragma tsuki diagnostic push
+#  pragma tsuki diagnostic ignored "-Wmacro-redefined"
 #endif
 
 @_LIBCPP_ABI_DEFINES@
 @_LIBCPP_EXTRA_SITE_DEFINES@
 
-#ifdef __clang__
-#  pragma clang diagnostic pop
+#ifdef __tsuki__
+#  pragma tsuki diagnostic pop
 #endif
 
 #endif // _LIBCPP___CONFIG_SITE

@@ -40,7 +40,7 @@ or operations that cannot be executed in SPMD-mode.
 
 .. code-block:: console
 
-   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass-analysis=openmp-opt omp121.cpp
+   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass-analysis=openmp-opt omp121.cpp
    omp121.cpp:8:13: remark: Value has potential side effects preventing SPMD-mode
    execution.  Add `[[omp::assume("ompx_spmd_amenable")]]` to the called function
    to override. [OMP121]
@@ -69,7 +69,7 @@ contain any code that prevents SPMD-mode execution.
 
 .. code-block:: console
 
-   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp121.cpp
+   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp121.cpp
    omp121.cpp:6:1: remark: Transformed generic-mode kernel to SPMD-mode. [OMP120]
    #pragma omp target teams
    ^

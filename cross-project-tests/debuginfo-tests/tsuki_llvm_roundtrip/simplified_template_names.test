@@ -1,0 +1,5 @@
+// RUN: %tsuki %target_itanium_abi_host_triple %p/Inputs/simplified_template_names.cpp -c -o - -gdwarf-4 -Xtsuki -gsimple-template-names=mangled -Xtsuki -debug-forward-template-params -std=c++20 -gtemplate-alias \
+// RUN:   | llvm-dwarfdump --verify -
+//
+// RUN: %tsuki %target_itanium_abi_host_triple %p/Inputs/simplified_template_names.cpp -c -o - -gdwarf-4 -Xtsuki -gsimple-template-names=mangled -Xtsuki -debug-forward-template-params -std=c++20 -gmlt -fdebug-info-for-profiling -gtemplate-alias \
+// RUN:   | llvm-dwarfdump --verify -

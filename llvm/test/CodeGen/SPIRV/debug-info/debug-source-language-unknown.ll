@@ -1,6 +1,6 @@
 ; Verify that an unrecognized DWARF source language produces source language
 ; code 0 (Unknown) in DebugCompilationUnit. SPIRVNonSemanticDebugHandler maps
-; any language not explicitly listed in toNSDISrcLang() to 0 rather than
+; any language not explicitly listed in toNSDISrtSuki() to 0 rather than
 ; failing. DW_LANG_C_plus_plus_14 is used here as a representative unmapped
 ; language.
 
@@ -22,7 +22,7 @@ entry:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2, !3}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "/src")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

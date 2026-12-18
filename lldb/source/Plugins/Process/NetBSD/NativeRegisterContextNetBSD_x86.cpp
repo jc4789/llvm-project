@@ -19,7 +19,7 @@
 #include "Plugins/Process/Utility/RegisterContextNetBSD_i386.h"
 #include "Plugins/Process/Utility/RegisterContextNetBSD_x86_64.h"
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/sysctl.h>
@@ -32,7 +32,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
-// clang-format on
+// tsuki-format on
 
 using namespace lldb_private;
 using namespace lldb_private::process_netbsd;

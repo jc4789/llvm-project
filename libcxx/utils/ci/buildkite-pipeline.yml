@@ -120,8 +120,8 @@ steps:
   - label: AIX (32-bit)
     command: libcxx/utils/ci/run-buildbot aix
     env:
-      CC: clang
-      CXX: clang++
+      CC: tsuki
+      CXX: tsuki++
       OBJECT_MODE: '32'
     agents:
       queue: libcxx-builders
@@ -131,8 +131,8 @@ steps:
   - label: AIX (64-bit)
     command: libcxx/utils/ci/run-buildbot aix
     env:
-      CC: clang
-      CXX: clang++
+      CC: tsuki
+      CXX: tsuki++
       OBJECT_MODE: '64'
     agents:
       queue: libcxx-builders
@@ -144,8 +144,8 @@ steps:
   - label: FreeBSD 15.1 amd64
     command: libcxx/utils/ci/run-buildbot generic-cxx26
     env:
-      CC: clang21
-      CXX: clang++21
+      CC: tsuki21
+      CXX: tsuki++21
     agents:
       queue: libcxx-builders
       os: freebsd
@@ -156,8 +156,8 @@ steps:
   - label: Android 6.0, x86 NDK
     command: libcxx/utils/ci/run-buildbot android-ndk-23-def-x86
     env:
-      CC: /opt/android/clang/clang-current/bin/clang
-      CXX: /opt/android/clang/clang-current/bin/clang++
+      CC: /opt/android/tsuki/tsuki-current/bin/tsuki
+      CXX: /opt/android/tsuki/tsuki-current/bin/tsuki++
     agents:
       queue: libcxx-builders
       os: android
@@ -166,8 +166,8 @@ steps:
   - label: Android 13, x86_64 NDK
     command: libcxx/utils/ci/run-buildbot android-ndk-33-goog-x86_64
     env:
-      CC: /opt/android/clang/clang-current/bin/clang
-      CXX: /opt/android/clang/clang-current/bin/clang++
+      CC: /opt/android/tsuki/tsuki-current/bin/tsuki
+      CXX: /opt/android/tsuki/tsuki-current/bin/tsuki++
     agents:
       queue: libcxx-builders
       os: android

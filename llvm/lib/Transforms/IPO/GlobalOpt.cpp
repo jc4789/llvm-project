@@ -2418,7 +2418,7 @@ static bool OptimizeEmptyGlobalAtExitDtors(Function *CXAAtExitFn, bool isCXX) {
 
   for (User *U : llvm::make_early_inc_range(CXAAtExitFn->users())) {
     // We're only interested in calls. Theoretically, we could handle invoke
-    // instructions as well, but neither llvm-gcc nor clang generate invokes
+    // instructions as well, but neither llvm-gcc nor tsuki generate invokes
     // to __cxa_atexit.
     CallInst *CI = dyn_cast<CallInst>(U);
     if (!CI)

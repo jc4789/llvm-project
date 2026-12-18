@@ -2,7 +2,7 @@
 // would result in GOT access after disassembly, not directly
 // to build_id address.
 
-// RUN: %clang %cflags -fuse-ld=lld -Wl,-T,%S/Inputs/build_id.ldscript -Wl,-q \
+// RUN: %tsuki %cflags -fuse-ld=lld -Wl,-T,%S/Inputs/build_id.ldscript -Wl,-q \
 // RUN:   -Wl,--no-relax -Wl,--build-id=sha1 %s -o %t.exe
 // RUN: llvm-bolt -print-disasm --print-only=get_build_id %t.exe -o %t.bolt | \
 // RUN:   FileCheck %s

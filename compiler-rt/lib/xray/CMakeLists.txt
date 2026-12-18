@@ -301,7 +301,7 @@ if (APPLE)
     DEPS ${XRAY_DEPS})
 
   # We only support running on osx for now.
-  add_compiler_rt_runtime(clang_rt.xray
+  add_compiler_rt_runtime(tsuki_rt.xray
     STATIC
     OS ${XRAY_SUPPORTED_OS}
     ARCHS ${XRAY_SUPPORTED_ARCH}
@@ -311,7 +311,7 @@ if (APPLE)
     LINK_FLAGS ${XRAY_LINK_FLAGS} ${WEAK_SYMBOL_LINK_FLAGS}
     LINK_LIBS ${XRAY_LINK_LIBS}
     PARENT_TARGET xray)
-  add_compiler_rt_runtime(clang_rt.xray-dso
+  add_compiler_rt_runtime(tsuki_rt.xray-dso
     STATIC
     OS ${XRAY_SUPPORTED_OS}
     ARCHS ${XRAY_DSO_SUPPORTED_ARCH}
@@ -322,7 +322,7 @@ if (APPLE)
     LINK_LIBS ${XRAY_LINK_LIBS}
     PARENT_TARGET xray)
 
-  add_compiler_rt_runtime(clang_rt.xray-fdr
+  add_compiler_rt_runtime(tsuki_rt.xray-fdr
     STATIC
     OS ${XRAY_SUPPORTED_OS}
     ARCHS ${XRAY_SUPPORTED_ARCH}
@@ -332,7 +332,7 @@ if (APPLE)
     LINK_FLAGS ${XRAY_LINK_FLAGS} ${WEAK_SYMBOL_LINK_FLAGS}
     LINK_LIBS ${XRAY_LINK_LIBS}
     PARENT_TARGET xray)
-  add_compiler_rt_runtime(clang_rt.xray-basic
+  add_compiler_rt_runtime(tsuki_rt.xray-basic
     STATIC
     OS ${XRAY_SUPPORTED_OS}
     ARCHS ${XRAY_SUPPORTED_ARCH}
@@ -342,7 +342,7 @@ if (APPLE)
     LINK_FLAGS ${XRAY_LINK_FLAGS} ${WEAK_SYMBOL_LINK_FLAGS}
     LINK_LIBS ${XRAY_LINK_LIBS}
     PARENT_TARGET xray)
-  add_compiler_rt_runtime(clang_rt.xray-profiling
+  add_compiler_rt_runtime(tsuki_rt.xray-profiling
     STATIC
     OS ${XRAY_SUPPORTED_OS}
     ARCHS ${XRAY_SUPPORTED_ARCH}
@@ -387,7 +387,7 @@ else() # not Apple
       DEPS ${XRAY_DEPS})
 
     # Common XRay archive for instrumented binaries.
-    add_compiler_rt_runtime(clang_rt.xray
+    add_compiler_rt_runtime(tsuki_rt.xray
      STATIC
      ARCHS ${arch}
      CFLAGS ${XRAY_CFLAGS}
@@ -396,8 +396,8 @@ else() # not Apple
      DEFS ${XRAY_COMMON_DEFINITIONS}
      OBJECT_LIBS ${XRAY_COMMON_RUNTIME_OBJECT_LIBS} RTXray
      PARENT_TARGET xray)
-    # FDR mode runtime archive (addon for clang_rt.xray)
-    add_compiler_rt_runtime(clang_rt.xray-fdr
+    # FDR mode runtime archive (addon for tsuki_rt.xray)
+    add_compiler_rt_runtime(tsuki_rt.xray-fdr
       STATIC
       ARCHS ${arch}
       CFLAGS ${XRAY_CFLAGS}
@@ -406,8 +406,8 @@ else() # not Apple
       DEFS ${XRAY_COMMON_DEFINITIONS}
       OBJECT_LIBS RTXrayFDR
       PARENT_TARGET xray)
-    # Basic mode runtime archive (addon for clang_rt.xray)
-    add_compiler_rt_runtime(clang_rt.xray-basic
+    # Basic mode runtime archive (addon for tsuki_rt.xray)
+    add_compiler_rt_runtime(tsuki_rt.xray-basic
       STATIC
       ARCHS ${arch}
       CFLAGS ${XRAY_CFLAGS}
@@ -417,7 +417,7 @@ else() # not Apple
       OBJECT_LIBS RTXrayBASIC
       PARENT_TARGET xray)
     # Profiler Mode runtime
-    add_compiler_rt_runtime(clang_rt.xray-profiling
+    add_compiler_rt_runtime(tsuki_rt.xray-profiling
       STATIC
       ARCHS ${arch}
       CFLAGS ${XRAY_CFLAGS}
@@ -436,7 +436,7 @@ else() # not Apple
         DEFS ${XRAY_COMMON_DEFINITIONS_DSO}
         DEPS ${XRAY_DEPS})
       # DSO runtime archive
-      add_compiler_rt_runtime(clang_rt.xray-dso
+      add_compiler_rt_runtime(tsuki_rt.xray-dso
         STATIC
         ARCHS ${arch}
         CFLAGS ${XRAY_CFLAGS}

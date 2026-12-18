@@ -77,7 +77,7 @@ def _memoizeExpensiveOperation(extractCacheKey):
                 with open(persistentCache, "rb") as cacheFile:
                     cache = pickle.load(cacheFile)
 
-            # Mix in the compiler fingerprint so that rebuilding clang
+            # Mix in the compiler fingerprint so that rebuilding tsuki
             # in-place invalidates any cached verdicts obtained against the
             # previous build, instead of silently reusing them.
             cacheKey = pickle.dumps(

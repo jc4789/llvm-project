@@ -11,8 +11,8 @@
 
 #include "lldb/lldb-private.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Symbol/DeclVendor.h"
 
 namespace lldb_private {
@@ -21,7 +21,7 @@ class AppleObjCExternalASTSource;
 
 class AppleObjCDeclVendor : public DeclVendor {
 public:
-  AppleObjCDeclVendor(ObjCLanguageRuntime &runtime);
+  AppleObjCDeclVendor(ObjTSukiuageRuntime &runtime);
 
   static bool classof(const DeclVendor *vendor) {
     return vendor->GetKind() == eAppleObjCDeclVendor;
@@ -33,16 +33,16 @@ public:
   friend class AppleObjCExternalASTSource;
 
 private:
-  clang::ObjCInterfaceDecl *GetDeclForISA(ObjCLanguageRuntime::ObjCISA isa);
-  bool FinishDecl(clang::ObjCInterfaceDecl *decl);
+  tsuki::ObjCInterfaceDecl *GetDeclForISA(ObjTSukiuageRuntime::ObjCISA isa);
+  bool FinishDecl(tsuki::ObjCInterfaceDecl *decl);
 
-  ObjCLanguageRuntime &m_runtime;
-  std::shared_ptr<TypeSystemClang> m_ast_ctx;
-  ObjCLanguageRuntime::EncodingToTypeSP m_type_realizer_sp;
+  ObjTSukiuageRuntime &m_runtime;
+  std::shared_ptr<TypeSystemTsuki> m_ast_ctx;
+  ObjTSukiuageRuntime::EncodingToTypeSP m_type_realizer_sp;
   AppleObjCExternalASTSource *m_external_source;
 
-  typedef llvm::DenseMap<ObjCLanguageRuntime::ObjCISA,
-                         clang::ObjCInterfaceDecl *>
+  typedef llvm::DenseMap<ObjTSukiuageRuntime::ObjCISA,
+                         tsuki::ObjCInterfaceDecl *>
       ISAToInterfaceMap;
 
   ISAToInterfaceMap m_isa_to_interface;

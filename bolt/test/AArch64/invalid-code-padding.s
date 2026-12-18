@@ -1,4 +1,4 @@
-# RUN: %clang %cflags %s -o %t.so -Wl,-q
+# RUN: %tsuki %cflags %s -o %t.so -Wl,-q
 # RUN: not llvm-bolt %t.so -o %t.bolt --fail-on-invalid-padding \
 # RUN:   2>&1 | FileCheck %s
 # CHECK: BOLT-ERROR: found 1 instance(s) of invalid code padding

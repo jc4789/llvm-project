@@ -1,5 +1,5 @@
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s   -o %tmain.o
-# RUN: %clang %cflags -gdwarf-5 %tmain.o -o %tmain.exe
+# RUN: %tsuki %cflags -gdwarf-5 %tmain.o -o %tmain.exe
 # RUN: llvm-bolt %tmain.exe -o %tmain.exe.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --debug-names %tmain.exe.bolt > %tlog.txt
 # RUN: cat %tlog.txt | FileCheck -check-prefix=BOLT %s
@@ -98,7 +98,7 @@
 ## }
 ## int main(int argc, char* argv[]) {
 ##   int i = 0;
-##   [[clang::always_inline]] i = foo(argc);
+##   [[tsuki::always_inline]] i = foo(argc);
 ##   return i;
 ## }
 ## Test was manually modified so that DW_TAG_subprogram only had DW_AT_linkage_name.
@@ -418,7 +418,7 @@ main:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 20.0.0git"       # string offset=0
+	.asciz	"tsuki version 20.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -561,7 +561,7 @@ main:
                                         # End of list: char
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"clang version 20.0.0git"
+	.ident	"tsuki version 20.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

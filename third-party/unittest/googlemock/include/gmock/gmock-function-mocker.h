@@ -110,7 +110,7 @@ using internal::FunctionMocker;
 
 #define MOCK_METHOD(...)                                               \
   GMOCK_INTERNAL_WARNING_PUSH()                                        \
-  GMOCK_INTERNAL_WARNING_CLANG(ignored, "-Wunused-member-function")    \
+  GMOCK_INTERNAL_WARNING_TSUKI(ignored, "-Wunused-member-function")    \
   GMOCK_PP_VARIADIC_CALL(GMOCK_INTERNAL_MOCK_METHOD_ARG_, __VA_ARGS__) \
   GMOCK_INTERNAL_WARNING_POP()
 

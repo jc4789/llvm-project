@@ -23,10 +23,10 @@ add_lldb_library(lldbPluginSymbolFilePDB PLUGIN
     lldbPluginSymbolFileNativePDB
     lldbSymbol
     lldbUtility
-    lldbPluginTypeSystemClang
-  CLANG_LIBS
-    clangAST
-    clangLex
+    lldbPluginTypeSystemTsuki
+  TSUKI_LIBS
+    tsukiAST
+    tsukiLex
   )
 
 add_dependencies(lldbPluginSymbolFilePDB

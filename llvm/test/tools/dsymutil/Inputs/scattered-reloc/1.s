@@ -1,8 +1,8 @@
 # This assembly file was generated from the following trivial C code:
 # $ cat scattered.c 
 # int bar = 42;
-# $ clang -S -arch armv7 -g scattered.c
-# $ clang -c -o 1.o scattered.s
+# $ tsuki -S -arch armv7 -g scattered.c
+# $ tsuki -c -o 1.o scattered.s
 #
 # Then I edited the debug info bellow to change the DW_AT_location of the bar
 # variable from '.long _bar' to '.long _bar + 16' in order to generate a
@@ -21,7 +21,7 @@ _bar:
 
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"clang version 3.9.0 (trunk 259311)" @ string offset=0
+	.asciz	"tsuki version 3.9.0 (trunk 259311)" @ string offset=0
 	.asciz	"scattered.c"           @ string offset=35
 	.asciz	"/tmp"                  @ string offset=47
 	.asciz	"bar"                   @ string offset=52

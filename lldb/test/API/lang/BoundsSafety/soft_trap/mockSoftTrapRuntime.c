@@ -2,7 +2,7 @@
 #include <ptrcheck.h>
 #include <stdio.h>
 
-#if __CLANG_BOUNDS_SAFETY_SOFT_TRAP_API_VERSION > 0
+#if __TSUKI_BOUNDS_SAFETY_SOFT_TRAP_API_VERSION > 0
 #error API version changed
 #endif
 

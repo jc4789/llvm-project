@@ -276,7 +276,7 @@ LIBC_INLINE uint64_t big_endian_cmp_mask(__m512i max, __m512i value) {
   // The AVX512BMI version is disabled due to bad codegen.
   // https://github.com/llvm/llvm-project/issues/77459
   // https://github.com/llvm/llvm-project/pull/77081
-  // TODO: Re-enable when clang version meets the fixed version.
+  // TODO: Re-enable when tsuki version meets the fixed version.
 #if false && defined(__AVX512VBMI__)
   // When AVX512BMI is available we can completely reverse the vector through
   // VPERMB __m512i _mm512_permutexvar_epi8( __m512i idx, __m512i a);

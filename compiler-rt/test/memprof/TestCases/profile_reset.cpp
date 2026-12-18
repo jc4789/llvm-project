@@ -2,7 +2,7 @@
 // __memprof_profile_reset interface to close the initial file
 // and cause the profile to be reopened, works as expected.
 
-// RUN: %clangxx_memprof  %s -o %t
+// RUN: %tsukixx_memprof  %s -o %t
 
 // RUN: rm -f %t.log.*
 // RUN: %env_memprof_opts=print_text=true:log_path=%t.log %run %t

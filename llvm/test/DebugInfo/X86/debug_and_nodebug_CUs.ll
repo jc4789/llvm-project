@@ -16,8 +16,8 @@
 ; __attribute__((always_inline)) void f3() {
 ;     f2();
 ; }
-; $ clang++ -flto a.cpp -g -c
-; $ clang++ -flto b.cpp -Rpass=inline -c
+; $ tsuki++ -flto a.cpp -g -c
+; $ tsuki++ -flto b.cpp -Rpass=inline -c
 ; $ llvm-link {a,b}.o -o - | opt -O2 - -o ab.bc
 ; $ llvm-dis ab.bc
 
@@ -57,12 +57,12 @@ entry:
 !llvm.ident = !{!5, !5}
 !llvm.module.flags = !{!6, !7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 5.0.0 (trunk 294362) (llvm/trunk 294367)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 5.0.0 (trunk 294362) (llvm/trunk 294367)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "a.cpp", directory: ".")
 !2 = !{}
-!3 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !4, producer: "clang version 5.0.0 (trunk 294362) (llvm/trunk 294367)", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug, enums: !2)
+!3 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !4, producer: "tsuki version 5.0.0 (trunk 294362) (llvm/trunk 294367)", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug, enums: !2)
 !4 = !DIFile(filename: "b.cpp", directory: ".")
-!5 = !{!"clang version 5.0.0 (trunk 294362) (llvm/trunk 294367)"}
+!5 = !{!"tsuki version 5.0.0 (trunk 294362) (llvm/trunk 294367)"}
 !6 = !{i32 2, !"Dwarf Version", i32 4}
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 !8 = distinct !DISubprogram(name: "f2", linkageName: "_Z2f2v", scope: !1, file: !1, line: 2, type: !9, isLocal: false, isDefinition: true, scopeLine: 2, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)

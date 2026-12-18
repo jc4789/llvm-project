@@ -23,11 +23,11 @@
 ; RUN:                         --select=LOAD --select=store \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,instructions,summary \
-; RUN:                         %p/Inputs/test-clang.ll 2>&1 | \
+; RUN:                         %p/Inputs/test-tsuki.ll 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [000]           {File} 'test-clang.ll'
+; ONE-NEXT: [000]           {File} 'test-tsuki.ll'
 ; ONE-EMPTY:
 ; ONE-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; ONE-NEXT: [003]           {Code} '%0 = load i8, ptr %ParamBool.addr, align 1, !dbg !26'
@@ -53,19 +53,19 @@
 ; ONE-NEXT: -----------------------------
 ; ONE-NEXT: Total           34         12
 
-; RUN: llvm-as %p/Inputs/test-clang.ll -o %t.test-clang.bc
+; RUN: llvm-as %p/Inputs/test-tsuki.ll -o %t.test-tsuki.bc
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level \
 ; RUN:                         --select-regex --select-nocase \
 ; RUN:                         --select=INTe \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types \
-; RUN:                         %t.test-clang.bc \
+; RUN:                         %t.test-tsuki.bc \
 ; RUN:                         %p/../DWARF/Inputs/test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
 ; TWO:      Logical View:
-; TWO-NEXT: [000]           {File} '{{.*}}test-clang.bc'
+; TWO-NEXT: [000]           {File} '{{.*}}test-tsuki.bc'
 ; TWO-EMPTY:
 ; TWO-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; TWO-NEXT: [003]     4     {TypeAlias} 'INTEGER' -> 'int'
@@ -86,12 +86,12 @@
 ; RUN:                         --select=_Z3fooPKijb \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,summary \
-; RUN:                         %p/Inputs/test-clang.ll \
+; RUN:                         %p/Inputs/test-tsuki.ll \
 ; RUN:                         %p/../DWARF/Inputs/test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THREE %s
 
 ; THREE:      Logical View:
-; THREE-NEXT: [000]           {File} 'test-clang.ll'
+; THREE-NEXT: [000]           {File} 'test-tsuki.ll'
 ; THREE-EMPTY:
 ; THREE-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; THREE-NEXT: [002]     2     {Function} extern not_inlined 'foo' -> 'int'
@@ -130,11 +130,11 @@
 ; RUN:                         --select=INTPTR \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,instructions,summary \
-; RUN:                         %p/Inputs/test-clang.ll 2>&1 | \
+; RUN:                         %p/Inputs/test-tsuki.ll 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=FOUR %s
 
 ; FOUR:      Logical View:
-; FOUR-NEXT: [000]           {File} 'test-clang.ll'
+; FOUR-NEXT: [000]           {File} 'test-tsuki.ll'
 ; FOUR-EMPTY:
 ; FOUR-NEXT: [001]           {CompileUnit} 'test.cpp'
 ; FOUR-NEXT: [002]     1     {TypeAlias} 'INTPTR' -> '* const int'

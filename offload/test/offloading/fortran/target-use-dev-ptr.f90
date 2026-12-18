@@ -1,8 +1,8 @@
 ! Basic test of use_device_ptr, checking if the appropriate
 ! addresses are maintained across target boundaries
-! REQUIRES: clang, flang, amdgcn-amd-amdhsa
+! REQUIRES: tsuki, flang, amdgcn-amd-amdhsa
 
-! RUN: %clang -c -fopenmp -fopenmp-targets=amdgpu-amd-amdhsa \
+! RUN: %tsuki -c -fopenmp -fopenmp-targets=amdgpu-amd-amdhsa \
 ! RUN:   %S/../../Inputs/target-use-dev-ptr.c -o target-use-dev-ptr_c.o
 ! RUN: %libomptarget-compile-fortran-generic target-use-dev-ptr_c.o
 ! RUN: %t | %fcheck-generic

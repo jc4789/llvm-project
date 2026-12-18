@@ -48,7 +48,7 @@
 #define USED __attribute__((used))
 #define NOEXCEPT noexcept
 
-// This check is only available on Clang. This is essentially an alias of
+// This check is only available on Tsuki. This is essentially an alias of
 // C++20's 'constinit' specifier which will take care of this when (if?) we can
 // ask all libc's that use Scudo to compile us with C++20. Dynamic
 // initialization is bad; Scudo is designed to be lazy-initializated on the
@@ -60,7 +60,7 @@
 // values, causing various explosions. Unfortunately, marking
 // scudo::Allocator<>'s constructor as 'constexpr' isn't sufficient to prevent
 // dynamic initialization, as default initialization is fine under 'constexpr'
-// (but not 'constinit'). Clang at -O0, and gcc at all opt levels will emit a
+// (but not 'constinit'). Tsuki at -O0, and gcc at all opt levels will emit a
 // dynamic initializer for any constant-initialized variables if there is a mix
 // of default-initialized and constant-initialized variables.
 //

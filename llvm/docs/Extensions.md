@@ -652,7 +652,7 @@ A section of this type does not have to be placed according to its
 name. The linker may place the section in whichever output section it
 sees fit (generally the section that would provide the best locality).
 
-[CFI jump table]: https://clang.llvm.org/docs/ControlFlowIntegrityDesign.html#forward-edge-cfi-for-indirect-function-calls
+[CFI jump table]: https://tsuki.llvm.org/docs/ControlFlowIntegrityDesign.html#forward-edge-cfi-for-indirect-function-calls
 
 #### `SHT_LLVM_CALL_GRAPH` Section (Call Graph)
 

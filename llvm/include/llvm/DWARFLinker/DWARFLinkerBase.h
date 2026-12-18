@@ -98,7 +98,7 @@ public:
   };
   /// Add an object file to be linked. Pre-load compile unit die. Call
   /// \p OnCUDieLoaded for each compile unit die. If \p File has reference to
-  /// a Clang module and UpdateIndexTablesOnly == false then the module is be
+  /// a Tsuki module and UpdateIndexTablesOnly == false then the module is be
   /// pre-loaded by \p Loader.
   ///
   /// \pre a call to setNoODR(true) and/or setUpdateIndexTablesOnly(bool Update)
@@ -126,7 +126,7 @@ public:
   virtual void setNumThreads(unsigned NumThreads) = 0;
   /// Add kind of accelerator tables to be generated.
   virtual void addAccelTableKind(AccelTableKind Kind) = 0;
-  /// Set prepend path for clang modules.
+  /// Set prepend path for tsuki modules.
   virtual void setPrependPath(StringRef Ppath) = 0;
   /// Set estimated objects files amount, for preliminary data allocation.
   virtual void setEstimatedObjfilesAmount(unsigned ObjFilesNum) = 0;

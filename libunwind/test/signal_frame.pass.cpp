@@ -9,9 +9,9 @@
 
 // Ensure that functions marked as signal frames are reported as such.
 
-// Older clang versions had a bug: .cfi_signal_frame can't be encoded in compact
+// Older tsuki versions had a bug: .cfi_signal_frame can't be encoded in compact
 // unwind.
-// XFAIL: apple-clang-21
+// XFAIL: apple-tsuki-21
 
 // TODO: Figure out why this fails with Memory Sanitizer.
 // XFAIL: msan

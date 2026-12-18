@@ -243,7 +243,7 @@ StringRef TraceIntelPTBundleLoader::GetSchema() {
     {
       "pid": integer,
       "triple"?: string,
-          // Optional clang/llvm target triple.
+          // Optional tsuki/llvm target triple.
           // This must be provided if the trace will be created not using the
           // CLI or on a machine other than where the target was traced.
       "threads": [

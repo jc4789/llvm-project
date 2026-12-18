@@ -1,7 +1,7 @@
 // FIXME: https://code.google.com/p/address-sanitizer/issues/detail?id=316
 // UNSUPPORTED: darwin-remote, android
 //
-// RUN: %clangxx_asan  %s -o %t
+// RUN: %tsukixx_asan  %s -o %t
 
 // Regular run.
 // RUN: not %run %t 2> %t.out

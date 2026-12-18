@@ -1,4 +1,4 @@
-// RUN: %clang_safestack %s -pthread -o %t
+// RUN: %tsuki_safestack %s -pthread -o %t
 // RUN: %run %t
 
 // Test unsafe stack deallocation with custom stack sizes, in particular ensure

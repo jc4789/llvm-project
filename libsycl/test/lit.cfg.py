@@ -41,14 +41,14 @@ possibly_dangerous_env_vars = [
     "CPLUS_INCLUDE_PATH",
     "OBJC_INCLUDE_PATH",
     "OBJCPLUS_INCLUDE_PATH",
-    "LIBCLANG_TIMING",
-    "LIBCLANG_OBJTRACKING",
-    "LIBCLANG_LOGGING",
-    "LIBCLANG_BGPRIO_INDEX",
-    "LIBCLANG_BGPRIO_EDIT",
-    "LIBCLANG_NOTHREADS",
-    "LIBCLANG_RESOURCE_USAGE",
-    "LIBCLANG_CODE_COMPLETION_LOGGING",
+    "LIBTSUKI_TIMING",
+    "LIBTSUKI_OBJTRACKING",
+    "LIBTSUKI_LOGGING",
+    "LIBTSUKI_BGPRIO_INDEX",
+    "LIBTSUKI_BGPRIO_EDIT",
+    "LIBTSUKI_NOTHREADS",
+    "LIBTSUKI_RESOURCE_USAGE",
+    "LIBTSUKI_CODE_COMPLETION_LOGGING",
     "INCLUDE",
 ]
 
@@ -196,8 +196,8 @@ if "verbose-print" in lit_config.params:
 else:
     verbose_print = ""
 
-clangxx = " " + config.libsycl_compiler + " -Werror " + config.cxx_flags + verbose_print
-config.substitutions.append(("%clangxx", clangxx))
+tsukixx = " " + config.libsycl_compiler + " -Werror " + config.cxx_flags + verbose_print
+config.substitutions.append(("%tsukixx", tsukixx))
 
 config.test_format = lit.formats.ShTest()
 

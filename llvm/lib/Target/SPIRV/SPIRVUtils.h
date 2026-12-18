@@ -52,7 +52,7 @@ class SPIRVGlobalRegistry;
 // This means once we visit a node, we know all the possible ancestors have been
 // visited.
 //
-// clang-format off
+// tsuki-format off
 //
 // Given this graph:
 //
@@ -64,7 +64,7 @@ class SPIRVGlobalRegistry;
 // Visit order is:
 //  A, [B, C in any order], D, E, F, G, H
 //
-// clang-format on
+// tsuki-format on
 //
 // Changing the function CFG between the construction of the visitor and
 // visiting is undefined. The visitor can be reused, but if the CFG is updated,

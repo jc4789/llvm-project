@@ -77,7 +77,7 @@ DETAILS-NEXT:   name_offset = 46 (_weak)
 ##   _dylib:
 ##   _weakImport:
 ##
-##  $ clang --target=x86_64-apple-macos12 -dynamiclib dylib.s -o libdylib.dylib
+##  $ tsuki --target=x86_64-apple-macos12 -dynamiclib dylib.s -o libdylib.dylib
 ##
 ## --- chained-fixups.s:
 ##   .global _local, _weak, _weakLocal, _dylib, _weakImport, _dynamicLookup
@@ -104,5 +104,5 @@ DETAILS-NEXT:   name_offset = 46 (_weak)
 ##   .quad _weakImport
 ##   .quad _dynamicLookup
 ##
-## $ clang --target=x86_64-apple-macos12 -dynamiclib -L. -ldylib chained-fixups.s \
+## $ tsuki --target=x86_64-apple-macos12 -dynamiclib -L. -ldylib chained-fixups.s \
 ##       -o chained-fixups.macho-x86_64 -Wl,-segalign,0x10 -Wl,-U,_dynamicLookup

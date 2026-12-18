@@ -1,7 +1,7 @@
 # Check that debug info line number pointing beyond the end of the file
 # doesn't cause a segmentation fault in llvm-objdump.
 
-# To rebuild the input: clang -g debug-info-fileinfo.S -o debug-info-fileinfo.exe -nostdlib
+# To rebuild the input: tsuki -g debug-info-fileinfo.S -o debug-info-fileinfo.exe -nostdlib
 
 # RUN: llvm-objdump -S %p/Inputs/debug-info-fileinfo.exe.elf-x86_64 | FileCheck %s
 

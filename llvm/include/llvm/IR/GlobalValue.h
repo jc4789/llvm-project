@@ -340,7 +340,7 @@ public:
     unsigned NoAddress : 1;
     unsigned NoHWAddress : 1;
 
-    // Memtag sanitization works differently: sanitization is requested by clang
+    // Memtag sanitization works differently: sanitization is requested by tsuki
     // when `-fsanitize=memtag-globals` is provided, and the request can be
     // denied (and the attribute removed) by the AArch64 global tagging pass if
     // it can't be fulfilled (e.g. the global variable is a TLS variable).

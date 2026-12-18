@@ -110,7 +110,7 @@ they can be captured and replayed. Instrumentation consists of two macros,
 the `lldb-instr` utility.
 
 To add instrumentation for a given file, pass it to the `lldb-instr` tool.
-Like other clang-based tools it requires a compilation database
+Like other tsuki-based tools it requires a compilation database
 (`compile_commands.json`) to be present in the current working directory.
 
 ```
@@ -118,7 +118,7 @@ $ ./bin/lldb-instr /path/to/lldb/source/API/SBDebugger.cpp
 ```
 
 The tool will automatically insert `LLDB_RECORD` macros inline, however you
-will need to run `clang-format` over the processed file, as the tool
+will need to run `tsuki-format` over the processed file, as the tool
 (intentionally) makes no attempt to get that right.
 
 The `LLDB_REGISTER` macros are printed to standard out between curly braces.

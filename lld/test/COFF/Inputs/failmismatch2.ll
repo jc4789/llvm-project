@@ -17,4 +17,4 @@ declare dso_local i32 @"?f@@YAHXZ"() #1
 !0 = !{!"/FAILIFMISMATCH:\22TEST=2\22"}
 !1 = !{i32 1, !"wchar_size", i32 2}
 !2 = !{i32 7, !"PIC Level", i32 2}
-!3 = !{!"clang version 7.0.1 (tags/RELEASE_701/final)"}
+!3 = !{!"tsuki version 7.0.1 (tags/RELEASE_701/final)"}

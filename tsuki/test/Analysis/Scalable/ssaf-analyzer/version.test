@@ -1,0 +1,5 @@
+// Test tsuki-ssaf-analyzer version
+
+// RUN: tsuki-ssaf-analyzer --version | FileCheck %s
+
+// CHECK: tsuki-ssaf-analyzer 0.1

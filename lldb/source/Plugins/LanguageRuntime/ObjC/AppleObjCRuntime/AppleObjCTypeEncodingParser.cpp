@@ -8,15 +8,15 @@
 
 #include "AppleObjCTypeEncodingParser.h"
 
-#include "Plugins/ExpressionParser/Clang/ClangUtil.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/ExpressionParser/Tsuki/TsukiUtil.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Symbol/CompilerType.h"
 #include "lldb/Target/Process.h"
 #include "lldb/Target/Target.h"
 #include "lldb/Utility/LLDBLog.h"
 #include "lldb/Utility/Log.h"
 
-#include "clang/Basic/TargetInfo.h"
+#include "tsuki/Basic/TargetInfo.h"
 
 #include <optional>
 #include <vector>
@@ -32,12 +32,12 @@ static char popChar(llvm::StringRef &str) {
 using namespace lldb_private;
 
 AppleObjCTypeEncodingParser::AppleObjCTypeEncodingParser(
-    ObjCLanguageRuntime &runtime)
-    : ObjCLanguageRuntime::EncodingToType(), m_runtime(runtime) {
+    ObjTSukiuageRuntime &runtime)
+    : ObjTSukiuageRuntime::EncodingToType(), m_runtime(runtime) {
   if (m_scratch_ast_ctx_sp)
     return;
 
-  m_scratch_ast_ctx_sp = std::make_shared<TypeSystemClang>(
+  m_scratch_ast_ctx_sp = std::make_shared<TypeSystemTsuki>(
       "AppleObjCTypeEncodingParser ASTContext",
       runtime.GetProcess()->GetTarget().GetArchitecture().GetTriple());
 }
@@ -77,10 +77,10 @@ uint32_t AppleObjCTypeEncodingParser::ReadNumber(llvm::StringRef &type) {
 // "{CGRect=\"origin\"{CGPoint=\"x\"d\"y\"d}\"size\"{CGSize=\"width\"d\"height\"d}}"
 
 AppleObjCTypeEncodingParser::StructElement::StructElement()
-    : type(clang::QualType()) {}
+    : type(tsuki::QualType()) {}
 
 AppleObjCTypeEncodingParser::StructElement
-AppleObjCTypeEncodingParser::ReadStructElement(TypeSystemClang &ast_ctx,
+AppleObjCTypeEncodingParser::ReadStructElement(TypeSystemTsuki &ast_ctx,
                                                llvm::StringRef &type,
                                                bool for_expression) {
   StructElement retval;
@@ -96,23 +96,23 @@ AppleObjCTypeEncodingParser::ReadStructElement(TypeSystemClang &ast_ctx,
   return retval;
 }
 
-clang::QualType AppleObjCTypeEncodingParser::BuildStruct(
-    TypeSystemClang &ast_ctx, llvm::StringRef &type, bool for_expression) {
+tsuki::QualType AppleObjCTypeEncodingParser::BuildStruct(
+    TypeSystemTsuki &ast_ctx, llvm::StringRef &type, bool for_expression) {
   return BuildAggregate(ast_ctx, type, for_expression, _C_STRUCT_B, _C_STRUCT_E,
-                        llvm::to_underlying(clang::TagTypeKind::Struct));
+                        llvm::to_underlying(tsuki::TagTypeKind::Struct));
 }
 
-clang::QualType AppleObjCTypeEncodingParser::BuildUnion(
-    TypeSystemClang &ast_ctx, llvm::StringRef &type, bool for_expression) {
+tsuki::QualType AppleObjCTypeEncodingParser::BuildUnion(
+    TypeSystemTsuki &ast_ctx, llvm::StringRef &type, bool for_expression) {
   return BuildAggregate(ast_ctx, type, for_expression, _C_UNION_B, _C_UNION_E,
-                        llvm::to_underlying(clang::TagTypeKind::Union));
+                        llvm::to_underlying(tsuki::TagTypeKind::Union));
 }
 
-clang::QualType AppleObjCTypeEncodingParser::BuildAggregate(
-    TypeSystemClang &ast_ctx, llvm::StringRef &type, bool for_expression,
+tsuki::QualType AppleObjCTypeEncodingParser::BuildAggregate(
+    TypeSystemTsuki &ast_ctx, llvm::StringRef &type, bool for_expression,
     char opener, char closer, uint32_t kind) {
   if (!type.consume_front(opener))
-    return clang::QualType();
+    return tsuki::QualType();
 
   std::string name(ReadStructName(type));
 
@@ -123,7 +123,7 @@ clang::QualType AppleObjCTypeEncodingParser::BuildAggregate(
   const bool is_templated = name.find('<') != std::string::npos;
 
   if (!type.consume_front('='))
-    return clang::QualType();
+    return tsuki::QualType();
   bool in_union = true;
   std::vector<StructElement> elements;
   while (in_union && !type.empty()) {
@@ -139,15 +139,15 @@ clang::QualType AppleObjCTypeEncodingParser::BuildAggregate(
     }
   }
   if (in_union)
-    return clang::QualType();
+    return tsuki::QualType();
 
   if (is_templated)
-    return clang::QualType(); // This is where we bail out.  Sorry!
+    return tsuki::QualType(); // This is where we bail out.  Sorry!
 
   CompilerType union_type(ast_ctx.CreateRecordType(
-      nullptr, OptionalClangModuleID(), name, kind, lldb::eLanguageTypeC));
+      nullptr, OptionalTsukiModuleID(), name, kind, lldb::eLanguageTypeC));
   if (union_type) {
-    TypeSystemClang::StartTagDeclarationDefinition(union_type);
+    TypeSystemTsuki::StartTagDeclarationDefinition(union_type);
 
     unsigned int count = 0;
     for (auto element : elements) {
@@ -156,30 +156,30 @@ clang::QualType AppleObjCTypeEncodingParser::BuildAggregate(
         elem_name.Printf("__unnamed_%u", count);
         element.name = std::string(elem_name.GetString());
       }
-      TypeSystemClang::AddFieldToRecordType(union_type, element.name.c_str(),
+      TypeSystemTsuki::AddFieldToRecordType(union_type, element.name.c_str(),
                                             ast_ctx.GetType(element.type),
                                             element.bitfield);
       ++count;
     }
-    TypeSystemClang::CompleteTagDeclarationDefinition(union_type);
+    TypeSystemTsuki::CompleteTagDeclarationDefinition(union_type);
   }
-  return ClangUtil::GetQualType(union_type);
+  return TsukiUtil::GetQualType(union_type);
 }
 
-clang::QualType AppleObjCTypeEncodingParser::BuildArray(
-    TypeSystemClang &ast_ctx, llvm::StringRef &type, bool for_expression) {
+tsuki::QualType AppleObjCTypeEncodingParser::BuildArray(
+    TypeSystemTsuki &ast_ctx, llvm::StringRef &type, bool for_expression) {
   if (!type.consume_front(_C_ARY_B))
-    return clang::QualType();
+    return tsuki::QualType();
 
   uint32_t size = ReadNumber(type);
-  clang::QualType element_type(BuildType(ast_ctx, type, for_expression));
+  tsuki::QualType element_type(BuildType(ast_ctx, type, for_expression));
   if (!type.consume_front(_C_ARY_E))
-    return clang::QualType();
+    return tsuki::QualType();
 
   CompilerType array_type(ast_ctx.CreateArrayType(
       CompilerType(ast_ctx.weak_from_this(), element_type.getAsOpaquePtr()),
       size, false));
-  return ClangUtil::GetQualType(array_type);
+  return TsukiUtil::GetQualType(array_type);
 }
 
 // the runtime can emit these in the form of @"SomeType", giving more specifics
@@ -187,13 +187,13 @@ clang::QualType AppleObjCTypeEncodingParser::BuildArray(
 // actually try to avoid exposing the ivar info to the expression evaluator,
 // consume but ignore the type info and always return an 'id'; if anything,
 // dynamic typing will resolve things for us anyway
-clang::QualType AppleObjCTypeEncodingParser::BuildObjCObjectPointerType(
-    TypeSystemClang &clang_ast_ctx, llvm::StringRef &type,
+tsuki::QualType AppleObjCTypeEncodingParser::BuildObjCObjectPointerType(
+    TypeSystemTsuki &tsuki_ast_ctx, llvm::StringRef &type,
     bool for_expression) {
   if (!type.consume_front(_C_ID))
-    return clang::QualType();
+    return tsuki::QualType();
 
-  clang::ASTContext &ast_ctx = clang_ast_ctx.getASTContext();
+  tsuki::ASTContext &ast_ctx = tsuki_ast_ctx.getASTContext();
 
   std::string name;
 
@@ -222,7 +222,7 @@ clang::QualType AppleObjCTypeEncodingParser::BuildObjCObjectPointerType(
     if (auto maybe_name = ReadQuotedString(type))
       name = *maybe_name;
     else
-      return clang::QualType();
+      return tsuki::QualType();
 
     if (!type.empty()) {
       switch (type.front()) {
@@ -255,7 +255,7 @@ clang::QualType AppleObjCTypeEncodingParser::BuildObjCObjectPointerType(
 
     DeclVendor *decl_vendor = m_runtime.GetDeclVendor();
     if (!decl_vendor)
-      return clang::QualType();
+      return tsuki::QualType();
 
     auto types = decl_vendor->FindTypes(ConstString(name), /*max_matches*/ 1);
 
@@ -269,32 +269,32 @@ clang::QualType AppleObjCTypeEncodingParser::BuildObjCObjectPointerType(
       return ast_ctx.getObjCIdType();
     }
 
-    return ClangUtil::GetQualType(types.front().GetPointerType());
+    return TsukiUtil::GetQualType(types.front().GetPointerType());
   } else {
     // We're going to resolve this dynamically anyway, so just smile and wave.
     return ast_ctx.getObjCIdType();
   }
 }
 
-clang::QualType AppleObjCTypeEncodingParser::BuildType(
-    TypeSystemClang &clang_ast_ctx, llvm::StringRef &type, bool for_expression,
+tsuki::QualType AppleObjCTypeEncodingParser::BuildType(
+    TypeSystemTsuki &tsuki_ast_ctx, llvm::StringRef &type, bool for_expression,
     uint32_t *bitfield_bit_size) {
   if (type.empty())
-    return clang::QualType();
+    return tsuki::QualType();
 
-  clang::ASTContext &ast_ctx = clang_ast_ctx.getASTContext();
+  tsuki::ASTContext &ast_ctx = tsuki_ast_ctx.getASTContext();
 
   switch (type.front()) {
   default:
     break;
   case _C_STRUCT_B:
-    return BuildStruct(clang_ast_ctx, type, for_expression);
+    return BuildStruct(tsuki_ast_ctx, type, for_expression);
   case _C_ARY_B:
-    return BuildArray(clang_ast_ctx, type, for_expression);
+    return BuildArray(tsuki_ast_ctx, type, for_expression);
   case _C_UNION_B:
-    return BuildUnion(clang_ast_ctx, type, for_expression);
+    return BuildUnion(tsuki_ast_ctx, type, for_expression);
   case _C_ID:
-    return BuildObjCObjectPointerType(clang_ast_ctx, type, for_expression);
+    return BuildObjCObjectPointerType(tsuki_ast_ctx, type, for_expression);
   }
 
   // Save a copy for potential rollback.
@@ -303,7 +303,7 @@ clang::QualType AppleObjCTypeEncodingParser::BuildType(
   switch (popChar(type)) {
   default:
     type = backup;
-    return clang::QualType();
+    return tsuki::QualType();
   case _C_CHR:
     return ast_ctx.CharTy;
   case _C_INT:
@@ -313,7 +313,7 @@ clang::QualType AppleObjCTypeEncodingParser::BuildType(
   case _C_LNG:
     return ast_ctx.getIntTypeForBitwidth(32, true);
   // this used to be done like this:
-  //   return clang_ast_ctx->GetIntTypeFromBitSize(32, true).GetQualType();
+  //   return tsuki_ast_ctx->GetIntTypeFromBitSize(32, true).GetQualType();
   // which uses one of the constants if one is available, but we don't think
   // all this work is necessary.
   case _C_LNG_LNG:
@@ -349,13 +349,13 @@ clang::QualType AppleObjCTypeEncodingParser::BuildType(
       *bitfield_bit_size = size;
       return ast_ctx.UnsignedIntTy; // FIXME: the spec is fairly vague here.
     } else
-      return clang::QualType();
+      return tsuki::QualType();
   }
   case _C_CONST: {
-    clang::QualType target_type =
-        BuildType(clang_ast_ctx, type, for_expression);
+    tsuki::QualType target_type =
+        BuildType(tsuki_ast_ctx, type, for_expression);
     if (target_type.isNull())
-      return clang::QualType();
+      return tsuki::QualType();
     else if (target_type == ast_ctx.UnknownAnyTy)
       return ast_ctx.UnknownAnyTy;
     else
@@ -370,10 +370,10 @@ clang::QualType AppleObjCTypeEncodingParser::BuildType(
       // practical cases
       return ast_ctx.VoidPtrTy;
     } else {
-      clang::QualType target_type =
-          BuildType(clang_ast_ctx, type, for_expression);
+      tsuki::QualType target_type =
+          BuildType(tsuki_ast_ctx, type, for_expression);
       if (target_type.isNull())
-        return clang::QualType();
+        return tsuki::QualType();
       else if (target_type == ast_ctx.UnknownAnyTy)
         return ast_ctx.UnknownAnyTy;
       else
@@ -381,16 +381,16 @@ clang::QualType AppleObjCTypeEncodingParser::BuildType(
     }
   }
   case _C_UNDEF:
-    return for_expression ? ast_ctx.UnknownAnyTy : clang::QualType();
+    return for_expression ? ast_ctx.UnknownAnyTy : tsuki::QualType();
   }
 }
 
-CompilerType AppleObjCTypeEncodingParser::RealizeType(TypeSystemClang &ast_ctx,
+CompilerType AppleObjCTypeEncodingParser::RealizeType(TypeSystemTsuki &ast_ctx,
                                                       const char *name,
                                                       bool for_expression) {
   if (name && name[0]) {
     llvm::StringRef lexer(name);
-    clang::QualType qual_type = BuildType(ast_ctx, lexer, for_expression);
+    tsuki::QualType qual_type = BuildType(ast_ctx, lexer, for_expression);
     return ast_ctx.GetType(qual_type);
   }
   return CompilerType();

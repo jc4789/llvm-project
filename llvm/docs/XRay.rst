@@ -54,13 +54,13 @@ Instrumenting your C/C++/Objective-C Application
 ------------------------------------------------
 
 The easiest way of getting XRay instrumentation for your application is by
-enabling the ``-fxray-instrument`` flag in your clang invocation.
+enabling the ``-fxray-instrument`` flag in your tsuki invocation.
 
 For example:
 
 ::
 
-  clang -fxray-instrument ...
+  tsuki -fxray-instrument ...
 
 By default, functions that have at least 200 instructions (or contain a loop) will
 get XRay instrumentation points. You can tweak that number through the
@@ -68,7 +68,7 @@ get XRay instrumentation points. You can tweak that number through the
 
 ::
 
-  clang -fxray-instrument -fxray-instruction-threshold=1 ...
+  tsuki -fxray-instrument -fxray-instruction-threshold=1 ...
 
 The loop detection can be disabled with ``-fxray-ignore-loops`` to use only the
 instruction threshold. You can also specifically instrument functions in your
@@ -77,19 +77,19 @@ You can do it using the GCC-style attributes or C++11-style attributes.
 
 .. code-block:: c++
 
-    [[clang::xray_always_instrument]] void always_instrumented();
+    [[tsuki::xray_always_instrument]] void always_instrumented();
 
-    [[clang::xray_never_instrument]] void never_instrumented();
+    [[tsuki::xray_never_instrument]] void never_instrumented();
 
     void alt_always_instrumented() __attribute__((xray_always_instrument));
 
     void alt_never_instrumented() __attribute__((xray_never_instrument));
 
 When linking a binary, you can either manually link in the `XRay Runtime
-Library`_ or use ``clang`` to link it in automatically with the
+Library`_ or use ``tsuki`` to link it in automatically with the
 ``-fxray-instrument`` flag. Alternatively, you can statically link-in the XRay
 runtime library from compiler-rt -- those archive files will take the name of
-`libclang_rt.xray-{arch}` where `{arch}` is the mnemonic supported by clang
+`libtsuki_rt.xray-{arch}` where `{arch}` is the mnemonic supported by tsuki
 (x86_64, arm7, etc.).
 
 LLVM Function Attribute
@@ -137,7 +137,7 @@ logging from a file. The file's format is described below:
     [never]
     fun:never_instrument
 
-These files can be provided through the ``-fxray-attr-list=`` flag to clang.
+These files can be provided through the ``-fxray-attr-list=`` flag to tsuki.
 You may have multiple files loaded through multiple instances of the flag.
 
 XRay Runtime Library
@@ -145,7 +145,7 @@ XRay Runtime Library
 
 The XRay Runtime Library is part of the compiler-rt project, which implements
 the runtime components that perform the patching and unpatching of inserted
-instrumentation points. When you use ``clang`` to link your binaries and the
+instrumentation points. When you use ``tsuki`` to link your binaries and the
 ``-fxray-instrument`` flag, it will automatically link in the XRay runtime.
 
 The default implementation of the XRay runtime will enable XRay instrumentation
@@ -196,7 +196,7 @@ And link it with the program you want to instrument:
 
 ::
 
-  clang -fxray-instrument prog.c xray-opt.c ...
+  tsuki -fxray-instrument prog.c xray-opt.c ...
 
 The instrumented binary will use 'patch_premain=true,xray_mode=xray-basic' by
 default even without setting ``XRAY_OPTIONS``.
@@ -347,7 +347,7 @@ instrument function entry and custom points you could specify:
 
 ::
 
-  clang -fxray-instrument -fxray-instrumentation-bundle=function-entry,custom ...
+  tsuki -fxray-instrument -fxray-instrumentation-bundle=function-entry,custom ...
 
 This will omit the other sled types entirely, reducing the binary size. You can also
 instrument just a sampled subset of functions using instrumentation groups.
@@ -355,7 +355,7 @@ For example, to instrument only a quarter of available functions invoke:
 
 ::
 
-  clang -fxray-instrument -fxray-function-groups=4
+  tsuki -fxray-instrument -fxray-function-groups=4
 
 A subset will be chosen arbitrarily based on a hash of the function name. To sample a
 different subset you can specify ``-fxray-selected-function-group=`` with a group number

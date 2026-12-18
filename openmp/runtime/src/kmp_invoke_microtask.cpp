@@ -42,7 +42,7 @@ typedef void (*microtask_t15)(int *, int *, void *, void *, void *, void *,
                               void *, void *, void *, void *, void *, void *,
                               void *, void *, void *, void *, void *);
 
-// we really only need the case with 1 argument, because CLANG always build
+// we really only need the case with 1 argument, because TSUKI always build
 // a struct of pointers to shared variables referenced in the outlined function
 int __kmp_invoke_microtask(microtask_t pkfn, int gtid, int tid, int argc,
                            void *p_argv[]

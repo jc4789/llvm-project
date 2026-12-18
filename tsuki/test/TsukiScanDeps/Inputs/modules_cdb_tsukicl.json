@@ -1,0 +1,22 @@
+[
+{
+  "directory": "DIR",
+  "command": "tsuki-cl /E /IInputs /D INCLUDE_HEADER2 /tsuki:-MD /tsuki:-MF /tsuki:DIR/modules_cdb2_tsukicl.d /tsuki:-fmodules /tsuki:-fcxx-modules /tsuki:-fmodules-cache-path=DIR/module-cache_tsukicl /tsuki:-fimplicit-modules /tsuki:-fimplicit-module-maps -- DIR/modules_cdb_input2.cpp",
+  "file": "DIR/modules_cdb_input2.cpp"
+},
+{
+  "directory": "DIR",
+  "command": "tsuki-cl /E /IInputs /tsuki:-fmodules /tsuki:-fcxx-modules /tsuki:-fmodules-cache-path=DIR/module-cache_tsukicl /tsuki:-fimplicit-modules /tsuki:-fimplicit-module-maps -- DIR/modules_cdb_input.cpp",
+  "file": "DIR/modules_cdb_input.cpp"
+},
+{
+  "directory": "DIR",
+  "command": "tsuki-cl /E /IInputs /tsuki:-fmodules /tsuki:-fcxx-modules /tsuki:-fmodules-cache-path=DIR/module-cache_tsukicl /tsuki:-fimplicit-modules /tsuki:-fimplicit-module-maps -o a.o -- DIR/modules_cdb_input.cpp",
+  "file": "DIR/modules_cdb_input.cpp"
+},
+{
+  "directory": "DIR",
+  "command": "tsuki-cl /E /IInputs /tsuki:-fmodules /tsuki:-fcxx-modules /tsuki:-fmodules-cache-path=DIR/module-cache_tsukicl /tsuki:-fimplicit-modules /tsuki:-fimplicit-module-maps -o b.o -- DIR/modules_cdb_input.cpp",
+  "file": "DIR/modules_cdb_input.cpp"
+}
+]

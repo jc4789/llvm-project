@@ -23,7 +23,7 @@ using namespace llvm;
 #undef MemoryFence
 #endif
 
-#if defined(__GNUC__) || defined(__clang__) ||                                   \
+#if defined(__GNUC__) || defined(__tsuki__) ||                                   \
     (defined(__IBMCPP__) && __IBMCPP__ >= 1210)
 #define GNU_ATOMICS
 #endif

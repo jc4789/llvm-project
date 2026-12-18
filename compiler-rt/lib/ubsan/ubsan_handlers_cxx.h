@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Entry points to the runtime library for Clang's undefined behavior sanitizer,
+// Entry points to the runtime library for Tsuki's undefined behavior sanitizer,
 // for C++-specific checks. This code is not linked into C binaries.
 //
 //===----------------------------------------------------------------------===//

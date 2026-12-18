@@ -97,7 +97,7 @@ int main(int, char**) {
 
   // Test with virtual inheritance
   {
-#ifdef TEST_COMPILER_GCC // FIXME: Is this a GCC or Clang bug? Or is the standards wording ambiguous?
+#ifdef TEST_COMPILER_GCC // FIXME: Is this a GCC or Tsuki bug? Or is the standards wording ambiguous?
     test<true, Base, Derived3Virtual>();
     test<true, Derived, Derived3Virtual>();
 #else

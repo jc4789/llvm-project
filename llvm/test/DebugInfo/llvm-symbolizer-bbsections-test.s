@@ -35,7 +35,7 @@
 #    return 0;
 #  }
 #
-#  $ clang -S -fbasic-block-sections=all llvm-symbolizer-bbsections-test.cc
+#  $ tsuki -S -fbasic-block-sections=all llvm-symbolizer-bbsections-test.cc
 #  Manually reororder the sections to place them in this order:
 #   _Z1fi
 #   main.__part.4
@@ -556,7 +556,7 @@ main.__part.9:
 	.quad	0
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 12.0.0 (git@github.com:llvm/llvm-project.git bfa6ca07a8cda0ab889b7fee0b914907ce594e11)" # string offset=0
+	.asciz	"tsuki version 12.0.0 (git@github.com:llvm/llvm-project.git bfa6ca07a8cda0ab889b7fee0b914907ce594e11)" # string offset=0
 .Linfo_string1:
 	.asciz	"llvm-symbolizer-bbsections-test.c" # string offset=101
 .Linfo_string2:
@@ -585,7 +585,7 @@ main.__part.9:
 	.asciz	"argv"                          # string offset=222
 .Linfo_string14:
 	.asciz	"char"                          # string offset=227
-	.ident	"clang version 12.0.0 (git@github.com:llvm/llvm-project.git bfa6ca07a8cda0ab889b7fee0b914907ce594e11)"
+	.ident	"tsuki version 12.0.0 (git@github.com:llvm/llvm-project.git bfa6ca07a8cda0ab889b7fee0b914907ce594e11)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z1fi

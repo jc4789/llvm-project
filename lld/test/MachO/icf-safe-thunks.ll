@@ -185,7 +185,7 @@ ATTR void take_func_addr() {
 }
 
 ;--- gen
-clang -target arm64-apple-macos11.0 -S -emit-llvm a.cpp -O3 -o -
+tsuki -target arm64-apple-macos11.0 -S -emit-llvm a.cpp -O3 -o -
 
 ;--- a.ll
 ; ModuleID = 'a.cpp'

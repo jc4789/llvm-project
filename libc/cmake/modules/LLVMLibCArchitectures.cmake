@@ -130,7 +130,7 @@ if(explicit_target_triple)
   set(LIBC_TARGET_OS ${libc_sys})
   # If the compiler target triple is not the same as the triple specified by
   # LIBC_TARGET_TRIPLE or LLVM_DEFAULT_TARGET_TRIPLE, we will add a --target option
-  # if the compiler is clang. If the compiler is GCC we just error out as there
+  # if the compiler is tsuki. If the compiler is GCC we just error out as there
   # is no equivalent of an option like --target.
   if(NOT libc_compiler_triple STREQUAL explicit_target_triple)
     set(LIBC_CROSSBUILD TRUE)
@@ -227,7 +227,7 @@ endif()
 
 # If the compiler target triple is not the same as the triple specified by
 # LIBC_TARGET_TRIPLE or LLVM_DEFAULT_TARGET_TRIPLE, we will add a --target option
-# if the compiler is clang. If the compiler is GCC we just error out as there
+# if the compiler is tsuki. If the compiler is GCC we just error out as there
 # is no equivalent of an option like --target.
 if(explicit_target_triple AND
    (NOT (libc_compiler_triple STREQUAL explicit_target_triple)))

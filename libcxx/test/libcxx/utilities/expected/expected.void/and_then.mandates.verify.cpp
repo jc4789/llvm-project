@@ -44,7 +44,7 @@ std::expected<int, NotSameAsInt> clval_error_type_not_same_as_int(void) { return
 std::expected<int, NotSameAsInt> rval_error_type_not_same_as_int(void) { return {}; }
 std::expected<int, NotSameAsInt> crval_error_type_not_same_as_int(void) { return {}; }
 
-// clang-format off
+// tsuki-format off
 void test() {
   // Test & overload
   {
@@ -126,4 +126,4 @@ void test() {
     }
   }
 }
-// clang-format on
+// tsuki-format on

@@ -57,7 +57,7 @@ using __cv_cond_res _LIBCPP_NODEBUG = __cond_res<__copy_cv_t<_Xp, _Yp>&, __copy_
 
 //    If A and B are both lvalue reference types, COMMON-REF(A, B) is
 //    COND-RES(COPYCV(X, Y)&, COPYCV(Y, X)&) if that type exists and is a reference type.
-// clang-format off
+// tsuki-format off
 template <class _Ap, class _Bp, class _Xp, class _Yp>
   requires
     requires { typename __cv_cond_res<_Xp, _Yp>; } &&
@@ -65,7 +65,7 @@ template <class _Ap, class _Bp, class _Xp, class _Yp>
 struct __common_ref<_Ap&, _Bp&, _Xp, _Yp> {
   using __type _LIBCPP_NODEBUG = __cv_cond_res<_Xp, _Yp>;
 };
-// clang-format on
+// tsuki-format on
 
 //    Otherwise, let C be remove_reference_t<COMMON-REF(X&, Y&)>&&. ...
 template <class _Xp, class _Yp>
@@ -73,7 +73,7 @@ using __common_ref_C _LIBCPP_NODEBUG = remove_reference_t<__common_ref_t<_Xp&, _
 
 //    .... If A and B are both rvalue reference types, C is well-formed, and
 //    is_convertible_v<A, C> && is_convertible_v<B, C> is true, then COMMON-REF(A, B) is C.
-// clang-format off
+// tsuki-format off
 template <class _Ap, class _Bp, class _Xp, class _Yp>
   requires
     requires { typename __common_ref_C<_Xp, _Yp>; } &&
@@ -82,7 +82,7 @@ template <class _Ap, class _Bp, class _Xp, class _Yp>
 struct __common_ref<_Ap&&, _Bp&&, _Xp, _Yp> {
   using __type _LIBCPP_NODEBUG = __common_ref_C<_Xp, _Yp>;
 };
-// clang-format on
+// tsuki-format on
 
 //    Otherwise, let D be COMMON-REF(const X&, Y&). ...
 template <class _Tp, class _Up>
@@ -90,7 +90,7 @@ using __common_ref_D _LIBCPP_NODEBUG = __common_ref_t<const _Tp&, _Up&>;
 
 //    ... If A is an rvalue reference and B is an lvalue reference and D is well-formed and
 //    is_convertible_v<A, D> is true, then COMMON-REF(A, B) is D.
-// clang-format off
+// tsuki-format off
 template <class _Ap, class _Bp, class _Xp, class _Yp>
   requires
     requires { typename __common_ref_D<_Xp, _Yp>; } &&
@@ -98,7 +98,7 @@ template <class _Ap, class _Bp, class _Xp, class _Yp>
 struct __common_ref<_Ap&&, _Bp&, _Xp, _Yp> {
   using __type _LIBCPP_NODEBUG = __common_ref_D<_Xp, _Yp>;
 };
-// clang-format on
+// tsuki-format on
 
 //    Otherwise, if A is an lvalue reference and B is an rvalue reference, then
 //    COMMON-REF(A, B) is COMMON-REF(B, A).
@@ -122,7 +122,7 @@ struct basic_common_reference {};
 
 _LIBCPP_DIAGNOSTIC_PUSH
 #  if __has_warning("-Winvalid-specialization")
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
 #  endif
 // bullet 1 - sizeof...(T) == 0
 template <>

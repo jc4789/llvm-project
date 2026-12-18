@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclCXX.h"
+#include "tsuki/AST/DeclCXX.h"
 
 #include "Cocoa.h"
 
@@ -22,8 +22,8 @@
 #include "lldb/ValueObject/ValueObjectConstResult.h"
 
 #include "Plugins/Language/ObjC/NSString.h"
-#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 
 using namespace lldb;
 using namespace lldb_private;
@@ -70,8 +70,8 @@ static bool ExtractFields(ValueObject &valobj, ValueObjectSP *name_sp,
   InferiorSizedWord userinfo_isw(userinfo, *process_sp);
   InferiorSizedWord reserved_isw(reserved, *process_sp);
 
-  TypeSystemClangSP scratch_ts_sp =
-      ScratchTypeSystemClang::GetForTarget(process_sp->GetTarget());
+  TypeSystemTsukiSP scratch_ts_sp =
+      ScratchTypeSystemTsuki::GetForTarget(process_sp->GetTarget());
   if (!scratch_ts_sp)
     return false;
 
@@ -184,11 +184,11 @@ lldb_private::formatters::NSExceptionSyntheticFrontEndCreator(
   lldb::ProcessSP process_sp(valobj_sp->GetProcessSP());
   if (!process_sp)
     return nullptr;
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
   if (!runtime)
     return nullptr;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(*valobj_sp.get()));
 
   if (!descriptor.get() || !descriptor->IsValid())

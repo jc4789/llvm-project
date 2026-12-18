@@ -5,7 +5,7 @@
 ; {
 ;   for (int k = 0; k < n; ++k) {
 ;     a[k][0] = 0;
-;     #pragma clang loop vectorize_width(4)
+;     #pragma tsuki loop vectorize_width(4)
 ;     for (int i = 0; i < n; ++i) {
 ;         for (int j = 0; j < n; ++j) {
 ;             a[i][j] = 2 + k;
@@ -136,7 +136,7 @@ for.cond.cleanup:
 ;   for (long k = 0; k < n; ++k) {
 ;     a[k][0] = 0;
 ;     for (long  i = 0; i < n; ++i) {
-;         #pragma clang loop vectorize_width(4)
+;         #pragma tsuki loop vectorize_width(4)
 ;         for (long j0 = 0; j0 < n; ++j0) {
 ;             for (long x = 0; x < n; ++x) {
 ;               a[x+i][j0] = 2 + k+x;

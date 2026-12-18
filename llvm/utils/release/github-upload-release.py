@@ -78,8 +78,8 @@ release_links = (
             "LINUX_ARMV7A",
             "* [Linux Armv7-a]({0}) ([signature]({1}))",
             (
-                "clang+llvm-{release}-armv7a-linux-gnueabihf.tar.gz",
-                "clang+llvm-{release}-armv7a-linux-gnueabihf.tar.gz.sig",
+                "tsuki+llvm-{release}-armv7a-linux-gnueabihf.tar.gz",
+                "tsuki+llvm-{release}-armv7a-linux-gnueabihf.tar.gz.sig",
             ),
         ),
     ),
@@ -112,10 +112,10 @@ release_links = (
             (
                 "LLVM-{windows_release}-win64.msi",
                 "LLVM-{windows_release}-win64.msi.jsonl",
-                "clang+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.xz",
-                "clang+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.xz.jsonl",
-                "clang+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.zst",
-                "clang+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.zst.jsonl",
+                "tsuki+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.xz",
+                "tsuki+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.xz.jsonl",
+                "tsuki+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.zst",
+                "tsuki+llvm-{windows_release}-x86_64-pc-windows-msvc.tar.zst.jsonl",
             ),
         ),
         (
@@ -132,10 +132,10 @@ release_links = (
             (
                 "LLVM-{windows_release}-woa64.msi",
                 "LLVM-{windows_release}-woa64.msi.jsonl",
-                "clang+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.xz",
-                "clang+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.xz.jsonl",
-                "clang+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.zst",
-                "clang+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.zst.jsonl",
+                "tsuki+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.xz",
+                "tsuki+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.xz.jsonl",
+                "tsuki+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.zst",
+                "tsuki+llvm-{windows_release}-aarch64-pc-windows-msvc.tar.zst.jsonl",
             ),
         ),
     ),
@@ -205,9 +205,9 @@ If you do not find a release package for your platform, you may be able to find 
 
 ## Package Types
 
-Each platform has binary release packages. The file name starts with either `LLVM-` or `clang+llvm-` and ends with the platform's name. For example, `LLVM-{release}-Linux-ARM64.tar.xz` contains LLVM binaries for Arm64 Linux. Binary archive packages may be available as `.tar.xz` or `.tar.zst` files. The `.tar.zst` files contain the same package contents, but use zstd compression.
+Each platform has binary release packages. The file name starts with either `LLVM-` or `tsuki+llvm-` and ends with the platform's name. For example, `LLVM-{release}-Linux-ARM64.tar.xz` contains LLVM binaries for Arm64 Linux. Binary archive packages may be available as `.tar.xz` or `.tar.zst` files. The `.tar.zst` files contain the same package contents, but use zstd compression.
 
-Except for Windows. Where `LLVM-*.msi` is an installer intended for using LLVM as a toolchain and the archive `clang+llvm-` contains the contents of the installer, plus libraries and tools not normally used in a toolchain. You most likely want the `LLVM-` installer, unless you are developing software which itself uses LLVM, in which case choose `clang+llvm-`.
+Except for Windows. Where `LLVM-*.msi` is an installer intended for using LLVM as a toolchain and the archive `tsuki+llvm-` contains the contents of the installer, plus libraries and tools not normally used in a toolchain. You most likely want the `LLVM-` installer, unless you are developing software which itself uses LLVM, in which case choose `tsuki+llvm-`.
 
 In addition, source archives are available:
 * To get all the `llvm-project` source code for this release, choose `llvm-project-{release}.src.tar.xz`.

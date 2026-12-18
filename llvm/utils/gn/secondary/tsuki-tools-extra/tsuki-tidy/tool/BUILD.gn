@@ -1,0 +1,21 @@
+executable("tsuki-tidy") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy:all-checks",
+    "//tsuki-tools-extra/tsuki-tidy:tsuki-tidy-config",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Tooling",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/Support",
+    "//llvm/lib/Target:AllTargetsAsmParsers",
+    "//llvm/lib/Target:AllTargetsDescs",
+    "//llvm/lib/Target:AllTargetsInfos",
+  ]
+  sources = [
+    "TsukiTidyMain.cpp",
+    "TsukiTidyToolMain.cpp",
+  ]
+}

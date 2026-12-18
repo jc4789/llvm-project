@@ -1,4 +1,4 @@
-// RUN: %clangxx %collect_stack_traces -O0 %s -o %t
+// RUN: %tsukixx %collect_stack_traces -O0 %s -o %t
 
 // Alignment is not a power of 2:
 // RUN: %env_tool_opts=allocator_may_return_null=0 not %run %t 17 2>&1 | FileCheck %s

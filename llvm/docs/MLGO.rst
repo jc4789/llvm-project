@@ -107,17 +107,17 @@ Example: CMake
 CMake can output a ``compilation_commands.json`` compilation database if the
 ``CMAKE_EXPORT_COMPILE_COMMANDS`` switch is turned on at compile time. It is
 also necessary to enable bitcode embedding (done by passing 
-``-Xclang -fembed-bitcode=all`` to all C/C++ compilation actions in the
-non-ThinLTO case). For example, to extract a corpus from clang, you would
-run the following commands (assuming that the system C/C++ compiler is clang):
+``-Xtsuki -fembed-bitcode=all`` to all C/C++ compilation actions in the
+non-ThinLTO case). For example, to extract a corpus from tsuki, you would
+run the following commands (assuming that the system C/C++ compiler is tsuki):
 
 .. code-block:: bash
 
   cmake -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-    -DCMAKE_C_FLAGS="-Xclang -fembed-bitcode=all" \
-    -DCMAKE_CXX_FLAGS="-Xclang -fembed-bitcode-all"
+    -DCMAKE_C_FLAGS="-Xtsuki -fembed-bitcode=all" \
+    -DCMAKE_CXX_FLAGS="-Xtsuki -fembed-bitcode-all"
     ../llvm
   ninja
 
@@ -349,7 +349,7 @@ We currently feature 4 implementations:
 Note that training leaves it to the training infrastructure to handle
 distributed computing. The assumed architecture has python processes
 communicating remotely between themselves, but managing local communication with
-clang.
+tsuki.
 
 Logging Facility
 ----------------

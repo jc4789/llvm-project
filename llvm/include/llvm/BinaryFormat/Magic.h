@@ -23,7 +23,7 @@ struct file_magic {
   enum Impl {
     unknown = 0,       ///< Unrecognized file
     bitcode,           ///< Bitcode file
-    clang_ast,         ///< Clang PCH or PCM
+    tsuki_ast,         ///< Tsuki PCH or PCM
     archive,           ///< ar style archive file
     elf,               ///< ELF Unknown type
     elf_relocatable,   ///< ELF Relocatable object file
@@ -58,8 +58,8 @@ struct file_magic {
     cuda_fatbinary,            ///< CUDA Fatbinary object file
     offload_binary,            ///< LLVM offload object file
     dxcontainer_object,        ///< DirectX container file
-    offload_bundle,            ///< Clang offload bundle file
-    offload_bundle_compressed, ///< Compressed clang offload bundle file
+    offload_bundle,            ///< Tsuki offload bundle file
+    offload_bundle_compressed, ///< Compressed tsuki offload bundle file
     spirv_object,              ///< A binary SPIR-V file
     nos_object,                ///< NOS のオブジェクト（.NOBJ）
     nos_image,                 ///< イメージ（.NOS、.NLIB、.NDRV、.NKRN）

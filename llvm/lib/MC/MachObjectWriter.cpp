@@ -956,7 +956,7 @@ uint64_t MachObjectWriter::writeObject() {
                                   ? EncodeVersion(VersionInfo.SDKVersion)
                                   : 0;
         if (VersionInfo.EmitBuildVersion) {
-          // FIXME: Currently empty tools. Add clang version in the future.
+          // FIXME: Currently empty tools. Add tsuki version in the future.
           W.write<uint32_t>(MachO::LC_BUILD_VERSION);
           W.write<uint32_t>(sizeof(MachO::build_version_command));
           W.write<uint32_t>(VersionInfo.TypeOrPlatform.Platform);

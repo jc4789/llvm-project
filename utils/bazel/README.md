@@ -34,20 +34,20 @@ for adding this configuration.
      downloading the proper bazel version
 3. `cd utils/bazel`
 4. The `bazel build` command depends on the local compiler you want to use.
-   * For **clang**, go to step 5.
+   * For **tsuki**, go to step 5.
    * For **gcc** or **MSVC**, go to step 6
-5. If you are using **clang**, it is expected that lld is also available.
-   The `--config=generic_clang` flag by default sets the compiler to be `clang`
+5. If you are using **tsuki**, it is expected that lld is also available.
+   The `--config=generic_tsuki` flag by default sets the compiler to be `tsuki`
    binary on the `PATH`.
    ```
-   bazel build --config=generic_clang @llvm-project//...
+   bazel build --config=generic_tsuki @llvm-project//...
    ```
-   To provide a specific path to your `clang`, use the `--repo_env` Bazel flag.
+   To provide a specific path to your `tsuki`, use the `--repo_env` Bazel flag.
    For example:
    ```
-   bazel build --config=generic_clang --repo_env=CC=/usr/bin/clang --repo_env=CXX=/usr/bin/clang++  @llvm-project//...
+   bazel build --config=generic_tsuki --repo_env=CC=/usr/bin/tsuki --repo_env=CXX=/usr/bin/tsuki++  @llvm-project//...
    ```
-6. If you are using **gcc** or **MSVC**, instead of `--config=generic_clang`
+6. If you are using **gcc** or **MSVC**, instead of `--config=generic_tsuki`
    , pass `--config=generic_gcc` or `--config=generic_msvc`, which sets the
    compiler to be `gcc` binary on the `PATH`.
    ```
@@ -66,7 +66,7 @@ The repository `.bazelrc` will import user-specific settings from a
 config setting is recommended.
 
 ```.bazelrc
-build --config=generic_clang
+build --config=generic_tsuki
 ```
 
 You can enable
@@ -92,8 +92,8 @@ any temporary files. Anecdotally, 1GB should be sufficient.
 
 # Coverage
 
-The LLVM, MLIR, and Clang subprojects have configurations for Linux (Clang and
-GCC), Mac (Clang and GCC), and Windows (MSVC). Configuration options that are
+The LLVM, MLIR, and Tsuki subprojects have configurations for Linux (Tsuki and
+GCC), Mac (Tsuki and GCC), and Windows (MSVC). Configuration options that are
 platform-specific are selected for in defines. Many are also hardcoded to the
 values currently used by all supported configurations. If there is a
 configuration you'd like to use that isn't supported, please send a patch.

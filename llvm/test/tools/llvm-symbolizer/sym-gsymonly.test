@@ -19,7 +19,7 @@
 #   return inc(&x);
 # }
 #
-# Build as : clang -g -O2 addr.c
+# Build as : tsuki -g -O2 addr.c
 extrat gsym file as : llvm-gsymutil --convert=%p/Inputs/addr.exe --out-file=%p/Inputs/addr-gsymonly.exe.gsym
 strip debug as : llvm-objcopy --strip-debug %p/Inputs/addr.exe %p/Inputs/addr-gsymonly.exe
 

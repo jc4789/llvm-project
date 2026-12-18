@@ -3,8 +3,8 @@
 //
 // REQUIRES: system-linux
 //
-// RUN: %clang %cflags -g -dwarf5 -gsplit-dwarf=single -c %s -o %t.o
-// RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
+// RUN: %tsuki %cflags -g -dwarf5 -gsplit-dwarf=single -c %s -o %t.o
+// RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
 // RUN: rm %t.o
 // RUN: not llvm-bolt %t.exe -o %t.bolt --update-debug-sections \
 // RUN:   2>&1 | FileCheck %s -DDWO=%t.o

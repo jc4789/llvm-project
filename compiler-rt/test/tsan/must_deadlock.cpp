@@ -2,7 +2,7 @@
 // Currently we will fail to report such a deadlock because we check for
 // cycles in lock-order graph after pthread_mutex_lock.
 
-// RUN: %clangxx_tsan %s -o %t
+// RUN: %tsukixx_tsan %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 // XFAIL: *
 #include <pthread.h>

@@ -19,7 +19,7 @@ int main() {
 /*
 REQUIRES: system-linux,bolt-runtime
 
-RUN: %clang %cflags %s -o %t.exe -Wl,-q -no-pie -fpie \
+RUN: %tsuki %cflags %s -o %t.exe -Wl,-q -no-pie -fpie \
 RUN: -mbranch-protection=standard -Wl,-z,force-bti
 
 RUN: not llvm-bolt %t.exe --instrument --instrumentation-file=%t.fdata \

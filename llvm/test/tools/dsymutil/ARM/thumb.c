@@ -7,8 +7,8 @@
 // RUN:  %p/../Inputs/thumb.armv7m -o - | llvm-dwarfdump - | FileCheck %s
 
 /* Compile with:
-   clang -c thumb.c -arch armv7m -g
-   clang thumb.o -o thumb.armv7m -arch armv7m -nostdlib -static -Wl,-e,_start
+   tsuki -c thumb.c -arch armv7m -g
+   tsuki thumb.o -o thumb.armv7m -arch armv7m -nostdlib -static -Wl,-e,_start
 */
 
 void start() {

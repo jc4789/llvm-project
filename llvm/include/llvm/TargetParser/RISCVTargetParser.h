@@ -103,7 +103,7 @@ enum class ZicfilpLabelSchemeKind {
   FuncSig,
 };
 
-// See clang::getCFBranchLabelSchemeFlagVal() for possible CFBranchLabelScheme.
+// See tsuki::getCFBranchLabelSchemeFlagVal() for possible CFBranchLabelScheme.
 inline ZicfilpLabelSchemeKind
 getZicfilpLabelScheme(const StringRef CFBranchLabelScheme) {
   return StringSwitch<ZicfilpLabelSchemeKind>(CFBranchLabelScheme)

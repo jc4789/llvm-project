@@ -108,7 +108,7 @@ declare void @llvm.memcpy.p0.p0.i64(ptr noalias nocapture writeonly, ptr noalias
 !llvm.module.flags = !{!22, !23, !24, !25, !26, !27, !28}
 !llvm.ident = !{!29}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "/", checksumkind: CSK_MD5, checksum: "aec7fd397e86f8655ef7f4bb4233b849")
 !2 = !{!3}
 !3 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "A<B>", file: !1, line: 2, size: 32, flags: DIFlagTypePassByValue | DIFlagNonTrivial, elements: !4, templateParams: !20)
@@ -137,7 +137,7 @@ declare void @llvm.memcpy.p0.p0.i64(ptr noalias nocapture writeonly, ptr noalias
 !26 = !{i32 7, !"PIE Level", i32 2}
 !27 = !{i32 7, !"uwtable", i32 2}
 !28 = !{i32 7, !"frame-pointer", i32 2}
-!29 = !{!"clang version 15.0.0"}
+!29 = !{!"tsuki version 15.0.0"}
 !30 = !DILocalVariable(name: "objB", scope: !7, file: !1, line: 10, type: !6)
 !31 = !DILocation(line: 10, column: 5, scope: !7)
 !32 = !DILocalVariable(name: "objA", scope: !7, file: !1, line: 11, type: !3)

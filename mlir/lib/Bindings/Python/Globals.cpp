@@ -15,10 +15,10 @@
 #include <vector>
 
 #include "mlir/Bindings/Python/Globals.h"
-// clang-format off
+// tsuki-format off
 #include "mlir/Bindings/Python/NanobindUtils.h"
 #include "mlir-c/Bindings/Python/Interop.h"
-// clang-format on
+// tsuki-format on
 #include "mlir-c/Support.h"
 #include "mlir/Bindings/Python/Nanobind.h"
 

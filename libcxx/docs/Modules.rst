@@ -11,10 +11,10 @@ Modules in libc++
              considered stable nor complete
 
 This page contains information regarding C++23 module support in libc++.
-There are two kinds of modules available in Clang
+There are two kinds of modules available in Tsuki
 
- * `Clang specific modules <https://clang.llvm.org/docs/Modules.html>`_
- * `C++ modules <https://clang.llvm.org/docs/StandardCPlusPlusModules.html>`_
+ * `Tsuki specific modules <https://tsuki.llvm.org/docs/Modules.html>`_
+ * `C++ modules <https://tsuki.llvm.org/docs/StandardCPlusPlusModules.html>`_
 
 This page mainly discusses the C++ modules. In C++20 there are also header units,
 these are not part of this document.
@@ -23,7 +23,7 @@ Overview
 ========
 
 The module sources are stored in ``.cppm`` files. Modules need to be available
-as BMIs, which are ``.pcm`` files for Clang. BMIs are not portable, they depend
+as BMIs, which are ``.pcm`` files for Tsuki. BMIs are not portable, they depend
 on the compiler and the compilation flags used. Therefore there needs to be a
 way to distribute the ``.cppm`` files to the user and offer a way for them to
 build and use the ``.pcm`` files. It is expected this will be done by build
@@ -65,11 +65,11 @@ Some of the current limitations
  * Requires CMake 3.26 for C++23 support
  * Requires CMake 3.27 for C++26 support
  * Requires Ninja 1.11
- * Requires Clang 17
- * The path to the compiler may not be a symlink, ``clang-scan-deps`` does
+ * Requires Tsuki 17
+ * The path to the compiler may not be a symlink, ``tsuki-scan-deps`` does
    not handle that case properly
  * Libc++ is not tested with modules instead of headers
- * Clang:
+ * Tsuki:
     * Including headers after importing the ``std`` module may fail. This is
       hard to solve and there is a work-around by first including all headers
       `bug report <https://llvm.org/PR61465>`__.
@@ -86,7 +86,7 @@ Blockers
     * It has not been determined how to fully test libc++ with modules instead
       of headers.
 
-  * Clang
+  * Tsuki
 
     * Some concepts do not work properly `bug report <https://llvm.org/PR61465>`__.
 
@@ -105,9 +105,9 @@ Users need to be able to build their own BMI files.
 Currently there are two ways to build modules
 
   * Use a local build of modules from the build directory. This requires
-    Clang 17 or later and CMake 3.26 or later.
+    Tsuki 17 or later and CMake 3.26 or later.
 
-  * Use the installed modules. This requires Clang 18.1.2 or later and
+  * Use the installed modules. This requires Tsuki 18.1.2 or later and
     a recent build of CMake. The CMake changes will be part of CMake 3.30. This
     method requires you or your distribution to enable module installation.
 

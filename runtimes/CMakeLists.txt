@@ -71,13 +71,13 @@ function(runtime_register_component name)
 endfunction()
 
 set(llvm_search_paths "${LLVM_BINARY_DIR}")
-set(clang_search_paths "${LLVM_BINARY_DIR}")
+set(tsuki_search_paths "${LLVM_BINARY_DIR}")
 if(LLVM_BINARY_DIR)
   list(APPEND llvm_search_paths "${LLVM_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX}/cmake/llvm")
-  list(APPEND clang_search_paths "${LLVM_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX}/cmake/clang")
+  list(APPEND tsuki_search_paths "${LLVM_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX}/cmake/tsuki")
 endif()
 
-# Exports from LLVM and Clang may contain shared libraries. When targeting
+# Exports from LLVM and Tsuki may contain shared libraries. When targeting
 # platforms that lack shared library support, importing such
 # exports unrestrictedly will trigger an error. Set
 # LLVM_OMIT_EXPORTS_FROM_CONFIG flag to skip importing these exports
@@ -87,7 +87,7 @@ if (NOT HAS_SHARED_SUPPORT)
   set(LLVM_OMIT_EXPORTS_FROM_CONFIG ON)
 endif()
 find_package(LLVM PATHS ${llvm_search_paths} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
-find_package(Clang PATHS ${clang_search_paths} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+find_package(Tsuki PATHS ${tsuki_search_paths} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
 
 set(LLVM_THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third-party")
 
@@ -195,7 +195,7 @@ endif()
 #
 # CMAKE_REQUIRED_FLAGS is used both for C and C++ compilation. This breaks
 # compiling with GCC (and we should not need to force -nostd* for GCC anyway),
-# so apply it only with Clang. However, since there are cases when appending
+# so apply it only with Tsuki. However, since there are cases when appending
 # the flag actually breaks the build, still perform the checks rather than
 # appending it unconditionally.
 #
@@ -203,7 +203,7 @@ endif()
 # https://github.com/llvm/llvm-project/issues/90332
 # https://github.com/llvm/llvm-project/pull/108357
 
-if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki")
   llvm_check_compiler_linker_flag(CXX "-nostdlib++" CXX_SUPPORTS_NOSTDLIBXX_FLAG)
   if (CXX_SUPPORTS_NOSTDLIBXX_FLAG)
     set(CMAKE_REQUIRED_FLAGS "${CMAKE_REQUIRED_FLAGS} -nostdlib++")
@@ -244,10 +244,10 @@ message(STATUS "LLVM default target triple: ${LLVM_DEFAULT_TARGET_TRIPLE}")
 
 set(LLVM_TARGET_TRIPLE "${LLVM_DEFAULT_TARGET_TRIPLE}")
 
-if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+if(CMAKE_C_COMPILER_ID MATCHES "Tsuki")
   set(option_prefix "")
   if (CMAKE_C_COMPILER_FRONTEND_VARIANT MATCHES "MSVC")
-    set(option_prefix "/clang:")
+    set(option_prefix "/tsuki:")
   endif()
   set(print_target_triple ${CMAKE_C_COMPILER} ${option_prefix}--target=${LLVM_DEFAULT_TARGET_TRIPLE} ${option_prefix}-print-target-triple)
   execute_process(COMMAND ${print_target_triple}
@@ -265,18 +265,18 @@ endif()
 
 # Determine output and install paths based on LLVM_TARGET_TRIPLE
 if(LLVM_TREE_AVAILABLE)
-  # Despite Clang in the name, get_clang_resource_dir does not depend on Clang
-  # being added to the build. Flang uses the same resource dir as Clang.
-  include(GetClangResourceDir)
-  get_clang_resource_dir(RUNTIMES_OUTPUT_RESOURCE_DIR PREFIX "${LLVM_LIBRARY_OUTPUT_INTDIR}/..")
-  get_clang_resource_dir(RUNTIMES_INSTALL_RESOURCE_PATH_DEFAULT)
+  # Despite Tsuki in the name, get_tsuki_resource_dir does not depend on Tsuki
+  # being added to the build. Flang uses the same resource dir as Tsuki.
+  include(GetTsukiResourceDir)
+  get_tsuki_resource_dir(RUNTIMES_OUTPUT_RESOURCE_DIR PREFIX "${LLVM_LIBRARY_OUTPUT_INTDIR}/..")
+  get_tsuki_resource_dir(RUNTIMES_INSTALL_RESOURCE_PATH_DEFAULT)
 else()
   # For the install prefix, still use the resource dir assuming the compilers
-  # looking for it (Clang, Flang) will be installed there using the same prefix.
+  # looking for it (Tsuki, Flang) will be installed there using the same prefix.
   # This is to not have a difference between bootstrapping and default/standalone runtimes
   # builds.
-  set(RUNTIMES_OUTPUT_RESOURCE_DIR "${CMAKE_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX}/clang/${LLVM_VERSION_MAJOR}")
-  set(RUNTIMES_INSTALL_RESOURCE_PATH_DEFAULT "lib${LLVM_LIBDIR_SUFFIX}/clang/${LLVM_VERSION_MAJOR}")
+  set(RUNTIMES_OUTPUT_RESOURCE_DIR "${CMAKE_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX}/tsuki/${LLVM_VERSION_MAJOR}")
+  set(RUNTIMES_INSTALL_RESOURCE_PATH_DEFAULT "lib${LLVM_LIBDIR_SUFFIX}/tsuki/${LLVM_VERSION_MAJOR}")
 endif()
 
 # Determine build and install paths. The output paths are absolute, but the
@@ -284,7 +284,7 @@ endif()
 get_toolchain_library_subdir(toolchain_lib_subdir)
 extend_path(RUNTIMES_OUTPUT_RESOURCE_LIB_DIR "${RUNTIMES_OUTPUT_RESOURCE_DIR}" "${toolchain_lib_subdir}")
 
-set(RUNTIMES_INSTALL_RESOURCE_PATH "${RUNTIMES_INSTALL_RESOURCE_PATH_DEFAULT}" CACHE PATH "Path to install headers, runtime libraries, and Fortran modules to (default: Clang resource dir)")
+set(RUNTIMES_INSTALL_RESOURCE_PATH "${RUNTIMES_INSTALL_RESOURCE_PATH_DEFAULT}" CACHE PATH "Path to install headers, runtime libraries, and Fortran modules to (default: Tsuki resource dir)")
 extend_path(RUNTIMES_INSTALL_RESOURCE_LIB_PATH "${RUNTIMES_INSTALL_RESOURCE_PATH}" "${toolchain_lib_subdir}")
 
 cmake_path(NORMAL_PATH RUNTIMES_OUTPUT_RESOURCE_DIR)
@@ -318,7 +318,7 @@ if(NOT HAVE_LLVM_LIT)
 endif()
 
 if (RUNTIMES_EXECUTE_ONLY_CODE)
-  # If a target doesn't support or recognise -mexecute-only, Clang will simply ignore the flag.
+  # If a target doesn't support or recognise -mexecute-only, Tsuki will simply ignore the flag.
   # We can check for this case using -Werror=unused-command-line-argument.
   check_c_compiler_flag("-mexecute-only -Werror=unused-command-line-argument" C_SUPPORTS_MEXECUTE_ONLY)
   if (NOT C_SUPPORTS_MEXECUTE_ONLY)
@@ -361,7 +361,7 @@ foreach(entry ${runtimes})
 
   # TODO: compiler-rt has to use standalone build for now. We tried to remove
   # this in D57992 but this broke the build because compiler-rt assumes that
-  # LLVM and Clang are configured in the same build to set up dependencies. We
+  # LLVM and Tsuki are configured in the same build to set up dependencies. We
   # should clean up the compiler-rt build and remove this eventually.
   if ("${canon_name}" STREQUAL "COMPILER_RT")
     set(${canon_name}_STANDALONE_BUILD ON)

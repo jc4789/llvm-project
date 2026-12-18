@@ -54,7 +54,7 @@ void testSimpleExecution(void) {
 
   MlirModule module = mlirModuleCreateParse(
       ctx, mlirStringRefCreateFromCString(
-               // clang-format off
+               // tsuki-format off
 "module {                                                                    \n"
 #ifdef __s390__
 "  func.func @add(%arg0 : i32) -> (i32 {llvm.signext}) attributes { llvm.emit_c_interface } {     \n"
@@ -65,7 +65,7 @@ void testSimpleExecution(void) {
 "    return %res : i32                                                           \n"
 "  }                                                                             \n"
 "}"));
-  // clang-format on
+  // tsuki-format on
   lowerModuleToLLVM(ctx, module);
   mlirRegisterAllLLVMTranslations(ctx);
   MlirExecutionEngine jit = mlirExecutionEngineCreate(
@@ -97,7 +97,7 @@ void testOmpCreation(void) {
 
   MlirModule module = mlirModuleCreateParse(
       ctx, mlirStringRefCreateFromCString(
-               // clang-format off
+               // tsuki-format off
 "module {                                                                       \n"
 "  func.func @main() attributes { llvm.emit_c_interface } {                     \n"
 "    %0 = arith.constant 0 : i32                                                \n"
@@ -115,7 +115,7 @@ void testOmpCreation(void) {
 "  }                                                                            \n"
 "}                                                                              \n"
       ));
-  // clang-format on
+  // tsuki-format on
   lowerModuleToLLVM(ctx, module);
 
   // At this point all operations in the MLIR module have been lowered to the

@@ -7,7 +7,7 @@
 # UNSUPPORTED: system-darwin
 # UNSUPPORTED: system-windows
 
-# RUN: %clangxx_host %S/Inputs/dwo-static-data-member.cpp \
+# RUN: %tsukixx_host %S/Inputs/dwo-static-data-member.cpp \
 # RUN:   -g -gdwarf-5 -gsplit-dwarf -flimit-debug-info -o %t
 # RUN: %lldb %t -s %s -o exit 2>&1 | FileCheck %s
 
@@ -18,7 +18,7 @@ process launch
 
 # FIXME: The expression evaluator tries to attach
 # the static member's VarDecl to the NoCtor RecordDecl
-# before passing the AST to clang; this requires the
+# before passing the AST to tsuki; this requires the
 # RecordDecl to be a full definition. But the debug-info
 # only contains forward declaration for NoCtor. So
 # LLDB fails to evaluate the expression.

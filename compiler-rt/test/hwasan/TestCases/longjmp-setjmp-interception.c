@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan -g %s -o %t
+// RUN: %tsuki_hwasan -g %s -o %t
 // RUN: not %run %t 0 2>&1 | FileCheck %s
 // RUN: not %run %t -33 2>&1 | FileCheck %s
 // REQUIRES: pointer-tagging

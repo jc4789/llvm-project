@@ -805,7 +805,7 @@ const struct InstructionSizeData {
                       // instructions during hooking via hotpatch or trampoline.
   const char *comment;
 } data[] = {
-    // clang-format off
+    // tsuki-format off
     // sorted list
     { 0, {0x70, 0x71}, 0, "70 XX : jo XX (short conditional jump)"},
     { 0, {0x71, 0x71}, 0, "71 XX : jno XX (short conditional jump)"},
@@ -1082,7 +1082,7 @@ const struct InstructionSizeData {
     { 6, {0xF7, 0xC1, 0x72, 0x73, 0x74, 0x75}, 0, "F7 C1 XX YY ZZ WW : test ecx, WWZZYYXX"},
     { 7, {0x83, 0x3D, 0x72, 0x73, 0x74, 0x75, 0x76}, 0, "83 3D XX YY ZZ WW TT : cmp TT, WWZZYYXX"},
 #endif
-    // clang-format on
+    // tsuki-format on
 };
 
 std::string dumpInstruction(unsigned arrayIndex,

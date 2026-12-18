@@ -1,0 +1,28 @@
+static_library("Analyses") {
+  output_name = "tsukiScalableStaticAnalysisAnalyses"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Analysis",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/ScalableStaticAnalysis/Core",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [ "." ]
+  sources = [
+    "CallGraph/CallGraphExtractor.cpp",
+    "CallGraph/CallGraphJSONFormat.cpp",
+    "EntityPointerLevel/EntityPointerLevel.cpp",
+    "EntityPointerLevel/EntityPointerLevelFormat.cpp",
+    "OperatorNewDelete/OperatorNewDeletePointers.cpp",
+    "PointerFlow/PointerFlow.cpp",
+    "PointerFlow/PointerFlowAnalysis.cpp",
+    "PointerFlow/PointerFlowExtractor.cpp",
+    "PointerFlow/PointerFlowFormat.cpp",
+    "SSAFAnalysesCommon.cpp",
+    "UnsafeBufferUsage/UnsafeBufferUsage.cpp",
+    "UnsafeBufferUsage/UnsafeBufferUsageAnalysis.cpp",
+    "UnsafeBufferUsage/UnsafeBufferUsageExtractor.cpp",
+    "UnsafeBufferUsage/UnsafeBufferUsageFormat.cpp",
+  ]
+}

@@ -21,6 +21,6 @@ void FUNC_NAME() {
 }
 
 // Build instructions:
-// $ clang -g -fPIC -c -DFILE1 arange-overlap.cc -o obj1.o
-// $ clang -g -fPIC -c arange-overlap.cc -o obj2.o
-// $ clang -shared obj1.o obj2.o -o <output>
+// $ tsuki -g -fPIC -c -DFILE1 arange-overlap.cc -o obj1.o
+// $ tsuki -g -fPIC -c arange-overlap.cc -o obj2.o
+// $ tsuki -shared obj1.o obj2.o -o <output>

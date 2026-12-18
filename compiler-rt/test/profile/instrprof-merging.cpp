@@ -2,11 +2,11 @@
 // XFAIL: target={{.*}}-aix{{.*}}
 // 1) Compile shared code into different object files and into an executable.
 
-// RUN: %clangxx_profgen -std=c++14 -fcoverage-mapping %s -c -o %t.v1.o \
+// RUN: %tsukixx_profgen -std=c++14 -fcoverage-mapping %s -c -o %t.v1.o \
 // RUN:                  -D_VERSION_1
-// RUN: %clangxx_profgen -std=c++14 -fcoverage-mapping %s -c -o %t.v2.o \
+// RUN: %tsukixx_profgen -std=c++14 -fcoverage-mapping %s -c -o %t.v2.o \
 // RUN:                  -D_VERSION_2
-// RUN: %clangxx_profgen -std=c++14 -fcoverage-mapping %t.v1.o %t.v2.o \
+// RUN: %tsukixx_profgen -std=c++14 -fcoverage-mapping %t.v1.o %t.v2.o \
 // RUN:                  -o %t.exe
 
 // 2) Collect profile data.

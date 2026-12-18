@@ -171,7 +171,7 @@ class DebugDumpAllAction : public PrescanAndSemaDebugAction {
 /// CodeGenAction. Note that from Flang's perspective, both LLVM and MLIR are
 /// "backends" that are used for generating LLVM IR/BC, assembly files or
 /// machine code. This enum captures "what" exactly one of these backends is to
-/// do. The names are similar to what is used in Clang - this allows us to
+/// do. The names are similar to what is used in Tsuki - this allows us to
 /// maintain some level of consistency/similarity between the drivers.
 enum class BackendActionTy {
   Backend_EmitAssembly, ///< Emit native assembly files

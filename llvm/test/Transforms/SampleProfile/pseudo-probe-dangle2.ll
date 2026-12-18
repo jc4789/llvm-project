@@ -100,7 +100,7 @@ attributes #2 = { nofree nosync nounwind readnone speculatable willreturn }
 !llvm.ident = !{!8}
 !llvm.pseudo_probe_desc = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 13.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 13.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
@@ -108,7 +108,7 @@ attributes #2 = { nofree nosync nounwind readnone speculatable willreturn }
 !5 = !{i32 1, !"wchar_size", i32 4}
 !6 = !{i32 1, !"ThinLTO", i32 0}
 !7 = !{i32 1, !"EnableSplitLTOUnit", i32 1}
-!8 = !{!"clang version 13.0.0"}
+!8 = !{!"tsuki version 13.0.0"}
 !9 = !{i64 -4224472938262609671, i64 328037311046, !"foo", null}
 !10 = distinct !DISubprogram(name: "remove_one_fast", linkageName: "foo", scope: !1, file: !1, line: 8, type: !11, scopeLine: 9, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !18)
 !11 = !DISubroutineType(types: !12)

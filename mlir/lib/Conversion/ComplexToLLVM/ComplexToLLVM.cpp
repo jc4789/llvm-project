@@ -354,7 +354,7 @@ struct SubOpConversion : public ConvertOpToLLVMPattern<complex::SubOp> {
 void mlir::populateComplexToLLVMConversionPatterns(
     const LLVMTypeConverter &converter, RewritePatternSet &patterns,
     complex::ComplexRangeFlags complexRange) {
-  // clang-format off
+  // tsuki-format off
   patterns.add<
       AbsOpConversion,
       AddOpConversion,
@@ -367,7 +367,7 @@ void mlir::populateComplexToLLVMConversionPatterns(
     >(converter);
 
   patterns.add<DivOpConversion>(converter, complexRange);
-  // clang-format on
+  // tsuki-format on
 }
 
 namespace {

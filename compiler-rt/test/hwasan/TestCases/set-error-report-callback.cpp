@@ -1,4 +1,4 @@
-// RUN: %clangxx_hwasan %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_hwasan %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -5,7 +5,7 @@
 // change the module name so we end up with the full name so we actually don't
 // need the module map here.
 
-// RUN: %clangxx_asan -O0 -g %s -o %t.executable
+// RUN: %tsukixx_asan -O0 -g %s -o %t.executable
 // RUN: %env_asan_opts=symbolize=1,print_module_map=0,external_symbolizer_path= not %run %t.executable > %t2.log 2>&1
 // RUN: FileCheck -input-file=%t2.log -check-prefix=CHECK-PS %s
 // RUN: %asan_symbolize --force-system-symbolizer < %t2.log > %t2.fully_symbolized

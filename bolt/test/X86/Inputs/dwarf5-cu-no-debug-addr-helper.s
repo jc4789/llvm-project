@@ -1,4 +1,4 @@
-# clang++ -g2 -gdwarf-5 helper.cpp -S
+# tsuki++ -g2 -gdwarf-5 helper.cpp -S
 # __attribute__ ((used))
 # static struct {
 #       int i;
@@ -139,7 +139,7 @@
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 16.0.0" # string offset=0
+	.asciz	"tsuki version 16.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"helper.cpp"                    # string offset=134
 .Linfo_string2:
@@ -169,7 +169,7 @@
 .Laddr_table_base0:
 	.quad	_ZL3Foo
 .Ldebug_addr_end0:
-	.ident	"clang version 16.0.0"
+	.ident	"tsuki version 16.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _ZL3Foo

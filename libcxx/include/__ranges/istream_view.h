@@ -107,7 +107,7 @@ using wistream_view = basic_istream_view<_Val, wchar_t>;
 namespace views {
 namespace __istream {
 
-// clang-format off
+// tsuki-format off
 template <class _Tp>
 struct __fn {
   template <class _Up, class _UnCVRef = remove_cvref_t<_Up>>
@@ -122,7 +122,7 @@ struct __fn {
                                               typename _UnCVRef::traits_type>(std::forward<_Up>(__u));
     }
 };
-// clang-format on
+// tsuki-format on
 
 } // namespace __istream
 

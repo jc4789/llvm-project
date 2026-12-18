@@ -1,5 +1,5 @@
 ## Generated with this compile command, with the source code in Inputs/debug-inlined-functions.cc:
-## clang++ -g -c debug-inlined-functions.cc -O1 -S -o -
+## tsuki++ -g -c debug-inlined-functions.cc -O1 -S -o -
 
 # RUN: llvm-mc -triple=x86_64 %s -filetype=obj -o %t.o
 
@@ -581,7 +581,7 @@ _Z3fooii:                               # @_Z3fooii
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 21.0.0git (git@github.com:llvm/llvm-project.git eed98e1493414ae9c30596b1eeb8f4a9b260e42)" # string offset=0
+	.asciz	"tsuki version 21.0.0git (git@github.com:llvm/llvm-project.git eed98e1493414ae9c30596b1eeb8f4a9b260e42)" # string offset=0
 .Linfo_string1:
 	.asciz	"llvm/test/tools/llvm-objdump/X86/Inputs/debug-inlined-functions.cc" # string offset=112
 .Linfo_string2:
@@ -636,7 +636,7 @@ _Z3fooii:                               # @_Z3fooii
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"clang version 21.0.0git (git@github.com:llvm/llvm-project.git eed98e1493414ae9c30596b1eeb8f4a9b260e42a)"
+	.ident	"tsuki version 21.0.0git (git@github.com:llvm/llvm-project.git eed98e1493414ae9c30596b1eeb8f4a9b260e42a)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -1,6 +1,6 @@
 /// When the main program doesn't use .eh_frame, the slow unwinder does not work.
 /// Test that we can fall back to the fast unwinder.
-// RUN: %clangxx -O0 -g1 -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer %s -o %t
+// RUN: %tsukixx -O0 -g1 -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer %s -o %t
 // RUN: llvm-readelf -S %t | FileCheck %s --check-prefix=SEC
 // RUN: %run %t 2>&1 | FileCheck %s
 

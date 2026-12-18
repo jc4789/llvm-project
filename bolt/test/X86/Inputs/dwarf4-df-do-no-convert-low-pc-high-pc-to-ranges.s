@@ -176,7 +176,7 @@ main:                                   # @main
 .Linfo_string10:
 	.asciz	"j"                             # string offset=78
 .Linfo_string11:
-	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=80
+	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=80
 .Linfo_string12:
 	.asciz	"main.cpp"                      # string offset=185
 .Linfo_string13:
@@ -493,7 +493,7 @@ main:                                   # @main
 	.long	0                               # End Mark
 .LpubTypes_end0:
 	.weak	_Z13may_not_existv
-	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
+	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z13may_not_existv

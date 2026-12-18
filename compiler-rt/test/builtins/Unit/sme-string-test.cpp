@@ -1,5 +1,5 @@
 // REQUIRES: aarch64-target-arch, aarch64-sme-available
-// RUN: %clangxx_builtins %s %librt -o %t && %run %t
+// RUN: %tsukixx_builtins %s %librt -o %t && %run %t
 
 #include <cassert>
 #include <initializer_list>

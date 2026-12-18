@@ -1,4 +1,4 @@
-// RUN: %clang_msan %s -o %t
+// RUN: %tsuki_msan %s -o %t
 // RUN: env MSAN_OPTIONS=intercept_strcmp=false %run %t 2>&1
 // RUN: env MSAN_OPTIONS=intercept_strcmp=true not %run %t 2>&1 | FileCheck %s
 // RUN:                                    not %run %t 2>&1 | FileCheck %s

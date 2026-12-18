@@ -22,7 +22,7 @@ extern "C" {
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
 // Profile file reset and dump interfaces.
 // When `-fprofile[-instr]-generate`/`-fcs-profile-generate` is in effect,
-// clang defines __LLVM_INSTR_PROFILE_GENERATE to pick up the API calls.
+// tsuki defines __LLVM_INSTR_PROFILE_GENERATE to pick up the API calls.
 
 /*!
  * \brief Set the filename for writing instrumentation data.

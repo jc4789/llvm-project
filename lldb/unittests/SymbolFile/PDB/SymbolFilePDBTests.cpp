@@ -19,7 +19,7 @@
 #include "Plugins/Platform/Windows/PlatformWindows.h"
 #include "Plugins/SymbolFile/DWARF/SymbolFileDWARF.h"
 #include "Plugins/SymbolFile/PDB/SymbolFilePDB.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "TestingSupport/TestUtilities.h"
 #include "lldb/Core/Address.h"
 #include "lldb/Core/Debugger.h"
@@ -56,7 +56,7 @@ public:
     HostInfo::Initialize();
     ObjectFilePECOFF::Initialize();
     plugin::dwarf::SymbolFileDWARF::Initialize();
-    TypeSystemClang::Initialize();
+    TypeSystemTsuki::Initialize();
     SymbolFilePDB::Initialize();
 
     m_pdb_test_exe = GetInputFilePath("test-pdb.exe");
@@ -72,7 +72,7 @@ public:
 
   void TearDown() override {
     SymbolFilePDB::Terminate();
-    TypeSystemClang::Terminate();
+    TypeSystemTsuki::Terminate();
     plugin::dwarf::SymbolFileDWARF::Terminate();
     ObjectFilePECOFF::Terminate();
     HostInfo::Terminate();
@@ -379,7 +379,7 @@ TEST_F(SymbolFilePDBTests, TestSimpleClassTypes) {
   lldb::TypeSP udt_type = results.GetTypeAtIndex(0);
   EXPECT_EQ(ConstString("Class"), udt_type->GetName());
   CompilerType compiler_type = udt_type->GetForwardCompilerType();
-  EXPECT_TRUE(TypeSystemClang::IsClassType(compiler_type.GetOpaqueQualType()));
+  EXPECT_TRUE(TypeSystemTsuki::IsClassType(compiler_type.GetOpaqueQualType()));
   EXPECT_EQ(GetGlobalConstantInteger(session, "sizeof_Class"),
             llvm::expectedToOptional(udt_type->GetByteSize(nullptr)));
 }
@@ -393,13 +393,13 @@ TEST_F(SymbolFilePDBTests, TestNestedClassTypes) {
       static_cast<SymbolFilePDB *>(module->GetSymbolFile());
   llvm::pdb::IPDBSession &session = symfile->GetPDBSession();
 
-  auto clang_ast_ctx_or_err =
+  auto tsuki_ast_ctx_or_err =
       symfile->GetTypeSystemForLanguage(lldb::eLanguageTypeC_plus_plus);
-  ASSERT_THAT_EXPECTED(clang_ast_ctx_or_err, llvm::Succeeded());
+  ASSERT_THAT_EXPECTED(tsuki_ast_ctx_or_err, llvm::Succeeded());
 
-  auto clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(clang_ast_ctx_or_err->get());
-  EXPECT_NE(nullptr, clang_ast_ctx);
+  auto tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(tsuki_ast_ctx_or_err->get());
+  EXPECT_NE(nullptr, tsuki_ast_ctx);
 
   TypeResults query_results;
   symfile->FindTypes(TypeQuery("Class"), query_results);
@@ -414,7 +414,7 @@ TEST_F(SymbolFilePDBTests, TestNestedClassTypes) {
   auto ClassCompilerType = Class->GetFullCompilerType();
   EXPECT_TRUE(ClassCompilerType.IsValid());
 
-  auto ClassDeclCtx = clang_ast_ctx->GetDeclContextForType(ClassCompilerType);
+  auto ClassDeclCtx = tsuki_ast_ctx->GetDeclContextForType(ClassCompilerType);
   EXPECT_NE(nullptr, ClassDeclCtx);
 
   // There are two symbols for nested classes: one belonging to enclosing class
@@ -422,7 +422,7 @@ TEST_F(SymbolFilePDBTests, TestNestedClassTypes) {
   // compiler type for both, but `FindTypes` may return more than one type
   // (with the same compiler type) because the symbols have different IDs.
 
-  auto ClassCompilerDeclCtx = CompilerDeclContext(clang_ast_ctx, ClassDeclCtx);
+  auto ClassCompilerDeclCtx = CompilerDeclContext(tsuki_ast_ctx, ClassDeclCtx);
   TypeResults query_results_nested;
   symfile->FindTypes(
       TypeQuery(ClassCompilerDeclCtx, ConstString("NestedClass")),
@@ -434,7 +434,7 @@ TEST_F(SymbolFilePDBTests, TestNestedClassTypes) {
   EXPECT_EQ(ConstString("NestedClass"), udt_type->GetName());
 
   CompilerType compiler_type = udt_type->GetForwardCompilerType();
-  EXPECT_TRUE(TypeSystemClang::IsClassType(compiler_type.GetOpaqueQualType()));
+  EXPECT_TRUE(TypeSystemTsuki::IsClassType(compiler_type.GetOpaqueQualType()));
 
   EXPECT_EQ(GetGlobalConstantInteger(session, "sizeof_NestedClass"),
             llvm::expectedToOptional(udt_type->GetByteSize(nullptr)));
@@ -448,21 +448,21 @@ TEST_F(SymbolFilePDBTests, TestClassInNamespace) {
   SymbolFilePDB *symfile =
       static_cast<SymbolFilePDB *>(module->GetSymbolFile());
   llvm::pdb::IPDBSession &session = symfile->GetPDBSession();
-  auto clang_ast_ctx_or_err =
+  auto tsuki_ast_ctx_or_err =
       symfile->GetTypeSystemForLanguage(lldb::eLanguageTypeC_plus_plus);
-  ASSERT_THAT_EXPECTED(clang_ast_ctx_or_err, llvm::Succeeded());
+  ASSERT_THAT_EXPECTED(tsuki_ast_ctx_or_err, llvm::Succeeded());
 
-  auto clang_ast_ctx =
-      llvm::dyn_cast_or_null<TypeSystemClang>(clang_ast_ctx_or_err->get());
-  EXPECT_NE(nullptr, clang_ast_ctx);
+  auto tsuki_ast_ctx =
+      llvm::dyn_cast_or_null<TypeSystemTsuki>(tsuki_ast_ctx_or_err->get());
+  EXPECT_NE(nullptr, tsuki_ast_ctx);
 
-  clang::ASTContext &ast_ctx = clang_ast_ctx->getASTContext();
+  tsuki::ASTContext &ast_ctx = tsuki_ast_ctx->getASTContext();
 
   auto tu = ast_ctx.getTranslationUnitDecl();
   EXPECT_NE(nullptr, tu);
 
   symfile->ParseDeclsForContext(CompilerDeclContext(
-      clang_ast_ctx, static_cast<clang::DeclContext *>(tu)));
+      tsuki_ast_ctx, static_cast<tsuki::DeclContext *>(tu)));
 
   auto ns_namespace_decl_ctx =
       symfile->FindNamespace(ConstString("NS"), CompilerDeclContext(), true);
@@ -478,7 +478,7 @@ TEST_F(SymbolFilePDBTests, TestClassInNamespace) {
   EXPECT_EQ(ConstString("NSClass"), udt_type->GetName());
 
   CompilerType compiler_type = udt_type->GetForwardCompilerType();
-  EXPECT_TRUE(TypeSystemClang::IsClassType(compiler_type.GetOpaqueQualType()));
+  EXPECT_TRUE(TypeSystemTsuki::IsClassType(compiler_type.GetOpaqueQualType()));
 
   EXPECT_EQ(GetGlobalConstantInteger(session, "sizeof_NSClass"),
             llvm::expectedToOptional(udt_type->GetByteSize(nullptr)));
@@ -502,8 +502,8 @@ TEST_F(SymbolFilePDBTests, TestEnumTypes) {
     lldb::TypeSP enum_type = results.GetTypeAtIndex(0);
     EXPECT_EQ(ConstString(Enum), enum_type->GetName());
     CompilerType compiler_type = enum_type->GetFullCompilerType();
-    EXPECT_TRUE(TypeSystemClang::IsEnumType(compiler_type.GetOpaqueQualType()));
-    clang::EnumDecl *enum_decl = TypeSystemClang::GetAsEnumDecl(compiler_type);
+    EXPECT_TRUE(TypeSystemTsuki::IsEnumType(compiler_type.GetOpaqueQualType()));
+    tsuki::EnumDecl *enum_decl = TypeSystemTsuki::GetAsEnumDecl(compiler_type);
     EXPECT_NE(nullptr, enum_decl);
     EXPECT_EQ(2, std::distance(enum_decl->enumerator_begin(),
                                enum_decl->enumerator_end()));
@@ -549,10 +549,10 @@ TEST_F(SymbolFilePDBTests, TestTypedefs) {
     lldb::TypeSP typedef_type = results.GetTypeAtIndex(0);
     EXPECT_EQ(ConstString(Typedef), typedef_type->GetName());
     CompilerType compiler_type = typedef_type->GetFullCompilerType();
-    auto clang_type_system =
-        compiler_type.GetTypeSystem().dyn_cast_or_null<TypeSystemClang>();
+    auto tsuki_type_system =
+        compiler_type.GetTypeSystem().dyn_cast_or_null<TypeSystemTsuki>();
     EXPECT_TRUE(
-        clang_type_system->IsTypedefType(compiler_type.GetOpaqueQualType()));
+        tsuki_type_system->IsTypedefType(compiler_type.GetOpaqueQualType()));
 
     std::string sizeof_var = "sizeof_";
     sizeof_var.append(Typedef);

@@ -215,7 +215,7 @@ functions:
 
 #--- gen
 # Compile merged_funcs_test.cpp to merged_funcs_test.o with flags -g -O3 for MachO / arm64
-clang --target=arm64-apple-macos11 -c  -g -gdwarf-4 -fno-unwind-tables \
+tsuki --target=arm64-apple-macos11 -c  -g -gdwarf-4 -fno-unwind-tables \
     -mllvm -emit-func-debug-line-table-offsets -fno-exceptions -mno-outline \
     -fdebug-compilation-dir=. \
     -O3 "merged_funcs_test.cpp" -o "merged_funcs_test.o"
@@ -557,7 +557,7 @@ LinkEditData:
 DWARF:
   debug_str:
     - ''
-    - 'Facebook clang version 15.82.1 (https://git.internal.tfbnw.net/repos/git/ro/osmeta/external/llvm-project 3c2ff7d3c6ef63fb9a83574cee1b376c969bd5ec)'
+    - 'Facebook tsuki version 15.82.1 (https://git.internal.tfbnw.net/repos/git/ro/osmeta/external/llvm-project 3c2ff7d3c6ef63fb9a83574cee1b376c969bd5ec)'
     - merged_funcs_test.cpp
     - '/'
     - .

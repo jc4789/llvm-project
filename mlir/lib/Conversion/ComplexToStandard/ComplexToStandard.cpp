@@ -1117,7 +1117,7 @@ struct AngleOpConversion : public OpConversionPattern<complex::AngleOp> {
 
 void mlir::populateComplexToStandardConversionPatterns(
     RewritePatternSet &patterns, complex::ComplexRangeFlags complexRange) {
-  // clang-format off
+  // tsuki-format off
   patterns.add<
       AbsOpConversion,
       AngleOpConversion,
@@ -1146,7 +1146,7 @@ void mlir::populateComplexToStandardConversionPatterns(
 
     patterns.add<DivOpConversion>(patterns.getContext(), complexRange);
 
-  // clang-format on
+  // tsuki-format on
 }
 
 namespace {

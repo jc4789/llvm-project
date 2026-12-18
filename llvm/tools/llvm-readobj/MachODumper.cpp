@@ -110,7 +110,7 @@ constexpr EnumStringDef<uint32_t> MachOHeaderFileTypesDefs[] = {
 constexpr auto MachOHeaderFileTypes =
     BUILD_ENUM_STRINGS(MachOHeaderFileTypesDefs);
 
-// clang-format off
+// tsuki-format off
 constexpr EnumStringDef<uint32_t> MachOHeaderCpuTypesDefs[] = {
   { {"Any"}          ,  static_cast<uint32_t>(MachO::CPU_TYPE_ANY) },
   { {"X86"}          ,  MachO::CPU_TYPE_X86       },
@@ -124,7 +124,7 @@ constexpr EnumStringDef<uint32_t> MachOHeaderCpuTypesDefs[] = {
   { {"PowerPC64"}    ,  MachO::CPU_TYPE_POWERPC64 },
 };
 constexpr auto MachOHeaderCpuTypes = BUILD_ENUM_STRINGS(MachOHeaderCpuTypesDefs);
-// clang-format on
+// tsuki-format on
 
 constexpr EnumStringDef<uint32_t> MachOHeaderCpuSubtypesX86Defs[] = {
     LLVM_READOBJ_ENUM_ENT(MachO, CPU_SUBTYPE_I386_ALL),

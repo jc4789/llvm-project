@@ -3864,7 +3864,7 @@ mlir::NVVM::IDArgPair MBarrierArriveExpectTxOp::getIntrinsicIDAndArgs(
   // bit-1: Scope
   size_t index = ((isClusterScope ? 1 : 0) << 1) | (isClusterSpace ? 1 : 0);
 
-  // clang-format off
+  // tsuki-format off
   static constexpr llvm::Intrinsic::ID IDs[] = {
       llvm::Intrinsic::nvvm_mbarrier_arrive_expect_tx_scope_cta_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_arrive_expect_tx_scope_cta_space_cluster,
@@ -3875,7 +3875,7 @@ mlir::NVVM::IDArgPair MBarrierArriveExpectTxOp::getIntrinsicIDAndArgs(
       llvm::Intrinsic::nvvm_mbarrier_arrive_expect_tx_relaxed_scope_cta_space_cluster,
       llvm::Intrinsic::nvvm_mbarrier_arrive_expect_tx_relaxed_scope_cluster_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_arrive_expect_tx_relaxed_scope_cluster_space_cluster};
-  // clang-format on
+  // tsuki-format on
   auto id = thisOp.getRelaxed() ? relaxedIDs[index] : IDs[index];
 
   // Tidy-up the Intrinsic Args
@@ -3898,7 +3898,7 @@ mlir::NVVM::IDArgPair MBarrierArriveDropExpectTxOp::getIntrinsicIDAndArgs(
   // bit-1: Scope
   size_t index = ((isClusterScope ? 1 : 0) << 1) | (isClusterSpace ? 1 : 0);
 
-  // clang-format off
+  // tsuki-format off
   static constexpr llvm::Intrinsic::ID IDs[] = {
       llvm::Intrinsic::nvvm_mbarrier_arrive_drop_expect_tx_scope_cta_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_arrive_drop_expect_tx_scope_cta_space_cluster,
@@ -3909,7 +3909,7 @@ mlir::NVVM::IDArgPair MBarrierArriveDropExpectTxOp::getIntrinsicIDAndArgs(
       llvm::Intrinsic::nvvm_mbarrier_arrive_drop_expect_tx_relaxed_scope_cta_space_cluster,
       llvm::Intrinsic::nvvm_mbarrier_arrive_drop_expect_tx_relaxed_scope_cluster_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_arrive_drop_expect_tx_relaxed_scope_cluster_space_cluster};
-  // clang-format on
+  // tsuki-format on
   auto id = thisOp.getRelaxed() ? relaxedIDs[index] : IDs[index];
 
   // Tidy-up the Intrinsic Args
@@ -3961,7 +3961,7 @@ mlir::NVVM::IDArgPair MBarrierTestWaitOp::getIntrinsicIDAndArgs(
   // bit-1: Scope
   size_t index = ((isClusterScope ? 1 : 0) << 1) | (isPhaseParity ? 1 : 0);
 
-  // clang-format off
+  // tsuki-format off
   static constexpr llvm::Intrinsic::ID IDs[] = {
       llvm::Intrinsic::nvvm_mbarrier_test_wait_scope_cta_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_test_wait_parity_scope_cta_space_cta,
@@ -3972,7 +3972,7 @@ mlir::NVVM::IDArgPair MBarrierTestWaitOp::getIntrinsicIDAndArgs(
       llvm::Intrinsic::nvvm_mbarrier_test_wait_parity_relaxed_scope_cta_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_test_wait_relaxed_scope_cluster_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_test_wait_parity_relaxed_scope_cluster_space_cta};
-  // clang-format on
+  // tsuki-format on
   auto id = thisOp.getRelaxed() ? relaxedIDs[index] : IDs[index];
 
   // Tidy-up the Intrinsic Args
@@ -3997,7 +3997,7 @@ mlir::NVVM::IDArgPair MBarrierTryWaitOp::getIntrinsicIDAndArgs(
   size_t index = ((hasTicks ? 1 : 0) << 2) | ((isClusterScope ? 1 : 0) << 1) |
                  (isPhaseParity ? 1 : 0);
 
-  // clang-format off
+  // tsuki-format off
   static constexpr llvm::Intrinsic::ID IDs[] = {
       llvm::Intrinsic::nvvm_mbarrier_try_wait_scope_cta_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_try_wait_parity_scope_cta_space_cta,
@@ -4016,7 +4016,7 @@ mlir::NVVM::IDArgPair MBarrierTryWaitOp::getIntrinsicIDAndArgs(
       llvm::Intrinsic::nvvm_mbarrier_try_wait_parity_tl_relaxed_scope_cta_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_try_wait_tl_relaxed_scope_cluster_space_cta,
       llvm::Intrinsic::nvvm_mbarrier_try_wait_parity_tl_relaxed_scope_cluster_space_cta};
-  // clang-format on
+  // tsuki-format on
   auto id = thisOp.getRelaxed() ? relaxedIDs[index] : IDs[index];
 
   // Tidy-up the mbarrier pointer

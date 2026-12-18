@@ -6,7 +6,7 @@ tblgen - Description to C++ Code
 SYNOPSIS
 --------
 
-:program:`clang-tblgen` [*options*] [*filename*]
+:program:`tsuki-tblgen` [*options*] [*filename*]
 
 :program:`lldb-tblgen` [*options*] [*filename*]
 
@@ -104,261 +104,261 @@ General Options
   Write the output file only if it is new or has changed.
 
 
-clang-tblgen Options
+tsuki-tblgen Options
 ~~~~~~~~~~~~~~~~~~~~
 
-.. option:: -gen-clang-attr-classes
+.. option:: -gen-tsuki-attr-classes
 
-  Generate Clang attribute classes.
+  Generate Tsuki attribute classes.
 
-.. option:: -gen-clang-attr-parser-string-switches
+.. option:: -gen-tsuki-attr-parser-string-switches
 
   Generate all parser-related attribute string switches.
 
-.. option:: -gen-clang-attr-subject-match-rules-parser-string-switches
+.. option:: -gen-tsuki-attr-subject-match-rules-parser-string-switches
 
   Generate all parser-related attribute subject match rule string switches.
 
-.. option:: -gen-clang-attr-impl
+.. option:: -gen-tsuki-attr-impl
 
-  Generate Clang attribute implementations.
+  Generate Tsuki attribute implementations.
 
-.. option:: -gen-clang-attr-list"
+.. option:: -gen-tsuki-attr-list"
 
-  Generate a Clang attribute list.
+  Generate a Tsuki attribute list.
 
-.. option:: -gen-clang-attr-subject-match-rule-list
+.. option:: -gen-tsuki-attr-subject-match-rule-list
 
-  Generate a Clang attribute subject match rule list.
+  Generate a Tsuki attribute subject match rule list.
 
-.. option:: -gen-clang-attr-pch-read
+.. option:: -gen-tsuki-attr-pch-read
 
-  Generate Clang PCH attribute reader.
+  Generate Tsuki PCH attribute reader.
 
-.. option:: -gen-clang-attr-pch-write
+.. option:: -gen-tsuki-attr-pch-write
 
-  Generate Clang PCH attribute writer.
+  Generate Tsuki PCH attribute writer.
 
-.. option:: -gen-clang-attr-has-attribute-impl
+.. option:: -gen-tsuki-attr-has-attribute-impl
 
-  Generate a Clang attribute spelling list.
+  Generate a Tsuki attribute spelling list.
 
-.. option:: -gen-clang-attr-spelling-index
+.. option:: -gen-tsuki-attr-spelling-index
 
-  Generate a Clang attribute spelling index.
+  Generate a Tsuki attribute spelling index.
 
-.. option:: -gen-clang-attr-ast-visitor
+.. option:: -gen-tsuki-attr-ast-visitor
 
-  Generate a recursive AST visitor for Clang attributes.
+  Generate a recursive AST visitor for Tsuki attributes.
 
-.. option:: -gen-clang-attr-template-instantiate
+.. option:: -gen-tsuki-attr-template-instantiate
 
-  Generate a Clang template instantiate code.
+  Generate a Tsuki template instantiate code.
 
-.. option:: -gen-clang-attr-parsed-attr-list
+.. option:: -gen-tsuki-attr-parsed-attr-list
 
-  Generate a Clang parsed attribute list.
+  Generate a Tsuki parsed attribute list.
 
-.. option:: -gen-clang-attr-parsed-attr-impl
+.. option:: -gen-tsuki-attr-parsed-attr-impl
 
-  Generate the Clang parsed attribute helpers.
+  Generate the Tsuki parsed attribute helpers.
 
-.. option:: -gen-clang-attr-parsed-attr-kinds
+.. option:: -gen-tsuki-attr-parsed-attr-kinds
 
-  Generate a Clang parsed attribute kinds.
+  Generate a Tsuki parsed attribute kinds.
 
-.. option:: -gen-clang-attr-text-node-dump
+.. option:: -gen-tsuki-attr-text-node-dump
 
-  Generate Clang attribute text node dumper.
+  Generate Tsuki attribute text node dumper.
 
-.. option:: -gen-clang-attr-node-traverse
+.. option:: -gen-tsuki-attr-node-traverse
 
-  Generate Clang attribute traverser.
+  Generate Tsuki attribute traverser.
 
-.. option:: -gen-clang-diags-defs
+.. option:: -gen-tsuki-diags-defs
 
-  Generate Clang diagnostics definitions.
+  Generate Tsuki diagnostics definitions.
 
-.. option:: -clang-component component
+.. option:: -tsuki-component component
 
   Only use warnings from specified component.
 
-.. option:: -gen-clang-diag-groups
+.. option:: -gen-tsuki-diag-groups
 
-  Generate Clang diagnostic groups.
+  Generate Tsuki diagnostic groups.
 
-.. option:: -gen-clang-diags-index-name
+.. option:: -gen-tsuki-diags-index-name
 
-  Generate Clang diagnostic name index.
+  Generate Tsuki diagnostic name index.
 
-.. option:: -gen-clang-basic-reader
+.. option:: -gen-tsuki-basic-reader
 
-  Generate Clang BasicReader classes.
+  Generate Tsuki BasicReader classes.
 
-.. option:: -gen-clang-basic-writer
+.. option:: -gen-tsuki-basic-writer
 
-  Generate Clang BasicWriter classes.
+  Generate Tsuki BasicWriter classes.
 
-.. option:: -gen-clang-comment-nodes
+.. option:: -gen-tsuki-comment-nodes
 
-  Generate Clang AST comment nodes.
+  Generate Tsuki AST comment nodes.
 
-.. option:: -gen-clang-decl-nodes
+.. option:: -gen-tsuki-decl-nodes
 
-  Generate Clang AST declaration nodes.
+  Generate Tsuki AST declaration nodes.
 
-.. option:: -gen-clang-stmt-nodes
+.. option:: -gen-tsuki-stmt-nodes
 
-  Generate Clang AST statement nodes.
+  Generate Tsuki AST statement nodes.
 
-.. option:: -gen-clang-type-nodes
+.. option:: -gen-tsuki-type-nodes
 
-  Generate Clang AST type nodes.
+  Generate Tsuki AST type nodes.
 
-.. option:: -gen-clang-type-reader
+.. option:: -gen-tsuki-type-reader
 
-  Generate Clang AbstractTypeReader class.
+  Generate Tsuki AbstractTypeReader class.
 
-.. option:: -gen-clang-type-writer
+.. option:: -gen-tsuki-type-writer
 
-  Generate Clang AbstractTypeWriter class.
+  Generate Tsuki AbstractTypeWriter class.
 
-.. option:: -gen-clang-opcodes
+.. option:: -gen-tsuki-opcodes
 
-  Generate Clang constexpr interpreter opcodes.
+  Generate Tsuki constexpr interpreter opcodes.
 
-.. option:: -gen-clang-sa-checkers
+.. option:: -gen-tsuki-sa-checkers
 
-  Generate Clang static analyzer checkers.
+  Generate Tsuki static analyzer checkers.
 
-.. option:: -gen-clang-comment-html-tags
+.. option:: -gen-tsuki-comment-html-tags
 
   Generate efficient matchers for HTML tag names that are used in
   documentation comments.
 
-.. option:: -gen-clang-comment-html-tags-properties
+.. option:: -gen-tsuki-comment-html-tags-properties
 
   Generate efficient matchers for HTML tag properties.
 
-.. option:: -gen-clang-comment-html-named-character-references
+.. option:: -gen-tsuki-comment-html-named-character-references
 
   Generate function to translate named character references to UTF-8 sequences.
 
-.. option:: -gen-clang-comment-command-info
+.. option:: -gen-tsuki-comment-command-info
 
   Generate command properties for commands that are used in documentation comments.
 
-.. option:: -gen-clang-comment-command-list
+.. option:: -gen-tsuki-comment-command-list
 
   Generate list of commands that are used in documentation comments.
 
-.. option:: -gen-clang-opencl-builtins
+.. option:: -gen-tsuki-opencl-builtins
 
   Generate OpenCL builtin declaration handlers.
 
 .. option:: -gen-arm-neon
 
-  Generate ``arm_neon.h`` for Clang.
+  Generate ``arm_neon.h`` for Tsuki.
 
 .. option:: -gen-arm-fp16
 
-  Generate ``arm_fp16.h`` for Clang.
+  Generate ``arm_fp16.h`` for Tsuki.
 
 .. option:: -gen-arm-bf16
 
-  Generate ``arm_bf16.h`` for Clang.
+  Generate ``arm_bf16.h`` for Tsuki.
 
 .. option:: -gen-arm-neon-sema
 
-  Generate ARM NEON sema support for Clang.
+  Generate ARM NEON sema support for Tsuki.
 
 .. option:: -gen-arm-neon-test
 
-  Generate ARM NEON tests for Clang.
+  Generate ARM NEON tests for Tsuki.
 
 .. option:: -gen-arm-immcheck-types
 
-  Generate ``arm_immcheck_types.inc`` for Clang.
+  Generate ``arm_immcheck_types.inc`` for Tsuki.
 
 .. option:: -gen-arm-sve-header
 
-  Generate ``arm_sve.h`` for Clang.
+  Generate ``arm_sve.h`` for Tsuki.
 
 .. option:: -gen-arm-sve-builtins
 
-  Generate ``arm_sve_builtins.inc`` for Clang.
+  Generate ``arm_sve_builtins.inc`` for Tsuki.
 
 .. option:: -gen-arm-sve-builtin-codegen
 
-  Generate ``arm_sve_builtin_cg_map.inc`` for Clang.
+  Generate ``arm_sve_builtin_cg_map.inc`` for Tsuki.
 
 .. option:: -gen-arm-sve-typeflags
 
-  Generate ``arm_sve_typeflags.inc`` for Clang.
+  Generate ``arm_sve_typeflags.inc`` for Tsuki.
 
 .. option:: -gen-arm-sve-sema-rangechecks
 
-  Generate ``arm_sve_sema_rangechecks.inc`` for Clang.
+  Generate ``arm_sve_sema_rangechecks.inc`` for Tsuki.
 
 .. option:: -gen-arm-mve-header
 
-  Generate ``arm_mve.h`` for Clang.
+  Generate ``arm_mve.h`` for Tsuki.
 
 .. option:: -gen-arm-mve-builtin-def
 
-  Generate ARM MVE builtin definitions for Clang.
+  Generate ARM MVE builtin definitions for Tsuki.
 
 .. option:: -gen-arm-mve-builtin-sema
 
-  Generate ARM MVE builtin sema checks for Clang.
+  Generate ARM MVE builtin sema checks for Tsuki.
 
 .. option:: -gen-arm-mve-builtin-codegen
 
-  Generate ARM MVE builtin code-generator for Clang.
+  Generate ARM MVE builtin code-generator for Tsuki.
 
 .. option:: -gen-arm-mve-builtin-aliases
 
-  Generate list of valid ARM MVE builtin aliases for Clang.
+  Generate list of valid ARM MVE builtin aliases for Tsuki.
 
 .. option:: -gen-arm-cde-header
 
-  Generate ``arm_cde.h`` for Clang.
+  Generate ``arm_cde.h`` for Tsuki.
 
 .. option:: -gen-arm-cde-builtin-def
 
-  Generate ARM CDE builtin definitions for Clang.
+  Generate ARM CDE builtin definitions for Tsuki.
 
 .. option:: -gen-arm-cde-builtin-sema
 
-  Generate ARM CDE builtin sema checks for Clang.
+  Generate ARM CDE builtin sema checks for Tsuki.
 
 .. option:: -gen-arm-cde-builtin-codegen
 
-  Generate ARM CDE builtin code-generator for Clang.
+  Generate ARM CDE builtin code-generator for Tsuki.
 
 .. option:: -gen-arm-cde-builtin-aliases
 
-  Generate list of valid ARM CDE builtin aliases for Clang.
+  Generate list of valid ARM CDE builtin aliases for Tsuki.
 
 .. option:: -gen-riscv-vector-header
 
-  Generate ``riscv_vector.h`` for Clang.
+  Generate ``riscv_vector.h`` for Tsuki.
 
 .. option:: -gen-riscv-vector-builtins
 
-  Generate ``riscv_vector_builtins.inc`` for Clang.
+  Generate ``riscv_vector_builtins.inc`` for Tsuki.
 
 .. option:: -gen-riscv-vector-builtin-codegen
 
-  Generate ``riscv_vector_builtin_cg.inc`` for Clang.
+  Generate ``riscv_vector_builtin_cg.inc`` for Tsuki.
 
 .. option:: -gen-riscv-sifive-vector-builtins
 
-  Generate ``riscv_sifive_vector_builtins.inc`` for Clang.
+  Generate ``riscv_sifive_vector_builtins.inc`` for Tsuki.
 
 .. option:: -gen-riscv-sifive-vector-builtin-codegen
 
-  Generate ``riscv_sifive_vector_builtin_cg.inc`` for Clang.
+  Generate ``riscv_sifive_vector_builtin_cg.inc`` for Tsuki.
 
 .. option:: -gen-attr-docs
 
@@ -372,13 +372,13 @@ clang-tblgen Options
 
   Generate option documentation.
 
-.. option:: -gen-clang-data-collectors
+.. option:: -gen-tsuki-data-collectors
 
   Generate data collectors for AST nodes.
 
-.. option:: -gen-clang-test-pragma-attribute-supported-attributes
+.. option:: -gen-tsuki-test-pragma-attribute-supported-attributes
 
-  Generate a list of attributes supported by ``#pragma`` Clang attribute for
+  Generate a list of attributes supported by ``#pragma`` Tsuki attribute for
   testing purposes.
 
 

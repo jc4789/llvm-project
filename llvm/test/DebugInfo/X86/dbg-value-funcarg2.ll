@@ -2,7 +2,7 @@
 ; RUN: llc -mtriple=x86_64-unknown-linux-gnu -start-after=codegenprepare -stop-before=finalize-isel -o - %s -experimental-debug-variable-locations=true | FileCheck %s --check-prefixes=INSTRREF,COMMON
 
 ; Test case was generated from the following C code,
-; using: clang -g -O1 -S -emit-llvm s.c -o s.ll
+; using: tsuki -g -O1 -S -emit-llvm s.c -o s.ll
 ;
 ; struct s { long long int i, j; };
 ;

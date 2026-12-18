@@ -25,7 +25,7 @@
 ;   char : 0;
 ;   int y : 1;
 ; } s2;
-; $ clang t.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ tsuki t.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK: CodeViewTypes [
 ; CHECK:  BitField ([[S0_x:.*]]) {
@@ -183,7 +183,7 @@ target triple = "x86_64-pc-windows-msvc18.0.0"
 
 !0 = distinct !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "s0", scope: !2, file: !8, line: 7, type: !33, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 3.9.0 (trunk 273812) (llvm/trunk 273843)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 3.9.0 (trunk 273812) (llvm/trunk 273843)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "-", directory: "/usr/local/google/home/majnemer/llvm/src")
 !4 = !{}
 !5 = !{!0, !6, !28}
@@ -220,5 +220,5 @@ target triple = "x86_64-pc-windows-msvc18.0.0"
 !36 = !{i32 2, !"CodeView", i32 1}
 !37 = !{i32 2, !"Debug Info Version", i32 3}
 !38 = !{i32 1, !"PIC Level", i32 2}
-!39 = !{!"clang version 3.9.0 (trunk 273812) (llvm/trunk 273843)"}
+!39 = !{!"tsuki version 3.9.0 (trunk 273812) (llvm/trunk 273843)"}
 

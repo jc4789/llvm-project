@@ -3,7 +3,7 @@
 # Tool-specific config options.
 config.name_suffix = "@CTX_PROFILE_TEST_CONFIG_SUFFIX@"
 config.target_cflags = "@CTX_PROFILE_TEST_TARGET_CFLAGS@"
-config.clang = "@CTX_PROFILE_TEST_TARGET_CC@"
+config.tsuki = "@CTX_PROFILE_TEST_TARGET_CC@"
 config.bits = "@CTX_PROFILE_TEST_BITS@"
 config.target_arch = "@CTX_PROFILE_TEST_TARGET_ARCH@"
 

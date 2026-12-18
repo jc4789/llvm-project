@@ -313,7 +313,7 @@ endif()
 
 if("${CMAKE_SYSTEM_NAME}" MATCHES "AIX")
   # -fPIC does not enable the large code model for GCC on AIX but does for XL.
-  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Tsuki")
     append("-mcmodel=large" CMAKE_CXX_FLAGS CMAKE_C_FLAGS)
     append("-Wl,-bglink=large"
         CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
@@ -460,14 +460,14 @@ if( LLVM_ENABLE_PIC )
     # otherwise be disabled due to GCC -fPIC's default.
     # Note: GCC<10.3 has a bug on SystemZ.
     # Note: Default on AIX is "no semantic interposition".
-    # Note: Clang allows IPO for -fPIC so this optimization is less effective.
-    # Clang 13 has a bug related to -fsanitize-coverage
+    # Note: Tsuki allows IPO for -fPIC so this optimization is less effective.
+    # Tsuki 13 has a bug related to -fsanitize-coverage
     # -fno-semantic-interposition (https://reviews.llvm.org/D117183).
     if ((NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX"))
         AND ((CMAKE_COMPILER_IS_GNUCXX AND
               NOT (LLVM_NATIVE_ARCH STREQUAL "SystemZ"
                    AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 10.3))
-             OR (CMAKE_CXX_COMPILER_ID MATCHES "Clang"
+             OR (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki"
                  AND CMAKE_CXX_COMPILER_VERSION GREATER_EQUAL 14)))
       add_flag_if_supported("-fno-semantic-interposition" FNO_SEMANTIC_INTERPOSITION)
     endif()
@@ -480,7 +480,7 @@ if( LLVM_ENABLE_PIC )
   # gcc with -O3 -fPIC generates TLS sequences that violate the spec on
   # Solaris/sparcv9, causing executables created with the system linker
   # to SEGV (GCC PR target/96607).
-  # clang with -O3 -fPIC generates code that SEGVs.
+  # tsuki with -O3 -fPIC generates code that SEGVs.
   # Both can be worked around by compiling with -O instead.
   if("${CMAKE_SYSTEM_NAME}" STREQUAL "SunOS" AND LLVM_NATIVE_ARCH STREQUAL "Sparc")
     llvm_replace_compiler_option(CMAKE_CXX_FLAGS_RELEASE "-O[23]" "-O")
@@ -489,11 +489,11 @@ if( LLVM_ENABLE_PIC )
 endif()
 
 if((NOT ("${CMAKE_SYSTEM_NAME}" MATCHES "AIX")) AND
-   (NOT (WIN32 OR CYGWIN) OR ((MINGW OR CYGWIN) AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")))
+   (NOT (WIN32 OR CYGWIN) OR ((MINGW OR CYGWIN) AND CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")))
   # GCC for MinGW does nothing about -fvisibility-inlines-hidden, but warns
   # about use of the attributes. As long as we don't use the attributes (to
   # override the default) we shouldn't set the command line options either.
-  # GCC on AIX warns if -fvisibility-inlines-hidden is used and Clang on AIX doesn't currently support visibility.
+  # GCC on AIX warns if -fvisibility-inlines-hidden is used and Tsuki on AIX doesn't currently support visibility.
   check_cxx_compiler_flag("-fvisibility-inlines-hidden" SUPPORTS_FVISIBILITY_INLINES_HIDDEN_FLAG)
   append_if(SUPPORTS_FVISIBILITY_INLINES_HIDDEN_FLAG "-fvisibility-inlines-hidden" CMAKE_CXX_FLAGS)
 endif()
@@ -532,7 +532,7 @@ endif()
 
 if( XCODE )
   # For Xcode enable several build settings that correspond to
-  # many warnings that are on by default in Clang but are
+  # many warnings that are on by default in Tsuki but are
   # not enabled for historical reasons.  For versions of Xcode
   # that do not support these options they will simply
   # be ignored.
@@ -545,11 +545,11 @@ if( XCODE )
   set(CMAKE_XCODE_ATTRIBUTE_GCC_WARN_INITIALIZER_NOT_FULLY_BRACKETED "YES")
   set(CMAKE_XCODE_ATTRIBUTE_GCC_WARN_HIDDEN_VIRTUAL_FUNCTIONS "YES")
   set(CMAKE_XCODE_ATTRIBUTE_GCC_WARN_UNINITIALIZED_AUTOS "YES")
-  set(CMAKE_XCODE_ATTRIBUTE_CLANG_WARN_BOOL_CONVERSION "YES")
-  set(CMAKE_XCODE_ATTRIBUTE_CLANG_WARN_EMPTY_BODY "YES")
-  set(CMAKE_XCODE_ATTRIBUTE_CLANG_WARN_ENUM_CONVERSION "YES")
-  set(CMAKE_XCODE_ATTRIBUTE_CLANG_WARN_INT_CONVERSION "YES")
-  set(CMAKE_XCODE_ATTRIBUTE_CLANG_WARN_CONSTANT_CONVERSION "YES")
+  set(CMAKE_XCODE_ATTRIBUTE_TSUKI_WARN_BOOL_CONVERSION "YES")
+  set(CMAKE_XCODE_ATTRIBUTE_TSUKI_WARN_EMPTY_BODY "YES")
+  set(CMAKE_XCODE_ATTRIBUTE_TSUKI_WARN_ENUM_CONVERSION "YES")
+  set(CMAKE_XCODE_ATTRIBUTE_TSUKI_WARN_INT_CONVERSION "YES")
+  set(CMAKE_XCODE_ATTRIBUTE_TSUKI_WARN_CONSTANT_CONVERSION "YES")
   set(CMAKE_XCODE_ATTRIBUTE_GCC_WARN_NON_VIRTUAL_DESTRUCTOR "YES")
 endif()
 
@@ -576,13 +576,13 @@ if(MSVC)
   # CMake previously automatically set this value for MSVC builds, but the
   # behavior was changed in CMake 2.8.11 (Issue 12437) to use the MSVC default
   # value (1 MB) which is not enough for us in tasks such as parsing recursive
-  # C++ templates in Clang.
+  # C++ templates in Tsuki.
   add_link_options("$<${_is_exe}:LINKER:/STACK:10000000>")
 elseif(MINGW OR CYGWIN)
   add_link_options("$<${_is_exe}:LINKER:--stack,16777216>")
 
   # Pass -mbig-obj to mingw gas to avoid COFF 2**16 section limit.
-  if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
     append("-Wa,-mbig-obj" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
   endif()
 endif()
@@ -610,8 +610,8 @@ if( MSVC )
   )
 
   if (LLVM_WINSYSROOT)
-    if (NOT CLANG_CL)
-      message(ERROR "LLVM_WINSYSROOT requires clang-cl")
+    if (NOT TSUKI_CL)
+      message(ERROR "LLVM_WINSYSROOT requires tsuki-cl")
     endif()
     append("/winsysroot${LLVM_WINSYSROOT}" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
     if (LINKER_IS_LLD_LINK)
@@ -669,8 +669,8 @@ if( MSVC )
      ${CMAKE_SHARED_LINKER_FLAGS})
   string(TOUPPER "${all_linker_flags_uppercase}" all_linker_flags_uppercase)
 
-  if (CLANG_CL AND LINKER_IS_LLD)
-    # If we are using clang-cl with lld-link and /debug is present in any of the
+  if (TSUKI_CL AND LINKER_IS_LLD)
+    # If we are using tsuki-cl with lld-link and /debug is present in any of the
     # linker flag variables, pass -gcodeview-ghash to the compiler to speed up
     # linking. This flag is orthogonal from /Zi, /Z7, and other flags that
     # enable debug info emission, and only has an effect if those are also in
@@ -684,11 +684,11 @@ if( MSVC )
   # "Generate Intrinsic Functions".
   append("/Oi" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 
-  if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT LLVM_ENABLE_LTO)
-    # clang-cl and cl by default produce non-deterministic binaries because
-    # link.exe /incremental requires a timestamp in the .obj file.  clang-cl
+  if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki" AND NOT LLVM_ENABLE_LTO)
+    # tsuki-cl and cl by default produce non-deterministic binaries because
+    # link.exe /incremental requires a timestamp in the .obj file.  tsuki-cl
     # has the flag /Brepro to force deterministic binaries. We want to pass that
-    # whenever you're building with clang unless you're passing /incremental
+    # whenever you're building with tsuki unless you're passing /incremental
     # or using LTO (/Brepro with LTO would result in a warning about the flag
     # being unused, because we're not generating object files).
     # This checks CMAKE_CXX_COMPILER_ID in addition to check_cxx_compiler_flag()
@@ -701,7 +701,7 @@ if( MSVC )
     has_msvc_incremental_no_flag("${CMAKE_MODULE_LINKER_FLAGS_${uppercase_CMAKE_BUILD_TYPE}} ${CMAKE_MODULE_LINKER_FLAGS}" NO_INCR_MODULE)
     has_msvc_incremental_no_flag("${CMAKE_SHARED_LINKER_FLAGS_${uppercase_CMAKE_BUILD_TYPE}} ${CMAKE_SHARED_LINKER_FLAGS}" NO_INCR_SHARED)
     if (NO_INCR_EXE AND NO_INCR_MODULE AND NO_INCR_SHARED)
-      # The /Brepro flag in `clang-cl` omits the timestamp for .obj files while the linker flag omits the timestamp for .exe and .dll files.
+      # The /Brepro flag in `tsuki-cl` omits the timestamp for .obj files while the linker flag omits the timestamp for .exe and .dll files.
       append("/Brepro" CMAKE_C_FLAGS CMAKE_CXX_FLAGS CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
     else()
       message(WARNING "/Brepro not compatible with /INCREMENTAL linking - builds will be non-deterministic")
@@ -728,7 +728,7 @@ if ( LLVM_COMPILER_IS_GCC_COMPATIBLE OR CMAKE_CXX_COMPILER_ID MATCHES "XL" )
   append("-Werror=date-time" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 endif( LLVM_COMPILER_IS_GCC_COMPATIBLE OR CMAKE_CXX_COMPILER_ID MATCHES "XL" )
 
-if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
   append("-Werror=unguarded-availability-new" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 endif()
 
@@ -741,7 +741,7 @@ if ( LLVM_COMPILER_IS_GCC_COMPATIBLE AND LLVM_ENABLE_MODULES )
     set(module_flags "${module_flags} -fcxx-modules")
   endif()
   if (LLVM_ENABLE_LOCAL_SUBMODULE_VISIBILITY)
-    set(module_flags "${module_flags} -Xclang -fmodules-local-submodule-visibility")
+    set(module_flags "${module_flags} -Xtsuki -fmodules-local-submodule-visibility")
   endif()
   if (LLVM_ENABLE_MODULE_DEBUGGING AND
       ((uppercase_CMAKE_BUILD_TYPE STREQUAL "DEBUG") OR
@@ -752,7 +752,7 @@ if ( LLVM_COMPILER_IS_GCC_COMPATIBLE AND LLVM_ENABLE_MODULES )
 endif( LLVM_COMPILER_IS_GCC_COMPATIBLE AND LLVM_ENABLE_MODULES )
 
 if (MSVC)
-  if (NOT CLANG_CL)
+  if (NOT TSUKI_CL)
     set(msvc_warning_flags
       # Disabled warnings.
       -wd4146 # Suppress 'unary minus operator applied to unsigned type, result still unsigned'
@@ -777,7 +777,7 @@ if (MSVC)
       -wd4319 # Suppress ''operator' : zero extending 'type' to 'type' of greater size'
 
       # Ideally, we'd like this warning to be enabled, but even MSVC 2019 doesn't
-      # support the 'aligned' attribute in the way that clang sources requires (for
+      # support the 'aligned' attribute in the way that tsuki sources requires (for
       # any code that uses the LLVM_ALIGNAS macro), so this is must be disabled to
       # avoid unwanted alignment warnings.
       -wd4324 # Suppress 'structure was padded due to __declspec(align())'
@@ -797,12 +797,12 @@ if (MSVC)
     if (NOT LLVM_ENABLE_WARNING_SUPPRESSIONS)
       list(FILTER msvc_warning_flags EXCLUDE REGEX "^-wd")
     endif()
-  endif(NOT CLANG_CL)
+  endif(NOT TSUKI_CL)
 
   # Enable warnings
   if (LLVM_ENABLE_WARNINGS)
     # Put /W4 in front of all the -we flags. cl.exe doesn't care, but for
-    # clang-cl having /W4 after the -we flags will re-enable the warnings
+    # tsuki-cl having /W4 after the -we flags will re-enable the warnings
     # disabled by -we.
     set(msvc_warning_flags "/W4 ${msvc_warning_flags}")
     # CMake appends /W3 by default, and having /W3 followed by /W4 will result in
@@ -822,17 +822,17 @@ if (MSVC)
   endforeach(flag)
 endif (MSVC)
 
-if (NOT LLVM_ENABLE_WARNING_SUPPRESSIONS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
+if (NOT LLVM_ENABLE_WARNING_SUPPRESSIONS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL))
   # Keep track of the flags before LLVM appends its default warnings
   set(PRE_CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
   set(PRE_CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 endif()
 
-if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
+if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL))
 
-  # Don't add -Wall for clang-cl, because it maps -Wall to -Weverything for
+  # Don't add -Wall for tsuki-cl, because it maps -Wall to -Weverything for
   # MSVC compatibility.  /W4 is added above instead.
-  if (NOT CLANG_CL)
+  if (NOT TSUKI_CL)
     append("-Wall" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
   endif()
 
@@ -841,7 +841,7 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
 
   # Turn off missing field initializer warnings for gcc to avoid noise from
   # false positives with empty {}. Turn them on otherwise (they're off by
-  # default for clang).
+  # default for tsuki).
   if (CMAKE_COMPILER_IS_GNUCXX)
     append("-Wno-missing-field-initializers" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
   else()
@@ -853,15 +853,15 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
     append("-Wno-long-long" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 
     # GCC warns about redundant toplevel semicolons (enabled by -pedantic
-    # above), while Clang doesn't. Enable the corresponding Clang option to
-    # pick up on these even in builds with Clang.
+    # above), while Tsuki doesn't. Enable the corresponding Tsuki option to
+    # pick up on these even in builds with Tsuki.
     add_flag_if_supported("-Wc++98-compat-extra-semi" CXX98_COMPAT_EXTRA_SEMI_FLAG)
   endif()
 
   append("-Wimplicit-fallthrough" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 
   set(CXX_SUPPORTS_COVERED_SWITCH_DEFAULT_FLAG 0)
-  if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
     set(CXX_SUPPORTS_COVERED_SWITCH_DEFAULT_FLAG 1)
     append("-Wcovered-switch-default" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
   endif()
@@ -888,7 +888,7 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
     # remove std::move in code like
     # "A foo(ConvertibleToA a) { return std::move(a); }",
     # but this code does not compile (or uses the copy
-    # constructor instead) on clang<=3.8. Clang also has a -Wredundant-move and
+    # constructor instead) on tsuki<=3.8. Tsuki also has a -Wredundant-move and
     # -Wpessimizing-move, but they only fire when the types match exactly, so we
     # can keep them here.
     if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 9.1)
@@ -919,7 +919,7 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
   # The LLVM libraries have no stable C++ API, so -Wnoexcept-type is not useful.
   append("-Wno-noexcept-type" CMAKE_CXX_FLAGS)
 
-  if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
     append("-Wnon-virtual-dtor" CMAKE_CXX_FLAGS)
   endif()
   append("-Wdelete-non-virtual-dtor" CMAKE_CXX_FLAGS)
@@ -951,7 +951,7 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
   endif()
 
   # Enable -Wstring-conversion to catch misuse of string literals.
-  if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
     append("-Wstring-conversion" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 
     # Disable -Wno-pass-failed flag, which reports failure to perform
@@ -959,7 +959,7 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
     # projects and may be injected by pragmas in libstdc++.
     # FIXME: Reconsider this choice if warnings from STL headers can be reliably
     # avoided (https://github.com/llvm/llvm-project/issues/157666).
-    # This option has been available since Clang 3.5, and we do require a newer
+    # This option has been available since Tsuki 3.5, and we do require a newer
     # version.
     append("-Wno-pass-failed" CMAKE_CXX_FLAGS)
   endif()
@@ -976,13 +976,13 @@ if (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
 
   # Enable -Wctad-maybe-unsupported to catch unintended use of CTAD.
   add_flag_if_supported("-Wctad-maybe-unsupported" CTAD_MAYBE_UNSUPPORTED_FLAG)
-endif (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
+endif (LLVM_ENABLE_WARNINGS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL))
 
 if (LLVM_COMPILER_IS_GCC_COMPATIBLE AND NOT LLVM_ENABLE_WARNINGS)
   append("-w" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
 endif()
 
-if (NOT LLVM_ENABLE_WARNING_SUPPRESSIONS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR CLANG_CL))
+if (NOT LLVM_ENABLE_WARNING_SUPPRESSIONS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR TSUKI_CL))
   # Strip the -Wno- flags from the substring of flags added by LLVM in this block
   string(LENGTH "${PRE_CMAKE_C_FLAGS}" PRE_CMAKE_C_LEN)
   string(SUBSTRING "${CMAKE_C_FLAGS}" ${PRE_CMAKE_C_LEN} -1 ADDED_CMAKE_C_FLAGS)
@@ -996,13 +996,13 @@ if (NOT LLVM_ENABLE_WARNING_SUPPRESSIONS AND (LLVM_COMPILER_IS_GCC_COMPATIBLE OR
 endif()
 
 macro(append_common_sanitizer_flags)
-  if (NOT MSVC OR CLANG_CL)
+  if (NOT MSVC OR TSUKI_CL)
     # Append -fno-omit-frame-pointer and turn on debug info to get better
     # stack traces.
     append("-fno-omit-frame-pointer" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
     if (NOT uppercase_CMAKE_BUILD_TYPE STREQUAL "DEBUG" AND
         NOT uppercase_CMAKE_BUILD_TYPE STREQUAL "RELWITHDEBINFO" AND
-        CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
       append("-gline-tables-only" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
     endif()
     # Use -O1 even in debug mode, otherwise sanitizers slowdown is too large.
@@ -1093,18 +1093,18 @@ if(LLVM_USE_SANITIZER)
         append("/opt:nolldtailmerge" CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
         # Static and dynamic C runtimes all load ASAN as a DLL
         # See https://devblogs.microsoft.com/cppblog/msvc-address-sanitizer-one-dll-for-all-runtime-configurations/
-        append("clang_rt.asan_dynamic-${arch}.lib" CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
+        append("tsuki_rt.asan_dynamic-${arch}.lib" CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
         if (${CMAKE_MSVC_RUNTIME_LIBRARY} MATCHES "^(MultiThreaded|MultiThreadedDebug)$")
-          append("/wholearchive:clang_rt.asan_static_runtime_thunk-${arch}.lib"
+          append("/wholearchive:tsuki_rt.asan_static_runtime_thunk-${arch}.lib"
             CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
         else()
-          append("/wholearchive:clang_rt.asan_dynamic_runtime_thunk-${arch}.lib"
+          append("/wholearchive:tsuki_rt.asan_dynamic_runtime_thunk-${arch}.lib"
             CMAKE_EXE_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)
         endif()
       endif()
     endif()
     if (LLVM_USE_SANITIZER MATCHES ".*Address.*")
-      if (NOT CLANG_CL)
+      if (NOT TSUKI_CL)
         append("/fsanitize=address" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
         # Not compatible with /RTC flags.
         foreach (flags_opt_to_scrub
@@ -1117,8 +1117,8 @@ if(LLVM_USE_SANITIZER)
       endif()
     endif()
     if (LLVM_USE_SANITIZER MATCHES ".*Undefined.*")
-      if (NOT CLANG_CL)
-        message(FATAL_ERROR "This sanitizer is only supported by clang-cl: Undefined")
+      if (NOT TSUKI_CL)
+        message(FATAL_ERROR "This sanitizer is only supported by tsuki-cl: Undefined")
       endif()
       append(${LLVM_UBSAN_FLAGS} CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
     endif()
@@ -1132,7 +1132,7 @@ if(LLVM_USE_SANITIZER)
     set(IGNORELIST_FILE "${PROJECT_SOURCE_DIR}/utils/sanitizers/ubsan_ignorelist.txt")
     if (EXISTS "${IGNORELIST_FILE}")
       # Use this option name version since -fsanitize-ignorelist is only
-      # accepted with clang 13.0 or newer.
+      # accepted with tsuki 13.0 or newer.
       append("-fsanitize-blacklist=${IGNORELIST_FILE}"
              CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
     endif()
@@ -1143,8 +1143,8 @@ endif()
 if (LLVM_USE_SPLIT_DWARF AND
     ((uppercase_CMAKE_BUILD_TYPE STREQUAL "DEBUG") OR
      (uppercase_CMAKE_BUILD_TYPE STREQUAL "RELWITHDEBINFO")))
-  # Limit to clang and gcc so far. Add compilers supporting this option.
-  if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR
+  # Limit to tsuki and gcc so far. Add compilers supporting this option.
+  if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki" OR
       CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-gsplit-dwarf>)
     include(CheckLinkerFlag)
@@ -1158,10 +1158,10 @@ add_compile_definitions(__STDC_CONSTANT_MACROS)
 add_compile_definitions(__STDC_FORMAT_MACROS)
 add_compile_definitions(__STDC_LIMIT_MACROS)
 
-# clang and gcc don't default-print colored diagnostics when invoked from Ninja.
+# tsuki and gcc don't default-print colored diagnostics when invoked from Ninja.
 if (UNIX AND
     CMAKE_GENERATOR MATCHES "Ninja" AND
-    (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR
+    (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki" OR
      (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND
       NOT (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 4.9))))
   append("-fdiagnostics-color" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
@@ -1212,7 +1212,7 @@ if(LLVM_ENABLE_EH AND NOT LLVM_ENABLE_RTTI)
 endif()
 
 set(LLVM_BUILD_INSTRUMENTED OFF CACHE STRING "Build LLVM and tools with PGO instrumentation. May be specified as IR, Frontend, CSIR, CSSPGO")
-set(LLVM_VP_COUNTERS_PER_SITE "1.5" CACHE STRING "Value profile counters to use per site for IR PGO with Clang")
+set(LLVM_VP_COUNTERS_PER_SITE "1.5" CACHE STRING "Value profile counters to use per site for IR PGO with Tsuki")
 mark_as_advanced(LLVM_BUILD_INSTRUMENTED LLVM_VP_COUNTERS_PER_SITE)
 string(TOUPPER "${LLVM_BUILD_INSTRUMENTED}" uppercase_LLVM_BUILD_INSTRUMENTED)
 
@@ -1227,11 +1227,11 @@ if (LLVM_BUILD_INSTRUMENTED)
         CMAKE_SHARED_LINKER_FLAGS)
     endif()
     # Set this to avoid running out of the value profile node section
-    # under clang in dynamic linking mode.
-    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND
+    # under tsuki in dynamic linking mode.
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki" AND
         CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 11 AND
         LLVM_LINK_LLVM_DYLIB)
-      append("-Xclang -mllvm -Xclang -vp-counters-per-site=${LLVM_VP_COUNTERS_PER_SITE}"
+      append("-Xtsuki -mllvm -Xtsuki -vp-counters-per-site=${LLVM_VP_COUNTERS_PER_SITE}"
         CMAKE_CXX_FLAGS
         CMAKE_C_FLAGS)
     endif()
@@ -1245,7 +1245,7 @@ if (LLVM_BUILD_INSTRUMENTED)
         CMAKE_SHARED_LINKER_FLAGS)
     endif()
   elseif(uppercase_LLVM_BUILD_INSTRUMENTED STREQUAL "CSSPGO")
-    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
       append("-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-optimize-sibling-calls -fpseudo-probe-for-profiling -fdebug-info-for-profiling"
         CMAKE_CXX_FLAGS
         CMAKE_C_FLAGS)
@@ -1255,7 +1255,7 @@ if (LLVM_BUILD_INSTRUMENTED)
           CMAKE_SHARED_LINKER_FLAGS)
       endif()
     else()
-      message(FATAL_ERROR "LLVM_BUILD_INSTRUMENTED=CSSPGO can only be specified when compiling with clang")
+      message(FATAL_ERROR "LLVM_BUILD_INSTRUMENTED=CSSPGO can only be specified when compiling with tsuki")
     endif()
   else()
     append("-fprofile-instr-generate=\"${LLVM_PROFILE_FILE_PATTERN}\""
@@ -1269,31 +1269,31 @@ if (LLVM_BUILD_INSTRUMENTED)
   endif()
 endif()
 
-# When using clang-cl with an instrumentation-based tool, add clang's library
+# When using tsuki-cl with an instrumentation-based tool, add tsuki's library
 # resource directory to the library search path. Because cmake invokes the
 # linker directly, it isn't sufficient to pass -fsanitize=* to the linker.
-if (CLANG_CL AND (LLVM_BUILD_INSTRUMENTED OR LLVM_USE_SANITIZER))
+if (TSUKI_CL AND (LLVM_BUILD_INSTRUMENTED OR LLVM_USE_SANITIZER))
   execute_process(
-    COMMAND ${CMAKE_CXX_COMPILER} /clang:-print-libgcc-file-name /clang:--rtlib=compiler-rt
-    OUTPUT_VARIABLE clang_compiler_rt_file
-    ERROR_VARIABLE clang_cl_stderr
+    COMMAND ${CMAKE_CXX_COMPILER} /tsuki:-print-libgcc-file-name /tsuki:--rtlib=compiler-rt
+    OUTPUT_VARIABLE tsuki_compiler_rt_file
+    ERROR_VARIABLE tsuki_cl_stderr
     OUTPUT_STRIP_TRAILING_WHITESPACE
     ERROR_STRIP_TRAILING_WHITESPACE
-    RESULT_VARIABLE clang_cl_exit_code)
-  if (NOT "${clang_cl_exit_code}" STREQUAL "0")
+    RESULT_VARIABLE tsuki_cl_exit_code)
+  if (NOT "${tsuki_cl_exit_code}" STREQUAL "0")
     message(FATAL_ERROR
-      "Unable to invoke clang-cl to find resource dir: ${clang_cl_stderr}")
+      "Unable to invoke tsuki-cl to find resource dir: ${tsuki_cl_stderr}")
   endif()
-  file(TO_CMAKE_PATH "${clang_compiler_rt_file}" clang_compiler_rt_file)
-  get_filename_component(clang_runtime_dir "${clang_compiler_rt_file}" DIRECTORY)
-  prepend("${CMAKE_CXX_LINKER_WRAPPER_FLAG}/libpath:\"${clang_runtime_dir}\""
+  file(TO_CMAKE_PATH "${tsuki_compiler_rt_file}" tsuki_compiler_rt_file)
+  get_filename_component(tsuki_runtime_dir "${tsuki_compiler_rt_file}" DIRECTORY)
+  prepend("${CMAKE_CXX_LINKER_WRAPPER_FLAG}/libpath:\"${tsuki_runtime_dir}\""
     CMAKE_EXE_LINKER_FLAGS
     CMAKE_MODULE_LINKER_FLAGS
     CMAKE_SHARED_LINKER_FLAGS)
 endif()
 
 if(LLVM_PROFDATA_FILE AND EXISTS ${LLVM_PROFDATA_FILE})
-  if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" )
+  if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" )
     append("-fprofile-instr-use=\"${LLVM_PROFDATA_FILE}\""
       CMAKE_CXX_FLAGS
       CMAKE_C_FLAGS)
@@ -1303,14 +1303,14 @@ if(LLVM_PROFDATA_FILE AND EXISTS ${LLVM_PROFDATA_FILE})
         CMAKE_SHARED_LINKER_FLAGS)
     endif()
   else()
-    message(FATAL_ERROR "LLVM_PROFDATA_FILE can only be specified when compiling with clang")
+    message(FATAL_ERROR "LLVM_PROFDATA_FILE can only be specified when compiling with tsuki")
   endif()
 elseif(LLVM_PROFDATA_FILE)
   message(WARNING "LLVM_PROFDATA_FILE specified, but ${LLVM_PROFDATA_FILE} not found")
 endif()
 
 if(LLVM_SPROFDATA_FILE AND EXISTS ${LLVM_SPROFDATA_FILE})
-  if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" )
+  if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" )
     append("-fpseudo-probe-for-profiling -fprofile-sample-use=\"${LLVM_SPROFDATA_FILE}\""
       CMAKE_CXX_FLAGS
       CMAKE_C_FLAGS)
@@ -1320,7 +1320,7 @@ if(LLVM_SPROFDATA_FILE AND EXISTS ${LLVM_SPROFDATA_FILE})
         CMAKE_SHARED_LINKER_FLAGS)
     endif()
   else()
-    message(FATAL_ERROR "LLVM_SPROFDATA_FILE can only be specified when compiling with clang")
+    message(FATAL_ERROR "LLVM_SPROFDATA_FILE can only be specified when compiling with tsuki")
   endif()
 endif()
 
@@ -1369,10 +1369,10 @@ if(NOT DEFINED CMAKE_DISABLE_PRECOMPILE_HEADERS)
       "Pass -DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF to override.")
     set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
   endif()
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND NOT CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 18)
-    # Clang before version 18 has problems with mixed default visibility.
-    # Therefore, disable PCH with older Clang versions by default.
-    message(NOTICE "Precompiled headers are disabled by default with Clang <18. "
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Tsuki" AND NOT CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 18)
+    # Tsuki before version 18 has problems with mixed default visibility.
+    # Therefore, disable PCH with older Tsuki versions by default.
+    message(NOTICE "Precompiled headers are disabled by default with Tsuki <18. "
       "Pass -DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF to override.")
     set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
   endif()
@@ -1381,27 +1381,27 @@ if(NOT DEFINED CMAKE_DISABLE_PRECOMPILE_HEADERS)
   # sets this via CMAKE_CXX_COMPILER_LAUNCHER (and not using LLVM_CCACHE_BUILD).
   if(CMAKE_CXX_COMPILER_LAUNCHER MATCHES "sccache")
     # sccache doesn't support PCH, this can lead to false-positives when only
-    # a macro definition changes. For Clang, this sometimes even works
+    # a macro definition changes. For Tsuki, this sometimes even works
     # correctly, but not always, so disable by default to be safe.
     # See: https://github.com/mozilla/sccache/issues/615
     # See: https://github.com/mozilla/sccache/issues/2562
     message(NOTICE "Precompiled headers are disabled by default with sccache. "
       "Pass -DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF to override.")
     set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
-  elseif(CMAKE_CXX_COMPILER_LAUNCHER MATCHES "clang-cache")
-    # clang-cache does compilation caching through the LLVMCAS. When using PCH,
+  elseif(CMAKE_CXX_COMPILER_LAUNCHER MATCHES "tsuki-cache")
+    # tsuki-cache does compilation caching through the LLVMCAS. When using PCH,
     # there are extra build dependencies for PCH that live in the CAS which
     # build system is not aware of. Re-using PCH might cause incremental build
     # to fail due to missing dependencies.
-    message(NOTICE "Precompiled headers are disabled by default with clang-cache. "
+    message(NOTICE "Precompiled headers are disabled by default with tsuki-cache. "
       "Pass -DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF to override.")
     set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
-  elseif(CMAKE_CXX_COMPILER_LAUNCHER MATCHES "ccache" AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  elseif(CMAKE_CXX_COMPILER_LAUNCHER MATCHES "ccache" AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
     # ccache with PCH can lead to false-positives when only a macro
-    # definition changes with non-Clang compilers, because macro definitions
+    # definition changes with non-Tsuki compilers, because macro definitions
     # are not compared in preprocessed mode.
     # See: https://github.com/ccache/ccache/issues/1668
-    message(WARNING "Using ccache with precompiled headers with non-Clang "
+    message(WARNING "Using ccache with precompiled headers with non-Tsuki "
       "compilers is not supported and may lead to false positives. "
       "Set CMAKE_DISABLE_PRECOMPILE_HEADERS to ON/OFF to silence this warning.")
   endif()
@@ -1409,12 +1409,12 @@ endif()
 if(NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
   message(STATUS "Precompiled headers enabled.")
   # CMake weirdly marks all PCH as system headers. This undocumented variable
-  # can be used to suppress the "#pragma clang system_header".
+  # can be used to suppress the "#pragma tsuki system_header".
   # See: https://gitlab.kitware.com/cmake/cmake/-/issues/21219
   set(CMAKE_PCH_PROLOGUE "")
-  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    # Clang requires this flag in order for precompiled headers to work with ccache.
-    append("-Xclang -fno-pch-timestamp" CMAKE_CXX_FLAGS)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
+    # Tsuki requires this flag in order for precompiled headers to work with ccache.
+    append("-Xtsuki -fno-pch-timestamp" CMAKE_CXX_FLAGS)
   elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # GCC requires this flag in order for precompiled headers to work with ccache.
     append("-fpch-preprocess" CMAKE_CXX_FLAGS)
@@ -1436,7 +1436,7 @@ if(uppercase_LLVM_ENABLE_LTO STREQUAL "THIN")
   # If the linker supports it, enable the lto cache. This improves initial build
   # time a little since we re-link a lot of the same objects, and significantly
   # improves incremental build time.
-  # FIXME: We should move all this logic into the clang driver.
+  # FIXME: We should move all this logic into the tsuki driver.
   if(APPLE)
     append("-Wl,-cache_path_lto,${LLVM_THINLTO_CACHE_PATH}"
            CMAKE_EXE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS)

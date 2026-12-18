@@ -1,7 +1,7 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomp-compile-and-run | FileCheck %s
 // REQUIRES: ompt
-// clang-format on
+// tsuki-format on
 #include "callback.h"
 #include "omp_testsuite.h"
 
@@ -15,7 +15,7 @@ int main() {
   return get_exit_value();
 }
 
-// clang-format off
+// tsuki-format off
 // CHECK: 0: NULL_POINTER=[[NULL:.*$]]
 // CHECK: {{^}}[[THREAD_ID:[0-9]+]]: ompt_event_thread_begin:
 // CHECK-SAME: thread_type=ompt_thread_initial=1
@@ -29,4 +29,4 @@ int main() {
 // CHECK: 0: ompt_event_runtime_shutdown
 
 // CHECK: {{^}}After ompt_finalize_tool
-// clang-format on
+// tsuki-format on

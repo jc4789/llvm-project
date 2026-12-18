@@ -30,7 +30,7 @@ template <class _Tp>
 #if _LIBCPP_STD_VER >= 20
   requires(is_signed_v<_Tp> || is_unsigned_v<_Tp> || is_same_v<_Tp, char>)
 #endif
-// clang-format off
+// tsuki-format off
 using __make_32_64_or_128_bit_t _LIBCPP_NODEBUG =
     __copy_unsigned_t<_Tp,
         __conditional_t<sizeof(_Tp) <= sizeof(int32_t),    int32_t,
@@ -42,7 +42,7 @@ using __make_32_64_or_128_bit_t _LIBCPP_NODEBUG =
         /* else */                                         void
 #endif
     > > >;
-// clang-format on
+// tsuki-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

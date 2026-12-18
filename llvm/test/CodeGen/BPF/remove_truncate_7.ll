@@ -21,7 +21,7 @@
 ;    return p;
 ;  }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -S -emit-llvm t.c
 
 %struct.__sk_buff = type { i32, i32 }
 

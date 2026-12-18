@@ -18,7 +18,7 @@
 #include <memory>
 
 // Disable warning about throw always calling terminate.
-#if defined(__GNUC__) && !defined(__clang__)
+#if defined(__GNUC__) && !defined(__tsuki__)
 # pragma GCC diagnostic ignored "-Wterminate"
 #endif
 

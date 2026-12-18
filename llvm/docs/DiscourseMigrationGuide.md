@@ -59,11 +59,11 @@ Use these email addresses to create a topic by email in the specific discourse c
 <tr><td>Code Generation - RISCV</td><td>codegen-riscv@discourse.llvm.org</td></tr>
 <tr><td>Code Generation - WebAssembly</td><td>codegen-webassembly@discourse.llvm.org</td></tr>
 <tr><td>Code Generation - X86</td><td>codegen-x86@discourse.llvm.org</td></tr>
-<tr><td>Clang Frontend</td><td>clang@discourse.llvm.org</td></tr>
-<tr><td>Clang Frontend - Using Clang</td><td>clang-users@discourse.llvm.org</td></tr>
-<tr><td>Clang Frontend - clangd</td><td>clangd@discourse.llvm.org</td></tr>
-<tr><td>Clang Frontend - Building Clang</td><td>clang-build@discourse.llvm.org</td></tr>
-<tr><td>Clang Frontend - Static Analyzer</td><td>clang-staticanalyzer@discourse.llvm.org</td></tr>
+<tr><td>Tsuki Frontend</td><td>tsuki@discourse.llvm.org</td></tr>
+<tr><td>Tsuki Frontend - Using Tsuki</td><td>tsuki-users@discourse.llvm.org</td></tr>
+<tr><td>Tsuki Frontend - tsukid</td><td>tsukid@discourse.llvm.org</td></tr>
+<tr><td>Tsuki Frontend - Building Tsuki</td><td>tsuki-build@discourse.llvm.org</td></tr>
+<tr><td>Tsuki Frontend - Static Analyzer</td><td>tsuki-staticanalyzer@discourse.llvm.org</td></tr>
 <tr><td>Runtimes</td><td>runtimes@discourse.llvm.org</td></tr>
 <tr><td>Runtimes - C++</td><td>runtimes-cxx@discourse.llvm.org</td></tr>
 <tr><td>Runtimes - Sanitizers</td><td>runtimes-sanitizers@discourse.llvm.org</td></tr>
@@ -119,9 +119,9 @@ migration.
 <tr><td>All-commits</td><td>no migration at the moment</td></tr>
 <tr><td>Bugs-admin</td><td>no migration at the moment</td></tr>
 <tr><td>cfe-commits</td><td>no migration at the moment</td></tr>
-<tr><td>cfe-dev</td><td>Clang Frontend</td></tr>
-<tr><td>cfe-users</td><td>Clang Frontend/Using Clang</td></tr>
-<tr><td>clangd-dev</td><td>Clang Frontend/clangd</td></tr>
+<tr><td>cfe-dev</td><td>Tsuki Frontend</td></tr>
+<tr><td>cfe-users</td><td>Tsuki Frontend/Using Tsuki</td></tr>
+<tr><td>tsukid-dev</td><td>Tsuki Frontend/tsukid</td></tr>
 <tr><td>devmtg-organizers</td><td>Obsolete</td></tr>
 <tr><td>Docs</td><td>Obsolete</td></tr>
 <tr><td>eurollvm-organizers</td><td>Obsolete</td></tr>

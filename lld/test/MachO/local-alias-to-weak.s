@@ -3,7 +3,7 @@
 ## aliases defs don't cause the coalesced data to be retained. This was
 ## motivated by MC's aarch64 backend which automatically creates `ltmp<N>`
 ## symbols at the start of each .text section. These symbols are frequently
-## aliases of other symbols created by clang or other inputs to MC. I've chosen
+## aliases of other symbols created by tsuki or other inputs to MC. I've chosen
 ## to explicitly create them here since we can then reference those symbols for
 ## a more complete test.
 ##

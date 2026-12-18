@@ -6,7 +6,7 @@ REQUIRES: lld-link
 
 RUN: rm -rf %t && split-file %s %t && cd %t
 
-RUN: %clang --target=x86_64-pc-windows-msvc -O2 t1.c -flto=thin -c
+RUN: %tsuki --target=x86_64-pc-windows-msvc -O2 t1.c -flto=thin -c
 
 RUN: lld-link /lib /out:t.lib t1.o
 
@@ -16,7 +16,7 @@ DEFINE:   lld-link /subsystem:console /machine:x64 /out:%{tdir}/my.exe  \
 DEFINE:     /wholearchive:t.lib \
 DEFINE:     -thinlto-distributor:%python \
 DEFINE:     -thinlto-distributor-arg:%llvm_src_root/utils/dtlto/local.py \
-DEFINE:     -thinlto-remote-compiler:%clang
+DEFINE:     -thinlto-remote-compiler:%tsuki
 
 # Check that temporary files are removed normally.
 REDEFINE: %{tdir} = empty

@@ -15,12 +15,12 @@
 #include "lldb/Target/LanguageRuntime.h"
 #include "lldb/lldb-private.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
 #include <optional>
 
 namespace lldb_private {
 
-class AppleObjCRuntime : public lldb_private::ObjCLanguageRuntime {
+class AppleObjCRuntime : public lldb_private::ObjTSukiuageRuntime {
 public:
   ~AppleObjCRuntime() override;
 
@@ -36,7 +36,7 @@ public:
   static void Terminate();
 
   bool isA(const void *ClassID) const override {
-    return ClassID == &ID || ObjCLanguageRuntime::isA(ClassID);
+    return ClassID == &ID || ObjTSukiuageRuntime::isA(ClassID);
   }
 
   static bool classof(const LanguageRuntime *runtime) {

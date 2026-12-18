@@ -340,7 +340,7 @@ attributes #2 = { convergent nounwind }
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 2, i32 0}
-!2 = !{!"clang version 19.0.0"}
+!2 = !{!"tsuki version 19.0.0"}
 !3 = !{i32 1}
 !4 = !{!"none"}
 !5 = !{!"char*"}

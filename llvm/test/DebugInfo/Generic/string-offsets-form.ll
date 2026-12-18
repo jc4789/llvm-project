@@ -2,7 +2,7 @@
 ; RUN: %llc_dwarf -filetype=obj < %s | llvm-dwarfdump -all -show-form -v - \
 ; RUN:   | FileCheck %s
 ;
-; Generated from the following source with clang -S -emit-llvm -gdwarf-5.
+; Generated from the following source with tsuki -S -emit-llvm -gdwarf-5.
 ;
 ; enum E {
 ;  econst1,
@@ -29,7 +29,7 @@ source_filename = "enum.cpp"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "glob", scope: !2, file: !3, line: 255, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !259)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 (trunk 322415)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !259)
 !3 = !DIFile(filename: "enum.cpp", directory: "/home/test", checksumkind: CSK_MD5, checksum: "8965080a8027790e641e30c7762c53a0")
 !4 = !{!5}
 !5 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "E", file: !3, line: 1, size: 32, elements: !6, identifier: "_ZTS1E")
@@ -290,4 +290,4 @@ source_filename = "enum.cpp"
 !260 = !{i32 2, !"Dwarf Version", i32 5}
 !261 = !{i32 2, !"Debug Info Version", i32 3}
 !262 = !{i32 1, !"wchar_size", i32 4}
-!263 = !{!"clang version 7.0.0 (trunk 322415)"}
+!263 = !{!"tsuki version 7.0.0 (trunk 322415)"}

@@ -12,10 +12,10 @@ RUN: llvm-dwp c.dwo e.dwo -e main -e libd.so -o - | llvm-dwarfdump -v - | FileCh
 
 Build commands for the test binaries:
 
-clang++ -Xclang -fdebug-compilation-dir -Xclang "./" -g -O0 -gsplit-dwarf a.cpp b.cpp -o main
-clang++ -g -O0 -gsplit-dwarf -c c.cpp -o c.o
-clang++ -Xclang -fdebug-compilation-dir -Xclang "./" -g -O0 -gsplit-dwarf -fPIC -shared d.cpp -o libd.so
-clang++ -g -O0 -gsplit-dwarf -c e.cpp -o e.o
+tsuki++ -Xtsuki -fdebug-compilation-dir -Xtsuki "./" -g -O0 -gsplit-dwarf a.cpp b.cpp -o main
+tsuki++ -g -O0 -gsplit-dwarf -c c.cpp -o c.o
+tsuki++ -Xtsuki -fdebug-compilation-dir -Xtsuki "./" -g -O0 -gsplit-dwarf -fPIC -shared d.cpp -o libd.so
+tsuki++ -g -O0 -gsplit-dwarf -c e.cpp -o e.o
 
 sources:
 a.cpp:

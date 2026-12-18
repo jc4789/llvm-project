@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_TUPLE
 #define _LIBCPP_TUPLE
 
-// clang-format off
+// tsuki-format off
 
 /*
     tuple synopsis
@@ -213,7 +213,7 @@ template <class... Types>
 
 */
 
-// clang-format on
+// tsuki-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/__config>
@@ -1020,7 +1020,7 @@ public:
 
 _LIBCPP_DIAGNOSTIC_PUSH
 #    if __has_warning("-Winvalid-specialization")
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
 #    endif
 template <>
 class tuple<> {
@@ -1381,7 +1381,7 @@ struct uses_allocator<tuple<_Tp...>, _Alloc> : true_type {};
         noexcept(noexcept(__VA_ARGS__)) { return __VA_ARGS__; }
 
 // The _LIBCPP_NOEXCEPT_RETURN macro breaks formatting.
-// clang-format off
+// tsuki-format off
 template <class _Fn, class _Tuple, size_t... _Id>
 inline _LIBCPP_HIDE_FROM_ABI constexpr decltype(auto)
 __apply_tuple_impl(_Fn&& __f, _Tuple&& __t, index_sequence<_Id...>)
@@ -1449,7 +1449,7 @@ _LIBCPP_END_NAMESPACE_STD
 
 _LIBCPP_POP_MACROS
 
-// clang-format on
+// tsuki-format on
 
 #  if defined(_LIBCPP_KEEP_TRANSITIVE_INCLUDES_LLVM23) && _LIBCPP_STD_VER <= 20
 #    include <cstddef>

@@ -4,7 +4,7 @@
 
 # REQUIRES: system-linux, asserts
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %clang %cflags %t1.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %t1.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt --no-threads %t.exe --icf      -debug-only=bolt-icf -o %t.bolt 2>&1 | FileCheck --check-prefix=ICFCHECK %s
 # RUN: llvm-bolt --no-threads %t.exe --icf=safe -debug-only=bolt-icf -o %t.bolt 2>&1 | FileCheck --check-prefix=SAFEICFCHECK %s
 
@@ -18,15 +18,15 @@
 
 
 ## generate profile
-## clang++ -O2 -fprofile-generate=. main.cpp   -c -o mainProf.o
+## tsuki++ -O2 -fprofile-generate=. main.cpp   -c -o mainProf.o
 ## PROF=test.profdata
-## clang++ -m64  -fprofile-use=$PROF \
+## tsuki++ -m64  -fprofile-use=$PROF \
 ##   -mllvm -disable-icp=true -mllvm -print-after-all \
 ##   -g0 -flto=thin -fwhole-program-vtables -fno-split-lto-unit -O2 \
 ##   -fdebug-types-section \
 ##   main.cpp -c -o mainProfLTO.bc
 ## PASS='pgo-icall-prom'
-## clang++ -m64  -fprofile-use=$PROF \
+## tsuki++ -m64  -fprofile-use=$PROF \
 ##   -O3 -Rpass=$PASS \
 ##   -mllvm -print-before=$PASS \
 ##   -mllvm -print-after=$PASS \
@@ -77,7 +77,7 @@
 ##   sum += ptr->func(b, a) + ptr2->func(b, a);
 ##   return 0;
 ## }
-## clang++ -c helper.cpp -o helper.o
+## tsuki++ -c helper.cpp -o helper.o
 ## int FooVar = 1;
 ## int BarVar = 2;
 ##

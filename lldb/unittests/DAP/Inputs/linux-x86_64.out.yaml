@@ -590,7 +590,7 @@ DynamicSymbols:
     Binding:         STB_WEAK
 DWARF:
   debug_str:
-    - 'Debian clang version 19.1.7 (10.1+build1)'
+    - 'Debian tsuki version 19.1.7 (10.1+build1)'
     - '/tmp/sample.c'
     - '/usr/local/google/home/harjohn'
     - char

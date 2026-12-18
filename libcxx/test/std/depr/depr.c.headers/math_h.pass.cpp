@@ -115,7 +115,7 @@ struct has_abs : decltype(has_abs_imp<T>(0)) {};
 
 void test_abs() {
   TEST_DIAGNOSTIC_PUSH
-  TEST_CLANG_DIAGNOSTIC_IGNORED("-Wabsolute-value")
+  TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wabsolute-value")
 
   ASSERT_SAME_TYPE(decltype(abs((float)0)), float);
   ASSERT_SAME_TYPE(decltype(abs((double)0)), double);

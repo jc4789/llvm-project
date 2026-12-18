@@ -1,5 +1,5 @@
 // Test that SIGSEGV during leak checking does not crash the process.
-// RUN: %clangxx_lsan -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_lsan -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: ppc
 #include <sanitizer/lsan_interface.h>
 #include <stdio.h>

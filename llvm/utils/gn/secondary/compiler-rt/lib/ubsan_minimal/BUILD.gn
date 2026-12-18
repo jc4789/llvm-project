@@ -7,7 +7,7 @@ source_set("sources") {
 
 static_library("ubsan_minimal") {
   output_dir = crt_current_out_dir
-  output_name = "clang_rt.ubsan_minimal$crt_current_target_suffix"
+  output_name = "tsuki_rt.ubsan_minimal$crt_current_target_suffix"
   complete_static_lib = true
   configs -= [
     "//llvm/utils/gn/build:llvm_code",

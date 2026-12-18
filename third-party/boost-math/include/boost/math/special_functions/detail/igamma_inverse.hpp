@@ -367,7 +367,7 @@ struct gamma_p_inverse_func
       f2 = f1;
       if(fabs(div) > 1)
       {
-         // split if statement to address M1 mac clang bug;
+         // split if statement to address M1 mac tsuki bug;
          // see issue 826
          if (tools::max_value<T>() / fabs(div) < f2)
          {

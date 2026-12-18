@@ -1,5 +1,5 @@
 // Test the weak hooks.
-// RUN: %clangxx %s -o %t && %run %t
+// RUN: %tsukixx %s -o %t && %run %t
 
 // Must not be implemented, no other reason to install interceptors.
 // XFAIL: lsan, ubsan

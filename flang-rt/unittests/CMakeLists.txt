@@ -46,24 +46,24 @@ endfunction()
 
 # flang-rt on Windows requires compiler-rt for some symbols. For binaries built
 # with flang this dependency is added by the flang driver, but since the unit
-# tests are built with clang we need to add the dependency manually.
+# tests are built with tsuki we need to add the dependency manually.
 function(add_flangrt_dependent_libs target)
-  if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
     if (FLANG_RT_BUILTINS_LIBRARY)
-      target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX,C>:-Xclang>" "$<$<COMPILE_LANGUAGE:CXX,C>:--dependent-lib=${FLANG_RT_BUILTINS_LIBRARY}>")
+      target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX,C>:-Xtsuki>" "$<$<COMPILE_LANGUAGE:CXX,C>:--dependent-lib=${FLANG_RT_BUILTINS_LIBRARY}>")
     endif ()
   endif ()
   if (MSVC AND CMAKE_Fortran_COMPILER_ID STREQUAL "LLVMFlang")
     if (FLANG_RT_BUILTINS_LIBRARY)
       target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:Fortran>:-Xflang>" "$<$<COMPILE_LANGUAGE:Fortran>:--dependent-lib=${FLANG_RT_BUILTINS_LIBRARY}>")
     else ()
-      message(WARNING "Did not find libclang_rt.builtins.lib.
+      message(WARNING "Did not find libtsuki_rt.builtins.lib.
         LLVM may emit builtins that are not implemented in msvcrt/ucrt and
         instead falls back to builtins from Compiler-RT. Linking with ${tgtname}
         may result in a linker error.")
     endif ()
   elseif (APPLE)
-    # Clang on Darwin enables non-POSIX extensions by default.
+    # Tsuki on Darwin enables non-POSIX extensions by default.
     # This causes some macros to leak, such as HUGE from <math.h>, which
     # causes some conflicts with Flang symbols (but not with Flang-RT, for
     # now).

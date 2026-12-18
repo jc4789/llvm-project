@@ -1090,7 +1090,7 @@ enum Id : unsigned { // id of symbolic names
   ID_ROTATE
 };
 
-// clang-format off
+// tsuki-format off
 enum EncBits : unsigned {
 
   // swizzle mode encodings
@@ -1138,7 +1138,7 @@ enum EncBits : unsigned {
   ROTATE_SIZE_SHIFT     = 5, // bit position of rotate size
   ROTATE_SIZE_MASK      = ROTATE_MAX_SIZE,
 };
-// clang-format on
+// tsuki-format on
 
 } // namespace Swizzle
 
@@ -1179,7 +1179,7 @@ enum SDWA9EncValues : unsigned {
 
 namespace DPP {
 
-// clang-format off
+// tsuki-format off
 enum DppCtrl : unsigned {
   QUAD_PERM_FIRST   = 0,
   QUAD_PERM_ID      = 0xE4, // identity permutation
@@ -1224,7 +1224,7 @@ enum DppCtrl : unsigned {
   ROW_XMASK_LAST    = 0x16F,
   DPP_LAST          = ROW_XMASK_LAST
 };
-// clang-format on
+// tsuki-format on
 
 enum DppFiMode {
   DPP_FI_0  = 0,
@@ -1356,7 +1356,7 @@ enum {
 } // namespace Barrier
 } // namespace AMDGPU
 
-// clang-format off
+// tsuki-format off
 
 #define R_00B028_SPI_SHADER_PGM_RSRC1_PS                                0x00B028
 #define   S_00B028_VGPRS(x)                                           (((x) & 0x3F) << 0)
@@ -1517,7 +1517,7 @@ enum {
 #define R_SPILLED_SGPRS         0x4
 #define R_SPILLED_VGPRS         0x8
 
-// clang-format on
+// tsuki-format on
 
 } // End namespace llvm
 

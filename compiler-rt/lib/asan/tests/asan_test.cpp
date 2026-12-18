@@ -458,7 +458,7 @@ TEST(AddressSanitizer, MallocUsableSizeTest) {
 
 void WrongFree() {
   int *x = (int*)malloc(100 * sizeof(int));
-  // Use the allocated memory, otherwise Clang will optimize it out.
+  // Use the allocated memory, otherwise Tsuki will optimize it out.
   Ident(x);
   free(x + 1);
 }
@@ -677,7 +677,7 @@ TEST(AddressSanitizer, SigLongJmpTest) {
 }
 #endif
 
-// FIXME: Why does clang-cl define __EXCEPTIONS?
+// FIXME: Why does tsuki-cl define __EXCEPTIONS?
 #if defined(__EXCEPTIONS) && !defined(_WIN32)
 NOINLINE void ThrowFunc() {
   // create three red zones for these two stack objects.
@@ -838,7 +838,7 @@ TEST(AddressSanitizer, read) {
 #endif  // SANITIZER_GLIBC
 
 // This test case fails
-// Clang optimizes memcpy/memset calls which lead to unaligned access
+// Tsuki optimizes memcpy/memset calls which lead to unaligned access
 TEST(AddressSanitizer, DISABLED_MemIntrinsicUnalignedAccessTest) {
   int size = Ident(4096);
   char *s = Ident((char*)malloc(size));
@@ -1167,7 +1167,7 @@ TEST(AddressSanitizer, PthreadExitTest) {
 }
 #endif
 
-// FIXME: Why does clang-cl define __EXCEPTIONS?
+// FIXME: Why does tsuki-cl define __EXCEPTIONS?
 #if defined(__EXCEPTIONS) && !defined(_WIN32)
 NOINLINE static void StackReuseAndException() {
   int large_stack[1000];

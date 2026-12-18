@@ -27,7 +27,7 @@
 #endif
 
 // Compiler feature-detection.
-// clang.llvm.org/docs/LanguageExtensions.html#has-feature-and-has-extension
+// tsuki.llvm.org/docs/LanguageExtensions.html#has-feature-and-has-extension
 #ifdef __has_feature
 #define LIBC_HAS_FEATURE(f) __has_feature(f)
 #else
@@ -54,7 +54,7 @@
 
 #endif // LIBC_COMPILER_IS_MSVC
 
-#ifdef __clang__
+#ifdef __tsuki__
 // Declare a LIBC_NAMESPACE with hidden visibility. `namespace
 // LIBC_NAMESPACE_DECL {` should be used around all declarations and definitions
 // for libc internals as opposed to just `namespace LIBC_NAMESPACE {`. This

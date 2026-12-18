@@ -71,9 +71,9 @@ Improvements and New Features
   unspecified non-null string, so user code that does not match on the exact message remains correct.
 - ``ifstream::read`` has been optimized to pass through large reads to system calls directly instead of copying them in
   chunks.
-- ``std::scoped_lock`` now carries Clang thread safety annotations when locking multiple mutexes, so
+- ``std::scoped_lock`` now carries Tsuki thread safety annotations when locking multiple mutexes, so
   ``-Wthread-safety`` no longer incorrectly reports the guarded data accessed inside the block as
-  unprotected. This requires Clang 21 or later.
+  unprotected. This requires Tsuki 21 or later.
 - A bug using ``std::filesystem::remove_all`` on a read-only nested directory has been fixed.
 
 Deprecations and Removals

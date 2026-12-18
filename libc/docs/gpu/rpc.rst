@@ -281,7 +281,7 @@ installed as it does not use a stable interface.
 
 .. code-block:: sh
 
-  $> clang++ -x cuda rpc.cpp --offload-arch=native -fgpu-rdc -lcudart \
+  $> tsuki++ -x cuda rpc.cpp --offload-arch=native -fgpu-rdc -lcudart \
        -I<install-path>include -L<install-path>/lib -Xoffload-linker -lc \
        -O3 -foffload-lto -o hello
   $> ./hello

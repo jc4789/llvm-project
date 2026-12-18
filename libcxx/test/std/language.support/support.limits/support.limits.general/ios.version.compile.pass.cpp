@@ -15,7 +15,7 @@
 
 // Test the feature test macros defined by <ios>
 
-// clang-format off
+// tsuki-format off
 
 #include <ios>
 #include "test_macros.h"
@@ -64,4 +64,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on

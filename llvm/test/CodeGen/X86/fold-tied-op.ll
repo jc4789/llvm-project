@@ -164,7 +164,7 @@ attributes #0 = { nounwind uwtable "less-precise-fpmad"="false" "frame-pointer"=
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.6 (trunk 219587)"}
+!0 = !{!"tsuki version 3.6 (trunk 219587)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

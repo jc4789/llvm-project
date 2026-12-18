@@ -1,7 +1,7 @@
 ;; Test to ensure the callite when updated to call a clone does not mutate the
 ;; callee function type. In rare cases we may end up with a callee declaration
 ;; that does not match the call type, because it was imported from a different
-;; module with an incomplete return type (in which case clang gives it a void
+;; module with an incomplete return type (in which case tsuki gives it a void
 ;; return type).
 
 ; RUN: rm -rf %t && split-file %s %t && cd %t
@@ -42,7 +42,7 @@ declare void @_Z3foov()
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2, !3, !4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 21.0.0git (git@github.com:llvm/llvm-project.git e391301e0e4d9183fe06e69602e87b0bc889aeda)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 21.0.0git (git@github.com:llvm/llvm-project.git e391301e0e4d9183fe06e69602e87b0bc889aeda)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "src.cc", directory: "", checksumkind: CSK_MD5, checksum: "8636c46e81402013b9d54e8307d2f149")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

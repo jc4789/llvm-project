@@ -1,0 +1,18 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("InterpTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Testing",
+    "//tsuki/lib/Tooling",
+  ]
+  sources = [
+    "BitcastBuffer.cpp",
+    "Descriptor.cpp",
+    "Pointer.cpp",
+    "toAPValue.cpp",
+  ]
+}

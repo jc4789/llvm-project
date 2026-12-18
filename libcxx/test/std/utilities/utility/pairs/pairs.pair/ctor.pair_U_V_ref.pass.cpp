@@ -27,7 +27,7 @@ struct X {};
 struct Y {};
 struct NotConvertibleToXorY {};
 
-// clang-format off
+// tsuki-format off
 static_assert( std::is_constructible_v<std::pair<X, Y>, std::pair<X, Y>&>);
 static_assert(!std::is_constructible_v<std::pair<X, Y>, std::pair<NotConvertibleToXorY, Y>&>);
 static_assert(!std::is_constructible_v<std::pair<X, Y>, std::pair<X, NotConvertibleToXorY>&>);
@@ -40,7 +40,7 @@ static_assert( std::is_convertible_v<std::pair<X, Y>&, std::pair<ConvertibleFrom
 static_assert(!std::is_convertible_v<std::pair<X, Y>&, std::pair<ConvertibleFrom<X>, ExplicitConstructibleFrom<Y>>>);
 static_assert(!std::is_convertible_v<std::pair<X, Y>&, std::pair<ExplicitConstructibleFrom<X>, ConvertibleFrom<Y>>>);
 static_assert(!std::is_convertible_v<std::pair<X, Y>&, std::pair<ExplicitConstructibleFrom<X>, ExplicitConstructibleFrom<Y>>>);
-// clang-format on
+// tsuki-format on
 
 constexpr bool test() {
   // use case in zip. Init pair<T&, U&> from pair<T, U>&

@@ -24,7 +24,7 @@
   !llvm.module.flags = !{!9, !10, !11, !12}
   !llvm.ident = !{!13}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 11.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, nameTableKind: None)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 11.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3, nameTableKind: None)
   !1 = !DIFile(filename: "1.c", directory: "/")
   !2 = !{}
   !3 = !{!4}
@@ -37,7 +37,7 @@
   !10 = !{i32 2, !"Debug Info Version", i32 3}
   !11 = !{i32 1, !"wchar_size", i32 2}
   !12 = !{i32 7, !"PIC Level", i32 2}
-  !13 = !{!"clang version 11.0.0"}
+  !13 = !{!"tsuki version 11.0.0"}
   !14 = distinct !DISubprogram(name: "b", scope: !1, file: !1, line: 3, type: !15, scopeLine: 3, flags: DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !2)
   !15 = !DISubroutineType(types: !16)
   !16 = !{!7}

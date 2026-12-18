@@ -82,7 +82,7 @@ Ltmp5:
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"clang version 7.0.0 "  # Null-terminated compiler version string
+	.asciz	"tsuki version 7.0.0 "  # Null-terminated compiler version string
 Ltmp6:
 Ltmp4:
 	.p2align	2

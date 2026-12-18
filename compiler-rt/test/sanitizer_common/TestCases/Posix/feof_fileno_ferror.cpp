@@ -1,4 +1,4 @@
-// RUN: %clangxx -g %s -o %t && %run %t
+// RUN: %tsukixx -g %s -o %t && %run %t
 
 // Newer versions of Android have FDSan, and will fail this test as FDSan will
 // catch the error instead.

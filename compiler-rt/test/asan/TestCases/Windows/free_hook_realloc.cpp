@@ -1,5 +1,5 @@
 // Check that free hook doesn't conflict with Realloc.
-// RUN: %clangxx_asan -O2 %s -o %t
+// RUN: %tsukixx_asan -O2 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // FIXME: merge this with the common free_hook_realloc test when we can run

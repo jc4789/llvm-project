@@ -33,7 +33,7 @@ git clone --depth 1 https://github.com/llvm/llvm-project.git
 
 <pre>
 mkdir build && cd build
-cmake '-DLLVM_ENABLE_PROJECTS=clang;polly' ../llvm
+cmake '-DLLVM_ENABLE_PROJECTS=tsuki;polly' ../llvm
 cmake --build .
 </pre>
 
@@ -55,7 +55,7 @@ Suppose that you want to compile a program hello.c using Polly.
 To compile it with Polly (in the build folder), you can run:
 
 <pre>
-bin/clang -O3 -mllvm -polly hello.c
+bin/tsuki -O3 -mllvm -polly hello.c
 </pre>
 
 <h3> Troubleshooting</h3>

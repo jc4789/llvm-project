@@ -1,9 +1,9 @@
 // Check that ASan plays well with easy cases of makecontext/swapcontext.
 
-// RUN: %clangxx_asan -O0 %s -o %t && %run %t
-// RUN: %clangxx_asan -O3 %s -o %t && %run %t
-// RUN: %clangxx_asan -fsanitize-address-use-after-return=never -O0 %s -o %t && %run %t
-// RUN: %clangxx_asan -fsanitize-address-use-after-return=never -O3 %s -o %t && %run %t
+// RUN: %tsukixx_asan -O0 %s -o %t && %run %t
+// RUN: %tsukixx_asan -O3 %s -o %t && %run %t
+// RUN: %tsukixx_asan -fsanitize-address-use-after-return=never -O0 %s -o %t && %run %t
+// RUN: %tsukixx_asan -fsanitize-address-use-after-return=never -O3 %s -o %t && %run %t
 //
 // This test is too sublte to try on non-x86 arch for now.
 // Android and musl do not support swapcontext.

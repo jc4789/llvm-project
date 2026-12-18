@@ -1,0 +1,13 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("RewriteTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Rewrite",
+    "//tsuki/lib/Serialization",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  sources = [ "RewriterTest.cpp" ]
+}

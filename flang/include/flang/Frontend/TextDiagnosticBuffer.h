@@ -19,8 +19,8 @@
 #ifndef FORTRAN_FRONTEND_TEXTDIAGNOSTICBUFFER_H
 #define FORTRAN_FRONTEND_TEXTDIAGNOSTICBUFFER_H
 
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/SourceLocation.h"
+#include "tsuki/Basic/Diagnostic.h"
+#include "tsuki/Basic/SourceLocation.h"
 #include <cstddef>
 #include <string>
 #include <utility>
@@ -28,11 +28,11 @@
 
 namespace Fortran::frontend {
 
-class TextDiagnosticBuffer : public clang::DiagnosticConsumer {
+class TextDiagnosticBuffer : public tsuki::DiagnosticConsumer {
 public:
-  using DiagList = std::vector<std::pair<clang::SourceLocation, std::string>>;
+  using DiagList = std::vector<std::pair<tsuki::SourceLocation, std::string>>;
   using DiagnosticsLevelAndIndexPairs =
-      std::vector<std::pair<clang::DiagnosticsEngine::Level, size_t>>;
+      std::vector<std::pair<tsuki::DiagnosticsEngine::Level, size_t>>;
 
 private:
   DiagList errors, warnings, remarks, notes;
@@ -44,11 +44,11 @@ private:
   DiagnosticsLevelAndIndexPairs all;
 
 public:
-  void HandleDiagnostic(clang::DiagnosticsEngine::Level diagLevel,
-                        const clang::Diagnostic &info) override;
+  void HandleDiagnostic(tsuki::DiagnosticsEngine::Level diagLevel,
+                        const tsuki::Diagnostic &info) override;
 
   /// Flush the buffered diagnostics to a given diagnostic engine.
-  void flushDiagnostics(clang::DiagnosticsEngine &diags) const;
+  void flushDiagnostics(tsuki::DiagnosticsEngine &diags) const;
 };
 
 } // namespace Fortran::frontend

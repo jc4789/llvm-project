@@ -13,8 +13,8 @@ add_lldb_library(lldbPluginGNUstepObjCRuntime PLUGIN
     lldbTarget
     lldbUtility
     lldbValueObject
-    lldbPluginExpressionParserClang
-    lldbPluginTypeSystemClang
-  CLANG_LIBS
-    clangAST
+    lldbPluginExpressionParserTsuki
+    lldbPluginTypeSystemTsuki
+  TSUKI_LIBS
+    tsukiAST
   )

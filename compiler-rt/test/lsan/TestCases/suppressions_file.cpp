@@ -1,4 +1,4 @@
-// RUN: %clangxx_lsan %s -o %t
+// RUN: %tsukixx_lsan %s -o %t
 
 // RUN: rm -f %t.supp
 // RUN: touch %t.supp

@@ -19,7 +19,7 @@ template <class T>
 void test() {
   static_assert(_LIBCPP_ALIGNOF(T) == std::alignment_of<T>::value, "");
   static_assert(_LIBCPP_ALIGNOF(T) == TEST_ALIGNOF(T), "");
-#ifdef TEST_COMPILER_CLANG
+#ifdef TEST_COMPILER_TSUKI
   static_assert(_LIBCPP_ALIGNOF(T) == _Alignof(T), "");
 #endif
 }

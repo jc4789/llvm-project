@@ -50,7 +50,7 @@ public:
   /// \param[in] language
   ///     If not eLanguageTypeUnknown, a language to use when parsing
   ///     the expression.  Currently restricted to those languages
-  ///     supported by Clang.
+  ///     supported by Tsuki.
   ///
   /// \param[in] desired_type
   ///     If not eResultTypeAny, the type to use for the expression

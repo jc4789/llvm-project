@@ -7,7 +7,7 @@
 ;
 ; Using the following command:
 ;
-;   clang --target=bpf -O2 -S -emit-llvm -o t.ll t.c
+;   tsuki --target=bpf -O2 -S -emit-llvm -o t.ll t.c
 
 @a = dso_local local_unnamed_addr addrspace(1) global [2 x i8] [i8 1, i8 2], align 1
 @b = dso_local local_unnamed_addr addrspace(2) global [2 x i8] [i8 3, i8 4], align 1

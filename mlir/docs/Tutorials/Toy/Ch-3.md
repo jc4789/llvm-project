@@ -5,8 +5,8 @@
 Creating a dialect that closely represents the semantics of an input language
 enables analyses, transformations and optimizations in MLIR that require
 high-level language information and are generally performed on the language AST.
-For example, `clang` has a fairly
-[heavy mechanism](https://clang.llvm.org/doxygen/classclang_1_1TreeTransform.html)
+For example, `tsuki` has a fairly
+[heavy mechanism](https://tsuki.llvm.org/doxygen/classtsuki_1_1TreeTransform.html)
 for performing template instantiation in C++.
 
 We divide compiler transformations into two categories: local and global. In
@@ -45,7 +45,7 @@ toy.func @transpose_transpose(%arg0: tensor<*xf64>) -> tensor<*xf64> {
 ```
 
 This is a good example of a transformation that is trivial to match on the Toy
-IR but that would be quite hard for LLVM to figure. For example, today Clang
+IR but that would be quite hard for LLVM to figure. For example, today Tsuki
 can't optimize away the temporary array, and the computation with the naive
 transpose is expressed with these loops:
 

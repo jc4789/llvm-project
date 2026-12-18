@@ -3,8 +3,8 @@
 
 ; This IR is based of the following C++
 ; which was compiled with:
-; clang -cc1 -fexceptions -fcxx-exceptions \
-; -std=c++11 -internal-isystem llvm-project/build/lib/clang/17/include \
+; tsuki -cc1 -fexceptions -fcxx-exceptions \
+; -std=c++11 -internal-isystem llvm-project/build/lib/tsuki/17/include \
 ; -nostdsysteminc -triple x86_64-unknown-linux -fsanitize=cfi-icall \
 ; -fsanitize-cfi-cross-dso -fsanitize-trap=cfi-icall -Oz -S -emit-llvm
 ; int (*catch_ptr)(int);
@@ -98,7 +98,7 @@ attributes #6 = { noreturn nounwind }
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 4, !"Cross-DSO CFI", i32 1}
 !2 = !{i32 4, !"CFI Canonical Jump Tables", i32 0}
-!3 = !{!"clang version 17.0.2"}
+!3 = !{!"tsuki version 17.0.2"}
 !4 = !{i64 0, !"_ZTSFiiE"}
 !5 = !{i64 0, !"_ZTSFiiE.generalized"}
 !6 = !{i64 0, i64 5174074510188755522}

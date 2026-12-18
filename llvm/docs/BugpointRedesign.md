@@ -45,7 +45,7 @@ custom script.
 
 
 The interesting-ness test would be defined as a script that returns 0 when the
-IR achieves a user-defined behaviour (e.g. failure to compile on clang) and a
+IR achieves a user-defined behaviour (e.g. failure to compile on tsuki) and a
 nonzero value when otherwise. Leaving the user the freedom to determine what is
 and isn’t interesting to the tool, and thus, streamlining the process of
 reducing a test-case.

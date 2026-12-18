@@ -3,7 +3,7 @@
 ;
 ; Test passing vector arguments per the ABI for z16 (with vector support).
 ; The function names codify the element type and the size of the vector in
-; bytes, just like in the clang test systemz-abi-vector.c
+; bytes, just like in the tsuki test systemz-abi-vector.c
 
 @global_char_1 = global <1 x i8> zeroinitializer, align 2
 @global_char_8 = global <8 x i8> zeroinitializer, align 8

@@ -7,7 +7,7 @@ list(APPEND CMAKE_MODULE_PATH "${LLVM_COMMON_CMAKE_UTILS}/Modules")
 option(LLVM_INSTALL_TOOLCHAIN_ONLY "Only include toolchain files in the 'install' target." OFF)
 
 find_package(LLVM REQUIRED CONFIG HINTS ${LLVM_DIR} NO_CMAKE_FIND_ROOT_PATH)
-find_package(Clang REQUIRED CONFIG HINTS ${Clang_DIR} ${LLVM_DIR}/../clang NO_CMAKE_FIND_ROOT_PATH)
+find_package(Tsuki REQUIRED CONFIG HINTS ${Tsuki_DIR} ${LLVM_DIR}/../tsuki NO_CMAKE_FIND_ROOT_PATH)
 
 # We set LLVM_CMAKE_DIR so that GetSVN.cmake is found correctly when building SVNVersion.inc
 set(LLVM_CMAKE_DIR ${LLVM_CMAKE_DIR} CACHE PATH "Path to LLVM CMake modules")
@@ -101,7 +101,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 include_directories(
   "${CMAKE_BINARY_DIR}/include"
   "${LLVM_INCLUDE_DIRS}"
-  "${CLANG_INCLUDE_DIRS}")
+  "${TSUKI_INCLUDE_DIRS}")
 
 if(LLDB_INCLUDE_TESTS)
   # Build the gtest library needed for unittests, if we have LLVM sources
@@ -122,7 +122,7 @@ if(LLVM_USE_FOLDERS)
   set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 endif()
 
-set_target_properties(clang-tablegen-targets PROPERTIES FOLDER "Clang/Tablegenning")
+set_target_properties(tsuki-tablegen-targets PROPERTIES FOLDER "Tsuki/Tablegenning")
 set_target_properties(intrinsics_gen PROPERTIES FOLDER "LLVM/Tablegenning")
 
 if(NOT DEFINED LLVM_COMMON_CMAKE_UTILS)
@@ -133,15 +133,15 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX})
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib${LLVM_LIBDIR_SUFFIX})
 
-# If LLDB is building against a prebuilt Clang, then the Clang resource
-# directory that LLDB is using for its embedded Clang instance needs to point to
-# the resource directory of the used Clang installation.
-if (NOT TARGET clang-resource-headers)
-  include(GetClangResourceDir)
-  get_clang_resource_dir(LLDB_EXTERNAL_CLANG_RESOURCE_DIR
-    PREFIX "${Clang_DIR}/../../../")
+# If LLDB is building against a prebuilt Tsuki, then the Tsuki resource
+# directory that LLDB is using for its embedded Tsuki instance needs to point to
+# the resource directory of the used Tsuki installation.
+if (NOT TARGET tsuki-resource-headers)
+  include(GetTsukiResourceDir)
+  get_tsuki_resource_dir(LLDB_EXTERNAL_TSUKI_RESOURCE_DIR
+    PREFIX "${Tsuki_DIR}/../../../")
 
-  if (NOT EXISTS ${LLDB_EXTERNAL_CLANG_RESOURCE_DIR})
-    message(FATAL_ERROR "Expected directory for clang-resource-headers not found: ${LLDB_EXTERNAL_CLANG_RESOURCE_DIR}")
+  if (NOT EXISTS ${LLDB_EXTERNAL_TSUKI_RESOURCE_DIR})
+    message(FATAL_ERROR "Expected directory for tsuki-resource-headers not found: ${LLDB_EXTERNAL_TSUKI_RESOURCE_DIR}")
   endif()
 endif()

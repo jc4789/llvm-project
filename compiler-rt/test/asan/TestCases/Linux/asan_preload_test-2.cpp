@@ -1,6 +1,6 @@
 // Test that preloaded runtime works with unsanitized executables.
 //
-// RUN: %clangxx %s -o %t
+// RUN: %tsukixx %s -o %t
 // RUN: env LD_PRELOAD=%shared_libasan not %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: asan-dynamic-runtime

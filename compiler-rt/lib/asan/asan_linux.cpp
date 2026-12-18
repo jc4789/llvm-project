@@ -195,7 +195,7 @@ static int FindFirstDSOCallback(struct dl_phdr_info *info, size_t size,
 }
 
 static bool IsDynamicRTName(const char *libname) {
-  return internal_strstr(libname, "libclang_rt.asan") ||
+  return internal_strstr(libname, "libtsuki_rt.asan") ||
          internal_strstr(libname, "libasan.so");
 }
 

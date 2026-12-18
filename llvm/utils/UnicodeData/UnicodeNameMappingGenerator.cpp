@@ -167,13 +167,13 @@ public:
     return Pos;
   }
 
-  // clang-format off
+  // tsuki-format off
   // +================+============+======================+=============+========+===+==============+===============+
   // | 0          | 1             | 2-7 (6)              | 8-23        | 24-44  |    | 46           | 47            |
   // +================+============+======================+=============+========+===+==============+===============+
   // | Has Value |  Has Long Name | Letter OR Name Size  | Dict Index  | Value  |    | Has Sibling  | Has Children  |
   // +----------------+------------+----------------------+-------------+--------+---+--------------+---------------+
-  // clang-format on
+  // tsuki-format on
 
   std::vector<uint8_t> dumpIndex(const std::string &Dict) {
     struct ChildrenOffset {

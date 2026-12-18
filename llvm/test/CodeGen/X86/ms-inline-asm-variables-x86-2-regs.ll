@@ -2,7 +2,7 @@
 ; RUN: llc -mtriple=i386-unknown-unknown %s -o - | FileCheck --check-prefix=X86 %s
 ; RUN: not llc -mtriple=i386-unknown-unknown -relocation-model=pic %s -o /dev/null 2>&1 | FileCheck --check-prefix=X86PIC %s
 
-; Tests come from "clang/test/CodeGen/ms-inline-asm-variables.c"
+; Tests come from "tsuki/test/CodeGen/ms-inline-asm-variables.c"
 ;
 ; int gVar;
 ; void t1() {

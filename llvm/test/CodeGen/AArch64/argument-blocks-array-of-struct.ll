@@ -4,7 +4,7 @@
 
 ;; Check that the llvm aarch64 backend can handle arrays of
 ;; structs and vice versa when passed from IR.
-;; (this layering is something clang would normally simplify)
+;; (this layering is something tsuki would normally simplify)
 ;;
 ;; Some of these examples are not ABI compliant and they're not
 ;; meant to be. For instance according to the ABI an aggregate

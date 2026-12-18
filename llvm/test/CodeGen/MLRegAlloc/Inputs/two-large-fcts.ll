@@ -729,7 +729,7 @@ declare void @llvm.memset.p0.i64(ptr nocapture, i8, i64, i1)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.5.0 (trunk 204257)"}
+!0 = !{!"tsuki version 3.5.0 (trunk 204257)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"int", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

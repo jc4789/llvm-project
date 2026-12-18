@@ -12,8 +12,8 @@ __attribute__((noinline)) void bar() {
 
 int main() { bar(); }
 
-$ clang -g call.c -fomit-frame-pointer -c -Os -o call.o
-$ clang -g call.o -o call
+$ tsuki -g call.c -fomit-frame-pointer -c -Os -o call.o
+$ tsuki -g call.o -o call
 
 The test requires the return PC to match a relocation (in this case the
 DW_AT_high_pc of main). Without this change the value would get relocated

@@ -15,7 +15,7 @@ should actually submit to the LLVM project. For your first real change to LLVM,
 the code will be different but the rest of the guide will still apply.
 :::
 
-We'll be making a change to Clang, but the steps for other parts of LLVM are the same.
+We'll be making a change to Tsuki, but the steps for other parts of LLVM are the same.
 Even though the change we'll be making is simple, we're going to cover
 steps like building LLVM, running the tests, and code review. This is
 good practice, and you'll be prepared for making larger changes.
@@ -30,11 +30,11 @@ We'll assume you:
 
 ### The change we're making
 
-Clang has a warning for infinite recursion:
+Tsuki has a warning for infinite recursion:
 
 ```console
 $ echo "void foo() { foo(); }" > ~/test.cc
-$ clang -c -Wall ~/test.cc
+$ tsuki -c -Wall ~/test.cc
 test.cc:1:12: warning: all paths through this function will call itself [-Winfinite-recursion]
 ```
 
@@ -51,7 +51,7 @@ We're going to need some tools:
 
 - git: to check out the LLVM source code,
 - a C++ compiler: to compile LLVM source code. You'll want a
-  {ref}`recent version <host_cpp_toolchain>` of Clang, GCC, or Visual Studio.
+  {ref}`recent version <host_cpp_toolchain>` of Tsuki, GCC, or Visual Studio.
 - CMake: used to configure how LLVM should be built on your system,
 - ninja: runs the C++ compiler to (re)build specific parts of LLVM,
 - python: to run the LLVM tests.
@@ -59,7 +59,7 @@ We're going to need some tools:
 As an example, on Ubuntu:
 
 ```console
-$ sudo apt-get install git clang cmake ninja-build python
+$ sudo apt-get install git tsuki cmake ninja-build python
 ```
 
 ## Building LLVM
@@ -87,7 +87,7 @@ by running CMake. CMake combines information from three sources:
 
 - explicit choices you make (is this a debug build?)
 - settings detected from your system (where are libraries installed?)
-- project structure (which files are part of 'clang'?)
+- project structure (which files are part of 'tsuki'?)
 
 First, create a directory to build in. Usually, this is `llvm-project/build`.
 
@@ -99,7 +99,7 @@ $ cd llvm-project/build
 Now, run CMake:
 
 ```console
-$ cmake -G Ninja ../llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=clang
+$ cmake -G Ninja ../llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=tsuki
 ```
 
 If all goes well, you'll see a lot of "performing test" lines, and
@@ -134,10 +134,10 @@ Let's break down that last command a little:
     Assertions are not enabled in `Release` builds by default.
     You can enable them using `LLVM_ENABLE_ASSERTIONS=ON`.
 
-  - **LLVM_ENABLE_PROJECTS=clang**: this lists the LLVM subprojects
+  - **LLVM_ENABLE_PROJECTS=tsuki**: this lists the LLVM subprojects
     you are interested in building, in addition to LLVM itself. Multiple
-    projects can be listed, separated by semicolons, such as `clang;lldb`.
-    In this example, we'll be making a change to Clang, so we only add clang.
+    projects can be listed, separated by semicolons, such as `tsuki;lldb`.
+    In this example, we'll be making a change to Tsuki, so we only add tsuki.
 
 Finally, create a symlink (or copy) of `llvm-project/build/compile-commands.json`
 into `llvm-project/`:
@@ -147,33 +147,33 @@ $ ln -s build/compile_commands.json ../
 ```
 
 (This isn't strictly necessary for building and testing, but allows
-tools like clang-tidy, clang-query, and clangd to work in your source
+tools like tsuki-tidy, tsuki-query, and tsukid to work in your source
 tree).
 
 ### Build and test
 
 Finally, we can build the code! It's important to do this first, to
 ensure we're in a good state before making changes. But what to build?
-In ninja, you specify a **target**. If we just want to build the clang
-binary, our target name is "clang" and we run:
+In ninja, you specify a **target**. If we just want to build the tsuki
+binary, our target name is "tsuki" and we run:
 
 ```console
-$ ninja clang
+$ ninja tsuki
 ```
 
-The first time we build will be very slow - Clang + LLVM is a lot of
+The first time we build will be very slow - Tsuki + LLVM is a lot of
 code. But incremental builds are fast: ninja will only rebuild the parts
 that have changed. When it finally finishes you should have a working
-clang binary. Try running:
+tsuki binary. Try running:
 
 ```console
-$ bin/clang --version
+$ bin/tsuki --version
 ```
 
-There's also a target for building and running all the clang tests:
+There's also a target for building and running all the tsuki tests:
 
 ```console
-$ ninja check-clang
+$ ninja check-tsuki
 ```
 
 This is a common pattern in LLVM: check-llvm is all the checks for the core of
@@ -187,16 +187,16 @@ We need to find the file containing the error message.
 
 ```console
 $ git grep "all paths through this function" ..
-../clang/include/clang/Basic/DiagnosticSemaKinds.td:  "all paths through this function will call itself">,
+../tsuki/include/tsuki/Basic/DiagnosticSemaKinds.td:  "all paths through this function will call itself">,
 ```
 
 The string that appears in `DiagnosticSemaKinds.td` is the one that is
-printed by Clang. `*.td` files define tables - in this case it's a list
-of warnings and errors clang can emit and their messages. Let's update
+printed by Tsuki. `*.td` files define tables - in this case it's a list
+of warnings and errors tsuki can emit and their messages. Let's update
 the message in your favorite editor:
 
 ```console
-$ vi ../clang/include/clang/Basic/DiagnosticSemaKinds.td
+$ vi ../tsuki/include/tsuki/Basic/DiagnosticSemaKinds.td
 ```
 
 Find the message (it should be under `warn_infinite_recursive_function`).
@@ -204,19 +204,19 @@ Change the message to "in order to understand recursion, you must first understa
 
 ### Test again
 
-To verify our change, we can build clang and manually check that it
+To verify our change, we can build tsuki and manually check that it
 works.
 
 ```console
-$ ninja clang
-$ bin/clang -c -Wall ~/test.cc
+$ ninja tsuki
+$ bin/tsuki -c -Wall ~/test.cc
 test.cc:1:12: warning: in order to understand recursion, you must first understand recursion [-Winfinite-recursion]
 ```
 
 We should also run the tests to make sure we didn't break something.
 
 ```console
-$ ninja check-clang
+$ ninja check-tsuki
 ```
 
 Notice that it is much faster to build this time, but the tests take
@@ -226,7 +226,7 @@ so it runs them all.
 ```console
 ********************
 Failing Tests (1):
-    Clang :: SemaCXX/warn-infinite-recursion.cpp
+    Tsuki :: SemaCXX/warn-infinite-recursion.cpp
 ```
 
 Well, that makes sense… and the test output suggests it's looking for
@@ -237,7 +237,7 @@ over time.
 Let's fix it by updating the expectation in the test.
 
 ```console
-$ vi ../clang/test/SemaCXX/warn-infinite-recursion.cpp
+$ vi ../tsuki/test/SemaCXX/warn-infinite-recursion.cpp
 ```
 
 Everywhere we see `// expected-warning{{call itself}}` (or something similar
@@ -252,10 +252,10 @@ specific test. There are two main types of tests in LLVM:
 
 These are fancy shell scripts that run command-line tools and verify the
 output. They live in files like
-`clang/**test**/FixIt/dereference-addressof.c`. Re-run like this:
+`tsuki/**test**/FixIt/dereference-addressof.c`. Re-run like this:
 
 ```console
-$ bin/llvm-lit -v ../clang/test/SemaCXX/warn-infinite-recursion.cpp
+$ bin/llvm-lit -v ../tsuki/test/SemaCXX/warn-infinite-recursion.cpp
 ```
 
 - **unit tests** (e.g. `ToolingTests/ReplacementTest.CanDeleteAllText`)
@@ -264,7 +264,7 @@ These are C++ programs that call LLVM functions and verify the results.
 They live in suites like ToolingTests. Re-run like this:
 
 ```console
-$ ninja ToolingTests && tools/clang/unittests/Tooling/ToolingTests --gtest_filter=ReplacementTest.CanDeleteAllText
+$ ninja ToolingTests && tools/tsuki/unittests/Tooling/ToolingTests --gtest_filter=ReplacementTest.CanDeleteAllText
 ```
 
 ### Commit locally
@@ -278,21 +278,21 @@ For now, we'll only add a title.
 
 ```console
 $ git checkout -b myfirstpatch
-$ git commit -am "[clang][Diagnostic] Clarify -Winfinite-recursion message"
+$ git commit -am "[tsuki][Diagnostic] Clarify -Winfinite-recursion message"
 ```
 
 Now we're ready to send this change out into the world!
 
-The `[clang]` and `[Diagnostic]` prefixes are what we call tags. This loose convention
+The `[tsuki]` and `[Diagnostic]` prefixes are what we call tags. This loose convention
 tells readers of the git log what areas a change is modifying. If you don't know
 the tags for the modules you've changed, you can look at the commit history
 for those areas of the repository.
 
 ```console
-$ git log --oneline ../clang/
+$ git log --oneline ../tsuki/
 ```
 
-Or using GitHub, for example <https://github.com/llvm/llvm-project/commits/main/clang>.
+Or using GitHub, for example <https://github.com/llvm/llvm-project/commits/main/tsuki>.
 
 Tagging is imprecise, so don't worry if you are not sure what to put. Reviewers
 will suggest some if they think they are needed.

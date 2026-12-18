@@ -236,7 +236,7 @@ private:
   /// offset is zero.
   lldb::offset_t m_body_offset = 0;
 
-  TypeSystemClang *m_ast;
+  TypeSystemTsuki *m_ast;
   lldb::CompUnitSP m_comp_unit_sp;
 
   std::optional<ctf_header_t> m_header;

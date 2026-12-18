@@ -392,7 +392,7 @@ template <typename Event> bool operator==(const Event &, const Event &) {
   return true;
 }
 
-// clang-format off
+// tsuki-format off
 event_type_trait(AssertionSyncPoint)
 event_type_trait(AssertionSuspend)
 event_type_trait(ThreadBegin)
@@ -428,7 +428,7 @@ event_type_trait(BufferRequest)
 event_type_trait(BufferComplete)
 event_type_trait(BufferRecord)
 event_type_trait(BufferRecordDeallocation)
-// clang-format on
+// tsuki-format on
 
 } // namespace internal
 

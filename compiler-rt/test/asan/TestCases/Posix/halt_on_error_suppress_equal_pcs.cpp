@@ -1,6 +1,6 @@
 // Test reports dedupication for recovery mode.
 //
-// RUN: %clang_asan -fsanitize-recover=address %s -o %t
+// RUN: %tsuki_asan -fsanitize-recover=address %s -o %t
 //
 // Check for reports dedupication.
 // RUN: %env_asan_opts=halt_on_error=false %run %t 2>&1 | FileCheck %s

@@ -1,0 +1,25 @@
+static_library("objc") {
+  output_name = "tsukiTidyObjCModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "AssertEqualsCheck.cpp",
+    "AvoidNSErrorInitCheck.cpp",
+    "DeallocInCategoryCheck.cpp",
+    "ForbiddenSubclassingCheck.cpp",
+    "MissingHashCheck.cpp",
+    "NSDateFormatterCheck.cpp",
+    "NSInvocationArgumentLifetimeCheck.cpp",
+    "ObjCTidyModule.cpp",
+    "PropertyDeclarationCheck.cpp",
+    "SuperSelfCheck.cpp",
+  ]
+}

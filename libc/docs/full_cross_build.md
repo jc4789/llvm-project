@@ -21,12 +21,12 @@ pick the recipe that best suites their needs and contexts.
 - **Standalone cross build** - Using this recipe one can build the libc using a
   compiler of their choice. One should use this recipe if their compiler can
   build for the host as well as the target.
-- **Bootstrap cross build** - In this recipe, one will build the `clang`
+- **Bootstrap cross build** - In this recipe, one will build the `tsuki`
   compiler and the libc build tools for the host first, and then use them to
   build the libc for the target. Unlike with the standalone build recipe, the
-  user does not have explicitly build `clang` and other build tools.
+  user does not have explicitly build `tsuki` and other build tools.
   They get built automatically before building the libc. One should use this
-  recipe if they intend use the built `clang` and the libc as part of their
+  recipe if they intend use the built `tsuki` and the libc as part of their
   toolchain for the target.
 
 The following sections present the two recipes in detail.
@@ -58,8 +58,8 @@ can find headers like `asm/unistd.h`.
 First, set up the environment variables for your compiler and target:
 
 ```sh
-C_COMPILER=clang
-CXX_COMPILER=clang++
+C_COMPILER=tsuki
+CXX_COMPILER=tsuki++
 TARGET_TRIPLE=aarch64-linux-gnu
 ```
 
@@ -105,7 +105,7 @@ configure step.
 
 ## Bootstrap cross build
 
-In this recipe, the clang compiler is built automatically before building
+In this recipe, the tsuki compiler is built automatically before building
 the libc for the target.
 
 ### CMake configure step
@@ -113,8 +113,8 @@ the libc for the target.
 First, set up the environment variables for your compiler and target:
 
 ```sh
-C_COMPILER=clang
-CXX_COMPILER=clang++
+C_COMPILER=tsuki
+CXX_COMPILER=tsuki++
 TARGET_TRIPLE=aarch64-linux-gnu
 ```
 
@@ -127,7 +127,7 @@ cmake \
    -G Ninja \
    -DCMAKE_C_COMPILER=$C_COMPILER \
    -DCMAKE_CXX_COMPILER=$CXX_COMPILER \
-   -DLLVM_ENABLE_PROJECTS=clang \
+   -DLLVM_ENABLE_PROJECTS=tsuki \
    -DLLVM_ENABLE_RUNTIMES=libc \
    -DLLVM_LIBC_FULL_BUILD=ON \
    -DLLVM_RUNTIME_TARGETS=$TARGET_TRIPLE \
@@ -136,7 +136,7 @@ cmake \
 
 Note how the above cmake command differs from the one used in the other recipe:
 
-- `clang` is listed in `-DLLVM_ENABLE_PROJECTS` and `libc` is
+- `tsuki` is listed in `-DLLVM_ENABLE_PROJECTS` and `libc` is
   listed in `-DLLVM_ENABLE_RUNTIMES`.
 - The CMake root source directory is `llvm-project/llvm`.
 - The target triple is specified with `-DLLVM_RUNTIME_TARGETS`.
@@ -155,7 +155,7 @@ specified with `-DLLVM_RUNTIME_TARGETS`.
 ## Building for bare metal
 
 To build for bare metal, all one has to do is to specify the
-[system](https://clang.llvm.org/docs/CrossCompilation.html#target-triple)
+[system](https://tsuki.llvm.org/docs/CrossCompilation.html#target-triple)
 component of the target triple as `none`. For example, to build for a
 32-bit arm target on bare metal, one can use a target triple like
 `arm-none-eabi`. Other than that, the libc for a bare metal target can be
@@ -177,7 +177,7 @@ using `qemu-riscv64`, you can use the standalone cross build recipe with a few a
 
 ### CMake configure step
 
-Assuming your system compiler (e.g., `clang++`) supports the RISC-V target,
+Assuming your system compiler (e.g., `tsuki++`) supports the RISC-V target,
 you can configure the build as follows:
 
 ```sh
@@ -186,8 +186,8 @@ cmake \
    -S runtimes \
    -G Ninja \
    -DLLVM_ENABLE_RUNTIMES=libc  \
-   -DCMAKE_C_COMPILER=clang \
-   -DCMAKE_CXX_COMPILER=clang++ \
+   -DCMAKE_C_COMPILER=tsuki \
+   -DCMAKE_CXX_COMPILER=tsuki++ \
    -DCMAKE_C_COMPILER_TARGET=riscv64-linux-gnu \
    -DCMAKE_CXX_COMPILER_TARGET=riscv64-linux-gnu \
    -DLLVM_LIBC_FULL_BUILD=ON \
@@ -200,7 +200,7 @@ cmake \
 
 The notable additions are:
 
-- **The compiler target** - We set `-DCMAKE_C_COMPILER_TARGET=riscv64-linux-gnu` and `-DCMAKE_CXX_COMPILER_TARGET=riscv64-linux-gnu` to tell CMake to pass the correct `--target` flags to `clang` so that it cross-compiles rather than building for the host.
+- **The compiler target** - We set `-DCMAKE_C_COMPILER_TARGET=riscv64-linux-gnu` and `-DCMAKE_CXX_COMPILER_TARGET=riscv64-linux-gnu` to tell CMake to pass the correct `--target` flags to `tsuki` so that it cross-compiles rather than building for the host.
 - **The target triple** - We set `-DLIBC_TARGET_TRIPLE=riscv64-linux-gnu`
 - **The kernel headers** - We set `-DLIBC_KERNEL_HEADERS=/usr/riscv64-linux-gnu/include`
   to point to the target's Linux API headers (e.g. for `asm/unistd.h`).

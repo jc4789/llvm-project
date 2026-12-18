@@ -22,10 +22,10 @@ declare void @llvm.dbg.value(metadata, metadata, metadata) #1
 !llvm.dbg.cu = !{!11}
 
 !2 = !{i32 2, !"Debug Info Version", i32 3}
-!11 = distinct !DICompileUnit(language: DW_LANG_C99, file: !12, producer: "Apple clang version 13.1.6 (clang-1316.0.17.4)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !13, splitDebugInlining: false, nameTableKind: None, sysroot: "/Library/Developer/CommandLineTools/SDKs/MacOSX12.3.sdk", sdk: "MacOSX12.3.sdk")
+!11 = distinct !DICompileUnit(language: DW_LANG_C99, file: !12, producer: "Apple tsuki version 13.1.6 (tsuki-1316.0.17.4)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !13, splitDebugInlining: false, nameTableKind: None, sysroot: "/Library/Developer/CommandLineTools/SDKs/MacOSX12.3.sdk", sdk: "MacOSX12.3.sdk")
 !12 = !DIFile(filename: "tmp.c", directory: "/Users/tim/llvm-internal/llvm-project/build")
 !13 = !{}
-!14 = !{!"Apple clang version 13.1.6 (clang-1316.0.17.4)"}
+!14 = !{!"Apple tsuki version 13.1.6 (tsuki-1316.0.17.4)"}
 !15 = distinct !DISubprogram(name: "bar", scope: !12, file: !12, line: 3, type: !16, scopeLine: 3, flags: DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !11, retainedNodes: !18)
 !16 = !DISubroutineType(types: !17)
 !17 = !{null}

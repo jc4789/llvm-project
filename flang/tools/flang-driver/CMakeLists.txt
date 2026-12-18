@@ -23,11 +23,11 @@ target_link_libraries(flang
   flangFrontendTool
 )
 
-clang_target_link_libraries(flang
+tsuki_target_link_libraries(flang
   PRIVATE
-  clangDriver
-  clangOptions
-  clangBasic
+  tsukiDriver
+  tsukiOptions
+  tsukiBasic
 )
 
 # This creates the executable with a version appended

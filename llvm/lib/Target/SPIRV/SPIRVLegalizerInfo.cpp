@@ -492,7 +492,7 @@ SPIRVLegalizerInfo::SPIRVLegalizerInfo(const SPIRVSubtarget &ST) {
   // tighten these requirements. Many of these math functions are only legal on
   // specific bitwidths, so they are not selectable for
   // allFloatScalarsAndVectors.
-  // clang-format off
+  // tsuki-format off
   getActionDefinitionsBuilder({G_STRICT_FSQRT,
                                G_FPOW,
                                G_FEXP,
@@ -532,7 +532,7 @@ SPIRVLegalizerInfo::SPIRVLegalizerInfo(const SPIRVSubtarget &ST) {
       .fewerElementsIf(vectorElementCountIsGreaterThan(0, MaxVectorSize),
                        LegalizeMutations::changeElementCountTo(
                            0, ElementCount::getFixed(MaxVectorSize)));
-  // clang-format on
+  // tsuki-format on
 
   getActionDefinitionsBuilder(G_FCOPYSIGN)
       .legalForCartesianProduct(allFloatScalarsAndVectors,
@@ -1040,7 +1040,7 @@ bool SPIRVLegalizerInfo::legalizeIsFPClass(
       LLVMIntTy, MIRBuilder, SPIRV::AccessQualifier::ReadWrite,
       /*EmitIR*/ true);
 
-  // Clang doesn't support capture of structured bindings:
+  // Tsuki doesn't support capture of structured bindings:
   LLT DstTyCopy = DstTy;
   const auto assignSPIRVTy = [&](MachineInstrBuilder &&MI) {
     // Assign this MI's (assumed only) destination to one of the two types we

@@ -28,7 +28,7 @@
 ;Here we check that i32 param goes to r0.
 ;
 ;Current test-case was produced with command:
-;arm-linux-gnueabihf-clang -mcpu=cortex-a9 params-to-GPR.c -S -O1 -emit-llvm
+;arm-linux-gnueabihf-tsuki -mcpu=cortex-a9 params-to-GPR.c -S -O1 -emit-llvm
 ;
 ;// params-to-GRP.c:
 ;

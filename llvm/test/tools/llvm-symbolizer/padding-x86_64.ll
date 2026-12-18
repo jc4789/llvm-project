@@ -27,7 +27,7 @@ entry:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!6, !7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "padding-x86_64.c", directory: "/tmp/")
 !2 = !{}
 !5 = !DIBasicType(name: "int", size: 32, align: 32, encoding: DW_ATE_signed)

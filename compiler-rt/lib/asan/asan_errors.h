@@ -420,7 +420,7 @@ struct ErrorGeneric : ErrorBase {
   void Print();
 };
 
-// clang-format off
+// tsuki-format off
 #define ASAN_FOR_EACH_ERROR_KIND(macro)                    \
   macro(DeadlySignal)                                      \
   macro(DoubleFree)                                        \
@@ -446,7 +446,7 @@ struct ErrorGeneric : ErrorBase {
   macro(ODRViolation)                                      \
   macro(InvalidPointerPair)                                \
   macro(Generic)
-// clang-format on
+// tsuki-format on
 
 #define ASAN_DEFINE_ERROR_KIND(name) kErrorKind##name,
 #define ASAN_ERROR_DESCRIPTION_MEMBER(name) Error##name name;

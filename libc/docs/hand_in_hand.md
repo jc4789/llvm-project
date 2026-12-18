@@ -34,7 +34,7 @@ Current Hand-in-Hand users:
 
 - Libc++ uses it for `from_chars<float/double>`.
 - OpenMP uses it for printf on GPUs.
-- [WIP] clang uses it for APFloat functions.
+- [WIP] tsuki uses it for APFloat functions.
 
 For more information check out the 2024 talk about the original Project:
 

@@ -21,7 +21,7 @@ performance improvement can be expected by an optimal automatic optimizer.
 
         .. code-block:: console
 
-                clang -S -emit-llvm matmul.c -Xclang -disable-O0-optnone -o matmul.ll
+                tsuki -S -emit-llvm matmul.c -Xtsuki -disable-O0-optnone -o matmul.ll
 
 
 2. **Prepare the LLVM-IR for Polly**

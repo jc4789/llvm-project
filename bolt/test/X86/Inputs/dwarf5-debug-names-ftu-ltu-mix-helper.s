@@ -3,7 +3,7 @@
 # };
 #
 # AMono globalMono;
-# # clang++ -g2 -gdwarf-5 -gpubnames -S -fdebug-types-section -o
+# # tsuki++ -g2 -gdwarf-5 -gpubnames -S -fdebug-types-section -o
 
 	.text
 	.file	"helper.cpp"
@@ -185,7 +185,7 @@ globalMono:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)" # string offset=0
+	.asciz	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)" # string offset=0
 .Linfo_string1:
 	.asciz	"helper.cpp"                    # string offset=104
 .Linfo_string2:
@@ -307,7 +307,7 @@ globalMono:
                                         # End of list: globalMono
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)"
+	.ident	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

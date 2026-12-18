@@ -1,4 +1,4 @@
-// RUN: %clangxx_msan -O0 -g %s -o %t && %run %t
+// RUN: %tsukixx_msan -O0 -g %s -o %t && %run %t
 // REQUIRES: glibc-2.33
 
 #include <assert.h>

@@ -53,4 +53,4 @@ attributes #1 = { "frame-pointer"="all" "stack-protector-buffer-size"="8" }
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"PIC Level", i32 2}
-!2 = !{!"clang version 10.0.0"}
+!2 = !{!"tsuki version 10.0.0"}

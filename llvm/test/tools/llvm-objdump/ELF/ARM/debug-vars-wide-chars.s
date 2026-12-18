@@ -62,7 +62,7 @@ foo:
 
 	.section	.debug_str,"MS",%progbits,1
 .Linfo_string0:
-	.asciz	"clang version 6.0.0-1ubuntu2 (tags/RELEASE_600/final)"
+	.asciz	"tsuki version 6.0.0-1ubuntu2 (tags/RELEASE_600/final)"
 .Linfo_string1:
 	.asciz	"wide-char.c"
 .Linfo_string2:
@@ -225,7 +225,7 @@ foo:
 	.long	0
 .LpubTypes_end0:
 
-	.ident	"clang version 6.0.0-1ubuntu2 (tags/RELEASE_600/final)"
+	.ident	"tsuki version 6.0.0-1ubuntu2 (tags/RELEASE_600/final)"
 	.section	".note.GNU-stack","",%progbits
 	.eabi_attribute	30, 1
 	.section	.debug_line,"",%progbits

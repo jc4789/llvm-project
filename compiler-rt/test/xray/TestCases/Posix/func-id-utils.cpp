@@ -1,9 +1,9 @@
 // Check that we can turn a function id to a function address, and also get the
 // maximum function id for the current binary.
 //
-// RUN: %clangxx_xray -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t
-// RUN: %clangxx_xray -fno-xray-function-index -std=c++11 %s -o %t
+// RUN: %tsukixx_xray -fno-xray-function-index -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t
 
 // UNSUPPORTED: target-is-mips64,target-is-mips64el
@@ -15,13 +15,13 @@
 #include <iterator>
 #include <set>
 
-[[clang::xray_always_instrument]] void bar(){}
+[[tsuki::xray_always_instrument]] void bar(){}
 
-[[clang::xray_always_instrument]] void foo() {
+[[tsuki::xray_always_instrument]] void foo() {
   bar();
 }
 
-[[clang::xray_always_instrument]] int main(int argc, char *argv[]) {
+[[tsuki::xray_always_instrument]] int main(int argc, char *argv[]) {
   assert(__xray_max_function_id() != 0 && "we need xray instrumentation!");
   std::set<void *> must_be_instrumented = {reinterpret_cast<void *>(&foo),
                                            reinterpret_cast<void *>(&bar),

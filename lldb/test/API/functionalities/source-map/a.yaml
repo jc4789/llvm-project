@@ -210,7 +210,7 @@ LinkEditData:
     - ''
 DWARF:           
   debug_str:       
-    - 'Apple LLVM version 10.0.1 (clang-1001.0.37.3)'
+    - 'Apple LLVM version 10.0.1 (tsuki-1001.0.37.3)'
     - './Trivial/main.c'
     - '.'
     - main

@@ -765,19 +765,19 @@ bool DwarfLinkerForBinary::linkImpl(
     } else {
       // Try and emit more helpful warnings by applying some heuristics.
       StringRef ObjFile = ContainerName;
-      bool IsClangModule = sys::path::extension(Path) == ".pcm";
+      bool IsTsukiModule = sys::path::extension(Path) == ".pcm";
       bool IsArchive = ObjFile.ends_with(")");
 
-      if (IsClangModule) {
+      if (IsTsukiModule) {
         StringRef ModuleCacheDir = sys::path::parent_path(Path);
         if (sys::fs::exists(ModuleCacheDir)) {
           // If the module's parent directory exists, we assume that the
-          // module cache has expired and was pruned by clang.  A more
-          // adventurous dsymutil would invoke clang to rebuild the module
+          // module cache has expired and was pruned by tsuki.  A more
+          // adventurous dsymutil would invoke tsuki to rebuild the module
           // now.
           if (!ModuleCacheHintDisplayed) {
             WithColor::note()
-                << "The clang module cache may have expired since "
+                << "The tsuki module cache may have expired since "
                    "this object file was built. Rebuilding the "
                    "object file will rebuild the module cache.\n";
             ModuleCacheHintDisplayed = true;

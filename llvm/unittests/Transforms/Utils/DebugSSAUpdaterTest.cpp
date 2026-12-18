@@ -60,12 +60,12 @@ exit:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_17, file: !1, producer: "clang version 20.0.0")
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_17, file: !1, producer: "tsuki version 20.0.0")
 !1 = !DIFile(filename: "test.cpp", directory: ".")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
-!5 = !{!"clang version 20.0.0"}
+!5 = !{!"tsuki version 20.0.0"}
 !6 = !DILocalVariable(name: "a", scope: !7, file: !1, line: 11, type: !8)
 !7 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !1, file: !1, line: 10, type: !9, scopeLine: 10, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !8 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
@@ -123,12 +123,12 @@ exit:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_17, file: !1, producer: "clang version 20.0.0")
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_17, file: !1, producer: "tsuki version 20.0.0")
 !1 = !DIFile(filename: "test.cpp", directory: ".")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
-!5 = !{!"clang version 20.0.0"}
+!5 = !{!"tsuki version 20.0.0"}
 !6 = !DILocalVariable(name: "a", scope: !7, file: !1, line: 11, type: !8)
 !7 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !1, file: !1, line: 10, type: !9, scopeLine: 10, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !8 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
@@ -185,12 +185,12 @@ exit:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_17, file: !1, producer: "clang version 20.0.0")
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_17, file: !1, producer: "tsuki version 20.0.0")
 !1 = !DIFile(filename: "test.cpp", directory: ".")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
-!5 = !{!"clang version 20.0.0"}
+!5 = !{!"tsuki version 20.0.0"}
 !6 = !DILocalVariable(name: "a", scope: !7, file: !1, line: 11, type: !8)
 !7 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !1, file: !1, line: 10, type: !9, scopeLine: 10, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !8 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)

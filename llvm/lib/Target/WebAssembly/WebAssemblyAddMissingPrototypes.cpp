@@ -10,7 +10,7 @@
 /// Add prototypes to prototypes-less functions.
 ///
 /// WebAssembly has strict function prototype checking so we need functions
-/// declarations to match the call sites.  Clang treats prototype-less functions
+/// declarations to match the call sites.  Tsuki treats prototype-less functions
 /// as varargs (foo(...)) which happens to work on existing platforms but
 /// doesn't under WebAssembly.  This pass will find all the call sites of each
 /// prototype-less function, ensure they agree, and then set the signature
@@ -70,7 +70,7 @@ bool WebAssemblyAddMissingPrototypes::runOnModule(Module &M) {
     LLVM_DEBUG(dbgs() << "Found no-prototype function: " << F.getName()
                       << "\n");
 
-    // When clang emits prototype-less C functions it uses (...), i.e. varargs
+    // When tsuki emits prototype-less C functions it uses (...), i.e. varargs
     // function that take no arguments (have no sentinel).  When we see a
     // no-prototype attribute we expect the function have these properties.
     if (!F.isVarArg())

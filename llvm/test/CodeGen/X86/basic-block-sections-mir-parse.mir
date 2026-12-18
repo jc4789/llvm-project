@@ -9,7 +9,7 @@
 #  return 0;
 # }
 #
-# clang -O0 -S -emit-llvm foo.cc
+# tsuki -O0 -S -emit-llvm foo.cc
 # llc < foo.ll -stop-after=bbsections-prepare -basic-block-sections=all
 
 --- |

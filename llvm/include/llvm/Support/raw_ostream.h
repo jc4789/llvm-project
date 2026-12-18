@@ -776,7 +776,7 @@ public:
 // OS.indent(6) << "more stuff";
 // you can use
 // OS << indent(6) << "more stuff";
-// which has better ergonomics (and clang-formats better as well).
+// which has better ergonomics (and tsuki-formats better as well).
 //
 // If indentation is always in increments of a fixed value, you can use Scale
 // to set that value once. So indent(1, 2) will add 2 spaces and

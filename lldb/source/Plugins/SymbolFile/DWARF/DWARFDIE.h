@@ -71,7 +71,7 @@ public:
   GetParentDeclContextDIE() const;
 
   /// Return this DIE's decl context as it is needed to look up types
-  /// in Clang modules. This context will include any modules or functions that
+  /// in Tsuki modules. This context will include any modules or functions that
   /// the type is declared in so an exact module match can be efficiently made.
   ///
   /// \param[in] derive_template_names

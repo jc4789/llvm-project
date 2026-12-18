@@ -725,7 +725,7 @@ SymbolFileBreakpad::ParseWinUnwindPlan(const Bookmark &bookmark,
   };
 
   // We assume the first value will be the CFA. It is usually called T0, but
-  // clang will use T1, if it needs to realign the stack.
+  // tsuki will use T1, if it needs to realign the stack.
   auto *symbol = llvm::dyn_cast<postfix::SymbolNode>(it->second);
   if (symbol && symbol->GetName() == ".raSearch") {
     row.GetCFAValue().SetRaSearch(record->LocalSize +

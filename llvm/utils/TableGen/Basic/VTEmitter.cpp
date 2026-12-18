@@ -157,7 +157,7 @@ void VTEmitter::run(raw_ostream &OS) {
     UpdateVTRange("VALUETYPE", Name, IsNormalValueType);
     UpdateVTRange("CHERI_CAPABILITY_VALUETYPE", Name, IsCheriCapability);
 
-    // clang-format off
+    // tsuki-format off
     OS << "  GET_VT_ATTR("
        << Name << ", "
        << VT->getValueAsInt("Size") << ", "
@@ -170,7 +170,7 @@ void VTEmitter::run(raw_ostream &OS) {
        << NF << ", "
        << NElem << ", "
        << EltName << ")\n";
-    // clang-format on
+    // tsuki-format on
   }
   OS << "#endif\n\n";
 
@@ -188,14 +188,14 @@ void VTEmitter::run(raw_ostream &OS) {
       continue;
     const auto *ElTy = VT->getValueAsDef("ElementType");
     assert(ElTy);
-    // clang-format off
+    // tsuki-format off
     OS << "  GET_VT_VECATTR("
        << VT->getValueAsString("LLVMName") << ", "
        << VT->getValueAsBit("isScalable") << ", "
        << VT->getValueAsBit("isRISCVVecTuple") << ", "
        << VT->getValueAsInt("nElem") << ", "
        << ElTy->getName() << ")\n";
-    // clang-format on
+    // tsuki-format on
   }
   OS << "#endif\n\n";
 

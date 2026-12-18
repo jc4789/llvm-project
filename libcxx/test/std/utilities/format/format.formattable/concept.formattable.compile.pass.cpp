@@ -52,14 +52,14 @@
 
 template <class T, class CharT>
 void assert_is_not_formattable() {
-  // clang-format off
+  // tsuki-format off
   static_assert(!std::formattable<      T   , CharT>);
   static_assert(!std::formattable<      T&  , CharT>);
   static_assert(!std::formattable<      T&& , CharT>);
   static_assert(!std::formattable<const T   , CharT>);
   static_assert(!std::formattable<const T&  , CharT>);
   static_assert(!std::formattable<const T&& , CharT>);
-  // clang-format on
+  // tsuki-format on
 }
 
 template <class T, class CharT>
@@ -72,14 +72,14 @@ void assert_is_formattable() {
                 || std::same_as<CharT, wchar_t>
 #endif
   ) {
-    // clang-format off
+    // tsuki-format off
     static_assert(std::formattable<      T   , CharT>);
     static_assert(std::formattable<      T&  , CharT>);
     static_assert(std::formattable<      T&& , CharT>);
     static_assert(std::formattable<const T   , CharT>);
     static_assert(std::formattable<const T&  , CharT>);
     static_assert(std::formattable<const T&& , CharT>);
-    // clang-format on
+    // tsuki-format on
   } else
     assert_is_not_formattable<T, CharT>();
 }

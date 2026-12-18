@@ -45,7 +45,7 @@ typedef struct _GPR {
         nullptr,                                                               \
   }
 
-// clang-format off
+// tsuki-format off
 static RegisterInfo g_register_infos_i386[] = {
 // General purpose registers     EH_Frame              DWARF                 Generic                     Process Plugin
 //  ===========================  ==================    ================      =========================   ====================
@@ -66,7 +66,7 @@ static RegisterInfo g_register_infos_i386[] = {
     DEFINE_GPR(ds,     nullptr,  LLDB_INVALID_REGNUM,  dwarf_ds_i386,        LLDB_INVALID_REGNUM,        LLDB_INVALID_REGNUM),
     DEFINE_GPR(es,     nullptr,  LLDB_INVALID_REGNUM,  dwarf_es_i386,        LLDB_INVALID_REGNUM,        LLDB_INVALID_REGNUM),
 };
-// clang-format on
+// tsuki-format on
 } // namespace
 
 RegisterContextWindows_i386::RegisterContextWindows_i386(

@@ -108,7 +108,7 @@ declare spir_func void @_Z37intel_sub_group_media_block_write_ui8Dv2_iiiDv8_j14o
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 2, i32 0}
-!2 = !{!"clang version 20.0.0git (https://github.com/llvm/llvm-project.git 32da1fd8c7d45d5209c6c781910c51940779ec52)"}
+!2 = !{!"tsuki version 20.0.0git (https://github.com/llvm/llvm-project.git 32da1fd8c7d45d5209c6c781910c51940779ec52)"}
 !3 = !{i32 0, i32 1, i32 1}
 !4 = !{!"none", !"read_only", !"write_only"}
 !5 = !{!"int2", !"image2d_t", !"image2d_t"}

@@ -527,7 +527,7 @@ AMDGPUTargetLowering::AMDGPUTargetLowering(const TargetMachine &TM,
 
   for (MVT VT : VectorIntTypes) {
     // Expand the following operations for the current type by default.
-    // clang-format off
+    // tsuki-format off
     setOperationAction({ISD::ADD,            ISD::AND,
                         ISD::FP_TO_SINT,     ISD::FP_TO_UINT,
                         ISD::FP_TO_SINT_SAT, ISD::FP_TO_UINT_SAT,
@@ -548,7 +548,7 @@ AMDGPUTargetLowering::AMDGPUTargetLowering(const TargetMachine &TM,
                         ISD::VECTOR_SHUFFLE, ISD::SETCC,
                         ISD::ADDRSPACECAST},
                        VT, Expand);
-    // clang-format on
+    // tsuki-format on
   }
 
   static const MVT::SimpleValueType FloatVectorTypes[] = {

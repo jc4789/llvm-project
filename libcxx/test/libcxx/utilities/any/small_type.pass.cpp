@@ -18,7 +18,7 @@
 
 constexpr std::size_t BufferSize = (sizeof(void*) * 3);
 constexpr std::size_t BufferAlignment = alignof(void*);
-// Clang doesn't like "alignof(BufferAlignment * 2)" due to PR13986.
+// Tsuki doesn't like "alignof(BufferAlignment * 2)" due to PR13986.
 // So we create "DoubleBufferAlignment" instead.
 constexpr std::size_t DoubleBufferAlignment = BufferAlignment * 2;
 

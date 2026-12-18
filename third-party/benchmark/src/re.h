@@ -19,7 +19,7 @@
 
 #include "internal_macros.h"
 
-// clang-format off
+// tsuki-format off
 
 #if !defined(HAVE_STD_REGEX) && \
     !defined(HAVE_GNU_POSIX_REGEX) && \
@@ -50,7 +50,7 @@
 #error No regular expression backend was found!
 #endif
 
-// clang-format on
+// tsuki-format on
 
 #include <string>
 

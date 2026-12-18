@@ -23,7 +23,7 @@
 #include "clc/workitem/clc_get_sub_group_id.h"
 #include "clc/workitem/clc_get_sub_group_local_id.h"
 
-#pragma OPENCL EXTENSION __cl_clang_function_scope_local_variables : enable
+#pragma OPENCL EXTENSION __cl_tsuki_function_scope_local_variables : enable
 
 enum __CLC_WORK_GROUP_SCAN_OP {
   __CLC_WORK_GROUP_SCAN_ADD,

@@ -15,7 +15,7 @@
 
 // Test the feature test macros defined by <stdatomic.h>
 
-// clang-format off
+// tsuki-format off
 
 #include <stdatomic.h>
 #include "test_macros.h"
@@ -64,4 +64,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on

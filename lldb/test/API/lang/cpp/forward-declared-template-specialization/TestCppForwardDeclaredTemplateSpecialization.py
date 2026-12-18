@@ -8,7 +8,7 @@ class TestCase(TestBase):
     def test(self):
         """
         Tests a forward declared template and a normal template in the same
-        executable. GCC/Clang emit very limited debug information for forward
+        executable. GCC/Tsuki emit very limited debug information for forward
         declared templates that might trip up LLDB.
         """
         self.build()

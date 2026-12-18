@@ -1,8 +1,8 @@
 // REQUIRES: asan-64-bits
 // Regression test: __tls_get_addr interceptor must recognize static TLS.
 //
-// RUN: %clangxx_asan -DSHARED %s -shared -o %t-so.so -fPIC
-// RUN: %clangxx_asan %s -ldl -pthread -o %t %t-so.so
+// RUN: %tsukixx_asan -DSHARED %s -shared -o %t-so.so -fPIC
+// RUN: %tsukixx_asan %s -ldl -pthread -o %t %t-so.so
 // RUN: %env_asan_opts=verbosity=2 %run %t 2>&1 | FileCheck %s
 
 // CHECK: before

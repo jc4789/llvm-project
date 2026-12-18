@@ -24,7 +24,7 @@ with the following flags.
 
 .. code-block:: console
 
-  $ clang -Rpass=openmp-opt -Rpass-missed=openmp-opt -Rpass-analysis=openmp-opt
+  $ tsuki -Rpass=openmp-opt -Rpass-missed=openmp-opt -Rpass-analysis=openmp-opt
 
 OpenMP Runtime Call Deduplication
 ---------------------------------
@@ -45,7 +45,7 @@ Data cannot be shared between the threads in a GPU by default, in order to do
 this it must either be placed in global or shared memory. This needs to be done
 every time a variable may potentially be shared in order to create correct
 OpenMP programs. Unfortunately, this has significant performance implications
-and is not needed in the majority of cases. For example, when Clang is
+and is not needed in the majority of cases. For example, when Tsuki is
 generating code for this offloading region, it will see that the variable `x`
 escapes and is potentially shared. This will require globalizing the variable,
 which means it cannot reside in the registers on the device.

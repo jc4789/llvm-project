@@ -3,7 +3,7 @@
 
 // REQUIRES: lldb
 // UNSUPPORTED: system-windows
-// RUN: %clang -std=gnu11 -O3 -glldb %s -o %t
+// RUN: %tsuki -std=gnu11 -O3 -glldb %s -o %t
 // RUN: %dexter -w %dexter_lldb_args --binary %t -- %s | FileCheck %s
 
 //// Check that 'param' in 'fun' can be read throughout, and that 'pa' and 'pb'

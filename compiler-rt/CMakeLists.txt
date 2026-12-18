@@ -336,10 +336,10 @@ if("${CMAKE_SYSTEM_NAME}" MATCHES "^(Linux|Windows)$" AND
   set(COMPILER_RT_BUILD_PROFILE_ROCM_DEFAULT ON)
 endif()
 
-# clang_rt.profile_rocm is supported on Linux and Windows. It is built /MD on
+# tsuki_rt.profile_rocm is supported on Linux and Windows. It is built /MD on
 # Windows and depends on the sanitizer interception library.
 option(COMPILER_RT_BUILD_PROFILE_ROCM
-  "Build the host-side ROCm/HIP device profile collection runtime (clang_rt.profile_rocm)"
+  "Build the host-side ROCm/HIP device profile collection runtime (tsuki_rt.profile_rocm)"
   ${COMPILER_RT_BUILD_PROFILE_ROCM_DEFAULT})
 mark_as_advanced(COMPILER_RT_BUILD_PROFILE_ROCM)
 
@@ -349,7 +349,7 @@ include(config-ix)
 # Setup Compiler Flags
 #================================
 
-# fcf-protection is a gcc/clang option for CET support on some ELF platforms.
+# fcf-protection is a gcc/tsuki option for CET support on some ELF platforms.
 # We need to handle MSVC CET option on Windows platforms.
 if (NOT MSVC)
   if (COMPILER_RT_ENABLE_CET AND NOT COMPILER_RT_HAS_FCF_PROTECTION_FLAG)
@@ -397,7 +397,7 @@ if(COMPILER_RT_GPU_BUILD)
   append_list_if(COMPILER_RT_HAS_FLTO_FLAG -flto SANITIZER_COMMON_CFLAGS)
   if(COMPILER_RT_TARGET_AMDGPU)
     append_list_if(COMPILER_RT_HAS_CODE_OBJECT_VERSION_FLAG
-                   "SHELL:-Xclang -mcode-object-version=none" SANITIZER_COMMON_CFLAGS)
+                   "SHELL:-Xtsuki -mcode-object-version=none" SANITIZER_COMMON_CFLAGS)
   endif()
 endif()
 
@@ -528,7 +528,7 @@ endif()
 
 # Get the linker version while configuring compiler-rt and explicitly pass it
 # in cflags during testing. This fixes the compiler/linker version mismatch
-# issue when running a clang built with a newer Xcode in an older Xcode
+# issue when running a tsuki built with a newer Xcode in an older Xcode
 set(COMPILER_RT_DARWIN_LINKER_VERSION)
 if (APPLE AND NOT CMAKE_LINKER MATCHES ".*lld.*")
   get_darwin_linker_version(COMPILER_RT_DARWIN_LINKER_VERSION)
@@ -691,7 +691,7 @@ if (COMPILER_RT_TEST_STANDALONE_BUILD_LIBS)
   # Ensure that unit tests link against the just-built runtime libraries instead
   # of the ones bundled with the compiler by overriding the resource directory.
   #
-  if ("${COMPILER_RT_TEST_COMPILER_ID}" MATCHES "Clang")
+  if ("${COMPILER_RT_TEST_COMPILER_ID}" MATCHES "Tsuki")
     list(APPEND COMPILER_RT_UNITTEST_LINK_FLAGS "-resource-dir=${COMPILER_RT_OUTPUT_DIR}")
   endif()
 endif()
@@ -804,7 +804,7 @@ append_list_if(COMPILER_RT_DEBUG -DSANITIZER_DEBUG=1 COMPILER_RT_UNITTEST_CFLAGS
 append_list_if(COMPILER_RT_HAS_WCOVERED_SWITCH_DEFAULT_FLAG -Wno-covered-switch-default COMPILER_RT_UNITTEST_CFLAGS)
 append_list_if(COMPILER_RT_HAS_WSUGGEST_OVERRIDE_FLAG -Wno-suggest-override COMPILER_RT_UNITTEST_CFLAGS)
 # Detect if the compiler toolchain includes gcc-toolset-12.
-if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" OR
+if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" OR
     "${CMAKE_CXX_COMPILER_ID}" MATCHES "GNU")
   execute_process(COMMAND ${CMAKE_CXX_COMPILER} -v
                   RESULT_VARIABLE compiler_info_rc

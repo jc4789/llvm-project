@@ -1,11 +1,11 @@
-// RUN: %clangxx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %clangxx_asan -O0 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_asan -O1 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %clangxx_asan -O1 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_asan -O2 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %clangxx_asan -O2 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx_asan -O3 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %clangxx_asan -O3 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %tsukixx_asan -O0 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O1 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %tsukixx_asan -O1 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O2 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %tsukixx_asan -O2 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O3 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %tsukixx_asan -O3 %s %libdl -o %t && not %run %t 2>&1 | FileCheck %s
 
 #if !defined(SHARED_LIB)
 #include <dlfcn.h>

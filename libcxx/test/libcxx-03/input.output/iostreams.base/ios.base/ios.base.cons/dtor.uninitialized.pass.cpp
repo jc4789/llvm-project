@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 // TODO(mordante) Investigate
-// UNSUPPORTED: apple-clang
+// UNSUPPORTED: apple-tsuki
 
 // UNSUPPORTED: no-exceptions
 

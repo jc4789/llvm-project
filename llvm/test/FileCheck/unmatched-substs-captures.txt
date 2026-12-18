@@ -7,7 +7,7 @@
 ; when the match failed because the test author has forgotten that square
 ; brackets are special in FileCheck patterns.  For example:
 ;
-;   CHECK: [[clang::optnone]] void foo() {
+;   CHECK: [[tsuki::optnone]] void foo() {
 
 RUN: rm -rf %t
 RUN: split-file %s %t
@@ -67,7 +67,7 @@ ERR-VV-NEXT:      ^
 ERR-VV-NEXT:<stdin>:1:7: note: with "NUM_NEW:456" equal to "456"
 ERR-VV-NEXT:abc 16
 ERR-VV-NEXT:      ^
-ERR-VV-NEXT:<stdin>:1:7: note: pattern attempts to capture variables: "STR_NEW", "clang", "NUM_NEW"
+ERR-VV-NEXT:<stdin>:1:7: note: pattern attempts to capture variables: "STR_NEW", "tsuki", "NUM_NEW"
 ERR-VV-NEXT:abc 16
 ERR-VV-NEXT:      ^
  ERR-VV-NOT:{{.}}
@@ -86,7 +86,7 @@ ERR-VV-NEXT:      ^
    ERR-NEXT:<stdin>:2:4: note: with "NUM_NEW:456" equal to "456"
    ERR-NEXT:end
    ERR-NEXT:   ^
-   ERR-NEXT:<stdin>:2:4: note: pattern attempts to capture variables: "STR_NEW", "clang", "NUM_NEW"
+   ERR-NEXT:<stdin>:2:4: note: pattern attempts to capture variables: "STR_NEW", "tsuki", "NUM_NEW"
    ERR-NEXT:end
    ERR-NEXT:   ^
     ERR-NOT:{{.*}}{{error|note|remark|<stdin>}}:
@@ -101,7 +101,7 @@ DMP-VV-NEXT:not:2'0            { } search range (exclusive bounds)
 DMP-VV-NEXT:not:2'1                with "STR_OLD" equal to "abc"
 DMP-VV-NEXT:not:2'2                with "NUM_OLD + 1" equal to "17"
 DMP-VV-NEXT:not:2'3                with "NUM_NEW:456" equal to "456"
-DMP-VV-NEXT:not:2'4                pattern attempts to capture variables: "STR_NEW", "clang", "NUM_NEW"
+DMP-VV-NEXT:not:2'4                pattern attempts to capture variables: "STR_NEW", "tsuki", "NUM_NEW"
    DMP-NEXT:           2: end 
 DMP-VV-NEXT:check:3       ^~~
    DMP-NEXT:check:4'0       { } search range (exclusive bounds)
@@ -109,14 +109,14 @@ DMP-VV-NEXT:check:3       ^~~
    DMP-NEXT:check:4'2           with "STR_OLD" equal to "abc"
    DMP-NEXT:check:4'3           with "NUM_OLD + 1" equal to "17"
    DMP-NEXT:check:4'4           with "NUM_NEW:456" equal to "456"
-   DMP-NEXT:check:4'5           pattern attempts to capture variables: "STR_NEW", "clang", "NUM_NEW"
+   DMP-NEXT:check:4'5           pattern attempts to capture variables: "STR_NEW", "tsuki", "NUM_NEW"
    DMP-NEXT:>>>>>>
 
 ;--- check.txt
     CHECK: [[STR_OLD:abc]] [[#NUM_OLD:0x10]]
-CHECK-NOT: [[STR_OLD]] [[STR_NEW:xyz]] [[clang::optnone]] [[#NUM_OLD + 1]] [[#NUM_NEW:456]]
+CHECK-NOT: [[STR_OLD]] [[STR_NEW:xyz]] [[tsuki::optnone]] [[#NUM_OLD + 1]] [[#NUM_NEW:456]]
     CHECK: end
-    CHECK: [[STR_OLD]] [[STR_NEW:xyz]] [[clang::optnone]] [[#NUM_OLD + 1]] [[#NUM_NEW:456]]
+    CHECK: [[STR_OLD]] [[STR_NEW:xyz]] [[tsuki::optnone]] [[#NUM_OLD + 1]] [[#NUM_NEW:456]]
 
 ;--- input.txt
 abc 16

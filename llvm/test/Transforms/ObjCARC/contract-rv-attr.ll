@@ -1,30 +1,30 @@
 ; RUN: opt -passes=objc-arc-contract -S < %s | FileCheck %s
 
 ; CHECK-LABEL: define void @test0() {
-; CHECK: %[[CALL:.*]] = notail call ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK: %[[CALL:.*]] = notail call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 ; CHECK-NOT: call ptr @llvm.objc.retainAutoreleasedReturnValue(
 
 define void @test0() {
-  %call1 = call ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  %call1 = call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
   ret void
 }
 
 ; CHECK-LABEL: define void @test1() {
-; CHECK: %[[CALL:.*]] = notail call ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
+; CHECK: %[[CALL:.*]] = notail call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
 ; CHECK-NOT: call ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue(
 
 define void @test1() {
-  %call1 = call ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
+  %call1 = call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
   ret void
 }
 
 ; CHECK-LABEL:define ptr @test2(
-; CHECK: %[[V0:.*]] = invoke ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK: %[[V0:.*]] = invoke ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 
 ; CHECK-NOT: = call ptr @llvm.objc.retainAutoreleasedReturnValue(
 ; CHECK: br
 
-; CHECK: %[[V2:.*]] = invoke ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK: %[[V2:.*]] = invoke ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 
 ; CHECK-NOT: = call ptr @llvm.objc.retainAutoreleasedReturnValue(
 ; CHECK: br
@@ -37,7 +37,7 @@ entry:
   br i1 %b, label %if.then, label %if.end
 
 if.then:
-  %call1 = invoke ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  %call1 = invoke ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
           to label %cleanup unwind label %lpad
 
 lpad:
@@ -46,7 +46,7 @@ lpad:
   resume { ptr, i32 } undef
 
 if.end:
-  %call3 = invoke ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  %call3 = invoke ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
           to label %cleanup unwind label %lpad
 
 cleanup:
@@ -54,13 +54,13 @@ cleanup:
   ret ptr %retval.0
 }
 
-; "clang.arc.attachedcall" is ignored if the return type of the called function is void.
+; "tsuki.arc.attachedcall" is ignored if the return type of the called function is void.
 ; CHECK-LABEL: define void @test3(
-; CHECK: call void @foo2() #[[ATTR1:.*]] [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK: call void @foo2() #[[ATTR1:.*]] [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 ; CHECK-NEXT: ret void
 
 define void @test3() {
-  call void @foo2() #0 [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call void @foo2() #0 [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
   ret void
 }
 
@@ -75,4 +75,4 @@ declare ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue(ptr)
 ; CHECK: attributes #[[ATTR1]] = { noreturn }
 attributes #0 = { noreturn }
 
-!0 = !{i32 1, !"clang.arc.retainAutoreleasedReturnValueMarker", !"mov\09fp, fp\09\09// marker for objc_retainAutoreleaseReturnValue"}
+!0 = !{i32 1, !"tsuki.arc.retainAutoreleasedReturnValueMarker", !"mov\09fp, fp\09\09// marker for objc_retainAutoreleaseReturnValue"}

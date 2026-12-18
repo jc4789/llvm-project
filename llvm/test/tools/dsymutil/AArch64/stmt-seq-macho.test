@@ -88,7 +88,7 @@ int main() {
 
 #--- gen
 # Compile to separate object files with stmt_sequence attributes
-clang --target=arm64-apple-macos11 \
+tsuki --target=arm64-apple-macos11 \
   -c \
   -fdebug-compilation-dir=/private/tmp/stmt_seq \
   -g \
@@ -101,7 +101,7 @@ clang --target=arm64-apple-macos11 \
   a.cpp \
   -o a.o
 
-clang --target=arm64-apple-macos11 \
+tsuki --target=arm64-apple-macos11 \
   -c \
   -fdebug-compilation-dir=/private/tmp/stmt_seq \
   -g \
@@ -114,7 +114,7 @@ clang --target=arm64-apple-macos11 \
   b.cpp \
   -o b.o
 
-clang --target=arm64-apple-macos11 \
+tsuki --target=arm64-apple-macos11 \
   -c \
   -fdebug-compilation-dir=/private/tmp/stmt_seq \
   -g \

@@ -14,11 +14,11 @@
 #ifndef LLVM_C_EXTERNC_H
 #define LLVM_C_EXTERNC_H
 
-#ifdef __clang__
+#ifdef __tsuki__
 #define LLVM_C_STRICT_PROTOTYPES_BEGIN                                         \
-  _Pragma("clang diagnostic push")                                             \
-      _Pragma("clang diagnostic error \"-Wstrict-prototypes\"")
-#define LLVM_C_STRICT_PROTOTYPES_END _Pragma("clang diagnostic pop")
+  _Pragma("tsuki diagnostic push")                                             \
+      _Pragma("tsuki diagnostic error \"-Wstrict-prototypes\"")
+#define LLVM_C_STRICT_PROTOTYPES_END _Pragma("tsuki diagnostic pop")
 #else
 #define LLVM_C_STRICT_PROTOTYPES_BEGIN
 #define LLVM_C_STRICT_PROTOTYPES_END

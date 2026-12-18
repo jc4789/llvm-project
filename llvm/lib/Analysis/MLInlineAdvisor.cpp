@@ -112,7 +112,7 @@ static cl::opt<bool> KeepFPICache(
     cl::init(false));
 
 const std::vector<TensorSpec> &MLInlineAdvisor::getInitialFeatureMap() {
-  // clang-format off
+  // tsuki-format off
 static std::vector<TensorSpec> FeatureMap{
 #define POPULATE_NAMES(DTYPE, SHAPE, NAME, __) TensorSpec::createSpec<DTYPE>(#NAME, SHAPE),
 // InlineCost features - these must come first
@@ -122,7 +122,7 @@ static std::vector<TensorSpec> FeatureMap{
   INLINE_FEATURE_ITERATOR(POPULATE_NAMES)
 #undef POPULATE_NAMES
 };
-  // clang-format on
+  // tsuki-format on
   return FeatureMap;
 }
 

@@ -12,10 +12,10 @@
 
 // Some toolchains do not support .cfi asm directives, so we have to hide
 // them inside macros.
-#if defined(__clang__) ||                                                      \
+#if defined(__tsuki__) ||                                                      \
     (defined(__GNUC__) && defined(__GCC_HAVE_DWARF2_CFI_ASM))
   // GCC defined __GCC_HAVE_DWARF2_CFI_ASM if it supports CFI.
-  // Clang seems to support CFI by default (or not?).
+  // Tsuki seems to support CFI by default (or not?).
   // We need two versions of macros: for inline asm and standalone asm files.
 # define CFI_INL_ADJUST_CFA_OFFSET(n) ".cfi_adjust_cfa_offset " #n ";"
 
@@ -143,9 +143,9 @@
 
 #if defined(__ELF__) && (defined(__GNU__) || defined(__FreeBSD__) || \
                          defined(__Fuchsia__) || defined(__linux__))
-// clang-format off
+// tsuki-format off
 #define NO_EXEC_STACK_DIRECTIVE .section .note.GNU-stack,"",%progbits
-// clang-format on
+// tsuki-format on
 #else
 #define NO_EXEC_STACK_DIRECTIVE
 #endif

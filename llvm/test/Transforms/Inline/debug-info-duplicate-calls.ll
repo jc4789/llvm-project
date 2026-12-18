@@ -1,7 +1,7 @@
 ; RUN: opt < %s -passes=always-inline -S | FileCheck %s
 ; RUN: opt -passes='always-inline' -S < %s | FileCheck %s
 
-; Original input generated from clang -emit-llvm -S -c -mllvm -disable-llvm-optzns
+; Original input generated from tsuki -emit-llvm -S -c -mllvm -disable-llvm-optzns
 ;
 ; #define CALLS1 f2(); f2();
 ; #define CALLS2 f4(); f4();
@@ -98,7 +98,7 @@ declare void @_Z2f1v()
 !llvm.module.flags = !{!10, !11}
 !llvm.ident = !{!12}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.7.0 (trunk 226474) (llvm/trunk 226478)", isOptimized: false, emissionKind: LineTablesOnly, file: !1, enums: !2, retainedTypes: !2, globals: !2, imports: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.7.0 (trunk 226474) (llvm/trunk 226478)", isOptimized: false, emissionKind: LineTablesOnly, file: !1, enums: !2, retainedTypes: !2, globals: !2, imports: !2)
 !1 = !DIFile(filename: "debug-info-duplicate-calls.cpp", directory: "/tmp/dbginfo")
 !2 = !{}
 !4 = distinct !DISubprogram(name: "f", line: 13, isLocal: false, isDefinition: true, flags: DIFlagPrototyped, isOptimized: false, unit: !0, scopeLine: 13, file: !1, scope: !5, type: !6, retainedNodes: !2)
@@ -109,7 +109,7 @@ declare void @_Z2f1v()
 !9 = distinct !DISubprogram(name: "f2", line: 4, isLocal: false, isDefinition: true, flags: DIFlagPrototyped, isOptimized: false, unit: !0, scopeLine: 4, file: !1, scope: !5, type: !6, retainedNodes: !2)
 !10 = !{i32 2, !"Dwarf Version", i32 4}
 !11 = !{i32 2, !"Debug Info Version", i32 3}
-!12 = !{!"clang version 3.7.0 (trunk 226474) (llvm/trunk 226478)"}
+!12 = !{!"tsuki version 3.7.0 (trunk 226474) (llvm/trunk 226478)"}
 !13 = !DILocation(line: 14, column: 3, scope: !4)
 !14 = !DILocation(line: 15, column: 1, scope: !4)
 !15 = !DILocation(line: 11, column: 3, scope: !7)

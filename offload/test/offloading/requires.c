@@ -1,7 +1,7 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compile-generic -DREQ=1 && %libomptarget-run-generic 2>&1 | %fcheck-generic -check-prefix=GOOD
 // RUN: %libomptarget-compile-generic -DREQ=2 && %not --crash %libomptarget-run-generic 2>&1 | %fcheck-generic -check-prefix=BAD
-// clang-format on
+// tsuki-format on
 
 /*
   Test for the 'requires' clause check.
@@ -71,10 +71,10 @@ void run_reg_requires() {
 
   __tgt_unregister_lib(&bin);
 
-  // clang-format off
+  // tsuki-format off
   // GOOD: SUCCESS
   // BAD: omptarget fatal error 2: '#pragma omp requires reverse_offload' not used consistently!
-  // clang-format on
+  // tsuki-format on
 }
 
 // ---------------------------------------------------------------------------

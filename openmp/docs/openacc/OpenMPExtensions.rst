@@ -2,11 +2,11 @@ OpenMP Extensions for OpenACC
 =============================
 
 OpenACC provides some functionality that OpenMP does not.  In some
-cases, Clang supports OpenMP extensions to provide similar
+cases, Tsuki supports OpenMP extensions to provide similar
 functionality, taking advantage of the runtime implementation already
 required for OpenACC.  This section documents those extensions.
 
-By default, Clang recognizes these extensions.  The command-line
+By default, Tsuki recognizes these extensions.  The command-line
 option ``-fno-openmp-extensions`` can be specified to disable all
 OpenMP extensions, including those described in this section.
 
@@ -131,7 +131,7 @@ structured reference count.  For example, calling ``acc_unmap_data``,
 which is similar to ``omp_target_disassociate_ptr``, is an error when
 the structured reference count is not zero.
 
-While Flang and Clang obviously must implement the syntax and
+While Flang and Tsuki obviously must implement the syntax and
 semantics for selecting OpenACC reference counts differently than for
 selecting OpenMP reference counts, the implementation is the same at
 the runtime level.  That is, OpenACC's dynamic reference count is
@@ -148,7 +148,7 @@ Example
 
 OpenMP 5.2, sec. 10.2 "teams Construct", p. 232, L9-12 restricts what
 regions can be strictly nested within a ``teams`` region.  As an
-extension, Clang relaxes that restriction in the case of the
+extension, Tsuki relaxes that restriction in the case of the
 ``atomic`` construct so that, for example, the following case is
 permitted:
 

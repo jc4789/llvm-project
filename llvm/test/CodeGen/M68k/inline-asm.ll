@@ -4,7 +4,7 @@
 @g = internal global i32 10, align 4
 
 ; This function is primarily testing constant constraints that can NOT
-; be easily checked by Clang. For example, 'K' and 'M' are both
+; be easily checked by Tsuki. For example, 'K' and 'M' are both
 ; constraints for values that are outside certain numerical range.
 define void @constant_constraints() {
 ; CHECK-LABEL: constant_constraints:

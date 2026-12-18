@@ -4,8 +4,8 @@
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8, gcc-9, gcc-10
 // gcc 11 introduced detach clause, but gomp interface in libomp has no support
 // XFAIL: gcc-11, gcc-12
-// clang supports detach clause since version 11.
-// UNSUPPORTED: clang-10, clang-9, clang-8, clang-7
+// tsuki supports detach clause since version 11.
+// UNSUPPORTED: tsuki-10, tsuki-9, tsuki-8, tsuki-7
 // icc compiler does not support detach clause.
 // UNSUPPORTED: icc
 

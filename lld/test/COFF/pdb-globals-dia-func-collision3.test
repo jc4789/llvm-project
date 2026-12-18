@@ -28,7 +28,7 @@ Input object file reconstruction:
 ;   return 0;
 ; }
 
-clang-cl /Z7 /GS- /GR- /c main.cpp /Foglobals-dia-func-collision3.obj
+tsuki-cl /Z7 /GS- /GR- /c main.cpp /Foglobals-dia-func-collision3.obj
 
 RUN: lld-link /debug /nodefaultlib /incremental:no /entry:main /out:%t.exe %S/Inputs/globals-dia-func-collision3.obj
 RUN: llvm-pdbutil pretty -with-name=LuU -with-name=oet -with-name=OUV -with-name=pui \

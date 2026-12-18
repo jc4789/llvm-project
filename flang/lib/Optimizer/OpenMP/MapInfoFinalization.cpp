@@ -621,7 +621,7 @@ class MapInfoFinalizationPass
   // structure mapping where we link the mapping of the members y
   // and z together via the parent x. We do this at a kernel argument
   // level in LLVM IR and not just MLIR, which is important to maintain
-  // similarity to Clang and for the runtime to do the correct thing.
+  // similarity to Tsuki and for the runtime to do the correct thing.
   // However, we still do not map the structure in its totality but
   // rather we generate an un-sized "binding" map entry for it.
   //

@@ -2,7 +2,7 @@
 ## is in a constant island.
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %clang %cflags %t.o -pie -Wl,-q -o %t.exe
+# RUN: %tsuki %cflags %t.o -pie -Wl,-q -o %t.exe
 
 ## Check when the caller is successfully disassembled.
 # RUN: llvm-bolt %t.exe -o %t.bolt 2>&1 | FileCheck %s

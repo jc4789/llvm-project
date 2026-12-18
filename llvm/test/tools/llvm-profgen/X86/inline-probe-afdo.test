@@ -32,7 +32,7 @@
 
 
 ; binary is built with the source below using the following command line:
-;   clang -O3 -g -fpseudo-probe-for-profiling test.cpp
+;   tsuki -O3 -g -fpseudo-probe-for-profiling test.cpp
 ;
 ;#include <stdio.h>
 ;

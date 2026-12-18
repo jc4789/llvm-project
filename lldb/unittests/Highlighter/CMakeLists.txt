@@ -10,9 +10,9 @@ add_lldb_unittest(HighlighterTests
 
   LINK_LIBS
     lldbPluginHighlighterDefault
-    lldbPluginHighlighterClang
+    lldbPluginHighlighterTsuki
     lldbPluginCPlusPlusLanguage
-    lldbPluginObjCLanguage
+    lldbPluginObjTSukiuage
     lldbPluginObjCPlusPlusLanguage
     ${TREESITTER_HIGHLIGHTER_PLUGINS}
 )

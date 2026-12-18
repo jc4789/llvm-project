@@ -7,7 +7,7 @@
 ;    return a + b + c;
 ;  }
 ; Compilation flags:
-;   clang -target bpf -O2 -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -S -emit-llvm t.c
 
 ; Function Attrs: mustprogress nofree nosync nounwind willreturn memory(none)
 define dso_local i64 @foo(i32 noundef %a, i32 noundef %b, i64 noundef %c) local_unnamed_addr #0 {
@@ -44,4 +44,4 @@ attributes #1 = { mustprogress nocallback nofree nosync nounwind speculatable wi
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"clang version 17.0.0 (https://github.com/llvm/llvm-project.git a2913a8a2bfe572d2f1bfea950ab9b0848373648)"}
+!2 = !{!"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git a2913a8a2bfe572d2f1bfea950ab9b0848373648)"}

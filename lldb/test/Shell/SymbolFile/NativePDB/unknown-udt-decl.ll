@@ -2,13 +2,13 @@
 ; Rustc sets the location of some builtin types to this string.
 
 ; REQUIRES: system-windows
-; RUN: %build --compiler=clang-cl --nodefaultlib -o %t.exe -- %s
+; RUN: %build --compiler=tsuki-cl --nodefaultlib -o %t.exe -- %s
 ; RUN: lldb-test symbols %t.exe | FileCheck %s
 
 ; there shouldn't be a declaration (would be between size and compiler_type)
 ; CHECK: Type{{.*}} , name = "Foo", size = 1, compiler_type = {{.*}} struct Foo {
 
-; This is edited output from clang  simulates rustc behavior (see !17)
+; This is edited output from tsuki  simulates rustc behavior (see !17)
 ; Source:
 ; struct Foo {};
 ;
@@ -35,7 +35,7 @@ attributes #0 = { mustprogress noinline norecurse nounwind optnone uwtable "min-
 !llvm.module.flags = !{!2, !3, !4, !5, !6, !7}
 !llvm.ident = !{!8}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 20.1.6", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 20.1.6", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "main.cpp", directory: "F:\\Dev\\rust-dbg-test", checksumkind: CSK_MD5, checksum: "b8942260dadf9ec35328889f05afb954")
 !2 = !{i32 2, !"CodeView", i32 1}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -43,7 +43,7 @@ attributes #0 = { mustprogress noinline norecurse nounwind optnone uwtable "min-
 !5 = !{i32 8, !"PIC Level", i32 2}
 !6 = !{i32 7, !"uwtable", i32 2}
 !7 = !{i32 1, !"MaxTLSAlign", i32 65536}
-!8 = !{!"clang version 20.1.6"}
+!8 = !{!"tsuki version 20.1.6"}
 !9 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 3, type: !10, scopeLine: 3, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !13)
 !10 = !DISubroutineType(types: !11)
 !11 = !{!12}

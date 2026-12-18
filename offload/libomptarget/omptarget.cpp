@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Implementation of the interface to be used by Clang during the codegen of a
+// Implementation of the interface to be used by Tsuki during the codegen of a
 // target region.
 //
 //===----------------------------------------------------------------------===//
@@ -1147,7 +1147,7 @@ int targetDataEnd(ident_t *Loc, DeviceTy &Device, int32_t ArgNum,
         //
         // This should be an error upon entering an "omp target exit data".  It
         // should not be an error upon exiting an "omp target data" or "omp
-        // target".  For "omp target data", Clang thus doesn't include present
+        // target".  For "omp target data", Tsuki thus doesn't include present
         // modifiers for end calls.  For "omp target", we have not found a valid
         // OpenMP program for which the error matters: it appears that, if a
         // program can guarantee that data is present at the beginning of an
@@ -2304,11 +2304,11 @@ int target(ident_t *Loc, DeviceTy &Device, void *HostPtr,
 
   PrivateArgumentManagerTy PrivateArgumentManager(Device, AsyncInfo);
 
-  int NumClangLaunchArgs = KernelArgs.NumArgs;
+  int NumTsukiLaunchArgs = KernelArgs.NumArgs;
   int Ret = OFFLOAD_SUCCESS;
-  if (NumClangLaunchArgs) {
+  if (NumTsukiLaunchArgs) {
     // Process data, such as data mapping, before launching the kernel
-    Ret = processDataBefore(Loc, DeviceId, HostPtr, NumClangLaunchArgs,
+    Ret = processDataBefore(Loc, DeviceId, HostPtr, NumTsukiLaunchArgs,
                             KernelArgs.ArgBasePtrs, KernelArgs.ArgPtrs,
                             KernelArgs.ArgSizes, KernelArgs.ArgTypes,
                             KernelArgs.ArgNames, KernelArgs.ArgMappers, TgtArgs,
@@ -2318,7 +2318,7 @@ int target(ident_t *Loc, DeviceTy &Device, void *HostPtr,
       return OFFLOAD_FAIL;
     }
 
-    // Clang might pass more values via the ArgPtrs to the runtime that we pass
+    // Tsuki might pass more values via the ArgPtrs to the runtime that we pass
     // on to the kernel.
     // TODO: Next time we adjust the KernelArgsTy we should introduce a new
     // NumKernelArgs field.
@@ -2358,10 +2358,10 @@ int target(ident_t *Loc, DeviceTy &Device, void *HostPtr,
     return OFFLOAD_FAIL;
   }
 
-  if (NumClangLaunchArgs) {
+  if (NumTsukiLaunchArgs) {
     // Transfer data back and deallocate target memory for (first-)private
     // variables
-    Ret = processDataAfter(Loc, DeviceId, HostPtr, NumClangLaunchArgs,
+    Ret = processDataAfter(Loc, DeviceId, HostPtr, NumTsukiLaunchArgs,
                            KernelArgs.ArgBasePtrs, KernelArgs.ArgPtrs,
                            KernelArgs.ArgSizes, KernelArgs.ArgTypes,
                            KernelArgs.ArgNames, KernelArgs.ArgMappers,

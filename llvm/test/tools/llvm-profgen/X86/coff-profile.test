@@ -83,7 +83,7 @@ PROBE-NEXT:    !CFGChecksum: 281479271677951
 PROBE-NEXT:   !CFGChecksum: 1126005794311845
 
 ; Original code
-; clang-cl.exe -O2 -gdwarf -gline-tables-only -fpseudo-probe-for-profiling coff-profile.cpp -fuse-ld=lld -Xclang -fdebug-info-for-profiling -link -debug:dwarf
+; tsuki-cl.exe -O2 -gdwarf -gline-tables-only -fpseudo-probe-for-profiling coff-profile.cpp -fuse-ld=lld -Xtsuki -fdebug-info-for-profiling -link -debug:dwarf
 
 #include <stdio.h>
 

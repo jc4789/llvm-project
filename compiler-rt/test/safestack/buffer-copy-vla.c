@@ -1,4 +1,4 @@
-// RUN: %clang_safestack %s -o %t
+// RUN: %tsuki_safestack %s -o %t
 // RUN: %run %t
 
 #include "utils.h"

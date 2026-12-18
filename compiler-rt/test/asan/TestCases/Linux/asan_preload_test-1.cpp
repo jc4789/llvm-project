@@ -1,10 +1,10 @@
 // Test that non-sanitized executables work with sanitized shared libs
 // and preloaded runtime.
 //
-// RUN: %clangxx -DBUILD_SO=1 -fPIC -shared %s -o %t.so
-// RUN: %clangxx %s %t.so -o %t
+// RUN: %tsukixx -DBUILD_SO=1 -fPIC -shared %s -o %t.so
+// RUN: %tsukixx %s %t.so -o %t
 //
-// RUN: %clangxx_asan -DBUILD_SO=1 -fPIC -shared %s -o %t.so
+// RUN: %tsukixx_asan -DBUILD_SO=1 -fPIC -shared %s -o %t.so
 // RUN: env LD_PRELOAD=%shared_libasan not %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: asan-dynamic-runtime

@@ -23,7 +23,7 @@ attributes #0 = { noinline nounwind optnone ssp uwtable "frame-pointer"="all" "m
 !1 = !{i32 8, !"PIC Level", i32 2}
 !2 = !{i32 7, !"uwtable", i32 2}
 !3 = !{i32 7, !"frame-pointer", i32 2}
-!4 = !{!"clang"}
+!4 = !{!"tsuki"}
 
 ; Check that we generate compact unwind for simulators, which have always
 ; supported it.

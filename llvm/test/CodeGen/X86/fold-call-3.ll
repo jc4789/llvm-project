@@ -4,14 +4,14 @@
 ; This command line used to crash due to dangling nodes left after PreprocessISelDAG
 ; RUN: llc < %s -mtriple=x86_64-apple-darwin -pre-RA-sched=linearize | FileCheck %s --check-prefix=pre-RA
 
-	%"struct.clang::Action" = type { %"struct.clang::ActionBase" }
-	%"struct.clang::ActionBase" = type { ptr }
-	%"struct.clang::ActionBase::ActionResult<0u>" = type { ptr, i8 }
+	%"struct.tsuki::Action" = type { %"struct.tsuki::ActionBase" }
+	%"struct.tsuki::ActionBase" = type { ptr }
+	%"struct.tsuki::ActionBase::ActionResult<0u>" = type { ptr, i8 }
 @NumTrials = internal global i32 10000000		; <ptr> [#uses=2]
-@llvm.used = appending global [1 x ptr] [ ptr @_Z25RawPointerPerformanceTestPvRN5clang6ActionE ], section "llvm.metadata"		; <ptr> [#uses=0]
+@llvm.used = appending global [1 x ptr] [ ptr @_Z25RawPointerPerformanceTestPvRN5tsuki6ActionE ], section "llvm.metadata"		; <ptr> [#uses=0]
 
-define void @_Z25RawPointerPerformanceTestPvRN5clang6ActionE(ptr %Val, ptr %Actions) nounwind {
-; CHECK-LABEL: _Z25RawPointerPerformanceTestPvRN5clang6ActionE:
+define void @_Z25RawPointerPerformanceTestPvRN5tsuki6ActionE(ptr %Val, ptr %Actions) nounwind {
+; CHECK-LABEL: _Z25RawPointerPerformanceTestPvRN5tsuki6ActionE:
 ; CHECK:       ## %bb.0: ## %entry
 ; CHECK-NEXT:    cmpl $0, _NumTrials(%rip)
 ; CHECK-NEXT:    je LBB0_4
@@ -41,7 +41,7 @@ define void @_Z25RawPointerPerformanceTestPvRN5clang6ActionE(ptr %Val, ptr %Acti
 ; CHECK-NEXT:  LBB0_4: ## %return
 ; CHECK-NEXT:    retq
 ;
-; pre-RA-LABEL: _Z25RawPointerPerformanceTestPvRN5clang6ActionE:
+; pre-RA-LABEL: _Z25RawPointerPerformanceTestPvRN5tsuki6ActionE:
 ; pre-RA:       ## %bb.0: ## %entry
 ; pre-RA-NEXT:    cmpl $0, _NumTrials(%rip)
 ; pre-RA-NEXT:    je LBB0_4
@@ -71,13 +71,13 @@ define void @_Z25RawPointerPerformanceTestPvRN5clang6ActionE(ptr %Val, ptr %Acti
 ; pre-RA-NEXT:  LBB0_4: ## %return
 ; pre-RA-NEXT:    retq
 entry:
-  %i = alloca %"struct.clang::ActionBase::ActionResult<0u>", align 8
+  %i = alloca %"struct.tsuki::ActionBase::ActionResult<0u>", align 8
   %i1 = load i32, ptr @NumTrials, align 4
   %i2 = icmp eq i32 %i1, 0
   br i1 %i2, label %return, label %bb.nph
 
 bb.nph:                                           ; preds = %entry
-  %mrv_gep1 = getelementptr %"struct.clang::ActionBase::ActionResult<0u>", ptr %i, i64 0, i32 1
+  %mrv_gep1 = getelementptr %"struct.tsuki::ActionBase::ActionResult<0u>", ptr %i, i64 0, i32 1
   br label %bb
 
 bb:                                               ; preds = %bb, %bb.nph

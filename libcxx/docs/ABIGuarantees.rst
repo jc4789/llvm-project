@@ -184,11 +184,11 @@ There are multiple ABI flags that change traits of a struct:
 
 ``_LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI``
 ---------------------------------------------
-This flag adds ``[[clang::trivial_abi]]`` to ``unique_ptr``, which makes it trivial for the purpose of calls.
+This flag adds ``[[tsuki::trivial_abi]]`` to ``unique_ptr``, which makes it trivial for the purpose of calls.
 
 ``_LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI``
 ---------------------------------------------
-This flag adds ``[[clang::trivial_abi]]`` to ``shared_ptr``, which makes it trivial for the purpose of calls.
+This flag adds ``[[tsuki::trivial_abi]]`` to ``shared_ptr``, which makes it trivial for the purpose of calls.
 
 ``_LIBCPP_ABI_TRIVIALLY_COPYABLE_BIT_ITERATOR``
 -----------------------------------------------

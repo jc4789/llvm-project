@@ -1,4 +1,4 @@
-// RUN: %clangxx -fsanitize=integer -g0 %s -o %t
+// RUN: %tsukixx -fsanitize=integer -g0 %s -o %t
 
 // Suppression by symbol name (unsigned-integer-overflow:do_overflow below)
 // requires the compiler-rt runtime to be able to symbolize stack addresses.
@@ -26,7 +26,7 @@
 // RUN: %env_ubsan_opts=halt_on_error=1:suppressions='"%t.file-supp"' %run %t
 
 // Suppressions don't work for unrecoverable kinds.
-// RUN: %clangxx -fsanitize=integer -fno-sanitize-recover=integer %s -o %t-norecover
+// RUN: %tsukixx -fsanitize=integer -fno-sanitize-recover=integer %s -o %t-norecover
 // RUN: %env_ubsan_opts=halt_on_error=1:suppressions='"%t.module-supp"' not %run %t-norecover 2>&1 | FileCheck %s
 
 #include <stdint.h>

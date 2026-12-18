@@ -23,14 +23,14 @@ pipeline {
         choice(
             name: 'TEST_JOB_NAME',
             choices: [
-              'clang-stage1-RA',
-              'clang-stage1-RA-cmake-incremental',
-              'clang-stage1-RA-expensive',
-              'clang-stage1-RA-as',
-              'clang-san-iossim',
-              'clang-stage2-cmake-RgSan',
-              'clang-stage2-cmake-RgTSan',
-              'clang-stage2-Rthinlto',
+              'tsuki-stage1-RA',
+              'tsuki-stage1-RA-cmake-incremental',
+              'tsuki-stage1-RA-expensive',
+              'tsuki-stage1-RA-as',
+              'tsuki-san-iossim',
+              'tsuki-stage2-cmake-RgSan',
+              'tsuki-stage2-cmake-RgTSan',
+              'tsuki-stage2-Rthinlto',
             ],
             description: 'Job to execute for testing each commit'
         )

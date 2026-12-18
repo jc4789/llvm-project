@@ -9,7 +9,7 @@ config.name = "MemorySanitizer" + getattr(config, "name_suffix", "default")
 config.test_source_root = os.path.dirname(__file__)
 
 # Setup default compiler flags used with -fsanitize=memory option.
-clang_msan_cflags = (
+tsuki_msan_cflags = (
     [
         "-fsanitize=memory",
         "-mno-omit-leaf-frame-pointer",
@@ -21,25 +21,25 @@ clang_msan_cflags = (
 )
 # Some Msan tests leverage backtrace() which requires libexecinfo on FreeBSD.
 if config.target_os == "FreeBSD":
-    clang_msan_cflags += ["-lexecinfo", "-fPIC"]
+    tsuki_msan_cflags += ["-lexecinfo", "-fPIC"]
 # On SystemZ we need -mbackchain to make the fast unwinder work.
 if config.target_arch == "s390x":
-    clang_msan_cflags.append("-mbackchain")
-clang_msan_cxxflags = config.cxx_mode_flags + clang_msan_cflags
+    tsuki_msan_cflags.append("-mbackchain")
+tsuki_msan_cxxflags = config.cxx_mode_flags + tsuki_msan_cflags
 
 # Flags for KMSAN invocation. This is C-only, we're not interested in C++.
-clang_kmsan_cflags = (
+tsuki_kmsan_cflags = (
     ["-fsanitize=kernel-memory"] + [config.target_cflags] + config.debug_info_flags
 )
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.clang] + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + compile_flags) + " "
 
 
-config.substitutions.append(("%clang_msan ", build_invocation(clang_msan_cflags)))
-config.substitutions.append(("%clangxx_msan ", build_invocation(clang_msan_cxxflags)))
-config.substitutions.append(("%clang_kmsan ", build_invocation(clang_kmsan_cflags)))
+config.substitutions.append(("%tsuki_msan ", build_invocation(tsuki_msan_cflags)))
+config.substitutions.append(("%tsukixx_msan ", build_invocation(tsuki_msan_cxxflags)))
+config.substitutions.append(("%tsuki_kmsan ", build_invocation(tsuki_kmsan_cflags)))
 
 # Default test suffixes.
 config.suffixes = [".c", ".cpp"]

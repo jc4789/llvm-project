@@ -12,19 +12,19 @@ lldb_tablegen("SymbolFileDWARFPropertiesEnum") {
 static_library("DWARF") {
   output_name = "lldbPluginSymbolFileDWARF"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
     ":SymbolFileDWARFProperties",
     ":SymbolFileDWARFPropertiesEnum",
-    "//clang/lib/AST",
-    "//clang/lib/Basic",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
     "//lldb/source/Core",
     "//lldb/source/Expression",
     "//lldb/source/Host",
     "//lldb/source/Interpreter",
-    "//lldb/source/Plugins/ExpressionParser/Clang",
+    "//lldb/source/Plugins/ExpressionParser/Tsuki",
 
     #"//lldb/source/Plugins/Language/CPlusPlus", # 3-hop dependency cycle.
     "//lldb/source/Plugins/Language/ObjC",
@@ -33,7 +33,7 @@ static_library("DWARF") {
     "//lldb/source/Utility",
     "//lldb/source/ValueObject",
 
-    #"//lldb/source/Plugins/TypeSystem/Clang", # Dependency cycle.
+    #"//lldb/source/Plugins/TypeSystem/Tsuki", # Dependency cycle.
     "//llvm/lib/DebugInfo/DWARF",
     "//llvm/lib/Support",
   ]
@@ -44,7 +44,7 @@ static_library("DWARF") {
     "AppleDWARFIndex.cpp",
     "DIERef.cpp",
     "DWARFASTParser.cpp",
-    "DWARFASTParserClang.cpp",
+    "DWARFASTParserTsuki.cpp",
     "DWARFAttribute.cpp",
     "DWARFBaseDIE.cpp",
     "DWARFCompileUnit.cpp",

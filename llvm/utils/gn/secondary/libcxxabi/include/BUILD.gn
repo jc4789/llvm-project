@@ -1,4 +1,4 @@
-import("//clang/resource_dir.gni")
+import("//tsuki/resource_dir.gni")
 
 copy("include") {
   sources = [

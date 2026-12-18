@@ -1,0 +1,15 @@
+add_tsuki_unittest(IndexTests
+  IndexTests.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiFrontend
+  tsukiIndex
+  tsukiLex
+  tsukiSerialization
+  tsukiTooling
+  tsukiUnifiedSymbolResolution
+  LLVM_COMPONENTS
+  ${LLVM_TARGETS_TO_BUILD}
+  Support
+  )

@@ -773,7 +773,7 @@ Error MinimalSymbolDumper::visitKnownRecord(CVSymbol &CVR, InlineSiteSym &IS) {
     case BinaryAnnotationsOpCode::ChangeCodeLength:
       formatCodeLength(Annot.U1);
       // Apparently this annotation updates the code offset. It's hard to make
-      // MSVC produce this opcode, but clang uses it, and debuggers seem to use
+      // MSVC produce this opcode, but tsuki uses it, and debuggers seem to use
       // this interpretation.
       CodeOffset += Annot.U1;
       break;

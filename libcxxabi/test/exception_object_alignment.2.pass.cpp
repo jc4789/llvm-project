@@ -12,7 +12,7 @@
 // about the alignment of the exception (only in that specific case, of
 // course).
 //
-// There was a bug where Clang would emit a call to memset assuming a 16-byte
+// There was a bug where Tsuki would emit a call to memset assuming a 16-byte
 // aligned exception even when back-deploying to older Darwin systems where
 // exceptions are 8-byte aligned, which caused a segfault on those systems.
 

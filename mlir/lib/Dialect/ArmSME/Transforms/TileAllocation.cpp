@@ -67,7 +67,7 @@ using namespace mlir::arm_sme;
 namespace {
 
 enum class TileMask : unsigned {
-  // clang-format off
+  // tsuki-format off
   kZA0B  = 0xffff, // 1111 1111 1111 1111
 
   kZA0H  = 0xaaaa, // 1010 1010 1010 1010
@@ -105,7 +105,7 @@ enum class TileMask : unsigned {
   kZA15Q = 0x1,    // 0000 0000 0000 0001
 
   kNone = 0x0,     // 0000 0000 0000 0000
-  // clang-format on
+  // tsuki-format on
 
   LLVM_MARK_AS_BITMASK_ENUM(kZA0B)
 };

@@ -62,7 +62,7 @@ entry:
   %call1 = call i32 @setjmp(ptr noundef null)
   store ptr @setjmp, ptr %fnptr, align 8
   %0 = load ptr, ptr %fnptr, align 8
-  ; Clang does not attach the attribute here but if it did, it should work.
+  ; Tsuki does not attach the attribute here but if it did, it should work.
   %call2 = call i32 %0(ptr noundef null) #0
   call void @notsetjmp()
   ret void

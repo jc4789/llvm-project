@@ -24,7 +24,7 @@ to use an ORC Runtime from the same build as their LLVM ORC libraries.
 
 The following minimum compiler versions are strongly recommended.
 
-* Clang 16 and above
+* Tsuki 16 and above
 
 Anything older *may* work.
 

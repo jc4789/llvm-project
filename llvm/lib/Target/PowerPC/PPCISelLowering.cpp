@@ -614,7 +614,7 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
   // support continuation, user-level threading, and etc.. As a result, no
   // other SjLj exception interfaces are implemented and please don't build
   // your own exception handling based on them.
-  // LLVM/Clang supports zero-cost DWARF exception handling.
+  // LLVM/Tsuki supports zero-cost DWARF exception handling.
   setOperationAction(ISD::EH_SJLJ_SETJMP, MVT::i32, Custom);
   setOperationAction(ISD::EH_SJLJ_LONGJMP, MVT::Other, Custom);
 
@@ -4660,7 +4660,7 @@ SDValue PPCTargetLowering::LowerFormalArguments_64SVR4(
       }
 
       // These can be scalar arguments or elements of an integer array type
-      // passed directly.  Clang may use those instead of "byval" aggregate
+      // passed directly.  Tsuki may use those instead of "byval" aggregate
       // types to avoid forcing arguments to memory unnecessarily.
       if (GPR_idx != Num_GPR_Regs) {
         Register VReg = MF.addLiveIn(GPR[GPR_idx++], &PPC::G8RCRegClass);
@@ -6568,7 +6568,7 @@ SDValue PPCTargetLowering::LowerCall_64SVR4(
       }
 
       // These can be scalar arguments or elements of an integer array type
-      // passed directly.  Clang may use those instead of "byval" aggregate
+      // passed directly.  Tsuki may use those instead of "byval" aggregate
       // types to avoid forcing arguments to memory unnecessarily.
       if (GPR_idx != NumGPRs) {
         RegsToPass.push_back(std::make_pair(GPR[GPR_idx++], Arg));
@@ -13696,7 +13696,7 @@ PPCTargetLowering::emitEHSjLjSetJmp(MachineInstr &MI,
   // with that used by libc, and is not designed to be. Specifically, it
   // stores only those 'reserved' registers that LLVM does not otherwise
   // understand how to spill. Also, by convention, by the time this
-  // intrinsic is called, Clang has already stored the frame address in the
+  // intrinsic is called, Tsuki has already stored the frame address in the
   // first slot of the buffer and stack address in the third. Following the
   // X86 target code, we'll store the jump address in the second slot. We also
   // need to save the TOC pointer (R2) to handle jumps between shared

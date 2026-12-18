@@ -1,5 +1,5 @@
 // Checks how we print the developer note "hwasan_dev_note_heap_rb_distance".
-// RUN: %clang_hwasan %s -o %t
+// RUN: %tsuki_hwasan %s -o %t
 // RUN: not %run %t 10 2>&1 | FileCheck %s --check-prefix=D10
 // RUN: not %run %t 42 2>&1 | FileCheck %s --check-prefix=D42
 

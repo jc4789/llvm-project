@@ -321,7 +321,7 @@ std::vector<std::string> objdump::MAttrs;
 bool objdump::ShowRawInsn;
 bool objdump::LeadingAddr;
 static bool Offloading;
-static bool RawClangAST;
+static bool RawTsukiAST;
 bool objdump::Relocations;
 bool objdump::PrintImmHex;
 bool objdump::PrivateHeaders;
@@ -3385,24 +3385,24 @@ static void printUnwindInfo(const ObjectFile *O) {
            "for COFF and MachO object files.\n";
 }
 
-/// Dump the raw contents of the __clangast section so the output can be piped
+/// Dump the raw contents of the __tsukiast section so the output can be piped
 /// into llvm-bcanalyzer.
-static void printRawClangAST(const ObjectFile *Obj) {
+static void printRawTsukiAST(const ObjectFile *Obj) {
   if (outs().is_displayed()) {
     WithColor::error(errs(), ToolName)
-        << "The -raw-clang-ast option will dump the raw binary contents of "
-           "the clang ast section.\n"
+        << "The -raw-tsuki-ast option will dump the raw binary contents of "
+           "the tsuki ast section.\n"
            "Please redirect the output to a file or another program such as "
            "llvm-bcanalyzer.\n";
     return;
   }
 
-  StringRef ClangASTSectionName("__clangast");
+  StringRef TsukiASTSectionName("__tsukiast");
   if (Obj->isCOFF()) {
-    ClangASTSectionName = "clangast";
+    TsukiASTSectionName = "tsukiast";
   }
 
-  std::optional<object::SectionRef> ClangASTSection;
+  std::optional<object::SectionRef> TsukiASTSection;
   for (auto Sec : ToolSectionFilter(*Obj)) {
     StringRef Name;
     if (Expected<StringRef> NameOrErr = Sec.getName())
@@ -3410,17 +3410,17 @@ static void printRawClangAST(const ObjectFile *Obj) {
     else
       consumeError(NameOrErr.takeError());
 
-    if (Name == ClangASTSectionName) {
-      ClangASTSection = Sec;
+    if (Name == TsukiASTSectionName) {
+      TsukiASTSection = Sec;
       break;
     }
   }
-  if (!ClangASTSection)
+  if (!TsukiASTSection)
     return;
 
-  StringRef ClangASTContents =
-      unwrapOrError(ClangASTSection->getContents(), Obj->getFileName());
-  outs().write(ClangASTContents.data(), ClangASTContents.size());
+  StringRef TsukiASTContents =
+      unwrapOrError(TsukiASTSection->getContents(), Obj->getFileName());
+  outs().write(TsukiASTContents.data(), TsukiASTContents.size());
 }
 
 static void printFaultMaps(const ObjectFile *Obj) {
@@ -3579,7 +3579,7 @@ static void dumpObject(ObjectFile *O, StringRef ArchiveName = "",
   Dumper &D = **DumperOrErr;
 
   // Avoid other output when using a raw option.
-  if (!RawClangAST) {
+  if (!RawTsukiAST) {
     outs() << '\n';
     if (!ArchiveName.empty())
       outs() << ArchiveName << "(" << O->getFileName() << ")";
@@ -3639,8 +3639,8 @@ static void dumpObject(ObjectFile *O, StringRef ArchiveName = "",
     printWeakBindTable(O);
 
   // Other special sections:
-  if (RawClangAST)
-    printRawClangAST(O);
+  if (RawTsukiAST)
+    printRawTsukiAST(O);
   if (FaultMapSection)
     printFaultMaps(O);
   if (Offloading)
@@ -3652,7 +3652,7 @@ static void dumpObject(const COFFImportFile *I, const Archive *A,
   StringRef ArchiveName = A ? A->getFileName() : "";
 
   // Avoid other output when using a raw option.
-  if (!RawClangAST)
+  if (!RawTsukiAST)
     outs() << '\n'
            << ArchiveName << "(" << I->getFileName() << ")"
            << ":\tfile format COFF-import-file"
@@ -3901,7 +3901,7 @@ static void parseObjdumpOptions(const llvm::opt::InputArgList &InputArgs) {
   MAttrs = commaSeparatedValues(InputArgs, OBJDUMP_mattr_EQ);
   ShowRawInsn = !InputArgs.hasArg(OBJDUMP_no_show_raw_insn);
   LeadingAddr = !InputArgs.hasArg(OBJDUMP_no_leading_addr);
-  RawClangAST = InputArgs.hasArg(OBJDUMP_raw_clang_ast);
+  RawTsukiAST = InputArgs.hasArg(OBJDUMP_raw_tsuki_ast);
   Relocations = InputArgs.hasArg(OBJDUMP_reloc);
   PrintImmHex =
       InputArgs.hasFlag(OBJDUMP_print_imm_hex, OBJDUMP_no_print_imm_hex, true);
@@ -4133,7 +4133,7 @@ int llvm_objdump_main(int argc, char **argv, const llvm::ToolContext &) {
 
   const bool ShouldDump =
       ArchiveHeaders || Disassemble || DwarfDumpType != DIDT_Null ||
-      DynamicRelocations || FileHeaders || PrivateHeaders || RawClangAST ||
+      DynamicRelocations || FileHeaders || PrivateHeaders || RawTsukiAST ||
       Relocations || SectionHeaders || SectionContents || SymbolTable ||
       DynamicSymbolTable || UnwindInfo || FaultMapSection || Offloading ||
       (MachOOpt &&

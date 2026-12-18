@@ -14,7 +14,7 @@
 ;     return a1.a + a2.a + a3.a;
 ;   }
 ; Compilation flags:
-;   clang -target bpf -S -emit-llvm -O2 t.c
+;   tsuki -target bpf -S -emit-llvm -O2 t.c
 
 ; Function Attrs: mustprogress nofree norecurse nosync nounwind readnone willreturn
 define dso_local i64 @foo2(i64 %a1.coerce, i64 %a2.coerce, i64 %a3.coerce, i64 %a4.coerce, i64 %a5.coerce) local_unnamed_addr #0 {
@@ -53,4 +53,4 @@ attributes #0 = { mustprogress nofree norecurse nosync nounwind readnone willret
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"clang version 16.0.0 (https://github.com/llvm/llvm-project.git 9385660f4ca87d074410a84df89faca313afcb5a)"}
+!2 = !{!"tsuki version 16.0.0 (https://github.com/llvm/llvm-project.git 9385660f4ca87d074410a84df89faca313afcb5a)"}

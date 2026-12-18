@@ -20,7 +20,7 @@
 #include <stdbool.h>
 
 bool Everything = false; // do it also with 3 levels of optimization
-bool DoClang = false;
+bool DoTsuki = false;
 
 static bool isDirectory(char *path);
 static bool isExecutable(char *path);
@@ -324,10 +324,10 @@ bool lookforIn(char *lookfor, const char *format, pid_t child) {
         strcat(path, "/");
     }
     if (options & DoCPP) {
-        strcat(path, DoClang ? "clang++" : "g++-4.2");
+        strcat(path, DoTsuki ? "tsuki++" : "g++-4.2");
     }
     else {
-        strcat(path, DoClang ? "clang" : "gcc-4.2");
+        strcat(path, DoTsuki ? "tsuki" : "gcc-4.2");
     }
     [pa addPointer:gcstrcpy1(path)];
     if (options & DoOBJC) {
@@ -387,7 +387,7 @@ bool lookforIn(char *lookfor, const char *format, pid_t child) {
     else if (options & DoDashO2) strcat(path, "-O2");
     else if (options & DoDashOs) strcat(path, "-Os");
     if (wantsC99) strcat(path, "-C99");
-    strcat(path, DoClang ? "-clang" : "-gcc");
+    strcat(path, DoTsuki ? "-tsuki" : "-gcc");
     strcat(path, "-bin");
     TestFileExe *result = [TestFileExe new];
     result.binaryName = gcstrcpy1(path); // could snarf copy in pa
@@ -579,10 +579,10 @@ void help(const char *whoami) {
     printf("Usage: %s [-fast] [-e] [-dyld librarypath] [gcc4.2dir] [-- | source1 ...]\n", whoami);
     printf("     -fast              don't recompile if binary younger than source\n");
     printf("     -open              only run tests that are thought to still be unresolved\n");
-    printf("     -clang             use the clang and clang++ compilers\n");
+    printf("     -tsuki             use the tsuki and tsuki++ compilers\n");
     printf("     -e                 compile all variations also with -Os, -O2, -O3\n");
     printf("     -dyld p            override DYLD_LIBRARY_PATH and DYLD_FRAMEWORK_PATH to p when running tests\n");
-    printf("     <compilerpath>     directory containing gcc-4.2 (or clang) that you wish to use to compile the tests\n");
+    printf("     <compilerpath>     directory containing gcc-4.2 (or tsuki) that you wish to use to compile the tests\n");
     printf("     --                 assume stdin is a grep CON" "FIG across the test sources\n");
     printf("     otherwise treat each remaining argument as a single test file source\n");
     printf("%s will compile and run individual test files under a variety of compilers, c, obj-c, c++, and objc++\n", whoami);
@@ -647,8 +647,8 @@ int main(int argc, char *argv[]) {
             --argc;
             ++argv;
         }
-        else if (!strcmp(argv[1], "-clang")) {
-            DoClang = true;
+        else if (!strcmp(argv[1], "-tsuki")) {
+            DoTsuki = true;
             --argc;
             ++argv;
         }

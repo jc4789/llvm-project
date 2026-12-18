@@ -27,7 +27,7 @@ function(add_startup_object name)
       OUTPUT_NAME ${name}.o
   )
 
-  # Make an executable target of relocatable bitcode for clang if needed.
+  # Make an executable target of relocatable bitcode for tsuki if needed.
   if(LLVM_ENABLE_PER_TARGET_RUNTIME_DIR)
     add_executable(${fq_target_name}.exe $<TARGET_OBJECTS:${fq_target_name}>)
     set_target_properties(${fq_target_name}.exe PROPERTIES

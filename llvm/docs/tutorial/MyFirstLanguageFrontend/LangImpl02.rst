@@ -721,7 +721,7 @@ Here is the complete code listing for our running example.
 .. code-block:: bash
 
     # Compile
-    clang++ -g -O3 toy.cpp
+    tsuki++ -g -O3 toy.cpp
     # Run
     ./a.out
 

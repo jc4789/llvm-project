@@ -1,6 +1,6 @@
 // Check that ASan can print reproducer cmdline for failed binary if desired.
 //
-// RUN: %clang_asan %s -o %t-exe
+// RUN: %tsuki_asan %s -o %t-exe
 //
 // RUN: env not %run %t-exe 2>&1 | FileCheck %s
 // RUN: %env_asan_opts=print_cmdline=false not %run %t-exe 2>&1 | FileCheck %s

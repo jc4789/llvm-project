@@ -81,14 +81,14 @@ class DeclContext {
 public:
   using Map = DenseSet<DeclContext *, DeclMapInfo>;
 
-  DeclContext() : DefinedInClangModule(0), Parent(*this) {}
+  DeclContext() : DefinedInTsukiModule(0), Parent(*this) {}
 
   DeclContext(unsigned Hash, uint32_t Line, uint32_t ByteSize, uint16_t Tag,
               StringRef Name, StringRef NameForUniquing, StringRef File,
               const DeclContext &Parent, DWARFDie LastSeenDIE = DWARFDie(),
               unsigned CUId = 0)
       : QualifiedNameHash(Hash), Line(Line), ByteSize(ByteSize), Tag(Tag),
-        DefinedInClangModule(0), Name(Name), NameForUniquing(NameForUniquing),
+        DefinedInTsukiModule(0), Name(Name), NameForUniquing(NameForUniquing),
         File(File), Parent(Parent), LastSeenDIE(LastSeenDIE),
         LastSeenCompileUnitID(CUId) {}
 
@@ -104,8 +104,8 @@ public:
   void setCanonicalDIEOffset(uint32_t Offset) { CanonicalDIEOffset = Offset; }
   llvm::StringRef getCanonicalName() const { return Name; }
 
-  bool isDefinedInClangModule() const { return DefinedInClangModule; }
-  void setDefinedInClangModule(bool Val) { DefinedInClangModule = Val; }
+  bool isDefinedInTsukiModule() const { return DefinedInTsukiModule; }
+  void setDefinedInTsukiModule(bool Val) { DefinedInTsukiModule = Val; }
 
   uint16_t getTag() const { return Tag; }
 
@@ -116,7 +116,7 @@ private:
   uint32_t Line = 0;
   uint32_t ByteSize = 0;
   uint16_t Tag = dwarf::DW_TAG_compile_unit;
-  unsigned DefinedInClangModule : 1;
+  unsigned DefinedInTsukiModule : 1;
   StringRef Name;
   StringRef NameForUniquing;
   StringRef File;
@@ -145,7 +145,7 @@ public:
   /// dsymutil-classic functionality.
   LLVM_ABI PointerIntPair<DeclContext *, 1>
   getChildDeclContext(DeclContext &Context, const DWARFDie &DIE,
-                      CompileUnit &Unit, bool InClangModule);
+                      CompileUnit &Unit, bool InTsukiModule);
 
   DeclContext &getRoot() { return Root; }
 

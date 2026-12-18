@@ -1,13 +1,13 @@
 // RUN: split-file %s %t
 // RUN: cd %t
-// RUN: %clang_pgogen -c shr1.c -o shr1.o -Xclang -fprofile-instrument-path=default_1.profraw
-// RUN: %clang_pgogen -shared shr1.o -o shr1.so -mxcoff-build-id=0x01
+// RUN: %tsuki_pgogen -c shr1.c -o shr1.o -Xtsuki -fprofile-instrument-path=default_1.profraw
+// RUN: %tsuki_pgogen -shared shr1.o -o shr1.so -mxcoff-build-id=0x01
 //
-// RUN: %clangxx_pgogen -c shr2.cpp -o shr2.o -Xclang -fprofile-instrument-path=default_2.profraw
-// RUN: %clangxx_pgogen -shared shr2.o -o shr2.so -mxcoff-build-id=0x02
+// RUN: %tsukixx_pgogen -c shr2.cpp -o shr2.o -Xtsuki -fprofile-instrument-path=default_2.profraw
+// RUN: %tsukixx_pgogen -shared shr2.o -o shr2.so -mxcoff-build-id=0x02
 //
-// RUN: %clang_pgogen -c main.c -o main.o -Xclang -fprofile-instrument-path=default_main.profraw
-// RUN: %clang_pgogen main.o -L%t shr1.so shr2.so -o a.out -mxcoff-build-id=0xFFFFFFFFFFFFFFFF
+// RUN: %tsuki_pgogen -c main.c -o main.o -Xtsuki -fprofile-instrument-path=default_main.profraw
+// RUN: %tsuki_pgogen main.o -L%t shr1.so shr2.so -o a.out -mxcoff-build-id=0xFFFFFFFFFFFFFFFF
 //
 // RUN: %run ./a.out
 //

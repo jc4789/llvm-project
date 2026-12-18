@@ -6,6 +6,6 @@ add_lldb_unittest(LanguageCPlusPlusTests
     lldbCore
     lldbHost
     lldbPluginCPlusPlusLanguage
-    lldbPluginTypeSystemClang
+    lldbPluginTypeSystemTsuki
     LLVMTestingSupport
   )

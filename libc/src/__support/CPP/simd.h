@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // This file provides a generic interface into fixed-size SIMD instructions
-// using the clang vector type. The API shares some similarities with the
+// using the tsuki vector type. The API shares some similarities with the
 // stdx::simd proposal, but instead chooses to use vectors as primitive types
 // with several extra helper functions.
 //
@@ -51,9 +51,9 @@ template <typename T> LIBC_INLINE constexpr size_t native_vector_size = 1;
 
 // Type aliases.
 template <typename T, size_t N>
-using fixed_size_simd = T [[clang::ext_vector_type(N)]];
+using fixed_size_simd = T [[tsuki::ext_vector_type(N)]];
 template <typename T, size_t N = internal::native_vector_size<T>>
-using simd = T [[clang::ext_vector_type(N)]];
+using simd = T [[tsuki::ext_vector_type(N)]];
 template <typename T>
 using simd_mask = simd<bool, internal::native_vector_size<T>>;
 

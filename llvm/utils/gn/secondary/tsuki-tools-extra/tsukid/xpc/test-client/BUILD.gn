@@ -1,0 +1,18 @@
+executable("tsukid-xpc-test-client") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsukid",
+    "//tsuki-tools-extra/tsukid/xpc:conversions",
+    "//tsuki-tools-extra/tsukid/xpc/framework:TsukidXPC.framework",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Format",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Sema",
+    "//tsuki/lib/Tooling",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/Support",
+  ]
+
+  include_dirs = [ "../.." ]
+  sources = [ "TsukidXPCTestClient.cpp" ]
+}

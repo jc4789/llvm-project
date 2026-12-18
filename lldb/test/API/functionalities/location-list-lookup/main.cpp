@@ -5,7 +5,7 @@ void func(int in);
 
 struct Foo {
   int x;
-  [[clang::noinline]] void bar(char **argv);
+  [[tsuki::noinline]] void bar(char **argv);
 };
 
 int main(int argc, char **argv) {

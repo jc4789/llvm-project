@@ -12,7 +12,7 @@
 
 # CHECK:                           Symbols
 # CHECK:        4 | S_COMPILE3 [size = 52]
-# CHECK:            machine = intel x86-x64, Ver = clang version SENTINEL, language = c
+# CHECK:            machine = intel x86-x64, Ver = tsuki version SENTINEL, language = c
 
 .text
 _foo:
@@ -39,7 +39,7 @@ ret
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"clang version SENTINEL" # Null-terminated compiler version string
+	.asciz	"tsuki version SENTINEL" # Null-terminated compiler version string
 	.p2align	2
 .Ltmp8:
 .Ltmp6:

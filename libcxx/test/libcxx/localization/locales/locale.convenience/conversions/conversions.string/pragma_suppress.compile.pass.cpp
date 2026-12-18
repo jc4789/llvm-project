@@ -9,7 +9,7 @@
 // <locale>
 
 // Ensure that users can suppress the wstring_convert deprecation warning
-// using #pragma clang diagnostic ignored around the usage site.
+// using #pragma tsuki diagnostic ignored around the usage site.
 
 // REQUIRES: c++17 || c++20 || c++23
 // UNSUPPORTED: no-wide-characters
@@ -18,11 +18,11 @@
 #include <locale>
 #include <string>
 
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
 void test() {
   std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;
   (void)converter.to_bytes(std::basic_string<char16_t>(u"hello"));
   (void)converter.from_bytes(std::string("hello"));
 }
-#pragma clang diagnostic pop
+#pragma tsuki diagnostic pop

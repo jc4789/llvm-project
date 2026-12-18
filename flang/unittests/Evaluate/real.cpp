@@ -268,8 +268,8 @@ enum FlagBits {
   Inexact = 16,
 };
 
-#ifdef __clang__
-// clang support for fenv.h is broken, so tests of flag settings
+#ifdef __tsuki__
+// tsuki support for fenv.h is broken, so tests of flag settings
 // are disabled.
 inline std::uint32_t FlagsToBits(const RealFlags &) { return 0; }
 #else
@@ -292,7 +292,7 @@ inline std::uint32_t FlagsToBits(const RealFlags &flags) {
   }
   return bits;
 }
-#endif // __clang__
+#endif // __tsuki__
 
 template <typename UINT = std::uint32_t, typename FLT = float, typename REAL>
 void inttest(std::int64_t x, int pass, Rounding rounding) {
@@ -304,7 +304,7 @@ void inttest(std::int64_t x, int pass, Rounding rounding) {
   Integer8 ix{x};
   ValueWithRealFlags<REAL> real;
   real = real.value.FromInteger(ix, false, rounding);
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
   fpenv.ClearFlags();
 #endif
   FLT fcheck = x; // TODO unsigned too
@@ -380,14 +380,14 @@ void subsetTests(int pass, Rounding rounding, std::uint32_t opds) {
     // unary operations
     {
       ValueWithRealFlags<REAL> aint{x.ToWholeNumber()};
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
       fpenv.ClearFlags();
 #endif
       FLT fcheck{std::trunc(fj)};
       auto actualFlags{FlagsToBits(fpenv.CurrentFlags())};
       actualFlags &= ~Inexact; // x86 std::trunc can set Inexact; AINT ain't
       u.f = fcheck;
-#ifndef __clang__
+#ifndef __tsuki__
       if (IsNaN(u.ui)) {
         actualFlags |= InvalidArgument; // x86 std::trunc(NaN) workaround
       }
@@ -402,7 +402,7 @@ void subsetTests(int pass, Rounding rounding, std::uint32_t opds) {
 
     {
       ValueWithRealFlags<REAL> root{x.SQRT(rounding)};
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
       fpenv.ClearFlags();
 #endif
       FLT fcheck{std::sqrt(fj)};
@@ -463,7 +463,7 @@ void subsetTests(int pass, Rounding rounding, std::uint32_t opds) {
       REAL y{typename REAL::Word{std::uint64_t{rk}}};
       {
         ValueWithRealFlags<REAL> sum{x.Add(y, rounding)};
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
         fpenv.ClearFlags();
 #endif
         FLT fcheck{fj + fk};
@@ -480,7 +480,7 @@ void subsetTests(int pass, Rounding rounding, std::uint32_t opds) {
       }
       {
         ValueWithRealFlags<REAL> diff{x.Subtract(y, rounding)};
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
         fpenv.ClearFlags();
 #endif
         FLT fcheck{fj - fk};
@@ -497,7 +497,7 @@ void subsetTests(int pass, Rounding rounding, std::uint32_t opds) {
       }
       {
         ValueWithRealFlags<REAL> prod{x.Multiply(y, rounding)};
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
         fpenv.ClearFlags();
 #endif
         FLT fcheck{fj * fk};
@@ -514,7 +514,7 @@ void subsetTests(int pass, Rounding rounding, std::uint32_t opds) {
       }
       {
         ValueWithRealFlags<REAL> quot{x.Divide(y, rounding)};
-#ifndef __clang__ // broken and also slow
+#ifndef __tsuki__ // broken and also slow
         fpenv.ClearFlags();
 #endif
         FLT fcheck{fj / fk};

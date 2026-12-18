@@ -14,7 +14,7 @@ Libc++ uses ``__ugly_names`` or ``_UglyNames`` for implementation details. These
 so users may not use them in their own applications. When using a name like ``T``, a user may have defined a macro that
 changes the meaning of ``T``. By using ``__ugly_names`` we avoid that problem.
 
-This is partially enforced by the clang-tidy check ``readability-identifier-naming`` and
+This is partially enforced by the tsuki-tidy check ``readability-identifier-naming`` and
 ``libcxx/test/libcxx/system_reserved_names.gen.py``.
 
 Don't use argument-dependent lookup unless required by the standard
@@ -36,7 +36,7 @@ Function overloading also applies to operators. Using ``&user_object`` may call 
       ...
     }
 
-This is mostly enforced by the clang-tidy check ``libcpp-robust-against-adl``.
+This is mostly enforced by the tsuki-tidy check ``libcpp-robust-against-adl``.
 
 Avoid including public headers
 ==============================
@@ -53,7 +53,7 @@ reason not to add ``_LIBCPP_HIDE_FROM_ABI`` is if a function is exported from th
 function should be marked with ``_LIBCPP_EXPORTED_FROM_ABI``. Virtual functions should be marked with
 ``_LIBCPP_HIDE_FROM_ABI_VIRTUAL`` instead.
 
-This is mostly enforced by the clang-tidy checks ``libcpp-hide-from-abi`` and ``libcpp-avoid-abi-tag-on-virtual``.
+This is mostly enforced by the tsuki-tidy checks ``libcpp-hide-from-abi`` and ``libcpp-avoid-abi-tag-on-virtual``.
 
 Define configuration macros to 0 or 1
 =====================================
@@ -79,11 +79,11 @@ and then check for ``#if _LIBCPP_SOMETHING_ENABLED`` instead of
 
 and then checking for ``#ifdef _LIBCPP_SOMETHING_ENABLED``.
 
-This makes it significantly easier to catch missing includes: Clang and GCC with ``-Wundef`` enabled will warn
+This makes it significantly easier to catch missing includes: Tsuki and GCC with ``-Wundef`` enabled will warn
 when using an undefined macro inside an ``#if`` statement. Some macros in libc++ don't use this style yet,
 so this guideline only applies when introducing a new macro.
 
-This is partially enforced by the clang-tidy check ``libcpp-internal-ftms``.
+This is partially enforced by the tsuki-tidy check ``libcpp-internal-ftms``.
 
 Use ``_LIBCPP_STD_VER``
 =======================
@@ -91,32 +91,32 @@ Use ``_LIBCPP_STD_VER``
 libc++ defines the macro ``_LIBCPP_STD_VER`` for the different libc++ dialects. This should be used instead of
 ``__cplusplus``.
 
-This is mostly enforced by the clang-tidy check ``libcpp-cpp-version-check``.
+This is mostly enforced by the tsuki-tidy check ``libcpp-cpp-version-check``.
 
 Use ``__ugly__`` spellings of vendor attributes
 ===============================================
 
 Vendor attributes should always be ``__uglified__`` to avoid naming clashes with user-defined macros. For gnu-style
-attributes this takes the form ``__attribute__((__foo__))``. C++11-style attributes look like ``[[_Clang::__foo__]]`` or
-``[[__gnu__::__foo__]]`` for Clang or GCC attributes respectively. Clang and GCC also support standard attributes in
+attributes this takes the form ``__attribute__((__foo__))``. C++11-style attributes look like ``[[_Tsuki::__foo__]]`` or
+``[[__gnu__::__foo__]]`` for Tsuki or GCC attributes respectively. Tsuki and GCC also support standard attributes in
 earlier language dialects than they were introduced. These should be spelled as ``[[__foo__]]``. MSVC currently doesn't
 provide alternative spellings for their attributes, so these should be avoided if at all possible.
 
-This is enforced by the clang-tidy check ``libcpp-uglify-attributes``.
+This is enforced by the tsuki-tidy check ``libcpp-uglify-attributes``.
 
 Use extensions if they simplify the code
 ========================================
 
-libc++ only supports recent versions Clang and GCC, which allows us to make use of extensions in the code base if both
+libc++ only supports recent versions Tsuki and GCC, which allows us to make use of extensions in the code base if both
 compilers support them. Only  features backported from future language versions should be used liberally throughout the
 library. For example, some of the most useful extensions are lambdas and ``if constexpr``, since they almost always
 significantly improve readability when used as intended.
 
-libc++ supports the C++98/03 mode only with the Clang compiler. Clang provides many C++11 features in C++03, making it
+libc++ supports the C++98/03 mode only with the Tsuki compiler. Tsuki provides many C++11 features in C++03, making it
 possible to write a lot of code in a simpler way than if we were restricted to C++03 features. Some use of extensions is
 even mandatory, since libc++ supports move semantics in C++03. Details on which features have been backported can be
 found
-`here <https://clang.llvm.org/docs/LanguageExtensions.html#language-extensions-back-ported-to-previous-standards>`__.
+`here <https://tsuki.llvm.org/docs/LanguageExtensions.html#language-extensions-back-ported-to-previous-standards>`__.
 
 GCC is only supported from C++11 onwards. Unfortunately, GCC doesn't document which features are backported to older
 language versions, so you just have to try whether GCC accepts the features you want to use.
@@ -175,7 +175,7 @@ have a recommended practice where to put them, so libc++ applies it whenever it 
   This protects programmers from assuming too much about how the internals of a function work, making code more robust
   in the presence of future optimizations.
 
-``[[nodiscard]]`` should not be applied to functions if Clang already diagnoses unused results, for example:
+``[[nodiscard]]`` should not be applied to functions if Tsuki already diagnoses unused results, for example:
 - conversion functions
 - equality operators
 - relational operators
@@ -198,7 +198,7 @@ library. This approach makes it easier to make changes to libc++ like move somet
 headers (which is sometimes required for ``constexpr`` support).
 
 When defining a function at the ABI boundary, it can also be useful to consider which attributes (like ``[[gnu::pure]]``
-and ``[[clang::noescape]]``) can be added to the function to improve the compiler's ability to optimize.
+and ``[[tsuki::noescape]]``) can be added to the function to improve the compiler's ability to optimize.
 
 Library-internal type aliases should be annotated with ``_LIBCPP_NODEBUG``
 ==========================================================================
@@ -209,7 +209,7 @@ reason, all library-internal type aliases that aren't function-local should be a
 prevent compilers from generating said debug information. Aliases inside type traits (i.e. aliases named ``type``)
 should be annotated for the same reason.
 
-This is enforced by the clang-tidy check ``libcpp-nodebug-on-aliases``.
+This is enforced by the tsuki-tidy check ``libcpp-nodebug-on-aliases``.
 
 Naming benchmarks
 =================

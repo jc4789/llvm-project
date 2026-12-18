@@ -9,13 +9,13 @@
        export *
      }
 EOF
-   clang -D BAR_H -E -o Bar.h modules.m
-   clang -D FOO_H -E -o Foo.h modules.m
-   clang -D ODR_VIOLATION_C -E -o odr_violation.c modules.m
-   clang -c -fmodules -fmodule-map-file=modules.modulemap \
+   tsuki -D BAR_H -E -o Bar.h modules.m
+   tsuki -D FOO_H -E -o Foo.h modules.m
+   tsuki -D ODR_VIOLATION_C -E -o odr_violation.c modules.m
+   tsuki -c -fmodules -fmodule-map-file=modules.modulemap \
      -g -gmodules -fmodules-cache-path=. \
-     -Xclang -fdisable-module-hash modules.m -o 1.o
-   clang -c -g odr_violation.c -o 2.o
+     -Xtsuki -fdisable-module-hash modules.m -o 1.o
+   tsuki -c -g odr_violation.c -o 2.o
 */
 
 // RUN: dsymutil --linker classic -f -oso-prepend-path=%p/../Inputs/modules \

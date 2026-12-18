@@ -1,0 +1,98 @@
+import("//tsuki/lib/StaticAnalyzer/Frontend/enable.gni")
+import("//llvm/utils/gn/build/write_cmake_config.gni")
+import("enable.gni")
+
+config("tsuki-tidy-config_Config") {
+  visibility = [ ":tsuki-tidy-config" ]
+  include_dirs = [ "$target_gen_dir" ]
+}
+
+write_cmake_config("tsuki-tidy-config") {
+  input = "tsuki-tidy-config.h.cmake"
+  output = "$target_gen_dir/tsuki-tidy-config.h"
+  values = []
+
+  if (tsuki_tidy_enable_static_analyzer) {
+    values += [ "TSUKI_TIDY_ENABLE_STATIC_ANALYZER=1" ]
+  } else {
+    values += [ "TSUKI_TIDY_ENABLE_STATIC_ANALYZER=" ]
+  }
+
+  # FIXME: Add option for this?
+  values += [ "TSUKI_TIDY_ENABLE_QUERY_BASED_CUSTOM_CHECKS=1" ]
+
+  # Let targets depending on this find the generated file.
+  public_configs = [ ":tsuki-tidy-config_Config" ]
+}
+
+static_library("tsuki-tidy") {
+  output_name = "tsukiTidy"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    ":tsuki-tidy-config",
+    "//tsuki/include/tsuki/StaticAnalyzer/Checkers",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Format",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Rewrite",
+    "//tsuki/lib/Sema",
+    "//tsuki/lib/Serialization",
+    "//tsuki/lib/Tooling",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/Support",
+  ]
+
+  if (tsuki_tidy_enable_static_analyzer) {
+    deps += [
+      "//tsuki/lib/StaticAnalyzer/Core",
+      "//tsuki/lib/StaticAnalyzer/Frontend",
+    ]
+  }
+
+  sources = [
+    "TsukiTidy.cpp",
+    "TsukiTidyCheck.cpp",
+    "TsukiTidyDiagnosticConsumer.cpp",
+    "TsukiTidyModule.cpp",
+    "TsukiTidyOptions.cpp",
+    "TsukiTidyProfiling.cpp",
+    "ExpandModularHeadersPPCallbacks.cpp",
+    "GlobList.cpp",
+    "NoLintDirectiveHandler.cpp",
+  ]
+}
+
+group("all-checks") {
+  # If you add a check, also add it to TsukiTidyForceLinker.h.
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy/abseil",
+    "//tsuki-tools-extra/tsuki-tidy/altera",
+    "//tsuki-tools-extra/tsuki-tidy/android",
+    "//tsuki-tools-extra/tsuki-tidy/boost",
+    "//tsuki-tools-extra/tsuki-tidy/bugprone",
+    "//tsuki-tools-extra/tsuki-tidy/cert",
+    "//tsuki-tools-extra/tsuki-tidy/concurrency",
+    "//tsuki-tools-extra/tsuki-tidy/cppcoreguidelines",
+    "//tsuki-tools-extra/tsuki-tidy/custom",
+    "//tsuki-tools-extra/tsuki-tidy/darwin",
+    "//tsuki-tools-extra/tsuki-tidy/fuchsia",
+    "//tsuki-tools-extra/tsuki-tidy/google",
+    "//tsuki-tools-extra/tsuki-tidy/linuxkernel",
+    "//tsuki-tools-extra/tsuki-tidy/llvm",
+    "//tsuki-tools-extra/tsuki-tidy/llvmlibc",
+    "//tsuki-tools-extra/tsuki-tidy/misc",
+    "//tsuki-tools-extra/tsuki-tidy/modernize",
+    "//tsuki-tools-extra/tsuki-tidy/objc",
+    "//tsuki-tools-extra/tsuki-tidy/openmp",
+    "//tsuki-tools-extra/tsuki-tidy/performance",
+    "//tsuki-tools-extra/tsuki-tidy/portability",
+    "//tsuki-tools-extra/tsuki-tidy/readability",
+    "//tsuki-tools-extra/tsuki-tidy/zircon",
+  ]
+  if (tsuki_tidy_enable_static_analyzer) {
+    deps += [ "//tsuki-tools-extra/tsuki-tidy/mpi" ]
+  }
+}

@@ -1,7 +1,7 @@
-// RUN: %clangxx -fsanitize=realtime %s -o %t
+// RUN: %tsukixx -fsanitize=realtime %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
-// RUN: %clangxx %s -fsanitize=realtime -o - -S -emit-llvm | FileCheck %s --check-prefix=CHECK-ENABLED-IR
-// RUN: %clangxx %s -o - -S -emit-llvm | FileCheck %s --check-prefix=CHECK-DISABLED-IR
+// RUN: %tsukixx %s -fsanitize=realtime -o - -S -emit-llvm | FileCheck %s --check-prefix=CHECK-ENABLED-IR
+// RUN: %tsukixx %s -o - -S -emit-llvm | FileCheck %s --check-prefix=CHECK-DISABLED-IR
 // UNSUPPORTED: ios
 
 #include <stdio.h>
@@ -9,7 +9,7 @@
 
 #include "sanitizer/rtsan_interface.h"
 
-void violation() [[clang::nonblocking]] {
+void violation() [[tsuki::nonblocking]] {
   void *ptr;
   {
     __rtsan::ScopedDisabler disabler{};

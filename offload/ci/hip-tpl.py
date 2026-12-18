@@ -75,8 +75,8 @@ with worker.run(
     )
     check_test_suite_build_dir(test_suite_src, test_suite_build_dir)
     compiler_bin_dir = w.in_workdir(os.path.join(llvmbuilddir, "bin"))
-    clang = os.path.join(compiler_bin_dir, "clang")
-    clangxx = os.path.join(compiler_bin_dir, "clang++")
+    tsuki = os.path.join(compiler_bin_dir, "tsuki")
+    tsukixx = os.path.join(compiler_bin_dir, "tsuki++")
 
     with w.step("configure llvm", halt_on_fail=True):
         w.run_command(
@@ -113,8 +113,8 @@ with worker.run(
                 f"-DAMDGPU_ARCHS={w.args.amdgpu_arch}",
                 f"-DTEST_SUITE_SUBDIRS=External",
                 f"-DEXTERNAL_HIP_TESTS_KOKKOS=ON",
-                f"-DCMAKE_C_COMPILER={clang}",
-                f"-DCMAKE_CXX_COMPILER={clangxx}",
+                f"-DCMAKE_C_COMPILER={tsuki}",
+                f"-DCMAKE_CXX_COMPILER={tsukixx}",
             ]
         )
 

@@ -10,7 +10,7 @@ std::int64_t double_up(const std::int64_t x) { return x * 2; }
 }  // namespace
 
 // Using DoNotOptimize on types like BitRef seem to cause a lot of problems
-// with the inline assembly on both GCC and Clang.
+// with the inline assembly on both GCC and Tsuki.
 struct BitRef {
   int index;
   unsigned char& byte;

@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_MEMORY
 #define _LIBCPP_MEMORY
 
-// clang-format off
+// tsuki-format off
 
 /*
     memory synopsis
@@ -935,7 +935,7 @@ template<class Pointer = void, class Smart, class... Args>
 
 */
 
-// clang-format on
+// tsuki-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/memory>

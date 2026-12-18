@@ -56,7 +56,7 @@ for.body:                                         ; preds = %for.body.lr.ph, %if
   store i32 0, ptr %persistent, align 4
   call void @llvm.lifetime.start.p0(ptr nonnull %personalized) #4
   store i32 0, ptr %personalized, align 4
-  %call = call zeroext i1 @lookupType(ptr noundef nonnull %persistent, ptr noundef nonnull %personalized) #8, !clang.arc.no_objc_arc_exceptions !15
+  %call = call zeroext i1 @lookupType(ptr noundef nonnull %persistent, ptr noundef nonnull %personalized) #8, !tsuki.arc.no_objc_arc_exceptions !15
   br i1 %call, label %if.then, label %if.end19
 
 if.then:                                          ; preds = %for.body
@@ -65,12 +65,12 @@ if.then:                                          ; preds = %for.body
   br i1 %cmp1.not, label %if.end, label %if.then2
 
 if.then2:                                         ; preds = %if.then
-  %call34 = call ptr @getnsstr() #8 [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !clang.arc.no_objc_arc_exceptions !15
-  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call34) #4
-  call void @llvm.objc.release(ptr null) #4, !clang.imprecise_release !15
-  %call56 = call ptr @getnsstr() #8 [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !clang.arc.no_objc_arc_exceptions !15
-  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call56) #4
-  call void @llvm.objc.release(ptr null) #4, !clang.imprecise_release !15
+  %call34 = call ptr @getnsstr() #8 [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !tsuki.arc.no_objc_arc_exceptions !15
+  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call34) #4
+  call void @llvm.objc.release(ptr null) #4, !tsuki.imprecise_release !15
+  %call56 = call ptr @getnsstr() #8 [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !tsuki.arc.no_objc_arc_exceptions !15
+  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call56) #4
+  call void @llvm.objc.release(ptr null) #4, !tsuki.imprecise_release !15
   br label %if.end
 
 if.end:                                           ; preds = %if.then2, %if.then
@@ -81,9 +81,9 @@ if.end:                                           ; preds = %if.then2, %if.then
   br i1 %cmp7.not, label %if.end11, label %if.then8
 
 if.then8:                                         ; preds = %if.end
-  %call910 = call ptr @getnsstr() #8 [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !clang.arc.no_objc_arc_exceptions !15
-  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call910) #4
-  call void @llvm.objc.release(ptr %path.0) #4, !clang.imprecise_release !15
+  %call910 = call ptr @getnsstr() #8 [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !tsuki.arc.no_objc_arc_exceptions !15
+  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call910) #4
+  call void @llvm.objc.release(ptr %path.0) #4, !tsuki.imprecise_release !15
   br label %if.end11
 
 if.end11:                                         ; preds = %if.then8, %if.end
@@ -92,21 +92,21 @@ if.end11:                                         ; preds = %if.then8, %if.end
   br i1 %cmp12.not, label %if.else, label %if.then13
 
 if.then13:                                        ; preds = %if.end11
-  %call14 = call ptr @objc_msgSend(ptr noundef nonnull %path.1, ptr noundef %0) #8, !clang.arc.no_objc_arc_exceptions !15
-  %call15 = call i32 (ptr, ...) @printf(ptr noundef nonnull dereferenceable(1) @.str, ptr noundef %call14) #8, !clang.arc.no_objc_arc_exceptions !15
+  %call14 = call ptr @objc_msgSend(ptr noundef nonnull %path.1, ptr noundef %0) #8, !tsuki.arc.no_objc_arc_exceptions !15
+  %call15 = call i32 (ptr, ...) @printf(ptr noundef nonnull dereferenceable(1) @.str, ptr noundef %call14) #8, !tsuki.arc.no_objc_arc_exceptions !15
   br label %if.end18
 
 if.else:                                          ; preds = %if.end11
   %4 = load ptr, ptr @"OBJC_CLASSLIST_REFERENCES_$_", align 8
-  %call1617 = call ptr (ptr, ptr, ptr, ...) @objc_msgSend(ptr noundef %4, ptr noundef %1, ptr noundef nonnull @_unnamed_cfstring_, ptr noundef null) #8 [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !clang.arc.no_objc_arc_exceptions !15
-  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call1617) #4
-  call void @llvm.objc.release(ptr %call1617) #4, !clang.imprecise_release !15
+  %call1617 = call ptr (ptr, ptr, ptr, ...) @objc_msgSend(ptr noundef %4, ptr noundef %1, ptr noundef nonnull @_unnamed_cfstring_, ptr noundef null) #8 [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ], !tsuki.arc.no_objc_arc_exceptions !15
+  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call1617) #4
+  call void @llvm.objc.release(ptr %call1617) #4, !tsuki.imprecise_release !15
   br label %if.end18
 
 if.end18:                                         ; preds = %if.else, %if.then13
   %.pre-phi = phi ptr [ null, %if.else ], [ %path.1, %if.then13 ]
-  call void @llvm.objc.release(ptr %name.0) #4, !clang.imprecise_release !15
-  call void @llvm.objc.release(ptr %.pre-phi) #4, !clang.imprecise_release !15
+  call void @llvm.objc.release(ptr %name.0) #4, !tsuki.imprecise_release !15
+  call void @llvm.objc.release(ptr %.pre-phi) #4, !tsuki.imprecise_release !15
   br label %if.end19
 
 if.end19:                                         ; preds = %if.end18, %for.body
@@ -124,7 +124,7 @@ declare void @llvm.lifetime.start.p0(ptr nocapture) #2
 declare void @llvm.lifetime.end.p0(ptr nocapture) #2
 
 ; Function Attrs: inaccessiblememonly mustprogress nocallback nofree nosync nounwind willreturn
-declare void @llvm.objc.clang.arc.noop.use(...) #5
+declare void @llvm.objc.tsuki.arc.noop.use(...) #5
 
 declare zeroext i1 @lookupType(ptr noundef, ptr noundef) #2
 

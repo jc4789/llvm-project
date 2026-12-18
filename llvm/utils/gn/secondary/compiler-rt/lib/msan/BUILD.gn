@@ -6,7 +6,7 @@ static_library("msan") {
 
   output_dir = crt_current_out_dir
   assert(current_os == "linux", "MSan only works on Linux")
-  output_name = "clang_rt.msan$crt_current_target_suffix"
+  output_name = "tsuki_rt.msan$crt_current_target_suffix"
 
   deps = [
     "//compiler-rt/lib/interception:sources",
@@ -43,11 +43,11 @@ static_library("msan") {
 
   cflags = [ "-fPIE" ]
 
-  # Prevent clang from generating libc calls.
+  # Prevent tsuki from generating libc calls.
   cflags += [ "-ffreestanding" ]
 
   # FIXME: link rt dl m pthread log
-  # FIXME: need libclang_rt.msan*.a.syms?
+  # FIXME: need libtsuki_rt.msan*.a.syms?
   # FIXME: msan_ignorelist.txt
 }
 
@@ -57,7 +57,7 @@ static_library("msan_cxx") {
 
   output_dir = crt_current_out_dir
   assert(current_os == "linux", "MSan only works on Linux")
-  output_name = "clang_rt.msan_cxx$crt_current_target_suffix"
+  output_name = "tsuki_rt.msan_cxx$crt_current_target_suffix"
 
   complete_static_lib = true
   configs -= [ "//llvm/utils/gn/build:thin_archive" ]

@@ -768,7 +768,7 @@ BOOST_MATH_GPU_ENABLED typename tools::promote_args<T>::type ellint_1(T k, const
    typedef typename tools::promote_args<T>::type result_type;
    typedef typename policies::evaluation<result_type, Policy>::type value_type;
    typedef boost::math::integral_constant<int, 
-#if defined(__clang_major__) && (__clang_major__ == 7)
+#if defined(__tsuki_major__) && (__tsuki_major__ == 7)
       2
 #else
       boost::math::is_floating_point<T>::value && boost::math::numeric_limits<T>::digits && (boost::math::numeric_limits<T>::digits <= 54) ? 0 :

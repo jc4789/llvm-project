@@ -1016,7 +1016,7 @@ OperandType RecognizableInstr::typeFromString(StringRef Str, bool hasREX_W,
     // immediate encoding is special.
     Switch.Case("GR32", TYPE_Rv);
   }
-  // clang-format off
+  // tsuki-format off
   OperandType Type =
       Switch.Case("i16mem", TYPE_M)
           .Case("i16imm", TYPE_IMM)
@@ -1142,7 +1142,7 @@ OperandType RecognizableInstr::typeFromString(StringRef Str, bool hasREX_W,
           .Case("BNDR", TYPE_BNDR)
           .Case("TILE", TYPE_TMM)
           .Default(TYPE_NONE);
-  // clang-format on
+  // tsuki-format on
 
   if (Type != TYPE_NONE)
     return Type;
@@ -1159,7 +1159,7 @@ OperandEncoding RecognizableInstr::immediateEncodingFromString(StringRef Str,
     Switch.Case("i16imm", ENCODING_IW);
   }
 
-  // clang-format off
+  // tsuki-format off
   OperandEncoding Encoding =
       Switch.Case("i32i8imm", ENCODING_IB)
           .Case("AVX512RC", ENCODING_IRC)
@@ -1191,7 +1191,7 @@ OperandEncoding RecognizableInstr::immediateEncodingFromString(StringRef Str,
           .Case("VR512", ENCODING_IB)
           .Case("TILE", ENCODING_IB)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
 
   if (Encoding != ENCODING_NONE)
     return Encoding;
@@ -1201,7 +1201,7 @@ OperandEncoding RecognizableInstr::immediateEncodingFromString(StringRef Str,
 
 OperandEncoding
 RecognizableInstr::rmRegisterEncodingFromString(StringRef Str, uint8_t OpSize) {
-  // clang-format off
+  // tsuki-format off
   auto Encoding =
       StringSwitch<OperandEncoding>(Str)
           .Case("RST", ENCODING_FP)
@@ -1235,7 +1235,7 @@ RecognizableInstr::rmRegisterEncodingFromString(StringRef Str, uint8_t OpSize) {
           .Case("TILE", ENCODING_RM)
           .Case("TILEPair", ENCODING_RM)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
   if (Encoding != ENCODING_NONE)
     return Encoding;
   errs() << "Unhandled R/M register encoding " << Str << "\n";
@@ -1244,7 +1244,7 @@ RecognizableInstr::rmRegisterEncodingFromString(StringRef Str, uint8_t OpSize) {
 
 OperandEncoding
 RecognizableInstr::roRegisterEncodingFromString(StringRef Str, uint8_t OpSize) {
-  // clang-format off
+  // tsuki-format off
   auto Encoding =
       StringSwitch<OperandEncoding>(Str)
           .Case("GR16", ENCODING_REG)
@@ -1291,7 +1291,7 @@ RecognizableInstr::roRegisterEncodingFromString(StringRef Str, uint8_t OpSize) {
           .Case("TILE", ENCODING_REG)
           .Case("TILEPair", ENCODING_REG)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
 
   if (Encoding != ENCODING_NONE)
     return Encoding;
@@ -1303,7 +1303,7 @@ RecognizableInstr::roRegisterEncodingFromString(StringRef Str, uint8_t OpSize) {
 OperandEncoding
 RecognizableInstr::vvvvRegisterEncodingFromString(StringRef Str,
                                                   uint8_t OpSize) {
-  // clang-format off
+  // tsuki-format off
   auto Encoding =
       StringSwitch<OperandEncoding>(Str)
           .Case("GR8", ENCODING_VVVV)
@@ -1331,7 +1331,7 @@ RecognizableInstr::vvvvRegisterEncodingFromString(StringRef Str,
           .Case("TILE", ENCODING_VVVV)
           .Case("TILEPair", ENCODING_VVVV)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
   if (Encoding != ENCODING_NONE)
     return Encoding;
 
@@ -1342,7 +1342,7 @@ RecognizableInstr::vvvvRegisterEncodingFromString(StringRef Str,
 OperandEncoding
 RecognizableInstr::writemaskRegisterEncodingFromString(StringRef Str,
                                                        uint8_t OpSize) {
-  // clang-format off
+  // tsuki-format off
   auto Encoding =
       StringSwitch<OperandEncoding>(Str)
           .Case("VK1WM", ENCODING_WRITEMASK)
@@ -1353,7 +1353,7 @@ RecognizableInstr::writemaskRegisterEncodingFromString(StringRef Str,
           .Case("VK32WM", ENCODING_WRITEMASK)
           .Case("VK64WM", ENCODING_WRITEMASK)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
 
   if (Encoding != ENCODING_NONE)
     return Encoding;
@@ -1364,7 +1364,7 @@ RecognizableInstr::writemaskRegisterEncodingFromString(StringRef Str,
 
 OperandEncoding RecognizableInstr::memoryEncodingFromString(StringRef Str,
                                                             uint8_t OpSize) {
-  // clang-format off
+  // tsuki-format off
   auto Encoding =
       StringSwitch<OperandEncoding>(Str)
           .Case("i16mem", ENCODING_RM)
@@ -1405,7 +1405,7 @@ OperandEncoding RecognizableInstr::memoryEncodingFromString(StringRef Str,
           .Case("vz32mem", ENCODING_VSIB)
           .Case("vz64mem", ENCODING_VSIB)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
 
   if (Encoding != ENCODING_NONE)
     return Encoding;
@@ -1424,7 +1424,7 @@ RecognizableInstr::relocationEncodingFromString(StringRef Str, uint8_t OpSize) {
     Switch.Case("i16imm", ENCODING_IW);
   }
 
-  // clang-format off
+  // tsuki-format off
   OperandEncoding Encoding =
       Switch.Case("i16imm", ENCODING_Iv)
           .Case("i16i8imm", ENCODING_IB)
@@ -1465,7 +1465,7 @@ RecognizableInstr::relocationEncodingFromString(StringRef Str, uint8_t OpSize) {
           .Case("dstidx32", ENCODING_DI)
           .Case("dstidx64", ENCODING_DI)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
 
   if (Encoding != ENCODING_NONE)
     return Encoding;
@@ -1477,7 +1477,7 @@ RecognizableInstr::relocationEncodingFromString(StringRef Str, uint8_t OpSize) {
 OperandEncoding
 RecognizableInstr::opcodeModifierEncodingFromString(StringRef Str,
                                                     uint8_t OpSize) {
-  // clang-format off
+  // tsuki-format off
   auto Encoding =
       StringSwitch<OperandEncoding>(Str)
           .Case("GR32", ENCODING_Rv)
@@ -1486,7 +1486,7 @@ RecognizableInstr::opcodeModifierEncodingFromString(StringRef Str,
           .Case("GR8", ENCODING_RB)
           .Case("ccode", ENCODING_CC)
           .Default(ENCODING_NONE);
-  // clang-format on
+  // tsuki-format on
   if (Encoding != ENCODING_NONE)
     return Encoding;
 

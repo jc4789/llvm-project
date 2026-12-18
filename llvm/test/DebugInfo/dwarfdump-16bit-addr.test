@@ -1,6 +1,6 @@
 ; Test that llvm-dwarfdump can handle DWARF32 v3 with addr_size = 0x02
 ; Input object file was produced from source containing just "int x;" with
-;   clang -target avr -gdwarf-3 -c dwarfdump-16bit-addr.c
+;   tsuki -target avr -gdwarf-3 -c dwarfdump-16bit-addr.c
 
 ; REQUIRES: avr-registered-target
 ; RUN: llvm-dwarfdump --debug-info %S/Inputs/dwarfdump-16bit-addr.o | FileCheck %s
@@ -12,7 +12,7 @@
 ; CHECK: 0x00000000: Compile Unit: length = 0x00000032, format = DWARF32, version = 0x0003, abbr_offset = 0x0000, addr_size = 0x02 (next unit at 0x00000036)
 
 ; CHECK: 0x0000000b: DW_TAG_compile_unit
-; CHECK:               DW_AT_producer    ("clang version 10.0.0-4ubuntu1 ")
+; CHECK:               DW_AT_producer    ("tsuki version 10.0.0-4ubuntu1 ")
 ; CHECK:               DW_AT_language    (DW_LANG_C99)
 ; CHECK:               DW_AT_name        ("dwarfdump-16bit-addr.c")
 ; CHECK:               DW_AT_stmt_list   (0x00000000)

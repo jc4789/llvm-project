@@ -40,7 +40,7 @@ bb13:                                             ; preds = %bb10
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.9.0 (trunk 259751) (llvm/trunk 259771)"}
+!0 = !{!"tsuki version 3.9.0 (trunk 259751) (llvm/trunk 259771)"}
 !1 = !{!2, !5, i64 4}
 !2 = !{!"itsf_header_tag", !3, i64 0, !5, i64 4, !5, i64 8, !5, i64 12, !5, i64 16, !5, i64 20, !3, i64 24, !3, i64 40, !6, i64 56, !6, i64 64, !6, i64 72, !6, i64 80, !6, i64 88}
 !3 = !{!"omnipotent char", !4, i64 0}

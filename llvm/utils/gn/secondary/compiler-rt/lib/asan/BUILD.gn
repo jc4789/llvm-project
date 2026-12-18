@@ -3,7 +3,7 @@ import("//compiler-rt/target.gni")
 if (current_toolchain == host_toolchain) {
   copy("ignorelist") {
     sources = [ "asan_ignorelist.txt" ]
-    outputs = [ "$clang_resource_dir/share/{{source_target_relative}}" ]
+    outputs = [ "$tsuki_resource_dir/share/{{source_target_relative}}" ]
   }
 } else {
   asan_sources = [
@@ -76,7 +76,7 @@ if (current_toolchain == host_toolchain) {
     # FIXME: link rt dl m pthread log
     # FIXME: dep on libcxx-headers?
     # FIXME: add_sanitizer_rt_version_list (cf hwasan)
-    # FIXME: need libclang_rt.asan*.a.syms?
+    # FIXME: need libtsuki_rt.asan*.a.syms?
 
     if (current_os == "android") {
       ldflags = [ "-Wl,-z,global" ]
@@ -131,7 +131,7 @@ if (current_toolchain == host_toolchain) {
         "-Wl,-U,___stop_xray_instr_map",
 
         # FIXME: better
-        "-Wl,-install_name,@rpath/libclang_rt.asan_osx_dynamic.dylib",
+        "-Wl,-install_name,@rpath/libtsuki_rt.asan_osx_dynamic.dylib",
       ]
       # FIXME: -Wl,-rpath
       # FIXME: codesign (??)
@@ -162,11 +162,11 @@ if (current_toolchain == host_toolchain) {
   shared_library("asan_shared_library") {
     output_dir = crt_current_out_dir
     if (current_os == "mac") {
-      output_name = "clang_rt.asan_osx_dynamic"
+      output_name = "tsuki_rt.asan_osx_dynamic"
     } else if (current_os == "win") {
-      output_name = "clang_rt.asan_dynamic$crt_current_target_suffix"
+      output_name = "tsuki_rt.asan_dynamic$crt_current_target_suffix"
     } else {
-      output_name = "clang_rt.asan$crt_current_target_suffix"
+      output_name = "tsuki_rt.asan$crt_current_target_suffix"
     }
     configs -= [ "//llvm/utils/gn/build:llvm_code" ]
     configs += [ "//llvm/utils/gn/build:crt_code" ]
@@ -189,7 +189,7 @@ if (current_toolchain == host_toolchain) {
   if (current_os != "mac" && current_os != "win") {
     static_library("asan_static_library") {
       output_dir = crt_current_out_dir
-      output_name = "clang_rt.asan$crt_current_target_suffix"
+      output_name = "tsuki_rt.asan$crt_current_target_suffix"
       complete_static_lib = true
       configs -= [ "//llvm/utils/gn/build:llvm_code" ]
       configs += [ "//llvm/utils/gn/build:crt_code" ]
@@ -207,7 +207,7 @@ if (current_toolchain == host_toolchain) {
 
     static_library("asan_cxx") {
       output_dir = crt_current_out_dir
-      output_name = "clang_rt.asan_cxx$crt_current_target_suffix"
+      output_name = "tsuki_rt.asan_cxx$crt_current_target_suffix"
       complete_static_lib = true
       configs -= [ "//llvm/utils/gn/build:thin_archive" ]
       deps = [
@@ -218,7 +218,7 @@ if (current_toolchain == host_toolchain) {
 
     static_library("asan_static") {
       output_dir = crt_current_out_dir
-      output_name = "clang_rt.asan_static$crt_current_target_suffix"
+      output_name = "tsuki_rt.asan_static$crt_current_target_suffix"
       complete_static_lib = true
       configs -= [ "//llvm/utils/gn/build:thin_archive" ]
       deps = [ ":static_sources" ]
@@ -226,7 +226,7 @@ if (current_toolchain == host_toolchain) {
 
     static_library("asan_preinit") {
       output_dir = crt_current_out_dir
-      output_name = "clang_rt.asan-preinit$crt_current_target_suffix"
+      output_name = "tsuki_rt.asan-preinit$crt_current_target_suffix"
       complete_static_lib = true
       configs -= [ "//llvm/utils/gn/build:thin_archive" ]
       deps = [ ":preinit_sources" ]
@@ -236,7 +236,7 @@ if (current_toolchain == host_toolchain) {
     static_library("asan_static_runtime_thunk") {
       output_dir = crt_current_out_dir
       output_name =
-          "clang_rt.asan_static_runtime_thunk$crt_current_target_suffix"
+          "tsuki_rt.asan_static_runtime_thunk$crt_current_target_suffix"
       configs -= [ "//llvm/utils/gn/build:llvm_code" ]
       configs += [ "//llvm/utils/gn/build:crt_code" ]
       complete_static_lib = true
@@ -258,7 +258,7 @@ if (current_toolchain == host_toolchain) {
     static_library("asan_dynamic_runtime_thunk") {
       output_dir = crt_current_out_dir
       output_name =
-          "clang_rt.asan_dynamic_runtime_thunk$crt_current_target_suffix"
+          "tsuki_rt.asan_dynamic_runtime_thunk$crt_current_target_suffix"
       configs -= [ "//llvm/utils/gn/build:llvm_code" ]
       configs += [ "//llvm/utils/gn/build:crt_code" ]
       complete_static_lib = true

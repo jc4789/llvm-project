@@ -1,4 +1,4 @@
-// RUN: %clangxx_asan %s -o %t
+// RUN: %tsukixx_asan %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 // REQUIRES: asan-64-bits
 

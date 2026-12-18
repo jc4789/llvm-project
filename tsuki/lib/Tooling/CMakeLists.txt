@@ -1,0 +1,52 @@
+set(LLVM_LINK_COMPONENTS
+  Option
+  FrontendOpenMP
+  Support
+  TargetParser
+  )
+
+add_subdirectory(Core)
+add_subdirectory(Inclusions)
+add_subdirectory(Refactoring)
+add_subdirectory(ASTDiff)
+add_subdirectory(Syntax)
+add_subdirectory(Transformer)
+
+add_tsuki_library(tsukiTooling
+  AllTUsExecution.cpp
+  ArgumentsAdjusters.cpp
+  CommonOptionsParser.cpp
+  CompilationDatabase.cpp
+  DependencyScanningTool.cpp
+  Execution.cpp
+  ExpandResponseFilesCompilationDatabase.cpp
+  FileMatchTrie.cpp
+  FixIt.cpp
+  GuessTargetAndModeCompilationDatabase.cpp
+  InterpolatingCompilationDatabase.cpp
+  JSONCompilationDatabase.cpp
+  LocateToolCompilationDatabase.cpp
+  Refactoring.cpp
+  RefactoringCallbacks.cpp
+  StandaloneExecution.cpp
+  Tooling.cpp
+
+  DEPENDS
+  TsukiDriverOptions
+  omp_gen
+
+  LINK_LIBS
+  tsukiAST
+  tsukiASTMatchers
+  tsukiBasic
+  tsukiDependencyScanning
+  tsukiDriver
+  tsukiOptions
+  tsukiFormat
+  tsukiFrontend
+  tsukiLex
+  tsukiRewrite
+  tsukiSerialization
+  tsukiToolingCore
+  ${LLVM_PTHREAD_LIB}
+  )

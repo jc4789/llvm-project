@@ -21,7 +21,7 @@ public:
 const char* __future_error_category::name() const noexcept { return "future"; }
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wswitch")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wswitch")
 _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wswitch")
 
 string __future_error_category::message(int ev) const {

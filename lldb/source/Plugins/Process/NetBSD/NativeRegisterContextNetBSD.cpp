@@ -15,10 +15,10 @@
 using namespace lldb_private;
 using namespace lldb_private::process_netbsd;
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
-// clang-format on
+// tsuki-format on
 
 Status NativeRegisterContextNetBSD::DoRegisterSet(int ptrace_req, void *buf) {
   return NativeProcessNetBSD::PtraceWrapper(ptrace_req, GetProcessPid(), buf,

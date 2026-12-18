@@ -24,7 +24,7 @@
 ;     return work(skb, (char *)srh - (char *)(long)skb->data);
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -emit-llvm -S test.c
+;   tsuki -target bpf -O2 -emit-llvm -S test.c
 
 %struct.env_t = type { i32, i32 }
 
@@ -65,7 +65,7 @@ declare dso_local i32 @work(ptr, i32) local_unnamed_addr
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git 016d3ce1f4b07ee3056f7c10fedb24c441c4870f)"}
+!1 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 016d3ce1f4b07ee3056f7c10fedb24c441c4870f)"}
 !2 = !{!3, !4, i64 4}
 !3 = !{!"env_t", !4, i64 0, !4, i64 4}
 !4 = !{!"int", !5, i64 0}

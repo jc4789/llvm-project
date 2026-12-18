@@ -13,9 +13,9 @@ template("unix_toolchain") {
     cc = "cc"
     cxx = "c++"
 
-    if (clang_base_path != "") {
-      cc = rebase_path(clang_base_path, root_build_dir) + "/bin/clang"
-      cxx = rebase_path(clang_base_path, root_build_dir) + "/bin/clang++"
+    if (tsuki_base_path != "") {
+      cc = rebase_path(tsuki_base_path, root_build_dir) + "/bin/tsuki"
+      cxx = rebase_path(tsuki_base_path, root_build_dir) + "/bin/tsuki++"
     }
 
     ld = cxx  # Don't use compiler wrapper for linking.
@@ -149,8 +149,8 @@ template("unix_toolchain") {
 
 unix_toolchain("unix") {
   if (current_os != "ios" && current_os != "mac") {
-    if (clang_base_path != "") {
-      ar = rebase_path(clang_base_path, root_build_dir) + "/bin/llvm-ar"
+    if (tsuki_base_path != "") {
+      ar = rebase_path(tsuki_base_path, root_build_dir) + "/bin/llvm-ar"
     } else {
       ar = "ar"
     }
@@ -162,19 +162,19 @@ unix_toolchain("unix") {
   }
 }
 
-# This template defines a toolchain that uses just-built clang and lld
+# This template defines a toolchain that uses just-built tsuki and lld
 # as compiler and linker.
 template("stage2_unix_toolchain") {
   unix_toolchain(target_name) {
     toolchain_args = {
       forward_variables_from(invoker.toolchain_args, "*")
 
-      clang_base_path = root_build_dir
+      tsuki_base_path = root_build_dir
       llvm_enable_zstd = false
     }
 
     deps = [
-      "//:clang($host_toolchain)",
+      "//:tsuki($host_toolchain)",
       "//:lld($host_toolchain)",
     ]
     if (toolchain_args.current_os != "ios" &&
@@ -207,7 +207,7 @@ if (android_ndk_path != "") {
     toolchain_args = {
       current_os = "android"
       current_cpu = "arm64"
-      clang_enable_per_target_runtime_dir = false
+      tsuki_enable_per_target_runtime_dir = false
     }
   }
 
@@ -215,7 +215,7 @@ if (android_ndk_path != "") {
     toolchain_args = {
       current_os = "android"
       current_cpu = "arm"
-      clang_enable_per_target_runtime_dir = false
+      tsuki_enable_per_target_runtime_dir = false
     }
   }
 
@@ -223,7 +223,7 @@ if (android_ndk_path != "") {
     toolchain_args = {
       current_os = "android"
       current_cpu = "x64"
-      clang_enable_per_target_runtime_dir = false
+      tsuki_enable_per_target_runtime_dir = false
     }
   }
 
@@ -231,7 +231,7 @@ if (android_ndk_path != "") {
     toolchain_args = {
       current_os = "android"
       current_cpu = "x86"
-      clang_enable_per_target_runtime_dir = false
+      tsuki_enable_per_target_runtime_dir = false
     }
   }
 }
@@ -276,10 +276,10 @@ template("win_toolchain") {
     cl = "cl"
     link = "link"
 
-    if (clang_base_path != "") {
-      cl = rebase_path(clang_base_path, root_build_dir) + "/bin/clang-cl"
+    if (tsuki_base_path != "") {
+      cl = rebase_path(tsuki_base_path, root_build_dir) + "/bin/tsuki-cl"
       if (use_lld) {
-        link = rebase_path(clang_base_path, root_build_dir) + "/bin/lld-link"
+        link = rebase_path(tsuki_base_path, root_build_dir) + "/bin/lld-link"
       }
     }
 
@@ -335,7 +335,7 @@ template("win_toolchain") {
       default_output_dir = "{{root_out_dir}}/bin"
     }
 
-    # Plugins for opt and clang and so on don't work in LLVM's Windows build
+    # Plugins for opt and tsuki and so on don't work in LLVM's Windows build
     # since the code doesn't have export annotations, but there are a few
     # standalone loadable modules used for unit-testing LLVM's dynamic library
     # loading code.
@@ -404,10 +404,10 @@ win_toolchain("stage2_win_x64") {
     if (host_os != "win") {
       sysroot = win_sysroot
     }
-    clang_base_path = root_build_dir
+    tsuki_base_path = root_build_dir
   }
   deps = [
-    "//:clang($host_toolchain)",
+    "//:tsuki($host_toolchain)",
     "//:lld($host_toolchain)",
   ]
 }
@@ -420,10 +420,10 @@ win_toolchain("stage2_win_x86") {
     if (host_os != "win") {
       sysroot = win_sysroot
     }
-    clang_base_path = root_build_dir
+    tsuki_base_path = root_build_dir
   }
   deps = [
-    "//:clang($host_toolchain)",
+    "//:tsuki($host_toolchain)",
     "//:lld($host_toolchain)",
   ]
 }

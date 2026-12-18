@@ -75,7 +75,7 @@ endif()
 set(HWASAN_RTL_CFLAGS ${SANITIZER_COMMON_CFLAGS})
 append_rtti_flag(OFF HWASAN_RTL_CFLAGS)
 append_list_if(COMPILER_RT_HAS_FPIC_FLAG -fPIC HWASAN_RTL_CFLAGS)
-# Prevent clang from generating libc calls.
+# Prevent tsuki from generating libc calls.
 append_list_if(COMPILER_RT_HAS_FFREESTANDING_FLAG -ffreestanding HWASAN_RTL_CFLAGS)
 
 # Too many existing bugs, needs cleanup.
@@ -146,7 +146,7 @@ add_compiler_rt_object_libraries(RTHwasan_dynamic_version_script_dummy
 function(add_hwasan_runtimes arch use_aliases)
   set(hwasan_object_lib RTHwasan)
   set(hwasan_object_dyn_lib RTHwasan_dynamic)
-  set(hwasan_runtime clang_rt.hwasan)
+  set(hwasan_runtime tsuki_rt.hwasan)
   set(hwasan_rtl_flags ${HWASAN_RTL_CFLAGS})
   set(hwasan_dyn_flags ${HWASAN_DYNAMIC_CFLAGS})
   if(use_aliases)
@@ -167,7 +167,7 @@ function(add_hwasan_runtimes arch use_aliases)
 
     set(hwasan_object_lib RTHwasanAliases)
     set(hwasan_object_dyn_lib RTHwasanAliases_dynamic)
-    set(hwasan_runtime clang_rt.hwasan_aliases)
+    set(hwasan_runtime tsuki_rt.hwasan_aliases)
   endif()
   add_compiler_rt_runtime(${hwasan_runtime}
     STATIC
@@ -223,7 +223,7 @@ function(add_hwasan_runtimes arch use_aliases)
             # The only purpose of RTHWAsan_dynamic_version_script_dummy is to
             # carry a dependency of the shared runtime on the version script.
             # Replacing it with a straightforward
-            # add_dependencies(clang_rt.asan-dynamic-${arch} clang_rt.asan-dynamic-${arch}-version-list)
+            # add_dependencies(tsuki_rt.asan-dynamic-${arch} tsuki_rt.asan-dynamic-${arch}-version-list)
             # generates an order-only dependency in ninja.
             RTHwasan_dynamic_version_script_dummy
     CFLAGS ${hwasan_dyn_flags}
@@ -252,7 +252,7 @@ foreach(arch ${HWASAN_SUPPORTED_ARCH})
   endif()
 endforeach()
 
-add_compiler_rt_runtime(clang_rt.hwasan-preinit
+add_compiler_rt_runtime(tsuki_rt.hwasan-preinit
   STATIC
   ARCHS ${HWASAN_SUPPORTED_ARCH}
   OBJECT_LIBS RTHwasan_preinit

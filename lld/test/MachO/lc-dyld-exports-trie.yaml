@@ -12,7 +12,7 @@ _main:
 #--- dylib.yaml
 ## This yaml is from a dylib produced by ld64
 ##   echo ".global _foo\n_foo" > dylib.s
-##   clang -target=x86_64-apple-macos12 -dynamiclib -isysroot Inputs/MacOSX.sdk dylib.s -o libdylib.dylib
+##   tsuki -target=x86_64-apple-macos12 -dynamiclib -isysroot Inputs/MacOSX.sdk dylib.s -o libdylib.dylib
 ##   obj2yaml --raw-segment=data libdylib.dylib
 --- !mach-o
 FileHeader:

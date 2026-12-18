@@ -31,7 +31,7 @@ declare void @_Z3barv()
 
 !0 = !{i32 2, !"Dwarf Version", i32 4}
 !1 = !{i32 2, !"Debug Info Version", i32 3}
-!2 = !{!"clang version 3.6.0 (217844)"}
+!2 = !{!"tsuki version 3.6.0 (217844)"}
 !3 = distinct !DICompileUnit(language: DW_LANG_C, file: !4, producer: "debugify", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug)
 !4 = !DIFile(filename: "/fast/fs/llvm-main/llvm/test/DebugInfo/Generic/debug-info-always-inline.ll", directory: "/")
 !5 = !{i32 14}

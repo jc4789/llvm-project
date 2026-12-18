@@ -1,7 +1,7 @@
 static_library("POSIX-DYLD") {
   output_name = "lldbPluginDynamicLoaderPosixDYLD"
   configs += [
-    "//llvm/utils/gn/build:clang_code",
+    "//llvm/utils/gn/build:tsuki_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [

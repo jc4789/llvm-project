@@ -9,7 +9,7 @@
 ;CHECK-TRIM-NOT: main:820:0
 
 ; original code:
-; clang -O3 -g -fno-optimize-sibling-calls -fdebug-info-for-profiling qsort.c -o a.out
+; tsuki -O3 -g -fno-optimize-sibling-calls -fdebug-info-for-profiling qsort.c -o a.out
 #include <stdio.h>
 #include <stdlib.h>
 

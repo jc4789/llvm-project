@@ -67,11 +67,11 @@ bool SCCPSolver::tryToReplaceWithConstant(Value *V) {
     return false;
   // Replacing `musttail` instructions with constant breaks `musttail` invariant
   // unless the call itself can be removed.
-  // Calls with "clang.arc.attachedcall" implicitly use the return value and
+  // Calls with "tsuki.arc.attachedcall" implicitly use the return value and
   // those uses cannot be updated with a constant.
   CallBase *CB = dyn_cast<CallBase>(V);
   if (CB && ((CB->isMustTailCall() && !wouldInstructionBeTriviallyDead(CB)) ||
-             CB->getOperandBundle(LLVMContext::OB_clang_arc_attachedcall))) {
+             CB->getOperandBundle(LLVMContext::OB_tsuki_arc_attachedcall))) {
     Function *F = CB->getCalledFunction();
 
     // Don't zap returns of the callee

@@ -3,7 +3,7 @@
 ; Like no_array_bounds.ll we verify warnings are generated when vectorization/interleaving is
 ; explicitly specified and fails to occur for both fixed and scalable vectorize.width loop hints.
 
-;  #pragma clang loop vectorize(enable)
+;  #pragma tsuki loop vectorize(enable)
 ;  for (int i = 0; i < number; i++) {
 ;    A[B[i]]++;
 ;  }

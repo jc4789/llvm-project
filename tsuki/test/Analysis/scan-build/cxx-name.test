@@ -1,0 +1,7 @@
+RUN: %scan-build sh -c 'echo "TSUKI_CXX=/$(basename "$TSUKI_CXX")/"' | FileCheck %s
+
+Check that scan-build sets the TSUKI_CXX environment variable (meant to be
+consumed by ccc-analyzer) to an appropriate pathname for the tsuki++ executable,
+derived from the pathname of the tsuki executable:
+
+CHECK: TSUKI_CXX=/tsuki++{{(\.exe)?}}/

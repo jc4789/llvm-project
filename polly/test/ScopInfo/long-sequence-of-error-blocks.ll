@@ -103,7 +103,7 @@ bb34:                                             ; preds = %bb33, %bb29, %bb24
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.8.0 (trunk 252261) (llvm/trunk 252271)"}
+!0 = !{!"tsuki version 3.8.0 (trunk 252261) (llvm/trunk 252271)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"any pointer", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

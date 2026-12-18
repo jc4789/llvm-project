@@ -1125,10 +1125,10 @@ void template_cpp_generator::add_template_class(const isl_class &clazz,
  * was derived using type constructors and check if any template kinds
  * have been registered for this base type.
  */
-template_cpp_generator::template_cpp_generator(clang::SourceManager &SM,
-	std::set<clang::RecordDecl *> &exported_types,
-	std::set<clang::FunctionDecl *> exported_functions,
-	std::set<clang::FunctionDecl *> functions) :
+template_cpp_generator::template_cpp_generator(tsuki::SourceManager &SM,
+	std::set<tsuki::RecordDecl *> &exported_types,
+	std::set<tsuki::FunctionDecl *> exported_functions,
+	std::set<tsuki::FunctionDecl *> functions) :
 		cpp_generator(SM, exported_types, exported_functions,
 			functions)
 {

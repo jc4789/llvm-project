@@ -1,0 +1,12 @@
+[
+{
+  "directory": "DIR",
+  "command": "tsuki -E DIR/vfsoverlay_input.cpp -IInputs -ivfsoverlay DIR/vfsoverlay.yaml",
+  "file": "DIR/vfsoverlay_input.cpp"
+},
+{
+  "directory": "DIR",
+  "command": "tsuki-cl /E /IInputs -Xtsuki -ivfsoverlay -Xtsuki DIR/vfsoverlay.yaml -- DIR/vfsoverlay_input_tsukicl.cpp",
+  "file": "DIR/vfsoverlay_input_tsukicl.cpp"
+}
+]

@@ -43,7 +43,7 @@
 
 /* Weak so non-HIP programs do not force InstrProfilingPlatformROCm.o (and its
  * transitive sanitizer_common / interception dependencies) into the host link
- * out of libclang_rt.profile.a. HIP programs emit strong references to other
+ * out of libtsuki_rt.profile.a. HIP programs emit strong references to other
  * ROCm-runtime symbols (e.g. __llvm_profile_offload_register_shadow_variable)
  * that pull in the strong definition.
  * No COMPILER_RT_VISIBILITY: a hidden weak-undefined symbol is non-preemptible
@@ -743,15 +743,15 @@ static void resetFilenameToDefault(void) {
 #ifdef __GNUC__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wcast-qual"
-#elif defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wcast-qual"
+#elif defined(__tsuki__)
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wcast-qual"
 #endif
     free((void *)lprofCurFilename.FilenamePat);
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
-#elif defined(__clang__)
-#pragma clang diagnostic pop
+#elif defined(__tsuki__)
+#pragma tsuki diagnostic pop
 #endif
   }
   memset(&lprofCurFilename, 0, sizeof(lprofCurFilename));
@@ -797,9 +797,9 @@ static int parseFilenamePattern(const char *FilenamePat,
 #ifdef __GNUC__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wcast-qual"
-#elif defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wcast-qual"
+#elif defined(__tsuki__)
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wcast-qual"
 #endif
   /* Clean up cached prefix and filename.  */
   if (lprofCurFilename.ProfilePathPrefix)
@@ -810,8 +810,8 @@ static int parseFilenamePattern(const char *FilenamePat,
   }
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
-#elif defined(__clang__)
-#pragma clang diagnostic pop
+#elif defined(__tsuki__)
+#pragma tsuki diagnostic pop
 #endif
 
   memset(&lprofCurFilename, 0, sizeof(lprofCurFilename));

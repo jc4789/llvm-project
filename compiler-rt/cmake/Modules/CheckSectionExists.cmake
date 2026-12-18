@@ -14,7 +14,7 @@ function(check_section_exists section output)
          ${CMAKE_C_COMPILE_OBJECT})
 
   set(try_compile_flags "${ARG_FLAGS}")
-  if(CMAKE_C_COMPILER_ID MATCHES Clang AND CMAKE_C_COMPILER_TARGET)
+  if(CMAKE_C_COMPILER_ID MATCHES Tsuki AND CMAKE_C_COMPILER_TARGET)
     list(APPEND try_compile_flags "-target ${CMAKE_C_COMPILER_TARGET}")
   endif()
   append_list_if(COMPILER_RT_HAS_FNO_LTO_FLAG -fno-lto try_compile_flags)

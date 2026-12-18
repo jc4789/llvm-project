@@ -66,7 +66,7 @@ str1_completion = CompletionItem(
 
 # Older version of libcxx produce slightly different typename strings for
 # templates like vector.
-@skipIf(compiler="clang", compiler_version=["<", "16.0"])
+@skipIf(compiler="tsuki", compiler_version=["<", "16.0"])
 class TestDAP_completions(lldbdap_testcase.DAPTestCaseBase):
     def verify_completions(self, case: Scenario):
         completions = {

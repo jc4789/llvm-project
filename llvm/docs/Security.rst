@@ -244,8 +244,8 @@ sensitive:
   maliciously crafted C, Rust or bitcode input file can cause arbitrary code to
   execute in LLVM. These parts of LLVM haven't been hardened, and handling
   untrusted code usually also includes running utilities such as make which can
-  more readily perform malicious things. For example, vulnerabilities in clang,
-  clangd, or the LLVM optimizer in a JIT caused by untrusted inputs are not
+  more readily perform malicious things. For example, vulnerabilities in tsuki,
+  tsukid, or the LLVM optimizer in a JIT caused by untrusted inputs are not
   security-sensitive.
 * The following parts of the run-time libraries are explicitly not considered
   security-sensitive:

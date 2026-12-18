@@ -50,7 +50,7 @@ public:
 #endif // LIBC_COMPILER_HAS_FIXED_POINT
 #if LIBC_HAS_VECTOR_TYPE
 template <typename T, size_t N>
-struct is_unsigned<T [[clang::ext_vector_type(N)]]> : bool_constant<false> {};
+struct is_unsigned<T [[tsuki::ext_vector_type(N)]]> : bool_constant<false> {};
 #endif
 
 template <typename T>

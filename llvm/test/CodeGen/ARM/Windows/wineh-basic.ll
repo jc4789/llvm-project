@@ -45,4 +45,4 @@ attributes #2 = { noreturn nounwind }
 
 !0 = !{i32 1, !"wchar_size", i32 2}
 !1 = !{i32 1, !"min_enum_size", i32 4}
-!2 = !{!"clang version 4.0.0 (trunk 284595) (llvm/trunk 284597)"}
+!2 = !{!"tsuki version 4.0.0 (trunk 284595) (llvm/trunk 284597)"}

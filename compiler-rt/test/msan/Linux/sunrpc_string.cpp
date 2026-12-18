@@ -1,8 +1,8 @@
 // REQUIRES: sunrpc
 
-// RUN: %clangxx_msan -g -O0 %s -o %t && \
+// RUN: %tsukixx_msan -g -O0 %s -o %t && \
 // RUN:     %run %t 2>&1
-// RUN: %clangxx_msan -g -O0 -DUNINIT=1 %s -o %t && \
+// RUN: %tsukixx_msan -g -O0 -DUNINIT=1 %s -o %t && \
 // RUN:     not %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>

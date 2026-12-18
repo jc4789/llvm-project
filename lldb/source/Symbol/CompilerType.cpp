@@ -919,7 +919,7 @@ llvm::Expected<CompilerType> CompilerType::GetChildCompilerTypeAtIndex(
 
 // Look for a child member (doesn't include base classes, but it does include
 // their members) in the type hierarchy. Returns an index path into
-// "clang_type" on how to reach the appropriate member.
+// "tsuki_type" on how to reach the appropriate member.
 //
 //    class A
 //    {
@@ -938,7 +938,7 @@ llvm::Expected<CompilerType> CompilerType::GetChildCompilerTypeAtIndex(
 //    {
 //    };
 //
-// If we have a clang type that describes "class C", and we wanted to looked
+// If we have a tsuki type that describes "class C", and we wanted to looked
 // "m_b" in it:
 //
 // With omit_empty_base_classes == false we would get an integer array back
@@ -1031,7 +1031,7 @@ bool CompilerType::IsMeaninglessWithoutDynamicResolution() const {
   return false;
 }
 
-// Get the index of the child of "clang_type" whose name matches. This function
+// Get the index of the child of "tsuki_type" whose name matches. This function
 // doesn't descend into the children, but only looks one level deep and name
 // matches can include base class names.
 

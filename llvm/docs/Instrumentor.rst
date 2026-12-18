@@ -390,7 +390,7 @@ The wizard guides you through five steps:
   - Configure PRE and POST separately (if selected in Step 2)
 
 **Step 5: Review and Save**
-  Review your configuration and optionally generate runtime stub implementations. The wizard displays a summary and provides commands for using the configuration with ``opt`` and ``clang``.
+  Review your configuration and optionally generate runtime stub implementations. The wizard displays a summary and provides commands for using the configuration with ``opt`` and ``tsuki``.
 
 Generating Runtime Stubs
 -------------------------
@@ -453,14 +453,14 @@ Edit ``config.json`` manually or use the wizard (no input needed):
 
 The instrumented output contains calls to your runtime functions at the configured program points.
 
-Using with Clang
+Using with Tsuki
 ----------------
 
 To instrument during compilation:
 
 .. code-block:: bash
 
-   clang -mllvm -enable-instrumentor \
+   tsuki -mllvm -enable-instrumentor \
          -mllvm -instrumentor-read-config-file=config.json \
          source.c -o program
 
@@ -518,13 +518,13 @@ Here's a complete example for creating a simple memory access profiler:
 .. code-block:: bash
 
    # Instrument the program
-   clang -emit-llvm -S -o program.ll program.c
+   tsuki -emit-llvm -S -o program.ll program.c
    opt -passes=instrumentor \
        -instrumentor-read-config-file=memory_profiler.json \
        program.ll -S -o program_inst.ll
 
    # Compile with runtime
-   clang program_inst.ll memory_runtime.c -o program
+   tsuki program_inst.ll memory_runtime.c -o program
 
 **4. Run and observe:**
 

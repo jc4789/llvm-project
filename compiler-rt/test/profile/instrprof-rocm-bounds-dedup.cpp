@@ -8,7 +8,7 @@
 // the device drain tests under GPU/ and AMDGPU/ it runs anywhere the profile
 // runtime is tested, including upstream CI on machines without an AMD GPU.
 //
-// RUN: %clangxx %s -o %t
+// RUN: %tsukixx %s -o %t
 // RUN: %run %t | FileCheck %s
 
 #include "../../lib/profile/InstrProfilingPlatformROCmInternal.h"

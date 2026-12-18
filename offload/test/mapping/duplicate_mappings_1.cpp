@@ -1,7 +1,7 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compilexx-generic -Wno-openmp-mapping && %libomptarget-run-generic
 
-// clang-format on
+// tsuki-format on
 
 #include <assert.h>
 

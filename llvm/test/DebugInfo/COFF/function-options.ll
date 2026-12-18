@@ -3,7 +3,7 @@
 
 ;
 ; Command to generate function-options.ll
-; $ clang++ function-options.cpp -S -emit-llvm -g -gcodeview -o function-options.ll
+; $ tsuki++ function-options.cpp -S -emit-llvm -g -gcodeview -o function-options.ll
 ;
 ; #define DEFINE_FUNCTION(T) \
 ;   T Func_##T(T &arg) { return arg; }
@@ -19,7 +19,7 @@
 ;
 ; class C1Class {
 ; public:
-;   C1Class() = default; // Note: Clang generates one defaulted ctor (FO = None) while MSVC doesn't.
+;   C1Class() = default; // Note: Tsuki generates one defaulted ctor (FO = None) while MSVC doesn't.
 ; };
 ; DEFINE_FUNCTION(C1Class); // Expect: FO = None
 ;
@@ -29,7 +29,7 @@
 ; };
 ; DEFINE_FUNCTION(C2Class); // Expect: FO = CxxReturnUdt
 ;
-; class DClass : public BClass {}; // Note: MSVC yields one compiler-generated ctor for DClass while clang doesn't.
+; class DClass : public BClass {}; // Note: MSVC yields one compiler-generated ctor for DClass while tsuki doesn't.
 ; DEFINE_FUNCTION(DClass); // Expect: FO = CxxReturnUdt
 ;
 ; class FClass {
@@ -48,7 +48,7 @@
 ; union AUnion {};
 ; DEFINE_FUNCTION(AUnion); // Expect FO = None
 ;
-; union BUnion { BUnion() = default; }; // Note: Clang generates one defaulted ctor (FO = None) while MSVC does not.
+; union BUnion { BUnion() = default; }; // Note: Tsuki generates one defaulted ctor (FO = None) while MSVC does not.
 ; DEFINE_FUNCTION(BUnion); // Expect FO = None
 
 
@@ -633,14 +633,14 @@ attributes #2 = { noinline norecurse nounwind optnone uwtable "correctly-rounded
 !llvm.module.flags = !{!3, !4, !5, !6}
 !llvm.ident = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 11.0.0 (https://github.com/llvm/llvm-project.git 48992717b0e3466cf8814a188e9568c9d71b59c2)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 48992717b0e3466cf8814a188e9568c9d71b59c2)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None)
 !1 = !DIFile(filename: "t.cpp", directory: "C:\\src\\tests\\duplicate-types\\llvm-test", checksumkind: CSK_MD5, checksum: "c4c61c0e2135d713d0c99a1ba9ab568b")
 !2 = !{}
 !3 = !{i32 2, !"CodeView", i32 1}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 2}
 !6 = !{i32 7, !"PIC Level", i32 2}
-!7 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git 48992717b0e3466cf8814a188e9568c9d71b59c2)"}
+!7 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 48992717b0e3466cf8814a188e9568c9d71b59c2)"}
 !8 = distinct !DISubprogram(name: "Func_AClass", linkageName: "?Func_AClass@@YA?AVAClass@@AEAV1@@Z", scope: !1, file: !1, line: 5, type: !9, scopeLine: 5, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !9 = !DISubroutineType(types: !10)
 !10 = !{!11, !12}

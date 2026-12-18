@@ -2,7 +2,7 @@
 
 # Configuration file for 'lit' test runner.
 # This file contains common rules for various compiler-rt testsuites.
-# It is mostly copied from lit.cfg.py used by Clang.
+# It is mostly copied from lit.cfg.py used by Tsuki.
 import os
 import platform
 import re
@@ -14,51 +14,51 @@ import lit.formats
 import lit.util
 
 
-def get_path_from_clang(args, allow_failure):
-    clang_cmd = [
-        config.clang.strip(),
+def get_path_from_tsuki(args, allow_failure):
+    tsuki_cmd = [
+        config.tsuki.strip(),
         f"--target={config.target_triple}",
         *args,
     ]
-    path = lit_config.run_command_cached(clang_cmd, allow_failure, text=True)
-    return path.strip(), clang_cmd
+    path = lit_config.run_command_cached(tsuki_cmd, allow_failure, text=True)
+    return path.strip(), tsuki_cmd
 
 def find_compiler_libdir():
     """
     Returns the path to library resource directory used
     by the compiler.
     """
-    if config.compiler_id != "Clang":
+    if config.compiler_id != "Tsuki":
         lit_config.warning(
             f"Determining compiler's runtime directory is not supported for {config.compiler_id}"
         )
         # TODO: Support other compilers.
         return None
 
-    # Try using `-print-runtime-dir`. This is only supported by very new versions of Clang.
+    # Try using `-print-runtime-dir`. This is only supported by very new versions of Tsuki.
     # so allow failure here.
-    runtime_dir, clang_cmd = get_path_from_clang(
+    runtime_dir, tsuki_cmd = get_path_from_tsuki(
         shlex.split(config.target_cflags) + ["-print-runtime-dir"], allow_failure=True
     )
     if runtime_dir:
         if os.path.exists(runtime_dir):
             return os.path.realpath(runtime_dir)
-        # TODO(dliew): This should be a fatal error but it seems to trip the `llvm-clang-win-x-aarch64`
+        # TODO(dliew): This should be a fatal error but it seems to trip the `llvm-tsuki-win-x-aarch64`
         # bot which is likely misconfigured
         lit_config.warning(
-            f'Path reported by clang does not exist: "{runtime_dir}". '
-            f"This path was found by running {clang_cmd}."
+            f'Path reported by tsuki does not exist: "{runtime_dir}". '
+            f"This path was found by running {tsuki_cmd}."
         )
         return None
 
-    # Fall back for older AppleClang that doesn't support `-print-runtime-dir`
+    # Fall back for older AppleTsuki that doesn't support `-print-runtime-dir`
     # Note `-print-file-name=<path to compiler-rt lib>` was broken for Apple
     # platforms so we can't use that approach here (see https://reviews.llvm.org/D101682).
     if config.target_os == "Darwin":
-        lib_dir, _ = get_path_from_clang(["-print-file-name=lib"], allow_failure=False)
+        lib_dir, _ = get_path_from_tsuki(["-print-file-name=lib"], allow_failure=False)
         runtime_dir = os.path.join(lib_dir, "darwin")
         if not os.path.exists(runtime_dir):
-            lit_config.fatal(f"Path reported by clang does not exist: {runtime_dir}")
+            lit_config.fatal(f"Path reported by tsuki does not exist: {runtime_dir}")
         return os.path.realpath(runtime_dir)
 
     lit_config.warning("Failed to determine compiler's runtime directory")
@@ -125,7 +125,7 @@ target_is_msvc = bool(re.match(r".*-windows-msvc$", config.target_triple))
 target_is_windows = bool(re.match(r".*-windows.*$", config.target_triple))
 
 compiler_id = getattr(config, "compiler_id", None)
-if compiler_id == "Clang":
+if compiler_id == "Tsuki":
     if not (platform.system() == "Windows" and target_is_msvc):
         config.cxx_mode_flags = ["--driver-mode=g++"]
     else:
@@ -182,30 +182,30 @@ if config.enable_per_target_runtime_dir:
         )
 
 # Check if the test compiler resource dir matches the local build directory
-# (which happens with -DLLVM_ENABLE_PROJECTS=clang;compiler-rt) or if we are
-# using an installed clang to test compiler-rt standalone. In the latter case
+# (which happens with -DLLVM_ENABLE_PROJECTS=tsuki;compiler-rt) or if we are
+# using an installed tsuki to test compiler-rt standalone. In the latter case
 # we may need to override the resource dir to match the path of the just-built
 # compiler-rt libraries.
-test_cc_resource_dir, _ = get_path_from_clang(
+test_cc_resource_dir, _ = get_path_from_tsuki(
     shlex.split(config.target_cflags) + ["-print-resource-dir"], allow_failure=True
 )
 # Normalize the path for comparison
 if test_cc_resource_dir is not None:
     test_cc_resource_dir = os.path.realpath(test_cc_resource_dir)
-lit_config.dbg(f"Resource dir for {config.clang} is {test_cc_resource_dir}")
+lit_config.dbg(f"Resource dir for {config.tsuki} is {test_cc_resource_dir}")
 local_build_resource_dir = os.path.realpath(config.compiler_rt_output_dir)
 if (
     test_cc_resource_dir != local_build_resource_dir
     and config.test_standalone_build_libs
 ):
-    if config.compiler_id == "Clang":
+    if config.compiler_id == "Tsuki":
         lit_config.dbg(
             f"Overriding test compiler resource dir to use "
             f'libraries in "{config.compiler_rt_libdir}"'
         )
         # Ensure that we use the just-built static libraries when linking by
-        # overriding the Clang resource directory. Additionally, we want to use
-        # the builtin headers shipped with clang (e.g. stdint.h), so we
+        # overriding the Tsuki resource directory. Additionally, we want to use
+        # the builtin headers shipped with tsuki (e.g. stdint.h), so we
         # explicitly add this as an include path (since the headers are not
         # going to be in the current compiler-rt build directory).
         # We also tell the linker to add an RPATH entry for the local library
@@ -219,7 +219,7 @@ if (
             config.target_cflags += f" -Wl,-rpath,{config.compiler_rt_libdir}"
     else:
         lit_config.warning(
-            f"Cannot override compiler-rt library directory with non-Clang "
+            f"Cannot override compiler-rt library directory with non-Tsuki "
             f"compiler: {config.compiler_id}"
         )
 
@@ -264,7 +264,7 @@ if config.memprof_shadow_scale != "":
         " -mllvm -memprof-mapping-scale=" + config.memprof_shadow_scale
     )
 
-# Clear some environment variables that might affect Clang.
+# Clear some environment variables that might affect Tsuki.
 possibly_dangerous_env_vars = [
     "ASAN_OPTIONS",
     "DFSAN_OPTIONS",
@@ -280,17 +280,17 @@ possibly_dangerous_env_vars = [
     "CPLUS_INCLUDE_PATH",
     "OBJC_INCLUDE_PATH",
     "OBJCPLUS_INCLUDE_PATH",
-    "LIBCLANG_TIMING",
-    "LIBCLANG_OBJTRACKING",
-    "LIBCLANG_LOGGING",
-    "LIBCLANG_BGPRIO_INDEX",
-    "LIBCLANG_BGPRIO_EDIT",
-    "LIBCLANG_NOTHREADS",
-    "LIBCLANG_RESOURCE_USAGE",
-    "LIBCLANG_CODE_COMPLETION_LOGGING",
+    "LIBTSUKI_TIMING",
+    "LIBTSUKI_OBJTRACKING",
+    "LIBTSUKI_LOGGING",
+    "LIBTSUKI_BGPRIO_INDEX",
+    "LIBTSUKI_BGPRIO_EDIT",
+    "LIBTSUKI_NOTHREADS",
+    "LIBTSUKI_RESOURCE_USAGE",
+    "LIBTSUKI_CODE_COMPLETION_LOGGING",
     "XRAY_OPTIONS",
 ]
-# Clang/MSVC may refer to %INCLUDE%. vsvarsall.bat sets it.
+# Tsuki/MSVC may refer to %INCLUDE%. vsvarsall.bat sets it.
 if not (platform.system() == "Windows" and target_is_msvc):
     possibly_dangerous_env_vars.append("INCLUDE")
 for name in possibly_dangerous_env_vars:
@@ -332,13 +332,13 @@ if config.have_disable_symbolizer_path_search:
     config.available_features.add("disable_symbolizer_path_search")
 
 
-# Use ugly construction to explicitly prohibit "clang", "clang++" etc.
+# Use ugly construction to explicitly prohibit "tsuki", "tsuki++" etc.
 # in RUN lines.
 config.substitutions.append(
     (
-        " clang",
-        """\n\n*** Do not use 'clangXXX' in tests,
-     instead define '%clangXXX' substitution in lit config. ***\n\n""",
+        " tsuki",
+        """\n\n*** Do not use 'tsukiXXX' in tests,
+     instead define '%tsukiXXX' substitution in lit config. ***\n\n""",
     )
 )
 
@@ -468,7 +468,7 @@ elif config.target_os == "Darwin" and not config.apple_target_is_host:
     try:
         prepare_output = (
             subprocess.check_output(
-                [prepare_script, config.apple_platform, config.clang]
+                [prepare_script, config.apple_platform, config.tsuki]
             )
             .decode()
             .strip()
@@ -726,7 +726,7 @@ else:
 if config.target_os == "Linux" and not config.android:
     # detect whether we are using glibc, and which version
     cmd_args = [
-        config.clang.strip(),
+        config.tsuki.strip(),
         f"--target={config.target_triple}",
         "-xc",
         "-",
@@ -1005,7 +1005,7 @@ config.available_features.add(f"page-size-{target_page_size()}")
 if config.expensive_checks:
     config.available_features.add("expensive_checks")
 
-# Propagate the LLD/LTO into the clang config option, so nothing else is needed.
+# Propagate the LLD/LTO into the tsuki config option, so nothing else is needed.
 run_wrapper = []
 target_cflags = [getattr(config, "target_cflags", None)]
 extra_cflags = []
@@ -1030,8 +1030,8 @@ if append_target_cflags:
     lit_config.note('Appending to extra_cflags: "{}"'.format(append_target_cflags))
     extra_cflags += [append_target_cflags]
 
-config.clang = (
-    " " + " ".join(run_wrapper + [config.compile_wrapper, config.clang]) + " "
+config.tsuki = (
+    " " + " ".join(run_wrapper + [config.compile_wrapper, config.tsuki]) + " "
 )
 config.target_cflags = " " + " ".join(target_cflags + extra_cflags) + " "
 
@@ -1064,11 +1064,11 @@ if config.target_os == "Darwin":
 # Only set this if we know we can still build for the target while disabling
 # default configs.
 if config.has_no_default_config_flag:
-    config.environment["CLANG_NO_DEFAULT_CONFIG"] = "1"
+    config.environment["TSUKI_NO_DEFAULT_CONFIG"] = "1"
 
 if config.has_compiler_rt_libatomic:
     base_lib = os.path.join(
-        config.compiler_rt_libdir, "libclang_rt.atomic%s.so" % config.target_suffix
+        config.compiler_rt_libdir, "libtsuki_rt.atomic%s.so" % config.target_suffix
     )
     if sys.platform in ["win32"] and execute_external:
         # Don't pass dosish path separator to msys bash.exe.
@@ -1084,7 +1084,7 @@ push_dynamic_library_lookup_path(config, config.compiler_rt_libdir)
 
 # GCC-ASan uses dynamic runtime by default.
 if config.compiler_id == "GNU":
-    gcc_dir = os.path.dirname(config.clang)
+    gcc_dir = os.path.dirname(config.tsuki)
     libasan_dir = os.path.join(gcc_dir, "..", "lib" + config.bits)
     push_dynamic_library_lookup_path(config, libasan_dir)
 

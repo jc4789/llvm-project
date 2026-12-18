@@ -3,7 +3,7 @@
 # Tool-specific config options.
 config.name_suffix = "@TYSAN_TEST_CONFIG_SUFFIX@"
 config.target_cflags = "@TYSAN_TEST_TARGET_CFLAGS@"
-config.clang = "@TYSAN_TEST_TARGET_CC@"
+config.tsuki = "@TYSAN_TEST_TARGET_CC@"
 config.bits = "@TYSAN_TEST_BITS@"
 config.arm_thumb = "@COMPILER_RT_ARM_THUMB@"
 config.apple_platform = "@TYSAN_TEST_APPLE_PLATFORM@"

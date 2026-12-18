@@ -1,8 +1,8 @@
-// RUN: %clangxx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>
 
-#if !defined(_MSC_VER) || defined(__clang__)
+#if !defined(_MSC_VER) || defined(__tsuki__)
 // Required for ld64 macOS 12.0+
 __attribute__((weak)) extern "C" void foo() {}
 #endif

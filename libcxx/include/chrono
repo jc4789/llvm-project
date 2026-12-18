@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_CHRONO
 #define _LIBCPP_CHRONO
 
-// clang-format off
+// tsuki-format off
 
 /*
     chrono synopsis
@@ -1085,7 +1085,7 @@ namespace std {
 }  // std
 */
 
-// clang-format on
+// tsuki-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/chrono>

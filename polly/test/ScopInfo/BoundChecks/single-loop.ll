@@ -83,4 +83,4 @@ declare void @exception(...)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.8.0 (trunk 246853)"}
+!0 = !{!"tsuki version 3.8.0 (trunk 246853)"}

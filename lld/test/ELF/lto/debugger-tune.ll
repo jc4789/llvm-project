@@ -27,7 +27,7 @@ target triple = "x86_64-unknown-linux-gnu"
 !2 = !DINamespace(name: "test", scope: null)
 !3 = !DIFile(filename: "test.cpp", directory: "/home/tests")
 !4 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang",
+!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki",
      isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !6, globals: !7)
 !6 = !{}
 !7 = !{!0}

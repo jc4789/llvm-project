@@ -14,18 +14,18 @@ CFLAGS_COVMAP	= -fcoverage-compilation-dir=. \
 CFLAGS_MCDC	= -fcoverage-mcdc
 
 %.o: %.cpp
-	clang++ $< -c -o $@ $(CFLAGS_COVMAP)
+	tsuki++ $< -c -o $@ $(CFLAGS_COVMAP)
 
 %.o: %.c
-	clang $< -c -o $@ $(CFLAGS_COVMAP)
+	tsuki $< -c -o $@ $(CFLAGS_COVMAP)
 
 %-single.o: %.cpp
-	clang++ $< -c -o $@ \
+	tsuki++ $< -c -o $@ \
 		-mllvm -enable-single-byte-coverage=true \
 		$(CFLAGS_COVMAP)
 
 %-single.o: %.c
-	clang $< -c -o $@ \
+	tsuki $< -c -o $@ \
 		-mllvm -enable-single-byte-coverage=true \
 		$(CFLAGS_COVMAP)
 
@@ -41,7 +41,7 @@ CFLAGS_MCDC	= -fcoverage-mcdc
 	obj2yaml $< > $@
 
 %.exe: %.o
-	clang++ -fprofile-instr-generate $^ -o $@
+	tsuki++ -fprofile-instr-generate $^ -o $@
 
 ARGS_branch-logical-mixed := \
 	0 0; \

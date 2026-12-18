@@ -35,7 +35,7 @@ void foo2() {
   }
 }
 ;--- gen
-clang --target=riscv64-linux -S -emit-llvm -g -O1 -fdebug-compilation-dir=. a.c -o - | sed -E '/^attribute/s/,-[-0-9a-z]+//g'
+tsuki --target=riscv64-linux -S -emit-llvm -g -O1 -fdebug-compilation-dir=. a.c -o - | sed -E '/^attribute/s/,-[-0-9a-z]+//g'
 ;--- a.ll
 ; ModuleID = 'a.c'
 source_filename = "a.c"

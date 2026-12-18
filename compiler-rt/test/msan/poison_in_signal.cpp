@@ -1,8 +1,8 @@
 // Stress test of poisoning from signal handler.
 
-// RUN: %clangxx_msan -std=c++11 -O2 %s -o %t && %run %t
-// RUN: %clangxx_msan -fsanitize-memory-track-origins=2 -std=c++11 -O2 %s -o %t && %run %t
-// RUN: %clangxx_msan -fsanitize-memory-track-origins=2 -fsanitize-memory-use-after-dtor -std=c++11 -O2 %s -o %t && %run %t
+// RUN: %tsukixx_msan -std=c++11 -O2 %s -o %t && %run %t
+// RUN: %tsukixx_msan -fsanitize-memory-track-origins=2 -std=c++11 -O2 %s -o %t && %run %t
+// RUN: %tsukixx_msan -fsanitize-memory-track-origins=2 -fsanitize-memory-use-after-dtor -std=c++11 -O2 %s -o %t && %run %t
 
 #include <assert.h>
 #include <atomic>

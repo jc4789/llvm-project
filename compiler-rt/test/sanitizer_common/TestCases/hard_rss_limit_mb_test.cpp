@@ -1,5 +1,5 @@
 // Check hard_rss_limit_mb. Not all sanitizers implement it yet.
-// RUN: %clangxx -O2 %s -o %t
+// RUN: %tsukixx -O2 %s -o %t
 //
 // Run with limit should fail:
 // RUN: %env_tool_opts=hard_rss_limit_mb=100                           not %run %t 2>&1 | FileCheck %s

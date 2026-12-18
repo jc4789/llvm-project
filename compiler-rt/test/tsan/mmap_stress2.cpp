@@ -1,4 +1,4 @@
-// RUN: %clang_tsan -O1 %s -o %t && %env_tsan_opts=report_atomic_races=0 %run %t 2>&1 | FileCheck %s
+// RUN: %tsuki_tsan -O1 %s -o %t && %env_tsan_opts=report_atomic_races=0 %run %t 2>&1 | FileCheck %s
 // This test exposed non-atomicity in mmap interceptor
 // which made shadow for the region temporarily unmapped.
 // This resulted in crashes in the Accesser thread.

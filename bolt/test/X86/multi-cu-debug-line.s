@@ -12,7 +12,7 @@
 # RUN: split-file %s %t
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %t/multi-cu-file1.s -o %t/multi-cu-file1.o
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %t/multi-cu-file2.s -o %t/multi-cu-file2.o
-# RUN: %clang %cflags %t/multi-cu-file1.o %t/multi-cu-file2.o -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags %t/multi-cu-file1.o %t/multi-cu-file2.o -o %t.exe -Wl,-q
 
 ## Test 1: Normal BOLT processing (functions are processed/optimized)
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
@@ -203,7 +203,7 @@ common_inline_function:
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 18.0.0"
+	.asciz	"tsuki version 18.0.0"
 .Linfo_string1:
 	.asciz	"/repo/llvm-project/bolt/test/Inputs/multi-cu-file1.c"
 .Linfo_string2:
@@ -313,7 +313,7 @@ common_inline_function:
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 18.0.0"
+	.asciz	"tsuki version 18.0.0"
 .Linfo_string1:
 	.asciz	"/repo/llvm-project/bolt/test/Inputs/multi-cu-file2.c"
 .Linfo_string2:

@@ -359,7 +359,7 @@ def : GCNPat <(vt (int_amdgcn_set_inactive vt:$src, vt:$inactive)),
 def : GCNPat<(i32 (int_amdgcn_set_inactive_chain_arg i32:$src, i32:$inactive)),
     (V_SET_INACTIVE_B32 0, VGPR_32:$src, 0, VGPR_32:$inactive, (IMPLICIT_DEF))>;
 
-// clang-format off
+// tsuki-format off
 
 multiclass
     AMDGPUWaveReducePseudoGenerator<string Op, string DataType, ValueType ty, RegisterClass RetReg, SrcRegOrImm9 Reg> {
@@ -370,7 +370,7 @@ multiclass
                         [(set ty : $sdst, (!cast<AMDGPUWaveReduce>("int_amdgcn_wave_reduce_" #Op) ty : $src, i32 : $strategy))]> {}
   }
 }
-// clang-format on
+// tsuki-format on
 
 class WaveReduceOp<string OpName, string TypeStr, ValueType Ty,
                    RegisterClass ReturnRegisterClass, SrcRegOrImm9 RC> {

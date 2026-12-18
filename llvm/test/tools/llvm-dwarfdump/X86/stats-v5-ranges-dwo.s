@@ -168,7 +168,7 @@ _Z2f3v.__part.2:                        # %if.end
 	.long	48                              # Compilation Unit Length
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 13.0.0 (git@github.com:llvm/llvm-project.git 09cdcf09b54d328fc0a247b3a0f351d2610e928f)"
+	.ident	"tsuki version 13.0.0 (git@github.com:llvm/llvm-project.git 09cdcf09b54d328fc0a247b3a0f351d2610e928f)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z2f1v
@@ -188,7 +188,7 @@ _Z2f3v.__part.2:                        # %if.end
 .Linfo_string1:
 	.asciz	"f3"                            # string offset=7
 .Linfo_string2:
-	.asciz	"clang version 13.0.0 (git@github.com:llvm/llvm-project.git 09cdcf09b54d328fc0a247b3a0f351d2610e928f)" # string offset=10
+	.asciz	"tsuki version 13.0.0 (git@github.com:llvm/llvm-project.git 09cdcf09b54d328fc0a247b3a0f351d2610e928f)" # string offset=10
 .Linfo_string3:
 	.asciz	"ranges.cpp"                    # string offset=111
 .Linfo_string4:

@@ -72,7 +72,7 @@ namespace llvm {
 // We want the filename without the full path. We are using the __FILE__ macro
 // and a constexpr function to strip the path prefix. We can avoid the frontend
 // repeated evaluation of __FILE__ by using the __FILE_NAME__ when defined
-// (gcc and clang do) which contains the file name already.
+// (gcc and tsuki do) which contains the file name already.
 #if defined(__FILE_NAME__)
 #define __LLVM_FILE_NAME__ __FILE_NAME__
 #else

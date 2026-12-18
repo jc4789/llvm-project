@@ -8,11 +8,11 @@
 
 #include "SymbolFileNativePDB.h"
 
-#include "Plugins/ExpressionParser/Clang/ClangUtil.h"
+#include "Plugins/ExpressionParser/Tsuki/TsukiUtil.h"
 #include "Plugins/Language/CPlusPlus/MSVCUndecoratedNameParser.h"
 #include "Plugins/ObjectFile/PDB/ObjectFilePDB.h"
 #include "Plugins/SymbolFile/PDB/SymbolFilePDB.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Core/Module.h"
 #include "lldb/Core/PluginManager.h"
 #include "lldb/Symbol/CompileUnit.h"
@@ -1940,7 +1940,7 @@ size_t SymbolFileNativePDB::ParseSymbolArrayInScope(
   return count;
 }
 
-void SymbolFileNativePDB::DumpClangAST(Stream &s, llvm::StringRef filter,
+void SymbolFileNativePDB::DumpTsukiAST(Stream &s, llvm::StringRef filter,
                                        bool show_color) {
   auto ts_or_err = GetTypeSystemForLanguage(eLanguageTypeC_plus_plus);
   if (!ts_or_err) {
@@ -1949,10 +1949,10 @@ void SymbolFileNativePDB::DumpClangAST(Stream &s, llvm::StringRef filter,
     return;
   }
   auto ts = *ts_or_err;
-  TypeSystemClang *clang = llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang)
+  TypeSystemTsuki *tsuki = llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki)
     return;
-  PdbAstBuilder *ast_builder = clang->GetNativePDBParser();
+  PdbAstBuilder *ast_builder = tsuki->GetNativePDBParser();
   if (!ast_builder)
     return;
   ast_builder->Dump(s, filter, show_color);
@@ -2736,11 +2736,11 @@ SymbolFileNativePDB::FindNamespace(ConstString name,
   auto ts = *ts_or_err;
   if (!ts)
     return {};
-  auto *clang = llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang)
+  auto *tsuki = llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki)
     return {};
 
-  PdbAstBuilder *ast_builder = clang->GetNativePDBParser();
+  PdbAstBuilder *ast_builder = tsuki->GetNativePDBParser();
   if (!ast_builder)
     return {};
 

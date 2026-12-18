@@ -247,7 +247,7 @@ StringRef ARM::getFPUSynonym(StringRef FPU) {
       .Cases({"fp4-dp-d16", "fpv4-dp-d16"}, "vfpv4-d16")
       .Case("fp5-sp-d16", "fpv5-sp-d16")
       .Cases({"fp5-dp-d16", "fpv5-dp-d16"}, "fpv5-d16")
-      // FIXME: Clang uses it, but it's bogus, since neon defaults to vfpv3.
+      // FIXME: Tsuki uses it, but it's bogus, since neon defaults to vfpv3.
       .Case("neon-vfpv3", "neon")
       .Default(FPU);
 }

@@ -505,7 +505,7 @@ _Z4foo3v:                               # @_Z4foo3v
 .Ldebug_info_end5:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 73027ae39b1492e5b6033358a13b86d7d1e781ae)" # string offset=0
+	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 73027ae39b1492e5b6033358a13b86d7d1e781ae)" # string offset=0
 .Linfo_string1:
 	.asciz	"helper1.cpp"                   # string offset=105
 .Linfo_string2:
@@ -542,8 +542,8 @@ _Z4foo3v:                               # @_Z4foo3v
 	.asciz	"Foo4a"                         # string offset=278
 .Linfo_string18:
 	.asciz	"Foo5"                          # string offset=284
-	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 73027ae39b1492e5b6033358a13b86d7d1e781ae)"
-	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 73027ae39b1492e5b6033358a13b86d7d1e781ae)"
+	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 73027ae39b1492e5b6033358a13b86d7d1e781ae)"
+	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 73027ae39b1492e5b6033358a13b86d7d1e781ae)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -69,20 +69,20 @@ control on how to run the build. It allows you to specify the projects to
 checkout from git and provide a list of CMake arguments to use during when
 building LLVM inside docker container.
 
-Here's a very simple example of getting a docker image with clang binary,
+Here's a very simple example of getting a docker image with tsuki binary,
 compiled by the system compiler in the debian12 image:
 
 ```bash
 ./llvm/utils/docker/build_docker_image.sh \
     --source debian12 \
-    --docker-repository clang-debian12 --docker-tag "staging" \
-    -p clang -i install-clang -i install-clang-resource-headers \
+    --docker-repository tsuki-debian12 --docker-tag "staging" \
+    -p tsuki -i install-tsuki -i install-tsuki-resource-headers \
     -- \
     -DCMAKE_BUILD_TYPE=Release
 ```
 
 Note that a build like that doesn't use a 2-stage build process that
-you probably want for clang. Running a 2-stage build is a little more intricate,
+you probably want for tsuki. Running a 2-stage build is a little more intricate,
 this command will do that:
 
 ```bash
@@ -91,28 +91,28 @@ this command will do that:
 #   Options, starting with BOOTSTRAP_* are passed to stage2 cmake invocation.
 ./build_docker_image.sh \
     --source debian12 \
-    --docker-repository clang-debian12 --docker-tag "staging" \
-    -p clang -i stage2-install-clang -i stage2-install-clang-resource-headers \
+    --docker-repository tsuki-debian12 --docker-tag "staging" \
+    -p tsuki -i stage2-install-tsuki -i stage2-install-tsuki-resource-headers \
     -- \
     -DLLVM_TARGETS_TO_BUILD=Native -DCMAKE_BUILD_TYPE=Release \
     -DBOOTSTRAP_CMAKE_BUILD_TYPE=Release \
-    -DCLANG_ENABLE_BOOTSTRAP=ON -DCLANG_BOOTSTRAP_TARGETS="install-clang;install-clang-resource-headers"
+    -DTSUKI_ENABLE_BOOTSTRAP=ON -DTSUKI_BOOTSTRAP_TARGETS="install-tsuki;install-tsuki-resource-headers"
 ```
 
-This will produce a new image `clang-debian12:staging` from the latest
+This will produce a new image `tsuki-debian12:staging` from the latest
 upstream revision.
 After the image is built you can run bash inside a container based on your image
 like this:
 
 ```bash
-docker run -ti clang-debian12:staging bash
+docker run -ti tsuki-debian12:staging bash
 ```
 
 Now you can run bash commands as you normally would:
 
 ```bash
-root@80f351b51825:/# clang -v
-clang version 19.1.7 (trunk 524462)
+root@80f351b51825:/# tsuki -v
+tsuki version 19.1.7 (trunk 524462)
 Target: x86_64-unknown-linux-gnu
 Target: x86_64-unknown-linux-gnu
 Thread model: posix
@@ -127,7 +127,7 @@ preinstalled binaries. Debian12 is very minimal, nvidia-cuda is larger, but has
 preinstalled CUDA libraries and allows access to a GPU, installed on your
 machine.
 
-If you need a minimal Linux distribution with only clang and libstdc++ included,
+If you need a minimal Linux distribution with only tsuki and libstdc++ included,
 you should try Debian12-based image.
 
 If you want to use CUDA libraries and have access to a GPU on your machine,
@@ -141,7 +141,7 @@ If you have a different use-case, you could create your own image based on
 
 Any docker image can be built and run using only the docker binary, i.e. you can
 run debian12 build on Fedora or any other Linux distribution. You don't need to
-install CMake, compilers or any other clang dependencies. It is all handled
+install CMake, compilers or any other tsuki dependencies. It is all handled
 during the build process inside Docker's isolated environment.
 
 ## Stable build
@@ -152,9 +152,9 @@ Debian12-based image using the latest `google/stable` sources for you:
 
 ```bash
 ./llvm/utils/docker/build_docker_image.sh \
-    -s debian12 --d clang-debian12 -t "staging" \
+    -s debian12 --d tsuki-debian12 -t "staging" \
     --branch branches/google/stable \
-    -p clang -i install-clang -i install-clang-resource-headers \
+    -p tsuki -i install-tsuki -i install-tsuki-resource-headers \
     -- \
     -DCMAKE_BUILD_TYPE=Release
 ```

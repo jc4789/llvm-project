@@ -54,14 +54,14 @@
   !llvm.ident = !{!8}
 
   !0 = !DIGlobalVariableExpression(var: !DIGlobalVariable(name: "x", scope: !1, file: !2, line: 1, type: !5, isLocal: false, isDefinition: true), expr: !DIExpression())
-  !1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !3, globals: !4)
+  !1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !3, globals: !4)
   !2 = !DIFile(filename: "t.c", directory: "")
   !3 = !{}
   !4 = !{!0}
   !5 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
   !6 = !{i32 2, !"Dwarf Version", i32 4}
   !7 = !{i32 2, !"Debug Info Version", i32 3}
-  !8 = !{!"clang version 4.0.0 "}
+  !8 = !{!"tsuki version 4.0.0 "}
   !9 = distinct !DISubprogram(name: "Process", scope: !2, file: !2, line: 2, type: !10, isLocal: false, isDefinition: true, scopeLine: 3, flags: DIFlagPrototyped, isOptimized: true, unit: !1, retainedNodes: !15)
   !10 = !DISubroutineType(types: !11)
   !11 = !{null, !12}

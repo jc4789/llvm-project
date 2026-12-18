@@ -188,7 +188,7 @@ void mlir::populateArmSVELegalizeForLLVMExportPatterns(
     const LLVMTypeConverter &converter, RewritePatternSet &patterns) {
   // Populate conversion patterns
 
-  // clang-format off
+  // tsuki-format off
   patterns.add<ConvertFromSvboolOpLowering,
                ConvertToSvboolOpLowering,
                DupQLaneLowering,
@@ -212,12 +212,12 @@ void mlir::populateArmSVELegalizeForLLVMExportPatterns(
   // Add vector.create_mask conversion with a high benefit as it produces much
   // nicer code than the generic lowering.
   patterns.add<CreateMaskOpLowering>(converter, /*benefit=*/4096);
-  // clang-format on
+  // tsuki-format on
 }
 
 void mlir::configureArmSVELegalizeForExportTarget(
     LLVMConversionTarget &target) {
-  // clang-format off
+  // tsuki-format off
   target.addLegalOp<BfmmlaOp,
                     ConvertFromSvboolIntrOp,
                     ConvertToSvboolIntrOp,
@@ -260,5 +260,5 @@ void mlir::configureArmSVELegalizeForExportTarget(
                       ZipX2Op,
                       ZipX4Op,
                       SdotOp>();
-  // clang-format on
+  // tsuki-format on
 }

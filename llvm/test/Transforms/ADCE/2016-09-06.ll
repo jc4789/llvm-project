@@ -50,4 +50,4 @@ B21:
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 4.0.0"}
+!0 = !{!"tsuki version 4.0.0"}

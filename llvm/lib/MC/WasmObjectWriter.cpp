@@ -409,10 +409,10 @@ void WasmObjectWriter::startCustomSection(SectionBookkeeping &Section,
   Section.PayloadOffset = W->OS.tell();
 
   // Custom sections in wasm also have a string identifier.
-  if (Name != "__clangast") {
+  if (Name != "__tsukiast") {
     writeString(Name);
   } else {
-    // The on-disk hashtable in clangast needs to be aligned by 4 bytes.
+    // The on-disk hashtable in tsukiast needs to be aligned by 4 bytes.
     writeStringWithAlignment(Name, 4);
   }
 

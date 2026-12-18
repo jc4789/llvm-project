@@ -17,14 +17,14 @@ constexpr bool check_subsumption(std::regular_invocable auto) {
   return false;
 }
 
-// clang-format off
+// tsuki-format off
 template<class F>
 requires std::predicate<F> && true
 constexpr bool check_subsumption(F)
 {
   return true;
 }
-// clang-format on
+// tsuki-format on
 
 static_assert(!check_subsumption([] {}));
 static_assert(check_subsumption([] { return true; }));

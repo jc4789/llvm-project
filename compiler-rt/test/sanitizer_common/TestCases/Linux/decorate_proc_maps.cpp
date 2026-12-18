@@ -1,4 +1,4 @@
-// RUN: %clangxx -g %s -o %t
+// RUN: %tsukixx -g %s -o %t
 // RUN: %env_tool_opts=decorate_proc_maps=1 %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-%tool_name
 
 // REQUIRES: stable-runtime

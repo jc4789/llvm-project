@@ -19,7 +19,7 @@
 ;   }
 ;
 ; Using the following command:
-;   clang -g -O2 -S -emit-llvm --target=bpf t.c -o t.ll
+;   tsuki -g -O2 -S -emit-llvm --target=bpf t.c -o t.ll
 
 @"llvm.t:0:0$0:0" = external global i64, !llvm.preserve.access.index !0 #0
 @"llvm.t:0:2$0:1" = external global i64, !llvm.preserve.access.index !0 #0
@@ -125,13 +125,13 @@ attributes #5 = { nounwind }
 !6 = !DIBasicType(name: "short", size: 16, encoding: DW_ATE_signed)
 !7 = !DIDerivedType(tag: DW_TAG_member, name: "sw", scope: !0, file: !1, line: 8, baseType: !8, size: 32, offset: 32)
 !8 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!9 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 18.0.0 (/home/eddy/work/llvm-project/clang 3810f2eb4382d5e2090ce5cd47f45379cb453c35)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!9 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 18.0.0 (/home/eddy/work/llvm-project/tsuki 3810f2eb4382d5e2090ce5cd47f45379cb453c35)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !10 = !{i32 7, !"Dwarf Version", i32 5}
 !11 = !{i32 2, !"Debug Info Version", i32 3}
 !12 = !{i32 1, !"wchar_size", i32 4}
 !13 = !{i32 7, !"frame-pointer", i32 2}
 !14 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!15 = !{!"clang version 18.0.0 (/home/eddy/work/llvm-project/clang 3810f2eb4382d5e2090ce5cd47f45379cb453c35)"}
+!15 = !{!"tsuki version 18.0.0 (/home/eddy/work/llvm-project/tsuki 3810f2eb4382d5e2090ce5cd47f45379cb453c35)"}
 !16 = distinct !DISubprogram(name: "buz", scope: !1, file: !1, line: 27, type: !17, scopeLine: 27, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !9, retainedNodes: !21)
 !17 = !DISubroutineType(types: !18)
 !18 = !{null, !19}

@@ -40,7 +40,7 @@
 #define _LIBCPP_SRC_INCLUDE_RYU_COMMON_H
 
 // Avoid formatting to keep the changes with the original code minimal.
-// clang-format off
+// tsuki-format off
 
 #include <__assert>
 #include <__config>
@@ -105,6 +105,6 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 
 _LIBCPP_END_NAMESPACE_STD
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP_SRC_INCLUDE_RYU_COMMON_H

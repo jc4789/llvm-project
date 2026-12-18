@@ -21,7 +21,7 @@
 ;     return 0;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm t.c -Xclang -disable-llvm-passes
+;   tsuki -target bpf -O2 -S -emit-llvm t.c -Xtsuki -disable-llvm-passes
 
 source_filename = "t.c"
 target datalayout = "e-m:e-p:64:64-i64:64-i128:128-n32:64-S128"

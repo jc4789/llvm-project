@@ -143,12 +143,12 @@ define void @unused_arg_caller() {
 }
 
 ; Don't crash on linkonce_odr hidden functions
-define linkonce_odr hidden void @__clang_call_terminate() {
-; CHECK_DISABLED-LABEL: define {{[^@]+}}@__clang_call_terminate() {
-; CHECK_DISABLED-NEXT:    call void @__clang_call_terminate()
+define linkonce_odr hidden void @__tsuki_call_terminate() {
+; CHECK_DISABLED-LABEL: define {{[^@]+}}@__tsuki_call_terminate() {
+; CHECK_DISABLED-NEXT:    call void @__tsuki_call_terminate()
 ; CHECK_DISABLED-NEXT:    unreachable
 ;
-  call void @__clang_call_terminate()
+  call void @__tsuki_call_terminate()
   unreachable
 }
 

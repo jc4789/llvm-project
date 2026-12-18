@@ -8,7 +8,7 @@
 
 // UNSUPPORTED: no-exceptions
 
-// Clang and GCC emit warnings about exceptions of type 'Child' being caught by
+// Tsuki and GCC emit warnings about exceptions of type 'Child' being caught by
 // an earlier handler of type 'Base'.
 // ADDITIONAL_COMPILE_FLAGS: -Wno-exceptions
 

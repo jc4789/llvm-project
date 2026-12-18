@@ -69,7 +69,7 @@ struct FEnv {
   }
 
   static uint32_t getControlWord() {
-#ifdef __clang__
+#ifdef __tsuki__
     // GCC does not currently support __arm_rsr.
     return __arm_rsr("fpcr");
 #else
@@ -78,7 +78,7 @@ struct FEnv {
   }
 
   static void writeControlWord(uint32_t fpcr) {
-#ifdef __clang__
+#ifdef __tsuki__
     // GCC does not currently support __arm_wsr.
     __arm_wsr("fpcr", fpcr);
 #else
@@ -87,7 +87,7 @@ struct FEnv {
   }
 
   static uint32_t getStatusWord() {
-#ifdef __clang__
+#ifdef __tsuki__
     return __arm_rsr("fpsr");
 #else
     return __builtin_aarch64_get_fpsr();
@@ -95,7 +95,7 @@ struct FEnv {
   }
 
   static void writeStatusWord(uint32_t fpsr) {
-#ifdef __clang__
+#ifdef __tsuki__
     __arm_wsr("fpsr", fpsr);
 #else
     __builtin_aarch64_set_fpsr(fpsr);

@@ -365,7 +365,7 @@ enum PDB_UndnameFlags : uint32_t {
   Undname_NoMsKeywords = 0x2,
   Undname_NoFuncReturns = 0x4,
   Undname_NoAllocModel = 0x8,
-  Undname_NoAllocLang = 0x10,
+  Undname_NoAllotSuki = 0x10,
   Undname_Reserved1 = 0x20,
   Undname_Reserved2 = 0x40,
   Undname_NoThisType = 0x60,

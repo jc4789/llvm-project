@@ -20,7 +20,7 @@
 //  is thrown instead (5.3.4p7).
 bool bad_array_new_length_test() {
     try {
-      // We test this directly because Clang does not currently codegen the
+      // We test this directly because Tsuki does not currently codegen the
       // correct call to __cxa_bad_array_new_length, so this test would result
       // in passing -1 to ::operator new[], which would then throw a
       // std::bad_alloc, causing the test to fail.

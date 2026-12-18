@@ -56,7 +56,7 @@ endfunction()
 #   CMAKE_ARGS arguments...
 #     Optional cmake arguments to pass when configuring the project
 #   TOOLCHAIN_TOOLS targets...
-#     Targets for toolchain tools (defaults to clang;lld)
+#     Targets for toolchain tools (defaults to tsuki;lld)
 #   DEPENDS targets...
 #     Targets that this project depends on
 #   EXTRA_TARGETS targets...
@@ -99,7 +99,7 @@ function(llvm_ExternalProject_Add name source_dir)
   is_msvc_triple(is_msvc_target "${target_triple}")
 
   if(NOT ARG_TOOLCHAIN_TOOLS)
-    set(ARG_TOOLCHAIN_TOOLS clang)
+    set(ARG_TOOLCHAIN_TOOLS tsuki)
     if (ARG_ENABLE_FORTRAN)
       list(APPEND ARG_TOOLCHAIN_TOOLS flang-lazy)
     endif ()
@@ -149,15 +149,15 @@ function(llvm_ExternalProject_Add name source_dir)
     set(always_clean clean)
   endif()
 
-  if(clang IN_LIST TOOLCHAIN_TOOLS)
-    set(CLANG_IN_TOOLCHAIN On)
+  if(tsuki IN_LIST TOOLCHAIN_TOOLS)
+    set(TSUKI_IN_TOOLCHAIN On)
   endif()
 
   if(flang-lazy IN_LIST TOOLCHAIN_TOOLS)
     set(FLANG_IN_TOOLCHAIN On)
   endif()
 
-  if(RUNTIME_LIBRARIES AND CLANG_IN_TOOLCHAIN)
+  if(RUNTIME_LIBRARIES AND TSUKI_IN_TOOLCHAIN)
     list(APPEND TOOLCHAIN_BINS ${RUNTIME_LIBRARIES})
   endif()
 
@@ -230,15 +230,15 @@ function(llvm_ExternalProject_Add name source_dir)
   endforeach()
 
   if(ARG_USE_TOOLCHAIN AND NOT CMAKE_CROSSCOMPILING)
-    if(CLANG_IN_TOOLCHAIN)
+    if(TSUKI_IN_TOOLCHAIN)
       if(is_msvc_target)
-        set(compiler_args -DCMAKE_C_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/clang-cl${CMAKE_EXECUTABLE_SUFFIX}
-                          -DCMAKE_CXX_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/clang-cl${CMAKE_EXECUTABLE_SUFFIX}
-                          -DCMAKE_ASM_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/clang-cl${CMAKE_EXECUTABLE_SUFFIX})
+        set(compiler_args -DCMAKE_C_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/tsuki-cl${CMAKE_EXECUTABLE_SUFFIX}
+                          -DCMAKE_CXX_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/tsuki-cl${CMAKE_EXECUTABLE_SUFFIX}
+                          -DCMAKE_ASM_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/tsuki-cl${CMAKE_EXECUTABLE_SUFFIX})
       else()
-        set(compiler_args -DCMAKE_C_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/clang${CMAKE_EXECUTABLE_SUFFIX}
-                          -DCMAKE_CXX_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/clang++${CMAKE_EXECUTABLE_SUFFIX}
-                          -DCMAKE_ASM_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/clang${CMAKE_EXECUTABLE_SUFFIX})
+        set(compiler_args -DCMAKE_C_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/tsuki${CMAKE_EXECUTABLE_SUFFIX}
+                          -DCMAKE_CXX_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/tsuki++${CMAKE_EXECUTABLE_SUFFIX}
+                          -DCMAKE_ASM_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/tsuki${CMAKE_EXECUTABLE_SUFFIX})
       endif()
     endif()
     if(FLANG_IN_TOOLCHAIN)
@@ -289,9 +289,9 @@ function(llvm_ExternalProject_Add name source_dir)
       list(APPEND compiler_args -DCMAKE_RC_COMPILER=${LLVM_RUNTIME_OUTPUT_INTDIR}/llvm-rc${CMAKE_EXECUTABLE_SUFFIX})
     endif()
     list(APPEND ARG_DEPENDS ${TOOLCHAIN_TOOLS})
-    # Add LLVMgold.so dependency if it is available, as clang may need it for
+    # Add LLVMgold.so dependency if it is available, as tsuki may need it for
     # LTO.
-    if(CLANG_IN_TOOLCHAIN AND TARGET LLVMgold)
+    if(TSUKI_IN_TOOLCHAIN AND TARGET LLVMgold)
       list(APPEND ARG_DEPENDS LLVMgold)
     endif()
   endif()
@@ -338,13 +338,13 @@ function(llvm_ExternalProject_Add name source_dir)
                       -DCMAKE_READELF=${CMAKE_READELF})
     set(llvm_config_path ${LLVM_CONFIG_PATH})
 
-    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-      string(REGEX MATCH "^[0-9]+" CLANG_VERSION_MAJOR
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
+      string(REGEX MATCH "^[0-9]+" TSUKI_VERSION_MAJOR
              ${PACKAGE_VERSION})
-      if(DEFINED CLANG_RESOURCE_DIR AND NOT CLANG_RESOURCE_DIR STREQUAL "")
-        set(resource_dir ${LLVM_TOOLS_BINARY_DIR}/${CLANG_RESOURCE_DIR})
+      if(DEFINED TSUKI_RESOURCE_DIR AND NOT TSUKI_RESOURCE_DIR STREQUAL "")
+        set(resource_dir ${LLVM_TOOLS_BINARY_DIR}/${TSUKI_RESOURCE_DIR})
       else()
-        set(resource_dir "${LLVM_LIBRARY_DIR}/clang/${CLANG_VERSION_MAJOR}")
+        set(resource_dir "${LLVM_LIBRARY_DIR}/tsuki/${TSUKI_VERSION_MAJOR}")
       endif()
       set(flag_types ASM C CXX MODULE_LINKER SHARED_LINKER EXE_LINKER)
       foreach(type ${flag_types})

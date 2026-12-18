@@ -2,7 +2,7 @@
 
 // This test will make a type that will be compiled differently into two
 // different .dwo files in a type unit with the same type hash, but with
-// differing contents. Clang's type unit signature is based only on the mangled
+// differing contents. Tsuki's type unit signature is based only on the mangled
 // name of the type, regardless of the contents of the type, so that will help
 // us test foreign type units in the .debug_names section of the main
 // executable. When a DWP file is made, only one type unit will be kept and the
@@ -16,9 +16,9 @@
 // type unit comes from by looking at the DW_AT_dwo_name attribute in the
 // DW_TAG_type_unit.
 
-// RUN: %clangxx -target x86_64-pc-linux -gdwarf-5 -gsplit-dwarf \
+// RUN: %tsukixx -target x86_64-pc-linux -gdwarf-5 -gsplit-dwarf \
 // RUN:   -fdebug-types-section -gpubnames -c %s -o %t.main.o
-// RUN: %clangxx -target x86_64-pc-linux -gdwarf-5 -gsplit-dwarf -DVARIANT \
+// RUN: %tsukixx -target x86_64-pc-linux -gdwarf-5 -gsplit-dwarf -DVARIANT \
 // RUN:   -fdebug-types-section -gpubnames -c %s -o %t.foo.o
 // RUN: ld.lld %t.main.o %t.foo.o -o %t
 

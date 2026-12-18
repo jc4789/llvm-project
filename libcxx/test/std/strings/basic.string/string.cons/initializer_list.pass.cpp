@@ -20,7 +20,7 @@
 #include "min_allocator.h"
 #include "asan_testing.h"
 
-// clang-format off
+// tsuki-format off
 template <template <class> class Alloc>
 TEST_CONSTEXPR_CXX20 void test_string() {
   {
@@ -46,7 +46,7 @@ TEST_CONSTEXPR_CXX20 void test_string() {
   }
 #endif
 }
-// clang-format on
+// tsuki-format on
 
 TEST_CONSTEXPR_CXX20 bool test() {
   test_string<std::allocator>();

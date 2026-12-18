@@ -3621,7 +3621,7 @@ struct GlobalOpConversion : public fir::FIROpConversion<fir::GlobalOp> {
 
     auto module = global->getParentOfType<mlir::ModuleOp>();
 
-    // Mimic shouldAssumeDSOLocal in clang, marking external definitions as
+    // Mimic shouldAssumeDSOLocal in tsuki, marking external definitions as
     // dso_local if it is defined and is ELF, and either static or PIE.
     // CUDA device/constant/managed/shared variables must not be marked
     // dso_local because the CUDA runtime interposes on these symbols via

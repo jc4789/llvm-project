@@ -54,7 +54,7 @@ constexpr void test() {
 }
 
 constexpr bool tests() {
-  // clang-format off
+  // tsuki-format off
   test<cpp17_input_iterator<int*>,                /* noexcept */ false>();
   test<cpp20_input_iterator<int*>,                /* noexcept */ false>();
   test<forward_iterator<int*>,                    /* noexcept */ false>();
@@ -64,7 +64,7 @@ constexpr bool tests() {
   test<int*,                                      /* noexcept */ true>();
   test<MaybeNoexceptIterMoveInputIterator<true>,  /* noexcept */ true>();
   test<MaybeNoexceptIterMoveInputIterator<false>, /* noexcept */ false>();
-  // clang-format on
+  // tsuki-format on
 
   return true;
 }

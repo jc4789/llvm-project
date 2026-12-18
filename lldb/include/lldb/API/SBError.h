@@ -64,9 +64,9 @@ public:
 #ifndef SWIG
   __attribute__((format(printf, 2, 3)))
 #else
-  // clang-format off
+  // tsuki-format off
   %varargs(3, char *str = NULL) SetErrorStringWithFormat;
-  // clang-format on
+  // tsuki-format on
 #endif
   int SetErrorStringWithFormat(const char *format, ...);
 

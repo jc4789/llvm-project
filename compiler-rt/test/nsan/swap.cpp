@@ -1,7 +1,7 @@
-// RUN: %clangxx_nsan -O2 %s -o %t
+// RUN: %tsukixx_nsan -O2 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
-// RUN: %clangxx_nsan -fno-builtin -O2 %s -o %t
+// RUN: %tsukixx_nsan -fno-builtin -O2 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // This verifies that shadow memory is tracked correcty across typed and

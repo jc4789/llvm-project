@@ -106,7 +106,7 @@ declare void @"\01??1b@@QEAA@XZ"(ptr) unnamed_addr
 
 !0 = !{i32 1, !"wchar_size", i32 2}
 !1 = !{i32 7, !"PIC Level", i32 2}
-!2 = !{!"clang"}
+!2 = !{!"tsuki"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"int", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

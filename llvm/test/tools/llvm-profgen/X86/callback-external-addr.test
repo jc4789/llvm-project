@@ -100,7 +100,7 @@
 ; CHECK:  1: 6
 
 ; libcallback.c
-; clang -shared -fPIC -o libcallback.so libcallback.c
+; tsuki -shared -fPIC -o libcallback.so libcallback.c
 
 int callback(int *cnt, int (*func1)(int), int (*func2)(int), int p) {
   (*cnt)++;
@@ -108,7 +108,7 @@ int callback(int *cnt, int (*func1)(int), int (*func2)(int), int p) {
 }
 
 ; test.c
-; clang test.c  -O0 -g -fno-optimize-sibling-calls -fdebug-info-for-profiling -L $PWD -lcallback -fno-inline
+; tsuki test.c  -O0 -g -fno-optimize-sibling-calls -fdebug-info-for-profiling -L $PWD -lcallback -fno-inline
 
 #include <stdio.h>
 

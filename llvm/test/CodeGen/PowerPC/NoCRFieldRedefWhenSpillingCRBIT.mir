@@ -41,7 +41,7 @@
   
   !llvm.ident = !{!0}
   
-  !0 = !{!"clang version 8.0.0 (trunk 349357)"}
+  !0 = !{!"tsuki version 8.0.0 (trunk 349357)"}
   !1 = !{i32 3373}
 
 ...

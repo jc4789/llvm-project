@@ -51,7 +51,7 @@ _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 namespace chrono {
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmissing-prototypes")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmissing-prototypes")
 // This function is weak so it can be overriden in the tests. The
 // declaration is in the test header test/support/test_tzdb.h
 [[gnu::weak]] string_view __libcpp_tzdb_directory() {

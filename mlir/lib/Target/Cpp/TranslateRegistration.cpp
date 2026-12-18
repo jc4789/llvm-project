@@ -40,11 +40,11 @@ void registerToCppTranslation() {
             /*fileId=*/fileId);
       },
       [](DialectRegistry &registry) {
-        // clang-format off
+        // tsuki-format off
         registry.insert<cf::ControlFlowDialect,
                         emitc::EmitCDialect,
                         func::FuncDialect>();
-        // clang-format on
+        // tsuki-format on
       });
 }
 

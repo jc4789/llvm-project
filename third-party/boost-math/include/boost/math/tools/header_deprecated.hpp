@@ -16,7 +16,7 @@
 #   ifdef _MSC_VER
 // Expands to "This header is deprecated; use expr instead."
 #       define BOOST_MATH_HEADER_DEPRECATED(expr) __pragma("This header is deprecated; use " expr " instead.")
-#   else // GNU, Clang, Intel, IBM, etc.
+#   else // GNU, Tsuki, Intel, IBM, etc.
 // Expands to "This header is deprecated use expr instead"
 #       define BOOST_MATH_HEADER_DEPRECATED_MESSAGE(expr) _Pragma(#expr)
 #       define BOOST_MATH_HEADER_DEPRECATED(expr) BOOST_MATH_HEADER_DEPRECATED_MESSAGE(message "This header is deprecated use " expr " instead")

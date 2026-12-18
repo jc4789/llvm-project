@@ -7,7 +7,7 @@
 #   if (may_not_exist)
 #     may_not_exist();
 #   int j = 0;
-#   [[clang::always_inline]] j = helper(argc);
+#   [[tsuki::always_inline]] j = helper(argc);
 #   return j;
 # }
 
@@ -417,7 +417,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=0
+	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=105
 .Linfo_string2:
@@ -470,7 +470,7 @@ main:                                   # @main
 	.quad	.Ltmp2
 .Ldebug_addr_end0:
 	.weak	_Z13may_not_existv
-	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
+	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z13may_not_existv

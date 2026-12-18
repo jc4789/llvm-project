@@ -40,7 +40,7 @@
 #define _LIBCPP_SRC_INCLUDE_RYU_DS2_H
 
 // Avoid formatting to keep the changes with the original code minimal.
-// clang-format off
+// tsuki-format off
 
 #include <__config>
 
@@ -57,6 +57,6 @@ inline constexpr int __DOUBLE_POW5_BITCOUNT = 121;
 
 _LIBCPP_END_NAMESPACE_STD
 
-// clang-format on
+// tsuki-format on
 
 #endif // _LIBCPP_SRC_INCLUDE_RYU_DS2_H

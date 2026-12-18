@@ -1,4 +1,4 @@
-# clang++ main.cpp -g2 -gsplit-dwarf=split -gdwarf-5 -fdebug-types-section -S
+# tsuki++ main.cpp -g2 -gsplit-dwarf=split -gdwarf-5 -fdebug-types-section -S
 # struct Foo {
 #   char *c1;
 #   char *c2;
@@ -269,7 +269,7 @@ main:                                   # @main
 .Linfo_string11:
 	.asciz	"Foo2"                          # string offset=42
 .Linfo_string12:
-	.asciz	"clang version 15.0.0" 			# string offset=47
+	.asciz	"tsuki version 15.0.0" 			# string offset=47
 .Linfo_string13:
 	.asciz	"main.cpp"                      # string offset=68
 .Linfo_string14:
@@ -576,7 +576,7 @@ main:                                   # @main
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"clang version 15.0.0"
+	.ident	"tsuki version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -1,6 +1,6 @@
 # REQUIRES: system-linux,bolt-runtime
 
-# RUN: %clang %cflags -Wl,-q -o %t.exe %s
+# RUN: %tsuki %cflags -Wl,-q -o %t.exe %s
 # RUN: llvm-bolt --instrument --instrumentation-file=%t.fdata -o %t.instr %t.exe
 
 ## Run the profiled binary and check that the profile reports at least that `f`

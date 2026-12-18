@@ -1,6 +1,6 @@
 # This file is a shorten version of the output
 # produced with the following invocations and input:
-# ./clang test.cpp -g -gdwarf-5 -o test.exe
+# ./tsuki test.cpp -g -gdwarf-5 -o test.exe
 # ./obj2yaml test.exe > test.yaml
 #
 # // test.cpp

@@ -71,7 +71,7 @@ class CompilerInstance {
   std::unique_ptr<llvm::raw_ostream> ownedSemaOutputStream;
 
   /// The diagnostics engine instance.
-  llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine> diagnostics;
+  llvm::IntrusiveRefCntPtr<tsuki::DiagnosticsEngine> diagnostics;
 
   /// Holds information about the output file.
   struct OutputFile {
@@ -206,10 +206,10 @@ public:
   /// @name Forwarding Methods
   /// {
 
-  clang::DiagnosticOptions &getDiagnosticOpts() {
+  tsuki::DiagnosticOptions &getDiagnosticOpts() {
     return invocation->getDiagnosticOpts();
   }
-  const clang::DiagnosticOptions &getDiagnosticOpts() const {
+  const tsuki::DiagnosticOptions &getDiagnosticOpts() const {
     return invocation->getDiagnosticOpts();
   }
 
@@ -232,12 +232,12 @@ public:
   bool hasDiagnostics() const { return diagnostics != nullptr; }
 
   /// Get the current diagnostics engine.
-  clang::DiagnosticsEngine &getDiagnostics() const {
+  tsuki::DiagnosticsEngine &getDiagnostics() const {
     assert(diagnostics && "Compiler instance has no diagnostics!");
     return *diagnostics;
   }
 
-  clang::DiagnosticConsumer &getDiagnosticClient() const {
+  tsuki::DiagnosticConsumer &getDiagnosticClient() const {
     assert(diagnostics && diagnostics->getClient() &&
            "Compiler instance has no diagnostic client!");
     return *diagnostics->getClient();
@@ -362,11 +362,11 @@ public:
   /// DiagnosticsEngine object.
   ///
   /// \return The new object on success, or null on failure.
-  static clang::IntrusiveRefCntPtr<clang::DiagnosticsEngine>
-  createDiagnostics(clang::DiagnosticOptions &opts,
-                    clang::DiagnosticConsumer *client = nullptr,
+  static tsuki::IntrusiveRefCntPtr<tsuki::DiagnosticsEngine>
+  createDiagnostics(tsuki::DiagnosticOptions &opts,
+                    tsuki::DiagnosticConsumer *client = nullptr,
                     bool shouldOwnClient = true);
-  void createDiagnostics(clang::DiagnosticConsumer *client = nullptr,
+  void createDiagnostics(tsuki::DiagnosticConsumer *client = nullptr,
                          bool shouldOwnClient = true);
 
   /// }

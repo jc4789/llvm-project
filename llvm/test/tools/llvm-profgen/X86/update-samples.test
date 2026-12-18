@@ -22,7 +22,7 @@
 
 
 ; original code:
-; clang -O3 -g -fdebug-info-for-profiling test.c -fno-inline -o a.out
+; tsuki -O3 -g -fdebug-info-for-profiling test.c -fno-inline -o a.out
 #include <stdio.h>
 
 int bar(int x, int y) {

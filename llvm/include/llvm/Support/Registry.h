@@ -273,17 +273,17 @@ public:
 /// Variants of the registration macros that take an explicit export annotation
 /// (EXPORT_ABI) in place of the hard-coded `LLVM_ABI_EXPORT`. Use these when a
 /// registry is owned by a component that is NOT part of the LLVM dylib. For
-/// example, a clang library that is statically linked (`CLANG_LINK_CLANG_DYLIB`
+/// example, a tsuki library that is statically linked (`TSUKI_LINK_TSUKI_DYLIB`
 /// OFF). With `LLVM_ABI_EXPORT` the `getRegistryLinkListInstance` accessor is
 /// unconditionally `dllexport`ed; when such a static component is embedded in a
-/// DLL that should only export its own API surface (e.g. libclang.dll), the
+/// DLL that should only export its own API surface (e.g. libtsuki.dll), the
 /// accessor leaks into that DLL's export table and then collides on the link
 /// line of any tool that also links the static component directly.
 ///
 /// EXPORT_ABI must export-or-be-empty, NEVER dllimport, for the same reason
 /// `LLVM_ABI_EXPORT` is used here rather than `LLVM_ABI`: the definition may be
 /// in the same object, a static library, or an import library.
-/// `CLANG_ABI_EXPORT` satisfies this (it is empty under `CLANG_BUILD_STATIC`).
+/// `TSUKI_ABI_EXPORT` satisfies this (it is empty under `TSUKI_BUILD_STATIC`).
 #define LLVM_DECLARE_REGISTRY_EX(EXPORT_ABI, REGISTRY_CLASS)                   \
   namespace llvm::detail {                                                     \
   template <>                                                                  \

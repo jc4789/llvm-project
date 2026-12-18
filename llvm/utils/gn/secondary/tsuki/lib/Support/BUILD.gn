@@ -1,0 +1,6 @@
+static_library("Support") {
+  output_name = "tsukiSupport"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [ "//llvm/lib/Support" ]
+  sources = [ "RISCVVIntrinsicUtils.cpp" ]
+}

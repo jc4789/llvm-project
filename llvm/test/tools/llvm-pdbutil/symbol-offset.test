@@ -37,15 +37,15 @@
 The pdb file is generate from following cpp file and use llvm-pdbutil's pdb2yaml
 functionality to convert pdb to yaml. Unrelated information was removed from the
 yaml test file.
-; [[clang::always_inline]] int func1(int x) {
+; [[tsuki::always_inline]] int func1(int x) {
 ;     return x * 2;
 ; }
 ;
-; [[clang::always_inline]] int func2(int x, int y) {
+; [[tsuki::always_inline]] int func2(int x, int y) {
 ;     return func1(x + y);
 ; }
 ;
-; [[clang::always_inline]] int func3(int x, int y, int z) {
+; [[tsuki::always_inline]] int func3(int x, int y, int z) {
 ;     y += func1(x);
 ;     x += func2(y, z);
 ;     return x + func1(x);

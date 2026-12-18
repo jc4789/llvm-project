@@ -1,0 +1,22 @@
+static_library("Transformer") {
+  output_name = "tsukiToolingTransformer"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling/Core",
+    "//tsuki/lib/Tooling/Refactoring",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "Parsing.cpp",
+    "RangeSelector.cpp",
+    "RewriteRule.cpp",
+    "SourceCode.cpp",
+    "SourceCodeBuilders.cpp",
+    "Stencil.cpp",
+    "Transformer.cpp",
+  ]
+}

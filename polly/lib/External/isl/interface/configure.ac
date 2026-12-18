@@ -10,7 +10,7 @@ AX_PROG_CXX_FOR_BUILD
 # extract_interface needs to be run on the build system.
 # Since this is the only target that is being built,
 # simply use the build compiler throughout.
-# This ensures that the clang configure checks are
+# This ensures that the tsuki configure checks are
 # performed using the right compiler.
 CXX="$CXX_FOR_BUILD"
 CXXCPP="$CXXCPP_FOR_BUILD"
@@ -22,7 +22,7 @@ AX_CXX_COMPILE_STDCXX_11_NO_OVERRIDE
 AC_DISABLE_SHARED
 LT_INIT
 
-AX_DETECT_CLANG
+AX_DETECT_TSUKI
 
 AC_SUBST([CONFIG_STATUS_DEPENDENCIES], [$LLVM_CONFIG])
 AC_CONFIG_HEADERS(isl_config.h include/isl-interface/config.h)

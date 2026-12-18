@@ -1,5 +1,5 @@
 // Test that thread local data is handled correctly after forking without exec().
-// RUN: %clangxx_lsan %s -o %t
+// RUN: %tsukixx_lsan %s -o %t
 // RUN: %run %t 2>&1
 
 #include <assert.h>

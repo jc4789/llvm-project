@@ -38,7 +38,7 @@
 #
 # Compiled as follows:
 #
-#   clang -gdwarf-4 -O1 dw_at_const_value_bug.c -S -o dw_at_const_value_bug.s
+#   tsuki -gdwarf-4 -O1 dw_at_const_value_bug.c -S -o dw_at_const_value_bug.s
 #
 # I was able to obtain a global of type U with DW_AT_const_value but was able
 # to using int. This required modifying the DW_AT_type of constant to be type

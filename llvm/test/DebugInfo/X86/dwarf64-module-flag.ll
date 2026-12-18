@@ -13,7 +13,7 @@
 ; IR generated and reduced from:
 ; $ cat foo.c
 ; int foo;
-; $ clang -g -gdwarf64 -S -emit-llvm foo.c -o foo.ll
+; $ tsuki -g -gdwarf64 -S -emit-llvm foo.c -o foo.ll
 
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -25,7 +25,7 @@ target triple = "x86_64-unknown-linux-gnu"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "foo", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "foo.c", directory: "/tmp")
 !4 = !{}
 !5 = !{!0}
@@ -34,4 +34,4 @@ target triple = "x86_64-unknown-linux-gnu"
 !8 = !{i32 7, !"DWARF64", i32 1}
 !9 = !{i32 2, !"Debug Info Version", i32 3}
 !10 = !{i32 1, !"wchar_size", i32 4}
-!11 = !{!"clang version 13.0.0"}
+!11 = !{!"tsuki version 13.0.0"}

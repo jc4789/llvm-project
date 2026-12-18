@@ -25,7 +25,7 @@ static unsigned
 storageClassToOCLAddressSpace(spirv::StorageClass storageClass) {
   // Based on
   // https://registry.khronos.org/SPIR-V/specs/unified1/OpenCL.ExtendedInstructionSet.100.html#_binary_form
-  // and clang/lib/Basic/Targets/SPIR.h.
+  // and tsuki/lib/Basic/Targets/SPIR.h.
   switch (storageClass) {
   case spirv::StorageClass::Function:
     return 0;

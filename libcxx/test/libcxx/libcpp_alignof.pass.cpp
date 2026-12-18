@@ -22,7 +22,7 @@ void test() {
 #if TEST_STD_VER >= 11
   static_assert(_LIBCPP_ALIGNOF(T) == alignof(T), "");
 #endif
-#ifdef TEST_COMPILER_CLANG
+#ifdef TEST_COMPILER_TSUKI
   static_assert(_LIBCPP_ALIGNOF(T) == _Alignof(T), "");
 #endif
 }

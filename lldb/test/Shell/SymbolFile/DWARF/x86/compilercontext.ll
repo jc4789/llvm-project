@@ -33,8 +33,8 @@ target triple = "x86_64-apple-macosx10.14.0"
 !llvm.module.flags = !{!18, !19}
 !llvm.ident = !{!22}
 
-; This simulates the debug info for a Clang module.
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, nameTableKind: GNU, retainedTypes: !{!11}, sysroot: "/")
+; This simulates the debug info for a Tsuki module.
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, nameTableKind: GNU, retainedTypes: !{!11}, sysroot: "/")
 !3 = !DIFile(filename: "t.c", directory: "/")
 !8 = !DIModule(scope: !9, name: "SubModule", includePath: "")
 !9 = !DIModule(scope: null, name: "CModule", includePath: "")
@@ -46,4 +46,4 @@ target triple = "x86_64-apple-macosx10.14.0"
 !17 = !DIDerivedType(tag: DW_TAG_member, name: "z", scope: !11, file: !3, line: 2, baseType: !15, size: 32, offset: 64)
 !18 = !{i32 2, !"Dwarf Version", i32 4}
 !19 = !{i32 2, !"Debug Info Version", i32 3}
-!22 = !{!"clang version 10.0.0 (https://github.com/llvm/llvm-project 056f1b5cc7c2133f0cb3e30e7f24808d321096d7)"}
+!22 = !{!"tsuki version 10.0.0 (https://github.com/llvm/llvm-project 056f1b5cc7c2133f0cb3e30e7f24808d321096d7)"}

@@ -1,5 +1,5 @@
 """
-Test the diagnostics emitted by our embeded Clang instance that parses expressions.
+Test the diagnostics emitted by our embeded Tsuki instance that parses expressions.
 """
 
 import lldb
@@ -96,7 +96,7 @@ class ExprDiagnosticsTestCase(TestBase):
 
         self.assertIn("<user expression 4>:2:6", value.GetError().GetCString())
 
-        # Test that we render Clang's 'notes' correctly.
+        # Test that we render Tsuki's 'notes' correctly.
         value = frame.EvaluateExpression(
             "struct SFoo{}; struct SFoo { int x; };", top_level_opts
         )

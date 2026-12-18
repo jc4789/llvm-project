@@ -4,7 +4,7 @@
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:   %s -o %t.o
-# RUN: %clang %cflags %t.o -o %t.exe -nostartfiles -fuse-ld=lld -Wl,-q \
+# RUN: %tsuki %cflags %t.o -o %t.exe -nostartfiles -fuse-ld=lld -Wl,-q \
 # RUN:   -Wl,--script=%p/Inputs/long-jmp-offset-boundary.ld
 # RUN: llvm-bolt %t.exe -o %t.bolt.exe -skip-funcs="foo.*"
 # RUN: llvm-objdump -d -j .text --print-imm-hex %t.bolt.exe | FileCheck %s

@@ -276,7 +276,7 @@ protected:
   template <typename... Args>
   void addOperations() {
     // This initializer_list argument pack expansion is essentially equal to
-    // using a fold expression with a comma operator. Clang however, refuses
+    // using a fold expression with a comma operator. Tsuki however, refuses
     // to compile a fold expression with a depth of more than 256 by default.
     // There seem to be no such limitations for initializer_list.
     (void)std::initializer_list<int>{
@@ -287,7 +287,7 @@ protected:
   template <typename... Args>
   void addTypes() {
     // This initializer_list argument pack expansion is essentially equal to
-    // using a fold expression with a comma operator. Clang however, refuses
+    // using a fold expression with a comma operator. Tsuki however, refuses
     // to compile a fold expression with a depth of more than 256 by default.
     // There seem to be no such limitations for initializer_list.
     (void)std::initializer_list<int>{0, (addType<Args>(), 0)...};
@@ -302,7 +302,7 @@ protected:
   template <typename... Args>
   void addAttributes() {
     // This initializer_list argument pack expansion is essentially equal to
-    // using a fold expression with a comma operator. Clang however, refuses
+    // using a fold expression with a comma operator. Tsuki however, refuses
     // to compile a fold expression with a depth of more than 256 by default.
     // There seem to be no such limitations for initializer_list.
     (void)std::initializer_list<int>{0, (addAttribute<Args>(), 0)...};

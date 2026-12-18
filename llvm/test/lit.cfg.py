@@ -120,7 +120,7 @@ llvm_config.with_environment("CAML_LD_LIBRARY_PATH", llvm_ocaml_lib, append_path
 # Set up OCAMLRUNPARAM to enable backtraces in OCaml tests.
 llvm_config.with_environment("OCAMLRUNPARAM", "b")
 
-# Provide the path to asan runtime lib 'libclang_rt.asan_osx_dynamic.dylib' if
+# Provide the path to asan runtime lib 'libtsuki_rt.asan_osx_dynamic.dylib' if
 # available. This is darwin specific since it's currently only needed on darwin.
 
 
@@ -136,11 +136,11 @@ def get_asan_rtlib():
     except:
         print("glob module not found, skipping get_asan_rtlib() lookup")
         return ""
-    # The libclang_rt.asan_osx_dynamic.dylib path is obtained using the relative
+    # The libtsuki_rt.asan_osx_dynamic.dylib path is obtained using the relative
     # path from the host cc.
     host_lib_dir = os.path.join(os.path.dirname(config.host_cc), "../lib")
     asan_dylib_dir_pattern = (
-        host_lib_dir + "/clang/*/lib/darwin/libclang_rt.asan_osx_dynamic.dylib"
+        host_lib_dir + "/tsuki/*/lib/darwin/libtsuki_rt.asan_osx_dynamic.dylib"
     )
     found_dylibs = glob.glob(asan_dylib_dir_pattern)
     if len(found_dylibs) != 1:
@@ -720,7 +720,7 @@ if have_ld64_plugin_support():
 
 
 def host_unwind_supports_jit():
-    # Do we expect the host machine to support JIT registration of clang's
+    # Do we expect the host machine to support JIT registration of tsuki's
     # default unwind info format for the host (e.g. eh-frames, compact-unwind,
     # etc.).
 
@@ -733,8 +733,8 @@ def host_unwind_supports_jit():
     if platform.system() == "Windows":
         return False
 
-    # On Darwin/x86-64 clang produces both eh-frames and compact-unwind, and
-    # libunwind supports register_frame. On Darwin/arm64 clang produces
+    # On Darwin/x86-64 tsuki produces both eh-frames and compact-unwind, and
+    # libunwind supports register_frame. On Darwin/arm64 tsuki produces
     # compact-unwind only, and JIT'd registration is not available before
     # macOS 14.0.
     if platform.system() == "Darwin":

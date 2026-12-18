@@ -3,7 +3,7 @@
 ;;   return a * a;
 ;; }
 ;; Command
-;; clang -cc1 -triple spir -emit-llvm -O2 -o NoSignedUnsignedWrap.ll test.cl
+;; tsuki -cc1 -triple spir -emit-llvm -O2 -o NoSignedUnsignedWrap.ll test.cl
 ;;
 ;; Positive tests:
 ;;

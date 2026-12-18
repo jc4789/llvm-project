@@ -115,9 +115,9 @@ private:
 } // namespace llvm
 
 // The function returns a struct with default initializers.
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
+#ifdef __tsuki__
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wreturn-type-c-linkage"
 #endif
 /// The public entry point for a pass plugin.
 ///
@@ -138,8 +138,8 @@ extern "C" LLVM_ABI_NOT_EXPORTED ::llvm::PassPluginLibraryInfo
     LLVM_ATTRIBUTE_WEAK
 #endif
     llvmGetPassPluginInfo();
-#ifdef __clang__
-#pragma clang diagnostic pop
+#ifdef __tsuki__
+#pragma tsuki diagnostic pop
 #endif
 
 #endif /* LLVM_PLUGINS_PASSPLUGIN_H */

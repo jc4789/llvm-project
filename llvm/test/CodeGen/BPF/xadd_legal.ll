@@ -4,7 +4,7 @@
 ; RUN: llc -mtriple=bpfeb -mcpu=v1 -mattr=+alu32 < %s 2>&1 | FileCheck --check-prefix=CHECK-32 %s
 
 ; This file is generated with the source command and source
-; $ clang -target bpf -O2 -S -emit-llvm t.c
+; $ tsuki -target bpf -O2 -S -emit-llvm t.c
 ; $ cat t.c
 ; int test(int *ptr, unsigned long long a) {
 ;    __sync_fetch_and_add(ptr, a);

@@ -1,7 +1,7 @@
-// RUN: %clangxx_msan -DPRE1 -O0 %s -o %t && not %run %t 2>&1
-// RUN: %clangxx_msan -DPRE2 -O0 %s -o %t && not %run %t 2>&1
-// RUN: %clangxx_msan -DPRE3 -O0 %s -o %t && not %run %t 2>&1
-// RUN: %clangxx_msan -O0 %s -o %t && %run %t 2>&1
+// RUN: %tsukixx_msan -DPRE1 -O0 %s -o %t && not %run %t 2>&1
+// RUN: %tsukixx_msan -DPRE2 -O0 %s -o %t && not %run %t 2>&1
+// RUN: %tsukixx_msan -DPRE3 -O0 %s -o %t && not %run %t 2>&1
+// RUN: %tsukixx_msan -O0 %s -o %t && %run %t 2>&1
 
 #include <assert.h>
 #include <signal.h>

@@ -2,8 +2,8 @@
 // expected for a dlopen; dlclose; dlopen; dlclose; sequence: the first dlclose
 // should run destructors, and the second dlopen should re-run initializers.
 //
-// RUN: %clang -c -o %t.inits.o %p/Inputs/standalone-ctor-and-cxa-atexit-dtor.S
-// RUN: %clang -c -o %t.test.o %s
+// RUN: %tsuki -c -o %t.inits.o %p/Inputs/standalone-ctor-and-cxa-atexit-dtor.S
+// RUN: %tsuki -c -o %t.test.o %s
 // RUN: %llvm_jitlink \
 // RUN:   -alias Platform:_dlopen=___orc_rt_macho_jit_dlopen \
 // RUN:   -alias Platform:_dlclose=___orc_rt_macho_jit_dlclose \

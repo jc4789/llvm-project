@@ -1,0 +1,38 @@
+static_library("Tooling") {
+  output_name = "tsukiTooling"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/include/tsuki/Options",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/DependencyScanning",
+    "//tsuki/lib/Driver",
+    "//tsuki/lib/Format",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Options",
+    "//tsuki/lib/Rewrite",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/TargetParser",
+  ]
+  sources = [
+    "AllTUsExecution.cpp",
+    "ArgumentsAdjusters.cpp",
+    "CommonOptionsParser.cpp",
+    "CompilationDatabase.cpp",
+    "DependencyScanningTool.cpp",
+    "Execution.cpp",
+    "ExpandResponseFilesCompilationDatabase.cpp",
+    "FileMatchTrie.cpp",
+    "FixIt.cpp",
+    "GuessTargetAndModeCompilationDatabase.cpp",
+    "InterpolatingCompilationDatabase.cpp",
+    "JSONCompilationDatabase.cpp",
+    "LocateToolCompilationDatabase.cpp",
+    "Refactoring.cpp",
+    "RefactoringCallbacks.cpp",
+    "StandaloneExecution.cpp",
+    "Tooling.cpp",
+  ]
+}

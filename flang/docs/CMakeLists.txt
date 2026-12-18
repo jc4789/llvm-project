@@ -85,8 +85,8 @@ function (gen_rst_file_from_td output_file td_option source target)
   endif()
   get_filename_component(TABLEGEN_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${source}" DIRECTORY)
   list(APPEND LLVM_TABLEGEN_FLAGS "-I${TABLEGEN_INCLUDE_DIR}")
-  list(APPEND LLVM_TABLEGEN_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/../../clang/include/clang/Options/")
-  clang_tablegen(Source/${output_file} ${td_option} SOURCE ${source} TARGET ${target})
+  list(APPEND LLVM_TABLEGEN_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/../../tsuki/include/tsuki/Options/")
+  tsuki_tablegen(Source/${output_file} ${td_option} SOURCE ${source} TARGET ${target})
 endfunction()
 
 if (LLVM_ENABLE_SPHINX)
@@ -95,13 +95,13 @@ if (LLVM_ENABLE_SPHINX)
   include(AddSphinxTarget)
   if (SPHINX_FOUND)
 
-    # CLANG_TABLEGEN_EXE variable needs to be set for clang_tablegen to run without error
-    find_program(CLANG_TABLEGEN_EXE "clang-tblgen" ${LLVM_TOOLS_BINARY_DIR} NO_DEFAULT_PATH)
+    # TSUKI_TABLEGEN_EXE variable needs to be set for tsuki_tablegen to run without error
+    find_program(TSUKI_TABLEGEN_EXE "tsuki-tblgen" ${LLVM_TOOLS_BINARY_DIR} NO_DEFAULT_PATH)
 
     # Generate the RST file from TableGen (for both HTML and MAN builds)
     gen_rst_file_from_td(FlangCommandLineReference.rst -gen-opt-docs FlangOptionsDocs.td "gen-FlangCommandLineReference.rst")
     gen_rst_file_from_td(FlangCommandLineOptions.rst -gen-opt-docs FlangOptionsMan.td "gen-FlangCommandLineOptions.rst")
-    # clang_tablegen() (called from gen_rst_file_from_td()) does not create the
+    # tsuki_tablegen() (called from gen_rst_file_from_td()) does not create the
     # output directory automatically, so we have to create it explicitly.
     add_custom_target(create-flang-rst-output-dir
       COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/Source

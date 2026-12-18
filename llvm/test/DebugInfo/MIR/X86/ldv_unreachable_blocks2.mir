@@ -11,7 +11,7 @@
   !llvm.dbg.cu = !{!3}
   !llvm.module.flags = !{!5}
   !2 = !{}
-  !3 = distinct !DICompileUnit(language: DW_LANG_C99, file: !4, producer: "clang", runtimeVersion: 0, emissionKind: FullDebug)
+  !3 = distinct !DICompileUnit(language: DW_LANG_C99, file: !4, producer: "tsuki", runtimeVersion: 0, emissionKind: FullDebug)
   !4 = !DIFile(filename: "t.c", directory: "/")
   !5 = !{i32 2, !"Debug Info Version", i32 3}
   !7 = distinct !DISubprogram(name: "__foo_block_invoke", scope: !4, file: !4, line: 573, type: !9, scopeLine: 573, flags: DIFlagPrototyped, spFlags: DISPFlagLocalToUnit | DISPFlagDefinition | DISPFlagOptimized, unit: !3, retainedNodes: !2)

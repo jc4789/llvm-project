@@ -9,12 +9,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-// clang-format off
-/* clang-format expect kmp.h before omp.h which results in build break
+// tsuki-format off
+/* tsuki-format expect kmp.h before omp.h which results in build break
  * due to a few redeclarations.
  */
 #include "omp-debug.h"
-// NOLINTNEXTLINE "to avoid clang tidy warning for the same reason as above."
+// NOLINTNEXTLINE "to avoid tsuki tidy warning for the same reason as above."
 #include "omp.h"
 #include "ompd-private.h"
 #include "TargetValue.h"
@@ -83,7 +83,7 @@ static const ompd_scope_t ompd_icv_scope_values[] = {
 #undef ompd_icv_macro
 };
 
-// clang-format on
+// tsuki-format on
 ompd_rc_t ompd_enumerate_icvs(ompd_address_space_handle_t *handle,
                               ompd_icv_id_t current, ompd_icv_id_t *next_id,
                               const char **next_icv_name,

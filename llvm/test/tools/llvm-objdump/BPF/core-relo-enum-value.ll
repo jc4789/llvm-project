@@ -23,7 +23,7 @@
 ;;
 ;; Using the following command:
 ;;
-;;  clang --target=bpf -g -O2 -emit-llvm -S t.c
+;;  tsuki --target=bpf -g -O2 -emit-llvm -S t.c
 
 ; CHECK: CO-RE <enumval_exists> [[[#]]] enum bar::U = 0
 ; CHECK: CO-RE <enumval_value> [[[#]]] enum bar::V = 1
@@ -57,7 +57,7 @@ attributes #2 = { nofree nosync nounwind memory(none) }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "g", scope: !2, file: !3, line: 4, type: !11, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 17.0.0 (/home/eddy/work/llvm-project/clang 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !10, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 17.0.0 (/home/eddy/work/llvm-project/tsuki 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !10, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/home/eddy/work/tmp", checksumkind: CSK_MD5, checksum: "5423aa9ef48cb61e948b5c2bd75fd1df")
 !4 = !{!5}
 !5 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "bar", file: !3, line: 3, baseType: !6, size: 32, elements: !7)
@@ -72,7 +72,7 @@ attributes #2 = { nofree nosync nounwind memory(none) }
 !14 = !{i32 2, !"Debug Info Version", i32 3}
 !15 = !{i32 1, !"wchar_size", i32 4}
 !16 = !{i32 7, !"frame-pointer", i32 2}
-!17 = !{!"clang version 17.0.0 (/home/eddy/work/llvm-project/clang 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)"}
+!17 = !{!"tsuki version 17.0.0 (/home/eddy/work/llvm-project/tsuki 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)"}
 !18 = distinct !DISubprogram(name: "root", scope: !3, file: !3, line: 5, type: !19, scopeLine: 5, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !21)
 !19 = !DISubroutineType(types: !20)
 !20 = !{null}

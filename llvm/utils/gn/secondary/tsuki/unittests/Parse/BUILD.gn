@@ -1,0 +1,15 @@
+import("//third-party/unittest/unittest.gni")
+
+unittest("ParseTests") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Parse",
+    "//tsuki/lib/Sema",
+    "//llvm/lib/Support",
+    "//llvm/lib/Testing/Support",
+  ]
+  sources = [ "ParseHLSLRootSignatureTest.cpp" ]
+}

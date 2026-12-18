@@ -33,7 +33,7 @@ define dso_local i32 @top() {
 !llvm.module.flags = !{!0}
 !llvm.ident = !{!1}
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 7.0.0-6 (tags/RELEASE_700/final)"}
+!1 = !{!"tsuki version 7.0.0-6 (tags/RELEASE_700/final)"}
 ; Check we produce a log that has inlining decisions and rewards.
 ; CHECK-NOT:        fake_extra_output:
 ; EXTRA-OUTPUTS:    fake_extra_output: {{[0-9]+}}

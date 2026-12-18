@@ -13,7 +13,7 @@
 ;     return 3;
 ;   }
 ; Compilation flag:
-;   clang -target bpf -O2 -S -emit-llvm -Xclang -disable-llvm-passes test.c
+;   tsuki -target bpf -O2 -S -emit-llvm -Xtsuki -disable-llvm-passes test.c
 
 ; Function Attrs: nounwind
 define dso_local i32 @test1(i64 %a) #0 {
@@ -78,7 +78,7 @@ attributes #0 = { nounwind "frame-pointer"="all" "min-legal-vector-width"="0" "n
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"clang version 14.0.0 (https://github.com/llvm/llvm-project.git b7892f95881c891032742e0cd81861b845512653)"}
+!2 = !{!"tsuki version 14.0.0 (https://github.com/llvm/llvm-project.git b7892f95881c891032742e0cd81861b845512653)"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"long", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

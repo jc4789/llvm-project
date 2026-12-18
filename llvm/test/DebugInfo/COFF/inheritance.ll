@@ -11,7 +11,7 @@
 ;   int d;
 ; };
 ; D d;
-; $ clang -fno-rtti -g -gcodeview t.cpp -emit-llvm -S -o t.ll -O1
+; $ tsuki -fno-rtti -g -gcodeview t.cpp -emit-llvm -S -o t.ll -O1
 
 ; struct B's field list comes first.
 ; CHECK:        FieldList ({{.*}}) {
@@ -133,7 +133,7 @@ attributes #2 = { nounwind readnone speculatable }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "d", linkageName: "?d@@3UD@@A", scope: !2, file: !3, line: 8, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 (trunk)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 (trunk)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "t.cpp", directory: "C:\5CPath\5CTo\5CDirectory", checksumkind: CSK_MD5, checksum: "7477d4db6bf8a461a719bcaab9c6d65e")
 !4 = !{}
 !5 = !{!0}
@@ -176,7 +176,7 @@ attributes #2 = { nounwind readnone speculatable }
 !42 = !{i32 2, !"Debug Info Version", i32 3}
 !43 = !{i32 1, !"wchar_size", i32 2}
 !44 = !{i32 7, !"PIC Level", i32 2}
-!45 = !{!"clang version 7.0.0 (trunk)"}
+!45 = !{!"tsuki version 7.0.0 (trunk)"}
 !46 = distinct !DISubprogram(name: "get", linkageName: "?get@B@@UEAAHXZ", scope: !9, file: !3, line: 2, type: !21, isLocal: false, isDefinition: true, scopeLine: 2, flags: DIFlagPrototyped, isOptimized: true, unit: !2, declaration: !20, retainedNodes: !47)
 !47 = !{!48}
 !48 = !DILocalVariable(name: "this", arg: 1, scope: !46, type: !49, flags: DIFlagArtificial | DIFlagObjectPointer)

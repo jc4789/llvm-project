@@ -289,7 +289,7 @@ main:                                   # @main
 .Ldebug_info_end1:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"Facebook clang version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)" # string offset=0
+	.asciz	"Facebook tsuki version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=146
 .Linfo_string2:
@@ -314,7 +314,7 @@ main:                                   # @main
 	.asciz	"c3"                            # string offset=253
 .Linfo_string12:
 	.asciz	"Foo"                           # string offset=256
-	.ident	"Facebook clang version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)"
+	.ident	"Facebook tsuki version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

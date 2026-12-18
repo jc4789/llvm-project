@@ -72,7 +72,7 @@ void test() {
   str.rfind("");       // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   str.rfind("", 0, 0); // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
 
-  // clang-format off
+  // tsuki-format off
   str.find_first_of(str);      // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   str.find_first_of(sv);       // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   str.find_first_of(' ');      // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
@@ -106,7 +106,7 @@ void test() {
   str.compare("");           // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   str.compare(0, 0, "");     // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
   str.compare(0, 0, "", 0);  // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}
-  // clang-format on
+  // tsuki-format on
 
 #if TEST_STD_VER >= 20
   str.starts_with(sv);  // expected-warning {{ignoring return value of function declared with 'nodiscard' attribute}}

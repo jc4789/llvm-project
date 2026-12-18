@@ -3,7 +3,7 @@
 // RUN: llvm-mc -triple aarch64-non-linux-gnu -filetype=obj \
 // RUN:  %s | llvm-objdump -r - | FileCheck --check-prefix=CHECK-LP64 %s
 	.text
-	.file	"../projects/clang/test/Driver/arm64-ilp32.c"
+	.file	"../projects/tsuki/test/Driver/arm64-ilp32.c"
 	.globl	foo
 	.align	2
 	.type	foo,@function

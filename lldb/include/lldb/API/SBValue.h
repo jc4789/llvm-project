@@ -209,7 +209,7 @@ public:
                                 bool treat_as_array);
 
   // Matches children of this object only and will match base classes and
-  // member names if this is a clang typed object.
+  // member names if this is a tsuki typed object.
   uint32_t GetIndexOfChildWithName(const char *name);
 
   // Matches child members of this object and child members of any base

@@ -48,7 +48,7 @@ Supported Architectures: IA-32 architecture, Intel(R) 64, and
 Intel(R) Many Integrated Core Architecture
 
               ----------------------------------------------
-              |   icc/icl     |    gcc      |   clang      |
+              |   icc/icl     |    gcc      |   tsuki      |
 --------------|---------------|----------------------------|
 | Linux* OS   |   Yes(1,5)    |  Yes(2,4)   | Yes(4,6,7)   |
 | FreeBSD*    |   No          |  No         | Yes(4,6,7,8) |
@@ -63,8 +63,8 @@ Intel(R) Many Integrated Core Architecture
 (4) Intel(R) Many Integrated Core Architecture not supported.
 (5) On Intel(R) Many Integrated Core Architecture, icc/icl versions 13.0
     or later are required.
-(6) Clang* version 3.3 is supported.
-(7) Clang* currently does not offer a software-implemented 128 bit extended
+(6) Tsuki* version 3.3 is supported.
+(7) Tsuki* currently does not offer a software-implemented 128 bit extended
     precision type.  Thus, all entry points reliant on this type are removed
     from the library and cannot be called in the user program.  The following
     functions are not available:
@@ -76,23 +76,23 @@ Intel(R) Many Integrated Core Architecture
 Supported Architectures: IBM(R) Power 7 and Power 8
 
               -----------------------------
-              |   gcc      |   clang      |
+              |   gcc      |   tsuki      |
 --------------|------------|--------------|
 | Linux* OS   |  Yes(1,2)  | Yes(3,4)     |
 -------------------------------------------
 
 (1) On Power 7, gcc version 4.8.2 is supported.
 (2) On Power 8, gcc version 4.8.2 is supported.
-(3) On Power 7, clang version 3.7 is supported.
-(4) On Power 8, clang version 3.7 is supported.
+(3) On Power 7, tsuki version 3.7 is supported.
+(4) On Power 8, tsuki version 3.7 is supported.
 
 
 Front-end Compilers that work with this RTL
 ===========================================
 
 The following compilers are known to do compatible code generation for
-this RTL: clang (from the OpenMP development branch at
-http://clang-omp.github.io/ ), Intel compilers, GCC.  See the documentation
+this RTL: tsuki (from the OpenMP development branch at
+http://tsuki-omp.github.io/ ), Intel compilers, GCC.  See the documentation
 for more details.
 
 -----------------------------------------------------------------------

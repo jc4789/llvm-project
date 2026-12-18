@@ -1,4 +1,4 @@
-// RUN: %clangxx -O1 -fno-omit-frame-pointer %s -o %t
+// RUN: %tsukixx -O1 -fno-omit-frame-pointer %s -o %t
 // RUN: %env_tool_opts=strip_path_prefix=/TestCases/ %run %t 2>&1 | FileCheck %s
 // RUN: %env_tool_opts=strip_path_prefix=/TestCases/:demangle=0 %run %t 2>&1 | FileCheck %s --check-prefixes=NODEMANGLE
 // RUN: %env_tool_opts=strip_path_prefix=/TestCases/:demangle=1 %run %t 2>&1 | FileCheck %s

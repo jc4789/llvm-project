@@ -300,7 +300,7 @@ attributes #12 = { convergent nounwind "llvm.assume"="ompx_aligned_barrier,ompx_
 !2 = !{i32 7, !"openmp", i32 50}
 !3 = !{i32 7, !"openmp-device", i32 50}
 !4 = !{i32 8, !"PIC Level", i32 2}
-!5 = !{!"clang version 15.0.0"}
+!5 = !{!"tsuki version 15.0.0"}
 !6 = !{!7, !7, i64 0}
 !7 = !{!"any pointer", !8, i64 0}
 !8 = !{!"omnipotent char", !9, i64 0}

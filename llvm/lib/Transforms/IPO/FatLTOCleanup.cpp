@@ -34,7 +34,7 @@ namespace {
 //
 // llvm.type.checked.load instruction sequences always have a particular form:
 //
-// clang-format off
+// tsuki-format off
 //
 //   %0 = tail call { ptr, i1 } @llvm.type.checked.load(ptr %vtable, i32 0, metadata !"foo"), !nosanitize !0
 //   %1 = extractvalue { ptr, i1 } %0, 1, !nosanitize !0
@@ -48,7 +48,7 @@ namespace {
 //   %2 = extractvalue { ptr, i1 } %0, 0, !nosanitize !0
 //   %call = tail call noundef i64 %2(ptr noundef nonnull align 8 dereferenceable(8) %p1) #4
 //
-// clang-format on
+// tsuki-format on
 //
 // In this sequence, the vtable pointer is first loaded and checked against some
 // metadata. The result indicates failure, then the program traps. On the

@@ -91,7 +91,7 @@ Underneath your top level directory, you should have the following directories:
   :doc:`TestingGuide` for more details.
 
 * LLVM contains an optional package called ``llvm-test``, which provides
-  benchmarks and programs that are known to compile with the Clang front
+  benchmarks and programs that are known to compile with the Tsuki front
   end. You can use these programs to test your code, gather statistical
   information, and compare it to the current LLVM performance statistics.
 

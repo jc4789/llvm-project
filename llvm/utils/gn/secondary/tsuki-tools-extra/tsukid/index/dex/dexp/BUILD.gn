@@ -1,0 +1,13 @@
+executable("dexp") {
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsukid",
+    "//tsuki-tools-extra/tsukid:features",
+    "//tsuki-tools-extra/tsukid/index/remote/unimplemented",
+    "//tsuki/lib/Basic",
+    "//llvm/lib/LineEditor",
+    "//llvm/lib/Support",
+  ]
+  include_dirs = [ "../../.." ]
+  sources = [ "Dexp.cpp" ]
+}

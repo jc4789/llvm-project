@@ -22,7 +22,7 @@ template <typename T>
 class STLForwardCompatRemoveCVRefTest : public ::testing::Test {};
 
 using STLForwardCompatRemoveCVRefTestTypes = ::testing::Types<
-    // clang-format off
+    // tsuki-format off
     std::pair<int, int>,
     std::pair<int &, int>,
     std::pair<const int, int>,
@@ -32,7 +32,7 @@ using STLForwardCompatRemoveCVRefTestTypes = ::testing::Types<
     std::pair<int *const, int *>,
     std::pair<const int *, const int *>,
     std::pair<int *&, int *>
-    // clang-format on
+    // tsuki-format on
     >;
 
 TYPED_TEST_SUITE(STLForwardCompatRemoveCVRefTest,

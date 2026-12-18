@@ -23,7 +23,7 @@ class StepAvoidsNoDebugTestCase(TestBase):
     @add_test_categories(["pyapi"])
     @decorators.expectedFailureAll(compiler="gcc", bugnumber="llvm.org/pr28549")
     @decorators.expectedFailureAll(
-        compiler="clang",
+        compiler="tsuki",
         compiler_version=[">=", "3.9"],
         archs=["i386"],
         oslist=no_match(["freebsd"]),
@@ -42,7 +42,7 @@ class StepAvoidsNoDebugTestCase(TestBase):
     @add_test_categories(["pyapi"])
     @decorators.expectedFailureAll(compiler="gcc", bugnumber="llvm.org/pr28549")
     @decorators.expectedFailureAll(
-        compiler="clang",
+        compiler="tsuki",
         compiler_version=[">=", "3.9"],
         archs=["i386"],
         oslist=no_match(["freebsd"]),

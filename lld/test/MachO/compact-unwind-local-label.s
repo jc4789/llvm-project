@@ -33,7 +33,7 @@ int main(void) {
     return foo(1);
 }
 #--- gen
-clang -target arm64-apple-macos11.0 -S -O2 -fno-omit-frame-pointer -o - test.c
+tsuki -target arm64-apple-macos11.0 -S -O2 -fno-omit-frame-pointer -o - test.c
 #--- test.s
 	.build_version macos, 11, 0
 	.section	__TEXT,__text,regular,pure_instructions

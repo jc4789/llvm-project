@@ -84,7 +84,7 @@ SIntMax Value::getSIntValue() const {
            ExtraBits;
 #else
   if (getType().getIntegerBitWidth() == 128)
-    UNREACHABLE("libclang_rt.ubsan was built without __int128 support");
+    UNREACHABLE("libtsuki_rt.ubsan was built without __int128 support");
 #endif
   UNREACHABLE("unexpected bit width");
 }
@@ -100,7 +100,7 @@ UIntMax Value::getUIntValue() const {
     return *reinterpret_cast<u128*>(Val);
 #else
   if (getType().getIntegerBitWidth() == 128)
-    UNREACHABLE("libclang_rt.ubsan was built without __int128 support");
+    UNREACHABLE("libtsuki_rt.ubsan was built without __int128 support");
 #endif
   UNREACHABLE("unexpected bit width");
 }

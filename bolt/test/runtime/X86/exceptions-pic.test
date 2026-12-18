@@ -2,7 +2,7 @@
 
 REQUIRES: x86_64-linux
 
-RUN: %clangxx -fpic -Wl,-q %S/Inputs/exception4.cpp -o %t.pic
+RUN: %tsukixx -fpic -Wl,-q %S/Inputs/exception4.cpp -o %t.pic
 
 RUN: llvm-bolt %t.pic -o %t
 RUN: %t 2>&1 | FileCheck %s

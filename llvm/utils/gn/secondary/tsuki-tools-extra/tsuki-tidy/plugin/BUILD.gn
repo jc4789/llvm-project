@@ -1,0 +1,16 @@
+static_library("plugin") {
+  output_name = "tsukiTidyPlugin"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy:all-checks",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Sema",
+    "//tsuki/lib/Tooling",
+  ]
+
+  sources = [ "TsukiTidyPlugin.cpp" ]
+}

@@ -11,7 +11,7 @@
 ; RUN: | llvm-dwarfdump - --debug-pubtypes \
 ; RUN: | FileCheck %s --check-prefix=PUB-TYPES
 
-;; C++ source from clang/test/CodeGenCXX/template-alias.cpp, compiled with -gsce:
+;; C++ source from tsuki/test/CodeGenCXX/template-alias.cpp, compiled with -gsce:
 ;; template<typename Y, int Z>
 ;; struct X {
 ;;   Y m1 = Z;
@@ -51,10 +51,10 @@ target triple = "x86_64-unknown-unkown"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "a", scope: !2, file: !5, line: 14, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 19.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: GNU)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 19.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: GNU)
 !3 = !DIFile(filename: "<stdin>", directory: "/")
 !4 = !{!0}
-!5 = !DIFile(filename: "clang/test/CodeGenCXX/template-alias.cpp", directory: "/")
+!5 = !DIFile(filename: "tsuki/test/CodeGenCXX/template-alias.cpp", directory: "/")
 !6 = !DIDerivedType(tag: DW_TAG_template_alias, name: "A", file: !5, line: 12, baseType: !7, extraData: !14)
 !7 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "X<int, 5>", file: !5, line: 7, size: 32, flags: DIFlagTypePassByValue | DIFlagNonTrivial, elements: !8, templateParams: !11, identifier: "_ZTS1XIiLi5EE")
 !8 = !{!9}
@@ -68,4 +68,4 @@ target triple = "x86_64-unknown-unkown"
 !16 = !DITemplateValueParameter(name: "C", type: !10, value: i32 5)
 !17 = !{i32 2, !"Debug Info Version", i32 3}
 !18 = !{i32 1, !"wchar_size", i32 4}
-!19 = !{!"clang version 19.0.0git"}
+!19 = !{!"tsuki version 19.0.0git"}

@@ -23,7 +23,7 @@
 ;;   return 0;
 ;; }
 ;; Command line:
-;; clang++ -fsycl -fsycl-device-only emit-llvm tmp.cpp -o tmp.bc
+;; tsuki++ -fsycl -fsycl-device-only emit-llvm tmp.cpp -o tmp.bc
 ;; llvm-spirv tmp.bc -spirv-text -o builtin_vars_arithmetics.ll
 
 ; CHECK-SPIRV-DAG: OpDecorate %[[#GlobalInvocationId:]] BuiltIn GlobalInvocationId

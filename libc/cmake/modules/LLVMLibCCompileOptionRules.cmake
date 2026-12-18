@@ -3,7 +3,7 @@ if(NOT DEFINED LLVM_LIBC_COMPILER_IS_GCC_COMPATIBLE)
     set(LLVM_LIBC_COMPILER_IS_GCC_COMPATIBLE ON)
   elseif( MSVC )
     set(LLVM_LIBC_COMPILER_IS_GCC_COMPATIBLE OFF)
-  elseif( "${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" )
+  elseif( "${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" )
     set(LLVM_LIBC_COMPILER_IS_GCC_COMPATIBLE ON)
   elseif( "${CMAKE_CXX_COMPILER_ID}" MATCHES "Intel" )
     set(LLVM_LIBC_COMPILER_IS_GCC_COMPATIBLE ON)
@@ -82,9 +82,9 @@ function(_get_compile_options_from_flags output_var)
         list(APPEND compile_options "-D__LIBC_USE_BUILTIN_FMAXF16_FMINF16")
       endif()
       if("FullFP16" IN_LIST LIBC_CPU_FEATURES AND
-         CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+         CMAKE_CXX_COMPILER_ID STREQUAL "Tsuki")
         list(APPEND compile_options
-             "SHELL:-Xclang -target-feature -Xclang +fullfp16")
+             "SHELL:-Xtsuki -target-feature -Xtsuki +fullfp16")
       endif()
     endif()
   elseif(MSVC)
@@ -313,9 +313,9 @@ function(_get_common_compile_options output_var flags)
       list(APPEND compile_options "-Wglobal-constructors")
     endif()
 
-    # Older Clang versions emit false positive shadow warnings for lambda captures
-    # inside static member functions (fixed in Clang 22, see PR #157667 and #165919).
-    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "22.0.0")
+    # Older Tsuki versions emit false positive shadow warnings for lambda captures
+    # inside static member functions (fixed in Tsuki 22, see PR #157667 and #165919).
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Tsuki" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "22.0.0")
       list(APPEND compile_options "-Wshadow")
     endif()
 
@@ -340,7 +340,7 @@ function(_get_common_compile_options output_var flags)
         list(APPEND compile_options "--cuda-path=${LIBC_CUDA_ROOT}")
       endif()
     elseif(LIBC_TARGET_ARCHITECTURE_IS_AMDGPU)
-      list(APPEND compile_options "SHELL:-Xclang -mcode-object-version=none")
+      list(APPEND compile_options "SHELL:-Xtsuki -mcode-object-version=none")
     endif()
   endif()
   set(${output_var} ${compile_options} PARENT_SCOPE)

@@ -155,7 +155,7 @@ concept has_and_then = requires(E&& e, F&& f) {
   {std::forward<E>(e).and_then(std::forward<F>(f))};
 };
 
-// clang-format off
+// tsuki-format off
 static_assert( has_and_then<std::expected<int, int>&, std::expected<int, int>(int&)>);
 static_assert(!has_and_then<std::expected<int, NonCopyable>&, std::expected<int, NonCopyable>(int&)>);
 static_assert( has_and_then<const std::expected<int, int>&, std::expected<int, int>(const int&)>);
@@ -257,7 +257,7 @@ constexpr void test_val_types() {
     }
   }
 }
-// clang-format on
+// tsuki-format on
 
 // check that the lambda body is not instantiated during overload resolution
 constexpr void test_sfinae() {

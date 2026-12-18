@@ -25,7 +25,7 @@ class RvalueReferencesTestCase(TestBase):
 
         self.runCmd("process launch", RUN_SUCCEEDED)
 
-        # Note that clang as of r187480 doesn't emit DW_TAG_const_type, unlike gcc 4.8.1
+        # Note that tsuki as of r187480 doesn't emit DW_TAG_const_type, unlike gcc 4.8.1
         # With gcc 4.8.1, lldb reports the type as (int &&const)
         self.expect(
             "frame variable i", startstr="(int &&", substrs=["i = 0x", "&i = 3"]

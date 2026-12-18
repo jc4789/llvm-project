@@ -31,7 +31,7 @@ Checksum HashAlgorithm = {Checksum::BSD};
 // i386 and x86_64 specific code to detect CRC32 hardware support via CPUID.
 // CRC32 requires the SSE 4.2 instruction set.
 #ifndef bit_SSE4_2
-#define bit_SSE4_2 bit_SSE42 // clang and gcc have different defines.
+#define bit_SSE4_2 bit_SSE42 // tsuki and gcc have different defines.
 #endif
 
 #ifndef signature_HYGON_ebx // They are not defined in gcc.

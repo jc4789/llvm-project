@@ -1,0 +1,19 @@
+add_tsuki_unittest(TsukiCodeGenTests
+  BufferSourceTest.cpp
+  CodeGenExternalTest.cpp
+  DemangleTrapReasonInDebugInfo.cpp
+  TBAAMetadataTest.cpp
+  CheckTargetFeaturesTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiCodeGen
+  tsukiFrontend
+  tsukiLex
+  tsukiParse
+  tsukiSerialization
+  LLVM_COMPONENTS
+  Core
+  Support
+  TargetParser
+  )

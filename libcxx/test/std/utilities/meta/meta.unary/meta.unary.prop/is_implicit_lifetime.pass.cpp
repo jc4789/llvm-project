@@ -227,7 +227,7 @@ constexpr bool test() {
 
   // Standard C23 types
 
-#ifdef TEST_COMPILER_CLANG
+#ifdef TEST_COMPILER_TSUKI
   test_is_implicit_lifetime<_BitInt(8)>();
   test_is_implicit_lifetime<_BitInt(128)>();
 #endif

@@ -8,7 +8,7 @@
 ; void foo(int *a, int *b, int N, int M)
 ; {
 ;   int i, j;
-; #pragma clang loop vectorize(enable) vectorize_width(8)
+; #pragma tsuki loop vectorize(enable) vectorize_width(8)
 ;   for (i = 0; i < N; i++) {
 ;     // Tested conditional branch. COND will be replaced per test.
 ;     if (COND)

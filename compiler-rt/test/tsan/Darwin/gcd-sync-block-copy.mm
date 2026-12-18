@@ -1,7 +1,7 @@
 // This test verifies that dispatch_sync() doesn't actually copy the block under TSan (without TSan, it doesn't).
 
-// RUN: %clang_tsan %s -o %t_no_tsan   -framework Foundation -fno-sanitize=thread
-// RUN: %clang_tsan %s -o %t_with_tsan -framework Foundation
+// RUN: %tsuki_tsan %s -o %t_no_tsan   -framework Foundation -fno-sanitize=thread
+// RUN: %tsuki_tsan %s -o %t_with_tsan -framework Foundation
 
 // RUN: %run %t_no_tsan   2>&1 | FileCheck %s
 // RUN: %run %t_with_tsan 2>&1 | FileCheck %s

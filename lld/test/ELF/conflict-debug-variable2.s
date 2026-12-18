@@ -31,12 +31,12 @@
 # CHECK-NEXT: >>> defined at test.c:1
 # CHECK-NEXT: >>>            {{.*}}:(.bss+0x0)
 
-# Used reduced output from following code and clang
+# Used reduced output from following code and tsuki
 # version 6.0.0 (trunk 316661) to produce this input file:
 # Source (test.c):
 #  int foo = 0;
 #  int bar = 1;
-# Invocation: clang -g -S test.c
+# Invocation: tsuki -g -S test.c
 
 .text
 .file  "test.c"
@@ -60,7 +60,7 @@ foo:
 
 .section  .debug_str,"MS",@progbits,1
 .Linfo_string0:
-  .asciz  "clang version 6.0.0"
+  .asciz  "tsuki version 6.0.0"
 .Linfo_string1:
   .asciz  "test.c"
 .Linfo_string2:

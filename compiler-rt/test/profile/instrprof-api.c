@@ -1,18 +1,18 @@
 // Testing profile generate.
-// RUN: %clang_profgen %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFGEN
-// RUN: %clang_pgogen %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFGEN
+// RUN: %tsuki_profgen %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFGEN
+// RUN: %tsuki_pgogen %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFGEN
 
 // Testing profile use. Generate some profile file first.
 // RUN: rm -rf rawprof.profraw
-// RUN: %clang_profgen -o %t1 %s
+// RUN: %tsuki_profgen -o %t1 %s
 // RUN: %run %t1
 // RUN: llvm-profdata merge -o %t1.profdata rawprof.profraw
-// RUN: %clang_profuse=%t1.profdata %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFUSE
+// RUN: %tsuki_profuse=%t1.profdata %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFUSE
 // RUN: rm -rf rawprof.profraw
-// RUN: %clang_pgogen -o %t2 %s
+// RUN: %tsuki_pgogen -o %t2 %s
 // RUN: %run %t2
 // RUN: llvm-profdata merge -o %t2.profdata rawprof.profraw
-// RUN: %clang_pgouse=%t2.profdata %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFUSE
+// RUN: %tsuki_pgouse=%t2.profdata %s -S -emit-llvm -o - | FileCheck %s --check-prefix=PROFUSE
 #include "profile/instr_prof_interface.h"
 
 __attribute__((noinline)) int bar() { return 4; }

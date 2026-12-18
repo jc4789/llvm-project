@@ -52,7 +52,7 @@
 //
 // Bitfield member access needs special attention. User cannot take the
 // address of a bitfield acceess. To facilitate kernel verifier
-// for easy bitfield code optimization, a new clang intrinsic is introduced:
+// for easy bitfield code optimization, a new tsuki intrinsic is introduced:
 //   uint32_t __builtin_preserve_field_info(member_access, info_kind)
 // In IR, a chain with two (or more) intrinsic calls will be generated:
 //   ...
@@ -365,7 +365,7 @@ bool BPFAbstractMemberAccess::IsPreserveDIAccessIndexCall(const CallInst *Call,
   if (GV->getName().starts_with("llvm.bpf.preserve.field.info")) {
     CInfo.Kind = BPFPreserveFieldInfoAI;
     CInfo.Metadata = nullptr;
-    // Check validity of info_kind as clang did not check this.
+    // Check validity of info_kind as tsuki did not check this.
     uint64_t InfoKind = getConstant(Call->getArgOperand(1));
     if (InfoKind >= BTF::MAX_FIELD_RELOC_KIND)
       report_fatal_error("Incorrect info_kind for llvm.bpf.preserve.field.info intrinsic");
@@ -1016,7 +1016,7 @@ MDNode *BPFAbstractMemberAccess::computeAccessKey(CallInst *Call,
     IsInt32Ret = false;
 
     // The argument could be a global variable or a getelementptr with base to
-    // a global variable depending on whether the clang option `opaque-options`
+    // a global variable depending on whether the tsuki option `opaque-options`
     // is set or not.
     const GlobalVariable *GV =
         cast<GlobalVariable>(Call->getArgOperand(1)->stripPointerCasts());

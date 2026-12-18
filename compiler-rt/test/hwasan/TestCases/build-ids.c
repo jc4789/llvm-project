@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan -Wl,--build-id=0xaba493998257fbdd %s -o %t
+// RUN: %tsuki_hwasan -Wl,--build-id=0xaba493998257fbdd %s -o %t
 // RUN: %env_hwasan_opts=symbolize=0 not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK,NOSYM
 // RUN: not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK,SYM
 

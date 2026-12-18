@@ -78,4 +78,4 @@ declare void @llvm.assume(i1)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"PIC Level", i32 2}
-!1 = !{!"clang version 5.0.0 "}
+!1 = !{!"tsuki version 5.0.0 "}

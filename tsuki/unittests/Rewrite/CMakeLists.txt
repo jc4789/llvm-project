@@ -1,0 +1,10 @@
+add_tsuki_unittest(RewriteTests
+  RewriterTest.cpp
+  TSUKI_LIBS
+  tsukiFrontend
+  tsukiRewrite
+  tsukiSerialization
+  tsukiTooling
+  LLVM_COMPONENTS
+  Support
+  )

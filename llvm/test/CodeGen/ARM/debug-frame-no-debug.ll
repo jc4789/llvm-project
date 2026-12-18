@@ -68,11 +68,11 @@ terminate.lpad:
   %4 = landingpad { ptr, i32 }
           catch ptr null
   %5 = extractvalue { ptr, i32 } %4, 0
-  tail call void @__clang_call_terminate(ptr %5)
+  tail call void @__tsuki_call_terminate(ptr %5)
   unreachable
 }
 
-declare void @__clang_call_terminate(ptr)
+declare void @__tsuki_call_terminate(ptr)
 
 declare i32 @__gxx_personality_v0(...)
 

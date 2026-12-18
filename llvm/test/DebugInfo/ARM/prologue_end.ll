@@ -26,7 +26,7 @@ declare i32 @func()
 !llvm.module.flags = !{!7, !8, !9, !10, !11}
 !llvm.ident = !{!12}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 3.7.0 (trunk 242129)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 3.7.0 (trunk 242129)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "foo.c", directory: "/tmp")
 !2 = !{}
 !4 = distinct !DISubprogram(name: "prologue_end_test", scope: !1, file: !1, line: 2, type: !5, isLocal: false, isDefinition: true, scopeLine: 2, isOptimized: false, unit: !0, retainedNodes: !2)
@@ -37,7 +37,7 @@ declare i32 @func()
 !9 = !{i32 1, !"wchar_size", i32 4}
 !10 = !{i32 1, !"min_enum_size", i32 4}
 !11 = !{i32 1, !"PIC Level", i32 2}
-!12 = !{!"clang version 3.7.0 (trunk 242129)"}
+!12 = !{!"tsuki version 3.7.0 (trunk 242129)"}
 !13 = !DILocation(line: 3, column: 3, scope: !4)
 !14 = !DILocation(line: 4, column: 3, scope: !4)
 !15 = !DILocation(line: 5, column: 1, scope: !4)

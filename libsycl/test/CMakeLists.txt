@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20.0)
 
 message("Configuring libsycl tests")
 
-set(LIBSYCL_CXX_COMPILER "${LLVM_BINARY_DIR}/bin/clang++")
+set(LIBSYCL_CXX_COMPILER "${LLVM_BINARY_DIR}/bin/tsuki++")
 set(LIBSYCL_TEST_COMPILER_OPTIONS "" CACHE STRING
     "SYCL compiler options for building libsycl tests")
 

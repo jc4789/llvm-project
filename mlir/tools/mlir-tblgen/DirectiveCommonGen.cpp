@@ -25,7 +25,7 @@ using llvm::EnumVal;
 using llvm::raw_ostream;
 using llvm::RecordKeeper;
 
-// LLVM has multiple places (Clang, Flang, MLIR) where information about
+// LLVM has multiple places (Tsuki, Flang, MLIR) where information about
 // the directives (OpenMP/OpenACC), and clauses are needed. It is good software
 // engineering to keep the common information in a single place to avoid
 // duplication, reduce engineering effort and prevent mistakes.

@@ -1,4 +1,4 @@
-// RUN: %clangxx %s -o %t
+// RUN: %tsukixx %s -o %t
 // RUN: env %tool_options=allocator_release_to_os_interval_ms=-1 %run %t
 
 // Temporarily disable test

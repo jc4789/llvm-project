@@ -3,7 +3,7 @@
 ; RUN: llc -mtriple=i686-unknown-unknown -mattr=+mmx < %s | FileCheck %s --check-prefix=X86
 
 
-; From source: clang -02
+; From source: tsuki -02
 ;__m64 test47(int a)
 ;{
 ;    __m64 x = (a)? (__m64)(7): (__m64)(0);
@@ -58,7 +58,7 @@ define i64 @test47(i64 %arg)  {
 }
 
 
-; From source: clang -O2
+; From source: tsuki -O2
 ;__m64 test49(int a, long long n, long long m)
 ;{
 ;    __m64 x = (a)? (__m64)(n): (__m64)(m);

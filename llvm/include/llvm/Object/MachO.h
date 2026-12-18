@@ -808,7 +808,7 @@ public:
 
   static std::string getBuildTool(uint32_t tools) {
     switch (tools) {
-    case MachO::TOOL_CLANG: return "clang";
+    case MachO::TOOL_TSUKI: return "tsuki";
     case MachO::TOOL_SWIFT: return "swift";
     case MachO::TOOL_LD: return "ld";
     case MachO::TOOL_LLD:

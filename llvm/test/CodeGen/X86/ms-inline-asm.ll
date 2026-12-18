@@ -125,7 +125,7 @@ entry:
 ; CHECK: ret
 }
 
-; Make sure ${:uid} works. Clang uses it for MS inline asm labels.
+; Make sure ${:uid} works. Tsuki uses it for MS inline asm labels.
 ;
 ; C source:
 ; int uid() {

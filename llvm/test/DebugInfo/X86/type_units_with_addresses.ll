@@ -147,10 +147,10 @@ source_filename = "test/DebugInfo/X86/type_units_with_addresses.ll"
 !32 = !DICompositeType(tag: DW_TAG_structure_type, name: "S4_2<&i>", file: !2, line: 32, size: 8, align: 8, elements: !7, templateParams: !33, identifier: "_ZTS4S4_2IXadL_Z1iEEE")
 !33 = !{!34}
 !34 = !DITemplateValueParameter(name: "T", type: !10, value: ptr @i)
-!35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "clang version 3.5.0 ", isOptimized: false, runtimeVersion: 0, splitDebugFilename: "tu.dwo", emissionKind: FullDebug, enums: !7, retainedTypes: !36, globals: !37, imports: !7)
+!35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "tsuki version 3.5.0 ", isOptimized: false, runtimeVersion: 0, splitDebugFilename: "tu.dwo", emissionKind: FullDebug, enums: !7, retainedTypes: !36, globals: !37, imports: !7)
 !36 = !{!6, !13, !16, !19, !22, !24, !27, !30, !32}
 !37 = !{!0, !4, !11, !17, !25}
 !38 = !{i32 2, !"Dwarf Version", i32 4}
 !39 = !{i32 1, !"Debug Info Version", i32 3}
-!40 = !{!"clang version 3.5.0 "}
+!40 = !{!"tsuki version 3.5.0 "}
 

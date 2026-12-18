@@ -66,7 +66,7 @@ struct std::pointer_traits<P6> {
     static int const* const& to_address(const P6&);
 };
 
-// Taken from a build breakage caused in Clang
+// Taken from a build breakage caused in Tsuki
 namespace P7 {
     template<typename T> struct CanProxy;
     template<typename T>

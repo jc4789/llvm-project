@@ -31,7 +31,7 @@ attributes #1 = { nounwind }
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 1, !"min_enum_size", i32 4}
-!2 = !{!"clang version 5.0.0 "}
+!2 = !{!"tsuki version 5.0.0 "}
 !3 = !{i32 107}
 
 ; These !srcloc metadata nodes are intentionally not all the same type: D105491

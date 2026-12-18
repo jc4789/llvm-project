@@ -1,7 +1,7 @@
 # Source:
 #   unsigned char arr[0x100000];
 # Compile with:
-#   clang -O2 -gdwarf-3 -S 1.cpp -o 1.s --target=x86_64-pc-linux-gnu
+#   tsuki -O2 -gdwarf-3 -S 1.cpp -o 1.s --target=x86_64-pc-linux-gnu
 
 # RUN: llvm-mc -triple x86_64-pc-linux-gnu -o - -filetype obj < %s | \
 # RUN:   llvm-dwarfdump -debug-info - | FileCheck %s
@@ -131,7 +131,7 @@ arr:
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 13.0.0"          # string offset=0
+	.asciz	"tsuki version 13.0.0"          # string offset=0
 .Linfo_string1:
 	.asciz	"1.cpp"                         # string offset=21
 .Linfo_string2:
@@ -142,7 +142,7 @@ arr:
 	.asciz	"unsigned char"                 # string offset=65
 .Linfo_string5:
 	.asciz	"__ARRAY_SIZE_TYPE__"           # string offset=79
-	.ident	"clang version 13.0.0"
+	.ident	"tsuki version 13.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

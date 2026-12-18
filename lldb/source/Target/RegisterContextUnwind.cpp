@@ -60,14 +60,14 @@ static bool CallFrameAddressIsValid(ABISP abi_sp, lldb::addr_t cfa) {
   return cfa != 0 && cfa != 1;
 }
 
-/// Identify a clang outlined function by symbol name.
+/// Identify a tsuki outlined function by symbol name.
 ///
-/// The unwind information in outlined functions from clang can be
+/// The unwind information in outlined functions from tsuki can be
 /// incorrect, and because of when the outlining happens in the compilation,
 /// it may not be possible to fix.  We will need to ignore any
 /// instruction-emulation or compiler-sourced unwind plans for these
 /// functions, and fall back to an ABI default unwindplan.
-static bool IsClangOutlinedFunction(const SymbolContext &sym_ctx) {
+static bool IsTsukiOutlinedFunction(const SymbolContext &sym_ctx) {
   llvm::StringRef name = GetSymbolOrFunctionName(sym_ctx).GetStringRef();
   if (name.starts_with("OUTLINED_FUNCTION_"))
     return true;
@@ -882,7 +882,7 @@ RegisterContextUnwind::GetFullUnwindPlanForFrame() {
     return arch_default_unwind_plan_sp;
   }
 
-  // Function outlining is a clang feature where common blocks of instructions
+  // Function outlining is a tsuki feature where common blocks of instructions
   // from separate functions can be put in a separate utility function, and
   // the original functions call into the utility function to execute them,
   // resulting in fewer bytes used for the code section overall.
@@ -895,7 +895,7 @@ RegisterContextUnwind::GetFullUnwindPlanForFrame() {
   // CFI may be absent or incorrect; instruction emulation may be incorrect
   // because it assumes a normal ABI call was made.
   if (m_sym_ctx_valid && arch_default_unwind_plan_sp) {
-    if (IsClangOutlinedFunction(m_sym_ctx)) {
+    if (IsTsukiOutlinedFunction(m_sym_ctx)) {
       UNWIND_LOG(log,
                  "Overriding full unwind plan, using architectural default for "
                  "function {0}",

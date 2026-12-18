@@ -58,9 +58,9 @@ entry:
   store ptr %x, ptr %A, align 8
   %y = load ptr, ptr %A
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -79,9 +79,9 @@ entry:
   store ptr %x, ptr %A, align 8
   %y = load ptr, ptr %A
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -102,9 +102,9 @@ entry:
   store ptr %x, ptr %gep, align 8
   %y = load ptr, ptr %gep
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -135,9 +135,9 @@ exit:
   store ptr %x, ptr %A, align 8
   %y = load ptr, ptr %A
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -168,9 +168,9 @@ exit:
   store ptr %x, ptr %gep, align 8
   %y = load ptr, ptr %gep
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -191,9 +191,9 @@ entry:
   store ptr %x, ptr %A, align 8
   %y = load ptr, ptr %A
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -225,9 +225,9 @@ bb3:
   tail call ptr @llvm.objc.retain(ptr %x)
   tail call ptr @llvm.objc.retain(ptr %x)
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -255,9 +255,9 @@ bb3:
   tail call ptr @llvm.objc.retain(ptr %x)
   tail call ptr @llvm.objc.retain(ptr %x)
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -287,9 +287,9 @@ bb2:
 bb3:
   tail call ptr @llvm.objc.retain(ptr %x)
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -326,9 +326,9 @@ bb3:
   %y = phi ptr [ %ybb1, %bb1 ], [ %ybb2, %bb2 ]
   tail call ptr @llvm.objc.retain(ptr %x)
   call void @use_alloca(ptr %A)
-  call void @llvm.objc.release(ptr %y), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %y), !tsuki.imprecise_release !0
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -386,7 +386,7 @@ arraydestroy.body:
   %arraydestroy.elementPast = phi ptr [ %gep, %entry ], [ %arraydestroy.element, %arraydestroy.body ]
   %arraydestroy.element = getelementptr inbounds ptr, ptr %arraydestroy.elementPast, i64 -1
   %destroy_tmp = load ptr, ptr %arraydestroy.element, align 8
-  call void @llvm.objc.release(ptr %destroy_tmp), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %destroy_tmp), !tsuki.imprecise_release !0
   %arraydestroy.cmp = icmp eq ptr %arraydestroy.element, %objs
   br i1 %arraydestroy.cmp, label %arraydestroy.done, label %arraydestroy.body
 
@@ -398,12 +398,12 @@ arraydestroy.body1:
   %arraydestroy.elementPast1 = phi ptr [ %gep1, %arraydestroy.done ], [ %arraydestroy.element1, %arraydestroy.body1 ]
   %arraydestroy.element1 = getelementptr inbounds ptr, ptr %arraydestroy.elementPast1, i64 -1
   %destroy_tmp1 = load ptr, ptr %arraydestroy.element1, align 8
-  call void @llvm.objc.release(ptr %destroy_tmp1), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %destroy_tmp1), !tsuki.imprecise_release !0
   %arraydestroy.cmp1 = icmp eq ptr %arraydestroy.element1, %keys
   br i1 %arraydestroy.cmp1, label %arraydestroy.done1, label %arraydestroy.body1
 
 arraydestroy.done1:
-  call void @llvm.objc.release(ptr %call1), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %call1), !tsuki.imprecise_release !0
   ret void
 }
 
@@ -461,7 +461,7 @@ arraydestroy.body:
   %arraydestroy.elementPast = phi ptr [ %gep, %entry ], [ %arraydestroy.element, %arraydestroy.body ]
   %arraydestroy.element = getelementptr inbounds ptr, ptr %arraydestroy.elementPast, i64 -1
   %destroy_tmp = load ptr, ptr %arraydestroy.element, align 8
-  call void @llvm.objc.release(ptr %destroy_tmp), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %destroy_tmp), !tsuki.imprecise_release !0
   %arraydestroy.cmp = icmp eq ptr %arraydestroy.element, %objs
   br i1 %arraydestroy.cmp, label %arraydestroy.done, label %arraydestroy.body
 
@@ -473,13 +473,13 @@ arraydestroy.body1:
   %arraydestroy.elementPast1 = phi ptr [ %gep1, %arraydestroy.done ], [ %arraydestroy.element1, %arraydestroy.body1 ]
   %arraydestroy.element1 = getelementptr inbounds ptr, ptr %arraydestroy.elementPast1, i64 -1
   %destroy_tmp1 = load ptr, ptr %arraydestroy.element1, align 8
-  call void @llvm.objc.release(ptr %destroy_tmp1), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %destroy_tmp1), !tsuki.imprecise_release !0
   %arraydestroy.cmp1 = icmp eq ptr %arraydestroy.element1, %keys
   br i1 %arraydestroy.cmp1, label %arraydestroy.done1, label %arraydestroy.body1
 
 arraydestroy.done1:
-  call void @llvm.objc.release(ptr %call1), !clang.imprecise_release !0
-  call void @llvm.objc.release(ptr %call1), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %call1), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %call1), !tsuki.imprecise_release !0
   ret void
 }
 

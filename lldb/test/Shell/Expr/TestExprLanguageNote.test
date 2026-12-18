@@ -1,5 +1,5 @@
 # RUN: split-file %s %t
-# RUN: %clangxx_host -g %t/main.cpp -o %t.out
+# RUN: %tsukixx_host -g %t/main.cpp -o %t.out
 #
 # RUN: %lldb -x -b -o "settings set interpreter.stop-command-source-on-error false" \
 # RUN:       -s %t/no-target.input 2>&1 | FileCheck %s --check-prefix=CHECK-NO-TARGET
@@ -54,7 +54,7 @@ expr -l objective-c++ -- blah
 # CHECK-TARGET: (lldb) expr
 # CHECK-TARGET: note: Ran expression as 'Objective C++'
 
-# D uses TypeSystemClang but running expressions in it isn't supported. Test that we warn about this.
+# D uses TypeSystemTsuki but running expressions in it isn't supported. Test that we warn about this.
 expr -l D -- blah
 
 # CHECK-TARGET: (lldb) expr

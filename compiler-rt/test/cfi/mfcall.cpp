@@ -1,6 +1,6 @@
 // UNSUPPORTED: target={{.*windows-msvc.*}}
 
-// RUN: %clangxx_cfi -o %t %s
+// RUN: %tsukixx_cfi -o %t %s
 // RUN: %expect_crash %run %t a
 // RUN: %expect_crash %run %t b
 // RUN: %expect_crash %run %t c
@@ -9,7 +9,7 @@
 // RUN: %run %t f
 // RUN: %run %t g
 
-// RUN: %clangxx_cfi_diag -o %t2 %s
+// RUN: %tsukixx_cfi_diag -o %t2 %s
 // RUN: %run %t2 a 2>&1 | FileCheck --check-prefix=A %s
 // RUN: %run %t2 b 2>&1 | FileCheck --check-prefix=B %s
 // RUN: %run %t2 c 2>&1 | FileCheck --check-prefix=C %s

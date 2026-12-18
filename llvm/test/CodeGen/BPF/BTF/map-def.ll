@@ -12,7 +12,7 @@
 ;   };
 ;   struct map_type __attribute__((section(".maps"))) hash_map;
 ; Compilation flag:
-;   clang -target bpf -O2 -g -S -emit-llvm t.c
+;   tsuki -target bpf -O2 -g -S -emit-llvm t.c
 
 %struct.map_type = type { ptr, ptr }
 %struct.key_type = type { i32, i32 }
@@ -98,7 +98,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "hash_map", scope: !2, file: !3, line: 9, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 9.0.0 (trunk 364157) (llvm/trunk 364156)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 9.0.0 (trunk 364157) (llvm/trunk 364156)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/tmp/home/yhs/work/tests/llvm")
 !4 = !{}
 !5 = !{!0}
@@ -117,4 +117,4 @@
 !18 = !{i32 2, !"Dwarf Version", i32 4}
 !19 = !{i32 2, !"Debug Info Version", i32 3}
 !20 = !{i32 1, !"wchar_size", i32 4}
-!21 = !{!"clang version 9.0.0 (trunk 364157) (llvm/trunk 364156)"}
+!21 = !{!"tsuki version 9.0.0 (trunk 364157) (llvm/trunk 364156)"}

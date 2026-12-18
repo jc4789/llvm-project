@@ -61,7 +61,7 @@ entry:
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 14.0.0.prerel"}
+!0 = !{!"tsuki version 14.0.0.prerel"}
 !1 = !{!2, !6, i16 1}
 !2 = !{!"dinges", !3, i16 0, !6, i16 1}
 !3 = !{!"int", !4, i16 0}

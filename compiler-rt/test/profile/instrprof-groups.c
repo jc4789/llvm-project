@@ -1,6 +1,6 @@
-// RUN: %clang_pgogen -fprofile-function-groups=3 -fprofile-selected-function-group=0 %s -o %t.0.out
-// RUN: %clang_pgogen -fprofile-function-groups=3 -fprofile-selected-function-group=1 %s -o %t.1.out
-// RUN: %clang_pgogen -fprofile-function-groups=3 -fprofile-selected-function-group=2 %s -o %t.2.out
+// RUN: %tsuki_pgogen -fprofile-function-groups=3 -fprofile-selected-function-group=0 %s -o %t.0.out
+// RUN: %tsuki_pgogen -fprofile-function-groups=3 -fprofile-selected-function-group=1 %s -o %t.1.out
+// RUN: %tsuki_pgogen -fprofile-function-groups=3 -fprofile-selected-function-group=2 %s -o %t.2.out
 // RUN: env LLVM_PROFILE_FILE=%t.0.profraw %run %t.0.out
 // RUN: env LLVM_PROFILE_FILE=%t.1.profraw %run %t.1.out
 // RUN: env LLVM_PROFILE_FILE=%t.2.profraw %run %t.2.out

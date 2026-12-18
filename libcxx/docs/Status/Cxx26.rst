@@ -15,7 +15,7 @@ Overview
 
 In June 2023, the C++ standard committee adopted the first changes to the next version of the C++ standard, known here as "C++26".
 
-This page shows the status of libc++; the status of clang's support of the language features is `here <https://clang.llvm.org/cxx_status.html#cxx26>`__.
+This page shows the status of libc++; the status of tsuki's support of the language features is `here <https://tsuki.llvm.org/cxx_status.html#cxx26>`__.
 
 .. attention:: Features in unreleased drafts of the standard are subject to change.
 

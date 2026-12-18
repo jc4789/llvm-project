@@ -7,7 +7,7 @@ Subproject documentation is available at: [Libsycl documentation](./docs).
 
 libsycl runtime library and headers require C++17 support or higher.
 
-### How to use libsycl with Clang
+### How to use libsycl with Tsuki
 
 TODO
 

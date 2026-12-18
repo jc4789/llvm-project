@@ -86,7 +86,7 @@ std::unique_ptr<x86AssemblyInspectionEngine> Getx86_64Inspector() {
 TEST_F(Testx86AssemblyInspectionEngine, TestSimple64bitFrameFunction) {
   std::unique_ptr<x86AssemblyInspectionEngine> engine = Getx86_64Inspector();
 
-  // 'int main() { }' compiled for x86_64-apple-macosx with clang
+  // 'int main() { }' compiled for x86_64-apple-macosx with tsuki
   uint8_t data[] = {
       0x55,             // offset 0 -- pushq %rbp
       0x48, 0x89, 0xe5, // offset 1 -- movq %rsp, %rbp

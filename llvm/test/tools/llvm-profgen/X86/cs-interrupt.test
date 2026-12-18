@@ -57,7 +57,7 @@
 ; CHECK-UNWINDER-NEXT:   5e9->634:4
 
 ; original code:
-; clang -O0 -g test.c -o a.out
+; tsuki -O0 -g test.c -o a.out
 #include <stdio.h>
 
 int bar(int x, int y) {

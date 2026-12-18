@@ -2,9 +2,9 @@
 // in an instrumented part.
 // Regression test for https://code.google.com/p/address-sanitizer/issues/detail?id=363.
 
-// RUN: %clangxx      -DINSTRUMENTED_PART=0 -c %s -o %t-uninst.o
-// RUN: %clangxx_asan -DINSTRUMENTED_PART=1 -c %s -o %t-inst.o
-// RUN: %clangxx_asan %t-uninst.o %t-inst.o -o %t
+// RUN: %tsukixx      -DINSTRUMENTED_PART=0 -c %s -o %t-uninst.o
+// RUN: %tsukixx_asan -DINSTRUMENTED_PART=1 -c %s -o %t-inst.o
+// RUN: %tsukixx_asan %t-uninst.o %t-inst.o -o %t
 
 // RUN: %run %t 2>&1 | FileCheck %s
 

@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %tmain.o
-# RUN: %clang %cflags -no-pie %s -o %t.exe -Wl,-q
+# RUN: %tsuki %cflags -no-pie %s -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --show-children --name=main --debug-info %t.bolt \
 # RUN:   | FileCheck %s
@@ -18,7 +18,7 @@
 
 # Test case built from the following source using:
 #
-#   clang -O2 -g -gdwarf-5 ...
+#   tsuki -O2 -g -gdwarf-5 ...
 #
 # Assembly modified with "je" -> "jmp" to introduce unreachable block.
 #
@@ -435,7 +435,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 15.0.7                                                " # string offset=0
+	.asciz	"tsuki version 15.0.7                                                " # string offset=0
 .Linfo_string1:
 	.asciz	"unreachable.c"                 # string offset=69
 .Linfo_string2:

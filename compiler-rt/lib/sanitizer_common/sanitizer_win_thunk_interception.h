@@ -60,7 +60,7 @@ void initialize_thunks(const sanitizer_thunk *begin,
 // ------------------ Weak symbol registration macros ---------------------- //
 // Use .WEAK segment to register function pointers that are iterated over during
 // startup that will replace sanitizer_export with local_function
-#ifdef __clang__
+#ifdef __tsuki__
 #  define REGISTER_WEAK_OPTNONE __attribute__((optnone))
 #  define REGISTER_WEAK_FUNCTION_ADDRESS(fn) __builtin_function_start(fn)
 #else

@@ -53,7 +53,7 @@
 .Linfo_string0:
 	.asciz	"foo.dwo"               # string offset=0
 .Linfo_string1:
-	.asciz	"clang version 7.0.0 (trunk 325496) (llvm/trunk 325732)" # string offset=8
+	.asciz	"tsuki version 7.0.0 (trunk 325496) (llvm/trunk 325732)" # string offset=8
 .Linfo_string2:
 	.asciz	"/tmp/cu1.c"            # string offset=63
 .Linfo_string3:

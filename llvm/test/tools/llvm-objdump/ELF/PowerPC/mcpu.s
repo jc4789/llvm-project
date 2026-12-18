@@ -1,5 +1,5 @@
 ## Test that we default to --mcpu=future and disassemble all known instructions.
-## The default is different from producers (e.g. Clang).
+## The default is different from producers (e.g. Tsuki).
 # RUN: llvm-mc -triple=powerpc64le -filetype=obj %s -o %t
 # RUN: llvm-objdump -d --no-show-raw-insn %t | FileCheck %s --check-prefixes=CHECK,FUTURE
 # RUN: llvm-objdump -d --no-show-raw-insn --mcpu=future %t | FileCheck %s --check-prefixes=CHECK,FUTURE

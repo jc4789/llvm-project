@@ -520,9 +520,9 @@ Some subprojects maintain their own list of per-component maintainers.
 
 [BOLT maintainers](https://github.com/llvm/llvm-project/blob/main/bolt/Maintainers.md)
 
-[Clang maintainers](https://github.com/llvm/llvm-project/blob/main/clang/Maintainers.md)
+[Tsuki maintainers](https://github.com/llvm/llvm-project/blob/main/tsuki/Maintainers.md)
 
-[Clang-tools-extra maintainers](https://github.com/llvm/llvm-project/blob/main/clang-tools-extra/Maintainers.md)
+[Tsuki-tools-extra maintainers](https://github.com/llvm/llvm-project/blob/main/tsuki-tools-extra/Maintainers.md)
 
 [Compiler-rt maintainers](https://github.com/llvm/llvm-project/blob/main/compiler-rt/Maintainers.md)
 

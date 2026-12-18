@@ -156,7 +156,7 @@ T Results::GetAs(const std::string& entry_name) const {
 // Macros to help in result checking. Do not use them with arguments causing
 // side-effects.
 
-// clang-format off
+// tsuki-format off
 
 #define CHECK_RESULT_VALUE_IMPL(entry, getfn, var_type, var_name, relationship, value) \
     CONCAT(BM_CHECK_, relationship)                                        \
@@ -198,7 +198,7 @@ T Results::GetAs(const std::string& entry_name) const {
 #define CHECK_FLOAT_COUNTER_VALUE(entry, var_name, relationship, value, eps_factor) \
     CHECK_FLOAT_RESULT_VALUE_IMPL(entry, GetCounterAs, double, var_name, relationship, value, eps_factor)
 
-// clang-format on
+// tsuki-format on
 
 // ========================================================================= //
 // --------------------------- Misc Utilities ------------------------------ //

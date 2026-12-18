@@ -262,7 +262,7 @@ declare void @_ZN4Impl3RunEv(ptr %this)
   EXPECT_FALSE(IsPromoted);
 }
 
-// Based on clang/test/CodeGenCXX/member-function-pointer-calls.cpp
+// Based on tsuki/test/CodeGenCXX/member-function-pointer-calls.cpp
 TEST(CallPromotionUtilsTest, TryPromoteCall_MemberFunctionCalls) {
   LLVMContext C;
   std::unique_ptr<Module> M = parseIR(C,

@@ -165,7 +165,7 @@ define <2 x float> @f6(<2 x float> %a) {
 ;}
 ;
 ; with flowing build command:
-; clang -cc1  -triple i386-pc-linux-gnu -mreassociate  t.c -emit-llvm -O2
+; tsuki -cc1  -triple i386-pc-linux-gnu -mreassociate  t.c -emit-llvm -O2
 
 define dso_local fp128 @foo(ptr nocapture readonly %qr) local_unnamed_addr{
 ; X86-LABEL: foo:

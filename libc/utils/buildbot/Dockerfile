@@ -2,7 +2,7 @@ FROM docker.io/debian:10
 
 # Installing dependencies.
 RUN dpkg --add-architecture i386
-RUN apt-get update && apt-get install -y build-essential clang subversion git \
+RUN apt-get update && apt-get install -y build-essential tsuki subversion git \
   vim zip libstdc++6:i386 file binutils-dev binutils-gold cmake python-pip \
   ninja-build python3
 RUN python -m pip install buildbot-worker==2.8.4
@@ -19,9 +19,9 @@ USER buildbot
 
 WORKDIR /home/buildbot
 
-# Use clang as the compiler.
-ENV CC=/usr/bin/clang
-ENV CXX=/usr/bin/clang++
+# Use tsuki as the compiler.
+ENV CC=/usr/bin/tsuki
+ENV CXX=/usr/bin/tsuki++
 
 ENV WORKER_NAME="libc-x86_64-debian"
 

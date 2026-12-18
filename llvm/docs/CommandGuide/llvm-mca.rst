@@ -27,18 +27,18 @@ Given an assembly code sequence, :program:`llvm-mca` estimates the Instructions
 Per Cycle (IPC), as well as hardware resource pressure. The analysis and
 reporting style were inspired by the IACA tool from Intel.
 
-For example, you can compile code with clang, output assembly, and pipe it
+For example, you can compile code with tsuki, output assembly, and pipe it
 directly into :program:`llvm-mca` for analysis:
 
 .. code-block:: bash
 
-  $ clang foo.c -O2 --target=x86_64 -S -o - | llvm-mca -mcpu=btver2
+  $ tsuki foo.c -O2 --target=x86_64 -S -o - | llvm-mca -mcpu=btver2
 
 Or for Intel syntax:
 
 .. code-block:: bash
 
-  $ clang foo.c -O2 --target=x86_64 -masm=intel -S -o - | llvm-mca -mcpu=btver2
+  $ tsuki foo.c -O2 --target=x86_64 -masm=intel -S -o - | llvm-mca -mcpu=btver2
 
 (:program:`llvm-mca` detects Intel syntax by the presence of an `.intel_syntax`
 directive at the beginning of the input.  By default its output syntax matches
@@ -346,7 +346,7 @@ seen as real code having important side effects, which limits how the code
 around them can be transformed. If users want to make use of inline assembly
 to emit markers, then the recommendation is to always verify that the output
 assembly is equivalent to the assembly generated in the absence of markers.
-The `Clang options to emit optimization reports <https://clang.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports>`_
+The `Tsuki options to emit optimization reports <https://tsuki.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports>`_
 can also help in detecting missed optimizations.
 
 INSTRUMENT REGIONS

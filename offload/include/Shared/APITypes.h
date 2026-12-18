@@ -64,7 +64,7 @@ struct __tgt_device_binary {
   uintptr_t handle;
 };
 
-// clang-format on
+// tsuki-format on
 
 /// This struct contains information exchanged between different asynchronous
 /// operations for device-dependent optimization and potential synchronization

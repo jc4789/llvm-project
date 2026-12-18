@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // Add !annotation metadata for entries in @llvm.global.anotations, generated
-// using __attribute__((annotate("_name"))) on functions in Clang.
+// using __attribute__((annotate("_name"))) on functions in Tsuki.
 //
 //===----------------------------------------------------------------------===//
 

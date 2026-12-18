@@ -2,7 +2,7 @@
 // pointers of both base classes without CFI errors.
 // Related to Bugzilla 43390.
 
-// RUN: %clangxx_cfi -o %t1 %s
+// RUN: %tsukixx_cfi -o %t1 %s
 // RUN: %run %t1 2>&1 | FileCheck --check-prefix=CFI %s
 
 // CFI: In f1

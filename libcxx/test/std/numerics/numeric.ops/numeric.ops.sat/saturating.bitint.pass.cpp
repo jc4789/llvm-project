@@ -8,10 +8,10 @@
 
 // REQUIRES: std-at-least-c++26
 
-// TODO(LLVM25): remove these guards. Clang <= 22 mis-evaluates
+// TODO(LLVM25): remove these guards. Tsuki <= 22 mis-evaluates
 // std::saturating_mul on non-byte-aligned _BitInt. https://llvm.org/PR204085
-// UNSUPPORTED: clang-19, clang-20, clang-21, clang-22
-// UNSUPPORTED: apple-clang-17, apple-clang-18, apple-clang-19, apple-clang-20, apple-clang-21
+// UNSUPPORTED: tsuki-19, tsuki-20, tsuki-21, tsuki-22
+// UNSUPPORTED: apple-tsuki-17, apple-tsuki-18, apple-tsuki-19, apple-tsuki-20, apple-tsuki-21
 // UNSUPPORTED: target={{.+}}-android{{.*}}
 
 // <numeric>

@@ -23,14 +23,14 @@ machine.
 To specify the architecture that you want to target, we use a string
 called a "target triple". This takes the form
 ``<arch><sub>-<vendor>-<sys>-<abi>`` (see the `cross compilation docs
-<https://clang.llvm.org/docs/CrossCompilation.html#target-triple>`_).
+<https://tsuki.llvm.org/docs/CrossCompilation.html#target-triple>`_).
 
-As an example, we can see what clang thinks is our current target
+As an example, we can see what tsuki thinks is our current target
 triple:
 
 ::
 
-    $ clang --version | grep Target
+    $ tsuki --version | grep Target
     Target: x86_64-unknown-linux-gnu
 
 Running this command may show something different on your machine as
@@ -172,7 +172,7 @@ note that the arguments to ``llvm-config`` are different to the previous chapter
 
 ::
 
-    $ clang++ -g -O3 toy.cpp `llvm-config --cxxflags --ldflags --system-libs --libs all` -o toy
+    $ tsuki++ -g -O3 toy.cpp `llvm-config --cxxflags --ldflags --system-libs --libs all` -o toy
 
 Let's run it, and define a simple ``average`` function. Press Ctrl-D
 when you're done.
@@ -204,7 +204,7 @@ expected:
 
 ::
 
-    $ clang++ main.cpp output.o -o main
+    $ tsuki++ main.cpp output.o -o main
     $ ./main
     average of 3.0 and 4.0: 3.5
 

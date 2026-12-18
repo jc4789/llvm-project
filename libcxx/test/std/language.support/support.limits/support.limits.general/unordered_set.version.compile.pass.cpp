@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <unordered_set>
 
-// clang-format off
+// tsuki-format off
 
 #include <unordered_set>
 #include "test_macros.h"
@@ -311,4 +311,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// clang-format on
+// tsuki-format on

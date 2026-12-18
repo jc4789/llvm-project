@@ -120,7 +120,7 @@ DbiStream:
               BackendMinor:    0
               BackendBuild:    0
               BackendQFE:      0
-              Version:         clang version 19.1.5
+              Version:         tsuki version 19.1.5
           - Kind:            S_GPROC32
             ProcSym:
               PtrEnd:          264

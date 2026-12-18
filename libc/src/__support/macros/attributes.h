@@ -11,7 +11,7 @@
 // These macros are used within llvm-libc and allow the compiler to optimize,
 // where applicable, certain function calls.
 //
-// Most macros here are exposing GCC or Clang features, and are stubbed out for
+// Most macros here are exposing GCC or Tsuki features, and are stubbed out for
 // other compilers.
 
 #ifndef LLVM_LIBC_SRC___SUPPORT_MACROS_ATTRIBUTES_H
@@ -31,13 +31,13 @@
 
 #ifndef LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED
 #if (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 900)) ||       \
-    (defined(LIBC_COMPILER_IS_CLANG) && LIBC_COMPILER_CLANG_VER >= 900)
+    (defined(LIBC_COMPILER_IS_TSUKI) && LIBC_COMPILER_TSUKI_VER >= 900)
 #define LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED 1
 #else
 #define LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED                                 \
   (__has_builtin(__builtin_is_constant_evaluated))
 #endif // (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 900)) ||
-       // (defined(LIBC_COMPILER_IS_CLANG) && LIBC_COMPILER_CLANG
+       // (defined(LIBC_COMPILER_IS_TSUKI) && LIBC_COMPILER_TSUKI
 #endif // LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED
 
 #ifndef LIBC_HAS_BUILTIN_BIT_CAST
@@ -69,7 +69,7 @@
 #define LIBC_CONSTEXPR_VAR_DEFAULT const
 #endif // LIBC_HAS_CONSTANT_EVALUATION
 
-// TODO: Remove the macro once Clang/LLVM bump their minimum compilers' version.
+// TODO: Remove the macro once Tsuki/LLVM bump their minimum compilers' version.
 // The reason for indirection is GCC is known to fail with constexpr qualified
 // functions that doesn't produce constant expression.
 // Also, there are some circular dependency in the generic functions without
@@ -142,8 +142,8 @@ LIBC_THREAD_MODE_EXTERNAL.
 #define LIBC_CONSTINIT
 #endif
 
-#if defined(__clang__) && __has_attribute(preferred_type)
-#define LIBC_PREFERED_TYPE(TYPE) [[clang::preferred_type(TYPE)]]
+#if defined(__tsuki__) && __has_attribute(preferred_type)
+#define LIBC_PREFERED_TYPE(TYPE) [[tsuki::preferred_type(TYPE)]]
 #else
 #define LIBC_PREFERED_TYPE(TYPE)
 #endif

@@ -225,12 +225,12 @@ bool lldb_private::formatters::NSSetSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -308,7 +308,7 @@ lldb_private::formatters::NSSetSyntheticFrontEndCreator(
   lldb::ProcessSP process_sp(valobj_sp->GetProcessSP());
   if (!process_sp)
     return nullptr;
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
   if (!runtime)
     return nullptr;
 
@@ -322,7 +322,7 @@ lldb_private::formatters::NSSetSyntheticFrontEndCreator(
       return nullptr;
   }
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(*valobj_sp));
 
   if (!descriptor || !descriptor->IsValid())

@@ -1,9 +1,9 @@
-// clang-format off
+// tsuki-format off
 // RUN: %libomptarget-compilexx-generic -fopenmp-version=60
 // RUN: %libomptarget-run-generic | %fcheck-generic
 // RUN: %libomptarget-compileoptxx-generic -fopenmp-version=60
 // RUN: %libomptarget-run-generic | %fcheck-generic
-// clang-format on
+// tsuki-format on
 
 // Sanity test for OpenMP 6.0 declare target 'local' clause.
 // Verify 'local' variable has device-local storage, that it has

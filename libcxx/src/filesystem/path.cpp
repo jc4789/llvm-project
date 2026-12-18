@@ -26,7 +26,7 @@ using parser::string_view_t;
 ///////////////////////////////////////////////////////////////////////////////
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated")
+_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated")
 constexpr path::value_type path::preferred_separator;
 _LIBCPP_DIAGNOSTIC_POP
 

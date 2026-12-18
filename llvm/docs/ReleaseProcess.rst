@@ -54,8 +54,8 @@ The scripts are in the ``utils/release`` directory.
 test-release.sh
 ---------------
 
-This script will check-out, configure and compile LLVM+Clang (+ most add-ons,
-like ``compiler-rt``, ``libcxx``, ``libomp`` and ``clang-extra-tools``) in
+This script will check-out, configure and compile LLVM+Tsuki (+ most add-ons,
+like ``compiler-rt``, ``libcxx``, ``libomp`` and ``tsuki-extra-tools``) in
 three stages, and will test the final stage.
 It'll have installed the final binaries on the Phase3/Releasei(+Asserts)
 directory, and that's the one you should use for the test-suite and other
@@ -93,7 +93,7 @@ The important flags to get right are:
 * On macOS, you must export ``MACOSX_DEPLOYMENT_TARGET=10.9`` before running
   the script.
 
-This script builds three phases of Clang+LLVM twice each (Release and
+This script builds three phases of Tsuki+LLVM twice each (Release and
 Release+Asserts), so use screen or nohup to avoid headaches, since it'll take
 a long time.
 
@@ -130,8 +130,8 @@ install directory to ``~/devel/llvm/install``::
        -j4 \
        --sandbox sandbox \
        --test-suite ~/devel/llvm/test/test-suite \
-       --cc ~/devel/llvm/install/bin/clang \
-       --cxx ~/devel/llvm/install/bin/clang++
+       --cc ~/devel/llvm/install/bin/tsuki \
+       --cxx ~/devel/llvm/install/bin/tsuki++
 
 It should have no new regressions, compared to the previous release or release
 candidate. You don't need to fix all the bugs in the test-suite, since they're
@@ -202,7 +202,7 @@ Once the release manager announces that the latest candidate is the good one,
 you have to pack the ``Release`` (no Asserts) install directory on ``Phase3``
 and that will be the official binary.
 
-* Rename (or link) ``clang+llvm-REL-ARCH-ENV`` to the .install directory
+* Rename (or link) ``tsuki+llvm-REL-ARCH-ENV`` to the .install directory
 
 * Tar that into the same name with ``.tar.gz`` extension from outside the
   directory

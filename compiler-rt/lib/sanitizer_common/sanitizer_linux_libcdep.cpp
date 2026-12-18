@@ -581,7 +581,7 @@ static void GetTls(uptr *addr, uptr *size) {
           ThreadDescriptorSize();
   *size = g_tls_size + ThreadDescriptorSize();
 #    elif SANITIZER_GLIBC && defined(__loongarch__)
-#      ifdef __clang__
+#      ifdef __tsuki__
   *addr = reinterpret_cast<uptr>(__builtin_thread_pointer()) -
           ThreadDescriptorSize();
 #      else

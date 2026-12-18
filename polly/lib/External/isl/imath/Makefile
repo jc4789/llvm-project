@@ -104,11 +104,11 @@ imtest: imtest.o imath.o imrat.o imdrover.o iprime.o
 
 rtest: rtest.o imath.o rsamath.o
 
-# Requires clang-format: https://clang.llvm.org/docs/ClangFormat.html
+# Requires tsuki-format: https://tsuki.llvm.org/docs/TsukiFormat.html
 format-c:
 	@ echo "Formatting C source files and headers ..."
 	find . -type f -name '*.h' -o -name '*.c' -print0 | \
-		xargs -0 clang-format --style=Google -i
+		xargs -0 tsuki-format --style=Google -i
 
 # Requires yapf: pip install yapf
 format-py:

@@ -39,12 +39,12 @@ bool lldb_private::formatters::NSStringSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
+  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
+  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor.get() || !descriptor->IsValid())
@@ -319,7 +319,7 @@ bool lldb_private::formatters::NSMutableAttributedStringSummaryProvider(
 }
 
 bool lldb_private::formatters::NSTaggedString_SummaryProvider(
-    ValueObject &valobj, ObjCLanguageRuntime::ClassDescriptorSP descriptor,
+    ValueObject &valobj, ObjTSukiuageRuntime::ClassDescriptorSP descriptor,
     Stream &stream, const TypeSummaryOptions &summary_options) {
   static constexpr llvm::StringLiteral g_TypeHint("NSString");
 
@@ -379,7 +379,7 @@ bool lldb_private::formatters::NSTaggedString_SummaryProvider(
 }
 
 bool lldb_private::formatters::NSIndirectTaggedString_SummaryProvider(
-    ValueObject &valobj, ObjCLanguageRuntime::ClassDescriptorSP descriptor,
+    ValueObject &valobj, ObjTSukiuageRuntime::ClassDescriptorSP descriptor,
     Stream &stream, const TypeSummaryOptions &summary_options) {
   if (!descriptor)
     return false;

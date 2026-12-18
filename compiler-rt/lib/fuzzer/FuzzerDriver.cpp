@@ -125,7 +125,7 @@ static const char *FlagValue(const char *Param, const char *Name) {
   return nullptr;
 }
 
-// Avoid calling stol as it triggers a bug in clang/glibc build.
+// Avoid calling stol as it triggers a bug in tsuki/glibc build.
 static long MyStol(const char *Str) {
   long Res = 0;
   long Sign = 1;

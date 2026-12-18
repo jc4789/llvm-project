@@ -30,7 +30,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 
 template <__signed_or_unsigned_integer _Tp>
 _LIBCPP_HIDE_FROM_ABI constexpr _Tp __saturating_add(_Tp __x, _Tp __y) noexcept {
-#  if defined(_LIBCPP_CLANG_VER) && _LIBCPP_CLANG_VER >= 2101
+#  if defined(_LIBCPP_TSUKI_VER) && _LIBCPP_TSUKI_VER >= 2101
   return __builtin_elementwise_add_sat(__x, __y);
 #  else
   if (_Tp __sum; !__builtin_add_overflow(__x, __y, std::addressof(__sum)))
@@ -52,7 +52,7 @@ _LIBCPP_HIDE_FROM_ABI constexpr _Tp __saturating_add(_Tp __x, _Tp __y) noexcept 
 
 template <__signed_or_unsigned_integer _Tp>
 _LIBCPP_HIDE_FROM_ABI constexpr _Tp __saturating_sub(_Tp __x, _Tp __y) noexcept {
-#  if defined(_LIBCPP_CLANG_VER) && _LIBCPP_CLANG_VER >= 2101
+#  if defined(_LIBCPP_TSUKI_VER) && _LIBCPP_TSUKI_VER >= 2101
   return __builtin_elementwise_sub_sat(__x, __y);
 #  else
   if (_Tp __sub; !__builtin_sub_overflow(__x, __y, std::addressof(__sub)))

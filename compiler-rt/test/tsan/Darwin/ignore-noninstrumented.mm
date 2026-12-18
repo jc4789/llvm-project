@@ -3,7 +3,7 @@
 // libxpc, libdispatch, CoreFoundation and others, because these libraries use
 // TSan-invisible atomics as synchronization.
 
-// RUN: %clang_tsan %s -o %t -framework Foundation
+// RUN: %tsuki_tsan %s -o %t -framework Foundation
 
 // Check that without the flag, there are false positives.
 // RUN: %env_tsan_opts=ignore_noninstrumented_modules=0 %deflake %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-RACE

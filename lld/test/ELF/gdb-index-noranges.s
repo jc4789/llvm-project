@@ -2,8 +2,8 @@
 # RUN: llvm-mc -filetype=obj -triple=x86_64-pc-linux %s -o %t1.o
 
 ## Input is reduced from following code and invocation:
-## clang++ -gsplit-dwarf -c test.ii -o test.s -S
-## clang version: 6.0.0 (trunk 318293)
+## tsuki++ -gsplit-dwarf -c test.ii -o test.s -S
+## tsuki version: 6.0.0 (trunk 318293)
 ##
 ## test.ii:
 ## int a;

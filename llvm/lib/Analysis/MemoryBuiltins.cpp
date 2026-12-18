@@ -56,7 +56,7 @@ static cl::opt<unsigned> ObjectSizeOffsetVisitorMaxVisitInstructions(
              "look at"),
     cl::init(100));
 
-// clang-format off
+// tsuki-format off
 enum AllocType : uint8_t {
   OpNewLike          = 1<<0, // allocates; never returns null
   MallocLike         = 1<<1, // allocates; may return null
@@ -76,7 +76,7 @@ enum class MallocFamily {
   MSVCArrayNew,       // new[](unsigned int)
   VecMalloc,
 };
-// clang-format on
+// tsuki-format on
 
 static StringRef mangledNameForMallocFamily(const MallocFamily &Family) {
   switch (Family) {
@@ -111,7 +111,7 @@ struct AllocFnsTy {
   MallocFamily Family;
 };
 
-// clang-format off
+// tsuki-format off
 // FIXME: certain users need more information. E.g., SimplifyLibCalls needs to
 // know which functions are nounwind, noalias, nocapture parameters, etc.
 static const std::pair<LibFunc, AllocFnsTy> AllocationFnData[] = {
@@ -152,7 +152,7 @@ static const std::pair<LibFunc, AllocFnsTy> AllocationFnData[] = {
     {LibFunc_strndup,                                         {StrDupLike, 2,  1, -1, -1, MallocFamily::Malloc}},
     {LibFunc_dunder_strndup,                                  {StrDupLike, 2,  1, -1, -1, MallocFamily::Malloc}},
 };
-// clang-format on
+// tsuki-format on
 
 static const Function *getCalledFunction(const Value *V) {
   // Don't care about intrinsics in this case.
@@ -445,7 +445,7 @@ struct FreeFnsTy {
   MallocFamily Family;
 };
 
-// clang-format off
+// tsuki-format off
 static const std::pair<LibFunc, FreeFnsTy> FreeFnData[] = {
     {LibFunc_ZdlPv,                              {1, MallocFamily::CPPNew}},             // operator delete(void*)
     {LibFunc_ZdaPv,                              {1, MallocFamily::CPPNewArray}},        // operator delete[](void*)
@@ -476,7 +476,7 @@ static const std::pair<LibFunc, FreeFnsTy> FreeFnData[] = {
     {LibFunc_ZdaPvjSt11align_val_t,              {3, MallocFamily::CPPNewArrayAligned}}, // delete[](void*, unsigned int, align_val_t)
     {LibFunc_ZdaPvmSt11align_val_t,              {3, MallocFamily::CPPNewArrayAligned}}, // delete[](void*, unsigned long, align_val_t)
 };
-// clang-format on
+// tsuki-format on
 
 static std::optional<FreeFnsTy>
 getFreeFunctionDataForFunction(const Function *Callee, const LibFunc TLIFn) {

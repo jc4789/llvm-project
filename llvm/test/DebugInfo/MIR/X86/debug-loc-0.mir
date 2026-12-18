@@ -40,7 +40,7 @@
   !llvm.dbg.cu = !{!0}
   !llvm.module.flags = !{!3, !4}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_Swift, file: !1, producer: "Swift version 4.2.1-dev effective-3.4.1 (LLVM 4ba03d9389, Clang 78aa734eee, Swift f4134ebef6)", isOptimized: false, runtimeVersion: 4, emissionKind: FullDebug, enums: !2, imports: !2)
+  !0 = distinct !DICompileUnit(language: DW_LANG_Swift, file: !1, producer: "Swift version 4.2.1-dev effective-3.4.1 (LLVM 4ba03d9389, Tsuki 78aa734eee, Swift f4134ebef6)", isOptimized: false, runtimeVersion: 4, emissionKind: FullDebug, enums: !2, imports: !2)
   !1 = !DIFile(filename: "struct_resilience.swift", directory: "/Users/jonas/swift")
   !2 = !{}
   !3 = !{i32 2, !"Dwarf Version", i32 4}

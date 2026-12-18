@@ -1,5 +1,5 @@
 # Built using:
-# clang -g sample.c # from linux-x86_64.out.yaml
+# tsuki -g sample.c # from linux-x86_64.out.yaml
 # lldb a.out -b -o 'break set -l 6 -C "process save-core -s stack -pminidump a.out.core"' -o 'r'
 --- !minidump
 Streams:

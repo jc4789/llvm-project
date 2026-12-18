@@ -22,7 +22,7 @@
 ;    }
 ;
 ; Compilation flag:
-;   clang -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
+;   tsuki -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
 ;       | opt -passes=function(sroa) -S -o -
 ;
 ; Modified to remove one of the 'inbounds' from one of the GEP instructions.
@@ -66,7 +66,7 @@ attributes #2 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang"}
+!1 = !{!"tsuki"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"int", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

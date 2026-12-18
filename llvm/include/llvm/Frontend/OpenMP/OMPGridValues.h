@@ -19,7 +19,7 @@ namespace llvm {
 namespace omp {
 
 /// \brief Defines various target-specific GPU grid values that must be
-///        consistent between host RTL (plugin), device RTL, and clang.
+///        consistent between host RTL (plugin), device RTL, and tsuki.
 ///        We can change grid values for a "fat" binary so that different
 ///        passes get the correct values when generating code for a
 ///        multi-target binary. Both amdgcn and nvptx values are stored in
@@ -27,7 +27,7 @@ namespace omp {
 ///        of the same architecture, then simply make a different array and
 ///        use the new array name.
 ///
-/// Example usage in clang:
+/// Example usage in tsuki:
 ///   const unsigned slot_size =
 ///   ctx.GetTargetInfo().getGridValue().GV_Warp_Size;
 ///

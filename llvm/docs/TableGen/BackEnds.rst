@@ -14,7 +14,7 @@ collection of record instances, but it's up to the backend to interpret and
 print the records in a way that is meaningful to the user (normally a C++
 include file or a textual list of warnings, options, and error messages).
 
-TableGen is used by both LLVM, Clang, and MLIR with very different goals.
+TableGen is used by both LLVM, Tsuki, and MLIR with very different goals.
 LLVM uses it as a way to automate the generation of massive amounts of
 information regarding instructions, schedules, cores, and architecture
 features. Some backends generate output that is consumed by more than one
@@ -22,7 +22,7 @@ source file, so they need to be created in a way that makes it is easy for
 preprocessor tricks to be used. Some backends can also print C++ code
 structures, so that they can be directly included as-is.
 
-Clang, on the other hand, uses it mainly for diagnostic messages (errors,
+Tsuki, on the other hand, uses it mainly for diagnostic messages (errors,
 warnings, tips) and attributes, so more on the textual end of the scale.
 
 MLIR uses TableGen to define operations, operation dialects, and operation
@@ -257,33 +257,33 @@ X86EVEX2VEX
 **Purpose**: This X86 specific tablegen backend emits tables that map EVEX
 encoded instructions to their VEX encoded identical instruction.
 
-Clang BackEnds
+Tsuki BackEnds
 ==============
 
-ClangAttrClasses
+TsukiAttrClasses
 ----------------
 
 **Purpose**: Creates Attrs.inc, which contains semantic attribute class
 declarations for any attribute in ``Attr.td`` that has not set ``ASTNode = 0``.
 This file is included as part of ``Attr.h``.
 
-ClangAttrParserStringSwitches
+TsukiAttrParserStringSwitches
 -----------------------------
 
 **Purpose**: Creates ``AttrParserStringSwitches.inc``, which contains
 ``StringSwitch::Case`` statements for parser-related string switches. Each switch
-is given its own macro (such as ``CLANG_ATTR_ARG_CONTEXT_LIST``, or
-``CLANG_ATTR_IDENTIFIER_ARG_LIST``), which is expected to be defined before
+is given its own macro (such as ``TSUKI_ATTR_ARG_CONTEXT_LIST``, or
+``TSUKI_ATTR_IDENTIFIER_ARG_LIST``), which is expected to be defined before
 including ``AttrParserStringSwitches.inc``, and undefined after.
 
-ClangAttrImpl
+TsukiAttrImpl
 -------------
 
 **Purpose**: Creates ``AttrImpl.inc``, which contains semantic attribute class
 definitions for any attribute in ``Attr.td`` that has not set ``ASTNode = 0``.
 This file is included as part of ``AttrImpl.cpp``.
 
-ClangAttrList
+TsukiAttrList
 -------------
 
 **Purpose**: Creates ``AttrList.inc``, which is used when a list of semantic
@@ -294,25 +294,25 @@ inheritable parameter attributes. This categorization happens automatically
 based on information in ``Attr.td`` and is used to implement the ``classof``
 functionality required for ``dyn_cast`` and similar APIs.
 
-ClangAttrPCHRead
+TsukiAttrPCHRead
 ----------------
 
 **Purpose**: Creates ``AttrPCHRead.inc``, which is used to deserialize attributes
 in the ``ASTReader::ReadAttributes`` function.
 
-ClangAttrPCHWrite
+TsukiAttrPCHWrite
 -----------------
 
 **Purpose**: Creates ``AttrPCHWrite.inc``, which is used to serialize attributes in
 the ``ASTWriter::WriteAttributes`` function.
 
-ClangAttrSpellings
+TsukiAttrSpellings
 ---------------------
 
 **Purpose**: Creates ``AttrSpellings.inc``, which is used to implement the
 ``__has_attribute`` feature test macro.
 
-ClangAttrSpellingListIndex
+TsukiAttrSpellingListIndex
 --------------------------
 
 **Purpose**: Creates ``AttrSpellingListIndex.inc``, which is used to map parsed
@@ -321,26 +321,26 @@ spelling list index. These spelling list index values are internal
 implementation details exposed via
 ``AttributeList::getAttributeSpellingListIndex``.
 
-ClangAttrVisitor
+TsukiAttrVisitor
 -------------------
 
 **Purpose**: Creates ``AttrVisitor.inc``, which is used when implementing
 recursive AST visitors.
 
-ClangAttrTemplateInstantiate
+TsukiAttrTemplateInstantiate
 ----------------------------
 
 **Purpose**: Creates ``AttrTemplateInstantiate.inc``, which implements the
 ``instantiateTemplateAttribute`` function, used when instantiating a template
 that requires an attribute to be cloned.
 
-ClangAttrParsedAttrList
+TsukiAttrParsedAttrList
 -----------------------
 
 **Purpose**: Creates ``AttrParsedAttrList.inc``, which is used to generate the
 ``AttributeList::Kind`` parsed attribute enumeration.
 
-ClangAttrParsedAttrImpl
+TsukiAttrParsedAttrImpl
 -----------------------
 
 **Purpose**: Creates ``AttrParsedAttrImpl.inc``, which is used by
@@ -348,82 +348,82 @@ ClangAttrParsedAttrImpl
 class. This functionality is implemented via the ``AttrInfoMap ParsedAttrInfo``
 array, which contains one element per parsed attribute object.
 
-ClangAttrParsedAttrKinds
+TsukiAttrParsedAttrKinds
 ------------------------
 
 **Purpose**: Creates ``AttrParsedAttrKinds.inc``, which is used to implement the
 ``AttributeList::getKind`` function, mapping a string (and syntax) to a parsed
 attribute ``AttributeList::Kind`` enumeration.
 
-ClangAttrIsTypeDependent
+TsukiAttrIsTypeDependent
 ------------------------
 
 **Purpose**: Creates ``AttrIsTypeDependent.inc``, which is used to implement the
 ``Sema::CheckAttributesOnDeducedType`` function, mapping an attribute kind to a
 Sema function if it exists.
 
-ClangAttrDump
+TsukiAttrDump
 -------------
 
 **Purpose**: Creates ``AttrDump.inc``, which dumps information about an attribute.
 It is used to implement ``ASTDumper::dumpAttr``.
 
-ClangDiagsDefs
+TsukiDiagsDefs
 --------------
 
-Generate Clang diagnostics definitions.
+Generate Tsuki diagnostics definitions.
 
-ClangDiagGroups
+TsukiDiagGroups
 ---------------
 
-Generate Clang diagnostic groups.
+Generate Tsuki diagnostic groups.
 
-ClangDiagsIndexName
+TsukiDiagsIndexName
 -------------------
 
-Generate Clang diagnostic name index.
+Generate Tsuki diagnostic name index.
 
-ClangCommentNodes
+TsukiCommentNodes
 -----------------
 
-Generate Clang AST comment nodes.
+Generate Tsuki AST comment nodes.
 
-ClangDeclNodes
+TsukiDeclNodes
 --------------
 
-Generate Clang AST declaration nodes.
+Generate Tsuki AST declaration nodes.
 
-ClangStmtNodes
+TsukiStmtNodes
 --------------
 
-Generate Clang AST statement nodes.
+Generate Tsuki AST statement nodes.
 
-ClangSACheckers
+TsukiSACheckers
 ---------------
 
-Generate Clang Static Analyzer checkers.
+Generate Tsuki Static Analyzer checkers.
 
-ClangCommentHTMLTags
+TsukiCommentHTMLTags
 --------------------
 
 Generate efficient matchers for HTML tag names that are used in documentation comments.
 
-ClangCommentHTMLTagsProperties
+TsukiCommentHTMLTagsProperties
 ------------------------------
 
 Generate efficient matchers for HTML tag properties.
 
-ClangCommentHTMLNamedCharacterReferences
+TsukiCommentHTMLNamedCharacterReferences
 ----------------------------------------
 
 Generate function to translate named character references to UTF-8 sequences.
 
-ClangCommentCommandInfo
+TsukiCommentCommandInfo
 -----------------------
 
 Generate command properties for commands that are used in documentation comments.
 
-ClangCommentCommandList
+TsukiCommentCommandList
 -----------------------
 
 Generate list of commands that are used in documentation comments.
@@ -431,17 +431,17 @@ Generate list of commands that are used in documentation comments.
 ArmNeon
 -------
 
-Generate ``arm_neon.h`` for clang.
+Generate ``arm_neon.h`` for tsuki.
 
 ArmNeonSema
 -----------
 
-Generate ARM NEON sema support for clang.
+Generate ARM NEON sema support for tsuki.
 
 ArmNeonTest
 -----------
 
-Generate ARM NEON tests for clang.
+Generate ARM NEON tests for tsuki.
 
 AttrDocs
 --------

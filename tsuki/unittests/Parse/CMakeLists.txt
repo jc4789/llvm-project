@@ -1,0 +1,16 @@
+add_tsuki_unittest(ParseTests
+  ParseHLSLRootSignatureTest.cpp
+  TSUKI_LIBS
+  tsukiAST
+  tsukiBasic
+  tsukiLex
+  tsukiParse
+  tsukiSema
+  LINK_LIBS
+  LLVMTestingAnnotations
+  LLVMTestingSupport
+  tsukiTesting
+  LLVM_COMPONENTS
+  FrontendHLSL
+  Support
+  )

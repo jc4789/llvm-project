@@ -7,10 +7,10 @@ add_lldb_library(lldbSymbolHelpers
   LINK_LIBS
     lldbCore
     lldbHost
-    lldbPluginExpressionParserClang
+    lldbPluginExpressionParserTsuki
     lldbPluginObjectFileELF
     lldbPluginSymbolFileDWARF
-    lldbPluginTypeSystemClang
+    lldbPluginTypeSystemTsuki
     lldbUtilityHelpers
     LLVMTestingSupport
   )

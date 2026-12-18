@@ -298,7 +298,7 @@ LinkEditData:
     - __ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_m
     - __ZNSt3__111char_traitsIcE6lengthEPKc
     - __ZNSt3__116__pad_and_outputIcNS_11char_traitsIcEEEENS_19ostreambuf_iteratorIT_T0_EES6_PKS4_S8_S8_RNS_8ios_baseES4_
-    - ___clang_call_terminate
+    - ___tsuki_call_terminate
     - __ZNSt3__111char_traitsIcE11eq_int_typeEii
     - __ZNSt3__111char_traitsIcE3eofEv
     - GCC_except_table2
@@ -483,7 +483,7 @@ LinkEditData:
 #CHECK:     - __ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_m
 #CHECK:     - __ZNSt3__111char_traitsIcE6lengthEPKc
 #CHECK:     - __ZNSt3__116__pad_and_outputIcNS_11char_traitsIcEEEENS_19ostreambuf_iteratorIT_T0_EES6_PKS4_S8_S8_RNS_8ios_baseES4_
-#CHECK:     - ___clang_call_terminate
+#CHECK:     - ___tsuki_call_terminate
 #CHECK:     - __ZNSt3__111char_traitsIcE11eq_int_typeEii
 #CHECK:     - __ZNSt3__111char_traitsIcE3eofEv
 #CHECK:     - GCC_except_table2

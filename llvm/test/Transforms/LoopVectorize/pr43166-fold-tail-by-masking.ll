@@ -13,7 +13,7 @@
 ;    int d = 1;
 ;
 ;    int main() {
-;      #pragma clang loop vectorize_width(4)
+;      #pragma tsuki loop vectorize_width(4)
 ;      for (int i = 0; i < 3; ++i) {
 ;        b = (y == 0) ? d : (d / y);
 ;      }
@@ -25,15 +25,15 @@
 ;    }
 ;
 ; When compiled+executed using
-;    build-all/bin/clang -O1 lv-bug.c && ./a.out
+;    build-all/bin/tsuki -O1 lv-bug.c && ./a.out
 ; the result is "GOOD!"
 ;
 ; When compiled+executed using
-;    build-all/bin/clang -O1 lv-bug.c -fvectorize && ./a.out
+;    build-all/bin/tsuki -O1 lv-bug.c -fvectorize && ./a.out
 ; the result is "BAD!"
 
 
-; This test case miscompiled with clang 8.0.0 (see PR43166), now we get
+; This test case miscompiled with tsuki 8.0.0 (see PR43166), now we get
 ;   loop not vectorized: Cannot fold tail by masking in the presence of live outs.
 ; instead.
 define i64 @test1(i64 %y) {
@@ -78,7 +78,7 @@ for.cond.cleanup:
   ret i64 %cond
 }
 
-; This test case miscompiled with clang 8.0.0 (see PR43166), now we get
+; This test case miscompiled with tsuki 8.0.0 (see PR43166), now we get
 ;   loop not vectorized: Cannot fold tail by masking in the presence of live outs.
 ; instead.
 define i64 @test2(i64 %y) {
@@ -117,7 +117,7 @@ for.cond.cleanup:
   ret i64 %cond
 }
 
-; This test case miscompiled with clang 8.0.0 (see PR43166), now we get
+; This test case miscompiled with tsuki 8.0.0 (see PR43166), now we get
 ;   loop not vectorized: Cannot fold tail by masking in the presence of live outs.
 ; instead.
 define i32 @test3(i64 %y) {

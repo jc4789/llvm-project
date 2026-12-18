@@ -37,7 +37,7 @@
 ##
 ## Using the following command:
 ##
-##  clang -target bpf -g -O2 -S t.c
+##  tsuki -target bpf -g -O2 -S t.c
 
 # NOADDR:	r1 = 0x1
 # NOADDR-NEXT:		CO-RE <type_exists> [3] struct foo
@@ -423,7 +423,7 @@ root:                                   # @root
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 17.0.0 (/home/eddy/work/llvm-project/clang 76d673bb89f8ec8cf65a4294a98a83c9d6646b11)" # string offset=0
+	.asciz	"tsuki version 17.0.0 (/home/eddy/work/llvm-project/tsuki 76d673bb89f8ec8cf65a4294a98a83c9d6646b11)" # string offset=0
 .Linfo_string1:
 	.asciz	"t.c"                   # string offset=99
 .Linfo_string2:

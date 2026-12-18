@@ -16,7 +16,7 @@
 ;    return foo1(&v1, &v2, &v3) + foo2(&v1, &v2, &v3);
 ;  }
 ; Compilation flag:
-;   clang -target bpf -O2 -S t.c -mllvm -print-before=argpromotion -mllvm -print-module-scope
+;   tsuki -target bpf -O2 -S t.c -mllvm -print-before=argpromotion -mllvm -print-module-scope
 ;   and then do some manual tailoring to remove some attributes/metadata which is not used
 ;   by argpromotion pass.
 

@@ -93,7 +93,7 @@ for.body:
 !25 = !DILocation(line: 17, column: 11, scope: !20)
 !26 = distinct !{!26, !27, !18}
 !27 = !{!"llvm.loop.vectorize.enable", i1 true}
-!28 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
+!28 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
                              file: !5,
                              isOptimized: true, flags: "-O2",
                              splitDebugFilename: "abc.debug", emissionKind: 2)

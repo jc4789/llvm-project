@@ -6234,7 +6234,7 @@ void llvm::UpgradeNVVMAnnotations(Module &M) {
 /// returns true if module is modified.
 static bool upgradeRetainReleaseMarker(Module &M) {
   bool Changed = false;
-  const char *MarkerKey = "clang.arc.retainAutoreleasedReturnValueMarker";
+  const char *MarkerKey = "tsuki.arc.retainAutoreleasedReturnValueMarker";
   NamedMDNode *ModRetainReleaseMarker = M.getNamedMetadata(MarkerKey);
   if (ModRetainReleaseMarker) {
     MDNode *Op = ModRetainReleaseMarker->getOperand(0);
@@ -6325,9 +6325,9 @@ void llvm::UpgradeARCRuntime(Module &M) {
       Fn->eraseFromParent();
   };
 
-  // Unconditionally convert a call to "clang.arc.use" to a call to
-  // "llvm.objc.clang.arc.use".
-  UpgradeToIntrinsic("clang.arc.use", llvm::Intrinsic::objc_clang_arc_use);
+  // Unconditionally convert a call to "tsuki.arc.use" to a call to
+  // "llvm.objc.tsuki.arc.use".
+  UpgradeToIntrinsic("tsuki.arc.use", llvm::Intrinsic::objc_tsuki_arc_use);
 
   // Upgrade the retain release marker. If there is no need to upgrade
   // the marker, that means either the module is already new enough to contain
@@ -6807,7 +6807,7 @@ void llvm::UpgradeFunctionAttributes(Function &F) {
       }
 
       // We will leave behind dead attribute uses on external declarations, but
-      // clang never added these to declarations anyway.
+      // tsuki never added these to declarations anyway.
       AttrsToRemove.addAttribute("amdgpu-unsafe-fp-atomics");
       RemovingAttrs = true;
     }
@@ -7142,7 +7142,7 @@ std::string llvm::UpgradeDataLayoutString(StringRef DL, StringRef TT) {
 
   // i128 values need to be 16-byte-aligned. LLVM already called into libgcc
   // for i128 operations prior to this being reflected in the data layout, and
-  // clang mostly produced LLVM IR that already aligned i128 to 16 byte
+  // tsuki mostly produced LLVM IR that already aligned i128 to 16 byte
   // boundaries, so although this is a breaking change, the upgrade is expected
   // to fix more IR than it breaks.
   // Intel MCU is an exception and uses 4-byte-alignment.
@@ -7157,7 +7157,7 @@ std::string llvm::UpgradeDataLayoutString(StringRef DL, StringRef TT) {
   }
 
   // For 32-bit MSVC targets, raise the alignment of f80 values to 16 bytes.
-  // Raising the alignment is safe because Clang did not produce f80 values in
+  // Raising the alignment is safe because Tsuki did not produce f80 values in
   // the MSVC environment before this upgrade was added.
   if (T.isWindowsMSVCEnvironment() && !T.isArch64Bit()) {
     StringRef Ref = Res;
@@ -7208,12 +7208,12 @@ void llvm::UpgradeAttributes(AttrBuilder &B) {
 }
 
 void llvm::UpgradeOperandBundles(std::vector<OperandBundleDef> &Bundles) {
-  // clang.arc.attachedcall bundles are now required to have an operand.
+  // tsuki.arc.attachedcall bundles are now required to have an operand.
   // If they don't, it's okay to drop them entirely: when there is an operand,
   // the "attachedcall" is meaningful and required, but without an operand,
   // it's just a marker NOP.  Dropping it merely prevents an optimization.
   erase_if(Bundles, [&](OperandBundleDef &OBD) {
-    return OBD.getTag() == "clang.arc.attachedcall" &&
+    return OBD.getTag() == "tsuki.arc.attachedcall" &&
            OBD.inputs().empty();
   });
 }

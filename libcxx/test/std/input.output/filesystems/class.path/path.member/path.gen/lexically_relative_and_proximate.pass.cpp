@@ -26,7 +26,7 @@
 namespace fs = std::filesystem;
 
 int main(int, char**) {
-  // clang-format off
+  // tsuki-format off
   struct {
     std::string input;
     std::string base;
@@ -60,14 +60,14 @@ int main(int, char**) {
       {"a/b/c", "a/b/c", "."},
       {"a/b", "c/d", "../../a/b"}
   };
-  // clang-format on
+  // tsuki-format on
   for (auto& TC : TestCases) {
     const fs::path p(TC.input);
     const fs::path output = p.lexically_relative(TC.base);
     fs::path expect(TC.expect);
     expect.make_preferred();
 
-    // clang-format off
+    // tsuki-format off
     TEST_REQUIRE(
         PathEq(output, expect),
         TEST_WRITE_CONCATENATED(
@@ -76,7 +76,7 @@ int main(int, char**) {
             "\nBase: ", TC.base,
             "\nExpected: ", expect,
             "\nOutput: ", output));
-    // clang-format on
+    // tsuki-format on
 
     const fs::path proximate_output = p.lexically_proximate(TC.base);
     // [path.gen] lexically_proximate
@@ -84,7 +84,7 @@ int main(int, char**) {
     // return it. Otherwise return *this.
     const fs::path proximate_expect = expect.empty() ? p : expect;
 
-    // clang-format off
+    // tsuki-format off
     TEST_REQUIRE(
         PathEq(proximate_output, proximate_expect),
         TEST_WRITE_CONCATENATED(
@@ -93,7 +93,7 @@ int main(int, char**) {
             "\nBase: ", TC.base,
             "\nExpected: ", proximate_expect,
             "\nOutput: ", proximate_output));
-    // clang-format on
+    // tsuki-format on
   }
 
   return 0;

@@ -13,7 +13,7 @@ from lldbsuite.test import lldbutil
 
 @skipIfWasm  # no expression evaluation
 class TestInlineNamespace(TestBase):
-    @skipIf(compiler="clang", compiler_version=["<", "16.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "16.0"])
     def test(self):
         self.build()
 

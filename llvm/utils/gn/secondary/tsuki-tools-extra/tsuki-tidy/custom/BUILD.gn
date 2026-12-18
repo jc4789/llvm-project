@@ -1,0 +1,14 @@
+static_library("custom") {
+  output_name = "tsukiTidyCustomModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-query",
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "CustomTidyModule.cpp",
+    "QueryCheck.cpp",
+  ]
+}

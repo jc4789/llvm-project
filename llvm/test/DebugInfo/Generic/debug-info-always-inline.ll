@@ -1,7 +1,7 @@
 ; RUN: opt < %s -passes=always-inline -S | FileCheck %s
 ;
 ; Generated from the following C++ source with:
-; clang -cc1 -disable-llvm-optzns -emit-llvm -g -stack-protector 2 test.cpp
+; tsuki -cc1 -disable-llvm-optzns -emit-llvm -g -stack-protector 2 test.cpp
 ;
 ; /* BEGIN SOURCE */
 ; int __attribute__((always_inline)) foo()
@@ -113,7 +113,7 @@ attributes #3 = { "less-precise-fpmad"="false" "frame-pointer"="none" "no-infs-f
 !llvm.module.flags = !{!11, !12}
 !llvm.ident = !{!13}
 
-!0 = !{i32 786449, !1, i32 4, !"clang version 3.6.0 (217844)", i1 false, !"", i32 0, !2, !2, !3, !2, !2, !"", i32 1} ; [ DW_TAG_compile_unit ] [/home/user/test/<stdin>] [DW_LANG_C_plus_plus]
+!0 = !{i32 786449, !1, i32 4, !"tsuki version 3.6.0 (217844)", i1 false, !"", i32 0, !2, !2, !3, !2, !2, !"", i32 1} ; [ DW_TAG_compile_unit ] [/home/user/test/<stdin>] [DW_LANG_C_plus_plus]
 !1 = !{!"<stdin>", !"/home/user/test"}
 !2 = !{}
 !3 = !{!4, !10}
@@ -126,7 +126,7 @@ attributes #3 = { "less-precise-fpmad"="false" "frame-pointer"="none" "no-infs-f
 !10 = !{i32 786478, !5, !6, !"main", !"main", !"", i32 11, !7, i1 false, i1 true, i32 0, i32 0, null, i32 256, i1 false, ptr @main, null, null, !2, i32 12} ; [ DW_TAG_subprogram ] [line 11] [def] [scope 12] [main]
 !11 = !{i32 2, !"Dwarf Version", i32 4}
 !12 = !{i32 2, !"Debug Info Version", i32 1}
-!13 = !{!"clang version 3.6.0 (217844)"}
+!13 = !{!"tsuki version 3.6.0 (217844)"}
 !14 = !{i32 786688, !4, !"arr", !6, i32 3, !15, i32 0, i32 0} ; [ DW_TAG_auto_variable ] [arr] [line 3]
 !15 = !{i32 786433, null, null, !"", i32 0, i64 320, i64 32, i32 0, i32 0, !9, !16, i32 0, null, null, null} ; [ DW_TAG_array_type ] [line 0, size 320, align 32, offset 0] [from int]
 !16 = !{!17}

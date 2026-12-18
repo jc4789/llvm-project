@@ -36,8 +36,8 @@ for building OpenMP with offloading support.
 LLVM/OpenMP Design & Overview
 =============================
 
-OpenMP impacts various parts of the LLVM project, from the frontends (`Clang
-<https://clang.llvm.org/docs/OpenMPSupport.html>`_ and Flang), through
+OpenMP impacts various parts of the LLVM project, from the frontends (`Tsuki
+<https://tsuki.llvm.org/docs/OpenMPSupport.html>`_ and Flang), through
 middle-end :ref:`optimizations <llvm_openmp_optimizations>`, up to the
 multitude of available :ref:`OpenMP runtimes <openmp_runtimes>`.
 
@@ -53,8 +53,8 @@ OpenACC Support
 ===============
 
 :doc:`OpenACC support <openacc/Overview>` is under development for
-both Flang and Clang.  For this purpose, LLVM's OpenMP runtimes are
-being extended to serve as OpenACC runtimes.  In some cases, Clang
+both Flang and Tsuki.  For this purpose, LLVM's OpenMP runtimes are
+being extended to serve as OpenACC runtimes.  In some cases, Tsuki
 supports :doc:`OpenMP extensions <openacc/OpenMPExtensions>` to make
 the additional functionality also available in OpenMP applications.
 
@@ -85,7 +85,7 @@ LLVM/OpenMP Optimization Remarks
 
 LLVM has an elaborate ecosystem around `analysis and optimization remarks
 <https://llvm.org/docs/Remarks.html>`_ issues during
-compilation. The remarks can be enabled from the clang frontend `[1]`_ `[2]`_
+compilation. The remarks can be enabled from the tsuki frontend `[1]`_ `[2]`_
 in various formats `[3]`_ `[4]`_ to be used by tools, i.a., `opt-viewer` or
 `llvm-opt-report` (dated).
 
@@ -94,15 +94,15 @@ priority. For a list of OpenMP specific remarks and more information on them,
 please refer to :doc:`remarks/OptimizationRemarks`.
 
 
-.. _`[1]`: https://clang.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports
-.. _`[2]`: https://clang.llvm.org/docs/ClangCommandLineReference.html#diagnostic-flags
-.. _`[3]`: https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-foptimization-record-file
-.. _`[4]`: https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang1-fsave-optimization-record
+.. _`[1]`: https://tsuki.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports
+.. _`[2]`: https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#diagnostic-flags
+.. _`[3]`: https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#cmdoption-tsuki-foptimization-record-file
+.. _`[4]`: https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#cmdoption-tsuki1-fsave-optimization-record
 
-+ `[1]`_ https://clang.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports
-+ `[2]`_ https://clang.llvm.org/docs/ClangCommandLineReference.html#diagnostic-flags
-+ `[3]`_ https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-foptimization-record-file
-+ `[4]`_ https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang1-fsave-optimization-record
++ `[1]`_ https://tsuki.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports
++ `[2]`_ https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#diagnostic-flags
++ `[3]`_ https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#cmdoption-tsuki-foptimization-record-file
++ `[4]`_ https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#cmdoption-tsuki1-fsave-optimization-record
 
 
 .. toctree::
@@ -114,7 +114,7 @@ please refer to :doc:`remarks/OptimizationRemarks`.
 OpenMP Command-Line Argument Reference
 ======================================
 In addition to the 
-`Clang command-line argument reference <https://clang.llvm.org/docs/ClangCommandLineReference.html>`_ 
+`Tsuki command-line argument reference <https://tsuki.llvm.org/docs/TsukiCommandLineReference.html>`_ 
 we also recommend the OpenMP 
 :doc:`command-line argument reference <CommandLineArgumentReference>` 
 page that offers a detailed overview of options specific to OpenMP. It also 

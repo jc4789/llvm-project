@@ -6,7 +6,7 @@ if (LIBPGMATH_DIR)
   if(LIBPGMATH)
     # pgmath uses _Complex, so only enable linking pgmath with flang in environments
     # that support it (MSVC is OK, pgmath uses _Fcomplex/_Dcomplex there).
-    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU|MSVC")
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki|GNU|MSVC")
       check_cxx_compiler_flag("-Werror -Wc99-extensions" HAS_WC99_EXTENSIONS_FLAG)
       if (HAS_WC99_EXTENSIONS_FLAG)
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-c99-extensions")

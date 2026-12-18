@@ -5,7 +5,7 @@
 ; ATOM: calll *{{%[a-z]+}}
 ; CORE2: calll *funcp
 ;
-; original source code built with clang -S -emit-llvm -M32 test32.c:
+; original source code built with tsuki -S -emit-llvm -M32 test32.c:
 ;
 ;   int a, b, c, d, e, f, g, h, i, j;
 ;   extern int (*funcp)(int, int, int, int, int, int, int, int);

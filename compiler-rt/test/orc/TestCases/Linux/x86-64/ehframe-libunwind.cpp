@@ -1,5 +1,5 @@
 // REQUIRES: libunwind-available
-// RUN: %clangxx -fexceptions -fPIC -c -o %t %s
+// RUN: %tsukixx -fexceptions -fPIC -c -o %t %s
 // RUN: env LD_PRELOAD=%shared_libunwind %llvm_jitlink %t
 
 extern "C" void llvm_jitlink_setTestResultOverride(long Value);

@@ -1,4 +1,4 @@
-// RUN: %clang_hwasan %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsuki_hwasan %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 #include <sanitizer/hwasan_interface.h>
 #include <stdlib.h>

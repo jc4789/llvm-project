@@ -154,8 +154,8 @@ def no_leading_addr : Flag<["--"], "no-leading-addr">,
 def : Flag<["--"], "no-addresses">, Alias<no_leading_addr>,
   HelpText<"Alias for --no-leading-addr">;
 
-def raw_clang_ast : Flag<["--"], "raw-clang-ast">,
-  HelpText<"Dump the raw binary contents of the clang AST section">;
+def raw_tsuki_ast : Flag<["--"], "raw-tsuki-ast">,
+  HelpText<"Dump the raw binary contents of the tsuki AST section">;
 
 def reloc : Flag<["--"], "reloc">,
   HelpText<"Display the relocation entries in the file">;

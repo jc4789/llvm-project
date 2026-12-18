@@ -1,4 +1,4 @@
-// RUN: %clangxx_asan %s -o %t
+// RUN: %tsukixx_asan %s -o %t
 // RUN: %env_asan_opts=quarantine_size_mb=2 %run %t 1
 // RUN: %env_asan_opts=quarantine_size_mb=2 %run %t 4
 

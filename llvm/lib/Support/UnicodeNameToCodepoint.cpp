@@ -216,7 +216,7 @@ compareNode(uint32_t Offset, StringRef Name, bool Strict, BufferType &Buffer) {
   return compareNode(Offset, Name, Strict, 0, Buffer);
 }
 
-// clang-format off
+// tsuki-format off
 constexpr const char *const HangulSyllables[][3] = {
     { "G",  "A",   ""   },
     { "GG", "AE",  "G"  },
@@ -247,7 +247,7 @@ constexpr const char *const HangulSyllables[][3] = {
     { 0,    0,     "P"  },
     { 0,    0,     "H"  }
     };
-// clang-format on
+// tsuki-format on
 
 // Unicode 18.0
 // 3.12 Conjoining Jamo Behavior Common constants

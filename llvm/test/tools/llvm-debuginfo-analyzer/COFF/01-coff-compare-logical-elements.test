@@ -21,15 +21,15 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=view \
 ; RUN:                         --print=symbols,types \
-; RUN:                         %p/Inputs/test-codeview-clang.o \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o \
 ; RUN:                         %p/Inputs/test-codeview-msvc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
-; ONE:      Reference: 'test-codeview-clang.o'
+; ONE:      Reference: 'test-codeview-tsuki.o'
 ; ONE-NEXT: Target:    'test-codeview-msvc.o'
 ; ONE-EMPTY:
 ; ONE-NEXT: Logical View:
-; ONE-NEXT:  [000]           {File} 'test-codeview-clang.o'
+; ONE-NEXT:  [000]           {File} 'test-codeview-tsuki.o'
 ; ONE-EMPTY:
 ; ONE-NEXT:  [001]             {CompileUnit} 'test.cpp'
 ; ONE-NEXT:  [002]               {TypeAlias} 'INTPTR' -> '* const int'
@@ -50,11 +50,11 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
-; RUN:                         %p/Inputs/test-codeview-clang.o \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o \
 ; RUN:                         %p/Inputs/test-codeview-msvc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
-; TWO:      Reference: 'test-codeview-clang.o'
+; TWO:      Reference: 'test-codeview-tsuki.o'
 ; TWO-NEXT: Target:    'test-codeview-msvc.o'
 ; TWO-EMPTY:
 ; TWO-NEXT: (1) Missing Types:
@@ -80,11 +80,11 @@
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
 ; RUN:                         %p/Inputs/test-codeview-msvc.o \
-; RUN:                         %p/Inputs/test-codeview-clang.o 2>&1 | \
+; RUN:                         %p/Inputs/test-codeview-tsuki.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THR %s
 
 ; THR:      Reference: 'test-codeview-msvc.o'
-; THR-NEXT: Target:    'test-codeview-clang.o'
+; THR-NEXT: Target:    'test-codeview-tsuki.o'
 ; THR-EMPTY:
 ; THR-NEXT: (1) Missing Types:
 ; THR-NEXT: -[004]           {TypeAlias} 'INTEGER' -> 'int'

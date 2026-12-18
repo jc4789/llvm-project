@@ -58,9 +58,9 @@ add_lldb_library(lldbCommands NO_PLUGIN_DEPENDENCIES
     lldbUtility
     lldbValueObject
     lldbVersion
-  CLANG_LIBS
-    clangFrontend
-    clangSerialization
+  TSUKI_LIBS
+    tsukiFrontend
+    tsukiSerialization
   )
 
 add_dependencies(lldbCommands LLDBOptionsGen)

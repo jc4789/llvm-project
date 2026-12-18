@@ -22,7 +22,7 @@
 
 #ifdef __cplusplus
 
-// The attributes supported by clang are documented at https://clang.llvm.org/docs/AttributeReference.html
+// The attributes supported by tsuki are documented at https://tsuki.llvm.org/docs/AttributeReference.html
 
 // _LIBCPP_VERSION represents the version of libc++, which matches the version of LLVM.
 // Given a LLVM release LLVM XX.YY.ZZ (e.g. LLVM 17.0.1 == 17.00.01), _LIBCPP_VERSION is
@@ -120,12 +120,12 @@
 //
 // - `_LIBCPP_ASSERT_UNCATEGORIZED` -- for assertions that haven't been properly classified yet.
 
-// clang-format off
+// tsuki-format off
 #  define _LIBCPP_HARDENING_MODE_NONE      (1 << 1)
 #  define _LIBCPP_HARDENING_MODE_FAST      (1 << 2)
 #  define _LIBCPP_HARDENING_MODE_EXTENSIVE (1 << 4) // Deliberately not ordered.
 #  define _LIBCPP_HARDENING_MODE_DEBUG     (1 << 3)
-// clang-format on
+// tsuki-format on
 
 #  ifndef _LIBCPP_HARDENING_MODE
 
@@ -161,7 +161,7 @@ _LIBCPP_HARDENING_MODE_DEBUG
 #    define __has_constexpr_builtin(x) 0
 #  endif
 
-// This checks wheter a Clang module is built
+// This checks wheter a Tsuki module is built
 #  ifndef __building_module
 #    define __building_module(...) 0
 #  endif
@@ -182,12 +182,12 @@ _LIBCPP_HARDENING_MODE_DEBUG
 #    define __has_warning(...) 0
 #  endif
 
-#  if !defined(_LIBCPP_COMPILER_CLANG_BASED) && __cplusplus < 201103L
-#    error "libc++ only supports C++03 with Clang-based compilers. Please enable C++11"
+#  if !defined(_LIBCPP_COMPILER_TSUKI_BASED) && __cplusplus < 201103L
+#    error "libc++ only supports C++03 with Tsuki-based compilers. Please enable C++11"
 #  endif
 
 // FIXME: ABI detection should be done via compiler builtin macros. This
-// is just a placeholder until Clang implements such macros. For now assume
+// is just a placeholder until Tsuki implements such macros. For now assume
 // that Windows compilers pretending to be MSVC++ target the Microsoft ABI,
 // and allow the user to explicitly specify the ABI to handle cases where this
 // heuristic falls short.
@@ -418,20 +418,20 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_EXCLUDE_FROM_EXPLICIT_INSTANTIATION _LIBCPP_ALWAYS_INLINE
 #  endif
 
-#  ifdef _LIBCPP_COMPILER_CLANG_BASED
-#    define _LIBCPP_DIAGNOSTIC_PUSH _Pragma("clang diagnostic push")
-#    define _LIBCPP_DIAGNOSTIC_POP _Pragma("clang diagnostic pop")
-#    define _LIBCPP_CLANG_DIAGNOSTIC_IGNORED(str) _Pragma(_LIBCPP_TOSTRING(clang diagnostic ignored str))
+#  ifdef _LIBCPP_COMPILER_TSUKI_BASED
+#    define _LIBCPP_DIAGNOSTIC_PUSH _Pragma("tsuki diagnostic push")
+#    define _LIBCPP_DIAGNOSTIC_POP _Pragma("tsuki diagnostic pop")
+#    define _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED(str) _Pragma(_LIBCPP_TOSTRING(tsuki diagnostic ignored str))
 #    define _LIBCPP_GCC_DIAGNOSTIC_IGNORED(str)
 #  elif defined(_LIBCPP_COMPILER_GCC)
 #    define _LIBCPP_DIAGNOSTIC_PUSH _Pragma("GCC diagnostic push")
 #    define _LIBCPP_DIAGNOSTIC_POP _Pragma("GCC diagnostic pop")
-#    define _LIBCPP_CLANG_DIAGNOSTIC_IGNORED(str)
+#    define _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED(str)
 #    define _LIBCPP_GCC_DIAGNOSTIC_IGNORED(str) _Pragma(_LIBCPP_TOSTRING(GCC diagnostic ignored str))
 #  else
 #    define _LIBCPP_DIAGNOSTIC_PUSH
 #    define _LIBCPP_DIAGNOSTIC_POP
-#    define _LIBCPP_CLANG_DIAGNOSTIC_IGNORED(str)
+#    define _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED(str)
 #    define _LIBCPP_GCC_DIAGNOSTIC_IGNORED(str)
 #  endif
 
@@ -524,24 +524,24 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_HIDE_FROM_ABI_AFTER_V1 _LIBCPP_HIDE_FROM_ABI
 #  endif
 
-// TODO: Remove this workaround once we drop support for Clang 16
+// TODO: Remove this workaround once we drop support for Tsuki 16
 #  if __has_warning("-Wc++23-extensions")
-#    define _LIBCPP_CLANG_DIAGNOSTIC_IGNORED_CXX23_EXTENSION _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++23-extensions")
+#    define _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED_CXX23_EXTENSION _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++23-extensions")
 #  else
-#    define _LIBCPP_CLANG_DIAGNOSTIC_IGNORED_CXX23_EXTENSION _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++2b-extensions")
+#    define _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED_CXX23_EXTENSION _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++2b-extensions")
 #  endif
 
-// Clang modules take a significant compile time hit when pushing and popping diagnostics.
+// Tsuki modules take a significant compile time hit when pushing and popping diagnostics.
 // Since all the headers are marked as system headers in the modulemap, we can simply disable this
-// pushing and popping when building with clang modules.
+// pushing and popping when building with tsuki modules.
 #  if !__has_feature(modules)
 #    define _LIBCPP_PUSH_EXTENSION_DIAGNOSTICS                                                                         \
       _LIBCPP_DIAGNOSTIC_PUSH                                                                                          \
-      _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++11-extensions")                                                           \
-      _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++14-extensions")                                                           \
-      _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++17-extensions")                                                           \
-      _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wc++20-extensions")                                                           \
-      _LIBCPP_CLANG_DIAGNOSTIC_IGNORED_CXX23_EXTENSION                                                                 \
+      _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++11-extensions")                                                           \
+      _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++14-extensions")                                                           \
+      _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++17-extensions")                                                           \
+      _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wc++20-extensions")                                                           \
+      _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED_CXX23_EXTENSION                                                                 \
       _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++14-extensions")                                                             \
       _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++17-extensions")                                                             \
       _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wc++20-extensions")                                                             \
@@ -552,8 +552,8 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_POP_EXTENSION_DIAGNOSTICS
 #  endif
 
-// Inline namespaces are available in Clang/GCC/MSVC regardless of C++ dialect.
-// clang-format off
+// Inline namespaces are available in Tsuki/GCC/MSVC regardless of C++ dialect.
+// tsuki-format off
 #  define _LIBCPP_BEGIN_NAMESPACE_STD _LIBCPP_PUSH_EXTENSION_DIAGNOSTICS                                               \
                                       namespace _LIBCPP_TYPE_VISIBILITY_DEFAULT std {                                  \
                                inline namespace _LIBCPP_ABI_NAMESPACE {
@@ -569,7 +569,7 @@ typedef __char32_t char32_t;
 #  define _LIBCPP_END_NAMESPACE_FILESYSTEM }} _LIBCPP_END_NAMESPACE_STD
 #endif
 
-// clang-format on
+// tsuki-format on
 
 #  if __has_attribute(__enable_if__)
 #    define _LIBCPP_PREFERRED_OVERLOAD __attribute__((__enable_if__(true, "")))
@@ -582,14 +582,14 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_DECLARE_STRONG_ENUM(x)                                                                             \
       struct _LIBCPP_EXPORTED_FROM_ABI x {                                                                             \
         enum __lx
-// clang-format off
+// tsuki-format off
 #    define _LIBCPP_DECLARE_STRONG_ENUM_EPILOG(x)                                                                      \
       __lx __v_;                                                                                                       \
       _LIBCPP_HIDE_FROM_ABI x(__lx __v) : __v_(__v) {}                                                                 \
       _LIBCPP_HIDE_FROM_ABI explicit x(int __v) : __v_(static_cast<__lx>(__v)) {}                                      \
       _LIBCPP_HIDE_FROM_ABI operator int() const { return __v_; }                                                      \
       };
-// clang-format on
+// tsuki-format on
 
 #  if defined(__APPLE__) || defined(__FreeBSD__) || defined(_LIBCPP_MSVCRT_LIKE) || defined(__NetBSD__)
 #    define _LIBCPP_LOCALE__L_EXTENSIONS 1
@@ -646,7 +646,7 @@ typedef __char32_t char32_t;
 #  endif
 
 // Macros to enter and leave a state where deprecation warnings are suppressed.
-#  if defined(_LIBCPP_COMPILER_CLANG_BASED) || defined(_LIBCPP_COMPILER_GCC)
+#  if defined(_LIBCPP_COMPILER_TSUKI_BASED) || defined(_LIBCPP_COMPILER_GCC)
 #    define _LIBCPP_SUPPRESS_DEPRECATED_PUSH                                                                           \
       _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated\"")                                \
           _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
@@ -661,7 +661,7 @@ typedef __char32_t char32_t;
 #  endif
 
 // Thread API
-// clang-format off
+// tsuki-format off
 #  if !defined(_LIBCPP_HAS_NO_THREADS) &&                                                                              \
       !defined(_LIBCPP_HAS_THREAD_API_PTHREAD) &&                                                                      \
       !defined(_LIBCPP_HAS_THREAD_API_WIN32) &&                                                                        \
@@ -678,7 +678,7 @@ typedef __char32_t char32_t;
         defined(__MVS__) ||                                                                                            \
         defined(_AIX) ||                                                                                               \
         defined(__EMSCRIPTEN__)
-// clang-format on
+// tsuki-format on
 #      define _LIBCPP_HAS_THREAD_API_PTHREAD
 #    elif defined(__Fuchsia__)
 // TODO(44575): Switch to C11 thread API when possible.
@@ -729,11 +729,11 @@ typedef __char32_t char32_t;
 //
 // TODO(EricWF): Enable this optimization on Bionic after speaking to their
 //               respective stakeholders.
-// clang-format off
+// tsuki-format off
 #  if (defined(_LIBCPP_HAS_THREAD_API_PTHREAD) && defined(__GLIBC__)) ||                                               \
       (defined(_LIBCPP_HAS_THREAD_API_C11) && defined(__Fuchsia__)) ||                                                 \
        defined(_LIBCPP_HAS_THREAD_API_WIN32)
-// clang-format on
+// tsuki-format on
 #    define _LIBCPP_HAS_TRIVIAL_MUTEX_DESTRUCTION
 #  endif
 
@@ -808,10 +808,10 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_IF_WIDE_CHARACTERS(...) __VA_ARGS__
 #  endif
 
-// clang-format off
+// tsuki-format off
 #  define _LIBCPP_PUSH_MACROS _Pragma("push_macro(\"min\")") _Pragma("push_macro(\"max\")") _Pragma("push_macro(\"refresh\")") _Pragma("push_macro(\"move\")") _Pragma("push_macro(\"erase\")")
 #  define _LIBCPP_POP_MACROS _Pragma("pop_macro(\"min\")") _Pragma("pop_macro(\"max\")") _Pragma("pop_macro(\"refresh\")") _Pragma("pop_macro(\"move\")") _Pragma("pop_macro(\"erase\")")
-// clang-format on
+// tsuki-format on
 
 #  ifndef _LIBCPP_NO_AUTO_LINK
 #    if defined(_LIBCPP_ABI_MICROSOFT) && !defined(_LIBCPP_BUILDING_LIBRARY)
@@ -867,7 +867,7 @@ typedef __char32_t char32_t;
 // with these classes.
 #  define _LIBCPP_CTAD_SUPPORTED_FOR_TYPE(_ClassName) static_assert(true, "")
 
-// TODO(varconst): currently, there are bugs in Clang's intrinsics when handling Objective-C++ `id`, so don't use
+// TODO(varconst): currently, there are bugs in Tsuki's intrinsics when handling Objective-C++ `id`, so don't use
 // compiler intrinsics in the Objective-C++ mode.
 #  ifdef __OBJC__
 #    define _LIBCPP_WORKAROUND_OBJCXX_COMPILER_INTRINSICS
@@ -896,12 +896,12 @@ typedef __char32_t char32_t;
 #    define _PSTL_PRAGMA_DECLARE_REDUCTION(NAME, OP)                                                                   \
       _PSTL_PRAGMA(omp declare reduction(NAME:OP : omp_out(omp_in)) initializer(omp_priv = omp_orig))
 
-#  elif defined(_LIBCPP_COMPILER_CLANG_BASED)
+#  elif defined(_LIBCPP_COMPILER_TSUKI_BASED)
 
-#    define _PSTL_PRAGMA_SIMD _Pragma("clang loop vectorize(enable) interleave(enable)")
+#    define _PSTL_PRAGMA_SIMD _Pragma("tsuki loop vectorize(enable) interleave(enable)")
 #    define _PSTL_PRAGMA_DECLARE_SIMD
-#    define _PSTL_PRAGMA_SIMD_REDUCTION(PRM) _Pragma("clang loop vectorize(enable) interleave(enable)")
-#    define _PSTL_PRAGMA_SIMD_SCAN(PRM) _Pragma("clang loop vectorize(enable) interleave(enable)")
+#    define _PSTL_PRAGMA_SIMD_REDUCTION(PRM) _Pragma("tsuki loop vectorize(enable) interleave(enable)")
+#    define _PSTL_PRAGMA_SIMD_SCAN(PRM) _Pragma("tsuki loop vectorize(enable) interleave(enable)")
 #    define _PSTL_PRAGMA_SIMD_INCLUSIVE_SCAN(PRM)
 #    define _PSTL_PRAGMA_SIMD_EXCLUSIVE_SCAN(PRM)
 #    define _PSTL_PRAGMA_DECLARE_REDUCTION(NAME, OP)
@@ -970,8 +970,8 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_FALLTHROUGH() ((void)0)
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__lifetimebound__)
-#    define _LIBCPP_LIFETIMEBOUND [[_Clang::__lifetimebound__]]
+#  if __has_cpp_attribute(_Tsuki::__lifetimebound__)
+#    define _LIBCPP_LIFETIMEBOUND [[_Tsuki::__lifetimebound__]]
 #  else
 #    define _LIBCPP_LIFETIMEBOUND
 #  endif
@@ -1021,14 +1021,14 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_PACKED
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__scoped_lockable__)
-#    define _LIBCPP_SCOPED_LOCKABLE [[_Clang::__scoped_lockable__]]
+#  if __has_cpp_attribute(_Tsuki::__scoped_lockable__)
+#    define _LIBCPP_SCOPED_LOCKABLE [[_Tsuki::__scoped_lockable__]]
 #  else
 #    define _LIBCPP_SCOPED_LOCKABLE
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__capability__)
-#    define _LIBCPP_CAPABILITY(...) [[_Clang::__capability__(__VA_ARGS__)]]
+#  if __has_cpp_attribute(_Tsuki::__capability__)
+#    define _LIBCPP_CAPABILITY(...) [[_Tsuki::__capability__(__VA_ARGS__)]]
 #  else
 #    define _LIBCPP_CAPABILITY(...)
 #  endif
@@ -1039,32 +1039,32 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_ACQUIRE_CAPABILITY(...)
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__try_acquire_capability__)
-#    define _LIBCPP_TRY_ACQUIRE_CAPABILITY(...) [[_Clang::__try_acquire_capability__(__VA_ARGS__)]]
+#  if __has_cpp_attribute(_Tsuki::__try_acquire_capability__)
+#    define _LIBCPP_TRY_ACQUIRE_CAPABILITY(...) [[_Tsuki::__try_acquire_capability__(__VA_ARGS__)]]
 #  else
 #    define _LIBCPP_TRY_ACQUIRE_CAPABILITY(...)
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__acquire_shared_capability__)
-#    define _LIBCPP_ACQUIRE_SHARED_CAPABILITY [[_Clang::__acquire_shared_capability__]]
+#  if __has_cpp_attribute(_Tsuki::__acquire_shared_capability__)
+#    define _LIBCPP_ACQUIRE_SHARED_CAPABILITY [[_Tsuki::__acquire_shared_capability__]]
 #  else
 #    define _LIBCPP_ACQUIRE_SHARED_CAPABILITY
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__try_acquire_shared_capability__)
-#    define _LIBCPP_TRY_ACQUIRE_SHARED_CAPABILITY(...) [[_Clang::__try_acquire_shared_capability__(__VA_ARGS__)]]
+#  if __has_cpp_attribute(_Tsuki::__try_acquire_shared_capability__)
+#    define _LIBCPP_TRY_ACQUIRE_SHARED_CAPABILITY(...) [[_Tsuki::__try_acquire_shared_capability__(__VA_ARGS__)]]
 #  else
 #    define _LIBCPP_TRY_ACQUIRE_SHARED_CAPABILITY(...)
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__release_capability__)
-#    define _LIBCPP_RELEASE_CAPABILITY [[_Clang::__release_capability__]]
+#  if __has_cpp_attribute(_Tsuki::__release_capability__)
+#    define _LIBCPP_RELEASE_CAPABILITY [[_Tsuki::__release_capability__]]
 #  else
 #    define _LIBCPP_RELEASE_CAPABILITY
 #  endif
 
-#  if __has_cpp_attribute(_Clang::__release_shared_capability__)
-#    define _LIBCPP_RELEASE_SHARED_CAPABILITY [[_Clang::__release_shared_capability__]]
+#  if __has_cpp_attribute(_Tsuki::__release_shared_capability__)
+#    define _LIBCPP_RELEASE_SHARED_CAPABILITY [[_Tsuki::__release_shared_capability__]]
 #  else
 #    define _LIBCPP_RELEASE_SHARED_CAPABILITY
 #  endif
@@ -1088,8 +1088,8 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_DISABLE_UBSAN_UNSIGNED_INTEGER_CHECK
 #  endif
 
-// Clang-18 has support for deducing this, but it does not set the FTM.
-#  if defined(__cpp_explicit_this_parameter) || (defined(_LIBCPP_CLANG_VER) && _LIBCPP_CLANG_VER >= 1800)
+// Tsuki-18 has support for deducing this, but it does not set the FTM.
+#  if defined(__cpp_explicit_this_parameter) || (defined(_LIBCPP_TSUKI_VER) && _LIBCPP_TSUKI_VER >= 1800)
 #    define _LIBCPP_HAS_EXPLICIT_THIS_PARAMETER
 #  endif
 

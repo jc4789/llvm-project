@@ -270,7 +270,7 @@ Instructions for regenerating the test:
 
 cd %S/Inputs # Or copy mcdc-general.cpp into the working directory
 
-clang++ -c -Os \
+tsuki++ -c -Os \
     -fcoverage-compilation-dir=. -mllvm -enable-name-compression=false \
     -fcoverage-mcdc -fprofile-instr-generate -fcoverage-mapping \
     mcdc-general.cpp
@@ -278,7 +278,7 @@ clang++ -c -Os \
 # Instructions for regenerating profdata
 
 for x in mcdc-general; do
-  clang++ -fprofile-instr-generate $x.o -o $x
+  tsuki++ -fprofile-instr-generate $x.o -o $x
   find -name '*.profraw' | xargs rm -f
   ./$x
   llvm-profdata merge --sparse -o $x.profdata $(find -name '*.profraw')

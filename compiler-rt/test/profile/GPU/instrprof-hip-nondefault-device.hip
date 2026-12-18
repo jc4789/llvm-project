@@ -9,7 +9,7 @@
 // The "walk complete" / dedup notes are Linux-only HSA-drain strings; the
 // Windows host-shadow drain only collects the current device.
 // UNSUPPORTED: windows
-// RUN: %clang -x hip -fprofile-instr-generate -fcoverage-mapping \
+// RUN: %tsuki -x hip -fprofile-instr-generate -fcoverage-mapping \
 // RUN:   --offload-arch=%amdgpu_arch %s -o %t -L%hip_lib_path -lamdhip64
 // RUN: env LLVM_PROFILE_FILE=%t.profraw \
 // RUN:   LD_LIBRARY_PATH=%hip_lib_path:$LD_LIBRARY_PATH \

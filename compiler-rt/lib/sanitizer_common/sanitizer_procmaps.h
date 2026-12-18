@@ -84,13 +84,13 @@ class MemoryMappingLayout : public MemoryMappingLayoutBase {
 // This destructor cannot be virtual, as it would cause an operator new() linking
 // failures in hwasan test cases. However non-virtual destructors emit warnings
 // in macOS build, hence disabling those
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnon-virtual-dtor"
+#ifdef __tsuki__
+#pragma tsuki diagnostic push
+#pragma tsuki diagnostic ignored "-Wnon-virtual-dtor"
 #endif
   ~MemoryMappingLayout();
-#ifdef __clang__
-#pragma clang diagnostic pop
+#ifdef __tsuki__
+#pragma tsuki diagnostic pop
 #endif
 
   virtual bool Next(MemoryMappedSegment *segment) override;

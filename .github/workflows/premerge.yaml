@@ -83,8 +83,8 @@ jobs:
           echo "Running runtimes checks targets: ${runtimes_check_targets}"
           echo "Running runtimes checks requiring reconfiguring targets: ${runtimes_check_targets_needs_reconfig}"
 
-          export CC=/opt/llvm/bin/clang
-          export CXX=/opt/llvm/bin/clang++
+          export CC=/opt/llvm/bin/tsuki
+          export CXX=/opt/llvm/bin/tsuki++
 
           # The linux-premerge runners are hosted on GCP and have a different
           # cache setup than the depot runners.

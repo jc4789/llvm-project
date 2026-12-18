@@ -134,7 +134,7 @@ declare i32 @sub(i32 noundef, i32 noundef)
 !30 = !{i32 999900, i64 201, i32 8}
 !31 = !{i32 999990, i64 201, i32 8}
 !32 = !{i32 999999, i64 201, i32 8}
-!33 = !{!"clang version 22.0.0git (git@github.com:llvm/llvm-project.git ac20b28c2be26061e63dceac0915f97ece2273ac)"}
+!33 = !{!"tsuki version 22.0.0git (git@github.com:llvm/llvm-project.git ac20b28c2be26061e63dceac0915f97ece2273ac)"}
 !34 = !{!"function_entry_count", i64 10200}
 !35 = !{!"function_entry_count", i64 1}
 !36 = !{!"branch_weights", i32 50000, i32 1}

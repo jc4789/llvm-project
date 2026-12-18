@@ -1,4 +1,4 @@
-// RUN: %clang_tysan -O0 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %tsuki_tysan -O0 %s -o %t && %run %t >%t.out 2>&1
 // RUN: FileCheck --check-prefixes=CHECK,CHECK-SHORT %s < %t.out
 
 // RUN: %env_tysan_opts=print_stacktrace=1 %run %t >%t.out 2>&1

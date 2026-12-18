@@ -1,5 +1,5 @@
 ; REQUIRES: system-windows
-; RUN: %build --compiler=clang-cl --nodefaultlib -o %t.exe -- %s
+; RUN: %build --compiler=tsuki-cl --nodefaultlib -o %t.exe -- %s
 ; RUN: lldb-test symbols %t.exe | FileCheck %s
 
 ; Output from
@@ -56,7 +56,7 @@ attributes #0 = { nounwind uwtable "target-cpu"="x86-64" "target-features"="+cx1
 !1 = !{i32 2, !"CodeView", i32 1}
 !2 = !{i32 2, !"Debug Info Version", i32 3}
 !3 = !{!"rustc version 1.88.0 (6b00bc388 2025-06-23)"}
-!4 = distinct !DICompileUnit(language: DW_LANG_Rust, file: !5, producer: "clang LLVM (rustc version 1.88.0 (6b00bc388 2025-06-23))", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false)
+!4 = distinct !DICompileUnit(language: DW_LANG_Rust, file: !5, producer: "tsuki LLVM (rustc version 1.88.0 (6b00bc388 2025-06-23))", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false)
 !5 = !DIFile(filename: "src/lib.rs\\@\\lib.b43fc69277defcf4-cgu.0", directory: "F:\\Dev\\testing")
 !6 = distinct !DISubprogram(name: "mainCRTStartup", scope: !8, file: !7, line: 12, type: !9, scopeLine: 12, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !4, templateParams: !19)
 !7 = !DIFile(filename: "src/lib.rs", directory: "F:\\Dev\\testing", checksumkind: CSK_SHA256, checksum: "586087c038922a8fa0183c4b20c075445761d545e02d06af80cd5a62dcadb3ec")

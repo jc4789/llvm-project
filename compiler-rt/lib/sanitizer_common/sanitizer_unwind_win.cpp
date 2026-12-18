@@ -80,9 +80,9 @@ DWORD64 CALLBACK FallbackGetModuleBase(HANDLE hProcess, DWORD64 dwAddr) {
   return 0;
 }
 
-#    ifdef __clang__
-#      pragma clang diagnostic push
-#      pragma clang diagnostic ignored "-Wframe-larger-than="
+#    ifdef __tsuki__
+#      pragma tsuki diagnostic push
+#      pragma tsuki diagnostic ignored "-Wframe-larger-than="
 #    endif
 void BufferedStackTrace::UnwindSlow(uptr pc, void *context, u32 max_depth) {
   CHECK(context);
@@ -134,8 +134,8 @@ void BufferedStackTrace::UnwindSlow(uptr pc, void *context, u32 max_depth) {
     trace_buffer[size++] = (uptr)stack_frame.AddrPC.Offset;
   }
 }
-#    ifdef __clang__
-#      pragma clang diagnostic pop
+#    ifdef __tsuki__
+#      pragma tsuki diagnostic pop
 #    endif
 #  endif  // #if !SANITIZER_GO
 

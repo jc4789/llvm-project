@@ -1,0 +1,38 @@
+static_library("Interpreter") {
+  output_name = "tsukiInterpreter"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/Analysis",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/CodeGen",
+    "//tsuki/lib/Driver",
+    "//tsuki/lib/Edit",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/FrontendTool",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Parse",
+    "//tsuki/lib/Sema",
+    "//tsuki/lib/Serialization",
+    "//llvm/lib/ExecutionEngine/Orc",
+    "//llvm/lib/ExecutionEngine/Orc/Debugging",
+    "//llvm/lib/IR",
+    "//llvm/lib/Option",
+    "//llvm/lib/Support",
+    "//llvm/lib/Target",
+    "//llvm/lib/Target:NativeTarget",
+    "//llvm/lib/TargetParser",
+  ]
+  sources = [
+    "CodeCompletion.cpp",
+    "DeviceOffload.cpp",
+    "IncrementalAction.cpp",
+    "IncrementalExecutor.cpp",
+    "IncrementalParser.cpp",
+    "Interpreter.cpp",
+    "InterpreterUtils.cpp",
+    "InterpreterValuePrinter.cpp",
+    "OrcIncrementalExecutor.cpp",
+    "Value.cpp",
+  ]
+}

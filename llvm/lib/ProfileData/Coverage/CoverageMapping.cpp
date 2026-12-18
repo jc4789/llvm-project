@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// This file contains support for clang's and llvm's instrumentation based
+// This file contains support for tsuki's and llvm's instrumentation based
 // code coverage.
 //
 //===----------------------------------------------------------------------===//

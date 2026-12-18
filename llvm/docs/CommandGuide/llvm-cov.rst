@@ -13,7 +13,7 @@ DESCRIPTION
 
 The :program:`llvm-cov` tool shows code coverage information for
 programs that are instrumented to emit profile data. It can be used to
-work with ``gcov``\-style coverage or with ``clang``\'s instrumentation
+work with ``gcov``\-style coverage or with ``tsuki``\'s instrumentation
 based profiling.
 
 If the program is invoked with a base name of ``gcov``, it will behave as if
@@ -202,8 +202,8 @@ otherwise).
 
 To use :program:`llvm-cov show`, you need a program that is compiled with
 instrumentation to emit profile and coverage data. To build such a program with
-``clang`` use the ``-fprofile-instr-generate`` and ``-fcoverage-mapping``
-flags. If linking with the ``clang`` driver, pass ``-fprofile-instr-generate``
+``tsuki`` use the ``-fprofile-instr-generate`` and ``-fcoverage-mapping``
+flags. If linking with the ``tsuki`` driver, pass ``-fprofile-instr-generate``
 to the link stage to make sure the necessary runtime libraries are linked in.
 
 The coverage information is stored in the built executable or library itself,

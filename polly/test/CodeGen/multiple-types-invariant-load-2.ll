@@ -23,7 +23,7 @@ bb7:                                              ; preds = %bb4, %bb3
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.9.0 (trunk 259751) (llvm/trunk 259869)"}
+!0 = !{!"tsuki version 3.9.0 (trunk 259751) (llvm/trunk 259869)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"omnipotent char", !3, i64 0}
 !3 = !{!"Simple C/C++ TBAA"}

@@ -21,35 +21,35 @@ Both the Loop Vectorizer and the SLP Vectorizer are enabled by default.
 ### Usage
 
 The Loop Vectorizer is enabled by default, but it can be disabled
-through clang using the command line flag:
+through tsuki using the command line flag:
 
 ```console
-$ clang ... -fno-vectorize  file.c
+$ tsuki ... -fno-vectorize  file.c
 ```
 
 #### Command line flags
 
 The loop vectorizer uses a cost model to decide on the optimal vectorization factor
 and unroll factor. However, users of the vectorizer can force the vectorizer to use
-specific values. Both 'clang' and 'opt' support the flags below.
+specific values. Both 'tsuki' and 'opt' support the flags below.
 
 Users can control the vectorization SIMD width using the command line flag "-force-vector-width".
 
 ```console
-$ clang  -mllvm -force-vector-width=8 ...
+$ tsuki  -mllvm -force-vector-width=8 ...
 $ opt -loop-vectorize -force-vector-width=8 ...
 ```
 
 Users can control the unroll factor using the command line flag "-force-vector-interleave"
 
 ```console
-$ clang  -mllvm -force-vector-interleave=2 ...
+$ tsuki  -mllvm -force-vector-interleave=2 ...
 $ opt -loop-vectorize -force-vector-interleave=2 ...
 ```
 
 #### Pragma loop hint directives
 
-The `#pragma clang loop` directive allows loop vectorization hints to be
+The `#pragma tsuki loop` directive allows loop vectorization hints to be
 specified for the subsequent for, while, do-while, or c++11 range-based for
 loop. The directive allows vectorization and interleaving to be enabled or
 disabled. Vector width as well as interleave count can also be manually
@@ -57,7 +57,7 @@ specified. The following example explicitly enables vectorization and
 interleaving:
 
 ```c++
-#pragma clang loop vectorize(enable) interleave(enable)
+#pragma tsuki loop vectorize(enable) interleave(enable)
 while(...) {
   ...
 }
@@ -67,14 +67,14 @@ The following example implicitly enables vectorization and interleaving by
 specifying a vector width and interleaving count:
 
 ```c++
-#pragma clang loop vectorize_width(2) interleave_count(2)
+#pragma tsuki loop vectorize_width(2) interleave_count(2)
 for(...) {
   ...
 }
 ```
 
-See the Clang
-[language extensions](https://clang.llvm.org/docs/LanguageExtensions.html#extensions-for-loop-hint-optimizations)
+See the Tsuki
+[language extensions](https://tsuki.llvm.org/docs/LanguageExtensions.html#extensions-for-loop-hint-optimizations)
 for details.
 
 ### Diagnostics
@@ -99,7 +99,7 @@ might change in the future).
 Consider the following loop:
 
 ```c++
-#pragma clang loop vectorize(enable)
+#pragma tsuki loop vectorize(enable)
 for (int i = 0; i < Length; i++) {
   switch(A[i]) {
   case 0: A[i] = i*2; break;
@@ -125,7 +125,7 @@ no_switch.cpp:4:5: remark: loop not vectorized: loop contains a switch statement
 ```
 
 To ensure line and column numbers are produced include the command line options
-`-gline-tables-only` and `-gcolumn-info`. See the Clang [user manual](https://clang.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports)
+`-gline-tables-only` and `-gcolumn-info`. See the Tsuki [user manual](https://tsuki.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports)
 for details
 
 ### Features
@@ -347,12 +347,12 @@ void foo(float *f) {
 
 Many of these math functions are only vectorizable if the file has been built
 with a specified target vector library that provides a vector implementation
-of that math function. Using clang, this is handled by the "-fveclib" command
+of that math function. Using tsuki, this is handled by the "-fveclib" command
 line option with one of the following vector libraries:
 "Accelerate,libmvec,MASSV,SVML,SLEEF,Darwin_libsystem_m,ArmPL,AMDLIBM"
 
 ```console
-$ clang ... -fno-math-errno -fveclib=libmvec file.c
+$ tsuki ... -fno-math-errno -fveclib=libmvec file.c
 ```
 
 #### Partial unrolling during vectorization
@@ -423,12 +423,12 @@ the vector loop after dissolving loop regions:
 
 ### Performance
 
-This section shows the execution time of Clang on a simple benchmark:
+This section shows the execution time of Tsuki on a simple benchmark:
 [gcc-loops](https://github.com/llvm/llvm-test-suite/tree/main/SingleSource/UnitTests/Vectorizer).
 This benchmarks is a collection of loops from the GCC autovectorization
 [page](http://gcc.gnu.org/projects/tree-ssa/vectorization.html) by Dorit Nuzman.
 
-The chart below compares GCC-4.7, ICC-13, and Clang-SVN with and without loop vectorization at -O3, tuned for "corei7-avx", running on a Sandybridge iMac.
+The chart below compares GCC-4.7, ICC-13, and Tsuki-SVN with and without loop vectorization at -O3, tuned for "corei7-avx", running on a Sandybridge iMac.
 The Y-axis shows the time in msec. Lower is better. The last column shows the geomean of all the kernels.
 
 ```{image} gcc-loops.png
@@ -480,10 +480,10 @@ The SLP-vectorizer processes the code bottom-up, across basic blocks, in search 
 ### Usage
 
 The SLP Vectorizer is enabled by default, but it can be disabled
-through clang using the command line flag:
+through tsuki using the command line flag:
 
 ```console
-$ clang -fno-slp-vectorize file.c
+$ tsuki -fno-slp-vectorize file.c
 ```
 
 ## The Sandbox Vectorizer

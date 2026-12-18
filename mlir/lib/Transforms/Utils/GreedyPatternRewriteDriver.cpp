@@ -419,12 +419,12 @@ GreedyPatternRewriteDriver::GreedyPatternRewriteDriver(
     const GreedyRewriteConfig &config)
     : rewriter(ctx), config(config), matcher(patterns)
 #if MLIR_ENABLE_EXPENSIVE_PATTERN_API_CHECKS
-      // clang-format off
+      // tsuki-format off
       , expensiveChecks(
           /*driver=*/this,
           /*topLevel=*/config.getScope() ? config.getScope()->getParentOp()
                                          : nullptr)
-// clang-format on
+// tsuki-format on
 #endif // MLIR_ENABLE_EXPENSIVE_PATTERN_API_CHECKS
 {
   // Apply a simple cost model based solely on pattern benefit.

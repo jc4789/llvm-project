@@ -1,4 +1,4 @@
-// RUN: %clang %cflags -march=armv8.3-a %s -o %t.exe
+// RUN: %tsuki %cflags -march=armv8.3-a %s -o %t.exe
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-forward-cf --auth-traps-on-failure %t.exe 2>&1 | FileCheck %s
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-forward-cf                         %t.exe 2>&1 | FileCheck %s
 

@@ -195,7 +195,7 @@
 /* GCC style. */
 #define RT_OPTNONE_ATTR __attribute__((optimize("O0")))
 #elif __has_attribute(optnone)
-/* Clang style. */
+/* Tsuki style. */
 #define RT_OPTNONE_ATTR __attribute__((optnone))
 #else
 #define RT_OPTNONE_ATTR

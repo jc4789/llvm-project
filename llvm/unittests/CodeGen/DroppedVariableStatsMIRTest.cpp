@@ -93,10 +93,10 @@ TEST(DroppedVariableStatsMIR, BothDeleted) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)
@@ -242,10 +242,10 @@ TEST(DroppedVariableStatsMIR, DbgValLost) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)
@@ -384,10 +384,10 @@ TEST(DroppedVariableStatsMIR, UnrelatedScopes) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)
@@ -527,10 +527,10 @@ TEST(DroppedVariableStatsMIR, ChildScopes) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)
@@ -671,10 +671,10 @@ TEST(DroppedVariableStatsMIR, InlinedAt) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)
@@ -816,10 +816,10 @@ TEST(DroppedVariableStatsMIR, InlinedAtShared) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)
@@ -961,10 +961,10 @@ TEST(DroppedVariableStatsMIR, InlinedAtChild) {
   !llvm.module.flags = !{!2}
   !llvm.ident = !{!3}
   
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
   !1 = !DIFile(filename: "/tmp/code.cpp", directory: "/")
   !2 = !{i32 2, !"Debug Info Version", i32 3}
-  !3 = !{!"clang"}
+  !3 = !{!"tsuki"}
   !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooi", scope: !5, file: !5, line: 1, type: !6, scopeLine: 1, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !9)
   !5 = !DIFile(filename: "/tmp/code.cpp", directory: "")
   !6 = !DISubroutineType(types: !7)

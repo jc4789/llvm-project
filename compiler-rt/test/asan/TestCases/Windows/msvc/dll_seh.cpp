@@ -1,10 +1,10 @@
-// RUN: %clang_cl_asan -Od %p/../dll_host.cpp -Fe%t
+// RUN: %tsuki_cl_asan -Od %p/../dll_host.cpp -Fe%t
 //
 // Check both -GS and -GS- builds:
-// RUN: %clang_cl_asan -GS  -LD -Od %s -Fe%t.dll
+// RUN: %tsuki_cl_asan -GS  -LD -Od %s -Fe%t.dll
 // RUN: %run %t %t.dll
 //
-// RUN: %clang_cl_asan -GS- -LD -Od %s -Fe%t.dll
+// RUN: %tsuki_cl_asan -GS- -LD -Od %s -Fe%t.dll
 // RUN: %run %t %t.dll
 
 #include <windows.h>

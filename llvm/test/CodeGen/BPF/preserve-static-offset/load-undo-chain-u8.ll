@@ -23,7 +23,7 @@
 ;    }
 ;
 ; Compilation flag:
-;   clang -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
+;   tsuki -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
 ;       | opt -passes=sroa,bpf-preserve-static-offset -S -o -
 
 ; Function Attrs: nounwind
@@ -61,7 +61,7 @@ attributes #4 = { memory(argmem: read) }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang"}
+!1 = !{!"tsuki"}
 !2 = !{!3, !4, i64 1}
 !3 = !{!"foo", !4, i64 0, !4, i64 1}
 !4 = !{!"omnipotent char", !5, i64 0}

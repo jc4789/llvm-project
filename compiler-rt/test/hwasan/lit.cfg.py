@@ -12,12 +12,12 @@ config.name = "HWAddressSanitizer" + getattr(config, "name_suffix", "default")
 config.test_source_root = os.path.dirname(__file__)
 
 # Setup default compiler flags used with -fsanitize=memory option.
-clang_cflags = [config.target_cflags] + config.debug_info_flags
-clang_cxxflags = config.cxx_mode_flags + clang_cflags
-clang_hwasan_common_cflags = clang_cflags + ["-fsanitize=hwaddress", "-fuse-ld=lld"]
+tsuki_cflags = [config.target_cflags] + config.debug_info_flags
+tsuki_cxxflags = config.cxx_mode_flags + tsuki_cflags
+tsuki_hwasan_common_cflags = tsuki_cflags + ["-fsanitize=hwaddress", "-fuse-ld=lld"]
 
 if config.target_arch == "x86_64" and config.enable_aliases != "0":
-    clang_hwasan_common_cflags += ["-fsanitize-hwaddress-experimental-aliasing"]
+    tsuki_hwasan_common_cflags += ["-fsanitize-hwaddress-experimental-aliasing"]
 else:
     config.available_features.add("pointer-tagging")
 if config.target_arch == "x86_64":
@@ -25,8 +25,8 @@ if config.target_arch == "x86_64":
     # stack tag of 0.  This causes stack tests to become flaky, so we force tags
     # to be generated via calls to __hwasan_generate_tag, which never returns 0.
     # TODO: See if we can remove this once we use the outlined instrumentation.
-    clang_hwasan_common_cflags += ["-mllvm", "-hwasan-generate-tags-with-calls=1"]
-clang_hwasan_cflags = clang_hwasan_common_cflags + [
+    tsuki_hwasan_common_cflags += ["-mllvm", "-hwasan-generate-tags-with-calls=1"]
+tsuki_hwasan_cflags = tsuki_hwasan_common_cflags + [
     "-mllvm",
     "-hwasan-globals",
     "-mllvm",
@@ -36,7 +36,7 @@ clang_hwasan_cflags = clang_hwasan_common_cflags + [
     "-mllvm",
     "-hwasan-instrument-personality-functions",
 ]
-clang_hwasan_oldrt_cflags = clang_hwasan_common_cflags + [
+tsuki_hwasan_oldrt_cflags = tsuki_hwasan_common_cflags + [
     "-mllvm",
     "-hwasan-use-short-granules=0",
     "-mllvm",
@@ -45,24 +45,24 @@ clang_hwasan_oldrt_cflags = clang_hwasan_common_cflags + [
     "-hwasan-instrument-personality-functions=0",
 ]
 
-clang_hwasan_cxxflags = config.cxx_mode_flags + clang_hwasan_cflags
-clang_hwasan_oldrt_cxxflags = config.cxx_mode_flags + clang_hwasan_oldrt_cflags
+tsuki_hwasan_cxxflags = config.cxx_mode_flags + tsuki_hwasan_cflags
+tsuki_hwasan_oldrt_cxxflags = config.cxx_mode_flags + tsuki_hwasan_oldrt_cflags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.clang] + compile_flags) + " "
+    return " " + " ".join([config.tsuki] + compile_flags) + " "
 
 
-config.substitutions.append(("%clangxx ", build_invocation(clang_cxxflags)))
-config.substitutions.append(("%clang_hwasan ", build_invocation(clang_hwasan_cflags)))
+config.substitutions.append(("%tsukixx ", build_invocation(tsuki_cxxflags)))
+config.substitutions.append(("%tsuki_hwasan ", build_invocation(tsuki_hwasan_cflags)))
 config.substitutions.append(
-    ("%clang_hwasan_oldrt ", build_invocation(clang_hwasan_oldrt_cflags))
+    ("%tsuki_hwasan_oldrt ", build_invocation(tsuki_hwasan_oldrt_cflags))
 )
 config.substitutions.append(
-    ("%clangxx_hwasan ", build_invocation(clang_hwasan_cxxflags))
+    ("%tsukixx_hwasan ", build_invocation(tsuki_hwasan_cxxflags))
 )
 config.substitutions.append(
-    ("%clangxx_hwasan_oldrt ", build_invocation(clang_hwasan_oldrt_cxxflags))
+    ("%tsukixx_hwasan_oldrt ", build_invocation(tsuki_hwasan_oldrt_cxxflags))
 )
 config.substitutions.append(("%compiler_rt_libdir", config.compiler_rt_libdir))
 

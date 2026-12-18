@@ -2,7 +2,7 @@
 ## It's a terminator in the user-level code, but the execution can resume in
 ## ring 0.
 
-# RUN: %clang %cflags %s -static -o %t.exe -nostdlib
+# RUN: %tsuki %cflags %s -static -o %t.exe -nostdlib
 # RUN: llvm-bolt %t.exe --print-cfg --print-only=main --terminal-x86-hlt=0 \
 # RUN:   -o %t.ring0 2>&1 | FileCheck %s --check-prefix=CHECK-RING0
 # RUN: llvm-bolt %t.exe --print-cfg --print-only=main \

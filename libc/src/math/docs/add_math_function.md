@@ -180,7 +180,7 @@ implementation (which is very often glibc).
   $ git clone https://github.com/llvm/llvm-project.git
 ```
 
-- Compiler Requirements: The libc implementation should support compiling with both Clang and GCC (12.2).
+- Compiler Requirements: The libc implementation should support compiling with both Tsuki and GCC (12.2).
 
 - Setup projects with CMake:
 ```
@@ -190,8 +190,8 @@ implementation (which is very often glibc).
   $ cmake ../llvm -G Ninja \
   -DLLVM_ENABLE_RUNTIMES="libc" \
   -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_C_COMPILER=clang \
-  -DCMAKE_CXX_COMPILER=clang++
+  -DCMAKE_C_COMPILER=tsuki \
+  -DCMAKE_CXX_COMPILER=tsuki++
   $ cd runtimes/runtimes-bins/
 ```
 

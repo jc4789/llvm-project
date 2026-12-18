@@ -142,7 +142,7 @@ static std::ostream &operator<<(std::ostream &OS,
 TEST_F(Testx86AssemblyInspectionEngine, TestSimple64bitFrameFunction) {
   std::unique_ptr<x86AssemblyInspectionEngine> engine = Getx86_64Inspector();
 
-  // 'int main() { }' compiled for x86_64-apple-macosx with clang
+  // 'int main() { }' compiled for x86_64-apple-macosx with tsuki
   uint8_t data[] = {
       0x55,             // offset 0 -- pushq %rbp
       0x48, 0x89, 0xe5, // offset 1 -- movq %rsp, %rbp
@@ -218,7 +218,7 @@ TEST_F(Testx86AssemblyInspectionEngine, TestSimple64bitFrameFunction) {
 TEST_F(Testx86AssemblyInspectionEngine, TestSimple32bitFrameFunction) {
   std::unique_ptr<x86AssemblyInspectionEngine> engine = Geti386Inspector();
 
-  // 'int main() { }' compiled for i386-apple-macosx with clang
+  // 'int main() { }' compiled for i386-apple-macosx with tsuki
   uint8_t data[] = {
       0x55,       // offset 0 -- pushl %ebp
       0x89, 0xe5, // offset 1 -- movl %esp, %ebp
@@ -322,7 +322,7 @@ TEST_F(Testx86AssemblyInspectionEngine, Test64bitFramelessBigStackFrame) {
   //     arrsize) - 3]);
   // }
   //
-  // compiled 'clang -fomit-frame-pointer -Os' for x86_64-apple-macosx
+  // compiled 'tsuki -fomit-frame-pointer -Os' for x86_64-apple-macosx
 
   uint8_t data[] = {
       0x55,       // offset 0  -- pushq %rbp
@@ -488,7 +488,7 @@ TEST_F(Testx86AssemblyInspectionEngine, Test32bitFramelessBigStackFrame) {
   //     arrsize) - 3]);
   // }
   //
-  // compiled 'clang -arch i386 -fomit-frame-pointer -Os' for i386-apple-macosx
+  // compiled 'tsuki -arch i386 -fomit-frame-pointer -Os' for i386-apple-macosx
 
   // simplified assembly version of the above function, which is used as the
   // input
@@ -763,7 +763,7 @@ TEST_F(Testx86AssemblyInspectionEngine, Test64bitFramelessSmallStackFrame) {
   //    puts ("HI");
   // }
   //
-  // compiled 'clang -fomit-frame-pointer' for x86_64-apple-macosx
+  // compiled 'tsuki -fomit-frame-pointer' for x86_64-apple-macosx
 
   uint8_t data[] = {
       0x50,
@@ -860,7 +860,7 @@ TEST_F(Testx86AssemblyInspectionEngine, Test32bitFramelessSmallStackFrame) {
   //    puts ("HI");
   // }
   //
-  // compiled 'clang -arch i386 -fomit-frame-pointer' for i386-apple-macosx
+  // compiled 'tsuki -arch i386 -fomit-frame-pointer' for i386-apple-macosx
 
   uint8_t data[] = {
       0x83, 0xec, 0x0c,
@@ -2609,7 +2609,7 @@ TEST_F(Testx86AssemblyInspectionEngine, TestStackRealignMSVC_i386) {
 }
 
 // Give the disassembler random bytes to test that it doesn't exceed
-// the bounds of the array when run under clang's address sanitizer.
+// the bounds of the array when run under tsuki's address sanitizer.
 TEST_F(Testx86AssemblyInspectionEngine, TestDisassemblyJunkBytes) {
   AddressRange sample_range;
   UnwindPlan unwind_plan(eRegisterKindLLDB);

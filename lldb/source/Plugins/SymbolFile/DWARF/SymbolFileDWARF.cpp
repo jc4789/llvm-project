@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "SymbolFileDWARF.h"
-#include "clang/Basic/ABI.h"
+#include "tsuki/Basic/ABI.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
@@ -36,7 +36,7 @@
 #include "lldb/Utility/StructuredData.h"
 #include "lldb/Utility/Timer.h"
 
-#include "Plugins/ExpressionParser/Clang/ClangModulesDeclVendor.h"
+#include "Plugins/ExpressionParser/Tsuki/TsukiModulesDeclVendor.h"
 #include "Plugins/Language/CPlusPlus/CPlusPlusLanguage.h"
 
 #include "lldb/Host/FileSystem.h"
@@ -45,10 +45,10 @@
 #include "lldb/Interpreter/OptionValueFileSpecList.h"
 #include "lldb/Interpreter/OptionValueProperties.h"
 
-#include "Plugins/ExpressionParser/Clang/ClangUtil.h"
+#include "Plugins/ExpressionParser/Tsuki/TsukiUtil.h"
 #include "Plugins/SymbolFile/DWARF/DWARFDebugInfoEntry.h"
 #include "Plugins/SymbolFile/DWARF/SymbolFileWasm.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "lldb/Symbol/Block.h"
 #include "lldb/Symbol/CompileUnit.h"
 #include "lldb/Symbol/CompilerDecl.h"
@@ -66,7 +66,7 @@
 
 #include "AppleDWARFIndex.h"
 #include "DWARFASTParser.h"
-#include "DWARFASTParserClang.h"
+#include "DWARFASTParserTsuki.h"
 #include "DWARFCompileUnit.h"
 #include "DWARFDebugAranges.h"
 #include "DWARFDebugInfo.h"
@@ -1174,7 +1174,7 @@ bool SymbolFileDWARF::ParseImportedModules(
   DWARFUnit *dwarf_cu = GetDWARFCompileUnit(sc.comp_unit);
   if (!dwarf_cu)
     return false;
-  if (!ClangModulesDeclVendor::LanguageSupportsClangModules(
+  if (!TsukiModulesDeclVendor::LanguageSupportsTsukiModules(
           sc.comp_unit->GetLanguage()))
     return false;
   UpdateExternalModuleListIfNeeded();
@@ -1549,33 +1549,33 @@ Type *SymbolFileDWARF::ResolveTypeUID(const DWARFDIE &die,
 bool SymbolFileDWARF::HasForwardDeclForCompilerType(
     const CompilerType &compiler_type) {
   CompilerType compiler_type_no_qualifiers =
-      ClangUtil::RemoveFastQualifiers(compiler_type);
+      TsukiUtil::RemoveFastQualifiers(compiler_type);
   if (GetForwardDeclCompilerTypeToDIE().count(
           compiler_type_no_qualifiers.GetOpaqueQualType())) {
     return true;
   }
-  auto clang_type_system = compiler_type.GetTypeSystem<TypeSystemClang>();
-  if (!clang_type_system)
+  auto tsuki_type_system = compiler_type.GetTypeSystem<TypeSystemTsuki>();
+  if (!tsuki_type_system)
     return false;
   auto *ast_parser =
-      llvm::cast<DWARFASTParserClang>(clang_type_system->GetDWARFParser());
-  return ast_parser->GetClangASTImporter().CanImport(compiler_type);
+      llvm::cast<DWARFASTParserTsuki>(tsuki_type_system->GetDWARFParser());
+  return ast_parser->GetTsukiASTImporter().CanImport(compiler_type);
 }
 
 bool SymbolFileDWARF::CompleteType(CompilerType &compiler_type) {
   std::lock_guard<std::recursive_mutex> guard(GetModuleMutex());
-  auto clang_type_system = compiler_type.GetTypeSystem<TypeSystemClang>();
-  if (clang_type_system) {
+  auto tsuki_type_system = compiler_type.GetTypeSystem<TypeSystemTsuki>();
+  if (tsuki_type_system) {
     auto *ast_parser =
-        llvm::cast<DWARFASTParserClang>(clang_type_system->GetDWARFParser());
+        llvm::cast<DWARFASTParserTsuki>(tsuki_type_system->GetDWARFParser());
     if (ast_parser &&
-        ast_parser->GetClangASTImporter().CanImport(compiler_type))
-      return ast_parser->GetClangASTImporter().CompleteType(compiler_type);
+        ast_parser->GetTsukiASTImporter().CanImport(compiler_type))
+      return ast_parser->GetTsukiASTImporter().CompleteType(compiler_type);
   }
 
   // We have a struct/union/class/enum that needs to be fully resolved.
   CompilerType compiler_type_no_qualifiers =
-      ClangUtil::RemoveFastQualifiers(compiler_type);
+      TsukiUtil::RemoveFastQualifiers(compiler_type);
   auto die_it = GetForwardDeclCompilerTypeToDIE().find(
       compiler_type_no_qualifiers.GetOpaqueQualType());
   if (die_it == GetForwardDeclCompilerTypeToDIE().end()) {
@@ -1611,7 +1611,7 @@ bool SymbolFileDWARF::CompleteType(CompilerType &compiler_type) {
 
   if (decl_die != def_die) {
     GetDIEToType()[def_die.GetDIE()] = type;
-    auto *ast_parser = llvm::cast<DWARFASTParserClang>(dwarf_ast);
+    auto *ast_parser = llvm::cast<DWARFASTParserTsuki>(dwarf_ast);
     ast_parser->MapDeclDIEToDefDIE(decl_die, def_die);
   }
 
@@ -1999,7 +1999,7 @@ void SymbolFileDWARF::UpdateExternalModuleListIfNeeded() {
     // (corresponding to .dwo itself) is being processed, it will see
     // the presence of DW_AT_dwo_name (which contains the name of dwo
     // file) and will try to call ModuleList::GetSharedModule
-    // again. In some cases (i.e., for empty files) Clang 4.0
+    // again. In some cases (i.e., for empty files) Tsuki 4.0
     // generates a *.dwo file which has DW_AT_dwo_name, but no
     // DW_AT_comp_dir. In this case the method
     // ModuleList::GetSharedModule will fail and the warning will be
@@ -2484,34 +2484,34 @@ bool SymbolFileDWARF::ResolveFunction(const DWARFDIE &orig_die,
   return false;
 }
 
-static llvm::StringRef ClangToItaniumCtorKind(clang::CXXCtorType kind) {
+static llvm::StringRef TsukiToItaniumCtorKind(tsuki::CXXCtorType kind) {
   switch (kind) {
-  case clang::CXXCtorType::Ctor_Complete:
+  case tsuki::CXXCtorType::Ctor_Complete:
     return "C1";
-  case clang::CXXCtorType::Ctor_Base:
+  case tsuki::CXXCtorType::Ctor_Base:
     return "C2";
-  case clang::CXXCtorType::Ctor_Unified:
+  case tsuki::CXXCtorType::Ctor_Unified:
     return "C4";
-  case clang::CXXCtorType::Ctor_CopyingClosure:
-  case clang::CXXCtorType::Ctor_DefaultClosure:
-  case clang::CXXCtorType::Ctor_Comdat:
+  case tsuki::CXXCtorType::Ctor_CopyingClosure:
+  case tsuki::CXXCtorType::Ctor_DefaultClosure:
+  case tsuki::CXXCtorType::Ctor_Comdat:
     llvm_unreachable("Unexpected constructor kind.");
   }
   llvm_unreachable("Fully covered switch above");
 }
 
-static llvm::StringRef ClangToItaniumDtorKind(clang::CXXDtorType kind) {
+static llvm::StringRef TsukiToItaniumDtorKind(tsuki::CXXDtorType kind) {
   switch (kind) {
-  case clang::CXXDtorType::Dtor_Deleting:
+  case tsuki::CXXDtorType::Dtor_Deleting:
     return "D0";
-  case clang::CXXDtorType::Dtor_Complete:
+  case tsuki::CXXDtorType::Dtor_Complete:
     return "D1";
-  case clang::CXXDtorType::Dtor_Base:
+  case tsuki::CXXDtorType::Dtor_Base:
     return "D2";
-  case clang::CXXDtorType::Dtor_Unified:
+  case tsuki::CXXDtorType::Dtor_Unified:
     return "D4";
-  case clang::CXXDtorType::Dtor_Comdat:
-  case clang::CXXDtorType::Dtor_VectorDeleting:
+  case tsuki::CXXDtorType::Dtor_Comdat:
+  case tsuki::CXXDtorType::Dtor_VectorDeleting:
     llvm_unreachable("Unexpected destructor kind.");
   }
   llvm_unreachable("Fully covered switch above");
@@ -2528,17 +2528,17 @@ GetItaniumCtorDtorVariant(llvm::StringRef discriminator) {
     return {};
 
   if (is_ctor) {
-    if (structor_kind > clang::CXXCtorType::Ctor_Unified)
+    if (structor_kind > tsuki::CXXCtorType::Ctor_Unified)
       return {};
 
-    return ClangToItaniumCtorKind(
-        static_cast<clang::CXXCtorType>(structor_kind));
+    return TsukiToItaniumCtorKind(
+        static_cast<tsuki::CXXCtorType>(structor_kind));
   }
 
-  if (structor_kind > clang::CXXDtorType::Dtor_Unified)
+  if (structor_kind > tsuki::CXXDtorType::Dtor_Unified)
     return {};
 
-  return ClangToItaniumDtorKind(static_cast<clang::CXXDtorType>(structor_kind));
+  return TsukiToItaniumDtorKind(static_cast<tsuki::CXXDtorType>(structor_kind));
 }
 
 llvm::Expected<DWARFDIE>
@@ -2948,7 +2948,7 @@ void SymbolFileDWARF::FindTypes(const TypeQuery &query, TypeResults &results) {
     }
   }
 
-  // Next search through the reachable Clang modules. This only applies for
+  // Next search through the reachable Tsuki modules. This only applies for
   // DWARF objects compiled with -gmodules that haven't been processed by
   // dsymutil.
   UpdateExternalModuleListIfNeeded();
@@ -3719,7 +3719,7 @@ VariableSP SymbolFileDWARF::ParseVariableDIE(const SymbolContext &sc,
     // 1) DW_AT_linkage_name implies static lifetime (but may be missing)
     // 2) An empty DW_AT_location is an (optimized-out) static lifetime var.
     // 3) DW_AT_location containing a DW_OP_addr implies static lifetime.
-    // Clang likes to combine small global variables into the same symbol
+    // Tsuki likes to combine small global variables into the same symbol
     // with locations like: DW_OP_addr(0x1000), DW_OP_constu(2), DW_OP_plus
     // so we need to look through the whole expression.
     bool has_explicit_location = location_form.IsValid();
@@ -4364,16 +4364,16 @@ void SymbolFileDWARF::Dump(lldb_private::Stream &s) {
   m_index->Dump(s);
 }
 
-void SymbolFileDWARF::DumpClangAST(Stream &s, llvm::StringRef filter,
+void SymbolFileDWARF::DumpTsukiAST(Stream &s, llvm::StringRef filter,
                                    bool show_color) {
   auto ts_or_err = GetTypeSystemForLanguage(eLanguageTypeC_plus_plus);
   if (!ts_or_err)
     return;
   auto ts = *ts_or_err;
-  TypeSystemClang *clang = llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
-  if (!clang)
+  TypeSystemTsuki *tsuki = llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
+  if (!tsuki)
     return;
-  clang->Dump(s.AsRawOstream(), filter, show_color);
+  tsuki->Dump(s.AsRawOstream(), filter, show_color);
 }
 
 lldb_private::ModuleSpecList SymbolFileDWARF::GetSeparateDebugInfoFiles() {

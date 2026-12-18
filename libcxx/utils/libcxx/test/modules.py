@@ -107,8 +107,8 @@ nl = "\\\\n"
 class module_test_generator:
     tmp_prefix: str
     module_path: str
-    clang_tidy: str
-    clang_tidy_plugin: str
+    tsuki_tidy: str
+    tsuki_tidy_plugin: str
     compiler: str
     compiler_flags: str
     module: str
@@ -122,12 +122,12 @@ class module_test_generator:
 // carve-outs are enabled.
 // XFAIL: no-filesystem, no-tzdb, no-localization, no-threads, no-wide-characters
 
-// REQUIRES: has-clang-tidy
+// REQUIRES: has-tsuki-tidy
 
-// The GCC compiler flags are not always compatible with clang-tidy.
+// The GCC compiler flags are not always compatible with tsuki-tidy.
 // UNSUPPORTED: gcc
 
-// C++20 modules are incompatible with Clang modules
+// C++20 modules are incompatible with Tsuki modules
 // ADDITIONAL_COMPILE_FLAGS: -fno-modules
 
 // MODULE_DEPENDENCIES: {self.module}
@@ -163,9 +163,9 @@ class module_test_generator:
             f'" > {self.tmp_prefix}.{header}.cppm'
         )
 
-        # Extract the information of the module partition using clang-tidy
+        # Extract the information of the module partition using tsuki-tidy
         print(
-            f"// RUN: {self.clang_tidy} {self.tmp_prefix}.{header}.cppm "
+            f"// RUN: {self.tsuki_tidy} {self.tmp_prefix}.{header}.cppm "
             "  --checks='-*,libcpp-header-exportable-declarations' "
             "  -config='{CheckOptions: [ "
             "    {"
@@ -176,7 +176,7 @@ class module_test_generator:
             f"     value: {'CompatModulePartition' if is_c_header else 'ModulePartition'}"
             "    }, "
             "  ]}' "
-            f"--load={self.clang_tidy_plugin} "
+            f"--load={self.tsuki_tidy_plugin} "
             f"-- {self.compiler_flags} "
             f"| sort > {self.tmp_prefix}.{header}.module"
         )
@@ -215,10 +215,10 @@ class module_test_generator:
                 "}, "
             )
 
-        # Clang-tidy needs a file input
+        # Tsuki-tidy needs a file input
         print(f'// RUN: echo -e "' f"{include}" f'" > {self.tmp_prefix}.{header}.cpp')
         print(
-            f"// RUN: {self.clang_tidy} {self.tmp_prefix}.{header}.cpp "
+            f"// RUN: {self.tsuki_tidy} {self.tmp_prefix}.{header}.cpp "
             "  --system-headers "
             "  --checks='-*,libcpp-header-exportable-declarations' "
             "  -config='{CheckOptions: [ "
@@ -231,7 +231,7 @@ class module_test_generator:
             "    }, "
             f"   {skip_declarations} {extra_declarations} {extra_header}, "
             "  ]}' "
-            f"--load={self.clang_tidy_plugin} "
+            f"--load={self.tsuki_tidy_plugin} "
             f"-- {self.compiler_flags} "
             f"| sort > {self.tmp_prefix}.{header}.include"
         )
@@ -247,7 +247,7 @@ class module_test_generator:
 
         # Dump the information as found in top-level module.
         print(
-            f"// RUN: {self.clang_tidy} {self.module_path}/{module}.cppm "
+            f"// RUN: {self.tsuki_tidy} {self.module_path}/{module}.cppm "
             "  --checks='-*,libcpp-header-exportable-declarations' "
             "  -config='{CheckOptions: [ "
             "    {"
@@ -258,7 +258,7 @@ class module_test_generator:
             "      value: Module"
             "    }, "
             "  ]}' "
-            f"--load={self.clang_tidy_plugin} "
+            f"--load={self.tsuki_tidy_plugin} "
             f"-- {self.compiler_flags} "
             f"| sort > {self.tmp_prefix}.module"
         )
@@ -269,7 +269,7 @@ class module_test_generator:
         )
 
     # Basic smoke test. Import a module and try to compile when using all
-    # exported names. This validates the clang-tidy script does not
+    # exported names. This validates the tsuki-tidy script does not
     # accidentally add named declarations to the list that are not available.
     def test_module(self, module):
         print(

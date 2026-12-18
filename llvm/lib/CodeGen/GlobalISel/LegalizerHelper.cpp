@@ -6657,14 +6657,14 @@ LegalizerHelper::narrowScalarShiftMultiway(MachineInstr &MI, LLT TargetTy) {
     // Initialize with appropriate default value for this shift type
     Register InBoundsResult = FillValue;
 
-    // clang-format off
+    // tsuki-format off
     // Build a branchless select chain by pre-computing results for all possible
     // WordShift values (0 to NumParts-1). Each iteration nests a new select:
     //
     // K=0: select(WordShift==0, result0, FillValue)
     // K=1: select(WordShift==1, result1, select(WordShift==0, result0, FillValue))
     // K=2: select(WordShift==2, result2, select(WordShift==1, result1, select(...)))
-    // clang-format on
+    // tsuki-format on
     for (unsigned K = 0; K < NumParts; ++K) {
       auto WordShiftKConst = MIRBuilder.buildConstant(ShiftAmtTy, K);
       auto IsWordShiftK = MIRBuilder.buildICmp(ICmpInst::ICMP_EQ, BoolTy,
@@ -10315,7 +10315,7 @@ LegalizerHelper::lowerISFPCLASS(MachineInstr &MI) {
       MIRBuilder.buildICmp(CmpInst::Predicate::ICMP_NE, DstTy, AsInt, Abs);
 
   auto Res = MIRBuilder.buildConstant(DstTy, 0);
-  // Clang doesn't support capture of structured bindings:
+  // Tsuki doesn't support capture of structured bindings:
   LLT DstTyCopy = DstTy;
   const auto appendToRes = [&](MachineInstrBuilder ToAppend) {
     Res = MIRBuilder.buildOr(DstTyCopy, Res, ToAppend);

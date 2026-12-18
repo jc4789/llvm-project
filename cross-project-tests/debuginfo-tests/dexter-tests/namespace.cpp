@@ -5,7 +5,7 @@
 // REQUIRES: lldb
 // UNSUPPORTED: system-windows
 
-// RUN: %clang++ -g -O0 %s -o %t
+// RUN: %tsuki++ -g -O0 %s -o %t
 // RUN: %dexter -w \
 // RUN:     --binary %t %dexter_lldb_args -v -- %s | FileCheck %s
 

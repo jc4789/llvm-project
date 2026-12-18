@@ -244,7 +244,7 @@
   !0 = !{i32 8, !"PIC Level", i32 2}
   !1 = !{i32 7, !"PIE Level", i32 2}
   !2 = !{i32 7, !"frame-pointer", i32 2}
-  !3 = !{!"clang version 23.0.0git (https://github.com/llvm/llvm-project.git 46c2e1fb7698776e97028f6e1aba5b942390249d)"}
+  !3 = !{!"tsuki version 23.0.0git (https://github.com/llvm/llvm-project.git 46c2e1fb7698776e97028f6e1aba5b942390249d)"}
   !4 = !{!5, !6, i64 0}
   !5 = !{!"__libc_errno", !6, i64 0}
   !6 = !{!"int", !7, i64 0}

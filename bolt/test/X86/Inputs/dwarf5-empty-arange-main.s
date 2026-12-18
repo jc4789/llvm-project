@@ -1,4 +1,4 @@
-# clang++ -O0 -g2 -S -ffunction-sections -o
+# tsuki++ -O0 -g2 -S -ffunction-sections -o
 # extern int Foo;
 # int  main(int argc, char *argv[]) {
 #   return 0;
@@ -181,7 +181,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)" # string offset=0
+	.asciz	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=108
 .Linfo_string2:
@@ -214,7 +214,7 @@ main:                                   # @main
 .Laddr_table_base0:
 	.quad	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)"
+	.ident	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

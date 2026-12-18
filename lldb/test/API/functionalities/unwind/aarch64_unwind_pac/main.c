@@ -1,7 +1,7 @@
 // This program makes a multi tier nested function call to test AArch64
 // Pointer Authentication feature.
 
-// To enable PAC return address signing compile with following clang arguments:
+// To enable PAC return address signing compile with following tsuki arguments:
 // -march=armv8.3-a -mbranch-protection=pac-ret+leaf
 
 #include <stdlib.h>

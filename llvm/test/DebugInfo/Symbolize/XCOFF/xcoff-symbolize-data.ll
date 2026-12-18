@@ -53,7 +53,7 @@
 ; CHECK-EMPTY:
 
 ;; The case is from `test/tools/llvm-symbolizer/data-location.yaml`, compiled with:
-;; clang++ -g -gdwarf-3 -O3 t.cpp -nostdlib -target powerpc-aix-ibm-xcoff -S -emit-llvm
+;; tsuki++ -g -gdwarf-3 -O3 t.cpp -nostdlib -target powerpc-aix-ibm-xcoff -S -emit-llvm
 
 ;;     cat t.cpp
 ;;     1	int bss_global;
@@ -114,7 +114,7 @@ attributes #2 = { nocallback nofree nosync nounwind speculatable willreturn memo
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "bss_global", scope: !2, file: !3, line: 1, type: !7, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 18.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 18.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "t.cpp", directory: "/")
 !4 = !{!0, !5, !8, !15, !24, !26}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -145,7 +145,7 @@ attributes #2 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !30 = !{i32 1, !"wchar_size", i32 2}
 !31 = !{i32 8, !"PIC Level", i32 2}
 !32 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!33 = !{!"clang version 18.0.0"}
+!33 = !{!"tsuki version 18.0.0"}
 !34 = !DILocation(line: 9, scope: !20)
 !35 = distinct !DISubprogram(name: "f", linkageName: "_Z1fb", scope: !3, file: !3, line: 14, type: !36, scopeLine: 14, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !39)
 !36 = !DISubroutineType(types: !37)

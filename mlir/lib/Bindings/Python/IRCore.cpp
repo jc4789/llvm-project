@@ -6,12 +6,12 @@
 //
 //===----------------------------------------------------------------------===//
 
-// clang-format off
+// tsuki-format off
 #include "mlir/Bindings/Python/Globals.h"
 #include "mlir/Bindings/Python/IRCore.h"
 #include "mlir/Bindings/Python/NanobindUtils.h"
 #include "mlir-c/Bindings/Python/Interop.h" // This is expected after nanobind.
-// clang-format on
+// tsuki-format on
 #include "mlir-c/BuiltinAttributes.h"
 #include "mlir-c/Debug.h"
 #include "mlir-c/Diagnostics.h"
@@ -3006,10 +3006,10 @@ void populateRoot(nb::module_ &m) {
               return opClass;
             });
       },
-      // clang-format off
+      // tsuki-format off
       nb::sig("def register_operation(dialect_class: type, *, replace: bool = False) "
         "-> typing.Callable[[type[T]], type[T]]"),
-      // clang-format on
+      // tsuki-format on
       "dialect_class"_a, nb::kw_only(), "replace"_a = false,
       "Produce a class decorator for registering an Operation class as part of "
       "a dialect");
@@ -3028,10 +3028,10 @@ void populateRoot(nb::module_ &m) {
               return adaptorClass;
             });
       },
-      // clang-format off
+      // tsuki-format off
       nb::sig("def register_op_adaptor(op_class: type, *, replace: bool = False) "
         "-> typing.Callable[[type[T]], type[T]]"),
-      // clang-format on
+      // tsuki-format on
       "op_class"_a, nb::kw_only(), "replace"_a = false,
       "Produce a class decorator for registering an OpAdaptor class for an "
       "operation.");
@@ -3044,10 +3044,10 @@ void populateRoot(nb::module_ &m) {
           return typeCaster;
         });
       },
-      // clang-format off
+      // tsuki-format off
       nb::sig("def register_type_caster(typeid: _mlir.ir.TypeID, *, replace: bool = False) "
                         "-> typing.Callable[[typing.Callable[[T], U]], typing.Callable[[T], U]]"),
-      // clang-format on
+      // tsuki-format on
       "typeid"_a, nb::kw_only(), "replace"_a = false,
       "Register a type caster for casting MLIR types to custom user types.");
   m.def(
@@ -3060,10 +3060,10 @@ void populateRoot(nb::module_ &m) {
               return valueCaster;
             });
       },
-      // clang-format off
+      // tsuki-format off
       nb::sig("def register_value_caster(typeid: _mlir.ir.TypeID, *, replace: bool = False) "
                         "-> typing.Callable[[typing.Callable[[T], U]], typing.Callable[[T], U]]"),
-      // clang-format on
+      // tsuki-format on
       "typeid"_a, nb::kw_only(), "replace"_a = false,
       "Register a value caster for casting MLIR values to custom user values.");
 }
@@ -3620,9 +3620,9 @@ void populateIRCore(nb::module_ &m) {
               return std::nullopt;
             return loc;
           },
-          // clang-format off
+          // tsuki-format off
           nb::sig("def current(/) -> Location | None"),
-          // clang-format on
+          // tsuki-format on
           "Gets the Location bound to the current thread or raises ValueError.")
       .def_static(
           "from_attr",
@@ -4178,9 +4178,9 @@ void populateIRCore(nb::module_ &m) {
           },
           "callback"_a, "walk_order"_a = PyWalkOrder::PostOrder,
           "op_class"_a = nb::none(),
-          // clang-format off
+          // tsuki-format off
            nb::sig("def walk(self, callback: Callable[[Operation], WalkResult], walk_order: WalkOrder = ..., op_class: type[OpView] | None = None) -> None"),
-          // clang-format on
+          // tsuki-format on
           R"(
              Walks the operation tree with a callback function.
 
@@ -4382,9 +4382,9 @@ void populateIRCore(nb::module_ &m) {
       "cls"_a, "results"_a = nb::none(), "operands"_a = nb::none(),
       "attributes"_a = nb::none(), "successors"_a = nb::none(),
       "regions"_a = nb::none(), "loc"_a = nb::none(), "ip"_a = nb::none(),
-      // clang-format off
+      // tsuki-format off
       nb::sig("def build_generic(cls, results: Sequence[Type] | None = None, operands: Sequence[Value] | None = None, attributes: dict[str, Attribute] | None = None, successors: Sequence[Block] | None = None, regions: int | None = None, loc: Location | None = None, ip: InsertionPoint | None = None) -> typing.Self"),
-      // clang-format on
+      // tsuki-format on
       "Builds a specific, generated OpView based on class level attributes.");
   opViewClass.attr("parse") = classmethod(
       [](const nb::object &cls, const std::string &sourceStr,
@@ -4410,9 +4410,9 @@ void populateIRCore(nb::module_ &m) {
       },
       "cls"_a, "source"_a, nb::kw_only(), "source_name"_a = "",
       "context"_a = nb::none(),
-      // clang-format off
+      // tsuki-format off
       nb::sig("def parse(cls, source: str, *, source_name: str = '', context: Context | None = None) -> typing.Self"),
-      // clang-format on
+      // tsuki-format on
       "Parses a specific, generated OpView based on class level attributes.");
   opViewClass.attr("has_trait") = classmethod(
       [](nb::object &self, nb::type_object &traitCls,

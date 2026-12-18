@@ -2,11 +2,11 @@
 
 # REQUIRES: system-linux,asserts
 
-# RUN: %clang %cflags -x assembler-with-cpp %s -o %t1.so -Wl,-q \
+# RUN: %tsuki %cflags -x assembler-with-cpp %s -o %t1.so -Wl,-q \
 # RUN:    -Wl,-z,notext -DREF_BY_NON_CONTROL_FLOW_INSTR
-# RUN: %clang %cflags -x assembler-with-cpp %s -o %t2.so -Wl,-q \
+# RUN: %tsuki %cflags -x assembler-with-cpp %s -o %t2.so -Wl,-q \
 # RUN:    -Wl,-z,notext -DREF_IN_RW_DATA_SEC
-# RUN: %clang %cflags -x assembler-with-cpp %s -o %t3.so -Wl,-q \
+# RUN: %tsuki %cflags -x assembler-with-cpp %s -o %t3.so -Wl,-q \
 # RUN:    -Wl,-z,notext -DNO_DUMMY_TEXT_RELOC
 
 # RUN: llvm-bolt %t1.so -o %t.bolt --no-threads --debug-only=bolt-icf \

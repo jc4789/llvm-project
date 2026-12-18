@@ -25,7 +25,7 @@ if(${LLVM_BUILD_RUNTIME})
   # MSVC isn't quite working with libc++ yet, disable it until issues are
   # fixed.
   # FIXME: LLVM_FORCE_BUILD_RUNTIME is currently used by libc++ to force
-  # enable the in-tree build when targeting clang-cl.
+  # enable the in-tree build when targeting tsuki-cl.
   if(NOT MSVC OR LLVM_FORCE_BUILD_RUNTIME)
     # Add the projects in reverse order of their dependencies so that the
     # dependent projects can see the target names of their dependencies.

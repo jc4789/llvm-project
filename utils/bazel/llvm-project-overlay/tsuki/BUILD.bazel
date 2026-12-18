@@ -1,0 +1,2790 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+load("@bazel_skylib//rules:run_binary.bzl", "run_binary")
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_python//python:defs.bzl", "py_binary")
+load(
+    "//:vars.bzl",
+    "LLVM_VERSION_MAJOR",
+    "LLVM_VERSION_MINOR",
+    "LLVM_VERSION_PATCH",
+    "PACKAGE_VERSION",
+)
+load("//:workspace_root.bzl", "workspace_root")
+load("//llvm:binary_alias.bzl", "binary_alias")
+load("//llvm:cc_plugin_library.bzl", "cc_plugin_library")
+load("//llvm:driver.bzl", "llvm_driver_cc_binary")
+load("//mlir:tblgen.bzl", "gentbl_cc_library", "td_library")
+
+package(
+    default_visibility = ["//visibility:public"],
+    features = ["layering_check"],
+)
+
+licenses(["notice"])
+
+cc_binary(
+    name = "tsuki-tblgen",
+    srcs = glob([
+        "utils/TableGen/*.cpp",
+        "utils/TableGen/*.h",
+    ]),
+    copts = [
+        "$(STACK_FRAME_UNLIMITED)",
+    ],
+    stamp = 0,
+    deps = [
+        ":support",
+        "//llvm:Support",
+        "//llvm:TableGen",
+        "//llvm:config",
+    ],
+)
+
+gentbl_cc_library(
+    name = "diagnostic_defs_gen",
+    tbl_outs = dict([out for c in [
+        "AST",
+        "Analysis",
+        "Comment",
+        "Common",
+        "CrossTU",
+        "Driver",
+        "Frontend",
+        "InstallAPI",
+        "Lex",
+        "Parse",
+        "Refactoring",
+        "Sema",
+        "Serialization",
+        "Trap",
+    ] for out in [
+        (
+            "include/tsuki/Basic/Diagnostic%sKinds.inc" % c,
+            [
+                "-gen-tsuki-diags-defs",
+                "-tsuki-component=%s" % c,
+            ],
+        ),
+        (
+            "include/tsuki/Basic/Diagnostic%sEnums.inc" % c,
+            [
+                "-gen-tsuki-diags-enums",
+                "-tsuki-component=%s" % c,
+            ],
+        ),
+        (
+            "include/tsuki/Basic/Diagnostic%sCompatIDs.inc" % c,
+            [
+                "-gen-tsuki-diags-compat-ids",
+                "-tsuki-component=%s" % c,
+            ],
+        ),
+        (
+            "include/tsuki/Basic/Diagnostic%sInterface.inc" % c,
+            [
+                "-gen-tsuki-diags-iface",
+                "-tsuki-component=%s" % c,
+            ],
+        ),
+    ]] + [
+        (
+            "include/tsuki/Basic/DiagnosticGroups.inc",
+            ["-gen-tsuki-diag-groups"],
+        ),
+        (
+            "include/tsuki/Basic/DiagnosticIndexName.inc",
+            ["-gen-tsuki-diags-index-name"],
+        ),
+        (
+            "include/tsuki/Basic/DiagnosticAllCompatIDs.inc",
+            ["-gen-tsuki-diags-compat-ids"],
+        ),
+        (
+            "include/tsuki/Basic/DiagnosticStableIDs.inc",
+            ["-gen-tsuki-diags-stable-ids"],
+        ),
+    ]),
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Diagnostic.td",
+    deps = [":BasicTdFiles"],
+)
+
+td_library(
+    name = "ArmTdFiles",
+    srcs = [
+        "include/tsuki/Basic/arm_immcheck_incl.td",
+        "include/tsuki/Basic/arm_mve_defs.td",
+        "include/tsuki/Basic/arm_neon_incl.td",
+        "include/tsuki/Basic/arm_sve_sme_incl.td",
+    ],
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_neon_inc_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_neon.inc": ["-gen-arm-neon-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_neon.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_fp16_inc_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_fp16.inc": ["-gen-arm-neon-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_fp16.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_mve_aliases_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_mve_builtin_aliases.inc": ["-gen-arm-mve-builtin-aliases"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_mve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sve_builtins_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sve_builtins.inc": ["-gen-arm-sve-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sve_builtin_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sve_builtin_cg.inc": ["-gen-arm-sve-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sve_immcheck_types_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_immcheck_types.inc": ["-gen-arm-immcheck-types"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sve_typeflags_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sve_typeflags.inc": ["-gen-arm-sve-typeflags"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sve_sema_rangechecks_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sve_sema_rangechecks.inc": ["-gen-arm-sve-sema-rangechecks"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sve_streaming_attrs_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sve_streaming_attrs.inc": ["-gen-arm-sve-streaming-attrs"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sme_builtins_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sme_builtins.inc": ["-gen-arm-sme-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sme.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sme_builtin_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sme_builtin_cg.inc": ["-gen-arm-sme-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sme.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sme_builtins_za_state_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sme_builtins_za_state.inc": ["-gen-arm-sme-builtin-za-state"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sme.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sme_sema_rangechecks_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sme_sema_rangechecks.inc": ["-gen-arm-sme-sema-rangechecks"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sme.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_sme_streaming_attrs_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_sme_streaming_attrs.inc": ["-gen-arm-sme-streaming-attrs"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sme.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_mve_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_mve_builtin_cg.inc": ["-gen-arm-mve-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_mve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_mve_inc_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_mve_builtins.inc": ["-gen-arm-mve-builtin-def"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_mve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_mve_sema_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_mve_builtin_sema.inc": ["-gen-arm-mve-builtin-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_mve.td",
+    deps = [":ArmTdFiles"],
+)
+
+td_library(
+    name = "BuiltinsBaseTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsBase.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BuiltinsAArch64BaseTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsAArch64Base.td"],
+    includes = ["include"],
+    deps = [":BuiltinsBaseTdFiles"],
+)
+
+td_library(
+    name = "BuiltinsAMDGPUDocsTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsAMDGPUDocs.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BuiltinsSPIRVBaseTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsSPIRVBase.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BuiltinsRISCVXCVTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsRISCVXCV.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BuiltinsRISCVXAndesTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsRISCVXAndes.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BuiltinsRISCVXMIPSTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsRISCVXMIPS.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BuiltinsX86BaseTdFiles",
+    srcs = ["include/tsuki/Basic/BuiltinsX86Base.td"],
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_aarch64_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsAArch64.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsAArch64.td",
+    deps = [
+        ":BuiltinsAArch64BaseTdFiles",
+        ":BuiltinsBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_amdgpu_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsAMDGPU.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsAMDGPU.td",
+    deps = [
+        ":BuiltinsAMDGPUDocsTdFiles",
+        ":BuiltinsBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_bpf_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsBPF.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsBPF.td",
+    deps = [":BuiltinsBaseTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_hexagon_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsHexagon.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsHexagon.td",
+    deps = [":BuiltinsBaseTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_nvptx_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsNVPTX.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsNVPTX.td",
+    deps = [":BuiltinsBaseTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_directx_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsDirectX.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsDirectX.td",
+    deps = [":BuiltinsBaseTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_spirv_cl_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsSPIRVCL.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsSPIRVCL.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+        ":BuiltinsSPIRVBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_spirv_common_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsSPIRVCommon.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsSPIRVCommon.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+        ":BuiltinsSPIRVBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_spirv_vk_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsSPIRVVK.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsSPIRVVK.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+        ":BuiltinsSPIRVBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_riscv_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsRISCV.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsRISCV.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+        ":BuiltinsRISCVXAndesTdFiles",
+        ":BuiltinsRISCVXCVTdFiles",
+        ":BuiltinsRISCVXMIPSTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_systemz_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsSystemZ.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsSystemZ.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_x86_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsX86.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsX86.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+        ":BuiltinsX86BaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_zos_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsZOS.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsZOS.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_x86_64_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinsX86_64.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinsX86_64.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+        ":BuiltinsX86BaseTdFiles",
+    ],
+)
+
+gentbl_cc_library(
+    name = "basic_builtins_gen",
+    tbl_outs = {"include/tsuki/Basic/Builtins.inc": ["-gen-tsuki-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Builtins.td",
+    deps = [":BuiltinsBaseTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_builtin_templates_gen",
+    tbl_outs = {"include/tsuki/Basic/BuiltinTemplates.inc": ["-gen-tsuki-builtin-templates"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/BuiltinTemplates.td",
+    deps = [
+        ":BuiltinsBaseTdFiles",
+    ],
+)
+
+td_library(
+    name = "RiscvTdFiles",
+    srcs = [
+        "include/tsuki/Basic/riscv_vector_common.td",
+    ],
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_vector_builtins_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_vector_builtins.inc": ["-gen-riscv-vector-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_vector_builtin_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_vector_builtin_cg.inc": ["-gen-riscv-vector-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_vector_builtin_sema_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_vector_builtin_sema.inc": ["-gen-riscv-vector-builtin-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_sifive_vector_builtins_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_sifive_vector_builtins.inc": ["-gen-riscv-sifive-vector-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_sifive_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_sifive_vector_builtin_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_sifive_vector_builtin_cg.inc": ["-gen-riscv-sifive-vector-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_sifive_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_sifive_vector_builtin_sema_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_sifive_vector_builtin_sema.inc": ["-gen-riscv-sifive-vector-builtin-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_sifive_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_andes_vector_builtins_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_andes_vector_builtins.inc": ["-gen-riscv-andes-vector-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_andes_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_andes_vector_builtin_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_andes_vector_builtin_cg.inc": ["-gen-riscv-andes-vector-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_andes_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_riscv_andes_vector_builtin_sema_gen",
+    tbl_outs = {"include/tsuki/Basic/riscv_andes_vector_builtin_sema.inc": ["-gen-riscv-andes-vector-builtin-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_andes_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_cde_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_cde_builtins.inc": ["-gen-arm-cde-builtin-def"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_cde.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_cde_aliases_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_cde_builtin_aliases.inc": ["-gen-arm-cde-builtin-aliases"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_cde.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_cde_cg_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_cde_builtin_cg.inc": ["-gen-arm-cde-builtin-codegen"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_cde.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "basic_arm_cde_sema_gen",
+    tbl_outs = {"include/tsuki/Basic/arm_cde_builtin_sema.inc": ["-gen-arm-cde-builtin-sema"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_cde.td",
+    deps = [":ArmTdFiles"],
+)
+
+td_library(
+    name = "ASTNodeTdFiles",
+    srcs = ["include/tsuki/Basic/ASTNode.td"],
+    includes = ["include"],
+)
+
+td_library(
+    name = "BasicCoreTdFiles",
+    srcs = [
+        "include/tsuki/Basic/AttrDocs.td",
+        "include/tsuki/Basic/DeclNodes.td",
+        "include/tsuki/Basic/StmtNodes.td",
+    ],
+    includes = ["include"],
+    deps = [":ASTNodeTdFiles"],
+)
+
+td_library(
+    name = "BasicTdFiles",
+    srcs = glob(["include/tsuki/Basic/*.td"]),
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "basic_attr_gen",
+    tbl_outs = {
+        "include/tsuki/Basic/AttrHasAttributeImpl.inc": ["-gen-tsuki-attr-has-attribute-impl"],
+        "include/tsuki/Basic/AttrList.inc": ["-gen-tsuki-attr-list"],
+        "include/tsuki/Basic/AttrParsedAttrList.inc": ["-gen-tsuki-attr-parsed-attr-list"],
+        "include/tsuki/Basic/AttrSubMatchRulesList.inc": ["-gen-tsuki-attr-subject-match-rule-list"],
+        "include/tsuki/Basic/AttributeSpellingList.inc": ["-gen-attribute-spelling-list"],
+        "include/tsuki/Basic/RegularKeywordAttrInfo.inc": ["-gen-tsuki-regular-keyword-attr-info"],
+        "include/tsuki/Basic/CXX11AttributeInfo.inc": ["-gen-cxx11-attribute-info"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Attr.td",
+    deps = [":BasicCoreTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "libsema_openclbuiltins_inc_gen",
+    strip_include_prefix = "lib/Sema",
+    tbl_outs = {"lib/Sema/OpenCLBuiltins.inc": ["-gen-tsuki-opencl-builtins"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "lib/Sema/OpenCLBuiltins.td",
+)
+
+# Table definition files can be used for documentation:
+filegroup(
+    name = "all_table_defs",
+    srcs = glob(["include/**/*.td"]),
+)
+
+exports_files(
+    glob(["include/**/*.td"]),
+)
+
+write_file(
+    name = "basic_version_gen",
+    out = "include/tsuki/Basic/Version.inc",
+    content = [
+        "#define TSUKI_VERSION {}".format(PACKAGE_VERSION),
+        "#define TSUKI_VERSION_MAJOR {}".format(LLVM_VERSION_MAJOR),
+        "#define TSUKI_VERSION_MAJOR_STRING \"{}\"".format(LLVM_VERSION_MAJOR),
+        "#define TSUKI_VERSION_MINOR {}".format(LLVM_VERSION_MINOR),
+        "#define TSUKI_VERSION_PATCHLEVEL {}".format(LLVM_VERSION_PATCH),
+        "#define MAX_TSUKI_ABI_COMPAT_VERSION {}".format(LLVM_VERSION_MAJOR),
+        "#define TSUKI_VERSION_STRING \"{}\"".format(PACKAGE_VERSION),
+    ],
+)
+
+cc_library(
+    name = "config",
+    hdrs = [
+        "include/tsuki/Basic/Version.inc",
+        "include/tsuki/Config/config.h",
+    ],
+    includes = ["include"],
+    deps = [
+        # We rely on the LLVM config library to provide configuration defines.
+        "//llvm:config",
+    ],
+)
+
+# TODO: This should get replaced with something that actually generates the
+# correct version number.
+write_file(
+    name = "vcs_version_gen",
+    # This should be under lib/Basic, but because of how the include paths
+    # are passed through bazel, it's easier to drop generated files next to
+    # the other includes.
+    out = "include/VCSVersion.inc",
+    content = [
+        "#undef TSUKI_REVISION",
+    ],
+)
+
+py_binary(
+    name = "bundle_resources",
+    srcs = [
+        "utils/bundle_resources.py",
+    ],
+    main = "utils/bundle_resources.py",
+)
+
+cc_library(
+    name = "basic",
+    srcs = [
+        "include/VCSVersion.inc",
+        "include/tsuki/Basic/Version.inc",
+    ] + glob([
+        "lib/Basic/*.cpp",
+        "lib/Basic/*.h",
+        "lib/Basic/Targets/*.cpp",
+        "lib/Basic/Targets/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Basic/*.h",
+    ]),
+    copts = [
+        "-DHAVE_VCS_VERSION_INC",
+        "$(STACK_FRAME_UNLIMITED)",
+        "-I$(WORKSPACE_ROOT)/tsuki/lib/Basic",
+    ],
+    includes = ["include"],
+    textual_hdrs = [
+        # keep sorted
+        "include/tsuki/Basic/AllDiagnosticKinds.inc",
+        "include/tsuki/Basic/AttrHasAttributeImpl.inc",
+        "include/tsuki/Basic/AttrList.inc",
+        "include/tsuki/Basic/AttrSubMatchRulesList.inc",
+        "include/tsuki/Basic/BuiltinTemplates.inc",
+        "include/tsuki/Basic/DiagnosticASTKinds.inc",
+        "include/tsuki/Basic/DiagnosticAnalysisKinds.inc",
+        "include/tsuki/Basic/DiagnosticCommentKinds.inc",
+        "include/tsuki/Basic/DiagnosticCommonKinds.inc",
+        "include/tsuki/Basic/DiagnosticCrossTUKinds.inc",
+        "include/tsuki/Basic/DiagnosticDriverKinds.inc",
+        "include/tsuki/Basic/DiagnosticFrontendKinds.inc",
+        "include/tsuki/Basic/DiagnosticGroups.inc",
+        "include/tsuki/Basic/DiagnosticIndexName.inc",
+        "include/tsuki/Basic/DiagnosticInstallAPIKinds.inc",
+        "include/tsuki/Basic/DiagnosticLexKinds.inc",
+        "include/tsuki/Basic/DiagnosticParseKinds.inc",
+        "include/tsuki/Basic/DiagnosticRefactoringKinds.inc",
+        "include/tsuki/Basic/DiagnosticSemaKinds.inc",
+        "include/tsuki/Basic/DiagnosticSerializationKinds.inc",
+        "include/tsuki/Basic/DiagnosticStableIDs.inc",
+        "include/tsuki/Basic/arm_fp16.inc",
+        "include/tsuki/Basic/arm_immcheck_types.inc",
+        "include/tsuki/Basic/arm_mve_builtin_aliases.inc",
+        "include/tsuki/Basic/arm_mve_builtin_cg.inc",
+        "include/tsuki/Basic/arm_mve_builtin_sema.inc",
+        "include/tsuki/Basic/arm_mve_builtins.inc",
+        "include/tsuki/Basic/arm_neon.inc",
+        "include/tsuki/Basic/arm_sme_builtin_cg.inc",
+        "include/tsuki/Basic/arm_sme_builtins.inc",
+    ] + glob([
+        "include/tsuki/Basic/*.def",
+    ]),
+    toolchains = [":workspace_root"],
+    deps = [
+        ":basic_arm_cde_gen",
+        ":basic_arm_fp16_inc_gen",
+        ":basic_arm_mve_aliases_gen",
+        ":basic_arm_mve_cg_gen",
+        ":basic_arm_mve_inc_gen",
+        ":basic_arm_mve_sema_gen",
+        ":basic_arm_neon_inc_gen",
+        ":basic_arm_sme_builtin_cg_gen",
+        ":basic_arm_sme_builtins_gen",
+        ":basic_arm_sve_builtins_gen",
+        ":basic_arm_sve_typeflags_gen",
+        ":basic_attr_gen",
+        ":basic_builtin_templates_gen",
+        ":basic_builtins_aarch64_gen",
+        ":basic_builtins_amdgpu_gen",
+        ":basic_builtins_bpf_gen",
+        ":basic_builtins_directx_gen",
+        ":basic_builtins_gen",
+        ":basic_builtins_hexagon_gen",
+        ":basic_builtins_nvptx_gen",
+        ":basic_builtins_riscv_gen",
+        ":basic_builtins_spirv_cl_gen",
+        ":basic_builtins_spirv_common_gen",
+        ":basic_builtins_spirv_vk_gen",
+        ":basic_builtins_systemz_gen",
+        ":basic_builtins_x86_64_gen",
+        ":basic_builtins_x86_gen",
+        ":basic_builtins_zos_gen",
+        ":basic_riscv_andes_vector_builtins_gen",
+        ":basic_riscv_sifive_vector_builtins_gen",
+        ":basic_riscv_vector_builtin_cg_gen",
+        ":basic_riscv_vector_builtins_gen",
+        ":config",
+        ":diagnostic_defs_gen",
+        ":sema_attr_gen",
+        ":support",
+        "//llvm:BinaryFormat",
+        "//llvm:Core",
+        "//llvm:FrontendDebug",
+        "//llvm:FrontendDriver",
+        "//llvm:FrontendOpenMP",
+        "//llvm:Instrumentation",
+        "//llvm:MC",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:TransformUtils",
+        "//llvm:config",
+    ],
+)
+
+cc_library(
+    name = "lex",
+    srcs = glob([
+        "lib/Lex/*.cpp",
+        "lib/Lex/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Lex/*.h",
+    ]),
+    includes = ["include"],
+    textual_hdrs = glob([
+        "include/tsuki/Lex/*.def",
+    ]),
+    deps = [
+        ":basic",
+        ":config",
+        ":support",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+gentbl_cc_library(
+    name = "ast_attr_gen",
+    tbl_outs = {
+        "include/tsuki/AST/AttrVisitor.inc": ["-gen-tsuki-attr-ast-visitor"],
+        "include/tsuki/AST/Attrs.inc": ["-gen-tsuki-attr-classes"],
+        "include/tsuki/AST/AttrTextNodeDump.inc": ["-gen-tsuki-attr-text-node-dump"],
+        "include/tsuki/AST/AttrNodeTraverse.inc": ["-gen-tsuki-attr-node-traverse"],
+        "include/tsuki/AST/AttrImpl.inc": ["-gen-tsuki-attr-impl"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Attr.td",
+    deps = [":BasicCoreTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "ast_attr_doc_table_gen",
+    strip_include_prefix = "lib/AST",
+    tbl_outs = {"lib/AST/AttrDocTable.inc": ["-gen-tsuki-attr-doc-table"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Attr.td",
+    deps = [":BasicCoreTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "ast_decl_nodes_gen",
+    tbl_outs = {"include/tsuki/AST/DeclNodes.inc": ["-gen-tsuki-decl-nodes"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/DeclNodes.td",
+    deps = [":ASTNodeTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "ast_stmt_nodes_gen",
+    tbl_outs = {"include/tsuki/AST/StmtNodes.inc": ["-gen-tsuki-stmt-nodes"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/StmtNodes.td",
+    deps = [":ASTNodeTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "ast_comment_nodes_gen",
+    tbl_outs = {"include/tsuki/AST/CommentNodes.inc": ["-gen-tsuki-comment-nodes"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/CommentNodes.td",
+    deps = [":ASTNodeTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "ast_comment_command_info_gen",
+    tbl_outs = {
+        "include/tsuki/AST/CommentCommandInfo.inc": ["-gen-tsuki-comment-command-info"],
+        "include/tsuki/AST/CommentCommandList.inc": ["-gen-tsuki-comment-command-list"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/CommentCommands.td",
+)
+
+gentbl_cc_library(
+    name = "ast_comment_html_tags_gen",
+    tbl_outs = {"include/tsuki/AST/CommentHTMLTags.inc": ["-gen-tsuki-comment-html-tags"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/CommentHTMLTags.td",
+)
+
+gentbl_cc_library(
+    name = "ast_comment_html_tags_properties_gen",
+    tbl_outs = {"include/tsuki/AST/CommentHTMLTagsProperties.inc": ["-gen-tsuki-comment-html-tags-properties"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/CommentHTMLTags.td",
+)
+
+gentbl_cc_library(
+    name = "ast_comment_html_named_character_references_gen",
+    tbl_outs = {"include/tsuki/AST/CommentHTMLNamedCharacterReferences.inc": ["-gen-tsuki-comment-html-named-character-references"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/CommentHTMLNamedCharacterReferences.td",
+)
+
+gentbl_cc_library(
+    name = "ast_stmt_data_collectors_gen",
+    tbl_outs = {"include/tsuki/AST/StmtDataCollectors.inc": ["-gen-tsuki-data-collectors"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/StmtDataCollectors.td",
+)
+
+gentbl_cc_library(
+    name = "ast_bytecode_opcodes_gen",
+    strip_include_prefix = "lib/AST/ByteCode",
+    tbl_outs = {"lib/AST/ByteCode/Opcodes.inc": ["-gen-tsuki-opcodes"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "lib/AST/ByteCode/Opcodes.td",
+)
+
+gentbl_cc_library(
+    name = "ast_properties_base_gen",
+    tbl_outs = {
+        "include/tsuki/AST/AbstractBasicReader.inc": ["-gen-tsuki-basic-reader"],
+        "include/tsuki/AST/AbstractBasicWriter.inc": ["-gen-tsuki-basic-writer"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/PropertiesBase.td",
+)
+
+gentbl_cc_library(
+    name = "ast_type_properties_gen",
+    tbl_outs = {
+        "include/tsuki/AST/AbstractTypeReader.inc": ["-gen-tsuki-type-reader"],
+        "include/tsuki/AST/AbstractTypeWriter.inc": ["-gen-tsuki-type-writer"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/AST/TypeProperties.td",
+    td_srcs = [
+        "include/tsuki/AST/PropertiesBase.td",
+        "include/tsuki/Basic/TypeNodes.td",
+    ],
+    deps = [":ASTNodeTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "type_nodes_gen",
+    tbl_outs = {"include/tsuki/AST/TypeNodes.inc": ["-gen-tsuki-type-nodes"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/TypeNodes.td",
+    deps = [":ASTNodeTdFiles"],
+)
+
+workspace_root(name = "workspace_root")
+
+cc_library(
+    name = "ast",
+    srcs = glob([
+        "lib/AST/*.cpp",
+        "lib/AST/*.h",
+        "lib/AST/ByteCode/*.cpp",
+        "lib/AST/ByteCode/*.h",
+    ]) + [
+        "lib/AST/AttrDocTable.inc",
+        "lib/AST/ByteCode/Opcodes.inc",
+    ],
+    hdrs = glob([
+        "include/tsuki/AST/*.h",
+    ]),
+    copts = [
+        # FIXME: This is necessary to allow "file relative" include paths from
+        # non-generated `srcs` to find generated `srcs` above. Bazel should
+        # either make this work automatically by creating a unified tree of
+        # `srcs` or at least provide a `local_includes` that has the path
+        # translation logic of `includes` but is only used locally (similar to
+        # `local_defines` vs. `defines`). Until one of those lands, this is the
+        # least bad approach. Using `includes` is *specifically* problematic for
+        # this library because it contains files that collide easily with system
+        # headers such as `CXXABI.h`.
+        "-I$(GENDIR)/$(WORKSPACE_ROOT)/tsuki/lib/AST",
+        "-I$(GENDIR)/$(WORKSPACE_ROOT)/tsuki/lib/AST/ByteCode",
+    ],
+    textual_hdrs = [
+        "include/tsuki/AST/AttrImpl.inc",
+        "include/tsuki/AST/AttrNodeTraverse.inc",
+        "include/tsuki/AST/Attrs.inc",
+        "include/tsuki/AST/AttrTextNodeDump.inc",
+        "include/tsuki/AST/AttrVisitor.inc",
+        "include/tsuki/AST/CommentCommandInfo.inc",
+        "include/tsuki/AST/CommentCommandList.inc",
+        "include/tsuki/AST/CommentHTMLNamedCharacterReferences.inc",
+        "include/tsuki/AST/CommentHTMLTags.inc",
+        "include/tsuki/AST/CommentHTMLTagsProperties.inc",
+        "include/tsuki/AST/CommentNodes.inc",
+        "include/tsuki/AST/DeclNodes.inc",
+        "include/tsuki/AST/StmtDataCollectors.inc",
+        "include/tsuki/AST/StmtNodes.inc",
+    ] + glob([
+        "include/tsuki/AST/*.def",
+    ]),
+    toolchains = [":workspace_root"],
+    deps = [
+        ":ast_attr_doc_table_gen",
+        ":ast_attr_gen",
+        ":ast_bytecode_opcodes_gen",
+        ":ast_comment_command_info_gen",
+        ":ast_comment_html_named_character_references_gen",
+        ":ast_comment_html_tags_gen",
+        ":ast_comment_html_tags_properties_gen",
+        ":ast_comment_nodes_gen",
+        ":ast_decl_nodes_gen",
+        ":ast_properties_base_gen",
+        ":ast_stmt_data_collectors_gen",
+        ":ast_stmt_nodes_gen",
+        ":ast_type_properties_gen",
+        ":basic",
+        ":basic_builtins_gen",
+        ":lex",
+        ":support",
+        ":type_nodes_gen",
+        "//llvm:BinaryFormat",
+        "//llvm:Core",
+        "//llvm:FrontendHLSL",
+        "//llvm:FrontendOpenMP",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "index",
+    srcs = glob([
+        "lib/Index/*.cpp",
+        "lib/Index/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Index/*.h",
+        "include/tsuki-c/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":format",
+        ":frontend",
+        ":lex",
+        ":rewrite",
+        ":sema",
+        ":serialization",
+        ":unified_symbol_resolution",
+        "//llvm:Core",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "unified_symbol_resolution",
+    srcs = glob([
+        "lib/UnifiedSymbolResolution/*.cpp",
+    ]),
+    hdrs = glob([
+        "include/tsuki/UnifiedSymbolResolution/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        "//llvm:Support",
+    ],
+)
+
+run_binary(
+    name = "analysis_htmllogger_gen",
+    srcs = [
+        "lib/Analysis/FlowSensitive/HTMLLogger.css",
+        "lib/Analysis/FlowSensitive/HTMLLogger.html",
+        "lib/Analysis/FlowSensitive/HTMLLogger.js",
+    ],
+    outs = ["lib/Analysis/FlowSensitive/HTMLLogger.inc"],
+    args = [
+        "$(execpath lib/Analysis/FlowSensitive/HTMLLogger.inc)",
+        "$(execpath lib/Analysis/FlowSensitive/HTMLLogger.html)",
+        "$(execpath lib/Analysis/FlowSensitive/HTMLLogger.css)",
+        "$(execpath lib/Analysis/FlowSensitive/HTMLLogger.js)",
+    ],
+    tool = ":bundle_resources",
+)
+
+cc_library(
+    name = "analysis",
+    srcs = glob([
+        "lib/Analysis/FlowSensitive/Models/*.cpp",
+        "lib/Analysis/FlowSensitive/*.cpp",
+        "lib/Analysis/LifetimeSafety/*.cpp",
+        "lib/Analysis/LifetimeSafety/*.h",
+        "lib/Analysis/*.cpp",
+    ]) + [
+        ":analysis_htmllogger_gen",
+    ],
+    hdrs = glob([
+        "include/tsuki/Analysis/**/*.h",
+    ]),
+    includes = [
+        "include",
+        "lib/Analysis/FlowSensitive",
+    ],
+    textual_hdrs = glob([
+        "include/tsuki/Analysis/**/*.def",
+    ]),
+    deps = [
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":format",
+        ":lex",
+        ":support",
+        "//llvm:Support",
+    ],
+)
+
+gentbl_cc_library(
+    name = "sema_attr_gen",
+    tbl_outs = {
+        "include/tsuki/Sema/AttrIsTypeDependent.inc": ["-gen-tsuki-attr-is-type-dependent"],
+        "include/tsuki/Sema/AttrParsedAttrImpl.inc": ["-gen-tsuki-attr-parsed-attr-impl"],
+        "include/tsuki/Sema/AttrParsedAttrKinds.inc": ["-gen-tsuki-attr-parsed-attr-kinds"],
+        "include/tsuki/Sema/AttrSpellingListIndex.inc": ["-gen-tsuki-attr-spelling-index"],
+        "include/tsuki/Sema/AttrTemplateInstantiate.inc": ["-gen-tsuki-attr-template-instantiate"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Attr.td",
+    deps = [":BasicCoreTdFiles"],
+)
+
+cc_library(
+    name = "sema",
+    srcs = glob([
+        "lib/Sema/*.cpp",
+        "lib/Sema/*.h",
+    ]) + [
+        "//llvm:include/llvm/Frontend/OpenACC/ACC.inc",
+    ],
+    hdrs = glob([
+        "include/tsuki/Sema/*.h",
+        "include/tsuki-c/*.h",
+    ]),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    includes = ["include"],
+    textual_hdrs = [
+        "include/tsuki/Sema/AttrParsedAttrImpl.inc",
+        "include/tsuki/Sema/AttrParsedAttrKinds.inc",
+        "include/tsuki/Sema/AttrSpellingListIndex.inc",
+        "include/tsuki/Sema/AttrTemplateInstantiate.inc",
+        "lib/Sema/OpenCLBuiltins.inc",
+    ],
+    deps = [
+        ":analysis",
+        ":apinotes",
+        ":ast",
+        ":basic",
+        ":basic_arm_cde_aliases_gen",
+        ":basic_arm_cde_sema_gen",
+        ":basic_arm_sme_builtins_gen",
+        ":basic_arm_sme_builtins_za_state_gen",
+        ":basic_arm_sme_sema_rangechecks_gen",
+        ":basic_arm_sme_streaming_attrs_gen",
+        ":basic_arm_sve_builtins_gen",
+        ":basic_arm_sve_sema_rangechecks_gen",
+        ":basic_arm_sve_streaming_attrs_gen",
+        ":basic_builtins_gen",
+        ":basic_riscv_andes_vector_builtin_sema_gen",
+        ":basic_riscv_sifive_vector_builtin_sema_gen",
+        ":basic_riscv_vector_builtin_sema_gen",
+        ":edit",
+        ":lex",
+        ":libsema_openclbuiltins_inc_gen",
+        ":sema_attr_gen",
+        ":support",
+        ":type_nodes_gen",
+        "//llvm:AllTargetsAsmParsers",
+        "//llvm:AllTargetsCodeGens",
+        "//llvm:Core",
+        "//llvm:Demangle",
+        "//llvm:FrontendHLSL",
+        "//llvm:FrontendOpenMP",
+        "//llvm:MC",
+        "//llvm:MCParser",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+gentbl_cc_library(
+    name = "parse_attr_gen",
+    tbl_outs = {
+        "include/tsuki/Parse/AttrParserStringSwitches.inc": ["-gen-tsuki-attr-parser-string-switches"],
+        "include/tsuki/Parse/AttrSubMatchRulesParserStringSwitches.inc": ["-gen-tsuki-attr-subject-match-rules-parser-string-switches"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Attr.td",
+    deps = [":BasicCoreTdFiles"],
+)
+
+cc_library(
+    name = "parse",
+    srcs = glob([
+        "lib/Parse/*.cpp",
+    ]),
+    hdrs = [
+        "include/tsuki/Parse/AttrParserStringSwitches.inc",
+        "include/tsuki/Parse/AttrSubMatchRulesParserStringSwitches.inc",
+    ] + glob(["include/tsuki/Parse/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        ":parse_attr_gen",
+        ":sema",
+        "//llvm:FrontendHLSL",
+        "//llvm:FrontendOpenMP",
+        "//llvm:MC",
+        "//llvm:MCParser",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "ast_matchers",
+    srcs = glob([
+        "lib/ASTMatchers/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/ASTMatchers/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        ":support",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "ast_matchers_dynamic",
+    srcs = glob([
+        "lib/ASTMatchers/Dynamic/*.cpp",
+        "lib/ASTMatchers/Dynamic/*.h",
+    ]),
+    hdrs = glob(["include/tsuki/ASTMatchers/Dynamic/*.h"]),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        "//llvm:FrontendOpenMP",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "rewrite",
+    srcs = glob([
+        "lib/Rewrite/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/Rewrite/Core/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":edit",
+        ":lex",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "testing",
+    testonly = 1,
+    srcs = glob([
+        "lib/Testing/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/Testing/*.h"]),
+    includes = ["include"],
+    textual_hdrs = [
+        "include/tsuki/Testing/TestLanguage.def",
+    ],
+    deps = [
+        ":basic",
+        ":frontend",
+        "//llvm:MC",
+        "//llvm:Support",
+        "//third-party/unittest:gtest",
+    ],
+)
+
+cc_library(
+    name = "tooling_core",
+    srcs = glob([
+        "lib/Tooling/Core/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/Tooling/Core/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        ":rewrite",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "tooling_headers",
+    hdrs = glob([
+        "include/tsuki/Tooling/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":dependency_scanning",
+        ":frontend",
+        ":support",
+        ":tooling_core",
+        "//llvm:Option",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "tooling",
+    srcs = glob([
+        "lib/Tooling/*.cpp",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Tooling/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":dependency_scanning",
+        ":driver",
+        ":format",
+        ":frontend",
+        ":lex",
+        ":options",
+        ":rewrite",
+        ":support",
+        ":tooling_core",
+        "//llvm:Option",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "tooling_inclusions",
+    srcs = glob([
+        "lib/Tooling/Inclusions/**/*.cpp",
+        "lib/Tooling/Inclusions/**/*.inc",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Tooling/Inclusions/**/*.h",
+    ]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        ":rewrite",
+        ":tooling_core",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "tooling_refactoring",
+    srcs = glob([
+        "lib/Tooling/Refactoring/**/*.cpp",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Tooling/Refactoring/**/*.h",
+    ]),
+    deps = [
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":format",
+        ":frontend",
+        ":index",
+        ":lex",
+        ":rewrite",
+        ":tooling",
+        ":tooling_core",
+        ":unified_symbol_resolution",
+        "//llvm:Support",
+    ],
+)
+
+td_library(
+    name = "ToolingSyntaxTdFiles",
+    srcs = ["include/tsuki/Tooling/Syntax/Syntax.td"],
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "tooling_syntax_gen",
+    tbl_outs = {
+        "include/tsuki/Tooling/Syntax/Nodes.inc": ["-gen-tsuki-syntax-node-list"],
+        "include/tsuki/Tooling/Syntax/NodeClasses.inc": ["-gen-tsuki-syntax-node-classes"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Tooling/Syntax/Nodes.td",
+    deps = [":ToolingSyntaxTdFiles"],
+)
+
+cc_library(
+    name = "tooling_syntax",
+    srcs = glob(["lib/Tooling/Syntax/**/*.cpp"]),
+    hdrs = glob(["include/tsuki/Tooling/Syntax/**/*.h"]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        ":tooling_core",
+        ":tooling_syntax_gen",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "dependency_scanning",
+    srcs = glob([
+        "lib/DependencyScanning/**/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/DependencyScanning/**/*.h"]),
+    deps = [
+        ":basic",
+        ":frontend",
+        ":lex",
+        ":serialization",
+        "//llvm:Option",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "transformer",
+    srcs = glob(["lib/Tooling/Transformer/**/*.cpp"]),
+    hdrs = glob(["include/tsuki/Tooling/Transformer/**/*.h"]),
+    deps = [
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":lex",
+        ":rewrite",
+        ":tooling_refactoring",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "ast-diff",
+    srcs = glob(["lib/Tooling/ASTDiff/*.cpp"]),
+    hdrs = glob(["include/tsuki/Tooling/ASTDiff/*.h"]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "crosstu",
+    srcs = glob(["lib/CrossTU/*.cpp"]),
+    hdrs = glob(["include/tsuki/CrossTU/*.h"]),
+    deps = [
+        ":analysis",
+        ":ast",
+        ":basic",
+        ":driver",
+        ":frontend",
+        ":index",
+        ":unified_symbol_resolution",
+        "//llvm:Option",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "format",
+    srcs = glob(
+        [
+            "lib/Format/*.cpp",
+            "lib/Format/*.h",
+        ],
+    ),
+    hdrs = glob([
+        "include/tsuki/Format/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        ":basic",
+        ":lex",
+        ":tooling_core",
+        ":tooling_inclusions",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "edit",
+    srcs = glob(["lib/Edit/*.cpp"]),
+    hdrs = glob(["include/tsuki/Edit/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "static_analyzer_core_options",
+    hdrs = [
+        "include/tsuki/StaticAnalyzer/Core/AnalyzerOptions.h",
+    ],
+    textual_hdrs = [
+        "include/tsuki/StaticAnalyzer/Core/Analyses.def",
+        "include/tsuki/StaticAnalyzer/Core/AnalyzerOptions.def",
+    ],
+    deps = [
+        ":analysis",
+        ":basic",
+        ":static_analyzer_checkers_gen",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "static_analyzer_core",
+    srcs = glob([
+        "lib/StaticAnalyzer/Core/**/*.cpp",
+        "lib/StaticAnalyzer/Core/**/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/StaticAnalyzer/Core/**/*.h",
+    ]),
+    includes = ["include"],
+    textual_hdrs = glob([
+        "include/tsuki/StaticAnalyzer/Core/**/*.def",
+    ]),
+    deps = [
+        ":analysis",
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":crosstu",
+        ":driver",
+        ":frontend",
+        ":index",
+        ":lex",
+        ":rewrite",
+        ":static_analyzer_checkers_gen",
+        ":tooling",
+        ":tooling_core",
+        ":unified_symbol_resolution",
+        "//llvm:Support",
+    ],
+)
+
+td_library(
+    name = "CheckerBaseTdFiles",
+    srcs = [
+        "include/tsuki/StaticAnalyzer/Checkers/CheckerBase.td",
+    ],
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "static_analyzer_checkers_gen",
+    tbl_outs = {"include/tsuki/StaticAnalyzer/Checkers/Checkers.inc": ["-gen-tsuki-sa-checkers"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/StaticAnalyzer/Checkers/Checkers.td",
+    deps = [":CheckerBaseTdFiles"],
+)
+
+cc_library(
+    name = "static_analyzer_checkers",
+    srcs = glob([
+        "lib/StaticAnalyzer/Checkers/**/*.cpp",
+        "lib/StaticAnalyzer/Checkers/**/*.h",
+    ]),
+    hdrs = [
+        "include/tsuki/StaticAnalyzer/Checkers/Checkers.inc",
+    ] + glob([
+        "include/tsuki/StaticAnalyzer/Checkers/**/*.h",
+    ]),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    includes = ["include"],
+    deps = [
+        ":analysis",
+        ":ast",
+        ":ast_matchers",
+        ":basic",
+        ":driver",
+        ":lex",
+        ":static_analyzer_checkers_gen",
+        ":static_analyzer_core",
+        "//llvm:Support",
+    ],
+)
+
+td_library(
+    name = "FlangOptionsTdFiles",
+    srcs = ["include/tsuki/Options/FlangOptions.td"],
+    includes = ["include"],
+)
+
+gentbl_cc_library(
+    name = "driver_options_inc_gen",
+    tbl_outs = {"include/tsuki/Options/Options.inc": ["-gen-opt-parser-defs"]},
+    tblgen = "//llvm:llvm-tblgen",
+    td_file = "include/tsuki/Options/Options.td",
+    deps = [
+        ":FlangOptionsTdFiles",
+        "//llvm:OptParserTdFiles",
+    ],
+)
+
+cc_library(
+    name = "options",
+    srcs = glob(["lib/Options/*.cpp"]),
+    hdrs = glob(["include/tsuki/Options/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":basic",
+        ":config",
+        ":driver_options_inc_gen",
+        ":static_analyzer_checkers_gen",
+        "//llvm:Option",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "driver",
+    srcs = glob(
+        [
+            "lib/Driver/*.cpp",
+            "lib/Driver/ToolChains/*.cpp",
+            "lib/Driver/ToolChains/*.h",
+            "lib/Driver/ToolChains/Arch/*.cpp",
+            "lib/Driver/ToolChains/Arch/*.h",
+        ],
+        exclude = [
+            "lib/Driver/ToolChains/MSVCSetupApi.h",
+        ],
+    ),
+    hdrs = glob([
+        "include/tsuki/Driver/*.h",
+    ]),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    includes = [
+        "include",
+        # TODO: This is likely a layering issue, but files in Arch are currently
+        # directly #including "Tools.h".
+        "lib/Driver",
+    ],
+    linkopts = select({
+        "//llvm:is_windows_tsuki_mingw": ["-lversion"],
+        "//llvm:is_windows_tsuki_cl": ["version.lib"],
+        "//llvm:is_windows_msvc": ["version.lib"],
+        "//conditions:default": [],
+    }),
+    textual_hdrs = glob([
+        "include/tsuki/Driver/*.def",
+    ]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":config",
+        ":dependency_scanning",
+        ":driver_options_inc_gen",
+        ":frontend",
+        ":lex",
+        ":options",
+        ":parse",
+        ":scalable_static_analysis_analyses",
+        ":scalable_static_analysis_core",
+        ":scalable_static_analysis_frontend",
+        ":scalable_static_analysis_source_transformation",
+        ":serialization",
+        ":static_analyzer_checkers_gen",
+        "//llvm:BinaryFormat",
+        "//llvm:FrontendDebug",
+        "//llvm:Instrumentation",
+        "//llvm:MC",
+        "//llvm:Object",
+        "//llvm:Option",
+        "//llvm:ProfileData",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:WindowsDriver",
+        "//llvm:config",
+    ],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_neon_gen",
+    tbl_outs = {"lib/Headers/arm_neon.h": ["-gen-arm-neon"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_neon.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_fp16_gen",
+    tbl_outs = {"lib/Headers/arm_fp16.h": ["-gen-arm-fp16"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_fp16.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_mve_gen",
+    tbl_outs = {"lib/Headers/arm_mve.h": ["-gen-arm-mve-header"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_mve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_cde_gen",
+    tbl_outs = {"lib/Headers/arm_cde.h": ["-gen-arm-cde-header"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_cde.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_sve_gen",
+    tbl_outs = {"lib/Headers/arm_sve.h": ["-gen-arm-sve-header"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sve.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_bf16_gen",
+    tbl_outs = {"lib/Headers/arm_bf16.h": ["-gen-arm-bf16"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_bf16.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_sme_gen",
+    tbl_outs = {"lib/Headers/arm_sme.h": ["-gen-arm-sme-header"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_sme.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_arm_vector_type_gen",
+    tbl_outs = {"lib/Headers/arm_vector_types.h": ["-gen-arm-vector-type"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/arm_neon.td",
+    deps = [":ArmTdFiles"],
+)
+
+gentbl_cc_library(
+    name = "headers_riscv_vector",
+    tbl_outs = {"lib/Headers/riscv_vector.h": ["-gen-riscv-vector-header"]},
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/riscv_vector.td",
+    deps = [":RiscvTdFiles"],
+)
+
+# We generate the set of builtin headers under a special subdirectory in the
+# 'bin' section of the bazel output so that they can be used as data
+# dependencies. It requires listing explicitly all the generated inputs here.
+builtin_headers = glob(
+    ["lib/Headers/**/*.h"],
+    exclude = [
+        # FIXME: They are not handled in CMake side.
+        "lib/Headers/openmp_wrappers/stdlib.h",
+        "lib/Headers/openmp_wrappers/time.h",
+        "lib/Headers/ppc_wrappers/nmmintrin.h",
+    ],
+) + [
+    # keep sorted
+    "lib/Headers/arm_bf16.h",
+    "lib/Headers/arm_cde.h",
+    "lib/Headers/arm_fp16.h",
+    "lib/Headers/arm_mve.h",
+    "lib/Headers/arm_neon.h",
+    "lib/Headers/arm_sme.h",
+    "lib/Headers/arm_sve.h",
+    "lib/Headers/arm_vector_types.h",
+    "lib/Headers/cuda_wrappers/algorithm",
+    "lib/Headers/cuda_wrappers/complex",
+    "lib/Headers/cuda_wrappers/new",
+    "lib/Headers/module.modulemap",
+    "lib/Headers/openmp_wrappers/cmath",
+    "lib/Headers/openmp_wrappers/complex",
+    "lib/Headers/openmp_wrappers/new",
+    "lib/Headers/riscv_vector.h",
+]
+
+filegroup(
+    name = "builtin_headers_files",
+    srcs = builtin_headers,
+)
+
+genrule(
+    name = "builtin_headers_gen",
+    srcs = builtin_headers,
+    outs = [hdr.replace("lib/Headers/", "staging/include/") for hdr in builtin_headers],
+    cmd = """
+       for src in $(SRCS); do
+         relsrc=$${src#*"$(WORKSPACE_ROOT)"/tsuki/lib/Headers}
+         target=$(@D)/staging/include/$$relsrc
+         mkdir -p $$(dirname $$target)
+         cp $$src $$target
+       done""",
+    output_to_bindir = 1,
+    toolchains = [":workspace_root"],
+)
+
+cc_library(
+    name = "frontend",
+    srcs = glob([
+        "lib/Frontend/*.cpp",
+        "lib/Frontend/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Frontend/*.h",
+    ]),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    data = [":builtin_headers_gen"],
+    includes = ["include"],
+    deps = [
+        ":apinotes",
+        ":ast",
+        ":basic",
+        ":config",
+        ":driver_options_inc_gen",
+        ":edit",
+        ":lex",
+        ":options",
+        ":parse",
+        ":sema",
+        ":serialization",
+        ":static_analyzer_core_options",
+        ":support",
+        "//llvm:BinaryFormat",
+        "//llvm:BitReader",
+        "//llvm:BitstreamReader",
+        "//llvm:BitstreamWriter",
+        "//llvm:Core",
+        "//llvm:FrontendDebug",
+        "//llvm:Linker",
+        "//llvm:MC",
+        "//llvm:Option",
+        "//llvm:Plugins",
+        "//llvm:ProfileData",
+        "//llvm:Remarks",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:TextAPI",
+        "//llvm:config",
+    ],
+)
+
+cc_library(
+    name = "frontend_rewrite",
+    srcs = glob([
+        "lib/Frontend/Rewrite/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/Rewrite/Frontend/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":config",
+        ":edit",
+        ":frontend",
+        ":lex",
+        ":parse",
+        ":rewrite",
+        ":serialization",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "interpreter",
+    srcs = glob(
+        [
+            "lib/Interpreter/*.cpp",
+            "lib/Interpreter/*.h",
+        ],
+        exclude = [
+            "lib/Interpreter/Wasm.cpp",
+            "lib/Interpreter/Wasm.h",
+        ],
+    ),
+    hdrs = glob(["include/tsuki/Interpreter/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":analysis",
+        ":ast",
+        ":basic",
+        ":codegen",
+        ":driver",
+        ":edit",
+        ":frontend",
+        ":frontend_tool",
+        ":lex",
+        ":options",
+        ":parse",
+        ":sema",
+        ":serialization",
+        "//llvm:AllTargetsAsmParsers",
+        "//llvm:AllTargetsCodeGens",
+        "//llvm:Core",
+        "//llvm:ExecutionEngine",
+        "//llvm:JITLink",
+        "//llvm:MC",
+        "//llvm:Option",
+        "//llvm:OrcDebugging",
+        "//llvm:OrcJIT",
+        "//llvm:OrcShared",
+        "//llvm:OrcTargetProcess",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:TransformUtils",
+        "//llvm:config",
+    ],
+)
+
+cc_library(
+    name = "codegen",
+    srcs = glob([
+        "lib/CodeGen/**/*.cpp",
+        "lib/CodeGen/**/*.h",
+    ]),
+    hdrs = glob(["include/tsuki/CodeGen/*.h"]),
+    copts = ["$(STACK_FRAME_UNLIMITED)"],
+    includes = [
+        "include",
+        "lib/CodeGen",
+    ],
+    deps = [
+        ":analysis",
+        ":ast",
+        ":basic",
+        ":basic_arm_cde_cg_gen",
+        ":basic_arm_sme_builtin_cg_gen",
+        ":basic_arm_sve_builtin_cg_gen",
+        ":basic_riscv_andes_vector_builtin_cg_gen",
+        ":basic_riscv_sifive_vector_builtin_cg_gen",
+        ":basic_riscv_vector_builtin_cg_gen",
+        ":driver",
+        ":frontend",
+        ":lex",
+        ":sema",
+        ":serialization",
+        ":type_nodes_gen",
+        "//llvm:ABI",
+        "//llvm:AllTargetsAsmParsers",
+        "//llvm:Analysis",
+        "//llvm:BinaryFormat",
+        "//llvm:BitReader",
+        "//llvm:BitWriter",
+        "//llvm:BitstreamReader",
+        "//llvm:CodeGen",
+        "//llvm:Core",
+        "//llvm:Coroutines",
+        "//llvm:Coverage",
+        "//llvm:DebugInfoDWARF",
+        "//llvm:Demangle",
+        "//llvm:FrontendDriver",
+        "//llvm:FrontendHLSL",
+        "//llvm:FrontendOffloading",
+        "//llvm:FrontendOpenMP",
+        "//llvm:HipStdPar",
+        "//llvm:IPO",
+        "//llvm:IRPrinter",
+        "//llvm:IRReader",
+        "//llvm:InstCombine",
+        "//llvm:Instrumentation",
+        "//llvm:LTO",
+        "//llvm:Linker",
+        "//llvm:MC",
+        "//llvm:ObjCARC",
+        "//llvm:Object",
+        "//llvm:Passes",
+        "//llvm:Plugins",
+        "//llvm:ProfileData",
+        "//llvm:Scalar",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:TransformUtils",
+        "//llvm:config",
+    ],
+)
+
+cc_library(
+    name = "static_analyzer_frontend",
+    srcs = glob([
+        "lib/StaticAnalyzer/Frontend/**/*.cpp",
+        "lib/StaticAnalyzer/Frontend/**/*.h",
+    ]),
+    hdrs = glob(["include/tsuki/StaticAnalyzer/Frontend/**/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":analysis",
+        ":ast",
+        ":basic",
+        ":crosstu",
+        ":driver",
+        ":frontend",
+        ":lex",
+        ":rewrite",
+        ":serialization",
+        ":static_analyzer_checkers",
+        ":static_analyzer_core",
+        ":tooling",
+        ":tooling_core",
+        "//llvm:Support",
+    ],
+)
+
+gentbl_cc_library(
+    name = "serialization_attr_gen",
+    tbl_outs = {
+        "include/tsuki/Serialization/AttrPCHRead.inc": ["-gen-tsuki-attr-pch-read"],
+        "include/tsuki/Serialization/AttrPCHWrite.inc": ["-gen-tsuki-attr-pch-write"],
+    },
+    tblgen = ":tsuki-tblgen",
+    td_file = "include/tsuki/Basic/Attr.td",
+    deps = [":BasicCoreTdFiles"],
+)
+
+cc_library(
+    name = "support",
+    srcs = glob([
+        "lib/Support/*.cpp",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Support/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "directory_watcher",
+    srcs = glob([
+        "lib/DirectoryWatcher/*.cpp",
+        "lib/DirectoryWatcher/*.h",
+    ]) + select({
+        "@platforms//os:windows": glob(["lib/DirectoryWatcher/windows/*.cpp"]),
+        "@platforms//os:macos": glob(["lib/DirectoryWatcher/mac/*.cpp"]),
+        "@platforms//os:linux": glob(["lib/DirectoryWatcher/linux/*.cpp"]),
+        "//conditions:default": glob(["lib/DirectoryWatcher/default/*.cpp"]),
+    }),
+    hdrs = glob([
+        "include/tsuki/DirectoryWatcher/*.h",
+    ]),
+    includes = [
+        "include",
+        "lib/DirectoryWatcher",
+    ],
+    linkopts = select({
+        "@platforms//os:macos": ["-Wl,-framework,CoreServices"],
+        "//conditions:default": [],
+    }),
+    deps = [
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "install_api",
+    srcs = glob([
+        "lib/InstallAPI/*.cpp",
+        "lib/InstallAPI/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/InstallAPI/*.h",
+    ]),
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":frontend",
+        ":support",
+        "//llvm:Core",
+        "//llvm:Demangle",
+        "//llvm:Support",
+        "//llvm:TextAPI",
+        "//llvm:TextAPIBinaryReader",
+    ],
+)
+
+cc_library(
+    name = "serialization",
+    srcs = [
+        "include/tsuki/Serialization/AttrPCHRead.inc",
+        "include/tsuki/Serialization/AttrPCHWrite.inc",
+    ] + glob([
+        "lib/Serialization/*.cpp",
+        "lib/Serialization/*.h",
+    ]),
+    hdrs = glob([
+        "include/tsuki/Serialization/*.h",
+    ]),
+    includes = ["include"],
+    textual_hdrs = glob([
+        "include/tsuki/Serialization/*.def",
+    ]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":lex",
+        ":sema",
+        ":serialization_attr_gen",
+        ":type_nodes_gen",
+        "//llvm:BitReader",
+        "//llvm:BitWriter",
+        "//llvm:BitstreamReader",
+        "//llvm:BitstreamWriter",
+        "//llvm:FrontendOpenMP",
+        "//llvm:Object",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "frontend_tool",
+    srcs = glob([
+        "lib/FrontendTool/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/FrontendTool/*.h"]),
+    includes = ["include"],
+    deps = [
+        ":basic",
+        ":codegen",
+        ":config",
+        ":driver",
+        ":extract_api",
+        ":frontend",
+        ":frontend_rewrite",
+        ":options",
+        ":scalable_static_analysis_core",
+        ":scalable_static_analysis_frontend",
+        ":scalable_static_analysis_source_transformation",
+        ":static_analyzer_frontend",
+        "//llvm:Option",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "libtsuki_static",
+    srcs = glob([
+        "tools/libtsuki/*.cpp",
+        "tools/libtsuki/*.h",
+    ]),
+    hdrs = glob(["include/tsuki-c/*.h"]),
+    defines = ["CINDEX_NO_EXPORTS"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":codegen",
+        ":config",
+        ":driver",
+        ":extract_api",
+        ":frontend",
+        ":index",
+        ":lex",
+        ":options",
+        ":rewrite",
+        ":sema",
+        ":serialization",
+        ":tooling",
+        ":unified_symbol_resolution",
+        "//llvm:BitstreamReader",
+        "//llvm:FrontendOpenMP",
+        "//llvm:Support",
+        "//llvm:config",
+    ],
+)
+
+cc_plugin_library(
+    name = "libtsuki",
+    srcs = glob([
+        "tools/libtsuki/*.cpp",
+        "tools/libtsuki/*.h",
+    ]),
+    hdrs = glob(["include/tsuki-c/*.h"]),
+    copts = select({
+        "@platforms//os:windows": ["-D_CINDEX_LIB_"],
+        "//conditions:default": [],
+    }),
+    strip_include_prefix = "include",
+    deps = [
+        ":ast",
+        ":basic",
+        ":codegen",
+        ":config",
+        ":driver",
+        ":extract_api",
+        ":frontend",
+        ":index",
+        ":lex",
+        ":options",
+        ":rewrite",
+        ":sema",
+        ":serialization",
+        ":tooling",
+        ":unified_symbol_resolution",
+        "//llvm:BitstreamReader",
+        "//llvm:FrontendOpenMP",
+        "//llvm:Support",
+        "//llvm:config",
+    ],
+)
+
+filegroup(
+    name = "python-sources",
+    srcs = [
+        "bindings/python/tsuki/cindex.py",
+    ],
+)
+
+filegroup(
+    name = "python-cindex-examples",
+    srcs = [
+        "bindings/python/examples/cindex/cindex-dump.py",
+        "bindings/python/examples/cindex/cindex-includes.py",
+    ],
+)
+
+cc_binary(
+    name = "c-index-test",
+    testonly = 1,
+    srcs = [
+        "tools/c-index-test/c-index-test.c",
+        "tools/c-index-test/core_main.cpp",
+    ],
+    copts = [
+        "-Wno-uninitialized",
+    ],
+    stamp = 0,
+    deps = [
+        ":ast",
+        ":basic",
+        ":codegen",
+        ":config",
+        ":driver",
+        ":frontend",
+        ":index",
+        ":lex",
+        ":libtsuki",
+        ":serialization",
+        ":unified_symbol_resolution",
+        "//llvm:Core",
+        "//llvm:MC",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "apinotes",
+    srcs = glob([
+        "lib/APINotes/*.cpp",
+        "lib/APINotes/*.h",
+    ]),
+    hdrs = glob(["include/tsuki/APINotes/*.h"]),
+    deps = [
+        ":basic",
+        "//llvm:BitWriter",
+        "//llvm:BitstreamReader",
+        "//llvm:BitstreamWriter",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "apinotes-test",
+    testonly = 1,
+    srcs = ["tools/apinotes-test/APINotesTest.cpp"],
+    stamp = 0,
+    deps = [
+        ":apinotes",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-import-test",
+    testonly = 1,
+    srcs = glob([
+        "tools/tsuki-import-test/*.cpp",
+    ]),
+    stamp = 0,
+    deps = [
+        ":ast",
+        ":basic",
+        ":codegen",
+        ":driver",
+        ":frontend",
+        ":lex",
+        ":parse",
+        "//llvm:Core",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "tsuki-driver",
+    srcs = glob(["tools/driver/*.cpp"]),
+    copts = [
+        # Disable stack frame size checks in the driver because
+        # tsuki::ensureStackAddressSpace allocates a large array on the stack.
+        "$(STACK_FRAME_UNLIMITED)",
+    ],
+    deps = [
+        ":analysis",
+        ":ast",
+        ":basic",
+        ":codegen",
+        ":config",
+        ":driver",
+        ":frontend",
+        ":frontend_rewrite",
+        ":frontend_tool",
+        ":lex",
+        ":options",
+        ":parse",
+        ":sema",
+        ":serialization",
+        ":static_analyzer_frontend",
+        "//llvm:AllTargetsAsmParsers",
+        "//llvm:AllTargetsCodeGens",
+        "//llvm:BitReader",
+        "//llvm:BitWriter",
+        "//llvm:CodeGen",
+        "//llvm:Core",
+        "//llvm:IPO",
+        "//llvm:MC",
+        "//llvm:MCParser",
+        "//llvm:Option",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:TransformUtils",
+        "//llvm:config",
+    ],
+)
+
+llvm_driver_cc_binary(
+    name = "tsuki",
+    needs_posix_utility_signal_handling = True,
+    stamp = 0,
+    deps = [":tsuki-driver"],
+)
+
+cc_binary(
+    name = "diagtool",
+    srcs = glob([
+        "tools/diagtool/*.cpp",
+        "tools/diagtool/*.h",
+    ]),
+    stamp = 0,
+    deps = [
+        ":basic",
+        ":diagnostic_defs_gen",
+        ":driver",
+        ":frontend",
+        ":lex",
+        ":sema",
+        "//llvm:Support",
+    ],
+)
+
+filegroup(
+    name = "exploded_graph_rewriter",
+    testonly = 1,
+    data = ["utils/analyzer/exploded-graph-rewriter.py"],
+)
+
+filegroup(
+    name = "module-deps-to-rsp",
+    testonly = 1,
+    data = ["utils/module-deps-to-rsp.py"],
+)
+
+filegroup(
+    name = "hmaptool",
+    testonly = 1,
+    data = ["utils/hmaptool/hmaptool"],
+)
+
+binary_alias(
+    name = "tsuki++",
+    binary = ":tsuki",
+)
+
+binary_alias(
+    name = "tsuki-cl",
+    binary = ":tsuki",
+)
+
+cc_binary(
+    name = "tsuki-check",
+    srcs = ["tools/tsuki-check/TsukiCheck.cpp"],
+    stamp = 0,
+    deps = [
+        ":ast",
+        ":codegen",
+        ":driver",
+        ":frontend",
+        ":frontend_rewrite",
+        ":options",
+        ":serialization",
+        ":static_analyzer_frontend",
+        ":tooling",
+        ":tooling_syntax",
+        "//llvm:Option",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-format",
+    srcs = [
+        "lib/Format/MatchFilePath.h",
+        "tools/tsuki-format/TsukiFormat.cpp",
+    ],
+    stamp = 0,
+    deps = [
+        ":basic",
+        ":format",
+        ":frontend",
+        ":rewrite",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-diff",
+    srcs = glob(["tools/tsuki-diff/*.cpp"]),
+    stamp = 0,
+    deps = [
+        ":ast-diff",
+        ":tooling",
+        "//llvm:Support",
+    ],
+)
+
+gentbl_cc_library(
+    name = "nvlink_wrapper_opts_gen",
+    strip_include_prefix = "tools/tsuki-nvlink-wrapper",
+    tbl_outs = {"tools/tsuki-nvlink-wrapper/NVLinkOpts.inc": ["-gen-opt-parser-defs"]},
+    tblgen = "//llvm:llvm-tblgen",
+    td_file = "tools/tsuki-nvlink-wrapper/NVLinkOpts.td",
+    deps = ["//llvm:OptParserTdFiles"],
+)
+
+cc_binary(
+    name = "tsuki-nvlink-wrapper",
+    srcs = glob(["tools/tsuki-nvlink-wrapper/*.cpp"]),
+    stamp = 0,
+    deps = [
+        ":basic",
+        ":driver",
+        ":nvlink_wrapper_opts_gen",
+        ":tooling",
+        "//llvm:BinaryFormat",
+        "//llvm:BitWriter",
+        "//llvm:CodeGen",
+        "//llvm:Core",
+        "//llvm:FrontendOffloading",
+        "//llvm:LTO",
+        "//llvm:Object",
+        "//llvm:Option",
+        "//llvm:Remarks",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-offload-bundler",
+    srcs = glob(["tools/tsuki-offload-bundler/*.cpp"]),
+    stamp = 0,
+    deps = [
+        ":basic",
+        ":driver",
+        ":tooling",
+        "//llvm:BitWriter",
+        "//llvm:Core",
+        "//llvm:Object",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+gentbl_cc_library(
+    name = "linker_wrapper_opts_gen",
+    strip_include_prefix = "tools/tsuki-linker-wrapper",
+    tbl_outs = {"tools/tsuki-linker-wrapper/LinkerWrapperOpts.inc": ["-gen-opt-parser-defs"]},
+    tblgen = "//llvm:llvm-tblgen",
+    td_file = "tools/tsuki-linker-wrapper/LinkerWrapperOpts.td",
+    deps = ["//llvm:OptParserTdFiles"],
+)
+
+cc_binary(
+    name = "tsuki-linker-wrapper",
+    srcs = [
+        "tools/tsuki-linker-wrapper/TsukiLinkerWrapper.cpp",
+    ],
+    copts = [
+        "-I$(GENDIR)/$(WORKSPACE_ROOT)/tsuki/tools/tsuki-linker-wrapper",
+    ],
+    stamp = 0,
+    toolchains = [":workspace_root"],
+    deps = [
+        ":basic",
+        ":linker_wrapper_opts_gen",
+        "//llvm:AllTargetsAsmParsers",
+        "//llvm:Analysis",
+        "//llvm:BinaryFormat",
+        "//llvm:BitWriter",
+        "//llvm:CodeGen",
+        "//llvm:Core",
+        "//llvm:FrontendOffloading",
+        "//llvm:IRReader",
+        "//llvm:LTO",
+        "//llvm:MC",
+        "//llvm:Object",
+        "//llvm:Option",
+        "//llvm:Passes",
+        "//llvm:Plugins",
+        "//llvm:Remarks",
+        "//llvm:Support",
+        "//llvm:Target",
+        "//llvm:TargetParser",
+        "//llvm:TransformUtils",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-refactor",
+    srcs = glob([
+        "tools/tsuki-refactor/*.cpp",
+        "tools/tsuki-refactor/*.h",
+    ]),
+    stamp = 0,
+    deps = [
+        ":ast",
+        ":basic",
+        ":format",
+        ":frontend",
+        ":lex",
+        ":rewrite",
+        ":tooling",
+        ":tooling_refactoring",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-repl",
+    srcs = glob(["tools/tsuki-repl/*.cpp"]),
+    stamp = 0,
+    deps = [
+        ":basic",
+        ":config",
+        ":frontend",
+        ":interpreter",
+        ":lex",
+        ":sema",
+        ":tooling",
+        "//llvm:Core",
+        "//llvm:LineEditor",
+        "//llvm:Option",
+        "//llvm:OrcDebugging",
+        "//llvm:OrcJIT",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-extdef-mapping",
+    srcs = glob(["tools/tsuki-extdef-mapping/*.cpp"]),
+    stamp = 0,
+    deps = [
+        ":ast",
+        ":basic",
+        ":crosstu",
+        ":frontend",
+        ":tooling",
+        "//llvm:Support",
+    ],
+)
+
+gentbl_cc_library(
+    name = "ScanDepsTableGen",
+    strip_include_prefix = "tools/tsuki-scan-deps",
+    tbl_outs = {"tools/tsuki-scan-deps/Opts.inc": ["-gen-opt-parser-defs"]},
+    tblgen = "//llvm:llvm-tblgen",
+    td_file = "tools/tsuki-scan-deps/Opts.td",
+    deps = ["//llvm:OptParserTdFiles"],
+)
+
+cc_library(
+    name = "tsuki-scan-deps-lib",
+    srcs = glob(["tools/tsuki-scan-deps/*.cpp"]),
+    deps = [
+        ":ScanDepsTableGen",
+        ":dependency_scanning",
+        ":driver",
+        ":frontend",
+        ":tooling",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+llvm_driver_cc_binary(
+    name = "tsuki-scan-deps",
+    stamp = 0,
+    deps = [":tsuki-scan-deps-lib"],
+)
+
+cc_library(
+    name = "extract_api",
+    srcs = glob([
+        "lib/ExtractAPI/**/*.cpp",
+    ]),
+    hdrs = glob([
+        "include/tsuki/ExtractAPI/**/*.h",
+    ]) + [
+        "include/tsuki/ExtractAPI/APIRecords.inc",
+    ],
+    includes = ["include"],
+    deps = [
+        ":ast",
+        ":basic",
+        ":frontend",
+        ":index",
+        ":install_api",
+        ":lex",
+        ":unified_symbol_resolution",
+        "//llvm:Option",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "scalable_static_analysis_core",
+    srcs = glob([
+        "lib/ScalableStaticAnalysis/Core/**/*.cpp",
+        "lib/ScalableStaticAnalysis/Core/**/*.h",
+    ]),
+    hdrs = glob(["include/tsuki/ScalableStaticAnalysis/Core/**/*.h"] + [
+        "include/tsuki/ScalableStaticAnalysis/SSAFBuiltinForceLinker.h",
+        "include/tsuki/ScalableStaticAnalysis/SSAFForceLinker.h",
+    ]),
+    textual_hdrs = glob([
+        "include/tsuki/ScalableStaticAnalysis/Core/**/*.def",
+        "include/tsuki/ScalableStaticAnalysis/*.def",
+    ]),
+    deps = [
+        ":ast",
+        ":support",
+        ":unified_symbol_resolution",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_library(
+    name = "scalable_static_analysis_analyses",
+    srcs = glob([
+        "lib/ScalableStaticAnalysis/Analyses/**/*.cpp",
+        "lib/ScalableStaticAnalysis/Analyses/**/*.h",
+    ]),
+    hdrs = glob(["include/tsuki/ScalableStaticAnalysis/Analyses/**/*.h"]),
+    includes = ["lib/ScalableStaticAnalysis/Analyses"],
+    deps = [
+        ":analysis",
+        ":ast",
+        ":basic",
+        ":frontend",
+        ":scalable_static_analysis_core",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "scalable_static_analysis_tool",
+    srcs = glob([
+        "lib/ScalableStaticAnalysis/Tool/**/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/ScalableStaticAnalysis/Tool/**/*.h"]),
+    deps = [
+        ":basic",
+        ":scalable_static_analysis_core",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "scalable_static_analysis_source_transformation",
+    srcs = glob([
+        "lib/ScalableStaticAnalysis/SourceTransformation/**/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/ScalableStaticAnalysis/SourceTransformation/**/*.h"]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":scalable_static_analysis_core",
+        ":support",
+        ":tooling_core",
+        ":tooling_headers",
+        "//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "scalable_static_analysis_frontend",
+    srcs = glob([
+        "lib/ScalableStaticAnalysis/Frontend/**/*.cpp",
+    ]),
+    hdrs = glob(["include/tsuki/ScalableStaticAnalysis/Frontend/**/*.h"]),
+    deps = [
+        ":ast",
+        ":basic",
+        ":frontend",
+        ":scalable_static_analysis_core",
+        ":sema",
+        "//llvm:Support",
+        "//llvm:TargetParser",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-ssaf-format",
+    srcs = ["tools/tsuki-ssaf-format/SSAFFormat.cpp"],
+    deps = [
+        ":basic",
+        ":scalable_static_analysis_analyses",
+        ":scalable_static_analysis_core",
+        ":scalable_static_analysis_source_transformation",
+        ":scalable_static_analysis_tool",
+        "//llvm:Option",
+        "//llvm:Support",
+    ],
+)
+
+cc_binary(
+    name = "tsuki-ssaf-linker",
+    srcs = ["tools/tsuki-ssaf-linker/SSAFLinker.cpp"],
+    deps = [
+        ":basic",
+        ":scalable_static_analysis_analyses",
+        ":scalable_static_analysis_core",
+        ":scalable_static_analysis_source_transformation",
+        ":scalable_static_analysis_tool",
+        "//llvm:Option",
+        "//llvm:Support",
+    ],
+)

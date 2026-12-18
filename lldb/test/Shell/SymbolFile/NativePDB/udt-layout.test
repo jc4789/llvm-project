@@ -2,7 +2,7 @@
 
 # Test UDT layout reconstruction
 # RUN: split-file %s %t
-# RUN: %build --compiler=clang-cl -o %t.exe -- %t/main.cpp
+# RUN: %build --compiler=tsuki-cl -o %t.exe -- %t/main.cpp
 # RUN: %lldb -f %t.exe -s %t/commands.input 2>&1 | FileCheck %s
 
 #--- main.cpp

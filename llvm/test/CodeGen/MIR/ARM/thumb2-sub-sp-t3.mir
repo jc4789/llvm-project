@@ -27,7 +27,7 @@
 
   !0 = !{i32 1, !"wchar_size", i32 4}
   !1 = !{i32 1, !"min_enum_size", i32 4}
-  !2 = !{!"clang version 10.0.0 (git@github.com:llvm/llvm-project.git ee219345881bdf2c144d40731f055e7b36bc8bce)"}
+  !2 = !{!"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git ee219345881bdf2c144d40731f055e7b36bc8bce)"}
 
 ...
 ---

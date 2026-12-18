@@ -1,6 +1,6 @@
 // Test that realloc(nullptr, 0) return a non-NULL pointer.
 
-// RUN: %clang_tsan %s -o %t
+// RUN: %tsuki_tsan %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <malloc/malloc.h>

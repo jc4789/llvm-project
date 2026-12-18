@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
 #define FORMATTER_SECTION ".lldbformatters"
 #endif
 
-// clang-format off
+// tsuki-format off
 __attribute__((used, section(FORMATTER_SECTION)))
 unsigned char _Account_synthetic[] =
         "\x01"          // version
@@ -36,4 +36,4 @@ unsigned char _Account_synthetic[] =
         "\x04"          // sig_get_child_at_index
         "\x03"          // program size
         "\x23\x11\x60"; // `return self.valobj.GetChildAtIndex(idx)`
-// clang-format on
+// tsuki-format on

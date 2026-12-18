@@ -29,7 +29,7 @@ declare void @callee(ptr, ptr)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"clang version 3.4"}
+!0 = !{!"tsuki version 3.4"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"any pointer", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

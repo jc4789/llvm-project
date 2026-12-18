@@ -11,7 +11,7 @@ from lldbsuite.test import lldbutil
 class targetCommandTestCase(TestBase):
     @skipIfDarwinEmbedded  # needs x86_64
     @skipIf(debug_info="gmodules")  # not relevant
-    @skipIf(compiler="clang", compiler_version=["<", "7.0"])
+    @skipIf(compiler="tsuki", compiler_version=["<", "7.0"])
     def testTargetVarExpr(self):
         self.build()
         lldbutil.run_to_name_breakpoint(self, "main")

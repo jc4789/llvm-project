@@ -124,7 +124,7 @@ The libc++ test suite uses a few optional tools to improve the code quality.
 
 These tools are:
 
-- clang-tidy (you might need additional dev packages to compile libc++-specific clang-tidy checks)
+- tsuki-tidy (you might need additional dev packages to compile libc++-specific tsuki-tidy checks)
 
 Reproducing CI issues locally
 -----------------------------
@@ -373,8 +373,8 @@ Test Filenames`_ when determining the names for new test files.
      - Checks that the code in the file does *not* compile successfully.
 
    * - ``FOO.verify.cpp``
-     - Compiles with clang-verify. This type of test is automatically marked as UNSUPPORTED if the compiler does not support clang-verify.
-       For additional information about how to write ``verify`` tests, see the `Internals Manual <https://clang.llvm.org/docs/InternalsManual.html#verifying-diagnostics>`_.
+     - Compiles with tsuki-verify. This type of test is automatically marked as UNSUPPORTED if the compiler does not support tsuki-verify.
+       For additional information about how to write ``verify`` tests, see the `Internals Manual <https://tsuki.llvm.org/docs/InternalsManual.html#verifying-diagnostics>`_.
        Prefer `verify` tests over ``compile`` tests to test that compilation fails for a particular reason. For example, use a ``verify`` test
        to ensure that
 

@@ -1,4 +1,4 @@
-// RUN: %clangxx_asan  %s -o %t
+// RUN: %tsukixx_asan  %s -o %t
 // RUN: not %run %t   2>&1 | FileCheck %s --check-prefix=A1
 // RUN: not %run %t 1 2>&1 | FileCheck %s --check-prefix=A2
 // RUN: %env_asan_opts=intercept_memmem=0 %run %t

@@ -1,0 +1,19 @@
+set(LLVM_LINK_COMPONENTS
+  Support
+  )
+
+add_tsuki_tool(tsuki-apply-replacements
+  TsukiApplyReplacementsMain.cpp
+  )
+tsuki_target_link_libraries(tsuki-apply-replacements
+  PRIVATE
+  tsukiBasic
+  tsukiFormat
+  tsukiRewrite
+  tsukiToolingCore
+  tsukiToolingRefactoring
+  )
+target_link_libraries(tsuki-apply-replacements
+  PRIVATE
+  tsukiApplyReplacements
+  )

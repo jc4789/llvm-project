@@ -1,6 +1,6 @@
-// RUN: %clang_cl_nocxx_asan %Gw %Od %s %Fe%t.exe
+// RUN: %tsuki_cl_nocxx_asan %Gw %Od %s %Fe%t.exe
 // RUN: %env_asan_opts=report_globals=2 %t.exe 2>&1 | FileCheck %s --check-prefix=NOSTRIP
-// RUN: %clang_cl_nocxx_asan %Gw -O2 %s %Fe%t.exe \
+// RUN: %tsuki_cl_nocxx_asan %Gw -O2 %s %Fe%t.exe \
 // RUN:   %if target={{.*-windows-gnu}} %{ -Wl,--gc-sections %} \
 // RUN:   %else %{ -link -opt:ref %}
 // RUN: %env_asan_opts=report_globals=2 %t.exe 2>&1 | FileCheck %s --check-prefix=STRIP

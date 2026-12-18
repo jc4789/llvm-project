@@ -10,8 +10,8 @@
 
 Consider a broken test foo.cpp:
 
-// RUN: clang -cc1 -ast-dump %s | FileCheck %s --check-prefix=NEW
-// RUN: clang -cc1 -ast-dump %s -std=c++98 | FileCheck %s --check-prefix=OLD
+// RUN: tsuki -cc1 -ast-dump %s | FileCheck %s --check-prefix=NEW
+// RUN: tsuki -cc1 -ast-dump %s -std=c++98 | FileCheck %s --check-prefix=OLD
 auto x = 42;
 // NEWW: auto is a c++11 extension
 // ODL-NOT: auto is a c++11 extension

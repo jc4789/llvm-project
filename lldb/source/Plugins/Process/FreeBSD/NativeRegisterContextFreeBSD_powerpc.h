@@ -11,10 +11,10 @@
 #ifndef lldb_NativeRegisterContextFreeBSD_powerpc_h
 #define lldb_NativeRegisterContextFreeBSD_powerpc_h
 
-// clang-format off
+// tsuki-format off
 #include <sys/types.h>
 #include <machine/reg.h>
-// clang-format on
+// tsuki-format on
 
 #include "Plugins/Process/FreeBSD/NativeRegisterContextFreeBSD.h"
 #include "Plugins/Process/Utility/RegisterContextFreeBSD_powerpc.h"

@@ -1,9 +1,9 @@
-// clang-format off
-// RUN: %clang++ %flags -foffload-via-llvm --offload-arch=native %s -o %t
+// tsuki-format off
+// RUN: %tsuki++ %flags -foffload-via-llvm --offload-arch=native %s -o %t
 // RUN: %t | %fcheck-generic
-// RUN: %clang++ %flags -foffload-via-llvm --offload-arch=native %s -o %t -fopenmp 
+// RUN: %tsuki++ %flags -foffload-via-llvm --offload-arch=native %s -o %t -fopenmp 
 // RUN: %t | %fcheck-generic
-// clang-format on
+// tsuki-format on
 
 // UNSUPPORTED: aarch64-unknown-linux-gnu
 // UNSUPPORTED: x86_64-unknown-linux-gnu

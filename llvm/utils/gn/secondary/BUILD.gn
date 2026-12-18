@@ -1,4 +1,4 @@
-import("//clang/lib/StaticAnalyzer/Frontend/enable.gni")
+import("//tsuki/lib/StaticAnalyzer/Frontend/enable.gni")
 import("//llvm/utils/gn/build/toolchain/compiler.gni")
 
 # `exec_script_allowlist` was added in GN version 2207, so that's the minimum
@@ -8,10 +8,10 @@ assert(gn_version >= 2207,
 
 group("default") {
   deps = [
-    "//clang-tools-extra/clangd/test",
-    "//clang-tools-extra/test",
-    "//clang/test",
-    "//clang/tools/scan-build",
+    "//tsuki-tools-extra/tsukid/test",
+    "//tsuki-tools-extra/test",
+    "//tsuki/test",
+    "//tsuki/tools/scan-build",
     "//compiler-rt",
     "//compiler-rt/include",
     "//compiler-rt/lib/scudo",
@@ -71,8 +71,8 @@ group("default") {
 # update symlinks (in particular, on Windows it doesn't copy the new lld to its
 # new locations).
 # That seems simpler, more explicit, and good enough.
-group("clang") {
-  deps = [ "//clang/tools/driver:symlinks" ]
+group("tsuki") {
+  deps = [ "//tsuki/tools/driver:symlinks" ]
 }
 group("lld") {
   deps = [ "//lld/tools/lld:symlinks" ]

@@ -9,7 +9,7 @@
 # Test that we can include each header in two TU's and link them together.
 
 # We're using compiler-specific flags in this test
-# REQUIRES: (gcc || clang)
+# REQUIRES: (gcc || tsuki)
 
 # RUN: %{python} %s %{libcxx-dir}/utils
 # END.

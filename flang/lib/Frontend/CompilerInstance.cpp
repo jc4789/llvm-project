@@ -18,7 +18,7 @@
 #include "flang/Semantics/semantics.h"
 #include "flang/Support/Timing.h"
 #include "mlir/Support/RawOstreamExtras.h"
-#include "clang/Basic/DiagnosticFrontend.h"
+#include "tsuki/Basic/DiagnosticFrontend.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/PassTimingInfo.h"
 #include "llvm/MC/TargetRegistry.h"
@@ -110,7 +110,7 @@ CompilerInstance::createDefaultOutputFile(bool binary, llvm::StringRef baseName,
 
   // If unsuccessful, issue an error and return Null
   unsigned diagID = getDiagnostics().getCustomDiagID(
-      clang::DiagnosticsEngine::Error, "unable to open output file '%0': '%1'");
+      tsuki::DiagnosticsEngine::Error, "unable to open output file '%0': '%1'");
   getDiagnostics().Report(diagID)
       << outputFilePath << llvm::errorToErrorCode(os.takeError()).message();
   return nullptr;
@@ -224,17 +224,17 @@ bool CompilerInstance::executeAction(FrontendAction &act) {
   return !getDiagnostics().getClient()->getNumErrors();
 }
 
-void CompilerInstance::createDiagnostics(clang::DiagnosticConsumer *client,
+void CompilerInstance::createDiagnostics(tsuki::DiagnosticConsumer *client,
                                          bool shouldOwnClient) {
   diagnostics = createDiagnostics(getDiagnosticOpts(), client, shouldOwnClient);
 }
 
-clang::IntrusiveRefCntPtr<clang::DiagnosticsEngine>
-CompilerInstance::createDiagnostics(clang::DiagnosticOptions &opts,
-                                    clang::DiagnosticConsumer *client,
+tsuki::IntrusiveRefCntPtr<tsuki::DiagnosticsEngine>
+CompilerInstance::createDiagnostics(tsuki::DiagnosticOptions &opts,
+                                    tsuki::DiagnosticConsumer *client,
                                     bool shouldOwnClient) {
-  auto diags = llvm::makeIntrusiveRefCnt<clang::DiagnosticsEngine>(
-      clang::DiagnosticIDs::create(), opts);
+  auto diags = llvm::makeIntrusiveRefCnt<tsuki::DiagnosticsEngine>(
+      tsuki::DiagnosticIDs::create(), opts);
 
   // Create the diagnostic client for reporting errors or for
   // implementing -verify.
@@ -249,7 +249,7 @@ CompilerInstance::createDiagnostics(clang::DiagnosticOptions &opts,
 // Get feature string which represents combined explicit target features
 // for AMD GPU and the target features specified by the user
 static std::string
-getExplicitAndImplicitAMDGPUTargetFeatures(clang::DiagnosticsEngine &diags,
+getExplicitAndImplicitAMDGPUTargetFeatures(tsuki::DiagnosticsEngine &diags,
                                            const TargetOptions &targetOpts,
                                            const llvm::Triple triple) {
   llvm::StringRef cpu = targetOpts.cpu;
@@ -263,7 +263,7 @@ getExplicitAndImplicitAMDGPUTargetFeatures(clang::DiagnosticsEngine &diags,
 
   auto HasError = llvm::AMDGPU::fillAMDGPUFeatureMap(cpu, triple, FeaturesMap);
   if (HasError.first) {
-    unsigned diagID = diags.getCustomDiagID(clang::DiagnosticsEngine::Error,
+    unsigned diagID = diags.getCustomDiagID(tsuki::DiagnosticsEngine::Error,
                                             "Unsupported feature ID: %0");
     diags.Report(diagID) << HasError.second;
     return std::string();
@@ -281,9 +281,9 @@ getExplicitAndImplicitAMDGPUTargetFeatures(clang::DiagnosticsEngine &diags,
 
 // Get feature string which represents combined explicit target features
 // for NVPTX and the target features specified by the user/
-// TODO: Have a more robust target conf like `clang/lib/Basic/Targets/NVPTX.cpp`
+// TODO: Have a more robust target conf like `tsuki/lib/Basic/Targets/NVPTX.cpp`
 static std::string
-getExplicitAndImplicitNVPTXTargetFeatures(clang::DiagnosticsEngine &diags,
+getExplicitAndImplicitNVPTXTargetFeatures(tsuki::DiagnosticsEngine &diags,
                                           const TargetOptions &targetOpts,
                                           const llvm::Triple triple) {
   llvm::StringRef cpu = targetOpts.cpu;
@@ -310,7 +310,7 @@ getExplicitAndImplicitNVPTXTargetFeatures(clang::DiagnosticsEngine &diags,
 }
 
 static std::string getExplicitAndImplicitPPCTargetFeatures(
-    clang::DiagnosticsEngine &diags, const TargetOptions &targetOpts,
+    tsuki::DiagnosticsEngine &diags, const TargetOptions &targetOpts,
     const llvm::Triple triple, const CodeGenOptions &CGOpts) {
   std::vector<std::string> featuresVec;
   std::optional<llvm::StringMap<bool>> FeaturesOpt =
@@ -336,9 +336,9 @@ std::string CompilerInstance::getTargetFeatures() {
   const TargetOptions &targetOpts = getInvocation().getTargetOpts();
   const llvm::Triple triple(targetOpts.triple);
 
-  // Clang does not append all target features to the clang -cc1 invocation.
-  // Some target features are parsed implicitly by clang::TargetInfo child
-  // class. Clang::TargetInfo classes are the basic clang classes and
+  // Tsuki does not append all target features to the tsuki -cc1 invocation.
+  // Some target features are parsed implicitly by tsuki::TargetInfo child
+  // class. Tsuki::TargetInfo classes are the basic tsuki classes and
   // they cannot be reused by Flang.
   // That's why we need to extract implicit target features and add
   // them to the target features specified by the user
@@ -366,7 +366,7 @@ bool CompilerInstance::setUpTargetMachine() {
   const llvm::Target *theTarget =
       llvm::TargetRegistry::lookupTarget(triple, error);
   if (!theTarget) {
-    getDiagnostics().Report(clang::diag::err_fe_unable_to_create_target)
+    getDiagnostics().Report(tsuki::diag::err_fe_unable_to_create_target)
         << error;
     return false;
   }

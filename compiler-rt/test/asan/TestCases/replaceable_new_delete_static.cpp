@@ -8,7 +8,7 @@
 // darwin only supports `shared-libsan`.
 // REQUIRES: asan-static-runtime
 
-// RUN: %clangxx %s -o %t -fsanitize=address -static-libsan && not %run %t 2>&1 | FileCheck %s
+// RUN: %tsukixx %s -o %t -fsanitize=address -static-libsan && not %run %t 2>&1 | FileCheck %s
 
 #include <cstdio>
 #include <cstdlib>

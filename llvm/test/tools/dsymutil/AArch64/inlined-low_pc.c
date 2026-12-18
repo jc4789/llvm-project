@@ -1,4 +1,4 @@
-/* Compiled with: clang -arch=arm64 -O2 -g -c inlined_low_pc.c */
+/* Compiled with: tsuki -arch=arm64 -O2 -g -c inlined_low_pc.c */
 
 static int foo(int i) { return 42 + i; }
 int bar(int a) { return foo(a); }

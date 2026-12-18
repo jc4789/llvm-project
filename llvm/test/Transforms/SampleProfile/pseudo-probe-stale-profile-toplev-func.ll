@@ -101,7 +101,7 @@ attributes #3 = { mustprogress nocallback nofree nosync nounwind willreturn memo
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "x", scope: !2, file: !3, line: 1, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 20.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 20.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test_rename.c", directory: "/home", checksumkind: CSK_MD5, checksum: "11a33a83e4d190ebda0792d0610f0c67")
 !4 = !{!0}
 !5 = !DIDerivedType(tag: DW_TAG_volatile_type, baseType: !6)
@@ -113,7 +113,7 @@ attributes #3 = { mustprogress nocallback nofree nosync nounwind willreturn memo
 !11 = !{i32 7, !"PIE Level", i32 2}
 !12 = !{i32 7, !"uwtable", i32 2}
 !13 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!14 = !{!"clang version 20.0.0"}
+!14 = !{!"tsuki version 20.0.0"}
 !15 = !{i64 -2012135647395072713, i64 4294967295, !"bar"}
 !16 = !{i64 -2115950948644264162, i64 281479271677951, !"foo_rename"}
 !17 = !{i64 -2624081020897602054, i64 281582264815352, !"main"}

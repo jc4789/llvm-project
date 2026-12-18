@@ -37,9 +37,9 @@
 #include "lldb/Utility/StreamString.h"
 #include "lldb/ValueObject/ValueObject.h"
 #include "lldb/ValueObject/ValueObjectConstResult.h"
-#include "clang/AST/Type.h"
+#include "tsuki/AST/Type.h"
 
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 
 #include <vector>
 
@@ -53,7 +53,7 @@ char AppleObjCRuntime::ID = 0;
 AppleObjCRuntime::~AppleObjCRuntime() = default;
 
 AppleObjCRuntime::AppleObjCRuntime(Process *process)
-    : ObjCLanguageRuntime(process), m_read_objc_library(false),
+    : ObjTSukiuageRuntime(process), m_read_objc_library(false),
       m_objc_trampoline_handler_up(), m_Foundation_major() {
   ReadObjCLibraryIfNeeded(process->GetTarget().GetImages());
 }
@@ -121,13 +121,13 @@ AppleObjCRuntime::GetObjectDescription(Stream &strm, Value &value,
   Target *target = exe_ctx.GetTargetPtr();
   CompilerType compiler_type = value.GetCompilerType();
   if (compiler_type) {
-    if (!TypeSystemClang::IsObjCObjectPointerType(compiler_type))
+    if (!TypeSystemTsuki::IsObjCObjectPointerType(compiler_type))
       return llvm::createStringError(
           "Value doesn't point to an ObjC object.\n");
   } else {
     // If it is not a pointer, see if we can make it into a pointer.
-    TypeSystemClangSP scratch_ts_sp =
-        ScratchTypeSystemClang::GetForTarget(*target);
+    TypeSystemTsukiSP scratch_ts_sp =
+        ScratchTypeSystemTsuki::GetForTarget(*target);
     if (!scratch_ts_sp)
       return llvm::createStringError("no scratch type system");
 
@@ -135,7 +135,7 @@ AppleObjCRuntime::GetObjectDescription(Stream &strm, Value &value,
     if (!opaque_type)
       opaque_type =
           scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
-    // value.SetContext(Value::eContextTypeClangType, opaque_type_ptr);
+    // value.SetContext(Value::eContextTypeTsukiType, opaque_type_ptr);
     value.SetCompilerType(opaque_type);
   }
 
@@ -143,14 +143,14 @@ AppleObjCRuntime::GetObjectDescription(Stream &strm, Value &value,
   arg_value_list.PushValue(value);
 
   // This is the return value:
-  TypeSystemClangSP scratch_ts_sp =
-      ScratchTypeSystemClang::GetForTarget(*target);
+  TypeSystemTsukiSP scratch_ts_sp =
+      ScratchTypeSystemTsuki::GetForTarget(*target);
   if (!scratch_ts_sp)
     return llvm::createStringError("no scratch type system");
 
   CompilerType return_compiler_type = scratch_ts_sp->GetCStringType(true);
   Value ret;
-  //    ret.SetContext(Value::eContextTypeClangType, return_compiler_type);
+  //    ret.SetContext(Value::eContextTypeTsukiType, return_compiler_type);
   ret.SetCompilerType(return_compiler_type);
 
   if (!exe_ctx.GetFramePtr()) {
@@ -374,7 +374,7 @@ ThreadPlanSP AppleObjCRuntime::GetStepThroughTrampolinePlan(Thread &thread,
 }
 
 // Static Functions
-ObjCLanguageRuntime::ObjCRuntimeVersions
+ObjTSukiuageRuntime::ObjCRuntimeVersions
 AppleObjCRuntime::GetObjCVersion(Process *process, ModuleSP &objc_module_sp) {
   if (!process)
     return ObjCRuntimeVersions::eObjC_VersionUnknown;
@@ -526,8 +526,8 @@ ThreadSP AppleObjCRuntime::GetBacktraceThreadFromException(
   if (!reserved_dict)
     return FailExceptionParsing("Failed to get synthetic value.");
 
-  TypeSystemClangSP scratch_ts_sp =
-      ScratchTypeSystemClang::GetForTarget(*exception_sp->GetTargetSP());
+  TypeSystemTsukiSP scratch_ts_sp =
+      ScratchTypeSystemTsuki::GetForTarget(*exception_sp->GetTargetSP());
   if (!scratch_ts_sp)
     return FailExceptionParsing("Failed to get scratch AST.");
   CompilerType objc_id = scratch_ts_sp->GetBasicType(lldb::eBasicTypeObjCID);

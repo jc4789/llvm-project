@@ -67,10 +67,10 @@ let
         pkg.override {
           stdenv = reproducerCollectingStdenv pkgsCross.stdenv pkgsCross.buildPackages.lld;
         };
-      withReproducerCollectingClangStdenv =
+      withReproducerCollectingTsukiStdenv =
         pkg:
         pkg.override {
-          clangStdenv = reproducerCollectingStdenv pkgsCross.clangStdenv pkgsCross.buildPackages.lld;
+          tsukiStdenv = reproducerCollectingStdenv pkgsCross.tsukiStdenv pkgsCross.buildPackages.lld;
         };
     in
     {
@@ -123,7 +123,7 @@ let
       linux-kernel = (withReproducerCollectingStdenv pkgsCross.linux_latest).dev;
       ladybird = withReproducerCollectingStdenv pkgsCross.ladybird;
       llvm = withReproducerCollectingStdenv pkgsCross.llvm;
-      webkitgtk = withReproducerCollectingClangStdenv pkgsCross.webkitgtk;
+      webkitgtk = withReproducerCollectingTsukiStdenv pkgsCross.webkitgtk;
       hello = withReproducerCollectingStdenv pkgsCross.hello;
     };
   targets = {

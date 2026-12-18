@@ -382,8 +382,8 @@ git switch -c my_change
 # Create your changes
 $EDITOR file.cpp
 
-# Don't forget clang-format
-git clang-format
+# Don't forget tsuki-format
+git tsuki-format
 
 # and don't forget running your tests
 ninja check-llvm
@@ -404,7 +404,7 @@ $EDITOR file.cpp
 git commit file.cpp -m "Code Review adjustments"
 
 # Format changes
-git clang-format HEAD~
+git tsuki-format HEAD~
 
 # Recommit if any formatting changes
 git commit -a --amend
@@ -466,8 +466,8 @@ git switch -c my_change
 # Create your changes
 $EDITOR file.cpp
 
-# Don't forget clang-format
-git clang-format
+# Don't forget tsuki-format
+git tsuki-format
 
 # and don't forget running your tests
 ninja check-llvm
@@ -495,7 +495,7 @@ $EDITOR file.cpp
 git commit file.cpp -m "Code Review adjustments"
 
 # Format changes
-git clang-format HEAD~
+git tsuki-format HEAD~
 
 # Recommit if any formatting changes
 git commit -a --amend

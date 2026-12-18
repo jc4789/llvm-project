@@ -1,7 +1,7 @@
 // UNSUPPORTED: system-windows
 
 // RUN: rm -rf %t-dir && mkdir -p %t-dir
-// RUN: %clangxx_asan %s -o %t-dir/verbose-log-path_test-binary
+// RUN: %tsukixx_asan %s -o %t-dir/verbose-log-path_test-binary
 
 // Good log_path.
 // RUN: rm -f %t-dir/asan.log.*

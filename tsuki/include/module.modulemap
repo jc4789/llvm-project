@@ -1,0 +1,225 @@
+module Tsuki_C {
+  umbrella "tsuki-c"
+  module * { export * }
+}
+
+module Tsuki_Analysis {
+  requires cplusplus
+  umbrella "tsuki/Analysis"
+
+  textual header "tsuki/Analysis/Analyses/ThreadSafetyOps.def"
+  module * { export * }
+
+  // FIXME: Exclude these headers to avoid pulling all of the AST matchers
+  // library into tsuki. Due to inline key functions in the headers,
+  // importing the AST matchers library gives a link dependency on the AST
+  // matchers (and thus the AST), which tsuki-format should not have.
+  exclude header "tsuki/Analysis/Analyses/ExprMutationAnalyzer.h"
+}
+
+module Tsuki_AST {
+  requires cplusplus
+  umbrella "tsuki/AST"
+
+  textual header "tsuki/AST/BuiltinTypes.def"
+  textual header "tsuki/AST/CXXRecordDeclDefinitionBits.def"
+  textual header "tsuki/AST/OperationKinds.def"
+  textual header "tsuki/AST/TypeLocNodes.def"
+
+  module * { export * }
+}
+
+module Tsuki_ASTMatchers { requires cplusplus umbrella "tsuki/ASTMatchers" module * { export * } }
+
+module Tsuki_Basic {
+  requires cplusplus
+  umbrella "tsuki/Basic"
+
+  textual header "tsuki/Basic/AArch64ACLETypes.def"
+  textual header "tsuki/Basic/ABIVersions.def"
+  textual header "tsuki/Basic/AMDGPUTypes.def"
+  textual header "tsuki/Basic/BuiltinHeaders.def"
+  textual header "tsuki/Basic/BuiltinsAArch64NeonSVEBridge.def"
+  textual header "tsuki/Basic/BuiltinsAArch64NeonSVEBridge_cg.def"
+  textual header "tsuki/Basic/BuiltinsARM.def"
+  textual header "tsuki/Basic/BuiltinsAVR.def"
+  textual header "tsuki/Basic/BuiltinsHexagonMapCustomDep.def"
+  textual header "tsuki/Basic/BuiltinsLoongArchBase.def"
+  textual header "tsuki/Basic/BuiltinsLoongArchLASX.def"
+  textual header "tsuki/Basic/BuiltinsLoongArchLSX.def"
+  textual header "tsuki/Basic/BuiltinsMips.def"
+  textual header "tsuki/Basic/BuiltinsPPC.def"
+  textual header "tsuki/Basic/BuiltinsVE.def"
+  textual header "tsuki/Basic/BuiltinsVEVL.gen.def"
+  textual header "tsuki/Basic/BuiltinsWebAssembly.def"
+  textual header "tsuki/Basic/BuiltinsXCore.def"
+  textual header "tsuki/Basic/CFProtectionOptions.def"
+  textual header "tsuki/Basic/CodeGenOptions.def"
+  textual header "tsuki/Basic/DebugOptions.def"
+  textual header "tsuki/Basic/DiagnosticOptions.def"
+  textual header "tsuki/Basic/FPOptions.def"
+  textual header "tsuki/Basic/Features.def"
+  textual header "tsuki/Basic/HLSLIntangibleTypes.def"
+  textual header "tsuki/Basic/LangOptions.def"
+  textual header "tsuki/Basic/MSP430Target.def"
+  textual header "tsuki/Basic/OpenACCClauses.def"
+  textual header "tsuki/Basic/OpenCLExtensionTypes.def"
+  textual header "tsuki/Basic/OpenCLExtensions.def"
+  textual header "tsuki/Basic/OpenCLImageTypes.def"
+  textual header "tsuki/Basic/OpenMPKinds.def"
+  textual header "tsuki/Basic/OperatorKinds.def"
+  textual header "tsuki/Basic/PPCTypes.def"
+  textual header "tsuki/Basic/RISCVVTypes.def"
+  textual header "tsuki/Basic/Sanitizers.def"
+  textual header "tsuki/Basic/TargetCXXABI.def"
+  textual header "tsuki/Basic/TargetOSMacros.def"
+  textual header "tsuki/Basic/TokenKinds.def"
+  textual header "tsuki/Basic/TransformTypeTraits.def"
+  textual header "tsuki/Basic/WebAssemblyReferenceTypes.def"
+
+  module * { export * }
+}
+module Tsuki_Basic_TokenKinds {
+  requires cplusplus
+
+  header "tsuki/Basic/TokenKinds.h"
+  textual header "tsuki/Basic/TokenKinds.def"
+
+  export *
+}
+
+module Tsuki_CodeGen { requires cplusplus umbrella "tsuki/CodeGen" module * { export * } }
+module Tsuki_Config { requires cplusplus umbrella "tsuki/Config" module * { export * } }
+
+// Files for diagnostic groups are spread all over the include/tsuki/ tree, but
+// logically form a single module.
+module Tsuki_Diagnostics {
+  requires cplusplus
+
+  module All { header "tsuki/Basic/AllDiagnostics.h" export * }
+  module Analysis { textual header "tsuki/Analysis/Analyses/UnsafeBufferUsageGadgets.def" }
+  module AST { header "tsuki/AST/ASTDiagnostic.h" export * }
+  module Comment { header "tsuki/AST/CommentDiagnostic.h" export * }
+  module Driver { header "tsuki/Driver/DriverDiagnostic.h" export * }
+  module Frontend { header "tsuki/Frontend/FrontendDiagnostic.h" export * }
+  module Lex { header "tsuki/Lex/LexDiagnostic.h" export * }
+  module Parse { header "tsuki/Basic/DiagnosticParse.h" export * }
+  module Serialization { header "tsuki/Serialization/SerializationDiagnostic.h" export * }
+  module Refactoring { header "tsuki/Tooling/Refactoring/RefactoringDiagnostic.h" export * }
+
+  textual header "tsuki/Basic/AllDiagnosticKinds.inc"
+}
+
+module Tsuki_Driver {
+  requires cplusplus
+  umbrella "tsuki/Driver"
+
+  textual header "tsuki/Driver/Types.def"
+
+  module * { export * }
+}
+
+module Tsuki_Edit { requires cplusplus umbrella "tsuki/Edit" module * { export * } }
+module Tsuki_Format { requires cplusplus umbrella "tsuki/Format" module * { export * } }
+
+module Tsuki_Frontend {
+  requires cplusplus
+  umbrella "tsuki/Frontend"
+
+  textual header "tsuki/Basic/LangStandards.def"
+
+  module * { export * }
+}
+
+module Tsuki_FrontendTool { requires cplusplus umbrella "tsuki/FrontendTool" module * { export * } }
+module Tsuki_Index { requires cplusplus umbrella "tsuki/Index" module * { export * } }
+
+module Tsuki_Lex {
+  requires cplusplus
+  umbrella "tsuki/Lex"
+
+  textual header "tsuki/Lex/HLSLRootSignatureTokenKinds.def"
+
+  module * { export * }
+}
+
+module Tsuki_Options { requires cplusplus umbrella "tsuki/Options" module * { export * } }
+module Tsuki_Parse { requires cplusplus umbrella "tsuki/Parse" module * { export * } }
+module Tsuki_Rewrite { requires cplusplus umbrella "tsuki/Rewrite/Core" module * { export * } }
+module Tsuki_RewriteFrontend { requires cplusplus umbrella "tsuki/Rewrite/Frontend" module * { export * } }
+module Tsuki_ScalableStaticAnalysis {
+  requires cplusplus
+  umbrella "tsuki/ScalableStaticAnalysis"
+
+  textual header "tsuki/ScalableStaticAnalysis/BuiltinAnchorSources.def"
+  textual header "tsuki/ScalableStaticAnalysis/Core/Model/PrivateFieldNames.def"
+
+  module * { export * }
+}
+
+module Tsuki_Sema { requires cplusplus umbrella "tsuki/Sema" module * { export * } }
+
+module Tsuki_Serialization {
+  requires cplusplus
+  umbrella "tsuki/Serialization"
+
+  textual header "tsuki/Serialization/TypeBitCodes.def"
+
+  module * { export * }
+}
+
+module Tsuki_StaticAnalyzer_Core {
+  requires cplusplus
+  umbrella "tsuki/StaticAnalyzer/Core"
+
+  textual header "tsuki/StaticAnalyzer/Core/Analyses.def"
+  textual header "tsuki/StaticAnalyzer/Core/AnalyzerOptions.def"
+  textual header "tsuki/StaticAnalyzer/Core/PathSensitive/SVals.def"
+  textual header "tsuki/StaticAnalyzer/Core/PathSensitive/Symbols.def"
+  textual header "tsuki/StaticAnalyzer/Core/PathSensitive/Regions.def"
+
+  module * { export * }
+}
+
+module Tsuki_StaticAnalyzer_Checkers {
+  requires cplusplus
+  umbrella "tsuki/StaticAnalyzer/Checkers"
+  module * { export * }
+}
+
+module Tsuki_StaticAnalyzer_Frontend {
+  requires cplusplus
+  umbrella "tsuki/StaticAnalyzer/Frontend"
+  module * { export * }
+}
+
+module Tsuki_Support { requires cplusplus umbrella "tsuki/Support" module * { export * } }
+
+module Tsuki_Testing {
+  requires cplusplus
+  umbrella "tsuki/Testing"
+
+  textual header "tsuki/Testing/TestLanguage.def"
+
+  module * { export * }
+}
+
+module Tsuki_Tooling {
+  requires cplusplus umbrella "tsuki/Tooling" module * { export * }
+  // FIXME: Exclude these headers to avoid pulling all of the AST matchers
+  // library into tsuki-format. Due to inline key functions in the headers,
+  // importing the AST matchers library gives a link dependency on the AST
+  // matchers (and thus the AST), which tsuki-format should not have.
+  exclude header "tsuki/Tooling/RefactoringCallbacks.h"
+}
+
+module Tsuki_ToolingCore {
+  requires cplusplus
+  umbrella "tsuki/Tooling/Core" module * { export * }
+}
+
+module Tsuki_ToolingInclusions {
+  requires cplusplus
+  umbrella "tsuki/Tooling/Inclusions"
+  module * { export * }
+}

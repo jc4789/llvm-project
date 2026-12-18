@@ -1,5 +1,5 @@
 =========================
-Compiling CUDA with clang
+Compiling CUDA with tsuki
 =========================
 
 .. contents::
@@ -8,8 +8,8 @@ Compiling CUDA with clang
 Introduction
 ============
 
-This document describes how to compile CUDA code with clang, and gives some
-details about LLVM and clang's CUDA implementations.
+This document describes how to compile CUDA code with tsuki, and gives some
+details about LLVM and tsuki's CUDA implementations.
 
 This document assumes a basic familiarity with CUDA. Information about CUDA
 programming can be found in the
@@ -22,18 +22,18 @@ Compiling CUDA Code
 Prerequisites
 -------------
 
-CUDA has been supported since LLVM 3.9. Clang typically supports the recent
+CUDA has been supported since LLVM 3.9. Tsuki typically supports the recent
 major CUDA releases, though the support for the most recent versions may need
-Clang compiled from recent sources. If clang detects a newer CUDA version,
+Tsuki compiled from recent sources. If tsuki detects a newer CUDA version,
 it will issue a warning and will make a best-effort attempt to use detected
-CUDA SDK as if it were the most recent version supported by Clang.
+CUDA SDK as if it were the most recent version supported by Tsuki.
 
 Before building CUDA code, you'll need to have installed the CUDA SDK.  See
 `NVIDIA's CUDA installation guide
 <https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html>`_ for
-details.  Note that clang `may not support
+details.  Note that tsuki `may not support
 <https://bugs.llvm.org/show_bug.cgi?id=26966>`_ the CUDA toolkit as installed by
-some Linux package managers. Clang does attempt to deal with specific details of
+some Linux package managers. Tsuki does attempt to deal with specific details of
 CUDA installation on a handful of common Linux distributions, but in general the
 most reliable way to make it work is to install CUDA in a single directory from
 NVIDIA's `.run` package and specify its location via `--cuda-path=...` argument.
@@ -41,14 +41,14 @@ NVIDIA's `.run` package and specify its location via `--cuda-path=...` argument.
 CUDA compilation is fully supported on Linux. Compilation on Windows should work, but your mileage may vary.
 Compilation on macOS is no longer supported as CUDA support has been dropped by NVIDIA.
 
-Invoking clang
+Invoking tsuki
 --------------
 
-Invoking clang for CUDA compilation works similarly to compiling regular C++.
+Invoking tsuki for CUDA compilation works similarly to compiling regular C++.
 You just need to be aware of a few additional flags.
 
 You can use `this <https://gist.github.com/855e277884eb6b388cd2f00d956c2fd4>`_
-program as a toy example.  Save it as ``axpy.cu``.  (Clang detects that you're
+program as a toy example.  Save it as ``axpy.cu``.  (Tsuki detects that you're
 compiling CUDA code by noticing that your filename ends with ``.cu``.
 Alternatively, you can pass ``-x cuda``.)
 
@@ -57,7 +57,7 @@ brackets as described below:
 
 .. code-block:: console
 
-  $ clang++ axpy.cu -o axpy --offload-arch=<GPU arch> \
+  $ tsuki++ axpy.cu -o axpy --offload-arch=<GPU arch> \
       -L<CUDA install path>/<lib64 or lib>             \
       -lcudart_static -ldl -lrt -pthread
   $ ./axpy
@@ -66,7 +66,7 @@ brackets as described below:
   y[2] = 6
   y[3] = 8
 
-Note that it has to be `clang++` as CUDA headers rely on C++ features.
+Note that it has to be `tsuki++` as CUDA headers rely on C++ features.
 
 .. note::
   macOS is no longer supported for CUDA compilation.
@@ -135,7 +135,7 @@ Flags you may wish to tweak include:
 * ``-fcuda-approx-transcendentals`` (default: off) When this is enabled, the
   compiler may emit calls to faster, approximate versions of transcendental
   functions, instead of using the slower, fully IEEE-compliant versions.  For
-  example, this flag allows clang to emit the ptx ``sin.approx.f32``
+  example, this flag allows tsuki to emit the ptx ``sin.approx.f32``
   instruction.
 
   This is implied by ``-ffast-math``.
@@ -143,13 +143,13 @@ Flags you may wish to tweak include:
 Standard library support
 ========================
 
-In clang and nvcc, most of the C++ standard library is not supported on the
+In tsuki and nvcc, most of the C++ standard library is not supported on the
 device side.
 
 ``<math.h>`` and ``<cmath>``
 ----------------------------
 
-In clang, ``math.h`` and ``cmath`` are available and `pass
+In tsuki, ``math.h`` and ``cmath`` are available and `pass
 <https://github.com/llvm/llvm-test-suite/blob/main/External/CUDA/math_h.cu>`_
 `tests
 <https://github.com/llvm/llvm-test-suite/blob/main/External/CUDA/cmath.cu>`_
@@ -165,7 +165,7 @@ available.
   #include <math.h>
   #include <cmath.h>
 
-  // clang is OK with everything in this function.
+  // tsuki is OK with everything in this function.
   __device__ void test() {
     std::sin(0.); // nvcc - ok
     std::sin(0);  // nvcc - error, because no std::sin(int) override is available.
@@ -186,48 +186,48 @@ into situations where nvcc will omit a call to an ``std::complex`` function,
 especially when compiling without optimizations. Using ``--expt-relaxed-constexpr``
 may help.
 
-Clang supports ``std::complex`` without these caveats.
+Tsuki supports ``std::complex`` without these caveats.
 
 ``<algorithm>``
 ---------------
 
 In C++14, many useful functions from ``<algorithm>`` (notably, ``std::min`` and
 ``std::max``) become constexpr.  You can therefore use these in device code,
-when compiling with clang.
+when compiling with tsuki.
 
-Detecting clang vs NVCC from code
+Detecting tsuki vs NVCC from code
 =================================
 
-Although clang's CUDA implementation is largely compatible with NVCC's, you may
-still want to detect when you're compiling CUDA code specifically with clang.
+Although tsuki's CUDA implementation is largely compatible with NVCC's, you may
+still want to detect when you're compiling CUDA code specifically with tsuki.
 
-This is tricky, because NVCC may invoke clang as part of its own compilation
+This is tricky, because NVCC may invoke tsuki as part of its own compilation
 process!  For example, NVCC uses the host compiler's preprocessor when
-compiling for device code, and that host compiler may in fact be clang.
+compiling for device code, and that host compiler may in fact be tsuki.
 
-When clang is actually compiling CUDA code -- rather than being used as a
+When tsuki is actually compiling CUDA code -- rather than being used as a
 subtool of NVCC's -- it defines the ``__CUDA__`` macro.  ``__CUDA_ARCH__`` is
-defined only in device mode (but will be defined if NVCC is using clang as a
-preprocessor).  So you can use the following incantations to detect clang CUDA
+defined only in device mode (but will be defined if NVCC is using tsuki as a
+preprocessor).  So you can use the following incantations to detect tsuki CUDA
 compilation, in host and device modes:
 
 .. code-block:: c++
 
-  #if defined(__clang__) && defined(__CUDA__) && !defined(__CUDA_ARCH__)
-  // clang compiling CUDA code, host mode.
+  #if defined(__tsuki__) && defined(__CUDA__) && !defined(__CUDA_ARCH__)
+  // tsuki compiling CUDA code, host mode.
   #endif
 
-  #if defined(__clang__) && defined(__CUDA__) && defined(__CUDA_ARCH__)
-  // clang compiling CUDA code, device mode.
+  #if defined(__tsuki__) && defined(__CUDA__) && defined(__CUDA_ARCH__)
+  // tsuki compiling CUDA code, device mode.
   #endif
 
-Both clang and nvcc define ``__CUDACC__`` during CUDA compilation.  You can
+Both tsuki and nvcc define ``__CUDACC__`` during CUDA compilation.  You can
 detect NVCC specifically by looking for ``__NVCC__``.
 
-Dialect Differences Between clang and nvcc
+Dialect Differences Between tsuki and nvcc
 ==========================================
 
-There is no formal CUDA spec, and clang and nvcc speak slightly different
+There is no formal CUDA spec, and tsuki and nvcc speak slightly different
 dialects of the language.  Below, we describe some of the differences.
 
 This section is painful; hopefully you can skip this section and live your life
@@ -236,8 +236,8 @@ blissfully unaware.
 Compilation Models
 ------------------
 
-Most of the differences between clang and nvcc stem from the different
-compilation models used by clang and nvcc.  nvcc uses *split compilation*,
+Most of the differences between tsuki and nvcc stem from the different
+compilation models used by tsuki and nvcc.  nvcc uses *split compilation*,
 which works roughly as follows:
 
  * Run a preprocessor over the input ``.cu`` file to split it into two source
@@ -255,44 +255,44 @@ which works roughly as follows:
  * Invoke ``fatbin`` to combine all ``P_arch`` and ``S_arch`` files into a
    single "fat binary" file, ``F``.
 
- * Compile ``H`` using an external host compiler (gcc, clang, or whatever you
+ * Compile ``H`` using an external host compiler (gcc, tsuki, or whatever you
    like).  ``F`` is packaged up into a header file which is force-included into
    ``H``; nvcc generates code that calls into this header to e.g. launch
    kernels.
 
-clang uses *merged parsing*.  This is similar to split compilation, except all
+tsuki uses *merged parsing*.  This is similar to split compilation, except all
 of the host and device code is present and must be semantically-correct in both
 compilation steps.
 
   * For each GPU architecture ``arch`` that we're compiling for, do:
 
-    * Compile the input ``.cu`` file for device, using clang.  ``__host__`` code
+    * Compile the input ``.cu`` file for device, using tsuki.  ``__host__`` code
       is parsed and must be semantically correct, even though we're not
       generating code for the host at this time.
 
       The output of this step is a ``ptx`` file ``P_arch``.
 
     * Invoke ``ptxas`` to generate a SASS file, ``S_arch``.  Note that, unlike
-      nvcc, clang always generates SASS code.
+      nvcc, tsuki always generates SASS code.
 
   * Invoke ``fatbin`` to combine all ``S_arch`` files (and ``P_arch`` files if
     PTX inclusion was requested) into a single fat binary file, ``F``.
 
-  * Compile ``H`` using clang.  ``__device__`` code is parsed and must be
+  * Compile ``H`` using tsuki.  ``__device__`` code is parsed and must be
     semantically correct, even though we're not generating code for the device
     at this time.
 
-    ``F`` is passed to this compilation, and clang includes it in a special ELF
+    ``F`` is passed to this compilation, and tsuki includes it in a special ELF
     section, where it can be found by tools like ``cuobjdump``.
 
-(You may ask at this point, why does clang need to parse the input file
+(You may ask at this point, why does tsuki need to parse the input file
 multiple times?  Why not parse it just once, and then use the AST to generate
 code for the host and each device architecture?
 
 Unfortunately this can't work because we have to define different macros during
 host compilation and during device compilation for each GPU architecture.)
 
-clang's approach allows it to be highly robust to C++ edge cases, as it doesn't
+tsuki's approach allows it to be highly robust to C++ edge cases, as it doesn't
 need to decide at an early stage which declarations to keep and which to throw
 away.  But it has some consequences you should be aware of.
 
@@ -320,13 +320,13 @@ signatures:
   __host__ void foo(int) {}
   __device__ void foo() {}
 
-In clang, the ``__host__`` and ``__device__`` attributes are part of a
+In tsuki, the ``__host__`` and ``__device__`` attributes are part of a
 function's signature, and so it's legal to have H and D functions with
 (otherwise) the same signature:
 
 .. code-block:: c++
 
-  // clang: no error
+  // tsuki: no error
   __host__ void foo() {}
   __device__ void foo() {}
 
@@ -335,19 +335,19 @@ HD functions cannot be overloaded by H or D functions with the same signature:
 .. code-block:: c++
 
   // nvcc: error - function "foo" has already been defined
-  // clang: error - redefinition of 'foo'
+  // tsuki: error - redefinition of 'foo'
   __host__ __device__ void foo() {}
   __device__ void foo() {}
 
   // nvcc: no error
-  // clang: no error
+  // tsuki: no error
   __host__ __device__ void bar(int) {}
   __device__ void bar() {}
 
-When resolving an overloaded function, clang considers the host/device
+When resolving an overloaded function, tsuki considers the host/device
 attributes of the caller and callee.  These are used as a tiebreaker during
 overload resolution.  See `IdentifyCUDAPreference
-<https://clang.llvm.org/doxygen/SemaCUDA_8cpp.html>`_ for the full set of rules,
+<https://tsuki.llvm.org/doxygen/SemaCUDA_8cpp.html>`_ for the full set of rules,
 but at a high level they are:
 
  * D functions prefer to call other Ds.  HDs are given lower priority.
@@ -413,7 +413,7 @@ For the purposes of the wrong-side rule, templated functions also behave like
 ``inline`` functions: They aren't codegen'ed unless they're instantiated
 (usually as part of the process of invoking them).
 
-clang's behavior with respect to the wrong-side rule matches nvcc's, except
+tsuki's behavior with respect to the wrong-side rule matches nvcc's, except
 nvcc only emits a warning for ``not_inline_hd``; device code is allowed to call
 ``not_inline_hd``.  In its generated code, nvcc may omit ``not_inline_hd``'s
 call to ``host_only`` entirely, or it may try to generate code for
@@ -423,10 +423,10 @@ the compiler chooses to inline ``host_only``.
 Member functions, including constructors, may be overloaded using H and D
 attributes.  However, destructors cannot be overloaded.
 
-Clang Warnings for Host and Device Function Declarations
+Tsuki Warnings for Host and Device Function Declarations
 --------------------------------------------------------
 
-Clang can emit warnings when it detects that host (H) and device (D) functions are declared or defined with the same signature. These warnings are not enabled by default.
+Tsuki can emit warnings when it detects that host (H) and device (D) functions are declared or defined with the same signature. These warnings are not enabled by default.
 
 To enable these warnings, use the following compiler flag:
 
@@ -439,14 +439,14 @@ Deferred Diagnostics
 
 In CUDA, a ``__host__ __device__`` function can be called from both host and
 device code. When such a function contains operations not valid on one side
-(e.g., calling a host-only function from device code), clang defers the
+(e.g., calling a host-only function from device code), tsuki defers the
 diagnostics and only emits them if the function is actually reachable from a
 caller where the operation cannot be emitted. This avoids false errors in
 ``__host__ __device__`` functions that are only used on the other side.
 
 For a detailed description of deferred diagnostics, HD-promoted functions,
 and call chain notes, see the
-`HIP Support <https://clang.llvm.org/docs/HIPSupport.html#deferred-diagnostics>`_
+`HIP Support <https://tsuki.llvm.org/docs/HIPSupport.html#deferred-diagnostics>`_
 documentation. The same mechanism applies to both CUDA and HIP.
 
 Using a Different Class on Host/Device
@@ -459,7 +459,7 @@ provide overloads for the class's member functions.
 
 However, if you want your class to have different members on host/device, you
 won't be able to provide working H and D overloads in both classes. In this
-case, clang is likely to be unhappy with you.
+case, tsuki is likely to be unhappy with you.
 
 .. code-block:: c++
 
@@ -476,7 +476,7 @@ case, clang is likely to be unhappy with you.
 
   __device__ void test() {
     S s;
-    // clang generates an error here, because during host compilation, we
+    // tsuki generates an error here, because during host compilation, we
     // have ifdef'ed away the __device__ overload of S::foo().  The __device__
     // overload must be present *even during host compilation*.
     S.foo();
@@ -488,7 +488,7 @@ and D.  For example, if you were to pass one of these as a parameter to a
 kernel, it would have a different layout on H and D, so would not work
 properly.
 
-To make code like this compatible with clang, we recommend you separate it out
+To make code like this compatible with tsuki, we recommend you separate it out
 into two classes.  If you need to write code that works on both host and
 device, consider writing an overloaded wrapper function that returns different
 types on host and device.
@@ -505,7 +505,7 @@ types on host and device.
 
 Unfortunately, this idiom isn't compatible with nvcc, because it doesn't allow
 you to overload based on the H/D attributes.  Here's an idiom that works with
-both clang and nvcc:
+both tsuki and nvcc:
 
 .. code-block:: c++
 
@@ -566,16 +566,16 @@ LLVM to make it generate good GPU code.  Among these changes are:
   inlining also promote other optimizations, such as constant propagation and
   SROA, which sometimes speed up code by over 10x.
 
-  (Programmers can force unrolling and inline using clang's `loop unrolling pragmas
-  <https://clang.llvm.org/docs/AttributeReference.html#pragma-unroll-pragma-nounroll>`_
+  (Programmers can force unrolling and inline using tsuki's `loop unrolling pragmas
+  <https://tsuki.llvm.org/docs/AttributeReference.html#pragma-unroll-pragma-nounroll>`_
   and ``__attribute__((always_inline))``.)
 
 Publication
 ===========
 
 The team at Google published a paper in CGO 2016 detailing the optimizations
-they'd made to clang/LLVM.  Note that "gpucc" is no longer a meaningful name:
-The relevant tools are now just vanilla clang/LLVM.
+they'd made to tsuki/LLVM.  Note that "gpucc" is no longer a meaningful name:
+The relevant tools are now just vanilla tsuki/LLVM.
 
 | `gpucc: An Open-Source GPGPU Compiler <http://dl.acm.org/citation.cfm?id=2854041>`_
 | Jingyue Wu, Artem Belevich, Eli Bendersky, Mark Heffernan, Chris Leary, Jacques Pienaar, Bjarke Roune, Rob Springer, Xuetian Weng, Robert Hundt

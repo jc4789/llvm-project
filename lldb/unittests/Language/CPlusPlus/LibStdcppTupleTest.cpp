@@ -7,9 +7,9 @@
 //===----------------------------------------------------------------------===//
 
 #include "Plugins/Language/CPlusPlus/LibStdcpp.h"
-#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
+#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
 #include "TestingSupport/SubsystemRAII.h"
-#include "TestingSupport/Symbol/ClangTestUtils.h"
+#include "TestingSupport/Symbol/TsukiTestUtils.h"
 #include "lldb/DataFormatters/TypeSynthetic.h"
 #include "lldb/ValueObject/ValueObject.h"
 
@@ -88,7 +88,7 @@ public:
   SubsystemRAII<FileSystem, HostInfo> m_subsystems;
 
   void SetUp() override {
-    m_holder = std::make_unique<clang_utils::TypeSystemClangHolder>("test");
+    m_holder = std::make_unique<tsuki_utils::TypeSystemTsukiHolder>("test");
     m_type_system = m_holder->GetAST();
   }
 
@@ -98,31 +98,31 @@ public:
     // Create outer type
     CompilerType outer_type = m_type_system->CreateRecordType(
         m_type_system->getASTContext().getTranslationUnitDecl(),
-        OptionalClangModuleID(), "std::tuple<int>", 0,
+        OptionalTsukiModuleID(), "std::tuple<int>", 0,
         lldb::LanguageType::eLanguageTypeC_plus_plus);
 
     // Create inner _Tuple_impl type
     CompilerType inner_type = m_type_system->CreateRecordType(
         m_type_system->getASTContext().getTranslationUnitDecl(),
-        OptionalClangModuleID(), "std::_Tuple_impl<0, int>", 0,
+        OptionalTsukiModuleID(), "std::_Tuple_impl<0, int>", 0,
         lldb::LanguageType::eLanguageTypeC_plus_plus);
 
-    TypeSystemClang::StartTagDeclarationDefinition(inner_type);
-    TypeSystemClang::CompleteTagDeclarationDefinition(inner_type);
+    TypeSystemTsuki::StartTagDeclarationDefinition(inner_type);
+    TypeSystemTsuki::CompleteTagDeclarationDefinition(inner_type);
 
     // Add the inner type as a field of the outer type
-    TypeSystemClang::StartTagDeclarationDefinition(outer_type);
+    TypeSystemTsuki::StartTagDeclarationDefinition(outer_type);
     m_type_system->AddFieldToRecordType(outer_type, "std::_Tuple_impl<0, int>",
                                         inner_type, 0);
-    TypeSystemClang::CompleteTagDeclarationDefinition(outer_type);
+    TypeSystemTsuki::CompleteTagDeclarationDefinition(outer_type);
 
     return outer_type;
   }
 
-  TypeSystemClang *m_type_system;
+  TypeSystemTsuki *m_type_system;
 
 private:
-  std::unique_ptr<clang_utils::TypeSystemClangHolder> m_holder;
+  std::unique_ptr<tsuki_utils::TypeSystemTsukiHolder> m_holder;
 };
 
 } // anonymous namespace

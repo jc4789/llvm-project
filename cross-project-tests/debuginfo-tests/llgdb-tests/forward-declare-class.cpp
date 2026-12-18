@@ -1,8 +1,8 @@
-// RUN: %clangxx %target_itanium_abi_host_triple -O0 -g %s -c -o %t.o
+// RUN: %tsukixx %target_itanium_abi_host_triple -O0 -g %s -c -o %t.o
 // RUN: %test_debuginfo %s %t.o
 // Radar 9168773
 // REQUIRES: system-darwin || has-gdb
-// XFAIL: !system-darwin && gdb-clang-incompatibility
+// XFAIL: !system-darwin && gdb-tsuki-incompatibility
 
 // DEBUGGER: ptype A
 // Work around a gdb bug where it believes that a class is a

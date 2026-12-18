@@ -41,7 +41,7 @@ define void @f4() !dbg !19 {
 !2 = !{}
 !3 = distinct !DICompileUnit(language: DW_LANG_C99, file: !4, producer: "LLVM", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, nameTableKind: None, sysroot: "/")
 !4 = !DIFile(filename: "<stdin>", directory: "/")
-!5 = !{!"Apple clang version 13.0.0 (clang-1300.0.29.3)"}
+!5 = !{!"Apple tsuki version 13.0.0 (tsuki-1300.0.29.3)"}
 !6 = !{i32 2, !"SDK Version", [2 x i32] [i32 11, i32 3]}
 !7 = !{i32 7, !"Dwarf Version", i32 4}
 !8 = !{i32 2, !"Debug Info Version", i32 3}

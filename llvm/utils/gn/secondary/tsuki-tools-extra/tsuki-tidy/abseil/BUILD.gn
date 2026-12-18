@@ -1,0 +1,38 @@
+static_library("abseil") {
+  output_name = "tsukiTidyAbseilModule"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki-tools-extra/tsuki-tidy",
+    "//tsuki-tools-extra/tsuki-tidy/utils",
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Tooling",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "AbseilTidyModule.cpp",
+    "CleanupCtadCheck.cpp",
+    "DurationAdditionCheck.cpp",
+    "DurationComparisonCheck.cpp",
+    "DurationConversionCastCheck.cpp",
+    "DurationDivisionCheck.cpp",
+    "DurationFactoryFloatCheck.cpp",
+    "DurationFactoryScaleCheck.cpp",
+    "DurationRewriter.cpp",
+    "DurationSubtractionCheck.cpp",
+    "DurationUnnecessaryConversionCheck.cpp",
+    "FasterStrsplitDelimiterCheck.cpp",
+    "NoInternalDependenciesCheck.cpp",
+    "NoNamespaceCheck.cpp",
+    "RedundantStrcatCallsCheck.cpp",
+    "StrCatAppendCheck.cpp",
+    "StringFindStartswithCheck.cpp",
+    "StringFindStrContainsCheck.cpp",
+    "TimeComparisonCheck.cpp",
+    "TimeSubtractionCheck.cpp",
+    "UncheckedStatusOrAccessCheck.cpp",
+    "UpgradeDurationConversionsCheck.cpp",
+  ]
+}

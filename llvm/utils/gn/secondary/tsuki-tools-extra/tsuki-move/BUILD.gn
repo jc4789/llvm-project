@@ -1,0 +1,21 @@
+static_library("tsuki-move") {
+  output_name = "tsukiMove"
+  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
+  deps = [
+    "//tsuki/lib/AST",
+    "//tsuki/lib/ASTMatchers",
+    "//tsuki/lib/Analysis",
+    "//tsuki/lib/Basic",
+    "//tsuki/lib/Format",
+    "//tsuki/lib/Frontend",
+    "//tsuki/lib/Lex",
+    "//tsuki/lib/Serialization",
+    "//tsuki/lib/Tooling",
+    "//tsuki/lib/Tooling/Core",
+    "//llvm/lib/Support",
+  ]
+  sources = [
+    "HelperDeclRefGraph.cpp",
+    "Move.cpp",
+  ]
+}

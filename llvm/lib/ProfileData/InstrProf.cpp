@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// This file contains support for clang's instrumentation based PGO and
+// This file contains support for tsuki's instrumentation based PGO and
 // coverage.
 //
 //===----------------------------------------------------------------------===//
@@ -413,7 +413,7 @@ std::string getIRPGOFuncName(const Function &F, bool InLTO) {
 }
 
 // Please use getIRPGOFuncName for LLVM IR instrumentation. This function is
-// for front-end (Clang, etc) instrumentation.
+// for front-end (Tsuki, etc) instrumentation.
 // The implementation is kept for profile matching from older profiles.
 // This is similar to `getIRPGOFuncName` except that this function calls
 // 'getPGOFuncName' to get a name and `getIRPGOFuncName` calls

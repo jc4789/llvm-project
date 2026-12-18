@@ -1,7 +1,7 @@
 // Checks that dfsan works with trace-cmp instrumentation, even if some hooks
 // are not defined (relies on week hooks implemented in dfsan).
 //
-// RUN: %clang_dfsan -fsanitize-coverage=trace-pc-guard,pc-table,func,trace-cmp %s -o %t
+// RUN: %tsuki_dfsan -fsanitize-coverage=trace-pc-guard,pc-table,func,trace-cmp %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

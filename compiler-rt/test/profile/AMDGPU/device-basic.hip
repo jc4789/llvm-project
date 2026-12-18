@@ -8,7 +8,7 @@
 // RUN: rm -rf %t.dir && mkdir -p %t.dir
 
 // --- non-RDC ---
-// RUN: %clang -x hip --offload-arch=%amdgpu_arch -fno-gpu-rdc \
+// RUN: %tsuki -x hip --offload-arch=%amdgpu_arch -fno-gpu-rdc \
 // RUN:   -fprofile-instr-generate -fcoverage-mapping %s -o %t.dir/a.out \
 // RUN:   -L%hip_lib_path -lamdhip64
 // RUN: env LLVM_PROFILE_FILE=%t.dir/host.%%p.profraw \
@@ -27,7 +27,7 @@
 
 // --- RDC ---
 // RUN: rm -f %t.dir/*.profraw
-// RUN: %clang -x hip --offload-arch=%amdgpu_arch -fgpu-rdc \
+// RUN: %tsuki -x hip --offload-arch=%amdgpu_arch -fgpu-rdc \
 // RUN:   -fprofile-instr-generate -fcoverage-mapping %s -o %t.dir/b.out \
 // RUN:   -L%hip_lib_path -lamdhip64
 // RUN: env LLVM_PROFILE_FILE=%t.dir/host.%%p.profraw \
