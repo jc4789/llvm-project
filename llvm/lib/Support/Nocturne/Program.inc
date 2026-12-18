@@ -150,6 +150,7 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
     Start->ctrl = RemapIdx(ParentStart->ctrl);
     Start->volume = RemapIdx(ParentStart->volume);
   }
+  struct n_frame_slice ArgsSlice = {};
   if (!Args.empty()) {
     auto *ArgItems = static_cast<struct n_command_arg *>(n_frame_build_room(
         &B, sizeof(struct n_command_arg), Args.size(), &ArgsSlice));

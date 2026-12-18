@@ -130,6 +130,7 @@ void llvm::get_thread_name(SmallVectorImpl<char> &Name) {
     return;
   const auto *Info =
       static_cast<const struct n_thread_info *>(n_frame_payload(Frame));
+  if (n_frame_slice_fits(Frame, Info->name, 1)) {
     n_text T = n_frame_text(Frame, Info->name);
     Name.append(reinterpret_cast<const char *>(T.utf8_ptr),
                 reinterpret_cast<const char *>(T.utf8_ptr) + T.byte_len);
