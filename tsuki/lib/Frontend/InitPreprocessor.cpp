@@ -852,8 +852,18 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
                                        const PreprocessorOptions &PPOpts,
                                        const CodeGenOptions &CGOpts,
                                        MacroBuilder &Builder) {
-  // コンパイラーの名前は、的の OS が定義する __nocturne__ だけで、ほかのコンパイラー（GNU、tsuki、LLVM）の名前と版を
-  // 名乗らない。
+  // コンパイラーの名前と版。
+  Builder.defineMacro("__tsuki__");
+#define TOSTR2(X) #X
+#define TOSTR(X) TOSTR2(X)
+  Builder.defineMacro("__tsuki_major__", TOSTR(TSUKI_VERSION_MAJOR));
+  Builder.defineMacro("__tsuki_minor__", TOSTR(TSUKI_VERSION_MINOR));
+  Builder.defineMacro("__tsuki_patchlevel__", TOSTR(TSUKI_VERSION_PATCHLEVEL));
+#undef TOSTR
+#undef TOSTR2
+  Builder.defineMacro("__tsuki_version__",
+                      "\"" TSUKI_VERSION_STRING " "
+                      + getTsukiFullRepositoryVersion() + "\"");
 
   // Define macros for the C11 / C++11 memory orderings
   Builder.defineMacro("__ATOMIC_RELAXED", "0");
@@ -1005,6 +1015,27 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
       Builder.defineMacro("_WCHAR_T_DEFINED");
       Builder.defineMacro("_NATIVE_WCHAR_T_DEFINED");
     }
+  }
+
+  // Macros to help identify the narrow and wide character sets. This is set
+  // to fexec-charset. If fexec-charset is not specified, the default is the
+  // system charset.
+  Builder.defineMacro("__tsuki_literal_encoding__",
+                      Twine("\"" +
+                            (LangOpts.LiteralEncoding.empty()
+                                 ? TI.getDefaultOrdinaryLiteralEncoding()
+                                 : LangOpts.LiteralEncoding) +
+                            "\""));
+
+  if (TI.getTypeWidth(TI.getWCharType()) >= 32) {
+    // FIXME: 32-bit wchar_t signals UTF-32. This may change
+    // if -fwide-exec-charset= is ever supported.
+    Builder.defineMacro("__tsuki_wide_literal_encoding__", "\"UTF-32\"");
+  } else {
+    // FIXME: Less-than 32-bit wchar_t generally means UTF-16
+    // (e.g., Windows, 32-bit IBM). This may need to be
+    // updated if -fwide-exec-charset= is ever supported.
+    Builder.defineMacro("__tsuki_wide_literal_encoding__", "\"UTF-16\"");
   }
 
   if (CGOpts.OptimizationLevel != 0)
