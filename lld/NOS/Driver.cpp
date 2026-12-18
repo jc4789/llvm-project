@@ -198,6 +198,10 @@ void parseArgs(const InputArgList &args) {
     }
     c.attach.push_back({name.str(), path.str()});
   }
+  if (const Arg *a = args.getLastArg(OPT_exports)) {
+    c.exportsPath = a->getValue();
+    c.hasExports = true;
+  }
   if (const Arg *a = args.getLastArg(OPT_debug_out))
     c.debugOut = a->getValue();
   if (const Arg *a = args.getLastArg(OPT_lto))
@@ -215,7 +219,25 @@ void parseArgs(const InputArgList &args) {
       error("--kind=" + rule->name + " は --attach= を持てない（添付のデータはイメージの表）");
     if (!c.debugOut.empty())
       error("--kind=" + rule->name + " は --debug-out= を持てない（.NDBG はイメージの位置で引く）");
+    if (c.hasExports)
+      error("--kind=" + rule->name + " は --exports= を持てない（エクスポートはイメージの表）");
   }
+}
+
+void readExports() {
+  if (!ctx.arg.hasExports)
+    return;
+  ErrorOr<std::unique_ptr<MemoryBuffer>> mb =
+      MemoryBuffer::getFile(ctx.arg.exportsPath, /*IsText=*/true);
+  if (std::error_code ec = mb.getError()) {
+    error(ctx.arg.exportsPath + "：開けない：" + ec.message());
+    return;
+  }
+  SmallVector<StringRef, 0> lines;
+  (*mb)->getBuffer().split(lines, '\n', /*MaxSplit=*/-1, /*KeepEmpty=*/false);
+  for (StringRef line : lines)
+    if (StringRef name = line.trim(); !name.empty())
+      ctx.exportNames.insert(name);
 }
 
 void readAttached() {
@@ -257,6 +279,7 @@ void linkerMain(ArrayRef<const char *> argv) {
   for (const std::string &path : ctx.arg.inputs)
     addInputFile(path);
   readAttached();
+  readExports();
   if (errorCount())
     return;
   compileIR();

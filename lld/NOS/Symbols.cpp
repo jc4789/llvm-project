@@ -206,6 +206,11 @@ void reference(Partition &p, ObjectInput &o, uint64_t i) {
   o.targets[i] = defined(d->chunk, d->offset, d->flags, d);
 }
 
+/// エクスポートの印を持つ名前 name を、このイメージのエクスポートにするか（--exports= が無ければ全部）。
+bool exportsName(StringRef name) {
+  return !ctx.arg.hasExports || ctx.exportNames.contains(name);
+}
+
 void addForward(Partition &p, const ObjectInput &o, uint64_t i) {
   NOSKey key = o.key(i);
   StringRef library = o.importLibrary(i);
@@ -308,7 +313,7 @@ void resolveSymbols(Partition &p) {
         t.import = intern(*o, i);
         t.flags = y.flags;
         o->targets[i] = t;
-        if (y.flags & NOS_SYM_EXPORT)
+        if ((y.flags & NOS_SYM_EXPORT) && exportsName(o->key(i).Name))
           addForward(p, *o, i);
       }
     }
@@ -320,7 +325,7 @@ void resolveSymbols(Partition &p) {
 
   for (auto &entry : p.definitions)
     for (const std::unique_ptr<Definition> &d : entry.second) {
-      if (!(d->flags & NOS_SYM_EXPORT))
+      if (!(d->flags & NOS_SYM_EXPORT) || !exportsName(d->key.Name))
         continue;
       if (d->flags & NOS_SYM_THREAD) {
         error("「" + d->key.Name + "」（" + d->file->path +

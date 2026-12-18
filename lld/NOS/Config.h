@@ -17,6 +17,7 @@
 #include "common/nos.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include <cstdint>
 #include <map>
@@ -58,6 +59,10 @@ struct Config {
   std::string entry;
   bool hasEntry = false;
   std::vector<AttachSpec> attach;
+  /// --exports= のファイル。エクスポートの印を持つ名前のうち、どれをこのイメージのエクスポートにするかを、
+  /// オブジェクトを組む時に決められない言語（Rust の rlib は、どのイメージに入るかを知らずに組まれる）の道具が渡す
+  std::string exportsPath;
+  bool hasExports = false;
   std::string debugOut;
   LTOMode lto = LTOMode::None;
   /// --optimize= の最適化の水準（0 から 3）
@@ -86,6 +91,8 @@ struct Ctx {
   std::vector<std::unique_ptr<llvm::MemoryBuffer>> buffers;
   /// --attach のデータ（引数の順）
   std::vector<Attached> attachedFiles;
+  /// --exports= の一覧の名前
+  llvm::StringSet<> exportNames;
   /// 翻訳単位の数（全部のオブジェクトの和）
   uint64_t units = 0;
 

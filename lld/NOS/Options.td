@@ -25,6 +25,10 @@ def attach : Joined<["--"], "attach=">,
   MetaVarName<"<名>=<パス>">,
   HelpText<"ファイルを添付のデータ（ATTACHED）に入れる。複数書ける">;
 
+def exports : Joined<["--"], "exports=">,
+  MetaVarName<"<パス>">,
+  HelpText<"エクスポートにする名前の一覧のファイル（1 行に 1 つ）。エクスポートの印を持つ定義と転送のうち、一覧にある名前だけを残す">;
+
 def debug_out : Joined<["--"], "debug-out=">,
   MetaVarName<"<パス>">,
   HelpText<"デバッグ情報（.NDBG）の出力のファイル">;
