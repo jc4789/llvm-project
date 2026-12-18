@@ -853,6 +853,7 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
                                        const CodeGenOptions &CGOpts,
                                        MacroBuilder &Builder) {
   // コンパイラーの名前と版。
+  Builder.defineMacro("__llvm__");
   Builder.defineMacro("__tsuki__");
 #define TOSTR2(X) #X
 #define TOSTR(X) TOSTR2(X)
