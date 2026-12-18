@@ -2719,6 +2719,11 @@ bool X86FastISel::fastLowerIntrinsicCall(const IntrinsicInst *II) {
     if (MCI->getSourceAddressSpace() > 255 || MCI->getDestAddressSpace() > 255)
       return false;
 
+    // NOS のインポートは (名前, 形) で結ぶ。組み込みの型は C の memcpy の型でない
+    // （結果が無い）ので、ライブラリーの呼び出しの形を決める SelectionDAG に任せる。
+    if (Subtarget->isTargetNOS())
+      return false;
+
     return lowerCallTo(II, "memcpy", II->arg_size() - 1);
   }
   case Intrinsic::memset: {
@@ -2732,6 +2737,10 @@ bool X86FastISel::fastLowerIntrinsicCall(const IntrinsicInst *II) {
       return false;
 
     if (MSI->getDestAddressSpace() > 255)
+      return false;
+
+    // memcpy と同じ（組み込みは結果が無く、値は i8 で、C の memset の int でない）。
+    if (Subtarget->isTargetNOS())
       return false;
 
     return lowerCallTo(II, "memset", II->arg_size() - 1);
