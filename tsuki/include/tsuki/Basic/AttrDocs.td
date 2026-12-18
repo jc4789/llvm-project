@@ -1366,6 +1366,24 @@ template instantiation, so the value for ``T::number`` is known.
   }];
 }
 
+def VectorLanesDocs : Documentation {
+  let Category = DocCatType;
+  let Content = [{
+``[[tsuki::vector(N)]]`` makes the type it appertains to a vector of N lanes of
+that element type. The element type is an integer type (not ``bool``) or a real
+floating type. The vector is the type the x86 intrinsic headers use for the same
+lanes and element type: ``float [[tsuki::vector(8)]]`` and ``__m256`` are
+interchangeable.
+
+.. code-block:: c
+
+  typedef float [[tsuki::vector(8)]] f8;
+  typedef uint32_t [[tsuki::vector(16)]] u32x16;
+
+  f8 scale(f8 v, float k) { return v * k; }
+  }];
+}
+
 def ExtVectorTypeDocs : Documentation {
   let Category = DocCatFunction;
   let Content = [{

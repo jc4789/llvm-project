@@ -5193,7 +5193,36 @@ ExprResult Sema::BuildAtomicExpr(SourceRange CallRange, SourceRange ExprRange,
   // For a __c11 builtin, this should be a pointer to an _Atomic type.
   QualType AtomTy = pointerType->getPointeeType(); // 'A'
   QualType ValType = AtomTy; // 'C'
-  if (IsC11) {
+  if (IsC11 && !IsOpenCL && !AtomTy->isAtomicType()) {
+    // An object that is not _Atomic: the operation accesses it in place, as
+    // C++ atomic_ref does. Its type must be one the processor reads and writes
+    // atomically where it stands: a lock-free size no larger than the type's
+    // alignment, so the object is never split and no lock is taken.
+    if (RequireCompleteType(Ptr->getBeginLoc(), AtomTy,
+                            diag::err_incomplete_type))
+      return ExprError();
+    if (!AtomTy->isScalarType() && !AtomTy.isTriviallyCopyableType(Context)) {
+      Diag(ExprRange.getBegin(), diag::err_atomic_op_needs_trivial_copy)
+          << Ptr->getType() << Ptr->getSourceRange();
+      return ExprError();
+    }
+    uint64_t Bits = Context.getTypeSize(AtomTy);
+    uint64_t Align = Context.getTypeAlign(AtomTy);
+    if (!Bits || !Context.getTargetInfo().hasBuiltinAtomic(Bits, Align)) {
+      Diag(ExprRange.getBegin(), diag::err_atomic_op_plain_not_lock_free)
+          << AtomTy << Bits / Context.getCharWidth()
+          << Align / Context.getCharWidth()
+          << Context.getTargetInfo().getMaxAtomicInlineWidth() /
+                 Context.getCharWidth()
+          << Ptr->getSourceRange();
+      return ExprError();
+    }
+    if (Form != Load && Form != LoadCopy && AtomTy.isConstQualified()) {
+      Diag(ExprRange.getBegin(), diag::err_atomic_op_needs_non_const_pointer)
+          << Ptr->getType() << Ptr->getSourceRange();
+      return ExprError();
+    }
+  } else if (IsC11) {
     if (!AtomTy->isAtomicType()) {
       Diag(ExprRange.getBegin(), diag::err_atomic_op_needs_atomic)
           << Ptr->getType() << Ptr->getSourceRange();

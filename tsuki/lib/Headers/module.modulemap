@@ -261,6 +261,11 @@ module _Builtin_stdatomic [system] {
   export *
 }
 
+module _Builtin_stdbit [system] {
+  header "stdbit.h"
+  export *
+}
+
 module _Builtin_stdbool [system] {
   header "stdbool.h"
   export *

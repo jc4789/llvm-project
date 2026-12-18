@@ -391,6 +391,10 @@ def warn_atomic_op_misaligned : Warning<
   "; the expected alignment (%0 bytes) exceeds the actual alignment (%1 bytes)">,
   InGroup<AtomicAlignment>;
 
+def err_atomic_op_plain_misaligned : Error<
+  "atomic operation on an object that is not _Atomic needs the object aligned "
+  "to its size (%0 bytes); this address is aligned to %1 bytes">;
+
 def warn_atomic_op_oversized : Warning<
   "large atomic operation may incur "
   "significant performance penalty"

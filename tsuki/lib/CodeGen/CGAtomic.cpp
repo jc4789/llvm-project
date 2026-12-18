@@ -972,7 +972,16 @@ RValue CodeGenFunction::EmitAtomicExpr(AtomicExpr *E) {
   DiagnosticsEngine &Diags = CGM.getDiags();
   bool Misaligned = !Ptr.getAlignment().isMultipleOf(TInfo.Width);
   bool Oversized = getContext().toBits(TInfo.Width) > MaxInlineWidthInBits;
-  if (Misaligned) {
+  // Sema let a C11 operation take an object that is not _Atomic only for a
+  // type the processor accesses in place; an address known to be less aligned
+  // (a member of a packed struct) would need the locked library form.
+  bool C11 = E->getOp() >= AtomicExpr::AO__c11_atomic_compare_exchange_strong &&
+             E->getOp() <= AtomicExpr::AO__c11_atomic_store;
+  if (Misaligned && C11 && !AtomicTy->isAtomicType()) {
+    Diags.Report(E->getBeginLoc(), diag::err_atomic_op_plain_misaligned)
+        << (int)TInfo.Width.getQuantity()
+        << (int)Ptr.getAlignment().getQuantity();
+  } else if (Misaligned) {
     Diags.Report(E->getBeginLoc(), diag::warn_atomic_op_misaligned)
         << (int)TInfo.Width.getQuantity()
         << (int)Ptr.getAlignment().getQuantity();

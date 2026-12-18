@@ -896,8 +896,9 @@ def ArmBuiltinAlias : InheritableAttr, TargetSpecificAttr<TargetAnyArm> {
 }
 
 def Aligned : InheritableAttr {
-  let Spellings = [GCC<"aligned">, Declspec<"align">, CustomKeyword<"alignas">,
-                   CustomKeyword<"_Alignas">];
+  let Spellings = [GCC<"aligned">, CXX11<"tsuki", "aligned">,
+                   C23<"tsuki", "aligned">, Declspec<"align">,
+                   CustomKeyword<"alignas">, CustomKeyword<"_Alignas">];
   let Args = [AlignedArgument<"Alignment", 1>];
   let Accessors = [Accessor<"isGNU", [GCC<"aligned">]>,
                    Accessor<"isC11", [CustomKeyword<"_Alignas">]>,
@@ -1943,12 +1944,14 @@ def FallThrough : StmtAttr {
 }
 
 def Likely : StmtAttr {
-  let Spellings = [CXX11<"", "likely", 201803>, C23<"tsuki", "likely">];
+  let Spellings = [CXX11<"", "likely", 201803>, C23<"", "likely", 201803>,
+                   C23<"tsuki", "likely">];
   let Documentation = [LikelihoodDocs];
 }
 
 def Unlikely : StmtAttr {
-  let Spellings = [CXX11<"", "unlikely", 201803>, C23<"tsuki", "unlikely">];
+  let Spellings = [CXX11<"", "unlikely", 201803>, C23<"", "unlikely", 201803>,
+                   C23<"tsuki", "unlikely">];
   let Documentation = [LikelihoodDocs];
 }
 def : MutualExclusions<[Likely, Unlikely]>;
@@ -2300,7 +2303,8 @@ def Mode : Attr {
 }
 
 def Naked : InheritableAttr {
-  let Spellings = [GCC<"naked">, Declspec<"naked">];
+  let Spellings = [GCC<"naked">, CXX11<"tsuki", "naked">, C23<"tsuki", "naked">,
+                   Declspec<"naked">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [Undocumented];
 }
@@ -3071,7 +3075,7 @@ def Ownership : InheritableAttr {
 }
 
 def Packed : InheritableAttr {
-  let Spellings = [GCC<"packed">];
+  let Spellings = [GCC<"packed">, CXX11<"tsuki", "packed">, C23<"tsuki", "packed">];
 //  let Subjects = [Tag, Field];
   let Documentation = [Undocumented];
 }
@@ -3866,6 +3870,14 @@ def VectorSize : TypeAttr {
   let Spellings = [GCC<"vector_size">];
   let Args = [ExprArgument<"NumBytes">];
   let Documentation = [Undocumented];
+  // Represented as VectorType instead.
+  let ASTNode = 0;
+}
+
+def VectorLanes : TypeAttr {
+  let Spellings = [CXX11<"tsuki", "vector">, C23<"tsuki", "vector">];
+  let Args = [ExprArgument<"NumElements">];
+  let Documentation = [VectorLanesDocs];
   // Represented as VectorType instead.
   let ASTNode = 0;
 }

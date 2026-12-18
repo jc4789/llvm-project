@@ -2381,15 +2381,19 @@ static bool CheckBitIntElementType(Sema &S, SourceLocation AttrLoc,
   return false;
 }
 
+/// The element of a vector must be an integer (not Boolean or enumeration) or
+/// floating type, and can't already be a vector.
+static bool isVectorElementType(QualType T) {
+  return (T->isDependentType() ||
+          (T->isBuiltinType() && !T->isBooleanType() &&
+           (T->isIntegerType() || T->isRealFloatingType())) ||
+          T->isBitIntType()) &&
+         !T->isArrayType();
+}
+
 QualType Sema::BuildVectorType(QualType CurType, Expr *SizeExpr,
                                SourceLocation AttrLoc) {
-  // The base type must be integer (not Boolean or enumeration) or float, and
-  // can't already be a vector.
-  if ((!CurType->isDependentType() &&
-       (!CurType->isBuiltinType() || CurType->isBooleanType() ||
-        (!CurType->isIntegerType() && !CurType->isRealFloatingType())) &&
-       !CurType->isBitIntType()) ||
-      CurType->isArrayType()) {
+  if (!isVectorElementType(CurType)) {
     Diag(AttrLoc, diag::err_attribute_invalid_vector_type) << CurType;
     return QualType();
   }
@@ -8518,6 +8522,65 @@ static void HandleVectorSizeAttr(QualType &CurType, const ParsedAttr &Attr,
     Attr.setInvalid();
 }
 
+/// [[tsuki::vector(N)]]: a vector of N lanes, the same type as the byte-sized
+/// form of N * sizeof(element) bytes.
+static void HandleVectorLanesAttr(QualType &CurType, const ParsedAttr &Attr,
+                                  Sema &S) {
+  if (Attr.getNumArgs() != 1) {
+    S.Diag(Attr.getLoc(), diag::err_attribute_wrong_number_arguments) << Attr
+                                                                      << 1;
+    Attr.setInvalid();
+    return;
+  }
+
+  if (!isVectorElementType(CurType)) {
+    S.Diag(Attr.getLoc(), diag::err_attribute_invalid_vector_type) << CurType;
+    Attr.setInvalid();
+    return;
+  }
+
+  Expr *Lanes = Attr.getArgAsExpr(0);
+  if (!Lanes->isTypeDependent() && !Lanes->isValueDependent()) {
+    std::optional<llvm::APSInt> Count =
+        Lanes->getIntegerConstantExpr(S.Context);
+    if (!Count) {
+      S.Diag(Attr.getLoc(), diag::err_attribute_argument_type)
+          << Attr << AANT_ArgumentIntegerConstant << Lanes->getSourceRange();
+      Attr.setInvalid();
+      return;
+    }
+    if (Count->isNegative()) {
+      S.Diag(Lanes->getExprLoc(), diag::err_attribute_vec_negative_size);
+      Attr.setInvalid();
+      return;
+    }
+    // The lane count the vector type can hold; the byte count below must not
+    // wrap.
+    if (Count->getActiveBits() > 32) {
+      S.Diag(Attr.getLoc(), diag::err_attribute_size_too_large)
+          << Lanes->getSourceRange() << "vector";
+      Attr.setInvalid();
+      return;
+    }
+  }
+
+  SourceLocation Loc = Attr.getLoc();
+  ExprResult ElementBytes = S.CreateUnaryExprOrTypeTraitExpr(
+      S.Context.getTrivialTypeSourceInfo(CurType, Loc), Loc, UETT_SizeOf,
+      SourceRange(Loc));
+  ExprResult Bytes =
+      ElementBytes.isInvalid()
+          ? ExprError()
+          : S.BuildBinOp(nullptr, Loc, BO_Mul, Lanes, ElementBytes.get());
+  QualType T = Bytes.isInvalid()
+                   ? QualType()
+                   : S.BuildVectorType(CurType, Bytes.get(), Loc);
+  if (!T.isNull())
+    CurType = T;
+  else
+    Attr.setInvalid();
+}
+
 /// Process the OpenCL-like ext_vector_type attribute when it occurs on
 /// a type.
 static void HandleExtVectorTypeAttr(QualType &CurType, const ParsedAttr &Attr,
@@ -9167,6 +9230,10 @@ static void processTypeAttrs(TypeProcessingState &state, QualType &type,
       break;
     case ParsedAttr::AT_VectorSize:
       HandleVectorSizeAttr(type, attr, state.getSema());
+      attr.setUsedAsTypeAttr();
+      break;
+    case ParsedAttr::AT_VectorLanes:
+      HandleVectorLanesAttr(type, attr, state.getSema());
       attr.setUsedAsTypeAttr();
       break;
     case ParsedAttr::AT_ExtVectorType:
