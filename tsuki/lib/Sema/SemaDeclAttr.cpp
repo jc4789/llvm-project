@@ -4143,10 +4143,24 @@ static bool handleFormatAttrCommon(Sema &S, Decl *D, const ParsedAttr &AL,
   // Checks the first two arguments of the attribute; this is shared between
   // Format and FormatMatches attributes.
 
-  if (!AL.isArgIdent(0)) {
+  // [[nocturne::format]] は、書式の種類を文字列の "printf" か "scanf" で受ける。
+  if (AL.getScopeName() && AL.getScopeName()->isStr("nocturne")) {
+    const auto *Kind =
+        AL.isArgExpr(0) ? dyn_cast_or_null<StringLiteral>(
+                              AL.getArgAsExpr(0)->IgnoreParenImpCasts())
+                        : nullptr;
+    if (!Kind || (Kind->getString() != "printf" &&
+                  Kind->getString() != "scanf")) {
+      S.Diag(AL.getLoc(), diag::err_nocturne_format_kind) << AL;
+      return false;
+    }
+    Info->Identifier = &S.Context.Idents.get(Kind->getString());
+  } else if (!AL.isArgIdent(0)) {
     S.Diag(AL.getLoc(), diag::err_attribute_argument_n_type)
         << AL << 1 << AANT_ArgumentIdentifier;
     return false;
+  } else {
+    Info->Identifier = AL.getArgAsIdent(0)->getIdentifierInfo();
   }
 
   // In C++ the implicit 'this' function parameter also counts, and they are
@@ -4154,7 +4168,6 @@ static bool handleFormatAttrCommon(Sema &S, Decl *D, const ParsedAttr &AL,
   bool HasImplicitThisParam = hasImplicitObjectParameter(D);
   Info->NumArgs = getFunctionOrMethodNumParams(D) + HasImplicitThisParam;
 
-  Info->Identifier = AL.getArgAsIdent(0)->getIdentifierInfo();
   StringRef Format = Info->Identifier->getName();
 
   if (normalizeName(Format)) {

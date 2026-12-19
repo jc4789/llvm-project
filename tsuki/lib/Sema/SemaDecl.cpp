@@ -20088,6 +20088,18 @@ bool Sema::EntirelyFunctionPointers(const RecordDecl *Record) {
   return llvm::all_of(Record->decls(), IsFunctionPointerOrForwardDecl);
 }
 
+/// C++ のクラスの基の成員：派生のクラスの柔軟な配列の成員は、基の成員の後に
+/// 続くので、クラスは空ではない（C23 の 6.7.3.2 の「ほかの名の付いた成員」）。
+static bool hasDataInBases(const CXXRecordDecl *Record) {
+  if (!Record)
+    return false;
+  for (const CXXBaseSpecifier &Base : Record->bases())
+    if (const CXXRecordDecl *BaseDecl = Base.getType()->getAsCXXRecordDecl())
+      if (BaseDecl->hasDefinition() && !BaseDecl->isEmpty())
+        return true;
+  return false;
+}
+
 void Sema::ActOnFields(Scope *S, SourceLocation RecLoc, Decl *EnclosingDecl,
                        ArrayRef<Decl *> Fields, SourceLocation LBrac,
                        SourceLocation RBrac,
@@ -20184,7 +20196,7 @@ void Sema::ActOnFields(Scope *S, SourceLocation RecLoc, Decl *EnclosingDecl,
           DiagID = getLangOpts().MicrosoftExt
                        ? diag::ext_flexible_array_union_ms
                        : diag::ext_flexible_array_union_gnu;
-        else if (NumNamedMembers < 1)
+        else if (NumNamedMembers < 1 && !hasDataInBases(CXXRecord))
           DiagID = getLangOpts().MicrosoftExt
                        ? diag::ext_flexible_array_empty_aggregate_ms
                        : diag::ext_flexible_array_empty_aggregate_gnu;

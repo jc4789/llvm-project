@@ -630,10 +630,10 @@ void TypePrinter::printDependentAddressSpaceBefore(
 
 void TypePrinter::printDependentAddressSpaceAfter(
     const DependentAddressSpaceType *T, raw_ostream &OS) {
-  OS << " __attribute__((address_space(";
+  OS << " [[tsuki::address_space(";
   if (T->getAddrSpaceExpr())
     T->getAddrSpaceExpr()->printPretty(OS, nullptr, Policy);
-  OS << ")))";
+  OS << ")]]";
   printAfter(T->getPointeeType(), OS);
 }
 
@@ -657,10 +657,10 @@ void TypePrinter::printDependentSizedExtVectorAfter(
   if (Policy.UseHLSLTypes)
     return;
 
-  OS << " __attribute__((ext_vector_type(";
+  OS << " [[tsuki::ext_vector_type(";
   if (T->getSizeExpr())
     T->getSizeExpr()->printPretty(OS, nullptr, Policy);
-  OS << ")))";
+  OS << ")]]";
   printAfter(T->getElementType(), OS);
 }
 
@@ -688,14 +688,9 @@ void TypePrinter::printVectorBefore(const VectorType *T, raw_ostream &OS) {
     printBefore(T->getElementType(), OS);
     break;
   case VectorKind::Generic: {
-    // FIXME: We prefer to print the size directly here, but have no way
-    // to get the size of the type.
-    OS << "__attribute__((__vector_size__("
-       << T->getNumElements()
-       << " * sizeof(";
-    print(T->getElementType(), OS, StringRef());
-    OS << ")))) ";
+    // Nocturne の綴り：要素の型の後ろに、要素の数の印。
     printBefore(T->getElementType(), OS);
+    OS << " [[tsuki::vector(" << T->getNumElements() << ")]] ";
     break;
   }
   case VectorKind::SveFixedLengthData:
@@ -782,15 +777,14 @@ void TypePrinter::printDependentVectorBefore(
     printBefore(T->getElementType(), OS);
     break;
   case VectorKind::Generic: {
-    // FIXME: We prefer to print the size directly here, but have no way
-    // to get the size of the type.
-    OS << "__attribute__((__vector_size__(";
+    // 大きさの式は byte の数（[[tsuki::vector(N)]] は N * sizeof(要素) にする）。
+    printBefore(T->getElementType(), OS);
+    OS << " [[tsuki::vector((";
     if (T->getSizeExpr())
       T->getSizeExpr()->printPretty(OS, nullptr, Policy);
-    OS << " * sizeof(";
+    OS << ") / sizeof(";
     print(T->getElementType(), OS, StringRef());
-    OS << ")))) ";
-    printBefore(T->getElementType(), OS);
+    OS << "))]] ";
     break;
   }
   case VectorKind::SveFixedLengthData:
@@ -868,9 +862,7 @@ void TypePrinter::printExtVectorAfter(const ExtVectorType *T, raw_ostream &OS) {
     return;
 
   printAfter(T->getElementType(), OS);
-  OS << " __attribute__((ext_vector_type(";
-  OS << T->getNumElements();
-  OS << ")))";
+  OS << " [[tsuki::ext_vector_type(" << T->getNumElements() << ")]]";
 }
 
 static void printDims(const ConstantMatrixType *T, raw_ostream &OS) {
@@ -1172,7 +1164,7 @@ void TypePrinter::printFunctionAfter(const FunctionType::ExtInfo &Info,
       OS << " __attribute__((intel_ocl_bicc))";
       break;
     case CC_Win64:
-      OS << " __attribute__((ms_abi))";
+      OS << " [[tsuki::uefi]]";
       break;
     case CC_X86_64SysV:
       OS << " __attribute__((sysv_abi))";
@@ -2778,7 +2770,7 @@ void Qualifiers::print(raw_ostream &OS, const PrintingPolicy& Policy,
     addSpace = true;
     // Wrap target address space into an attribute syntax
     if (isTargetAddressSpace(getAddressSpace()))
-      OS << "__attribute__((address_space(" << ASStr << ")))";
+      OS << "[[tsuki::address_space(" << ASStr << ")]]";
     else
       OS << ASStr;
   }

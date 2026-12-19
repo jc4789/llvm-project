@@ -810,6 +810,17 @@ def err_attribute_requires_arguments : Error<
   "parentheses must be omitted if %0 attribute's argument list is empty">;
 def err_cxx11_attribute_forbids_ellipsis : Error<
   "attribute %0 cannot be used as an attribute pack">;
+// Nocturne の C と C++ に無い、GNU の属性の構文。
+def err_nocturne_asm : Error<
+  "%select{the asm qualifier '%1' is|asm operands and clobbers are|a symbol name "
+  "written with asm is}0 GNU syntax, which Nocturne's C and C++ do not have; "
+  "%select{asm takes only its string|write the instruction's intrinsic "
+  "(<immintrin.h>, <tsuki/x86.h>), or the function in NASM|the declaration's "
+  "name is its symbol name}0">;
+def err_nocturne_gnu_attribute : Error<
+  "%select{'__attribute__'|the 'gnu' attribute namespace}0 is GNU syntax, "
+  "which Nocturne's C and C++ do not have; %select{write '%2'|the attribute "
+  "'%3' has no Nocturne form}1">;
 def warn_cxx14_compat_using_attribute_ns : Warning<
   "default scope specifier for attributes is incompatible with C++ standards "
   "before C++17">, InGroup<CXXPre17Compat>, DefaultIgnore;

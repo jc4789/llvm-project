@@ -18,6 +18,7 @@
 #include "tsuki/Basic/DirectoryEntry.h"
 #include "tsuki/Basic/FileManager.h"
 #include "tsuki/Basic/IdentifierTable.h"
+#include "tsuki/Basic/ImplementationNames.h"
 #include "tsuki/Basic/LangOptions.h"
 #include "tsuki/Basic/Module.h"
 #include "tsuki/Basic/SourceLocation.h"
@@ -911,7 +912,10 @@ void Preprocessor::SkipExcludedConditionalBlock(SourceLocation HashTokenLoc,
           assert(CurPPLexer->LexingRawMode && "We have to be skipping here!");
           CurPPLexer->LexingRawMode = false;
           Token MacroNameTok;
-          ReadMacroName(MacroNameTok);
+          {
+            QueryingDefinitionRAII Querying(*this);
+            ReadMacroName(MacroNameTok);
+          }
           CurPPLexer->LexingRawMode = true;
 
           // If the macro name token is tok::eod, there was an error that was
@@ -927,7 +931,9 @@ void Preprocessor::SkipExcludedConditionalBlock(SourceLocation HashTokenLoc,
           CheckEndOfDirective(IsElifDef ? "elifdef" : "elifndef");
 
           IdentifierInfo *MII = MacroNameTok.getIdentifierInfo();
-          auto MD = getMacroDefinition(MII);
+          auto MD = hidesImplementationName(MII, MacroNameTok.getLocation())
+                        ? MacroDefinition()
+                        : getMacroDefinition(MII);
           MacroInfo *MI = MD.getMacroInfo();
 
           if (Callbacks) {
@@ -3293,6 +3299,15 @@ void Preprocessor::HandleDefineDirective(
     return;
 
   IdentifierInfo *II = MacroNameTok.getIdentifierInfo();
+  // プログラムは、ほかのコンパイラー・OS・C の標準ライブラリーを名乗らない。
+  if (Target && Target->getTriple().isOSNocturne() &&
+      tsuki::nocturne::isOtherPlatformName(II->getName()) &&
+      !isImplementationLocation(MacroNameTok.getLocation()))
+    Diag(MacroNameTok, diag::err_pp_nocturne_other_platform) << II->getName();
+  // プログラムは、実装の名前をマクロとして定義しない。
+  if (hidesImplementationName(II, MacroNameTok.getLocation()))
+    diagnoseImplementationName(MacroNameTok);
+
   // Issue a final pragma warning if we're defining a macro that was has been
   // undefined and is being redefined.
   if (!II->hasMacroDefinition() && II->hadMacroDefinition() && II->isFinal())
@@ -3475,7 +3490,10 @@ void Preprocessor::HandleIfdefDirective(Token &Result,
   Token DirectiveTok = Result;
 
   Token MacroNameTok;
-  ReadMacroName(MacroNameTok);
+  {
+    QueryingDefinitionRAII Querying(*this);
+    ReadMacroName(MacroNameTok);
+  }
 
   // Error reading macro name?  If so, diagnostic already issued.
   if (MacroNameTok.is(tok::eod)) {
@@ -3493,7 +3511,9 @@ void Preprocessor::HandleIfdefDirective(Token &Result,
   CheckEndOfDirective(isIfndef ? "ifndef" : "ifdef");
 
   IdentifierInfo *MII = MacroNameTok.getIdentifierInfo();
-  auto MD = getMacroDefinition(MII);
+  auto MD = hidesImplementationName(MII, MacroNameTok.getLocation())
+                ? MacroDefinition()
+                : getMacroDefinition(MII);
   MacroInfo *MI = MD.getMacroInfo();
 
   if (CurPPLexer->getConditionalStackDepth() == 0) {

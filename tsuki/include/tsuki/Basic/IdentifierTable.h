@@ -217,7 +217,12 @@ class alignas(IdentifierInfoAlignment) IdentifierInfo {
   LLVM_PREFERRED_TYPE(bool)
   unsigned IsKeywordInCpp : 1;
 
-  // 21 bits left in a 64-bit word.
+  // 実装（コンパイラーと標準ライブラリーの見出し）だけが書く名前
+  // （Nocturne の ImplementationNames.def）。
+  LLVM_PREFERRED_TYPE(bool)
+  unsigned IsImplementationName : 1;
+
+  // 20 bits left in a 64-bit word.
 
   // Managed by the language front-end.
   void *FETokenInfo = nullptr;
@@ -235,7 +240,7 @@ class alignas(IdentifierInfoAlignment) IdentifierInfo {
         RevertedTokenID(false), OutOfDate(false), IsModulesImport(false),
         IsModulesDecl(false), IsMangledOpenMPVariantName(false),
         IsDeprecatedMacro(false), IsRestrictExpansion(false), IsFinal(false),
-        IsKeywordInCpp(false) {}
+        IsKeywordInCpp(false), IsImplementationName(false) {}
 
 public:
   IdentifierInfo(const IdentifierInfo &) = delete;
@@ -433,6 +438,17 @@ public:
       RecomputeNeedsHandleIdentifier();
   }
 
+  /// 実装だけが書く名前か（Nocturne の ImplementationNames.def）。プログラムの
+  /// 中に綴った所を、プリプロセッサーが誤りにする。
+  bool isImplementationName() const { return IsImplementationName; }
+  void setIsImplementationName(bool Val) {
+    IsImplementationName = Val;
+    if (Val)
+      NeedsHandleIdentifier = true;
+    else
+      RecomputeNeedsHandleIdentifier();
+  }
+
   /// is/setIsFutureCompatKeyword - Initialize information about whether or not
   /// this language token is a keyword in a newer or proposed Standard. This
   /// controls compatibility warnings, and is only true when not parsing the
@@ -608,7 +624,8 @@ private:
   void RecomputeNeedsHandleIdentifier() {
     NeedsHandleIdentifier = isPoisoned() || hasMacroDefinition() ||
                             isExtensionToken() || isFutureCompatKeyword() ||
-                            isOutOfDate() || isImportKeyword();
+                            isOutOfDate() || isImportKeyword() ||
+                            isImplementationName();
   }
 };
 

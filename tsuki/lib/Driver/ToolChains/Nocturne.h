@@ -203,6 +203,8 @@ private:
   bool RTTIEnabled = true;
   bool UnwindEnabled = true;
   bool UndefinedSanitizer = false;
+  /// --implementation=yes：翻訳単位が C と C++ の実装に属す。
+  bool Implementation = false;
   DiagnosticOptions::TextDiagnosticFormat DiagnosticsFormat =
       DiagnosticOptions::Tsuki;
   bool DepsSystem = true;

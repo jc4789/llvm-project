@@ -159,7 +159,7 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
   static_assert(sizeof(T) <= 8, "T must be 8 bytes or less");
 
   if constexpr (sizeof(T) <= 4) {
-#if defined(__GNUC__)
+#if __has_builtin(__builtin_popcount)
     return (int)__builtin_popcount(Value);
 #else
     uint32_t V = Value;
@@ -168,7 +168,7 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
     return int(((V + (V >> 4) & 0xF0F0F0F) * 0x1010101) >> 24);
 #endif
   } else {
-#if defined(__GNUC__)
+#if __has_builtin(__builtin_popcountll)
     return (int)__builtin_popcountll(Value);
 #else
     uint64_t V = Value;

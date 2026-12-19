@@ -219,7 +219,7 @@
 #define LLVM_ABI_FOR_TEST LLVM_ABI
 #endif
 
-#if defined(__GNUC__)
+#if __has_builtin(__builtin_prefetch)
 #define LLVM_PREFETCH(addr, rw, locality) __builtin_prefetch(addr, rw, locality)
 #else
 #define LLVM_PREFETCH(addr, rw, locality)
@@ -393,7 +393,7 @@
 
 /// \macro LLVM_ATTRIBUTE_RETURNS_NOALIAS Used to mark a function as returning a
 /// pointer that does not alias any other valid pointer.
-#ifdef __GNUC__
+#if __has_attribute(malloc)
 #define LLVM_ATTRIBUTE_RETURNS_NOALIAS __attribute__((__malloc__))
 #elif defined(_MSC_VER)
 #define LLVM_ATTRIBUTE_RETURNS_NOALIAS __declspec(restrict)

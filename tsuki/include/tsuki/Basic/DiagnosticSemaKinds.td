@@ -9685,6 +9685,9 @@ def err_atomic_builtin_bit_int_prohibit : Error<
 def err_atomic_op_needs_atomic : Error<
   "address argument to atomic operation must be a pointer to _Atomic "
   "type (%0 invalid)">;
+def err_nocturne_format_kind : Error<
+  "%0 takes the kind of format as the string \"printf\" (C23 7.23.6.1) or "
+  "\"scanf\" (C23 7.23.6.2)">;
 def err_atomic_op_plain_not_lock_free : Error<
   "atomic operation on an object of type %0 that is not _Atomic needs a size "
   "that is a power of two, at most %3 bytes, and no larger than the type's "
