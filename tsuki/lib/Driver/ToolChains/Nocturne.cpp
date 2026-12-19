@@ -1169,15 +1169,6 @@ DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
         for (StringRef Form : W.Forms)
           Joined(options::OPT_W_Joined, DAL->MakeArgString(Twine(Form) + Name));
   }
-  // GNU の方言（gnu の群の拡張）は、Nocturne の C と C++ に無い。実装の見出し
-  // の中の物は、system header の決まりで出ない。
-  // variadic-macro-arguments-omitted は gnu の群に入るが、可変の引数を省くことは C23 と C++20 の決まり（C23 の
-  // 6.10.5.1、C++20 の [cpp.replace]）で、前の版との違いを言うだけなので、誤りにしない。
-  if (!Implementation) {
-    Joined(options::OPT_W_Joined, "error=gnu");
-    Joined(options::OPT_W_Joined, "no-variadic-macro-arguments-omitted");
-  }
-
   return DAL;
 }
 

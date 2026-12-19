@@ -219,8 +219,21 @@ void Preprocessor::Initialize(const TargetInfo &Target,
   if (Target.getTriple().isOSNocturne())
     Identifiers.get("asm", tok::kw_asm);
 
-  if (checksImplementationNames())
+  if (checksImplementationNames()) {
     markImplementationNames();
+    // GNU の方言（gnu の群の拡張）は、Nocturne のプログラムの C と C++ に無い。
+    // variadic-macro-arguments-omitted は gnu の群に入るが、可変の引数を省くこと
+    // は C23 と C++20 の決まり（C23 の 6.10.5.1、C++20 の [cpp.replace]）で、
+    // 前の版との違いを言うだけなので、誤りにしない。
+    llvm::SmallVector<diag::kind, 64> Dialect, Standard;
+    const DiagnosticIDs &IDs = *Diags->getDiagnosticIDs();
+    IDs.getDiagnosticsInGroup(diag::Flavor::WarningOrError, "gnu", Dialect);
+    IDs.getDiagnosticsInGroup(diag::Flavor::WarningOrError,
+                              "variadic-macro-arguments-omitted", Standard);
+    llvm::erase_if(Dialect,
+                   [&](diag::kind K) { return llvm::is_contained(Standard, K); });
+    Diags->setDialectErrors(Dialect);
+  }
 
   // Initialize the __FTL_EVAL_METHOD__ macro to the TargetInfo.
   setTUFPEvalMethod(getTargetInfo().getFPEvalMethod());

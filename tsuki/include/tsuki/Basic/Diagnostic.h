@@ -20,6 +20,7 @@
 #include "tsuki/Basic/SourceLocation.h"
 #include "tsuki/Basic/Specifiers.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/FunctionExtras.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
@@ -308,6 +309,10 @@ private:
 
   // Treat fatal errors like errors.
   bool FatalsAsError = false;
+
+  // 警告の制御（-w、-Wno-…、#pragma diagnostic）で変わらない誤り：Nocturne の
+  // プログラムの GNU の方言。番号で引く。
+  llvm::BitVector DialectErrors;
 
   // Suppress all diagnostics.
   bool SuppressAllDiagnostics = false;
@@ -722,6 +727,19 @@ public:
   /// This setting takes precedence over the setErrorsAsFatal setting above.
   void setFatalsAsError(bool Val) { FatalsAsError = Val; }
   bool getFatalsAsError() const { return FatalsAsError; }
+
+  /// IDs を、警告の制御で変わらない誤りにする。実装の見出しの中（system header
+  /// の決まり）では出ない。
+  void setDialectErrors(ArrayRef<diag::kind> IDs) {
+    for (diag::kind ID : IDs) {
+      if (ID >= DialectErrors.size())
+        DialectErrors.resize(ID + 1);
+      DialectErrors.set(ID);
+    }
+  }
+  bool isDialectError(unsigned DiagID) const {
+    return DiagID < DialectErrors.size() && DialectErrors.test(DiagID);
+  }
 
   /// When set to true mask warnings that come from system headers.
   void setSuppressSystemWarnings(bool Val) {
