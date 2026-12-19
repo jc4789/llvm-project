@@ -10192,6 +10192,29 @@ static bool isStdBuiltin(ASTContext &Ctx, FunctionDecl *FD,
   }
 }
 
+// [[nocturne::slice("名")]] の名は、同じ関数の整数の引数か、同じ構造体の整数の欄
+// （無名の構造体と共用体の欄は、外の構造体の欄としても引ける）。Defer は、
+// 見つからない時に外の構造体に任せる。
+static void checkNocturneSlice(Sema &S, const ValueDecl *D,
+                               ArrayRef<const ValueDecl *> Peers, bool Member,
+                               bool Defer = false) {
+  const auto *Slice = D->getAttr<NocturneSliceAttr>();
+  if (!Slice)
+    return;
+  for (const ValueDecl *P : Peers) {
+    if (!P->getIdentifier() || P->getName() != Slice->getCount())
+      continue;
+    QualType T = P->getType();
+    if (!T->isDependentType() && !T->isIntegerType())
+      S.Diag(Slice->getLocation(), diag::err_nocturne_slice_count_type)
+          << Slice->getCount() << T;
+    return;
+  }
+  if (!Defer)
+    S.Diag(Slice->getLocation(), diag::err_nocturne_slice_count_missing)
+        << Slice->getCount() << Member;
+}
+
 NamedDecl*
 Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
                               TypeSourceInfo *TInfo, LookupResult &Previous,
@@ -10763,6 +10786,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
 
   // Finally, we know we have the right number of parameters, install them.
   NewFD->setParams(Params);
+  {
+    SmallVector<const ValueDecl *, 8> Peers(Params.begin(), Params.end());
+    for (const ValueDecl *P : Peers)
+      checkNocturneSlice(*this, P, Peers, /*Member=*/false);
+  }
 
   // If this declarator is a declaration and not a definition, its parameters
   // will not be pushed onto a scope chain. That means we will not issue any
@@ -20125,6 +20153,21 @@ void Sema::ActOnFields(Scope *S, SourceLocation RecLoc, Decl *EnclosingDecl,
 
   RecordDecl *Record = dyn_cast<RecordDecl>(EnclosingDecl);
   CXXRecordDecl *CXXRecord = dyn_cast<CXXRecordDecl>(EnclosingDecl);
+
+  if (Record) {
+    SmallVector<const ValueDecl *, 16> Members;
+    for (const Decl *M : Record->decls())
+      if (isa<FieldDecl, IndirectFieldDecl>(M))
+        Members.push_back(cast<ValueDecl>(M));
+    bool Nested = !Record->getIdentifier() &&
+                  Record->getLexicalDeclContext()->isRecord();
+    for (const ValueDecl *M : Members) {
+      if (const auto *IFD = dyn_cast<IndirectFieldDecl>(M))
+        checkNocturneSlice(*this, IFD->getAnonField(), Members, true);
+      else
+        checkNocturneSlice(*this, M, Members, true, /*Defer=*/Nested);
+    }
+  }
 
   // Start counting up the number of named members; make sure to include
   // members of anonymous structs and unions in the total.

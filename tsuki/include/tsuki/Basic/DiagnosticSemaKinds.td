@@ -13521,6 +13521,17 @@ def err_nocturne_path_mismatch : Error<
   "'nocturne::path' conditions do not match the previous declaration">;
 def err_nocturne_path_duplicate : Error<
   "'nocturne::path' condition '%0' appears more than once">;
+def err_nocturne_null_arg : Error<
+  "null passed to a parameter declared 'nocturne::nonnull'">;
+def err_nocturne_annotation_name_empty : Error<
+  "%0 attribute needs a name">;
+def err_nocturne_slice_count_missing : Error<
+  "'nocturne::slice' names '%0', which is not %select{a parameter of the same "
+  "function|a member of the same structure}1">;
+def err_nocturne_slice_count_type : Error<
+  "'nocturne::slice' count '%0' has type %1; the count is an integer">;
+def err_nocturne_handle_type : Error<
+  "'nocturne::handle' applies to a handle, which is an integer; %0 is not">;
 def err_nocturne_table_not_constant : Error<
   "'nocturne::table' requires a constant definition with static storage">;
 def err_nocturne_attr_internal_linkage : Error<
