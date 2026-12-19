@@ -1092,6 +1092,14 @@ NumericLiteralParser::NumericLiteralParser(StringRef TokSpelling,
         continue;
       }
 
+      // _Float128 の定数の接尾辞 f128・F128（C23 の H.4.2）。
+      if (Target.hasFloat128Type() && s + 3 < ThisTokEnd && s[1] == '1' &&
+          s[2] == '2' && s[3] == '8') {
+        s += 3;
+        isFloat128 = true;
+        continue;
+      }
+
       isFloat = true;
       continue;  // Success.
     case 'q':    // FP Suffix for "__float128"
