@@ -273,7 +273,8 @@ template <typename T> [[nodiscard]] int countl_zero(T Val) {
   // Use the intrinsic if available.
   if constexpr (sizeof(T) <= 4) {
 #if __has_builtin(__builtin_clz) || defined(__GNUC__)
-    constexpr int Padding = std::numeric_limits<uint32_t>::digits - BitWidth;
+    constexpr int Padding =
+        std::numeric_limits<unsigned int>::digits - BitWidth;
     return __builtin_clz(Val) - Padding;
 #elif defined(_MSC_VER)
     unsigned long Index;
