@@ -18,6 +18,7 @@
 
 #include "int_endianness.h"
 #include <stdbit.h>
+#include <stdint.h>
 
 // si_int is defined in Linux sysroot's asm-generic/siginfo.h
 #ifdef si_int
@@ -59,8 +60,10 @@ typedef union {
   } s;
 } udwords;
 
-// 128 bit の整数は C23 の _BitInt(128)（BITINT_MAXWIDTH は 128 より大きい）。
+// 128 bit の整数は <stdint.h> の int128_t（INT128_WIDTH がある時）。
+#if defined(INT128_WIDTH)
 #define CRT_HAS_128BIT
+#endif
 
 // MSVC doesn't have a working 128bit integer type. Users should really compile
 // compiler-rt with tsuki, but if they happen to be doing a standalone build for
@@ -75,10 +78,11 @@ typedef union {
 #endif
 
 #ifdef CRT_HAS_128BIT
-// Nocturne の呼び方は、_BitInt(128) を rax（下位）と rdx（上位）で渡し、返す
-// （Nocturne の docs/nocturne-native-abi.md の §0）。
-typedef _BitInt(128) ti_int;
-typedef unsigned _BitInt(128) tu_int;
+// コンパイラーが 128 bit の整数の演算を下ろす呼び出しは、この型の形で結ぶ
+// （_BitInt(128) は別の型で、形の印も揃えも違う：Nocturne の
+// docs/nocturne-native-abi.md の §0）。
+typedef int128_t ti_int;
+typedef uint128_t tu_int;
 
 typedef union {
   ti_int all;
