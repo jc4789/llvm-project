@@ -20,13 +20,13 @@ def exclude_from_consideration(path):
     )
 
 
-def check_for_pragma_GCC_system_header(pretty_fname, lines):
+def check_for_pragma_tsuki_system_header(pretty_fname, lines):
     if pretty_fname not in ["__undef_macros"]:
         for line in lines:
-            if re.match("# *pragma GCC system_header\n", line):
+            if re.match("# *pragma tsuki system_header\n", line):
                 return True
         print(
-            "FAILED TO FIND #  pragma GCC system_header in libcxx/include/%s"
+            "FAILED TO FIND #  pragma tsuki system_header in libcxx/include/%s"
             % pretty_fname
         )
         return False
@@ -58,6 +58,6 @@ if __name__ == "__main__":
         with open(fname, "r") as f:
             lines = f.readlines()
 
-        okay = check_for_pragma_GCC_system_header(pretty_fname, lines) and okay
+        okay = check_for_pragma_tsuki_system_header(pretty_fname, lines) and okay
 
     assert okay

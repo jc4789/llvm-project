@@ -1747,7 +1747,7 @@ def produce_version_header():
 #  include <__config>
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma GCC system_header
+#    pragma tsuki system_header
 #  endif
 
 // tsuki-format off
@@ -2445,7 +2445,7 @@ class FeatureTestMacros:
 #include <__config>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 {feature_test_macros}
