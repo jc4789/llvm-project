@@ -7,8 +7,9 @@
  *
  *===-----------------------------------------------------------------------===
  *
- * 文の手がかりは [[likely]]・[[unlikely]]（C と C++）、C++ の前提は [[assume(式)]]。ここにあるのは、式の中の手がかりと、
- * C の前提と、止める物。どれもマクロで、書いた所でコンパイラーの演算になる。
+ * 文の手がかりは [[likely]]・[[unlikely]]（C と C++）、C++ の前提は [[assume(式)]]、C のポインターの別名の無さは restrict。
+ * ここにあるのは、式の中の手がかりと、C の前提と、C++ の restrict と、止める物。どれもマクロで、書いた所でコンパイラーの
+ * 演算になる。
  */
 
 #ifndef __TSUKI_HINT_H
@@ -26,6 +27,10 @@
 
 /* tsuki_assume_aligned(ポインター, 揃え)：ポインターが揃えの byte 数に揃っていることを前提にしてよい。値はそのポインター。 */
 #define tsuki_assume_aligned(...) __builtin_assume_aligned(__VA_ARGS__)
+
+/* C++ のポインターの型の修飾子で、意味は C の restrict（C23 の 6.7.4.2）：その修飾子の付いたポインターを通して変える
+ * 物には、そのポインターを通してだけ触れる。C では restrict と書く。 */
+#define tsuki_restrict __restrict
 
 /* プログラムを止める。tsuki_trap は戻らない（不正な命令）。tsuki_debug_trap はデバッガーに止まり、続けられる。 */
 #define tsuki_trap() __builtin_trap()
