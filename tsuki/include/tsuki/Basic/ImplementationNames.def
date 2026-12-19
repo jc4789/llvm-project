@@ -295,11 +295,13 @@ RESERVED(__builtin_ia32_xgetbv, "_xgetbv", "<immintrin.h>", "_xgetbv", "<immintr
 RESERVED(__builtin_ia32_stmxcsr, "_mm_getcsr", "<immintrin.h>", "_mm_getcsr", "<immintrin.h>", 1)
 RESERVED(__builtin_ia32_ldmxcsr, "_mm_setcsr", "<immintrin.h>", "_mm_setcsr", "<immintrin.h>", 1)
 RESERVED(__builtin_ia32_rdtsc, "_rdtsc", "<immintrin.h>", "_rdtsc", "<immintrin.h>", 1)
+RESERVED(__rdtsc, "_rdtsc", "<immintrin.h>", "_rdtsc", "<immintrin.h>", 1)
 RESERVED_PREFIX(__builtin_ia32_, "", "<immintrin.h>", "", "<immintrin.h>")
 RESERVED(__get_cpuid, "tsuki_x86_cpuid", "<tsuki/x86.h>", "tsuki_x86_cpuid", "<tsuki/x86.h>", 0)
 RESERVED(__get_cpuid_count, "tsuki_x86_cpuid", "<tsuki/x86.h>", "tsuki_x86_cpuid", "<tsuki/x86.h>", 0)
 RESERVED(__cpuid, "tsuki_x86_cpuid", "<tsuki/x86.h>", "tsuki_x86_cpuid", "<tsuki/x86.h>", 0)
 RESERVED(__cpuid_count, "tsuki_x86_cpuid", "<tsuki/x86.h>", "tsuki_x86_cpuid", "<tsuki/x86.h>", 0)
+RESERVED(__cpuidex, "tsuki_x86_cpuid", "<tsuki/x86.h>", "tsuki_x86_cpuid", "<tsuki/x86.h>", 0)
 RESERVED(__seg_gs, "tsuki_x86_gs", "<tsuki/x86.h>", "tsuki_x86_gs", "<tsuki/x86.h>", 1)
 RESERVED(__seg_fs, "tsuki_x86_fs", "<tsuki/x86.h>", "tsuki_x86_fs", "<tsuki/x86.h>", 1)
 
