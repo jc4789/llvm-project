@@ -15,6 +15,12 @@
 #ifndef LLVM_DEMANGLE_DEMANGLECONFIG_H
 #define LLVM_DEMANGLE_DEMANGLECONFIG_H
 
+#ifdef __tsuki__
+// LLVM は実装に属し、この見出しは LLVM を使うプログラムからも読まれる（Nocturne の
+// docs/nocturne-tsuki-cli.md の 4.1）。
+#pragma tsuki system_header
+#endif
+
 // llvm-config.h is required for LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS
 #include "llvm/Config/llvm-config.h"
 

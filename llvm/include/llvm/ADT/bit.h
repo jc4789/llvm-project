@@ -15,6 +15,12 @@
 #ifndef LLVM_ADT_BIT_H
 #define LLVM_ADT_BIT_H
 
+#ifdef __tsuki__
+// LLVM は実装に属し、この見出しは LLVM を使うプログラムからも読まれる（Nocturne の
+// docs/nocturne-tsuki-cli.md の 4.1）。
+#pragma tsuki system_header
+#endif
+
 #include "llvm/Support/Compiler.h"
 #include <cstddef> // for std::size_t
 #include <cstdint>

@@ -13,6 +13,12 @@
 #ifndef LLVM_SUPPORT_MATHEXTRAS_H
 #define LLVM_SUPPORT_MATHEXTRAS_H
 
+#ifdef __tsuki__
+// LLVM は実装に属し、この見出しは LLVM を使うプログラムからも読まれる（Nocturne の
+// docs/nocturne-tsuki-cli.md の 4.1）。
+#pragma tsuki system_header
+#endif
+
 #include "llvm/ADT/STLForwardCompat.h"
 #include "llvm/ADT/bit.h"
 #include "llvm/Support/Compiler.h"

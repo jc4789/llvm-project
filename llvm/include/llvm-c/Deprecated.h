@@ -15,6 +15,12 @@
 #ifndef LLVM_C_DEPRECATED_H
 #define LLVM_C_DEPRECATED_H
 
+#ifdef __tsuki__
+/* LLVM は実装に属し、この見出しは LLVM を使うプログラムからも読まれる（Nocturne の
+   docs/nocturne-tsuki-cli.md の 4.1）。 */
+#pragma tsuki system_header
+#endif
+
 #ifndef __has_feature
 # define __has_feature(x) 0
 #endif
