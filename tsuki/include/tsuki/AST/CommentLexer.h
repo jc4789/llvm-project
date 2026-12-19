@@ -80,25 +80,25 @@ class Token {
   const char *TextPtr;
 
 public:
-  SourceLocation getLocation() const LLVM_READONLY { return Loc; }
+  LLVM_READONLY SourceLocation getLocation() const { return Loc; }
   void setLocation(SourceLocation SL) { Loc = SL; }
 
-  SourceLocation getEndLocation() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLocation() const {
     if (Length == 0 || Length == 1)
       return Loc;
     return Loc.getLocWithOffset(Length - 1);
   }
 
-  tok::TokenKind getKind() const LLVM_READONLY { return Kind; }
+  LLVM_READONLY tok::TokenKind getKind() const { return Kind; }
   void setKind(tok::TokenKind K) { Kind = K; }
 
-  bool is(tok::TokenKind K) const LLVM_READONLY { return Kind == K; }
-  bool isNot(tok::TokenKind K) const LLVM_READONLY { return Kind != K; }
+  LLVM_READONLY bool is(tok::TokenKind K) const { return Kind == K; }
+  LLVM_READONLY bool isNot(tok::TokenKind K) const { return Kind != K; }
 
-  unsigned getLength() const LLVM_READONLY { return Length; }
+  LLVM_READONLY unsigned getLength() const { return Length; }
   void setLength(unsigned L) { Length = L; }
 
-  StringRef getText() const LLVM_READONLY {
+  LLVM_READONLY StringRef getText() const {
     assert(is(tok::text));
     return StringRef(TextPtr, IntVal);
   }
@@ -109,7 +109,7 @@ public:
     IntVal = Text.size();
   }
 
-  StringRef getUnknownCommandName() const LLVM_READONLY {
+  LLVM_READONLY StringRef getUnknownCommandName() const {
     assert(is(tok::unknown_backslash_command) || is(tok::unknown_at_command));
     return StringRef(TextPtr, IntVal);
   }
@@ -120,7 +120,7 @@ public:
     IntVal = Name.size();
   }
 
-  unsigned getCommandID() const LLVM_READONLY {
+  LLVM_READONLY unsigned getCommandID() const {
     assert(is(tok::backslash_command) || is(tok::at_command));
     return IntVal;
   }
@@ -130,7 +130,7 @@ public:
     IntVal = ID;
   }
 
-  unsigned getVerbatimBlockID() const LLVM_READONLY {
+  LLVM_READONLY unsigned getVerbatimBlockID() const {
     assert(is(tok::verbatim_block_begin) || is(tok::verbatim_block_end));
     return IntVal;
   }
@@ -140,7 +140,7 @@ public:
     IntVal = ID;
   }
 
-  StringRef getVerbatimBlockText() const LLVM_READONLY {
+  LLVM_READONLY StringRef getVerbatimBlockText() const {
     assert(is(tok::verbatim_block_line));
     return StringRef(TextPtr, IntVal);
   }
@@ -151,7 +151,7 @@ public:
     IntVal = Text.size();
   }
 
-  unsigned getVerbatimLineID() const LLVM_READONLY {
+  LLVM_READONLY unsigned getVerbatimLineID() const {
     assert(is(tok::verbatim_line_name));
     return IntVal;
   }
@@ -161,7 +161,7 @@ public:
     IntVal = ID;
   }
 
-  StringRef getVerbatimLineText() const LLVM_READONLY {
+  LLVM_READONLY StringRef getVerbatimLineText() const {
     assert(is(tok::verbatim_line_text));
     return StringRef(TextPtr, IntVal);
   }
@@ -172,7 +172,7 @@ public:
     IntVal = Text.size();
   }
 
-  StringRef getHTMLTagStartName() const LLVM_READONLY {
+  LLVM_READONLY StringRef getHTMLTagStartName() const {
     assert(is(tok::html_start_tag));
     return StringRef(TextPtr, IntVal);
   }
@@ -183,7 +183,7 @@ public:
     IntVal = Name.size();
   }
 
-  StringRef getHTMLIdent() const LLVM_READONLY {
+  LLVM_READONLY StringRef getHTMLIdent() const {
     assert(is(tok::html_ident));
     return StringRef(TextPtr, IntVal);
   }
@@ -194,7 +194,7 @@ public:
     IntVal = Name.size();
   }
 
-  StringRef getHTMLQuotedString() const LLVM_READONLY {
+  LLVM_READONLY StringRef getHTMLQuotedString() const {
     assert(is(tok::html_quoted_string));
     return StringRef(TextPtr, IntVal);
   }
@@ -205,7 +205,7 @@ public:
     IntVal = Str.size();
   }
 
-  StringRef getHTMLTagEndName() const LLVM_READONLY {
+  LLVM_READONLY StringRef getHTMLTagEndName() const {
     assert(is(tok::html_end_tag));
     return StringRef(TextPtr, IntVal);
   }

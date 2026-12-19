@@ -1792,8 +1792,8 @@ static RValue EmitMSVCRTSetJmp(CodeGenFunction &CGF, MSVCSetJmpKind SJKind,
 Value *CodeGenFunction::EmitMSVCBuiltinExpr(MSVCIntrin BuiltinID,
                                             const CallExpr *E) {
   switch (BuiltinID) {
-  case MSVCIntrin::_BitScanForward:
-  case MSVCIntrin::_BitScanReverse: {
+  case MSVCIntrin::BitScanForward:
+  case MSVCIntrin::BitScanReverse: {
     Address IndexAddress(EmitPointerWithAlignment(E->getArg(0)));
     Value *ArgValue = EmitScalarExpr(E->getArg(1));
 
@@ -1818,7 +1818,7 @@ Value *CodeGenFunction::EmitMSVCBuiltinExpr(MSVCIntrin BuiltinID,
 
     Builder.SetInsertPoint(NotZero);
 
-    if (BuiltinID == MSVCIntrin::_BitScanForward) {
+    if (BuiltinID == MSVCIntrin::BitScanForward) {
       Function *F = CGM.getIntrinsic(Intrinsic::cttz, ArgType);
       Value *ZeroCount = Builder.CreateCall(F, {ArgValue, Builder.getTrue()});
       ZeroCount = Builder.CreateIntCast(ZeroCount, IndexType, false);
@@ -1839,99 +1839,99 @@ Value *CodeGenFunction::EmitMSVCBuiltinExpr(MSVCIntrin BuiltinID,
     Builder.SetInsertPoint(End);
     return Result;
   }
-  case MSVCIntrin::_InterlockedAnd:
+  case MSVCIntrin::InterlockedAnd:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::And, E);
-  case MSVCIntrin::_InterlockedExchange:
+  case MSVCIntrin::InterlockedExchange:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xchg, E);
-  case MSVCIntrin::_InterlockedExchangeAdd:
+  case MSVCIntrin::InterlockedExchangeAdd:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Add, E);
-  case MSVCIntrin::_InterlockedExchangeSub:
+  case MSVCIntrin::InterlockedExchangeSub:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Sub, E);
-  case MSVCIntrin::_InterlockedOr:
+  case MSVCIntrin::InterlockedOr:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Or, E);
-  case MSVCIntrin::_InterlockedXor:
+  case MSVCIntrin::InterlockedXor:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xor, E);
-  case MSVCIntrin::_InterlockedExchangeAdd_acq:
+  case MSVCIntrin::InterlockedExchangeAdd_acq:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Add, E,
                                  AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedExchangeAdd_rel:
+  case MSVCIntrin::InterlockedExchangeAdd_rel:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Add, E,
                                  AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedExchangeAdd_nf:
+  case MSVCIntrin::InterlockedExchangeAdd_nf:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Add, E,
                                  AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedExchange_acq:
+  case MSVCIntrin::InterlockedExchange_acq:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xchg, E,
                                  AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedExchange_rel:
+  case MSVCIntrin::InterlockedExchange_rel:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xchg, E,
                                  AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedExchange_nf:
+  case MSVCIntrin::InterlockedExchange_nf:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xchg, E,
                                  AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedCompareExchange:
+  case MSVCIntrin::InterlockedCompareExchange:
     return EmitAtomicCmpXchgForMSIntrin(*this, E);
-  case MSVCIntrin::_InterlockedCompareExchange_acq:
+  case MSVCIntrin::InterlockedCompareExchange_acq:
     return EmitAtomicCmpXchgForMSIntrin(*this, E, AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedCompareExchange_rel:
+  case MSVCIntrin::InterlockedCompareExchange_rel:
     return EmitAtomicCmpXchgForMSIntrin(*this, E, AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedCompareExchange_nf:
+  case MSVCIntrin::InterlockedCompareExchange_nf:
     return EmitAtomicCmpXchgForMSIntrin(*this, E, AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedCompareExchange128:
+  case MSVCIntrin::InterlockedCompareExchange128:
     return EmitAtomicCmpXchg128ForMSIntrin(
         *this, E, AtomicOrdering::SequentiallyConsistent);
-  case MSVCIntrin::_InterlockedCompareExchange128_acq:
+  case MSVCIntrin::InterlockedCompareExchange128_acq:
     return EmitAtomicCmpXchg128ForMSIntrin(*this, E, AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedCompareExchange128_rel:
+  case MSVCIntrin::InterlockedCompareExchange128_rel:
     return EmitAtomicCmpXchg128ForMSIntrin(*this, E, AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedCompareExchange128_nf:
+  case MSVCIntrin::InterlockedCompareExchange128_nf:
     return EmitAtomicCmpXchg128ForMSIntrin(*this, E, AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedOr_acq:
+  case MSVCIntrin::InterlockedOr_acq:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Or, E,
                                  AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedOr_rel:
+  case MSVCIntrin::InterlockedOr_rel:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Or, E,
                                  AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedOr_nf:
+  case MSVCIntrin::InterlockedOr_nf:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Or, E,
                                  AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedXor_acq:
+  case MSVCIntrin::InterlockedXor_acq:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xor, E,
                                  AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedXor_rel:
+  case MSVCIntrin::InterlockedXor_rel:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xor, E,
                                  AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedXor_nf:
+  case MSVCIntrin::InterlockedXor_nf:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::Xor, E,
                                  AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedAnd_acq:
+  case MSVCIntrin::InterlockedAnd_acq:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::And, E,
                                  AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedAnd_rel:
+  case MSVCIntrin::InterlockedAnd_rel:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::And, E,
                                  AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedAnd_nf:
+  case MSVCIntrin::InterlockedAnd_nf:
     return MakeBinaryAtomicValue(*this, AtomicRMWInst::And, E,
                                  AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedIncrement_acq:
+  case MSVCIntrin::InterlockedIncrement_acq:
     return EmitAtomicIncrementValue(*this, E, AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedIncrement_rel:
+  case MSVCIntrin::InterlockedIncrement_rel:
     return EmitAtomicIncrementValue(*this, E, AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedIncrement_nf:
+  case MSVCIntrin::InterlockedIncrement_nf:
     return EmitAtomicIncrementValue(*this, E, AtomicOrdering::Monotonic);
-  case MSVCIntrin::_InterlockedDecrement_acq:
+  case MSVCIntrin::InterlockedDecrement_acq:
     return EmitAtomicDecrementValue(*this, E, AtomicOrdering::Acquire);
-  case MSVCIntrin::_InterlockedDecrement_rel:
+  case MSVCIntrin::InterlockedDecrement_rel:
     return EmitAtomicDecrementValue(*this, E, AtomicOrdering::Release);
-  case MSVCIntrin::_InterlockedDecrement_nf:
+  case MSVCIntrin::InterlockedDecrement_nf:
     return EmitAtomicDecrementValue(*this, E, AtomicOrdering::Monotonic);
 
-  case MSVCIntrin::_InterlockedDecrement:
+  case MSVCIntrin::InterlockedDecrement:
     return EmitAtomicDecrementValue(*this, E);
-  case MSVCIntrin::_InterlockedIncrement:
+  case MSVCIntrin::InterlockedIncrement:
     return EmitAtomicIncrementValue(*this, E);
 
-  case MSVCIntrin::__fastfail: {
+  case MSVCIntrin::fastfail: {
     // Request immediate process termination from the kernel. The instruction
     // sequences to do this are documented on MSDN:
     // https://msdn.microsoft.com/en-us/library/dn774154.aspx
@@ -6204,13 +6204,13 @@ RValue CodeGenFunction::EmitBuiltinExpr(const GlobalDecl GD, unsigned BuiltinID,
   case Builtin::BI_InterlockedExchange:
   case Builtin::BI_InterlockedExchangePointer:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedExchange, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedExchange, E));
   case Builtin::BI_InterlockedCompareExchangePointer:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedCompareExchange, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedCompareExchange, E));
   case Builtin::BI_InterlockedCompareExchangePointer_nf:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedCompareExchange_nf, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedCompareExchange_nf, E));
   case Builtin::BI_InterlockedCompareExchange8:
   case Builtin::BI_InterlockedCompareExchange16:
   case Builtin::BI_InterlockedCompareExchange:
@@ -6219,33 +6219,33 @@ RValue CodeGenFunction::EmitBuiltinExpr(const GlobalDecl GD, unsigned BuiltinID,
   case Builtin::BI_InterlockedIncrement16:
   case Builtin::BI_InterlockedIncrement:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedIncrement, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedIncrement, E));
   case Builtin::BI_InterlockedDecrement16:
   case Builtin::BI_InterlockedDecrement:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedDecrement, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedDecrement, E));
   case Builtin::BI_InterlockedAnd8:
   case Builtin::BI_InterlockedAnd16:
   case Builtin::BI_InterlockedAnd:
-    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedAnd, E));
+    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedAnd, E));
   case Builtin::BI_InterlockedExchangeAdd8:
   case Builtin::BI_InterlockedExchangeAdd16:
   case Builtin::BI_InterlockedExchangeAdd:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedExchangeAdd, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedExchangeAdd, E));
   case Builtin::BI_InterlockedExchangeSub8:
   case Builtin::BI_InterlockedExchangeSub16:
   case Builtin::BI_InterlockedExchangeSub:
     return RValue::get(
-        EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedExchangeSub, E));
+        EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedExchangeSub, E));
   case Builtin::BI_InterlockedOr8:
   case Builtin::BI_InterlockedOr16:
   case Builtin::BI_InterlockedOr:
-    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedOr, E));
+    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedOr, E));
   case Builtin::BI_InterlockedXor8:
   case Builtin::BI_InterlockedXor16:
   case Builtin::BI_InterlockedXor:
-    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::_InterlockedXor, E));
+    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::InterlockedXor, E));
 
   case Builtin::BI_bittest64:
   case Builtin::BI_bittest:
@@ -6426,7 +6426,7 @@ RValue CodeGenFunction::EmitBuiltinExpr(const GlobalDecl GD, unsigned BuiltinID,
   }
 
   case Builtin::BI__fastfail:
-    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::__fastfail, E));
+    return RValue::get(EmitMSVCBuiltinExpr(MSVCIntrin::fastfail, E));
 
   case Builtin::BI__builtin_coro_id:
     return EmitCoroutineIntrinsic(E, Intrinsic::coro_id);

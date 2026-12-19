@@ -2830,6 +2830,7 @@ ArrayRef<StringRef> cl::getCompilerBuildConfig() {
 #ifdef EXPENSIVE_CHECKS
       "+expensive-checks",
 #endif
+#if !defined(__nocturne__)
 #if __has_feature(address_sanitizer)
       "+asan",
 #endif
@@ -2848,6 +2849,7 @@ ArrayRef<StringRef> cl::getCompilerBuildConfig() {
 #if __has_feature(undefined_behavior_sanitizer)
       "+ubsan",
 #endif
+#endif // !defined(__nocturne__)
 #ifdef LLVM_INTEGRATED_CRT_ALLOC
       "+alloc:" LLVM_INTEGRATED_CRT_ALLOC,
 #endif

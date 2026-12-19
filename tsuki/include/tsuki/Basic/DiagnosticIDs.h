@@ -506,13 +506,13 @@ private:
   ///
   /// \param Loc The source location for which we are interested in finding out
   /// the diagnostic state. Can be null in order to query the latest state.
-  DiagnosticIDs::Level
+  LLVM_READONLY DiagnosticIDs::Level
   getDiagnosticLevel(unsigned DiagID, SourceLocation Loc,
-                     const DiagnosticsEngine &Diag) const LLVM_READONLY;
+                     const DiagnosticsEngine &Diag) const;
 
-  diag::Severity
+  LLVM_READONLY diag::Severity
   getDiagnosticSeverity(unsigned DiagID, SourceLocation Loc,
-                        const DiagnosticsEngine &Diag) const LLVM_READONLY;
+                        const DiagnosticsEngine &Diag) const;
 
   Class getDiagClass(unsigned DiagID) const;
 

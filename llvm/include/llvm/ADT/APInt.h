@@ -2078,34 +2078,34 @@ private:
   LLVM_ABI void assignSlowCase(const APInt &RHS);
 
   /// out-of-line slow case for operator==
-  LLVM_ABI bool equalSlowCase(const APInt &RHS) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool equalSlowCase(const APInt &RHS) const;
 
   /// out-of-line slow case for countLeadingZeros
-  LLVM_ABI unsigned countLeadingZerosSlowCase() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned countLeadingZerosSlowCase() const;
 
   /// out-of-line slow case for countLeadingOnes.
-  LLVM_ABI unsigned countLeadingOnesSlowCase() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned countLeadingOnesSlowCase() const;
 
   /// out-of-line slow case for countTrailingZeros.
-  LLVM_ABI unsigned countTrailingZerosSlowCase() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned countTrailingZerosSlowCase() const;
 
   /// out-of-line slow case for countTrailingOnes
-  LLVM_ABI unsigned countTrailingOnesSlowCase() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned countTrailingOnesSlowCase() const;
 
   /// out-of-line slow case for countPopulation
-  LLVM_ABI unsigned countPopulationSlowCase() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned countPopulationSlowCase() const;
 
   /// out-of-line slow case for isPowerOf2
-  LLVM_ABI bool isPowerOf2SlowCase() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isPowerOf2SlowCase() const;
 
   /// out-of-line slow case for intersects.
-  LLVM_ABI bool intersectsSlowCase(const APInt &RHS) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool intersectsSlowCase(const APInt &RHS) const;
 
   /// out-of-line slow case for isSubsetOf.
-  LLVM_ABI bool isSubsetOfSlowCase(const APInt &RHS) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isSubsetOfSlowCase(const APInt &RHS) const;
 
   /// out-of-line slow case for isInverseOf.
-  LLVM_ABI bool isInverseOfSlowCase(const APInt &RHS) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isInverseOfSlowCase(const APInt &RHS) const;
 
   /// out-of-line slow case for setBits.
   LLVM_ABI void setBitsSlowCase(unsigned loBit, unsigned hiBit);
@@ -2130,11 +2130,11 @@ private:
 
   /// Unsigned comparison. Returns -1, 0, or 1 if this APInt is less than, equal
   /// to, or greater than RHS.
-  LLVM_ABI int compare(const APInt &RHS) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI int compare(const APInt &RHS) const;
 
   /// Signed comparison. Returns -1, 0, or 1 if this APInt is less than, equal
   /// to, or greater than RHS.
-  LLVM_ABI int compareSigned(const APInt &RHS) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI int compareSigned(const APInt &RHS) const;
 
   /// @}
 };

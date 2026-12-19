@@ -23,6 +23,8 @@
 
 #ifdef _MSC_VER
 #define PACKED(...) __pragma(pack(push,1)) __VA_ARGS__ __pragma(pack(pop))
+#elif defined(__nocturne__)
+#define PACKED(...) _Pragma("pack(push, 1)") __VA_ARGS__ _Pragma("pack(pop)")
 #else
 #define PACKED(...) __VA_ARGS__ __attribute__((__packed__))
 #endif
@@ -96,6 +98,8 @@ PACKED(struct SegmentEntry {
 // #include for MIBEntryDef) into the macros which is undefined behaviour.
 #ifdef _MSC_VER
 __pragma(pack(push,1))
+#elif defined(__nocturne__)
+#pragma pack(push, 1)
 #endif
 
 // A struct representing the heap allocation characteristics of a particular
@@ -224,6 +228,9 @@ void Merge(const MemInfoBlock &newMIB) {
 
 #ifdef _MSC_VER
 } __pragma(pack(pop));
+#elif defined(__nocturne__)
+};
+#pragma pack(pop)
 #else
 } __attribute__((__packed__));
 #endif

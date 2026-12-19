@@ -151,7 +151,7 @@ public:
   SourceLocation getEndLoc() const;
 
   /// Get the full source range.
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(getBeginLoc(), getEndLoc());
   }
 
@@ -2770,7 +2770,7 @@ public:
   SourceLocation getLocation() const { return Loc; }
 
   /// The source range is just the protocol name.
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(Loc, Loc);
   }
 };

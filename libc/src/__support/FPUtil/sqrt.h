@@ -14,24 +14,33 @@
 
 #include "src/__support/FPUtil/generic/sqrt.h"
 
+#if defined(__nocturne__)
+#include <tsuki/vector.h>
+#define LIBC_LANES_SQRT(x) tsuki_lanes_sqrt(x)
+#define LIBC_HAS_LANES_SQRT 1
+#elif __has_builtin(__builtin_elementwise_sqrt)
+#define LIBC_LANES_SQRT(x) __builtin_elementwise_sqrt(x)
+#define LIBC_HAS_LANES_SQRT 1
+#endif
+
 // Generic instruction specializations with __builtin_elementwise_sqrt.
 #if !defined(LIBC_USE_CONSTEXPR) && (defined(LIBC_TARGET_CPU_HAS_FPU_FLOAT) || \
                                      defined(LIBC_TARGET_CPU_HAS_FPU_DOUBLE))
 
-#if __has_builtin(__builtin_elementwise_sqrt)
+#ifdef LIBC_HAS_LANES_SQRT
 
 namespace LIBC_NAMESPACE_DECL {
 namespace fputil {
 
 #ifdef LIBC_TARGET_CPU_HAS_FPU_FLOAT
 template <> LIBC_INLINE float sqrt<float>(float x) {
-  return __builtin_elementwise_sqrt(x);
+  return LIBC_LANES_SQRT(x);
 }
 #endif // LIBC_TARGET_CPU_HAS_FPU_FLOAT
 
 #ifdef LIBC_TARGET_CPU_HAS_FPU_DOUBLE
 template <> LIBC_INLINE double sqrt<double>(double x) {
-  return __builtin_elementwise_sqrt(x);
+  return LIBC_LANES_SQRT(x);
 }
 #endif // LIBC_TARGET_CPU_HAS_FPU_DOUBLE
 
@@ -39,7 +48,7 @@ template <> LIBC_INLINE double sqrt<double>(double x) {
 // https://godbolt.org/z/oWEaj6hxK
 #ifdef LIBC_TYPES_LONG_DOUBLE_IS_X86_FLOAT80
 template <> LIBC_INLINE long double sqrt<long double>(long double x) {
-  return __builtin_elementwise_sqrt(x);
+  return LIBC_LANES_SQRT(x);
 }
 #endif // LIBC_TYPES_LONG_DOUBLE_IS_X86_FLOAT80
 

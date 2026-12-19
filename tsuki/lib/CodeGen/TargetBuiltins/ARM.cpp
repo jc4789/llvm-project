@@ -37,153 +37,153 @@ translateAarch64ToMsvcIntrin(unsigned BuiltinID) {
     return std::nullopt;
   case tsuki::AArch64::BI_BitScanForward:
   case tsuki::AArch64::BI_BitScanForward64:
-    return MSVCIntrin::_BitScanForward;
+    return MSVCIntrin::BitScanForward;
   case tsuki::AArch64::BI_BitScanReverse:
   case tsuki::AArch64::BI_BitScanReverse64:
-    return MSVCIntrin::_BitScanReverse;
+    return MSVCIntrin::BitScanReverse;
   case tsuki::AArch64::BI_InterlockedAnd64:
-    return MSVCIntrin::_InterlockedAnd;
+    return MSVCIntrin::InterlockedAnd;
   case tsuki::AArch64::BI_InterlockedExchange64:
-    return MSVCIntrin::_InterlockedExchange;
+    return MSVCIntrin::InterlockedExchange;
   case tsuki::AArch64::BI_InterlockedExchangeAdd64:
-    return MSVCIntrin::_InterlockedExchangeAdd;
+    return MSVCIntrin::InterlockedExchangeAdd;
   case tsuki::AArch64::BI_InterlockedExchangeSub64:
-    return MSVCIntrin::_InterlockedExchangeSub;
+    return MSVCIntrin::InterlockedExchangeSub;
   case tsuki::AArch64::BI_InterlockedOr64:
-    return MSVCIntrin::_InterlockedOr;
+    return MSVCIntrin::InterlockedOr;
   case tsuki::AArch64::BI_InterlockedXor64:
-    return MSVCIntrin::_InterlockedXor;
+    return MSVCIntrin::InterlockedXor;
   case tsuki::AArch64::BI_InterlockedDecrement64:
-    return MSVCIntrin::_InterlockedDecrement;
+    return MSVCIntrin::InterlockedDecrement;
   case tsuki::AArch64::BI_InterlockedIncrement64:
-    return MSVCIntrin::_InterlockedIncrement;
+    return MSVCIntrin::InterlockedIncrement;
   case tsuki::AArch64::BI_InterlockedExchangeAdd8_acq:
   case tsuki::AArch64::BI_InterlockedExchangeAdd16_acq:
   case tsuki::AArch64::BI_InterlockedExchangeAdd_acq:
   case tsuki::AArch64::BI_InterlockedExchangeAdd64_acq:
-    return MSVCIntrin::_InterlockedExchangeAdd_acq;
+    return MSVCIntrin::InterlockedExchangeAdd_acq;
   case tsuki::AArch64::BI_InterlockedExchangeAdd8_rel:
   case tsuki::AArch64::BI_InterlockedExchangeAdd16_rel:
   case tsuki::AArch64::BI_InterlockedExchangeAdd_rel:
   case tsuki::AArch64::BI_InterlockedExchangeAdd64_rel:
-    return MSVCIntrin::_InterlockedExchangeAdd_rel;
+    return MSVCIntrin::InterlockedExchangeAdd_rel;
   case tsuki::AArch64::BI_InterlockedExchangeAdd8_nf:
   case tsuki::AArch64::BI_InterlockedExchangeAdd16_nf:
   case tsuki::AArch64::BI_InterlockedExchangeAdd_nf:
   case tsuki::AArch64::BI_InterlockedExchangeAdd64_nf:
-    return MSVCIntrin::_InterlockedExchangeAdd_nf;
+    return MSVCIntrin::InterlockedExchangeAdd_nf;
   case tsuki::AArch64::BI_InterlockedExchange8_acq:
   case tsuki::AArch64::BI_InterlockedExchange16_acq:
   case tsuki::AArch64::BI_InterlockedExchange_acq:
   case tsuki::AArch64::BI_InterlockedExchange64_acq:
   case tsuki::AArch64::BI_InterlockedExchangePointer_acq:
-    return MSVCIntrin::_InterlockedExchange_acq;
+    return MSVCIntrin::InterlockedExchange_acq;
   case tsuki::AArch64::BI_InterlockedExchange8_rel:
   case tsuki::AArch64::BI_InterlockedExchange16_rel:
   case tsuki::AArch64::BI_InterlockedExchange_rel:
   case tsuki::AArch64::BI_InterlockedExchange64_rel:
   case tsuki::AArch64::BI_InterlockedExchangePointer_rel:
-    return MSVCIntrin::_InterlockedExchange_rel;
+    return MSVCIntrin::InterlockedExchange_rel;
   case tsuki::AArch64::BI_InterlockedExchange8_nf:
   case tsuki::AArch64::BI_InterlockedExchange16_nf:
   case tsuki::AArch64::BI_InterlockedExchange_nf:
   case tsuki::AArch64::BI_InterlockedExchange64_nf:
   case tsuki::AArch64::BI_InterlockedExchangePointer_nf:
-    return MSVCIntrin::_InterlockedExchange_nf;
+    return MSVCIntrin::InterlockedExchange_nf;
   case tsuki::AArch64::BI_InterlockedCompareExchange8_acq:
   case tsuki::AArch64::BI_InterlockedCompareExchange16_acq:
   case tsuki::AArch64::BI_InterlockedCompareExchange_acq:
   case tsuki::AArch64::BI_InterlockedCompareExchange64_acq:
   case tsuki::AArch64::BI_InterlockedCompareExchangePointer_acq:
-    return MSVCIntrin::_InterlockedCompareExchange_acq;
+    return MSVCIntrin::InterlockedCompareExchange_acq;
   case tsuki::AArch64::BI_InterlockedCompareExchange8_rel:
   case tsuki::AArch64::BI_InterlockedCompareExchange16_rel:
   case tsuki::AArch64::BI_InterlockedCompareExchange_rel:
   case tsuki::AArch64::BI_InterlockedCompareExchange64_rel:
   case tsuki::AArch64::BI_InterlockedCompareExchangePointer_rel:
-    return MSVCIntrin::_InterlockedCompareExchange_rel;
+    return MSVCIntrin::InterlockedCompareExchange_rel;
   case tsuki::AArch64::BI_InterlockedCompareExchange8_nf:
   case tsuki::AArch64::BI_InterlockedCompareExchange16_nf:
   case tsuki::AArch64::BI_InterlockedCompareExchange_nf:
   case tsuki::AArch64::BI_InterlockedCompareExchange64_nf:
-    return MSVCIntrin::_InterlockedCompareExchange_nf;
+    return MSVCIntrin::InterlockedCompareExchange_nf;
   case tsuki::AArch64::BI_InterlockedCompareExchange128:
-    return MSVCIntrin::_InterlockedCompareExchange128;
+    return MSVCIntrin::InterlockedCompareExchange128;
   case tsuki::AArch64::BI_InterlockedCompareExchange128_acq:
-    return MSVCIntrin::_InterlockedCompareExchange128_acq;
+    return MSVCIntrin::InterlockedCompareExchange128_acq;
   case tsuki::AArch64::BI_InterlockedCompareExchange128_nf:
-    return MSVCIntrin::_InterlockedCompareExchange128_nf;
+    return MSVCIntrin::InterlockedCompareExchange128_nf;
   case tsuki::AArch64::BI_InterlockedCompareExchange128_rel:
-    return MSVCIntrin::_InterlockedCompareExchange128_rel;
+    return MSVCIntrin::InterlockedCompareExchange128_rel;
   case tsuki::AArch64::BI_InterlockedOr8_acq:
   case tsuki::AArch64::BI_InterlockedOr16_acq:
   case tsuki::AArch64::BI_InterlockedOr_acq:
   case tsuki::AArch64::BI_InterlockedOr64_acq:
-    return MSVCIntrin::_InterlockedOr_acq;
+    return MSVCIntrin::InterlockedOr_acq;
   case tsuki::AArch64::BI_InterlockedOr8_rel:
   case tsuki::AArch64::BI_InterlockedOr16_rel:
   case tsuki::AArch64::BI_InterlockedOr_rel:
   case tsuki::AArch64::BI_InterlockedOr64_rel:
-    return MSVCIntrin::_InterlockedOr_rel;
+    return MSVCIntrin::InterlockedOr_rel;
   case tsuki::AArch64::BI_InterlockedOr8_nf:
   case tsuki::AArch64::BI_InterlockedOr16_nf:
   case tsuki::AArch64::BI_InterlockedOr_nf:
   case tsuki::AArch64::BI_InterlockedOr64_nf:
-    return MSVCIntrin::_InterlockedOr_nf;
+    return MSVCIntrin::InterlockedOr_nf;
   case tsuki::AArch64::BI_InterlockedXor8_acq:
   case tsuki::AArch64::BI_InterlockedXor16_acq:
   case tsuki::AArch64::BI_InterlockedXor_acq:
   case tsuki::AArch64::BI_InterlockedXor64_acq:
-    return MSVCIntrin::_InterlockedXor_acq;
+    return MSVCIntrin::InterlockedXor_acq;
   case tsuki::AArch64::BI_InterlockedXor8_rel:
   case tsuki::AArch64::BI_InterlockedXor16_rel:
   case tsuki::AArch64::BI_InterlockedXor_rel:
   case tsuki::AArch64::BI_InterlockedXor64_rel:
-    return MSVCIntrin::_InterlockedXor_rel;
+    return MSVCIntrin::InterlockedXor_rel;
   case tsuki::AArch64::BI_InterlockedXor8_nf:
   case tsuki::AArch64::BI_InterlockedXor16_nf:
   case tsuki::AArch64::BI_InterlockedXor_nf:
   case tsuki::AArch64::BI_InterlockedXor64_nf:
-    return MSVCIntrin::_InterlockedXor_nf;
+    return MSVCIntrin::InterlockedXor_nf;
   case tsuki::AArch64::BI_InterlockedAnd8_acq:
   case tsuki::AArch64::BI_InterlockedAnd16_acq:
   case tsuki::AArch64::BI_InterlockedAnd_acq:
   case tsuki::AArch64::BI_InterlockedAnd64_acq:
-    return MSVCIntrin::_InterlockedAnd_acq;
+    return MSVCIntrin::InterlockedAnd_acq;
   case tsuki::AArch64::BI_InterlockedAnd8_rel:
   case tsuki::AArch64::BI_InterlockedAnd16_rel:
   case tsuki::AArch64::BI_InterlockedAnd_rel:
   case tsuki::AArch64::BI_InterlockedAnd64_rel:
-    return MSVCIntrin::_InterlockedAnd_rel;
+    return MSVCIntrin::InterlockedAnd_rel;
   case tsuki::AArch64::BI_InterlockedAnd8_nf:
   case tsuki::AArch64::BI_InterlockedAnd16_nf:
   case tsuki::AArch64::BI_InterlockedAnd_nf:
   case tsuki::AArch64::BI_InterlockedAnd64_nf:
-    return MSVCIntrin::_InterlockedAnd_nf;
+    return MSVCIntrin::InterlockedAnd_nf;
   case tsuki::AArch64::BI_InterlockedIncrement16_acq:
   case tsuki::AArch64::BI_InterlockedIncrement_acq:
   case tsuki::AArch64::BI_InterlockedIncrement64_acq:
-    return MSVCIntrin::_InterlockedIncrement_acq;
+    return MSVCIntrin::InterlockedIncrement_acq;
   case tsuki::AArch64::BI_InterlockedIncrement16_rel:
   case tsuki::AArch64::BI_InterlockedIncrement_rel:
   case tsuki::AArch64::BI_InterlockedIncrement64_rel:
-    return MSVCIntrin::_InterlockedIncrement_rel;
+    return MSVCIntrin::InterlockedIncrement_rel;
   case tsuki::AArch64::BI_InterlockedIncrement16_nf:
   case tsuki::AArch64::BI_InterlockedIncrement_nf:
   case tsuki::AArch64::BI_InterlockedIncrement64_nf:
-    return MSVCIntrin::_InterlockedIncrement_nf;
+    return MSVCIntrin::InterlockedIncrement_nf;
   case tsuki::AArch64::BI_InterlockedDecrement16_acq:
   case tsuki::AArch64::BI_InterlockedDecrement_acq:
   case tsuki::AArch64::BI_InterlockedDecrement64_acq:
-    return MSVCIntrin::_InterlockedDecrement_acq;
+    return MSVCIntrin::InterlockedDecrement_acq;
   case tsuki::AArch64::BI_InterlockedDecrement16_rel:
   case tsuki::AArch64::BI_InterlockedDecrement_rel:
   case tsuki::AArch64::BI_InterlockedDecrement64_rel:
-    return MSVCIntrin::_InterlockedDecrement_rel;
+    return MSVCIntrin::InterlockedDecrement_rel;
   case tsuki::AArch64::BI_InterlockedDecrement16_nf:
   case tsuki::AArch64::BI_InterlockedDecrement_nf:
   case tsuki::AArch64::BI_InterlockedDecrement64_nf:
-    return MSVCIntrin::_InterlockedDecrement_nf;
+    return MSVCIntrin::InterlockedDecrement_nf;
   }
   llvm_unreachable("must return from switch");
 }
@@ -196,145 +196,145 @@ translateArmToMsvcIntrin(unsigned BuiltinID) {
     return std::nullopt;
   case tsuki::ARM::BI_BitScanForward:
   case tsuki::ARM::BI_BitScanForward64:
-    return MSVCIntrin::_BitScanForward;
+    return MSVCIntrin::BitScanForward;
   case tsuki::ARM::BI_BitScanReverse:
   case tsuki::ARM::BI_BitScanReverse64:
-    return MSVCIntrin::_BitScanReverse;
+    return MSVCIntrin::BitScanReverse;
   case tsuki::ARM::BI_InterlockedAnd64:
-    return MSVCIntrin::_InterlockedAnd;
+    return MSVCIntrin::InterlockedAnd;
   case tsuki::ARM::BI_InterlockedExchange64:
-    return MSVCIntrin::_InterlockedExchange;
+    return MSVCIntrin::InterlockedExchange;
   case tsuki::ARM::BI_InterlockedExchangeAdd64:
-    return MSVCIntrin::_InterlockedExchangeAdd;
+    return MSVCIntrin::InterlockedExchangeAdd;
   case tsuki::ARM::BI_InterlockedExchangeSub64:
-    return MSVCIntrin::_InterlockedExchangeSub;
+    return MSVCIntrin::InterlockedExchangeSub;
   case tsuki::ARM::BI_InterlockedOr64:
-    return MSVCIntrin::_InterlockedOr;
+    return MSVCIntrin::InterlockedOr;
   case tsuki::ARM::BI_InterlockedXor64:
-    return MSVCIntrin::_InterlockedXor;
+    return MSVCIntrin::InterlockedXor;
   case tsuki::ARM::BI_InterlockedDecrement64:
-    return MSVCIntrin::_InterlockedDecrement;
+    return MSVCIntrin::InterlockedDecrement;
   case tsuki::ARM::BI_InterlockedIncrement64:
-    return MSVCIntrin::_InterlockedIncrement;
+    return MSVCIntrin::InterlockedIncrement;
   case tsuki::ARM::BI_InterlockedExchangeAdd8_acq:
   case tsuki::ARM::BI_InterlockedExchangeAdd16_acq:
   case tsuki::ARM::BI_InterlockedExchangeAdd_acq:
   case tsuki::ARM::BI_InterlockedExchangeAdd64_acq:
-    return MSVCIntrin::_InterlockedExchangeAdd_acq;
+    return MSVCIntrin::InterlockedExchangeAdd_acq;
   case tsuki::ARM::BI_InterlockedExchangeAdd8_rel:
   case tsuki::ARM::BI_InterlockedExchangeAdd16_rel:
   case tsuki::ARM::BI_InterlockedExchangeAdd_rel:
   case tsuki::ARM::BI_InterlockedExchangeAdd64_rel:
-    return MSVCIntrin::_InterlockedExchangeAdd_rel;
+    return MSVCIntrin::InterlockedExchangeAdd_rel;
   case tsuki::ARM::BI_InterlockedExchangeAdd8_nf:
   case tsuki::ARM::BI_InterlockedExchangeAdd16_nf:
   case tsuki::ARM::BI_InterlockedExchangeAdd_nf:
   case tsuki::ARM::BI_InterlockedExchangeAdd64_nf:
-    return MSVCIntrin::_InterlockedExchangeAdd_nf;
+    return MSVCIntrin::InterlockedExchangeAdd_nf;
   case tsuki::ARM::BI_InterlockedExchange8_acq:
   case tsuki::ARM::BI_InterlockedExchange16_acq:
   case tsuki::ARM::BI_InterlockedExchange_acq:
   case tsuki::ARM::BI_InterlockedExchange64_acq:
   case tsuki::ARM::BI_InterlockedExchangePointer_acq:
-    return MSVCIntrin::_InterlockedExchange_acq;
+    return MSVCIntrin::InterlockedExchange_acq;
   case tsuki::ARM::BI_InterlockedExchange8_rel:
   case tsuki::ARM::BI_InterlockedExchange16_rel:
   case tsuki::ARM::BI_InterlockedExchange_rel:
   case tsuki::ARM::BI_InterlockedExchange64_rel:
   case tsuki::ARM::BI_InterlockedExchangePointer_rel:
-    return MSVCIntrin::_InterlockedExchange_rel;
+    return MSVCIntrin::InterlockedExchange_rel;
   case tsuki::ARM::BI_InterlockedExchange8_nf:
   case tsuki::ARM::BI_InterlockedExchange16_nf:
   case tsuki::ARM::BI_InterlockedExchange_nf:
   case tsuki::ARM::BI_InterlockedExchange64_nf:
   case tsuki::ARM::BI_InterlockedExchangePointer_nf:
-    return MSVCIntrin::_InterlockedExchange_nf;
+    return MSVCIntrin::InterlockedExchange_nf;
   case tsuki::ARM::BI_InterlockedCompareExchange8_acq:
   case tsuki::ARM::BI_InterlockedCompareExchange16_acq:
   case tsuki::ARM::BI_InterlockedCompareExchange_acq:
   case tsuki::ARM::BI_InterlockedCompareExchange64_acq:
   case tsuki::ARM::BI_InterlockedCompareExchangePointer_acq:
-    return MSVCIntrin::_InterlockedCompareExchange_acq;
+    return MSVCIntrin::InterlockedCompareExchange_acq;
   case tsuki::ARM::BI_InterlockedCompareExchange8_rel:
   case tsuki::ARM::BI_InterlockedCompareExchange16_rel:
   case tsuki::ARM::BI_InterlockedCompareExchange_rel:
   case tsuki::ARM::BI_InterlockedCompareExchange64_rel:
   case tsuki::ARM::BI_InterlockedCompareExchangePointer_rel:
-    return MSVCIntrin::_InterlockedCompareExchange_rel;
+    return MSVCIntrin::InterlockedCompareExchange_rel;
   case tsuki::ARM::BI_InterlockedCompareExchange8_nf:
   case tsuki::ARM::BI_InterlockedCompareExchange16_nf:
   case tsuki::ARM::BI_InterlockedCompareExchange_nf:
   case tsuki::ARM::BI_InterlockedCompareExchange64_nf:
-    return MSVCIntrin::_InterlockedCompareExchange_nf;
+    return MSVCIntrin::InterlockedCompareExchange_nf;
   case tsuki::ARM::BI_InterlockedOr8_acq:
   case tsuki::ARM::BI_InterlockedOr16_acq:
   case tsuki::ARM::BI_InterlockedOr_acq:
   case tsuki::ARM::BI_InterlockedOr64_acq:
-    return MSVCIntrin::_InterlockedOr_acq;
+    return MSVCIntrin::InterlockedOr_acq;
   case tsuki::ARM::BI_InterlockedOr8_rel:
   case tsuki::ARM::BI_InterlockedOr16_rel:
   case tsuki::ARM::BI_InterlockedOr_rel:
   case tsuki::ARM::BI_InterlockedOr64_rel:
-    return MSVCIntrin::_InterlockedOr_rel;
+    return MSVCIntrin::InterlockedOr_rel;
   case tsuki::ARM::BI_InterlockedOr8_nf:
   case tsuki::ARM::BI_InterlockedOr16_nf:
   case tsuki::ARM::BI_InterlockedOr_nf:
   case tsuki::ARM::BI_InterlockedOr64_nf:
-    return MSVCIntrin::_InterlockedOr_nf;
+    return MSVCIntrin::InterlockedOr_nf;
   case tsuki::ARM::BI_InterlockedXor8_acq:
   case tsuki::ARM::BI_InterlockedXor16_acq:
   case tsuki::ARM::BI_InterlockedXor_acq:
   case tsuki::ARM::BI_InterlockedXor64_acq:
-    return MSVCIntrin::_InterlockedXor_acq;
+    return MSVCIntrin::InterlockedXor_acq;
   case tsuki::ARM::BI_InterlockedXor8_rel:
   case tsuki::ARM::BI_InterlockedXor16_rel:
   case tsuki::ARM::BI_InterlockedXor_rel:
   case tsuki::ARM::BI_InterlockedXor64_rel:
-    return MSVCIntrin::_InterlockedXor_rel;
+    return MSVCIntrin::InterlockedXor_rel;
   case tsuki::ARM::BI_InterlockedXor8_nf:
   case tsuki::ARM::BI_InterlockedXor16_nf:
   case tsuki::ARM::BI_InterlockedXor_nf:
   case tsuki::ARM::BI_InterlockedXor64_nf:
-    return MSVCIntrin::_InterlockedXor_nf;
+    return MSVCIntrin::InterlockedXor_nf;
   case tsuki::ARM::BI_InterlockedAnd8_acq:
   case tsuki::ARM::BI_InterlockedAnd16_acq:
   case tsuki::ARM::BI_InterlockedAnd_acq:
   case tsuki::ARM::BI_InterlockedAnd64_acq:
-    return MSVCIntrin::_InterlockedAnd_acq;
+    return MSVCIntrin::InterlockedAnd_acq;
   case tsuki::ARM::BI_InterlockedAnd8_rel:
   case tsuki::ARM::BI_InterlockedAnd16_rel:
   case tsuki::ARM::BI_InterlockedAnd_rel:
   case tsuki::ARM::BI_InterlockedAnd64_rel:
-    return MSVCIntrin::_InterlockedAnd_rel;
+    return MSVCIntrin::InterlockedAnd_rel;
   case tsuki::ARM::BI_InterlockedAnd8_nf:
   case tsuki::ARM::BI_InterlockedAnd16_nf:
   case tsuki::ARM::BI_InterlockedAnd_nf:
   case tsuki::ARM::BI_InterlockedAnd64_nf:
-    return MSVCIntrin::_InterlockedAnd_nf;
+    return MSVCIntrin::InterlockedAnd_nf;
   case tsuki::ARM::BI_InterlockedIncrement16_acq:
   case tsuki::ARM::BI_InterlockedIncrement_acq:
   case tsuki::ARM::BI_InterlockedIncrement64_acq:
-    return MSVCIntrin::_InterlockedIncrement_acq;
+    return MSVCIntrin::InterlockedIncrement_acq;
   case tsuki::ARM::BI_InterlockedIncrement16_rel:
   case tsuki::ARM::BI_InterlockedIncrement_rel:
   case tsuki::ARM::BI_InterlockedIncrement64_rel:
-    return MSVCIntrin::_InterlockedIncrement_rel;
+    return MSVCIntrin::InterlockedIncrement_rel;
   case tsuki::ARM::BI_InterlockedIncrement16_nf:
   case tsuki::ARM::BI_InterlockedIncrement_nf:
   case tsuki::ARM::BI_InterlockedIncrement64_nf:
-    return MSVCIntrin::_InterlockedIncrement_nf;
+    return MSVCIntrin::InterlockedIncrement_nf;
   case tsuki::ARM::BI_InterlockedDecrement16_acq:
   case tsuki::ARM::BI_InterlockedDecrement_acq:
   case tsuki::ARM::BI_InterlockedDecrement64_acq:
-    return MSVCIntrin::_InterlockedDecrement_acq;
+    return MSVCIntrin::InterlockedDecrement_acq;
   case tsuki::ARM::BI_InterlockedDecrement16_rel:
   case tsuki::ARM::BI_InterlockedDecrement_rel:
   case tsuki::ARM::BI_InterlockedDecrement64_rel:
-    return MSVCIntrin::_InterlockedDecrement_rel;
+    return MSVCIntrin::InterlockedDecrement_rel;
   case tsuki::ARM::BI_InterlockedDecrement16_nf:
   case tsuki::ARM::BI_InterlockedDecrement_nf:
   case tsuki::ARM::BI_InterlockedDecrement64_nf:
-    return MSVCIntrin::_InterlockedDecrement_nf;
+    return MSVCIntrin::InterlockedDecrement_nf;
   }
   llvm_unreachable("must return from switch");
 }

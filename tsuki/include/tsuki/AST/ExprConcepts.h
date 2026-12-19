@@ -142,15 +142,15 @@ public:
     return T->getStmtClass() == ConceptSpecializationExprClass;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return ConceptRef->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return ConceptRef->getEndLoc();
   }
 
-  SourceLocation getExprLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getExprLoc() const {
     return ConceptRef->getLocation();
   }
 
@@ -574,10 +574,10 @@ public:
     return T->getStmtClass() == RequiresExprClass;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return RequiresExprBits.RequiresKWLoc;
   }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return RBraceLoc;
   }
 

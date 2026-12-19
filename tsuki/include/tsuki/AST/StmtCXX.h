@@ -41,8 +41,8 @@ public:
   CXXCatchStmt(EmptyShell Empty)
   : Stmt(CXXCatchStmtClass), ExceptionDecl(nullptr), HandlerBlock(nullptr) {}
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return CatchLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return CatchLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return HandlerBlock->getEndLoc();
   }
 
@@ -91,7 +91,7 @@ public:
   static CXXTryStmt *Create(const ASTContext &C, EmptyShell Empty,
                             unsigned numHandlers);
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return getTryLoc(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return getTryLoc(); }
 
   SourceLocation getTryLoc() const { return TryLoc; }
   SourceLocation getEndLoc() const {
@@ -205,8 +205,8 @@ public:
   SourceLocation getColonLoc() const { return ColonLoc; }
   SourceLocation getRParenLoc() const { return RParenLoc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return ForLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return ForLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubExprs[BODY]->getEndLoc();
   }
 
@@ -295,8 +295,8 @@ public:
     return reinterpret_cast<CompoundStmt *>(SubStmt);
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return KeywordLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return KeywordLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubStmt->getEndLoc();
   }
 
@@ -425,11 +425,11 @@ public:
     return {getStoredStmts() + SubStmt::FirstParamMove, NumParams};
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getBody() ? getBody()->getBeginLoc()
                      : getPromiseDecl()->getBeginLoc();
   }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getBody() ? getBody()->getEndLoc() : getPromiseDecl()->getEndLoc();
   }
 
@@ -507,8 +507,8 @@ public:
   bool isImplicit() const { return IsImplicit; }
   void setIsImplicit(bool value = true) { IsImplicit = value; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return CoreturnLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return CoreturnLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getOperand() ? getOperand()->getEndLoc() : getBeginLoc();
   }
 

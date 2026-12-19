@@ -47,20 +47,20 @@ public:
   RawComment(const SourceManager &SourceMgr, SourceRange SR,
              const CommentOptions &CommentOpts, bool Merged);
 
-  CommentKind getKind() const LLVM_READONLY {
+  LLVM_READONLY CommentKind getKind() const {
     return (CommentKind) Kind;
   }
 
-  bool isInvalid() const LLVM_READONLY {
+  LLVM_READONLY bool isInvalid() const {
     return Kind == RCK_Invalid;
   }
 
-  bool isMerged() const LLVM_READONLY {
+  LLVM_READONLY bool isMerged() const {
     return Kind == RCK_Merged;
   }
 
   /// Is this comment attached to any declaration?
-  bool isAttached() const LLVM_READONLY {
+  LLVM_READONLY bool isAttached() const {
     return IsAttached;
   }
 
@@ -73,24 +73,24 @@ public:
   /// \code //!< stuff \endcode
   /// \code /**< stuff */ \endcode
   /// \code /*!< stuff */ \endcode
-  bool isTrailingComment() const LLVM_READONLY {
+  LLVM_READONLY bool isTrailingComment() const {
     return IsTrailingComment;
   }
 
   /// Returns true if it is a probable typo:
   /// \code //< stuff \endcode
   /// \code /*< stuff */ \endcode
-  bool isAlmostTrailingComment() const LLVM_READONLY {
+  LLVM_READONLY bool isAlmostTrailingComment() const {
     return IsAlmostTrailingComment;
   }
 
   /// Returns true if this comment is not a documentation comment.
-  bool isOrdinary() const LLVM_READONLY {
+  LLVM_READONLY bool isOrdinary() const {
     return ((Kind == RCK_OrdinaryBCPL) || (Kind == RCK_OrdinaryC));
   }
 
   /// Returns true if this comment any kind of a documentation comment.
-  bool isDocumentation() const LLVM_READONLY {
+  LLVM_READONLY bool isDocumentation() const {
     return !isInvalid() && !isOrdinary();
   }
 
@@ -104,9 +104,9 @@ public:
     return RawText;
   }
 
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
 
   const char *getBriefText(const ASTContext &Context) const {
     if (BriefTextValid)

@@ -58,7 +58,12 @@
 #if defined(__sun__) && defined(__svr4__)
 #include <kstat.h>
 #endif
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__nocturne__)
+#if defined(__x86_64__)
+#include <immintrin.h>
+#include <tsuki/x86.h>
+#endif
+#elif defined(__GNUC__) || defined(__tsuki__)
 #if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
 #include <cpuid.h>
 #endif
@@ -649,11 +654,30 @@ StringRef sys::detail::getHostCPUNameForBPF() {
      defined(_M_X64)) &&                                                       \
     !defined(_M_ARM64EC)
 
+#if defined(__nocturne__)
+// CPUID の leaf と subleaf の EAX、EBX、ECX、EDX。その leaf が無ければ true。
+// leaf の上限は、基本の leaf は leaf 0、拡張の leaf は leaf 80000000H の EAX
+// （Intel SDM vol. 2A の CPUID の節）。
+static bool getNocturneCpuID(unsigned Leaf, unsigned Subleaf, unsigned *rEAX,
+                             unsigned *rEBX, unsigned *rECX, unsigned *rEDX) {
+  if (tsuki_x86_cpuid(Leaf & 0x80000000u, 0).eax < Leaf)
+    return true;
+  tsuki_x86_cpuid_registers R = tsuki_x86_cpuid(Leaf, Subleaf);
+  *rEAX = R.eax;
+  *rEBX = R.ebx;
+  *rECX = R.ecx;
+  *rEDX = R.edx;
+  return false;
+}
+#endif
+
 /// getX86CpuIDAndInfo - Execute the specified cpuid and return the 4 values in
 /// the specified arguments.  If we can't run cpuid on the host, return true.
 static bool getX86CpuIDAndInfo(unsigned value, unsigned *rEAX, unsigned *rEBX,
                                unsigned *rECX, unsigned *rEDX) {
-#if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
+#if defined(__nocturne__)
+  return getNocturneCpuID(value, 0, rEAX, rEBX, rECX, rEDX);
+#elif (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
   uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
   bool ok = __get_cpuid(static_cast<uint32_t>(value), &eax, &ebx, &ecx, &edx);
   *rEAX = eax;
@@ -722,7 +746,9 @@ static bool getX86CpuIDAndInfoEx(unsigned value, unsigned subleaf,
   // are such that __cpuidex is defined within cpuid.h for both, we can remove
   // the __get_cpuid_count function and share the MSVC implementation between
   // all three.
-#if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
+#if defined(__nocturne__)
+  return getNocturneCpuID(value, subleaf, rEAX, rEBX, rECX, rEDX);
+#elif (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
   uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
   bool ok = __get_cpuid_count(static_cast<uint32_t>(value),
                               static_cast<uint32_t>(subleaf), &eax, &ebx, &ecx,
@@ -746,6 +772,17 @@ static bool getX86CpuIDAndInfoEx(unsigned value, unsigned subleaf,
 }
 
 // Read control register 0 (XCR0). Used to detect features such as AVX.
+#if defined(__nocturne__)
+// 呼ぶ側が CPUID.01H:ECX.OSXSAVE（bit 27）を見てから呼ぶ（SDM vol. 2B の
+// XGETBV）。
+[[nocturne::assumes("xsave")]] [[tsuki::noinline]]
+static bool getX86XCR0(unsigned *rEAX, unsigned *rEDX) {
+  unsigned long long Result = _xgetbv(0);
+  *rEAX = static_cast<uint32_t>(Result);
+  *rEDX = static_cast<uint32_t>(Result >> 32);
+  return false;
+}
+#else
 static bool getX86XCR0(unsigned *rEAX, unsigned *rEDX) {
   // TODO(boomanaiden154): When the minimum toolchain versions for gcc and tsuki
   // are such that _xgetbv is supported by both, we can unify the implementation
@@ -765,6 +802,7 @@ static bool getX86XCR0(unsigned *rEAX, unsigned *rEDX) {
   return true;
 #endif
 }
+#endif
 
 static void detectX86FamilyModel(unsigned EAX, unsigned *Family,
                                  unsigned *Model) {

@@ -20,7 +20,14 @@
 #include "llvm/Support/raw_ostream.h"
 
 #include <cassert>
-#if __has_feature(ptrauth_calls)
+#if defined(__nocturne__)
+#define LLVM_ORC_PTRAUTH_CALLS 0
+#elif __has_feature(ptrauth_calls)
+#define LLVM_ORC_PTRAUTH_CALLS 1
+#else
+#define LLVM_ORC_PTRAUTH_CALLS 0
+#endif
+#if LLVM_ORC_PTRAUTH_CALLS
 #include <ptrauth.h>
 #endif
 #include <type_traits>
@@ -36,7 +43,7 @@ public:
   /// A wrap/unwrap function that leaves pointers unmodified.
   using rawPtr = llvm::identity;
 
-#if __has_feature(ptrauth_calls)
+#if LLVM_ORC_PTRAUTH_CALLS
   template <typename T> class PtrauthSignDefault {
   public:
     constexpr T *operator()(T *P) {

@@ -280,7 +280,7 @@ class NamedDecl : public Decl {
   virtual void anchor();
 
 private:
-  NamedDecl *getUnderlyingDeclImpl() LLVM_READONLY;
+  LLVM_READONLY NamedDecl *getUnderlyingDeclImpl();
 
 protected:
   NamedDecl(Kind DK, DeclContext *DC, SourceLocation L, DeclarationName N)
@@ -551,7 +551,7 @@ public:
   bool isGnuLocal() const { return LocStart != getLocation(); }
   void setLocStart(SourceLocation L) { LocStart = L; }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(LocStart, getLocation());
   }
 
@@ -684,11 +684,11 @@ public:
   NamespaceDecl *getCanonicalDecl() override { return getFirstDecl(); }
   const NamespaceDecl *getCanonicalDecl() const { return getFirstDecl(); }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(LocStart, RBraceLoc);
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LocStart; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LocStart; }
   SourceLocation getRBraceLoc() const { return RBraceLoc; }
   void setLocStart(SourceLocation L) { LocStart = L; }
   void setRBraceLoc(SourceLocation L) { RBraceLoc = L; }
@@ -826,9 +826,9 @@ public:
   /// declarations.
   SourceLocation getOuterLocStart() const;
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getOuterLocStart();
   }
 
@@ -1167,7 +1167,7 @@ public:
 
   static VarDecl *CreateDeserialized(ASTContext &C, GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   /// Returns the storage class as written in the source. For the
   /// computed linkage of symbol, see getLinkage.
@@ -1842,7 +1842,7 @@ public:
 
   static ParmVarDecl *CreateDeserialized(ASTContext &C, GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   void setObjCMethodScopeInfo(unsigned parameterIndex) {
     ParmVarDeclBits.IsObjCMethodParam = true;
@@ -2263,7 +2263,7 @@ public:
     return SourceLocation();
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   // Function definitions.
   //
@@ -3445,7 +3445,7 @@ public:
     return dyn_cast<RecordDecl>(getDeclContext());
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   /// Retrieves the canonical declaration of this field.
   FieldDecl *getCanonicalDecl() override { return getFirstDecl(); }
@@ -3494,7 +3494,7 @@ public:
     IsUnsigned = V.isUnsigned();
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   /// Retrieves the canonical declaration of this enumerator.
   EnumConstantDecl *getCanonicalDecl() override { return getFirstDecl(); }
@@ -3588,9 +3588,9 @@ public:
     TypeForDecl = TD;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LocStart; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LocStart; }
   void setLocStart(SourceLocation L) { LocStart = L; }
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     if (LocStart.isValid())
       return SourceRange(LocStart, getLocation());
     else
@@ -3720,7 +3720,7 @@ public:
                              const IdentifierInfo *Id, TypeSourceInfo *TInfo);
   static TypedefDecl *CreateDeserialized(ASTContext &C, GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   // Implement isa/cast/dyncast/etc.
   static bool classof(const Decl *D) { return classofKind(D->getKind()); }
@@ -3745,7 +3745,7 @@ public:
                                const IdentifierInfo *Id, TypeSourceInfo *TInfo);
   static TypeAliasDecl *CreateDeserialized(ASTContext &C, GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   TypeAliasTemplateDecl *getDescribedAliasTemplate() const { return Template; }
   void setDescribedAliasTemplate(TypeAliasTemplateDecl *TAT) { Template = TAT; }
@@ -3845,7 +3845,7 @@ public:
   /// Return SourceLocation representing start of source
   /// range taking into account any outer template declarations.
   SourceLocation getOuterLocStart() const;
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   TagDecl *getCanonicalDecl() override;
   const TagDecl *getCanonicalDecl() const {
@@ -4181,7 +4181,7 @@ public:
 
   /// Overrides to provide correct range when there's an enum-base specifier
   /// with forward declarations.
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   /// When created, the EnumDecl corresponds to a
   /// forward-declared enum. This method is used to mark the
@@ -4247,7 +4247,7 @@ public:
 
   /// Retrieve the source range that covers the underlying type if
   /// specified.
-  SourceRange getIntegerTypeRange() const LLVM_READONLY;
+  LLVM_READONLY SourceRange getIntegerTypeRange() const;
 
   /// Returns the width in bits required to store all the
   /// non-negative enumerators of this enum.
@@ -4657,7 +4657,7 @@ public:
   SourceLocation getAsmLoc() const { return getLocation(); }
   SourceLocation getRParenLoc() const { return RParenLoc; }
   void setRParenLoc(SourceLocation L) { RParenLoc = L; }
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getAsmLoc(), getRParenLoc());
   }
 
@@ -4692,7 +4692,7 @@ public:
   static TopLevelStmtDecl *Create(ASTContext &C, Stmt *Statement);
   static TopLevelStmtDecl *CreateDeserialized(ASTContext &C, GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
   Stmt *getStmt() { return Statement; }
   const Stmt *getStmt() const { return Statement; }
   void setStmt(Stmt *S);
@@ -4888,7 +4888,7 @@ public:
     ManglingContextDecl = Ctx;
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   FunctionEffectsRef getFunctionEffects() const {
     if (const TypeSourceInfo *TSI = getSignatureAsWritten())
@@ -5161,7 +5161,7 @@ public:
   /// identifiers aren't available.
   ArrayRef<SourceLocation> getIdentifierLocs() const;
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   static bool classof(const Decl *D) { return classofKind(D->getKind()); }
   static bool classofKind(Kind K) { return K == Import; }
@@ -5197,7 +5197,7 @@ public:
 
   bool hasBraces() const { return RBraceLoc.isValid(); }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (hasBraces())
       return RBraceLoc;
     // No braces: get the end location of the (only) declaration in context
@@ -5205,7 +5205,7 @@ public:
     return decls_empty() ? getLocation() : decls_begin()->getEndLoc();
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getLocation(), getEndLoc());
   }
 
@@ -5272,10 +5272,10 @@ public:
                        ArrayRef<Decl *> DefaultCBufferDecls);
   static HLSLBufferDecl *CreateDeserialized(ASTContext &C, GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getLocStart(), RBraceLoc);
   }
-  SourceLocation getLocStart() const LLVM_READONLY { return KwLoc; }
+  LLVM_READONLY SourceLocation getLocStart() const { return KwLoc; }
   SourceLocation getLBraceLoc() const { return LBraceLoc; }
   SourceLocation getRBraceLoc() const { return RBraceLoc; }
   void setRBraceLoc(SourceLocation L) { RBraceLoc = L; }

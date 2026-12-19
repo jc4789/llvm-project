@@ -15,12 +15,17 @@
 #ifndef LLVM_C_DEPRECATED_H
 #define LLVM_C_DEPRECATED_H
 
+// This is a variant of LLVM_ATTRIBUTE_DEPRECATED() that is compatible with
+// C compilers.
+#if defined(__nocturne__)
+# define LLVM_ATTRIBUTE_C_DEPRECATED(decl, message) \
+  [[deprecated(message)]] decl
+#else
+
 #ifndef __has_feature
 # define __has_feature(x) 0
 #endif
 
-// This is a variant of LLVM_ATTRIBUTE_DEPRECATED() that is compatible with
-// C compilers.
 #if __has_feature(attribute_deprecated_with_message)
 # define LLVM_ATTRIBUTE_C_DEPRECATED(decl, message) \
   decl __attribute__((deprecated(message)))
@@ -34,5 +39,7 @@
 # define LLVM_ATTRIBUTE_C_DEPRECATED(decl, message) \
   decl
 #endif
+
+#endif // !defined(__nocturne__)
 
 #endif /* LLVM_C_DEPRECATED_H */

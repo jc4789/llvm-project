@@ -42,7 +42,9 @@
 // platforms. Disable it until all the bugs are fixed here.
 //
 // See https://github.com/llvm/llvm-project/issues/177519 for AArch64.
-#if !defined(__aarch64__) && !defined(__i386__) && !defined(__nocturne__) &&   \
+#if defined(__nocturne__)
+#define PRESERVE_NONE
+#elif !defined(__aarch64__) && !defined(__i386__) &&                           \
     !__has_feature(address_sanitizer) &&                                       \
     __has_cpp_attribute(tsuki::preserve_none)
 #define PRESERVE_NONE [[tsuki::preserve_none]]

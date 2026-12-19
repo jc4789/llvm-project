@@ -181,16 +181,16 @@ public:
 
   SourceLocation getLocation() const { return getConceptNameLoc(); }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getBeginLoc() const;
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getTemplateArgsAsWritten() &&
                    getTemplateArgsAsWritten()->getRAngleLoc().isValid()
                ? getTemplateArgsAsWritten()->getRAngleLoc()
                : getConceptNameInfo().getEndLoc();
   }
 
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(getBeginLoc(), getEndLoc());
   }
 

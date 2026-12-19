@@ -356,7 +356,7 @@ public:
   /// For example, if this instance refers to a nested-name-specifier
   /// \c \::std::vector<int>::, the returned source range would cover
   /// from the initial '::' to the last '::'.
-  inline SourceRange getSourceRange() const LLVM_READONLY;
+  LLVM_READONLY inline SourceRange getSourceRange() const;
 
   /// Retrieve the source range covering just the last part of
   /// this nested-name-specifier, not including the prefix.
@@ -529,7 +529,7 @@ public:
   void Adopt(NestedNameSpecifierLoc Other);
 
   /// Retrieve the source range covered by this nested-name-specifier.
-  inline SourceRange getSourceRange() const LLVM_READONLY;
+  LLVM_READONLY inline SourceRange getSourceRange() const;
 
   /// Retrieve a nested-name-specifier with location information,
   /// copied into the given AST context.

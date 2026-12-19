@@ -563,7 +563,7 @@ protected:
   /// These functions require that the value have at most a single attachment
   /// of the given kind, and return \c nullptr if such an attachment is missing.
   /// @{
-  LLVM_ABI MDNode *getMetadata(StringRef Kind) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI MDNode *getMetadata(StringRef Kind) const;
   /// @}
 
 private:
@@ -607,7 +607,7 @@ protected:
   /// Get metadata for the given kind, if any.
   /// This is an internal function that must only be called after
   /// checking that `hasMetadata()` returns true.
-  LLVM_ABI MDNode *getMetadataImpl(unsigned KindID) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI MDNode *getMetadataImpl(unsigned KindID) const;
 
 public:
   /// Return true if this value is a swifterror value.

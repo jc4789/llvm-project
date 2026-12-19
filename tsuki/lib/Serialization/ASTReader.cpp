@@ -276,7 +276,7 @@ void ChainedASTReaderListener::readModuleFileExtension(
 
 ASTReaderListener::~ASTReaderListener() = default;
 
-static LLVM_ATTRIBUTE_NOINLINE bool diagnoseLanguageOptionFlagMismatch(
+LLVM_ATTRIBUTE_NOINLINE static bool diagnoseLanguageOptionFlagMismatch(
     DiagnosticsEngine *Diags, StringRef Description, bool SerializedValue,
     bool CurrentValue, StringRef ModuleFilename) {
   if (!Diags)
@@ -285,7 +285,7 @@ static LLVM_ATTRIBUTE_NOINLINE bool diagnoseLanguageOptionFlagMismatch(
          << Description << SerializedValue << CurrentValue << ModuleFilename;
 }
 
-static LLVM_ATTRIBUTE_NOINLINE bool diagnoseLanguageOptionValueMismatch(
+LLVM_ATTRIBUTE_NOINLINE static bool diagnoseLanguageOptionValueMismatch(
     DiagnosticsEngine *Diags, StringRef Description, StringRef ModuleFilename) {
   if (!Diags)
     return true;

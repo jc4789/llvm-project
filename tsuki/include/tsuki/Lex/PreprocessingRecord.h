@@ -100,7 +100,7 @@ class Token;
 
     /// Retrieve the source range that covers this entire preprocessed
     /// entity.
-    SourceRange getSourceRange() const LLVM_READONLY { return Range; }
+    LLVM_READONLY SourceRange getSourceRange() const { return Range; }
 
     /// Returns true if there was a problem loading the preprocessed
     /// entity.

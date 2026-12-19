@@ -243,7 +243,7 @@ public:
   /// zero to allow easy checking for whether a function is intrinsic or not.
   /// The particular intrinsic functions which correspond to this value are
   /// defined in llvm/Intrinsics.h.
-  Intrinsic::ID getIntrinsicID() const LLVM_READONLY { return IntID; }
+  LLVM_READONLY Intrinsic::ID getIntrinsicID() const { return IntID; }
 
   /// isIntrinsic - Returns true if the function's name starts with "llvm.".
   /// It's possible for this function to return true while getIntrinsicID()

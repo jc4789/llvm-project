@@ -566,30 +566,30 @@ public:
   LLVM_ABI void setNonNeg(bool b = true);
 
   /// Determine whether the no unsigned wrap flag is set.
-  LLVM_ABI bool hasNoUnsignedWrap() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasNoUnsignedWrap() const;
 
   /// Determine whether the no signed wrap flag is set.
-  LLVM_ABI bool hasNoSignedWrap() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasNoSignedWrap() const;
 
   /// Determine whether the the nneg flag is set.
-  LLVM_ABI bool hasNonNeg() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasNonNeg() const;
 
   /// Return true if this operator has flags which may cause this instruction
   /// to evaluate to poison despite having non-poison inputs.
-  LLVM_ABI bool hasPoisonGeneratingFlags() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasPoisonGeneratingFlags() const;
 
   /// Drops flags that may cause this instruction to evaluate to poison despite
   /// having non-poison inputs.
   LLVM_ABI void dropPoisonGeneratingFlags();
 
   /// Return true if this instruction has poison-generating metadata.
-  LLVM_ABI bool hasPoisonGeneratingMetadata() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasPoisonGeneratingMetadata() const;
 
   /// Drops metadata that may generate poison.
   LLVM_ABI void dropPoisonGeneratingMetadata();
 
   /// Return true if this instruction has poison-generating attribute.
-  LLVM_ABI bool hasPoisonGeneratingAttributes() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasPoisonGeneratingAttributes() const;
 
   /// Drops attributes that may generate poison.
   LLVM_ABI void dropPoisonGeneratingAttributes();
@@ -623,10 +623,10 @@ public:
 
   /// Return true if this instruction has UB-implying attributes
   /// that can cause immediate undefined behavior.
-  LLVM_ABI bool hasUBImplyingAttrs() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasUBImplyingAttrs() const;
 
   /// Determine whether the exact flag is set.
-  LLVM_ABI bool isExact() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isExact() const;
 
   /// Set or clear all fast-math-flags on this instruction, which must be an
   /// operator which supports this flag. See LangRef.html for the meaning of
@@ -679,37 +679,37 @@ public:
   LLVM_ABI void copyFastMathFlags(FastMathFlags FMF);
 
   /// Determine whether all fast-math-flags are set.
-  LLVM_ABI bool isFast() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isFast() const;
 
   /// Determine whether the allow-reassociation flag is set.
-  LLVM_ABI bool hasAllowReassoc() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasAllowReassoc() const;
 
   /// Determine whether the no-NaNs flag is set.
-  LLVM_ABI bool hasNoNaNs() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasNoNaNs() const;
 
   /// Determine whether the no-infs flag is set.
-  LLVM_ABI bool hasNoInfs() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasNoInfs() const;
 
   /// Determine whether the no-signed-zeros flag is set.
-  LLVM_ABI bool hasNoSignedZeros() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasNoSignedZeros() const;
 
   /// Determine whether the allow-reciprocal flag is set.
-  LLVM_ABI bool hasAllowReciprocal() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasAllowReciprocal() const;
 
   /// Determine whether the allow-contract flag is set.
-  LLVM_ABI bool hasAllowContract() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasAllowContract() const;
 
   /// Determine whether the approximate-math-functions flag is set.
-  LLVM_ABI bool hasApproxFunc() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasApproxFunc() const;
 
   /// Convenience function for getting all the fast-math flags, which must be an
   /// operator which supports these flags. See LangRef.html for the meaning of
   /// these flags.
-  LLVM_ABI FastMathFlags getFastMathFlags() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI FastMathFlags getFastMathFlags() const;
 
   /// Convenience function for getting fast-math flags, or default-constructed
   /// FastMathFlags when not a FPMathOperator.
-  LLVM_ABI FastMathFlags getFastMathFlagsOrNone() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI FastMathFlags getFastMathFlagsOrNone() const;
 
   /// Copy I's fast-math flags
   LLVM_ABI void copyFastMathFlags(const Instruction *I);
@@ -784,7 +784,7 @@ public:
   ///
   /// In LLVM, the Add, Mul, And, Or, and Xor operators are associative.
   ///
-  LLVM_ABI bool isAssociative() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isAssociative() const;
   static bool isAssociative(unsigned Opcode) {
     return Opcode == And || Opcode == Or || Opcode == Xor ||
            Opcode == Add || Opcode == Mul;
@@ -797,12 +797,12 @@ public:
   /// In LLVM, these are the commutative operators, plus SetEQ and SetNE, when
   /// applied to any type.
   ///
-  LLVM_ABI bool isCommutative() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isCommutative() const;
 
   /// Checks if the operand is commutative. In commutative operations, not all
   /// operands might commutable, e.g. for fmuladd only 2 first operands are
   /// commutable.
-  LLVM_ABI bool isCommutableOperand(unsigned Op) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isCommutableOperand(unsigned Op) const;
 
   static bool isCommutative(unsigned Opcode) {
     switch (Opcode) {
@@ -842,13 +842,13 @@ public:
 
   /// Return memory effects of the instruction. argmem here refers to the
   /// operands of the instruction.
-  LLVM_ABI MemoryEffects getMemoryEffects() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI MemoryEffects getMemoryEffects() const;
 
   /// Return true if this instruction may modify memory.
-  LLVM_ABI bool mayWriteToMemory() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool mayWriteToMemory() const;
 
   /// Return true if this instruction may read memory.
-  LLVM_ABI bool mayReadFromMemory() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool mayReadFromMemory() const;
 
   /// Return true if this instruction may read or write memory.
   bool mayReadOrWriteMemory() const {
@@ -857,31 +857,31 @@ public:
 
   /// Return true if this instruction has an AtomicOrdering of unordered or
   /// higher.
-  LLVM_ABI bool isAtomic() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isAtomic() const;
 
   /// Return true if this atomic instruction loads from memory.
-  LLVM_ABI bool hasAtomicLoad() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasAtomicLoad() const;
 
   /// Return true if this atomic instruction stores to memory.
-  LLVM_ABI bool hasAtomicStore() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool hasAtomicStore() const;
 
   /// Return true if this instruction has a volatile memory access.
-  LLVM_ABI bool isVolatile() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isVolatile() const;
 
   /// Return true if this instruction may synchronize, in the sense that it
   /// may introduce a synchronizes-with edge.
-  LLVM_ABI bool maySynchronize() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool maySynchronize() const;
 
   /// Return the type this instruction accesses in memory, if any.
-  LLVM_ABI Type *getAccessType() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI Type *getAccessType() const;
 
   /// Return true if this instruction may throw an exception.
   ///
   /// If IncludePhaseOneUnwind is set, this will also include cases where
   /// phase one unwinding may unwind past this frame due to skipping of
   /// cleanup landingpads.
-  LLVM_ABI bool
-  mayThrow(bool IncludePhaseOneUnwind = false) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool
+  mayThrow(bool IncludePhaseOneUnwind = false) const;
 
   /// Return true if this instruction behaves like a memory fence: it can load
   /// or store to memory location without being given a memory location.
@@ -911,7 +911,7 @@ public:
   /// effects because the newly allocated memory is completely invisible to
   /// instructions which don't use the returned value.  For cases where this
   /// matters, isSafeToSpeculativelyExecute may be more appropriate.
-  LLVM_ABI bool mayHaveSideEffects() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool mayHaveSideEffects() const;
 
   /// Return true if the instruction can be removed if the result is unused.
   ///
@@ -919,11 +919,11 @@ public:
   /// results are unused. Specifically terminator instructions and calls that
   /// may have side effects cannot be removed without semantically changing the
   /// generated program.
-  LLVM_ABI bool isSafeToRemove() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isSafeToRemove() const;
 
   /// Return true if the instruction will return (unwinding is considered as
   /// a form of returning control flow here).
-  LLVM_ABI bool willReturn() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool willReturn() const;
 
   /// Return true if the instruction is a variety of EH-block.
   bool isEHPad() const {
@@ -940,14 +940,14 @@ public:
 
   /// Return true if the instruction is a llvm.lifetime.start or
   /// llvm.lifetime.end marker.
-  LLVM_ABI bool isLifetimeStartOrEnd() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isLifetimeStartOrEnd() const;
 
   /// Return true if the instruction is a llvm.launder.invariant.group or
   /// llvm.strip.invariant.group.
-  LLVM_ABI bool isLaunderOrStripInvariantGroup() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isLaunderOrStripInvariantGroup() const;
 
   /// Return true if the instruction is a DbgInfoIntrinsic or PseudoProbeInst.
-  LLVM_ABI bool isDebugOrPseudoInst() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isDebugOrPseudoInst() const;
 
   /// Create a copy of 'this' instruction that is identical in all ways except
   /// the following:
@@ -959,14 +959,14 @@ public:
   /// Return true if the specified instruction is exactly identical to the
   /// current one. This means that all operands match and any extra information
   /// (e.g. load is volatile) agree.
-  LLVM_ABI bool isIdenticalTo(const Instruction *I) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isIdenticalTo(const Instruction *I) const;
 
   /// This is like isIdenticalTo, except that it ignores the
   /// SubclassOptionalData flags, which may specify conditions under which the
   /// instruction's result is undefined.
-  LLVM_ABI bool
+  LLVM_READONLY LLVM_ABI bool
   isIdenticalToWhenDefined(const Instruction *I,
-                           bool IntersectAttrs = false) const LLVM_READONLY;
+                           bool IntersectAttrs = false) const;
 
   /// When checking for operation equivalence (using isSameOperationAs) it is
   /// sometimes useful to ignore certain attributes.
@@ -988,8 +988,8 @@ public:
   /// @returns true if the specified instruction is the same operation as
   /// the current one.
   /// Determine if one instruction is the same operation as another.
-  LLVM_ABI bool isSameOperationAs(const Instruction *I,
-                                  unsigned flags = 0) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isSameOperationAs(const Instruction *I,
+                                  unsigned flags = 0) const;
 
   /// This function determines if the speficied instruction has the same
   /// "special" characteristics as the current one. This means that opcode
@@ -999,27 +999,27 @@ public:
   /// @returns true if the specific instruction has the same opcde specific
   /// characteristics as the current one. Determine if one instruction has the
   /// same state as another.
-  LLVM_ABI bool
+  LLVM_READONLY LLVM_ABI bool
   hasSameSpecialState(const Instruction *I2, bool IgnoreAlignment = false,
-                      bool IntersectAttrs = false) const LLVM_READONLY;
+                      bool IntersectAttrs = false) const;
 
   /// Return true if there are any uses of this instruction in blocks other than
   /// the specified block. Note that PHI nodes are considered to evaluate their
   /// operands in the corresponding predecessor block.
-  LLVM_ABI bool isUsedOutsideOfBlock(const BasicBlock *BB) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI bool isUsedOutsideOfBlock(const BasicBlock *BB) const;
 
   /// Return the number of successors that this instruction has. The instruction
   /// must be a terminator.
-  LLVM_ABI unsigned getNumSuccessors() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned getNumSuccessors() const;
 
   /// Return the specified successor. This instruction must be a terminator.
-  LLVM_ABI BasicBlock *getSuccessor(unsigned Idx) const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI BasicBlock *getSuccessor(unsigned Idx) const;
 
   /// Update the specified successor to point at the provided block. This
   /// instruction must be a terminator.
   LLVM_ABI void setSuccessor(unsigned Idx, BasicBlock *BB);
 
-  LLVM_ABI iterator_range<const_succ_iterator> successors() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI iterator_range<const_succ_iterator> successors() const;
   iterator_range<succ_iterator> successors() {
     auto Ops = static_cast<const Instruction *>(this)->successors();
     Use *Begin = const_cast<Use *>(Ops.begin().getUse());

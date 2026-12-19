@@ -30,6 +30,9 @@ enum blake3_flags {
 // MSVC.
 #if defined(_MSC_VER)
 #define INLINE static __forceinline
+#elif defined(__nocturne__)
+#include <stdbit.h>
+#define INLINE [[tsuki::always_inline]] static inline
 #else
 #define INLINE static inline __attribute__((always_inline))
 #endif
@@ -97,7 +100,9 @@ static const uint8_t MSG_SCHEDULE[7][16] = {
 /* Find index of the highest set bit */
 /* x is assumed to be nonzero.       */
 static unsigned int highest_one(uint64_t x) {
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__nocturne__)
+  return 63 ^ stdc_leading_zeros(x);
+#elif defined(__GNUC__) || defined(__tsuki__)
   return 63 ^ (unsigned int)__builtin_clzll(x);
 #elif defined(_MSC_VER) && defined(IS_X86_64)
   unsigned long index;
@@ -127,7 +132,9 @@ static unsigned int highest_one(uint64_t x) {
 
 // Count the number of 1 bits.
 INLINE unsigned int popcnt(uint64_t x) {
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__nocturne__)
+  return stdc_count_ones(x);
+#elif defined(__GNUC__) || defined(__tsuki__)
   return (unsigned int)__builtin_popcountll(x);
 #else
   unsigned int count = 0;

@@ -432,15 +432,15 @@ protected:
 
 public:
   /// Source range that this declaration covers.
-  virtual SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY virtual SourceRange getSourceRange() const {
     return SourceRange(getLocation(), getLocation());
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getSourceRange().getBegin();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getSourceRange().getEnd();
   }
 
@@ -501,11 +501,11 @@ public:
       LangOptions::StrictFlexArraysLevelKind StrictFlexArraysLevel,
       bool IgnoreTemplateOrMacroSubstitution);
 
-  ASTContext &getASTContext() const LLVM_READONLY;
+  LLVM_READONLY ASTContext &getASTContext() const;
 
   /// Helper to get the language options from the ASTContext.
   /// Defined out of line to avoid depending on ASTContext.h.
-  const LangOptions &getLangOpts() const LLVM_READONLY;
+  LLVM_READONLY const LangOptions &getLangOpts() const;
 
   void setAccess(AccessSpecifier AS) {
     Access = AS;
@@ -1153,7 +1153,7 @@ public:
 
   /// Returns the function itself, or the templated function if this is a
   /// function template.
-  FunctionDecl *getAsFunction() LLVM_READONLY;
+  LLVM_READONLY FunctionDecl *getAsFunction();
 
   const FunctionDecl *getAsFunction() const {
     return const_cast<Decl *>(this)->getAsFunction();

@@ -6896,19 +6896,19 @@ public:
   }
 
   /// Fetches mapping kind for the clause.
-  OpenMPMapClauseKind getMapType() const LLVM_READONLY { return MapType; }
+  LLVM_READONLY OpenMPMapClauseKind getMapType() const { return MapType; }
 
   /// Is this an implicit map type?
   /// We have to capture 'IsMapTypeImplicit' from the parser for more
   /// informative error messages.  It helps distinguish map(r) from
   /// map(tofrom: r), which is important to print more helpful error
   /// messages for some target directives.
-  bool isImplicitMapType() const LLVM_READONLY { return MapTypeIsImplicit; }
+  LLVM_READONLY bool isImplicitMapType() const { return MapTypeIsImplicit; }
 
   /// Fetches the map-type-modifier at 'Cnt' index of array of modifiers.
   ///
   /// \param Cnt index for map-type-modifier.
-  OpenMPMapModifierKind getMapTypeModifier(unsigned Cnt) const LLVM_READONLY {
+  LLVM_READONLY OpenMPMapModifierKind getMapTypeModifier(unsigned Cnt) const {
     assert(Cnt < NumberOfOMPMapClauseModifiers &&
            "Requested modifier exceeds the total number of modifiers.");
     return MapTypeModifiers[Cnt];
@@ -6918,24 +6918,24 @@ public:
   /// modifiers' locations.
   ///
   /// \param Cnt index for map-type-modifier location.
-  SourceLocation getMapTypeModifierLoc(unsigned Cnt) const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getMapTypeModifierLoc(unsigned Cnt) const {
     assert(Cnt < NumberOfOMPMapClauseModifiers &&
            "Requested modifier location exceeds total number of modifiers.");
     return MapTypeModifiersLoc[Cnt];
   }
 
   /// Fetches ArrayRef of map-type-modifiers.
-  ArrayRef<OpenMPMapModifierKind> getMapTypeModifiers() const LLVM_READONLY {
+  LLVM_READONLY ArrayRef<OpenMPMapModifierKind> getMapTypeModifiers() const {
     return MapTypeModifiers;
   }
 
   /// Fetches ArrayRef of location of map-type-modifiers.
-  ArrayRef<SourceLocation> getMapTypeModifiersLoc() const LLVM_READONLY {
+  LLVM_READONLY ArrayRef<SourceLocation> getMapTypeModifiersLoc() const {
     return MapTypeModifiersLoc;
   }
 
   /// Fetches location of clause mapping kind.
-  SourceLocation getMapLoc() const LLVM_READONLY { return MapLoc; }
+  LLVM_READONLY SourceLocation getMapLoc() const { return MapLoc; }
 
   /// Get colon location.
   SourceLocation getColonLoc() const { return ColonLoc; }
@@ -7914,7 +7914,7 @@ public:
   /// Fetches the motion-modifier at 'Cnt' index of array of modifiers.
   ///
   /// \param Cnt index for motion-modifier.
-  OpenMPMotionModifierKind getMotionModifier(unsigned Cnt) const LLVM_READONLY {
+  LLVM_READONLY OpenMPMotionModifierKind getMotionModifier(unsigned Cnt) const {
     assert(Cnt < NumberOfOMPMotionModifiers &&
            "Requested modifier exceeds the total number of modifiers.");
     return MotionModifiers[Cnt];
@@ -7926,19 +7926,19 @@ public:
   /// locations.
   ///
   /// \param Cnt index for motion-modifier location.
-  SourceLocation getMotionModifierLoc(unsigned Cnt) const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getMotionModifierLoc(unsigned Cnt) const {
     assert(Cnt < NumberOfOMPMotionModifiers &&
            "Requested modifier location exceeds total number of modifiers.");
     return MotionModifiersLoc[Cnt];
   }
 
   /// Fetches ArrayRef of motion-modifiers.
-  ArrayRef<OpenMPMotionModifierKind> getMotionModifiers() const LLVM_READONLY {
+  LLVM_READONLY ArrayRef<OpenMPMotionModifierKind> getMotionModifiers() const {
     return MotionModifiers;
   }
 
   /// Fetches ArrayRef of location of motion-modifiers.
-  ArrayRef<SourceLocation> getMotionModifiersLoc() const LLVM_READONLY {
+  LLVM_READONLY ArrayRef<SourceLocation> getMotionModifiersLoc() const {
     return MotionModifiersLoc;
   }
 
@@ -8118,7 +8118,7 @@ public:
   /// Fetches the motion-modifier at 'Cnt' index of array of modifiers.
   ///
   /// \param Cnt index for motion-modifier.
-  OpenMPMotionModifierKind getMotionModifier(unsigned Cnt) const LLVM_READONLY {
+  LLVM_READONLY OpenMPMotionModifierKind getMotionModifier(unsigned Cnt) const {
     assert(Cnt < NumberOfOMPMotionModifiers &&
            "Requested modifier exceeds the total number of modifiers.");
     return MotionModifiers[Cnt];
@@ -8130,19 +8130,19 @@ public:
   /// locations.
   ///
   /// \param Cnt index for motion-modifier location.
-  SourceLocation getMotionModifierLoc(unsigned Cnt) const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getMotionModifierLoc(unsigned Cnt) const {
     assert(Cnt < NumberOfOMPMotionModifiers &&
            "Requested modifier location exceeds total number of modifiers.");
     return MotionModifiersLoc[Cnt];
   }
 
   /// Fetches ArrayRef of motion-modifiers.
-  ArrayRef<OpenMPMotionModifierKind> getMotionModifiers() const LLVM_READONLY {
+  LLVM_READONLY ArrayRef<OpenMPMotionModifierKind> getMotionModifiers() const {
     return MotionModifiers;
   }
 
   /// Fetches ArrayRef of location of motion-modifiers.
-  ArrayRef<SourceLocation> getMotionModifiersLoc() const LLVM_READONLY {
+  LLVM_READONLY ArrayRef<SourceLocation> getMotionModifiersLoc() const {
     return MotionModifiersLoc;
   }
 

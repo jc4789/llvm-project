@@ -55,7 +55,7 @@ protected:
 public:
   OpenACCDirectiveKind getDirectiveKind() const { return DirKind; }
   SourceLocation getDirectiveLoc() const { return DirectiveLoc; }
-  virtual SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY virtual SourceRange getSourceRange() const override {
     return SourceRange(getLocation(), EndLoc);
   }
 

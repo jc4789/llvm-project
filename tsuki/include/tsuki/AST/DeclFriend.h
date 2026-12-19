@@ -149,7 +149,7 @@ public:
   SourceLocation getEllipsisLoc() const { return EllipsisLoc; }
 
   /// Retrieves the source range for the friend declaration.
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     if (TypeSourceInfo *TInfo = getFriendType()) {
       SourceLocation StartL = (NumTPLists == 0)
                                   ? getFriendLoc()

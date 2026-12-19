@@ -17,6 +17,9 @@
 #ifdef _MSC_VER
 # include <intrin.h>  // for _AddressOfReturnAddress
 #endif
+#if defined(__nocturne__)
+#include <tsuki/frame.h>
+#endif
 
 #include "llvm/Support/thread.h"
 
@@ -25,7 +28,9 @@
 using namespace llvm;
 
 uintptr_t llvm::getStackPointer() {
-#if __GNUC__ || __has_builtin(__builtin_frame_address)
+#if defined(__nocturne__)
+  return (uintptr_t)tsuki_frame_address(0);
+#elif __GNUC__ || __has_builtin(__builtin_frame_address)
   return (uintptr_t)__builtin_frame_address(0);
 #elif defined(_MSC_VER)
   return (uintptr_t)_AddressOfReturnAddress();

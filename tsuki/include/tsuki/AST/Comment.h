@@ -246,13 +246,13 @@ public:
   void dumpColor() const;
   void dump(raw_ostream &OS, const ASTContext &Context) const;
 
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
 
-  SourceLocation getLocation() const LLVM_READONLY { return Loc; }
+  LLVM_READONLY SourceLocation getLocation() const { return Loc; }
 
   typedef Comment * const *child_iterator;
 
@@ -312,7 +312,7 @@ public:
 
   child_iterator child_end() const { return nullptr; }
 
-  StringRef getText() const LLVM_READONLY { return Text; }
+  LLVM_READONLY StringRef getText() const { return Text; }
 
   bool isWhitespace() const {
     if (TextCommentBits.IsWhitespaceValid)
@@ -424,9 +424,9 @@ public:
            C->getCommentKind() <= CommentKind::LastHTMLTagCommentConstant;
   }
 
-  StringRef getTagName() const LLVM_READONLY { return TagName; }
+  LLVM_READONLY StringRef getTagName() const { return TagName; }
 
-  SourceRange getTagNameSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getTagNameSourceRange() const {
     SourceLocation L = getLocation();
     return SourceRange(L.getLocWithOffset(1),
                        L.getLocWithOffset(1 + TagName.size()));
@@ -696,7 +696,7 @@ public:
     }
   }
 
-  ParagraphComment *getParagraph() const LLVM_READONLY {
+  LLVM_READONLY ParagraphComment *getParagraph() const {
     return Paragraph;
   }
 
@@ -711,7 +711,7 @@ public:
       setSourceRange(SourceRange(getBeginLoc(), NewLocEnd));
   }
 
-  CommandMarkerKind getCommandMarker() const LLVM_READONLY {
+  LLVM_READONLY CommandMarkerKind getCommandMarker() const {
     return static_cast<CommandMarkerKind>(
         BlockCommandCommentBits.CommandMarker);
   }
@@ -747,12 +747,12 @@ public:
 
   static const char *getDirectionAsString(ParamCommandPassDirection D);
 
-  ParamCommandPassDirection getDirection() const LLVM_READONLY {
+  LLVM_READONLY ParamCommandPassDirection getDirection() const {
     return static_cast<ParamCommandPassDirection>(
         ParamCommandCommentBits.Direction);
   }
 
-  bool isDirectionExplicit() const LLVM_READONLY {
+  LLVM_READONLY bool isDirectionExplicit() const {
     return ParamCommandCommentBits.IsDirectionExplicit;
   }
 
@@ -775,11 +775,11 @@ public:
     return Args[0].Range;
   }
 
-  bool isParamIndexValid() const LLVM_READONLY {
+  LLVM_READONLY bool isParamIndexValid() const {
     return ParamIndex != InvalidParamIndex;
   }
 
-  bool isVarArgParam() const LLVM_READONLY {
+  LLVM_READONLY bool isVarArgParam() const {
     return ParamIndex == VarArgParamIndex;
   }
 
@@ -788,7 +788,7 @@ public:
     assert(isParamIndexValid());
   }
 
-  unsigned getParamIndex() const LLVM_READONLY {
+  LLVM_READONLY unsigned getParamIndex() const {
     assert(isParamIndexValid());
     assert(!isVarArgParam());
     return ParamIndex;
@@ -842,7 +842,7 @@ public:
     return Args[0].Range;
   }
 
-  bool isPositionValid() const LLVM_READONLY {
+  LLVM_READONLY bool isPositionValid() const {
     return !Position.empty();
   }
 
@@ -880,7 +880,7 @@ public:
 
   child_iterator child_end() const { return nullptr; }
 
-  StringRef getText() const LLVM_READONLY {
+  LLVM_READONLY StringRef getText() const {
     return Text;
   }
 };
@@ -1082,11 +1082,11 @@ struct DeclInfo {
 
   void fill();
 
-  DeclKind getKind() const LLVM_READONLY {
+  LLVM_READONLY DeclKind getKind() const {
     return static_cast<DeclKind>(Kind);
   }
 
-  TemplateDeclKind getTemplateKind() const LLVM_READONLY {
+  LLVM_READONLY TemplateDeclKind getTemplateKind() const {
     return static_cast<TemplateDeclKind>(TemplateKind);
   }
 
@@ -1122,11 +1122,11 @@ public:
     return reinterpret_cast<child_iterator>(Blocks.end());
   }
 
-  const Decl *getDecl() const LLVM_READONLY {
+  LLVM_READONLY const Decl *getDecl() const {
     return ThisDeclInfo->CommentDecl;
   }
 
-  const DeclInfo *getDeclInfo() const LLVM_READONLY {
+  LLVM_READONLY const DeclInfo *getDeclInfo() const {
     if (!ThisDeclInfo->IsFilled)
       ThisDeclInfo->fill();
     return ThisDeclInfo;

@@ -279,9 +279,9 @@ public:
   SourceLocation getDeclaratorEndLoc() const { return DeclEndLoc; }
 
   // Location information, modeled after the Stmt API.
-  SourceLocation getBeginLoc() const LLVM_READONLY { return getLocation(); }
-  SourceLocation getEndLoc() const LLVM_READONLY;
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return getLocation(); }
+  LLVM_READONLY SourceLocation getEndLoc() const;
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getLocation(), getEndLoc());
   }
 
@@ -617,7 +617,7 @@ public:
   static ObjCTypeParamDecl *CreateDeserialized(ASTContext &ctx,
                                                GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   /// Determine the variance of this type parameter.
   ObjCTypeParamVariance getVariance() const {
@@ -925,7 +925,7 @@ public:
     return PropertyIvarDecl;
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(AtLoc, getLocation());
   }
 
@@ -1104,7 +1104,7 @@ public:
 
   void setAtEndRange(SourceRange atEnd) { AtEnd = atEnd; }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getAtStartLoc(), getAtEndRange().getEnd());
   }
 
@@ -1304,7 +1304,7 @@ public:
     return TypeParamList;
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     if (isThisDeclarationADefinition())
       return ObjCContainerDecl::getSourceRange();
 
@@ -2276,7 +2276,7 @@ public:
   /// objc_runtime_name attribute or protocol name.
   StringRef getObjCRuntimeNameAsString() const;
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     if (isThisDeclarationADefinition())
       return ObjCContainerDecl::getSourceRange();
 
@@ -2862,9 +2862,9 @@ public:
   static ObjCPropertyImplDecl *CreateDeserialized(ASTContext &C,
                                                   GlobalDeclID ID);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtLoc; }
   void setAtLoc(SourceLocation Loc) { AtLoc = Loc; }
 
   ObjCPropertyDecl *getPropertyDecl() const {

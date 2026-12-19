@@ -59,17 +59,17 @@ enum UnaryExprOrTypeTrait {
 };
 
 /// Return the internal name of type trait \p T. Never null.
-const char *getTraitName(TypeTrait T) LLVM_READONLY;
-const char *getTraitName(ArrayTypeTrait T) LLVM_READONLY;
-const char *getTraitName(UnaryExprOrTypeTrait T) LLVM_READONLY;
+LLVM_READONLY const char *getTraitName(TypeTrait T);
+LLVM_READONLY const char *getTraitName(ArrayTypeTrait T);
+LLVM_READONLY const char *getTraitName(UnaryExprOrTypeTrait T);
 
 /// Return the spelling of the type trait \p TT. Never null.
-const char *getTraitSpelling(TypeTrait T) LLVM_READONLY;
-const char *getTraitSpelling(ArrayTypeTrait T) LLVM_READONLY;
-const char *getTraitSpelling(UnaryExprOrTypeTrait T) LLVM_READONLY;
+LLVM_READONLY const char *getTraitSpelling(TypeTrait T);
+LLVM_READONLY const char *getTraitSpelling(ArrayTypeTrait T);
+LLVM_READONLY const char *getTraitSpelling(UnaryExprOrTypeTrait T);
 
 /// Return the arity of the type trait \p T.
-unsigned getTypeTraitArity(TypeTrait T) LLVM_READONLY;
+LLVM_READONLY unsigned getTypeTraitArity(TypeTrait T);
 
 } // namespace tsuki
 

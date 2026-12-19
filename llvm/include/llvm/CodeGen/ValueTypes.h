@@ -575,24 +575,24 @@ namespace llvm {
                                             bool IsScalable);
     LLVM_ABI static EVT getExtendedVectorVT(LLVMContext &Context, EVT VT,
                                             ElementCount EC);
-    LLVM_ABI bool isExtendedFloatingPoint() const LLVM_READONLY;
-    LLVM_ABI bool isExtendedInteger() const LLVM_READONLY;
-    LLVM_ABI bool isExtendedScalarInteger() const LLVM_READONLY;
-    LLVM_ABI bool isExtendedVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended16BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended32BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended64BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended128BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended256BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended512BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended1024BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtended2048BitVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtendedFixedLengthVector() const LLVM_READONLY;
-    LLVM_ABI bool isExtendedScalableVector() const LLVM_READONLY;
+    LLVM_READONLY LLVM_ABI bool isExtendedFloatingPoint() const;
+    LLVM_READONLY LLVM_ABI bool isExtendedInteger() const;
+    LLVM_READONLY LLVM_ABI bool isExtendedScalarInteger() const;
+    LLVM_READONLY LLVM_ABI bool isExtendedVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended16BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended32BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended64BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended128BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended256BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended512BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended1024BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtended2048BitVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtendedFixedLengthVector() const;
+    LLVM_READONLY LLVM_ABI bool isExtendedScalableVector() const;
     LLVM_ABI EVT getExtendedVectorElementType() const;
-    LLVM_ABI unsigned getExtendedVectorNumElements() const LLVM_READONLY;
-    LLVM_ABI ElementCount getExtendedVectorElementCount() const LLVM_READONLY;
-    LLVM_ABI TypeSize getExtendedSizeInBits() const LLVM_READONLY;
+    LLVM_READONLY LLVM_ABI unsigned getExtendedVectorNumElements() const;
+    LLVM_READONLY LLVM_ABI ElementCount getExtendedVectorElementCount() const;
+    LLVM_READONLY LLVM_ABI TypeSize getExtendedSizeInBits() const;
   };
 
   inline raw_ostream &operator<<(raw_ostream &OS, const EVT &V) {

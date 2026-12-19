@@ -1235,7 +1235,7 @@ StringRef Lexer::getIndentationForLine(SourceLocation Loc,
 /// lexer buffer was all expanded at a single point, perform the mapping.
 /// This is currently only used for _Pragma implementation, so it is the slow
 /// path of the hot getSourceLocation method.  Do not allow it to be inlined.
-static LLVM_ATTRIBUTE_NOINLINE SourceLocation GetMappedTokenLoc(
+LLVM_ATTRIBUTE_NOINLINE static SourceLocation GetMappedTokenLoc(
     Preprocessor &PP, SourceLocation FileLoc, unsigned CharNo, unsigned TokLen);
 static SourceLocation GetMappedTokenLoc(Preprocessor &PP,
                                         SourceLocation FileLoc,

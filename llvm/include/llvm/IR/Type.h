@@ -351,12 +351,12 @@ public:
   /// instance of the type is stored to memory. The DataLayout class provides
   /// additional query functions to provide this information.
   ///
-  LLVM_ABI TypeSize getPrimitiveSizeInBits() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI TypeSize getPrimitiveSizeInBits() const;
 
   /// If this is a vector type, return the getPrimitiveSizeInBits value for the
   /// element type. Otherwise return the getPrimitiveSizeInBits value for this
   /// type.
-  LLVM_ABI unsigned getScalarSizeInBits() const LLVM_READONLY;
+  LLVM_READONLY LLVM_ABI unsigned getScalarSizeInBits() const;
 
   /// Return the width of the mantissa of this type. This is only valid on
   /// floating-point types. If the FP type does not have a stable mantissa (e.g.

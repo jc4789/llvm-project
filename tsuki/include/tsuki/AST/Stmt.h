@@ -1509,9 +1509,9 @@ public:
   /// SourceLocation tokens are not useful in isolation - they are low level
   /// value objects created/interpreted by SourceManager. We assume AST
   /// clients will have a pointer to the respective SourceManager.
-  SourceRange getSourceRange() const LLVM_READONLY;
-  SourceLocation getBeginLoc() const LLVM_READONLY;
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const;
+  LLVM_READONLY SourceLocation getBeginLoc() const;
+  LLVM_READONLY SourceLocation getEndLoc() const;
 
   // global temp stats (until we have a per-module visitor)
   static void addStmtClass(const StmtClass s);
@@ -1664,7 +1664,7 @@ public:
   SourceLocation getEndLoc() const { return EndLoc; }
   void setEndLoc(SourceLocation L) { EndLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return StartLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return StartLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == DeclStmtClass;
@@ -1915,7 +1915,7 @@ public:
   }
 
   SourceLocation getBeginLoc() const { return getKeywordLoc(); }
-  inline SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY inline SourceLocation getEndLoc() const;
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == CaseStmtClass ||
@@ -2050,7 +2050,7 @@ public:
   }
 
   SourceLocation getBeginLoc() const { return getKeywordLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     // Handle deeply nested case statements with iteration instead of recursion.
     const CaseStmt *CS = this;
     while (const auto *CS2 = dyn_cast<CaseStmt>(CS->getSubStmt()))
@@ -2096,7 +2096,7 @@ public:
   void setDefaultLoc(SourceLocation L) { setKeywordLoc(L); }
 
   SourceLocation getBeginLoc() const { return getKeywordLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubStmt->getEndLoc();
   }
 
@@ -2181,7 +2181,7 @@ public:
   void setSubStmt(Stmt *SS) { SubStmt = SS; }
 
   SourceLocation getBeginLoc() const { return getIdentLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return SubStmt->getEndLoc();}
+  LLVM_READONLY SourceLocation getEndLoc() const { return SubStmt->getEndLoc();}
 
   /// Look through nested labels and return the first non-label statement; e.g.
   /// if this is 'a:' in 'a: b: c: for(;;)', this returns the for loop.
@@ -2250,7 +2250,7 @@ public:
   const Stmt *getSubStmt() const { return SubStmt; }
 
   SourceLocation getBeginLoc() const { return getAttrLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return SubStmt->getEndLoc();}
+  LLVM_READONLY SourceLocation getEndLoc() const { return SubStmt->getEndLoc();}
 
   child_range children() { return child_range(&SubStmt, &SubStmt + 1); }
 
@@ -2479,7 +2479,7 @@ public:
   bool isObjCAvailabilityCheck() const;
 
   SourceLocation getBeginLoc() const { return getIfLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (getElse())
       return getElse()->getEndLoc();
     return getThen()->getEndLoc();
@@ -2681,7 +2681,7 @@ public:
   }
 
   SourceLocation getBeginLoc() const { return getSwitchLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getBody() ? getBody()->getEndLoc()
                      : reinterpret_cast<const Stmt *>(getCond())->getEndLoc();
   }
@@ -2818,7 +2818,7 @@ public:
   void setRParenLoc(SourceLocation L) { RParenLoc = L; }
 
   SourceLocation getBeginLoc() const { return getWhileLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getBody()->getEndLoc();
   }
 
@@ -3049,7 +3049,7 @@ public:
   }
 
   SourceLocation getBeginLoc() const { return getGotoLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Target->getEndLoc(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Target->getEndLoc(); }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == IndirectGotoStmtClass;
@@ -3220,7 +3220,7 @@ public:
   void setReturnLoc(SourceLocation L) { ReturnStmtBits.RetLoc = L; }
 
   SourceLocation getBeginLoc() const { return getReturnLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return RetExpr ? RetExpr->getEndLoc() : getReturnLoc();
   }
 
@@ -3323,8 +3323,8 @@ public:
   bool isVolatile() const { return IsVolatile; }
   void setVolatile(bool V) { IsVolatile = V; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return {}; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return {}; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return {}; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return {}; }
 
   //===--- Asm String Analysis ---===//
 
@@ -3663,8 +3663,8 @@ public:
   Expr *getClobberExpr(unsigned i) { return Clobbers[i]; }
   const Expr *getClobberExpr(unsigned i) const { return Clobbers[i]; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AsmLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AsmLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == GCCAsmStmtClass;
@@ -3758,7 +3758,7 @@ private:
                   ArrayRef<Expr*> Exprs, ArrayRef<StringRef> Clobbers);
 
 public:
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AsmLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AsmLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == MSAsmStmtClass;
@@ -3791,7 +3791,7 @@ public:
                                Expr *FilterExpr,
                                Stmt *Block);
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return getExceptLoc(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return getExceptLoc(); }
 
   SourceLocation getExceptLoc() const { return Loc; }
   SourceLocation getEndLoc() const { return getBlock()->getEndLoc(); }
@@ -3832,7 +3832,7 @@ public:
                                 SourceLocation FinallyLoc,
                                 Stmt *Block);
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return getFinallyLoc(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return getFinallyLoc(); }
 
   SourceLocation getFinallyLoc() const { return Loc; }
   SourceLocation getEndLoc() const { return Block->getEndLoc(); }
@@ -3874,7 +3874,7 @@ public:
                             SourceLocation TryLoc, Stmt *TryBlock,
                             Stmt *Handler);
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return getTryLoc(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return getTryLoc(); }
 
   SourceLocation getTryLoc() const { return TryLoc; }
   SourceLocation getEndLoc() const { return Children[HANDLER]->getEndLoc(); }
@@ -3918,8 +3918,8 @@ public:
   SourceLocation getLeaveLoc() const { return LeaveLoc; }
   void setLeaveLoc(SourceLocation L) { LeaveLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LeaveLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return LeaveLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LeaveLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return LeaveLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == SEHLeaveStmtClass;
@@ -4139,15 +4139,15 @@ public:
     return capture_init_begin() + NumCaptures;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getCapturedStmt()->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getCapturedStmt()->getEndLoc();
   }
 
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return getCapturedStmt()->getSourceRange();
   }
 

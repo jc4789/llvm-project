@@ -71,8 +71,8 @@ public:
   SourceLocation getRParenLoc() const { return RPLoc; }
   void setRParenLoc(SourceLocation L) { RPLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LPLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LPLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getBase()->getEndLoc();
   }
 
@@ -247,8 +247,8 @@ public:
 
   SourceLocation getIteratorKwLoc() const { return IteratorKwLoc; }
   void setIteratorKwLoc(SourceLocation L) { IteratorKwLoc = L; }
-  SourceLocation getBeginLoc() const LLVM_READONLY { return IteratorKwLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RPLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return IteratorKwLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RPLoc; }
 
   /// Gets the iterator declaration for the given iterator.
   Decl *getIteratorDecl(unsigned I);

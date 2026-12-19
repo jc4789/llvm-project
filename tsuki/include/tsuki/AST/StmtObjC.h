@@ -54,8 +54,8 @@ public:
   SourceLocation getRParenLoc() const { return RParenLoc; }
   void setRParenLoc(SourceLocation Loc) { RParenLoc = Loc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return ForLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return ForLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubExprs[BODY]->getEndLoc();
   }
 
@@ -107,8 +107,8 @@ public:
   SourceLocation getRParenLoc() const { return RParenLoc; }
   void setRParenLoc(SourceLocation Loc) { RParenLoc = Loc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtCatchLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Body->getEndLoc(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtCatchLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Body->getEndLoc(); }
 
   bool hasEllipsis() const { return getCatchParamDecl() == nullptr; }
 
@@ -140,8 +140,8 @@ public:
   Stmt *getFinallyBody() { return AtFinallyStmt; }
   void setFinallyBody(Stmt *S) { AtFinallyStmt = S; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtFinallyLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtFinallyLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return AtFinallyStmt->getEndLoc();
   }
 
@@ -255,8 +255,8 @@ public:
     getStmts()[1 + NumCatchStmts] = S;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtTryLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtTryLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const;
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == ObjCAtTryStmtClass;
@@ -336,8 +336,8 @@ public:
   }
   void setSynchExpr(Stmt *S) { SubStmts[SYNC_EXPR] = S; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtSynchronizedLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtSynchronizedLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getSynchBody()->getEndLoc();
   }
 
@@ -371,11 +371,11 @@ public:
   Expr *getThrowExpr() { return reinterpret_cast<Expr*>(Throw); }
   void setThrowExpr(Stmt *S) { Throw = S; }
 
-  SourceLocation getThrowLoc() const LLVM_READONLY { return AtThrowLoc; }
+  LLVM_READONLY SourceLocation getThrowLoc() const { return AtThrowLoc; }
   void setThrowLoc(SourceLocation Loc) { AtThrowLoc = Loc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtThrowLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtThrowLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return Throw ? Throw->getEndLoc() : AtThrowLoc;
   }
 
@@ -406,8 +406,8 @@ public:
   Stmt *getSubStmt() { return SubStmt; }
   void setSubStmt(Stmt *S) { SubStmt = S; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubStmt->getEndLoc();
   }
 

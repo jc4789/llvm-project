@@ -19,6 +19,10 @@
 
 #include <stddef.h>
 
+#if defined(__nocturne__)
+#include "llvm/Support/Nocturne/Compiler.h"
+#else // !defined(__nocturne__)
+
 #if defined(_MSC_VER)
 #include <sal.h>
 #endif
@@ -771,5 +775,7 @@ void AnnotateIgnoreWritesEnd(const char *file, int line);
     virtual void anchor()
 #endif
 // tsuki-format on
+
+#endif // !defined(__nocturne__)
 
 #endif

@@ -42,7 +42,7 @@ public:
   // traces at -O0 (or other optimization levels).  Large TypeSwitch's are
   // common, are equivalent to a switch, and don't add any value to stack
   // traces.
-  LLVM_ATTRIBUTE_ALWAYS_INLINE LLVM_ATTRIBUTE_NODEBUG DerivedT &
+  LLVM_ATTRIBUTE_NODEBUG LLVM_ATTRIBUTE_ALWAYS_INLINE DerivedT &
   Case(CallableT &&caseFn) {
     DerivedT &derived = static_cast<DerivedT &>(*this);
     return derived.template Case<CaseT>(caseFn)

@@ -28,7 +28,7 @@ static constexpr unsigned RVV_VMA = 0x2;
 // RISC-V Vector builtin helper functions are marked NOINLINE to prevent
 // excessive inlining in CodeGenFunction::EmitRISCVBuiltinExpr's large switch
 // statement, which would significantly increase compilation time.
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVVLEFFBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                     ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                     Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -65,7 +65,7 @@ emitRVVVLEFFBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return V;
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVVSSEBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                    ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                    Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -89,7 +89,7 @@ emitRVVVSSEBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVIndexedStoreBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                            ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                            Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -116,7 +116,7 @@ emitRVVIndexedStoreBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVPseudoUnaryBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                           ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                           Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -146,7 +146,7 @@ emitRVVPseudoUnaryBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVPseudoVNotBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                          ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                          Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -176,7 +176,7 @@ emitRVVPseudoVNotBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVPseudoMaskBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                          ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                          Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -191,7 +191,7 @@ emitRVVPseudoMaskBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVPseudoVFUnaryBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                             ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                             Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -218,7 +218,7 @@ emitRVVPseudoVFUnaryBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVPseudoVWCVTBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                           ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                           Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -248,7 +248,7 @@ emitRVVPseudoVWCVTBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVPseudoVNCVTBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                           ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                           Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -280,7 +280,7 @@ emitRVVPseudoVNCVTBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVVlenbBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                     ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                     Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -297,7 +297,7 @@ emitRVVVlenbBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Metadata);
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVVsetvliBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                       ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                       Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -308,7 +308,7 @@ emitRVVVsetvliBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVVSEMaskBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                       ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                       Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -333,7 +333,7 @@ emitRVVVSEMaskBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVUnitStridedSegLoadTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVUnitStridedSegLoadTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -364,7 +364,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVUnitStridedSegLoadTupleBuiltin(
   return Builder.CreateStore(LoadValue, ReturnValue.getValue());
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVUnitStridedSegStoreTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVUnitStridedSegStoreTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -391,7 +391,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVUnitStridedSegStoreTupleBuiltin(
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVUnitStridedSegLoadFFTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVUnitStridedSegLoadFFTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -431,7 +431,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVUnitStridedSegLoadFFTupleBuiltin(
   return Builder.CreateStore(ReturnTuple, ReturnValue.getValue());
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVStridedSegLoadTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVStridedSegLoadTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -462,7 +462,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVStridedSegLoadTupleBuiltin(
   return Builder.CreateStore(LoadValue, ReturnValue.getValue());
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVStridedSegStoreTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVStridedSegStoreTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -489,7 +489,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVStridedSegStoreTupleBuiltin(
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVAveragingBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                         ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                         Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -519,7 +519,7 @@ emitRVVAveragingBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVNarrowingClipBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                             ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                             Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -550,7 +550,7 @@ emitRVVNarrowingClipBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVFloatingPointBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                             ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                             Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -586,7 +586,7 @@ emitRVVFloatingPointBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVWideningFloatingPointBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVWideningFloatingPointBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked) {
@@ -622,7 +622,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVWideningFloatingPointBuiltin(
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVIndexedSegLoadTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVIndexedSegLoadTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -657,7 +657,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVIndexedSegLoadTupleBuiltin(
   return Builder.CreateStore(LoadValue, ReturnValue.getValue());
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVIndexedSegStoreTupleBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVIndexedSegStoreTupleBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked, unsigned SegInstSEW) {
@@ -688,7 +688,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVIndexedSegStoreTupleBuiltin(
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVFMABuiltin(CodeGenFunction *CGF, const CallExpr *E,
                   ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                   Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -717,7 +717,7 @@ emitRVVFMABuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVWideningFMABuiltin(CodeGenFunction *CGF, const CallExpr *E,
                           ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                           Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -746,7 +746,7 @@ emitRVVWideningFMABuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVFloatingUnaryBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                             ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                             Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -783,7 +783,7 @@ emitRVVFloatingUnaryBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVFloatingConvBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                            ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                            Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -818,7 +818,7 @@ emitRVVFloatingConvBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVFloatingReductionBuiltin(
+LLVM_ATTRIBUTE_NOINLINE static Value *emitRVVFloatingReductionBuiltin(
     CodeGenFunction *CGF, const CallExpr *E, ReturnValueSlot ReturnValue,
     llvm::Type *ResultType, Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
     int PolicyAttrs, bool IsMasked) {
@@ -850,7 +850,7 @@ static LLVM_ATTRIBUTE_NOINLINE Value *emitRVVFloatingReductionBuiltin(
   return Builder.CreateCall(F, Ops, "");
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVReinterpretBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                           ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                           Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -889,7 +889,7 @@ emitRVVReinterpretBuiltin(CodeGenFunction *CGF, const CallExpr *E,
   return Builder.CreateBitCast(Ops[0], ResultType);
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVGetBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                   ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                   Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -914,7 +914,7 @@ emitRVVGetBuiltin(CodeGenFunction *CGF, const CallExpr *E,
       {Ops[0], Builder.CreateTrunc(Ops[1], Builder.getInt32Ty())});
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVSetBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                   ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                   Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,
@@ -939,7 +939,7 @@ emitRVVSetBuiltin(CodeGenFunction *CGF, const CallExpr *E,
       {Ops[0], Ops[2], Builder.CreateTrunc(Ops[1], Builder.getInt32Ty())});
 }
 
-static LLVM_ATTRIBUTE_NOINLINE Value *
+LLVM_ATTRIBUTE_NOINLINE static Value *
 emitRVVCreateBuiltin(CodeGenFunction *CGF, const CallExpr *E,
                      ReturnValueSlot ReturnValue, llvm::Type *ResultType,
                      Intrinsic::ID ID, SmallVectorImpl<Value *> &Ops,

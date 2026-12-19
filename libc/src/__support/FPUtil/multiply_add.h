@@ -15,6 +15,10 @@
 #include "src/__support/macros/properties/architectures.h"
 #include "src/__support/macros/properties/cpu_features.h" // LIBC_TARGET_CPU_HAS_FMA
 
+#if defined(__nocturne__)
+#include <tsuki/vector.h>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace fputil {
 
@@ -54,7 +58,9 @@ namespace fputil {
 
 #ifdef LIBC_TARGET_CPU_HAS_FMA_FLOAT
 LIBC_INLINE float multiply_add(float x, float y, float z) {
-#if __has_builtin(__builtin_elementwise_fma)
+#if defined(__nocturne__)
+  return tsuki_lanes_fma(x, y, z);
+#elif __has_builtin(__builtin_elementwise_fma)
   return __builtin_elementwise_fma(x, y, z);
 #else
   return __builtin_fmaf(x, y, z);
@@ -64,7 +70,9 @@ LIBC_INLINE float multiply_add(float x, float y, float z) {
 
 #ifdef LIBC_TARGET_CPU_HAS_FMA_DOUBLE
 LIBC_INLINE double multiply_add(double x, double y, double z) {
-#if __has_builtin(__builtin_elementwise_fma)
+#if defined(__nocturne__)
+  return tsuki_lanes_fma(x, y, z);
+#elif __has_builtin(__builtin_elementwise_fma)
   return __builtin_elementwise_fma(x, y, z);
 #else
   return __builtin_fma(x, y, z);

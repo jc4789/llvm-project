@@ -27,10 +27,10 @@ enum ExpressionTrait {
 };
 
 /// Return the internal name of type trait \p T. Never null.
-const char *getTraitName(ExpressionTrait T) LLVM_READONLY;
+LLVM_READONLY const char *getTraitName(ExpressionTrait T);
 
 /// Return the spelling of the type trait \p TT. Never null.
-const char *getTraitSpelling(ExpressionTrait T) LLVM_READONLY;
+LLVM_READONLY const char *getTraitSpelling(ExpressionTrait T);
 
 } // namespace tsuki
 

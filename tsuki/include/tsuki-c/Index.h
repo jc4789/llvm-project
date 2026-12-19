@@ -48,8 +48,14 @@
 #define CINDEX_VERSION_STRING                                                  \
   CINDEX_VERSION_STRINGIZE(CINDEX_VERSION_MAJOR, CINDEX_VERSION_MINOR)
 
+// block（^）の型を使う関数を宣言するか。Nocturne の C と C++ には block が無い。
+#if defined(__nocturne__)
+#define CINDEX_HAS_BLOCKS 0
+#else
 #ifndef __has_feature
 #define __has_feature(feature) 0
+#endif
+#define CINDEX_HAS_BLOCKS __has_feature(blocks)
 #endif
 
 LLVM_TSUKI_C_EXTERN_C_BEGIN
@@ -4057,7 +4063,7 @@ CINDEX_LINKAGE unsigned tsuki_visitChildren(CXCursor parent,
  * The visitor should return one of the \c CXChildVisitResult values
  * to direct tsuki_visitChildrenWithBlock().
  */
-#if __has_feature(blocks)
+#if CINDEX_HAS_BLOCKS
 typedef enum CXChildVisitResult (^CXCursorVisitorBlock)(CXCursor cursor,
                                                         CXCursor parent);
 #else
@@ -6155,7 +6161,7 @@ CINDEX_LINKAGE CXResult tsuki_findReferencesInFile(
 CINDEX_LINKAGE CXResult tsuki_findIncludesInFile(
     CXTranslationUnit TU, CXFile file, CXCursorAndRangeVisitor visitor);
 
-#if __has_feature(blocks)
+#if CINDEX_HAS_BLOCKS
 typedef enum CXVisitorResult (^CXCursorAndRangeVisitorBlock)(CXCursor,
                                                              CXSourceRange);
 #else

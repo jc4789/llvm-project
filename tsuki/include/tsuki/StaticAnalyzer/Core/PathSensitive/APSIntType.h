@@ -45,28 +45,28 @@ public:
   /// type's bit width and signedness.
   ///
   /// \see apply
-  llvm::APSInt convert(const llvm::APSInt &Value) const LLVM_READONLY {
+  LLVM_READONLY llvm::APSInt convert(const llvm::APSInt &Value) const {
     llvm::APSInt Result(Value, Value.isUnsigned());
     apply(Result);
     return Result;
   }
 
   /// Returns an all-zero value for this type.
-  llvm::APSInt getZeroValue() const LLVM_READONLY {
+  LLVM_READONLY llvm::APSInt getZeroValue() const {
     return llvm::APSInt(BitWidth, IsUnsigned);
   }
 
   /// Returns the minimum value for this type.
-  llvm::APSInt getMinValue() const LLVM_READONLY {
+  LLVM_READONLY llvm::APSInt getMinValue() const {
     return llvm::APSInt::getMinValue(BitWidth, IsUnsigned);
   }
 
   /// Returns the maximum value for this type.
-  llvm::APSInt getMaxValue() const LLVM_READONLY {
+  LLVM_READONLY llvm::APSInt getMaxValue() const {
     return llvm::APSInt::getMaxValue(BitWidth, IsUnsigned);
   }
 
-  llvm::APSInt getValue(uint64_t RawValue) const LLVM_READONLY {
+  LLVM_READONLY llvm::APSInt getValue(uint64_t RawValue) const {
     return (llvm::APSInt(BitWidth, IsUnsigned) = RawValue);
   }
 
@@ -85,8 +85,8 @@ public:
   /// \param AllowMixedSign Whether or not to allow signedness conversions.
   ///                       This determines whether -1s8 is considered in range
   ///                       for 'unsigned char' (u8).
-  RangeTestResultKind testInRange(const llvm::APSInt &Val,
-                                  bool AllowMixedSign) const LLVM_READONLY;
+  LLVM_READONLY RangeTestResultKind testInRange(const llvm::APSInt &Val,
+                                  bool AllowMixedSign) const;
 
   bool operator==(const APSIntType &Other) const {
     return BitWidth == Other.BitWidth && IsUnsigned == Other.IsUnsigned;

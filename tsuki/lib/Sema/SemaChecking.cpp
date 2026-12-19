@@ -7242,11 +7242,11 @@ public:
                                     StartToken, StartTokenByteOffset);
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return FExpr->getBeginLoc().getLocWithOffset(Offset);
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return FExpr->getEndLoc(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return FExpr->getEndLoc(); }
 };
 
 } // namespace

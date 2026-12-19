@@ -91,7 +91,7 @@ class CXXOperatorCallExpr final : public CallExpr {
   // CXXOperatorCallExpr has some trailing objects belonging
   // to CallExpr. See CallExpr for the details.
 
-  SourceRange getSourceRangeImpl() const LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRangeImpl() const;
 
   CXXOperatorCallExpr(OverloadedOperatorKind OpKind, Expr *Fn,
                       ArrayRef<Expr *> Args, QualType Ty, ExprValueKind VK,
@@ -155,7 +155,7 @@ public:
   /// of the right bracket.
   SourceLocation getOperatorLoc() const { return getRParenLoc(); }
 
-  SourceLocation getExprLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getExprLoc() const {
     OverloadedOperatorKind Operator = getOperator();
     return (Operator < OO_Plus || Operator >= OO_Arrow ||
             Operator == OO_PlusPlus || Operator == OO_MinusMinus)
@@ -221,7 +221,7 @@ public:
   /// FIXME: Returns 0 for member pointer call exprs.
   CXXRecordDecl *getRecordDecl() const;
 
-  SourceLocation getExprLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getExprLoc() const {
     SourceLocation CLoc = getCallee()->getExprLoc();
     if (CLoc.isValid())
       return CLoc;
@@ -320,7 +320,7 @@ public:
   };
 
   /// Decompose this operator into its syntactic form.
-  DecomposedForm getDecomposedForm() const LLVM_READONLY;
+  LLVM_READONLY DecomposedForm getDecomposedForm() const;
 
   /// Determine whether this expression was rewritten in reverse form.
   bool isReversed() const { return CXXRewrittenBinaryOperatorBits.IsReversed; }
@@ -339,22 +339,22 @@ public:
   const Expr *getLHS() const { return getDecomposedForm().LHS; }
   const Expr *getRHS() const { return getDecomposedForm().RHS; }
 
-  SourceLocation getOperatorLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getOperatorLoc() const {
     return getDecomposedForm().InnerBinOp->getExprLoc();
   }
-  SourceLocation getExprLoc() const LLVM_READONLY { return getOperatorLoc(); }
+  LLVM_READONLY SourceLocation getExprLoc() const { return getOperatorLoc(); }
 
   /// Compute the begin and end locations from the decomposed form.
   /// The locations of the semantic form are not reliable if this is
   /// a reversed expression.
   //@{
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getDecomposedForm().LHS->getBeginLoc();
   }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getDecomposedForm().RHS->getEndLoc();
   }
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     DecomposedForm DF = getDecomposedForm();
     return SourceRange(DF.LHS->getBeginLoc(), DF.RHS->getEndLoc());
   }
@@ -412,9 +412,9 @@ public:
   /// Retrieve the location of the closing parenthesis.
   SourceLocation getRParenLoc() const { return RParenLoc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
-  SourceRange getAngleBrackets() const LLVM_READONLY { return AngleBrackets; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
+  LLVM_READONLY SourceRange getAngleBrackets() const { return AngleBrackets; }
 
   static bool classof(const Stmt *T) {
     switch (T->getStmtClass()) {
@@ -820,16 +820,16 @@ public:
   Expr *getSubExpr() { return static_cast<Expr*>(SubExpr); }
   const Expr *getSubExpr() const { return static_cast<const Expr*>(SubExpr); }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return SubExpr->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubExpr->getEndLoc();
   }
 
   /// Retrieve the source range of the expression.
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SubExpr->getSourceRange();
   }
 
@@ -901,9 +901,9 @@ public:
     return static_cast<Expr *>(cast<Stmt *>(Operand));
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
   void setSourceRange(SourceRange R) { Range = R; }
 
   static bool classof(const Stmt *T) {
@@ -958,7 +958,7 @@ public:
 
   MSPropertyRefExpr(EmptyShell Empty) : Expr(MSPropertyRefExprClass, Empty) {}
 
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(getBeginLoc(), getEndLoc());
   }
 
@@ -1038,16 +1038,16 @@ public:
   Expr *getIdx() { return cast<Expr>(SubExprs[IDX_EXPR]); }
   const Expr *getIdx() const { return cast<Expr>(SubExprs[IDX_EXPR]); }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getBase()->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return RBracketLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RBracketLoc; }
 
   SourceLocation getRBracketLoc() const { return RBracketLoc; }
   void setRBracketLoc(SourceLocation L) { RBracketLoc = L; }
 
-  SourceLocation getExprLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getExprLoc() const {
     return getBase()->getExprLoc();
   }
 
@@ -1117,9 +1117,9 @@ public:
 
   MSGuidDecl *getGuidDecl() const { return Guid; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
   void setSourceRange(SourceRange R) { Range = R; }
 
   static bool classof(const Stmt *T) {
@@ -1244,7 +1244,7 @@ public:
   }
 
   SourceLocation getBeginLoc() const { return getThrowLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (!getSubExpr())
       return getThrowLoc();
     return getSubExpr()->getEndLoc();
@@ -1520,11 +1520,11 @@ public:
   Expr *getSubExpr() { return cast<Expr>(SubExpr); }
   void setSubExpr(Expr *E) { SubExpr = E; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return SubExpr->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubExpr->getEndLoc();
   }
 
@@ -1728,8 +1728,8 @@ public:
     return getUnusedResultAttr(Ctx).second != nullptr;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY;
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getBeginLoc() const;
+  LLVM_READONLY SourceLocation getEndLoc() const;
   SourceRange getParenOrBraceRange() const { return ParenOrBraceRange; }
   void setParenOrBraceRange(SourceRange Range) { ParenOrBraceRange = Range; }
 
@@ -1805,9 +1805,9 @@ public:
   /// does that), and so we don't need to pass any arguments.
   bool inheritedFromVBase() const { return InheritedFromVirtualBase; }
 
-  SourceLocation getLocation() const LLVM_READONLY { return Loc; }
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Loc; }
+  LLVM_READONLY SourceLocation getLocation() const { return Loc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Loc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == CXXInheritedCtorInitExprClass;
@@ -1877,8 +1877,8 @@ public:
   /// Determine whether this expression models list-initialization.
   bool isListInitialization() const { return LParenLoc.isInvalid(); }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY;
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getBeginLoc() const;
+  LLVM_READONLY SourceLocation getEndLoc() const;
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == CXXFunctionalCastExprClass;
@@ -1931,8 +1931,8 @@ public:
 
   TypeSourceInfo *getTypeSourceInfo() const { return TSI; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY;
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getBeginLoc() const;
+  LLVM_READONLY SourceLocation getEndLoc() const;
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == CXXTemporaryObjectExprClass;
@@ -2183,11 +2183,11 @@ public:
     return T->getStmtClass() == LambdaExprClass;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return IntroducerRange.getBegin();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return ClosingBrace; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return ClosingBrace; }
 
   /// Includes the captures and the body of the lambda.
   child_range children();
@@ -2224,7 +2224,7 @@ public:
     return CXXScalarValueInitExprBits.RParenLoc;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getBeginLoc() const;
   SourceLocation getEndLoc() const { return getRParenLoc(); }
 
   static bool classof(const Stmt *T) {
@@ -2678,7 +2678,7 @@ public:
   QualType getDestroyedType() const;
 
   SourceLocation getBeginLoc() const { return CXXDeleteExprBits.Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return Argument->getEndLoc();
   }
 
@@ -2870,10 +2870,10 @@ public:
     DestroyedType = PseudoDestructorTypeStorage(Info);
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return Base->getBeginLoc();
   }
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceLocation getEndLoc() const;
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == CXXPseudoDestructorExprClass;
@@ -2972,8 +2972,8 @@ public:
     return getTrailingObjects<TypeSourceInfo *>(getNumArgs());
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == TypeTraitExprClass;
@@ -3034,8 +3034,8 @@ public:
     ArrayTypeTraitExprBits.ATT = 0;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParen; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParen; }
 
   ArrayTypeTrait getTrait() const {
     return static_cast<ArrayTypeTrait>(ArrayTypeTraitExprBits.ATT);
@@ -3102,8 +3102,8 @@ public:
     ExpressionTraitExprBits.Value = false;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParen; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParen; }
 
   ExpressionTrait getTrait() const {
     return static_cast<ExpressionTrait>(ExpressionTraitExprBits.ET);
@@ -3464,13 +3464,13 @@ public:
   CXXRecordDecl *getNamingClass() { return NamingClass; }
   const CXXRecordDecl *getNamingClass() const { return NamingClass; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     if (NestedNameSpecifierLoc l = getQualifierLoc())
       return l.getBeginLoc();
     return getNameInfo().getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (hasExplicitTemplateArgs())
       return getRAngleLoc();
     return getNameInfo().getEndLoc();
@@ -3621,11 +3621,11 @@ public:
 
   /// Note: getBeginLoc() is the start of the whole DependentScopeDeclRefExpr,
   /// and differs from getLocation().getStart().
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return QualifierLoc.getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (hasExplicitTemplateArgs())
       return getRAngleLoc();
     return getLocation();
@@ -3697,11 +3697,11 @@ public:
     return ExprWithCleanupsBits.CleanupsHaveSideEffects;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return SubExpr->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return SubExpr->getEndLoc();
   }
 
@@ -3832,8 +3832,8 @@ public:
     arg_begin()[I] = E;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY;
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const;
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (!RParenLoc.isValid() && getNumArgs() > 0)
       return getArg(getNumArgs() - 1)->getEndLoc();
     return RParenLoc;
@@ -4072,7 +4072,7 @@ public:
     return {getTemplateArgs(), getNumTemplateArgs()};
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     if (!isImplicitAccess())
       return Base->getBeginLoc();
     if (getQualifier())
@@ -4080,7 +4080,7 @@ public:
     return MemberNameInfo.getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (hasExplicitTemplateArgs())
       return getRAngleLoc();
     return MemberNameInfo.getEndLoc();
@@ -4239,9 +4239,9 @@ public:
 
   /// Return the preferred location (the member name) for the arrow when
   /// diagnosing a problem with this expression.
-  SourceLocation getExprLoc() const LLVM_READONLY { return getMemberLoc(); }
+  LLVM_READONLY SourceLocation getExprLoc() const { return getMemberLoc(); }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     if (!isImplicitAccess())
       return Base->getBeginLoc();
     if (NestedNameSpecifierLoc l = getQualifierLoc())
@@ -4249,7 +4249,7 @@ public:
     return getMemberNameInfo().getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (hasExplicitTemplateArgs())
       return getRAngleLoc();
     return getMemberNameInfo().getEndLoc();
@@ -4407,11 +4407,11 @@ public:
     return std::nullopt;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return Pattern->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return EllipsisLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return EllipsisLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == PackExpansionExprClass;
@@ -4533,8 +4533,8 @@ public:
     return getTrailingObjects(Length);
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return OperatorLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return OperatorLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == SizeOfPackExprClass;
@@ -4618,8 +4618,8 @@ public:
   /// Determine the location of the right parenthesis.
   SourceLocation getRSquareLoc() const { return RSquareLoc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return getPackLoc(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RSquareLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return getPackLoc(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RSquareLoc; }
 
   Expr *getPackIdExpression() const { return cast<Expr>(SubExprs[0]); }
 
@@ -4805,8 +4805,8 @@ public:
   /// template arguments.
   TemplateArgument getArgumentPack() const;
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return NameLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return NameLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return NameLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return NameLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == SubstNonTypeTemplateParmPackExprClass;
@@ -4881,8 +4881,8 @@ public:
   /// Get an expansion of the parameter pack by index.
   ValueDecl *getExpansion(unsigned I) const { return begin()[I]; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return NameLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return NameLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return NameLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return NameLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == FunctionParmPackExprClass;
@@ -4992,11 +4992,11 @@ public:
   /// expressions, as specified in C++20 [expr.const]p4.
   bool isUsableInConstantExpressions(const ASTContext &Context) const;
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getSubExpr()->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getSubExpr()->getEndLoc();
   }
 
@@ -5078,7 +5078,7 @@ public:
 
   UnsignedOrNone getNumExpansions() const { return NumExpansions; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     if (LParenLoc.isValid())
       return LParenLoc;
     if (isLeftFold())
@@ -5086,7 +5086,7 @@ public:
     return getLHS()->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     if (RParenLoc.isValid())
       return RParenLoc;
     if (isRightFold())
@@ -5192,13 +5192,13 @@ public:
     return getTrailingObjects(NumUserSpecifiedExprs);
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LParenLoc; }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
-  SourceLocation getInitLoc() const LLVM_READONLY { return InitLoc; }
+  LLVM_READONLY SourceLocation getInitLoc() const { return InitLoc; }
 
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(getBeginLoc(), getEndLoc());
   }
 
@@ -5345,9 +5345,9 @@ public:
 
   SourceLocation getKeywordLoc() const { return KeywordLoc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return KeywordLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return KeywordLoc; }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getOperand()->getEndLoc();
   }
 
@@ -5429,9 +5429,9 @@ public:
 
   SourceLocation getKeywordLoc() const { return KeywordLoc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return KeywordLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return KeywordLoc; }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getOperand()->getEndLoc();
   }
 
@@ -5491,8 +5491,8 @@ public:
   BuiltinBitCastExpr(EmptyShell Empty)
       : ExplicitCastExpr(BuiltinBitCastExprClass, Empty, 0, false) {}
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return KWLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return KWLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   static bool classof(const Stmt *T) {
     return T->getStmtClass() == BuiltinBitCastExprClass;
@@ -5523,13 +5523,13 @@ public:
 
   static CXXReflectExpr *CreateEmpty(ASTContext &C);
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return llvm::TypeSwitch<operand_type, SourceLocation>(Operand)
         .Case<const TypeSourceInfo *>(
             [](auto *Ptr) { return Ptr->getTypeLoc().getBeginLoc(); });
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return llvm::TypeSwitch<operand_type, SourceLocation>(Operand)
         .Case<const TypeSourceInfo *>(
             [](auto *Ptr) { return Ptr->getTypeLoc().getEndLoc(); });

@@ -17,6 +17,9 @@
 #include "src/__support/CPP/type_traits.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#if defined(__nocturne__)
+#include <utility> // std::unreachable
+#endif
 
 namespace LIBC_NAMESPACE_DECL {
 namespace fputil {
@@ -261,7 +264,11 @@ round_using_current_rounding_mode(T x) {
   case FE_TONEAREST:
     return round_using_specific_rounding_mode(x, FP_INT_TONEAREST);
   default:
+#if defined(__nocturne__)
+    std::unreachable();
+#else
     __builtin_unreachable();
+#endif
   }
 #endif // LIBC_MATH_HAS_ASSUME_ROUND_NEAREST_ONLY
 }

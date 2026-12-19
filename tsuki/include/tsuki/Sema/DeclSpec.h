@@ -557,9 +557,9 @@ public:
   CXXScopeSpec &getTypeSpecScope() { return TypeScope; }
   const CXXScopeSpec &getTypeSpecScope() const { return TypeScope; }
 
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
 
   SourceLocation getTypeSpecWidthLoc() const { return TSWRange.getBegin(); }
   SourceRange getTypeSpecWidthRange() const { return TSWRange; }
@@ -1246,11 +1246,11 @@ public:
   }
 
   /// Return the source range that covers this unqualified-id.
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(StartLocation, EndLocation);
   }
-  SourceLocation getBeginLoc() const LLVM_READONLY { return StartLocation; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return EndLocation; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return StartLocation; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return EndLocation; }
 };
 
 /// A set of tokens that has been cached for later parsing.
@@ -2132,9 +2132,9 @@ public:
   }
 
   /// Get the source range that spans this declarator.
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
 
   void SetSourceRange(SourceRange R) { Range = R; }
   /// SetRangeBegin - Set the start of the source range to Loc, unless it's

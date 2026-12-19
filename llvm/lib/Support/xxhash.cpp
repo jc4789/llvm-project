@@ -43,6 +43,9 @@
 #include "llvm/Support/Endian.h"
 
 #include <stdlib.h>
+#if defined(__nocturne__)
+#include <bit>
+#endif
 
 #if !defined(LLVM_XXH_USE_NEON)
 #if (defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)) &&      \
@@ -509,7 +512,10 @@ uint64_t llvm::xxh3_64bits(const uint8_t *in, size_t len) {
  *   @p x and @p r may be evaluated multiple times.
  * @return The rotated result.
  */
-#if __has_builtin(__builtin_rotateleft32) &&                                   \
+#if defined(__nocturne__)
+#define XXH_rotl32(x, r) std::rotl(static_cast<uint32_t>(x), r)
+#define XXH_rotl64(x, r) std::rotl(static_cast<uint64_t>(x), r)
+#elif __has_builtin(__builtin_rotateleft32) &&                                 \
     __has_builtin(__builtin_rotateleft64)
 #define XXH_rotl32 __builtin_rotateleft32
 #define XXH_rotl64 __builtin_rotateleft64

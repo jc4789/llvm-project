@@ -8123,7 +8123,7 @@ private:
     /// Whether the last template parameter list was empty.
     bool LastParameterListWasEmpty;
 
-    SourceRange getSourceRange() const LLVM_READONLY;
+    LLVM_READONLY SourceRange getSourceRange() const;
   };
 
   /// Lex a delayed template function for late parsing.

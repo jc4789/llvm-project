@@ -100,8 +100,8 @@ public:
   SourceLocation getAtLoc() const { return AtLoc; }
   void setAtLoc(SourceLocation L) { AtLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return String->getEndLoc(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return String->getEndLoc(); }
 
   // Iterators
   child_range children() { return child_range(&String, &String+1); }
@@ -132,8 +132,8 @@ public:
   bool getValue() const { return Value; }
   void setValue(bool V) { Value = V; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Loc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Loc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Loc; }
 
   SourceLocation getLocation() const { return Loc; }
   void setLocation(SourceLocation L) { Loc = L; }
@@ -184,10 +184,10 @@ public:
 
   SourceLocation getAtLoc() const { return Range.getBegin(); }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
 
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return Range;
   }
 
@@ -243,9 +243,9 @@ public:
   static ObjCArrayLiteral *CreateEmpty(const ASTContext &C,
                                        unsigned NumElements);
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
 
   /// Retrieve elements of array of literals.
   Expr **getElements() { return getTrailingObjects(); }
@@ -410,9 +410,9 @@ public:
     return DictWithObjectsMethod;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return Range.getBegin(); }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Range.getEnd(); }
-  SourceRange getSourceRange() const LLVM_READONLY { return Range; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return Range.getBegin(); }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Range.getEnd(); }
+  LLVM_READONLY SourceRange getSourceRange() const { return Range; }
 
   // Iterators
   child_range children() {
@@ -465,8 +465,8 @@ public:
     EncodedType = EncType;
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   // Iterators
   child_range children() {
@@ -505,8 +505,8 @@ public:
   void setAtLoc(SourceLocation L) { AtLoc = L; }
   void setRParenLoc(SourceLocation L) { RParenLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   /// getNumArgs - Return the number of actual arguments to this call.
   unsigned getNumArgs() const { return SelName.getNumArgs(); }
@@ -559,8 +559,8 @@ public:
   void setAtLoc(SourceLocation L) { AtLoc = L; }
   void setRParenLoc(SourceLocation L) { RParenLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return AtLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return AtLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RParenLoc; }
 
   // Iterators
   child_range children() {
@@ -623,10 +623,10 @@ public:
   SourceLocation getLocation() const { return Loc; }
   void setLocation(SourceLocation L) { Loc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return isFreeIvar() ? Loc : getBase()->getBeginLoc();
   }
-  SourceLocation getEndLoc() const LLVM_READONLY { return Loc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return Loc; }
 
   SourceLocation getOpLoc() const { return OpLoc; }
   void setOpLoc(SourceLocation L) { OpLoc = L; }
@@ -805,12 +805,12 @@ public:
   /// Determine the type of the base, regardless of the kind of receiver.
   QualType getReceiverType(const ASTContext &ctx) const;
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return isObjectReceiver() ? getBase()->getBeginLoc()
                               : getReceiverLocation();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return IdLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return IdLoc; }
 
   // Iterators
   child_range children() {
@@ -900,11 +900,11 @@ public:
   SourceLocation getRBracket() const { return RBracket; }
   void setRBracket(SourceLocation RB) { RBracket = RB; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return SubExprs[BASE]->getBeginLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return RBracket; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RBracket; }
 
   Expr *getBaseExpr() const { return cast<Expr>(SubExprs[BASE]); }
   void setBaseExpr(Stmt *S) { SubExprs[BASE] = S; }
@@ -1486,8 +1486,8 @@ public:
     RBracLoc = R.getEnd();
   }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LBracLoc; }
-  SourceLocation getEndLoc() const LLVM_READONLY { return RBracLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LBracLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return RBracLoc; }
 
   // Iterators
   child_range children();
@@ -1564,17 +1564,17 @@ public:
   SourceLocation getOpLoc() const { return OpLoc; }
   void setOpLoc(SourceLocation L) { OpLoc = L; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return getBase()->getBeginLoc();
   }
 
-  SourceLocation getBaseLocEnd() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBaseLocEnd() const {
     return getBase()->getEndLoc();
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY { return IsaMemberLoc; }
+  LLVM_READONLY SourceLocation getEndLoc() const { return IsaMemberLoc; }
 
-  SourceLocation getExprLoc() const LLVM_READONLY { return IsaMemberLoc; }
+  LLVM_READONLY SourceLocation getExprLoc() const { return IsaMemberLoc; }
 
   // Iterators
   child_range children() { return child_range(&Base, &Base+1); }
@@ -1647,14 +1647,14 @@ public:
   }
 
   // Source locations are determined by the subexpression.
-  SourceLocation getBeginLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getBeginLoc() const {
     return Operand->getBeginLoc();
   }
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return Operand->getEndLoc();
   }
 
-  SourceLocation getExprLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getExprLoc() const {
     return getSubExpr()->getExprLoc();
   }
 
@@ -1707,9 +1707,9 @@ public:
   /// The location of the bridge keyword.
   SourceLocation getBridgeKeywordLoc() const { return BridgeKeywordLoc; }
 
-  SourceLocation getBeginLoc() const LLVM_READONLY { return LParenLoc; }
+  LLVM_READONLY SourceLocation getBeginLoc() const { return LParenLoc; }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     return getSubExpr()->getEndLoc();
   }
 

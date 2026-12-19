@@ -206,7 +206,7 @@ public:
   SourceLocation getLAngleLoc() const { return LAngleLoc; }
   SourceLocation getRAngleLoc() const { return RAngleLoc; }
 
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(TemplateLoc, RAngleLoc);
   }
 
@@ -438,7 +438,7 @@ public:
     return K >= firstTemplate && K <= lastTemplate;
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getTemplateParameters()->getTemplateLoc(),
                        TemplatedDecl->getSourceRange().getEnd());
   }
@@ -1335,7 +1335,7 @@ public:
                       getTypeConstraint()->getArgPackSubstIndex());
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   // Implement isa/cast/dyncast/etc.
   static bool classof(const Decl *D) { return classofKind(D->getKind()); }
@@ -1420,7 +1420,7 @@ public:
   using TemplateParmPosition::setPosition;
   using TemplateParmPosition::getIndex;
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   const DefArgStorage &getDefaultArgStorage() const { return DefaultArgument; }
 
@@ -1738,7 +1738,7 @@ public:
   /// Removes the default argument of this template parameter.
   void removeDefaultArgument() { DefaultArgument.clear(); }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     SourceLocation End = getLocation();
     if (hasDefaultArgument() && !defaultArgumentWasInherited())
       End = getDefaultArgument().getSourceRange().getEnd();
@@ -1782,7 +1782,7 @@ public:
     return new (C, DC) BuiltinTemplateDecl(C, DC, Name, BTK);
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return {};
   }
 
@@ -2082,7 +2082,7 @@ public:
   /// Sets the location of the template keyword.
   void setTemplateKeywordLoc(SourceLocation Loc);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   void Profile(llvm::FoldingSetNodeID &ID) const {
     Profile(ID, TemplateArgs->asArray(), getASTContext());
@@ -2243,7 +2243,7 @@ public:
   CanQualType
   getCanonicalInjectedSpecializationType(const ASTContext &Ctx) const;
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   void Profile(llvm::FoldingSetNodeID &ID) const {
     Profile(ID, getTemplateArgs().asArray(), getTemplateParameters(),
@@ -2850,7 +2850,7 @@ public:
   /// Sets the location of the template keyword.
   void setTemplateKeywordLoc(SourceLocation Loc);
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   void Profile(llvm::FoldingSetNodeID &ID) const {
     Profile(ID, TemplateArgs->asArray(), getASTContext());
@@ -3006,7 +3006,7 @@ public:
     return First->InstantiatedFromMember.setInt(true);
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   void Profile(llvm::FoldingSetNodeID &ID) const {
     Profile(ID, getTemplateArgs().asArray(), getTemplateParameters(),
@@ -3204,7 +3204,7 @@ public:
 
   void setDefinition(Expr *E) { ConstraintExpr = E; }
 
-  SourceRange getSourceRange() const override LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const override {
     return SourceRange(getTemplateParameters()->getTemplateLoc(),
                        ConstraintExpr ? ConstraintExpr->getEndLoc()
                                       : SourceLocation());
@@ -3451,7 +3451,7 @@ public:
     return IndexNTTP;
   }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
 
   static bool classof(const Decl *D) { return classofKind(D->getKind()); }
   static bool classofKind(Kind K) { return K == CXXExpansionStmt; }
@@ -3610,8 +3610,8 @@ public:
 
   NamedDecl *getSpecialization() const { return SpecAndTSK.getPointer(); }
 
-  SourceRange getSourceRange() const override LLVM_READONLY;
-  SourceLocation getEndLoc() const LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const override;
+  LLVM_READONLY SourceLocation getEndLoc() const;
 
   SourceLocation getExternLoc() const { return ExternLoc; }
   SourceLocation getTemplateLoc() const { return getLocation(); }

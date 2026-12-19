@@ -20,6 +20,9 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/uint128.h" // UInt128
 #include <stddef.h>                // size_t
+#if defined(__nocturne__)
+#include <utility> // std::unreachable
+#endif
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -88,7 +91,11 @@ template <typename T, int base> struct DigitBuffer {
       // compiler as it is not executable. This is preferable over `assert` that
       // will only trigger in debug mode. Also we can't use `static_assert`
       // because `value` and `size` are not constant.
+#if defined(__nocturne__)
+      std::unreachable(); // invalid or too many characters.
+#else
       __builtin_unreachable(); // invalid or too many characters.
+#endif
     }
     digits[size] = value;
     ++size;

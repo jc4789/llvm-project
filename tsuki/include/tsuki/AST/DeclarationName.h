@@ -886,11 +886,11 @@ public:
   SourceLocation getBeginLoc() const { return NameLoc; }
 
   /// getSourceRange - The range of the declaration name.
-  SourceRange getSourceRange() const LLVM_READONLY {
+  LLVM_READONLY SourceRange getSourceRange() const {
     return SourceRange(getBeginLoc(), getEndLoc());
   }
 
-  SourceLocation getEndLoc() const LLVM_READONLY {
+  LLVM_READONLY SourceLocation getEndLoc() const {
     SourceLocation EndLoc = getEndLocPrivate();
     return EndLoc.isValid() ? EndLoc : getBeginLoc();
   }

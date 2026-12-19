@@ -619,7 +619,7 @@ public:
   }
 
   /// - Fetches the full source range of the argument.
-  SourceRange getSourceRange() const LLVM_READONLY;
+  LLVM_READONLY SourceRange getSourceRange() const;
 
   const TemplateArgument &getArgument() const { return Argument; }
 

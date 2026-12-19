@@ -229,12 +229,12 @@ public:
   LLVM_ABI const DataLayout &getDataLayout() const;
 
   /// Returns whether the block has a terminator.
-  bool hasTerminator() const LLVM_READONLY {
+  LLVM_READONLY bool hasTerminator() const {
     return !InstList.empty() && InstList.back().isTerminator();
   }
 
   /// Returns the terminator instruction; assumes that the block is well-formed.
-  const Instruction *getTerminator() const LLVM_READONLY {
+  LLVM_READONLY const Instruction *getTerminator() const {
     assert(hasTerminator() && "cannot get terminator of non-well-formed block");
     return &InstList.back();
   }
@@ -245,7 +245,7 @@ public:
 
   /// Returns the terminator instruction if the block is well formed or
   /// null if the block is not well formed.
-  const Instruction *getTerminatorOrNull() const LLVM_READONLY {
+  LLVM_READONLY const Instruction *getTerminatorOrNull() const {
     return hasTerminator() ? getTerminator() : nullptr;
   }
   Instruction *getTerminatorOrNull() {

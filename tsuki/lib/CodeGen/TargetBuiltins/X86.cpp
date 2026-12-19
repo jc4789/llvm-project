@@ -29,28 +29,28 @@ translateX86ToMsvcIntrin(unsigned BuiltinID) {
     return std::nullopt;
   case tsuki::X86::BI_BitScanForward:
   case tsuki::X86::BI_BitScanForward64:
-    return MSVCIntrin::_BitScanForward;
+    return MSVCIntrin::BitScanForward;
   case tsuki::X86::BI_BitScanReverse:
   case tsuki::X86::BI_BitScanReverse64:
-    return MSVCIntrin::_BitScanReverse;
+    return MSVCIntrin::BitScanReverse;
   case tsuki::X86::BI_InterlockedAnd64:
-    return MSVCIntrin::_InterlockedAnd;
+    return MSVCIntrin::InterlockedAnd;
   case tsuki::X86::BI_InterlockedCompareExchange128:
-    return MSVCIntrin::_InterlockedCompareExchange128;
+    return MSVCIntrin::InterlockedCompareExchange128;
   case tsuki::X86::BI_InterlockedExchange64:
-    return MSVCIntrin::_InterlockedExchange;
+    return MSVCIntrin::InterlockedExchange;
   case tsuki::X86::BI_InterlockedExchangeAdd64:
-    return MSVCIntrin::_InterlockedExchangeAdd;
+    return MSVCIntrin::InterlockedExchangeAdd;
   case tsuki::X86::BI_InterlockedExchangeSub64:
-    return MSVCIntrin::_InterlockedExchangeSub;
+    return MSVCIntrin::InterlockedExchangeSub;
   case tsuki::X86::BI_InterlockedOr64:
-    return MSVCIntrin::_InterlockedOr;
+    return MSVCIntrin::InterlockedOr;
   case tsuki::X86::BI_InterlockedXor64:
-    return MSVCIntrin::_InterlockedXor;
+    return MSVCIntrin::InterlockedXor;
   case tsuki::X86::BI_InterlockedDecrement64:
-    return MSVCIntrin::_InterlockedDecrement;
+    return MSVCIntrin::InterlockedDecrement;
   case tsuki::X86::BI_InterlockedIncrement64:
-    return MSVCIntrin::_InterlockedIncrement;
+    return MSVCIntrin::InterlockedIncrement;
   }
   llvm_unreachable("must return from switch");
 }

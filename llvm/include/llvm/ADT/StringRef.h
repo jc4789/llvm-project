@@ -892,12 +892,14 @@ private:
 public:
   template <size_t N>
   constexpr StringLiteral(const char (&Str)[N])
+#if !defined(__nocturne__)
 #if defined(__tsuki__) && __has_attribute(enable_if)
 #pragma tsuki diagnostic push
 #pragma tsuki diagnostic ignored "-Wgcc-compat"
       __attribute((enable_if(__builtin_strlen(Str) == N - 1,
                              "invalid string literal")))
 #pragma tsuki diagnostic pop
+#endif
 #endif
       : StringRef(Str, N - 1) {
   }

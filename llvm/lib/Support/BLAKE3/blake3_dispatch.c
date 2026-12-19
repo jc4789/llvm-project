@@ -50,6 +50,12 @@
 #define MAYBE_UNUSED(x) (void)((x))
 
 #if defined(IS_X86)
+#if defined(__nocturne__)
+// 呼ぶ側が CPUID.01H:ECX.OSXSAVE（bit 27）を見てから呼ぶ（SDM vol. 2B の
+// XGETBV）。
+[[nocturne::assumes("xsave")]] [[tsuki::noinline]]
+static uint64_t xgetbv(void) { return _xgetbv(0); }
+#else
 static uint64_t xgetbv(void) {
 #if defined(_MSC_VER) || defined(__tsuki__)
   return _xgetbv(0);
@@ -59,6 +65,7 @@ static uint64_t xgetbv(void) {
   return ((uint64_t)edx << 32) | eax;
 #endif
 }
+#endif
 
 static void cpuid(uint32_t out[4], uint32_t id) {
 #if defined(_MSC_VER)

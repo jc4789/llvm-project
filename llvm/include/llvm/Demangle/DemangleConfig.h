@@ -18,6 +18,19 @@
 // llvm-config.h is required for LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS
 #include "llvm/Config/llvm-config.h"
 
+#if defined(__nocturne__)
+// Nocturne の tsuki の形（llvm/Support/Nocturne/Compiler.h と同じ）。
+#include <utility> // std::unreachable
+#define DEMANGLE_GNUC_PREREQ(maj, min, patch) 0
+#define DEMANGLE_ATTRIBUTE_USED [[nocturne::keep]]
+#define DEMANGLE_UNREACHABLE std::unreachable()
+#define DEMANGLE_ATTRIBUTE_NOINLINE [[tsuki::noinline]]
+#define DEMANGLE_FALLTHROUGH [[fallthrough]]
+#ifndef DEMANGLE_ABI
+#define DEMANGLE_ABI
+#endif
+#else // !defined(__nocturne__)
+
 #ifndef __has_feature
 #define __has_feature(x) 0
 #endif
@@ -69,13 +82,16 @@
 #define DEMANGLE_ATTRIBUTE_NOINLINE
 #endif
 
+#endif // !defined(__nocturne__)
+
 #if !defined(NDEBUG)
 #define DEMANGLE_DUMP_METHOD DEMANGLE_ATTRIBUTE_NOINLINE DEMANGLE_ATTRIBUTE_USED
 #else
 #define DEMANGLE_DUMP_METHOD DEMANGLE_ATTRIBUTE_NOINLINE
 #endif
 
-#if __cplusplus > 201402L && __has_cpp_attribute(fallthrough)
+#if defined(__nocturne__)
+#elif __cplusplus > 201402L && __has_cpp_attribute(fallthrough)
 #define DEMANGLE_FALLTHROUGH [[fallthrough]]
 #elif __has_cpp_attribute(gnu::fallthrough)
 #define DEMANGLE_FALLTHROUGH [[gnu::fallthrough]]

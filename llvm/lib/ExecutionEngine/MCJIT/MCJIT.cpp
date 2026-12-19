@@ -86,7 +86,9 @@ MCJIT::MCJIT(std::unique_ptr<Module> M, std::unique_ptr<TargetMachine> TM,
     First->setDataLayout(getDataLayout());
 
   OwnedModules.addModule(std::move(First));
+#if !defined(__nocturne__)
   RegisterJITEventListener(JITEventListener::createGDBRegistrationListener());
+#endif
 }
 
 MCJIT::~MCJIT() {

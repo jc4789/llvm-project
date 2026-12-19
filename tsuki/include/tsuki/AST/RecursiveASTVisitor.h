@@ -76,7 +76,7 @@ struct has_same_member_pointer_type<R (T::*)(P...), R (U::*)(P...)>
 /// Returns true if and only if \p FirstMethodPtr and \p SecondMethodPtr
 /// are pointers to the same non-static member function.
 template <typename FirstMethodPtrTy, typename SecondMethodPtrTy>
-LLVM_ATTRIBUTE_ALWAYS_INLINE LLVM_ATTRIBUTE_NODEBUG auto
+LLVM_ATTRIBUTE_NODEBUG LLVM_ATTRIBUTE_ALWAYS_INLINE auto
 isSameMethod([[maybe_unused]] FirstMethodPtrTy FirstMethodPtr,
              [[maybe_unused]] SecondMethodPtrTy SecondMethodPtr)
     -> bool {

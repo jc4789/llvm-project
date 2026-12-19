@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "llvm/ADT/StringRef.h"
+#include "llvm/Support/Compiler.h"
 
 // Versions of GCC prior to GCC 9 don't declare __PRETTY_FUNCTION__ as constexpr
 #if defined(__tsuki__) || defined(_MSC_VER) ||                                 \
@@ -39,7 +40,7 @@ namespace llvm {
 template <typename DesiredTypeName>
 inline LLVM_GET_TYPE_NAME_CONSTEXPR StringRef getTypeName() {
 #if defined(__tsuki__) || defined(__GNUC__)
-  LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Name = __PRETTY_FUNCTION__;
+  LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Name = LLVM_PRETTY_FUNCTION;
 
   LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Key = "DesiredTypeName = ";
   LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view TemplateParamsStart =
