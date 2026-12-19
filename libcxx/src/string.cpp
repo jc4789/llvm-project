@@ -317,7 +317,7 @@ struct initial_string<wstring> {
   }
 };
 
-typedef int (*wide_printf)(wchar_t* __restrict, size_t, const wchar_t* __restrict, ...);
+typedef int (*wide_printf)(wchar_t*, size_t, const wchar_t*, ...);
 
 inline wide_printf get_swprintf() {
 #  ifndef _LIBCPP_MSVCRT

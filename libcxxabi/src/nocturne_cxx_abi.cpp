@@ -22,6 +22,8 @@
 #include <exception>
 #include <new>
 #include <typeinfo>
+#include <tsuki/frame.h>
+#include <tsuki/hint.h>
 
 namespace nocturne_cxx {
 namespace {
@@ -99,7 +101,7 @@ void *allocate(uint64_t bytes, uint64_t align) noexcept {
   return block;
 }
 
-[[noreturn]] void default_terminate() noexcept { halt(__builtin_return_address(0)); }
+[[noreturn]] void default_terminate() noexcept { halt(tsuki_return_address(0)); }
 
 constinit std::atomic<std::terminate_handler> terminate_function{default_terminate};
 constinit std::atomic<std::new_handler> new_function{nullptr};
@@ -125,7 +127,7 @@ constexpr uint64_t gate_idle = 0, gate_done = 1, gate_running = 2, gate_waited =
 
 [[noreturn]] void halt(const void *from) noexcept {
   n_handle_call(n_process_startup()->process, N_PROCESS_ABORT, const_cast<void *>(from), 0);
-  __builtin_trap(); // 打ち切りは戻らない
+  tsuki_trap(); // 打ち切りは戻らない
 }
 
 } // namespace nocturne_cxx
@@ -143,10 +145,10 @@ terminate_handler get_terminate() noexcept { return terminate_function.load(memo
 [[noreturn]] void terminate() noexcept {
   // ハンドラーが投げると、noexcept のこの関数でまた std::terminate に来る。
   if (state.terminating)
-    halt(__builtin_return_address(0));
+    halt(tsuki_return_address(0));
   state.terminating = true;
   get_terminate()();
-  halt(__builtin_return_address(0)); // ハンドラーは戻ってはならない（[terminate.handler]）
+  halt(tsuki_return_address(0)); // ハンドラーは戻ってはならない（[terminate.handler]）
 }
 
 new_handler set_new_handler(new_handler handler) noexcept { return new_function.exchange(handler, memory_order_acq_rel); }
@@ -221,7 +223,7 @@ N_CXX_ABI_API void *n_exc_enter(n_unwind_exception *ex, uint64_t mode) {
 N_CXX_ABI_API void n_exc_leave(void) {
   handling *node = state.caught;
   if (node == nullptr) // 捕まえていないのに節を終えた
-    halt(__builtin_return_address(0));
+    halt(tsuki_return_address(0));
   const bool flying = node->handlers < 0;
   node->handlers += flying ? 1 : -1;
   if (node->handlers != 0)
@@ -252,18 +254,18 @@ N_CXX_ABI_API uint64_t n_exc_match(n_unwind_exception *ex, const void *catch_typ
 
 N_CXX_ABI_API void n_exc_drop(n_unwind_exception *ex) { finish(raise_of(ex)); }
 
-N_CXX_ABI_API [[noreturn]] void n_cxx_panic(uint64_t reason) { panic(reason, __builtin_return_address(0)); }
+N_CXX_ABI_API [[noreturn]] void n_cxx_panic(uint64_t reason) { panic(reason, tsuki_return_address(0)); }
 
 N_CXX_ABI_API [[noreturn]] void n_cxx_panic_terminate(void) {
-  panic(N_CXX_PANIC_TERMINATE, __builtin_return_address(0));
+  panic(N_CXX_PANIC_TERMINATE, tsuki_return_address(0));
 }
 
 N_CXX_ABI_API [[noreturn]] void n_cxx_panic_pure_virtual(void) {
-  panic(N_CXX_PANIC_PURE_VIRTUAL, __builtin_return_address(0));
+  panic(N_CXX_PANIC_PURE_VIRTUAL, tsuki_return_address(0));
 }
 
 N_CXX_ABI_API [[noreturn]] void n_cxx_panic_deleted_virtual(void) {
-  panic(N_CXX_PANIC_DELETED_VIRTUAL, __builtin_return_address(0));
+  panic(N_CXX_PANIC_DELETED_VIRTUAL, tsuki_return_address(0));
 }
 
 N_CXX_ABI_API uint64_t n_once_enter(uint64_t *gate) {

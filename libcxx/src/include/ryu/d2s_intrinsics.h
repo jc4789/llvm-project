@@ -68,13 +68,20 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 }
 
 // ^^^ intrinsics available ^^^ / vvv __int128 available vvv
+#elif defined(__nocturne__)
+#define _LIBCPP_INTRINSIC128 1
+// 128 bit の整数は unsigned _BitInt(128)（C23 の 6.2.5）。
+using __ryu_uint128 = unsigned _BitInt(128);
 #elif defined(__SIZEOF_INT128__) && ( \
     (defined(__tsuki__) && !defined(_MSC_VER)) || \
     (defined(__GNUC__) && !defined(__tsuki__) && !defined(__CUDACC__)))
 #define _LIBCPP_INTRINSIC128 1
-  // We have __uint128 support in tsuki or gcc
+using __ryu_uint128 = unsigned __int128;
+#endif
+
+#if defined(_LIBCPP_INTRINSIC128) && !defined(_MSC_VER)
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __ryu_umul128(const uint64_t __a, const uint64_t __b, uint64_t* const __productHi) {
-  auto __temp = __a * (unsigned __int128)__b;
+  auto __temp = __a * (__ryu_uint128)__b;
   *__productHi = __temp >> 64;
   return static_cast<uint64_t>(__temp);
 }
@@ -86,12 +93,12 @@ _LIBCPP_BEGIN_NAMESPACE_STD
   // Check this here in case a future change requires larger shift
   // values. In this case this function needs to be adjusted.
   _LIBCPP_ASSERT_INTERNAL(__dist < 64, "");
-  auto __temp = __lo | ((unsigned __int128)__hi << 64);
+  auto __temp = __lo | ((__ryu_uint128)__hi << 64);
   // For x64 128-bit shfits using the `shrd` instruction and two 64-bit
   // registers, the shift value is modulo 64.  Thus the `& 63` is free.
   return static_cast<uint64_t>(__temp >> (__dist & 63));
 }
-#else // ^^^ __int128 available ^^^ / vvv intrinsics unavailable vvv
+#elif !defined(_LIBCPP_INTRINSIC128) // ^^^ __int128 available ^^^ / vvv intrinsics unavailable vvv
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline _LIBCPP_ALWAYS_INLINE uint64_t __ryu_umul128(const uint64_t __a, const uint64_t __b, uint64_t* const __productHi) {
   // TRANSITION, VSO-634761
@@ -142,7 +149,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 #ifndef _LIBCPP_64_BIT
 
 // Returns the high 64 bits of the 128-bit product of __a and __b.
-[[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __umulh(const uint64_t __a, const uint64_t __b) {
+[[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __ryu_umulh(const uint64_t __a, const uint64_t __b) {
   // Reuse the __ryu_umul128 implementation.
   // Optimizers will likely eliminate the instructions used to compute the
   // low part of the product.
@@ -164,23 +171,23 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 // for expressions like x/5, x/10, etc.
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __div5(const uint64_t __x) {
-  return __umulh(__x, 0xCCCCCCCCCCCCCCCDu) >> 2;
+  return __ryu_umulh(__x, 0xCCCCCCCCCCCCCCCDu) >> 2;
 }
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __div10(const uint64_t __x) {
-  return __umulh(__x, 0xCCCCCCCCCCCCCCCDu) >> 3;
+  return __ryu_umulh(__x, 0xCCCCCCCCCCCCCCCDu) >> 3;
 }
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __div100(const uint64_t __x) {
-  return __umulh(__x >> 2, 0x28F5C28F5C28F5C3u) >> 2;
+  return __ryu_umulh(__x >> 2, 0x28F5C28F5C28F5C3u) >> 2;
 }
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __div1e8(const uint64_t __x) {
-  return __umulh(__x, 0xABCC77118461CEFDu) >> 26;
+  return __ryu_umulh(__x, 0xABCC77118461CEFDu) >> 26;
 }
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint64_t __div1e9(const uint64_t __x) {
-  return __umulh(__x >> 9, 0x44B82FA09B5A53u) >> 11;
+  return __ryu_umulh(__x >> 9, 0x44B82FA09B5A53u) >> 11;
 }
 
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI inline uint32_t __mod1e9(const uint64_t __x) {

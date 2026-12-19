@@ -10,64 +10,50 @@
 #define ATOMIC_SUPPORT_H
 
 #include <__config>
+#include <atomic>
 #include <memory> // for __libcpp_relaxed_load
-
-#if defined(__tsuki__) && __has_builtin(__atomic_load_n) && __has_builtin(__atomic_store_n) &&                         \
-    __has_builtin(__atomic_add_fetch) && __has_builtin(__atomic_exchange_n) &&                                         \
-    __has_builtin(__atomic_compare_exchange_n) && defined(__ATOMIC_RELAXED) && defined(__ATOMIC_CONSUME) &&            \
-    defined(__ATOMIC_ACQUIRE) && defined(__ATOMIC_RELEASE) && defined(__ATOMIC_ACQ_REL) && defined(__ATOMIC_SEQ_CST)
-#  define _LIBCPP_HAS_ATOMIC_BUILTINS
-#elif defined(_LIBCPP_COMPILER_GCC)
-#  define _LIBCPP_HAS_ATOMIC_BUILTINS
-#endif
-
-#if !defined(_LIBCPP_HAS_ATOMIC_BUILTINS) && _LIBCPP_HAS_THREADS
-#  if defined(_LIBCPP_WARNING)
-_LIBCPP_WARNING("Building libc++ without __atomic builtins is unsupported")
-#  else
-#    warning Building libc++ without __atomic builtins is unsupported
-#  endif
-#endif
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 
 namespace {
 
-#if defined(_LIBCPP_HAS_ATOMIC_BUILTINS) && _LIBCPP_HAS_THREADS
+#if _LIBCPP_HAS_THREADS
 
+// libc++ の中の、atomic で無い型の物への atomic な操作は atomic_ref（[atomics.ref.generic]）。
 enum __libcpp_atomic_order {
-  _AO_Relaxed = __ATOMIC_RELAXED,
-  _AO_Consume = __ATOMIC_CONSUME,
-  _AO_Acquire = __ATOMIC_ACQUIRE,
-  _AO_Release = __ATOMIC_RELEASE,
-  _AO_Acq_Rel = __ATOMIC_ACQ_REL,
-  _AO_Seq     = __ATOMIC_SEQ_CST
+  _AO_Relaxed = static_cast<int>(memory_order_relaxed),
+  _AO_Consume = static_cast<int>(memory_order_consume),
+  _AO_Acquire = static_cast<int>(memory_order_acquire),
+  _AO_Release = static_cast<int>(memory_order_release),
+  _AO_Acq_Rel = static_cast<int>(memory_order_acq_rel),
+  _AO_Seq     = static_cast<int>(memory_order_seq_cst)
 };
 
 template <class _ValueType, class _FromType>
 inline _LIBCPP_HIDE_FROM_ABI void __libcpp_atomic_store(_ValueType* __dest, _FromType __val, int __order = _AO_Seq) {
-  __atomic_store_n(__dest, __val, __order);
+  atomic_ref<_ValueType>(*__dest).store(__val, static_cast<memory_order>(__order));
 }
 
 template <class _ValueType, class _FromType>
 inline _LIBCPP_HIDE_FROM_ABI void __libcpp_relaxed_store(_ValueType* __dest, _FromType __val) {
-  __atomic_store_n(__dest, __val, _AO_Relaxed);
+  atomic_ref<_ValueType>(*__dest).store(__val, memory_order_relaxed);
 }
 
+// 読むだけで変えないので、const の外れた参照を atomic_ref に渡す。
 template <class _ValueType>
 inline _LIBCPP_HIDE_FROM_ABI _ValueType __libcpp_atomic_load(_ValueType const* __val, int __order = _AO_Seq) {
-  return __atomic_load_n(__val, __order);
+  return atomic_ref<_ValueType>(const_cast<_ValueType&>(*__val)).load(static_cast<memory_order>(__order));
 }
 
 template <class _ValueType, class _AddType>
 inline _LIBCPP_HIDE_FROM_ABI _ValueType __libcpp_atomic_add(_ValueType* __val, _AddType __a, int __order = _AO_Seq) {
-  return __atomic_add_fetch(__val, __a, __order);
+  return atomic_ref<_ValueType>(*__val).fetch_add(__a, static_cast<memory_order>(__order)) + __a;
 }
 
 template <class _ValueType>
 inline _LIBCPP_HIDE_FROM_ABI _ValueType
 __libcpp_atomic_exchange(_ValueType* __target, _ValueType __value, int __order = _AO_Seq) {
-  return __atomic_exchange_n(__target, __value, __order);
+  return atomic_ref<_ValueType>(*__target).exchange(__value, static_cast<memory_order>(__order));
 }
 
 template <class _ValueType>
@@ -77,7 +63,8 @@ inline _LIBCPP_HIDE_FROM_ABI bool __libcpp_atomic_compare_exchange(
     _ValueType __after,
     int __success_order = _AO_Seq,
     int __fail_order    = _AO_Seq) {
-  return __atomic_compare_exchange_n(__val, __expected, __after, true, __success_order, __fail_order);
+  return atomic_ref<_ValueType>(*__val).compare_exchange_weak(
+      *__expected, __after, static_cast<memory_order>(__success_order), static_cast<memory_order>(__fail_order));
 }
 
 #else // _LIBCPP_HAS_THREADS

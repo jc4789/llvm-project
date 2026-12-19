@@ -14,6 +14,7 @@
 
 #include <cstddef>
 #include <typeinfo>
+#include <tsuki/frame.h>
 
 namespace nocturne_cxx {
 namespace {
@@ -332,7 +333,7 @@ extern "C" N_CXX_ABI_API void *n_cxx_cast(const void *obj, const n_cxx_type *src
   const auto *vptr = *static_cast<const uint8_t *const *>(obj);
   const int64_t type_rel = *reinterpret_cast<const int64_t *>(vptr + N_CXX_VTABLE_TYPE_REL);
   if (type_rel == 0) // 動的な型のクラスが --rtti=no で組まれ、型の記録が無い
-    halt(__builtin_return_address(0));
+    halt(tsuki_return_address(0));
   const n_cxx_type *whole_type = type_at(vptr, type_rel);
   const intptr_t at = reinterpret_cast<intptr_t>(obj);
   const intptr_t whole = at + *reinterpret_cast<const int64_t *>(vptr + N_CXX_VTABLE_OFFSET_TO_TOP);
