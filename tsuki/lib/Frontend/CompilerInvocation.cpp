@@ -3418,6 +3418,9 @@ static void GenerateHeaderSearchArgs(const HeaderSearchOptions &Opts,
   }
   for (; It < End && Matches(*It, {frontend::System}, true, true); ++It)
     GenerateArg(Consumer, OPT_internal_iframework, It->Path);
+  for (; It < End && Matches(*It, {frontend::Implementation}, false, true);
+       ++It)
+    GenerateArg(Consumer, OPT_nocturne_implementation_headers, It->Path);
 
   assert(It == End && "Unhandled HeaderSearchOption::Entry.");
 
@@ -3540,6 +3543,8 @@ static bool ParseHeaderSearchArgs(HeaderSearchOptions &Opts, ArgList &Args,
   }
   for (const auto *A : Args.filtered(OPT_internal_iframework))
     Opts.AddPath(A->getValue(), frontend::System, true, true);
+  for (const auto *A : Args.filtered(OPT_nocturne_implementation_headers))
+    Opts.AddPath(A->getValue(), frontend::Implementation, false, true);
 
   // Add the path prefixes which are implicitly treated as being system headers.
   for (const auto *A :

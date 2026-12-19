@@ -569,10 +569,8 @@ DiagnosticIDs::getDiagnosticSeverity(unsigned DiagID, SourceLocation Loc,
 
   // 方言の誤りは、対応づけ、-w、-Werror の外にある。
   if (Diag.isDialectError(DiagID))
-    return Diag.hasSourceManager() &&
-                   shouldSuppressAsSystemWarning(DiagID, Loc, Diag)
-               ? diag::Severity::Ignored
-               : diag::Severity::Error;
+    return Diag.isImplementationLocation(Loc) ? diag::Severity::Ignored
+                                              : diag::Severity::Error;
 
   // For extension diagnostics that haven't been explicitly mapped, check if we
   // should upgrade the diagnostic. Skip if the user explicitly suppressed it

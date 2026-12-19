@@ -2366,8 +2366,9 @@ public:
   /// 属さない時）。
   bool checksImplementationNames() const;
 
-  /// 実装の綴りの場所か：system header（リソースの見出し、C++ の標準
-  /// ライブラリーの見出し）と、コンパイラーの <built-in>。
+  /// 実装の綴りの場所か：コンパイラー自身のフォルダー（-resource-dir：組み込み
+  /// の見出しと C++ の標準ライブラリーの見出し）の中のファイルと、コンパイラー
+  /// の <built-in>。
   bool isImplementationLocation(SourceLocation Loc) const;
 
   /// プログラムが綴った、実装だけが書く名前を誤りにする。一つの綴りは一度だけ
@@ -2399,6 +2400,9 @@ private:
 
   /// 誤りを言った、実装の名前の綴りの場所。
   llvm::DenseSet<SourceLocation> DiagnosedImplementationNames;
+
+  /// ファイルごとの isImplementationLocation の答え。
+  mutable llvm::DenseMap<FileID, bool> ImplementationFiles;
 
   /// 実装だけが書く名前に印を付ける（鍵語、builtin、表の名前）。
   void markImplementationNames();

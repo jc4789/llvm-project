@@ -54,7 +54,13 @@ enum IncludeDirGroup {
   ObjCXXSystem,
 
   /// Like System, but searched after the system directories.
-  After
+  After,
+
+  /// The implementation's headers that wrap the C library's headers (the C++
+  /// standard library): system headers searched before the program's ('-I')
+  /// folders, so that they come first wherever the program's folders put the C
+  /// library's headers.
+  Implementation
 };
 
 } // namespace frontend

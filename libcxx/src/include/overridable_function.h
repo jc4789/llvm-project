@@ -12,10 +12,6 @@
 
 #include <__config>
 
-#if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
-#endif
-
 //
 // This file provides the std::__is_function_overridden utility, which allows checking
 // whether an overridable function (typically a weak symbol) like `operator new`

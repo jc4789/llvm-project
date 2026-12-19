@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: Nocturne contributors
+//
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+/* Nocturne の libc++ の構成。型の配置は __configuration/abi.h の _LIBCPP_ABI_NOCTURNE
+   （docs/nocturne-cxx-abi.md §8）が決め、名前空間は版の無い std。
+   hosted の実行環境（user）は cxx.NLIB から取り込み、C11 のスレッド・単調時計・filesystem・乱数・地域化・
+   ワイド文字を持つ。freestanding の実行環境（freestanding・kernel・uefi）は cxx.NLIB も C の標準ライブラリーも
+   持たないので、それらを持たず、ライブラリーから取り込む印も付けない（C++23 の [compliance]）。 */
+
+#ifndef _LIBCPP___CONFIG_SITE
+#define _LIBCPP___CONFIG_SITE
+
+#define _LIBCPP_ABI_FORCE_ITANIUM 0
+#define _LIBCPP_ABI_FORCE_MICROSOFT 0
+#define _LIBCPP_HAS_MUSL_LIBC 0
+#define _LIBCPP_HAS_THREAD_API_PTHREAD 0
+#define _LIBCPP_HAS_THREAD_API_EXTERNAL 0
+#define _LIBCPP_HAS_THREAD_API_WIN32 0
+#define _LIBCPP_HAS_VENDOR_AVAILABILITY_ANNOTATIONS 0
+#define _LIBCPP_HAS_UNICODE 1
+#define _LIBCPP_HAS_TIME_ZONE_DATABASE 0
+#define _LIBCPP_INSTRUMENTED_WITH_ASAN 0
+
+#if __STDC_HOSTED__
+#  define _LIBCPP_HAS_THREADS 1
+#  define _LIBCPP_HAS_MONOTONIC_CLOCK 1
+#  define _LIBCPP_HAS_THREAD_API_C11 1
+#  define _LIBCPP_HAS_FILESYSTEM 1
+#  define _LIBCPP_HAS_RANDOM_DEVICE 1
+#  define _LIBCPP_HAS_LOCALIZATION 1
+#  define _LIBCPP_HAS_WIDE_CHARACTERS 1
+#  define _LIBCPP_PSTL_BACKEND_STD_THREAD
+#else
+#  define _LIBCPP_HAS_THREADS 0
+#  define _LIBCPP_HAS_MONOTONIC_CLOCK 0
+#  define _LIBCPP_HAS_THREAD_API_C11 0
+#  define _LIBCPP_HAS_FILESYSTEM 0
+#  define _LIBCPP_HAS_RANDOM_DEVICE 0
+#  define _LIBCPP_HAS_LOCALIZATION 0
+#  define _LIBCPP_HAS_WIDE_CHARACTERS 0
+#  define _LIBCPP_PSTL_BACKEND_SERIAL
+#  define _LIBCPP_DISABLE_VISIBILITY_ANNOTATIONS
+#endif
+
+// Hardening.
+#define _LIBCPP_HARDENING_MODE_DEFAULT _LIBCPP_HARDENING_MODE_FAST
+#define _LIBCPP_ASSERTION_SEMANTIC_DEFAULT _LIBCPP_ASSERTION_SEMANTIC_ENFORCE
+
+// C libraries
+#define _LIBCPP_LIBC_PICOLIBC 0
+#define _LIBCPP_LIBC_NEWLIB 0
+#define _LIBCPP_LIBC_LLVM_LIBC 0
+
+#endif // _LIBCPP___CONFIG_SITE

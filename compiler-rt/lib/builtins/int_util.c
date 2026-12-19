@@ -45,13 +45,12 @@ void __compilerrt_abort_impl(const char *file, int line, const char *function) {
 #include <stdlib.h>
 #endif
 
-#if !defined(_WIN32) && !defined(__nocturne__)
+#ifndef _WIN32
 __attribute__((weak))
 __attribute__((visibility("hidden")))
 #endif
 void __compilerrt_abort_impl(const char *file, int line, const char *function) {
-#if !__STDC_HOSTED__ || defined(__nocturne__)
-  // Nocturne：builtins は core.NLIB の中にあり、abort を持つ c.NLIB を呼べない
+#if !__STDC_HOSTED__
   // Avoid depending on libc when compiling with -ffreestanding.
   __builtin_trap();
 #elif defined(_WIN32)

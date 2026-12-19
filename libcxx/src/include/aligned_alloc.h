@@ -12,10 +12,6 @@
 #include <__config>
 #include <cstdlib>
 
-#if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
-#endif
-
 _LIBCPP_BEGIN_NAMESPACE_STD
 
 #if _LIBCPP_HAS_LIBRARY_ALIGNED_ALLOCATION

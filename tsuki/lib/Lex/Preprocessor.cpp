@@ -39,6 +39,7 @@
 #include "tsuki/Lex/DependencyDirectivesScanner.h"
 #include "tsuki/Lex/ExternalPreprocessorSource.h"
 #include "tsuki/Lex/HeaderSearch.h"
+#include "tsuki/Lex/HeaderSearchOptions.h"
 #include "tsuki/Lex/LexDiagnostic.h"
 #include "tsuki/Lex/Lexer.h"
 #include "tsuki/Lex/LiteralSupport.h"
@@ -65,6 +66,7 @@
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FormatVariadic.h"
 #include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/Path.h"
 #include "llvm/Support/MemoryBufferRef.h"
 #include "llvm/Support/SaveAndRestore.h"
 #include "llvm/Support/raw_ostream.h"
@@ -182,6 +184,8 @@ Preprocessor::Preprocessor(const PreprocessorOptions &PPOpts,
 Preprocessor::~Preprocessor() {
   assert(!isBacktrackEnabled() && "EnableBacktrack/Backtrack imbalance!");
 
+  Diags->clearImplementationLocation(this);
+
   IncludeMacroStack.clear();
 
   // Free any cached macro expanders.
@@ -233,6 +237,8 @@ void Preprocessor::Initialize(const TargetInfo &Target,
     llvm::erase_if(Dialect,
                    [&](diag::kind K) { return llvm::is_contained(Standard, K); });
     Diags->setDialectErrors(Dialect);
+    Diags->setImplementationLocation(
+        this, [this](SourceLocation Loc) { return isImplementationLocation(Loc); });
   }
 
   // Initialize the __FTL_EVAL_METHOD__ macro to the TargetInfo.
@@ -857,8 +863,7 @@ void Preprocessor::updateOutOfDateIdentifier(const IdentifierInfo &II) const {
 /// IdentifierInfo methods that compute these properties will need to change to
 /// match.
 bool Preprocessor::checksImplementationNames() const {
-  return Target && Target->getTriple().isOSNocturne() &&
-         !LangOpts.NocturneImplementation;
+  return Target && Target->getTriple().isOSNocturne();
 }
 
 bool Preprocessor::isImplementationLocation(SourceLocation Loc) const {
@@ -868,9 +873,29 @@ bool Preprocessor::isImplementationLocation(SourceLocation Loc) const {
     Loc = SourceMgr.getImmediateExpansionRange(Loc).getBegin();
     Spelling = SourceMgr.getSpellingLoc(Loc);
   }
-  return SourceMgr.isInSystemHeader(Spelling) ||
-         (SourceMgr.isWrittenInBuiltinFile(Spelling) &&
-          !SourceMgr.isWrittenInCommandLineFile(Spelling));
+  if (SourceMgr.isWrittenInBuiltinFile(Spelling))
+    return !SourceMgr.isWrittenInCommandLineFile(Spelling);
+  FileID File = SourceMgr.getFileID(Spelling);
+  auto [It, Inserted] = ImplementationFiles.try_emplace(File, false);
+  if (!Inserted)
+    return It->second;
+  // コンパイラー自身のフォルダー（-resource-dir：組み込みの見出しと C++ の標準
+  // ライブラリーの見出し）の中のファイルか。道は実の道で比べる。
+  const std::string &Resource = HeaderInfo.getHeaderSearchOpts().ResourceDir;
+  OptionalFileEntryRef Entry = SourceMgr.getFileEntryRefForID(File);
+  if (Resource.empty() || !Entry)
+    return It->second;
+  FileManager &FM = SourceMgr.getFileManager();
+  llvm::Expected<DirectoryEntryRef> Dir = FM.getDirectoryRef(Resource);
+  if (!Dir) {
+    llvm::consumeError(Dir.takeError());
+    return It->second;
+  }
+  StringRef Path = FM.getCanonicalName(*Entry);
+  StringRef Root = FM.getCanonicalName(*Dir);
+  It->second = Path.size() > Root.size() && Path.starts_with(Root) &&
+               llvm::sys::path::is_separator(Path[Root.size()]);
+  return It->second;
 }
 
 void Preprocessor::markImplementationNames() {

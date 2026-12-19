@@ -439,24 +439,29 @@ set(arm_only_generated_files)
 set(aarch64_only_generated_files)
 set(riscv_generated_files)
 
+# copy_header_to_output_dir(src_dir file [dst_file])：dst_file は output_dir の中の名前（既定は file）。
 function(copy_header_to_output_dir src_dir file)
   set(src ${src_dir}/${file})
+  set(dst_file ${file})
+  if(ARGC GREATER 2)
+    set(dst_file ${ARGV2})
+  endif()
   if("${CMAKE_CFG_INTDIR}" STREQUAL ".")
-    set(dst ${output_dir}/${file})
+    set(dst ${output_dir}/${dst_file})
     add_custom_command(OUTPUT ${dst}
       DEPENDS ${src}
       COMMAND ${CMAKE_COMMAND} -E copy_if_different ${src} ${dst}
-      COMMENT "Copying tsuki's ${file}...")
+      COMMENT "Copying tsuki's ${dst_file}...")
     list(APPEND out_files ${dst})
   else()
     foreach(BUILD_MODE ${CMAKE_CONFIGURATION_TYPES})
       # Replace the special string with a per config directory.
       string(REPLACE ${CMAKE_CFG_INTDIR} ${BUILD_MODE} per_conf_output_dir ${output_dir})
-      set(dst ${per_conf_output_dir}/${file})
+      set(dst ${per_conf_output_dir}/${dst_file})
       add_custom_command(OUTPUT ${dst}
         DEPENDS ${src}
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${src} ${dst}
-        COMMENT "Copying tsuki's ${file}...")
+        COMMENT "Copying tsuki's ${dst_file}...")
       list(APPEND out_files ${dst})
     endforeach()
   endif()
@@ -482,6 +487,20 @@ foreach( f ${files} ${tsuki_subdir_files} ${cuda_wrapper_files} ${cuda_wrapper_b
            ${llvm_offload_wrapper_files})
   copy_header_to_output_dir(${CMAKE_CURRENT_SOURCE_DIR} ${f})
 endforeach( f )
+
+# C++ の標準ライブラリー（libc++）の見出しは、組み込みの見出しの c++ に置く（Nocturne のドライバーが、C の
+# 見出しを包むのでプログラムのフォルダーより前に探す）。__config_site は Nocturne の構成で、__assertion_handler
+# は libc++ の vendor の物。
+set(cxx_header_dir ${TSUKI_SOURCE_DIR}/../libcxx/include)
+set(cxx_assertion_handler ${TSUKI_SOURCE_DIR}/../libcxx/vendor/llvm/default_assertion_handler.in)
+file(GLOB_RECURSE cxx_files RELATIVE ${cxx_header_dir} CONFIGURE_DEPENDS ${cxx_header_dir}/*)
+list(FILTER cxx_files EXCLUDE REGEX "(^|/)CMakeLists\\.txt$|\\.in$")
+foreach( f ${cxx_files} )
+  copy_header_to_output_dir(${cxx_header_dir} ${f} c++/${f})
+endforeach( f )
+get_filename_component(cxx_vendor_dir ${cxx_assertion_handler} DIRECTORY)
+get_filename_component(cxx_vendor_file ${cxx_assertion_handler} NAME)
+copy_header_to_output_dir(${cxx_vendor_dir} ${cxx_vendor_file} c++/__assertion_handler)
 
 # Generate header files and copy them to the build directory
 if(ARM IN_LIST LLVM_TARGETS_TO_BUILD OR AArch64 IN_LIST LLVM_TARGETS_TO_BUILD)
@@ -679,6 +698,27 @@ install(
   FILES ${tsuki_subdir_files}
   DESTINATION ${header_install_dir}/tsuki
   COMPONENT tsuki-resource-headers)
+
+foreach(component tsuki-resource-headers core-resource-headers)
+  if(component STREQUAL core-resource-headers)
+    set(exclude EXCLUDE_FROM_ALL)
+  else()
+    set(exclude)
+  endif()
+  install(
+    DIRECTORY ${cxx_header_dir}/
+    DESTINATION ${header_install_dir}/c++
+    ${exclude}
+    COMPONENT ${component}
+    PATTERN CMakeLists.txt EXCLUDE
+    PATTERN *.in EXCLUDE)
+  install(
+    FILES ${cxx_assertion_handler}
+    DESTINATION ${header_install_dir}/c++
+    RENAME __assertion_handler
+    ${exclude}
+    COMPONENT ${component})
+endforeach()
 
 #############################################################
 # Install rules for separate header lists

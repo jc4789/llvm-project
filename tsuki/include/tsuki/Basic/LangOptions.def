@@ -511,10 +511,6 @@ LANGOPT(CheckNew, 1, 0, Benign, "Do not assume C++ operator new may not return N
 ENUM_LANGOPT(NocturneEnvironment, NocturneEnvironmentKind, 2,
              NocturneEnvironmentKind::User, NotCompatible,
              "Nocturne execution environment")
-LANGOPT(NocturneImplementation, 1, 0, NotCompatible,
-        "the translation unit belongs to the C and C++ implementation (the "
-        "compiler's runtime and the C++ standard library), which writes the "
-        "names reserved to it")
 
 // FIXME: It would be better for us to find a way to encode the state of this
 // diagnostic in tablegen so that we can specify a particular diagnostic option

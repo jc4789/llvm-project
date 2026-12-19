@@ -797,11 +797,8 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     if (const Choice<bool> *C = choose(D, A, llvm::ArrayRef(Sanitizers)))
       UndefinedSanitizer = C->Value;
 
-  // --implementation=（2.2）。
-  Implementation = yes(D, Args, options::OPT_nocturne_implementation_EQ, false);
-
-  // --warnings=、--warning=（2.5）。GNU の方言の群（gnu）は、実装でない
-  // 翻訳単位では誤りで、警告の制御で変えられない。
+  // --warnings=、--warning=（2.5）。GNU の方言の群（gnu）は、コンパイラー自身の
+  // 見出しの外では誤りで、警告の制御で変えられない。
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_warnings_EQ))
     choose(D, A, llvm::ArrayRef(WarningSets));
   llvm::SmallVector<diag::kind, 64> GNUDialect;
@@ -1190,11 +1187,13 @@ void Nocturne::AddTsukiSystemIncludeArgs(const ArgList &DriverArgs,
 
 void Nocturne::AddTsukiCXXStdlibIncludeArgs(const ArgList &DriverArgs,
                                             ArgStringList &CC1Args) const {
-  // SDK の C++ の見出しは <sdk>\Include\C++（2.3）。
-  if (environmentEntry(Env).has(Hosted) && !SDKPath.empty()) {
-    SmallString<128> P(SDKPath);
-    appendPath(P, "Include", "C++");
-    addSystemInclude(DriverArgs, CC1Args, P);
+  // C++ の標準ライブラリーの見出しは、コンパイラーの組み込みの見出しの c++
+  // （2.3）。C の見出しを包むので、プログラムのフォルダーより前に探す。
+  if (BuiltinIncludesEnabled) {
+    SmallString<128> P(getDriver().ResourceDir);
+    llvm::sys::path::append(P, "include", "c++");
+    CC1Args.push_back("-nocturne-implementation-headers");
+    CC1Args.push_back(DriverArgs.MakeArgString(P));
   }
 }
 
@@ -1217,10 +1216,6 @@ void Nocturne::addTsukiTargetOptions(const ArgList &DriverArgs,
   // 入れて出す（docs/nos.md の 5.7）。
   if (LTOMode != LTOK_None)
     CC1Args.push_back("-nocturne-ir-object");
-
-  // 実装に属す翻訳単位は、実装の名前を書く（2.2）。
-  if (Implementation)
-    CC1Args.push_back("-nocturne-implementation");
 
   // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤り、TLS が
   // 無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。
