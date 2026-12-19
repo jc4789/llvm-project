@@ -2150,9 +2150,81 @@ struct PragmaFinalHandler : public PragmaHandler {
 
 } // namespace
 
+namespace {
+
+/// ほかのコンパイラーの pragma の名前空間（#pragma GCC、#pragma clang）。実装の
+/// 場所と翻訳単位は持っている handler を使い、プログラムが綴ると誤りにして
+/// Nocturne の形を言う（Nocturne の docs/nocturne-tsuki-cli.md の 4.1）。
+struct PragmaOtherCompilerNamespace : public PragmaNamespace {
+  /// 誤りの文の持ち主：0 は GNU、1 はほかのコンパイラー。
+  unsigned Owner;
+  /// この名前空間を持つ根：Nocturne の形（#pragma tsuki、#pragma）を引く。
+  PragmaNamespace &Root;
+
+  PragmaOtherCompilerNamespace(StringRef Name, unsigned Owner,
+                               PragmaNamespace &Root)
+      : PragmaNamespace(Name), Owner(Owner), Root(Root) {}
+
+  void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
+                    Token &Tok) override {
+    Token Namespace = Tok;
+    PP.LexUnexpandedToken(Tok);
+    StringRef Name = Tok.getIdentifierInfo()
+                         ? Tok.getIdentifierInfo()->getName()
+                         : StringRef();
+    if (PP.checksImplementationNames() &&
+        !PP.isImplementationLocation(Namespace.getLocation())) {
+      // 誤りの pragma は働かせない。行の残りは HandlePragmaDirective が捨てる。
+      diagnose(PP, Introducer, Namespace, Tok, Name);
+      return;
+    }
+    PragmaHandler *Handler = FindHandler(Name, /*IgnoreNull=*/false);
+    if (!Handler) {
+      PP.Diag(Tok, diag::warn_pragma_ignored);
+      return;
+    }
+    Handler->HandlePragma(PP, Introducer, Tok);
+  }
+
+private:
+  void diagnose(Preprocessor &PP, PragmaIntroducer Introducer,
+                const Token &Namespace, const Token &Tok, StringRef Name) {
+    PragmaHandler *Tsuki = Root.FindHandler("tsuki");
+    PragmaNamespace *TsukiNS = Tsuki ? Tsuki->getIfNamespace() : nullptr;
+    PragmaHandler *Plain = Name.empty() ? nullptr : Root.FindHandler(Name);
+    // 0：#pragma tsuki に同じ名前。1：名前空間の無い #pragma。2：前処理の
+    // 指令（#warning、#error）。3：Nocturne の形が無い。
+    unsigned Form = 3;
+    if (!Name.empty() && TsukiNS && TsukiNS->FindHandler(Name))
+      Form = 0;
+    else if (Plain && !Plain->getIfNamespace())
+      Form = 1;
+    else if (Name == "warning" || Name == "error")
+      Form = 2;
+    auto D = PP.Diag(Namespace, diag::err_pp_nocturne_other_compiler_pragma)
+             << getName() << Owner << Name << Form;
+    // fix-it は #pragma の綴りだけ（_Pragma の字句は文字列の中にある）。
+    if (Introducer.Kind != PIK_HashPragma || Namespace.getLocation().isMacroID())
+      return;
+    if (Form == 0)
+      D << FixItHint::CreateReplacement(Namespace.getLocation(), "tsuki");
+    else if (Form == 1)
+      D << FixItHint::CreateRemoval(CharSourceRange::getCharRange(
+          Namespace.getLocation(), Tok.getLocation()));
+  }
+};
+
+} // namespace
+
 /// RegisterBuiltinPragmas - Install the standard preprocessor pragmas:
 /// \#pragma GCC poison/system_header/dependency and \#pragma once.
 void Preprocessor::RegisterBuiltinPragmas() {
+  // ほかのコンパイラーの名前空間を、handler より先に置く。
+  PragmaHandlers->AddPragma(
+      new PragmaOtherCompilerNamespace("GCC", 0, *PragmaHandlers));
+  PragmaHandlers->AddPragma(
+      new PragmaOtherCompilerNamespace("clang", 1, *PragmaHandlers));
+
   AddPragmaHandler(new PragmaOnceHandler());
   AddPragmaHandler(new PragmaMarkHandler());
   AddPragmaHandler(new PragmaPushMacroHandler());

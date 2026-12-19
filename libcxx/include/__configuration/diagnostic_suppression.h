@@ -15,7 +15,7 @@
 #include <__configuration/utility.h>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #ifdef _LIBCPP_COMPILER_TSUKI_BASED

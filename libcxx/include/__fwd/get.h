@@ -18,7 +18,7 @@
 #include <__fwd/variant.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #endif // _LIBCPP___FWD_GET_H

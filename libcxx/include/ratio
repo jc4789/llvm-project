@@ -91,7 +91,7 @@ using quetta = ratio <1'000'000'000'000'000'000'000'000'000'000, 1>; // Since C+
 #  include <version>
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma GCC system_header
+#    pragma tsuki system_header
 #  endif
 
 _LIBCPP_PUSH_MACROS

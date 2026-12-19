@@ -20,7 +20,7 @@
 #include <__cxx03/cstdint>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 _LIBCPP_PUSH_MACROS

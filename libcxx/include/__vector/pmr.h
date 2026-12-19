@@ -14,7 +14,7 @@
 #include <__memory_resource/polymorphic_allocator.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #if _LIBCPP_STD_VER >= 17

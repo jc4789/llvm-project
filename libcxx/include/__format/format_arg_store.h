@@ -11,7 +11,7 @@
 #define _LIBCPP___FORMAT_FORMAT_ARG_STORE_H
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #include <__concepts/same_as.h>

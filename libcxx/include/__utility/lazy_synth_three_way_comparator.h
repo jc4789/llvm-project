@@ -17,7 +17,7 @@
 #include <__utility/default_three_way_comparator.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // This file implements a __lazy_synth_three_way_comparator, which tries to build an efficient three way comparison from

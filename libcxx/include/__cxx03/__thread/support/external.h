@@ -13,7 +13,7 @@
 #include <__cxx03/__config>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #include <__cxx03/__external_threading>

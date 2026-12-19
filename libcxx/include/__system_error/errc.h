@@ -104,7 +104,7 @@ enum class errc
 #include <cerrno>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // The method of pushing and popping the diagnostics fails for GCC.  GCC does

@@ -17,7 +17,7 @@
 #if _LIBCPP_HAS_LOCALIZATION
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma GCC system_header
+#    pragma tsuki system_header
 #  endif
 
 #  if _LIBCPP_STD_VER < 26 || defined(_LIBCPP_ENABLE_CXX26_REMOVED_WSTRING_CONVERT)

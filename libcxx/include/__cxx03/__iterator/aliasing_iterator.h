@@ -17,7 +17,7 @@
 #include <__cxx03/cstddef>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // This iterator wrapper is used to type-pun an iterator to return a different type. This is done without UB by not

@@ -23,7 +23,7 @@
 #endif
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // Nocturne has one locale, "C" (<locale.h>): its multibyte characters are

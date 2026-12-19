@@ -79,6 +79,12 @@ def err_pp_nocturne_other_platform : Error<
   "'%0' names another compiler, operating system, or C library; tsuki is "
   "none of them and Nocturne runs on none of them, so programs do not define "
   "it">;
+// ほかのコンパイラーの pragma の名前空間（#pragma GCC、#pragma clang）。
+def err_pp_nocturne_other_compiler_pragma : Error<
+  "'#pragma %0' %select{is GNU syntax, which Nocturne's C and C++ do not "
+  "have|is the pragma namespace of another compiler, and tsuki is not that "
+  "compiler}1; %select{write '#pragma tsuki %2'|write '#pragma %2'|write "
+  "'#%2' (C23 6.10.7)|the pragma '%2' has no Nocturne form}3">;
 
 def warn_cxx11_keyword : Warning<"'%0' is a keyword in C++11">,
   InGroup<CXX11Compat>, DefaultIgnore;

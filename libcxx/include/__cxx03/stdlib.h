@@ -10,7 +10,7 @@
 #if defined(__need_malloc_and_calloc)
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma GCC system_header
+#    pragma tsuki system_header
 #  endif
 
 #  include_next <stdlib.h>
@@ -87,7 +87,7 @@ void *aligned_alloc(size_t alignment, size_t size);                       // C11
 #  include <__cxx03/__config>
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma GCC system_header
+#    pragma tsuki system_header
 #  endif
 
 #  if __has_include_next(<stdlib.h>)

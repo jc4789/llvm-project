@@ -31,7 +31,7 @@ Types:
 #endif
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // Note: This include is outside of header guards because we sometimes get included multiple times

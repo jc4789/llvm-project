@@ -13,7 +13,7 @@
 #include <__config_site>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #define _PSTL_PRAGMA(x) _Pragma(#x)

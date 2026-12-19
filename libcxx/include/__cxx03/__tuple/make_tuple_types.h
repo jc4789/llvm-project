@@ -22,7 +22,7 @@
 #include <__cxx03/cstddef>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #endif // _LIBCPP___CXX03___TUPLE_MAKE_TUPLE_TYPES_H

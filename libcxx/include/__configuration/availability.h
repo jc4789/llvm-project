@@ -14,7 +14,7 @@
 #include <__configuration/language.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // This file defines a framework that can be used by vendors to encode the version of an operating system that various

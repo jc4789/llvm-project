@@ -94,7 +94,7 @@ void perror(const char* s);
 #endif
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // The inclusion of the system's <stdio.h> is intentionally done once outside of any include

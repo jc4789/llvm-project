@@ -14,7 +14,7 @@
 #include <__cxx03/__type_traits/is_nothrow_constructible.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #ifndef _LIBCPP_HAS_NO_THREADS

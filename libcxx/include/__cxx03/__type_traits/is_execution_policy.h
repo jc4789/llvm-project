@@ -13,7 +13,7 @@
 #include <__cxx03/__type_traits/remove_cvref.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 #endif // _LIBCPP___CXX03___TYPE_TRAITS_IS_EXECUTION_POLICY_H

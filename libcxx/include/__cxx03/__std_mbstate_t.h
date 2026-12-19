@@ -14,7 +14,7 @@
 #include <__cxx03/__mbstate_t.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // The goal of this header is to provide std::mbstate_t without requiring all

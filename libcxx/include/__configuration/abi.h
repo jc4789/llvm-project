@@ -15,7 +15,7 @@
 #include <__configuration/platform.h>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma GCC system_header
+#  pragma tsuki system_header
 #endif
 
 // FIXME: ABI detection should be done via compiler builtin macros. This
