@@ -7091,7 +7091,9 @@ static void handleDeprecatedAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
     return;
 
   // Support a single optional message only for Declspec and [[]] spellings.
-  if (AL.isDeclspecAttribute() || AL.isStandardAttributeSyntax())
+  // [[tsuki::deprecated]] は、置き換えの文も受ける。
+  if (AL.isDeclspecAttribute() ||
+      (AL.isStandardAttributeSyntax() && !AL.isTsukiScope()))
     AL.checkAtMostNumArgs(S, 1);
   else if (AL.isArgExpr(1) && AL.getArgAsExpr(1) &&
            !S.checkStringLiteralArgumentAttr(AL, 1, Replacement))

@@ -1,4 +1,4 @@
-/*===---- tsuki/frame.h - 関数の枠（スタックの枠）の物 ----------------------===
+/*===---- tsuki/frame.h - 書いた関数と、その枠（スタックの枠）の物 --------===
  *
  * Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
  * See https://llvm.org/LICENSE.txt for license information.
@@ -7,11 +7,14 @@
  *
  *===-----------------------------------------------------------------------===
  *
- * どれもマクロで、書いた関数の枠を指す（関数に包むと、包んだ関数の枠になる）。
+ * どれもマクロで、書いた関数とその枠を指す（関数に包むと、包んだ関数の物になる）。
  */
 
 #ifndef __TSUKI_FRAME_H
 #define __TSUKI_FRAME_H
+
+/* 書いた関数の名前と型（名前空間、クラス、テンプレートの引数を含む）を書いた文字列。__func__ は名前だけ。 */
+#define tsuki_function_signature __PRETTY_FUNCTION__
 
 /* __level 段上の呼び出しの戻り先（0 は書いた関数の戻り先）。1 以上は、枠のポインターを持つ関数の連なりの上で読む。 */
 #define tsuki_return_address(__level) __builtin_return_address(__level)

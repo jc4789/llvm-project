@@ -975,12 +975,15 @@ bool Preprocessor::HandleIdentifier(Token &Identifier) {
 
   // 実装だけが書く名前を、プログラムが綴った所。確かめるのは、名前がそれ
   // 自身として字句の流れに出た所：ファイルから読んだ字句と、マクロの本体と
-  // 引数が展開に出た所。マクロの定義と引数を集める間は確かめない：# と ## の
-  // 運ぶ字句は名前として使われない（Python の __complex__ を名前に貼る表など）。
+  // 引数が展開に出た所。マクロの定義と引数を集める間と、引数を前もって展開
+  // する間は確かめない：# と ## の運ぶ字句は名前として使われない（Python の
+  // __complex__ を名前に貼る表など）。前もって展開した字句は、本体に入って
+  // 字句の流れに出る所で確かめる。
   // マクロの名前として定義することは、#define が確かめる。
   // #if の式の中で、マクロでない名前はただの字句で、何も使わない（移植した
   // コードの、builtin の名前を引数に取る検出のマクロ）。
   if (II.isImplementationName() && !QueryingDefinition && !InMacroArgs &&
+      !InMacroArgPreExpansion &&
       (CurPPLexer ? !CurPPLexer->ParsingPreprocessorDirective ||
                         ParsingIfOrElifDirective
                   : Identifier.getLocation().isMacroID()) &&

@@ -1502,7 +1502,7 @@ def Common : InheritableAttr {
 }
 
 def Const : InheritableAttr {
-  let Spellings = [GCC<"const">, GCC<"__const">];
+  let Spellings = [GCC<"const">, GCC<"__const">, CXX11<"tsuki", "const">, C23<"tsuki", "const">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [Undocumented];
   let SimpleHandler = 1;
@@ -1871,7 +1871,7 @@ def OpenCLNoSVM : Attr {
 def Deprecated : InheritableAttr {
   let Spellings = [GCC<"deprecated">, Declspec<"deprecated">,
                    CXX11<"","deprecated", 201309>,
-                   C23<"", "deprecated", 201904>];
+                   C23<"", "deprecated", 201904>, CXX11<"tsuki", "deprecated">, C23<"tsuki", "deprecated">];
   let Args = [StringArgument<"Message", 1>,
               // An optional string argument that enables us to provide a
               // Fix-It.
@@ -2106,7 +2106,7 @@ def IFunc : Attr, TargetSpecificAttr<TargetIFuncSupport> {
 }
 
 def Restrict : InheritableAttr {
-  let Spellings = [Declspec<"restrict">, GCC<"malloc">];
+  let Spellings = [Declspec<"restrict">, GCC<"malloc">, CXX11<"tsuki", "malloc">, C23<"tsuki", "malloc">];
   let Args = [ExprArgument<"Deallocator", /*opt=*/ 1>,
               ParamIdxArgument<"DeallocatorPtrArgIndex", /*opt=*/ 1>];
   let Subjects = SubjectList<[Function]>;
@@ -2386,7 +2386,7 @@ def NoCommon : InheritableAttr {
 }
 
 def NoDebug : InheritableAttr {
-  let Spellings = [GCC<"nodebug">];
+  let Spellings = [GCC<"nodebug">, CXX11<"tsuki", "nodebug">, C23<"tsuki", "nodebug">];
   let Subjects = SubjectList<[TypedefName, FunctionLike, ObjCMethod, NonParmVar]>;
   let Documentation = [NoDebugDocs];
 }
@@ -2639,7 +2639,7 @@ def NonNull : InheritableParamAttr {
 }
 
 def ReturnsNonNull : InheritableAttr {
-  let Spellings = [GCC<"returns_nonnull">];
+  let Spellings = [GCC<"returns_nonnull">, CXX11<"tsuki", "returns_nonnull">, C23<"tsuki", "returns_nonnull">];
   let Subjects = SubjectList<[ObjCMethod, Function]>;
   let Documentation = [ReturnsNonNullDocs];
 }
@@ -2791,7 +2791,8 @@ def NoInstrumentFunction : InheritableAttr {
 }
 
 def NoProfileFunction : InheritableAttr {
-  let Spellings = [GCC<"no_profile_instrument_function">];
+  let Spellings = [GCC<"no_profile_instrument_function">,
+                   CXX11<"tsuki", "no_profile_instrument_function">, C23<"tsuki", "no_profile_instrument_function">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [NoProfileInstrumentFunctionDocs];
   let SimpleHandler = 1;
@@ -3182,7 +3183,7 @@ def ArmLocallyStreaming : InheritableAttr, TargetSpecificAttr<TargetAArch64> {
 
 
 def Pure : InheritableAttr {
-  let Spellings = [GCC<"pure">];
+  let Spellings = [GCC<"pure">, CXX11<"tsuki", "pure">, C23<"tsuki", "pure">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [Undocumented];
   let SimpleHandler = 1;
