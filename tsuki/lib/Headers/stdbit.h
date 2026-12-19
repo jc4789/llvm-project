@@ -89,6 +89,9 @@ __STDBIT_TYPED(ull, unsigned long long)
 
 #ifdef __cplusplus
 
+/* テンプレートは C++ の結び付きを要る（C++23 [temp.pre]）。extern "C" の中から読まれても C++ の結び付きにする。 */
+extern "C++" {
+
 #define __STDBIT_GENERIC(__name)                                               \
   template <class __T>                                                         \
   __STDBIT_FUNCTION auto stdc_##__name(__T __v) noexcept {                     \
@@ -111,6 +114,8 @@ __STDBIT_GENERIC(bit_floor)
 __STDBIT_GENERIC(bit_ceil)
 
 #undef __STDBIT_GENERIC
+
+} /* extern "C++" */
 
 #else
 
