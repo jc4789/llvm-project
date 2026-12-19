@@ -14,7 +14,7 @@
 
 #include "int_to_fp.h"
 
-static __inline dst_t __floatXiYf__(src_t a) {
+static inline dst_t __floatXiYf__(src_t a) {
   if (a == 0)
     return 0.0;
 

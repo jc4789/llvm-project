@@ -33,7 +33,7 @@ COMPILER_RT_ABI fp_t __floatditf(di_int a) {
   }
 
   // Exponent of (fp_t)a is the width of abs(a).
-  const int exponent = (aWidth - 1) - __builtin_clzll(aAbs);
+  const int exponent = (aWidth - 1) - (int)stdc_leading_zeros_ull(aAbs);
   rep_t result;
 
   // Shift a into the significand field, rounding if it is a right-shift

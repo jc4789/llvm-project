@@ -16,7 +16,8 @@
 
 #include "../int_lib.h"
 
-#include <cpuid.h>
+#include <immintrin.h>
+#include <tsuki/x86.h>
 
 // 機能の番号は、tsuki が __builtin_cpu_supports から読む bit の位置
 // （llvm/TargetParser/X86TargetParser.def の ABI_VALUE）と同じ。
@@ -151,22 +152,31 @@ enum ProcessorFeatures {
 COMPILER_RT_ABI uint64_t __cpu_features[CPU_FEATURE_WORDS];
 
 // CPUID の leaf（と subleaf）の EAX、EBX、ECX、EDX。その leaf が無ければ true。
-static bool getX86CpuIDAndInfo(uint32_t value, uint32_t *rEAX, uint32_t *rEBX,
-                               uint32_t *rECX, uint32_t *rEDX) {
-  return !__get_cpuid(value, rEAX, rEBX, rECX, rEDX);
-}
-
+// leaf の上限は、基本の leaf は leaf 0、拡張の leaf は leaf 80000000H の EAX
+// （Intel SDM vol. 2A の CPUID の節）。
 static bool getX86CpuIDAndInfoEx(uint32_t value, uint32_t subleaf,
                                  uint32_t *rEAX, uint32_t *rEBX, uint32_t *rECX,
                                  uint32_t *rEDX) {
-  return !__get_cpuid_count(value, subleaf, rEAX, rEBX, rECX, rEDX);
+  if (tsuki_x86_cpuid(value & 0x80000000u, 0).eax < value)
+    return true;
+  struct tsuki_x86_cpuid_registers r = tsuki_x86_cpuid(value, subleaf);
+  *rEAX = r.eax;
+  *rEBX = r.ebx;
+  *rECX = r.ecx;
+  *rEDX = r.edx;
+  return false;
+}
+
+static bool getX86CpuIDAndInfo(uint32_t value, uint32_t *rEAX, uint32_t *rEBX,
+                               uint32_t *rECX, uint32_t *rEDX) {
+  return getX86CpuIDAndInfoEx(value, 0, rEAX, rEBX, rECX, rEDX);
 }
 
 // 呼ぶ側が CPUID.01H:ECX.OSXSAVE を見てから呼ぶ（Nocturne の docs/nos.md の 5.3 の
 // 前提の機能）。
-[[nocturne::assumes("xsave")]] __attribute__((target("xsave"), noinline))
+[[nocturne::assumes("xsave")]] [[tsuki::noinline]]
 static uint64_t readXCR0(void) {
-  return __builtin_ia32_xgetbv(0);
+  return _xgetbv(0);
 }
 
 static void getAvailableFeatures(uint32_t ECX, uint32_t EDX, uint32_t MaxLeaf,

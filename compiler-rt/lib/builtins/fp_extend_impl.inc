@@ -41,7 +41,7 @@
 // format. In particular, for the source type srcSigFracBits may be not equal to
 // srcSigBits. The destination type is assumed to be one of IEEE-754 standard
 // types.
-static __inline dst_t __extendXfYf2__(src_t a) {
+static inline dst_t __extendXfYf2__(src_t a) {
   // Various constants whose values follow from the type parameters.
   // Any reasonable optimizer will fold and propagate all of these.
   const int srcInfExp = (1 << srcExpBits) - 1;
@@ -83,7 +83,7 @@ static __inline dst_t __extendXfYf2__(src_t a) {
     } else {
 #ifndef src_rep_t_clz
       // If src_rep_t_clz is not defined this branch must be unreachable.
-      __builtin_unreachable();
+      unreachable();
 #else
       // Renormalize the significand and clear the leading bit.
       // For F80 -> F128 this codepath is unused.

@@ -19,22 +19,22 @@
 #if defined SRC_I64
 typedef int64_t src_t;
 typedef uint64_t usrc_t;
-static __inline int clzSrcT(usrc_t x) { return __builtin_clzll(x); }
+static inline int clzSrcT(usrc_t x) { return (int)stdc_leading_zeros_ull(x); }
 
 #elif defined SRC_U64
 typedef uint64_t src_t;
 typedef uint64_t usrc_t;
-static __inline int clzSrcT(usrc_t x) { return __builtin_clzll(x); }
+static inline int clzSrcT(usrc_t x) { return (int)stdc_leading_zeros_ull(x); }
 
 #elif defined SRC_I128
-typedef __int128_t src_t;
-typedef __uint128_t usrc_t;
-static __inline int clzSrcT(usrc_t x) { return __clzti2(x); }
+typedef ti_int src_t;
+typedef tu_int usrc_t;
+static inline int clzSrcT(usrc_t x) { return __clzti2(x); }
 
 #elif defined SRC_U128
-typedef __uint128_t src_t;
-typedef __uint128_t usrc_t;
-static __inline int clzSrcT(usrc_t x) { return __clzti2(x); }
+typedef tu_int src_t;
+typedef tu_int usrc_t;
+static inline int clzSrcT(usrc_t x) { return __clzti2(x); }
 
 #else
 #error Source should be a handled integer type.
@@ -60,8 +60,8 @@ enum {
 
 #elif defined DST_QUAD
 typedef tf_float dst_t;
-typedef __uint128_t dst_rep_t;
-#define DST_REP_C (__uint128_t)
+typedef tu_int dst_rep_t;
+#define DST_REP_C (tu_int)
 
 enum {
   dstSigBits = 112,
@@ -71,7 +71,7 @@ enum {
 #error Destination should be a handled floating point type
 #endif
 
-static __inline dst_t dstFromRep(dst_rep_t x) {
+static inline dst_t dstFromRep(dst_rep_t x) {
   const union {
     dst_t f;
     dst_rep_t i;

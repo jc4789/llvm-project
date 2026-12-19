@@ -24,6 +24,7 @@
 #include "int_math.h"
 #include "int_types.h"
 #include <limits.h>
+#include <stdckdint.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -38,10 +39,10 @@ typedef float fp_t;
 #define REP_C UINT32_C
 #define significandBits 23
 
-static __inline int rep_clz(rep_t a) { return clzsi(a); }
+static inline int rep_clz(rep_t a) { return clzsi(a); }
 
 // 32x32 --> 64 bit multiply
-static __inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
+static inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
   const uint64_t product = (uint64_t)a * b;
   *hi = (rep_t)(product >> 32);
   *lo = (rep_t)product;
@@ -58,7 +59,7 @@ typedef double fp_t;
 #define REP_C UINT64_C
 #define significandBits 52
 
-static inline int rep_clz(rep_t a) { return __builtin_clzll(a); }
+static inline int rep_clz(rep_t a) { return (int)stdc_leading_zeros(a); }
 
 #define loWord(a) (a & 0xffffffffU)
 #define hiWord(a) (a >> 32)
@@ -66,7 +67,7 @@ static inline int rep_clz(rep_t a) { return __builtin_clzll(a); }
 // 64x64 -> 128 wide multiply for platforms that don't have such an operation;
 // many 64-bit platforms have this operation, but they tend to have hardware
 // floating-point, so we don't bother with a special case for them here.
-static __inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
+static inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
   // Each of the component 32x32 -> 64 products
   const uint64_t plolo = loWord(a) * loWord(b);
   const uint64_t plohi = loWord(a) * hiWord(b);
@@ -87,20 +88,20 @@ COMPILER_RT_ABI fp_t __adddf3(fp_t a, fp_t b);
 #elif defined QUAD_PRECISION
 #if defined(CRT_HAS_F128) && defined(CRT_HAS_128BIT)
 typedef uint64_t half_rep_t;
-typedef __uint128_t rep_t;
-typedef __int128_t srep_t;
+typedef tu_int rep_t;
+typedef ti_int srep_t;
 typedef tf_float fp_t;
 #define HALF_REP_C UINT64_C
-#define REP_C (__uint128_t)
+#define REP_C (tu_int)
 #if defined(CRT_HAS_IEEE_TF)
 // Note: Since there is no explicit way to tell compiler the constant is a
 // 128-bit integer, we let the constant be casted to 128-bit integer
 #define significandBits 112
 #define TF_MANT_DIG (significandBits + 1)
 
-static __inline int rep_clz(rep_t a) {
+static inline int rep_clz(rep_t a) {
   const union {
-    __uint128_t ll;
+    tu_int ll;
 #if _YUGA_BIG_ENDIAN
     struct {
       uint64_t high, low;
@@ -122,7 +123,7 @@ static __inline int rep_clz(rep_t a) {
     word = uu.s.low;
     add = 64;
   }
-  return __builtin_clzll(word) + add;
+  return (int)stdc_leading_zeros_ull(word) + add;
 }
 
 #define Word_LoMask UINT64_C(0x00000000ffffffff)
@@ -136,7 +137,7 @@ static __inline int rep_clz(rep_t a) {
 // 128x128 -> 256 wide multiply for platforms that don't have such an operation;
 // many 64-bit platforms have this operation, but they tend to have hardware
 // floating-point, so we don't bother with a special case for them here.
-static __inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
+static inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
 
   const uint64_t product11 = Word_1(a) * Word_1(b);
   const uint64_t product12 = Word_1(a) * Word_2(b);
@@ -155,19 +156,19 @@ static __inline void wideMultiply(rep_t a, rep_t b, rep_t *hi, rep_t *lo) {
   const uint64_t product43 = Word_4(a) * Word_3(b);
   const uint64_t product44 = Word_4(a) * Word_4(b);
 
-  const __uint128_t sum0 = (__uint128_t)product44;
-  const __uint128_t sum1 = (__uint128_t)product34 + (__uint128_t)product43;
-  const __uint128_t sum2 =
-      (__uint128_t)product24 + (__uint128_t)product33 + (__uint128_t)product42;
-  const __uint128_t sum3 = (__uint128_t)product14 + (__uint128_t)product23 +
-                           (__uint128_t)product32 + (__uint128_t)product41;
-  const __uint128_t sum4 =
-      (__uint128_t)product13 + (__uint128_t)product22 + (__uint128_t)product31;
-  const __uint128_t sum5 = (__uint128_t)product12 + (__uint128_t)product21;
-  const __uint128_t sum6 = (__uint128_t)product11;
+  const tu_int sum0 = (tu_int)product44;
+  const tu_int sum1 = (tu_int)product34 + (tu_int)product43;
+  const tu_int sum2 =
+      (tu_int)product24 + (tu_int)product33 + (tu_int)product42;
+  const tu_int sum3 = (tu_int)product14 + (tu_int)product23 +
+                           (tu_int)product32 + (tu_int)product41;
+  const tu_int sum4 =
+      (tu_int)product13 + (tu_int)product22 + (tu_int)product31;
+  const tu_int sum5 = (tu_int)product12 + (tu_int)product21;
+  const tu_int sum6 = (tu_int)product11;
 
-  const __uint128_t r0 = (sum0 & Word_FullMask) + ((sum1 & Word_LoMask) << 32);
-  const __uint128_t r1 = (sum0 >> 64) + ((sum1 >> 32) & Word_FullMask) +
+  const tu_int r0 = (sum0 & Word_FullMask) + ((sum1 & Word_LoMask) << 32);
+  const tu_int r1 = (sum0 >> 64) + ((sum1 >> 32) & Word_FullMask) +
                          (sum2 & Word_FullMask) + ((sum3 << 32) & Word_HiMask);
 
   *lo = r0 + (r1 << 64);
@@ -196,7 +197,7 @@ typedef long double fp_t;
     (defined(QUAD_PRECISION) && defined(CRT_HAS_TF_MODE))
 #define typeWidth (sizeof(rep_t) * CHAR_BIT)
 
-static __inline rep_t toRep(fp_t x) {
+static inline rep_t toRep(fp_t x) {
   const union {
     fp_t f;
     rep_t i;
@@ -204,7 +205,7 @@ static __inline rep_t toRep(fp_t x) {
   return rep.i;
 }
 
-static __inline fp_t fromRep(rep_t x) {
+static inline fp_t fromRep(rep_t x) {
   const union {
     fp_t f;
     rep_t i;
@@ -227,13 +228,13 @@ static __inline fp_t fromRep(rep_t x) {
 #define quietBit (implicitBit >> 1)
 #define qnanRep (exponentMask | quietBit)
 
-static __inline int normalize(rep_t *significand) {
+static inline int normalize(rep_t *significand) {
   const int shift = rep_clz(*significand) - rep_clz(implicitBit);
   *significand <<= shift;
   return 1 - shift;
 }
 
-static __inline void wideLeftShift(rep_t *hi, rep_t *lo, unsigned int count) {
+static inline void wideLeftShift(rep_t *hi, rep_t *lo, unsigned int count) {
   *hi = *hi << count | *lo >> (typeWidth - count);
   *lo = *lo << count;
 }
@@ -241,7 +242,7 @@ static __inline void wideLeftShift(rep_t *hi, rep_t *lo, unsigned int count) {
 // int が rep_t より広いと（Nocturne の int は 64 bit で、binary32 の rep_t は
 // 式の中で int に広がる）、左へ送った bit が rep_t の外に残るので、見る前に
 // rep_t へ戻す。
-static __inline void wideRightShiftWithSticky(rep_t *hi, rep_t *lo,
+static inline void wideRightShiftWithSticky(rep_t *hi, rep_t *lo,
                                               unsigned int count) {
   if (count < typeWidth) {
     const bool sticky = (rep_t)(*lo << (typeWidth - count)) != 0;
@@ -267,7 +268,7 @@ static __inline void wideRightShiftWithSticky(rep_t *hi, rep_t *lo,
 // pulling in a libm dependency from compiler-rt, but is not meant to replace
 // it (i.e. code calling logb() should get the one from libm, not this), hence
 // the __compiler_rt prefix.
-static __inline fp_t __compiler_rt_logbX(fp_t x) {
+static inline fp_t __compiler_rt_logbX(fp_t x) {
   rep_t rep = toRep(x);
   int exp = (rep & exponentMask) >> significandBits;
 
@@ -299,7 +300,7 @@ static __inline fp_t __compiler_rt_logbX(fp_t x) {
 
 // Avoid using scalbn from libm. Unlike libc/libm scalbn, this function never
 // sets errno on underflow/overflow.
-static __inline fp_t __compiler_rt_scalbnX(fp_t x, int y) {
+static inline fp_t __compiler_rt_scalbnX(fp_t x, int y) {
   const rep_t rep = toRep(x);
   int exp = (rep & exponentMask) >> significandBits;
 
@@ -313,7 +314,7 @@ static __inline fp_t __compiler_rt_scalbnX(fp_t x, int y) {
     sig &= ~implicitBit; // clear the implicit bit again
   }
 
-  if (__builtin_sadd_overflow(exp, y, &exp)) {
+  if (ckd_add(&exp, exp, y)) {
     // Saturate the exponent, which will guarantee an underflow/overflow below.
     exp = (y >= 0) ? INT_MAX : INT_MIN;
   }
@@ -340,7 +341,7 @@ static __inline fp_t __compiler_rt_scalbnX(fp_t x, int y) {
 #endif // !defined(QUAD_PRECISION) || defined(CRT_HAS_IEEE_TF)
 
 // Avoid using fmax from libm.
-static __inline fp_t __compiler_rt_fmaxX(fp_t x, fp_t y) {
+static inline fp_t __compiler_rt_fmaxX(fp_t x, fp_t y) {
   // If either argument is NaN, return the other argument. If both are NaN,
   // arbitrarily return the second one. Otherwise, if both arguments are +/-0,
   // arbitrarily return the first one.
@@ -351,22 +352,22 @@ static __inline fp_t __compiler_rt_fmaxX(fp_t x, fp_t y) {
 
 #if defined(SINGLE_PRECISION)
 
-static __inline fp_t __compiler_rt_logbf(fp_t x) {
+static inline fp_t __compiler_rt_logbf(fp_t x) {
   return __compiler_rt_logbX(x);
 }
-static __inline fp_t __compiler_rt_scalbnf(fp_t x, int y) {
+static inline fp_t __compiler_rt_scalbnf(fp_t x, int y) {
   return __compiler_rt_scalbnX(x, y);
 }
 
 #elif defined(DOUBLE_PRECISION)
 
-static __inline fp_t __compiler_rt_logb(fp_t x) {
+static inline fp_t __compiler_rt_logb(fp_t x) {
   return __compiler_rt_logbX(x);
 }
-static __inline fp_t __compiler_rt_scalbn(fp_t x, int y) {
+static inline fp_t __compiler_rt_scalbn(fp_t x, int y) {
   return __compiler_rt_scalbnX(x, y);
 }
-static __inline fp_t __compiler_rt_fmax(fp_t x, fp_t y) {
+static inline fp_t __compiler_rt_fmax(fp_t x, fp_t y) {
 #if defined(__aarch64__) || defined(__arm64ec__)
   // Use __builtin_fmax which turns into an fmaxnm instruction on AArch64.
   return __builtin_fmax(x, y);
@@ -380,13 +381,13 @@ static __inline fp_t __compiler_rt_fmax(fp_t x, fp_t y) {
 // The generic implementation only works for ieee754 floating point. For other
 // floating point types, continue to rely on the libm implementation for now.
 #if defined(CRT_HAS_IEEE_TF)
-static __inline tf_float __compiler_rt_logbtf(tf_float x) {
+static inline tf_float __compiler_rt_logbtf(tf_float x) {
   return __compiler_rt_logbX(x);
 }
-static __inline tf_float __compiler_rt_scalbntf(tf_float x, int y) {
+static inline tf_float __compiler_rt_scalbntf(tf_float x, int y) {
   return __compiler_rt_scalbnX(x, y);
 }
-static __inline tf_float __compiler_rt_fmaxtf(tf_float x, tf_float y) {
+static inline tf_float __compiler_rt_fmaxtf(tf_float x, tf_float y) {
   return __compiler_rt_fmaxX(x, y);
 }
 #define __compiler_rt_logbl __compiler_rt_logbtf
@@ -395,13 +396,13 @@ static __inline tf_float __compiler_rt_fmaxtf(tf_float x, tf_float y) {
 #define crt_fabstf crt_fabsf128
 #define crt_copysigntf crt_copysignf128
 #elif defined(CRT_LDBL_128BIT)
-static __inline tf_float __compiler_rt_logbtf(tf_float x) {
+static inline tf_float __compiler_rt_logbtf(tf_float x) {
   return crt_logbl(x);
 }
-static __inline tf_float __compiler_rt_scalbntf(tf_float x, int y) {
+static inline tf_float __compiler_rt_scalbntf(tf_float x, int y) {
   return crt_scalbnl(x, y);
 }
-static __inline tf_float __compiler_rt_fmaxtf(tf_float x, tf_float y) {
+static inline tf_float __compiler_rt_fmaxtf(tf_float x, tf_float y) {
   return crt_fmaxl(x, y);
 }
 #define __compiler_rt_logbl crt_logbl

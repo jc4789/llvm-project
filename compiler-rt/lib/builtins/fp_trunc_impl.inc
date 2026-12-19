@@ -42,7 +42,7 @@
 // 80-bit format. In particular, for the destination type dstSigFracBits may be
 // not equal to dstSigBits. The source type is assumed to be one of IEEE-754
 // standard types.
-static __inline dst_t __truncXfYf2__(src_t a) {
+static inline dst_t __truncXfYf2__(src_t a) {
   // Various constants whose values follow from the type parameters.
   // Any reasonable optimizer will fold and propagate all of these.
   const int srcInfExp = (1 << srcExpBits) - 1;

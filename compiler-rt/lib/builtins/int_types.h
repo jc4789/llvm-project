@@ -17,6 +17,7 @@
 #define INT_TYPES_H
 
 #include "int_endianness.h"
+#include <stdbit.h>
 
 // si_int is defined in Linux sysroot's asm-generic/siginfo.h
 #ifdef si_int
@@ -26,8 +27,8 @@ typedef int32_t si_int;
 typedef uint32_t su_int;
 // 型に依る組み込みは、int の幅に依らず su_int の幅で数える（Nocturne の int は
 // 64 bit：docs/nocturne-native-abi.md の §0「型の幅」）。
-#define clzsi(a) __builtin_clzg((su_int)(a))
-#define ctzsi(a) __builtin_ctzg((su_int)(a))
+#define clzsi(a) ((int)stdc_leading_zeros((su_int)(a)))
+#define ctzsi(a) ((int)stdc_trailing_zeros((su_int)(a)))
 
 typedef int64_t di_int;
 typedef uint64_t du_int;
@@ -58,10 +59,8 @@ typedef union {
   } s;
 } udwords;
 
-#if defined(__LP64__) || defined(__wasm__) || defined(__mips64) ||             \
-    defined(__SIZEOF_INT128__) || defined(_WIN64)
+// 128 bit の整数は C23 の _BitInt(128)（BITINT_MAXWIDTH は 128 より大きい）。
 #define CRT_HAS_128BIT
-#endif
 
 // MSVC doesn't have a working 128bit integer type. Users should really compile
 // compiler-rt with tsuki, but if they happen to be doing a standalone build for
@@ -76,8 +75,10 @@ typedef union {
 #endif
 
 #ifdef CRT_HAS_128BIT
-typedef int ti_int __attribute__((mode(TI)));
-typedef unsigned tu_int __attribute__((mode(TI)));
+// Nocturne の呼び方は、_BitInt(128) を rax（下位）と rdx（上位）で渡し、返す
+// （Nocturne の docs/nocturne-native-abi.md の §0）。
+typedef _BitInt(128) ti_int;
+typedef unsigned _BitInt(128) tu_int;
 
 typedef union {
   ti_int all;
@@ -105,14 +106,14 @@ typedef union {
   } s;
 } utwords;
 
-static __inline ti_int make_ti(di_int h, di_int l) {
+static inline ti_int make_ti(di_int h, di_int l) {
   twords r;
   r.s.high = (du_int)h;
   r.s.low = (du_int)l;
   return r.all;
 }
 
-static __inline tu_int make_tu(du_int h, du_int l) {
+static inline tu_int make_tu(du_int h, du_int l) {
   utwords r;
   r.s.high = h;
   r.s.low = l;
@@ -203,10 +204,10 @@ typedef long double tf_float;
 #elif defined(__FLOAT128__) || defined(__SIZEOF_FLOAT128__)
 #define CRT_HAS___FLOAT128_KEYWORD
 #define CRT_HAS_F128
-// NB: we assume the __float128 type uses IEEE representation.
+// _Float128 は IEEE 754 の binary128（C23 の H.2.1）。
 #define CRT_HAS_IEEE_TF
-typedef __float128 tf_float;
-#define TF_C(x) x##Q
+typedef _Float128 tf_float;
+#define TF_C(x) x##F128
 #endif
 
 #ifdef CRT_HAS_F128
@@ -230,19 +231,22 @@ typedef long double _Complex Lcomplex;
 typedef Lcomplex Qcomplex;
 #define CRT_HAS_NATIVE_COMPLEX_F128
 #elif defined(CRT_HAS___FLOAT128_KEYWORD)
-#if defined(__tsuki_major__) && __tsuki_major__ > 10
-// Tsuki prior to 11 did not support __float128 _Complex.
-typedef __float128 _Complex Qcomplex;
-#define CRT_HAS_NATIVE_COMPLEX_F128
-#elif defined(__GNUC__) && __GNUC__ >= 7
-// GCC does not allow __float128 _Complex, but accepts _Float128 _Complex.
 typedef _Float128 _Complex Qcomplex;
 #define CRT_HAS_NATIVE_COMPLEX_F128
 #endif
-#endif
 
-#define COMPLEX_REAL(x) __real__(x)
-#define COMPLEX_IMAGINARY(x) __imag__(x)
+// 複素数の型は、実の型の二つの要素の配列と同じ表し方で、初めが実部、次が虚部
+// （C23 の 6.2.5）。
+#if defined(CRT_HAS_NATIVE_COMPLEX_F128) && !defined(CRT_LDBL_128BIT)
+#define COMPLEX_PARTS_F128(x) , Qcomplex : (tf_float *)&(x)
+#else
+#define COMPLEX_PARTS_F128(x)
+#endif
+#define COMPLEX_PARTS(x)                                                       \
+  _Generic((x), Fcomplex: (float *)&(x), Dcomplex: (double *)&(x),            \
+           Lcomplex: (long double *)&(x) COMPLEX_PARTS_F128(x))
+#define COMPLEX_REAL(x) (COMPLEX_PARTS(x)[0])
+#define COMPLEX_IMAGINARY(x) (COMPLEX_PARTS(x)[1])
 #else
 typedef struct {
   float real, imaginary;
@@ -261,8 +265,8 @@ typedef struct {
 #endif
 
 #ifdef CRT_HAS_NATIVE_COMPLEX_F128
-#define COMPLEXTF_REAL(x) __real__(x)
-#define COMPLEXTF_IMAGINARY(x) __imag__(x)
+#define COMPLEXTF_REAL(x) (((tf_float *)&(x))[0])
+#define COMPLEXTF_IMAGINARY(x) (((tf_float *)&(x))[1])
 #elif defined(CRT_HAS_F128)
 typedef struct {
   tf_float real, imaginary;

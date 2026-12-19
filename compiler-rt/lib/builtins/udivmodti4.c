@@ -11,6 +11,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "int_lib.h"
+#include <tsuki/x86.h>
 
 #ifdef CRT_HAS_128BIT
 
@@ -31,7 +32,7 @@ static inline du_int udiv128by64to64default(du_int u1, du_int u0, du_int v,
   du_int rhat;                                    // A remainder
   si_int s;                                       // Shift amount for normalization
 
-  s = __builtin_clzll(v);
+  s = (int)stdc_leading_zeros_ull(v);
   if (s > 0) {
     // Normalize the divisor.
     v = v << s;
@@ -84,11 +85,7 @@ static inline du_int udiv128by64to64default(du_int u1, du_int u0, du_int v,
 static inline du_int udiv128by64to64(du_int u1, du_int u0, du_int v,
                                      du_int *r) {
 #if defined(__x86_64__) && !defined(__arm64ec__)
-  du_int result;
-  __asm__("div{q} %[v]"
-          : "=a"(result), "=d"(*r)
-          : [ v ] "r"(v), "a"(u0), "d"(u1));
-  return result;
+  return tsuki_x86_divide(u1, u0, v, r);
 #else
   return udiv128by64to64default(u1, u0, v, r);
 #endif
@@ -132,7 +129,7 @@ COMPILER_RT_ABI tu_int __udivmodti4(tu_int a, tu_int b, tu_int *rem) {
   }
   // 0 <= shift <= 63.
   si_int shift =
-      __builtin_clzll(divisor.s.high) - __builtin_clzll(dividend.s.high);
+      (int)stdc_leading_zeros_ull(divisor.s.high) - (int)stdc_leading_zeros_ull(dividend.s.high);
   divisor.all <<= shift;
   quotient.s.high = 0;
   quotient.s.low = 0;

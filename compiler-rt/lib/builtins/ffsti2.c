@@ -23,9 +23,9 @@ COMPILER_RT_ABI int __ffsti2(ti_int a) {
   if (x.s.low == 0) {
     if (x.s.high == 0)
       return 0;
-    return __builtin_ctzll(x.s.high) + (1 + sizeof(di_int) * CHAR_BIT);
+    return (int)stdc_trailing_zeros_ull(x.s.high) + (1 + sizeof(di_int) * CHAR_BIT);
   }
-  return __builtin_ctzll(x.s.low) + 1;
+  return (int)stdc_trailing_zeros_ull(x.s.low) + 1;
 }
 
 #endif // CRT_HAS_128BIT

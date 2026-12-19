@@ -14,6 +14,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "../fp_mode.h"
+#include <immintrin.h>
 
 // MXCSR の丸めの制御（RC）は bit 14〜13 で、符号化は x87 と同じ（SDM vol. 1 の
 // 10.2.3 と表 4-9）。
@@ -25,7 +26,7 @@
 #define MXCSR_RC_TOWARDZERO 0x3
 
 CRT_FE_ROUND_MODE __fe_getround(void) {
-  switch ((__builtin_ia32_stmxcsr() >> MXCSR_RC_SHIFT) & MXCSR_RC_MASK) {
+  switch ((_mm_getcsr() >> MXCSR_RC_SHIFT) & MXCSR_RC_MASK) {
   case MXCSR_RC_DOWNWARD:
     return CRT_FE_DOWNWARD;
   case MXCSR_RC_UPWARD:

@@ -37,13 +37,13 @@ static const int srcSigFracBits = 52;
 // srcBits - srcSigFracBits - 1
 static const int srcExpBits = 11;
 
-static inline int src_rep_t_clz_impl(src_rep_t a) { return __builtin_clzll(a); }
+static inline int src_rep_t_clz_impl(src_rep_t a) { return (int)stdc_leading_zeros_ull(a); }
 #define src_rep_t_clz src_rep_t_clz_impl
 
 #elif defined SRC_80
 typedef xf_float src_t;
-typedef __uint128_t src_rep_t;
-#define SRC_REP_C (__uint128_t)
+typedef tu_int src_rep_t;
+#define SRC_REP_C (tu_int)
 // sign bit, exponent and significand occupy the lower 80 bits.
 static const int srcBits = 80;
 static const int srcSigFracBits = 63;
@@ -66,7 +66,7 @@ static const int srcSigFracBits = 10;
 // srcBits - srcSigFracBits - 1
 static const int srcExpBits = 5;
 
-static inline int src_rep_t_clz_impl(src_rep_t a) { return __builtin_clzg(a); }
+static inline int src_rep_t_clz_impl(src_rep_t a) { return (int)stdc_leading_zeros(a); }
 #define src_rep_t_clz src_rep_t_clz_impl
 
 #elif defined SRC_BFLOAT16
@@ -82,7 +82,7 @@ static const int srcSigFracBits = 7;
 // -1 accounts for the sign bit.
 // srcBits - srcSigFracBits - 1
 static const int srcExpBits = 8;
-static inline int src_rep_t_clz_impl(src_rep_t a) { return __builtin_clzg(a); }
+static inline int src_rep_t_clz_impl(src_rep_t a) { return (int)stdc_leading_zeros(a); }
 #define src_rep_t_clz src_rep_t_clz_impl
 
 #else
@@ -111,8 +111,8 @@ static const int dstExpBits = 11;
 
 #elif defined DST_QUAD
 typedef tf_float dst_t;
-typedef __uint128_t dst_rep_t;
-#define DST_REP_C (__uint128_t)
+typedef tu_int dst_rep_t;
+#define DST_REP_C (tu_int)
 static const int dstBits = sizeof(dst_t) * CHAR_BIT;
 static const int dstSigFracBits = 112;
 // -1 accounts for the sign bit.

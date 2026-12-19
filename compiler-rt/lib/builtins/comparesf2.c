@@ -47,13 +47,13 @@ COMPILER_RT_ABI CMP_RESULT __lesf2(fp_t a, fp_t b) { return __leXf2__(a, b); }
 // Alias for libgcc compatibility
 COMPILER_RT_ALIAS(__lesf2, __cmpsf2)
 #endif
-COMPILER_RT_ALIAS(__lesf2, __eqsf2)
-COMPILER_RT_ALIAS(__lesf2, __ltsf2)
-COMPILER_RT_ALIAS(__lesf2, __nesf2)
+COMPILER_RT_ABI CMP_RESULT __eqsf2(fp_t a, fp_t b) { return __leXf2__(a, b); }
+COMPILER_RT_ABI CMP_RESULT __ltsf2(fp_t a, fp_t b) { return __leXf2__(a, b); }
+COMPILER_RT_ABI CMP_RESULT __nesf2(fp_t a, fp_t b) { return __leXf2__(a, b); }
 
 COMPILER_RT_ABI CMP_RESULT __gesf2(fp_t a, fp_t b) { return __geXf2__(a, b); }
 
-COMPILER_RT_ALIAS(__gesf2, __gtsf2)
+COMPILER_RT_ABI CMP_RESULT __gtsf2(fp_t a, fp_t b) { return __geXf2__(a, b); }
 
 COMPILER_RT_ABI CMP_RESULT __unordsf2(fp_t a, fp_t b) {
   return __unordXf2__(a, b);

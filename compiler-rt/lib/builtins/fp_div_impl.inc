@@ -32,7 +32,7 @@
 #error At least one full iteration is required
 #endif
 
-static __inline fp_t __divXf3__(fp_t a, fp_t b) {
+static inline fp_t __divXf3__(fp_t a, fp_t b) {
 
   const unsigned int aExponent = toRep(a) >> significandBits & maxExponent;
   const unsigned int bExponent = toRep(b) >> significandBits & maxExponent;

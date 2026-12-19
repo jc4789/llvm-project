@@ -33,7 +33,7 @@
 // docs/fix-nos-plan.md の 4.3）。ブートローダー（UEFI のアプリケーション）は
 // エクスポートを持てない（nos-link の --kind=uefi が断る）ので、その組みは
 // COMPILER_RT_EXPORT を定義しない。
-#define COMPILER_RT_ABI __attribute__((__nocturne_export__))
+#define COMPILER_RT_ABI [[nocturne::export]]
 #else
 #define COMPILER_RT_ABI
 #endif
@@ -45,6 +45,11 @@
 #define NOINLINE __declspec(noinline)
 #define NORETURN __declspec(noreturn)
 #define UNUSED
+#elif defined(__nocturne__)
+#define ALWAYS_INLINE [[tsuki::always_inline]]
+#define NOINLINE [[tsuki::noinline]]
+#define NORETURN [[noreturn]]
+#define UNUSED [[maybe_unused]]
 #else
 #define ALWAYS_INLINE __attribute__((always_inline))
 #define NOINLINE __attribute__((noinline))
@@ -56,8 +61,11 @@
 #define XSTR(a) STR(a)
 #define SYMBOL_NAME(name) XSTR(__USER_LABEL_PREFIX__) #name
 
-#if defined(__ELF__) || defined(__MINGW32__) || defined(__wasm__) ||           \
-    defined(_AIX) || defined(__CYGWIN__) || defined(__nocturne__)
+#if defined(__nocturne__)
+// Nocturne の builtins は別名を持たない：二つの名前の要る関数は、両方を関数として
+// 書く。
+#elif defined(__ELF__) || defined(__MINGW32__) || defined(__wasm__) ||         \
+    defined(_AIX) || defined(__CYGWIN__)
 #define COMPILER_RT_ALIAS(name, aliasname) \
   COMPILER_RT_ABI __typeof(name) aliasname __attribute__((__alias__(#name)));
 #elif defined(__APPLE__)
@@ -127,14 +135,14 @@ COMPILER_RT_ABI tu_int __udivmodti4(tu_int a, tu_int b, tu_int *rem);
 #if defined(_MSC_VER) && !defined(__tsuki__)
 #include <intrin.h>
 
-static int __inline __builtin_ctz(uint32_t value) {
+static int inline __builtin_ctz(uint32_t value) {
   unsigned long trailing_zero = 0;
   if (_BitScanForward(&trailing_zero, value))
     return trailing_zero;
   return 32;
 }
 
-static int __inline __builtin_clz(uint32_t value) {
+static int inline __builtin_clz(uint32_t value) {
   unsigned long leading_zero = 0;
   if (_BitScanReverse(&leading_zero, value))
     return 31 - leading_zero;
@@ -142,14 +150,14 @@ static int __inline __builtin_clz(uint32_t value) {
 }
 
 #if defined(_M_ARM) || defined(_M_X64)
-static int __inline __builtin_clzll(uint64_t value) {
+static int inline __builtin_clzll(uint64_t value) {
   unsigned long leading_zero = 0;
   if (_BitScanReverse64(&leading_zero, value))
     return 63 - leading_zero;
   return 64;
 }
 #else
-static int __inline __builtin_clzll(uint64_t value) {
+static int inline __builtin_clzll(uint64_t value) {
   if (value == 0)
     return 64;
   uint32_t msh = (uint32_t)(value >> 32);
@@ -162,7 +170,7 @@ static int __inline __builtin_clzll(uint64_t value) {
 
 #define __builtin_clzl __builtin_clzll
 
-static bool __inline __builtin_sadd_overflow(int x, int y, int *result) {
+static bool inline __builtin_sadd_overflow(int x, int y, int *result) {
   if ((x < 0) != (y < 0)) {
     *result = x + y;
     return false;

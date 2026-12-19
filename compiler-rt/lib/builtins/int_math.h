@@ -19,99 +19,67 @@
 #ifndef INT_MATH_H
 #define INT_MATH_H
 
-#ifndef __has_builtin
-#define __has_builtin(x) 0
-#endif
-
-#if defined(_MSC_VER) && !defined(__tsuki__)
+// 分類と符号と絶対値は、<math.h> の型で選ぶマクロと関数（C23 の 7.12）。tsuki は
+// copysign と fabs をライブラリーの関数として呼ばず、命令にする。
+#include "int_types.h"
 #include <math.h>
-#include <stdlib.h>
-#endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
-#define CRT_INFINITY INFINITY
-#else
 #if defined(DOUBLE_PRECISION)
-#define CRT_INFINITY __builtin_huge_val()
+#define CRT_INFINITY HUGE_VAL
 #else
-#define CRT_INFINITY __builtin_huge_valf()
-#endif
+#define CRT_INFINITY HUGE_VALF
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
-#define crt_isfinite(x) _finite((x))
-#define crt_isinf(x) !_finite((x))
-#define crt_isnan(x) _isnan((x))
-#else
-// Define crt_isfinite in terms of the builtin if available, otherwise provide
-// an alternate version in terms of our other functions. This supports some
-// versions of GCC which didn't have __builtin_isfinite.
-#if __has_builtin(__builtin_isfinite)
-#define crt_isfinite(x) __builtin_isfinite((x))
-#elif defined(__GNUC__)
+#if defined(CRT_HAS_IEEE_TF) && !defined(CRT_LDBL_128BIT)
+// _Float128 は <math.h> の型に無いので、binary128 の bit で分ける（C23 の H.2.1：
+// 符号 1 bit、指数 15 bit、仮数 112 bit）。
+#define CRT_F128_SIGN ((tu_int)1 << 127)
+#define CRT_F128_INFINITY ((tu_int)0x7FFF << 112)
+typedef union {
+  tu_int bits;
+  tf_float f;
+} crt_f128_bits;
+static inline tu_int crt_magnitudef128(tf_float x) {
+  crt_f128_bits b = {.f = x};
+  return b.bits & ~CRT_F128_SIGN;
+}
+static inline int crt_isfinitef128(tf_float x) {
+  return crt_magnitudef128(x) < CRT_F128_INFINITY;
+}
+static inline int crt_isinff128(tf_float x) {
+  return crt_magnitudef128(x) == CRT_F128_INFINITY;
+}
+static inline int crt_isnanf128(tf_float x) {
+  return crt_magnitudef128(x) > CRT_F128_INFINITY;
+}
+static inline tf_float crt_fabsf128(tf_float x) {
+  crt_f128_bits b = {.f = x};
+  b.bits &= ~CRT_F128_SIGN;
+  return b.f;
+}
+static inline tf_float crt_copysignf128(tf_float x, tf_float y) {
+  crt_f128_bits m = {.f = x}, s = {.f = y};
+  m.bits = (m.bits & ~CRT_F128_SIGN) | (s.bits & CRT_F128_SIGN);
+  return m.f;
+}
 #define crt_isfinite(x)                                                        \
-  __extension__(({                                                             \
-    __typeof((x)) x_ = (x);                                                    \
-    !crt_isinf(x_) && !crt_isnan(x_);                                          \
-  }))
+  _Generic((x), tf_float: crt_isfinitef128((tf_float)(x)), default: isfinite(x))
+#define crt_isinf(x)                                                           \
+  _Generic((x), tf_float: crt_isinff128((tf_float)(x)), default: isinf(x))
+#define crt_isnan(x)                                                           \
+  _Generic((x), tf_float: crt_isnanf128((tf_float)(x)), default: isnan(x))
 #else
-#error "Do not know how to check for infinity"
-#endif // __has_builtin(__builtin_isfinite)
-#define crt_isinf(x) __builtin_isinf((x))
-#define crt_isnan(x) __builtin_isnan((x))
-#endif // _MSC_VER
+#define crt_isfinite(x) isfinite((x))
+#define crt_isinf(x) isinf((x))
+#define crt_isnan(x) isnan((x))
+#endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
 #define crt_copysign(x, y) copysign((x), (y))
 #define crt_copysignf(x, y) copysignf((x), (y))
 #define crt_copysignl(x, y) copysignl((x), (y))
-#else
-#define crt_copysign(x, y) __builtin_copysign((x), (y))
-#define crt_copysignf(x, y) __builtin_copysignf((x), (y))
-#define crt_copysignl(x, y) __builtin_copysignl((x), (y))
-// We define __has_builtin to always return 0 for GCC versions below 10,
-// but __builtin_copysignf128 is available since version 7.
-#if __has_builtin(__builtin_copysignf128) ||                                   \
-    (defined(__GNUC__) && __GNUC__ >= 7)
-#define crt_copysignf128(x, y) __builtin_copysignf128((x), (y))
-#elif __has_builtin(__builtin_copysignq)
-#define crt_copysignf128(x, y) __builtin_copysignq((x), (y))
-#endif
-#endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
 #define crt_fabs(x) fabs((x))
 #define crt_fabsf(x) fabsf((x))
-#define crt_fabsl(x) fabs((x))
-#else
-#define crt_fabs(x) __builtin_fabs((x))
-#define crt_fabsf(x) __builtin_fabsf((x))
-#define crt_fabsl(x) __builtin_fabsl((x))
-// We define __has_builtin to always return 0 for GCC versions below 10,
-// but __builtin_fabsf128 is available since version 7.
-#if __has_builtin(__builtin_fabsf128) || (defined(__GNUC__) && __GNUC__ >= 7)
-#define crt_fabsf128(x) __builtin_fabsf128((x))
-#elif __has_builtin(__builtin_fabsq)
-#define crt_fabsf128(x) __builtin_fabsq((x))
-#endif
-#endif
-
-#if defined(_MSC_VER) && !defined(__tsuki__)
-#define crt_fmaxl(x, y) __max((x), (y))
-#else
-#define crt_fmaxl(x, y) __builtin_fmaxl((x), (y))
-#endif
-
-#if defined(_MSC_VER) && !defined(__tsuki__)
-#define crt_logbl(x) logbl((x))
-#else
-#define crt_logbl(x) __builtin_logbl((x))
-#endif
-
-#if defined(_MSC_VER) && !defined(__tsuki__)
-#define crt_scalbnl(x, y) scalbnl((x), (y))
-#else
-#define crt_scalbnl(x, y) __builtin_scalbnl((x), (y))
-#endif
+#define crt_fabsl(x) fabsl((x))
 
 #endif // INT_MATH_H
