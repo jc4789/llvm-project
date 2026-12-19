@@ -8,8 +8,8 @@
 //===----------------------------------------------------------------------===//
 //
 // Nocturne の私的な記憶は番地の予約（docs/nocturne-native-abi.md §7）で、頁は 0 で始まり、
-// 触れられないか、読めるか、読み書きできる。実行できる頁は予約に無く、sandbox 内の
-// コードの領域（CodeRegion：n_code_install / N_SANDBOX_CODE_REMOVE）だけが作る。
+// 触れられないか、読めるか、読み書きできる。実行できる頁は予約に無く、コードの領域
+// （CodeRegion：n_code_install・n_code_remove）だけが作る。
 //
 //===----------------------------------------------------------------------===//
 
@@ -152,8 +152,7 @@ CodeRegion &CodeRegion::operator=(CodeRegion &&Other) {
   if (this == &Other)
     return *this;
   if (Base) {
-    struct n_range Range = {reinterpret_cast<uint64_t>(Base), Size};
-    (void)n_handle_call(0, N_SANDBOX_CODE_REMOVE, &Range, sizeof Range);
+    (void)n_code_remove(0, reinterpret_cast<uint64_t>(Base), Size);
     (void)n_memory_release(0, Base, Size);
   }
   Base = std::exchange(Other.Base, nullptr);
@@ -164,8 +163,7 @@ CodeRegion &CodeRegion::operator=(CodeRegion &&Other) {
 // 閉じると、入れた区画を外し、予約を返す。
 CodeRegion::~CodeRegion() {
   if (Base) {
-    struct n_range Range = {reinterpret_cast<uint64_t>(Base), Size};
-    (void)n_handle_call(0, N_SANDBOX_CODE_REMOVE, &Range, sizeof Range);
+    (void)n_code_remove(0, reinterpret_cast<uint64_t>(Base), Size);
     (void)n_memory_release(0, Base, Size);
   }
 }
@@ -226,8 +224,7 @@ std::error_code CodeRegion::remove(size_t Offset, size_t NumBytes) {
     return std::error_code();
   if (!Base)
     return make_error_code(errc::invalid_argument);
-  struct n_range Range = {reinterpret_cast<uint64_t>(Base) + Offset, NumBytes};
-  n_result R = n_handle_call(0, N_SANDBOX_CODE_REMOVE, &Range, sizeof Range);
+  n_result R = n_code_remove(0, reinterpret_cast<uint64_t>(Base) + Offset, NumBytes);
   if (R < 0)
     return nocturne::errorCode(R);
   return std::error_code();

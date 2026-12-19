@@ -176,8 +176,8 @@ namespace sys {
 
 #if defined(__nocturne__)
   /// Nocturne のコードの領域（docs/nocturne-native-abi.md §7 の n_code_install と
-  /// N_SANDBOX_CODE_REMOVE）。Nocturne の予約頁に実行の権利は無く、実行できる頁を
-  /// 作るのは sandbox 内の入れ（install）だけである。JIT は先に sandbox 内の番地を
+  /// n_code_remove）。Nocturne の予約頁に実行の権利は無く、実行できる頁を作るのは
+  /// コードの領域への入れ（install）だけである。JIT は先に N_MEMORY_NONE の番地を
   /// 予約し、別の書ける記憶にコードを組んでから、カーネルに新しい頁へコピーさせる。
   /// 入れた頁は外す（remove）まで変わらず、領域を壊すと番地が返る。
   class LLVM_ABI CodeRegion {
