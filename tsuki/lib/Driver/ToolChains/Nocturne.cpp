@@ -1188,7 +1188,8 @@ void Nocturne::AddTsukiSystemIncludeArgs(const ArgList &DriverArgs,
 void Nocturne::AddTsukiCXXStdlibIncludeArgs(const ArgList &DriverArgs,
                                             ArgStringList &CC1Args) const {
   // C++ の標準ライブラリーの見出しは、コンパイラーの組み込みの見出しの c++
-  // （2.3）。C の見出しを包むので、プログラムのフォルダーより前に探す。
+  // （2.3）。C の見出しを包むので、プログラムのフォルダーより前に探す。持つ物は
+  // 環境で決まる（__config_site が __STDC_HOSTED__ で選ぶ）。
   if (BuiltinIncludesEnabled) {
     SmallString<128> P(getDriver().ResourceDir);
     llvm::sys::path::append(P, "include", "c++");

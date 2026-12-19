@@ -10601,7 +10601,8 @@ parameter of the same function or an integer member of the same structure.
 def NocturneHandleDocs : Documentation {
   let Category = DocCatFunction;
   let Content = [{
-``[[nocturne::handle("type")]]`` on a handle parameter, member, or function
-result states the name of the object type the handle refers to.
+``[[nocturne::handle("type")]]`` on a handle (an integer) or a pointer to
+handles, as a parameter, member, or function result, states the name of the
+object type the handles refer to.
   }];
 }

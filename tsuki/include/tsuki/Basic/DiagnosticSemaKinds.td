@@ -13531,7 +13531,8 @@ def err_nocturne_slice_count_missing : Error<
 def err_nocturne_slice_count_type : Error<
   "'nocturne::slice' count '%0' has type %1; the count is an integer">;
 def err_nocturne_handle_type : Error<
-  "'nocturne::handle' applies to a handle, which is an integer; %0 is not">;
+  "'nocturne::handle' applies to a handle (an integer) or a pointer to "
+  "handles; %0 is neither">;
 def err_nocturne_table_not_constant : Error<
   "'nocturne::table' requires a constant definition with static storage">;
 def err_nocturne_attr_internal_linkage : Error<

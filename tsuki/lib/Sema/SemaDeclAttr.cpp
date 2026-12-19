@@ -6979,8 +6979,10 @@ static void handleNocturneHandleAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
   StringRef Type;
   if (!checkNocturneAnnotationName(S, AL, Type))
     return;
+  // ハンドルか、ハンドルを指すポインター（書き出す先と並び）。
   QualType T = nocturneAnnotatedType(D);
-  if (!T->isDependentType() && !T->isIntegerType()) {
+  QualType Handle = T->isPointerType() ? T->getPointeeType() : T;
+  if (!Handle->isDependentType() && !Handle->isIntegerType()) {
     S.Diag(AL.getLoc(), diag::err_nocturne_handle_type) << T;
     return;
   }
