@@ -14,6 +14,10 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/properties/types.h" // LIBC_TYPES_HAS_INT128
 
+#if defined(__nocturne__)
+#include <stdint.h> // int32_t
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
@@ -29,7 +33,7 @@ public:
   LIBC_INLINE_VAR static constexpr bool value =
       __is_unqualified_any_of<T,
 #ifdef __nocturne__
-                              __int32, unsigned __int32,
+                              int32_t, uint32_t,
 #endif
 #ifdef LIBC_TYPES_HAS_INT128
                               __int128_t, __uint128_t,

@@ -17,7 +17,11 @@
 //
 // TODO: Update C23 `_Float128` type detection again when tsuki supports it.
 //   https://github.com/llvm/llvm-project/issues/80195
-#if defined(__STDC_IEC_60559_BFP__) && !defined(__tsuki__) &&                  \
+#if defined(__nocturne__)
+// Nocturne の tsuki は C と C++ で C23 の _Float128（H.2.1）を持つ。
+#define LIBC_TYPES_HAS_FLOAT128
+typedef _Float128 float128;
+#elif defined(__STDC_IEC_60559_BFP__) && !defined(__tsuki__) &&                \
     !defined(__cplusplus)
 #define LIBC_TYPES_HAS_FLOAT128
 typedef _Float128 float128;

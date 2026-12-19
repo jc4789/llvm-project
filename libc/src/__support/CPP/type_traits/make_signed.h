@@ -12,6 +12,10 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/properties/types.h" // LIBC_TYPES_HAS_INT128
 
+#if defined(__nocturne__)
+#include <stdint.h> // int32_t
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
@@ -30,8 +34,8 @@ template <> struct make_signed<unsigned long> : type_identity<long> {};
 template <>
 struct make_signed<unsigned long long> : type_identity<long long> {};
 #ifdef __nocturne__
-template <> struct make_signed<__int32> : type_identity<__int32> {};
-template <> struct make_signed<unsigned __int32> : type_identity<__int32> {};
+template <> struct make_signed<int32_t> : type_identity<int32_t> {};
+template <> struct make_signed<uint32_t> : type_identity<int32_t> {};
 #endif
 #ifdef LIBC_TYPES_HAS_INT128
 template <> struct make_signed<__int128_t> : type_identity<__int128_t> {};

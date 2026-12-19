@@ -20,7 +20,7 @@
 #include "config.h"
 #include "properties/architectures.h"
 
-#ifndef __has_attribute
+#if !defined(__nocturne__) && !defined(__has_attribute)
 #define __has_attribute(x) 0
 #endif
 
@@ -28,6 +28,14 @@
 #define LIBC_INLINE_VAR inline
 #define LIBC_INLINE_ASM __asm__ __volatile__
 #define LIBC_UNUSED __attribute__((unused))
+
+// C++ のポインターの restrict（意味は C23 の 6.7.4.2）。
+#if defined(__nocturne__)
+#include <tsuki/hint.h>
+#define LIBC_RESTRICT tsuki_restrict
+#else
+#define LIBC_RESTRICT __restrict
+#endif
 
 #ifndef LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED
 #if (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 900)) ||       \
@@ -41,7 +49,10 @@
 #endif // LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED
 
 #ifndef LIBC_HAS_BUILTIN_BIT_CAST
-#if __has_builtin(__builtin_bit_cast) || defined(LIBC_COMPILER_IS_MSVC)
+#if defined(__nocturne__)
+// cpp::bit_cast は std::bit_cast（C++20 の [bit.cast]）で、定数の評価に使える。
+#define LIBC_HAS_BUILTIN_BIT_CAST 1
+#elif __has_builtin(__builtin_bit_cast) || defined(LIBC_COMPILER_IS_MSVC)
 #define LIBC_HAS_BUILTIN_BIT_CAST 1
 #else
 #define LIBC_HAS_BUILTIN_BIT_CAST 0
@@ -86,7 +97,10 @@
 #endif // LIBC_USE_CONSTEXPR
 
 #ifndef LIBC_HAS_BUILTIN_IS_ASSIGNABLE
-#if (__has_builtin(__is_assignable) ||                                         \
+#if defined(__nocturne__)
+// Nocturne の cpp::is_assignable は std::is_assignable。
+#define LIBC_HAS_BUILTIN_IS_ASSIGNABLE 0
+#elif (__has_builtin(__is_assignable) ||                                         \
      (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 800)))
 #define LIBC_HAS_BUILTIN_IS_ASSIGNABLE 1
 #else
@@ -95,7 +109,10 @@
 #endif // LIBC_HAS_BUILTIN_IS_ASSIGNABLE
 
 #ifndef LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE
-#if (__has_builtin(__is_constructible) ||                                      \
+#if defined(__nocturne__)
+// Nocturne の cpp::is_constructible は std::is_constructible。
+#define LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE 0
+#elif (__has_builtin(__is_constructible) ||                                      \
      (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 800)))
 #define LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE 1
 #else
@@ -142,7 +159,7 @@ LIBC_THREAD_MODE_EXTERNAL.
 #define LIBC_CONSTINIT
 #endif
 
-#if defined(__tsuki__) && __has_attribute(preferred_type)
+#if __has_cpp_attribute(tsuki::preferred_type)
 #define LIBC_PREFERED_TYPE(TYPE) [[tsuki::preferred_type(TYPE)]]
 #else
 #define LIBC_PREFERED_TYPE(TYPE)
@@ -155,7 +172,10 @@ LIBC_THREAD_MODE_EXTERNAL.
 #define LIBC_HAS_VECTOR_TYPE 0
 #endif
 
-#if __has_attribute(no_sanitize)
+#if defined(__nocturne__)
+#define LIBC_NO_SANITIZE_OOB_ACCESS                                            \
+  [[tsuki::no_sanitize("address", "hwaddress", "thread")]]
+#elif __has_attribute(no_sanitize)
 // Disable regular and hardware-supported ASan for functions that may
 // intentionally make out-of-bounds access. Disable TSan as well, as it detects
 // out-of-bounds accesses to heap memory.

@@ -14,13 +14,21 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/properties/compiler.h" // LIBC_COMPILER_IS_TSUKI
 
+#if defined(__nocturne__)
+#include <tsuki/hint.h>
+#endif
+
 // We use a template to implement likely/unlikely to make sure that we don't
 // accidentally pass an integer.
 namespace LIBC_NAMESPACE_DECL {
 namespace details {
 template <typename T>
 LIBC_INLINE constexpr bool expects_bool_condition(T value, T expected) {
+#if defined(__nocturne__)
+  return expected ? tsuki_likely(value) : tsuki_unlikely(value);
+#else
   return __builtin_expect(value, expected);
+#endif
 }
 } // namespace details
 } // namespace LIBC_NAMESPACE_DECL

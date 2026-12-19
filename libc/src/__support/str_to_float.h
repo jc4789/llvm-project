@@ -34,6 +34,7 @@
 #include "src/__support/str_to_num_result.h"
 #include "src/__support/uint128.h"
 #include "src/__support/wctype_utils.h"
+#include "src/__support/macros/attributes.h" // LIBC_RESTRICT
 
 namespace LIBC_NAMESPACE_DECL {
 namespace internal {
@@ -336,7 +337,7 @@ constexpr int32_t NUM_POWERS_OF_TWO =
 // link: https://nigeltao.github.io/blog/2020/parse-number-f64-simple.html
 template <typename T, typename CharType>
 LIBC_INLINE FloatConvertReturn<T> simple_decimal_conversion(
-    const CharType *__restrict numStart,
+    const CharType *LIBC_RESTRICT numStart,
     const size_t num_len = cpp::numeric_limits<size_t>::max(),
     RoundDirection round = RoundDirection::Nearest) {
   using FPBits = typename fputil::FPBits<T>;
@@ -680,7 +681,7 @@ template <> LIBC_INLINE constexpr int32_t get_lower_bound<double>() {
 template <typename T, typename CharType>
 LIBC_INLINE FloatConvertReturn<T> decimal_exp_to_float(
     ExpandedFloat<T> init_num, [[maybe_unused]] bool truncated,
-    RoundDirection round, const CharType *__restrict numStart,
+    RoundDirection round, const CharType *LIBC_RESTRICT numStart,
     const size_t num_len = cpp::numeric_limits<size_t>::max()) {
   using FPBits = typename fputil::FPBits<T>;
 
@@ -864,7 +865,7 @@ LIBC_INLINE FloatConvertReturn<T> binary_exp_to_float(ExpandedFloat<T> init_num,
 // Checks if the first characters of the string pointer are the start of a
 // hexadecimal floating point number. Does not advance the string pointer.
 template <typename CharType>
-LIBC_INLINE static bool is_float_hex_start(const CharType *__restrict src) {
+LIBC_INLINE static bool is_float_hex_start(const CharType *LIBC_RESTRICT src) {
   if (!is_char_or_wchar(src[0], '0', L'0') ||
       !is_char_or_wchar(tolower(src[1]), 'x', L'x')) {
     return false;
@@ -892,7 +893,7 @@ LIBC_INLINE static bool tolower_starts_with(const CharType *str,
 // Attempts parsing a decimal floating point number at the start of the string.
 template <typename T, typename CharType>
 LIBC_INLINE static StrToNumResult<ExpandedFloat<T>>
-decimal_string_to_float(const CharType *__restrict src, RoundDirection round) {
+decimal_string_to_float(const CharType *LIBC_RESTRICT src, RoundDirection round) {
   using FPBits = typename fputil::FPBits<T>;
   using StorageType = typename FPBits::StorageType;
 
@@ -993,7 +994,7 @@ decimal_string_to_float(const CharType *__restrict src, RoundDirection round) {
 // string.
 template <typename T, typename CharType>
 LIBC_INLINE static StrToNumResult<ExpandedFloat<T>>
-hexadecimal_string_to_float(const CharType *__restrict src,
+hexadecimal_string_to_float(const CharType *LIBC_RESTRICT src,
                             RoundDirection round) {
   using FPBits = typename fputil::FPBits<T>;
   using StorageType = typename FPBits::StorageType;
@@ -1120,7 +1121,7 @@ nan_mantissa_from_ncharseq(const CharType *str, size_t len) {
 // TODO: Next, move from char* and length to string_view
 template <typename T, typename CharType>
 LIBC_INLINE StrToNumResult<T>
-strtofloatingpoint(const CharType *__restrict src) {
+strtofloatingpoint(const CharType *LIBC_RESTRICT src) {
   using FPBits = typename fputil::FPBits<T>;
   using StorageType = typename FPBits::StorageType;
 

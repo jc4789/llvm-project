@@ -292,7 +292,9 @@ LIBC_INLINE constexpr cpp::array<word, N> shift(cpp::array<word, N> array,
   };
   const size_t index_offset = offset / WORD_BITS;
   const size_t bit_offset = offset % WORD_BITS;
-#ifdef LIBC_COMPILER_IS_TSUKI
+#if defined(__nocturne__)
+  [[assume(index_offset < N)]];
+#elif defined(LIBC_COMPILER_IS_TSUKI)
   __builtin_assume(index_offset < N);
 #endif
   cpp::array<word, N> out = {};

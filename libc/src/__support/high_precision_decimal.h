@@ -21,6 +21,7 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/str_to_integer.h"
 #include "src/__support/wctype_utils.h"
+#include "src/__support/macros/attributes.h" // LIBC_RESTRICT
 
 namespace LIBC_NAMESPACE_DECL {
 namespace internal {
@@ -335,7 +336,7 @@ public:
   // handle leading spaces.
   template <typename CharType>
   LIBC_INLINE HighPrecisionDecimal(
-      const CharType *__restrict num_string,
+      const CharType *LIBC_RESTRICT num_string,
       const size_t num_len = cpp::numeric_limits<size_t>::max()) {
     bool saw_dot = false;
     size_t num_cur = 0;

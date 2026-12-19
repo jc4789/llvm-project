@@ -22,7 +22,7 @@
 
 // Workaround for compilers that do not support builtin detection.
 // FIXME: This is only required for the GPU portion which should be moved.
-#ifndef __has_builtin
+#if !defined(__nocturne__) && !defined(__has_builtin)
 #define __has_builtin(b) 0
 #endif
 
@@ -54,7 +54,11 @@
 
 #endif // LIBC_COMPILER_IS_MSVC
 
-#ifdef __tsuki__
+#if defined(__nocturne__)
+// Nocturne のイメージが外へ出す名前は [[nocturne::export]] を付けた物だけなので、
+// 名前空間に見え方の印は要らない。
+#define LIBC_NAMESPACE_DECL LIBC_NAMESPACE
+#elif defined(__tsuki__)
 // Declare a LIBC_NAMESPACE with hidden visibility. `namespace
 // LIBC_NAMESPACE_DECL {` should be used around all declarations and definitions
 // for libc internals as opposed to just `namespace LIBC_NAMESPACE {`. This
