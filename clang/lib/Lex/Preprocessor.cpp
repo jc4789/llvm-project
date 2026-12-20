@@ -911,7 +911,7 @@ void Preprocessor::markImplementationNames() {
   for (const auto &Entry : Identifiers)
     if (Entry.getValue()->getTokenID() != tok::identifier)
       Mark(Entry.getKey());
-  BuiltinInfo->forEachName(Mark);
+  BuiltinInfo->forEachName(LangOpts, Mark);
   forEachTableName(Mark);
 }
 

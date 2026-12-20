@@ -308,12 +308,17 @@ bool Builtin::Context::shouldGenerateFPMathIntrinsic(
 }
 
 void Builtin::Context::forEachName(
+    const LangOptions &LangOpts,
     llvm::function_ref<void(llvm::StringRef)> Fn) const {
+  LangOptions Language = LangOpts;
+  Language.NoBuiltin = false;
+  Language.NoMathBuiltin = false;
   llvm::SmallString<256> NameBuf;
   for (const auto *Shards : {&BuiltinShards, &TargetShards, &AuxTargetShards})
     for (const auto &Shard : *Shards)
       for (const auto &I : Shard.Infos)
-        Fn(getBuiltinNameInto(Shard, I, NameBuf));
+        if (builtinIsSupported(*Shard.Strings, I, Language))
+          Fn(getBuiltinNameInto(Shard, I, NameBuf));
 }
 
 /// initializeBuiltins - Mark the identifiers for all the builtins with their

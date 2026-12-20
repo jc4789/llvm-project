@@ -260,8 +260,13 @@ public:
   /// e.g. "__builtin_abs".
   std::string getName(unsigned ID) const;
 
-  /// 全部の builtin の名前を渡す（ターゲットの物と補助のターゲットの物も）。
-  void forEachName(llvm::function_ref<void(llvm::StringRef)> Fn) const;
+  /// Pass the name of every builtin of the language of \p LangOpts (those
+  /// of the target and of the auxiliary target too). A builtin of another
+  /// language (Microsoft, OpenCL, HLSL, ...) is not a name of this one. The
+  /// library builtins are names of the language whether or not they are
+  /// switched off (-fno-builtin).
+  void forEachName(const LangOptions &LangOpts,
+                   llvm::function_ref<void(llvm::StringRef)> Fn) const;
 
   /// Return the identifier name for the specified builtin inside single quotes
   /// for a diagnostic, e.g. "'__builtin_abs'".
