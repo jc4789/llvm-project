@@ -393,7 +393,14 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
 
   ProcessWarningOptions(Diags, *DiagOpts, *VFS, /*ReportDiags=*/false);
 
-  Driver TheDriver(Path, llvm::sys::getDefaultTargetTriple(), Diags,
+  // The Nocturne target belongs to the Nocturne compiler (tsuki). Where it is
+  // the default target of the LLVM tools, the other driver modes default to
+  // the host instead, as an upstream clang built here would.
+  std::string DefaultTriple = llvm::sys::getDefaultTargetTriple();
+  if (!NocturneMode && llvm::Triple(DefaultTriple).isOSNocturne() &&
+      !llvm::Triple(LLVM_HOST_TRIPLE).isOSNocturne())
+    DefaultTriple = LLVM_HOST_TRIPLE;
+  Driver TheDriver(Path, DefaultTriple, Diags,
                    /*Title=*/"clang LLVM compiler", VFS);
   if (NocturneCollector)
     TheDriver.NocturneDriverDiagnostics = &*NocturneCollector;
@@ -407,14 +414,11 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
   if (ToolContext.NeedsPrependArg || CanonicalPrefixes)
     TheDriver.setPrependArg(ToolContext.PrependArg);
 
-  // Nocturne のコンパイラーの起動の形（clang か clang++）は、プログラムの名前
-  // から BuildCompilation が決める。
-  if (!NocturneMode) {
-    insertTargetAndModeArgs(TargetAndMode, Args, SavedStrings);
+  insertTargetAndModeArgs(TargetAndMode, Args, SavedStrings);
 
-    if (!SetBackdoorDriverOutputsFromEnvVars(TheDriver))
-      return 1;
-  }
+  // Nocturne のコンパイラーは環境変数を読まない。
+  if (!NocturneMode && !SetBackdoorDriverOutputsFromEnvVars(TheDriver))
+    return 1;
 
   auto ExecuteCC1WithContext = [&ToolContext,
                                 &VFS](SmallVectorImpl<const char *> &ArgV) {

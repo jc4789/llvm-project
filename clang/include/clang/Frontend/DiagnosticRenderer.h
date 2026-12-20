@@ -80,6 +80,10 @@ protected:
                                      ArrayRef<CharSourceRange> Ranges,
                                      DiagOrStoredDiag Info) = 0;
 
+  virtual void emitDiagnosticLoc(FullSourceLoc Loc, PresumedLoc PLoc,
+                                 DiagnosticsEngine::Level Level,
+                                 ArrayRef<CharSourceRange> Ranges) = 0;
+
   virtual void emitCodeContext(FullSourceLoc Loc,
                                DiagnosticsEngine::Level Level,
                                SmallVectorImpl<CharSourceRange> &Ranges,

@@ -538,9 +538,10 @@ def TargetNocturne : TargetSpec {
   let OSes = ["Nocturne"];
 }
 // The Nocturne C++ ABI (docs/nocturne-cxx-abi.md) lays classes out with the
-// standard [[no_unique_address]].
-def TargetNocturneCXXABI : TargetSpec {
-  let CustomCode = [{ Target.getCXXABI().isNocturne() }];
+// standard [[no_unique_address]], as the Itanium family does.
+def TargetItaniumOrNocturneCXXABI : TargetSpec {
+  let CustomCode = [{ Target.getCXXABI().isItaniumFamily() ||
+                      Target.getCXXABI().isNocturne() }];
 }
 
 class TargetSpecificSpelling<TargetSpec target, list<Spelling> spellings> {
@@ -2343,8 +2344,7 @@ def NoUniqueAddress : InheritableAttr {
   let Subjects = SubjectList<[NonBitField], ErrorDiag>;
   let Spellings = [CXX11<"", "no_unique_address", 201803>, CXX11<"msvc", "no_unique_address", 201803>];
   let TargetSpecificSpellings = [
-    TargetSpecificSpelling<TargetItaniumCXXABI, [CXX11<"", "no_unique_address", 201803>]>,
-    TargetSpecificSpelling<TargetNocturneCXXABI, [CXX11<"", "no_unique_address", 201803>]>,
+    TargetSpecificSpelling<TargetItaniumOrNocturneCXXABI, [CXX11<"", "no_unique_address", 201803>]>,
     TargetSpecificSpelling<TargetMicrosoftRecordLayout, [CXX11<"msvc", "no_unique_address", 201803>]>,
   ];
   let Documentation = [NoUniqueAddressDocs];

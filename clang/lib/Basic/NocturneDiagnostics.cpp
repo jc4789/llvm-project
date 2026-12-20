@@ -374,6 +374,12 @@ llvm::Expected<json::Array> readFragment(const Form &Shape, StringRef Path) {
 
 bool nocturne::isStructured(Format F) { return formOf(F) != nullptr; }
 
+bool nocturne::writesStructuredDocument(const DiagnosticOptions &Opts) {
+  return Opts.getFormat() == DiagnosticOptions::JSON ||
+         (Opts.getFormat() == DiagnosticOptions::SARIF &&
+          !Opts.NocturneDiagnosticsFile.empty());
+}
+
 StructuredDiagnostic nocturne::describe(DiagnosticsEngine::Level Level,
                                         const Diagnostic &Info) {
   StructuredDiagnostic D;

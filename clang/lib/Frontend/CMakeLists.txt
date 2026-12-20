@@ -34,6 +34,8 @@ add_clang_library(clangFrontend
   NocturneDiagnosticPrinter.cpp
   PrecompiledPreamble.cpp
   PrintPreprocessedOutput.cpp
+  SARIFDiagnostic.cpp
+  SARIFDiagnosticPrinter.cpp
   SerializedDiagnosticPrinter.cpp
   SerializedDiagnosticReader.cpp
   StandaloneDiagnostic.cpp

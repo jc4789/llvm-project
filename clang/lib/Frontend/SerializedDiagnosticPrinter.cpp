@@ -65,6 +65,10 @@ protected:
                              ArrayRef<CharSourceRange> Ranges,
                              DiagOrStoredDiag D) override;
 
+  void emitDiagnosticLoc(FullSourceLoc Loc, PresumedLoc PLoc,
+                         DiagnosticsEngine::Level Level,
+                         ArrayRef<CharSourceRange> Ranges) override {}
+
   void emitNote(FullSourceLoc Loc, StringRef Message) override;
 
   void emitCodeContext(FullSourceLoc Loc, DiagnosticsEngine::Level Level,

@@ -44,6 +44,11 @@ public:
   }
 
 protected:
+  /// 場所は、項の欄として emitDiagnosticMessage と emitCodeContext が入れる。
+  void emitDiagnosticLoc(FullSourceLoc Loc, PresumedLoc PLoc,
+                         DiagnosticsEngine::Level Level,
+                         ArrayRef<CharSourceRange> Ranges) override {}
+
   /// 最初の文は診断そのもので、後の文はマクロの展開の注記である。
   void emitDiagnosticMessage(FullSourceLoc Loc, PresumedLoc PLoc,
                              DiagnosticsEngine::Level Level, StringRef Message,

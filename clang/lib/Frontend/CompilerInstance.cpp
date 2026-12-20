@@ -28,6 +28,7 @@
 #include "clang/Frontend/FrontendPluginRegistry.h"
 #include "clang/Frontend/LogDiagnosticPrinter.h"
 #include "clang/Frontend/NocturneDiagnosticPrinter.h"
+#include "clang/Frontend/SARIFDiagnosticPrinter.h"
 #include "clang/Frontend/SerializedDiagnosticPrinter.h"
 #include "clang/Frontend/TextDiagnosticPrinter.h"
 #include "clang/Frontend/Utils.h"
@@ -376,10 +377,12 @@ IntrusiveRefCntPtr<DiagnosticsEngine> CompilerInstance::createDiagnostics(
   std::error_code StructuredOpenError;
   if (Client) {
     Diags->setClient(Client, ShouldOwnClient);
-  } else if (nocturne::isStructured(Opts.getFormat())) {
+  } else if (nocturne::writesStructuredDocument(Opts)) {
     auto *Printer = new nocturne::StructuredDiagnosticPrinter(Opts);
     StructuredOpenError = Printer->openError();
     Diags->setClient(Printer);
+  } else if (Opts.getFormat() == DiagnosticOptions::SARIF) {
+    Diags->setClient(new SARIFDiagnosticPrinter(llvm::errs(), Opts));
   } else
     Diags->setClient(new TextDiagnosticPrinter(llvm::errs(), Opts));
 
@@ -1091,7 +1094,7 @@ bool CompilerInstance::ExecuteAction(FrontendAction &Act) {
 void CompilerInstance::printDiagnosticStats() {
   // 構造化した診断の文書は、数を項として持たず、文字の行を混ぜない。
   if (!getDiagnosticOpts().ShowCarets ||
-      nocturne::isStructured(getDiagnosticOpts().getFormat()))
+      nocturne::writesStructuredDocument(getDiagnosticOpts()))
     return;
 
   raw_ostream &OS = getVerboseOutputStream();

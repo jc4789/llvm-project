@@ -33,6 +33,11 @@ namespace clang::nocturne {
 /// \p Format が構造化した診断の形（SARIF か JSON）か。
 bool isStructured(DiagnosticOptions::TextDiagnosticFormat Format);
 
+/// この起動の診断が、Nocturne の構造化した文書（docs/nocturne-clang-cli.md の
+/// 2.5）になるか：JSON はその文書だけの形式で、SARIF は Nocturne のコンパイラーが
+/// 文書のファイルを名指した時。名指しの無い SARIF は、上流の SARIF の出力である。
+bool writesStructuredDocument(const DiagnosticOptions &Opts);
+
 /// ファイルの中の位置。
 struct SourcePosition {
   uint64_t Line = 0;   ///< 1 から数える行。

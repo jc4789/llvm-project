@@ -90,6 +90,10 @@ protected:
                              ArrayRef<CharSourceRange> Ranges,
                              DiagOrStoredDiag D) override;
 
+  void emitDiagnosticLoc(FullSourceLoc Loc, PresumedLoc PLoc,
+                         DiagnosticsEngine::Level Level,
+                         ArrayRef<CharSourceRange> Ranges) override;
+
   void emitCodeContext(FullSourceLoc Loc, DiagnosticsEngine::Level Level,
                        SmallVectorImpl<CharSourceRange> &Ranges,
                        ArrayRef<FixItHint> Hints) override {
@@ -105,10 +109,6 @@ protected:
                                   StringRef ModuleName) override;
 
 private:
-  void emitDiagnosticLoc(FullSourceLoc Loc, PresumedLoc PLoc,
-                         DiagnosticsEngine::Level Level,
-                         ArrayRef<CharSourceRange> Ranges);
-
   void emitFilename(StringRef Filename, const SourceManager &SM);
 
   void emitSnippetAndCaret(FullSourceLoc Loc, DiagnosticsEngine::Level Level,
