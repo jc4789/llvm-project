@@ -117,7 +117,7 @@ bool leave(uint64_t offset, uint64_t count) {   /* 一つの命令の引き算�
 | `nocturne_return_address()` | `void *(void)` | この関数が戻る番地 |
 | `nocturne_frame_address()` | `void *(void)` | この関数のフレームの番地 |
 | `nocturne_stack_allocate(n)` | `void *(size_t)` | この関数のスタックに `n` byte を取る。少なくとも `max_align_t` に揃え、関数が戻るまで使える |
-| `nocturne_likely(c)`・`nocturne_unlikely(c)` | `bool(bool)` | `c` を返す。`c` は、たいてい真（偽） |
+| `nocturne_likely(c)`・`nocturne_unlikely(c)` | `bool(bool)` | `c` を返す。`c` は、たいてい真（偽）。文の属性 `[[likely]]`・`[[unlikely]]` は C++ の物で、C には無い |
 | `nocturne_unpredictable(c)` | `bool(bool)` | `c` を返す。`c` で分かれる分岐は予測できない |
 | `nocturne_store_nontemporal(p, v)` | — | `*p = v` を、キャッシュの行を読み込まずに書く |
 | `nocturne_convert(v, T)` | 鍵語 | `v` がベクターなら、レーンごとに `T` のレーンの型へ変換する（レーンの数は同じ）。`v` が数なら、変換して全部のレーンに写す |

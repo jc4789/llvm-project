@@ -779,6 +779,12 @@ StmtResult Parser::ParseNocturneAsmStatement(SourceLocation AsmLoc) {
     Operands.push_back({Kind, Place, WordLoc, PlaceLoc, Value.get(), Form});
   }
 
+  // GNU の形（"..." : 出力 : 入力 : 壊す物）のオペランドは、方言に無い。
+  if (Tok.isOneOf(tok::colon, tok::coloncolon)) {
+    diagnoseNocturneAsm(Tok.getLocation(), NocturneAsmForm::Operands);
+    return Fail();
+  }
+
   if (T.consumeClose())
     return Fail();
   return Actions.Nocturne().ActOnAsmStmt(AsmLoc, Template.get(), Operands,
