@@ -4269,6 +4269,10 @@ bool CompilerInvocation::ParseLangArgs(LangOptions &Opts, ArgList &Args,
   Opts.Trigraphs =
       Args.hasFlag(OPT_ftrigraphs, OPT_fno_trigraphs, Opts.Trigraphs);
 
+  // The C of the Nocturne dialect has the defer statement of ISO/IEC TS 25755.
+  if (Opts.Nocturne && !Opts.CPlusPlus)
+    Opts.DeferTS = true;
+
   Opts.ZOSExt =
       Args.hasFlag(OPT_fzos_extensions, OPT_fno_zos_extensions, T.isOSzOS());
 

@@ -68,16 +68,16 @@ void SemaNocturne::handleInlineAttr(Decl *D, const ParsedAttr &AL) {
         << Policy->getIdentifierInfo();
     return;
   }
+  if (Always && D->hasAttr<OptimizeNoneAttr>()) {
+    Diag(AL.getLoc(), diag::err_nocturne_optimize_inline);
+    return;
+  }
   if (Always ? D->hasAttr<NoInlineAttr>() : D->hasAttr<AlwaysInlineAttr>()) {
     Diag(AL.getLoc(), diag::err_nocturne_inline_conflict);
     return;
   }
   if (Always && D->hasAttr<NakedAttr>()) {
     Diag(AL.getLoc(), diag::err_nocturne_naked_inline);
-    return;
-  }
-  if (Always && D->hasAttr<OptimizeNoneAttr>()) {
-    Diag(AL.getLoc(), diag::err_nocturne_optimize_inline);
     return;
   }
   if (Always)

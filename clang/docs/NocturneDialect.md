@@ -136,6 +136,11 @@ bool leave(uint64_t offset, uint64_t count) {   /* 一つの命令の引き算�
 名前と動作は、コンパイラーの引数 `--warning=<名前>=<動作>` と同じ。`#pragma nocturne` のほかの名前は誤り。
 ISO の `#pragma STDC …` と、`#pragma once` を持つ。
 
+## 6.1 ISO の技術仕様書
+
+C は、ISO/IEC TS 25755 の defer の文（`_Defer 文`。`<stddefer.h>` の `defer`）を持つ：囲むブロックを出る時に、どの出方でも
+その文を走らせる。
+
 ## 7. 実装の場所
 
 | 物 | 場所 |
