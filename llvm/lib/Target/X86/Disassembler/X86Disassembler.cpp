@@ -148,7 +148,7 @@ getDecision(OpcodeType Type, InstructionContext Context, uint8_t Opcode) {
   return Decision->modRMDecisions[Opcode];
 }
 
-static LLVM_ATTRIBUTE_NOINLINE InstrUID
+LLVM_ATTRIBUTE_NOINLINE static InstrUID
 decodeModRM(const ModRMDecision &Decision, uint8_t ModRM) {
   switch (Decision.modrm_type) {
   default:

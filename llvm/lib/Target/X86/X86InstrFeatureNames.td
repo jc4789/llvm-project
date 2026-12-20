@@ -82,6 +82,9 @@ def : X86NOSPredicateNames<HasSSE2, ["sse2"]>;
 def : X86NOSPredicateNames<UseSSE2, ["sse2"]>;
 // MFENCE は SSE2 の命令（SDM 第 2 巻の MFENCE）。
 def : X86NOSPredicateNames<HasMFence, ["sse2"]>;
+// LFENCE は SSE2、SFENCE は SSE の命令（SDM 第 2 巻の LFENCE、SFENCE）。
+def : X86NOSPredicateNames<HasLFence, ["sse2"]>;
+def : X86NOSPredicateNames<HasSFence, ["sse"]>;
 def : X86NOSPredicateNames<HasSSE3, ["sse3"]>;
 def : X86NOSPredicateNames<UseSSE3, ["sse3"]>;
 def : X86NOSPredicateNames<HasSSSE3, ["ssse3"]>;

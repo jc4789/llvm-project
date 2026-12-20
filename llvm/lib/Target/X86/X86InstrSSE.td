@@ -3262,13 +3262,12 @@ def PAUSE : I<0x90, RawFrm, (outs), (ins),
 }
 
 let SchedRW = [WriteFence] in {
-// Load, store, and memory fence
-// TODO: As with mfence, we may want to ease the availability of sfence/lfence
-// to include any 64-bit target.
+// Load, store, and memory fence. As with mfence, x86-64 always has them, also
+// where SIMD is off (a kernel's function bodies).
 def SFENCE : I<0xAE, MRM7X, (outs), (ins), "sfence", [(int_x86_sse_sfence)]>,
-               TB, Requires<[HasSSE1]>;
+               TB, Requires<[HasSFence]>;
 def LFENCE : I<0xAE, MRM5X, (outs), (ins), "lfence", [(int_x86_sse2_lfence)]>,
-               TB, Requires<[HasSSE2]>;
+               TB, Requires<[HasLFence]>;
 def MFENCE : I<0xAE, MRM6X, (outs), (ins), "mfence", [(int_x86_sse2_mfence)]>,
                TB, Requires<[HasMFence]>;
 } // SchedRW

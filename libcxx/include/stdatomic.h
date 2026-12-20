@@ -128,8 +128,21 @@ using std::atomic_signal_fence                         // see below
 
 #  if defined(__cplusplus) && _LIBCPP_STD_VER >= 23
 
+#    if defined(__nocturne__)
+// A C header that Nocturne's C and C++ share can include this one inside
+// extern "C": templates and the names of std have C++ linkage ([temp.pre]).
+extern "C++" {
+#    endif
+
 #    include <atomic>
 #    include <version>
+#    if defined(__nocturne__)
+#      include <__bit/has_single_bit.h>
+#      include <__type_traits/is_const.h>
+#      include <__type_traits/is_trivially_copyable.h>
+#      include <__type_traits/remove_cv.h>
+#      include <__type_traits/type_identity.h>
+#    endif
 
 #    ifdef _Atomic
 #      undef _Atomic
@@ -230,6 +243,116 @@ using std::atomic_store_explicit _LIBCPP_USING_IF_EXISTS;
 
 using std::atomic_signal_fence _LIBCPP_USING_IF_EXISTS;
 using std::atomic_thread_fence _LIBCPP_USING_IF_EXISTS;
+
+#    if defined(__nocturne__)
+// In the Nocturne dialect the operations of C's <stdatomic.h> also take plain
+// objects, which are not _Atomic. So that a header C and C++ share reads the
+// same in both, C++ takes plain objects too, through std::atomic_ref. Objects
+// of std::atomic go to the functions of std above.
+template <class _Tp>
+inline constexpr bool __nocturne_is_std_atomic = false;
+template <class _Tp>
+inline constexpr bool __nocturne_is_std_atomic<std::atomic<_Tp>> = true;
+// The types one instruction reads and writes in place (the rule of C's
+// <stdatomic.h>): the size is a power of two of at most 16 bytes, the
+// alignment is at least the size, and copying is trivial. The operations that
+// write take no const object.
+template <class _Tp>
+concept __nocturne_plain_atomic =
+    !__nocturne_is_std_atomic<std::remove_cv_t<_Tp>> && std::is_trivially_copyable_v<std::remove_cv_t<_Tp>> &&
+    std::has_single_bit(sizeof(_Tp)) && sizeof(_Tp) <= 16 && alignof(_Tp) >= sizeof(_Tp);
+template <class _Tp>
+concept __nocturne_plain_atomic_store = __nocturne_plain_atomic<_Tp> && !std::is_const_v<_Tp>;
+
+// atomic_ref takes a type without cv ([atomics.ref.generic]). The operations
+// that only read take const objects too.
+template <class _Tp>
+_LIBCPP_HIDE_FROM_ABI std::atomic_ref<std::remove_cv_t<_Tp>> __nocturne_atomic_ref(_Tp* __p) noexcept {
+  return std::atomic_ref<std::remove_cv_t<_Tp>>(*const_cast<std::remove_cv_t<_Tp>*>(__p));
+}
+
+template <__nocturne_plain_atomic _Tp>
+_LIBCPP_HIDE_FROM_ABI std::remove_cv_t<_Tp> atomic_load_explicit(_Tp* __p, std::memory_order __o) noexcept {
+  return ::__nocturne_atomic_ref(__p).load(__o);
+}
+template <__nocturne_plain_atomic _Tp>
+_LIBCPP_HIDE_FROM_ABI std::remove_cv_t<_Tp> atomic_load(_Tp* __p) noexcept {
+  return ::__nocturne_atomic_ref(__p).load();
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI void
+atomic_store_explicit(_Tp* __p, std::type_identity_t<std::remove_cv_t<_Tp>> __v, std::memory_order __o) noexcept {
+  ::__nocturne_atomic_ref(__p).store(__v, __o);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI void atomic_store(_Tp* __p, std::type_identity_t<std::remove_cv_t<_Tp>> __v) noexcept {
+  ::__nocturne_atomic_ref(__p).store(__v);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI std::remove_cv_t<_Tp>
+atomic_exchange_explicit(_Tp* __p, std::type_identity_t<std::remove_cv_t<_Tp>> __v, std::memory_order __o) noexcept {
+  return ::__nocturne_atomic_ref(__p).exchange(__v, __o);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI std::remove_cv_t<_Tp>
+atomic_exchange(_Tp* __p, std::type_identity_t<std::remove_cv_t<_Tp>> __v) noexcept {
+  return ::__nocturne_atomic_ref(__p).exchange(__v);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI bool atomic_compare_exchange_strong_explicit(
+    _Tp* __p,
+    std::type_identity_t<std::remove_cv_t<_Tp>>* __expected,
+    std::type_identity_t<std::remove_cv_t<_Tp>> __desired,
+    std::memory_order __success,
+    std::memory_order __failure) noexcept {
+  return ::__nocturne_atomic_ref(__p).compare_exchange_strong(*__expected, __desired, __success, __failure);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI bool atomic_compare_exchange_weak_explicit(
+    _Tp* __p,
+    std::type_identity_t<std::remove_cv_t<_Tp>>* __expected,
+    std::type_identity_t<std::remove_cv_t<_Tp>> __desired,
+    std::memory_order __success,
+    std::memory_order __failure) noexcept {
+  return ::__nocturne_atomic_ref(__p).compare_exchange_weak(*__expected, __desired, __success, __failure);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI bool atomic_compare_exchange_strong(_Tp* __p,
+                                                          std::type_identity_t<std::remove_cv_t<_Tp>>* __expected,
+                                                          std::type_identity_t<std::remove_cv_t<_Tp>> __desired) noexcept {
+  return ::__nocturne_atomic_ref(__p).compare_exchange_strong(*__expected, __desired);
+}
+template <__nocturne_plain_atomic_store _Tp>
+_LIBCPP_HIDE_FROM_ABI bool atomic_compare_exchange_weak(_Tp* __p,
+                                                        std::type_identity_t<std::remove_cv_t<_Tp>>* __expected,
+                                                        std::type_identity_t<std::remove_cv_t<_Tp>> __desired) noexcept {
+  return ::__nocturne_atomic_ref(__p).compare_exchange_weak(*__expected, __desired);
+}
+
+// The value of an addition or a subtraction is atomic_ref's difference_type
+// (the same type for an integer, ptrdiff_t for a pointer).
+#      define _LIBCPP_NOCTURNE_FETCH(__op, __value)                                                                   \
+        template <__nocturne_plain_atomic_store _Tp>                                                                   \
+        _LIBCPP_HIDE_FROM_ABI std::remove_cv_t<_Tp> atomic_fetch_##__op##_explicit(                                    \
+            _Tp* __p, __value __v, std::memory_order __o) noexcept {                                                   \
+          return ::__nocturne_atomic_ref(__p).fetch_##__op(__v, __o);                                                  \
+        }                                                                                                              \
+        template <__nocturne_plain_atomic_store _Tp>                                                                   \
+        _LIBCPP_HIDE_FROM_ABI std::remove_cv_t<_Tp> atomic_fetch_##__op(_Tp* __p, __value __v) noexcept {              \
+          return ::__nocturne_atomic_ref(__p).fetch_##__op(__v);                                                       \
+        }
+_LIBCPP_NOCTURNE_FETCH(add, typename std::atomic_ref<std::remove_cv_t<_Tp>>::difference_type)
+_LIBCPP_NOCTURNE_FETCH(sub, typename std::atomic_ref<std::remove_cv_t<_Tp>>::difference_type)
+_LIBCPP_NOCTURNE_FETCH(and, std::type_identity_t<std::remove_cv_t<_Tp>>)
+_LIBCPP_NOCTURNE_FETCH(or, std::type_identity_t<std::remove_cv_t<_Tp>>)
+_LIBCPP_NOCTURNE_FETCH(xor, std::type_identity_t<std::remove_cv_t<_Tp>>)
+#      undef _LIBCPP_NOCTURNE_FETCH
+#    endif
+
+
+#    if defined(__nocturne__)
+} // extern "C++"
+#    endif
 
 #  elif !defined(__cplusplus) || defined(_LIBCPP_COMPILER_CLANG_BASED)
 
