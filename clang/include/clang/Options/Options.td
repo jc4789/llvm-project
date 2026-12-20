@@ -6703,6 +6703,8 @@ def nocturne_language_EQ : NocturneArg<"language=", "<言語>",
   "入力の言語：c、c++、assembly、c-header、c++-header、c++-module、ir、bitcode、pcm">;
 def nocturne_architecture_EQ : NocturneArg<"architecture=", "<名前>",
   "出す .NOBJ のアーキテクチャー（x86-64 など）">;
+def nocturne_implementation_EQ : NocturneArg<"implementation=", "<yes|no>",
+  "翻訳単位が C と C++ の実装（コンパイラーのランタイムと C++ の標準ライブラリー）に属し、実装の名前を書く">;
 def nocturne_environment_EQ : NocturneArg<"environment=", "<環境>",
   "実行環境：user、freestanding、kernel、uefi">;
 
@@ -8145,6 +8147,9 @@ def nocturne_environment_cc1 : Joined<["-"], "nocturne-environment=">,
   NormalizedValuesScope<"LangOptions::NocturneEnvironmentKind">,
   NormalizedValues<["User", "Freestanding", "Kernel", "UEFI"]>,
   MarshallingInfoEnum<LangOpts<"NocturneEnvironment">, "User">;
+def nocturne_implementation : Flag<["-"], "nocturne-implementation">,
+  HelpText<"The translation unit belongs to the C and C++ implementation and writes the names reserved to it">,
+  MarshallingInfoFlag<LangOpts<"NocturneImplementation">>;
 def nocturne_implementation_headers : Separate<["-"], "nocturne-implementation-headers">,
   HelpText<"Add a folder of the implementation's headers that wrap the C library's headers "
            "(the C++ standard library), searched as system headers before the program's folders">;

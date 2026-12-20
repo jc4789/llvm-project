@@ -867,6 +867,9 @@ bool Preprocessor::checksImplementationNames() const {
 }
 
 bool Preprocessor::isImplementationLocation(SourceLocation Loc) const {
+  // 実装に属す翻訳単位は、全部が実装の書いた物。
+  if (LangOpts.NocturneImplementation)
+    return true;
   SourceLocation Spelling = SourceMgr.getSpellingLoc(Loc);
   // ## が作った字句の綴りは scratch space にある：## を書いた所で決める。
   while (Loc.isMacroID() && SourceMgr.isWrittenInScratchSpace(Spelling)) {

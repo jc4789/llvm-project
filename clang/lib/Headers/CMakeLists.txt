@@ -632,6 +632,61 @@ function(add_header_target target_name)
 endfunction()
 
 # The catch-all clang-resource-headers target
+#############################################################
+# The C++ standard library of the Nocturne dialect (libc++). Its headers belong
+# to the implementation: they are in the resource directory, in include/c++,
+# where the Nocturne toolchain finds them before the program's folders.
+# __config_site is Nocturne's configuration and __assertion_handler is libc++'s
+# default one.
+if(LLVM_DEFAULT_TARGET_TRIPLE MATCHES "nocturne")
+  set(nocturne_cxx_default ON)
+else()
+  set(nocturne_cxx_default OFF)
+endif()
+option(CLANG_NOCTURNE_CXX_HEADERS
+  "Place libc++'s headers in the resource directory for the Nocturne dialect"
+  ${nocturne_cxx_default})
+set(nocturne_cxx_dir ${CLANG_SOURCE_DIR}/../libcxx)
+if(CLANG_NOCTURNE_CXX_HEADERS AND NOT EXISTS ${nocturne_cxx_dir}/include/__config)
+  message(FATAL_ERROR
+    "CLANG_NOCTURNE_CXX_HEADERS needs libc++'s sources in ${nocturne_cxx_dir}")
+endif()
+
+# copy_nocturne_cxx_header(src name): copies the file src to c++/name.
+function(copy_nocturne_cxx_header src name)
+  if("${CMAKE_CFG_INTDIR}" STREQUAL ".")
+    set(dsts ${output_dir}/c++/${name})
+  else()
+    set(dsts)
+    foreach(BUILD_MODE ${CMAKE_CONFIGURATION_TYPES})
+      string(REPLACE ${CMAKE_CFG_INTDIR} ${BUILD_MODE} per_conf_output_dir ${output_dir})
+      list(APPEND dsts ${per_conf_output_dir}/c++/${name})
+    endforeach()
+  endif()
+  foreach(dst ${dsts})
+    add_custom_command(OUTPUT ${dst}
+      DEPENDS ${src}
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different ${src} ${dst}
+      COMMENT "Copying libc++'s ${name}...")
+    list(APPEND out_files ${dst})
+  endforeach()
+  set(out_files ${out_files} PARENT_SCOPE)
+endfunction(copy_nocturne_cxx_header)
+
+if(CLANG_NOCTURNE_CXX_HEADERS)
+  file(GLOB_RECURSE nocturne_cxx_files RELATIVE ${nocturne_cxx_dir}/include
+    CONFIGURE_DEPENDS ${nocturne_cxx_dir}/include/*)
+  list(FILTER nocturne_cxx_files EXCLUDE REGEX "(^|/)CMakeLists\\.txt$|\\.in$")
+  foreach(f ${nocturne_cxx_files})
+    copy_nocturne_cxx_header(${nocturne_cxx_dir}/include/${f} ${f})
+  endforeach()
+  copy_nocturne_cxx_header(
+    ${nocturne_cxx_dir}/vendor/nocturne/__config_site __config_site)
+  copy_nocturne_cxx_header(
+    ${nocturne_cxx_dir}/vendor/llvm/default_assertion_handler.in
+    __assertion_handler)
+endif()
+
 add_library(clang-resource-headers INTERFACE ${out_files})
 set_target_properties("clang-resource-headers" PROPERTIES
   FOLDER "Clang/Resources"
@@ -749,6 +804,24 @@ install(
   FILES ${nocturne_files}
   DESTINATION ${header_install_dir}/nocturne
   COMPONENT clang-resource-headers)
+
+if(CLANG_NOCTURNE_CXX_HEADERS)
+  install(
+    DIRECTORY ${nocturne_cxx_dir}/include/
+    DESTINATION ${header_install_dir}/c++
+    COMPONENT clang-resource-headers
+    PATTERN CMakeLists.txt EXCLUDE
+    PATTERN *.in EXCLUDE)
+  install(
+    FILES ${nocturne_cxx_dir}/vendor/nocturne/__config_site
+    DESTINATION ${header_install_dir}/c++
+    COMPONENT clang-resource-headers)
+  install(
+    FILES ${nocturne_cxx_dir}/vendor/llvm/default_assertion_handler.in
+    DESTINATION ${header_install_dir}/c++
+    RENAME __assertion_handler
+    COMPONENT clang-resource-headers)
+endif()
 
 #############################################################
 # Install rules for separate header lists

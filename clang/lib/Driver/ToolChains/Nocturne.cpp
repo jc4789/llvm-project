@@ -687,6 +687,9 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
   BuiltinIncludesEnabled =
       yes(D, Args, options::OPT_nocturne_builtin_includes_EQ, true);
 
+  // --implementation=（2.2）。
+  Implementation = yes(D, Args, options::OPT_nocturne_implementation_EQ, false);
+
   // --tls-model=（2.1）。
   TLS = EnvInfo->has(Restricted)                  ? TLSModel::Disabled
         : EmitInfo->TLS == TLSRule::DirectDefault ? TLSModel::Direct
@@ -1231,6 +1234,10 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
   // 無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。
   // The language of a Nocturne program is the Nocturne dialect.
   CC1Args.push_back("-nocturne-dialect");
+  // 実装に属す翻訳単位（コンパイラーのランタイムと C++ の標準ライブラリーの
+  // ソース）は、実装の名前を書く。
+  if (Implementation)
+    CC1Args.push_back("-nocturne-implementation");
   CC1Args.push_back(DriverArgs.MakeArgString(Twine("-nocturne-environment=") +
                                              environmentEntry(Env).Name));
 

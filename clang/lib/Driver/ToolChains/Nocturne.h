@@ -198,6 +198,8 @@ private:
   LTOKind LTOMode = LTOK_None;
   std::string SDKPath;
   bool BuiltinIncludesEnabled = true;
+  /// --implementation=yes：翻訳単位が C と C++ の実装に属す。
+  bool Implementation = false;
   bool SIMDInstructionsEnabled = true;
   bool ExceptionsEnabled = true;
   bool RTTIEnabled = true;
