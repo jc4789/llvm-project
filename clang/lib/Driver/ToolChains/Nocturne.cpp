@@ -522,7 +522,11 @@ void tools::nocturne::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 llvm::Triple Nocturne::computeTargetTriple(const Driver &D,
                                            StringRef DefaultTriple,
                                            const ArgList &Args) {
-  llvm::Triple Target(llvm::Triple::normalize(DefaultTriple));
+  // The Nocturne compiler builds for Nocturne whatever the default target of
+  // the other driver modes is; the default gives only the architecture.
+  llvm::Triple Target(
+      llvm::Triple(llvm::Triple::normalize(DefaultTriple)).getArchName(),
+      "unknown", "nocturne");
   const SmallVector<StringRef, 4> Buildable = buildableArchitectures(Target);
 
   // 組めるアーキテクチャーの照会は、一つを選ばない。
@@ -1205,6 +1209,8 @@ void Nocturne::addClangTargetOptions(const ArgList &DriverArgs,
 
   // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤り、TLS が
   // 無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。
+  // The language of a Nocturne program is the Nocturne dialect.
+  CC1Args.push_back("-nocturne-dialect");
   CC1Args.push_back(DriverArgs.MakeArgString(Twine("-nocturne-environment=") +
                                              environmentEntry(Env).Name));
 

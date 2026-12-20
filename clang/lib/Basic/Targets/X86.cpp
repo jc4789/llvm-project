@@ -758,7 +758,8 @@ void X86TargetInfo::getTargetDefines(const LangOptions &Opts,
   // Define __NO_MATH_INLINES on linux/x86 so that we don't get inline
   // functions in glibc header files that use FP Stack inline asm which the
   // backend can't deal with (PR879).
-  if (getTriple().isOSGlibc())
+  // (Nocturne has neither that C library nor the x87 stack.)
+  if (!getTriple().isOSNocturne())
     Builder.defineMacro("__NO_MATH_INLINES");
 
   if (HasAES)
@@ -1501,31 +1502,14 @@ bool X86TargetInfo::validateAsmConstraint(
     case '2':
     case 't': // Any SSE register, when SSE2 is enabled.
     case 'i': // Any SSE register, when SSE2 and inter-unit moves enabled.
-    case 'k': // AVX512 arch mask registers: k1-k7.
-      Info.setAllowsRegister();
-      return true;
     case 'm': // Any MMX register, when inter-unit moves enabled.
-      if (!HasMMX)
-        return false;
+    case 'k': // AVX512 arch mask registers: k1-k7.
       Info.setAllowsRegister();
       return true;
     }
   case 'f': // Any x87 floating point stack register.
     // Constraint 'f' cannot be used for output operands.
-    if (!HasX87 || Info.ConstraintStr[0] == '=' ||
-        Info.ConstraintStr[0] == '+')
-      return false;
-    Info.setAllowsRegister();
-    return true;
-  // x87 と MMX のレジスターは、その機能を切った対象には無い。
-  case 't': // Top of floating point stack.
-  case 'u': // Second from top of floating point stack.
-    if (!HasX87)
-      return false;
-    Info.setAllowsRegister();
-    return true;
-  case 'y': // Any MMX register.
-    if (!HasMMX)
+    if (Info.ConstraintStr[0] == '=' || Info.ConstraintStr[0] == '+')
       return false;
     Info.setAllowsRegister();
     return true;
@@ -1536,7 +1520,10 @@ bool X86TargetInfo::validateAsmConstraint(
   case 'S': // esi.
   case 'D': // edi.
   case 'A': // edx:eax.
+  case 't': // Top of floating point stack.
+  case 'u': // Second from top of floating point stack.
   case 'q': // Any register accessible as [r]l: a, b, c, and d.
+  case 'y': // Any MMX register.
   case 'v': // Any {X,Y,Z}MM register (Arch & context dependent)
   case 'x': // Any SSE register.
   case 'k': // Any AVX512 mask register (same as Yk, additionally allows k0
@@ -1549,9 +1536,8 @@ bool X86TargetInfo::validateAsmConstraint(
     return true;
   // Floating point constant constraints.
   case 'C': // SSE floating point constant.
-    return true;
   case 'G': // x87 floating point constant.
-    return HasX87;
+    return true;
   case 'j':
     Name++;
     switch (*Name) {

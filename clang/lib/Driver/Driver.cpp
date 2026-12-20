@@ -192,7 +192,7 @@ Driver::Driver(StringRef DriverExecutable, StringRef TargetTriple,
       TargetTriple(TargetTriple), Saver(Alloc), PrependArg(nullptr),
       PreferredLinker(CLANG_DEFAULT_LINKER), CheckInputsExist(true),
       ProbePrecompiled(true), SuppressMissingInputWarning(false),
-      NocturneMode(llvm::Triple(TargetTriple).isOSNocturne()) {
+      NocturneMode(false) {
   // Provide a sane fallback if no VFS is specified.
   if (!this->VFS)
     this->VFS = llvm::vfs::getRealFileSystem();
@@ -232,7 +232,12 @@ Driver::Driver(StringRef DriverExecutable, StringRef TargetTriple,
 void Driver::setDriverMode(StringRef Value) {
   static StringRef OptName =
       getOpts().getOption(options::OPT_driver_mode).getPrefixedName();
+  // The Nocturne compiler reads its own arguments; "nocturne++" also links the
+  // C++ runtime, as "g++" does.
+  NocturneMode = Value == "nocturne" || Value == "nocturne++";
   if (auto M = llvm::StringSwitch<std::optional<DriverMode>>(Value)
+                   .Case("nocturne", GCCMode)
+                   .Case("nocturne++", GXXMode)
                    .Case("gcc", GCCMode)
                    .Case("g++", GXXMode)
                    .Case("cpp", CPPMode)

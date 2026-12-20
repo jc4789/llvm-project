@@ -278,9 +278,9 @@ def err_drv_nocturne_architecture_choice : Error<
 def err_drv_nocturne_architecture_unknown : Error<
   "アーキテクチャー '%0' は、このコンパイラーでは組めない（組める物：%1）">;
 def err_drv_nocturne_not_default_target : Error<
-  "対象 '%0' は、既定の対象が Nocturne のコンパイラーでだけ使える">;
+  "対象 '%0' は、Nocturne のコンパイラー（tsuki、tsuki++）でだけ使える">;
 def err_drv_nocturne_driver_mode : Error<
-  "名前 '%0' の起動の形は、Nocturne のコンパイラーに無い（clang と clang++ だけ）">;
+  "名前 '%0' の起動の形は、Nocturne のコンパイラーに無い（tsuki と tsuki++ だけ）">;
 def err_drv_nocturne_not_ready : Error<
   "'%0' は、まだ使えない（%1）">;
 def err_drv_nocturne_report : Error<

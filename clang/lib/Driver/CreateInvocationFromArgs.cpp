@@ -48,7 +48,8 @@ createInvocation(ArrayRef<const char *> ArgList, CreateInvocationOptions Opts) {
   // Nocturne のコンパイラーは --emit=syntax-only だけを受ける
   // （docs/nocturne-clang-cli.md の 2.1）。
   const bool Nocturne =
-      llvm::Triple(llvm::sys::getDefaultTargetTriple()).isOSNocturne();
+      driver::getDriverMode(Args[0], llvm::ArrayRef(Args).slice(1))
+          .starts_with("nocturne");
   Args.insert(
       llvm::find_if(
           Args, [](const char *Elem) { return llvm::StringRef(Elem) == "--"; }),

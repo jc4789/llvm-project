@@ -259,14 +259,14 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
   const char *ProgName =
       ToolContext.NeedsPrependArg ? ToolContext.PrependArg : ToolContext.Path;
 
-  bool ClangCLMode =
-      IsClangCL(getDriverMode(ProgName, llvm::ArrayRef(Args).slice(1)));
+  StringRef DriverMode =
+      getDriverMode(ProgName, llvm::ArrayRef(Args).slice(1));
+  bool ClangCLMode = IsClangCL(DriverMode);
 
-  // Nocturne のコンパイラー（既定の対象が Nocturne の clang）は、引数のファイル、
-  // 環境変数、プログラムの名前の接頭辞を読まない（docs/nocturne-clang-cli.md の
-  // 1 章と 5 章）。
-  const bool NocturneMode =
-      llvm::Triple(llvm::sys::getDefaultTargetTriple()).isOSNocturne();
+  // Nocturne のコンパイラー（起動の形 nocturne・nocturne++：名前は tsuki・tsuki++）は、
+  // 引数のファイル、環境変数、プログラムの名前の接頭辞を読まない
+  // （docs/nocturne-clang-cli.md の 1 章と 5 章）。
+  const bool NocturneMode = DriverMode.starts_with("nocturne");
 
   auto VFS = llvm::vfs::getRealFileSystem();
 

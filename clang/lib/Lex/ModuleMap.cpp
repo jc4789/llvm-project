@@ -266,6 +266,7 @@ static bool isBuiltinHeaderName(StringRef FileName) {
            .Case("stddef.h", true)
            .Case("stdint.h", true)
            .Case("tgmath.h", true)
+           .Case("unwind.h", true)
            .Default(false);
 }
 
@@ -285,6 +286,7 @@ static bool isBuiltInModuleName(StringRef ModuleName) {
            .Case("_Builtin_stdint", true)
            .Case("_Builtin_stdnoreturn", true)
            .Case("_Builtin_tgmath", true)
+           .Case("_Builtin_unwind", true)
            .Default(false);
 }
 

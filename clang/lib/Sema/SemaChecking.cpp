@@ -5193,9 +5193,9 @@ ExprResult Sema::BuildAtomicExpr(SourceRange CallRange, SourceRange ExprRange,
   // For a __c11 builtin, this should be a pointer to an _Atomic type.
   QualType AtomTy = pointerType->getPointeeType(); // 'A'
   QualType ValType = AtomTy; // 'C'
-  if (IsC11 && !IsOpenCL && !AtomTy->isAtomicType()) {
-    // An object that is not _Atomic: the operation accesses it in place, as
-    // C++ atomic_ref does. Its type must be one the processor reads and writes
+  if (IsC11 && getLangOpts().Nocturne && !AtomTy->isAtomicType()) {
+    // The Nocturne dialect lets <stdatomic.h> operate on an object that is
+    // not _Atomic: the operation accesses it in place, as C++ atomic_ref does. Its type must be one the processor reads and writes
     // atomically where it stands: a lock-free size no larger than the type's
     // alignment, so the object is never split and no lock is taken.
     if (RequireCompleteType(Ptr->getBeginLoc(), AtomTy,

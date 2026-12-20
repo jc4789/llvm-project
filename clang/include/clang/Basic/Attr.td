@@ -499,6 +499,9 @@ def TargetWindows : TargetSpec {
 def TargetHasDLLImportExport : TargetSpec {
   let CustomCode = [{ Target.getTriple().hasDLLImportExport() }];
 }
+def TargetItaniumCXXABI : TargetSpec {
+  let CustomCode = [{ Target.getCXXABI().isItaniumFamily() }];
+}
 
 def TargetMicrosoftCXXABI : TargetArch<["x86", "x86_64", "arm", "thumb", "aarch64"]> {
   let CustomCode = [{ Target.getCXXABI().isMicrosoft() }];
@@ -513,11 +516,6 @@ def TargetMicrosoftRecordLayout : TargetArch<["x86", "x86_64", "arm", "thumb",
                                               "nvptx64", "spirv", "spirv32",
                                               "spirv64"]> {
   let CustomCode = [{ Target.hasMicrosoftRecordLayout() }];
-}
-
-// クラスの配置が Microsoft の配置でない対象（標準の [[no_unique_address]] の配置を持つ）。
-def TargetStandardRecordLayout : TargetSpec {
-  let CustomCode = [{ !Target.hasMicrosoftRecordLayout() }];
 }
 
 def TargetMustTailAvailable:  TargetSpec {
@@ -538,6 +536,11 @@ def TargetWindowsArm64EC : TargetSpec {
 }
 def TargetNocturne : TargetSpec {
   let OSes = ["Nocturne"];
+}
+// The Nocturne C++ ABI (docs/nocturne-cxx-abi.md) lays classes out with the
+// standard [[no_unique_address]].
+def TargetNocturneCXXABI : TargetSpec {
+  let CustomCode = [{ Target.getCXXABI().isNocturne() }];
 }
 
 class TargetSpecificSpelling<TargetSpec target, list<Spelling> spellings> {
@@ -896,9 +899,8 @@ def ArmBuiltinAlias : InheritableAttr, TargetSpecificAttr<TargetAnyArm> {
 }
 
 def Aligned : InheritableAttr {
-  let Spellings = [GCC<"aligned">, CXX11<"clang", "aligned">,
-                   C23<"clang", "aligned">, Declspec<"align">,
-                   CustomKeyword<"alignas">, CustomKeyword<"_Alignas">];
+  let Spellings = [GCC<"aligned">, Declspec<"align">, CustomKeyword<"alignas">,
+                   CustomKeyword<"_Alignas">];
   let Args = [AlignedArgument<"Alignment", 1>];
   let Accessors = [Accessor<"isGNU", [GCC<"aligned">]>,
                    Accessor<"isC11", [CustomKeyword<"_Alignas">]>,
@@ -1944,14 +1946,12 @@ def FallThrough : StmtAttr {
 }
 
 def Likely : StmtAttr {
-  let Spellings = [CXX11<"", "likely", 201803>, C23<"", "likely", 201803>,
-                   C23<"clang", "likely">];
+  let Spellings = [CXX11<"", "likely", 201803>, C23<"clang", "likely">];
   let Documentation = [LikelihoodDocs];
 }
 
 def Unlikely : StmtAttr {
-  let Spellings = [CXX11<"", "unlikely", 201803>, C23<"", "unlikely", 201803>,
-                   C23<"clang", "unlikely">];
+  let Spellings = [CXX11<"", "unlikely", 201803>, C23<"clang", "unlikely">];
   let Documentation = [LikelihoodDocs];
 }
 def : MutualExclusions<[Likely, Unlikely]>;
@@ -2303,8 +2303,7 @@ def Mode : Attr {
 }
 
 def Naked : InheritableAttr {
-  let Spellings = [GCC<"naked">, CXX11<"clang", "naked">, C23<"clang", "naked">,
-                   Declspec<"naked">];
+  let Spellings = [GCC<"naked">, Declspec<"naked">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [Undocumented];
 }
@@ -2344,7 +2343,8 @@ def NoUniqueAddress : InheritableAttr {
   let Subjects = SubjectList<[NonBitField], ErrorDiag>;
   let Spellings = [CXX11<"", "no_unique_address", 201803>, CXX11<"msvc", "no_unique_address", 201803>];
   let TargetSpecificSpellings = [
-    TargetSpecificSpelling<TargetStandardRecordLayout, [CXX11<"", "no_unique_address", 201803>]>,
+    TargetSpecificSpelling<TargetItaniumCXXABI, [CXX11<"", "no_unique_address", 201803>]>,
+    TargetSpecificSpelling<TargetNocturneCXXABI, [CXX11<"", "no_unique_address", 201803>]>,
     TargetSpecificSpelling<TargetMicrosoftRecordLayout, [CXX11<"msvc", "no_unique_address", 201803>]>,
   ];
   let Documentation = [NoUniqueAddressDocs];
@@ -3075,7 +3075,7 @@ def Ownership : InheritableAttr {
 }
 
 def Packed : InheritableAttr {
-  let Spellings = [GCC<"packed">, CXX11<"clang", "packed">, C23<"clang", "packed">];
+  let Spellings = [GCC<"packed">];
 //  let Subjects = [Tag, Field];
   let Documentation = [Undocumented];
 }
@@ -3875,7 +3875,7 @@ def VectorSize : TypeAttr {
 }
 
 def VectorLanes : TypeAttr {
-  let Spellings = [CXX11<"clang", "vector">, C23<"clang", "vector">];
+  let Spellings = [CXX11<"nocturne", "vector">, C23<"nocturne", "vector">];
   let Args = [ExprArgument<"NumElements">];
   let Documentation = [VectorLanesDocs];
   // Represented as VectorType instead.

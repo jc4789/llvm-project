@@ -688,8 +688,8 @@ class InternalDriverOpt : Group<internal_driver_Group>,
   Flags<[NoXarchOption, HelpHidden]>;
 def driver_mode : Joined<["--"], "driver-mode=">, Group<internal_driver_Group>,
   Flags<[NoXarchOption, HelpHidden]>,
-  Visibility<[ClangOption, FlangOption, CLOption, DXCOption]>,
-  HelpText<"Set the driver mode to either 'gcc', 'g++', 'cpp', 'cl' or 'flang'">;
+  Visibility<[ClangOption, FlangOption, CLOption, DXCOption, NocturneOption]>,
+  HelpText<"Set the driver mode to either 'gcc', 'g++', 'cpp', 'cl', 'flang', 'nocturne' or 'nocturne++'">;
 def rsp_quoting : Joined<["--"], "rsp-quoting=">, Group<internal_driver_Group>,
   Flags<[NoXarchOption, HelpHidden]>,
   Visibility<[ClangOption, CLOption, DXCOption]>,
@@ -3140,6 +3140,9 @@ def ffreestanding : Flag<["-"], "ffreestanding">, Group<f_Group>,
   Visibility<[ClangOption, CC1Option]>,
   HelpText<"Assert that the compilation takes place in a freestanding environment">,
   MarshallingInfoFlag<LangOpts<"Freestanding">>;
+def fgnuc_version_EQ : Joined<["-"], "fgnuc-version=">, Group<f_Group>,
+  HelpText<"Sets various macros to claim compatibility with the given GCC version (default is 4.2.1)">,
+  Visibility<[ClangOption, CC1Option, CLOption]>;
 // We abuse '-f[no-]gnu-keywords' to force overriding all GNU-extension
 // keywords. This behavior is provided by GCC's poorly named '-fasm' flag,
 // while a subset (the non-C++ GNU keywords) is provided by GCC's
@@ -8133,6 +8136,9 @@ def fforbid_guard_variables : Flag<["-"], "fforbid-guard-variables">,
 def no_implicit_float : Flag<["-"], "no-implicit-float">,
   HelpText<"Don't generate implicit floating point or vector instructions">,
   MarshallingInfoFlag<CodeGenOpts<"NoImplicitFloat">>;
+def nocturne_dialect : Flag<["-"], "nocturne-dialect">,
+  HelpText<"Compile the Nocturne C and C++ dialect: ISO C and C++ with the Nocturne extension set, without GNU or Microsoft extensions">,
+  MarshallingInfoFlag<LangOpts<"Nocturne">>;
 def nocturne_environment_cc1 : Joined<["-"], "nocturne-environment=">,
   HelpText<"Nocturne execution environment of the translation unit (user, freestanding, kernel, uefi)">,
   Values<"user,freestanding,kernel,uefi">,
