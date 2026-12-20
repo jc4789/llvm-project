@@ -75,8 +75,11 @@ asm("文", in(場所) 値, out(場所) 物, inout(場所) 物, clobber(レジス
   共有しない）。`inout` は命令の前に読み、命令が書く物で、同じ場所を使う。`out` と `inout` は、代入できる物（ビットフィールドと
   ベクターの要素を除く）。
 - **場所**：`reg` はコンパイラーが選ぶ汎用レジスター（整数かポインター、ポインターの幅まで）。`vector` はコンパイラーが選ぶ
-  ベクターのレジスター（浮動小数かベクター）。`immediate` は命令の中の定数（`in` だけ、整数の定数式）。それ以外の名前は
-  そのレジスター。レジスターは、オペランドの型の幅の部分が使われる（`in(ecx)` に 64 bit の値を置くと `rcx`）。
+  ベクターのレジスター（浮動小数かベクター）。`immediate` は命令の中の定数（`in` だけ、整数の定数式）。`immediate | reg` は、
+  値が命令に入る定数（x86-64 では符号付きの 32 bit に収まる定数）なら命令の中、そうでなければ汎用レジスター（`in` だけ。
+  定数かどうかは、関数の展開と最適化の後で決まる）。`condition(名前)` は、命令の後にアーキテクチャーの条件が成り立つか
+  （`out` だけ、物は `bool`。x86 の名前は Jcc・SETcc の条件：`z`・`nz`・`c`・`nc`・`s`・`o`・`a`・`b`・`l`・`g` ほか。文は
+  指せない）。それ以外の名前はそのレジスター。レジスターは、オペランドの型の幅の部分が使われる（`in(ecx)` に 64 bit の値を置くと `rcx`）。
   一つのレジスターは、別名（`al`・`ax`・`eax`・`rax`）を含めて、一つの文に一度だけ書ける。
 - **`clobber`** は、命令が壊すレジスター。
 - コンパイラーが場所を選ぶオペランド（`reg`・`vector`・`immediate`）は、文が必ず指す。
@@ -93,9 +96,10 @@ uint64_t read_msr(uint32_t index) {
     return (uint64_t)high << 32 | low;
 }
 
-bool leave(uint64_t offset) {            /* 一つの命令の引き算と、その結果の印 */
+bool leave(uint64_t offset, uint64_t count) {   /* 一つの命令の引き算と、結果が 0 か */
     bool zero;
-    asm("sub qword ptr gs:[{offset}], 1\nsetz {zero}", in(reg) offset, out(reg) zero);
+    asm("sub qword ptr gs:[{offset}], {count}", in(immediate | reg) offset, in(immediate | reg) count,
+        out(condition(z)) zero);
     return zero;
 }
 ```

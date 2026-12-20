@@ -2775,6 +2775,10 @@ void CodeGenFunction::EmitNocturneAsmStmt(const NocturneAsmStmt &S) {
               Target.getNormalizedGCCRegisterName(O.PlaceName->getName()) +
               "}")
           .str();
+    case NocturneAsmStmt::ImmediateOrGeneral:
+      return (Target.getNocturneAsmInstructionConstant() + "r").str();
+    case NocturneAsmStmt::Condition:
+      return ("{@cc" + O.PlaceName->getName() + "}").str();
     }
     llvm_unreachable("unknown place");
   };
@@ -2800,7 +2804,11 @@ void CodeGenFunction::EmitNocturneAsmStmt(const NocturneAsmStmt &S) {
     Number[I] = Results.size();
     Results.push_back({EmitLValue(Object), Object->getType()});
     ResultTypes.push_back(ConvertTypeForMem(Object->getType()));
-    AddConstraint((Operands[I].Kind == NocturneAsmStmt::Out ? "=&" : "=") +
+    // A condition is read from the flags after the instructions.
+    AddConstraint((Operands[I].Kind == NocturneAsmStmt::Out &&
+                           Operands[I].Place != NocturneAsmStmt::Condition
+                       ? "=&"
+                       : "=") +
                   Place(Operands[I]));
   }
 
@@ -2885,10 +2893,19 @@ void CodeGenFunction::EmitNocturneAsmStmt(const NocturneAsmStmt &S) {
   Call->addFnAttr(llvm::Attribute::NoUnwind);
   Call->setMetadata("srcloc", getAsmSrcLocInfo(S.getTemplate(), *this));
 
+  // The statement's operand of each result.
+  SmallVector<unsigned, 4> ResultOperand(Results.size());
+  for (unsigned I = 0; I != Operands.size(); ++I)
+    if (Operands[I].Kind != NocturneAsmStmt::In)
+      ResultOperand[Number[I]] = I;
   for (unsigned I = 0; I != Results.size(); ++I) {
     llvm::Value *Value =
         Results.size() == 1 ? Call : Builder.CreateExtractValue(Call, I);
     const auto &[Object, Type] = Results[I];
+    // A condition is 0 or 1.
+    if (Operands[ResultOperand[I]].Place == NocturneAsmStmt::Condition)
+      Builder.CreateAssumption(Builder.CreateICmpULT(
+          Value, llvm::ConstantInt::get(Value->getType(), 2)));
     EmitStoreThroughLValue(RValue::get(EmitFromMemory(Value, Type)), Object);
   }
 }

@@ -732,12 +732,41 @@ StmtResult Parser::ParseNocturneAsmStatement(SourceLocation AsmLoc) {
     PlaceParens.consumeOpen();
     IdentifierInfo *Place = Tok.getIdentifierInfo();
     SourceLocation PlaceLoc = Tok.getLocation();
-    if (!Place) {
+    auto FailPlace = [&] {
       Diag(Tok, diag::err_nocturne_asm_expected_place);
       PlaceParens.skipToEnd();
       return Fail();
-    }
+    };
+    if (!Place)
+      return FailPlace();
     ConsumeAnyToken();
+    SemaNocturne::ParsedAsmOperand::PlaceForm Form =
+        SemaNocturne::ParsedAsmOperand::Word;
+    if (Place->isStr("condition") && Tok.is(tok::l_paren)) {
+      // condition(name): whether the target's condition holds afterwards.
+      BalancedDelimiterTracker Condition(*this, tok::l_paren);
+      Condition.consumeOpen();
+      Place = Tok.getIdentifierInfo();
+      PlaceLoc = Tok.getLocation();
+      if (!Place)
+        return FailPlace();
+      ConsumeAnyToken();
+      if (Condition.consumeClose()) {
+        PlaceParens.skipToEnd();
+        return Fail();
+      }
+      Form = SemaNocturne::ParsedAsmOperand::Condition;
+    } else if (Tok.is(tok::pipe)) {
+      // immediate | reg: in the instruction when the value is a constant it
+      // can carry, in a general register otherwise.
+      IdentifierInfo *Other = NextToken().getIdentifierInfo();
+      if (!Place->isStr("immediate") || !Other || !Other->isStr("reg"))
+        return FailPlace();
+      ConsumeToken();
+      ConsumeAnyToken();
+      Place = nullptr;
+      Form = SemaNocturne::ParsedAsmOperand::ImmediateOrGeneral;
+    }
     if (PlaceParens.consumeClose())
       return Fail();
 
@@ -747,7 +776,7 @@ StmtResult Parser::ParseNocturneAsmStatement(SourceLocation AsmLoc) {
                            : ParseCastExpression(CastParseKind::UnaryExprOnly);
     if (Value.isInvalid())
       return Fail();
-    Operands.push_back({Kind, Place, WordLoc, PlaceLoc, Value.get()});
+    Operands.push_back({Kind, Place, WordLoc, PlaceLoc, Value.get(), Form});
   }
 
   if (T.consumeClose())

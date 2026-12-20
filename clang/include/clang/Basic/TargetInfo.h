@@ -1325,6 +1325,17 @@ public:
   /// statement. Empty where the target has no such registers.
   virtual StringRef getNocturneAsmVectorRegisterClass() const { return ""; }
 
+  /// The constraint, in LLVM format, of a constant that any instruction of
+  /// the target can carry where it takes a register: the `immediate | reg`
+  /// place of the Nocturne dialect's asm statement.
+  virtual StringRef getNocturneAsmInstructionConstant() const { return "i"; }
+
+  /// Whether \p Name is a condition of the target's flags that an asm
+  /// statement of the Nocturne dialect can give as an output
+  /// (`out(condition(Name))`); its constraint in LLVM format is
+  /// "{@cc" + Name + "}".
+  virtual bool isNocturneAsmCondition(StringRef Name) const { return false; }
+
   /// Returns true if NaN encoding is IEEE 754-2008.
   /// Only MIPS allows a different encoding.
   virtual bool isNan2008() const {

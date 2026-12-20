@@ -8847,7 +8847,12 @@ TreeTransform<Derived>::TransformNocturneAsmStmt(NocturneAsmStmt *S) {
       return StmtError();
     const NocturneAsmStmt::Operand &O = S->operands()[I];
     Operands.push_back(
-        {O.Kind, O.PlaceName, O.KindLoc, O.PlaceLoc, Value.get()});
+        {O.Kind, O.PlaceName, O.KindLoc, O.PlaceLoc, Value.get(),
+         O.Place == NocturneAsmStmt::ImmediateOrGeneral
+             ? SemaNocturne::ParsedAsmOperand::ImmediateOrGeneral
+             : O.Place == NocturneAsmStmt::Condition
+                   ? SemaNocturne::ParsedAsmOperand::Condition
+                   : SemaNocturne::ParsedAsmOperand::Word});
   }
   SmallVector<std::pair<IdentifierInfo *, SourceLocation>, 4> Clobbers;
   for (const NocturneAsmStmt::Clobber &C : S->clobbers())

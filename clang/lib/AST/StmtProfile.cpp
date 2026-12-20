@@ -360,6 +360,7 @@ void StmtProfiler::VisitNocturneAsmStmt(const NocturneAsmStmt *S) {
   VisitStmt(S);
   for (const NocturneAsmStmt::Operand &O : S->operands()) {
     ID.AddInteger(O.Kind);
+    ID.AddInteger(O.Place);
     VisitIdentifierInfo(O.PlaceName);
   }
   ID.AddInteger(S->clobbers().size());

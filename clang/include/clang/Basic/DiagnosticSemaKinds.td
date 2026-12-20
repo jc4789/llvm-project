@@ -13565,18 +13565,27 @@ def err_nocturne_asm_template_text : Error<
   "written in an asm template|a null character cannot be written in an asm "
   "template}0">;
 def err_nocturne_asm_place : Error<
-  "%0 is not a place of an asm operand: write 'reg', 'vector', 'immediate' or "
-  "the name of a register">;
+  "%0 is not a place of an asm operand: write 'reg', 'vector', 'immediate', "
+  "'immediate | reg', 'condition(name)' or the name of a register">;
+def err_nocturne_asm_condition : Error<
+  "%0 is not a condition of this target's flags">;
+def err_nocturne_asm_condition_operand : Error<
+  "a 'condition' operand is whether the condition holds after the "
+  "instructions: it is an 'out' operand whose object is a bool">;
+def err_nocturne_asm_condition_reference : Error<
+  "the asm template refers to operand %0, which is a condition and has no "
+  "text in an instruction">;
 def err_nocturne_asm_no_vector_class : Error<
   "this target has no vector registers for an asm operand">;
 def err_nocturne_asm_immediate_output : Error<
-  "an 'immediate' operand is a constant the instruction holds: it is an 'in' "
-  "operand">;
+  "%select{an 'immediate' operand|an operand that can be immediate}0 is a "
+  "value the instruction reads: it is an 'in' operand">;
 def err_nocturne_asm_operand_type : Error<
   "an asm operand in %select{a general register is an integer or a pointer of "
   "at most %2 bits|a vector register is a floating value or a vector|the "
   "instruction is an integer constant|a register is an integer, a pointer, a "
-  "floating value or a vector}0, not %1">;
+  "floating value or a vector|the instruction or a general register is an "
+  "integer or a pointer of at most %2 bits|a condition is a bool}0, not %1">;
 def err_nocturne_asm_output_object : Error<
   "an '%select{in|out|inout}0' operand is an object the statement can assign "
   "to">;

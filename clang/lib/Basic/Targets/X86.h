@@ -303,6 +303,14 @@ public:
 
   StringRef getNocturneAsmVectorRegisterClass() const override { return "x"; }
 
+  // In 64-bit mode an instruction that takes a register or a constant
+  // sign-extends a 32-bit constant.
+  StringRef getNocturneAsmInstructionConstant() const override {
+    return getTriple().getArch() == llvm::Triple::x86_64 ? "e" : "i";
+  }
+
+  bool isNocturneAsmCondition(StringRef Name) const override;
+
   StringRef getConstraintRegister(StringRef Constraint,
                                   StringRef Expression) const override {
     StringRef::iterator I, E;

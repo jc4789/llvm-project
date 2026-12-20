@@ -489,7 +489,7 @@ void ASTStmtReader::VisitNocturneAsmStmt(NocturneAsmStmt *S) {
     O.Kind = Kind <= NocturneAsmStmt::InOut
                  ? static_cast<NocturneAsmStmt::OperandKind>(Kind)
                  : NocturneAsmStmt::In;
-    O.Place = Place <= NocturneAsmStmt::Register
+    O.Place = Place <= NocturneAsmStmt::Condition
                   ? static_cast<NocturneAsmStmt::PlaceKind>(Place)
                   : NocturneAsmStmt::General;
     O.PlaceName = Record.readIdentifier();

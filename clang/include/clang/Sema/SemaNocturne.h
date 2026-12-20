@@ -55,11 +55,23 @@ public:
 
   /// One operand as the parser read it.
   struct ParsedAsmOperand {
+    /// How the place is written.
+    enum PlaceForm : uint8_t {
+      /// One word: a class (`reg`, `vector`, `immediate`) or a register.
+      Word,
+      /// `immediate | reg`.
+      ImmediateOrGeneral,
+      /// `condition(Place)`.
+      Condition,
+    };
+
     NocturneAsmStmt::OperandKind Kind;
-    /// The register class, or the register's name.
+    /// The register class, the register's name, or the condition's; null for
+    /// `immediate | reg`.
     IdentifierInfo *Place;
     SourceLocation KindLoc, PlaceLoc;
     Expr *Value;
+    PlaceForm Form = Word;
   };
 
   /// asm("template", operands...);

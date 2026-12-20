@@ -55,12 +55,19 @@ public:
     Immediate,
     /// The register the operand names.
     Register,
+    /// A constant in the instruction when the value is one the instruction can
+    /// carry, a general register the compiler chooses otherwise (inputs only).
+    ImmediateOrGeneral,
+    /// Whether a condition of the target's flags holds after the instructions
+    /// (outputs only, into a bool). PlaceName is the condition.
+    Condition,
   };
 
   struct Operand {
     OperandKind Kind;
     PlaceKind Place;
-    /// The place as written: `reg`, `vector`, `immediate`, or the register.
+    /// The place as written: `reg`, `vector`, `immediate`, the register, or
+    /// the condition. Null for `immediate | reg`.
     IdentifierInfo *PlaceName;
     SourceLocation KindLoc, PlaceLoc;
   };

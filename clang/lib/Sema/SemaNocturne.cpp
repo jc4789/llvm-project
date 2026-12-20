@@ -353,6 +353,10 @@ static bool isAsmOperandType(ASTContext &Context, QualType T,
     return T->isIntegralOrEnumerationType() && !T->isBitIntType();
   case NocturneAsmStmt::Register:
     return General || Vector;
+  case NocturneAsmStmt::ImmediateOrGeneral:
+    return General;
+  case NocturneAsmStmt::Condition:
+    return T->isBooleanType();
   }
   llvm_unreachable("unknown place");
 }
@@ -383,8 +387,23 @@ StmtResult SemaNocturne::ActOnAsmStmt(
     NocturneAsmStmt::Operand O{P.Kind, NocturneAsmStmt::General, P.Place,
                                P.KindLoc, P.PlaceLoc};
     bool OperandInvalid = false;
-    StringRef Place = P.Place->getName();
-    if (Place == "reg") {
+    StringRef Place = P.Place ? P.Place->getName() : StringRef();
+    if (P.Form == ParsedAsmOperand::ImmediateOrGeneral) {
+      O.Place = NocturneAsmStmt::ImmediateOrGeneral;
+      if (P.Kind != NocturneAsmStmt::In) {
+        Diag(P.PlaceLoc, diag::err_nocturne_asm_immediate_output) << 1;
+        OperandInvalid = true;
+      }
+    } else if (P.Form == ParsedAsmOperand::Condition) {
+      O.Place = NocturneAsmStmt::Condition;
+      if (!Target.isNocturneAsmCondition(Place)) {
+        Diag(P.PlaceLoc, diag::err_nocturne_asm_condition) << P.Place;
+        OperandInvalid = true;
+      } else if (P.Kind != NocturneAsmStmt::Out) {
+        Diag(P.PlaceLoc, diag::err_nocturne_asm_condition_operand);
+        OperandInvalid = true;
+      }
+    } else if (Place == "reg") {
       O.Place = NocturneAsmStmt::General;
     } else if (Place == "vector") {
       O.Place = NocturneAsmStmt::Vector;
@@ -395,7 +414,7 @@ StmtResult SemaNocturne::ActOnAsmStmt(
     } else if (Place == "immediate") {
       O.Place = NocturneAsmStmt::Immediate;
       if (P.Kind != NocturneAsmStmt::In) {
-        Diag(P.PlaceLoc, diag::err_nocturne_asm_immediate_output);
+        Diag(P.PlaceLoc, diag::err_nocturne_asm_immediate_output) << 0;
         OperandInvalid = true;
       }
     } else if (Target.isValidGCCRegisterName(Place)) {
@@ -506,12 +525,24 @@ StmtResult SemaNocturne::ActOnAsmStmt(
       for (const NocturneAsmStmt::TemplatePiece &Piece : Pieces)
         if (Piece.Operand >= 0)
           Used.set(Piece.Operand);
-      for (unsigned I = 0; I != Operands.size(); ++I)
-        if (!Used[I] && Operands[I].Place != NocturneAsmStmt::Register) {
+      for (unsigned I = 0; I != Operands.size(); ++I) {
+        NocturneAsmStmt::PlaceKind Kind = Operands[I].Place;
+        // A condition is the flags the instructions leave: it has no text.
+        if (Kind == NocturneAsmStmt::Condition) {
+          if (Used[I]) {
+            Diag(Operands[I].KindLoc,
+                 diag::err_nocturne_asm_condition_reference)
+                << I;
+            Invalid = true;
+          }
+          continue;
+        }
+        if (!Used[I] && Kind != NocturneAsmStmt::Register) {
           Diag(Operands[I].KindLoc, diag::err_nocturne_asm_unused_operand)
               << I;
           Invalid = true;
         }
+      }
     }
   }
 

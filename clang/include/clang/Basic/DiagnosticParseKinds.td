@@ -815,8 +815,8 @@ def err_nocturne_asm_expected_operand : Error<
   "expected an asm operand: 'in', 'out' or 'inout' with its place in "
   "parentheses, or 'clobber' with its registers">;
 def err_nocturne_asm_expected_place : Error<
-  "expected the operand's place: 'reg', 'vector', 'immediate' or the name of "
-  "a register">;
+  "expected the operand's place: 'reg', 'vector', 'immediate', "
+  "'immediate | reg', 'condition(name)' or the name of a register">;
 def err_nocturne_asm : Error<
   "%select{the asm qualifier '%1' is|asm operands after ':' are|a symbol name "
   "written with asm is}0 GNU syntax, which the Nocturne dialect does not have; "

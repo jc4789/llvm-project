@@ -633,7 +633,14 @@ void StmtPrinter::VisitNocturneAsmStmt(NocturneAsmStmt *Node) {
   static const char *const Kinds[] = {"in", "out", "inout"};
   for (unsigned I = 0, N = Node->getNumOperands(); I != N; ++I) {
     const NocturneAsmStmt::Operand &O = Node->operands()[I];
-    OS << ", " << Kinds[O.Kind] << '(' << O.PlaceName->getName() << ") ";
+    OS << ", " << Kinds[O.Kind] << '(';
+    if (O.Place == NocturneAsmStmt::ImmediateOrGeneral)
+      OS << "immediate | reg";
+    else if (O.Place == NocturneAsmStmt::Condition)
+      OS << "condition(" << O.PlaceName->getName() << ')';
+    else
+      OS << O.PlaceName->getName();
+    OS << ") ";
     PrintExpr(Node->getOperandExpr(I));
   }
   if (!Node->clobbers().empty()) {

@@ -1449,6 +1449,10 @@ static unsigned matchAsmCCConstraint(const char *Name) {
   return RV;
 }
 
+bool X86TargetInfo::isNocturneAsmCondition(StringRef Name) const {
+  return matchAsmCCConstraint(("@cc" + Name).str().c_str()) != 0;
+}
+
 bool X86TargetInfo::validateAsmConstraint(
     const char *&Name, TargetInfo::ConstraintInfo &Info) const {
   switch (*Name) {
