@@ -63,7 +63,8 @@ bool ConvertUTF8toWide(unsigned WideCharWidth, llvm::StringRef Source,
 }
 
 bool ConvertCodePointToUTF8(unsigned Source, char *&ResultPtr) {
-  const UTF32 *SourceStart = &Source;
+  const UTF32 Unit = Source;
+  const UTF32 *SourceStart = &Unit;
   const UTF32 *SourceEnd = SourceStart + 1;
   UTF8 *TargetStart = reinterpret_cast<UTF8 *>(ResultPtr);
   UTF8 *TargetEnd = TargetStart + 4;

@@ -136,7 +136,7 @@ const char *MCInstPrinter::matchAliasPatterns(const MCInst *MI,
     return nullptr;
 
   // Try all patterns for this opcode.
-  uint32_t AsmStrOffset = ~0U;
+  uint32_t AsmStrOffset = UINT32_MAX;
   ArrayRef<AliasPattern> Patterns =
       M.Patterns.slice(It->PatternStart, It->NumPatterns);
   for (const AliasPattern &P : Patterns) {
@@ -160,7 +160,7 @@ const char *MCInstPrinter::matchAliasPatterns(const MCInst *MI,
   }
 
   // If no alias matched, don't print an alias.
-  if (AsmStrOffset == ~0U)
+  if (AsmStrOffset == UINT32_MAX)
     return nullptr;
 
   // Go to offset AsmStrOffset and use the null terminated string there. The

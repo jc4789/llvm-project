@@ -602,7 +602,7 @@ GVNSink::analyzeInstructionForSinking(LockstepReverseIterator<false> &LRI,
   for (auto *I : Insts) {
     uint32_t N = VN.lookupOrAdd(I);
     LLVM_DEBUG(dbgs() << " VN=" << Twine::utohexstr(N) << " for" << *I << "\n");
-    if (N == ~0U)
+    if (N == UINT32_MAX)
       return std::nullopt;
     VNums[N]++;
   }

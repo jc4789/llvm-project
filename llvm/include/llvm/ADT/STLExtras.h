@@ -1617,8 +1617,12 @@ inline void array_pod_sort(
 #ifdef EXPENSIVE_CHECKS
   detail::presortShuffle<IteratorTy>(Start, End);
 #endif
-  qsort(&*Start, NElts, sizeof(*Start),
-        reinterpret_cast<int (*)(const void *, const void *)>(Compare));
+  // qsort would call Compare through int (*)(const void *, const void *), a
+  // function type other than its own ([expr.reinterpret.cast]/6): Nocturne's
+  // forward CFI stops that call.
+  std::sort(Start, End, [Compare](const auto &LHS, const auto &RHS) {
+    return Compare(&LHS, &RHS) < 0;
+  });
 }
 
 namespace detail {

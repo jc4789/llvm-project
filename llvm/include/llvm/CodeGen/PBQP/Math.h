@@ -93,8 +93,8 @@ private:
 
 /// Return a hash_value for the given vector.
 inline hash_code hash_value(const Vector &V) {
-  const unsigned *VBegin = reinterpret_cast<const unsigned *>(V.begin());
-  const unsigned *VEnd = reinterpret_cast<const unsigned *>(V.end());
+  const uint32_t *VBegin = reinterpret_cast<const uint32_t *>(V.begin());
+  const uint32_t *VEnd = reinterpret_cast<const uint32_t *>(V.end());
   return hash_combine(V.getLength(), hash_combine_range(VBegin, VEnd));
 }
 
@@ -225,9 +225,9 @@ private:
 
 /// Return a hash_code for the given matrix.
 inline hash_code hash_value(const Matrix &M) {
-  unsigned *MBegin = reinterpret_cast<unsigned*>(M.Data.get());
-  unsigned *MEnd =
-    reinterpret_cast<unsigned*>(M.Data.get() + (M.Rows * M.Cols));
+  uint32_t *MBegin = reinterpret_cast<uint32_t *>(M.Data.get());
+  uint32_t *MEnd =
+    reinterpret_cast<uint32_t *>(M.Data.get() + (M.Rows * M.Cols));
   return hash_combine(M.Rows, M.Cols, hash_combine_range(MBegin, MEnd));
 }
 
