@@ -134,7 +134,9 @@ bool leave(uint64_t offset, uint64_t count) {   /* 一つの命令の引き算�
 ```
 
 名前と動作は、コンパイラーの引数 `--warning=<名前>=<動作>` と同じ。`#pragma nocturne` のほかの名前は誤り。
-ISO の `#pragma STDC …` と、`#pragma once` を持つ。
+ISO の `#pragma STDC …` と、`#pragma once` を持つ。コンパイラーが GNU と Microsoft の方言のために持つ、名前空間の無い pragma
+（`pack`・`weak`・`push_macro`・`comment`・`optimize` ほか）は、プログラムの中では誤り（`pack` は `[[nocturne::packed]]`）。
+コンパイラーが知らない pragma は、ISO の決まりのとおり無視する（警告 `unknown-pragmas`）。
 
 ## 6.1 ISO の技術仕様書
 

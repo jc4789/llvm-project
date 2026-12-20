@@ -37,6 +37,7 @@
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSwitch.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/Timer.h"
@@ -101,11 +102,45 @@ void PragmaNamespace::RemovePragmaHandler(PragmaHandler *Handler) {
   Handlers.erase(I);
 }
 
+/// The Nocturne dialect: whether \p Name, a pragma the compiler implements
+/// with no namespace, is one a program cannot write. A program's pragmas are
+/// the standard's (STDC), once, and the dialect's (nocturne); GCC and clang
+/// are namespaces that diagnose their own pragmas, and omp and acc belong to
+/// their own specifications. The rest came with the GNU and Microsoft
+/// dialects.
+static bool diagnoseOtherDialectPragma(Preprocessor &PP, const Token &Name) {
+  if (!PP.checksImplementationNames() ||
+      PP.isImplementationLocation(Name.getLocation()))
+    return false;
+  StringRef Pragma = Name.getIdentifierInfo()->getName();
+  if (llvm::is_contained({"STDC", "once", "nocturne", "GCC", "clang", "omp",
+                          "acc"},
+                         Pragma))
+    return false;
+  StringRef Write = llvm::StringSwitch<StringRef>(Pragma)
+                        .Case("pack", "[[nocturne::packed]]")
+                        .Case("unused", "[[maybe_unused]]")
+                        .Case("message", "#warning")
+                        .Case("fp_contract", "#pragma STDC FP_CONTRACT")
+                        .Case("fenv_access", "#pragma STDC FENV_ACCESS")
+                        .Default("");
+  PP.Diag(Name, diag::err_pp_nocturne_other_pragma)
+      << Pragma << !Write.empty() << Write;
+  return true;
+}
+
 void PragmaNamespace::HandlePragma(Preprocessor &PP,
                                    PragmaIntroducer Introducer, Token &Tok) {
   // Read the 'namespace' that the directive is in, e.g. STDC.  Do not macro
   // expand it, the user can have a STDC #define, that should not affect this.
   PP.LexUnexpandedToken(Tok);
+
+  // The pragma has no effect. HandlePragmaDirective discards the rest of the
+  // line.
+  if (getName().empty() && Tok.getIdentifierInfo() &&
+      FindHandler(Tok.getIdentifierInfo()->getName(), /*IgnoreNull=*/true) &&
+      diagnoseOtherDialectPragma(PP, Tok))
+    return;
 
   // Get the handler for this token.  If there is no handler, ignore the pragma.
   PragmaHandler *Handler
