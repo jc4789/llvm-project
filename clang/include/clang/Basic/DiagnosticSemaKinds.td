@@ -3748,6 +3748,10 @@ def err_attr_codemodel_arg : Error<"code model '%0' is not supported on this tar
 
 def err_aix_attr_unsupported : Error<"%0 attribute is not yet supported on AIX">;
 def err_nocturne_attr_unsupported : Error<"%0 attribute is not supported on Nocturne">;
+def err_nocturne_unknown_attribute : Error<
+  "the Nocturne dialect has no attribute %0">;
+def err_nocturne_unknown_attribute_suggestion : Error<
+  "the Nocturne dialect has no attribute %0; did you mean '%1'?">;
 
 def err_tls_var_aligned_over_maximum : Error<
   "alignment (%0) of thread-local variable %1 is greater than the maximum supported "

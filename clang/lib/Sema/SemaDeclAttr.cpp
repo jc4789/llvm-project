@@ -9000,12 +9000,18 @@ void Sema::DiagnoseUnknownAttribute(const ParsedAttr &AL) {
     AttrName = *CorrectedAttrName;
   }
 
+  // Nocturne の方言のプログラムでは、方言が持たない属性は誤り：無視すると、綴りを
+  // 誤った属性（配置や呼び方を決める物）が黙って消える。
+  bool Rejected = PP.checksImplementationNames() &&
+                  !PP.isImplementationLocation(AL.getLoc());
+
   if (CorrectedScopeName || CorrectedAttrName) {
     std::string CorrectedFullName =
         AL.getNormalizedFullName(ScopeName, AttrName);
     SemaDiagnosticBuilder D =
         Diag(CorrectedScopeName ? NR.getBegin() : AL.getRange().getBegin(),
-             diag::warn_unknown_attribute_ignored_suggestion);
+             Rejected ? diag::err_nocturne_unknown_attribute_suggestion
+                      : diag::warn_unknown_attribute_ignored_suggestion);
 
     D << AL << CorrectedFullName;
 
@@ -9021,7 +9027,9 @@ void Sema::DiagnoseUnknownAttribute(const ParsedAttr &AL) {
       }
     }
   } else {
-    Diag(NR.getBegin(), diag::warn_unknown_attribute_ignored) << AL << NR;
+    Diag(NR.getBegin(), Rejected ? diag::err_nocturne_unknown_attribute
+                                 : diag::warn_unknown_attribute_ignored)
+        << AL << NR;
   }
 }
 
