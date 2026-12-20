@@ -6743,6 +6743,8 @@ def nocturne_unwind_EQ : NocturneArg<"unwind=", "<yes|no>",
   "巻き戻しの記録（NOS_TABLE_UNWIND）を出す">;
 def nocturne_exceptions_EQ : NocturneArg<"exceptions=", "<yes|no>", "C++ の例外">;
 def nocturne_rtti_EQ : NocturneArg<"rtti=", "<yes|no>", "C++ の RTTI">;
+def nocturne_builtin_functions_EQ : NocturneArg<"builtin-functions=", "<yes|no>",
+  "C の標準ライブラリーの関数の名前を、コンパイラーが意味を知る関数として扱う（no は、その関数を実装する翻訳単位）">;
 def nocturne_auto_init_EQ : NocturneArg<"auto-init=", "<none|zero|pattern>",
   "初めの値の無い自動変数を自動で初期化する">;
 def nocturne_stack_protector_EQ : NocturneArg<"stack-protector=", "<none|basic|strong|all>",

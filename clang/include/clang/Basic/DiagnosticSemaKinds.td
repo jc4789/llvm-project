@@ -13538,6 +13538,11 @@ def err_nocturne_inline_conflict : Error<
   "on one function">;
 def err_nocturne_inline_policy : Error<
   "'nocturne::inline' takes 'always' or 'never', not %0">;
+def err_nocturne_optimize_level : Error<
+  "'nocturne::optimize' takes 'none', not %0">;
+def err_nocturne_optimize_inline : Error<
+  "a 'nocturne::optimize(none)' function is expanded in no caller: it cannot "
+  "be 'nocturne::inline(always)'">;
 def err_nocturne_naked_inline : Error<
   "a 'nocturne::naked' function has no body to expand in its callers: it "
   "cannot be 'nocturne::inline(always)'">;

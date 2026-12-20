@@ -203,6 +203,8 @@ private:
   bool SIMDInstructionsEnabled = true;
   bool ExceptionsEnabled = true;
   bool RTTIEnabled = true;
+  /// --builtin-functions=no：C の標準ライブラリーの関数を実装する翻訳単位。
+  bool BuiltinFunctions = true;
   bool UnwindEnabled = true;
   bool UndefinedSanitizer = false;
   DiagnosticOptions::TextDiagnosticFormat DiagnosticsFormat =

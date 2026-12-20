@@ -37,6 +37,7 @@ public:
   void handleNoStackGuardAttr(Decl *D, const ParsedAttr &AL);
   void handleReturnsTwiceAttr(Decl *D, const ParsedAttr &AL);
   void handleColdAttr(Decl *D, const ParsedAttr &AL);
+  void handleOptimizeAttr(Decl *D, const ParsedAttr &AL);
   void handleFormatAttr(Decl *D, const ParsedAttr &AL);
 
   // [[nocturne::tail]] on a return statement.

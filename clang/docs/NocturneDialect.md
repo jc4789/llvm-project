@@ -56,6 +56,7 @@ ISO C23 と ISO C++23 に、この文書の拡張を足した物である。GNU�
 | `[[nocturne::no_stack_guard]]` | 関数 | スタックの守りを入れない（守りの値がまだ無い時に走る関数と、検査の失敗が呼ぶ関数） |
 | `[[nocturne::returns_twice]]` | 関数 | 呼び出しが二度以上戻りうる（`setjmp`） |
 | `[[nocturne::cold]]` | 関数 | まれにしか走らない |
+| `[[nocturne::optimize(none)]]` | 関数 | 最適化の段に依らず、書いたとおりに組む：自分のフレームを持ち、呼び出しは呼び出しのまま（末尾呼び出しにしない）、どの呼ぶ側にも展開しない。`inline(always)` と一緒には付かない |
 | `[[nocturne::format("printf", 書式, 最初)]]` | 関数 | 引数「書式」（1 から数える）が ISO C の `printf`（`"scanf"` なら `scanf`）の書式で、整える引数は「最初」から。`va_list` で受ける関数は 0 |
 | `[[nocturne::export]]`・`import("ライブラリー")`・`optional`・`gate`・`keep`・`path("条件")`・`assumes("機能,…")`・`table("表")` | 関数・変数 | NOS のイメージとの境（Nocturne の `docs/nos.md`） |
 | `[[nocturne::nonnull]]`・`slice("数")`・`handle("型")` | 引数・関数・メンバー | 宣言の注釈。`nonnull` に空と分かる値を渡す所は誤り |

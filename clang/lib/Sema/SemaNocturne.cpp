@@ -76,6 +76,10 @@ void SemaNocturne::handleInlineAttr(Decl *D, const ParsedAttr &AL) {
     Diag(AL.getLoc(), diag::err_nocturne_naked_inline);
     return;
   }
+  if (Always && D->hasAttr<OptimizeNoneAttr>()) {
+    Diag(AL.getLoc(), diag::err_nocturne_optimize_inline);
+    return;
+  }
   if (Always)
     addMeaning<AlwaysInlineAttr>(getASTContext(), D, AL,
                                  ParsedAttr::AT_AlwaysInline);
@@ -103,6 +107,30 @@ void SemaNocturne::handleNoStackGuardAttr(Decl *D, const ParsedAttr &AL) {
 void SemaNocturne::handleReturnsTwiceAttr(Decl *D, const ParsedAttr &AL) {
   addMeaning<ReturnsTwiceAttr>(getASTContext(), D, AL,
                                ParsedAttr::AT_ReturnsTwice);
+}
+
+void SemaNocturne::handleOptimizeAttr(Decl *D, const ParsedAttr &AL) {
+  if (!AL.isArgIdent(0)) {
+    Diag(AL.getLoc(), diag::err_attribute_argument_n_type)
+        << AL << 1 << AANT_ArgumentIdentifier;
+    return;
+  }
+  const IdentifierLoc *Level = AL.getArgAsIdent(0);
+  if (!Level->getIdentifierInfo()->isStr("none")) {
+    Diag(Level->getLoc(), diag::err_nocturne_optimize_level)
+        << Level->getIdentifierInfo();
+    return;
+  }
+  if (D->hasAttr<AlwaysInlineAttr>()) {
+    Diag(AL.getLoc(), diag::err_nocturne_optimize_inline);
+    return;
+  }
+  // An unoptimized function is expanded in no caller.
+  if (!D->hasAttr<OptimizeNoneAttr>())
+    addMeaning<OptimizeNoneAttr>(getASTContext(), D, AL,
+                                 ParsedAttr::AT_OptimizeNone);
+  if (!D->hasAttr<NoInlineAttr>())
+    addMeaning<NoInlineAttr>(getASTContext(), D, AL, ParsedAttr::AT_NoInline);
 }
 
 void SemaNocturne::handleColdAttr(Decl *D, const ParsedAttr &AL) {

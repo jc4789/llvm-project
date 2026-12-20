@@ -5652,6 +5652,16 @@ def NocturneReturnsTwice : Attr {
   let Documentation = [NocturneReturnsTwiceDocs];
 }
 
+def NocturneOptimize : Attr {
+  let Spellings = [CXX11<"nocturne", "optimize">, C23<"nocturne", "optimize">];
+  let Args = [EnumArgument<"Level", "LevelKind", /*is_string=*/false,
+                           ["none"], ["None"]>];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneOptimizeDocs];
+}
+
 def NocturneCold : Attr {
   let Spellings = [CXX11<"nocturne", "cold">, C23<"nocturne", "cold">];
   let Subjects = SubjectList<[Function], ErrorDiag>;

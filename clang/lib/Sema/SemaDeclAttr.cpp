@@ -7964,6 +7964,9 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
   case ParsedAttr::AT_NocturneCold:
     S.Nocturne().handleColdAttr(D, AL);
     break;
+  case ParsedAttr::AT_NocturneOptimize:
+    S.Nocturne().handleOptimizeAttr(D, AL);
+    break;
   case ParsedAttr::AT_NocturneFormat:
     S.Nocturne().handleFormatAttr(D, AL);
     break;

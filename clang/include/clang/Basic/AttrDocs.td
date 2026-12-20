@@ -10661,6 +10661,16 @@ later return finds them.
   }];
 }
 
+def NocturneOptimizeDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::optimize(none)]]`` compiles the function as written, at every
+optimization level: it keeps its own frame, its calls stay calls (none becomes
+a tail call), and it is expanded in no caller. It cannot be combined with
+``[[nocturne::inline(always)]]``.
+  }];
+}
+
 def NocturneColdDocs : Documentation {
   let Category = DocCatNocturne;
   let Content = [{

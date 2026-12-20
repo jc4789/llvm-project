@@ -754,6 +754,8 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
       restrictedYesNo(options::OPT_nocturne_rtti_EQ, EnvInfo->has(Hosted));
   UnwindEnabled =
       restrictedYesNo(options::OPT_nocturne_unwind_EQ, ExceptionsEnabled);
+  BuiltinFunctions =
+      yes(D, Args, options::OPT_nocturne_builtin_functions_EQ, true);
 
   // --optimize= と --frame-pointer=（2.4）。
   const OptimizeEntry *Opt =
@@ -1082,6 +1084,10 @@ DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
   const EnvironmentEntry &EnvInfo = environmentEntry(Env);
   if (!EnvInfo.has(Hosted))
     Flag(options::OPT_ffreestanding);
+  // C の標準ライブラリーの関数を実装する翻訳単位は、その関数の意味を前提に
+  // しない：本体を、同じ関数の呼び出しに置き換えない。
+  if (!BuiltinFunctions)
+    Flag(options::OPT_fno_builtin);
 
   Joined(options::OPT_O, OptimizeLevel);
 
