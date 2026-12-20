@@ -242,7 +242,7 @@ public:
   bool IsDXCMode() const { return Mode == DXCMode; }
 
   /// Nocturne のコンパイラー（既定の対象が Nocturne の clang）か。Nocturne の
-  /// コンパイラーは、docs/nocturne-clang-cli.md の引数だけを受け、環境変数、
+  /// コンパイラーは、docs/nocturne-tsuki-cli.md の引数だけを受け、環境変数、
   /// 設定ファイル、応答ファイル、作業フォルダーを使わない。
   bool isNocturneMode() const { return NocturneMode; }
 

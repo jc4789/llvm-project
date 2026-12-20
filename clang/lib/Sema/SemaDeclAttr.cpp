@@ -50,6 +50,7 @@
 #include "clang/Sema/SemaBPF.h"
 #include "clang/Sema/SemaCUDA.h"
 #include "clang/Sema/SemaHLSL.h"
+#include "clang/Sema/SemaNocturne.h"
 #include "clang/Sema/SemaInternal.h"
 #include "clang/Sema/SemaM68k.h"
 #include "clang/Sema/SemaMIPS.h"
@@ -5585,6 +5586,9 @@ static void handleCallConvAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
   case ParsedAttr::AT_MSABI:
     D->addAttr(::new (S.Context) MSABIAttr(S.Context, AL));
     return;
+  case ParsedAttr::AT_NocturneUEFI:
+    D->addAttr(::new (S.Context) NocturneUEFIAttr(S.Context, AL));
+    return;
   case ParsedAttr::AT_SysVABI:
     D->addAttr(::new (S.Context) SysVABIAttr(S.Context, AL));
     return;
@@ -5871,6 +5875,14 @@ bool Sema::CheckCallingConvAttr(const ParsedAttr &Attrs, CallingConv &CC,
     CC = CC_X86RegCall;
     break;
   case ParsedAttr::AT_MSABI:
+    CC = IsTargetDefaultMSABI ? CC_C : CC_Win64;
+    break;
+  case ParsedAttr::AT_NocturneUEFI:
+    // The calling convention of the UEFI specification (UEFI 2.11, 2.3.4).
+    if (!Attrs.diagnoseLangOpts(*this)) {
+      Attrs.setInvalid();
+      return true;
+    }
     CC = IsTargetDefaultMSABI ? CC_C : CC_Win64;
     break;
   case ParsedAttr::AT_SysVABI:
@@ -7934,6 +7946,27 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
   case ParsedAttr::AT_NocturneHandle:
     handleNocturneHandleAttr(S, D, AL);
     break;
+  case ParsedAttr::AT_NocturneInline:
+    S.Nocturne().handleInlineAttr(D, AL);
+    break;
+  case ParsedAttr::AT_NocturnePacked:
+    S.Nocturne().handlePackedAttr(D, AL);
+    break;
+  case ParsedAttr::AT_NocturneNaked:
+    S.Nocturne().handleNakedAttr(D, AL);
+    break;
+  case ParsedAttr::AT_NocturneNoStackGuard:
+    S.Nocturne().handleNoStackGuardAttr(D, AL);
+    break;
+  case ParsedAttr::AT_NocturneReturnsTwice:
+    S.Nocturne().handleReturnsTwiceAttr(D, AL);
+    break;
+  case ParsedAttr::AT_NocturneCold:
+    S.Nocturne().handleColdAttr(D, AL);
+    break;
+  case ParsedAttr::AT_NocturneFormat:
+    S.Nocturne().handleFormatAttr(D, AL);
+    break;
   case ParsedAttr::AT_AMDGPUFlatWorkGroupSize:
     S.AMDGPU().handleAMDGPUFlatWorkGroupSizeAttr(D, AL);
     break;
@@ -8369,6 +8402,7 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
   case ParsedAttr::AT_SwiftAsyncCall:
   case ParsedAttr::AT_VectorCall:
   case ParsedAttr::AT_MSABI:
+  case ParsedAttr::AT_NocturneUEFI:
   case ParsedAttr::AT_SysVABI:
   case ParsedAttr::AT_Pcs:
   case ParsedAttr::AT_IntelOclBicc:

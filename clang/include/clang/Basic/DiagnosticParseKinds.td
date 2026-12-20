@@ -811,16 +811,23 @@ def err_attribute_requires_arguments : Error<
 def err_cxx11_attribute_forbids_ellipsis : Error<
   "attribute %0 cannot be used as an attribute pack">;
 // Nocturne の C と C++ に無い、GNU の属性の構文。
+def err_nocturne_asm_expected_operand : Error<
+  "expected an asm operand: 'in', 'out' or 'inout' with its place in "
+  "parentheses, or 'clobber' with its registers">;
+def err_nocturne_asm_expected_place : Error<
+  "expected the operand's place: 'reg', 'vector', 'immediate' or the name of "
+  "a register">;
 def err_nocturne_asm : Error<
-  "%select{the asm qualifier '%1' is|asm operands and clobbers are|a symbol name "
-  "written with asm is}0 GNU syntax, which Nocturne's C and C++ do not have; "
-  "%select{asm takes only its string|write the instruction's intrinsic "
-  "(<immintrin.h>, <clang/x86.h>), or the function in NASM|the declaration's "
-  "name is its symbol name}0">;
-def err_nocturne_gnu_attribute : Error<
-  "%select{'__attribute__'|the 'gnu' attribute namespace}0 is GNU syntax, "
-  "which Nocturne's C and C++ do not have; %select{write '%2'|the attribute "
-  "'%3' has no Nocturne form}1">;
+  "%select{the asm qualifier '%1' is|asm operands after ':' are|a symbol name "
+  "written with asm is}0 GNU syntax, which the Nocturne dialect does not have; "
+  "%select{an asm statement is its template and its operands|write the "
+  "operands after the template, each with its place: in(reg) value, out(reg) "
+  "object|the declaration's name is its symbol name}0">;
+def err_nocturne_other_dialect_attribute : Error<
+  "%select{'__attribute__' is GNU syntax|the '%4' attribute namespace belongs "
+  "to another dialect}0, which the Nocturne dialect does not have; "
+  "%select{write '%2'|the attribute '%3' has no Nocturne form|for '%3' write "
+  "%2}1">;
 def warn_cxx14_compat_using_attribute_ns : Warning<
   "default scope specifier for attributes is incompatible with C++ standards "
   "before C++17">, InGroup<CXXPre17Compat>, DefaultIgnore;

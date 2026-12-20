@@ -13533,6 +13533,61 @@ def err_nocturne_slice_count_type : Error<
 def err_nocturne_handle_type : Error<
   "'nocturne::handle' applies to a handle (an integer) or a pointer to "
   "handles; %0 is neither">;
+def err_nocturne_inline_conflict : Error<
+  "'nocturne::inline(always)' and 'nocturne::inline(never)' cannot be combined "
+  "on one function">;
+def err_nocturne_inline_policy : Error<
+  "'nocturne::inline' takes 'always' or 'never', not %0">;
+def err_nocturne_naked_inline : Error<
+  "a 'nocturne::naked' function has no body to expand in its callers: it "
+  "cannot be 'nocturne::inline(always)'">;
+def err_nocturne_naked_operands : Error<
+  "an asm statement in a 'nocturne::naked' function has no operands: the "
+  "function has no frame to hold them">;
+def err_nocturne_tail_unavailable : Error<
+  "this target cannot make the call of %0 a tail call">;
+def err_nocturne_store_pointer : Error<
+  "the first argument of 'nocturne_store_nontemporal' is a pointer to an "
+  "object that can be assigned to, not %0">;
+def err_nocturne_store_type : Error<
+  "'nocturne_store_nontemporal' stores an integer, a pointer, a floating value "
+  "or a vector, not %0">;
+def err_nocturne_convert_types : Error<
+  "'nocturne_convert' converts a vector to a vector type with as many lanes, "
+  "or a number to all lanes of a vector type; this converts %0 to %1">;
+def err_nocturne_asm_template : Error<
+  "the template of an asm statement is a string literal">;
+def err_nocturne_asm_template_text : Error<
+  "in the asm template: %select{|an opening brace has no closing brace|a "
+  "closing brace has no opening brace before it (write two for the brace "
+  "itself)|braces hold the position or the name of an operand (write two for "
+  "the brace itself)|no operand has this position or name|'$' cannot be "
+  "written in an asm template|a null character cannot be written in an asm "
+  "template}0">;
+def err_nocturne_asm_place : Error<
+  "%0 is not a place of an asm operand: write 'reg', 'vector', 'immediate' or "
+  "the name of a register">;
+def err_nocturne_asm_no_vector_class : Error<
+  "this target has no vector registers for an asm operand">;
+def err_nocturne_asm_immediate_output : Error<
+  "an 'immediate' operand is a constant the instruction holds: it is an 'in' "
+  "operand">;
+def err_nocturne_asm_operand_type : Error<
+  "an asm operand in %select{a general register is an integer or a pointer of "
+  "at most %2 bits|a vector register is a floating value or a vector|the "
+  "instruction is an integer constant|a register is an integer, a pointer, a "
+  "floating value or a vector}0, not %1">;
+def err_nocturne_asm_output_object : Error<
+  "an '%select{in|out|inout}0' operand is an object the statement can assign "
+  "to">;
+def err_nocturne_asm_register_twice : Error<
+  "register '%0' is already %select{an operand|clobbered}1 in this asm "
+  "statement">;
+def err_nocturne_asm_unknown_register : Error<
+  "'%0' is not a register of this target">;
+def err_nocturne_asm_unused_operand : Error<
+  "the asm template does not refer to operand %0, and the compiler chooses "
+  "its place: write its position in braces where the instructions use it">;
 def err_nocturne_table_not_constant : Error<
   "'nocturne::table' requires a constant definition with static storage">;
 def err_nocturne_attr_internal_linkage : Error<

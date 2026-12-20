@@ -135,6 +135,7 @@ static void diagnoseBadTypeAttribute(Sema &S, const ParsedAttr &attr,
   case ParsedAttr::AT_AArch64VectorPcs:                                        \
   case ParsedAttr::AT_AArch64SVEPcs:                                           \
   case ParsedAttr::AT_MSABI:                                                   \
+  case ParsedAttr::AT_NocturneUEFI:                                            \
   case ParsedAttr::AT_SysVABI:                                                 \
   case ParsedAttr::AT_Pcs:                                                     \
   case ParsedAttr::AT_IntelOclBicc:                                            \
@@ -150,6 +151,7 @@ static void diagnoseBadTypeAttribute(Sema &S, const ParsedAttr &attr,
   case ParsedAttr::AT_NSReturnsRetained:                                       \
   case ParsedAttr::AT_NoReturn:                                                \
   case ParsedAttr::AT_NonBlocking:                                             \
+  case ParsedAttr::AT_NocturneNonBlocking:                                     \
   case ParsedAttr::AT_NonAllocating:                                           \
   case ParsedAttr::AT_Blocking:                                                \
   case ParsedAttr::AT_Allocating:                                              \
@@ -6604,6 +6606,33 @@ QualType Sema::BuildAddressSpaceAttr(QualType &T, Expr *AddrSpace,
   return BuildAddressSpaceAttr(T, ASIdx, AddrSpace, AttrLoc);
 }
 
+/// [[nocturne::x86_gs]] and [[nocturne::x86_fs]]: objects of the type are
+/// addressed from the segment's base.
+static void HandleNocturneSegmentTypeAttr(QualType &Type,
+                                          const ParsedAttr &Attr,
+                                          TypeProcessingState &State) {
+  Sema &S = State.getSema();
+  if (!Attr.diagnoseLangOpts(S) || !Attr.checkExactlyNumArgs(S, 0)) {
+    Attr.setInvalid();
+    return;
+  }
+  if (Type->isFunctionType()) {
+    S.Diag(Attr.getLoc(), diag::err_attribute_address_function_type);
+    Attr.setInvalid();
+    return;
+  }
+  // The address spaces the x86 backend reads as segment-relative.
+  enum : unsigned { GS = 256, FS = 257 };
+  LangAS Segment = getLangASFromTargetAS(
+      Attr.getKind() == ParsedAttr::AT_NocturneX86GS ? GS : FS);
+  if (DiagnoseMultipleAddrSpaceAttributes(S, Type.getAddressSpace(), Segment,
+                                          Attr.getLoc())) {
+    Attr.setInvalid();
+    return;
+  }
+  Type = S.Context.getAddrSpaceQualType(Type, Segment);
+}
+
 static void HandleBTFTypeTagAttribute(QualType &Type, const ParsedAttr &Attr,
                                       TypeProcessingState &State) {
   Sema &S = State.getSema();
@@ -7808,6 +7837,8 @@ static Attr *getCCTypeAttr(ASTContext &Ctx, ParsedAttr &Attr) {
     return createSimpleAttr<IntelOclBiccAttr>(Ctx, Attr);
   case ParsedAttr::AT_MSABI:
     return createSimpleAttr<MSABIAttr>(Ctx, Attr);
+  case ParsedAttr::AT_NocturneUEFI:
+    return createSimpleAttr<NocturneUEFIAttr>(Ctx, Attr);
   case ParsedAttr::AT_SysVABI:
     return createSimpleAttr<SysVABIAttr>(Ctx, Attr);
   case ParsedAttr::AT_PreserveMost:
@@ -7877,14 +7908,21 @@ handleNonBlockingNonAllocatingTypeAttr(TypeProcessingState &TPState,
 
   // Parse the new  attribute.
   // non/blocking or non/allocating? Or conditional (computed)?
+  // [[nocturne::nonblocking]] is the effect without a condition.
+  bool IsNocturne = PAttr.getKind() == ParsedAttr::AT_NocturneNonBlocking;
+  if (IsNocturne &&
+      (!PAttr.diagnoseLangOpts(S) || !PAttr.checkExactlyNumArgs(S, 0))) {
+    PAttr.setInvalid();
+    return true;
+  }
   bool IsNonBlocking = PAttr.getKind() == ParsedAttr::AT_NonBlocking ||
-                       PAttr.getKind() == ParsedAttr::AT_Blocking;
+                       PAttr.getKind() == ParsedAttr::AT_Blocking || IsNocturne;
 
   FunctionEffectMode NewMode = FunctionEffectMode::None;
   Expr *CondExpr = nullptr; // only valid if dependent
 
   if (PAttr.getKind() == ParsedAttr::AT_NonBlocking ||
-      PAttr.getKind() == ParsedAttr::AT_NonAllocating) {
+      PAttr.getKind() == ParsedAttr::AT_NonAllocating || IsNocturne) {
     if (!PAttr.checkAtMostNumArgs(S, 1)) {
       PAttr.setInvalid();
       return true;
@@ -8363,6 +8401,7 @@ static bool handleFunctionTypeAttr(TypeProcessingState &state, ParsedAttr &attr,
   }
 
   if (attr.getKind() == ParsedAttr::AT_NonBlocking ||
+      attr.getKind() == ParsedAttr::AT_NocturneNonBlocking ||
       attr.getKind() == ParsedAttr::AT_NonAllocating ||
       attr.getKind() == ParsedAttr::AT_Blocking ||
       attr.getKind() == ParsedAttr::AT_Allocating) {
@@ -9200,6 +9239,11 @@ static void processTypeAttrs(TypeProcessingState &state, QualType &type,
     case ParsedAttr::AT_OpenCLGenericAddressSpace:
     case ParsedAttr::AT_AddressSpace:
       HandleAddressSpaceTypeAttribute(type, attr, state);
+      attr.setUsedAsTypeAttr();
+      break;
+    case ParsedAttr::AT_NocturneX86GS:
+    case ParsedAttr::AT_NocturneX86FS:
+      HandleNocturneSegmentTypeAttr(type, attr, state);
       attr.setUsedAsTypeAttr();
       break;
     case ParsedAttr::AT_HLSLGroupSharedAddressSpace:

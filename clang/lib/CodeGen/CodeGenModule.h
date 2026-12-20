@@ -1060,7 +1060,7 @@ public:
 
   /// ライブラリー Library が持つ実行時の関数 Name の宣言。形の印は C の型から
   /// 作り、OS のライブラリーの上に立つ環境では Library からのインポートにする
-  /// （docs/nocturne-clang-cli.md の 2.2）。
+  /// （docs/nocturne-tsuki-cli.md の 2.2）。
   llvm::FunctionCallee
   CreateNocturneRuntimeFunction(QualType ReturnTy, ArrayRef<QualType> ArgTys,
                                 StringRef Name, StringRef Library,
@@ -1068,7 +1068,7 @@ public:
 
   /// ライブラリー Library が持つ実行時の変数 Name の宣言。OS のライブラリーの上に
   /// 立つ環境では Library からのインポートにし、ほかは自分のイメージの中の名前に
-  /// する（docs/nocturne-clang-cli.md の 2.2）。
+  /// する（docs/nocturne-tsuki-cli.md の 2.2）。
   llvm::GlobalVariable *CreateNocturneRuntimeVariable(llvm::Type *Ty,
                                                       StringRef Name,
                                                       StringRef Library);

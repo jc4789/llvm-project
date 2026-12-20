@@ -440,6 +440,7 @@ def CUDA : LangOpt<"CUDA">;
 def HIP : LangOpt<"HIP">;
 def SYCLHost : LangOpt<"SYCLIsHost">;
 def SYCLDevice : LangOpt<"SYCLIsDevice">;
+def NocturneDialect : LangOpt<"Nocturne">;
 def COnly : LangOpt<"", "!LangOpts.CPlusPlus">;
 def CPlusPlus : LangOpt<"CPlusPlus">;
 def OpenCL : LangOpt<"OpenCL">;
@@ -5578,7 +5579,7 @@ def NocturneKeep : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
   let Documentation = [NocturneKeepDocs];
 }
 
-// 宣言の注釈（Nocturne の docs/nocturne-clang-cli.md の 4 章）。関数に付けた物は
+// 宣言の注釈（Nocturne の docs/nocturne-tsuki-cli.md の 4 章）。関数に付けた物は
 // 結果の注釈。
 def NocturneNonNull : InheritableParamAttr, TargetSpecificAttr<TargetNocturne> {
   let Spellings = [CXX11<"nocturne", "nonnull">, C23<"nocturne", "nonnull">];
@@ -5598,4 +5599,112 @@ def NocturneHandle : InheritableParamAttr, TargetSpecificAttr<TargetNocturne> {
   let Args = [StringArgument<"Type">];
   let Subjects = SubjectList<[ParmVar, Function, Field], ErrorDiag>;
   let Documentation = [NocturneHandleDocs];
+}
+
+//===----------------------------------------------------------------------===//
+// The Nocturne dialect (clang/docs/NocturneDialect.md). These attributes exist
+// only in the dialect. Each has its own handler (SemaNocturne.cpp) that applies
+// the dialect's rules; where the meaning is one the compiler already
+// represents, the handler builds that representation.
+//===----------------------------------------------------------------------===//
+
+def NocturneInline : Attr {
+  let Spellings = [CXX11<"nocturne", "inline">, C23<"nocturne", "inline">];
+  let Args = [EnumArgument<"Policy", "PolicyKind", /*is_string=*/false,
+                           ["always", "never"], ["Always", "Never"]>];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneInlineDocs];
+}
+
+def NocturnePacked : Attr {
+  let Spellings = [CXX11<"nocturne", "packed">, C23<"nocturne", "packed">];
+  let Subjects = SubjectList<[Record], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturnePackedDocs];
+}
+
+def NocturneNaked : Attr {
+  let Spellings = [CXX11<"nocturne", "naked">, C23<"nocturne", "naked">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneNakedDocs];
+}
+
+def NocturneNoStackGuard : Attr {
+  let Spellings = [CXX11<"nocturne", "no_stack_guard">,
+                   C23<"nocturne", "no_stack_guard">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneNoStackGuardDocs];
+}
+
+def NocturneReturnsTwice : Attr {
+  let Spellings = [CXX11<"nocturne", "returns_twice">,
+                   C23<"nocturne", "returns_twice">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneReturnsTwiceDocs];
+}
+
+def NocturneCold : Attr {
+  let Spellings = [CXX11<"nocturne", "cold">, C23<"nocturne", "cold">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneColdDocs];
+}
+
+def NocturneFormat : Attr {
+  let Spellings = [CXX11<"nocturne", "format">, C23<"nocturne", "format">];
+  let Args = [StringArgument<"Kind">, IntArgument<"FormatIndex">,
+              IntArgument<"FirstArgument">];
+  let Subjects = SubjectList<[HasFunctionProto], ErrorDiag>;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneFormatDocs];
+}
+
+def NocturneTail : StmtAttr {
+  let Spellings = [CXX11<"nocturne", "tail">, C23<"nocturne", "tail">];
+  let Subjects = SubjectList<[ReturnStmt], ErrorDiag, "return statements">;
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneTailDocs];
+}
+
+// The calling convention of the UEFI specification (UEFI 2.11, 2.3.4), for
+// the firmware's functions.
+def NocturneUEFI : DeclOrTypeAttr {
+  let Spellings = [CXX11<"nocturne", "uefi">, C23<"nocturne", "uefi">];
+  let LangOpts = [NocturneDialect];
+  let Documentation = [NocturneUEFIDocs];
+}
+
+def NocturneNonBlocking : TypeAttr {
+  let Spellings = [CXX11<"nocturne", "nonblocking">,
+                   C23<"nocturne", "nonblocking">];
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneNonBlockingDocs];
+}
+
+// Objects addressed from the base of the x86 GS (FS) segment.
+def NocturneX86GS : TypeAttr, TargetSpecificAttr<TargetAnyX86> {
+  let Spellings = [CXX11<"nocturne", "x86_gs">, C23<"nocturne", "x86_gs">];
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneX86SegmentDocs];
+}
+
+def NocturneX86FS : TypeAttr, TargetSpecificAttr<TargetAnyX86> {
+  let Spellings = [CXX11<"nocturne", "x86_fs">, C23<"nocturne", "x86_fs">];
+  let LangOpts = [NocturneDialect];
+  let ASTNode = 0;
+  let Documentation = [NocturneX86SegmentDocs];
 }

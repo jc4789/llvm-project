@@ -1320,6 +1320,11 @@ public:
   /// Returns a string of target-specific clobbers, in LLVM format.
   virtual std::string_view getClobbers() const = 0;
 
+  /// The constraint of the registers that hold vectors and floating values,
+  /// in LLVM format: the `vector` place of the Nocturne dialect's asm
+  /// statement. Empty where the target has no such registers.
+  virtual StringRef getNocturneAsmVectorRegisterClass() const { return ""; }
+
   /// Returns true if NaN encoding is IEEE 754-2008.
   /// Only MIPS allows a different encoding.
   virtual bool isNan2008() const {

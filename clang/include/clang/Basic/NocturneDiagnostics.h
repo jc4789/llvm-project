@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// 構造化した診断（Nocturne の docs/nocturne-clang-cli.md の 2.5 の
+// 構造化した診断（Nocturne の docs/nocturne-tsuki-cli.md の 2.5 の
 // --diagnostics= の json と sarif）の形。コンパイラーの本体（cc1）が起動ごとの
 // 文書を書き、ドライバーがそれらと自分の診断を一つの文書にまとめる。
 //
@@ -33,7 +33,7 @@ namespace clang::nocturne {
 /// \p Format が構造化した診断の形（SARIF か JSON）か。
 bool isStructured(DiagnosticOptions::TextDiagnosticFormat Format);
 
-/// この起動の診断が、Nocturne の構造化した文書（docs/nocturne-clang-cli.md の
+/// この起動の診断が、Nocturne の構造化した文書（docs/nocturne-tsuki-cli.md の
 /// 2.5）になるか：JSON はその文書だけの形式で、SARIF は Nocturne のコンパイラーが
 /// 文書のファイルを名指した時。名指しの無い SARIF は、上流の SARIF の出力である。
 bool writesStructuredDocument(const DiagnosticOptions &Opts);

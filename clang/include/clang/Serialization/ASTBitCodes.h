@@ -1640,6 +1640,9 @@ enum StmtCode {
   /// A MS-style AsmStmt record.
   STMT_MSASM,
 
+  /// An asm statement of the Nocturne dialect.
+  STMT_NOCTURNE_ASM,
+
   /// A constant expression context.
   EXPR_CONSTANT,
 

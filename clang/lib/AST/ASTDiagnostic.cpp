@@ -502,7 +502,13 @@ void clang::FormatASTNodeDiagnosticArgument(
       assert(At && "Received null Attr object!");
 
       OS << '\'';
-      if (At->hasScope()) {
+      if (At->hasScope() && At->getScopeName()->isStr("nocturne") &&
+          At->getAttrName()) {
+        // An attribute of the Nocturne dialect is named as it was written,
+        // also where the compiler represents its meaning with another
+        // attribute.
+        OS << At->getNormalizedFullName();
+      } else if (At->hasScope()) {
         OS << At->getNormalizedFullName(At->getScopeName()->getName(),
                                         At->getSpelling());
       } else {

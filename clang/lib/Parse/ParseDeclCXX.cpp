@@ -4686,18 +4686,30 @@ void Parser::ParseCXX11AttributeSpecifierInternal(ParsedAttributes &Attrs,
       }
     }
 
-    // [[gnu::名前]] は、Nocturne の C と C++ に無い。
-    if (ScopeName && (ScopeName->isStr("gnu") || ScopeName->isStr("__gnu__")) &&
-        PP.checksImplementationNames() &&
+    // An attribute the compiler knows in a namespace other than nocturne
+    // ([[gnu::name]], [[clang::name]], [[msvc::name]]) is another dialect's.
+    // It is read and has no effect.
+    bool OtherDialect = false;
+    ParsedAttributes Discarded(AttrFactory);
+    if (ScopeName && PP.checksImplementationNames() &&
+        !ScopeName->isStr("nocturne") &&
+        AttributeCommonInfo::getParsedKind(
+            AttrName, ScopeName,
+            getLangOpts().CPlusPlus ? AttributeCommonInfo::AS_CXX11
+                                    : AttributeCommonInfo::AS_C23) !=
+            AttributeCommonInfo::UnknownAttribute &&
         !PP.isImplementationLocation(ScopeLoc)) {
       bool QuoteFirst = false;
-      std::string Name = nocturneAttributeSpelling(AttrName, QuoteFirst);
+      StringRef Form;
+      std::string Name = nocturneAttributeSpelling(AttrName, QuoteFirst, &Form);
+      OtherDialect = true;
       if (Name.empty()) {
-        Diag(ScopeLoc, diag::err_nocturne_gnu_attribute)
-            << 1 << 1 << "" << AttrName->getName();
+        Diag(ScopeLoc, diag::err_nocturne_other_dialect_attribute)
+            << 1 << (Form.empty() ? 1 : 2) << Form << AttrName->getName()
+            << ScopeName->getName();
       } else {
-        auto D = Diag(ScopeLoc, diag::err_nocturne_gnu_attribute)
-                 << 1 << 0 << Name << "";
+        auto D = Diag(ScopeLoc, diag::err_nocturne_other_dialect_attribute)
+                 << 1 << 0 << Name << "" << ScopeName->getName();
         if (!CommonScopeName && !QuoteFirst)
           D << FixItHint::CreateReplacement(
               CharSourceRange::getTokenRange(ScopeLoc, AttrLoc), Name);
@@ -4705,12 +4717,13 @@ void Parser::ParseCXX11AttributeSpecifierInternal(ParsedAttributes &Attrs,
     }
 
     // Parse attribute arguments
+    ParsedAttributes &Into = OtherDialect ? Discarded : Attrs;
     if (Tok.is(tok::l_paren))
-      AttrParsed = ParseCXX11AttributeArgs(AttrName, AttrLoc, Attrs, EndLoc,
+      AttrParsed = ParseCXX11AttributeArgs(AttrName, AttrLoc, Into, EndLoc,
                                            ScopeName, ScopeLoc, OpenMPTokens);
 
     if (!AttrParsed) {
-      Attrs.addNew(AttrName,
+      Into.addNew(AttrName,
                    SourceRange(ScopeLoc.isValid() && CommonScopeLoc.isInvalid()
                                    ? ScopeLoc
                                    : AttrLoc,

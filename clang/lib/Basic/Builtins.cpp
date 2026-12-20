@@ -170,6 +170,9 @@ static bool builtinIsSupported(const llvm::StringTable &Strings,
   /* MSMode Unsupported */
   if (!LangOpts.MicrosoftExt && (BuiltinInfo.Langs & MS_LANG))
     return false;
+  /* The Nocturne dialect's builtins exist in the dialect only */
+  if (!LangOpts.Nocturne && (BuiltinInfo.Langs & NOCTURNE_LANG))
+    return false;
   /* HLSLMode Unsupported */
   if (!LangOpts.HLSL && (BuiltinInfo.Langs & HLSL_LANG))
     return false;

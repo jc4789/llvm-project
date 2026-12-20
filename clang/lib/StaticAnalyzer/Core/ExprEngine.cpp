@@ -2056,6 +2056,14 @@ void ExprEngine::Visit(const Stmt *S, ExplodedNode *Pred,
       VisitMSAsmStmt(cast<MSAsmStmt>(S), Pred, Dst);
       break;
 
+    // The instructions' effects are not modelled.
+    case Stmt::NocturneAsmStmtClass: {
+      const ExplodedNode *Node = Engine.makePostStmtNode(
+          S, Pred->getState(), Pred, /*MarkAsSink=*/true);
+      Engine.addAbortedBlock(Node, getCurrBlock());
+      break;
+    }
+
     case Stmt::BlockExprClass:
       VisitBlockExpr(cast<BlockExpr>(S), Pred, Dst);
       break;

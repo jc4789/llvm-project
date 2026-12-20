@@ -164,6 +164,9 @@ void CodeGenFunction::EmitStmt(const Stmt *S, ArrayRef<const Attr *> Attrs) {
   case Stmt::SwitchStmtClass:  EmitSwitchStmt(cast<SwitchStmt>(*S));      break;
   case Stmt::GCCAsmStmtClass:  // Intentional fall-through.
   case Stmt::MSAsmStmtClass:   EmitAsmStmt(cast<AsmStmt>(*S));            break;
+  case Stmt::NocturneAsmStmtClass:
+    EmitNocturneAsmStmt(cast<NocturneAsmStmt>(*S));
+    break;
   case Stmt::CoroutineBodyStmtClass:
     EmitCoroutineBody(cast<CoroutineBodyStmt>(*S));
     break;
@@ -2526,7 +2529,7 @@ void CodeGenFunction::EmitSwitchStmt(const SwitchStmt &S) {
   auto *Call = dyn_cast<CallExpr>(S.getCond());
   if (Call && CGM.getCodeGenOpts().OptimizationLevel != 0) {
     auto *FD = dyn_cast_or_null<FunctionDecl>(Call->getCalleeDecl());
-    if (FD && FD->getBuiltinID() == Builtin::BI__builtin_unpredictable) {
+    if (FD && isUnpredictableBuiltin(FD->getBuiltinID())) {
       llvm::MDBuilder MDHelper(getLLVMContext());
       SwitchInsn->setMetadata(llvm::LLVMContext::MD_unpredictable,
                               MDHelper.createUnpredictable());
@@ -2751,6 +2754,144 @@ public:
 };
 
 } // namespace clang
+
+// The asm statement of the Nocturne dialect. The statement's operands are the
+// inline assembly's operands: the objects the instructions write, then the
+// values they read.
+void CodeGenFunction::EmitNocturneAsmStmt(const NocturneAsmStmt &S) {
+  const TargetInfo &Target = getTarget();
+  ArrayRef<NocturneAsmStmt::Operand> Operands = S.operands();
+
+  auto Place = [&](const NocturneAsmStmt::Operand &O) -> std::string {
+    switch (O.Place) {
+    case NocturneAsmStmt::General:
+      return "r";
+    case NocturneAsmStmt::Vector:
+      return Target.getNocturneAsmVectorRegisterClass().str();
+    case NocturneAsmStmt::Immediate:
+      return "i";
+    case NocturneAsmStmt::Register:
+      return ("{" +
+              Target.getNormalizedGCCRegisterName(O.PlaceName->getName()) +
+              "}")
+          .str();
+    }
+    llvm_unreachable("unknown place");
+  };
+
+  std::string Constraints;
+  auto AddConstraint = [&](const Twine &Constraint) {
+    if (!Constraints.empty())
+      Constraints += ',';
+    Constraints += Constraint.str();
+  };
+
+  // Number[I] is the inline assembly's number of the statement's operand I.
+  SmallVector<unsigned, 8> Number(Operands.size());
+
+  // The outputs. An `out` can be written before the inputs are read, so it
+  // takes a register no input is in.
+  SmallVector<llvm::Type *, 4> ResultTypes;
+  SmallVector<std::pair<LValue, QualType>, 4> Results;
+  for (unsigned I = 0; I != Operands.size(); ++I) {
+    if (Operands[I].Kind == NocturneAsmStmt::In)
+      continue;
+    const Expr *Object = S.getOperandExpr(I);
+    Number[I] = Results.size();
+    Results.push_back({EmitLValue(Object), Object->getType()});
+    ResultTypes.push_back(ConvertTypeForMem(Object->getType()));
+    AddConstraint((Operands[I].Kind == NocturneAsmStmt::Out ? "=&" : "=") +
+                  Place(Operands[I]));
+  }
+
+  // The inputs: an `inout` is read into the place its output has.
+  SmallVector<llvm::Value *, 8> Arguments;
+  SmallVector<llvm::Type *, 8> ArgumentTypes;
+  auto AddArgument = [&](llvm::Value *Value) {
+    Arguments.push_back(Value);
+    ArgumentTypes.push_back(Value->getType());
+  };
+  for (unsigned I = 0; I != Operands.size(); ++I) {
+    if (Operands[I].Kind != NocturneAsmStmt::InOut)
+      continue;
+    const auto &[Object, Type] = Results[Number[I]];
+    AddArgument(EmitToMemory(
+        EmitLoadOfScalar(Object, S.getOperandExpr(I)->getExprLoc()), Type));
+    AddConstraint(Twine(Number[I]));
+  }
+  for (unsigned I = 0; I != Operands.size(); ++I) {
+    if (Operands[I].Kind != NocturneAsmStmt::In)
+      continue;
+    const Expr *Value = S.getOperandExpr(I);
+    Number[I] = Results.size() + Arguments.size();
+    if (Operands[I].Place == NocturneAsmStmt::Immediate)
+      AddArgument(llvm::ConstantInt::get(
+          getLLVMContext(), Value->EvaluateKnownConstInt(getContext())));
+    else
+      AddArgument(EmitToMemory(EmitScalarExpr(Value), Value->getType()));
+    AddConstraint(Place(Operands[I]));
+  }
+
+  for (const NocturneAsmStmt::Clobber &Clobber : S.clobbers())
+    AddConstraint(
+        "~{" +
+        Target.getNormalizedGCCRegisterName(Clobber.Register->getName()) +
+        "}");
+  // What every asm statement changes on the target (on x86, the flags).
+  std::string_view TargetClobbers = Target.getClobbers();
+  if (!TargetClobbers.empty())
+    AddConstraint(StringRef(TargetClobbers.data(), TargetClobbers.size()));
+
+  // The assembler's text. Sema checked the template: it holds no '$', and its
+  // references are operands.
+  SmallVector<NocturneAsmStmt::TemplatePiece, 16> Pieces;
+  size_t ErrorOffset = 0;
+  if (S.parseTemplate(Pieces, ErrorOffset) !=
+      NocturneAsmStmt::TemplateError::None) {
+    CGM.ErrorUnsupported(&S, "asm template");
+    return;
+  }
+  std::string Text;
+  for (const NocturneAsmStmt::TemplatePiece &Piece : Pieces) {
+    if (Piece.Operand < 0) {
+      Text += Piece.Text;
+      continue;
+    }
+    Text += "${";
+    Text += llvm::utostr(Number[Piece.Operand]);
+    Text += '}';
+  }
+
+  llvm::Type *ResultType;
+  if (ResultTypes.empty())
+    ResultType = VoidTy;
+  else if (ResultTypes.size() == 1)
+    ResultType = ResultTypes[0];
+  else
+    ResultType = llvm::StructType::get(getLLVMContext(), ResultTypes);
+  llvm::FunctionType *FunctionType =
+      llvm::FunctionType::get(ResultType, ArgumentTypes, /*isVarArg=*/false);
+
+  llvm::InlineAsm::AsmDialect Dialect =
+      CGM.getCodeGenOpts().getInlineAsmDialect() == CodeGenOptions::IAD_ATT
+          ? llvm::InlineAsm::AD_ATT
+          : llvm::InlineAsm::AD_Intel;
+  // The instructions can do what a call can: the statement is kept where it
+  // is, and memory is read again after it.
+  llvm::InlineAsm *Asm = llvm::InlineAsm::get(
+      FunctionType, Text, Constraints, /*hasSideEffects=*/true,
+      /*isAlignStack=*/false, Dialect, /*canThrow=*/false);
+  llvm::CallInst *Call = Builder.CreateCall(Asm, Arguments);
+  Call->addFnAttr(llvm::Attribute::NoUnwind);
+  Call->setMetadata("srcloc", getAsmSrcLocInfo(S.getTemplate(), *this));
+
+  for (unsigned I = 0; I != Results.size(); ++I) {
+    llvm::Value *Value =
+        Results.size() == 1 ? Call : Builder.CreateExtractValue(Call, I);
+    const auto &[Object, Type] = Results[I];
+    EmitStoreThroughLValue(RValue::get(EmitFromMemory(Value, Type)), Object);
+  }
+}
 
 void CodeGenFunction::EmitAsmStmt(const AsmStmt &S) {
   // Pop all cleanup blocks at the end of the asm statement.

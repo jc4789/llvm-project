@@ -27,6 +27,7 @@ struct PrefixEntry {
 struct AttributeEntry {
   StringRef Name, Write;
   bool QuoteFirst;
+  StringRef Form;
 };
 
 constexpr StringRef StandardNames[] = {
@@ -48,7 +49,8 @@ constexpr PrefixEntry PrefixEntries[] = {
 #include "clang/Basic/ImplementationNames.def"
 };
 constexpr AttributeEntry AttributeEntries[] = {
-#define GNU_ATTRIBUTE(Name, Write, QuoteFirst) {#Name, Write, QuoteFirst},
+#define GNU_ATTRIBUTE(Name, Write, QuoteFirst) {#Name, Write, QuoteFirst, ""},
+#define GNU_ATTRIBUTE_FORM(Name, Text) {#Name, "", false, Text},
 #include "clang/Basic/ImplementationNames.def"
 };
 constexpr StringRef OtherPlatformNames[] = {
@@ -104,7 +106,7 @@ void forEachTableName(function_ref<void(StringRef)> Fn) {
 std::optional<AttributeSpelling> gnuAttributeSpelling(StringRef Name) {
   for (const AttributeEntry &E : AttributeEntries)
     if (E.Name == Name)
-      return AttributeSpelling{E.Write, E.QuoteFirst};
+      return AttributeSpelling{E.Write, E.QuoteFirst, E.Form};
   return std::nullopt;
 }
 

@@ -124,6 +124,7 @@ add_clang_library(clangAST
   Stmt.cpp
   StmtCXX.cpp
   StmtIterator.cpp
+  StmtNocturne.cpp
   StmtObjC.cpp
   StmtOpenACC.cpp
   StmtOpenMP.cpp

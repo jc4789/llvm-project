@@ -255,7 +255,7 @@ def err_drv_invalid_version_number : Error<
 def err_drv_invalid_version_number_inferred
     : Error<"invalid version number '%0' inferred from '%1'">;
 def err_drv_missing_version_number : Error<"missing version number in '%0'">;
-// Nocturne のコンパイラーの引数（docs/nocturne-clang-cli.md）。
+// Nocturne のコンパイラーの引数（docs/nocturne-tsuki-cli.md）。
 def err_drv_nocturne_unknown_argument : Error<
   "引数 '%0' は無い（Nocturne のコンパイラーの引数は --名前=値 の形で、"
   "一覧は --help）">;

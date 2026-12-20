@@ -67,6 +67,7 @@
 #include "clang/Sema/SemaBPF.h"
 #include "clang/Sema/SemaDirectX.h"
 #include "clang/Sema/SemaHLSL.h"
+#include "clang/Sema/SemaNocturne.h"
 #include "clang/Sema/SemaHexagon.h"
 #include "clang/Sema/SemaLoongArch.h"
 #include "clang/Sema/SemaMIPS.h"
@@ -2988,6 +2989,12 @@ Sema::CheckBuiltinFunctionCall(FunctionDecl *FDecl, unsigned BuiltinID,
       return true;
     ICEArguments &= ~(1 << ArgNo);
   }
+
+  // The builtin functions of the Nocturne dialect that have rules of their
+  // own.
+  if (std::optional<ExprResult> Result =
+          Nocturne().CheckBuiltinFunctionCall(BuiltinID, TheCall))
+    return *Result;
 
   FPOptions FPO;
   switch (BuiltinID) {

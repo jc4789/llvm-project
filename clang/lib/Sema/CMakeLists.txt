@@ -99,6 +99,7 @@ add_clang_library(clangSema
   SemaType.cpp
   SemaTypeTraits.cpp
   SemaWasm.cpp
+  SemaNocturne.cpp
   SemaX86.cpp
   TypeLocBuilder.cpp
 

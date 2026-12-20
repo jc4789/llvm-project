@@ -4559,6 +4559,7 @@ bool AttributedType::isCallingConv() const {
   case attr::DeviceKernel:
   case attr::Pascal:
   case attr::MSABI:
+  case attr::NocturneUEFI:
   case attr::SysVABI:
   case attr::IntelOclBicc:
   case attr::PreserveMost:

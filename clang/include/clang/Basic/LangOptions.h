@@ -340,7 +340,7 @@ public:
     PerThread,
   };
 
-  /// Nocturne の実行環境（docs/nocturne-clang-cli.md の 2.2 の --environment=）。
+  /// Nocturne の実行環境（docs/nocturne-tsuki-cli.md の 2.2 の --environment=）。
   enum class NocturneEnvironmentKind { User, Freestanding, Kernel, UEFI };
 
   /// Exclude certain code patterns from being instrumented by arithmetic

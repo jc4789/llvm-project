@@ -265,7 +265,7 @@ int clang_main(int Argc, char **Argv, const llvm::ToolContext &ToolContext) {
 
   // Nocturne のコンパイラー（起動の形 nocturne・nocturne++：名前は tsuki・tsuki++）は、
   // 引数のファイル、環境変数、プログラムの名前の接頭辞を読まない
-  // （docs/nocturne-clang-cli.md の 1 章と 5 章）。
+  // （docs/nocturne-tsuki-cli.md の 1 章と 5 章）。
   const bool NocturneMode = DriverMode.starts_with("nocturne");
 
   auto VFS = llvm::vfs::getRealFileSystem();

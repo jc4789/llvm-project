@@ -233,7 +233,7 @@ static bool ShouldEnableAutolink(const ArgList &Args, const ToolChain &TC,
 
 /// Add a CC1 option to specify the debug compilation directory.
 /// Nocturne のコンパイラーは作業フォルダーを持たない
-/// （docs/nocturne-clang-cli.md の 1 章）ので、入力のフォルダーを使う。
+/// （docs/nocturne-tsuki-cli.md の 1 章）ので、入力のフォルダーを使う。
 static const char *addDebugCompDirArg(const Driver &D, const ArgList &Args,
                                       ArgStringList &CmdArgs,
                                       StringRef BaseInput) {
@@ -1146,7 +1146,7 @@ void Clang::AddPreprocessingOptions(Compilation &C, const JobAction &JA,
   // Parse additional include paths from environment variables.
   // FIXME: We should probably sink the logic for handling these from the
   // frontend into the driver. It will allow deleting 4 otherwise unused flags.
-  // Nocturne のコンパイラーは環境変数を読まない（docs/nocturne-clang-cli.md の
+  // Nocturne のコンパイラーは環境変数を読まない（docs/nocturne-tsuki-cli.md の
   // 1 章）。
   if (!D.isNocturneMode()) {
     // CPATH - included following the user specified includes (but prior to
@@ -2926,7 +2926,7 @@ static void CollectArgsForIntegratedAssembler(Compilation &C,
       C.getDriver().embedBitcodeMarkerOnly())
     Args.AddLastArg(CmdArgs, options::OPT_fembed_bitcode_EQ);
 
-  // Nocturne のコンパイラーは環境変数を読まない（docs/nocturne-clang-cli.md の
+  // Nocturne のコンパイラーは環境変数を読まない（docs/nocturne-tsuki-cli.md の
   // 1 章）。
   if (const char *AsSecureLogFile =
           D.isNocturneMode() ? nullptr : getenv("AS_SECURE_LOG_FILE")) {
@@ -7817,7 +7817,7 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
   Args.AddLastArg(CmdArgs, options::OPT_finline_max_stacksize_EQ);
 
   // FIXME: Find a better way to determine whether we are in C++20.
-  // Nocturne の C++ は一つの最新の版だけを持つ（docs/nocturne-clang-cli.md の
+  // Nocturne の C++ は一つの最新の版だけを持つ（docs/nocturne-tsuki-cli.md の
   // 2.2）。
   bool HaveCxx20 =
       D.isNocturneMode() ||

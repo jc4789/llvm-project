@@ -50,6 +50,7 @@ void forEachTableName(llvm::function_ref<void(llvm::StringRef)> Fn);
 struct AttributeSpelling {
   llvm::StringRef Write; ///< [[ ]] の中に書く名前（空は書き方が無い）
   bool QuoteFirst = false;
+  llvm::StringRef Form; ///< 引数の意味が違う時の、文で言う書き方
 };
 std::optional<AttributeSpelling> gnuAttributeSpelling(llvm::StringRef Name);
 

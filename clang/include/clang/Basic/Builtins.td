@@ -5950,3 +5950,78 @@ def CountedByRef : Builtin {
   let Attributes = [NoThrow, CustomTypeChecking];
   let Prototype = "int(...)";
 }
+
+// The builtin functions of the Nocturne dialect (clang/docs/
+// NocturneDialect.md). They exist in the dialect only, where identifiers that
+// begin with nocturne_ belong to the language.
+class NocturneBuiltin : LangBuiltin<"NOCTURNE_LANG">;
+
+def NocturneTrap : NocturneBuiltin {
+  let Spellings = ["nocturne_trap"];
+  let Attributes = [NoThrow, NoReturn];
+  let Prototype = "void()";
+}
+
+def NocturneBreak : NocturneBuiltin {
+  let Spellings = ["nocturne_break"];
+  let Attributes = [NoThrow];
+  let Prototype = "void()";
+}
+
+def NocturneReturnAddress : NocturneBuiltin {
+  let Spellings = ["nocturne_return_address"];
+  let Attributes = [NoThrow];
+  let Prototype = "void*()";
+}
+
+def NocturneFrameAddress : NocturneBuiltin {
+  let Spellings = ["nocturne_frame_address"];
+  let Attributes = [NoThrow];
+  let Prototype = "void*()";
+}
+
+def NocturneStackAllocate : NocturneBuiltin {
+  let Spellings = ["nocturne_stack_allocate"];
+  let Attributes = [NoThrow];
+  let Prototype = "void*(size_t)";
+}
+
+def NocturneLikely : NocturneBuiltin {
+  let Spellings = ["nocturne_likely"];
+  let Attributes = [NoThrow, Const, Constexpr];
+  let Prototype = "bool(bool)";
+}
+
+def NocturneUnlikely : NocturneBuiltin {
+  let Spellings = ["nocturne_unlikely"];
+  let Attributes = [NoThrow, Const, Constexpr];
+  let Prototype = "bool(bool)";
+}
+
+def NocturneUnpredictable : NocturneBuiltin {
+  let Spellings = ["nocturne_unpredictable"];
+  let Attributes = [NoThrow, Const, Constexpr];
+  let Prototype = "bool(bool)";
+}
+
+def NocturneStoreNontemporal : NocturneBuiltin {
+  let Spellings = ["nocturne_store_nontemporal"];
+  let Attributes = [NoThrow, CustomTypeChecking];
+  let Prototype = "void(...)";
+}
+
+def NocturneVectorShuffle : NocturneBuiltin {
+  let Spellings = ["nocturne_vector_shuffle"];
+  let Attributes = [NoThrow, Const, CustomTypeChecking];
+  let Prototype = "void(...)";
+}
+
+// The rows of NocturneVectorOps.def.
+foreach Op = ["min", "max", "abs", "sqrt", "floor", "ceil", "trunc",
+              "round_even", "fma", "add_saturate", "subtract_saturate",
+              "count_ones"] in
+def NocturneVector_#Op : NocturneBuiltin {
+  let Spellings = ["nocturne_vector_" # Op];
+  let Attributes = [NoThrow, Const, CustomTypeChecking];
+  let Prototype = "void(...)";
+}

@@ -2318,7 +2318,8 @@ private:
   void diagnoseNocturneAsm(SourceLocation Loc, NocturneAsmForm Form,
                            StringRef Qualifier = {});
   std::string nocturneAttributeSpelling(const IdentifierInfo *Name,
-                                        bool &QuoteFirst) const;
+                                        bool &QuoteFirst,
+                                        StringRef *Form = nullptr) const;
 
   /// プログラムが書いた __attribute__((...))（Begin から End まで）を誤りにし、
   /// [[ ]] の書き方を示す。
@@ -7847,6 +7848,24 @@ private:
   /// \endverbatim
   ///
   StmtResult ParseMicrosoftAsmStatement(SourceLocation AsmLoc);
+
+  /// The asm statement of the Nocturne dialect:
+  ///
+  /// \verbatim
+  ///   asm-statement:
+  ///     'asm' '(' string-literal asm-operands[opt] ')' ';'
+  ///   asm-operands:
+  ///     ',' asm-operand
+  ///     asm-operands ',' asm-operand
+  ///   asm-operand:
+  ///     'in' '(' place ')' assignment-expression
+  ///     'out' '(' place ')' unary-expression
+  ///     'inout' '(' place ')' unary-expression
+  ///     'clobber' '(' identifier-list ')'
+  ///   place:
+  ///     'reg' | 'vector' | 'immediate' | identifier (a register)
+  /// \endverbatim
+  StmtResult ParseNocturneAsmStatement(SourceLocation AsmLoc);
 
   /// ParseAsmOperands - Parse the asm-operands production as used by
   /// asm-statement, assuming the leading ':' token was eaten.

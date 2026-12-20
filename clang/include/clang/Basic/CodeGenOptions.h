@@ -423,7 +423,7 @@ public:
 
   /// Nocturne：この翻訳単位を組み込むイメージの名前（--name=）。コンパイラーが出す
   /// 呼び出しのうち、このライブラリーへの物はインポートにしない
-  /// （docs/nocturne-clang-cli.md の 2.1、2.2）。
+  /// （docs/nocturne-tsuki-cli.md の 2.1、2.2）。
   std::string NocturneImageName;
 
   /// Nocturne：コンパイラーが自分で出す呼び出し（LLVM の libcall）の定義を持つ

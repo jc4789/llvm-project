@@ -10606,3 +10606,115 @@ handles, as a parameter, member, or function result, states the name of the
 object type the handles refer to.
   }];
 }
+
+def DocCatNocturne : DocumentationCategory<"Nocturne dialect"> {
+  let Content = [{
+The attributes of the Nocturne dialect of C and C++. They exist only when the
+dialect is selected (the ``tsuki`` and ``tsuki++`` compilers); the dialect has
+no GNU, Microsoft or ``clang::`` attributes.
+  }];
+}
+
+def NocturneInlineDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::inline(always)]]`` makes every direct call of the function expand
+in its caller, at every optimization level. ``[[nocturne::inline(never)]]``
+keeps the function out of every caller. The two cannot be combined on one
+function.
+  }];
+}
+
+def NocturnePackedDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::packed]]`` on a structure or union definition lays its members
+out with no padding: every member has alignment 1, and so has the type. It
+applies to the definition only, not to a member, an enumeration or a typedef.
+  }];
+}
+
+def NocturneNakedDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::naked]]`` on a function definition makes the compiler emit only
+the function's ``asm`` statements: no entry or exit code. The body consists of
+``asm`` statements without operands.
+  }];
+}
+
+def NocturneNoStackGuardDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::no_stack_guard]]`` leaves the stack guard out of a function: for
+the functions that run before the thread's guard value exists, and for the one
+the failed check calls.
+  }];
+}
+
+def NocturneReturnsTwiceDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::returns_twice]]`` declares that a call of the function can return
+more than once (``setjmp``). The compiler keeps the caller's objects where a
+later return finds them.
+  }];
+}
+
+def NocturneColdDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::cold]]`` declares that the function is rarely executed. Branches
+that lead to its calls are laid out as unlikely, and its code is placed away
+from the code that runs often.
+  }];
+}
+
+def NocturneFormatDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::format("printf", string, first)]]`` (or ``"scanf"``) declares
+that parameter ``string`` (counted from 1) is a format of ISO C ``printf``
+(``scanf``) and that the arguments it formats start at parameter ``first``.
+``first`` is 0 for a function that receives them as a ``va_list``. Calls are
+checked against the format.
+  }];
+}
+
+def NocturneTailDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::tail]] return f(args);`` requires the call to be a tail call:
+the callee replaces the caller's frame and returns to the caller's caller. It
+is an error where the call cannot be made that way.
+  }];
+}
+
+def NocturneUEFIDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::uefi]]`` on a function type selects the calling convention of the
+UEFI specification (UEFI 2.11, section 2.3.4): the firmware's functions, and
+the functions the firmware calls. It is accepted only in the ``uefi``
+environment.
+  }];
+}
+
+def NocturneNonBlockingDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::nonblocking]]`` on a function type declares that the function
+never blocks: it does not wait, allocate, or call a function that is not
+``nonblocking`` itself. The compiler checks the function's body against that.
+  }];
+}
+
+def NocturneX86SegmentDocs : Documentation {
+  let Category = DocCatNocturne;
+  let Content = [{
+``[[nocturne::x86_gs]]`` and ``[[nocturne::x86_fs]]`` qualify an object type:
+objects of the type are addressed from the base of the GS (FS) segment, so a
+read through a pointer to the type is ``mov reg, gs:[pointer]``.
+  }];
+}
+

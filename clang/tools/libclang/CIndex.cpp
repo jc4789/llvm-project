@@ -4368,7 +4368,7 @@ clang_parseTranslationUnit_Impl(CXIndex CIdx, const char *source_filename,
     Args->push_back(source_filename);
 
   // libclang の決める設定は前の段へ直に入れる：Nocturne のコンパイラーの引数
-  // （docs/nocturne-clang-cli.md）には、これらの綴りが無い。
+  // （docs/nocturne-tsuki-cli.md）には、これらの綴りが無い。
   const bool DetailedRecord =
       options & CXTranslationUnit_DetailedPreprocessingRecord;
   auto Adjust = [&](CompilerInvocation &CI) {

@@ -627,6 +627,26 @@ void StmtPrinter::VisitMSAsmStmt(MSAsmStmt *Node) {
     Indent() << "}" << NL;
 }
 
+void StmtPrinter::VisitNocturneAsmStmt(NocturneAsmStmt *Node) {
+  Indent() << "asm(";
+  VisitStringLiteral(Node->getTemplate());
+  static const char *const Kinds[] = {"in", "out", "inout"};
+  for (unsigned I = 0, N = Node->getNumOperands(); I != N; ++I) {
+    const NocturneAsmStmt::Operand &O = Node->operands()[I];
+    OS << ", " << Kinds[O.Kind] << '(' << O.PlaceName->getName() << ") ";
+    PrintExpr(Node->getOperandExpr(I));
+  }
+  if (!Node->clobbers().empty()) {
+    OS << ", clobber(";
+    llvm::interleaveComma(Node->clobbers(), OS,
+                          [&](const NocturneAsmStmt::Clobber &C) {
+                            OS << C.Register->getName();
+                          });
+    OS << ')';
+  }
+  OS << ");" << NL;
+}
+
 void StmtPrinter::VisitCapturedStmt(CapturedStmt *Node) {
   PrintStmt(Node->getCapturedDecl()->getBody());
 }

@@ -1462,6 +1462,7 @@ CanThrowResult Sema::canThrow(const Stmt *S) {
   case Stmt::IndirectGotoStmtClass:
   case Stmt::LabelStmtClass:
   case Stmt::MSAsmStmtClass:
+  case Stmt::NocturneAsmStmtClass:
   case Stmt::MSDependentExistsStmtClass:
   case Stmt::NullStmtClass:
   case Stmt::ObjCAtCatchStmtClass:

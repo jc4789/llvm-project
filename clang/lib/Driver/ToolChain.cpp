@@ -583,7 +583,7 @@ static const DriverSuffix *FindDriverSuffix(StringRef ProgName, size_t &Pos) {
       {"clang-gcc", nullptr},
       {"clang-cl", "--driver-mode=cl"},
       // The Nocturne compiler: a driver mode with its own arguments
-      // (docs/nocturne-clang-cli.md), as clang-cl is for Microsoft's.
+      // (docs/nocturne-tsuki-cli.md), as clang-cl is for Microsoft's.
       {"tsuki", "--driver-mode=nocturne"},
       {"tsuki++", "--driver-mode=nocturne++"},
       {"cc", nullptr},

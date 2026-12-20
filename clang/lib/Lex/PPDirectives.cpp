@@ -1215,7 +1215,7 @@ OptionalFileEntryRef Preprocessor::LookupEmbedFile(StringRef Filename,
     return Lookup(Filename);
 
   // "" の資源は、取り込むファイルのフォルダーを先に探す。作業のフォルダーは
-  // 探さない（Nocturne の docs/nocturne-clang-cli.md の 1 章）。
+  // 探さない（Nocturne の docs/nocturne-tsuki-cli.md の 1 章）。
   SmallString<1024> Candidate;
   if (!isAngled) {
     if (OptionalFileEntryRef Includer =

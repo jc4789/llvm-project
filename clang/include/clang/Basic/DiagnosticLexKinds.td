@@ -76,15 +76,24 @@ def err_pp_nocturne_implementation_name : Error<
   "standard library); Nocturne programs do not write it"
   "%select{|; write '%2'|; write '%2' from %3|; use %3}1">;
 def err_pp_nocturne_other_platform : Error<
-  "'%0' names another compiler, operating system, or C library; clang is "
-  "none of them and Nocturne runs on none of them, so programs do not define "
-  "it">;
-// ほかのコンパイラーの pragma の名前空間（#pragma GCC、#pragma clang）。
-def err_pp_nocturne_other_compiler_pragma : Error<
-  "'#pragma %0' %select{is GNU syntax, which Nocturne's C and C++ do not "
-  "have|is the pragma namespace of another compiler, and clang is not that "
-  "compiler}1; %select{write '#pragma clang %2'|write '#pragma %2'|write "
-  "'#%2' (C23 6.10.7)|the pragma '%2' has no Nocturne form}3">;
+  "'%0' names another compiler, operating system, or C library; the Nocturne "
+  "dialect is none of them and Nocturne runs on none of them, so programs do "
+  "not define it">;
+def err_pp_nocturne_other_dialect_pragma : Error<
+  "'#pragma %0' is %select{GNU syntax|the pragma namespace of clang's own "
+  "dialect}1, which the Nocturne dialect does not have; %select{write "
+  "'#pragma nocturne warning'|write '#%2' (C23 6.10.7)|the pragma '%2' has no "
+  "Nocturne form}3">;
+def err_pragma_nocturne_unknown : Error<
+  "the Nocturne dialect has no such pragma; '#pragma nocturne' has 'warning'">;
+def err_pragma_nocturne_warning : Error<
+  "expected '#pragma nocturne warning(push)', '(pop)', or '(\"name\", off)' "
+  "with 'off', 'warn' or 'error'">;
+def err_pragma_nocturne_warning_pop : Error<
+  "'#pragma nocturne warning(pop)' without a '(push)' before it">;
+def err_pragma_nocturne_warning_name : Error<
+  "'%0' is %select{not the name of a warning|a rule of the Nocturne dialect, "
+  "which stays an error}1">;
 
 def warn_cxx11_keyword : Warning<"'%0' is a keyword in C++11">,
   InGroup<CXX11Compat>, DefaultIgnore;

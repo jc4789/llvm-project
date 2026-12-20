@@ -230,6 +230,9 @@ mlir::LogicalResult CIRGenFunction::emitStmt(const Stmt *s,
   case Stmt::GCCAsmStmtClass:
   case Stmt::MSAsmStmtClass:
     return emitAsmStmt(cast<AsmStmt>(*s));
+  case Stmt::NocturneAsmStmtClass:
+    cgm.errorNYI(s->getSourceRange(), "the Nocturne dialect's asm statement");
+    return mlir::failure();
   case Stmt::OMPScopeDirectiveClass:
     return emitOMPScopeDirective(cast<OMPScopeDirective>(*s));
   case Stmt::OMPErrorDirectiveClass:

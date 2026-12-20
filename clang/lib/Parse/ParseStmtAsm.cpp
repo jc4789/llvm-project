@@ -15,6 +15,7 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Parse/Parser.h"
 #include "clang/Parse/RAIIObjectsForParser.h"
+#include "clang/Sema/SemaNocturne.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCContext.h"
@@ -668,6 +669,93 @@ bool Parser::parseGNUAsmQualifierListOpt(GNUAsmQualifiers &AQ) {
   return false;
 }
 
+StmtResult Parser::ParseNocturneAsmStatement(SourceLocation AsmLoc) {
+  BalancedDelimiterTracker T(*this, tok::l_paren);
+  T.consumeOpen();
+
+  auto Fail = [&] {
+    T.skipToEnd();
+    return StmtError();
+  };
+
+  if (!isTokenStringLiteral()) {
+    Diag(Tok, diag::err_nocturne_asm_template);
+    return Fail();
+  }
+  ExprResult Template = ParseStringLiteralExpression();
+  if (Template.isInvalid())
+    return Fail();
+
+  SmallVector<SemaNocturne::ParsedAsmOperand, 8> Operands;
+  SmallVector<std::pair<IdentifierInfo *, SourceLocation>, 4> Clobbers;
+  while (TryConsumeToken(tok::comma)) {
+    IdentifierInfo *Word = Tok.getIdentifierInfo();
+    SourceLocation WordLoc = Tok.getLocation();
+    // The words of an operand are names only here.
+    if (!Word || NextToken().isNot(tok::l_paren)) {
+      Diag(Tok, diag::err_nocturne_asm_expected_operand);
+      return Fail();
+    }
+
+    if (Word->isStr("clobber")) {
+      ConsumeAnyToken();
+      BalancedDelimiterTracker Registers(*this, tok::l_paren);
+      Registers.consumeOpen();
+      do {
+        if (!Tok.getIdentifierInfo()) {
+          Diag(Tok, diag::err_expected) << tok::identifier;
+          Registers.skipToEnd();
+          return Fail();
+        }
+        Clobbers.push_back({Tok.getIdentifierInfo(), Tok.getLocation()});
+        ConsumeAnyToken();
+      } while (TryConsumeToken(tok::comma));
+      if (Registers.consumeClose())
+        return Fail();
+      continue;
+    }
+
+    NocturneAsmStmt::OperandKind Kind;
+    if (Word->isStr("in"))
+      Kind = NocturneAsmStmt::In;
+    else if (Word->isStr("out"))
+      Kind = NocturneAsmStmt::Out;
+    else if (Word->isStr("inout"))
+      Kind = NocturneAsmStmt::InOut;
+    else {
+      Diag(Tok, diag::err_nocturne_asm_expected_operand);
+      return Fail();
+    }
+    ConsumeAnyToken();
+
+    BalancedDelimiterTracker PlaceParens(*this, tok::l_paren);
+    PlaceParens.consumeOpen();
+    IdentifierInfo *Place = Tok.getIdentifierInfo();
+    SourceLocation PlaceLoc = Tok.getLocation();
+    if (!Place) {
+      Diag(Tok, diag::err_nocturne_asm_expected_place);
+      PlaceParens.skipToEnd();
+      return Fail();
+    }
+    ConsumeAnyToken();
+    if (PlaceParens.consumeClose())
+      return Fail();
+
+    // An input is any value; an output is the object the result goes to.
+    ExprResult Value = Kind == NocturneAsmStmt::In
+                           ? ParseAssignmentExpression()
+                           : ParseCastExpression(CastParseKind::UnaryExprOnly);
+    if (Value.isInvalid())
+      return Fail();
+    Operands.push_back({Kind, Place, WordLoc, PlaceLoc, Value.get()});
+  }
+
+  if (T.consumeClose())
+    return Fail();
+  return Actions.Nocturne().ActOnAsmStmt(AsmLoc, Template.get(), Operands,
+                                         Clobbers, T.getCloseLocation());
+}
+
 StmtResult Parser::ParseAsmStatement(bool &msAsm) {
   assert(Tok.is(tok::kw_asm) && "Not an asm stmt");
   SourceLocation AsmLoc = ConsumeToken();
@@ -676,6 +764,12 @@ StmtResult Parser::ParseAsmStatement(bool &msAsm) {
     msAsm = true;
     return ParseMicrosoftAsmStatement(AsmLoc);
   }
+
+  // The Nocturne dialect has its own asm statement. The implementation's
+  // headers keep the form they are written in.
+  if (getLangOpts().Nocturne && Tok.is(tok::l_paren) &&
+      !PP.isImplementationLocation(AsmLoc))
+    return ParseNocturneAsmStatement(AsmLoc);
 
   SourceLocation Loc = Tok.getLocation();
   if (GNUAsmQualifiers::AQ Q = getGNUAsmQualifier(Tok);

@@ -2152,18 +2152,16 @@ struct PragmaFinalHandler : public PragmaHandler {
 
 namespace {
 
-/// ほかのコンパイラーの pragma の名前空間（#pragma GCC、#pragma clang）。実装の
-/// 場所と翻訳単位は持っている handler を使い、プログラムが綴ると誤りにして
-/// Nocturne の形を言う（Nocturne の docs/nocturne-clang-cli.md の 4.1）。
-struct PragmaOtherCompilerNamespace : public PragmaNamespace {
-  /// 誤りの文の持ち主：0 は GNU、1 はほかのコンパイラー。
+/// The pragma namespaces of the other dialects (#pragma GCC, #pragma clang) in
+/// the Nocturne dialect. The implementation's headers use the handlers the
+/// namespace holds; a program that writes one gets an error that names the
+/// dialect's form.
+struct PragmaOtherDialectNamespace : public PragmaNamespace {
+  /// Whose namespace it is, for the error: 0 GNU, 1 clang.
   unsigned Owner;
-  /// この名前空間を持つ根：Nocturne の形（#pragma clang、#pragma）を引く。
-  PragmaNamespace &Root;
 
-  PragmaOtherCompilerNamespace(StringRef Name, unsigned Owner,
-                               PragmaNamespace &Root)
-      : PragmaNamespace(Name), Owner(Owner), Root(Root) {}
+  PragmaOtherDialectNamespace(StringRef Name, unsigned Owner)
+      : PragmaNamespace(Name), Owner(Owner) {}
 
   void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
                     Token &Tok) override {
@@ -2172,10 +2170,18 @@ struct PragmaOtherCompilerNamespace : public PragmaNamespace {
     StringRef Name = Tok.getIdentifierInfo()
                          ? Tok.getIdentifierInfo()->getName()
                          : StringRef();
-    if (PP.checksImplementationNames() &&
-        !PP.isImplementationLocation(Namespace.getLocation())) {
-      // 誤りの pragma は働かせない。行の残りは HandlePragmaDirective が捨てる。
-      diagnose(PP, Introducer, Namespace, Tok, Name);
+    if (!PP.isImplementationLocation(Namespace.getLocation())) {
+      // The pragma has no effect. HandlePragmaDirective discards the rest of
+      // the line.
+      // 0: #pragma nocturne warning. 1: the directives #warning and #error.
+      // 2: the dialect has no form.
+      unsigned Form = 2;
+      if (Name == "diagnostic")
+        Form = 0;
+      else if (Name == "warning" || Name == "error")
+        Form = 1;
+      PP.Diag(Namespace, diag::err_pp_nocturne_other_dialect_pragma)
+          << getName() << Owner << Name << Form;
       return;
     }
     PragmaHandler *Handler = FindHandler(Name, /*IgnoreNull=*/false);
@@ -2185,32 +2191,118 @@ struct PragmaOtherCompilerNamespace : public PragmaNamespace {
     }
     Handler->HandlePragma(PP, Introducer, Tok);
   }
+};
 
-private:
-  void diagnose(Preprocessor &PP, PragmaIntroducer Introducer,
-                const Token &Namespace, const Token &Tok, StringRef Name) {
-    PragmaHandler *Clang = Root.FindHandler("clang");
-    PragmaNamespace *ClangNS = Clang ? Clang->getIfNamespace() : nullptr;
-    PragmaHandler *Plain = Name.empty() ? nullptr : Root.FindHandler(Name);
-    // 0：#pragma clang に同じ名前。1：名前空間の無い #pragma。2：前処理の
-    // 指令（#warning、#error）。3：Nocturne の形が無い。
-    unsigned Form = 3;
-    if (!Name.empty() && ClangNS && ClangNS->FindHandler(Name))
-      Form = 0;
-    else if (Plain && !Plain->getIfNamespace())
-      Form = 1;
-    else if (Name == "warning" || Name == "error")
-      Form = 2;
-    auto D = PP.Diag(Namespace, diag::err_pp_nocturne_other_compiler_pragma)
-             << getName() << Owner << Name << Form;
-    // fix-it は #pragma の綴りだけ（_Pragma の字句は文字列の中にある）。
-    if (Introducer.Kind != PIK_HashPragma || Namespace.getLocation().isMacroID())
+/// #pragma nocturne: the dialect's own pragmas. A name it does not have is an
+/// error, not an unknown pragma to pass over.
+struct PragmaNocturneNamespace : public PragmaNamespace {
+  PragmaNocturneNamespace() : PragmaNamespace("nocturne") {}
+
+  void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
+                    Token &Tok) override {
+    PP.LexUnexpandedToken(Tok);
+    PragmaHandler *Handler = FindHandler(
+        Tok.getIdentifierInfo() ? Tok.getIdentifierInfo()->getName()
+                                : StringRef(),
+        /*IgnoreNull=*/false);
+    if (!Handler) {
+      PP.Diag(Tok, diag::err_pragma_nocturne_unknown);
       return;
-    if (Form == 0)
-      D << FixItHint::CreateReplacement(Namespace.getLocation(), "clang");
-    else if (Form == 1)
-      D << FixItHint::CreateRemoval(CharSourceRange::getCharRange(
-          Namespace.getLocation(), Tok.getLocation()));
+    }
+    Handler->HandlePragma(PP, Introducer, Tok);
+  }
+};
+
+/// #pragma nocturne warning(push)
+/// #pragma nocturne warning(pop)
+/// #pragma nocturne warning("name", off | warn | error)
+///
+/// The names and the actions are those of the compiler's --warning= argument.
+struct PragmaNocturneWarningHandler : public PragmaHandler {
+  PragmaNocturneWarningHandler() : PragmaHandler("warning") {}
+
+  void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
+                    Token &Tok) override {
+    SourceLocation Loc = Tok.getLocation();
+    PPCallbacks *Callbacks = PP.getPPCallbacks();
+    DiagnosticsEngine &Diags = PP.getDiagnostics();
+
+    PP.LexUnexpandedToken(Tok);
+    if (Tok.isNot(tok::l_paren))
+      return (void)PP.Diag(Tok, diag::err_pragma_nocturne_warning);
+    PP.LexUnexpandedToken(Tok);
+
+    // ")" and the end of the line.
+    auto Closes = [&] {
+      if (Tok.isNot(tok::r_paren)) {
+        PP.Diag(Tok, diag::err_pragma_nocturne_warning);
+        return false;
+      }
+      PP.LexUnexpandedToken(Tok);
+      if (Tok.isNot(tok::eod)) {
+        PP.Diag(Tok, diag::err_pragma_nocturne_warning);
+        return false;
+      }
+      return true;
+    };
+
+    if (const IdentifierInfo *Word = Tok.getIdentifierInfo();
+        Word && (Word->isStr("push") || Word->isStr("pop"))) {
+      PP.LexUnexpandedToken(Tok);
+      if (!Closes())
+        return;
+      if (Word->isStr("push")) {
+        Diags.pushMappings(Loc);
+        if (Callbacks)
+          Callbacks->PragmaDiagnosticPush(Loc, "nocturne");
+      } else if (!Diags.popMappings(Loc)) {
+        PP.Diag(Loc, diag::err_pragma_nocturne_warning_pop);
+      } else if (Callbacks) {
+        Callbacks->PragmaDiagnosticPop(Loc, "nocturne");
+      }
+      return;
+    }
+
+    SourceLocation NameLoc = Tok.getLocation();
+    std::string Name;
+    if (Tok.isNot(tok::string_literal))
+      return (void)PP.Diag(Tok, diag::err_pragma_nocturne_warning);
+    if (!PP.FinishLexStringLiteral(Tok, Name, "pragma nocturne warning",
+                                   /*AllowMacroExpansion=*/false))
+      return;
+    if (Tok.isNot(tok::comma))
+      return (void)PP.Diag(Tok, diag::err_pragma_nocturne_warning);
+    PP.LexUnexpandedToken(Tok);
+    const IdentifierInfo *Action = Tok.getIdentifierInfo();
+    diag::Severity Severity =
+        llvm::StringSwitch<diag::Severity>(Action ? Action->getName() : "")
+            .Case("off", diag::Severity::Ignored)
+            .Case("warn", diag::Severity::Warning)
+            .Case("error", diag::Severity::Error)
+            .Default(diag::Severity());
+    if (Severity == diag::Severity())
+      return (void)PP.Diag(Tok, diag::err_pragma_nocturne_warning);
+    PP.LexUnexpandedToken(Tok);
+    if (!Closes())
+      return;
+
+    // The warning's name, and whether it is one the dialect lets change: the
+    // errors of the dialect itself stay errors.
+    SmallVector<diag::kind, 16> Named;
+    if (Diags.getDiagnosticIDs()->getDiagnosticsInGroup(
+            diag::Flavor::WarningOrError, Name, Named)) {
+      PP.Diag(NameLoc, diag::err_pragma_nocturne_warning_name) << Name << 0;
+      return;
+    }
+    if (llvm::any_of(Named,
+                     [&](diag::kind K) { return Diags.isDialectError(K); })) {
+      PP.Diag(NameLoc, diag::err_pragma_nocturne_warning_name) << Name << 1;
+      return;
+    }
+    Diags.setSeverityForGroup(diag::Flavor::WarningOrError, Name, Severity,
+                              NameLoc);
+    if (Callbacks)
+      Callbacks->PragmaDiagnostic(Loc, "nocturne", Severity, Name);
   }
 };
 
@@ -2219,11 +2311,14 @@ private:
 /// RegisterBuiltinPragmas - Install the standard preprocessor pragmas:
 /// \#pragma GCC poison/system_header/dependency and \#pragma once.
 void Preprocessor::RegisterBuiltinPragmas() {
-  // ほかのコンパイラーの名前空間を、handler より先に置く。
-  PragmaHandlers->AddPragma(
-      new PragmaOtherCompilerNamespace("GCC", 0, *PragmaHandlers));
-  PragmaHandlers->AddPragma(
-      new PragmaOtherCompilerNamespace("clang", 1, *PragmaHandlers));
+  // The Nocturne dialect: its own pragmas, and the other dialects' namespaces
+  // (placed before their handlers are added to them).
+  if (LangOpts.Nocturne) {
+    PragmaHandlers->AddPragma(new PragmaOtherDialectNamespace("GCC", 0));
+    PragmaHandlers->AddPragma(new PragmaOtherDialectNamespace("clang", 1));
+    PragmaHandlers->AddPragma(new PragmaNocturneNamespace());
+    AddPragmaHandler("nocturne", new PragmaNocturneWarningHandler());
+  }
 
   AddPragmaHandler(new PragmaOnceHandler());
   AddPragmaHandler(new PragmaMarkHandler());

@@ -99,7 +99,7 @@ def DXCOption : OptionVisibility;
 
 // NocturneOption - Nocturne のコンパイラー（既定の対象が Nocturne の clang）の
 // 引数。Nocturne のコンパイラーは、この見え方の引数だけを受ける
-// （docs/nocturne-clang-cli.md）。
+// （docs/nocturne-tsuki-cli.md）。
 def NocturneOption : OptionVisibility;
 
 /////////
@@ -6671,7 +6671,7 @@ def segs__read__ : Joined<["-"], "segs_read_">;
 def shared_libgcc : Flag<["-"], "shared-libgcc">;
 def shared : Flag<["-", "--"], "shared">, Group<Link_Group>,
   Visibility<[ClangOption, FlangOption]>;
-// Nocturne のコンパイラーの引数（docs/nocturne-clang-cli.md）。Nocturne のコンパイラー
+// Nocturne のコンパイラーの引数（docs/nocturne-tsuki-cli.md）。Nocturne のコンパイラー
 // （既定の対象が Nocturne の clang）は、この見え方の引数だけを受ける。
 class NocturneArg<string name, string meta, string help>
   : Joined<["--"], name>, Visibility<[NocturneOption]>, MetaVarName<meta>,
@@ -8446,7 +8446,7 @@ def sys_header_deps : Flag<["-"], "sys-header-deps">,
   HelpText<"Include system headers in dependency output">,
   MarshallingInfoFlag<DependencyOutputOpts<"IncludeSystemHeaders">>;
 def nocturne_deps_file : Separate<["-"], "nocturne-deps-file">,
-  HelpText<"この翻訳単位の依存の報告（NDEP。docs/nocturne-clang-cli.md の 3 章）を書くファイル">,
+  HelpText<"この翻訳単位の依存の報告（NDEP。docs/nocturne-tsuki-cli.md の 3 章）を書くファイル">,
   MarshallingInfoString<DependencyOutputOpts<"NocturneDepsFile">>;
 def nocturne_deps_system : Flag<["-"], "nocturne-deps-system">,
   HelpText<"システムの見出しのフォルダーの物も、NDEP の DEP と MISS に含める">,

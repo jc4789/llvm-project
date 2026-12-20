@@ -17088,6 +17088,9 @@ bool IntExprEvaluator::VisitBuiltinCallExpr(const CallExpr *E,
 
   case Builtin::BI__builtin_expect:
   case Builtin::BI__builtin_expect_with_probability:
+  case Builtin::BInocturne_likely:
+  case Builtin::BInocturne_unlikely:
+  case Builtin::BInocturne_unpredictable:
     return Visit(E->getArg(0));
 
   case Builtin::BI__builtin_ptrauth_string_discriminator: {

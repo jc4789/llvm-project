@@ -52,6 +52,7 @@
 #include "clang/Sema/SemaARM.h"
 #include "clang/Sema/SemaCUDA.h"
 #include "clang/Sema/SemaHLSL.h"
+#include "clang/Sema/SemaNocturne.h"
 #include "clang/Sema/SemaInternal.h"
 #include "clang/Sema/SemaObjC.h"
 #include "clang/Sema/SemaOpenACC.h"
@@ -17315,6 +17316,8 @@ Decl *Sema::ActOnFinishFunctionBody(Decl *dcl, Stmt *Body, bool IsInstantiation,
             }
           }
           if (RegisterVariables)
+            continue;
+          if (Nocturne().isNakedBodyStatement(S))
             continue;
           if (!isa<AsmStmt>(S) && !isa<NullStmt>(S)) {
             Diag(S->getBeginLoc(), diag::err_non_asm_stmt_in_naked_function);

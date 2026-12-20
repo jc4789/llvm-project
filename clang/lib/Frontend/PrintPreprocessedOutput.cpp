@@ -643,14 +643,21 @@ void PrintPPOutputPPCallbacks::PragmaDebug(SourceLocation Loc,
 void PrintPPOutputPPCallbacks::
 PragmaDiagnosticPush(SourceLocation Loc, StringRef Namespace) {
   MoveToLine(Loc, /*RequireStartOfLine=*/true);
-  *OS << "#pragma " << Namespace << " diagnostic push";
+  // The Nocturne dialect writes it #pragma nocturne warning(push).
+  if (Namespace == "nocturne")
+    *OS << "#pragma nocturne warning(push)";
+  else
+    *OS << "#pragma " << Namespace << " diagnostic push";
   setEmittedDirectiveOnThisLine();
 }
 
 void PrintPPOutputPPCallbacks::
 PragmaDiagnosticPop(SourceLocation Loc, StringRef Namespace) {
   MoveToLine(Loc, /*RequireStartOfLine=*/true);
-  *OS << "#pragma " << Namespace << " diagnostic pop";
+  if (Namespace == "nocturne")
+    *OS << "#pragma nocturne warning(pop)";
+  else
+    *OS << "#pragma " << Namespace << " diagnostic pop";
   setEmittedDirectiveOnThisLine();
 }
 
@@ -659,6 +666,16 @@ void PrintPPOutputPPCallbacks::PragmaDiagnostic(SourceLocation Loc,
                                                 diag::Severity Map,
                                                 StringRef Str) {
   MoveToLine(Loc, /*RequireStartOfLine=*/true);
+  // The Nocturne dialect writes it #pragma nocturne warning("name", action).
+  if (Namespace == "nocturne") {
+    *OS << "#pragma nocturne warning(\"" << Str << "\", "
+        << (Map == diag::Severity::Ignored
+                ? "off"
+                : Map == diag::Severity::Warning ? "warn" : "error")
+        << ')';
+    setEmittedDirectiveOnThisLine();
+    return;
+  }
   *OS << "#pragma " << Namespace << " diagnostic ";
   switch (Map) {
   case diag::Severity::Remark:

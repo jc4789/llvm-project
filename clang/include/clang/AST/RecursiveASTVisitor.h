@@ -35,6 +35,7 @@
 #include "clang/AST/OpenMPClause.h"
 #include "clang/AST/Stmt.h"
 #include "clang/AST/StmtCXX.h"
+#include "clang/AST/StmtNocturne.h"
 #include "clang/AST/StmtObjC.h"
 #include "clang/AST/StmtOpenACC.h"
 #include "clang/AST/StmtOpenMP.h"
@@ -2543,6 +2544,9 @@ DEF_TRAVERSE_DECL(ImplicitConceptSpecializationDecl, {
     }                                                                          \
     return ReturnValue;                                                        \
   }
+
+// The template and the operands' expressions are the statement's children.
+DEF_TRAVERSE_STMT(NocturneAsmStmt, {})
 
 DEF_TRAVERSE_STMT(GCCAsmStmt, {
   TRY_TO_TRAVERSE_OR_ENQUEUE_STMT(S->getAsmStringExpr());

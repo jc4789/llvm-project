@@ -136,7 +136,7 @@ private:
   unsigned InputFileIndex;
 };
 
-/// 翻訳単位の依存の報告（Nocturne の NDEP。docs/nocturne-clang-cli.md の 3 章）の
+/// 翻訳単位の依存の報告（Nocturne の NDEP。docs/nocturne-tsuki-cli.md の 3 章）の
 /// 部分を集めて書く：DEP、MOD、MISS。ドライバーが部分を集め、OUT と IN（入力の
 /// ソース。途中の生成物を読むジョブの入力は IN でない）を足して一つにする。
 class NocturneDependencyCollector final : public DependencyCollector {

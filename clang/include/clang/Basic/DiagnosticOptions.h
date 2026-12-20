@@ -144,7 +144,7 @@ public:
   std::string NocturneDiagnosticsFile;
 
   /// 診断に出すパスの接頭辞の置き換え（「元=新」。書いた順に照らし、最初に
-  /// 合う物を使う）。Nocturne の --remap-path=（docs/nocturne-clang-cli.md の
+  /// 合う物を使う）。Nocturne の --remap-path=（docs/nocturne-tsuki-cli.md の
   /// 2.4）。
   std::vector<std::string> NocturneDiagnosticsPathMap;
 

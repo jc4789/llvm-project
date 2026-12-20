@@ -46,7 +46,7 @@ createInvocation(ArrayRef<const char *> ArgList, CreateInvocationOptions Opts) {
 
   // FIXME: Find a cleaner way to force the driver into restricted modes.
   // Nocturne のコンパイラーは --emit=syntax-only だけを受ける
-  // （docs/nocturne-clang-cli.md の 2.1）。
+  // （docs/nocturne-tsuki-cli.md の 2.1）。
   const bool Nocturne =
       driver::getDriverMode(Args[0], llvm::ArrayRef(Args).slice(1))
           .starts_with("nocturne");

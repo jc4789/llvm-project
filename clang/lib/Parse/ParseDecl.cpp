@@ -299,14 +299,19 @@ void Parser::ParseGNUAttributes(ParsedAttributes &Attrs,
 }
 
 std::string Parser::nocturneAttributeSpelling(const IdentifierInfo *Name,
-                                              bool &QuoteFirst) const {
+                                              bool &QuoteFirst,
+                                              StringRef *Form) const {
   QuoteFirst = false;
+  if (Form)
+    *Form = StringRef();
   StringRef Normal = Name->getName();
   if (Normal.size() > 4 && Normal.starts_with("__") && Normal.ends_with("__"))
     Normal = Normal.drop_front(2).drop_back(2);
   if (std::optional<clang::nocturne::AttributeSpelling> Mapped =
           clang::nocturne::gnuAttributeSpelling(Normal)) {
     QuoteFirst = Mapped->QuoteFirst;
+    if (Form)
+      *Form = Mapped->Form;
     return Mapped->Write.str();
   }
   // 同じ属性の綴りのうち、標準の物、nocturne の物の順。
@@ -345,9 +350,11 @@ void Parser::diagnoseNocturneGNUAttributes(
 
   std::string Replacement = "[[";
   const IdentifierInfo *Missing = nullptr;
+  StringRef MissingForm;
   for (const GNUAttributeWritten &A : Written) {
     bool QuoteFirst = false;
-    std::string Name = nocturneAttributeSpelling(A.Name, QuoteFirst);
+    std::string Name =
+        nocturneAttributeSpelling(A.Name, QuoteFirst, &MissingForm);
     if (Name.empty()) {
       Missing = A.Name;
       break;
@@ -372,12 +379,13 @@ void Parser::diagnoseNocturneGNUAttributes(
   Replacement += "]]";
 
   if (Missing) {
-    Diag(Begin, diag::err_nocturne_gnu_attribute)
-        << 0 << 1 << "" << Missing->getName();
+    Diag(Begin, diag::err_nocturne_other_dialect_attribute)
+        << 0 << (MissingForm.empty() ? 1 : 2) << MissingForm
+        << Missing->getName() << "";
     return;
   }
-  auto D = Diag(Begin, diag::err_nocturne_gnu_attribute)
-           << 0 << 0 << Replacement << "";
+  auto D = Diag(Begin, diag::err_nocturne_other_dialect_attribute)
+           << 0 << 0 << Replacement << "" << "";
   SourceLocation From = SM.getSpellingLoc(Begin), To = SM.getSpellingLoc(End);
   if (SM.getFileID(From) == SM.getFileID(To) && !(To < From))
     D << FixItHint::CreateReplacement(CharSourceRange::getTokenRange(From, To),

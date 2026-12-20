@@ -41,6 +41,7 @@
 #include "clang/Sema/SemaDiagnostic.h"
 #include "clang/Sema/SemaHLSL.h"
 #include "clang/Sema/SemaInternal.h"
+#include "clang/Sema/SemaNocturne.h"
 #include "clang/Sema/SemaObjC.h"
 #include "clang/Sema/SemaOpenACC.h"
 #include "clang/Sema/SemaOpenMP.h"
@@ -8832,6 +8833,28 @@ TreeTransform<Derived>::TransformMSAsmStmt(MSAsmStmt *S) {
                                        S->getNumOutputs(), S->getNumInputs(),
                                        S->getAllConstraints(), S->getClobbers(),
                                        TransformedExprs, S->getEndLoc());
+}
+
+template <typename Derived>
+StmtResult
+TreeTransform<Derived>::TransformNocturneAsmStmt(NocturneAsmStmt *S) {
+  // The conversions of the operands are applied again when the statement is
+  // rebuilt, so the statement is always rebuilt.
+  SmallVector<SemaNocturne::ParsedAsmOperand, 8> Operands;
+  for (unsigned I = 0, N = S->getNumOperands(); I != N; ++I) {
+    ExprResult Value = getDerived().TransformExpr(S->getOperandExpr(I));
+    if (Value.isInvalid())
+      return StmtError();
+    const NocturneAsmStmt::Operand &O = S->operands()[I];
+    Operands.push_back(
+        {O.Kind, O.PlaceName, O.KindLoc, O.PlaceLoc, Value.get()});
+  }
+  SmallVector<std::pair<IdentifierInfo *, SourceLocation>, 4> Clobbers;
+  for (const NocturneAsmStmt::Clobber &C : S->clobbers())
+    Clobbers.push_back({C.Register, C.Loc});
+  return getSema().Nocturne().ActOnAsmStmt(S->getAsmLoc(), S->getTemplate(),
+                                           Operands, Clobbers,
+                                           S->getRParenLoc());
 }
 
 // C++ Coroutines

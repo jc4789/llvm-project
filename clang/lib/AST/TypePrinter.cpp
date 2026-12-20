@@ -1965,6 +1965,11 @@ void TypePrinter::printAttributedAfter(const AttributedType *T,
   if (T->getAttrKind() == attr::AddressSpace)
     return;
 
+  if (T->getAttrKind() == attr::NocturneUEFI) {
+    OS << " [[nocturne::uefi]]";
+    return;
+  }
+
   if (T->getAttrKind() == attr::AnnotateType) {
     // FIXME: Print the attribute arguments once we have a way to retrieve these
     // here. For the meantime, we just print `[[clang::annotate_type(...)]]`
@@ -2094,6 +2099,8 @@ void TypePrinter::printAttributedAfter(const AttributedType *T,
   case attr::VectorCall: OS << "vectorcall"; break;
   case attr::Pascal: OS << "pascal"; break;
   case attr::MSABI: OS << "ms_abi"; break;
+  case attr::NocturneUEFI:
+    llvm_unreachable("printed in the dialect's form above");
   case attr::SysVABI: OS << "sysv_abi"; break;
   case attr::RegCall: OS << "regcall"; break;
   case attr::Pcs: {

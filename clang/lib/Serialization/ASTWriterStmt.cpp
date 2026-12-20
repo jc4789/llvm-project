@@ -438,6 +438,29 @@ void ASTStmtWriter::VisitMSAsmStmt(MSAsmStmt *S) {
   Code = serialization::STMT_MSASM;
 }
 
+void ASTStmtWriter::VisitNocturneAsmStmt(NocturneAsmStmt *S) {
+  VisitStmt(S);
+  Record.push_back(S->getNumOperands());
+  Record.push_back(S->clobbers().size());
+  Record.AddSourceLocation(S->getAsmLoc());
+  Record.AddSourceLocation(S->getRParenLoc());
+  Record.AddStmt(S->getTemplate());
+  for (unsigned I = 0, N = S->getNumOperands(); I != N; ++I) {
+    const NocturneAsmStmt::Operand &O = S->operands()[I];
+    Record.push_back(O.Kind);
+    Record.push_back(O.Place);
+    Record.AddIdentifierRef(O.PlaceName);
+    Record.AddSourceLocation(O.KindLoc);
+    Record.AddSourceLocation(O.PlaceLoc);
+    Record.AddStmt(S->getOperandExpr(I));
+  }
+  for (const NocturneAsmStmt::Clobber &C : S->clobbers()) {
+    Record.AddIdentifierRef(C.Register);
+    Record.AddSourceLocation(C.Loc);
+  }
+  Code = serialization::STMT_NOCTURNE_ASM;
+}
+
 void ASTStmtWriter::VisitCoroutineBodyStmt(CoroutineBodyStmt *CoroStmt) {
   VisitStmt(CoroStmt);
   Record.push_back(CoroStmt->getParamMoves().size());

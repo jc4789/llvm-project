@@ -471,6 +471,38 @@ void ASTStmtReader::VisitMSAsmStmt(MSAsmStmt *S) {
                 Constraints, Exprs, Clobbers);
 }
 
+void ASTStmtReader::VisitNocturneAsmStmt(NocturneAsmStmt *S) {
+  VisitStmt(S);
+  // The counts sized the statement's arrays when it was created.
+  unsigned NumOperands = Record.readInt();
+  unsigned NumClobbers = Record.readInt();
+  assert(NumOperands == S->NumOperands && NumClobbers == S->NumClobbers &&
+         "the record's counts differ from the statement's");
+  (void)NumOperands;
+  (void)NumClobbers;
+  S->AsmLoc = readSourceLocation();
+  S->RParenLoc = readSourceLocation();
+  S->Exprs[0] = Record.readSubStmt();
+  for (unsigned I = 0; I != S->NumOperands; ++I) {
+    NocturneAsmStmt::Operand &O = S->Operands[I];
+    uint64_t Kind = Record.readInt(), Place = Record.readInt();
+    O.Kind = Kind <= NocturneAsmStmt::InOut
+                 ? static_cast<NocturneAsmStmt::OperandKind>(Kind)
+                 : NocturneAsmStmt::In;
+    O.Place = Place <= NocturneAsmStmt::Register
+                  ? static_cast<NocturneAsmStmt::PlaceKind>(Place)
+                  : NocturneAsmStmt::General;
+    O.PlaceName = Record.readIdentifier();
+    O.KindLoc = readSourceLocation();
+    O.PlaceLoc = readSourceLocation();
+    S->Exprs[I + 1] = Record.readSubStmt();
+  }
+  for (unsigned I = 0; I != S->NumClobbers; ++I) {
+    S->Clobbers[I].Register = Record.readIdentifier();
+    S->Clobbers[I].Loc = readSourceLocation();
+  }
+}
+
 void ASTStmtReader::VisitCoroutineBodyStmt(CoroutineBodyStmt *S) {
   VisitStmt(S);
   assert(Record.peekInt() == S->NumParams);
@@ -3249,6 +3281,12 @@ Stmt *ASTReader::ReadStmtFromStream(ModuleFile &F) {
 
     case STMT_MSASM:
       S = new (Context) MSAsmStmt(Empty);
+      break;
+
+    case STMT_NOCTURNE_ASM:
+      S = NocturneAsmStmt::CreateEmpty(
+          Context, Record[ASTStmtReader::NumStmtFields],
+          Record[ASTStmtReader::NumStmtFields + 1]);
       break;
 
     case STMT_CAPTURED:

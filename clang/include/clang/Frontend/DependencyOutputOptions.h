@@ -93,7 +93,7 @@ public:
   /// The directory to copy module dependencies to when collecting them.
   std::string ModuleDependencyOutputDir;
 
-  /// この翻訳単位の依存の報告（NDEP。Nocturne の docs/nocturne-clang-cli.md の
+  /// この翻訳単位の依存の報告（NDEP。Nocturne の docs/nocturne-tsuki-cli.md の
   /// 3 章）を書くファイル。空なら書かない。
   std::string NocturneDepsFile;
 

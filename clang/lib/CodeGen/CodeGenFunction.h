@@ -3685,6 +3685,16 @@ public:
   void EmitCaseStmtRange(const CaseStmt &S, ArrayRef<const Attr *> Attrs);
   void EmitDeferStmt(const DeferStmt &S);
   void EmitAsmStmt(const AsmStmt &S);
+  void EmitNocturneAsmStmt(const NocturneAsmStmt &S);
+
+  /// The code of a builtin function of the Nocturne dialect, or nothing where
+  /// \p BuiltinID is not one that has code of its own.
+  std::optional<RValue> EmitNocturneBuiltinExpr(unsigned BuiltinID,
+                                                const CallExpr *E);
+
+  /// Whether a branch or switch on a call of this builtin is marked
+  /// unpredictable.
+  static bool isUnpredictableBuiltin(unsigned BuiltinID);
 
   const BreakContinue *GetDestForLoopControlStmt(const LoopControlStmt &S);
 

@@ -237,6 +237,10 @@ CXCursor cxcursor::MakeCXCursor(const Stmt *S, const Decl *Parent,
     K = CXCursor_MSAsmStmt;
     break;
 
+  case Stmt::NocturneAsmStmtClass:
+    K = CXCursor_UnexposedStmt;
+    break;
+
   case Stmt::ObjCAtTryStmtClass:
     K = CXCursor_ObjCAtTryStmt;
     break;

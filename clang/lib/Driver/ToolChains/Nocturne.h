@@ -44,7 +44,7 @@ public:
 
 namespace toolchains {
 
-/// Nocturne のコンパイラー（docs/nocturne-clang-cli.md）。既定の対象が Nocturne
+/// Nocturne のコンパイラー（docs/nocturne-tsuki-cli.md）。既定の対象が Nocturne
 /// の clang は、この引数だけを受け、OS 本体のビルド（--sdk=none）とプログラムの
 /// ビルド（SDK の user 環境）を分ける。
 class LLVM_LIBRARY_VISIBILITY Nocturne final : public ToolChain {

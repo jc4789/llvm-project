@@ -1,0 +1,58 @@
+//===--- NocturneVectorOps.def - Vector operations of the Nocturne dialect ===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-FileCopyrightText: Nocturne contributors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// The lane-wise operations nocturne_vector_<Name> (clang/docs/
+// NocturneDialect.md). The operands are of one vector type (or one arithmetic
+// type: a single lane) and so is the result.
+//
+// NOCTURNE_VECTOR_OP(Name, Operands, Lanes, Signed, Unsigned, Floating, Strict)
+//   Operands  the number of operands
+//   Lanes     the lanes the operation has: Number (any), Integer, Floating,
+//             SignedOrFloating
+//   Signed, Unsigned, Floating
+//             the LLVM intrinsic for lanes of that kind (not_intrinsic where
+//             the operation has no such lanes)
+//   Strict    the intrinsic for floating lanes where the floating environment
+//             is accessed, or not_intrinsic where Floating serves there too
+//
+// A new operation is a row here and its name in the list in Builtins.td.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef NOCTURNE_VECTOR_OP
+#define NOCTURNE_VECTOR_OP(Name, Operands, Lanes, Signed, Unsigned, Floating,  \
+                           Strict)
+#endif
+
+NOCTURNE_VECTOR_OP(min, 2, Number, smin, umin, minnum,
+                   experimental_constrained_minnum)
+NOCTURNE_VECTOR_OP(max, 2, Number, smax, umax, maxnum,
+                   experimental_constrained_maxnum)
+NOCTURNE_VECTOR_OP(abs, 1, SignedOrFloating, abs, not_intrinsic, fabs,
+                   not_intrinsic)
+NOCTURNE_VECTOR_OP(sqrt, 1, Floating, not_intrinsic, not_intrinsic, sqrt,
+                   experimental_constrained_sqrt)
+NOCTURNE_VECTOR_OP(floor, 1, Floating, not_intrinsic, not_intrinsic, floor,
+                   experimental_constrained_floor)
+NOCTURNE_VECTOR_OP(ceil, 1, Floating, not_intrinsic, not_intrinsic, ceil,
+                   experimental_constrained_ceil)
+NOCTURNE_VECTOR_OP(trunc, 1, Floating, not_intrinsic, not_intrinsic, trunc,
+                   experimental_constrained_trunc)
+NOCTURNE_VECTOR_OP(round_even, 1, Floating, not_intrinsic, not_intrinsic,
+                   roundeven, experimental_constrained_roundeven)
+NOCTURNE_VECTOR_OP(fma, 3, Floating, not_intrinsic, not_intrinsic, fma,
+                   experimental_constrained_fma)
+NOCTURNE_VECTOR_OP(add_saturate, 2, Integer, sadd_sat, uadd_sat, not_intrinsic,
+                   not_intrinsic)
+NOCTURNE_VECTOR_OP(subtract_saturate, 2, Integer, ssub_sat, usub_sat,
+                   not_intrinsic, not_intrinsic)
+NOCTURNE_VECTOR_OP(count_ones, 1, Integer, ctpop, ctpop, not_intrinsic,
+                   not_intrinsic)
+
+#undef NOCTURNE_VECTOR_OP

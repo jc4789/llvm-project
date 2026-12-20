@@ -42,6 +42,9 @@ def AsmStmt : StmtNode<Stmt, 1>;
 def GCCAsmStmt : StmtNode<AsmStmt>;
 def MSAsmStmt : StmtNode<AsmStmt>;
 
+// The asm statement of the Nocturne dialect.
+def NocturneAsmStmt : StmtNode<Stmt>;
+
 // Obj-C statements
 def ObjCAtTryStmt : StmtNode<Stmt>;
 def ObjCAtCatchStmt : StmtNode<Stmt>;

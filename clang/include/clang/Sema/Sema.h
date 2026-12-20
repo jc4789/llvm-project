@@ -183,6 +183,7 @@ class SemaSYCL;
 class SemaSwift;
 class SemaSystemZ;
 class SemaWasm;
+class SemaNocturne;
 class SemaX86;
 class StandardConversionSequence;
 class TemplateArgument;
@@ -1577,6 +1578,11 @@ public:
     return *WasmPtr;
   }
 
+  SemaNocturne &Nocturne() {
+    assert(NocturnePtr);
+    return *NocturnePtr;
+  }
+
   SemaX86 &X86() {
     assert(X86Ptr);
     return *X86Ptr;
@@ -1587,6 +1593,7 @@ public:
 
 protected:
   friend class Parser;
+  friend class SemaNocturne;
   friend class InitializationSequence;
   friend class ASTReader;
   friend class ASTDeclReader;
@@ -1640,6 +1647,7 @@ private:
   std::unique_ptr<SemaSwift> SwiftPtr;
   std::unique_ptr<SemaSystemZ> SystemZPtr;
   std::unique_ptr<SemaWasm> WasmPtr;
+  std::unique_ptr<SemaNocturne> NocturnePtr;
   std::unique_ptr<SemaX86> X86Ptr;
 
   ///@}

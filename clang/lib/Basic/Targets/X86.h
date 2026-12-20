@@ -301,6 +301,8 @@ public:
     return "~{dirflag},~{fpsr},~{flags}";
   }
 
+  StringRef getNocturneAsmVectorRegisterClass() const override { return "x"; }
+
   StringRef getConstraintRegister(StringRef Constraint,
                                   StringRef Expression) const override {
     StringRef::iterator I, E;

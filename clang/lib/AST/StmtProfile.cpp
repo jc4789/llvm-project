@@ -356,6 +356,17 @@ void StmtProfiler::VisitMSAsmStmt(const MSAsmStmt *S) {
   VisitStmt(S);
 }
 
+void StmtProfiler::VisitNocturneAsmStmt(const NocturneAsmStmt *S) {
+  VisitStmt(S);
+  for (const NocturneAsmStmt::Operand &O : S->operands()) {
+    ID.AddInteger(O.Kind);
+    VisitIdentifierInfo(O.PlaceName);
+  }
+  ID.AddInteger(S->clobbers().size());
+  for (const NocturneAsmStmt::Clobber &C : S->clobbers())
+    VisitIdentifierInfo(C.Register);
+}
+
 void StmtProfiler::VisitCXXCatchStmt(const CXXCatchStmt *S) {
   VisitStmt(S);
   VisitType(S->getCaughtType());

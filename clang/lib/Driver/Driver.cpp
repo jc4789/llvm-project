@@ -294,7 +294,7 @@ InputArgList Driver::ParseArgStrings(ArrayRef<const char *> ArgStrings,
     auto ArgString = A->getAsString(Args);
     std::string Nearest;
     if (NocturneMode) {
-      // Nocturne のコンパイラーの引数は、docs/nocturne-clang-cli.md の物だけ
+      // Nocturne のコンパイラーの引数は、docs/nocturne-tsuki-cli.md の物だけ
       // （1 章）。ほかの見え方の引数を勧めない。
       if (getOpts().findNearest(ArgString, Nearest, VisibilityMask) > 1) {
         DiagID = diag::err_drv_nocturne_unknown_argument;
@@ -1485,7 +1485,7 @@ Compilation *Driver::BuildCompilation(ArrayRef<const char *> ArgList) {
       ParseArgStrings(ArgList.slice(1), /*UseDriverMode=*/true, ContainsError));
 
   // Try parsing configuration file. Nocturne のコンパイラーは設定ファイルを
-  // 読まない（引数の並びが入力の全部：docs/nocturne-clang-cli.md の 1 章）。
+  // 読まない（引数の並びが入力の全部：docs/nocturne-tsuki-cli.md の 1 章）。
   if (!ContainsError && !NocturneMode)
     ContainsError = loadConfigFiles();
   bool HasConfigFileHead = !ContainsError && CfgOptionsHead;
@@ -2364,7 +2364,7 @@ void Driver::setUpResponseFiles(Compilation &C, Command &Cmd) {
   // capacity if the tool does not support response files, there is a chance/
   // that things will just work without a response file, so we silently just
   // skip it. Nocturne のコンパイラーは引数のファイルを使わない
-  // （docs/nocturne-clang-cli.md の 5 章）。
+  // （docs/nocturne-tsuki-cli.md の 5 章）。
   if (NocturneMode ||
       Cmd.getResponseFileSupport().ResponseKind ==
           ResponseFileSupport::RF_None ||
@@ -6944,7 +6944,7 @@ static bool ScanDirForExecutable(SmallString<128> &Dir, StringRef Name) {
 std::string Driver::GetProgramPath(StringRef Name, const ToolChain &TC) const {
   // Nocturne のコンパイラーは、道具（nos-link）をツールチェーンのプログラムの
   // フォルダー（コンパイラーと同じフォルダー）からだけ探し、環境変数を読まない
-  // （docs/nocturne-clang-cli.md の 1 章）。
+  // （docs/nocturne-tsuki-cli.md の 1 章）。
   if (NocturneMode) {
     SmallVector<StringRef, 4> Folders(TC.getProgramPaths().begin(),
                                       TC.getProgramPaths().end());
