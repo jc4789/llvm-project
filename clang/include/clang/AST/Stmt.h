@@ -1328,6 +1328,11 @@ protected:
     /// It is 0 otherwise.
     LLVM_PREFERRED_TYPE(bool)
     uint32_t HasFPFeatures : 1;
+
+    /// Whether the expression was written nocturne_convert(value, type) (the
+    /// Nocturne dialect), which also takes a number for all lanes.
+    LLVM_PREFERRED_TYPE(bool)
+    uint32_t IsNocturneConvert : 1;
   };
 
   union {

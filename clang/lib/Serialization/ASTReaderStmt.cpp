@@ -1479,6 +1479,8 @@ void ASTStmtReader::VisitConvertVectorExpr(ConvertVectorExpr *E) {
   E->BuiltinLoc = readSourceLocation();
   E->RParenLoc = readSourceLocation();
   E->TInfo = readTypeSourceInfo();
+  if (Record.readInt())
+    E->setNocturneConvert();
   E->SrcExpr = Record.readSubExpr();
   if (HasFPFeatures)
     E->setStoredFPFeatures(

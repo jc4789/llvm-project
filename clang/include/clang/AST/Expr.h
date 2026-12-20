@@ -4734,6 +4734,7 @@ private:
   explicit ConvertVectorExpr(bool HasFPFeatures, EmptyShell Empty)
       : Expr(ConvertVectorExprClass, Empty) {
     ConvertVectorExprBits.HasFPFeatures = HasFPFeatures;
+    ConvertVectorExprBits.IsNocturneConvert = false;
   }
 
   ConvertVectorExpr(Expr *SrcExpr, TypeSourceInfo *TI, QualType DstType,
@@ -4743,6 +4744,7 @@ private:
       : Expr(ConvertVectorExprClass, DstType, VK, OK), SrcExpr(SrcExpr),
         TInfo(TI), BuiltinLoc(BuiltinLoc), RParenLoc(RParenLoc) {
     ConvertVectorExprBits.HasFPFeatures = FPFeatures.requiresTrailingStorage();
+    ConvertVectorExprBits.IsNocturneConvert = false;
     if (hasStoredFPFeatures())
       setStoredFPFeatures(FPFeatures);
     setDependence(computeDependence(this));
@@ -4783,6 +4785,12 @@ public:
   bool hasStoredFPFeatures() const {
     return ConvertVectorExprBits.HasFPFeatures;
   }
+
+  /// Whether this was written nocturne_convert(value, type).
+  bool isNocturneConvert() const {
+    return ConvertVectorExprBits.IsNocturneConvert;
+  }
+  void setNocturneConvert() { ConvertVectorExprBits.IsNocturneConvert = true; }
 
   /// Get FPFeatures from trailing storage.
   FPOptionsOverride getStoredFPFeatures() const {

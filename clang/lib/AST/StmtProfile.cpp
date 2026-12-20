@@ -1663,6 +1663,7 @@ void StmtProfiler::VisitShuffleVectorExpr(const ShuffleVectorExpr *S) {
 
 void StmtProfiler::VisitConvertVectorExpr(const ConvertVectorExpr *S) {
   VisitExpr(S);
+  ID.AddBoolean(S->isNocturneConvert());
 }
 
 void StmtProfiler::VisitChooseExpr(const ChooseExpr *S) {

@@ -17663,6 +17663,11 @@ TreeTransform<Derived>::TransformConvertVectorExpr(ConvertVectorExpr *E) {
       SrcExpr.get() == E->getSrcExpr())
     return E;
 
+  // nocturne_convert has rules of its own (a number is written to all lanes).
+  if (E->isNocturneConvert())
+    return getSema().Nocturne().BuildConvertExpr(
+        E->getBuiltinLoc(), SrcExpr.get(), Type, E->getRParenLoc());
+
   return getDerived().RebuildConvertVectorExpr(E->getBuiltinLoc(),
                                                SrcExpr.get(), Type,
                                                E->getRParenLoc());

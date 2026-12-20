@@ -1420,6 +1420,7 @@ void ASTStmtWriter::VisitConvertVectorExpr(ConvertVectorExpr *E) {
   Record.AddSourceLocation(E->getBuiltinLoc());
   Record.AddSourceLocation(E->getRParenLoc());
   Record.AddTypeSourceInfo(E->getTypeSourceInfo());
+  Record.push_back(E->isNocturneConvert());
   Record.AddStmt(E->getSrcExpr());
   Code = serialization::EXPR_CONVERT_VECTOR;
   if (HasFPFeatures)

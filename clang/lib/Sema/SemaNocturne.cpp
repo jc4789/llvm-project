@@ -327,9 +327,24 @@ ExprResult SemaNocturne::ActOnConvertExpr(SourceLocation KeywordLoc,
     return ExprError();
   if (!TInfo)
     TInfo = getASTContext().getTrivialTypeSourceInfo(To, KeywordLoc);
+  return BuildConvertExpr(KeywordLoc, Value, TInfo, RParenLoc);
+}
 
-  if (Value->isTypeDependent() || To->isDependentType())
-    return SemaRef.ConvertVectorExpr(Value, TInfo, KeywordLoc, RParenLoc);
+ExprResult SemaNocturne::BuildConvertExpr(SourceLocation KeywordLoc,
+                                          Expr *Value, TypeSourceInfo *TInfo,
+                                          SourceLocation RParenLoc) {
+  QualType To = TInfo->getType();
+
+  // In a template the node only records the operands; it remembers its
+  // keyword, so that instantiation comes back here, where a number for all
+  // lanes is also taken. (Sema::ConvertVectorExpr takes a vector alone.)
+  if (Value->isTypeDependent() || To->isDependentType()) {
+    ConvertVectorExpr *E = ConvertVectorExpr::Create(
+        getASTContext(), Value, TInfo, To, VK_PRValue, OK_Ordinary, KeywordLoc,
+        RParenLoc, SemaRef.CurFPFeatureOverrides());
+    E->setNocturneConvert();
+    return E;
+  }
 
   ExprResult Converted = SemaRef.DefaultFunctionArrayLvalueConversion(Value);
   if (Converted.isInvalid())
@@ -339,9 +354,13 @@ ExprResult SemaNocturne::ActOnConvertExpr(SourceLocation KeywordLoc,
   // A vector: every lane is converted to the lane type of the result.
   if (From->isVectorType() && To->isVectorType() &&
       From->castAs<VectorType>()->getNumElements() ==
-          To->castAs<VectorType>()->getNumElements())
-    return SemaRef.ConvertVectorExpr(Converted.get(), TInfo, KeywordLoc,
-                                     RParenLoc);
+          To->castAs<VectorType>()->getNumElements()) {
+    ExprResult Result = SemaRef.ConvertVectorExpr(Converted.get(), TInfo,
+                                                  KeywordLoc, RParenLoc);
+    if (Result.isUsable())
+      cast<ConvertVectorExpr>(Result.get())->setNocturneConvert();
+    return Result;
+  }
 
   // A number: it is converted to the lane type and written to every lane.
   if (From->isArithmeticType() && !From->isAnyComplexType() &&

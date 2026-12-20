@@ -1992,7 +1992,8 @@ void StmtPrinter::VisitShuffleVectorExpr(ShuffleVectorExpr *Node) {
 }
 
 void StmtPrinter::VisitConvertVectorExpr(ConvertVectorExpr *Node) {
-  OS << "__builtin_convertvector(";
+  OS << (Node->isNocturneConvert() ? "nocturne_convert("
+                                   : "__builtin_convertvector(");
   PrintExpr(Node->getSrcExpr());
   OS << ", ";
   Node->getType().print(OS, Policy);

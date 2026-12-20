@@ -7809,10 +7809,13 @@ ExpectedStmt ASTNodeImporter::VisitConvertVectorExpr(ConvertVectorExpr *E) {
   if (Err)
     return std::move(Err);
 
-  return ConvertVectorExpr::Create(
+  auto *To = ConvertVectorExpr::Create(
       Importer.getToContext(), ToSrcExpr, ToTSI, ToType, E->getValueKind(),
       E->getObjectKind(), ToBuiltinLoc, ToRParenLoc,
       E->getStoredFPFeaturesOrDefault());
+  if (E->isNocturneConvert())
+    To->setNocturneConvert();
+  return To;
 }
 
 ExpectedStmt ASTNodeImporter::VisitShuffleVectorExpr(ShuffleVectorExpr *E) {

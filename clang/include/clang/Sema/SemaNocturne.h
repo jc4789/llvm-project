@@ -53,6 +53,10 @@ public:
   /// nocturne_convert(Value, Type).
   ExprResult ActOnConvertExpr(SourceLocation KeywordLoc, Expr *Value,
                               ParsedType Type, SourceLocation RParenLoc);
+  /// The same with the type resolved; template instantiation rebuilds through
+  /// it.
+  ExprResult BuildConvertExpr(SourceLocation KeywordLoc, Expr *Value,
+                              TypeSourceInfo *Type, SourceLocation RParenLoc);
 
   /// One operand as the parser read it.
   struct ParsedAsmOperand {
