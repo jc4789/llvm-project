@@ -1263,14 +1263,22 @@ std::error_code readlink(const Twine &Path, SmallVectorImpl<char> &Dest) {
 
 namespace path {
 
-static bool programSubfolder(SmallVectorImpl<char> &Result,
-                             StringRef Subfolder) {
+// プログラムのノードの下の、型 Type の子 Subfolder（無ければ作る）。Subfolder が空ならプログラムのノード。
+static bool programSubfolder(SmallVectorImpl<char> &Result, StringRef Subfolder,
+                             StringRef Type) {
   const struct n_startup_frame *Sf = n_process_startup();
   if (!Sf || !Sf->program)
     return false;
   std::string Base;
   if (nocturne::queryHandlePath(Sf->program, Base) < 0 || Base.empty())
     return false;
+  if (!Subfolder.empty()) {
+    nocturne::OwnedHandle H;
+    if (nocturne::openStoreChild(Sf->program, Subfolder,
+                                 N_STORE_ACCESS_READ | N_STORE_ACCESS_WRITE,
+                                 N_STORE_OPEN_CREATE, Type, H) < 0)
+      return false;
+  }
   Result.assign(Base.begin(), Base.end());
   if (!Subfolder.empty())
     append(Result, Subfolder);
@@ -1278,20 +1286,20 @@ static bool programSubfolder(SmallVectorImpl<char> &Result,
 }
 
 bool home_directory(SmallVectorImpl<char> &Result) {
-  return programSubfolder(Result, "");
+  return programSubfolder(Result, "", "");
 }
 
 bool user_config_directory(SmallVectorImpl<char> &Result) {
-  return programSubfolder(Result, "programdata");
+  return programSubfolder(Result, "programdata", "node_data");
 }
 
 bool cache_directory(SmallVectorImpl<char> &Result) {
-  return programSubfolder(Result, "cache");
+  return programSubfolder(Result, "cache", "node_cache");
 }
 
 void system_temp_directory(bool ErasedOnReboot, SmallVectorImpl<char> &Result) {
   (void)ErasedOnReboot;
-  (void)programSubfolder(Result, "tmp");
+  (void)programSubfolder(Result, "tmp", "node_temp");
 }
 
 } // end namespace path
