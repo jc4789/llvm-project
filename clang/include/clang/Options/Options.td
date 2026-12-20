@@ -8145,6 +8145,9 @@ def nocturne_environment_cc1 : Joined<["-"], "nocturne-environment=">,
   NormalizedValuesScope<"LangOptions::NocturneEnvironmentKind">,
   NormalizedValues<["User", "Freestanding", "Kernel", "UEFI"]>,
   MarshallingInfoEnum<LangOpts<"NocturneEnvironment">, "User">;
+def nocturne_implementation_headers : Separate<["-"], "nocturne-implementation-headers">,
+  HelpText<"Add a folder of the implementation's headers that wrap the C library's headers "
+           "(the C++ standard library), searched as system headers before the program's folders">;
 def nocturne_image_name : Separate<["-"], "nocturne-image-name">,
   HelpText<"Name of the Nocturne image this translation unit is built into; compiler-emitted calls into it are not imports">,
   MarshallingInfoString<CodeGenOpts<"NocturneImageName">>;

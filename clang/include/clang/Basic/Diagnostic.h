@@ -20,6 +20,7 @@
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/Specifiers.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/FunctionExtras.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
@@ -31,6 +32,7 @@
 #include "llvm/Support/ConvertUTF.h"
 #include <cassert>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <list>
 #include <map>
@@ -308,6 +310,14 @@ private:
 
   // Treat fatal errors like errors.
   bool FatalsAsError = false;
+
+  // 警告の制御（-w、-Wno-…、#pragma diagnostic）で変わらない誤り：Nocturne の
+  // プログラムの GNU の方言。番号で引く。
+  llvm::BitVector DialectErrors;
+
+  // 方言の誤りを出さない所（コンパイラー自身の見出し）を答える物と、その持ち主。
+  std::function<bool(SourceLocation)> ImplementationLocation;
+  const void *ImplementationLocationOwner = nullptr;
 
   // Suppress all diagnostics.
   bool SuppressAllDiagnostics = false;
@@ -722,6 +732,37 @@ public:
   /// This setting takes precedence over the setErrorsAsFatal setting above.
   void setFatalsAsError(bool Val) { FatalsAsError = Val; }
   bool getFatalsAsError() const { return FatalsAsError; }
+
+  /// IDs を、警告の制御で変わらない誤りにする。コンパイラー自身の見出しの中
+  /// （setImplementationLocation が答える所）では出ない。
+  void setDialectErrors(ArrayRef<diag::kind> IDs) {
+    for (diag::kind ID : IDs) {
+      if (ID >= DialectErrors.size())
+        DialectErrors.resize(ID + 1);
+      DialectErrors.set(ID);
+    }
+  }
+  bool isDialectError(unsigned DiagID) const {
+    return DiagID < DialectErrors.size() && DialectErrors.test(DiagID);
+  }
+
+  /// 方言の誤りを出さない所を答える物を、持ち主 Owner と一緒に置く。
+  void setImplementationLocation(const void *Owner,
+                                 std::function<bool(SourceLocation)> Fn) {
+    ImplementationLocationOwner = Owner;
+    ImplementationLocation = std::move(Fn);
+  }
+  /// Owner が置いた物を外す（持ち主が先に無くなる時）。
+  void clearImplementationLocation(const void *Owner) {
+    if (ImplementationLocationOwner != Owner)
+      return;
+    ImplementationLocationOwner = nullptr;
+    ImplementationLocation = nullptr;
+  }
+  bool isImplementationLocation(SourceLocation Loc) const {
+    return ImplementationLocation && Loc.isValid() &&
+           ImplementationLocation(Loc);
+  }
 
   /// When set to true mask warnings that come from system headers.
   void setSuppressSystemWarnings(bool Val) {

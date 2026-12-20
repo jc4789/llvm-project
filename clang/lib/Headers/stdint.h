@@ -845,6 +845,43 @@ typedef __UINTMAX_TYPE__ uintmax_t;
 #define WINT_WIDTH       __WINT_WIDTH__
 #endif
 
+/* 幅 128 の整数（C23 の 7.22.1.1 の拡張の整数型）：Nocturne の ABI の 128 bit の整数で、16 byte に揃え、レジスター
+   2 個で渡す（docs/nocturne-native-abi.md の §0）。_BitInt(128) は別の型で、8 byte に揃える。#if の式は intmax_t（64 bit）
+   で計算するので（C23 の 6.10.2）、下の 128 bit の限りの値は #if の中では計算できない。 */
+#if defined(__nocturne__)
+typedef __int128 int128_t;
+typedef unsigned __int128 uint128_t;
+typedef int128_t int_least128_t;
+typedef uint128_t uint_least128_t;
+typedef int128_t int_fast128_t;
+typedef uint128_t uint_fast128_t;
+
+#ifdef __cplusplus
+#define INT128_C(v) ((int_least128_t)(v##__wb))
+#define UINT128_C(v) ((uint_least128_t)(v##u__wb))
+#else
+#define INT128_C(v) ((int_least128_t)(v##wb))
+#define UINT128_C(v) ((uint_least128_t)(v##uwb))
+#endif
+
+#define INT128_MAX INT128_C(0x7fffffffffffffffffffffffffffffff)
+#define INT128_MIN (-INT128_MAX - 1)
+#define UINT128_MAX UINT128_C(0xffffffffffffffffffffffffffffffff)
+#define INT_LEAST128_MIN INT128_MIN
+#define INT_LEAST128_MAX INT128_MAX
+#define UINT_LEAST128_MAX UINT128_MAX
+#define INT_FAST128_MIN INT128_MIN
+#define INT_FAST128_MAX INT128_MAX
+#define UINT_FAST128_MAX UINT128_MAX
+
+#define INT128_WIDTH 128
+#define UINT128_WIDTH 128
+#define INT_LEAST128_WIDTH 128
+#define UINT_LEAST128_WIDTH 128
+#define INT_FAST128_WIDTH 128
+#define UINT_FAST128_WIDTH 128
+#endif /* __nocturne__ */
+
 #endif /* __STDC_HOSTED__ */
 #endif /* __MVS__ */
 #endif /* __CLANG_STDINT_H */

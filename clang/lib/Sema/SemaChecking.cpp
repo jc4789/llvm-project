@@ -4232,6 +4232,14 @@ static void CheckNonNullArgument(Sema &S,
                               << ArgExpr->getSourceRange());
 }
 
+// [[nocturne::nonnull]] の引数に空と分かる値を渡す所は誤り。
+static void CheckNocturneNonNullArgument(Sema &S, const Expr *ArgExpr) {
+  if (CheckNonNullExpr(S, ArgExpr))
+    S.DiagRuntimeBehavior(ArgExpr->getExprLoc(), ArgExpr,
+                          S.PDiag(diag::err_nocturne_null_arg)
+                              << ArgExpr->getSourceRange());
+}
+
 /// Determine whether the given type has a non-null nullability annotation.
 static bool isNonNullType(QualType type) {
   if (auto nullability = type->getNullability())
@@ -4252,6 +4260,7 @@ static void CheckNonNullArguments(Sema &S,
     return;
   // Check the attributes attached to the method/function itself.
   llvm::SmallBitVector NonNullArgs;
+  llvm::SmallBitVector NocturneArgs(Args.size());
   if (FDecl) {
     // Handle the nonnull attribute on the function/method declaration itself.
     for (const auto *NonNull : FDecl->specific_attrs<NonNullAttr>()) {
@@ -4292,6 +4301,8 @@ static void CheckNonNullArguments(Sema &S,
           NonNullArgs.resize(Args.size());
 
         NonNullArgs.set(ParamIndex);
+        if (PVD->hasAttr<NocturneNonNullAttr>() && ParamIndex < Args.size())
+          NocturneArgs.set(ParamIndex);
       }
     }
   } else {
@@ -4331,7 +4342,9 @@ static void CheckNonNullArguments(Sema &S,
   // Check for non-null arguments.
   for (unsigned ArgIndex = 0, ArgIndexEnd = NonNullArgs.size();
        ArgIndex != ArgIndexEnd; ++ArgIndex) {
-    if (NonNullArgs[ArgIndex])
+    if (NocturneArgs[ArgIndex])
+      CheckNocturneNonNullArgument(S, Args[ArgIndex]);
+    else if (NonNullArgs[ArgIndex])
       CheckNonNullArgument(S, Args[ArgIndex], Args[ArgIndex]->getExprLoc());
   }
 }

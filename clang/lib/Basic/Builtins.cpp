@@ -304,6 +304,15 @@ bool Builtin::Context::shouldGenerateFPMathIntrinsic(
   return GenerateIntrinsics;
 }
 
+void Builtin::Context::forEachName(
+    llvm::function_ref<void(llvm::StringRef)> Fn) const {
+  llvm::SmallString<256> NameBuf;
+  for (const auto *Shards : {&BuiltinShards, &TargetShards, &AuxTargetShards})
+    for (const auto &Shard : *Shards)
+      for (const auto &I : Shard.Infos)
+        Fn(getBuiltinNameInto(Shard, I, NameBuf));
+}
+
 /// initializeBuiltins - Mark the identifiers for all the builtins with their
 /// appropriate builtin ID # and mark any non-portable builtin identifiers as
 /// such.

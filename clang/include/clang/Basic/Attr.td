@@ -5577,3 +5577,25 @@ def NocturneKeep : InheritableAttr, TargetSpecificAttr<TargetNocturne> {
   let Subjects = SubjectList<[NonLocalVar, Function]>;
   let Documentation = [NocturneKeepDocs];
 }
+
+// 宣言の注釈（Nocturne の docs/nocturne-clang-cli.md の 4 章）。関数に付けた物は
+// 結果の注釈。
+def NocturneNonNull : InheritableParamAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "nonnull">, C23<"nocturne", "nonnull">];
+  let Subjects = SubjectList<[ParmVar, Function, Field], ErrorDiag>;
+  let Documentation = [NocturneNonNullDocs];
+}
+
+def NocturneSlice : InheritableParamAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "slice">, C23<"nocturne", "slice">];
+  let Args = [StringArgument<"Count">];
+  let Subjects = SubjectList<[ParmVar, Field], ErrorDiag>;
+  let Documentation = [NocturneSliceDocs];
+}
+
+def NocturneHandle : InheritableParamAttr, TargetSpecificAttr<TargetNocturne> {
+  let Spellings = [CXX11<"nocturne", "handle">, C23<"nocturne", "handle">];
+  let Args = [StringArgument<"Type">];
+  let Subjects = SubjectList<[ParmVar, Function, Field], ErrorDiag>;
+  let Documentation = [NocturneHandleDocs];
+}

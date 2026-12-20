@@ -801,14 +801,19 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     if (const Choice<bool> *C = choose(D, A, llvm::ArrayRef(Sanitizers)))
       UndefinedSanitizer = C->Value;
 
-  // --warnings=、--warning=（2.5）。
+  // --warnings=、--warning=（2.5）。GNU の方言の群（gnu）は、コンパイラー自身の
+  // 見出しの外では誤りで、警告の制御で変えられない。
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_warnings_EQ))
     choose(D, A, llvm::ArrayRef(WarningSets));
+  llvm::SmallVector<diag::kind, 64> GNUDialect;
+  D.getDiags().getDiagnosticIDs()->getDiagnosticsInGroup(
+      diag::Flavor::WarningOrError, "gnu", GNUDialect);
   for (const Arg *A : Args.filtered(options::OPT_nocturne_warning_EQ)) {
     auto [Name, Action] = StringRef(A->getValue()).rsplit('=');
     auto Known = [Wanted = Action](const WarningAction &W) {
       return W.Name == Wanted;
     };
+    llvm::SmallVector<diag::kind, 16> Named;
     if (Action.empty() || llvm::none_of(WarningActions, Known))
       D.Diag(diag::err_drv_nocturne_invalid_value)
           << A->getSpelling() << A->getValue()
@@ -816,6 +821,14 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     else if (!DiagnosticIDs::getGroupForWarningOption(Name))
       D.Diag(diag::err_drv_nocturne_invalid_value)
           << A->getSpelling() << A->getValue() << "--print=diagnostics の名前";
+    else if (!D.getDiags().getDiagnosticIDs()->getDiagnosticsInGroup(
+                 diag::Flavor::WarningOrError, Name, Named) &&
+             llvm::any_of(Named, [&](diag::kind K) {
+               return llvm::is_contained(GNUDialect, K);
+             }))
+      D.Diag(diag::err_drv_nocturne_invalid_value)
+          << A->getSpelling() << A->getValue()
+          << "GNU の方言（gnu の群）を含まない警告の名前";
   }
   yes(D, Args, options::OPT_nocturne_warnings_as_errors_EQ, false);
 
@@ -1157,13 +1170,17 @@ DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
         for (StringRef Form : W.Forms)
           Joined(options::OPT_W_Joined, DAL->MakeArgString(Twine(Form) + Name));
   }
-
   return DAL;
 }
 
 void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
                                          ArgStringList &CC1Args) const {
   if (BuiltinIncludesEnabled) {
+    // Nocturne の形の見出し（<resource>/include/nocturne：int が 64 bit の対象の
+    // x86 の intrinsic）を、組み込みの見出しより先に探す。
+    SmallString<128> Own(getDriver().ResourceDir);
+    llvm::sys::path::append(Own, "include", "nocturne");
+    addSystemInclude(DriverArgs, CC1Args, Own);
     SmallString<128> P(getDriver().ResourceDir);
     llvm::sys::path::append(P, "include");
     addSystemInclude(DriverArgs, CC1Args, P);
@@ -1179,11 +1196,14 @@ void Nocturne::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
 
 void Nocturne::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
                                             ArgStringList &CC1Args) const {
-  // SDK の C++ の見出しは <sdk>\Include\C++（2.3）。
-  if (environmentEntry(Env).has(Hosted) && !SDKPath.empty()) {
-    SmallString<128> P(SDKPath);
-    appendPath(P, "Include", "C++");
-    addSystemInclude(DriverArgs, CC1Args, P);
+  // C++ の標準ライブラリーの見出しは、コンパイラーの組み込みの見出しの c++
+  // （2.3）。C の見出しを包むので、プログラムのフォルダーより前に探す。持つ物は
+  // 環境で決まる（__config_site が __STDC_HOSTED__ で選ぶ）。
+  if (BuiltinIncludesEnabled) {
+    SmallString<128> P(getDriver().ResourceDir);
+    llvm::sys::path::append(P, "include", "c++");
+    CC1Args.push_back("-nocturne-implementation-headers");
+    CC1Args.push_back(DriverArgs.MakeArgString(P));
   }
 }
 

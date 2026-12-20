@@ -9685,6 +9685,9 @@ def err_atomic_builtin_bit_int_prohibit : Error<
 def err_atomic_op_needs_atomic : Error<
   "address argument to atomic operation must be a pointer to _Atomic "
   "type (%0 invalid)">;
+def err_nocturne_format_kind : Error<
+  "%0 takes the kind of format as the string \"printf\" (C23 7.23.6.1) or "
+  "\"scanf\" (C23 7.23.6.2)">;
 def err_atomic_op_plain_not_lock_free : Error<
   "atomic operation on an object of type %0 that is not _Atomic needs a size "
   "that is a power of two, at most %3 bytes, and no larger than the type's "
@@ -13518,6 +13521,18 @@ def err_nocturne_path_mismatch : Error<
   "'nocturne::path' conditions do not match the previous declaration">;
 def err_nocturne_path_duplicate : Error<
   "'nocturne::path' condition '%0' appears more than once">;
+def err_nocturne_null_arg : Error<
+  "null passed to a parameter declared 'nocturne::nonnull'">;
+def err_nocturne_annotation_name_empty : Error<
+  "%0 attribute needs a name">;
+def err_nocturne_slice_count_missing : Error<
+  "'nocturne::slice' names '%0', which is not %select{a parameter of the same "
+  "function|a member of the same structure}1">;
+def err_nocturne_slice_count_type : Error<
+  "'nocturne::slice' count '%0' has type %1; the count is an integer">;
+def err_nocturne_handle_type : Error<
+  "'nocturne::handle' applies to a handle (an integer) or a pointer to "
+  "handles; %0 is neither">;
 def err_nocturne_table_not_constant : Error<
   "'nocturne::table' requires a constant definition with static storage">;
 def err_nocturne_attr_internal_linkage : Error<

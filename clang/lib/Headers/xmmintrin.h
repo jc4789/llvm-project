@@ -21,6 +21,11 @@ typedef float __m128 __attribute__((__vector_size__(16), __aligned__(16)));
 
 typedef float __m128_u __attribute__((__vector_size__(16), __aligned__(1)));
 
+/* Unsigned types */
+typedef unsigned int __v4su __attribute__((__vector_size__(16)));
+typedef unsigned short __v8hu __attribute__((__vector_size__(16)));
+typedef unsigned char __v16qu __attribute__((__vector_size__(16)));
+
 /* This header should only be included in a hosted environment as it depends on
  * a standard library to provide allocation routines. */
 #if __STDC_HOSTED__
@@ -43,6 +48,14 @@ typedef float __m128_u __attribute__((__vector_size__(16), __aligned__(1)));
 #define __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR __DEFAULT_FN_ATTRS_SSE2
 #endif
 
+#define __trunc64(x)                                                           \
+  (__m64) __builtin_shufflevector((__v2di)(x), __extension__(__v2di){}, 0)
+#define __zext128(x)                                                           \
+  (__m128i) __builtin_shufflevector((__v2si)(x), __extension__(__v2si){}, 0,   \
+                                    1, 2, 3)
+#define __anyext128(x)                                                         \
+  (__m128i) __builtin_shufflevector((__v2si)(x), __extension__(__v2si){}, 0,   \
+                                    1, -1, -1)
 #define __zeroupper64(x)                                                       \
   (__m128i) __builtin_shufflevector((__v4si)(x), __extension__(__v4si){}, 0,   \
                                     1, 4, 5)
@@ -1084,8 +1097,9 @@ _mm_cmpunord_ps(__m128 __a, __m128 __b)
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comieq_ss(__m128 __a,
-                                                           __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_comieq_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_comieq((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1108,8 +1122,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comieq_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comilt_ss(__m128 __a,
-                                                           __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_comilt_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_comilt((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1131,8 +1146,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comilt_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comile_ss(__m128 __a,
-                                                           __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_comile_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_comile((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1154,8 +1170,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comile_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comigt_ss(__m128 __a,
-                                                           __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_comigt_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_comigt((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1177,8 +1194,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comigt_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comige_ss(__m128 __a,
-                                                           __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_comige_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_comige((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1200,8 +1218,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comige_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comineq_ss(__m128 __a,
-                                                            __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_comineq_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_comineq((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1222,8 +1241,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_comineq_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomieq_ss(__m128 __a,
-                                                            __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_ucomieq_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_ucomieq((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1245,8 +1265,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomieq_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomilt_ss(__m128 __a,
-                                                            __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_ucomilt_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_ucomilt((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1268,8 +1289,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomilt_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomile_ss(__m128 __a,
-                                                            __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_ucomile_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_ucomile((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1291,8 +1313,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomile_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomigt_ss(__m128 __a,
-                                                            __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_ucomigt_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_ucomigt((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1314,8 +1337,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomigt_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomige_ss(__m128 __a,
-                                                            __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_ucomige_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_ucomige((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1336,8 +1360,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomige_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the comparison.
 /// \returns An integer containing the comparison results.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomineq_ss(__m128 __a,
-                                                             __m128 __b) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_ucomineq_ss(__m128 __a, __m128 __b)
+{
   return __builtin_ia32_ucomineq((__v4sf)__a, (__v4sf)__b);
 }
 
@@ -1357,7 +1382,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_ucomineq_ss(__m128 __a,
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the conversion.
 /// \returns A 32-bit integer containing the converted value.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvtss_si32(__m128 __a) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_cvtss_si32(__m128 __a)
+{
   return __builtin_ia32_cvtss2si((__v4sf)__a);
 }
 
@@ -1377,7 +1404,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvtss_si32(__m128 __a) {
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the conversion.
 /// \returns A 32-bit integer containing the converted value.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvt_ss2si(__m128 __a) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_cvt_ss2si(__m128 __a)
+{
   return _mm_cvtss_si32(__a);
 }
 
@@ -1463,7 +1492,9 @@ _mm_cvt_ps2pi(__m128 __a)
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the conversion.
 /// \returns A 32-bit integer containing the converted value.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvttss_si32(__m128 __a) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_cvttss_si32(__m128 __a)
+{
   return __builtin_ia32_cvttss2si((__v4sf)__a);
 }
 
@@ -1483,7 +1514,9 @@ static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvttss_si32(__m128 __a) {
 ///    A 128-bit vector of [4 x float]. The lower 32 bits of this operand are
 ///    used in the conversion.
 /// \returns A 32-bit integer containing the converted value.
-static __inline__ __int32 __DEFAULT_FN_ATTRS _mm_cvtt_ss2si(__m128 __a) {
+static __inline__ int __DEFAULT_FN_ATTRS
+_mm_cvtt_ss2si(__m128 __a)
+{
   return _mm_cvttss_si32(__a);
 }
 
@@ -1570,8 +1603,8 @@ _mm_cvtt_ps2pi(__m128 __a)
 /// \returns A 128-bit vector of [4 x float] whose lower 32 bits contain the
 ///    converted value of the second operand. The upper 96 bits are copied from
 ///    the upper 96 bits of the first operand.
-static __inline__ __m128 __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_cvtsi32_ss(__m128 __a, __int32 __b) {
+static __inline__ __m128 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_cvtsi32_ss(__m128 __a,
+                                                                     int __b) {
   __a[0] = __b;
   return __a;
 }
@@ -1592,8 +1625,8 @@ _mm_cvtsi32_ss(__m128 __a, __int32 __b) {
 /// \returns A 128-bit vector of [4 x float] whose lower 32 bits contain the
 ///    converted value of the second operand. The upper 96 bits are copied from
 ///    the upper 96 bits of the first operand.
-static __inline__ __m128 __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_cvt_si2ss(__m128 __a, __int32 __b) {
+static __inline__ __m128 __DEFAULT_FN_ATTRS_CONSTEXPR _mm_cvt_si2ss(__m128 __a,
+                                                                    int __b) {
   return _mm_cvtsi32_ss(__a, __b);
 }
 
@@ -1644,8 +1677,9 @@ static __inline__ __m128 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_cvtpi32_ps(__m128 __a, __m64 __b)
 {
   return (__m128)__builtin_shufflevector(
-      (__v4sf)__a, __builtin_convertvector((__v4si)__dup128(__b), __v4sf), 4, 5,
-      2, 3);
+      (__v4sf)__a,
+      __builtin_convertvector((__v4si)__zext128(__b), __v4sf),
+      4, 5, 2, 3);
 }
 
 /// Converts two elements of a 64-bit vector of [2 x i32] into two
@@ -2159,7 +2193,7 @@ _mm_storer_ps(float *__p, __m128 __a)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// void _mm_prefetch(const void *a, const __int32 sel);
+/// void _mm_prefetch(const void *a, const int sel);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> PREFETCHNTA </c> instruction.
@@ -2243,7 +2277,7 @@ void _mm_sfence(void);
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __int32 _mm_extract_pi16(__m64 a, __int32 n);
+/// int _mm_extract_pi16(__m64 a, int n);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VPEXTRW / PEXTRW </c> instruction.
@@ -2257,9 +2291,8 @@ void _mm_sfence(void);
 ///    2: Bits [47:32] are copied to the destination. \n
 ///    3: Bits [63:48] are copied to the destination.
 /// \returns A 16-bit integer containing the extracted 16 bits of packed data.
-#define _mm_extract_pi16(a, n)                                                 \
-  ((__int32)(unsigned short)__builtin_ia32_vec_ext_v8hi((__v8hi)__dup128(a),   \
-                                                        ((__int32)(n) & 3)))
+#define _mm_extract_pi16(a, n) \
+  ((int)(unsigned short)__builtin_ia32_vec_ext_v4hi((__v4hi)a, (int)n))
 
 /// Copies data from the 64-bit vector of [4 x i16] to the destination,
 ///    and inserts the lower 16-bits of an integer operand at the 16-bit offset
@@ -2268,7 +2301,7 @@ void _mm_sfence(void);
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m64 _mm_insert_pi16(__m64 a, __int32 d, __int32 n);
+/// __m64 _mm_insert_pi16(__m64 a, int d, int n);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> PINSRW </c> instruction.
@@ -2289,9 +2322,8 @@ void _mm_sfence(void);
 ///    bits in operand \a a.
 /// \returns A 64-bit integer vector containing the copied packed data from the
 ///    operands.
-#define _mm_insert_pi16(a, d, n)                                               \
-  __trunc64(__builtin_ia32_vec_set_v8hi((__v8hi)__dup128(a), (short)(d),       \
-                                        ((__int32)(n) & 3)))
+#define _mm_insert_pi16(a, d, n) \
+  ((__m64)__builtin_ia32_vec_set_v4hi((__v4hi)a, (int)d, (int)n))
 
 /// Compares each of the corresponding packed 16-bit integer values of
 ///    the 64-bit integer vectors, and writes the greater value to the
@@ -2308,8 +2340,7 @@ void _mm_sfence(void);
 /// \returns A 64-bit integer vector containing the comparison results.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_max_pi16(__m64 __a, __m64 __b) {
-  return __trunc64(
-      __builtin_elementwise_max((__v8hi)__dup128(__a), (__v8hi)__dup128(__b)));
+  return (__m64)__builtin_elementwise_max((__v4hi)__a, (__v4hi)__b);
 }
 
 /// Compares each of the corresponding packed 8-bit unsigned integer
@@ -2327,8 +2358,7 @@ _mm_max_pi16(__m64 __a, __m64 __b) {
 /// \returns A 64-bit integer vector containing the comparison results.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_max_pu8(__m64 __a, __m64 __b) {
-  return __trunc64(__builtin_elementwise_max((__v16qu)__dup128(__a),
-                                             (__v16qu)__dup128(__b)));
+  return (__m64)__builtin_elementwise_max((__v8qu)__a, (__v8qu)__b);
 }
 
 /// Compares each of the corresponding packed 16-bit integer values of
@@ -2346,8 +2376,7 @@ _mm_max_pu8(__m64 __a, __m64 __b) {
 /// \returns A 64-bit integer vector containing the comparison results.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_min_pi16(__m64 __a, __m64 __b) {
-  return __trunc64(
-      __builtin_elementwise_min((__v8hi)__dup128(__a), (__v8hi)__dup128(__b)));
+  return (__m64)__builtin_elementwise_min((__v4hi)__a, (__v4hi)__b);
 }
 
 /// Compares each of the corresponding packed 8-bit unsigned integer
@@ -2365,8 +2394,7 @@ _mm_min_pi16(__m64 __a, __m64 __b) {
 /// \returns A 64-bit integer vector containing the comparison results.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_min_pu8(__m64 __a, __m64 __b) {
-  return __trunc64(__builtin_elementwise_min((__v16qu)__dup128(__a),
-                                             (__v16qu)__dup128(__b)));
+  return (__m64)__builtin_elementwise_min((__v8qu)__a, (__v8qu)__b);
 }
 
 /// Takes the most significant bit from each 8-bit element in a 64-bit
@@ -2381,7 +2409,7 @@ _mm_min_pu8(__m64 __a, __m64 __b) {
 ///    A 64-bit integer vector containing the values with bits to be extracted.
 /// \returns The most significant bit from each 8-bit element in \a __a,
 ///    written to bits [7:0].
-static __inline__ __int32 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
+static __inline__ int __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_movemask_pi8(__m64 __a) {
   return __builtin_ia32_pmovmskb128((__v16qi)__zext128(__a));
 }
@@ -2402,8 +2430,8 @@ _mm_movemask_pi8(__m64 __a) {
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_mulhi_pu16(__m64 __a, __m64 __b)
 {
-  return __trunc64(
-      __builtin_ia32_pmulhuw128((__v8hu)__dup128(__a), (__v8hu)__dup128(__b)));
+  return __trunc64(__builtin_ia32_pmulhuw128((__v8hu)__zext128(__a),
+                                             (__v8hu)__zext128(__b)));
 }
 
 /// Shuffles the 4 16-bit integers from a 64-bit integer vector to the
@@ -2412,7 +2440,7 @@ _mm_mulhi_pu16(__m64 __a, __m64 __b)
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m64 _mm_shuffle_pi16(__m64 a, const __int32 n);
+/// __m64 _mm_shuffle_pi16(__m64 a, const int n);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> PSHUFW </c> instruction.
@@ -2441,9 +2469,9 @@ _mm_mulhi_pu16(__m64 __a, __m64 __b)
 ///    <c>[b6, b4, b2, b0]</c>.
 /// \returns A 64-bit integer vector containing the shuffled values.
 #define _mm_shuffle_pi16(a, n)                                                 \
-  __trunc64(__builtin_shufflevector(                                           \
-      (__v8hi)__dup128(a), __extension__(__v8hi){}, (n) & 0x3,                 \
-      ((n) >> 2) & 0x3, ((n) >> 4) & 0x3, ((n) >> 6) & 0x3, 4, 5, 6, 7))
+  ((__m64)__builtin_shufflevector((__v4hi)(__m64)(a), __extension__(__v4hi){}, \
+                                  (n) & 0x3, ((n) >> 2) & 0x3,                 \
+                                  ((n) >> 4) & 0x3, ((n) >> 6) & 0x3))
 
 /// Conditionally copies the values from each 8-bit element in the first
 ///    64-bit integer vector operand to the specified memory location, as
@@ -2475,8 +2503,8 @@ _mm_maskmove_si64(__m64 __d, __m64 __n, char *__p)
   // within the last 15 to 8 bytes of a page. In that case, using a 128-bit
   // write might cause a trap where a 64-bit maskmovq would not. (Memory
   // locations not selected by the mask bits might still cause traps.)
-  __m128i __d128 = __dup128(__d);
-  __m128i __n128 = __zext128(__n);
+  __m128i __d128  = __anyext128(__d);
+  __m128i __n128  = __zext128(__n);
   if (((__SIZE_TYPE__)__p & 0xfff) >= 4096-15 &&
       ((__SIZE_TYPE__)__p & 0xfff) <= 4096-8) {
     // If there's a risk of spurious trap due to a 128-bit write, back up the
@@ -2504,8 +2532,8 @@ _mm_maskmove_si64(__m64 __d, __m64 __n, char *__p)
 /// \returns A 64-bit integer vector containing the averages of both operands.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_avg_pu8(__m64 __a, __m64 __b) {
-  return __trunc64(
-      __builtin_ia32_pavgb128((__v16qu)__dup128(__a), (__v16qu)__dup128(__b)));
+  return __trunc64(__builtin_ia32_pavgb128((__v16qu)__zext128(__a),
+                                           (__v16qu)__zext128(__b)));
 }
 
 /// Computes the rounded averages of the packed unsigned 16-bit integer
@@ -2524,7 +2552,7 @@ _mm_avg_pu8(__m64 __a, __m64 __b) {
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_avg_pu16(__m64 __a, __m64 __b) {
   return __trunc64(
-      __builtin_ia32_pavgw128((__v8hu)__dup128(__a), (__v8hu)__dup128(__b)));
+      __builtin_ia32_pavgw128((__v8hu)__zext128(__a), (__v8hu)__zext128(__b)));
 }
 
 /// Subtracts the corresponding 8-bit unsigned integer values of the two
@@ -2545,8 +2573,8 @@ _mm_avg_pu16(__m64 __a, __m64 __b) {
 ///    cleared.
 static __inline__ __m64 __DEFAULT_FN_ATTRS_SSE2_CONSTEXPR
 _mm_sad_pu8(__m64 __a, __m64 __b) {
-  return __trunc64(
-      __builtin_ia32_psadbw128((__v16qu)__dup128(__a), (__v16qu)__dup128(__b)));
+  return __trunc64(__builtin_ia32_psadbw128((__v16qu)__zext128(__a),
+                                            (__v16qu)__zext128(__b)));
 }
 
 #if defined(__cplusplus)
@@ -2603,7 +2631,7 @@ extern "C" {
 ///
 /// \returns A 32-bit unsigned integer containing the contents of the MXCSR
 ///    register.
-unsigned __int32 _mm_getcsr(void);
+unsigned int _mm_getcsr(void);
 
 /// Sets the MXCSR register with the 32-bit unsigned integer value.
 ///
@@ -2657,7 +2685,7 @@ unsigned __int32 _mm_getcsr(void);
 ///
 /// \param __i
 ///    A 32-bit unsigned integer value to be written to the MXCSR register.
-void _mm_setcsr(unsigned __int32 __i);
+void _mm_setcsr(unsigned int __i);
 
 #if defined(__cplusplus)
 } // extern "C"
@@ -2669,7 +2697,7 @@ void _mm_setcsr(unsigned __int32 __i);
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_shuffle_ps(__m128 a, __m128 b, const __int32 mask);
+/// __m128 _mm_shuffle_ps(__m128 a, __m128 b, const int mask);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> VSHUFPS / SHUFPS </c> instruction.
@@ -2702,9 +2730,9 @@ void _mm_setcsr(unsigned __int32 __i);
 ///    <c>_MM_SHUFFLE(b6, b4, b2, b0)</c> can create an 8-bit mask of the form
 ///    <c>[b6, b4, b2, b0]</c>.
 /// \returns A 128-bit vector of [4 x float] containing the shuffled values.
-#define _mm_shuffle_ps(a, b, mask)                                             \
-  ((__m128)__builtin_ia32_shufps((__v4sf)(__m128)(a), (__v4sf)(__m128)(b),     \
-                                 (__int32)(mask)))
+#define _mm_shuffle_ps(a, b, mask) \
+  ((__m128)__builtin_ia32_shufps((__v4sf)(__m128)(a), (__v4sf)(__m128)(b), \
+                                 (int)(mask)))
 
 /// Unpacks the high-order (index 2,3) values from two 128-bit vectors of
 ///    [4 x float] and interleaves them into a 128-bit vector of [4 x float].
@@ -2978,8 +3006,7 @@ _mm_cvtps_pi8(__m128 __a)
 /// \returns A 32-bit integer value. Bits [3:0] contain the sign bits from each
 ///    single-precision floating-point element of the parameter. Bits [31:4] are
 ///    set to zero.
-static __inline__ __int32 __DEFAULT_FN_ATTRS_CONSTEXPR
-_mm_movemask_ps(__m128 __a) {
+static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR _mm_movemask_ps(__m128 __a) {
   return __builtin_ia32_movmskps((__v4sf)__a);
 }
 
@@ -3004,7 +3031,7 @@ _mm_movemask_ps(__m128 __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_cmp_ps(__m128 a, __m128 b, const __int32 c);
+/// __m128 _mm_cmp_ps(__m128 a, __m128 b, const int c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> (V)CMPPS </c> instruction.
@@ -3039,7 +3066,7 @@ _mm_movemask_ps(__m128 __a) {
 /// \headerfile <x86intrin.h>
 ///
 /// \code
-/// __m128 _mm_cmp_ss(__m128 a, __m128 b, const __int32 c);
+/// __m128 _mm_cmp_ss(__m128 a, __m128 b, const int c);
 /// \endcode
 ///
 /// This intrinsic corresponds to the <c> (V)CMPSS </c> instruction.
@@ -3132,6 +3159,9 @@ do { \
 #define _m_psadbw _mm_sad_pu8
 #define _m_ _mm_
 
+#undef __trunc64
+#undef __zext128
+#undef __anyext128
 #undef __zeroupper64
 #undef __DEFAULT_FN_ATTRS
 #undef __DEFAULT_FN_ATTRS_CONSTEXPR

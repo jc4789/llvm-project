@@ -66,10 +66,9 @@ __slwpcb (void)
 ///    the event record overwrites the last record in the buffer, the MissedEvents
 ///    counter in the LWPCB is incremented, the head pointer is not advanced, and
 ///    1 is returned. Otherwise 0 is returned.
-#define __lwpins32(DATA2, DATA1, FLAGS)                                        \
-  (__builtin_ia32_lwpins32((unsigned __int32)(DATA2),                          \
-                           (unsigned __int32)(DATA1),                          \
-                           (unsigned __int32)(FLAGS)))
+#define __lwpins32(DATA2, DATA1, FLAGS) \
+  (__builtin_ia32_lwpins32((unsigned int) (DATA2), (unsigned int) (DATA1), \
+                           (unsigned int) (FLAGS)))
 
 /// Decrements the LWP programmed value sample event counter. If the result is
 ///        negative, inserts an event record into the LWP event ring buffer in memory
@@ -85,10 +84,9 @@ __slwpcb (void)
 ///    A 32-bit value is inserted into the 32-bit Data1 field.
 /// \param FLAGS
 ///    A 32-bit immediate value is inserted into the 32-bit Flags field.
-#define __lwpval32(DATA2, DATA1, FLAGS)                                        \
-  (__builtin_ia32_lwpval32((unsigned __int32)(DATA2),                          \
-                           (unsigned __int32)(DATA1),                          \
-                           (unsigned __int32)(FLAGS)))
+#define __lwpval32(DATA2, DATA1, FLAGS) \
+  (__builtin_ia32_lwpval32((unsigned int) (DATA2), (unsigned int) (DATA1), \
+                           (unsigned int) (FLAGS)))
 
 #ifdef __x86_64__
 
@@ -109,10 +107,9 @@ __slwpcb (void)
 ///    the event record overwrites the last record in the buffer, the MissedEvents
 ///    counter in the LWPCB is incremented, the head pointer is not advanced, and
 ///    1 is returned. Otherwise 0 is returned.
-#define __lwpins64(DATA2, DATA1, FLAGS)                                        \
-  (__builtin_ia32_lwpins64((unsigned long long)(DATA2),                        \
-                           (unsigned __int32)(DATA1),                          \
-                           (unsigned __int32)(FLAGS)))
+#define __lwpins64(DATA2, DATA1, FLAGS) \
+  (__builtin_ia32_lwpins64((unsigned long long) (DATA2), (unsigned int) (DATA1), \
+                           (unsigned int) (FLAGS)))
 
 /// Decrements the LWP programmed value sample event counter. If the result is
 ///        negative, inserts an event record into the LWP event ring buffer in memory
@@ -128,10 +125,9 @@ __slwpcb (void)
 ///    A 32-bit value is inserted into the 32-bit Data1 field.
 /// \param FLAGS
 ///    A 32-bit immediate value is inserted into the 32-bit Flags field.
-#define __lwpval64(DATA2, DATA1, FLAGS)                                        \
-  (__builtin_ia32_lwpval64((unsigned long long)(DATA2),                        \
-                           (unsigned __int32)(DATA1),                          \
-                           (unsigned __int32)(FLAGS)))
+#define __lwpval64(DATA2, DATA1, FLAGS) \
+  (__builtin_ia32_lwpval64((unsigned long long) (DATA2), (unsigned int) (DATA1), \
+                           (unsigned int) (FLAGS)))
 
 #endif
 

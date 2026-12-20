@@ -10578,3 +10578,31 @@ function or non-local variable and marks its `.NOBJ` chunk with
 retained.
   }];
 }
+
+def NocturneNonNullDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::nonnull]]`` on a pointer parameter, a pointer member, or a
+function (for its pointer result) states that the pointer is never null. Passing
+a null constant to such a parameter is an error, and code generation assumes the
+parameter and the result are not null.
+  }];
+}
+
+def NocturneSliceDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::slice("count")]]`` on a pointer parameter or a pointer member
+states that it points to ``count`` elements, where ``count`` names an integer
+parameter of the same function or an integer member of the same structure.
+  }];
+}
+
+def NocturneHandleDocs : Documentation {
+  let Category = DocCatFunction;
+  let Content = [{
+``[[nocturne::handle("type")]]`` on a handle (an integer) or a pointer to
+handles, as a parameter, member, or function result, states the name of the
+object type the handles refer to.
+  }];
+}

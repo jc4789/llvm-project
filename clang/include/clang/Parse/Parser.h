@@ -2305,6 +2305,26 @@ private:
                           LateParsedAttrList *LateAttrs = nullptr,
                           Declarator *D = nullptr);
 
+  /// GNU の属性の構文で書いた一つの属性（Nocturne の誤りの書き換えに使う）。
+  struct GNUAttributeWritten {
+    IdentifierInfo *Name;
+    SourceLocation Begin, End;
+  };
+
+  /// GNU の属性 Name の、Nocturne の [[ ]] の中の書き方。無ければ空。
+  /// Nocturne の C と C++ の asm は、文字列だけを取る asm("...")。GNU の形
+  /// （修飾子、オペランドと clobber、名前の印）は、実装の見出しの外で誤り。
+  enum class NocturneAsmForm { Qualifier, Operands, Label };
+  void diagnoseNocturneAsm(SourceLocation Loc, NocturneAsmForm Form,
+                           StringRef Qualifier = {});
+  std::string nocturneAttributeSpelling(const IdentifierInfo *Name,
+                                        bool &QuoteFirst) const;
+
+  /// プログラムが書いた __attribute__((...))（Begin から End まで）を誤りにし、
+  /// [[ ]] の書き方を示す。
+  void diagnoseNocturneGNUAttributes(SourceLocation Begin, SourceLocation End,
+                                     ArrayRef<GNUAttributeWritten> Written);
+
   /// Parse the arguments to a parameterized GNU attribute or
   /// a C++11 attribute in "gnu" namespace.
   void ParseGNUAttributeArgs(IdentifierInfo *AttrName,
@@ -8103,7 +8123,7 @@ private:
     /// Whether the last template parameter list was empty.
     bool LastParameterListWasEmpty;
 
-    SourceRange getSourceRange() const LLVM_READONLY;
+    LLVM_READONLY SourceRange getSourceRange() const;
   };
 
   /// Lex a delayed template function for late parsing.

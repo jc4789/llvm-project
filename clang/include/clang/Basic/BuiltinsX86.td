@@ -33,24 +33,40 @@ def undef512 : X86Builtin<"_Vector<8, double>()"> {
 }
 
 // FLAGS
-def readeflags_u32 : X86Builtin<"uint32_t()"> {
+def readeflags_u32 : X86Builtin<"unsigned int()"> {
   let Attributes = [NoThrow];
 }
 
-def writeeflags_u32 : X86Builtin<"void(uint32_t)"> {
+def writeeflags_u32 : X86Builtin<"void(unsigned int)"> {
   let Attributes = [NoThrow];
+}
+
+// MMX
+//
+// All MMX instructions will be generated via builtins. Any MMX vector
+// types (<1 x i64>, <2 x i32>, etc.) that aren't used by these builtins will be
+// expanded by the back-end.
+
+def emms : X86Builtin<"void()"> {
+  let Attributes = [NoThrow];
+  let Features = "mmx";
+}
+
+let Attributes = [NoThrow, Const, Constexpr, RequiredVectorWidth<64>], Features = "sse" in {
+  def vec_ext_v4hi : X86Builtin<"short(_Vector<4, short>, _Constant int)">;
+  def vec_set_v4hi : X86Builtin<"_Vector<4, short>(_Vector<4, short>, short, _Constant int)">;
 }
 
 // SSE intrinsics
 let Attributes = [Const, NoThrow, RequiredVectorWidth<128>] in {
   foreach Cmp = ["eq", "lt", "le", "gt", "ge", "neq"] in {
     let Features = "sse" in {
-      def comi#Cmp : X86Builtin<"int32_t(_Vector<4, float>, _Vector<4, float>)">;
-      def ucomi#Cmp : X86Builtin<"int32_t(_Vector<4, float>, _Vector<4, float>)">;
+      def comi#Cmp : X86Builtin<"int(_Vector<4, float>, _Vector<4, float>)">;
+      def ucomi#Cmp : X86Builtin<"int(_Vector<4, float>, _Vector<4, float>)">;
     }
     let Features = "sse2" in {
-      def comisd#Cmp : X86Builtin<"int32_t(_Vector<2, double>, _Vector<2, double>)">;
-      def ucomisd#Cmp : X86Builtin<"int32_t(_Vector<2, double>, _Vector<2, double>)">;
+      def comisd#Cmp : X86Builtin<"int(_Vector<2, double>, _Vector<2, double>)">;
+      def ucomisd#Cmp : X86Builtin<"int(_Vector<2, double>, _Vector<2, double>)">;
     }
   }
 
@@ -77,8 +93,7 @@ let Attributes = [Const, NoThrow, RequiredVectorWidth<128>] in {
   }
 }
 
-// PREFETCHT0
-let Features = "sse", Header = "intrin.h", Attributes = [NoThrow, Const] in {
+let Features = "mmx", Header = "mmintrin.h", Attributes = [NoThrow, Const] in {
   def _m_prefetch : X86LibBuiltin<"void(void *)">;
 }
 

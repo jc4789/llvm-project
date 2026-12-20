@@ -12812,7 +12812,11 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
     else if (IsShort)
       Type = Unsigned ? Context.UnsignedShortTy : Context.ShortTy;
     else if (IsInt32)
-      Type = Unsigned ? Context.UInt32Ty : Context.Int32Ty;
+      // The 32-bit integer is int where int is 32 bits wide, and the extended
+      // integer type (__int32) where it is wider.
+      Type = Context.getTargetInfo().getIntWidth() > 32
+                 ? (Unsigned ? Context.UInt32Ty : Context.Int32Ty)
+                 : (Unsigned ? Context.UnsignedIntTy : Context.IntTy);
     else if (HowLong == 3)
       Type = Unsigned ? Context.UnsignedInt128Ty : Context.Int128Ty;
     else if (HowLong == 2)

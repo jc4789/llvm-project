@@ -41,6 +41,7 @@ set(core_files
   stdint.h
   stdnoreturn.h
   tgmath.h
+  unwind.h
   varargs.h
   )
 
@@ -247,6 +248,7 @@ set(x86_files
   keylockerintrin.h
   lwpintrin.h
   lzcntintrin.h
+  mm3dnow.h
   mmintrin.h
   movdirintrin.h
   movrs_avx10_2_512intrin.h
@@ -408,6 +410,83 @@ set(llvm_libc_wrapper_files
   llvm_libc_wrappers/time.h
 )
 
+# Nocturne の対象の x86 の intrinsic の見出し。int が 64 bit なので、intrinsic の
+# 32 bit の整数を幅の決まった型で書き、x87 と MMX の物を持たない。Nocturne の
+# toolchain が、このフォルダーを組み込みの見出しのフォルダーより先に探す。
+set(nocturne_files
+  nocturne/__wmmintrin_aes.h
+  nocturne/__wmmintrin_pclmul.h
+  nocturne/adcintrin.h
+  nocturne/adxintrin.h
+  nocturne/ammintrin.h
+  nocturne/amxavx512intrin.h
+  nocturne/amxintrin.h
+  nocturne/avx10_2_512bf16intrin.h
+  nocturne/avx10_2_512convertintrin.h
+  nocturne/avx10_2_512minmaxintrin.h
+  nocturne/avx10_2_512niintrin.h
+  nocturne/avx10_2_512satcvtdsintrin.h
+  nocturne/avx10_2_512satcvtintrin.h
+  nocturne/avx10_2bf16intrin.h
+  nocturne/avx10_2minmaxintrin.h
+  nocturne/avx10_2satcvtdsintrin.h
+  nocturne/avx2intrin.h
+  nocturne/avx512bwintrin.h
+  nocturne/avx512cdintrin.h
+  nocturne/avx512dqintrin.h
+  nocturne/avx512fintrin.h
+  nocturne/avx512fp16intrin.h
+  nocturne/avx512vbmi2intrin.h
+  nocturne/avx512vlbwintrin.h
+  nocturne/avx512vlcdintrin.h
+  nocturne/avx512vldqintrin.h
+  nocturne/avx512vlfp16intrin.h
+  nocturne/avx512vlintrin.h
+  nocturne/avx512vlvbmi2intrin.h
+  nocturne/avxintrin.h
+  nocturne/bmi2intrin.h
+  nocturne/bmiintrin.h
+  nocturne/cetintrin.h
+  nocturne/cmpccxaddintrin.h
+  nocturne/cpuid.h
+  nocturne/crc32intrin.h
+  nocturne/emmintrin.h
+  nocturne/enqcmdintrin.h
+  nocturne/f16cintrin.h
+  nocturne/hresetintrin.h
+  nocturne/ia32intrin.h
+  nocturne/immintrin.h
+  nocturne/intrin.h
+  nocturne/invpcidintrin.h
+  nocturne/keylockerintrin.h
+  nocturne/lwpintrin.h
+  nocturne/lzcntintrin.h
+  nocturne/mmintrin.h
+  nocturne/movdirintrin.h
+  nocturne/movrsintrin.h
+  nocturne/mwaitxintrin.h
+  nocturne/pconfigintrin.h
+  nocturne/pkuintrin.h
+  nocturne/pmmintrin.h
+  nocturne/popcntintrin.h
+  nocturne/prfchwintrin.h
+  nocturne/ptwriteintrin.h
+  nocturne/raointintrin.h
+  nocturne/rdpruintrin.h
+  nocturne/rdseedintrin.h
+  nocturne/rtmintrin.h
+  nocturne/sgxintrin.h
+  nocturne/shaintrin.h
+  nocturne/sm3intrin.h
+  nocturne/smmintrin.h
+  nocturne/tbmintrin.h
+  nocturne/tmmintrin.h
+  nocturne/waitpkgintrin.h
+  nocturne/xmmintrin.h
+  nocturne/xsaveintrin.h
+  nocturne/xtestintrin.h
+  )
+
 set(zos_wrapper_files
   zos_wrappers/builtins.h
   zos_wrappers/grp.h
@@ -470,7 +549,7 @@ endfunction(clang_generate_header)
 foreach( f ${files} ${cuda_wrapper_files} ${cuda_wrapper_bits_files}
            ${cuda_wrapper_utility_files} ${ppc_wrapper_files} ${openmp_wrapper_files}
            ${zos_wrapper_files} ${hlsl_files} ${llvm_libc_wrapper_files}
-           ${llvm_offload_wrapper_files})
+           ${llvm_offload_wrapper_files} ${nocturne_files})
   copy_header_to_output_dir(${CMAKE_CURRENT_SOURCE_DIR} ${f})
 endforeach( f )
 
@@ -664,6 +743,11 @@ install(
 install(
   FILES ${zos_wrapper_files}
   DESTINATION ${header_install_dir}/zos_wrappers
+  COMPONENT clang-resource-headers)
+
+install(
+  FILES ${nocturne_files}
+  DESTINATION ${header_install_dir}/nocturne
   COMPONENT clang-resource-headers)
 
 #############################################################

@@ -6916,6 +6916,66 @@ static void handleNocturneKeepAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
   handleSimpleAttribute<NocturneKeepAttr>(S, D, AL);
 }
 
+// 注釈の付く値の型：関数は結果、引数と欄は宣言の型。
+static QualType nocturneAnnotatedType(const Decl *D) {
+  if (const auto *FD = dyn_cast<FunctionDecl>(D))
+    return FD->getReturnType();
+  return cast<ValueDecl>(D)->getType();
+}
+
+static void handleNocturneNonNullAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  QualType T = nocturneAnnotatedType(D);
+  if (!T->isDependentType() && !S.isValidPointerAttrType(T)) {
+    S.Diag(AL.getLoc(), diag::err_attribute_pointers_only) << AL << 0;
+    return;
+  }
+  D->addAttr(::new (S.Context) NocturneNonNullAttr(S.Context, AL));
+  // 呼ぶ所と返す所の確かめと、生成するコードの前提は、nonnull の物と同じ。
+  if (isa<ParmVarDecl>(D))
+    D->addAttr(NonNullAttr::CreateImplicit(S.Context, nullptr, 0, AL.getRange()));
+  else if (isa<FunctionDecl>(D))
+    D->addAttr(ReturnsNonNullAttr::CreateImplicit(S.Context, AL.getRange()));
+}
+
+static bool checkNocturneAnnotationName(Sema &S, const ParsedAttr &AL,
+                                        StringRef &Name) {
+  SourceLocation Loc;
+  if (!S.checkStringLiteralArgumentAttr(AL, 0, Name, &Loc))
+    return false;
+  if (Name.empty()) {
+    S.Diag(Loc, diag::err_nocturne_annotation_name_empty) << AL;
+    return false;
+  }
+  return true;
+}
+
+// 数の名前は、宣言の全体が揃った所で引く（SemaDecl の checkNocturneSlices）。
+static void handleNocturneSliceAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  StringRef Count;
+  if (!checkNocturneAnnotationName(S, AL, Count))
+    return;
+  QualType T = cast<ValueDecl>(D)->getType();
+  if (!T->isDependentType() && !T->isPointerType()) {
+    S.Diag(AL.getLoc(), diag::err_attribute_pointers_only) << AL << 0;
+    return;
+  }
+  D->addAttr(::new (S.Context) NocturneSliceAttr(S.Context, AL, Count));
+}
+
+static void handleNocturneHandleAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
+  StringRef Type;
+  if (!checkNocturneAnnotationName(S, AL, Type))
+    return;
+  // ハンドルか、ハンドルを指すポインター（書き出す先と並び）。
+  QualType T = nocturneAnnotatedType(D);
+  QualType Handle = T->isPointerType() ? T->getPointeeType() : T;
+  if (!Handle->isDependentType() && !Handle->isIntegerType()) {
+    S.Diag(AL.getLoc(), diag::err_nocturne_handle_type) << T;
+    return;
+  }
+  D->addAttr(::new (S.Context) NocturneHandleAttr(S.Context, AL, Type));
+}
+
 MSInheritanceAttr *
 Sema::mergeMSInheritanceAttr(Decl *D, const AttributeCommonInfo &CI,
                              bool BestCase,
@@ -7864,6 +7924,15 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
     break;
   case ParsedAttr::AT_NocturneTable:
     handleNocturneTableAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneNonNull:
+    handleNocturneNonNullAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneSlice:
+    handleNocturneSliceAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_NocturneHandle:
+    handleNocturneHandleAttr(S, D, AL);
     break;
   case ParsedAttr::AT_AMDGPUFlatWorkGroupSize:
     S.AMDGPU().handleAMDGPUFlatWorkGroupSizeAttr(D, AL);

@@ -300,6 +300,11 @@ void IdentifierTable::AddKeywords(const LangOptions &LangOpts) {
   if (LangOpts.IEEE128)
     AddKeyword("__ieee128", tok::kw___float128, KEYALL, LangOpts, *this);
 
+  // Nocturne の方言：C23 の附属書 H の 128 bit の二進の交換の型（H.2.1）。型が
+  // 使えるかは Sema がターゲットで決める。
+  if (LangOpts.Nocturne)
+    AddKeyword("_Float128", tok::kw___float128, KEYALL, LangOpts, *this);
+
   // Add the 'import' and 'module' contextual keywords.
   get("import").setKeywordImport(true);
   get("module").setModuleKeyword(true);

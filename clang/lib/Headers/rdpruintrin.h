@@ -28,7 +28,8 @@
 /// \param reg_id
 ///    A processor register identifier.
 static __inline__ unsigned long long __DEFAULT_FN_ATTRS
-__rdpru(__int32 reg_id) {
+__rdpru (int reg_id)
+{
   return __builtin_ia32_rdpru(reg_id);
 }
 
