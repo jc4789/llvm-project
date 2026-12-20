@@ -105,9 +105,9 @@ const std::vector<const struct n_image *> &systemRuntimeImages() {
     };
     for (const char *Rel : LibNames) {
       n_handle Fh = 0;
-      if (n_handle_open(Sf->system, sys::nocturne::textOf(Rel),
-                        N_STORE_ACCESS_READ | N_STORE_ACCESS_LOAD, nullptr,
-                        &Fh) < 0)
+      if (n_path_open(Sf->system, sys::nocturne::textOf(Rel),
+                      N_STORE_ACCESS_READ | N_STORE_ACCESS_LOAD, 0, n_text{},
+                      &Fh) < 0)
         continue;
       const struct n_image *Img = nullptr;
       if (n_library_load(0, Fh, nullptr, 0, &Img) >= 0 && Img)

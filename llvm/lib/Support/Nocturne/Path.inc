@@ -442,7 +442,7 @@ n_result nocturne::openStorePath(StringRef Path, uint64_t Access,
     return 0;
   }
   n_handle H = 0;
-  R = n_handle_open(Base, textOf(Rest), Access, nullptr, &H);
+  R = n_path_open(Base, textOf(Rest), Access, 0, n_text{}, &H);
   if (R < 0)
     return R;
   Out.reset(H, true);
@@ -469,8 +469,8 @@ n_result nocturne::openStoreParent(StringRef Path, uint64_t ParentAccess,
     return 0;
   }
   n_handle H = 0;
-  R = n_handle_open(Base, textOf(StringRef(Rest).substr(0, Sep)), ParentAccess,
-                    nullptr, &H);
+  R = n_path_open(Base, textOf(StringRef(Rest).substr(0, Sep)), ParentAccess, 0,
+                  n_text{}, &H);
   if (R < 0)
     return R;
   Parent.reset(H, true);
@@ -481,27 +481,9 @@ n_result nocturne::openStoreParent(StringRef Path, uint64_t ParentAccess,
 n_result nocturne::openStoreChild(n_handle Parent, StringRef Name,
                                   uint64_t Access, uint64_t OpenFlags,
                                   StringRef TypeName, OwnedHandle &Out) {
-  struct n_frame_build B = {};
-  uint64_t Extra = (TypeName.size() + 7) & ~uint64_t(7);
-  auto *Open = static_cast<struct n_store_open *>(
-      n_frame_build_begin(&B, sizeof(struct n_store_open), Extra));
-  if (!Open)
-    return -N_ERR_NO_MEMORY;
-  Open->flags = OpenFlags;
-  Open->type = n_frame_build_text(&B, textOf(TypeName));
-  Open->lifetime = 0;
-  Open->id = 0;
-
-  struct n_frame *Params = nullptr;
-  uint64_t ParamsBytes = 0;
-  n_result R = n_frame_build_end(&B, N_STORE_OPEN_SCHEMA, nullptr, 0, &Params,
-                                 &ParamsBytes);
-  if (R < 0)
-    return R;
-  struct n_frames Frames = {Params, ParamsBytes, nullptr, 0};
   n_handle H = 0;
-  R = n_handle_open(Parent, textOf(Name), Access, &Frames, &H);
-  n_free(Params);
+  n_result R =
+      n_path_open(Parent, textOf(Name), Access, OpenFlags, textOf(TypeName), &H);
   if (R < 0)
     return R;
   Out.reset(H, true);
