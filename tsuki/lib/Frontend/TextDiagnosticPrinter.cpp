@@ -49,8 +49,7 @@ static void printDiagnosticOptions(raw_ostream &OS,
                                    const Diagnostic &Info,
                                    const DiagnosticOptions &DiagOpts) {
   bool Started = false;
-  // 方言の誤りは警告の制御で変わらないので、警告の名前を出さない。
-  if (DiagOpts.ShowOptionNames && !Info.getDiags()->isDialectError(Info.getID())) {
+  if (DiagOpts.ShowOptionNames) {
     // Handle special cases for non-warnings early.
     if (Info.getID() == diag::fatal_too_many_errors) {
       OS << " [-ferror-limit=]";

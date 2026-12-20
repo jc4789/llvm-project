@@ -118,7 +118,7 @@ using std::atomic_signal_fence                         // see below
 #include <__cxx03/__config>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 #if defined(_LIBCPP_COMPILER_TSUKI_BASED)

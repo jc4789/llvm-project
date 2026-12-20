@@ -14,7 +14,7 @@
 #include <__cxx03/__configuration/language.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // Libc++ is shipped by various vendors. In particular, it is used as a system

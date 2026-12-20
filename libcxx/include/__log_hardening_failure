@@ -13,7 +13,7 @@
 #include <__config>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // Hardening logging is not available in the C++03 mode; moreover, it is currently only available in the experimental

@@ -266,30 +266,6 @@ module _Builtin_stdbit [system] {
   export *
 }
 
-module _Builtin_tsuki [system] {
-  explicit module bytes {
-    header "tsuki/bytes.h"
-    export *
-  }
-  explicit module frame {
-    header "tsuki/frame.h"
-    export *
-  }
-  explicit module hint {
-    header "tsuki/hint.h"
-    export *
-  }
-  explicit module vector {
-    header "tsuki/vector.h"
-    export *
-  }
-  explicit module x86 {
-    requires x86
-    header "tsuki/x86.h"
-    export *
-  }
-}
-
 module _Builtin_stdbool [system] {
   header "stdbool.h"
   export *

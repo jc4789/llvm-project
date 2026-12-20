@@ -388,9 +388,7 @@ StructuredDiagnostic nocturne::describe(DiagnosticsEngine::Level Level,
   unsigned ID = Info.getID();
   DiagnosticIDs &IDs = *Info.getDiags()->getDiagnosticIDs();
   D.Id = IDs.getStableID(ID);
-  // 方言の誤りは警告の制御で変わらないので、警告の名前を持たない。
-  if (!Info.getDiags()->isDialectError(ID))
-    D.Warning = IDs.getWarningOptionForDiag(ID).str();
+  D.Warning = IDs.getWarningOptionForDiag(ID).str();
   if (unsigned Category = DiagnosticIDs::getCategoryNumberForDiag(ID))
     D.Category = DiagnosticIDs::getCategoryNameFromID(Category).str();
   return D;

@@ -797,22 +797,14 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     if (const Choice<bool> *C = choose(D, A, llvm::ArrayRef(Sanitizers)))
       UndefinedSanitizer = C->Value;
 
-  // --implementation=（2.2）。
-  Implementation = yes(D, Args, options::OPT_nocturne_implementation_EQ, false);
-
-  // --warnings=、--warning=（2.5）。GNU の方言の群（gnu）は、実装でない
-  // 翻訳単位では誤りで、警告の制御で変えられない。
+  // --warnings=、--warning=（2.5）。
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_warnings_EQ))
     choose(D, A, llvm::ArrayRef(WarningSets));
-  llvm::SmallVector<diag::kind, 64> GNUDialect;
-  D.getDiags().getDiagnosticIDs()->getDiagnosticsInGroup(
-      diag::Flavor::WarningOrError, "gnu", GNUDialect);
   for (const Arg *A : Args.filtered(options::OPT_nocturne_warning_EQ)) {
     auto [Name, Action] = StringRef(A->getValue()).rsplit('=');
     auto Known = [Wanted = Action](const WarningAction &W) {
       return W.Name == Wanted;
     };
-    llvm::SmallVector<diag::kind, 16> Named;
     if (Action.empty() || llvm::none_of(WarningActions, Known))
       D.Diag(diag::err_drv_nocturne_invalid_value)
           << A->getSpelling() << A->getValue()
@@ -820,14 +812,6 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     else if (!DiagnosticIDs::getGroupForWarningOption(Name))
       D.Diag(diag::err_drv_nocturne_invalid_value)
           << A->getSpelling() << A->getValue() << "--print=diagnostics の名前";
-    else if (!D.getDiags().getDiagnosticIDs()->getDiagnosticsInGroup(
-                 diag::Flavor::WarningOrError, Name, Named) &&
-             llvm::any_of(Named, [&](diag::kind K) {
-               return llvm::is_contained(GNUDialect, K);
-             }))
-      D.Diag(diag::err_drv_nocturne_invalid_value)
-          << A->getSpelling() << A->getValue()
-          << "GNU の方言（gnu の群）を含まない警告の名前";
   }
   yes(D, Args, options::OPT_nocturne_warnings_as_errors_EQ, false);
 
@@ -1169,6 +1153,7 @@ DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
         for (StringRef Form : W.Forms)
           Joined(options::OPT_W_Joined, DAL->MakeArgString(Twine(Form) + Name));
   }
+
   return DAL;
 }
 
@@ -1217,10 +1202,6 @@ void Nocturne::addTsukiTargetOptions(const ArgList &DriverArgs,
   // 入れて出す（docs/nos.md の 5.7）。
   if (LTOMode != LTOK_None)
     CC1Args.push_back("-nocturne-ir-object");
-
-  // 実装に属す翻訳単位は、実装の名前を書く（2.2）。
-  if (Implementation)
-    CC1Args.push_back("-nocturne-implementation");
 
   // 環境が決める物（kernel と uefi の関数の境の浮動小数とベクターの誤り、TLS が
   // 無いこと、uefi だけの ms_abi）は、コンパイラーが環境から決める。

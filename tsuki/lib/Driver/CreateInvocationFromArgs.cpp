@@ -57,8 +57,6 @@ createInvocation(ArrayRef<const char *> ArgList, CreateInvocationOptions Opts) {
   // FIXME: We shouldn't have to pass in the path info.
   driver::Driver TheDriver(Args[0], llvm::sys::getDefaultTargetTriple(), *Diags,
                            "tsuki LLVM compiler", Opts.VFS);
-  if (!Opts.ResourceDir.empty())
-    TheDriver.ResourceDir = Opts.ResourceDir;
 
   // Don't check that inputs exist, they may have been remapped.
   TheDriver.setCheckInputsExist(false);

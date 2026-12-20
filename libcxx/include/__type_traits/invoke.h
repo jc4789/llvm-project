@@ -27,7 +27,7 @@
 #include <__utility/forward.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // This file defines the following libc++-internal API (back-ported to C++03):

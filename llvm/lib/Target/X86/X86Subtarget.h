@@ -292,10 +292,6 @@ public:
   /// supports it.
   bool hasMFence() const { return hasSSE2() || is64Bit(); }
 
-  /// lfence と sfence も、x86-64 なら SSE を切った時も使う（mfence と同じ）。
-  bool hasLFence() const { return hasSSE2() || is64Bit(); }
-  bool hasSFence() const { return hasSSE1() || is64Bit(); }
-
   /// Avoid use of `mfence` for`fence seq_cst`, and instead use `lock or`.
   bool avoidMFence() const { return is64Bit(); }
 

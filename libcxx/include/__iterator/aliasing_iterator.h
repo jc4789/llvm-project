@@ -18,7 +18,7 @@
 #include <__type_traits/is_trivially_copyable.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // This iterator wrapper is used to type-pun an iterator to return a different type. This is done without UB by not

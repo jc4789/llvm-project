@@ -16,9 +16,6 @@
 
 #include <x86gprintrin.h>
 
-/* Intel の Intrinsics Guide は _rdtsc・__rdtscp・__readeflags・_wbinvd ほかを <immintrin.h> の物とする。 */
-#include <ia32intrin.h>
-
 #include <mmintrin.h>
 
 #include <xmmintrin.h>

@@ -13,7 +13,7 @@
 #include <__cxx03/__configuration/config_site_shim.h>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 #if defined(__apple_build_version__)

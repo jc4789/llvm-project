@@ -14,7 +14,7 @@
 #include <__configuration/language.h>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // The library provides the macro `_LIBCPP_HARDENING_MODE` which can be set to one of the following values:

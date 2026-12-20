@@ -15,7 +15,7 @@
 #include <__cxx03/__configuration/platform.h>
 
 #ifndef _LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 #if _LIBCPP_ABI_VERSION >= 2

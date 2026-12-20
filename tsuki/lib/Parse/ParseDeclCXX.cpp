@@ -4686,24 +4686,6 @@ void Parser::ParseCXX11AttributeSpecifierInternal(ParsedAttributes &Attrs,
       }
     }
 
-    // [[gnu::名前]] は、Nocturne の C と C++ に無い。
-    if (ScopeName && (ScopeName->isStr("gnu") || ScopeName->isStr("__gnu__")) &&
-        PP.checksImplementationNames() &&
-        !PP.isImplementationLocation(ScopeLoc)) {
-      bool QuoteFirst = false;
-      std::string Name = nocturneAttributeSpelling(AttrName, QuoteFirst);
-      if (Name.empty()) {
-        Diag(ScopeLoc, diag::err_nocturne_gnu_attribute)
-            << 1 << 1 << "" << AttrName->getName();
-      } else {
-        auto D = Diag(ScopeLoc, diag::err_nocturne_gnu_attribute)
-                 << 1 << 0 << Name << "";
-        if (!CommonScopeName && !QuoteFirst)
-          D << FixItHint::CreateReplacement(
-              CharSourceRange::getTokenRange(ScopeLoc, AttrLoc), Name);
-      }
-    }
-
     // Parse attribute arguments
     if (Tok.is(tok::l_paren))
       AttrParsed = ParseCXX11AttributeArgs(AttrName, AttrLoc, Attrs, EndLoc,

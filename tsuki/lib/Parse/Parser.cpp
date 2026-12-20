@@ -1588,18 +1588,9 @@ ExprResult Parser::ParseAsmStringLiteral(bool ForAsmLabel) {
   return Actions.ActOnGCCAsmStmtString(AsmString.get(), ForAsmLabel);
 }
 
-void Parser::diagnoseNocturneAsm(SourceLocation Loc, NocturneAsmForm Form,
-                                 StringRef Qualifier) {
-  if (PP.checksImplementationNames() && !PP.isImplementationLocation(Loc))
-    Diag(Loc, diag::err_nocturne_asm) << static_cast<unsigned>(Form)
-                                      << Qualifier;
-}
-
 ExprResult Parser::ParseSimpleAsm(bool ForAsmLabel, SourceLocation *EndLoc) {
   assert(Tok.is(tok::kw_asm) && "Not an asm!");
   SourceLocation Loc = ConsumeToken();
-  if (ForAsmLabel)
-    diagnoseNocturneAsm(Loc, NocturneAsmForm::Label);
 
   if (isGNUAsmQualifier(Tok)) {
     // Remove from the end of 'asm' to the end of the asm qualifier.

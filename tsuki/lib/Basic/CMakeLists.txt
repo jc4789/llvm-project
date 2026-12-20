@@ -79,7 +79,6 @@ add_tsuki_library(tsukiBasic
   FileEntry.cpp
   FileManager.cpp
   IdentifierTable.cpp
-  ImplementationNames.cpp
   LangOptions.cpp
   LangStandards.cpp
   MakeSupport.cpp

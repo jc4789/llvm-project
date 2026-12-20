@@ -47,9 +47,6 @@ struct CreateInvocationOptions {
   /// If set, the target is populated with the cc1 args produced by the driver.
   /// This may be populated even if createInvocation returns nullptr.
   std::vector<std::string> *CC1Args = nullptr;
-  /// コンパイラーの組み込みの見出しのある所（lib/tsuki/<版>）。空でなければ、Args[0] から求める代わりにこれを使い、
-  /// その include を組み込みの見出しとして探す（libtsuki は自分の置き場からこれを求める）。
-  std::string ResourceDir;
 };
 
 /// Interpret tsuki arguments in preparation to parse a file.

@@ -322,15 +322,6 @@ set(utility_files
   mm_malloc.h
 )
 
-# Nocturne の C と C++ で、プログラムが書く tsuki の物（<tsuki/…>）。
-set(tsuki_subdir_files
-  tsuki/bytes.h
-  tsuki/frame.h
-  tsuki/hint.h
-  tsuki/vector.h
-  tsuki/x86.h
-  )
-
 set(files
   ${core_files}
   ${arm_common_files}
@@ -476,7 +467,7 @@ endfunction(tsuki_generate_header)
 
 
 # Copy header files from the source directory to the build directory
-foreach( f ${files} ${tsuki_subdir_files} ${cuda_wrapper_files} ${cuda_wrapper_bits_files}
+foreach( f ${files} ${cuda_wrapper_files} ${cuda_wrapper_bits_files}
            ${cuda_wrapper_utility_files} ${ppc_wrapper_files} ${openmp_wrapper_files}
            ${zos_wrapper_files} ${hlsl_files} ${llvm_libc_wrapper_files}
            ${llvm_offload_wrapper_files})
@@ -592,7 +583,7 @@ add_dependencies("tsuki-resource-headers"
                  "utility-resource-headers")
 
 # Core/common headers
-add_header_target("core-resource-headers" "${core_files};${tsuki_subdir_files}")
+add_header_target("core-resource-headers" ${core_files})
 add_header_target("arm-common-resource-headers" "${arm_common_files};${arm_common_generated_files}")
 
 # Architecture/platform specific targets
@@ -675,22 +666,11 @@ install(
   DESTINATION ${header_install_dir}/zos_wrappers
   COMPONENT tsuki-resource-headers)
 
-install(
-  FILES ${tsuki_subdir_files}
-  DESTINATION ${header_install_dir}/tsuki
-  COMPONENT tsuki-resource-headers)
-
 #############################################################
 # Install rules for separate header lists
 install(
   FILES ${core_files}
   DESTINATION ${header_install_dir}
-  EXCLUDE_FROM_ALL
-  COMPONENT core-resource-headers)
-
-install(
-  FILES ${tsuki_subdir_files}
-  DESTINATION ${header_install_dir}/tsuki
   EXCLUDE_FROM_ALL
   COMPONENT core-resource-headers)
 

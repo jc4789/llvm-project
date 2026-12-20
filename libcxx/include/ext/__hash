@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_EXT_HASH
 #define _LIBCPP_EXT_HASH
 
-#pragma tsuki system_header
+#pragma GCC system_header
 
 #include <__config>
 #include <cstring>

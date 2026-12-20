@@ -104,18 +104,15 @@ static bool EvaluateDefined(PPValue &Result, Token &PeekTok, DefinedTracker &DT,
   SourceLocation beginLoc(PeekTok.getLocation());
   Result.setBegin(beginLoc);
 
-  SourceLocation LParenLoc;
-  {
-    Preprocessor::QueryingDefinitionRAII Querying(PP);
-    // Get the next token, don't expand it.
-    PP.LexUnexpandedNonComment(PeekTok);
+  // Get the next token, don't expand it.
+  PP.LexUnexpandedNonComment(PeekTok);
 
-    // Two options, it can either be a pp-identifier or a (.
-    if (PeekTok.is(tok::l_paren)) {
-      // Found a paren, remember we saw it and skip it.
-      LParenLoc = PeekTok.getLocation();
-      PP.LexUnexpandedNonComment(PeekTok);
-    }
+  // Two options, it can either be a pp-identifier or a (.
+  SourceLocation LParenLoc;
+  if (PeekTok.is(tok::l_paren)) {
+    // Found a paren, remember we saw it and skip it.
+    LParenLoc = PeekTok.getLocation();
+    PP.LexUnexpandedNonComment(PeekTok);
   }
 
   if (PeekTok.is(tok::code_completion)) {
@@ -131,9 +128,7 @@ static bool EvaluateDefined(PPValue &Result, Token &PeekTok, DefinedTracker &DT,
 
   // Otherwise, we got an identifier, is it defined to something?
   IdentifierInfo *II = PeekTok.getIdentifierInfo();
-  MacroDefinition Macro = PP.hidesImplementationName(II, PeekTok.getLocation())
-                              ? MacroDefinition()
-                              : PP.getMacroDefinition(II);
+  MacroDefinition Macro = PP.getMacroDefinition(II);
   Result.Val = !!Macro;
   Result.Val.setIsUnsigned(false); // Result is signed intmax_t.
   DT.IncludedUndefinedIds = !Macro;

@@ -6702,8 +6702,6 @@ def nocturne_architecture_EQ : NocturneArg<"architecture=", "<名前>",
   "出す .NOBJ のアーキテクチャー（x86-64 など）">;
 def nocturne_environment_EQ : NocturneArg<"environment=", "<環境>",
   "実行環境：user、freestanding、kernel、uefi">;
-def nocturne_implementation_EQ : NocturneArg<"implementation=", "<yes|no>",
-  "翻訳単位が C と C++ の実装（コンパイラーのランタイムと C++ の標準ライブラリー）に属し、実装の名前を書く">;
 
 def nocturne_sdk_EQ : NocturneArg<"sdk=", "<完全パス|none>",
   "SDK の場所。none は OS 本体のビルド">;
@@ -8141,9 +8139,6 @@ def nocturne_environment_cc1 : Joined<["-"], "nocturne-environment=">,
   NormalizedValuesScope<"LangOptions::NocturneEnvironmentKind">,
   NormalizedValues<["User", "Freestanding", "Kernel", "UEFI"]>,
   MarshallingInfoEnum<LangOpts<"NocturneEnvironment">, "User">;
-def nocturne_implementation : Flag<["-"], "nocturne-implementation">,
-  HelpText<"The translation unit belongs to the C and C++ implementation and writes the names reserved to it">,
-  MarshallingInfoFlag<LangOpts<"NocturneImplementation">>;
 def nocturne_image_name : Separate<["-"], "nocturne-image-name">,
   HelpText<"Name of the Nocturne image this translation unit is built into; compiler-emitted calls into it are not imports">,
   MarshallingInfoString<CodeGenOpts<"NocturneImageName">>;

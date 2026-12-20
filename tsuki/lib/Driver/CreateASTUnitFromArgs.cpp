@@ -92,7 +92,6 @@ std::unique_ptr<ASTUnit> tsuki::CreateASTUnitFromCommandLine(
     CIOpts.VFS = VFS;
     CIOpts.Diags = Diags;
     CIOpts.ProbePrecompiled = true; // FIXME: historical default. Needed?
-    CIOpts.ResourceDir = std::string(ResourceFilesPath);
     CI = createInvocation(llvm::ArrayRef(ArgBegin, ArgEnd), std::move(CIOpts));
     if (!CI)
       return nullptr;

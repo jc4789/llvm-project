@@ -14,7 +14,7 @@
 #include <__verbose_abort>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // <vcruntime_exception.h> defines its own std::bad_alloc type,

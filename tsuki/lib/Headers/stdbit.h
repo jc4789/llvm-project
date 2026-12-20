@@ -30,7 +30,7 @@
 #define __STDBIT_FUNCTION [[tsuki::always_inline]] static inline
 #endif
 
-/* 型 __type の、名前の終わりが __suffix の 16 の関数（C2y の回転を含む）。 */
+/* 型 __type の、名前の終わりが __suffix の 14 の関数。 */
 #define __STDBIT_TYPED(__suffix, __type)                                       \
   __STDBIT_FUNCTION unsigned int stdc_leading_zeros_##__suffix(__type __v) {   \
     return __builtin_stdc_leading_zeros(__v);                                  \
@@ -77,14 +77,6 @@
   }                                                                            \
   __STDBIT_FUNCTION __type stdc_bit_ceil_##__suffix(__type __v) {              \
     return __builtin_stdc_bit_ceil(__v);                                       \
-  }                                                                            \
-  __STDBIT_FUNCTION __type stdc_rotate_left_##__suffix(__type __v,             \
-                                                      unsigned int __c) {      \
-    return __builtin_stdc_rotate_left(__v, __c);                               \
-  }                                                                            \
-  __STDBIT_FUNCTION __type stdc_rotate_right_##__suffix(__type __v,            \
-                                                       unsigned int __c) {     \
-    return __builtin_stdc_rotate_right(__v, __c);                              \
   }
 
 __STDBIT_TYPED(uc, unsigned char)
@@ -121,16 +113,6 @@ __STDBIT_GENERIC(bit_width)
 __STDBIT_GENERIC(bit_floor)
 __STDBIT_GENERIC(bit_ceil)
 
-#define __STDBIT_ROTATE(__name)                                                \
-  template <class __T, class __C>                                              \
-  __STDBIT_FUNCTION __T stdc_##__name(__T __v, __C __c) noexcept {             \
-    return __builtin_stdc_##__name(__v, __c);                                  \
-  }
-
-__STDBIT_ROTATE(rotate_left)
-__STDBIT_ROTATE(rotate_right)
-
-#undef __STDBIT_ROTATE
 #undef __STDBIT_GENERIC
 
 } /* extern "C++" */
@@ -151,8 +133,6 @@ __STDBIT_ROTATE(rotate_right)
 #define stdc_bit_width(__v) __builtin_stdc_bit_width(__v)
 #define stdc_bit_floor(__v) __builtin_stdc_bit_floor(__v)
 #define stdc_bit_ceil(__v) __builtin_stdc_bit_ceil(__v)
-#define stdc_rotate_left(__v, __c) __builtin_stdc_rotate_left(__v, __c)
-#define stdc_rotate_right(__v, __c) __builtin_stdc_rotate_right(__v, __c)
 
 #endif
 

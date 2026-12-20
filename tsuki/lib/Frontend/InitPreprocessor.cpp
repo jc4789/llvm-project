@@ -1327,11 +1327,15 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
   else
     Builder.defineMacro("__FINITE_MATH_ONLY__", "0");
 
-  // C++ の std::hardware_destructive_interference_size と
-  // hardware_constructive_interference_size（libc++ の __new/interference_size.h）。
+  // GCC defines these macros in both C and C++ modes despite them being needed
+  // mostly for STL implementations in C++.
   auto [Destructive, Constructive] = TI.hardwareInterferenceSizes();
-  Builder.defineMacro("__TSUKI_DESTRUCTIVE_SIZE", Twine(Destructive));
-  Builder.defineMacro("__TSUKI_CONSTRUCTIVE_SIZE", Twine(Constructive));
+  Builder.defineMacro("__GCC_DESTRUCTIVE_SIZE", Twine(Destructive));
+  Builder.defineMacro("__GCC_CONSTRUCTIVE_SIZE", Twine(Constructive));
+  // We need to use push_macro to allow users to redefine these macros from the
+  // command line with -D and not issue a -Wmacro-redefined warning.
+  Builder.append("#pragma push_macro(\"__GCC_DESTRUCTIVE_SIZE\")");
+  Builder.append("#pragma push_macro(\"__GCC_CONSTRUCTIVE_SIZE\")");
 
   auto addLockFreeMacros = [&](const llvm::Twine &Prefix) {
     // Used by libc++ and libstdc++ to implement ATOMIC_<foo>_LOCK_FREE.
@@ -1518,6 +1522,9 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
 
   if (LangOpts.PointerAuthIntrinsics)
     Builder.defineMacro("__PTRAUTH__");
+
+  if (CGOpts.Dwarf2CFIAsm)
+    Builder.defineMacro("__GCC_HAVE_DWARF2_CFI_ASM");
 
   // Get other target #defines.
   TI.getTargetDefines(LangOpts, Builder);

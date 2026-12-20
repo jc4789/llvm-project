@@ -1489,7 +1489,7 @@ def CmseNSCall : TypeAttr, TargetSpecificAttr<TargetARM> {
 }
 
 def Cold : InheritableAttr {
-  let Spellings = [GCC<"cold">, CXX11<"tsuki", "cold">, C23<"tsuki", "cold">];
+  let Spellings = [GCC<"cold">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [ColdFunctionEntryDocs];
   let SimpleHandler = 1;
@@ -2026,11 +2026,8 @@ def Flatten : InheritableAttr {
   let SimpleHandler = 1;
 }
 
-// Nocturne の綴り [[nocturne::format("printf"|"scanf", 書式, 可変)]] は、書式の
-// 種類を文字列で受ける（Nocturne の docs/nocturne-tsuki-cli.md の 4 章）。
 def Format : InheritableAttr {
-  let Spellings = [GCC<"format">, CXX11<"nocturne", "format">,
-                   C23<"nocturne", "format">];
+  let Spellings = [GCC<"format">];
   let Args = [IdentifierArgument<"Type">, IntArgument<"FormatIdx">,
               IntArgument<"FirstArg">];
   let Subjects = SubjectList<[ObjCMethod, Block, HasFunctionProto]>;
@@ -2068,7 +2065,7 @@ def GNUInline : InheritableAttr {
 }
 
 def Hot : InheritableAttr {
-  let Spellings = [GCC<"hot">, CXX11<"tsuki", "hot">, C23<"tsuki", "hot">];
+  let Spellings = [GCC<"hot">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [HotFunctionEntryDocs];
   let SimpleHandler = 1;
@@ -2221,10 +2218,8 @@ def MIGServerRoutine : InheritableAttr {
   let Documentation = [MIGConventionDocs];
 }
 
-// Nocturne の綴り [[tsuki::uefi]] は、UEFI の仕様の呼び方（UEFI の 2.3.4）。
-// uefi の環境だけが受ける（X86.h の checkCallingConvention）。
 def MSABI : DeclOrTypeAttr {
-  let Spellings = [GCC<"ms_abi">, CXX11<"tsuki", "uefi">, C23<"tsuki", "uefi">];
+  let Spellings = [GCC<"ms_abi">];
 //  let Subjects = [Function, ObjCMethod];
   let Documentation = [MSABIDocs];
 }
@@ -2356,8 +2351,7 @@ def NoUniqueAddress : InheritableAttr {
 }
 
 def ReturnsTwice : InheritableAttr {
-  let Spellings = [GCC<"returns_twice">, CXX11<"tsuki", "returns_twice">,
-                   C23<"tsuki", "returns_twice">];
+  let Spellings = [GCC<"returns_twice">];
   let Subjects = SubjectList<[Function]>;
   let Documentation = [Undocumented];
   let SimpleHandler = 1;

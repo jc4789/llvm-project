@@ -13,7 +13,7 @@
 #include <__cstddef/size_t.h>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 // <vcruntime_exception.h> defines its own std::align_val_t type,

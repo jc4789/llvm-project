@@ -7,8 +7,8 @@
  *===-----------------------------------------------------------------------===
  */
 
-#if !defined(__X86INTRIN_H) && !defined(__IMMINTRIN_H)
-#error "Never use <ia32intrin.h> directly; include <immintrin.h> instead."
+#ifndef __X86INTRIN_H
+#error "Never use <ia32intrin.h> directly; include <x86intrin.h> instead."
 #endif
 
 #ifndef __IA32INTRIN_H

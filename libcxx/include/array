@@ -163,7 +163,7 @@ template <size_t I, class T, size_t N> const T&& get(const array<T, N>&&) noexce
 #  include <__tuple/tuple_size.h>
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma tsuki system_header
+#    pragma GCC system_header
 #  endif
 
 _LIBCPP_PUSH_MACROS

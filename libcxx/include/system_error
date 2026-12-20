@@ -161,7 +161,7 @@ template <> struct hash<std::error_condition>;
 #  include <compare>
 
 #  if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#    pragma tsuki system_header
+#    pragma GCC system_header
 #  endif
 
 #  if defined(_LIBCPP_KEEP_TRANSITIVE_INCLUDES_LLVM23) && _LIBCPP_STD_VER <= 20

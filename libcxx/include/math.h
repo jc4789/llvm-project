@@ -297,7 +297,7 @@ long double    truncl(long double x);
 #    include <__config>
 
 #    if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#      pragma tsuki system_header
+#      pragma GCC system_header
 #    endif
 
 #    if __has_include_next(<math.h>)

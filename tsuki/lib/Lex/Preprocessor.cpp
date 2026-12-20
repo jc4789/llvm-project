@@ -28,7 +28,6 @@
 #include "tsuki/Basic/Builtins.h"
 #include "tsuki/Basic/FileManager.h"
 #include "tsuki/Basic/IdentifierTable.h"
-#include "tsuki/Basic/ImplementationNames.h"
 #include "tsuki/Basic/LLVM.h"
 #include "tsuki/Basic/LangOptions.h"
 #include "tsuki/Basic/Module.h"
@@ -215,25 +214,6 @@ void Preprocessor::Initialize(const TargetInfo &Target,
 
   // Populate the identifier table with info about keywords for the current language.
   Identifiers.AddKeywords(LangOpts);
-  // Nocturne の C も、C++ と同じ asm("...") を持つ（C23 の J.5.10）。
-  if (Target.getTriple().isOSNocturne())
-    Identifiers.get("asm", tok::kw_asm);
-
-  if (checksImplementationNames()) {
-    markImplementationNames();
-    // GNU の方言（gnu の群の拡張）は、Nocturne のプログラムの C と C++ に無い。
-    // variadic-macro-arguments-omitted は gnu の群に入るが、可変の引数を省くこと
-    // は C23 と C++20 の決まり（C23 の 6.10.5.1、C++20 の [cpp.replace]）で、
-    // 前の版との違いを言うだけなので、誤りにしない。
-    llvm::SmallVector<diag::kind, 64> Dialect, Standard;
-    const DiagnosticIDs &IDs = *Diags->getDiagnosticIDs();
-    IDs.getDiagnosticsInGroup(diag::Flavor::WarningOrError, "gnu", Dialect);
-    IDs.getDiagnosticsInGroup(diag::Flavor::WarningOrError,
-                              "variadic-macro-arguments-omitted", Standard);
-    llvm::erase_if(Dialect,
-                   [&](diag::kind K) { return llvm::is_contained(Standard, K); });
-    Diags->setDialectErrors(Dialect);
-  }
 
   // Initialize the __FTL_EVAL_METHOD__ macro to the TargetInfo.
   setTUFPEvalMethod(getTargetInfo().getFPEvalMethod());
@@ -856,67 +836,6 @@ void Preprocessor::updateOutOfDateIdentifier(const IdentifierInfo &II) const {
 /// IdentifierInfo's 'isHandleIdentifierCase' bit.  If this method changes, the
 /// IdentifierInfo methods that compute these properties will need to change to
 /// match.
-bool Preprocessor::checksImplementationNames() const {
-  return Target && Target->getTriple().isOSNocturne() &&
-         !LangOpts.NocturneImplementation;
-}
-
-bool Preprocessor::isImplementationLocation(SourceLocation Loc) const {
-  SourceLocation Spelling = SourceMgr.getSpellingLoc(Loc);
-  // ## が作った字句の綴りは scratch space にある：## を書いた所で決める。
-  while (Loc.isMacroID() && SourceMgr.isWrittenInScratchSpace(Spelling)) {
-    Loc = SourceMgr.getImmediateExpansionRange(Loc).getBegin();
-    Spelling = SourceMgr.getSpellingLoc(Loc);
-  }
-  return SourceMgr.isInSystemHeader(Spelling) ||
-         (SourceMgr.isWrittenInBuiltinFile(Spelling) &&
-          !SourceMgr.isWrittenInCommandLineFile(Spelling));
-}
-
-void Preprocessor::markImplementationNames() {
-  using namespace tsuki::nocturne;
-  auto Mark = [&](StringRef Name) {
-    if (isReservedSpelling(Name) && !isStandardReservedName(Name) &&
-        !isParsedImplementationName(Name))
-      Identifiers.get(Name).setIsImplementationName(true);
-  };
-  for (const auto &Entry : Identifiers)
-    if (Entry.getValue()->getTokenID() != tok::identifier)
-      Mark(Entry.getKey());
-  BuiltinInfo->forEachName(Mark);
-  forEachTableName(Mark);
-}
-
-bool Preprocessor::hidesImplementationName(const IdentifierInfo *II,
-                                           SourceLocation Loc) const {
-  return II && II->isImplementationName() && checksImplementationNames() &&
-         !isImplementationLocation(Loc);
-}
-
-void Preprocessor::diagnoseImplementationName(const Token &Identifier) {
-  SourceLocation Spelled = SourceMgr.getSpellingLoc(Identifier.getLocation());
-  if (!DiagnosedImplementationNames.insert(Spelled).second)
-    return;
-  StringRef Name = Identifier.getIdentifierInfo()->getName();
-  std::optional<tsuki::nocturne::ProgramSpelling> Spelling =
-      tsuki::nocturne::programSpelling(Name);
-  std::string Write;
-  StringRef Header;
-  bool Same = false;
-  if (Spelling) {
-    Write = LangOpts.CPlusPlus ? Spelling->WriteCXX : Spelling->Write;
-    Header = LangOpts.CPlusPlus ? Spelling->HeaderCXX : Spelling->Header;
-    Same = Spelling->Same;
-  }
-  unsigned Form = Write.empty() ? (Header.empty() ? 0 : 3)
-                                : (Header.empty() ? 1 : 2);
-  auto D = Diag(Identifier, diag::err_pp_nocturne_implementation_name)
-           << Name << Form << Write << Header;
-  if (Same && !Write.empty())
-    D << FixItHint::CreateReplacement(
-        CharSourceRange::getTokenRange(Spelled, Spelled), Write);
-}
-
 bool Preprocessor::HandleIdentifier(Token &Identifier) {
   assert(Identifier.getIdentifierInfo() &&
          "Can't handle identifiers without identifier info!");
@@ -947,21 +866,6 @@ bool Preprocessor::HandleIdentifier(Token &Identifier) {
   if (II.isPoisoned() && CurPPLexer) {
     HandlePoisonedIdentifier(Identifier);
   }
-
-  // 実装だけが書く名前を、プログラムが綴った所。確かめるのは、名前がそれ
-  // 自身として字句の流れに出た所：ファイルから読んだ字句と、マクロの本体と
-  // 引数が展開に出た所。マクロの定義と引数を集める間は確かめない：# と ## の
-  // 運ぶ字句は名前として使われない（Python の __complex__ を名前に貼る表など）。
-  // マクロの名前として定義することは、#define が確かめる。
-  // #if の式の中で、マクロでない名前はただの字句で、何も使わない（移植した
-  // コードの、builtin の名前を引数に取る検出のマクロ）。
-  if (II.isImplementationName() && !QueryingDefinition && !InMacroArgs &&
-      (CurPPLexer ? !CurPPLexer->ParsingPreprocessorDirective ||
-                        ParsingIfOrElifDirective
-                  : Identifier.getLocation().isMacroID()) &&
-      !(ParsingIfOrElifDirective && !II.hasMacroDefinition()) &&
-      !isImplementationLocation(Identifier.getLocation()))
-    diagnoseImplementationName(Identifier);
 
   // If this is a macro to be expanded, do it.
   if (const MacroDefinition MD = getMacroDefinition(&II)) {

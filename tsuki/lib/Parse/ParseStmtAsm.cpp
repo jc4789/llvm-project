@@ -678,10 +678,6 @@ StmtResult Parser::ParseAsmStatement(bool &msAsm) {
   }
 
   SourceLocation Loc = Tok.getLocation();
-  if (GNUAsmQualifiers::AQ Q = getGNUAsmQualifier(Tok);
-      Q != GNUAsmQualifiers::AQ_unspecified)
-    diagnoseNocturneAsm(Loc, NocturneAsmForm::Qualifier,
-                        GNUAsmQualifiers::getQualifierName(Q));
   GNUAsmQualifiers GAQ;
   if (parseGNUAsmQualifierListOpt(GAQ))
     return StmtError();
@@ -721,8 +717,6 @@ StmtResult Parser::ParseAsmStatement(bool &msAsm) {
         /*NumOutputs*/ 0, /*NumInputs*/ 0, nullptr, Constraints, Exprs,
         AsmString.get(), Clobbers, /*NumLabels*/ 0, T.getCloseLocation());
   }
-
-  diagnoseNocturneAsm(Tok.getLocation(), NocturneAsmForm::Operands);
 
   // Parse Outputs, if present.
   bool AteExtraColon = false;

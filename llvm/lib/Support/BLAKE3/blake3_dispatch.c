@@ -11,9 +11,6 @@
 #if defined(IS_X86)
 #if defined(_MSC_VER)
 #include <intrin.h>
-#elif defined(__tsuki__)
-#include <immintrin.h>
-#include <tsuki/x86.h>
 #elif defined(__GNUC__)
 #include <immintrin.h>
 #else
@@ -49,9 +46,9 @@
 
 #define MAYBE_UNUSED(x) (void)((x))
 
-#if defined(IS_X86)
+#if defined(IS_X86) && !defined(__nocturne__)
 static uint64_t xgetbv(void) {
-#if defined(_MSC_VER) || defined(__tsuki__)
+#if defined(_MSC_VER)
   return _xgetbv(0);
 #else
   uint32_t eax = 0, edx = 0;
@@ -63,12 +60,6 @@ static uint64_t xgetbv(void) {
 static void cpuid(uint32_t out[4], uint32_t id) {
 #if defined(_MSC_VER)
   __cpuid((int *)out, id);
-#elif defined(__tsuki__)
-  struct tsuki_x86_cpuid_registers r = tsuki_x86_cpuid(id, 0);
-  out[0] = r.eax;
-  out[1] = r.ebx;
-  out[2] = r.ecx;
-  out[3] = r.edx;
 #elif defined(__i386__) || defined(_M_IX86)
   __asm__ __volatile__("movl %%ebx, %1\n"
                        "cpuid\n"
@@ -85,12 +76,6 @@ static void cpuid(uint32_t out[4], uint32_t id) {
 static void cpuidex(uint32_t out[4], uint32_t id, uint32_t sid) {
 #if defined(_MSC_VER)
   __cpuidex((int *)out, id, sid);
-#elif defined(__tsuki__)
-  struct tsuki_x86_cpuid_registers r = tsuki_x86_cpuid(id, sid);
-  out[0] = r.eax;
-  out[1] = r.ebx;
-  out[2] = r.ecx;
-  out[3] = r.edx;
 #elif defined(__i386__) || defined(_M_IX86)
   __asm__ __volatile__("movl %%ebx, %1\n"
                        "cpuid\n"
@@ -129,6 +114,10 @@ static
 #endif
     enum cpu_feature
     get_cpu_features(void) {
+#if defined(__nocturne__)
+  /* Nocturne x86-64 下限は x86-64-v3（SSE2/SSSE3/SSE4.1/AVX/AVX2 常備、AVX-512 なし） */
+  return (enum cpu_feature)(SSE2 | SSSE3 | SSE41 | AVX | AVX2);
+#else
 
   /* If TSAN detects a data race here, try compiling with -DBLAKE3_ATOMICS=1 */
   enum cpu_feature features = ATOMIC_LOAD(g_cpu_features);
@@ -179,6 +168,7 @@ static
     return 0;
 #endif
   }
+#endif
 }
 
 void blake3_compress_in_place(uint32_t cv[8],

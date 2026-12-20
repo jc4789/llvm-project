@@ -38,7 +38,6 @@
 #include "llvm/ADT/APSInt.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/FoldingSet.h"
 #include "llvm/ADT/FunctionExtras.h"
 #include "llvm/ADT/PointerUnion.h"
@@ -2360,50 +2359,6 @@ public:
 
   /// Display reason for poisoned identifier.
   void HandlePoisonedIdentifier(Token & Identifier);
-
-  /// Nocturne の C と C++ で、実装だけが書く名前（ImplementationNames.def）を
-  /// プログラムの綴りで誤りにするか（Nocturne のターゲットで、翻訳単位が実装に
-  /// 属さない時）。
-  bool checksImplementationNames() const;
-
-  /// 実装の綴りの場所か：system header（リソースの見出し、C++ の標準
-  /// ライブラリーの見出し）と、コンパイラーの <built-in>。
-  bool isImplementationLocation(SourceLocation Loc) const;
-
-  /// プログラムが綴った、実装だけが書く名前を誤りにする。一つの綴りは一度だけ
-  /// 言う（マクロの本体の綴りは、展開のたびに来る）。
-  void diagnoseImplementationName(const Token &Identifier);
-
-  /// プログラムの場所 Loc で、実装の名前 II が定義されているかを問う（defined、
-  /// #ifdef、#elifdef）時、答えは「無い」：実装の名前はプログラムから見えない。
-  /// 移植したコードは、GNU の拡張（__has_builtin など）が無いと見て標準の道を
-  /// 選ぶ。
-  bool hidesImplementationName(const IdentifierInfo *II,
-                               SourceLocation Loc) const;
-
-  /// defined と #ifdef が名前を読む間：その名前は問うだけで、綴りの誤りにしない。
-  class QueryingDefinitionRAII {
-    Preprocessor &PP;
-    bool Saved;
-
-  public:
-    QueryingDefinitionRAII(Preprocessor &PP)
-        : PP(PP), Saved(PP.QueryingDefinition) {
-      PP.QueryingDefinition = true;
-    }
-    ~QueryingDefinitionRAII() { PP.QueryingDefinition = Saved; }
-  };
-
-private:
-  bool QueryingDefinition = false;
-
-  /// 誤りを言った、実装の名前の綴りの場所。
-  llvm::DenseSet<SourceLocation> DiagnosedImplementationNames;
-
-  /// 実装だけが書く名前に印を付ける（鍵語、builtin、表の名前）。
-  void markImplementationNames();
-
-public:
 
   void MaybeHandlePoisonedIdentifier(Token & Identifier) {
     if(IdentifierInfo * II = Identifier.getIdentifierInfo()) {

@@ -15,12 +15,6 @@
 #ifndef LLVM_ADT_BIT_H
 #define LLVM_ADT_BIT_H
 
-#ifdef __tsuki__
-// LLVM は実装に属し、この見出しは LLVM を使うプログラムからも読まれる（Nocturne の
-// docs/nocturne-tsuki-cli.md の 4.1）。
-#pragma tsuki system_header
-#endif
-
 #include "llvm/Support/Compiler.h"
 #include <cstddef> // for std::size_t
 #include <cstdint>
@@ -165,7 +159,7 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
   static_assert(sizeof(T) <= 8, "T must be 8 bytes or less");
 
   if constexpr (sizeof(T) <= 4) {
-#if __has_builtin(__builtin_popcount)
+#if defined(__GNUC__)
     return (int)__builtin_popcount(Value);
 #else
     uint32_t V = Value;
@@ -174,7 +168,7 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
     return int(((V + (V >> 4) & 0xF0F0F0F) * 0x1010101) >> 24);
 #endif
   } else {
-#if __has_builtin(__builtin_popcountll)
+#if defined(__GNUC__)
     return (int)__builtin_popcountll(Value);
 #else
     uint64_t V = Value;

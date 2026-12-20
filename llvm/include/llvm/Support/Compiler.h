@@ -15,12 +15,6 @@
 #ifndef LLVM_SUPPORT_COMPILER_H
 #define LLVM_SUPPORT_COMPILER_H
 
-#ifdef __tsuki__
-// LLVM は実装に属し、この見出しは LLVM を使うプログラムからも読まれる（Nocturne の
-// docs/nocturne-tsuki-cli.md の 4.1）。
-#pragma tsuki system_header
-#endif
-
 #include "llvm/Config/llvm-config.h"
 
 #include <stddef.h>
@@ -225,7 +219,7 @@
 #define LLVM_ABI_FOR_TEST LLVM_ABI
 #endif
 
-#if __has_builtin(__builtin_prefetch)
+#if defined(__GNUC__)
 #define LLVM_PREFETCH(addr, rw, locality) __builtin_prefetch(addr, rw, locality)
 #else
 #define LLVM_PREFETCH(addr, rw, locality)
@@ -399,7 +393,7 @@
 
 /// \macro LLVM_ATTRIBUTE_RETURNS_NOALIAS Used to mark a function as returning a
 /// pointer that does not alias any other valid pointer.
-#if __has_attribute(malloc)
+#ifdef __GNUC__
 #define LLVM_ATTRIBUTE_RETURNS_NOALIAS __attribute__((__malloc__))
 #elif defined(_MSC_VER)
 #define LLVM_ATTRIBUTE_RETURNS_NOALIAS __declspec(restrict)

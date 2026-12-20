@@ -16,7 +16,6 @@
 #define LLVM_TSUKI_BASIC_BUILTINS_H
 
 #include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/StringTable.h"
@@ -258,9 +257,6 @@ public:
   /// Return the identifier name for the specified builtin,
   /// e.g. "__builtin_abs".
   std::string getName(unsigned ID) const;
-
-  /// 全部の builtin の名前を渡す（ターゲットの物と補助のターゲットの物も）。
-  void forEachName(llvm::function_ref<void(llvm::StringRef)> Fn) const;
 
   /// Return the identifier name for the specified builtin inside single quotes
   /// for a diagnostic, e.g. "'__builtin_abs'".

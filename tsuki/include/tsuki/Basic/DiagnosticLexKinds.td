@@ -70,22 +70,6 @@ def ext_ctrl_z_eof_microsoft : Extension<
 def ext_token_used : Extension<"extension used">,
   InGroup<DiagGroup<"language-extension-token">>;
 
-// Nocturne の C と C++ で、実装だけが書く名前（ImplementationNames.def）。
-def err_pp_nocturne_implementation_name : Error<
-  "'%0' is a name of the implementation (the compiler's headers and the "
-  "standard library); Nocturne programs do not write it"
-  "%select{|; write '%2'|; write '%2' from %3|; use %3}1">;
-def err_pp_nocturne_other_platform : Error<
-  "'%0' names another compiler, operating system, or C library; tsuki is "
-  "none of them and Nocturne runs on none of them, so programs do not define "
-  "it">;
-// ほかのコンパイラーの pragma の名前空間（#pragma GCC、#pragma clang）。
-def err_pp_nocturne_other_compiler_pragma : Error<
-  "'#pragma %0' %select{is GNU syntax, which Nocturne's C and C++ do not "
-  "have|is the pragma namespace of another compiler, and tsuki is not that "
-  "compiler}1; %select{write '#pragma tsuki %2'|write '#pragma %2'|write "
-  "'#%2' (C23 6.10.7)|the pragma '%2' has no Nocturne form}3">;
-
 def warn_cxx11_keyword : Warning<"'%0' is a keyword in C++11">,
   InGroup<CXX11Compat>, DefaultIgnore;
 def warn_cxx20_keyword : Warning<"'%0' is a keyword in C++20">,

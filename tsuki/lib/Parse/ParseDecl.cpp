@@ -18,8 +18,6 @@
 #include "tsuki/Basic/Attributes.h"
 #include "tsuki/Basic/CharInfo.h"
 #include "tsuki/Basic/DiagnosticParse.h"
-#include "tsuki/Basic/ImplementationNames.h"
-#include "tsuki/Basic/ParsedAttrInfo.h"
 #include "tsuki/Basic/TargetInfo.h"
 #include "tsuki/Basic/TokenKinds.h"
 #include "tsuki/Parse/Parser.h"
@@ -230,7 +228,6 @@ void Parser::ParseGNUAttributes(ParsedAttributes &Attrs,
     SourceLocation AttrTokLoc = ConsumeToken();
     unsigned OldNumAttrs = Attrs.size();
     unsigned OldNumLateAttrs = LateAttrs ? LateAttrs->size() : 0;
-    SmallVector<GNUAttributeWritten, 2> Written;
 
     if (ExpectAndConsume(tok::l_paren, diag::err_expected_lparen_after,
                          "attribute")) {
@@ -257,11 +254,8 @@ void Parser::ParseGNUAttributes(ParsedAttributes &Attrs,
         break;
       }
 
-      IdentifierInfo *Name = Tok.getIdentifierInfo();
-      SourceLocation NameLoc = Tok.getLocation();
       if (ParseSingleGNUAttribute(Attrs, EndLoc, LateAttrs, D))
         break;
-      Written.push_back({Name, NameLoc, PrevTokLocation});
     } while (Tok.is(tok::comma));
 
     if (ExpectAndConsume(tok::r_paren))
@@ -270,10 +264,6 @@ void Parser::ParseGNUAttributes(ParsedAttributes &Attrs,
     if (ExpectAndConsume(tok::r_paren))
       SkipUntil(tok::r_paren, StopAtSemi);
     EndLoc = Loc;
-
-    if (PP.checksImplementationNames() &&
-        !PP.isImplementationLocation(AttrTokLoc))
-      diagnoseNocturneGNUAttributes(AttrTokLoc, Loc, Written);
 
     // If this was declared in a macro, attach the macro IdentifierInfo to the
     // parsed attribute.
@@ -296,92 +286,6 @@ void Parser::ParseGNUAttributes(ParsedAttributes &Attrs,
   }
 
   Attrs.Range = SourceRange(StartLoc, EndLoc);
-}
-
-std::string Parser::nocturneAttributeSpelling(const IdentifierInfo *Name,
-                                              bool &QuoteFirst) const {
-  QuoteFirst = false;
-  StringRef Normal = Name->getName();
-  if (Normal.size() > 4 && Normal.starts_with("__") && Normal.ends_with("__"))
-    Normal = Normal.drop_front(2).drop_back(2);
-  if (std::optional<tsuki::nocturne::AttributeSpelling> Mapped =
-          tsuki::nocturne::gnuAttributeSpelling(Normal)) {
-    QuoteFirst = Mapped->QuoteFirst;
-    return Mapped->Write.str();
-  }
-  // 同じ属性の綴りのうち、標準の物、tsuki の物、nocturne の物の順。
-  AttributeCommonInfo Info(const_cast<IdentifierInfo *>(Name),
-                           AttributeScopeInfo(), SourceRange(),
-                           AttributeCommonInfo::Form::GNU());
-  AttributeCommonInfo::Syntax Wanted = getLangOpts().CPlusPlus
-                                           ? AttributeCommonInfo::AS_CXX11
-                                           : AttributeCommonInfo::AS_C23;
-  ArrayRef<ParsedAttrInfo::Spelling> Spellings =
-      ParsedAttrInfo::get(Info).Spellings;
-  for (StringRef Scope : {"", "tsuki::", "nocturne::"})
-    for (const ParsedAttrInfo::Spelling &S : Spellings) {
-      StringRef Full = S.NormalizedFullName;
-      if (S.Syntax != Wanted)
-        continue;
-      if (Scope.empty() ? !Full.contains("::") : Full.starts_with(Scope))
-        return Full.str();
-    }
-  return std::string();
-}
-
-void Parser::diagnoseNocturneGNUAttributes(
-    SourceLocation Begin, SourceLocation End,
-    ArrayRef<GNUAttributeWritten> Written) {
-  const SourceManager &SM = PP.getSourceManager();
-  auto Text = [&](SourceLocation From, SourceLocation To) {
-    From = SM.getSpellingLoc(From);
-    To = SM.getSpellingLoc(To);
-    if (SM.getFileID(From) != SM.getFileID(To) || To < From)
-      return std::string();
-    return Lexer::getSourceText(CharSourceRange::getTokenRange(From, To), SM,
-                                getLangOpts())
-        .str();
-  };
-
-  std::string Replacement = "[[";
-  const IdentifierInfo *Missing = nullptr;
-  for (const GNUAttributeWritten &A : Written) {
-    bool QuoteFirst = false;
-    std::string Name = nocturneAttributeSpelling(A.Name, QuoteFirst);
-    if (Name.empty()) {
-      Missing = A.Name;
-      break;
-    }
-    // 名前の後ろの引数（括弧ごと）は、書いたとおりに写す。
-    std::string Args;
-    if (A.End != A.Begin) {
-      std::string All = Text(A.Begin, A.End);
-      Args = StringRef(All).drop_front(A.Name->getLength()).ltrim().str();
-    }
-    if (QuoteFirst && Args.size() > 2 && Args.front() == '(') {
-      size_t Comma = Args.find(',');
-      size_t Close = Comma == std::string::npos ? Args.size() - 1 : Comma;
-      StringRef First = StringRef(Args).slice(1, Close).trim();
-      if (!First.starts_with("\""))
-        Args = "(\"" + First.str() + "\"" + Args.substr(Close);
-    }
-    if (Replacement.size() > 2)
-      Replacement += ", ";
-    Replacement += Name + Args;
-  }
-  Replacement += "]]";
-
-  if (Missing) {
-    Diag(Begin, diag::err_nocturne_gnu_attribute)
-        << 0 << 1 << "" << Missing->getName();
-    return;
-  }
-  auto D = Diag(Begin, diag::err_nocturne_gnu_attribute)
-           << 0 << 0 << Replacement << "";
-  SourceLocation From = SM.getSpellingLoc(Begin), To = SM.getSpellingLoc(End);
-  if (SM.getFileID(From) == SM.getFileID(To) && !(To < From))
-    D << FixItHint::CreateReplacement(CharSourceRange::getTokenRange(From, To),
-                                      Replacement);
 }
 
 /// Determine whether the given attribute has an identifier argument.

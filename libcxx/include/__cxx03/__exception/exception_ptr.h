@@ -20,7 +20,7 @@
 #include <__cxx03/typeinfo>
 
 #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
-#  pragma tsuki system_header
+#  pragma GCC system_header
 #endif
 
 #ifndef _LIBCPP_ABI_MICROSOFT
