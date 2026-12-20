@@ -158,7 +158,8 @@ struct llvm::GVNPass::Expression {
   bool operator==(const Expression &Other) const {
     if (Opcode != Other.Opcode)
       return false;
-    if (Opcode == ~0U || Opcode == ~1U)
+    if (Opcode == static_cast<uint32_t>(~0U) ||
+        Opcode == static_cast<uint32_t>(~1U))
       return true;
     if (Ty != Other.Ty)
       return false;

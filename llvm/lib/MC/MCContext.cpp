@@ -474,7 +474,7 @@ Symbol *MCContext::getOrCreateSectionSymbol(StringRef Section) {
   }
   // Use the symbol's index to track if it has been used as a section symbol.
   // Set to -1 to catch potential bugs if misused as a symbol index.
-  if (Sym && Sym->getIndex() != -1u) {
+  if (Sym && Sym->getIndex() != UINT32_MAX) {
     R = static_cast<Symbol *>(Sym);
   } else {
     SymEntry.second.Used = true;
@@ -483,7 +483,7 @@ Symbol *MCContext::getOrCreateSectionSymbol(StringRef Section) {
       SymEntry.second.Symbol = R;
   }
   // Mark as section symbol.
-  R->setIndex(-1u);
+  R->setIndex(UINT32_MAX);
   return R;
 }
 
