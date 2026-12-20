@@ -5620,7 +5620,7 @@ def NocturneInline : Attr {
 
 def NocturnePacked : Attr {
   let Spellings = [CXX11<"nocturne", "packed">, C23<"nocturne", "packed">];
-  let Subjects = SubjectList<[Record], ErrorDiag>;
+  let Subjects = SubjectList<[Record, Enum], ErrorDiag>;
   let LangOpts = [NocturneDialect];
   let ASTNode = 0;
   let Documentation = [NocturnePackedDocs];

@@ -10629,8 +10629,10 @@ def NocturnePackedDocs : Documentation {
   let Category = DocCatNocturne;
   let Content = [{
 ``[[nocturne::packed]]`` on a structure or union definition lays its members
-out with no padding: every member has alignment 1, and so has the type. It
-applies to the definition only, not to a member, an enumeration or a typedef.
+out with no padding: every member has alignment 1, and so has the type. On an
+enumeration definition without a fixed underlying type, it makes the underlying
+type the smallest integer type that holds every enumerator. It applies to the
+definition only, not to a member or a typedef.
   }];
 }
 

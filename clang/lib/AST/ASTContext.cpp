@@ -5625,6 +5625,12 @@ bool ASTContext::computeBestEnumTypes(bool IsPacked, unsigned NumNegativeBits,
                NumPositiveBits < ShortWidth) {
       BestType = ShortTy;
       BestWidth = ShortWidth;
+    } else if (IsPacked && IntWidth > 32 && NumNegativeBits <= 32 &&
+               NumPositiveBits < 32) {
+      // Where int is wider than 32 bits (Nocturne), the 32-bit integer type
+      // is between short and int.
+      BestType = Int32Ty;
+      BestWidth = 32;
     } else if (NumNegativeBits <= IntWidth && NumPositiveBits < IntWidth) {
       BestType = IntTy;
       BestWidth = IntWidth;
@@ -5654,6 +5660,10 @@ bool ASTContext::computeBestEnumTypes(bool IsPacked, unsigned NumNegativeBits,
       BestType = UnsignedShortTy;
       BestPromotionType = IntTy;
       BestWidth = ShortWidth;
+    } else if (IsPacked && IntWidth > 32 && NumPositiveBits <= 32) {
+      BestType = UInt32Ty;
+      BestPromotionType = IntTy;
+      BestWidth = 32;
     } else if (NumPositiveBits <= IntWidth) {
       BestType = UnsignedIntTy;
       BestWidth = IntWidth;
