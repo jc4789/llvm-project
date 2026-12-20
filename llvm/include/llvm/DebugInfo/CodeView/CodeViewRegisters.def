@@ -29,11 +29,16 @@
 // Some system headers define macros that conflict with our enums. Every
 // compiler supported by LLVM has the push_macro and pop_macro pragmas, so use
 // them to avoid the conflict.
+#if defined(__tsuki__)
+// The Nocturne dialect has no push_macro, and no Nocturne header defines
+// these names.
+#else
 #pragma push_macro("CR0")
 #pragma push_macro("CR1")
 #pragma push_macro("CR2")
 #pragma push_macro("CR3")
 #pragma push_macro("CR4")
+#endif
 
 CV_REGISTER(ERR, 30000)
 CV_REGISTER(TEB, 30001)
@@ -424,11 +429,14 @@ CV_REGISTER(AMD64_K5, 763)
 CV_REGISTER(AMD64_K6, 764)
 CV_REGISTER(AMD64_K7, 765)
 
+#if defined(__tsuki__)
+#else
 #pragma pop_macro("CR0")
 #pragma pop_macro("CR1")
 #pragma pop_macro("CR2")
 #pragma pop_macro("CR3")
 #pragma pop_macro("CR4")
+#endif
 
 #endif // defined(CV_REGISTERS_ALL) || defined(CV_REGISTERS_X86)
 
@@ -590,10 +598,15 @@ CV_REGISTER(ARM_NQ15, 415)
 
 // arm64intr.h from MSVC defines ARM64_FPSR and ARM64_FPCR, which conflicts with
 // these declarations.
+#if defined(__tsuki__)
+// The Nocturne dialect has no push_macro, and no Nocturne header defines
+// these names.
+#else
 #pragma push_macro("ARM64_FPSR")
 #pragma push_macro("ARM64_FPCR")
 #undef ARM64_FPSR
 #undef ARM64_FPCR
+#endif
 
 // ARM64 registers
 
@@ -854,8 +867,11 @@ CV_REGISTER(ARM64_H29, 299)
 CV_REGISTER(ARM64_H30, 300)
 CV_REGISTER(ARM64_H31, 301)
 
+#if defined(__tsuki__)
+#else
 #pragma pop_macro("ARM64_FPSR")
 #pragma pop_macro("ARM64_FPCR")
+#endif
 
 #endif // defined(CV_REGISTERS_ALL) || defined(CV_REGISTERS_ARM64)
 

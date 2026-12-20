@@ -16,6 +16,10 @@
 #include "src/__support/macros/attributes.h" // LIBC_INLINE
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <stdckdint.h>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 
 // Create a bitmask with the count right-most bits set to 1, and all other bits
@@ -61,7 +65,9 @@ mask_leading_zeros() {
 // Returns whether 'a + b' overflows, the result is stored in 'res'.
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr bool add_overflow(T a, T b, T &res) {
-#if __has_builtin(__builtin_add_overflow)
+#if defined(__tsuki__)
+  return ckd_add(&res, a, b);
+#elif __has_builtin(__builtin_add_overflow)
   return __builtin_add_overflow(a, b, &res);
 #else
   res = a + b;
@@ -72,7 +78,9 @@ template <typename T>
 // Returns whether 'a - b' overflows, the result is stored in 'res'.
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr bool sub_overflow(T a, T b, T &res) {
-#if __has_builtin(__builtin_sub_overflow)
+#if defined(__tsuki__)
+  return ckd_sub(&res, a, b);
+#elif __has_builtin(__builtin_sub_overflow)
   return __builtin_sub_overflow(a, b, &res);
 #else
   res = a - b;
@@ -82,7 +90,9 @@ template <typename T>
 
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr bool mul_overflow(T a, T b, T &res) {
-#if __has_builtin(__builtin_mul_overflow)
+#if defined(__tsuki__)
+  return ckd_mul(&res, a, b);
+#elif __has_builtin(__builtin_mul_overflow)
   return __builtin_mul_overflow(a, b, &res);
 #else
   T max = cpp::numeric_limits<T>::max();
@@ -106,7 +116,8 @@ template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, T>
 add_with_carry(T a, T b, T carry_in, T &carry_out) {
   if (!cpp::is_constant_evaluated()) {
-#if __has_builtin(__builtin_addcb)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_addcb)
     RETURN_IF(unsigned char, __builtin_addcb)
 #elif __has_builtin(__builtin_addcs)
     RETURN_IF(unsigned short, __builtin_addcs)
@@ -132,7 +143,8 @@ template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, T>
 sub_with_borrow(T a, T b, T carry_in, T &carry_out) {
   if (!cpp::is_constant_evaluated()) {
-#if __has_builtin(__builtin_subcb)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_subcb)
     RETURN_IF(unsigned char, __builtin_subcb)
 #elif __has_builtin(__builtin_subcs)
     RETURN_IF(unsigned short, __builtin_subcs)

@@ -892,7 +892,9 @@ private:
 public:
   template <size_t N>
   constexpr StringLiteral(const char (&Str)[N])
-#if defined(__clang__) && __has_attribute(enable_if)
+#if defined(__tsuki__)
+// The Nocturne dialect has no enable_if; the length is not checked.
+#elif defined(__clang__) && __has_attribute(enable_if)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wgcc-compat"
       __attribute((enable_if(__builtin_strlen(Str) == N - 1,

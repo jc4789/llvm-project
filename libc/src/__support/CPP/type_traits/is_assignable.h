@@ -20,12 +20,21 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 namespace is_assignable_detail {
 
-#if LIBC_HAS_BUILTIN_IS_ASSIGNABLE
+#if defined(__tsuki__)
+
+template <typename T, typename U>
+struct is_assignable_impl : public bool_constant<std::is_assignable_v<T, U>> {};
+
+#elif LIBC_HAS_BUILTIN_IS_ASSIGNABLE
 
 template <typename T, typename U>
 struct is_assignable_impl : public bool_constant<__is_assignable(T, U)> {};

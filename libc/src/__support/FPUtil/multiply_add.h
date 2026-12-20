@@ -54,7 +54,9 @@ namespace fputil {
 
 #ifdef LIBC_TARGET_CPU_HAS_FMA_FLOAT
 LIBC_INLINE float multiply_add(float x, float y, float z) {
-#if __has_builtin(__builtin_elementwise_fma)
+#if defined(__tsuki__)
+  return nocturne_vector_fma(x, y, z);
+#elif __has_builtin(__builtin_elementwise_fma)
   return __builtin_elementwise_fma(x, y, z);
 #else
   return __builtin_fmaf(x, y, z);
@@ -64,7 +66,9 @@ LIBC_INLINE float multiply_add(float x, float y, float z) {
 
 #ifdef LIBC_TARGET_CPU_HAS_FMA_DOUBLE
 LIBC_INLINE double multiply_add(double x, double y, double z) {
-#if __has_builtin(__builtin_elementwise_fma)
+#if defined(__tsuki__)
+  return nocturne_vector_fma(x, y, z);
+#elif __has_builtin(__builtin_elementwise_fma)
   return __builtin_elementwise_fma(x, y, z);
 #else
   return __builtin_fma(x, y, z);

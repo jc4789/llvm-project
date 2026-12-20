@@ -21,6 +21,10 @@
 #include "src/__support/uint128.h" // UInt128
 #include <stddef.h>                // size_t
 
+#if defined(__tsuki__)
+#include <utility> // std::unreachable
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 
 LIBC_INLINE constexpr uint8_t operator""_u8(unsigned long long value) {
@@ -88,7 +92,11 @@ template <typename T, int base> struct DigitBuffer {
       // compiler as it is not executable. This is preferable over `assert` that
       // will only trigger in debug mode. Also we can't use `static_assert`
       // because `value` and `size` are not constant.
+#if defined(__tsuki__)
+      std::unreachable(); // invalid or too many characters.
+#else
       __builtin_unreachable(); // invalid or too many characters.
+#endif
     }
     digits[size] = value;
     ++size;

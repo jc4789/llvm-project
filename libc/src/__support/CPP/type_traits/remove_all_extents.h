@@ -13,11 +13,20 @@
 
 #include <stddef.h> // size_t
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // remove_all_extents
-#if __has_builtin(__remove_all_extents)
+#if defined(__tsuki__)
+template <typename T>
+using remove_all_extents_t = std::remove_all_extents_t<T>;
+template <typename T>
+struct remove_all_extents : cpp::type_identity<remove_all_extents_t<T>> {};
+#elif __has_builtin(__remove_all_extents)
 template <typename T> using remove_all_extents_t = __remove_all_extents(T);
 template <typename T>
 struct remove_all_extents : cpp::type_identity<remove_all_extents_t<T>> {};

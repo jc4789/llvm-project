@@ -17,7 +17,11 @@
 //
 // TODO: Update C23 `_Float128` type detection again when clang supports it.
 //   https://github.com/llvm/llvm-project/issues/80195
-#if defined(__STDC_IEC_60559_BFP__) && !defined(__clang__) &&                  \
+#if defined(__tsuki__)
+// tsuki has C23's _Float128 (Annex H) in C and C++.
+#define LIBC_TYPES_HAS_FLOAT128
+typedef _Float128 float128;
+#elif defined(__STDC_IEC_60559_BFP__) && !defined(__clang__) &&                \
     !defined(__cplusplus)
 #define LIBC_TYPES_HAS_FLOAT128
 typedef _Float128 float128;

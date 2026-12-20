@@ -23,6 +23,10 @@
 #include <limits>
 #include <type_traits>
 
+#if defined(__tsuki__)
+#include <stdckdint.h>
+#endif
+
 namespace llvm {
 /// Some template parameter helpers to optimize for bitwidth, for functions that
 /// take multiple arguments.
@@ -116,19 +120,23 @@ static const unsigned char BitReverseTable256[256] = {
 
 /// Reverse the bits in \p Val.
 template <typename T> constexpr T reverseBits(T Val) {
-#if __has_builtin(__builtin_bitreverse8)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_bitreverse8)
   if constexpr (std::is_same_v<T, uint8_t>)
     return __builtin_bitreverse8(Val);
 #endif
-#if __has_builtin(__builtin_bitreverse16)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_bitreverse16)
   if constexpr (std::is_same_v<T, uint16_t>)
     return __builtin_bitreverse16(Val);
 #endif
-#if __has_builtin(__builtin_bitreverse32)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_bitreverse32)
   if constexpr (std::is_same_v<T, uint32_t>)
     return __builtin_bitreverse32(Val);
 #endif
-#if __has_builtin(__builtin_bitreverse64)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_bitreverse64)
   if constexpr (std::is_same_v<T, uint64_t>)
     return __builtin_bitreverse64(Val);
 #endif
@@ -699,7 +707,9 @@ LLVM_ABI extern const float huge_valf;
 /// returning true if overflow occurred.
 template <typename T>
 std::enable_if_t<std::is_signed_v<T>, T> AddOverflow(T X, T Y, T &Result) {
-#if __has_builtin(__builtin_add_overflow)
+#if defined(__tsuki__)
+  return ckd_add(&Result, X, Y);
+#elif __has_builtin(__builtin_add_overflow)
   return __builtin_add_overflow(X, Y, &Result);
 #else
   // Perform the unsigned addition.
@@ -725,7 +735,9 @@ std::enable_if_t<std::is_signed_v<T>, T> AddOverflow(T X, T Y, T &Result) {
 /// result, returning true if an overflow occurred.
 template <typename T>
 std::enable_if_t<std::is_signed_v<T>, T> SubOverflow(T X, T Y, T &Result) {
-#if __has_builtin(__builtin_sub_overflow)
+#if defined(__tsuki__)
+  return ckd_sub(&Result, X, Y);
+#elif __has_builtin(__builtin_sub_overflow)
   return __builtin_sub_overflow(X, Y, &Result);
 #else
   // Perform the unsigned addition.
@@ -751,7 +763,9 @@ std::enable_if_t<std::is_signed_v<T>, T> SubOverflow(T X, T Y, T &Result) {
 /// result, returning true if an overflow occurred.
 template <typename T>
 std::enable_if_t<std::is_signed_v<T>, T> MulOverflow(T X, T Y, T &Result) {
-#if __has_builtin(__builtin_mul_overflow)
+#if defined(__tsuki__)
+  return ckd_mul(&Result, X, Y);
+#elif __has_builtin(__builtin_mul_overflow)
   return __builtin_mul_overflow(X, Y, &Result);
 #else
   // Perform the unsigned multiplication on absolute values.

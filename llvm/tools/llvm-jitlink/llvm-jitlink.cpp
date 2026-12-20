@@ -368,7 +368,7 @@ static cl::opt<std::string> WaitingOnGraphReplay(
 
 static ExitOnError ExitOnErr;
 
-static LLVM_ATTRIBUTE_USED void linkComponents() {
+LLVM_ATTRIBUTE_USED static void linkComponents() {
   errs() << "Linking in runtime functions\n"
          << (void *)&llvm_orc_registerEHFrameSectionAllocAction << '\n'
          << (void *)&llvm_orc_deregisterEHFrameSectionAllocAction << '\n'

@@ -21,7 +21,8 @@
 \*===----------------------------------------------------------------------===*/
 #include <string.h>
 
-#ifdef _MSC_VER
+#if defined(__tsuki__)
+#elif defined(_MSC_VER)
 #define PACKED(...) __pragma(pack(push,1)) __VA_ARGS__ __pragma(pack(pop))
 #else
 #define PACKED(...) __VA_ARGS__ __attribute__((__packed__))
@@ -44,6 +45,59 @@
 
 namespace llvm {
 namespace memprof {
+// The Nocturne dialect packs each definition with [[nocturne::packed]].
+#if defined(__tsuki__)
+// A struct describing the header used for the raw binary memprof profile format.
+struct [[nocturne::packed]] Header {
+  uint64_t Magic;
+  uint64_t Version;
+  uint64_t TotalSize;
+  uint64_t SegmentOffset;
+  uint64_t MIBOffset;
+  uint64_t StackOffset;
+};
+
+// A struct describing the information necessary to describe a /proc/maps
+// segment entry for a particular binary/library identified by its build id.
+struct [[nocturne::packed]] SegmentEntry {
+  uint64_t Start;
+  uint64_t End;
+  uint64_t Offset;
+  uint64_t BuildIdSize;
+  uint8_t BuildId[MEMPROF_BUILDID_MAX_SIZE] = {0};
+
+  // This constructor is only used in tests so don't set the BuildId.
+  SegmentEntry(uint64_t S, uint64_t E, uint64_t O)
+      : Start(S), End(E), Offset(O), BuildIdSize(0) {}
+
+  SegmentEntry(const SegmentEntry& S) {
+    Start = S.Start;
+    End = S.End;
+    Offset = S.Offset;
+    BuildIdSize = S.BuildIdSize;
+    memcpy(BuildId, S.BuildId, S.BuildIdSize);
+  }
+
+  SegmentEntry& operator=(const SegmentEntry& S) {
+    Start = S.Start;
+    End = S.End;
+    Offset = S.Offset;
+    BuildIdSize = S.BuildIdSize;
+    memcpy(BuildId, S.BuildId, S.BuildIdSize);
+    return *this;
+  }
+
+  bool operator==(const SegmentEntry& S) const {
+    return Start == S.Start && End == S.End && Offset == S.Offset &&
+           BuildIdSize == S.BuildIdSize &&
+           memcmp(BuildId, S.BuildId, S.BuildIdSize) == 0;
+  }
+};
+static_assert(alignof(Header) == 1 && sizeof(Header) == 6 * sizeof(uint64_t));
+static_assert(alignof(SegmentEntry) == 1 &&
+              sizeof(SegmentEntry) ==
+                  4 * sizeof(uint64_t) + MEMPROF_BUILDID_MAX_SIZE);
+#else
 // A struct describing the header used for the raw binary memprof profile format.
 PACKED(struct Header {
   uint64_t Magic;
@@ -90,6 +144,7 @@ PACKED(struct SegmentEntry {
            memcmp(BuildId, S.BuildId, S.BuildIdSize) == 0;
   }
 });
+#endif
 
 // Packed struct definition for MSVC. We can't use the PACKED macro defined in
 // MemProfData.inc since it would mean we are embedding a directive (the
@@ -102,7 +157,11 @@ __pragma(pack(push,1))
 // runtime context. This struct is shared between the compiler-rt runtime and
 // the raw profile reader. The indexed format uses a separate, self-describing
 // backwards compatible format.
+#if defined(__tsuki__)
+struct [[nocturne::packed]] MemInfoBlock{
+#else
 struct MemInfoBlock{
+#endif
 
 #define MIBEntryDef(NameTag, Name, Type) Type Name;
 #include "MIBEntryDef.inc"
@@ -222,7 +281,14 @@ void Merge(const MemInfoBlock &newMIB) {
   }
 }
 
-#ifdef _MSC_VER
+#if defined(__tsuki__)
+};
+static_assert(alignof(MemInfoBlock) == 1 && sizeof(MemInfoBlock) == 0
+#define MIBEntryDef(NameTag, Name, Type) + sizeof(Type)
+#include "MIBEntryDef.inc"
+#undef MIBEntryDef
+);
+#elif defined(_MSC_VER)
 } __pragma(pack(pop));
 #else
 } __attribute__((__packed__));

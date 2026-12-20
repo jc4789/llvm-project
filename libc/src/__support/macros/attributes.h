@@ -20,17 +20,26 @@
 #include "config.h"
 #include "properties/architectures.h"
 
-#ifndef __has_attribute
+#if defined(__tsuki__)
+#elif !defined(__has_attribute)
 #define __has_attribute(x) 0
 #endif
 
 #define LIBC_INLINE inline
 #define LIBC_INLINE_VAR inline
 #define LIBC_INLINE_ASM __asm__ __volatile__
+#if defined(__tsuki__)
+#define LIBC_UNUSED [[maybe_unused]]
+#else
 #define LIBC_UNUSED __attribute__((unused))
+#endif
 
+// tsuki: the standard library's std::is_constant_evaluated, std::bit_cast and
+// <type_traits> (CPP/).
 #ifndef LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED
-#if (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 900)) ||       \
+#if defined(__tsuki__)
+#define LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED 1
+#elif (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 900)) ||       \
     (defined(LIBC_COMPILER_IS_CLANG) && LIBC_COMPILER_CLANG_VER >= 900)
 #define LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED 1
 #else
@@ -41,7 +50,9 @@
 #endif // LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED
 
 #ifndef LIBC_HAS_BUILTIN_BIT_CAST
-#if __has_builtin(__builtin_bit_cast) || defined(LIBC_COMPILER_IS_MSVC)
+#if defined(__tsuki__)
+#define LIBC_HAS_BUILTIN_BIT_CAST 1
+#elif __has_builtin(__builtin_bit_cast) || defined(LIBC_COMPILER_IS_MSVC)
 #define LIBC_HAS_BUILTIN_BIT_CAST 1
 #else
 #define LIBC_HAS_BUILTIN_BIT_CAST 0
@@ -86,7 +97,9 @@
 #endif // LIBC_USE_CONSTEXPR
 
 #ifndef LIBC_HAS_BUILTIN_IS_ASSIGNABLE
-#if (__has_builtin(__is_assignable) ||                                         \
+#if defined(__tsuki__)
+#define LIBC_HAS_BUILTIN_IS_ASSIGNABLE 1
+#elif (__has_builtin(__is_assignable) ||                                         \
      (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 800)))
 #define LIBC_HAS_BUILTIN_IS_ASSIGNABLE 1
 #else
@@ -95,7 +108,9 @@
 #endif // LIBC_HAS_BUILTIN_IS_ASSIGNABLE
 
 #ifndef LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE
-#if (__has_builtin(__is_constructible) ||                                      \
+#if defined(__tsuki__)
+#define LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE 1
+#elif (__has_builtin(__is_constructible) ||                                      \
      (defined(LIBC_COMPILER_IS_GCC) && (LIBC_COMPILER_GCC_VER >= 800)))
 #define LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE 1
 #else
@@ -142,20 +157,26 @@ LIBC_THREAD_MODE_EXTERNAL.
 #define LIBC_CONSTINIT
 #endif
 
-#if defined(__clang__) && __has_attribute(preferred_type)
+#if defined(__tsuki__)
+#define LIBC_PREFERED_TYPE(TYPE)
+#elif defined(__clang__) && __has_attribute(preferred_type)
 #define LIBC_PREFERED_TYPE(TYPE) [[clang::preferred_type(TYPE)]]
 #else
 #define LIBC_PREFERED_TYPE(TYPE)
 #endif
 
-#if __has_cpp_attribute(clang::ext_vector_type) &&                            \
+#if defined(__tsuki__)
+#define LIBC_HAS_VECTOR_TYPE 0
+#elif __has_attribute(ext_vector_type) &&                                        \
     LIBC_HAS_FEATURE(ext_vector_type_boolean)
 #define LIBC_HAS_VECTOR_TYPE 1
 #else
 #define LIBC_HAS_VECTOR_TYPE 0
 #endif
 
-#if __has_attribute(no_sanitize)
+#if defined(__tsuki__)
+#define LIBC_NO_SANITIZE_OOB_ACCESS
+#elif __has_attribute(no_sanitize)
 // Disable regular and hardware-supported ASan for functions that may
 // intentionally make out-of-bounds access. Disable TSan as well, as it detects
 // out-of-bounds accesses to heap memory.

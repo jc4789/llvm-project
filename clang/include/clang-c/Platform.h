@@ -38,7 +38,9 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
   #define CINDEX_LINKAGE
 #endif
 
-#ifdef __GNUC__
+#if defined(__tsuki__)
+  #define CINDEX_DEPRECATED [[deprecated]]
+#elif defined(__GNUC__)
   #define CINDEX_DEPRECATED __attribute__((deprecated))
 #else
   #ifdef _MSC_VER

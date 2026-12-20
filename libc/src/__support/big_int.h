@@ -37,7 +37,11 @@ template <> struct half_width<uint32_t> : cpp::type_identity<uint16_t> {};
 #ifdef LIBC_TYPES_HAS_INT64
 template <> struct half_width<uint64_t> : cpp::type_identity<uint32_t> {};
 #ifdef LIBC_TYPES_HAS_INT128
+#if defined(__tsuki__)
+template <> struct half_width<uint128_t> : cpp::type_identity<uint64_t> {};
+#else
 template <> struct half_width<__uint128_t> : cpp::type_identity<uint64_t> {};
+#endif
 #endif // LIBC_TYPES_HAS_INT128
 #endif // LIBC_TYPES_HAS_INT64
 template <typename T> using half_width_t = typename half_width<T>::type;
@@ -90,7 +94,11 @@ LIBC_INLINE constexpr DoubleWide<word> mul2(word a, word b) {
 #endif
 #ifdef LIBC_TYPES_HAS_INT128
   else if constexpr (cpp::is_same_v<word, uint64_t>) {
+#if defined(__tsuki__)
+    return split<uint128_t>(uint128_t(a) * uint128_t(b));
+#else
     return split<__uint128_t>(__uint128_t(a) * __uint128_t(b));
+#endif
   }
 #endif
   else {
@@ -261,7 +269,11 @@ LIBC_INLINE constexpr cpp::array<word, N> shift(cpp::array<word, N> array,
   constexpr size_t TOTAL_BITS = N * WORD_BITS;
   if constexpr (TOTAL_BITS == 128 &&
                 __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) {
+#if defined(__tsuki__)
+    using type = cpp::conditional_t<is_signed, int128_t, uint128_t>;
+#else
     using type = cpp::conditional_t<is_signed, __int128_t, __uint128_t>;
+#endif
     auto tmp = cpp::bit_cast<type>(array);
     if constexpr (direction == LEFT)
       tmp <<= offset;
@@ -292,7 +304,9 @@ LIBC_INLINE constexpr cpp::array<word, N> shift(cpp::array<word, N> array,
   };
   const size_t index_offset = offset / WORD_BITS;
   const size_t bit_offset = offset % WORD_BITS;
-#ifdef LIBC_COMPILER_IS_CLANG
+#if defined(__tsuki__)
+  [[assume(index_offset < N)]];
+#elif defined(LIBC_COMPILER_IS_CLANG)
   __builtin_assume(index_offset < N);
 #endif
   cpp::array<word, N> out = {};

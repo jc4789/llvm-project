@@ -22,13 +22,18 @@
 
 // Workaround for compilers that do not support builtin detection.
 // FIXME: This is only required for the GPU portion which should be moved.
-#ifndef __has_builtin
+// tsuki in the Nocturne dialect has none of the GNU and clang extensions, nor
+// their probes.
+#if defined(__tsuki__)
+#elif !defined(__has_builtin)
 #define __has_builtin(b) 0
 #endif
 
 // Compiler feature-detection.
 // clang.llvm.org/docs/LanguageExtensions.html#has-feature-and-has-extension
-#ifdef __has_feature
+#if defined(__tsuki__)
+#define LIBC_HAS_FEATURE(f) 0
+#elif defined(__has_feature)
 #define LIBC_HAS_FEATURE(f) __has_feature(f)
 #else
 #define LIBC_HAS_FEATURE(f) 0

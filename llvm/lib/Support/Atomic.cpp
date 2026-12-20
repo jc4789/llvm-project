@@ -23,8 +23,9 @@ using namespace llvm;
 #undef MemoryFence
 #endif
 
-#if defined(__GNUC__) || defined(__clang__) ||                                   \
-    (defined(__IBMCPP__) && __IBMCPP__ >= 1210)
+#if defined(__tsuki__)
+#include <atomic>
+#elif defined(__GNUC__) || (defined(__IBMCPP__) && __IBMCPP__ >= 1210)
 #define GNU_ATOMICS
 #endif
 
@@ -32,7 +33,9 @@ void sys::MemoryFence() {
 #if LLVM_HAS_ATOMICS == 0
   return;
 #else
-#  if defined(GNU_ATOMICS)
+#  if defined(__tsuki__)
+  std::atomic_thread_fence(std::memory_order_seq_cst);
+#  elif defined(GNU_ATOMICS)
   __sync_synchronize();
 #  elif defined(_MSC_VER)
   MemoryBarrier();
@@ -50,6 +53,10 @@ sys::cas_flag sys::CompareAndSwap(volatile sys::cas_flag* ptr,
   if (result == old_value)
     *ptr = new_value;
   return result;
+#elif defined(__tsuki__)
+  std::atomic_ref<sys::cas_flag> Flag(*const_cast<sys::cas_flag *>(ptr));
+  Flag.compare_exchange_strong(old_value, new_value);
+  return old_value;
 #elif defined(GNU_ATOMICS)
   return __sync_val_compare_and_swap(ptr, old_value, new_value);
 #elif defined(_MSC_VER)

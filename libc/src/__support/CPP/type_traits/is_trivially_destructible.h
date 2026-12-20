@@ -13,11 +13,19 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_trivially_destructible
-#if __has_builtin(__is_trivially_destructible)
+#if defined(__tsuki__)
+template <typename T>
+struct is_trivially_destructible
+    : public bool_constant<std::is_trivially_destructible_v<T>> {};
+#elif __has_builtin(__is_trivially_destructible)
 template <typename T>
 struct is_trivially_destructible
     : public bool_constant<__is_trivially_destructible(T)> {};

@@ -25,7 +25,9 @@
 using namespace llvm;
 
 uintptr_t llvm::getStackPointer() {
-#if __GNUC__ || __has_builtin(__builtin_frame_address)
+#if defined(__tsuki__)
+  return (uintptr_t)nocturne_frame_address();
+#elif __GNUC__ || __has_builtin(__builtin_frame_address)
   return (uintptr_t)__builtin_frame_address(0);
 #elif defined(_MSC_VER)
   return (uintptr_t)_AddressOfReturnAddress();

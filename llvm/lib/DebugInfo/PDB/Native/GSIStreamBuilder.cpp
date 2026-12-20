@@ -77,6 +77,16 @@ struct llvm::pdb::SymbolDenseMapInfo {
 };
 
 namespace {
+#if defined(__tsuki__)
+struct [[nocturne::packed]] PublicSym32Layout {
+  RecordPrefix Prefix;
+  PublicSym32Header Pub;
+  // char Name[];
+};
+static_assert(alignof(PublicSym32Layout) == 1 &&
+              sizeof(PublicSym32Layout) ==
+                  sizeof(RecordPrefix) + sizeof(PublicSym32Header));
+#else
 LLVM_PACKED_START
 struct PublicSym32Layout {
   RecordPrefix Prefix;
@@ -84,6 +94,7 @@ struct PublicSym32Layout {
   // char Name[];
 };
 LLVM_PACKED_END
+#endif
 } // namespace
 
 // Calculate how much memory this public needs when serialized.

@@ -2247,11 +2247,29 @@ const uint32_t PPC_THREAD_STATE_COUNT =
 // Define a union of all load command structs
 #define LOAD_COMMAND_STRUCT(LCStruct) LCStruct LCStruct##_data;
 
+#if defined(__tsuki__)
+union [[nocturne::packed]] alignas(4) macho_load_command {
+#include "llvm/BinaryFormat/MachO.def"
+};
+// The layout of the packed union: the largest member's size, rounded up to the
+// union's alignment.
+#define LOAD_COMMAND_STRUCT(LCStruct) sizeof(LCStruct),
+static_assert(alignof(macho_load_command) == 4 &&
+              sizeof(macho_load_command) == [] {
+                size_t Largest = 0;
+                for (size_t Size : {
+#include "llvm/BinaryFormat/MachO.def"
+                     })
+                  Largest = Size > Largest ? Size : Largest;
+                return (Largest + 3) / 4 * 4;
+              }());
+#else
 LLVM_PACKED_START
 union alignas(4) macho_load_command {
 #include "llvm/BinaryFormat/MachO.def"
 };
 LLVM_PACKED_END
+#endif
 
 inline void swapStruct(dyld_chained_fixups_header &C) {
   sys::swapByteOrder(C.fixups_version);

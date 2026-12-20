@@ -43,6 +43,9 @@
 #include "llvm/Support/Endian.h"
 
 #include <stdlib.h>
+#if defined(__tsuki__)
+#include <bit>
+#endif
 
 #if !defined(LLVM_XXH_USE_NEON)
 #if (defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)) &&      \
@@ -509,7 +512,10 @@ uint64_t llvm::xxh3_64bits(const uint8_t *in, size_t len) {
  *   @p x and @p r may be evaluated multiple times.
  * @return The rotated result.
  */
-#if __has_builtin(__builtin_rotateleft32) &&                                   \
+#if defined(__tsuki__)
+#define XXH_rotl32(x, r) std::rotl(static_cast<uint32_t>(x), r)
+#define XXH_rotl64(x, r) std::rotl(static_cast<uint64_t>(x), r)
+#elif __has_builtin(__builtin_rotateleft32) &&                                 \
     __has_builtin(__builtin_rotateleft64)
 #define XXH_rotl32 __builtin_rotateleft32
 #define XXH_rotl64 __builtin_rotateleft64
@@ -550,7 +556,15 @@ static XXH128_hash_t XXH_mult64to128(uint64_t lhs, uint64_t rhs) {
    * In that case it is best to use the portable one.
    * https://github.com/Cyan4973/xxHash/issues/211#issuecomment-515575677
    */
-#if (defined(__GNUC__) || defined(__clang__)) && !defined(__wasm__) &&         \
+#if defined(__tsuki__)
+
+  uint128_t const product = (uint128_t)lhs * (uint128_t)rhs;
+  XXH128_hash_t r128;
+  r128.low64 = (uint64_t)(product);
+  r128.high64 = (uint64_t)(product >> 64);
+  return r128;
+
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(__wasm__) &&         \
         defined(__SIZEOF_INT128__) ||                                          \
     (defined(_INTEGRAL_MAX_BITS) && _INTEGRAL_MAX_BITS >= 128)
 

@@ -12,13 +12,24 @@
 #include "src/__support/CPP/type_traits/remove_all_extents.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
+#if defined(__tsuki__)
+template <class T>
+struct has_unique_object_representations
+    : public integral_constant<bool, std::has_unique_object_representations_v<
+                                         remove_all_extents_t<T>>> {};
+#else
 template <class T>
 struct has_unique_object_representations
     : public integral_constant<bool, __has_unique_object_representations(
                                          remove_all_extents_t<T>)> {};
+#endif
 
 template <class T>
 LIBC_INLINE_VAR constexpr bool has_unique_object_representations_v =

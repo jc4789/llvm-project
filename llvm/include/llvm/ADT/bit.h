@@ -21,7 +21,9 @@
 #include <limits>
 #include <type_traits>
 
-#if !__has_builtin(__builtin_bit_cast)
+#if defined(__tsuki__)
+#include <bit>
+#elif !__has_builtin(__builtin_bit_cast)
 #include <cstring>
 #endif
 
@@ -89,7 +91,9 @@ template <
     typename = std::enable_if_t<std::is_trivially_copyable<To>::value>,
     typename = std::enable_if_t<std::is_trivially_copyable<From>::value>>
 [[nodiscard]] inline To bit_cast(const From &from) noexcept {
-#if __has_builtin(__builtin_bit_cast)
+#if defined(__tsuki__)
+  return std::bit_cast<To>(from);
+#elif __has_builtin(__builtin_bit_cast)
   return __builtin_bit_cast(To, from);
 #else
   To to;
@@ -101,6 +105,10 @@ template <
 /// Reverses the bytes in the given integer value V.
 template <typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
 [[nodiscard]] constexpr T byteswap(T V) noexcept {
+#if defined(__tsuki__)
+  static_assert(sizeof(T) <= 8, "Don't know how to handle the given type.");
+  return std::byteswap(V);
+#else
   if constexpr (sizeof(T) == 1) {
     return V;
   } else if constexpr (sizeof(T) == 2) {
@@ -144,6 +152,7 @@ template <typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
     static_assert(!sizeof(T *), "Don't know how to handle the given type.");
     return 0;
   }
+#endif
 }
 
 template <typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
@@ -158,6 +167,9 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
   static_assert(std::is_unsigned_v<T>, "T must be an unsigned integer type");
   static_assert(sizeof(T) <= 8, "T must be 8 bytes or less");
 
+#if defined(__tsuki__)
+  return std::popcount(Value);
+#else
   if constexpr (sizeof(T) <= 4) {
 #if defined(__GNUC__)
     return (int)__builtin_popcount(Value);
@@ -178,6 +190,7 @@ template <typename T> [[nodiscard]] constexpr int popcount(T Value) noexcept {
     return int((uint64_t)(V * 0x0101010101010101ULL) >> 56);
 #endif
   }
+#endif
 }
 
 /// Count number of 0's from the least significant bit to the most
@@ -208,6 +221,9 @@ template <typename T> [[nodiscard]] int countr_zero(T Val) {
   if (!Val)
     return std::numeric_limits<T>::digits;
 
+#if defined(__tsuki__)
+  return std::countr_zero(Val);
+#else
   // Use the intrinsic if available.
   if constexpr (sizeof(T) <= 4) {
 #if __has_builtin(__builtin_ctz) || defined(__GNUC__)
@@ -228,6 +244,7 @@ template <typename T> [[nodiscard]] int countr_zero(T Val) {
   }
 
   return countr_zero_constexpr(Val);
+#endif
 }
 
 /// Count number of 0's from the most significant bit to the least
@@ -270,11 +287,13 @@ template <typename T> [[nodiscard]] int countl_zero(T Val) {
   if (!Val)
     return BitWidth;
 
+#if defined(__tsuki__)
+  return std::countl_zero(Val);
+#else
   // Use the intrinsic if available.
   if constexpr (sizeof(T) <= 4) {
 #if __has_builtin(__builtin_clz) || defined(__GNUC__)
-    constexpr int Padding =
-        std::numeric_limits<unsigned int>::digits - BitWidth;
+    constexpr int Padding = std::numeric_limits<uint32_t>::digits - BitWidth;
     return __builtin_clz(Val) - Padding;
 #elif defined(_MSC_VER)
     unsigned long Index;
@@ -292,6 +311,7 @@ template <typename T> [[nodiscard]] int countl_zero(T Val) {
   }
 
   return countl_zero_constexpr(Val);
+#endif
 }
 
 /// Count the number of ones from the most significant bit to the first

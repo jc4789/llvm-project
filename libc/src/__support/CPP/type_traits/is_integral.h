@@ -29,10 +29,14 @@ public:
   LIBC_INLINE_VAR static constexpr bool value =
       __is_unqualified_any_of<T,
 #ifdef __nocturne__
-                              __int32, unsigned __int32,
+                              int32_t, uint32_t,
 #endif
 #ifdef LIBC_TYPES_HAS_INT128
+#if defined(__tsuki__)
+                              int128_t, uint128_t,
+#else
                               __int128_t, __uint128_t,
+#endif
 #endif
 #ifdef __cpp_char8_t
                               char8_t,

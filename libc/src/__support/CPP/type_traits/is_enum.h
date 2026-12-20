@@ -12,11 +12,19 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_enum
+#if defined(__tsuki__)
+template <typename T> struct is_enum : bool_constant<std::is_enum_v<T>> {};
+#else
 template <typename T> struct is_enum : bool_constant<__is_enum(T)> {};
+#endif
 template <typename T>
 LIBC_INLINE_VAR constexpr bool is_enum_v = is_enum<T>::value;
 

@@ -19,16 +19,24 @@
 #include "src/__support/macros/properties/compiler.h"
 #include "src/__support/macros/sanitizer.h"
 
+#if defined(__tsuki__)
+#include <bit>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
-#if __has_builtin(__builtin_memcpy_inline)
+#if defined(__tsuki__)
+#elif __has_builtin(__builtin_memcpy_inline)
 #define LLVM_LIBC_HAS_BUILTIN_MEMCPY_INLINE
 #endif
 
 template <unsigned N>
 LIBC_INLINE constexpr void inline_copy(const char *from, char *to) {
-#if __has_builtin(__builtin_memcpy_inline) &&                                  \
+#if defined(__tsuki__)
+  for (unsigned i = 0; i < N; ++i)
+    to[i] = from[i];
+#elif __has_builtin(__builtin_memcpy_inline) &&                                \
     defined(LIBC_HAS_BUILTIN_IS_CONSTANT_EVALUATED)
   if (cpp::is_constant_evaluated())
     for (unsigned i = 0; i < N; ++i)
@@ -51,7 +59,9 @@ LIBC_INLINE static constexpr cpp::enable_if_t<
         cpp::is_trivially_copyable<From>::value,
     To>
 bit_cast(const From &from) {
-#if LIBC_HAS_BUILTIN_BIT_CAST
+#if defined(__tsuki__)
+  return std::bit_cast<To>(from);
+#elif LIBC_HAS_BUILTIN_BIT_CAST
   return __builtin_bit_cast(To, from);
 #else
   To to{};
@@ -97,7 +107,13 @@ has_single_bit(T value) {
 ///
 /// Returns cpp::numeric_limits<T>::digits on an input of 0.
 // clang-19+, gcc-14+
-#if __has_builtin(__builtin_ctzg)
+#if defined(__tsuki__)
+template <typename T>
+[[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
+countr_zero(T value) {
+  return std::countr_zero(value);
+}
+#elif __has_builtin(__builtin_ctzg)
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
 countr_zero(T value) {
@@ -146,7 +162,13 @@ ADD_SPECIALIZATION(countr_zero, unsigned long long, __builtin_ctzll)
 ///
 /// Returns cpp::numeric_limits<T>::digits on an input of 0.
 // clang-19+, gcc-14+
-#if __has_builtin(__builtin_clzg)
+#if defined(__tsuki__)
+template <typename T>
+[[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
+countl_zero(T value) {
+  return std::countl_zero(value);
+}
+#elif __has_builtin(__builtin_clzg)
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
 countl_zero(T value) {
@@ -296,7 +318,13 @@ LIBC_INLINE constexpr To bit_or_static_cast(const From &from) {
 ///
 /// Only unsigned integral types are allowed.
 // clang-19+, gcc-14+
-#if __has_builtin(__builtin_popcountg)
+#if defined(__tsuki__)
+template <typename T>
+[[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
+popcount(T value) {
+  return std::popcount(value);
+}
+#elif __has_builtin(__builtin_popcountg)
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
 popcount(T value) {

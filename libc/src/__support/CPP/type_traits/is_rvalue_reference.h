@@ -14,11 +14,18 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_rvalue_reference
-#if __has_builtin(__is_rvalue_reference)
+#if defined(__tsuki__)
+template <typename T>
+struct is_rvalue_reference : bool_constant<std::is_rvalue_reference_v<T>> {};
+#elif __has_builtin(__is_rvalue_reference)
 template <typename T>
 struct is_rvalue_reference : bool_constant<__is_rvalue_reference(T)> {};
 #else

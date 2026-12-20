@@ -447,28 +447,45 @@ CompressedOffloadBundle::compress(compression::Params P,
 
 // Use packed structs to avoid padding, such that the structs map the serialized
 // format.
+#if defined(__tsuki__)
+union [[nocturne::packed]] RawCompressedBundleHeader {
+  struct [[nocturne::packed]] CommonFields {
+#else
 LLVM_PACKED_START
 union RawCompressedBundleHeader {
   struct CommonFields {
+#endif
     support::ulittle32_t Magic;
     support::ulittle16_t Version;
     support::ulittle16_t Method;
   };
 
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] V1Header {
+#else
   struct V1Header {
+#endif
     CommonFields Common;
     support::ulittle32_t UncompressedFileSize;
     support::ulittle64_t Hash;
   };
 
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] V2Header {
+#else
   struct V2Header {
+#endif
     CommonFields Common;
     support::ulittle32_t FileSize;
     support::ulittle32_t UncompressedFileSize;
     support::ulittle64_t Hash;
   };
 
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] V3Header {
+#else
   struct V3Header {
+#endif
     CommonFields Common;
     support::ulittle64_t FileSize;
     support::ulittle64_t UncompressedFileSize;
@@ -480,7 +497,32 @@ union RawCompressedBundleHeader {
   V2Header V2;
   V3Header V3;
 };
+#if defined(__tsuki__)
+// The packed layouts: each field right after the one before.
+static_assert(alignof(RawCompressedBundleHeader::CommonFields) == 1 &&
+              sizeof(RawCompressedBundleHeader::CommonFields) ==
+                  sizeof(RawCompressedBundleHeader::CommonFields::Magic) +
+                      sizeof(RawCompressedBundleHeader::CommonFields::Version) +
+                      sizeof(RawCompressedBundleHeader::CommonFields::Method));
+static_assert(alignof(RawCompressedBundleHeader::V1Header) == 1 &&
+              sizeof(RawCompressedBundleHeader::V1Header) ==
+                  sizeof(RawCompressedBundleHeader::CommonFields) +
+                      sizeof(RawCompressedBundleHeader::V1Header::UncompressedFileSize) +
+                      sizeof(RawCompressedBundleHeader::V1Header::Hash));
+static_assert(alignof(RawCompressedBundleHeader::V2Header) == 1 &&
+              sizeof(RawCompressedBundleHeader::V2Header) ==
+                  sizeof(RawCompressedBundleHeader::CommonFields) + sizeof(RawCompressedBundleHeader::V2Header::FileSize) +
+                      sizeof(RawCompressedBundleHeader::V2Header::UncompressedFileSize) +
+                      sizeof(RawCompressedBundleHeader::V2Header::Hash));
+static_assert(alignof(RawCompressedBundleHeader::V3Header) == 1 &&
+              sizeof(RawCompressedBundleHeader::V3Header) ==
+                  sizeof(RawCompressedBundleHeader::CommonFields) + sizeof(RawCompressedBundleHeader::V3Header::FileSize) +
+                      sizeof(RawCompressedBundleHeader::V3Header::UncompressedFileSize) +
+                      sizeof(RawCompressedBundleHeader::V3Header::Hash));
+static_assert(alignof(RawCompressedBundleHeader) == 1 && sizeof(RawCompressedBundleHeader) == sizeof(RawCompressedBundleHeader::V3Header));
+#else
 LLVM_PACKED_END
+#endif
 
 // Helper method to get header size based on version.
 static size_t getHeaderSize(uint16_t Version) {

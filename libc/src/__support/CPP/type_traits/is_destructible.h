@@ -19,11 +19,18 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_destructible
-#if __has_builtin(__is_destructible) || defined(LIBC_COMPILER_IS_MSVC)
+#if defined(__tsuki__)
+template <typename T>
+struct is_destructible : bool_constant<std::is_destructible_v<T>> {};
+#elif __has_builtin(__is_destructible) || defined(LIBC_COMPILER_IS_MSVC)
 template <typename T>
 struct is_destructible : bool_constant<__is_destructible(T)> {};
 #else

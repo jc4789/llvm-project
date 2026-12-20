@@ -9,7 +9,9 @@
 #include "llvm/ExecutionEngine/Orc/TargetProcess/DefaultHostBootstrapValues.h"
 
 #include "llvm/ExecutionEngine/Orc/Shared/OrcRTBridge.h"
+#if !defined(__nocturne__)
 #include "llvm/ExecutionEngine/Orc/TargetProcess/JITLoaderGDB.h"
+#endif
 #include "llvm/ExecutionEngine/Orc/TargetProcess/RegisterEHFrames.h"
 
 #ifdef __APPLE__
@@ -28,8 +30,10 @@ void addDefaultBootstrapValuesForHostProcess(
   BootstrapSymbols[rt::DeregisterEHFrameSectionAllocActionName] =
       ExecutorAddr::fromPtr(&llvm_orc_deregisterEHFrameSectionAllocAction);
 
+#if !defined(__nocturne__)
   BootstrapSymbols[rt::RegisterJITLoaderGDBAllocActionName] =
       ExecutorAddr::fromPtr(&llvm_orc_registerJITLoaderGDBAllocAction);
+#endif
 
 #ifdef __APPLE__
   if (!dlsym(RTLD_DEFAULT, "__unw_add_find_dynamic_unwind_sections"))

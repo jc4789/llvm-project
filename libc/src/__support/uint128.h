@@ -13,8 +13,16 @@
 #include "src/__support/macros/properties/types.h" // LIBC_TYPES_HAS_INT128
 
 #ifdef LIBC_TYPES_HAS_INT128
+#if defined(__tsuki__)
+using UInt128 = uint128_t;
+#else
 using UInt128 = __uint128_t;
+#endif
+#if defined(__tsuki__)
+using Int128 = int128_t;
+#else
 using Int128 = __int128_t;
+#endif
 #else
 using UInt128 = LIBC_NAMESPACE::UInt<128>;
 using Int128 = LIBC_NAMESPACE::Int<128>;

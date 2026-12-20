@@ -904,6 +904,18 @@ static_assert(sizeof(SectionHeader) == 8,
 
 namespace Names {
 
+#if defined(__tsuki__)
+struct [[nocturne::packed]] HeaderOnDisk {
+  /// Reserved, must be zero.
+  uint32_t Flags;
+  /// The number of data entries.
+  uint32_t Count;
+  /// The total size of the data entries following this header. Each entry is
+  /// 4-byte padded.
+  uint16_t EntriesSizeInBytes;
+};
+static_assert(alignof(HeaderOnDisk) == 1);
+#else
 LLVM_PACKED(struct HeaderOnDisk {
   /// Reserved, must be zero.
   uint32_t Flags;
@@ -913,6 +925,7 @@ LLVM_PACKED(struct HeaderOnDisk {
   /// 4-byte padded.
   uint16_t EntriesSizeInBytes;
 });
+#endif
 
 static_assert(sizeof(HeaderOnDisk) == 10,
               "SourceInfo::Names::HeaderOnDisk size incorrect.");

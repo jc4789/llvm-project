@@ -18,7 +18,35 @@
 #if !defined(LIBC_USE_CONSTEXPR) && (defined(LIBC_TARGET_CPU_HAS_FPU_FLOAT) || \
                                      defined(LIBC_TARGET_CPU_HAS_FPU_DOUBLE))
 
-#if __has_builtin(__builtin_elementwise_sqrt)
+#if defined(__tsuki__)
+
+namespace LIBC_NAMESPACE_DECL {
+namespace fputil {
+
+#ifdef LIBC_TARGET_CPU_HAS_FPU_FLOAT
+template <> LIBC_INLINE float sqrt<float>(float x) {
+  return nocturne_vector_sqrt(x);
+}
+#endif // LIBC_TARGET_CPU_HAS_FPU_FLOAT
+
+#ifdef LIBC_TARGET_CPU_HAS_FPU_DOUBLE
+template <> LIBC_INLINE double sqrt<double>(double x) {
+  return nocturne_vector_sqrt(x);
+}
+#endif // LIBC_TARGET_CPU_HAS_FPU_DOUBLE
+
+// Use 80-bit long double instruction on x86.
+// https://godbolt.org/z/oWEaj6hxK
+#ifdef LIBC_TYPES_LONG_DOUBLE_IS_X86_FLOAT80
+template <> LIBC_INLINE long double sqrt<long double>(long double x) {
+  return nocturne_vector_sqrt(x);
+}
+#endif // LIBC_TYPES_LONG_DOUBLE_IS_X86_FLOAT80
+
+} // namespace fputil
+} // namespace LIBC_NAMESPACE_DECL
+
+#elif __has_builtin(__builtin_elementwise_sqrt)
 
 namespace LIBC_NAMESPACE_DECL {
 namespace fputil {

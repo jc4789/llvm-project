@@ -18,6 +18,15 @@
 // llvm-config.h is required for LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS
 #include "llvm/Config/llvm-config.h"
 
+// tsuki in the Nocturne dialect: the forms of llvm/Support/Nocturne/Compiler.h.
+#if defined(__tsuki__)
+#include <utility> // std::unreachable
+#define DEMANGLE_GNUC_PREREQ(maj, min, patch) 0
+#define DEMANGLE_ATTRIBUTE_USED [[nocturne::keep]]
+#define DEMANGLE_UNREACHABLE std::unreachable()
+#define DEMANGLE_ATTRIBUTE_NOINLINE [[nocturne::inline(never)]]
+#else
+
 #ifndef __has_feature
 #define __has_feature(x) 0
 #endif
@@ -69,13 +78,17 @@
 #define DEMANGLE_ATTRIBUTE_NOINLINE
 #endif
 
+#endif // !defined(__tsuki__)
+
 #if !defined(NDEBUG)
 #define DEMANGLE_DUMP_METHOD DEMANGLE_ATTRIBUTE_NOINLINE DEMANGLE_ATTRIBUTE_USED
 #else
 #define DEMANGLE_DUMP_METHOD DEMANGLE_ATTRIBUTE_NOINLINE
 #endif
 
-#if __cplusplus > 201402L && __has_cpp_attribute(fallthrough)
+#if defined(__tsuki__)
+#define DEMANGLE_FALLTHROUGH [[fallthrough]]
+#elif __cplusplus > 201402L && __has_cpp_attribute(fallthrough)
 #define DEMANGLE_FALLTHROUGH [[fallthrough]]
 #elif __has_cpp_attribute(gnu::fallthrough)
 #define DEMANGLE_FALLTHROUGH [[gnu::fallthrough]]
@@ -102,7 +115,9 @@
 // clang-format off
 // Autoformatting removes indentation, making this harder to read.
 #if !defined(DEMANGLE_ABI)
-# if defined(LLVM_BUILD_STATIC) || !defined(LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS)
+# if defined(__tsuki__)
+#  define DEMANGLE_ABI
+# elif defined(LLVM_BUILD_STATIC) || !defined(LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS)
 #  define DEMANGLE_ABI
 # else
 #  if defined(_WIN32) && !defined(__MINGW32__)

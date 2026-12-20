@@ -42,7 +42,10 @@
 // platforms. Disable it until all the bugs are fixed here.
 //
 // See https://github.com/llvm/llvm-project/issues/177519 for AArch64.
-#if !defined(__aarch64__) && !defined(__i386__) && !defined(__nocturne__) &&   \
+// The Nocturne dialect has no preserve_none.
+#if defined(__tsuki__)
+#define PRESERVE_NONE
+#elif !defined(__aarch64__) && !defined(__i386__) &&                           \
     !__has_feature(address_sanitizer) &&                                       \
     __has_cpp_attribute(clang::preserve_none)
 #define PRESERVE_NONE [[clang::preserve_none]]

@@ -689,8 +689,12 @@ public:
 };
 
 /// Class to record and manage LLVM IR flags.
+#if defined(__tsuki__)
+class [[nocturne::packed]] VPIRFlags {
+#else
 LLVM_PACKED_START
 class VPIRFlags {
+#endif
   enum class OperationType : unsigned char {
     Cmp,
     FCmp,
@@ -706,36 +710,60 @@ class VPIRFlags {
   };
 
 public:
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] WrapFlagsTy {
+#else
   struct WrapFlagsTy {
+#endif
     char HasNUW : 1;
     char HasNSW : 1;
 
     WrapFlagsTy(bool HasNUW, bool HasNSW) : HasNUW(HasNUW), HasNSW(HasNSW) {}
   };
 
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] TruncFlagsTy {
+#else
   struct TruncFlagsTy {
+#endif
     char HasNUW : 1;
     char HasNSW : 1;
 
     TruncFlagsTy(bool HasNUW, bool HasNSW) : HasNUW(HasNUW), HasNSW(HasNSW) {}
   };
 
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] DisjointFlagsTy {
+#else
   struct DisjointFlagsTy {
+#endif
     char IsDisjoint : 1;
     DisjointFlagsTy(bool IsDisjoint) : IsDisjoint(IsDisjoint) {}
   };
 
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] NonNegFlagsTy {
+#else
   struct NonNegFlagsTy {
+#endif
     char NonNeg : 1;
     NonNegFlagsTy(bool IsNonNeg) : NonNeg(IsNonNeg) {}
   };
 
 private:
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] ExactFlagsTy {
+#else
   struct ExactFlagsTy {
+#endif
     char IsExact : 1;
     ExactFlagsTy(bool Exact) : IsExact(Exact) {}
   };
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] FastMathFlagsTy {
+#else
   struct FastMathFlagsTy {
+#endif
     char AllowReassoc : 1;
     char NoNaNs : 1;
     char NoInfs : 1;
@@ -748,12 +776,20 @@ private:
   };
   /// Holds both the predicate and fast-math flags for floating-point
   /// comparisons.
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] FCmpFlagsTy {
+#else
   struct FCmpFlagsTy {
+#endif
     uint8_t CmpPredStorage;
     FastMathFlagsTy FMFs;
   };
   /// Holds reduction-specific flags: RecurKind, IsOrdered, IsInLoop, and FMFs.
+#if defined(__tsuki__)
+  struct [[nocturne::packed]] ReductionFlagsTy {
+#else
   struct ReductionFlagsTy {
+#endif
     // RecurKind has ~26 values, needs 5 bits but uses 6 bits to account for
     // additional kinds.
     unsigned char Kind : 6;
@@ -770,7 +806,17 @@ private:
 
   OperationType OpType;
 
+#if defined(__tsuki__)
+  // The packed layouts: each field right after the one before.
+  static_assert(sizeof(WrapFlagsTy) == 1 && sizeof(TruncFlagsTy) == 1 &&
+                sizeof(DisjointFlagsTy) == 1 && sizeof(NonNegFlagsTy) == 1 &&
+                sizeof(ExactFlagsTy) == 1 && sizeof(FastMathFlagsTy) == 1);
+  static_assert(sizeof(FCmpFlagsTy) == sizeof(uint8_t) + sizeof(FastMathFlagsTy));
+  static_assert(sizeof(ReductionFlagsTy) == 1 + sizeof(FastMathFlagsTy));
+  union [[nocturne::packed]] {
+#else
   union {
+#endif
     uint8_t CmpPredStorage;
     WrapFlagsTy WrapFlags;
     TruncFlagsTy TruncFlags;
@@ -1103,7 +1149,12 @@ public:
   void printFlags(raw_ostream &O) const;
 #endif
 };
+#if defined(__tsuki__)
+// OpType, then the union of the flags, whose largest member is AllFlags[2].
+static_assert(alignof(VPIRFlags) == 1 && sizeof(VPIRFlags) == 1 + 2);
+#else
 LLVM_PACKED_END
+#endif
 
 static_assert(sizeof(VPIRFlags) <= 3, "VPIRFlags should not grow");
 

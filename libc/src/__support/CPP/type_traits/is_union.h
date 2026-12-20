@@ -12,11 +12,19 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_union
+#if defined(__tsuki__)
+template <class T> struct is_union : bool_constant<std::is_union_v<T>> {};
+#else
 template <class T> struct is_union : bool_constant<__is_union(T)> {};
+#endif
 template <typename T>
 LIBC_INLINE_VAR constexpr bool is_union_v = is_union<T>::value;
 

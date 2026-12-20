@@ -24,6 +24,10 @@
 
 #include <stddef.h>
 
+#if defined(__tsuki__)
+#include <utility> // std::unreachable
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace fputil {
 
@@ -86,7 +90,11 @@ rounding_direction(const LIBC_NAMESPACE::UInt<Bits> &value, size_t rshift,
                ? +1
                : -1;
   default:
+#if defined(__tsuki__)
+    std::unreachable();
+#else
     __builtin_unreachable();
+#endif
   }
 #endif // LIBC_MATH_HAS_ASSUME_ROUND_NEAREST_ONLY
 }
@@ -224,7 +232,11 @@ template <size_t Bits> struct DyadicFloat {
           return FPBits::max_normal(Sign::NEG).get_val();
         return FPBits::inf(Sign::POS).get_val();
       default:
+#if defined(__tsuki__)
+        std::unreachable();
+#else
         __builtin_unreachable();
+#endif
       }
 #endif // LIBC_MATH_HAS_ASSUME_ROUND_NEAREST_ONLY
     }

@@ -13,8 +13,15 @@
 
 #include "llvm/ADT/StringRef.h"
 
+#if defined(__tsuki__)
+#include <source_location>
+#endif
+
 // Versions of GCC prior to GCC 9 don't declare __PRETTY_FUNCTION__ as constexpr
-#if defined(__clang__) || defined(_MSC_VER) ||                                 \
+#if defined(__tsuki__)
+#define LLVM_GET_TYPE_NAME_CONSTEXPR constexpr
+#define LLVM_GET_TYPE_NAME_STATIC_ASSERT 1
+#elif defined(__clang__) || defined(_MSC_VER) ||                                 \
     (defined(__GNUC__) && __GNUC__ >= 9)
 #define LLVM_GET_TYPE_NAME_CONSTEXPR constexpr
 #define LLVM_GET_TYPE_NAME_STATIC_ASSERT 1
@@ -38,7 +45,23 @@ namespace llvm {
 /// inner substring of a larger string.
 template <typename DesiredTypeName>
 inline LLVM_GET_TYPE_NAME_CONSTEXPR StringRef getTypeName() {
-#if defined(__clang__) || defined(__GNUC__)
+#if defined(__tsuki__)
+  // The Nocturne dialect spells the function's name with its template
+  // arguments as std::source_location does, in the same form as
+  // __PRETTY_FUNCTION__ below: "... [DesiredTypeName = T]".
+  constexpr std::string_view Name =
+      std::source_location::current().function_name();
+
+  constexpr std::string_view Key = "DesiredTypeName = ";
+  constexpr std::string_view TemplateParamsStart = Name.substr(Name.find(Key));
+  static_assert(!TemplateParamsStart.empty(),
+                "Unable to find the template parameter!");
+  constexpr std::string_view SubstitutionKey =
+      TemplateParamsStart.substr(Key.size());
+  static_assert(SubstitutionKey.ends_with(']'),
+                "Name doesn't end in the substitution key!");
+  return SubstitutionKey.substr(0, SubstitutionKey.size() - 1);
+#elif defined(__clang__) || defined(__GNUC__)
   LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Name = __PRETTY_FUNCTION__;
 
   LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Key = "DesiredTypeName = ";

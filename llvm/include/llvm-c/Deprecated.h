@@ -15,6 +15,11 @@
 #ifndef LLVM_C_DEPRECATED_H
 #define LLVM_C_DEPRECATED_H
 
+#if defined(__tsuki__)
+# define LLVM_ATTRIBUTE_C_DEPRECATED(decl, message) \
+  [[deprecated(message)]] decl
+#else
+
 #ifndef __has_feature
 # define __has_feature(x) 0
 #endif
@@ -34,5 +39,7 @@
 # define LLVM_ATTRIBUTE_C_DEPRECATED(decl, message) \
   decl
 #endif
+
+#endif // !defined(__tsuki__)
 
 #endif /* LLVM_C_DEPRECATED_H */

@@ -20,7 +20,11 @@ namespace LIBC_NAMESPACE_DECL {
 namespace details {
 template <typename T>
 LIBC_INLINE constexpr bool expects_bool_condition(T value, T expected) {
+#if defined(__tsuki__)
+  return expected ? nocturne_likely(value) : nocturne_unlikely(value);
+#else
   return __builtin_expect(value, expected);
+#endif
 }
 } // namespace details
 } // namespace LIBC_NAMESPACE_DECL
@@ -28,7 +32,11 @@ LIBC_INLINE constexpr bool expects_bool_condition(T value, T expected) {
 #define LIBC_UNLIKELY(x)                                                       \
   LIBC_NAMESPACE::details::expects_bool_condition(x, false)
 
-#if defined(LIBC_COMPILER_IS_CLANG)
+#if defined(__tsuki__)
+// The Nocturne dialect has no loop pragmas.
+#define LIBC_LOOP_NOUNROLL
+#define LIBC_LOOP_UNROLL
+#elif defined(LIBC_COMPILER_IS_CLANG)
 #define LIBC_LOOP_NOUNROLL _Pragma("nounroll")
 #define LIBC_LOOP_UNROLL _Pragma("unroll")
 #elif defined(LIBC_COMPILER_IS_GCC)

@@ -11,13 +11,23 @@
 #include "src/__support/CPP/type_traits/integral_constant.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_trivially_constructible
+#if defined(__tsuki__)
+template <class T, class... Args>
+struct is_trivially_constructible
+    : integral_constant<bool, std::is_trivially_constructible_v<T, Args...>> {};
+#else
 template <class T, class... Args>
 struct is_trivially_constructible
     : integral_constant<bool, __is_trivially_constructible(T, Args...)> {};
+#endif
 
 } // namespace cpp
 } // namespace LIBC_NAMESPACE_DECL

@@ -11,7 +11,10 @@
 
 // __has_builtin is a Clang extension; GCC < 10 doesn't define it, which
 // turns a bare `#if __has_builtin(...)` into a preprocessor syntax error.
-#ifndef __has_builtin
+#if defined(__tsuki__)
+// tsuki: the implementation's <float.h> defines every macro below.
+#include <float.h>
+#elif !defined(__has_builtin)
 #define __has_builtin(x) 0
 #endif
 

@@ -20,7 +20,8 @@
 #include "llvm/Support/raw_ostream.h"
 
 #include <cassert>
-#if __has_feature(ptrauth_calls)
+#if defined(__tsuki__)
+#elif __has_feature(ptrauth_calls)
 #include <ptrauth.h>
 #endif
 #include <type_traits>
@@ -36,7 +37,15 @@ public:
   /// A wrap/unwrap function that leaves pointers unmodified.
   using rawPtr = llvm::identity;
 
-#if __has_feature(ptrauth_calls)
+#if defined(__tsuki__)
+
+  /// Default wrap function to use on this host.
+  template <typename T> using defaultWrap = rawPtr;
+
+  /// Default unwrap function to use on this host.
+  template <typename T> using defaultUnwrap = rawPtr;
+
+#elif __has_feature(ptrauth_calls)
   template <typename T> class PtrauthSignDefault {
   public:
     constexpr T *operator()(T *P) {

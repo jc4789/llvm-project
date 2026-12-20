@@ -58,7 +58,11 @@
 #if defined(__sun__) && defined(__svr4__)
 #include <kstat.h>
 #endif
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__tsuki__)
+#if defined(__x86_64__)
+#include <immintrin.h>
+#endif
+#elif defined(__GNUC__) || defined(__clang__)
 #if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
 #include <cpuid.h>
 #endif
@@ -649,18 +653,36 @@ StringRef sys::detail::getHostCPUNameForBPF() {
      defined(_M_X64)) &&                                                       \
     !defined(_M_ARM64EC)
 
+#if defined(__tsuki__)
+// The EAX, EBX, ECX and EDX of CPUID's leaf and subleaf; true if the leaf is
+// past the largest one, which is EAX of leaf 0 for the basic leaves and of leaf
+// 80000000H for the extended ones (Intel SDM vol. 2A, CPUID), as __get_cpuid
+// and __get_cpuid_count check.
+static bool getX86CpuIDTsuki(unsigned Leaf, unsigned Subleaf, unsigned *rEAX,
+                             unsigned *rEBX, unsigned *rECX, unsigned *rEDX) {
+  uint32_t A = static_cast<uint32_t>(Leaf) & 0x80000000u, B, C = 0, D;
+  asm("cpuid", inout(eax) A, out(ebx) B, inout(ecx) C, out(edx) D);
+  if (A == 0 || A < Leaf)
+    return true;
+  A = static_cast<uint32_t>(Leaf);
+  C = static_cast<uint32_t>(Subleaf);
+  asm("cpuid", inout(eax) A, out(ebx) B, inout(ecx) C, out(edx) D);
+  *rEAX = A;
+  *rEBX = B;
+  *rECX = C;
+  *rEDX = D;
+  return false;
+}
+#endif
+
 /// getX86CpuIDAndInfo - Execute the specified cpuid and return the 4 values in
 /// the specified arguments.  If we can't run cpuid on the host, return true.
 static bool getX86CpuIDAndInfo(unsigned value, unsigned *rEAX, unsigned *rEBX,
                                unsigned *rECX, unsigned *rEDX) {
-#if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
-  uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
-  bool ok = __get_cpuid(static_cast<uint32_t>(value), &eax, &ebx, &ecx, &edx);
-  *rEAX = eax;
-  *rEBX = ebx;
-  *rECX = ecx;
-  *rEDX = edx;
-  return !ok;
+#if defined(__tsuki__)
+  return getX86CpuIDTsuki(value, 0, rEAX, rEBX, rECX, rEDX);
+#elif (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
+  return !__get_cpuid(value, rEAX, rEBX, rECX, rEDX);
 #elif defined(_MSC_VER)
   // The MSVC intrinsic is portable across x86 and x64.
   int registers[4];
@@ -722,16 +744,10 @@ static bool getX86CpuIDAndInfoEx(unsigned value, unsigned subleaf,
   // are such that __cpuidex is defined within cpuid.h for both, we can remove
   // the __get_cpuid_count function and share the MSVC implementation between
   // all three.
-#if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
-  uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
-  bool ok = __get_cpuid_count(static_cast<uint32_t>(value),
-                              static_cast<uint32_t>(subleaf), &eax, &ebx, &ecx,
-                              &edx);
-  *rEAX = eax;
-  *rEBX = ebx;
-  *rECX = ecx;
-  *rEDX = edx;
-  return !ok;
+#if defined(__tsuki__)
+  return getX86CpuIDTsuki(value, subleaf, rEAX, rEBX, rECX, rEDX);
+#elif (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
+  return !__get_cpuid_count(value, subleaf, rEAX, rEBX, rECX, rEDX);
 #elif defined(_MSC_VER)
   int registers[4];
   __cpuidex(registers, value, subleaf);
@@ -750,7 +766,12 @@ static bool getX86XCR0(unsigned *rEAX, unsigned *rEDX) {
   // TODO(boomanaiden154): When the minimum toolchain versions for gcc and clang
   // are such that _xgetbv is supported by both, we can unify the implementation
   // with MSVC and remove all inline assembly.
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__tsuki__)
+  unsigned long long Result = _xgetbv(0);
+  *rEAX = static_cast<uint32_t>(Result);
+  *rEDX = static_cast<uint32_t>(Result >> 32);
+  return false;
+#elif defined(__GNUC__) || defined(__clang__)
   // Check xgetbv; this uses a .byte sequence instead of the instruction
   // directly because older assemblers do not include support for xgetbv and
   // there is no easy way to conditionally compile based on the assembler used.

@@ -1291,9 +1291,14 @@ advanceByOneOutOfLine(const FuncRecordTy *Record, const char *MappingBuf) {
 
 } // end namespace accessors
 
+#if defined(__tsuki__)
+template <class IntPtrT>
+struct [[nocturne::packed]] CovMapFunctionRecordV1 {
+#else
 LLVM_PACKED_START
 template <class IntPtrT>
 struct CovMapFunctionRecordV1 {
+#endif
   using ThisT = CovMapFunctionRecordV1<IntPtrT>;
 
 #define COVMAP_V1
@@ -1344,7 +1349,11 @@ struct CovMapFunctionRecordV1 {
   }
 };
 
+#if defined(__tsuki__)
+struct [[nocturne::packed]] CovMapFunctionRecordV2 {
+#else
 struct CovMapFunctionRecordV2 {
+#endif
   using ThisT = CovMapFunctionRecordV2;
 
 #define COVMAP_V2
@@ -1388,7 +1397,11 @@ struct CovMapFunctionRecordV2 {
   }
 };
 
+#if defined(__tsuki__)
+struct [[nocturne::packed]] CovMapFunctionRecordV3 {
+#else
 struct CovMapFunctionRecordV3 {
+#endif
   using ThisT = CovMapFunctionRecordV3;
 
 #define COVMAP_V3
@@ -1444,7 +1457,11 @@ struct CovMapFunctionRecordV3 {
 
 // Per module coverage mapping data header, i.e. CoverageMapFileHeader
 // documented above.
+#if defined(__tsuki__)
+struct [[nocturne::packed]] CovMapHeader {
+#else
 struct CovMapHeader {
+#endif
 #define COVMAP_HEADER(Type, LLVMType, Name, Init) Type Name;
 #include "llvm/ProfileData/InstrProfData.inc"
   template <llvm::endianness Endian> uint32_t getNRecords() const {
@@ -1464,7 +1481,42 @@ struct CovMapHeader {
   }
 };
 
+#if defined(__tsuki__)
+// The layouts of the packed records: each field right after the one before.
+static_assert([] {
+  auto Packed = []<class IntPtrT>(const CovMapFunctionRecordV1<IntPtrT> *) {
+    return alignof(CovMapFunctionRecordV1<IntPtrT>) == 1 &&
+           sizeof(CovMapFunctionRecordV1<IntPtrT>) == size_t(0)
+#define COVMAP_V1
+#define COVMAP_FUNC_RECORD(Type, LLVMType, Name, Init) + sizeof(Type)
+#include "llvm/ProfileData/InstrProfData.inc"
+#undef COVMAP_V1
+        ;
+  };
+  return Packed(static_cast<const CovMapFunctionRecordV1<uint32_t> *>(nullptr)) &&
+         Packed(static_cast<const CovMapFunctionRecordV1<uint64_t> *>(nullptr));
+}());
+static_assert(alignof(CovMapFunctionRecordV2) == 1 &&
+              sizeof(CovMapFunctionRecordV2) == size_t(0)
+#define COVMAP_V2
+#define COVMAP_FUNC_RECORD(Type, LLVMType, Name, Init) + sizeof(Type)
+#include "llvm/ProfileData/InstrProfData.inc"
+#undef COVMAP_V2
+);
+static_assert(alignof(CovMapFunctionRecordV3) == 1 &&
+              sizeof(CovMapFunctionRecordV3) == size_t(0)
+#define COVMAP_V3
+#define COVMAP_FUNC_RECORD(Type, LLVMType, Name, Init) + sizeof(Type)
+#include "llvm/ProfileData/InstrProfData.inc"
+#undef COVMAP_V3
+);
+static_assert(alignof(CovMapHeader) == 1 && sizeof(CovMapHeader) == size_t(0)
+#define COVMAP_HEADER(Type, LLVMType, Name, Init) + sizeof(Type)
+#include "llvm/ProfileData/InstrProfData.inc"
+);
+#else
 LLVM_PACKED_END
+#endif
 
 enum CovMapVersion {
   Version1 = 0,

@@ -48,7 +48,9 @@
 #define CINDEX_VERSION_STRING                                                  \
   CINDEX_VERSION_STRINGIZE(CINDEX_VERSION_MAJOR, CINDEX_VERSION_MINOR)
 
-#ifndef __has_feature
+#if defined(__tsuki__)
+/* The Nocturne dialect has neither __has_feature nor blocks. */
+#elif !defined(__has_feature)
 #define __has_feature(feature) 0
 #endif
 
@@ -4057,7 +4059,9 @@ CINDEX_LINKAGE unsigned clang_visitChildren(CXCursor parent,
  * The visitor should return one of the \c CXChildVisitResult values
  * to direct clang_visitChildrenWithBlock().
  */
-#if __has_feature(blocks)
+#if defined(__tsuki__)
+typedef struct _CXChildVisitResult *CXCursorVisitorBlock;
+#elif __has_feature(blocks)
 typedef enum CXChildVisitResult (^CXCursorVisitorBlock)(CXCursor cursor,
                                                         CXCursor parent);
 #else
@@ -6155,7 +6159,9 @@ CINDEX_LINKAGE CXResult clang_findReferencesInFile(
 CINDEX_LINKAGE CXResult clang_findIncludesInFile(
     CXTranslationUnit TU, CXFile file, CXCursorAndRangeVisitor visitor);
 
-#if __has_feature(blocks)
+#if defined(__tsuki__)
+typedef struct _CXCursorAndRangeVisitorBlock *CXCursorAndRangeVisitorBlock;
+#elif __has_feature(blocks)
 typedef enum CXVisitorResult (^CXCursorAndRangeVisitorBlock)(CXCursor,
                                                              CXSourceRange);
 #else

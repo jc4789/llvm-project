@@ -34,7 +34,11 @@ namespace internal {
 // character (as determined by isspace())
 template <typename CharType>
 LIBC_INLINE constexpr size_t
+#if defined(__tsuki__)
+first_non_whitespace(const CharType *src,
+#else
 first_non_whitespace(const CharType *__restrict src,
+#endif
                      size_t src_len = cpp::numeric_limits<size_t>::max()) {
   size_t src_cur = 0;
   for (; src_cur < src_len && internal::isspace(src[src_cur]); ++src_cur)
@@ -45,7 +49,11 @@ first_non_whitespace(const CharType *__restrict src,
 // Returns +1, -1, or 0 if 'src' starts with (respectively)
 // plus sign, minus sign, or neither.
 template <typename CharType>
+#if defined(__tsuki__)
+LIBC_INLINE static int get_sign(const CharType *src) {
+#else
 LIBC_INLINE static int get_sign(const CharType *__restrict src) {
+#endif
   if (is_char_or_wchar(src[0], '+', L'+'))
     return 1;
   if (is_char_or_wchar(src[0], '-', L'-'))
@@ -56,7 +64,11 @@ LIBC_INLINE static int get_sign(const CharType *__restrict src) {
 // checks if the next 3 characters of the string pointer are the start of a
 // hexadecimal number. Does not advance the string pointer.
 template <typename CharType>
+#if defined(__tsuki__)
+LIBC_INLINE static bool is_hex_start(const CharType *src,
+#else
 LIBC_INLINE static bool is_hex_start(const CharType *__restrict src,
+#endif
                                      size_t src_len) {
   if (src_len < 3)
     return false;
@@ -68,7 +80,11 @@ LIBC_INLINE static bool is_hex_start(const CharType *__restrict src,
 // checks if the next 3 characters of the string pointer are the start of a
 // binary number. Does not advance the string pointer.
 template <typename CharType>
+#if defined(__tsuki__)
+LIBC_INLINE static bool is_binary_start(const CharType *src,
+#else
 LIBC_INLINE static bool is_binary_start(const CharType *__restrict src,
+#endif
                                         size_t src_len) {
   if (src_len < 3)
     return false;
@@ -80,7 +96,11 @@ LIBC_INLINE static bool is_binary_start(const CharType *__restrict src,
 // Takes the address of the string pointer and parses the base from the start of
 // it.
 template <typename CharType>
+#if defined(__tsuki__)
+LIBC_INLINE static int infer_base(const CharType *src,
+#else
 LIBC_INLINE static int infer_base(const CharType *__restrict src,
+#endif
                                   size_t src_len) {
   // A hexadecimal number is defined as "the prefix 0x or 0X followed by a
   // sequence of the decimal digits and the letters a (or A) through f (or F)
@@ -111,7 +131,11 @@ LIBC_INLINE static int infer_base(const CharType *__restrict src,
 // as the backend for all of the string to int functions.
 template <typename T, typename CharType>
 LIBC_INLINE constexpr StrToNumResult<T>
+#if defined(__tsuki__)
+strtointeger(const CharType *src, int base,
+#else
 strtointeger(const CharType *__restrict src, int base,
+#endif
              const size_t src_len = cpp::numeric_limits<size_t>::max()) {
   using ResultType = make_integral_or_big_int_unsigned_t<T>;
 

@@ -20,12 +20,22 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 namespace is_contructible_detail {
 
-#if LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE
+#if defined(__tsuki__)
+
+template <typename T, typename... Args>
+struct is_constructible_impl
+    : public bool_constant<std::is_constructible_v<T, Args...>> {};
+
+#elif LIBC_HAS_BUILTIN_IS_CONSTRUCTIBLE
 
 template <typename T, typename... Args>
 struct is_constructible_impl

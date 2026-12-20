@@ -28,7 +28,9 @@
 using namespace clang;
 using namespace clang::interp;
 
-#if __has_cpp_attribute(clang::musttail)
+#if defined(__tsuki__)
+#define MUSTTAIL [[nocturne::tail]]
+#elif __has_cpp_attribute(clang::musttail)
 #define MUSTTAIL [[clang::musttail]]
 #elif __has_cpp_attribute(msvc::musttail)
 #define MUSTTAIL [[msvc::musttail]]

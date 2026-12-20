@@ -986,7 +986,15 @@ typedef struct InstrProfValueData {
  * compiler-rt/lib/fuzzer/{FuzzerBuiltins.h,FuzzerBuiltinsMsvc.h} and
  * llvm/include/llvm/Support/MathExtras.h.
  */
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(__tsuki__)
+
+#include <stdbit.h>
+INSTR_PROF_VISIBILITY INSTR_PROF_INLINE
+int InstProfClzll(unsigned long long X) { return (int)stdc_leading_zeros(X); }
+INSTR_PROF_VISIBILITY INSTR_PROF_INLINE
+int InstProfPopcountll(unsigned long long X) { return (int)stdc_count_ones(X); }
+
+#elif defined(_MSC_VER) && !defined(__clang__)
 
 #include <intrin.h>
 INSTR_PROF_VISIBILITY INSTR_PROF_INLINE

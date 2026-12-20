@@ -335,7 +335,11 @@ public:
   // handle leading spaces.
   template <typename CharType>
   LIBC_INLINE HighPrecisionDecimal(
+#if defined(__tsuki__)
+      const CharType *num_string,
+#else
       const CharType *__restrict num_string,
+#endif
       const size_t num_len = cpp::numeric_limits<size_t>::max()) {
     bool saw_dot = false;
     size_t num_cur = 0;

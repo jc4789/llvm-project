@@ -14,11 +14,18 @@
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
+#if defined(__tsuki__)
+#include <type_traits>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace cpp {
 
 // is_function
-#if __has_builtin(__is_function)
+#if defined(__tsuki__)
+template <typename T>
+struct is_function : bool_constant<std::is_function_v<T>> {};
+#elif __has_builtin(__is_function)
 template <typename T>
 struct is_function : integral_constant<bool, __is_function(T)> {};
 #else

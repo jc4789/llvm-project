@@ -19,6 +19,13 @@
 
 #include <stddef.h>
 
+// tsuki in the Nocturne dialect of C and C++ has none of the names this file
+// tests and defines for the GNU and Microsoft dialects; its macros are in a
+// header of their own.
+#if defined(__tsuki__)
+#include "llvm/Support/Nocturne/Compiler.h"
+#else
+
 #if defined(_MSC_VER)
 #include <sal.h>
 #endif
@@ -771,5 +778,7 @@ void AnnotateIgnoreWritesEnd(const char *file, int line);
     virtual void anchor()
 #endif
 // clang-format on
+
+#endif // !defined(__tsuki__)
 
 #endif
