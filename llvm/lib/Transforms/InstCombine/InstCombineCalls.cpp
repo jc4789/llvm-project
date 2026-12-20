@@ -4642,14 +4642,35 @@ Instruction *InstCombinerImpl::tryOptimizeCall(CallInst *CI) {
   };
   LibCallSimplifier Simplifier(DL, &TLI, &DT, &DC, &AC, ORE, BFI, PSI,
                                InstCombineRAUW, InstCombineErase);
+  // The simplifier builds before the call. It can give up after it has built
+  // part of a replacement: the library function the replacement calls cannot
+  // be emitted (fwrite of one byte to fputc, where the module cannot declare
+  // fputc). What it built is then dead. Left to the worklist, erasing it
+  // lowers the use count of the call's operand, which brings the call back,
+  // and the same instructions are built and erased without end. So what a
+  // simplifier that gave up has built is erased here, with no revisit.
+  Instruction *Before = CI->getPrevNode();
+  auto EraseAbandoned = [&] {
+    for (Instruction *I = CI->getPrevNode(); I && I != Before;) {
+      Instruction *Earlier = I->getPrevNode();
+      if (isInstructionTriviallyDead(I, &TLI)) {
+        Worklist.remove(I);
+        I->eraseFromParent();
+      }
+      I = Earlier;
+    }
+  };
   if (Value *With = Simplifier.optimizeCall(CI, Builder)) {
     ++NumSimplified;
     return CI->use_empty() ? CI : replaceInstUsesWith(*CI, With);
   }
+  EraseAbandoned();
+  Before = CI->getPrevNode();
   if (Value *With = optimizeModularFormat(CI, Builder)) {
     ++NumSimplified;
     return CI->use_empty() ? CI : replaceInstUsesWith(*CI, With);
   }
+  EraseAbandoned();
 
   return nullptr;
 }
