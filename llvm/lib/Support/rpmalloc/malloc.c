@@ -32,7 +32,7 @@ _Static_assert(sizeof(void *) == 4, "Data type size mismatch");
 #endif
 #endif
 
-#if (defined(__GNUC__) || defined(__tsuki__))
+#if (defined(__GNUC__) || defined(__clang__))
 #pragma GCC visibility push(default)
 #endif
 
@@ -577,7 +577,7 @@ extern void _global_rpmalloc_init(void) {
   rpmalloc_initialize();
 }
 
-#if defined(__tsuki__) || defined(__GNUC__)
+#if defined(__clang__) || defined(__GNUC__)
 
 static void __attribute__((constructor)) initializer(void) {
   _global_rpmalloc_init();
@@ -719,6 +719,6 @@ void *__libc_pvalloc(size_t size) { return pvalloc(size); }
 
 #endif
 
-#if (defined(__GNUC__) || defined(__tsuki__))
+#if (defined(__GNUC__) || defined(__clang__))
 #pragma GCC visibility pop
 #endif

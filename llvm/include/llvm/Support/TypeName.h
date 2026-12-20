@@ -14,7 +14,7 @@
 #include "llvm/ADT/StringRef.h"
 
 // Versions of GCC prior to GCC 9 don't declare __PRETTY_FUNCTION__ as constexpr
-#if defined(__tsuki__) || defined(_MSC_VER) ||                                 \
+#if defined(__clang__) || defined(_MSC_VER) ||                                 \
     (defined(__GNUC__) && __GNUC__ >= 9)
 #define LLVM_GET_TYPE_NAME_CONSTEXPR constexpr
 #define LLVM_GET_TYPE_NAME_STATIC_ASSERT 1
@@ -38,7 +38,7 @@ namespace llvm {
 /// inner substring of a larger string.
 template <typename DesiredTypeName>
 inline LLVM_GET_TYPE_NAME_CONSTEXPR StringRef getTypeName() {
-#if defined(__tsuki__) || defined(__GNUC__)
+#if defined(__clang__) || defined(__GNUC__)
   LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Name = __PRETTY_FUNCTION__;
 
   LLVM_GET_TYPE_NAME_CONSTEXPR std::string_view Key = "DesiredTypeName = ";

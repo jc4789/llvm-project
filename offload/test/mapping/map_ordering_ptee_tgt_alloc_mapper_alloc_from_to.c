@@ -28,19 +28,19 @@ int main() {
   x[1] = 111;
   s1.q = s1.p = &x[0];
 
-  // tsuki-format off
+  // clang-format off
   // DEBUG: omptarget --> HstPtrBegin 0x[[#%x,HOST_ADDRX:]] was newly allocated for the current region
   // DEBUG: omptarget --> Moving [[#%u,SIZEX:]] bytes (hst:0x{{0*}}[[#HOST_ADDRX]]) -> (tgt:0x{{.*}})
-  // tsuki-format on
+  // clang-format on
 #pragma omp target map(alloc : s1.p[0 : 10])                                   \
     map(mapper(my_mapper), tofrom : s1) // (1)
   {
     s1.p[1] = s1.p[1] + 111;
   }
 
-  // tsuki-format off
+  // clang-format off
   // DEBUG: omptarget --> Found skipped FROM entry: HstPtr=0x{{0*}}[[#HOST_ADDRX]] size=[[#SIZEX]] within region being released
   // DEBUG: omptarget --> Moving [[#SIZEX]] bytes (tgt:0x{{.*}}) -> (hst:0x{{0*}}[[#HOST_ADDRX]])
-  // tsuki-format on
+  // clang-format on
   printf("After tgt: %d\n", s1.p[1]); // CHECK: After tgt: 222
 }

@@ -1,5 +1,5 @@
 # REQUIRES: x86
-## Test we ignore some LTO related options from tsuki/GCC collect2.
+## Test we ignore some LTO related options from clang/GCC collect2.
 
 # RUN: llvm-mc -filetype=obj -triple=x86_64 %s -o %t.o
 
@@ -16,7 +16,7 @@
 # RUN:   -plugin-opt=-pass-through=-lgcc_eh \
 # RUN:   -plugin-opt=-pass-through=-lc
 
-## Tsuki LTO passes several options to the linker, which are intended to be consumed by
+## Clang LTO passes several options to the linker, which are intended to be consumed by
 ## LLVMgold.so. We need to ignore them.
 # RUN: ld.lld %t.o -o /dev/null -plugin /path/to/LLVMgold.so -plugin-opt=thinlto
 

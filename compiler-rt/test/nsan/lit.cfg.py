@@ -21,14 +21,14 @@ nsan_flags = [
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
 # Add substitutions.
-config.substitutions.append(("%tsuki ", build_invocation(c_flags)))
-config.substitutions.append(("%tsuki_nsan ", build_invocation(c_flags + nsan_flags)))
+config.substitutions.append(("%clang ", build_invocation(c_flags)))
+config.substitutions.append(("%clang_nsan ", build_invocation(c_flags + nsan_flags)))
 config.substitutions.append(
-    ("%tsukixx_nsan ", build_invocation(cxx_flags + nsan_flags))
+    ("%clangxx_nsan ", build_invocation(cxx_flags + nsan_flags))
 )
 
 # NSan tests are currently supported on Linux only.

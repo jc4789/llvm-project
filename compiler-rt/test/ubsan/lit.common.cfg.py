@@ -25,30 +25,30 @@ default_ubsan_opts = list(config.default_sanitizer_opts)
 ubsan_lit_test_mode = get_required_attr(config, "ubsan_lit_test_mode")
 if ubsan_lit_test_mode == "Standalone":
     config.available_features.add("ubsan-standalone")
-    tsuki_ubsan_cflags = []
+    clang_ubsan_cflags = []
 elif ubsan_lit_test_mode == "StandaloneStatic":
     config.available_features.add("ubsan-standalone-static")
-    tsuki_ubsan_cflags = ["-static-libsan"]
+    clang_ubsan_cflags = ["-static-libsan"]
 elif ubsan_lit_test_mode == "AddressSanitizer":
     config.available_features.add("ubsan-asan")
-    tsuki_ubsan_cflags = ["-fsanitize=address"]
+    clang_ubsan_cflags = ["-fsanitize=address"]
     default_ubsan_opts += ["detect_leaks=0"]
 elif ubsan_lit_test_mode == "MemorySanitizer":
     config.available_features.add("ubsan-msan")
-    tsuki_ubsan_cflags = ["-fsanitize=memory"]
+    clang_ubsan_cflags = ["-fsanitize=memory"]
 elif ubsan_lit_test_mode == "ThreadSanitizer":
     config.available_features.add("ubsan-tsan")
-    tsuki_ubsan_cflags = ["-fsanitize=thread"]
+    clang_ubsan_cflags = ["-fsanitize=thread"]
 elif ubsan_lit_test_mode == "TypeSanitizer":
     config.available_features.add("ubsan-tysan")
-    tsuki_ubsan_cflags = ["-fsanitize=type"]
+    clang_ubsan_cflags = ["-fsanitize=type"]
 else:
     lit_config.fatal("Unknown UBSan test mode: %r" % ubsan_lit_test_mode)
 
 # Platform-specific default for lit tests.
 if config.target_arch == "s390x":
     # On SystemZ we need -mbackchain to make the fast unwinder work.
-    tsuki_ubsan_cflags.append("-mbackchain")
+    clang_ubsan_cflags.append("-mbackchain")
 
 default_ubsan_opts_str = ":".join(default_ubsan_opts)
 if default_ubsan_opts_str:
@@ -61,16 +61,16 @@ config.substitutions.append(
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
 target_cflags = [get_required_attr(config, "target_cflags")]
-tsuki_ubsan_cflags += target_cflags
-tsuki_ubsan_cxxflags = config.cxx_mode_flags + tsuki_ubsan_cflags
+clang_ubsan_cflags += target_cflags
+clang_ubsan_cxxflags = config.cxx_mode_flags + clang_ubsan_cflags
 
-# Define %tsuki and %tsukixx substitutions to use in test RUN lines.
-config.substitutions.append(("%tsuki ", build_invocation(tsuki_ubsan_cflags)))
-config.substitutions.append(("%tsukixx ", build_invocation(tsuki_ubsan_cxxflags)))
+# Define %clang and %clangxx substitutions to use in test RUN lines.
+config.substitutions.append(("%clang ", build_invocation(clang_ubsan_cflags)))
+config.substitutions.append(("%clangxx ", build_invocation(clang_ubsan_cxxflags)))
 config.substitutions.append(("%gmlt ", " ".join(config.debug_info_flags) + " "))
 
 # Default test suffixes.

@@ -25,6 +25,6 @@ target_link_libraries(LLVMTestingSupport PRIVATE llvm_gtest)
 # is not marked 'override' [-Werror,-Wsuggest-override]
 # during self-compile on Windows.
 
-if (HOST_WINNT AND "${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" )
+if (HOST_WINNT AND "${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" )
   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-suggest-override")
 endif()

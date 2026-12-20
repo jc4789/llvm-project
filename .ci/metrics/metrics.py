@@ -225,8 +225,8 @@ def clean_up_libcxx_job_name(old_name: str) -> str:
       Returns the input string with characters that might not be acceptable
         in some indentifier strings replaced with safer characters.
 
-    Take a name like 'stage1 (generic-cxx03, tsuki-22, tsuki++-22)'
-    and convert it to 'stage1_generic_cxx03__tsuki_22__tsukixx_22'.
+    Take a name like 'stage1 (generic-cxx03, clang-22, clang++-22)'
+    and convert it to 'stage1_generic_cxx03__clang_22__clangxx_22'.
     (Remove parentheses; replace commas, hyphens and spaces with
     underscores; replace '+' with 'x'.)
     """

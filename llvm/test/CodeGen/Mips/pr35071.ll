@@ -37,7 +37,7 @@ attributes #4 = { nounwind }
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3, !4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang
 version 6.0.0", isOptimized: true, runtimeVersion:
 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename:

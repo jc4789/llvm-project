@@ -51,7 +51,7 @@ for.end:                                          ; preds = %for.inc, %entry
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.9.0 (trunk 273249) (llvm/trunk 273255)"}
+!0 = !{!"clang version 3.9.0 (trunk 273249) (llvm/trunk 273255)"}
 
 ; CHECK-LABEL: Stmt_for_body_i58
 ; CHECK-NEXT:      Domain :=

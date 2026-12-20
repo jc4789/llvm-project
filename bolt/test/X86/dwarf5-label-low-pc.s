@@ -2,7 +2,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %tmain.o
-# RUN: %tsuki %cflags -dwarf-5 %tmain.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -dwarf-5 %tmain.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.exe | FileCheck --check-prefix=PRECHECK %s
 
@@ -49,7 +49,7 @@
 # POSTCHECK: [[ADDR]]: 8b 45 f8
 # POSTCHECK: [[ADDR2]]: 8b 45 f8
 
-## tsuki++ main.cpp -g -S
+## clang++ main.cpp -g -S
 ## int main() {
 ##   int a = 4;
 ##   if (a == 5)
@@ -263,7 +263,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 15.0.0" # string offset=0
+	.asciz	"clang version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=134
 .Linfo_string2:
@@ -298,7 +298,7 @@ main:                                   # @main
 	.quad	.Ltmp4
 	.quad	.Ltmp5
 .Ldebug_addr_end0:
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

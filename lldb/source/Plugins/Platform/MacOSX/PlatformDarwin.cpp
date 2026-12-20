@@ -59,7 +59,7 @@ using namespace lldb;
 using namespace lldb_private;
 
 #define OPTTABLE_STR_TABLE_CODE
-#include "tsuki/Options/Options.inc"
+#include "clang/Options/Options.inc"
 #undef OPTTABLE_STR_TABLE_CODE
 
 static Status ExceptionMaskValidator(const char *string, void *unused) {
@@ -1129,7 +1129,7 @@ ResolveSDKPathFromDebugInfo(lldb_private::Target *target) {
   return PlatformDarwin::ResolveXcodeSDK(std::move(merged_sdk));
 }
 
-void PlatformDarwin::AddTsukiModuleCompilationOptionsForSDKType(
+void PlatformDarwin::AddClangModuleCompilationOptionsForSDKType(
     Target *target, std::vector<std::string> &options, XcodeSDK::Type sdk_type) {
   const std::vector<std::string> apple_arguments = {
       "-x",       "objective-c++", "-fobjc-arc",
@@ -1176,13 +1176,13 @@ void PlatformDarwin::AddTsukiModuleCompilationOptionsForSDKType(
     }
   }
   // Only add the version-min options if we got a version from somewhere.
-  // tsuki has no version-min tsuki flag for XROS.
+  // clang has no version-min clang flag for XROS.
   if (!version.empty() && sdk_type != XcodeSDK::Type::Linux &&
       sdk_type != XcodeSDK::Type::XROS) {
 #define OPTION(PREFIX_OFFSET, NAME_OFFSET, VAR, ...)                           \
   llvm::StringRef opt_##VAR = OptionStrTable[NAME_OFFSET];                     \
   (void)opt_##VAR;
-#include "tsuki/Options/Options.inc"
+#include "clang/Options/Options.inc"
 #undef OPTION
     minimum_version_option << '-';
     switch (sdk_type) {
@@ -1216,7 +1216,7 @@ void PlatformDarwin::AddTsukiModuleCompilationOptionsForSDKType(
       if (Log *log = GetLog(LLDBLog::Host)) {
         XcodeSDK::Info info;
         info.type = sdk_type;
-        LLDB_LOGF(log, "Tsuki modules on %s are not supported",
+        LLDB_LOGF(log, "Clang modules on %s are not supported",
                   XcodeSDK::GetCanonicalName(info).c_str());
       }
       return;

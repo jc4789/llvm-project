@@ -13,7 +13,7 @@
 ; more uniform.
 
 ; Generated from:
-; $ tsuki-tot -cc1 -triple i386 -emit-obj -g -O3 repro.cpp
+; $ clang-tot -cc1 -triple i386 -emit-obj -g -O3 repro.cpp
 ; void sink(const ptr);
 ; int source();
 ; void f3(int);
@@ -93,7 +93,7 @@ attributes #3 = { nounwind }
 !llvm.module.flags = !{!23, !24}
 !llvm.ident = !{!25}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.5.0 ", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !2, imports: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.5.0 ", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !2, imports: !2)
 !1 = !DIFile(filename: "<stdin>", directory: "/tmp/dbginfo")
 !2 = !{}
 !3 = !{!4}
@@ -117,7 +117,7 @@ attributes #3 = { nounwind }
 !22 = !DILocalVariable(name: "lhs", line: 13, arg: 1, scope: !17, file: !12, type: !20)
 !23 = !{i32 2, !"Dwarf Version", i32 4}
 !24 = !{i32 2, !"Debug Info Version", i32 3}
-!25 = !{!"tsuki version 3.5.0 "}
+!25 = !{!"clang version 3.5.0 "}
 !26 = !DILocation(line: 15, scope: !11)
 !27 = !DILocalVariable(name: "lhs", line: 13, arg: 1, scope: !17, file: !12, type: !20)
 !28 = !DILocation(line: 16, scope: !11)

@@ -8,7 +8,7 @@
 
 #include "Coroutines.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Symbol/Function.h"
 #include "lldb/Symbol/VariableList.h"
 #include "llvm/Support/ErrorExtras.h"
@@ -60,7 +60,7 @@ static Function *ExtractDestroyFunction(lldb::TargetSP target_sp,
   return destroy_func_address.CalculateSymbolContextFunction();
 }
 
-// tsuki generates aritifical `__promise` and `__coro_frame` variables inside
+// clang generates aritifical `__promise` and `__coro_frame` variables inside
 // the destroy function. Look for those variables and extract their type.
 static CompilerType InferArtificialCoroType(Function *destroy_func,
                                             ConstString var_name) {
@@ -134,7 +134,7 @@ lldb_private::formatters::StdlibCoroutineHandleSyntheticFrontEnd::Update() {
   auto &exe_ctx = m_backend.GetExecutionContextRef();
   lldb::ProcessSP process_sp = target_sp->GetProcessSP();
   auto ptr_size = process_sp->GetAddressByteSize();
-  auto ast_ctx = valobj_sp->GetCompilerType().GetTypeSystem<TypeSystemTsuki>();
+  auto ast_ctx = valobj_sp->GetCompilerType().GetTypeSystem<TypeSystemClang>();
   if (!ast_ctx)
     return lldb::ChildCacheState::eRefetch;
 

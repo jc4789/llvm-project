@@ -1,5 +1,5 @@
-// RUN: %tsuki -O1 %s -o %t && %run %t
-// RUN: %tsuki -O1 -D_FORTIFY_SOURCE=3 %s -o %t.fortify && %run %t.fortify
+// RUN: %clang -O1 %s -o %t && %run %t
+// RUN: %clang -O1 -D_FORTIFY_SOURCE=3 %s -o %t.fortify && %run %t.fortify
 // REQUIRES: glibc
 
 #define _LARGEFILE64_SOURCE

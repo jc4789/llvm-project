@@ -121,9 +121,9 @@ relative to this script.  See also the '-i' option in the following example.
 Finally, this is an example of using the lldb.py module distributed/installed by
 Xcode4 to run against the tests under the 'forward' directory, and with the '-w'
 option to add some delay between two tests.  It uses ARCH=x86_64 to specify that
-as the architecture and CC=tsuki to specify the compiler used for the test run:
+as the architecture and CC=clang to specify the compiler used for the test run:
 
-$ PYTHONPATH=/Xcode4/Library/PrivateFrameworks/LLDB.framework/Versions/A/Resources/Python ARCH=x86_64 CC=tsuki ./dotest.py -v -w -i forward
+$ PYTHONPATH=/Xcode4/Library/PrivateFrameworks/LLDB.framework/Versions/A/Resources/Python ARCH=x86_64 CC=clang ./dotest.py -v -w -i forward
 
 Session logs for test failures/errors will go into directory '2010-11-11-13_56_16'
 ----------------------------------------------------------------------
@@ -257,11 +257,11 @@ def parseOptionsAndInitTestdirs():
         # specified
         if platform_system == "Darwin" and args.apple_sdk:
             configuration.compiler = seven.get_command_output(
-                'xcrun -sdk "%s" -find tsuki 2> /dev/null' % (args.apple_sdk)
+                'xcrun -sdk "%s" -find clang 2> /dev/null' % (args.apple_sdk)
             )
         else:
-            # 'tsuki' on ubuntu 14.04 is 3.4 so we try tsuki-3.5 first
-            candidateCompilers = ["tsuki-3.5", "tsuki", "gcc"]
+            # 'clang' on ubuntu 14.04 is 3.4 so we try clang-3.5 first
+            candidateCompilers = ["clang-3.5", "clang", "gcc"]
             for candidate in candidateCompilers:
                 if which(candidate):
                     configuration.compiler = candidate
@@ -453,11 +453,11 @@ def parseOptionsAndInitTestdirs():
             configuration.test_build_dir, "module-cache-lldb"
         )
 
-    if args.tsuki_module_cache_dir:
-        configuration.tsuki_module_cache_dir = args.tsuki_module_cache_dir
+    if args.clang_module_cache_dir:
+        configuration.clang_module_cache_dir = args.clang_module_cache_dir
     else:
-        configuration.tsuki_module_cache_dir = os.path.join(
-            configuration.test_build_dir, "module-cache-tsuki"
+        configuration.clang_module_cache_dir = os.path.join(
+            configuration.test_build_dir, "module-cache-clang"
         )
 
     if args.lldb_libs_dir:

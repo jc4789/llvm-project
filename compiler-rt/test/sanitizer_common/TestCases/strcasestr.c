@@ -1,4 +1,4 @@
-// RUN: %tsuki %s -o %t && %run %t 2>&1
+// RUN: %clang %s -o %t && %run %t 2>&1
 
 // There's no interceptor for strcasestr on Windows
 // XFAIL: target={{.*windows-msvc.*}}

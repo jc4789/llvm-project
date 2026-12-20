@@ -9,7 +9,7 @@ class TestMacCatalystAppWithMacOSFramework(TestBase):
     @skipIf(macos_version=["<", "10.15"])
     @skipUnlessDarwin
     @skipIfDarwinEmbedded
-    # There is a Tsuki driver change missing on llvm.org.
+    # There is a Clang driver change missing on llvm.org.
     @expectedFailureAll(bugnumber="rdar://problem/54986190>")
     def test(self):
         """Test the x86_64-apple-ios-macabi target linked against a macos dylib"""

@@ -396,7 +396,7 @@ static int getLibCallID(const MachineFunction &MF,
   switch (MaxReg.id()) {
   default:
     llvm_unreachable("Something has gone wrong!");
-    // tsuki-format off
+    // clang-format off
   case /*s11*/ RISCV::X27: return 12;
   case /*s10*/ RISCV::X26: return 11;
   case /*s9*/  RISCV::X25: return 10;
@@ -410,7 +410,7 @@ static int getLibCallID(const MachineFunction &MF,
   case /*s1*/  RISCV::X9:  return 2;
   case /*s0*/  FPReg:  return 1;
   case /*ra*/  RAReg:  return 0;
-    // tsuki-format on
+    // clang-format on
   }
 }
 

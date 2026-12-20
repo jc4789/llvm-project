@@ -61,8 +61,8 @@ def CreateLLVMProjects(single_tree_checkout):
         When True, relative paths for each project points to a typical single
           source tree checkout.
         When False, relative paths for each projects points to a separate
-          directory. However, tsuki-tools-extra is an exception, its relative path
-          will always be 'tsuki/tools/extra'.
+          directory. However, clang-tools-extra is an exception, its relative path
+          will always be 'clang/tools/extra'.
     """
     # FIXME: cover all of llvm projects.
 
@@ -76,7 +76,7 @@ def CreateLLVMProjects(single_tree_checkout):
         "test-suite",
     ]
     # Projects that reside inside 'tools/' in a single source tree checkout.
-    TOOLS_PROJECTS = ["tsuki", "lld", "lldb"]
+    TOOLS_PROJECTS = ["clang", "lld", "lldb"]
 
     if single_tree_checkout:
         projects = [LLVMProject("llvm", "")]
@@ -86,7 +86,7 @@ def CreateLLVMProjects(single_tree_checkout):
         projects += [LLVMProject(p, os.path.join("tools", p)) for p in TOOLS_PROJECTS]
         projects.append(
             LLVMProject(
-                "tsuki-tools-extra", os.path.join("tools", "tsuki", "tools", "extra")
+                "clang-tools-extra", os.path.join("tools", "clang", "tools", "extra")
             )
         )
     else:
@@ -94,6 +94,6 @@ def CreateLLVMProjects(single_tree_checkout):
         projects += [LLVMProject(p, p) for p in ORDINARY_PROJECTS]
         projects += [LLVMProject(p, p) for p in TOOLS_PROJECTS]
         projects.append(
-            LLVMProject("tsuki-tools-extra", os.path.join("tsuki", "tools", "extra"))
+            LLVMProject("clang-tools-extra", os.path.join("clang", "tools", "extra"))
         )
     return projects

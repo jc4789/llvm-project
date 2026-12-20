@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compilexx-generic
 // RUN: env LIBOMPTARGET_INFO=63 %libomptarget-run-generic 2>&1 | %fcheck-generic
 // REQUIRES: gpu
-// tsuki-format on
+// clang-format on
 
 #include <ompx.h>
 

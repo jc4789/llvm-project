@@ -16,7 +16,7 @@ define void @foo0(ptr %a) {
   %3 = load ptr, ptr @g0, align 8
   store ptr %a, ptr @g0, align 8
   tail call void @llvm.objc.release(ptr %3)
-  tail call void @llvm.objc.release(ptr %a), !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %a), !clang.imprecise_release !0
   ret void
 }
 

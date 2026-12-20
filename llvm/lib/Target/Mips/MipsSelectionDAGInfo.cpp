@@ -21,12 +21,12 @@ MipsSelectionDAGInfo::~MipsSelectionDAGInfo() = default;
 const char *MipsSelectionDAGInfo::getTargetNodeName(unsigned Opcode) const {
   // These nodes don't have corresponding entries in *.td files yet.
   switch (static_cast<MipsISD::NodeType>(Opcode)) {
-    // tsuki-format off
+    // clang-format off
   case MipsISD::FAbs:              return "MipsISD::FAbs";
   case MipsISD::DynAlloc:          return "MipsISD::DynAlloc";
   case MipsISD::DOUBLE_SELECT_I:   return "MipsISD::DOUBLE_SELECT_I";
   case MipsISD::DOUBLE_SELECT_I64: return "MipsISD::DOUBLE_SELECT_I64";
-    // tsuki-format on
+    // clang-format on
   }
 
   return SelectionDAGGenTargetInfo::getTargetNodeName(Opcode);

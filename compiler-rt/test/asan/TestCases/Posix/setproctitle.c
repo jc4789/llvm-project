@@ -1,4 +1,4 @@
-// RUN: %tsuki_asan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clang_asan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
 // RUN: %env_asan_opts=check_printf=1 %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: freebsd || netbsd

@@ -5,7 +5,7 @@
 /// polyhedral compilation, ranging from dependence analysis over scheduling
 /// to AST generation.
 
-// tsuki-format off
+// clang-format off
 
 #ifndef ISL_CPP_CHECKED
 #define ISL_CPP_CHECKED

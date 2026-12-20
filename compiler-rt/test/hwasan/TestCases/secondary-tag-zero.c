@@ -1,5 +1,5 @@
 // Test that tagging of freed large region is 0, which is better for RSS usage.
-// RUN: %tsuki_hwasan -mllvm -hwasan-globals=0 -mllvm -hwasan-instrument-stack=0 %s -o %t && %run %t 2>&1
+// RUN: %clang_hwasan -mllvm -hwasan-globals=0 -mllvm -hwasan-instrument-stack=0 %s -o %t && %run %t 2>&1
 
 #include <assert.h>
 #include <stdlib.h>

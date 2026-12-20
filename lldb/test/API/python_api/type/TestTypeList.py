@@ -73,7 +73,7 @@ class TypeAndTypeListTestCase(TestBase):
 
         self.assertFalse(static_mutable_field.GetConstantValue(self.target()))
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "17.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "17.0"])
     def test(self):
         """Exercise SBType and SBTypeList API."""
         d = {"EXE": self.exe_name}

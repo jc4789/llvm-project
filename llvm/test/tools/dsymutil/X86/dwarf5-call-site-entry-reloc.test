@@ -12,8 +12,8 @@
 
 ## int main() { bar(); }
 
-## $ tsuki -gdwarf-5 call-dwarf5.c -fomit-frame-pointer -c -Os -o call-dwarf5.o
-## $ tsuki -gdwarf-5 call-dwarf5.o -o call-dwarf5
+## $ clang -gdwarf-5 call-dwarf5.c -fomit-frame-pointer -c -Os -o call-dwarf5.o
+## $ clang -gdwarf-5 call-dwarf5.o -o call-dwarf5
 
 ## The test requires the return PC to match a relocation (in this case the
 ## DW_AT_high_pc of main). Without this change the value would get relocated

@@ -1,7 +1,7 @@
-// RUN: %tsuki_safestack -fno-stack-protector -D_FORTIFY_SOURCE=0 -g %s -o %t.nossp
+// RUN: %clang_safestack -fno-stack-protector -D_FORTIFY_SOURCE=0 -g %s -o %t.nossp
 // RUN: %run %t.nossp 2>&1 | FileCheck --check-prefix=NOSSP %s
 
-// RUN: %tsuki_safestack -fstack-protector-all -D_FORTIFY_SOURCE=0 -g %s -o %t.ssp
+// RUN: %clang_safestack -fstack-protector-all -D_FORTIFY_SOURCE=0 -g %s -o %t.ssp
 // RUN: env LIBC_FATAL_STDERR_=1 not --crash %run %t.ssp 2>&1 | \
 // RUN:     FileCheck -check-prefix=SSP %s
 

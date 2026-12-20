@@ -11,7 +11,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/TargetParser/Triple.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "Utility/PPC64LE_DWARF_Registers.h"
 #include "Utility/PPC64_DWARF_Registers.h"
 #include "lldb/Core/Module.h"
@@ -33,9 +33,9 @@
 #include "lldb/ValueObject/ValueObjectMemory.h"
 #include "lldb/ValueObject/ValueObjectRegister.h"
 
-#include "tsuki/AST/ASTContext.h"
-#include "tsuki/AST/Attr.h"
-#include "tsuki/AST/Decl.h"
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/Attr.h"
+#include "clang/AST/Decl.h"
 
 #define DECLARE_REGISTER_INFOS_PPC64_STRUCT
 #include "Plugins/Process/Utility/RegisterInfos_ppc64.h"
@@ -269,7 +269,7 @@ bool ABISysV_ppc64::GetArgumentValues(Thread &thread, ValueList &values) const {
     if (!value)
       return false;
 
-    // We currently only support extracting values with Tsuki QualTypes. Do we
+    // We currently only support extracting values with Clang QualTypes. Do we
     // care about others?
     CompilerType compiler_type = value->GetCompilerType();
     std::optional<uint64_t> bit_size =
@@ -302,7 +302,7 @@ Status ABISysV_ppc64::SetReturnValueObject(lldb::StackFrameSP &frame_sp,
 
   CompilerType compiler_type = new_value_sp->GetCompilerType();
   if (!compiler_type) {
-    error = Status::FromErrorString("Null tsuki type for return value.");
+    error = Status::FromErrorString("Null clang type for return value.");
     return error;
   }
 
@@ -811,14 +811,14 @@ private:
     // case 3: get from GPRs
 
     // first, check if this is a packed struct or not
-    auto ast = m_type.GetTypeSystem().dyn_cast_or_null<TypeSystemTsuki>();
+    auto ast = m_type.GetTypeSystem().dyn_cast_or_null<TypeSystemClang>();
     if (ast) {
-      tsuki::RecordDecl *record_decl = TypeSystemTsuki::GetAsRecordDecl(m_type);
+      clang::RecordDecl *record_decl = TypeSystemClang::GetAsRecordDecl(m_type);
 
       if (record_decl) {
         auto attrs = record_decl->attrs();
         for (const auto &attr : attrs) {
-          if (attr->getKind() == tsuki::attr::Packed) {
+          if (attr->getKind() == clang::attr::Packed) {
             m_packed = true;
             break;
           }

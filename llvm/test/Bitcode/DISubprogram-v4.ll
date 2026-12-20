@@ -21,7 +21,7 @@ define void @_Z3foov() !dbg !9 {
 ; CHECK: !7 = distinct !DISubprogram(scope: null, type: !3, spFlags: DISPFlagDefinition, unit: !8)
 !7 = distinct !DISubprogram(type: !3, unit: !8)
 
-!8 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
+!8 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
                              file: !2, isOptimized: true, flags: "-O2")
 
 ; CHECK: !9 = distinct !DISubprogram(scope: null, type: !3, spFlags: 0)

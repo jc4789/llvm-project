@@ -1,4 +1,4 @@
-// RUN: %tsuki -fsanitize=vla-bound %s -O3 -o %t
+// RUN: %clang -fsanitize=vla-bound %s -O3 -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-MINUS-ONE
 // RUN: %run %t a 2>&1 | FileCheck %s --check-prefix=CHECK-ZERO
 // RUN: %run %t a b

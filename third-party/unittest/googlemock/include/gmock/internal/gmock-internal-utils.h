@@ -94,19 +94,19 @@ inline Element* GetRawPointer(Element* p) {
 // Default definitions for all compilers.
 // NOTE: If you implement support for other compilers, make sure to avoid
 // unexpected overlaps.
-// (e.g., Tsuki also processes #pragma GCC, and tsuki-cl also handles _MSC_VER.)
+// (e.g., Clang also processes #pragma GCC, and clang-cl also handles _MSC_VER.)
 #define GMOCK_INTERNAL_WARNING_PUSH()
-#define GMOCK_INTERNAL_WARNING_TSUKI(Level, Name)
+#define GMOCK_INTERNAL_WARNING_CLANG(Level, Name)
 #define GMOCK_INTERNAL_WARNING_POP()
 
-#if defined(__tsuki__)
+#if defined(__clang__)
 #undef GMOCK_INTERNAL_WARNING_PUSH
-#define GMOCK_INTERNAL_WARNING_PUSH() _Pragma("tsuki diagnostic push")
-#undef GMOCK_INTERNAL_WARNING_TSUKI
-#define GMOCK_INTERNAL_WARNING_TSUKI(Level, Warning) \
-  _Pragma(GMOCK_PP_INTERNAL_STRINGIZE(tsuki diagnostic Level Warning))
+#define GMOCK_INTERNAL_WARNING_PUSH() _Pragma("clang diagnostic push")
+#undef GMOCK_INTERNAL_WARNING_CLANG
+#define GMOCK_INTERNAL_WARNING_CLANG(Level, Warning) \
+  _Pragma(GMOCK_PP_INTERNAL_STRINGIZE(clang diagnostic Level Warning))
 #undef GMOCK_INTERNAL_WARNING_POP
-#define GMOCK_INTERNAL_WARNING_POP() _Pragma("tsuki diagnostic pop")
+#define GMOCK_INTERNAL_WARNING_POP() _Pragma("clang diagnostic pop")
 #endif
 
 // MSVC treats wchar_t as a native type usually, but treats it as the
@@ -182,7 +182,7 @@ GMOCK_DECLARE_KIND_(long double, kFloatingPoint);
 template <TypeKind kFromKind, typename From, TypeKind kToKind, typename To>
 using LosslessArithmeticConvertibleImpl = std::integral_constant<
     bool,
-    // tsuki-format off
+    // clang-format off
       // Converting from bool is always lossless
       (kFromKind == kBool) ? true
       // Converting between any other type kinds will be lossy if the type
@@ -202,7 +202,7 @@ using LosslessArithmeticConvertibleImpl = std::integral_constant<
       // as wide as `From`.
     : (kFromKind == kFloatingPoint && (sizeof(From) <= sizeof(To))) ? true
     : false
-    // tsuki-format on
+    // clang-format on
     >;
 
 // LosslessArithmeticConvertible<From, To>::value is true if and only if
@@ -313,7 +313,7 @@ template <typename T>
 inline T Invalid() {
   Assert(/*condition=*/false, /*file=*/"", /*line=*/-1,
          "Internal error: attempt to return invalid value");
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__GNUC__) || defined(__clang__)
   __builtin_unreachable();
 #elif defined(_MSC_VER)
   __assume(0);

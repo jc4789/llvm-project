@@ -25,7 +25,7 @@ parallel work.
 
 .. code-block:: console
 
-   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp130.cpp
+   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp130.cpp
    omp130.cpp:2:1: remark: Removing unused state machine from generic-mode kernel. [OMP130]
    #pragma omp target teams distribute map(tofrom: X[0:N]) map(tofrom: Y[0:N])
    ^

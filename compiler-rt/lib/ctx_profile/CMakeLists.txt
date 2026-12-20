@@ -24,7 +24,7 @@ if(COMPILER_RT_INCLUDE_TESTS)
   add_subdirectory(tests)
 endif()
 
-add_compiler_rt_runtime(tsuki_rt.ctx_profile
+add_compiler_rt_runtime(clang_rt.ctx_profile
   STATIC
   ARCHS ${CTX_PROFILE_SUPPORTED_ARCH}
   OBJECT_LIBS RTSanitizerCommon RTSanitizerCommonLibc RTSanitizerCommonSymbolizer

@@ -3,7 +3,7 @@
 # REQUIRES: system-linux,bolt-runtime,target=aarch64{{.*}}
 
 # RUN: llvm-mc -triple aarch64 -filetype=obj %s -o %t.o
-# RUN: %tsuki -nostartfiles -nostdlib -Wl,-q -Wl,-pie -o %t.exe %t.o
+# RUN: %clang -nostartfiles -nostdlib -Wl,-q -Wl,-pie -o %t.exe %t.o
 # RUN: llvm-readelf -d %t.exe | FileCheck --check-prefix=CHECK-NO-FINI %s
 # RUN: not llvm-bolt --instrument --runtime-lib-init-hook=init -o %t.out %t.exe 2>&1 \
 # RUN:   | FileCheck %s --check-prefix=CHECK-BOLT-FAIL

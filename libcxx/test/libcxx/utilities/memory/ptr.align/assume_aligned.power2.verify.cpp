@@ -14,11 +14,11 @@
 // [[nodiscard]] constexpr T* assume_aligned(T* ptr);
 
 // This test checks that we static_assert inside std::assume_aligned<N>(p)
-// when N is not a power of two. However, Tsuki will already emit an error
+// when N is not a power of two. However, Clang will already emit an error
 // in its own __builtin_assume_aligned, so we ignore that additional error
 // for the purpose of this test. We also ignore the additional warning about
 // remainder by 0 being undefined.
-// ADDITIONAL_COMPILE_FLAGS: -Xtsuki -verify-ignore-unexpected=error -Xtsuki -verify-ignore-unexpected=warning
+// ADDITIONAL_COMPILE_FLAGS: -Xclang -verify-ignore-unexpected=error -Xclang -verify-ignore-unexpected=warning
 
 #include <memory>
 

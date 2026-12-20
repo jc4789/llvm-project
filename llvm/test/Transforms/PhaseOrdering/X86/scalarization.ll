@@ -6,7 +6,7 @@ target triple = "x86_64--"
 target datalayout = "e-m:e-i64:64-f80:128-n8:16:32:64-S128"
 
 ; PR42174 - https://bugs.llvm.org/show_bug.cgi?id=42174
-; This test should match the IR produced by tsuki after running -mem2reg.
+; This test should match the IR produced by clang after running -mem2reg.
 ; All math before the final 'add' should be scalarized.
 
 define <4 x i32> @square(<4 x i32> %num, i32 %y, i32 %x, i32 %h, i32 %k, i32 %w, i32 %p, i32 %j, i32 %u) {

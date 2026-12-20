@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_STRING
 #define _LIBCPP___CXX03_STRING
 
-// tsuki-format off
+// clang-format off
 
 /*
     string synopsis
@@ -584,7 +584,7 @@ basic_string<char32_t> operator""s( const char32_t *str, size_t len );          
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #include <__cxx03/__algorithm/max.h>
 #include <__cxx03/__algorithm/min.h>

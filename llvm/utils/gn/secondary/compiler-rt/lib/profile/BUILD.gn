@@ -6,9 +6,9 @@ static_library("profile") {
 
   output_dir = crt_current_out_dir
   if (current_os == "mac") {
-    output_name = "tsuki_rt.profile_osx"
+    output_name = "clang_rt.profile_osx"
   } else {
-    output_name = "tsuki_rt.profile$crt_current_target_suffix"
+    output_name = "clang_rt.profile$crt_current_target_suffix"
   }
 
   complete_static_lib = true

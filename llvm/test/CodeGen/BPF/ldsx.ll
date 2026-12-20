@@ -22,7 +22,7 @@
 ;    return *p;
 ;  }
 ; Compilation flags:
-;   tsuki -target bpf -O2 -S -emit-llvm t.c
+;   clang -target bpf -O2 -S -emit-llvm t.c
 
 ; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: read)
 define dso_local i32 @f1(ptr nocapture noundef readonly %p) local_unnamed_addr #0 {
@@ -92,7 +92,7 @@ attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memor
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 1bf3221bf1e35d953a0b6783bc6e694cb9b0ceae)"}
+!2 = !{!"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 1bf3221bf1e35d953a0b6783bc6e694cb9b0ceae)"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}
 !5 = !{!"Simple C/C++ TBAA"}

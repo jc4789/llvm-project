@@ -264,7 +264,7 @@ LinkEditData:
     - ''
 DWARF:           
   debug_str:       
-    - 'tsuki version 4.0.0 (trunk 290181) (llvm/trunk 290209)'
+    - 'clang version 4.0.0 (trunk 290181) (llvm/trunk 290209)'
     - ../compiler-rt/lib/builtins/absvdi2.c
     - /Users/cbieneman/dev/open-source/llvm-build-rel
     - int
@@ -376,7 +376,7 @@ DWARF:
 
 #CHECK: DWARF:           
 #CHECK:   debug_str:       
-#CHECK:     - 'tsuki version 4.0.0 (trunk 290181) (llvm/trunk 290209)'
+#CHECK:     - 'clang version 4.0.0 (trunk 290181) (llvm/trunk 290209)'
 #CHECK:     - '../compiler-rt/lib/builtins/absvdi2.c'
 #CHECK:     - '/Users/cbieneman/dev/open-source/llvm-build-rel'
 #CHECK:     - int

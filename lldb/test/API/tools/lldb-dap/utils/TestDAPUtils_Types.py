@@ -53,7 +53,7 @@ class TestDAPUtils_Types(unittest.TestCase):
         source_breakpoint_dict = {
             "source": {
                 "name": "CreateASTUnitFromArgs.cpp",
-                "path": "/llvm-project/tsuki/lib/Driver/CreateASTUnitFromArgs.cpp",
+                "path": "/llvm-project/clang/lib/Driver/CreateASTUnitFromArgs.cpp",
             },
             "lines": [86],
             "breakpoints": [{"line": 86}, {"line": 30}, {"line": 100}],

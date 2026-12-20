@@ -123,7 +123,7 @@ v1:
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git 9daec0955132e6e33b086edc63c6f3e0f5712323)" # string offset=0
+	.asciz	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git 9daec0955132e6e33b086edc63c6f3e0f5712323)" # string offset=0
 .Linfo_string1:
 	.asciz	"verify.cpp"                    # string offset=101
 .Linfo_string2:
@@ -136,7 +136,7 @@ v1:
 	.asciz	"T"                             # string offset=162
 .Linfo_string6:
 	.asciz	"_STN|t1|<it>"                   # string offset=164
-	.ident	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git 9daec0955132e6e33b086edc63c6f3e0f5712323)"
+	.ident	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git 9daec0955132e6e33b086edc63c6f3e0f5712323)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

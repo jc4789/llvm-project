@@ -8,9 +8,9 @@ from lldbsuite.test.lldbtest import *
 from lldbsuite.test import lldbutil
 
 # rdar://problem/8532131
-# lldb not able to digest the tsuki-generated debug info correctly with respect to function name
+# lldb not able to digest the clang-generated debug info correctly with respect to function name
 #
-# This class currently fails for tsuki.
+# This class currently fails for clang.
 
 
 class ConditionalBreakTestCase(TestBase):

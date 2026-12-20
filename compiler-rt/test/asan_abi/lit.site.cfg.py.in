@@ -3,7 +3,7 @@
 # Tool-specific config options.
 config.name_suffix = "@ASAN_ABI_TEST_CONFIG_SUFFIX@"
 config.target_cflags = "@ASAN_ABI_TEST_TARGET_CFLAGS@"
-config.tsuki = "@ASAN_ABI_TEST_TARGET_CC@"
+config.clang = "@ASAN_ABI_TEST_TARGET_CC@"
 config.bits = "@ASAN_ABI_TEST_BITS@"
 config.arm_thumb = "@COMPILER_RT_ARM_THUMB@"
 config.apple_platform = "@ASAN_ABI_TEST_APPLE_PLATFORM@"

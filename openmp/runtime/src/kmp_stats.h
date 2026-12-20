@@ -91,7 +91,7 @@ enum stats_state_e {
  *
  * @ingroup STATS_GATHERING
  */
-// tsuki-format off
+// clang-format off
 #define KMP_FOREACH_COUNTER(macro, arg)                                        \
   macro(OMP_PARALLEL,stats_flags_e::onlyInMaster|stats_flags_e::noTotal,arg)   \
   macro(OMP_NESTED_PARALLEL, 0, arg)                                           \
@@ -115,7 +115,7 @@ enum stats_state_e {
   macro(TASK_executed, 0, arg)                                                 \
   macro(TASK_cancelled, 0, arg)                                                \
   macro(TASK_stolen, 0, arg)
-// tsuki-format on
+// clang-format on
 
 /*!
  * \brief Add new timers under KMP_FOREACH_TIMER() macro in kmp_stats.h
@@ -135,7 +135,7 @@ enum stats_state_e {
  *
  * @ingroup STATS_GATHERING2
  */
-// tsuki-format off
+// clang-format off
 #define KMP_FOREACH_TIMER(macro, arg)                                          \
   macro (OMP_worker_thread_life, stats_flags_e::logEvent, arg)                 \
   macro (OMP_parallel, stats_flags_e::logEvent, arg)                           \
@@ -182,7 +182,7 @@ enum stats_state_e {
   macro (OMP_distribute_iterations,                                            \
          stats_flags_e::noUnits | stats_flags_e::noTotal, arg)                 \
   KMP_FOREACH_DEVELOPER_TIMER(macro, arg)
-// tsuki-format on
+// clang-format on
 
 // OMP_worker_thread_life -- Time from thread becoming an OpenMP thread (either
 //                           initializing OpenMP or being created by a primary
@@ -251,7 +251,7 @@ enum stats_state_e {
 // KMP_hyper_release      -- time in __kmp_hyper_barrier_release
 // KMP_dist_gather       -- time in __kmp_dist_barrier_gather
 // KMP_dist_release      -- time in __kmp_dist_barrier_release
-// tsuki-format off
+// clang-format off
 #define KMP_FOREACH_DEVELOPER_TIMER(macro, arg)                                \
   macro(KMP_fork_call, 0, arg)                                                 \
   macro(KMP_join_call, 0, arg)                                                 \
@@ -279,7 +279,7 @@ enum stats_state_e {
 #else
 #define KMP_FOREACH_DEVELOPER_TIMER(macro, arg)
 #endif
-// tsuki-format on
+// clang-format on
 
 /*!
  * \brief Add new explicit timers under KMP_FOREACH_EXPLICIT_TIMER() macro.

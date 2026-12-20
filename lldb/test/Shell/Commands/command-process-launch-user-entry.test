@@ -1,4 +1,4 @@
-# RUN: %tsuki_host -g %S/Inputs/main.c -o %t
+# RUN: %clang_host -g %S/Inputs/main.c -o %t
 # RUN: %lldb %t -s %s -o exit | FileCheck %s
 
 process launch -m

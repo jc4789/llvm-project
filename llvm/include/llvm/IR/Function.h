@@ -966,7 +966,7 @@ public:
   /// Optionally passes back an offending user for diagnostic purposes,
   /// ignores callback uses, assume like pointer annotation calls, references in
   /// llvm.used and llvm.compiler.used variables, operand bundle
-  /// "tsuki.arc.attachedcall", and direct calls with a different call site
+  /// "clang.arc.attachedcall", and direct calls with a different call site
   /// signature (the function is implicitly casted).
   bool hasAddressTaken(const User ** = nullptr, bool IgnoreCallbackUses = false,
                        bool IgnoreAssumeLikeCalls = true,

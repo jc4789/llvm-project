@@ -1,5 +1,5 @@
 // UNSUPPORTED: target={{.*windows.*}}
-// RUN: %tsuki_pgogen -o %t.bin %s -DTESTPATH=\"%t.dir\"
+// RUN: %clang_pgogen -o %t.bin %s -DTESTPATH=\"%t.dir\"
 // RUN: rm -rf %t.dir
 // RUN: %run %t.bin
 

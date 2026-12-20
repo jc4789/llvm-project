@@ -6,7 +6,7 @@ LLDB debugger. Some are fairly deep, some would require less effort.
 ## Speed up type realization in lldb
 
 The type of problem I'm addressing here is the situation where you are
-debugging a large program (lldb built with debug tsuki/swift will do) and you
+debugging a large program (lldb built with debug clang/swift will do) and you
 go to print a simple expression, and lldb goes away for 30 seconds. When you
 sample it, it is always busily churning through all the CU's in the world
 looking for something. The problem isn't that looking for something in
@@ -33,7 +33,7 @@ This is the other obvious lameness of lldb. You can do:
 ```
 
 and we will tell you it is "foo.bar". But you can't do that in the expression
-parser. This will require collaboration with the tsuki/swift folks to get the
+parser. This will require collaboration with the clang/swift folks to get the
 right extension points in the compiler. And whatever they are, lldb will need
 use them to tell the compiler about what names are available. It will be
 important to avoid the pitfalls of #1 where we wander into the entire DWARF
@@ -56,7 +56,7 @@ communications pathways we end up supporting.
 
 ## Fix local variable lookup in the lldb expression parser
 
-The injection of local variables into the tsuki expression parser is
+The injection of local variables into the clang expression parser is
 currently done incorrectly - it happens too late in the lookup. This results
 in namespace variables & functions, same named types and ivars shadowing
 locals when it should be the other way around. An attempt was made to fix
@@ -67,7 +67,7 @@ variables for even the simplest of expressions, and when run on large
 programs (e.g. lldb) it would cause unacceptable delays. And it was very
 fragile since an error in realizing any of the locals would cause all
 expressions run in that context to fail. We need to fix this by adjusting
-the points where name lookup calls out to lldb in tsuki.
+the points where name lookup calls out to lldb in clang.
 
 ## Support calling SB & commands everywhere and support non-stop debugging
 
@@ -112,8 +112,8 @@ But for the ones where the information is expressed in the fields, it would be
 great to have a way to express the instructions to produce summaries and
 children in some form you could embed next to the types and have the compiler
 produce a byte code form of the instructions and then make that available to
-lldb along with the library. This isn't as simple as having tsuki run over the
-headers and produce something from the types directly. After all, tsuki has no
+lldb along with the library. This isn't as simple as having clang run over the
+headers and produce something from the types directly. After all, clang has no
 way of knowing that the interesting thing about a std::vector is the elements
 that you get by calling size (for the summary) and [] for the elements. But it
 shouldn't be hard to come up with a generic markup to express this.

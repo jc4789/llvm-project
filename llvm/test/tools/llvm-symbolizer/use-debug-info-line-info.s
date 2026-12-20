@@ -2,7 +2,7 @@
 # Test llvm-symbolizer always uses line info from debug info if present.
 
 # It's produced by the following steps.
-# 1. Compile with "tsuki++ test.ll -S -o test.s".
+# 1. Compile with "clang++ test.ll -S -o test.s".
 # 2. Replace all "test.ll" with "<invalid>"" except the "test.ll" in first line.
 # 3. Replace "/" in Linfo_string2 with "".
 # source:

@@ -124,7 +124,7 @@ target_link_options(unwind_shared PUBLIC
 )
 
 target_link_libraries(unwind_shared PUBLIC
-  $<TARGET_OBJECTS:tsuki_rt.builtins-${COMPILER_RT_DEFAULT_TARGET_ARCH}>
+  $<TARGET_OBJECTS:clang_rt.builtins-${COMPILER_RT_DEFAULT_TARGET_ARCH}>
   m
 )
 
@@ -134,16 +134,16 @@ target_link_libraries(unwind_shared PUBLIC
 
 get_compiler_rt_install_dir(${COMPILER_RT_DEFAULT_TARGET_ARCH} install_dir_builtins)
 string(REGEX REPLACE "^lib/" "" install_dir_builtins "${install_dir_builtins}")
-string(FIND "${install_dir_builtins}" "tsuki" install_path_contains_triple)
+string(FIND "${install_dir_builtins}" "clang" install_path_contains_triple)
 if(install_path_contains_triple EQUAL -1)
   set(builtins_suffix "-${COMPILER_RT_DEFAULT_TARGET_ARCH}")
 else()
   string(PREPEND install_dir_builtins "../")
 endif()
-set(LLVM_LIBGCC_COMPILER_RT ${install_dir_builtins}/libtsuki_rt.builtins${builtins_suffix}.a)
+set(LLVM_LIBGCC_COMPILER_RT ${install_dir_builtins}/libclang_rt.builtins${builtins_suffix}.a)
 
 add_custom_target(llvm-libgcc ALL
-  DEPENDS unwind_shared unwind_static tsuki_rt.builtins-${COMPILER_RT_DEFAULT_TARGET_ARCH}
+  DEPENDS unwind_shared unwind_static clang_rt.builtins-${COMPILER_RT_DEFAULT_TARGET_ARCH}
   COMMAND ${CMAKE_COMMAND} -E create_symlink ${LLVM_LIBGCC_COMPILER_RT} libgcc.a
   COMMAND ${CMAKE_COMMAND} -E create_symlink libunwind.a libgcc_eh.a
   COMMAND ${CMAKE_COMMAND} -E create_symlink libunwind.so libgcc_s.so.1.0
@@ -156,7 +156,7 @@ install(TARGETS unwind_shared unwind_static
   ARCHIVE DESTINATION ${LLVM_LIBGCC_INSTALL_LIBRARY_DIR} COMPONENT llvm-libgcc
   RUNTIME DESTINATION ${LLVM_LIBGCC_INSTALL_RUNTIME_DIR} COMPONENT llvm-libgcc)
 
-install(TARGETS tsuki_rt.builtins-${COMPILER_RT_DEFAULT_TARGET_ARCH}
+install(TARGETS clang_rt.builtins-${COMPILER_RT_DEFAULT_TARGET_ARCH}
   LIBRARY DESTINATION ${LLVM_LIBGCC_INSTALL_LIBRARY_DIR}/${install_dir_builtins} COMPONENT llvm-libgcc
   ARCHIVE DESTINATION ${LLVM_LIBGCC_INSTALL_LIBRARY_DIR}/${install_dir_builtins} COMPONENT llvm-libgcc
   RUNTIME DESTINATION ${LLVM_LIBGCC_INSTALL_RUNTIME_DIR}/${install_dir_builtins} COMPONENT llvm-libgcc)

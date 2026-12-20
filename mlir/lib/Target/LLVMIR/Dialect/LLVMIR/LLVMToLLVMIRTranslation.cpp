@@ -38,7 +38,7 @@ static llvm::FastMathFlags getFastmathFlags(FastmathFlagsInterface &op) {
   using llvmFMF = llvm::FastMathFlags;
   using FuncT = void (llvmFMF::*)(bool);
   const std::pair<FastmathFlags, FuncT> handlers[] = {
-      // tsuki-format off
+      // clang-format off
       {FastmathFlags::nnan,     &llvmFMF::setNoNaNs},
       {FastmathFlags::ninf,     &llvmFMF::setNoInfs},
       {FastmathFlags::nsz,      &llvmFMF::setNoSignedZeros},
@@ -46,7 +46,7 @@ static llvm::FastMathFlags getFastmathFlags(FastmathFlagsInterface &op) {
       {FastmathFlags::contract, &llvmFMF::setAllowContract},
       {FastmathFlags::afn,      &llvmFMF::setApproxFunc},
       {FastmathFlags::reassoc,  &llvmFMF::setAllowReassoc},
-      // tsuki-format on
+      // clang-format on
   };
   llvm::FastMathFlags ret;
   ::mlir::LLVM::FastmathFlags fmfMlir = op.getFastmathAttr().getValue();

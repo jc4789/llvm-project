@@ -4,13 +4,13 @@
 // UNSUPPORTED: darwin-remote
 
 // RUN: rm -rf %t && mkdir -p %t
-// RUN: %tsuki_asan -print-file-name=lib | tr -d '\n' > %t.lib_name
-// RUN: cp %{readfile:%t.lib_name}/darwin/libtsuki_rt.asan_osx_dynamic.dylib \
-// RUN:   %t/libtsuki_rt.asan_osx_dynamic.dylib
-// RUN: %tsukixx_asan %s -o %t/a.out
+// RUN: %clang_asan -print-file-name=lib | tr -d '\n' > %t.lib_name
+// RUN: cp %{readfile:%t.lib_name}/darwin/libclang_rt.asan_osx_dynamic.dylib \
+// RUN:   %t/libclang_rt.asan_osx_dynamic.dylib
+// RUN: %clangxx_asan %s -o %t/a.out
 
 // RUN:   %env_asan_opts=verbosity=1 \
-// RUN:       DYLD_INSERT_LIBRARIES=@executable_path/libtsuki_rt.asan_osx_dynamic.dylib \
+// RUN:       DYLD_INSERT_LIBRARIES=@executable_path/libclang_rt.asan_osx_dynamic.dylib \
 // RUN:       %run %t/a.out 2>&1 \
 // RUN:   | FileCheck %s
 

@@ -82,7 +82,7 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -146,7 +146,7 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -210,7 +210,7 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -274,7 +274,7 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -340,7 +340,7 @@ forcoll.refetch:
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
   call void @callee()
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -408,7 +408,7 @@ forcoll.refetch:
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
   call void @callee()
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -479,7 +479,7 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %1) nounwind
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -546,8 +546,8 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %2) nounwind
-  call void @llvm.objc.release(ptr %1) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %1) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -609,8 +609,8 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %2) nounwind
-  call void @llvm.objc.release(ptr %1) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %1) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -678,8 +678,8 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %2) nounwind
-  call void @llvm.objc.release(ptr %1) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %1) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -742,8 +742,8 @@ forcoll.refetch:
 
 forcoll.empty:
   call void @llvm.objc.release(ptr %2) nounwind
-  call void @llvm.objc.release(ptr %1) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %1) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -759,13 +759,13 @@ forcoll.empty:
 ; CHECK-LABEL: define void @test11(
 ; CHECK: tail call ptr @llvm.objc.retain(ptr %call) [[NUW:#[0-9]+]]
 ; CHECK: tail call ptr @llvm.objc.retain(ptr %call) [[NUW]]
-; CHECK: call void @llvm.objc.release(ptr %call) [[NUW]], !tsuki.imprecise_release !0
+; CHECK: call void @llvm.objc.release(ptr %call) [[NUW]], !clang.imprecise_release !0
 ; CHECK: }
 define void @test11() {
 entry:
   %block = alloca <{ ptr, i32, i32, ptr, ptr, ptr }>, align 8
   %block9 = alloca <{ ptr, i32, i32, ptr, ptr, ptr }>, align 8
-  %call = call ptr @def(), !tsuki.arc.no_objc_arc_exceptions !0
+  %call = call ptr @def(), !clang.arc.no_objc_arc_exceptions !0
   %foo = getelementptr inbounds <{ ptr, i32, i32, ptr, ptr, ptr }>, ptr %block, i64 0, i32 5
   %block.isa = getelementptr inbounds <{ ptr, i32, i32, ptr, ptr, ptr }>, ptr %block, i64 0, i32 0
   store ptr @_NSConcreteStackBlock, ptr %block.isa, align 8
@@ -780,10 +780,10 @@ entry:
   %foo2 = tail call ptr @llvm.objc.retain(ptr %call) nounwind
   store ptr %foo2, ptr %foo, align 8
   %foo5 = call ptr @llvm.objc.retainBlock(ptr %block) nounwind
-  call void @use(ptr %foo5), !tsuki.arc.no_objc_arc_exceptions !0
+  call void @use(ptr %foo5), !clang.arc.no_objc_arc_exceptions !0
   call void @llvm.objc.release(ptr %foo5) nounwind
   %strongdestroy = load ptr, ptr %foo, align 8
-  call void @llvm.objc.release(ptr %strongdestroy) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %strongdestroy) nounwind, !clang.imprecise_release !0
   %foo10 = getelementptr inbounds <{ ptr, i32, i32, ptr, ptr, ptr }>, ptr %block9, i64 0, i32 5
   %block.isa11 = getelementptr inbounds <{ ptr, i32, i32, ptr, ptr, ptr }>, ptr %block9, i64 0, i32 0
   store ptr @_NSConcreteStackBlock, ptr %block.isa11, align 8
@@ -798,11 +798,11 @@ entry:
   %foo18 = call ptr @llvm.objc.retain(ptr %call) nounwind
   store ptr %call, ptr %foo10, align 8
   %foo21 = call ptr @llvm.objc.retainBlock(ptr %block9) nounwind
-  call void @use(ptr %foo21), !tsuki.arc.no_objc_arc_exceptions !0
+  call void @use(ptr %foo21), !clang.arc.no_objc_arc_exceptions !0
   call void @llvm.objc.release(ptr %foo21) nounwind
   %strongdestroy25 = load ptr, ptr %foo10, align 8
-  call void @llvm.objc.release(ptr %strongdestroy25) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %call) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %strongdestroy25) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %call) nounwind, !clang.imprecise_release !0
   ret void
 }
 

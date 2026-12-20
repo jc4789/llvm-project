@@ -1236,11 +1236,11 @@ declare i32 @read_memory_only() readonly nounwind willreturn speculatable
 !llvm.module.flags = !{!2, !3}
 !llvm.ident = !{!4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "tsuki")
+!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "clang")
 !1 = !DIFile(filename: "foo.c", directory: "/tmp")
 !2 = !{i32 2, !"Dwarf Version", i32 4}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
-!4 = !{!"tsuki"}
+!4 = !{!"clang"}
 !5 = !DIBasicType(name: "int", size: 16, encoding: DW_ATE_signed)
 !6 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 4, type: !13, unit: !0)
 !7 = !DILocation(line: 5, column: 7, scope: !6)

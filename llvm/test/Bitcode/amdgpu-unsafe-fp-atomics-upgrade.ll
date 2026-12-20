@@ -6,7 +6,7 @@
 ; operations.
 
 ; Maybe the attribute should be dropped from declarations, but it
-; didn't do anything on one and tsuki never added it.
+; didn't do anything on one and clang never added it.
 declare void @unsafe_fp_atomics_true_decl() "amdgpu-unsafe-fp-atomics"="true"
 declare void @unsafe_fp_atomics_false_decl() "amdgpu-unsafe-fp-atomics"="false"
 

@@ -15,7 +15,7 @@
 ;     return t->ub;
 ;   }
 ; Using the following command:
-;   tsuki -g -O2 -mcpu=v3 -S -emit-llvm --target=bpf t.c -o t.ll
+;   clang -g -O2 -mcpu=v3 -S -emit-llvm --target=bpf t.c -o t.ll
 
 @"llvm.t:0:40000$0:1" = external global i64, !llvm.preserve.access.index !0 #0
 
@@ -91,12 +91,12 @@ attributes #2 = { nofree nosync nounwind memory(none) }
 !7 = !DISubrange(count: 40000)
 !8 = !DIDerivedType(tag: DW_TAG_member, name: "ub", scope: !0, file: !1, line: 3, baseType: !9, size: 32, offset: 320000)
 !9 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!10 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 23.0.0git (https://github.com/llvm/llvm-project.git 11727c11f833873af97d3969483f488e5251f35d)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!10 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.0.0git (https://github.com/llvm/llvm-project.git 11727c11f833873af97d3969483f488e5251f35d)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !11 = !{i32 7, !"Dwarf Version", i32 5}
 !12 = !{i32 2, !"Debug Info Version", i32 3}
 !13 = !{i32 7, !"frame-pointer", i32 2}
 !14 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!15 = !{!"tsuki version 23.0.0git (https://github.com/llvm/llvm-project.git 11727c11f833873af97d3969483f488e5251f35d)"}
+!15 = !{!"clang version 23.0.0git (https://github.com/llvm/llvm-project.git 11727c11f833873af97d3969483f488e5251f35d)"}
 !16 = !{!17, !17, i64 0}
 !17 = !{!"int", !18, i64 0}
 !18 = !{!"omnipotent char", !19, i64 0}

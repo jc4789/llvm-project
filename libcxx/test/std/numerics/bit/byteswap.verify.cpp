@@ -132,7 +132,7 @@ void test_unsigned_112() {
 #    endif
 #  endif
 
-// Widths above 128 bits drop out: Tsuki's sizeof for those widths matches the
+// Widths above 128 bits drop out: Clang's sizeof for those widths matches the
 // value width on x86_64 (e.g., sizeof(_BitInt(192)) == 24), so there are no
 // padding bits to reject.
 

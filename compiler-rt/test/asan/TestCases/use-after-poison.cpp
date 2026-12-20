@@ -1,5 +1,5 @@
 // Check that __asan_poison_memory_region works.
-// RUN: %tsukixx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
 //
 // Check that we can disable it
 // RUN: %env_asan_opts=allow_user_poisoning=0 %run %t

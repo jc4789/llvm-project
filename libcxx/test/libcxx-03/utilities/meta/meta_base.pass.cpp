@@ -9,7 +9,7 @@
 
 #include "test_macros.h"
 
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wprivate-header")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wprivate-header")
 #include <__cxx03/__type_traits/conjunction.h>
 #include <__cxx03/__type_traits/disjunction.h>
 #include <__cxx03/__type_traits/is_valid_expansion.h>

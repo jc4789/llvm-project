@@ -19,14 +19,14 @@
 ///
 //////
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic ignored "-Wunused-macros"
-#pragma tsuki diagnostic ignored "-Wunused-function"
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Wunused-macros"
+#pragma clang diagnostic ignored "-Wunused-function"
 #if __has_warning("-Wreserved-identifier")
-#pragma tsuki diagnostic ignored "-Wreserved-identifier"
+#pragma clang diagnostic ignored "-Wreserved-identifier"
 #endif
 #if __has_warning("-Wstatic-in-inline")
-#pragma tsuki diagnostic ignored "-Wstatic-in-inline"
+#pragma clang diagnostic ignored "-Wstatic-in-inline"
 #endif
 #elif defined(__GNUC__)
 #pragma GCC diagnostic ignored "-Wunused-macros"
@@ -37,7 +37,7 @@
 #define __has_builtin(b) 0
 #endif
 
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__GNUC__) || defined(__clang__)
 
 #if __has_builtin(__builtin_memcpy_inline)
 #define _rpmalloc_memcpy_const(x, y, s) __builtin_memcpy_inline(x, y, s)
@@ -161,7 +161,7 @@
 #endif
 
 /// Platform and arch specifics
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #pragma warning(disable : 5105)
 #ifndef FORCEINLINE
 #define FORCEINLINE inline __forceinline
@@ -269,7 +269,7 @@ extern int madvise(caddr_t, size_t, int);
 ///
 //////
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 
 typedef volatile long atomic32_t;
 typedef volatile long long atomic64_t;
@@ -867,7 +867,7 @@ static pthread_key_t _memory_thread_heap;
 #else
 #define TLS_MODEL
 #endif
-#if !defined(__tsuki__) && defined(__GNUC__)
+#if !defined(__clang__) && defined(__GNUC__)
 #define _Thread_local __thread
 #endif
 #endif
@@ -899,7 +899,7 @@ static inline heap_t *get_thread_heap(void) {
 static inline uintptr_t get_thread_id(void) {
 #if defined(_WIN32)
   return (uintptr_t)((void *)NtCurrentTeb());
-#elif (defined(__GNUC__) || defined(__tsuki__)) && !defined(__CYGWIN__)
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(__CYGWIN__)
   uintptr_t tid;
 #if defined(__i386__)
   __asm__("movl %%gs:0, %0" : "=r"(tid) : :);

@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compile-generic && env LIBOMPTARGET_DEBUG=1 %libomptarget-run-generic 2>&1 | %fcheck-generic
 // REQUIRES: libomptarget-debug
-// tsuki-format on
+// clang-format on
 
 #include <stdio.h>
 #include <stdlib.h>

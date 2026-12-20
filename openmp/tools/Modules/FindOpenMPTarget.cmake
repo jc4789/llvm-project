@@ -88,7 +88,7 @@ function(_OPENMP_TARGET_DEVICE_FLAG_CANDIDATES LANG DEVICE)
   if(NOT OpenMPTarget_${LANG}_FLAGS)
     unset(OpenMPTarget_FLAG_CANDIDATES)
 
-    set(OMPTarget_FLAGS_Tsuki "-fopenmp-targets=${DEVICE}")
+    set(OMPTarget_FLAGS_Clang "-fopenmp-targets=${DEVICE}")
     set(OMPTarget_FLAGS_GNU "-foffload=${DEVICE}=\"-lm -latomic\"")
     set(OMPTarget_FLAGS_XL "-qoffload")
     set(OMPTarget_FLAGS_PGI "-mp=${DEVICE}")
@@ -112,9 +112,9 @@ function(_OPENMP_TARGET_DEVICE_CANDIDATES LANG DEVICE)
     # Check each supported device.
     if("${DEVICE}" STREQUAL "NVPTX")
       if ("${CMAKE_SIZEOF_VOID_P}" STREQUAL "4")
-        set(OMPTarget_DEVICE_Tsuki "nvptx32-nvidia-cuda")
+        set(OMPTarget_DEVICE_Clang "nvptx32-nvidia-cuda")
       else()
-        set(OMPTarget_DEVICE_Tsuki "nvptx64-nvidia-cuda")
+        set(OMPTarget_DEVICE_Clang "nvptx64-nvidia-cuda")
       endif()
       set(OMPTarget_DEVICE_GNU "nvptx-none")
       set(OMPTarget_DEVICE_XL "")
@@ -125,7 +125,7 @@ function(_OPENMP_TARGET_DEVICE_CANDIDATES LANG DEVICE)
         set(OpenMPTarget_DEVICE_CANDIDATES "${OMPTarget_DEVICE_${CMAKE_${LANG}_COMPILER_ID}}")
       endif()
     elseif("${DEVICE}" STREQUAL "AMDGPU")
-      set(OMPTarget_DEVICE_Tsuki "amdgcn-amd-amdhsa")
+      set(OMPTarget_DEVICE_Clang "amdgcn-amd-amdhsa")
       set(OMPTarget_DEVICE_GNU "hsa")
 
       if(DEFINED OMPTarget_DEVICE_${CMAKE_${LANG}_COMPILER_ID})
@@ -141,8 +141,8 @@ endfunction()
 # Get flags for setting the device's architecture for each compiler.
 function(_OPENMP_TARGET_DEVICE_ARCH_CANDIDATES LANG DEVICE DEVICE_FLAG)
   if(OpenMPTarget_${DEVICE}_ARCH)
-    # Only Tsuki supports selecting the architecture for now.
-    set(OMPTarget_ARCH_Tsuki "-Xopenmp-target=${DEVICE_FLAG} -march=${OpenMPTarget_${DEVICE}_ARCH}")
+    # Only Clang supports selecting the architecture for now.
+    set(OMPTarget_ARCH_Clang "-Xopenmp-target=${DEVICE_FLAG} -march=${OpenMPTarget_${DEVICE}_ARCH}")
 
     if(DEFINED OMPTarget_ARCH_${CMAKE_${LANG}_COMPILER_ID})
       set(OpenMPTarget_DEVICE_ARCH_CANDIDATES "${OMPTarget_ARCH_${CMAKE_${LANG}_COMPILER_ID}}")
@@ -200,8 +200,8 @@ function(_OPENMP_TARGET_DEVICE_GET_FLAGS LANG DEVICE OPENMP_FLAG_VAR OPENMP_LIB_
     file(APPEND ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeOutput.log
       "Compilation successful, adding flags for ${DEVICE}.\n\n")
 
-    # Tsuki has a separate library for target offloading.
-    if(CMAKE_${LANG}_COMPILER_ID STREQUAL "Tsuki")
+    # Clang has a separate library for target offloading.
+    if(CMAKE_${LANG}_COMPILER_ID STREQUAL "Clang")
       find_library(OpenMPTarget_libomptarget_LIBRARY
         NAMES omptarget
         HINTS ${CMAKE_${LANG}_IMPLICIT_LINK_DIRECTORIES}

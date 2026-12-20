@@ -1,4 +1,4 @@
-// RUN: %tsuki %s -o %t && %run %t
+// RUN: %clang %s -o %t && %run %t
 // capget() and capset() are not intercepted on Android.
 // UNSUPPORTED: android
 

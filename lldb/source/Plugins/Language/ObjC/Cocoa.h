@@ -15,7 +15,7 @@
 #include "lldb/Utility/Stream.h"
 #include "lldb/ValueObject/ValueObject.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 
 namespace lldb_private {
 namespace formatters {

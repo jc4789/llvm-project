@@ -11,7 +11,7 @@
 
 #include "clc/opencl/opencl-base.h"
 
-static _CLC_INLINE int __opencl_get_tsuki_memory_scope(memory_scope scope) {
+static _CLC_INLINE int __opencl_get_clang_memory_scope(memory_scope scope) {
   switch (scope) {
   case __OPENCL_MEMORY_SCOPE_WORK_ITEM:
     return __MEMORY_SCOPE_SINGLE;

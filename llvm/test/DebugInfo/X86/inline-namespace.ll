@@ -32,11 +32,11 @@ target triple = "x86_64-apple-macosx10.12.0"
 !3 = !DIFile(filename: "namespace.cpp", directory: "/")
 !4 = !DINamespace(name: "normal", scope: null)
 !5 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!6 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 4.0.0 (trunk 285825) (llvm/trunk 285822)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !7, globals: !8)
+!6 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 4.0.0 (trunk 285825) (llvm/trunk 285822)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !7, globals: !8)
 !7 = !{}
 !8 = !{!0}
 !9 = !{i32 2, !"Dwarf Version", i32 5}
 !10 = !{i32 2, !"Debug Info Version", i32 3}
 !11 = !{i32 1, !"PIC Level", i32 2}
-!12 = !{!"tsuki version 4.0.0 (trunk 285825) (llvm/trunk 285822)"}
+!12 = !{!"clang version 4.0.0 (trunk 285825) (llvm/trunk 285822)"}
 

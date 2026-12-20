@@ -1,7 +1,7 @@
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %env_asan_opts=print_module_map=1                 not %run %t 2>&1 | FileCheck %s
 // RUN: %env_asan_opts=print_module_map=2                 not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan %s -o %t -fsanitize-recover=address
+// RUN: %clangxx_asan %s -o %t -fsanitize-recover=address
 // RUN: %env_asan_opts=print_module_map=2:halt_on_error=0     %run %t 2>&1 | FileCheck %s
 
 // We can't run system("otool") on remote devices.

@@ -10,8 +10,8 @@ target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f3
 ; with the objc_storeWeak call.
 
 ; CHECK-LABEL: define void @test0(
-; CHECK: %tmp7 = call ptr @llvm.objc.retainBlock(ptr %block) [[NUW:#[0-9]+]], !tsuki.arc.copy_on_escape !0
-; CHECK: call void @llvm.objc.release(ptr %tmp7) [[NUW]], !tsuki.imprecise_release !0
+; CHECK: %tmp7 = call ptr @llvm.objc.retainBlock(ptr %block) [[NUW:#[0-9]+]], !clang.arc.copy_on_escape !0
+; CHECK: call void @llvm.objc.release(ptr %tmp7) [[NUW]], !clang.imprecise_release !0
 ; CHECK: }
 define void @test0() nounwind {
 entry:
@@ -42,14 +42,14 @@ entry:
   store ptr null, ptr %block.descriptor, align 8
   %block.captured = getelementptr inbounds <{ ptr, i32, i32, ptr, ptr, ptr }>, ptr %block, i64 0, i32 5
   store ptr %weakLogNTimes, ptr %block.captured, align 8
-  %tmp7 = call ptr @llvm.objc.retainBlock(ptr %block) nounwind, !tsuki.arc.copy_on_escape !0
+  %tmp7 = call ptr @llvm.objc.retainBlock(ptr %block) nounwind, !clang.arc.copy_on_escape !0
   %tmp8 = load ptr, ptr %byref.forwarding, align 8
   %weakLogNTimes3 = getelementptr inbounds %struct.__block_byref_weakLogNTimes, ptr %tmp8, i64 0, i32 6
   %tmp10 = call ptr @llvm.objc.storeWeak(ptr %weakLogNTimes3, ptr %tmp7) nounwind
   %tmp11 = getelementptr inbounds i8, ptr %tmp7, i64 16
   %tmp13 = load ptr, ptr %tmp11, align 8
-  call void %tmp13(ptr %tmp7, i32 10) nounwind, !tsuki.arc.no_objc_arc_exceptions !0
-  call void @llvm.objc.release(ptr %tmp7) nounwind, !tsuki.imprecise_release !0
+  call void %tmp13(ptr %tmp7, i32 10) nounwind, !clang.arc.no_objc_arc_exceptions !0
+  call void @llvm.objc.release(ptr %tmp7) nounwind, !clang.imprecise_release !0
   call void @_Block_object_dispose(ptr %weakLogNTimes, i32 8) nounwind
   call void @llvm.objc.destroyWeak(ptr %weakLogNTimes1) nounwind
   ret void
@@ -90,14 +90,14 @@ entry:
   store ptr null, ptr %block.descriptor, align 8
   %block.captured = getelementptr inbounds <{ ptr, i32, i32, ptr, ptr, ptr }>, ptr %block, i64 0, i32 5
   store ptr %weakLogNTimes, ptr %block.captured, align 8
-  %tmp7 = call ptr @llvm.objc.retainBlock(ptr %block) nounwind, !tsuki.arc.copy_on_escape !0
+  %tmp7 = call ptr @llvm.objc.retainBlock(ptr %block) nounwind, !clang.arc.copy_on_escape !0
   %tmp8 = load ptr, ptr %byref.forwarding, align 8
   %weakLogNTimes3 = getelementptr inbounds %struct.__block_byref_weakLogNTimes, ptr %tmp8, i64 0, i32 6
   %tmp10 = call ptr @not_really_objc_storeWeak(ptr %weakLogNTimes3, ptr %tmp7) nounwind
   %tmp11 = getelementptr inbounds i8, ptr %tmp7, i64 16
   %tmp13 = load ptr, ptr %tmp11, align 8
-  call void %tmp13(ptr %tmp7, i32 10) nounwind, !tsuki.arc.no_objc_arc_exceptions !0
-  call void @llvm.objc.release(ptr %tmp7) nounwind, !tsuki.imprecise_release !0
+  call void %tmp13(ptr %tmp7, i32 10) nounwind, !clang.arc.no_objc_arc_exceptions !0
+  call void @llvm.objc.release(ptr %tmp7) nounwind, !clang.imprecise_release !0
   call void @_Block_object_dispose(ptr %weakLogNTimes, i32 8) nounwind
   call void @llvm.objc.destroyWeak(ptr %weakLogNTimes1) nounwind
   ret void

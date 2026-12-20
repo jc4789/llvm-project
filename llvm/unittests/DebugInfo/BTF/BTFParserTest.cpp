@@ -48,7 +48,7 @@ namespace {
 
 struct MockData1 {
 // Use "pragma pack" to model .BTF & .BTF.ext sections content using
-// 'struct' objects. This pragma is supported by TSUKI, GCC & MSVC,
+// 'struct' objects. This pragma is supported by CLANG, GCC & MSVC,
 // which matters for LLVM CI.
 #pragma pack(push, 1)
   struct B {

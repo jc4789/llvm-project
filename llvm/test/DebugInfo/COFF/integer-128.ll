@@ -11,7 +11,7 @@
 ; };
 ; test t3() { return test(); }
 ; 
-; $ tsuki a.cpp -S -emit-llvm -g -gcodeview
+; $ clang a.cpp -S -emit-llvm -g -gcodeview
 
 ; ------------------------------------------------------------------------------
 
@@ -89,7 +89,7 @@ attributes #1 = { mustprogress noinline nounwind optnone "frame-pointer"="none" 
 !llvm.module.flags = !{!19, !20, !21}
 !llvm.ident = !{!22}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !14, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !14, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "a.cpp", directory: ".", checksumkind: CSK_MD5, checksum: "b37f4034fd610917975e9c5ff097fa6b")
 !2 = !{!3, !10}
 !3 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "uns", file: !4, line: 4, baseType: !5, size: 128, flags: DIFlagEnumClass, elements: !8, identifier: "_ZTS3uns")
@@ -111,7 +111,7 @@ attributes #1 = { mustprogress noinline nounwind optnone "frame-pointer"="none" 
 !19 = !{i32 2, !"CodeView", i32 1}
 !20 = !{i32 2, !"Debug Info Version", i32 3}
 !21 = !{i32 1, !"wchar_size", i32 2}
-!22 = !{!"tsuki version 13.0.0"}
+!22 = !{!"clang version 13.0.0"}
 !23 = distinct !DISubprogram(name: "t1", linkageName: "_Z2t1v", scope: !4, file: !4, line: 5, type: !24, scopeLine: 5, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !26)
 !24 = !DISubroutineType(types: !25)
 !25 = !{!3}

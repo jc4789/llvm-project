@@ -1,4 +1,4 @@
-# tsuki++ helper.cpp   -ggnu-pubnames -g2 -gdwarf-4 -fdebug-types-section -S -o
+# clang++ helper.cpp   -ggnu-pubnames -g2 -gdwarf-4 -fdebug-types-section -S -o
 # typedef struct
 # {
 #   unsigned a;
@@ -253,7 +253,7 @@ _Z3foov:                                # @_Z3foov
 .Ldebug_info_end1:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 15.0.0" # string offset=0
+	.asciz	"clang version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"helper.cpp"                    # string offset=146
 .Linfo_string2:
@@ -302,7 +302,7 @@ _Z3foov:                                # @_Z3foov
 	.asciz	"unsigned int"                  # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -33,7 +33,7 @@ if.then:                                          ; preds = %invoke.cont
 
 invoke.cont1:                                     ; preds = %if.then
   %0 = tail call ptr @llvm.objc.retainAutoreleasedReturnValue(ptr %call2)
-  tail call void @llvm.objc.release(ptr null), !tsuki.imprecise_release !1
+  tail call void @llvm.objc.release(ptr null), !clang.imprecise_release !1
   br label %if.end
 
 if.end:                                           ; preds = %invoke.cont1, %invoke.cont
@@ -42,19 +42,19 @@ if.end:                                           ; preds = %invoke.cont1, %invo
           to label %invoke.cont3 unwind label %ehcleanup
 
 invoke.cont3:                                     ; preds = %if.end
-  tail call void @llvm.objc.release(ptr null), !tsuki.imprecise_release !1
-  tail call void @llvm.objc.release(ptr %a.0), !tsuki.imprecise_release !1
+  tail call void @llvm.objc.release(ptr null), !clang.imprecise_release !1
+  tail call void @llvm.objc.release(ptr %a.0), !clang.imprecise_release !1
   ret void
 
 ehcleanup:                                        ; preds = %if.end
   %1 = cleanuppad within none []
-  call void @llvm.objc.release(ptr null) [ "funclet"(token %1) ], !tsuki.imprecise_release !1
+  call void @llvm.objc.release(ptr null) [ "funclet"(token %1) ], !clang.imprecise_release !1
   cleanupret from %1 unwind label %ehcleanup6
 
 ehcleanup6:                                       ; preds = %ehcleanup, %if.then, %entry
   %a.1 = phi ptr [ %a.0, %ehcleanup ], [ null, %if.then ], [ null, %entry ]
   %2 = cleanuppad within none []
-  call void @llvm.objc.release(ptr %a.1) [ "funclet"(token %2) ], !tsuki.imprecise_release !1
+  call void @llvm.objc.release(ptr %a.1) [ "funclet"(token %2) ], !clang.imprecise_release !1
   cleanupret from %2 unwind to caller
 }
 
@@ -76,7 +76,7 @@ if.then:                                          ; preds = %invoke.cont
 
 invoke.cont1:                                     ; preds = %if.then
   %0 = tail call ptr @llvm.objc.retainAutoreleasedReturnValue(ptr %call2)
-  tail call void @llvm.objc.release(ptr null), !tsuki.imprecise_release !1
+  tail call void @llvm.objc.release(ptr null), !clang.imprecise_release !1
   br label %if.end
 
 if.end:                                           ; preds = %invoke.cont1, %invoke.cont
@@ -85,13 +85,13 @@ if.end:                                           ; preds = %invoke.cont1, %invo
           to label %invoke.cont3 unwind label %ehcleanup
 
 invoke.cont3:                                     ; preds = %if.end
-  tail call void @llvm.objc.release(ptr null), !tsuki.imprecise_release !1
-  tail call void @llvm.objc.release(ptr %a.0), !tsuki.imprecise_release !1
+  tail call void @llvm.objc.release(ptr null), !clang.imprecise_release !1
+  tail call void @llvm.objc.release(ptr %a.0), !clang.imprecise_release !1
   ret void
 
 ehcleanup:                                        ; preds = %if.end
   %1 = cleanuppad within none []
-  call void @llvm.objc.release(ptr null) [ "funclet"(token %1) ], !tsuki.imprecise_release !1
+  call void @llvm.objc.release(ptr null) [ "funclet"(token %1) ], !clang.imprecise_release !1
   br label %ehcleanup.1
 
 ehcleanup.1:
@@ -100,7 +100,7 @@ ehcleanup.1:
 ehcleanup6:                                       ; preds = %ehcleanup, %if.then, %entry
   %a.1 = phi ptr [ %a.0, %ehcleanup.1 ], [ null, %if.then ], [ null, %entry ]
   %2 = cleanuppad within none []
-  call void @llvm.objc.release(ptr %a.1) [ "funclet"(token %2) ], !tsuki.imprecise_release !1
+  call void @llvm.objc.release(ptr %a.1) [ "funclet"(token %2) ], !clang.imprecise_release !1
   cleanupret from %2 unwind to caller
 }
 

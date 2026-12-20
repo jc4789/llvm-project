@@ -82,7 +82,7 @@ Contributions to Flang are done using GitHub Pull Requests and follow the
 
 ### OpenMP in LLVM Technical Call
 
--   Development updates on OpenMP (and OpenACC) in the LLVM Project, including Tsuki, optimization, and runtime work.
+-   Development updates on OpenMP (and OpenACC) in the LLVM Project, including Clang, optimization, and runtime work.
 -   Join [OpenMP in LLVM Technical Call](https://bluejeans.com/544112769//webrtc)
 -   Time: Weekly call on every Wednesday 7:00 AM Pacific time.
 -   Meeting minutes are [here](https://docs.google.com/document/d/1Tz8WFN13n7yJ-SCE0Qjqf9LmjGUw0dWO9Ts1ss4YOdg/edit).

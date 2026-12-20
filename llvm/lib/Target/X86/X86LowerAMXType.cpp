@@ -15,7 +15,7 @@
 /// not be combined with load/store, we transform the bitcast to amx load/store
 /// and <256 x i32> store/load.
 ///
-/// If Front End not use O0 but the Mid/Back end use O0, (e.g. "Tsuki -O2 -S
+/// If Front End not use O0 but the Mid/Back end use O0, (e.g. "Clang -O2 -S
 /// -emit-llvm t.c" + "llc t.ll") we should make sure the amx data is volatile,
 /// because that is necessary for AMX fast register allocation. (In Fast
 /// registera allocation, register will be allocated before spill/reload, so
@@ -1304,7 +1304,7 @@ bool lowerAmxType(Function &F, const TargetMachine *TM,
   // by checking Attribute::OptimizeNone and CodeGenOptLevel::None.
   if (TM->getOptLevel() == CodeGenOptLevel::None) {
     // If Front End not use O0 but the Mid/Back end use O0, (e.g.
-    // "Tsuki -O2 -S -emit-llvm t.c" + "llc t.ll") we should make
+    // "Clang -O2 -S -emit-llvm t.c" + "llc t.ll") we should make
     // sure the amx data is volatile, that is necessary for AMX fast
     // register allocation.
     if (!F.hasFnAttribute(Attribute::OptimizeNone)) {

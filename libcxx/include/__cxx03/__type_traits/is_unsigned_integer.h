@@ -18,7 +18,7 @@
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 
-// tsuki-format off
+// clang-format off
 template <class _Tp> struct __libcpp_is_unsigned_integer                     : public false_type {};
 template <>          struct __libcpp_is_unsigned_integer<unsigned char>      : public true_type {};
 template <>          struct __libcpp_is_unsigned_integer<unsigned short>     : public true_type {};
@@ -28,7 +28,7 @@ template <>          struct __libcpp_is_unsigned_integer<unsigned long long> : p
 #ifndef _LIBCPP_HAS_NO_INT128
 template <>          struct __libcpp_is_unsigned_integer<__uint128_t>        : public true_type {};
 #endif
-// tsuki-format on
+// clang-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

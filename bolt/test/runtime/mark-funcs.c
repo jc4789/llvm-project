@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
 // Check that emitting trap value works properly and
 // does not break functions
 // REQUIRES: system-linux
-// RUN: %tsukixx -Wl,-q %s -o %t.exe
+// RUN: %clangxx -Wl,-q %s -o %t.exe
 // RUN: %t.exe | FileCheck %s
 // CHECK: Dummy called
 // CHECK-NEXT: Main called

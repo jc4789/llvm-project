@@ -21,7 +21,7 @@
 ;; 17	  f(&a);
 ;; 18	}
 
-;; tsuki -O2 -g -Xtsuki -fexperiemental-assignment-tracking:
+;; clang -O2 -g -Xclang -fexperiemental-assignment-tracking:
 ;;
 ;; MemCpyOptPass: Aggregate scalar stores from line 13 and 14 into memset.
 ;; DSE: Shorten aggregated store because field 'b' is re-assigned later.
@@ -88,7 +88,7 @@ declare void @llvm.memset.p0.i64(ptr nocapture writeonly, i8, i64, i1 immarg) #4
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "d", scope: !2, file: !3, line: 6, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 16.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 16.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "reduce.c", directory: "/")
 !4 = !{!0}
 !5 = !DIBasicType(name: "char", size: 8, encoding: DW_ATE_signed_char)
@@ -97,7 +97,7 @@ declare void @llvm.memset.p0.i64(ptr nocapture writeonly, i8, i64, i1 immarg) #4
 !8 = !{i32 1, !"wchar_size", i32 4}
 !9 = !{i32 7, !"uwtable", i32 1}
 !10 = !{i32 7, !"frame-pointer", i32 2}
-!11 = !{!"tsuki version 14.0.0"}
+!11 = !{!"clang version 14.0.0"}
 !12 = distinct !DISubprogram(name: "g", scope: !3, file: !3, line: 11, type: !13, scopeLine: 11, flags: DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !15)
 !13 = !DISubroutineType(types: !14)
 !14 = !{null}

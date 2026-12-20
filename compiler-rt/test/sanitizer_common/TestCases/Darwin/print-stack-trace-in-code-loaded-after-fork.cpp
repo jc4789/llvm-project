@@ -1,5 +1,5 @@
-// RUN: %tsukixx %s -g -DSHARED_LIB -shared -o %t_shared_lib.dylib
-// RUN: %tsukixx %s -g -USHARED_LIB -o %t_loader
+// RUN: %clangxx %s -g -DSHARED_LIB -shared -o %t_shared_lib.dylib
+// RUN: %clangxx %s -g -USHARED_LIB -o %t_loader
 // RUN: %env_tool_opts=verbosity=3 %run %t_loader %t_shared_lib.dylib > %t_loader_output.txt 2>&1
 // RUN: FileCheck -input-file=%t_loader_output.txt %s
 // RUN: FileCheck -check-prefix=CHECK-STACKTRACE -input-file=%t_loader_output.txt %s

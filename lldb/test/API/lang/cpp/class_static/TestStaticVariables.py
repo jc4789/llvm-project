@@ -59,7 +59,7 @@ class StaticVariableTestCase(TestBase):
         compiler=["gcc"], bugnumber="Compiler emits incomplete debug info"
     )
     @expectedFailureAll(
-        compiler=["tsuki"], compiler_version=["<", "3.9"], bugnumber="llvm.org/pr20550"
+        compiler=["clang"], compiler_version=["<", "3.9"], bugnumber="llvm.org/pr20550"
     )
     def test_with_run_command_complete(self):
         """
@@ -130,7 +130,7 @@ class StaticVariableTestCase(TestBase):
         compiler=["gcc"], bugnumber="Compiler emits incomplete debug info"
     )
     @expectedFailureAll(
-        compiler=["tsuki"], compiler_version=["<", "3.9"], bugnumber="llvm.org/pr20550"
+        compiler=["clang"], compiler_version=["<", "3.9"], bugnumber="llvm.org/pr20550"
     )
     @expectedFailureAll(oslist=["windows"], bugnumber="llvm.org/pr24764")
     @add_test_categories(["pyapi"])

@@ -4620,10 +4620,10 @@ define i1 @intersect_fmf_4(double %a, double %b) {
   ret i1 %retval
 }
 
-; Tsuki used to emit this pattern in __builtin_isnormal
+; Clang used to emit this pattern in __builtin_isnormal
 ; https://alive2.llvm.org/ce/z/8sw9vi
-define i1 @tsuki_builtin_isnormal_inf_check(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check(
+define i1 @clang_builtin_isnormal_inf_check(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4635,8 +4635,8 @@ define i1 @tsuki_builtin_isnormal_inf_check(half %x) {
   ret i1 %and
 }
 
-define <2 x i1> @tsuki_builtin_isnormal_inf_check_vector(<2 x half> %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_vector(
+define <2 x i1> @clang_builtin_isnormal_inf_check_vector(<2 x half> %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_vector(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call <2 x half> @llvm.fabs.v2f16(<2 x half> [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq <2 x half> [[FABS_X]], splat (half +inf)
 ; CHECK-NEXT:    ret <2 x i1> [[AND]]
@@ -4648,8 +4648,8 @@ define <2 x i1> @tsuki_builtin_isnormal_inf_check_vector(<2 x half> %x) {
   ret <2 x i1> %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_commute(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_commute(
+define i1 @clang_builtin_isnormal_inf_check_commute(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_commute(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4661,8 +4661,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_commute(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_commute_nsz_rhs(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_commute_nsz_rhs(
+define i1 @clang_builtin_isnormal_inf_check_commute_nsz_rhs(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_commute_nsz_rhs(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4674,8 +4674,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_commute_nsz_rhs(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_commute_nsz_lhs(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_commute_nsz_lhs(
+define i1 @clang_builtin_isnormal_inf_check_commute_nsz_lhs(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_commute_nsz_lhs(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4687,8 +4687,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_commute_nsz_lhs(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_commute_nofabs_ueq(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_commute_nofabs_ueq(
+define i1 @clang_builtin_isnormal_inf_check_commute_nofabs_ueq(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_commute_nofabs_ueq(
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[X:%.*]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
 ;
@@ -4698,8 +4698,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_commute_nofabs_ueq(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_commute_nsz(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_commute_nsz(
+define i1 @clang_builtin_isnormal_inf_check_commute_nsz(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_commute_nsz(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp nsz oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4712,8 +4712,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_commute_nsz(half %x) {
 }
 
 ; ugt -> ogt
-define i1 @tsuki_builtin_isnormal_inf_check_ugt(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_ugt(
+define i1 @clang_builtin_isnormal_inf_check_ugt(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_ugt(
 ; CHECK-NEXT:    ret i1 false
 ;
   %fabs.x = call half @llvm.fabs.f16(half %x)
@@ -4724,8 +4724,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_ugt(half %x) {
 }
 
 ; ult -> olt
-define i1 @tsuki_builtin_isnormal_inf_check_ult(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_ult(
+define i1 @clang_builtin_isnormal_inf_check_ult(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_ult(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp one half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4738,8 +4738,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_ult(half %x) {
 }
 
 ; ule -> ole
-define i1 @tsuki_builtin_isnormal_inf_check_ule(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_ule(
+define i1 @clang_builtin_isnormal_inf_check_ule(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_ule(
 ; CHECK-NEXT:    [[ORD:%.*]] = fcmp ord half [[X:%.*]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[ORD]]
 ;
@@ -4751,8 +4751,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_ule(half %x) {
 }
 
 ; ueq -> oeq
-define i1 @tsuki_builtin_isnormal_inf_check_ueq(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_ueq(
+define i1 @clang_builtin_isnormal_inf_check_ueq(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_ueq(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4765,8 +4765,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_ueq(half %x) {
 }
 
 ; une -> ole
-define i1 @tsuki_builtin_isnormal_inf_check_une(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_une(
+define i1 @clang_builtin_isnormal_inf_check_une(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_une(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp one half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4779,8 +4779,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_une(half %x) {
 }
 
 ; uno -> ord
-define i1 @tsuki_builtin_isnormal_inf_check_uno(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_uno(
+define i1 @clang_builtin_isnormal_inf_check_uno(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_uno(
 ; CHECK-NEXT:    ret i1 false
 ;
   %fabs.x = call half @llvm.fabs.f16(half %x)
@@ -4791,8 +4791,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_uno(half %x) {
 }
 
 ; ord -> ord
-define i1 @tsuki_builtin_isnormal_inf_check_ord(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_ord(
+define i1 @clang_builtin_isnormal_inf_check_ord(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_ord(
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord half [[X:%.*]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -4803,8 +4803,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_ord(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_oge(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_oge(
+define i1 @clang_builtin_isnormal_inf_check_oge(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_oge(
 ; CHECK-NEXT:    [[TMP1:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[TMP1]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4816,8 +4816,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_oge(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_olt(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_olt(
+define i1 @clang_builtin_isnormal_inf_check_olt(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_olt(
 ; CHECK-NEXT:    [[TMP1:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp one half [[TMP1]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4829,8 +4829,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_olt(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_ole(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_ole(
+define i1 @clang_builtin_isnormal_inf_check_ole(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_ole(
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord half [[X:%.*]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -4841,8 +4841,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_ole(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_oeq(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_oeq(
+define i1 @clang_builtin_isnormal_inf_check_oeq(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_oeq(
 ; CHECK-NEXT:    [[TMP1:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[TMP1]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4854,8 +4854,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_oeq(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_unnececcary_fabs(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_unnececcary_fabs(
+define i1 @clang_builtin_isnormal_inf_check_unnececcary_fabs(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_unnececcary_fabs(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4868,8 +4868,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_unnececcary_fabs(half %x) {
 }
 
 ; Negative test
-define i1 @tsuki_builtin_isnormal_inf_check_not_ord(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_not_ord(
+define i1 @clang_builtin_isnormal_inf_check_not_ord(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_not_ord(
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp uno half [[X:%.*]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[AND]]
 ;
@@ -4880,8 +4880,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_not_ord(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_missing_fabs(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_missing_fabs(
+define i1 @clang_builtin_isnormal_inf_check_missing_fabs(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_missing_fabs(
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[X:%.*]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
 ;
@@ -4892,8 +4892,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_missing_fabs(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_neg_inf(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_neg_inf(
+define i1 @clang_builtin_isnormal_inf_check_neg_inf(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_neg_inf(
 ; CHECK-NEXT:    [[ORD:%.*]] = fcmp ord half [[X:%.*]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[ORD]]
 ;
@@ -4905,8 +4905,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_neg_inf(half %x) {
 }
 
 ; Negative test
-define i1 @tsuki_builtin_isnormal_inf_check_not_inf(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_not_inf(
+define i1 @clang_builtin_isnormal_inf_check_not_inf(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_not_inf(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[ORD:%.*]] = fcmp ord half [[X]], 0.000000e+00
 ; CHECK-NEXT:    [[UEQ:%.*]] = fcmp uge half [[FABS_X]], 6.550400e+04
@@ -4920,8 +4920,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_not_inf(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_nsz_lhs(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_nsz_lhs(
+define i1 @clang_builtin_isnormal_inf_check_nsz_lhs(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_nsz_lhs(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4933,8 +4933,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_nsz_lhs(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_nsz_rhs(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_nsz_rhs(
+define i1 @clang_builtin_isnormal_inf_check_nsz_rhs(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_nsz_rhs(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4946,8 +4946,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_nsz_rhs(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_nsz(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_nsz(
+define i1 @clang_builtin_isnormal_inf_check_nsz(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_nsz(
 ; CHECK-NEXT:    [[FABS_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp nsz oeq half [[FABS_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4959,8 +4959,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_nsz(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_fneg(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_fneg(
+define i1 @clang_builtin_isnormal_inf_check_fneg(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_fneg(
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[X:%.*]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
 ;
@@ -4971,8 +4971,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_fneg(half %x) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_copysign(half %x, half %y) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_copysign(
+define i1 @clang_builtin_isnormal_inf_check_copysign(half %x, half %y) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_copysign(
 ; CHECK-NEXT:    [[COPYSIGN_X:%.*]] = call half @llvm.copysign.f16(half [[X:%.*]], half [[Y:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[COPYSIGN_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]
@@ -4984,8 +4984,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_copysign(half %x, half %y) {
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_copysign_logical_select(half %x, half %y) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_copysign_logical_select(
+define i1 @clang_builtin_isnormal_inf_check_copysign_logical_select(half %x, half %y) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_copysign_logical_select(
 ; CHECK-NEXT:    [[COPYSIGN_X:%.*]] = call half @llvm.copysign.f16(half [[X:%.*]], half [[Y:%.*]])
 ; CHECK-NEXT:    [[ORD:%.*]] = fcmp ord half [[X]], 0.000000e+00
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ueq half [[COPYSIGN_X]], +inf
@@ -4999,8 +4999,8 @@ define i1 @tsuki_builtin_isnormal_inf_check_copysign_logical_select(half %x, hal
   ret i1 %and
 }
 
-define i1 @tsuki_builtin_isnormal_inf_check_fabs_nnan_logical_select(half %x) {
-; CHECK-LABEL: @tsuki_builtin_isnormal_inf_check_fabs_nnan_logical_select(
+define i1 @clang_builtin_isnormal_inf_check_fabs_nnan_logical_select(half %x) {
+; CHECK-LABEL: @clang_builtin_isnormal_inf_check_fabs_nnan_logical_select(
 ; CHECK-NEXT:    [[COPYSIGN_X:%.*]] = call half @llvm.fabs.f16(half [[X:%.*]])
 ; CHECK-NEXT:    [[AND:%.*]] = fcmp oeq half [[COPYSIGN_X]], +inf
 ; CHECK-NEXT:    ret i1 [[AND]]

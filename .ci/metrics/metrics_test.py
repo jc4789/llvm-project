@@ -397,13 +397,13 @@ class TestMetrics(unittest.TestCase):
     def test_clean_up_libcxx_job_name(self):
         """Test that we correctly update (or not) libcxx job names."""
         stage1_name = "stage1 (test1, C++-test2, my-c++-test-25)"
-        stage2_name = "stage2 (generic-cxx26, tsuki-21, tsuki++21)"
+        stage2_name = "stage2 (generic-cxx26, clang-21, clang++21)"
         stage3_name = "stage3 (generic-cxx26, libcxx-next-runners, junk)"
         bad_name = "this is a bad name"
         out_name1 = metrics.clean_up_libcxx_job_name(stage1_name)
         self.assertEqual(out_name1, "stage1_test1__Cxx_test2__my_cxx_test_25")
         out_name2 = metrics.clean_up_libcxx_job_name(stage2_name)
-        self.assertEqual(out_name2, "stage2_generic_cxx26__tsuki_21__tsukixx21")
+        self.assertEqual(out_name2, "stage2_generic_cxx26__clang_21__clangxx21")
         out_name3 = metrics.clean_up_libcxx_job_name(stage3_name)
         self.assertEqual(out_name3, "stage3_generic_cxx26__libcxx_next_runners__junk")
         out_name4 = metrics.clean_up_libcxx_job_name(bad_name)

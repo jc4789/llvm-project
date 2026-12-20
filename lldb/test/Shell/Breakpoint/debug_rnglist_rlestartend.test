@@ -4,7 +4,7 @@
 # Test shows that LDLB is able to handle DW_RLE_start_end entries properly.
 
 # The following code and invocation were used to produce asm file.
-# tsuki -O0 -gdwarf-5 test.cpp -S -o test.s -fuse-ld=lld -ffunction-sections
+# clang -O0 -gdwarf-5 test.cpp -S -o test.s -fuse-ld=lld -ffunction-sections
 # It was edited to use DW_RLE_start_end, compiled and converted to yaml.
 # The yaml was manually reduced.
 #
@@ -17,7 +17,7 @@
 #  return zed();
 # }
 #
-# tsuki and LLD versions were 8.0.0 (trunk 344035)
+# clang and LLD versions were 8.0.0 (trunk 344035)
 
 b main
 # CHECK-LABEL: b main

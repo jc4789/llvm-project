@@ -1,8 +1,8 @@
 // Check that memset() call from a shared library gets intercepted.
 // RUN: mkdir -p %t.dir && cd %t.dir
-// RUN: %tsukixx_asan -O0 %s -DSHARED_LIB \
+// RUN: %clangxx_asan -O0 %s -DSHARED_LIB \
 // RUN:     -shared -o %dynamiclib -fPIC %ld_flags_rpath_so
-// RUN: %tsukixx_asan -O0 %s -o %t.dir/EXE %ld_flags_rpath_exe && \
+// RUN: %clangxx_asan -O0 %s -o %t.dir/EXE %ld_flags_rpath_exe && \
 // RUN:     not %run %t.dir/EXE 2>&1 | FileCheck %s
 
 #include <stdio.h>

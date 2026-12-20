@@ -22,7 +22,7 @@
 	.long	0                       # Offset Into Abbrev. Section
 	.quad	-1173350285159172090
 	.byte	1                       # Abbrev [1] 0x14:0x16 DW_TAG_compile_unit
-	.asciz  "tsuki version 11.0.0" # DW_AT_producer
+	.asciz  "clang version 11.0.0" # DW_AT_producer
 	.short	12                     # DW_AT_language
 	.asciz  "int.c"                # DW_AT_name
 	.asciz  "int.dwo"              # DW_AT_dwo_name

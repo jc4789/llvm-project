@@ -1,5 +1,5 @@
 // Tests that our thread initialization hooks work properly with random_tags=1.
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %env_hwasan_opts=random_tags=1 %run %t
 
 #include <pthread.h>

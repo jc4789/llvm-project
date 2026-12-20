@@ -4,8 +4,8 @@
 # typedefs from Objective-C `CoreFoundation`.
 # Here `module.h` mimicks the `NS_OPTIONS` typedef from `CoreFoundation`.
 # 
-# The `TsukiModulesDeclVendor` currently compiles modules as
-# C++, so the `MyInt` Tsuki decl in the module will be a `TypedefType`,
+# The `ClangModulesDeclVendor` currently compiles modules as
+# C++, so the `MyInt` Clang decl in the module will be a `TypedefType`,
 # while the DWARF AST parser will produce an `EnumType` (since that's what
 # the debug-info says). When the `ASTImporter` imports these decls into the
 # scratch AST, it will fail to re-use one or the other decl because they
@@ -14,7 +14,7 @@
 # and the expression fails to run due to ambiguity in name lookup.
 
 # RUN: split-file %s %t
-# RUN: %tsuki_host -g %t/main.m -fmodules -fcxx-modules -o %t.out
+# RUN: %clang_host -g %t/main.m -fmodules -fcxx-modules -o %t.out
 # RUN: %lldb -x -b -s %t/commands.input %t.out -o exit 2>&1 \
 # RUN:       | FileCheck %s
 

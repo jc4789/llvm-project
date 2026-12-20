@@ -20,7 +20,7 @@
 // Libc++ is shipped by various vendors. In particular, it is used as a system
 // library on macOS, iOS and other Apple platforms. In order for users to be
 // able to compile a binary that is intended to be deployed to an older version
-// of a platform, Tsuki provides availability attributes [1]. These attributes
+// of a platform, Clang provides availability attributes [1]. These attributes
 // can be placed on declarations and are used to describe the life cycle of a
 // symbol in the library.
 //
@@ -65,7 +65,7 @@
 // a platform (i.e. as a system library), and so vendors that want them should
 // turn those annotations on at CMake configuration time.
 //
-// [1]: https://tsuki.llvm.org/docs/AttributeReference.html#availability
+// [1]: https://clang.llvm.org/docs/AttributeReference.html#availability
 
 // For backwards compatibility, allow users to define _LIBCPP_DISABLE_AVAILABILITY
 // for a while.
@@ -75,9 +75,9 @@
 #  endif
 #endif
 
-// Availability markup is disabled when building the library, or when a non-Tsuki
-// compiler is used because only Tsuki supports the necessary attributes.
-#if defined(_LIBCPP_BUILDING_LIBRARY) || defined(_LIBCXXABI_BUILDING_LIBRARY) || !defined(_LIBCPP_COMPILER_TSUKI_BASED)
+// Availability markup is disabled when building the library, or when a non-Clang
+// compiler is used because only Clang supports the necessary attributes.
+#if defined(_LIBCPP_BUILDING_LIBRARY) || defined(_LIBCXXABI_BUILDING_LIBRARY) || !defined(_LIBCPP_COMPILER_CLANG_BASED)
 #  if !defined(_LIBCPP_HAS_NO_VENDOR_AVAILABILITY_ANNOTATIONS)
 #    define _LIBCPP_HAS_NO_VENDOR_AVAILABILITY_ANNOTATIONS
 #  endif
@@ -130,7 +130,7 @@
 
 #elif defined(__APPLE__)
 
-// tsuki-format off
+// clang-format off
 
 // LLVM 19
 // TODO: Fill this in
@@ -255,15 +255,15 @@
     __attribute__((availability(tvos, strict, introduced = 13.0)))                                                \
     __attribute__((availability(watchos, strict, introduced = 6.0)))
 #  define _LIBCPP_INTRODUCED_IN_LLVM_9_ATTRIBUTE_PUSH                                                                            \
-    _Pragma("tsuki attribute push(__attribute__((availability(macos,strict,introduced=10.15))), apply_to=any(function,record))") \
-    _Pragma("tsuki attribute push(__attribute__((availability(ios,strict,introduced=13.0))), apply_to=any(function,record))")    \
-    _Pragma("tsuki attribute push(__attribute__((availability(tvos,strict,introduced=13.0))), apply_to=any(function,record))")   \
-    _Pragma("tsuki attribute push(__attribute__((availability(watchos,strict,introduced=6.0))), apply_to=any(function,record))")
+    _Pragma("clang attribute push(__attribute__((availability(macos,strict,introduced=10.15))), apply_to=any(function,record))") \
+    _Pragma("clang attribute push(__attribute__((availability(ios,strict,introduced=13.0))), apply_to=any(function,record))")    \
+    _Pragma("clang attribute push(__attribute__((availability(tvos,strict,introduced=13.0))), apply_to=any(function,record))")   \
+    _Pragma("clang attribute push(__attribute__((availability(watchos,strict,introduced=6.0))), apply_to=any(function,record))")
 #  define _LIBCPP_INTRODUCED_IN_LLVM_9_ATTRIBUTE_POP                                                                    \
-    _Pragma("tsuki attribute pop") \
-    _Pragma("tsuki attribute pop") \
-    _Pragma("tsuki attribute pop") \
-    _Pragma("tsuki attribute pop")
+    _Pragma("clang attribute pop") \
+    _Pragma("clang attribute pop") \
+    _Pragma("clang attribute pop") \
+    _Pragma("clang attribute pop")
 
 // LLVM 4
 #  if defined(__ENVIRONMENT_WATCH_OS_VERSION_MIN_REQUIRED__) && __ENVIRONMENT_WATCH_OS_VERSION_MIN_REQUIRED__ < 50000
@@ -273,7 +273,7 @@
 #  endif
 #  define _LIBCPP_INTRODUCED_IN_LLVM_4_ATTRIBUTE __attribute__((availability(watchos, strict, introduced = 5.0)))
 
-// tsuki-format on
+// clang-format on
 
 #else
 

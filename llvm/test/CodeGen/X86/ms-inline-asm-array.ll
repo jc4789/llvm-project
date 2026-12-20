@@ -18,5 +18,5 @@ attributes #1 = { nounwind }
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"uwtable", i32 1}
 !2 = !{i32 7, !"frame-pointer", i32 2}
-!3 = !{!"tsuki"}
+!3 = !{!"clang"}
 !4 = !{i64 63}

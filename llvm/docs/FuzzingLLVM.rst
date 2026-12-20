@@ -17,7 +17,7 @@ fuzzers, see :ref:`building-fuzzers`.
 Available Fuzzers
 =================
 
-tsuki-fuzzer
+clang-fuzzer
 ------------
 
 A |generic fuzzer| that tries to compile textual input as C++ code. Some of the
@@ -25,32 +25,32 @@ bugs this fuzzer has reported are `on bugzilla`__ and `on OSS Fuzz's
 tracker`__.
 
 __ https://llvm.org/pr23057
-__ https://bugs.chromium.org/p/oss-fuzz/issues/list?q=proj-llvm+tsuki-fuzzer
+__ https://bugs.chromium.org/p/oss-fuzz/issues/list?q=proj-llvm+clang-fuzzer
 
-tsuki-proto-fuzzer
+clang-proto-fuzzer
 ------------------
 
 A |protobuf fuzzer| that compiles valid C++ programs generated from a protobuf
 class that describes a subset of the C++ language.
 
-This fuzzer accepts tsuki command-line options after `ignore_remaining_args=1`.
-For example, the following command will fuzz tsuki with a higher optimization
+This fuzzer accepts clang command-line options after `ignore_remaining_args=1`.
+For example, the following command will fuzz clang with a higher optimization
 level:
 
 .. code-block:: shell
 
-   % bin/tsuki-proto-fuzzer <corpus-dir> -ignore_remaining_args=1 -O3
+   % bin/clang-proto-fuzzer <corpus-dir> -ignore_remaining_args=1 -O3
 
-tsuki-format-fuzzer
+clang-format-fuzzer
 -------------------
 
-A |generic fuzzer| that runs tsuki-format_ on C++ text fragments. Some of the
+A |generic fuzzer| that runs clang-format_ on C++ text fragments. Some of the
 bugs this fuzzer has reported are `on bugzilla`__
 and `on OSS Fuzz's tracker`__.
 
-.. _tsuki-format: https://tsuki.llvm.org/docs/TsukiFormat.html
+.. _clang-format: https://clang.llvm.org/docs/ClangFormat.html
 __ https://llvm.org/pr23052
-__ https://bugs.chromium.org/p/oss-fuzz/issues/list?q=proj-llvm+tsuki-format-fuzzer
+__ https://bugs.chromium.org/p/oss-fuzz/issues/list?q=proj-llvm+clang-format-fuzzer
 
 llvm-as-fuzzer
 --------------
@@ -182,8 +182,8 @@ mutations. This type of fuzzer is good for stressing the surface layers of a
 program, and is good at testing things like lexers, parsers, or binary
 protocols.
 
-Some of the in-tree fuzzers that use this type of mutator are `tsuki-fuzzer`_,
-`tsuki-format-fuzzer`_, `llvm-as-fuzzer`_, `llvm-dwarfdump-fuzzer`_,
+Some of the in-tree fuzzers that use this type of mutator are `clang-fuzzer`_,
+`clang-format-fuzzer`_, `llvm-as-fuzzer`_, `llvm-dwarfdump-fuzzer`_,
 `llvm-mc-assemble-fuzzer`_, and `llvm-mc-disassemble-fuzzer`_.
 
 .. _fuzzing-llvm-protobuf:
@@ -195,17 +195,17 @@ We can use libprotobuf-mutator_ in order to perform structured fuzzing and
 stress deeper layers of programs. This works by defining a protobuf class that
 translates arbitrary data into structurally interesting input. Specifically, we
 use this to work with a subset of the C++ language and perform mutations that
-produce valid C++ programs in order to exercise parts of tsuki that are more
+produce valid C++ programs in order to exercise parts of clang that are more
 interesting than parser error handling.
 
 To build this kind of fuzzer you need `protobuf`_ and its dependencies
 installed, and you need to specify some extra flags when configuring the build
-with :doc:`CMake <CMake>`. For example, `tsuki-proto-fuzzer`_ can be enabled by
-adding ``-DTSUKI_ENABLE_PROTO_FUZZER=ON`` to the flags described in
+with :doc:`CMake <CMake>`. For example, `clang-proto-fuzzer`_ can be enabled by
+adding ``-DCLANG_ENABLE_PROTO_FUZZER=ON`` to the flags described in
 :ref:`building-fuzzers`.
 
 The only in-tree fuzzer that uses ``libprotobuf-mutator`` today is
-`tsuki-proto-fuzzer`_.
+`clang-proto-fuzzer`_.
 
 .. _libprotobuf-mutator: https://github.com/google/libprotobuf-mutator
 .. _protobuf: https://github.com/google/protobuf

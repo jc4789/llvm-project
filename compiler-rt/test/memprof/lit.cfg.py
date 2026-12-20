@@ -41,7 +41,7 @@ libdl_flag = "-ldl"
 # FIXME: Review the set of required flags and check if it can be reduced.
 target_cflags = [get_required_attr(config, "target_cflags")]
 target_cxxflags = config.cxx_mode_flags + target_cflags
-tsuki_memprof_static_cflags = (
+clang_memprof_static_cflags = (
     [
         "-fmemory-profile",
         "-mno-omit-leaf-frame-pointer",
@@ -51,7 +51,7 @@ tsuki_memprof_static_cflags = (
     + config.debug_info_flags
     + target_cflags
 )
-tsuki_memprof_static_cxxflags = config.cxx_mode_flags + tsuki_memprof_static_cflags
+clang_memprof_static_cxxflags = config.cxx_mode_flags + clang_memprof_static_cflags
 
 memprof_dynamic_flags = []
 if config.memprof_dynamic:
@@ -59,31 +59,31 @@ if config.memprof_dynamic:
     config.available_features.add("memprof-dynamic-runtime")
 else:
     config.available_features.add("memprof-static-runtime")
-tsuki_memprof_cflags = tsuki_memprof_static_cflags + memprof_dynamic_flags
-tsuki_memprof_cxxflags = tsuki_memprof_static_cxxflags + memprof_dynamic_flags
+clang_memprof_cflags = clang_memprof_static_cflags + memprof_dynamic_flags
+clang_memprof_cxxflags = clang_memprof_static_cxxflags + memprof_dynamic_flags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
-config.substitutions.append(("%tsuki ", build_invocation(target_cflags)))
-config.substitutions.append(("%tsukixx ", build_invocation(target_cxxflags)))
-config.substitutions.append(("%tsuki_memprof ", build_invocation(tsuki_memprof_cflags)))
+config.substitutions.append(("%clang ", build_invocation(target_cflags)))
+config.substitutions.append(("%clangxx ", build_invocation(target_cxxflags)))
+config.substitutions.append(("%clang_memprof ", build_invocation(clang_memprof_cflags)))
 config.substitutions.append(
-    ("%tsukixx_memprof ", build_invocation(tsuki_memprof_cxxflags))
+    ("%clangxx_memprof ", build_invocation(clang_memprof_cxxflags))
 )
 if config.memprof_dynamic:
     shared_libmemprof_path = os.path.join(
         config.compiler_rt_libdir,
-        "libtsuki_rt.memprof{}.so".format(config.target_suffix),
+        "libclang_rt.memprof{}.so".format(config.target_suffix),
     )
     config.substitutions.append(("%shared_libmemprof", shared_libmemprof_path))
     config.substitutions.append(
-        ("%tsuki_memprof_static ", build_invocation(tsuki_memprof_static_cflags))
+        ("%clang_memprof_static ", build_invocation(clang_memprof_static_cflags))
     )
     config.substitutions.append(
-        ("%tsukixx_memprof_static ", build_invocation(tsuki_memprof_static_cxxflags))
+        ("%clangxx_memprof_static ", build_invocation(clang_memprof_static_cxxflags))
     )
 
 config.substitutions.append(("%libdl", libdl_flag))

@@ -75,7 +75,7 @@
 ! UNSUPPORTED: target=powerpc{{.*}}
 ! RUN: %flang -ffast-math -### %s -o %t 2>&1 \
 ! RUN:           --target=x86_64-unknown-linux -no-pie \
-! RUN:           --sysroot=%S/../../../tsuki/test/Driver/Inputs/basic_linux_tree \
+! RUN:           --sysroot=%S/../../../clang/test/Driver/Inputs/basic_linux_tree \
 ! RUN:     | FileCheck --check-prefix=CHECK-CRT %s
 ! CHECK-CRT: {{crtbegin.?\.o}}
 ! CHECK-CRT-SAME: crtfastmath.o

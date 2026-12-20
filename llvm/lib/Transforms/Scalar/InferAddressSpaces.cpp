@@ -17,12 +17,12 @@
 // type-qualified variables.
 //
 // LLVM IR uses non-zero (so-called) specific address spaces to represent memory
-// spaces (e.g. addrspace(3) means shared memory). The Tsuki frontend
+// spaces (e.g. addrspace(3) means shared memory). The Clang frontend
 // places only type-qualified variables in specific address spaces, and then
 // conservatively `addrspacecast`s each type-qualified variable to addrspace(0)
 // (so-called the generic address space) for other instructions to use.
 //
-// For example, the Tsuki translates the following CUDA code
+// For example, the Clang translates the following CUDA code
 //   __shared__ float a[10];
 //   float v = a[i];
 // to

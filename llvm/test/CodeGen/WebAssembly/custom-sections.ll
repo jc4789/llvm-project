@@ -10,7 +10,7 @@ target triple = "wasm32-unknown-unknown"
 !wasm.custom_sections = !{ !0, !1, !2 }
 
 !llvm.ident = !{!3}
-!3 = !{!"tsuki version 123"}
+!3 = !{!"clang version 123"}
 
 !llvm.module.flags = !{!4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
@@ -40,6 +40,6 @@ target triple = "wasm32-unknown-unknown"
 ; CHECK-NEXT: .ascii	"processed-by"
 ; CHECK-NEXT: .int8	1
 ; CHECK-NEXT: .int8	5
-; CHECK-NEXT: .ascii	"tsuki"
+; CHECK-NEXT: .ascii	"clang"
 ; CHECK-NEXT: .int8	3
 ; CHECK-NEXT: .ascii	"123"

@@ -1,5 +1,5 @@
 // Test how stack frames are reported (not fully implemented yet).
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: not %run %t 3 2 -1 2>&1 | FileCheck %s --check-prefix=R321
 // REQUIRES: pointer-tagging
 

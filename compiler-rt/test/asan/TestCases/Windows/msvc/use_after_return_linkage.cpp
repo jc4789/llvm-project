@@ -2,7 +2,7 @@
 // directives.
 
 // REQUIRES: asan-dynamic-runtime
-// RUN: %tsuki_cl_asan -LD %s | FileCheck %s
+// RUN: %clang_cl_asan -LD %s | FileCheck %s
 // CHECK: Creating library
 // CHECK-NOT: LIBCMT
 

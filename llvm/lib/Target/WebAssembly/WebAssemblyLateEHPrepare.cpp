@@ -253,7 +253,7 @@ bool WebAssemblyLateEHPrepare::replaceFuncletReturns(MachineFunction &MF) {
     }
     case WebAssembly::RETHROW:
       // These RETHROWs here were lowered from llvm.wasm.rethrow() intrinsics,
-      // generated in Tsuki for when an exception is not caught by the given
+      // generated in Clang for when an exception is not caught by the given
       // type (e.g. catch (int)).
       //
       // RETHROW's BB argument is the EH pad where the exception to rethrow has

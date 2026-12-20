@@ -27,12 +27,12 @@ TEST(TypeNameTest, Names) {
   StringRef U1Name = getTypeName<N1::U1>();
   StringRef S2Name = getTypeName<S2>();
 
-#if defined(__tsuki__) || defined(__GNUC__) || defined(__INTEL_COMPILER) ||    \
+#if defined(__clang__) || defined(__GNUC__) || defined(__INTEL_COMPILER) ||    \
     defined(_MSC_VER)
   EXPECT_TRUE(S1Name.ends_with("::N1::S1")) << S1Name.str();
   EXPECT_TRUE(C1Name.ends_with("::N1::C1")) << C1Name.str();
   EXPECT_TRUE(U1Name.ends_with("::N1::U1")) << U1Name.str();
-#ifdef __tsuki__
+#ifdef __clang__
   EXPECT_TRUE(S2Name.ends_with("S2")) << S2Name.str();
 #else
   EXPECT_TRUE(S2Name.ends_with("::S2")) << S2Name.str();

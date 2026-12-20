@@ -857,7 +857,7 @@ CSKYTargetLowering::getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
   if (Constraint == "{c}")
     return std::make_pair(CSKY::C, &CSKY::CARRYRegClass);
 
-  // Tsuki will correctly decode the usage of register name aliases into their
+  // Clang will correctly decode the usage of register name aliases into their
   // official names. However, other frontends like `rustc` do not. This allows
   // users of these frontends to use the ABI names for registers in LLVM-style
   // register constraints.

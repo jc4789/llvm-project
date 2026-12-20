@@ -10,7 +10,7 @@
 ; XFAIL: target=riscv{{.*}}
 ; XFAIL: target=amdgcn-{{.*}}
 
-; Generated with "tsuki++ -g -O1 -S -emit-llvm"
+; Generated with "clang++ -g -O1 -S -emit-llvm"
 ;
 ; inline bool bar(char c) {
 ;   return c >= '0' && c <= '9';

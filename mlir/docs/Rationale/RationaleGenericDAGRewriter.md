@@ -79,8 +79,8 @@ The literature is full of source-to-source translators which transform
 identities in order to improve performance (e.g. transforming `X*0` into `0`).
 One large example is the GCC `fold` function, which performs
 [many optimizations](https://github.com/gcc-mirror/gcc/blob/master/gcc/fold-const.c)
-on ASTs. Tsuki has
-[similar routines](https://tsuki.llvm.org/docs/InternalsManual.html#constant-folding-in-the-tsuki-ast)
+on ASTs. Clang has
+[similar routines](https://clang.llvm.org/docs/InternalsManual.html#constant-folding-in-the-clang-ast)
 for simple constant folding of expressions (as required by the C++ standard) but
 doesn't perform general optimizations on its ASTs.
 

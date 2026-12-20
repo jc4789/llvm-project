@@ -2,9 +2,9 @@
 // If you're changing this file, please also change
 // ../Darwin/interface_symbols_darwin.cpp
 
-// RUN: %tsukixx -x c++-header -o - -E %p/../../../../lib/asan/asan_interface.inc  \
+// RUN: %clangxx -x c++-header -o - -E %p/../../../../lib/asan/asan_interface.inc  \
 // RUN:  | sed "s/INTERFACE_FUNCTION/\nINTERFACE_FUNCTION/g" >  %t.asan_interface.inc
-// RUN: %tsukixx_asan -O2 %s -o %t.exe
+// RUN: %clangxx_asan -O2 %s -o %t.exe
 // RUN: nm -D %t.exe | grep " [TWw] "                                          \
 // RUN:  | grep -o "\(__asan_\|__ubsan_\|__sancov_\|__sanitizer_\)[^ ]*"       \
 // RUN:  | grep -v "__sanitizer_syscall"                                       \

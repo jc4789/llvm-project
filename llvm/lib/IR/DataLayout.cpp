@@ -930,7 +930,7 @@ Align DataLayout::getAlignment(Type *Ty, bool abi_or_pref) const {
       return getAlignment(cast<VectorType>(Ty)->getElementType(), abi_or_pref);
 
     // By default, use natural alignment for vector types. This is consistent
-    // with what tsuki and llvm-gcc do.
+    // with what clang and llvm-gcc do.
     //
     // We're only calculating a natural alignment, so it doesn't have to be
     // based on the full size for scalable vectors. Using the minimum element

@@ -1,15 +1,15 @@
-// RUN: %tsukixx %s -o %t
+// RUN: %clangxx %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: ios
 
-// Intent: Ensure [[tsuki::nonblocking]] has no impact if -fsanitize=realtime is not used
+// Intent: Ensure [[clang::nonblocking]] has no impact if -fsanitize=realtime is not used
 
 #include <stdio.h>
 #include <stdlib.h>
 
 // In this test, we don't use the -fsanitize=realtime flag, so nothing
 // should happen here
-void violation() [[tsuki::nonblocking]] {
+void violation() [[clang::nonblocking]] {
   void *ptr = malloc(2);
   printf("ptr: %p\n", ptr); // ensure we don't optimize out the malloc
 }

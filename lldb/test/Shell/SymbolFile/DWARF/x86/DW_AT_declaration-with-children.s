@@ -246,7 +246,7 @@ c1:
 # };
 # B::B1 b1;
 # Note that it is important that the inner type is a class (not struct) as that
-# triggers a tsuki assertion.
+# triggers a clang assertion.
         .byte   3                               # Abbrev [3] DW_TAG_structure_type
         .asciz  "B"                             # DW_AT_name
                                                 # DW_AT_declaration

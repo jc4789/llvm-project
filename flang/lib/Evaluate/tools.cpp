@@ -1149,7 +1149,7 @@ auto GetSymbolVectorHelper::operator()(const CoarrayRef &x) const -> Result {
 
 const Symbol *GetLastTarget(const SymbolVector &symbols) {
   auto end{std::crend(symbols)};
-  // N.B. Neither tsuki nor g++ recognizes "symbols.crbegin()" here.
+  // N.B. Neither clang nor g++ recognizes "symbols.crbegin()" here.
   auto iter{std::find_if(std::crbegin(symbols), end, [](const Symbol &x) {
     return x.attrs().HasAny(
         {semantics::Attr::POINTER, semantics::Attr::TARGET});

@@ -385,7 +385,7 @@ public:
       ValueObject *valobj, uint64_t &language_flags) = 0;
 
   // Lookup a child given a name. This function will match base class names and
-  // member member names in "tsuki_type" only, not descendants.
+  // member member names in "clang_type" only, not descendants.
   virtual llvm::Expected<uint32_t>
   GetIndexOfChildWithName(lldb::opaque_compiler_type_t type,
                           llvm::StringRef name,
@@ -464,7 +464,7 @@ public:
   /// This is used by swift.
   virtual bool IsRuntimeGeneratedType(lldb::opaque_compiler_type_t type) = 0;
 
-  // TODO: Determine if these methods should move to TypeSystemTsuki.
+  // TODO: Determine if these methods should move to TypeSystemClang.
 
   virtual bool IsPointerOrReferenceType(lldb::opaque_compiler_type_t type,
                                         CompilerType *pointee_type) = 0;

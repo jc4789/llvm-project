@@ -3,51 +3,51 @@ BOLT:
     - any-glob-to-any-file:
       - bolt/**/*
 
-TsukiIR:
+ClangIR:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/CIR/**/*
-      - tsuki/lib/CIR/**/*
-      - tsuki/tools/cir-*/**/*
-      - tsuki/test/CIR/**/*
+      - clang/include/clang/CIR/**/*
+      - clang/lib/CIR/**/*
+      - clang/tools/cir-*/**/*
+      - clang/test/CIR/**/*
 
-tsuki:bytecode:
+clang:bytecode:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/docs/ConstantInterpreter.rst
-      - tsuki/lib/AST/ByteCode/**/*
-      - tsuki/test/AST/ByteCode/**/*
-      - tsuki/unittests/AST/ByteCode/**/*
+      - clang/docs/ConstantInterpreter.rst
+      - clang/lib/AST/ByteCode/**/*
+      - clang/test/AST/ByteCode/**/*
+      - clang/unittests/AST/ByteCode/**/*
 
-tsuki:dataflow:
+clang:dataflow:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/Analysis/FlowSensitive/**/*
-      - tsuki/lib/Analysis/FlowSensitive/**/*
-      - tsuki/unittests/Analysis/FlowSensitive/**/*
-      - tsuki/docs/DataFlowAnalysisIntro.md
-      - tsuki/docs/DataFlowAnalysisIntroImages/**/*
+      - clang/include/clang/Analysis/FlowSensitive/**/*
+      - clang/lib/Analysis/FlowSensitive/**/*
+      - clang/unittests/Analysis/FlowSensitive/**/*
+      - clang/docs/DataFlowAnalysisIntro.md
+      - clang/docs/DataFlowAnalysisIntroImages/**/*
 
-tsuki:frontend:
+clang:frontend:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/lib/AST/**/*
-      - tsuki/include/tsuki/AST/**/*
-      - tsuki/lib/Basic/**/*
-      - tsuki/include/tsuki/Basic/**/*
-      - tsuki/lib/Interpreter/**/*
-      - tsuki/include/tsuki/Interpreter/**/*
-      - tsuki/lib/Lex/**/*
-      - tsuki/include/tsuki/Lex/**/*
-      - tsuki/lib/Parse/**/*
-      - tsuki/include/tsuki/Parse/**/*
-      - tsuki/lib/Sema/**/*
-      - tsuki/include/tsuki/Sema/**/*
+      - clang/lib/AST/**/*
+      - clang/include/clang/AST/**/*
+      - clang/lib/Basic/**/*
+      - clang/include/clang/Basic/**/*
+      - clang/lib/Interpreter/**/*
+      - clang/include/clang/Interpreter/**/*
+      - clang/lib/Lex/**/*
+      - clang/include/clang/Lex/**/*
+      - clang/lib/Parse/**/*
+      - clang/include/clang/Parse/**/*
+      - clang/lib/Sema/**/*
+      - clang/include/clang/Sema/**/*
 
-tsuki:headers:
+clang:headers:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/lib/Headers/**/*
+      - clang/lib/Headers/**/*
 
 compiler-rt:
   - changed-files:
@@ -79,8 +79,8 @@ libclc:
 HLSL:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/*HLSL*/**/*
-      - tsuki/**/*HLSL*
+      - clang/*HLSL*/**/*
+      - clang/**/*HLSL*
       - llvm/**/Frontend/HLSL/**/*
 
 lld:
@@ -127,10 +127,10 @@ LTO:
       - llvm/lib/Transforms/*/FunctionImport*
       - llvm/tools/gold/**
 
-tsuki:driver:
+clang:driver:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/*/Driver/**
+      - clang/*/Driver/**
 
 compiler-rt:asan:
   - changed-files:
@@ -226,8 +226,8 @@ xray:
     - any-glob-to-any-file:
       - llvm/tools/llvm-xray/**
       - compiler-rt/*/xray/**
-      - tsuki/include/tsuki/Basic/XRay*
-      - tsuki/lib/Basic/XRay*
+      - clang/include/clang/Basic/XRay*
+      - clang/lib/Basic/XRay*
       - compiler-rt/*/xray/**
       - llvm/include/llvm/XRay/**
       - llvm/lib/XRay/**
@@ -235,11 +235,11 @@ xray:
       - llvm/unittests/XRay/**
       - compiler-rt/*/xray/**
 
-tsuki:codegen:
+clang:codegen:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/lib/CodeGen/**
-      - tsuki/include/tsuki/CodeGen/**
+      - clang/lib/CodeGen/**
+      - clang/include/clang/CodeGen/**
 
 mlir:
   - changed-files:
@@ -501,54 +501,54 @@ mlir:vectorops:
 coroutines:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/docs/DebuggingCoroutines.rst
-      - tsuki/lib/Sema/SemaCoroutine.cpp
-      - tsuki/lib/CodeGen/CGCoroutine.cpp
-      - tsuki/test/CodeGenCoroutines/**
+      - clang/docs/DebuggingCoroutines.rst
+      - clang/lib/Sema/SemaCoroutine.cpp
+      - clang/lib/CodeGen/CGCoroutine.cpp
+      - clang/test/CodeGenCoroutines/**
       - llvm/docs/Coroutines.rst
       - llvm/include/llvm/Transforms/Coroutines/**
       - llvm/lib/Transforms/Coroutines/**
       - llvm/test/Transforms/Coroutines/*
 
-tsuki:modules:
+clang:modules:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/docs/StandardCPlusPlusModules.rst
-      - tsuki/include/tsuki/AST/AbstractBasicReader.h
-      - tsuki/include/tsuki/AST/AbstractBasicWriter.h
-      - tsuki/include/tsuki/AST/AbstractTypeReader.h
-      - tsuki/include/tsuki/AST/AbstractTypeWriter.h
-      - tsuki/include/tsuki/AST/PropertiesBase.td
-      - tsuki/include/tsuki/AST/ODRHash.h
-      - tsuki/include/tsuki/AST/TypeProperties.td
-      - tsuki/include/tsuki/Basic/Module.h
-      - tsuki/include/tsuki/Frontend/PrecompiledPreamble.h
-      - tsuki/include/tsuki/Lex/ModuleLoader.h
-      - tsuki/include/tsuki/Lex/ModuleMap.h
-      - tsuki/include/tsuki/Serialization/**
-      - tsuki/lib/AST/ODRHash.cpp
-      - tsuki/lib/AST/StmtProfile.cpp
-      - tsuki/lib/Basic/Module.cpp
-      - tsuki/lib/Frontend/ModuleDependencyCollector.cpp
-      - tsuki/lib/Frontend/PrecompiledPreamble.cpp
-      - tsuki/lib/Lex/ModuleMap.cpp
-      - tsuki/lib/Sema/SemaModule.cpp
-      - tsuki/lib/Serialization/**
-      - tsuki/test/CXX/module/**
-      - tsuki/test/Modules/**
-      - tsuki/unittests/Serialization/*
+      - clang/docs/StandardCPlusPlusModules.rst
+      - clang/include/clang/AST/AbstractBasicReader.h
+      - clang/include/clang/AST/AbstractBasicWriter.h
+      - clang/include/clang/AST/AbstractTypeReader.h
+      - clang/include/clang/AST/AbstractTypeWriter.h
+      - clang/include/clang/AST/PropertiesBase.td
+      - clang/include/clang/AST/ODRHash.h
+      - clang/include/clang/AST/TypeProperties.td
+      - clang/include/clang/Basic/Module.h
+      - clang/include/clang/Frontend/PrecompiledPreamble.h
+      - clang/include/clang/Lex/ModuleLoader.h
+      - clang/include/clang/Lex/ModuleMap.h
+      - clang/include/clang/Serialization/**
+      - clang/lib/AST/ODRHash.cpp
+      - clang/lib/AST/StmtProfile.cpp
+      - clang/lib/Basic/Module.cpp
+      - clang/lib/Frontend/ModuleDependencyCollector.cpp
+      - clang/lib/Frontend/PrecompiledPreamble.cpp
+      - clang/lib/Lex/ModuleMap.cpp
+      - clang/lib/Sema/SemaModule.cpp
+      - clang/lib/Serialization/**
+      - clang/test/CXX/module/**
+      - clang/test/Modules/**
+      - clang/unittests/Serialization/*
 
-tsuki-tidy:
+clang-tidy:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki-tools-extra/tsuki-tidy/**
-      - tsuki-tools-extra/docs/tsuki-tidy/**
-      - tsuki-tools-extra/test/tsuki-tidy/**
+      - clang-tools-extra/clang-tidy/**
+      - clang-tools-extra/docs/clang-tidy/**
+      - clang-tools-extra/test/clang-tidy/**
 
-tsuki-tools-extra:
+clang-tools-extra:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki-tools-extra/**
+      - clang-tools-extra/**
 
 tools:llvm-mca:
   - changed-files:
@@ -557,12 +557,12 @@ tools:llvm-mca:
       - llvm/include/llvm/MCA/**
       - llvm/lib/MCA/**
 
-tsuki:
+clang:
   - changed-files:
     - all-globs-to-all-files:
-      - tsuki/**
-      - '!tsuki/**/Format/**'
-      - '!tsuki/tools/tsuki-format/**'
+      - clang/**
+      - '!clang/**/Format/**'
+      - '!clang/tools/clang-format/**'
 
 testing-tools:
   - changed-files:
@@ -586,7 +586,7 @@ testing-tools:
 debuginfo:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/lib/CodeGen/CGDebugInfo.*
+      - clang/lib/CodeGen/CGDebugInfo.*
       - llvm/include/llvm/BinaryFormat/Dwarf.*
       - llvm/include/llvm/CodeGen/*Debug*.*
       - llvm/include/llvm/DebugInfo/**
@@ -657,8 +657,8 @@ backend:m68k:
   - changed-files:
     - any-glob-to-any-file:
       - llvm/lib/Target/M68k/**
-      - tsuki/lib/Basic/Targets/M68k.*
-      - tsuki/lib/CodeGen/Targets/M68k.cpp
+      - clang/lib/Basic/Targets/M68k.*
+      - clang/lib/CodeGen/Targets/M68k.cpp
       - llvm/test/CodeGen/M68k/**
       - llvm/test/MC/Disassembler/M68k/**
       - llvm/test/MC/M68k/**
@@ -689,30 +689,30 @@ objectyaml:
       - llvm/tools/obj2yaml/**
       - llvm/tools/yaml2obj/**
 
-tsuki:analysis:
+clang:analysis:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/Analysis/**
-      - tsuki/lib/Analysis/**
+      - clang/include/clang/Analysis/**
+      - clang/lib/Analysis/**
 
-tsuki:ssaf:
+clang:ssaf:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/docs/ScalableStaticAnalysis/**
-      - tsuki/include/tsuki/ScalableStaticAnalysis/**
-      - tsuki/lib/ScalableStaticAnalysis/**
-      - tsuki/test/Analysis/Scalable/**
-      - tsuki/unittests/ScalableStaticAnalysis/**
+      - clang/docs/ScalableStaticAnalysis/**
+      - clang/include/clang/ScalableStaticAnalysis/**
+      - clang/lib/ScalableStaticAnalysis/**
+      - clang/test/Analysis/Scalable/**
+      - clang/unittests/ScalableStaticAnalysis/**
 
-tsuki:static analyzer:
+clang:static analyzer:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/StaticAnalyzer/**
-      - tsuki/lib/StaticAnalyzer/**
-      - tsuki/tools/scan-build/**
-      - tsuki/utils/analyzer/**
-      - tsuki/docs/analyzer/**
-      - tsuki/test/Analysis/**
+      - clang/include/clang/StaticAnalyzer/**
+      - clang/lib/StaticAnalyzer/**
+      - clang/tools/scan-build/**
+      - clang/utils/analyzer/**
+      - clang/docs/analyzer/**
+      - clang/test/Analysis/**
 
 pgo:
   - changed-files:
@@ -804,11 +804,11 @@ libc:
       - libc/**
       - utils/bazel/llvm-project-overlay/libc/**
 
-tsuki-format:
+clang-format:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/**/Format/**
-      - tsuki/tools/tsuki-format/**
+      - clang/**/Format/**
+      - clang/tools/clang-format/**
 
 flang:openmp:
   - changed-files:
@@ -893,28 +893,28 @@ llvm:vectorcombine:
       - llvm/lib/Transforms/Vectorize/VectorCombine.cpp
       - llvm/test/Transforms/VectorCombine/**
 
-tsukid:
+clangd:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki-tools-extra/tsukid/**
+      - clang-tools-extra/clangd/**
 
 hlsl:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/test/ParserHLSL/**
-      - tsuki/test/SemaHLSL/**
-      - tsuki/test/AST/HLSL/**
-      - tsuki/test/CodeGenHLSL/**
-      - tsuki/cmake/caches/HLSL.cmake
-      - tsuki/include/tsuki/Basic/HLSL*.h
-      - tsuki/include/tsuki/Sema/HLSL*.h
-      - tsuki/docs/HLSL/**
-      - tsuki/lib/Driver/ToolChains/HLSL*
-      - tsuki/lib/Parse/ParseHLSL.cpp
-      - tsuki/lib/Sema/HLSLExternalSemaSource.cpp
-      - tsuki/lib/Sema/SemaHLSL.cpp
-      - tsuki/lib/CodeGen/CGHLSLRuntime.*
-      - tsuki/lib/CodeGen/CGHLSLBuiltins.cpp
+      - clang/test/ParserHLSL/**
+      - clang/test/SemaHLSL/**
+      - clang/test/AST/HLSL/**
+      - clang/test/CodeGenHLSL/**
+      - clang/cmake/caches/HLSL.cmake
+      - clang/include/clang/Basic/HLSL*.h
+      - clang/include/clang/Sema/HLSL*.h
+      - clang/docs/HLSL/**
+      - clang/lib/Driver/ToolChains/HLSL*
+      - clang/lib/Parse/ParseHLSL.cpp
+      - clang/lib/Sema/HLSLExternalSemaSource.cpp
+      - clang/lib/Sema/SemaHLSL.cpp
+      - clang/lib/CodeGen/CGHLSLRuntime.*
+      - clang/lib/CodeGen/CGHLSLBuiltins.cpp
       - llvm/include/llvm/Frontend/HLSL/**
       - llvm/lib/Frontend/HLSL/**
 
@@ -941,22 +941,22 @@ backend:DirectX:
       - '**/*dxil*/**'
       - '**/*DXContainer*'
       - '**/*DXContainer*/**'
-      - tsuki/lib/Sema/SemaDirectX.cpp
-      - tsuki/include/tsuki/Sema/SemaDirectX.h
-      - tsuki/include/tsuki/Basic/BuiltinsDirectX.td
-      - tsuki/lib/CodeGen/TargetBuiltins/DirectX.cpp
-      - tsuki/test/CodeGenDirectX/**
-      - tsuki/test/SemaDirectX/**
+      - clang/lib/Sema/SemaDirectX.cpp
+      - clang/include/clang/Sema/SemaDirectX.h
+      - clang/include/clang/Basic/BuiltinsDirectX.td
+      - clang/lib/CodeGen/TargetBuiltins/DirectX.cpp
+      - clang/test/CodeGenDirectX/**
+      - clang/test/SemaDirectX/**
 
 backend:SPIR-V:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/lib/Driver/ToolChains/SPIRV.*
-      - tsuki/lib/Sema/SemaSPIRV.cpp
-      - tsuki/include/tsuki/Sema/SemaSPIRV.h
-      - tsuki/include/tsuki/Basic/BuiltinsSPIRV.td
-      - tsuki/test/CodeGenSPIRV/**
-      - tsuki/test/SemaSPIRV/**
+      - clang/lib/Driver/ToolChains/SPIRV.*
+      - clang/lib/Sema/SemaSPIRV.cpp
+      - clang/include/clang/Sema/SemaSPIRV.h
+      - clang/include/clang/Basic/BuiltinsSPIRV.td
+      - clang/test/CodeGenSPIRV/**
+      - clang/test/SemaSPIRV/**
       - llvm/lib/Target/SPIRV/**
       - llvm/test/CodeGen/SPIRV/**
       - llvm/test/Frontend/HLSL/**
@@ -1010,8 +1010,8 @@ platform:windows:
   - changed-files:
     - any-glob-to-any-file:
       - lld/COFF/**
-      - tsuki/lib/Driver/MSVC.cpp
-      - tsuki/lib/Driver/MinGW.cpp
+      - clang/lib/Driver/MSVC.cpp
+      - clang/lib/Driver/MinGW.cpp
       - llvm/lib/DebugInfo/CodeView/**
       - llvm/lib/DebugInfo/PDB/**
       - llvm/lib/WindowsDriver/**
@@ -1123,9 +1123,9 @@ backend:ARC:
   - changed-files:
     - any-glob-to-any-file:
       - llvm/lib/Target/ARC/**
-      - tsuki/lib/Basic/Targets/ARC.h
-      - tsuki/lib/Basic/Targets/ARC.cpp
-      - tsuki/lib/CodeGen/Targets/ARC.cpp
+      - clang/lib/Basic/Targets/ARC.h
+      - clang/lib/Basic/Targets/ARC.cpp
+      - clang/lib/CodeGen/Targets/ARC.cpp
 
 backend:ARM:
   - changed-files:
@@ -1134,13 +1134,13 @@ backend:ARM:
       - llvm/test/MC/ARM/**
       - llvm/lib/Target/ARM/**
       - llvm/test/CodeGen/ARM/**
-      - tsuki/lib/Basic/Targets/ARM*
-      - tsuki/lib/Driver/ToolChains/Arch/ARM.*
-      - tsuki/lib/CodeGen/Targets/ARM.cpp
-      - tsuki/include/tsuki/Basic/BuiltinsARM*
+      - clang/lib/Basic/Targets/ARM*
+      - clang/lib/Driver/ToolChains/Arch/ARM.*
+      - clang/lib/CodeGen/Targets/ARM.cpp
+      - clang/include/clang/Basic/BuiltinsARM*
       - llvm/test/MC/DisasemblerARM/**
-      - tsuki/include/tsuki/Sema/SemaARM.h
-      - tsuki/lib/Sema/SemaARM.cpp
+      - clang/include/clang/Sema/SemaARM.h
+      - clang/lib/Sema/SemaARM.cpp
 
 backend:AArch64:
   - changed-files:
@@ -1149,13 +1149,13 @@ backend:AArch64:
       - llvm/test/MC/AArch64/**
       - llvm/lib/Target/AArch64/**
       - llvm/test/CodeGen/AArch64/**
-      - tsuki/lib/Basic/Targets/AArch64*
-      - tsuki/lib/Driver/ToolChains/Arch/AArch64.*
-      - tsuki/lib/CodeGen/Targets/AArch64.cpp
-      - tsuki/include/tsuki/Basic/BuiltinsAArch64*
+      - clang/lib/Basic/Targets/AArch64*
+      - clang/lib/Driver/ToolChains/Arch/AArch64.*
+      - clang/lib/CodeGen/Targets/AArch64.cpp
+      - clang/include/clang/Basic/BuiltinsAArch64*
       - llvm/test/MC/Disassembler/AArch64/**
-      - tsuki/include/tsuki/Sema/SemaARM.h
-      - tsuki/lib/Sema/SemaARM.cpp
+      - clang/include/clang/Sema/SemaARM.h
+      - clang/lib/Sema/SemaARM.cpp
 
 backend:CSKY:
   - changed-files:
@@ -1167,20 +1167,20 @@ backend:CSKY:
       - llvm/lib/TargetParser/CSKYTargetParser.cpp
       - llvm/lib/Support/CSKYAttributes.cpp
       - llvm/lib/Support/CSKYAttributeParser.cpp
-      - tsuki/lib/Basic/Targets/CSKY.h
-      - tsuki/lib/Basic/Targets/CSKY.cpp
-      - tsuki/lib/CodeGen/Targets/CSKY.cpp
-      - tsuki/lib/Driver/ToolChains/CSKY*
+      - clang/lib/Basic/Targets/CSKY.h
+      - clang/lib/Basic/Targets/CSKY.cpp
+      - clang/lib/CodeGen/Targets/CSKY.cpp
+      - clang/lib/Driver/ToolChains/CSKY*
 
 backend:Hexagon:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/Basic/BuiltinsHexagon*.def
-      - tsuki/include/tsuki/Sema/SemaHexagon.h
-      - tsuki/lib/Basic/Targets/Hexagon.*
-      - tsuki/lib/CodeGen/Targets/Hexagon.cpp
-      - tsuki/lib/Driver/ToolChains/Hexagon.*
-      - tsuki/lib/Sema/SemaHexagon.cpp
+      - clang/include/clang/Basic/BuiltinsHexagon*.def
+      - clang/include/clang/Sema/SemaHexagon.h
+      - clang/lib/Basic/Targets/Hexagon.*
+      - clang/lib/CodeGen/Targets/Hexagon.cpp
+      - clang/lib/Driver/ToolChains/Hexagon.*
+      - clang/lib/Sema/SemaHexagon.cpp
       - lld/ELF/Arch/Hexagon.cpp
       - lldb/source/Plugins/ABI/Hexagon/**
       - lldb/source/Plugins/DynamicLoader/Hexagon-DYLD/**
@@ -1201,10 +1201,10 @@ backend:Lanai:
   - changed-files:
     - any-glob-to-any-file:
       - llvm/lib/Target/Lanai/**
-      - tsuki/lib/Basic/Targets/Lanai.h
-      - tsuki/lib/Basic/Targets/Lanai.cpp
-      - tsuki/lib/CodeGen/Targets/Lanai.cpp
-      - tsuki/lib/Driver/ToolChains/Lanai*
+      - clang/lib/Basic/Targets/Lanai.h
+      - clang/lib/Basic/Targets/Lanai.cpp
+      - clang/lib/CodeGen/Targets/Lanai.cpp
+      - clang/lib/Driver/ToolChains/Lanai*
 
 backend:loongarch:
   - changed-files:
@@ -1213,12 +1213,12 @@ backend:loongarch:
       - llvm/test/MC/LoongArch/**
       - llvm/lib/Target/LoongArch/**
       - llvm/test/CodeGen/LoongArch/**
-      - tsuki/lib/Basic/Targets/LoongArch*
-      - tsuki/lib/Driver/ToolChains/Arch/LoongArch.*
-      - tsuki/lib/CodeGen/Targets/LoongArch.cpp
-      - tsuki/include/tsuki/Basic/BuiltinsLoongArch*
-      - tsuki/include/tsuki/Sema/SemaLoongArch.h
-      - tsuki/lib/Sema/SemaLoongArch.cpp
+      - clang/lib/Basic/Targets/LoongArch*
+      - clang/lib/Driver/ToolChains/Arch/LoongArch.*
+      - clang/lib/CodeGen/Targets/LoongArch.cpp
+      - clang/include/clang/Basic/BuiltinsLoongArch*
+      - clang/include/clang/Sema/SemaLoongArch.h
+      - clang/lib/Sema/SemaLoongArch.cpp
 
 backend:MSP430:
   - changed-files:
@@ -1227,10 +1227,10 @@ backend:MSP430:
       - llvm/test/MC/MSP430/**
       - llvm/lib/Target/MSP430/**
       - llvm/test/CodeGen/MSP430/**
-      - tsuki/lib/Basic/Targets/MSP430*
-      - tsuki/lib/Driver/ToolChains/Arch/MSP430.*
-      - tsuki/lib/CodeGen/Targets/MSP430.cpp
-      - tsuki/include/tsuki/Basic/BuiltinsMSP430*
+      - clang/lib/Basic/Targets/MSP430*
+      - clang/lib/Driver/ToolChains/Arch/MSP430.*
+      - clang/lib/CodeGen/Targets/MSP430.cpp
+      - clang/include/clang/Basic/BuiltinsMSP430*
       - llvm/test/MC/Disassembler/MSP430/**
 
 backend:Sparc:
@@ -1240,10 +1240,10 @@ backend:Sparc:
       - llvm/test/MC/Sparc/**
       - llvm/lib/Target/Sparc/**
       - llvm/test/CodeGen/Sparc/**
-      - tsuki/lib/Basic/Targets/Sparc*
-      - tsuki/lib/Driver/ToolChains/Arch/Sparc.*
-      - tsuki/lib/CodeGen/Targets/Sparc.cpp
-      - tsuki/include/tsuki/Basic/BuiltinsSparc*
+      - clang/lib/Basic/Targets/Sparc*
+      - clang/lib/Driver/ToolChains/Arch/Sparc.*
+      - clang/lib/CodeGen/Targets/Sparc.cpp
+      - clang/include/clang/Basic/BuiltinsSparc*
       - llvm/test/MC/Disassembler/Sparc/**
 
 backend:WebAssembly:
@@ -1251,10 +1251,10 @@ backend:WebAssembly:
     - any-glob-to-any-file:
       - llvm/lib/Target/WebAssembly/**
       - llvm/test/CodeGen/WebAssembly/**
-      - tsuki/lib/Basic/Targets/WebAssembly*
-      - tsuki/include/tsuki/Basic/BuiltinsWebAssembly.def
-      - tsuki/include/tsuki/Basic/WebAssemblyReferenceTypes.def
-      - tsuki/lib/CodeGen/Targets/WebAssembly*
+      - clang/lib/Basic/Targets/WebAssembly*
+      - clang/include/clang/Basic/BuiltinsWebAssembly.def
+      - clang/include/clang/Basic/WebAssemblyReferenceTypes.def
+      - clang/lib/CodeGen/Targets/WebAssembly*
       - llvm/include/llvm/IR/IntinsicsWebAssembly.td
       - llvm/include/llvm/Object/Wasm*
       - llvm/lib/CodeGen/AsmPrinter/Wasm*
@@ -1263,17 +1263,17 @@ backend:WebAssembly:
       - llvm/lib/MC/Wasm*
       - llvm/lib/ObjCopy/wasm/**
       - llvm/lib/Object/Wasm*
-      - tsuki/lib/Driver/Toolchains/WebAssembly*
-      - tsuki/lib/Headers/wasm_simd128.h
-      - tsuki/test/CodeGen/WebAssembly/**
-      - tsuki/test/SemaCXX/*wasm*
-      - tsuki/test/Sema/*wasm*
+      - clang/lib/Driver/Toolchains/WebAssembly*
+      - clang/lib/Headers/wasm_simd128.h
+      - clang/test/CodeGen/WebAssembly/**
+      - clang/test/SemaCXX/*wasm*
+      - clang/test/Sema/*wasm*
       - llvm/include/llvm/BinaryFormat/Wasm.h
       - llvm/unittests/Target/WebAssembly/**
       - llvm/test/DebugInfo/WebAssembly/**
       - llvm/test/MC/WebAssembly/**
-      - tsuki/include/tsuki/Sema/SemaWasm.h
-      - tsuki/lib/Sema/SemaLoongWasm.cpp
+      - clang/include/clang/Sema/SemaWasm.h
+      - clang/lib/Sema/SemaLoongWasm.cpp
 
 backend:X86:
   - changed-files:
@@ -1285,18 +1285,18 @@ backend:X86:
       - llvm/test/MC/Disassembler/X86/**
       - llvm/test/Analysis/CostModel/X86/**
       - llvm/test/tools/llvm-mca/X86/**
-      - tsuki/lib/Basic/Targets/X86/**
-      - tsuki/lib/Driver/ToolChains/Arch/X86.*
-      - tsuki/lib/CodeGen/Targets/X86.*
-      - tsuki/lib/Headers/**
-      - tsuki/test/CodeGen/X86/**
-      - tsuki/include/tsuki/Basic/BuiltinsX86*
+      - clang/lib/Basic/Targets/X86/**
+      - clang/lib/Driver/ToolChains/Arch/X86.*
+      - clang/lib/CodeGen/Targets/X86.*
+      - clang/lib/Headers/**
+      - clang/test/CodeGen/X86/**
+      - clang/include/clang/Basic/BuiltinsX86*
       - llvm/include/llvm/Support/X86DisassemblerDecoderCommon.h
       - llvm/include/llvm/TargetParser/X86*
       - llvm/lib/TargetParser/X86*
       - llvm/utils/TableGen/X86*
-      - tsuki/include/tsuki/Sema/SemaX86.h
-      - tsuki/lib/Sema/SemaX86.cpp
+      - clang/include/clang/Sema/SemaX86.h
+      - clang/lib/Sema/SemaX86.cpp
 
 backend:PowerPC:
   - changed-files:
@@ -1316,15 +1316,15 @@ backend:PowerPC:
       - llvm/test/MC/PowerPC/**
       - llvm/test/MC/XCOFF/**
       - llvm/test/Transforms/**/PowerPC/**
-      - tsuki/include/tsuki/Basic/BuiltinsPPC.*
-      - tsuki/lib/Basic/Targets/PPC.*
-      - tsuki/lib/CodeGen/Targets/PPC.cpp
-      - tsuki/lib/Driver/ToolChains/PPC*
-      - tsuki/lib/Driver/ToolChains/AIX*
-      - tsuki/lib/Driver/ToolChains/Arch/PPC.*
-      - tsuki/test/CodeGen/PowerPC/**
-      - tsuki/include/tsuki/Sema/SemaPPC.h
-      - tsuki/lib/Sema/SemaPPC.cpp
+      - clang/include/clang/Basic/BuiltinsPPC.*
+      - clang/lib/Basic/Targets/PPC.*
+      - clang/lib/CodeGen/Targets/PPC.cpp
+      - clang/lib/Driver/ToolChains/PPC*
+      - clang/lib/Driver/ToolChains/AIX*
+      - clang/lib/Driver/ToolChains/Arch/PPC.*
+      - clang/test/CodeGen/PowerPC/**
+      - clang/include/clang/Sema/SemaPPC.h
+      - clang/lib/Sema/SemaPPC.cpp
 
 backend:SystemZ:
   - changed-files:
@@ -1341,14 +1341,14 @@ backend:SystemZ:
       - llvm/test/MC/GOFF/**
       - llvm/test/MC/SystemZ/**
       - llvm/test/Transforms/**/SystemZ/**
-      - tsuki/include/tsuki/Basic/BuiltinsSystemZ.*
-      - tsuki/lib/Basic/Targets/SystemZ.*
-      - tsuki/lib/CodeGen/Targets/SystemZ.cpp
-      - tsuki/lib/Driver/ToolChains/ZOS*
-      - tsuki/lib/Driver/ToolChains/Arch/SystemZ.*
-      - tsuki/test/CodeGen/SystemZ/**
-      - tsuki/include/tsuki/Sema/SemaSystemZ.h
-      - tsuki/lib/Sema/SemaSystemZ.cpp
+      - clang/include/clang/Basic/BuiltinsSystemZ.*
+      - clang/lib/Basic/Targets/SystemZ.*
+      - clang/lib/CodeGen/Targets/SystemZ.cpp
+      - clang/lib/Driver/ToolChains/ZOS*
+      - clang/lib/Driver/ToolChains/Arch/SystemZ.*
+      - clang/test/CodeGen/SystemZ/**
+      - clang/include/clang/Sema/SemaSystemZ.h
+      - clang/lib/Sema/SemaSystemZ.cpp
 
 third-party:unittests:
   - changed-files:
@@ -1392,27 +1392,27 @@ llvm:binary-utilities:
       - llvm/tools/llvm-strings/**
       - llvm/tools/llvm-symbolizer/**
 
-tsuki:openmp:
+clang:openmp:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/Basic/OpenMP*
-      - tsuki/include/tsuki/AST/OpenMPClause.h
-      - tsuki/include/tsuki/AST/DeclOpenMP.h
-      - tsuki/include/tsuki/AST/ExprOpenMP.h
-      - tsuki/include/tsuki/AST/StmtOpenMP.h
-      - tsuki/lib/AST/DeclOpenMP.cpp
-      - tsuki/lib/AST/OpenMPClause.cpp
-      - tsuki/lib/AST/StmtOpenMP.cpp
-      - tsuki/lib/Headers/openmp_wrappers/**
-      - tsuki/lib/Parse/ParseOpenMP.cpp
-      - tsuki/lib/Basic/OpenMPKinds.cpp
-      - tsuki/lib/Driver/ToolChains/AMDGPUOpenMP.cpp
-      - tsuki/lib/Driver/ToolChains/AMDGPUOpenMP.h
-      - tsuki/lib/CodeGen/CgStmtOpenMP.cpp
-      - tsuki/lib/CodeGen/CGOpenMP*
-      - tsuki/lib/Sema/SemaOpenMP.cpp
-      - tsuki/test/OpenMP/**
-      - tsuki/test/AST/ast-dump-openmp-*
+      - clang/include/clang/Basic/OpenMP*
+      - clang/include/clang/AST/OpenMPClause.h
+      - clang/include/clang/AST/DeclOpenMP.h
+      - clang/include/clang/AST/ExprOpenMP.h
+      - clang/include/clang/AST/StmtOpenMP.h
+      - clang/lib/AST/DeclOpenMP.cpp
+      - clang/lib/AST/OpenMPClause.cpp
+      - clang/lib/AST/StmtOpenMP.cpp
+      - clang/lib/Headers/openmp_wrappers/**
+      - clang/lib/Parse/ParseOpenMP.cpp
+      - clang/lib/Basic/OpenMPKinds.cpp
+      - clang/lib/Driver/ToolChains/AMDGPUOpenMP.cpp
+      - clang/lib/Driver/ToolChains/AMDGPUOpenMP.h
+      - clang/lib/CodeGen/CgStmtOpenMP.cpp
+      - clang/lib/CodeGen/CGOpenMP*
+      - clang/lib/Sema/SemaOpenMP.cpp
+      - clang/test/OpenMP/**
+      - clang/test/AST/ast-dump-openmp-*
       - llvm/lib/Frontend/OpenMP/**
       - llvm/lib/Transforms/IPO/OpenMPOpt.cpp
       - llvm/include/llvm/Frontend/OpenMP/**
@@ -1420,24 +1420,24 @@ tsuki:openmp:
       - llvm/unittests/Frontend/OpenMP*
       - llvm/test/Transforms/OpenMP/**
 
-tsuki:temporal-safety:
+clang:temporal-safety:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/include/tsuki/Analysis/Analyses/LifetimeSafety/**
-      - tsuki/lib/Analysis/LifetimeSafety/**
-      - tsuki/unittests/Analysis/LifetimeSafety*
-      - tsuki/test/Sema/LifetimeSafety/**
-      - tsuki/test/Analysis/LifetimeSafety/**
-      - tsuki/docs/LifetimeSafety.rst
+      - clang/include/clang/Analysis/Analyses/LifetimeSafety/**
+      - clang/lib/Analysis/LifetimeSafety/**
+      - clang/unittests/Analysis/LifetimeSafety*
+      - clang/test/Sema/LifetimeSafety/**
+      - clang/test/Analysis/LifetimeSafety/**
+      - clang/docs/LifetimeSafety.rst
 
-tsuki:as-a-library:
+clang:as-a-library:
   - changed-files:
     - any-glob-to-any-file:
-      - tsuki/tools/libtsuki/**
-      - tsuki/bindings/**
-      - tsuki/include/tsuki-c/**
-      - tsuki/test/LibTsuki/**
-      - tsuki/unittest/libtsuki/**
+      - clang/tools/libclang/**
+      - clang/bindings/**
+      - clang/include/clang-c/**
+      - clang/test/LibClang/**
+      - clang/unittest/libclang/**
 
 openmp:libomp:
   - changed-files:

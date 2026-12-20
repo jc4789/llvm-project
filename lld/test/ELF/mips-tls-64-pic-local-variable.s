@@ -27,7 +27,7 @@
 # RELOCS-NEXT: }
 
 # Test case initially generated using:
-# tsuki -mcpu=mips4 -target mips64-unknown-freebsd12.0 \
+# clang -mcpu=mips4 -target mips64-unknown-freebsd12.0 \
 #       -fpic -O -G0 -EB -mabi=n64 -msoft-float -std=gnu99 -S %s -o %t.s
 # from the following source:
 #

@@ -42,7 +42,7 @@ static_assert(noexcept(std::saturating_cast<unsigned char>(std::numeric_limits<u
 // Tests
 
 constexpr bool test() {
-  // tsuki-format off
+  // clang-format off
 
 #ifndef TEST_HAS_NO_INT128
   using SIntT = __int128_t;
@@ -381,7 +381,7 @@ constexpr bool test() {
   assert(std::saturating_cast<__uint128_t>(  uBigMax) == uBigMax);
 #endif
 
-  // tsuki-format on
+  // clang-format on
 
   return true;
 }

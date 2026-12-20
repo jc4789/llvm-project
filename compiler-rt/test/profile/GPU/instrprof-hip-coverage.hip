@@ -1,7 +1,7 @@
 // Test HIP coverage mapping produces source-level coverage for host code.
 //
 // REQUIRES: hip, amdgpu
-// RUN: %tsuki -x hip -fprofile-instr-generate -fcoverage-mapping \
+// RUN: %clang -x hip -fprofile-instr-generate -fcoverage-mapping \
 // RUN:   --offload-arch=%amdgpu_arch %s -o %t -L%hip_lib_path -lamdhip64
 // RUN: rm -rf %t.dir && mkdir -p %t.dir
 // RUN: env LLVM_PROFILE_FILE=%t.dir/prof.profraw \

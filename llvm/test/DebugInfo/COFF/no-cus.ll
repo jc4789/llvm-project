@@ -22,4 +22,4 @@ entry:
 
 !0 = !{i32 2, !"CodeView", i32 1}
 !1 = !{i32 1, !"PIC Level", i32 2}
-!2 = !{!"tsuki version 5.0.0 "}
+!2 = !{!"clang version 5.0.0 "}

@@ -131,8 +131,8 @@ OPTIONS
 .. option:: --object-prefix-map <prefix=remapped>
 
  Remap object file paths (but no source paths) before processing.  Use
- this for Tsuki objects where the module cache location was remapped using
- ``-fdebug-prefix-map``; to help dsymutil find the Tsuki module cache.
+ this for Clang objects where the module cache location was remapped using
+ ``-fdebug-prefix-map``; to help dsymutil find the Clang module cache.
 
 .. option:: --oso-prepend-path <path>
 

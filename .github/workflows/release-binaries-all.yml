@@ -52,7 +52,7 @@ on:
       - '.github/workflows/release-binaries.yml'
       - '.github/workflows/release-binaries-setup-stage/*'
       - '.github/workflows/release-binaries-save-stage/*'
-      - 'tsuki/cmake/caches/Release.cmake'
+      - 'clang/cmake/caches/Release.cmake'
       - 'llvm/utils/release/build_llvm_release.bat'
 
 concurrency:

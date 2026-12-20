@@ -3,7 +3,7 @@ import("//llvm/triples.gni")
 import("//llvm/lib/Target/targets.gni")
 import("//llvm/utils/gn/build/buildflags.gni")
 
-import("//tsuki/resource_dir.gni")
+import("//clang/resource_dir.gni")
 
 #import("//llvm/utils/gn/build/libs/xar/enable.gni")
 import("//llvm/utils/gn/build/libs/xml/enable.gni")
@@ -75,14 +75,14 @@ write_lit_cfg("lit_api_site_cfg") {
     "LLDB_LIBS_DIR=",  # FIXME: for shared builds only (?)
     "LLDB_PYTHON_API_TEST_EXECUTABLE=$python_path",
     "LLDB_TEST_TRIPLE=$llvm_current_triple",
-    "LLDB_TEST_COMPILER=" + rebase_path("$root_build_dir/bin/tsuki"),
+    "LLDB_TEST_COMPILER=" + rebase_path("$root_build_dir/bin/clang"),
     "LLDB_TEST_BUILD_DIRECTORY=" + rebase_path("$target_gen_dir/test_build"),
     "LLDB_TEST_DSYMUTIL=" + rebase_path("$root_build_dir/bin/dsymutil"),
     "LLDB_TEST_EXECUTABLE=" + rebase_path("$root_build_dir/bin/lldb"),
     "LLDB_TEST_MAKE=make",
-    "LLDB_TEST_MODULE_CACHE_TSUKI=" +
+    "LLDB_TEST_MODULE_CACHE_CLANG=" +
         rebase_path(
-            "$target_gen_dir/lldb-test-build.noindex/module-cache-tsuki"),
+            "$target_gen_dir/lldb-test-build.noindex/module-cache-clang"),
     "LLDB_TEST_MODULE_CACHE_LLDB=" +
         rebase_path(
             "$target_gen_dir/lldb-test-build.noindex/module-cache-lldb"),
@@ -100,7 +100,7 @@ write_lit_cfg("lit_api_site_cfg") {
     "LLDB_LUA_CPATH=",
     "LLDB_FRAMEWORK_DIR=XXX_framework_dir",
     "LLDB_USE_ARM64E_DEBUGSERVER=False",
-    "CMAKE_CXX_COMPILER=c++",  # XXX use bin/tsuki++ instead?
+    "CMAKE_CXX_COMPILER=c++",  # XXX use bin/clang++ instead?
     "HOST_OS=$host_os",  # XXX
     "Python3_ROOT_DIR=",  # FIXME
   ]
@@ -136,7 +136,7 @@ write_lit_cfg("lit_shell_site_cfg") {
   }
 
   extra_values = [
-    "TSUKI_RESOURCE_DIR=" + rebase_path(tsuki_resource_dir),
+    "CLANG_RESOURCE_DIR=" + rebase_path(clang_resource_dir),
     "DEFAULT_SYSROOT=",
     "LIBCXX_LIBRARY_DIR=" + rebase_path("$root_build_dir/lib"),
     "LLDB_BUILD_LLDBRPC=0",  # FIXME: add lldb-rpc-gen target, enable
@@ -150,9 +150,9 @@ write_lit_cfg("lit_shell_site_cfg") {
     "LLDB_LIBS_DIR=",  # FIXME: for shared builds only (?)
     "LLDB_LIT_TOOLS_DIR=",  # Intentionally empty, matches cmake build.
     "LLDB_TEST_BUILD_DIRECTORY=" + rebase_path("$target_gen_dir/test_build"),
-    "LLDB_TEST_MODULE_CACHE_TSUKI=" +
+    "LLDB_TEST_MODULE_CACHE_CLANG=" +
         rebase_path(
-            "$target_gen_dir/lldb-test-build.noindex/module-cache-tsuki"),
+            "$target_gen_dir/lldb-test-build.noindex/module-cache-clang"),
     "LLDB_TEST_MODULE_CACHE_LLDB=" +
         rebase_path(
             "$target_gen_dir/lldb-test-build.noindex/module-cache-lldb"),
@@ -220,7 +220,7 @@ group("test") {
     ":lit_shell_site_cfg",
     ":lit_site_cfg",
     ":lit_unit_site_cfg",
-    "//tsuki/tools/driver:symlinks",
+    "//clang/tools/driver:symlinks",
     "//lld/tools/lld:symlinks",
     "//lldb/tools/driver:lldb",
     "//lldb/tools/lldb-dap/tool:lldb-dap",

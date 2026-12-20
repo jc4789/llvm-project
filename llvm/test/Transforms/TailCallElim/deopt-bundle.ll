@@ -56,13 +56,13 @@ exit:
   ret void
 }
 
-; CHECK-LABEL: @test_tsuki_arc_attachedcall(
+; CHECK-LABEL: @test_clang_arc_attachedcall(
 ; CHECK: tail call ptr @getObj(
 
 declare ptr @getObj()
 
-define ptr @test_tsuki_arc_attachedcall() {
-  %r = call ptr @getObj() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+define ptr @test_clang_arc_attachedcall() {
+  %r = call ptr @getObj() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
   ret ptr %r
 }
 

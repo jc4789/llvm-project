@@ -38,7 +38,7 @@ attributes #0 = { "frame-pointer"="all" "target-cpu"="penryn" "target-features"=
 !14 = !{i32 1, !"Swift ABI Version", i32 7}
 !15 = !{i32 1, !"Swift Major Version", i8 5}
 !16 = !{i32 1, !"Swift Minor Version", i8 1}
-!17 = !{!"Apple tsuki version 11.0.0 (tsuki-1100.0.33.12)"}
+!17 = !{!"Apple clang version 11.0.0 (clang-1100.0.33.12)"}
 
 ; CHECK: .section	__DATA,__objc_imageinfo,regular,no_dead_strip
 ; CHECK: L_OBJC_IMAGE_INFO:

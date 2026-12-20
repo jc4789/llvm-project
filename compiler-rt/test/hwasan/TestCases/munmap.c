@@ -1,4 +1,4 @@
-// RUN: %tsuki_hwasan  %s -o %t
+// RUN: %clang_hwasan  %s -o %t
 // RUN: %run %t 1 2>&1
 // RUN: %run %t 2 2>&1
 

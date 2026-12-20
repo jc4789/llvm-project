@@ -9,5 +9,5 @@ add_lldb_library(lldbPluginPlatformPOSIX
     lldbTarget
     lldbValueObject
     lldbPluginPlatformGDB
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
   )

@@ -6,7 +6,7 @@
 ## test to make sure the live ranges are still displayed correctly.
 
 ## Generated with this compile command, with the source code in Inputs/debug.c:
-## tsuki --target=arm--none-eabi -march=armv7-a -c debug.c -O1 -gdwarf-4 -S -o -
+## clang --target=arm--none-eabi -march=armv7-a -c debug.c -O1 -gdwarf-4 -S -o -
 
 # RUN: llvm-mc -triple armv8a--none-eabi < %s -filetype=obj -o %t.o
 
@@ -214,7 +214,7 @@ bar:
 
 	.section	.debug_str,"MS",%progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
+	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
 .Linfo_string1:
 	.asciz	"SRC_COMPDIR/debug.c"
 .Linfo_string2:
@@ -445,7 +445,7 @@ bar:
 	.byte	4
 	.byte	0
 .Ldebug_info_end0:
-	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
+	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
 	.section	".note.GNU-stack","",%progbits
 	.addrsig
 	.eabi_attribute	30, 1

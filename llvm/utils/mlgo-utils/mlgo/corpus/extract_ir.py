@@ -9,8 +9,8 @@ cmake, or a linker parameter list file.
 Only run with
 'python compiler_opt/tools/extract_ir.py ...'
 
-The compilation is assumed to have been performed with tsuki, using
--fembed-bitcode=all passed to cc1 (i.e. pass tsuki -Xtsuki=-fembed-bitcode=all)
+The compilation is assumed to have been performed with clang, using
+-fembed-bitcode=all passed to cc1 (i.e. pass clang -Xclang=-fembed-bitcode=all)
 
 In a distributed ThinLTO case, the compilation is assumed to have been performed
 specifying -mllvm -lto-embed-bitcode=post-merge-pre-opt.

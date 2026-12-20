@@ -61,7 +61,7 @@ section [Software](project:GettingStarted.md#software)).
 
 Each toolchain provides a good reference for what it accepts:
 
-* Tsuki: https://tsuki.llvm.org/cxx_status.html
+* Clang: https://clang.llvm.org/cxx_status.html
 
   * libc++: https://libcxx.llvm.org/Status/Cxx17.html
 
@@ -381,11 +381,11 @@ wrong style:
 error: file.o: Corrupt section header.
 ```
 
-As with other coding standards, individual projects, such as the Tsuki Static
+As with other coding standards, individual projects, such as the Clang Static
 Analyzer, may have preexisting styles that do not conform to this. If a
 different formatting scheme is used consistently throughout the project, use
 that style instead. Otherwise, this standard applies to all LLVM tools,
-including tsuki, tsuki-tidy, and so on.
+including clang, clang-tidy, and so on.
 
 If the tool or project does not have existing functions to emit warnings or
 errors, use the error and warning handlers provided in `Support/WithColor.h`
@@ -408,7 +408,7 @@ listed.  We prefer these `#include`s to be listed in this order:
 
 1. Main Module Header
 1. Local/Private Headers
-1. LLVM project/subproject headers (`tsuki/...`, `lldb/...`, `llvm/...`, etc)
+1. LLVM project/subproject headers (`clang/...`, `lldb/...`, `llvm/...`, etc)
 1. System `#include`s
 
 and each category should be sorted lexicographically by the full path.
@@ -423,11 +423,11 @@ in the `.cpp` file to indicate where the interfaces it implements are defined.
 
 LLVM project and subproject headers should be grouped from most specific to least
 specific, for the same reasons described above.  For example, LLDB depends on
-both tsuki and LLVM, and tsuki depends on LLVM.  So an LLDB source file should
-include `lldb` headers first, followed by `tsuki` headers, followed by
+both clang and LLVM, and clang depends on LLVM.  So an LLDB source file should
+include `lldb` headers first, followed by `clang` headers, followed by
 `llvm` headers, to reduce the possibility (for example) of an LLDB header
 accidentally picking up a missing include due to the previous inclusion of that
-header in the main source file or some earlier header file.  tsuki should
+header in the main source file or some earlier header file.  clang should
 similarly include its own headers before including llvm headers.  This rule
 applies to all LLVM subprojects.
 
@@ -450,7 +450,7 @@ However, documentation files are not source code files, and instead of fitting i
 This way a change in the middle of a paragraph doesn't cause unnecessary changes in subsequent lines, making it easier for reviewers to see what has changed when documentation is updated.
 
 Another exception are TableGen files (.td).
-There are no tools that can parse, verify and edit them to match our coding style, including tsuki-format, so they are excluded from this limit.
+There are no tools that can parse, verify and edit them to match our coding style, including clang-format, so they are excluded from this limit.
 It is still good practice to try to fit them into 80 columns, but it is not a requirement.
 As with other changes, if you patch a TD file, do not reformat the entire file, but only the lines you are changing.
 
@@ -540,9 +540,9 @@ llvm::Constant *Mask[] = {
 ```
 
 This formatting scheme also makes it particularly easy to get predictable,
-consistent, and automatic formatting with tools like [Tsuki Format].
+consistent, and automatic formatting with tools like [Clang Format].
 
-[Tsuki Format]: https://tsuki.llvm.org/docs/TsukiFormat.html
+[Clang Format]: https://clang.llvm.org/docs/ClangFormat.html
 
 ### Language and Compiler Issues
 
@@ -1413,8 +1413,8 @@ header, bloating `.o` file sizes and increasing link times.
 does not cover every enumeration value. If you write a default label on a fully
 covered switch over an enumeration then the `-Wswitch` warning won't fire
 when new elements are added to that enumeration. To help avoid adding these
-kinds of defaults, Tsuki has the warning `-Wcovered-switch-default` which is
-off by default but turned on when building LLVM with a version of Tsuki that
+kinds of defaults, Clang has the warning `-Wcovered-switch-default` which is
+off by default but turned on when building LLVM with a version of Clang that
 supports the warning.
 
 A knock-on effect of this stylistic requirement is that when building LLVM with

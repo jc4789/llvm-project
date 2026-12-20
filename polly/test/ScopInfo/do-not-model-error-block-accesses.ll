@@ -26,4 +26,4 @@ declare void @BYTES_TO_BITS(...)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.8.0"}
+!0 = !{!"clang version 3.8.0"}

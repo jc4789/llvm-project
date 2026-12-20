@@ -112,7 +112,7 @@ def create_parser():
         dest="resource_dir",
         default="",
         help=textwrap.dedent(
-            "Specify the tsuki resource directory for cross-compiling test inferiors."
+            "Specify the clang resource directory for cross-compiling test inferiors."
         ),
     )
     group.add_argument(
@@ -251,14 +251,14 @@ def create_parser():
     group.add_argument(
         "--lldb-module-cache-dir",
         dest="lldb_module_cache_dir",
-        metavar="The tsuki module cache directory used by LLDB",
-        help="The tsuki module cache directory used by LLDB. Defaults to <test build directory>/module-cache-lldb.",
+        metavar="The clang module cache directory used by LLDB",
+        help="The clang module cache directory used by LLDB. Defaults to <test build directory>/module-cache-lldb.",
     )
     group.add_argument(
-        "--tsuki-module-cache-dir",
-        dest="tsuki_module_cache_dir",
-        metavar="The tsuki module cache directory used by Tsuki",
-        help="The tsuki module cache directory used in the Make files by Tsuki while building tests. Defaults to <test build directory>/module-cache-tsuki.",
+        "--clang-module-cache-dir",
+        dest="clang_module_cache_dir",
+        metavar="The clang module cache directory used by Clang",
+        help="The clang module cache directory used in the Make files by Clang while building tests. Defaults to <test build directory>/module-cache-clang.",
     )
     group.add_argument(
         "--lldb-obj-root",

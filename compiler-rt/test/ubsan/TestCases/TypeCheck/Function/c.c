@@ -1,4 +1,4 @@
-// RUN: %tsuki -g -fsanitize=function %s -o %t
+// RUN: %clang -g -fsanitize=function %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefix=CHECK --implicit-check-not='runtime error:'
 
 void f(void (*fp)(int (*)[])) { fp(0); }

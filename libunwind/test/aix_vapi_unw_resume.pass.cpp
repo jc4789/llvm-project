@@ -96,10 +96,10 @@ void *bsearch_caller(void) {
 
   char c;
   char buf[3];
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wuninitialized-const-pointer"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wuninitialized-const-pointer"
   void *result = returns_twice_bsearch(&c, buf, 1, 1, cmp);
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
   assert(result == &buf[state]);
 
   // Test resuming context where VAPI is not active. The VAPI return glue should

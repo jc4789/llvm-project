@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t
+// RUN: %clangxx_tsan -O1 %s -o %t
 // RUN: %env_tsan_opts=allocator_may_return_null=1 %run %t 2>&1 | FileCheck %s
 #include <stdio.h>
 #include <stdlib.h>

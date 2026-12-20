@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, x86
 
 // Test lldb finds the correct parent context decl for functions and class methods when icf happens.
-// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -GS- -fno-addrsig -c /Fo%t.obj -- %s
+// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -GS- -fno-addrsig -c /Fo%t.obj -- %s
 // RUN: lld-link -opt:icf -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb
 // RUN: lldb-test symbols --dump-ast %t.exe | FileCheck %s
 

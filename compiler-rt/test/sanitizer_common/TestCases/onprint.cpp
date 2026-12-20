@@ -1,7 +1,7 @@
 // Checks that the __sanitizer_on_print hook gets the exact same sanitizer
 // report as what is printed to stderr.
 //
-// RUN: %tsukixx %s -o %t
+// RUN: %clangxx %s -o %t
 // RUN: %run %t %t-onprint.txt 2>%t-stderr.txt || true
 // RUN: diff %t-onprint.txt %t-stderr.txt
 //

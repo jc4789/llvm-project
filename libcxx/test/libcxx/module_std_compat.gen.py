@@ -16,7 +16,7 @@
 # to be one monolitic test. Since the test doesn't take very long it's
 # not a huge issue.
 
-# FIXME: Re-enable this test when we fix the tsuki-tidy plugin that implements it
+# FIXME: Re-enable this test when we fix the clang-tidy plugin that implements it
 # UNSUPPORTED: true
 
 # RUN: %{python} %s %{libcxx-dir}/utils
@@ -30,8 +30,8 @@ from libcxx.test.modules import module_test_generator
 generator = module_test_generator(
     "%t",
     "%{module-dir}",
-    "%{tsuki-tidy}",
-    "%{test-tools-dir}/tsuki_tidy_checks/libcxx-tidy.plugin",
+    "%{clang-tidy}",
+    "%{test-tools-dir}/clang_tidy_checks/libcxx-tidy.plugin",
     "%{cxx}",
     "%{flags} %{compile_flags}",
     "std.compat",

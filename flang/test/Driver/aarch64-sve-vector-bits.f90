@@ -1,5 +1,5 @@
 ! -----------------------------------------------------------------------------
-! Tests for the -msve-vector-bits flag (taken from the tsuki test)
+! Tests for the -msve-vector-bits flag (taken from the clang test)
 ! -----------------------------------------------------------------------------
 
 ! RUN: %flang -c %s -### --target=aarch64-none-linux-gnu -march=armv8-a+sve \

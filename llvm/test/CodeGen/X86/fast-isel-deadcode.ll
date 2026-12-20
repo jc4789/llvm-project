@@ -1,6 +1,6 @@
 ; RUN: llc < %s | FileCheck %s
 ;
-; Generated with tsuki -O2 -S -emit-llvm
+; Generated with clang -O2 -S -emit-llvm
 ;
 ; /* Test 1 */
 ; extern "C" bool bar (long double);

@@ -38,7 +38,7 @@ ErrorOr<int> clock_gettime(clockid_t clockid, timespec *ts) {
     // https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps
     // Is the performance counter monotonic (non-decreasing)?
     // Yes. performance_counter does not go backward.
-    [[tsuki::uninitialized]] LARGE_INTEGER buffer;
+    [[clang::uninitialized]] LARGE_INTEGER buffer;
     // On systems that run Windows XP or later, the function will always
     // succeed and will thus never return zero.
     ::QueryPerformanceCounter(&buffer);
@@ -59,8 +59,8 @@ ErrorOr<int> clock_gettime(clockid_t clockid, timespec *ts) {
     // GetSystemTimePreciseAsFileTime
     // This function is best suited for high-resolution time-of-day
     // measurements, or time stamps that are synchronized to UTC
-    [[tsuki::uninitialized]] FILETIME file_time;
-    [[tsuki::uninitialized]] ULARGE_INTEGER time;
+    [[clang::uninitialized]] FILETIME file_time;
+    [[clang::uninitialized]] ULARGE_INTEGER time;
     ::GetSystemTimePreciseAsFileTime(&file_time);
     time.LowPart = file_time.dwLowDateTime;
     time.HighPart = file_time.dwHighDateTime;
@@ -85,10 +85,10 @@ ErrorOr<int> clock_gettime(clockid_t clockid, timespec *ts) {
   }
   case CLOCK_PROCESS_CPUTIME_ID:
   case CLOCK_THREAD_CPUTIME_ID: {
-    [[tsuki::uninitialized]] FILETIME creation_time;
-    [[tsuki::uninitialized]] FILETIME exit_time;
-    [[tsuki::uninitialized]] FILETIME kernel_time;
-    [[tsuki::uninitialized]] FILETIME user_time;
+    [[clang::uninitialized]] FILETIME creation_time;
+    [[clang::uninitialized]] FILETIME exit_time;
+    [[clang::uninitialized]] FILETIME kernel_time;
+    [[clang::uninitialized]] FILETIME user_time;
     bool success;
     if (clockid == CLOCK_PROCESS_CPUTIME_ID) {
       // https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes

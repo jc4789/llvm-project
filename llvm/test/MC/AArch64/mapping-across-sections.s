@@ -44,7 +44,7 @@ add w0, w0, w0
 
 .text
 
-.ident "tsuki"
+.ident "clang"
 .section ".note.GNU-stack","",@progbits
 
 // CHECK:      SYMBOL TABLE:

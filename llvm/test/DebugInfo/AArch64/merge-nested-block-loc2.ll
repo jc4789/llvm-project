@@ -5,7 +5,7 @@
 ; The location of phi instruction merged from locations of %mul3 and %mul10
 ; should be the location of do-loop lexical block from y.c.
 
-; Generated with tsuki from
+; Generated with clang from
 ;
 ; main.c:
 ;   int foo(int a) {
@@ -101,7 +101,7 @@ if.end:                                           ; preds = %if.else, %do.body
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 21.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 21.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
 !1 = !DIFile(filename: "main.c", directory: "")
 !2 = !{i32 2, !"Debug Info Version", i32 3}
 !3 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 1, type: !4, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !5)

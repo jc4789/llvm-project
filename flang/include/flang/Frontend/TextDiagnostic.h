@@ -7,9 +7,9 @@
 //===----------------------------------------------------------------------===//
 //
 // A utility class that provides support for textual pretty-printing of
-// diagnostics. Based on tsuki::TextDiagnostic (this is a trimmed version).
+// diagnostics. Based on clang::TextDiagnostic (this is a trimmed version).
 //
-// TODO: If expanding, consider sharing the implementation with Tsuki.
+// TODO: If expanding, consider sharing the implementation with Clang.
 //===----------------------------------------------------------------------===//
 //
 // Coding style: https://mlir.llvm.org/getting_started/DeveloperGuide/
@@ -19,7 +19,7 @@
 #ifndef FORTRAN_FRONTEND_TEXTDIAGNOSTIC_H
 #define FORTRAN_FRONTEND_TEXTDIAGNOSTIC_H
 
-#include "tsuki/Basic/Diagnostic.h"
+#include "clang/Basic/Diagnostic.h"
 
 namespace Fortran::frontend {
 
@@ -31,7 +31,7 @@ namespace Fortran::frontend {
 /// simple diagnostics that lack source location information are supported (e.g.
 /// Flang driver errors).
 ///
-/// In the future we can extend this class (akin to Tsuki) to support more
+/// In the future we can extend this class (akin to Clang) to support more
 /// complex diagnostics that would include macro backtraces, caret diagnostics,
 /// FixIt Hints and code snippets.
 ///
@@ -50,7 +50,7 @@ public:
   /// \param level The diagnostic level (e.g. error or warning)
   /// \param showColors Enable colorizing of the message.
   static void printDiagnosticLevel(llvm::raw_ostream &os,
-                                   tsuki::DiagnosticsEngine::Level level,
+                                   clang::DiagnosticsEngine::Level level,
                                    bool showColors);
 
   /// Pretty-print a diagnostic message to a llvm::raw_ostream.

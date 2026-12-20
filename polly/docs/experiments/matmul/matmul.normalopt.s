@@ -243,5 +243,5 @@ main:                                   # @main
 	.type	C,@object               # @C
 	.comm	C,9437184,16
 
-	.ident	"tsuki version 8.0.0 (trunk 342834) (llvm/trunk 342856)"
+	.ident	"clang version 8.0.0 (trunk 342834) (llvm/trunk 342856)"
 	.section	".note.GNU-stack","",@progbits

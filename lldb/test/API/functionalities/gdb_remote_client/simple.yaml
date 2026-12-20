@@ -204,7 +204,7 @@ Sections:
       - Name:            C11
         Version:         ''
     Tools:
-      - Name:            tsuki
+      - Name:            clang
         Version:         '22.0.0git'
   - Type:            CUSTOM
     Name:            target_features

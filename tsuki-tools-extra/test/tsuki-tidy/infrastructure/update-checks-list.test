@@ -1,2 +1,0 @@
-// RUN: %python %S/../../../tsuki-tidy/tool/check_update_docs.py -o %t.tsuki-tidy-checks-list.rst
-// RUN: diff --strip-trailing-cr %S/../../../docs/tsuki-tidy/checks/list.rst %t.tsuki-tidy-checks-list.rst

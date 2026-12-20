@@ -2916,7 +2916,7 @@ unsigned CastInst::isEliminableCastPair(Instruction::CastOps firstOp,
   // same reason.
   const unsigned numCastOps =
     Instruction::CastOpsEnd - Instruction::CastOpsBegin;
-  // tsuki-format off
+  // clang-format off
   static const uint8_t CastResults[numCastOps][numCastOps] = {
     // T        F  F  U  S  F  F  P  P  I  B  A  -+
     // R  Z  S  P  P  I  I  T  P  2  2  N  T  S   |
@@ -2938,7 +2938,7 @@ unsigned CastInst::isEliminableCastPair(Instruction::CastOps firstOp,
     {  5, 5, 5, 0, 0, 5, 5, 0, 0,16,16, 5, 1,14}, // BitCast        |
     {  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,13,12}, // AddrSpaceCast -+
   };
-  // tsuki-format on
+  // clang-format on
 
   // TODO: This logic could be encoded into the table above and handled in the
   // switch below.

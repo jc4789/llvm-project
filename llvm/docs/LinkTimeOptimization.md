@@ -30,7 +30,7 @@ input allows the optimizer to avoid relying on conservative escape analysis.
 
 The following example illustrates the advantages of LTO's integrated approach
 and clean interface. This example requires a system linker which supports LTO
-through the interface described in this document. Here, tsuki transparently
+through the interface described in this document. Here, clang transparently
 invokes system linker.
 
 - Input source file `a.c` is compiled into LLVM bitcode form.
@@ -82,9 +82,9 @@ int main() {
 To compile, run:
 
 ```console
-% tsuki -flto -c a.c -o a.o        # <-- a.o is LLVM bitcode file
-% tsuki -c main.c -o main.o        # <-- main.o is native object file
-% tsuki -flto a.o main.o -o main   # <-- standard link command with -flto
+% clang -flto -c a.c -o a.o        # <-- a.o is LLVM bitcode file
+% clang -c main.c -o main.o        # <-- main.o is native object file
+% clang -flto a.o main.o -o main   # <-- standard link command with -flto
 ```
 
 - In this example, the linker recognizes that `foo2()` is an externally

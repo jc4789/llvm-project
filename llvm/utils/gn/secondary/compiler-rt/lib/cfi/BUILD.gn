@@ -1,4 +1,4 @@
-import("//tsuki/resource_dir.gni")
+import("//clang/resource_dir.gni")
 
 source_set("sources") {
   configs -= [ "//llvm/utils/gn/build:llvm_code" ]
@@ -8,5 +8,5 @@ source_set("sources") {
 
 copy("ignorelist") {
   sources = [ "cfi_ignorelist.txt" ]
-  outputs = [ "$tsuki_resource_dir/share/{{source_target_relative}}" ]
+  outputs = [ "$clang_resource_dir/share/{{source_target_relative}}" ]
 }

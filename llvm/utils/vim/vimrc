@@ -99,19 +99,19 @@ augroup END
 "set incsearch
 "set ruler
 
-" Tsuki code-completion support. This is somewhat experimental!
+" Clang code-completion support. This is somewhat experimental!
 
-" A path to a tsuki executable.
-let g:tsuki_path = "tsuki++"
+" A path to a clang executable.
+let g:clang_path = "clang++"
 
-" A list of options to add to the tsuki commandline, for example to add
+" A list of options to add to the clang commandline, for example to add
 " include paths, predefined macros, and language options.
-let g:tsuki_opts = [
+let g:clang_opts = [
   \ "-x","c++",
   \ "-D__STDC_LIMIT_MACROS=1","-D__STDC_CONSTANT_MACROS=1",
   \ "-Iinclude" ]
 
-function! TsukiComplete(findstart, base)
+function! ClangComplete(findstart, base)
    if a:findstart == 1
       " In findstart mode, look for the beginning of the current identifier.
       let l:line = getline('.')
@@ -126,18 +126,18 @@ function! TsukiComplete(findstart, base)
    let l:l = line('.')
    let l:c = col('.')
 
-   " Build a tsuki commandline to do code completion on stdin.
-   let l:the_command = shellescape(g:tsuki_path) .
+   " Build a clang commandline to do code completion on stdin.
+   let l:the_command = shellescape(g:clang_path) .
                      \ " -cc1 -code-completion-at=-:" . l:l . ":" . l:c
-   for l:opt in g:tsuki_opts
+   for l:opt in g:clang_opts
       let l:the_command .= " " . shellescape(l:opt)
    endfor
 
    " Copy the contents of the current buffer into a string for stdin.
-   " TODO: The extra space at the end is for working around tsuki's
+   " TODO: The extra space at the end is for working around clang's
    " apparent inability to do code completion at the very end of the
    " input.
-   " TODO: Is it better to feed tsuki the entire file instead of truncating
+   " TODO: Is it better to feed clang the entire file instead of truncating
    " it at the current line?
    let l:process_input = join(getline(1, l:l), "\n") . " "
 
@@ -165,7 +165,7 @@ function! TsukiComplete(findstart, base)
            let l:value = l:value[:l:hidden-1]
         endif
 
-        " Handle "Pattern". TODO: Make tsuki less weird.
+        " Handle "Pattern". TODO: Make clang less weird.
         if l:value == "Pattern"
            let l:value = l:menu
            let l:pound = stridx(l:value, "#")
@@ -221,8 +221,8 @@ function! TsukiComplete(findstart, base)
 
 
    return []
-endfunction TsukiComplete
+endfunction ClangComplete
 
-" This to enables the somewhat-experimental tsuki-based
+" This to enables the somewhat-experimental clang-based
 " autocompletion support.
-set omnifunc=TsukiComplete
+set omnifunc=ClangComplete

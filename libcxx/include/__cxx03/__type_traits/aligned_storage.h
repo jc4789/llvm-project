@@ -35,7 +35,7 @@ struct __struct_double4 {
   double __lx[4];
 };
 
-// tsuki-format off
+// clang-format off
 typedef __type_list<__align_type<unsigned char>,
         __type_list<__align_type<unsigned short>,
         __type_list<__align_type<unsigned int>,
@@ -48,7 +48,7 @@ typedef __type_list<__align_type<unsigned char>,
         __type_list<__align_type<int*>,
         __nat
         > > > > > > > > > > __all_types;
-// tsuki-format on
+// clang-format on
 
 template <size_t _Align>
 struct _ALIGNAS(_Align) __fallback_overaligned {};

@@ -67,7 +67,7 @@ declare void @llvm.memset.p0.i64(ptr nocapture writeonly, i8, i64, i32, i1)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 6.0.0 (trunk 312565) (llvm/trunk 312564)"}
+!1 = !{!"clang version 6.0.0 (trunk 312565) (llvm/trunk 312564)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"any pointer", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

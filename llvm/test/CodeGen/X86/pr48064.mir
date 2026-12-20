@@ -5,7 +5,7 @@
 # LifetimeStartOnFirstUse=true for stack-coloring in default. Take the following
 # case for example:
 #
-#// Compile with "tsuki-cl -m32 -O2 -EHs test.cpp"
+#// Compile with "clang-cl -m32 -O2 -EHs test.cpp"
 #__attribute__((noinline,nothrow,weak)) void escape(int *p) { }
 #struct object {
 #  int i;

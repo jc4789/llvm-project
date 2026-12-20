@@ -120,7 +120,7 @@ attributes #0 = { noinline norecurse nounwind readonly uwtable }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 10.0.0 (trunk 369798)"}
+!1 = !{!"clang version 10.0.0 (trunk 369798)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"int", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

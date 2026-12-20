@@ -1,7 +1,7 @@
 // Test that custom memmove implementations instrumented by HWASan do not cause
 // false positives.
 
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %run %t
 
 #include <assert.h>

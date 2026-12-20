@@ -110,7 +110,7 @@
 
 /// Add all the MLIR dialects to the provided registry.
 void mlir::registerAllDialects(DialectRegistry &registry) {
-  // tsuki-format off
+  // clang-format off
   registry.insert<acc::OpenACCDialect,
                   affine::AffineDialect,
                   amdgpu::AMDGPUDialect,
@@ -157,7 +157,7 @@ void mlir::registerAllDialects(DialectRegistry &registry) {
                   x86::X86Dialect,
                   xegpu::XeGPUDialect,
                   xevm::XeVMDialect>();
-  // tsuki-format on
+  // clang-format on
 
   // Register all external models.
   affine::registerValueBoundsOpInterfaceExternalModels(registry);

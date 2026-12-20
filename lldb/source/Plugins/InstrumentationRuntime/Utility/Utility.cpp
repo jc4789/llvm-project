@@ -21,7 +21,7 @@ GetPreferredAsanModule(const Target &target) {
     return {nullptr, HistoryPCType::Calls};
 
   lldb::ModuleSP module;
-  llvm::Regex pattern(R"(libtsuki_rt\.asan_.*_dynamic\.dylib)");
+  llvm::Regex pattern(R"(libclang_rt\.asan_.*_dynamic\.dylib)");
   target.GetImages().ForEach([&](const lldb::ModuleSP &m) {
     if (pattern.match(m->GetFileSpec().GetFilename())) {
       module = m;

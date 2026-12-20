@@ -166,7 +166,7 @@ __unnamed_3:
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"tsuki LLVM (rustc version 1.73.0-beta.3 (bc28abf92 2023-08-27))"
+	.asciz	"clang LLVM (rustc version 1.73.0-beta.3 (bc28abf92 2023-08-27))"
 	.p2align	2, 0x0
 .Ltmp15:
 .Ltmp11:

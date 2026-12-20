@@ -1,6 +1,6 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compilexx-generic && %libomptarget-run-generic | %fcheck-generic
-// tsuki-format on
+// clang-format on
 
 #include <cstdio>
 

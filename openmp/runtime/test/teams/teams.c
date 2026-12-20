@@ -1,6 +1,6 @@
 // RUN: %libomp-compile-and-run
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8
-// UNSUPPORTED: icc, tsuki
+// UNSUPPORTED: icc, clang
 
 #include <stdio.h>
 #include <stdlib.h>

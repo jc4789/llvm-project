@@ -89,8 +89,8 @@ static_assert(!check_totally_ordered_with<int, int (S::*)() const volatile&&>())
 static_assert(!check_totally_ordered_with < int, int (S::*)() const volatile&& noexcept > ());
 
 static_assert(check_totally_ordered_with<int*, int*>());
-// Array comparisons are ill-formed in C++26, but Tsuki doesn't implement this yet.
-#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_TSUKI)
+// Array comparisons are ill-formed in C++26, but Clang doesn't implement this yet.
+#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_CLANG)
 static_assert(check_totally_ordered_with<int*, int[5]>());
 #else
 static_assert(!check_totally_ordered_with<int*, int[5]>());
@@ -122,8 +122,8 @@ static_assert(!check_totally_ordered_with < int*, int (S::*)() volatile&& noexce
 static_assert(!check_totally_ordered_with<int*, int (S::*)() const volatile&&>());
 static_assert(!check_totally_ordered_with < int*, int (S::*)() const volatile&& noexcept > ());
 
-// Array comparisons are ill-formed in C++26, but Tsuki doesn't implement this yet.
-#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_TSUKI)
+// Array comparisons are ill-formed in C++26, but Clang doesn't implement this yet.
+#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_CLANG)
 static_assert(check_totally_ordered_with<int[5], int[5]>());
 #else
 static_assert(!check_totally_ordered_with<int[5], int[5]>());

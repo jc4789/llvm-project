@@ -10,13 +10,13 @@
 
 #include "SymbolFilePDB.h"
 
-#include "tsuki/AST/CharUnits.h"
-#include "tsuki/AST/Decl.h"
-#include "tsuki/AST/DeclCXX.h"
+#include "clang/AST/CharUnits.h"
+#include "clang/AST/Decl.h"
+#include "clang/AST/DeclCXX.h"
 
-#include "Plugins/ExpressionParser/Tsuki/TsukiASTMetadata.h"
-#include "Plugins/ExpressionParser/Tsuki/TsukiUtil.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/ExpressionParser/Clang/ClangASTMetadata.h"
+#include "Plugins/ExpressionParser/Clang/ClangUtil.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Core/Declaration.h"
 #include "lldb/Core/Module.h"
 #include "lldb/Symbol/SymbolFile.h"
@@ -49,13 +49,13 @@ using namespace llvm::pdb;
 static int TranslateUdtKind(PDB_UdtType pdb_kind) {
   switch (pdb_kind) {
   case PDB_UdtType::Class:
-    return llvm::to_underlying(tsuki::TagTypeKind::Class);
+    return llvm::to_underlying(clang::TagTypeKind::Class);
   case PDB_UdtType::Struct:
-    return llvm::to_underlying(tsuki::TagTypeKind::Struct);
+    return llvm::to_underlying(clang::TagTypeKind::Struct);
   case PDB_UdtType::Union:
-    return llvm::to_underlying(tsuki::TagTypeKind::Union);
+    return llvm::to_underlying(clang::TagTypeKind::Union);
   case PDB_UdtType::Interface:
-    return llvm::to_underlying(tsuki::TagTypeKind::Interface);
+    return llvm::to_underlying(clang::TagTypeKind::Interface);
   }
   llvm_unreachable("unsuported PDB UDT type");
 }
@@ -103,10 +103,10 @@ static lldb::Encoding TranslateEnumEncoding(PDB_VariantType type) {
 }
 
 static CompilerType
-GetBuiltinTypeForPDBEncodingAndBitSize(TypeSystemTsuki &tsuki_ast,
+GetBuiltinTypeForPDBEncodingAndBitSize(TypeSystemClang &clang_ast,
                                        const PDBSymbolTypeBuiltin &pdb_type,
                                        Encoding encoding, uint32_t width) {
-  tsuki::ASTContext &ast = tsuki_ast.getASTContext();
+  clang::ASTContext &ast = clang_ast.getASTContext();
 
   switch (pdb_type.getBuiltinType()) {
   default:
@@ -114,37 +114,37 @@ GetBuiltinTypeForPDBEncodingAndBitSize(TypeSystemTsuki &tsuki_ast,
   case PDB_BuiltinType::None:
     return CompilerType();
   case PDB_BuiltinType::Void:
-    return tsuki_ast.GetBasicType(eBasicTypeVoid);
+    return clang_ast.GetBasicType(eBasicTypeVoid);
   case PDB_BuiltinType::Char:
-    return tsuki_ast.GetBasicType(eBasicTypeChar);
+    return clang_ast.GetBasicType(eBasicTypeChar);
   case PDB_BuiltinType::Bool:
-    return tsuki_ast.GetBasicType(eBasicTypeBool);
+    return clang_ast.GetBasicType(eBasicTypeBool);
   case PDB_BuiltinType::Long:
     if (width == ast.getTypeSize(ast.LongTy))
-      return CompilerType(tsuki_ast.weak_from_this(),
+      return CompilerType(clang_ast.weak_from_this(),
                           ast.LongTy.getAsOpaquePtr());
     if (width == ast.getTypeSize(ast.LongLongTy))
-      return CompilerType(tsuki_ast.weak_from_this(),
+      return CompilerType(clang_ast.weak_from_this(),
                           ast.LongLongTy.getAsOpaquePtr());
     break;
   case PDB_BuiltinType::ULong:
     if (width == ast.getTypeSize(ast.UnsignedLongTy))
-      return CompilerType(tsuki_ast.weak_from_this(),
+      return CompilerType(clang_ast.weak_from_this(),
                           ast.UnsignedLongTy.getAsOpaquePtr());
     if (width == ast.getTypeSize(ast.UnsignedLongLongTy))
-      return CompilerType(tsuki_ast.weak_from_this(),
+      return CompilerType(clang_ast.weak_from_this(),
                           ast.UnsignedLongLongTy.getAsOpaquePtr());
     break;
   case PDB_BuiltinType::WCharT:
     if (width == ast.getTypeSize(ast.WCharTy))
-      return CompilerType(tsuki_ast.weak_from_this(),
+      return CompilerType(clang_ast.weak_from_this(),
                           ast.WCharTy.getAsOpaquePtr());
     break;
   case PDB_BuiltinType::Char16:
-    return CompilerType(tsuki_ast.weak_from_this(),
+    return CompilerType(clang_ast.weak_from_this(),
                         ast.Char16Ty.getAsOpaquePtr());
   case PDB_BuiltinType::Char32:
-    return CompilerType(tsuki_ast.weak_from_this(),
+    return CompilerType(clang_ast.weak_from_this(),
                         ast.Char32Ty.getAsOpaquePtr());
   case PDB_BuiltinType::Float:
     // Note: types `long double` and `double` have same bit size in MSVC and
@@ -155,7 +155,7 @@ GetBuiltinTypeForPDBEncodingAndBitSize(TypeSystemTsuki &tsuki_ast,
   }
   // If there is no match on PDB_BuiltinType, fall back to default search by
   // encoding and width only
-  return tsuki_ast.GetBuiltinTypeForEncodingAndBitSize(encoding, width);
+  return clang_ast.GetBuiltinTypeForEncodingAndBitSize(encoding, width);
 }
 
 static ConstString GetPDBBuiltinTypeName(const PDBSymbolTypeBuiltin &pdb_type,
@@ -227,7 +227,7 @@ static AccessType TranslateMemberAccess(PDB_MemberAccess access) {
   return eAccessNone;
 }
 
-static tsuki::MSInheritanceAttr::Spelling
+static clang::MSInheritanceAttr::Spelling
 GetMSInheritance(const PDBSymbolTypeUDT &udt) {
   int base_count = 0;
   bool has_virtual = false;
@@ -241,10 +241,10 @@ GetMSInheritance(const PDBSymbolTypeUDT &udt) {
   }
 
   if (has_virtual)
-    return tsuki::MSInheritanceAttr::Keyword_virtual_inheritance;
+    return clang::MSInheritanceAttr::Keyword_virtual_inheritance;
   if (base_count > 1)
-    return tsuki::MSInheritanceAttr::Keyword_multiple_inheritance;
-  return tsuki::MSInheritanceAttr::Keyword_single_inheritance;
+    return clang::MSInheritanceAttr::Keyword_multiple_inheritance;
+  return clang::MSInheritanceAttr::Keyword_single_inheritance;
 }
 
 static std::unique_ptr<llvm::pdb::PDBSymbol>
@@ -297,13 +297,13 @@ GetClassOrFunctionParent(const llvm::pdb::PDBSymbol &symbol) {
   }
 }
 
-static tsuki::NamedDecl *
-GetDeclFromContextByName(const tsuki::ASTContext &ast,
-                         const tsuki::DeclContext &decl_context,
+static clang::NamedDecl *
+GetDeclFromContextByName(const clang::ASTContext &ast,
+                         const clang::DeclContext &decl_context,
                          llvm::StringRef name) {
-  tsuki::IdentifierInfo &ident = ast.Idents.get(name);
-  tsuki::DeclarationName decl_name = ast.DeclarationNames.getIdentifier(&ident);
-  tsuki::DeclContext::lookup_result result = decl_context.lookup(decl_name);
+  clang::IdentifierInfo &ident = ast.Idents.get(name);
+  clang::DeclarationName decl_name = ast.DeclarationNames.getIdentifier(&ident);
+  clang::DeclContext::lookup_result result = decl_context.lookup(decl_name);
   if (result.empty())
     return nullptr;
 
@@ -314,27 +314,27 @@ static bool IsAnonymousNamespaceName(llvm::StringRef name) {
   return name == "`anonymous namespace'" || name == "`anonymous-namespace'";
 }
 
-static tsuki::CallingConv TranslateCallingConvention(PDB_CallingConv pdb_cc) {
+static clang::CallingConv TranslateCallingConvention(PDB_CallingConv pdb_cc) {
   switch (pdb_cc) {
   case llvm::codeview::CallingConvention::NearC:
-    return tsuki::CC_C;
+    return clang::CC_C;
   case llvm::codeview::CallingConvention::NearStdCall:
-    return tsuki::CC_X86StdCall;
+    return clang::CC_X86StdCall;
   case llvm::codeview::CallingConvention::NearFast:
-    return tsuki::CC_X86FastCall;
+    return clang::CC_X86FastCall;
   case llvm::codeview::CallingConvention::ThisCall:
-    return tsuki::CC_X86ThisCall;
+    return clang::CC_X86ThisCall;
   case llvm::codeview::CallingConvention::NearVector:
-    return tsuki::CC_X86VectorCall;
+    return clang::CC_X86VectorCall;
   case llvm::codeview::CallingConvention::NearPascal:
-    return tsuki::CC_X86Pascal;
+    return clang::CC_X86Pascal;
   default:
     assert(false && "Unknown calling convention");
-    return tsuki::CC_C;
+    return clang::CC_C;
   }
 }
 
-PDBASTParser::PDBASTParser(lldb_private::TypeSystemTsuki &ast) : m_ast(ast) {}
+PDBASTParser::PDBASTParser(lldb_private::TypeSystemClang &ast) : m_ast(ast) {}
 
 PDBASTParser::~PDBASTParser() = default;
 
@@ -379,38 +379,38 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
     // symbols in PDB for types with const or volatile modifiers, but we need
     // to create only one declaration for them all.
     Type::ResolveState type_resolve_state;
-    CompilerType tsuki_type = m_ast.GetTypeForIdentifier<tsuki::CXXRecordDecl>(
+    CompilerType clang_type = m_ast.GetTypeForIdentifier<clang::CXXRecordDecl>(
         m_ast.getASTContext(), name, decl_context);
-    if (!tsuki_type.IsValid()) {
+    if (!clang_type.IsValid()) {
       auto tag_type_kind = TranslateUdtKind(udt->getUdtKind());
 
-      TsukiASTMetadata metadata;
+      ClangASTMetadata metadata;
       metadata.SetUserID(type.getSymIndexId());
       metadata.SetIsDynamicCXXType(false);
 
-      tsuki_type = m_ast.CreateRecordType(
-          decl_context, OptionalTsukiModuleID(), name, tag_type_kind,
+      clang_type = m_ast.CreateRecordType(
+          decl_context, OptionalClangModuleID(), name, tag_type_kind,
           lldb::eLanguageTypeC_plus_plus, metadata);
-      assert(tsuki_type.IsValid());
+      assert(clang_type.IsValid());
 
       auto record_decl =
-          m_ast.GetAsCXXRecordDecl(tsuki_type.GetOpaqueQualType());
+          m_ast.GetAsCXXRecordDecl(clang_type.GetOpaqueQualType());
       assert(record_decl);
       m_uid_to_decl[type.getSymIndexId()] = record_decl;
 
-      auto inheritance_attr = tsuki::MSInheritanceAttr::CreateImplicit(
+      auto inheritance_attr = clang::MSInheritanceAttr::CreateImplicit(
           m_ast.getASTContext(), GetMSInheritance(*udt));
       record_decl->addAttr(inheritance_attr);
 
-      TypeSystemTsuki::StartTagDeclarationDefinition(tsuki_type);
+      TypeSystemClang::StartTagDeclarationDefinition(clang_type);
 
       auto children = udt->findAllChildren();
       if (!children || children->getChildCount() == 0) {
         // PDB does not have symbol of forwarder. We assume we get an udt w/o
         // any fields. Just complete it at this point.
-        TypeSystemTsuki::CompleteTagDeclarationDefinition(tsuki_type);
+        TypeSystemClang::CompleteTagDeclarationDefinition(clang_type);
 
-        TypeSystemTsuki::SetHasExternalStorage(tsuki_type.GetOpaqueQualType(),
+        TypeSystemClang::SetHasExternalStorage(clang_type.GetOpaqueQualType(),
                                                false);
 
         type_resolve_state = Type::ResolveState::Full;
@@ -419,7 +419,7 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
         // an endless recursion in CompleteTypeFromUdt function.
         m_forward_decl_to_uid[record_decl] = type.getSymIndexId();
 
-        TypeSystemTsuki::SetHasExternalStorage(tsuki_type.GetOpaqueQualType(),
+        TypeSystemClang::SetHasExternalStorage(clang_type.GetOpaqueQualType(),
                                                true);
 
         type_resolve_state = Type::ResolveState::Forward;
@@ -428,15 +428,15 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
       type_resolve_state = Type::ResolveState::Forward;
 
     if (udt->isConstType())
-      tsuki_type = tsuki_type.AddConstModifier();
+      clang_type = clang_type.AddConstModifier();
 
     if (udt->isVolatileType())
-      tsuki_type = tsuki_type.AddVolatileModifier();
+      clang_type = clang_type.AddVolatileModifier();
 
     AddSourceInfoToDecl(type, decl);
     return m_ast.GetSymbolFile()->MakeType(
         type.getSymIndexId(), ConstString(name), udt->getLength(), nullptr,
-        LLDB_INVALID_UID, lldb_private::Type::eEncodingIsUID, decl, tsuki_type,
+        LLDB_INVALID_UID, lldb_private::Type::eEncodingIsUID, decl, clang_type,
         type_resolve_state);
   } break;
   case PDB_SymType::Enum: {
@@ -449,7 +449,7 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
     uint64_t bytes = enum_type->getLength();
 
     // Check if such an enum already exists in the current context
-    CompilerType ast_enum = m_ast.GetTypeForIdentifier<tsuki::EnumDecl>(
+    CompilerType ast_enum = m_ast.GetTypeForIdentifier<clang::EnumDecl>(
         m_ast.getASTContext(), name, decl_context);
     if (!ast_enum.IsValid()) {
       auto underlying_type_up = enum_type->getUnderlyingType();
@@ -476,10 +476,10 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
       bool isScoped = false;
 
       ast_enum = m_ast.CreateEnumerationType(name, decl_context,
-                                             OptionalTsukiModuleID(), decl,
+                                             OptionalClangModuleID(), decl,
                                              builtin_type, isScoped);
 
-      auto enum_decl = TypeSystemTsuki::GetAsEnumDecl(ast_enum);
+      auto enum_decl = TypeSystemClang::GetAsEnumDecl(ast_enum);
       assert(enum_decl);
       m_uid_to_decl[type.getSymIndexId()] = enum_decl;
 
@@ -492,8 +492,8 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
         }
       }
 
-      if (TypeSystemTsuki::StartTagDeclarationDefinition(ast_enum))
-        TypeSystemTsuki::CompleteTagDeclarationDefinition(ast_enum);
+      if (TypeSystemClang::StartTagDeclarationDefinition(ast_enum))
+        TypeSystemClang::CompleteTagDeclarationDefinition(ast_enum);
     }
 
     if (enum_type->isConstType())
@@ -527,7 +527,7 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
 
     // Check if such a typedef already exists in the current context
     CompilerType ast_typedef =
-        m_ast.GetTypeForIdentifier<tsuki::TypedefNameDecl>(
+        m_ast.GetTypeForIdentifier<clang::TypedefNameDecl>(
             m_ast.getASTContext(), name, decl_ctx);
     if (!ast_typedef.IsValid()) {
       CompilerType target_ast_type = target_type->GetFullCompilerType();
@@ -537,7 +537,7 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
       if (!ast_typedef)
         return nullptr;
 
-      auto typedef_decl = TypeSystemTsuki::GetAsTypedefDecl(ast_typedef);
+      auto typedef_decl = TypeSystemClang::GetAsTypedefDecl(ast_typedef);
       assert(typedef_decl);
       m_uid_to_decl[type.getSymIndexId()] = typedef_decl;
     }
@@ -620,9 +620,9 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
     CompilerType return_ast_type = return_type->GetFullCompilerType();
     uint32_t type_quals = 0;
     if (func_sig->isConstType())
-      type_quals |= tsuki::Qualifiers::Const;
+      type_quals |= clang::Qualifiers::Const;
     if (func_sig->isVolatileType())
-      type_quals |= tsuki::Qualifiers::Volatile;
+      type_quals |= clang::Qualifiers::Volatile;
     auto cc = TranslateCallingConvention(func_sig->getCallingConvention());
     CompilerType func_sig_ast_type = m_ast.CreateFunctionType(
         return_ast_type, arg_list, is_variadic, type_quals, cc);
@@ -654,10 +654,10 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
 
     CompilerType element_ast_type = element_type->GetForwardCompilerType();
     // If element type is UDT, it needs to be complete.
-    if (TypeSystemTsuki::IsCXXClassType(element_ast_type) &&
+    if (TypeSystemClang::IsCXXClassType(element_ast_type) &&
         !element_ast_type.GetCompleteType()) {
-      if (TypeSystemTsuki::StartTagDeclarationDefinition(element_ast_type)) {
-        TypeSystemTsuki::CompleteTagDeclarationDefinition(element_ast_type);
+      if (TypeSystemClang::StartTagDeclarationDefinition(element_ast_type)) {
+        TypeSystemClang::CompleteTagDeclarationDefinition(element_ast_type);
       } else {
         // We are not able to start definition.
         return nullptr;
@@ -719,7 +719,7 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
       assert(class_parent_type);
 
       CompilerType pointer_ast_type;
-      pointer_ast_type = TypeSystemTsuki::CreateMemberPointerType(
+      pointer_ast_type = TypeSystemClang::CreateMemberPointerType(
           class_parent_type->GetLayoutCompilerType(),
           pointee_type->GetForwardCompilerType());
       assert(pointer_ast_type);
@@ -762,12 +762,12 @@ lldb::TypeSP PDBASTParser::CreateLLDBTypeFromPDBType(const PDBSymbol &type) {
 
 bool PDBASTParser::CompleteTypeFromPDB(
     lldb_private::CompilerType &compiler_type) {
-  if (GetTsukiASTImporter().CanImport(compiler_type))
-    return GetTsukiASTImporter().CompleteType(compiler_type);
+  if (GetClangASTImporter().CanImport(compiler_type))
+    return GetClangASTImporter().CompleteType(compiler_type);
 
   // Remove the type from the forward declarations to avoid
   // an endless recursion for types like a linked list.
-  tsuki::CXXRecordDecl *record_decl =
+  clang::CXXRecordDecl *record_decl =
       m_ast.GetAsCXXRecordDecl(compiler_type.GetOpaqueQualType());
   auto uid_it = m_forward_decl_to_uid.find(record_decl);
   if (uid_it == m_forward_decl_to_uid.end())
@@ -785,7 +785,7 @@ bool PDBASTParser::CompleteTypeFromPDB(
 
   m_forward_decl_to_uid.erase(uid_it);
 
-  TypeSystemTsuki::SetHasExternalStorage(compiler_type.GetOpaqueQualType(),
+  TypeSystemClang::SetHasExternalStorage(compiler_type.GetOpaqueQualType(),
                                          false);
 
   switch (symbol->getSymTag()) {
@@ -797,11 +797,11 @@ bool PDBASTParser::CompleteTypeFromPDB(
     return CompleteTypeFromUDT(*symbol_file, compiler_type, *udt);
   }
   default:
-    llvm_unreachable("not a forward tsuki type decl!");
+    llvm_unreachable("not a forward clang type decl!");
   }
 }
 
-tsuki::Decl *
+clang::Decl *
 PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
   uint32_t sym_id = symbol.getSymIndexId();
   auto it = m_uid_to_decl.find(sym_id);
@@ -830,7 +830,7 @@ PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
       CompilerType class_parent_ct = class_parent_type->GetFullCompilerType();
 
       // Look a declaration up in the cache after completing the class
-      tsuki::Decl *decl = m_uid_to_decl.lookup(sym_id);
+      clang::Decl *decl = m_uid_to_decl.lookup(sym_id);
       if (decl)
         return decl;
 
@@ -883,14 +883,14 @@ PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
     // variables - they has two symbols, one is a child of the class when
     // another is a child of the exe. So always complete the parent and use
     // an existing declaration if possible.
-    if (auto parent_decl = llvm::dyn_cast_or_null<tsuki::TagDecl>(decl_context))
+    if (auto parent_decl = llvm::dyn_cast_or_null<clang::TagDecl>(decl_context))
       m_ast.GetCompleteDecl(parent_decl);
 
     std::string name =
         std::string(MSVCUndecoratedNameParser::DropScope(data->getName()));
 
     // Check if the current context already contains the symbol with the name.
-    tsuki::Decl *decl =
+    clang::Decl *decl =
         GetDeclFromContextByName(m_ast.getASTContext(), *decl_context, name);
     if (!decl) {
       auto type = symbol_file->ResolveTypeUID(data->getTypeId());
@@ -898,8 +898,8 @@ PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
         return nullptr;
 
       decl = m_ast.CreateVariableDeclaration(
-          decl_context, OptionalTsukiModuleID(), name.c_str(),
-          TsukiUtil::GetQualType(type->GetLayoutCompilerType()));
+          decl_context, OptionalClangModuleID(), name.c_str(),
+          ClangUtil::GetQualType(type->GetLayoutCompilerType()));
     }
 
     m_uid_to_decl[sym_id] = decl;
@@ -920,15 +920,15 @@ PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
     if (!type)
       return nullptr;
 
-    auto storage = func->isStatic() ? tsuki::StorageClass::SC_Static
-                                    : tsuki::StorageClass::SC_None;
+    auto storage = func->isStatic() ? clang::StorageClass::SC_Static
+                                    : clang::StorageClass::SC_None;
 
     auto decl = m_ast.CreateFunctionDeclaration(
-        decl_context, OptionalTsukiModuleID(), name,
+        decl_context, OptionalClangModuleID(), name,
         type->GetForwardCompilerType(), storage, func->hasInlineAttribute(),
         /*asm_label=*/{});
 
-    std::vector<tsuki::ParmVarDecl *> params;
+    std::vector<clang::ParmVarDecl *> params;
     if (std::unique_ptr<PDBSymbolTypeFunctionSig> sig = func->getSignature()) {
       if (std::unique_ptr<ConcreteSymbolEnumerator<PDBSymbolTypeFunctionArg>>
               arg_enum = sig->findAllChildren<PDBSymbolTypeFunctionArg>()) {
@@ -938,9 +938,9 @@ PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
           if (!arg_type)
             continue;
 
-          tsuki::ParmVarDecl *param = m_ast.CreateParameterDeclaration(
-              decl, OptionalTsukiModuleID(), nullptr,
-              arg_type->GetForwardCompilerType(), tsuki::SC_None, true);
+          clang::ParmVarDecl *param = m_ast.CreateParameterDeclaration(
+              decl, OptionalClangModuleID(), nullptr,
+              arg_type->GetForwardCompilerType(), clang::SC_None, true);
           if (param)
             params.push_back(param);
         }
@@ -964,11 +964,11 @@ PDBASTParser::GetDeclForSymbol(const llvm::pdb::PDBSymbol &symbol) {
   }
 }
 
-tsuki::DeclContext *
+clang::DeclContext *
 PDBASTParser::GetDeclContextForSymbol(const llvm::pdb::PDBSymbol &symbol) {
   if (symbol.getSymTag() == PDB_SymType::Function) {
-    tsuki::DeclContext *result =
-        llvm::dyn_cast_or_null<tsuki::FunctionDecl>(GetDeclForSymbol(symbol));
+    clang::DeclContext *result =
+        llvm::dyn_cast_or_null<clang::FunctionDecl>(GetDeclForSymbol(symbol));
 
     if (result)
       m_decl_context_to_uid[result] = symbol.getSymIndexId();
@@ -985,7 +985,7 @@ PDBASTParser::GetDeclContextForSymbol(const llvm::pdb::PDBSymbol &symbol) {
   if (!type)
     return nullptr;
 
-  tsuki::DeclContext *result =
+  clang::DeclContext *result =
       m_ast.GetDeclContextForType(type->GetForwardCompilerType());
 
   if (result)
@@ -994,7 +994,7 @@ PDBASTParser::GetDeclContextForSymbol(const llvm::pdb::PDBSymbol &symbol) {
   return result;
 }
 
-tsuki::DeclContext *PDBASTParser::GetDeclContextContainingSymbol(
+clang::DeclContext *PDBASTParser::GetDeclContextContainingSymbol(
     const llvm::pdb::PDBSymbol &symbol) {
   auto parent = GetClassOrFunctionParent(symbol);
   while (parent) {
@@ -1008,7 +1008,7 @@ tsuki::DeclContext *PDBASTParser::GetDeclContextContainingSymbol(
   // the full symbol name. The symbol may be belonging to a namespace
   // or function (or even to a class if it's e.g. a static variable symbol).
 
-  // TODO: Make tsuki to emit full names for variables in namespaces
+  // TODO: Make clang to emit full names for variables in namespaces
   // (as MSVC does)
 
   std::string name(symbol.getRawSymbol().getName());
@@ -1027,14 +1027,14 @@ tsuki::DeclContext *PDBASTParser::GetDeclContextContainingSymbol(
     return m_ast.GetTranslationUnitDecl();
 
   bool has_type_or_function_parent = false;
-  tsuki::DeclContext *curr_context = m_ast.GetTranslationUnitDecl();
+  clang::DeclContext *curr_context = m_ast.GetTranslationUnitDecl();
   for (std::size_t i = 0; i < specs.size() - 1; i++) {
     // Check if there is a function or a type with the current context's name.
     if (std::unique_ptr<IPDBEnumSymbols> children_enum = global->findChildren(
             PDB_SymType::None, specs[i].GetFullName(), NS_CaseSensitive)) {
       while (IPDBEnumChildren<PDBSymbol>::ChildTypePtr child =
                  children_enum->getNext()) {
-        if (tsuki::DeclContext *child_context =
+        if (clang::DeclContext *child_context =
                 GetDeclContextForSymbol(*child)) {
           // Note that `GetDeclContextForSymbol' retrieves
           // a declaration context for functions and types only,
@@ -1055,9 +1055,9 @@ tsuki::DeclContext *PDBASTParser::GetDeclContextContainingSymbol(
       const char *namespace_name_c_str =
           IsAnonymousNamespaceName(namespace_name) ? nullptr
                                                    : namespace_name.data();
-      tsuki::NamespaceDecl *namespace_decl =
+      clang::NamespaceDecl *namespace_decl =
           m_ast.GetUniqueNamespaceDeclaration(
-              namespace_name_c_str, curr_context, OptionalTsukiModuleID());
+              namespace_name_c_str, curr_context, OptionalClangModuleID());
 
       m_parent_to_namespaces[curr_context].insert(namespace_decl);
       m_namespaces.insert(namespace_decl);
@@ -1070,7 +1070,7 @@ tsuki::DeclContext *PDBASTParser::GetDeclContextContainingSymbol(
 }
 
 void PDBASTParser::ParseDeclsForDeclContext(
-    const tsuki::DeclContext *decl_context) {
+    const clang::DeclContext *decl_context) {
   auto symbol_file = static_cast<SymbolFilePDB *>(
       m_ast.GetSymbolFile()->GetBackingSymbolFile());
   if (!symbol_file)
@@ -1094,8 +1094,8 @@ void PDBASTParser::ParseDeclsForDeclContext(
       GetDeclForSymbol(*child);
 }
 
-tsuki::NamespaceDecl *
-PDBASTParser::FindNamespaceDecl(const tsuki::DeclContext *parent,
+clang::NamespaceDecl *
+PDBASTParser::FindNamespaceDecl(const clang::DeclContext *parent,
                                 llvm::StringRef name) {
   NamespacesSet *set;
   if (parent) {
@@ -1109,11 +1109,11 @@ PDBASTParser::FindNamespaceDecl(const tsuki::DeclContext *parent,
   }
   assert(set);
 
-  for (tsuki::NamespaceDecl *namespace_decl : *set)
+  for (clang::NamespaceDecl *namespace_decl : *set)
     if (namespace_decl->getName() == name)
       return namespace_decl;
 
-  for (tsuki::NamespaceDecl *namespace_decl : *set)
+  for (clang::NamespaceDecl *namespace_decl : *set)
     if (namespace_decl->isAnonymousNamespace())
       return FindNamespaceDecl(namespace_decl, name);
 
@@ -1157,7 +1157,7 @@ bool PDBASTParser::AddEnumValue(CompilerType enum_type,
   }
   CompilerType underlying_type = m_ast.GetEnumerationIntegerType(enum_type);
   uint32_t byte_size = m_ast.getASTContext().getTypeSize(
-      TsukiUtil::GetQualType(underlying_type));
+      ClangUtil::GetQualType(underlying_type));
   auto enum_constant_decl = m_ast.AddEnumerationValueToEnumerationType(
       enum_type, decl, name.c_str(), raw_value, byte_size * 8);
   if (!enum_constant_decl)
@@ -1172,7 +1172,7 @@ bool PDBASTParser::CompleteTypeFromUDT(
     lldb_private::SymbolFile &symbol_file,
     lldb_private::CompilerType &compiler_type,
     llvm::pdb::PDBSymbolTypeUDT &udt) {
-  TsukiASTImporter::LayoutInfo layout_info;
+  ClangASTImporter::LayoutInfo layout_info;
   layout_info.bit_size = udt.getLength() * 8;
 
   auto nested_enums = udt.findAllChildren<PDBSymbolTypeUDT>();
@@ -1195,15 +1195,15 @@ bool PDBASTParser::CompleteTypeFromUDT(
     AddRecordMethods(symbol_file, compiler_type, *methods_enum);
 
   m_ast.AddMethodOverridesForCXXRecordType(compiler_type.GetOpaqueQualType());
-  TypeSystemTsuki::BuildIndirectFields(compiler_type);
-  TypeSystemTsuki::CompleteTagDeclarationDefinition(compiler_type);
+  TypeSystemClang::BuildIndirectFields(compiler_type);
+  TypeSystemClang::CompleteTagDeclarationDefinition(compiler_type);
 
-  tsuki::CXXRecordDecl *record_decl =
+  clang::CXXRecordDecl *record_decl =
       m_ast.GetAsCXXRecordDecl(compiler_type.GetOpaqueQualType());
   if (!record_decl)
     return static_cast<bool>(compiler_type);
 
-  GetTsukiASTImporter().SetRecordLayout(record_decl, layout_info);
+  GetClangASTImporter().SetRecordLayout(record_decl, layout_info);
 
   return static_cast<bool>(compiler_type);
 }
@@ -1212,7 +1212,7 @@ void PDBASTParser::AddRecordMembers(
     lldb_private::SymbolFile &symbol_file,
     lldb_private::CompilerType &record_type,
     PDBDataSymbolEnumerator &members_enum,
-    lldb_private::TsukiASTImporter::LayoutInfo &layout_info) {
+    lldb_private::ClangASTImporter::LayoutInfo &layout_info) {
   while (auto member = members_enum.getNext()) {
     if (member->isCompilerGenerated())
       continue;
@@ -1230,8 +1230,8 @@ void PDBASTParser::AddRecordMembers(
           "which does not have a complete definition.",
           record_type.GetTypeName().GetCString(), member_name.c_str(),
           member_comp_type.GetTypeName().GetCString());
-      if (TypeSystemTsuki::StartTagDeclarationDefinition(member_comp_type))
-        TypeSystemTsuki::CompleteTagDeclarationDefinition(member_comp_type);
+      if (TypeSystemClang::StartTagDeclarationDefinition(member_comp_type))
+        TypeSystemClang::CompleteTagDeclarationDefinition(member_comp_type);
     }
 
     switch (member->getDataKind()) {
@@ -1242,7 +1242,7 @@ void PDBASTParser::AddRecordMembers(
       if (location_type == PDB_LocType::ThisRel)
         bit_size *= 8;
 
-      auto decl = TypeSystemTsuki::AddFieldToRecordType(
+      auto decl = TypeSystemClang::AddFieldToRecordType(
           record_type, member_name.c_str(), member_comp_type, bit_size);
       if (!decl)
         continue;
@@ -1258,7 +1258,7 @@ void PDBASTParser::AddRecordMembers(
       break;
     }
     case PDB_DataKind::StaticMember: {
-      auto decl = TypeSystemTsuki::AddVariableToRecordType(
+      auto decl = TypeSystemClang::AddVariableToRecordType(
           record_type, member_name.c_str(), member_comp_type);
       if (!decl)
         continue;
@@ -1276,13 +1276,13 @@ void PDBASTParser::AddRecordMembers(
           continue;
         }
 
-        tsuki::QualType qual_type = decl->getType();
+        clang::QualType qual_type = decl->getType();
         unsigned type_width = m_ast.getASTContext().getIntWidth(qual_type);
         unsigned constant_width = value.getBitWidth();
 
         if (qual_type->isIntegralOrEnumerationType()) {
           if (type_width >= constant_width) {
-            TypeSystemTsuki::SetIntegerInitializerForVariable(
+            TypeSystemClang::SetIntegerInitializerForVariable(
                 decl, value.toAPSInt().extOrTrunc(type_width));
           } else {
             LLDB_LOG(GetLog(LLDBLog::AST),
@@ -1299,7 +1299,7 @@ void PDBASTParser::AddRecordMembers(
           case lldb::eBasicTypeDouble:
           case lldb::eBasicTypeLongDouble:
             if (type_width == constant_width) {
-              TypeSystemTsuki::SetFloatingInitializerForVariable(
+              TypeSystemClang::SetFloatingInitializerForVariable(
                   decl, value.toAPFloat());
               decl->setConstexpr(true);
             } else {
@@ -1332,8 +1332,8 @@ void PDBASTParser::AddRecordBases(
     lldb_private::SymbolFile &symbol_file,
     lldb_private::CompilerType &record_type, int record_kind,
     PDBBaseClassSymbolEnumerator &bases_enum,
-    lldb_private::TsukiASTImporter::LayoutInfo &layout_info) const {
-  std::vector<std::unique_ptr<tsuki::CXXBaseSpecifier>> base_classes;
+    lldb_private::ClangASTImporter::LayoutInfo &layout_info) const {
+  std::vector<std::unique_ptr<clang::CXXBaseSpecifier>> base_classes;
 
   while (auto base = bases_enum.getNext()) {
     auto base_type = symbol_file.ResolveTypeUID(base->getTypeId());
@@ -1347,18 +1347,18 @@ void PDBASTParser::AddRecordBases(
           "which does not have a complete definition.",
           record_type.GetTypeName().GetCString(),
           base_comp_type.GetTypeName().GetCString());
-      if (TypeSystemTsuki::StartTagDeclarationDefinition(base_comp_type))
-        TypeSystemTsuki::CompleteTagDeclarationDefinition(base_comp_type);
+      if (TypeSystemClang::StartTagDeclarationDefinition(base_comp_type))
+        TypeSystemClang::CompleteTagDeclarationDefinition(base_comp_type);
     }
 
     auto access = TranslateMemberAccess(base->getAccess());
 
     auto is_virtual = base->isVirtualBaseClass();
 
-    std::unique_ptr<tsuki::CXXBaseSpecifier> base_spec =
+    std::unique_ptr<clang::CXXBaseSpecifier> base_spec =
         m_ast.CreateBaseClassSpecifier(
             base_comp_type.GetOpaqueQualType(), access, is_virtual,
-            record_kind == llvm::to_underlying(tsuki::TagTypeKind::Class));
+            record_kind == llvm::to_underlying(clang::TagTypeKind::Class));
     lldbassert(base_spec);
 
     base_classes.push_back(std::move(base_spec));
@@ -1370,7 +1370,7 @@ void PDBASTParser::AddRecordBases(
     if (!decl)
       continue;
 
-    auto offset = tsuki::CharUnits::fromQuantity(base->getOffset());
+    auto offset = clang::CharUnits::fromQuantity(base->getOffset());
     layout_info.base_offsets.insert(std::make_pair(decl, offset));
   }
 
@@ -1382,12 +1382,12 @@ void PDBASTParser::AddRecordMethods(lldb_private::SymbolFile &symbol_file,
                                     lldb_private::CompilerType &record_type,
                                     PDBFuncSymbolEnumerator &methods_enum) {
   while (std::unique_ptr<PDBSymbolFunc> method = methods_enum.getNext())
-    if (tsuki::CXXMethodDecl *decl =
+    if (clang::CXXMethodDecl *decl =
             AddRecordMethod(symbol_file, record_type, *method))
       m_uid_to_decl[method->getSymIndexId()] = decl;
 }
 
-tsuki::CXXMethodDecl *
+clang::CXXMethodDecl *
 PDBASTParser::AddRecordMethod(lldb_private::SymbolFile &symbol_file,
                               lldb_private::CompilerType &record_type,
                               const llvm::pdb::PDBSymbolFunc &method) const {
@@ -1405,8 +1405,8 @@ PDBASTParser::AddRecordMethod(lldb_private::SymbolFile &symbol_file,
         ":: Class '{0}' has a method '{1}' whose type cannot be completed.",
         record_type.GetTypeName().GetCString(),
         method_comp_type.GetTypeName().GetCString());
-    if (TypeSystemTsuki::StartTagDeclarationDefinition(method_comp_type))
-      TypeSystemTsuki::CompleteTagDeclarationDefinition(method_comp_type);
+    if (TypeSystemClang::StartTagDeclarationDefinition(method_comp_type))
+      TypeSystemClang::CompleteTagDeclarationDefinition(method_comp_type);
   }
 
   // TODO: get mangled name for the method.

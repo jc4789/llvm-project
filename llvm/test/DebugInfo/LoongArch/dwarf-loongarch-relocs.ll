@@ -38,7 +38,7 @@
 ; SOURCE:  ;   asm volatile(
 ; SOURCE:  ;   return 0;
 
-; DWARF:       DW_AT_producer ("tsuki")
+; DWARF:       DW_AT_producer ("clang")
 ; DWARF:       DW_AT_name ("dwarf-loongarch-relocs.c")
 ; DWARF:       DW_AT_comp_dir (".")
 ; DWARF:       DW_AT_name ("foo")
@@ -108,14 +108,14 @@ attributes #1 = { nounwind }
 !llvm.module.flags = !{!2, !3, !4, !5, !6}
 !llvm.ident = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "dwarf-loongarch-relocs.c", directory: ".", checksumkind: CSK_MD5, checksum: "f44d6d71bc4da58b4abe338ca507c007", source: "int foo()\0A{\0A  asm volatile(\0A    \22.cfi_remember_state\\n\\t\22\0A    \22.cfi_adjust_cfa_offset 16\\n\\t\22\0A    \22nop\\n\\t\22\0A    \22la.pcrel $t0, sym\\n\\t\22\0A    \22nop\\n\\t\22\0A    \22.cfi_restore_state\\n\\t\22);\0A  return 0;\0A}\0A")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 1, !"wchar_size", i32 4}
 !5 = !{i32 7, !"direct-access-external-data", i32 0}
 !6 = !{i32 7, !"frame-pointer", i32 2}
-!7 = !{!"tsuki"}
+!7 = !{!"clang"}
 !8 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 1, type: !9, scopeLine: 2, spFlags: DISPFlagDefinition, unit: !0)
 !9 = !DISubroutineType(types: !10)
 !10 = !{!11}

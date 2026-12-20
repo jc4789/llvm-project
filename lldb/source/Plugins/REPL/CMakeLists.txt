@@ -1,4 +1,4 @@
 set_property(DIRECTORY PROPERTY LLDB_PLUGIN_KIND REPL)
 set_property(DIRECTORY PROPERTY LLDB_ACCEPTABLE_PLUGIN_DEPENDENCIES TypeSystem)
 
-add_subdirectory(Tsuki)
+add_subdirectory(Clang)

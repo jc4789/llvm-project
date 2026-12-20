@@ -1,6 +1,6 @@
 // Test recovery mode.
 //
-// RUN: %tsuki_asan -fsanitize-recover=address %s -o %t
+// RUN: %clang_asan -fsanitize-recover=address %s -o %t
 //
 // RUN: env not %run %t 2>&1 | FileCheck %s
 // RUN: %env_asan_opts=halt_on_error=true not %run %t 2>&1 | FileCheck %s

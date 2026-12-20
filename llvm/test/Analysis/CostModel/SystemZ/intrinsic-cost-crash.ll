@@ -50,7 +50,7 @@ for.body:                                         ; preds = %for.body, %for.body
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 5.0.0 (trunk 297799) (llvm/trunk 297808)"}
+!0 = !{!"clang version 5.0.0 (trunk 297799) (llvm/trunk 297808)"}
 !1 = !{!2, !3, i64 56}
 !2 = !{!"_ZTSN4llvm6SDNodeE", !3, i64 24, !4, i64 26, !6, i64 28, !7, i64 32, !7, i64 40, !7, i64 48, !3, i64 56, !3, i64 58, !6, i64 60, !8, i64 64, !3, i64 72}
 !3 = !{!"short", !4, i64 0}

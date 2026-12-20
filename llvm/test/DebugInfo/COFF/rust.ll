@@ -13,7 +13,7 @@
 ; OBJ-NEXT:    Machine: X64 (0xD0)
 ; OBJ-NEXT:    FrontendVersion: {{[0-9.]*}}
 ; OBJ-NEXT:    BackendVersion: {{[0-9.]*}}
-; OBJ-NEXT:    VersionName: tsuki LLVM (rustc version 1.57.0 (f1edd0429 2021-11-29))
+; OBJ-NEXT:    VersionName: clang LLVM (rustc version 1.57.0 (f1edd0429 2021-11-29))
 ; OBJ-NEXT:  }
 
 
@@ -36,7 +36,7 @@ attributes #0 = { uwtable "target-cpu"="x86-64" }
 !0 = !{i32 7, !"PIC Level", i32 2}
 !1 = !{i32 2, !"CodeView", i32 1}
 !2 = !{i32 2, !"Debug Info Version", i32 3}
-!3 = distinct !DICompileUnit(language: DW_LANG_Rust, file: !4, producer: "tsuki LLVM (rustc version 1.57.0 (f1edd0429 2021-11-29))", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !5)
+!3 = distinct !DICompileUnit(language: DW_LANG_Rust, file: !4, producer: "clang LLVM (rustc version 1.57.0 (f1edd0429 2021-11-29))", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !5)
 !4 = !DIFile(filename: "main.rs", directory: "src")
 !5 = !{}
 !6 = distinct !DISubprogram(name: "f", scope: !8, file: !7, line: 13, type: !9, scopeLine: 13, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !3, templateParams: !5, retainedNodes: !5)

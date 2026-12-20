@@ -26,7 +26,7 @@
 #include "lldb/Target/Thread.h"
 #include "lldb/Utility/RegisterValue.h"
 #include "lldb/Utility/RegularExpression.h"
-#include "tsuki/CodeGen/ModuleBuilder.h"
+#include "clang/CodeGen/ModuleBuilder.h"
 
 #include <memory>
 #include <type_traits>
@@ -184,23 +184,23 @@ ComputedStopInfo InstrumentationBoundsSafetyStopInfo::
   //
   // ```
   // frame #0: `__bounds_safety_soft_trap_s(reason="")
-  // frame #1: `__tsuki_trap_msg$Bounds check failed$<reason>'
+  // frame #1: `__clang_trap_msg$Bounds check failed$<reason>'
   // frame #2: `bad_read(index=10)
   // ```
   // ....
   const char *TrapReasonFuncName = parent_sf->GetFunctionName();
 
   auto MaybeTrapReason =
-      tsuki::CodeGen::DemangleTrapReasonInDebugInfo(TrapReasonFuncName);
+      clang::CodeGen::DemangleTrapReasonInDebugInfo(TrapReasonFuncName);
   if (!MaybeTrapReason.has_value())
     return LogFailedCSI(
-        "tsuki::CodeGen::DemangleTrapReasonInDebugInfo(\"{0}\") call failed",
+        "clang::CodeGen::DemangleTrapReasonInDebugInfo(\"{0}\") call failed",
         TrapReasonFuncName);
 
   llvm::StringRef category = MaybeTrapReason.value().first;
   llvm::StringRef message = MaybeTrapReason.value().second;
 
-  // TODO: Tsuki should probably be changed to emit the "Soft " prefix itself
+  // TODO: Clang should probably be changed to emit the "Soft " prefix itself
   std::string stop_reason;
   llvm::raw_string_ostream ss(stop_reason);
   ss << SOFT_TRAP_CATEGORY_PREFIX;

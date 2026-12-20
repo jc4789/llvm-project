@@ -1,6 +1,6 @@
 // Simple stress test for of pthread_create. Increase arg to use as benchmark.
 
-// RUN: %tsukixx -O3 -pthread %s -o %t && %run %t 1000
+// RUN: %clangxx -O3 -pthread %s -o %t && %run %t 1000
 
 // Inconsistently fails on Android and can timeout on darwin platforms.
 // UNSUPPORTED: android, darwin

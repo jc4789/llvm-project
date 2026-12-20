@@ -140,7 +140,7 @@ void f42()
 
 class MoveOnly
 {
-#if !defined(__tsuki__)
+#if !defined(__clang__)
    // GCC 4.8 complains about the following being private
 public:
     MoveOnly(const MoveOnly&)
@@ -160,7 +160,7 @@ public:
 
 class NonCopyable
 {
-#if !defined(__tsuki__)
+#if !defined(__clang__)
    // GCC 4.8 complains about the following being private
 public:
     NonCopyable(const NonCopyable&)

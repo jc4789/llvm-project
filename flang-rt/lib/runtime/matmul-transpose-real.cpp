@@ -14,7 +14,7 @@ namespace Fortran::runtime {
 extern "C" {
 RT_EXT_API_GROUP_BEGIN
 
-// tsuki-format off
+// clang-format off
 #define FOREACH_MATMUL_REAL_PAIR(macro) \
   macro(Integer, 1, Real, 4)    macro(Integer, 1, Real, 8) \
   macro(Integer, 2, Real, 4)    macro(Integer, 2, Real, 8) \
@@ -37,7 +37,7 @@ RT_EXT_API_GROUP_BEGIN
 
 FOREACH_MATMUL_REAL_PAIR(MATMUL_INSTANCE)
 FOREACH_MATMUL_REAL_PAIR(MATMUL_DIRECT_INSTANCE)
-// tsuki-format on
+// clang-format on
 
 RT_EXT_API_GROUP_END
 } // extern "C"

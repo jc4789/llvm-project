@@ -1,7 +1,7 @@
 // Test that leaks detected after forking without exec().
-// RUN: %tsukixx_lsan %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_lsan %s -o %t && not %run %t 2>&1 | FileCheck %s
 
-/// Fails on tsuki-cmake-aarch64-full (glibc 2.27-3ubuntu1.4).
+/// Fails on clang-cmake-aarch64-full (glibc 2.27-3ubuntu1.4).
 // UNSUPPORTED: target=aarch64{{.*}}
 
 #include <assert.h>

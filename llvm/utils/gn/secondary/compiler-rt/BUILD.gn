@@ -2,7 +2,7 @@ import("//llvm/lib/Target/targets.gni")
 import("//llvm/utils/gn/build/mac_sdk.gni")
 import("//llvm/utils/gn/build/toolchain/compiler.gni")
 
-# In the GN build, compiler-rt is always built by just-built tsuki and lld.
+# In the GN build, compiler-rt is always built by just-built clang and lld.
 # FIXME: For macOS and iOS builds, depend on lib in all needed target arch
 # toolchains and then lipo them together for the final output.
 supported_toolchains = []

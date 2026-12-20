@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // The test captures what some high-performance networking servers do.
 // One thread writes to an fd, and another just receives an epoll

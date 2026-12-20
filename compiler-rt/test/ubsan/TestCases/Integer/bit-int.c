@@ -1,6 +1,6 @@
 // REQUIRES: x86_64-target-arch
 // REQUIRES: !windows
-// RUN: %tsuki -Wno-constant-conversion -Wno-array-bounds -Wno-division-by-zero -Wno-shift-negative-value -Wno-shift-count-negative -Wno-int-to-pointer-cast -O0 -fsanitize=array-bounds,float-cast-overflow,implicit-integer-sign-change,implicit-signed-integer-truncation,implicit-unsigned-integer-truncation,integer-divide-by-zero,pointer-overflow,shift-base,shift-exponent,signed-integer-overflow,unsigned-integer-overflow,unsigned-shift-base,vla-bound -fsanitize-address-use-after-return=never %s -o %t1 && %run %t1 2>&1 | FileCheck %s
+// RUN: %clang -Wno-constant-conversion -Wno-array-bounds -Wno-division-by-zero -Wno-shift-negative-value -Wno-shift-count-negative -Wno-int-to-pointer-cast -O0 -fsanitize=array-bounds,float-cast-overflow,implicit-integer-sign-change,implicit-signed-integer-truncation,implicit-unsigned-integer-truncation,integer-divide-by-zero,pointer-overflow,shift-base,shift-exponent,signed-integer-overflow,unsigned-integer-overflow,unsigned-shift-base,vla-bound -fsanitize-address-use-after-return=never %s -o %t1 && %run %t1 2>&1 | FileCheck %s
 
 #include <stdint.h>
 #include <stdio.h>
@@ -147,7 +147,7 @@ uint32_t signed_integer_overflow() __attribute__((no_sanitize("memory"))) {
 }
 
 int main(int argc, char **argv) {
-  // tsuki-format off
+  // clang-format off
   uint64_t result =
       1ULL +
       implicit_unsigned_integer_truncation() +
@@ -167,6 +167,6 @@ int main(int argc, char **argv) {
       negative_shift5(5) +
       unsigned_integer_overflow() +
       signed_integer_overflow();
-  // tsuki-format on
+  // clang-format on
   printf("%u\n", (uint32_t)(result & 0xFFFFFFFF));
 }

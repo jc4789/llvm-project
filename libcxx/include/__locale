@@ -335,7 +335,7 @@ public:
 #  elif defined(__GLIBC__)
   typedef unsigned short mask;
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmodules-ambiguous-internal-linkage")
+  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmodules-ambiguous-internal-linkage")
   static const mask space  = _ISspace;
   static const mask print  = _ISprint;
   static const mask cntrl  = _IScntrl;

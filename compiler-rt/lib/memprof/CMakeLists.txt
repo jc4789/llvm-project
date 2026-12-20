@@ -116,7 +116,7 @@ add_compiler_rt_object_libraries(RTMemprof_dynamic_version_script_dummy
   DEFS ${MEMPROF_DYNAMIC_DEFINITIONS}
   DEPS ${MEMPROF_DEPS})
 
-# Build MemProf runtimes shipped with Tsuki.
+# Build MemProf runtimes shipped with Clang.
 add_compiler_rt_component(memprof)
 
 # Build separate libraries for each target.
@@ -131,7 +131,7 @@ set(MEMPROF_COMMON_RUNTIME_OBJECT_LIBS
   # RTSanitizerCommonSymbolizerInternal
 )
 
-add_compiler_rt_runtime(tsuki_rt.memprof
+add_compiler_rt_runtime(clang_rt.memprof
   STATIC
   ARCHS ${MEMPROF_SUPPORTED_ARCH}
   OBJECT_LIBS RTMemprof_preinit
@@ -141,7 +141,7 @@ add_compiler_rt_runtime(tsuki_rt.memprof
   DEFS ${MEMPROF_COMMON_DEFINITIONS}
   PARENT_TARGET memprof)
 
-add_compiler_rt_runtime(tsuki_rt.memprof_cxx
+add_compiler_rt_runtime(clang_rt.memprof_cxx
   STATIC
   ARCHS ${MEMPROF_SUPPORTED_ARCH}
   OBJECT_LIBS RTMemprof_cxx
@@ -149,7 +149,7 @@ add_compiler_rt_runtime(tsuki_rt.memprof_cxx
   DEFS ${MEMPROF_COMMON_DEFINITIONS}
   PARENT_TARGET memprof)
 
-add_compiler_rt_runtime(tsuki_rt.memprof-preinit
+add_compiler_rt_runtime(clang_rt.memprof-preinit
   STATIC
   ARCHS ${MEMPROF_SUPPORTED_ARCH}
   OBJECT_LIBS RTMemprof_preinit
@@ -159,22 +159,22 @@ add_compiler_rt_runtime(tsuki_rt.memprof-preinit
 
 foreach(arch ${MEMPROF_SUPPORTED_ARCH})
   if (UNIX)
-    add_sanitizer_rt_version_list(tsuki_rt.memprof-dynamic-${arch}
-                                  LIBS tsuki_rt.memprof-${arch} tsuki_rt.memprof_cxx-${arch}
+    add_sanitizer_rt_version_list(clang_rt.memprof-dynamic-${arch}
+                                  LIBS clang_rt.memprof-${arch} clang_rt.memprof_cxx-${arch}
                                   EXTRA memprof.syms.extra)
     set(VERSION_SCRIPT_FLAG
-         -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.memprof-dynamic-${arch}.vers)
+         -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/clang_rt.memprof-dynamic-${arch}.vers)
     set_property(SOURCE
       ${CMAKE_CURRENT_BINARY_DIR}/dummy.cpp
       APPEND PROPERTY
-      OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.memprof-dynamic-${arch}.vers)
+      OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/clang_rt.memprof-dynamic-${arch}.vers)
   else()
     set(VERSION_SCRIPT_FLAG)
   endif()
 
   set(MEMPROF_DYNAMIC_WEAK_INTERCEPTION)
 
-  add_compiler_rt_runtime(tsuki_rt.memprof
+  add_compiler_rt_runtime(clang_rt.memprof
     SHARED
     ARCHS ${arch}
     OBJECT_LIBS ${MEMPROF_COMMON_RUNTIME_OBJECT_LIBS}
@@ -182,7 +182,7 @@ foreach(arch ${MEMPROF_SUPPORTED_ARCH})
             # The only purpose of RTMemprof_dynamic_version_script_dummy is to
             # carry a dependency of the shared runtime on the version script.
             # Replacing it with a straightforward
-            # add_dependencies(tsuki_rt.memprof-dynamic-${arch} tsuki_rt.memprof-dynamic-${arch}-version-list)
+            # add_dependencies(clang_rt.memprof-dynamic-${arch} clang_rt.memprof-dynamic-${arch}-version-list)
             # generates an order-only dependency in ninja.
             RTMemprof_dynamic_version_script_dummy
             ${MEMPROF_DYNAMIC_WEAK_INTERCEPTION}
@@ -194,13 +194,13 @@ foreach(arch ${MEMPROF_SUPPORTED_ARCH})
     PARENT_TARGET memprof)
 
   if (SANITIZER_USE_SYMBOLS)
-    add_sanitizer_rt_symbols(tsuki_rt.memprof_cxx
+    add_sanitizer_rt_symbols(clang_rt.memprof_cxx
       ARCHS ${arch})
-    add_dependencies(memprof tsuki_rt.memprof_cxx-${arch}-symbols)
-    add_sanitizer_rt_symbols(tsuki_rt.memprof
+    add_dependencies(memprof clang_rt.memprof_cxx-${arch}-symbols)
+    add_sanitizer_rt_symbols(clang_rt.memprof
       ARCHS ${arch}
       EXTRA memprof.syms.extra)
-    add_dependencies(memprof tsuki_rt.memprof-${arch}-symbols)
+    add_dependencies(memprof clang_rt.memprof-${arch}-symbols)
   endif()
 endforeach()
 

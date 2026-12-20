@@ -38,7 +38,7 @@ concept __weakly_equality_comparable_with =
 template <class _Tp>
 concept equality_comparable = __weakly_equality_comparable_with<_Tp, _Tp>;
 
-// tsuki-format off
+// clang-format off
 template <class _Tp, class _Up>
 concept equality_comparable_with =
     equality_comparable<_Tp> && equality_comparable<_Up> &&
@@ -48,7 +48,7 @@ concept equality_comparable_with =
             __make_const_lvalue_ref<_Tp>,
             __make_const_lvalue_ref<_Up>>> &&
     __weakly_equality_comparable_with<_Tp, _Up>;
-// tsuki-format on
+// clang-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

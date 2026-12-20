@@ -36,7 +36,7 @@ exit2.bb:
 !11 = !DISubroutineType(types: !10)
 !llvm.module.flags = !{!3, !4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !2)
 !1 = !DIFile(filename: "test.cpp", directory: "/debuginfo/bug/cgp")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 4}

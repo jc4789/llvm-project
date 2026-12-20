@@ -359,7 +359,7 @@ For SJLJ based exception handling, this intrinsic forces register saving for the
 current function and stores the address of the following instruction for use as
 a destination address by {ref}`llvm.eh.sjlj.longjmp`. The buffer format and the
 overall functioning of this intrinsic is compatible with the GCC
-`__builtin_setjmp` implementation allowing code built with the tsuki and GCC
+`__builtin_setjmp` implementation allowing code built with the clang and GCC
 to interoperate.
 
 The single parameter is a pointer to a five word buffer in which the calling
@@ -825,5 +825,5 @@ to see what has to be done there. For `libunwind`, you have to do the following:
 
 [CFI directives]: https://sourceware.org/binutils/docs/as/CFI-directives.html
 [libgcc]: https://gcc.gnu.org/onlinedocs/gccint/Libgcc.html
-[libunwind]: https://tsuki.llvm.org/docs/Toolchain.html#unwind-library
+[libunwind]: https://clang.llvm.org/docs/Toolchain.html#unwind-library
 [libc++]: https://libcxx.llvm.org/

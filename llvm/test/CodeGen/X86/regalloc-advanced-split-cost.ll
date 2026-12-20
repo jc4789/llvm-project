@@ -80,7 +80,7 @@ attributes #1 = { nounwind }
 
 !0 = !{i32 1, !"NumRegisterParameters", i32 0}
 !1 = !{i32 1, !"wchar_size", i32 4}
-!2 = !{!"tsuki version 6.0.0"}
+!2 = !{!"clang version 6.0.0"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"any pointer", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

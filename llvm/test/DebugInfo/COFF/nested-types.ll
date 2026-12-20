@@ -9,7 +9,7 @@
 ;   struct InnerStruct { };
 ; };
 ; HasNested f;
-; $ tsuki t.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ clang t.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; ModuleID = 't.cpp'
 source_filename = "t.cpp"
@@ -26,7 +26,7 @@ target triple = "x86_64-pc-windows-msvc19.0.24215"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "f", linkageName: "\01?f@@3UHasNested@@A", scope: !2, file: !3, line: 7, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 6.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !16)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 6.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !16)
 !3 = !DIFile(filename: "t.cpp", directory: "C:\5Csrc\5Cllvm-project\5Cbuild", checksumkind: CSK_MD5, checksum: "40c412b85e2b27acb30eef53983b1da4")
 !4 = !{!5, !10}
 !5 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "InnerEnum", scope: !6, file: !3, line: 2, baseType: !9, size: 32, elements: !14, identifier: ".?AW4InnerEnum@HasNested@@")
@@ -45,7 +45,7 @@ target triple = "x86_64-pc-windows-msvc19.0.24215"
 !18 = !{i32 2, !"Debug Info Version", i32 3}
 !19 = !{i32 1, !"wchar_size", i32 2}
 !20 = !{i32 7, !"PIC Level", i32 2}
-!21 = !{!"tsuki version 6.0.0 "}
+!21 = !{!"clang version 6.0.0 "}
 
 ; InnerEnum:
 

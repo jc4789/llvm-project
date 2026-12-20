@@ -6,7 +6,7 @@
 ; RUN: opt < %s -passes=msan -S | FileCheck %s
 ;
 ; Generated with:
-;     grep call tsuki/test/CodeGen/aarch64-neon-intrinsics.c \
+;     grep call clang/test/CodeGen/aarch64-neon-intrinsics.c \
 ;         |  grep 'neon[.]st'                                \
 ;         | sed -r 's/^\/\/ CHECK[:][ ]*//'                  \
 ;         | cut -d ' ' -f 1 --complement                     \

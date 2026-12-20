@@ -1,7 +1,7 @@
 // Make sure we can throw exceptions from work items executed via
 // QueueUserWorkItem.
 //
-// RUN: %tsukixx_asan %s -o %t.exe
+// RUN: %clangxx_asan %s -o %t.exe
 // RUN: %run %t.exe 2>&1 | FileCheck %s
 
 #include <windows.h>

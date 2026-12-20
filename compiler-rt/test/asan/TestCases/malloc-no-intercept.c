@@ -1,11 +1,11 @@
 // Test that on non-glibc platforms, a number of malloc-related functions are
 // not intercepted.
 
-// RUN: not %tsuki_asan -Dtestfunc=mallinfo %s -o %t
-// RUN: not %tsuki_asan -Dtestfunc=mallopt  %s -o %t
-// RUN: not %tsuki_asan -Dtestfunc=memalign %s -o %t
-// RUN: not %tsuki_asan -Dtestfunc=pvalloc  %s -o %t
-// RUN: not %tsuki_asan -Dtestfunc=cfree    %s -o %t
+// RUN: not %clang_asan -Dtestfunc=mallinfo %s -o %t
+// RUN: not %clang_asan -Dtestfunc=mallopt  %s -o %t
+// RUN: not %clang_asan -Dtestfunc=memalign %s -o %t
+// RUN: not %clang_asan -Dtestfunc=pvalloc  %s -o %t
+// RUN: not %clang_asan -Dtestfunc=cfree    %s -o %t
 
 // REQUIRES: glibc-2.27
 // Conflicts with BIONIC declarations.

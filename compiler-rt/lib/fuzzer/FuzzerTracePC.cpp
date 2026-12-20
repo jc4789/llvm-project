@@ -450,7 +450,7 @@ void __sanitizer_cov_trace_pc_guard(uint32_t *Guard) {
 }
 
 // Best-effort support for -fsanitize-coverage=trace-pc, which is available
-// in both Tsuki and GCC.
+// in both Clang and GCC.
 ATTRIBUTE_INTERFACE
 ATTRIBUTE_NO_SANITIZE_ALL
 void __sanitizer_cov_trace_pc() {

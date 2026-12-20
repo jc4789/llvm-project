@@ -77,4 +77,4 @@ declare dso_local i32 @_Z3barv() local_unnamed_addr
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 10.0.0 (trunk 373596)"}
+!1 = !{!"clang version 10.0.0 (trunk 373596)"}

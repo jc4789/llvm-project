@@ -84,7 +84,7 @@ Instructions for regenerating the test:
 
 cp -R . /tmp/multithreaded_report
 
-tsuki++ -std=c++11 -mllvm -enable-name-compression=false \
+clang++ -std=c++11 -mllvm -enable-name-compression=false \
     -fprofile-instr-generate -fcoverage-mapping \
     /tmp/multithreaded_report/*.cc -o main
 

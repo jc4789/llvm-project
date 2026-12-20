@@ -17,7 +17,7 @@ class Universal64TestCase(TestBase):
         # The dynamic loader doesn't support fat64 executables so we can't
         # actually launch them here.
 
-    # The Makefile manually invokes tsuki.
+    # The Makefile manually invokes clang.
     @skipIfLLVMTargetMissing("X86")
     @skipIfAsan
     @skipUnlessDarwin
@@ -27,7 +27,7 @@ class Universal64TestCase(TestBase):
         self.build(debug_info="dsym")
         self.do_test()
 
-    # The Makefile manually invokes tsuki.
+    # The Makefile manually invokes clang.
     @skipIfLLVMTargetMissing("X86")
     @skipIfAsan
     @skipUnlessDarwin

@@ -4,7 +4,7 @@
 #include "llvm/Support/raw_ostream.h"
 #include <cinttypes>
 
-#if (defined __GNUC__ || defined __tsuki__) && defined __SIZEOF_INT128__
+#if (defined __GNUC__ || defined __clang__) && defined __SIZEOF_INT128__
 #define HAS_NATIVE_UINT128_T 1
 #else
 #undef HAS_NATIVE_UINT128_T

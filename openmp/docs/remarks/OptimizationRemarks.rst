@@ -3,16 +3,16 @@ OpenMP Optimization Remarks
 
 The :doc:`OpenMP-Aware optimization pass </optimizations/OpenMPOpt>` is able to
 generate compiler remarks for performed and missed optimisations. To emit them,
-pass these options to the Tsuki invocation: ``-Rpass=openmp-opt
+pass these options to the Clang invocation: ``-Rpass=openmp-opt
 -Rpass-analysis=openmp-opt -Rpass-missed=openmp-opt``.  For more information and
-features of the remark system, consult the tsuki documentation:
+features of the remark system, consult the clang documentation:
 
-+ `Tsuki options to emit optimization reports <https://tsuki.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports>`_
-+ `Tsuki diagnostic and remark flags <https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#diagnostic-flags>`_
++ `Clang options to emit optimization reports <https://clang.llvm.org/docs/UsersManual.html#options-to-emit-optimization-reports>`_
++ `Clang diagnostic and remark flags <https://clang.llvm.org/docs/ClangCommandLineReference.html#diagnostic-flags>`_
 + The `-foptimization-record-file flag
-  <https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#cmdoption-tsuki-foptimization-record-file>`_
+  <https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-foptimization-record-file>`_
   and the `-fsave-optimization-record flag
-  <https://tsuki.llvm.org/docs/TsukiCommandLineReference.html#cmdoption-tsuki1-fsave-optimization-record>`_
+  <https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang1-fsave-optimization-record>`_
 
 
 OpenMP Remarks

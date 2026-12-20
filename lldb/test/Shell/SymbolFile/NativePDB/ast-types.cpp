@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, x86
 
 // Test various interesting cases for AST reconstruction.
-// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t.obj -- %s
+// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb
 // RUN: %lldb -f %t.exe -s \
 // RUN:     %p/Inputs/ast-types.lldbinit 2>&1 | FileCheck %s
@@ -148,7 +148,7 @@ int SI::*mp9 = nullptr;
 // CHECK: (void (MI::**)()) mp7 = 0x0000000000000000
 // CHECK: (void (VI2::**)()) mp8 = 0x0000000000000000
 // CHECK: (int SI::*) mp9 = 0xffffffff
-// CHECK: Dumping tsuki ast for 1 modules.
+// CHECK: Dumping clang ast for 1 modules.
 // CHECK: TranslationUnitDecl {{.*}}
 // CHECK: |-CXXRecordDecl {{.*}} class TrivialC definition
 // CHECK: |-CXXRecordDecl {{.*}} struct TrivialS definition

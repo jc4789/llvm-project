@@ -19,9 +19,9 @@ compiler directives and generate parallel code.
 
 ``-fopenmp-extensions``
 ^^^^^^^^^^^^^^^^^^^^^^^
-Enable all ``Tsuki`` extensions for OpenMP directives and clauses. A list of 
+Enable all ``Clang`` extensions for OpenMP directives and clauses. A list of 
 current extensions and their implementation status can be found on the 
-`support <https://tsuki.llvm.org/docs/OpenMPSupport.html#openmp-extensions>`_ 
+`support <https://clang.llvm.org/docs/OpenMPSupport.html#openmp-extensions>`_ 
 page.
 
 ``-fopenmp-simd``
@@ -37,7 +37,7 @@ Use the static OpenMP host runtime while linking.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 Set the OpenMP version to a specific version ``<arg>`` of the OpenMP standard. 
 For example, you may use ``-fopenmp-version=45`` to select version 4.5 of 
-the OpenMP standard. The default value is ``-fopenmp-version=51`` for ``Tsuki``.
+the OpenMP standard. The default value is ``-fopenmp-version=51`` for ``Clang``.
 
 .. _offload_command_line_arguments:
 
@@ -171,8 +171,8 @@ option for experimental linking with CUDA or HIP files is necessary.
 
 ``--offload-link``
 ^^^^^^^^^^^^^^^^^^
-Use the new offloading linker `tsuki-linker-wrapper` to perform the link job. 
-`tsuki-linker-wrapper` is the default offloading linker for OpenMP. This option 
+Use the new offloading linker `clang-linker-wrapper` to perform the link job. 
+`clang-linker-wrapper` is the default offloading linker for OpenMP. This option 
 can be used to use the new offloading linker in toolchains that do not automatically 
 use it. It is necessary to enable this option when linking with CUDA or HIP files.
 

@@ -15,7 +15,7 @@
 #define _LIBCPP_SRC_INCLUDE_TO_CHARS_FLOATING_POINT_H
 
 // Avoid formatting to keep the changes with the original code minimal.
-// tsuki-format off
+// clang-format off
 
 #include <__algorithm/find.h>
 #include <__algorithm/find_if.h>
@@ -1072,7 +1072,7 @@ to_chars_result _Floating_to_chars(
     }
 }
 
-// tsuki-format on
+// clang-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

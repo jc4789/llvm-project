@@ -32,7 +32,7 @@ f2:
 
 abs = 0x800
 #--- gen
-LLD_IN_TEST=1 tsuki --target=s390x-linux -no-pie -nostdlib -Wl,--no-rosegment,-zseparate-code,-znorelro,-znognustack -fuse-ld=lld a.s -o a
+LLD_IN_TEST=1 clang --target=s390x-linux -no-pie -nostdlib -Wl,--no-rosegment,-zseparate-code,-znorelro,-znognustack -fuse-ld=lld a.s -o a
 obj2yaml a
 #--- a.yaml
 --- !ELF

@@ -233,7 +233,7 @@ private:
   _IndexT __current_  = _IndexT();
 };
 
-// tsuki-format off
+// clang-format off
 namespace views {
 namespace __repeat {
 struct __fn {
@@ -250,7 +250,7 @@ struct __fn {
     { return          ranges::repeat_view(std::forward<_Tp>(__value), std::forward<_Bound>(__bound_sentinel)); }
 };
 } // namespace __repeat
-// tsuki-format on
+// clang-format on
 
 inline namespace __cpo {
 inline constexpr auto repeat = __repeat::__fn{};

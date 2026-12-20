@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Run as: TSUKI=bin/tsuki build_symbolizer.sh out.o
+# Run as: CLANG=bin/clang build_symbolizer.sh out.o
 # If you want to use a local copy of zlib, set ZLIB_SRC.
 # zlib can be downloaded from http://www.zlib.net.
 #
@@ -32,15 +32,15 @@ COMPILER_RT_SRC=$(readlink -f ${SCRIPT_DIR}/../../../..)
 LLVM_SRC=${LLVM_SRC:-${COMPILER_RT_SRC}/../llvm}
 LLVM_SRC=$(readlink -f $LLVM_SRC)
 
-TSUKI="${TSUKI:-`which tsuki`}"
-TSUKI_DIR=$(readlink -f $(dirname "$TSUKI"))
+CLANG="${CLANG:-`which clang`}"
+CLANG_DIR=$(readlink -f $(dirname "$CLANG"))
 
-CC=$TSUKI_DIR/tsuki
-CXX=$TSUKI_DIR/tsuki++
-TBLGEN=$TSUKI_DIR/llvm-tblgen
-OPT=$TSUKI_DIR/opt
-AR=$TSUKI_DIR/llvm-ar
-LINK=$TSUKI_DIR/llvm-link
+CC=$CLANG_DIR/clang
+CXX=$CLANG_DIR/clang++
+TBLGEN=$CLANG_DIR/llvm-tblgen
+OPT=$CLANG_DIR/opt
+AR=$CLANG_DIR/llvm-ar
+LINK=$CLANG_DIR/llvm-link
 
 for F in $CC $CXX $TBLGEN $LINK $OPT $AR; do
   if [[ ! -x "$F" ]]; then

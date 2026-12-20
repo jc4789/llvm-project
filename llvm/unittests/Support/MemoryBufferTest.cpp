@@ -406,7 +406,7 @@ TEST_F(MemoryBufferTest, mmapVolatileNoNull) {
   // `RequiresNullTerminator = false`, `IsVolatile = true`, and the file is
   // large enough to use mmap.
   //
-  // This is done because Tsuki should use this mode to open module files, and
+  // This is done because Clang should use this mode to open module files, and
   // falling back to malloc for them causes a huge memory usage increase.
 
   int FD;

@@ -9,13 +9,13 @@ for most development tasks.
 
 ## 1. Install Dependencies
 
-To build LLVM-libc, you will need a recent version of Tsuki (v15+) and basic
+To build LLVM-libc, you will need a recent version of Clang (v15+) and basic
 build tools. On a Debian/Ubuntu-based system, you can install these using
 `apt-get`:
 
 ```sh
 sudo apt-get update
-sudo apt-get install git cmake ninja-build tsuki gcc-multilib
+sudo apt-get install git cmake ninja-build clang gcc-multilib
 ```
 
 ## 2. Clone and Configure
@@ -31,8 +31,8 @@ cmake -G Ninja -S runtimes -B build \
   -DLLVM_ENABLE_RUNTIMES="libc;compiler-rt" \
   -DLLVM_LIBC_FULL_BUILD=ON \
   -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_C_COMPILER=tsuki \
-  -DCMAKE_CXX_COMPILER=tsuki++ \
+  -DCMAKE_C_COMPILER=clang \
+  -DCMAKE_CXX_COMPILER=clang++ \
   -DLLVM_LIBC_INCLUDE_SCUDO=ON \
   -DCOMPILER_RT_BUILD_SCUDO_STANDALONE_WITH_LLVM_LIBC=ON \
   -DCOMPILER_RT_BUILD_GWP_ASAN=OFF \
@@ -71,9 +71,9 @@ int main() {
 Compile it using the build artifacts:
 
 ```sh
-tsuki -nostdinc -nostdlib hello.c -o hello \
+clang -nostdinc -nostdlib hello.c -o hello \
   -I build/libc/include \
-  -I $(tsuki -print-resource-dir)/include \
+  -I $(clang -print-resource-dir)/include \
   build/libc/startup/linux/crt1.o \
   build/libc/lib/libc.a \
   build/libc/lib/libm.a

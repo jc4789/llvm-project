@@ -6,7 +6,7 @@
 ;; a fix threshold (measured for "-x86-cmov-converter-threshold=4").
 ;;
 ;; Test was created using the following command line:
-;; > tsuki -S -O2 -m64 -fno-vectorize -fno-unroll-loops -emit-llvm foo.c -o -
+;; > clang -S -O2 -m64 -fno-vectorize -fno-unroll-loops -emit-llvm foo.c -o -
 ;; Where foo.c is:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;int bar(int *a, int *b, int n) {
@@ -88,4 +88,4 @@ attributes #0 = {"target-cpu"="skylake"}
 
 !0 = !{i32 1, !"wchar_size", i32 2}
 !1 = !{i32 7, !"PIC Level", i32 2}
-!2 = !{!"tsuki version 5.0.0 (trunk)"}
+!2 = !{!"clang version 5.0.0 (trunk)"}

@@ -50,7 +50,7 @@ __CLC_DEFINE_ATOMIC_FLAG_CLEAR_ORDER()
       volatile ADDRSPACE atomic_flag *object, memory_order order,              \
       memory_scope scope) {                                                    \
     __clc_atomic_flag_clear((ADDRSPACE int *)object, order,                    \
-                            __opencl_get_tsuki_memory_scope(scope));           \
+                            __opencl_get_clang_memory_scope(scope));           \
   }
 
 __CLC_DEFINE_ATOMIC_FLAG_CLEAR_ORDER_SCOPE(global)

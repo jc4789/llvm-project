@@ -21,8 +21,8 @@
 #include "test_macros.h"
 
 // We're testing for assertions here, so let's not diagnose the misuses at compile time
-// FIXME: This should really be in ADDITIONAL_COMPILE_FLAGS, but it that doesn't work due to a Tsuki bug
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wnonnull")
+// FIXME: This should really be in ADDITIONAL_COMPILE_FLAGS, but it that doesn't work due to a Clang bug
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wnonnull")
 
 int main(int, char**) {
   char c = 0;

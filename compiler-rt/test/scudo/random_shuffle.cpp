@@ -1,4 +1,4 @@
-// RUN: %tsukixx_scudo %s -o %t
+// RUN: %clangxx_scudo %s -o %t
 // RUN: rm -rf %t-dir/random_shuffle_tmp_dir
 // RUN: mkdir -p %t-dir/random_shuffle_tmp_dir
 // RUN: %run %t 100 > %t-dir/random_shuffle_tmp_dir/out1

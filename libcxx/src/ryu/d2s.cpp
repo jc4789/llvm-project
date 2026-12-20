@@ -37,7 +37,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 // Avoid formatting to keep the changes with the original code minimal.
-// tsuki-format off
+// clang-format off
 
 #include <__assert>
 #include <__config>
@@ -524,7 +524,7 @@ struct __floating_decimal_64 {
     }
     uint32_t __output2 = static_cast<uint32_t>(_Output);
     while (__output2 >= 10000) {
-#ifdef __tsuki__ // TRANSITION, LLVM-38217
+#ifdef __clang__ // TRANSITION, LLVM-38217
       const uint32_t __c = __output2 - 10000 * (__output2 / 10000);
 #else
       const uint32_t __c = __output2 % 10000;
@@ -600,7 +600,7 @@ struct __floating_decimal_64 {
   }
   uint32_t __output2 = static_cast<uint32_t>(_Output);
   while (__output2 >= 10000) {
-#ifdef __tsuki__ // TRANSITION, LLVM-38217
+#ifdef __clang__ // TRANSITION, LLVM-38217
     const uint32_t __c = __output2 - 10000 * (__output2 / 10000);
 #else
     const uint32_t __c = __output2 % 10000;
@@ -770,4 +770,4 @@ struct __floating_decimal_64 {
 
 _LIBCPP_END_NAMESPACE_STD
 
-// tsuki-format on
+// clang-format on

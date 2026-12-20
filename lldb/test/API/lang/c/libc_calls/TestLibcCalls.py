@@ -36,7 +36,7 @@ class LibcCallsTestCase(TestBase):
         for symbol, fn_type in LIBC_FUNCTIONS:
             with self.subTest(symbol=symbol):
                 # Casting `<symbol>` through the spelled-out function-pointer
-                # type gives tsuki a function type to bind to; the cast
+                # type gives clang a function type to bind to; the cast
                 # result is the JIT-resolved address baked in by FindSymbol.
                 result = self.frame().EvaluateExpression(f"(void *)({fn_type}){symbol}")
                 self.assertSuccess(result.GetError())

@@ -1,11 +1,11 @@
 // This test checks that BOLT disassembles PLT stubs in binaries using BTI,
 // while keeping them not disassembled in non-BTI binaries.
 
-// RUN: %tsuki -fuse-ld=lld --target=aarch64-unknown-linux-gnu %s -o %t.exe \
+// RUN: %clang -fuse-ld=lld --target=aarch64-unknown-linux-gnu %s -o %t.exe \
 // RUN: -Wl,-q
 // RUN: llvm-bolt %t.exe -o %t.bolt --print-disasm | FileCheck %s
 
-// RUN: %tsuki -fuse-ld=lld --target=aarch64-unknown-linux-gnu \
+// RUN: %clang -fuse-ld=lld --target=aarch64-unknown-linux-gnu \
 // RUN: -mbranch-protection=standard %s -o %t.bti.exe -Wl,-q -Wl,-z,force-bti
 // RUN: llvm-bolt %t.bti.exe -o %t.bolt --print-disasm | FileCheck %s \
 // RUN: --check-prefix=CHECK-BTI

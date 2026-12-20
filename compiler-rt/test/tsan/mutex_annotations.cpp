@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 #include "test.h"
 
 // Test that a linker-initialized mutex can be created/destroyed while in use.

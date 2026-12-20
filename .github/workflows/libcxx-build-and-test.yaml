@@ -47,8 +47,8 @@ jobs:
           'generic-cxx26',
           'generic-modules'
         ]
-        cc: [  'tsuki-23' ]
-        cxx: [ 'tsuki++-23' ]
+        cc: [  'clang-23' ]
+        cxx: [ 'clang++-23' ]
         include:
           - config: 'generic-gcc'
             cc: 'gcc-15'
@@ -92,18 +92,18 @@ jobs:
           'generic-cxx20',
           'generic-cxx23'
         ]
-        cc: [ 'tsuki-23' ]
-        cxx: [ 'tsuki++-23' ]
+        cc: [ 'clang-23' ]
+        cxx: [ 'clang++-23' ]
         include:
           - config: 'generic-gcc-cxx11'
             cc: 'gcc-15'
             cxx: 'g++-15'
           - config: 'generic-cxx26'
-            cc: 'tsuki-22'
-            cxx: 'tsuki++-22'
+            cc: 'clang-22'
+            cxx: 'clang++-22'
           - config: 'generic-cxx26'
-            cc: 'tsuki-21'
-            cxx: 'tsuki++-21'
+            cc: 'clang-21'
+            cxx: 'clang++-21'
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -177,8 +177,8 @@ jobs:
           pip install -r libcxx/test/requirements.txt
           libcxx/utils/ci/run-buildbot ${{ matrix.config }}
         env:
-          CC: tsuki-23
-          CXX: tsuki++-23
+          CC: clang-23
+          CXX: clang++-23
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -207,7 +207,7 @@ jobs:
           os: macos-26
         # TODO: These jobs are intended to test back-deployment (building against ToT libc++ but running against an
         #       older system-provided libc++.dylib). Doing this properly would require building the test suite on a
-        #       recent macOS using a recent Tsuki (hence recent Xcode), and then running the actual test suite on an
+        #       recent macOS using a recent Clang (hence recent Xcode), and then running the actual test suite on an
         #       older mac. We could do that by e.g. sharing artifacts between the two jobs.
         #
         #       However, our Lit configuration currently doesn't provide a good way to do that in a batch, so our only
@@ -235,8 +235,8 @@ jobs:
           pip install -r libcxx/test/requirements.txt
           xcrun bash libcxx/utils/ci/run-buildbot ${{ matrix.config }}
         env:
-          CC: tsuki
-          CXX: tsuki++
+          CC: clang
+          CXX: clang++
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()  # Upload artifacts even if the build or test suite fails
         with:
@@ -255,13 +255,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - { config: tsuki-cl-dll,             mingw: false, cc: tsuki-cl, cxx: tsuki-cl }
-        - { config: tsuki-cl-static,          mingw: false, cc: tsuki-cl, cxx: tsuki-cl }
-        - { config: tsuki-cl-no-vcruntime,    mingw: false, cc: tsuki-cl, cxx: tsuki-cl }
-        - { config: tsuki-cl-debug,           mingw: false, cc: tsuki-cl, cxx: tsuki-cl }
-        - { config: tsuki-cl-static-crt,      mingw: false, cc: tsuki-cl, cxx: tsuki-cl }
+        - { config: clang-cl-dll,             mingw: false, cc: clang-cl, cxx: clang-cl }
+        - { config: clang-cl-static,          mingw: false, cc: clang-cl, cxx: clang-cl }
+        - { config: clang-cl-no-vcruntime,    mingw: false, cc: clang-cl, cxx: clang-cl }
+        - { config: clang-cl-debug,           mingw: false, cc: clang-cl, cxx: clang-cl }
+        - { config: clang-cl-static-crt,      mingw: false, cc: clang-cl, cxx: clang-cl }
         - { config: mingw-dll,                mingw: true,  cc: cc,       cxx: c++ }
-        - { config: mingw-dll,                mingw: true,  cc: i686-w64-mingw32-tsuki, cxx: i686-w64-mingw32-tsuki++ }
+        - { config: mingw-dll,                mingw: true,  cc: i686-w64-mingw32-clang, cxx: i686-w64-mingw32-clang++ }
         - { config: mingw-static,             mingw: true,  cc: cc,       cxx: c++ }
         - { config: mingw-incomplete-sysroot, mingw: true,  cc: cc,       cxx: c++ }
         - { config: mingw-static,             mingw: true,  cc: cc,       cxx: c++, runner: windows-11-arm }
@@ -297,7 +297,7 @@ jobs:
       - name: Set up the MSVC dev environment
         if: ${{ matrix.mingw != true }}
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
-      - name: Add the installed Tsuki at the start of the path
+      - name: Add the installed Clang at the start of the path
         if: ${{ matrix.mingw != true }}
         run: |
           echo "c:\Program Files\LLVM\bin" | Out-File -FilePath $Env:GITHUB_PATH -Encoding utf8 -Append

@@ -30,7 +30,7 @@ entry:
   %v10 = tail call i8* @objc_retainBlock(i8* %a) #0
   tail call void @objc_storeStrong(i8** %b, i8* %a) #0
   %v11 = tail call i8* @objc_storeWeak(i8** %b, i8* %a) #0
-  tail call void (...) @tsuki.arc.use(i8* %a) #0
+  tail call void (...) @clang.arc.use(i8* %a) #0
   %v12 = tail call i8* @objc_unsafeClaimAutoreleasedReturnValue(i8* %a) #0
   %v13 = tail call i8* @objc_retainedObject(i8* %a) #0
   %v14 = tail call i8* @objc_unretainedObject(i8* %a) #0
@@ -74,7 +74,7 @@ unwindBlock:
 // ARC-NEXT: %[[V10:.*]] = tail call ptr @llvm.objc.retainBlock(ptr %[[A]])
 // ARC-NEXT: tail call void @llvm.objc.storeStrong(ptr %[[B]], ptr %[[A]])
 // ARC-NEXT: %[[V11:.*]] = tail call ptr @llvm.objc.storeWeak(ptr %[[B]], ptr %[[A]])
-// ARC-NEXT: tail call void (...) @llvm.objc.tsuki.arc.use(ptr %[[A]])
+// ARC-NEXT: tail call void (...) @llvm.objc.clang.arc.use(ptr %[[A]])
 // ARC-NEXT: %[[V12:.*]] = tail call ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue(ptr %[[A]])
 // ARC-NEXT: %[[V13:.*]] = tail call ptr @llvm.objc.retainedObject(ptr %[[A]])
 // ARC-NEXT: %[[V14:.*]] = tail call ptr @llvm.objc.unretainedObject(ptr %[[A]])
@@ -107,7 +107,7 @@ unwindBlock:
 // NOUPGRADE-NEXT: %[[V10:.*]] = tail call ptr @objc_retainBlock(ptr %[[A]])
 // NOUPGRADE-NEXT: tail call void @objc_storeStrong(ptr %[[B]], ptr %[[A]])
 // NOUPGRADE-NEXT: %[[V11:.*]] = tail call ptr @objc_storeWeak(ptr %[[B]], ptr %[[A]])
-// NOUPGRADE-NEXT: tail call void (...) @llvm.objc.tsuki.arc.use(ptr %[[A]])
+// NOUPGRADE-NEXT: tail call void (...) @llvm.objc.clang.arc.use(ptr %[[A]])
 // NOUPGRADE-NEXT: %[[V12:.*]] = tail call ptr @objc_unsafeClaimAutoreleasedReturnValue(ptr %[[A]])
 // NOUPGRADE-NEXT: %[[V13:.*]] = tail call ptr @objc_retainedObject(ptr %[[A]])
 // NOUPGRADE-NEXT: %[[V14:.*]] = tail call ptr @objc_unretainedObject(ptr %[[A]])

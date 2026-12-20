@@ -1,5 +1,5 @@
 // Test globals with LTO, since it invokes the integrated assembler separately.
-// RUN: %tsuki_hwasan -flto %s -o %t
+// RUN: %clang_hwasan -flto %s -o %t
 // RUN: not %run %t 1 2>&1 | FileCheck %s
 
 // REQUIRES: pointer-tagging

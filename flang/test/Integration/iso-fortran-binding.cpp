@@ -1,6 +1,6 @@
-// REQUIRES: tsuki
+// REQUIRES: clang
 // UNSUPPORTED: system-windows
-// RUN: %tsuki_cc1 -fsyntax-only -I%flang_include %s -x c++
+// RUN: %clang_cc1 -fsyntax-only -I%flang_include %s -x c++
 
 extern "C" {
 #include "ISO_Fortran_binding.h"

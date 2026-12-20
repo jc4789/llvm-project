@@ -1,14 +1,14 @@
 RUN: rm -rf %t && split-file %s %t && cd %t
-RUN: %tsuki foo.c -c --coverage
-RUN: %tsuki foo2.c -c --coverage
-RUN: %tsuki -shared foo.o -o shr.o --coverage
+RUN: %clang foo.c -c --coverage
+RUN: %clang foo2.c -c --coverage
+RUN: %clang -shared foo.o -o shr.o --coverage
 RUN: ar -X32_64 r libfoo.a shr.o
-RUN: %tsuki -shared foo2.o -o shr.o --coverage
+RUN: %clang -shared foo2.o -o shr.o --coverage
 RUN: ar -X32_64 r libfoo2.a shr.o
 
-RUN: %tsuki common.c -c --coverage
+RUN: %clang common.c -c --coverage
 
-RUN: %tsuki test1.c common.o  --coverage
+RUN: %clang test1.c common.o  --coverage
 RUN: ./a.out
 
 //--- foo.c

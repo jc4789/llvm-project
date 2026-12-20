@@ -1,5 +1,5 @@
 // Make sure we do not segfault when checking an address close to kLowMemEnd.
-// RUN: %tsuki_hwasan  %s -o %t
+// RUN: %clang_hwasan  %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK
 
 // REQUIRES: aarch64-target-arch || riscv64-target-arch

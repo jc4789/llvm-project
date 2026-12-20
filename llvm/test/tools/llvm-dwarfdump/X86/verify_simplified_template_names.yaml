@@ -22,7 +22,7 @@ FileHeader:
   Machine:  EM_X86_64
 DWARF:
   debug_str:
-    - "tsuki"
+    - "clang"
     - "_STN|Foo|<int>"
   debug_abbrev:
     - Table:

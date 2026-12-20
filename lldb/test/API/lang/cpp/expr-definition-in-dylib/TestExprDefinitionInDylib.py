@@ -9,9 +9,9 @@ class ExprDefinitionInDylibTestCase(TestBase):
     SHARED_BUILD_TESTCASE = False
 
     @skipIf(
-        compiler="tsuki",
+        compiler="clang",
         compiler_version=["<", "22"],
-        bugnumber="Required Tsuki flag not supported",
+        bugnumber="Required Clang flag not supported",
     )
     @skipIfWindows
     def test_with_structor_linkage_names(self):
@@ -81,9 +81,9 @@ class ExprDefinitionInDylibTestCase(TestBase):
         Tests that if structor declarations don't have linkage names, we can't
         call ABI-tagged constructors. But non-tagged ones are fine.
         """
-        # In older versions of Tsuki the -gno-structor-decl-linkage-names
+        # In older versions of Clang the -gno-structor-decl-linkage-names
         # behaviour was the default.
-        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
             [">=", "22.0"]
         ):
             self.build(

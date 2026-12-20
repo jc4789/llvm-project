@@ -25,7 +25,7 @@ add_compiler_rt_object_libraries(RTUbsan_minimal
 
 
 # Standalone minimal UBSan runtimes.
-add_compiler_rt_runtime(tsuki_rt.ubsan_minimal
+add_compiler_rt_runtime(clang_rt.ubsan_minimal
   STATIC
   OS ${UBSAN_SUPPORTED_OS}
   ARCHS ${UBSAN_SUPPORTED_ARCH}
@@ -33,7 +33,7 @@ add_compiler_rt_runtime(tsuki_rt.ubsan_minimal
   CFLAGS ${UBSAN_CFLAGS}
   PARENT_TARGET ubsan-minimal)
 
-add_compiler_rt_runtime(tsuki_rt.ubsan_minimal
+add_compiler_rt_runtime(clang_rt.ubsan_minimal
   SHARED
   OS ${UBSAN_SUPPORTED_OS}
   ARCHS ${UBSAN_SUPPORTED_ARCH}
@@ -46,7 +46,7 @@ add_compiler_rt_runtime(tsuki_rt.ubsan_minimal
 if (SANITIZER_USE_SYMBOLS AND NOT APPLE)
   set(ARCHS_FOR_SYMBOLS ${UBSAN_SUPPORTED_ARCH})
   list(REMOVE_ITEM ARCHS_FOR_SYMBOLS i386 i686)
-  add_sanitizer_rt_symbols(tsuki_rt.ubsan_minimal
+  add_sanitizer_rt_symbols(clang_rt.ubsan_minimal
     ARCHS ${ARCHS_FOR_SYMBOLS}
     PARENT_TARGET ubsan-minimal
     EXTRA ubsan.syms.extra)

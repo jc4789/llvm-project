@@ -70,7 +70,7 @@ declare float @llvm.fmuladd.f32(float, float, float)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 5.0.0 (trunk 303846) (llvm/trunk 303834)"}
+!1 = !{!"clang version 5.0.0 (trunk 303846) (llvm/trunk 303834)"}
 !2 = !{i32 1, i32 1, i32 1, i32 0}
 !3 = !{!"none", !"none", !"none", !"none"}
 !4 = !{!"float*", !"float*", !"float*", !"long"}

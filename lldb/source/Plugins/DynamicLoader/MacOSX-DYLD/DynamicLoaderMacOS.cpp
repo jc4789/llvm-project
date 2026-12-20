@@ -25,7 +25,7 @@
 #include "DynamicLoaderDarwin.h"
 #include "DynamicLoaderMacOS.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 using namespace lldb;
 using namespace lldb_private;
@@ -291,8 +291,8 @@ bool DynamicLoaderMacOS::NotifyBreakpointHit(void *baton,
     // Build up the value array to store the three arguments given above, then
     // get the values from the ABI:
 
-    TypeSystemTsukiSP scratch_ts_sp =
-        ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+    TypeSystemClangSP scratch_ts_sp =
+        ScratchTypeSystemClang::GetForTarget(process->GetTarget());
     if (!scratch_ts_sp)
       return false;
 
@@ -304,23 +304,23 @@ bool DynamicLoaderMacOS::NotifyBreakpointHit(void *baton,
     Value count_value;   // uint32_t
     Value headers_value; // struct dyld_image_info machHeaders[]
 
-    CompilerType tsuki_void_ptr_type =
+    CompilerType clang_void_ptr_type =
         scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
-    CompilerType tsuki_uint32_type =
+    CompilerType clang_uint32_type =
         scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(lldb::eEncodingUint,
                                                            32);
-    CompilerType tsuki_uint64_type =
+    CompilerType clang_uint64_type =
         scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(lldb::eEncodingUint,
                                                            32);
 
     mode_value.SetValueType(Value::ValueType::Scalar);
-    mode_value.SetCompilerType(tsuki_uint32_type);
+    mode_value.SetCompilerType(clang_uint32_type);
 
     count_value.SetValueType(Value::ValueType::Scalar);
-    count_value.SetCompilerType(tsuki_uint32_type);
+    count_value.SetCompilerType(clang_uint32_type);
 
     headers_value.SetValueType(Value::ValueType::Scalar);
-    headers_value.SetCompilerType(tsuki_void_ptr_type);
+    headers_value.SetCompilerType(clang_void_ptr_type);
 
     argument_values.PushValue(mode_value);
     argument_values.PushValue(count_value);

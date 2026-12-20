@@ -1,7 +1,7 @@
 // Regression test for
 // https://code.google.com/p/address-sanitizer/issues/detail?id=183
 
-// RUN: %tsukixx_asan -O2 %s -o %t
+// RUN: %clangxx_asan -O2 %s -o %t
 // RUN: not %run %t 12 2>&1 | FileCheck %s
 // RUN: not %run %t 100 2>&1 | FileCheck %s
 // RUN: not %run %t 10000 2>&1 | FileCheck %s

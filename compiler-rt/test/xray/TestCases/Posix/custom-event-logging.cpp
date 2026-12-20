@@ -1,8 +1,8 @@
-// Use the tsuki feature for custom xray event logging.
+// Use the clang feature for custom xray event logging.
 //
-// RUN: %tsukixx_xray -std=c++11 %s -o %t
+// RUN: %clangxx_xray -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false verbosity=1 xray_logfile_base=custom-event-logging.xray-" %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_xray -std=c++11 -fpic -fpie %s -o %t
+// RUN: %clangxx_xray -std=c++11 -fpic -fpie %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false verbosity=1 xray_logfile_base=custom-event-logging.xray-" %run %t 2>&1 | FileCheck %s
 // FIXME: Support this in non-x86_64 as well
 // REQUIRES: target={{(aarch64|x86_64)-.*linux.*}}
@@ -10,7 +10,7 @@
 #include <cstdio>
 #include "xray/xray_interface.h"
 
-[[tsuki::xray_always_instrument]] void foo() {
+[[clang::xray_always_instrument]] void foo() {
   static constexpr char CustomLogged[] = "hello custom logging!";
   printf("before calling the custom logging...\n");
   __xray_customevent(CustomLogged, sizeof(CustomLogged));

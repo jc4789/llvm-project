@@ -84,7 +84,7 @@ _Z2f1v:                                 # @_Z2f1v
 .Linfo_string2:
 	.asciz	"int"                           # string offset=10
 .Linfo_string3:
-	.asciz	"tsuki version 13.0.0 (git@github.com:llvm/llvm-project.git 882ee7fbd6fc989fba53f3d9672440771feb80f5)" # string offset=14
+	.asciz	"clang version 13.0.0 (git@github.com:llvm/llvm-project.git 882ee7fbd6fc989fba53f3d9672440771feb80f5)" # string offset=14
 .Linfo_string4:
 	.asciz	"test.cpp"                      # string offset=115
 .Linfo_string5:
@@ -204,7 +204,7 @@ _Z2f1v:                                 # @_Z2f1v
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 13.0.0 (git@github.com:llvm/llvm-project.git 882ee7fbd6fc989fba53f3d9672440771feb80f5)"
+	.ident	"clang version 13.0.0 (git@github.com:llvm/llvm-project.git 882ee7fbd6fc989fba53f3d9672440771feb80f5)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

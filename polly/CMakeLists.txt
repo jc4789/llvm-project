@@ -158,14 +158,14 @@ set(update_format_depends)
 set(i 0)
 foreach (file IN LISTS files)
   add_custom_command(OUTPUT polly-check-format${i}
-    COMMAND tsuki-format -sort-includes -style=llvm ${file} | diff -u ${file} -
+    COMMAND clang-format -sort-includes -style=llvm ${file} | diff -u ${file} -
     VERBATIM
     COMMENT "Checking format of ${file}..."
   )
   list(APPEND check_format_depends "polly-check-format${i}")
 
   add_custom_command(OUTPUT polly-update-format${i}
-    COMMAND tsuki-format -sort-includes -i -style=llvm ${file}
+    COMMAND clang-format -sort-includes -i -style=llvm ${file}
     VERBATIM
     COMMENT "Updating format of ${file}..."
   )

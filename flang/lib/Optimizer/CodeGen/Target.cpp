@@ -140,7 +140,7 @@ struct GenericTarget : public CodeGenSpecifics {
 
   // Width of 'int' type is 32-bits for almost all targets, except
   // for AVR and MSP430 (see TargetInfo initializations
-  // in tsuki/lib/Basic/Targets).
+  // in clang/lib/Basic/Targets).
   unsigned char getCIntTypeWidth() const override { return 32; }
 };
 } // namespace
@@ -564,7 +564,7 @@ struct TargetX86_64 : public GenericTarget<TargetX86_64> {
     if (argClass == ArgClass::SSE) {
       if (partByteSize > 16)
         TODO(loc, "passing struct as a real > 128 bits in register");
-      // Tsuki uses vector type when several fp fields are marshalled
+      // Clang uses vector type when several fp fields are marshalled
       // into a single SSE register (like  <n x smallest fp field> ).
       // It should make no difference from an ABI point of view to just
       // select an fp type of the right size, and it makes things simpler
@@ -634,7 +634,7 @@ struct TargetX86_64 : public GenericTarget<TargetX86_64> {
     // Note that for the first argument, this will always pick i64 or f64 which
     // may be bigger than needed if some struct padding ends the first eight
     // byte (e.g. for `{i32, f64}`). It is valid from an X86-64 ABI and
-    // semantic point of view, but it may not match the LLVM IR interface tsuki
+    // semantic point of view, but it may not match the LLVM IR interface clang
     // would produce for the equivalent C code (the assembly will still be
     // compatible).  This allows keeping the logic simpler here since it
     // avoids computing the "data" size of the Lo part.

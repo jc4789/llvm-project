@@ -1,4 +1,4 @@
-// RUN: %tsuki -O0 %s -o %t && %run %t
+// RUN: %clang -O0 %s -o %t && %run %t
 
 // FIXME: investigate why this fails on macos
 // UNSUPPORTED: darwin

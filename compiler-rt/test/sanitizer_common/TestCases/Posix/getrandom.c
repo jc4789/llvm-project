@@ -1,4 +1,4 @@
-// RUN: %tsuki -O2 %s -o %t && %run %t
+// RUN: %clang -O2 %s -o %t && %run %t
 // UNSUPPORTED: android, darwin, target={{.*(netbsd|solaris).*}}
 //
 

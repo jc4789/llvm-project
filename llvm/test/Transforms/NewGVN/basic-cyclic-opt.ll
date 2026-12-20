@@ -307,4 +307,4 @@ bb3:                                              ; preds = %bb2
 
 !llvm.ident = !{!0, !0, !0}
 
-!0 = !{!"Apple LLVM version 6.0 (tsuki-600.0.56) (based on LLVM 3.5svn)"}
+!0 = !{!"Apple LLVM version 6.0 (clang-600.0.56) (based on LLVM 3.5svn)"}

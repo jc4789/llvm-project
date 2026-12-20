@@ -2,9 +2,9 @@
 ## __rseq_cs section, i.e. containing critical sections and abort handlers used
 ## by restartable sequences in tcmalloc.
 
-# RUN: %tsuki %cflags %s -o %t -nostdlib -no-pie -Wl,-q
+# RUN: %clang %cflags %s -o %t -nostdlib -no-pie -Wl,-q
 # RUN: llvm-bolt %t -o %t.bolt --print-cfg 2>&1 | FileCheck %s
-# RUN: %tsuki %cflags %s -o %t.pie -nostdlib -pie -Wl,-q
+# RUN: %clang %cflags %s -o %t.pie -nostdlib -pie -Wl,-q
 # RUN: llvm-bolt %t.pie -o %t.pie.bolt 2>&1 | FileCheck %s
 
 # CHECK: restartable sequence reference detected in _start

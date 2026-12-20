@@ -11,7 +11,7 @@
 ;;   for (; c;  c++) // NOTE: I've added another store to c in the loop by hand.
 ;;   ;
 ;; }
-;; $ tsuki -O2 -Xtsuki -disable-llvm-passes -g -emit-llvm -S -o a.ll
+;; $ clang -O2 -Xclang -disable-llvm-passes -g -emit-llvm -S -o a.ll
 ;; $ opt -passes=declare-to-assign,sroa,instcombine,simplifycfg,loop-simplify,lcssa,loop-rotate a.ll
 
 ; CHECK-LABEL: for.inc:
@@ -72,13 +72,13 @@ declare !dbg !28 dso_local void @esc(ptr)
 !llvm.module.flags = !{!3, !4, !5, !1000}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 12.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 12.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "/")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
-!6 = !{!"tsuki version 12.0.0"}
+!6 = !{!"clang version 12.0.0"}
 !7 = distinct !DISubprogram(name: "b", scope: !1, file: !1, line: 2, type: !8, scopeLine: 2, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !11)
 !8 = !DISubroutineType(types: !9)
 !9 = !{null, !10}

@@ -144,7 +144,7 @@ namespace __sanitizer {
 
 #if defined(__UINTPTR_TYPE__)
 #  if defined(__arm__) && defined(__linux__)
-// Linux Arm headers redefine __UINTPTR_TYPE__ and disagree with tsuki/gcc.
+// Linux Arm headers redefine __UINTPTR_TYPE__ and disagree with clang/gcc.
 typedef unsigned int uptr;
 typedef int sptr;
 #  else
@@ -260,7 +260,7 @@ typedef u64 ThreadID;
 # define WARN_UNUSED_RESULT __attribute__((warn_unused_result))
 #endif  // _MSC_VER
 
-#if !defined(_MSC_VER) || defined(__tsuki__)
+#if !defined(_MSC_VER) || defined(__clang__)
 # define UNUSED __attribute__((unused))
 # define USED __attribute__((used))
 #else
@@ -268,14 +268,14 @@ typedef u64 ThreadID;
 # define USED
 #endif
 
-#if !defined(_MSC_VER) || defined(__tsuki__) || MSC_PREREQ(1900)
+#if !defined(_MSC_VER) || defined(__clang__) || MSC_PREREQ(1900)
 # define NOEXCEPT noexcept
 #else
 # define NOEXCEPT throw()
 #endif
 
-#if __has_cpp_attribute(tsuki::fallthrough)
-#  define FALLTHROUGH [[tsuki::fallthrough]]
+#if __has_cpp_attribute(clang::fallthrough)
+#  define FALLTHROUGH [[clang::fallthrough]]
 #elif __has_cpp_attribute(fallthrough)
 #  define FALLTHROUGH [[fallthrough]]
 #else
@@ -406,7 +406,7 @@ void NORETURN CheckFailed(const char *file, int line, const char *cond,
 
 enum LinkerInitialized { LINKER_INITIALIZED = 0 };
 
-#if !defined(_MSC_VER) || defined(__tsuki__)
+#if !defined(_MSC_VER) || defined(__clang__)
 #  define GET_CALLER_PC()                              \
     ((__sanitizer::uptr)__builtin_extract_return_addr( \
         __builtin_return_address(0)))

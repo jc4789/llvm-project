@@ -269,22 +269,22 @@ else()
   endif()
 endif()
 
-if (LLVM_EXTERNAL_TSUKI_SOURCE_DIR)
-  include_directories(${LLVM_EXTERNAL_TSUKI_SOURCE_DIR}/include)
+if (LLVM_EXTERNAL_CLANG_SOURCE_DIR)
+  include_directories(${LLVM_EXTERNAL_CLANG_SOURCE_DIR}/include)
 else ()
-  include_directories(${CMAKE_SOURCE_DIR}/tools/tsuki/include)
+  include_directories(${CMAKE_SOURCE_DIR}/tools/clang/include)
 endif ()
-include_directories("${CMAKE_CURRENT_BINARY_DIR}/../tsuki/include")
+include_directories("${CMAKE_CURRENT_BINARY_DIR}/../clang/include")
 
 if(LLDB_BUILT_STANDALONE)
-  if (TARGET tsuki-resource-headers)
-    get_target_property(TSUKI_RESOURCE_DIR tsuki-resource-headers INTERFACE_INCLUDE_DIRECTORIES)
-    set(TSUKI_RESOURCE_DIR "${TSUKI_RESOURCE_DIR}/..")
+  if (TARGET clang-resource-headers)
+    get_target_property(CLANG_RESOURCE_DIR clang-resource-headers INTERFACE_INCLUDE_DIRECTORIES)
+    set(CLANG_RESOURCE_DIR "${CLANG_RESOURCE_DIR}/..")
   else()
-    set(TSUKI_RESOURCE_DIR "${LLDB_EXTERNAL_TSUKI_RESOURCE_DIR}")
+    set(CLANG_RESOURCE_DIR "${LLDB_EXTERNAL_CLANG_RESOURCE_DIR}")
   endif()
 else()
-  get_tsuki_resource_dir(TSUKI_RESOURCE_DIR PREFIX "${CMAKE_BINARY_DIR}")
+  get_clang_resource_dir(CLANG_RESOURCE_DIR PREFIX "${CMAKE_BINARY_DIR}")
 endif()
 
 # GCC silently accepts any -Wno-<foo> option, but warns about those options
@@ -301,8 +301,8 @@ if (LLVM_COMPILER_IS_GCC_COMPATIBLE)
   append_if(CXX_SUPPORTS_STRINGOP_TRUNCATION "-Wno-stringop-truncation" CMAKE_CXX_FLAGS)
 endif()
 
-# Disable Tsuki warnings
-if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
+# Disable Clang warnings
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   append("-Wno-vla-extension" CMAKE_CXX_FLAGS)
 endif()
 
@@ -414,7 +414,7 @@ endif()
 
 # In a cross-compile build, we need to skip building the generated
 # lldb-rpc sources in the first phase of host build so that they can
-# get built using the just-built Tsuki toolchain in the second phase.
+# get built using the just-built Clang toolchain in the second phase.
 if (NOT DEFINED LLDB_CAN_USE_LLDB_RPC_SERVER)
   set(LLDB_CAN_USE_LLDB_RPC_SERVER OFF)
 else()

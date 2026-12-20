@@ -1,4 +1,4 @@
-// RUN: %tsukixx -pthread %s -o %t
+// RUN: %clangxx -pthread %s -o %t
 // RUN: %env_tool_opts=detect_invalid_join=false %run %t 0
 
 // FIXME: Crashes on some bots in pthread_exit.

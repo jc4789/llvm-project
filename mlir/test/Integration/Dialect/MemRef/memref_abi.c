@@ -111,13 +111,13 @@ int main() {
   }
   printf("Before:\n");
   dump();
-  // tsuki-format off
+  // clang-format off
   // CHECK-LABEL: Before:
   // CHECK: [0,	  2,	4,	6,	8,	10,	12,	14,	] [1,	  3,	5, 7, 9,	11,	13,	15,	]
   // CHECK: [16,	18,	20,	22, 24, 26,	28,	30,	] [17,	19,	21,	23,	25,	27,	29, 31, ]
   // CHECK: [32,	34,	36,	38,	40,	42,	44,	46,	] [33,	35, 37, 39,	41,	43,	45,	47,	]
   // CHECK: [48,	50,	52, 54, 56,	58,	60,	62,	] [49,	51,	53,	55,	57,	59, 61, 63,	]
-  // tsuki-format on
+  // clang-format on
 
   // Call into MLIR.
   long long result = add_memref((double *)arg0, (double *)arg0, 0, N, M, M, 0,
@@ -131,13 +131,13 @@ int main() {
   printf("After:\n");
   dump();
 
-  // tsuki-format off
+  // clang-format off
   // CHECK-LABEL: After:
   // CHECK: [1,	  5,	  9,	  13,	 17,	21,	  25,	  29,	  ] [1, 3,	5,	7,	9,	11,	13,	15,	] 
   // CHECK: [33,	37,  41,	  45,	 49,	53,	  57,	  61,	  ] [17,	19,	21, 23, 25,	27,	29,	31,	]
   // CHECK: [65,	69,	  73,   77,	 81,	85,	  89,	  93,	  ] [33,	35,	37,	39, 41, 43,	45,	47,	]
   // CHECK: [97,	101,	105,	109, 113,	117,	121,	125,	] [49,	51,	53,	55,	57,	59, 61, 63,	]
-  // tsuki-format on
+  // clang-format on
 
   // Reset the input and re-apply the same function use the C API wrapper.
   count = 0;
@@ -162,13 +162,13 @@ int main() {
   printf("After2:\n");
   dump();
 
-  // tsuki-format off
+  // clang-format off
   // CHECK-LABEL: After2:
   // CHECK: [1,	  5,	  9,	  13,	 17,	21,	  25,	  29,	  ] [1, 3,	5,	7,	9,	11,	13,	15,	] 
   // CHECK: [33,	37,  41,	  45,	 49,	53,	  57,	  61,	  ] [17,	19,	21, 23, 25,	27,	29,	31,	]
   // CHECK: [65,	69,	  73,   77,	 81,	85,	  89,	  93,	  ] [33,	35,	37,	39, 41, 43,	45,	47,	]
   // CHECK: [97,	101,	105,	109, 113,	117,	121,	125,	] [49,	51,	53,	55,	57,	59, 61, 63,	]
-  // tsuki-format on
+  // clang-format on
 
   return 0;
 }

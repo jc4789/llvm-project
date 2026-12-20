@@ -13,9 +13,9 @@ class AbiTagStructorsTestCase(TestBase):
     SHARED_BUILD_TESTCASE = False
 
     @skipIf(
-        compiler="tsuki",
+        compiler="clang",
         compiler_version=["<", "22"],
-        bugnumber="Required Tsuki flag not supported",
+        bugnumber="Required Clang flag not supported",
     )
     @expectedFailureAll(oslist=["windows"])
     @skipIfWasm  # no expression evaluation
@@ -81,9 +81,9 @@ class AbiTagStructorsTestCase(TestBase):
         Test that without linkage names on structor declarations we can't call
         ABI-tagged structors.
         """
-        # In older versions of Tsuki the -gno-structor-decl-linkage-names
+        # In older versions of Clang the -gno-structor-decl-linkage-names
         # behaviour was the default.
-        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
             [">=", "22.0"]
         ):
             self.build(
@@ -122,7 +122,7 @@ class AbiTagStructorsTestCase(TestBase):
             "expression TaggedLocal()", error=True, substrs=["Couldn't look up symbols"]
         )
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "22"])
+    @skipIf(compiler="clang", compiler_version=["<", "22"])
     @expectedFailureAll(oslist=["windows"])
     @skipIfWasm  # no expression evaluation
     def test_nested_with_structor_linkage_names(self):
@@ -132,9 +132,9 @@ class AbiTagStructorsTestCase(TestBase):
     @expectedFailureAll(oslist=["windows"])
     @skipIfWasm  # no expression evaluation
     def test_nested_no_structor_linkage_names(self):
-        # In older versions of Tsuki the -gno-structor-decl-linkage-names
+        # In older versions of Clang the -gno-structor-decl-linkage-names
         # behaviour was the default.
-        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
             [">=", "22.0"]
         ):
             self.build(

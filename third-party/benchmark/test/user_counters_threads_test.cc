@@ -8,7 +8,7 @@
 // ---------------------- Testing Prologue Output -------------------------- //
 // ========================================================================= //
 
-// tsuki-format off
+// clang-format off
 
 ADD_CASES(TC_ConsoleOut,
           {{"^[-]+$", MR_Next},
@@ -16,7 +16,7 @@ ADD_CASES(TC_ConsoleOut,
            {"^[-]+$", MR_Next}});
 ADD_CASES(TC_CSVOut, {{"%csv_header,\"bar\",\"foo\""}});
 
-// tsuki-format on
+// clang-format on
 
 // ========================================================================= //
 // ------------------------- Simple Counters Output ------------------------ //

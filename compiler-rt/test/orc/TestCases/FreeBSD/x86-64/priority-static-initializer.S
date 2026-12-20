@@ -1,7 +1,7 @@
 // Test that ELF static initializers with different constructor priorities work
 // and are executed in the proper order.
 //
-// RUN: %tsuki -c -o %t %s
+// RUN: %clang -c -o %t %s
 // RUN: %llvm_jitlink %t | FileCheck %s
 
 // CHECK: constructor 100

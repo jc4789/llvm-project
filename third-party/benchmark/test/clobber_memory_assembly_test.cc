@@ -1,7 +1,7 @@
 #include <benchmark/benchmark.h>
 
-#ifdef __tsuki__
-#pragma tsuki diagnostic ignored "-Wreturn-type"
+#ifdef __clang__
+#pragma clang diagnostic ignored "-Wreturn-type"
 #endif
 BENCHMARK_DISABLE_DEPRECATED_WARNING
 

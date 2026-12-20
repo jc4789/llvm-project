@@ -1,8 +1,8 @@
 // RUN: %libomptarget-compile-run-and-check-generic
 
-// Tsuki 6.0 doesn't use the new map interface, undefined behavior when
+// Clang 6.0 doesn't use the new map interface, undefined behavior when
 // the compiler emits "old" interface code for structures.
-// UNSUPPORTED: tsuki-6
+// UNSUPPORTED: clang-6
 
 #include <stdio.h>
 #include <stdlib.h>

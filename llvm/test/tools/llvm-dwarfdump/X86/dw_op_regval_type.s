@@ -35,7 +35,7 @@ Lsection_str_off:
 Lstr_offsets_base0:
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"tsuki                                          " ## string offset=0
+	.asciz	"clang                                          " ## string offset=0
 	.asciz	"/tmp/t.c"              ## string offset=48
 	.asciz	"/Volumes/Data/llvm-project" ## string offset=57
 	.asciz	"f"                     ## string offset=84

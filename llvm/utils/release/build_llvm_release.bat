@@ -20,7 +20,7 @@ echo --x64: build and test x64 variant
 echo --arm64: build and test arm64 variant
 echo --skip-checkout: use local git checkout instead of downloading src.zip
 echo --local-python: use installed Python and does not try to use a specific version (3.11)
-echo --force-msvc: use MSVC compiler for stage0, even if tsuki-cl is present
+echo --force-msvc: use MSVC compiler for stage0, even if clang-cl is present
 echo.
 echo Note: At least one variant to build is required.
 echo.
@@ -179,27 +179,27 @@ set common_cmake_flags=^
   -DPACKAGE_VERSION=%package_version% ^
   -DCMAKE_CL_SHOWINCLUDES_PREFIX="Note: including file: " ^
   -DLLVM_ENABLE_LIBXML2=FORCE_ON ^
-  -DTSUKI_ENABLE_LIBXML2=OFF ^
+  -DCLANG_ENABLE_LIBXML2=OFF ^
   -DLLVM_ENABLE_ZLIB=FORCE_ON ^
   -DLLVM_ENABLE_ZSTD=FORCE_ON ^
   -DCMAKE_C_FLAGS="%common_compiler_flags%" ^
   -DCMAKE_CXX_FLAGS="%common_compiler_flags%" ^
   -DLLVM_ENABLE_RPMALLOC=ON ^
-  -DLLVM_ENABLE_PROJECTS="tsuki;tsuki-tools-extra;lld" ^
+  -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld" ^
   -DLLVM_ENABLE_RUNTIMES="compiler-rt;openmp" ^
   -DCPACK_GENERATOR="WIX" ^
   -DCOMPILER_RT_BUILD_ORC=OFF
 
 if "%force-msvc%" == "" (
-  where /q tsuki-cl
+  where /q clang-cl
   if %errorlevel% EQU 0 (
     where /q lld-link
     if %errorlevel% EQU 0 (
       set common_compiler_flags=%common_compiler_flags% -fuse-ld=lld
       
       set common_cmake_flags=%common_cmake_flags%^
-        -DCMAKE_C_COMPILER=tsuki-cl.exe ^
-        -DCMAKE_CXX_COMPILER=tsuki-cl.exe ^
+        -DCMAKE_C_COMPILER=clang-cl.exe ^
+        -DCMAKE_CXX_COMPILER=clang-cl.exe ^
         -DCMAKE_LINKER=lld-link.exe ^
         -DLLVM_ENABLE_LLD=ON ^
         -DCMAKE_C_FLAGS="%common_compiler_flags%" ^
@@ -253,21 +253,21 @@ set cmake_flags=^
 cmake -GNinja %cmake_flags% %llvm_src%\llvm || exit /b 1
 ninja || ninja || ninja || exit /b 1
 REM ninja check-llvm || ninja check-llvm || ninja check-llvm || exit /b 1
-REM ninja check-tsuki || ninja check-tsuki || ninja check-tsuki || exit /b 1
+REM ninja check-clang || ninja check-clang || ninja check-clang || exit /b 1
 ninja check-lld || ninja check-lld || ninja check-lld || exit /b 1
 REM ninja check-runtimes || ninja check-runtimes || ninja check-runtimes || exit /b 1
-REM ninja check-tsuki-tools || ninja check-tsuki-tools || ninja check-tsuki-tools || exit /b 1
+REM ninja check-clang-tools || ninja check-clang-tools || ninja check-clang-tools || exit /b 1
 cd..
 
 REM CMake expects the paths that specifies the compiler and linker to be
 REM with forward slash.
 set all_cmake_flags=^
   %cmake_flags% ^
-  -DLLVM_ENABLE_PROJECTS="tsuki;tsuki-tools-extra;lld;lldb;" ^
+  -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;lldb;" ^
   %common_lldb_flags% ^
   -DPYTHON_HOME=%PYTHONHOME% ^
-  -DCMAKE_C_COMPILER=%stage0_bin_dir%/tsuki-cl.exe ^
-  -DCMAKE_CXX_COMPILER=%stage0_bin_dir%/tsuki-cl.exe ^
+  -DCMAKE_C_COMPILER=%stage0_bin_dir%/clang-cl.exe ^
+  -DCMAKE_CXX_COMPILER=%stage0_bin_dir%/clang-cl.exe ^
   -DCMAKE_LINKER=%stage0_bin_dir%/lld-link.exe ^
   -DCMAKE_AR=%stage0_bin_dir%/llvm-lib.exe ^
   -DCMAKE_RC=%stage0_bin_dir%/llvm-windres.exe
@@ -278,10 +278,10 @@ cd build32
 cmake -GNinja %cmake_flags% %llvm_src%\llvm || exit /b 1
 ninja || ninja || ninja || exit /b 1
 REM ninja check-llvm || ninja check-llvm || ninja check-llvm || exit /b 1
-REM ninja check-tsuki || ninja check-tsuki || ninja check-tsuki || exit /b 1
+REM ninja check-clang || ninja check-clang || ninja check-clang || exit /b 1
 ninja check-lld || ninja check-lld || ninja check-lld || exit /b 1
 REM ninja check-runtimes || ninja check-runtimes || ninja check-runtimes || exit /b 1
-REM ninja check-tsuki-tools || ninja check-tsuki-tools || ninja check-tsuki-tools || exit /b 1
+REM ninja check-clang-tools || ninja check-clang-tools || ninja check-clang-tools || exit /b 1
 ninja package || exit /b 1
 cd ..
 
@@ -316,7 +316,7 @@ set cmake_flags=^
   -DZLIB_LIBRARY_RELEASE=%zlibdir%/lib/zs.lib ^
   -Dzstd_INCLUDE_DIR=%zstddir%/include ^
   -Dzstd_LIBRARY=%zstddir%/lib/zstd_static.lib ^
-  -DTSUKI_DEFAULT_LINKER=lld
+  -DCLANG_DEFAULT_LINKER=lld
 if "%arch%"=="arm64" (
   set cmake_flags=%cmake_flags% ^
     -DCOMPILER_RT_BUILD_SANITIZERS=OFF
@@ -327,21 +327,21 @@ cmake -GNinja %cmake_flags% ^
   %llvm_src%\llvm || exit /b 1
 ninja || ninja || ninja || exit /b 1
 ninja check-llvm || ninja check-llvm || ninja check-llvm || exit /b 1
-ninja check-tsuki || ninja check-tsuki || ninja check-tsuki || exit /b 1
+ninja check-clang || ninja check-clang || ninja check-clang || exit /b 1
 ninja check-lld || ninja check-lld || ninja check-lld || exit /b 1
 if "%arch%"=="amd64" (
   ninja check-runtimes || ninja check-runtimes || ninja check-runtimes || exit /b 1
 )
-ninja check-tsuki-tools || ninja check-tsuki-tools || ninja check-tsuki-tools || exit /b 1
-ninja check-tsukid || ninja check-tsukid || ninja check-tsukid || exit /b 1
+ninja check-clang-tools || ninja check-clang-tools || ninja check-clang-tools || exit /b 1
+ninja check-clangd || ninja check-clangd || ninja check-clangd || exit /b 1
 cd..
 
 REM CMake expects the paths that specifies the compiler and linker to be
 REM with forward slash.
 set all_cmake_flags=^
   %cmake_flags% ^
-  -DCMAKE_C_COMPILER=%stage0_bin_dir%/tsuki-cl.exe ^
-  -DCMAKE_CXX_COMPILER=%stage0_bin_dir%/tsuki-cl.exe ^
+  -DCMAKE_C_COMPILER=%stage0_bin_dir%/clang-cl.exe ^
+  -DCMAKE_CXX_COMPILER=%stage0_bin_dir%/clang-cl.exe ^
   -DCMAKE_LINKER=%stage0_bin_dir%/lld-link.exe ^
   -DCMAKE_AR=%stage0_bin_dir%/llvm-lib.exe ^
   -DCMAKE_RC=%stage0_bin_dir%/llvm-windres.exe
@@ -355,19 +355,19 @@ mkdir build_%arch%
 cd build_%arch%
 call :do_generate_profile || exit /b 1
 cmake -GNinja %cmake_flags% ^
-  -DLLVM_ENABLE_PROJECTS="tsuki;tsuki-tools-extra;lld;lldb;flang;mlir" ^
+  -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;lldb;flang;mlir" ^
   %common_lldb_flags% ^
   -DPYTHON_HOME=%PYTHONHOME% ^
   %cmake_profile_flags% %llvm_src%\llvm || exit /b 1
 ninja || ninja || ninja || exit /b 1
 ninja check-llvm || ninja check-llvm || ninja check-llvm || exit /b 1
-ninja check-tsuki || ninja check-tsuki || ninja check-tsuki || exit /b 1
+ninja check-clang || ninja check-clang || ninja check-clang || exit /b 1
 ninja check-lld || ninja check-lld || ninja check-lld || exit /b 1
 if "%arch%"=="amd64" (
   ninja check-runtimes || ninja check-runtimes || ninja check-runtimes || exit /b 1
 )
-ninja check-tsuki-tools || ninja check-tsuki-tools || ninja check-tsuki-tools || exit /b 1
-ninja check-tsukid || ninja check-tsukid || ninja check-tsukid || exit /b 1
+ninja check-clang-tools || ninja check-clang-tools || ninja check-clang-tools || exit /b 1
+ninja check-clangd || ninja check-clangd || ninja check-clangd || exit /b 1
 REM ninja check-flang || ninja check-flang || ninja check-flang || exit /b 1
 REM ninja check-mlir || ninja check-mlir || ninja check-mlir || exit /b 1
 REM ninja check-lldb || ninja check-lldb || ninja check-lldb || exit /b 1
@@ -375,9 +375,9 @@ ninja package || exit /b 1
 
 :: generate tarball with install toolchain only off
 if "%arch%"=="amd64" (
-  set filename=tsuki+llvm-%version%-x86_64-pc-windows-msvc
+  set filename=clang+llvm-%version%-x86_64-pc-windows-msvc
 ) else (
-  set filename=tsuki+llvm-%version%-aarch64-pc-windows-msvc
+  set filename=clang+llvm-%version%-aarch64-pc-windows-msvc
 )
 cmake -GNinja %cmake_flags% %cmake_profile_flags% -DLLVM_INSTALL_TOOLCHAIN_ONLY=OFF ^
   -DCMAKE_INSTALL_PREFIX=%build_dir%/%filename% %llvm_src%\llvm || exit /b 1
@@ -490,26 +490,26 @@ exit /b 0
 :: Generate a PGO profile.
 ::==============================================================================
 :do_generate_profile
-REM Build Tsuki with instrumentation.
+REM Build Clang with instrumentation.
 mkdir instrument
 cd instrument
 cmake -GNinja %cmake_flags% -DLLVM_TARGETS_TO_BUILD=Native ^
   -DLLVM_BUILD_INSTRUMENTED=IR %llvm_src%\llvm || exit /b 1
-ninja tsuki || ninja tsuki || ninja tsuki || exit /b 1
-set instrumented_tsuki=%cd:\=/%/bin/tsuki-cl.exe
+ninja clang || ninja clang || ninja clang || exit /b 1
+set instrumented_clang=%cd:\=/%/bin/clang-cl.exe
 cd ..
 REM Use that to build part of llvm to generate a profile.
 mkdir train
 cd train
 cmake -GNinja %cmake_flags% ^
-  -DCMAKE_C_COMPILER=%instrumented_tsuki% ^
-  -DCMAKE_CXX_COMPILER=%instrumented_tsuki% ^
-  -DLLVM_ENABLE_PROJECTS=tsuki ^
+  -DCMAKE_C_COMPILER=%instrumented_clang% ^
+  -DCMAKE_CXX_COMPILER=%instrumented_clang% ^
+  -DLLVM_ENABLE_PROJECTS=clang ^
   -DLLVM_TARGETS_TO_BUILD=Native ^
   %llvm_src%\llvm || exit /b 1
 REM Drop profiles generated from running cmake; those are not representative.
 del ..\instrument\profiles\*.profraw
-ninja tools/tsuki/lib/Sema/CMakeFiles/obj.tsukiSema.dir/Sema.cpp.obj
+ninja tools/clang/lib/Sema/CMakeFiles/obj.clangSema.dir/Sema.cpp.obj
 cd ..
 set profile=%cd:\=/%/profile.profdata
 %stage0_bin_dir%\llvm-profdata merge -output=%profile% instrument\profiles\*.profraw || exit /b 1

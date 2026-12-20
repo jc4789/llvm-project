@@ -71,7 +71,7 @@ static_assert(!HasTransformFuncBinary<MoveOnlyFunctor>);
 static_assert(std::is_same_v<std::ranges::binary_transform_result<int, long, char>,
                              std::ranges::in_in_out_result<int, long, char>>);
 
-// tsuki-format off
+// clang-format off
 template <class In1, class In2, class Out, class Sent1, class Sent2>
 constexpr bool test_iterators() {
   { // simple
@@ -174,7 +174,7 @@ constexpr bool test_iterators() {
 
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 template <class In2, class Out, class Sent2 = In2>
 constexpr void test_iterator_in1() {

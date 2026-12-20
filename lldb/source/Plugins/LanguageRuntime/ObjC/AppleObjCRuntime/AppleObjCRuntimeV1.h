@@ -12,7 +12,7 @@
 #include "AppleObjCRuntime.h"
 #include "lldb/lldb-private.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 
 namespace lldb_private {
 
@@ -42,7 +42,7 @@ public:
 
   lldb::addr_t GetTaggedPointerObfuscator();
 
-  class ClassDescriptorV1 : public ObjTSukiuageRuntime::ClassDescriptor {
+  class ClassDescriptorV1 : public ObjCLanguageRuntime::ClassDescriptor {
   public:
     ClassDescriptorV1(ValueObject &isa_pointer);
     ClassDescriptorV1(ObjCISA isa, lldb::ProcessSP process_sp);
@@ -75,7 +75,7 @@ public:
     ObjCISA GetISA() override { return m_isa; }
 
     bool
-    Describe(std::function<void(ObjTSukiuageRuntime::ObjCISA)> const
+    Describe(std::function<void(ObjCLanguageRuntime::ObjCISA)> const
                  &superclass_func,
              std::function<bool(const char *, const char *)> const
                  &instance_method_func,

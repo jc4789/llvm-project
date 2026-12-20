@@ -8,11 +8,11 @@
 
 #include "RPCCommon.h"
 
-#include "tsuki/AST/AST.h"
-#include "tsuki/AST/Attr.h"
-#include "tsuki/AST/DeclBase.h"
-#include "tsuki/AST/Mangle.h"
-#include "tsuki/Lex/Lexer.h"
+#include "clang/AST/AST.h"
+#include "clang/AST/Attr.h"
+#include "clang/AST/DeclBase.h"
+#include "clang/AST/Mangle.h"
+#include "clang/Lex/Lexer.h"
 
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
@@ -22,7 +22,7 @@
 
 #include <cstring>
 
-using namespace tsuki;
+using namespace clang;
 
 // We intentionally do not generate some classes because they are currently
 // inconvenient, they aren't really used by most consumers, or we're not sure
@@ -317,9 +317,9 @@ bool lldb_rpc_gen::MethodIsDisallowed(ASTContext &Context,
 // namespace at the time of creating a Method, and only for liblldbrpc methods.
 // IMO this would complicate Method more than what I'm doing here, and not
 // necessarily for any more benefit.
-// In tsuki-tools-extra, there is a ChangeNamespaces tool which tries to do
+// In clang-tools-extra, there is a ChangeNamespaces tool which tries to do
 // something similar to this. It also operates primarily on string replacement,
-// but uses more sophisticated tsuki tooling to do so.
+// but uses more sophisticated clang tooling to do so.
 // For now, this will do what we need it to do.
 std::string
 lldb_rpc_gen::ReplaceLLDBNamespaceWithRPCNamespace(std::string Name) {

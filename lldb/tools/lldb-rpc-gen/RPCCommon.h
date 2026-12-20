@@ -9,15 +9,15 @@
 #ifndef LLDB_RPC_GEN_RPCCOMMON_H
 #define LLDB_RPC_GEN_RPCCOMMON_H
 
-#include "tsuki/AST/AST.h"
-#include "tsuki/AST/ASTContext.h"
-#include "tsuki/AST/DeclCXX.h"
+#include "clang/AST/AST.h"
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/DeclCXX.h"
 #include "llvm/Support/ToolOutputFile.h"
 #include "llvm/Support/raw_ostream.h"
 
 #include <string>
 
-using namespace tsuki;
+using namespace clang;
 
 namespace lldb_rpc_gen {
 QualType GetUnderlyingType(QualType T);

@@ -16,7 +16,7 @@
 ;   return value;
 ; }
 ; EOF
-; build/bin/tsuki -mx32 -O3 -o- -S -emit-llvm -xc -
+; build/bin/clang -mx32 -O3 -o- -S -emit-llvm -xc -
 ;
 target datalayout = "e-m:e-p:32:32-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnux32"

@@ -12,5 +12,5 @@ CHECK: <redacted function 1>
 #   return i();
 # }
 #
-# $ xcrun -sdk watchos tsuki -arch arm64_32 /tmp/a.c -o /tmp/redacted-function.macho-aarch64
+# $ xcrun -sdk watchos clang -arch arm64_32 /tmp/a.c -o /tmp/redacted-function.macho-aarch64
 # $ xcrun -sdk watchos strip -N /tmp/redacted-function.macho-aarch64

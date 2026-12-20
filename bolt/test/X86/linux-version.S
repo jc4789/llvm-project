@@ -2,22 +2,22 @@
 
 ## Check that BOLT correctly detects the Linux kernel version
 
-# RUN: %tsuki -DA -target x86_64-unknown-unknown \
+# RUN: %clang -DA -target x86_64-unknown-unknown \
 # RUN:   %cflags -nostdlib %s -o %t.exe \
 # RUN:   -Wl,--image-base=0xffffffff80000000,--no-dynamic-linker,--no-eh-frame-hdr
 # RUN: llvm-bolt %t.exe -o %t.out 2>&1 | FileCheck --check-prefix=CHECK-A %s
 
-# RUN: %tsuki -DB -target x86_64-unknown-unknown \
+# RUN: %clang -DB -target x86_64-unknown-unknown \
 # RUN:   %cflags -nostdlib %s -o %t.exe \
 # RUN:   -Wl,--image-base=0xffffffff80000000,--no-dynamic-linker,--no-eh-frame-hdr
 # RUN: llvm-bolt %t.exe -o %t.out 2>&1 | FileCheck --check-prefix=CHECK-B %s
 
-# RUN: %tsuki -DC -target x86_64-unknown-unknown \
+# RUN: %clang -DC -target x86_64-unknown-unknown \
 # RUN:   %cflags -nostdlib %s -o %t.exe \
 # RUN:   -Wl,--image-base=0xffffffff80000000,--no-dynamic-linker,--no-eh-frame-hdr
 # RUN: llvm-bolt %t.exe -o %t.out 2>&1 | FileCheck --check-prefix=CHECK-C %s
 
-# RUN: %tsuki -DD -target x86_64-unknown-unknown \
+# RUN: %clang -DD -target x86_64-unknown-unknown \
 # RUN:   %cflags -nostdlib %s -o %t.exe \
 # RUN:   -Wl,--image-base=0xffffffff80000000,--no-dynamic-linker,--no-eh-frame-hdr
 # RUN: llvm-bolt %t.exe -o %t.out 2>&1 | FileCheck --check-prefix=CHECK-D %s

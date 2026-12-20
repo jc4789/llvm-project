@@ -3,7 +3,7 @@
 
 // REQUIRES: lldb
 // UNSUPPORTED: system-windows
-// RUN: %tsuki -std=gnu11 -O2 -glldb %s -o %t
+// RUN: %clang -std=gnu11 -O2 -glldb %s -o %t
 // RUN: %dexter -w %dexter_lldb_args --binary %t -- %s | FileCheck %s
 //
 //// Check that once-escaped variable 'param' can still be read after we

@@ -1,6 +1,6 @@
 // REQUIRES: aarch64-target-arch
 // REQUIRES: native-run
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_aarch64
 int main(void) {
   if (__builtin_cpu_supports("fp+simd+pmull+sha2+crc")) {

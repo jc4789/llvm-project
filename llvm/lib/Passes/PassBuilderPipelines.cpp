@@ -1925,8 +1925,8 @@ PassBuilder::buildThinLTOPreLinkDefaultPipeline(OptimizationLevel Level) {
       PGOOpt->Action == PGOOptions::SampleUse)
     MPM.addPass(PseudoProbeUpdatePass());
 
-  // Handle Optimizer{Early,Last}EPCallbacks added by tsuki on PreLink. Actual
-  // optimization is going to be done in PostLink stage, but tsuki can't add
+  // Handle Optimizer{Early,Last}EPCallbacks added by clang on PreLink. Actual
+  // optimization is going to be done in PostLink stage, but clang can't add
   // callbacks there in case of in-process ThinLTO called by linker.
   invokeOptimizerEarlyEPCallbacks(MPM, Level,
                                   /*Phase=*/ThinOrFullLTOPhase::ThinLTOPreLink);
@@ -2336,7 +2336,7 @@ PassBuilder::buildLTODefaultPipeline(OptimizationLevel Level,
                                                 PTO.EagerlyInvalidateAnalyses));
 
   // Lower type metadata and the type.test intrinsic. This pass supports
-  // tsuki's control flow integrity mechanisms (-fsanitize=cfi*) and needs
+  // clang's control flow integrity mechanisms (-fsanitize=cfi*) and needs
   // to be run at link time if CFI is enabled. This pass does nothing if
   // CFI is disabled.
   MPM.addPass(LowerTypeTestsPass(ExportSummary, nullptr));

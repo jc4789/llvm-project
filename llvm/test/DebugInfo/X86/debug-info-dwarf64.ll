@@ -25,7 +25,7 @@
 ; CHECK:        .debug_info contents:
 ; CHECK:        Compile Unit: length = 0x{{([[:xdigit:]]{16})}}, format = DWARF64,
 ; CHECK:        DW_TAG_compile_unit [1] *
-; CHECK-NEXT:     DW_AT_producer [DW_FORM_strp]   ( .debug_str[0x{{([[:xdigit:]]{16})}}] = "tsuki version 12.0.0")
+; CHECK-NEXT:     DW_AT_producer [DW_FORM_strp]   ( .debug_str[0x{{([[:xdigit:]]{16})}}] = "clang version 12.0.0")
 ; CHECK-NEXT:     DW_AT_language [DW_FORM_data2]  (DW_LANG_C99)
 ; CHECK-NEXT:     DW_AT_name [DW_FORM_strp]       ( .debug_str[0x{{([[:xdigit:]]{16})}}] = "foo.c")
 ; DWARFv3-NEXT:   DW_AT_stmt_list [DW_FORM_data8] (0x0000000000000000)
@@ -40,7 +40,7 @@
 ; IR generated and reduced from:
 ; $ cat foo.c
 ; int foo;
-; $ tsuki -g -S -emit-llvm foo.c -o foo.ll
+; $ clang -g -S -emit-llvm foo.c -o foo.ll
 
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -52,7 +52,7 @@ target triple = "x86_64-unknown-linux-gnu"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "foo", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "foo.c", directory: "/tmp")
 !4 = !{}
 !5 = !{!0}
@@ -60,4 +60,4 @@ target triple = "x86_64-unknown-linux-gnu"
 !7 = !{i32 7, !"Dwarf Version", i32 4}
 !8 = !{i32 2, !"Debug Info Version", i32 3}
 !9 = !{i32 1, !"wchar_size", i32 4}
-!10 = !{!"tsuki version 12.0.0"}
+!10 = !{!"clang version 12.0.0"}

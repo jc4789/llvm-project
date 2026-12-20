@@ -1,7 +1,7 @@
 # This test is to ensure that we query data marker symbols to avoid
 # misidentifying constant data island symbol as extra entry point.
 
-# RUN: %tsuki %cflags %s -o %t.so -Wl,-q -Wl,--init=_bar -Wl,--fini=_bar
+# RUN: %clang %cflags %s -o %t.so -Wl,-q -Wl,--init=_bar -Wl,--fini=_bar
 # RUN: llvm-bolt %t.so -o %t.instr.so
 
   .text

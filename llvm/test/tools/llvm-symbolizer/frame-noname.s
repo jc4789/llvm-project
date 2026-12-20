@@ -31,7 +31,7 @@ func:                                   // @func
                                         // -- End function
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git 2102f157f2d1ca6e7e4432b91d75f04e5023172f)" // string offset=0
+	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git 2102f157f2d1ca6e7e4432b91d75f04e5023172f)" // string offset=0
 .Linfo_string1:
 	.asciz	"/tmp/dbg.cc"           // string offset=101
 .Linfo_string2:
@@ -145,7 +145,7 @@ func:                                   // @func
 	.byte	4                       // DW_AT_byte_size
 	.byte	0                       // End Of Children Mark
 .Ldebug_info_end0:
-	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git 2102f157f2d1ca6e7e4432b91d75f04e5023172f)"
+	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git 2102f157f2d1ca6e7e4432b91d75f04e5023172f)"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

@@ -1093,9 +1093,9 @@ protected:
     if (valobj_size && size > *valobj_size) {
       auto type_system = compiler_type.GetTypeSystem();
       if (type_system) {
-        CompilerType tsuki_uint8_type =
+        CompilerType clang_uint8_type =
             type_system->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 8);
-        compiler_type = tsuki_uint8_type.GetArrayType(size);
+        compiler_type = clang_uint8_type.GetArrayType(size);
       }
     }
 

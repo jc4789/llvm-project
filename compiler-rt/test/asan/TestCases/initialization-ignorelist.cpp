@@ -1,14 +1,14 @@
 // Test for ignorelist functionality of initialization-order checker.
 
-// RUN: %tsukixx_asan -O0 %s %p/Helpers/initialization-ignorelist-extra.cpp\
+// RUN: %clangxx_asan -O0 %s %p/Helpers/initialization-ignorelist-extra.cpp\
 // RUN:   %p/Helpers/initialization-ignorelist-extra2.cpp \
 // RUN:   -fsanitize-ignorelist=%p/Helpers/initialization-ignorelist.txt -o %t
 // RUN: %env_asan_opts=check_initialization_order=true %run %t 2>&1
-// RUN: %tsukixx_asan -O1 %s %p/Helpers/initialization-ignorelist-extra.cpp\
+// RUN: %clangxx_asan -O1 %s %p/Helpers/initialization-ignorelist-extra.cpp\
 // RUN:   %p/Helpers/initialization-ignorelist-extra2.cpp \
 // RUN:   -fsanitize-ignorelist=%p/Helpers/initialization-ignorelist.txt -o %t
 // RUN: %env_asan_opts=check_initialization_order=true %run %t 2>&1
-// RUN: %tsukixx_asan -O2 %s %p/Helpers/initialization-ignorelist-extra.cpp\
+// RUN: %clangxx_asan -O2 %s %p/Helpers/initialization-ignorelist-extra.cpp\
 // RUN:   %p/Helpers/initialization-ignorelist-extra2.cpp \
 // RUN:   -fsanitize-ignorelist=%p/Helpers/initialization-ignorelist.txt -o %t
 // RUN: %env_asan_opts=check_initialization_order=true %run %t 2>&1

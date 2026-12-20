@@ -3,7 +3,7 @@
 # REQUIRES: system-linux, asserts
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags -O0 %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -O0 %t.o -o %t.exe -Wl,-q
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-bolt %t.exe -o %t.bolt  \
 # RUN:   --data %t.fdata  | FileCheck %s

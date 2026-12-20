@@ -470,7 +470,7 @@ Demangler::demangleInitFiniStub(std::string_view &MangledName,
   if (Symbol->kind() == NodeKind::VariableSymbol) {
     DSIN->Variable = static_cast<VariableSymbolNode *>(Symbol);
 
-    // Older versions of tsuki mangled this type of symbol incorrectly.  They
+    // Older versions of clang mangled this type of symbol incorrectly.  They
     // would omit the leading ? and they would only emit a single @ at the end.
     // The correct mangling is a leading ? and 2 trailing @ signs.  Handle
     // both cases.

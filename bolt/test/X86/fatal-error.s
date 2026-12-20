@@ -3,7 +3,7 @@
 ## reordering file that does not exist.
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
 # RUN: not llvm-bolt %t.exe -o %t.null \
 # RUN:   --reorder-blocks=normal --reorder-functions=user \
 # RUN:   --function-order=/DOES/NOT/EXIST  2>&1 \

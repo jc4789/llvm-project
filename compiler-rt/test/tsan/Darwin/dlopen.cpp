@@ -6,12 +6,12 @@
 
 // XFAIL: darwin-remote
 
-// RUN: %tsukixx_tsan %s -o %t.so -shared -DSHARED_LIB
-// RUN: %tsukixx_tsan -fno-sanitize=thread %s -o %t
+// RUN: %clangxx_tsan %s -o %t.so -shared -DSHARED_LIB
+// RUN: %clangxx_tsan -fno-sanitize=thread %s -o %t
 
-// RUN: %tsukixx_tsan %s -### 2>&1 \
-// RUN:   | grep "libtsuki_rt.tsan_osx_dynamic.dylib" \
-// RUN:   | sed -e 's/.*"\(.*libtsuki_rt.tsan_osx_dynamic.dylib\)".*/\1/' \
+// RUN: %clangxx_tsan %s -### 2>&1 \
+// RUN:   | grep "libclang_rt.tsan_osx_dynamic.dylib" \
+// RUN:   | sed -e 's/.*"\(.*libclang_rt.tsan_osx_dynamic.dylib\)".*/\1/' \
 // RUN:   | tr -d '\n' > %t.tsan_dylib_path
 
 // Launching a non-instrumented binary that dlopen's an instrumented library should fail.

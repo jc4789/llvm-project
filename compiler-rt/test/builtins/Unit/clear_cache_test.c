@@ -1,6 +1,6 @@
 // REQUIRES: native-run
 // UNSUPPORTED: target={{(arm|aarch64).*}}
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_clear_cache
 
 #include <stdio.h>

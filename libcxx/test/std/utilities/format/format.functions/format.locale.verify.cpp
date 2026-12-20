@@ -26,7 +26,7 @@
 
 #include "test_macros.h"
 
-// tsuki-format off
+// clang-format off
 
 void f() {
   TEST_IGNORE_NODISCARD std::format(std::locale(), "{"); // expected-error-re{{call to consteval function '{{.*}}' is not a constant expression}}

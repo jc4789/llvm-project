@@ -2,11 +2,11 @@
 
 // REQUIRES: system-linux,asserts
 
-// RUN: %tsuki %cxxflags -o %t.so %s -Wl,-q -fno-rtti
+// RUN: %clang %cxxflags -o %t.so %s -Wl,-q -fno-rtti
 // RUN: llvm-bolt %t.so -o %t.bolt --no-threads --icf=safe \
 // RUN:   --debug-only=bolt-icf 2>&1 | FileCheck %s
 
-// RUN: %tsuki %cxxflags -o %t.so %s -Wl,-q -fno-rtti \
+// RUN: %clang %cxxflags -o %t.so %s -Wl,-q -fno-rtti \
 // RUN:   -fexperimental-relative-c++-abi-vtables
 // RUN: llvm-bolt %t.so -o %t.bolt --no-threads --icf=safe \
 // RUN:   --debug-only=bolt-icf 2>&1 | FileCheck %s

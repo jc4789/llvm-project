@@ -31,7 +31,7 @@
 using namespace llvm;
 
 namespace {
-enum class Frontend { LLVM, Flang, Tsuki };
+enum class Frontend { LLVM, Flang, Clang };
 } // namespace
 
 static void emitDirectivesConstexprImpl(const DirectiveLanguage &DirLang,
@@ -43,8 +43,8 @@ static StringRef getFESpelling(Frontend FE) {
     return "llvm";
   case Frontend::Flang:
     return "flang";
-  case Frontend::Tsuki:
-    return "tsuki";
+  case Frontend::Clang:
+    return "clang";
   }
   llvm_unreachable("unknown FE kind");
 }
@@ -860,7 +860,7 @@ static void generateGetDirectiveAssociation(const DirectiveLanguage &DirLang,
     }
   }
   OS << "  } // switch (Dir)\n";
-  OS << "#if !defined(__tsuki__) && defined(__GNUC__) && __GNUC__ < 9\n";
+  OS << "#if !defined(__clang__) && defined(__GNUC__) && __GNUC__ < 9\n";
   OS << "  abort();\n";
   OS << "#else\n";
   OS << "  llvm_unreachable(\"Unexpected directive\");\n";
@@ -882,7 +882,7 @@ static void generateGetDirectiveCategory(const DirectiveLanguage &DirLang,
        << ";\n";
   }
   OS << "  } // switch (Dir)\n";
-  OS << "#if !defined(__tsuki__) && defined(__GNUC__) && __GNUC__ < 9\n";
+  OS << "#if !defined(__clang__) && defined(__GNUC__) && __GNUC__ < 9\n";
   OS << "  abort();\n";
   OS << "#else\n";
   OS << "  llvm_unreachable(\"Unexpected directive\");\n";
@@ -911,7 +911,7 @@ static void generateGetDirectiveLanguages(const DirectiveLanguage &DirLang,
     OS << ";\n";
   }
   OS << "  } // switch(D)\n";
-  OS << "#if !defined(__tsuki__) && defined(__GNUC__) && __GNUC__ < 9\n";
+  OS << "#if !defined(__clang__) && defined(__GNUC__) && __GNUC__ < 9\n";
   OS << "  abort();\n";
   OS << "#else\n";
   OS << "  llvm_unreachable(\"Unexpected directive\");\n";
@@ -977,9 +977,9 @@ static void generateClauseSet(ArrayRef<const Record *> VerClauses,
     if (FE == Frontend::Flang) {
       OS << "  Clause::" << getIdentifierName(C.getRecord(), Prefix) << ",\n";
     } else {
-      assert(FE == Frontend::Tsuki);
+      assert(FE == Frontend::Clang);
       assert(DirLang.getName() == "OpenACC");
-      OS << "  OpenACCClauseKind::" << C.getTsukiAccSpelling() << ",\n";
+      OS << "  OpenACCClauseKind::" << C.getClangAccSpelling() << ",\n";
     }
   }
   OS << "};\n";
@@ -993,9 +993,9 @@ static void generateDirectiveClauseSets(const DirectiveLanguage &DirLang,
 
   std::string Namespace =
       getFESpelling(FE == Frontend::Flang ? Frontend::LLVM : FE).str();
-  // The namespace has to be different for tsuki vs flang, as 2 structs with the
-  // same name but different layout is UB.  So just put the 'tsuki' on in the
-  // tsuki namespace.
+  // The namespace has to be different for clang vs flang, as 2 structs with the
+  // same name but different layout is UB.  So just put the 'clang' on in the
+  // clang namespace.
   // Additionally, open namespaces defined in the directive language.
   if (!DirLang.getCppNamespace().empty())
     Namespace += "::" + DirLang.getCppNamespace().str();
@@ -1025,9 +1025,9 @@ static void generateDirectiveClauseMap(const DirectiveLanguage &DirLang,
 
   OS << "{\n";
 
-  // The namespace has to be different for tsuki vs flang, as 2 structs with the
-  // same name but different layout is UB.  So just put the 'tsuki' on in the
-  // tsuki namespace.
+  // The namespace has to be different for clang vs flang, as 2 structs with the
+  // same name but different layout is UB.  So just put the 'clang' on in the
+  // clang namespace.
   std::string Qual =
       getQualifier(DirLang, FE == Frontend::Flang ? Frontend::LLVM : FE);
   StringRef Prefix = DirLang.getDirectivePrefix();
@@ -1040,9 +1040,9 @@ static void generateDirectiveClauseMap(const DirectiveLanguage &DirLang,
     if (FE == Frontend::Flang) {
       OS << Qual << "Directive::" << Name << ",\n";
     } else {
-      assert(FE == Frontend::Tsuki);
+      assert(FE == Frontend::Clang);
       assert(DirLang.getName() == "OpenACC");
-      OS << "tsuki::OpenACCDirectiveKind::" << Dir.getTsukiAccSpelling()
+      OS << "clang::OpenACCDirectiveKind::" << Dir.getClangAccSpelling()
          << ",\n";
     }
 
@@ -1274,14 +1274,14 @@ static void generateFlangClausesParser(const DirectiveLanguage &DirLang,
 
 // Generate the implementation section for the enumeration in the directive
 // language
-static void emitDirectivesTsukiImpl(const DirectiveLanguage &DirLang,
+static void emitDirectivesClangImpl(const DirectiveLanguage &DirLang,
                                     raw_ostream &OS) {
   // Currently we only have work to do for OpenACC, so skip otherwise.
   if (DirLang.getName() != "OpenACC")
     return;
 
-  generateDirectiveClauseSets(DirLang, Frontend::Tsuki, OS);
-  generateDirectiveClauseMap(DirLang, Frontend::Tsuki, OS);
+  generateDirectiveClauseSets(DirLang, Frontend::Clang, OS);
+  generateDirectiveClauseMap(DirLang, Frontend::Clang, OS);
 }
 // Generate the implementation section for the enumeration in the directive
 // language
@@ -1308,8 +1308,8 @@ static void emitDirectivesFlangImpl(const DirectiveLanguage &DirLang,
 
 static void generateClauseClassMacro(const DirectiveLanguage &DirLang,
                                      raw_ostream &OS) {
-  // Generate macros style information for legacy code in tsuki
-  IfDefEmitter Scope(OS, "GEN_TSUKI_CLAUSE_CLASS");
+  // Generate macros style information for legacy code in clang
+  IfDefEmitter Scope(OS, "GEN_CLANG_CLAUSE_CLASS");
 
   StringRef Prefix = DirLang.getClausePrefix();
 
@@ -1339,7 +1339,7 @@ static void generateClauseClassMacro(const DirectiveLanguage &DirLang,
 
   for (const Clause C : DirLang.getClauses()) {
     std::string Name = C.getFormattedName();
-    if (C.getTsukiClass().empty()) { // NO_CLASS
+    if (C.getClangClass().empty()) { // NO_CLASS
       if (C.isImplicit()) {
         OS << "__IMPLICIT_CLAUSE_NO_CLASS(" << Name << ", \"" << Name
            << "\")\n";
@@ -1349,9 +1349,9 @@ static void generateClauseClassMacro(const DirectiveLanguage &DirLang,
     } else { // CLASS
       if (C.isImplicit()) {
         OS << "__IMPLICIT_CLAUSE_CLASS(" << Name << ", \"" << Name << "\", "
-           << C.getTsukiClass() << ")\n";
+           << C.getClangClass() << ")\n";
       } else {
-        OS << "__CLAUSE(" << Name << ", " << C.getTsukiClass() << ")\n";
+        OS << "__CLAUSE(" << Name << ", " << C.getClangClass() << ")\n";
       }
     }
   }
@@ -1433,7 +1433,7 @@ static void emitDirectivesImpl(const RecordKeeper &Records, raw_ostream &OS) {
 
   emitDirectivesFlangImpl(DirLang, OS);
 
-  emitDirectivesTsukiImpl(DirLang, OS);
+  emitDirectivesClangImpl(DirLang, OS);
 
   generateClauseClassMacro(DirLang, OS);
 

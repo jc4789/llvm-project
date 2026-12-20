@@ -1,6 +1,6 @@
 // Build with "cl.exe /Zi /GR- /GX- every-array.cpp /link /debug /nodefaultlib /entry:main"
 
-// tsuki-format off
+// clang-format off
 void *__purecall = 0;
 
 void __cdecl operator delete(void *,unsigned int) {}

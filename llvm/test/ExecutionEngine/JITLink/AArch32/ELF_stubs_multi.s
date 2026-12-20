@@ -35,7 +35,7 @@ test_stub_arm:
 
 # This test is executable with both, Arm and Thumb `ext` functions. It only has
 # to return (directly to main) with `bx lr`. For example:
-#   > echo "void ext() {}" | tsuki -target armv7-linux-gnueabihf -o ext-arm.o -c -xc -
+#   > echo "void ext() {}" | clang -target armv7-linux-gnueabihf -o ext-arm.o -c -xc -
 #   > llvm-jitlink ext-arm.o out.o
 #
 	.globl	main

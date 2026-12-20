@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
+// RUN: %clang_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
 // This test fails on powerpc64 BE (VMA=44), it does not appear to be
 // a functional problem, but the Tsan report is missing some info.
 // XFAIL: target=powerpc64-unknown-linux-gnu{{.*}}

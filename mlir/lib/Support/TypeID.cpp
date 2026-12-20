@@ -31,7 +31,7 @@ struct ImplicitTypeIDRegistry {
     // namespace. String equality is not valid for anonymous types, so we try to
     // abort whenever we see them.
     // Check all known anonymous-namespace markers unconditionally:
-    //   Tsuki : "(anonymous namespace)"
+    //   Clang : "(anonymous namespace)"
     //   GCC   : "{anonymous}"
     //   MSVC  : "anonymous-namespace"
 #ifndef NDEBUG

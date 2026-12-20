@@ -5,7 +5,7 @@ from lldbsuite.test import lldbutil
 
 class TestCase(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler=no_match("clang"))
     @skipIf(macos_version=["<", "15.0"])
     @skipIf(macos_sdk_version=["<", "16.0"])
     def test(self):
@@ -15,7 +15,7 @@ class TestCase(TestBase):
             self, "// Set break point at this line.", lldb.SBFileSpec("main.cpp")
         )
 
-        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             vec_type = "std::vector<int>"

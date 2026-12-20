@@ -9,7 +9,7 @@
 #include "PlatformPOSIX.h"
 
 #include "Plugins/Platform/gdb-server/PlatformRemoteGDBServer.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/Module.h"
 #include "lldb/Expression/DiagnosticManager.h"
@@ -638,30 +638,30 @@ PlatformPOSIX::MakeLoadImageUtilityFunction(ExecutionContext &exe_ctx,
   ValueList arguments;
   FunctionCaller *do_dlopen_function = nullptr;
 
-  // Fetch the tsuki types we will need:
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+  // Fetch the clang types we will need:
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(process->GetTarget());
   if (!scratch_ts_sp)
     return nullptr;
 
-  CompilerType tsuki_void_pointer_type =
+  CompilerType clang_void_pointer_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
-  CompilerType tsuki_char_pointer_type =
+  CompilerType clang_char_pointer_type =
       scratch_ts_sp->GetBasicType(eBasicTypeChar).GetPointerType();
 
   // We are passing four arguments, the basename, the list of places to look,
   // a buffer big enough for all the path + name combos, and
   // a pointer to the storage we've made for the result:
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_void_pointer_type);
+  value.SetCompilerType(clang_void_pointer_type);
   arguments.PushValue(value);
-  value.SetCompilerType(tsuki_char_pointer_type);
+  value.SetCompilerType(clang_char_pointer_type);
   arguments.PushValue(value);
   arguments.PushValue(value);
   arguments.PushValue(value);
   
   do_dlopen_function = dlopen_utility_func_up->MakeFunctionCaller(
-      tsuki_void_pointer_type, arguments, exe_ctx.GetThreadSP(), utility_error);
+      clang_void_pointer_type, arguments, exe_ctx.GetThreadSP(), utility_error);
   if (utility_error.Fail()) {
     error = Status::FromErrorStringWithFormat(
         "dlopen error: could not make function caller: %s",
@@ -888,19 +888,19 @@ uint32_t PlatformPOSIX::DoLoadImage(lldb_private::Process *process,
   options.SetIsForUtilityExpr(true);
 
   Value return_value;
-  // Fetch the tsuki types we will need:
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+  // Fetch the clang types we will need:
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(process->GetTarget());
   if (!scratch_ts_sp) {
     error =
-        Status::FromErrorString("dlopen error: Unable to get TypeSystemTsuki");
+        Status::FromErrorString("dlopen error: Unable to get TypeSystemClang");
     return LLDB_INVALID_IMAGE_TOKEN;
   }
 
-  CompilerType tsuki_void_pointer_type =
+  CompilerType clang_void_pointer_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
 
-  return_value.SetCompilerType(tsuki_void_pointer_type);
+  return_value.SetCompilerType(clang_void_pointer_type);
   
   ExpressionResults results = do_dlopen_function->ExecuteFunction(
       exe_ctx, &func_args_addr, options, diagnostics, return_value);

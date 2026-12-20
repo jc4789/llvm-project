@@ -1,6 +1,0 @@
-# REQUIRES: asserts
-# RUN: %tsuki --version 2>&1 | FileCheck %s
-
-# CHECK: tsuki version
-# When assertions are enabled, we should have a build configuration line that reflects that
-# CHECK: Build config: {{.*}}+assertions

@@ -30,12 +30,12 @@ attributes #0 = { vscale_range(1,16) "target-cpu"="generic" "target-features"="+
 !llvm.module.flags = !{!2, !3, !7}
 !llvm.ident = !{!8}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 17.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 17.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "/app/example.c", directory: "/app")
 !2 = !{i32 7, !"Dwarf Version", i32 4}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !7 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!8 = !{!"tsuki version 17.0.0"}
+!8 = !{!"clang version 17.0.0"}
 !9 = distinct !DISubprogram(name: "square", scope: !10, file: !10, line: 1, type: !11, scopeLine: 1, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !17)
 !10 = !DIFile(filename: "example.c", directory: "/app")
 !11 = !DISubroutineType(types: !12)

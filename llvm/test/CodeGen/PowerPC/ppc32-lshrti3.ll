@@ -36,4 +36,4 @@ attributes #0 = { nounwind uwtable "less-precise-fpmad"="false" "frame-pointer"=
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.5.0 (213754)"}
+!0 = !{!"clang version 3.5.0 (213754)"}

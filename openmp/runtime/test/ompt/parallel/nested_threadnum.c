@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-compile-and-run | %sort-threads | FileCheck %s
 // REQUIRES: ompt
-// tsuki-format on
+// clang-format on
 #include <omp.h>
 #include "callback.h"
 
@@ -14,7 +14,7 @@ int main() {
     { print_frame(0); }
   }
 
-  // tsuki-format off
+  // clang-format off
   // CHECK: 0: NULL_POINTER=[[NULL:.*$]]
 
   // CHECK: {{^}}[[MASTER_ID:[0-9]+]]: ompt_event_parallel_begin:
@@ -60,7 +60,7 @@ int main() {
   // CHECK-SAME: thread_num=[[INNER_THREAD_NUM4:[0-9]+]]
   // CHECK: {{^}}[[WORKER_ID3]]: ompt_event_implicit_task_end
   // CHECK-SAME: thread_num=[[INNER_THREAD_NUM4]]
-  // tsuki-format on
+  // clang-format on
 
   return 0;
 }

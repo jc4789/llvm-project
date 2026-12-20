@@ -63,8 +63,8 @@ int main(int argc, const char **argv) {
                                    "compiler\n";
   }
 
-  llvm::SmallString<256> TsukiExe{llvm::sys::path::parent_path(SelfExe)};
-  llvm::sys::path::append(TsukiExe, "tsuki");
+  llvm::SmallString<256> ClangExe{llvm::sys::path::parent_path(SelfExe)};
+  llvm::sys::path::append(ClangExe, "clang");
 
   llvm::ArrayRef<const char *> AllArgs(argv, static_cast<size_t>(argc));
   bool hasDashO = AllArgs.size() > 1 &&
@@ -76,16 +76,16 @@ int main(int argc, const char **argv) {
   // `-E`: Invoke the preprocessor
   // `-P`: No #line directives
   // `-D..`: Preprocessor definitions that CMake probes
-  // `-fgnuc-version=0`: Prevent tsuki from implicitly defining __GNUC__;
+  // `-fgnuc-version=0`: Prevent clang from implicitly defining __GNUC__;
   //                     CMake's CMakeFortranCompilerId.F.in checks
   //                     __GNUC__before __flang__, so without this flag the
   //                     compiler is misidentified as GNU.
-  // `-x c`: Usually Tsuki would forward Fortran files to gfortran; Interpret as
-  //         C for tsuki to preprocess the files itself
+  // `-x c`: Usually Clang would forward Fortran files to gfortran; Interpret as
+  //         C for clang to preprocess the files itself
   // `-o`: -E by default emits to stdout, but CMake expects a new file to appear
   //       in the cwd
   llvm::SmallVector<llvm::StringRef, 32> Args;
-  Args.append({TsukiExe, "-E", "-P", "-D__flang__=1",
+  Args.append({ClangExe, "-E", "-P", "-D__flang__=1",
       "-D__flang_major__=" FLANG_VERSION_MAJOR_STRING,
       "-D__flang_minor__=" FLANG_VERSION_MINOR_STRING,
       "-D__flang_patchlevel__=" FLANG_VERSION_PATCHLEVEL_STRING,
@@ -103,7 +103,7 @@ int main(int argc, const char **argv) {
     Args.append({"-o", "a.out"});
 
   std::string ErrMsg;
-  int RC = llvm::sys::ExecuteAndWait(TsukiExe, Args, /*Env=*/std::nullopt,
+  int RC = llvm::sys::ExecuteAndWait(ClangExe, Args, /*Env=*/std::nullopt,
       /*Redirects=*/{}, /*SecondsToWait=*/0, /*MemoryLimit=*/0, &ErrMsg);
   if (RC < 0)
     fail(ErrMsg);

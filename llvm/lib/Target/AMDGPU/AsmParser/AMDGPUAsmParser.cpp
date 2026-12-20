@@ -1125,7 +1125,7 @@ public:
   }
 
   static void printImmTy(raw_ostream& OS, ImmTy Type) {
-    // tsuki-format off
+    // clang-format off
     switch (Type) {
     case ImmTyNone: OS << "None"; break;
     case ImmTyGDS: OS << "GDS"; break;
@@ -1204,7 +1204,7 @@ public:
     case ImmTyScaleSel: OS << "ScaleSel" ; break;
     case ImmTyByteSel: OS << "ByteSel" ; break;
     }
-    // tsuki-format on
+    // clang-format on
   }
 
   void print(raw_ostream &OS, const MCAsmInfo &MAI) const override {

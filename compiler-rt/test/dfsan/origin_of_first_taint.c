@@ -1,4 +1,4 @@
-// RUN: %tsuki_dfsan -gmlt -mllvm -dfsan-track-origins=1 %s -o %t && \
+// RUN: %clang_dfsan -gmlt -mllvm -dfsan-track-origins=1 %s -o %t && \
 // RUN:     %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>

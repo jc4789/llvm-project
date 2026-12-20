@@ -15,7 +15,7 @@ debug information that can be consumed by debuggers and other tools.  Since
 officially supported APIs exist on Windows for querying debug information from
 PDBs even without the user understanding the internals of the file format, a
 large ecosystem of tools has been built for Windows to consume this format.  In
-order for Tsuki to be able to generate programs that can interoperate with these
+order for Clang to be able to generate programs that can interoperate with these
 tools, it is necessary for us to generate PDB files ourselves.
 
 At the same time, LLVM has a long history of being able to cross-compile from

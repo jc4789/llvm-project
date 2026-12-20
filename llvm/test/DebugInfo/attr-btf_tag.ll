@@ -15,7 +15,7 @@
 ;     return arg->a;
 ;   }
 ; Compilation flag:
-;   tsuki -target x86_64 -g -S -emit-llvm t.c
+;   clang -target x86_64 -g -S -emit-llvm t.c
 
 %struct.t1 = type { i32 }
 
@@ -103,7 +103,7 @@ attributes #1 = { nofree nosync nounwind readnone speculatable willreturn }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "g1", scope: !2, file: !3, line: 8, type: !6, isLocal: false, isDefinition: true, annotations: !7)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 13.0.0 (https://github.com/llvm/llvm-project.git 305231a4f71b68945b4dd92925c76ff49e377c86)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 13.0.0 (https://github.com/llvm/llvm-project.git 305231a4f71b68945b4dd92925c76ff49e377c86)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/tmp/home/yhs/work/tests/llvm/btf_tag")
 !4 = !{}
 !5 = !{!0}
@@ -116,7 +116,7 @@ attributes #1 = { nofree nosync nounwind readnone speculatable willreturn }
 !12 = !{i32 1, !"wchar_size", i32 4}
 !13 = !{i32 7, !"uwtable", i32 1}
 !14 = !{i32 7, !"frame-pointer", i32 2}
-!15 = !{!"tsuki version 13.0.0 (https://github.com/llvm/llvm-project.git 305231a4f71b68945b4dd92925c76ff49e377c86)"}
+!15 = !{!"clang version 13.0.0 (https://github.com/llvm/llvm-project.git 305231a4f71b68945b4dd92925c76ff49e377c86)"}
 !16 = distinct !DISubprogram(name: "foo", scope: !3, file: !3, line: 10, type: !17, scopeLine: 10, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !4, annotations: !7)
 !17 = !DISubroutineType(types: !18)
 !18 = !{!6, !19}

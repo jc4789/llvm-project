@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -O0 -w %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O0 -w %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 // Checks that concurrent reports will not trigger false "nested bug" reports.
 // Regression test for https://github.com/google/sanitizers/issues/858

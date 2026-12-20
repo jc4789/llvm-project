@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: msvc
 
 // RUN: %build --compiler=msvc --nodefaultlib -o %t.exe -- %S/ast-functions.cpp

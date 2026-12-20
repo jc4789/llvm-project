@@ -15,7 +15,7 @@
 #include "src/__support/time/clock_gettime.h"
 
 namespace LIBC_NAMESPACE_DECL {
-// avoid inconsitent tsuki-format behavior
+// avoid inconsitent clang-format behavior
 using time_ptr_t = time_t *;
 LLVM_LIBC_FUNCTION(time_t, time, (time_ptr_t tp)) {
   struct timespec ts;

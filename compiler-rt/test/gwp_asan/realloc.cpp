@@ -1,11 +1,11 @@
 // REQUIRES: gwp_asan
-// RUN: %tsukixx_gwp_asan %s -o %t -DTEST_MALLOC
+// RUN: %clangxx_gwp_asan %s -o %t -DTEST_MALLOC
 // RUN: %expect_crash %run %t 2>&1 | FileCheck %s --check-prefix CHECK-MALLOC
 
 // Check both C++98 and C.
-// RUN: %tsukixx_gwp_asan -std=c++98 %s -o %t -DTEST_FREE
+// RUN: %clangxx_gwp_asan -std=c++98 %s -o %t -DTEST_FREE
 // RUN: %expect_crash %run %t 2>&1 | FileCheck %s --check-prefix CHECK-FREE
-// RUN: cp %s %t.c && %tsuki_gwp_asan %t.c -o %t -DTEST_FREE
+// RUN: cp %s %t.c && %clang_gwp_asan %t.c -o %t -DTEST_FREE
 // RUN: %expect_crash %run %t 2>&1 | FileCheck %s --check-prefix CHECK-FREE
 
 // Ensure GWP-ASan stub implementation of realloc() in Scudo works to-spec. In

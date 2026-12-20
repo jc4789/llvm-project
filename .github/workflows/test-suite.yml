@@ -1,6 +1,6 @@
-# When /test-suite is commented on a PR, checks out the PR, builds tsuki and
+# When /test-suite is commented on a PR, checks out the PR, builds clang and
 # then the test-suite in several configurations. It then checks out the base of
-# the PR, builds tsuki and the test-suite again, and then uploads the diff of
+# the PR, builds clang and the test-suite again, and then uploads the diff of
 # the codegen.
 
 name: Diff test-suite codegen
@@ -61,7 +61,7 @@ jobs:
       - permission-check
     env:
       # llvm-nm/llvm-ar/llvm-ranlib are needed for the microbenchmarks
-      NINJA_TARGETS: tsuki lld llvm-size llvm-nm llvm-ar llvm-ranlib
+      NINJA_TARGETS: clang lld llvm-size llvm-nm llvm-ar llvm-ranlib
     steps:
       - name: Get pull request
         id: get-pr
@@ -115,10 +115,10 @@ jobs:
 
           sudo apt-get update
           sudo apt-get install -y cmake tcl libc6-dev-arm64-cross libc6-dev-riscv64-cross libgcc-14-dev-arm64-cross libgcc-14-dev-riscv64-cross libstdc++-14-dev-arm64-cross libstdc++-14-dev-riscv64-cross python3-pandas python3-tabulate
-      - name: Configure Tsuki
+      - name: Configure Clang
         run: cmake -B build -C $SCRIPTS_DIR/llvm.cmake llvm -GNinja
         working-directory: llvm-project
-      - name: Build Tsuki @ head
+      - name: Build Clang @ head
         run: ninja -C build $NINJA_TARGETS
         working-directory: llvm-project
       - name: Configure and build test-suite @ head
@@ -127,7 +127,7 @@ jobs:
           configure-and-build.sh armv9-a-O3-head $SCRIPTS_DIR/aarch64.cmake
           configure-and-build.sh x86-64-v3-O3-head $SCRIPTS_DIR/x86_64.cmake
         working-directory: llvm-test-suite
-      - name: Build Tsuki @ base
+      - name: Build Clang @ base
         run: git checkout $BASE_SHA && ninja -C build $NINJA_TARGETS
         working-directory: llvm-project
       - name: Configure and build test-suite @ base

@@ -16,7 +16,7 @@ class TestCPPBreakpointLocations(TestBase):
         self.do_test(dict())
 
     @expectedFailureAll(oslist=["windows"], bugnumber="llvm.org/pr24764")
-    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler=no_match("clang"))
     @skipIf(compiler_version=["<", "15.0"])
     def test_simple_template_names(self):
         self.do_test(dict(CFLAGS_EXTRAS="-gsimple-template-names"))

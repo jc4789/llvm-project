@@ -1,4 +1,4 @@
-// RUN: %tsuki_pgogen -o %t %s
+// RUN: %clang_pgogen -o %t %s
 // RUN: env LLVM_PROFILE_FILE="%t.d/%m.profraw"
 // RUN: rm -fr %t.d
 // RUN: %run %t %t.d

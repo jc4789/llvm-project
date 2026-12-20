@@ -98,7 +98,7 @@ inline constexpr unsequenced_policy unseq{__disable_user_instantiations_tag{}};
 
 _LIBCPP_DIAGNOSTIC_PUSH
 #    if __has_warning("-Winvalid-specialization")
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
 #    endif
 template <>
 inline constexpr bool is_execution_policy_v<execution::sequenced_policy> = true;
@@ -128,7 +128,7 @@ inline constexpr bool __is_unsequenced_execution_policy_impl<execution::parallel
 #    if _LIBCPP_STD_VER >= 20
 _LIBCPP_DIAGNOSTIC_PUSH
 #      if __has_warning("-Winvalid-specialization")
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
 #      endif
 template <>
 inline constexpr bool is_execution_policy_v<execution::unsequenced_policy> = true;

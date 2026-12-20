@@ -1,5 +1,5 @@
-// RUN: %tsukixx_asan -arch x86_64 -arch x86_64h -g -O0 %s -c -o %t.o.fat
-// RUN: %tsukixx_asan -arch x86_64 -arch x86_64h -g %t.o.fat -o %t.fat
+// RUN: %clangxx_asan -arch x86_64 -arch x86_64h -g -O0 %s -c -o %t.o.fat
+// RUN: %clangxx_asan -arch x86_64 -arch x86_64h -g %t.o.fat -o %t.fat
 
 // RUN: lipo %t.fat -thin    x86_64  -output %t.thin.x86_64  && lipo %t.thin.x86_64  -info | FileCheck %s --check-prefix=CHECK-LIPO-THIN-X86_64
 // RUN: lipo %t.fat -thin    x86_64h -output %t.thin.x86_64h && lipo %t.thin.x86_64h -info | FileCheck %s --check-prefix=CHECK-LIPO-THIN-X86_64H

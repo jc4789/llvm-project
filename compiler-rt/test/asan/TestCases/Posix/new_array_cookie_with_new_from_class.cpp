@@ -1,6 +1,6 @@
 // Test that we do not poison the array cookie if the operator new is defined
 // inside the class.
-// RUN: %tsukixx_asan  %s -o %t && %run %t
+// RUN: %clangxx_asan  %s -o %t && %run %t
 
 #include <new>
 #include <stdlib.h>

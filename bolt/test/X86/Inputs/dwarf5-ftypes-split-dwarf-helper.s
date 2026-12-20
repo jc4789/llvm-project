@@ -1,4 +1,4 @@
-# tsuki++ helper.cpp -g2 -gsplit-dwarf=split -gdwarf-5 -fdebug-types-section -S
+# clang++ helper.cpp -g2 -gsplit-dwarf=split -gdwarf-5 -fdebug-types-section -S
 # int foo() {
 #   return 0;
 # }
@@ -97,7 +97,7 @@ _Z3foov:                                # @_Z3foov
 .Linfo_string2:
 	.asciz	"int"                           # string offset=12
 .Linfo_string3:
-	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git c8bb7c234c6814b80e2be27eba9718de7ab1ad79)" # string offset=16
+	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git c8bb7c234c6814b80e2be27eba9718de7ab1ad79)" # string offset=16
 .Linfo_string4:
 	.asciz	"helper.cpp"                    # string offset=121
 .Linfo_string5:
@@ -219,7 +219,7 @@ _Z3foov:                                # @_Z3foov
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git c8bb7c234c6814b80e2be27eba9718de7ab1ad79)"
+	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git c8bb7c234c6814b80e2be27eba9718de7ab1ad79)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

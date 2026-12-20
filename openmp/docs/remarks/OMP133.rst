@@ -31,7 +31,7 @@ regions. This is typically coupled with the :ref:`OMP132 <omp132>` remark.
 
 .. code-block:: console
 
-   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass-analysis=openmp-opt omp133.cpp
+   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass-analysis=openmp-opt omp133.cpp
    omp133.cpp:6:5: remark: Call may contain unknown parallel regions. Use
    `[[omp::assume("omp_no_parallelism")]]` to override. [OMP133]
    setup();
@@ -59,7 +59,7 @@ specialized state machine.
 
 .. code-block:: console
 
-   $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp133.cpp
+   $ clang++ -fopenmp -fopenmp-targets=nvptx64 -O2 -Rpass=openmp-opt omp133.cpp
    omp133.cpp:4:1: remark: Rewriting generic-mode kernel with a customized state machine. [OMP131]
    #pragma omp target
    ^

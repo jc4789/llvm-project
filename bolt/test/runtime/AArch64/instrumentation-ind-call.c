@@ -7,14 +7,14 @@ int add(int a, int b) { return a + b; }
 int getConst(int a, int b) { return 0xaa55; }
 
 void foo() {
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile("stp x29, x30, [sp, #-16]!\n"
                      "adrp x0, getConst\n"
                      "add x0, x0, :lo12:getConst\n"
                      "blr x0\n"
                      "ldp x29, x30, [sp], #16\n"
                      :::);
-  // tsuki-format on
+  // clang-format on
   return;
 }
 
@@ -29,7 +29,7 @@ int main() {
 /*
 REQUIRES: system-linux,bolt-runtime
 
-RUN: %tsuki %cflags %s -o %t.exe -Wl,-q -no-pie -fpie
+RUN: %clang %cflags %s -o %t.exe -Wl,-q -no-pie -fpie
 RUN: llvm-objdump --disassemble-symbols=main %t.exe \
 RUN:   | FileCheck %s --check-prefix=CHECKINDIRECTREG
 

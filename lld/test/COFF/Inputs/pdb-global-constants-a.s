@@ -52,7 +52,7 @@ main:                                   # @main
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"tsuki version 9.0.0 (https://github.com/llvm/llvm-project.git ad522e17b285b1f2667163d52da5abf0968ec650)" # Null-terminated compiler version string
+	.asciz	"clang version 9.0.0 (https://github.com/llvm/llvm-project.git ad522e17b285b1f2667163d52da5abf0968ec650)" # Null-terminated compiler version string
 	.p2align	2
 .Ltmp5:
 .Ltmp3:

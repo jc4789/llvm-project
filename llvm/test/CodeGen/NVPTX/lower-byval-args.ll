@@ -957,5 +957,5 @@ attributes #2 = { nocallback nofree nounwind willreturn memory(argmem: write) }
 !1 = !{i32 1, !"wchar_size", i32 4}
 !2 = !{i32 4, !"nvvm-reflect-ftz", i32 0}
 !3 = !{i32 7, !"frame-pointer", i32 2}
-!20 = !{!"tsuki version 20.0.0git"}
-!21 = !{!"tsuki version 3.8.0 (tags/RELEASE_380/final)"}
+!20 = !{!"clang version 20.0.0git"}
+!21 = !{!"clang version 3.8.0 (tags/RELEASE_380/final)"}

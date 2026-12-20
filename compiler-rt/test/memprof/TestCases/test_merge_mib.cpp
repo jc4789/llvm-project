@@ -1,7 +1,7 @@
 // Check that merging of MIB info (min/max size and access counts specifically)
 // is done correctly.
 
-// RUN: %tsukixx_memprof -O0 %s -o %t
+// RUN: %clangxx_memprof -O0 %s -o %t
 // RUN: %env_memprof_opts=print_text=true:log_path=stderr %run %t 2>&1 | FileCheck %s
 
 // This is actually:

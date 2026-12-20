@@ -8,6 +8,6 @@ add_lldb_library(lldbPluginInstrumentationRuntimeBoundsSafety PLUGIN
     lldbTarget
     lldbPluginInstrumentationRuntimeUtility
 
-  TSUKI_LIBS
-    tsukiCodeGen
+  CLANG_LIBS
+    clangCodeGen
   )

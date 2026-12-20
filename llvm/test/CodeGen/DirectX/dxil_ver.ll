@@ -17,4 +17,4 @@ target triple = "dxil-pc-shadermodel6.3-library"
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 1, i32 1}
-!2 = !{!"tsuki version 15.0.0 (https://github.com/llvm/llvm-project 71de12113a0661649ecb2f533fba4a2818a1ad68)"}
+!2 = !{!"clang version 15.0.0 (https://github.com/llvm/llvm-project 71de12113a0661649ecb2f533fba4a2818a1ad68)"}

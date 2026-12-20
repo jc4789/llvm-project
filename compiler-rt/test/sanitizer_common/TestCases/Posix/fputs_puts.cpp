@@ -1,4 +1,4 @@
-// RUN: %tsukixx -g %s -o %t && %run %t | FileCheck %s
+// RUN: %clangxx -g %s -o %t && %run %t | FileCheck %s
 // CHECK: {{^foobar$}}
 
 #include <assert.h>

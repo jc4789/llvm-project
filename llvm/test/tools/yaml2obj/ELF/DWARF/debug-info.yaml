@@ -804,7 +804,7 @@ DWARF:
 ## The handwritten DIEs should look like:
 
 ## 0x0000000b: DW_TAG_compile_unit [1] *
-##               DW_AT_producer [DW_FORM_strp]        ( .debug_str[0x00000000] = "tsuki version 10.0.0 ")
+##               DW_AT_producer [DW_FORM_strp]        ( .debug_str[0x00000000] = "clang version 10.0.0 ")
 ##               DW_AT_language [DW_FORM_data2]       (DW_LANG_C99)
 ##               DW_AT_name [DW_FORM_strp]            ( .debug_str[0x00000016] = "hello.c")
 ##               DW_AT_stmt_list [DW_FORM_sec_offset] (0x00000000)
@@ -824,7 +824,7 @@ FileHeader:
   Type:  ET_EXEC
 DWARF:
   debug_str:
-    - "tsuki version 10.0.0 "
+    - "clang version 10.0.0 "
     - "hello.c"
     - "/home/v/x/llvm/playground"
     - "main"

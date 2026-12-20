@@ -1,8 +1,8 @@
-// RUN: %tsukixx_asan -O0 %s -o %t
+// RUN: %clangxx_asan -O0 %s -o %t
 // RUN: %env_asan_opts=allocator_may_return_null=0 not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-ABORT
 // RUN: %env_asan_opts=allocator_may_return_null=1 %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-RETURN-NULL
 
-// RUN: %tsukixx_asan -O0 %s -o %t -DUSER_FUNCTION
+// RUN: %clangxx_asan -O0 %s -o %t -DUSER_FUNCTION
 // RUN: %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-RETURN-NULL
 
 #if USER_FUNCTION

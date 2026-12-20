@@ -30,7 +30,7 @@ Writer::SectionHeader Writer::createSectionHeader(const Section &S,
     SectionSize += getULEB128Size(S.Name.size()) + S.Name.size();
   // If we read this section from an object file, use its original size for the
   // padding of the LEB value to avoid changing the file size. Otherwise, pad
-  // out to 5 bytes to make it predictable, and match the behavior of tsuki.
+  // out to 5 bytes to make it predictable, and match the behavior of clang.
   unsigned HeaderSecSizeEncodingLen = S.HeaderSecSizeEncodingLen.value_or(5);
   encodeULEB128(SectionSize, OS, HeaderSecSizeEncodingLen);
   if (HasName) {

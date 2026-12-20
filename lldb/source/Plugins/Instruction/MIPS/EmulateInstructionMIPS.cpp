@@ -1178,7 +1178,7 @@ bool EmulateInstructionMIPS::Emulate_ADDiu(llvm::MCInst &insn) {
   dst = m_reg_info->getEncodingValue(insn.getOperand(0).getReg());
   src = m_reg_info->getEncodingValue(insn.getOperand(1).getReg());
 
-  // If immediate value is greater then 2^16 - 1 then tsuki generate LUI,
+  // If immediate value is greater then 2^16 - 1 then clang generate LUI,
   // ADDIU, SUBU instructions in prolog. Example lui    $1, 0x2 addiu $1, $1,
   // -0x5920 subu  $sp, $sp, $1 In this case, ADDIU dst and src will be same
   // and not equal to sp

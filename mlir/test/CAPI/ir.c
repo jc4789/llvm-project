@@ -188,7 +188,7 @@ MlirModule makeAndDumpAdd(MlirContext ctx, MlirLocation location) {
 
   MlirOperation module = mlirModuleGetOperation(moduleOp);
   mlirOperationDump(module);
-  // tsuki-format off
+  // clang-format off
   // CHECK: module {
   // CHECK:   func @add(%[[ARG0:.*]]: memref<?xf32>, %[[ARG1:.*]]: memref<?xf32>) {
   // CHECK:     %[[C0:.*]] = arith.constant 0 : index
@@ -203,7 +203,7 @@ MlirModule makeAndDumpAdd(MlirContext ctx, MlirLocation location) {
   // CHECK:     return
   // CHECK:   }
   // CHECK: }
-  // tsuki-format on
+  // clang-format on
 
   return moduleOp;
 }
@@ -319,7 +319,7 @@ int collectStats(MlirOperation operation) {
   fprintf(stderr, "Number of values: %u\n", stats.numValues);
   fprintf(stderr, "Number of block arguments: %u\n", stats.numBlockArguments);
   fprintf(stderr, "Number of op results: %u\n", stats.numOpResults);
-  // tsuki-format off
+  // clang-format off
   // CHECK-LABEL: @stats
   // CHECK: Number of operations: 12
   // CHECK: Number of attributes: 5
@@ -328,7 +328,7 @@ int collectStats(MlirOperation operation) {
   // CHECK: Number of values: 9
   // CHECK: Number of block arguments: 3
   // CHECK: Number of op results: 6
-  // tsuki-format on
+  // clang-format on
   return 0;
 }
 
@@ -373,7 +373,7 @@ static void printFirstOfEach(MlirContext ctx, MlirOperation operation) {
   fprintf(stderr, "First operation: ");
   mlirOperationPrint(operation, printToStderr, NULL);
   fprintf(stderr, "\n");
-  // tsuki-format off
+  // clang-format off
   // CHECK:   %[[C0:.*]] = arith.constant 0 : index
   // CHECK:   %[[DIM:.*]] = memref.dim %{{.*}}, %[[C0]] : memref<?xf32>
   // CHECK:   %[[C1:.*]] = arith.constant 1 : index
@@ -385,7 +385,7 @@ static void printFirstOfEach(MlirContext ctx, MlirOperation operation) {
   // CHECK:   }
   // CHECK: return
   // CHECK: First operation: {{.*}} = arith.constant 0 : index
-  // tsuki-format on
+  // clang-format on
 
   // Get the operation name and print it.
   MlirIdentifier ident = mlirOperationGetName(operation);
@@ -488,9 +488,9 @@ static void printFirstOfEach(MlirContext ctx, MlirOperation operation) {
   MlirAsmState state = mlirAsmStateCreateForOperation(parentOperation, flags);
   mlirOperationPrintWithState(operation, state, printToStderr, NULL);
   fprintf(stderr, "\n");
-  // tsuki-format off
+  // clang-format off
   // CHECK: Op print with all flags: %{{.*}} = "arith.constant"() <{value = 0 : index}> {elts = dense_resource<__elided__> : tensor<4xi32>} : () -> index loc(unknown)
-  // tsuki-format on
+  // clang-format on
 
   mlirOpPrintingFlagsDestroy(flags);
   flags = mlirOpPrintingFlagsCreate();
@@ -498,11 +498,11 @@ static void printFirstOfEach(MlirContext ctx, MlirOperation operation) {
   fprintf(stderr, "Op print with skip regions flag: ");
   mlirOperationPrintWithFlags(function, flags, printToStderr, NULL);
   fprintf(stderr, "\n");
-  // tsuki-format off
+  // clang-format off
   // CHECK: Op print with skip regions flag: func.func @add(%[[ARG0:.*]]: memref<?xf32>, %[[ARG1:.*]]: memref<?xf32>)
   // CHECK-NOT: constant
   // CHECK-NOT: return
-  // tsuki-format on
+  // clang-format on
 
   fprintf(stderr, "With state: |");
   mlirValuePrintAsOperand(value, state, printToStderr, NULL);
@@ -611,7 +611,7 @@ static void buildWithInsertionsAndPrint(MlirContext ctx) {
   mlirOperationDump(op);
   mlirOperationDestroy(op);
   mlirContextSetAllowUnregisteredDialects(ctx, false);
-  // tsuki-format off
+  // clang-format off
   // CHECK-LABEL:  "insertion.order.test"
   // CHECK:      ^{{.*}}(%{{.*}}: i1
   // CHECK:        "dummy.op1"
@@ -626,7 +626,7 @@ static void buildWithInsertionsAndPrint(MlirContext ctx) {
   // CHECK:        "dummy.op6"
   // CHECK:      ^{{.*}}(%{{.*}}: i4
   // CHECK:        "dummy.op7"
-  // tsuki-format on
+  // clang-format on
 }
 
 /// Creates operations with type inference and tests various failure modes.
@@ -2236,7 +2236,7 @@ int testSymbolTable(MlirContext ctx) {
 
   mlirOperationDump(mlirModuleGetOperation(module));
   mlirOperationDump(mlirModuleGetOperation(otherModule));
-  // tsuki-format off
+  // clang-format off
   // CHECK-LABEL: @testSymbolTable
   // CHECK: module
   // CHECK:   func private @foo
@@ -2245,7 +2245,7 @@ int testSymbolTable(MlirContext ctx) {
   // CHECK: module
   // CHECK-NOT: @qux
   // CHECK-NOT: @foo
-  // tsuki-format on
+  // clang-format on
 
   mlirSymbolTableDestroy(symbolTable);
   mlirModuleDestroy(module);

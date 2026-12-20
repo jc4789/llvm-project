@@ -32,4 +32,4 @@ attributes #0 = { inaccessiblemem_or_argmemonly }
 !0 = !{i32 2, !"SDK Version", [2 x i32] [i32 10, i32 14]}
 !1 = !{i32 1, !"wchar_size", i32 4}
 !2 = !{i32 7, !"PIC Level", i32 2}
-!3 = !{!"Apple LLVM version 10.0.1 (tsuki-1001.0.46.4)"}
+!3 = !{!"Apple LLVM version 10.0.1 (clang-1001.0.46.4)"}

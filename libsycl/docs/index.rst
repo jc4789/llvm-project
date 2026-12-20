@@ -74,7 +74,7 @@ To build LLVM with libsycl runtime enabled the following script can be used.
   mkdir -p $installprefix
 
   cmake -G Ninja -S $llvm/llvm -B $build_llvm \
-        -DLLVM_ENABLE_PROJECTS="tsuki" \
+        -DLLVM_ENABLE_PROJECTS="clang" \
         -DLLVM_INSTALL_UTILS=ON \
         -DCMAKE_INSTALL_PREFIX=$installprefix \
         -DLLVM_ENABLE_RUNTIMES="offload;openmp;libsycl" \
@@ -118,7 +118,7 @@ TODO for added SYCL classes
   * ctors that accepts context (blocked by lack of liboffload support)
   * nd_range kernel submissions
   * cross-context events wait (host tasks are needed)
-  * implement check if lambda arguments are device copyable (requires tsuki support of corresponding builtins) unless FE will fully cover it
+  * implement check if lambda arguments are device copyable (requires clang support of corresponding builtins) unless FE will fully cover it
   * kernel instantiating on host (debugging purposes)
 
 * ``property_list``: to fully implement and integrate with existing SYCL runtime classes supporting it

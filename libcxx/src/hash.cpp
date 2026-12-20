@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wtautological-constant-out-of-range-compare")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wtautological-constant-out-of-range-compare")
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS

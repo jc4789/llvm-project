@@ -7,7 +7,7 @@
 ;     return data.a + 20;
 ;   }
 ; Compilation flag:
-;   tsuki -target bpf -O2 -S -emit-llvm test.c
+;   clang -target bpf -O2 -S -emit-llvm test.c
 
 %struct.t1 = type { i32 }
 

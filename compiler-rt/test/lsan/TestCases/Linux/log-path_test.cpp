@@ -1,4 +1,4 @@
-// RUN: %tsukixx_lsan %s -o %t
+// RUN: %clangxx_lsan %s -o %t
 // The globs below do not work in the lit shell.
 
 // Regular run.

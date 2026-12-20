@@ -3,13 +3,13 @@
 
 Example RUN lines in .c/.cc test files:
 
-// RUN: %tsuki -emit-llvm -S %s -o - -O2 | FileCheck %s
-// RUN: %tsukixx -emit-llvm -S %s -o - -O2 | FileCheck -check-prefix=CHECK-A %s
+// RUN: %clang -emit-llvm -S %s -o - -O2 | FileCheck %s
+// RUN: %clangxx -emit-llvm -S %s -o - -O2 | FileCheck -check-prefix=CHECK-A %s
 
 Usage:
 
 % utils/update_cc_test_checks.py --llvm-bin=release/bin test/a.cc
-% utils/update_cc_test_checks.py --tsuki=release/bin/tsuki /tmp/c/a.cc
+% utils/update_cc_test_checks.py --clang=release/bin/clang /tmp/c/a.cc
 """
 
 from __future__ import print_function
@@ -30,20 +30,20 @@ import tempfile
 from UpdateTestChecks import common
 
 SUBST = {
-    "%tsuki": [],
-    "%tsuki_cc1": ["-cc1"],
-    "%tsukixx": ["--driver-mode=g++"],
+    "%clang": [],
+    "%clang_cc1": ["-cc1"],
+    "%clangxx": ["--driver-mode=g++"],
 }
 
 
-def get_line2func_list(args, tsuki_args, globals_name_prefix):
+def get_line2func_list(args, clang_args, globals_name_prefix):
     ret = collections.defaultdict(list)
-    # Use tsuki's JSON AST dump to get the mangled name
-    json_dump_args = [args.tsuki] + tsuki_args + ["-fsyntax-only", "-o", "-"]
+    # Use clang's JSON AST dump to get the mangled name
+    json_dump_args = [args.clang] + clang_args + ["-fsyntax-only", "-o", "-"]
     if "-cc1" not in json_dump_args:
-        # For tests that invoke %tsuki instead if %tsuki_cc1 we have to use
-        # -Xtsuki -ast-dump=json instead:
-        json_dump_args.append("-Xtsuki")
+        # For tests that invoke %clang instead if %clang_cc1 we have to use
+        # -Xclang -ast-dump=json instead:
+        json_dump_args.append("-Xclang")
     json_dump_args.append("-ast-dump=json")
     common.debug("Running", " ".join(json_dump_args))
 
@@ -60,9 +60,9 @@ def get_line2func_list(args, tsuki_args, globals_name_prefix):
         sys.stderr.write(stdout)
         sys.exit(2)
 
-    # Parse the tsuki JSON and add all children of type FunctionDecl.
+    # Parse the clang JSON and add all children of type FunctionDecl.
     # TODO: Should we add checks for global variables being emitted?
-    def parse_tsuki_ast_json(node, loc, search):
+    def parse_clang_ast_json(node, loc, search):
         node_kind = node["kind"]
         # Recurse for the following nodes that can contain nested function decls:
         if node_kind in (
@@ -83,7 +83,7 @@ def get_line2func_list(args, tsuki_args, globals_name_prefix):
                 inner_search = None
             if "inner" in node:
                 for inner in node["inner"]:
-                    parse_tsuki_ast_json(inner, inner_loc, inner_search)
+                    parse_clang_ast_json(inner, inner_loc, inner_search)
         # Otherwise we ignore everything except functions:
         if node_kind not in (
             "FunctionDecl",
@@ -124,7 +124,7 @@ def get_line2func_list(args, tsuki_args, globals_name_prefix):
         if search is None:
             search = spell
         mangled = node.get("mangledName", spell)
-        # Tsuki's AST dump includes the globals prefix, but when Tsuki emits
+        # Clang's AST dump includes the globals prefix, but when Clang emits
         # LLVM IR this is not included and instead added as part of the asm
         # output. Strip it from the mangled name of globals when needed
         # (see DataLayout::getGlobalPrefix()).
@@ -136,9 +136,9 @@ def get_line2func_list(args, tsuki_args, globals_name_prefix):
 
     ast = json.loads(stdout)
     if ast["kind"] != "TranslationUnitDecl":
-        common.error("Tsuki AST dump JSON format changed?")
+        common.error("Clang AST dump JSON format changed?")
         sys.exit(2)
-    parse_tsuki_ast_json(ast, None, None)
+    parse_clang_ast_json(ast, None, None)
 
     for line, funcs in sorted(ret.items()):
         for func in funcs:
@@ -157,11 +157,11 @@ def str_to_commandline(value):
 
 
 def infer_dependent_args(args):
-    if not args.tsuki:
+    if not args.clang:
         if not args.llvm_bin:
-            args.tsuki = "tsuki"
+            args.clang = "clang"
         else:
-            args.tsuki = os.path.join(args.llvm_bin, "tsuki")
+            args.clang = os.path.join(args.llvm_bin, "clang")
     if not args.opt:
         if not args.llvm_bin:
             args.opt = "opt"
@@ -183,13 +183,13 @@ def config():
     )
     parser.add_argument("--llvm-bin", help="llvm $prefix/bin path")
     parser.add_argument(
-        "--tsuki", help='"tsuki" executable, defaults to $llvm_bin/tsuki'
+        "--clang", help='"clang" executable, defaults to $llvm_bin/clang'
     )
     parser.add_argument(
-        "--tsuki-args",
+        "--clang-args",
         default=[],
         type=str_to_commandline,
-        help="Space-separated extra args to tsuki, e.g. --tsuki-args=-v",
+        help="Space-separated extra args to clang, e.g. --clang-args=-v",
     )
     parser.add_argument("--opt", help='"opt" executable, defaults to $llvm_bin/opt')
     parser.add_argument(
@@ -225,20 +225,20 @@ def config():
     args = common.parse_commandline_args(parser)
     infer_dependent_args(args)
 
-    if not find_executable(args.tsuki):
-        print("Please specify --llvm-bin or --tsuki", file=sys.stderr)
+    if not find_executable(args.clang):
+        print("Please specify --llvm-bin or --clang", file=sys.stderr)
         sys.exit(1)
 
     # Determine the builtin includes directory so that we can update tests that
-    # depend on the builtin headers. See get_tsuki_builtin_include_dir() and
-    # use_tsuki() in llvm/utils/lit/lit/llvm/config.py.
+    # depend on the builtin headers. See get_clang_builtin_include_dir() and
+    # use_clang() in llvm/utils/lit/lit/llvm/config.py.
     try:
         builtin_include_dir = (
-            subprocess.check_output([args.tsuki, "-print-file-name=include"])
+            subprocess.check_output([args.clang, "-print-file-name=include"])
             .decode()
             .strip()
         )
-        SUBST["%tsuki_cc1"] = [
+        SUBST["%clang_cc1"] = [
             "-cc1",
             "-internal-isystem",
             builtin_include_dir,
@@ -246,13 +246,13 @@ def config():
         ]
     except subprocess.CalledProcessError:
         common.warn(
-            "Could not determine tsuki builtins directory, some tests "
+            "Could not determine clang builtins directory, some tests "
             "might not update correctly."
         )
 
     if not find_executable(args.opt):
         # Many uses of this tool will not need an opt binary, because it's only
-        # needed for updating a test that runs tsuki | opt | FileCheck. So we
+        # needed for updating a test that runs clang | opt | FileCheck. So we
         # defer this error message until we find that opt is actually needed.
         args.opt = None
 
@@ -260,7 +260,7 @@ def config():
 
 
 def get_function_body(
-    builder, args, filename, tsuki_args, extra_commands, prefixes, raw_tool_output
+    builder, args, filename, clang_args, extra_commands, prefixes, raw_tool_output
 ):
     # TODO Clean up duplication of asm/common build_function_body_dictionary
     for extra_command in extra_commands:
@@ -278,15 +278,15 @@ def get_function_body(
                     sys.exit(1)
                 extra_args[0] = args.opt
             raw_tool_output = common.invoke_tool(extra_args[0], extra_args[1:], f.name)
-    if "-emit-llvm" in tsuki_args:
+    if "-emit-llvm" in clang_args:
         builder.process_run_line(
             common.OPT_FUNCTION_RE, common.scrub_body, raw_tool_output, prefixes
         )
         builder.processed_prefixes(prefixes)
     else:
         print(
-            "The tsuki command line should include -emit-llvm as asm tests "
-            "are discouraged in Tsuki testsuite.",
+            "The clang command line should include -emit-llvm as asm tests "
+            "are discouraged in Clang testsuite.",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -325,34 +325,34 @@ def update_test(ti: common.TestInfo):
 
         # Parse executable args.
         exec_args = shlex.split(commands[0])
-        # Execute non-tsuki runline.
+        # Execute non-clang runline.
         if exec_args[0] not in SUBST:
             # Do lit-like substitutions.
             for s in subs:
                 exec_args = [i.replace(s, subs[s]) if s in i else i for i in exec_args]
             run_list.append((None, exec_args, None, None))
             continue
-        # This is a tsuki runline, apply %tsuki substitution rule, do lit-like substitutions,
-        # and append args.tsuki_args
-        tsuki_args = exec_args
-        tsuki_args[0:1] = SUBST[tsuki_args[0]]
+        # This is a clang runline, apply %clang substitution rule, do lit-like substitutions,
+        # and append args.clang_args
+        clang_args = exec_args
+        clang_args[0:1] = SUBST[clang_args[0]]
         for s in subs:
-            tsuki_args = [i.replace(s, subs[s]) if s in i else i for i in tsuki_args]
-        tsuki_args += ti.args.tsuki_args
+            clang_args = [i.replace(s, subs[s]) if s in i else i for i in clang_args]
+        clang_args += ti.args.clang_args
 
         # Extract -check-prefix in FileCheck args
         filecheck_cmd = commands[-1]
         common.verify_filecheck_prefixes(filecheck_cmd)
         if not filecheck_cmd.startswith("FileCheck "):
-            # Execute non-filechecked tsuki runline.
-            exe = [ti.args.tsuki] + tsuki_args
+            # Execute non-filechecked clang runline.
+            exe = [ti.args.clang] + clang_args
             run_list.append((None, exe, None, None))
             continue
 
         check_prefixes = common.get_check_prefixes(filecheck_cmd)
-        run_list.append((check_prefixes, tsuki_args, commands[1:-1], triple_in_cmd))
+        run_list.append((check_prefixes, clang_args, commands[1:-1], triple_in_cmd))
 
-    # Execute tsuki, generate LLVM IR, and extract functions.
+    # Execute clang, generate LLVM IR, and extract functions.
 
     # Store only filechecked runlines.
     filecheck_run_list = [i for i in run_list if i[0]]
@@ -376,17 +376,17 @@ def update_test(ti: common.TestInfo):
             exec_run_line(args)
             continue
 
-        tsuki_args = args
-        common.debug("Extracted tsuki cmd: tsuki {}".format(tsuki_args))
+        clang_args = args
+        common.debug("Extracted clang cmd: clang {}".format(clang_args))
         common.debug("Extracted FileCheck prefixes: {}".format(prefixes))
 
         # Invoke external tool and extract function bodies.
-        raw_tool_output = common.invoke_tool(ti.args.tsuki, tsuki_args, ti.path)
+        raw_tool_output = common.invoke_tool(ti.args.clang, clang_args, ti.path)
         get_function_body(
             builder,
             ti.args,
             ti.path,
-            tsuki_args,
+            clang_args,
             extra_commands,
             prefixes,
             raw_tool_output,
@@ -396,10 +396,10 @@ def update_test(ti: common.TestInfo):
         tbaa_map = common.get_tbaa_records(ti.args.version, raw_tool_output)
         global_tbaa_records_for_prefixes[tuple(prefixes)] = tbaa_map
 
-        # Invoke tsuki -Xtsuki -ast-dump=json to get mapping from start lines to
-        # mangled names. Forward all tsuki args for now.
+        # Invoke clang -Xclang -ast-dump=json to get mapping from start lines to
+        # mangled names. Forward all clang args for now.
         for k, v in get_line2func_list(
-            ti.args, tsuki_args, common.get_globals_name_prefix(raw_tool_output)
+            ti.args, clang_args, common.get_globals_name_prefix(raw_tool_output)
         ).items():
             line2func_list[k].extend(v)
 
@@ -421,7 +421,7 @@ def update_test(ti: common.TestInfo):
         # these in the order according to the generated output so that CHECK-LABEL
         # works properly.  func_order provides that.
 
-        # It turns out that when tsuki generates functions (for example, with
+        # It turns out that when clang generates functions (for example, with
         # -fopenmp), it can sometimes cause functions to be re-ordered in the
         # output, even functions that exist in the source file.  Therefore we
         # can't insert check lines before each source function and instead have to

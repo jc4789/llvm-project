@@ -1,4 +1,4 @@
-// This class just serves as an indirection between LLDB and Tsuki. LLDB might
+// This class just serves as an indirection between LLDB and Clang. LLDB might
 // be tempted to check the member type of DependsOnParam2 for whether it's
 // in some 'currently-loading' state before trying to produce the record layout.
 // By inheriting from ToLayout this will make LLDB just check if
@@ -16,7 +16,7 @@ struct ToLayout {
   // for static member types we end up recursively going back to 'ToLayout'
   // before 'some_member' has been loaded.
   static DependsOnParam2<ToLayout> a_static_member;
-  // Some dummy member variable. This is only there so that Tsuki can detect
+  // Some dummy member variable. This is only there so that Clang can detect
   // that the record layout is inconsistent (i.e., the number of fields in the
   // layout doesn't fit to the fields in the declaration).
   int some_member;

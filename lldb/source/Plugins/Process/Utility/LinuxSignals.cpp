@@ -98,7 +98,7 @@ LinuxSignals::LinuxSignals() : UnixSignals() { Reset(); }
 
 void LinuxSignals::Reset() {
   m_signals.clear();
-  // tsuki-format off
+  // clang-format off
   //               SIGNO   NAME            SUPPRESS  STOP    NOTIFY  DESCRIPTION
   //               ======  ==============  ========  ======  ======  ===================================================
   ADD_LINUX_SIGNAL(1,      "SIGHUP",       false,    true,   true,   "hangup");
@@ -201,5 +201,5 @@ void LinuxSignals::Reset() {
   ADD_LINUX_SIGNAL(62,     "SIGRTMAX-2",   false,    false,  false,  "real time signal 28");
   ADD_LINUX_SIGNAL(63,     "SIGRTMAX-1",   false,    false,  false,  "real time signal 29");
   ADD_LINUX_SIGNAL(64,     "SIGRTMAX",     false,    false,  false,  "real time signal 30");
-  // tsuki-format on
+  // clang-format on
 }

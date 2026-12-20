@@ -9,8 +9,8 @@
 #include "Cocoa.h"
 
 #include "Plugins/Language/ObjC/NSString.h"
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/DataFormatters/FormattersHelpers.h"
 #include "lldb/Target/Target.h"
 #include "lldb/Utility/DataBufferHeap.h"
@@ -80,8 +80,8 @@ bool lldb_private::formatters::NSError_SummaryProvider(
   }
 
   InferiorSizedWord isw(domain_str_value, *process_sp);
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(process_sp->GetTarget());
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(process_sp->GetTarget());
 
   if (!scratch_ts_sp)
     return false;
@@ -152,8 +152,8 @@ public:
     if (userinfo == LLDB_INVALID_ADDRESS || error.Fail())
       return lldb::ChildCacheState::eRefetch;
     InferiorSizedWord isw(userinfo, *process_sp);
-    TypeSystemTsukiSP scratch_ts_sp =
-        ScratchTypeSystemTsuki::GetForTarget(process_sp->GetTarget());
+    TypeSystemClangSP scratch_ts_sp =
+        ScratchTypeSystemClang::GetForTarget(process_sp->GetTarget());
     if (!scratch_ts_sp)
       return lldb::ChildCacheState::eRefetch;
     m_child_sp = CreateChildValueObjectFromData(
@@ -187,11 +187,11 @@ lldb_private::formatters::NSErrorSyntheticFrontEndCreator(
   lldb::ProcessSP process_sp(valobj_sp->GetProcessSP());
   if (!process_sp)
     return nullptr;
-  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
+  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
   if (!runtime)
     return nullptr;
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(*valobj_sp.get()));
 
   if (!descriptor.get() || !descriptor->IsValid())

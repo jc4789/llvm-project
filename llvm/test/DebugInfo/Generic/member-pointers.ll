@@ -7,7 +7,7 @@
 ; CHECK: DW_TAG_formal_parameter
 ; CHECK-NEXT: DW_AT_type
 ; CHECK-NEXT: DW_AT_artificial [DW_FORM_flag
-; IR generated from tsuki -g with the following source:
+; IR generated from clang -g with the following source:
 ; struct S {
 ; };
 ;
@@ -35,7 +35,7 @@ source_filename = "test/DebugInfo/Generic/member-pointers.ll"
 !10 = !DISubroutineType(types: !11)
 !11 = !{null, !12, !4}
 !12 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !5, size: 64, align: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
-!13 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "tsuki version 3.3 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !6, retainedTypes: !6, globals: !14, imports: !6)
+!13 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "clang version 3.3 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !6, retainedTypes: !6, globals: !14, imports: !6)
 !14 = !{!0, !7}
 !15 = !{i32 1, !"Debug Info Version", i32 3}
 

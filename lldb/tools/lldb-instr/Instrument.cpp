@@ -1,14 +1,14 @@
-#include "tsuki/AST/AST.h"
-#include "tsuki/AST/ASTConsumer.h"
-#include "tsuki/AST/RecursiveASTVisitor.h"
-#include "tsuki/CodeGen/ObjectFilePCHContainerWriter.h"
-#include "tsuki/Frontend/ASTConsumers.h"
-#include "tsuki/Frontend/CompilerInstance.h"
-#include "tsuki/Frontend/FrontendActions.h"
-#include "tsuki/Rewrite/Core/Rewriter.h"
-#include "tsuki/Serialization/ObjectFilePCHContainerReader.h"
-#include "tsuki/Tooling/CommonOptionsParser.h"
-#include "tsuki/Tooling/Tooling.h"
+#include "clang/AST/AST.h"
+#include "clang/AST/ASTConsumer.h"
+#include "clang/AST/RecursiveASTVisitor.h"
+#include "clang/CodeGen/ObjectFilePCHContainerWriter.h"
+#include "clang/Frontend/ASTConsumers.h"
+#include "clang/Frontend/CompilerInstance.h"
+#include "clang/Frontend/FrontendActions.h"
+#include "clang/Rewrite/Core/Rewriter.h"
+#include "clang/Serialization/ObjectFilePCHContainerReader.h"
+#include "clang/Tooling/CommonOptionsParser.h"
+#include "clang/Tooling/Tooling.h"
 
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
@@ -17,9 +17,9 @@
 #include <sstream>
 #include <string>
 
-using namespace tsuki;
-using namespace tsuki::driver;
-using namespace tsuki::tooling;
+using namespace clang;
+using namespace clang::driver;
+using namespace clang::tooling;
 
 static llvm::cl::OptionCategory InstrCategory("LLDB Instrumentation Generator");
 
@@ -169,6 +169,6 @@ int main(int argc, const char **argv) {
   PCHOpts->registerWriter(std::make_unique<ObjectFilePCHContainerWriter>());
   PCHOpts->registerReader(std::make_unique<ObjectFilePCHContainerReader>());
 
-  TsukiTool T(OP.getCompilations(), OP.getSourcePathList(), PCHOpts);
+  ClangTool T(OP.getCompilations(), OP.getSourcePathList(), PCHOpts);
   return T.run(newFrontendActionFactory<SBAction>().get());
 }

@@ -94,9 +94,9 @@ source_set("cxx_sources") {
 static_library("ubsan_static") {
   output_dir = crt_current_out_dir
   if (current_os == "mac") {
-    output_name = "tsuki_rt.ubsan_osx"
+    output_name = "clang_rt.ubsan_osx"
   } else {
-    output_name = "tsuki_rt.ubsan_standalone$crt_current_target_suffix"
+    output_name = "clang_rt.ubsan_standalone$crt_current_target_suffix"
   }
   complete_static_lib = true
   configs -= [
@@ -124,7 +124,7 @@ gen_dynamic_list("ubsan_static_dynamic_list") {
 if (current_os != "mac") {
   static_library("ubsan_loop_detect") {
     output_dir = crt_current_out_dir
-    output_name = "tsuki_rt.ubsan_loop_detect$crt_current_target_suffix"
+    output_name = "clang_rt.ubsan_loop_detect$crt_current_target_suffix"
     complete_static_lib = true
     configs -= [
       "//llvm/utils/gn/build:llvm_code",
@@ -143,7 +143,7 @@ if (current_os != "mac") {
 
   static_library("ubsan_static_cxx") {
     output_dir = crt_current_out_dir
-    output_name = "tsuki_rt.ubsan_standalone_cxx$crt_current_target_suffix"
+    output_name = "clang_rt.ubsan_standalone_cxx$crt_current_target_suffix"
     complete_static_lib = true
     configs -= [
       "//llvm/utils/gn/build:llvm_code",
@@ -163,9 +163,9 @@ if (current_os != "mac") {
 shared_library("ubsan_shared") {
   output_dir = crt_current_out_dir
   if (current_os == "mac") {
-    output_name = "tsuki_rt.ubsan_osx_dynamic"
+    output_name = "clang_rt.ubsan_osx_dynamic"
   } else {
-    output_name = "tsuki_rt.ubsan_standalone$crt_current_target_suffix"
+    output_name = "clang_rt.ubsan_standalone$crt_current_target_suffix"
   }
   configs -= [ "//llvm/utils/gn/build:llvm_code" ]
   configs += [ "//llvm/utils/gn/build:crt_code" ]
@@ -192,7 +192,7 @@ shared_library("ubsan_shared") {
       "-Wl,-U,___sanitizer_symbolize_set_inline_frames",
 
       # FIXME: better
-      "-Wl,-install_name,@rpath/libtsuki_rt.ubsan_osx_dynamic.dylib",
+      "-Wl,-install_name,@rpath/libclang_rt.ubsan_osx_dynamic.dylib",
     ]
     # FIXME: -Wl,-rpath
     # FIXME: codesign (??)

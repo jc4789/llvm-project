@@ -23,13 +23,13 @@ config.substitutions.append(
 config.test_source_root = os.path.dirname(__file__)
 
 # Setup default compiler flags use with -frtsan-instrument option.
-tsuki_rtsan_cflags = ["-frtsan-instrument", config.target_cflags]
+clang_rtsan_cflags = ["-frtsan-instrument", config.target_cflags]
 
-tsuki_rtsan_cxxflags = config.cxx_mode_flags + tsuki_rtsan_cflags
+clang_rtsan_cxxflags = config.cxx_mode_flags + clang_rtsan_cflags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
 # Assume that llvm-rtsan is in the config.llvm_tools_dir.
@@ -41,12 +41,12 @@ if config.target_os == "Linux":
 else:
     libdl_flag = ""
 
-config.substitutions.append(("%tsuki ", build_invocation([config.target_cflags])))
+config.substitutions.append(("%clang ", build_invocation([config.target_cflags])))
 config.substitutions.append(
-    ("%tsukixx ", build_invocation(config.cxx_mode_flags + [config.target_cflags]))
+    ("%clangxx ", build_invocation(config.cxx_mode_flags + [config.target_cflags]))
 )
-config.substitutions.append(("%tsuki_rtsan ", build_invocation(tsuki_rtsan_cflags)))
-config.substitutions.append(("%tsukixx_rtsan", build_invocation(tsuki_rtsan_cxxflags)))
+config.substitutions.append(("%clang_rtsan ", build_invocation(clang_rtsan_cflags)))
+config.substitutions.append(("%clangxx_rtsan", build_invocation(clang_rtsan_cxxflags)))
 config.substitutions.append(("%llvm_rtsan", llvm_rtsan))
 
 # Default test suffixes.

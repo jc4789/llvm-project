@@ -140,7 +140,7 @@ jobs:
               tar_arch="aarch64"
               ;;
           esac
-          release_binary_basename="tsuki+llvm-$release_version-$tar_arch-pc-windows-msvc"
+          release_binary_basename="clang+llvm-$release_version-$tar_arch-pc-windows-msvc"
         else
           release_binary_basename="LLVM-$release_version-$RUNNER_OS-$RUNNER_ARCH"
         fi
@@ -317,7 +317,7 @@ jobs:
         cmake -G Ninja -S llvm -B "$BUILD_PREFIX/build" \
             $TARGET_CMAKE_FLAGS \
             "${libxml2_cmake_flags[@]}" \
-            -C tsuki/cmake/caches/Release.cmake
+            -C clang/cmake/caches/Release.cmake
 
     - name: Build Linux/MacOS
       if: runner.os != 'Windows'

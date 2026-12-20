@@ -1,8 +1,8 @@
 // RUN: %libomp-compile-and-run
 // RUN: %libomp-irbuilder-compile-and-run
 
-// irbuilder is only available with tsuki
-// REQUIRES: tsuki
+// irbuilder is only available with clang
+// REQUIRES: clang
 
 #include <stdio.h>
 #include "omp_testsuite.h"

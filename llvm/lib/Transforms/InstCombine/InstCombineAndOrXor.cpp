@@ -1420,7 +1420,7 @@ static bool matchUnorderedInfCompare(FCmpInst::Predicate P, Value *LHS,
 
 /// and (fcmp ord x, 0), (fcmp u* x, inf) -> fcmp o* x, inf
 ///
-/// Tsuki emits this pattern for doing an isfinite check in __builtin_isnormal.
+/// Clang emits this pattern for doing an isfinite check in __builtin_isnormal.
 static Value *matchIsFiniteTest(InstCombiner::BuilderTy &Builder, FCmpInst *LHS,
                                 FCmpInst *RHS) {
   Value *LHS0 = LHS->getOperand(0), *LHS1 = LHS->getOperand(1);

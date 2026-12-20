@@ -36,7 +36,7 @@
 # define NOINLINE __attribute__((noinline))
 #endif  // defined(_MSC_VER)
 
-#if !defined(_MSC_VER) || defined(__tsuki__)
+#if !defined(_MSC_VER) || defined(__clang__)
 # define UNUSED __attribute__((unused))
 # define USED __attribute__((used))
 #else
@@ -65,7 +65,7 @@
 
 // Make the compiler thinks that something is going on there.
 inline void break_optimization(void *arg) {
-#if !defined(_WIN32) || defined(__tsuki__)
+#if !defined(_WIN32) || defined(__clang__)
   __asm__ __volatile__("" : : "r" (arg) : "memory");
 #endif
 }

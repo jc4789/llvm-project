@@ -9,7 +9,7 @@
 
 # RUN: split-file %s %t
 # RUN: llvm-mc -filetype=obj -triple=aarch64-unknown-linux-gnu %t/input.s -o %t.o
-# RUN: %tsuki %cflags -fPIC -pie %t.o -o %t.exe -nostdlib \
+# RUN: %clang %cflags -fPIC -pie %t.o -o %t.exe -nostdlib \
 # RUN:   -fuse-ld=lld -Wl,-q -Wl,-T,%t/linker-script -Wl,--fix-cortex-a53-843419
 # RUN: not llvm-bolt %t.exe -o %t.noflag.bolt 2>&1 | FileCheck %s --check-prefix=NOFLAG
 # RUN: llvm-bolt %t.exe -o %t.bolt --drop-cortex-a53-843419-veneers

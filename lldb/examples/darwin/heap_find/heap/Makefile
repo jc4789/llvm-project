@@ -9,7 +9,7 @@
 #----------------------------------------------------------------------
 ARCH ?= x86_64
 CFLAGS ?=-arch $(ARCH) -gdwarf-2 -O0
-CXX ?= $(shell xcrun -find tsuki++)
+CXX ?= $(shell xcrun -find clang++)
 EXE ?= libheap.dylib
 DSYM ?= $(EXE).dSYM
 

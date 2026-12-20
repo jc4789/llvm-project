@@ -1,6 +1,6 @@
 // REQUIRES: system-linux,bolt-runtime
 
-// RUN: %tsukixx --target=aarch64-unknown-linux-gnu \
+// RUN: %clangxx --target=aarch64-unknown-linux-gnu \
 // RUN: -mbranch-protection=pac-ret -Wl,-q %s -o %t.exe
 // RUN: llvm-bolt %t.exe -o %t.bolt.exe
 // RUN: %t.bolt.exe | FileCheck %s

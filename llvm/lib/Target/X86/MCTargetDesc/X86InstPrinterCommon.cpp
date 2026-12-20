@@ -36,7 +36,7 @@ void X86InstPrinterCommon::printCondCode(const MCInst *MI, unsigned Op,
   unsigned Opc = MI->getOpcode();
   bool IsCCMPOrCTEST = X86::isCCMPCC(Opc) || X86::isCTESTCC(Opc);
 
-  // tsuki-format off
+  // clang-format off
   switch (Imm) {
   default: llvm_unreachable("Invalid condcode argument!");
   case    0: O << "o";  break;
@@ -56,7 +56,7 @@ void X86InstPrinterCommon::printCondCode(const MCInst *MI, unsigned Op,
   case  0xe: O << "le"; break;
   case  0xf: O << "g";  break;
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 void X86InstPrinterCommon::printCondFlags(const MCInst *MI, unsigned Op,

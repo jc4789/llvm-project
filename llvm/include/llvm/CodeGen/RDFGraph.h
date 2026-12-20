@@ -264,7 +264,7 @@ using NodeId = uint32_t;
 struct DataFlowGraph;
 
 struct NodeAttrs {
-  // tsuki-format off
+  // clang-format off
   enum : uint16_t {
     None          = 0x0000,   // Nothing
 
@@ -292,7 +292,7 @@ struct NodeAttrs {
     Undef         = 0x0020 << 5,  // 0100000, Has no pre-existing value.
     Dead          = 0x0040 << 5,  // 1000000, Does not define a value.
   };
-  // tsuki-format on
+  // clang-format on
 
   static uint16_t type(uint16_t T) { //
     return T & TypeMask;

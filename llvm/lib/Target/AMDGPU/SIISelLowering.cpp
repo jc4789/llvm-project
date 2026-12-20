@@ -3958,7 +3958,7 @@ void SITargetLowering::passSpecialInputs(
   // TODO: Unify with private memory register handling. This is complicated by
   // the fact that at least in kernels, the input argument is not necessarily
   // in the same location as the input.
-  // tsuki-format off
+  // clang-format off
   static constexpr std::pair<AMDGPUFunctionArgInfo::PreloadedValue,
       std::array<StringLiteral, 2>> ImplicitAttrs[] = {
     {AMDGPUFunctionArgInfo::DISPATCH_PTR, {"amdgpu-no-dispatch-ptr", ""}},
@@ -3970,7 +3970,7 @@ void SITargetLowering::passSpecialInputs(
     {AMDGPUFunctionArgInfo::WORKGROUP_ID_Z, {"amdgpu-no-workgroup-id-z", "amdgpu-no-cluster-id-z"}},
     {AMDGPUFunctionArgInfo::LDS_KERNEL_ID, {"amdgpu-no-lds-kernel-id", ""}},
   };
-  // tsuki-format on
+  // clang-format on
 
   for (auto [InputID, Attrs] : ImplicitAttrs) {
     // If the callee does not use the attribute value, skip copying the value.
@@ -5144,10 +5144,10 @@ void SITargetLowering::bundleInstWithWaitcnt(MachineInstr &MI) const {
   auto I = MI.getIterator();
   auto E = std::next(I);
 
-  // tsuki-format off
+  // clang-format off
   BuildMI(*MBB, E, MI.getDebugLoc(), TII->get(AMDGPU::S_WAITCNT))
       .addImm(0);
-  // tsuki-format on
+  // clang-format on
 
   MIBundleBuilder Bundler(*MBB, I, E);
   finalizeBundle(*MBB, Bundler.begin());
@@ -5190,10 +5190,10 @@ SITargetLowering::emitGWSMemViolTestLoop(MachineInstr &MI,
   BuildMI(*LoopBB, I, DL, TII->get(AMDGPU::S_CMP_LG_U32))
       .addReg(Reg, RegState::Kill)
       .addImm(0);
-  // tsuki-format off
+  // clang-format off
   BuildMI(*LoopBB, I, DL, TII->get(AMDGPU::S_CBRANCH_SCC1))
       .addMBB(LoopBB);
-  // tsuki-format on
+  // clang-format on
 
   return RemainderBB;
 }
@@ -5282,10 +5282,10 @@ emitLoadM0FromVGPRLoop(const SIInstrInfo *TII, MachineRegisterInfo &MRI,
   // s_cbranch_scc0?
 
   // Loop back to V_READFIRSTLANE_B32 if there are still variants to cover.
-  // tsuki-format off
+  // clang-format off
   BuildMI(LoopBB, I, DL, TII->get(AMDGPU::S_CBRANCH_EXECNZ))
       .addMBB(&LoopBB);
-  // tsuki-format on
+  // clang-format on
 
   return InsertPt->getIterator();
 }
@@ -5315,10 +5315,10 @@ loadM0FromVGPR(const SIInstrInfo *TII, MachineBasicBlock &MBB, MachineInstr &MI,
   BuildMI(MBB, I, DL, TII->get(TargetOpcode::IMPLICIT_DEF), TmpExec);
 
   // Save the EXEC mask
-  // tsuki-format off
+  // clang-format off
   BuildMI(MBB, I, DL, TII->get(LMC.MovOpc), SaveExec)
       .addReg(LMC.ExecReg);
-  // tsuki-format on
+  // clang-format on
 
   auto [LoopBB, RemainderBB] = splitBlockForLoop(MI, MBB, false);
 
@@ -5336,10 +5336,10 @@ loadM0FromVGPR(const SIInstrInfo *TII, MachineBasicBlock &MBB, MachineInstr &MI,
   LandingPad->addSuccessor(RemainderBB);
   LoopBB->addSuccessor(LandingPad);
   MachineBasicBlock::iterator First = LandingPad->begin();
-  // tsuki-format off
+  // clang-format off
   BuildMI(*LandingPad, First, DL, TII->get(LMC.MovOpc), LMC.ExecReg)
       .addReg(SaveExec);
-  // tsuki-format on
+  // clang-format on
 
   return InsPt;
 }
@@ -5371,10 +5371,10 @@ static void setM0ToIndexFromSGPR(const SIInstrInfo *TII,
   assert(Idx->getReg() != AMDGPU::NoRegister);
 
   if (Offset == 0) {
-    // tsuki-format off
+    // clang-format off
     BuildMI(*MBB, I, DL, TII->get(AMDGPU::COPY), AMDGPU::M0)
         .add(*Idx);
-    // tsuki-format on
+    // clang-format on
   } else {
     BuildMI(*MBB, I, DL, TII->get(AMDGPU::S_ADD_I32), AMDGPU::M0)
         .add(*Idx)
@@ -5605,11 +5605,11 @@ static MachineBasicBlock *expand64BitScalarArithmetic(MachineInstr &MI,
   bool IsAdd = (MI.getOpcode() == AMDGPU::S_ADD_U64_PSEUDO);
   if (ST.hasScalarAddSub64()) {
     unsigned Opc = IsAdd ? AMDGPU::S_ADD_U64 : AMDGPU::S_SUB_U64;
-    // tsuki-format off
+    // clang-format off
     BuildMI(*BB, MI, DL, TII->get(Opc), Dest.getReg())
         .add(Src0)
         .add(Src1);
-    // tsuki-format on
+    // clang-format on
   } else {
     const SIRegisterInfo *TRI = ST.getRegisterInfo();
     const TargetRegisterClass *BoolRC = TRI->getBoolRC();
@@ -6185,10 +6185,10 @@ static MachineBasicBlock *lowerWaveReduce(MachineInstr &MI,
                                   : AMDGPU::S_MOV_B64_IMM_PSEUDO),
               IdentityValReg)
           .addImm(IdentityValue);
-      // tsuki-format off
+      // clang-format off
       BuildMI(BB, I, DL, TII->get(AMDGPU::S_BRANCH))
           .addMBB(ComputeLoop);
-      // tsuki-format on
+      // clang-format on
 
       // Start constructing ComputeLoop
       I = ComputeLoop->begin();
@@ -6870,11 +6870,11 @@ SITargetLowering::EmitInstrWithCustomInserter(MachineInstr &MI,
     unsigned Opc = (MI.getOpcode() == AMDGPU::S_UADDO_PSEUDO)
                        ? AMDGPU::S_ADD_U32
                        : AMDGPU::S_SUB_U32;
-    // tsuki-format off
+    // clang-format off
     BuildMI(*BB, MI, DL, TII->get(Opc), Dest0.getReg())
         .add(Src0)
         .add(Src1);
-    // tsuki-format on
+    // clang-format on
 
     unsigned SelOpc =
         Subtarget->isWave64() ? AMDGPU::S_CSELECT_B64 : AMDGPU::S_CSELECT_B32;
@@ -7311,12 +7311,12 @@ SITargetLowering::EmitInstrWithCustomInserter(MachineInstr &MI,
     MachineBasicBlock *SplitBB = BB->splitAt(MI, false /*UpdateLiveIns*/);
     MachineBasicBlock *TrapBB = MF->CreateMachineBasicBlock();
     MF->push_back(TrapBB);
-    // tsuki-format off
+    // clang-format off
     BuildMI(*TrapBB, TrapBB->end(), DL, TII->get(AMDGPU::S_ENDPGM))
         .addImm(0);
     BuildMI(*BB, &MI, DL, TII->get(AMDGPU::S_CBRANCH_EXECNZ))
         .addMBB(TrapBB);
-    // tsuki-format on
+    // clang-format on
 
     BB->addSuccessor(TrapBB);
     MI.eraseFromParent();
@@ -19204,10 +19204,10 @@ void SITargetLowering::AddMemOpInit(MachineInstr &MI) const {
     NewDst = MRI.createVirtualRegister(TII->getOpRegClass(MI, DstIdx));
     // Initialize dword
     Register SubReg = MRI.createVirtualRegister(&AMDGPU::VGPR_32RegClass);
-    // tsuki-format off
+    // clang-format off
     BuildMI(MBB, MI, DL, TII->get(AMDGPU::V_MOV_B32_e32), SubReg)
         .addImm(0);
-    // tsuki-format on
+    // clang-format on
     // Insert into the super-reg
     BuildMI(MBB, MI, DL, TII->get(TargetOpcode::INSERT_SUBREG), NewDst)
         .addReg(PrevDst)

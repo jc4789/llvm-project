@@ -611,7 +611,7 @@ void CoveragePrinterHTML::emitReportHeader(raw_ostream &OSRef,
 
   // Emit a link to some documentation.
   OSRef << tag("p", "Click " +
-                        a("http://tsuki.llvm.org/docs/"
+                        a("http://clang.llvm.org/docs/"
                           "SourceBasedCodeCoverage.html#interpreting-reports",
                           "here") +
                         " for information about interpreting this report.");

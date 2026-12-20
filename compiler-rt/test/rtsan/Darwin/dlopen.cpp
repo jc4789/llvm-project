@@ -5,12 +5,12 @@
 
 // XFAIL: ios
 
-// RUN: %tsukixx -fsanitize=realtime %s -o %t.so -shared -DSHARED_LIB
-// RUN: %tsukixx %s -o %t
+// RUN: %clangxx -fsanitize=realtime %s -o %t.so -shared -DSHARED_LIB
+// RUN: %clangxx %s -o %t
 
-// RUN: %tsukixx -fsanitize=realtime %s -### 2>&1 \
-// RUN:   | grep "libtsuki_rt.rtsan_osx_dynamic.dylib" \
-// RUN:   | sed -e 's/.*"\(.*libtsuki_rt.rtsan_osx_dynamic.dylib\)".*/\1/' \
+// RUN: %clangxx -fsanitize=realtime %s -### 2>&1 \
+// RUN:   | grep "libclang_rt.rtsan_osx_dynamic.dylib" \
+// RUN:   | sed -e 's/.*"\(.*libclang_rt.rtsan_osx_dynamic.dylib\)".*/\1/' \
 // RUN:   | tr -d '\n' > %t.rtsan_dylib_path
 
 // Launching a non-instrumented binary that dlopen's an instrumented library should fail.
@@ -19,7 +19,7 @@
 // RUN: env DYLD_INSERT_LIBRARIES="%{readfile:%t.rtsan_dylib_path}" %run %t %t.so 2>&1 | FileCheck %s
 
 // Launching an instrumented binary with the DYLD_INSERT_LIBRARIES env variable has no error
-// RUN: %tsukixx -fsanitize=realtime %s -o %t
+// RUN: %clangxx -fsanitize=realtime %s -o %t
 // RUN: env DYLD_INSERT_LIBRARIES="%{readfile:%t.rtsan_dylib_path}" %run %t %t.so 2>&1 | FileCheck %s --check-prefix=CHECK-INSTRUMENTED
 
 #include <dlfcn.h>

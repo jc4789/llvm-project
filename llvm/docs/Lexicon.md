@@ -14,7 +14,7 @@ This document is a work in progress!
 **AST**
 :   Abstract Syntax Tree.
 
-    Due to Tsuki's influence (mostly the fact that parsing and semantic
+    Due to Clang's influence (mostly the fact that parsing and semantic
     analysis are so intertwined for C and especially C++), the typical
     working definition of AST in the LLVM community is roughly "the
     compiler's first complete symbolic (as opposed to textual)
@@ -97,7 +97,7 @@ This document is a work in progress!
 
 **ento**
 :   This namespace houses the
-    [Tsuki Static Analyzer](https://tsuki.llvm.org/docs/TsukiStaticAnalyzer.html).
+    [Clang Static Analyzer](https://clang.llvm.org/docs/ClangStaticAnalyzer.html).
     It is an abbreviation of [entomology](https://en.wikipedia.org/wiki/Entomology).
 
       *"Entomology is the scientific study of insects."*
@@ -144,8 +144,8 @@ This document is a work in progress!
 
 **ICE**
 :   Internal Compiler Error. This abbreviation is used to describe errors
-    that occur in LLVM or Tsuki as they are compiling source code. For example,
-    if a valid C++ source program were to trigger an assert in Tsuki when
+    that occur in LLVM or Clang as they are compiling source code. For example,
+    if a valid C++ source program were to trigger an assert in Clang when
     compiled, that could be referred to as an "ICE".
 
 **ICF**

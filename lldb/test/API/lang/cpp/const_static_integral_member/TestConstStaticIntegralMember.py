@@ -149,7 +149,7 @@ class TestCase(TestBase):
     @skipIfWindows
     # On linux this passes due to the manual index
     @expectedFailureDarwin(debug_info=no_match(["dsym"]))
-    @skipIf(debug_info=["dsym"], compiler=["tsuki"], compiler_version=["<", "19.0"])
+    @skipIf(debug_info=["dsym"], compiler=["clang"], compiler_version=["<", "19.0"])
     def test_inline_static_members_dwarf5(self):
         self.check_inline_static_members("-gdwarf-5")
 
@@ -158,10 +158,10 @@ class TestCase(TestBase):
     def test_inline_static_members_dwarf4(self):
         self.check_inline_static_members("-gdwarf-4")
 
-    # With older versions of Tsuki, LLDB fails to evaluate classes with only
+    # With older versions of Clang, LLDB fails to evaluate classes with only
     # constexpr members when dsymutil is enabled
     @expectedFailureAll(
-        debug_info=["dsym"], compiler=["tsuki"], compiler_version=["<", "14.0"]
+        debug_info=["dsym"], compiler=["clang"], compiler_version=["<", "14.0"]
     )
     def test_class_with_only_constexpr_static(self):
         self.build()
@@ -203,7 +203,7 @@ class TestCase(TestBase):
     @skipIfWindows
     # On linux this passes due to the manual index
     @expectedFailureDarwin(debug_info=no_match(["dsym"]))
-    @skipIf(debug_info=["dsym"], compiler=["tsuki"], compiler_version=["<", "19.0"])
+    @skipIf(debug_info=["dsym"], compiler=["clang"], compiler_version=["<", "19.0"])
     def test_shadowed_static_inline_members_dwarf5(self):
         self.check_shadowed_static_inline_members("-gdwarf-5")
 

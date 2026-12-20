@@ -15,7 +15,7 @@
 
 // Test the feature test macros defined by <syncstream>
 
-// tsuki-format off
+// clang-format off
 
 #include <syncstream>
 #include "test_macros.h"
@@ -85,4 +85,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

@@ -1152,15 +1152,15 @@ bool BPIConstruction::calcZeroHeuristics(const BasicBlock *BB,
     /// probably false given that what exactly is returned for nonzero values is
     /// not specified. Any kind of comparison other than equality we know
     /// nothing about.
-    // tsuki-format off
+    // clang-format off
     switch (CI->getPredicate()) {
     case CmpInst::ICMP_EQ: Likely = false; break;
     case CmpInst::ICMP_NE: Likely = true; break;
     default: return false;
     }
-    // tsuki-format on
+    // clang-format on
   } else if (CV->isZero()) {
-    // tsuki-format off
+    // clang-format off
     switch (CI->getPredicate()) {
     case CmpInst::ICMP_EQ: Likely = false; break;
     case CmpInst::ICMP_NE: Likely = true; break;
@@ -1168,16 +1168,16 @@ bool BPIConstruction::calcZeroHeuristics(const BasicBlock *BB,
     case CmpInst::ICMP_SGT: Likely = true; break;
     default: return false;
     }
-    // tsuki-format on
+    // clang-format on
   } else if (CV->isOne()) {
-    // tsuki-format off
+    // clang-format off
     switch (CI->getPredicate()) {
     case CmpInst::ICMP_SLT: Likely = false; break;
     default: return false;
     }
-    // tsuki-format on
+    // clang-format on
   } else if (CV->isMinusOne()) {
-    // tsuki-format off
+    // clang-format off
     switch (CI->getPredicate()) {
     case CmpInst::ICMP_EQ: Likely = false; break;
     case CmpInst::ICMP_NE: Likely = true; break;
@@ -1185,7 +1185,7 @@ bool BPIConstruction::calcZeroHeuristics(const BasicBlock *BB,
     case CmpInst::ICMP_SGT: Likely = true; break;
     default: return false;
     }
-    // tsuki-format on
+    // clang-format on
   } else {
     return false;
   }

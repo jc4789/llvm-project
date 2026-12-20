@@ -125,7 +125,7 @@ define dso_local i32 @swapByValArguments(ptr byval(%struct.1xi32) %0, ptr byval(
   ret i32 %r
 }
 
-; Tsuki only uses byval for arguments of 65 bytes or larger, but e.g. rustc
+; Clang only uses byval for arguments of 65 bytes or larger, but e.g. rustc
 ; does use byval for smaller types. Here we use a 20 byte struct to keep
 ; the tests more readable.
 %twenty_bytes = type { [5 x i32] }

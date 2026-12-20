@@ -1,5 +1,5 @@
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s   -o %tmain.o
-# RUN: %tsuki %cflags -gdwarf-5 %tmain.o -o %tmain.exe
+# RUN: %clang %cflags -gdwarf-5 %tmain.o -o %tmain.exe
 # RUN: llvm-bolt %tmain.exe -o %tmain.exe.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --debug-names %tmain.exe.bolt > %tlog.txt
 # RUN: cat %tlog.txt | FileCheck -check-prefix=BOLT %s
@@ -134,7 +134,7 @@
 ## }
 ## class State {
 ## public:
-##   State() {[[tsuki::always_inline]] foo(3);}
+##   State() {[[clang::always_inline]] foo(3);}
 ## };
 ##
 ## int main(int argc, char* argv[]) {
@@ -635,7 +635,7 @@ _ZL3fooi:                               # @_ZL3fooi
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 20.0.0git"       # string offset=0
+	.asciz	"clang version 20.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -822,7 +822,7 @@ _ZL3fooi:                               # @_ZL3fooi
                                         # End of list: _ZN5StateC2Ev
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 20.0.0git"
+	.ident	"clang version 20.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

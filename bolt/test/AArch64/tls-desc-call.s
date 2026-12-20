@@ -1,4 +1,4 @@
-# RUN: %tsuki %cflags %s -o %t.so -fPIC -shared -Wl,-q
+# RUN: %clang %cflags %s -o %t.so -fPIC -shared -Wl,-q
 # RUN: llvm-bolt %t.so -o %t.bolt --debug-only=bolt 2>&1 | FileCheck %s
 
 # REQUIRES: asserts

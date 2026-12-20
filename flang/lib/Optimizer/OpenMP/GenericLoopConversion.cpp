@@ -130,7 +130,7 @@ private:
   /// distribute parallel do` or it has to be converted to `teams distribute`.
   ///
   /// This checks similar constrains to what is checked by `TeamsLoopChecker` in
-  /// SemaOpenMP.cpp in tsuki.
+  /// SemaOpenMP.cpp in clang.
   static bool teamsLoopCanBeParallelFor(mlir::omp::LoopOp loopOp) {
     bool canBeParallelFor =
         !loopOp

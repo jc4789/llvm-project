@@ -2177,7 +2177,7 @@ struct ExpTgt {
   unsigned MaxIndex;
 };
 
-// tsuki-format off
+// clang-format off
 static constexpr ExpTgt ExpTgtInfo[] = {
     {{"null"},          ET_NULL,            ET_NULL_MAX_IDX},
     {{"mrtz"},          ET_MRTZ,            ET_MRTZ_MAX_IDX},
@@ -2187,7 +2187,7 @@ static constexpr ExpTgt ExpTgtInfo[] = {
     {{"dual_src_blend"},ET_DUAL_SRC_BLEND0, ET_DUAL_SRC_BLEND_MAX_IDX},
     {{"param"},         ET_PARAM0,          ET_PARAM_MAX_IDX},
 };
-// tsuki-format on
+// clang-format on
 
 bool getTgtName(unsigned Id, StringRef &Name, int &Index) {
   for (const ExpTgt &Val : ExpTgtInfo) {
@@ -3128,7 +3128,7 @@ std::optional<unsigned> getInlineEncodingV216(bool IsFloat, uint32_t Literal) {
     return 192 + std::abs(Signed);
 
   if (IsFloat) {
-    // tsuki-format off
+    // clang-format off
     switch (Literal) {
     case 0x3800: return 240; // 0.5
     case 0xB800: return 241; // -0.5
@@ -3141,9 +3141,9 @@ std::optional<unsigned> getInlineEncodingV216(bool IsFloat, uint32_t Literal) {
     case 0x3118: return 248; // 1.0 / (2.0 * pi)
     default: break;
     }
-    // tsuki-format on
+    // clang-format on
   } else {
-    // tsuki-format off
+    // clang-format off
     switch (Literal) {
     case 0x3F000000: return 240; // 0.5
     case 0xBF000000: return 241; // -0.5
@@ -3156,7 +3156,7 @@ std::optional<unsigned> getInlineEncodingV216(bool IsFloat, uint32_t Literal) {
     case 0x3E22F983: return 248; // 1.0 / (2.0 * pi)
     default: break;
     }
-    // tsuki-format on
+    // clang-format on
   }
 
   return {};
@@ -3178,7 +3178,7 @@ std::optional<unsigned> getInlineEncodingV2BF16(uint32_t Literal) {
   if (Signed >= -16 && Signed <= -1)
     return 192 + std::abs(Signed);
 
-  // tsuki-format off
+  // clang-format off
   switch (Literal) {
   case 0x3F00: return 240; // 0.5
   case 0xBF00: return 241; // -0.5
@@ -3191,7 +3191,7 @@ std::optional<unsigned> getInlineEncodingV2BF16(uint32_t Literal) {
   case 0x3E22: return 248; // 1.0 / (2.0 * pi)
   default: break;
   }
-  // tsuki-format on
+  // clang-format on
 
   return std::nullopt;
 }

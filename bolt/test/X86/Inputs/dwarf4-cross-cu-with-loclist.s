@@ -1,7 +1,7 @@
-# tsuki++ main.cpp    -O1 -g2 -gdwarf-4 -emit-llvm -c -o mainLL.o
-# tsuki++ helper1.cpp -O1 -g2 -gdwarf-4 -emit-llvm -c -o helper1LL.o
+# clang++ main.cpp    -O1 -g2 -gdwarf-4 -emit-llvm -c -o mainLL.o
+# clang++ helper1.cpp -O1 -g2 -gdwarf-4 -emit-llvm -c -o helper1LL.o
 # llvm-link mainLL.o helper1LL.o -S -o linked.ll
-# tsuki++ -O1 linked.ll -g2 -gdwarf-4 -S -o combinedTest.s
+# clang++ -O1 linked.ll -g2 -gdwarf-4 -S -o combinedTest.s
 
 # main.cpp
 # struct Foo {
@@ -503,7 +503,7 @@ _Z4foo2i:                               # @_Z4foo2i
 .Ldebug_info_end1:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)" # string offset=0
+	.asciz	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=101
 .Linfo_string2:
@@ -542,8 +542,8 @@ _Z4foo2i:                               # @_Z4foo2i
 	.asciz	"Foo"                           # string offset=258
 .Linfo_string19:
 	.asciz	"i"                             # string offset=262
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)"
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

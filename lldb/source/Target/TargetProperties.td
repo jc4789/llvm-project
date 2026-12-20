@@ -48,7 +48,7 @@ let Definition = "target", Path = "target" in {
     Desc<"Skip function prologues when setting breakpoints by name.">;
   def SourceMap: Property<"source-map", "PathMap">,
     DefaultStringValue<"">,
-    Desc<"Source path remappings apply substitutions to the paths of source files, typically needed to debug from a different host than the one that built the target.  The source-map property consists of an array of pairs, the first element is a path prefix, and the second is its replacement.  The syntax is `prefix1 replacement1 prefix2 replacement2...`.  The pairs are checked in order, the first prefix that matches is used, and that prefix is substituted with the replacement.  A common pattern is to use source-map in conjunction with the tsuki -fdebug-prefix-map flag.  In the build, use `-fdebug-prefix-map=/path/to/build_dir=.` to rewrite the host specific build directory to `.`.  Then for debugging, use `settings set target.source-map . /path/to/local_dir` to convert `.` to a valid local path.">;
+    Desc<"Source path remappings apply substitutions to the paths of source files, typically needed to debug from a different host than the one that built the target.  The source-map property consists of an array of pairs, the first element is a path prefix, and the second is its replacement.  The syntax is `prefix1 replacement1 prefix2 replacement2...`.  The pairs are checked in order, the first prefix that matches is used, and that prefix is substituted with the replacement.  A common pattern is to use source-map in conjunction with the clang -fdebug-prefix-map flag.  In the build, use `-fdebug-prefix-map=/path/to/build_dir=.` to rewrite the host specific build directory to `.`.  Then for debugging, use `settings set target.source-map . /path/to/local_dir` to convert `.` to a valid local path.">;
   def ObjectMap: Property<"object-map", "PathMap">,
     DefaultStringValue<"">,
     Desc<"Object path remappings apply substitutions to the paths of object files, typically needed to debug from a different host than the one that built the target.  The object-map property consists of an array of pairs, the first element is a path prefix, and the second is its replacement.  The syntax is `prefix1 replacement1 prefix2 replacement2...`.  The pairs are checked in order, the first prefix that matches is used, and that prefix is substituted with the replacement.">;
@@ -61,12 +61,12 @@ let Definition = "target", Path = "target" in {
   def DebugFileSearchPaths: Property<"debug-file-search-paths", "FileSpecList">,
     DefaultStringValue<"">,
     Desc<"List of directories to be searched when locating debug symbol files. See also symbols.enable-external-lookup.">;
-  def TsukiModuleSearchPaths: Property<"tsuki-module-search-paths", "FileSpecList">,
+  def ClangModuleSearchPaths: Property<"clang-module-search-paths", "FileSpecList">,
     DefaultStringValue<"">,
-    Desc<"List of directories to be searched when locating modules for Tsuki.">;
-  def AutoImportTsukiModules: Property<"auto-import-tsuki-modules", "Boolean">,
+    Desc<"List of directories to be searched when locating modules for Clang.">;
+  def AutoImportClangModules: Property<"auto-import-clang-modules", "Boolean">,
     DefaultTrue,
-    Desc<"Automatically load Tsuki modules referred to by the program.">;
+    Desc<"Automatically load Clang modules referred to by the program.">;
   def ImportStdModule: Property<"import-std-module", "Enum">,
     DefaultEnumValue<"eImportStdModuleFalse">,
     EnumValues<"OptionEnumValues(g_import_std_module_value_types)">,
@@ -162,7 +162,7 @@ let Definition = "target", Path = "target" in {
     Desc<"The default disassembly flavor to use for x86 or x86-64 targets.">;
   def DisassemblyCPU: Property<"disassembly-cpu", "String">,
     DefaultStringValue<"">,
-    Desc<"Override the CPU for disassembling. Takes the same values as the -mcpu tsuki flag.">;
+    Desc<"Override the CPU for disassembling. Takes the same values as the -mcpu clang flag.">;
   def DisassemblyFeatures: Property<"disassembly-features", "String">,
     DefaultStringValue<"">,
     Desc<"Specify additional CPU features for disassembling.">;

@@ -1,6 +1,6 @@
 ; Verify that the module triple is overridden by the driver - even in the presence
 ; of a module triple.
-; NOTE: At the time of writing, the tested behaviour was consistent with Tsuki
+; NOTE: At the time of writing, the tested behaviour was consistent with Clang
 
 ; RUN: %flang_fc1 -S %s -o - 2>&1 | FileCheck %s
 ; RUN: %flang -S  %s -o - 2>&1 | FileCheck %s

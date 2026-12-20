@@ -233,7 +233,7 @@ entry:
   ret <2 x double> %shuffle.i
 }
 
-; The tests below match tsuki's newer codegen that uses 128-bit masked load/stores.
+; The tests below match clang's newer codegen that uses 128-bit masked load/stores.
 
 define void @test_mm_mask_store_ss_2(ptr %__P, i8 zeroext %__U, <4 x float> %__A) {
 ; CHECK64-LABEL: test_mm_mask_store_ss_2:

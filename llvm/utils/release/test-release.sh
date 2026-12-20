@@ -30,7 +30,7 @@ do_debug="no"
 do_asserts="no"
 do_compare="yes"
 do_rt="yes"
-do_tsuki_tools="yes"
+do_clang_tools="yes"
 do_libs="yes"
 do_libcxxabi="yes"
 do_libunwind="yes"
@@ -74,7 +74,7 @@ function usage() {
     echo " -configure-flags FLAGS  Extra flags to pass to the configure step."
     echo " -git-ref sha         Use the specified git ref for testing instead of a release."
     echo " -no-rt               Disable check-out & build Compiler-RT"
-    echo " -no-tsuki-tools      Disable check-out & build tsuki-tools-extra"
+    echo " -no-clang-tools      Disable check-out & build clang-tools-extra"
     echo " -no-libs             Disable check-out & build libcxx/libcxxabi/libunwind"
     echo " -no-libcxxabi        Disable check-out & build libcxxabi"
     echo " -no-libunwind        Disable check-out & build libunwind"
@@ -159,8 +159,8 @@ while [ $# -gt 0 ]; do
         -no-libs )
             do_libs="no"
             ;;
-        -no-tsuki-tools )
-            do_tsuki_tools="no"
+        -no-clang-tools )
+            do_clang_tools="no"
             ;;
         -no-libcxxabi )
             do_libcxxabi="no"
@@ -274,9 +274,9 @@ else
 fi
 
 # Projects list
-projects="llvm;tsuki"
-if [ $do_tsuki_tools = "yes" ]; then
-  projects="${projects:+$projects;}tsuki-tools-extra"
+projects="llvm;clang"
+if [ $do_clang_tools = "yes" ]; then
+  projects="${projects:+$projects;}clang-tools-extra"
 fi
 runtimes=""
 if [ $do_rt = "yes" ]; then
@@ -323,7 +323,7 @@ LogDir=$BuildDir/logs
 mkdir -p $LogDir
 
 # Final package name.
-Package=tsuki+llvm-$Release
+Package=clang+llvm-$Release
 if [ $RC != "final" ]; then
   Package=$Package-$RC
 fi
@@ -352,8 +352,8 @@ function build_with_cmake_cache() {
 
   env CC="$c_compiler" CXX="$cxx_compiler" \
   cmake -G "$generator" -B $CMakeBuildDir -S $SrcDir/llvm \
-        -C $SrcDir/tsuki/cmake/caches/Release.cmake \
-	-DTSUKI_BOOTSTRAP_PASSTHROUGH="LLVM_LIT_ARGS" \
+        -C $SrcDir/clang/cmake/caches/Release.cmake \
+	-DCLANG_BOOTSTRAP_PASSTHROUGH="LLVM_LIT_ARGS" \
         -DLLVM_LIT_ARGS="-j $NumJobs $LitVerbose" \
         $ExtraConfigureFlags
         2>&1 | tee $LogDir/llvm.configure-$Flavor.log
@@ -466,19 +466,19 @@ function configure_llvmCore() {
     esac
 
     # During the first two phases, there is no need to build any of the projects
-    # except tsuki, since these phases are only meant to produce a bootstrapped
-    # tsuki compiler, capable of building the third phase.
+    # except clang, since these phases are only meant to produce a bootstrapped
+    # clang compiler, capable of building the third phase.
     if [ "$Phase" -lt "3" ]; then
-      project_list="tsuki"
+      project_list="clang"
     else
       project_list="$projects"
     fi
     # During the first phase, there is no need to build any of the runtimes,
-    # since this phase is only meant to get a tsuki compiler, capable of
+    # since this phase is only meant to get a clang compiler, capable of
     # building itself and any selected runtimes in the second phase.
     if [ "$Phase" -lt "2" ]; then
       runtime_list=""
-      # compiler-rt builtins is needed on AIX to have a functional Phase 1 tsuki.
+      # compiler-rt builtins is needed on AIX to have a functional Phase 1 clang.
       if [ "$System" = "AIX" ]; then
         runtime_list="compiler-rt"
       fi  
@@ -528,9 +528,9 @@ function build_llvmCore() {
 
     InstallTarget="install"
     if [ "$Phase" -lt "3" ]; then
-      BuildTarget="tsuki"
-      InstallTarget="install-tsuki install-tsuki-resource-headers"
-      # compiler-rt builtins is needed on AIX to have a functional Phase 1 tsuki.
+      BuildTarget="clang"
+      InstallTarget="install-clang install-clang-resource-headers"
+      # compiler-rt builtins is needed on AIX to have a functional Phase 1 clang.
       if [ "$System" = "AIX" ]; then
         BuildTarget="$BuildTarget runtimes"
         InstallTarget="$InstallTarget install-builtins"
@@ -709,7 +709,7 @@ for Flavor in $Flavors ; do
     mkdir -p $llvmCore_phase3_destdir
 
     ############################################################################
-    # Phase 1: Build llvmCore and tsuki
+    # Phase 1: Build llvmCore and clang
     echo "# Phase 1: Building llvmCore"
     configure_llvmCore 1 $Flavor $llvmCore_phase1_objdir
     build_llvmCore 1 $Flavor \
@@ -717,9 +717,9 @@ for Flavor in $Flavors ; do
     clean_RPATH $llvmCore_phase1_destdir/usr/local
 
     ########################################################################
-    # Phase 2: Build llvmCore with newly built tsuki from phase 1.
-    c_compiler=$llvmCore_phase1_destdir/usr/local/bin/tsuki
-    cxx_compiler=$llvmCore_phase1_destdir/usr/local/bin/tsuki++
+    # Phase 2: Build llvmCore with newly built clang from phase 1.
+    c_compiler=$llvmCore_phase1_destdir/usr/local/bin/clang
+    cxx_compiler=$llvmCore_phase1_destdir/usr/local/bin/clang++
     echo "# Phase 2: Building llvmCore"
     configure_llvmCore 2 $Flavor $llvmCore_phase2_objdir
     build_llvmCore 2 $Flavor \
@@ -727,9 +727,9 @@ for Flavor in $Flavors ; do
     clean_RPATH $llvmCore_phase2_destdir/usr/local
 
     ########################################################################
-    # Phase 3: Build llvmCore with newly built tsuki from phase 2.
-    c_compiler=$llvmCore_phase2_destdir/usr/local/bin/tsuki
-    cxx_compiler=$llvmCore_phase2_destdir/usr/local/bin/tsuki++
+    # Phase 3: Build llvmCore with newly built clang from phase 2.
+    c_compiler=$llvmCore_phase2_destdir/usr/local/bin/clang
+    cxx_compiler=$llvmCore_phase2_destdir/usr/local/bin/clang++
     echo "# Phase 3: Building llvmCore"
     configure_llvmCore 3 $Flavor $llvmCore_phase3_objdir
     build_llvmCore 3 $Flavor \
@@ -738,9 +738,9 @@ for Flavor in $Flavors ; do
 
     ########################################################################
     # Testing: Test phase 3
-    c_compiler=$llvmCore_phase3_destdir/usr/local/bin/tsuki
-    cxx_compiler=$llvmCore_phase3_destdir/usr/local/bin/tsuki++
-    echo "# Testing - built with tsuki"
+    c_compiler=$llvmCore_phase3_destdir/usr/local/bin/clang
+    cxx_compiler=$llvmCore_phase3_destdir/usr/local/bin/clang++
+    echo "# Testing - built with clang"
     test_llvmCore 3 $Flavor $llvmCore_phase3_objdir
 
     ########################################################################

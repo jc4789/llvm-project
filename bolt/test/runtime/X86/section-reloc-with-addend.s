@@ -11,7 +11,7 @@
 # RUN:   %s -o %t.o
 # Delete our BB symbols so BOLT doesn't mark them as entry points
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %tsuki %cflags -no-pie %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -no-pie %t.o -o %t.exe -Wl,-q
 
 # RUN: llvm-bolt %t.exe --print-finalized --print-only=main -o %t.out \
 # RUN:   2>&1 | FileCheck %s

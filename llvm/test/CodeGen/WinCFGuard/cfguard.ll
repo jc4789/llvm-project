@@ -163,4 +163,4 @@ attributes #2 = { nounwind }
 
 !0 = !{i32 2, !"cfguard", i32 1}
 !1 = !{i32 1, !"wchar_size", i32 2}
-!2 = !{!"tsuki version 6.0.0 "}
+!2 = !{!"clang version 6.0.0 "}

@@ -63,9 +63,9 @@ public:
   ConstString GetSDKDirectory(Target &target) override;
 
   void
-  AddTsukiModuleCompilationOptions(Target *target,
+  AddClangModuleCompilationOptions(Target *target,
                                    std::vector<std::string> &options) override {
-    return PlatformDarwin::AddTsukiModuleCompilationOptionsForSDKType(
+    return PlatformDarwin::AddClangModuleCompilationOptionsForSDKType(
         target, options, XcodeSDK::Type::MacOSX);
   }
 

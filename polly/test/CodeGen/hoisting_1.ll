@@ -51,7 +51,7 @@ bb10:                                             ; preds = %bb9
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.9.0 (trunk 259751) (llvm/trunk 259869)"}
+!0 = !{!"clang version 3.9.0 (trunk 259751) (llvm/trunk 259869)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"any pointer", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

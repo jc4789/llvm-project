@@ -536,7 +536,7 @@ bool AMDGPULibCalls::useNative(CallInst *aCI) {
   return true;
 }
 
-// Tsuki emits call of __read_pipe_2 or __read_pipe_4 for OpenCL read_pipe
+// Clang emits call of __read_pipe_2 or __read_pipe_4 for OpenCL read_pipe
 // builtin, with appended type size and alignment arguments, where 2 or 4
 // indicates the original number of arguments. The library has optimized version
 // of __read_pipe_2/__read_pipe_4 when the type size and alignment has the same

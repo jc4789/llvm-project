@@ -171,9 +171,9 @@ public:
 
   FileSpecList GetDebugFileSearchPaths();
 
-  FileSpecList GetTsukiModuleSearchPaths();
+  FileSpecList GetClangModuleSearchPaths();
 
-  bool GetEnableAutoImportTsukiModules() const;
+  bool GetEnableAutoImportClangModules() const;
 
   ImportStdModule GetImportStdModule() const;
 

@@ -107,7 +107,7 @@ enum ID : uint8_t {
 /// components are present in the bytecode.
 namespace OpEncodingMask {
 enum : uint8_t {
-  // tsuki-format off
+  // clang-format off
   kHasAttrs         = 0b00000001,
   kHasResults       = 0b00000010,
   kHasOperands      = 0b00000100,
@@ -115,7 +115,7 @@ enum : uint8_t {
   kHasInlineRegions = 0b00010000,
   kHasUseListOrders = 0b00100000,
   kHasProperties    = 0b01000000,
-  // tsuki-format on
+  // clang-format on
 };
 } // namespace OpEncodingMask
 

@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <atomic>
 
-// tsuki-format off
+// clang-format off
 
 #include <atomic>
 #include "test_macros.h"
@@ -401,4 +401,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

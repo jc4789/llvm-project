@@ -11,11 +11,11 @@ config.test_source_root = os.path.dirname(__file__)
 # Test suffixes.
 config.suffixes = [".c", ".cpp", ".m", ".mm", ".ll", ".test"]
 
-# Add tsuki substitutions.
+# Add clang substitutions.
 config.substitutions.append(
     (
-        "%tsuki_noscs ",
-        config.tsuki
+        "%clang_noscs ",
+        config.clang
         + " -O0 -fno-sanitize=shadow-call-stack "
         + config.target_cflags
         + " ",
@@ -29,8 +29,8 @@ elif config.target_arch == "hexagon":
     scs_arch_cflags += " -ffixed-r19 "
 config.substitutions.append(
     (
-        "%tsuki_scs ",
-        config.tsuki + " -O0 -fsanitize=shadow-call-stack " + scs_arch_cflags + " ",
+        "%clang_scs ",
+        config.clang + " -O0 -fsanitize=shadow-call-stack " + scs_arch_cflags + " ",
     )
 )
 

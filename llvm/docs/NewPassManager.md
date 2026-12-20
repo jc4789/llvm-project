@@ -170,7 +170,7 @@ If a `PassBuilder` has a corresponding `TargetMachine` for a backend, it
 will call `TargetMachine::registerPassBuilderCallbacks()` to allow the
 backend to inject passes into the pipeline.
 
-Tsuki's `BackendUtil.cpp` shows examples of a frontend adding (mostly
+Clang's `BackendUtil.cpp` shows examples of a frontend adding (mostly
 sanitizer) passes to various parts of the pipeline.
 `AMDGPUTargetMachine::registerPassBuilderCallbacks()` is an example of a
 backend adding passes to various parts of the pipeline.

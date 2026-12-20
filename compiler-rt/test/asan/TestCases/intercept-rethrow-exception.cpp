@@ -3,7 +3,7 @@
 
 // REQUIRES: shared_cxxabi
 
-// RUN: %tsukixx_asan -fexceptions -O0 %s -o %t
+// RUN: %clangxx_asan -fexceptions -O0 %s -o %t
 // RUN: %env_asan_opts=detect_stack_use_after_return=0 %run %t
 
 // The current implementation of this functionality requires special

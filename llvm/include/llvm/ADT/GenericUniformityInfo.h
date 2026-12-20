@@ -18,7 +18,7 @@ class TargetTransformInfo;
 
 template <typename ContextT> class GenericUniformityAnalysisImpl;
 template <typename ImplT> struct GenericUniformityAnalysisImplDeleter {
-  // Ugly hack around the fact that recent (> 15.0) tsuki will run into an
+  // Ugly hack around the fact that recent (> 15.0) clang will run into an
   // is_invocable() check in some GNU libc++'s unique_ptr implementation
   // and reject this deleter if you just make it callable with an ImplT *,
   // whether or not the type of ImplT is spelled out.

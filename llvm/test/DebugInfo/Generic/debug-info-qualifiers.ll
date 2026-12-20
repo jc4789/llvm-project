@@ -1,5 +1,5 @@
 ; Test (r)value qualifiers on C++11 non-static member functions.
-; Generated from tools/tsuki/test/CodeGenCXX/debug-info-qualifiers.cpp
+; Generated from tools/clang/test/CodeGenCXX/debug-info-qualifiers.cpp
 ;
 ; class A {
 ; public:
@@ -60,7 +60,7 @@ attributes #1 = { nounwind readnone }
 !llvm.module.flags = !{!21, !22}
 !llvm.ident = !{!23}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.5 ", isOptimized: false, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !2, imports: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.5 ", isOptimized: false, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !2, imports: !2)
 !1 = !DIFile(filename: "debug-info-qualifiers.cpp", directory: "")
 !2 = !{}
 !3 = !{!4}
@@ -80,7 +80,7 @@ attributes #1 = { nounwind readnone }
 !20 = !{null}
 !21 = !{i32 2, !"Dwarf Version", i32 4}
 !22 = !{i32 1, !"Debug Info Version", i32 3}
-!23 = !{!"tsuki version 3.5 "}
+!23 = !{!"clang version 3.5 "}
 !24 = !DILocalVariable(name: "a", line: 11, scope: !17, file: !18, type: !4)
 !25 = !DILocation(line: 11, scope: !17)
 !26 = !DILocalVariable(name: "pl", line: 16, scope: !17, file: !18, type: !27)

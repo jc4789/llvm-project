@@ -2,7 +2,7 @@
 // through the preprocessor, for simplicity of
 // preprocessing it's named .c to start with.
 //
-// tsuki-format off
+// clang-format off
 
 
 #define DW_CFA_register 0x9

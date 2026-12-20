@@ -1,10 +1,10 @@
 // XFAIL: target={{.*}}-aix{{.*}}
-// RUN: %tsuki_profgen -DCHECK_SYMBOLS -O3 -o %t.symbols %s
+// RUN: %clang_profgen -DCHECK_SYMBOLS -O3 -o %t.symbols %s
 // RUN: llvm-nm %t.symbols | FileCheck %s --check-prefix=CHECK-SYMBOLS
-// RUN: %tsuki_profgen -O3 -o %t %s
+// RUN: %clang_profgen -O3 -o %t %s
 // RUN: %run %t %t.profraw
 // RUN: llvm-profdata merge -o %t.profdata %t.profraw
-// RUN: %tsuki_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
+// RUN: %clang_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
 
 // This usage of llvm-nm assumes executables have symbol tables. They do not in
 // an MSVC environment, so we can't make this test portable.

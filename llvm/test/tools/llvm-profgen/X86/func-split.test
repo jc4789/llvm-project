@@ -29,7 +29,7 @@
 ;CHECK-STRIP-CTX-NOT: foo.cold
 
 
-; tsuki -g -O3 -fdebug-info-for-profiling func-split.c -mllvm -mfs-count-threshold=0
+; clang -g -O3 -fdebug-info-for-profiling func-split.c -mllvm -mfs-count-threshold=0
 ; -fprofile-sample-use=profile.txt -fno-inline -mllvm --enable-split-machine-functions=1
 
 #include <stdio.h>

@@ -298,7 +298,7 @@ int __kmp_str_fname_match(kmp_str_fname_t const *fname, char const *pattern) {
 } // __kmp_str_fname_match
 
 // Get the numeric fields from source location string.
-// For tsuki these fields are Line/Col of the start of the construct.
+// For clang these fields are Line/Col of the start of the construct.
 // For icc these are LineBegin/LineEnd of the construct.
 // Function is fast as it does not duplicate string (which involves memory
 // allocation), and parses the string in place.

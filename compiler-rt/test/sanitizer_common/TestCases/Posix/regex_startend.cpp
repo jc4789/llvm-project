@@ -1,4 +1,4 @@
-// RUN: %tsukixx -O0 -g %s -o %t && %run %t
+// RUN: %clangxx -O0 -g %s -o %t && %run %t
 /// Check that REG_STARTEND is handled correctly.
 /// This is a regression test for https://github.com/google/sanitizers/issues/1371
 /// Previously, on GLibc systems, the interceptor was calling __compat_regexec

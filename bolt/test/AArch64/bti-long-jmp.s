@@ -2,7 +2,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %tsuki %s %cflags -Wl,-q -o %t -mbranch-protection=bti -Wl,-z,force-bti
+# RUN: %clang %s %cflags -Wl,-q -o %t -mbranch-protection=bti -Wl,-z,force-bti
 # RUN: link_fdata --no-lbr %s %t %t.fdata
 # RUN: llvm-bolt %t -o %t.bolt --data %t.fdata -split-functions \
 # RUN: --print-split --print-only foo --print-longjmp 2>&1 | FileCheck %s

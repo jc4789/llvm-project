@@ -131,7 +131,7 @@ protected:
 // memory that make on the data section. See:
 // https://webassembly.github.io/spec/syntax/modules.html#syntax-data
 //
-// For example, by default, tsuki will produce a separate data section for
+// For example, by default, clang will produce a separate data section for
 // each global variable.
 class InputSegment : public InputChunk {
 public:

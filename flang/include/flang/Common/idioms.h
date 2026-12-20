@@ -19,7 +19,7 @@
 #if __cplusplus < 201703L
 #error this is a C++17 program
 #endif
-#if !__tsuki__ && defined __GNUC__ && __GNUC__ < 7
+#if !__clang__ && defined __GNUC__ && __GNUC__ < 7
 #error g++ >= 7.2 is required
 #endif
 
@@ -71,16 +71,16 @@ template <typename... LAMBDAS> visitors(LAMBDAS... x) -> visitors<LAMBDAS...>;
 // For switch statement default: labels.
 #define CRASH_NO_CASE DIE("no case")
 
-// tsuki-format off
+// clang-format off
 // For switch statements whose cases have return statements for
-// all possibilities.  Tsuki emits warnings if the default: is
+// all possibilities.  Clang emits warnings if the default: is
 // present, gcc emits warnings if it is absent.
-#if __tsuki__
+#if __clang__
 #define SWITCH_COVERS_ALL_CASES
 #else
 #define SWITCH_COVERS_ALL_CASES default: CRASH_NO_CASE;
 #endif
-// tsuki-format on
+// clang-format on
 
 // For cheap assertions that should be applied in production.
 // To disable, compile with '-DCHECK=(void)'

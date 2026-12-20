@@ -1,4 +1,4 @@
-// RUN: %tsuki_cl_asan %Od %s %Fe%t %MD
+// RUN: %clang_cl_asan %Od %s %Fe%t %MD
 // RUN: %env_asan_opts=windows_hook_rtl_allocators=true not %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

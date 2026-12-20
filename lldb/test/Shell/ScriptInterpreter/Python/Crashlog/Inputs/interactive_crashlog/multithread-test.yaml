@@ -4181,7 +4181,7 @@ LinkEditData:
     - __ZNKSt3__19basic_iosIcNS_11char_traitsIcEEE4fillEv
     - __ZNKSt3__119ostreambuf_iteratorIcNS_11char_traitsIcEEE6failedEv
     - __ZNSt3__19basic_iosIcNS_11char_traitsIcEEE8setstateEj
-    - ___tsuki_call_terminate
+    - ___clang_call_terminate
     - __ZNKSt3__18ios_base5widthEv
     - __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE5sputnEPKcl
     - __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1Emc
@@ -4334,7 +4334,7 @@ LinkEditData:
     - __ZNKSt3__19basic_iosIcNS_11char_traitsIcEEE4fillEv
     - __ZNKSt3__119ostreambuf_iteratorIcNS_11char_traitsIcEEE6failedEv
     - __ZNSt3__19basic_iosIcNS_11char_traitsIcEEE8setstateEj
-    - ___tsuki_call_terminate
+    - ___clang_call_terminate
     - __ZNKSt3__18ios_base5widthEv
     - __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE5sputnEPKcl
     - __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1Emc

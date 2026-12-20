@@ -100,7 +100,7 @@
 #error stdout not defined
 #endif
 
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-zero-length")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wformat-zero-length")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wformat-zero-length")
 
 FILE* fp = 0;
@@ -113,7 +113,7 @@ ASSERT_SAME_TYPE(int,    decltype(remove("")));
 ASSERT_SAME_TYPE(int,    decltype(rename("","")));
 ASSERT_SAME_TYPE(FILE*,  decltype(tmpfile()));
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 ASSERT_SAME_TYPE(char*,  decltype(tmpnam(cp)));
 TEST_DIAGNOSTIC_POP
@@ -129,7 +129,7 @@ ASSERT_SAME_TYPE(int,    decltype(printf("\n")));
 ASSERT_SAME_TYPE(int,    decltype(scanf("\n")));
 ASSERT_SAME_TYPE(int,    decltype(snprintf(cp,0,"p")));
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 ASSERT_SAME_TYPE(int,    decltype(sprintf(cp," ")));
 TEST_DIAGNOSTIC_POP
@@ -140,7 +140,7 @@ ASSERT_SAME_TYPE(int,    decltype(vprintf(" ",va)));
 ASSERT_SAME_TYPE(int,    decltype(vscanf("",va)));
 ASSERT_SAME_TYPE(int,    decltype(vsnprintf(cp,0," ",va)));
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 ASSERT_SAME_TYPE(int,    decltype(vsprintf(cp," ",va)));
 TEST_DIAGNOSTIC_POP
@@ -153,7 +153,7 @@ ASSERT_SAME_TYPE(int,    decltype(getc(fp)));
 ASSERT_SAME_TYPE(int,    decltype(getchar()));
 #if TEST_STD_VER < 14
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
 ASSERT_SAME_TYPE(char*,  decltype(gets(cp)));
 TEST_DIAGNOSTIC_POP

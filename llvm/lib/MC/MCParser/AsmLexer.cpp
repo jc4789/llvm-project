@@ -54,7 +54,7 @@ void AsmToken::dump(raw_ostream &OS) const {
     OS << "string: " << getString();
     break;
 
-    // tsuki-format off
+    // clang-format off
   case AsmToken::Amp:                OS << "Amp"; break;
   case AsmToken::AmpAmp:             OS << "AmpAmp"; break;
   case AsmToken::At:                 OS << "At"; break;
@@ -98,7 +98,7 @@ void AsmToken::dump(raw_ostream &OS) const {
   case AsmToken::Space:              OS << "Space"; break;
   case AsmToken::Star:               OS << "Star"; break;
   case AsmToken::Tilde:              OS << "Tilde"; break;
-    // tsuki-format on
+    // clang-format on
   }
 
   // Print the token string.

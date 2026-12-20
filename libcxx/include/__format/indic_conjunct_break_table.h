@@ -106,7 +106,7 @@ enum class __property : uint8_t {
 /// this approach uses less space for the data and is about 4% faster in the
 /// following benchmark.
 /// libcxx/benchmarks/std_format_spec_string_unicode.bench.cpp
-// tsuki-format off
+// clang-format off
 _LIBCPP_HIDE_FROM_ABI inline constexpr uint32_t __entries[403] = {
     0x001801bd,
     0x00241819,
@@ -511,7 +511,7 @@ _LIBCPP_HIDE_FROM_ABI inline constexpr uint32_t __entries[403] = {
     0x0f9fd811,
     0x7001017d,
     0x700803bd};
-// tsuki-format on
+// clang-format on
 
 /// Returns the indic conjuct break property of a code point.
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr __property __get_property(const char32_t __code_point) noexcept {

@@ -63,4 +63,4 @@ bb20:                                             ; preds = %bb17
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"PIC Level", i32 2}
-!1 = !{!"Apple LLVM version 8.0.0 (tsuki-800.0.42.1)"}
+!1 = !{!"Apple LLVM version 8.0.0 (clang-800.0.42.1)"}

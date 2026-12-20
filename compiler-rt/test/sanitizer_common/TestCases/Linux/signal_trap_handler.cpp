@@ -1,4 +1,4 @@
-// RUN: %tsukixx -O1 %s -o %t && %env_tool_opts=handle_sigtrap=1 %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx -O1 %s -o %t && %env_tool_opts=handle_sigtrap=1 %run %t 2>&1 | FileCheck %s
 
 // __builtin_debugtrap() does not raise SIGTRAP on these platforms.
 // UNSUPPORTED: target=s390{{.*}}

@@ -1,5 +1,5 @@
 // Test malloc alignment.
-// RUN: %tsuki_hwasan -mllvm -hwasan-globals=0 %s -o %t
+// RUN: %clang_hwasan -mllvm -hwasan-globals=0 %s -o %t
 // RUN: %run %t
 
 #include <assert.h>

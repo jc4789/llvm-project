@@ -1,4 +1,4 @@
-// RUN: %tsukixx_hwasan -DSIZE=16 -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_hwasan -DSIZE=16 -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>
 #include <stdlib.h>

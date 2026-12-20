@@ -4,7 +4,7 @@
 # REQUIRES: system-linux
 
 ## Build a shared library from the common stubs.
-# RUN: %tsuki %cflags %p/../Inputs/stub.c -fPIC -shared -o %t.so
+# RUN: %clang %cflags %p/../Inputs/stub.c -fPIC -shared -o %t.so
 
 ## Build and link the main binary. The linker creates a real PLT entry.
 # RUN: llvm-mc -filetype=obj -triple aarch64-linux %s -o %t.o

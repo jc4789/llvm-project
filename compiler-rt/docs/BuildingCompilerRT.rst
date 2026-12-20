@@ -13,7 +13,7 @@ The instructions on this page are aimed at vendors who ship Compiler-RT as part 
 operating system distribution, a toolchain or similar shipping vehicles. If you
 are a user merely trying to use Compiler-RT in your program, you most likely want to
 refer to your vendor's documentation, or to the general documentation for using
-LLVM, Tsuki, the various santizers, etc.
+LLVM, Clang, the various santizers, etc.
 
 CMake Options
 =============

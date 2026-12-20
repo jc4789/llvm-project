@@ -44,7 +44,7 @@ Note that functions and variables with prefix "ompt_multiplex" are reserved by t
 
 To use both tools execute the following:
 ```
- $ tsuki -fopenmp -o program.exe
+ $ clang -fopenmp -o program.exe
  $ OMP_TOOL_LIBRARIES=/path/to/first/tool.so EXAMPLE_TOOL_LBRARIES=/path/to/second/tool.so ./program.exe
 ```
 Note that EXAMPLE_TOOL_LIBRARIES may also contain a list of paths to tools which will be tried to load in order (similar to lists in OMP_TOOL_LIBRARIES).

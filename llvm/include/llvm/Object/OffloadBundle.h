@@ -70,7 +70,7 @@ public:
              raw_ostream *VerboseStream = nullptr);
 };
 
-/// Bundle entry in binary tsuki-offload-bundler format.
+/// Bundle entry in binary clang-offload-bundler format.
 struct OffloadBundleEntry {
   uint64_t Offset = 0u;
   uint64_t Size = 0u;
@@ -88,7 +88,7 @@ struct OffloadBundleEntry {
   }
 };
 
-/// Fat binary embedded in object files in tsuki-offload-bundler format
+/// Fat binary embedded in object files in clang-offload-bundler format
 class OffloadBundleFatBin {
 
   uint64_t Size = 0u;
@@ -204,7 +204,7 @@ public:
   StringRef getFileName() const { return FileName; }
 };
 
-/// Extracts fat binary in binary tsuki-offload-bundler format from object \p
+/// Extracts fat binary in binary clang-offload-bundler format from object \p
 /// Obj and return it in \p Bundles
 LLVM_ABI Error extractOffloadBundleFatBinary(
     const ObjectFile &Obj, SmallVectorImpl<OffloadBundleFatBin> &Bundles);

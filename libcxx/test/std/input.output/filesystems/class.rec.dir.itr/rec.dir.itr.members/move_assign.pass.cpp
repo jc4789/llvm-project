@@ -28,7 +28,7 @@ using namespace fs;
 
 // The filesystem specification explicitly allows for self-move on
 // the directory iterators. Turn off this warning so we can test it.
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wself-move")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wself-move")
 
 recursive_directory_iterator createInterestingIterator(const static_test_env &static_env)
     // Create an "interesting" iterator where all fields are

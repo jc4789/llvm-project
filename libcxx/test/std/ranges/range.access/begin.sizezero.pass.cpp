@@ -21,7 +21,7 @@
 struct A {
   int m[0];
 };
-static_assert(sizeof(A) == 0); // an extension supported by GCC and Tsuki
+static_assert(sizeof(A) == 0); // an extension supported by GCC and Clang
 
 int main(int, char**)
 {

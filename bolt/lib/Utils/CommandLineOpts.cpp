@@ -177,13 +177,13 @@ bool HeatmapBlockSpecParser::parse(cl::Option &O, StringRef ArgName,
       return 0;
     if (!Regex{"^[kKmMgG]i?[bB]?$"}.match(Suffix))
       return std::nullopt;
-    // tsuki-format off
+    // clang-format off
     switch (Suffix.front()) {
       case 'k': case 'K': return 10;
       case 'm': case 'M': return 20;
       case 'g': case 'G': return 30;
     }
-    // tsuki-format on
+    // clang-format on
     llvm_unreachable("Unexpected suffix");
   };
 

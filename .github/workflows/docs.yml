@@ -14,11 +14,11 @@ on:
       - 'main'
     paths:
       - 'llvm/docs/**'
-      - 'tsuki/docs/**'
-      - 'tsuki/include/tsuki/Basic/AttrDocs.td'
-      - 'tsuki/include/tsuki/Driver/TsukiOptionDocs.td'
-      - 'tsuki/include/tsuki/Basic/DiagnosticDocs.td'
-      - 'tsuki-tools-extra/docs/**'
+      - 'clang/docs/**'
+      - 'clang/include/clang/Basic/AttrDocs.td'
+      - 'clang/include/clang/Driver/ClangOptionDocs.td'
+      - 'clang/include/clang/Basic/DiagnosticDocs.td'
+      - 'clang-tools-extra/docs/**'
       - 'lldb/docs/**'
       - 'libunwind/docs/**'
       - 'libcxx/docs/**'
@@ -32,11 +32,11 @@ on:
   pull_request:
     paths:
       - 'llvm/docs/**'
-      - 'tsuki/docs/**'
-      - 'tsuki/include/tsuki/Basic/AttrDocs.td'
-      - 'tsuki/include/tsuki/Driver/TsukiOptionDocs.td'
-      - 'tsuki/include/tsuki/Basic/DiagnosticDocs.td'
-      - 'tsuki-tools-extra/docs/**'
+      - 'clang/docs/**'
+      - 'clang/include/clang/Basic/AttrDocs.td'
+      - 'clang/include/clang/Driver/ClangOptionDocs.td'
+      - 'clang/include/clang/Basic/DiagnosticDocs.td'
+      - 'clang-tools-extra/docs/**'
       - 'lldb/docs/**'
       - 'libunwind/docs/**'
       - 'libcxx/docs/**'
@@ -71,13 +71,13 @@ jobs:
               - 'llvm/docs/**'
             bolt:
               - 'bolt/docs/**'
-            tsuki:
-              - 'tsuki/docs/**'
-              - 'tsuki/include/tsuki/Basic/AttrDocs.td'
-              - 'tsuki/include/tsuki/Driver/TsukiOptionDocs.td'
-              - 'tsuki/include/tsuki/Basic/DiagnosticDocs.td'
-            tsuki-tools-extra:
-              - 'tsuki-tools-extra/docs/**'
+            clang:
+              - 'clang/docs/**'
+              - 'clang/include/clang/Basic/AttrDocs.td'
+              - 'clang/include/clang/Driver/ClangOptionDocs.td'
+              - 'clang/include/clang/Basic/DiagnosticDocs.td'
+            clang-tools-extra:
+              - 'clang-tools-extra/docs/**'
             lldb:
               - 'lldb/docs/**'
             libunwind:
@@ -130,30 +130,30 @@ jobs:
           TZ=UTC ninja -C bolt-build docs-bolt-html
           mkdir built-docs/bolt
           cp -r bolt-build/docs/* built-docs/bolt/
-      - name: Build Tsuki docs
+      - name: Build Clang docs
         if: |
-          steps.docs-changed-subprojects.outputs.tsuki_any_changed == 'true' ||
+          steps.docs-changed-subprojects.outputs.clang_any_changed == 'true' ||
           steps.docs-changed-subprojects.outputs.workflow_any_changed == 'true'
         run: |
-          cmake -B tsuki-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="tsuki" -DLLVM_ENABLE_SPHINX=ON ./llvm
-          TZ=UTC ninja -C tsuki-build docs-tsuki-html docs-tsuki-man
-          mkdir built-docs/tsuki
-          cp -r tsuki-build/docs/* built-docs/tsuki/
-      - name: Build tsuki-tools-extra docs
+          cmake -B clang-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_SPHINX=ON ./llvm
+          TZ=UTC ninja -C clang-build docs-clang-html docs-clang-man
+          mkdir built-docs/clang
+          cp -r clang-build/docs/* built-docs/clang/
+      - name: Build clang-tools-extra docs
         if: |
-          steps.docs-changed-subprojects.outputs.tsuki-tools-extra_any_changed == 'true' ||
+          steps.docs-changed-subprojects.outputs.clang-tools-extra_any_changed == 'true' ||
           steps.docs-changed-subprojects.outputs.workflow_any_changed == 'true'
         run: |
-          cmake -B tsuki-tools-extra-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="tsuki;tsuki-tools-extra" -DLLVM_ENABLE_SPHINX=ON ./llvm
-          TZ=UTC ninja -C tsuki-tools-extra-build docs-tsuki-tools-html docs-tsuki-tools-man
-          mkdir built-docs/tsuki-tools-extra
-          cp -r tsuki-tools-extra-build/docs/* built-docs/tsuki-tools-extra/
+          cmake -B clang-tools-extra-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra" -DLLVM_ENABLE_SPHINX=ON ./llvm
+          TZ=UTC ninja -C clang-tools-extra-build docs-clang-tools-html docs-clang-tools-man
+          mkdir built-docs/clang-tools-extra
+          cp -r clang-tools-extra-build/docs/* built-docs/clang-tools-extra/
       - name: Build LLDB docs
         if: |
           steps.docs-changed-subprojects.outputs.lldb_any_changed == 'true' ||
           steps.docs-changed-subprojects.outputs.workflow_any_changed == 'true'
         run: |
-          cmake -B lldb-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="tsuki;lldb" -DLLVM_ENABLE_SPHINX=ON ./llvm
+          cmake -B lldb-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;lldb" -DLLVM_ENABLE_SPHINX=ON ./llvm
           TZ=UTC ninja -C lldb-build docs-lldb-html docs-lldb-man
           mkdir built-docs/lldb
           cp -r lldb-build/docs/* built-docs/lldb/
@@ -216,7 +216,7 @@ jobs:
           steps.docs-changed-subprojects.outputs.flang_any_changed == 'true' ||
           steps.docs-changed-subprojects.outputs.workflow_any_changed == 'true'
         run: |
-          cmake -B flang-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="tsuki;mlir;flang" -DLLVM_ENABLE_SPHINX=ON ./llvm
+          cmake -B flang-build -GNinja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;mlir;flang" -DLLVM_ENABLE_SPHINX=ON ./llvm
           TZ=UTC ninja -C flang-build docs-flang-html docs-flang-man
           mkdir built-docs/flang
           cp -r flang-build/docs/* built-docs/flang/

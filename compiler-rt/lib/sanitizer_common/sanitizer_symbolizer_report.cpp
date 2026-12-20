@@ -41,9 +41,9 @@ static bool FrameIsInternal(const SymbolizedStack *frame) {
     return true;
   if (file && internal_strstr(file, "\\compiler-rt\\lib\\"))
     return true;
-  if (module && (internal_strstr(module, "libtsuki_rt.")))
+  if (module && (internal_strstr(module, "libclang_rt.")))
     return true;
-  if (module && (internal_strstr(module, "tsuki_rt.")))
+  if (module && (internal_strstr(module, "clang_rt.")))
     return true;
   return false;
 }

@@ -31,19 +31,19 @@
       }
     },
     {
-      "name": "llvm-enable-projects-tsuki",
+      "name": "llvm-enable-projects-clang",
       "hidden": true,
-      "description": "Enable projects tsuki",
+      "description": "Enable projects clang",
       "cacheVariables": {
-        "LLVM_ENABLE_PROJECTS": "tsuki"
+        "LLVM_ENABLE_PROJECTS": "clang"
       }
     },
     {
-      "name": "llvm-enable-projects-tsuki-tools-extra",
+      "name": "llvm-enable-projects-clang-tools-extra",
       "hidden": true,
-      "description": "Enable projects tsuki, tsuki-tools-extra",
+      "description": "Enable projects clang, clang-tools-extra",
       "cacheVariables": {
-        "LLVM_ENABLE_PROJECTS": "tsuki;tsuki-tools-extra"
+        "LLVM_ENABLE_PROJECTS": "clang;clang-tools-extra"
       }
     },
     {

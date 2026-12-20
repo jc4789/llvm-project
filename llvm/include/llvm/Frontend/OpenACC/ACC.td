@@ -70,14 +70,14 @@ def ACCC_Copy
 def ACCC_Copyin : Clause<[Spelling<"copyin">, Spelling<"present_or_copyin">,
                           Spelling<"pcopyin">]> {
   let flangClass = "AccObjectListWithModifier";
-  let tsukiAccSpelling = "CopyIn";
+  let clangAccSpelling = "CopyIn";
 }
 
 // 2.7.8
 def ACCC_Copyout : Clause<[Spelling<"copyout">, Spelling<"present_or_copyout">,
                            Spelling<"pcopyout">]> {
   let flangClass = "AccObjectListWithModifier";
-  let tsukiAccSpelling = "CopyOut";
+  let clangAccSpelling = "CopyOut";
 }
 
 // 2.7.9
@@ -127,7 +127,7 @@ def ACCC_DeviceNum : Clause<[Spelling<"device_num">]>  {
 // 2.7.4
 def ACCC_DevicePtr : Clause<[Spelling<"deviceptr">]> {
   let flangClass = "AccObjectList";
-  let tsukiAccSpelling = "DevicePtr";
+  let clangAccSpelling = "DevicePtr";
 }
 
 // 2.13.1
@@ -147,7 +147,7 @@ def ACCC_Finalize : Clause<[Spelling<"finalize">]> {}
 // 2.5.14
 def ACCC_FirstPrivate : Clause<[Spelling<"firstprivate">]> {
   let flangClass = "AccObjectList";
-  let tsukiAccSpelling = "FirstPrivate";
+  let clangAccSpelling = "FirstPrivate";
 }
 
 // 2.9.2
@@ -184,7 +184,7 @@ def ACCC_NoCreate : Clause<[Spelling<"no_create">]> {
 
 // 2.15.1
 def ACCC_NoHost : Clause<[Spelling<"nohost">]> {
-  let tsukiAccSpelling = "NoHost";
+  let clangAccSpelling = "NoHost";
 }
 
 // 2.5.10

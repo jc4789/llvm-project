@@ -41,7 +41,7 @@ enum FixupKind {
   NumTargetFixupKinds = LastTargetFixupKind - FirstTargetFixupKind
 };
 
-// tsuki-format off
+// clang-format off
 const static MCFixupKindInfo MCFixupKindInfos[SystemZ::NumTargetFixupKinds] = {
     {"FK_390_PC12DBL", 4, 12, 0},
     {"FK_390_PC16DBL", 0, 16, 0},
@@ -62,7 +62,7 @@ const static MCFixupKindInfo MCFixupKindInfos[SystemZ::NumTargetFixupKinds] = {
     {"FK_390_U32Imm",  0, 32, 0},
     {"FK_390_U48Imm",  0, 48, 0},
 };
-// tsuki-format on
+// clang-format on
 } // end namespace SystemZ
 } // end namespace llvm
 

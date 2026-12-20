@@ -8,7 +8,7 @@
 # RUN: link_fdata %s %t.baz.o %t.baz.fdata
 # RUN: link_fdata %s %t.baz2.o %t.baz2.fdata
 # RUN: merge-fdata %t.main.fdata %t.baz.fdata %t.baz2.fdata > %t.fdata
-# RUN: %tsuki %cflags %t.o %t.baz.o %t.baz2.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags %t.o %t.baz.o %t.baz2.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.out --lite=1 --data %t.fdata -v=1 -print-cfg \
 # RUN:   2>&1 | FileCheck %s
 

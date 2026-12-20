@@ -1,7 +1,7 @@
 ## Check that BOLT retains named local symbols (assembly labels) inside
 ## functions and updates their addresses to reflect the output layout.
 
-# RUN: %tsuki %cflags %s -o %t.exe -Wl,-q
+# RUN: %clang %cflags %s -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt -lite=false
 # RUN: llvm-nm -n %t.bolt | FileCheck %s
 

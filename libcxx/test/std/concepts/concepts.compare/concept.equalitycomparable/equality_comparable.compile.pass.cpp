@@ -44,8 +44,8 @@ static_assert(std::equality_comparable<unsigned char&&>);
 static_assert(std::equality_comparable<unsigned short const&&>);
 static_assert(std::equality_comparable<unsigned int volatile&&>);
 static_assert(std::equality_comparable<unsigned long const volatile&&>);
-// Array comparisons are ill-formed in C++26, but Tsuki doesn't implement this yet.
-#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_TSUKI)
+// Array comparisons are ill-formed in C++26, but Clang doesn't implement this yet.
+#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_CLANG)
 static_assert(std::equality_comparable<int[5]>);
 #else
 static_assert(!std::equality_comparable<int[5]>);

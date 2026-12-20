@@ -1,7 +1,7 @@
 // Test that the always/never instrument lists apply.
 // RUN: echo "fun:main" > %tmp-always.txt
 // RUN: echo "fun:__xray*" > %tmp-never.txt
-// RUN: %tsukixx_xray \
+// RUN: %clangxx_xray \
 // RUN:     -fxray-never-instrument=%tmp-never.txt \
 // RUN:     -fxray-always-instrument=%tmp-always.txt \
 // RUN:     %s -o %t

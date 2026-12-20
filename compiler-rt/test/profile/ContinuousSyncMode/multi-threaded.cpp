@@ -1,7 +1,7 @@
 // REQUIRES: continuous-mode
 
 // RUN: rm -rf %t.dir
-// RUN: %tsukixx_pgogen=%t.dir -fprofile-continuous -lpthread %s -o %t.exe -mllvm -disable-vp -fprofile-update=atomic
+// RUN: %clangxx_pgogen=%t.dir -fprofile-continuous -lpthread %s -o %t.exe -mllvm -disable-vp -fprofile-update=atomic
 // RUN: %run %t.exe
 // RUN: llvm-profdata show --counts --function=accum  %t.dir/default_*.profraw | FileCheck %s
 // CHECK:    Block counts: [100000, 4]

@@ -8,7 +8,7 @@
 ##     return 0;
 ##   }
 ## build command:
-##   tsuki -fno-exceptions -fno-unwind-tables main.c -o main.exe
+##   clang -fno-exceptions -fno-unwind-tables main.c -o main.exe
 ## Note, that the variable "b" (whose size is 1) is placed into __DATA,__data section,
 ## the array "a" (whose size is 4 * 1021 = 4084) is placed into __DATA,__bss and
 ## __DATA,__bss is 16-byte aligned. In this case the total vmsize narrowly crosses

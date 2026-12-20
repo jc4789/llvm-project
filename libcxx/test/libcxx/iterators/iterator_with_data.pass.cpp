@@ -11,7 +11,7 @@
 #include "test_macros.h"
 
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wprivate-header")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wprivate-header")
 #include <__iterator/iterator_with_data.h>
 TEST_DIAGNOSTIC_POP
 

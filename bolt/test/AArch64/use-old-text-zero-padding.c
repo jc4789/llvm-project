@@ -7,7 +7,7 @@
 // Use a linker script to force section ordering .text -> .rodata so
 // the test can locate the padding immediately after .text.
 
-// RUN: %tsuki %cflags -falign-functions=64 \
+// RUN: %clang %cflags -falign-functions=64 \
 // RUN:   -Wl,--script=%t/script.ld %t/test.c -o %t/test -Wl,-q
 // RUN: llvm-bolt %t/test -o %t/test.bolt --use-old-text --align-text=4
 

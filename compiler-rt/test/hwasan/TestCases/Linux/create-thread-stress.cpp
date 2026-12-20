@@ -1,6 +1,6 @@
 // Stress test for https://reviews.llvm.org/D101881
-// RUN: %tsukixx_hwasan -DREUSE=0 %s -pthread -O2 -o %t && %run %t 2>&1
-// RUN: %tsukixx_hwasan -DREUSE=1 %s -pthread -O2 -o %t_reuse && %run %t_reuse 2>&1
+// RUN: %clangxx_hwasan -DREUSE=0 %s -pthread -O2 -o %t && %run %t 2>&1
+// RUN: %clangxx_hwasan -DREUSE=1 %s -pthread -O2 -o %t_reuse && %run %t_reuse 2>&1
 
 #include <thread>
 #include <vector>

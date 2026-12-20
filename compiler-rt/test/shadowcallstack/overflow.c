@@ -1,16 +1,16 @@
 // Test that a stack overflow fails as expected
 
-// RUN: %tsuki_noscs %s -o %t -DITERATIONS=3
+// RUN: %clang_noscs %s -o %t -DITERATIONS=3
 // RUN: %run %t | FileCheck %s
-// RUN: %tsuki_noscs %s -o %t -DITERATIONS=12
+// RUN: %clang_noscs %s -o %t -DITERATIONS=12
 // RUN: %run %t | FileCheck -check-prefix=OVERFLOW_SUCCESS %s
 
-// RUN: %tsuki_scs %s -o %t -DITERATIONS=3
+// RUN: %clang_scs %s -o %t -DITERATIONS=3
 // RUN: %run %t | FileCheck %s
 
 // On aarch64 we just load the return address from the shadow call stack so we
 // do not expect to see the output from print_and_exit.
-// RUN: %tsuki_scs %s -o %t -DITERATIONS=12
+// RUN: %clang_scs %s -o %t -DITERATIONS=12
 // RUN: %run %t | FileCheck %S/overflow.c
 
 #include <stdio.h>

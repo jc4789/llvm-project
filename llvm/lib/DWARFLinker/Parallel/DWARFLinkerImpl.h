@@ -31,7 +31,7 @@ public:
 
   /// Add object file to be linked. Pre-load compile unit die. Call
   /// \p OnCUDieLoaded for each compile unit die. If specified \p File
-  /// has reference to the Tsuki module then such module would be
+  /// has reference to the Clang module then such module would be
   /// pre-loaded by \p Loader for !Update case.
   ///
   /// \pre NoODR, Update options should be set before call to addObjectFile.
@@ -98,7 +98,7 @@ public:
     GlobalData.Options.AccelTables.emplace_back(Kind);
   }
 
-  /// Set prepend path for tsuki modules.
+  /// Set prepend path for clang modules.
   void setPrependPath(StringRef Ppath) override {
     GlobalData.Options.PrependPath = Ppath;
   }
@@ -158,8 +158,8 @@ protected:
   struct LinkContext : public OutputSections {
     using UnitListTy = SmallVector<std::unique_ptr<CompileUnit>>;
 
-    /// Keep information for referenced tsuki module: already loaded DWARF info
-    /// of the tsuki module and a CompileUnit of the module.
+    /// Keep information for referenced clang module: already loaded DWARF info
+    /// of the clang module and a CompileUnit of the module.
     struct RefModuleUnit {
       RefModuleUnit(DWARFFile &File, std::unique_ptr<CompileUnit> Unit);
       RefModuleUnit(RefModuleUnit &&Other);
@@ -190,7 +190,7 @@ protected:
     /// and the dwarf linking process for these units is started.
     bool InterCUProcessingStarted = false;
 
-    StringMap<uint64_t> &TsukiModules;
+    StringMap<uint64_t> &ClangModules;
 
     /// Flag indicating that new inter-connected compilation units were
     /// discovered. It is used for restarting units processing
@@ -203,19 +203,19 @@ protected:
     std::atomic<size_t> &UniqueUnitID;
 
     LinkContext(LinkingGlobalData &GlobalData, DWARFFile &File,
-                uint64_t ObjFileIdx, StringMap<uint64_t> &TsukiModules,
+                uint64_t ObjFileIdx, StringMap<uint64_t> &ClangModules,
                 std::atomic<size_t> &UniqueUnitID);
 
-    /// Check whether specified \p CUDie is a Tsuki module reference.
+    /// Check whether specified \p CUDie is a Clang module reference.
     /// if \p Quiet is false then display error messages.
-    /// \return first == true if CUDie is a Tsuki module reference.
+    /// \return first == true if CUDie is a Clang module reference.
     ///         second == true if module is already loaded.
-    std::pair<bool, bool> isTsukiModuleRef(const DWARFDie &CUDie,
+    std::pair<bool, bool> isClangModuleRef(const DWARFDie &CUDie,
                                            std::string &PCMFile,
                                            unsigned Indent, bool Quiet);
 
     /// If this compile unit is really a skeleton CU that points to a
-    /// tsuki module, register it in TsukiModules and return true.
+    /// clang module, register it in ClangModules and return true.
     ///
     /// A skeleton CU is a CU without children, a DW_AT_gnu_dwo_name
     /// pointing to the module, and a DW_AT_gnu_dwo_id with the module
@@ -224,10 +224,10 @@ protected:
                                  CompileUnitHandlerTy OnCUDieLoaded,
                                  unsigned Indent = 0);
 
-    /// Recursively add the debug info in this tsuki module .pcm
+    /// Recursively add the debug info in this clang module .pcm
     /// file (and all the modules imported by it in a bottom-up fashion)
     /// to ModuleUnits.
-    Error loadTsukiModule(ObjFileLoaderTy Loader, const DWARFDie &CUDie,
+    Error loadClangModule(ObjFileLoaderTy Loader, const DWARFDie &CUDie,
                           const std::string &PCMFile,
                           CompileUnitHandlerTy OnCUDieLoaded,
                           unsigned Indent = 0);
@@ -407,8 +407,8 @@ protected:
   std::atomic<size_t> UniqueUnitID;
 
   /// Mapping the PCM filename to the DwoId.
-  StringMap<uint64_t> TsukiModules;
-  std::mutex TsukiModulesMutex;
+  StringMap<uint64_t> ClangModules;
+  std::mutex ClangModulesMutex;
 
   /// Type unit.
   std::unique_ptr<TypeUnit> ArtificialTypeUnit;

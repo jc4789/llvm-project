@@ -16,7 +16,7 @@
 ; To modified or enhance these test cases, please consult libm
 ; code pattern and compile with -target x86_64-linux-android
 ; to generate IL. The __float128 keyword if not accepted by
-; tsuki, just define it to "long double".
+; clang, just define it to "long double".
 ;
 
 ; typedef long double __float128;

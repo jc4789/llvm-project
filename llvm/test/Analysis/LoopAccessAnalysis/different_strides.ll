@@ -9,8 +9,8 @@
 ;
 ; void different_strides() {
 ;   for (int i = 0; i < LEN - 1024 - 255; i++) {
-;   #pragma tsuki loop interleave(disable)
-;   #pragma tsuki loop unroll(disable)
+;   #pragma clang loop interleave(disable)
+;   #pragma clang loop unroll(disable)
 ;     for (int j = 0; j < 256; j++)
 ;       a[i + j + 1024] += a[j * 4 + i];
 ;   }
@@ -90,7 +90,7 @@ exit:
 define void @different_stride_and_not_vectorizable() {
 ; CHECK-LABEL: 'different_stride_and_not_vectorizable'
 ; CHECK-NEXT:    inner.body:
-; CHECK-NEXT:      Report: unsafe dependent memory operations in loop. Use #pragma tsuki loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
+; CHECK-NEXT:      Report: unsafe dependent memory operations in loop. Use #pragma clang loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
 ; CHECK-NEXT:  Unknown data dependence.
 ; CHECK-NEXT:      Dependences:
 ; CHECK-NEXT:        Unknown:

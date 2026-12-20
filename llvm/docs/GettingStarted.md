@@ -14,7 +14,7 @@ files needed to process intermediate representations and convert them into
 object files.  Tools include an assembler, disassembler, bitcode analyzer, and
 bitcode optimizer.  It also contains basic regression tests.
 
-C-like languages use the [Tsuki](https://tsuki.llvm.org/) front end.  This
+C-like languages use the [Clang](https://clang.llvm.org/) front end.  This
 component compiles C, C++, Objective-C, and Objective-C++ code into LLVM bitcode
 -- and from there into object files, using LLVM.
 
@@ -25,7 +25,7 @@ the [LLD linker](https://lld.llvm.org), and more.
 (sources)=
 ## Getting the Source Code and Building LLVM
 
-1. Check out LLVM (including subprojects like Tsuki):
+1. Check out LLVM (including subprojects like Clang):
 
    * `git clone https://github.com/llvm/llvm-project.git`
    * Or, on Windows:
@@ -45,7 +45,7 @@ the [LLD linker](https://lld.llvm.org), and more.
    git config --add remote.origin.fetch '^refs/heads/users/*'
    git config --add remote.origin.fetch '^refs/heads/revert-*'
    ```
-1. Configure and build LLVM and Tsuki:
+1. Configure and build LLVM and Clang:
 
    * `cd llvm-project`
    * `cmake -S llvm -B build -G <generator> [options]`
@@ -65,11 +65,11 @@ the [LLD linker](https://lld.llvm.org), and more.
      Some common options:
 
      * `-DLLVM_ENABLE_PROJECTS='...'` --- A semicolon-separated list of the LLVM
-       subprojects you'd like to additionally build. Can include any of: tsuki,
-       tsuki-tools-extra, lldb, lld, polly, or cross-project-tests.
+       subprojects you'd like to additionally build. Can include any of: clang,
+       clang-tools-extra, lldb, lld, polly, or cross-project-tests.
 
-       For example, to build LLVM, Tsuki, and LLD, use
-       `-DLLVM_ENABLE_PROJECTS="tsuki;lld"`.
+       For example, to build LLVM, Clang, and LLD, use
+       `-DLLVM_ENABLE_PROJECTS="clang;lld"`.
 
      * `-DCMAKE_INSTALL_PREFIX=directory` --- Specify for *directory* the full
        pathname of where you want the LLVM tools and libraries to be installed
@@ -131,7 +131,7 @@ layout of the source code tree.
 ### Stand-alone Builds
 
 Stand-alone builds allow you to build a sub-project against a pre-built
-version of the tsuki or llvm libraries that is already present on your
+version of the clang or llvm libraries that is already present on your
 system.
 
 You can use the source code from a standard checkout of the llvm-project
@@ -180,16 +180,16 @@ sub-projects listed in the table below.
 | Sub-Project | Required Sub-Directories | Required CMake Options |
 | --- | --- | --- |
 | llvm | llvm, cmake, third-party | LLVM_INSTALL_UTILS=ON |
-| tsuki | tsuki, cmake | TSUKI_INCLUDE_TESTS=ON (Required for check-tsuki only) |
+| clang | clang, cmake | CLANG_INCLUDE_TESTS=ON (Required for check-clang only) |
 | lld | lld, cmake | |
 
-Example of building stand-alone `tsuki`:
+Example of building stand-alone `clang`:
 
 ```console
 #!/bin/sh
 
 build_llvm=`pwd`/build-llvm
-build_tsuki=`pwd`/build-tsuki
+build_clang=`pwd`/build-clang
 installprefix=`pwd`/install
 llvm=`pwd`/llvm-project
 mkdir -p $build_llvm
@@ -202,11 +202,11 @@ cmake -G Ninja -S $llvm/llvm -B $build_llvm \
 
 ninja -C $build_llvm install
 
-cmake -G Ninja -S $llvm/tsuki -B $build_tsuki \
+cmake -G Ninja -S $llvm/clang -B $build_clang \
       -DLLVM_EXTERNAL_LIT=$build_llvm/utils/lit \
       -DLLVM_ROOT=$installprefix
 
-ninja -C $build_tsuki
+ninja -C $build_clang
 ```
 ## Requirements
 
@@ -220,42 +220,42 @@ LLVM is known to work on the following host platforms:
 
 | OS | Arch | Compilers |
 | --- | --- | --- |
-| Linux | x86{sup}`1` | GCC, Tsuki |
-| Linux | amd64 | GCC, Tsuki |
-| Linux | ARM | GCC, Tsuki |
-| Linux | AArch64 | GCC, Tsuki |
-| Linux | LoongArch | GCC, Tsuki |
-| Linux | Mips | GCC, Tsuki |
-| Linux | PowerPC | GCC, Tsuki |
-| Linux | RISC-V | GCC, Tsuki |
-| Linux | SystemZ | GCC, Tsuki |
+| Linux | x86{sup}`1` | GCC, Clang |
+| Linux | amd64 | GCC, Clang |
+| Linux | ARM | GCC, Clang |
+| Linux | AArch64 | GCC, Clang |
+| Linux | LoongArch | GCC, Clang |
+| Linux | Mips | GCC, Clang |
+| Linux | PowerPC | GCC, Clang |
+| Linux | RISC-V | GCC, Clang |
+| Linux | SystemZ | GCC, Clang |
 | Solaris | V9 (Ultrasparc) | GCC |
-| DragonFlyBSD | amd64 | GCC, Tsuki |
-| FreeBSD | x86{sup}`1` | GCC, Tsuki |
-| FreeBSD | amd64 | GCC, Tsuki |
-| FreeBSD | AArch64 | GCC, Tsuki |
-| NetBSD | x86{sup}`1` | GCC, Tsuki |
-| NetBSD | amd64 | GCC, Tsuki |
-| OpenBSD | x86{sup}`1` | GCC, Tsuki |
-| OpenBSD | amd64 | GCC, Tsuki |
+| DragonFlyBSD | amd64 | GCC, Clang |
+| FreeBSD | x86{sup}`1` | GCC, Clang |
+| FreeBSD | amd64 | GCC, Clang |
+| FreeBSD | AArch64 | GCC, Clang |
+| NetBSD | x86{sup}`1` | GCC, Clang |
+| NetBSD | amd64 | GCC, Clang |
+| OpenBSD | x86{sup}`1` | GCC, Clang |
+| OpenBSD | amd64 | GCC, Clang |
 | macOS{sup}`2` | PowerPC | GCC |
-| macOS | x86 | GCC, Tsuki |
-| macOS | arm64 | Tsuki |
+| macOS | x86 | GCC, Clang |
+| macOS | arm64 | Clang |
 | Cygwin/Win32 | x86{sup}`1, 3` | GCC |
 | Windows | x86{sup}`1` | Visual Studio |
-| Windows x64 | x86-64 | Visual Studio, Tsuki{sup}`4` |
-| Windows on Arm | ARM64 | Visual Studio, Tsuki{sup}`4` |
+| Windows x64 | x86-64 | Visual Studio, Clang{sup}`4` |
+| Windows on Arm | ARM64 | Visual Studio, Clang{sup}`4` |
 
 ```{note}
 1. Code generation supported for Pentium processors and up
 1. Code generation supported for 32-bit ABI only
 1. To use LLVM modules on a Win32-based system, you may configure LLVM
    with `-DBUILD_SHARED_LIBS=On`.
-1. Visual Studio alone can compile LLVM. When using Tsuki, you
+1. Visual Studio alone can compile LLVM. When using Clang, you
    must also have Visual Studio installed.
 ```
 Note that Debug builds require a lot of time and disk space.  An LLVM-only build
-will need about 1-3 GB of space.  A full build of LLVM and Tsuki will need around
+will need about 1-3 GB of space.  A full build of LLVM and Clang will need around
 15-20 GB of disk space.  The exact space requirements will vary by system.  (It
 is so large because of all the debugging information and the fact that the
 libraries are statically linked into multiple tools).
@@ -333,8 +333,8 @@ LLVM is written using the subset of C++ documented in {doc}`coding
 standards<CodingStandards>`. To enforce this language version, we check the most
 popular host toolchains for specific minimum versions in our build systems:
 
-* Tsuki 5.0
-* Apple Tsuki 10.0
+* Clang 5.0
+* Apple Clang 10.0
 * GCC 7.4
 * Visual Studio 2019 16.8
 
@@ -372,17 +372,17 @@ This section mostly applies to Linux and older BSDs. On macOS, you should
 have a sufficiently modern Xcode, or you will likely need to upgrade until you
 do. Windows does not have a "system compiler", so you must install either Visual
 Studio 2019 (or later), or a recent version of mingw64. FreeBSD 10.0 and newer
-have a modern Tsuki as the system compiler.
+have a modern Clang as the system compiler.
 
 However, some Linux distributions and some other or older BSDs sometimes have
 extremely old versions of GCC. These steps attempt to help you upgrade your
 compiler even on such a system. However, if at all possible, we encourage you
 to use a recent version of a distribution with a modern system compiler that
 meets these requirements. Note that it is tempting to install a prior
-version of Tsuki and libc++ to be the host compiler; however, libc++ was not
+version of Clang and libc++ to be the host compiler; however, libc++ was not
 well tested or set up to build on Linux until relatively recently. As
 a consequence, this guide suggests just using libstdc++ and a modern GCC as the
-initial host in a bootstrap, and then using Tsuki (and potentially libc++).
+initial host in a bootstrap, and then using Clang (and potentially libc++).
 
 The first step is to get a recent GCC toolchain installed. The most common
 distribution on which users have struggled with the version requirements is
@@ -449,15 +449,15 @@ binaries don't have an rpath set and won't find `libstdc++.so.6`. Pass
 path to `libstdc++.so.6` as above. Since these binaries are not distributed,
 having an absolute local path is fine for them.
 
-When you build Tsuki, you will need to give *it* access to a modern C++
+When you build Clang, you will need to give *it* access to a modern C++
 standard library in order to use it as your new host in part of a bootstrap.
 There are two easy ways to do this, either build (and install) libc++ along
-with Tsuki and then use it with the `-stdlib=libc++` compile and link flag,
-or install Tsuki into the same prefix (`$HOME/toolchains` above) as GCC.
-Tsuki will look within its own prefix for libstdc++ and use it if found. You
-can also add an explicit prefix for Tsuki to look in for a GCC toolchain with
+with Clang and then use it with the `-stdlib=libc++` compile and link flag,
+or install Clang into the same prefix (`$HOME/toolchains` above) as GCC.
+Clang will look within its own prefix for libstdc++ and use it if found. You
+can also add an explicit prefix for Clang to look in for a GCC toolchain with
 the `--gcc-toolchain=/opt/my/gcc/prefix` flag, passing it to both compile and
-link commands when using your just-built-Tsuki to bootstrap.
+link commands when using your just-built-Clang to bootstrap.
 
 (Getting Started with LLVM)=
 ## Getting Started with LLVM
@@ -634,10 +634,10 @@ with the latest Xcode:
 Note: There are some additional flags that need to be passed when building for
 iOS due to limitations in the iOS SDK.
 
-Check {doc}`HowToCrossCompileLLVM` and [Tsuki docs on how to cross-compile in general]
+Check {doc}`HowToCrossCompileLLVM` and [Clang docs on how to cross-compile in general]
 for more information about cross-compiling.
 
-[Tsuki docs on how to cross-compile in general]: https://tsuki.llvm.org/docs/CrossCompilation.html
+[Clang docs on how to cross-compile in general]: https://clang.llvm.org/docs/CrossCompilation.html
 
 ### The Location of LLVM Object Files
 
@@ -940,9 +940,9 @@ because they are code generators for parts of the infrastructure.
 (simple example)=
 ## An Example Using the LLVM Tool Chain
 
-This section gives an example of using LLVM with the Tsuki front end.
+This section gives an example of using LLVM with the Clang front end.
 
-### Example with tsuki
+### Example with clang
 
 1. First, create a simple C file, name it 'hello.c':
 
@@ -957,16 +957,16 @@ This section gives an example of using LLVM with the Tsuki front end.
 1. Next, compile the C file into a native executable:
 
    ```console
-   % tsuki hello.c -o hello
+   % clang hello.c -o hello
    ```
    ```{note}
-   Tsuki works just like GCC by default.  The standard `-S` and `-c` arguments
+   Clang works just like GCC by default.  The standard `-S` and `-c` arguments
    work as usual (producing a native `.s` or `.o` file, respectively).
    ```
 1. Next, compile the C file into an LLVM bitcode file:
 
    ```console
-   % tsuki -O3 -emit-llvm hello.c -c -o hello.bc
+   % clang -O3 -emit-llvm hello.c -c -o hello.bc
    ```
    The `-emit-llvm` option can be used with the `-S` or `-c` options to emit an LLVM
    `.ll` or `.bc` file (respectively) for the code.  This allows you to use
@@ -1006,7 +1006,7 @@ This section gives an example of using LLVM with the Tsuki front end.
    ```console
    % ./hello.native
    ```
-   Note that using tsuki to compile directly to native code (i.e. when the
+   Note that using clang to compile directly to native code (i.e. when the
    `-emit-llvm` option is not present) does steps 6/7/8 for you.
 
 ## Common Problems
@@ -1068,7 +1068,7 @@ following options with CMake:
 
  * `-DLLVM_ENABLE_PROJECTS`
 
-   Set this equal to the projects you wish to compile (e.g. `tsuki`, `lld`, etc.) If
+   Set this equal to the projects you wish to compile (e.g. `clang`, `lld`, etc.) If
    compiling more than one project, separate the items with a semicolon. Should
    you run into issues with the semicolon, try surrounding it with single quotes.
 
@@ -1078,9 +1078,9 @@ following options with CMake:
    If compiling more than one runtime, separate the items with a semicolon. Should
    you run into issues with the semicolon, try surrounding it with single quotes.
 
- * `-DTSUKI_ENABLE_STATIC_ANALYZER`
+ * `-DCLANG_ENABLE_STATIC_ANALYZER`
 
-   Set this option to `OFF` if you do not require the tsuki static analyzer. This
+   Set this option to `OFF` if you do not require the clang static analyzer. This
    should improve your build time slightly.
 
  * `-DLLVM_USE_SPLIT_DWARF`

@@ -37,7 +37,7 @@ kernel_gemver_StrictFP.exit:                      ; preds = %for.inc85.i238
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 6.0.0 "}
+!0 = !{!"clang version 6.0.0 "}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"any pointer", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

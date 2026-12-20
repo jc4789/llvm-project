@@ -1,4 +1,4 @@
-# tsuki++ -ffunction-sections -g2 -gdwarf-5
+# clang++ -ffunction-sections -g2 -gdwarf-5
 # Manually modified to use ranges like what generates sometimes -fbasic-block-sections=all
 # int doStuff(int val) {
 #   if (val)
@@ -306,7 +306,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=0
+	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=105
 .Linfo_string2:
@@ -349,7 +349,7 @@ main:                                   # @main
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
+	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z7doStuffi

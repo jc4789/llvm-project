@@ -17,11 +17,11 @@ local:
 This document captures the style guide rules that are followed in the Flang codebase.
 
 ## In brief:
-* Use *tsuki-format*
+* Use *clang-format*
 from llvm 7
 on all C++ source and header files before
 every merge to main.  All code layout should be determined
-by means of tsuki-format.
+by means of clang-format.
 * Where a clear precedent exists in the project, follow it.
 * Otherwise, where [LLVM's C++ style guide](https://llvm.org/docs/CodingStandards.html#style-issues)
 is clear on usage, follow it.
@@ -110,11 +110,11 @@ use e.g., `F2023 R1526` or `F2018 C919`.
    New code should omit the apostrophe for consistency.
 
 ### Layout
-Always run `tsuki-format` on your changes before committing code. LLVM
-has a `git-tsuki-format` script to facilitate running tsuki-format only
+Always run `clang-format` on your changes before committing code. LLVM
+has a `git-clang-format` script to facilitate running clang-format only
 on the lines that have changed.
 
-Here's what you can expect to see `tsuki-format` do:
+Here's what you can expect to see `clang-format` do:
 1. Indent with two spaces.
 1. Don't indent public:, protected:, and private:
 accessibility labels.
@@ -150,7 +150,7 @@ Avoid using assignments in controlling expressions of `if()` &c., even with
 the idiom of wrapping them with extra parentheses.
 
 In multi-element initializer lists (especially `common::visitors{...}`),
-including a comma after the last element often causes `tsuki-format` to do
+including a comma after the last element often causes `clang-format` to do
 a better jobs of formatting.
 
 ### C++ language
@@ -207,7 +207,7 @@ for such situations.
 1. On the other hand, when a `switch()` statement really does cover all of
 the values of an `enum class`, please insert a call to the `SWITCH_COVERS_ALL_CASES`
 macro at the top of the block.  This macro does the right thing for G++ and
-tsuki to ensure that no warning is emitted when the cases are indeed all covered.
+clang to ensure that no warning is emitted when the cases are indeed all covered.
 1. When using `std::optional` values, avoid unprotected access to their content.
 This is usually by means of `x.has_value()` guarding execution of `*x`.
 This is implicit when they are function results assigned to local variables

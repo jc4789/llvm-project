@@ -1,5 +1,5 @@
 // REQUIRES: any-device
-// RUN: %tsukixx -fsycl %s -o %t.out
+// RUN: %clangxx -fsycl %s -o %t.out
 // RUN: %t.out
 //
 // Unified test for sycl::range and sycl::id covering all operators defined in

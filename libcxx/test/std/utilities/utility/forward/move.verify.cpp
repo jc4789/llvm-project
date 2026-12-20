@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// This test should pass in C++03 with Tsuki extensions because Tsuki does
+// This test should pass in C++03 with Clang extensions because Clang does
 // not implicitly delete the copy constructor when move constructors are
 // defaulted using extensions.
 

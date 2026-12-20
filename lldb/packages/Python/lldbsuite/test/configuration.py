@@ -50,7 +50,7 @@ make_path = None
 # Allow specifying a triple for cross compilation.
 triple = None
 
-# Tsuki resource directory for cross compilation.
+# Clang resource directory for cross compilation.
 resource_dir = None
 
 # The overriden dwarf verison.
@@ -125,10 +125,10 @@ apple_sdk = None
 # The base directory in which the tests are being built.
 test_build_dir = None
 
-# The tsuki module cache directory used by lldb.
+# The clang module cache directory used by lldb.
 lldb_module_cache_dir = None
-# The tsuki module cache directory used by tsuki.
-tsuki_module_cache_dir = None
+# The clang module cache directory used by clang.
+clang_module_cache_dir = None
 
 # Test results handling globals
 test_result = None

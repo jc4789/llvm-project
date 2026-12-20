@@ -306,7 +306,7 @@ static bool lowerKernelArguments(Function &F, const TargetMachine &TM,
 
     if (IsV3 && Size >= 32) {
       V4Ty = FixedVectorType::get(VT->getElementType(), 4);
-      // Use the hack that tsuki uses to avoid SelectionDAG ruining v3 loads
+      // Use the hack that clang uses to avoid SelectionDAG ruining v3 loads
       AdjustedArgTy = V4Ty;
     }
 

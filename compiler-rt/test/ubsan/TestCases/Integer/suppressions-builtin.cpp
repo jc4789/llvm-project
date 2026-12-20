@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fsanitize=builtin -g0 %s -o %t
+// RUN: %clangxx -fsanitize=builtin -g0 %s -o %t
 
 // Suppression by symbol name requires the compiler-rt runtime to be able to
 // symbolize stack addresses.

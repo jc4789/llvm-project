@@ -11,12 +11,12 @@
 #ifndef lldb_NativeRegisterContextFreeBSD_x86_64_h
 #define lldb_NativeRegisterContextFreeBSD_x86_64_h
 
-// tsuki-format off
+// clang-format off
 #include <sys/param.h>
 #include <sys/ptrace.h>
 #include <sys/types.h>
 #include <machine/reg.h>
-// tsuki-format on
+// clang-format on
 
 #include <array>
 #include <optional>

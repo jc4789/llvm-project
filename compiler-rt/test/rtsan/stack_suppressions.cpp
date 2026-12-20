@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fsanitize=realtime %s -o %t
+// RUN: %clangxx -fsanitize=realtime %s -o %t
 // RUN: %env_rtsan_opts=halt_on_error=false %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-NOSUPPRESSIONS
 // RUN: %env_rtsan_opts=suppressions='%s.supp':print_stats_on_exit=true not %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: ios
@@ -26,14 +26,14 @@ void VectorViolations() {
   v.reserve(10);
 }
 
-void BlockFunc() [[tsuki::blocking]] {
+void BlockFunc() [[clang::blocking]] {
   int expected = 0;
   while (!cas_atomic.compare_exchange_weak(expected, 1)) {
     expected = cas_atomic.load();
   }
 }
 
-void *process() [[tsuki::nonblocking]] {
+void *process() [[clang::nonblocking]] {
   void *ptr = MallocViolation(); // Suppressed call-stack-contains
   VectorViolations();            // Suppressed call-stack-contains with regex
   BlockFunc();                   // Suppressed function-name-matches

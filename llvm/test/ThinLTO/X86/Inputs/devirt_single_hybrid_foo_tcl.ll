@@ -25,7 +25,7 @@ declare void @llvm.assume(i1)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 10.0.0 (trunk 373596)"}
+!1 = !{!"clang version 10.0.0 (trunk 373596)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"vtable pointer", !4, i64 0}
 !4 = !{!"Simple C++ TBAA"}

@@ -14,7 +14,7 @@ INLINE void storeu(__m256i src, uint8_t dest[16]) {
 
 INLINE __m256i addv(__m256i a, __m256i b) { return _mm256_add_epi32(a, b); }
 
-// Note that tsuki-format doesn't like the name "xor" for some reason.
+// Note that clang-format doesn't like the name "xor" for some reason.
 INLINE __m256i xorv(__m256i a, __m256i b) { return _mm256_xor_si256(a, b); }
 
 INLINE __m256i set1(uint32_t x) { return _mm256_set1_epi32((int32_t)x); }

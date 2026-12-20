@@ -22,8 +22,8 @@
 #include "flang/Semantics/semantics.h"
 #include "flang/Support/LangOptions.h"
 #include "mlir/Support/Timing.h"
-#include "tsuki/Basic/Diagnostic.h"
-#include "tsuki/Basic/DiagnosticOptions.h"
+#include "clang/Basic/Diagnostic.h"
+#include "clang/Basic/DiagnosticOptions.h"
 #include "llvm/Option/ArgList.h"
 #include <memory>
 
@@ -37,13 +37,13 @@ namespace Fortran::frontend {
 ///
 /// When errors are encountered, return false and, if Diags is non-null,
 /// report the error(s).
-bool parseDiagnosticArgs(tsuki::DiagnosticOptions &opts,
+bool parseDiagnosticArgs(clang::DiagnosticOptions &opts,
                          llvm::opt::ArgList &args);
 
 class CompilerInvocationBase {
 public:
   /// Options controlling the diagnostic engine.
-  std::shared_ptr<tsuki::DiagnosticOptions> diagnosticOpts;
+  std::shared_ptr<clang::DiagnosticOptions> diagnosticOpts;
   /// Options for the preprocessor.
   std::shared_ptr<Fortran::frontend::PreprocessorOptions> preprocessorOpts;
 
@@ -51,10 +51,10 @@ public:
   CompilerInvocationBase(const CompilerInvocationBase &x);
   ~CompilerInvocationBase();
 
-  tsuki::DiagnosticOptions &getDiagnosticOpts() {
+  clang::DiagnosticOptions &getDiagnosticOpts() {
     return *diagnosticOpts.get();
   }
-  const tsuki::DiagnosticOptions &getDiagnosticOpts() const {
+  const clang::DiagnosticOptions &getDiagnosticOpts() const {
     return *diagnosticOpts.get();
   }
 
@@ -238,7 +238,7 @@ public:
   /// \param [out] res - The resulting invocation.
   static bool createFromArgs(CompilerInvocation &res,
                              llvm::ArrayRef<const char *> commandLineArgs,
-                             tsuki::DiagnosticsEngine &diags,
+                             clang::DiagnosticsEngine &diags,
                              const char *argv0 = nullptr);
 
   // Enables the std=f2018 conformance check
@@ -274,7 +274,7 @@ public:
   /// Set the Fortran options to predefined defaults.
   // TODO: We should map frontendOpts_ to parserOpts_ instead. For that, we
   // need to extend frontendOpts_ first. Next, we need to add the corresponding
-  // compiler driver options in libtsukiDriver.
+  // compiler driver options in libclangDriver.
   void setDefaultFortranOpts();
 
   /// Set the default predefinitions.

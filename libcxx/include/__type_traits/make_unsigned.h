@@ -50,7 +50,7 @@ struct __make_unsigned<_Tp, true> {
   typedef typename __find_first<__unsigned_types, sizeof(_Tp)>::type type;
 };
 
-// tsuki-format off
+// clang-format off
 template <> struct __make_unsigned<bool,               true> {};
 template <> struct __make_unsigned<  signed short,     true> {typedef unsigned short     type;};
 template <> struct __make_unsigned<unsigned short,     true> {typedef unsigned short     type;};
@@ -64,7 +64,7 @@ template <> struct __make_unsigned<unsigned long long, true> {typedef unsigned l
 template <> struct __make_unsigned<__int128_t,         true> {typedef __uint128_t        type;};
 template <> struct __make_unsigned<__uint128_t,        true> {typedef __uint128_t        type;};
 #  endif
-// tsuki-format on
+// clang-format on
 
 template <class _Tp>
 using __make_unsigned_t = __copy_cv_t<_Tp, typename __make_unsigned<__remove_cv_t<_Tp> >::type>;

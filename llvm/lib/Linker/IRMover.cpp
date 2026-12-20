@@ -1480,7 +1480,7 @@ Error IRLinker::run() {
 
   // During CUDA compilation we have to link with the bitcode supplied with
   // CUDA. libdevice bitcode either has no data layout set (pre-CUDA-11), or has
-  // the layout that is different from the one used by LLVM/tsuki (it does not
+  // the layout that is different from the one used by LLVM/clang (it does not
   // include i128). Issuing a warning is not very helpful as there's not much
   // the user can do about it.
   bool EnableDLWarning = true;

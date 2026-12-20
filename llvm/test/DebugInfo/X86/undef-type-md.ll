@@ -22,7 +22,7 @@ entry:
 !llvm.module.flags = !{!3, !4}
 !llvm.nondebug.metadata= !{!11}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki", isOptimized: true, emissionKind: FullDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang", isOptimized: true, emissionKind: FullDebug)
 !1 = !DIFile(filename: "test.cpp", directory: "/path/to")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}

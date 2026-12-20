@@ -15,7 +15,7 @@
 ; }
 ;
 ; Command line:
-; tsuki -target hexagon -mcpu=hexagonv60 -fvectorize -fno-unroll-loops -O2 \
+; clang -target hexagon -mcpu=hexagonv60 -fvectorize -fno-unroll-loops -O2 \
 ;       -mhvx -mhvx-length=128b -S inp.c
 ;
 ; CHECK-NOT: vinsert

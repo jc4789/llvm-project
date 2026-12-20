@@ -74,7 +74,7 @@ Status OptionValueFileColonLine::SetValueFromString(llvm::StringRef value,
       // This is in the form filename:linenumber:column.
       // I wish we could use filename:linenumber.column, that would make the
       // parsing unambiguous and so much easier...
-      // But tsuki & gcc both print the output with two : so we're stuck with
+      // But clang & gcc both print the output with two : so we're stuck with
       // the two colons.  Practically, the only actual ambiguity this introduces
       // is with files like "foo:10", which doesn't seem terribly likely.
 

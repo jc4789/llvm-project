@@ -215,7 +215,7 @@ add_compiler_rt_object_libraries(RTScudoStandaloneCxxWrappers
   CFLAGS ${SCUDO_CFLAGS}
   DEPS ${SCUDO_DEPS})
 
-add_compiler_rt_runtime(tsuki_rt.scudo_standalone
+add_compiler_rt_runtime(clang_rt.scudo_standalone
   STATIC
   ARCHS ${SCUDO_STANDALONE_SUPPORTED_ARCH}
   SOURCES ${SCUDO_SOURCES} ${SCUDO_SOURCES_C_WRAPPERS}
@@ -224,7 +224,7 @@ add_compiler_rt_runtime(tsuki_rt.scudo_standalone
   DEPS ${SCUDO_DEPS}
   OBJECT_LIBS ${SCUDO_OBJECT_LIBS}
   PARENT_TARGET scudo_standalone)
-add_compiler_rt_runtime(tsuki_rt.scudo_standalone_cxx
+add_compiler_rt_runtime(clang_rt.scudo_standalone_cxx
   STATIC
   ARCHS ${SCUDO_STANDALONE_SUPPORTED_ARCH}
   SOURCES ${SCUDO_SOURCES_CXX_WRAPPERS}
@@ -234,7 +234,7 @@ add_compiler_rt_runtime(tsuki_rt.scudo_standalone_cxx
   PARENT_TARGET scudo_standalone)
 
 if(COMPILER_RT_SCUDO_STANDALONE_BUILD_SHARED)
-  add_compiler_rt_runtime(tsuki_rt.scudo_standalone
+  add_compiler_rt_runtime(clang_rt.scudo_standalone
     SHARED
     ARCHS ${SCUDO_STANDALONE_SUPPORTED_ARCH}
     SOURCES ${SCUDO_SOURCES} ${SCUDO_SOURCES_C_WRAPPERS} ${SCUDO_SOURCES_CXX_WRAPPERS}

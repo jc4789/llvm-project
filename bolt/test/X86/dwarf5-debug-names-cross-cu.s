@@ -2,7 +2,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %tmain.o
-# RUN: %tsuki %cflags -dwarf-5 %tmain.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -dwarf-5 %tmain.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections 2>&1 | FileCheck %s --check-prefix=BOLT
 # RUN: llvm-dwarfdump --debug-info -r 0 --debug-names %t.bolt > %t.txt
 # RUN: cat %t.txt | FileCheck --check-prefix=CHECK %s
@@ -133,16 +133,16 @@
 # CHECK-NEXT:     ]
 # CHECK-NEXT:   }
 
-## tsuki++ -g2 -gpubnames -S -emit-llvm main.cpp -o main.ll
-## tsuki++ -g2 -gpubnames -S -emit-llvm helper.cpp -o helper.ll
+## clang++ -g2 -gpubnames -S -emit-llvm main.cpp -o main.ll
+## clang++ -g2 -gpubnames -S -emit-llvm helper.cpp -o helper.ll
 ## llvm-link main.ll helper.ll -o combined.ll
-## tsuki++ -g2 -gpubnames combined.ll -emit-llvm -S -o combined.opt.ll
+## clang++ -g2 -gpubnames combined.ll -emit-llvm -S -o combined.opt.ll
 ## llc -dwarf-version=5 -filetype=asm -mtriple x86_64-unknown-linux combined.opt.ll -o combined.s
 ## main.cpp
 ## extern int foo(int);
 ## int main(int argc, char* argv[]) {
 ##   int i = 0;
-##   [[tsuki::always_inline]] i = foo(argc);
+##   [[clang::always_inline]] i = foo(argc);
 ##   return i;
 ## }
 ## helper.cpp
@@ -547,7 +547,7 @@ _Z3fooi:                                # @_Z3fooi
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 19.0.0git"       # string offset=0
+	.asciz	"clang version 19.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -707,8 +707,8 @@ _Z3fooi:                                # @_Z3fooi
                                         # End of list: char
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 19.0.0git"
-	.ident	"tsuki version 19.0.0git"
+	.ident	"clang version 19.0.0git"
+	.ident	"clang version 19.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

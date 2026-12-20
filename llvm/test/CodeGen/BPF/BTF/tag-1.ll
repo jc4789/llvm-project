@@ -10,7 +10,7 @@
 ;   } __tag1 __tag2;
 ;   struct t1 g1 __tag1 __tag2;
 ; Compilation flag:
-;   tsuki -target bpf -O2 -g -S -emit-llvm t.c
+;   clang -target bpf -O2 -g -S -emit-llvm t.c
 
 %struct.t1 = type { i32, i32 }
 
@@ -22,7 +22,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "g1", scope: !2, file: !3, line: 7, type: !6, isLocal: false, isDefinition: true, annotations: !11)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 13.0.0 (https://github.com/llvm/llvm-project.git 825661b8e31d0b29d78178df1e518949dfec9f9a)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 13.0.0 (https://github.com/llvm/llvm-project.git 825661b8e31d0b29d78178df1e518949dfec9f9a)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/tmp/home/yhs/work/tests/llvm/btf_tag")
 !4 = !{}
 !5 = !{!0}
@@ -38,7 +38,7 @@
 !15 = !{i32 2, !"Debug Info Version", i32 3}
 !16 = !{i32 1, !"wchar_size", i32 4}
 !17 = !{i32 7, !"frame-pointer", i32 2}
-!18 = !{!"tsuki version 13.0.0 (https://github.com/llvm/llvm-project.git 825661b8e31d0b29d78178df1e518949dfec9f9a)"}
+!18 = !{!"clang version 13.0.0 (https://github.com/llvm/llvm-project.git 825661b8e31d0b29d78178df1e518949dfec9f9a)"}
 
 ; CHECK:             .long   1                               # BTF_KIND_STRUCT(id = 1)
 ; CHECK-NEXT:        .long   67108866                        # 0x4000002

@@ -11,25 +11,25 @@ config.test_source_root = os.path.dirname(__file__)
 # Test suffixes.
 config.suffixes = [".c", ".cpp", ".m", ".mm", ".ll", ".test"]
 
-# Add tsuki substitutions.
+# Add clang substitutions.
 config.substitutions.append(
     (
-        "%tsuki_nosafestack ",
-        config.tsuki + config.target_cflags + " -O0 -fno-sanitize=safe-stack ",
+        "%clang_nosafestack ",
+        config.clang + config.target_cflags + " -O0 -fno-sanitize=safe-stack ",
     )
 )
 config.substitutions.append(
     (
-        "%tsuki_safestack ",
-        config.tsuki + config.target_cflags + " -O0 -fsanitize=safe-stack ",
+        "%clang_safestack ",
+        config.clang + config.target_cflags + " -O0 -fsanitize=safe-stack ",
     )
 )
 
 if config.lto_supported:
     config.substitutions.append(
         (
-            r"%tsuki_lto_safestack ",
-            " ".join([config.tsuki] + config.lto_flags + ["-fsanitize=safe-stack "]),
+            r"%clang_lto_safestack ",
+            " ".join([config.clang] + config.lto_flags + ["-fsanitize=safe-stack "]),
         )
     )
 

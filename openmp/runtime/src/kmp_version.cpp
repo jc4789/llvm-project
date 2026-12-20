@@ -60,9 +60,9 @@
   "Intel(R) C++ Compiler Classic " stringer(__INTEL_COMPILER) "." stringer(    \
       __INTEL_COMPILER_UPDATE)
 #endif
-#elif KMP_COMPILER_TSUKI
+#elif KMP_COMPILER_CLANG
 #define KMP_COMPILER                                                           \
-  "Tsuki " stringer(__tsuki_major__) "." stringer(__tsuki_minor__)
+  "Clang " stringer(__clang_major__) "." stringer(__clang_minor__)
 #elif KMP_COMPILER_GCC
 #define KMP_COMPILER "GCC " stringer(__GNUC__) "." stringer(__GNUC_MINOR__)
 #elif KMP_COMPILER_MSVC

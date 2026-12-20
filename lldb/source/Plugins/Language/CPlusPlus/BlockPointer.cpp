@@ -8,9 +8,9 @@
 
 #include "BlockPointer.h"
 
-#include "Plugins/ExpressionParser/Tsuki/TsukiASTImporter.h"
-#include "Plugins/ExpressionParser/Tsuki/TsukiPersistentVariables.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/ExpressionParser/Clang/ClangASTImporter.h"
+#include "Plugins/ExpressionParser/Clang/ClangPersistentVariables.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/DataFormatters/FormattersHelpers.h"
 #include "lldb/Symbol/CompilerType.h"
 #include "lldb/Symbol/TypeSystem.h"
@@ -47,27 +47,27 @@ public:
         lldb::eLanguageTypeC_plus_plus);
     if (auto err = type_system_or_err.takeError()) {
       LLDB_LOG_ERROR(GetLog(LLDBLog::DataFormatters), std::move(err),
-                     "Failed to get scratch TypeSystemTsuki: {0}");
+                     "Failed to get scratch TypeSystemClang: {0}");
       return;
     }
 
-    auto tsuki_ast_context =
-        block_pointer_type.GetTypeSystem<TypeSystemTsuki>();
-    if (!tsuki_ast_context)
+    auto clang_ast_context =
+        block_pointer_type.GetTypeSystem<TypeSystemClang>();
+    if (!clang_ast_context)
       return;
 
     const char *const isa_name("__isa");
     const CompilerType isa_type =
-        tsuki_ast_context->GetBasicType(lldb::eBasicTypeObjCClass);
+        clang_ast_context->GetBasicType(lldb::eBasicTypeObjCClass);
     const char *const flags_name("__flags");
     const CompilerType flags_type =
-        tsuki_ast_context->GetBasicType(lldb::eBasicTypeInt);
+        clang_ast_context->GetBasicType(lldb::eBasicTypeInt);
     const char *const reserved_name("__reserved");
     const CompilerType reserved_type =
-        tsuki_ast_context->GetBasicType(lldb::eBasicTypeInt);
+        clang_ast_context->GetBasicType(lldb::eBasicTypeInt);
     const char *const FuncPtr_name("__FuncPtr");
 
-    m_block_struct_type = tsuki_ast_context->CreateStructForIdentifier(
+    m_block_struct_type = clang_ast_context->CreateStructForIdentifier(
         llvm::StringRef(), {{isa_name, isa_type},
                             {flags_name, flags_type},
                             {reserved_name, reserved_type},

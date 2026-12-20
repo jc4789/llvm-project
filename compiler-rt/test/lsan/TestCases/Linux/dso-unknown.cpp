@@ -1,8 +1,8 @@
 // Build a library with origin tracking and an executable w/o origin tracking.
 // Test that origin tracking is enabled at runtime.
-// RUN: %tsukixx_lsan -O0 %s -DBUILD_SO -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_lsan -O0 %s -ldl -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_lsan -O0 %s -ldl -o %t -DSUPPRESS_LEAK && %run %t
+// RUN: %clangxx_lsan -O0 %s -DBUILD_SO -fPIC -shared -o %t-so.so
+// RUN: %clangxx_lsan -O0 %s -ldl -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_lsan -O0 %s -ldl -o %t -DSUPPRESS_LEAK && %run %t
 
 #ifdef BUILD_SO
 

@@ -1,4 +1,4 @@
-// RUN: %tsukixx_msan -O0 -g %s -o %t && %run %t
+// RUN: %clangxx_msan -O0 -g %s -o %t && %run %t
 
 #ifndef __FreeBSD__
 #include <utmp.h>

@@ -1,6 +1,6 @@
 // Simple stress test for of pthread_create. Increase arg to use as benchmark.
 
-// RUN: %tsukixx -O3 -pthread %s -o %t && %run %t 10
+// RUN: %clangxx -O3 -pthread %s -o %t && %run %t 10
 
 // Crashes on Android.
 // UNSUPPORTED: android

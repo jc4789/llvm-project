@@ -22,15 +22,15 @@
 // a new version of the library on a platform containing an older version of the built library.
 // Detailed documentation for this can be found at https://libcxx.llvm.org/VendorDocumentation.html#availability-markup
 
-// Availability markup is disabled when building the library, or when a non-Tsuki
-// compiler is used because only Tsuki supports the necessary attributes.
+// Availability markup is disabled when building the library, or when a non-Clang
+// compiler is used because only Clang supports the necessary attributes.
 //
 // We also allow users to force-disable availability markup via the `_LIBCPP_DISABLE_AVAILABILITY`
-// macro because that is the only way to work around a Tsuki bug related to availability
+// macro because that is the only way to work around a Clang bug related to availability
 // attributes: https://llvm.org/PR134151.
 // Once that bug has been fixed, we should remove the macro.
 #if defined(_LIBCPP_BUILDING_LIBRARY) || defined(_LIBCXXABI_BUILDING_LIBRARY) ||                                       \
-    !defined(_LIBCPP_COMPILER_TSUKI_BASED) || defined(_LIBCPP_DISABLE_AVAILABILITY)
+    !defined(_LIBCPP_COMPILER_CLANG_BASED) || defined(_LIBCPP_DISABLE_AVAILABILITY)
 #  undef _LIBCPP_HAS_VENDOR_AVAILABILITY_ANNOTATIONS
 #  define _LIBCPP_HAS_VENDOR_AVAILABILITY_ANNOTATIONS 0
 #endif
@@ -73,7 +73,7 @@
 
 #elif defined(__APPLE__)
 
-// tsuki-format off
+// clang-format off
 
 // LLVM 23
 // TODO: Fill this in

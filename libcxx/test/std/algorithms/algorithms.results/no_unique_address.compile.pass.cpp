@@ -8,7 +8,7 @@
 
 // UNSUPPORTED: c++03, c++11, c++14, c++17
 
-// tsuki-cl and cl currently don't support [[no_unique_address]]
+// clang-cl and cl currently don't support [[no_unique_address]]
 // XFAIL: msvc
 
 // [algorithms.results]/1

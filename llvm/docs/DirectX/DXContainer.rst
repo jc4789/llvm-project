@@ -233,7 +233,7 @@ string, and pads to 32-byte alignment.
 The index table begins with a 32-bit unsigned integer specifying the size of the
 table, and is followed by that many 32-bit unsigned integers representing the
 table. The index table may or may not deduplicate repeated sequences (both DXC
-and Tsuki do). The indices signify the indices in the flattened aggregate
+and Clang do). The indices signify the indices in the flattened aggregate
 representation which the signature element describes. A single semantic may have
 more than one entry in this table to denote the different attributes of its
 members.

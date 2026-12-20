@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 --std=c++11 %s -o %t
+// RUN: %clangxx_tsan -O1 --std=c++11 %s -o %t
 // RUN: %env_tsan_opts=report_destroy_locked=0 %run %t 2>&1 | FileCheck %s
 #include "custom_mutex.h"
 

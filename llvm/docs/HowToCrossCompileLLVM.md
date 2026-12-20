@@ -1,15 +1,15 @@
-# How to cross-compile Tsuki/LLVM using Tsuki/LLVM
+# How to cross-compile Clang/LLVM using Clang/LLVM
 
 ## Introduction
 
 This document contains information about building LLVM and
-Tsuki on a host machine, targeting another platform.
+Clang on a host machine, targeting another platform.
 
-For more information on how to use Tsuki as a cross-compiler,
-please check <https://tsuki.llvm.org/docs/CrossCompilation.html>.
+For more information on how to use Clang as a cross-compiler,
+please check <https://clang.llvm.org/docs/CrossCompilation.html>.
 
 This document describes cross-building a compiler in a single stage, using an
-existing `tsuki` install as the host compiler.
+existing `clang` install as the host compiler.
 
 ```{note}
 These instructions have been tested for targeting 32-bit ARM, AArch64, or
@@ -52,11 +52,11 @@ sudo chroot sysroot-of-your-choice symlinks -cr .
 
 ## Configuring CMake and building
 
-For more information on how to configure CMake for LLVM/Tsuki,
+For more information on how to configure CMake for LLVM/Clang,
 see {doc}`CMake`. Following CMake's recommended practice, we will create a
 [toolchain file](https://cmake.org/cmake/help/book/mastering-cmake/chapter/Cross%20Compiling%20With%20CMake.html#toolchain-files).
 
-The following assumes you have a system install of `tsuki` and `lld` that
+The following assumes you have a system install of `clang` and `lld` that
 will be used for cross compiling and that the listed commands are executed
 from within the root of a checkout of the `llvm-project` git repository.
 
@@ -82,7 +82,7 @@ used within the sysroot (i.e. `$SYSROOT/usr/lib/$TARGET` should exist).
 Then execute the following snippet to create a toolchain file:
 
 ```bash
-cat - <<EOF > $TARGET-tsuki.cmake
+cat - <<EOF > $TARGET-clang.cmake
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSROOT "$SYSROOT")
 set(CMAKE_C_COMPILER_TARGET $TARGET)
@@ -90,8 +90,8 @@ set(CMAKE_CXX_COMPILER_TARGET $TARGET)
 set(CMAKE_C_FLAGS_INIT "$CFLAGS")
 set(CMAKE_CXX_FLAGS_INIT "$CFLAGS")
 set(CMAKE_LINKER_TYPE LLD)
-set(CMAKE_C_COMPILER tsuki)
-set(CMAKE_CXX_COMPILER tsuki++)
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_CXX_COMPILER clang++)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -104,10 +104,10 @@ Then configure and build by invoking `cmake`:
 ```bash
 cmake -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DLLVM_ENABLE_PROJECTS="lld;tsuki" \
-  -DCMAKE_TOOLCHAIN_FILE=$(pwd)/$TARGET-tsuki.cmake \
+  -DLLVM_ENABLE_PROJECTS="lld;clang" \
+  -DCMAKE_TOOLCHAIN_FILE=$(pwd)/$TARGET-clang.cmake \
   -DLLVM_HOST_TRIPLE=$TARGET \
-  -DCMAKE_INSTALL_PREFIX=$HOME/tsuki-$TARGET \
+  -DCMAKE_INSTALL_PREFIX=$HOME/clang-$TARGET \
   -S llvm \
   -B build/$TARGET
 cmake --build build/$TARGET
@@ -120,7 +120,7 @@ important:
   variable [causes CMake to set
   CMAKE_CROSSCOMPIILING](https://cmake.org/cmake/help/latest/variable/CMAKE_CROSSCOMPILING.html#variable:CMAKE_CROSSCOMPILING).
 - `CMAKE_{C,CXX}_COMPILER_TARGET`: This will be used to set the
-  `--target` argument to `tsuki`. The triple should match the triple used
+  `--target` argument to `clang`. The triple should match the triple used
   within the sysroot (i.e. `$SYSROOT/usr/lib/$TARGET` should exist).
 - `CMAKE_FIND_ROOT_PATH_MODE_*`: These [control the search behaviour for
   finding libraries, includes or binaries](https://cmake.org/cmake/help/book/mastering-cmake/chapter/Cross%20Compiling%20With%20CMake.html#finding-external-libraries-programs-and-other-files).
@@ -144,7 +144,7 @@ your cross-compiled binaries only need to support compiling for one target).
 If you followed the instructions above to create a sysroot, you may run into a
 [longstanding problem related to path canonicalization in ninja](https://github.com/ninja-build/ninja/issues/1330). GCC canonicalizes system
 headers in dependency files, so when ninja reads them it does not need to do
-so. Tsuki does not do this, and unfortunately ninja does not implement the
+so. Clang does not do this, and unfortunately ninja does not implement the
 canonicalization logic at all, meaning for some system headers with symlinks
 in the paths, it can incorrectly compute a non-existing path and consider it
 as always modified.
@@ -168,19 +168,19 @@ sudo ln -s usr/include $SYSROOT/include
 
 ## Testing the just-built compiler
 
-Confirm the `tsuki` binary was built for the expected target architecture:
+Confirm the `clang` binary was built for the expected target architecture:
 
 ```bash
-$ file -L ./build/aarch64-linux-gnu/bin/tsuki
-./build/aarch64-linux-gnu/bin/tsuki: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, BuildID[sha1]=516b8b366a790fcd3563bee4aec0cdfcb90bb1c7, not stripped
+$ file -L ./build/aarch64-linux-gnu/bin/clang
+./build/aarch64-linux-gnu/bin/clang: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, BuildID[sha1]=516b8b366a790fcd3563bee4aec0cdfcb90bb1c7, not stripped
 ```
 
 If you have `qemu-user` installed you can test the produced target binary
 either by invoking `qemu-{target}-static` directly:
 
 ```bash
-$ qemu-aarch64-static -L $SYSROOT ./build/aarch64-linux-gnu/bin/tsuki --version
-tsuki version 21.0.0git (https://github.com/llvm/llvm-project cedfdc6e889c5c614a953ed1f44bcb45a405f8da)
+$ qemu-aarch64-static -L $SYSROOT ./build/aarch64-linux-gnu/bin/clang --version
+clang version 21.0.0git (https://github.com/llvm/llvm-project cedfdc6e889c5c614a953ed1f44bcb45a405f8da)
 Target: aarch64-unknown-linux-gnu
 Thread model: posix
 InstalledDir: /home/asb/llvm-project/build/aarch64-linux-gnu/bin
@@ -189,8 +189,8 @@ InstalledDir: /home/asb/llvm-project/build/aarch64-linux-gnu/bin
 Or, if binfmt_misc is configured (as was necessary for debootstrap):
 
 ```bash
-$ export QEMU_LD_PREFIX=$SYSROOT; ./build/aarch64-linux-gnu/bin/tsuki --version
-tsuki version 21.0.0git (https://github.com/llvm/llvm-project cedfdc6e889c5c614a953ed1f44bcb45a405f8da)
+$ export QEMU_LD_PREFIX=$SYSROOT; ./build/aarch64-linux-gnu/bin/clang --version
+clang version 21.0.0git (https://github.com/llvm/llvm-project cedfdc6e889c5c614a953ed1f44bcb45a405f8da)
 Target: aarch64-unknown-linux-gnu
 Thread model: posix
 InstalledDir: /home/asb/llvm-project/build/aarch64-linux-gnu/bin
@@ -211,12 +211,12 @@ can first install it to a location on the host via:
 cmake --build build/$TARGET --target=install
 ```
 
-This will install the LLVM/Tsuki headers, binaries, libraries, and other files
+This will install the LLVM/Clang headers, binaries, libraries, and other files
 to paths within `CMAKE_INSTALL_PREFIX`. Then tar that directory for transfer
 to a device that runs the target architecture natively:
 
 ```bash
-tar -czvf tsuki-$TARGET.tar.gz -C $HOME tsuki-$TARGET
+tar -czvf clang-$TARGET.tar.gz -C $HOME clang-$TARGET
 ```
 
 The generated toolchain is portable, but requires compatible versions of any

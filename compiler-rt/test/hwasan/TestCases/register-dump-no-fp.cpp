@@ -1,10 +1,10 @@
-// RUN: %tsukixx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
+// RUN: %clangxx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
 // RUN:   -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK
-// RUN: %tsukixx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
+// RUN: %clangxx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
 // RUN:   -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK
-// RUN: %tsukixx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
+// RUN: %clangxx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
 // RUN:   -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK
-// RUN: %tsukixx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
+// RUN: %clangxx_hwasan -fomit-frame-pointer -momit-leaf-frame-pointer \
 // RUN:   -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK
 
 // This test ensures that the CFA is implemented properly for slow

@@ -7,7 +7,7 @@
 ; ATOM: callq *{{%[a-z]+[0-9]*}}
 ; CORE2: callq *funcp
 ;
-; Original source code built with tsuki -S -emit-llvm -m64 test64.c:
+; Original source code built with clang -S -emit-llvm -m64 test64.c:
 ;   int a, b, c, d, e, f, g, h, i, j, k, l, m, n;
 ;   extern int (*funcp)(int, int, int, int, int, int,
 ;                       int, int, int, int, int, int,

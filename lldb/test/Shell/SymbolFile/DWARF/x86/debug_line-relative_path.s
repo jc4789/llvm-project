@@ -1,5 +1,5 @@
 # This tests handling of debug info with fully relative paths, such as those
-# produced by "tsuki -fdebug-compilation-dir <something-relative>". This is one
+# produced by "clang -fdebug-compilation-dir <something-relative>". This is one
 # of the techniques used to produce "relocatable" debug info.
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-pc-linux -o %t %s

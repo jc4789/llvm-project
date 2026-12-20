@@ -48,11 +48,11 @@ template <typename T> struct [[gnu::abi_tag("Quux", "Quuux")]] TaggedTemplate {
   T const &Value() const { return mem; }
 };
 
-// tsuki-format off
+// clang-format off
 inline namespace [[gnu::abi_tag("Inline", "NS")]] v1 {
 template <typename T> int withImplicitTag(T const &t) { return t.mem; }
 } // namespace
-// tsuki-format on
+// clang-format on
 
 int main() {
   A::B b1;

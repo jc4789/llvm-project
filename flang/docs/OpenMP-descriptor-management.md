@@ -20,7 +20,7 @@ as a special case of OpenMP record type (C/C++ structure/class, Fortran derived 
 runtime is concerned. Where the box (descriptor information) is the holding container and the underlying
 data pointer is contained within the container, and we must generate explicit maps for both the pointer member and
 the container. As an example, a small C++ program that is equivalent to the concept described, with the
-`mock_descriptor` class being representative of the class utilised for descriptors in Tsuki:
+`mock_descriptor` class being representative of the class utilised for descriptors in Clang:
 
 ```C++
 struct mock_descriptor {

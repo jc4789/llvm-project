@@ -170,7 +170,7 @@ static void cpuHelp(StringTable CPUNames) {
   errs() << '\n';
 
   errs() << "Use -mcpu or -mtune to specify the target's processor.\n"
-            "For example, tsuki --target=aarch64-unknown-linux-gnu "
+            "For example, clang --target=aarch64-unknown-linux-gnu "
             "-mcpu=cortex-a35\n";
 
   PrintOnce = true;

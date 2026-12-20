@@ -13,7 +13,7 @@
 
 set -e
 
-projects="llvm bolt tsuki cmake compiler-rt libcxx libcxxabi libclc tsuki-tools-extra polly lldb lld openmp libunwind mlir flang runtimes third-party"
+projects="llvm bolt clang cmake compiler-rt libcxx libcxxabi libclc clang-tools-extra polly lldb lld openmp libunwind mlir flang runtimes third-party"
 
 release=""
 rc=""
@@ -106,7 +106,7 @@ export_sources() {
     [ -n "$snapshot" ] && tree_id="$snapshot"
     echo "Tree ID to archive: $tree_id"
 
-    # This might be a surprise but a package like tsuki or compiler-rt don't
+    # This might be a surprise but a package like clang or compiler-rt don't
     # know about the LLVM version itself. That's why we also export a the
     # llvm-version*-<YYYYMMDD> and llvm-git*-<YYYYMMDD> files.
     git_rev=$(git rev-parse $tree_id)

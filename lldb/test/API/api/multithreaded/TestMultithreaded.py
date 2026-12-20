@@ -27,7 +27,7 @@ class SBBreakpointCallbackCase(TestBase):
         self.generateSource("test_concurrent_unwind.cpp")
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @skipIfHostIncompatibleWithTarget
     def test_python_stop_hook(self):
@@ -35,7 +35,7 @@ class SBBreakpointCallbackCase(TestBase):
         self.build_and_test("driver.cpp test_stop-hook.cpp", "test_python_stop_hook")
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @skipIfHostIncompatibleWithTarget
     def test_breakpoint_callback(self):
@@ -45,7 +45,7 @@ class SBBreakpointCallbackCase(TestBase):
         )
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @skipIfHostIncompatibleWithTarget
     def test_breakpoint_location_callback(self):
@@ -56,7 +56,7 @@ class SBBreakpointCallbackCase(TestBase):
         )
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @expectedFlakeyFreeBSD
     @skipIfHostIncompatibleWithTarget
@@ -68,7 +68,7 @@ class SBBreakpointCallbackCase(TestBase):
         )
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @expectedFlakeyFreeBSD
     @skipIfHostIncompatibleWithTarget
@@ -82,7 +82,7 @@ class SBBreakpointCallbackCase(TestBase):
         )
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @expectedFlakeyFreeBSD
     @skipIf(oslist=["linux"])  # flakey
@@ -95,7 +95,7 @@ class SBBreakpointCallbackCase(TestBase):
         )
 
     @skipIfRemote
-    # tsuki-cl does not support throw or catch (llvm.org/pr24538)
+    # clang-cl does not support throw or catch (llvm.org/pr24538)
     @skipIfWindows
     @skipIfHostIncompatibleWithTarget
     def test_concurrent_unwind(self):

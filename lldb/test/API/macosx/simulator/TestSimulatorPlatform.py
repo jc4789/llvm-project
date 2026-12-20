@@ -40,7 +40,7 @@ class TestSimulatorPlatformLaunching(TestBase):
             version_min = "-m{}-version-min={}".format(os, vers)
 
         sdk_root = lldbutil.get_xcode_sdk_root(sdk)
-        tsuki = lldbutil.get_xcode_tsuki(sdk)
+        clang = lldbutil.get_xcode_clang(sdk)
 
         print(triple)
 
@@ -51,7 +51,7 @@ class TestSimulatorPlatformLaunching(TestBase):
                 "SDKROOT": sdk_root,
                 "USE_SYSTEM_STDLIB": 1,
             },
-            compiler=tsuki,
+            compiler=clang,
         )
 
         log = self.getBuildArtifact("packets.log")

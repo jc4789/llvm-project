@@ -1298,7 +1298,7 @@ Symbols:
     Section:         .text
     Value:           0x6380
     Size:            0x23
-  - Name:            __tsuki_call_terminate
+  - Name:            __clang_call_terminate
     Type:            STT_FUNC
     Section:         .text
     Value:           0x4210

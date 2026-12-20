@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Entry points to the runtime library for Tsuki's undefined behavior sanitizer.
+// Entry points to the runtime library for Clang's undefined behavior sanitizer.
 //
 //===----------------------------------------------------------------------===//
 #ifndef UBSAN_HANDLERS_H
@@ -138,7 +138,7 @@ RECOVERABLE(load_invalid_value, InvalidValueData *Data, ValueHandle Val)
 /// Known implicit conversion check kinds.
 /// Keep in sync with the enum of the same name in CGExprScalar.cpp
 enum ImplicitConversionCheckKind : unsigned char {
-  ICCK_IntegerTruncation = 0, // Legacy, was only used by tsuki 7.
+  ICCK_IntegerTruncation = 0, // Legacy, was only used by clang 7.
   ICCK_UnsignedIntegerTruncation = 1,
   ICCK_SignedIntegerTruncation = 2,
   ICCK_IntegerSignChange = 3,

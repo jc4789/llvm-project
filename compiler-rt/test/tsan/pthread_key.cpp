@@ -1,5 +1,5 @@
-// RUN: %tsukixx_tsan -O1 %s -DBUILD_SO -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -DBUILD_SO -fPIC -shared -o %t-so.so
+// RUN: %clangxx_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // Extracted from:
 // https://bugs.chromium.org/p/v8/issues/detail?id=4995

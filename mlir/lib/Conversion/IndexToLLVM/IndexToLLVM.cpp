@@ -294,7 +294,7 @@ using ConvertIndexBoolConstant =
 void index::populateIndexToLLVMConversionPatterns(
     const LLVMTypeConverter &typeConverter, RewritePatternSet &patterns) {
   patterns.insert<
-      // tsuki-format off
+      // clang-format off
       ConvertIndexAdd,
       ConvertIndexSub,
       ConvertIndexMul,
@@ -321,7 +321,7 @@ void index::populateIndexToLLVMConversionPatterns(
       ConvertIndexSizeOf,
       ConvertIndexConstant,
       ConvertIndexBoolConstant
-      // tsuki-format on
+      // clang-format on
       >(typeConverter);
 }
 

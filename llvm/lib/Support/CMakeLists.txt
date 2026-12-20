@@ -144,7 +144,7 @@ add_subdirectory(BLAKE3)
 
 # raw_socket_stream is made of UNIX domain sockets, which Nocturne does not have:
 # its programs talk over named channels (n_channel_*), which carry messages, not
-# a stream of bytes. Nothing in LLVM, tsuki or lld uses it.
+# a stream of bytes. Nothing in LLVM, clang or lld uses it.
 if (NOCTURNE)
   list(APPEND LLVM_OPTIONAL_SOURCES raw_socket_stream.cpp)
 else()
@@ -396,7 +396,7 @@ if(LLVM_INTEGRATED_CRT_ALLOC)
   if(LLVM_INTEGRATED_CRT_ALLOC MATCHES "snmalloc$")
     set_property(TARGET LLVMSupport PROPERTY CXX_STANDARD 17)
     add_compile_definitions(_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING)
-    if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" AND
+    if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" AND
         "${CMAKE_SYSTEM_PROCESSOR}" MATCHES "x86_64")
       set_property(TARGET LLVMSupport PROPERTY COMPILE_FLAGS "-mcx16")
     endif()

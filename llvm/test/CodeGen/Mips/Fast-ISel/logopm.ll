@@ -68,7 +68,7 @@ entry:
 
 ; Function Attrs: noinline nounwind
 define void @andUb1() #0 {
-; tsuki uses i8 constants for booleans, so we test with an i8 1.
+; clang uses i8 constants for booleans, so we test with an i8 1.
 entry:
   %x = load i8, ptr @ub1, align 1, !tbaa !2
   %and = and i8 %x, 1
@@ -598,7 +598,7 @@ attributes #2 = { nounwind }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"PIC Level", i32 2}
-!1 = !{!"tsuki version 3.7.0 (trunk)"}
+!1 = !{!"clang version 3.7.0 (trunk)"}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}
 !4 = !{!"Simple C/C++ TBAA"}

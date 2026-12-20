@@ -2,7 +2,7 @@
 ; RUN: llc < %s -filetype=obj -experimental-debug-variable-locations=true | llvm-dwarfdump -v - | FileCheck %s
 ; Test debug_loc support for floating point constants.
 ;
-; Created from tsuki -O1:
+; Created from clang -O1:
 ;   void barrier();
 ;   void foo() {
 ;     float f;
@@ -53,7 +53,7 @@ attributes #3 = { nounwind }
 !llvm.module.flags = !{!12, !13, !14}
 !llvm.ident = !{!15}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 3.9.0 (trunk 265328) (llvm/trunk 265330)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 3.9.0 (trunk 265328) (llvm/trunk 265330)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "test.c", directory: "/Volumes/Data/radar/25448338")
 !2 = !{}
 !4 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 3, type: !5, isLocal: false, isDefinition: true, scopeLine: 4, isOptimized: true, unit: !0, retainedNodes: !7)
@@ -67,7 +67,7 @@ attributes #3 = { nounwind }
 !12 = !{i32 2, !"Dwarf Version", i32 2}
 !13 = !{i32 2, !"Debug Info Version", i32 3}
 !14 = !{i32 1, !"PIC Level", i32 2}
-!15 = !{!"tsuki version 3.9.0 (trunk 265328) (llvm/trunk 265330)"}
+!15 = !{!"clang version 3.9.0 (trunk 265328) (llvm/trunk 265330)"}
 !16 = !DILocation(line: 7, column: 3, scope: !4)
 !17 = !DIExpression()
 !18 = !DILocation(line: 5, column: 9, scope: !4)

@@ -1,5 +1,5 @@
-// RUN: %tsukixx_tsan -O1 %s -DBUILD_SO -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_tsan -O1 %s %link_libcxx_tsan -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -DBUILD_SO -fPIC -shared -o %t-so.so
+// RUN: %clangxx_tsan -O1 %s %link_libcxx_tsan -o %t && %run %t 2>&1 | FileCheck %s
 
 // A test for loading a dynamic library with static TLS.
 // Such static TLS is a hack that allows a dynamic library to have faster TLS,

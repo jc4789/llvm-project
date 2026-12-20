@@ -184,8 +184,8 @@ End to end integration tests are still super useful for some things of course!
 ### Infrastructure for Warnings and Error Diagnostics and Location Tracking
 
 MLIR benefits from the lessons learned from building other compilers - including
-Tsuki which
-[[set the standard](http://blog.llvm.org/2010/04/amazing-feats-of-tsuki-error-recovery.html)](http://blog.llvm.org/2010/04/amazing-feats-of-tsuki-error-recovery.html)
+Clang which
+[[set the standard](http://blog.llvm.org/2010/04/amazing-feats-of-clang-error-recovery.html)](http://blog.llvm.org/2010/04/amazing-feats-of-clang-error-recovery.html)
 for quality of implementation in C/C++ compiler diagnostics. Drawing from this
 experience (and fixing mistakes in LLVM), MLIR requires that operations and
 functions carry abstract location information, that transformations propagate

@@ -72,7 +72,7 @@ f:
   br label %return
 
 return:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -128,7 +128,7 @@ f:
   br i1 %q, label %return, label %alt_return
 
 return:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 
 alt_return:
@@ -172,7 +172,7 @@ if.end5:                                          ; preds = %if.then3, %if.end
 ; CHECK:   tail call ptr @llvm.objc.retain(ptr %x) [[NUW:#[0-9]+]]
 ; CHECK-NOT: @llvm.objc.
 ; CHECK: if.end5:
-; CHECK:   tail call void @llvm.objc.release(ptr %x) [[NUW]], !tsuki.imprecise_release ![[RELEASE:[0-9]+]]
+; CHECK:   tail call void @llvm.objc.release(ptr %x) [[NUW]], !clang.imprecise_release ![[RELEASE:[0-9]+]]
 ; CHECK-NOT: @llvm.objc.
 ; CHECK: {{^}}}
 define void @test1b_imprecise(ptr %x, i1 %p, i1 %q) {
@@ -192,7 +192,7 @@ if.then3:                                         ; preds = %if.end
   br label %if.end5
 
 if.end5:                                          ; preds = %if.then3, %if.end
-  tail call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -246,7 +246,7 @@ f:
   br label %return
 
 return:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -283,7 +283,7 @@ entry:
   br label %loop
 
 loop:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   %j = load volatile i1, ptr %q
   br i1 %j, label %loop, label %return
 
@@ -329,7 +329,7 @@ loop:
   br i1 %j, label %loop, label %return
 
 return:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -361,7 +361,7 @@ entry:
   %s = select i1 %q, ptr %y, ptr %0
   call void @use_pointer(ptr %s)
   store i32 7, ptr %x
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -410,13 +410,13 @@ entry:
 t:
   store i8 3, ptr %x
   store float 2.0, ptr %x
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 f:
   store i32 7, ptr %x
   call void @callee()
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 return:
@@ -446,7 +446,7 @@ t:
 f:
   store i32 7, ptr %x
   call void @callee()
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 return:
@@ -470,7 +470,7 @@ entry:
 t:
   store i8 3, ptr %x
   store float 2.0, ptr %x
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 f:
@@ -538,7 +538,7 @@ f:
   br label %return
 
 return:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -643,11 +643,11 @@ mid:
 
 u:
   call void @callee()
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 g:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 return:
@@ -692,7 +692,7 @@ u:
   br label %return
 
 g:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 return:
@@ -732,7 +732,7 @@ mid:
 
 u:
   call void @callee()
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %return
 
 g:
@@ -1006,7 +1006,7 @@ define void @test15c(ptr %x, i64 %n) {
 entry:
   call ptr @llvm.objc.retain(ptr %x) nounwind
   call ptr @llvm.objc.autorelease(ptr %x) nounwind
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -1078,7 +1078,7 @@ yellow:
   br i1 %b, label %green, label %blue
 
 green:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %purple
 
 blue:
@@ -1118,16 +1118,16 @@ yellow:
   br i1 %b, label %green, label %blue
 
 green:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %purple
 
 blue:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %purple
 
 purple:
   call void @use_pointer(ptr %x)
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -1158,7 +1158,7 @@ green:
   br label %purple
 
 blue:
-  call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   br label %purple
 
 purple:
@@ -1266,11 +1266,11 @@ B:
   br label %C
 C:
   %h = phi ptr [ null, %A ], [ %p, %B ]
-  call void @llvm.objc.release(ptr %h), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %h), !clang.imprecise_release !0
   ret void
 }
 
-; Do not move an llvm.objc.release that doesn't have the tsuki.imprecise_release tag.
+; Do not move an llvm.objc.release that doesn't have the clang.imprecise_release tag.
 
 ; CHECK-LABEL: define void @test22_precise(
 ; CHECK: %[[P0:.*]] = phi ptr
@@ -1400,7 +1400,7 @@ true:
   br label %done
 
 done:
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -1443,7 +1443,7 @@ done:
 ; CHECK: call ptr @llvm.objc.retain
 ; CHECK: call void @callee()
 ; CHECK: store
-; CHECK: call void @llvm.objc.release(ptr %p) [[NUW]], !tsuki.imprecise_release
+; CHECK: call void @llvm.objc.release(ptr %p) [[NUW]], !clang.imprecise_release
 ; CHECK: done:
 ; CHECK-NOT: @llvm.objc.
 ; CHECK: {{^}}}
@@ -1459,7 +1459,7 @@ true:
 
 done:
   store i8 0, ptr %t
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -1642,7 +1642,7 @@ true:
   br label %done
 
 done:
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -1686,7 +1686,7 @@ true:
   br label %done
 
 done:
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -1718,7 +1718,7 @@ entry:
   call ptr @llvm.objc.retain(ptr %p)
   call void @callee()
   call void @callee()
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -1752,7 +1752,7 @@ f:
 g:
   %h = phi ptr [ %j, %e ], [ %k, %f ]
   call void @use_pointer(ptr %h)
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -1770,7 +1770,7 @@ loop:                                             ; preds = %loop, %entry
   br i1 %arg, label %loop, label %exit
 
 exit:                                             ; preds = %loop
-  call void @llvm.objc.release(ptr %0), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0), !clang.imprecise_release !0
   ret void
 }
 
@@ -1789,7 +1789,7 @@ loop:                                             ; preds = %loop, %entry
   br i1 %arg, label %loop, label %exit
 
 exit:                                             ; preds = %loop
-  call void @llvm.objc.release(ptr %0), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0), !clang.imprecise_release !0
   ret void
 }
 
@@ -1808,7 +1808,7 @@ loop:                                             ; preds = %loop, %entry
   br i1 %arg, label %loop, label %exit
 
 exit:                                             ; preds = %loop
-  call void @llvm.objc.release(ptr %0), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0), !clang.imprecise_release !0
   ret void
 }
 
@@ -1828,7 +1828,7 @@ loop:                                             ; preds = %loop, %entry
   br i1 %arg, label %exit, label %loop
 
 exit:                                             ; preds = %loop
-  call void @llvm.objc.release(ptr %0), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %0), !clang.imprecise_release !0
   ret void
 }
 
@@ -2024,7 +2024,7 @@ define void @test50b(ptr %p, ptr %pp) {
   call ptr @llvm.objc.retain(ptr %p)
   call void @callee()
   store ptr %p, ptr %pp
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -2054,7 +2054,7 @@ define void @test51b(ptr %p) {
   call ptr @llvm.objc.retain(ptr %p)
   call void @callee()
   store i8 0, ptr %p
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
@@ -2091,13 +2091,13 @@ define void @test52b(ptr %zz, ptr %pp) {
   call void @callee()
   %z = load ptr, ptr %zz
   call void @use_pointer(ptr %z)
-  call void @llvm.objc.release(ptr %p), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %p), !clang.imprecise_release !0
   ret void
 }
 
 ; Like test52, but the pointer has function type, so it's assumed to
 ; be not reference counted.
-; Oops. That's wrong. Tsuki sometimes uses function types gratuitously.
+; Oops. That's wrong. Clang sometimes uses function types gratuitously.
 ; See rdar://10551239.
 
 ; CHECK-LABEL: define void @test53(
@@ -2117,7 +2117,7 @@ define void @test53(ptr %zz, ptr %pp) {
 
 ; CHECK-LABEL: define void @test54(
 ; CHECK: call ptr @returner()
-; CHECK-NEXT: call void @llvm.objc.release(ptr %t) [[NUW]], !tsuki.imprecise_release ![[RELEASE]]
+; CHECK-NEXT: call void @llvm.objc.release(ptr %t) [[NUW]], !clang.imprecise_release ![[RELEASE]]
 ; CHECK-NEXT: ret void
 ; CHECK: {{^}}}
 define void @test54() {
@@ -2151,7 +2151,7 @@ entry:
 ; CHECK-NEXT: %0 = tail call ptr @llvm.objc.retain(ptr %x) [[NUW]]
 ; CHECK-NEXT: tail call void @use_pointer(ptr %x)
 ; CHECK-NEXT: tail call void @use_pointer(ptr %x)
-; CHECK-NEXT: tail call void @llvm.objc.release(ptr %x) [[NUW]], !tsuki.imprecise_release ![[RELEASE]]
+; CHECK-NEXT: tail call void @llvm.objc.release(ptr %x) [[NUW]], !clang.imprecise_release ![[RELEASE]]
 ; CHECK-NEXT: br label %if.end
 ; CHECK-NOT: @objc
 ; CHECK: {{^}}}
@@ -2166,12 +2166,12 @@ if.then:                                          ; preds = %entry
   %2 = tail call ptr @llvm.objc.retain(ptr %1) nounwind
   tail call void @use_pointer(ptr %2)
   tail call void @use_pointer(ptr %2)
-  tail call void @llvm.objc.release(ptr %2) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %2) nounwind, !clang.imprecise_release !0
   br label %if.end
 
 if.end:                                           ; preds = %entry, %if.then
-  tail call void @llvm.objc.release(ptr %1) nounwind, !tsuki.imprecise_release !0
-  tail call void @llvm.objc.release(ptr %0) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %1) nounwind, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %0) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -2294,7 +2294,7 @@ define void @test60c() {
   call ptr @llvm.objc.retain(ptr %t)
   call void @callee()
   call void @use_pointer(ptr %s)
-  call void @llvm.objc.release(ptr %t), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %t), !clang.imprecise_release !0
   ret void
 }
 
@@ -2320,7 +2320,7 @@ define void @test60e() {
   call ptr @llvm.objc.retain(ptr %t)
   call void @callee()
   call void @use_pointer(ptr %s)
-  call void @llvm.objc.release(ptr %t), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %t), !clang.imprecise_release !0
   ret void
 }
 
@@ -2550,7 +2550,7 @@ cond.true:
 cond.end:                                         ; preds = %cond.true, %entry
   %cond = phi ptr [ %tmp5, %cond.true ], [ %call, %entry ]
   %tmp7 = tail call ptr @llvm.objc.retain(ptr %cond) nounwind
-  tail call void @llvm.objc.release(ptr %call) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %call) nounwind, !clang.imprecise_release !0
   %tmp8 = select i1 %tobool1, ptr %cond, ptr %bar
   %tmp9 = tail call ptr @llvm.objc.retain(ptr %tmp8) nounwind
   tail call void @llvm.objc.release(ptr %cond) nounwind
@@ -2575,7 +2575,7 @@ cond.end:                                         ; preds = %cond.true, %entry
   %tmp7 = tail call ptr @llvm.objc.retain(ptr %cond) nounwind
   tail call void @llvm.objc.release(ptr %call) nounwind
   %tmp8 = select i1 %tobool1, ptr %cond, ptr %bar
-  %tmp9 = tail call ptr @llvm.objc.retain(ptr %tmp8) nounwind, !tsuki.imprecise_release !0
+  %tmp9 = tail call ptr @llvm.objc.retain(ptr %tmp8) nounwind, !clang.imprecise_release !0
   tail call void @llvm.objc.release(ptr %cond) nounwind
   ret void
 }
@@ -2596,10 +2596,10 @@ cond.true:
 cond.end:                                         ; preds = %cond.true, %entry
   %cond = phi ptr [ %tmp5, %cond.true ], [ %call, %entry ]
   %tmp7 = tail call ptr @llvm.objc.retain(ptr %cond) nounwind
-  tail call void @llvm.objc.release(ptr %call) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %call) nounwind, !clang.imprecise_release !0
   %tmp8 = select i1 %tobool1, ptr %cond, ptr %bar
   %tmp9 = tail call ptr @llvm.objc.retain(ptr %tmp8) nounwind
-  tail call void @llvm.objc.release(ptr %cond) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %cond) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -2690,13 +2690,13 @@ for.body:                                         ; preds = %entry, %for.body
   %1 = tail call ptr @llvm.objc.retain(ptr %x) nounwind
   %tmp5 = load ptr, ptr @"\01L_OBJC_SELECTOR_REFERENCES_", align 8
   %call = tail call ptr (ptr, ptr, ...) @objc_msgSend(ptr %1, ptr %tmp5)
-  tail call void @llvm.objc.release(ptr %1) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %1) nounwind, !clang.imprecise_release !0
   %inc = add nsw i64 %i.010, 1
   %exitcond = icmp eq i64 %inc, %n
   br i1 %exitcond, label %for.end, label %for.body
 
 for.end:                                          ; preds = %for.body, %entry
-  tail call void @llvm.objc.release(ptr %x) nounwind, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %x) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -2895,11 +2895,11 @@ end:                                              ; preds = %if.end125, %if.end1
   %filename.2 = phi ptr [ %filename.0.in, %if.end106 ], [ %filename.0.in, %if.end125 ], [ %call137, %land.lhs.true ], [ null, %entry ], [ %call137, %if.end ]
   %origFilename.0 = phi ptr [ %call137, %if.end106 ], [ %call137, %if.end125 ], [ %call137, %land.lhs.true ], [ null, %entry ], [ %call137, %if.end ]
   %url.2 = phi ptr [ %call9218, %if.end106 ], [ %url.129, %if.end125 ], [ null, %land.lhs.true ], [ null, %entry ], [ %call2822, %if.end ]
-  call void @llvm.objc.release(ptr %tmp9) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %url.2) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %origFilename.0) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %filename.2) nounwind, !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %self) nounwind, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp9) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %url.2) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %origFilename.0) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %filename.2) nounwind, !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %self) nounwind, !clang.imprecise_release !0
   ret void
 }
 
@@ -2920,7 +2920,7 @@ define void @test67(ptr %x) {
   call ptr @llvm.objc.retain(ptr %x)
   call i32 @llvm.objc.sync.enter(ptr %x)
   call i32 @llvm.objc.sync.exit(ptr %x)
-  call void @llvm.objc.release(ptr %x), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %x), !clang.imprecise_release !0
   ret void
 }
 
@@ -2934,8 +2934,8 @@ define void @test68(ptr %a, ptr %b) {
   call ptr @llvm.objc.retain(ptr %a)
   call ptr @llvm.objc.retain(ptr %b)
   call void @callee2(ptr %a, ptr %b)
-  call void @llvm.objc.release(ptr %b), !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %a), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %b), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %a), !clang.imprecise_release !0
   ret void
 }
 
@@ -2945,7 +2945,7 @@ define void @test68(ptr %a, ptr %b) {
 !0 = !{}
 !1 = !{i32 1, !"Debug Info Version", i32 3}
 !2 = distinct !DISubprogram(unit: !3, type: !7)
-!3 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
+!3 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
                              file: !4,
                              isOptimized: true, flags: "-O2",
                              splitDebugFilename: "abc.debug", emissionKind: 2)

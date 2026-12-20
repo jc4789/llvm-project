@@ -64,8 +64,8 @@ struct HostInfoBaseFields {
   FileSpec m_lldb_support_exe_dir;
   llvm::once_flag m_lldb_headers_dir_once;
   FileSpec m_lldb_headers_dir;
-  llvm::once_flag m_lldb_tsuki_resource_dir_once;
-  FileSpec m_lldb_tsuki_resource_dir;
+  llvm::once_flag m_lldb_clang_resource_dir_once;
+  FileSpec m_lldb_clang_resource_dir;
   llvm::once_flag m_lldb_system_plugin_dir_once;
   FileSpec m_lldb_system_plugin_dir;
   llvm::once_flag m_lldb_user_home_dir_once;

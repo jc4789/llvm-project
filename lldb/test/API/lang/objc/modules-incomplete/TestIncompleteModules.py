@@ -35,7 +35,7 @@ class IncompleteModulesTestCase(TestBase):
         lldbutil.check_breakpoint(self, bpno=1, expected_hit_count=1)
 
         self.runCmd(
-            'settings set target.tsuki-module-search-paths "'
+            'settings set target.clang-module-search-paths "'
             + self.getSourceDir()
             + '"'
         )

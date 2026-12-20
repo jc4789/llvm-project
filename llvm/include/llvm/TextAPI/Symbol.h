@@ -19,7 +19,7 @@
 namespace llvm {
 namespace MachO {
 
-// tsuki-format off
+// clang-format off
 
 /// Symbol flags.
 enum class SymbolFlags : uint8_t {
@@ -50,7 +50,7 @@ enum class SymbolFlags : uint8_t {
   LLVM_MARK_AS_BITMASK_ENUM(/*LargestValue=*/Text),
 };
 
-// tsuki-format on
+// clang-format on
 
 /// Mapping of entry types in TextStubs.
 enum class EncodeKind : uint8_t {

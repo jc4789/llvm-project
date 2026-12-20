@@ -1,5 +1,5 @@
 """
-This tests LLDB's ability to merge structs into the shared per-target Tsuki
+This tests LLDB's ability to merge structs into the shared per-target Clang
 ASTContext.
 
 This just focuses on indirect imports (i.e., a declaration gets imported from

@@ -171,7 +171,7 @@ def TDL_DirA : Directive<[Spelling<"dira">]> {
 // CHECK-NEXT:    case TDLD_dira:
 // CHECK-NEXT:      return Association::None;
 // CHECK-NEXT:    } // switch (Dir)
-// CHECK-NEXT:  #if !defined(__tsuki__) && defined(__GNUC__) && __GNUC__ < 9
+// CHECK-NEXT:  #if !defined(__clang__) && defined(__GNUC__) && __GNUC__ < 9
 // CHECK-NEXT:    abort();
 // CHECK-NEXT:  #else
 // CHECK-NEXT:    llvm_unreachable("Unexpected directive");
@@ -183,7 +183,7 @@ def TDL_DirA : Directive<[Spelling<"dira">]> {
 // CHECK-NEXT:    case TDLD_dira:
 // CHECK-NEXT:      return Category::Executable;
 // CHECK-NEXT:    } // switch (Dir)
-// CHECK-NEXT:  #if !defined(__tsuki__) && defined(__GNUC__) && __GNUC__ < 9
+// CHECK-NEXT:  #if !defined(__clang__) && defined(__GNUC__) && __GNUC__ < 9
 // CHECK-NEXT:    abort();
 // CHECK-NEXT:  #else
 // CHECK-NEXT:    llvm_unreachable("Unexpected directive");
@@ -195,7 +195,7 @@ def TDL_DirA : Directive<[Spelling<"dira">]> {
 // CHECK-NEXT:    case TDLD_dira:
 // CHECK-NEXT:      return SourceLanguage::C | SourceLanguage::Fortran;
 // CHECK-NEXT:    } // switch(D)
-// CHECK-NEXT:  #if !defined(__tsuki__) && defined(__GNUC__) && __GNUC__ < 9
+// CHECK-NEXT:  #if !defined(__clang__) && defined(__GNUC__) && __GNUC__ < 9
 // CHECK-NEXT:    abort();
 // CHECK-NEXT:  #else
 // CHECK-NEXT:    llvm_unreachable("Unexpected directive");
@@ -373,8 +373,8 @@ def TDL_DirA : Directive<[Spelling<"dira">]> {
 // IMPL-EMPTY:
 // IMPL-NEXT:  #endif // GEN_FLANG_CLAUSES_PARSER
 // IMPL-EMPTY:
-// IMPL-NEXT:  #ifdef GEN_TSUKI_CLAUSE_CLASS
-// IMPL-NEXT:  #undef GEN_TSUKI_CLAUSE_CLASS
+// IMPL-NEXT:  #ifdef GEN_CLANG_CLAUSE_CLASS
+// IMPL-NEXT:  #undef GEN_CLANG_CLAUSE_CLASS
 // IMPL-EMPTY:
 // IMPL-NEXT:  #ifndef CLAUSE
 // IMPL-NEXT:  #define CLAUSE(Enum, Str, Implicit)
@@ -411,7 +411,7 @@ def TDL_DirA : Directive<[Spelling<"dira">]> {
 // IMPL-NEXT:  #undef CLAUSE_CLASS
 // IMPL-NEXT:  #undef CLAUSE
 // IMPL-EMPTY:
-// IMPL-NEXT:  #endif // GEN_TSUKI_CLAUSE_CLASS
+// IMPL-NEXT:  #endif // GEN_CLANG_CLAUSE_CLASS
 // IMPL-EMPTY:
 
 // IMPL:       #ifdef GEN_DIRECTIVES_IMPL

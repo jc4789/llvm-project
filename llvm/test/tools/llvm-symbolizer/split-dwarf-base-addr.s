@@ -117,7 +117,7 @@ i:
 .Linfo_string4:
 	.asciz	"main"                          # string offset=16
 .Linfo_string5:
-	.asciz	"tsuki version 17.0.0 (git@github.com:llvm/llvm-project.git 6963c61f0f6e4be2039cb45e824ea1e83a8f1526)" # string offset=21
+	.asciz	"clang version 17.0.0 (git@github.com:llvm/llvm-project.git 6963c61f0f6e4be2039cb45e824ea1e83a8f1526)" # string offset=21
 .Linfo_string6:
 	.asciz	"test.cpp"                      # string offset=122
 .Linfo_string7:
@@ -345,7 +345,7 @@ i:
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 17.0.0 (git@github.com:llvm/llvm-project.git 6963c61f0f6e4be2039cb45e824ea1e83a8f1526)"
+	.ident	"clang version 17.0.0 (git@github.com:llvm/llvm-project.git 6963c61f0f6e4be2039cb45e824ea1e83a8f1526)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym i

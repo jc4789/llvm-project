@@ -5,10 +5,10 @@
 // globals from non-sanitized one.
 //
 // RUN: mkdir -p %t.dir && cd %t.dir
-// RUN: %tsukixx_asan -DBUILD_INSTRUMENTED_DSO=1 -fPIC -shared -mllvm -asan-use-private-alias %s -o %dynamiclib1
-// RUN: %tsukixx -DBUILD_UNINSTRUMENTED_DSO=1 -fPIC -shared %s -o %dynamiclib2
-// RUN: %tsukixx %s -c -mllvm -asan-use-private-alias -o %t.o
-// RUN: %tsukixx_asan %t.o %ld_flags_rpath_exe2 %ld_flags_rpath_exe1 -o %t.dir/EXE
+// RUN: %clangxx_asan -DBUILD_INSTRUMENTED_DSO=1 -fPIC -shared -mllvm -asan-use-private-alias %s -o %dynamiclib1
+// RUN: %clangxx -DBUILD_UNINSTRUMENTED_DSO=1 -fPIC -shared %s -o %dynamiclib2
+// RUN: %clangxx %s -c -mllvm -asan-use-private-alias -o %t.o
+// RUN: %clangxx_asan %t.o %ld_flags_rpath_exe2 %ld_flags_rpath_exe1 -o %t.dir/EXE
 // RUN: %run %t.dir/EXE
 
 #if defined (BUILD_INSTRUMENTED_DSO)

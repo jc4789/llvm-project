@@ -8,7 +8,7 @@
 ; is a minimal example that hits this specific code path.
 ;
 ; Also note that this file's IR is in no way optimized, i.e. it was
-; generated with tsuki -O0 from the following C-code:
+; generated with clang -O0 from the following C-code:
 ;
 ;    void test() {
 ;      int A[] = {1, 2, 3, 4, 5};

@@ -74,6 +74,6 @@ declare i32 @printf(ptr, ...)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.7.0 (trunk 236218) (llvm/trunk 236235)"}
+!0 = !{!"clang version 3.7.0 (trunk 236218) (llvm/trunk 236235)"}
 !1 = !{!"branch_weights", i32 -1044967295, i32 1}
 !2 = !{!"branch_weights", i32 433323762, i32 -394957723}

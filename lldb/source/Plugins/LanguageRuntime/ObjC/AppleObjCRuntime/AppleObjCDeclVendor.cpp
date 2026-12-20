@@ -8,30 +8,30 @@
 
 #include "AppleObjCDeclVendor.h"
 
-#include "Plugins/ExpressionParser/Tsuki/TsukiASTMetadata.h"
-#include "Plugins/ExpressionParser/Tsuki/TsukiUtil.h"
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/ExpressionParser/Clang/ClangASTMetadata.h"
+#include "Plugins/ExpressionParser/Clang/ClangUtil.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 #include "lldb/Core/Module.h"
 #include "lldb/Target/Process.h"
 #include "lldb/Target/Target.h"
 #include "lldb/Utility/LLDBLog.h"
 #include "lldb/Utility/Log.h"
 
-#include "tsuki/AST/ASTContext.h"
-#include "tsuki/AST/DeclObjC.h"
-#include "tsuki/AST/ExternalASTSource.h"
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/DeclObjC.h"
+#include "clang/AST/ExternalASTSource.h"
 
 using namespace lldb_private;
 
 class lldb_private::AppleObjCExternalASTSource
-    : public tsuki::ExternalASTSource {
+    : public clang::ExternalASTSource {
 public:
   AppleObjCExternalASTSource(AppleObjCDeclVendor &decl_vendor)
       : m_decl_vendor(decl_vendor) {}
 
   bool FindExternalVisibleDeclsByName(
-      const tsuki::DeclContext *decl_ctx, tsuki::DeclarationName name,
-      const tsuki::DeclContext *original_dc) override {
+      const clang::DeclContext *decl_ctx, clang::DeclarationName name,
+      const clang::DeclContext *original_dc) override {
 
     Log *log(GetLog(
         LLDBLog::Expressions)); // FIXME - a more appropriate log channel?
@@ -44,19 +44,19 @@ public:
               static_cast<const void *>(decl_ctx));
 
     do {
-      const tsuki::ObjCInterfaceDecl *interface_decl =
-          llvm::dyn_cast<tsuki::ObjCInterfaceDecl>(decl_ctx);
+      const clang::ObjCInterfaceDecl *interface_decl =
+          llvm::dyn_cast<clang::ObjCInterfaceDecl>(decl_ctx);
 
       if (!interface_decl)
         break;
 
-      tsuki::ObjCInterfaceDecl *non_const_interface_decl =
-          const_cast<tsuki::ObjCInterfaceDecl *>(interface_decl);
+      clang::ObjCInterfaceDecl *non_const_interface_decl =
+          const_cast<clang::ObjCInterfaceDecl *>(interface_decl);
 
       if (!m_decl_vendor.FinishDecl(non_const_interface_decl))
         break;
 
-      tsuki::DeclContext::lookup_result result =
+      clang::DeclContext::lookup_result result =
           non_const_interface_decl->lookup(name);
 
       return (!result.empty());
@@ -66,7 +66,7 @@ public:
     return false;
   }
 
-  void CompleteType(tsuki::TagDecl *tag_decl) override {
+  void CompleteType(clang::TagDecl *tag_decl) override {
 
     Log *log(GetLog(
         LLDBLog::Expressions)); // FIXME - a more appropriate log channel?
@@ -77,12 +77,12 @@ public:
               static_cast<void *>(&tag_decl->getASTContext()),
               static_cast<void *>(tag_decl), tag_decl->getName().str().c_str());
 
-    LLDB_LOG(log, "  AOEAS::CT Before:\n{0}", TsukiUtil::DumpDecl(tag_decl));
+    LLDB_LOG(log, "  AOEAS::CT Before:\n{0}", ClangUtil::DumpDecl(tag_decl));
 
-    LLDB_LOG(log, "  AOEAS::CT After:{0}", TsukiUtil::DumpDecl(tag_decl));
+    LLDB_LOG(log, "  AOEAS::CT After:{0}", ClangUtil::DumpDecl(tag_decl));
   }
 
-  void CompleteType(tsuki::ObjCInterfaceDecl *interface_decl) override {
+  void CompleteType(clang::ObjCInterfaceDecl *interface_decl) override {
 
     Log *log(GetLog(
         LLDBLog::Expressions)); // FIXME - a more appropriate log channel?
@@ -95,26 +95,26 @@ public:
               interface_decl->getName().str().c_str());
 
     LLDB_LOGF(log, "  AOEAS::CT Before:");
-    LLDB_LOG(log, "    [CT] {0}", TsukiUtil::DumpDecl(interface_decl));
+    LLDB_LOG(log, "    [CT] {0}", ClangUtil::DumpDecl(interface_decl));
 
     m_decl_vendor.FinishDecl(interface_decl);
 
     LLDB_LOGF(log, "  [CT] After:");
-    LLDB_LOG(log, "    [CT] {0}", TsukiUtil::DumpDecl(interface_decl));
+    LLDB_LOG(log, "    [CT] {0}", ClangUtil::DumpDecl(interface_decl));
   }
 
   bool layoutRecordType(
-      const tsuki::RecordDecl *Record, uint64_t &Size, uint64_t &Alignment,
-      llvm::DenseMap<const tsuki::FieldDecl *, uint64_t> &FieldOffsets,
-      llvm::DenseMap<const tsuki::CXXRecordDecl *, tsuki::CharUnits>
+      const clang::RecordDecl *Record, uint64_t &Size, uint64_t &Alignment,
+      llvm::DenseMap<const clang::FieldDecl *, uint64_t> &FieldOffsets,
+      llvm::DenseMap<const clang::CXXRecordDecl *, clang::CharUnits>
           &BaseOffsets,
-      llvm::DenseMap<const tsuki::CXXRecordDecl *, tsuki::CharUnits>
+      llvm::DenseMap<const clang::CXXRecordDecl *, clang::CharUnits>
           &VirtualBaseOffsets) override {
     return false;
   }
 
-  void StartTranslationUnit(tsuki::ASTConsumer *Consumer) override {
-    tsuki::TranslationUnitDecl *translation_unit_decl =
+  void StartTranslationUnit(clang::ASTConsumer *Consumer) override {
+    clang::TranslationUnitDecl *translation_unit_decl =
         m_decl_vendor.m_ast_ctx->getASTContext().getTranslationUnitDecl();
     translation_unit_decl->setHasExternalVisibleStorage();
     translation_unit_decl->setHasExternalLexicalStorage();
@@ -124,10 +124,10 @@ private:
   AppleObjCDeclVendor &m_decl_vendor;
 };
 
-AppleObjCDeclVendor::AppleObjCDeclVendor(ObjTSukiuageRuntime &runtime)
+AppleObjCDeclVendor::AppleObjCDeclVendor(ObjCLanguageRuntime &runtime)
     : DeclVendor(eAppleObjCDeclVendor), m_runtime(runtime),
       m_type_realizer_sp(m_runtime.GetEncodingToType()) {
-  m_ast_ctx = std::make_shared<TypeSystemTsuki>(
+  m_ast_ctx = std::make_shared<TypeSystemClang>(
       "AppleObjCDeclVendor AST",
       runtime.GetProcess()->GetTarget().GetArchitecture().GetTriple());
   auto external_source_owning_ptr =
@@ -136,16 +136,16 @@ AppleObjCDeclVendor::AppleObjCDeclVendor(ObjTSukiuageRuntime &runtime)
   m_ast_ctx->getASTContext().setExternalSource(external_source_owning_ptr);
 }
 
-tsuki::ObjCInterfaceDecl *
-AppleObjCDeclVendor::GetDeclForISA(ObjTSukiuageRuntime::ObjCISA isa) {
+clang::ObjCInterfaceDecl *
+AppleObjCDeclVendor::GetDeclForISA(ObjCLanguageRuntime::ObjCISA isa) {
   ISAToInterfaceMap::const_iterator iter = m_isa_to_interface.find(isa);
 
   if (iter != m_isa_to_interface.end())
     return iter->second;
 
-  tsuki::ASTContext &ast_ctx = m_ast_ctx->getASTContext();
+  clang::ASTContext &ast_ctx = m_ast_ctx->getASTContext();
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor =
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor =
       m_runtime.GetClassDescriptorFromISA(isa);
 
   if (!descriptor)
@@ -153,14 +153,14 @@ AppleObjCDeclVendor::GetDeclForISA(ObjTSukiuageRuntime::ObjCISA isa) {
 
   ConstString name(descriptor->GetClassName());
 
-  tsuki::IdentifierInfo &identifier_info =
+  clang::IdentifierInfo &identifier_info =
       ast_ctx.Idents.get(name.GetStringRef());
 
-  tsuki::ObjCInterfaceDecl *new_iface_decl = tsuki::ObjCInterfaceDecl::Create(
-      ast_ctx, ast_ctx.getTranslationUnitDecl(), tsuki::SourceLocation(),
+  clang::ObjCInterfaceDecl *new_iface_decl = clang::ObjCInterfaceDecl::Create(
+      ast_ctx, ast_ctx.getTranslationUnitDecl(), clang::SourceLocation(),
       &identifier_info, nullptr, nullptr);
 
-  TsukiASTMetadata meta_data;
+  ClangASTMetadata meta_data;
   meta_data.SetISAPtr(isa);
   m_ast_ctx->SetMetadata(new_iface_decl, meta_data);
 
@@ -290,15 +290,15 @@ public:
     }
   }
 
-  tsuki::ObjCMethodDecl *
-  BuildMethod(TypeSystemTsuki &tsuki_ast_ctxt,
-              tsuki::ObjCInterfaceDecl *interface_decl, const char *name,
+  clang::ObjCMethodDecl *
+  BuildMethod(TypeSystemClang &clang_ast_ctxt,
+              clang::ObjCInterfaceDecl *interface_decl, const char *name,
               bool instance,
-              ObjTSukiuageRuntime::EncodingToTypeSP type_realizer_sp) {
+              ObjCLanguageRuntime::EncodingToTypeSP type_realizer_sp) {
     if (!m_is_valid || m_type_vector.size() < 3)
       return nullptr;
 
-    tsuki::ASTContext &ast_ctx(interface_decl->getASTContext());
+    clang::ASTContext &ast_ctx(interface_decl->getASTContext());
 
     const bool isInstance = instance;
     const bool isVariadic = false;
@@ -306,12 +306,12 @@ public:
     const bool isSynthesizedAccessorStub = false;
     const bool isImplicitlyDeclared = true;
     const bool isDefined = false;
-    const tsuki::ObjCImplementationControl impControl =
-        tsuki::ObjCImplementationControl::None;
+    const clang::ObjCImplementationControl impControl =
+        clang::ObjCImplementationControl::None;
     const bool HasRelatedResultType = false;
     const bool for_expression = true;
 
-    std::vector<const tsuki::IdentifierInfo *> selector_components;
+    std::vector<const clang::IdentifierInfo *> selector_components;
 
     const char *name_cursor = name;
     bool is_zero_argument = true;
@@ -330,48 +330,48 @@ public:
       }
     }
 
-    const tsuki::IdentifierInfo **identifier_infos = selector_components.data();
+    const clang::IdentifierInfo **identifier_infos = selector_components.data();
     if (!identifier_infos) {
       return nullptr;
     }
 
-    tsuki::Selector sel = ast_ctx.Selectors.getSelector(
+    clang::Selector sel = ast_ctx.Selectors.getSelector(
         is_zero_argument ? 0 : selector_components.size(),
         identifier_infos);
 
-    tsuki::QualType ret_type =
-        TsukiUtil::GetQualType(type_realizer_sp->RealizeType(
-            tsuki_ast_ctxt, m_type_vector[0].c_str(), for_expression));
+    clang::QualType ret_type =
+        ClangUtil::GetQualType(type_realizer_sp->RealizeType(
+            clang_ast_ctxt, m_type_vector[0].c_str(), for_expression));
 
     if (ret_type.isNull())
       return nullptr;
 
-    tsuki::ObjCMethodDecl *ret = tsuki::ObjCMethodDecl::Create(
-        ast_ctx, tsuki::SourceLocation(), tsuki::SourceLocation(), sel,
+    clang::ObjCMethodDecl *ret = clang::ObjCMethodDecl::Create(
+        ast_ctx, clang::SourceLocation(), clang::SourceLocation(), sel,
         ret_type, nullptr, interface_decl, isInstance, isVariadic,
         isPropertyAccessor, isSynthesizedAccessorStub, isImplicitlyDeclared,
         isDefined, impControl, HasRelatedResultType);
 
-    std::vector<tsuki::ParmVarDecl *> parm_vars;
+    std::vector<clang::ParmVarDecl *> parm_vars;
 
     for (size_t ai = 3, ae = m_type_vector.size(); ai != ae; ++ai) {
       const bool for_expression = true;
-      tsuki::QualType arg_type =
-          TsukiUtil::GetQualType(type_realizer_sp->RealizeType(
-              tsuki_ast_ctxt, m_type_vector[ai].c_str(), for_expression));
+      clang::QualType arg_type =
+          ClangUtil::GetQualType(type_realizer_sp->RealizeType(
+              clang_ast_ctxt, m_type_vector[ai].c_str(), for_expression));
 
       if (arg_type.isNull())
         return nullptr; // well, we just wasted a bunch of time.  Wish we could
                         // delete the stuff we'd just made!
 
-      parm_vars.push_back(tsuki::ParmVarDecl::Create(
-          ast_ctx, ret, tsuki::SourceLocation(), tsuki::SourceLocation(),
-          nullptr, arg_type, nullptr, tsuki::SC_None, nullptr));
+      parm_vars.push_back(clang::ParmVarDecl::Create(
+          ast_ctx, ret, clang::SourceLocation(), clang::SourceLocation(),
+          nullptr, arg_type, nullptr, clang::SC_None, nullptr));
     }
 
     ret->setMethodParams(ast_ctx,
-                         llvm::ArrayRef<tsuki::ParmVarDecl *>(parm_vars),
-                         llvm::ArrayRef<tsuki::SourceLocation>());
+                         llvm::ArrayRef<clang::ParmVarDecl *>(parm_vars),
+                         llvm::ArrayRef<clang::SourceLocation>());
 
     return ret;
   }
@@ -389,12 +389,12 @@ private:
   bool m_is_valid = false;
 };
 
-bool AppleObjCDeclVendor::FinishDecl(tsuki::ObjCInterfaceDecl *interface_decl) {
+bool AppleObjCDeclVendor::FinishDecl(clang::ObjCInterfaceDecl *interface_decl) {
   Log *log(
       GetLog(LLDBLog::Expressions)); // FIXME - a more appropriate log channel?
 
-  ObjTSukiuageRuntime::ObjCISA objc_isa = 0;
-  if (std::optional<TsukiASTMetadata> metadata =
+  ObjCLanguageRuntime::ObjCISA objc_isa = 0;
+  if (std::optional<ClangASTMetadata> metadata =
           m_ast_ctx->GetMetadata(interface_decl))
     objc_isa = metadata->GetISAPtr();
 
@@ -409,21 +409,21 @@ bool AppleObjCDeclVendor::FinishDecl(tsuki::ObjCInterfaceDecl *interface_decl) {
   interface_decl->setHasExternalVisibleStorage(false);
   interface_decl->setHasExternalLexicalStorage(false);
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor =
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor =
       m_runtime.GetClassDescriptorFromISA(objc_isa);
 
   if (!descriptor)
     return false;
 
   auto superclass_func = [interface_decl,
-                          this](ObjTSukiuageRuntime::ObjCISA isa) {
-    tsuki::ObjCInterfaceDecl *superclass_decl = GetDeclForISA(isa);
+                          this](ObjCLanguageRuntime::ObjCISA isa) {
+    clang::ObjCInterfaceDecl *superclass_decl = GetDeclForISA(isa);
 
     if (!superclass_decl)
       return;
 
     FinishDecl(superclass_decl);
-    tsuki::ASTContext &context = m_ast_ctx->getASTContext();
+    clang::ASTContext &context = m_ast_ctx->getASTContext();
     interface_decl->setSuperClass(context.getTrivialTypeSourceInfo(
         context.getObjCInterfaceType(superclass_decl)));
   };
@@ -435,7 +435,7 @@ bool AppleObjCDeclVendor::FinishDecl(tsuki::ObjCInterfaceDecl *interface_decl) {
 
     ObjCRuntimeMethodType method_type(types);
 
-    tsuki::ObjCMethodDecl *method_decl = method_type.BuildMethod(
+    clang::ObjCMethodDecl *method_decl = method_type.BuildMethod(
         *m_ast_ctx, interface_decl, name, true, m_type_realizer_sp);
 
     LLDB_LOGF(log, "[  AOTV::FD] Instance method [%s] [%s]", name, types);
@@ -453,7 +453,7 @@ bool AppleObjCDeclVendor::FinishDecl(tsuki::ObjCInterfaceDecl *interface_decl) {
 
     ObjCRuntimeMethodType method_type(types);
 
-    tsuki::ObjCMethodDecl *method_decl = method_type.BuildMethod(
+    clang::ObjCMethodDecl *method_decl = method_type.BuildMethod(
         *m_ast_ctx, interface_decl, name, false, m_type_realizer_sp);
 
     LLDB_LOGF(log, "[  AOTV::FD] Class method [%s] [%s]", name, types);
@@ -480,14 +480,14 @@ bool AppleObjCDeclVendor::FinishDecl(tsuki::ObjCInterfaceDecl *interface_decl) {
         *m_ast_ctx, type, for_expression);
 
     if (ivar_type.IsValid()) {
-      tsuki::TypeSourceInfo *const type_source_info = nullptr;
+      clang::TypeSourceInfo *const type_source_info = nullptr;
       const bool is_synthesized = false;
-      tsuki::ObjCIvarDecl *ivar_decl = tsuki::ObjCIvarDecl::Create(
-          m_ast_ctx->getASTContext(), interface_decl, tsuki::SourceLocation(),
-          tsuki::SourceLocation(), &m_ast_ctx->getASTContext().Idents.get(name),
-          TsukiUtil::GetQualType(ivar_type),
+      clang::ObjCIvarDecl *ivar_decl = clang::ObjCIvarDecl::Create(
+          m_ast_ctx->getASTContext(), interface_decl, clang::SourceLocation(),
+          clang::SourceLocation(), &m_ast_ctx->getASTContext().Idents.get(name),
+          ClangUtil::GetQualType(ivar_type),
           type_source_info, // TypeSourceInfo *
-          tsuki::ObjCIvarDecl::Public, nullptr, is_synthesized);
+          clang::ObjCIvarDecl::Public, nullptr, is_synthesized);
 
       if (ivar_decl) {
         interface_decl->addDecl(ivar_decl);
@@ -509,7 +509,7 @@ bool AppleObjCDeclVendor::FinishDecl(tsuki::ObjCInterfaceDecl *interface_decl) {
   LLDB_LOGF(log,
             "[AppleObjCDeclVendor::FinishDecl] Finished Objective-C interface");
 
-  LLDB_LOG(log, "  [AOTV::FD] {0}", TsukiUtil::DumpDecl(interface_decl));
+  LLDB_LOG(log, "  [AOTV::FD] {0}", ClangUtil::DumpDecl(interface_decl));
 
   return true;
 }
@@ -529,25 +529,25 @@ uint32_t AppleObjCDeclVendor::FindDecls(ConstString name, bool append,
 
   // See if the type is already in our ASTContext.
 
-  tsuki::ASTContext &ast_ctx = m_ast_ctx->getASTContext();
+  clang::ASTContext &ast_ctx = m_ast_ctx->getASTContext();
 
-  tsuki::IdentifierInfo &identifier_info =
+  clang::IdentifierInfo &identifier_info =
       ast_ctx.Idents.get(name.GetStringRef());
-  tsuki::DeclarationName decl_name =
+  clang::DeclarationName decl_name =
       ast_ctx.DeclarationNames.getIdentifier(&identifier_info);
 
-  tsuki::DeclContext::lookup_result lookup_result =
+  clang::DeclContext::lookup_result lookup_result =
       ast_ctx.getTranslationUnitDecl()->lookup(decl_name);
 
   if (!lookup_result.empty()) {
-    if (tsuki::ObjCInterfaceDecl *result_iface_decl =
-            llvm::dyn_cast<tsuki::ObjCInterfaceDecl>(*lookup_result.begin())) {
+    if (clang::ObjCInterfaceDecl *result_iface_decl =
+            llvm::dyn_cast<clang::ObjCInterfaceDecl>(*lookup_result.begin())) {
       if (log) {
-        tsuki::QualType result_iface_type =
+        clang::QualType result_iface_type =
             ast_ctx.getObjCInterfaceType(result_iface_decl);
 
         uint64_t isa_value = LLDB_INVALID_ADDRESS;
-        if (std::optional<TsukiASTMetadata> metadata =
+        if (std::optional<ClangASTMetadata> metadata =
                 m_ast_ctx->GetMetadata(result_iface_decl))
           isa_value = metadata->GetISAPtr();
 
@@ -569,7 +569,7 @@ uint32_t AppleObjCDeclVendor::FindDecls(ConstString name, bool append,
 
   // It's not.  If it exists, we have to put it into our ASTContext.
 
-  ObjTSukiuageRuntime::ObjCISA isa = m_runtime.GetISA(name);
+  ObjCLanguageRuntime::ObjCISA isa = m_runtime.GetISA(name);
 
   if (!isa) {
     LLDB_LOGF(log, "AOCTV::FT Couldn't find the isa");
@@ -577,7 +577,7 @@ uint32_t AppleObjCDeclVendor::FindDecls(ConstString name, bool append,
     return 0;
   }
 
-  tsuki::ObjCInterfaceDecl *iface_decl = GetDeclForISA(isa);
+  clang::ObjCInterfaceDecl *iface_decl = GetDeclForISA(isa);
 
   if (!iface_decl) {
     LLDB_LOGF(log,
@@ -589,7 +589,7 @@ uint32_t AppleObjCDeclVendor::FindDecls(ConstString name, bool append,
   }
 
   if (log) {
-    tsuki::QualType new_iface_type = ast_ctx.getObjCInterfaceType(iface_decl);
+    clang::QualType new_iface_type = ast_ctx.getObjCInterfaceType(iface_decl);
 
     LLDB_LOG(log, "AOCTV::FT Created {0} (isa 0x{1:x})",
              new_iface_type.getAsString(), (uint64_t)isa);

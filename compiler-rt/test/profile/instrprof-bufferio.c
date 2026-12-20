@@ -1,4 +1,4 @@
-// RUN: %tsuki_profgen -O3 -o %t %s
+// RUN: %clang_profgen -O3 -o %t %s
 // RUN: %run %t %t.out.1 %t.out.2 %t.out.3 %t.out.4
 // RUN: cat %t.out.1 | FileCheck %s
 // RUN: diff %t.out.1 %t.out.2

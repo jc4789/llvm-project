@@ -18,7 +18,7 @@ class ExprFormattersTestCase(TestBase):
         self.line = line_number("main.cpp", "// Stop here")
 
     @skipIfTargetAndroid()  # skipping to avoid crashing the test runner
-    @expectedFailureAndroid("llvm.org/pr24691")  # we hit an assertion in tsuki
+    @expectedFailureAndroid("llvm.org/pr24691")  # we hit an assertion in clang
     def test(self):
         """Test expr + formatters for good interoperability."""
         self.build()

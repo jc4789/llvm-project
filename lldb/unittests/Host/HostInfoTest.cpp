@@ -92,7 +92,7 @@ TEST_F(HostInfoTest, FindSDKTool) {
     llvm::consumeError(sdk_path_or_err.takeError());
     return {};
   };
-  EXPECT_FALSE(find_tool("MacOSX.sdk", "tsuki").empty());
+  EXPECT_FALSE(find_tool("MacOSX.sdk", "clang").empty());
   EXPECT_TRUE(find_tool("MacOSX.sdk", "CeciNestPasUnOutil").empty());
 }
 #endif

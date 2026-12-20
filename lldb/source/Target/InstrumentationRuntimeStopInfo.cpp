@@ -18,7 +18,7 @@ using namespace lldb;
 using namespace lldb_private;
 
 static bool IsStoppedInDarwinSanitizer(Thread &thread, Module &module) {
-  return module.GetFileSpec().GetFilename().starts_with("libtsuki_rt.");
+  return module.GetFileSpec().GetFilename().starts_with("libclang_rt.");
 }
 
 InstrumentationRuntimeStopInfo::InstrumentationRuntimeStopInfo(

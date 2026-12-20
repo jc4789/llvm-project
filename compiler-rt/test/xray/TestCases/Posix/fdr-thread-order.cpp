@@ -1,5 +1,5 @@
 // RUN: rm -rf %t && mkdir %t
-// RUN: %tsukixx_xray -g -std=c++11 %s -o %t.exe
+// RUN: %clangxx_xray -g -std=c++11 %s -o %t.exe
 // RUN: env XRAY_OPTIONS="patch_premain=false \
 // RUN:    xray_logfile_base=%t/ xray_mode=xray-fdr verbosity=1" \
 // RUN:    XRAY_FDR_OPTIONS=func_duration_threshold_us=0 %run %t.exe 2>&1 | \
@@ -18,12 +18,12 @@
 
 std::atomic<uint64_t> var{0};
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) f1() {
+[[clang::xray_always_instrument]] void __attribute__((noinline)) f1() {
   for (auto i = 0; i < 1 << 20; ++i)
     ++var;
 }
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) f2() {
+[[clang::xray_always_instrument]] void __attribute__((noinline)) f2() {
   for (auto i = 0; i < 1 << 20; ++i)
     ++var;
 }

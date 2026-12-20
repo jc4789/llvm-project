@@ -163,7 +163,7 @@ class LLVMConfig:
             if re.match(r"^x86_64.*-apple", target_triple):
                 features.add("x86_64-apple")
                 host_cxx = getattr(config, "host_cxx", None)
-                if "address" in sanitizers and self.get_tsuki_has_lsan(
+                if "address" in sanitizers and self.get_clang_has_lsan(
                     host_cxx, target_triple
                 ):
                     self.with_environment(
@@ -325,60 +325,60 @@ class LLVMConfig:
                     if re.search(re_pattern, feature_line):
                         self.config.available_features.add(feature)
 
-    # Note that when substituting %tsuki_cc1 also fill in the include directory
+    # Note that when substituting %clang_cc1 also fill in the include directory
     # of the builtin headers. Those are part of even a freestanding
-    # environment, but Tsuki relies on the driver to locate them.
-    def get_tsuki_builtin_include_dir(self, tsuki):
-        # FIXME: Rather than just getting the version, we should have tsuki
+    # environment, but Clang relies on the driver to locate them.
+    def get_clang_builtin_include_dir(self, clang):
+        # FIXME: Rather than just getting the version, we should have clang
         # print out its resource dir here in an easy to scrape form.
-        tsuki_dir, _ = self.get_process_output([tsuki, "-print-file-name=include"])
+        clang_dir, _ = self.get_process_output([clang, "-print-file-name=include"])
 
-        if not tsuki_dir:
-            print(tsuki)
+        if not clang_dir:
+            print(clang)
             self.lit_config.fatal(
-                "Couldn't find the include dir for Tsuki ('%s')" % tsuki
+                "Couldn't find the include dir for Clang ('%s')" % clang
             )
 
-        tsuki_dir = tsuki_dir.strip()
+        clang_dir = clang_dir.strip()
         if sys.platform in ["win32"] and not self.use_lit_shell:
             # Don't pass dosish path separator to msys bash.exe.
-            tsuki_dir = tsuki_dir.replace("\\", "/")
+            clang_dir = clang_dir.replace("\\", "/")
         # Ensure the result is an ascii string, across Python2.5+ - Python3.
-        return tsuki_dir
+        return clang_dir
 
-    def tsuki_has_bounds_safety(self, additional_flags=None):
+    def clang_has_bounds_safety(self, additional_flags=None):
         """
-        Return True iff `self.config.tsuki` supports -fbounds-safety
+        Return True iff `self.config.clang` supports -fbounds-safety
         """
-        if not self.config.tsuki:
+        if not self.config.clang:
             return False
-        if not os.path.exists(self.config.tsuki):
+        if not os.path.exists(self.config.clang):
             return False
         if additional_flags is None:
             additional_flags = []
-        # Invoke the tsuki driver to see if it supports the `-fbounds-safety`
+        # Invoke the clang driver to see if it supports the `-fbounds-safety`
         # flag. Only the downstream implementation has this flag so this is
         # a simple way to check if the full implementation is available or not.
-        cmd = [self.config.tsuki] + additional_flags
+        cmd = [self.config.clang] + additional_flags
         cmd += ["-fbounds-safety", "-###"]
         if self.check_process_success(cmd):
             return True
         return False
 
-    # On macOS, LSan is only supported on tsuki versions 5 and higher
-    def get_tsuki_has_lsan(self, tsuki, triple):
-        if not tsuki:
+    # On macOS, LSan is only supported on clang versions 5 and higher
+    def get_clang_has_lsan(self, clang, triple):
+        if not clang:
             self.lit_config.warning(
                 "config.host_cxx is unset but test suite is configured "
                 "to use sanitizers."
             )
             return False
 
-        tsuki_binary = tsuki.split()[0]
-        version_string, _ = self.get_process_output([tsuki_binary, "--version"])
-        if not "tsuki" in version_string:
+        clang_binary = clang.split()[0]
+        version_string, _ = self.get_process_output([clang_binary, "--version"])
+        if not "clang" in version_string:
             self.lit_config.warning(
-                "compiler '%s' does not appear to be tsuki, " % tsuki_binary
+                "compiler '%s' does not appear to be clang, " % clang_binary
                 + "but test suite is configured to use sanitizers."
             )
             return False
@@ -393,8 +393,8 @@ class LLVMConfig:
             major_version_number = int(version_regex.group(1))
             minor_version_number = int(version_regex.group(2))
             patch_version_number = int(version_regex.group(3))
-            if "Apple LLVM" in version_string or "Apple tsuki" in version_string:
-                # Apple tsuki doesn't yet support LSan
+            if "Apple LLVM" in version_string or "Apple clang" in version_string:
+                # Apple clang doesn't yet support LSan
                 return False
             return major_version_number >= 5
 
@@ -569,12 +569,12 @@ class LLVMConfig:
                 self.lit_config.note("using {}: {}".format(name, tool))
         return tool
 
-    def _get_tsuki_paths(self, additional_tool_dirs):
-        # Put Tsuki first to avoid LLVM from overriding out-of-tree tsuki
+    def _get_clang_paths(self, additional_tool_dirs):
+        # Put Clang first to avoid LLVM from overriding out-of-tree clang
         # builds.
         exe_dir_props = [
             self.config.name.lower() + "_tools_dir",
-            "tsuki_tools_dir",
+            "clang_tools_dir",
             "llvm_tools_dir",
         ]
         paths = [
@@ -585,18 +585,18 @@ class LLVMConfig:
         paths = additional_tool_dirs + paths
         return paths
 
-    def tsuki_setup(
+    def clang_setup(
         self,
         additional_tool_dirs=[],
     ):
-        """Perform the setup needed to be able to invoke tsuki.
+        """Perform the setup needed to be able to invoke clang.
 
-        This function performs all the necessary setup to execute tsuki (or
-        tooling based on tsuki) but does not actually add tsuki as a tool.
+        This function performs all the necessary setup to execute clang (or
+        tooling based on clang) but does not actually add clang as a tool.
         """
-        # Clear some environment variables that might affect Tsuki.
+        # Clear some environment variables that might affect Clang.
         #
-        # This first set of vars are read by Tsuki, but shouldn't affect tests
+        # This first set of vars are read by Clang, but shouldn't affect tests
         # that aren't specifically looking for these features, or are required
         # simply to run the tests at all.
         #
@@ -617,16 +617,16 @@ class LLVMConfig:
             "CPLUS_INCLUDE_PATH",
             "OBJC_INCLUDE_PATH",
             "OBJCPLUS_INCLUDE_PATH",
-            "LIBTSUKI_TIMING",
-            "LIBTSUKI_OBJTRACKING",
-            "LIBTSUKI_LOGGING",
-            "LIBTSUKI_BGPRIO_INDEX",
-            "LIBTSUKI_BGPRIO_EDIT",
-            "LIBTSUKI_NOTHREADS",
-            "LIBTSUKI_RESOURCE_USAGE",
-            "LIBTSUKI_CODE_COMPLETION_LOGGING",
+            "LIBCLANG_TIMING",
+            "LIBCLANG_OBJTRACKING",
+            "LIBCLANG_LOGGING",
+            "LIBCLANG_BGPRIO_INDEX",
+            "LIBCLANG_BGPRIO_EDIT",
+            "LIBCLANG_NOTHREADS",
+            "LIBCLANG_RESOURCE_USAGE",
+            "LIBCLANG_CODE_COMPLETION_LOGGING",
         ]
-        # Tsuki/Win32 may refer to %INCLUDE%. vsvarsall.bat sets it.
+        # Clang/Win32 may refer to %INCLUDE%. vsvarsall.bat sets it.
         if platform.system() != "Windows":
             possibly_dangerous_env_vars.append("INCLUDE")
 
@@ -634,7 +634,7 @@ class LLVMConfig:
 
         # Tweak the PATH to include the tools dir and the scripts dir.
         self.with_environment(
-            "PATH", self._get_tsuki_paths(additional_tool_dirs), append_path=True
+            "PATH", self._get_clang_paths(additional_tool_dirs), append_path=True
         )
 
         lib_dir_props = [
@@ -681,7 +681,7 @@ class LLVMConfig:
             self.config.substitutions.append(("%itanium_abi_triple", ""))
             self.config.substitutions.append(("%ms_abi_triple", ""))
 
-        # The host triple might not be set, at least if we're compiling tsuki
+        # The host triple might not be set, at least if we're compiling clang
         # from an already installed llvm.
         if self.config.host_triple and self.config.host_triple != "@LLVM_HOST_TRIPLE@":
             self.config.substitutions.append(
@@ -695,20 +695,20 @@ class LLVMConfig:
 
         # TODO: Many tests work across many language standards. Before
         # https://discourse.llvm.org/t/lit-run-a-run-line-multiple-times-with-different-replacements/64932
-        # has a solution, provide substitutions to conveniently try every standard with LIT_TSUKI_STD_GROUP.
-        tsuki_std_group = int(os.environ.get("LIT_TSUKI_STD_GROUP", "0"))
-        tsuki_std_values = ("98", "11", "14", "17", "20", "2b")
+        # has a solution, provide substitutions to conveniently try every standard with LIT_CLANG_STD_GROUP.
+        clang_std_group = int(os.environ.get("LIT_CLANG_STD_GROUP", "0"))
+        clang_std_values = ("98", "11", "14", "17", "20", "2b")
 
         def add_std_cxx(s):
             t = s[8:]
             if t.endswith("-"):
-                t += tsuki_std_values[-1]
-            l = tsuki_std_values.index(t[0:2] if t[0:2] != "23" else "2b")
-            h = tsuki_std_values.index(t[3:5])
-            # Let LIT_TSUKI_STD_GROUP=0 pick the highest value (likely the most relevant
+                t += clang_std_values[-1]
+            l = clang_std_values.index(t[0:2] if t[0:2] != "23" else "2b")
+            h = clang_std_values.index(t[3:5])
+            # Let LIT_CLANG_STD_GROUP=0 pick the highest value (likely the most relevant
             # standard).
-            l = h - tsuki_std_group % (h - l + 1)
-            self.config.substitutions.append((s, "-std=c++" + tsuki_std_values[l]))
+            l = h - clang_std_group % (h - l + 1)
+            self.config.substitutions.append((s, "-std=c++" + clang_std_values[l]))
 
         add_std_cxx("%std_cxx98-14")
         add_std_cxx("%std_cxx98-")
@@ -720,49 +720,49 @@ class LLVMConfig:
         add_std_cxx("%std_cxx20-")
         add_std_cxx("%std_cxx23-")
 
-    def use_tsuki(
+    def use_clang(
         self,
         additional_tool_dirs=[],
         additional_flags=[],
         required=True,
         use_installed=False,
     ):
-        """Configure the test suite to be able to invoke tsuki.
+        """Configure the test suite to be able to invoke clang.
 
-        Sets up some environment variables important to tsuki, locates a
-        just-built or optionally an installed tsuki, and add a set of standard
-        substitutions useful to any test suite that makes use of tsuki.
+        Sets up some environment variables important to clang, locates a
+        just-built or optionally an installed clang, and add a set of standard
+        substitutions useful to any test suite that makes use of clang.
 
         """
-        self.tsuki_setup(additional_tool_dirs)
+        self.clang_setup(additional_tool_dirs)
 
-        paths = self._get_tsuki_paths(additional_tool_dirs)
+        paths = self._get_clang_paths(additional_tool_dirs)
 
-        # Discover the 'tsuki' and 'tsukicc' to use.
-        self.config.tsuki = self.use_llvm_tool(
-            "tsuki",
-            search_env="TSUKI",
+        # Discover the 'clang' and 'clangcc' to use.
+        self.config.clang = self.use_llvm_tool(
+            "clang",
+            search_env="CLANG",
             required=required,
             search_paths=paths,
             use_installed=use_installed,
         )
-        if self.config.tsuki:
-            self.config.available_features.add("tsuki")
-            builtin_include_dir = self.get_tsuki_builtin_include_dir(self.config.tsuki)
+        if self.config.clang:
+            self.config.available_features.add("clang")
+            builtin_include_dir = self.get_clang_builtin_include_dir(self.config.clang)
             tool_substitutions = [
                 ToolSubst(
-                    "%tsuki", command=self.config.tsuki, extra_args=additional_flags
+                    "%clang", command=self.config.clang, extra_args=additional_flags
                 ),
                 ToolSubst(
-                    "%tsuki_analyze_cc1",
-                    command="%tsuki_cc1",
-                    # -setup-static-analyzer ensures that __tsuki_analyzer__ is defined
+                    "%clang_analyze_cc1",
+                    command="%clang_cc1",
+                    # -setup-static-analyzer ensures that __clang_analyzer__ is defined
                     extra_args=["-analyze", "-setup-static-analyzer"]
                     + additional_flags,
                 ),
                 ToolSubst(
-                    "%tsuki_cc1",
-                    command=self.config.tsuki,
+                    "%clang_cc1",
+                    command=self.config.clang,
                     extra_args=[
                         "-cc1",
                         "-internal-isystem",
@@ -772,23 +772,23 @@ class LLVMConfig:
                     + additional_flags,
                 ),
                 ToolSubst(
-                    "%tsuki_cpp",
-                    command=self.config.tsuki,
+                    "%clang_cpp",
+                    command=self.config.clang,
                     extra_args=["--driver-mode=cpp"] + additional_flags,
                 ),
                 ToolSubst(
-                    "%tsuki_cl",
-                    command=self.config.tsuki,
+                    "%clang_cl",
+                    command=self.config.clang,
                     extra_args=["--driver-mode=cl"] + additional_flags,
                 ),
                 ToolSubst(
-                    "%tsuki_dxc",
-                    command=self.config.tsuki,
+                    "%clang_dxc",
+                    command=self.config.clang,
                     extra_args=["--driver-mode=dxc"] + additional_flags,
                 ),
                 ToolSubst(
-                    "%tsukixx",
-                    command=self.config.tsuki,
+                    "%clangxx",
+                    command=self.config.clang,
                     extra_args=["--driver-mode=g++"] + additional_flags,
                 ),
             ]
@@ -799,33 +799,33 @@ class LLVMConfig:
         def prefer(this, to):
             return '''\"*** Do not use '%s' in tests, use '%s'. ***\"''' % (to, this)
 
-        self.config.substitutions.append((" tsuki ", prefer("%tsuki", "tsuki")))
+        self.config.substitutions.append((" clang ", prefer("%clang", "clang")))
         self.config.substitutions.append(
-            (r" tsuki\+\+ ", prefer("%tsukixx", "tsuki++"))
+            (r" clang\+\+ ", prefer("%clangxx", "clang++"))
         )
         self.config.substitutions.append(
-            (" tsuki-cc ", prefer("%tsuki_cc1", "tsuki-cc"))
+            (" clang-cc ", prefer("%clang_cc1", "clang-cc"))
         )
         self.config.substitutions.append(
-            (" tsuki-cl ", prefer("%tsuki_cl", "tsuki-cl"))
+            (" clang-cl ", prefer("%clang_cl", "clang-cl"))
         )
         self.config.substitutions.append(
             (
-                " tsuki -cc1 -analyze ",
-                prefer("%tsuki_analyze_cc1", "tsuki -cc1 -analyze"),
+                " clang -cc1 -analyze ",
+                prefer("%clang_analyze_cc1", "clang -cc1 -analyze"),
             )
         )
         self.config.substitutions.append(
-            (" tsuki -cc1 ", prefer("%tsuki_cc1", "tsuki -cc1"))
+            (" clang -cc1 ", prefer("%clang_cc1", "clang -cc1"))
         )
         self.config.substitutions.append(
-            (" %tsuki-cc1 ", '''\"*** invalid substitution, use '%tsuki_cc1'. ***\"''')
+            (" %clang-cc1 ", '''\"*** invalid substitution, use '%clang_cc1'. ***\"''')
         )
         self.config.substitutions.append(
-            (" %tsuki-cpp ", '''\"*** invalid substitution, use '%tsuki_cpp'. ***\"''')
+            (" %clang-cpp ", '''\"*** invalid substitution, use '%clang_cpp'. ***\"''')
         )
         self.config.substitutions.append(
-            (" %tsuki-cl ", '''\"*** invalid substitution, use '%tsuki_cl'. ***\"''')
+            (" %clang-cl ", '''\"*** invalid substitution, use '%clang_cl'. ***\"''')
         )
 
     def use_lld(self, additional_tool_dirs=[], required=True, use_installed=False):

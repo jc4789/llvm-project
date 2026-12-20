@@ -55,8 +55,8 @@ def sort_includes(f):
                 system_headers.append(header)
                 continue
             if (
-                header.startswith('"tsuki/')
-                or header.startswith('"tsuki-c/')
+                header.startswith('"clang/')
+                or header.startswith('"clang-c/')
                 or header.startswith('"polly/')
             ):
                 subproject_headers.append(header)

@@ -50,10 +50,10 @@
 ;;  return R;
 ;; }
 ;;
-;; $ tsuki++ -g test.cpp -o - -emit-llvm -S -Xtsuki -disable-llvm-passes -O2
+;; $ clang++ -g test.cpp -o - -emit-llvm -S -Xclang -disable-llvm-passes -O2
 ;;
 ;; Then these functions are added manually to the IR using
-;;     $ tsuki++ -g test.cpp -o - -emit-llvm -S -O0
+;;     $ clang++ -g test.cpp -o - -emit-llvm -S -O0
 ;; and removing the optnone attributes:
 ;;
 ;; __attribute__((always_inline))
@@ -281,7 +281,7 @@ entry:
 ;;      return R;
 ;;    }
 ;;
-;; A sret parameter is used here also, but in this case tsuki emits an alloca
+;; A sret parameter is used here also, but in this case clang emits an alloca
 ;; to store the passed-in address for the storage for the variable. The
 ;; dbg.declare for the local R therefore requires a DW_OP_deref expression.
 ;; TODO: This isn't supported yet, so check the dbg.declare remains.
@@ -356,7 +356,7 @@ declare dso_local void @_ZN9LCopyCtorC1Ev(ptr noundef nonnull align 4 dereferenc
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "Value", scope: !2, file: !3, line: 5, type: !7, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.cpp", directory: "/")
 !4 = !{!0, !5, !8, !10, !16, !18}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -384,7 +384,7 @@ declare dso_local void @_ZN9LCopyCtorC1Ev(ptr noundef nonnull align 4 dereferenc
 !27 = !{i32 2, !"Debug Info Version", i32 3}
 !28 = !{i32 1, !"wchar_size", i32 4}
 !29 = !{i32 7, !"uwtable", i32 1}
-!30 = !{!"tsuki version 14.0.0"}
+!30 = !{!"clang version 14.0.0"}
 !31 = distinct !DISubprogram(name: "zeroInit", linkageName: "_Z8zeroInitv", scope: !3, file: !3, line: 9, type: !32, scopeLine: 9, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !34)
 !32 = !DISubroutineType(types: !33)
 !33 = !{null}

@@ -25,7 +25,7 @@
 
 // Disable the tautological constant evaluation warnings for this test,
 // because it's explicitly testing those cases.
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wconstant-evaluated")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wconstant-evaluated")
 TEST_MSVC_DIAGNOSTIC_IGNORED(5063)
 
 template <bool> struct InTemplate {};

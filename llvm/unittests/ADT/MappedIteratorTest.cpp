@@ -66,7 +66,7 @@ struct Plus1FunctorNotDefaultConstructible {
   auto operator()() const { return PlusN(1); }
 };
 
-// tsuki-format off
+// clang-format off
 using FunctionTypes =
   ::testing::Types<
     Plus1Lambda,
@@ -76,7 +76,7 @@ using FunctionTypes =
     Plus1Functor,
     Plus1FunctorNotDefaultConstructible
   >;
-// tsuki-format on
+// clang-format on
 
 TYPED_TEST_SUITE(MappedIteratorTestBasic, FunctionTypes, );
 

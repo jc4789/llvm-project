@@ -1,4 +1,4 @@
-// RUN: %tsuki -O2 %s -o %t && %run %t
+// RUN: %clang -O2 %s -o %t && %run %t
 
 // Must not be implemented, no other reason to install interceptors.
 // XFAIL: ubsan

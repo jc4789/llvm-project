@@ -6,7 +6,7 @@
 // Simulate partial symbolication (can happen with %L specifier) by printing
 // out %L's fallback which will print the module name and offset instead of a
 // source location.
-// RUN: %tsukixx_asan -O0 -g %s -o %t.executable
+// RUN: %clangxx_asan -O0 -g %s -o %t.executable
 // RUN: %env_asan_opts=symbolize=1,print_module_map=1,stack_trace_format='"    #%%n %%p %%F %%M"' not %run %t.executable > %t.log 2>&1
 // RUN: FileCheck -input-file=%t.log -check-prefix=CHECK-PS %s
 // Now try to full symbolicate using the module map.

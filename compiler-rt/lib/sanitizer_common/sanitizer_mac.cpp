@@ -789,11 +789,11 @@ void WriteOneLineToSyslog(const char *s) {
   if (GetMacosAlignedVersion() >= MacosVersion(10, 12)) {
     SANITIZER_OS_LOG(OS_LOG_DEFAULT, "%{public}s", s);
   } else {
-#pragma tsuki diagnostic push
+#pragma clang diagnostic push
 // as_log is deprecated.
-#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
     asl_log(nullptr, nullptr, ASL_LEVEL_ERR, "%s", s);
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
   }
 #endif
 }

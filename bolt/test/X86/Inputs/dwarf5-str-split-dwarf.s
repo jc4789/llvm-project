@@ -1,5 +1,5 @@
 #--- main.s
-# tsuki++ -g2 -gdwarf-5 -gsplit-dwarf=split -gno-pubnames -S main.cpp
+# clang++ -g2 -gdwarf-5 -gsplit-dwarf=split -gno-pubnames -S main.cpp
 # extern int getReturn();
 # int main() {
 #   return getReturn();
@@ -78,7 +78,7 @@ main:                                   # @main
 .Linfo_string1:
 	.asciz	"int"                           # string offset=5
 .Linfo_string2:
-	.asciz	"tsuki version 22.0.0" # string offset=9
+	.asciz	"clang version 22.0.0" # string offset=9
 .Linfo_string3:
 	.asciz	"main.cpp"                      # string offset=30
 .Linfo_string4:
@@ -174,14 +174,14 @@ main:                                   # @main
 .Laddr_table_base0:
 	.quad	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"tsuki version 22.0.0"
+	.ident	"clang version 22.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z9getReturnv
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:
 #--- helper.s
-# tsuki++ -g2 -gdwarf-5 -gsplit-dwarf=split -gno-pubnames -S helper.cpp
+# clang++ -g2 -gdwarf-5 -gsplit-dwarf=split -gno-pubnames -S helper.cpp
 # int getReturn() {
 #   return 0;
 # }
@@ -261,7 +261,7 @@ _Z9getReturnv:                          # @_Z9getReturnv
 .Linfo_string2:
 	.asciz	"int"                           # string offset=24
 .Linfo_string3:
-	.asciz	"tsuki version 22.0.0" # string offset=28
+	.asciz	"clang version 22.0.0" # string offset=28
 .Linfo_string4:
 	.asciz	"helper.cpp"                    # string offset=49
 .Linfo_string5:
@@ -361,7 +361,7 @@ _Z9getReturnv:                          # @_Z9getReturnv
 .Laddr_table_base0:
 	.quad	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"tsuki version 22.0.0"
+	.ident	"clang version 22.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -2,7 +2,7 @@
 ; Control Flow Guard is currently only available on Windows
 
 ; This file was generated from the following source, using this command line:
-; tsuki++ -target x86_64-w64-windows-gnu cfguard-mingw.cpp -S -emit-llvm -o cfguard-mingw.ll -O -Xtsuki -cfguard
+; clang++ -target x86_64-w64-windows-gnu cfguard-mingw.cpp -S -emit-llvm -o cfguard-mingw.ll -O -Xclang -cfguard
 ;
 ;-------------------------------------------------------------------------------
 ; class __attribute__((dllexport)) Base {
@@ -216,7 +216,7 @@ attributes #5 = { builtin nounwind }
 !1 = !{i32 1, !"wchar_size", i32 2}
 !2 = !{i32 8, !"PIC Level", i32 2}
 !3 = !{i32 7, !"uwtable", i32 2}
-!4 = !{!"tsuki version 16.0.0"}
+!4 = !{!"clang version 16.0.0"}
 !5 = !{!6, !6, i64 0}
 !6 = !{!"vtable pointer", !7, i64 0}
 !7 = !{!"Simple C++ TBAA"}

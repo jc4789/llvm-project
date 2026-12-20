@@ -120,7 +120,7 @@ TEST(LlvmLibcArgListTest, TestStructTypes) {
   ASSERT_EQ(check_struct_type(0, s, 1), 22l);
 }
 
-// Test vector extensions from tsuki.
+// Test vector extensions from clang.
 #if !defined(LIBC_TARGET_OS_IS_WINDOWS) && __has_attribute(ext_vector_type)
 
 using int1 = int __attribute__((ext_vector_type(1)));

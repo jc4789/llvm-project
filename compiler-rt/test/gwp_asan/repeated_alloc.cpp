@@ -2,7 +2,7 @@
 // This test ensures that normal allocation/memory access/deallocation works
 // as expected and we didn't accidentally break the supporting allocator.
 
-// RUN: %tsukixx_gwp_asan %s -o %t
+// RUN: %clangxx_gwp_asan %s -o %t
 // RUN: %env_scudo_options=GWP_ASAN_MaxSimultaneousAllocations=1 %run %t
 // RUN: %env_scudo_options=GWP_ASAN_MaxSimultaneousAllocations=2 %run %t
 // RUN: %env_scudo_options=GWP_ASAN_MaxSimultaneousAllocations=11 %run %t

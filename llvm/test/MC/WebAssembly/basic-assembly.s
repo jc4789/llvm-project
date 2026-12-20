@@ -141,7 +141,7 @@ test0:
     .p2align    2
     .int32      test0
 
-    .ident      "tsuki version 9.0.0 (trunk 364502) (llvm/trunk 364571)"
+    .ident      "clang version 9.0.0 (trunk 364502) (llvm/trunk 364571)"
 
 .tabletype empty_externref_table, externref
 empty_externref_table:

@@ -1310,7 +1310,7 @@ HANDLE_DW_CFA(0x30, LLVM_def_aspace_cfa)
 HANDLE_DW_CFA(0x31, LLVM_def_aspace_cfa_sf)
 
 // Apple Objective-C Property Attributes.
-// Keep this list in sync with tsuki's DeclObjCCommon.h
+// Keep this list in sync with clang's DeclObjCCommon.h
 // ObjCPropertyAttribute::Kind!
 HANDLE_DW_APPLE_PROPERTY(0x01, readonly)
 HANDLE_DW_APPLE_PROPERTY(0x02, getter)

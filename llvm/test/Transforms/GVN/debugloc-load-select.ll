@@ -44,7 +44,7 @@ entry:
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 20.0.0git")
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 20.0.0git")
 !1 = !DIFile(filename: "/tmp/mltaln9.c", directory: "/tmp")
 !2 = !{i32 2, !"Debug Info Version", i32 3}
 !3 = !DILocation(line: 4, column: 22, scope: !5)
@@ -55,7 +55,7 @@ entry:
 !8 = !{}
 !9 = !DILocation(line: 9, column: 22, scope: !5)
 ;.
-; MDEP: [[META0:![0-9]+]] = distinct !DICompileUnit(language: DW_LANG_C11, file: [[META1:![0-9]+]], producer: "{{.*}}tsuki version {{.*}}", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug)
+; MDEP: [[META0:![0-9]+]] = distinct !DICompileUnit(language: DW_LANG_C11, file: [[META1:![0-9]+]], producer: "{{.*}}clang version {{.*}}", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug)
 ; MDEP: [[META1]] = !DIFile(filename: "{{.*}}mltaln9.c", directory: {{.*}})
 ; MDEP: [[DBG3]] = !DILocation(line: 9, column: 22, scope: [[META4:![0-9]+]])
 ; MDEP: [[META4]] = distinct !DISubprogram(name: "loadtree", scope: [[META5:![0-9]+]], file: [[META5]], line: 869, type: [[META6:![0-9]+]], scopeLine: 870, spFlags: DISPFlagDefinition, unit: [[META0]], retainedNodes: [[META8:![0-9]+]])
@@ -65,7 +65,7 @@ entry:
 ; MDEP: [[META8]] = !{}
 ; MDEP: [[DBG9]] = !DILocation(line: 4, column: 22, scope: [[META4]])
 ;.
-; MSSA: [[META0:![0-9]+]] = distinct !DICompileUnit(language: DW_LANG_C11, file: [[META1:![0-9]+]], producer: "{{.*}}tsuki version {{.*}}", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug)
+; MSSA: [[META0:![0-9]+]] = distinct !DICompileUnit(language: DW_LANG_C11, file: [[META1:![0-9]+]], producer: "{{.*}}clang version {{.*}}", isOptimized: false, runtimeVersion: 0, emissionKind: NoDebug)
 ; MSSA: [[META1]] = !DIFile(filename: "{{.*}}mltaln9.c", directory: {{.*}})
 ; MSSA: [[DBG3]] = !DILocation(line: 9, column: 22, scope: [[META4:![0-9]+]])
 ; MSSA: [[META4]] = distinct !DISubprogram(name: "loadtree", scope: [[META5:![0-9]+]], file: [[META5]], line: 869, type: [[META6:![0-9]+]], scopeLine: 870, spFlags: DISPFlagDefinition, unit: [[META0]], retainedNodes: [[META8:![0-9]+]])

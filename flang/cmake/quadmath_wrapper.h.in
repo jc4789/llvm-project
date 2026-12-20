@@ -6,18 +6,18 @@
  *
  *===----------------------------------------------------------------------===*/
 
-#ifdef __tsuki_major__
+#ifdef __clang_major__
 /*
  * _Complex inside quadmath.h triggers c99-extension warnings,
  * when this header file is included into a C++ file.
  * Disable them just during the inclusion of quadmath.h.
  */
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wc99-extensions"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wc99-extensions"
 #endif
 
 #include ${FLANG_INCLUDE_QUADMATH_H}
 
-#ifdef __tsuki_major__
-#pragma tsuki diagnostic pop
+#ifdef __clang_major__
+#pragma clang diagnostic pop
 #endif

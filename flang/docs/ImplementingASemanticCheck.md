@@ -770,7 +770,7 @@ Here's the test I ended up with:
 ```
 
 ## Submitting the pull request
-At this point, my implementation seemed functionally complete, so I stripped out all of the debug statements, ran `tsuki-format` on it and reviewed it
+At this point, my implementation seemed functionally complete, so I stripped out all of the debug statements, ran `clang-format` on it and reviewed it
 to make sure that the names were clear.  Here's what I ended up with:
 
 ```C++

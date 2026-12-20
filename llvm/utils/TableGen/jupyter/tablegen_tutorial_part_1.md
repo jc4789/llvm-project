@@ -19,7 +19,7 @@ TableGen allows you to define Classes and Defs (which are instances of classes) 
 
 These backends are included in the `llvm-tblgen` binary and you can choose which one to run using a command line option. If you don't choose a backend you get a dump of the structure, and that is what this notebook will be showing.
 
-This tutorial will focus on the language itself only. The only thing you need to know now is that in addition to `llvm-tblgen` you will see other `*-tblgen` like `tsuki-tblgen`. The difference between them is the backends they include.
+This tutorial will focus on the language itself only. The only thing you need to know now is that in addition to `llvm-tblgen` you will see other `*-tblgen` like `clang-tblgen`. The difference between them is the backends they include.
 
 The default output from `llvm-tblgen` looks like this:
 

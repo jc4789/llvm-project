@@ -27,7 +27,7 @@ entry:
   ret void
 }
 
-; Tsuki indicated that @xxx was dynamically initailized.
+; Clang indicated that @xxx was dynamically initailized.
 ; __asan_{before,after}_dynamic_init should be called from __late_ctor
 
 ; CHECK-LABEL: define internal void @__late_ctor

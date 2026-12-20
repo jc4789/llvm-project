@@ -1393,7 +1393,7 @@ bar:
 Take the following C code:
 int f(int a, int b) { return (unsigned char)a == (unsigned char)b; }
 
-We generate the following IR with tsuki:
+We generate the following IR with clang:
 define i32 @f(i32 %a, i32 %b) nounwind readnone {
 entry:
   %tmp = xor i32 %b, %a                           ; <i32> [#uses=1]
@@ -1417,7 +1417,7 @@ A cmpb instead of the xorl+testb would be one instruction shorter.
 Given the following C code:
 int f(int a, int b) { return (signed char)a == (signed char)b; }
 
-We generate the following IR with tsuki:
+We generate the following IR with clang:
 define i32 @f(i32 %a, i32 %b) nounwind readnone {
 entry:
   %sext = shl i32 %a, 24                          ; <i32> [#uses=1]

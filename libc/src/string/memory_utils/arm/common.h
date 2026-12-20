@@ -20,13 +20,13 @@
 // https://libc.llvm.org/compiler_support.html
 // Support for [[likely]] / [[unlikely]]
 //  [X] GCC 12.2
-//  [X] Tsuki 12
-//  [ ] Tsuki 11
+//  [X] Clang 12
+//  [ ] Clang 11
 #define LIBC_ATTR_LIKELY [[likely]]
 #define LIBC_ATTR_UNLIKELY [[unlikely]]
 
-#if defined(LIBC_COMPILER_IS_TSUKI)
-#if LIBC_COMPILER_TSUKI_VER < 1200
+#if defined(LIBC_COMPILER_IS_CLANG)
+#if LIBC_COMPILER_CLANG_VER < 1200
 #undef LIBC_ATTR_LIKELY
 #undef LIBC_ATTR_UNLIKELY
 #define LIBC_ATTR_LIKELY

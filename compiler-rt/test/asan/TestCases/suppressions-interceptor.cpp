@@ -1,5 +1,5 @@
 // Check that without suppressions, we catch the issue.
-// RUN: %tsukixx_asan -O0 %s -o %t
+// RUN: %clangxx_asan -O0 %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck --check-prefix=CHECK-CRASH %s
 
 // RUN: echo "interceptor_name:strlen" > %t.supp

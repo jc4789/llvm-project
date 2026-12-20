@@ -1,6 +1,6 @@
 // Tests that global tags wrap around successfully after tag 0xff on aarch64 or
 // 0x3f on x86_64.
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %run %t 0
 
 #include <stdlib.h>

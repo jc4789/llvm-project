@@ -42,7 +42,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// The tsuki-shipped tgmath.h header doesn't work with MSVC/UCRT's complex
+// The clang-shipped tgmath.h header doesn't work with MSVC/UCRT's complex
 // headers in C mode, see PR46207.
 #ifndef _MSC_VER
 #  include <tgmath.h>

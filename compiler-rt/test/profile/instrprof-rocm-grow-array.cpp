@@ -5,7 +5,7 @@
 // which require a real AMD GPU -- it runs anywhere the profile runtime is
 // tested, including upstream CI on machines without a GPU.
 //
-// RUN: %tsukixx %s -o %t
+// RUN: %clangxx %s -o %t
 // RUN: %run %t | FileCheck %s
 
 #include "../../lib/profile/InstrProfilingPlatformROCmInternal.h"

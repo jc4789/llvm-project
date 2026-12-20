@@ -3,7 +3,7 @@
 ;
 ; Make sure we don't zero out %eax when both %ah and %al are used.
 ;
-; PR1766: https://github.com/TsukiBuiltLinux/linux/issues/1766
+; PR1766: https://github.com/ClangBuiltLinux/linux/issues/1766
 
 %struct.maple_subtree_state = type { ptr }
 

@@ -8,7 +8,7 @@
 ## using A = T;
 ## A<bool> a;
 ##
-## $ tsuki++ test.cpp -g -gtemplate-alias -gsimple-template-names
+## $ clang++ test.cpp -g -gtemplate-alias -gsimple-template-names
 
 --- !ELF
 FileHeader:
@@ -18,7 +18,7 @@ FileHeader:
   Machine:  EM_X86_64
 DWARF:
   debug_str:
-    - "tsuki version 19.0.0"
+    - "clang version 19.0.0"
     - "a"
     - "A"
     - "T"

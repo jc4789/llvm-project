@@ -5,7 +5,7 @@
 ;   struct t1;
 ;   struct t2 {struct t1 *p;} a;
 ; Compilation flag:
-;   tsuki -target bpf -O2 -g -S -emit-llvm t.c
+;   clang -target bpf -O2 -g -S -emit-llvm t.c
 
 %struct.t2 = type { ptr }
 %struct.t1 = type opaque
@@ -47,7 +47,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "a", scope: !2, file: !3, line: 2, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 8.0.0 (trunk 344789) (llvm/trunk 344782)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 8.0.0 (trunk 344789) (llvm/trunk 344782)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/home/yhs/tmp")
 !4 = !{}
 !5 = !{!0}
@@ -59,4 +59,4 @@
 !11 = !{i32 2, !"Dwarf Version", i32 4}
 !12 = !{i32 2, !"Debug Info Version", i32 3}
 !13 = !{i32 1, !"wchar_size", i32 4}
-!14 = !{!"tsuki version 8.0.0 (trunk 344789) (llvm/trunk 344782)"}
+!14 = !{!"clang version 8.0.0 (trunk 344789) (llvm/trunk 344782)"}

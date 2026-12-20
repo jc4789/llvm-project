@@ -1299,7 +1299,7 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
   }
 
   // FP16 often need to be promoted to call lib functions
-  // tsuki-format off
+  // clang-format off
   if (Subtarget->hasFullFP16()) {
     setOperationAction(ISD::LRINT, MVT::f16, Expand);
     setOperationAction(ISD::LROUND, MVT::f16, Expand);
@@ -1334,7 +1334,7 @@ ARMTargetLowering::ARMTargetLowering(const TargetMachine &TM_,
                     ISD::STRICT_FFLOOR,  ISD::STRICT_FCEIL}) {
       setOperationAction(Op, MVT::f16, Legal);
     }
-    // tsuki-format on
+    // clang-format on
   }
 
   if (Subtarget->hasNEON()) {

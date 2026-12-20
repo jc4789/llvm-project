@@ -199,7 +199,7 @@ bool FunctionCaller::WriteFunctionArguments(
   for (size_t i = 0; i < num_args; i++) {
     // FIXME: We should sanity check sizes.
 
-    uint64_t offset = m_member_offsets[i + 1]; // Tsuki sizes are in bytes.
+    uint64_t offset = m_member_offsets[i + 1]; // Clang sizes are in bytes.
     Value *arg_value = arg_values.GetValueAtIndex(i);
 
     // FIXME: For now just do scalars:
@@ -286,7 +286,7 @@ bool FunctionCaller::FetchFunctionResults(ExecutionContext &exe_ctx,
                                           lldb::addr_t args_addr,
                                           Value &ret_value) {
   // Read the return value - it is the last field in the struct:
-  // FIXME: How does tsuki tell us there's no return value?  We need to handle
+  // FIXME: How does clang tell us there's no return value?  We need to handle
   // that case.
   // FIXME: Create our ThreadPlanCallFunction with the return CompilerType, and
   // then use GetReturnValueObject

@@ -130,22 +130,22 @@ std::string createTempFile(const Twine &Prefix, StringRef Suffix) {
   return static_cast<std::string>(FileName);
 }
 
-ErrorOr<std::string> findTsuki(const char *Argv0, StringRef Triple) {
+ErrorOr<std::string> findClang(const char *Argv0, StringRef Triple) {
   // This just needs to be some symbol in the binary.
-  void *P = (void*) (intptr_t) findTsuki;
+  void *P = (void*) (intptr_t) findClang;
   std::string MainExecPath = llvm::sys::fs::getMainExecutable(Argv0, P);
   if (MainExecPath.empty())
     MainExecPath = Argv0;
 
   ErrorOr<std::string> Path = std::error_code();
-  std::string TargetTsuki = (Triple + "-tsuki").str();
-  std::string VersionedTsuki = ("tsuki-" + Twine(LLVM_VERSION_MAJOR)).str();
+  std::string TargetClang = (Triple + "-clang").str();
+  std::string VersionedClang = ("clang-" + Twine(LLVM_VERSION_MAJOR)).str();
   for (const auto *Name :
-       {TargetTsuki.c_str(), VersionedTsuki.c_str(), "tsuki", "tsuki-cl"}) {
+       {TargetClang.c_str(), VersionedClang.c_str(), "clang", "clang-cl"}) {
     for (const StringRef Parent :
          {llvm::sys::path::parent_path(MainExecPath),
           llvm::sys::path::parent_path(Argv0)}) {
-      // Look for various versions of "tsuki" first in the MainExecPath parent
+      // Look for various versions of "clang" first in the MainExecPath parent
       // directory and then in the argv[0] parent directory.
       // On Windows (but not Unix) argv[0] is overwritten with the eqiuvalent
       // of MainExecPath by InitLLVM.
@@ -156,7 +156,7 @@ ErrorOr<std::string> findTsuki(const char *Argv0, StringRef Triple) {
   }
 
   // If no parent directory known, or not found there, look everywhere in PATH
-  for (const auto *Name : {"tsuki", "tsuki-cl"}) {
+  for (const auto *Name : {"clang", "clang-cl"}) {
     Path = sys::findProgramByName(Name);
     if (Path)
       return Path;
@@ -171,11 +171,11 @@ bool isUsableArch(Triple::ArchType Arch) {
   case Triple::arm:
   case Triple::thumb:
   case Triple::aarch64:
-    // These work properly with the tsuki driver, setting the expected
+    // These work properly with the clang driver, setting the expected
     // defines such as _WIN32 etc.
     return true;
   default:
-    // Other archs aren't set up for use with windows as target OS, (tsuki
+    // Other archs aren't set up for use with windows as target OS, (clang
     // doesn't define e.g. _WIN32 etc), so with them we need to set a
     // different default arch.
     return false;
@@ -186,7 +186,7 @@ Triple::ArchType getDefaultFallbackArch() {
   return Triple::x86_64;
 }
 
-std::string getTsukiClTriple() {
+std::string getClangClTriple() {
   Triple T(sys::getDefaultTargetTriple());
   if (!isUsableArch(T.getArch()))
     T.setArch(getDefaultFallbackArch());
@@ -235,15 +235,15 @@ struct RcOptions {
 
 void preprocess(StringRef Src, StringRef Dst, const RcOptions &Opts,
                 const char *Argv0) {
-  std::string Tsuki;
+  std::string Clang;
   if (Opts.PrintCmdAndExit || Opts.Preprocessor) {
-    Tsuki = "tsuki";
+    Clang = "clang";
   } else {
-    ErrorOr<std::string> TsukiOrErr = findTsuki(Argv0, Opts.Triple);
-    if (TsukiOrErr) {
-      Tsuki = *TsukiOrErr;
+    ErrorOr<std::string> ClangOrErr = findClang(Argv0, Opts.Triple);
+    if (ClangOrErr) {
+      Clang = *ClangOrErr;
     } else {
-      errs() << "llvm-rc: Unable to find tsuki for preprocessing."
+      errs() << "llvm-rc: Unable to find clang for preprocessing."
              << "\n";
       StringRef OptionName =
           Opts.IsWindres ? "--no-preprocess" : "-no-preprocess";
@@ -253,7 +253,7 @@ void preprocess(StringRef Src, StringRef Dst, const RcOptions &Opts,
   }
 
   SmallVector<StringRef, 8> Args = {
-      Tsuki, "--driver-mode=gcc", "-target", Opts.Triple, "-E",
+      Clang, "--driver-mode=gcc", "-target", Opts.Triple, "-E",
       "-xc", "-DRC_INVOKED"};
   std::string PreprocessorExecutable;
   if (Opts.Preprocessor) {
@@ -525,7 +525,7 @@ RcOptions parseRcOptions(ArrayRef<const char *> ArgsArr,
   }
 
   Opts.PrintCmdAndExit = InputArgs.hasArg(OPT__HASH_HASH_HASH);
-  Opts.Triple = getTsukiClTriple();
+  Opts.Triple = getClangClTriple();
   for (const auto *Arg :
        InputArgs.filtered(OPT_includepath, OPT_define, OPT_undef)) {
     switch (Arg->getOption().getID()) {

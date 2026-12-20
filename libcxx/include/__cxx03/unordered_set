@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_UNORDERED_SET
 #define _LIBCPP___CXX03_UNORDERED_SET
 
-// tsuki-format off
+// clang-format off
 
 /*
 
@@ -529,7 +529,7 @@ template <class Value, class Hash, class Pred, class Alloc>
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #include <__cxx03/__algorithm/is_permutation.h>
 #include <__cxx03/__assert>

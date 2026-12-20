@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fsanitize=integer -fsanitize-recover=integer %s -o %t
+// RUN: %clangxx -fsanitize=integer -fsanitize-recover=integer %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 
 #include <stdint.h>

@@ -2,7 +2,7 @@
 
 // First case: coverage from executable. main() is called on every code path.
 // RUN: rm -rf %t.dir && mkdir -p %t.dir && cd %t.dir
-// RUN: %tsukixx_asan -fsanitize-coverage=func,trace-pc-guard %s -o %t.dir/exe -DFOOBAR -DMAIN
+// RUN: %clangxx_asan -fsanitize-coverage=func,trace-pc-guard %s -o %t.dir/exe -DFOOBAR -DMAIN
 // RUN: %env_asan_opts=coverage=1:coverage_dir=%t.dir %run %t.dir/exe
 // RUN: %sancov print *.sancov > main.txt
 // RUN: rm *.sancov
@@ -26,8 +26,8 @@
 // Second case: coverage from DSO.
 // RUN: cd ..
 // RUN: rm -rf %t.dir && mkdir -p %t.dir && cd %t.dir
-// RUN: %tsukixx_asan -fsanitize-coverage=func,trace-pc-guard %s -o %dynamiclib -DFOOBAR -shared -fPIC
-// RUN: %tsukixx_asan -fsanitize-coverage=func,trace-pc-guard %s %dynamiclib -o %t.dir/exe -DMAIN
+// RUN: %clangxx_asan -fsanitize-coverage=func,trace-pc-guard %s -o %dynamiclib -DFOOBAR -shared -fPIC
+// RUN: %clangxx_asan -fsanitize-coverage=func,trace-pc-guard %s %dynamiclib -o %t.dir/exe -DMAIN
 // RUN: %env_asan_opts=coverage=1:coverage_dir=%t.dir %run %t.dir/exe x
 // RUN: %sancov print %xdynamiclib_filename.*.sancov > foo.txt
 // RUN: rm *.sancov

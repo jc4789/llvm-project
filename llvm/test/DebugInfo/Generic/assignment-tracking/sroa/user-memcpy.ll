@@ -14,7 +14,7 @@
 ;;   V3i other = {10, 9, 8};
 ;;   std::memcpy(&point.y, &other.x, sizeof(long) * 2);
 ;; }
-;; $ tsuki++ -c -O2 -g test.cpp -o - -Xtsuki -disable-llvm-passes -S -emit-llvm \
+;; $ clang++ -c -O2 -g test.cpp -o - -Xclang -disable-llvm-passes -S -emit-llvm \
 ;;   | opt -passes=declare-to-assign -S -o -
 
 ; CHECK: entry:
@@ -95,7 +95,7 @@ declare void @llvm.dbg.assign(metadata, metadata, metadata, metadata, metadata, 
 !llvm.module.flags = !{!96, !97, !98, !1000}
 !llvm.ident = !{!99}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 12.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, imports: !3, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 12.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, imports: !3, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "/")
 !2 = !{}
 !3 = !{!4, !18, !22, !28, !32, !36, !46, !50, !52, !54, !58, !62, !66, !70, !74, !76, !78, !80, !84, !88, !92, !94}
@@ -110,7 +110,7 @@ declare void @llvm.dbg.assign(metadata, metadata, metadata, metadata, metadata, 
 !12 = !DIDerivedType(tag: DW_TAG_const_type, baseType: null)
 !13 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 !14 = !DIDerivedType(tag: DW_TAG_typedef, name: "size_t", file: !15, line: 46, baseType: !16)
-!15 = !DIFile(filename: "lib/tsuki/12.0.0/include/stddef.h", directory: "/")
+!15 = !DIFile(filename: "lib/clang/12.0.0/include/stddef.h", directory: "/")
 !16 = !DIBasicType(name: "long unsigned int", size: 64, encoding: DW_ATE_unsigned)
 !17 = !DIFile(filename: "/usr/lib/gcc/x86_64-linux-gnu/7.5.0/../../../../include/c++/7.5.0/cstring", directory: "")
 !18 = !DIImportedEntity(tag: DW_TAG_imported_declaration, scope: !5, entity: !19, file: !17, line: 76)
@@ -194,7 +194,7 @@ declare void @llvm.dbg.assign(metadata, metadata, metadata, metadata, metadata, 
 !96 = !{i32 7, !"Dwarf Version", i32 4}
 !97 = !{i32 2, !"Debug Info Version", i32 3}
 !98 = !{i32 1, !"wchar_size", i32 4}
-!99 = !{!"tsuki version 12.0.0"}
+!99 = !{!"clang version 12.0.0"}
 !100 = distinct !DISubprogram(name: "fun", linkageName: "_Z3funv", scope: !1, file: !1, line: 4, type: !101, scopeLine: 4, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !103)
 !101 = !DISubroutineType(types: !102)
 !102 = !{null}

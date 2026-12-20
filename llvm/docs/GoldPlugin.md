@@ -29,8 +29,8 @@ gold" or else "GNU ld" if not. If gold is already installed at
 `/usr/bin/ld.gold`, one option is to simply make that the default by
 backing up your existing `/usr/bin/ld` and creating a symbolic link
 with `ln -s /usr/bin/ld.gold /usr/bin/ld`. Alternatively, you can build
-with tsuki's `-fuse-ld=gold` or add `-fuse-ld=gold` to LDFLAGS, which will
-cause the tsuki driver to invoke `/usr/bin/ld.gold` directly.
+with clang's `-fuse-ld=gold` or add `-fuse-ld=gold` to LDFLAGS, which will
+cause the clang driver to invoke `/usr/bin/ld.gold` directly.
 
 If you have gold installed, check for plugin support by running
 `/usr/bin/ld.gold -plugin`. If it complains "missing argument" then
@@ -66,8 +66,8 @@ support.
 
 ## Usage
 
-You should produce bitcode files from `tsuki` with the option
-`-flto`. This flag will also cause `tsuki` to look for the gold plugin in
+You should produce bitcode files from `clang` with the option
+`-flto`. This flag will also cause `clang` to look for the gold plugin in
 the `lib` directory under its prefix and pass the `-plugin` option to
 `ld`. It will not look for an alternate linker without `-fuse-ld=gold`,
 which is why you otherwise need gold to be the installed system linker in
@@ -118,10 +118,10 @@ void foo4(void) {
 
 ```console
 --- command lines ---
-$ tsuki -flto a.c -c -o a.o      # <-- a.o is LLVM bitcode file
+$ clang -flto a.c -c -o a.o      # <-- a.o is LLVM bitcode file
 $ ar q a.a a.o                   # <-- a.a is an archive with LLVM bitcode
-$ tsuki b.c -c -o b.o            # <-- b.o is native object file
-$ tsuki -flto a.a b.o -o main    # <-- link with LLVMgold plugin
+$ clang b.c -c -o b.o            # <-- b.o is native object file
+$ clang -flto a.a b.o -o main    # <-- link with LLVMgold plugin
 ```
 
 Gold informs the plugin that foo3 is never referenced outside the IR,
@@ -140,12 +140,12 @@ everything is in place for an easy-to-use LTO build of autotooled projects:
 
 - Copy `Release/lib/LLVMgold.so` to `$PREFIX/lib/bfd-plugins/`
 
-- Set environment variables (`$PREFIX` is where you installed tsuki and
+- Set environment variables (`$PREFIX` is where you installed clang and
   binutils):
 
   ```bash
-  export CC="$PREFIX/bin/tsuki -flto"
-  export CXX="$PREFIX/bin/tsuki++ -flto"
+  export CC="$PREFIX/bin/clang -flto"
+  export CXX="$PREFIX/bin/clang++ -flto"
   export AR="$PREFIX/bin/ar"
   export NM="$PREFIX/bin/nm"
   export RANLIB=/bin/true #ranlib is not needed, and doesn't support .bc files in .a
@@ -155,8 +155,8 @@ everything is in place for an easy-to-use LTO build of autotooled projects:
 
   ```bash
   export PATH="$PREFIX/bin:$PATH"
-  export CC="tsuki -flto"
-  export CXX="tsuki++ -flto"
+  export CC="clang -flto"
+  export CXX="clang++ -flto"
   export RANLIB=/bin/true
   ```
 

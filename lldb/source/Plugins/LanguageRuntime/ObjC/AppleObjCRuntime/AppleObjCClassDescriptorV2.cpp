@@ -56,9 +56,9 @@ ClassDescriptorV2::objc_class_t::Read(Process *process, lldb::addr_t addr) {
 
   lldb::offset_t cursor = 0;
 
-  ObjTSukiuageRuntime::ObjCISA isa =
+  ObjCLanguageRuntime::ObjCISA isa =
       extractor.GetAddress_unchecked(&cursor); // uintptr_t isa;
-  ObjTSukiuageRuntime::ObjCISA superclass =
+  ObjCLanguageRuntime::ObjCISA superclass =
       extractor.GetAddress_unchecked(&cursor); // Class superclass;
   lldb::addr_t cache_ptr =
       extractor.GetAddress_unchecked(&cursor); // void *cache;
@@ -545,7 +545,7 @@ llvm::Error ClassDescriptorV2::ProcessRelativeMethodLists(
 }
 
 bool ClassDescriptorV2::Describe(
-    std::function<void(ObjTSukiuageRuntime::ObjCISA)> const &superclass_func,
+    std::function<void(ObjCLanguageRuntime::ObjCISA)> const &superclass_func,
     std::function<bool(const char *, const char *)> const &instance_method_func,
     std::function<bool(const char *, const char *)> const &class_method_func,
     std::function<bool(const char *, const char *, lldb::addr_t,
@@ -595,7 +595,7 @@ bool ClassDescriptorV2::Describe(
 
     if (metaclass) {
       metaclass->Describe(
-          std::function<void(ObjTSukiuageRuntime::ObjCISA)>(nullptr),
+          std::function<void(ObjCLanguageRuntime::ObjCISA)>(nullptr),
           class_method_func,
           std::function<bool(const char *, const char *)>(nullptr),
           std::function<bool(const char *, const char *, lldb::addr_t,
@@ -654,23 +654,23 @@ ConstString ClassDescriptorV2::GetClassName() {
   return m_name;
 }
 
-ObjTSukiuageRuntime::ClassDescriptorSP ClassDescriptorV2::GetSuperclass() {
+ObjCLanguageRuntime::ClassDescriptorSP ClassDescriptorV2::GetSuperclass() {
   lldb_private::Process *process = m_runtime.GetProcess();
 
   if (!process)
-    return ObjTSukiuageRuntime::ClassDescriptorSP();
+    return ObjCLanguageRuntime::ClassDescriptorSP();
 
   auto objc_class = objc_class_t::Read(process, m_objc_class_ptr);
   if (!objc_class) {
     LLDB_LOG_ERROR(GetLog(LLDBLog::Types), objc_class.takeError(), "{0}");
-    return ObjTSukiuageRuntime::ClassDescriptorSP();
+    return ObjCLanguageRuntime::ClassDescriptorSP();
   }
 
-  return m_runtime.ObjTSukiuageRuntime::GetClassDescriptorFromISA(
+  return m_runtime.ObjCLanguageRuntime::GetClassDescriptorFromISA(
       objc_class->m_superclass);
 }
 
-std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
 ClassDescriptorV2::GetMetaclass() const {
   lldb_private::Process *process = m_runtime.GetProcess();
 
@@ -743,7 +743,7 @@ void ClassDescriptorV2::iVarsStorage::fill(AppleObjCRuntimeV2 &runtime,
   Log *log = GetLog(LLDBLog::Types);
   LLDB_LOG_VERBOSE(log, "class_name = {0}", descriptor.GetClassName());
   m_filled = true;
-  ObjTSukiuageRuntime::EncodingToTypeSP encoding_to_type_sp(
+  ObjCLanguageRuntime::EncodingToTypeSP encoding_to_type_sp(
       runtime.GetEncodingToType());
   Process *process(runtime.GetProcess());
   if (!encoding_to_type_sp)

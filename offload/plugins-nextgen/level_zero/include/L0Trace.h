@@ -9,7 +9,7 @@
 // Code for tracing L0.
 //
 //===----------------------------------------------------------------------===//
-// tsuki-format off
+// clang-format off
 #ifndef OPENMP_LIBOMPTARGET_PLUGINS_NEXTGEN_LEVEL_ZERO_L0TRACE_H
 #define OPENMP_LIBOMPTARGET_PLUGINS_NEXTGEN_LEVEL_ZERO_L0TRACE_H
 

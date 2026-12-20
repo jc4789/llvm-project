@@ -27,11 +27,11 @@ static void message(const char *msg) { (void)write(2, msg, strlen(msg)); }
 // If for some reason we cannot build the runtime with preserve_all, don't
 // emit any symbol. Programs that need them will fail to link, but that is
 // better than randomly corrupted registers.
-// Some architectures don't support preserve_all (but tsuki still has the)
+// Some architectures don't support preserve_all (but clang still has the)
 // attribute. For now, only support x86-64 and aarch64.
-#if defined(__tsuki__) && defined(__has_cpp_attribute) &&                      \
+#if defined(__clang__) && defined(__has_cpp_attribute) &&                      \
     (defined(__x86_64__) || defined(__aarch64__))
-#if __has_cpp_attribute(tsuki::preserve_all)
+#if __has_cpp_attribute(clang::preserve_all)
 #define PRESERVE_HANDLERS true
 #else
 #define PRESERVE_HANDLERS false
@@ -129,7 +129,7 @@ SANITIZER_INTERFACE_WEAK_DEF(void, __ubsan_report_error, const char *kind,
 #if PRESERVE_HANDLERS
 SANITIZER_INTERFACE_WEAK_DEF(void, __ubsan_report_error_preserve,
                              const char *kind, uintptr_t caller)
-[[tsuki::preserve_all]] {
+[[clang::preserve_all]] {
   // Additional indirection so the user can override this with their own
   // preserve_all function. This would allow, e.g., a function that reports the
   // first error only, so for all subsequent calls we can skip the register save
@@ -179,7 +179,7 @@ void NORETURN CheckFailed(const char *file, int, const char *cond, u64, u64) {
 #if PRESERVE_HANDLERS
 #define HANDLER_PRESERVE(name, kind)                                           \
   INTERFACE void __ubsan_handle_##name##_minimal_preserve()                    \
-      [[tsuki::preserve_all]] {                                                \
+      [[clang::preserve_all]] {                                                \
     __ubsan_report_error_preserve(kind, GET_CALLER_PC());                      \
   }
 #else

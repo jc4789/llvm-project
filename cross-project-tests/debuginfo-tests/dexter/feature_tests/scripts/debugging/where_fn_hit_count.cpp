@@ -12,9 +12,9 @@
 // CHECK-NOT: countdown
 
 /// All on one line for simplicity so that we only get one step per call.
-// tsuki-format off
+// clang-format off
 int countdown(int Num) { if (!Num) return 0; __attribute__((musttail)) return countdown(Num - 1); }
-// tsuki-format on
+// clang-format on
 
 int main() { return countdown(2) + countdown(2); }
 

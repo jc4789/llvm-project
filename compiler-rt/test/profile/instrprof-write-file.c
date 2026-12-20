@@ -1,10 +1,10 @@
 // RUN: rm -rf %t1.profraw %t2.profraw
-// RUN: %tsuki_profgen -o %t -O3 %s
+// RUN: %clang_profgen -o %t -O3 %s
 // RUN: env LLVM_PROFILE_FILE=%t1.profraw %run %t %t2.profraw
 // RUN: llvm-profdata merge -o %t1.profdata %t1.profraw
-// RUN: %tsuki_profuse=%t1.profdata -o - -S -emit-llvm %s | FileCheck %s --check-prefix=CHECK1 --check-prefix=CHECK
+// RUN: %clang_profuse=%t1.profdata -o - -S -emit-llvm %s | FileCheck %s --check-prefix=CHECK1 --check-prefix=CHECK
 // RUN: llvm-profdata merge -o %t2.profdata %t2.profraw
-// RUN: %tsuki_profuse=%t2.profdata -o - -S -emit-llvm %s | FileCheck %s --check-prefix=CHECK2 --check-prefix=CHECK
+// RUN: %clang_profuse=%t2.profdata -o - -S -emit-llvm %s | FileCheck %s --check-prefix=CHECK2 --check-prefix=CHECK
 
 int __llvm_profile_write_file(void);
 void __llvm_profile_set_filename(const char *);

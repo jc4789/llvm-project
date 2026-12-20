@@ -25,9 +25,9 @@ Fortran compilation job and delegates it to `flang -fc1`, the frontend
 driver. For linking, it creates a linker job and calls an external linker (e.g.
 LLVM's [`lld`](https://lld.llvm.org/)). It can also call other tools such as
 external assemblers (e.g. [`as`](https://www.gnu.org/software/binutils/)). In
-Tsuki, the compiler driver can also link the generated binaries with LLVM's
+Clang, the compiler driver can also link the generated binaries with LLVM's
 static analysis/sanitizer libraries (e.g.
-[MemorySanitizer](https://tsuki.llvm.org/docs/MemorySanitizer.html)). This is
+[MemorySanitizer](https://clang.llvm.org/docs/MemorySanitizer.html)). This is
 not yet available in Flang, but will be relatively easy to support once such
 libraries become available. Flang's compiler driver is intended for Flang's
 end-users - its interface needs to remain stable. Otherwise, Flang's users will
@@ -53,7 +53,7 @@ with new flags.
 |:-:|
 | *Flang's frontend driver and the **libraries** that it drives* |
 
-Note that similarly to `-Xtsuki` in `tsuki`, you can use `-Xflang` to forward a
+Note that similarly to `-Xclang` in `clang`, you can use `-Xflang` to forward a
 frontend specific flag from the _compiler_ directly to the _frontend_ driver,
 e.g.:
 
@@ -76,8 +76,8 @@ will ignore it when used without `Xflang`.
 As hinted above, `flang` and `flang -fc1` are two separate tools. The
 fact that these tools are accessed through one binary, `flang`, is just an
 implementation detail. Each tool has a separate list of options, albeit defined
-in the same files: `tsuki/include/tsuki/Options/Options.td` and
-`tsuki/include/tsuki/Options/FlangOptions.td`.
+in the same files: `clang/include/clang/Options/Options.td` and
+`clang/include/clang/Options/FlangOptions.td`.
 
 The separation helps us split various tasks and allows us to implement more
 specialised tools. In particular, `flang` is not aware of various
@@ -95,31 +95,31 @@ One helpful way of differentiating these tools is to keep in mind that:
 Also, Since the compiler driver can call external tools, e.g. linkers, it can
 be used to generate **executables**. The frontend driver cannot call external
 tools and hence can only generate **object files**. A similar model is
-implemented in Tsuki (`tsuki` vs `tsuki -cc1` vs `tsuki -cc1as`), which is
+implemented in Clang (`clang` vs `clang -cc1` vs `clang -cc1as`), which is
 based on the [architecture of
 GCC](https://en.wikibooks.org/wiki/GNU_C_Compiler_Internals/GNU_C_Compiler_Architecture).
 In fact, Flang needs to adhere to this model in order to be able to re-use
-Tsuki's driver library. If you are more familiar with the [architecture of
+Clang's driver library. If you are more familiar with the [architecture of
 GFortran](https://gcc.gnu.org/onlinedocs/gcc-4.7.4/gfortran/About-GNU-Fortran.html)
-than Tsuki, then `flang` corresponds to `gfortran` and `flang -fc1` to
+than Clang, then `flang` corresponds to `gfortran` and `flang -fc1` to
 `f951`.
 
 ## Compiler Driver
 The main entry point for Flang's compiler driver is implemented in
 `flang/tools/flang-driver/driver.cpp`.  Flang's compiler driver is implemented
-in terms of Tsuki's driver library, `tsukiDriver`. This approach allows us to:
-* benefit from Tsuki's support for various targets, platforms and operating systems
-* leverage Tsuki's ability to drive various backends available in LLVM, as well
+in terms of Clang's driver library, `clangDriver`. This approach allows us to:
+* benefit from Clang's support for various targets, platforms and operating systems
+* leverage Clang's ability to drive various backends available in LLVM, as well
   as linkers and assemblers.
-One implication of this dependency on Tsuki is that all of Flang's compiler
-options are defined inside the Tsuki subproject. Flang-only options are in
-`tsuki/include/tsuki/Options/FlangOptions.td`. Options that are common to both
-Flang and Tsuki are defined in `tsuki/include/tsuki/Options/Options.td`.
+One implication of this dependency on Clang is that all of Flang's compiler
+options are defined inside the Clang subproject. Flang-only options are in
+`clang/include/clang/Options/FlangOptions.td`. Options that are common to both
+Flang and Clang are defined in `clang/include/clang/Options/Options.td`.
 
-Internally, a `tsukiDriver` based compiler driver works by creating actions
+Internally, a `clangDriver` based compiler driver works by creating actions
 that correspond to various compilation phases, e.g. `PreprocessJobClass`,
 `CompileJobClass`, `BackendJobClass` or `LinkJobClass` from the
-`tsuki::driver::Action::ActionClass` enum. There are also other, more
+`clang::driver::Action::ActionClass` enum. There are also other, more
 specialised actions, e.g. `InputClass`, that do not map
 directly to common compilation steps. The actions to run are determined from
 the supplied compiler flags, e.g.
@@ -148,17 +148,17 @@ flang -ccc-print-phases -c file.f
 4: assembler, {3}, object
 ```
 The other phases are printed nonetheless when using `-ccc-print-phases`, as
-that reflects what `tsukiDriver`, the library, will try to create and run.
+that reflects what `clangDriver`, the library, will try to create and run.
 
 For actions specific to the frontend (e.g. preprocessing or code generation), a
 command to call the frontend driver is generated (more specifically, an
-instance of `tsuki::driver::Command`). Every command is bound to an instance of
-`tsuki::driver::Tool`. For Flang we introduced a specialisation of this class:
-`tsuki::driver::Flang`. This class implements the logic to either translate or
+instance of `clang::driver::Command`). Every command is bound to an instance of
+`clang::driver::Tool`. For Flang we introduced a specialisation of this class:
+`clang::driver::Flang`. This class implements the logic to either translate or
 forward compiler options to the frontend driver, `flang -fc1`.
 
-You can read more on the design of `tsukiDriver` in Tsuki's [Driver Design &
-Internals](https://tsuki.llvm.org/docs/DriverInternals.html).
+You can read more on the design of `clangDriver` in Clang's [Driver Design &
+Internals](https://clang.llvm.org/docs/DriverInternals.html).
 
 ## Linker Driver
 When used as a linker, Flang's frontend driver assembles the command line for an
@@ -183,8 +183,8 @@ The automatically added libraries are:
 
 * `flang_rt.runtime`: Provides most of the Flang runtime library.
 
-If the code is C/C++ based and invokes Fortran routines, one can either use Tsuki
-or Flang as the linker driver.  If Tsuki is used, it will automatically all
+If the code is C/C++ based and invokes Fortran routines, one can either use Clang
+or Flang as the linker driver.  If Clang is used, it will automatically all
 required runtime libraries needed by C++ (e.g., for STL) to the linker invocation.
 In this case, one has to explicitly provide the Fortran runtime library
 `flang_rt.runtime`.  An alternative is to use Flang to link.
@@ -194,14 +194,14 @@ On Darwin, the logical root where the system libraries are located (sysroot)
 must be specified. This can be done with the CMake build flag `DEFAULT_SYSROOT`
 or by using the `-isysroot` flag when linking a binary. On other targets
 `-isysroot` doesn't change the linker command line (it only affects the header
-search path). While with Tsuki `-isysroot` also changes the sysroot for
+search path). While with Clang `-isysroot` also changes the sysroot for
 includes, with Flang (and Fortran in general) it only affects Darwin libraries'
 sysroot.
 
 ## Frontend Driver
 Flang's frontend driver is the main interface between compiler developers and
-the Flang frontend. The high-level design is similar to Tsuki's frontend
-driver, `tsuki -cc1` and consists of the following classes:
+the Flang frontend. The high-level design is similar to Clang's frontend
+driver, `clang -cc1` and consists of the following classes:
 * `CompilerInstance`, which is a helper class that encapsulates and manages
   various objects that are always required by the frontend (e.g. `AllSources`,
   `AllCookedSources, `Parsing`, `CompilerInvocation`, etc.). In most cases
@@ -243,15 +243,15 @@ Adding a new compiler option in Flang consists of two steps:
 
 ### Option Definition
 All of Flang's compiler and frontend driver options are defined in
-`tsuki/include/tsuki/Options/FlangOptions.td` and `tsuki/include/tsuki/Options/Options.td`.
+`clang/include/clang/Options/FlangOptions.td` and `clang/include/clang/Options/Options.td`.
 When adding a new option to Flang, you will do one of the following:
   * extend the existing definition for an option that is already available
-    in one of Tsuki's drivers (e.g.  `tsuki`), but not yet available in Flang. These
-    options will be in `tsuki/Options/Options.td`.
+    in one of Clang's drivers (e.g.  `clang`), but not yet available in Flang. These
+    options will be in `clang/Options/Options.td`.
   * add a completely new definition if the option that you are adding has not
-    been defined yet. These must be added to `tsuki/Options/FlangOptions.td` unless
-    they are intended to be shared with Tsuki, in which case they should be added
-    to `tsuki/Options/Options.td`.
+    been defined yet. These must be added to `clang/Options/FlangOptions.td` unless
+    they are intended to be shared with Clang, in which case they should be added
+    to `clang/Options/Options.td`.
 
 There are many predefined TableGen classes and records that you can use to fine
 tune your new option. The list of available configurations can be overwhelming
@@ -264,9 +264,9 @@ following Flang specific visibility flags to control this:
   * `FlangOption` - this option will be available in the `flang` compiler driver,
   * `FC1Option` - this option will be available in the `flang -fc1` frontend driver,
 
-Options that are supported by tsuki should explicitly specify `TsukiOption` in
+Options that are supported by clang should explicitly specify `ClangOption` in
 `Visibility`, and options that are only supported in Flang should not specify
-`TsukiOption`.
+`ClangOption`.
 
 When deciding what `OptionGroup` to use when defining a new option in the
 `Options.td` file, many new options fall into one of the following two
@@ -283,7 +283,7 @@ First, every option needs to be parsed. Flang compiler options are parsed in
 two different places, depending on which driver they belong to:
 
 * frontend driver: `flang/lib/Frontend/CompilerInvocation.cpp`,
-* compiler driver: `tsuki/lib/Driver/ToolChains/Flang.cpp`.
+* compiler driver: `clang/lib/Driver/ToolChains/Flang.cpp`.
 
 The parsing will depend on the semantics encoded in the TableGen definition.
 
@@ -318,7 +318,7 @@ add, you will have to add a dedicated entry in that enum (e.g.
 `ParseSyntaxOnly` for `-fsyntax-only`) and a corresponding `case` in
 `ParseFrontendArgs` function in the `CompilerInvocation.cpp` file, e.g.:
 ```cpp
-    case tsuki::options::OPT_fsyntax_only:
+    case clang::options::OPT_fsyntax_only:
       opts.programAction = ParseSyntaxOnly;
       break;
 ```
@@ -371,7 +371,7 @@ mark a test as only available on Linux systems.
 Plugins are an extension to the frontend driver that make it possible to run
 extra user defined frontend actions, in the form of a specialization of a
 `PluginParseTreeAction`. These actions are run during compilation, after
-semantic checks. Similarly to Tsuki, Flang leverages `LoadLibraryPermanently`
+semantic checks. Similarly to Clang, Flang leverages `LoadLibraryPermanently`
 from LLVM's `llvm::sys::DynamicLibrary` to load dynamic objects that implement
 plugins. The process for using plugins includes:
 * [Creating a plugin](#creating-a-plugin)
@@ -537,7 +537,7 @@ documentation for
 for details.
 
 The framework to enable pass plugins in `flang` uses the exact same
-machinery as that used by `tsuki` and thus has the same capabilities and
+machinery as that used by `clang` and thus has the same capabilities and
 limitations.
 
 In order to use a pass plugin, the pass(es) must be compiled into a dynamic
@@ -590,7 +590,7 @@ to zero.
 ### Comparison with GCC/GFortran
 GCC/GFortran translate `-Ofast` to
 `-O3 -ffast-math -fstack-arrays -fno-semantic-interposition`.
-`-fno-semantic-interposition` is not used because Tsuki does not enable this as
+`-fno-semantic-interposition` is not used because Clang does not enable this as
 part of `-Ofast` as the default behaviour is similar.
 
 GCC/GFortran has a wider definition of `-ffast-math`: also including
@@ -610,13 +610,13 @@ nvfortran defines `-fast` as
 `-O2 -Munroll=c:1 -Mnoframe -Mlre -Mpre -Mvect=simd -Mcache_align -Mflushz -Mvect`.
  - `-O2 -Munroll=c:1 -Mlre -Mautoinline -Mpre -Mvect-simd` affect code
    optimization. `flang -O3` should enable all optimizations for execution time,
-   similarly to `tsuki -O3`. The `-O3` pipeline has passes that perform
+   similarly to `clang -O3`. The `-O3` pipeline has passes that perform
    transformations like inlining, vectorisation, unrolling, etc. Additionally,
    the GVN and LICM passes perform redundancy elimination like `Mpre` and `Mlre`
  - `-Mnoframe`: the equivalent flag would be `-fomit-frame-pointer`. This flag
    is not yet supported in Flang and so Flang follows GFortran in not including
    this in `-Ofast`. There is no plan to include this flag as part of `-Ofast`.
- - `-Mcache_align`: there is no equivalent flag in Flang or Tsuki.
+ - `-Mcache_align`: there is no equivalent flag in Flang or Clang.
  - `-Mflushz`: flush-to-zero mode - when `-ffast-math` is specified, Flang will
    link to `crtfastmath.o` to ensure denormal numbers are flushed to zero.
 

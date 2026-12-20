@@ -1,4 +1,4 @@
-# tsuki-format off
+# clang-format off
 # REQUIRES: lld, x86
 
 # Test when nested S_BLOCK32 have same address range, ResolveSymbolContext should return the innnermost block.
@@ -7,7 +7,7 @@
 # RUN: %lldb -f %t.exe -o "image lookup -a 0x14000103c -v" -o "exit" | FileCheck %s
 
 # This file is compiled from following source file:
-# $ tsuki-cl /Z7 /GS- /c /O2 test.cpp /Fatest.s
+# $ clang-cl /Z7 /GS- /c /O2 test.cpp /Fatest.s
 # __attribute__((optnone)) bool func(const char* cp, volatile char p[]) {
 #   return false;
 # }
@@ -147,7 +147,7 @@ main:                                   # @main
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"tsuki version 16.0.0"          # Null-terminated compiler version string
+	.asciz	"clang version 16.0.0"          # Null-terminated compiler version string
 	.p2align	2, 0x0
 .Ltmp12:
 .Ltmp8:

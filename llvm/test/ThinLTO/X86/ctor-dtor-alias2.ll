@@ -10,7 +10,7 @@
 ;; template struct A<int>;
 ;; extern "C" void bb(Aptr a) { delete a; }
 ;;
-;; tsuki -c -fpic -O0 -flto=thin a.cc && ld.lld -shared a.o b.o
+;; clang -c -fpic -O0 -flto=thin a.cc && ld.lld -shared a.o b.o
 ;;
 ;; The file matches lld/test/ELF/lto/ctor-dtor-alias2.ll
 

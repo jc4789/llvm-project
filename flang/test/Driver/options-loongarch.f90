@@ -1,4 +1,4 @@
-!! This test tests options from tsuki, which are also supported by flang in LoongArch.
+!! This test tests options from clang, which are also supported by flang in LoongArch.
 
 ! RUN: %flang -c --target=loongarch64-unknown-linux -mlsx %s -### 2>&1 | FileCheck --check-prefixes=LSX,NOLASX %s
 ! RUN: %flang -c --target=loongarch64-unknown-linux -mno-lsx %s -### 2>&1 | FileCheck --check-prefixes=NOLSX,NOLASX %s

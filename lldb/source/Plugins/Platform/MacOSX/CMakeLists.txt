@@ -56,8 +56,8 @@ add_lldb_library(lldbPluginPlatformMacOSX PLUGIN
     lldbPluginObjectContainerMachOFileset
     lldbPluginPlatformPOSIX
     ${OBJC_LIBS}
-  TSUKI_LIBS
-    tsukiBasic
+  CLANG_LIBS
+    clangBasic
     )
 
 add_dependencies(lldbPluginPlatformMacOSX

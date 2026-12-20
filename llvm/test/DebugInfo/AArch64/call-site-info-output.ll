@@ -8,7 +8,7 @@
 ;     return local + 10;
 ;   return local;
 ; }
-; tsuki -g -O2 -target aarch64-linux-gnu -S -emit-llvm %s
+; clang -g -O2 -target aarch64-linux-gnu -S -emit-llvm %s
 ; CHECK: callSites:
 ; CHECK-NEXT:   - { bb: {{.*}}, offset: {{.*}}, fwdArgRegs:
 ; CHECK-NEXT:       - { arg: 0, reg: '$w0' }
@@ -38,4 +38,4 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 10.0.0"}
+!0 = !{!"clang version 10.0.0"}

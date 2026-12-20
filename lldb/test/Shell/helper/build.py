@@ -32,7 +32,7 @@ parser.add_argument(
     metavar="compiler",
     dest="compiler",
     required=True,
-    help="Path to a compiler executable, or one of the values [any, msvc, tsuki-cl, gcc, tsuki]",
+    help="Path to a compiler executable, or one of the values [any, msvc, clang-cl, gcc, clang]",
 )
 
 parser.add_argument(
@@ -245,18 +245,18 @@ def find_executable(binary_name, search_paths):
 def find_toolchain(compiler, tools_dir):
     if compiler == "msvc":
         return ("msvc", find_executable("cl", tools_dir))
-    if compiler == "tsuki-cl":
-        return ("tsuki-cl", find_executable("tsuki-cl", tools_dir))
+    if compiler == "clang-cl":
+        return ("clang-cl", find_executable("clang-cl", tools_dir))
     if compiler == "gcc":
         return ("gcc", find_executable("g++", tools_dir))
-    if compiler == "tsuki":
-        return ("tsuki", find_executable("tsuki++", tools_dir))
+    if compiler == "clang":
+        return ("clang", find_executable("clang++", tools_dir))
     if compiler == "any":
         priorities = []
         if sys.platform == "win32":
-            priorities = ["tsuki-cl", "msvc", "tsuki", "gcc"]
+            priorities = ["clang-cl", "msvc", "clang", "gcc"]
         else:
-            priorities = ["tsuki", "gcc", "tsuki-cl"]
+            priorities = ["clang", "gcc", "clang-cl"]
         for toolchain in priorities:
             (type, dir) = find_toolchain(toolchain, tools_dir)
             if type and dir:
@@ -269,10 +269,10 @@ def find_toolchain(compiler, tools_dir):
     name, ext = os.path.splitext(file)
     if file.lower() == "cl.exe":
         return ("msvc", compiler)
-    if name == "tsuki-cl":
-        return ("tsuki-cl", compiler)
-    if name.startswith("tsuki"):
-        return ("tsuki", compiler)
+    if name == "clang-cl":
+        return ("clang-cl", compiler)
+    if name.startswith("clang"):
+        return ("clang", compiler)
     if name.startswith("gcc") or name.startswith("g++"):
         return ("gcc", compiler)
     if name == "cc" or name == "c++":
@@ -545,7 +545,7 @@ class MsvcBuilder(Builder):
         return (None, None)
 
     def _find_windows_sdk_in_registry(self):
-        # This could be a tsuki-cl cross-compile.  If so, there's no registry
+        # This could be a clang-cl cross-compile.  If so, there's no registry
         # so just exit.
         if sys.platform != "win32":
             return (None, None)
@@ -656,7 +656,7 @@ class MsvcBuilder(Builder):
         args = []
 
         args.append(self.compiler)
-        if self.toolchain_type == "tsuki-cl":
+        if self.toolchain_type == "clang-cl":
             args.append("-m" + self.arch)
 
         if self.opt == "none":
@@ -673,8 +673,8 @@ class MsvcBuilder(Builder):
             args.append("/GS-")
             args.append("/GR-")
         args.append("/Z7")
-        if self.toolchain_type == "tsuki-cl":
-            args.append("-Xtsuki")
+        if self.toolchain_type == "clang-cl":
+            args.append("-Xclang")
             args.append("-fkeep-static-consts")
             args.append("-fms-compatibility-version=19")
         args.append("/c")
@@ -683,7 +683,7 @@ class MsvcBuilder(Builder):
             args.append("/std:" + self.std)
 
         args.append("/Fo" + obj)
-        if self.toolchain_type == "tsuki-cl":
+        if self.toolchain_type == "clang-cl":
             args.append("--")
         args.append(source)
 
@@ -738,7 +738,7 @@ class GccBuilder(Builder):
             self.apple_sdk = subprocess.check_output(cmd).strip().decode("utf-8")
 
     def _add_m_option_if_needed(self, args):
-        # tsuki allows -m(32|64) for any target, gcc does not.
+        # clang allows -m(32|64) for any target, gcc does not.
         uname = platform.uname().machine.lower()
         if self.toolchain_type != "gcc" or (
             not "arm" in uname and not "aarch64" in uname
@@ -772,7 +772,7 @@ class GccBuilder(Builder):
                 args.extend(["-fobjc-runtime=gnustep-2.0", "-I", self.objc_gnustep_inc])
                 if sys.platform == "win32":
                     args.extend(
-                        ["-Xtsuki", "-gcodeview", "-Xtsuki", "--dependent-lib=msvcrtd"]
+                        ["-Xclang", "-gcodeview", "-Xclang", "--dependent-lib=msvcrtd"]
                     )
         elif self.sysroot:
             args.extend(["--sysroot", self.sysroot])
@@ -806,13 +806,13 @@ class GccBuilder(Builder):
         if sys.platform == "darwin":
             # By default, macOS doesn't allow injecting the ASAN
             # runtime into system processes.
-            system_tsuki = (
-                subprocess.check_output(["xcrun", "-find", "tsuki"])
+            system_clang = (
+                subprocess.check_output(["xcrun", "-find", "clang"])
                 .strip()
                 .decode("utf-8")
             )
             system_liblto = os.path.join(
-                os.path.dirname(os.path.dirname(system_tsuki)), "lib", "libLTO.dylib"
+                os.path.dirname(os.path.dirname(system_clang)), "lib", "libLTO.dylib"
             )
             args.extend(["-isysroot", self.apple_sdk])
             args.extend(["-Wl,-lto_library", "-Wl," + system_liblto])
@@ -823,7 +823,7 @@ class GccBuilder(Builder):
                 args.extend(["-Wl,-rpath," + self.objc_gnustep_lib])
             elif sys.platform == "win32":
                 args.extend(
-                    ["-fuse-ld=lld-link", "-g", "-Xtsuki", "--dependent-lib=msvcrtd"]
+                    ["-fuse-ld=lld-link", "-g", "-Xclang", "--dependent-lib=msvcrtd"]
                 )
         elif self.sysroot:
             args.extend(["--sysroot", self.sysroot])
@@ -960,7 +960,7 @@ args.compiler = toolchain_path
 if not os.path.exists(args.compiler) and not args.dry:
     raise ValueError("The toolchain {} does not exist.".format(args.compiler))
 
-if toolchain_type == "msvc" or toolchain_type == "tsuki-cl":
+if toolchain_type == "msvc" or toolchain_type == "clang-cl":
     builder = MsvcBuilder(toolchain_type, args)
 else:
     builder = GccBuilder(toolchain_type, args)

@@ -83,7 +83,7 @@
   !llvm.module.flags = !{!3, !4, !5, !6, !7, !8, !9}
   !llvm.ident = !{!10}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 12.0.0 (https://github.com/llvm/llvm-project.git b19275ba870a06c5ef0428af6264ffd28c7cde9e)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 12.0.0 (https://github.com/llvm/llvm-project.git b19275ba870a06c5ef0428af6264ffd28c7cde9e)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
   !1 = !DIFile(filename: "t.c", directory: "/tmp/")
   !2 = !{}
   !3 = !{i32 7, !"Dwarf Version", i32 4}
@@ -93,11 +93,11 @@
   !7 = !{i32 8, !"sign-return-address", i32 0}
   !8 = !{i32 8, !"sign-return-address-all", i32 0}
   !9 = !{i32 8, !"sign-return-address-with-bkey", i32 0}
-  !10 = !{!"tsuki version 12.0.0 (https://github.com/llvm/llvm-project.git b19275ba870a06c5ef0428af6264ffd28c7cde9e)"}
+  !10 = !{!"clang version 12.0.0 (https://github.com/llvm/llvm-project.git b19275ba870a06c5ef0428af6264ffd28c7cde9e)"}
   !11 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 4, type: !12, scopeLine: 4, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
   !12 = !DISubroutineType(types: !13)
   !13 = !{!14, !14, !14, !21, !21, !27}
-  !15 = !DIFile(filename: "lib/tsuki/12.0.0/include/arm_sve.h", directory: "/tmp")
+  !15 = !DIFile(filename: "lib/clang/12.0.0/include/arm_sve.h", directory: "/tmp")
   !14 = !DIDerivedType(tag: DW_TAG_typedef, name: "svint32_t", file: !15, line: 34, baseType: !16)
   !16 = !DIDerivedType(tag: DW_TAG_typedef, name: "__SVInt32_t", file: !1, baseType: !17)
   !17 = !DICompositeType(tag: DW_TAG_array_type, baseType: !18, flags: DIFlagVector, elements: !19)

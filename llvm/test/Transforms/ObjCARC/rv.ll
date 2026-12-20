@@ -10,7 +10,7 @@ declare ptr @llvm.objc.autoreleaseReturnValue(ptr)
 declare ptr @llvm.objc.retainAutoreleaseReturnValue(ptr)
 declare void @llvm.objc.autoreleasePoolPop(ptr)
 declare ptr @llvm.objc.retainBlock(ptr)
-declare void @llvm.objc.tsuki.arc.noop.use(...)
+declare void @llvm.objc.clang.arc.noop.use(...)
 
 declare ptr @objc_retainedObject(ptr)
 declare ptr @objc_unretainedObject(ptr)
@@ -332,8 +332,8 @@ define void @test25() {
   call void @somecall_test25()
   %second = call ptr @second_test25(ptr %first)
   %call2 = call ptr @llvm.objc.retainAutoreleasedReturnValue(ptr %second)
-  call void @llvm.objc.release(ptr %second), !tsuki.imprecise_release !0
-  call void @llvm.objc.release(ptr %first), !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %second), !clang.imprecise_release !0
+  call void @llvm.objc.release(ptr %first), !clang.imprecise_release !0
   ret void
 }
 
@@ -411,14 +411,14 @@ entry:
 
 invoke.cont:
   %1 = notail call ptr @llvm.objc.retainAutoreleasedReturnValue(ptr %call)
-  tail call void @llvm.objc.release(ptr %k), !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %k), !clang.imprecise_release !0
   %2 = tail call ptr @llvm.objc.autoreleaseReturnValue(ptr %call)
   ret ptr %call
 
 lpad:
   %3 = landingpad { ptr, i32 }
           cleanup
-  tail call void @llvm.objc.release(ptr %k) #1, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %k) #1, !clang.imprecise_release !0
   resume { ptr, i32 } %3
 }
 
@@ -447,7 +447,7 @@ bb1:
   ret ptr %v3
 }
 
-; Remove operand bundle "tsuki.arc.attachedcall" and the autoreleaseRV call if the call
+; Remove operand bundle "clang.arc.attachedcall" and the autoreleaseRV call if the call
 ; is a tail call.
 
 ; CHECK-LABEL: define ptr @test31(
@@ -455,20 +455,20 @@ bb1:
 ; CHECK-NEXT: ret ptr %[[CALL]]
 
 define ptr @test31() {
-  %call = tail call ptr @returner() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call)
+  %call = tail call ptr @returner() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call)
   %1 = call ptr @llvm.objc.autoreleaseReturnValue(ptr %call)
   ret ptr %1
 }
 
 ; CHECK-LABEL: define ptr @test32(
-; CHECK: %[[CALL:.*]] = call ptr @returner() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-; CHECK: call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %[[CALL]])
+; CHECK: %[[CALL:.*]] = call ptr @returner() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK: call void (...) @llvm.objc.clang.arc.noop.use(ptr %[[CALL]])
 ; CHECK: call ptr @llvm.objc.autoreleaseReturnValue(ptr %[[CALL]])
 
 define ptr @test32() {
-  %call = call ptr @returner() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call void (...) @llvm.objc.tsuki.arc.noop.use(ptr %call)
+  %call = call ptr @returner() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call void (...) @llvm.objc.clang.arc.noop.use(ptr %call)
   %1 = call ptr @llvm.objc.autoreleaseReturnValue(ptr %call)
   ret ptr %1
 }

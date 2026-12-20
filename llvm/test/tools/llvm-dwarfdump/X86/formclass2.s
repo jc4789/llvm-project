@@ -8,7 +8,7 @@
 #     return *E;
 #   }
 # Compile with:
-#   tsuki -O2 -gdwarf-2 -S a.cpp -o a2.s
+#   clang -O2 -gdwarf-2 -S a.cpp -o a2.s
 
 # RUN: llvm-mc %s -filetype obj -triple x86_64-apple-darwin -o %t.o
 # RUN: llvm-dwarfdump -debug-info -name g %t.o | FileCheck %s
@@ -60,7 +60,7 @@ Lfunc_end0:
                                         ## -- End function
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"tsuki version 9.0.0 (git@github.com:llvm/llvm-project.git 10de39548976ae224709acdc1c337e33cf12f3c0)" ## string offset=0
+	.asciz	"clang version 9.0.0 (git@github.com:llvm/llvm-project.git 10de39548976ae224709acdc1c337e33cf12f3c0)" ## string offset=0
 	.asciz	"a.cpp"                 ## string offset=100
 	.asciz	"/private/tmp"          ## string offset=106
 	.asciz	"foo"                   ## string offset=119

@@ -33,7 +33,7 @@ class StoreInst;
 
 /// These are the kinds of recurrences that we support.
 enum class RecurKind {
-  // tsuki-format off
+  // clang-format off
   None,     ///< Not a recurrence.
   Add,      ///< Sum of integers.
   Sub,      ///< Subtraction of integers
@@ -68,7 +68,7 @@ enum class RecurKind {
   FindLast, ///< FindLast reduction with select(cmp(),x,y) where x and y
                   ///< are an integer type, one is the current recurrence value,
                   ///< and the other is an arbitrary value.
-  // tsuki-format on
+  // clang-format on
   // TODO: Any_of and FindLast reduction need not be restricted to integer type
   // only.
 };

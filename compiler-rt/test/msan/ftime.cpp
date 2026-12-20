@@ -1,4 +1,4 @@
-// RUN: %tsukixx_msan -O0 -g %s -o %t && %run %t
+// RUN: %clangxx_msan -O0 -g %s -o %t && %run %t
 
 // ftime() is deprecated on FreeBSD and NetBSD.
 // UNSUPPORTED: target={{.*(freebsd|netbsd).*}}

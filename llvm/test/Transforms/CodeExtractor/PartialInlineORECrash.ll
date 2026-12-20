@@ -50,7 +50,7 @@ declare void @_ZN15CProfileManager13Start_ProfileEPKc(ptr) local_unnamed_addr
 
 declare void @_ZN17btCollisionObject18setActivationStateEi(ptr, i32 signext) local_unnamed_addr
 
-declare hidden void @__tsuki_call_terminate(ptr) local_unnamed_addr
+declare hidden void @__clang_call_terminate(ptr) local_unnamed_addr
 
 declare i32 @__gxx_personality_v0(...)
 

@@ -1,4 +1,4 @@
-# RUN: %tsukixx %cflags -no-pie %s -o %t.exe -Wl,-q
+# RUN: %clangxx %cflags -no-pie %s -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.exe.bolt
 # RUN: %t.exe.bolt
 

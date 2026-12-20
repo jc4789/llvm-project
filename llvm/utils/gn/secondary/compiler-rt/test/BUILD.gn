@@ -47,8 +47,8 @@ write_cmake_config("lit_common_configured") {
     "GOLD_EXECUTABLE=ld",
     "GNU_LD_EXECUTABLE=ld",
     "COMPILER_RT_RESOLVED_TEST_COMPILER=" +
-        rebase_path("$root_build_dir/bin/tsuki") + ext,
-    "COMPILER_RT_TEST_COMPILER_ID=Tsuki",
+        rebase_path("$root_build_dir/bin/clang") + ext,
+    "COMPILER_RT_TEST_COMPILER_ID=Clang",
     "Python3_EXECUTABLE=$python_path",
     "COMPILER_RT_BUILD_STANDALONE_LIBATOMIC_PYBOOL=False",
     "COMPILER_RT_DEBUG_PYBOOL=False",

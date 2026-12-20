@@ -12,7 +12,7 @@
 // constexpr optional(in_place_t);
 
 // Test that the SFINAE "is_constructible<value_type>" isn't evaluated by the
-// in_place_t constructor with no arguments when the Tsuki is trying to check
+// in_place_t constructor with no arguments when the Clang is trying to check
 // copy constructor.
 
 #include <cassert>

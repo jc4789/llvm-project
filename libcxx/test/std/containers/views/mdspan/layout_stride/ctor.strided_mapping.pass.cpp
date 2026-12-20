@@ -86,7 +86,7 @@ constexpr void test_conversion() {
       std::is_same_v<FromL, std::layout_stride>;
   constexpr bool idx_l_convertible = idx_convertible && l_convertible;
 
-  // tsuki-format off
+  // clang-format off
   // adding extents convertibility expectation
   test_conversion<idx_l_convertible && true,  FromL, std::extents<T1>>(std::extents<T2>());
   test_conversion<idx_l_convertible && true,  FromL, std::extents<T1, D>>(std::extents<T2, D>(0));
@@ -102,7 +102,7 @@ constexpr void test_conversion() {
                                                      std::extents<T2, D, D, D, D, D>(5, 7, 8, 9, 1));
   test_conversion<idx_l_convertible && true,  FromL, std::extents<T1, D, D, 8, 9, D>>(std::extents<T2, D, 7, 8, 9, 1>(5));
   test_conversion<idx_l_convertible && true,  FromL, std::extents<T1, 5, 7, 8, 9, 1>>(std::extents<T2, 5, 7, 8, 9, 1>());
-  // tsuki-format on
+  // clang-format on
 }
 
 template <class IdxT, size_t... Extents>

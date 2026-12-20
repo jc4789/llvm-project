@@ -2,7 +2,7 @@
 // if they have the same data
 
 // RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-// RUN: %tsuki %cflags --target=aarch64-unknown-linux %t.o -o %t.exe -Wl,-q
+// RUN: %clang %cflags --target=aarch64-unknown-linux %t.o -o %t.exe -Wl,-q
 // RUN: llvm-bolt -icf -lite=false %t.exe -o %t.bolt
 // RUN: llvm-objdump -d -j .text %t.bolt | FileCheck %s
 

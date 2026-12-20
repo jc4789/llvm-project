@@ -50,7 +50,7 @@ entry:
 !0 = !{i64 16, !"_ZTS1A"}
 !1 = !{i64 16, !"_ZTSM1AKFivE.virtual"}
 !2 = !{i32 1, !"wchar_size", i32 4}
-!3 = !{!"tsuki version 10.0.0 (trunk 373596)"}
+!3 = !{!"clang version 10.0.0 (trunk 373596)"}
 !4 = !{!5, !5, i64 0}
 !5 = !{!"vtable pointer", !6, i64 0}
 !6 = !{!"Simple C++ TBAA"}

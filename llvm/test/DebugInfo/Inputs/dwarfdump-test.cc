@@ -16,11 +16,11 @@ int main() {
   return f(2, 3);
 }
 
-// Built with Tsuki 3.2:
+// Built with Clang 3.2:
 // $ mkdir -p /tmp/dbginfo
 // $ cp dwarfdump-test.cc /tmp/dbginfo
 // $ cd /tmp/dbginfo
-// $ tsuki++ -g dwarfdump-test.cc -o <output>
+// $ clang++ -g dwarfdump-test.cc -o <output>
 
 // The result is also used as an input to .dwz tool:
 // $ cp <output> output1.dwz
@@ -28,4 +28,4 @@ int main() {
 // $ dwz -m output.dwz -r output1.dwz output2.dwz
 // $ rm output2.dwz
 
-// The mach-o version was generated using tsuki-3.6.2.
+// The mach-o version was generated using clang-3.6.2.

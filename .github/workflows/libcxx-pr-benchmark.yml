@@ -96,14 +96,14 @@ jobs:
         include:
           - platform: macOS 26.5 arm64
             runner: ["self-hosted", "macOS", "ARM64", "26", "26.5"]
-            cc: tsuki
-            cxx: tsuki++
+            cc: clang
+            cxx: clang++
             install-python: false
             install-macos-dependencies: true
           - platform: Linux x86_64
             runner: llvm-premerge-libcxx-runners
-            cc: tsuki-22
-            cxx: tsuki++-22
+            cc: clang-22
+            cxx: clang++-22
             install-python: true
             install-macos-dependencies: false
       fail-fast: false

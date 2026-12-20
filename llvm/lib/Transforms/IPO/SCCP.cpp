@@ -58,7 +58,7 @@ static void findReturnsToZap(Function &F,
     LLVM_DEBUG(
         dbgs()
         << "Can't zap returns of the function : " << F.getName()
-        << " due to present musttail or \"tsuki.arc.attachedcall\" call of "
+        << " due to present musttail or \"clang.arc.attachedcall\" call of "
            "it\n");
     return;
   }

@@ -148,7 +148,7 @@ You may also build Scudo like this:
 .. code:: console
 
   cd $LLVM/compiler-rt/lib
-  tsuki++ -fPIC -std=c++17 -msse4.2 -O2 -pthread -shared \
+  clang++ -fPIC -std=c++17 -msse4.2 -O2 -pthread -shared \
     -I scudo/standalone/include \
     scudo/standalone/*.cpp \
     -o $HOME/libscudo.so
@@ -159,9 +159,9 @@ and then use it with existing binaries as follows:
 
   LD_PRELOAD=$HOME/libscudo.so ./a.out
 
-Tsuki
+Clang
 -----
-With a recent version of Tsuki (post rL317337), the "old" version of the
+With a recent version of Clang (post rL317337), the "old" version of the
 allocator can be linked with a binary at compilation using the
 ``-fsanitize=scudo`` command-line argument, if the target platform is supported.
 Currently, the only other sanitizer Scudo is compatible with is UBSan

@@ -2,7 +2,7 @@
 // REQUIRES: linux
 //
 // This will generate a 20-byte build ID, which requires 4-byte padding.
-// RUN: %tsuki_profgen -Wl,--build-id=sha1 -o %t %s
+// RUN: %clang_profgen -Wl,--build-id=sha1 -o %t %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: %run %t %t.profraw
 

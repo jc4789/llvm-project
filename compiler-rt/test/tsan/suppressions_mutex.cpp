@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan -O1 %s -o %t && %env_tsan_opts=suppressions='%s.supp' %run %t 2>&1 | FileCheck %s
+// RUN: %clang_tsan -O1 %s -o %t && %env_tsan_opts=suppressions='%s.supp' %run %t 2>&1 | FileCheck %s
 #include "test.h"
 
 void __attribute__((noinline)) suppress_this(pthread_mutex_t *mu) {

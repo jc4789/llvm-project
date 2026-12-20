@@ -4,10 +4,10 @@
 // TODO: llvm-project/issues/188957
 // UNSUPPORTED: system-linux
 //
-// RUN: %tsukixx %target_itanium_abi_host_triple -O0 -g %s -c -o %t.o
-// RUN: %tsukixx %target_itanium_abi_host_triple %t.o -o %t.out
+// RUN: %clangxx %target_itanium_abi_host_triple -O0 -g %s -c -o %t.o
+// RUN: %clangxx %target_itanium_abi_host_triple %t.o -o %t.out
 // RUN: %test_debuginfo %s %t.out
-// XFAIL: !system-darwin && gdb-tsuki-incompatibility
+// XFAIL: !system-darwin && gdb-clang-incompatibility
 // Radar 8775834
 // DEBUGGER: break 63
 // DEBUGGER: r

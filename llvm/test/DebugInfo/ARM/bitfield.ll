@@ -25,7 +25,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "a", scope: !2, file: !3, line: 5, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 3.7.0 (trunk 240548) (llvm/trunk 240554)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !4, globals: !5, imports: !4)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 3.7.0 (trunk 240548) (llvm/trunk 240554)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !4, globals: !5, imports: !4)
 !3 = !DIFile(filename: "test.i", directory: "/")
 !4 = !{}
 !5 = !{!0}
@@ -40,5 +40,5 @@
 !14 = !{i32 1, !"wchar_size", i32 4}
 !15 = !{i32 1, !"min_enum_size", i32 4}
 !16 = !{i32 1, !"PIC Level", i32 2}
-!17 = !{!"tsuki version 3.7.0 (trunk 240548) (llvm/trunk 240554)"}
+!17 = !{!"clang version 3.7.0 (trunk 240548) (llvm/trunk 240554)"}
 

@@ -1,7 +1,7 @@
 static_library("ObjC") {
   output_name = "lldbPluginObjCRuntime"
   configs += [
-    "//llvm/utils/gn/build:tsuki_code",
+    "//llvm/utils/gn/build:clang_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
@@ -11,7 +11,7 @@ static_library("ObjC") {
     "//lldb/source/Utility",
   ]
 
-  # Reaches into Plugins/TypeSystem/Tsuki.
+  # Reaches into Plugins/TypeSystem/Clang.
   include_dirs = [ "//lldb/source" ]
-  sources = [ "ObjTSukiuageRuntime.cpp" ]
+  sources = [ "ObjCLanguageRuntime.cpp" ]
 }

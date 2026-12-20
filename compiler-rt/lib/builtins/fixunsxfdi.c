@@ -25,7 +25,7 @@
 // eeee | 1mmm mmmm mmmm mmmm mmmm mmmm mmmm mmmm | mmmm mmmm mmmm mmmm mmmm
 // mmmm mmmm mmmm
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 // MSVC throws a warning about 'uninitialized variable use' here,
 // disable it for builds that warn-as-error
 #pragma warning(push)
@@ -43,7 +43,7 @@ COMPILER_RT_ABI du_int __fixunsxfdi(xf_float a) {
   return fb.u.low.all >> (63 - e);
 }
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #pragma warning(pop)
 #endif
 

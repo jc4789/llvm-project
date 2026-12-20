@@ -45,10 +45,10 @@ declare void @llvm.dbg.declare(metadata, metadata, metadata) nounwind readnone
 !6 = !{i64 0, !"G"}
 ; CHECK: [[TYPE]] = !{i64 0, !"G"}
 
-!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.3 (trunk 169314)", isOptimized: true, emissionKind: FullDebug, file: !23, enums: !8, retainedTypes: !8, globals: !8)
+!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.3 (trunk 169314)", isOptimized: true, emissionKind: FullDebug, file: !23, enums: !8, retainedTypes: !8, globals: !8)
 !8 = !{}
 !12 = distinct !DISubprogram(name: "zzz", linkageName: "_Z3zzzi", line: 1, isLocal: false, isDefinition: true, virtualIndex: 6, flags: DIFlagPrototyped, isOptimized: false, unit: !7, scopeLine: 1, file: !23, scope: !13, type: !14, retainedNodes: !8)
-!13 = !DIFile(filename: "a.cc", directory: "/usr/local/google/llvm_cmake_tsuki/tmp/debuginfo")
+!13 = !DIFile(filename: "a.cc", directory: "/usr/local/google/llvm_cmake_clang/tmp/debuginfo")
 !14 = !DISubroutineType(types: !15)
 !15 = !{!16, !16}
 !16 = !DIBasicType(tag: DW_TAG_base_type, name: "int", size: 32, align: 32, encoding: DW_ATE_signed)
@@ -68,5 +68,5 @@ declare void @llvm.dbg.declare(metadata, metadata, metadata) nounwind readnone
 !20 = distinct !DILexicalBlock(line: 1, column: 0, file: !23, scope: !12)
 !21 = !DILocation(line: 2, scope: !20)
 !22 = !DILocation(line: 3, scope: !20)
-!23 = !DIFile(filename: "a.cc", directory: "/usr/local/google/llvm_cmake_tsuki/tmp/debuginfo")
+!23 = !DIFile(filename: "a.cc", directory: "/usr/local/google/llvm_cmake_clang/tmp/debuginfo")
 !24 = !{i32 1, !"Debug Info Version", i32 3}

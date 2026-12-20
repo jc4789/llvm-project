@@ -22,7 +22,7 @@ attributes #0 = { "use-sample-profile" }
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 22.0.0git (https://github.com/llvm/llvm-project 2a02d57efb22956665d91b68de6b3f8d58db9cda)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, globals: !2, imports: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 22.0.0git (https://github.com/llvm/llvm-project 2a02d57efb22956665d91b68de6b3f8d58db9cda)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, globals: !2, imports: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "main.cpp", directory: "/", checksumkind: CSK_MD5, checksum: "0f77ac0d94ea63dd55c86ed20b80e841")
 !2 = !{}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

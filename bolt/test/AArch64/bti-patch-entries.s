@@ -4,7 +4,7 @@
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:   %s -o %t.o
-# RUN: %tsuki %cflags -pie %t.o -o %t.exe -nostdlib -Wl,-q,-z,force-bti
+# RUN: %clang %cflags -pie %t.o -o %t.exe -nostdlib -Wl,-q,-z,force-bti
 # RUN: llvm-bolt %t.exe -o %t.bolt --use-old-text=0 --lite=0 --force-patch | FileCheck %s --check-prefix=CHECK-BOLT
 # RUN: llvm-objdump -dz %t.bolt | FileCheck %s
 

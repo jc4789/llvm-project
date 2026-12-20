@@ -1,5 +1,5 @@
 // Test __llvm_profile_get_filename.
-// RUN: %tsuki_pgogen -O2 -o %t %s
+// RUN: %clang_pgogen -O2 -o %t %s
 // RUN: %run %t
 
 #include <stdio.h>

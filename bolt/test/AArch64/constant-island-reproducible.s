@@ -6,7 +6,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %tsuki %s %cflags -no-pie -o %t.exe -Wl,-q
+# RUN: %clang %s %cflags -no-pie -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --lite=0
 # RUN: llvm-objdump --disassemble-symbols=main %t.bolt | FileCheck %s
 

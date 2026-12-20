@@ -1,6 +1,6 @@
 // Test -fsanitize-coverage=edge,indirect-call,trace-pc
-// RUN: %tsukixx_asan -O0 -DTRACE_RT %s -o %t-rt.o -c
-// RUN: %tsukixx_asan -O0 -fsanitize-coverage=edge,trace-pc,indirect-calls %s -o %t %t-rt.o
+// RUN: %clangxx_asan -O0 -DTRACE_RT %s -o %t-rt.o -c
+// RUN: %clangxx_asan -O0 -fsanitize-coverage=edge,trace-pc,indirect-calls %s -o %t %t-rt.o
 // RUN: %run %t
 // XFAIL: msvc
 

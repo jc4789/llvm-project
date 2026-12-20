@@ -22,7 +22,7 @@
 #include "PdbAstBuilder.h"
 #include <optional>
 
-namespace tsuki {
+namespace clang {
 class TagDecl;
 }
 
@@ -163,7 +163,7 @@ public:
 
   PdbIndex &GetIndex() { return *m_index; };
 
-  void DumpTsukiAST(Stream &s, llvm::StringRef filter,
+  void DumpClangAST(Stream &s, llvm::StringRef filter,
                     bool show_color) override;
 
   std::optional<llvm::codeview::TypeIndex>

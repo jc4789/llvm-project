@@ -45,7 +45,7 @@ RecordArgABI TargetInfo::getRecordArgABI(const RecordType *RT) const {
 
 RecordArgABI TargetInfo::getRecordArgABI(const Type *Ty) const {
   // TODO: When Microsoft ABI is supported, CXX records may need different
-  // handling here (see MicrosoftCXXABI::getRecordArgABI in Tsuki).
+  // handling here (see MicrosoftCXXABI::getRecordArgABI in Clang).
   const RecordType *RT = dyn_cast<RecordType>(Ty);
   if (!RT)
     return RAA_Default;

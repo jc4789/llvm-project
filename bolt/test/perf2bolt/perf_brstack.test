@@ -2,7 +2,7 @@
 
 REQUIRES: system-linux, perf-brstack
 
-RUN: %tsuki %S/Inputs/perf_test.c -no-pie -fuse-ld=lld -o %t
+RUN: %clang %S/Inputs/perf_test.c -no-pie -fuse-ld=lld -o %t
 RUN: perf record -Fmax -j any,u,save_type -e cycles:u -o %t.perf.data -- %t
 RUN: perf2bolt %t -p=%t.perf.data -o %t.fdata -ignore-build-id
 RUN: sort %t.fdata > %t.fdata.sorted

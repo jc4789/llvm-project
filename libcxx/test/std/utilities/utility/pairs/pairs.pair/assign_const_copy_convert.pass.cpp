@@ -24,7 +24,7 @@
 // is_assignable_v<const first_type&, const U1&> is true, and
 // is_assignable_v<const second_type&, const U2&> is true.
 
-// tsuki-format off
+// clang-format off
 static_assert( std::is_assignable_v<const std::pair<int&, int&>&,
                                     const std::pair<long&, long&>&>);
 static_assert(!std::is_assignable_v<const std::pair<int, int>&,
@@ -41,7 +41,7 @@ static_assert(std::is_assignable_v<
 static_assert(!std::is_assignable_v<
     const std::pair<AssignableFrom<CopyAssign>, AssignableFrom<CopyAssign>>&,
     const std::pair<CopyAssign, CopyAssign>&>);
-// tsuki-format on
+// clang-format on
 
 constexpr bool test() {
   // reference types

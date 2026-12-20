@@ -16,7 +16,7 @@ RUN git clone --depth 1 https://github.com/llvm/llvm-project
 RUN mkdir build && \
     cd build && \
     cmake -G Ninja ../llvm-project/llvm \
-      -DLLVM_ENABLE_PROJECTS="bolt;tsuki;lld" \
+      -DLLVM_ENABLE_PROJECTS="bolt;clang;lld" \
       -DLLVM_TARGETS_TO_BUILD="X86;AArch64" \
       -DCMAKE_BUILD_TYPE=Release \
       -DLLVM_ENABLE_ASSERTIONS=ON \

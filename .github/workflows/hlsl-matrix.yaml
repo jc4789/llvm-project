@@ -11,8 +11,8 @@ on:
     paths:
       - llvm/**/DirectX/**
       - .github/workflows/hlsl*
-      - tsuki/*HLSL*/**/*
-      - tsuki/**/*HLSL*
+      - clang/*HLSL*/**/*
+      - clang/**/*HLSL*
       - llvm/**/Frontend/HLSL/**/*
 
 jobs:
@@ -26,5 +26,5 @@ jobs:
     uses: ./.github/workflows/hlsl-test-all.yaml
     with:
       SKU: hlsl-macos
-      TestTarget: check-hlsl-tsuki-mtl # TODO: This target changes based on SKU
+      TestTarget: check-hlsl-clang-mtl # TODO: This target changes based on SKU
       LLVM-ref: ${{ github.ref }}

@@ -32,7 +32,7 @@ class ExecutionContext;
 class DynamicCheckerFunctions {
 public:
   enum DynamicCheckerFunctionsKind {
-    DCF_Tsuki,
+    DCF_Clang,
   };
 
   DynamicCheckerFunctions(DynamicCheckerFunctionsKind kind) : m_kind(kind) {}

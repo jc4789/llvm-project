@@ -1,4 +1,4 @@
-// RUN: %tsukixx %s -o %t && %run %t %p
+// RUN: %clangxx %s -o %t && %run %t %p
 
 // UNSUPPORTED: android
 

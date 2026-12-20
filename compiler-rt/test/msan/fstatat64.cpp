@@ -1,5 +1,5 @@
 // REQUIRES: linux
-// RUN: %tsukixx_msan -O0 %s -o %t && %run %t
+// RUN: %clangxx_msan -O0 %s -o %t && %run %t
 
 #include <cassert>
 #include <cstdlib>

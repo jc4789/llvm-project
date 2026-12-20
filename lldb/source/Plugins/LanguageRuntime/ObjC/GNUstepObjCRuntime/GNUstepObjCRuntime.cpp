@@ -8,7 +8,7 @@
 
 #include "GNUstepObjCRuntime.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 #include "lldb/Core/Module.h"
 #include "lldb/Core/PluginManager.h"
@@ -100,7 +100,7 @@ LanguageRuntime *GNUstepObjCRuntime::CreateInstance(Process *process,
 GNUstepObjCRuntime::~GNUstepObjCRuntime() = default;
 
 GNUstepObjCRuntime::GNUstepObjCRuntime(Process *process)
-    : ObjTSukiuageRuntime(process), m_objc_module_sp(nullptr) {
+    : ObjCLanguageRuntime(process), m_objc_module_sp(nullptr) {
   ReadObjCLibraryIfNeeded(process->GetTarget().GetImages());
 }
 

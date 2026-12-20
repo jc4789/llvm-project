@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan -O1 %s -lpthread -o %t && %deflake %run %t | FileCheck %s
+// RUN: %clang_tsan -O1 %s -lpthread -o %t && %deflake %run %t | FileCheck %s
 // Regression test for
 // https://github.com/google/sanitizers/issues/468
 // When the data race was reported, pthread_atfork() handler used to be

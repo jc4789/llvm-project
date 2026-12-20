@@ -5,11 +5,11 @@
 ;; variables when loop strength reduction is applied to the loop.
 ;; This IR produced from:
 ;;
-;; tsuki -S -emit-llvm -Xtsuki -disable-llvm-passes -g lsr-basic.cpp -o
+;; clang -S -emit-llvm -Xclang -disable-llvm-passes -g lsr-basic.cpp -o
 ;; Then executing opt -O2 up to the the loopFullUnroll pass.
 ;; void mul_pow_of_2_to_shift(unsigned size, unsigned *data) {
 ;; unsigned i = 0;
-;; #pragma tsuki loop vectorize(disable)
+;; #pragma clang loop vectorize(disable)
 ;;    while (i < size) {
 ;;         unsigned comp = i * 8;
 ;;         data[i] = comp;
@@ -66,13 +66,13 @@ attributes #0 = { nofree nosync nounwind readnone speculatable willreturn }
 !llvm.module.flags = !{!3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 13.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "lsr-basic.cpp", directory: "/tmp")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
-!6 = !{!"tsuki version 13.0.0"}
+!6 = !{!"clang version 13.0.0"}
 !7 = distinct !DISubprogram(name: "mul_pow_of_2_to_shift", linkageName: "_Z21mul_pow_of_2_to_shiftjPj", scope: !1, file: !1, line: 18, type: !8, scopeLine: 18, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !8 = !DISubroutineType(types: !9)
 !9 = !{null, !10, !11}

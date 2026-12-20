@@ -3,8 +3,8 @@
 //
 // RUN: rm -rf %t-dir
 // RUN: mkdir -p %t-dir
-// RUN: %tsukixx_asan -DSHARED %s -shared -o %t-dir/stack_trace_dlclose.so -fPIC
-// RUN: %tsukixx_asan -DSO_DIR=\"%t-dir\" %s %libdl -o %t
+// RUN: %clangxx_asan -DSHARED %s -shared -o %t-dir/stack_trace_dlclose.so -fPIC
+// RUN: %clangxx_asan -DSO_DIR=\"%t-dir\" %s %libdl -o %t
 // RUN: %env_asan_opts=exitcode=0 %run %t 2>&1 | FileCheck %s
 // REQUIRES: stable-runtime
 

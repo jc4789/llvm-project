@@ -19,12 +19,12 @@
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 
-// tsuki-format off
+// clang-format off
 template <class _Tp> inline const bool __is_floating_point_impl              = false;
 template <>          inline const bool __is_floating_point_impl<float>       = true;
 template <>          inline const bool __is_floating_point_impl<double>      = true;
 template <>          inline const bool __is_floating_point_impl<long double> = true;
-// tsuki-format on
+// clang-format on
 
 template <class _Tp>
 struct _LIBCPP_NO_SPECIALIZATIONS is_floating_point

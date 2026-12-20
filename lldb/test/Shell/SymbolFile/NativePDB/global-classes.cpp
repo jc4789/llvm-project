@@ -1,9 +1,9 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, x86
 
 // Test that we can display tag types.
-// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 \
-// RUN:   -Xtsuki -fkeep-static-consts -c /Fo%t.obj -- %s
+// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 \
+// RUN:   -Xclang -fkeep-static-consts -c /Fo%t.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb
 // RUN: %lldb -f %t.exe -s \
 // RUN:     %p/Inputs/globals-classes.lldbinit | FileCheck %s
@@ -271,7 +271,7 @@ constexpr References ReferencesInstance;
 // CHECK-NEXT:   (long long &) m = {{.*}}
 // CHECK-NEXT: }
 
-// CHECK: Dumping tsuki ast for 1 modules.
+// CHECK: Dumping clang ast for 1 modules.
 // CHECK: TranslationUnitDecl {{.*}}
 // CHECK: |-CXXRecordDecl {{.*}} class ClassWithPadding definition
 // CHECK: | |-FieldDecl {{.*}} a 'char'

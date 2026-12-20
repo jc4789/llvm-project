@@ -26,7 +26,7 @@
 namespace LIBC_NAMESPACE_DECL {
 [[gnu::naked]]
 LLVM_LIBC_FUNCTION(int, sigsetjmp, (sigjmp_buf, int)) {
-  // tsuki-format off
+  // clang-format off
   asm("beqz a1, .Lnosave\n\t"
       STORE(ra, retaddr, a0)
       STORE(s0, extra, a0)
@@ -39,7 +39,7 @@ LLVM_LIBC_FUNCTION(int, sigsetjmp, (sigjmp_buf, int)) {
       "tail %c[epilogue]\n"
 ".Lnosave:\n\t"
       "tail %c[setjmp]"
-      // tsuki-format on
+      // clang-format on
       ::[retaddr] "i"(offsetof(__jmp_buf, sig_retaddr)),
       [extra] "i"(offsetof(__jmp_buf, sig_extra)), [setjmp] "i"(setjmp),
       [epilogue] "i"(sigsetjmp_epilogue)

@@ -202,7 +202,7 @@ what to add to your calendar invite.
      - [ics](https://drive.google.com/file/d/1uNa-PFYkhAfT83kR2Nc4Fi706TAQFBEL/view?usp=sharing)
        [gcal](https://calendar.google.com/calendar/u/0?cid=ZDQyc3ZlajJmbjIzNG1jaTUybjFsdjA2dWNAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ)
      - [Minutes/docs](https://docs.google.com/document/d/1GahxppHJ7o1O_fn1Mbidu1DHEg7V2aOr92LXCtNV1_o/edit?usp=sharing)
-   * - Tsuki C and C++ Language Working Group
+   * - Clang C and C++ Language Working Group
      - 1st and 3rd Wednesday of the month
      -
      - [Minutes/docs](https://docs.google.com/document/d/1x5-RbOC6-jnI_NcJ9Dp4pSmGhhNe7lUevuWUIB46TeM/edit?usp=sharing)
@@ -232,7 +232,7 @@ what to add to your calendar invite.
      - [ics](https://calendar.google.com/calendar/ical/jvceakm3kbpku3f4jrsv1lkigo%40group.calendar.google.com/public/basic.ics)
        [gcal](https://calendar.google.com/calendar/embed?src=jvceakm3kbpku3f4jrsv1lkigo%40group.calendar.google.com&ctz=America%2FLos_Angeles)
      - [Minutes/docs](https://docs.google.com/document/d/1-flHK3TjQUrkSO2Fdt4webZ2zCyeXxpTLMiRQbMW7hE)
-   * - TsukiIR Upstreaming Coordination Meeting
+   * - ClangIR Upstreaming Coordination Meeting
      - Every 2 weeks on Mondays
      - [ics](https://calendar.google.com/calendar/ical/c_673c6cd64474c0aff173bf8fa609559f93d654e0984d9d91d71abd32d28c0486%40group.calendar.google.com/public/basic.ics)
        [gcal](https://calendar.google.com/calendar/embed?src=c_673c6cd64474c0aff173bf8fa609559f93d654e0984d9d91d71abd32d28c0486%40group.calendar.google.com&ctz=America%2FLos_Angeles)
@@ -241,7 +241,7 @@ what to add to your calendar invite.
      - Every 2nd Tuesday of the month
      - [gcal](https://calendar.google.com/calendar/u/0?cid=YWZjNzhmMzE4MDNlNTAyNGY1NmE1MDIyODY0YTYwZmJmYzRjYTEwNTE1NmUxODA2NzBkYTliY2ZhYTVkNjk0NUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t)
      - [Meeting details/agenda](https://docs.google.com/document/d/1Ry8O4-Tm5BFj9AMjr8qTQFU80z-ptiNQ62687NaIvLs/edit?usp=sharing)
-   * - Tsuki Static Analysis Working Group
+   * - Clang Static Analysis Working Group
      - Every 2 weeks on Tuesdays
      - [ics](https://calendar.google.com/calendar/ical/9c23f3a54dbb4fbac3801c50094fc43118a37c186f5c65b2898cd0fc251c8610%40group.calendar.google.com/public/basic.ics)
        [gcal](https://calendar.google.com/calendar/u/0?cid=OWMyM2YzYTU0ZGJiNGZiYWMzODAxYzUwMDk0ZmM0MzExOGEzN2MxODZmNWM2NWIyODk4Y2QwZmMyNTFjODYxMEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t)
@@ -341,7 +341,7 @@ The {doc}`CodeOfConduct` applies to all office hours.
     - [GoogleMeet](https://meet.google.com/hhk-xpdj-gvx)
     - English, Romanian
   * - Aaron Ballman (he/him)
-    - Tsuki internals; frontend attributes; tsuki-tidy; tsuki-query; AST matchers
+    - Clang internals; frontend attributes; clang-tidy; clang-query; AST matchers
     - Monthly, 2nd Monday and 3rd Friday of the month at 10:00am Eastern and again at 2:00pm Eastern, for 60 minutes.
       [ics](https://calendar.google.com/calendar/ical/npgke5dug0uliud0qapptmps58%40group.calendar.google.com/public/basic.ics)
       [gcal](https://calendar.google.com/calendar/embed?src=npgke5dug0uliud0qapptmps58%40group.calendar.google.com)
@@ -427,7 +427,7 @@ for info.
 
 ## Discord
 
-Users and developers of the LLVM project (including subprojects such as Tsuki)
+Users and developers of the LLVM project (including subprojects such as Clang)
 can be found on the community's [Discord](https://discord.gg/xS7Z362)
 chat server. The server is actively moderated.
 

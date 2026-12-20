@@ -30,7 +30,7 @@ using namespace lldb_private;
 @end
 // However, the drawback is that the compiler will not know about the selectors
 // we're trying to use
-// until runtime; to appease tsuki in this regard, define a fake protocol on
+// until runtime; to appease clang in this regard, define a fake protocol on
 // NSObject that exposes
 // the needed interface names for us
 @protocol LLDBCoreSimulatorSupport <NSObject>

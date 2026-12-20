@@ -6,8 +6,8 @@
 # RUN:   --defsym COMPACT=1 %s -o %t.compact.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t*.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q -static
-# RUN: %tsuki %cflags %t.compact.o -o %t.compact.exe -Wl,-q -static
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q -static
+# RUN: %clang %cflags %t.compact.o -o %t.compact.exe -Wl,-q -static
 # RUN: llvm-bolt %t.exe -o %t.bolt --data %t.fdata --lite
 # RUN: llvm-bolt %t.compact.exe -o %t.compact.bolt --data %t.fdata --lite \
 # RUN:   --compact-code-model

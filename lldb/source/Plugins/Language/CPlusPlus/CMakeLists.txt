@@ -61,7 +61,7 @@ add_lldb_library(lldbPluginCPlusPlusLanguage PLUGIN
     lldbUtility
     lldbValueObject
     lldbPluginCPPRuntime
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
 )
 
 add_dependencies(lldbPluginCPlusPlusLanguage

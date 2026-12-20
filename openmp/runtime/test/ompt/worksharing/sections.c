@@ -1,10 +1,10 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-compile-and-run | %sort-threads | FileCheck %s
 // REQUIRES: ompt
 // Some compilers generate code that does not distinguish between sections and loops
-// XFAIL: gcc, tsuki-3, tsuki-4, tsuki-5, icc-16, icc-17
+// XFAIL: gcc, clang-3, clang-4, clang-5, icc-16, icc-17
 // UNSUPPORTED: icc-18
-// tsuki-format on
+// clang-format on
 
 #include "callback.h"
 #include <omp.h>
@@ -22,7 +22,7 @@ int main() {
     }
   }
 
-  // tsuki-format off
+  // clang-format off
   // Check if libomp supports the callbacks for this test.
   // CHECK-NOT: {{^}}0: Could not register callback 'ompt_callback_work'
 
@@ -33,7 +33,7 @@ int main() {
 
   // CHECK: {{^}}[[THREAD_ID:[0-9]+]]: ompt_event_sections_begin: parallel_id=[[PARALLEL_ID]], task_id=[[TASK_ID:[0-f]+]], codeptr_ra=[[SECT_BEGIN]], count=2
   // CHECK: {{^}}[[THREAD_ID]]: ompt_event_sections_end: parallel_id=[[PARALLEL_ID]], task_id={{[0-f]+}}, codeptr_ra=[[SECT_END]]
-  // tsuki-format on
+  // clang-format on
 
   return 0;
 }

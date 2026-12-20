@@ -35,10 +35,10 @@ pythonize_bool(COMPILER_RT_TEST_CRT)
 pythonize_bool(MSVC)
 
 # Indicate if the compiler for the builtins library was MSVC. If the builtins
-# compiler was tsuki-cl, we will enable some features that the host compiler
+# compiler was clang-cl, we will enable some features that the host compiler
 # will not, like C99 _Complex and int128.
 set(BUILTINS_IS_MSVC OFF)
-if (MSVC AND NOT "${CMAKE_C_COMPILER_ID}" MATCHES "Tsuki")
+if (MSVC AND NOT "${CMAKE_C_COMPILER_ID}" MATCHES "Clang")
   set(BUILTINS_IS_MSVC ON)
 endif()
 pythonize_bool(BUILTINS_IS_MSVC)
@@ -140,11 +140,11 @@ foreach(arch ${BUILTIN_TEST_ARCH})
   # Compute builtins available in library and add them as lit features.
   if(APPLE)
     # TODO: Support other Apple platforms.
-    set(BUILTIN_LIB_TARGET_NAME "tsuki_rt.builtins_${arch}_osx")
-    set(BUILTIN_LIB_OUTPUT_NAME "tsuki_rt.builtins_${arch}_osx")
+    set(BUILTIN_LIB_TARGET_NAME "clang_rt.builtins_${arch}_osx")
+    set(BUILTIN_LIB_OUTPUT_NAME "clang_rt.builtins_${arch}_osx")
   else()
-    set(BUILTIN_LIB_TARGET_NAME "tsuki_rt.builtins-${arch}")
-    set_output_name(BUILTIN_LIB_OUTPUT_NAME tsuki_rt.builtins ${arch})
+    set(BUILTIN_LIB_TARGET_NAME "clang_rt.builtins-${arch}")
+    set_output_name(BUILTIN_LIB_OUTPUT_NAME clang_rt.builtins ${arch})
   endif()
   # Normally, we can just inspect the target directly to get the sources, but if
   # we are testing an externally-built builtins library, we expect a file named

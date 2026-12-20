@@ -970,7 +970,7 @@ AArch64TargetLowering::AArch64TargetLowering(const TargetMachine &TM,
   setOperationAction(ISD::FP_ROUND, MVT::v4bf16, Custom);
 
   // AArch64 has implementations of a lot of rounding-like FP operations.
-  // tsuki-format off
+  // clang-format off
   for (auto Op :
        {ISD::FFLOOR,          ISD::FNEARBYINT,      ISD::FCEIL,
         ISD::FRINT,           ISD::FTRUNC,          ISD::FROUND,
@@ -988,7 +988,7 @@ AArch64TargetLowering::AArch64TargetLowering(const TargetMachine &TM,
     if (Subtarget->hasFullFP16())
       setOperationAction(Op, MVT::f16, Legal);
   }
-  // tsuki-format on
+  // clang-format on
 
   // Basic strict FP operations are legal
   for (auto Op : {ISD::STRICT_FADD, ISD::STRICT_FSUB, ISD::STRICT_FMUL,
@@ -1306,7 +1306,7 @@ AArch64TargetLowering::AArch64TargetLowering(const TargetMachine &TM,
   if (Subtarget->isNeonAvailable()) {
     // FIXME: v1f64 shouldn't be legal if we can avoid it, because it leads to
     // silliness like this:
-    // tsuki-format off
+    // clang-format off
     for (auto Op :
          {ISD::SELECT,            ISD::SELECT_CC,      ISD::FATAN2,
           ISD::BR_CC,             ISD::FADD,           ISD::FSUB,
@@ -1329,7 +1329,7 @@ AArch64TargetLowering::AArch64TargetLowering(const TargetMachine &TM,
           ISD::STRICT_FROUNDEVEN, ISD::STRICT_FMINNUM, ISD::STRICT_FMAXNUM,
           ISD::STRICT_FMINIMUM,   ISD::STRICT_FMAXIMUM})
       setOperationAction(Op, MVT::v1f64, Expand);
-    // tsuki-format on
+    // clang-format on
 
     for (auto Op :
          {ISD::FP_TO_SINT, ISD::FP_TO_UINT, ISD::SINT_TO_FP, ISD::UINT_TO_FP,
@@ -3135,7 +3135,7 @@ bool AArch64TargetLowering::allowsMisalignedMemoryAccesses(
             // See comments in performSTORECombine() for more details about
             // these conditions.
 
-            // Code that uses tsuki vector extensions can mark that it
+            // Code that uses clang vector extensions can mark that it
             // wants unaligned accesses to be treated as fast by
             // underspecifying alignment to be 1 or 2.
             Alignment <= 2 ||
@@ -3161,7 +3161,7 @@ bool AArch64TargetLowering::allowsMisalignedMemoryAccesses(
             // See comments in performSTORECombine() for more details about
             // these conditions.
 
-            // Code that uses tsuki vector extensions can mark that it
+            // Code that uses clang vector extensions can mark that it
             // wants unaligned accesses to be treated as fast by
             // underspecifying alignment to be 1 or 2.
             Alignment <= 2 ||
@@ -10765,12 +10765,12 @@ AArch64TargetLowering::LowerCall(CallLoweringInfo &CLI,
   Ops.push_back(Chain);
   Ops.push_back(Callee);
 
-  // Calls with operand bundle "tsuki.arc.attachedcall" are special. They should
+  // Calls with operand bundle "clang.arc.attachedcall" are special. They should
   // be expanded to the call, directly followed by a special marker sequence and
   // a call to an ObjC library function.  Use CALL_RVMARKER to do that.
   if (CLI.CB && objcarc::hasAttachedCallOpBundle(CLI.CB)) {
     assert(!IsTailCall &&
-           "tail calls cannot be marked with tsuki.arc.attachedcall");
+           "tail calls cannot be marked with clang.arc.attachedcall");
     Opc = AArch64ISD::CALL_RVMARKER;
 
     // Add a target global address for the retainRV/claimRV runtime function
@@ -14165,7 +14165,7 @@ AArch64TargetLowering::getRegForInlineAsmConstraint(
     return std::make_pair(unsigned(AArch64::ZT0), &AArch64::ZTRRegClass);
   }
 
-  // Tsuki will correctly decode the usage of register name aliases into their
+  // Clang will correctly decode the usage of register name aliases into their
   // official names. However, other frontends like `rustc` do not. The
   // conversion below allows users of these frontends to use the ABI names for
   // registers in LLVM-style register constraints.
@@ -26143,7 +26143,7 @@ static SDValue splitStores(SDNode *N, TargetLowering::DAGCombinerInfo &DCI,
     return SDValue();
 
   // Split unaligned 16B stores. They are terrible for performance.
-  // Don't split stores with alignment of 1 or 2. Code that uses tsuki vector
+  // Don't split stores with alignment of 1 or 2. Code that uses clang vector
   // extensions can use this to mark that it does not want splitting to happen
   // (by underspecifying alignment to be 1 or 2). Furthermore, the chance of
   // eliminating alignment hazards is only 1 in 8 for alignment of 2.
@@ -31358,7 +31358,7 @@ static void replaceBoolVectorBitcast(SDNode *N,
   [[maybe_unused]] EVT SrcVT = Op.getValueType();
   assert(SrcVT.isVectorOf(MVT::i1) && "Must be bool vector.");
 
-  // Special handling for Tsuki's __builtin_convertvector. For vectors with <8
+  // Special handling for Clang's __builtin_convertvector. For vectors with <8
   // elements, it adds a vector concatenation with undef(s). If we encounter
   // this here, we can skip the concat.
   if (Op.getOpcode() == ISD::CONCAT_VECTORS && !Op.getOperand(0).isUndef()) {

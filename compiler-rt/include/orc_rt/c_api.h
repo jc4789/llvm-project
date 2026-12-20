@@ -20,11 +20,11 @@
 #include <string.h>
 
 /* Helper to suppress strict prototype warnings. */
-#ifdef __tsuki__
+#ifdef __clang__
 #define ORC_RT_C_STRICT_PROTOTYPES_BEGIN                                       \
-  _Pragma("tsuki diagnostic push")                                             \
-      _Pragma("tsuki diagnostic error \"-Wstrict-prototypes\"")
-#define ORC_RT_C_STRICT_PROTOTYPES_END _Pragma("tsuki diagnostic pop")
+  _Pragma("clang diagnostic push")                                             \
+      _Pragma("clang diagnostic error \"-Wstrict-prototypes\"")
+#define ORC_RT_C_STRICT_PROTOTYPES_END _Pragma("clang diagnostic pop")
 #else
 #define ORC_RT_C_STRICT_PROTOTYPES_BEGIN
 #define ORC_RT_C_STRICT_PROTOTYPES_END

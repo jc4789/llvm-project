@@ -2790,7 +2790,7 @@ GetPltEntrySizeAndOffset(const ELFSectionHeader *rel_hdr,
                          const ELFSectionHeader *plt_hdr) {
   const elf_xword num_relocations = rel_hdr->sh_size / rel_hdr->sh_entsize;
 
-  // Tsuki 3.3 sets entsize to 4 for 32-bit binaries, but the plt entries are
+  // Clang 3.3 sets entsize to 4 for 32-bit binaries, but the plt entries are
   // 16 bytes. So round the entsize up by the alignment if addralign is set.
   elf_xword plt_entsize =
       plt_hdr->sh_addralign

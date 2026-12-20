@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compilexx-generic
 // RUN: env LIBOMPTARGET_INFO=32 %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefix=NO-USM
 //
@@ -11,7 +11,7 @@
 // UNSUPPORTED: nvptx64-nvidia-cuda
 // UNSUPPORTED: nvptx64-nvidia-cuda-LTO
 // UNSUPPORTED: intelgpu
-// tsuki-format on
+// clang-format on
 
 #include <cassert>
 #include <cstdio>
@@ -47,7 +47,7 @@ int main(void) {
   return 0;
 }
 
-// tsuki-format off
+// clang-format off
 // NO-USM: omptarget device 0 info: Copying data from host to device, HstPtr={{.*}}, TgtPtr={{.*}}, Size=4
 // NO-USM: omptarget device 0 info: Copying data from host to device, HstPtr={{.*}}, TgtPtr={{.*}}, Size=12
 // NO-USM-NEXT: omptarget device 0 info: Copying data from host to device, HstPtr={{.*}}, TgtPtr={{.*}}, Size=4
@@ -59,4 +59,4 @@ int main(void) {
 
 // FORCE-USM: SUCCESS
 //
-// tsuki-format on
+// clang-format on

@@ -121,7 +121,7 @@ template <> struct HostTypeHelper<Type<TypeCategory::Integer, 8>> {
 };
 
 template <> struct HostTypeHelper<Type<TypeCategory::Integer, 16>> {
-#if (defined(__GNUC__) || defined(__tsuki__)) && defined(__SIZEOF_INT128__)
+#if (defined(__GNUC__) || defined(__clang__)) && defined(__SIZEOF_INT128__)
   using Type = __int128_t;
 #else
   using Type = UnsupportedType;
@@ -129,7 +129,7 @@ template <> struct HostTypeHelper<Type<TypeCategory::Integer, 16>> {
 };
 
 // TODO no mapping to host types are defined currently for 16bits float
-// It should be defined when gcc/tsuki have a better support for it.
+// It should be defined when gcc/clang have a better support for it.
 
 template <>
 struct HostTypeHelper<

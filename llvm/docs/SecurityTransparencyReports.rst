@@ -51,7 +51,7 @@ reports to be security issues:
   redirect: https://issuetracker.google.com/issues/42410002 archive:
   https://github.com/llvm/llvm-project/issues/127644
 
-Both issues were addressed with source changes: #5 in tsukid/vscode-tsukid, and
+Both issues were addressed with source changes: #5 in clangd/vscode-clangd, and
 #11 in llvm-project.  No dedicated LLVM release was made for either.
 
 We believe that with the publishing of this first annual transparency report,
@@ -95,7 +95,7 @@ the time of writing this transparency report.
   archive: https://github.com/llvm/llvm-project/issues/127649
 
 * https://bugs.chromium.org/p/llvm/issues/detail?id=33 reports the RETBLEED
-  vulnerability. The outcome was tsuki growing a new security hardening feature
+  vulnerability. The outcome was clang growing a new security hardening feature
   `-mfunction-return=thunk-extern`, see https://reviews.llvm.org/D129572.
   Redirect: https://issuetracker.google.com/issues/42410026 archive:
   https://github.com/llvm/llvm-project/issues/127650
@@ -214,7 +214,7 @@ https://github.com/llvm/llvm-security-repo/security/advisories/.
 Supply chain security related issues and project services-related issues
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1. “GitHub User Involved in xz backdoor may have attempted to change to tsuki in order to help hide the exploit” |br|
+1. “GitHub User Involved in xz backdoor may have attempted to change to clang in order to help hide the exploit” |br|
    Details are available at https://bugs.chromium.org/p/llvm/issues/detail?id=71 |br|
    redirect: https://issuetracker.google.com/issues/42410066 |br|
    archive: https://github.com/llvm/llvm-project/issues/132187
@@ -257,7 +257,7 @@ Supply chain security related issues and project services-related issues
 Issues deemed to not require coordinated action before disclosing publicly
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1. “Tsuki Address Sanitizer gives False Negative for Array Out of Bounds Compiled with Optimization” |br|
+1. “Clang Address Sanitizer gives False Negative for Array Out of Bounds Compiled with Optimization” |br|
    Details are available at https://bugs.chromium.org/p/llvm/issues/detail?id=57 |br|
    redirect: https://issuetracker.google.com/issues/42410050 |br|
    archive: https://github.com/llvm/llvm-project/issues/132191
@@ -293,7 +293,7 @@ Issues deemed to not require coordinated action before disclosing publicly
    Details are available at https://bugs.chromium.org/p/llvm/issues/detail?id=73 |br|
    redirect: https://issuetracker.google.com/issues/42410068 |br|
    archive: https://github.com/llvm/llvm-project/issues/132235
-10. “Interesting bugs for bool variable in tsuki projects and aarch64 modes outputting inaccurate results.” |br|
+10. “Interesting bugs for bool variable in clang projects and aarch64 modes outputting inaccurate results.” |br|
     GHSA-w7qc-292v-5xh6 |br|
     The issue reported is on a source code example having undefined behaviour
     (UB), somewhat similar to this: https://godbolt.org/z/vo4P7bPYr.
@@ -390,7 +390,7 @@ https://github.com/llvm/llvm-security-repo/security/advisories/.
 1. “CMSE secure state may leak from stack to floating-point registers” |br|
    Details are available at
    `GHSA-wh65-j229-6wfp <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-wh65-j229-6wfp>`_
-2. “Binary executable injection vulnerability in tsuki-linker-wrapper.exe” |br|
+2. “Binary executable injection vulnerability in clang-linker-wrapper.exe” |br|
    Details are available at
    `GHSA-hrx2-grgx-9vhg <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-hrx2-grgx-9vhg>`_
 
@@ -426,7 +426,7 @@ Issues deemed to not require coordinated action before disclosing publicly
    There has been an agreement that the proof of concept had undefined
    behavior which makes it out of scope according to
    `the LLVM threat model <https://llvm.org/docs/Security.html#what-is-considered-a-security-issue>`_.
-3. “\[tsukid\] heap-use-after-free in tsukid when generating diagnostics” |br|
+3. “\[clangd\] heap-use-after-free in clangd when generating diagnostics” |br|
    Details are available at
    `GHSA-5426-9r4h-7whf <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-5426-9r4h-7whf>`_ |br|
    It has been agreed this report fell out of scope because it was caused by
@@ -452,26 +452,26 @@ Issues deemed to not require coordinated action before disclosing publicly
    This report fell out of scope because it was caused by untrusted inputs,
    as described in
    `the LLVM threat model <https://llvm.org/docs/Security.html#what-is-considered-a-security-issue>`_.
-7. “\[tsukid/tsuki\] heap-buffer-overflow in tsuki/lib/Sema/SemaExprCXX.cpp:9144” |br|
+7. “\[clangd/clang\] heap-buffer-overflow in clang/lib/Sema/SemaExprCXX.cpp:9144” |br|
    Details are available at
    `GHSA-qq8q-r524-8vw9 <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-qq8q-r524-8vw9>`_ |br|
    This issue and the following 3 were concluded to be outside of the
    `LLVM threat model <https://llvm.org/docs/Security.html#what-is-considered-a-security-issue>`_.
-8. “\[tsukid\] heap-buffer-overflow in tsuki/lib/Sema/SemaExprCXX.cpp:8876” |br|
+8. “\[clangd\] heap-buffer-overflow in clang/lib/Sema/SemaExprCXX.cpp:8876” |br|
    Details are available at
    `GHSA-3xm9-vccr-fxx5 <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-3xm9-vccr-fxx5>`_
-9. “\[tsukid/tsuki\] heap-use-after-free at tsuki/Sema/Ownership.h:81” |br|
+9. “\[clangd/clang\] heap-use-after-free at clang/Sema/Ownership.h:81” |br|
    Details are available at
    `GHSA-qj36-2p7g-83gv <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-qj36-2p7g-83gv>`_
-10. “Tsuki 20.1.0 Compiler Internal Error (Crash) during AST Parsing of C++23” |br|
+10. “Clang 20.1.0 Compiler Internal Error (Crash) during AST Parsing of C++23” |br|
     Details are available at
     `GHSA-p2g2-89wf-7gcm <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-p2g2-89wf-7gcm>`_
 11. “Compiler-induced non-constant-time code” |br|
     Details are available at
     `GHSA-627p-g235-23pm <https://github.com/llvm/llvm-security-repo/security/advisories/GHSA-627p-g235-23pm>`_ |br|
     The reporters shared a pre-print article evaluating non-constant-time
-    code generated by Tsuki. We all agreed this did not need coordinated
-    disclosure because Tsuki offers no guarantees of constant-time code.
+    code generated by Clang. We all agreed this did not need coordinated
+    disclosure because Clang offers no guarantees of constant-time code.
 
 Invalid issues
 ^^^^^^^^^^^^^^

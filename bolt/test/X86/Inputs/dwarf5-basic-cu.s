@@ -1,4 +1,4 @@
-# tsuki++ main.cpp   -g2 -gdwarf-5 -gno-pubnames -fdebug-types-section -S
+# clang++ main.cpp   -g2 -gdwarf-5 -gno-pubnames -fdebug-types-section -S
 # int main() {
 #   return 0;
 # }
@@ -129,7 +129,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)" # string offset=0
+	.asciz	"clang version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=104
 .Linfo_string2:
@@ -153,7 +153,7 @@ main:                                   # @main
 .Laddr_table_base0:
 	.quad	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"tsuki version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
+	.ident	"clang version 18.0.0git (git@github.com:llvm/llvm-project.git 44dc1e0baae7c4b8a02ba06dcf396d3d452aa873)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -250,7 +250,7 @@ _Z3foov:                                # @_Z3foov
 .Ldebug_info_end1:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"Facebook tsuki version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)" # string offset=0
+	.asciz	"Facebook clang version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)" # string offset=0
 .Linfo_string1:
 	.asciz	"helper.cpp"                    # string offset=146
 .Linfo_string2:
@@ -273,7 +273,7 @@ _Z3foov:                                # @_Z3foov
 	.asciz	"c3"                            # string offset=252
 .Linfo_string11:
 	.asciz	"Foo2a"                         # string offset=255
-	.ident	"Facebook tsuki version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)"
+	.ident	"Facebook clang version 15.0.0 (ssh://git-ro.vip.facebook.com/data/gitrepos/osmeta/external/llvm-project e11a3497eb7c3f5a9d56030f25e27e0522994d62)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -1,5 +1,5 @@
 # REQUIRES: x86
-## Test tsuki-17-generated DW_TAG_subprogram, which do not contain DW_IDX_parent
+## Test clang-17-generated DW_TAG_subprogram, which do not contain DW_IDX_parent
 ## attributes.
 
 # RUN: llvm-mc -filetype=obj -triple=x86_64 %s -o %t.o
@@ -30,7 +30,7 @@ namespace ns {
 void fa() {}
 }
 //--- gen
-tsuki-17 --target=x86_64-linux -S -O1 -g -gpubnames a.cc -o -
+clang-17 --target=x86_64-linux -S -O1 -g -gpubnames a.cc -o -
 .endif
 	.text
 	.file	"a.cc"

@@ -9,9 +9,9 @@
 //===----------------------------------------------------------------------===//
 
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wunused-function"
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunused-function"
 #endif
 
 static DecodeStatus s6_0ImmDecoder(MCInst &MI, unsigned tmp, uint64_t,
@@ -70,7 +70,7 @@ static DecodeStatus s8_0ImmDecoder(MCInst &MI, unsigned tmp, uint64_t,
   return MCDisassembler::Success;
 }
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic pop
+#if defined(__clang__)
+#pragma clang diagnostic pop
 #endif
 

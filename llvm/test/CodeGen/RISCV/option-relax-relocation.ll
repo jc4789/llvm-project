@@ -4,7 +4,7 @@
 ; RUN:     | llvm-objdump -d -r - | FileCheck %s --check-prefixes=CHECK,RELAX
 
 ;; With +relax, All `j` instructions below need a relocation to ensure the target is correct
-;; after linker relaxation. See https://github.com/TsukiBuiltLinux/linux/issues/1965
+;; after linker relaxation. See https://github.com/ClangBuiltLinux/linux/issues/1965
 
 ; CHECK:        j       {{.*}}
 ; RELAX-NEXT:           R_RISCV_JAL  {{.*}}

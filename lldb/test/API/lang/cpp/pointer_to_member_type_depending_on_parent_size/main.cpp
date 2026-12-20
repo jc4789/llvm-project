@@ -1,4 +1,4 @@
-// This class just serves as an indirection between LLDB and Tsuki. LLDB might
+// This class just serves as an indirection between LLDB and Clang. LLDB might
 // be tempted to check the member type of DependsOnParam2 for whether it's
 // in some 'currently-loading' state before trying to produce the record layout.
 // By inheriting from ToLayout this will make LLDB just check if
@@ -19,13 +19,13 @@ struct ToLayout {
   // type should cause a test failure (as we aren't done parsing ToLayout
   // at this point).
   int DependsOnParam2<ToLayout>::* pointer_to_member_member;
-  // Some dummy member variable. This is only there so that Tsuki can detect
+  // Some dummy member variable. This is only there so that Clang can detect
   // that the record layout is inconsistent (i.e., the number of fields in the
   // layout doesn't fit to the fields in the declaration).
   int some_member;
 };
 
-// Emit the definition of DependsOnParam2<ToLayout>. It seems Tsuki won't
+// Emit the definition of DependsOnParam2<ToLayout>. It seems Clang won't
 // emit the definition of a class template if it's only used in the class part
 // of a pointer-to-member type.
 DependsOnParam2<ToLayout> x;

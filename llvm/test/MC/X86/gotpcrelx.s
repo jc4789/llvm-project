@@ -148,7 +148,7 @@ xor xor@GOTPCREL(%rip), %r16
 # COMMON-NEXT: ]
 
 .section .norelax,"ax",@progbits
-## Tsuki may emit this expression to load the high 32-bit of the GOT entry.
+## Clang may emit this expression to load the high 32-bit of the GOT entry.
 ## Don't emit R_X86_64_GOTPCRELX.
 movl mov@GOTPCREL+4(%rip), %eax
 ## Don't emit R_X86_64_GOTPCRELX.

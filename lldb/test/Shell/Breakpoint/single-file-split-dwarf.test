@@ -20,7 +20,7 @@
 # }
 #
 # Invocation used to produce .o file was:
-# tsuki test.cpp -gdwarf-5 -gsplit-dwarf=single -c -o test.o -v
+# clang test.cpp -gdwarf-5 -gsplit-dwarf=single -c -o test.o -v
 #
 # The full invocation used to produce the executable was:
 # "/usr/local/bin/ld" -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker

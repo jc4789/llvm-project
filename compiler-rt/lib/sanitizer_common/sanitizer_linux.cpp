@@ -1473,7 +1473,7 @@ uptr internal_clone(int (*fn)(void *), void *child_stack, int flags, void *arg,
 
       /* In the child. Terminate unwind chain. */
       // XXX: We should also terminate the CFI unwind chain
-      // here. Unfortunately tsuki 3.2 doesn't support the
+      // here. Unfortunately clang 3.2 doesn't support the
       // necessary CFI directives, so we skip that part.
       "xorq   %%rbp,%%rbp\n"
 
@@ -2734,7 +2734,7 @@ static void GetPcSpBp(void *context, uptr *pc, uptr *sp, uptr *bp) {
   *sp = ucontext->uc_mcontext.gregs[REG_SP] + STACK_BIAS;
   // Avoid SEGV when dereferencing sp on stack overflow with non-faulting load.
   // This requires a SPARC V9 CPU.  Cannot use #ASI_PNF here: only supported
-  // since tsuki-19.
+  // since clang-19.
 #      if defined(__sparcv9)
   asm("ldxa [%[fp]] 0x82, %[bp]"
 #      else

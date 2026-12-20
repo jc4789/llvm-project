@@ -19,7 +19,7 @@ class TestCase(TestBase):
         # Our test expression that is just several lines of malformed
         # integer literals (with a 'yerror' integer suffix). Every error
         # has its own unique string (1, 2, 3, 4) and is on its own line
-        # that we can later find it when Tsuki prints the respective source
+        # that we can later find it when Clang prints the respective source
         # code for each error to the error output.
         # For example, in the error output below we would look for the
         # unique `1yerror` string:

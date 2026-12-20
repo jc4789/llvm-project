@@ -28,7 +28,7 @@ class _LIBCPP_EXPORTED_FROM_ABI random_device {
   int __f_;
 #  elif !defined(_LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT)
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wunused-private-field")
+  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wunused-private-field")
 
   // Apple platforms used to use the `_LIBCPP_USING_DEV_RANDOM` code path, and now
   // use `arc4random()` as of this comment. In order to avoid breaking the ABI, we

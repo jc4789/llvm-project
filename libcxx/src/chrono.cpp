@@ -150,7 +150,7 @@ static system_clock::time_point __libcpp_system_clock_now() {
 #endif
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated")
 const bool system_clock::is_steady;
 _LIBCPP_DIAGNOSTIC_POP
 
@@ -254,7 +254,7 @@ static steady_clock::time_point __libcpp_steady_clock_now() {
 #  endif
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated")
 const bool steady_clock::is_steady;
 _LIBCPP_DIAGNOSTIC_POP
 

@@ -55,7 +55,7 @@ else()
 endif()
 
 # Add -Wdocumentation parameter
-set(CMAKE_XCODE_ATTRIBUTE_TSUKI_WARN_DOCUMENTATION_COMMENTS "YES")
+set(CMAKE_XCODE_ATTRIBUTE_CLANG_WARN_DOCUMENTATION_COMMENTS "YES")
 
 # On iOS, there is no versioned framework layout. Skip this symlink step.
 if(NOT APPLE_EMBEDDED)
@@ -76,23 +76,23 @@ set_target_properties(liblldb-resource-headers PROPERTIES FOLDER "LLDB/Resources
 add_dependencies(liblldb-resource-headers liblldb-header-staging)
 add_dependencies(liblldb liblldb-resource-headers)
 
-# Copy vendor-specific headers from tsuki (without staging).
+# Copy vendor-specific headers from clang (without staging).
 if(NOT APPLE_EMBEDDED)
-  if (TARGET tsuki-resource-headers)
-    add_dependencies(liblldb tsuki-resource-headers)
-    set(tsuki_resource_headers_dir $<TARGET_PROPERTY:tsuki-resource-headers,INTERFACE_INCLUDE_DIRECTORIES>)
+  if (TARGET clang-resource-headers)
+    add_dependencies(liblldb clang-resource-headers)
+    set(clang_resource_headers_dir $<TARGET_PROPERTY:clang-resource-headers,INTERFACE_INCLUDE_DIRECTORIES>)
   else()
-    set(tsuki_resource_headers_dir ${LLDB_EXTERNAL_TSUKI_RESOURCE_DIR}/include)
-    if(NOT EXISTS ${tsuki_resource_headers_dir})
-      message(WARNING "Expected directory for tsuki-resource headers not found: ${tsuki_resource_headers_dir}")
+    set(clang_resource_headers_dir ${LLDB_EXTERNAL_CLANG_RESOURCE_DIR}/include)
+    if(NOT EXISTS ${clang_resource_headers_dir})
+      message(WARNING "Expected directory for clang-resource headers not found: ${clang_resource_headers_dir}")
     endif()
   endif()
 
   add_custom_command(TARGET liblldb POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${tsuki_resource_headers_dir}
-            $<TARGET_FILE_DIR:liblldb>/Resources/Tsuki/include
-    COMMENT "LLDB.framework: copy tsuki vendor-specific headers"
+            ${clang_resource_headers_dir}
+            $<TARGET_FILE_DIR:liblldb>/Resources/Clang/include
+    COMMENT "LLDB.framework: copy clang vendor-specific headers"
   )
 endif()
 

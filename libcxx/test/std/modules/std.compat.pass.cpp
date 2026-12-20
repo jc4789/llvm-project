@@ -13,7 +13,7 @@
 
 // A minimal test to validate import works.
 
-// C++20 modules are incompatible with Tsuki modules
+// C++20 modules are incompatible with Clang modules
 // ADDITIONAL_COMPILE_FLAGS: -fno-modules
 
 // MODULE_DEPENDENCIES: std.compat

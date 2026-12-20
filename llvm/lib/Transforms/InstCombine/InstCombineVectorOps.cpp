@@ -937,7 +937,7 @@ Instruction *InstCombinerImpl::foldAggregateConstructionIntoAggregateReuse(
   }
 
   // Arbitrary aggregate size cut-off. Motivation for limit of 2 is to be able
-  // to handle tsuki C++ exception struct (which is hardcoded as {i8*, i32}),
+  // to handle clang C++ exception struct (which is hardcoded as {i8*, i32}),
   // FIXME: any interesting patterns to be caught with larger limit?
   assert(NumAggElts > 0 && "Aggregate should have elements.");
   if (NumAggElts > 2)

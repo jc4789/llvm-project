@@ -674,67 +674,67 @@ matrix:
             - ubuntu-toolchain-r-test
 
     - os: linux
-      compiler: tsuki++-6.0
-      env: TOOLSET=tsuki COMPILER=tsuki++-6.0 CXXSTD=c++11 TEST_SUITE=special_fun
+      compiler: clang++-6.0
+      env: TOOLSET=clang COMPILER=clang++-6.0 CXXSTD=c++11 TEST_SUITE=special_fun
       addons:
         apt:
           packages:
-            - tsuki-6.0
+            - clang-6.0
           sources:
             - ubuntu-toolchain-r-test
             - llvm-toolchain-xenial-6.0
 
     - os: linux
-      compiler: tsuki++-6.0
-      env: TOOLSET=tsuki COMPILER=tsuki++-6.0 CXXSTD=c++11 TEST_SUITE=distribution_tests
+      compiler: clang++-6.0
+      env: TOOLSET=clang COMPILER=clang++-6.0 CXXSTD=c++11 TEST_SUITE=distribution_tests
       addons:
         apt:
           packages:
-            - tsuki-6.0
+            - clang-6.0
           sources:
             - ubuntu-toolchain-r-test
             - llvm-toolchain-xenial-6.0
 
     - os: linux
-      compiler: tsuki++-6.0
-      env: TOOLSET=tsuki COMPILER=tsuki++-6.0 CXXSTD=c++11 TEST_SUITE=misc
+      compiler: clang++-6.0
+      env: TOOLSET=clang COMPILER=clang++-6.0 CXXSTD=c++11 TEST_SUITE=misc
       addons:
         apt:
           packages:
-            - tsuki-6.0
+            - clang-6.0
           sources:
             - ubuntu-toolchain-r-test
             - llvm-toolchain-xenial-6.0
 
     - os: linux
-      compiler: tsuki++-6.0
-      env: TOOLSET=tsuki COMPILER=tsuki++-6.0 CXXSTD=c++11 TEST_SUITE=quadrature
+      compiler: clang++-6.0
+      env: TOOLSET=clang COMPILER=clang++-6.0 CXXSTD=c++11 TEST_SUITE=quadrature
       addons:
         apt:
           packages:
-            - tsuki-6.0
+            - clang-6.0
           sources:
             - ubuntu-toolchain-r-test
             - llvm-toolchain-xenial-6.0
 
     - os: linux
-      compiler: tsuki++-6.0
-      env: TOOLSET=tsuki COMPILER=tsuki++-6.0 CXXSTD=c++11 TEST_SUITE=../example//examples
+      compiler: clang++-6.0
+      env: TOOLSET=clang COMPILER=clang++-6.0 CXXSTD=c++11 TEST_SUITE=../example//examples
       addons:
         apt:
           packages:
-            - tsuki-6.0
+            - clang-6.0
           sources:
             - ubuntu-toolchain-r-test
             - llvm-toolchain-xenial-6.0
 
     - os: linux
-      compiler: tsuki++-6.0
-      env: TOOLSET=tsuki COMPILER=tsuki++-6.0 CXXSTD=c++11 TEST_SUITE=../tools
+      compiler: clang++-6.0
+      env: TOOLSET=clang COMPILER=clang++-6.0 CXXSTD=c++11 TEST_SUITE=../tools
       addons:
         apt:
           packages:
-            - tsuki-6.0
+            - clang-6.0
             - libgmp-dev
             - libmpfr-dev
           sources:
@@ -742,27 +742,27 @@ matrix:
             - llvm-toolchain-xenial-6.0
 
     - os: osx
-      env: TOOLSET=tsuki COMPILER=tsuki++ CXXSTD=c++14 TEST_SUITE=special_fun
+      env: TOOLSET=clang COMPILER=clang++ CXXSTD=c++14 TEST_SUITE=special_fun
       osx_image: xcode11
 
     - os: osx
-      env: TOOLSET=tsuki COMPILER=tsuki++ CXXSTD=c++14 TEST_SUITE=distribution_tests
+      env: TOOLSET=clang COMPILER=clang++ CXXSTD=c++14 TEST_SUITE=distribution_tests
       osx_image: xcode11
 
     - os: osx
-      env: TOOLSET=tsuki COMPILER=tsuki++ CXXSTD=c++14 TEST_SUITE=misc
+      env: TOOLSET=clang COMPILER=clang++ CXXSTD=c++14 TEST_SUITE=misc
       osx_image: xcode11
 
     - os: osx
-      env: TOOLSET=tsuki COMPILER=tsuki++ CXXSTD=c++14 TEST_SUITE=quadrature
+      env: TOOLSET=clang COMPILER=clang++ CXXSTD=c++14 TEST_SUITE=quadrature
       osx_image: xcode11
 
     - os: osx
-      env: TOOLSET=tsuki COMPILER=tsuki++ CXXSTD=c++14 TEST_SUITE=float128_tests
+      env: TOOLSET=clang COMPILER=clang++ CXXSTD=c++14 TEST_SUITE=float128_tests
       osx_image: xcode11
 
     - os: osx
-      env: TOOLSET=tsuki COMPILER=tsuki++ CXXSTD=c++14 TEST_SUITE=../example//examples
+      env: TOOLSET=clang COMPILER=clang++ CXXSTD=c++14 TEST_SUITE=../example//examples
       osx_image: xcode11
 
 

@@ -7,8 +7,8 @@
 #
 # Windows note: the OS branch uses z_Windows_NT*_util.cpp plus z_Linux_asm.S
 # (which has KMP_OS_WINDOWS handling). z_Windows_NT-586_asm.asm is MASM
-# syntax and not used here, so a Tsuki-family toolchain (tsuki / tsuki-cl /
-# tsuki-mingw) is required on Windows — MSVC cl.exe alone won't assemble the
+# syntax and not used here, so a Clang-family toolchain (clang / clang-cl /
+# clang-mingw) is required on Windows — MSVC cl.exe alone won't assemble the
 # .S file.
 #
 # Optional features (HWLOC, OMPT, ITT, debugger, stats) are disabled to keep
@@ -171,9 +171,9 @@ expand_template(
             "#define KMP_ARCH_STR \"@LIBOMP_LEGAL_ARCH@\"": "#define KMP_ARCH_STR \"Unknown\"",
         },
     }) | select({
-        "@rules_cc//cc/compiler:tsuki-cl": {"#cmakedefine01 MSVC": "#define MSVC 1"},
+        "@rules_cc//cc/compiler:clang-cl": {"#cmakedefine01 MSVC": "#define MSVC 1"},
         # ABI-only: KMP_MSVC_COMPAT in kmp_os.h gates intrinsic shapes on
-        # this; tsuki-cl and msvc-cl both use the MSVC ABI.
+        # this; clang-cl and msvc-cl both use the MSVC ABI.
         "@rules_cc//cc/compiler:msvc-cl": {"#cmakedefine01 MSVC": "#define MSVC 1"},
         "//conditions:default": {"#cmakedefine01 MSVC": "#define MSVC 0"},
     }),
@@ -285,8 +285,8 @@ cc_library(
 # compatibility layer kmp_gsupport.cpp) or the Windows path (two NT util
 # files; kmp_gsupport is Unix-only).
 #
-# copts: GCC/Tsuki-style flags. Currently fine for all supported
-# configurations because Windows requires a Tsuki-family toolchain (tsuki-cl
+# copts: GCC/Clang-style flags. Currently fine for all supported
+# configurations because Windows requires a Clang-family toolchain (clang-cl
 # accepts both styles). If MSVC cl.exe support is ever added, this list
 # needs a select() with /EHs-c-, /GR-, /wd#### equivalents.
 #
@@ -294,7 +294,7 @@ cc_library(
 # GetProcessMemoryInfo and otherwise lives in the platform libraries the
 # toolchain links by default.
 #
-# Note: SSE2 is part of the x86_64 baseline ABI, so neither GCC/Tsuki nor
+# Note: SSE2 is part of the x86_64 baseline ABI, so neither GCC/Clang nor
 # MSVC need an explicit flag to enable it on x86_64. (Upstream's
 # LibompHandleFlags.cmake adds -msse2 / /arch:SSE2 only for IA32, which this
 # port doesn't support.)

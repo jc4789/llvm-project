@@ -22,7 +22,7 @@
 #include "lldb/Utility/StructuredData.h"
 #include "lldb/lldb-private-enumerations.h"
 
-class DWARFASTParserTsuki;
+class DWARFASTParserClang;
 
 namespace lldb_private::plugin {
 namespace dwarf {
@@ -129,7 +129,7 @@ public:
   std::vector<std::unique_ptr<CallEdge>>
   ParseCallEdgesInFunction(UserID func_id) override;
 
-  void DumpTsukiAST(Stream &s, llvm::StringRef filter,
+  void DumpClangAST(Stream &s, llvm::StringRef filter,
                     bool show_color) override;
 
   lldb_private::ModuleSpecList GetSeparateDebugInfoFiles() override;
@@ -154,7 +154,7 @@ protected:
   enum { kHaveInitializedOSOs = (1 << 0), kNumFlags };
 
   friend class DebugMapModule;
-  friend class ::DWARFASTParserTsuki;
+  friend class ::DWARFASTParserClang;
   friend class DWARFCompileUnit;
   friend class SymbolFileDWARF;
   struct OSOInfo {

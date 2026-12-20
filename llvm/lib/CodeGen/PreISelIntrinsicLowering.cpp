@@ -181,7 +181,7 @@ static bool lowerObjCCall(Function &F, RTLIB::LibcallImpl NewFn,
     if (CB->getCalledFunction() != &F) {
       assert(objcarc::getAttachedARCFunction(CB) == &F &&
              "use expected to be the argument of operand bundle "
-             "\"tsuki.arc.attachedcall\"");
+             "\"clang.arc.attachedcall\"");
       U.set(FCache.getCallee());
       continue;
     }

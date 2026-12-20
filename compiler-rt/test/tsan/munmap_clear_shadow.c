@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan %s -o %t && %run %t | FileCheck %s
+// RUN: %clang_tsan %s -o %t && %run %t | FileCheck %s
 
 // In these systems, the behavior of ReleaseMemoryPagesToOS is madvise(beg, end, MADV_FREE),
 // which tags the relevant pages as 'FREE' and does not release them immediately.

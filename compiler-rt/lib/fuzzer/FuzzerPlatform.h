@@ -72,7 +72,7 @@
 #error "Support for your platform has not been implemented"
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 // MSVC compiler is being used.
 #define LIBFUZZER_MSVC 1
 #else
@@ -97,7 +97,7 @@
 #define ATTRIBUTE_TARGET_POPCNT
 #endif
 
-#ifdef __tsuki__ // avoid gcc warning.
+#ifdef __clang__ // avoid gcc warning.
 #if __has_attribute(no_sanitize)
 #define ATTRIBUTE_NO_SANITIZE_MEMORY __attribute__((no_sanitize("memory")))
 #else
@@ -107,7 +107,7 @@
 #else
 #define ATTRIBUTE_NO_SANITIZE_MEMORY
 #define ALWAYS_INLINE
-#endif // __tsuki__
+#endif // __clang__
 
 #if LIBFUZZER_WINDOWS
 #define ATTRIBUTE_NO_SANITIZE_ADDRESS

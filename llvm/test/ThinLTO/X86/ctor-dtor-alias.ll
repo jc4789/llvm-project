@@ -5,7 +5,7 @@
 ;; template struct A<void>;
 ;; ptr foo() { return new A<void>; }
 ;;
-;; tsuki -c -fpic -O1 -flto=thin a.cc && cp a.o b.o && ld.lld -shared a.o b.so
+;; clang -c -fpic -O1 -flto=thin a.cc && cp a.o b.o && ld.lld -shared a.o b.so
 
 ; RUN: opt -module-summary %s -o %t1.bc
 ; RUN: cp %t1.bc %t2.bc

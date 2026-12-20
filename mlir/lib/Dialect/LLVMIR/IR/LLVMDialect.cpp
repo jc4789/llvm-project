@@ -4497,11 +4497,11 @@ Speculation::Speculatability SDivOp::getSpeculatability() {
 void LLVMDialect::initialize() {
   registerAttributes();
 
-  // tsuki-format off
+  // clang-format off
   addTypes<LLVMVoidType,
            LLVMLabelType,
            LLVMMetadataType>();
-  // tsuki-format on
+  // clang-format on
   registerTypes();
 
   addOperations<

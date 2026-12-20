@@ -6,15 +6,15 @@ REQUIRES: ld.lld, llvm-ar
 RUN: rm -rf %t && split-file %s %t && mkdir %t/📁 && cd %t/📁
 
 # Compile bitcode. -O2 is required for cross-module importing.
-RUN: %tsuki --target=x86_64-linux-gnu -O2 -flto=thin -c ../α.c ../β.c ../δ.c
-RUN: %tsuki --target=x86_64-linux-gnu -O2 -flto=thin -ffat-lto-objects -c ../γ.c
+RUN: %clang --target=x86_64-linux-gnu -O2 -flto=thin -c ../α.c ../β.c ../δ.c
+RUN: %clang --target=x86_64-linux-gnu -O2 -flto=thin -ffat-lto-objects -c ../γ.c
 
 # Create an archive and a thin archive.
 RUN: llvm-ar rcs 🎁.a α.o
 RUN: llvm-ar rcsT 📦.a β.o
 
 # Build with DTLTO.
-RUN: %tsuki --target=x86_64-linux-gnu -O2 -flto=thin -ffat-lto-objects \
+RUN: %clang --target=x86_64-linux-gnu -O2 -flto=thin -ffat-lto-objects \
 RUN:   -fuse-ld=lld -nostdlib -shared -fthinlto-distributor=%python \
 RUN:   -Xthinlto-distributor=%llvm_src_root/utils/dtlto/local.py \
 RUN:   -Wl,--save-temps -Wl,--whole-archive 🎁.a 📦.a γ.o δ.o -o 💾.so

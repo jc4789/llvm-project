@@ -55,7 +55,7 @@ void dumpPreFIRTree(CompilerInstance &ci) {
     lower::dumpPFT(llvm::outs(), *ast);
   } else {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "Pre FIR Tree is NULL.");
+        clang::DiagnosticsEngine::Error, "Pre FIR Tree is NULL.");
     ci.getDiagnostics().Report(diagID);
   }
 }
@@ -99,7 +99,7 @@ void debugMeasureParseTree(CompilerInstance &ci, llvm::StringRef filename) {
        (ci.getInvocation().getWarnAsErr() ||
         ci.getParsing().messages().AnyFatalError()))) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "Could not parse %0");
+        clang::DiagnosticsEngine::Error, "Could not parse %0");
     ci.getDiagnostics().Report(diagID) << filename;
 
     ci.getParsing().messages().Emit(llvm::errs(), ci.getAllCookedSources());

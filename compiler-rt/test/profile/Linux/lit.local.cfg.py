@@ -23,18 +23,18 @@ def is_gold_linker_available():
     if not "-plugin" in ld_out:
         return False
 
-    # config.tsuki is not guaranteed to be just the executable!
-    tsuki_cmd = subprocess.Popen(
-        " ".join([config.tsuki, "-fuse-ld=gold", "-xc", "-"]),
+    # config.clang is not guaranteed to be just the executable!
+    clang_cmd = subprocess.Popen(
+        " ".join([config.clang, "-fuse-ld=gold", "-xc", "-"]),
         shell=True,
         universal_newlines=True,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    tsuki_err = tsuki_cmd.communicate("int main() { return 0; }")[1]
+    clang_err = clang_cmd.communicate("int main() { return 0; }")[1]
 
-    if not "invalid linker" in tsuki_err:
+    if not "invalid linker" in clang_err:
         return True
 
     return False

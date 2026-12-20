@@ -232,7 +232,7 @@ For more implementation details, see
 ### Registering passes as plugins
 
 LLVM provides a mechanism to register pass plugins within various tools like
-`tsuki` or `opt`. A pass plugin can add passes to default optimization
+`clang` or `opt`. A pass plugin can add passes to default optimization
 pipelines or to be manually run via tools like `opt`.  For more information,
 see {doc}`NewPassManager`.
 

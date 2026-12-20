@@ -4,4 +4,4 @@
 #error unsupported
 #endif
 
-bool [[tsuki::ext_vector_type(1)]] v;
+bool [[clang::ext_vector_type(1)]] v;

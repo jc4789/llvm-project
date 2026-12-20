@@ -2,7 +2,7 @@
 ; RUN: llc -o - %t1 | FileCheck %s
 ;
 ; Source:
-;   #pragma tsuki attribute push (__attribute__((preserve_access_index)), apply_to = record)
+;   #pragma clang attribute push (__attribute__((preserve_access_index)), apply_to = record)
 ;   typedef struct {
 ;       union {
 ;               void	*kernel;
@@ -10,12 +10,12 @@
 ;       };
 ;       unsigned is_kernel : 1;
 ;   } sockptr_t;
-;   #pragma tsuki attribute pop
+;   #pragma clang attribute pop
 ;   int test(sockptr_t *arg) {
 ;     return arg->is_kernel;
 ;   }
 ; Compilation flag:
-;   tsuki -target bpf -O2 -S -emit-llvm -g -Xtsuki -disable-llvm-passes test.c
+;   clang -target bpf -O2 -S -emit-llvm -g -Xclang -disable-llvm-passes test.c
 
 %struct.sockptr_t = type { %union.anon, i8 }
 %union.anon = type { ptr }
@@ -65,13 +65,13 @@ attributes #2 = { nocallback nofree nosync nounwind readnone willreturn }
 !llvm.module.flags = !{!2, !3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git d81a8759c969344c1e96992aab30f5b5a9d5ffd3)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 15.0.0 (https://github.com/llvm/llvm-project.git d81a8759c969344c1e96992aab30f5b5a9d5ffd3)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "/tmp/home/yhs/work/test/anon", checksumkind: CSK_MD5, checksum: "7ba33bf2146cc86b1c8396f6d3eace81")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 1, !"wchar_size", i32 4}
 !5 = !{i32 7, !"frame-pointer", i32 2}
-!6 = !{!"tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git d81a8759c969344c1e96992aab30f5b5a9d5ffd3)"}
+!6 = !{!"clang version 15.0.0 (https://github.com/llvm/llvm-project.git d81a8759c969344c1e96992aab30f5b5a9d5ffd3)"}
 !7 = distinct !DISubprogram(name: "test", scope: !1, file: !1, line: 10, type: !8, scopeLine: 10, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !23)
 !8 = !DISubroutineType(types: !9)
 !9 = !{!10, !11}

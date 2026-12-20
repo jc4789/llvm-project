@@ -50,7 +50,7 @@ class source_location {
     unsigned _M_column;
   };
   const __impl* __ptr_ = nullptr;
-  // GCC returns the type 'const void*' from the builtin, while tsuki returns
+  // GCC returns the type 'const void*' from the builtin, while clang returns
   // `const __impl*`. Per C++ [expr.const], casts from void* are not permitted
   // in constant evaluation, so we don't want to use `void*` as the argument
   // type unless the builtin returned that, anyhow, and the invalid cast is

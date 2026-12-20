@@ -53,7 +53,7 @@ C/C++-level ACLE attributes:
   Deprecated. Previously used internally to prevent spills/reloads of ZT0 in
   some cases.
 
-Tsuki must ensure that the above attributes are added both to the
+Clang must ensure that the above attributes are added both to the
 function's declaration/definition as well as to their call-sites. This is
 important for calls to attributed function pointers, where no
 definition or declaration is available.
@@ -105,7 +105,7 @@ Restrictions on attributes
   ``aarch64_preserves_za``.
 
 These restrictions also apply in the higher-level SME ACLE, which means we can
-emit diagnostics in Tsuki to signal users about incorrect behaviour.
+emit diagnostics in Clang to signal users about incorrect behaviour.
 
 
 Compiler inserted streaming-mode changes
@@ -309,7 +309,7 @@ for this to happen without user intervention because ``arm_locally_streaming``
 functions cannot take or return vector-length-dependent values. This would otherwise
 require forcing both the SVE PCS using '``aarch64_sve_pcs``' combined with using
 ``arm_locally_streaming`` in order to encounter this problem. This combination
-can be prevented in Tsuki through emitting a diagnostic.
+can be prevented in Clang through emitting a diagnostic.
 
 
 An example of how the prologue/epilogue would look for a function that is
@@ -411,7 +411,7 @@ Later on, we'll aim to relax these restrictions to enable scalable
 auto-vectorization with a subset of streaming-compatible instructions, but that
 requires changes to the CostModel, Legalization and SelectionDAG lowering.
 
-We will also emit diagnostics in Tsuki to prevent the use of
+We will also emit diagnostics in Clang to prevent the use of
 non-streaming(-compatible) operations, e.g., through ACLE intrinsics, when a
 function is decorated with the streaming mode attributes.
 

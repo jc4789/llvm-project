@@ -92,7 +92,7 @@ T func_xor(volatile T *v, T op) {
 
 template <typename T>
 T func_nand(volatile T *v, T op) {
-  // tsuki does not support __sync_fetch_and_nand.
+  // clang does not support __sync_fetch_and_nand.
   T cmp = *v;
   for (;;) {
     T newv = ~(cmp & op);
@@ -108,7 +108,7 @@ T func_cas(volatile T *v, T cmp, T xch) {
   return __sync_val_compare_and_swap(v, cmp, xch);
 }
 
-// tsuki does not support 128-bit atomic ops.
+// clang does not support 128-bit atomic ops.
 // Atomic ops are executed under tsan internal mutex,
 // here we assume that the atomic variables are not accessed
 // from non-instrumented code.

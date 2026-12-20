@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: target-windows
 
 // RUN: %build -o %t.exe -- %s

@@ -25,7 +25,7 @@ if (LLVM_TOOL_LLVM_DRIVER_BUILD)
   add_llvm_tool(llvm-driver)
 endif()
 
-# Add LTO, llvm-ar, llvm-config, and llvm-profdata before tsuki, ExternalProject
+# Add LTO, llvm-ar, llvm-config, and llvm-profdata before clang, ExternalProject
 # requires targets specified in DEPENDS to exist before the call to
 # ExternalProject_Add.
 add_llvm_tool_subdirectory(lto)
@@ -42,9 +42,9 @@ add_llvm_tool_subdirectory(llvm-readobj)
 # specified.
 add_llvm_external_project(lld)
 add_llvm_external_project(mlir)
-# TsukiIR and Flang depend on mlir, lldb and Flang depend on tsuki, sort them
+# ClangIR and Flang depend on mlir, lldb and Flang depend on clang, sort them
 # accordingly so place them afterwards
-add_llvm_external_project(tsuki)
+add_llvm_external_project(clang)
 add_llvm_external_project(flang)
 add_llvm_external_project(lldb)
 add_llvm_external_project(bolt)

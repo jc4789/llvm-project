@@ -28,7 +28,7 @@ Prerequisites
 =============
 
 * The MS SDK is installed as part of MS Visual Studio.
-* Tsuki with support for the windows-itanium triple.
+* Clang with support for the windows-itanium triple.
 * COFF LLD with support for the -autoimport switch.
 
 Known issues:
@@ -41,8 +41,8 @@ is currently required to link correctly. However, if that limitation is removed
 then there are no other known issues with using link.exe.
 
 Currently, there is a lack of a usable Windows compiler driver for Windows Itanium.
-A reasonable work-around is to build tsuki with a windows-msvc default target and
-then override the triple with e.g. "-Xtsuki -triple -Xtsuki x86_64-unknown-windows-itanium".
+A reasonable work-around is to build clang with a windows-msvc default target and
+then override the triple with e.g. "-Xclang -triple -Xclang x86_64-unknown-windows-itanium".
 The linker can be specified with: "-fuse-ld=lld".
 
 In the Itanium C++ ABI the first member of an object is a pointer to the vtable

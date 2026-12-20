@@ -1,5 +1,5 @@
 // REQUIRES: librt_has_emupac
-// RUN: %tsuki_builtins %s %librt -o %t
+// RUN: %clang_builtins %s %librt -o %t
 // RUN: %run %t 1
 // RUN: %run %t 2
 // RUN: %expect_crash %run %t 3

@@ -3,7 +3,7 @@
 //
 // Test that kernel area is not sanitized on 32-bit machines.
 //
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %env_asan_opts=verbosity=1 %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-%kernel_bits
 // RUN: %env_asan_opts=verbosity=1:full_address_space=0 %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-%kernel_bits
 // RUN: %env_asan_opts=verbosity=1:full_address_space=1 %run %t 2>&1 | FileCheck %s --check-prefix=CHECK-kernel-64-bits

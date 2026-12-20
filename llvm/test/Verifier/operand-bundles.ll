@@ -65,37 +65,37 @@ define void @f_gc_transition(ptr %ptr) {
   ret void
 }
 
-define void @f_tsuki_arc_attachedcall() {
+define void @f_clang_arc_attachedcall() {
 ; CHECK: requires one function as an argument
-; CHECK-NEXT: call ptr @foo0() [ "tsuki.arc.attachedcall"() ]
-; CHECK-NEXT: Multiple "tsuki.arc.attachedcall" operand bundles
-; CHECK-NEXT: call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue), "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK-NEXT: call ptr @foo0() [ "clang.arc.attachedcall"() ]
+; CHECK-NEXT: Multiple "clang.arc.attachedcall" operand bundles
+; CHECK-NEXT: call ptr @foo0() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue), "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 ; CHECK-NEXT: must call a function returning a pointer
-; CHECK-NEXT: call i8 @foo1() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK-NEXT: call i8 @foo1() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 ; CHECK-NEXT: or a non-returning function
-; CHECK-NEXT: call void @g() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK-NEXT: call void @g() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
 ; CHECK-NEXT: requires one function as an argument
-; CHECK-NEXT: call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr null) ]
+; CHECK-NEXT: call ptr @foo0() [ "clang.arc.attachedcall"(ptr null) ]
 ; CHECK-NEXT: requires one function as an argument
-; CHECK-NEXT: call ptr @foo0() [ "tsuki.arc.attachedcall"(i64 0) ]
+; CHECK-NEXT: call ptr @foo0() [ "clang.arc.attachedcall"(i64 0) ]
 ; CHECK-NEXT: invalid function argument
-; CHECK-NEXT: call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @foo1) ]
+; CHECK-NEXT: call ptr @foo0() [ "clang.arc.attachedcall"(ptr @foo1) ]
 ; CHECK-NEXT: invalid function argument
-; CHECK-NEXT: call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @llvm.assume) ]
+; CHECK-NEXT: call ptr @foo0() [ "clang.arc.attachedcall"(ptr @llvm.assume) ]
 
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"() ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue), "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call i8 @foo1() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call void @noreturn_func() #0 [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call void @g() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr null) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(i64 0) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @foo1) ]
-  call ptr @foo0() [ "tsuki.arc.attachedcall"(ptr @llvm.assume) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"() ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue), "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call i8 @foo1() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call void @noreturn_func() #0 [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call void @g() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr null) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(i64 0) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @foo1) ]
+  call ptr @foo0() [ "clang.arc.attachedcall"(ptr @llvm.assume) ]
   ret void
 }
 

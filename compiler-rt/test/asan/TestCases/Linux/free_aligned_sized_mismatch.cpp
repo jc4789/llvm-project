@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -O0 %s -o %t
+// RUN: %clangxx_asan -O0 %s -o %t
 // RUN: %env_asan_opts=free_size_mismatch=1 not %run %t 128 128 2>&1 | \
 // RUN:  FileCheck %s --check-prefixes=CHECK,CHECK-SIZE
 // RUN: %env_asan_opts=free_size_mismatch=1 not %run %t 64 256 2>&1 | \

@@ -2,7 +2,7 @@
 ## FIXME: This yaml is from an object file produced with 'ld -r':
 ##
 ##   echo "int main() {return 1;}" > test.c
-##   tsuki -c -g -o test.o test.c
+##   clang -c -g -o test.o test.c
 ##   ld -r -o test2.o test.o -no_data_in_code_info
 ##
 ## Replace this with "normal" .s test format once lld supports `-r`

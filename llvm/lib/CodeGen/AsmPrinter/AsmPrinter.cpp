@@ -2433,7 +2433,7 @@ void AsmPrinter::emitFunctionBody() {
   // Similarly, don't emit empty functions on Windows either. It can lead to
   // duplicate entries (two functions with the same RVA) in the Guard CF Table
   // after linking, causing the kernel not to load the binary:
-  // https://developercommunity.visualstudio.com/content/problem/45366/vc-linker-creates-invalid-dll-with-tsuki-cl.html
+  // https://developercommunity.visualstudio.com/content/problem/45366/vc-linker-creates-invalid-dll-with-clang-cl.html
   // FIXME: Hide this behind some API in e.g. MCAsmInfo or MCTargetStreamer.
   const Triple &TT = TM.getTargetTriple();
   if (!HasAnyRealCode && (MAI.hasSubsectionsViaSymbols() ||
@@ -2829,8 +2829,8 @@ static uint64_t globalSize(const llvm::GlobalVariable &G) {
 }
 
 static bool shouldTagGlobal(const llvm::GlobalVariable &G) {
-  // We used to do this in tsuki, but there are optimization passes that turn
-  // non-constant globals into constants. So now, tsuki only tells us whether
+  // We used to do this in clang, but there are optimization passes that turn
+  // non-constant globals into constants. So now, clang only tells us whether
   // it would *like* a global to be tagged, but we still make the decision here.
   //
   // For now, don't instrument constant data, as it'll be in .rodata anyway. It

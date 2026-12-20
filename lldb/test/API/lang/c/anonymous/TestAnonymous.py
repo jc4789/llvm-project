@@ -55,9 +55,9 @@ class AnonymousTestCase(TestBase):
 
     def test_expr_parent(self):
         self.build()
-        if "tsuki" in self.getCompiler() and "3.4" in self.getCompilerVersion():
+        if "clang" in self.getCompiler() and "3.4" in self.getCompilerVersion():
             self.skipTest(
-                "llvm.org/pr16214 -- tsuki emits partial DWARF for structures referenced via typedef"
+                "llvm.org/pr16214 -- clang emits partial DWARF for structures referenced via typedef"
             )
         self.common_setup(self.line2)
 

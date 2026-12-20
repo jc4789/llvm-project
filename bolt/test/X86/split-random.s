@@ -1,7 +1,7 @@
 ## Test random function splitting option
 
 # RUN: llvm-mc --filetype=obj --triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.random2 --split-functions \
 # RUN:         --split-strategy=random2 --print-finalized \
 # RUN:         --print-only=two_block --bolt-seed=7 2>&1 | \

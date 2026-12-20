@@ -23,12 +23,12 @@
 #define __has_builtin(x) 0
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #include <math.h>
 #include <stdlib.h>
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define CRT_INFINITY INFINITY
 #else
 #if defined(DOUBLE_PRECISION)
@@ -38,7 +38,7 @@
 #endif
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define crt_isfinite(x) _finite((x))
 #define crt_isinf(x) !_finite((x))
 #define crt_isnan(x) _isnan((x))
@@ -61,7 +61,7 @@
 #define crt_isnan(x) __builtin_isnan((x))
 #endif // _MSC_VER
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define crt_copysign(x, y) copysign((x), (y))
 #define crt_copysignf(x, y) copysignf((x), (y))
 #define crt_copysignl(x, y) copysignl((x), (y))
@@ -79,7 +79,7 @@
 #endif
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define crt_fabs(x) fabs((x))
 #define crt_fabsf(x) fabsf((x))
 #define crt_fabsl(x) fabs((x))
@@ -96,19 +96,19 @@
 #endif
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define crt_fmaxl(x, y) __max((x), (y))
 #else
 #define crt_fmaxl(x, y) __builtin_fmaxl((x), (y))
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define crt_logbl(x) logbl((x))
 #else
 #define crt_logbl(x) __builtin_logbl((x))
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define crt_scalbnl(x, y) scalbnl((x), (y))
 #else
 #define crt_scalbnl(x, y) __builtin_scalbnl((x), (y))

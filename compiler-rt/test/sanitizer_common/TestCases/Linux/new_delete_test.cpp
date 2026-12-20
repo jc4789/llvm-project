@@ -1,5 +1,5 @@
-// RUN: %tsukixx -fno-sized-deallocation -O0 %s -o %t && %run %t
-// RUN: %tsukixx -fsized-deallocation -O0 %s -o %t && %run %t
+// RUN: %clangxx -fno-sized-deallocation -O0 %s -o %t && %run %t
+// RUN: %clangxx -fsized-deallocation -O0 %s -o %t && %run %t
 
 // ubsan does not intercept new/delete.
 // UNSUPPORTED: ubsan

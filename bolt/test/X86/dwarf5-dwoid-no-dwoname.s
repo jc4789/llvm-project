@@ -1,7 +1,7 @@
 ## Check that DWARF CU with a valid DWOId but missing a dwo_name is correctly detected.
 # RUN: rm -rf %t && mkdir -p %t && cd %t
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -split-dwarf-file=main.dwo -o main.o
-# RUN: %tsuki %cflags -O3 -g -gdwarf-5 -gsplit-dwarf -Wl,-q %t/main.o -o main.exe
+# RUN: %clang %cflags -O3 -g -gdwarf-5 -gsplit-dwarf -Wl,-q %t/main.o -o main.exe
 # RUN: llvm-bolt %t/main.exe -o %t/main.exe.bolt -update-debug-sections  2>&1 | FileCheck %s --check-prefix=PRECHECK
 # PRECHECK: BOLT-ERROR: broken DWARF found in CU at offset 0x3e (DWOId=0x0, missing DW_AT_dwo_name / DW_AT_GNU_dwo_name)
 
@@ -255,7 +255,7 @@ main:                                   # @main
 .Lskel_string3:
 	.asciz	"main.dwo"                      # string offset=62
 .Lskel_string4:
-	.asciz	"tsuki version 16.0.6" # string offset=71
+	.asciz	"clang version 16.0.6" # string offset=71
 .Lskel_string5:
 	.asciz	"callee.cpp"                    # string offset=177
 	.section	.debug_str_offsets,"",@progbits
@@ -291,7 +291,7 @@ main:                                   # @main
 .Linfo_string9:
 	.asciz	"i"                             # string offset=59
 .Linfo_string10:
-	.asciz	"tsuki version 16.0.6" # string offset=61
+	.asciz	"clang version 16.0.6" # string offset=61
 .Linfo_string11:
 	.asciz	"main.cpp"                      # string offset=167
 .Linfo_string12:
@@ -614,8 +614,8 @@ main:                                   # @main
 	.long	41                              # Compilation Unit Length
 	.long	0                               # End Mark
 .LpubTypes_end1:
-	.ident	"tsuki version 16.0.6"
-	.ident	"tsuki version 16.0.6"
+	.ident	"clang version 16.0.6"
+	.ident	"clang version 16.0.6"
 	.section	.GCC.command.line,"MS",@progbits,1
 	.zero	1
 	.ascii	""

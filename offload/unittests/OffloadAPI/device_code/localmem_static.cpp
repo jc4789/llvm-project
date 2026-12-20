@@ -1,7 +1,7 @@
 #include <gpuintrin.h>
 #include <stdint.h>
 
-[[tsuki::loader_uninitialized]]
+[[clang::loader_uninitialized]]
 __gpu_local uint32_t shared_mem[64];
 
 extern "C" __gpu_kernel void localmem_static(uint32_t *out) {

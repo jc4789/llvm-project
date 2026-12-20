@@ -1,5 +1,5 @@
   # Test handling of values represented via DW_OP_div
-  # RUN: %tsuki -c --target=x86_64-pc-linux -o %t %s
+  # RUN: %clang -c --target=x86_64-pc-linux -o %t %s
   # RUN: %lldb %t -o "expression -T -- g" -o "exit" | FileCheck %s
 
   # Failing case was:
@@ -26,7 +26,7 @@
   #    return 0;
   #        
   #  }
-	# When the above code is compiled by Tsuki 15.0.7 with -O1, it generates desired DW_OP_div for testing.
+	# When the above code is compiled by Clang 15.0.7 with -O1, it generates desired DW_OP_div for testing.
 	# Due to cross-platform issue, this case is hand-crafted for testing.
 
 	.text
@@ -197,7 +197,7 @@ g:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 1b18ab358a8e91e69a54f676c77f6a4cda8ba02d)" # string offset=0
+	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 1b18ab358a8e91e69a54f676c77f6a4cda8ba02d)" # string offset=0
 .Linfo_string1:
 	.asciz	"DW_OP_div-with-signed.c"       # string offset=105
 .Linfo_string2:
@@ -225,7 +225,7 @@ g:
 	.quad	g
 	.quad	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 1b18ab358a8e91e69a54f676c77f6a4cda8ba02d)"
+	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 1b18ab358a8e91e69a54f676c77f6a4cda8ba02d)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

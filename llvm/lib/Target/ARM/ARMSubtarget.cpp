@@ -134,7 +134,7 @@ void ARMSubtarget::initLibcallLoweringInfo(LibcallLoweringInfo &Info) const {
   if (TT.isOSBinFormatMachO()) {
     // Uses VFP for Thumb libfuncs if available.
     if (isThumb() && hasVFP2Base() && hasARMOps() && !useSoftFloat()) {
-      // tsuki-format off
+      // clang-format off
       static const struct {
         const RTLIB::Libcall Op;
         const RTLIB::LibcallImpl Impl;
@@ -191,7 +191,7 @@ void ARMSubtarget::initLibcallLoweringInfo(LibcallLoweringInfo &Info) const {
         { RTLIB::SINTTOFP_I32_F32, RTLIB::impl___floatsisfvfp },
         { RTLIB::UINTTOFP_I32_F32, RTLIB::impl___floatunssisfvfp },
       };
-      // tsuki-format on
+      // clang-format on
 
       for (const auto &LC : LibraryCalls)
         Info.setLibcallImpl(LC.Op, LC.Impl);

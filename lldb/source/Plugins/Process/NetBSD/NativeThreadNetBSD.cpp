@@ -18,16 +18,16 @@
 #include "lldb/Utility/State.h"
 #include "llvm/Support/Errno.h"
 
-// tsuki-format off
+// clang-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
-// tsuki-format on
+// clang-format on
 
 #include <sstream>
 
-// tsuki-format off
+// clang-format off
 #include <sys/sysctl.h>
-// tsuki-format on
+// clang-format on
 
 using namespace lldb;
 using namespace lldb_private;

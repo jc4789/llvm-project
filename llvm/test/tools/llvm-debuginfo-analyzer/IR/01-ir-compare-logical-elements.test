@@ -21,15 +21,15 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=view \
 ; RUN:                         --print=symbols,types \
-; RUN:                         %p/Inputs/test-tsuki.ll \
+; RUN:                         %p/Inputs/test-clang.ll \
 ; RUN:                         %p/../DWARF/Inputs/test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
-; ONE:      Reference: 'test-tsuki.ll'
+; ONE:      Reference: 'test-clang.ll'
 ; ONE-NEXT: Target:    'test-dwarf-gcc.o'
 ; ONE-EMPTY:
 ; ONE-NEXT: Logical View:
-; ONE-NEXT:  [000]           {File} 'test-tsuki.ll'
+; ONE-NEXT:  [000]           {File} 'test-clang.ll'
 ; ONE-EMPTY:
 ; ONE-NEXT:  [001]             {CompileUnit} 'test.cpp'
 ; ONE-NEXT:  [002]     1         {TypeAlias} 'INTPTR' -> '* const int'
@@ -46,17 +46,17 @@
 ; The output shows in tabular form the 'missing (-), added (+)' elements,
 ; giving more context by swapping the reference and target object files.
 
-; RUN: llvm-as %p/Inputs/test-tsuki.ll -o %t.test-tsuki.bc
+; RUN: llvm-as %p/Inputs/test-clang.ll -o %t.test-clang.bc
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level \
 ; RUN:                         --compare=types \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
-; RUN:                         %t.test-tsuki.bc \
+; RUN:                         %t.test-clang.bc \
 ; RUN:                         %p/../DWARF/Inputs/test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
-; TWO:      Reference: '{{.*}}test-tsuki.bc'
+; TWO:      Reference: '{{.*}}test-clang.bc'
 ; TWO-NEXT: Target:    'test-dwarf-gcc.o'
 ; TWO-EMPTY:
 ; TWO-NEXT: (1) Missing Scopes:
@@ -85,11 +85,11 @@
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
 ; RUN:                         %p/../DWARF/Inputs/test-dwarf-gcc.o \
-; RUN:                         %p/Inputs/test-tsuki.ll 2>&1 | \
+; RUN:                         %p/Inputs/test-clang.ll 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THREE %s
 
 ; THREE:      Reference: 'test-dwarf-gcc.o'
-; THREE-NEXT: Target:    'test-tsuki.ll'
+; THREE-NEXT: Target:    'test-clang.ll'
 ; THREE-EMPTY:
 ; THREE-NEXT: (1) Missing Types:
 ; THREE-NEXT: -[004]     4     {TypeAlias} 'INTEGER' -> 'int'
@@ -117,5 +117,5 @@
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
 ; RUN:                         %p/../DWARF/Inputs/test-dwarf-gcc.o \
-; RUN:                         %p/Inputs/test-tsuki.ll 2>&1 | \
+; RUN:                         %p/Inputs/test-clang.ll 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THREE %s

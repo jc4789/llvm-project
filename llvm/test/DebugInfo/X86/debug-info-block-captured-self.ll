@@ -5,7 +5,7 @@
 ; block.
 ;
 ; This test is split into two parts, the frontend part can be found at
-; llvm/tools/tsuki/test/CodeGenObjC/debug-info-block-captured-self.m
+; llvm/tools/clang/test/CodeGenObjC/debug-info-block-captured-self.m
 ;
 ; CHECK: {{.*}}DW_AT_name{{.*}}_block_invoke{{.*}}
 ; CHECK: DW_TAG_variable
@@ -60,7 +60,7 @@
 ; }
 ; @end
 ; ----------------------------------------------------------------------
-; ModuleID = 'llvm/tools/tsuki/test/CodeGenObjC/debug-info-block-captured-self.m'
+; ModuleID = 'llvm/tools/clang/test/CodeGenObjC/debug-info-block-captured-self.m'
 %0 = type opaque
 %struct.__block_descriptor = type { i64, i64 }
 declare void @llvm.dbg.declare(metadata, metadata, metadata) #1
@@ -78,8 +78,8 @@ define internal void @"__24-[Main initWithContext:]_block_invoke_2"(ptr %.block_
 
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!108}
-!0 = distinct !DICompileUnit(language: DW_LANG_ObjC, producer: "tsuki version 3.3 ", isOptimized: false, runtimeVersion: 2, emissionKind: FullDebug, file: !107, enums: !2, retainedTypes: !4, globals: !15, imports:  !15)
-!1 = !DIFile(filename: "llvm/tools/tsuki/test/CodeGenObjC/debug-info-block-captured-self.m", directory: "")
+!0 = distinct !DICompileUnit(language: DW_LANG_ObjC, producer: "clang version 3.3 ", isOptimized: false, runtimeVersion: 2, emissionKind: FullDebug, file: !107, enums: !2, retainedTypes: !4, globals: !15, imports:  !15)
+!1 = !DIFile(filename: "llvm/tools/clang/test/CodeGenObjC/debug-info-block-captured-self.m", directory: "")
 !2 = !{!3}
 !3 = !DICompositeType(tag: DW_TAG_enumeration_type, line: 20, size: 32, align: 32, file: !107, elements: !4)
 !4 = !{}
@@ -103,7 +103,7 @@ define internal void @"__24-[Main initWithContext:]_block_invoke_2"(ptr %.block_
 !103 = !DILocation(line: 35, scope: !42)
 !105 = !DILocalVariable(name: "self", line: 40, scope: !42, file: !1, type: !34)
 !106 = !DILocation(line: 40, scope: !42)
-!107 = !DIFile(filename: "llvm/tools/tsuki/test/CodeGenObjC/debug-info-block-captured-self.m", directory: "")
+!107 = !DIFile(filename: "llvm/tools/clang/test/CodeGenObjC/debug-info-block-captured-self.m", directory: "")
 !108 = !{i32 1, !"Debug Info Version", i32 3}
 !109 = !DIExpression(DW_OP_plus_uconst, 32, DW_OP_deref)
 !110 = !DIExpression(DW_OP_plus_uconst, 32, DW_OP_deref)

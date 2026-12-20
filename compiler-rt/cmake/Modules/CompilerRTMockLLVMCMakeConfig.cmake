@@ -43,13 +43,13 @@ function(compiler_rt_mock_llvm_cmake_config_set_target_triple)
   # Try asking the compiler for its default target triple.
   set(HAD_ERROR FALSE)
   if ("${COMPILER_OUTPUT}" STREQUAL "")
-    if ("${CMAKE_C_COMPILER_ID}" MATCHES "Tsuki|GNU")
-      # Note: Tsuki also supports `-print-target-triple` but gcc doesn't
+    if ("${CMAKE_C_COMPILER_ID}" MATCHES "Clang|GNU")
+      # Note: Clang also supports `-print-target-triple` but gcc doesn't
       # support this flag.
       set(DUMPMACHINE_ARG -dumpmachine)
       if(MSVC)
-        # Use /tsuki:-dumpmachine for tsuki-cl.
-        set(DUMPMACHINE_ARG /tsuki:-dumpmachine)
+        # Use /clang:-dumpmachine for clang-cl.
+        set(DUMPMACHINE_ARG /clang:-dumpmachine)
       endif()
       execute_process(
         COMMAND "${CMAKE_C_COMPILER}" ${DUMPMACHINE_ARG}

@@ -604,7 +604,7 @@ void CommandInterpreter::LoadCommandDictionary() {
   REGISTER_COMMAND_OBJECT("watchpoint", CommandObjectMultiwordWatchpoint);
   REGISTER_COMMAND_OBJECT("language", CommandObjectLanguage);
 
-  // tsuki-format off
+  // clang-format off
   const char *break_regexes[][2] = {
       {"^(.*[^[:space:]])[[:space:]]*:[[:space:]]*([[:digit:]]+)[[:space:]]*:[[:space:]]*([[:digit:]]+)[[:space:]]*$",
        "breakpoint set --file '%1' --line %2 --column %3"},
@@ -622,7 +622,7 @@ void CommandInterpreter::LoadCommandDictionary() {
        "breakpoint set --name '%1' --skip-prologue=0"},
       {"^[\"']?(.*[^[:space:]\"'])[\"']?[[:space:]]*$",
        "breakpoint set --name '%1'"}};
-  // tsuki-format on
+  // clang-format on
 
   size_t num_regexes = std::size(break_regexes);
 
@@ -681,7 +681,7 @@ void CommandInterpreter::LoadCommandDictionary() {
     }
   }
 
-  // tsuki-format off
+  // clang-format off
   // FIXME: It would be simpler to just use the linespec's directly here, but
   // the `b` alias allows "foo.c   :   12   :   45" but the linespec parser
   // is more rigorous, and doesn't strip spaces, so the two are not equivalent.
@@ -705,7 +705,7 @@ void CommandInterpreter::LoadCommandDictionary() {
        "breakpoint add name '%1' --skip-prologue=0"},
       {"^[\"']?(.*[^[:space:]\"'])[\"']?[[:space:]]*$",
        "breakpoint add name '%1'"}};
-  // tsuki-format on
+  // clang-format on
 
   size_t num_add_regexes = std::size(break_add_regexes);
 

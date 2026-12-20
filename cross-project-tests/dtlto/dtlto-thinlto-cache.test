@@ -6,10 +6,10 @@ REQUIRES: x86-registered-target, ld.lld
 RUN: rm -rf %t && split-file %s %t && cd %t
 
 # Compile source files into bitcode files.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -flto=thin -c foo.c main.c
+RUN: %clang -O2 --target=x86_64-linux-gnu -flto=thin -c foo.c main.c
 
 # Execute the linker and check that in-process ThinLTO cache is populated.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.o foo.o -o main.elf \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
@@ -20,11 +20,11 @@ RUN: ls cache.dir | count 3
 # Execute the linker and check that out-of-process codegen (DTLTO) adds
 # additional entries to the cache, implying that in-process and
 # out-of-process codegens do not share cache entries.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.o foo.o -o populate1.elf \
 RUN:   -Wl,--thinlto-distributor=%python \
 RUN:   -Wl,--thinlto-distributor-arg=%llvm_src_root/utils/dtlto/local.py \
-RUN:   -Wl,--thinlto-remote-compiler=%tsuki \
+RUN:   -Wl,--thinlto-remote-compiler=%clang \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
 
@@ -36,11 +36,11 @@ RUN: ls cache.dir | count 5
 RUN: rm -rf cache.dir
 
 # Execute the linker and check that out-of-process (DTLTO) cache is populated.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.o foo.o -o populate2.elf \
 RUN:   -Wl,--thinlto-distributor=%python \
 RUN:   -Wl,--thinlto-distributor-arg=%llvm_src_root/utils/dtlto/local.py \
-RUN:   -Wl,--thinlto-remote-compiler=%tsuki \
+RUN:   -Wl,--thinlto-remote-compiler=%clang \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
 
@@ -52,7 +52,7 @@ RUN: ls cache.dir | count 3
 # Execute the linker and check that in-process codegen adds additional entries
 # to the cache, implying that in-process and out-of-process codegens do
 # not share cache entries.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.o foo.o -o main.elf \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps

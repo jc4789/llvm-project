@@ -2,7 +2,7 @@
 ## store them in memory and correctly write them back to the output binary.
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe
+# RUN: %clang %cflags %t.o -o %t.exe
 # RUN: llvm-bolt %t.exe -o %t && llvm-dwarfdump --eh-frame %t | FileCheck %s
 #
 # CHECK:       DW_CFA_advance_loc: 5

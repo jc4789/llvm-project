@@ -89,7 +89,7 @@ def parseScript(test, preamble):
     # Check base substitutions and add the %{build}, %{verify} and %{run} convenience substitutions
     #
     # Note: We use -Wno-error with %{verify} to make sure that we don't treat all diagnostics as
-    #       errors, which doesn't make sense for tsuki-verify tests because we may want to check
+    #       errors, which doesn't make sense for clang-verify tests because we may want to check
     #       for specific warning diagnostics.
     _checkBaseSubstitutions(substitutions)
     substitutions.append(("%{temp}", tmpDir))
@@ -99,7 +99,7 @@ def parseScript(test, preamble):
     substitutions.append(
         (
             "%{verify}",
-            "%{cxx} %s %{flags} %{compile_flags} -U_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER -fsyntax-only -Wno-error -Xtsuki -verify -Xtsuki -verify-ignore-unexpected=note -ferror-limit=0",
+            "%{cxx} %s %{flags} %{compile_flags} -U_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER -fsyntax-only -Wno-error -Xclang -verify -Xclang -verify-ignore-unexpected=note -ferror-limit=0",
         )
     )
     substitutions.append(("%{run}", "%{exec} %t.exe"))
@@ -258,8 +258,8 @@ class CxxStandardLibraryTest(lit.formats.FileBasedTest):
         %{verify}
             Expands to a command-line that builds the current source
             file with the %{flags} and %{compile_flags} substitutions
-            and enables tsuki-verify. This can be used to write .sh.cpp
-            tests that use tsuki-verify. Note that this substitution can
+            and enables clang-verify. This can be used to write .sh.cpp
+            tests that use clang-verify. Note that this substitution can
             only be used when the 'verify-support' feature is available.
 
         %{run}
@@ -337,7 +337,7 @@ class CxxStandardLibraryTest(lit.formats.FileBasedTest):
             if not supportsVerify:
                 return lit.Test.Result(
                     lit.Test.UNSUPPORTED,
-                    "Test {} requires support for Tsuki-verify, which isn't supported by the compiler".format(
+                    "Test {} requires support for Clang-verify, which isn't supported by the compiler".format(
                         test.getFullName()
                     ),
                 )

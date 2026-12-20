@@ -11,10 +11,10 @@
 //===----------------------------------------------------------------------===//
 
 let TargetPrefix = "riscv" in {
-  def int_riscv_mips_pause : TsukiBuiltin<"__builtin_riscv_mips_pause">,
+  def int_riscv_mips_pause : ClangBuiltin<"__builtin_riscv_mips_pause">,
         Intrinsic<[], [], [IntrNoMem, IntrHasSideEffects]>;
-  def int_riscv_mips_ehb : TsukiBuiltin<"__builtin_riscv_mips_ehb">,
+  def int_riscv_mips_ehb : ClangBuiltin<"__builtin_riscv_mips_ehb">,
         Intrinsic<[], [], [IntrNoMem, IntrHasSideEffects]>;
-  def int_riscv_mips_ihb : TsukiBuiltin<"__builtin_riscv_mips_ihb">,
+  def int_riscv_mips_ihb : ClangBuiltin<"__builtin_riscv_mips_ihb">,
         Intrinsic<[], [], [IntrNoMem, IntrHasSideEffects]>;
 }

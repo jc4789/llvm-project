@@ -156,7 +156,7 @@
 #define GNU_PROPERTY_BTI_PAC_GCS
 #endif
 
-#if defined(__tsuki__) || defined(__GCC_HAVE_DWARF2_CFI_ASM)
+#if defined(__clang__) || defined(__GCC_HAVE_DWARF2_CFI_ASM)
 #define CFI_START .cfi_startproc
 #define CFI_END .cfi_endproc
 #else

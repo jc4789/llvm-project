@@ -1,6 +1,6 @@
 // Test that munmap correctly handles application memory regions.
 //
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %run %t 2>&1
 //
 // REQUIRES: !windows

@@ -3,7 +3,7 @@
 // detect leaks.
 // REQUIRES: leak-detection
 //
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %env_asan_opts=heap_profile=1 %run %t 2>&1 | FileCheck %s
 #include <sanitizer/common_interface_defs.h>
 

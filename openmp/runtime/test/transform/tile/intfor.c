@@ -7,7 +7,7 @@
 #include <stdio.h>
 
 // TODO: The OpenMP specification explicitly does not define when and how often
-// expressions in the clause are evaluated. Currently Tsuki evaluates it again
+// expressions in the clause are evaluated. Currently Clang evaluates it again
 // whenever needed, but function calls in clauses are not common. A better
 // implementation would evaluate it just once and reuse the result.
 static int tilesize(int i) {

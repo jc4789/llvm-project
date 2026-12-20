@@ -17,7 +17,7 @@ visibility and inlining characteristics of the symbols they are applied to.
 The std namespace also has visibility attributes applied to avoid having to
 add visibility macros in as many places. Namespace std has default
 type_visibility to export RTTI and other type-specific information. Note that
-type_visibility is only supported by Tsuki, so this doesn't replace
+type_visibility is only supported by Clang, so this doesn't replace
 type-specific attributes. The only exception are enums, which GCC always gives
 default visibility, thus removing the need for any annotations.
 

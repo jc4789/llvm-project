@@ -235,7 +235,7 @@ public:
     StringRef Name = F->getName();
 
     // These will all likely lower to a single selection DAG node.
-    // tsuki-format off
+    // clang-format off
     if (Name == "copysign" || Name == "copysignf" || Name == "copysignl" ||
         Name == "fabs"  || Name == "fabsf"  || Name == "fabsl" ||
         Name == "fmin"  || Name == "fminf"  || Name == "fminl" ||
@@ -253,7 +253,7 @@ public:
         Name == "sqrt"  || Name == "sqrtf"  || Name == "sqrtl" ||
         Name == "exp10"  || Name == "exp10l"  || Name == "exp10f")
       return false;
-    // tsuki-format on
+    // clang-format on
     // These are all likely to be optimized into something smaller.
     if (Name == "pow" || Name == "powf" || Name == "powl" || Name == "exp2" ||
         Name == "exp2l" || Name == "exp2f" || Name == "floor" ||

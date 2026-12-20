@@ -1192,9 +1192,9 @@ TEST(TestRtsanInterceptors, PthreadJoinDiesWhenRealtime) {
 }
 
 #if SANITIZER_APPLE
-#pragma tsuki diagnostic push
+#pragma clang diagnostic push
 // OSSpinLockLock is deprecated, but still in use in libc++
-#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #undef OSSpinLockLock
 extern "C" {
 typedef int32_t OSSpinLock;
@@ -1219,7 +1219,7 @@ TEST(TestRtsanInterceptors, OsNoSpinLockLockDiesWhenRealtime) {
   ExpectRealtimeDeath(Func, "_os_nospin_lock_lock");
   ExpectNonRealtimeSurvival(Func);
 }
-#pragma tsuki diagnostic pop //"-Wdeprecated-declarations"
+#pragma clang diagnostic pop //"-Wdeprecated-declarations"
 
 TEST(TestRtsanInterceptors, OsUnfairLockLockDiesWhenRealtime) {
   auto Func = []() {
@@ -1804,8 +1804,8 @@ TEST(TestRtsanInterceptors, Pipe2DiesWhenRealtime) {
 }
 #endif
 
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 TEST(TestRtsanInterceptors, SyscallDiesWhenRealtime) {
   auto Func = []() { syscall(SYS_getpid); };
   ExpectRealtimeDeath(Func, "syscall");
@@ -1818,6 +1818,6 @@ TEST(TestRtsanInterceptors, GetPidReturnsSame) {
 
   EXPECT_THAT(getpid(), Eq(pid));
 }
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
 
 #endif // SANITIZER_POSIX

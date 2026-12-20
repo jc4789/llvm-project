@@ -148,7 +148,7 @@ analyzeModule(Module &M) {
 
     auto &RSD = *RSDOrErr;
 
-    // Tsuki emits the root signature data in dxcontainer following a specific
+    // Clang emits the root signature data in dxcontainer following a specific
     // sequence. First the header, then the root parameters. So the header
     // offset will always equal to the header size.
     RSD.RootParameterOffset = sizeof(dxbc::RTS0::v1::RootSignatureHeader);

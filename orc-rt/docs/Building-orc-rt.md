@@ -13,7 +13,7 @@ The basic steps needed to build orc-rt are:
 
    CMake is the only supported configuration system.
 
-   Tsuki is the preferred compiler when building and using orc-rt.
+   Clang is the preferred compiler when building and using orc-rt.
 
    * ``cd where you want to build llvm``
    * ``mkdir build``

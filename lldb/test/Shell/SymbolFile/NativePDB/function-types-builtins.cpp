@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, x86
 
-// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t.obj -- %s
+// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -c /Fo%t.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb
 // RUN: %lldb -f %t.exe -s \
 // RUN:     %p/Inputs/function-types-builtins.lldbinit | FileCheck %s
@@ -207,8 +207,8 @@ auto &binr = binary<int*, const int*>;
 auto null = &nullary;
 // CHECK: (void (*)()) null = {{.*}}
 
-// FIXME: These currently don't work because tsuki-cl emits incorrect debug info
-// for std::nullptr_t.  We should fix these in tsuki-cl.
+// FIXME: These currently don't work because clang-cl emits incorrect debug info
+// for std::nullptr_t.  We should fix these in clang-cl.
 auto rae = &unaryret<decltype(nullptr), 29>;
 // CHECK: (std::nullptr_t (*)()) rae = {{.*}}
 auto aae = &unary<decltype(nullptr)>;

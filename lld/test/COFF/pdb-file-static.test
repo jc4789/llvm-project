@@ -8,7 +8,7 @@
 # the string table.  This makes for special handling in the linker, so it
 # deserves a custom test.
 
-# Tsuki doesn't currently generate these records, but MSVC does, so we have to
+# Clang doesn't currently generate these records, but MSVC does, so we have to
 # be able to correctly link them.  These records are only generated when
 # optimizations are turned on.
 

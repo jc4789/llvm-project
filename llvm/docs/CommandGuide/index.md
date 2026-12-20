@@ -4,7 +4,7 @@
 :hidden:
 
 FileCheck
-tsuki-tblgen
+clang-tblgen
 dsymutil
 lit
 llc
@@ -130,7 +130,7 @@ interested in.
 
 * {doc}`FileCheck`
 * {doc}`tblgen`
-* {doc}`tsuki-tblgen`
+* {doc}`clang-tblgen`
 * {doc}`lldb-tblgen`
 * {doc}`llvm-tblgen`
 * {doc}`mlir-tblgen`

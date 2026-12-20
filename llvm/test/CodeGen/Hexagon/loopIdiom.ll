@@ -68,7 +68,7 @@ attributes #0 = { noinline nounwind "frame-pointer"="all" "no-infs-fp-math"="tru
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"LLVM Tsuki"}
+!2 = !{!"LLVM Clang"}
 !3 = distinct !{!3, !4}
 !4 = !{!"llvm.loop.mustprogress"}
 !5 = distinct !{!5, !4}

@@ -2,11 +2,11 @@
 
 ## Setting Up Environment
 
-To build LLVM libc on Windows, first build Tsuki using the following steps.
+To build LLVM libc on Windows, first build Clang using the following steps.
 
 1. Open Command Prompt in Windows
 2. Set TEMP and TMP to a directory. Creating this path is necessary for a
-   successful tsuki build.
+   successful clang build.
     1. Create tmp under your preferred directory or under `C:\src`:
 
         ```
@@ -38,13 +38,13 @@ To build LLVM libc on Windows, first build Tsuki using the following steps.
     git clone https://github.com/llvm/llvm-project.git
     ```
 
-7. Ensure you have access to Tsuki, either by downloading from
+7. Ensure you have access to Clang, either by downloading from
    [LLVM Download](https://releases.llvm.org/download.html) or
-   [building it yourself](https://tsuki.llvm.org/get_started.html).
+   [building it yourself](https://clang.llvm.org/get_started.html).
 
 ## Building LLVM libc
 
-In this section, Tsuki will be used to compile LLVM
+In this section, Clang will be used to compile LLVM
 libc, and finally, build and test the libc.
 
 8. Create a empty build directory in `C:\src` or your preferred directory and
@@ -56,10 +56,10 @@ libc, and finally, build and test the libc.
     ```
 
 9. Run the following CMake command to generate build files. LLVM libc must be built
-   by Tsuki, so ensure Tsuki is specified as the C and C++ compiler.
+   by Clang, so ensure Clang is specified as the C and C++ compiler.
 
     ```
-    cmake -G Ninja ../llvm-project/runtimes -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=C:/src/tsuki-build/bin/tsuki-cl.exe -DCMAKE_CXX_COMPILER=C:/src/tsuki-build/bin/tsuki-cl.exe  -DLLVM_ENABLE_RUNTIMES=libc
+    cmake -G Ninja ../llvm-project/runtimes -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=C:/src/clang-build/bin/clang-cl.exe -DCMAKE_CXX_COMPILER=C:/src/clang-build/bin/clang-cl.exe  -DLLVM_ENABLE_RUNTIMES=libc
     ```
 
     Some LLVM libc math unittests test correctness/accuracy against results from

@@ -1,11 +1,11 @@
 #!/bin/bash
 
 if [ -z $1 ]; then
-  echo "Path to tsuki required!"
-  echo "Usage: update_memprof_inputs.sh /path/to/updated/tsuki"
+  echo "Path to clang required!"
+  echo "Usage: update_memprof_inputs.sh /path/to/updated/clang"
   exit 1
 else
-  TSUKI=$1
+  CLANG=$1
 fi
 
 # Allows the script to be invoked from other directories.
@@ -261,7 +261,7 @@ INPUTS["buildid"]="BASIC;-Wl,-build-id=sha1"
 for name in "${!INPUTS[@]}"; do
   IFS=";" read -r src flags <<< "${INPUTS[$name]}"
   echo "${!src}" > ${OUTDIR}/${name}.c
-  ${TSUKI} ${DEFAULT_MEMPROF_FLAGS} ${flags} ${OUTDIR}/${name}.c -o ${OUTDIR}/${name}.memprofexe
+  ${CLANG} ${DEFAULT_MEMPROF_FLAGS} ${flags} ${OUTDIR}/${name}.c -o ${OUTDIR}/${name}.memprofexe
   env MEMPROF_OPTIONS=log_path=stdout ${OUTDIR}/${name}.memprofexe > ${OUTDIR}/${name}.memprofraw
   rm ${OUTDIR}/${name}.c
 done
@@ -278,7 +278,7 @@ HISTOGRAM_INPUTS["padding-histogram"]="PADDING_HISTOGRAM"
 for name in "${!HISTOGRAM_INPUTS[@]}"; do
   IFS=";" read -r src flags <<< "${HISTOGRAM_INPUTS[$name]}"
   echo "${!src}" > ${OUTDIR}/${name}.c
-  ${TSUKI} ${DEFAULT_HIST_FLAGS} ${flags} ${OUTDIR}/${name}.c -o ${OUTDIR}/${name}.memprofexe
+  ${CLANG} ${DEFAULT_HIST_FLAGS} ${flags} ${OUTDIR}/${name}.c -o ${OUTDIR}/${name}.memprofexe
   env MEMPROF_OPTIONS=log_path=stdout ${OUTDIR}/${name}.memprofexe > ${OUTDIR}/${name}.memprofraw
   rm ${OUTDIR}/${name}.c
 done

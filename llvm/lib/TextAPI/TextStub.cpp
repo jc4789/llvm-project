@@ -28,7 +28,7 @@
 #include "llvm/TextAPI/TextAPIWriter.h"
 #include <set>
 
-// tsuki-format off
+// clang-format off
 /*
 
  YAML Format specification.
@@ -199,7 +199,7 @@ Each undefineds section is defined as following:
   objc-ivars: []              # Optional: List of Objective C Instance Variables
   weak-symbols: []            # Optional: List of weak defined symbols
 */
-// tsuki-format on
+// clang-format on
 
 using namespace llvm;
 using namespace llvm::yaml;

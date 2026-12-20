@@ -9,14 +9,14 @@ from lldbsuite.test import lldbutil
 
 class TestQueue(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler=no_match("clang"))
     @skipIf(
-        compiler="tsuki",
+        compiler="clang",
         compiler_version=[">", "16.0"],
         bugnumber="https://github.com/llvm/llvm-project/issues/68968",
     )
     @skipIf(
-        compiler="tsuki",
+        compiler="clang",
         compiler_version=["<", "17.0"],
     )
     @skipIf(macos_sdk_version=["<", "16.0"])
@@ -29,7 +29,7 @@ class TestQueue(TestBase):
 
         self.runCmd("settings set target.import-std-module true")
 
-        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             queue_type = "std::queue<C>"
@@ -58,7 +58,7 @@ class TestQueue(TestBase):
         self.expect_expr("q_deque.front().i", result_type="int", result_value="5")
 
         # Test std::queue functionality with a std::list.
-        if self.expectedCompiler(["tsuki"]) and self.expectedCompilerVersion(
+        if self.expectedCompiler(["clang"]) and self.expectedCompilerVersion(
             [">", "16.0"]
         ):
             queue_type = "std::queue<C, std::list<C> >"

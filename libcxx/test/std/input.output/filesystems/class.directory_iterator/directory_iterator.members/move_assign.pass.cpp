@@ -28,7 +28,7 @@ using namespace fs;
 
 // The filesystem specification explicitly allows for self-move on
 // the directory iterators. Turn off this warning so we can test it.
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wself-move")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wself-move")
 
 static void test_assignment_signature()
 {

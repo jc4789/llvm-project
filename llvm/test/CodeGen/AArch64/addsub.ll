@@ -647,7 +647,7 @@ define i32 @reject_multiple_usages(i32 %0) {
   ret i32 %8
 }
 
-; Unique case found in TsukiBuiltLinux where the DstReg is not Virtual and
+; Unique case found in ClangBuiltLinux where the DstReg is not Virtual and
 ; caused an assertion failure
 define dso_local i32 @neigh_periodic_work_tbl_1() {
 ; CHECK-LABEL: neigh_periodic_work_tbl_1:

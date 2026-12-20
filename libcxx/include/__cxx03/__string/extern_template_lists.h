@@ -15,7 +15,7 @@
 #  pragma GCC system_header
 #endif
 
-// tsuki-format off
+// clang-format off
 
 // We maintain 2 ABI lists:
 // - _LIBCPP_STRING_V1_EXTERN_TEMPLATE_LIST
@@ -128,6 +128,6 @@
   _Func(_LIBCPP_EXPORTED_FROM_ABI void basic_string<_CharType>::resize(size_type, value_type)) \
   _Func(_LIBCPP_EXPORTED_FROM_ABI basic_string<_CharType>& basic_string<_CharType>::insert(size_type, basic_string const&, size_type, size_type))
 
-// tsuki-format on
+// clang-format on
 
 #endif // _LIBCPP___CXX03___STRING_EXTERN_TEMPLATE_LISTS_H

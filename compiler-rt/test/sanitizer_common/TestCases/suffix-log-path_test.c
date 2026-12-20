@@ -1,6 +1,6 @@
 // RUN: rm -rf %t.dir
 // RUN: mkdir -p %t.dir
-// RUN: %tsuki %s -o %t.dir/suffix-log-path_test-binary
+// RUN: %clang %s -o %t.dir/suffix-log-path_test-binary
 
 // Good log_path with suffix.
 // RUN: %env_tool_opts=log_path=%t.dir/sanitizer.log:log_exe_name=1:log_suffix=.txt %run %t.dir/suffix-log-path_test-binary 2> %t.out

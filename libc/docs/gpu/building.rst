@@ -10,12 +10,12 @@ Building the GPU C library
 This document will present recipes to build the LLVM C library targeting a GPU
 architecture. The GPU build uses the same :ref:`cross build<full_cross_build>`
 support as the other targets. However, the GPU target has the restriction that
-it *must* be built with an up-to-date ``tsuki`` compiler. This is because the
+it *must* be built with an up-to-date ``clang`` compiler. This is because the
 GPU target uses several compiler extensions to target GPU architectures.
 
 The LLVM C library currently supports two GPU targets. This is either
 ``nvptx64-nvidia-cuda`` for NVIDIA GPUs or ``amdgcn-amd-amdhsa`` for AMD GPUs.
-Targeting these architectures is done through ``tsuki``'s cross-compiling
+Targeting these architectures is done through ``clang``'s cross-compiling
 support using the ``--target=<triple>`` flag. The following sections will
 describe how to build the GPU support specifically.
 
@@ -25,7 +25,7 @@ with the newly built C library.
 Bootstrap Build
 ---------------
 
-The recommended way to build the GPU libc is using a **Bootstrap Build** (see :ref:`build_concepts` for an overview of build modes). This approach first builds the compiler (``tsuki``) and tools using the host compiler, and then automatically uses that newly-built compiler to build the C library for the GPU targets in a single CMake invocation. This is ideal for building for multiple GPU vendors at once.
+The recommended way to build the GPU libc is using a **Bootstrap Build** (see :ref:`build_concepts` for an overview of build modes). This approach first builds the compiler (``clang``) and tools using the host compiler, and then automatically uses that newly-built compiler to build the C library for the GPU targets in a single CMake invocation. This is ideal for building for multiple GPU vendors at once.
 
 Set the environment variables for the build:
 
@@ -40,7 +40,7 @@ Configure the project:
 .. code-block:: sh
 
   cmake -G Ninja -S llvm -B $BUILD_DIR \
-     -DLLVM_ENABLE_PROJECTS="tsuki;lld" \
+     -DLLVM_ENABLE_PROJECTS="clang;lld" \
      -DLLVM_ENABLE_RUNTIMES="openmp;offload" \
      -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
      -DCMAKE_INSTALL_PREFIX=$INSTALL_PREFIX \
@@ -54,7 +54,7 @@ Build and install the libraries:
 
   ninja -C $BUILD_DIR install
 
-We need ``tsuki`` to build the GPU C library and ``lld`` to link AMDGPU
+We need ``clang`` to build the GPU C library and ``lld`` to link AMDGPU
 executables, so we enable them in ``LLVM_ENABLE_PROJECTS``. We add ``openmp`` to
 ``LLVM_ENABLED_RUNTIMES`` so it is built for the default target and provides
 OpenMP support. We then set ``RUNTIMES_<triple>_LLVM_ENABLE_RUNTIMES`` to enable
@@ -74,15 +74,15 @@ First, build the host compiler. Set up the variables for the host build:
 .. code-block:: sh
 
   export HOST_BUILD_DIR=build-libc-tools
-  export HOST_C_COMPILER=tsuki
-  export HOST_CXX_COMPILER=tsuki++
+  export HOST_C_COMPILER=clang
+  export HOST_CXX_COMPILER=clang++
 
 Configure the host build:
 
 .. code-block:: sh
 
   cmake -G Ninja -S llvm -B $HOST_BUILD_DIR \
-     -DLLVM_ENABLE_PROJECTS="tsuki" \
+     -DLLVM_ENABLE_PROJECTS="clang" \
      -DCMAKE_C_COMPILER=$HOST_C_COMPILER \
      -DCMAKE_CXX_COMPILER=$HOST_CXX_COMPILER \
      -DLLVM_LIBC_FULL_BUILD=ON \
@@ -102,8 +102,8 @@ Set up the variables for the target build:
 
   export TARGET_TRIPLE=amdgcn-amd-amdhsa # or nvptx64-nvidia-cuda
   export TARGET_BUILD_DIR=build
-  export TARGET_C_COMPILER=build-libc-tools/bin/tsuki
-  export TARGET_CXX_COMPILER=build-libc-tools/bin/tsuki++
+  export TARGET_C_COMPILER=build-libc-tools/bin/clang
+  export TARGET_CXX_COMPILER=build-libc-tools/bin/clang++
 
 Configure the target build:
 
@@ -137,7 +137,7 @@ targets. This section will briefly describe their purpose.
   The include directory where all of the generated headers for the target will
   go. These definitions are strictly for the GPU when being targeted directly.
 
-**lib/tsuki/<llvm-major-version>/include/llvm-libc-wrappers/llvm-libc-decls**
+**lib/clang/<llvm-major-version>/include/llvm-libc-wrappers/llvm-libc-decls**
   These are wrapper headers created for offloading languages like CUDA, HIP, or
   OpenMP. They contain functions supported in the GPU libc along with attributes
   and metadata that declare them on the target device and make them compatible

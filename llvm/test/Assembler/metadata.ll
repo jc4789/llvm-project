@@ -56,7 +56,7 @@ define void @test_attachment_name() {
 !2 = distinct !{}
 !3 = distinct !{}
 !4 = distinct !{}
-!5 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
+!5 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
                              file: !6,
                              isOptimized: true, flags: "-O2",
                              splitDebugFilename: "abc.debug", emissionKind: 2)

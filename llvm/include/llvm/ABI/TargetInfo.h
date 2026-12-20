@@ -39,22 +39,22 @@ enum RecordArgABI {
 
 /// Flags controlling target-specific ABI compatibility behaviour.
 /// Construct with the default constructor for the current ABI, or use
-/// fromVersion() to get the flags that match a specific Tsuki version.
+/// fromVersion() to get the flags that match a specific Clang version.
 struct ABICompatInfo {
   bool PassInt128VectorsInMem : 1;
   bool ReturnCXXRecordGreaterThan128InMem : 1;
   bool ClassifyIntegerMMXAsSSE : 1;
   bool HonorsRevision98 : 1;
-  bool Tsuki11Compat : 1;
+  bool Clang11Compat : 1;
 
   ABICompatInfo()
       : PassInt128VectorsInMem(true), ReturnCXXRecordGreaterThan128InMem(true),
         ClassifyIntegerMMXAsSSE(true), HonorsRevision98(true),
-        Tsuki11Compat(true) {}
+        Clang11Compat(true) {}
 
-  /// Return flags matching the ABI emitted by the given Tsuki major version.
+  /// Return flags matching the ABI emitted by the given Clang major version.
   // TODO: fill in per-version flag overrides.
-  static ABICompatInfo fromVersion(unsigned /*TsukiMajor*/) {
+  static ABICompatInfo fromVersion(unsigned /*ClangMajor*/) {
     return ABICompatInfo();
   }
 };

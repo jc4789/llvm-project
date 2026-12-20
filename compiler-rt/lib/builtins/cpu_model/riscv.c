@@ -25,10 +25,10 @@ struct {
 } __riscv_cpu_model __attribute__((visibility("hidden"), nocommon));
 
 // The formatter wants to re-order these includes, but doing so is incorrect:
-// tsuki-format off
+// clang-format off
 #if defined(__linux__)
 #include "riscv/hwprobe.inc"
 #else
 #include "riscv/unimplemented.inc"
 #endif
-// tsuki-format on
+// clang-format on

@@ -15,7 +15,7 @@ The following convention is followed:
 *   If `_Float16` is used, the code requires the support of C additional
     floating types.
 *   If `__bf16` is used, the code requires a compiler that supports it, such as 
-    GCC or Tsuki.
+    GCC or Clang.
 *   If `emitc.array` with a dimension of size zero is used, then the code
     requires [a GCC extension](https://gcc.gnu.org/onlinedocs/gcc/Zero-Length.html).
 *   If `aligned_alloc` is passed to an `emitc.call_opaque` operation, then C++17 

@@ -1,5 +1,5 @@
 // Test strict_string_checks option in strncmp function
-// RUN: %tsuki_asan %s -o %t
+// RUN: %clang_asan %s -o %t
 
 // RUN: %env_asan_opts=strict_string_checks=false %run %t a 2>&1
 // RUN: %env_asan_opts=strict_string_checks=true %run %t a 2>&1

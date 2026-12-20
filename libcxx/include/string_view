@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_STRING_VIEW
 #define _LIBCPP_STRING_VIEW
 
-// tsuki-format off
+// clang-format off
 
 /*
 
@@ -205,7 +205,7 @@ namespace std {
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/string_view>

@@ -1750,13 +1750,13 @@ def produce_version_header():
 #    pragma GCC system_header
 #  endif
 
-// tsuki-format off
+// clang-format off
 
 {cxx_macros}
 
 #endif // __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 
-// tsuki-format on
+// clang-format on
 
 #endif // _LIBCPP_VERSIONH
 """
@@ -1922,14 +1922,14 @@ def produce_tests():
 
 // Test the feature test macros defined by <{header}>
 
-// tsuki-format off
+// clang-format off
 
 #include <{header}>
 #include "test_macros.h"
 
 {cxx_tests}
 
-// tsuki-format on
+// clang-format on
 """.format(
             script_name=script_name,
             header=h,
@@ -2179,13 +2179,13 @@ ftm_header_test_file_contents = """//===----------------------------------------
 
 // Test the feature test macros defined by <{header}>
 
-// tsuki-format off
+// clang-format off
 
 {include}
 #include "test_macros.h"
 {data}
 
-// tsuki-format on
+// clang-format on
 
 """
 

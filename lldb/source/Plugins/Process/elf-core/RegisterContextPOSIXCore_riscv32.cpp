@@ -159,7 +159,7 @@ bool RegisterContextCorePOSIX_riscv32::ReadRegister(
   if ((dyn_reg_info = m_reg_infos_up->GetRegisterInfo(reg_info->name))) {
     lldb::offset_t offset = dyn_reg_info->byte_offset;
     if (IsGPR(dyn_reg_info->kinds[lldb::eRegisterKindLLDB])) {
-      // tsuki-format off
+      // clang-format off
       //
       // |____|                                                 |_______________|
       // |    |                                          src -> |               |
@@ -176,10 +176,10 @@ bool RegisterContextCorePOSIX_riscv32::ReadRegister(
       // |    |                                                 |               |
       //   ..                                                           ..
       //
-      // tsuki-format on
+      // clang-format on
       src = m_gpregset.GetDataStart();
     } else if (IsFPR(dyn_reg_info->kinds[lldb::eRegisterKindLLDB])) {
-      // tsuki-format off
+      // clang-format off
       //
       // |____|
       // |    |
@@ -207,12 +207,12 @@ bool RegisterContextCorePOSIX_riscv32::ReadRegister(
       // |    |                                                 |               |
       //    ..                                                          ..
       //
-      // tsuki-format on
+      // clang-format on
       src = m_fpregset.GetDataStart();
       offset -= (g_register_infos_riscv32_gpr[0].byte_size *
                  m_reg_infos_up->GetGPRSize());
     } else if (IsCSR(dyn_reg_info->kinds[lldb::eRegisterKindLLDB])) {
-      // tsuki-format off
+      // clang-format off
       //
       // |______|
       // |      |
@@ -263,7 +263,7 @@ bool RegisterContextCorePOSIX_riscv32::ReadRegister(
       // |      |                                                 |                |
       //    ..                                                            ..
       //
-      // tsuki-format on
+      // clang-format on
       src = m_csregset.GetDataStart();
       offset -= ((g_register_infos_riscv32_gpr[0].byte_size *
                   m_reg_infos_up->GetGPRSize()) +

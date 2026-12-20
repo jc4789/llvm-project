@@ -1,6 +1,6 @@
-// RUN: %tsuki_tsan -fno-sanitize=thread -shared -fPIC -O1 -DBUILD_SO=1 %s -o \
+// RUN: %clang_tsan -fno-sanitize=thread -shared -fPIC -O1 -DBUILD_SO=1 %s -o \
 // RUN:  %t.so && \
-// RUN:   %tsuki_tsan -O1 %s %t.so -o %t && %run %t 2>&1 | FileCheck %s
+// RUN:   %clang_tsan -O1 %s %t.so -o %t && %run %t 2>&1 | FileCheck %s
 // RUN: llvm-objdump -t %t | FileCheck %s --check-prefix=CHECK-DUMP
 // CHECK-DUMP:  {{[.]preinit_array.*preinit}}
 

@@ -64,9 +64,9 @@ typedef union {
 #endif
 
 // MSVC doesn't have a working 128bit integer type. Users should really compile
-// compiler-rt with tsuki, but if they happen to be doing a standalone build for
+// compiler-rt with clang, but if they happen to be doing a standalone build for
 // asan or something else, disable the 128 bit parts so things sort of work.
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #undef CRT_HAS_128BIT
 #endif
 
@@ -152,7 +152,7 @@ typedef struct {
 
 // Check if the target supports 80 bit extended precision long doubles.
 // Notably, on x86 Windows, MSVC only provides a 64-bit long double, but GCC
-// still makes it 80 bits. Tsuki will match whatever compiler it is trying to
+// still makes it 80 bits. Clang will match whatever compiler it is trying to
 // be compatible with. On 32-bit x86 Android, long double is 64 bits, while on
 // x86_64 Android, long double is 128 bits.
 #if (defined(__i386__) || defined(__x86_64__)) && __LDBL_MANT_DIG__ == 64
@@ -230,8 +230,8 @@ typedef long double _Complex Lcomplex;
 typedef Lcomplex Qcomplex;
 #define CRT_HAS_NATIVE_COMPLEX_F128
 #elif defined(CRT_HAS___FLOAT128_KEYWORD)
-#if defined(__tsuki_major__) && __tsuki_major__ > 10
-// Tsuki prior to 11 did not support __float128 _Complex.
+#if defined(__clang_major__) && __clang_major__ > 10
+// Clang prior to 11 did not support __float128 _Complex.
 typedef __float128 _Complex Qcomplex;
 #define CRT_HAS_NATIVE_COMPLEX_F128
 #elif defined(__GNUC__) && __GNUC__ >= 7

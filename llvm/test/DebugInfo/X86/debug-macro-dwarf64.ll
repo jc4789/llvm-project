@@ -30,7 +30,7 @@
 ; $ cat foo.c
 ; #define FOO 1
 ; #undef BAR
-; $ tsuki -g -S -emit-llvm -fdebug-macro foo.c -o foo.ll
+; $ clang -g -S -emit-llvm -fdebug-macro foo.c -o foo.ll
 
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -38,7 +38,7 @@ target triple = "x86_64-unknown-linux-gnu"
 !llvm.module.flags = !{!348, !349, !350}
 !llvm.ident = !{!351}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, macros: !3, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, macros: !3, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "foo.c", directory: "/tmp")
 !2 = !{}
 !3 = !{!4}
@@ -49,4 +49,4 @@ target triple = "x86_64-unknown-linux-gnu"
 !348 = !{i32 7, !"Dwarf Version", i32 4}
 !349 = !{i32 2, !"Debug Info Version", i32 3}
 !350 = !{i32 1, !"wchar_size", i32 4}
-!351 = !{!"tsuki version 12.0.0"}
+!351 = !{!"clang version 12.0.0"}

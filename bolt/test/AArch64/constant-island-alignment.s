@@ -7,7 +7,7 @@
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:   %t/xword_align.s -o %t_xa.o
-# RUN: %tsuki %cflags -fPIC -pie %t_xa.o -o %t_xa.exe -Wl,-q \
+# RUN: %clang %cflags -fPIC -pie %t_xa.o -o %t_xa.exe -Wl,-q \
 # RUN:    -nostartfiles -nodefaultlibs -Wl,-z,notext
 # RUN: llvm-bolt %t_xa.exe -o %t_xa.bolt --use-old-text=0 --lite=0 \
 # RUN:    --trap-old-code
@@ -16,14 +16,14 @@
 // For the second and third test cases, we want to set an alignment based
 // on various heuristics.
 
-# RUN: %tsuki %cflags -pie %t/page_align.s -o %t_pa.exe -Wl,-q \
+# RUN: %clang %cflags -pie %t/page_align.s -o %t_pa.exe -Wl,-q \
 # RUN:    -Wl,--init=_foo -Wl,--fini=_foo
 # RUN: llvm-bolt %t_pa.exe -o %t_pa.bolt
 # RUN: llvm-objdump -t %t_pa.exe | grep _const_island
 # RUN: llvm-objdump -t %t_pa.bolt | grep _const_island | FileCheck %s \
 # RUN:    --check-prefix=PAGE
 
-# RUN: %tsuki %cflags -pie %t/64B_align.s -o %t_64B.exe -Wl,-q \
+# RUN: %clang %cflags -pie %t/64B_align.s -o %t_64B.exe -Wl,-q \
 # RUN:    -Wl,--init=_foo -Wl,--fini=_foo
 # RUN: llvm-bolt %t_64B.exe -o %t_64B.bolt
 # RUN: llvm-objdump -t %t_64B.exe | grep _const_island

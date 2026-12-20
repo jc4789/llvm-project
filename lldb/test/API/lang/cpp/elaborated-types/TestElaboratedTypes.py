@@ -1,5 +1,5 @@
 """
-Test elaborated types (e.g. Tsuki's ElaboratedType or TemplateType sugar).
+Test elaborated types (e.g. Clang's ElaboratedType or TemplateType sugar).
 """
 
 import lldb

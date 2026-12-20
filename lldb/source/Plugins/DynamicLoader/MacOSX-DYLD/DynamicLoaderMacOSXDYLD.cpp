@@ -9,8 +9,8 @@
 #include "DynamicLoaderMacOSXDYLD.h"
 #include "DynamicLoaderDarwin.h"
 #include "DynamicLoaderMacOS.h"
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Breakpoint/StoppointCallbackContext.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/Module.h"
@@ -362,28 +362,28 @@ bool DynamicLoaderMacOSXDYLD::NotifyBreakpointHit(
     // Build up the value array to store the three arguments given above, then
     // get the values from the ABI:
 
-    TypeSystemTsukiSP scratch_ts_sp =
-        ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+    TypeSystemClangSP scratch_ts_sp =
+        ScratchTypeSystemClang::GetForTarget(process->GetTarget());
     if (!scratch_ts_sp)
       return false;
 
     ValueList argument_values;
     Value input_value;
 
-    CompilerType tsuki_void_ptr_type =
+    CompilerType clang_void_ptr_type =
         scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
-    CompilerType tsuki_uint32_type =
+    CompilerType clang_uint32_type =
         scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(lldb::eEncodingUint,
                                                            32);
     input_value.SetValueType(Value::ValueType::Scalar);
-    input_value.SetCompilerType(tsuki_uint32_type);
-    //        input_value.SetContext (Value::eContextTypeTsukiType,
-    //        tsuki_uint32_type);
+    input_value.SetCompilerType(clang_uint32_type);
+    //        input_value.SetContext (Value::eContextTypeClangType,
+    //        clang_uint32_type);
     argument_values.PushValue(input_value);
     argument_values.PushValue(input_value);
-    input_value.SetCompilerType(tsuki_void_ptr_type);
-    //        input_value.SetContext (Value::eContextTypeTsukiType,
-    //        tsuki_void_ptr_type);
+    input_value.SetCompilerType(clang_void_ptr_type);
+    //        input_value.SetContext (Value::eContextTypeClangType,
+    //        clang_void_ptr_type);
     argument_values.PushValue(input_value);
 
     if (abi->GetArgumentValues(exe_ctx.GetThreadRef(), argument_values)) {

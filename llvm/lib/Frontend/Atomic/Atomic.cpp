@@ -62,8 +62,8 @@ std::pair<Value *, Value *> AtomicInfo::EmitAtomicCompareExchangeLibcall(
   // __atomic_compare_exchange's expected and desired are passed by pointers
   // FIXME: types
 
-  // TODO: Get from llvm::TargetMachine / tsuki::TargetInfo
-  // if tsuki shares this codegen in future
+  // TODO: Get from llvm::TargetMachine / clang::TargetInfo
+  // if clang shares this codegen in future
   constexpr uint64_t IntBits = 32;
 
   // bool __atomic_compare_exchange(size_t size, void *obj, void *expected,

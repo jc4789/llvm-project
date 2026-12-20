@@ -1,4 +1,4 @@
-// RUN: %tsukixx_hwasan %s -o %t && %run %t 2>&1
+// RUN: %clangxx_hwasan %s -o %t && %run %t 2>&1
 
 #include <sanitizer/hwasan_interface.h>
 #include <stdio.h>

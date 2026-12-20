@@ -442,10 +442,10 @@ std::optional<std::string> Platform::GetOSKernelDescription() {
   return GetRemoteOSKernelDescription();
 }
 
-void Platform::AddTsukiModuleCompilationOptions(
+void Platform::AddClangModuleCompilationOptions(
     Target *target, std::vector<std::string> &options) {
   std::vector<std::string> default_compilation_options = {
-      "-x", "c++", "-Xtsuki", "-nostdsysteminc", "-Xtsuki", "-nostdsysteminc"};
+      "-x", "c++", "-Xclang", "-nostdsysteminc", "-Xclang", "-nostdsysteminc"};
 
   options.insert(options.end(), default_compilation_options.begin(),
                  default_compilation_options.end());

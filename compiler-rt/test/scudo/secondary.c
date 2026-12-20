@@ -1,4 +1,4 @@
-// RUN: %tsuki_scudo %s -o %t
+// RUN: %clang_scudo %s -o %t
 // RUN: %run %t after  2>&1 | FileCheck %s
 // RUN: %run %t before 2>&1 | FileCheck %s
 

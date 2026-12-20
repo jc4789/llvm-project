@@ -51,7 +51,7 @@
 #
 # Compiled as follows:
 #
-#   tsuki -O1 -gdwarf-4 dw_op_deref_size_test.c -S -o dw_op_deref_size_test.s
+#   clang -O1 -gdwarf-4 dw_op_deref_size_test.c -S -o dw_op_deref_size_test.s
 #
 # Hand modified .s file to remoce various section that are not needed for this
 # test

@@ -11345,7 +11345,7 @@ LoongArchTargetLowering::getRegForInlineAsmConstraint(
   // before it being parsed. And TargetLowering::getRegForInlineAsmConstraint is
   // case insensitive, so no need to convert the constraint to upper case here.
   //
-  // For now, no need to support ABI names (e.g. `$a0`) as tsuki will correctly
+  // For now, no need to support ABI names (e.g. `$a0`) as clang will correctly
   // decode the usage of register name aliases into their official names. And
   // AFAIK, the not yet upstreamed `rustc` for LoongArch will always use
   // official register names.

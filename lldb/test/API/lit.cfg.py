@@ -121,7 +121,7 @@ def is_configured(attr):
 def delete_module_cache(path):
     """Clean the module caches in the test build directory.
 
-    This is necessary in an incremental build whenever tsuki changes underneath,
+    This is necessary in an incremental build whenever clang changes underneath,
     so doing it once per lit.py invocation is close enough."""
     if os.path.isdir(path):
         lit_config.note("Deleting module cache at %s." % path)
@@ -134,14 +134,14 @@ if is_configured("llvm_use_sanitizer"):
         config.environment["ASAN_OPTIONS"] = "detect_stack_use_after_return=1"
         if "Darwin" in config.target_os:
             config.environment["DYLD_INSERT_LIBRARIES"] = find_sanitizer_runtime(
-                "libtsuki_rt.asan_osx_dynamic.dylib"
+                "libclang_rt.asan_osx_dynamic.dylib"
             )
 
     if "Thread" in config.llvm_use_sanitizer:
         config.environment["TSAN_OPTIONS"] = "halt_on_error=1"
         if "Darwin" in config.target_os:
             config.environment["DYLD_INSERT_LIBRARIES"] = find_sanitizer_runtime(
-                "libtsuki_rt.tsan_osx_dynamic.dylib"
+                "libclang_rt.tsan_osx_dynamic.dylib"
             )
 
 if platform.system() == "Darwin":
@@ -213,7 +213,7 @@ dotest_cmd = [os.path.join(config.lldb_src_root, "test", "API", "dotest.py")]
 if is_configured("dotest_common_args_str"):
     dotest_cmd.extend(config.dotest_common_args_str.split(";"))
 
-# Library path may be needed to locate just-built tsuki and libcxx.
+# Library path may be needed to locate just-built clang and libcxx.
 if is_configured("llvm_libs_dir"):
     dotest_cmd += ["--env", "LLVM_LIBS_DIR=" + config.llvm_libs_dir]
 
@@ -253,9 +253,9 @@ if is_configured("lldb_module_cache"):
     delete_module_cache(config.lldb_module_cache)
     dotest_cmd += ["--lldb-module-cache-dir", config.lldb_module_cache]
 
-if is_configured("tsuki_module_cache"):
-    delete_module_cache(config.tsuki_module_cache)
-    dotest_cmd += ["--tsuki-module-cache-dir", config.tsuki_module_cache]
+if is_configured("clang_module_cache"):
+    delete_module_cache(config.clang_module_cache)
+    dotest_cmd += ["--clang-module-cache-dir", config.clang_module_cache]
 
 if is_configured("lldb_executable"):
     dotest_cmd += ["--executable", config.lldb_executable]

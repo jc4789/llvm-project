@@ -346,7 +346,7 @@ struct ConvertIndexSizeOf final : OpConversionPattern<SizeOfOp> {
 void index::populateIndexToSPIRVPatterns(
     const SPIRVTypeConverter &typeConverter, RewritePatternSet &patterns) {
   patterns.add<
-      // tsuki-format off
+      // clang-format off
     ConvertIndexAdd,
     ConvertIndexSub,
     ConvertIndexMul,
@@ -370,7 +370,7 @@ void index::populateIndexToSPIRVPatterns(
     ConvertIndexCmpPattern,
     ConvertIndexSizeOf
   >(typeConverter, patterns.getContext());
-  // tsuki-format on
+  // clang-format on
 
   // GLSL min/max patterns.
   patterns.add<ConvertIndexMaxSGL, ConvertIndexMaxUGL, ConvertIndexMinSGL,

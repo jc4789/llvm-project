@@ -10,7 +10,7 @@
 // REQUIRES: hip, amdgpu
 // The eager-hsa_init fork hazard and the lazy HSA drain are Linux-only.
 // UNSUPPORTED: windows
-// RUN: %tsuki -x hip -fprofile-instr-generate -fcoverage-mapping \
+// RUN: %clang -x hip -fprofile-instr-generate -fcoverage-mapping \
 // RUN:   --offload-arch=%amdgpu_arch %s -o %t -L%hip_lib_path -lamdhip64
 // RUN: env LLVM_PROFILE_FILE=%t.profraw \
 // RUN:   LD_LIBRARY_PATH=%hip_lib_path:$LD_LIBRARY_PATH \

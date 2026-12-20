@@ -93,7 +93,7 @@ SANITIZER_INTERFACE_ATTRIBUTE void *__sanitizer_internal_memset(void *s, int c,
       p[0] = p[1] = v;
     return s;
   }
-  // The next line prevents Tsuki from making a call to memset() instead of the
+  // The next line prevents Clang from making a call to memset() instead of the
   // loop below.
   // FIXME: building the runtime with -ffreestanding is a better idea. However
   // there currently are linktime problems due to PR12396.

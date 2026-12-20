@@ -63,7 +63,7 @@ constexpr S s;
 // Constraints: call-expr is a valid expression.
 // Remarks: The exception specification is equivalent to noexcept(call-expr).
 
-// tsuki-format off
+// clang-format off
 static_assert(std::is_invocable_v<std::constant_wrapper<[] { return 42; }>>);
 static_assert(!std::is_invocable_v<std::constant_wrapper<[] { return 42; }>, int>);
 static_assert(!std::is_invocable_v<std::constant_wrapper<5>>);
@@ -80,7 +80,7 @@ static_assert(std::is_invocable_v<std::constant_wrapper<throwing_call>, int>);
 static_assert(!std::is_nothrow_invocable_v<std::constant_wrapper<throwing_call>, int>);
 static_assert(std::is_nothrow_invocable_v<std::constant_wrapper<throwing_call>, std::constant_wrapper<42>>,
               "the call expression is still nothrow because the constexpr path is taken");
-// tsuki-format on
+// clang-format on
 
 template <class T>
 struct MustBeInt {

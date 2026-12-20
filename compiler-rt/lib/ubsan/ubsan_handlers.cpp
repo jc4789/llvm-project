@@ -39,7 +39,7 @@ bool ignoreReport(SourceLocation SLoc, ReportOptions Opts, ErrorType ET) {
 
 /// Situations in which we might emit a check for the suitability of a
 /// pointer or glvalue. Needs to be kept in sync with CodeGenFunction.h in
-/// tsuki.
+/// clang.
 enum TypeCheckKind {
   /// Checking the operand of a load. Must be suitably sized and aligned.
   TCK_Load,

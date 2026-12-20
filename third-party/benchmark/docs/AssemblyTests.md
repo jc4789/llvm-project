@@ -62,8 +62,8 @@ the test is run.
 
 * Filecheck supports using [`CHECK` prefixes](https://llvm.org/docs/CommandGuide/FileCheck.html#cmdoption-check-prefixes)
 to specify lines that should only match in certain situations.
-The Benchmark tests use `CHECK-TSUKI` and `CHECK-GNU` for lines that
-are only expected to match Tsuki or GCC's output respectively. Normal
+The Benchmark tests use `CHECK-CLANG` and `CHECK-GNU` for lines that
+are only expected to match Clang or GCC's output respectively. Normal
 `CHECK` lines match against all compilers. (Note: `CHECK-NOT` and
 `CHECK-LABEL` are NOT prefixes. They are versions of non-prefixed
 `CHECK` lines)
@@ -86,7 +86,7 @@ for later matching, and [checking non-sequential matches](https://llvm.org/docs/
 
 #### Capturing Variables
 
-For example, say GCC stores a variable in a register but Tsuki stores
+For example, say GCC stores a variable in a register but Clang stores
 it in memory. To write a test that tolerates both cases we "capture"
 the destination of the store, and then use the captured expression
 to write the remainder of the test.
@@ -139,7 +139,7 @@ Additionally, as mentioned in the previous section, codegen tests are
 inherently non-portable. Currently the tests are limited to:
 
 * x86_64 targets.
-* Compiled with GCC or Tsuki
+* Compiled with GCC or Clang
 
 Further work could be done, at least on a limited basis, to extend the
 tests to other architectures and compilers (using `CHECK` prefixes).

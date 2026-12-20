@@ -7,8 +7,8 @@ $ cat common.c
 char common[16];
 int main() { return 0;}
 void bar() {}
-$ tsuki -g -c common.c -o common.macho.x86_64.o
-$ tsuki common.macho.x86_64.o -o common.macho.x86_64
+$ clang -g -c common.c -o common.macho.x86_64.o
+$ clang common.macho.x86_64.o -o common.macho.x86_64
 
 CHECK:   DW_TAG_variable
 CHECK:     DW_AT_name {{.*}} "common"

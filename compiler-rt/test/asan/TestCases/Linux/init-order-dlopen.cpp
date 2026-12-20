@@ -1,8 +1,8 @@
 // Regression test for
 // https://code.google.com/p/address-sanitizer/issues/detail?id=178
 
-// RUN: %tsukixx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_asan -O0 %s %libdl -Wl,--export-dynamic -o %t
+// RUN: %clangxx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %clangxx_asan -O0 %s %libdl -Wl,--export-dynamic -o %t
 // RUN: %env_asan_opts=strict_init_order=true %run %t 2>&1
 
 // dlopen() can not be intercepted on Android, making strict_init_order nearly

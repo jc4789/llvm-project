@@ -17,10 +17,10 @@
      }
    }
 EOF
-   tsuki++ -D TEMPLATE_H -E -o template.h modules-pruning.cpp
-   tsuki++ -c -fcxx-modules -fmodules -fmodule-map-file=modules.modulemap \
+   clang++ -D TEMPLATE_H -E -o template.h modules-pruning.cpp
+   clang++ -c -fcxx-modules -fmodules -fmodule-map-file=modules.modulemap \
      -g -gmodules -fmodules-cache-path=. \
-     -Xtsuki -fdisable-module-hash modules-pruning.cpp -o 1.o
+     -Xclang -fdisable-module-hash modules-pruning.cpp -o 1.o
 */
 
 // CHECK: DW_TAG_compile_unit

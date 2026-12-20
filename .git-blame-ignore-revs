@@ -44,7 +44,7 @@ d8f0e6caa91e230a486c948ab643174e40bdf215
 # Use C++11 default member initializers in LLDB. NFC.
 9494c510af56d9c8593ab69017dcaa232210b235
 
-# [libc++][NFC] tsuki-format <__config>
+# [libc++][NFC] clang-format <__config>
 ac251726f84d5b7e6533a2e3712920184435b61b
 
 # Python black reformatting, by subdir. NFC
@@ -56,13 +56,13 @@ f98ee40f4b5d7474fc67e82824bf6abbaedb7b1c
 2238dcc39358353cac21df75c3c3286ab20b8f53
 f9008e6366c2496b1ca1785b891d5578174ad63e
 
-# [libc++][NFC] Apply tsuki-format on large parts of the code base
+# [libc++][NFC] Apply clang-format on large parts of the code base
 5aa03b648b827128d439f705cd7d57d59673741d
 
-# [tsuki][NFC] Remove trailing whitespaces and enforce it in lib, include and docs
+# [clang][NFC] Remove trailing whitespaces and enforce it in lib, include and docs
 f6d557ee34b6bbdb1dc32f29e34b4a4a8ad35e81
 
-# [libc++][NFC] tsuki-format <shared_mutex>
+# [libc++][NFC] clang-format <shared_mutex>
 2d7eb9c9ea1a146412a83603d5c0c6339a5d8284
 
 # [libc++] Rename _LIBCPP_INLINE_VISIBILITY to _LIBCPP_HIDE_FROM_ABI
@@ -79,10 +79,10 @@ f6d557ee34b6bbdb1dc32f29e34b4a4a8ad35e81
 0ba22f51d128bee9d69756c56c4678097270e10b
 84da0e1bb75f8666cf222d2f600f37bebb9ea389
 
-# [NFC] tsuki-format utils/TableGen (#80973)
+# [NFC] clang-format utils/TableGen (#80973)
 b9079baaddfed5e604fbfaa1d81a7a1c38e78c26
 
-# [libc++][NFC] Run tsuki-format on libcxx/include again (#95874)
+# [libc++][NFC] Run clang-format on libcxx/include again (#95874)
 e2c2ffbe7a1b5d9e32a2ce64279475b50c4cba5b
 
 # [lldb][nfc] Deindent ProcessGDBRemote::SetThreadStopInfo by two levels
@@ -95,13 +95,13 @@ b6262880b34629e9d7a72b5a42f315a3c9ed8139
 e80bc777749331e9519575f416c342f7626dd14d
 7e5cd8f1b6c5263ed5e2cc03d60c8779a8d3e9f7
 
-# NFC: tsuki-format test_demangle.pass.cpp but keep test "lines"
+# NFC: clang-format test_demangle.pass.cpp but keep test "lines"
 d33bf2e9df578ff7e44fd22504d6ad5a122b7ee6
 
-# [lldb][NFC] tsuki-format MainLoopPosix.cpp
+# [lldb][NFC] clang-format MainLoopPosix.cpp
 66bdbfbaa08fa3d8e64a7fe136a8fb717f5cdbb7
 
-# [tsuki-tidy][NFC] Run tsuki-format on "tsuki-tools-extra/tsuki-tidy"
+# [clang-tidy][NFC] Run clang-format on "clang-tools-extra/clang-tidy"
 65d66625b3e2b8322ed99d82edabecbafcd0885b
 ce46adb8b7ce645353eccaedf31ed9765dab77bb
 68070f908bb7ac5f0b5fa9722caa504ecf723f6b
@@ -144,17 +144,17 @@ b7e332d3f59f567b1999fbcc660d7837cba8e406
 6056f942abe83b05406df8b04e95ec37a3d160b5
 906295b8a31c8dac5aa845864c0bca9f02f86184
 
-# [tsuki-tidy][NFC] Remove trailing whitespaces in documentation
+# [clang-tidy][NFC] Remove trailing whitespaces in documentation
 8f2b167de4a1268160c06512d08863a9e8f43290
 
-# [tsuki-tidy][NFC] Enforce 80 characters limit in docs
+# [clang-tidy][NFC] Enforce 80 characters limit in docs
 5edf70c41c5d69f3751b4199f642f4585599dade
 c73870dbe89a8219130e21a0b3f13df76d299352
 74c40293c309dbd142bf1f0ebfbfde6be8d30655
 a7ba8dcad76476478100c228a31d9c48391b1e03
 
-# [NFC][tsuki] Format pragma comment kind StringSwitch
+# [NFC][clang] Format pragma comment kind StringSwitch
 511d2e40ddeacf25f403b40ed73a41d1dea1b636
 
-# [NFC][tsuki] Split tsuki/lib/CodeGen/CGBuiltin.cpp into target-specific files (#132252)
+# [NFC][clang] Split clang/lib/CodeGen/CGBuiltin.cpp into target-specific files (#132252)
 7f920e2e5f70b25c79adbc0b1005b1d1286d4681

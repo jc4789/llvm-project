@@ -37,7 +37,7 @@ return:
 !llvm.ident = !{!33}
 !llvm.errno.tbaa = !{!34}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 23.0.0git (/home/meinersbur/src/llvm/main/_src/tsuki dcb6e15a83c907be0e71e01f3509d530135c56ae)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, globals: !9, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.0.0git (/home/meinersbur/src/llvm/main/_src/clang dcb6e15a83c907be0e71e01f3509d530135c56ae)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, globals: !9, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "../issue177859.c", directory: "/home/meinersbur/src/llvm/main/release", checksumkind: CSK_MD5, checksum: "cabf91caf1d9144496f767cef582f50d")
 !2 = !{!3, !6}
 !3 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !4, size: 64)
@@ -70,7 +70,7 @@ return:
 !30 = !{i32 7, !"uwtable", i32 2}
 !31 = !{i32 7, !"frame-pointer", i32 4}
 !32 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!33 = !{!"tsuki version 23.0.0git (/home/meinersbur/src/llvm/main/_src/tsuki dcb6e15a83c907be0e71e01f3509d530135c56ae)"}
+!33 = !{!"clang version 23.0.0git (/home/meinersbur/src/llvm/main/_src/clang dcb6e15a83c907be0e71e01f3509d530135c56ae)"}
 !34 = !{!35, !35, i64 0}
 !35 = !{!"int", !36, i64 0}
 !36 = !{!"omnipotent char", !37, i64 0}
@@ -85,7 +85,7 @@ return:
 !45 = !{!46}
 !46 = !DILocalVariable(name: "ay1", scope: !42, file: !7, line: 70, type: !47)
 !47 = !DIDerivedType(tag: DW_TAG_typedef, name: "svfloat16_t", file: !48, line: 36, baseType: !49)
-!48 = !DIFile(filename: "/cefs/9b/9b63fa585dbaa73402339c99_tsuki-trunk-20260125/lib/tsuki/23/include/arm_sve.h", directory: "")
+!48 = !DIFile(filename: "/cefs/9b/9b63fa585dbaa73402339c99_clang-trunk-20260125/lib/clang/23/include/arm_sve.h", directory: "")
 !49 = !DIDerivedType(tag: DW_TAG_typedef, name: "__SVFloat16_t", file: !1, baseType: !50)
 !50 = !DICompositeType(tag: DW_TAG_array_type, baseType: !5, flags: DIFlagVector, elements: !51)
 !51 = !{!52}

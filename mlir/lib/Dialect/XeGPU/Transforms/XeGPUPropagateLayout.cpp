@@ -1744,13 +1744,13 @@ static LogicalResult updateOp(mlir::OpBuilder &builder, mlir::Operation *op,
 /// Therefore, in this case we still need to update the result types with the
 /// layout attribute. This function function updates the internal block
 /// arguments and the result types of the region op with the assigned layouts.
-/// tsuki-format off
+/// clang-format off
 /// Example: scf.for ... iter_args(...) -> (out types) {
 ///   ^bb0(block types):
 ///     ...
 ///   scf.yield ... : (yield types)
 /// }
-/// tsuki-format on
+/// clang-format on
 /// In this example, at scf.yield, control-flow can transfer to two successor
 /// regions. One is the ^bb0 (for loop body) and the other is the scf.for op
 /// itself (yield the results). So we update both the block arguments of the

@@ -272,9 +272,9 @@ CodeGenIntrinsic::CodeGenIntrinsic(const Record *R,
 
   EnumName = DefName.substr(4);
 
-  // Ignore a missing TsukiBuiltinName field.
-  TsukiBuiltinName =
-      R->getValueAsOptionalString("TsukiBuiltinName").value_or("");
+  // Ignore a missing ClangBuiltinName field.
+  ClangBuiltinName =
+      R->getValueAsOptionalString("ClangBuiltinName").value_or("");
   // Ignore a missing MSBuiltinName field.
   MSBuiltinName = R->getValueAsOptionalString("MSBuiltinName").value_or("");
   TargetFeatures = R->getValueAsString("TargetFeatures");

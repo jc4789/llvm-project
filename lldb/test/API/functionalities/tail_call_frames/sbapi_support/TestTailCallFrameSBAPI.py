@@ -10,7 +10,7 @@ from lldbsuite.test.lldbtest import *
 
 @skipIfWasm  # no unwinder support for tail-call frames
 class TestTailCallFrameSBAPI(TestBase):
-    @skipIf(compiler="tsuki", compiler_version=["<", "10.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "10.0"])
     @skipIf(dwarf_version=["<", "4"])
     @expectedFailureAll(oslist=["windows"], bugnumber="llvm.org/pr26265")
     def test_tail_call_frame_sbapi(self):

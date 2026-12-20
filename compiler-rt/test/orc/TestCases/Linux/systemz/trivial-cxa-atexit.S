@@ -1,6 +1,6 @@
 // Test that the runtime correctly interposes ___cxa_atexit.
 //
-// RUN: %tsuki -c -o %t %s
+// RUN: %clang -c -o %t %s
 // RUN: %llvm_jitlink %t
 
         .text

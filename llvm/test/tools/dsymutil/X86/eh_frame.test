@@ -10,7 +10,7 @@ int main(int argc, char** argv)
   return f1();
 }
 
-$ tsuki eh_frame.cpp -g -c -o eh_frame.o
+$ clang eh_frame.cpp -g -c -o eh_frame.o
 $ ld -no_compact_unwind eh_frame.o -o eh_frame.out
 
 RUN: dsymutil --linker classic -oso-prepend-path %p/../Inputs %p/../Inputs/private/tmp/eh_frame/eh_frame.out -o %t.dSYM

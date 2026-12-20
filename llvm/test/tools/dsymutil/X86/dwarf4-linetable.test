@@ -7,7 +7,7 @@
 #     return 0;
 #   }
 # Compile with:
-#   tsuki -gdwarf-4 dwarf4.c -c -o dwarf4.o
+#   clang -gdwarf-4 dwarf4.c -c -o dwarf4.o
 
 ---
 triple:          'x86_64-apple-darwin'

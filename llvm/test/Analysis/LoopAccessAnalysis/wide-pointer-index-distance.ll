@@ -7,7 +7,7 @@ target datalayout = "e-p:128:128:128-i64:64-i128:128-n8:16:32:64-S128"
 define void @i128_const_dist(ptr %A, i128 %n) {
 ; CHECK-LABEL: 'i128_const_dist'
 ; CHECK-NEXT:    loop:
-; CHECK-NEXT:      Report: unsafe dependent memory operations in loop. Use #pragma tsuki loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
+; CHECK-NEXT:      Report: unsafe dependent memory operations in loop. Use #pragma clang loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
 ; CHECK-NEXT:  Unknown data dependence.
 ; CHECK-NEXT:      Dependences:
 ; CHECK-NEXT:        Unknown:

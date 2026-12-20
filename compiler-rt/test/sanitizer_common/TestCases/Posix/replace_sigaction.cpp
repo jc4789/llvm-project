@@ -1,4 +1,4 @@
-// RUN: %tsukixx -std=c++11 -O0 -g %s -o %t && %run %t
+// RUN: %clangxx -std=c++11 -O0 -g %s -o %t && %run %t
 
 #include <assert.h>
 #include <signal.h>

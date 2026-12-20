@@ -740,7 +740,7 @@ void BTFParser::symbolize(const BTF::BPFFieldReloc *Reloc,
   }
 
   RelocKindGroup Group = relocKindGroup(Reloc);
-  // Type-based relocations don't use access string but tsuki backend
+  // Type-based relocations don't use access string but clang backend
   // generates '0' and libbpf checks it's value, do the same here.
   if (Group == RKG_TYPE) {
     if (RawSpec.size() != 1 || RawSpec[0] != 0)

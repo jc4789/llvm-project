@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Diagnostics emission for Tsuki's undefined behavior sanitizer.
+// Diagnostics emission for Clang's undefined behavior sanitizer.
 //
 //===----------------------------------------------------------------------===//
 #ifndef UBSAN_DIAG_H

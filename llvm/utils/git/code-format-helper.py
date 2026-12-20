@@ -22,7 +22,7 @@ the coding style of LLVM. It can also be installed as a pre-commit git hook to
 check the coding style before submitting it. The canonical source of this script
 is in the LLVM source tree under llvm/utils/git.
 
-For C/C++ code it uses tsuki-format and for Python code it uses darker (which
+For C/C++ code it uses clang-format and for Python code it uses darker (which
 in turn invokes black).
 
 You can learn more about the LLVM coding style on llvm.org:
@@ -33,8 +33,8 @@ directory:
 
 ln -s $(pwd)/llvm/utils/git/code-format-helper.py .git/hooks/pre-commit
 
-You can control the exact path to tsuki-format or darker with the following
-environment variables: $TSUKI_FORMAT_PATH and $DARKER_FORMAT_PATH.
+You can control the exact path to clang-format or darker with the following
+environment variables: $CLANG_FORMAT_PATH and $DARKER_FORMAT_PATH.
 """
 
 
@@ -178,24 +178,24 @@ View the diff from {self.name} here.
             return False
 
 
-class TsukiFormatHelper(FormatHelper):
-    name = "tsuki-format"
+class ClangFormatHelper(FormatHelper):
+    name = "clang-format"
     friendly_name = "C/C++ code formatter"
 
     def _construct_command(self, diff_expression: list[str] | None):
-        cf_cmd = [self.tsuki_fmt_path, "--diff"]
+        cf_cmd = [self.clang_fmt_path, "--diff"]
 
         if diff_expression:
             cf_cmd.extend(diff_expression)
 
-        # Gather the extension of all modified files and pass them explicitly to git-tsuki-format.
-        # This prevents git-tsuki-format from applying its own filtering rules on top of ours.
+        # Gather the extension of all modified files and pass them explicitly to git-clang-format.
+        # This prevents git-clang-format from applying its own filtering rules on top of ours.
         extensions = set()
         for file in self._cpp_files:
             _, ext = os.path.splitext(file)
             extensions.add(
                 ext.strip(".")
-            )  # Exclude periods since git-tsuki-format takes extensions without them
+            )  # Exclude periods since git-clang-format takes extensions without them
         cf_cmd.append("--extensions")
         cf_cmd.append(",".join(extensions))
 
@@ -234,13 +234,13 @@ class TsukiFormatHelper(FormatHelper):
         return filtered_files
 
     @property
-    def tsuki_fmt_path(self) -> str:
-        if "TSUKI_FORMAT_PATH" in os.environ:
-            return os.environ["TSUKI_FORMAT_PATH"]
-        return "git-tsuki-format"
+    def clang_fmt_path(self) -> str:
+        if "CLANG_FORMAT_PATH" in os.environ:
+            return os.environ["CLANG_FORMAT_PATH"]
+        return "git-clang-format"
 
     def has_tool(self) -> bool:
-        cmd = [self.tsuki_fmt_path, "-h"]
+        cmd = [self.clang_fmt_path, "-h"]
         proc = None
         try:
             proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -466,7 +466,7 @@ Please refer to the [Undefined Behavior Manual](https://llvm.org/docs/UndefinedB
         return report
 
 
-ALL_FORMATTERS = (DarkerFormatHelper(), TsukiFormatHelper(), UndefGetFormatHelper())
+ALL_FORMATTERS = (DarkerFormatHelper(), ClangFormatHelper(), UndefGetFormatHelper())
 
 
 def hook_main():

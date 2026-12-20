@@ -39,8 +39,8 @@
 ##   return foo1()+foo2()+foo3()+foo4()+foo5()+foo6()+foo7()+foo8();
 ## }
 ##
-## $ tsuki -gdwarf-5 dwarf5-addrx.c -c -o dwarf5-addrx.o
-## $ tsuki dwarf5-addrx.o -o dwarf5-addrx.out
+## $ clang -gdwarf-5 dwarf5-addrx.c -c -o dwarf5-addrx.o
+## $ clang dwarf5-addrx.o -o dwarf5-addrx.out
 
 RUN: dsymutil --linker classic -oso-prepend-path %p/../Inputs %p/../Inputs/private/tmp/dwarf5/dwarf5-addrx.out -o %t.dSYM 2>&1 | FileCheck %s --allow-empty
 RUN: llvm-dwarfdump --verify %t.dSYM 2>&1 | FileCheck %s

@@ -1,6 +1,6 @@
 // Test allocator aliases.
 //
-// RUN: %tsukixx_hwasan -O0 %s -o %t && %run %t
+// RUN: %clangxx_hwasan -O0 %s -o %t && %run %t
 
 #include <sanitizer/hwasan_interface.h>
 

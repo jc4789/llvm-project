@@ -34,8 +34,8 @@
 #include "lldb/Utility/State.h"
 #include "llvm/Support/ThreadPool.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 //#define ENABLE_DEBUG_PRINTF // COMMENT THIS LINE OUT PRIOR TO CHECKIN
 #ifdef ENABLE_DEBUG_PRINTF
@@ -419,7 +419,7 @@ bool DynamicLoaderDarwin::JSONImageInformationIntoImageInfo(
     if (image_sp.get() == nullptr || image_sp->GetAsDictionary() == nullptr)
       return false;
     StructuredData::Dictionary *image = image_sp->GetAsDictionary();
-    // tsuki-format off
+    // clang-format off
     if (!image->HasKey("load_address") ||
         !image->HasKey("pathname") ||
         !image->HasKey("mach_header") ||
@@ -429,7 +429,7 @@ bool DynamicLoaderDarwin::JSONImageInformationIntoImageInfo(
         !image->HasKey("uuid")) {
       return false;
     }
-    // tsuki-format on
+    // clang-format on
     image_infos[i].address =
         image->GetValueForKey("load_address")->GetUnsignedIntegerValue();
     image_infos[i].file_spec.SetFile(
@@ -862,7 +862,7 @@ bool DynamicLoaderDarwin::AlwaysRelyOnEHUnwindInfo(SymbolContext &sym_ctx) {
   if (module_sp.get() == nullptr)
     return false;
 
-  ObjTSukiuageRuntime *objc_runtime = ObjTSukiuageRuntime::Get(*m_process);
+  ObjCLanguageRuntime *objc_runtime = ObjCLanguageRuntime::Get(*m_process);
   return objc_runtime != nullptr &&
          objc_runtime->IsModuleObjCLibrary(module_sp);
 }
@@ -1184,21 +1184,21 @@ DynamicLoaderDarwin::GetThreadLocalData(const lldb::ModuleSP module_sp,
     return LLDB_INVALID_ADDRESS;
 
   Target &target = m_process->GetTarget();
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(target);
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(target);
   if (!scratch_ts_sp)
     return LLDB_INVALID_ADDRESS;
 
-  CompilerType tsuki_void_ptr_type =
+  CompilerType clang_void_ptr_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
 
-  auto evaluate_tls_address = [this, &thread_sp, &tsuki_void_ptr_type](
+  auto evaluate_tls_address = [this, &thread_sp, &clang_void_ptr_type](
                                   Address func_ptr,
                                   llvm::ArrayRef<addr_t> args) -> addr_t {
     EvaluateExpressionOptions options;
 
     lldb::ThreadPlanSP thread_plan_sp(new ThreadPlanCallFunction(
-        *thread_sp, func_ptr, tsuki_void_ptr_type, args, options));
+        *thread_sp, func_ptr, clang_void_ptr_type, args, options));
 
     DiagnosticManager execution_errors;
     ExecutionContext exe_ctx(thread_sp);

@@ -1,6 +1,6 @@
 /// Instrumented globals are added to llvm.compiler.used, so LTO will not const
 /// merge them (which will cause spurious ODR violation).
-// RUN: %tsukixx_asan -O3 -fuse-ld=lld -flto %s -o %t
+// RUN: %clangxx_asan -O3 -fuse-ld=lld -flto %s -o %t
 // RUN: %run %t 2>&1
 
 // REQUIRES: lld-available, lto

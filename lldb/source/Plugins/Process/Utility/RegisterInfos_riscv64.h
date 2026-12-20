@@ -27,7 +27,7 @@
 
 using namespace riscv_dwarf;
 
-// tsuki-format off
+// clang-format off
 
 // I suppose EHFrame and DWARF are the same.
 #define KIND_HELPER(reg, generic_kind)                                         \
@@ -77,7 +77,7 @@ using namespace riscv_dwarf;
     VPR_KIND(vpr_##reg, generic_kind), nullptr, nullptr, nullptr               \
   }
 
-// tsuki-format on
+// clang-format on
 
 static lldb_private::RegisterInfo g_register_infos_riscv64_gpr[] = {
     // DEFINE_GPR64(name, GENERIC KIND)

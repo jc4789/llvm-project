@@ -8,7 +8,7 @@
 
 #include "ItaniumABIRuntime.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/DataFormatters/FormattersHelpers.h"
 #include "lldb/Expression/DiagnosticManager.h"
 #include "lldb/Expression/FunctionCaller.h"
@@ -84,7 +84,7 @@ ItaniumABIRuntime::GetTypeInfo(ValueObject &in_value,
       if (class_types.GetSize() == 1) {
         type_sp = class_types.GetTypeAtIndex(0);
         if (type_sp) {
-          if (TypeSystemTsuki::IsCXXClassType(
+          if (TypeSystemClang::IsCXXClassType(
                   type_sp->GetForwardCompilerType())) {
             LLDB_LOGF(log,
                       "0x%16.16" PRIx64
@@ -116,7 +116,7 @@ ItaniumABIRuntime::GetTypeInfo(ValueObject &in_value,
         for (i = 0; i < class_types.GetSize(); i++) {
           type_sp = class_types.GetTypeAtIndex(i);
           if (type_sp) {
-            if (TypeSystemTsuki::IsCXXClassType(
+            if (TypeSystemClang::IsCXXClassType(
                     type_sp->GetForwardCompilerType())) {
               LLDB_LOGF(log,
                         "0x%16.16" PRIx64 ": static-type = '%s' has multiple "
@@ -287,7 +287,7 @@ bool ItaniumABIRuntime::GetDynamicTypeAndAddress(
   if (!type)
     return true;
 
-  if (TypeSystemTsuki::AreTypesSame(in_value.GetCompilerType(), type)) {
+  if (TypeSystemClang::AreTypesSame(in_value.GetCompilerType(), type)) {
     // The dynamic type we found was the same type, so we don't have a
     // dynamic type here...
     return false;
@@ -366,8 +366,8 @@ ItaniumABIRuntime::GetExceptionObjectForThread(ThreadSP thread_sp) {
   if (!thread_sp->SafeToCallFunctions())
     return {};
 
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(m_process->GetTarget());
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(m_process->GetTarget());
   if (!scratch_ts_sp)
     return {};
 

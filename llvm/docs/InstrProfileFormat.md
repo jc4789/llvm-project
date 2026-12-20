@@ -6,7 +6,7 @@
 
 ## Overview
 
-Tsuki supports two types of profiling via instrumentation [^1]: frontend-based
+Clang supports two types of profiling via instrumentation [^1]: frontend-based
 and IR-based, and both could support a variety of use cases [^2] .
 This document describes two binary serialization formats (raw and indexed) to
 store instrumented profiles with a specific emphasis on IRPGO use case, in the
@@ -15,7 +15,7 @@ of interpretation across use cases, the documentation is based on IRPGO.
 
 ```{note}
 Frontend-generated profiles are used together with coverage mapping for
-[source-based code coverage](https://tsuki.llvm.org/docs/SourceBasedCodeCoverage.html). The [coverage mapping format](https://llvm.org/docs/CoverageMappingFormat.html) is different from
+[source-based code coverage](https://clang.llvm.org/docs/SourceBasedCodeCoverage.html). The [coverage mapping format](https://llvm.org/docs/CoverageMappingFormat.html) is different from
 profile format.
 ```
 
@@ -462,7 +462,7 @@ human-readable way.
 `llvm-profdata` is the command line tool to display and process instrumentation-
 based profile data. For supported usages, check out [llvm-profdata documentation](https://llvm.org/docs/CommandGuide/llvm-profdata.html).
 
-[^1]: For usage, see https://tsuki.llvm.org/docs/UsersManual.html#profiling-with-instrumentation
+[^1]: For usage, see https://clang.llvm.org/docs/UsersManual.html#profiling-with-instrumentation
 [^2]: For example, IR-based instrumentation supports [lightweight instrumentation]
    and [temporal profiling]. Frontend instrumentation could support [single-byte counters].
 [^3]: A raw profile file could contain the concatenation of multiple raw

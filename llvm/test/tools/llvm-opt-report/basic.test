@@ -10,7 +10,7 @@ RUN: llvm-opt-report -s -r %p %p/Inputs/or.yaml | FileCheck -strict-whitespace -
 ; CHECK-NEXT:  6          | void Test(int *res, int *c, int *d, int *p, int n) {
 ; CHECK-NEXT:  7          |   int i;
 ; CHECK-NEXT:  8          | 
-; CHECK-NEXT:  9          | #pragma tsuki loop vectorize(assume_safety)
+; CHECK-NEXT:  9          | #pragma clang loop vectorize(assume_safety)
 ; CHECK-NEXT: 10     V4,2 |   for (i = 0; i < 1600; i++) {
 ; CHECK-NEXT: 11          |     res[i] = (p[i] == 0) ? res[i] : res[i] + d[i];
 ; CHECK-NEXT: 12          |   }
@@ -31,7 +31,7 @@ RUN: llvm-opt-report -s -r %p %p/Inputs/or.yaml | FileCheck -strict-whitespace -
 ; CHECK-NEXT:  1          | void TestH(int *res, int *c, int *d, int *p, int n) {
 ; CHECK-NEXT:  2          |   int i;
 ; CHECK-NEXT:  3          | 
-; CHECK-NEXT:  4          | #pragma tsuki loop vectorize(assume_safety)
+; CHECK-NEXT:  4          | #pragma clang loop vectorize(assume_safety)
 ; CHECK-NEXT:  5     V4,2 |   for (i = 0; i < 1600; i++) {
 ; CHECK-NEXT:  6          |     res[i] = (p[i] == 0) ? res[i] : res[i] + d[i];
 ; CHECK-NEXT:  7          |   }
@@ -57,7 +57,7 @@ RUN: llvm-opt-report -s -r %p %p/Inputs/or.yaml | FileCheck -strict-whitespace -
 ; CHECK-SUCCINCT-NEXT:  6     | void Test(int *res, int *c, int *d, int *p, int n) {
 ; CHECK-SUCCINCT-NEXT:  7     |   int i;
 ; CHECK-SUCCINCT-NEXT:  8     | 
-; CHECK-SUCCINCT-NEXT:  9     | #pragma tsuki loop vectorize(assume_safety)
+; CHECK-SUCCINCT-NEXT:  9     | #pragma clang loop vectorize(assume_safety)
 ; CHECK-SUCCINCT-NEXT: 10   V |   for (i = 0; i < 1600; i++) {
 ; CHECK-SUCCINCT-NEXT: 11     |     res[i] = (p[i] == 0) ? res[i] : res[i] + d[i];
 ; CHECK-SUCCINCT-NEXT: 12     |   }
@@ -78,7 +78,7 @@ CHECK-SUCCINCT: < {{.*[/\]}}or.h
 ; CHECK-SUCCINCT-NEXT:  1     | void TestH(int *res, int *c, int *d, int *p, int n) {
 ; CHECK-SUCCINCT-NEXT:  2     |   int i;
 ; CHECK-SUCCINCT-NEXT:  3     | 
-; CHECK-SUCCINCT-NEXT:  4     | #pragma tsuki loop vectorize(assume_safety)
+; CHECK-SUCCINCT-NEXT:  4     | #pragma clang loop vectorize(assume_safety)
 ; CHECK-SUCCINCT-NEXT:  5   V |   for (i = 0; i < 1600; i++) {
 ; CHECK-SUCCINCT-NEXT:  6     |     res[i] = (p[i] == 0) ? res[i] : res[i] + d[i];
 ; CHECK-SUCCINCT-NEXT:  7     |   }

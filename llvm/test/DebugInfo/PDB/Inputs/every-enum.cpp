@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-// tsuki-format off
+// clang-format off
 void *__purecall = 0;
 
 void __cdecl operator delete(void *,unsigned int) {}

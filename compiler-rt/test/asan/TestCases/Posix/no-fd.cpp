@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -std=c++11 -O0 %s -o %t
+// RUN: %clangxx_asan -std=c++11 -O0 %s -o %t
 
 // MallocNanoZone=0 disables initialization of the Nano MallocZone on Darwin.
 // Initialization of this zone can interfere with this test because the zone

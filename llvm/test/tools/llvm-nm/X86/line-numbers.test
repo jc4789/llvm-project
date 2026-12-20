@@ -209,7 +209,7 @@ defined_data:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"Debian tsuki version 14.0.6"   # string offset=0
+	.asciz	"Debian clang version 14.0.6"   # string offset=0
 .Linfo_string1:
 	.asciz	"/tmp/tmp.c"                    # string offset=28
 .Linfo_string2:
@@ -233,7 +233,7 @@ defined_data:
 .Laddr_table_base0:
 	.quad	defined_data
 .Ldebug_addr_end0:
-	.ident	"Debian tsuki version 14.0.6"
+	.ident	"Debian clang version 14.0.6"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compilexx-generic -O3 && %libomptarget-run-generic
 // RUN: %libomptarget-compilexx-generic -O3 -ffast-math && %libomptarget-run-generic
 // XFAIL: intelgpu
-// tsuki-format on
+// clang-format on
 
 #include <complex>
 #include <iostream>

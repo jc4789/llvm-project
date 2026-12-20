@@ -3,7 +3,7 @@ import("//lldb/utils/TableGen/lldb_tablegen.gni")
 static_library("MacOSX-DYLD") {
   output_name = "lldbPluginDynamicLoaderMacOSXDYLD"
   configs += [
-    "//llvm/utils/gn/build:tsuki_code",
+    "//llvm/utils/gn/build:clang_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
@@ -11,7 +11,7 @@ static_library("MacOSX-DYLD") {
     "//lldb/source/Core",
     "//lldb/source/Expression",
     "//lldb/source/Host",
-    "//lldb/source/Plugins/TypeSystem/Tsuki",
+    "//lldb/source/Plugins/TypeSystem/Clang",
     "//lldb/source/Symbol",
     "//lldb/source/Target",
     "//lldb/source/Utility",

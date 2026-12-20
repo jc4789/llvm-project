@@ -206,7 +206,7 @@ TEST_F(ImmutableSetTest, RemoveIfNotFoundTest) {
 //
 // These checks do not assume any particular iterator implementation; they pin
 // the externally observable contract (in-order ordering, reverse traversal,
-// and skipSubTree). This is what the tsuki static analyzer and the tree
+// and skipSubTree). This is what the clang static analyzer and the tree
 // canonicalization machinery rely on.
 //===----------------------------------------------------------------------===//
 

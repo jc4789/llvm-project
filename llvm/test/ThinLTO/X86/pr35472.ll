@@ -73,7 +73,7 @@ define linkonce_odr void @_ZN5DeltaD2Ev(ptr %this) unnamed_addr comdat align 2 !
 
 !llvm.module.flags = !{!3, !4, !5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 6.0.0 (trunk 321056)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 6.0.0 (trunk 321056)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "a.cpp", directory: "/home/sunil/185335/302")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 4}
@@ -116,7 +116,7 @@ define linkonce_odr void @_ZN5DeltaD2Ev(ptr %this) unnamed_addr comdat align 2 !
 !48 = !DILocation(line: 2, column: 53, scope: !34, inlinedAt: !42)
 
 ;----------------------------------------------------------------------------------------------
-; Compiled from following two source files with 'tsuki++ -S --std=c++11 -O0 -g -flto=thin' 
+; Compiled from following two source files with 'clang++ -S --std=c++11 -O0 -g -flto=thin' 
 ; struct Charlie {
 ;     __attribute__((__always_inline__)) ~Charlie() { Golf = 0; }
 ;     int Golf;

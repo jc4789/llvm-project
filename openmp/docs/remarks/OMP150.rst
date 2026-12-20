@@ -31,7 +31,7 @@ guarded so it is only executed by a single thread in the new merged region.
 
 .. code-block:: console
 
-   $ tsuki++ -fopenmp -O2 -Rpass=openmp-opt -mllvm -openmp-opt-enable-merging omp150.cpp
+   $ clang++ -fopenmp -O2 -Rpass=openmp-opt -mllvm -openmp-opt-enable-merging omp150.cpp
    omp150.cpp:2:1: remark: Parallel region merged with parallel region at merge.cpp:7:1. [OMP150]
    #pragma omp parallel
    ^

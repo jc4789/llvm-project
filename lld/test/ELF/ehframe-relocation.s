@@ -28,4 +28,4 @@ __EH_FRAME_LIST__:
 .globl _start
 _start:
  movq .eh_frame, %rax  # addend=0
- leaq __EH_FRAME_LIST__(%rip), %rax  # addend=-4, used by libtsuki_rt.crtbegin.o
+ leaq __EH_FRAME_LIST__(%rip), %rax  # addend=-4, used by libclang_rt.crtbegin.o

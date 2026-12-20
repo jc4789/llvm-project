@@ -14,7 +14,7 @@
 #include "src/__support/common.h"
 
 namespace LIBC_NAMESPACE_DECL {
-namespace tsuki_vector {
+namespace clang_vector {
 
 // Exploit the underlying integer representation to do a variable shift.
 template <typename byte_ty>
@@ -86,7 +86,7 @@ find_first_character(const unsigned char *s, unsigned char c, size_t n) {
   return nullptr;
 }
 
-} // namespace tsuki_vector
+} // namespace clang_vector
 
 } // namespace LIBC_NAMESPACE_DECL
 

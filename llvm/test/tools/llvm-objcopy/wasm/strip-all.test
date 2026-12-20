@@ -32,7 +32,7 @@ Sections:
   - Type: CUSTOM
     Name: producers
     Tools:
-      - Name:   tsuki
+      - Name:   clang
         Version: 9.0.0
   - Type: CUSTOM
     Name: .debug_info

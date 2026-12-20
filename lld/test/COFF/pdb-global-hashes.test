@@ -35,8 +35,8 @@ RUN: llvm-pdbutil dump -types -ids -dont-resolve-forward-refs %t.mixed.pdb | Fil
 ;   return 2 * f.X;
 ; }
 ; ----------------------------------------------
-; $ tsuki-cl /Z7 /GS- obj1.cpp /c /o obj1.obj
-; $ tsuki-cl /Z7 /GS- obj2.cpp /c /o obj2.obj
+; $ clang-cl /Z7 /GS- obj1.cpp /c /o obj1.obj
+; $ clang-cl /Z7 /GS- obj2.cpp /c /o obj2.obj
 
 CHECK:                           Types (TPI Stream)
 CHECK-NEXT: ============================================================

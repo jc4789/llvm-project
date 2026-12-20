@@ -18,7 +18,7 @@ WeakDefAddrInExtraFile:
 	.quad	WeakDef
 	.size	WeakDefAddrInExtraFile, 8
 
-	.ident	"tsuki version 10.0.0-4ubuntu1 "
+	.ident	"clang version 10.0.0-4ubuntu1 "
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym WeakDef

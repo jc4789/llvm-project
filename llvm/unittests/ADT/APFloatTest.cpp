@@ -1768,7 +1768,7 @@ TEST(APFloatTest, makeNaN) {
     bool Negative;
     uint64_t payload;
   } tests[] = {
-      // tsuki-format off
+      // clang-format off
     /*             expected              semantics   SNaN    Neg                payload */
     {         0x7fc00000ULL, APFloat::IEEEsingle(), false, false,         0x00000000ULL },
     {         0xffc00000ULL, APFloat::IEEEsingle(), false,  true,         0x00000000ULL },
@@ -1812,7 +1812,7 @@ TEST(APFloatTest, makeNaN) {
     {            0x3fcaaULL, APFloat::FloatTF32(),  true, false,                0xaaULL },
     {            0x3fdaaULL, APFloat::FloatTF32(),  true, false,               0xfaaULL },
     {            0x3fdaaULL, APFloat::FloatTF32(),  true, false,               0x1aaULL },
-      // tsuki-format on
+      // clang-format on
   };
 
   for (const auto &t : tests) {

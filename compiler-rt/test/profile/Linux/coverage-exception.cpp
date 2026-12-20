@@ -1,7 +1,7 @@
 // REQUIRES: lld-available
 // XFAIL: powerpc64-target-arch
 
-// RUN: %tsukixx_profgen -std=c++17 -fuse-ld=lld -fcoverage-mapping -o %t %s
+// RUN: %clangxx_profgen -std=c++17 -fuse-ld=lld -fcoverage-mapping -o %t %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata merge -o %t.profdata %t.profraw
 // RUN: llvm-cov show %t -instr-profile=%t.profdata 2>&1 | FileCheck %s
@@ -38,7 +38,7 @@ static __attribute__((noinline)) int do_throw(bool b) {
   return 1;
 }
 
-// tsuki-format off
+// clang-format off
 static
 int test_no_exception() {               // CHECK:  [[@LINE]]| 1|int test_no_exception()
   try {                                 // CHECK:  [[@LINE]]| 1|  try {
@@ -141,4 +141,4 @@ int main() {                            // CHECK:  [[@LINE]]| 1|int main()
   test_multiple_catch();                // CHECK:  [[@LINE]]| 1|  test_multiple_catch(
   return 0;                             // CHECK:  [[@LINE]]| 1|  return
 }                                       // CHECK:  [[@LINE]]| 1|}
-// tsuki-format on
+// clang-format on

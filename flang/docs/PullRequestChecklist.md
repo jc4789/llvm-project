@@ -23,7 +23,7 @@ can also be used when reviewing pull requests.
 *  Ensure that the scopes of all functions and variables are as local as
    possible.
 *  Try to make all functions fit on a screen (40 lines).
-*  Build and test with both GNU and tsuki compilers.
+*  Build and test with both GNU and clang compilers.
 *  When submitting an update to a pull request, review previous pull request
    comments and make sure that you've actually made all of the changes that
    were requested.
@@ -31,9 +31,9 @@ can also be used when reviewing pull requests.
 ## Follow the style guide
 The following items are taken from the [C++ style guide](C++style.md).  But
 even though I've read the style guide, they regularly trip me up.
-*  Run tsuki-format using the git-tsuki-format script from LLVM HEAD.
+*  Run clang-format using the git-clang-format script from LLVM HEAD.
 *  Make sure that all source lines have 80 or fewer characters.  Note that
-   tsuki-format will do this for most code.  But you may need to break up long
+   clang-format will do this for most code.  But you may need to break up long
    strings.
 *  Review declarations for proper use of `constexpr` and `const`.
 *  Follow the C++ [naming guidelines](C++style.md#naming)

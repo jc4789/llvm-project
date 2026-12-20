@@ -349,7 +349,7 @@ Instructions for regenerating the test:
 
 cd %S/Inputs # Or copy files into the working directory
 
-tsuki++ -c -Os \
+clang++ -c -Os \
     -fcoverage-compilation-dir=. -mllvm -enable-name-compression=false \
     -fcoverage-mcdc -fprofile-instr-generate -fcoverage-mapping \
     mcdc-const.cpp mcdc-const-folding.cpp
@@ -357,7 +357,7 @@ tsuki++ -c -Os \
 # Instructions for regenerating proftext
 
 for x in mcdc-const mcdc-const-folding; do (
-  tsuki++ -fprofile-instr-generate $x.o -o $x
+  clang++ -fprofile-instr-generate $x.o -o $x
   find -name '*.profraw' | xargs rm -f
   export LLVM_PROFILE_FILE=$x-%p.profraw
   ./$x 0 1

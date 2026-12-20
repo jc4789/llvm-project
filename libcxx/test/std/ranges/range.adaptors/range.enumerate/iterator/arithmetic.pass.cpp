@@ -65,10 +65,10 @@ using EnumerateSent = std::ranges::sentinel_t<std::ranges::enumerate_view<BaseRa
 using CommonRandomAccessRange = std::ranges::subrange<int*>;
 static_assert(std::ranges::common_range<CommonRandomAccessRange>);
 static_assert(std::ranges::random_access_range<CommonRandomAccessRange>);
-// tsuki-format off
+// clang-format off
 static_assert(std::sized_sentinel_for<std::ranges::iterator_t<CommonRandomAccessRange>,
                                       std::ranges::iterator_t<CommonRandomAccessRange>>);
-// tsuki-format on
+// clang-format on
 static_assert(HasPlusEqual<EnumerateIter<CommonRandomAccessRange>, int>);
 static_assert(HasMinusEqual<EnumerateIter<CommonRandomAccessRange>, int>);
 static_assert(HasPlus<EnumerateIter<CommonRandomAccessRange>, int>);
@@ -79,10 +79,10 @@ static_assert(HasMinus<EnumerateIter<CommonRandomAccessRange>, EnumerateSent<Com
 using NonCommonRandomAccessRange = std::ranges::subrange<std::counted_iterator<int*>, std::default_sentinel_t>;
 static_assert(!std::ranges::common_range<NonCommonRandomAccessRange>);
 static_assert(std::ranges::random_access_range<NonCommonRandomAccessRange>);
-// tsuki-format off
+// clang-format off
 static_assert(std::sized_sentinel_for<std::ranges::iterator_t<NonCommonRandomAccessRange>,
                                       std::ranges::iterator_t<NonCommonRandomAccessRange>>);
-// tsuki-format on
+// clang-format on
 static_assert(HasPlusEqual<EnumerateIter<NonCommonRandomAccessRange>, int>);
 static_assert(HasMinusEqual<EnumerateIter<NonCommonRandomAccessRange>, int>);
 static_assert(HasPlus<EnumerateIter<NonCommonRandomAccessRange>, int>);
@@ -93,10 +93,10 @@ static_assert(!HasMinus<EnumerateIter<NonCommonRandomAccessRange>, EnumerateSent
 using NonRandomAccessRange = std::ranges::subrange<bidirectional_iterator<int*>>;
 static_assert(!std::ranges::random_access_range<NonRandomAccessRange>);
 static_assert(std::ranges::bidirectional_range<NonRandomAccessRange>);
-// tsuki-format off
+// clang-format off
 static_assert(!std::sized_sentinel_for<std::ranges::iterator_t<NonRandomAccessRange>,
                                        std::ranges::iterator_t<NonRandomAccessRange>>);
-// tsuki-format on
+// clang-format on
 static_assert(!HasPlusEqual<EnumerateIter<NonRandomAccessRange>, int>);
 static_assert(!HasMinusEqual<EnumerateIter<NonRandomAccessRange>, int>);
 static_assert(!HasPlus<EnumerateIter<NonRandomAccessRange>, int>);

@@ -67,11 +67,11 @@ void HostFloatingPointEnvironment::SetUpHostFloatingPointEnvironment(
   // flushing will be performed around host library calls if needed.
 #endif
 
-#ifdef __tsuki__
-  // tsuki does not ensure that floating point environment flags are meaningful.
+#ifdef __clang__
+  // clang does not ensure that floating point environment flags are meaningful.
   // It may perform optimizations that will impact the floating point
   // environment. For instance, libc++ complex float tan and tanh compilation
-  // with tsuki -O2 introduces a division by zero on X86 in unused slots of xmm
+  // with clang -O2 introduces a division by zero on X86 in unused slots of xmm
   // registers. Therefore, fetestexcept should not be used.
   hardwareFlagsAreReliable_ = false;
 #endif

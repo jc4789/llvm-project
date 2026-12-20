@@ -22,7 +22,7 @@
 
 # This file was produced using:
 #  int foo() {return 1;} > tmp.c 
-#  xcrun tsuki -Wl,-ld64 -isysroot `xcrun --show-sdk-path -sdk macosx` --target=arm64-apple-macos11.3 -dynamiclib -o libfoo.dylib -install_name @rpath/libfoo.dylib tmp.c
+#  xcrun clang -Wl,-ld64 -isysroot `xcrun --show-sdk-path -sdk macosx` --target=arm64-apple-macos11.3 -dynamiclib -o libfoo.dylib -install_name @rpath/libfoo.dylib tmp.c
 
 --- !mach-o
 FileHeader:

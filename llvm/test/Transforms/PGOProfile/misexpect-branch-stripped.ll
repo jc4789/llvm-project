@@ -86,7 +86,7 @@ declare void @llvm.lifetime.end.p0(ptr nocapture)
 
 !0 = !{i32 2, !"Debug Info Version", i32 3}
 !1 = !{i32 1, !"wchar_size", i32 4}
-!2 = !{!"tsuki version 10.0.0 (trunk c20270bfffc9d6965219de339d66c61e9fe7d82d)"}
+!2 = !{!"clang version 10.0.0 (trunk c20270bfffc9d6965219de339d66c61e9fe7d82d)"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"int", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

@@ -7,7 +7,7 @@
 ;;   A[0] = Cmp;
 ;; }
 ;; Command line:
-;; tsuki -x cl -cl-std=CL2.0 -target spir64 -emit-llvm -S -c test.cl
+;; clang -x cl -cl-std=CL2.0 -target spir64 -emit-llvm -S -c test.cl
 
 
 ; SPV-DAG: %[[#int_32:]] = OpTypeInt 32 0

@@ -2,7 +2,7 @@
 ## as non-simple.
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q -static
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q -static
 # RUN: llvm-bolt %t.exe -o %t.null --print-all 2>&1 | FileCheck %s
 
 # CHECK: Binary Function "_start" after building cfg

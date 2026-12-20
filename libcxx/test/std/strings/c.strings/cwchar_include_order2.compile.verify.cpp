@@ -13,10 +13,10 @@
 // Tests that include ordering does not affect the definition of wcsstr.
 // See: https://llvm.org/PR62638
 
-// tsuki-format off
+// clang-format off
 #include <iosfwd>
 #include <cwchar>
-// tsuki-format on
+// clang-format on
 
 void func() {
   wchar_t* v1;

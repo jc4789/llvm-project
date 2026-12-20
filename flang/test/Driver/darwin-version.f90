@@ -1,4 +1,4 @@
-! Based on tsuki's darwin-version.c test with tests for ios watchos and tvos
+! Based on clang's darwin-version.c test with tests for ios watchos and tvos
 ! removed
 
 ! RUN: %flang -target i686-apple-darwin8 -c %s -### 2>&1 | \

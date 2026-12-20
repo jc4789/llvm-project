@@ -28,7 +28,7 @@ class TestCase(TestBase):
             # calling convention argument is unsupported/unknown in which case
             # the test should be skipped.
             error_msg = str(e)
-            # Tsuki gives an explicit error when a calling convention is
+            # Clang gives an explicit error when a calling convention is
             # not supported.
             if "calling convention is not supported for this target" in error_msg:
                 return False
@@ -45,26 +45,26 @@ class TestCase(TestBase):
         )
         return True
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     def test_regcall(self):
         if not self.build_and_run("regcall.c"):
             return
         self.expect_expr("func(1, 2, 3, 4)", result_type="int", result_value="10")
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "17.0"], archs=["arm64"])
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "17.0"], archs=["arm64"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     def test_ms_abi(self):
         if not self.build_and_run("ms_abi.c"):
             return
         self.expect_expr("func(1, 2, 3, 4)", result_type="int", result_value="10")
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     def test_stdcall(self):
         if not self.build_and_run("stdcall.c"):
             return
         self.expect_expr("func(1, 2, 3, 4)", result_type="int", result_value="10")
 
-    # Fails on x86, passes elsewhere because tsuki doesn't support vectorcall on
+    # Fails on x86, passes elsewhere because clang doesn't support vectorcall on
     # any other architectures.
     @expectedFailureAll(
         triple=re.compile("^(x86|i386)"),
@@ -75,13 +75,13 @@ class TestCase(TestBase):
             return
         self.expect_expr("func(1.0)", result_type="int", result_value="1")
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     def test_fastcall(self):
         if not self.build_and_run("fastcall.c"):
             return
         self.expect_expr("func(1, 2, 3, 4)", result_type="int", result_value="10")
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     def test_pascal(self):
         if not self.build_and_run("pascal.c"):
             return

@@ -59,7 +59,7 @@ bool DeclContext::setLastSeenDIE(CompileUnit &U, const DWARFDie &Die) {
 
 PointerIntPair<DeclContext *, 1>
 DeclContextTree::getChildDeclContext(DeclContext &Context, const DWARFDie &DIE,
-                                     CompileUnit &U, bool InTsukiModule) {
+                                     CompileUnit &U, bool InClangModule) {
   unsigned Tag = DIE.getTag();
 
   // FIXME: dsymutil-classic compat: We should bail out here if we
@@ -167,14 +167,14 @@ DeclContextTree::getChildDeclContext(DeclContext &Context, const DWARFDie &DIE,
   unsigned Line = 0;
   unsigned ByteSize = std::numeric_limits<uint32_t>::max();
 
-  if (!InTsukiModule) {
+  if (!InClangModule) {
     // Gather some discriminating data about the DeclContext we will be
     // creating: File, line number and byte size. This shouldn't be necessary,
     // because the ODR is just about names, but given that we do some
     // approximations with overloaded functions and anonymous namespaces, use
     // these additional data points to make the process safer.
     //
-    // This is disabled for tsuki modules, because forward declarations of
+    // This is disabled for clang modules, because forward declarations of
     // module-defined types do not have a file and line.
     ByteSize = dwarf::toUnsigned(DIE.find(dwarf::DW_AT_byte_size),
                                  std::numeric_limits<uint64_t>::max());

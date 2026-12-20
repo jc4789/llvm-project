@@ -1,4 +1,4 @@
-// RUN: %tsukixx -pthread %s -o %t
+// RUN: %clangxx -pthread %s -o %t
 
 // RUN: %env_tool_opts=detect_invalid_join=true not %run %t 0 2>&1 | FileCheck %s
 // RUN: %env_tool_opts=detect_invalid_join=true not %run %t 1 2>&1 | FileCheck %s

@@ -191,7 +191,7 @@ main:                                   # @main
         .quad   0
         .section        .debug_str,"MS",@progbits,1
 .Linfo_string0:
-        .asciz  "tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 4ba6a9c9f65bbc8bd06e3652cb20fd4dfc846137)" # string offset=0
+        .asciz  "clang version 15.0.0 (https://github.com/llvm/llvm-project.git 4ba6a9c9f65bbc8bd06e3652cb20fd4dfc846137)" # string offset=0
 .Linfo_string1:
         .asciz  "/app/example.c"                # string offset=105
 .Linfo_string2:
@@ -204,7 +204,7 @@ main:                                   # @main
         .asciz  "passthrough"                   # string offset=136
 .Linfo_string6:
         .asciz  "main"                          # string offset=148
-        .ident  "tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 4ba6a9c9f65bbc8bd06e3652cb20fd4dfc846137)"
+        .ident  "clang version 15.0.0 (https://github.com/llvm/llvm-project.git 4ba6a9c9f65bbc8bd06e3652cb20fd4dfc846137)"
         .section        ".note.GNU-stack","",@progbits
         .addrsig
         .section        .debug_line,"",@progbits

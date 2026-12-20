@@ -27,8 +27,8 @@ fast:
 std:
 	grep CONFIG *.[cmCM] | $(TFR) --
 
-tsuki:
-	grep CONFIG *.[cmCM] | $(TFR) -tsuki -fast --
+clang:
+	grep CONFIG *.[cmCM] | $(TFR) -clang -fast --
 
 fastd:
 	grep CONFIG *.[cmCM] | $(TFR) -fast --

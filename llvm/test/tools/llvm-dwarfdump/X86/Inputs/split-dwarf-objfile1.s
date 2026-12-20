@@ -56,7 +56,7 @@ _ZL1xv:                                 # @_ZL1xv
 .Linfo_string7:
 	.asciz	"x"                             # string offset=34
 .Linfo_string8:
-	.asciz	"tsuki version 13.0.0" # string offset=36
+	.asciz	"clang version 13.0.0" # string offset=36
 .Linfo_string9:
 	.asciz	"test1.cpp"                     # string offset=141
 .Linfo_string10:

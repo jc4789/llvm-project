@@ -95,7 +95,7 @@ file_magic llvm::identify_magic(StringRef Magic) {
     if (startswith(Magic, "CCOB"))
       return file_magic::offload_bundle_compressed;
     if (startswith(Magic, "CPCH"))
-      return file_magic::tsuki_ast;
+      return file_magic::clang_ast;
     break;
   case 0x5A:
     if (startswith(Magic,
@@ -280,7 +280,7 @@ file_magic llvm::identify_magic(StringRef Magic) {
   }
 
   case '_': {
-    const char OBMagic[] = "__TSUKI_OFFLOAD_BUNDLE__";
+    const char OBMagic[] = "__CLANG_OFFLOAD_BUNDLE__";
     if (Magic.size() >= sizeof(OBMagic) && startswith(Magic, OBMagic))
       return file_magic::offload_bundle;
     break;

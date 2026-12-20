@@ -172,7 +172,7 @@ struct __cw_operators {
 
   template <__constexpr_param _Lp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI friend constexpr auto operator->*(_Lp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Lp::value->*_Rp::value)> {
     return {};
   }
@@ -199,61 +199,61 @@ struct __cw_operators {
 
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator+=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value += _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator-=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value -= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator*=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value *= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator/=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value /= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator%=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value %= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator&=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value &= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator|=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value |= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator^=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value ^= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator<<=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value <<= _Rp::value)> {
     return {};
   }
   template <__constexpr_param _Tp, __constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator>>=(this _Tp, _Rp) noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(_Tp::value >>= _Rp::value)> {
     return {};
   }
@@ -281,7 +281,7 @@ struct constant_wrapper : __cw_operators {
 
   template <__constexpr_param _Rp>
   [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto operator=(_Rp) const noexcept
-      // TODO: Remove `auto` when all support versions of Tsuki have https://llvm.org/PR202693 fixed.
+      // TODO: Remove `auto` when all support versions of Clang have https://llvm.org/PR202693 fixed.
       -> constant_wrapper<auto(value = _Rp::value)> {
     return {};
   }

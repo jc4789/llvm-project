@@ -200,7 +200,7 @@ namespace {
 // In some configurations, the comparison is tautological and the test is valid.
 // We disable the warning so that we can actually test it regardless.
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wtautological-constant-compare")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wtautological-constant-compare")
 
 static const bool SupportsNegativeTimes = [] {
   using namespace std::chrono;

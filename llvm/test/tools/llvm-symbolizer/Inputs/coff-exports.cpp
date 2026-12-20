@@ -1,5 +1,5 @@
 // To generate the corresponding EXE, run:
-// tsuki-cl -MD -c coff-exports.cpp && lld-link /MANIFEST:NO coff-exports.obj
+// clang-cl -MD -c coff-exports.cpp && lld-link /MANIFEST:NO coff-exports.obj
 
 #define EXPORT __declspec(dllexport)
 

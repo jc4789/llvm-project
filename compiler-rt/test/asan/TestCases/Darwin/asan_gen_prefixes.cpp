@@ -1,7 +1,7 @@
 // Make sure ___asan_gen_* strings have the correct prefixes on Darwin
 // ("L" in __TEXT,__cstring, "l" in __TEXT,__const
 
-// RUN: %tsuki_asan %s -S -o %t.s
+// RUN: %clang_asan %s -S -o %t.s
 // RUN: cat %t.s | FileCheck %s || exit 1
 
 // We test x86_64-specific peculiarities of ld on Darwin.

@@ -1,10 +1,10 @@
 // RUN: mkdir -p %t.dir && cd %t.dir
-// RUN: %tsukixx -DFUNC=zzzz %s -shared -o %dynamiclib -fPIC
-// RUN: %tsukixx_asan -DFUNC=main %s -o %t.dir/EXE %ld_flags_rpath_exe
+// RUN: %clangxx -DFUNC=zzzz %s -shared -o %dynamiclib -fPIC
+// RUN: %clangxx_asan -DFUNC=main %s -o %t.dir/EXE %ld_flags_rpath_exe
 // RUN: %run %t.dir/EXE
 
 // GNU driver doesn't handle .so files properly.
-// REQUIRES: Tsuki
+// REQUIRES: Clang
 
 // This test ensures that we call __asan_init early enough.
 // We build a shared library w/o asan instrumentation

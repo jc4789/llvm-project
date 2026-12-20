@@ -23,7 +23,7 @@
 #   int* foo(int* i) { return i; }
 #   int* bar(int* i) { return i; }
 # Compile with:
-#   tsuki -g -O3 test.c -S -o debugloc.s
+#   clang -g -O3 test.c -S -o debugloc.s
 
 	.text
 	.file	"test.c"
@@ -68,7 +68,7 @@ bar:                                    # @bar
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 3.8.0-2ubuntu4 (tags/RELEASE_380/final)" # string offset=0
+	.asciz	"clang version 3.8.0-2ubuntu4 (tags/RELEASE_380/final)" # string offset=0
 .Linfo_string1:
 	.asciz	"test.c"                # string offset=54
 .Linfo_string2:
@@ -278,7 +278,7 @@ bar:                                    # @bar
 	.long	0                       # End Mark
 .LpubTypes_end0:
 
-	.ident	"tsuki version 3.8.0-2ubuntu4 (tags/RELEASE_380/final)"
+	.ident	"clang version 3.8.0-2ubuntu4 (tags/RELEASE_380/final)"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

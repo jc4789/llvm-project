@@ -1,5 +1,5 @@
 // Make sure we report atexit stats.
-// RUN: %tsukixx_asan -O3 %s -o %t
+// RUN: %clangxx_asan -O3 %s -o %t
 // RUN: %env_asan_opts=atexit=1:print_stats=1 %run %t 2>&1 | FileCheck %s
 //
 // No atexit output in older versions of Android due to

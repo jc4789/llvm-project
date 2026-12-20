@@ -11,7 +11,7 @@
 // RUN:   "{{DW_AT_low_pc|DW_AT_high_pc|DW_AT_location|DW_TAG|NULL}}" \
 // RUN:   --check-prefixes=CHECK
 
-// tsuki -g -c inlined-static-variable.cpp -o 4.o
+// clang -g -c inlined-static-variable.cpp -o 4.o
 
 // The functions removed and not_removed are not in the debug map and are
 // considered dead, but they are also inlined into the function foo which is

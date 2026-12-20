@@ -443,7 +443,7 @@ class OnceAction<Result(Args...)> final {
   template <typename Callable,
             typename std::enable_if<
                 internal::conjunction<
-                    // Teach tsuki on macOS that we're not talking about a
+                    // Teach clang on macOS that we're not talking about a
                     // copy/move constructor here. Otherwise it gets confused
                     // when checking the is_constructible requirement of our
                     // traits above.
@@ -460,7 +460,7 @@ class OnceAction<Result(Args...)> final {
   template <typename Callable,
             typename std::enable_if<
                 internal::conjunction<
-                    // Teach tsuki on macOS that we're not talking about a
+                    // Teach clang on macOS that we're not talking about a
                     // copy/move constructor here. Otherwise it gets confused
                     // when checking the is_constructible requirement of our
                     // traits above.

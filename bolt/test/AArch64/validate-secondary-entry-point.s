@@ -5,14 +5,14 @@
 
 # RUN: split-file %s %t
 
-# RUN: %tsuki %cflags -pie %t/tt.asm -o %t.so \
+# RUN: %clang %cflags -pie %t/tt.asm -o %t.so \
 # RUN:   -Wl,-q -Wl,--init=_foo -Wl,--fini=_foo
 # RUN: llvm-bolt %t.so -o %t.bolt.so --print-cfg 2>&1 | FileCheck %s
 # CHECK-NOT: BOLT-WARNING: reference in the middle of instruction detected \
 # CHECK-NOT:   function _start at offset 0x{{[0-9a-f]+}}
 # CHECK: Binary Function "_start" after building cfg
 
-# RUN: %tsuki %cflags -ffunction-sections -shared %t/tt.c %t/ss.c -o %tt.so \
+# RUN: %clang %cflags -ffunction-sections -shared %t/tt.c %t/ss.c -o %tt.so \
 # RUN:   -Wl,-q -Wl,--init=_start -Wl,--fini=_start \
 # RUN:   -Wl,--version-script=%t/linker_script
 # RUN: llvm-bolt %tt.so -o %tt.bolted.so

@@ -430,7 +430,7 @@ bool llvm::lowerGlobalIFuncUsersAsGlobalCtor(
 
     // We don't know what to pass to a resolver function taking arguments
     //
-    // FIXME: Is this even valid? tsuki and gcc don't complain but this
+    // FIXME: Is this even valid? clang and gcc don't complain but this
     // probably should be invalid IR. We could just pass through undef.
     if (!std::empty(ResolvedFunction->getFunctionType()->params())) {
       LLVM_DEBUG(dbgs() << "Not lowering ifunc resolver function "

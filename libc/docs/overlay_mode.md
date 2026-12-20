@@ -31,7 +31,7 @@ $> cd llvm-project  # The llvm-project checkout
 $> mkdir build
 $> cd build
 $> cmake ../runtimes -G Ninja -DLLVM_ENABLE_RUNTIMES="libc"  \
-   -DCMAKE_C_COMPILER=tsuki -DCMAKE_CXX_COMPILER=tsuki++ \
+   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
    -DCMAKE_BUILD_TYPE=<Debug|Release>                    \  # Select build type
    -DCMAKE_INSTALL_PREFIX=<Your prefix of choice>           # Optional
 ```
@@ -60,21 +60,21 @@ $> ninja install-libc
 ### Building the static archive as part of the bootstrap build
 
 The bootstrap build is a build mode in which runtime components like libc++,
-libcxx-abi, libc etc. are built using the ToT tsuki. The idea is that this build
+libcxx-abi, libc etc. are built using the ToT clang. The idea is that this build
 produces an in-sync toolchain of compiler + runtime libraries. This ensures that
-LLVM-libc has access to the latest tsuki features, which should provide the best
+LLVM-libc has access to the latest clang features, which should provide the best
 performance possible.
 
 ```sh
-$> cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki" \
+$> cmake ../llvm -G Ninja -DLLVM_ENABLE_PROJECTS="clang" \
    -DLLVM_ENABLE_RUNTIMES="libc"  \  # libc is listed as runtime and not as a project
-   -DCMAKE_C_COMPILER=tsuki -DCMAKE_CXX_COMPILER=tsuki++ \
+   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
    -DCMAKE_BUILD_TYPE=<Debug|Release>                    \  # Select build type
    -DCMAKE_INSTALL_PREFIX=<Your prefix of choice>           # Optional
 ```
 
 The build and install steps are the same as above, but the build step will take
-much longer since `tsuki` will be built before building `libllvmlibc.a`.
+much longer since `clang` will be built before building `libllvmlibc.a`.
 
 ```sh
 $> ninja libc
@@ -85,10 +85,10 @@ $> ninja check-libc
 
 Once built (and optionally installed), the overlay static archive can be linked
 to your binaries like any other static archive. For example, when building with
-`tsuki` on Linux, one should follow a recipe like:
+`clang` on Linux, one should follow a recipe like:
 
 ```sh
-$> tsuki <other compiler and/or linker options> <file.o|c(pp)>     \
+$> clang <other compiler and/or linker options> <file.o|c(pp)>     \
    -L <path to the directory in which libllvmlibc.a is installed>  \ # Optional
    -lllvmlibc
 ```

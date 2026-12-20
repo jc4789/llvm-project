@@ -1,5 +1,5 @@
-// RUN: %tsukixx %s -o %t && %run %t 1234
-// RUN: %tsukixx %s -o %t && %run %t 5678910
+// RUN: %clangxx %s -o %t && %run %t 1234
+// RUN: %clangxx %s -o %t && %run %t 5678910
 
 // No allocator.
 // UNSUPPORTED: ubsan

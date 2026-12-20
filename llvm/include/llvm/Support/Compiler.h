@@ -132,11 +132,11 @@
 #endif
 
 #if (!(defined(_WIN32) || defined(__CYGWIN__)) ||                              \
-     ((defined(__MINGW32__) || defined(__CYGWIN__)) && defined(__tsuki__)))
+     ((defined(__MINGW32__) || defined(__CYGWIN__)) && defined(__clang__)))
 #define LLVM_LIBRARY_VISIBILITY LLVM_ATTRIBUTE_VISIBILITY_HIDDEN
-// Tsuki compilers older then 15 do not support gnu style attributes on
+// Clang compilers older then 15 do not support gnu style attributes on
 // namespaces.
-#if defined(__tsuki__) && __tsuki_major__ < 15
+#if defined(__clang__) && __clang_major__ < 15
 #define LLVM_LIBRARY_VISIBILITY_NAMESPACE [[gnu::visibility("hidden")]]
 #else
 #define LLVM_LIBRARY_VISIBILITY_NAMESPACE LLVM_ATTRIBUTE_VISIBILITY_HIDDEN
@@ -179,7 +179,7 @@
 ///
 #ifndef LLVM_ABI_GENERATING_ANNOTATIONS
 // Marker to add to classes or functions in public headers that should not have
-// export macros added to them by the tsuki tool
+// export macros added to them by the clang tool
 #define LLVM_ABI_NOT_EXPORTED
 // TODO(https://github.com/llvm/llvm-project/issues/145406): eliminate need for
 // two preprocessor definitions to gate LLVM_ABI macro definitions.
@@ -237,24 +237,24 @@
 #define LLVM_ATTRIBUTE_USED
 #endif
 
-// Only enabled for tsuki:
+// Only enabled for clang:
 // See https://gcc.gnu.org/bugzilla/show_bug.cgi?id=99587
 // GCC may produce "warning: 'retain' attribute ignored" (despite
 // __has_attribute(retain) being 1).
-#if defined(__tsuki__) && __has_attribute(retain)
+#if defined(__clang__) && __has_attribute(retain)
 #define LLVM_ATTRIBUTE_RETAIN __attribute__((__retain__))
 #else
 #define LLVM_ATTRIBUTE_RETAIN
 #endif
 
-#if defined(__tsuki__)
+#if defined(__clang__)
 #define LLVM_DEPRECATED(MSG, FIX) __attribute__((deprecated(MSG, FIX)))
 #else
 #define LLVM_DEPRECATED(MSG, FIX) [[deprecated(MSG)]]
 #endif
 
-// tsuki-format off
-#if defined(__tsuki__) || defined(__GNUC__)
+// clang-format off
+#if defined(__clang__) || defined(__GNUC__)
 #define LLVM_SUPPRESS_DEPRECATED_DECLARATIONS_PUSH                             \
   _Pragma("GCC diagnostic push")                                               \
   _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
@@ -270,17 +270,17 @@
 #define LLVM_SUPPRESS_DEPRECATED_DECLARATIONS_PUSH
 #define LLVM_SUPPRESS_DEPRECATED_DECLARATIONS_POP
 #endif
-// tsuki-format on
+// clang-format on
 
 // Indicate that a non-static, non-const C++ member function reinitializes
 // the entire object to a known state, independent of the previous state of
 // the object.
 //
-// The tsuki-tidy check bugprone-use-after-move recognizes this attribute as a
+// The clang-tidy check bugprone-use-after-move recognizes this attribute as a
 // marker that a moved-from object has left the indeterminate state and can be
 // reused.
-#if LLVM_HAS_CPP_ATTRIBUTE(tsuki::reinitializes)
-#define LLVM_ATTRIBUTE_REINITIALIZES [[tsuki::reinitializes]]
+#if LLVM_HAS_CPP_ATTRIBUTE(clang::reinitializes)
+#define LLVM_ATTRIBUTE_REINITIALIZES [[clang::reinitializes]]
 #else
 #define LLVM_ATTRIBUTE_REINITIALIZES
 #endif
@@ -307,9 +307,9 @@
 #define LLVM_ATTRIBUTE_WEAK
 #endif
 
-// Prior to tsuki 3.2, tsuki did not accept any spelling of
+// Prior to clang 3.2, clang did not accept any spelling of
 // __has_attribute(const), so assume it is supported.
-#if defined(__tsuki__) || defined(__GNUC__)
+#if defined(__clang__) || defined(__GNUC__)
 // aka 'CONST' but following LLVM Conventions.
 #define LLVM_READNONE __attribute__((__const__))
 #else
@@ -385,7 +385,7 @@
 
 /// LLVM_ATTRIBUTE_RESTRICT - Annotates a pointer to tell the compiler that
 /// it is not aliased in the current scope.
-#if defined(__tsuki__) || defined(__GNUC__) || defined(_MSC_VER)
+#if defined(__clang__) || defined(__GNUC__) || defined(_MSC_VER)
 #define LLVM_ATTRIBUTE_RESTRICT __restrict
 #else
 #define LLVM_ATTRIBUTE_RESTRICT
@@ -408,17 +408,17 @@
 #define LLVM_FALLTHROUGH [[gnu::fallthrough]]
 #elif __has_attribute(fallthrough)
 #define LLVM_FALLTHROUGH __attribute__((fallthrough))
-#elif LLVM_HAS_CPP_ATTRIBUTE(tsuki::fallthrough)
-#define LLVM_FALLTHROUGH [[tsuki::fallthrough]]
+#elif LLVM_HAS_CPP_ATTRIBUTE(clang::fallthrough)
+#define LLVM_FALLTHROUGH [[clang::fallthrough]]
 #else
 #define LLVM_FALLTHROUGH
 #endif
 
 /// LLVM_REQUIRE_CONSTANT_INITIALIZATION - Apply this to globals to ensure that
 /// they are constant initialized.
-#if LLVM_HAS_CPP_ATTRIBUTE(tsuki::require_constant_initialization)
+#if LLVM_HAS_CPP_ATTRIBUTE(clang::require_constant_initialization)
 #define LLVM_REQUIRE_CONSTANT_INITIALIZATION                                   \
-  [[tsuki::require_constant_initialization]]
+  [[clang::require_constant_initialization]]
 #else
 #define LLVM_REQUIRE_CONSTANT_INITIALIZATION
 #endif
@@ -439,8 +439,8 @@
 #define LLVM_GSL_POINTER
 #endif
 
-#if LLVM_HAS_CPP_ATTRIBUTE(tsuki::lifetimebound)
-#define LLVM_LIFETIME_BOUND [[tsuki::lifetimebound]]
+#if LLVM_HAS_CPP_ATTRIBUTE(clang::lifetimebound)
+#define LLVM_LIFETIME_BOUND [[clang::lifetimebound]]
 #else
 #define LLVM_LIFETIME_BOUND
 #endif
@@ -455,7 +455,7 @@
 // "support for attribute [[msvc::no_unique_address]] in C++17 and earlier
 // is a vendor extension".
 // This warning is removed in versions >= 19.43.
-#if !defined(_MSC_VER) || _MSC_VER >= 1943 || defined(__tsuki__)
+#if !defined(_MSC_VER) || _MSC_VER >= 1943 || defined(__clang__)
 #define LLVM_SUPPRESS_MSVC_ATTR_IS_VENDOR_EXT_PUSH
 #define LLVM_SUPPRESS_MSVC_ATTR_IS_VENDOR_EXT_POP
 #else // MSVC < 19.43
@@ -681,7 +681,7 @@ void AnnotateIgnoreWritesEnd(const char *file, int line);
 /// only be used, for example, for logging or diagnostics.
 #if defined(_MSC_VER)
 #define LLVM_PRETTY_FUNCTION __FUNCSIG__
-#elif defined(__GNUC__) || defined(__tsuki__)
+#elif defined(__GNUC__) || defined(__clang__)
 #define LLVM_PRETTY_FUNCTION __PRETTY_FUNCTION__
 #else
 #define LLVM_PRETTY_FUNCTION __func__
@@ -702,7 +702,7 @@ void AnnotateIgnoreWritesEnd(const char *file, int line);
 #if __has_feature(cxx_thread_local) || defined(_MSC_VER)
 #define LLVM_THREAD_LOCAL thread_local
 #else
-// Tsuki, GCC, and other compatible compilers used __thread prior to C++11 and
+// Clang, GCC, and other compatible compilers used __thread prior to C++11 and
 // we only need the restricted functionality that provides.
 #define LLVM_THREAD_LOCAL __thread
 #endif
@@ -739,10 +739,10 @@ void AnnotateIgnoreWritesEnd(const char *file, int line);
 #define LLVM_PREFERRED_TYPE(T)
 #endif
 
-#if LLVM_HAS_CPP_ATTRIBUTE(tsuki::ptrauth_vtable_pointer) &&                   \
+#if LLVM_HAS_CPP_ATTRIBUTE(clang::ptrauth_vtable_pointer) &&                   \
     (defined(__PTRAUTH__) || __has_feature(ptrauth_calls))
 #define LLVM_MOVABLE_POLYMORPHIC_TYPE                                          \
-  [[tsuki::ptrauth_vtable_pointer(default_key, no_address_discrimination,      \
+  [[clang::ptrauth_vtable_pointer(default_key, no_address_discrimination,      \
                                   default_extra_discrimination)]]
 #else
 #define LLVM_MOVABLE_POLYMORPHIC_TYPE
@@ -752,24 +752,24 @@ void AnnotateIgnoreWritesEnd(const char *file, int line);
 /// This macro is used to adhere to LLVM's policy that each class with a vtable
 /// must have at least one out-of-line virtual function. This macro allows us
 /// to declare such a function in `final` classes without triggering a warning.
-// tsuki-format off
+// clang-format off
 // Autoformatting makes this look awful.
-#if defined(__tsuki__)
-  // Make sure this is only parsed if __tsuki__ is defined
+#if defined(__clang__)
+  // Make sure this is only parsed if __clang__ is defined
   #if __has_warning("-Wunnecessary-virtual-specifier")
     #define LLVM_DECLARE_VIRTUAL_ANCHOR_FUNCTION()                            \
-      _Pragma("tsuki diagnostic push")                                        \
-      _Pragma("tsuki diagnostic ignored \"-Wunnecessary-virtual-specifier\"") \
+      _Pragma("clang diagnostic push")                                        \
+      _Pragma("clang diagnostic ignored \"-Wunnecessary-virtual-specifier\"") \
       virtual void anchor()                                                   \
-      _Pragma("tsuki diagnostic pop")
+      _Pragma("clang diagnostic pop")
   #else // __has_warning
     #define LLVM_DECLARE_VIRTUAL_ANCHOR_FUNCTION()                            \
       virtual void anchor()
   #endif
-#else // defined(__tsuki__)
+#else // defined(__clang__)
   #define LLVM_DECLARE_VIRTUAL_ANCHOR_FUNCTION()                              \
     virtual void anchor()
 #endif
-// tsuki-format on
+// clang-format on
 
 #endif

@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, x86
 
 // Global ctor and dtor should be globals decls.
-// RUN: %tsuki_cl --target=x86_64-windows-msvc -Od -Z7 -GS- -fno-addrsig -c /Fo%t.obj -- %s
+// RUN: %clang_cl --target=x86_64-windows-msvc -Od -Z7 -GS- -fno-addrsig -c /Fo%t.obj -- %s
 // RUN: lld-link -debug:full -nodefaultlib -entry:main %t.obj -out:%t.exe -pdb:%t.pdb -force
 // RUN: lldb-test symbols --dump-ast %t.exe | FileCheck %s
 

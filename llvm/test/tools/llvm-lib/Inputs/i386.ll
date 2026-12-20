@@ -16,4 +16,4 @@ attributes #0 = { noinline nounwind optnone "correctly-rounded-divide-sqrt-fp-ma
 
 !0 = !{i32 1, !"NumRegisterParameters", i32 0}
 !1 = !{i32 1, !"wchar_size", i32 2}
-!2 = !{!"tsuki version 9.0.0 "}
+!2 = !{!"clang version 9.0.0 "}

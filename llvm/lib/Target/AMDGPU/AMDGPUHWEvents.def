@@ -13,7 +13,7 @@
 
 // NOTE: NO INCLUDE GUARD DESIRED!
 
-// tsuki-format off
+// clang-format off
 
 #ifndef AMDGPU_LAST_HW_EVENT
 #define AMDGPU_LAST_HW_EVENT(X)
@@ -51,7 +51,7 @@ AMDGPU_HW_EVENT(TENSOR_ACCESS,              27) /* access that uses TENSOR_CNT *
 AMDGPU_LAST_HW_EVENT(TENSOR_ACCESS)
 
 
-// tsuki-format on
+// clang-format on
 
 #undef AMDGPU_HW_EVENT
 #undef AMDGPU_LAST_HW_EVENT

@@ -1,7 +1,7 @@
 // REQUIRES: lld, x86
 
 // Test symtab reading
-// RUN: %build --compiler=tsuki-cl --arch=64 --nodefaultlib -o %t.exe -- %s
+// RUN: %build --compiler=clang-cl --arch=64 --nodefaultlib -o %t.exe -- %s
 // RUN: env LLDB_USE_NATIVE_PDB_READER=1 lldb-test symtab %t.exe --find-symbols-by-regex=".*" | FileCheck %s
 // RUN: env LLDB_USE_NATIVE_PDB_READER=0 lldb-test symtab %t.exe --find-symbols-by-regex=".*" | FileCheck %s
 

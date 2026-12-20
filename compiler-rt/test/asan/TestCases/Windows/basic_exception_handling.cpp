@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %run %t | FileCheck %s
 
 // This test tests that declaring a parameter in a catch-block does not produce a false positive

@@ -37,7 +37,7 @@ declare i32 @widget()
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.8.0 (trunk 252700) (llvm/trunk 252705)"}
+!0 = !{!"clang version 3.8.0 (trunk 252700) (llvm/trunk 252705)"}
 !1 = !{!2, !7, i64 8}
 !2 = !{!"cli_target_info", !3, i64 0, !6, i64 8, !4, i64 32}
 !3 = !{!"long", !4, i64 0}

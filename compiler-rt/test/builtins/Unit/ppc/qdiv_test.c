@@ -1,5 +1,5 @@
 // REQUIRES: target-is-powerpc64le
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 #include <stdio.h>
 #include "DD.h"
 

@@ -17,7 +17,7 @@ function( get_host_triple var )
       set( value "i686-pc-windows-msvc" )
     endif()
   elseif( MINGW AND NOT MSYS )
-    # CMake doesn't provide COMPILER_ARCHITECTURE_ID for Tsuki/GCC,
+    # CMake doesn't provide COMPILER_ARCHITECTURE_ID for Clang/GCC,
     # but it does for MSVC.
     if( CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM.*" )
       if( CMAKE_SIZEOF_VOID_P EQUAL 8 )

@@ -1,5 +1,5 @@
 # REQUIRES: lld
-# RUN: %tsuki -target x86_64-pc-linux -g -O0 %S/Inputs/subprogram_ranges.s -o %t.o -c
+# RUN: %clang -target x86_64-pc-linux -g -O0 %S/Inputs/subprogram_ranges.s -o %t.o -c
 # RUN: ld.lld %t.o -o %t
 # RUN: %lldb -b -s %s %t 2>&1 | FileCheck %s
 

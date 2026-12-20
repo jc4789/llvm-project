@@ -90,7 +90,7 @@ declare void @llvm.var.annotation(ptr, ptr, ptr, i32, ptr)
 !6 = distinct !{ !6, !"foo" }
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 !8 = !DILocation(line: 0, scope: !1)
-!9 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki")
+!9 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang")
 !10 = distinct !DIAssignID()
 !11 = !{null}
 !12 = !DISubroutineType(types: !11)

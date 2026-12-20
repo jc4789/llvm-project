@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
 // This test fails on powerpc64 big endian.
 // The Tsan report is returning wrong information about
 // the location of the race.

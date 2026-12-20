@@ -4,7 +4,7 @@
 // that the entry of main is properly instrumented
 // and has non-zero count.
 
-// RUN: %tsuki_pgogen -mllvm -do-counter-promotion=false -O2 -o %t %s
+// RUN: %clang_pgogen -mllvm -do-counter-promotion=false -O2 -o %t %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata show -function main -counts  %t.profraw| FileCheck  %s
 void exit(int);

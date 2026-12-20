@@ -85,7 +85,7 @@ struct __minmax {
 
     _LIBCPP_ASSERT_VALID_ELEMENT_ACCESS(__first != __last, "range has to contain at least one element");
 
-    // This optimiation is not in minmax_element because tsuki doesn't see through the pointers and as a result doesn't
+    // This optimiation is not in minmax_element because clang doesn't see through the pointers and as a result doesn't
     // vectorize the code.
     if constexpr (contiguous_range<_Range> && is_integral_v<_ValueT> &&
                   __is_cheap_to_copy<_ValueT> & __is_identity<_Proj>::value &&

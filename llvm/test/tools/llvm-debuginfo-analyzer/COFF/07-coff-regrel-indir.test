@@ -15,7 +15,7 @@
 ; 10   return b + c;
 ; 11 }
 
-; RUN: yaml2obj %p/Inputs/defrange-regrel-indir-tsuki.yaml -o - | \
+; RUN: yaml2obj %p/Inputs/defrange-regrel-indir-clang.yaml -o - | \
 ; RUN: llvm-debuginfo-analyzer --attribute=register \
 ; RUN:                         --print=symbols \
 ; RUN:                         - 2>&1 | \

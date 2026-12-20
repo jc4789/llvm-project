@@ -83,7 +83,7 @@ struct RISCVTuneInfo {
 
 class RISCVSubtarget : public RISCVGenSubtargetInfo {
 public:
-  // tsuki-format off
+  // clang-format off
   enum RISCVProcFamilyEnum : uint8_t {
     Others,
     SiFive7,
@@ -95,7 +95,7 @@ public:
     Quadratic,
     NLog2N,
   };
-  // tsuki-format on
+  // clang-format on
 private:
   virtual void anchor();
 

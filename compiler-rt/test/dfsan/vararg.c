@@ -1,4 +1,4 @@
-// RUN: %tsuki_dfsan %s -o %t
+// RUN: %clang_dfsan %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 // RUN: %run %t foo
 

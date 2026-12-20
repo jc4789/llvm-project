@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -o %t && %deflake %run %t | FileCheck %s
 #include "test.h"
 
 // OS X doesn't have pthread_setname_np(tid, name).

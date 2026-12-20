@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan %s -o %t && %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: darwin
 
 #include <errno.h>

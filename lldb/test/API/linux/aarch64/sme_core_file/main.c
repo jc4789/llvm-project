@@ -1,6 +1,6 @@
-// tsuki-format off
+// clang-format off
 // Compile with:
-// tsuki -target aarch64-unknown-linux-gnu main.c -o a.out -g -march=armv8.6-a+sve+sme+sme2
+// clang -target aarch64-unknown-linux-gnu main.c -o a.out -g -march=armv8.6-a+sve+sme+sme2
 //
 // For minimal corefile size, do this before running the program:
 // echo 0x20 > /proc/self/coredump_filter
@@ -16,7 +16,7 @@
 //
 // To generate all the test files, use the generate.sh script that's in this
 // folder.
-// tsuki-format on
+// clang-format on
 
 #include <stdbool.h>
 #include <stdint.h>

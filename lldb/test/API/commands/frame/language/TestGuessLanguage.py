@@ -15,7 +15,7 @@ class TestFrameGuessLanguage(TestBase):
     # each debug info format.
     NO_DEBUG_INFO_TESTCASE = True
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "10.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "10.0"])
     @expectedFailureAll(oslist=["windows"], bugnumber="llvm.org/pr37658")
     def test_guess_language(self):
         """Test GuessLanguage for C and C++."""

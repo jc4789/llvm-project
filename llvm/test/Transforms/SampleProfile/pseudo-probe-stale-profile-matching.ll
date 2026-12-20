@@ -242,7 +242,7 @@ attributes #6 = { nocallback nofree nosync nounwind speculatable willreturn memo
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "x", scope: !2, file: !3, line: 1, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 17.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 17.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.c", directory: "path")
 !4 = !{!0}
 !5 = !DIDerivedType(tag: DW_TAG_volatile_type, baseType: !6)
@@ -252,7 +252,7 @@ attributes #6 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !9 = !{i32 1, !"wchar_size", i32 4}
 !10 = !{i32 7, !"uwtable", i32 2}
 !11 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!12 = !{!"tsuki version 17.0.0"}
+!12 = !{!"clang version 17.0.0"}
 !13 = !{i64 -2012135647395072713, i64 4294967295, !"bar"}
 !14 = !{i64 6699318081062747564, i64 563022570642068, !"foo"}
 !15 = !{i64 -2624081020897602054, i64 1126158552146340, !"main"}

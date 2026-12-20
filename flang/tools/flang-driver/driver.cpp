@@ -15,15 +15,15 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "tsuki/Driver/Driver.h"
+#include "clang/Driver/Driver.h"
 #include "flang/Config/config.h"
 #include "flang/Frontend/CompilerInvocation.h"
 #include "flang/Frontend/TextDiagnosticPrinter.h"
-#include "tsuki/Basic/Diagnostic.h"
-#include "tsuki/Basic/DiagnosticIDs.h"
-#include "tsuki/Basic/DiagnosticOptions.h"
-#include "tsuki/Driver/Compilation.h"
-#include "tsuki/Options/Options.h"
+#include "clang/Basic/Diagnostic.h"
+#include "clang/Basic/DiagnosticIDs.h"
+#include "clang/Basic/DiagnosticOptions.h"
+#include "clang/Driver/Compilation.h"
+#include "clang/Options/Options.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/Option/ArgList.h"
@@ -45,17 +45,17 @@ std::string getExecutablePath(const char *argv0) {
 
 // This lets us create the DiagnosticsEngine with a properly-filled-out
 // DiagnosticOptions instance
-static std::unique_ptr<tsuki::DiagnosticOptions>
+static std::unique_ptr<clang::DiagnosticOptions>
 createAndPopulateDiagOpts(llvm::ArrayRef<const char *> argv) {
-  auto diagOpts = std::make_unique<tsuki::DiagnosticOptions>();
+  auto diagOpts = std::make_unique<clang::DiagnosticOptions>();
 
   // Ignore missingArgCount and the return value of ParseDiagnosticArgs.
   // Any errors that would be diagnosed here will also be diagnosed later,
   // when the DiagnosticsEngine actually exists.
   unsigned missingArgIndex, missingArgCount;
-  llvm::opt::InputArgList args = tsuki::getDriverOptTable().ParseArgs(
+  llvm::opt::InputArgList args = clang::getDriverOptTable().ParseArgs(
       argv.slice(1), missingArgIndex, missingArgCount,
-      llvm::opt::Visibility(tsuki::options::FlangOption));
+      llvm::opt::Visibility(clang::options::FlangOption));
 
   (void)Fortran::frontend::parseDiagnosticArgs(*diagOpts, args);
 
@@ -85,18 +85,18 @@ static void ExpandResponseFiles(llvm::StringSaver &saver,
 }
 
 static bool rejectAssemblyInputs(const llvm::opt::ArgList &args,
-                                 tsuki::DiagnosticsEngine &diags) {
+                                 clang::DiagnosticsEngine &diags) {
   for (const llvm::opt::Arg *arg : args) {
     if (arg->getOption().getKind() == llvm::opt::Option::InputClass) {
       llvm::StringRef filename(arg->getValue());
       llvm::StringRef ext = filename.rsplit('.').second;
-      tsuki::driver::types::ID type =
-          tsuki::driver::types::lookupTypeForExtension(ext);
+      clang::driver::types::ID type =
+          clang::driver::types::lookupTypeForExtension(ext);
 
-      if (type == tsuki::driver::types::TY_Asm ||
-          type == tsuki::driver::types::TY_PP_Asm) {
+      if (type == clang::driver::types::TY_Asm ||
+          type == clang::driver::types::TY_PP_Asm) {
         diags.Report(diags.getCustomDiagID(
-            tsuki::DiagnosticsEngine::Error,
+            clang::DiagnosticsEngine::Error,
             "flang does not support assembly files as input: '%0'"))
             << filename;
         return true;
@@ -112,8 +112,8 @@ int main(int argc, const char **argv) {
   llvm::InitLLVM x(argc, argv);
   llvm::SmallVector<const char *, 256> args(argv, argv + argc);
 
-  tsuki::driver::ParsedTsukiName targetandMode =
-      tsuki::driver::ToolChain::getTargetAndModeFromProgramName(argv[0]);
+  clang::driver::ParsedClangName targetandMode =
+      clang::driver::ToolChain::getTargetAndModeFromProgramName(argv[0]);
   std::string driverPath = getExecutablePath(args[0]);
 
   llvm::BumpPtrAllocator a;
@@ -139,13 +139,13 @@ int main(int argc, const char **argv) {
   // Handle FCC_OVERRIDE_OPTIONS, used for editing a command line behind the
   // scenes.
   if (const char *overrideStr = ::getenv("FCC_OVERRIDE_OPTIONS"))
-    tsuki::driver::applyOverrideOptions(args, overrideStr, savedStrings,
+    clang::driver::applyOverrideOptions(args, overrideStr, savedStrings,
                                         "FCC_OVERRIDE_OPTIONS", &llvm::errs());
 
   // Not in the frontend mode - continue in the compiler driver mode.
 
   // Create DiagnosticsEngine for the compiler driver
-  std::unique_ptr<tsuki::DiagnosticOptions> diagOpts =
+  std::unique_ptr<clang::DiagnosticOptions> diagOpts =
       createAndPopulateDiagOpts(args);
   Fortran::frontend::TextDiagnosticPrinter *diagClient =
       new Fortran::frontend::TextDiagnosticPrinter(llvm::errs(), *diagOpts);
@@ -153,11 +153,11 @@ int main(int argc, const char **argv) {
   diagClient->setPrefix(
       std::string(llvm::sys::path::stem(getExecutablePath(args[0]))));
 
-  tsuki::DiagnosticsEngine diags(tsuki::DiagnosticIDs::create(), *diagOpts,
+  clang::DiagnosticsEngine diags(clang::DiagnosticIDs::create(), *diagOpts,
                                  diagClient);
 
   // Prepare the driver
-  tsuki::driver::Driver theDriver(driverPath,
+  clang::driver::Driver theDriver(driverPath,
                                   llvm::sys::getDefaultTargetTriple(), diags,
                                   "flang LLVM compiler");
   theDriver.setTargetAndMode(targetandMode);
@@ -165,13 +165,13 @@ int main(int argc, const char **argv) {
 #ifdef FLANG_RUNTIME_F128_MATH_LIB
   theDriver.setFlangF128MathLibrary(FLANG_RUNTIME_F128_MATH_LIB);
 #endif
-  std::unique_ptr<tsuki::driver::Compilation> c(
+  std::unique_ptr<clang::driver::Compilation> c(
       theDriver.BuildCompilation(args));
-  llvm::SmallVector<std::pair<int, const tsuki::driver::Command *>, 4>
+  llvm::SmallVector<std::pair<int, const clang::driver::Command *>, 4>
       failingCommands;
 
   // Reject assembly files as flang does not support assembly inputs.
-  // TODO: Since tsuki supports this, flang should too.
+  // TODO: Since clang supports this, flang should too.
   if (rejectAssemblyInputs(c->getInputArgs(), diags))
     return 1;
 
@@ -189,7 +189,7 @@ int main(int argc, const char **argv) {
   const llvm::opt::InputArgList &argList = c->getInputArgs();
   bool first = true;
   for (const llvm::opt::Arg *arg : argList) {
-    if (!arg->getOption().matches(tsuki::options::OPT_INPUT)) {
+    if (!arg->getOption().matches(clang::options::OPT_INPUT)) {
       if (!first) {
         os << ' ';
       }
@@ -211,7 +211,7 @@ int main(int argc, const char **argv) {
 
   for (const auto &p : failingCommands) {
     int commandRes = p.first;
-    const tsuki::driver::Command *failingCommand = p.second;
+    const clang::driver::Command *failingCommand = p.second;
     if (!res)
       res = commandRes;
 

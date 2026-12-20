@@ -2046,7 +2046,7 @@ public:
   }
 
   unsigned getInvertedBranchOpcode(unsigned Opcode) const {
-    // tsuki-format off
+    // clang-format off
     switch (Opcode) {
     default:
       llvm_unreachable("Failed to invert branch opcode");
@@ -2100,7 +2100,7 @@ public:
     case AArch64::CBHEQWrr: return AArch64::CBHNEWrr;
     case AArch64::CBHNEWrr: return AArch64::CBHEQWrr;
     }
-    // tsuki-format on
+    // clang-format on
   }
 
   unsigned getCondCode(const MCInst &Inst) const override {
@@ -2398,7 +2398,7 @@ public:
       // AArch64AsmPrinter::emitPtrauthCheckAuthenticatedValue().
       return true;
     case 0x1:
-      // __builtin_trap(), as emitted by Tsuki.
+      // __builtin_trap(), as emitted by Clang.
       return true;
     case 0x3e8: // decimal 1000
       // __builtin_trap(), as emitted by GCC.
@@ -2406,7 +2406,7 @@ public:
     default:
       // Some constants may indicate intentionally recoverable break-points.
       // This is the case at least for 0xf000, which is used by
-      // __builtin_debugtrap() supported by Tsuki.
+      // __builtin_debugtrap() supported by Clang.
       return false;
     }
   }

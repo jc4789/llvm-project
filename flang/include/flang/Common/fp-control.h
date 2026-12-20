@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 // FLANG_FP_TRAP_ON enables floating-point exception access in the
-// enclosing scope.  It silences tsuki's -Wfenv-access warning on calls to
+// enclosing scope.  It silences clang's -Wfenv-access warning on calls to
 // fenv.h primitives (feraiseexcept, fesetround, fetestexcept, ...).
 //
 // Use as a statement at the top of a function body:
@@ -21,13 +21,13 @@
 #ifndef FORTRAN_COMMON_FP_CONTROL_H_
 #define FORTRAN_COMMON_FP_CONTROL_H_
 
-#if defined(__tsuki__) && (__tsuki_major__ >= 10)
-// Tsuki >= 10 supports `#pragma tsuki fp exceptions(maytrap)`, which is the
+#if defined(__clang__) && (__clang_major__ >= 10)
+// Clang >= 10 supports `#pragma clang fp exceptions(maytrap)`, which is the
 // local-scope equivalent of `-ffp-exception-behavior=maytrap` and is what the
 // -Wfenv-access diagnostic recommends.
-#define FLANG_FP_TRAP_ON _Pragma("tsuki fp exceptions(maytrap)")
+#define FLANG_FP_TRAP_ON _Pragma("clang fp exceptions(maytrap)")
 #else
-// Portable fallback for GCC, MSVC, or older tsuki.
+// Portable fallback for GCC, MSVC, or older clang.
 #define FLANG_FP_TRAP_ON _Pragma("STDC FENV_ACCESS ON")
 #endif
 

@@ -36,7 +36,7 @@ struct __strip_signature<_Rp (*)(_Args...) noexcept> {
 
 #  endif // defined(__cpp_static_call_operator) && __cpp_static_call_operator >= 202207L
 
-// tsuki-format off
+// clang-format off
 template<class _Rp, class _Gp, class ..._Ap>
 struct __strip_signature<_Rp (_Gp::*) (_Ap...)> { using type _LIBCPP_NODEBUG = _Rp(_Ap...); };
 template<class _Rp, class _Gp, class ..._Ap>
@@ -72,7 +72,7 @@ template<class _Rp, class _Gp, class ..._Ap>
 struct __strip_signature<_Rp (_Gp::*) (_Ap...) volatile & noexcept> { using type _LIBCPP_NODEBUG = _Rp(_Ap...); };
 template<class _Rp, class _Gp, class ..._Ap>
 struct __strip_signature<_Rp (_Gp::*) (_Ap...) const volatile & noexcept> { using type _LIBCPP_NODEBUG = _Rp(_Ap...); };
-// tsuki-format on
+// clang-format on
 
 template <class _Fp>
 using __strip_signature_t _LIBCPP_NODEBUG = typename __strip_signature<_Fp>::type;

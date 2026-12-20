@@ -64,7 +64,7 @@ else:
 # FIXME: Review the set of required flags and check if it can be reduced.
 target_cflags = [get_required_attr(config, "target_cflags")] + extra_link_flags
 target_cxxflags = config.cxx_mode_flags + target_cflags
-tsuki_asan_static_cflags = (
+clang_asan_static_cflags = (
     [
         "-fsanitize=address",
         "-mno-omit-leaf-frame-pointer",
@@ -75,8 +75,8 @@ tsuki_asan_static_cflags = (
     + target_cflags
 )
 if config.target_arch == "s390x":
-    tsuki_asan_static_cflags.append("-mbackchain")
-tsuki_asan_static_cxxflags = config.cxx_mode_flags + tsuki_asan_static_cflags
+    clang_asan_static_cflags.append("-mbackchain")
+clang_asan_static_cxxflags = config.cxx_mode_flags + clang_asan_static_cflags
 
 target_is_msvc = bool(re.match(r".*-windows-msvc$", config.target_triple))
 
@@ -84,7 +84,7 @@ asan_dynamic_flags = []
 if config.asan_dynamic:
     asan_dynamic_flags = ["-shared-libasan"]
     if platform.system() == "Windows" and target_is_msvc:
-        # On MSVC target, we need to simulate "tsuki-cl /MD" on the tsuki driver side.
+        # On MSVC target, we need to simulate "clang-cl /MD" on the clang driver side.
         asan_dynamic_flags += [
             "-D_MT",
             "-D_DLL",
@@ -96,8 +96,8 @@ if config.asan_dynamic:
     config.available_features.add("asan-dynamic-runtime")
 else:
     config.available_features.add("asan-static-runtime")
-tsuki_asan_cflags = tsuki_asan_static_cflags + asan_dynamic_flags
-tsuki_asan_cxxflags = tsuki_asan_static_cxxflags + asan_dynamic_flags
+clang_asan_cflags = clang_asan_static_cflags + asan_dynamic_flags
+clang_asan_cxxflags = clang_asan_static_cxxflags + asan_dynamic_flags
 
 # Add win32-(static|dynamic)-asan features to mark tests as passing or failing
 # in those modes. lit doesn't support logical feature test combinations.
@@ -114,34 +114,34 @@ def build_invocation(compile_flags, with_lto=False):
     if with_lto and config.lto_supported:
         lto_flags += config.lto_flags
 
-    return " " + " ".join([config.tsuki] + lto_flags + compile_flags) + " "
+    return " " + " ".join([config.clang] + lto_flags + compile_flags) + " "
 
 
-config.substitutions.append(("%tsuki ", build_invocation(target_cflags)))
-config.substitutions.append(("%tsukixx ", build_invocation(target_cxxflags)))
-config.substitutions.append(("%tsuki_asan ", build_invocation(tsuki_asan_cflags)))
-config.substitutions.append(("%tsukixx_asan ", build_invocation(tsuki_asan_cxxflags)))
+config.substitutions.append(("%clang ", build_invocation(target_cflags)))
+config.substitutions.append(("%clangxx ", build_invocation(target_cxxflags)))
+config.substitutions.append(("%clang_asan ", build_invocation(clang_asan_cflags)))
+config.substitutions.append(("%clangxx_asan ", build_invocation(clang_asan_cxxflags)))
 config.substitutions.append(
-    ("%tsuki_asan_lto ", build_invocation(tsuki_asan_cflags, True))
+    ("%clang_asan_lto ", build_invocation(clang_asan_cflags, True))
 )
 config.substitutions.append(
-    ("%tsukixx_asan_lto ", build_invocation(tsuki_asan_cxxflags, True))
+    ("%clangxx_asan_lto ", build_invocation(clang_asan_cxxflags, True))
 )
 if config.asan_dynamic:
     if config.target_os in ["Linux", "FreeBSD", "NetBSD", "SunOS"]:
         shared_libasan_path = os.path.join(
             config.compiler_rt_libdir,
-            "libtsuki_rt.asan{}.so".format(config.target_suffix),
+            "libclang_rt.asan{}.so".format(config.target_suffix),
         )
     elif config.target_os == "Darwin":
         shared_libasan_path = os.path.join(
             config.compiler_rt_libdir,
-            "libtsuki_rt.asan_{}_dynamic.dylib".format(config.apple_platform),
+            "libclang_rt.asan_{}_dynamic.dylib".format(config.apple_platform),
         )
     elif config.target_os == "Windows":
         shared_libasan_path = os.path.join(
             config.compiler_rt_libdir,
-            "tsuki_rt.asan_dynamic-{}.lib".format(config.target_suffix),
+            "clang_rt.asan_dynamic-{}.lib".format(config.target_suffix),
         )
     else:
         lit_config.warning(
@@ -152,16 +152,16 @@ if config.asan_dynamic:
     if shared_libasan_path is not None:
         config.substitutions.append(("%shared_libasan", shared_libasan_path))
     config.substitutions.append(
-        ("%tsuki_asan_static ", build_invocation(tsuki_asan_static_cflags))
+        ("%clang_asan_static ", build_invocation(clang_asan_static_cflags))
     )
     config.substitutions.append(
-        ("%tsukixx_asan_static ", build_invocation(tsuki_asan_static_cxxflags))
+        ("%clangxx_asan_static ", build_invocation(clang_asan_static_cxxflags))
     )
 
 if platform.system() == "Windows":
-    # MSVC-specific tests might also use the tsuki-cl.exe driver.
+    # MSVC-specific tests might also use the clang-cl.exe driver.
     if target_is_msvc:
-        tsuki_cl_cxxflags = (
+        clang_cl_cxxflags = (
             [
                 "-WX",
                 "-D_HAS_EXCEPTIONS=0",
@@ -170,21 +170,21 @@ if platform.system() == "Windows":
             + target_cflags
         )
         if config.compiler_id != "MSVC":
-            tsuki_cl_cxxflags = ["-Wno-deprecated-declarations"] + tsuki_cl_cxxflags
-        tsuki_cl_asan_cxxflags = ["-fsanitize=address"] + tsuki_cl_cxxflags
+            clang_cl_cxxflags = ["-Wno-deprecated-declarations"] + clang_cl_cxxflags
+        clang_cl_asan_cxxflags = ["-fsanitize=address"] + clang_cl_cxxflags
         if config.asan_dynamic:
-            tsuki_cl_asan_cxxflags.append("-MD")
+            clang_cl_asan_cxxflags.append("-MD")
 
-        tsuki_cl_invocation = build_invocation(tsuki_cl_cxxflags)
-        tsuki_cl_invocation = tsuki_cl_invocation.replace("tsuki.exe", "tsuki-cl.exe")
-        config.substitutions.append(("%tsuki_cl ", tsuki_cl_invocation))
+        clang_cl_invocation = build_invocation(clang_cl_cxxflags)
+        clang_cl_invocation = clang_cl_invocation.replace("clang.exe", "clang-cl.exe")
+        config.substitutions.append(("%clang_cl ", clang_cl_invocation))
 
-        tsuki_cl_asan_invocation = build_invocation(tsuki_cl_asan_cxxflags)
-        tsuki_cl_asan_invocation = tsuki_cl_asan_invocation.replace(
-            "tsuki.exe", "tsuki-cl.exe"
+        clang_cl_asan_invocation = build_invocation(clang_cl_asan_cxxflags)
+        clang_cl_asan_invocation = clang_cl_asan_invocation.replace(
+            "clang.exe", "clang-cl.exe"
         )
-        config.substitutions.append(("%tsuki_cl_asan ", tsuki_cl_asan_invocation))
-        config.substitutions.append(("%tsuki_cl_nocxx_asan ", tsuki_cl_asan_invocation))
+        config.substitutions.append(("%clang_cl_asan ", clang_cl_asan_invocation))
+        config.substitutions.append(("%clang_cl_nocxx_asan ", clang_cl_asan_invocation))
         config.substitutions.append(("%Od", "-Od"))
         config.substitutions.append(("%Fe", "-Fe"))
         config.substitutions.append(("%LD", "-LD"))
@@ -194,7 +194,7 @@ if platform.system() == "Windows":
         config.substitutions.append(("%Oy-", "-Oy-"))
 
         base_lib = os.path.join(
-            config.compiler_rt_libdir, "tsuki_rt.asan%%s%s.lib" % config.target_suffix
+            config.compiler_rt_libdir, "clang_rt.asan%%s%s.lib" % config.target_suffix
         )
         config.substitutions.append(("%asan_lib", base_lib % "_dynamic"))
         if config.asan_dynamic:
@@ -215,13 +215,13 @@ if platform.system() == "Windows":
         config.substitutions.append(("%asan_dll_thunk", base_lib % "_dll_thunk"))
     else:
         # To make some of these tests work on MinGW target without changing their
-        # behaviour for MSVC target, substitute tsuki-cl flags with gcc-like ones.
-        config.substitutions.append(("%tsuki_cl ", build_invocation(target_cxxflags)))
+        # behaviour for MSVC target, substitute clang-cl flags with gcc-like ones.
+        config.substitutions.append(("%clang_cl ", build_invocation(target_cxxflags)))
         config.substitutions.append(
-            ("%tsuki_cl_asan ", build_invocation(tsuki_asan_cxxflags))
+            ("%clang_cl_asan ", build_invocation(clang_asan_cxxflags))
         )
         config.substitutions.append(
-            ("%tsuki_cl_nocxx_asan ", build_invocation(tsuki_asan_cflags))
+            ("%clang_cl_nocxx_asan ", build_invocation(clang_asan_cflags))
         )
         config.substitutions.append(("%Od", "-O0"))
         config.substitutions.append(("%Fe", "-o"))

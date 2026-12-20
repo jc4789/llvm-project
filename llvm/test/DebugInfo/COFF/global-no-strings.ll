@@ -14,7 +14,7 @@
 ; char* my_string =
 ;   "12345679";
 ;
-; $ tsuki-cl a.cpp /GS- /Z7 /GR- /tsuki:-S /tsuki:-emit-llvm
+; $ clang-cl a.cpp /GS- /Z7 /GR- /clang:-S /clang:-emit-llvm
 
 ; CHECK-NOT: S_LDATA
 ; CHECK: S_GDATA
@@ -45,7 +45,7 @@ $"??_C@_08HCBFHPJA@12345679?$AA@" = comdat any
 !6 = !DISubrange(count: 9)
 !7 = !DIGlobalVariableExpression(var: !8, expr: !DIExpression())
 !8 = distinct !DIGlobalVariable(name: "my_string", scope: !9, file: !2, line: 1, type: !12, isLocal: false, isDefinition: true)
-!9 = distinct !DICompileUnit(language: DW_LANG_C99, file: !10, producer: "tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 7c1c0849f8a1a6f1bf5f5b554484bbf8b0debd0a)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !11, splitDebugInlining: false, nameTableKind: None)
+!9 = distinct !DICompileUnit(language: DW_LANG_C99, file: !10, producer: "clang version 15.0.0 (https://github.com/llvm/llvm-project.git 7c1c0849f8a1a6f1bf5f5b554484bbf8b0debd0a)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !11, splitDebugInlining: false, nameTableKind: None)
 !10 = !DIFile(filename: "/tmp/a.c", directory: "/usr/local/google/home/mitchp/llvm-build/opt", checksumkind: CSK_MD5, checksum: "b972961d64de3c90497767110ab58eb6")
 !11 = !{!0, !7}
 !12 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !4, size: 64)
@@ -56,4 +56,4 @@ $"??_C@_08HCBFHPJA@12345679?$AA@" = comdat any
 !17 = !{i32 1, !"wchar_size", i32 2}
 !18 = !{i32 7, !"PIC Level", i32 2}
 !19 = !{i32 7, !"uwtable", i32 2}
-!20 = !{!"tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 7c1c0849f8a1a6f1bf5f5b554484bbf8b0debd0a)"}
+!20 = !{!"clang version 15.0.0 (https://github.com/llvm/llvm-project.git 7c1c0849f8a1a6f1bf5f5b554484bbf8b0debd0a)"}

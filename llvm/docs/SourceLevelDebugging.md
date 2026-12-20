@@ -648,7 +648,7 @@ attributes #1 = { nounwind readnone }
 !llvm.module.flags = !{!7, !8, !9}
 !llvm.ident = !{!10}
 
-!0 = !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 3.7.0 (trunk 231150) (llvm/trunk 231154)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !2, subprograms: !3, globals: !2, imports: !2)
+!0 = !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 3.7.0 (trunk 231150) (llvm/trunk 231154)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !2, subprograms: !3, globals: !2, imports: !2)
 !1 = !DIFile(filename: "/dev/stdin", directory: "/Users/dexonsmith/data/llvm/debug-info")
 !2 = !{}
 !3 = !{!4}
@@ -658,7 +658,7 @@ attributes #1 = { nounwind readnone }
 !7 = !{i32 2, !"Dwarf Version", i32 2}
 !8 = !{i32 2, !"Debug Info Version", i32 3}
 !9 = !{i32 1, !"PIC Level", i32 2}
-!10 = !{!"tsuki version 3.7.0 (trunk 231150) (llvm/trunk 231154)"}
+!10 = !{!"clang version 3.7.0 (trunk 231150) (llvm/trunk 231154)"}
 !11 = !DILocalVariable(name: "X", scope: !4, file: !1, line: 2, type: !12)
 !12 = !DIBasicType(name: "int", size: 32, align: 32, encoding: DW_ATE_signed)
 !13 = !DILocation(line: 2, column: 9, scope: !4)
@@ -1274,7 +1274,7 @@ a C/C++ front-end would generate the following descriptors:
 
 ;; Define the compile unit.
 !1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2,
-                             producer: "tsuki version 4.0.0",
+                             producer: "clang version 4.0.0",
                              isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug,
                              enums: !3, globals: !4)
 
@@ -1302,7 +1302,7 @@ a C/C++ front-end would generate the following descriptors:
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 
 ;; Compiler identification
-!8 = !{!"tsuki version 4.0.0"}
+!8 = !{!"clang version 4.0.0"}
 
 ```
 The align value in `DIGlobalVariable` description specifies variable alignment in
@@ -1631,7 +1631,7 @@ in the table are publicly visible names only.  This means no static or hidden
 functions show up in the "`.debug_pubnames`".  No static variables or private
 class variables are in the "`.debug_pubtypes`".  Many compilers add different
 things to these tables, so we can't rely upon the contents between gcc, icc, or
-tsuki.
+clang.
 
 The typical query given by users tends not to match up with the contents of
 these tables.  For example, the DWARF spec states that "In the case of the name
@@ -1662,10 +1662,10 @@ At best we could make our own renamed sections that contain all of the data we
 need.
 
 These tables are also insufficient for what a debugger like LLDB needs.  LLDB
-uses tsuki for its expression parsing where LLDB acts as a PCH.  LLDB is then
+uses clang for its expression parsing where LLDB acts as a PCH.  LLDB is then
 often asked to look for type "`foo`" or namespace "`bar`", or list items in
 namespace "`baz`".  Namespaces are not included in the pubnames or pubtypes
-tables.  Since tsuki asks a lot of questions when it is parsing an expression,
+tables.  Since clang asks a lot of questions when it is parsing an expression,
 we need to be very fast when looking up names, as it happens a lot.  Having new
 accelerator tables that are optimized for very quick lookups will benefit this
 type of debugging experience greatly.
@@ -2316,10 +2316,10 @@ embedded in `llvm-readobj`.
   $ llvm-readobj --codeview foo.obj
   ```
 
-* Getting LLVM IR debug info out of Tsuki:
+* Getting LLVM IR debug info out of Clang:
 
   ```console
-  $ tsuki -g -gcodeview --target=x86_64-windows-msvc foo.cpp -S -emit-llvm
+  $ clang -g -gcodeview --target=x86_64-windows-msvc foo.cpp -S -emit-llvm
   ```
 
   Use this to generate LLVM IR for LLVM test cases.

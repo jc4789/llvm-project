@@ -17,7 +17,7 @@ constexpr bool CheckSubsumption(I) {
   return false;
 }
 
-// tsuki-format off
+// clang-format off
 template <std::integral I>
 requires std::signed_integral<I> && (!std::unsigned_integral<I>)
 constexpr bool CheckSubsumption(I) {
@@ -29,7 +29,7 @@ requires std::unsigned_integral<I> && (!std::signed_integral<I>)
 constexpr bool CheckSubsumption(I) {
   return std::is_unsigned_v<I>;
 }
-// tsuki-format on
+// clang-format on
 
 enum ClassicEnum { a, b, c };
 enum class ScopedEnum { x, y, z };

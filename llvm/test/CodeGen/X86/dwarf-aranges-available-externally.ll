@@ -18,7 +18,7 @@
 ;
 ; Compiled with:
 ;
-;     $ tsuki -cc1 -triple=x86_64-unknown-linux-gnu -debug-info-kind=standalone \
+;     $ clang -cc1 -triple=x86_64-unknown-linux-gnu -debug-info-kind=standalone \
 ;       -mllvm -generate-arange-section -std=c++17 foo.cpp
 
 ; RUN: llc --generate-arange-section < %s
@@ -48,7 +48,7 @@ attributes #1 = { "frame-pointer"="none" "no-trapping-math"="true" "stack-protec
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "boo", linkageName: "_ZN3BazIcE3booE", scope: !2, file: !5, line: 3, type: !6, isLocal: false, isDefinition: true, declaration: !8)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 2f52a868225755ebfa5242992d3a650ac6aadce7)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 15.0.0 (https://github.com/llvm/llvm-project.git 2f52a868225755ebfa5242992d3a650ac6aadce7)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "<stdin>", directory: "/Users/pcwalton/Downloads")
 !4 = !{!0}
 !5 = !DIFile(filename: "reduced2.cpp", directory: "/Users/pcwalton/Downloads")
@@ -62,7 +62,7 @@ attributes #1 = { "frame-pointer"="none" "no-trapping-math"="true" "stack-protec
 !13 = !DIBasicType(name: "char", size: 8, encoding: DW_ATE_signed_char)
 !14 = !{i32 2, !"Debug Info Version", i32 3}
 !15 = !{i32 1, !"wchar_size", i32 4}
-!16 = !{!"tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 2f52a868225755ebfa5242992d3a650ac6aadce7)"}
+!16 = !{!"clang version 15.0.0 (https://github.com/llvm/llvm-project.git 2f52a868225755ebfa5242992d3a650ac6aadce7)"}
 !17 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !5, file: !5, line: 10, type: !18, scopeLine: 10, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !20)
 !18 = !DISubroutineType(types: !19)
 !19 = !{null}

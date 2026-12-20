@@ -1,5 +1,5 @@
 // Test that sanitizers suppress mlock.
-// RUN: %tsuki  %s -o %t && %run %t
+// RUN: %clang  %s -o %t && %run %t
 
 // No shadow, so no need to disable mlock.
 // XFAIL: ubsan, lsan

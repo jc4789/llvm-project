@@ -253,7 +253,7 @@ struct HostRuntimeLibrary<HostT, LibraryVersion::Libm> {
   // C++17 defined standard Bessel math functions std::cyl_bessel_j
   // and std::cyl_neumann that can be used for Fortran j and y
   // bessel functions. However, they are not yet implemented in
-  // tsuki libc++ (ok in GNU libstdc++). C maths functions j0...
+  // clang libc++ (ok in GNU libstdc++). C maths functions j0...
   // are not C standard but a GNU extension so they are not used
   // to avoid introducing incompatibilities.
   // Use libpgmath to get bessel function folding support.
@@ -273,7 +273,7 @@ struct HostRuntimeLibrary<HostT, LibraryVersion::Libm> {
 
 #ifndef _AIX
 // Helpers to map complex std::pow whose resolution in F2{std::pow} is
-// ambiguous as of tsuki++ 20.
+// ambiguous as of clang++ 20.
 template <typename HostT>
 static std::complex<HostT> StdPowF2(
     const std::complex<HostT> &x, const std::complex<HostT> &y) {
@@ -321,8 +321,8 @@ struct HostRuntimeLibrary<std::complex<HostT>, LibraryVersion::Libm> {
 #else
 // On AIX, call libm routines to preserve consistent value between
 // runtime and compile time evaluation.
-#ifdef __tsuki_major__
-#pragma tsuki diagnostic ignored "-Wc99-extensions"
+#ifdef __clang_major__
+#pragma clang diagnostic ignored "-Wc99-extensions"
 #endif
 
 extern "C" {
@@ -439,7 +439,7 @@ struct HostRuntimeLibrary<std::complex<double>, LibraryVersion::Libm> {
 //  - C++17 defined standard Bessel math functions std::cyl_bessel_j
 //    and std::cyl_neumann that can be used for Fortran j and y
 //    bessel functions. However, they are not yet implemented in
-//    tsuki libc++ (ok in GNU libstdc++). Instead, the Posix libm
+//    clang libc++ (ok in GNU libstdc++). Instead, the Posix libm
 //    extensions are used when available below.
 
 #if _POSIX_VERSION >= 200112L || _XOPEN_VERSION >= 600

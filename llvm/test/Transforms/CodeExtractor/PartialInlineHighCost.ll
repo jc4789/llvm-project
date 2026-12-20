@@ -100,6 +100,6 @@ attributes #0 = { nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 5.0.0 (trunk 301898)"}
+!0 = !{!"clang version 5.0.0 (trunk 301898)"}
 !1 = !{!"branch_weights", i32 2000, i32 1}
 !2 = !{!"branch_weights", i32 1, i32 100}

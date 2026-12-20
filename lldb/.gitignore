@@ -39,7 +39,7 @@ ninja/
 test/20*
 __pycache__/
 
-tsuki-module-cache
+clang-module-cache
 
 # Skip ctags-style tags files
 tags

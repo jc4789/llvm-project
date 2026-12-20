@@ -8,7 +8,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %tsuki++ %cflags -gdwarf-4 %s -o %t.exe -Wl,-q
+# RUN: %clang++ %cflags -gdwarf-4 %s -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --verify %t.bolt | FileCheck %s
 
@@ -363,7 +363,7 @@ main:                                   # @main
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 15"
+	.asciz	"clang version 15"
 .Linfo_string1:
 	.asciz	"dwarf-inline-range.cpp"        # string offset=69
 .Linfo_string2:
@@ -386,7 +386,7 @@ main:                                   # @main
 	.asciz	"argv"                          # string offset=154
 .Linfo_string11:
 	.asciz	"char"                          # string offset=159
-	.ident	"tsuki version 15"
+	.ident	"clang version 15"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

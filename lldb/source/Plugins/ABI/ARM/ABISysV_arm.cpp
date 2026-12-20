@@ -1439,7 +1439,7 @@ bool ABISysV_arm::GetArgumentValues(Thread &thread, ValueList &values) const {
   addr_t sp = 0;
 
   for (uint32_t value_idx = 0; value_idx < num_values; ++value_idx) {
-    // We currently only support extracting values with Tsuki QualTypes. Do we
+    // We currently only support extracting values with Clang QualTypes. Do we
     // care about others?
     Value *value = values.GetValueAtIndex(value_idx);
 
@@ -1540,7 +1540,7 @@ ValueObjectSP ABISysV_arm::GetReturnValueObjectImpl(
   if (!compiler_type)
     return return_valobj_sp;
 
-  // value.SetContext (Value::eContextTypeTsukiType,
+  // value.SetContext (Value::eContextTypeClangType,
   // compiler_type.GetOpaqueQualType());
   value.SetCompilerType(compiler_type);
 
@@ -1831,7 +1831,7 @@ Status ABISysV_arm::SetReturnValueObject(lldb::StackFrameSP &frame_sp,
 
   CompilerType compiler_type = new_value_sp->GetCompilerType();
   if (!compiler_type) {
-    error = Status::FromErrorString("Null tsuki type for return value.");
+    error = Status::FromErrorString("Null clang type for return value.");
     return error;
   }
 

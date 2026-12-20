@@ -22,7 +22,7 @@
 ;    }
 ;
 ; Compilation flag:
-;   tsuki -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
+;   clang -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
 ;       | opt -passes=function(sroa) -S -o -
 ;
 ; Modified to remove one of the 'inbounds' from one of the getelementptr.
@@ -60,7 +60,7 @@ attributes #1 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki"}
+!1 = !{!"clang"}
 !2 = !{!3, !4, i64 1}
 !3 = !{!"foo", !4, i64 0, !4, i64 1}
 !4 = !{!"omnipotent char", !5, i64 0}

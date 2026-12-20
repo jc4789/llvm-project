@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_VECTOR
 #define _LIBCPP___CXX03_VECTOR
 
-// tsuki-format off
+// clang-format off
 
 /*
     vector synopsis
@@ -303,7 +303,7 @@ template<class T, class charT> requires is-vector-bool-reference<T> // Since C++
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #include <__cxx03/__algorithm/copy.h>
 #include <__cxx03/__algorithm/equal.h>

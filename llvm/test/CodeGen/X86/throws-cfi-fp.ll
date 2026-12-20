@@ -4,7 +4,7 @@
 target datalayout = "e-m:e-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnu"
 
-$__tsuki_call_terminate = comdat any
+$__clang_call_terminate = comdat any
 
 @_ZL11ShouldThrow = internal unnamed_addr global i1 false, align 1
 @_ZTIi = external constant ptr
@@ -71,7 +71,7 @@ terminate.lpad:                                   ; preds = %lpad1
   %4 = landingpad { ptr, i32 }
           catch ptr null
   %5 = extractvalue { ptr, i32 } %4, 0
-  tail call void @__tsuki_call_terminate(ptr %5)
+  tail call void @__clang_call_terminate(ptr %5)
   unreachable
 
 unreachable:                                      ; preds = %lpad, %if.then
@@ -91,7 +91,7 @@ declare void @__cxa_rethrow()
 declare void @__cxa_end_catch()
 
 ; Function Attrs: noinline noreturn nounwind
-declare void @__tsuki_call_terminate(ptr)
+declare void @__clang_call_terminate(ptr)
 
 declare void @_ZSt9terminatev()
 

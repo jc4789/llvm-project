@@ -33,12 +33,12 @@ struct Pred {
   bool operator()(int) const;
 };
 
-// tsuki-format off
+// clang-format off
 static_assert( std::is_default_constructible_v<std::ranges::drop_while_view<View<true >, Pred<true >>>);
 static_assert(!std::is_default_constructible_v<std::ranges::drop_while_view<View<false>, Pred<true >>>);
 static_assert(!std::is_default_constructible_v<std::ranges::drop_while_view<View<true >, Pred<false>>>);
 static_assert(!std::is_default_constructible_v<std::ranges::drop_while_view<View<false>, Pred<false>>>);
-// tsuki-format on
+// clang-format on
 
 constexpr bool test() {
   {

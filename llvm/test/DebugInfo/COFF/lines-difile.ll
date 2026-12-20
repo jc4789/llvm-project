@@ -5,7 +5,7 @@
 ; Make sure we only emit one file checksum entry.
 
 ; C++ source, compiled as:
-; $ tsuki -S -emit-llvm -g -gcodeview ../t.cpp -o t.ll
+; $ clang -S -emit-llvm -g -gcodeview ../t.cpp -o t.ll
 ; struct Foo { Foo(); };
 ; extern int global;
 ; Foo gy;
@@ -78,7 +78,7 @@ attributes #2 = { noinline nounwind optnone uwtable "correctly-rounded-divide-sq
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "gy", linkageName: "\01?gy@@3UFoo@@A", scope: !2, file: !6, line: 3, type: !7, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 6.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 6.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "..\5Ct.cpp", directory: "C:\5Csrc\5Cllvm-project\5Cbuild\5Ctmp", checksumkind: CSK_MD5, checksum: "8b89d3b180d6a1bc83e7126d5fd870c3")
 !4 = !{}
 !5 = !{!0}
@@ -93,7 +93,7 @@ attributes #2 = { noinline nounwind optnone uwtable "correctly-rounded-divide-sq
 !14 = !{i32 2, !"Debug Info Version", i32 3}
 !15 = !{i32 1, !"wchar_size", i32 2}
 !16 = !{i32 7, !"PIC Level", i32 2}
-!17 = !{!"tsuki version 6.0.0 "}
+!17 = !{!"clang version 6.0.0 "}
 !18 = distinct !DISubprogram(name: "??__Egy@@YAXXZ", scope: !6, file: !6, line: 3, type: !19, isLocal: true, isDefinition: true, scopeLine: 3, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !19 = !DISubroutineType(types: !20)
 !20 = !{null}

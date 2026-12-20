@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
 This script:
-- Builds tsuki with user-defined flags
-- Uses that tsuki to build an instrumented tsuki, which can be used to collect
+- Builds clang with user-defined flags
+- Uses that clang to build an instrumented clang, which can be used to collect
   PGO samples
-- Builds a user-defined set of sources (default: tsuki) to act as a
+- Builds a user-defined set of sources (default: clang) to act as a
   "benchmark" to generate a PGO profile
-- Builds tsuki once more with the PGO profile generated above
+- Builds clang once more with the PGO profile generated above
 
-This is a total of four clean builds of tsuki (by default). This may take a
+This is a total of four clean builds of clang (by default). This may take a
 while. :)
 
 This scripts duplicates https://llvm.org/docs/AdvancedBuilds.html#multi-stage-pgo
@@ -27,9 +27,9 @@ import sys
 ### User configuration
 
 
-# If you want to use a different 'benchmark' than building tsuki, make this
-# function do what you want. out_dir is the build directory for tsuki, so all
-# of the tsuki binaries will live under "${out_dir}/bin/". Using tsuki in
+# If you want to use a different 'benchmark' than building clang, make this
+# function do what you want. out_dir is the build directory for clang, so all
+# of the clang binaries will live under "${out_dir}/bin/". Using clang in
 # ${out_dir} will magically have the profiles go to the right place.
 #
 # You may assume that out_dir is a freshly-built directory that you can reach
@@ -38,13 +38,13 @@ def _run_benchmark(env, out_dir, include_debug_info):
     """The 'benchmark' we run to generate profile data."""
     target_dir = env.output_subdir("instrumentation_run")
 
-    # `check-llvm` and `check-tsuki` are cheap ways to increase coverage. The
+    # `check-llvm` and `check-clang` are cheap ways to increase coverage. The
     # former lets us touch on the non-x86 backends a bit if configured, and the
     # latter gives us more C to chew on (and will send us through diagnostic
     # paths a fair amount, though the `if (stuff_is_broken) { diag() ... }`
     # branches should still heavily be weighted in the not-taken direction,
     # since we built all of LLVM/etc).
-    _build_things_in(env, out_dir, what=["check-llvm", "check-tsuki"])
+    _build_things_in(env, out_dir, what=["check-llvm", "check-clang"])
 
     # Building tblgen gets us coverage; don't skip it. (out_dir may also not
     # have them anyway, but that's less of an issue)
@@ -149,8 +149,8 @@ class Env:
     def has_llvm_subproject(self, name):
         if name == "compiler-rt":
             subdir = "../compiler-rt"
-        elif name == "tsuki":
-            subdir = "../tsuki"
+        elif name == "clang":
+            subdir = "../clang"
         else:
             raise ValueError("Unknown subproject: %s" % name)
 
@@ -199,10 +199,10 @@ def _get_default_cmake_invocation(env):
 
 
 def _get_cmake_invocation_for_bootstrap_from(env, out_dir, skip_tablegens=True):
-    tsuki = os.path.join(out_dir, "bin", "tsuki")
+    clang = os.path.join(out_dir, "bin", "clang")
     cmake = _get_default_cmake_invocation(env)
-    cmake.add_new_flag("CMAKE_C_COMPILER", tsuki)
-    cmake.add_new_flag("CMAKE_CXX_COMPILER", tsuki + "++")
+    cmake.add_new_flag("CMAKE_C_COMPILER", clang)
+    cmake.add_new_flag("CMAKE_CXX_COMPILER", clang + "++")
 
     # We often get no value out of building new tblgens; the previous build
     # should have them. It's still correct to build them, just slower.
@@ -217,7 +217,7 @@ def _get_cmake_invocation_for_bootstrap_from(env, out_dir, skip_tablegens=True):
 
     if skip_tablegens:
         add_tablegen("LLVM_TABLEGEN", "llvm-tblgen")
-        add_tablegen("TSUKI_TABLEGEN", "tsuki-tblgen")
+        add_tablegen("CLANG_TABLEGEN", "clang-tblgen")
 
     return cmake
 
@@ -240,15 +240,15 @@ def _run_fresh_cmake(env, cmake, target_dir):
     env.run_command(cmake_args, cwd=target_dir, check=True, silent_unless_error=True)
 
 
-def _build_stage1_tsuki(env):
+def _build_stage1_clang(env):
     target_dir = env.output_subdir("stage1")
     cmake = _get_default_cmake_invocation(env)
     _run_fresh_cmake(env, cmake, target_dir)
-    _build_things_in(env, target_dir, what=["tsuki", "llvm-profdata", "profile"])
+    _build_things_in(env, target_dir, what=["clang", "llvm-profdata", "profile"])
     return target_dir
 
 
-def _generate_instrumented_tsuki_profile(env, stage1_dir, profile_dir, output_file):
+def _generate_instrumented_clang_profile(env, stage1_dir, profile_dir, output_file):
     llvm_profdata = os.path.join(stage1_dir, "bin", "llvm-profdata")
     if env.dry_run:
         profiles = [os.path.join(profile_dir, "*.profraw")]
@@ -262,7 +262,7 @@ def _generate_instrumented_tsuki_profile(env, stage1_dir, profile_dir, output_fi
     env.run_command(cmd, check=True)
 
 
-def _build_instrumented_tsuki(env, stage1_dir):
+def _build_instrumented_clang(env, stage1_dir):
     assert os.path.isabs(stage1_dir)
 
     target_dir = os.path.join(env.output_dir, "instrumented")
@@ -270,20 +270,20 @@ def _build_instrumented_tsuki(env, stage1_dir):
     cmake.add_new_flag("LLVM_BUILD_INSTRUMENTED", "IR")
 
     # libcxx's configure step messes with our link order: we'll link
-    # libtsuki_rt.profile after libgcc, and the former requires atexit from the
+    # libclang_rt.profile after libgcc, and the former requires atexit from the
     # latter. So, configure checks fail.
     #
     # Since we don't need libcxx or compiler-rt anyway, just disable them.
     cmake.add_new_flag("LLVM_BUILD_RUNTIME", "No")
 
     _run_fresh_cmake(env, cmake, target_dir)
-    _build_things_in(env, target_dir, what=["tsuki", "lld"])
+    _build_things_in(env, target_dir, what=["clang", "lld"])
 
     profiles_dir = os.path.join(target_dir, "profiles")
     return target_dir, profiles_dir
 
 
-def _build_optimized_tsuki(env, stage1_dir, profdata_file):
+def _build_optimized_clang(env, stage1_dir, profdata_file):
     if not env.dry_run and not os.path.exists(profdata_file):
         raise ValueError(
             "Looks like the profdata file at %s doesn't exist" % profdata_file
@@ -297,7 +297,7 @@ def _build_optimized_tsuki(env, stage1_dir, profdata_file):
     # it.
     cmake.add_cflags(["-Wno-backend-plugin"])
     _run_fresh_cmake(env, cmake, target_dir)
-    _build_things_in(env, target_dir, what=["tsuki"])
+    _build_things_in(env, target_dir, what=["clang"])
     return target_dir
 
 
@@ -314,7 +314,7 @@ Args = collections.namedtuple(
 
 def _parse_args():
     parser = argparse.ArgumentParser(
-        description="Builds LLVM and Tsuki with instrumentation, collects "
+        description="Builds LLVM and Clang with instrumentation, collects "
         "instrumentation profiles for them, and (optionally) builds things "
         "with these PGO profiles. By default, it's assumed that you're "
         "running this from your LLVM root, and all build artifacts will be "
@@ -351,15 +351,15 @@ def _parse_args():
     parser.add_argument(
         "--stage1-dir",
         help="instead of having an initial build of everything, use the given "
-        "directory. It is expected that this directory will have tsuki, "
-        "llvm-profdata, and the appropriate libtsuki_rt.profile already built",
+        "directory. It is expected that this directory will have clang, "
+        "llvm-profdata, and the appropriate libclang_rt.profile already built",
     )
     parser.add_argument(
         "--use-debug-info-in-benchmark",
         action="store_true",
         help="use a regular build instead of RelWithDebInfo in the benchmark. "
         "This increases benchmark execution time and disk space requirements, "
-        "but gives more coverage over debuginfo bits in LLVM and tsuki.",
+        "but gives more coverage over debuginfo bits in LLVM and clang.",
     )
     parser.add_argument(
         "--use-make",
@@ -378,7 +378,7 @@ def _parse_args():
 
     extra_args = {
         "CMAKE_BUILD_TYPE": "Release",
-        "LLVM_ENABLE_PROJECTS": "tsuki;compiler-rt;lld",
+        "LLVM_ENABLE_PROJECTS": "clang;compiler-rt;lld",
     }
     for arg in args.cmake_extra_arg:
         if arg.startswith("-D"):
@@ -454,8 +454,8 @@ def _main():
 
     if not _looks_like_llvm_dir(env.llvm_dir):
         _die("Looks like %s isn't an LLVM directory; please see --help" % env.llvm_dir)
-    if not env.has_llvm_subproject("tsuki"):
-        _die("Need a tsuki checkout at tools/tsuki")
+    if not env.has_llvm_subproject("clang"):
+        _die("Need a clang checkout at tools/clang")
     if not env.has_llvm_subproject("compiler-rt"):
         _die("Need a compiler-rt checkout at projects/compiler-rt")
 
@@ -463,24 +463,24 @@ def _main():
         print(*args, file=sys.stderr)
 
     if args.stage1_dir is None:
-        status("*** Building stage1 tsuki...")
-        stage1_out = _build_stage1_tsuki(env)
+        status("*** Building stage1 clang...")
+        stage1_out = _build_stage1_clang(env)
     else:
         stage1_out = args.stage1_dir
 
-    status("*** Building instrumented tsuki...")
-    instrumented_out, profile_dir = _build_instrumented_tsuki(env, stage1_out)
+    status("*** Building instrumented clang...")
+    instrumented_out, profile_dir = _build_instrumented_clang(env, stage1_out)
     status("*** Running profdata benchmarks...")
     _run_benchmark(env, instrumented_out, args.include_debug_info)
     status("*** Generating profile...")
-    _generate_instrumented_tsuki_profile(
+    _generate_instrumented_clang_profile(
         env, stage1_out, profile_dir, args.profile_location
     )
 
     print("Final profile:", args.profile_location)
     if args.do_optimized_build:
         status("*** Building PGO-optimized binaries...")
-        optimized_out = _build_optimized_tsuki(env, stage1_out, args.profile_location)
+        optimized_out = _build_optimized_clang(env, stage1_out, args.profile_location)
         print("Final build directory:", optimized_out)
 
 

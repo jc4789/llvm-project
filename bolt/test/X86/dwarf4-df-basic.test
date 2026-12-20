@@ -3,7 +3,7 @@
 ; RUN: cd %t
 ; RUN: llvm-mc -dwarf-version=4 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf4-df-basic.s \
 ; RUN: -split-dwarf-file=main.dwo -o main.o
-; RUN: %tsuki %cflags -gdwarf-4 -gsplit-dwarf=split main.o -o main.exe
+; RUN: %clang %cflags -gdwarf-4 -gsplit-dwarf=split main.o -o main.exe
 ; RUN: llvm-bolt main.exe -o main.exe.bolt --update-debug-sections -v 1 &> log
 ; RUN: cat log | FileCheck %s -check-prefix=BOLT-LOG-CHECK
 

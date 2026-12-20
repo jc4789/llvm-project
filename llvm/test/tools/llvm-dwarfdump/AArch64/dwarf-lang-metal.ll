@@ -21,7 +21,7 @@ attributes #0 = { mustprogress norecurse nounwind }
 !llvm.linker.options = !{}
 !llvm.ident = !{!10}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_Metal, file: !1, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_Metal, file: !1, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 !1 = !DIFile(filename: "test.cpp", directory: "/tmp")
 !2 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 !3 = !{i32 2, !"SDK Version", [2 x i32] [i32 15, i32 0]}
@@ -31,7 +31,7 @@ attributes #0 = { mustprogress norecurse nounwind }
 !7 = !{i32 8, !"PIC Level", i32 2}
 !8 = !{i32 7, !"uwtable", i32 1}
 !9 = !{i32 7, !"frame-pointer", i32 1}
-!10 = !{!"tsuki"}
+!10 = !{!"clang"}
 !11 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 8, type: !12, scopeLine: 8, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !12 = !DISubroutineType(types: !13)
 !13 = !{!2}

@@ -44,7 +44,7 @@ LLVM_DUMP_METHOD void MCFragment::dump() const {
 
   OS << Offset << ' ';
   switch (getKind()) {
-    // tsuki-format off
+    // clang-format off
   case MCFragment::FT_Align:         OS << "Align"; break;
   case MCFragment::FT_Data:          OS << "Data"; break;
   case MCFragment::FT_Fill:          OS << "Fill"; break;
@@ -60,7 +60,7 @@ LLVM_DUMP_METHOD void MCFragment::dump() const {
   case MCFragment::FT_SymbolId:      OS << "SymbolId"; break;
   case MCFragment::FT_CVInlineLines: OS << "CVInlineLineTable"; break;
   case MCFragment::FT_CVDefRange:    OS << "CVDefRangeTable"; break;
-    // tsuki-format on
+    // clang-format on
   }
 
   auto printFixups = [&](llvm::ArrayRef<MCFixup> Fixups) {

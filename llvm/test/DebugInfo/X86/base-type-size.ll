@@ -3,7 +3,7 @@
 ;; cat test.cpp
 ;; void ext(bool);
 ;; void fun(bool b) { ext(b); }
-;; $ tsuki++ test.cpp -o - -emit-llvm -S -O2 -gdwarf-5
+;; $ clang++ test.cpp -o - -emit-llvm -S -O2 -gdwarf-5
 ;;
 ;; Check that the DW_TAG_base_type DIE for the 1u conversion in the DIExpression
 ;; has a non-zero DW_AT_byte_size attribute.
@@ -33,13 +33,13 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !llvm.module.flags = !{!2, !3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "/")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 1, !"wchar_size", i32 4}
 !5 = !{i32 7, !"uwtable", i32 1}
-!6 = !{!"tsuki version 14.0.0"}
+!6 = !{!"clang version 14.0.0"}
 !7 = distinct !DISubprogram(name: "fun", linkageName: "_Z3funb", scope: !1, file: !1, line: 2, type: !8, scopeLine: 2, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !11)
 !8 = !DISubroutineType(types: !9)
 !9 = !{null, !10}

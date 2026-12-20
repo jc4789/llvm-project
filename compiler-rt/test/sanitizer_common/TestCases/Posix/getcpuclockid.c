@@ -1,4 +1,4 @@
-// RUN: %tsuki -pthread %s -Wl,-as-needed -o %t && %run %t
+// RUN: %clang -pthread %s -Wl,-as-needed -o %t && %run %t
 //
 // UNSUPPORTED: darwin, target={{.*solaris.*}}
 

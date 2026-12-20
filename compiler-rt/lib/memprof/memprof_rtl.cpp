@@ -107,12 +107,12 @@ MEMPROF_MEMORY_ACCESS_CALLBACK(store)
 // code at link time.
 static NOINLINE void force_interface_symbols() {
   volatile int fake_condition = 0; // prevent dead condition elimination.
-  // tsuki-format off
+  // clang-format off
   switch (fake_condition) {
     case 1: __memprof_record_access(nullptr); break;
     case 2: __memprof_record_access_range(nullptr, 0); break;
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 static void memprof_atexit() {

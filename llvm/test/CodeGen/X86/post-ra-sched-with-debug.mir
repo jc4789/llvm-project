@@ -10,7 +10,7 @@
 # Test case was derived from the output from the following command and
 # the source code below. DBG_PHIs added manually later:
 #
-#   tsuki -S -emit-llvm -target x86_64 -march=btver2 -O2 -g -o - <srcfile> |
+#   clang -S -emit-llvm -target x86_64 -march=btver2 -O2 -g -o - <srcfile> |
 #   llc -stop-before=post-RA-sched -o -
 #
 # Source code reduced from the original 8MB source file:

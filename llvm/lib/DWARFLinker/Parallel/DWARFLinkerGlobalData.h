@@ -54,7 +54,7 @@ struct DWARFLinkerOptions {
   /// The accelerator table kinds
   SmallVector<DWARFLinkerBase::AccelTableKind, 1> AccelTables;
 
-  /// Prepend path for the tsuki modules.
+  /// Prepend path for the clang modules.
   std::string PrependPath;
 
   /// input verification handler(it might be called asynchronously).

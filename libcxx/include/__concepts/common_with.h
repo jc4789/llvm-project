@@ -27,7 +27,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 
 // [concept.common]
 
-// tsuki-format off
+// clang-format off
 template <class _Tp, class _Up>
 concept common_with =
     same_as<common_type_t<_Tp, _Up>, common_type_t<_Up, _Tp>> &&
@@ -43,7 +43,7 @@ concept common_with =
         common_reference_t<
             add_lvalue_reference_t<const _Tp>,
             add_lvalue_reference_t<const _Up>>>;
-// tsuki-format on
+// clang-format on
 
 #endif // _LIBCPP_STD_VER >= 20
 

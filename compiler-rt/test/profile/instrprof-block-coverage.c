@@ -1,8 +1,8 @@
-// RUN: %tsuki_pgogen -mllvm -pgo-block-coverage %s -o %t.out
+// RUN: %clang_pgogen -mllvm -pgo-block-coverage %s -o %t.out
 // RUN: env LLVM_PROFILE_FILE=%t1.profraw %run %t.out 1
 // RUN: env LLVM_PROFILE_FILE=%t2.profraw %run %t.out 2
 // RUN: llvm-profdata merge -o %t.profdata %t1.profraw %t2.profraw
-// RUN: %tsuki_profuse=%t.profdata -mllvm -pgo-verify-bfi -o - -S -emit-llvm %s 2>%t.errs | FileCheck %s --implicit-check-not="!prof"
+// RUN: %clang_profuse=%t.profdata -mllvm -pgo-verify-bfi -o - -S -emit-llvm %s 2>%t.errs | FileCheck %s --implicit-check-not="!prof"
 // RUN: FileCheck %s < %t.errs --allow-empty --check-prefix=CHECK-ERROR
 
 // RUN: llvm-profdata merge -o %t2.profdata %t1.profraw %t1.profraw %t2.profraw %t2.profraw

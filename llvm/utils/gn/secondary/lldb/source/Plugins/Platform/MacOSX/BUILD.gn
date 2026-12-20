@@ -12,13 +12,13 @@ lldb_tablegen("PlatformMacOSXPropertiesEnum") {
 static_library("MacOSX") {
   output_name = "lldbPluginPlatformMacOSX"
   configs += [
-    "//llvm/utils/gn/build:tsuki_code",
+    "//llvm/utils/gn/build:clang_code",
     "//llvm/utils/gn/build:lldb_code",
   ]
   deps = [
     ":PlatformMacOSXProperties",
     ":PlatformMacOSXPropertiesEnum",
-    "//tsuki/lib/Basic",
+    "//clang/lib/Basic",
     "//lldb/source/Breakpoint",
     "//lldb/source/Core",
     "//lldb/source/Host",

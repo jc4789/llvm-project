@@ -10,9 +10,9 @@ int main(int argc, char **argv) {
 /*
 REQUIRES: system-linux,bolt-runtime
 
-RUN: %tsuki %cflags -mbranch-protection=standard -no-pie %s -o %t.nopie.exe \
+RUN: %clang %cflags -mbranch-protection=standard -no-pie %s -o %t.nopie.exe \
 RUN: -Wl,-q,-z,force-bti
-RUN: %tsuki %cflags -mbranch-protection=standard -fpic %s -o %t.pie.exe \
+RUN: %clang %cflags -mbranch-protection=standard -fpic %s -o %t.pie.exe \
 RUN: -Wl,-q,-z,force-bti
 
 RUN: llvm-bolt %t.nopie.exe --lite=0 -o %t.nopie.bolt --hugify | FileCheck %s \

@@ -1,4 +1,4 @@
-// RUN: %tsuki_dfsan %s -o %t && %run %t
+// RUN: %clang_dfsan %s -o %t && %run %t
 
 #include <assert.h>
 #include <stdio.h>

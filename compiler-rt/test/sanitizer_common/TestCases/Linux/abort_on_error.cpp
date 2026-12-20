@@ -1,7 +1,7 @@
 // Check that sanitizers call _exit() on Linux by default (i.e.
 // abort_on_error=0). See also Darwin/abort_on_error.cpp.
 
-// RUN: %tsukixx %s -o %t
+// RUN: %clangxx %s -o %t
 
 // Intentionally don't inherit the default options.
 // RUN: env %tool_options='' not %run %t 2>&1

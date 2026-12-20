@@ -181,7 +181,7 @@ add_libc_test(
     libc.src.__support.macros.properties.os
 )
 
-# TODO: tsuki-cl generates calls into runtime library functions to
+# TODO: clang-cl generates calls into runtime library functions to
 # handle 128-bit integer arithmetics and conversions which are not yet
 # available on Windows. Re-enable 128-bit integer support on Windows once
 # these functions are ready.

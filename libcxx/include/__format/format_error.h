@@ -24,7 +24,7 @@ _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 #if _LIBCPP_STD_VER >= 20
 
 _LIBCPP_DIAGNOSTIC_PUSH
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wweak-vtables")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wweak-vtables")
 class _LIBCPP_EXPORTED_FROM_ABI format_error : public runtime_error {
 public:
   _LIBCPP_HIDE_FROM_ABI explicit format_error(const string& __s) : runtime_error(__s) {}

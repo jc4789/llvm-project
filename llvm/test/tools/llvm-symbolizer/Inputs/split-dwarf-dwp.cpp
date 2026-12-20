@@ -17,6 +17,6 @@ int main() {
 //   void other1() {}
 //   __attribute__((nodebug)) void other2() {}
 //   void other3() {}
-//   $ tsuki++ other.cpp split-dwarf-dwp.cpp -gsplit-dwarf -c -Xtsuki -fdebug-compilation-dir -Xtsuki . -fno-split-dwarf-inlining
+//   $ clang++ other.cpp split-dwarf-dwp.cpp -gsplit-dwarf -c -Xclang -fdebug-compilation-dir -Xclang . -fno-split-dwarf-inlining
 //   $ llvm-dwp other.dwo split-dwarf-dwp.dwo -o test/DebugInfo/Inputs/split-dwarf-dwp.o.dwp
 //   $ ld -r other.o split-dwarf-dwp.o -o test/DebugInfo/Inputs/split-dwarf-dwp.o

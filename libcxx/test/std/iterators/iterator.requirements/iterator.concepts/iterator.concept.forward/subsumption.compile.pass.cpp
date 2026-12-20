@@ -14,7 +14,7 @@
 
 #include <concepts>
 
-// tsuki-format off
+// clang-format off
 template<std::input_iterator>
 constexpr bool check_subsumption() {
   return false;
@@ -24,6 +24,6 @@ template<std::forward_iterator>
 constexpr bool check_subsumption() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_subsumption<int*>());

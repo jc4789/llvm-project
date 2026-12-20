@@ -9,7 +9,7 @@
 ; __attribute__((section("text.foo"))) void f1() {}
 ; __attribute__((section("text.bar"))) void f2() {}
 ;
-; Compile with tsukic -gdwarf-5 -O0 -S -emit-llvm
+; Compile with clangc -gdwarf-5 -O0 -S -emit-llvm
 ;
 ; CHECK:      .debug_info contents:
 ; CHECK:      DW_TAG_compile_unit
@@ -35,13 +35,13 @@ entry:
 !llvm.module.flags = !{!3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 7.0.0 (trunk 337470)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 7.0.0 (trunk 337470)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "test3.c", directory: "/home/test/rangelists", checksumkind: CSK_MD5, checksum: "f3b46bc2e5bc55bdd511ae4ec29577b6")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 5}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
-!6 = !{!"tsuki version 7.0.0 (trunk 337470)"}
+!6 = !{!"clang version 7.0.0 (trunk 337470)"}
 !7 = distinct !DISubprogram(name: "f1", scope: !1, file: !1, line: 1, type: !8, isLocal: false, isDefinition: true, scopeLine: 1, isOptimized: false, unit: !0, retainedNodes: !2)
 !8 = !DISubroutineType(types: !9)
 !9 = !{null}

@@ -35,7 +35,7 @@ struct CheckMemoryAlignmentLongDouble {
   template <class SimdAbi>
   void operator()() {
     if constexpr (std::is_same_v<T, long double>) {
-      // on i686-w64-mingw32-tsuki++, the size of long double is 12 bytes. Disambiguation is needed.
+      // on i686-w64-mingw32-clang++, the size of long double is 12 bytes. Disambiguation is needed.
       static_assert(
           ex::memory_alignment<ex::simd<T, SimdAbi>>::value == bit_ceil(sizeof(T) * ex::simd_size_v<T, SimdAbi>));
       static_assert(ex::memory_alignment_v<ex::simd<T, SimdAbi>> == bit_ceil(sizeof(T) * ex::simd_size_v<T, SimdAbi>));

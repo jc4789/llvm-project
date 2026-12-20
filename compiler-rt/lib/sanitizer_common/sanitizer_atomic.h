@@ -18,7 +18,7 @@
 namespace __sanitizer {
 
 enum memory_order {
-// If the __atomic atomic builtins are supported (Tsuki/GCC), use the
+// If the __atomic atomic builtins are supported (Clang/GCC), use the
 // compiler provided macro values so that we can map the atomic operations
 // to __atomic_* directly.
 #ifdef __ATOMIC_SEQ_CST
@@ -71,8 +71,8 @@ struct atomic_uintptr_t {
 
 }  // namespace __sanitizer
 
-#if defined(__tsuki__) || defined(__GNUC__)
-# include "sanitizer_atomic_tsuki.h"
+#if defined(__clang__) || defined(__GNUC__)
+# include "sanitizer_atomic_clang.h"
 #elif defined(_MSC_VER)
 # include "sanitizer_atomic_msvc.h"
 #else

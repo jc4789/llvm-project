@@ -1,4 +1,4 @@
-// RUN: %tsukixx -O0 %s -D_FILE_OFFSET_BITS=64 -o %t
+// RUN: %clangxx -O0 %s -D_FILE_OFFSET_BITS=64 -o %t
 
 // REQUIRES: glibc
 

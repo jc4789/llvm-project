@@ -1,4 +1,4 @@
-// RUN: %tsuki %s -o %t -mmacosx-version-min=10.7
+// RUN: %clang %s -o %t -mmacosx-version-min=10.7
 // RUN: %run %t
 
 int __isOSVersionAtLeast(int Major, int Minor, int Subminor);

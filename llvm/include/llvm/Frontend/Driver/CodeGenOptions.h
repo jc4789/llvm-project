@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-//  This file defines frontend codegen options common to tsuki and flang
+//  This file defines frontend codegen options common to clang and flang
 //
 //===----------------------------------------------------------------------===//
 
@@ -30,7 +30,7 @@ namespace llvm::driver {
 //
 // ENUM_CODEGENOPT(VecLib, llvm::driver::VectorLibrary,
 // <bitcount>4</bitcount>, llvm::driver::VectorLibrary::NoLibrary) is the
-// currently defined in tsuki/include/tsuki/Basic/CodeGenOptions.def
+// currently defined in clang/include/clang/Basic/CodeGenOptions.def
 // bitcount is the number of bits used to represent the enum value.
 //
 // IMPORTANT NOTE: When adding a new vector library support, and if count of
@@ -58,7 +58,7 @@ LLVM_ABI TargetLibraryInfoImpl *createTLII(const llvm::Triple &TargetTriple,
 
 enum ProfileInstrKind {
   ProfileNone,       // Profile instrumentation is turned off.
-  ProfileTsukiInstr, // Tsuki instrumentation to generate execution counts
+  ProfileClangInstr, // Clang instrumentation to generate execution counts
                      // to use with PGO.
   ProfileIRInstr,    // IR level PGO instrumentation in LLVM.
   ProfileCSIRInstr,  // IR level PGO context sensitive instrumentation in LLVM.

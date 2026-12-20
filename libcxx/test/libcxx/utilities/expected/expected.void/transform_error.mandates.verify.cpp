@@ -39,7 +39,7 @@ int& return_no_object(T) {
   return val;
 }
 
-// tsuki-format off
+// clang-format off
 void test() {
 
   // Test & overload
@@ -78,4 +78,4 @@ void test() {
     (void)std::move(e).transform_error(return_no_object<const int&&>); // expected-error-re@*:* {{static assertion failed {{.*}}The result of {{.*}} must be a valid template argument for unexpected}}
   }
 }
-// tsuki-format on
+// clang-format on

@@ -46,7 +46,7 @@ entry:
 !llvm.ident = !{!12, !12}
 !llvm.module.flags = !{!13, !14, !15, !16, !17}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: true, nameTableKind: GNU)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: true, nameTableKind: GNU)
 !1 = !DIFile(filename: "a.cpp", directory: "/")
 !2 = !{!3}
 !3 = !DIImportedEntity(tag: DW_TAG_imported_declaration, scope: !4, entity: !8, file: !1, line: 3)
@@ -56,9 +56,9 @@ entry:
 !7 = !{}
 !8 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "t1", scope: !9, file: !1, line: 1, size: 8, flags: DIFlagTypePassByValue, elements: !7, identifier: "_ZTSN2ns2t1E")
 !9 = !DINamespace(name: "ns", scope: null)
-!10 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !11, producer: "tsuki version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: true, nameTableKind: GNU)
+!10 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !11, producer: "clang version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: true, nameTableKind: GNU)
 !11 = !DIFile(filename: "b.cpp", directory: "/")
-!12 = !{!"tsuki version 14.0.0"}
+!12 = !{!"clang version 14.0.0"}
 !13 = !{i32 7, !"Dwarf Version", i32 4}
 !14 = !{i32 2, !"Debug Info Version", i32 3}
 !15 = !{i32 1, !"wchar_size", i32 4}

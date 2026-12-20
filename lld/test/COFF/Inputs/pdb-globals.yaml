@@ -1,5 +1,5 @@
 # // YAML Generated from the following source code:
-# // Compile with tsuki-cl /Z7 /GS- /c a.cpp && obj2yaml a.obj >pdb-globals.yaml
+# // Compile with clang-cl /Z7 /GS- /c a.cpp && obj2yaml a.obj >pdb-globals.yaml
 #
 # void *__purecall = 0;
 #
@@ -127,7 +127,7 @@ sections:
               BackendMinor:    0
               BackendBuild:    0
               BackendQFE:      0
-              Version:         'tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git f5b1301ce8575f6d82e87031a1a5485c33637a93)'
+              Version:         'clang version 11.0.0 (https://github.com/llvm/llvm-project.git f5b1301ce8575f6d82e87031a1a5485c33637a93)'
       - !FrameData
         Frames:
           - CodeSize:        10

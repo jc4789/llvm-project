@@ -13,7 +13,7 @@
 /// `#<k>` back-references, see docs/nocturne-cxx-abi.md §5.1–§5.3).
 ///
 /// Parses the complete closed BNF in §5.1–§5.3 in exact 1:1 lockstep with
-/// tsuki/lib/AST/NocturneMangle.cpp.
+/// clang/lib/AST/NocturneMangle.cpp.
 ///
 //===----------------------------------------------------------------------===//
 
@@ -58,7 +58,7 @@ class NocturneDemangler {
   size_t Pos = 0;
 
   /// Per-symbol 0-based back-reference table synchronized 1:1 with
-  /// tsuki/lib/AST/NocturneMangle.cpp (§5.3).
+  /// clang/lib/AST/NocturneMangle.cpp (§5.3).
   std::vector<SplitType> Substitutions;
 
   static bool isDigit(char C) { return C >= '0' && C <= '9'; }

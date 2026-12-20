@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan %darwin_min_target_with_tls_support -O1 %s -o %t && \
+// RUN: %clangxx_tsan %darwin_min_target_with_tls_support -O1 %s -o %t && \
 // RUN:   %deflake %run %t | \
 // RUN:   FileCheck %s --check-prefix=CHECK-%os --check-prefix=CHECK
 #include "test.h"

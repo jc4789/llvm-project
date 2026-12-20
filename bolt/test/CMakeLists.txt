@@ -19,9 +19,9 @@ set(BOLT_TEST_PARAMS
   bolt_site_config=${CMAKE_CURRENT_BINARY_DIR}/lit.site.cfg
   )
 
-if (BOLT_TSUKI_EXE AND NOT "tsuki" IN_LIST LLVM_ENABLE_PROJECTS)
-  add_executable(tsuki IMPORTED GLOBAL)
-  set_property(TARGET tsuki PROPERTY IMPORTED_LOCATION "${BOLT_TSUKI_EXE}")
+if (BOLT_CLANG_EXE AND NOT "clang" IN_LIST LLVM_ENABLE_PROJECTS)
+  add_executable(clang IMPORTED GLOBAL)
+  set_property(TARGET clang PROPERTY IMPORTED_LOCATION "${BOLT_CLANG_EXE}")
 endif()
 
 if (BOLT_LLD_EXE AND NOT "lld" IN_LIST LLVM_ENABLE_PROJECTS)
@@ -30,7 +30,7 @@ if (BOLT_LLD_EXE AND NOT "lld" IN_LIST LLVM_ENABLE_PROJECTS)
 endif()
 
 list(APPEND BOLT_TEST_DEPS
-  tsuki
+  clang
   count
   FileCheck
   llc

@@ -5,7 +5,7 @@
 ; .debug_str_offsets sections does not match and makes sure that all entries are
 ; still wired up correctly.
 
-; Produced with "tsuki -S -emit-llvm -gdwarf-5" from source "int X;", copied
+; Produced with "clang -S -emit-llvm -gdwarf-5" from source "int X;", copied
 ; three times and modified by hand. The modifications consisted of modifying the
 ; compilation directory and the variable names to trigger the insertion of names
 ; in different order.
@@ -36,12 +36,12 @@
 !0 = !{i32 2, !"Dwarf Version", i32 5}
 !1 = !{i32 2, !"Debug Info Version", i32 3}
 !2 = !{i32 1, !"wchar_size", i32 4}
-!3 = !{!"tsuki version 7.0.0 (trunk 337353) (llvm/trunk 337361)"}
+!3 = !{!"clang version 7.0.0 (trunk 337353) (llvm/trunk 337361)"}
 
 
 @X1 = dso_local global i32 0, align 4, !dbg !11
 
-!10 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !13, producer: "tsuki version 7.0.0 (trunk 337353) (llvm/trunk 337361)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !14, globals: !15)
+!10 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !13, producer: "clang version 7.0.0 (trunk 337353) (llvm/trunk 337361)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !14, globals: !15)
 !11 = !DIGlobalVariableExpression(var: !12, expr: !DIExpression())
 !12 = distinct !DIGlobalVariable(name: "X1", scope: !10, file: !16, line: 1, type: !17, isLocal: false, isDefinition: true)
 !13 = !DIFile(filename: "-", directory: "X3", checksumkind: CSK_MD5, checksum: "f2e6e10e303927a308f1645fbf6f710e")
@@ -53,7 +53,7 @@
 
 @X2 = dso_local global i32 0, align 4, !dbg !21
 
-!20 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !23, producer: "tsuki version 7.0.0 (trunk 337353) (llvm/trunk 337361)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !24, globals: !25)
+!20 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !23, producer: "clang version 7.0.0 (trunk 337353) (llvm/trunk 337361)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !24, globals: !25)
 !21 = !DIGlobalVariableExpression(var: !22, expr: !DIExpression())
 !22 = distinct !DIGlobalVariable(name: "X2", scope: !20, file: !26, line: 1, type: !27, isLocal: false, isDefinition: true)
 !23 = !DIFile(filename: "-", directory: "X2", checksumkind: CSK_MD5, checksum: "f2e6e10e303927a308f1645fbf6f710e")
@@ -65,7 +65,7 @@
 
 @X3 = dso_local global i32 0, align 4, !dbg !31
 
-!30 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !33, producer: "tsuki version 7.0.0 (trunk 337353) (llvm/trunk 337361)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !34, globals: !35)
+!30 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !33, producer: "clang version 7.0.0 (trunk 337353) (llvm/trunk 337361)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !34, globals: !35)
 !31 = !DIGlobalVariableExpression(var: !32, expr: !DIExpression())
 !32 = distinct !DIGlobalVariable(name: "X3", scope: !30, file: !36, line: 1, type: !37, isLocal: false, isDefinition: true)
 !33 = !DIFile(filename: "-", directory: "X1", checksumkind: CSK_MD5, checksum: "f2e6e10e303927a308f1645fbf6f710e")

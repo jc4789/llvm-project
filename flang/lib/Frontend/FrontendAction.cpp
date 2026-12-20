@@ -16,7 +16,7 @@
 #include "flang/Frontend/FrontendOptions.h"
 #include "flang/Frontend/FrontendPluginRegistry.h"
 #include "flang/Parser/parsing.h"
-#include "tsuki/Basic/DiagnosticFrontend.h"
+#include "clang/Basic/DiagnosticFrontend.h"
 #include "llvm/Support/VirtualFileSystem.h"
 
 using namespace Fortran::frontend;
@@ -47,13 +47,13 @@ bool FrontendAction::beginSourceFile(CompilerInstance &ci,
       // Create an diagnostic ID to report
       unsigned diagID;
       if (llvm::vfs::getRealFileSystem()->exists(input.getFile())) {
-        ci.getDiagnostics().Report(tsuki::diag::err_fe_error_reading)
+        ci.getDiagnostics().Report(clang::diag::err_fe_error_reading)
             << input.getFile() << "not a regular file";
         diagID = ci.getDiagnostics().getCustomDiagID(
-            tsuki::DiagnosticsEngine::Error, "%0 is not a regular file");
+            clang::DiagnosticsEngine::Error, "%0 is not a regular file");
       } else {
         diagID = ci.getDiagnostics().getCustomDiagID(
-            tsuki::DiagnosticsEngine::Error, "%0 does not exist");
+            clang::DiagnosticsEngine::Error, "%0 does not exist");
       }
 
       // Report the diagnostic and return
@@ -233,7 +233,7 @@ bool FrontendAction::reportFatalErrors(const char (&message)[N]) {
   const bool warningsAreErrors{instance->getInvocation().getWarnAsErr()};
   if (instance->getParsing().messages().AnyFatalError(warningsAreErrors)) {
     const unsigned diagID = instance->getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, message);
+        clang::DiagnosticsEngine::Error, message);
     instance->getDiagnostics().Report(diagID) << getCurrentFileOrBufferName();
     instance->getParsing().messages().Emit(
         llvm::errs(), instance->getAllCookedSources(),
@@ -244,7 +244,7 @@ bool FrontendAction::reportFatalErrors(const char (&message)[N]) {
       !instance->getParsing().consumedWholeFile()) {
     // Parsing failed without error.
     const unsigned diagID = instance->getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, message);
+        clang::DiagnosticsEngine::Error, message);
     instance->getDiagnostics().Report(diagID) << getCurrentFileOrBufferName();
     instance->getParsing().messages().Emit(
         llvm::errs(), instance->getAllCookedSources(),
@@ -262,7 +262,7 @@ bool FrontendAction::reportFatalSemanticErrors() {
   auto &sema = instance->getSemantics();
 
   if (instance->getSemantics().AnyFatalError()) {
-    unsigned diagID = diags.getCustomDiagID(tsuki::DiagnosticsEngine::Error,
+    unsigned diagID = diags.getCustomDiagID(clang::DiagnosticsEngine::Error,
                                             "Semantic errors in %0");
     diags.Report(diagID) << getCurrentFileOrBufferName();
     sema.EmitMessages(instance->getSemaOutputStream());

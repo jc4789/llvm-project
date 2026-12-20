@@ -913,7 +913,7 @@ bool LoopVectorizationLegality::canVectorizeInstr(Instruction &I) {
         TLI->hasOptimizedCodeGen(Func);
 
     if (IsMathLibCall) {
-      // TODO: Ideally, we should not use tsuki-specific language here,
+      // TODO: Ideally, we should not use clang-specific language here,
       // but it's hard to provide meaningful yet generic advice.
       // Also, should this be guarded by allowExtraAnalysis() and/or be part
       // of the returned info from isFunctionVectorizable()?

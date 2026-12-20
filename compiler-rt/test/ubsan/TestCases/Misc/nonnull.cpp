@@ -1,7 +1,7 @@
-// RUN: %tsukixx -fsanitize=returns-nonnull-attribute -w %s -O3 -o %t
+// RUN: %clangxx -fsanitize=returns-nonnull-attribute -w %s -O3 -o %t
 // RUN: %run %t foo 2>&1 | FileCheck %s --check-prefix=NOERROR --allow-empty --implicit-check-not='runtime error'
 // RUN: %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx -fsanitize=returns-nonnull-attribute -fno-sanitize-recover=returns-nonnull-attribute -w %s -O3 -o %t.abort
+// RUN: %clangxx -fsanitize=returns-nonnull-attribute -fno-sanitize-recover=returns-nonnull-attribute -w %s -O3 -o %t.abort
 // RUN: not %run %t.abort &> /dev/null
 
 __attribute__((returns_nonnull)) char *foo(char *a);

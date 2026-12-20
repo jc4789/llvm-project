@@ -5,13 +5,13 @@ target triple = "powerpc64-unknown-linux-gnu"
 @_ZNSs4_Rep20_S_empty_rep_storageE = external global [0 x i64], align 8
 
 ; Function Attrs: nounwind
-define void @_ZN5tsuki7tooling15RefactoringTool10runAndSaveEPNS0_21FrontendActionFactoryE() #0 align 2 {
+define void @_ZN5clang7tooling15RefactoringTool10runAndSaveEPNS0_21FrontendActionFactoryE() #0 align 2 {
 entry:
-  br i1 undef, label %_ZN4llvm18IntrusiveRefCntPtrIN5tsuki13DiagnosticIDsEEC2EPS2_.exit, label %return
+  br i1 undef, label %_ZN4llvm18IntrusiveRefCntPtrIN5clang13DiagnosticIDsEEC2EPS2_.exit, label %return
 
-; CHECK: @_ZN5tsuki7tooling15RefactoringTool10runAndSaveEPNS0_21FrontendActionFactoryE
+; CHECK: @_ZN5clang7tooling15RefactoringTool10runAndSaveEPNS0_21FrontendActionFactoryE
 
-_ZN4llvm18IntrusiveRefCntPtrIN5tsuki13DiagnosticIDsEEC2EPS2_.exit: ; preds = %entry
+_ZN4llvm18IntrusiveRefCntPtrIN5clang13DiagnosticIDsEEC2EPS2_.exit: ; preds = %entry
   %call2 = call noalias ptr @_Znwm() #3
   store <2 x ptr> <ptr getelementptr inbounds ([0 x i64], ptr @_ZNSs4_Rep20_S_empty_rep_storageE, i64 0, i64 3), ptr getelementptr inbounds ([0 x i64], ptr @_ZNSs4_Rep20_S_empty_rep_storageE, i64 0, i64 3)>, ptr undef, align 8
   %IgnoreWarnings.i = getelementptr inbounds i8, ptr %call2, i64 4

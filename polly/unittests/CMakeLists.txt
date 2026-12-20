@@ -8,7 +8,7 @@ function(add_polly_unittest test_name)
   if(COMMAND add_unittest)
     # Match Polly library targets: Polly unit tests inherit Polly's
     # unconditional -fno-rtti -fno-exceptions policy. Reusing LLVM PCHs
-    # built with RTTI or exceptions enabled is incompatible with Tsuki.
+    # built with RTTI or exceptions enabled is incompatible with Clang.
     add_unittest(PollyUnitTests ${test_name} DISABLE_PCH_REUSE ${ARGN})
   else()
     add_executable(${test_name} EXCLUDE_FROM_ALL ${ARGN})

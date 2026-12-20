@@ -487,7 +487,7 @@ static DynamicAttrDefinition::VerifierFn getAttrOrTypeVerifier(
   };
 
   // While the `std::move` is not required, not adding it triggers a bug in
-  // tsuki-10.
+  // clang-10.
   return std::move(verifier);
 }
 

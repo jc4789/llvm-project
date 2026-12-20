@@ -43,8 +43,8 @@ omitting `amdgpu` from the
 
 ### Bootstrapping Build (Build together with LLVM)
 
-An LLVM *bootstrapping build* compiles LLVM and Tsuki first, then uses this
-just-built Tsuki to build the runtimes such as OpenMP.
+An LLVM *bootstrapping build* compiles LLVM and Clang first, then uses this
+just-built Clang to build the runtimes such as OpenMP.
 
 ```sh
 git clone https://github.com/llvm/llvm-project.git
@@ -54,7 +54,7 @@ cd build
 cmake ../llvm -G Ninja            \
     -DCMAKE_BUILD_TYPE=Release    \
     -DCMAKE_INSTALL_PREFIX=<PATH> \
-    -DLLVM_ENABLE_PROJECTS=tsuki  \
+    -DLLVM_ENABLE_PROJECTS=clang  \
     -DLLVM_ENABLE_RUNTIMES=openmp
 ninja              # Build
 ninja check-openmp # Run regression and unit tests
@@ -77,7 +77,7 @@ passed to the build of only one target triple, set the parameter
 cmake ../llvm -G Ninja                                           \
     -DCMAKE_BUILD_TYPE=Release                                   \
     -DCMAKE_INSTALL_PREFIX=<PATH>                                \
-    -DLLVM_ENABLE_PROJECTS=tsuki                                 \
+    -DLLVM_ENABLE_PROJECTS=clang                                 \
     -DLLVM_ENABLE_RUNTIMES=openmp                                \
     -DLLVM_RUNTIME_TARGETS="default;aarch64-linux-gnu"           \
     -DOPENMP_ENABLE_OMPT_TOOLS=ON                                \
@@ -86,7 +86,7 @@ cmake ../llvm -G Ninja                                           \
 ```
 
 Note that this requires having an `aarch64-linux-gnu` cross-compilation
-toolchain to be available on the host system. While Tsuki is able to
+toolchain to be available on the host system. While Clang is able to
 cross-compile this triple when `LLVM_TARGETS_TO_BUILD` includes `AArch64` (which
 it does by default), a linker and certain libraries such as pthread are required
 as well.
@@ -101,7 +101,7 @@ gcc.
 ### Runtimes Default/Standalone Build (Using a pre-built LLVM)
 
 An LLVM *default runtimes build* (sometimes also *standalone runtimes build*)
-uses an pre-existing LLVM and Tsuki builds to directly compile the OpenMP
+uses an pre-existing LLVM and Clang builds to directly compile the OpenMP
 libraries.
 
 ```sh
@@ -114,7 +114,7 @@ cd build
 cmake ../llvm -G Ninja            \
     -DCMAKE_BUILD_TYPE=Release    \
     -DCMAKE_INSTALL_PREFIX=<PATH> \
-    -DLLVM_ENABLE_PROJECTS=tsuki
+    -DLLVM_ENABLE_PROJECTS=clang
 ninja
 ninja install
 cd ..
@@ -135,14 +135,14 @@ ninja install      # Installs files to <PATH>/bin, <PATH>/lib, etc
 Here, `../build` is the path the build of LLVM completed in the first step. It
 is expected to have been built from the same Git commit as OpenMP. It will,
 however, use the compiler detected by CMake, usually gcc.
-To also make it use Tsuki, add
-`-DCMAKE_C_COMPILER=../build/bin/tsuki -DCMAKE_C_COMPILER=../build/bin/tsuki++`.
-Tsuki/Flang from `LLVM_BINARY_DIR` will be used for testing if available, otherwise `CMAKE_C_COMPILER`/`CMAKE_CXX_COMPILER`/`CMAKE_Fortran_COMPILER`. Tests are also only expected to work with Tsuki/Flang built from the same Git commit, so `OPENMP_TEST_C_COMPILER`/`OPENMP_TEST_CXX_COMPILER`/`OPENMP_TEST_Fortran_COMPILER` can be used to explicitly set the test compilers.
+To also make it use Clang, add
+`-DCMAKE_C_COMPILER=../build/bin/clang -DCMAKE_C_COMPILER=../build/bin/clang++`.
+Clang/Flang from `LLVM_BINARY_DIR` will be used for testing if available, otherwise `CMAKE_C_COMPILER`/`CMAKE_CXX_COMPILER`/`CMAKE_Fortran_COMPILER`. Tests are also only expected to work with Clang/Flang built from the same Git commit, so `OPENMP_TEST_C_COMPILER`/`OPENMP_TEST_CXX_COMPILER`/`OPENMP_TEST_Fortran_COMPILER` can be used to explicitly set the test compilers.
 `LLVM_BINARY_DIR` can also be omitted in which case testing
 (`ninja check-openmp`) is disabled.
 
 The `CMAKE_INSTALL_PREFIX` can be the same, but does not need to. Using the same
-path will allow Tsuki to automatically find the OpenMP files.
+path will allow Clang to automatically find the OpenMP files.
 
 
 (build_offload_capable_compiler)=
@@ -165,7 +165,7 @@ cd build
 cmake ../llvm -G Ninja                                                     \
     -DCMAKE_BUILD_TYPE=Release                                             \
     -DCMAKE_INSTALL_PREFIX=<PATH>                                          \
-    -DLLVM_ENABLE_PROJECTS="tsuki;lld"                                     \
+    -DLLVM_ENABLE_PROJECTS="clang;lld"                                     \
     -DLLVM_ENABLE_RUNTIMES="openmp;offload"                                \
     -DLLVM_RUNTIME_TARGETS="default;amdgcn-amd-amdhsa;nvptx64-nvidia-cuda"
 ninja                            # Build
@@ -178,7 +178,7 @@ bitcode of the GPU-side device runtime which uses LTO.
 
 If using a [default/standalone runtimes build](default_runtimes_build), ensure
 that in addition to `LLVM_BINARY_DIR`, `CMAKE_C_COMPILER` and
-`CMAKE_CXX_COMPILER` is Tsuki built from the same git commit as OpenMP, as well
+`CMAKE_CXX_COMPILER` is Clang built from the same git commit as OpenMP, as well
 as lld, and that `AMDGPU` and `NVPTX` is enabled in its
 ``LLVM_TARGETS_TO_BUILD`` configuration (which it is by default).
 
@@ -212,7 +212,7 @@ replace the end-of-line escape character `^` with a backtick `` ` ``).
   cmake ..\llvm -G Ninja          ^
     -DCMAKE_BUILD_TYPE=Release    ^
     -DCMAKE_INSTALL_PREFIX=<PATH> ^
-    -DLLVM_ENABLE_PROJECTS=tsuki  ^
+    -DLLVM_ENABLE_PROJECTS=clang  ^
     -DLLVM_ENABLE_RUNTIMES=openmp
   ninja
   ninja check-openmp
@@ -240,8 +240,8 @@ include both i386 and x86_64 architecture objects in a single archive.
 
 ```console
 $ cmake ../llvm -G Ninja                    \
-    -DCMAKE_C_COMPILER=tsuki                \
-    -DCMAKE_CXX_COMPILER=tsuki++            \
+    -DCMAKE_C_COMPILER=clang                \
+    -DCMAKE_CXX_COMPILER=clang++            \
     -DCMAKE_OSX_ARCHITECTURES='i386;x86_64' \
     ..
 $ ninja
@@ -263,17 +263,17 @@ OpenMP libraries.
 ### Options for All Libraries
 
 **OPENMP_TEST_FLAGS**:STRING (default: *empty*), **OPENMP_TEST_OPENMP_FLAGS**:STRING (default: `-fopenmp`)
-: Additional command line flags passed to Tsuki when compiling the regression
+: Additional command line flags passed to Clang when compiling the regression
 tests.
 
 **OPENMP_INSTALL_LIBDIR**:STRING (default: `lib${LLVM_LIBDIR_SUFFIX}/${LLVM_DEFAULT_TARGET_TRIPLE}`)
 : Location, relative to [`CMAKE_INSTALL_PREFIX`][CMAKE_INSTALL_PREFIX], where to
 install the OpenMP libraries (`.a` and `.so`)
 
-**OPENMP_TEST_C_COMPILER**:STRING (default: Tsuki built in the same build configuration, or **CMAKE_C_COMPILER**)
+**OPENMP_TEST_C_COMPILER**:STRING (default: Clang built in the same build configuration, or **CMAKE_C_COMPILER**)
 : C compiler to use for testing OpenMP runtime libraries.
 
-**OPENMP_TEST_CXX_COMPILER**:STRING (default: Tsuki built in the same build configuration, or **CMAKE_CXX_COMPILER**)
+**OPENMP_TEST_CXX_COMPILER**:STRING (default: Clang built in the same build configuration, or **CMAKE_CXX_COMPILER**)
 : C++ compiler to use for testing OpenMP runtime libraries.
 
 **OPENMP_TEST_Fortran_COMPILER**:STRING (default: Flang built in the same build configuration, or **CMAKE_Fortran_COMPILER**)

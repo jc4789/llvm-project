@@ -1249,7 +1249,7 @@ template <> struct MDNodeKeyImpl<DIGlobalVariable> {
     // in most cases this param for local variable is zero (for function param
     // it is always zero). This leads to lots of hash collisions and errors on
     // cases with lots of similar variables.
-    // tsuki/test/CodeGen/debug-info-257-args.c is an example of this problem,
+    // clang/test/CodeGen/debug-info-257-args.c is an example of this problem,
     // generated IR is random for each run and test fails with Align included.
     // TODO: make hashing work fine with such situations
     return hash_combine(Scope, Name, LinkageName, File, Line, Type,
@@ -1293,7 +1293,7 @@ template <> struct MDNodeKeyImpl<DILocalVariable> {
     // in most cases this param for local variable is zero (for function param
     // it is always zero). This leads to lots of hash collisions and errors on
     // cases with lots of similar variables.
-    // tsuki/test/CodeGen/debug-info-257-args.c is an example of this problem,
+    // clang/test/CodeGen/debug-info-257-args.c is an example of this problem,
     // generated IR is random for each run and test fails with Align included.
     // TODO: make hashing work fine with such situations
     return hash_combine(Scope, Name, File, Line, Type, Arg, Flags, Annotations);

@@ -3,7 +3,7 @@
 # If there is a trailing unreachable block, make sure it is non-empty.
 
 # Manually modified the IR of the following C++ to share one unreachable block,
-# as tsuki does for the real C++ throw:
+# as clang does for the real C++ throw:
 # void __declspec(noreturn) mythrow();
 # int multi_throw(bool c1, bool c2, bool c3) {
 #   try {

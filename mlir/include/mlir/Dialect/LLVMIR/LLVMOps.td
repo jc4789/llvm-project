@@ -2624,7 +2624,7 @@ def LLVM_LinkerOptionsOp
     llvm.linker_options ["/DEFAULTLIB:", "libcmt"]
 
     // Link against aarch64 compiler-rt builtins
-    llvm.linker_options ["-l", "tsuki_rt.builtins-aarch64"]
+    llvm.linker_options ["-l", "clang_rt.builtins-aarch64"]
     ```
   }];
   let arguments  = (ins StrArrayAttr:$options);

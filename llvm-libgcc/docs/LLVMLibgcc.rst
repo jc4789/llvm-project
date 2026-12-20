@@ -77,7 +77,7 @@ CMake options
 Building llvm-libgcc
 --------------------
 
-The first build tree is a mostly conventional build tree and gets you a Tsuki
+The first build tree is a mostly conventional build tree and gets you a Clang
 build with these compiler-rt symbols exposed.
 
 .. code-block:: bash
@@ -86,7 +86,7 @@ build with these compiler-rt symbols exposed.
       -DCMAKE_BUILD_TYPE=Release                              \
       -DCMAKE_CROSSCOMPILING=On                               \
       -DCMAKE_INSTALL_PREFIX=/tmp/aarch64-unknown-linux-gnu   \
-      -DLLVM_ENABLE_PROJECTS='tsuki'                          \
+      -DLLVM_ENABLE_PROJECTS='clang'                          \
       -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;llvm-libgcc"   \
       -DLLVM_TARGETS_TO_BUILD=AArch64                         \
       -DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-gnu  \
@@ -138,7 +138,7 @@ Generating a new version script
 -------------------------------
 
 To generate a new version script, we need to generate the list of symbols that
-exist in the set (``tsuki-builtins.a`` ∪ ``libunwind.a``) ∩ ``libgcc_s.so.1``.
+exist in the set (``clang-builtins.a`` ∪ ``libunwind.a``) ∩ ``libgcc_s.so.1``.
 The prerequisites for generating a version script are a binaries for the three
 aforementioned libraries targeting your architecture (without having built
 llvm-libgcc).
@@ -151,7 +151,7 @@ following command.
   /path/to/llvm-project
   $ export ARCH=powerpc64
   $ llvm/tools/llvm-libgcc/generate_version_script.py       \
-      --compiler_rt=/path/to/libtsuki_rt.builtins-${ARCH}.a \
+      --compiler_rt=/path/to/libclang_rt.builtins-${ARCH}.a \
       --libunwind=/path/to/libunwind.a                      \
       --libgcc_s=/path/to/libgcc_s.so.1                     \
       --output=${ARCH}

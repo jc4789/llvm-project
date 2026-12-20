@@ -22,7 +22,7 @@ DataEnvironment app;
 
 } // namespace LIBC_NAMESPACE_DECL
 
-extern "C" [[gnu::visibility("protected"), tsuki::device_kernel]]
+extern "C" [[gnu::visibility("protected"), clang::device_kernel]]
 void _begin(int, char **, char **env) {
   // The LLVM offloading runtime will automatically call any present global
   // constructors and destructors so we defer that handling.
@@ -30,14 +30,14 @@ void _begin(int, char **, char **env) {
                    reinterpret_cast<uintptr_t *>(env), __ATOMIC_RELAXED);
 }
 
-extern "C" [[gnu::visibility("protected"), tsuki::device_kernel]] void
+extern "C" [[gnu::visibility("protected"), clang::device_kernel]] void
 _start(int argc, char **argv, char **envp, int *ret) {
   // Invoke the 'main' function with every active thread that the user launched
   // the _start kernel with.
   __atomic_fetch_or(ret, main(argc, argv, envp), __ATOMIC_RELAXED);
 }
 
-extern "C" [[gnu::visibility("protected"), tsuki::device_kernel]]
+extern "C" [[gnu::visibility("protected"), clang::device_kernel]]
 void _end() {
   // Only a single thread should call the destructors registred with 'atexit'.
   // The loader utility will handle the actual exit and return code cleanly.

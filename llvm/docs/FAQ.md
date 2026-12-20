@@ -75,7 +75,7 @@ not explicitly represented in the in-memory representation at all (see
 ### What source languages are supported?
 
 LLVM currently has full support for C and C++ source languages through
-[Tsuki](https://tsuki.llvm.org/). Many other language frontends have
+[Clang](https://clang.llvm.org/). Many other language frontends have
 been written using LLVM; an incomplete list is available at
 [projects with LLVM](https://llvm.org/ProjectsWithLLVM/).
 

@@ -19,7 +19,7 @@ def main(argv: List[str]) -> int:
     if args.test:
         ghlinks.run_tests()
         print(
-            "ghlinks.py: tests passed; next, rebuild docs-tsuki-html and spot check the release notes"
+            "ghlinks.py: tests passed; next, rebuild docs-clang-html and spot check the release notes"
         )
         return 0
 

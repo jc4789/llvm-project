@@ -48,7 +48,7 @@ const RegularExpression &
 InstrumentationRuntimeASan::GetPatternForRuntimeLibrary() {
   // FIXME: This shouldn't include the "dylib" suffix.
   static RegularExpression regex(
-      llvm::StringRef("libtsuki_rt.asan_(.*)_dynamic\\.dylib"));
+      llvm::StringRef("libclang_rt.asan_(.*)_dynamic\\.dylib"));
   return regex;
 }
 

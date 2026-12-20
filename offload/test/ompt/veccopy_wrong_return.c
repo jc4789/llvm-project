@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
-// tsuki-format on
+// clang-format on
 
 /*
  * Example OpenMP program that shows that if the initialize function
@@ -53,7 +53,7 @@ int main() {
   return rc;
 }
 
-// tsuki-format off
+// clang-format off
 /// CHECK-NOT: Callback Init:
 /// CHECK-NOT: Callback Load:
 /// CHECK-NOT: Callback Target: target_id=[[TARGET_ID:[0-9]+]] kind=ompt_target endpoint=ompt_scope_begin

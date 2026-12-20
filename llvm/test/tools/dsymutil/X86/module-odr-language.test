@@ -1,4 +1,4 @@
-# A Tsuki module compile unit decides its ODR availability from its own
+# A Clang module compile unit decides its ODR availability from its own
 # language, so a module built as C++ places its types in the artificial type
 # unit even when every compile unit of the object files uses a language
 # without ODR. The type unit has to exist for those links as well.

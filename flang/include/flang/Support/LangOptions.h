@@ -54,7 +54,7 @@ protected:
 };
 
 /// Tracks various options which control the dialect of Fortran that is
-/// accepted. Based on tsuki::LangOptions
+/// accepted. Based on clang::LangOptions
 class LangOptions : public LangOptionsBase {
 
 public:

@@ -21,7 +21,7 @@ import("//llvm/version.gni")
 # and the various .def files used by llvm/lib/Target.
 # Other than in the cmake build, these are created at build time, not at
 # config time. That way, they can run in parallel, and this pattern means that
-# e.g. creating the tsuki config header (which happens in another gn file)
+# e.g. creating the clang config header (which happens in another gn file)
 # doesn't block building lld.
 
 # The headers are created by processing the foo.h.cmake files as input,

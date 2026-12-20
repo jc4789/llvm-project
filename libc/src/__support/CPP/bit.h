@@ -96,7 +96,7 @@ has_single_bit(T value) {
 /// Only unsigned integral types are allowed.
 ///
 /// Returns cpp::numeric_limits<T>::digits on an input of 0.
-// tsuki-19+, gcc-14+
+// clang-19+, gcc-14+
 #if __has_builtin(__builtin_ctzg)
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
@@ -145,7 +145,7 @@ ADD_SPECIALIZATION(countr_zero, unsigned long long, __builtin_ctzll)
 /// Only unsigned integral types are allowed.
 ///
 /// Returns cpp::numeric_limits<T>::digits on an input of 0.
-// tsuki-19+, gcc-14+
+// clang-19+, gcc-14+
 #if __has_builtin(__builtin_clzg)
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
@@ -295,7 +295,7 @@ LIBC_INLINE constexpr To bit_or_static_cast(const From &from) {
 /// Count number of 1's aka population count or Hamming weight.
 ///
 /// Only unsigned integral types are allowed.
-// tsuki-19+, gcc-14+
+// clang-19+, gcc-14+
 #if __has_builtin(__builtin_popcountg)
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_unsigned_v<T>, int>
@@ -338,7 +338,7 @@ ADD_SPECIALIZATION(unsigned long long, __builtin_popcountll)
 /// Signed types delegate to the unsigned path via static_cast.
 ///
 /// The recursive decomposition generates optimal 'bswap' or 'rolw'
-/// instructions on Tsuki at -O2 without requiring compiler intrinsics.
+/// instructions on Clang at -O2 without requiring compiler intrinsics.
 template <typename T>
 [[nodiscard]] LIBC_INLINE constexpr cpp::enable_if_t<cpp::is_integral_v<T>, T>
 byteswap(T value) {

@@ -98,4 +98,4 @@ should be treated as equivalent, the following remapping file could be used:
 
   Symbol remapping is currently only supported for C++ mangled names
   following the Itanium C++ ABI mangling scheme. This covers all C++ targets
-  supported by Tsuki other than Windows targets.
+  supported by Clang other than Windows targets.

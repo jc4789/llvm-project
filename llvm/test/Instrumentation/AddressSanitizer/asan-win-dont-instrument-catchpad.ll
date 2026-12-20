@@ -24,7 +24,7 @@
 ; then running the following sequence of commands
 ;
 ; ```
-; tsuki.exe -g0 -O0 -emit-llvm -c main.cpp -o main.bc
+; clang.exe -g0 -O0 -emit-llvm -c main.cpp -o main.bc
 ; llvm-extract.exe -func=main main.bc -o main_func.bc
 ; llvm-dis.exe main_func.bc -o main_func_dis.ll
 ; ```

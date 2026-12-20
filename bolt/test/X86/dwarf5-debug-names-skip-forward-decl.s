@@ -1,7 +1,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %tsuki %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --debug-names %t.bolt  FileCheck --check-prefix=POSTCHECK %s
 
@@ -138,13 +138,13 @@
 # POSTCHECK-NEXT:    ]
 # POSTCHECK-NEXT:  }
 
-## tsuki++ -g2 -O0 -fdebug-types-section -gpubnames -S
+## clang++ -g2 -O0 -fdebug-types-section -gpubnames -S
 ## A::B::State::InnerState get_state() { return A::B::State::InnerState(); }
 ## int main() {
 ##   return 0;
 ## }
 
-## Manually modified to fix bug in tsuki where for TU0 "B" was pointing to CU DIE instead of parent in TU
+## Manually modified to fix bug in clang where for TU0 "B" was pointing to CU DIE instead of parent in TU
   .text
 	.file	"main.cpp"
 	.globl	_Z9get_statev                   # -- Begin function _Z9get_statev
@@ -468,7 +468,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 19.0.0git"       # string offset=0
+	.asciz	"clang version 19.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -701,7 +701,7 @@ main:                                   # @main
 	.byte	0                               # End of list: B
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 19.0.0git"
+	.ident	"clang version 19.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

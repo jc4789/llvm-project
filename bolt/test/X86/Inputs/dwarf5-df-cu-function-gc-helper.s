@@ -98,7 +98,7 @@ _Z6helperv:                             # @_Z6helperv
 .Linfo_string2:
 	.asciz	"int"                           # string offset=18
 .Linfo_string3:
-	.asciz	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=22
+	.asciz	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)" # string offset=22
 .Linfo_string4:
 	.asciz	"helper.cpp"                    # string offset=127
 .Linfo_string5:
@@ -220,7 +220,7 @@ _Z6helperv:                             # @_Z6helperv
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
+	.ident	"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 640e07c49037cca41a1bfbeb916b569d8c950aea)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

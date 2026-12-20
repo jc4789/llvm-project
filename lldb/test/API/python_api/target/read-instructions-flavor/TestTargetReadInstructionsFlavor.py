@@ -29,7 +29,7 @@ class TargetReadInstructionsFlavor(TestBase):
 
         expected_instructions = (("mov", "eax, edi"), ("add", "eax, esi"), ("ret", ""))
         test_add_insts = test_add_symbols.GetInstructions(target, "intel")
-        # tsuki adds an extra nop instruction but gcc does not. It makes more sense
+        # clang adds an extra nop instruction but gcc does not. It makes more sense
         # to check if it is at least 3
         self.assertLessEqual(len(expected_instructions), len(test_add_insts))
 

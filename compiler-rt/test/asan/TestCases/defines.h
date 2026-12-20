@@ -1,7 +1,7 @@
 #ifndef SANITIZER_TEST_DEFINES_H
 #define SANITIZER_TEST_DEFINES_H
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #  include <intrin.h>
 
 #  define ATTRIBUTE_NOINLINE __declspec(noinline)

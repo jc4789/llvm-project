@@ -1,7 +1,7 @@
 ; REQUIRES: x86-registered-target
 ; RUN: opt < %s -passes=pseudo-probe -S -o - | FileCheck %s
 
-$__tsuki_call_terminate = comdat any
+$__clang_call_terminate = comdat any
 
 @x = dso_local global i32 0, align 4, !dbg !0
 
@@ -67,7 +67,7 @@ terminate.lpad:                                   ; preds = %if.end, %if.else, %
   %3 = landingpad { ptr, i32 }
           catch ptr null, !dbg !24
   %4 = extractvalue { ptr, i32 } %3, 0, !dbg !24
-  call void @__tsuki_call_terminate(ptr %4) #3, !dbg !24
+  call void @__clang_call_terminate(ptr %4) #3, !dbg !24
   unreachable, !dbg !24
 }
 
@@ -80,7 +80,7 @@ entry:
 declare i32 @__gxx_personality_v0(...)
 
 ; Function Attrs: noinline noreturn nounwind uwtable
-define linkonce_odr hidden void @__tsuki_call_terminate(ptr noundef %0) #1 comdat {
+define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #1 comdat {
   %2 = call ptr @__cxa_begin_catch(ptr %0) #4
   call void @_ZSt9terminatev() #3
   unreachable
@@ -110,7 +110,7 @@ attributes #4 = { nounwind }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "x", scope: !2, file: !3, line: 1, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 19.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 19.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.cpp", directory: "/home", checksumkind: CSK_MD5, checksum: "a4c7b0392f3fd9c8ebb85065159dbb02")
 !4 = !{!0}
 !5 = !DIDerivedType(tag: DW_TAG_volatile_type, baseType: !6)
@@ -121,7 +121,7 @@ attributes #4 = { nounwind }
 !10 = !{i32 8, !"PIC Level", i32 2}
 !11 = !{i32 7, !"PIE Level", i32 2}
 !12 = !{i32 7, !"uwtable", i32 2}
-!13 = !{!"tsuki version 19.0.0"}
+!13 = !{!"clang version 19.0.0"}
 !14 = distinct !DISubprogram(name: "bar", linkageName: "_Z3barv", scope: !3, file: !3, line: 4, type: !15, scopeLine: 4, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2)
 !15 = !DISubroutineType(types: !16)
 !16 = !{null}

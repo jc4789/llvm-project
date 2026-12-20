@@ -321,7 +321,7 @@ DieType DWARFTypePrinter<DieType>::appendUnqualifiedNameBefore(
       EndedWithTemplate = Name.ends_with(">");
     OS << Name;
     // This check would be insufficient for operator overloads like
-    // "operator>>" - but for now Tsuki doesn't try to simplify them, so this
+    // "operator>>" - but for now Clang doesn't try to simplify them, so this
     // is OK. Add more nuanced operator overload handling here if/when needed.
     if (Name.ends_with(">"))
       break;
@@ -541,7 +541,7 @@ bool DWARFTypePrinter<DieType>::appendTemplateParameters(DieType D,
         // FIXME: check T's DW_AT_type to see if it's signed or not (since
         // char signedness is implementation defined).
         auto Val = *V->getAsSignedConstant();
-        // Copied/hacked up from Tsuki's CharacterLiteral::print - incomplete
+        // Copied/hacked up from Clang's CharacterLiteral::print - incomplete
         // (doesn't actually support different character types/widths, sign
         // handling's not done, and doesn't correctly test if a character is
         // printable or needs to use a numeric escape sequence instead)
@@ -792,7 +792,7 @@ void DWARFTypePrinter<DieType>::appendSubroutineNameAfter(
       break;
     case dwarf::CallingConvention::DW_CC_LLVM_SpirFunction:
       // This isn't available as an attribute, but maybe we should still
-      // render it somehow? (Tsuki doesn't render it, but that's an issue
+      // render it somehow? (Clang doesn't render it, but that's an issue
       // for template names too - since then the DWARF names of templates
       // instantiated with function types with these calling conventions won't
       // have distinct names - so we'd need to fix that too)

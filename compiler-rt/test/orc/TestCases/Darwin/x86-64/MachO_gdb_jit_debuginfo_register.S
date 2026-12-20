@@ -1,5 +1,5 @@
 // REQUIRES: system-darwin && asserts
-// RUN: %tsuki -c -o %t %s
+// RUN: %clang -c -o %t %s
 // RUN: %llvm_jitlink -debug-only=orc -debugger-support %t 2>&1 \
 // RUN:    | FileCheck %s
 //

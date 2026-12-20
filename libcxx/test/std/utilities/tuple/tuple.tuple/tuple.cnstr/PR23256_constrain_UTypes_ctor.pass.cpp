@@ -36,7 +36,7 @@ struct UnconstrainedCtor {
 
   // Blows up when instantiated for any type other than int. Because the ctor
   // is constexpr it is instantiated by 'is_constructible' and 'is_convertible'
-  // for Tsuki based compilers. GCC does not instantiate the ctor body
+  // for Clang based compilers. GCC does not instantiate the ctor body
   // but it does instantiate the noexcept specifier and it will blow up there.
   template <typename T>
   constexpr UnconstrainedCtor(T value) noexcept(noexcept(value_ = value))

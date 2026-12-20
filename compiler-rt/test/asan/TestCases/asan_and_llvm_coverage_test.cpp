@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -coverage -O0 \
+// RUN: %clangxx_asan -coverage -O0 \
 // RUN:   %if target={{.*-windows-msvc.*}} %{ -D_MT -D_DLL %} \
 // RUN:   %if !MSVC && target={{.*-windows-msvc.*}} %{ \
 // RUN:     -Wl,-nodefaultlib:libcmt,-defaultlib:msvcrt,-defaultlib:oldnames %} \

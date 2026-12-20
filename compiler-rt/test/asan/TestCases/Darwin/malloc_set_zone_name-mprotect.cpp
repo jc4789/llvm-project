@@ -3,7 +3,7 @@
 // The old implementation of malloc_create_zone() didn't always return a
 // page-aligned address, so we can only test on a best-effort basis.
 
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %run %t 2>&1
 
 #include <malloc/malloc.h>

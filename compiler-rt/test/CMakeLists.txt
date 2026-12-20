@@ -40,9 +40,9 @@ endif()
 # and run tests with tools from the host toolchain.
 if(NOT ANDROID)
   if(NOT COMPILER_RT_STANDALONE_BUILD AND NOT LLVM_RUNTIMES_BUILD)
-    # Use LLVM utils and Tsuki from the same build tree.
+    # Use LLVM utils and Clang from the same build tree.
     list(APPEND SANITIZER_COMMON_LIT_TEST_DEPS
-      tsuki tsuki-resource-headers FileCheck count not llvm-config llvm-nm 
+      clang clang-resource-headers FileCheck count not llvm-config llvm-nm 
       llvm-objdump llvm-readelf llvm-readobj llvm-size llvm-symbolizer 
       compiler-rt-headers sancov split-file llvm-strip)
     if (WIN32)
@@ -123,7 +123,7 @@ function(compiler_rt_test_runtime runtime)
   endif()
 endfunction()
 
-# Run sanitizer tests only if we're sure that tsuki would produce
+# Run sanitizer tests only if we're sure that clang would produce
 # working binaries.
 if(COMPILER_RT_CAN_EXECUTE_TESTS)
   # COMPILER_RT_TEST_EXTERNAL_BUILTINS allows running tests against builtins built

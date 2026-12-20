@@ -274,11 +274,11 @@ public:
     return Def->getValueAsListOfDefs("allowedLoopModifiers");
   }
 
-  // Tsuki uses a different format for names of its directives enum.
-  std::string getTsukiAccSpelling() const {
+  // Clang uses a different format for names of its directives enum.
+  std::string getClangAccSpelling() const {
     StringRef Name = getSpellingForIdentifier();
 
-    // Tsuki calls the 'unknown' value 'invalid'.
+    // Clang calls the 'unknown' value 'invalid'.
     if (Name == "unknown")
       return "Invalid";
 
@@ -293,8 +293,8 @@ public:
   Clause(const Record *Def) : BaseRecord(Def) {}
 
   // Optional field.
-  StringRef getTsukiClass() const {
-    return Def->getValueAsString("tsukiClass");
+  StringRef getClangClass() const {
+    return Def->getValueAsString("clangClass");
   }
 
   // Optional field.
@@ -312,13 +312,13 @@ public:
     return BaseRecord::getUpperCamelName(Name, "_");
   }
 
-  // Tsuki uses a different format for names of its clause enum, which can be
-  // overwritten with the `tsukiSpelling` value. So get the proper spelling
+  // Clang uses a different format for names of its clause enum, which can be
+  // overwritten with the `clangSpelling` value. So get the proper spelling
   // here.
-  std::string getTsukiAccSpelling() const {
-    if (StringRef TsukiSpelling = Def->getValueAsString("tsukiAccSpelling");
-        !TsukiSpelling.empty())
-      return TsukiSpelling.str();
+  std::string getClangAccSpelling() const {
+    if (StringRef ClangSpelling = Def->getValueAsString("clangAccSpelling");
+        !ClangSpelling.empty())
+      return ClangSpelling.str();
 
     StringRef Name = getSpellingForIdentifier();
     return BaseRecord::getUpperCamelName(Name, "_");

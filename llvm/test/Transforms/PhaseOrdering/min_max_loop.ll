@@ -1,6 +1,6 @@
 ; RUN: opt < %s -O3 -S | FileCheck %s
 ; See issue #55013 and PR #70845 for more details.
-; This test comes from the following C program, compiled with tsuki
+; This test comes from the following C program, compiled with clang
 ;
 ;; short vecreduce_smin_v2i16(int n, short* v)
 ;; {

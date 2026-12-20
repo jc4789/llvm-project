@@ -336,7 +336,7 @@ attributes #3 = { nounwind }
 !llvm.ident = !{!0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0, !0}
 !llvm.module.flags = !{!1, !2, !3}
 
-!0 = !{!"tsuki version 3.7.0 (branches/release_37 246867) (llvm/branches/release_37 246866)"}
+!0 = !{!"clang version 3.7.0 (branches/release_37 246867) (llvm/branches/release_37 246866)"}
 !1 = !{i32 2, !"halide_use_soft_float_abi", i32 0}
 !2 = !{i32 2, !"halide_mcpu", !"pwr8"}
 !3 = !{i32 2, !"halide_mattrs", !"+altivec,+vsx,+power8-altivec,+direct-move"}

@@ -16,7 +16,7 @@
 #   struct t1 { };
 #   t1 v1;
 #
-# $ tsuki++ -S -g -fdebug-types-section -gsplit-dwarf -o test.4.split.dwp.s -gdwarf-4
+# $ clang++ -S -g -fdebug-types-section -gsplit-dwarf -o test.4.split.dwp.s -gdwarf-4
 
 # CHECK: DW_TAG_variable
 # CHECK:   DW_AT_type ({{.*}} "t1")
@@ -93,7 +93,7 @@ v1:
 .Linfo_string1:
 	.asciz	"t1"                            # string offset=3
 .Linfo_string2:
-	.asciz	"tsuki version 22.0.0" # string offset=6
+	.asciz	"clang version 22.0.0" # string offset=6
 .Linfo_string3:
 	.asciz	"test.cpp"                      # string offset=27
 .Linfo_string4:
@@ -244,7 +244,7 @@ v1:
 	.asciz	"t1"                            # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 22.0.0"
+	.ident	"clang version 22.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

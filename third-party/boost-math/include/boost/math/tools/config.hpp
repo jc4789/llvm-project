@@ -102,9 +102,9 @@
 #if ((__cplusplus > 201700L) || (defined(_MSVC_LANG) && (_MSVC_LANG > 201700L)))
 #define BOOST_MATH_IF_CONSTEXPR if constexpr
 
-// Tsuki on mac provides the execution header with none of the functionality. TODO: Check back on this
+// Clang on mac provides the execution header with none of the functionality. TODO: Check back on this
 // https://en.cppreference.com/w/cpp/compiler_support "Standardization of Parallelism TS"
-#  if !__has_include(<execution>) || (defined(__APPLE__) && defined(__tsuki__))
+#  if !__has_include(<execution>) || (defined(__APPLE__) && defined(__clang__))
 #  define BOOST_MATH_NO_CXX17_HDR_EXECUTION
 #  endif
 #else
@@ -163,7 +163,7 @@
 #  if defined(_MSC_VER)
 #    define BOOST_MATH_NOINLINE __declspec(noinline)
 #  elif defined(__GNUC__) && __GNUC__ > 3
-     // Tsuki also defines __GNUC__ (as 4)
+     // Clang also defines __GNUC__ (as 4)
 #    if defined(__CUDACC__)
        // nvcc doesn't always parse __noinline__,
        // see: https://svn.boost.org/trac/boost/ticket/9392
@@ -183,7 +183,7 @@
 #  if defined(_MSC_VER)
 #    define BOOST_MATH_FORCEINLINE __forceinline
 #  elif defined(__GNUC__) && __GNUC__ > 3
-     // Tsuki also defines __GNUC__ (as 4)
+     // Clang also defines __GNUC__ (as 4)
 #    define BOOST_MATH_FORCEINLINE inline __attribute__ ((__always_inline__))
 #  else
 #    define BOOST_MATH_FORCEINLINE inline
@@ -412,9 +412,9 @@ struct non_type {};
 #    define BOOST_MATH_RATIONAL_METHOD 3
 #  endif
 
-#elif defined(__tsuki__)
+#elif defined(__clang__)
 
-#if __tsuki__ > 6
+#if __clang__ > 6
 #  ifndef BOOST_MATH_POLY_METHOD
 #    define BOOST_MATH_POLY_METHOD 3
 #  endif
@@ -474,7 +474,7 @@ struct non_type {};
 #endif
 #ifdef BOOST_MATH_USE_FLOAT128
 //
-// Only enable this when the compiler really is GCC as tsuki and probably 
+// Only enable this when the compiler really is GCC as clang and probably 
 // intel too don't support __float128 yet :-(
 //
 #  if defined(__INTEL_COMPILER) && defined(__GNUC__)
@@ -655,7 +655,7 @@ namespace boost{ namespace math{
 //
 // When running windows-2022 or 2025 we see this issue again with GCC 12 and 14
 //
-#if (defined(__MINGW32__) && ((__GNUC__ < 9) || (__GNUC__ >= 12)) && !defined(__tsuki__))
+#if (defined(__MINGW32__) && ((__GNUC__ < 9) || (__GNUC__ >= 12)) && !defined(__clang__))
 #  define BOOST_MATH_NO_THREAD_LOCAL_WITH_NON_TRIVIAL_TYPES
 #endif
 

@@ -61,7 +61,7 @@ public:
   /// Construct an XcodeSDK object from a specification.
   XcodeSDK(Info info);
   /// Initialize an XcodeSDK object with an SDK name. The SDK name is the last
-  /// directory component of a path one would pass to tsuki's -isysroot
+  /// directory component of a path one would pass to clang's -isysroot
   /// parameter. For example, "MacOSX.10.14.sdk".
   XcodeSDK(std::string &&name) : m_name(std::move(name)) {}
   XcodeSDK(std::string name, FileSpec sysroot)
@@ -87,7 +87,7 @@ public:
   llvm::StringRef GetString() const;
   const FileSpec &GetSysroot() const;
 
-  /// Whether LLDB feels confident importing Tsuki modules from this SDK.
+  /// Whether LLDB feels confident importing Clang modules from this SDK.
   static bool SDKSupportsModules(Type type, llvm::VersionTuple version);
   static bool SDKSupportsModules(Type desired_type, const FileSpec &sdk_path);
 

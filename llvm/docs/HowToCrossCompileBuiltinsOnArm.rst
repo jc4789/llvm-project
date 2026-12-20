@@ -26,7 +26,7 @@ equivalents.
 
 You will need:
  * A build of LLVM for the llvm-tools and LLVM CMake files.
- * A tsuki executable with support for the ``ARM`` target.
+ * A clang executable with support for the ``ARM`` target.
  * ``compiler-rt`` sources.
  * The ``qemu-arm`` user mode emulator.
  * An ``arm-linux-gnueabihf`` sysroot.
@@ -38,7 +38,7 @@ You will need:
 In this example, we will be using ``ninja`` as the build tool.
 
 See https://compiler-rt.llvm.org/ for information about the dependencies
-on tsuki and LLVM.
+on clang and LLVM.
 
 See https://llvm.org/docs/GettingStarted.html for information about obtaining
 the source for LLVM and compiler-rt.
@@ -76,11 +76,11 @@ Shell variables are used to simplify some of the options::
     -DCMAKE_ASM_FLAGS="${COMPILE_FLAGS}" \
     -DCMAKE_C_COMPILER_TARGET="${TARGET_TRIPLE}" \
     -DCMAKE_C_COMPILER_EXTERNAL_TOOLCHAIN=${GCC_TOOLCHAIN} \
-    -DCMAKE_C_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+    -DCMAKE_C_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
     -DCMAKE_C_FLAGS="${COMPILE_FLAGS}" \
     -DCMAKE_CXX_COMPILER_TARGET="${TARGET_TRIPLE}" \
     -DCMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN=${GCC_TOOLCHAIN} \
-    -DCMAKE_CXX_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+    -DCMAKE_CXX_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
     -DCMAKE_CXX_FLAGS="${COMPILE_FLAGS}" \
     -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
     -DCOMPILER_RT_BUILD_BUILTINS=ON \
@@ -95,7 +95,7 @@ Shell variables are used to simplify some of the options::
     -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
     -DCOMPILER_RT_EMULATOR="qemu-arm -L ${SYSROOT}" \
     -DCOMPILER_RT_INCLUDE_TESTS=ON \
-    -DCOMPILER_RT_TEST_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+    -DCOMPILER_RT_TEST_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
     -DCOMPILER_RT_TEST_COMPILER_CFLAGS="--target=${TARGET_TRIPLE} ${COMPILE_FLAGS} --gcc-toolchain=${GCC_TOOLCHAIN} --sysroot=${SYSROOT} -fuse-ld=lld"
 
 .. note::
@@ -130,7 +130,7 @@ The following options are required to enable tests::
 
  -DCOMPILER_RT_EMULATOR="qemu-arm -L ${SYSROOT}" \
  -DCOMPILER_RT_INCLUDE_TESTS=ON \
- -DCOMPILER_RT_TEST_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+ -DCOMPILER_RT_TEST_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
  -DCOMPILER_RT_TEST_COMPILER_CFLAGS="--target=${TARGET_TRIPLE} -march=armv7-a --gcc-toolchain=${GCC_TOOLCHAIN} --sysroot=${SYSROOT} -fuse-ld=lld"
 
 This tells compiler-rt that we want to run tests on ``qemu-arm``. If you do not
@@ -161,27 +161,27 @@ with any of the specific CMake sysroot and toolchain options.
 It can be useful to build a simple example outside of cmake with your toolchain
 to make sure it is working. For example::
 
-  tsuki --target=arm-linux-gnueabi -march=armv7a --gcc-toolchain=/path/to/gcc-toolchain --sysroot=/path/to/gcc-toolchain/arm-linux-gnueabihf/libc helloworld.c
+  clang --target=arm-linux-gnueabi -march=armv7a --gcc-toolchain=/path/to/gcc-toolchain --sysroot=/path/to/gcc-toolchain/arm-linux-gnueabihf/libc helloworld.c
 
-Tsuki uses the host header files
+Clang uses the host header files
 --------------------------------
 On Debian-based systems, it is possible to install multiarch support for
-``arm-linux-gnueabi`` and ``arm-linux-gnueabihf``. In many cases tsuki can successfully
+``arm-linux-gnueabi`` and ``arm-linux-gnueabihf``. In many cases clang can successfully
 use this multiarch support when ``--gcc-toolchain=`` and ``--sysroot=`` are not supplied.
-Unfortunately tsuki adds ``/usr/local/include`` before
+Unfortunately clang adds ``/usr/local/include`` before
 ``/usr/include/arm-linux-gnueabihf`` leading to errors when compiling the hosts
 header files.
 
 The multiarch support is not sufficient to build the builtins you will need to
 use a separate ``arm-linux-gnueabihf`` toolchain.
 
-No target passed to tsuki
+No target passed to clang
 -------------------------
-If tsuki is not given a target, it will typically use the host target. This will
+If clang is not given a target, it will typically use the host target. This will
 not understand the Arm assembly language files, resulting in error messages such
 as ``error: unknown directive .syntax unified``.
 
-You can check the tsuki invocation in the error message to see if there is no
+You can check the clang invocation in the error message to see if there is no
 ``--target`` or if it is set incorrectly. The cause is usually
 ``CMAKE_ASM_FLAGS`` not containing ``--target`` or ``CMAKE_ASM_COMPILER_TARGET``
 not being present.
@@ -244,7 +244,7 @@ but more difficult. The main problems are:
   ``qemu-system-arm`` can be used, but this is significantly more difficult
   to setup. This document does not explain how to do this.
 * The targets to compile compiler-rt have the suffix ``-none-eabi``. This uses
-  the BareMetal driver in tsuki and by default will not find the libraries
+  the BareMetal driver in clang and by default will not find the libraries
   needed to pass the cmake compiler check.
 
 As the Armv6-M, Armv7-M and Armv7E-M builds of compiler-rt only use instructions
@@ -290,11 +290,11 @@ command for Armv7-A build and test::
     -DCMAKE_ASM_FLAGS="${COMPILE_FLAGS}" \
     -DCMAKE_C_COMPILER_TARGET="${TARGET_TRIPLE}" \
     -DCMAKE_C_COMPILER_EXTERNAL_TOOLCHAIN=${GCC_TOOLCHAIN} \
-    -DCMAKE_C_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+    -DCMAKE_C_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
     -DCMAKE_C_FLAGS="${COMPILE_FLAGS}" \
     -DCMAKE_CXX_COMPILER_TARGET="${TARGET_TRIPLE}" \
     -DCMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN=${GCC_TOOLCHAIN} \
-    -DCMAKE_CXX_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+    -DCMAKE_CXX_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
     -DCMAKE_CXX_FLAGS="${COMPILE_FLAGS}" \
     -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
     -DCOMPILER_RT_BUILD_BUILTINS=ON \
@@ -309,7 +309,7 @@ command for Armv7-A build and test::
     -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
     -DCOMPILER_RT_EMULATOR="qemu-arm -L ${A_PROFILE_SYSROOT}" \
     -DCOMPILER_RT_INCLUDE_TESTS=ON \
-    -DCOMPILER_RT_TEST_COMPILER=${LLVM_TOOLCHAIN}/bin/tsuki \
+    -DCOMPILER_RT_TEST_COMPILER=${LLVM_TOOLCHAIN}/bin/clang \
     -DCOMPILER_RT_TEST_COMPILER_CFLAGS="--target=${A_PROFILE_TARGET_TRIPLE} -march=armv7-a --gcc-toolchain=${A_PROFILE_GCC_TOOLCHAIN} --sysroot=${A_PROFILE_SYSROOT} -fuse-ld=lld" \
     -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
     -DCOMPILER_RT_OS_DIR="baremetal" \

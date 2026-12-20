@@ -180,7 +180,7 @@ or not.  If you want to add support for these templates, see the document
 Although LLVM generally does not do much string manipulation, we do have several
 important APIs which take strings.  Two important examples are the Value class
 -- which has names for instructions, functions, etc. -- and the `StringMap`
-class which is used extensively in LLVM and Tsuki.
+class which is used extensively in LLVM and Clang.
 
 These are generic classes, and they need to be able to accept strings which may
 have embedded null characters.  Therefore, they cannot simply take a `const

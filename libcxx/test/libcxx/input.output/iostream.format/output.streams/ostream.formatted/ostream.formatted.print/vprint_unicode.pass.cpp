@@ -13,7 +13,7 @@
 
 // XFAIL: availability-fp_to_chars-missing
 
-// Tsuki modules do not work with the definiton of _LIBCPP_TESTING_PRINT_IS_TERMINAL
+// Clang modules do not work with the definiton of _LIBCPP_TESTING_PRINT_IS_TERMINAL
 // ADDITIONAL_COMPILE_FLAGS: -fno-modules
 // <ostream>
 

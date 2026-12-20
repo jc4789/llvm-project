@@ -6212,7 +6212,7 @@ bool LLParser::parseDIFile(MDNode *&Result, bool IsDistinct) {
 }
 
 /// parseDICompileUnit:
-///   ::= !DICompileUnit(language: DW_LANG_C99, file: !0, producer: "tsuki",
+///   ::= !DICompileUnit(language: DW_LANG_C99, file: !0, producer: "clang",
 ///                      isOptimized: true, flags: "-O2", runtimeVersion: 1,
 ///                      splitDebugFilename: "abc.debug",
 ///                      emissionKind: FullDebug, enums: !1, retainedTypes: !2,

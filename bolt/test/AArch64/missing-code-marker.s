@@ -1,6 +1,6 @@
 ## Check that llvm-bolt is able to recover a missing code marker.
 
-# RUN: %tsuki %cflags %s -o %t.exe -nostdlib -fuse-ld=lld -Wl,-q
+# RUN: %clang %cflags %s -o %t.exe -nostdlib -fuse-ld=lld -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt 2>&1 | FileCheck %s
 
 # CHECK: BOLT-WARNING: function symbol foo lacks code marker

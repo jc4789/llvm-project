@@ -1,6 +1,6 @@
 ; RUN: opt -loop-reduce -S < %s | FileCheck %s
 ;
-; LTO of tsuki, which mistakenly uses no TargetLoweringInfo, causes a
+; LTO of clang, which mistakenly uses no TargetLoweringInfo, causes a
 ; miscompile. ReuseOrCreateCast replace ptrtoint operand with undef.
 ; Reproducing the miscompile requires no triple, hence no "TTI".
 ; rdar://13007381

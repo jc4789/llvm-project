@@ -77,7 +77,7 @@ attributes #4 = { noreturn nounwind }
 
 !0 = !{i32 1, !"wchar_size", i32 2}
 !1 = !{i32 7, !"PIC Level", i32 2}
-!2 = !{!"tsuki version 7.0.0 (PS4 tsuki version 99.99.0.1562 432a534f checking)"}
+!2 = !{!"clang version 7.0.0 (PS4 clang version 99.99.0.1562 432a534f checking)"}
 !3 = !{i64 0, !"_ZTSFivE"}
 !4 = !{i64 0, !"_ZTSFivE.generalized"}
 !5 = !{i64 0, !"_ZTSFiiPPcE"}

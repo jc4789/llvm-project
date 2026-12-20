@@ -1,6 +1,6 @@
 // Regression test for https://bugs.llvm.org/show_bug.cgi?id=32842
 //
-// RUN: %tsuki_msan -g %s -o %t
+// RUN: %clang_msan -g %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck  %s
 
 struct iphdr {

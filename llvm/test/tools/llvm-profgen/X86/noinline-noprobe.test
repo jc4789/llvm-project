@@ -56,7 +56,7 @@ CHECK-RAW-PROFILE-AGG-NEXT: 645->5ff:31
 
 
 ; original code:
-; tsuki -O3 -g -fdebug-info-for-profiling test.c -fno-inline -o a.out
+; clang -O3 -g -fdebug-info-for-profiling test.c -fno-inline -o a.out
 #include <stdio.h>
 
 int bar(int x, int y) {

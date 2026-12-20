@@ -1,5 +1,5 @@
 // REQUIRES: linux
-// RUN: %tsukixx -O0 -g %s -o %t && %run %t
+// RUN: %clangxx -O0 -g %s -o %t && %run %t
 
 #include <assert.h>
 #include <stdlib.h>

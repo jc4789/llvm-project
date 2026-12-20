@@ -23,7 +23,7 @@ add_tablegen(offload-tblgen OFFLOAD
   )
 
 # Make sure that C++ headers are available, if libcxx is built at the same
-# time. This is important if tsuki is set to prefer libc++ over libstdc++
+# time. This is important if clang is set to prefer libc++ over libstdc++
 if(TARGET cxx-headers)
   add_dependencies(offload-tblgen cxx-headers)
 endif()

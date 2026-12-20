@@ -3,7 +3,7 @@
 // Unstable on watchOS devices under memory pressure.
 // UNSUPPORTED: watchos
 //
-// RUN: %tsukixx_asan -O2 %s -o %t
+// RUN: %clangxx_asan -O2 %s -o %t
 // RUN: %run %t 20 16
 // RUN: %run %t 30 1000000
 // RUN: %env_asan_opts=mmap_limit_mb=300 %run %t 20 16

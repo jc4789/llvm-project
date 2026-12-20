@@ -1,7 +1,7 @@
 ;RUN: llc -mtriple=x86_64-unknown-unknown -filetype=asm -x86-asm-syntax=intel < %s | FileCheck %s --check-prefix=CHECK
 ;PR34617
 
-;Compile it with: "tsuki -O1 -emit-llvm"
+;Compile it with: "clang -O1 -emit-llvm"
 ;char X[4];
 ;volatile char* PX;
 ;char Y[4];

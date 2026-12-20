@@ -1,4 +1,4 @@
-// RUN: %tsukixx_xray -g -std=c++11 %s -o %t -fxray-modes=xray-fdr
+// RUN: %clangxx_xray -g -std=c++11 %s -o %t -fxray-modes=xray-fdr
 // RUN: rm -rf %t.dir
 // RUN: mkdir -p %t.dir
 // RUN: cd %t.dir
@@ -18,7 +18,7 @@
 
 uint64_t var = 0;
 uint64_t buffers = 0;
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) f() { ++var; }
+[[clang::xray_always_instrument]] void __attribute__((noinline)) f() { ++var; }
 
 int main(int argc, char *argv[]) {
   assert(__xray_log_select_mode("xray-fdr") ==

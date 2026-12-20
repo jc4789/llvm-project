@@ -19,5 +19,5 @@
 ##       return 0;
 ##   }
 ##   EOF
-##   xcrun -sdk watchos tsuki -arch arm64_32 test.c -o symbolized-stubs.exe.macho-arm64_32
+##   xcrun -sdk watchos clang -arch arm64_32 test.c -o symbolized-stubs.exe.macho-arm64_32
 ##   xcrun -sdk watchos strip -x symbolized-stubs.exe.macho-arm64_32

@@ -2321,7 +2321,7 @@ LLVM_ABI bool expandResponseFiles(int Argc, const char *const *Argv,
 ///
 /// \param Category the category of options to keep displaying
 ///
-/// Some tools (like tsuki-format) like to be able to hide all options that are
+/// Some tools (like clang-format) like to be able to hide all options that are
 /// not specific to the tool. This function allows a tool to specify a single
 /// option category to display in the -help output.
 LLVM_ABI void HideUnrelatedOptions(cl::OptionCategory &Category,
@@ -2331,7 +2331,7 @@ LLVM_ABI void HideUnrelatedOptions(cl::OptionCategory &Category,
 ///
 /// \param Categories the categories of options to keep displaying.
 ///
-/// Some tools (like tsuki-format) like to be able to hide all options that are
+/// Some tools (like clang-format) like to be able to hide all options that are
 /// not specific to the tool. This function allows a tool to specify a single
 /// option category to display in the -help output.
 LLVM_ABI void

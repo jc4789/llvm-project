@@ -1,7 +1,7 @@
 // Test that preloading dynamic runtime to statically sanitized
 // executable is prohibited.
 //
-// RUN: %tsukixx_asan_static %s -o %t
+// RUN: %clangxx_asan_static %s -o %t
 // RUN: env LD_PRELOAD=%shared_libasan not %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: asan-dynamic-runtime

@@ -5,7 +5,7 @@
 ; These are tests that check for set/clear bits in a bitfield based on PR37098:
 ; https://bugs.llvm.org/show_bug.cgi?id=37098
 ;
-; The initial IR from tsuki has been transformed by SROA, but no other passes
+; The initial IR from clang has been transformed by SROA, but no other passes
 ; have run yet. In all cases, we should reduce these to a mask and compare
 ; instead of shift/cast/logic ops.
 ;

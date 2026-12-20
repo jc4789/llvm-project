@@ -19,7 +19,7 @@ class TestCppIncompleteTypes(TestBase):
         self.assertSuccess(value_a.GetError(), "'expr a' is successful")
 
     @skipIf(compiler="gcc")
-    # Tsuki on Windows asserts in external record layout in this case.
+    # Clang on Windows asserts in external record layout in this case.
     @skipIfWindows
     def test_partial_limit_debug_info(self):
         self.build()

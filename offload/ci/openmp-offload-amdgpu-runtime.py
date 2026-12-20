@@ -32,13 +32,13 @@ with worker.run(
                 "-DLLVM_ENABLE_ASSERTIONS=ON",
                 f"-DLLVM_LIT_ARGS=-vv --show-unsupported --show-xfail -j {w.jobs} --time-tests --timeout 100",
                 f"-DCMAKE_INSTALL_PREFIX={w.in_workdir(llvminstalldir)}",
-                "-DTSUKI_DEFAULT_LINKER=lld",
+                "-DCLANG_DEFAULT_LINKER=lld",
                 "-DLLVM_TARGETS_TO_BUILD=X86;AMDGPU",
                 "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
                 "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
                 "-DRUNTIMES_amdgpu-amd-amdhsa_LLVM_ENABLE_RUNTIMES=compiler-rt;openmp",
                 "-DLLVM_RUNTIME_TARGETS=default;amdgpu-amd-amdhsa",
-                "-DLLVM_ENABLE_PROJECTS=tsuki;lld;llvm",
+                "-DLLVM_ENABLE_PROJECTS=clang;lld;llvm",
                 "-DLLVM_ENABLE_RUNTIMES=offload;compiler-rt;openmp",
             ]
         )

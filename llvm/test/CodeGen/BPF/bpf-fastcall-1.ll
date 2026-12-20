@@ -14,7 +14,7 @@
 ;
 ; Using the following command:
 ;
-;   tsuki --target=bpf -emit-llvm -O2 -S -o - t.c
+;   clang --target=bpf -emit-llvm -O2 -S -o - t.c
 ;
 ; (unnecessary attrs removed maually)
 

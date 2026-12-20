@@ -1,6 +1,6 @@
 // A simple fork results in two processes writing to the same file
 // RUN: rm -fr %t.profdir
-// RUN: %tsuki_pgogen=%t.profdir -o %t -O2 %s
+// RUN: %clang_pgogen=%t.profdir -o %t -O2 %s
 // RUN: %run %t
 // RUN: llvm-profdata show --all-functions --counts %t.profdir/default_*.profraw  | FileCheck %s
 // RUN: rm -fr %t.profdir

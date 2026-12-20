@@ -752,7 +752,7 @@ Symbols:
     Size:            0x22
 DWARF:
   debug_str:
-    - 'tsuki LLVM (rustc version 1.93.0 (254b59607 2026-01-19))'
+    - 'clang LLVM (rustc version 1.93.0 (254b59607 2026-01-19))'
     - 'src/main.rs\@\main.9b5cc465332d101d-cgu.0'
     - 'C:\Coding\NotMyCode\llvm_patches\llvm-project\z'
     - main

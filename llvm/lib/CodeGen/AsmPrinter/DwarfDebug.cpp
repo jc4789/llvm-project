@@ -1158,7 +1158,7 @@ void DwarfDebug::finishUnitAttributes(const DICompileUnit *DIUnit,
   }
 
   if (DIUnit->getDWOId()) {
-    // This CU is either a tsuki module DWO or a skeleton CU.
+    // This CU is either a clang module DWO or a skeleton CU.
     NewCU.addUInt(Die, dwarf::DW_AT_GNU_dwo_id, dwarf::DW_FORM_data8,
                   DIUnit->getDWOId());
     if (!DIUnit->getSplitDebugFilename().empty()) {
@@ -1466,7 +1466,7 @@ void DwarfDebug::finalizeModuleInfo() {
     }
   }
 
-  // Emit all frontend-produced Skeleton CUs, i.e., Tsuki modules.
+  // Emit all frontend-produced Skeleton CUs, i.e., Clang modules.
   for (auto *CUNode : MMI->getModule()->debug_compile_units())
     if (CUNode->getDWOId())
       getOrCreateDwarfCompileUnit(CUNode);

@@ -11,7 +11,7 @@ from lldbsuite.test import lldbutil
 
 
 class ObjCExceptionsTestCase(TestBase):
-    @skipIf(compiler="tsuki", compiler_version=["<", "13.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "13.0"])
     @expectedFailureAll(archs=["arm64e"])
     def test_objc_exceptions_at_throw(self):
         self.build()
@@ -167,7 +167,7 @@ class ObjCExceptionsTestCase(TestBase):
                 n, names, "%s is in the exception backtrace (%s)" % (n, names)
             )
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "13.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "13.0"])
     @expectedFailureAll(archs=["arm64e"])
     def test_objc_exceptions_at_abort(self):
         self.build()
@@ -237,7 +237,7 @@ class ObjCExceptionsTestCase(TestBase):
                 len([f for f in history_thread.frames if f.GetFunctionName() == n]), 1
             )
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "13.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "13.0"])
     def test_cxx_exceptions_at_abort(self):
         self.build()
 

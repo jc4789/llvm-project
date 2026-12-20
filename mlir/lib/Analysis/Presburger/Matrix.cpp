@@ -169,7 +169,7 @@ void Matrix<T>::insertColumns(unsigned pos, unsigned count) {
       unsigned c = ci;
       T &dest = data[r * nReservedColumns + c];
       if (c >= nColumns) { // NOLINT
-        // Out of bounds columns are zero-initialized. NOLINT because tsuki-tidy
+        // Out of bounds columns are zero-initialized. NOLINT because clang-tidy
         // complains about this branch being the same as the c >= pos one.
         dest = 0;
       } else if (c >= pos + count) {

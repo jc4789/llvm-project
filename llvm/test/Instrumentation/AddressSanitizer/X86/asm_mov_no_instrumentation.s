@@ -22,5 +22,5 @@ mov1b:                                  # @mov1b
 	.size	mov1b, .Ltmp0-mov1b
 	.cfi_endproc
 
-	.ident	"tsuki version 3.5 "
+	.ident	"clang version 3.5 "
 	.section	".note.GNU-stack","",@progbits

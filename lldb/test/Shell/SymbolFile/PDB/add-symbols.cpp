@@ -1,7 +1,7 @@
 // REQUIRES: lld, target-windows
 
 // Test that `target symbols add <pdb>` works.
-// RUN: %build --compiler=tsuki-cl --nodefaultlib --output=%t.exe %s
+// RUN: %build --compiler=clang-cl --nodefaultlib --output=%t.exe %s
 // RUN: mv %t.pdb %t-renamed.pdb
 
 // RUN: env LLDB_USE_NATIVE_PDB_READER=0 %lldb \

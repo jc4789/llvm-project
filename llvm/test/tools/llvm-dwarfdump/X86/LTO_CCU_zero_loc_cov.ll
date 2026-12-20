@@ -4,8 +4,8 @@
 ; RUN:   | llvm-dwarfdump -statistics - | FileCheck %s
 
 ;; Instructions to regenerate IR:
-;; tsuki -g -flto -emit-llvm -S -o main.ll -c main.c
-;; tsuki -g -flto -emit-llvm -S -o sum.ll -c sum.c
+;; clang -g -flto -emit-llvm -S -o main.ll -c main.c
+;; clang -g -flto -emit-llvm -S -o sum.ll -c sum.c
 ;; llvm-link -S -o linked.ll main.ll sum.ll
 ;; opt -O1 linked.ll -S -o merged.ll
 ;; Hard coded a call to llvm.dbg.value intrinsic, replacing %10 argument with undef, in order to have 0% location coverage for a CCU referencing DIE.
@@ -91,12 +91,12 @@ attributes #2 = { alwaysinline mustprogress nofree norecurse nosync nounwind rea
 !llvm.ident = !{!5, !5}
 !llvm.module.flags = !{!6, !7, !8, !9, !10}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "main.c", directory: "/dir")
 !2 = !{}
-!3 = distinct !DICompileUnit(language: DW_LANG_C99, file: !4, producer: "tsuki version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!3 = distinct !DICompileUnit(language: DW_LANG_C99, file: !4, producer: "clang version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !4 = !DIFile(filename: "sum.c", directory: "/dir")
-!5 = !{!"tsuki version 14.0.0"}
+!5 = !{!"clang version 14.0.0"}
 !6 = !{i32 7, !"Dwarf Version", i32 4}
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 !8 = !{i32 1, !"wchar_size", i32 4}

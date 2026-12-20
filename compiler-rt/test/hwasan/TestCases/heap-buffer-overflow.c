@@ -1,4 +1,4 @@
-// RUN: %tsuki_hwasan  %s -o %t
+// RUN: %clang_hwasan  %s -o %t
 // RUN: not %run %t 40 2>&1 | FileCheck %s --check-prefix=CHECK40
 // RUN: not %run %t 80 2>&1 | FileCheck %s --check-prefix=CHECK80
 // RUN: not %run %t -30 2>&1 | FileCheck %s --check-prefix=CHECKm30

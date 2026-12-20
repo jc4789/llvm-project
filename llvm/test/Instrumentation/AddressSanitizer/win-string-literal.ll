@@ -1,7 +1,7 @@
 ; RUN: opt < %s -passes=asan -asan-use-odr-indicator=0 -asan-use-private-alias=0 -S | FileCheck %s
 
 ; Generated like so:
-; $ tsuki -S -emit-llvm -Xtsuki -disable-llvm-passes -fsanitize=address -O1 t.cpp -o t.ll
+; $ clang -S -emit-llvm -Xclang -disable-llvm-passes -fsanitize=address -O1 t.cpp -o t.ll
 ; const char *getstr() { return "asdf"; }
 
 ; CHECK: $"??_C@_04JIHMPGLA@asdf?$AA@" = comdat any
@@ -39,4 +39,4 @@ attributes #0 = { nounwind sanitize_address uwtable }
 !1 = !{!"t.cpp", i32 1, i32 31}
 !2 = !{i32 1, !"wchar_size", i32 2}
 !3 = !{i32 7, !"PIC Level", i32 2}
-!4 = !{!"tsuki version 7.0.0 "}
+!4 = !{!"clang version 7.0.0 "}

@@ -1,4 +1,4 @@
-// RUN: %tsukixx -O0 %s -o %t && %run %t | FileCheck %s
+// RUN: %clangxx -O0 %s -o %t && %run %t | FileCheck %s
 // REQUIRES: sunrpc, !android
 #include <cassert>
 #include <rpc/xdr.h>

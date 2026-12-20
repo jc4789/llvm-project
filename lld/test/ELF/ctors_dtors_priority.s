@@ -13,15 +13,15 @@
 // RUN: ld.lld %t1 %t2 %t/crtend.o %t/crtbegin.o -o %t.exe
 // RUN: llvm-objdump -s %t.exe | FileCheck %s
 
-// RUN: cp %t/crtbegin.o %t/tsuki_rt.crtbegin.o
-// RUN: cp %t/crtend.o %t/tsuki_rt.crtend.o
-// RUN: ld.lld %t1 %t2 %t/tsuki_rt.crtend.o %t/tsuki_rt.crtbegin.o -o %t.tsuki_rt.exe
-// RUN: llvm-objdump -s %t.tsuki_rt.exe | FileCheck %s
+// RUN: cp %t/crtbegin.o %t/clang_rt.crtbegin.o
+// RUN: cp %t/crtend.o %t/clang_rt.crtend.o
+// RUN: ld.lld %t1 %t2 %t/clang_rt.crtend.o %t/clang_rt.crtbegin.o -o %t.clang_rt.exe
+// RUN: llvm-objdump -s %t.clang_rt.exe | FileCheck %s
 
-// RUN: cp %t/crtbegin.o %t/tsuki_rt.crtbegin-x86_64.o
-// RUN: cp %t/crtend.o %t/tsuki_rt.crtend-x86_64.o
-// RUN: ld.lld %t1 %t2 %t/tsuki_rt.crtend-x86_64.o %t/tsuki_rt.crtbegin-x86_64.o -o %t.tsuki_rt-arch.exe
-// RUN: llvm-objdump -s %t.tsuki_rt-arch.exe | FileCheck %s
+// RUN: cp %t/crtbegin.o %t/clang_rt.crtbegin-x86_64.o
+// RUN: cp %t/crtend.o %t/clang_rt.crtend-x86_64.o
+// RUN: ld.lld %t1 %t2 %t/clang_rt.crtend-x86_64.o %t/clang_rt.crtbegin-x86_64.o -o %t.clang_rt-arch.exe
+// RUN: llvm-objdump -s %t.clang_rt-arch.exe | FileCheck %s
 
 // RUN: cp %t/crtbegin.o %t/crtbeginS.o
 // RUN: cp %t/crtend.o %t/crtendT.o

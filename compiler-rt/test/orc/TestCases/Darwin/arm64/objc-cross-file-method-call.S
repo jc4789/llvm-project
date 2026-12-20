@@ -1,7 +1,7 @@
 // Test that calls to Objective-C methods in other files work.
 //
-// RUN: %tsuki -c -o %t.o %s
-// RUN: %tsuki -c -o %t.aux.o %S/Inputs/objc-Foo-foo-class-method.S
+// RUN: %clang -c -o %t.o %s
+// RUN: %clang -c -o %t.aux.o %S/Inputs/objc-Foo-foo-class-method.S
 // RUN: %llvm_jitlink -preload libobjc.A.dylib %t.o %t.aux.o
 //
 // REQUIRES: jit-compatible-osx-swift-runtime

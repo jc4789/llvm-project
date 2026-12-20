@@ -27,7 +27,7 @@ The basic steps needed to build libunwind are:
 
    CMake is the only supported configuration system.
 
-   Tsuki is the preferred compiler when building and using libunwind.
+   Clang is the preferred compiler when building and using libunwind.
 
    * ``cd where you want to build llvm``
    * ``mkdir build``

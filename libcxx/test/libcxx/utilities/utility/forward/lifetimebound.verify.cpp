@@ -14,7 +14,7 @@
 #include "test_macros.h"
 
 struct S {
-  const int& func() [[tsuki::lifetimebound]];
+  const int& func() [[clang::lifetimebound]];
 };
 
 void func() {

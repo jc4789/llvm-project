@@ -42,7 +42,7 @@ catch1:
 invoke.cont:
   %tmp6 = load ptr, ptr @p, align 4
   %tmp7 = tail call ptr @llvm.objc.retain(ptr %tmp6) #0
-  call void @llvm.objc.release(ptr %tmp) #0, !tsuki.imprecise_release !0
+  call void @llvm.objc.release(ptr %tmp) #0, !clang.imprecise_release !0
   ; Split the basic block to ensure bitcast ends up in invoke.cont.split.
   br label %invoke.cont.split
 

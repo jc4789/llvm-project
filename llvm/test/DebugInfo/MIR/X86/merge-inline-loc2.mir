@@ -102,7 +102,7 @@
 
   !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
   !1 = distinct !DIGlobalVariable(name: "q1", scope: !2, file: !3, line: 12, type: !7, isLocal: false, isDefinition: true)
-  !2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 16.0.0.prerel", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+  !2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 16.0.0.prerel", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
   !3 = !DIFile(filename: "case2.c", directory: "/", checksumkind: CSK_MD5, checksum: "5093c50294e57eaa7f9ed00bfd62075c")
   !4 = !{!0, !5, !8, !10, !12, !14}
   !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -122,7 +122,7 @@
   !19 = !{i32 8, !"PIC Level", i32 2}
   !20 = !{i32 7, !"PIE Level", i32 2}
   !21 = !{i32 7, !"uwtable", i32 2}
-  !22 = !{!"tsuki version 16.0.0.prerel"}
+  !22 = !{!"clang version 16.0.0.prerel"}
   !23 = distinct !DISubprogram(name: "multiple_inl_multiple_loc", scope: !3, file: !3, line: 15, type: !24, scopeLine: 16, flags: DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !26)
   !24 = !DISubroutineType(types: !25)
   !25 = !{!7}

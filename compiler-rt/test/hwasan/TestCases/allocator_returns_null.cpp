@@ -4,7 +4,7 @@
 // allocator_may_return_null=1 the allocator should return 0 and set errno to
 // the appropriate error code.
 //
-// RUN: %tsukixx_hwasan -O0 %s -o %t
+// RUN: %clangxx_hwasan -O0 %s -o %t
 // RUN: not %run %t malloc 2>&1 | FileCheck %s --check-prefix=CHECK-mCRASH
 // RUN: %env_hwasan_opts=allocator_may_return_null=0 not %run %t malloc 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-mCRASH

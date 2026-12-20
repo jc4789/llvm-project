@@ -10,7 +10,7 @@ struct SomeClass {
   // an incomplete ParamClass decl to the translation unit which
   // the code completion will find. Upon inspecting the ParamClass
   // decl to see if it can be used to provide any useful completions,
-  // Tsuki will complete it and load all its members.
+  // Clang will complete it and load all its members.
   // This causes that its member function some_func is loaded which in turn
   // loads the LoadedByParamClass decl. When LoadedByParamClass
   // is created it will be added to the translation unit which

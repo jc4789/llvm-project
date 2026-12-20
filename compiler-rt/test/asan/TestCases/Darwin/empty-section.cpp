@@ -1,7 +1,7 @@
 // Regression test with an empty (length = 0) custom section.
 
-// RUN: %tsukixx_asan -g -O0 %s -c -o %t.o
-// RUN: %tsukixx_asan -g -O0 %t.o -o %t -sectcreate mysegment mysection /dev/null
+// RUN: %clangxx_asan -g -O0 %s -c -o %t.o
+// RUN: %clangxx_asan -g -O0 %t.o -o %t -sectcreate mysegment mysection /dev/null
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

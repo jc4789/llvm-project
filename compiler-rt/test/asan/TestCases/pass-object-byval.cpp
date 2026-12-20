@@ -1,6 +1,6 @@
 // Verify that objects passed by value get red zones and that the copy
 // constructor is called.
-// RUN: %tsukixx_asan -O0 %s -o %t
+// RUN: %clangxx_asan -O0 %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s --implicit-check-not \
 // RUN:     Assertion{{.*}}failed
 

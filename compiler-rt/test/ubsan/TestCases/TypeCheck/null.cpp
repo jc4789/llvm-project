@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fsanitize=null -fno-sanitize-recover=null %s -O3 -o %t
+// RUN: %clangxx -fsanitize=null -fno-sanitize-recover=null %s -O3 -o %t
 // RUN: not %run %t l 2>&1 | FileCheck %s --check-prefix=CHECK-LOAD
 // RUN: not %run %t s 2>&1 | FileCheck %s --check-prefix=CHECK-STORE
 // RUN: not %run %t r 2>&1 | FileCheck %s --check-prefix=CHECK-REFERENCE

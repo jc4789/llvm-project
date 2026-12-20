@@ -44,7 +44,7 @@ define void @test2() {
 
 ; if.then:
 ;   call void @readOnlyFunc(ptr %obj, ptr null)
-;   call void @llvm.objc.release(ptr %obj) #1, !tsuki.imprecise_release !2
+;   call void @llvm.objc.release(ptr %obj) #1, !clang.imprecise_release !2
 ;   %1 = add i32 1, 2
 ;   %2 = tail call ptr @llvm.objc.retain(ptr %obj)
 ;
@@ -64,7 +64,7 @@ define void @test3(ptr %obj, i1 %cond) {
 ; CHECK-NEXT:    call void @use(ptr [[OBJ]])
 ; CHECK-NEXT:    br label [[JOIN]]
 ; CHECK:       join:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) {{.*}}, !tsuki.imprecise_release ![[EMPTYMETA:[0-9]+]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ]]) {{.*}}, !clang.imprecise_release ![[EMPTYMETA:[0-9]+]]
 ; CHECK-NEXT:    ret void
 ;
   %v0 = call ptr @llvm.objc.retain(ptr %obj)
@@ -82,7 +82,7 @@ if.else:
   br label %join
 
 join:
-  call void @llvm.objc.release(ptr %obj), !tsuki.imprecise_release !9
+  call void @llvm.objc.release(ptr %obj), !clang.imprecise_release !9
   ret void
 }
 
@@ -102,8 +102,8 @@ define void @test4(ptr %obj0, ptr %obj1, i1 %cond) {
 ; CHECK-NEXT:    call void @use(ptr [[OBJ1]])
 ; CHECK-NEXT:    br label [[JOIN]]
 ; CHECK:       join:
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ0]]) {{.*}}, !tsuki.imprecise_release ![[EMPTYMETA]]
-; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) {{.*}}, !tsuki.imprecise_release ![[EMPTYMETA]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ0]]) {{.*}}, !clang.imprecise_release ![[EMPTYMETA]]
+; CHECK-NEXT:    call void @llvm.objc.release(ptr [[OBJ1]]) {{.*}}, !clang.imprecise_release ![[EMPTYMETA]]
 ; CHECK-NEXT:    ret void
 ;
   %v0 = call ptr @llvm.objc.retain(ptr %obj0)
@@ -123,8 +123,8 @@ if.else:
   br label %join
 
 join:
-  call void @llvm.objc.release(ptr %obj0), !tsuki.imprecise_release !9
-  call void @llvm.objc.release(ptr %obj1), !tsuki.imprecise_release !9
+  call void @llvm.objc.release(ptr %obj0), !clang.imprecise_release !9
+  call void @llvm.objc.release(ptr %obj1), !clang.imprecise_release !9
   ret void
 }
 
@@ -178,7 +178,7 @@ if.else:
   br label %join
 
 join:
-  call void @llvm.objc.release(ptr %obj), !tsuki.imprecise_release !9
+  call void @llvm.objc.release(ptr %obj), !clang.imprecise_release !9
   ret void
 }
 

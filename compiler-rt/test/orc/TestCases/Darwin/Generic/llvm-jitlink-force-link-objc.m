@@ -1,7 +1,7 @@
 // RUN: rm -rf %t && mkdir -p %t
-// RUN: %tsuki -c -o %t/EmptyClassFoo.o  %S/Inputs/EmptyClassFoo.m
+// RUN: %clang -c -o %t/EmptyClassFoo.o  %S/Inputs/EmptyClassFoo.m
 // RUN: ar r %t/libFooClass.a %t/EmptyClassFoo.o
-// RUN: %tsuki -c -o %t/force-objc.o %s
+// RUN: %clang -c -o %t/force-objc.o %s
 // RUN: %llvm_jitlink -ObjC %t/force-objc.o -L%t -lFooClass
 //
 // REQUIRES: system-darwin && host-arch-compatible

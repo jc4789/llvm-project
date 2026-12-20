@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_UNORDERED_SET
 #define _LIBCPP_UNORDERED_SET
 
-// tsuki-format off
+// clang-format off
 
 /*
 
@@ -529,7 +529,7 @@ template <class Value, class Hash, class Pred, class Alloc>
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/unordered_set>

@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmultichar")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmultichar")
 
 #include <__exception/exception_ptr.h>
 #include <__memory/shared_count.h>

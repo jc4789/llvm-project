@@ -5,7 +5,7 @@ REQUIRES: ld.lld,llvm-ar
 RUN: rm -rf %t && split-file %s %t && cd %t
 
 # Compile bitcode. -O2 is required for cross-module importing.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -flto=thin -ffat-lto-objects -c \
+RUN: %clang -O2 --target=x86_64-linux-gnu -flto=thin -ffat-lto-objects -c \
 RUN:   foo.c boo.c start.c
 
 # We want to test FatLTO objects when included in archives.
@@ -13,7 +13,7 @@ RUN: llvm-ar rcs foo.a foo.o
 RUN: llvm-ar rcsT boo.a boo.o
 
 # Build with DTLTO.
-RUN: %tsuki --target=x86_64-linux-gnu -flto=thin -ffat-lto-objects \
+RUN: %clang --target=x86_64-linux-gnu -flto=thin -ffat-lto-objects \
 RUN:   -fuse-ld=lld -nostdlib foo.a boo.a start.o -Wl,--save-temps \
 RUN:   -fthinlto-distributor=%python \
 RUN:   -Xthinlto-distributor=%llvm_src_root/utils/dtlto/local.py

@@ -1,4 +1,4 @@
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_trampoline_setup
 
 #include <stdio.h>
@@ -12,10 +12,10 @@
  */
 
 /*
- * Note that, nested functions are not ISO C and are not supported in Tsuki.
+ * Note that, nested functions are not ISO C and are not supported in Clang.
  */
 
-#if !defined(__tsuki__)
+#if !defined(__clang__)
 
 typedef int (*nested_func_t)(int x);
 

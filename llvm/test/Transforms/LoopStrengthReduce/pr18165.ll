@@ -77,7 +77,7 @@ attributes #2 = { nounwind optsize }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.5 "}
+!0 = !{!"clang version 3.5 "}
 !1 = !{!2, !3, i64 0}
 !2 = !{!"", !3, i64 0, !3, i64 4, !3, i64 8}
 !3 = !{!"int", !4, i64 0}

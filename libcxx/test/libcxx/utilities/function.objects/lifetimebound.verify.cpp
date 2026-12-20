@@ -13,7 +13,7 @@
 
 #include "test_macros.h"
 
-// tsuki-format off
+// clang-format off
 
 void func() {
   auto&& v1 = std::identity()(1); // expected-warning {{temporary bound to local reference 'v1' will be destroyed at the end of the full-expression}}

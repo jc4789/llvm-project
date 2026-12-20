@@ -1,6 +1,6 @@
 ## Test that the copied object has the same yaml conversion as the original.
 ## The copied object is not bit-identical to the yaml2obj-generated
-## one, as yaml2obj uses 5-byte LEBs for section sizes (unlike objcopy/tsuki).
+## one, as yaml2obj uses 5-byte LEBs for section sizes (unlike objcopy/clang).
 # RUN: yaml2obj %s -o %t.o
 # RUN: llvm-objcopy %t.o %t2.o
 # RUN: obj2yaml %t.o > %t.yaml

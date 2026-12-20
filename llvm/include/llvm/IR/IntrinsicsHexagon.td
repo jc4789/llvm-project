@@ -18,7 +18,7 @@ let TargetPrefix = "hexagon" in {
   class Hexagon_Intrinsic<string GCCIntSuffix, list<LLVMType> ret_types,
                               list<LLVMType> param_types,
                               list<IntrinsicProperty> properties>
-    : TsukiBuiltin<!strconcat("__builtin_", GCCIntSuffix)>,
+    : ClangBuiltin<!strconcat("__builtin_", GCCIntSuffix)>,
       DefaultAttrsIntrinsic<ret_types, param_types, properties>;
 
   /// Hexagon_NonGCC_Intrinsic - Base class for bitcode convertible Hexagon
@@ -130,20 +130,20 @@ Hexagon_Intrinsic<"HEXAGON_prefetch", [], [llvm_ptr_ty], []>;
 // cannot use default attributes.
 let TargetPrefix = "hexagon" in {
   def int_hexagon_L2_loadw_locked :
-  TsukiBuiltin<"__builtin_HEXAGON_L2_loadw_locked">,
+  ClangBuiltin<"__builtin_HEXAGON_L2_loadw_locked">,
   Intrinsic<[llvm_i32_ty], [llvm_ptr_ty],
         [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
   def int_hexagon_L4_loadd_locked :
-  TsukiBuiltin<"__builtin__HEXAGON_L4_loadd_locked">,
+  ClangBuiltin<"__builtin__HEXAGON_L4_loadd_locked">,
   Intrinsic<[llvm_i64_ty], [llvm_ptr_ty],
         [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
 
   def int_hexagon_S2_storew_locked :
-  TsukiBuiltin<"__builtin_HEXAGON_S2_storew_locked">,
+  ClangBuiltin<"__builtin_HEXAGON_S2_storew_locked">,
   Intrinsic<[llvm_i32_ty],
         [llvm_ptr_ty, llvm_i32_ty], [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
   def int_hexagon_S4_stored_locked :
-  TsukiBuiltin<"__builtin_HEXAGON_S4_stored_locked">,
+  ClangBuiltin<"__builtin_HEXAGON_S4_stored_locked">,
   Intrinsic<[llvm_i32_ty],
         [llvm_ptr_ty, llvm_i64_ty], [IntrArgMemOnly, NoCapture<ArgIndex<0>>]>;
 }

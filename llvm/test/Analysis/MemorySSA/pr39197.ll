@@ -134,7 +134,7 @@ define dso_local void @safe_add_func_uint8_t_u_u() {
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 8.0.0 (http://llvm.org/git/tsuki.git 7cda4756fc9713d98fd3513b8df172700f267bad) (http://llvm.org/git/llvm.git 199c0d32e96b646bd8cf6beeaf0f99f8a434b56a)"}
+!0 = !{!"clang version 8.0.0 (http://llvm.org/git/clang.git 7cda4756fc9713d98fd3513b8df172700f267bad) (http://llvm.org/git/llvm.git 199c0d32e96b646bd8cf6beeaf0f99f8a434b56a)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"short", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

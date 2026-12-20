@@ -20,7 +20,7 @@
 #ifndef COMPILER_RT_ARM_FP_ENDIAN_H
 #define COMPILER_RT_ARM_FP_ENDIAN_H
 
-// tsuki-format off
+// clang-format off
 
 #ifdef __BIG_ENDIAN__
 // Big-endian: high words are in lower-numbered registers.

@@ -1,4 +1,4 @@
-// RUN: %tsuki_tysan %s -o %t
+// RUN: %clang_tysan %s -o %t
 // RUN: %run %t 2>&1 | FileCheck --check-prefixes=CHECK,CHECK-CONTINUE %s
 // RUN: %env_tysan_opts=halt_on_error=1 not %run %t 2>&1 | FileCheck --check-prefixes=CHECK,CHECK-HALT %s
 

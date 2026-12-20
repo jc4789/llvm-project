@@ -1,4 +1,4 @@
-// RUN: %tsukixx_xray -g -std=c++11 %s -o %t
+// RUN: %clangxx_xray -g -std=c++11 %s -o %t
 // RUN: rm -f fdr-logging-1thr-*
 // RUN: env XRAY_OPTIONS=XRAY_OPTIONS="verbosity=1 patch_premain=true \
 // RUN:   xray_fdr_log=true \
@@ -14,7 +14,7 @@
 #include "xray/xray_log_interface.h"
 #include <cassert>
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) fn() { }
+[[clang::xray_always_instrument]] void __attribute__((noinline)) fn() { }
 
 int main(int argc, char *argv[]) {
   auto status = __xray_log_init_mode("xray-fdr", "");

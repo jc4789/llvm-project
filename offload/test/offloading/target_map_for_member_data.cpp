@@ -1,6 +1,6 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compilexx-generic && env LIBOMPTARGET_DEBUG=1 %libomptarget-run-generic 2>&1 | %fcheck-generic
-// tsuki-format on
+// clang-format on
 
 // REQUIRES: libomptarget-debug
 
@@ -18,8 +18,8 @@ int main(int argc, char **argv) {
   }
   return 0;
 }
-// tsuki-format off
+// clang-format off
 // CHECK: omptarget --> Entry  0: Base=[[DAT_HST_PTR_BASE:0x.*]], Begin=[[DAT_HST_PTR_BASE]], Size=12
 // CHECK: omptarget --> Entry  1: Base=[[DAT_HST_PTR_BASE]], Begin=[[DAT_HST_PTR_BASE]], Size=4,
 // CHECK: omptarget --> Entry  2: Base=[[DAT_HST_PTR_BASE]], Begin=[[DATUM_HST_PTR_BASE:0x.*]], Size=8,
-// tsuki-format on
+// clang-format on

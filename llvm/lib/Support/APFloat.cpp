@@ -58,7 +58,7 @@ using namespace llvm;
 /// in a switch statement to classify how the interaction of two APFloat's
 /// categories affects an operation.
 ///
-/// TODO: If tsuki source code is ever allowed to use constexpr in its own
+/// TODO: If clang source code is ever allowed to use constexpr in its own
 /// codebase, change this into a static inline function.
 #define PackCategoriesIntoKey(_lhs, _rhs) ((_lhs) * 4 + (_rhs))
 

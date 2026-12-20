@@ -9,7 +9,7 @@
 #include "AppleObjCTrampolineHandler.h"
 #include "AppleThreadPlanStepThroughObjCTrampoline.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Breakpoint/StoppointCallbackContext.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/Module.h"
@@ -34,7 +34,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 
 #include <memory>
 
@@ -344,7 +344,7 @@ bool AppleObjCTrampolineHandler::AppleObjCVTables::InitializeVTableSymbols() {
 
     if (!m_objc_module_sp) {
       for (ModuleSP module_sp : target.GetImages().Modules()) {
-        if (ObjTSukiuageRuntime::Get(*process_sp)
+        if (ObjCLanguageRuntime::Get(*process_sp)
                 ->IsModuleObjCLibrary(module_sp)) {
           m_objc_module_sp = module_sp;
           break;
@@ -406,20 +406,20 @@ bool AppleObjCTrampolineHandler::AppleObjCVTables::RefreshTrampolines(
     Process *process = exe_ctx.GetProcessPtr();
     const ABI *abi = process->GetABI().get();
 
-    TypeSystemTsukiSP scratch_ts_sp =
-        ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+    TypeSystemClangSP scratch_ts_sp =
+        ScratchTypeSystemClang::GetForTarget(process->GetTarget());
     if (!scratch_ts_sp)
       return false;
 
     ValueList argument_values;
     Value input_value;
-    CompilerType tsuki_void_ptr_type =
+    CompilerType clang_void_ptr_type =
         scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
 
     input_value.SetValueType(Value::ValueType::Scalar);
-    // input_value.SetContext (Value::eContextTypeTsukiType,
-    // tsuki_void_ptr_type);
-    input_value.SetCompilerType(tsuki_void_ptr_type);
+    // input_value.SetContext (Value::eContextTypeClangType,
+    // clang_void_ptr_type);
+    input_value.SetCompilerType(clang_void_ptr_type);
     argument_values.PushValue(input_value);
 
     bool success =
@@ -680,7 +680,7 @@ AppleObjCTrampolineHandler::SetupDispatchFunction(Thread &thread,
   {
     std::lock_guard<std::mutex> guard(m_impl_function_mutex);
 
-    // First stage is to make the TsukiUtility to hold our injected function:
+    // First stage is to make the ClangUtility to hold our injected function:
 
     if (!m_impl_code) {
       if (!m_lookup_implementation_function_code.empty()) {
@@ -700,17 +700,17 @@ AppleObjCTrampolineHandler::SetupDispatchFunction(Thread &thread,
       }
 
       // Next make the runner function for our implementation utility function.
-      TypeSystemTsukiSP scratch_ts_sp = ScratchTypeSystemTsuki::GetForTarget(
+      TypeSystemClangSP scratch_ts_sp = ScratchTypeSystemClang::GetForTarget(
           thread.GetProcess()->GetTarget());
       if (!scratch_ts_sp)
         return LLDB_INVALID_ADDRESS;
 
-      CompilerType tsuki_void_ptr_type =
+      CompilerType clang_void_ptr_type =
           scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
       Status error;
 
       impl_function_caller = m_impl_code->MakeFunctionCaller(
-          tsuki_void_ptr_type, dispatch_values, thread_sp, error);
+          clang_void_ptr_type, dispatch_values, thread_sp, error);
       if (error.Fail()) {
         LLDB_LOGF(log,
                   "Error getting function caller for dispatch lookup: \"%s\".",
@@ -838,19 +838,19 @@ AppleObjCTrampolineHandler::GetStepThroughDispatchPlan(Thread &thread,
 
     TargetSP target_sp(thread.CalculateTarget());
 
-    TypeSystemTsukiSP scratch_ts_sp =
-        ScratchTypeSystemTsuki::GetForTarget(*target_sp);
+    TypeSystemClangSP scratch_ts_sp =
+        ScratchTypeSystemClang::GetForTarget(*target_sp);
     if (!scratch_ts_sp)
       return ret_plan_sp;
 
     ValueList argument_values;
     Value void_ptr_value;
-    CompilerType tsuki_void_ptr_type =
+    CompilerType clang_void_ptr_type =
         scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
     void_ptr_value.SetValueType(Value::ValueType::Scalar);
-    // void_ptr_value.SetContext (Value::eContextTypeTsukiType,
-    // tsuki_void_ptr_type);
-    void_ptr_value.SetCompilerType(tsuki_void_ptr_type);
+    // void_ptr_value.SetContext (Value::eContextTypeClangType,
+    // clang_void_ptr_type);
+    void_ptr_value.SetCompilerType(clang_void_ptr_type);
 
     int obj_index;
     int sel_index;
@@ -974,8 +974,8 @@ AppleObjCTrampolineHandler::GetStepThroughDispatchPlan(Thread &thread,
     lldb::addr_t impl_addr = LLDB_INVALID_ADDRESS;
     // If this is a regular dispatch, look up the sel in our addr to sel cache:
     if (isa_addr != LLDB_INVALID_ADDRESS) {
-      ObjTSukiuageRuntime *objc_runtime =
-          ObjTSukiuageRuntime::Get(*thread.GetProcess());
+      ObjCLanguageRuntime *objc_runtime =
+          ObjCLanguageRuntime::Get(*thread.GetProcess());
       assert(objc_runtime != nullptr);
       // We have the address in the ISA pointer of our object, but it might
       // be a masked value, so we need to get the Pointer ISA:
@@ -1024,11 +1024,11 @@ AppleObjCTrampolineHandler::GetStepThroughDispatchPlan(Thread &thread,
       dispatch_values.PushValue(*(argument_values.GetValueAtIndex(sel_index)));
 
       Value flag_value;
-      CompilerType tsuki_int_type =
+      CompilerType clang_int_type =
           scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(
               lldb::eEncodingSint, 32);
       flag_value.SetValueType(Value::ValueType::Scalar);
-      flag_value.SetCompilerType(tsuki_int_type);
+      flag_value.SetCompilerType(clang_int_type);
 
       // We are passing in a sel addr now a string pointer in all cases for now.
       flag_value.GetScalar() = 0;

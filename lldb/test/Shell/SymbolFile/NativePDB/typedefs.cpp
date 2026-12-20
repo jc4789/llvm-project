@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 
 // REQUIRES: system-windows
-// RUN: %build --compiler=tsuki-cl --nodefaultlib -o %t.exe -- %s
+// RUN: %build --compiler=clang-cl --nodefaultlib -o %t.exe -- %s
 // RUN: lldb-test symbols -dump-ast %t.exe | FileCheck %s
 
 namespace A {

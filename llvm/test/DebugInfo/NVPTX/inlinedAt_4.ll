@@ -165,7 +165,7 @@ entry:
 !nvvm.annotations = !{!5, !6, !7, !8}
 !llvm.module.flags = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
 !1 = !DIFile(filename: "t4.cu", directory: "")
 !5 = !{ptr @_Z7kernel1ii, !"kernel", i32 1}
 !6 = !{ptr @_Z7kernel2ii, !"kernel", i32 1}

@@ -1,8 +1,8 @@
 // Check that we can patch and unpatch specific function ids.
 //
-// RUN: %tsukixx_xray -std=c++11 %s -o %t
+// RUN: %clangxx_xray -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t | FileCheck %s
-// RUN: %tsukixx_xray -fno-xray-function-index -std=c++11 %s -o %t
+// RUN: %clangxx_xray -fno-xray-function-index -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false" %run %t | FileCheck %s
 
 // UNSUPPORTED: target-is-mips64,target-is-mips64el
@@ -15,7 +15,7 @@
 
 std::set<int32_t> function_ids;
 
-[[tsuki::xray_never_instrument]] void coverage_handler(int32_t fid,
+[[clang::xray_never_instrument]] void coverage_handler(int32_t fid,
                                                        XRayEntryType) {
   thread_local bool patching = false;
   if (patching) return;
@@ -25,19 +25,19 @@ std::set<int32_t> function_ids;
   patching = false;
 }
 
-[[tsuki::xray_always_instrument]] void baz() {
+[[clang::xray_always_instrument]] void baz() {
   // do nothing!
 }
 
-[[tsuki::xray_always_instrument]] void bar() {
+[[clang::xray_always_instrument]] void bar() {
   baz();
 }
 
-[[tsuki::xray_always_instrument]] void foo() {
+[[clang::xray_always_instrument]] void foo() {
   bar();
 }
 
-[[tsuki::xray_always_instrument]] int main(int argc, char *argv[]) {
+[[clang::xray_always_instrument]] int main(int argc, char *argv[]) {
   __xray_set_handler(coverage_handler);
   assert(__xray_patch() == XRayPatchingStatus::SUCCESS);
   foo();

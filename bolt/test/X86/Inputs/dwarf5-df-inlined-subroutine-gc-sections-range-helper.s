@@ -12,7 +12,7 @@
 # int foo(int val) {
 #   return doStuff2Same(val) + doStuff2(val);
 # }
-# tsuki++ -ffunction-sections -g2 -gdwarf-5 -gsplit-dwarf
+# clang++ -ffunction-sections -g2 -gdwarf-5 -gsplit-dwarf
 	.text
 	.file	"helper.cpp"
 	.section	.text._Z8doStuff2i,"ax",@progbits
@@ -228,7 +228,7 @@ _Z3fooi:                                # @_Z3fooi
 .Linfo_string7:
 	.asciz	"_Z3fooi"                       # string offset=65
 .Linfo_string8:
-	.asciz	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 63dbe7e808d07bdf25bad85301980bc323b0cd64)" # string offset=73
+	.asciz	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 63dbe7e808d07bdf25bad85301980bc323b0cd64)" # string offset=73
 .Linfo_string9:
 	.asciz	"helper.cpp"                    # string offset=174
 .Linfo_string10:
@@ -610,7 +610,7 @@ _Z3fooi:                                # @_Z3fooi
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 63dbe7e808d07bdf25bad85301980bc323b0cd64)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 63dbe7e808d07bdf25bad85301980bc323b0cd64)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

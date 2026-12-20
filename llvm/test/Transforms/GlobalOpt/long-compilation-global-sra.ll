@@ -4,7 +4,7 @@
 ; In bad case it should fail by timeout.
 
 ; Hand-reduced from this example.
-; tsuki++ -mllvm -disable-llvm-optzns
+; clang++ -mllvm -disable-llvm-optzns
 
 ;#include <stdio.h>
 ;
@@ -58,4 +58,4 @@ attributes #0 = { norecurse uwtable }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 10.0.0 "}
+!1 = !{!"clang version 10.0.0 "}

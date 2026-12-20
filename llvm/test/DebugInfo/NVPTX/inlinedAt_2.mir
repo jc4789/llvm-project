@@ -72,7 +72,7 @@
   ; Debug metadata with inlinedAt chains:
   ; foo() is inlined at kernel() line 18
   ; bar() is inlined at foo() line 10, which is inlined at kernel() line 18
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: DebugDirectivesOnly)
   !1 = !DIFile(filename: "t2.cu", directory: "")
   !2 = !{i32 1, !"Debug Info Version", i32 3}
   !3 = distinct !DISubprogram(name: "kernel", linkageName: "_Z6kernelv", scope: !1, file: !1, line: 17, type: !4, scopeLine: 17, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)

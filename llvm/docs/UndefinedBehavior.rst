@@ -123,7 +123,7 @@ We could solve this tension in one of two ways: 1) pick one of the x86/ARM
 semantics for LLVM, which would make the code emitted for the other architecture
 slower; 2) define that case as yielding ``poison``.
 LLVM chose the latter option. For frontends for languages like C or C++
-(e.g., tsuki), they can map shifts in the source program directly to a shift in
+(e.g., clang), they can map shifts in the source program directly to a shift in
 LLVM IR, since the semantics of C and C++ define such shifts as UB.
 For languages that offer strong semantics, they must use the value of the shift
 conditionally, e.g.:

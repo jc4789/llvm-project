@@ -19,7 +19,7 @@ define ptr @t() {
 ; CHECK-NEXT:    bl _objc_claimAutoreleasedReturnValue
 ; CHECK-NEXT:    ldp x29, x30, [sp], #16 ; 16-byte Folded Reload
 ; CHECK-NEXT:    ret
-  %call = call ptr @f() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  %call = call ptr @f() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
   ret ptr %call
 }
 

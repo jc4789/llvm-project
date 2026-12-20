@@ -1,8 +1,8 @@
 // Main executable is uninstrumented, but linked to ASan runtime.
 // Regression test for https://code.google.com/p/address-sanitizer/issues/detail?id=357.
 
-// RUN: %tsukixx -g -O0 %s -c -o %t.o
-// RUN: %tsukixx_asan -g -O0 %t.o -o %t
+// RUN: %clangxx -g -O0 %s -c -o %t.o
+// RUN: %clangxx_asan -g -O0 %t.o -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

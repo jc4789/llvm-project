@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clang_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // Test case for longjumping out of signal handler:
 // https://github.com/google/sanitizers/issues/482

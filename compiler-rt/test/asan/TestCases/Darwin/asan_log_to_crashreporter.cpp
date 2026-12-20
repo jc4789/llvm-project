@@ -8,7 +8,7 @@
 // and that crash is logged via the crash reporter with ASan logs in the
 // Application Specific Information section of the log.
 
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 
 // crash hard so the crashlog is created.
 // RUN: %env_asan_opts=abort_on_error=1 not --crash %run %t > %t.process_output.txt 2>&1

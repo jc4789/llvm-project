@@ -1,7 +1,7 @@
 // Test that we register non-lazy classes by ensuring a +load is called even if
 // the class is never referenced.
 //
-// RUN: %tsuki -c -o %t.o %s
+// RUN: %clang -c -o %t.o %s
 // RUN: %llvm_jitlink -preload libobjc.A.dylib %t.o
 //
 // REQUIRES: jit-compatible-osx-swift-runtime

@@ -4,15 +4,15 @@ add_lldb_tool(lldb-rpc-gen
     server/RPCServerSourceEmitter.cpp
     lldb-rpc-gen.cpp
 
-    TSUKI_LIBS
-      tsukiAST
-      tsukiBasic
-      tsukiCodeGen
-      tsukiFrontend
-      tsukiLex
-      tsukiRewrite
-      tsukiSerialization
-      tsukiTooling
+    CLANG_LIBS
+      clangAST
+      clangBasic
+      clangCodeGen
+      clangFrontend
+      clangLex
+      clangRewrite
+      clangSerialization
+      clangTooling
 
     LINK_COMPONENTS
       Support

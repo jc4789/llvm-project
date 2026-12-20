@@ -1,4 +1,4 @@
-// RUN: %tsukixx_msan -O0 -std=c++11 -g %s -o %t
+// RUN: %clangxx_msan -O0 -std=c++11 -g %s -o %t
 // RUN: %run %t _ 2>&1 | FileCheck %s --check-prefix=CLEAN
 // RUN: not %run %t A 2>&1 | FileCheck %s --check-prefix=A
 // RUN: not %run %t B 2>&1 | FileCheck %s --check-prefix=B

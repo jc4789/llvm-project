@@ -15,7 +15,7 @@ add_lldb_library(lldbPluginSymbolFileDWARF PLUGIN
   DebugNamesDWARFIndex.cpp
   DIERef.cpp
   DWARFASTParser.cpp
-  DWARFASTParserTsuki.cpp
+  DWARFASTParserClang.cpp
   DWARFAttribute.cpp
   DWARFBaseDIE.cpp
   DWARFCompileUnit.cpp
@@ -54,13 +54,13 @@ add_lldb_library(lldbPluginSymbolFileDWARF PLUGIN
     lldbTarget
     lldbUtility
     lldbValueObject
-    lldbPluginObjTSukiuage
+    lldbPluginObjCLanguage
     lldbPluginCPlusPlusLanguage
-    lldbPluginExpressionParserTsuki
-    lldbPluginTypeSystemTsuki
-  TSUKI_LIBS
-    tsukiAST
-    tsukiBasic
+    lldbPluginExpressionParserClang
+    lldbPluginTypeSystemClang
+  CLANG_LIBS
+    clangAST
+    clangBasic
   )
 
 add_dependencies(lldbPluginSymbolFileDWARF

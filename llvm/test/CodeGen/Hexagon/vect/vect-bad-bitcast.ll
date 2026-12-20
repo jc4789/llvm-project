@@ -57,4 +57,4 @@ attributes #2 = { nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"QuIC LLVM Hexagon Tsuki version 3.1"}
+!0 = !{!"QuIC LLVM Hexagon Clang version 3.1"}

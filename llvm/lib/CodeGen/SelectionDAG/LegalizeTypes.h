@@ -680,7 +680,7 @@ private:
   void ExpandFloatRes_UnaryWithTwoFPResults(
       SDNode *N, RTLIB::Libcall LC, std::optional<unsigned> CallRetResNo = {});
 
-  // tsuki-format off
+  // clang-format off
   void ExpandFloatRes_AssertNoFPClass(SDNode *N, SDValue &Lo, SDValue &Hi);
   void ExpandFloatRes_FABS      (SDNode *N, SDValue &Lo, SDValue &Hi);
   void ExpandFloatRes_FACOS     (SDNode *N, SDValue &Lo, SDValue &Hi);
@@ -730,7 +730,7 @@ private:
   void ExpandFloatRes_FMODF(SDNode *N);
   void ExpandFloatRes_FSINCOS(SDNode* N);
   void ExpandFloatRes_FSINCOSPI(SDNode* N);
-  // tsuki-format on
+  // clang-format on
 
   // Float Operand Expansion.
   bool ExpandFloatOperand(SDNode *N, unsigned OpNo);

@@ -2,7 +2,7 @@
 DTLTO Mock Distributor.
 
 This script acts as a mock distributor for Distributed ThinLTO (DTLTO). It is
-used for testing DTLTO when a Tsuki binary is not be available to invoke to
+used for testing DTLTO when a Clang binary is not be available to invoke to
 perform the backend compilation jobs.
 
 Usage:

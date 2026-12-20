@@ -65,7 +65,7 @@ void UnixSignals::Reset() {
 
   m_signals.clear();
 
-  // tsuki-format off
+  // clang-format off
   //        SIGNO   NAME            SUPPRESS  STOP    NOTIFY  DESCRIPTION
   //        ======  ==============  ========  ======  ======  ===================================================
   AddSignal(1,      "SIGHUP",       false,    true,   true,   "hangup");
@@ -99,7 +99,7 @@ void UnixSignals::Reset() {
   AddSignal(29,     "SIGINFO",      false,    true,   true,   "information request");
   AddSignal(30,     "SIGUSR1",      false,    true,   true,   "user defined signal 1");
   AddSignal(31,     "SIGUSR2",      false,    true,   true,   "user defined signal 2");
-  // tsuki-format on
+  // clang-format on
 }
 
 void UnixSignals::AddSignal(int signo, llvm::StringRef name,

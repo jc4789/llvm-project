@@ -5,11 +5,11 @@
      }
    EOF
    echo "struct s;"> mismatch.h
-   tsuki -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
+   clang -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
       -fmodule-format=obj -g -dwarf-ext-refs -fmodules-cache-path=. \
       -fdisable-module-hash mismatch.m -o 1.o
    echo > mismatch.h
-   tsuki -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
+   clang -cc1 -emit-obj -fmodules -fmodule-map-file=modules.modulemap \
       -fmodule-format=obj -g -dwarf-ext-refs -fmodules-cache-path=. \
       -fdisable-module-hash mismatch.m -o /dev/null
 */

@@ -6,7 +6,7 @@
 #
 # A couple of R_390_32s, both at 0 and elsewhere:
 #
-# CHECK: DW_AT_producer [DW_FORM_strp] ( .debug_str[0x00000000] = "tsuki version 3.2 ")
+# CHECK: DW_AT_producer [DW_FORM_strp] ( .debug_str[0x00000000] = "clang version 3.2 ")
 # CHECK: DW_AT_name [DW_FORM_strp] ( .debug_str[0x00000013] = "simple.c")
 #
 # A couple of R_390_64s similarly:
@@ -319,7 +319,7 @@ main:                                   # @main
 	.section	.debug_macinfo,"",@progbits
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	 "tsuki version 3.2 "
+	.asciz	 "clang version 3.2 "
 .Linfo_string1:
 	.asciz	 "simple.c"
 .Linfo_string2:

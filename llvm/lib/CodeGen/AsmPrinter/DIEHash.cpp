@@ -144,7 +144,7 @@ void DIEHash::hashShallowTypeReference(dwarf::Attribute Attribute,
   // and the name of the type.
   addString(Name);
 
-  // Currently DW_TAG_friends are not used by Tsuki, but if they do become so,
+  // Currently DW_TAG_friends are not used by Clang, but if they do become so,
   // here's the relevant spec text to implement:
   //
   // For DW_TAG_friend, if the referenced entry is the DW_TAG_subprogram,

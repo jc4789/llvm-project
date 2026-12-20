@@ -23,7 +23,7 @@ attributes #0 = { nounwind sspstrong "correctly-rounded-divide-sqrt-fp-math"="fa
 !llvm.module.flags = !{!7, !8}
 !llvm.ident = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 4.0.20211223 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 4.0.20211223 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 ; One .debug$S section should contain an S_COMPILE3 record that identifies the
 ; source language and the version of the compiler based on the DICompileUnit.
 ; CHECK: 	.section	.debug$S,"dr"
@@ -42,13 +42,13 @@ attributes #0 = { nounwind sspstrong "correctly-rounded-divide-sqrt-fp-math"="fa
 ; CHECK-NEXT: 	.short	0
 ; CHECK-NEXT: 	.short	0
 ; CHECK-NEXT: 	.short	0
-; CHECK-NEXT: 	.asciz	"tsuki version 4.0.20211223 "  # Null-terminated compiler version string
+; CHECK-NEXT: 	.asciz	"clang version 4.0.20211223 "  # Null-terminated compiler version string
 ; CHECK-NOT:    .short	4412                  # Record kind: S_COMPILE3
-!1 = !DIFile(filename: "D:\5Csrc\5Cscopes\5Cfoo.cpp", directory: "D:\5Csrc\5Cscopes\5Ctsuki")
+!1 = !DIFile(filename: "D:\5Csrc\5Cscopes\5Cfoo.cpp", directory: "D:\5Csrc\5Cscopes\5Cclang")
 !2 = !{}
 !7 = !{i32 2, !"CodeView", i32 1}
 !8 = !{i32 2, !"Debug Info Version", i32 3}
-!9 = !{!"tsuki version 4.0.20211223 "}
+!9 = !{!"clang version 4.0.20211223 "}
 !10 = distinct !DISubprogram(name: "foo", linkageName: "\01?foo@@YAHXZ", scope: !1, file: !1, line: 1, type: !11, isLocal: false, isDefinition: true, scopeLine: 1, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)
 !11 = !DISubroutineType(types: !12)
 !12 = !{!13}
@@ -56,6 +56,6 @@ attributes #0 = { nounwind sspstrong "correctly-rounded-divide-sqrt-fp-math"="fa
 !14 = !DILocation(line: 2, scope: !10)
 
 ; CODEVIEW:      S_COMPILE3 [size = 56]
-; CODEVIEW-NEXT: machine = intel pentium 3, Ver = tsuki version 4.0.20211223 , language = c++
+; CODEVIEW-NEXT: machine = intel pentium 3, Ver = clang version 4.0.20211223 , language = c++
 ; Backend version is based off of compiler version building this which is variable
 ; CODEVIEW-NEXT:   frontend = 4.0.65535.0, backend = 

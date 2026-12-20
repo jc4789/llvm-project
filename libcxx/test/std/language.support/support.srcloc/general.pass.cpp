@@ -28,7 +28,7 @@ ASSERT_NOEXCEPT(std::source_location::current());
 // Note: the standard doesn't strictly require the particular values asserted
 // here, but does "suggest" them.  Additional tests for details of how the
 // implementation of current() chooses which location to report for more complex
-// scenarios are in the Tsuki test-suite, and not replicated here.
+// scenarios are in the Clang test-suite, and not replicated here.
 
 // A default-constructed value.
 constexpr std::source_location empty;

@@ -63,7 +63,7 @@ def unique_string_match(yourentry, list):
 
 def is_supported_on_platform(category, platform, compiler_path):
     if category == "dwo":
-        # -gsplit-dwarf is not implemented by tsuki on Windows.
+        # -gsplit-dwarf is not implemented by clang on Windows.
         return platform in ["linux", "freebsd"]
     elif category == "dsym":
         return platform in ["darwin", "macosx", "ios", "watchos", "tvos", "bridgeos"]
@@ -71,7 +71,7 @@ def is_supported_on_platform(category, platform, compiler_path):
         # First, check to see if the platform can even support gmodules.
         if platform not in ["darwin", "macosx", "ios", "watchos", "tvos", "bridgeos"]:
             return False
-        return gmodules.is_compiler_tsuki_with_gmodules(compiler_path)
+        return gmodules.is_compiler_clang_with_gmodules(compiler_path)
     elif category == "pdb":
         return platform == "windows"
     return True

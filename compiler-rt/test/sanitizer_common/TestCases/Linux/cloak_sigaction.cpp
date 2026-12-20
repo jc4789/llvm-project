@@ -1,7 +1,7 @@
 // UNSUPPORTED: android
 // UNSUPPORTED: hwasan
 
-// RUN: %tsukixx -O0 %s -o %t
+// RUN: %clangxx -O0 %s -o %t
 
 // Sanitizer signal handler not installed; custom signal handler installed
 // RUN: %env_tool_opts=handle_segv=0:cloak_sanitizer_signal_handlers=false not %run %t 2>&1 | FileCheck %s --check-prefixes=DEFAULT,CUSTOM

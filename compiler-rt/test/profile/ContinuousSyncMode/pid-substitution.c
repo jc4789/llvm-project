@@ -3,9 +3,9 @@
 // RUN: rm -rf %t.dir && mkdir -p %t.dir
 //
 // Note: %%p is needed here, not %p, because of lit's path substitution.
-// RUN: %tsuki_profgen=%t.dir/-%%p -fprofile-continuous -o %t.exe %s
+// RUN: %clang_profgen=%t.dir/-%%p -fprofile-continuous -o %t.exe %s
 // RUN: %run %t.exe
-// RUN: %tsuki_pgogen -fprofile-continuous -o %t.exe %s
+// RUN: %clang_pgogen -fprofile-continuous -o %t.exe %s
 // RUN: env LLVM_PROFILE_FILE="%t.dir/%c-%%p" %run %t.exe
 
 #include <stdlib.h>

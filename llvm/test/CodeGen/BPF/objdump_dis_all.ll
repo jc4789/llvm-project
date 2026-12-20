@@ -9,7 +9,7 @@
 ;     return 0;
 ;   }
 ; Compilation flag:
-;  tsuki -target bpf -O2 -S -emit-llvm t.c
+;  clang -target bpf -O2 -S -emit-llvm t.c
 
 @g = dso_local local_unnamed_addr global i64 4293925499, align 8
 @h = dso_local local_unnamed_addr global i64 4293926779, align 8

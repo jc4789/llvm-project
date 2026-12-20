@@ -3,7 +3,7 @@
 // tests both zero-initialized (__thread_bss) and non-zero-initialized
 // (__thread_data) secitons.
 //
-// RUN: %tsuki -c -o %t %s
+// RUN: %clang -c -o %t %s
 // RUN: %llvm_jitlink %t
 
   .section  __TEXT,__text,regular,pure_instructions

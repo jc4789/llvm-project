@@ -2,7 +2,7 @@
 # 		the purpose of creating an overflowed dwo section.
 #       The code is not further modified after being compiled.
 # 
-# tsuki -g -S -gsplit-dwarf -gdwarf-5 main.c
+# clang -g -S -gsplit-dwarf -gdwarf-5 main.c
 #
 # #include <stdio.h>
 # 
@@ -111,7 +111,7 @@ main:                                   # @main
 .Linfo_string1:
 	.asciz	"int"                           # string offset=5
 .Linfo_string2:
-	.asciz	"tsuki version 11.1.0 (https://github.com/llvm/llvm-project.git 1a0dc1e010bf5c8034bd4a53340fc0dc3e90549a)" # string offset=9
+	.asciz	"clang version 11.1.0 (https://github.com/llvm/llvm-project.git 1a0dc1e010bf5c8034bd4a53340fc0dc3e90549a)" # string offset=9
 .Linfo_string3:
 	.asciz	"main.c"                        # string offset=114
 .Linfo_string4:
@@ -230,7 +230,7 @@ main:                                   # @main
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 11.1.0 (https://github.com/llvm/llvm-project.git 1a0dc1e010bf5c8034bd4a53340fc0dc3e90549a)"
+	.ident	"clang version 11.1.0 (https://github.com/llvm/llvm-project.git 1a0dc1e010bf5c8034bd4a53340fc0dc3e90549a)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym hello

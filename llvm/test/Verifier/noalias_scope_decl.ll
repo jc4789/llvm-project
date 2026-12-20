@@ -51,7 +51,7 @@ attributes #1 = { inaccessiblememonly nounwind }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki"}
+!1 = !{!"clang"}
 !2 = !{!3}
 !3 = distinct !{!3, !4, !"test: pA"}
 !4 = distinct !{!4, !"test"}

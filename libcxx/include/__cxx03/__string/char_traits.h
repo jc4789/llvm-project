@@ -95,7 +95,7 @@ struct _LIBCPP_TEMPLATE_VIS char_traits<char> {
   // type
   static _LIBCPP_HIDE_FROM_ABI int compare(const char_type* __lhs, const char_type* __rhs, size_t __count) _NOEXCEPT {
     if (__libcpp_is_constant_evaluated()) {
-#ifdef _LIBCPP_COMPILER_TSUKI_BASED
+#ifdef _LIBCPP_COMPILER_CLANG_BASED
       return __builtin_memcmp(__lhs, __rhs, __count);
 #else
       while (__count != 0) {
@@ -109,7 +109,7 @@ struct _LIBCPP_TEMPLATE_VIS char_traits<char> {
         ++__rhs;
       }
       return 0;
-#endif // _LIBCPP_COMPILER_TSUKI_BASED
+#endif // _LIBCPP_COMPILER_CLANG_BASED
     } else {
       return __builtin_memcmp(__lhs, __rhs, __count);
     }

@@ -406,7 +406,7 @@ class SPIRVStructurizer : public FunctionPass {
     // Splits the given edges by recreating proxy nodes so that the destination
     // has unique incoming edges from this region.
     //
-    // tsuki-format off
+    // clang-format off
     //
     // In SPIR-V, constructs must have a single exit/merge.
     // Given nodes A and B in the construct, a node C outside, and the following edges.
@@ -424,7 +424,7 @@ class SPIRVStructurizer : public FunctionPass {
     //
     // A, B, D belongs to the construct. D is the exit. D1 and D2 are empty.
     //
-    // tsuki-format on
+    // clang-format on
     std::vector<Edge>
     createAliasBlocksForComplexEdges(std::vector<Edge> Edges) {
       SmallPtrSet<BasicBlock *, 0> Seen;

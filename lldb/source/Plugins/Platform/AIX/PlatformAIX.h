@@ -10,7 +10,7 @@
 #define LLDB_SOURCE_PLUGINS_PLATFORM_AIX_PLATFORMAIX_H
 
 #include "Plugins/Platform/POSIX/PlatformPOSIX.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 namespace lldb_private::platform_aix {
 
@@ -60,7 +60,7 @@ public:
   std::vector<ArchSpec> m_supported_architectures;
 
 private:
-  std::unique_ptr<TypeSystemTsuki> m_type_system_up;
+  std::unique_ptr<TypeSystemClang> m_type_system_up;
 };
 
 } // namespace lldb_private::platform_aix

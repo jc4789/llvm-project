@@ -384,7 +384,7 @@ class StdVectorSynthProvider:
 
                 # if we have a struct (or other data type that the compiler pads to native word size)
                 # this check might fail, unless the sizeof() we get is itself incremented to take the
-                # padding bytes into account - on current tsuki it looks like
+                # padding bytes into account - on current clang it looks like
                 # this is the case
                 num_children = finish_val - start_val
                 if (num_children % self.data_size) != 0:

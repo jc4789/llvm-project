@@ -1,11 +1,11 @@
-// RUN: %tsukixx_asan -O0 -mllvm -asan-instrument-dynamic-allocas %s -o %t
+// RUN: %clangxx_asan -O0 -mllvm -asan-instrument-dynamic-allocas %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 //
 
 #include "defines.h"
 #include <assert.h>
 #include <stdint.h>
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #  include <malloc.h>
 #endif
 
@@ -15,7 +15,7 @@ struct A {
 };
 
 ATTRIBUTE_NOINLINE void foo(int index, int len) {
-#if !defined(_MSC_VER) || defined(__tsuki__)
+#if !defined(_MSC_VER) || defined(__clang__)
   volatile struct A str[len] ATTRIBUTE_ALIGNED(32);
 #else
   volatile struct A *str = (volatile struct A *)_alloca(len * sizeof(struct A));

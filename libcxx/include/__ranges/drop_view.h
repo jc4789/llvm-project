@@ -257,7 +257,7 @@ struct __fn {
     auto __clamped = std::min<_Dist>(__dist, std::forward<_Np>(__n));
     return _RawRange(ranges::begin(__rng) + __clamped, ranges::end(__rng), std::__to_unsigned_like(__dist - __clamped));
   }
-  // tsuki-format off
+  // clang-format off
 #if _LIBCPP_STD_VER >= 23
   // [range.drop.overview]: the `repeat_view` "_RawRange models sized_range" case.
   template <class _Range,
@@ -282,7 +282,7 @@ struct __fn {
     -> decltype(      _LIBCPP_AUTO_CAST(std::forward<_Range>(__range)))
     { return          _LIBCPP_AUTO_CAST(std::forward<_Range>(__range)); }
 #endif
-  // tsuki-format on
+  // clang-format on
 
   // [range.drop.overview]: the "otherwise" case.
   template <class _Range, convertible_to<range_difference_t<_Range>> _Np, class _RawRange = remove_cvref_t<_Range>>

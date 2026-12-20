@@ -67,7 +67,7 @@ set(GWP_ASAN_OPTIONS_PARSER_CFLAGS
 
 foreach(arch ${GWP_ASAN_SUPPORTED_ARCH})
   add_compiler_rt_runtime(
-    tsuki_rt.gwp_asan
+    clang_rt.gwp_asan
     STATIC
     ARCHS ${arch}
     SOURCES ${GWP_ASAN_SOURCES}

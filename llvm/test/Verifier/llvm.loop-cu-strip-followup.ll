@@ -1,10 +1,10 @@
 ; RUN: llvm-as < %s -o - | llvm-dis - | FileCheck %s
 
-; The loop metadata in this test is similar to the output from tsuki for
+; The loop metadata in this test is similar to the output from clang for
 ; code like the this:
 ; 
-;     #pragma tsuki loop unroll_count(4)
-;     #pragma tsuki loop vectorize(assume_safety)
+;     #pragma clang loop unroll_count(4)
+;     #pragma clang loop vectorize(assume_safety)
 ;     for(int i = 0; i < n; i++)
 ;       ...
 ;

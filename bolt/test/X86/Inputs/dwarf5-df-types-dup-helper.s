@@ -1,4 +1,4 @@
-# tsuki++ -gsplit-dwarf -g2 -gdwarf-5 -gpubnames -fdebug-types-section -fdebug-compilation-dir='.'
+# clang++ -gsplit-dwarf -g2 -gdwarf-5 -gpubnames -fdebug-types-section -fdebug-compilation-dir='.'
 # header.h
 # struct Foo2a {
 #   char *c1;
@@ -221,7 +221,7 @@ fooint:
 .Linfo_string11:
 	.asciz	"Foo2a"                         # string offset=52
 .Linfo_string12:
-	.asciz	"tsuki version 18.0.0"          # string offset=58
+	.asciz	"clang version 18.0.0"          # string offset=58
 .Linfo_string13:
 	.asciz	"helper.cpp"                    # string offset=79
 .Linfo_string14:
@@ -497,7 +497,7 @@ fooint:
 	.quad	fooint
 	.quad	.Lfunc_begin0
 .Ldebug_addr_end0:
-	.ident	"tsuki version 18.0.0"
+	.ident	"clang version 18.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -1,6 +1,6 @@
-/// FIXME llvm-mc is used instead of tsuki because we need a recent change in
+/// FIXME llvm-mc is used instead of clang because we need a recent change in
 /// the RISC-V MC layer (D153260). Once that one is released, we can switch to
-/// tsuki. (Note that the pre-merge check buildbots use the system's tsuki).
+/// clang. (Note that the pre-merge check buildbots use the system's clang).
 // RUN: llvm-mc -triple riscv64 -mattr=+c -filetype obj -o %t.o %s
 // RUN: ld.lld -o %t %t.o
 // RUN: llvm-bolt --print-cfg --print-only=_start -o %t.bolt %t 2>&1 | FileCheck %s

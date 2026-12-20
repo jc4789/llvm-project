@@ -1,5 +1,5 @@
-// RUN: %tsuki_cl_asan -Od %p/../dll_host.cpp -Fe%t
-// RUN: %tsuki_cl_asan -LD -O2 %s -Fe%t.dll
+// RUN: %clang_cl_asan -Od %p/../dll_host.cpp -Fe%t
+// RUN: %clang_cl_asan -LD -O2 %s -Fe%t.dll
 // RUNX: %run %t %t.dll 2>&1 | FileCheck %s
 
 // Check that ASan does not CHECK fail when SEH is used around a crash from a

@@ -1251,8 +1251,8 @@ enum PathType {
   ePathTypeLLDBTempSystemDir,
   /// The LLDB temp directory for this system, NOT cleaned up on a process exit.
   ePathTypeGlobalLLDBTempSystemDir,
-  /// Find path to Tsuki builtin headers
-  ePathTypeTsukiDir
+  /// Find path to Clang builtin headers
+  ePathTypeClangDir
 };
 
 /// Kind of member function.
@@ -1543,7 +1543,7 @@ enum DebuggerBroadcastBit {
 enum Severity {
   eSeverityError,
   eSeverityWarning,
-  eSeverityInfo, // Equivalent to Remark used in tsuki.
+  eSeverityInfo, // Equivalent to Remark used in clang.
 };
 
 /// Callback return value, indicating whether it handled printing the

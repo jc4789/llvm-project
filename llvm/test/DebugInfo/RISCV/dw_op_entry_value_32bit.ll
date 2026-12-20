@@ -10,7 +10,7 @@
 ;;   return b;
 ;; }
 ;; Using command:
-;; tsuki -g -O2 -target riscv32-linux-gnu m.c -c -S -emit-llvm
+;; clang -g -O2 -target riscv32-linux-gnu m.c -c -S -emit-llvm
 ;; Confirm that info from callSites attribute is used as entry_value in DIExpression.
 
 ;; Test riscv32:
@@ -44,12 +44,12 @@ declare !dbg !30 i32 @fn1(i32 noundef, i32 noundef, i32 noundef)
 !llvm.module.flags = !{!2, !3, !4}
 !llvm.ident = !{!5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "m.c", directory: ".")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 1, !"wchar_size", i32 4}
-!5 = !{!"tsuki"}
+!5 = !{!"clang"}
 !14 = distinct !DISubprogram(name: "fn2", scope: !1, file: !1, line: 2, type: !15, scopeLine: 2, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !18)
 !15 = !DISubroutineType(types: !16)
 !16 = !{!17, !17, !17, !17}

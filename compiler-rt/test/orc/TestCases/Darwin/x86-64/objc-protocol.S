@@ -1,7 +1,7 @@
 // Test that we register protocol metadata. Without registration, messaging
 // a protocol metatype object crashes.
 //
-// RUN: %tsuki -c -o %t.o %s
+// RUN: %clang -c -o %t.o %s
 // RUN: %llvm_jitlink -preload libobjc.A.dylib %t.o
 //
 // REQUIRES: jit-compatible-osx-swift-runtime

@@ -1462,7 +1462,7 @@ public:
 
 void mlir::arith::populateArithToSPIRVPatterns(
     const SPIRVTypeConverter &typeConverter, RewritePatternSet &patterns) {
-  // tsuki-format off
+  // clang-format off
   patterns.add<
     ConstantCompositeOpPattern,
     ConstantScalarOpPattern,
@@ -1539,7 +1539,7 @@ void mlir::arith::populateArithToSPIRVPatterns(
     spirv::ElementwiseOpPattern<arith::MinSIOp, spirv::CLSMinOp>,
     spirv::ElementwiseOpPattern<arith::MinUIOp, spirv::CLUMinOp>
   >(typeConverter, patterns.getContext());
-  // tsuki-format on
+  // clang-format on
 
   // Give CmpFOpNanKernelPattern a higher benefit so it can prevail when Kernel
   // capability is available.

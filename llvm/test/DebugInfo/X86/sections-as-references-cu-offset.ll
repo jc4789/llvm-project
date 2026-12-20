@@ -21,7 +21,7 @@
 !2 = !DIFile(filename: "tu1.cpp", directory: "/dir")
 !3 = !DICompositeType(tag: DW_TAG_structure_type, name: "foo", file: !2, line: 1, size: 8, align: 8, elements: !4, identifier: "_ZTS3foo")
 !4 = !{}
-!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "tsuki", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !6, globals: !7, imports: !4)
+!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "clang", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, retainedTypes: !6, globals: !7, imports: !4)
 !6 = !{!3}
 !7 = !{!0}
 !8 = !{i32 1, !"Debug Info Version", i32 3}

@@ -53,7 +53,7 @@ void expect_mangling(const std::type_info& info, std::string expected_name) {
 }
 
 // Mangling names are really long, but splitting it up into multiple lines doesn't make it any more readable
-// tsuki-format off
+// clang-format off
 int main(int, char**) {
   // self-test inline namespace recovery
   assert(get_std_inline_namespace_mangling(typeid(std::__name::ns_mangling)) == "NSt6__name");

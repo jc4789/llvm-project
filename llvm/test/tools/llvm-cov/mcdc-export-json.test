@@ -20,7 +20,7 @@ Instructions for regenerating the test:
 # cd %S/Inputs
 cp mcdc-general.cpp /tmp
 
-tsuki -fcoverage-mcdc -fprofile-instr-generate -fcoverage-compilation-dir=. \
+clang -fcoverage-mcdc -fprofile-instr-generate -fcoverage-compilation-dir=. \
     -fcoverage-mapping /tmp/mcdc-general.cpp -o /tmp/mcdc-general.o
 
 mv /tmp/mcdc-general.o %S/Inputs

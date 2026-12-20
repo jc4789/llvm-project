@@ -38,21 +38,21 @@ Crashing Bugs
 
 More often than not, bugs in the compiler cause it to crash---often due to
 an assertion failure of some sort. The most important piece of the puzzle
-is to figure out if it is crashing in the Tsuki front-end or if it is one of
+is to figure out if it is crashing in the Clang front-end or if it is one of
 the LLVM libraries (e.g., the optimizer or code generator) that has
 problems.
 
 To identify the crashing component (the front-end, middle-end
-optimizer, or backend code generator), run the ``tsuki`` command line as you
+optimizer, or backend code generator), run the ``clang`` command line as you
 were when the crash occurred, but with the following extra command line
 options:
 
-* ``-emit-llvm -Xtsuki -disable-llvm-passes``: If ``tsuki`` still crashes when
+* ``-emit-llvm -Xclang -disable-llvm-passes``: If ``clang`` still crashes when
   passed these options (which disable the optimizer and code generator), then
   the crash is in the front-end. Jump ahead to :ref:`front-end bugs
   <frontend-crash>`.
 
-* ``-emit-llvm``: If ``tsuki`` crashes with this option (which disables
+* ``-emit-llvm``: If ``clang`` crashes with this option (which disables
   the code generator), you've found a middle-end optimizer bug. Jump ahead to
   :ref:`middle-end bugs <middleend-crash>`.
 
@@ -64,22 +64,22 @@ options:
 Front-end bugs
 --------------
 
-On a ``tsuki`` crash, the compiler will dump a preprocessed file and a script
-to replay the ``tsuki`` command. For example, you should see something like
+On a ``clang`` crash, the compiler will dump a preprocessed file and a script
+to replay the ``clang`` command. For example, you should see something like
 
 .. code-block:: text
 
    PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT:
    Preprocessed source(s) and associated run script(s) are located at:
-   tsuki: note: diagnostic msg: /tmp/foo-xxxxxx.c
-   tsuki: note: diagnostic msg: /tmp/foo-xxxxxx.sh
+   clang: note: diagnostic msg: /tmp/foo-xxxxxx.c
+   clang: note: diagnostic msg: /tmp/foo-xxxxxx.sh
 
 The `creduce <https://github.com/csmith-project/creduce>`_ tool helps to
 reduce the preprocessed file down to the smallest amount of code that still
 replicates the problem. You're encouraged to use creduce to reduce the code
 to make the developers' lives easier. The
-``tsuki/utils/creduce-tsuki-crash.py`` script can be used on the files
-that tsuki dumps to help with automating creating a test to check for the
+``clang/utils/creduce-clang-crash.py`` script can be used on the files
+that clang dumps to help with automating creating a test to check for the
 compiler crash.
 
 `cvise <https://github.com/marxin/cvise>`_ is an alternative to ``creduce``.
@@ -90,7 +90,7 @@ Middle-end optimization bugs
 ----------------------------
 
 If you find that a bug crashes in the optimizer, compile your test-case to a
-``.bc`` file by passing "``-emit-llvm -O1 -Xtsuki -disable-llvm-passes -c -o
+``.bc`` file by passing "``-emit-llvm -O1 -Xclang -disable-llvm-passes -c -o
 foo.bc``". The ``-O1`` is important because ``-O0`` adds the ``optnone``
 function attribute to all functions and many passes don't run on ``optnone``
 functions. Then run:
@@ -140,9 +140,9 @@ which should produce reduced IR that reproduces the crash.
 Backend code generator bugs
 ---------------------------
 
-If you find a bug that crashes tsuki in the code generator, compile your
+If you find a bug that crashes clang in the code generator, compile your
 source file to a ``.bc`` file by passing "``-emit-llvm -c -o foo.bc``" to
-tsuki (in addition to the options you already pass).  Once you have
+clang (in addition to the options you already pass).  Once you have
 ``foo.bc``, one of the following commands should fail:
 
 #. ``llc foo.bc``
@@ -222,12 +222,12 @@ that llvm-reduce emits.
 Miscompilations
 ===============
 
-If tsuki successfully produces an executable, but that executable doesn't run
+If clang successfully produces an executable, but that executable doesn't run
 right, this is either a bug in the code or a bug in the compiler. The first
 thing to check is to make sure it is not using undefined behavior (e.g.,
 reading a variable before it is defined). In particular, check to see if the
 program is clean under various `sanitizers
-<https://github.com/google/sanitizers>`_ (e.g., ``tsuki
+<https://github.com/google/sanitizers>`_ (e.g., ``clang
 -fsanitize=undefined,address``) and `valgrind <http://valgrind.org/>`_. Many
 "LLVM bugs" that we have chased down ended up being bugs in the program being
 compiled, not LLVM.

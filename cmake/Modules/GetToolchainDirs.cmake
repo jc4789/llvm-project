@@ -1,17 +1,17 @@
-# Determine the subdirectory relative to Tsuki's resource dir/installation
+# Determine the subdirectory relative to Clang's resource dir/installation
 # prefix where to install target-specific libraries, to be found by the
-# Tsuki/Flang driver. This was adapted from Compiler-RT's mechanism to find the
-# path for libtsuki_rt.builtins.a.
+# Clang/Flang driver. This was adapted from Compiler-RT's mechanism to find the
+# path for libclang_rt.builtins.a.
 #
 # Compiler-RT has two mechanisms for the path (simplified):
 #
-# * LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF: lib/${oslibname}/libtsuki_rt.builtins-${arch}.a
-# * LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON : lib/${triple}/libtsuki_rt.builtins.a
+# * LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF: lib/${oslibname}/libclang_rt.builtins-${arch}.a
+# * LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON : lib/${triple}/libclang_rt.builtins.a
 #
 # LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON is the newer scheme, but the old one is
-# currently still used by default for some platforms such as Windows. Tsuki
+# currently still used by default for some platforms such as Windows. Clang
 # looks for which of the files exist before passing the path to the linker.
-# Hence, the directories have to match what Tsuki is looking for, which is done
+# Hence, the directories have to match what Clang is looking for, which is done
 # in ToolChain::getArchSpecificLibPaths(..), ToolChain::getRuntimePath(),
 # ToolChain::getCompilerRTPath(), and ToolChain::getCompilerRT(..), not entirely
 # consistent between these functions, overrides in different toolchains, and
@@ -60,7 +60,7 @@ function (get_toolchain_module_subdir outvar)
 endfunction ()
 
 
-# Corresponds to Tsuki's ToolChain::getOSLibName(). Adapted from Compiler-RT.
+# Corresponds to Clang's ToolChain::getOSLibName(). Adapted from Compiler-RT.
 function (get_toolchain_os_dirname outvar)
   if (ANDROID)
     # The CMAKE_SYSTEM_NAME for Android is "Android", but the OS is Linux and the
@@ -126,7 +126,7 @@ function(get_runtimes_target_libdir_common default_target_triple arch variable)
 endfunction()
 
 
-# Corresponds to Tsuki's ToolChain::getRuntimePath().
+# Corresponds to Clang's ToolChain::getRuntimePath().
 function (get_toolchain_target_dirname outvar)
   string(FIND "${LLVM_TARGET_TRIPLE}" "-" dash_index)
   if (dash_index EQUAL "-1")

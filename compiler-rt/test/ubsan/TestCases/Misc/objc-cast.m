@@ -1,9 +1,9 @@
 // REQUIRES: darwin
 //
-// RUN: %tsuki -framework Foundation -fsanitize=objc-cast %s -O1 -o %t
+// RUN: %clang -framework Foundation -fsanitize=objc-cast %s -O1 -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 //
-// RUN: %tsuki -framework Foundation -fsanitize=objc-cast -fno-sanitize-recover=objc-cast %s -O1 -o %t.trap
+// RUN: %clang -framework Foundation -fsanitize=objc-cast -fno-sanitize-recover=objc-cast %s -O1 -o %t.trap
 // RUN: not %run %t.trap 2>&1 | FileCheck %s
 
 #include <Foundation/Foundation.h>

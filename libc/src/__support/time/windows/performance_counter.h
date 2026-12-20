@@ -22,7 +22,7 @@ LIBC_INLINE long long get_ticks_per_second() {
   // as required by cache coherence.
   auto freq = frequency.load(cpp::MemoryOrder::RELAXED);
   if (!freq) {
-    [[tsuki::uninitialized]] LARGE_INTEGER buffer;
+    [[clang::uninitialized]] LARGE_INTEGER buffer;
     // On systems that run Windows XP or later, the function will always
     // succeed and will thus never return zero.
     ::QueryPerformanceFrequency(&buffer);

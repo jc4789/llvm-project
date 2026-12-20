@@ -1,4 +1,4 @@
-// RUN: %tsuki_hwasan -O0 %s -o %t
+// RUN: %clang_hwasan -O0 %s -o %t
 // RUN: %env_hwasan_opts=malloc_bisect_left=0,malloc_bisect_right=0          not %run %t 2>&1 | \
 // RUN:     FileCheck %s --check-prefix=CRASH
 // RUN: %env_hwasan_opts=malloc_bisect_left=1000,malloc_bisect_right=999         %run %t 2>&1

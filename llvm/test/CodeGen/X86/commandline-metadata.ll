@@ -4,10 +4,10 @@
 
 ; CHECK: .section .GCC.command.line,"MS",@progbits,1
 ; CHECK-NEXT: .zero 1
-; CHECK-NEXT: .ascii "tsuki -command -line"
+; CHECK-NEXT: .ascii "clang -command -line"
 ; CHECK-NEXT: .zero 1
 ; CHECK-NEXT: .ascii "something else"
 ; CHECK-NEXT: .zero 1
 !llvm.commandline = !{!0, !1}
-!0 = !{!"tsuki -command -line"}
+!0 = !{!"clang -command -line"}
 !1 = !{!"something else"}

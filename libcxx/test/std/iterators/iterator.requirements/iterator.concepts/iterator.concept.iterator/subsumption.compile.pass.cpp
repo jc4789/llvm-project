@@ -13,7 +13,7 @@
 
 #include <iterator>
 
-// tsuki-format off
+// clang-format off
 template<std::weakly_incrementable>
 constexpr bool check_subsumption() {
   return false;
@@ -23,6 +23,6 @@ template<std::input_or_output_iterator>
 constexpr bool check_subsumption() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_subsumption<int*>());

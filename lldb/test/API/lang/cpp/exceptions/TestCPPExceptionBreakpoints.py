@@ -21,7 +21,7 @@ class CPPBreakpointTestCase(TestBase):
 
     @expectedFailureAll(
         oslist=["windows"],
-        bugnumber="llvm.org/pr24538, tsuki-cl does not support throw or catch",
+        bugnumber="llvm.org/pr24538, clang-cl does not support throw or catch",
     )
     @expectedFailureAll(archs=["arm64e"])
     def test(self):

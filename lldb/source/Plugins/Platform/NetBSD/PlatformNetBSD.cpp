@@ -209,9 +209,9 @@ CompilerType PlatformNetBSD::GetSiginfoType(const llvm::Triple &triple) {
   {
     std::lock_guard<std::mutex> guard(m_mutex);
     if (!m_type_system)
-      m_type_system = std::make_shared<TypeSystemTsuki>("siginfo", triple);
+      m_type_system = std::make_shared<TypeSystemClang>("siginfo", triple);
   }
-  TypeSystemTsuki *ast = m_type_system.get();
+  TypeSystemClang *ast = m_type_system.get();
 
   // generic types
   CompilerType int_type = ast->GetBasicType(eBasicTypeInt);
@@ -227,16 +227,16 @@ CompilerType PlatformNetBSD::GetSiginfoType(const llvm::Triple &triple) {
   CompilerType &lwpid_type = int_type;
 
   CompilerType sigval_type = ast->CreateRecordType(
-      nullptr, OptionalTsukiModuleID(), "__lldb_sigval_t",
-      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalClangModuleID(), "__lldb_sigval_t",
+      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(sigval_type);
   ast->AddFieldToRecordType(sigval_type, "sival_int", int_type, 0);
   ast->AddFieldToRecordType(sigval_type, "sival_ptr", voidp_type, 0);
   ast->CompleteTagDeclarationDefinition(sigval_type);
 
   CompilerType ptrace_option_type = ast->CreateRecordType(
-      nullptr, OptionalTsukiModuleID(), "",
-      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalClangModuleID(), "",
+      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(ptrace_option_type);
   ast->AddFieldToRecordType(ptrace_option_type, "_pe_other_pid", pid_type, 0);
   ast->AddFieldToRecordType(ptrace_option_type, "_pe_lwp", lwpid_type, 0);
@@ -244,14 +244,14 @@ CompilerType PlatformNetBSD::GetSiginfoType(const llvm::Triple &triple) {
 
   // siginfo_t
   CompilerType siginfo_type = ast->CreateRecordType(
-      nullptr, OptionalTsukiModuleID(), "__lldb_siginfo_t",
-      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalClangModuleID(), "__lldb_siginfo_t",
+      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(siginfo_type);
 
   // struct _ksiginfo
   CompilerType ksiginfo_type = ast->CreateRecordType(
-      nullptr, OptionalTsukiModuleID(), "",
-      llvm::to_underlying(tsuki::TagTypeKind::Struct), lldb::eLanguageTypeC);
+      nullptr, OptionalClangModuleID(), "",
+      llvm::to_underlying(clang::TagTypeKind::Struct), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(ksiginfo_type);
   ast->AddFieldToRecordType(ksiginfo_type, "_signo", int_type, 0);
   ast->AddFieldToRecordType(ksiginfo_type, "_code", int_type, 0);
@@ -263,8 +263,8 @@ CompilerType PlatformNetBSD::GetSiginfoType(const llvm::Triple &triple) {
 
   // union used to hold the signal data
   CompilerType union_type = ast->CreateRecordType(
-      nullptr, OptionalTsukiModuleID(), "",
-      llvm::to_underlying(tsuki::TagTypeKind::Union), lldb::eLanguageTypeC);
+      nullptr, OptionalClangModuleID(), "",
+      llvm::to_underlying(clang::TagTypeKind::Union), lldb::eLanguageTypeC);
   ast->StartTagDeclarationDefinition(union_type);
 
   ast->AddFieldToRecordType(

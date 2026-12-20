@@ -2,7 +2,7 @@ add_lldb_library(lldbPluginSymbolFileNativePDB
   CodeViewRegisterMapping.cpp
   CompileUnitIndex.cpp
   DWARFLocationExpression.cpp
-  PdbAstBuilderTsuki.cpp
+  PdbAstBuilderClang.cpp
   PdbFPOProgramToDWARFExpression.cpp
   PdbIndex.cpp
   PdbSymUid.cpp
@@ -19,9 +19,9 @@ add_lldb_library(lldbPluginSymbolFileNativePDB
     lldbCore
     lldbSymbol
     lldbUtility
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
     lldbPluginObjectFilePDB
-  TSUKI_LIBS
-    tsukiAST
-    tsukiLex
+  CLANG_LIBS
+    clangAST
+    clangLex
   )

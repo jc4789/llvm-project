@@ -133,7 +133,7 @@ declare void @llvm.lifetime.end.p0(ptr nocapture) addrspace(1)
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki)"}
+!1 = !{!"clang)"}
 !2 = !{!3, !3, i64 0, i64 4}
 !3 = !{!4, i64 4, !"int"}
 !4 = !{!5, i64 1, !"omnipotent char"}

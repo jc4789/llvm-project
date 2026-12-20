@@ -1536,7 +1536,7 @@ DWARFCompileUnit *DWARFContext::getCompileUnitForDataAddress(uint64_t Address) {
 
   // Global variables are often missed by the above search, for one of two
   // reasons:
-  //   1. .debug_aranges may not include global variables. On tsuki, it seems we
+  //   1. .debug_aranges may not include global variables. On clang, it seems we
   //      put the globals in the aranges, but this isn't true for gcc.
   //   2. Even if the global variable is in a .debug_arange, global variables
   //      may not be captured in the [start, end) addresses described by the

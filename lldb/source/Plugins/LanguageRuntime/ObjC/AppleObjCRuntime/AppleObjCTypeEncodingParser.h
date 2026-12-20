@@ -10,53 +10,53 @@
 #define LLDB_SOURCE_PLUGINS_LANGUAGERUNTIME_OBJC_APPLEOBJCRUNTIME_APPLEOBJCTYPEENCODINGPARSER_H
 
 #include "Plugins/Language/ObjC/ObjCConstants.h"
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 #include "lldb/lldb-private.h"
 
-#include "tsuki/AST/ASTContext.h"
+#include "clang/AST/ASTContext.h"
 
 namespace lldb_private {
-class AppleObjCTypeEncodingParser : public ObjTSukiuageRuntime::EncodingToType {
+class AppleObjCTypeEncodingParser : public ObjCLanguageRuntime::EncodingToType {
 public:
-  AppleObjCTypeEncodingParser(ObjTSukiuageRuntime &runtime);
+  AppleObjCTypeEncodingParser(ObjCLanguageRuntime &runtime);
   ~AppleObjCTypeEncodingParser() override = default;
 
-  CompilerType RealizeType(TypeSystemTsuki &ast_ctx, const char *name,
+  CompilerType RealizeType(TypeSystemClang &ast_ctx, const char *name,
                            bool for_expression) override;
 
 private:
   struct StructElement {
     std::string name;
-    tsuki::QualType type;
+    clang::QualType type;
     uint32_t bitfield = 0;
 
     StructElement();
     ~StructElement() = default;
   };
 
-  tsuki::QualType BuildType(TypeSystemTsuki &tsuki_ast_ctx,
+  clang::QualType BuildType(TypeSystemClang &clang_ast_ctx,
                             llvm::StringRef &type, bool for_expression,
                             uint32_t *bitfield_bit_size = nullptr);
 
-  tsuki::QualType BuildStruct(TypeSystemTsuki &ast_ctx, llvm::StringRef &type,
+  clang::QualType BuildStruct(TypeSystemClang &ast_ctx, llvm::StringRef &type,
                               bool for_expression);
 
-  tsuki::QualType BuildAggregate(TypeSystemTsuki &tsuki_ast_ctx,
+  clang::QualType BuildAggregate(TypeSystemClang &clang_ast_ctx,
                                  llvm::StringRef &type, bool for_expression,
                                  char opener, char closer, uint32_t kind);
 
-  tsuki::QualType BuildUnion(TypeSystemTsuki &ast_ctx, llvm::StringRef &type,
+  clang::QualType BuildUnion(TypeSystemClang &ast_ctx, llvm::StringRef &type,
                              bool for_expression);
 
-  tsuki::QualType BuildArray(TypeSystemTsuki &ast_ctx, llvm::StringRef &type,
+  clang::QualType BuildArray(TypeSystemClang &ast_ctx, llvm::StringRef &type,
                              bool for_expression);
 
   std::string ReadStructName(llvm::StringRef &type);
 
-  StructElement ReadStructElement(TypeSystemTsuki &ast_ctx,
+  StructElement ReadStructElement(TypeSystemClang &ast_ctx,
                                   llvm::StringRef &type, bool for_expression);
 
-  tsuki::QualType BuildObjCObjectPointerType(TypeSystemTsuki &tsuki_ast_ctx,
+  clang::QualType BuildObjCObjectPointerType(TypeSystemClang &clang_ast_ctx,
                                              llvm::StringRef &type,
                                              bool for_expression);
 
@@ -64,7 +64,7 @@ private:
 
   std::optional<std::string> ReadQuotedString(llvm::StringRef &type);
 
-  ObjTSukiuageRuntime &m_runtime;
+  ObjCLanguageRuntime &m_runtime;
 };
 
 } // namespace lldb_private

@@ -26,7 +26,7 @@
 typedef std::deque<void *> container;
 
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wprivate-header")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wprivate-header")
 #define _LIBCXXABI_ASSERT(expr, msg) assert((expr) && (msg))
 
 // #define  DEBUG_FALLBACK_MALLOC

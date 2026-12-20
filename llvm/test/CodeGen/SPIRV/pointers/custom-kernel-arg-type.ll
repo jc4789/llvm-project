@@ -28,7 +28,7 @@ entry:
 !1 = !{i32 1, i32 0}
 !2 = !{i32 1, i32 2}
 !3 = !{}
-!4 = !{!"tsuki version 6.0.0"}
+!4 = !{!"clang version 6.0.0"}
 !5 = !{!"my_kernel_data*", !"struct my_struct*"}
 !6 = !{ptr @test}
 

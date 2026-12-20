@@ -11,7 +11,7 @@
 // XFAIL: msan
 
 // This test fails on older llvm, when built with picolibc.
-// XFAIL: tsuki-16 && LIBCXX-PICOLIBC-FIXME
+// XFAIL: clang-16 && LIBCXX-PICOLIBC-FIXME
 
 #undef NDEBUG
 #include <assert.h>

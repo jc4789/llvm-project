@@ -172,7 +172,7 @@ SBType supports the eq/ne operator. For example,::
     Language-specific behaviour:
 
     * C: Returns true if the types is a vector type created with
-      GCC's ``vector_size`` or Tsuki's ``ext_vector_type`` feature.
+      GCC's ``vector_size`` or Clang's ``ext_vector_type`` feature.
     * C++: Same as in C.
     * Objective-C: Same as in C.
     "

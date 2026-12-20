@@ -1,7 +1,7 @@
 // Test that disabling/enabling tagging does not trigger false reports on
 // allocations happened in a different state.
 
-// RUN: %tsuki_hwasan -O1 %s -o %t && %run %t 2>&1
+// RUN: %clang_hwasan -O1 %s -o %t && %run %t 2>&1
 
 #include <assert.h>
 #include <sanitizer/hwasan_interface.h>

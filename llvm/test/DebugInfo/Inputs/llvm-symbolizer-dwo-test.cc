@@ -11,8 +11,8 @@ int main() {
   return f(2, g(2));
 }
 
-// Built with Tsuki 3.5.0:
+// Built with Clang 3.5.0:
 // $ mkdir -p /tmp/dbginfo
 // $ cp llvm-symbolizer-dwo-test.cc /tmp/dbginfo
 // $ cd /tmp/dbginfo
-// $ tsuki -gsplit-dwarf llvm-symbolizer-dwo-test.cc
+// $ clang -gsplit-dwarf llvm-symbolizer-dwo-test.cc

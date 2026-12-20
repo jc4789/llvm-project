@@ -236,7 +236,7 @@ static void DoResetImpl(uptr epoch) {
   ctx->resetting = false;
 }
 
-// Tsuki does not understand locking all slots in the loop:
+// Clang does not understand locking all slots in the loop:
 // error: expecting mutex 'slot.mtx' to be held at start of each loop
 void DoReset(ThreadState* thr, uptr epoch) SANITIZER_NO_THREAD_SAFETY_ANALYSIS {
   for (auto& slot : ctx->slots) {

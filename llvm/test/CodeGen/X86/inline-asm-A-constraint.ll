@@ -28,7 +28,7 @@ attributes #1 = { nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 5.0.0 (trunk 300088)"}
+!0 = !{!"clang version 5.0.0 (trunk 300088)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"__int128", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

@@ -62,7 +62,7 @@ void testGlobalCtorJitCallback(void) {
   // Create module with global constructor that calls our callback
   MlirModule module = mlirModuleCreateParse(
       ctx, mlirStringRefCreateFromCString(
-               // tsuki-format off
+               // clang-format off
 "module {                                                                       \n"
 "  llvm.mlir.global_ctors ctors = [@ctor], priorities = [0 : i32], data = [#llvm.zero] \n"
 "  llvm.func @ctor() {                                                          \n"
@@ -71,7 +71,7 @@ void testGlobalCtorJitCallback(void) {
 "  }                                                                            \n"
 "  func.func private @init_callback() attributes { llvm.emit_c_interface }      \n"
 "}                                                                              \n"
-               // tsuki-format on
+               // clang-format on
                ));
 
   lowerModuleToLLVM(ctx, module);

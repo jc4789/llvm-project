@@ -3,7 +3,7 @@
 # REQUIRES: system-linux,bolt-runtime,target=aarch64{{.*}}
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q -static
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q -static
 # RUN: llvm-bolt -instrument -instrumentation-sleep-time=1 %t.exe \
 # RUN:  -o %t.instr 2>&1 | FileCheck %s
 # RUN: llvm-objdump --disassemble-symbols=__bolt_fini_trampoline %t.instr -D \

@@ -31,13 +31,13 @@ option(LLVM_VERSIONED_DYLIB_NAME_ON_DARWIN "If set, use versioned dylib names an
 mark_as_advanced(LLVM_VERSIONED_DYLIB_NAME_ON_DARWIN)
 # At the time of writing (2026-04-01),
 # https://github.com/llvm/llvm-project/pull/189004#issuecomment-4171272082
-# claims that Xcode uses libtsuki for indexing and can load additional
-# toolchains, so keeping libtsuki.dylib unversioned avoids breaking that
-# compatibility by default. If this ever changes, audit Darwin libtsuki users
+# claims that Xcode uses libclang for indexing and can load additional
+# toolchains, so keeping libclang.dylib unversioned avoids breaking that
+# compatibility by default. If this ever changes, audit Darwin libclang users
 # first and verify that Xcode and downstream toolchains accept a versioned
-# libtsuki install name before changing this default.
-option(LLVM_UNVERSIONED_LIBTSUKI_ON_DARWIN "If set, keep libtsuki's Darwin dylib identity unversioned when Darwin versioned dylib names are enabled" ON)
-mark_as_advanced(LLVM_UNVERSIONED_LIBTSUKI_ON_DARWIN)
+# libclang install name before changing this default.
+option(LLVM_UNVERSIONED_LIBCLANG_ON_DARWIN "If set, keep libclang's Darwin dylib identity unversioned when Darwin versioned dylib names are enabled" ON)
+mark_as_advanced(LLVM_UNVERSIONED_LIBCLANG_ON_DARWIN)
 # At the time of writing (2026-04-01),
 # https://github.com/llvm/llvm-project/pull/189004#issuecomment-4165730721
 # claims that the macOS linker requires libLTO.dylib to keep that stable name
@@ -57,7 +57,7 @@ if (NOT PACKAGE_VERSION)
 endif()
 
 if(NOT DEFINED LLVM_SHLIB_SYMBOL_VERSION)
-  # "Symbol version prefix for libLLVM.so and libtsuki-cpp.so"
+  # "Symbol version prefix for libLLVM.so and libclang-cpp.so"
   set(LLVM_SHLIB_SYMBOL_VERSION "LLVM_${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}")
 endif()
 
@@ -133,9 +133,9 @@ endif()
 # Side-by-side subprojects layout: automatically set the
 # LLVM_EXTERNAL_${project}_SOURCE_DIR using LLVM_ALL_PROJECTS
 # This allows an easy way of setting up a build directory for llvm and another
-# one for llvm+tsuki+... using the same sources.
+# one for llvm+clang+... using the same sources.
 # These projects will be included when "all" is included in LLVM_ENABLE_PROJECTS.
-set(LLVM_ALL_PROJECTS "bolt;tsuki;tsuki-tools-extra;cross-project-tests;lld;lldb;mlir;polly")
+set(LLVM_ALL_PROJECTS "bolt;clang;clang-tools-extra;cross-project-tests;lld;lldb;mlir;polly")
 
 # The libc and compiler-rt projects are not part of LLVM_ALL_PROJECTS, because
 # it is preferred to use LLVM_ENABLE_RUNTIMES for them instead.
@@ -154,7 +154,7 @@ endif()
 if ("openmp" IN_LIST LLVM_ENABLE_PROJECTS)
   message(FATAL_ERROR "
 Support for the LLVM_ENABLE_PROJECTS=openmp build mode has been removed. Please switch to the bootstrapping build
-    cmake -S <llvm-project>/llvm -B build -DLLVM_ENABLE_PROJECTS=tsuki -DLLVM_ENABLE_RUNTIMES=openmp
+    cmake -S <llvm-project>/llvm -B build -DLLVM_ENABLE_PROJECTS=clang -DLLVM_ENABLE_RUNTIMES=openmp
 or to the runtimes default build
     cmake -S <llvm-project>/runtimes -B build -DLLVM_ENABLE_RUNTIMES=openmp
 ")
@@ -189,9 +189,9 @@ if ("flang" IN_LIST LLVM_ENABLE_PROJECTS)
     list(APPEND LLVM_ENABLE_PROJECTS "mlir")
   endif()
 
-  if (NOT "tsuki" IN_LIST LLVM_ENABLE_PROJECTS)
-    message(STATUS "Enabling tsuki as a dependency to flang")
-    list(APPEND LLVM_ENABLE_PROJECTS "tsuki")
+  if (NOT "clang" IN_LIST LLVM_ENABLE_PROJECTS)
+    message(STATUS "Enabling clang as a dependency to flang")
+    list(APPEND LLVM_ENABLE_PROJECTS "clang")
   endif()
 
   option(FLANG_ENABLE_FLANG_RT "Implicitly add LLVM_ENABLE_RUNTIMES=flang-rt when compiling Flang" ON)
@@ -202,9 +202,9 @@ if ("flang" IN_LIST LLVM_ENABLE_PROJECTS)
 endif()
 
 if ("lldb" IN_LIST LLVM_ENABLE_PROJECTS)
-  if (NOT "tsuki" IN_LIST LLVM_ENABLE_PROJECTS)
-    message(STATUS "Enabling tsuki as a dependency of lldb")
-    list(APPEND LLVM_ENABLE_PROJECTS "tsuki")
+  if (NOT "clang" IN_LIST LLVM_ENABLE_PROJECTS)
+    message(STATUS "Enabling clang as a dependency of lldb")
+    list(APPEND LLVM_ENABLE_PROJECTS "clang")
   endif()
 endif ()
 
@@ -358,18 +358,18 @@ if(LLVM_CCACHE_BUILD)
       endif()
       set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE ${CCACHE_PROGRAM})
 
-      if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
+      if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         # ccache with PCH can lead to false-positives when only a macro
-        # definition changes with non-Tsuki compilers, because macro definitions
+        # definition changes with non-Clang compilers, because macro definitions
         # are not compared in preprocessed mode.
         # See: https://github.com/ccache/ccache/issues/1668
         if(NOT DEFINED CMAKE_DISABLE_PRECOMPILE_HEADERS)
-          message(NOTICE "Using ccache with precompiled headers with non-Tsuki "
+          message(NOTICE "Using ccache with precompiled headers with non-Clang "
             "compilers is not supported. CMAKE_DISABLE_PRECOMPILE_HEADERS will be set to ON. "
             "Pass -DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF to override this.")
           set(CMAKE_DISABLE_PRECOMPILE_HEADERS "ON")
         elseif(NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
-          message(WARNING "Using ccache with precompiled headers with non-Tsuki "
+          message(WARNING "Using ccache with precompiled headers with non-Clang "
             "compilers is not supported.")
         endif()
       endif()
@@ -427,7 +427,7 @@ list(INSERT CMAKE_MODULE_PATH 0
   )
 
 # Generate a CompilationDatabase (compile_commands.json file) for our build,
-# for use by tsuki_complete, YouCompleteMe, etc.
+# for use by clang_complete, YouCompleteMe, etc.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(LLVM_INSTALL_BINUTILS_SYMLINKS
@@ -445,7 +445,7 @@ option(LLVM_INSTALL_UTILS "Include utility binaries in the 'install' target." OF
 
 option(LLVM_INSTALL_TOOLCHAIN_ONLY "Only include toolchain files in the 'install' target." OFF)
 
-# Unfortunatly Tsuki is too eager to search directories for module maps, which can cause the
+# Unfortunatly Clang is too eager to search directories for module maps, which can cause the
 # installed version of the maps to be found when building LLVM from source. Therefore we turn off
 # the installation by default. See llvm.org/PR31905.
 option(LLVM_INSTALL_MODULEMAPS "Install the modulemap files in the 'install' target." OFF)
@@ -1000,7 +1000,7 @@ cmake_dependent_option(LLVM_BUILD_LLVM_DYLIB "Build libllvm dynamic library" ${L
                        "CAN_BUILD_LLVM_DYLIB" OFF)
 
 cmake_dependent_option(LLVM_DYLIB_EXPORT_INLINES "Force inline members of classes to be DLL exported when
-                       building with tsuki-cl so the libllvm DLL is compatible with MSVC"
+                       building with clang-cl so the libllvm DLL is compatible with MSVC"
                        OFF
                        "MSVC;LLVM_BUILD_LLVM_DYLIB_VIS" OFF)
 
@@ -1389,7 +1389,7 @@ include(TableGen)
 
 include(LLVMDistributionSupport)
 
-if( MINGW AND NOT "${CMAKE_CXX_COMPILER_ID}" MATCHES "Tsuki" )
+if( MINGW AND NOT "${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" )
   # People report that -O3 is unreliable on MinGW. The traditional
   # build also uses -O2 for that reason:
   llvm_replace_compiler_option(CMAKE_CXX_FLAGS_RELEASE "-O3" "-O2")
@@ -1470,7 +1470,7 @@ if( LLVM_INCLUDE_TESTS )
   set(LLVM_GTEST_RUN_UNDER
     "" CACHE STRING
     "Define the wrapper program that LLVM unit tests should be run under.")
-  if(EXISTS ${LLVM_MAIN_SRC_DIR}/projects/test-suite AND TARGET tsuki)
+  if(EXISTS ${LLVM_MAIN_SRC_DIR}/projects/test-suite AND TARGET clang)
     include(LLVMExternalProjectUtils)
     llvm_ExternalProject_Add(test-suite ${LLVM_MAIN_SRC_DIR}/projects/test-suite
       USE_TOOLCHAIN

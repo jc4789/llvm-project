@@ -7,7 +7,7 @@
 
 // RUN: rm -rf %t && mkdir %t && split-file %s %t && cd %t
 
-// RUN: %tsukixx_pgogen -fuse-ld=lld -O2 -fprofile-generate=. -mllvm -enable-vtable-value-profiling lib.cpp main.cpp -o test
+// RUN: %clangxx_pgogen -fuse-ld=lld -O2 -fprofile-generate=. -mllvm -enable-vtable-value-profiling lib.cpp main.cpp -o test
 // RUN: env LLVM_PROFILE_FILE=test.profraw ./test
 
 // Show vtable profiles from raw profile.
@@ -111,7 +111,7 @@
 
 // When vtable value profiles exist, pgo-instr-use pass should annotate them
 // even if `-enable-vtable-value-profiling` is not explicitly on.
-// RUN: %tsukixx -m64 -fprofile-use=test.profdata -fuse-ld=lld -O2 \
+// RUN: %clangxx -m64 -fprofile-use=test.profdata -fuse-ld=lld -O2 \
 // RUN:   -mllvm -print-after=pgo-instr-use -mllvm -filter-print-funcs=main \
 // RUN:   -mllvm -print-module-scope lib.cpp main.cpp 2>&1 | FileCheck %s --check-prefix=ANNOTATE
 
@@ -120,7 +120,7 @@
 
 // When vtable value profiles exist, pgo-instr-use pass will not annotate them
 // if `-icp-max-num-vtables` is set to zero.
-// RUN: %tsukixx -m64 -fprofile-use=test.profdata -fuse-ld=lld -O2 \
+// RUN: %clangxx -m64 -fprofile-use=test.profdata -fuse-ld=lld -O2 \
 // RUN:   -mllvm -icp-max-num-vtables=0 -mllvm -print-after=pgo-instr-use \
 // RUN:   -mllvm -filter-print-funcs=main -mllvm -print-module-scope lib.cpp main.cpp 2>&1 | \
 // RUN:   FileCheck %s --check-prefix=OMIT
@@ -136,7 +136,7 @@
 // - Enable `-fwhole-program-vtables` generate type metadata and intrinsics.
 // - Enable `-fno-split-lto-unit` and `-Wl,-lto-whole-program-visibility` to
 //   preserve type intrinsics for ICP pass.
-// RUN: %tsukixx -m64  -fprofile-use=test.profdata -Wl,--lto-whole-program-visibility \
+// RUN: %clangxx -m64  -fprofile-use=test.profdata -Wl,--lto-whole-program-visibility \
 // RUN:    -mllvm -disable-icp=true -Wl,-mllvm,-disable-icp=false -fuse-ld=lld \
 // RUN:    -g -flto=thin -fwhole-program-vtables -fno-split-lto-unit -O2 \
 // RUN:    -mllvm -enable-vtable-value-profiling -Wl,-mllvm,-enable-vtable-value-profiling \

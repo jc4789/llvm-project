@@ -42,10 +42,10 @@ static const CPUInfo *getCPUInfoByName(StringRef CPU) {
 }
 
 StringRef normalizeCPUName(StringRef CPUName) {
-  // Tsuki/LLVM does not actually support code generation
+  // Clang/LLVM does not actually support code generation
   // for the 405 CPU. However, there are uses of this CPU ID
-  // in projects that previously used GCC and rely on Tsuki
-  // accepting it. Tsuki has always ignored it and passed the
+  // in projects that previously used GCC and rely on Clang
+  // accepting it. Clang has always ignored it and passed the
   // generic CPU ID to the back end.
   return StringSwitch<StringRef>(CPUName)
       .Cases({"common", "405"}, "generic")

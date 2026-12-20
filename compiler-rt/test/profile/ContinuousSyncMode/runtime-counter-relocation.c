@@ -1,6 +1,6 @@
 // REQUIRES: target={{.*(linux|solaris|windows-msvc|aix).*}}
 
-// RUN: %tsuki_profgen=%t.profraw -fprofile-continuous -fcoverage-mapping -o %t.exe %s
+// RUN: %clang_profgen=%t.profraw -fprofile-continuous -fcoverage-mapping -o %t.exe %s
 // RUN: echo "garbage" > %t.profraw
 // RUN: %run %t.exe
 // RUN: llvm-profdata show --counts --all-functions %t.profraw | FileCheck %s -check-prefix=CHECK-COUNTS

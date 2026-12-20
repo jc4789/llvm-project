@@ -32,8 +32,8 @@ class DwarfUnit : public OutputSections {
 public:
   virtual ~DwarfUnit() = default;
   DwarfUnit(LinkingGlobalData &GlobalData, unsigned ID,
-            StringRef TsukiModuleName)
-      : OutputSections(GlobalData), ID(ID), TsukiModuleName(TsukiModuleName),
+            StringRef ClangModuleName)
+      : OutputSections(GlobalData), ID(ID), ClangModuleName(ClangModuleName),
         OutUnitDIE(nullptr) {}
 
   /// Unique id of the unit.
@@ -48,11 +48,11 @@ public:
   /// Return the DW_AT_LLVM_sysroot of the compile unit or an empty StringRef.
   StringRef getSysRoot() { return SysRoot; }
 
-  /// Return true if this compile unit is from Tsuki module.
-  bool isTsukiModule() const { return !TsukiModuleName.empty(); }
+  /// Return true if this compile unit is from Clang module.
+  bool isClangModule() const { return !ClangModuleName.empty(); }
 
-  /// Return Tsuki module name;
-  const std::string &getTsukiModuleName() const { return TsukiModuleName; }
+  /// Return Clang module name;
+  const std::string &getClangModuleName() const { return ClangModuleName; }
 
   /// Return global data.
   LinkingGlobalData &getGlobalData() { return GlobalData; }
@@ -195,8 +195,8 @@ protected:
   /// The DW_AT_LLVM_sysroot of this unit.
   std::string SysRoot;
 
-  /// If this is a Tsuki module, this holds the module's name.
-  std::string TsukiModuleName;
+  /// If this is a Clang module, this holds the module's name.
+  std::string ClangModuleName;
 
   uint64_t UnitSize = 0;
 

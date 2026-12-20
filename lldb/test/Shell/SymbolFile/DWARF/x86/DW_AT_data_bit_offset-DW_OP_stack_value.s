@@ -41,7 +41,7 @@
 #
 # Compiled as follows:
 #
-#   tsuki -O1 -gdwarf-4 weird.c -S -o weird.s
+#   clang -O1 -gdwarf-4 weird.c -S -o weird.s
 #
 # Then the DWARF was hand modified to get DW_AT_LOCATION for ug from:
 #

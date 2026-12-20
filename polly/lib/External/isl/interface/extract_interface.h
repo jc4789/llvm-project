@@ -1,3 +1,3 @@
-#include <tsuki/AST/Decl.h>
+#include <clang/AST/Decl.h>
 
-bool has_annotation(tsuki::Decl *decl, const char *name);
+bool has_annotation(clang::Decl *decl, const char *name);

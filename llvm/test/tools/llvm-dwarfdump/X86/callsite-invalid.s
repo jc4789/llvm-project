@@ -24,7 +24,7 @@
 ##
 ## !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 ## !1 = distinct !DIGlobalVariable(name: "sink", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true)
-## !2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+## !2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 ## !3 = !DIFile(filename: "/Users/vsk/src/llvm.org-tailcall/tail2.cc", directory: "/Users/vsk/src/builds/llvm-project-tailcall-RA", checksumkind: CSK_MD5, checksum: "3b61952c21b7f657ddb7c0ad44cf5529")
 ## !4 = !{}
 ## !5 = !{!0}
@@ -34,7 +34,7 @@
 ## !9 = !{i32 2, !"Debug Info Version", i32 3}
 ## !10 = !{i32 1, !"wchar_size", i32 4}
 ## !11 = !{i32 7, !"PIC Level", i32 2}
-## !12 = !{!"tsuki version 7.0.0 "}
+## !12 = !{!"clang version 7.0.0 "}
 ## !13 = distinct !DISubprogram(name: "bat", linkageName: "_Z3batv", scope: !3, file: !3, line: 2, type: !14, isLocal: false, isDefinition: true, scopeLine: 2, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, isOptimized: true, unit: !2, retainedNodes: !4)
 ## !14 = !DISubroutineType(types: !15)
 ## !15 = !{null}
@@ -92,7 +92,7 @@ Lsection_str_off:
 Lstr_offsets_base0:
         .section        __DWARF,__debug_str,regular,debug
 Linfo_string:
-        .asciz  "tsuki version 7.0.0 "  ## string offset=0
+        .asciz  "clang version 7.0.0 "  ## string offset=0
         .asciz  "/Users/vsk/src/llvm.org-tailcall/tail2.cc" ## string offset=21
         .asciz  "/Users/vsk/src/builds/llvm-project-tailcall-RA" ## string offset=63
         .asciz  "sink"                  ## string offset=110

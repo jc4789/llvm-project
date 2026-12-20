@@ -20,10 +20,10 @@ entry:
 !llvm.ident = !{!5}
 !llvm.module.flags = !{!6, !7, !8}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 5.0.0 (trunk 304107) (llvm/trunk 304109)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 5.0.0 (trunk 304107) (llvm/trunk 304109)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "a.cpp", directory: "/tmp")
 !2 = !{}
-!5 = !{!"tsuki version 5.0.0 (trunk 304107) (llvm/trunk 304109)"}
+!5 = !{!"clang version 5.0.0 (trunk 304107) (llvm/trunk 304109)"}
 !6 = !{i32 2, !"Dwarf Version", i32 5}
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 !8 = !{i32 1, !"wchar_size", i32 4}

@@ -1,10 +1,10 @@
-// RUN: %tsukixx_hwasan -O2 %s -o %t -DTEST=basic_hook_works && not %run %t \
+// RUN: %clangxx_hwasan -O2 %s -o %t -DTEST=basic_hook_works && not %run %t \
 // RUN:   2>&1 | FileCheck %s -check-prefix=CHECK-BASIC
-// RUN: %tsukixx_hwasan -O2 %s -o %t -DTEST=ignore && %run %t \
+// RUN: %clangxx_hwasan -O2 %s -o %t -DTEST=ignore && %run %t \
 // RUN:   2>&1 | FileCheck %s -check-prefix=CHECK-IGNORE
-// RUN: %tsukixx_hwasan -O2 %s -o %t -DTEST=ignore_twice && not %run %t \
+// RUN: %clangxx_hwasan -O2 %s -o %t -DTEST=ignore_twice && not %run %t \
 // RUN:   2>&1 | FileCheck %s -check-prefix=CHECK-IGNORE-2
-// RUN: %tsukixx_hwasan -O2 %s -o %t -DTEST=double_delete && not %run %t \
+// RUN: %clangxx_hwasan -O2 %s -o %t -DTEST=double_delete && not %run %t \
 // RUN:   2>&1 | FileCheck %s -check-prefix=CHECK-DOUBLE-DELETE
 
 #include <sanitizer/hwasan_interface.h>

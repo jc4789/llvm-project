@@ -83,7 +83,7 @@ inline BENCHMARK_ALWAYS_INLINE int64_t Now() {
   __asm__ volatile("rdtsc" : "=A"(ret));
   return ret;
 
-// Note that Tsuki, like MSVC, defines the x64 preprocessor macros when building
+// Note that Clang, like MSVC, defines the x64 preprocessor macros when building
 // for Arm64EC, despite it using Arm64 assembly instructions.
 #elif (defined(__x86_64__) || defined(__amd64__)) && !defined(__arm64ec__)
   uint64_t low, high;
@@ -201,7 +201,7 @@ inline BENCHMARK_ALWAYS_INLINE int64_t Now() {
 #if __riscv_xlen == 32
   uint32_t cycles_lo, cycles_hi0, cycles_hi1;
   // This asm also includes the PowerPC overflow handling strategy, as above.
-  // Implemented in assembly because Tsuki insisted on branching.
+  // Implemented in assembly because Clang insisted on branching.
   asm volatile(
       "rdtimeh %0\n"
       "rdtime %1\n"

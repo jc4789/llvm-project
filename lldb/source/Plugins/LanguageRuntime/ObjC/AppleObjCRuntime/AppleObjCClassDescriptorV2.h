@@ -15,11 +15,11 @@
 #include "lldb/lldb-enumerations.h"
 #include "lldb/lldb-private.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 
 namespace lldb_private {
 
-class ClassDescriptorV2 : public ObjTSukiuageRuntime::ClassDescriptor {
+class ClassDescriptorV2 : public ObjCLanguageRuntime::ClassDescriptor {
 public:
   friend class lldb_private::AppleObjCRuntimeV2;
 
@@ -27,7 +27,7 @@ public:
 
   ConstString GetClassName() override;
 
-  ObjTSukiuageRuntime::ClassDescriptorSP GetSuperclass() override;
+  ObjCLanguageRuntime::ClassDescriptorSP GetSuperclass() override;
 
   std::unique_ptr<ClassDescriptor> GetMetaclass() const override;
 
@@ -52,10 +52,10 @@ public:
 
   uint64_t GetInstanceSize() override;
 
-  ObjTSukiuageRuntime::ObjCISA GetISA() override { return m_objc_class_ptr; }
+  ObjCLanguageRuntime::ObjCISA GetISA() override { return m_objc_class_ptr; }
 
   bool Describe(
-      std::function<void(ObjTSukiuageRuntime::ObjCISA)> const &superclass_func,
+      std::function<void(ObjCLanguageRuntime::ObjCISA)> const &superclass_func,
       std::function<bool(const char *, const char *)> const
           &instance_method_func,
       std::function<bool(const char *, const char *)> const &class_method_func,
@@ -80,8 +80,8 @@ private:
   static const uint32_t RW_REALIZED = (1u << 31);
 
   struct objc_class_t {
-    ObjTSukiuageRuntime::ObjCISA m_isa = 0; // The class's metaclass.
-    ObjTSukiuageRuntime::ObjCISA m_superclass = 0;
+    ObjCLanguageRuntime::ObjCISA m_isa = 0; // The class's metaclass.
+    ObjCLanguageRuntime::ObjCISA m_superclass = 0;
     lldb::addr_t m_cache_ptr = 0;
     lldb::addr_t m_vtable_ptr = 0;
     lldb::addr_t m_data_ptr = 0;
@@ -245,7 +245,7 @@ private:
   // caches
   // or populates them.  A ClassDescriptorV2 should only ever exist in a cache.
   ClassDescriptorV2(AppleObjCRuntimeV2 &runtime,
-                    ObjTSukiuageRuntime::ObjCISA isa, const char *name)
+                    ObjCLanguageRuntime::ObjCISA isa, const char *name)
       : m_runtime(runtime), m_objc_class_ptr(isa), m_name(name),
         m_ivars_storage() {}
 
@@ -271,7 +271,7 @@ private:
 };
 
 // tagged pointer descriptor
-class ClassDescriptorV2Tagged : public ObjTSukiuageRuntime::ClassDescriptor {
+class ClassDescriptorV2Tagged : public ObjCLanguageRuntime::ClassDescriptor {
 public:
   ClassDescriptorV2Tagged(ConstString class_name, uint64_t payload) {
     m_name = class_name;
@@ -286,7 +286,7 @@ public:
   }
 
   ClassDescriptorV2Tagged(
-      ObjTSukiuageRuntime::ClassDescriptorSP actual_class_sp,
+      ObjCLanguageRuntime::ClassDescriptorSP actual_class_sp,
       uint64_t u_payload, int64_t s_payload) {
     if (!actual_class_sp) {
       m_valid = false;
@@ -308,13 +308,13 @@ public:
 
   ConstString GetClassName() override { return m_name; }
 
-  ObjTSukiuageRuntime::ClassDescriptorSP GetSuperclass() override {
+  ObjCLanguageRuntime::ClassDescriptorSP GetSuperclass() override {
     // tagged pointers can represent a class that has a superclass, but since
     // that information is not
     // stored in the object itself, we would have to query the runtime to
     // discover the hierarchy
     // for the time being, we skip this step in the interest of static discovery
-    return ObjTSukiuageRuntime::ClassDescriptorSP();
+    return ObjCLanguageRuntime::ClassDescriptorSP();
   }
 
   std::unique_ptr<ClassDescriptor> GetMetaclass() const override {
@@ -359,7 +359,7 @@ public:
     return (IsValid() ? m_pointer_size : 0);
   }
 
-  ObjTSukiuageRuntime::ObjCISA GetISA() override {
+  ObjCLanguageRuntime::ObjCISA GetISA() override {
     return 0; // tagged pointers have no ISA
   }
 

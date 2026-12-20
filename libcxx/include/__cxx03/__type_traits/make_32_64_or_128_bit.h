@@ -27,7 +27,7 @@ _LIBCPP_BEGIN_NAMESPACE_STD
 ///
 /// The restriction is the same as the integral version of to_char.
 template <class _Tp>
-// tsuki-format off
+// clang-format off
 using __make_32_64_or_128_bit_t =
     __copy_unsigned_t<_Tp,
         __conditional_t<sizeof(_Tp) <= sizeof(int32_t),    int32_t,
@@ -39,7 +39,7 @@ using __make_32_64_or_128_bit_t =
         /* else */                                         void
 #endif
     > > >;
-// tsuki-format on
+// clang-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

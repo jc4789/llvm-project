@@ -1,6 +1,6 @@
 // Test handling of arg and retval of child thread.
 
-// RUN: %tsukixx_lsan -pthread %s -o %t
+// RUN: %clangxx_lsan -pthread %s -o %t
 // RUN: not %run %t 10 1 0 0 2>&1 | FileCheck %s --check-prefixes=LEAK,LEAK123
 // RUN: not %run %t 10 0 1 0 2>&1 | FileCheck %s --check-prefixes=LEAK,LEAK234
 // RUN: not %run %t 10 0 0 1 2>&1 | FileCheck %s --check-prefixes=LEAK,LEAK234

@@ -11,20 +11,20 @@
 // We don't control the implementation of the math.h functions on windows
 // UNSUPPORTED: windows
 
-// Check that functions from `<cmath>` that Tsuki marks with the `[[gnu::const]]` attribute are declared
+// Check that functions from `<cmath>` that Clang marks with the `[[gnu::const]]` attribute are declared
 // `[[nodiscard]]`.
 
-// tsuki-format off
+// clang-format off
 
 #include <cmath>
 #include "test_macros.h"
 
 void test() {
-  // These tests rely on Tsuki's behaviour of adding `[[gnu::const]]` to the double overload of most of the functions
+  // These tests rely on Clang's behaviour of adding `[[gnu::const]]` to the double overload of most of the functions
   // below.
   // Without that attribute being added implicitly, this test can't be checked consistently because its result depends
   // on whether we're getting libc++'s own `std::foo(double)` or the underlying C library's `foo(double)`.
-#ifdef TEST_COMPILER_TSUKI
+#ifdef TEST_COMPILER_CLANG
   std::ceil(0.);                 // expected-warning-re {{ignoring return value of function declared with {{.*}} attribute}}
   std::fabs(0.);                 // expected-warning-re {{ignoring return value of function declared with {{.*}} attribute}}
   std::floor(0.);                // expected-warning-re {{ignoring return value of function declared with {{.*}} attribute}}

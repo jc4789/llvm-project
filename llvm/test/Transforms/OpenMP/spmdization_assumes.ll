@@ -136,7 +136,7 @@ attributes #6 = { convergent nounwind "llvm.assume"="ompx_spmd_amenable" }
 !4 = !{i32 7, !"openmp-device", i32 50}
 !5 = !{i32 8, !"PIC Level", i32 2}
 !6 = !{i32 7, !"frame-pointer", i32 2}
-!7 = !{!"tsuki version 14.0.0"}
+!7 = !{!"clang version 14.0.0"}
 !8 = !{!9, !9, i64 0}
 !9 = !{!"double", !10, i64 0}
 !10 = !{!"omnipotent char", !11, i64 0}
@@ -157,7 +157,7 @@ attributes #6 = { convergent nounwind "llvm.assume"="ompx_spmd_amenable" }
 ; CHECK: [[META3:![0-9]+]] = !{i32 7, !"openmp-device", i32 50}
 ; CHECK: [[META4:![0-9]+]] = !{i32 8, !"PIC Level", i32 2}
 ; CHECK: [[META5:![0-9]+]] = !{i32 7, !"frame-pointer", i32 2}
-; CHECK: [[META6:![0-9]+]] = !{!"{{.*}}tsuki version {{.*}}"}
+; CHECK: [[META6:![0-9]+]] = !{!"{{.*}}clang version {{.*}}"}
 ; CHECK: [[DOUBLE_TBAA7]] = !{[[META8:![0-9]+]], [[META8]], i64 0}
 ; CHECK: [[META8]] = !{!"double", [[META9:![0-9]+]], i64 0}
 ; CHECK: [[META9]] = !{!"omnipotent char", [[META10:![0-9]+]], i64 0}

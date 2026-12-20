@@ -10,7 +10,7 @@ import lldbsuite.test.lldbutil as lldbutil
 
 class PtrToArrayDataFormatterTestCase(TestBase):
     def test_with_run_command(self):
-        """Test that LLDB handles the tsuki typeclass Paren correctly."""
+        """Test that LLDB handles the clang typeclass Paren correctly."""
         self.build()
         self.data_formatter_commands()
 
@@ -21,7 +21,7 @@ class PtrToArrayDataFormatterTestCase(TestBase):
         self.line = line_number("main.cpp", "// Set break point at this line.")
 
     def data_formatter_commands(self):
-        """Test that LLDB handles the tsuki typeclass Paren correctly."""
+        """Test that LLDB handles the clang typeclass Paren correctly."""
         self.runCmd("file " + self.getBuildArtifact("a.out"), CURRENT_EXECUTABLE_SET)
 
         lldbutil.run_break_set_by_file_and_line(

@@ -40,7 +40,7 @@ using namespace lldb_private;
 LLDB_PLUGIN_DEFINE_ADV(CPPLanguageRuntime, CPPRuntime)
 
 static ConstString g_this = ConstString("this");
-// Artificial coroutine-related variables emitted by tsuki.
+// Artificial coroutine-related variables emitted by clang.
 static ConstString g_promise = ConstString("__promise");
 static ConstString g_coro_frame = ConstString("__coro_frame");
 

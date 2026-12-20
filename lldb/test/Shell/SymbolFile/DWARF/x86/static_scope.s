@@ -2,7 +2,7 @@
 # variable `b`, which is `local` and not `static`.
 
 # Original test case (for future reference), compiled with:
-# $ tsuki-10 -g -Og test.c -o test
+# $ clang-10 -g -Og test.c -o test
 # $ cat test.c
 # volatile int a;
 # main() {
@@ -221,7 +221,7 @@ Ldebug_info_start0:
 Ldebug_info_end0:
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"tsuki version 11.0.0 (https://github.com/llvm/llvm-project f30ebf437851d3c68fd0eee82afbc0cef7373c00)" ## string offset=0
+	.asciz	"clang version 11.0.0 (https://github.com/llvm/llvm-project f30ebf437851d3c68fd0eee82afbc0cef7373c00)" ## string offset=0
 	.asciz	"a.c"                   ## string offset=101
 	.asciz	"/"                     ## string offset=105
 	.asciz	"/Users/davide/work/build/bin" ## string offset=107

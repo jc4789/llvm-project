@@ -1,6 +1,6 @@
 // RUN: mkdir -p %t-dir
-// RUN: %tsukixx -DSHARED_LIB %s -shared -o %t-dir/get_module_and_offset_for_pc.so -fPIC
-// RUN: %tsukixx -DSO_DIR=\"%t-dir\" -O0 %s -o %t
+// RUN: %clangxx -DSHARED_LIB %s -shared -o %t-dir/get_module_and_offset_for_pc.so -fPIC
+// RUN: %clangxx -DSO_DIR=\"%t-dir\" -O0 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // UNSUPPORTED: i386-darwin

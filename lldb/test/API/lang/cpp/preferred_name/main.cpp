@@ -6,10 +6,10 @@ typedef Foo<double> BarDouble;
 template <typename T> using Bar = Foo<T>;
 
 template <typename T>
-struct [[tsuki::preferred_name(BarInt), tsuki::preferred_name(BarDouble),
-         tsuki::preferred_name(Bar<short>), tsuki::preferred_name(Bar<short>),
-         tsuki::preferred_name(Bar<double>),
-         tsuki::preferred_name(Bar<char>)]] Foo{};
+struct [[clang::preferred_name(BarInt), clang::preferred_name(BarDouble),
+         clang::preferred_name(Bar<short>), clang::preferred_name(Bar<short>),
+         clang::preferred_name(Bar<double>),
+         clang::preferred_name(Bar<char>)]] Foo{};
 
 int main() {
   BarInt barInt;

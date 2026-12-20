@@ -508,9 +508,9 @@
 
 #if defined(__thumb__) && defined(__linux__)
 // Workaround for
-// https://lab.llvm.org/buildbot/#/builders/tsuki-thumbv7-full-2stage
+// https://lab.llvm.org/buildbot/#/builders/clang-thumbv7-full-2stage
 // or
-// https://lab.llvm.org/staging/#/builders/tsuki-thumbv7-full-2stage
+// https://lab.llvm.org/staging/#/builders/clang-thumbv7-full-2stage
 // It fails *rss_limit_mb_test* without meaningful errors.
 #  define SANITIZER_START_BACKGROUND_THREAD_IN_ASAN_INTERNAL 1
 #else

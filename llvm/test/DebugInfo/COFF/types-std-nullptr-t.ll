@@ -3,7 +3,7 @@
 ; C++ source to regenerate:
 ; $ cat foo.cpp
 ; decltype(nullptr) NullPtr = nullptr;
-; $ tsuki hello.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ clang hello.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK: CodeViewDebugInfo [
 ; CHECK:   Subsection [
@@ -30,7 +30,7 @@ target triple = "x86_64-pc-windows-msvc19.15.26730"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "NullPtr", linkageName: "?NullPtr@@3$$TA", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 8.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 8.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "foo.cpp", directory: "D:\5Csrc\5Cllvmbuild\5Ccl\5CDebug\5Cx64", checksumkind: CSK_MD5, checksum: "0d5c7c9860a17e584808c03a24a135e6")
 !4 = !{}
 !5 = !{!0}
@@ -39,4 +39,4 @@ target triple = "x86_64-pc-windows-msvc19.15.26730"
 !8 = !{i32 2, !"Debug Info Version", i32 3}
 !9 = !{i32 1, !"wchar_size", i32 2}
 !10 = !{i32 7, !"PIC Level", i32 2}
-!11 = !{!"tsuki version 8.0.0 "}
+!11 = !{!"clang version 8.0.0 "}

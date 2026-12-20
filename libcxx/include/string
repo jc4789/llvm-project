@@ -10,7 +10,7 @@
 #ifndef _LIBCPP_STRING
 #define _LIBCPP_STRING
 
-// tsuki-format off
+// clang-format off
 
 /*
     string synopsis
@@ -588,7 +588,7 @@ basic_string<char32_t> operator""s( const char32_t *str, size_t len );          
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #if __cplusplus < 201103L && defined(_LIBCPP_USE_FROZEN_CXX03_HEADERS)
 #  include <__cxx03/string>

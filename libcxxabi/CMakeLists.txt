@@ -156,11 +156,11 @@ option(LIBCXXABI_HERMETIC_STATIC_LIBRARY
 
 if(MINGW)
   set(LIBCXXABI_DEFAULT_TEST_CONFIG "llvm-libc++abi-mingw.cfg.in")
-elseif(WIN32) # tsuki-cl
+elseif(WIN32) # clang-cl
   if (LIBCXXABI_ENABLE_SHARED)
-    set(LIBCXXABI_DEFAULT_TEST_CONFIG "llvm-libc++abi-shared-tsukicl.cfg.in")
+    set(LIBCXXABI_DEFAULT_TEST_CONFIG "llvm-libc++abi-shared-clangcl.cfg.in")
   else()
-    set(LIBCXXABI_DEFAULT_TEST_CONFIG "llvm-libc++abi-static-tsukicl.cfg.in")
+    set(LIBCXXABI_DEFAULT_TEST_CONFIG "llvm-libc++abi-static-clangcl.cfg.in")
   endif()
 else()
   if (LIBCXXABI_ENABLE_SHARED)

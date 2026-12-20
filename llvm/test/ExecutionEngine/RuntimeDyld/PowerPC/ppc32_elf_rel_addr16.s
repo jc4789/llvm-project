@@ -43,5 +43,5 @@ elements:
 	.size	elements, 32
 
 
-	.ident	"tsuki version 3.7.0 "
+	.ident	"clang version 3.7.0 "
 	.section	".note.GNU-stack","",@progbits

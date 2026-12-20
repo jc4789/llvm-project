@@ -190,18 +190,18 @@ commonly used variables that control features of LLVM and enabled subprojects.
 
     | Build Type         | Optimizations | Debug Info | Assertions | Best suited for            |
     |--------------------|---------------|------------|------------|----------------------------|
-    | **Release**        | For Speed     | No         | No         | Users of LLVM and Tsuki    |
+    | **Release**        | For Speed     | No         | No         | Users of LLVM and Clang    |
     | **Debug**          | None          | Yes        | Yes        | Developers of LLVM         |
     | **RelWithDebInfo** | For Speed     | Yes        | No         | Users that also need Debug |
     | **MinSizeRel**     | For Size      | No         | No         | When disk space matters    |
 
-    - Optimizations make LLVM/Tsuki run faster but can be an impediment for
+    - Optimizations make LLVM/Clang run faster but can be an impediment for
       step-by-step debugging.
     - Builds with debug information can use a lot of RAM and disk space and are
       usually slower to run. You can improve RAM usage by using `lld`, see
       the {ref}`LLVM_USE_LINKER <llvm_use_linker>` option.
     - Assertions are internal checks to help you find bugs. They typically
-      slow down LLVM and Tsuki when enabled but can be useful during
+      slow down LLVM and Clang when enabled but can be useful during
       development. You can manually set {ref}`LLVM_ENABLE_ASSERTIONS
       <llvm_enable_assertions>` to override the default from
       `CMAKE_BUILD_TYPE`.
@@ -209,7 +209,7 @@ commonly used variables that control features of LLVM and enabled subprojects.
     If you are using an IDE such as Visual Studio or Xcode, use the IDE
     settings to set the build type.
 
-    Note: on Windows (building with MSVC or tsuki-cl), CMake's
+    Note: on Windows (building with MSVC or clang-cl), CMake's
     **RelWithDebInfo** setting does not enable the same optimizations as
     **Release**. Using the **Release** build type with {ref}`LLVM_ENABLE_PDB
     <llvm_enable_pdb>` set may be a better option.
@@ -237,7 +237,7 @@ variables that are frequently used to control that. The full description is in
 **LLVM_ENABLE_PROJECTS**:STRING
 
 :   Control which projects are enabled. For example, you may want to work on
-    tsuki or lldb by specifying `-DLLVM_ENABLE_PROJECTS="tsuki;lldb"`.
+    clang or lldb by specifying `-DLLVM_ENABLE_PROJECTS="clang;lldb"`.
 
 **LLVM_ENABLE_RUNTIMES**:STRING
 
@@ -384,7 +384,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 **LLVM_BUILD_INSTRUMENTED_COVERAGE**:BOOL
 
 :   If enabled, [source-based code
-    coverage](https://tsuki.llvm.org/docs/SourceBasedCodeCoverage.html)
+    coverage](https://clang.llvm.org/docs/SourceBasedCodeCoverage.html)
     instrumentation is enabled while building llvm. If CMake can locate the
     code coverage scripts and the llvm-cov and llvm-profdata tools that pair
     with your compiler, the build will also generate the
@@ -612,14 +612,14 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 
 **LLVM_ENABLE_MODULES**:BOOL
 
-:   Compile with [Tsuki Header
-    Modules](https://tsuki.llvm.org/docs/Modules.html).
+:   Compile with [Clang Header
+    Modules](https://clang.llvm.org/docs/Modules.html).
 
 (llvm_enable_pdb)=
 
 **LLVM_ENABLE_PDB**:BOOL
 
-:   For Windows builds using MSVC or tsuki-cl, generate PDB files when
+:   For Windows builds using MSVC or clang-cl, generate PDB files when
     {ref}`CMAKE_BUILD_TYPE <cmake_build_type>` is set to Release.
 
 **LLVM_ENABLE_PEDANTIC**:BOOL
@@ -636,15 +636,15 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 **LLVM_ENABLE_PROJECTS**:STRING
 
 :   Semicolon-separated list of projects to build, or *all* for building all
-    (tsuki, lldb, lld, polly, etc) projects. This flag assumes that projects
-    are checked out side-by-side and not nested, i.e. tsuki needs to be in
+    (clang, lldb, lld, polly, etc) projects. This flag assumes that projects
+    are checked out side-by-side and not nested, i.e. clang needs to be in
     parallel to llvm instead of nested in `llvm/tools`. This feature allows
-    having one build for only LLVM and another for tsuki+llvm using the same
+    having one build for only LLVM and another for clang+llvm using the same
     source checkout.
 
     The full list is:
 
-    `bolt;tsuki;tsuki-tools-extra;compiler-rt;cross-project-tests;libc;libclc;lld;lldb;mlir;openmp;polly`
+    `bolt;clang;clang-tools-extra;compiler-rt;cross-project-tests;libc;libclc;lld;lldb;mlir;openmp;polly`
 
     ```{note}
     Some projects listed here can also go in `LLVM_ENABLE_RUNTIMES`. They should only appear in one of the two lists. If a project is a valid possibility for both, prefer putting it in `LLVM_ENABLE_RUNTIMES`.
@@ -697,7 +697,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 **LLVM_ENABLE_WARNING_SUPPRESSIONS**:BOOL
 
 :   Suppress specific compiler warnings. When disabled, this prevents
-    suppressing warnings with flags such as MSVC's `-wd` or GCC/Tsuki's
+    suppressing warnings with flags such as MSVC's `-wd` or GCC/Clang's
     `-Wno-...`. Defaults to ON.
 
 **LLVM_ENABLE_WERROR**:BOOL
@@ -707,7 +707,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 
 **LLVM_ENABLE_Z3_SOLVER**:BOOL
 
-:   If enabled, the Z3 constraint solver is activated for the Tsuki static
+:   If enabled, the Z3 constraint solver is activated for the Clang static
     analyzer. A recent version of the z3 library must be available on the
     system.
 
@@ -737,12 +737,12 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
     `-DLLVM_EXTERNAL_PROJECTS="Foo;Bar" -DLLVM_EXTERNAL_FOO_SOURCE_DIR=/src/foo
     -DLLVM_EXTERNAL_BAR_SOURCE_DIR=/src/bar`.
 
-**LLVM_EXTERNAL\_{TSUKI,LLD,POLLY}\_SOURCE_DIR**:PATH
+**LLVM_EXTERNAL\_{CLANG,LLD,POLLY}\_SOURCE_DIR**:PATH
 
 :   These variables specify the path to the source directory for the external
-    LLVM projects Tsuki, lld, and Polly, respectively, relative to the
+    LLVM projects Clang, lld, and Polly, respectively, relative to the
     top-level source directory. If the in-tree subdirectory for an external
-    project exists (e.g., `llvm/tools/tsuki` for Tsuki), then the corresponding
+    project exists (e.g., `llvm/tools/clang` for Clang), then the corresponding
     variable will not be used. If the variable for an external project does not
     point to a valid path, then that project will not be built.
 
@@ -829,7 +829,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 :   On Windows, allows embedding a different C runtime allocator into the LLVM
     tools and libraries. Using a lock-free allocator such as the ones listed
     below greatly decreases ThinLTO link time by about an order of magnitude.
-    It also mildly improves Tsuki build times, by about 5-10%. At the moment,
+    It also mildly improves Clang build times, by about 5-10%. At the moment,
     rpmalloc, snmalloc and mimalloc are supported. Use the path to `git clone`
     to select the respective allocator, for example:
 
@@ -861,7 +861,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 
 **LLVM_LIT_ARGS**:STRING
 
-:   Arguments given to lit. `make check` and `make tsuki-test` are affected. By
+:   Arguments given to lit. `make check` and `make clang-test` are affected. By
     default, `'-sv --no-progress-bar'` on Visual C++ and Xcode, `'-sv'` on
     others.
 
@@ -876,7 +876,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 **LLVM_NATIVE_TOOL_DIR**:STRING
 
 :   Full path to a directory containing executables for the build host
-    (containing binaries such as `llvm-tblgen` and `tsuki-tblgen`). This is
+    (containing binaries such as `llvm-tblgen` and `clang-tblgen`). This is
     intended for cross-compiling: if the user sets this variable and the
     directory contains executables with the expected names, no separate native
     versions of those executables will be built.
@@ -897,13 +897,13 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
     `OFF`, Darwin keeps the legacy unversioned dylib install name, for
     compatibility with existing consumers that expect `@rpath/libLLVM.dylib`.
 
-**LLVM_UNVERSIONED\_{LIBLTO,LIBTSUKI}\_ON_DARWIN**:BOOL
+**LLVM_UNVERSIONED\_{LIBLTO,LIBCLANG}\_ON_DARWIN**:BOOL
 
 :   Default to `ON`. When `LLVM_VERSIONED_DYLIB_NAME_ON_DARWIN` is `ON`, these
-    keep `libLTO` and `libtsuki`'s Darwin dylib identities unversioned. Set
+    keep `libLTO` and `libclang`'s Darwin dylib identities unversioned. Set
     `LLVM_UNVERSIONED_LIBLTO_ON_DARWIN` to `OFF` to version `libLTO` using its
     Darwin `LTO_VERSION` policy instead. Set
-    `LLVM_UNVERSIONED_LIBTSUKI_ON_DARWIN` to `OFF` to version `libtsuki` using
+    `LLVM_UNVERSIONED_LIBCLANG_ON_DARWIN` to `OFF` to version `libclang` using
     its existing ABI version policy instead.
 
 **LLVM_OPTIMIZED_TABLEGEN**:BOOL
@@ -921,8 +921,8 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 
 **LLVM_PROFDATA_FILE**:PATH
 
-:   Path to a profdata file to pass into tsuki's `-fprofile-instr-use` flag.
-    This can only be specified if you're building with tsuki.
+:   Path to a profdata file to pass into clang's `-fprofile-instr-use` flag.
+    This can only be specified if you're building with clang.
 
 **LLVM_RAM_PER\_{COMPILE,LINK,TABLEGEN}\_JOB**:STRING
 
@@ -946,7 +946,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 **LLVM_STATIC_LINK_CXX_STDLIB**:BOOL
 
 :   Statically link to the C++ standard library if possible. This uses the flag
-    `-static-libstdc++`, but a Tsuki host compiler will statically link to
+    `-static-libstdc++`, but a Clang host compiler will statically link to
     libc++ if used in conjunction with the **LLVM_ENABLE_LIBCXX** flag.
     Defaults to OFF.
 
@@ -1001,8 +1001,8 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 **LLVM_USE_LINKER**:STRING
 
 :   Add `-fuse-ld={name}` to the link invocation. The possible values depend on
-    your compiler. For tsuki, the value can be an absolute path to your custom
-    linker, otherwise tsuki will prefix the name with `ld.` and apply its usual
+    your compiler. For clang, the value can be an absolute path to your custom
+    linker, otherwise clang will prefix the name with `ld.` and apply its usual
     search. For example, to link LLVM with the Gold linker, cmake can be
     invoked with `-DLLVM_USE_LINKER=gold`.
 
@@ -1050,7 +1050,7 @@ sub-projects. Nearly all of these variable names begin with `LLVM_`.
 :   If enabled (and `LLVM_ENABLE_SPHINX` is enabled) then the targets for
     building the documentation as HTML are added (but not built by default
     unless `LLVM_BUILD_DOCS` is enabled). There is a target for each project in
-    the source tree that uses sphinx (e.g., `docs-llvm-html`, `docs-tsuki-html`
+    the source tree that uses sphinx (e.g., `docs-llvm-html`, `docs-clang-html`
     and `docs-lld-html`). Defaults to ON.
 
 **SPHINX_OUTPUT_MAN**:BOOL
@@ -1089,9 +1089,9 @@ things to go wrong. They are also unstable across LLVM versions.
 
 ## CMake Caches
 
-Recently, LLVM and Tsuki have been adding some more complicated build system
+Recently, LLVM and Clang have been adding some more complicated build system
 features. Utilizing these new features often involves a complicated chain of
-CMake variables passed on the command line. Tsuki provides a collection of CMake
+CMake variables passed on the command line. Clang provides a collection of CMake
 cache scripts to make these features more approachable.
 
 CMake cache files are utilized using CMake's `-C` flag:
@@ -1329,7 +1329,7 @@ Notes for specific compilers and/or platforms.
 
 **CMAKE_MT**:STRING
 
-:   When compiling with tsuki-cl, CMake may use `llvm-mt` as the Manifest Tool
+:   When compiling with clang-cl, CMake may use `llvm-mt` as the Manifest Tool
     when available. `llvm-mt` is only present when libxml2 is found at
     build-time. To ensure using Microsoft's Manifest Tool set `CMAKE_MT=mt`.
 

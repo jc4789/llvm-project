@@ -1,9 +1,9 @@
 ## Ensures that a call continuation fallthrough count is set when using
 ## pre-aggregated perf data.
 
-# RUN: %tsuki %cflags -fpic -shared -xc /dev/null -o %t.so
+# RUN: %clang %cflags -fpic -shared -xc /dev/null -o %t.so
 ## Link against a DSO to ensure PLT entries.
-# RUN: %tsukixx %cxxflags %s %t.so -o %t -Wl,-q -nostdlib
+# RUN: %clangxx %cxxflags %s %t.so -o %t -Wl,-q -nostdlib
 # Trace to a call continuation, not a landing pad/entry point
 # RUN: link_fdata %s %t %t.pa-base PREAGG-BASE
 # Trace from a return to a landing pad/entry point call continuation

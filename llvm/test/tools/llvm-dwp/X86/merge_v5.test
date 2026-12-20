@@ -41,11 +41,11 @@ CHECK: 0x0000005c: 00000044 "b.dwo"
   baz c() {
   }
 ;--- gen
-tsuki  --target=x86_64-linux  -g3 -S -emit-llvm -gsplit-dwarf  a.cpp -o -
+clang  --target=x86_64-linux  -g3 -S -emit-llvm -gsplit-dwarf  a.cpp -o -
 echo '#--- b.ll'
-tsuki  --target=x86_64-linux  -g3 -S -emit-llvm -gsplit-dwarf  b.cpp -o -
+clang  --target=x86_64-linux  -g3 -S -emit-llvm -gsplit-dwarf  b.cpp -o -
 echo '#--- c.ll'
-tsuki  --target=x86_64-linux  -g3 -S -emit-llvm -gsplit-dwarf  c.cpp -o -
+clang  --target=x86_64-linux  -g3 -S -emit-llvm -gsplit-dwarf  c.cpp -o -
 ;--- a.ll
 ; ModuleID = 'a.cpp'
 source_filename = "a.cpp"

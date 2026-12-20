@@ -1,10 +1,10 @@
 // RUN: rm -rf %t.d
 // RUN: mkdir -p %t.d
 // RUN: cd %t.d
-// RUN: %tsuki_profgen -O3 %s -o %t.out
+// RUN: %clang_profgen -O3 %s -o %t.out
 // RUN: %run %t.out %t.d/bad.profraw
 // RUN: llvm-profdata merge -o %t.d/default.profdata %t.d/default.profraw
-// RUN: %tsuki_profuse=%t.d/default.profdata -o - -S -emit-llvm %s | FileCheck %s
+// RUN: %clang_profuse=%t.d/default.profdata -o - -S -emit-llvm %s | FileCheck %s
 
 
 void __llvm_profile_set_filename(const char *);

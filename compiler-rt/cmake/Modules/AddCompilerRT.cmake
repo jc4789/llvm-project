@@ -130,8 +130,8 @@ macro(set_output_name output name arch)
         set(triple "${LLVM_TARGET_TRIPLE}")
       endif()
       # Except for baremetal, when using arch-suffixed runtime library names,
-      # tsuki only looks for libraries named "arm" or "armhf", see
-      # getArchNameForCompilerRTLib in tsuki. Therefore, try to inspect both
+      # clang only looks for libraries named "arm" or "armhf", see
+      # getArchNameForCompilerRTLib in clang. Therefore, try to inspect both
       # the arch name and the triple if it seems like we're building an armhf
       # target.
       if (COMPILER_RT_BAREMETAL_BUILD)
@@ -277,7 +277,7 @@ function(add_compiler_rt_runtime name type)
         endif()
       endif()
       if(COMPILER_RT_USE_BUILTINS_LIBRARY AND NOT type STREQUAL "OBJECT" AND
-         NOT name STREQUAL "tsuki_rt.builtins")
+         NOT name STREQUAL "clang_rt.builtins")
         get_compiler_rt_target(${arch} target)
         find_compiler_rt_library(builtins builtins_${libname} TARGET ${target})
         if(builtins_${libname} STREQUAL "NOTFOUND")
@@ -320,7 +320,7 @@ function(add_compiler_rt_runtime name type)
     endif()
 
     if(type STREQUAL "OBJECT")
-      if(CMAKE_C_COMPILER_ID MATCHES Tsuki AND CMAKE_C_COMPILER_TARGET)
+      if(CMAKE_C_COMPILER_ID MATCHES Clang AND CMAKE_C_COMPILER_TARGET)
         list(APPEND extra_cflags_${libname} "--target=${CMAKE_C_COMPILER_TARGET}")
       endif()
       if(CMAKE_SYSROOT)
@@ -522,9 +522,9 @@ function(add_compiler_rt_test test_suite test_name arch)
     set(output_bin "${output_bin}.exe")
   endif()
 
-  # Use host compiler in a standalone build, and just-built Tsuki otherwise.
+  # Use host compiler in a standalone build, and just-built Clang otherwise.
   if(NOT COMPILER_RT_STANDALONE_BUILD)
-    list(APPEND TEST_DEPS tsuki)
+    list(APPEND TEST_DEPS clang)
   endif()
 
   get_target_flags_for_arch(${arch} TARGET_LINK_FLAGS)
@@ -538,10 +538,10 @@ function(add_compiler_rt_test test_suite test_name arch)
   # because we want to use -fsanitize flags.
 
   # Only add CMAKE_EXE_LINKER_FLAGS when in a standalone build.
-  # Or else CMAKE_EXE_LINKER_FLAGS contains flags for build compiler of Tsuki/llvm.
+  # Or else CMAKE_EXE_LINKER_FLAGS contains flags for build compiler of Clang/llvm.
   # This might not be the same as what the COMPILER_RT_TEST_COMPILER supports.
-  # eg: the build compiler use lld linker and we build tsuki with default ld linker
-  # then to be tested tsuki will complain about lld options like --color-diagnostics.
+  # eg: the build compiler use lld linker and we build clang with default ld linker
+  # then to be tested clang will complain about lld options like --color-diagnostics.
   if(NOT MSVC AND COMPILER_RT_STANDALONE_BUILD)
     set(TEST_LINK_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${TEST_LINK_FLAGS}")
     separate_arguments(TEST_LINK_FLAGS)
@@ -572,7 +572,7 @@ macro(add_compiler_rt_resource_file target_name file_name component)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${src_file} ${dst_file}
     COMMENT "Copying ${file_name}...")
   add_custom_target(${target_name} DEPENDS ${dst_file})
-  # Install in Tsuki resource directory.
+  # Install in Clang resource directory.
   install(FILES ${file_name}
     DESTINATION ${COMPILER_RT_INSTALL_DATA_DIR}
     COMPONENT ${component})
@@ -632,8 +632,8 @@ macro(add_custom_libcxx name prefix)
     set(compiler_args -DCMAKE_C_COMPILER=${COMPILER_RT_TEST_COMPILER}
                       -DCMAKE_CXX_COMPILER=${COMPILER_RT_TEST_CXX_COMPILER})
     if(NOT COMPILER_RT_STANDALONE_BUILD AND NOT LLVM_RUNTIMES_BUILD)
-      set(toolchain_deps $<TARGET_FILE:tsuki>)
-      set(force_deps DEPENDS $<TARGET_FILE:tsuki>)
+      set(toolchain_deps $<TARGET_FILE:clang>)
+      set(force_deps DEPENDS $<TARGET_FILE:clang>)
     endif()
   else()
     set(compiler_args -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}

@@ -21,10 +21,10 @@ target_link_libraries(FlangFrontendTests
   FortranEvaluate
 )
 
-tsuki_target_link_libraries(FlangFrontendTests
+clang_target_link_libraries(FlangFrontendTests
   PRIVATE
-  tsukiBasic
-  tsukiOptions
+  clangBasic
+  clangOptions
 )
 
 mlir_target_link_libraries(FlangFrontendTests

@@ -19,7 +19,7 @@
 #include "lldb/Utility/FileSpec.h"
 #include "lldb/Utility/Instrumentation.h"
 
-#include "Plugins/ExpressionParser/Tsuki/TsukiHost.h"
+#include "Plugins/ExpressionParser/Clang/ClangHost.h"
 
 #include "llvm/ADT/SmallString.h"
 #include "llvm/Support/Path.h"
@@ -80,8 +80,8 @@ SBFileSpec SBHostOS::GetLLDBPath(lldb::PathType path_type) {
   case ePathTypeGlobalLLDBTempSystemDir:
     fspec = HostInfo::GetGlobalTempDir();
     break;
-  case ePathTypeTsukiDir:
-    fspec = GetTsukiResourceDir();
+  case ePathTypeClangDir:
+    fspec = GetClangResourceDir();
     break;
   }
 

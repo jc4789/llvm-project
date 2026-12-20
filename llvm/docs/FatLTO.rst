@@ -80,36 +80,36 @@ or ``Mach-O``.
 Usage
 =====
 
-Tsuki users can specify ``-ffat-lto-objects`` with ``-flto`` or ``-flto=thin``.
+Clang users can specify ``-ffat-lto-objects`` with ``-flto`` or ``-flto=thin``.
 Without the ``-flto`` option, ``-ffat-lto-objects`` has no effect.
 
 Compile an object file using FatLTO:
 
 .. code-block:: console
 
-   $ tsuki -flto -ffat-lto-objects example.c -c -o example.o
+   $ clang -flto -ffat-lto-objects example.c -c -o example.o
 
 Link using the object code from the fat object without LTO. This turns
 ``-ffat-lto-objects`` into a no-op, when ``-fno-lto`` is specified:
 
 .. code-block:: console
 
-   $ tsuki -fno-lto -ffat-lto-objects -fuse-ld=lld example.o
+   $ clang -fno-lto -ffat-lto-objects -fuse-ld=lld example.o
 
 Alternatively, you can omit any references to LTO with fat objects and retain standard linker behavior:
 
 .. code-block:: console
 
-   $ tsuki -fuse-ld=lld example.o
+   $ clang -fuse-ld=lld example.o
 
 Link using the LLVM bitcode from the fat object with Full LTO:
 
 .. code-block:: console
 
-   $ tsuki -flto -ffat-lto-objects -fuse-ld=lld example.o  # tsuki will pass --lto=full --fat-lto-objects to ld.lld
+   $ clang -flto -ffat-lto-objects -fuse-ld=lld example.o  # clang will pass --lto=full --fat-lto-objects to ld.lld
 
 Link using the LLVM bitcode from the fat object with Thin LTO:
 
 .. code-block:: console
 
-   $ tsuki -flto=thin -ffat-lto-objects -fuse-ld=lld example.o  # tsuki will pass --lto=thin --fat-lto-objects to ld.lld
+   $ clang -flto=thin -ffat-lto-objects -fuse-ld=lld example.o  # clang will pass --lto=thin --fat-lto-objects to ld.lld

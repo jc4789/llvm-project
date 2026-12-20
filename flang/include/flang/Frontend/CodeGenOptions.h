@@ -91,9 +91,9 @@ public:
   /// Options to add to the linker for the object file
   std::vector<std::string> DependentLibs;
 
-  // The RemarkKind enum class and OptRemark struct are identical to what Tsuki
+  // The RemarkKind enum class and OptRemark struct are identical to what Clang
   // has
-  // TODO: Share with tsuki instead of re-implementing here
+  // TODO: Share with clang instead of re-implementing here
   enum class RemarkKind {
     RK_Missing,     // Remark argument not present on the command line.
     RK_Enabled,     // Remark enabled via '-Rgroup', i.e. -Rpass, -Rpass-missed,
@@ -126,7 +126,7 @@ public:
     }
   };
 
-  // The OptRemark fields provided here are identical to Tsuki.
+  // The OptRemark fields provided here are identical to Clang.
 
   /// Selected optimizations for which we should enable optimization remarks.
   /// Transformation passes whose name matches the contained (optional) regular
@@ -182,9 +182,9 @@ public:
   /// Name of the profile file to use with -fprofile-sample-use.
   std::string SampleProfileFile;
 
-  /// Check if Tsuki profile instrumenation is on.
-  bool hasProfileTsukiInstr() const {
-    return getProfileInstr() == llvm::driver::ProfileTsukiInstr;
+  /// Check if Clang profile instrumenation is on.
+  bool hasProfileClangInstr() const {
+    return getProfileInstr() == llvm::driver::ProfileClangInstr;
   }
 
   /// Check if IR level profile instrumentation is on.
@@ -227,8 +227,8 @@ public:
     /// No range rule is enabled.
     CX_None
 
-    /// TODO: Implemention of other values as needed. In Tsuki, "CX_Promoted"
-    /// is implemented. (See tsuki/Basic/LangOptions.h)
+    /// TODO: Implemention of other values as needed. In Clang, "CX_Promoted"
+    /// is implemented. (See clang/Basic/LangOptions.h)
   };
 
   // Define accessors/mutators for code generation options of enumeration type.

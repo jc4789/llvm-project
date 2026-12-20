@@ -42,12 +42,12 @@ jobs:
         include:
           - lnt-machine: macos-26.5-arm64
             runner: ["self-hosted", "macOS", "ARM64", "26", "26.5"]
-            cxx: tsuki++
+            cxx: clang++
             install-python: false
             install-macos-dependencies: true
           - lnt-machine: linux-x86_64
             runner: llvm-premerge-libcxx-runners
-            cxx: tsuki++-22
+            cxx: clang++-22
             install-python: true
             install-macos-dependencies: false
       fail-fast: false

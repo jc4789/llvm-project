@@ -14,7 +14,7 @@
 //     and a value of memory_order_release shall be replaced by the value
 //     memory_order_relaxed.
 //
-// Tsuki's atomic intrinsics do this for us, but GCC's do not. We don't actually
+// Clang's atomic intrinsics do this for us, but GCC's do not. We don't actually
 // have visibility to see what these memory orders are lowered to, but we can at
 // least check that they are lowered at all (otherwise there is a compile
 // failure with GCC).

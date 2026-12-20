@@ -32,11 +32,11 @@ tool.
 
 ### Building flang in tree with bootstrapped Flang-RT
 Building flang in tree means building flang along with all of the projects on
-which it depends.  These projects include mlir, tsuki, flang, openmp, and
+which it depends.  These projects include mlir, clang, flang, openmp, and
 compiler-rt.  Note that compiler-rt is only needed to access libraries that
 support 16 bit floating point numbers.  It's not needed to run the automated
 tests.  You can use several different C++ compilers for most of the build,
-includig GNU and tsuki.  But building compiler-rt requres using the tsuki
+includig GNU and clang.  But building compiler-rt requres using the clang
 compiler built in the initial part of the build.
 
 Here's a directory structure that works.  Create a root directory for the
@@ -79,7 +79,7 @@ cmake \
   -DLLVM_ENABLE_ASSERTIONS=ON \
   -DLLVM_TARGETS_TO_BUILD=host \
   -DLLVM_LIT_ARGS=-v \
-  -DLLVM_ENABLE_PROJECTS="tsuki;mlir;flang" \
+  -DLLVM_ENABLE_PROJECTS="clang;mlir;flang" \
   -DLLVM_ENABLE_RUNTIMES="compiler-rt;flang-rt;openmp" \
   ../llvm-project/llvm
 
@@ -91,7 +91,7 @@ ninja
   This is enforced by post-commit buildbots. To do the same locally, add
   `-DFLANG_ENABLE_WERROR=ON` to the above `cmake` command.
 
-  Only Tsuki builds are checked for this, so we do not recommend using this
+  Only Clang builds are checked for this, so we do not recommend using this
   option with GCC as there will be preexisting warnings.
 ```
 
@@ -156,7 +156,7 @@ cmake \
   -DLLVM_EXTERNAL_LIT=$ROOTDIR/build/bin/llvm-lit \
   -DLLVM_LIT_ARGS=-v \
   -DLLVM_DIR=$ROOTDIR/build/lib/cmake/llvm \
-  -DTSUKI_DIR=$ROOTDIR/build/lib/cmake/tsuki \
+  -DCLANG_DIR=$ROOTDIR/build/lib/cmake/clang \
   -DMLIR_DIR=$ROOTDIR/build/lib/cmake/mlir \
   ..
 
@@ -168,7 +168,7 @@ ninja
   This is enforced by post-commit buildbots. To do the same locally, add
   `-DFLANG_ENABLE_WERROR=ON` to the above `cmake` command.
 
-  Only Tsuki builds are checked for this, so we do not recommend using this
+  Only Clang builds are checked for this, so we do not recommend using this
   option with GCC as there will be preexisting warnings.
 ```
 
@@ -184,8 +184,8 @@ cd $ROOTDIR
 rm -rf flang-rt
 mkdir flang-rt
 cd flang-rt
-CC=$INSTALLDIR/bin/tsuki \
-CXX=$INSTALLDIR/bin/tsuki++ \
+CC=$INSTALLDIR/bin/clang \
+CXX=$INSTALLDIR/bin/clang++ \
 cmake \
   -G Ninja \
   ../llvm-project/runtimes \
@@ -220,7 +220,7 @@ An experimental CUDA build of the runtime is also available.
 #### Building out-of-tree
 
 ##### CUDA build
-Tsuki with NVPTX backend and NVCC compilers are supported.
+Clang with NVPTX backend and NVCC compilers are supported.
 
 ```bash
 cd llvm-project
@@ -232,15 +232,15 @@ cmake \
   -DLLVM_ENABLE_RUNTIMES=flang-rt \
   -DFLANG_RT_EXPERIMENTAL_OFFLOAD_SUPPORT=CUDA \
   -DCMAKE_CUDA_ARCHITECTURES=80 \
-  -DCMAKE_C_COMPILER=tsuki \
-  -DCMAKE_CXX_COMPILER=tsuki++ \
-  -DCMAKE_CUDA_COMPILER=tsuki \
-  -DCMAKE_CUDA_HOST_COMPILER=tsuki++ \
+  -DCMAKE_C_COMPILER=clang \
+  -DCMAKE_CXX_COMPILER=clang++ \
+  -DCMAKE_CUDA_COMPILER=clang \
+  -DCMAKE_CUDA_HOST_COMPILER=clang++ \
   ../runtimes/
 make flang-rt
 ```
 
-Note that the used version of `tsuki` must [support](https://releases.llvm.org/16.0.0/tools/tsuki/docs/ReleaseNotes.html#cuda-support)
+Note that the used version of `clang` must [support](https://releases.llvm.org/16.0.0/tools/clang/docs/ReleaseNotes.html#cuda-support)
 CUDA toolkit version installed on the build machine.  If there are multiple
 CUDA toolkit installations, please use `-DCUDAToolkit_ROOT=/some/path`
 to specify the compatible version.
@@ -255,10 +255,10 @@ cmake \
   -DLLVM_ENABLE_RUNTIMES=flang-rt \
   -DFLANG_RT_EXPERIMENTAL_OFFLOAD_SUPPORT=CUDA \
   -DCMAKE_CUDA_ARCHITECTURES=80 \
-  -DCMAKE_C_COMPILER=tsuki \
-  -DCMAKE_CXX_COMPILER=tsuki++ \
+  -DCMAKE_C_COMPILER=clang \
+  -DCMAKE_CXX_COMPILER=clang++ \
   -DCMAKE_CUDA_COMPILER=nvcc \
-  -DCMAKE_CUDA_HOST_COMPILER=tsuki++ \
+  -DCMAKE_CUDA_HOST_COMPILER=clang++ \
   ../runtimes/
 
 make flang-rt
@@ -270,7 +270,7 @@ so please use compatible versions.
 
 The result of the build is a "fat" library with the host and device
 code.  Note that the packaging of the libraries is different
-between [Tsuki](https://tsuki.llvm.org/docs/OffloadingDesign.html#linking-target-device-code) and NVCC, so the library must be linked using
+between [Clang](https://clang.llvm.org/docs/OffloadingDesign.html#linking-target-device-code) and NVCC, so the library must be linked using
 compatible compiler drivers.
 
 #### Building in-tree (bootstrapping build)
@@ -283,10 +283,10 @@ For example:
   -DLLVM_ENABLE_RUNTIMES=flang-rt \
   -DFLANG_RT_EXPERIMENTAL_OFFLOAD_SUPPORT=CUDA \
   -DCMAKE_CUDA_ARCHITECTURES=80 \
-  -DCMAKE_C_COMPILER=tsuki \
-  -DCMAKE_CXX_COMPILER=tsuki++ \
-  -DCMAKE_CUDA_COMPILER=tsuki \
-  -DCMAKE_CUDA_HOST_COMPILER=tsuki++ \
+  -DCMAKE_C_COMPILER=clang \
+  -DCMAKE_CXX_COMPILER=clang++ \
+  -DCMAKE_CUDA_COMPILER=clang \
+  -DCMAKE_CUDA_HOST_COMPILER=clang++ \
   ../llvm
 ```
 
@@ -324,11 +324,11 @@ Flang is written in C++17.
 
 The code has been compiled and tested with GCC versions from 7.2.0 to 9.3.0.
 
-The code has been compiled and tested with tsuki version 7.0, 8.0, 9.0 and 10.0
+The code has been compiled and tested with clang version 7.0, 8.0, 9.0 and 10.0
 using either GNU's libstdc++ or LLVM's libc++.
 
 The code has been compiled on AArch64, x86_64 and ppc64le servers with CentOS7,
-Ubuntu18.04, Rhel, MacOs, Mojave, XCode and Apple Tsuki version 10.0.1.
+Ubuntu18.04, Rhel, MacOs, Mojave, XCode and Apple Clang version 10.0.1.
 
 Note that flang is not supported on 32 bit CPUs.
 
@@ -351,17 +351,17 @@ or
 CXX=/opt/gcc-8.3/bin/g++-8.3 cmake ...
 ```
 
-### Building flang with tsuki
+### Building flang with clang
 
-To build flang with tsuki,
-cmake needs to know how to find tsuki++
-and the GCC library and tools that were used to build tsuki++.
+To build flang with clang,
+cmake needs to know how to find clang++
+and the GCC library and tools that were used to build clang++.
 
-CXX should include the full path to tsuki++
-or tsuki++ should be found on your PATH.
+CXX should include the full path to clang++
+or clang++ should be found on your PATH.
 
 ```bash
-export CXX=tsuki++
+export CXX=clang++
 ```
 
 ### Installation Directory
@@ -456,7 +456,7 @@ To generate doxygen-style documentation from source code
 
 ```bash
 cd ~/llvm-project/build
-cmake -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki;flang" -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_DOXYGEN=ON -DFLANG_INCLUDE_DOCS=ON ../llvm
+cmake -G Ninja -DLLVM_ENABLE_PROJECTS="clang;flang" -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_DOXYGEN=ON -DFLANG_INCLUDE_DOCS=ON ../llvm
 ninja doxygen-flang
 ```
 
@@ -478,7 +478,7 @@ If you would like to generate and view the HTML locally:
 
 ```bash
 cd ~/llvm-project/build
-cmake -G Ninja -DLLVM_ENABLE_PROJECTS="tsuki;flang" -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_SPHINX=ON -DSPHINX_WARNINGS_AS_ERRORS=OFF ../llvm
+cmake -G Ninja -DLLVM_ENABLE_PROJECTS="clang;flang" -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_SPHINX=ON -DSPHINX_WARNINGS_AS_ERRORS=OFF ../llvm
 ninja docs-flang-html
 ```
 

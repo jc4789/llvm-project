@@ -52,18 +52,18 @@ architectures.
 
 .. code-block:: c++
 
-  extern "C" [[gnu::visibility("protected"), tsuki::amdgpu_kernel]] void
+  extern "C" [[gnu::visibility("protected"), clang::amdgpu_kernel]] void
   _begin(int argc, char **argv, char **env) {
     LIBC_NAMESPACE::atexit(&LIBC_NAMESPACE::call_fini_array_callbacks);
     LIBC_NAMESPACE::call_init_array_callbacks(argc, argv, env);
   }
 
-  extern "C" [[gnu::visibility("protected"), tsuki::amdgpu_kernel]] void
+  extern "C" [[gnu::visibility("protected"), clang::amdgpu_kernel]] void
   _start(int argc, char **argv, char **envp, int *ret) {
     __atomic_fetch_or(ret, main(argc, argv, envp), __ATOMIC_RELAXED);
   }
 
-  extern "C" [[gnu::visibility("protected"), tsuki::amdgpu_kernel]] void
+  extern "C" [[gnu::visibility("protected"), clang::amdgpu_kernel]] void
   _end(int retval) {
     LIBC_NAMESPACE::exit(retval);
   }
@@ -79,7 +79,7 @@ respectively. By default these will launch with a single thread on the GPU.
 
 .. code-block:: sh
 
-   $> tsuki++ crt1.o test.cpp --target=amdgcn-amd-amdhsa -mcpu=native -flto
+   $> clang++ crt1.o test.cpp --target=amdgcn-amd-amdhsa -mcpu=native -flto
    $> amdhsa_loader --threads 1 --blocks 1 ./a.out
    Test Passed!
 

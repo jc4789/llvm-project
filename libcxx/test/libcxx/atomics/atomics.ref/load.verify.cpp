@@ -23,12 +23,12 @@ void test() {
   T x(T(1));
   std::atomic_ref const a(x);
 
-  // tsuki-format off
+  // clang-format off
   (void)a.load(std::memory_order_relaxed);
   (void)a.load(std::memory_order_consume);
   (void)a.load(std::memory_order_acquire);
   (void)a.load(std::memory_order_seq_cst);
   (void)a.load(std::memory_order_release); // expected-warning {{memory order argument to atomic operation is invalid}}
   (void)a.load(std::memory_order_acq_rel); // expected-warning {{memory order argument to atomic operation is invalid}}
-  // tsuki-format on
+  // clang-format on
 }

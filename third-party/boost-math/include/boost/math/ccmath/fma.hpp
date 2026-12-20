@@ -22,7 +22,7 @@ namespace detail {
 template <typename T>
 constexpr T fma_imp(const T x, const T y, const T z) noexcept
 {
-    #if defined(__GNUC__) && !defined(__tsuki__) && !defined(__INTEL_COMPILER) && !defined(__INTEL_LLVM_COMPILER)
+    #if defined(__GNUC__) && !defined(__clang__) && !defined(__INTEL_COMPILER) && !defined(__INTEL_LLVM_COMPILER)
     if constexpr (std::is_same_v<T, float>)
     {
         return __builtin_fmaf(x, y, z);

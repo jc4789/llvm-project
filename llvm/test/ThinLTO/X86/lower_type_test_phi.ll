@@ -90,7 +90,7 @@ declare ptr @_Z2b2v()
 !2 = !{i32 7, !"PIC Level", i32 2}
 !3 = !{i32 7, !"PIE Level", i32 2}
 !4 = !{i32 7, !"uwtable", i32 2}
-!5 = !{!"tsuki version 15.0.0 (git@github.com:llvm/llvm-project.git e6f39e3f31ba88f2084a5d987f9a827aff4e17b1)"}
+!5 = !{!"clang version 15.0.0 (git@github.com:llvm/llvm-project.git e6f39e3f31ba88f2084a5d987f9a827aff4e17b1)"}
 
 ;--- z.ll
 ; ModuleID = 'z.cc'
@@ -160,4 +160,4 @@ entry:
 !9 = !{i32 7, !"PIC Level", i32 2}
 !10 = !{i32 7, !"PIE Level", i32 2}
 !11 = !{i32 7, !"uwtable", i32 2}
-!12 = !{!"tsuki version 15.0.0 (git@github.com:llvm/llvm-project.git e6f39e3f31ba88f2084a5d987f9a827aff4e17b1)"}
+!12 = !{!"clang version 15.0.0 (git@github.com:llvm/llvm-project.git e6f39e3f31ba88f2084a5d987f9a827aff4e17b1)"}

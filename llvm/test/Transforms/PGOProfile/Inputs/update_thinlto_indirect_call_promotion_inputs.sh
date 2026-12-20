@@ -1,11 +1,11 @@
 #!/bin/bash
 
 if [ $# -lt 1 ]; then
-  echo "Path to tsuki required!"
-  echo "Usage: update_thinlto_indirect_call_promotion_inputs.sh /path/to/updated/tsuki"
+  echo "Path to clang required!"
+  echo "Usage: update_thinlto_indirect_call_promotion_inputs.sh /path/to/updated/clang"
   exit 1
 else
-  TSUKI=$1
+  CLANG=$1
 fi
 
 # Remember current directory.
@@ -57,6 +57,6 @@ cleanup() {
 trap cleanup EXIT
 
 # Generate instrumented binary
-${TSUKI} -fuse-ld=lld -O2 -fprofile-generate=. lib.h lib.cc main.cc
+${CLANG} -fuse-ld=lld -O2 -fprofile-generate=. lib.h lib.cc main.cc
 # Create raw profiles
 env LLVM_PROFILE_FILE=thinlto_indirect_call_promotion.profraw ./a.out

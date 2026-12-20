@@ -101,10 +101,10 @@ class template_cpp_generator : public cpp_generator {
 	void add_template_class(const isl_class &clazz, const std::string &name,
 		const std::vector<Kind> &class_tuples);
 public:
-	template_cpp_generator(tsuki::SourceManager &SM,
-		std::set<tsuki::RecordDecl *> &exported_types,
-		std::set<tsuki::FunctionDecl *> exported_functions,
-		std::set<tsuki::FunctionDecl *> functions);
+	template_cpp_generator(clang::SourceManager &SM,
+		std::set<clang::RecordDecl *> &exported_types,
+		std::set<clang::FunctionDecl *> exported_functions,
+		std::set<clang::FunctionDecl *> functions);
 
 	virtual void generate() override;
 	void foreach_template_class(

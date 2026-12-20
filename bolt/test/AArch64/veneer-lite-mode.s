@@ -9,7 +9,7 @@
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -nostdlib -Wl,-q
+# RUN: %clang %cflags %t.o -o %t.exe -nostdlib -Wl,-q
 # RUN: llvm-objdump --disassemble-symbols=_start %t.exe \
 # RUN:   | FileCheck %s --check-prefix=CHECK-INPUT
 # RUN: llvm-bolt %t.exe -o %t.bolt --lite=1 --data %t.fdata --print-normalized \

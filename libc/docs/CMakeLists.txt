@@ -2,7 +2,7 @@ if (LLVM_ENABLE_SPHINX)
 include(AddSphinxTarget)
 if (SPHINX_FOUND)
   if (${SPHINX_OUTPUT_HTML})
-    # Similar to tsuki, we copy our static .rst files from libc/docs/ to the
+    # Similar to clang, we copy our static .rst files from libc/docs/ to the
     # $build_dir/libc/docs/. That way, we can have a mix of both static
     # (committed) .rst files, and dynamically generated .rst files. We don't
     # want the dynamically generated .rst files to pollute the source tree.

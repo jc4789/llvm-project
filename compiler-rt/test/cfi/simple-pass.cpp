@@ -1,9 +1,9 @@
 // -mretpoline does not work yet on Darwin.
 // XFAIL: darwin
 
-// RUN: %tsukixx_cfi -o %t %s
+// RUN: %clangxx_cfi -o %t %s
 // RUN: %run %t
-// RUN: %tsukixx_cfi -mretpoline -o %t2 %s
+// RUN: %clangxx_cfi -mretpoline -o %t2 %s
 // RUN: %run %t2
 
 // Tests that the CFI mechanism does not crash the program when making various

@@ -358,7 +358,7 @@ void run_tests(TestFunction check, ExceptionTest check_exception) {
   test_escaping<CharT>(check, std::make_tuple(CharT('*'), STR("")));
 
   // Test const ref-qualified types.
-  // tsuki-format off
+  // clang-format off
   check(SV("(42)"), SV("{}"), std::tuple<      int  >{42});
   check(SV("(42)"), SV("{}"), std::tuple<const int  >{42});
 
@@ -368,7 +368,7 @@ void run_tests(TestFunction check, ExceptionTest check_exception) {
 
   check(SV("(42)"), SV("{}"), std::tuple<      int&&>{42});
   check(SV("(42)"), SV("{}"), std::tuple<const int&&>{42});
-  // tsuki-format on
+  // clang-format on
 }
 
 #endif // TEST_STD_UTILITIES_FORMAT_FORMAT_TUPLE_FORMAT_TESTS_H

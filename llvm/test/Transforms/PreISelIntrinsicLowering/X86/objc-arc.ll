@@ -163,17 +163,17 @@ entry:
 
 define void @test_objc_retainAutoreleasedReturnValue_bundle() {
 ; CHECK-LABEL: test_objc_retainAutoreleasedReturnValue_bundle(
-; CHECK-NEXT: call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
-  call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+; CHECK-NEXT: call ptr @foo() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+  call ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
   ret void
 }
 
 define void @test_objc_retainAutoreleasedReturnValue_bundle_invoke() personality ptr @__gxx_personality_v0 {
 ; CHECK-LABEL: test_objc_retainAutoreleasedReturnValue_bundle_invoke(
 ; CHECK-NEXT: entry
-; CHECK-NEXT: invoke ptr @foo() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+; CHECK-NEXT: invoke ptr @foo() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
 entry:
-  invoke ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
+  invoke ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.retainAutoreleasedReturnValue) ]
       to label %invoke.cont unwind label %lpad
 
 invoke.cont:
@@ -231,8 +231,8 @@ entry:
 
 define void @test_objc_unsafeClaimAutoreleasedReturnValue_bundle() {
 ; CHECK-LABEL: test_objc_unsafeClaimAutoreleasedReturnValue_bundle(
-; CHECK-NEXT: call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
-  call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
+; CHECK-NEXT: call ptr @foo() [ "clang.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
+  call ptr @foo() [ "clang.arc.attachedcall"(ptr @llvm.objc.unsafeClaimAutoreleasedReturnValue) ]
   ret void
 }
 

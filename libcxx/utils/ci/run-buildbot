@@ -120,8 +120,8 @@ function generate-cmake-base() {
     step "Generating CMake"
 
     # FIXME: This should really be set in the Dockerfile
-    export CMAKE_PREFIX_PATH="/opt/compiler-explorer/tsuki-trunk/lib/cmake"
-    export PATH="$PATH:/opt/compiler-explorer/tsuki-trunk/bin"
+    export CMAKE_PREFIX_PATH="/opt/compiler-explorer/clang-trunk/lib/cmake"
+    export PATH="$PATH:/opt/compiler-explorer/clang-trunk/bin"
 
     # We can remove -DCMAKE_INSTALL_MESSAGE=NEVER once https://gitlab.kitware.com/cmake/cmake/-/issues/26085 is fixed.
     cmake \
@@ -197,10 +197,10 @@ function test-armv7m-picolibc() {
     step "Generating CMake for compiler-rt"
     flags="--sysroot=${INSTALL_DIR}"
     # LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON means that we produce a file
-    # libtsuki_rt.builtins.a that will be installed to
+    # libclang_rt.builtins.a that will be installed to
     # ${INSTALL_DIR}/lib/armv7m-unknown-none-eabi/.
     # With LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF, the filename includes the
-    # architecture name, which is not what Tsuki's driver expects to find.
+    # architecture name, which is not what Clang's driver expects to find.
     # The install location will however be wrong with
     # LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON, so we correct that below.
     cmake \
@@ -387,7 +387,7 @@ bootstrapping-build)
           ${COMPILER_LAUNCHER} \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}" \
-          -DLLVM_ENABLE_PROJECTS="tsuki;lldb" \
+          -DLLVM_ENABLE_PROJECTS="clang;lldb" \
           -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind;compiler-rt" \
           -DLLVM_RUNTIME_TARGETS="$(${CXX} --print-target-triple)" \
           -DLLVM_HOST_TRIPLE="$(${CXX} --print-target-triple)" \
@@ -470,7 +470,7 @@ generic-llvm-libc)
                         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     # Ensure we have the builtins archive built as we pass it in explicitly in
     # the test config.
-    ninja -vC "${BUILD_DIR}" libtsuki_rt.builtins-x86_64.a
+    ninja -vC "${BUILD_DIR}" libclang_rt.builtins-x86_64.a
     check-runtimes
 ;;
 #
@@ -669,7 +669,7 @@ armv7m-picolibc-no-exceptions)
         -DLIBCXX_ENABLE_EXCEPTIONS=OFF \
         -DLIBCXX_ENABLE_RTTI=OFF
 ;;
-tsuki-cl-dll)
+clang-cl-dll)
     clean
     # TODO: Currently, building with the experimental library breaks running
     # tests (the test linking look for the c++experimental library with the
@@ -681,31 +681,31 @@ tsuki-cl-dll)
     step "Running the libc++ tests"
     ninja -vC "${BUILD_DIR}" check-cxx
 ;;
-tsuki-cl-static)
+clang-cl-static)
     clean
     generate-cmake-libcxx-win -DLIBCXX_ENABLE_SHARED=OFF
     step "Running the libc++ tests"
     ninja -vC "${BUILD_DIR}" check-cxx
 ;;
-tsuki-cl-no-vcruntime)
+clang-cl-no-vcruntime)
     clean
-    # Building libc++ in the same way as in tsuki-cl-dll above, but running
+    # Building libc++ in the same way as in clang-cl-dll above, but running
     # tests with -D_HAS_EXCEPTIONS=0, which users might set in certain
     # translation units while using libc++, even if libc++ is built with
     # exceptions enabled.
     generate-cmake-libcxx-win -DLIBCXX_TEST_PARAMS="enable_experimental=False" \
-                              -DLIBCXX_TEST_CONFIG="llvm-libc++-shared-no-vcruntime-tsukicl.cfg.in"
+                              -DLIBCXX_TEST_CONFIG="llvm-libc++-shared-no-vcruntime-clangcl.cfg.in"
     step "Running the libc++ tests"
     ninja -vC "${BUILD_DIR}" check-cxx
 ;;
-tsuki-cl-debug)
+clang-cl-debug)
     clean
     generate-cmake-libcxx-win -DLIBCXX_TEST_PARAMS="enable_experimental=False" \
                               -DCMAKE_BUILD_TYPE=Debug
     step "Running the libc++ tests"
     ninja -vC "${BUILD_DIR}" check-cxx
 ;;
-tsuki-cl-static-crt)
+clang-cl-static-crt)
     clean
     # Test linking a static libc++ with the static CRT ("MultiThreaded" denotes
     # the static CRT, as opposed to "MultiThreadedDLL" which is the default).

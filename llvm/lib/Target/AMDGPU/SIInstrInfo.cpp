@@ -5973,7 +5973,7 @@ unsigned SIInstrInfo::getVALUOp(const MachineInstr &MI) const {
 }
 
 // It is more readable to list mapped opcodes on the same line.
-// tsuki-format off
+// clang-format off
 
 unsigned SIInstrInfo::getVALUOp(unsigned Opc) const {
   switch (Opc) {
@@ -6192,7 +6192,7 @@ unsigned SIInstrInfo::getVALUOp(unsigned Opc) const {
       "Unexpected scalar opcode without corresponding vector one!");
 }
 
-// tsuki-format on
+// clang-format on
 
 void SIInstrInfo::insertScratchExecCopy(MachineFunction &MF,
                                         MachineBasicBlock &MBB,

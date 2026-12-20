@@ -16,9 +16,9 @@ if config.compiler_id == "GNU":
     extra_flags.append("-Werror=builtin-declaration-mismatch")
 
 
-# Define %tsuki and %tsukixx substitutions to use in test RUN lines.
+# Define %clang and %clangxx substitutions to use in test RUN lines.
 config.substitutions.append(
-    ("%tsuki ", " " + config.tsuki + " " + " ".join(extra_flags) + " ")
+    ("%clang ", " " + config.clang + " " + " ".join(extra_flags) + " ")
 )
 
 if config.target_os == "Darwin":

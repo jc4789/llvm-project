@@ -1,7 +1,7 @@
 // On Darwin, the man page states that "both fputs() and puts() print `(null)'
 // if str is NULL."
 //
-// RUN: %tsukixx -g %s -o %t && %run %t | FileCheck %s
+// RUN: %clangxx -g %s -o %t && %run %t | FileCheck %s
 // CHECK: {{^\(null\)---\(null\)$}}
 
 #include <assert.h>

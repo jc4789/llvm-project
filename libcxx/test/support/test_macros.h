@@ -42,9 +42,9 @@
 #define TEST_HAS_EXTENSION(X) 0
 #endif
 
-// _BitInt(N) is a C23 standard feature and a Tsuki extension in earlier C and C++.
+// _BitInt(N) is a C23 standard feature and a Clang extension in earlier C and C++.
 // __BITINT_MAXWIDTH__ is the portable probe: defined by every compiler that accepts _BitInt.
-// Note __has_extension(bit_int) is unusable because it is not recognized by Tsuki and produces 0.
+// Note __has_extension(bit_int) is unusable because it is not recognized by Clang and produces 0.
 #ifdef __BITINT_MAXWIDTH__
 #  define TEST_HAS_BITINT 1
 #else
@@ -72,10 +72,10 @@
 
 #if defined(__EDG__)
 # define TEST_COMPILER_EDG
-#elif defined(__tsuki__)
-# define TEST_COMPILER_TSUKI
+#elif defined(__clang__)
+# define TEST_COMPILER_CLANG
 # if defined(__apple_build_version__)
-#  define TEST_COMPILER_APPLE_TSUKI
+#  define TEST_COMPILER_APPLE_CLANG
 # endif
 #elif defined(_MSC_VER)
 # define TEST_COMPILER_MSVC
@@ -84,10 +84,10 @@
 #endif
 
 #if defined(__apple_build_version__)
-// Given AppleTsuki XX.Y.Z, TEST_APPLE_TSUKI_VER is XXYZ (e.g. AppleTsuki 14.0.3 => 1403)
-#define TEST_APPLE_TSUKI_VER (__apple_build_version__ / 10000)
-#elif defined(__tsuki_major__)
-#define TEST_TSUKI_VER (__tsuki_major__ * 100) + __tsuki_minor__
+// Given AppleClang XX.Y.Z, TEST_APPLE_CLANG_VER is XXYZ (e.g. AppleClang 14.0.3 => 1403)
+#define TEST_APPLE_CLANG_VER (__apple_build_version__ / 10000)
+#elif defined(__clang_major__)
+#define TEST_CLANG_VER (__clang_major__ * 100) + __clang_minor__
 #elif defined(__GNUC__)
 // Given GCC XX.YY.ZZ, TEST_GCC_VER is XXYYZZ
 #define TEST_GCC_VER ((__GNUC__ * 10000) + (__GNUC_MINOR__ * 100) + __GNUC_PATCHLEVEL__)
@@ -131,7 +131,7 @@
 # define TEST_NOEXCEPT_FALSE noexcept(false)
 # define TEST_NOEXCEPT_COND(...) noexcept(__VA_ARGS__)
 #else
-#   if defined(TEST_COMPILER_TSUKI)
+#   if defined(TEST_COMPILER_CLANG)
 #    define TEST_ALIGNOF(...) _Alignof(__VA_ARGS__)
 #   else
 #    define TEST_ALIGNOF(...) __alignof(__VA_ARGS__)
@@ -241,8 +241,8 @@
 
 #if TEST_STD_VER > 17
 #  define TEST_CONSTINIT constinit
-#elif __has_cpp_attribute(tsuki::require_constant_initialization)
-#  define TEST_CONSTINIT [[tsuki::require_constant_initialization]]
+#elif __has_cpp_attribute(clang::require_constant_initialization)
+#  define TEST_CONSTINIT [[clang::require_constant_initialization]]
 #else
 #  define TEST_CONSTINIT
 #endif
@@ -315,7 +315,7 @@ struct is_same<T, T> { enum {value = 1}; };
 #endif
 #endif
 
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__GNUC__) || defined(__clang__)
 // This function can be used to hide some objects from compiler optimizations.
 //
 // For example, this is useful to hide the result of a call to `new` and ensure
@@ -340,7 +340,7 @@ inline Tp& DoNotOptimize(Tp& value) {
 #  if defined(__AMDGPU__)
   Tp* tmp = &value;
   asm volatile("" : "+v"(tmp) : : "memory");
-#  elif defined(__tsuki__)
+#  elif defined(__clang__)
   asm volatile("" : "+r,m"(value) : : "memory");
 #  else
   asm volatile("" : "+m,r"(value) : : "memory");
@@ -483,28 +483,28 @@ inline Tp const& DoNotOptimize(Tp const& value) {
 #  define TEST_HAS_NO_TIME_ZONE_DATABASE
 #endif
 
-#if defined(TEST_COMPILER_TSUKI)
-#  define TEST_DIAGNOSTIC_PUSH _Pragma("tsuki diagnostic push")
-#  define TEST_DIAGNOSTIC_POP _Pragma("tsuki diagnostic pop")
-#  define TEST_TSUKI_DIAGNOSTIC_IGNORED(str) _Pragma(TEST_STRINGIZE(tsuki diagnostic ignored str))
+#if defined(TEST_COMPILER_CLANG)
+#  define TEST_DIAGNOSTIC_PUSH _Pragma("clang diagnostic push")
+#  define TEST_DIAGNOSTIC_POP _Pragma("clang diagnostic pop")
+#  define TEST_CLANG_DIAGNOSTIC_IGNORED(str) _Pragma(TEST_STRINGIZE(clang diagnostic ignored str))
 #  define TEST_GCC_DIAGNOSTIC_IGNORED(str)
 #  define TEST_MSVC_DIAGNOSTIC_IGNORED(num)
 #elif defined(TEST_COMPILER_GCC)
 #  define TEST_DIAGNOSTIC_PUSH _Pragma("GCC diagnostic push")
 #  define TEST_DIAGNOSTIC_POP _Pragma("GCC diagnostic pop")
-#  define TEST_TSUKI_DIAGNOSTIC_IGNORED(str)
+#  define TEST_CLANG_DIAGNOSTIC_IGNORED(str)
 #  define TEST_GCC_DIAGNOSTIC_IGNORED(str) _Pragma(TEST_STRINGIZE(GCC diagnostic ignored str))
 #  define TEST_MSVC_DIAGNOSTIC_IGNORED(num)
 #elif defined(TEST_COMPILER_MSVC)
 #  define TEST_DIAGNOSTIC_PUSH _Pragma("warning(push)")
 #  define TEST_DIAGNOSTIC_POP _Pragma("warning(pop)")
-#  define TEST_TSUKI_DIAGNOSTIC_IGNORED(str)
+#  define TEST_CLANG_DIAGNOSTIC_IGNORED(str)
 #  define TEST_GCC_DIAGNOSTIC_IGNORED(str)
 #  define TEST_MSVC_DIAGNOSTIC_IGNORED(num) _Pragma(TEST_STRINGIZE(warning(disable: num)))
 #else
 #  define TEST_DIAGNOSTIC_PUSH
 #  define TEST_DIAGNOSTIC_POP
-#  define TEST_TSUKI_DIAGNOSTIC_IGNORED(str)
+#  define TEST_CLANG_DIAGNOSTIC_IGNORED(str)
 #  define TEST_GCC_DIAGNOSTIC_IGNORED(str)
 #  define TEST_MSVC_DIAGNOSTIC_IGNORED(num)
 #endif

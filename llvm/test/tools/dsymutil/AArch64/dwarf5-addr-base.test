@@ -17,7 +17,7 @@
 ;     return 1;
 ; }
 
-; tsuki -g -c -O1 a.cpp -gdwarf-5 -o 1.o
+; clang -g -c -O1 a.cpp -gdwarf-5 -o 1.o
 
 ; 2.o was produced with the following source file:
 
@@ -32,7 +32,7 @@
 ;     return x+2;
 ; }
 
-; tsuki -g -c -O1 b.cpp -gdwarf-5 -o 2.o
+; clang -g -c -O1 b.cpp -gdwarf-5 -o 2.o
 
 ; 3.o was produced with the following source file:
 
@@ -42,7 +42,7 @@
 ;     return x+2;
 ; }
 
-; tsuki -g -c -O1 c.cpp -gdwarf-5 -o 3.o
+; clang -g -c -O1 c.cpp -gdwarf-5 -o 3.o
 
 
 RUN: rm -rf %t.dir && mkdir -p %t.dir

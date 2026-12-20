@@ -4561,7 +4561,7 @@ You will need to link with the CUDA driver and specify the path to cuda.h.
 
 .. code-block:: text
 
-  # tsuki++ sample.cpp -o sample -O2 -g -I/usr/local/cuda-5.5/include -lcuda
+  # clang++ sample.cpp -o sample -O2 -g -I/usr/local/cuda-5.5/include -lcuda
 
 We don't need to specify a path to ``libcuda.so`` since this is installed in a
 system location by the driver, not the CUDA toolkit.

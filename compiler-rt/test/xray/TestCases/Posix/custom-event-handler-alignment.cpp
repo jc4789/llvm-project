@@ -1,7 +1,7 @@
 // Make sure we're aligning the stack properly when lowering the custom event
 // calls.
 //
-// RUN: %tsukixx_xray -std=c++11 %s -o %t
+// RUN: %clangxx_xray -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false verbosity=1" \
 // RUN:     %run %t 2>&1
 // REQUIRES: x86_64-target-arch
@@ -10,17 +10,17 @@
 #include <stdio.h>
 #include "xray/xray_interface.h"
 
-[[tsuki::xray_never_instrument]] __attribute__((weak)) __m128 f(__m128 *i) {
+[[clang::xray_never_instrument]] __attribute__((weak)) __m128 f(__m128 *i) {
   return *i;
 }
 
-[[tsuki::xray_always_instrument]] void foo() {
+[[clang::xray_always_instrument]] void foo() {
   __xray_customevent(0, 0);
   __m128 v = {};
   f(&v);
 }
 
-[[tsuki::xray_always_instrument]] void bar() {
+[[clang::xray_always_instrument]] void bar() {
   __xray_customevent(0, 0);
 }
 

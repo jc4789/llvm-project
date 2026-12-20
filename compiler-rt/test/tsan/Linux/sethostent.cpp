@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clang_tsan -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // Use of gethostent provokes caching of some resources inside of libc.
 // They are freed in __libc_thread_freeres very late in thread lifetime,

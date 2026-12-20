@@ -15,7 +15,7 @@
 ;     return 1;
 ; }
 
-; tsuki -g -c -O1 a.cpp -Xtsuki -gdwarf-5 -o 1.o
+; clang -g -c -O1 a.cpp -Xclang -gdwarf-5 -o 1.o
 
 ; 2.o was produced with the following source file:
 
@@ -27,7 +27,7 @@
 ;     return y;
 ; }
 
-; tsuki -g -c -O1 b.cpp -gdwarf-4 -o 2.o
+; clang -g -c -O1 b.cpp -gdwarf-4 -o 2.o
 
 RUN: rm -rf %t.dir && mkdir -p %t.dir
 RUN: dsymutil --linker classic -y %p/dummy-debug-map-arm64.map -oso-prepend-path=%p/../Inputs/DWARF5-DWARF4-combination -o %t.dir/dwarf5-dwarf4-combination-macho.dSYM
@@ -59,7 +59,7 @@ CHECK-LLVM: DW_TAG_compile_unit
 CHECK-LLVM: DW_TAG_base_type
 
 CHECK: Compile Unit: length = 0x0000004a, format = DWARF32, version = 0x0005, unit_type = DW_UT_compile, abbr_offset = {{.*}}, addr_size = 0x08
-CHECK: DW_AT_producer [DW_FORM_strx]     (indexed (00000000) string = "Apple tsuki version 14.0.3 (tsuki-1403.0.22.14.1)")
+CHECK: DW_AT_producer [DW_FORM_strx]     (indexed (00000000) string = "Apple clang version 14.0.3 (clang-1403.0.22.14.1)")
 CHECK: DW_AT_name [DW_FORM_strx] (indexed (00000001) string = "a.cpp")
 CHECK: DW_AT_LLVM_sysroot [DW_FORM_strx] (indexed (00000002) string = "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk")
 CHECK: DW_AT_APPLE_sdk [DW_FORM_strx]    (indexed (00000003) string = "MacOSX.sdk")
@@ -79,7 +79,7 @@ CHECK-NEXT:                      [0x[[#%.16x,LOCLIST_PAIR_START2:]], 0x[[#%.16x,
 CHECK: DW_AT_name [DW_FORM_strx]     (indexed (00000007) string = "a")
 
 CHECK: Compile Unit: length = 0x00000072, format = DWARF32, version = 0x0004, abbr_offset = {{.*}}, addr_size = 0x08
-CHECK: DW_AT_producer [DW_FORM_strp]     ( .debug_str[0x00000001] = "Apple tsuki version 14.0.3 (tsuki-1403.0.22.14.1)")
+CHECK: DW_AT_producer [DW_FORM_strp]     ( .debug_str[0x00000001] = "Apple clang version 14.0.3 (clang-1403.0.22.14.1)")
 CHECK: DW_AT_name [DW_FORM_strp] ( .debug_str[0x000000e0] = "b.cpp")
 CHECK: DW_AT_LLVM_sysroot [DW_FORM_strp] ( .debug_str[0x00000039] = "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk")
 CHECK: DW_AT_APPLE_sdk [DW_FORM_strp]    ( .debug_str[0x00000098] = "MacOSX.sdk")
@@ -175,7 +175,7 @@ CHECK-NEXT:          length: 0x00000000
 
 CHECK: .debug_str contents:
 CHECK-NEXT: 0x00000000: ""
-CHECK-NEXT: 0x00000001: "Apple tsuki version 14.0.3 (tsuki-1403.0.22.14.1)"
+CHECK-NEXT: 0x00000001: "Apple clang version 14.0.3 (clang-1403.0.22.14.1)"
 CHECK-NEXT: 0x00000033: "a.cpp"
 CHECK-NEXT: 0x00000039: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
 CHECK-NEXT: 0x00000098: "MacOSX.sdk"
@@ -206,7 +206,7 @@ CHECK-NEXT: 0x00000011: [DW_RLE_end_of_list  ]
 
 CHECK: .debug_str_offsets contents:
 CHECK-NEXT: 0x00000000: Contribution size = 40, Format = DWARF32, Version = 5
-CHECK-NEXT: 0x00000008: 00000001 "Apple tsuki version 14.0.3 (tsuki-1403.0.22.14.1)"
+CHECK-NEXT: 0x00000008: 00000001 "Apple clang version 14.0.3 (clang-1403.0.22.14.1)"
 CHECK-NEXT: 0x0000000c: 00000033 "a.cpp"
 CHECK-NEXT: 0x00000010: 00000039 "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
 CHECK-NEXT: 0x00000014: 00000098 "MacOSX.sdk"

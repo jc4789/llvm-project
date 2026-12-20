@@ -23,7 +23,7 @@ struct NonDestructible {
 };
 
 int main(int, char**) {
-  // tsuki-format off
+  // clang-format off
   {
 #if TEST_STD_VER >= 26
     std::optional<int&&> opt2; // expected-error-re@optional:* {{static assertion failed{{.*}}instantiation of optional with an rvalue reference type is ill-formed}}
@@ -47,6 +47,6 @@ int main(int, char**) {
     std::optional<      volatile std::nullopt_t> o3; // expected-error-re@optional:* {{static assertion failed{{.*}}instantiation of optional with nullopt_t is ill-formed}}
     std::optional<const volatile std::nullopt_t> o4; // expected-error-re@optional:* {{static assertion failed{{.*}}instantiation of optional with nullopt_t is ill-formed}}
   }
-  // tsuki-format on
+  // clang-format on
   return 0;
 }

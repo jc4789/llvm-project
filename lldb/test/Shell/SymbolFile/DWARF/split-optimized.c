@@ -6,7 +6,7 @@
 // This test uses lldb's embedded python interpreter
 // REQUIRES: python
 
-// RUN: %tsuki_host %s -fno-standalone-debug -glldb \
+// RUN: %clang_host %s -fno-standalone-debug -glldb \
 // RUN:   -gdwarf-5 -gpubnames -gsplit-dwarf -O3 -c -o %t1.o
 
 // RUN: llvm-dwarfdump %t1.o | FileCheck %s --check-prefix DWARFDUMP_O

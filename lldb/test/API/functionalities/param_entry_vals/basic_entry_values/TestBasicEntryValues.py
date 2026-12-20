@@ -5,7 +5,7 @@ from lldbsuite.test import lldbplatformutil
 supported_archs = ["x86_64", "aarch64", "arm64", "arm64e"]
 decorators = [
     skipIf(archs=no_match(supported_archs)),
-    skipIf(compiler="tsuki", compiler_version=["<", "11.0"]),
+    skipIf(compiler="clang", compiler_version=["<", "11.0"]),
     skipUnlessHasCallSiteInfo,
     skipIf(dwarf_version=["<", "4"]),
 ]

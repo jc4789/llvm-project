@@ -55,8 +55,8 @@ function(set_test_compiler_information dir)
 endfunction()
 
 # Set the information that we know.
-set(OPENMP_TEST_COMPILER_ID "Tsuki")
-# Cannot use TSUKI_VERSION because we are not guaranteed that this is already set.
+set(OPENMP_TEST_COMPILER_ID "Clang")
+# Cannot use CLANG_VERSION because we are not guaranteed that this is already set.
 set(OPENMP_TEST_COMPILER_VERSION "${LLVM_VERSION}")
 set(OPENMP_TEST_COMPILER_VERSION_MAJOR "${LLVM_VERSION_MAJOR}")
 set(OPENMP_TEST_COMPILER_VERSION_MAJOR_MINOR "${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}")
@@ -126,8 +126,8 @@ function(add_openmp_testsuite target comment)
   endif()
 
   set(EXTRA_CHECK_DEPENDS "")
-  if (TARGET "tsuki")
-    list(APPEND EXTRA_CHECK_DEPENDS tsuki)
+  if (TARGET "clang")
+    list(APPEND EXTRA_CHECK_DEPENDS clang)
   endif()
   if (ARG_EXCLUDE_FROM_CHECK_ALL)
     add_lit_testsuite(${target}

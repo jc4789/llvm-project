@@ -15,7 +15,7 @@
 #include <nocturne/core/unwind.h>
 
 /* 定義する翻訳単位（libc++abi）はエクスポートにする。libc++ の翻訳単位は同じイメージの中の参照なので、印を付けない
-   （docs/nocturne-tsuki-cli.md の 2.2）。 */
+   （docs/nocturne-clang-cli.md の 2.2）。 */
 #if defined(_LIBCXXABI_BUILDING_LIBRARY)
 #  define N_CXX_ABI_API [[nocturne::export]]
 #else

@@ -80,7 +80,7 @@ attributes #2 = { optsize }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "array", scope: !2, file: !3, line: 1, type: !6, isLocal: true, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 6.0.0 (trunk 309960) (llvm/trunk 309961)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 6.0.0 (trunk 309960) (llvm/trunk 309961)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "test.c", directory: "/")
 !4 = !{}
 !5 = !{!0}
@@ -97,7 +97,7 @@ attributes #2 = { optsize }
 !16 = !{i32 2, !"Debug Info Version", i32 3}
 !17 = !{i32 1, !"wchar_size", i32 4}
 !18 = !{i32 7, !"PIC Level", i32 2}
-!19 = !{!"tsuki version 6.0.0 (trunk 309960) (llvm/trunk 309961)"}
+!19 = !{!"clang version 6.0.0 (trunk 309960) (llvm/trunk 309961)"}
 !20 = !{!21, !22, i64 0}
 !21 = !{!"", !22, i64 0, !23, i64 4}
 !22 = !{!"int", !23, i64 0}

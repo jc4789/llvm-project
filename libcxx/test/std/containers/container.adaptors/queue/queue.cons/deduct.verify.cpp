@@ -37,7 +37,7 @@ int main(int, char**) {
     //  queue (allocator &)
     std::queue que((std::allocator< int>()));
     // expected-error-re@-1 {{no viable constructor or deduction guide for deduction of template arguments of '{{(std::)?}}queue'}}
-    //  Note: The extra parens are necessary, since otherwise tsuki decides it is a function declaration.
+    //  Note: The extra parens are necessary, since otherwise clang decides it is a function declaration.
     //  Also, we can't use {} instead of parens, because that constructs a
     //      stack<allocator<int>, allocator<allocator<int>>>
   }

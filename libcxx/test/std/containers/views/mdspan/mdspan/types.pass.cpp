@@ -106,7 +106,7 @@ void test_mdspan_types() {
   ASSERT_SAME_TYPE(typename MDS::data_handle_type, typename A::data_handle_type);
   ASSERT_SAME_TYPE(typename MDS::reference, typename A::reference);
 
-// This miserably failed with tsuki-cl - likely because it doesn't honor/enable
+// This miserably failed with clang-cl - likely because it doesn't honor/enable
 // no-unique-address fully by default
 #ifndef _WIN32
   // check the size of mdspan

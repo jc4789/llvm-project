@@ -1,6 +1,6 @@
 // Test that HWASan shadow is initialized before .preinit_array functions run.
 
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %run %t
 
 volatile int Global;

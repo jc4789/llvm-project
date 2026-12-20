@@ -16,7 +16,7 @@
 
 namespace lldb_private {
 
-/// On Darwin, if LLDB loaded libtsuki_rt, it's coming from a locally built
+/// On Darwin, if LLDB loaded libclang_rt, it's coming from a locally built
 /// compiler-rt, and we should prefer it in favour of the system sanitizers
 /// when running InstrumentationRuntime utility expressions that use symbols
 /// from the sanitizer libraries. This helper searches the target for such a

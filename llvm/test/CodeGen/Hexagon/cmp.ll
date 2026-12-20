@@ -157,5 +157,5 @@ attributes #1 = { nounwind readnone }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"Tsuki 3.1"}
+!0 = !{!"Clang 3.1"}
 

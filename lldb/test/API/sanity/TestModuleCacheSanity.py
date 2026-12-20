@@ -14,6 +14,6 @@ class ModuleCacheSanityTestCase(TestBase):
 
     def test(self):
         self.expect(
-            "settings show symbols.tsuki-modules-cache-path",
+            "settings show symbols.clang-modules-cache-path",
             substrs=["lldb-test-build", "module-cache-lldb"],
         )

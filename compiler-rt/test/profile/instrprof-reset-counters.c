@@ -1,7 +1,7 @@
-// RUN: %tsuki_profgen -o %t -O3 %s
+// RUN: %clang_profgen -o %t -O3 %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata merge -o %t.profdata %t.profraw
-// RUN: %tsuki_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
+// RUN: %clang_profuse=%t.profdata -o - -S -emit-llvm %s | FileCheck %s
 
 void __llvm_profile_reset_counters(void);
 void foo(int);

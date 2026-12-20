@@ -3040,7 +3040,7 @@ void mlir::tosa::populateTosaToLinalgConversionPatterns(
                                             /*benefit=*/300);
 
   patterns->add<
-      // tsuki-format off
+      // clang-format off
       PointwiseConverter<tosa::AddOp>,
       PointwiseConverter<tosa::SubOp>,
       PointwiseConverter<tosa::MulOp>,
@@ -3097,5 +3097,5 @@ void mlir::tosa::populateTosaToLinalgConversionPatterns(
       FFT2dConverter,
       TableConverter,
       TileConverter>(patterns->getContext());
-  // tsuki-format on
+  // clang-format on
 }

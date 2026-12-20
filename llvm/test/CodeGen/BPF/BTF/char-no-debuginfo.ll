@@ -5,7 +5,7 @@
 ;   int g __attribute__((section("maps"))) = 5;
 ;   int test() { return g; }
 ; Compilation flag:
-;   tsuki -target bpf -O2 -S -emit-llvm t.c
+;   clang -target bpf -O2 -S -emit-llvm t.c
 
 @g = dso_local local_unnamed_addr global i32 5, section "maps", align 4
 
@@ -22,7 +22,7 @@ define dso_local i32 @test() local_unnamed_addr {
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 8.0.20181009 "}
+!1 = !{!"clang version 8.0.20181009 "}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"int", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

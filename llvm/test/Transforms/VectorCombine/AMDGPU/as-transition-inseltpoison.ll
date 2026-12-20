@@ -26,4 +26,4 @@ attributes #0 = { "use-soft-float"="false" }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 12.0.0"}
+!0 = !{!"clang version 12.0.0"}

@@ -1,7 +1,7 @@
 void TestH(int *res, int *c, int *d, int *p, int n) {
   int i;
 
-#pragma tsuki loop vectorize(assume_safety)
+#pragma clang loop vectorize(assume_safety)
   for (i = 0; i < 1600; i++) {
     res[i] = (p[i] == 0) ? res[i] : res[i] + d[i];
   }

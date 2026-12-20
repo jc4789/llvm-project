@@ -77,7 +77,7 @@ type lookup Outer::Inner2::S
 type lookup Outer::A
 type lookup A
 type lookup ::A
-# Test that Tsuki can find the namespaces as well
+# Test that Clang can find the namespaces as well
 expr sizeof(S)
 expr sizeof(::S)
 expr sizeof(Outer::S)

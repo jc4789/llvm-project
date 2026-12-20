@@ -27,10 +27,10 @@
 #include "lldb/lldb-enumerations.h"
 #endif
 
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wglobal-constructors"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wglobal-constructors"
 #include "llvm/ExecutionEngine/MCJIT.h"
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
 
 #include <string>
 
@@ -62,7 +62,7 @@ llvm::Error SystemInitializerFull::Initialize() {
     return err;
 #endif
 
-  // Initialize LLVM and Tsuki
+  // Initialize LLVM and Clang
   llvm::InitializeAllTargets();
   llvm::InitializeAllAsmPrinters();
   llvm::InitializeAllTargetMCs();
@@ -70,7 +70,7 @@ llvm::Error SystemInitializerFull::Initialize() {
 
   // Initialize the command line parser in LLVM. This usually isn't necessary
   // as we aren't dealing with command line options here, but otherwise some
-  // other code in Tsuki/LLVM might be tempted to call this function from a
+  // other code in Clang/LLVM might be tempted to call this function from a
   // different thread later on which won't work (as the function isn't
   // thread-safe).
   const char *arg0 = "lldb";

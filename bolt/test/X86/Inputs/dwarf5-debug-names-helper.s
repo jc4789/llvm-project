@@ -1,4 +1,4 @@
-# tsuki++ -g2 -gdwarf-5 -gpubnames -fdebug-types-section -S
+# clang++ -g2 -gdwarf-5 -gpubnames -fdebug-types-section -S
 # header.h
 # struct Foo2a {
 #   char *c1;
@@ -304,7 +304,7 @@ fooint:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 18.0.0git"       # string offset=0
+	.asciz	"clang version 18.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"helper.cpp"                    # string offset=24
 .Linfo_string2:
@@ -480,7 +480,7 @@ fooint:
                                         # End of list: fooint
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 18.0.0git"
+	.ident	"clang version 18.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

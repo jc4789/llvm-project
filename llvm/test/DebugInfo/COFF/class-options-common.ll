@@ -5,7 +5,7 @@
 ; Same as above, with experimental debuginfo iterators.
 ;
 ; Command to generate function-options.ll
-; $ tsuki++ class-options-common.cpp -S -emit-llvm -g -gcodeview -o class-options-common.ll
+; $ clang++ class-options-common.cpp -S -emit-llvm -g -gcodeview -o class-options-common.ll
 
 
 
@@ -105,11 +105,11 @@
 ; DEFINE_FUNCTION(BUnion);
 ;
 ; void U() {
-;   union ComplexUnion { // Note tsuki not yiled 'HasUniqueName' for this type, but MSVC does.
+;   union ComplexUnion { // Note clang not yiled 'HasUniqueName' for this type, but MSVC does.
 ;                        // Expect: CO = ForwardReference | Scoped
 ;                        // Expect: CO = ContainsNestedClass | Scoped | Sealed
 ; 
-;     union NestedUnion { int x; }; // Note tsuki not yiled 'HasUniqueName' for this type, but MSVC does.
+;     union NestedUnion { int x; }; // Note clang not yiled 'HasUniqueName' for this type, but MSVC does.
 ;                                   // Expect: CO = ForwardReference | Nested | Scoped
 ;                                   // Expect: CO = Nested | Scoped | Sealed
 ;     NestedUnion a;
@@ -849,7 +849,7 @@ attributes #1 = { nounwind readnone speculatable }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "f", linkageName: "?f@@3UFoo@@A", scope: !2, file: !8, line: 60, type: !13, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 8.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 8.0.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "class-options-common.cpp", directory: "D:\5Cupstream\5Cllvm\5Ctest\5CDebugInfo\5CCOFF", checksumkind: CSK_MD5, checksum: "73d5c55a09899333f27526ae5ea8c878")
 !4 = !{}
 !5 = !{!0, !6}
@@ -876,7 +876,7 @@ attributes #1 = { nounwind readnone speculatable }
 !26 = !{i32 2, !"Debug Info Version", i32 3}
 !27 = !{i32 1, !"wchar_size", i32 2}
 !28 = !{i32 7, !"PIC Level", i32 2}
-!29 = !{!"tsuki version 8.0.0 "}
+!29 = !{!"clang version 8.0.0 "}
 !30 = distinct !DISubprogram(name: "Func_EmptyClass", linkageName: "?Func_EmptyClass@@YA?AVEmptyClass@@AEAV1@@Z", scope: !8, file: !8, line: 9, type: !31, isLocal: false, isDefinition: true, scopeLine: 9, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !31 = !DISubroutineType(types: !32)
 !32 = !{!33, !34}

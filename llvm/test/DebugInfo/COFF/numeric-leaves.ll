@@ -28,7 +28,7 @@
 ;   return 0;
 ;}
 ;
-; $ tsuki numeric-leaves.cpp -S -emit-llvm -g -gcodeview -o nl.ll
+; $ clang numeric-leaves.cpp -S -emit-llvm -g -gcodeview -o nl.ll
 
 ; CHECK:         ConstantSym {
 ; CHECK-NEXT:      Kind: S_CONSTANT (0x1107)
@@ -201,7 +201,7 @@ attributes #1 = { nofree nosync nounwind readnone speculatable willreturn }
 !llvm.module.flags = !{!29, !30, !31, !32, !33}
 !llvm.ident = !{!34}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "numeric-leaves.cpp", directory: "d:\\tmp", checksumkind: CSK_MD5, checksum: "9b1d86040d3b979a9b2b3e86c7bea0b4")
 !2 = !{!3, !7, !9, !11, !13, !15, !17, !19, !21, !23, !25, !27}
 !3 = !DIGlobalVariableExpression(var: !4, expr: !DIExpression(DW_OP_constu, 18446744073709551615, DW_OP_stack_value))
@@ -235,7 +235,7 @@ attributes #1 = { nofree nosync nounwind readnone speculatable willreturn }
 !31 = !{i32 1, !"wchar_size", i32 2}
 !32 = !{i32 7, !"PIC Level", i32 2}
 !33 = !{i32 7, !"uwtable", i32 2}
-!34 = !{!"tsuki version 15.0.0"}
+!34 = !{!"clang version 15.0.0"}
 !35 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 15, type: !36, scopeLine: 15, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !39)
 !36 = !DISubroutineType(types: !37)
 !37 = !{!38}

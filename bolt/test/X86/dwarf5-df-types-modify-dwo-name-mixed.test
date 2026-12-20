@@ -5,7 +5,7 @@
 ; RUN: -split-dwarf-file=main.dwo -o main.o
 ; RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf5-df-types-dup-helper.s \
 ; RUN: -split-dwarf-file=helper.dwo -o helper.o
-; RUN: %tsuki %cflags -gdwarf-5 -gsplit-dwarf=split main.o helper.o -o main.exe
+; RUN: %clang %cflags -gdwarf-5 -gsplit-dwarf=split main.o helper.o -o main.exe
 ; RUN: llvm-bolt main.exe -o main.exe.bolt --update-debug-sections --debug-thread-count=4 --cu-processing-batch-size=4
 ; RUN: llvm-dwarfdump --debug-info -r 0 main.exe.bolt > log.txt
 ; RUN: llvm-dwarfdump --debug-info -r 0 main.dwo.dwo >> log.txt
@@ -50,7 +50,7 @@
 ; BOLT-NEXT: "c2"
 ; BOLT-NEXT: "c3"
 ; BOLT-NEXT: "Foo2a"
-; BOLT-NEXT: "tsuki version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)"
+; BOLT-NEXT: "clang version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)"
 ; BOLT-NEXT: "main.cpp"
 ; BOLT-NEXT: helper.dwo.dwo: file format elf64-x86-64
 
@@ -68,7 +68,7 @@
 ; BOLT-NEXT: "char"
 ; BOLT-NEXT: "c3"
 ; BOLT-NEXT: "Foo2a"
-; BOLT-NEXT: "tsuki version 18.0.0"
+; BOLT-NEXT: "clang version 18.0.0"
 ; BOLT-NEXT: "helper.cpp"
 ; BOLT-NEXT: "helper.dwo"
 
@@ -122,7 +122,7 @@
 ; BOLT-PATH-NEXT: "c2"
 ; BOLT-PATH-NEXT: "c3"
 ; BOLT-PATH-NEXT: "Foo2a"
-; BOLT-PATH-NEXT: "tsuki version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)"
+; BOLT-PATH-NEXT: "clang version 18.0.0git (git@github.com:ayermolo/llvm-project.git db35fa8fc524127079662802c4735dbf397f86d0)"
 ; BOLT-PATH-NEXT: "main.cpp"
 ; BOLT-PATH-NEXT: helper.dwo0.dwo: file format elf64-x86-64
 
@@ -140,6 +140,6 @@
 ; BOLT-PATH-NEXT: "char"
 ; BOLT-PATH-NEXT: "c3"
 ; BOLT-PATH-NEXT: "Foo2a"
-; BOLT-PATH-NEXT: "tsuki version 18.0.0"
+; BOLT-PATH-NEXT: "clang version 18.0.0"
 ; BOLT-PATH-NEXT: "helper.cpp"
 ; BOLT-PATH-NEXT: "helper.dwo"

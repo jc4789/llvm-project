@@ -1,10 +1,10 @@
-# Ensure the compiler is a valid tsuki when building the GPU target.
+# Ensure the compiler is a valid clang when building the GPU target.
 set(req_ver "${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}.${LLVM_VERSION_PATCH}")
 if(LLVM_VERSION_MAJOR AND NOT (CMAKE_CXX_COMPILER_ID MATCHES "[Cc]lang" AND
    ${CMAKE_CXX_COMPILER_VERSION} VERSION_EQUAL "${req_ver}"))
-   message(WARNING "openmp for GPU requires an up-to-date tsuki. CMake compiler "
+   message(WARNING "openmp for GPU requires an up-to-date clang. CMake compiler "
                       "'${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}' "
-                      " is not 'Tsuki ${req_ver}'.")
+                      " is not 'Clang ${req_ver}'.")
 endif()
 
 set(src_files
@@ -47,7 +47,7 @@ list(APPEND compile_options "SHELL: -mllvm -vectorize-slp=false")
 if("${LLVM_DEFAULT_TARGET_TRIPLE}" MATCHES "^amdgpu|^amdgcn" OR
    "${CMAKE_CXX_COMPILER_TARGET}" MATCHES "^amdgpu|^amdgcn")
   set(target_name "amdgpu")
-  list(APPEND compile_options "SHELL:-Xtsuki -mcode-object-version=none")
+  list(APPEND compile_options "SHELL:-Xclang -mcode-object-version=none")
 elseif("${LLVM_DEFAULT_TARGET_TRIPLE}" MATCHES "^nvptx" OR
        "${CMAKE_CXX_COMPILER_TARGET}" MATCHES "^nvptx")
   set(target_name "nvptx")

@@ -67,4 +67,4 @@ for.end30:                                        ; preds = %for.inc28
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.5.0 "}
+!0 = !{!"clang version 3.5.0 "}

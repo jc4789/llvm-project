@@ -7,7 +7,7 @@
 #     return 0;
 #   }
 # Compile with:
-#   tsuki -gdwarf-5 dwarf5-linetable.c -c -o dwarf5-linetable.o
+#   clang -gdwarf-5 dwarf5-linetable.c -c -o dwarf5-linetable.o
 
 ---
 triple:          'x86_64-apple-darwin'

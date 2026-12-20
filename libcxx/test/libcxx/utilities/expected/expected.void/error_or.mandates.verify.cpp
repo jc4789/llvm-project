@@ -30,7 +30,7 @@ struct NonMovable {
 
 struct NotConvertibleFromInt {};
 
-// tsuki-format off
+// clang-format off
 void test() {
   // const & overload
   // !is_copy_constructible_v<G>,
@@ -68,4 +68,4 @@ void test() {
     // expected-error-re@*:* {{no viable conversion from returned value of type{{.*}}}}
   }
 }
-// tsuki-format on
+// clang-format on

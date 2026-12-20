@@ -11,7 +11,7 @@
 
 #include <filesystem>
 
-// tsuki-format off
+// clang-format off
 
 namespace fs = std::filesystem;
 

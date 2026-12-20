@@ -74,6 +74,6 @@ When reviewing code, focus on:
 - Link back to the LLVM Coding Standards: https://llvm.org/docs/CodingStandards.html.
 - Ask clarifying questions when code intent is unclear.
 
-Ignore formatting and assume that's handled by external tools like `tsuki-format` and `black`.
+Ignore formatting and assume that's handled by external tools like `clang-format` and `black`.
 Remember that these standards are **guidelines**.
 Always prioritize consistency with the style that is already being used by the surrounding code.

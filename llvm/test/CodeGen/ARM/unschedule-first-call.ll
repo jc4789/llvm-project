@@ -133,4 +133,4 @@ attributes #1 = { nounwind readnone }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 4.0.0 (trunk 285923) (llvm/trunk 285921)"}
+!0 = !{!"clang version 4.0.0 (trunk 285923) (llvm/trunk 285921)"}

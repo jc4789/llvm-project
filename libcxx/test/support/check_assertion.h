@@ -464,7 +464,7 @@ bool ExpectLog(const char* stmt, Func&& func) {
   return ExpectLog(stmt, func, MakeAnyMatcher());
 }
 
-// tsuki-format off
+// clang-format off
 
 /// Assert that the specified expression aborts with the expected cause and, optionally, error message.
 #define EXPECT_ANY_DEATH(...)                         \
@@ -501,6 +501,6 @@ bool ExpectLog(const char* stmt, Func&& func) {
     assert(( ExpectDeath(DeathCause::Trap,         #expr, [&]() { (void)(expr); }) ))
 #endif // defined(_LIBCPP_ASSERTION_SEMANTIC)
 
-// tsuki-format on
+// clang-format on
 
 #endif // TEST_SUPPORT_CHECK_ASSERTION_H

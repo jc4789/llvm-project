@@ -15,7 +15,7 @@
 
 .section .debug_str,"S",@
 .Linfo_string0:
-  .asciz "tsuki version 13.0.0"
+  .asciz "clang version 13.0.0"
 .Linfo_string1:
   .asciz "foobar"
 
@@ -29,12 +29,12 @@
 
 # CHECK: Hex dump of section '.debug_str':
 
-# CHECK-O0: 0x0000001b 636c616e 67207665 7273696f 6e203133 tsuki version 13
+# CHECK-O0: 0x0000001b 636c616e 67207665 7273696f 6e203133 clang version 13
 # CHECK-O0: 0x0000002b 2e302e30 00666f6f 62617200 636c616e .0.0.foobar.clan
 # CHECK-O0: 0x0000003b 67207665 7273696f 6e203133 2e302e30 g version 13.0.0
 # CHECK-O0: 0x0000004b 00626172 00666f6f 00                .bar.foo.
 
-# CHECK-O1: 0x0000001b 666f6f62 61720066 6f6f0063 6c616e67 foobar.foo.tsuki
+# CHECK-O1: 0x0000001b 666f6f62 61720066 6f6f0063 6c616e67 foobar.foo.clang
 # CHECK-O1: 0x0000002b 20766572 73696f6e 2031332e 302e3000  version 13.0.0.
 
 # CHECK-OFFSETS: Hex dump of section '.debug_str_offsets':

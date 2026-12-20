@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-compile-and-run | %sort-threads | FileCheck %s
 // REQUIRES: ompt
 
@@ -8,9 +8,9 @@
 // icc does not yet support taskwait with depend clause
 // XFAIL: icc
 
-// support for taskwait with depend clause introduced in tsuki-14
-// UNSUPPORTED: tsuki-5, tsuki-6, tsuki-6, tsuki-8, tsuki-9, tsuki-10, tsuki-11, tsuki-12, tsuki-13
-// tsuki-format on
+// support for taskwait with depend clause introduced in clang-14
+// UNSUPPORTED: clang-5, clang-6, clang-6, clang-8, clang-9, clang-10, clang-11, clang-12, clang-13
+// clang-format on
 
 #include "callback.h"
 #include <omp.h>
@@ -35,7 +35,7 @@ int main() {
   return 0;
 }
 
-// tsuki-format off
+// clang-format off
 // Check if libomp supports the callbacks for this test.
 // CHECK-NOT: {{^}}0: Could not register callback 'ompt_callback_task_create'
 // CHECK-NOT: {{^}}0: Could not register callback 'ompt_callback_dependences'
@@ -84,4 +84,4 @@ int main() {
 // CHECK: {{^}}[[MASTER_ID]]: ompt_event_task_end: task_id=[[SECOND_TASK]]
 
 // CHECK: {{^}}[[MASTER_ID]]: fuzzy_address={{.*}}[[RETURN_ADDRESS]]
-// tsuki-format on
+// clang-format on

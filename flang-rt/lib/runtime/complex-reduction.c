@@ -27,7 +27,7 @@ struct CppComplexFloat128 {
 /* Not all environments define CMPLXF, CMPLX, CMPLXL. */
 
 #ifndef CMPLXF
-#if defined(__tsuki_major__) && (__tsuki_major__ >= 12)
+#if defined(__clang_major__) && (__clang_major__ >= 12)
 #define CMPLXF __builtin_complex
 #else
 static float_Complex_t CMPLXF(float r, float i) {
@@ -43,7 +43,7 @@ static float_Complex_t CMPLXF(float r, float i) {
 #endif
 
 #ifndef CMPLX
-#if defined(__tsuki_major__) && (__tsuki_major__ >= 12)
+#if defined(__clang_major__) && (__clang_major__ >= 12)
 #define CMPLX __builtin_complex
 #else
 static double_Complex_t CMPLX(double r, double i) {
@@ -59,7 +59,7 @@ static double_Complex_t CMPLX(double r, double i) {
 #endif
 
 #ifndef CMPLXL
-#if defined(__tsuki_major__) && (__tsuki_major__ >= 12)
+#if defined(__clang_major__) && (__clang_major__ >= 12)
 #define CMPLXL __builtin_complex
 #else
 static long_double_Complex_t CMPLXL(long double r, long double i) {
@@ -78,11 +78,11 @@ static long_double_Complex_t CMPLXL(long double r, long double i) {
 #ifndef CMPLXF128
 /*
  * GCC 7.4.0 (currently minimum GCC version for llvm builds)
- * supports __builtin_complex. For Tsuki, require >=12.0.
+ * supports __builtin_complex. For Clang, require >=12.0.
  * Otherwise, rely on the memory layout compatibility.
  */
-#if (defined(__tsuki_major__) && (__tsuki_major__ >= 12)) || \
-    (defined(__GNUC__) && !defined(__tsuki__))
+#if (defined(__clang_major__) && (__clang_major__ >= 12)) || \
+    (defined(__GNUC__) && !defined(__clang__))
 #define CMPLXF128 __builtin_complex
 #else
 static CFloat128ComplexType CMPLXF128(CFloat128Type r, CFloat128Type i) {

@@ -24,7 +24,7 @@
 using LIBC_NAMESPACE::Sign;
 
 // TODO: https://github.com/llvm/llvm-project/issues/199738
-// The exceptions setup seem to be flaky on Windows with tsuki-cl and need
+// The exceptions setup seem to be flaky on Windows with clang-cl and need
 // further investigation.
 #ifdef LIBC_TARGET_OS_IS_WINDOWS
 

@@ -30,7 +30,7 @@
 
 ;; namespace B { struct State { class InnerState{}; }; }
 ;; B::State::InnerState get_state() { return B::State::InnerState(); }
-;; tsuki++ main.cpp -g2 -O0 -fdebug-types-section -gpubnames
+;; clang++ main.cpp -g2 -O0 -fdebug-types-section -gpubnames
 
 ; ModuleID = 'main.cpp'
 source_filename = "main.cpp"
@@ -49,7 +49,7 @@ attributes #0 = { mustprogress noinline nounwind optnone uwtable "frame-pointer"
 !llvm.module.flags = !{!2, !3, !4, !5, !6, !7, !8}
 !llvm.ident = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 19.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 19.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false)
 !1 = !DIFile(filename: "main.cpp", directory: "/folder", checksumkind: CSK_MD5, checksum: "a84fe2e4ecb77633f6c33f3b6833b9e7")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -58,7 +58,7 @@ attributes #0 = { mustprogress noinline nounwind optnone uwtable "frame-pointer"
 !6 = !{i32 7, !"PIE Level", i32 2}
 !7 = !{i32 7, !"uwtable", i32 2}
 !8 = !{i32 7, !"frame-pointer", i32 2}
-!9 = !{!"tsuki version 19.0.0git"}
+!9 = !{!"clang version 19.0.0git"}
 !10 = distinct !DISubprogram(name: "get_state", linkageName: "_Z9get_statev", scope: !1, file: !1, line: 2, type: !11, scopeLine: 2, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !11 = !DISubroutineType(types: !12)
 !12 = !{!13}

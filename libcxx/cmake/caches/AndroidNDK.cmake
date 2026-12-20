@@ -25,7 +25,7 @@ set(LIBCXXABI_ENABLE_SHARED OFF CACHE BOOL "")
 # Android uses its own unwinder library
 set(LIBCXXABI_USE_LLVM_UNWINDER OFF CACHE BOOL "")
 
-# Tsuki links libc++ by default, but it doesn't exist yet. The libc++ CMake
+# Clang links libc++ by default, but it doesn't exist yet. The libc++ CMake
 # files specify -nostdlib++ to avoid this problem, but CMake's default "compiler
 # works" testing doesn't pass that flag, so force those tests to pass.
 set(CMAKE_C_COMPILER_WORKS ON CACHE BOOL "")

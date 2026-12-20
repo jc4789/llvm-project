@@ -1,7 +1,7 @@
 # Check that --print-mem-data option works properly in llvm-bolt
 
 # RUN: split-file %s %t
-# RUN: %tsuki %cflags -fPIC -pie %t/main.s -o %t.exe -nostdlib -Wl,-q
+# RUN: %clang %cflags -fPIC -pie %t/main.s -o %t.exe -nostdlib -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --print-mem-data=true --print-cfg \
 # RUN:   --data %t/fdata | FileCheck %s -check-prefix=CHECK-PRINT
 # RUN: llvm-bolt %t.exe -o %t.bolt --print-cfg \

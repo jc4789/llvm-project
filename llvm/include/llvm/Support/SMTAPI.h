@@ -152,7 +152,7 @@ using SMTExprRef = const SMTExpr *;
 ///
 /// This class is responsible for wrapping all sorts and expression generation,
 /// through the mk* methods. It also provides methods to create SMT expressions
-/// straight from tsuki's AST, through the from* methods.
+/// straight from clang's AST, through the from* methods.
 class SMTSolver {
 public:
   SMTSolver() = default;

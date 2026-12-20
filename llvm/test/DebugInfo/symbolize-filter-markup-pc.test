@@ -173,7 +173,7 @@ second:                                 # @second
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki" # string offset=0
+	.asciz	"clang" # string offset=0
 .Linfo_string1:
 	.asciz	"tmp.c"                         # string offset=30
 .Linfo_string2:
@@ -182,7 +182,7 @@ second:                                 # @second
 	.asciz	"first"                         # string offset=85
 .Linfo_string4:
 	.asciz	"second"                        # string offset=91
-	.ident	"tsuki"
+	.ident	"clang"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym first

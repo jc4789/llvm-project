@@ -8,7 +8,7 @@
 
 #include "TestingSupport/Symbol/YAMLModuleTester.h"
 #include "Plugins/SymbolFile/DWARF/DWARFDebugInfo.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Core/Section.h"
 #include "llvm/ObjectYAML/DWARFEmitter.h"
 

@@ -40,7 +40,7 @@ concept __partially_ordered_with = requires(__make_const_lvalue_ref<_Tp> __t, __
 template <class _Tp>
 concept totally_ordered = equality_comparable<_Tp> && __partially_ordered_with<_Tp, _Tp>;
 
-// tsuki-format off
+// clang-format off
 template <class _Tp, class _Up>
 concept totally_ordered_with =
     totally_ordered<_Tp> && totally_ordered<_Up> &&
@@ -50,7 +50,7 @@ concept totally_ordered_with =
             __make_const_lvalue_ref<_Tp>,
             __make_const_lvalue_ref<_Up>>> &&
     __partially_ordered_with<_Tp, _Up>;
-// tsuki-format on
+// clang-format on
 
 _LIBCPP_END_NAMESPACE_STD
 

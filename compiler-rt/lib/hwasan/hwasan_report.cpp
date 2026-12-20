@@ -462,7 +462,7 @@ static void PrintTagsAroundAddr(uptr addr, GetTag get_tag,
                          });
   s.Append(
       "See "
-      "https://tsuki.llvm.org/docs/"
+      "https://clang.llvm.org/docs/"
       "HardwareAssistedAddressSanitizerDesign.html#short-granules for a "
       "description of short granule tags\n");
   Printf("%s", s.data());

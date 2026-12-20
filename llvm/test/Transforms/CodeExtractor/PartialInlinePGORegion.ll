@@ -113,7 +113,7 @@ entry:
 !26 = !{i32 999900, i64 1, i32 4}
 !27 = !{i32 999990, i64 1, i32 4}
 !28 = !{i32 999999, i64 1, i32 4}
-!29 = !{!"tsuki version 6.0.0 (123456)"}
+!29 = !{!"clang version 6.0.0 (123456)"}
 !30 = !{!"function_entry_count", i64 2}
 !31 = !{!"branch_weights", i32 100, i32 1}
 !32 = !{!"branch_weights", i32 0, i32 100}

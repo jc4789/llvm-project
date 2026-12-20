@@ -12,7 +12,7 @@ add_lldb_unittest(SymbolFilePDBTests
     lldbPluginPlatformWindows
     lldbPluginSymbolFileDWARF
     lldbPluginSymbolFilePDB
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
     lldbUtilityHelpers
     LLVMTestingSupport
   )

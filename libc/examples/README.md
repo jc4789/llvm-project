@@ -53,7 +53,7 @@ Before you can link an example against the full libc, you will have to first
 install it. See [documentation for full host build mode](https://libc.llvm.org/full_host_build.html)
 or [documentation for full cross build mode](https://libc.llvm.org/full_cross_build.html)
 to learn how to install a full libc along with the other LLVM toolchain pieces
-like `tsuki`, `lld` and `compiler-rt`. The CMake build for the examples will
+like `clang`, `lld` and `compiler-rt`. The CMake build for the examples will
 assume that you have all of these components installed in a special sysroot
 (see decription of the `--sysroot` option
 [here](https://gcc.gnu.org/onlinedocs/gcc/Directory-Options.html).) Once you
@@ -63,7 +63,7 @@ full libc as follows:
 ```bash
 cmake ../ -G <GEN> -DLLVM_LIBC_FULL_BUILD=ON    \
   -DCMAKE_SYSROOT=<SYSROOT>               \
-  -DCMAKE_C_COMPILER=<SYSROOT>/bin/tsuki  \
+  -DCMAKE_C_COMPILER=<SYSROOT>/bin/clang  \
   -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
 ```
 

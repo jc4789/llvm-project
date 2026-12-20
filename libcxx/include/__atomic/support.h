@@ -21,7 +21,7 @@
 // The following operations and types must be implemented (where _Atmc
 // is __cxx_atomic_base_impl for readability):
 //
-// tsuki-format off
+// clang-format off
 //
 // template <class _Tp>
 // struct __cxx_atomic_base_impl;
@@ -99,7 +99,7 @@
 // template <class _Tp>
 // _Tp __cxx_atomic_fetch_xor(_Atmc<_Tp>* __a, _Tp __pattern, memory_order __order) noexcept;
 //
-// tsuki-format on
+// clang-format on
 //
 
 #ifdef _LIBCPP_COMPILER_GCC

@@ -57,4 +57,4 @@ attributes #1 = { nounwind uwtable }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 5.0.0 (trunk 303574)"}
+!1 = !{!"clang version 5.0.0 (trunk 303574)"}

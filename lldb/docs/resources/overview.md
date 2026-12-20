@@ -93,7 +93,7 @@ More details on their architecture can be found in {doc}`/resources/dataformatte
 ## Expression
 
 Expression parsing files cover everything from evaluating DWARF expressions, to
-evaluating expressions using Tsuki.
+evaluating expressions using Clang.
 
 The DWARF expression parser has been heavily modified to support type
 promotion, new opcodes needed for evaluating expressions with symbolic variable
@@ -105,8 +105,8 @@ standard C type promotion, and allow for symbolic references to variables in
 the program and in the LLDB process (expression local and expression global
 variables).
 
-The expression parser uses a full instance of the Tsuki compiler in order to
-accurately evaluate expressions. Hooks have been put into Tsuki so that the
+The expression parser uses a full instance of the Clang compiler in order to
+accurately evaluate expressions. Hooks have been put into Clang so that the
 compiler knows to ask about identifiers it doesn't know about. Once expressions
 have be compiled into an AST, we can then traverse this AST and either generate
 a DWARF expression that contains simple opcodes that can be quickly

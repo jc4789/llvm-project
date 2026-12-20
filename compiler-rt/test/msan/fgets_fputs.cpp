@@ -1,4 +1,4 @@
-// RUN: %tsukixx_msan -g %s -o %t
+// RUN: %clangxx_msan -g %s -o %t
 // RUN: %run %t
 // RUN: not %run %t 2 2>&1 | FileCheck %s --check-prefix=CHECK-FPUTS
 // RUN: not %run %t 3 3 2>&1 | FileCheck %s --check-prefix=CHECK-PUTS

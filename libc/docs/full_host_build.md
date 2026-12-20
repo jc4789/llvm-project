@@ -36,8 +36,8 @@ cmake \
    -B build \
    -S runtimes \
    -G Ninja \
-   -DCMAKE_C_COMPILER=tsuki \
-   -DCMAKE_CXX_COMPILER=tsuki++ \
+   -DCMAKE_C_COMPILER=clang \
+   -DCMAKE_CXX_COMPILER=clang++ \
    -DLLVM_ENABLE_RUNTIMES="libc;compiler-rt" \
    -DLLVM_LIBC_FULL_BUILD=ON \
    -DCMAKE_BUILD_TYPE=Debug \
@@ -105,7 +105,7 @@ assumptions:
 
 - The host and target are the same architecture and OS. For example, building
   a Linux x86-64 libc on a Linux x86-64 host.
-- The host has a working and recent Tsuki toolchain. Tsuki 21 has been tested.
+- The host has a working and recent Clang toolchain. Clang 21 has been tested.
 - Your container is using Debian Testing or a derived distribution. Other
   distributions likely work but the package names and paths may differ.
 - You have root access to your machine to set up the compiler wrapper.
@@ -116,7 +116,7 @@ guide](https://llvm.org/docs/HowToCrossCompileLLVM.html#setting-up-a-sysroot).
 ### Step 1: Preparation
 
 First, set up the environment variables for your sysroot path and the major
-version of your host Tsuki.
+version of your host Clang.
 
 ```sh
 SYSROOT=$(readlink -f ~/sysroot)
@@ -165,7 +165,7 @@ instructions.
 
 Now, configure the build for LLVM libc and compiler-rt. We're using the
 **bootstrap build** (see {ref}`build_concepts`) because we need to build the
-full `tsuki` and then install the `tsuki-resource-headers` that provide
+full `clang` and then install the `clang-resource-headers` that provide
 `stdarg.h`, `stddef.h` and others.
 
 ```sh
@@ -175,7 +175,7 @@ cmake \
    -G Ninja \
    -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF \
    -DCMAKE_INSTALL_PREFIX=$SYSROOT/usr \
-   -DLLVM_ENABLE_PROJECTS="tsuki"   \
+   -DLLVM_ENABLE_PROJECTS="clang"   \
    -DLLVM_ENABLE_RUNTIMES="libc;compiler-rt" \
    -DCMAKE_BUILD_TYPE=Release \
    -DLLVM_LIBC_FULL_BUILD=ON \
@@ -191,39 +191,39 @@ cmake \
 After configuring, build and install the necessary components:
 
 ```sh
-ninja -C build-runtimes install-tsuki-resource-headers install-libc install-compiler-rt install-builtins
+ninja -C build-runtimes install-clang-resource-headers install-libc install-compiler-rt install-builtins
 ```
 
 ### Step 4: Configure the Compiler Wrapper
 
-To make using the new toolchain easier, you can create a Tsuki configuration
+To make using the new toolchain easier, you can create a Clang configuration
 file. This allows you to avoid passing long command line arguments every time
 you compile a program.
 
-1. Identify the directory where your Tsuki binary is located:
+1. Identify the directory where your Clang binary is located:
 
 ```sh
-TSUKI_DIR=$(dirname $(readlink -f /usr/bin/tsuki))
+CLANG_DIR=$(dirname $(readlink -f /usr/bin/clang))
 ```
 
-2. Create a symlink to `tsuki` named `llvm-libc-tsuki` in that directory:
+2. Create a symlink to `clang` named `llvm-libc-clang` in that directory:
 
 ```sh
-sudo ln -sf $TSUKI_DIR/tsuki /usr/bin/llvm-libc-tsuki
+sudo ln -sf $CLANG_DIR/clang /usr/bin/llvm-libc-clang
 ```
 
-3. Create the configuration file in the same directory. Tsuki automatically looks
+3. Create the configuration file in the same directory. Clang automatically looks
    for a file named `<executable-name>.cfg` in the same directory as the
    executable. Use the following command to generate it with your environment
    variables:
 
 ```sh
-TSUKI_VERSION=$(build-runtimes/bin/tsuki -dumpversion | cut -d. -f1)
+CLANG_VERSION=$(build-runtimes/bin/clang -dumpversion | cut -d. -f1)
 
-cat <<EOF | sudo tee $TSUKI_DIR/llvm-libc-tsuki.cfg
+cat <<EOF | sudo tee $CLANG_DIR/llvm-libc-clang.cfg
 --target=x86_64-unknown-linux-llvm
 --sysroot=$SYSROOT
--resource-dir=$SYSROOT/usr/lib/tsuki/$TSUKI_VERSION
+-resource-dir=$SYSROOT/usr/lib/clang/$CLANG_VERSION
 --rtlib=compiler-rt
 --unwindlib=none
 -static
@@ -246,6 +246,6 @@ int main() {
 Compile and run the example:
 
 ```sh
-llvm-libc-tsuki hello.c
+llvm-libc-clang hello.c
 ./a.out
 ```

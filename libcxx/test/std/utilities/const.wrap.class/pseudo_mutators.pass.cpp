@@ -297,7 +297,7 @@ static_assert(HasNoexceptBitXorAssign<std::constant_wrapper<WithOps{6}>, std::co
 static_assert(HasNoexceptShiftLeftAssign<std::constant_wrapper<WithOps{6}>, std::constant_wrapper<WithOps{1}>>);
 static_assert(HasNoexceptShiftRightAssign<std::constant_wrapper<WithOps{6}>, std::constant_wrapper<WithOps{1}>>);
 
-// tsuki-format off
+// clang-format off
 // Non-structural return types cannot use implicit conversions too because they are member functions and cannot be found through ADL
 static_assert(!HasPreIncrement<std::constant_wrapper<OpsReturnNonStructural{6}>>);
 static_assert(!HasPostIncrement<std::constant_wrapper<OpsReturnNonStructural{6}>>);
@@ -314,7 +314,7 @@ static_assert(!HasBitOrAssign<std::constant_wrapper<OpsReturnNonStructural{6}>, 
 static_assert(!HasBitXorAssign<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{3}>>);
 static_assert(!HasShiftLeftAssign<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{1}>>);
 static_assert(!HasShiftRightAssign<std::constant_wrapper<OpsReturnNonStructural{6}>, std::constant_wrapper<OpsReturnNonStructural{1}>>);
-// tsuki-format on
+// clang-format on
 
 // LWG 4383. constant_wrapper's pseudo-mutators are underconstrained
 // https://cplusplus.github.io/LWG/issue4383

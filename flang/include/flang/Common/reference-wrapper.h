@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-// tsuki-format off
+// clang-format off
 //
 // Implementation of std::reference_wrapper borrowed from libcu++
 // https://github.com/NVIDIA/libcudacxx/blob/f7e6cd07ed5ba826aeac0b742feafddfedc1e400/include/cuda/std/detail/libcxx/include/__functional/reference_wrapper.h#L1
@@ -20,7 +20,7 @@
 //     are taken from libcu++.
 //   * cuda:: namespace need to be forced for all std:: references.
 //
-// tsuki-format on
+// clang-format on
 
 #ifndef FORTRAN_COMMON_REFERENCE_WRAPPER_H
 #define FORTRAN_COMMON_REFERENCE_WRAPPER_H

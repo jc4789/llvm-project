@@ -111,7 +111,7 @@ public:
   ~BundledRetainClaimRVs();
 
   /// Insert a retainRV/claimRV call to the normal destination blocks of invokes
-  /// with operand bundle "tsuki.arc.attachedcall". If the edge to the normal
+  /// with operand bundle "clang.arc.attachedcall". If the edge to the normal
   /// destination block is a critical edge, split it.
   std::pair<bool, bool> insertAfterInvokes(Function &F, DominatorTree *DT);
 
@@ -135,16 +135,16 @@ public:
   void eraseInst(CallInst *CI) {
     auto It = RVCalls.find(CI);
     if (It != RVCalls.end()) {
-      // Remove call to @llvm.objc.tsuki.arc.noop.use.
+      // Remove call to @llvm.objc.clang.arc.noop.use.
       for (User *U : It->second->users())
         if (auto *CI = dyn_cast<CallInst>(U))
-          if (CI->getIntrinsicID() == Intrinsic::objc_tsuki_arc_noop_use) {
+          if (CI->getIntrinsicID() == Intrinsic::objc_clang_arc_noop_use) {
             CI->eraseFromParent();
             break;
           }
 
       auto *NewCall = CallBase::removeOperandBundle(
-          It->second, LLVMContext::OB_tsuki_arc_attachedcall,
+          It->second, LLVMContext::OB_clang_arc_attachedcall,
           It->second->getIterator());
       NewCall->copyMetadata(*It->second);
       It->second->replaceAllUsesWith(NewCall);

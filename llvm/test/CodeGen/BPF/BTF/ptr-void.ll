@@ -4,7 +4,7 @@
 ; Source code:
 ;   ptr a;
 ; Compilation flag:
-;   tsuki -target bpf -O2 -g -S -emit-llvm t.c
+;   clang -target bpf -O2 -g -S -emit-llvm t.c
 
 @a = common dso_local local_unnamed_addr global ptr null, align 8, !dbg !0
 
@@ -28,7 +28,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "a", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 8.0.0 (trunk 345296) (llvm/trunk 345297)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 8.0.0 (trunk 345296) (llvm/trunk 345297)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/home/yhs/tmp")
 !4 = !{}
 !5 = !{!0}
@@ -36,4 +36,4 @@
 !7 = !{i32 2, !"Dwarf Version", i32 4}
 !8 = !{i32 2, !"Debug Info Version", i32 3}
 !9 = !{i32 1, !"wchar_size", i32 4}
-!10 = !{!"tsuki version 8.0.0 (trunk 345296) (llvm/trunk 345297)"}
+!10 = !{!"clang version 8.0.0 (trunk 345296) (llvm/trunk 345297)"}

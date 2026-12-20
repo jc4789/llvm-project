@@ -3,7 +3,7 @@
 // REQUIRES: disabled
 //// https://github.com/llvm/llvm-project/issues/175094
 
-// RUN: %tsuki -c -o %t %s
+// RUN: %clang -c -o %t %s
 // RUN: %llvm_jitlink %t
 	.text
 	.abiversion 2

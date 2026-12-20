@@ -644,7 +644,7 @@ Error LVDWARFReader::createScopes() {
     // For the following test case: test.cpp
     //  void foo(void ParamPtr) { }
 
-    // Both GCC and Tsuki generate DWARF-5 .debug_line layout.
+    // Both GCC and Clang generate DWARF-5 .debug_line layout.
 
     // * GCC (GNU C++17 11.3.0) - All DW_AT_decl_file use index 1.
     //
@@ -662,11 +662,11 @@ Error LVDWARFReader::createScopes() {
     //     file_names[0]: name ("test.cpp"), dir_index (0)
     //     file_names[1]: name ("test.cpp"), dir_index (0)
 
-    // * Tsuki (14.0.6) - All DW_AT_decl_file use index 0.
+    // * Clang (14.0.6) - All DW_AT_decl_file use index 0.
     //
     //   .debug_info:
     //     format = DWARF32, version = 0x0005
-    //     DW_AT_producer	("tsuki version 14.0.6")
+    //     DW_AT_producer	("clang version 14.0.6")
     //     DW_AT_name	("test.cpp")
     //
     //     DW_TAG_subprogram ("foo")

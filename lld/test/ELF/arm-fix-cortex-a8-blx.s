@@ -3,7 +3,7 @@
 // RUN: ld.lld --fix-cortex-a8 -verbose %t.o -o %t2 2>&1 | FileCheck %s
 // RUN: llvm-objdump -d --no-show-raw-insn --start-address=0x21ffa --stop-address=0x22008 %t2 | FileCheck --check-prefix=CHECK-PATCH %s
 
-/// Test that the patch can work on an unrelocated BLX. Neither tsuki or GCC
+/// Test that the patch can work on an unrelocated BLX. Neither clang or GCC
 /// will emit these without a relocation, but they could be produced by ELF
 /// processing tools.
 

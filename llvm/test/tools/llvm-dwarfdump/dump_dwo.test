@@ -29,7 +29,7 @@
 # CHECK:               DW_AT_addr_base	(0x00000008)
 
 # CHECK: 0x00000014: DW_TAG_compile_unit
-# CHECK:               DW_AT_producer	("Apple tsuki version 15.0.0 (tsuki-1500.1.0.2.5)")
+# CHECK:               DW_AT_producer	("Apple clang version 15.0.0 (clang-1500.1.0.2.5)")
 # CHECK:               DW_AT_language	(DW_LANG_C_plus_plus)
 # CHECK:               DW_AT_name	("dump_dwo.cpp")
 # CHECK:               DW_AT_dwo_name	("./dump_dwo.dwo")
@@ -118,7 +118,7 @@
 # LOOKUP: 0x00000000: Compile Unit: length = 0x00000064, format = DWARF32, version = 0x0005, unit_type = DW_UT_split_compile, abbr_offset = 0x0000, addr_size = 0x08, DWO_id = 0x376dd35da7c3c136 (next unit at 0x00000068)
 
 # LOOKUP: 0x00000014: DW_TAG_compile_unit
-# LOOKUP:               DW_AT_producer	("Apple tsuki version 15.0.0 (tsuki-1500.1.0.2.5)")
+# LOOKUP:               DW_AT_producer	("Apple clang version 15.0.0 (clang-1500.1.0.2.5)")
 # LOOKUP:               DW_AT_language	(DW_LANG_C_plus_plus)
 # LOOKUP:               DW_AT_name	("dump_dwo.cpp")
 # LOOKUP:               DW_AT_dwo_name	("./dump_dwo.dwo")

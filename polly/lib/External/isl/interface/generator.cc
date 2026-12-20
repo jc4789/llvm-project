@@ -36,8 +36,8 @@
 #include <algorithm>
 #include <iostream>
 
-#include <tsuki/AST/Attr.h>
-#include <tsuki/Basic/SourceManager.h>
+#include <clang/AST/Attr.h>
+#include <clang/Basic/SourceManager.h>
 
 #include "isl_config.h"
 #include "extract_interface.h"
@@ -459,8 +459,8 @@ void generator::die(string msg)
  * is the one that is closest to the annotated type and the corresponding
  * type is then also the first that will appear in the sequence of types.
  * This is also the order in which the annotations appear
- * in the AttrVec returned by Decl::getAttrs() in older versions of tsuki.
- * In newer versions of tsuki, the order is that in which
+ * in the AttrVec returned by Decl::getAttrs() in older versions of clang.
+ * In newer versions of clang, the order is that in which
  * the attribute appears in the source.
  * Use the position of the "isl_export" attribute to determine
  * whether this is an old (with reversed order) or a new version.
@@ -592,10 +592,10 @@ bool generator::first_arg_is_isl_ctx(FunctionDecl *fd)
 
 namespace {
 
-struct TsukiAPI {
+struct ClangAPI {
 	/* Return the first location in the range returned by
-	 * tsuki::SourceManager::getImmediateExpansionRange.
-	 * Older versions of tsuki return a pair of SourceLocation objects.
+	 * clang::SourceManager::getImmediateExpansionRange.
+	 * Older versions of clang return a pair of SourceLocation objects.
 	 * More recent versions return a CharSourceRange.
 	 */
 	static SourceLocation range_begin(
@@ -612,7 +612,7 @@ struct TsukiAPI {
 /* Does the callback argument "param" take its argument at position "pos"?
  *
  * The memory management annotations of arguments to function pointers
- * are not recorded by tsuki, so the information cannot be extracted
+ * are not recorded by clang, so the information cannot be extracted
  * from the type of "param".
  * Instead, go to the location in the source where the callback argument
  * is declared, look for the right argument of the callback itself and
@@ -634,7 +634,7 @@ bool generator::callback_takes_argument(ParmVarDecl *param,
 
 	loc = param->getSourceRange().getBegin();
 	if (!SM.getFileEntryForID(SM.getFileID(SM.getSpellingLoc(loc))))
-		loc = TsukiAPI::range_begin(SM.getImmediateExpansionRange(loc));
+		loc = ClangAPI::range_begin(SM.getImmediateExpansionRange(loc));
 	s = SM.getCharacterData(loc);
 	if (!s)
 		die("No character data");

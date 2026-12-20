@@ -8,10 +8,10 @@
 
 #include "gtest/gtest.h"
 
-#include "Plugins/Highlighter/Tsuki/TsukiHighlighter.h"
+#include "Plugins/Highlighter/Clang/ClangHighlighter.h"
 #include "Plugins/Highlighter/Default/DefaultHighlighter.h"
 #include "Plugins/Language/CPlusPlus/CPlusPlusLanguage.h"
-#include "Plugins/Language/ObjC/ObjTSukiuage.h"
+#include "Plugins/Language/ObjC/ObjCLanguage.h"
 #include "Plugins/Language/ObjCPlusPlus/ObjCPlusPlusLanguage.h"
 #include "lldb/Core/Highlighter.h"
 #include "lldb/Host/Config.h"
@@ -31,11 +31,11 @@ namespace {
 class HighlighterTest : public testing::Test {
   // We need the language plugins for detecting the language based on the
   // filename.
-  SubsystemRAII<FileSystem, TsukiHighlighter,
+  SubsystemRAII<FileSystem, ClangHighlighter,
 #if LLDB_ENABLE_TREESITTER
                 SwiftTreeSitterHighlighter, RustTreeSitterHighlighter,
 #endif
-                DefaultHighlighter, CPlusPlusLanguage, ObjTSukiuage,
+                DefaultHighlighter, CPlusPlusLanguage, ObjCLanguage,
                 ObjCPlusPlusLanguage>
       subsystems;
 };
@@ -52,12 +52,12 @@ static std::string getName(llvm::StringRef path) {
 }
 
 TEST_F(HighlighterTest, HighlighterSelectionType) {
-  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus), "tsuki");
-  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus_03), "tsuki");
-  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus_11), "tsuki");
-  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus_14), "tsuki");
-  EXPECT_EQ(getName(lldb::eLanguageTypeObjC), "tsuki");
-  EXPECT_EQ(getName(lldb::eLanguageTypeObjC_plus_plus), "tsuki");
+  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus), "clang");
+  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus_03), "clang");
+  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus_11), "clang");
+  EXPECT_EQ(getName(lldb::eLanguageTypeC_plus_plus_14), "clang");
+  EXPECT_EQ(getName(lldb::eLanguageTypeObjC), "clang");
+  EXPECT_EQ(getName(lldb::eLanguageTypeObjC_plus_plus), "clang");
 
 #if LLDB_ENABLE_TREESITTER
   EXPECT_EQ(getName(lldb::eLanguageTypeSwift), "tree-sitter-swift");
@@ -70,16 +70,16 @@ TEST_F(HighlighterTest, HighlighterSelectionType) {
 }
 
 TEST_F(HighlighterTest, HighlighterSelectionPath) {
-  EXPECT_EQ(getName("myfile.cc"), "tsuki");
-  EXPECT_EQ(getName("moo.cpp"), "tsuki");
-  EXPECT_EQ(getName("mar.cxx"), "tsuki");
-  EXPECT_EQ(getName("foo.C"), "tsuki");
-  EXPECT_EQ(getName("bar.CC"), "tsuki");
-  EXPECT_EQ(getName("a/dir.CC"), "tsuki");
-  EXPECT_EQ(getName("/a/dir.hpp"), "tsuki");
-  EXPECT_EQ(getName("header.h"), "tsuki");
-  EXPECT_EQ(getName("foo.m"), "tsuki");
-  EXPECT_EQ(getName("foo.mm"), "tsuki");
+  EXPECT_EQ(getName("myfile.cc"), "clang");
+  EXPECT_EQ(getName("moo.cpp"), "clang");
+  EXPECT_EQ(getName("mar.cxx"), "clang");
+  EXPECT_EQ(getName("foo.C"), "clang");
+  EXPECT_EQ(getName("bar.CC"), "clang");
+  EXPECT_EQ(getName("a/dir.CC"), "clang");
+  EXPECT_EQ(getName("/a/dir.hpp"), "clang");
+  EXPECT_EQ(getName("header.h"), "clang");
+  EXPECT_EQ(getName("foo.m"), "clang");
+  EXPECT_EQ(getName("foo.mm"), "clang");
 
   EXPECT_EQ(getName(""), "none");
   EXPECT_EQ(getName("/dev/null"), "none");
@@ -132,7 +132,7 @@ TEST_F(HighlighterTest, DefaultHighlighterWithCursorOutOfBounds) {
   style.selected.Set("<c>", "</c>");
   EXPECT_EQ("a bc", highlightDefault("a bc", style, 4));
 }
-// Tests highlighting with the Tsuki highlighter.
+// Tests highlighting with the Clang highlighter.
 
 static std::string
 highlightC(llvm::StringRef code, HighlightStyle style,
@@ -142,19 +142,19 @@ highlightC(llvm::StringRef code, HighlightStyle style,
   return h.Highlight(style, code, cursor);
 }
 
-TEST_F(HighlighterTest, TsukiEmptyInput) {
+TEST_F(HighlighterTest, ClangEmptyInput) {
   HighlightStyle s;
   EXPECT_EQ("", highlightC("", s));
 }
 
-TEST_F(HighlighterTest, TsukiScalarLiterals) {
+TEST_F(HighlighterTest, ClangScalarLiterals) {
   HighlightStyle s;
   s.scalar_literal.Set("<scalar>", "</scalar>");
 
   EXPECT_EQ(" int i = <scalar>22</scalar>;", highlightC(" int i = 22;", s));
 }
 
-TEST_F(HighlighterTest, TsukiStringLiterals) {
+TEST_F(HighlighterTest, ClangStringLiterals) {
   HighlightStyle s;
   s.string_literal.Set("<str>", "</str>");
 
@@ -162,7 +162,7 @@ TEST_F(HighlighterTest, TsukiStringLiterals) {
             highlightC("const char *f = 22 + \"foo\";", s));
 }
 
-TEST_F(HighlighterTest, TsukiUnterminatedString) {
+TEST_F(HighlighterTest, ClangUnterminatedString) {
   HighlightStyle s;
   s.string_literal.Set("<str>", "</str>");
 
@@ -183,21 +183,21 @@ TEST_F(HighlighterTest, Colons) {
   EXPECT_EQ("foo<c>::</c>bar<c>:</c>", highlightC("foo::bar:", s));
 }
 
-TEST_F(HighlighterTest, TsukiBraces) {
+TEST_F(HighlighterTest, ClangBraces) {
   HighlightStyle s;
   s.braces.Set("<b>", "</b>");
 
   EXPECT_EQ("a<b>{</b><b>}</b>", highlightC("a{}", s));
 }
 
-TEST_F(HighlighterTest, TsukiSquareBrackets) {
+TEST_F(HighlighterTest, ClangSquareBrackets) {
   HighlightStyle s;
   s.square_brackets.Set("<sb>", "</sb>");
 
   EXPECT_EQ("a<sb>[</sb><sb>]</sb>", highlightC("a[]", s));
 }
 
-TEST_F(HighlighterTest, TsukiCommas) {
+TEST_F(HighlighterTest, ClangCommas) {
   HighlightStyle s;
   s.comma.Set("<comma>", "</comma>");
 
@@ -205,7 +205,7 @@ TEST_F(HighlighterTest, TsukiCommas) {
             highlightC(" bool f = foo(), 1;", s));
 }
 
-TEST_F(HighlighterTest, TsukiPPDirectives) {
+TEST_F(HighlighterTest, ClangPPDirectives) {
   HighlightStyle s;
   s.pp_directive.Set("<pp>", "</pp>");
 
@@ -213,14 +213,14 @@ TEST_F(HighlighterTest, TsukiPPDirectives) {
             highlightC("#include \"foo\" //c", s));
 }
 
-TEST_F(HighlighterTest, TsukiPreserveNewLine) {
+TEST_F(HighlighterTest, ClangPreserveNewLine) {
   HighlightStyle s;
   s.comment.Set("<cc>", "</cc>");
 
   EXPECT_EQ("<cc>//</cc>\n", highlightC("//\n", s));
 }
 
-TEST_F(HighlighterTest, TsukiTrailingBackslashBeforeNewline) {
+TEST_F(HighlighterTest, ClangTrailingBackslashBeforeNewline) {
   HighlightStyle s;
 
   EXPECT_EQ("\\\n", highlightC("\\\n", s));
@@ -231,7 +231,7 @@ TEST_F(HighlighterTest, TsukiTrailingBackslashBeforeNewline) {
   EXPECT_EQ("#define a \\\r", highlightC("#define a \\\r", s));
 }
 
-TEST_F(HighlighterTest, TsukiTrailingBackslashWithWhitespace) {
+TEST_F(HighlighterTest, ClangTrailingBackslashWithWhitespace) {
   HighlightStyle s;
 
   EXPECT_EQ("\\  \n", highlightC("\\  \n", s));
@@ -245,13 +245,13 @@ TEST_F(HighlighterTest, TsukiTrailingBackslashWithWhitespace) {
   EXPECT_EQ("#define a \\\t\n", highlightC("#define a \\\t\n", s));
 }
 
-TEST_F(HighlighterTest, TsukiTrailingBackslashMissingNewLine) {
+TEST_F(HighlighterTest, ClangTrailingBackslashMissingNewLine) {
   HighlightStyle s;
   EXPECT_EQ("\\", highlightC("\\", s));
   EXPECT_EQ("#define a\\", highlightC("#define a\\", s));
 }
 
-TEST_F(HighlighterTest, TsukiComments) {
+TEST_F(HighlighterTest, ClangComments) {
   HighlightStyle s;
   s.comment.Set("<cc>", "</cc>");
 
@@ -259,14 +259,14 @@ TEST_F(HighlighterTest, TsukiComments) {
             highlightC(" /*com */ // com /*n*/", s));
 }
 
-TEST_F(HighlighterTest, TsukiOperators) {
+TEST_F(HighlighterTest, ClangOperators) {
   HighlightStyle s;
   s.operators.Set("[", "]");
 
   EXPECT_EQ(" 1[+]2[/]a[*]f[&]x[|][~]l", highlightC(" 1+2/a*f&x|~l", s));
 }
 
-TEST_F(HighlighterTest, TsukiIdentifiers) {
+TEST_F(HighlighterTest, ClangIdentifiers) {
   HighlightStyle s;
   s.identifier.Set("<id>", "</id>");
 
@@ -274,7 +274,7 @@ TEST_F(HighlighterTest, TsukiIdentifiers) {
             highlightC(" foo c = bar(); return 1;", s));
 }
 
-TEST_F(HighlighterTest, TsukiCursorPos) {
+TEST_F(HighlighterTest, ClangCursorPos) {
   HighlightStyle s;
   s.selected.Set("<c>", "</c>");
 
@@ -292,14 +292,14 @@ TEST_F(HighlighterTest, TsukiCursorPos) {
             highlightC(" foo c = bar(); return 1;", s, 5));
 }
 
-TEST_F(HighlighterTest, TsukiCursorPosEndOfLine) {
+TEST_F(HighlighterTest, ClangCursorPosEndOfLine) {
   HighlightStyle s;
   s.selected.Set("<c>", "</c>");
 
   EXPECT_EQ("f", highlightC("f", s, 1));
 }
 
-TEST_F(HighlighterTest, TsukiCursorOutOfBounds) {
+TEST_F(HighlighterTest, ClangCursorOutOfBounds) {
   HighlightStyle s;
   s.selected.Set("<c>", "</c>");
   EXPECT_EQ("f", highlightC("f", s, 2));
@@ -307,7 +307,7 @@ TEST_F(HighlighterTest, TsukiCursorOutOfBounds) {
   EXPECT_EQ("f", highlightC("f", s, 4));
 }
 
-TEST_F(HighlighterTest, TsukiCursorPosBeforeOtherToken) {
+TEST_F(HighlighterTest, ClangCursorPosBeforeOtherToken) {
   HighlightStyle s;
   s.selected.Set("<c>", "</c>");
   s.identifier.Set("<id>", "</id>");
@@ -316,7 +316,7 @@ TEST_F(HighlighterTest, TsukiCursorPosBeforeOtherToken) {
             highlightC(" foo c = bar(); return 1;", s, 0));
 }
 
-TEST_F(HighlighterTest, TsukiCursorPosAfterOtherToken) {
+TEST_F(HighlighterTest, ClangCursorPosAfterOtherToken) {
   HighlightStyle s;
   s.selected.Set("<c>", "</c>");
   s.identifier.Set("<id>", "</id>");
@@ -325,7 +325,7 @@ TEST_F(HighlighterTest, TsukiCursorPosAfterOtherToken) {
             highlightC(" foo c = bar(); return 1;", s, 4));
 }
 
-TEST_F(HighlighterTest, TsukiCursorPosInOtherToken) {
+TEST_F(HighlighterTest, ClangCursorPosInOtherToken) {
   HighlightStyle s;
   s.selected.Set("<c>", "</c>");
   s.identifier.Set("<id>", "</id>");

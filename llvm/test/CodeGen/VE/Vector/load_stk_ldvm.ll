@@ -1189,7 +1189,7 @@ define fastcc <512 x i1> @load__vm512_stk_dyn_align_spill(i64 noundef %0) {
   ret <512 x i1> %5
 }
 
-!2 = !{!"tsuki version 15.0.0 (git@kaz7.github.com:sx-aurora-dev/llvm-project.git 50263c9e9cc3714bcd816eaea8822d3e010a0f19)"}
+!2 = !{!"clang version 15.0.0 (git@kaz7.github.com:sx-aurora-dev/llvm-project.git 50263c9e9cc3714bcd816eaea8822d3e010a0f19)"}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"long", !5, i64 0}
 !5 = !{!"omnipotent char", !6, i64 0}

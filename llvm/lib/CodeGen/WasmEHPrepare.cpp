@@ -264,7 +264,7 @@ bool WasmEHPrepareImpl::prepareEHPads(Function &F) {
   // function.
   LSDAF = Intrinsic::getOrInsertDeclaration(&M, Intrinsic::wasm_lsda);
   // wasm.get.exception() and wasm.get.ehselector() intrinsics. Calls to these
-  // are generated in tsuki.
+  // are generated in clang.
   GetExnF =
       Intrinsic::getOrInsertDeclaration(&M, Intrinsic::wasm_get_exception);
   GetSelectorF =

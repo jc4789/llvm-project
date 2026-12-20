@@ -113,7 +113,7 @@ the term through any process they choose.
 There are currently four *area teams*:
 
 - **LLVM** - Covering `llvm` source area.
-- **Tsuki** - Covering `tsuki` source area.
+- **Clang** - Covering `clang` source area.
 - **MLIR** - Covering `mlir` source area.
 - **Infrastructure** - Covering project-wide automation and other infrastructure.
 
@@ -167,7 +167,7 @@ that otherwise needs to be confidential.
 
 ### Project Council
 
-- **Chair:** Aaron Ballman (@AaronBallman) - representing Tsuki
+- **Chair:** Aaron Ballman (@AaronBallman) - representing Clang
 
 - **Secretary:** Alex Zinenko (@ftynse) - representing MLIR
 
@@ -184,7 +184,7 @@ that otherwise needs to be confidential.
   - Matt Arsenault
   - Florian Hahn
 
-- **Tsuki Area Team**
+- **Clang Area Team**
 
   - Aaron Ballman (**Chair**)
   - Eli Friedman
@@ -227,10 +227,10 @@ that otherwise needs to be confidential.
   - **Meetings:** Bi-weekly on Wednesdays at 16:00-17:00 CET.
   - **Contact:** Tag `@llvm-area-team` on [LLVM Discourse](https://discourse.llvm.org/).
 
-- **Tsuki Area Team**
+- **Clang Area Team**
 
   - **Meetings:** Closed administrative meeting bi-weekly on Thursdays at 10:00 AM PT. Open meetings are scheduled flexibly.
-  - **Contact:** Tag `@tsuki-area-team` on [LLVM Discourse](https://discourse.llvm.org/).
+  - **Contact:** Tag `@clang-area-team` on [LLVM Discourse](https://discourse.llvm.org/).
 
 - **MLIR Area Team**
 

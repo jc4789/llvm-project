@@ -155,11 +155,11 @@ void CheckNotSameAs() {
 template <class T, class U>
 requires std::same_as<T, U> void SubsumptionTest();
 
-// tsuki-format off
+// clang-format off
 template <class T, class U>
 requires std::same_as<U, T> && true // NOLINT(readability-simplify-boolean-expr)
 int SubsumptionTest();
-// tsuki-format on
+// clang-format on
 
 static_assert(std::same_as<int, decltype(SubsumptionTest<int, int>())>);
 static_assert(std::same_as<int, decltype(SubsumptionTest<void, void>())>);

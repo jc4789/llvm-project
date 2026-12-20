@@ -1,7 +1,7 @@
 ; RUN: llc -mtriple=aarch64-unknown-linux-gnu -mattr=+sve < %s | FileCheck %s
 
 ; If this check fails please read
-; tsuki/test/CodeGen/aarch64-sve-intrinsics/README for instructions on
+; clang/test/CodeGen/aarch64-sve-intrinsics/README for instructions on
 ; how to resolve it.
 
 ; CHECK-LABEL: do_something:

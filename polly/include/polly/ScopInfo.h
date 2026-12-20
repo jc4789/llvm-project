@@ -2213,7 +2213,7 @@ public:
 
   /// Track and report an assumption.
   ///
-  /// Use 'tsuki -Rpass-analysis=polly-scops' or 'opt
+  /// Use 'clang -Rpass-analysis=polly-scops' or 'opt
   /// -pass-remarks-analysis=polly-scops' to output the assumptions.
   ///
   /// @param Kind The assumption kind describing the underlying cause.

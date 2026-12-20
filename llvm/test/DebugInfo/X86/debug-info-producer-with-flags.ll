@@ -8,18 +8,18 @@
 ; as two values combined.
 ;
 ; The test splits into two parts, this is LLVM part. The frontend part can be
-; found at llvm/tools/tsuki/test/Driver/debug-options.c.
+; found at llvm/tools/clang/test/Driver/debug-options.c.
 ;
 ; Generated and reduced from:
-; tsuki++ -g -grecord-gcc-switches test.cc -S -llvm-emit -o -
+; clang++ -g -grecord-gcc-switches test.cc -S -llvm-emit -o -
 ;
 ; test.cc:
 ;   int main() {
 ;     return 0;
 ;   }
 
-; LINUX: DW_AT_producer{{.*}}("tsuki++ -g -grecord-gcc-switches test.cc -S -emit-llvm -o -")
-; DARWIN: DW_AT_producer{{.*}}("tsuki++")
+; LINUX: DW_AT_producer{{.*}}("clang++ -g -grecord-gcc-switches test.cc -S -emit-llvm -o -")
+; DARWIN: DW_AT_producer{{.*}}("clang++")
 ; DARWIN: DW_AT_APPLE_flags{{.*}}("-g -grecord-gcc-switches test.cc -S -emit-llvm -o -")
 
 target triple = "x86_64-unknown-linux-gnu"
@@ -35,12 +35,12 @@ entry:
 !llvm.module.flags = !{!3, !4}
 !llvm.ident = !{!5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki++", isOptimized: false, flags: "-g -grecord-gcc-switches test.cc -S -emit-llvm -o -", runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang++", isOptimized: false, flags: "-g -grecord-gcc-switches test.cc -S -emit-llvm -o -", runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "test.cc", directory: "d")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
-!5 = !{!"tsuki"}
+!5 = !{!"clang"}
 !6 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 4, type: !7, isLocal: false, isDefinition: true, scopeLine: 4, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)
 !7 = !DISubroutineType(types: !8)
 !8 = !{!9}

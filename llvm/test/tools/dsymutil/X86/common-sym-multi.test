@@ -16,9 +16,9 @@ extern int i[1000];
 int bar() {
   return i[0];
 }
-$ tsuki -fcommon -g -c common1.c -o common1.o
-$ tsuki -fcommon -g -c common2.c -o common2.o
-$ tsuki -fcommon -g common1.o common2.o -o common.x86_64
+$ clang -fcommon -g -c common1.c -o common1.o
+$ clang -fcommon -g -c common2.c -o common2.o
+$ clang -fcommon -g common1.o common2.o -o common.x86_64
 
 CHECK: DW_TAG_compile_unit
 CHECK:   DW_TAG_variable

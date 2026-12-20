@@ -1,5 +1,5 @@
-// RUN: %tsuki_dfsan -DUSE_SIGNAL_ACTION -Wno-error=int-conversion %s -o %t && %run %t
-// RUN: %tsuki_dfsan -Wno-error=int-conversion %s -o %t && %run %t
+// RUN: %clang_dfsan -DUSE_SIGNAL_ACTION -Wno-error=int-conversion %s -o %t && %run %t
+// RUN: %clang_dfsan -Wno-error=int-conversion %s -o %t && %run %t
 
 #include <sanitizer/dfsan_interface.h>
 

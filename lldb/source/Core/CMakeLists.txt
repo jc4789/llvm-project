@@ -67,7 +67,7 @@ add_lldb_library(lldbCore NO_PLUGIN_DEPENDENCIES
   ADDITIONAL_HEADER_DIRS
     ${LLDB_INCLUDE_DIR}/lldb/Core
   DEPENDS
-    tsuki-tablegen-targets
+    clang-tablegen-targets
   LINK_COMPONENTS
     Support
     Demangle
@@ -86,8 +86,8 @@ add_lldb_library(lldbCore NO_PLUGIN_DEPENDENCIES
     lldbVersion
     ${LLDB_CURSES_LIBS}
 
-  TSUKI_LIBS
-    tsukiDriver
+  CLANG_LIBS
+    clangDriver
   )
 
 set(LLDB_SAFE_AUTO_LOAD_PATHS "" CACHE STRING

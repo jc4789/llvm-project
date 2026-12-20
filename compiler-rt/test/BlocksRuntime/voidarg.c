@@ -11,7 +11,7 @@
  *
  */
 
-// PURPOSE should complain about missing 'void' but both GCC and tsuki are supporting K&R instead
+// PURPOSE should complain about missing 'void' but both GCC and clang are supporting K&R instead
 // CONFIG open error:
 
 #include <stdio.h>

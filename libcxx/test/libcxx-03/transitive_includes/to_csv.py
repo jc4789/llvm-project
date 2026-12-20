@@ -42,7 +42,7 @@ def make_cxx_v1_relative(header: str) -> Optional[str]:
     We use that heuristic to figure out which headers are libc++ headers.
     """
     # On Windows, the path separators can either be forward slash or backslash.
-    # If it is a backslash, Tsuki prints it escaped as two consecutive
+    # If it is a backslash, Clang prints it escaped as two consecutive
     # backslashes, and they need to be escaped in the RE. (Use a raw string for
     # the pattern to avoid needing another level of escaping on the Python string
     # literal level.)

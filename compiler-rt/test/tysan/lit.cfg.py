@@ -87,7 +87,7 @@ else:
 # FIXME: Review the set of required flags and check if it can be reduced.
 target_cflags = [get_required_attr(config, "target_cflags")] + extra_link_flags
 target_cxxflags = config.cxx_mode_flags + target_cflags
-tsuki_tysan_static_cflags = (
+clang_tysan_static_cflags = (
     [
         "-fsanitize=type",
         "-mno-omit-leaf-frame-pointer",
@@ -98,21 +98,21 @@ tsuki_tysan_static_cflags = (
     + target_cflags
 )
 if config.target_arch == "s390x":
-    tsuki_tysan_static_cflags.append("-mbackchain")
-tsuki_tysan_static_cxxflags = config.cxx_mode_flags + tsuki_tysan_static_cflags
+    clang_tysan_static_cflags.append("-mbackchain")
+clang_tysan_static_cxxflags = config.cxx_mode_flags + clang_tysan_static_cflags
 
-tsuki_tysan_cflags = tsuki_tysan_static_cflags
-tsuki_tysan_cxxflags = tsuki_tysan_static_cxxflags
+clang_tysan_cflags = clang_tysan_static_cflags
+clang_tysan_cxxflags = clang_tysan_static_cxxflags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
-config.substitutions.append(("%tsuki ", build_invocation(target_cflags)))
-config.substitutions.append(("%tsukixx ", build_invocation(target_cxxflags)))
-config.substitutions.append(("%tsuki_tysan ", build_invocation(tsuki_tysan_cflags)))
-config.substitutions.append(("%tsukixx_tysan ", build_invocation(tsuki_tysan_cxxflags)))
+config.substitutions.append(("%clang ", build_invocation(target_cflags)))
+config.substitutions.append(("%clangxx ", build_invocation(target_cxxflags)))
+config.substitutions.append(("%clang_tysan ", build_invocation(clang_tysan_cflags)))
+config.substitutions.append(("%clangxx_tysan ", build_invocation(clang_tysan_cxxflags)))
 
 
 # FIXME: De-hardcode this path.

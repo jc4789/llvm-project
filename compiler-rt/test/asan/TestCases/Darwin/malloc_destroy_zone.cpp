@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <malloc/malloc.h>
 #include <stdlib.h>

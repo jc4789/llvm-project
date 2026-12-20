@@ -39,18 +39,18 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=view \
 ; RUN:                         --print=symbols,types \
-; RUN:                         %p/Inputs/pr-57040-test-dwarf-tsuki.o \
+; RUN:                         %p/Inputs/pr-57040-test-dwarf-clang.o \
 ; RUN:                         %p/Inputs/pr-57040-test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
-; ONE:      Reference: 'pr-57040-test-dwarf-tsuki.o'
+; ONE:      Reference: 'pr-57040-test-dwarf-clang.o'
 ; ONE-NEXT: Target:    'pr-57040-test-dwarf-gcc.o'
 ; ONE-EMPTY:
 ; ONE-NEXT: Logical View:
-; ONE-NEXT:  [000]           {File} 'pr-57040-test-dwarf-tsuki.o'
+; ONE-NEXT:  [000]           {File} 'pr-57040-test-dwarf-clang.o'
 ; ONE-EMPTY:
 ; ONE-NEXT:  [001]             {CompileUnit} 'test.cpp'
-; ONE-NEXT:  [002]               {Producer} 'tsuki version 14.0.6'
+; ONE-NEXT:  [002]               {Producer} 'clang version 14.0.6'
 ; ONE-NEXT:  [002]               {Language} 'DW_LANG_C_plus_plus_14'
 ; ONE-NEXT:  [002]     1         {TypeAlias} 'INTPTR' -> '* const int'
 ; ONE-NEXT:  [002]     2         {Function} extern not_inlined 'foo' -> 'int'
@@ -66,11 +66,11 @@
 ; RUN:                         --compare=types \
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
-; RUN:                         %p/Inputs/pr-57040-test-dwarf-tsuki.o \
+; RUN:                         %p/Inputs/pr-57040-test-dwarf-clang.o \
 ; RUN:                         %p/Inputs/pr-57040-test-dwarf-gcc.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=TWO %s
 
-; TWO:      Reference: 'pr-57040-test-dwarf-tsuki.o'
+; TWO:      Reference: 'pr-57040-test-dwarf-clang.o'
 ; TWO-NEXT: Target:    'pr-57040-test-dwarf-gcc.o'
 ; TWO-EMPTY:
 ; TWO-NEXT: (1) Missing Types:
@@ -96,11 +96,11 @@
 ; RUN:                         --report=view \
 ; RUN:                         --print=symbols,types \
 ; RUN:                         %p/Inputs/pr-57040-test-dwarf-gcc.o \
-; RUN:                         %p/Inputs/pr-57040-test-dwarf-tsuki.o 2>&1 | \
+; RUN:                         %p/Inputs/pr-57040-test-dwarf-clang.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=THR %s
 
 ; THR:      Reference: 'pr-57040-test-dwarf-gcc.o'
-; THR-NEXT: Target:    'pr-57040-test-dwarf-tsuki.o'
+; THR-NEXT: Target:    'pr-57040-test-dwarf-clang.o'
 ; THR-EMPTY:
 ; THR-NEXT: Logical View:
 ; THR-NEXT:  [000]           {File} 'pr-57040-test-dwarf-gcc.o'
@@ -123,11 +123,11 @@
 ; RUN:                         --report=list \
 ; RUN:                         --print=symbols,types,summary \
 ; RUN:                         %p/Inputs/pr-57040-test-dwarf-gcc.o \
-; RUN:                         %p/Inputs/pr-57040-test-dwarf-tsuki.o 2>&1 | \
+; RUN:                         %p/Inputs/pr-57040-test-dwarf-clang.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=FOU %s
 
 ; FOU:      Reference: 'pr-57040-test-dwarf-gcc.o'
-; FOU-NEXT: Target:    'pr-57040-test-dwarf-tsuki.o'
+; FOU-NEXT: Target:    'pr-57040-test-dwarf-clang.o'
 ; FOU-EMPTY:
 ; FOU-NEXT: (1) Missing Types:
 ; FOU-NEXT: -[004]     4     {TypeAlias} 'INTEGER' -> 'int'

@@ -3,7 +3,7 @@
 
 # REQUIRES: system-linux,bolt-runtime,target=aarch64{{.*}}
 
-# RUN: %tsuki %cflags -pie %s -o %t.so -Wl,-q -Wl,--init=_foo -Wl,--fini=_foo
+# RUN: %clang %cflags -pie %s -o %t.so -Wl,-q -Wl,--init=_foo -Wl,--fini=_foo
 
   .text
   .global _foo

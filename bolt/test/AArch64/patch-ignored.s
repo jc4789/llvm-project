@@ -1,7 +1,7 @@
 ## Check that llvm-bolt patches functions that are getting ignored after their
 ## CFG was constructed.
 
-# RUN: %tsuki %cflags %s -o %t.exe -Wl,-q
+# RUN: %clang %cflags %s -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --force-patch 2>&1 | FileCheck %s
 # RUN: llvm-objdump -d %t.bolt | FileCheck %s --check-prefix=CHECK-OBJDUMP
 

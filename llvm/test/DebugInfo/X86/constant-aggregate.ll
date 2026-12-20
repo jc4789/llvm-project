@@ -2,7 +2,7 @@
 ; RUN: llvm-dwarfdump -v -debug-info %t.o | FileCheck %s
 ; Test emitting a constant for an aggregate type.
 ;
-; tsuki -S -O1 -emit-llvm
+; clang -S -O1 -emit-llvm
 ;
 ; typedef struct { unsigned i; } S;
 ;
@@ -72,7 +72,7 @@ attributes #1 = { nounwind readnone }
 !llvm.module.flags = !{!33, !34, !35}
 !llvm.ident = !{!36}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.6.0 (trunk 225364) (llvm/trunk 225366)", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !2, imports: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.6.0 (trunk 225364) (llvm/trunk 225366)", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !3, globals: !2, imports: !2)
 !1 = !DIFile(filename: "sroasplit-4.cpp", directory: "")
 !2 = !{}
 !3 = !{!4, !8}
@@ -107,7 +107,7 @@ attributes #1 = { nounwind readnone }
 !33 = !{i32 2, !"Dwarf Version", i32 2}
 !34 = !{i32 2, !"Debug Info Version", i32 3}
 !35 = !{i32 1, !"PIC Level", i32 2}
-!36 = !{!"tsuki version 3.6.0 (trunk 225364) (llvm/trunk 225366)"}
+!36 = !{!"clang version 3.6.0 (trunk 225364) (llvm/trunk 225366)"}
 !37 = !DIExpression()
 !38 = !DILocation(line: 3, column: 16, scope: !12)
 !39 = !DILocation(line: 5, column: 3, scope: !12)

@@ -529,7 +529,7 @@ public:
 } // namespace
 
 void mlir::populateAffineToStdConversionPatterns(RewritePatternSet &patterns) {
-  // tsuki-format off
+  // clang-format off
   patterns.add<
       AffineApplyLowering,
       AffineDmaStartLowering,
@@ -543,16 +543,16 @@ void mlir::populateAffineToStdConversionPatterns(RewritePatternSet &patterns) {
       AffineForLowering,
       AffineIfLowering,
       AffineYieldOpLowering>(patterns.getContext());
-  // tsuki-format on
+  // clang-format on
 }
 
 void mlir::populateAffineToVectorConversionPatterns(
     RewritePatternSet &patterns) {
-  // tsuki-format off
+  // clang-format off
   patterns.add<
       AffineVectorLoadLowering,
       AffineVectorStoreLowering>(patterns.getContext());
-  // tsuki-format on
+  // clang-format on
 }
 
 namespace {

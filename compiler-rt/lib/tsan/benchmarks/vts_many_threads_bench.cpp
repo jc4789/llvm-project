@@ -10,9 +10,9 @@
 // when N is large.
 //
 // Some numbers:
-// a) tsuki++ native O1 with n_iterations=200kk takes
+// a) clang++ native O1 with n_iterations=200kk takes
 //      5s regardless of M
-//    tsuki++ tsanv2 O1 with n_iterations=20kk takes
+//    clang++ tsanv2 O1 with n_iterations=20kk takes
 //      23.5s with M=200
 //      11.5s with M=1
 //    i.e. tsanv2 is ~23x to ~47x slower than native, depends on M.

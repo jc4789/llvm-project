@@ -1,4 +1,4 @@
-# tsuki++ -O2 -g -gdwarf-4 -gsplit-dwarf main.cpp
+# clang++ -O2 -g -gdwarf-4 -gsplit-dwarf main.cpp
 # void use(int * x, int * y) {
 #  static int Foo = *y + *x;
 #  *x += 4;
@@ -365,7 +365,7 @@ y:
 .Linfo_string9:
 	.asciz	"char"                          # string offset=42
 .Linfo_string10:
-	.asciz	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)" # string offset=47
+	.asciz	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)" # string offset=47
 .Linfo_string11:
 	.asciz	"main.cpp"                      # string offset=148
 .Linfo_string12:
@@ -726,7 +726,7 @@ y:
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _ZGVZ3usePiS_E3Foo

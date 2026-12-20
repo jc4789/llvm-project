@@ -83,7 +83,7 @@ attributes #1 = { nofree nosync nounwind willreturn }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 13.0.0"}
+!0 = !{!"clang version 13.0.0"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"omnipotent char", !3, i64 0}
 !3 = !{!"Simple C/C++ TBAA"}

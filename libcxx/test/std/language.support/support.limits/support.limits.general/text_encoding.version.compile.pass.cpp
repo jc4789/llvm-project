@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <text_encoding>
 
-// tsuki-format off
+// clang-format off
 
 #include <text_encoding>
 #include "test_macros.h"
@@ -59,4 +59,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

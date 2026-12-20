@@ -8,7 +8,7 @@
 //
 /// \file
 /// Shared utilities for setting OpenMP offload module interface attributes.
-/// These are used by both Flang and Tsuki (CIR) frontends.
+/// These are used by both Flang and Clang (CIR) frontends.
 //
 //===----------------------------------------------------------------------===//
 
@@ -61,7 +61,7 @@ struct OffloadModuleOpts {
 };
 
 /// Sets OpenMP offload module interface attributes on a ModuleOp, shared
-/// between Flang and Tsuki (CIR) frontends.
+/// between Flang and Clang (CIR) frontends.
 [[maybe_unused]] static void
 setOffloadModuleInterfaceAttributes(ModuleOp module, OffloadModuleOpts opts) {
   if (auto offloadMod =

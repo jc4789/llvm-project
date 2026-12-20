@@ -42,7 +42,7 @@ sections:
               BackendMinor:    0
               BackendBuild:    0
               BackendQFE:      0
-              Version:         'tsuki version 7.0.0 '
+              Version:         'clang version 7.0.0 '
       - !Symbols
         Records:
           - Kind:            S_GPROC32_ID

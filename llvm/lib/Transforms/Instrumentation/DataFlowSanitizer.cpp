@@ -55,7 +55,7 @@
 /// SHADOW_TO_ORIGIN(shadow) = shadow + 0x100000000000
 ///
 /// For more information, please refer to the design document:
-/// http://tsuki.llvm.org/docs/DataFlowSanitizerDesign.html
+/// http://clang.llvm.org/docs/DataFlowSanitizerDesign.html
 //
 //===----------------------------------------------------------------------===//
 
@@ -133,7 +133,7 @@ static const unsigned RetvalTLSSize = 800;
 // alignment requirements provided by the input IR are correct.  For example,
 // if the input IR contains a load with alignment 8, this flag will cause
 // the shadow load to have alignment 16.  This flag is disabled by default as
-// we have unfortunately encountered too much code (including Tsuki itself;
+// we have unfortunately encountered too much code (including Clang itself;
 // see PR14291) which performs misaligned access.
 static cl::opt<bool> ClPreserveAlignment(
     "dfsan-preserve-alignment",

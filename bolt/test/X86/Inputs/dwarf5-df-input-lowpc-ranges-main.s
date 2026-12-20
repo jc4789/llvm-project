@@ -1,4 +1,4 @@
-# tsuki++ -fbasic-block-sections=all -ffunction-sections -g2 -gdwarf-5 -gsplit-dwarf
+# clang++ -fbasic-block-sections=all -ffunction-sections -g2 -gdwarf-5 -gsplit-dwarf
 # __attribute__((always_inline))
 # int doStuff(int val) {
 #   if (val)
@@ -298,7 +298,7 @@ main.__part.2:                          # %_Z7doStuffi.exit
 .Linfo_string10:
 	.asciz	"char"                          # string offset=69
 .Linfo_string11:
-	.asciz	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)" # string offset=74
+	.asciz	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)" # string offset=74
 .Linfo_string12:
 	.asciz	"main.cpp"                      # string offset=175
 .Linfo_string13:
@@ -741,7 +741,7 @@ main.__part.2:                          # %_Z7doStuffi.exit
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

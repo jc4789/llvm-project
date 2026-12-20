@@ -9,7 +9,7 @@
 ; RUN: not %python %p/../Inputs/check-fake-use.py %t
 
 ; Generated with:
-; tsuki -O2 -g -S -emit-llvm -fextend-variable-liveness=this fake-use.c
+; clang -O2 -g -S -emit-llvm -fextend-variable-liveness=this fake-use.c
 ;
 ; int glob[10];
 ; extern void bar();
@@ -60,7 +60,7 @@ declare void @bar(...) local_unnamed_addr
 !llvm.ident = !{!12}
 
 !0 = distinct !DIGlobalVariableExpression(var: !DIGlobalVariable(name: "glob", scope: !1, file: !2, line: 1, type: !5, isLocal: false, isDefinition: true), expr: !DIExpression())
-!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki version 4.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !3, globals: !4)
+!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang version 4.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !3, globals: !4)
 !2 = !DIFile(filename: "t2.c", directory: "/")
 !3 = !{}
 !4 = !{!0}
@@ -71,7 +71,7 @@ declare void @bar(...) local_unnamed_addr
 !9 = !{i32 2, !"Dwarf Version", i32 4}
 !10 = !{i32 2, !"Debug Info Version", i32 3}
 !11 = !{i32 1, !"PIC Level", i32 2}
-!12 = !{!"tsuki version 4.0.0"}
+!12 = !{!"clang version 4.0.0"}
 !13 = distinct !DISubprogram(name: "foo", scope: !2, file: !2, line: 4, type: !14, isLocal: false, isDefinition: true, scopeLine: 5, flags: DIFlagPrototyped, isOptimized: true, unit: !1, retainedNodes: !16)
 !14 = !DISubroutineType(types: !15)
 !15 = !{!6, !6, !6}

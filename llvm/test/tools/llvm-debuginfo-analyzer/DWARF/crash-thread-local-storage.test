@@ -16,7 +16,7 @@
 ; The llvm-debuginfo-analyzer crashes when producing a logical view for
 ; the object file generated using the following commands:
 ;
-; tsuki++ -Xtsuki -disable-O0-optnone -Xtsuki -disable-llvm-passes
+; clang++ -Xclang -disable-O0-optnone -Xclang -disable-llvm-passes
 ;         -fno-discard-value-names -emit-llvm -S -g -O0
 ;         ThreadLocalStorage.cpp -o ThreadLocalStorage.ll
 ; llc --filetype=obj ThreadLocalStorage.ll -o ThreadLocalStorage.o

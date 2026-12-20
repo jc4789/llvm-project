@@ -1,4 +1,4 @@
-// RUN: %tsukixx -O3  %s -o %t
+// RUN: %clangxx -O3  %s -o %t
 // RUN: %env_tool_opts=strip_path_prefix=/TestCases/:verbosity=3 %run %t 2>&1 | FileCheck %s
 // RUN: %env_tool_opts=strip_path_prefix=/TestCases/:symbolize_inline_frames=0 %run %t 2>&1 | FileCheck %s --check-prefixes=%if darwin %{NOINLINE-ATOS%} %else %{NOINLINE%}
 // RUN: %env_tool_opts=strip_path_prefix=/TestCases/:symbolize_inline_frames=1 %run %t 2>&1 | FileCheck %s

@@ -26,8 +26,8 @@ from libcxx.test.modules import module_test_generator
 generator = module_test_generator(
     "%t",
     "%{module-dir}",
-    "%{tsuki-tidy}",
-    "%{test-tools-dir}/tsuki_tidy_checks/libcxx-tidy.plugin",
+    "%{clang-tidy}",
+    "%{test-tools-dir}/clang_tidy_checks/libcxx-tidy.plugin",
     "%{cxx}",
     "%{flags} %{compile_flags}",
     "std",

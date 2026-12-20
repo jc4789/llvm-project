@@ -6,7 +6,7 @@
 # int main() {
 #   return 0;
 # }
-# tsuki++ -g2 -gdwarf-5 -gpubnames -S -fdebug-types-section -gsplit-dwarf -fdebug-compilation-dir='.'
+# clang++ -g2 -gdwarf-5 -gpubnames -S -fdebug-types-section -gsplit-dwarf -fdebug-compilation-dir='.'
 
 	.text
 	.file	"main.cpp"
@@ -159,7 +159,7 @@ globalSplit:
 .Linfo_string6:
 	.asciz	"main"                          # string offset=36
 .Linfo_string7:
-	.asciz	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)" # string offset=41
+	.asciz	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)" # string offset=41
 .Linfo_string8:
 	.asciz	"main.cpp"                      # string offset=145
 	.section	.debug_str_offsets.dwo,"e",@progbits
@@ -498,7 +498,7 @@ globalSplit:
                                         # End of list: ASplit
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)"
+	.ident	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git ced1fac8a32e35b63733bda27c7f5b9a2b635403)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

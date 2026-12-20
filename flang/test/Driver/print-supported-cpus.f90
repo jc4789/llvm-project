@@ -36,11 +36,11 @@
 ! AARCH64: cortex-a73
 ! AARCH64: cortex-a75
 
-! The footer displayed contains a reference to tsuki. This should be changed to
+! The footer displayed contains a reference to clang. This should be changed to
 ! flang, but that requires a change in llvm/MCSubtargetInfo. When that happens,
 ! this test will need to be updated and this comment can be removed.
 
 ! CHECK: Use -mcpu or -mtune to specify the target's processor.
-! CHECK: For example, tsuki --target=aarch64-unknown-linux-gnu
+! CHECK: For example, clang --target=aarch64-unknown-linux-gnu
 
  end program

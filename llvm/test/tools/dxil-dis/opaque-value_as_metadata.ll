@@ -19,7 +19,7 @@ attributes #0 = { "hlsl.export" }
 !dx.shaderModel = !{!3}
 !dx.entryPoints = !{!8}
 
-!0 = !{!"tsuki version 15.0.0"}
+!0 = !{!"clang version 15.0.0"}
 !1 = !{i32 1, i32 0}
 !2 = !{i32 1, i32 7}
 !3 = !{!"lib", i32 6, i32 7}

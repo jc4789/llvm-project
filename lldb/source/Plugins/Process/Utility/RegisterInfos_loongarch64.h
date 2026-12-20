@@ -35,7 +35,7 @@
 
 using namespace loongarch_dwarf;
 
-// tsuki-format off
+// clang-format off
 
 // I suppose EHFrame and DWARF are the same.
 #define KIND_HELPER(reg, generic_kind)                                         \
@@ -97,7 +97,7 @@ using namespace loongarch_dwarf;
     KIND_HELPER(lasx_##reg, generic_kind), nullptr, nullptr, nullptr,          \
   }
 
-// tsuki-format on
+// clang-format on
 
 static lldb_private::RegisterInfo g_register_infos_loongarch64[] = {
     DEFINE_GPR64_ALT(r0, zero, LLDB_INVALID_REGNUM),

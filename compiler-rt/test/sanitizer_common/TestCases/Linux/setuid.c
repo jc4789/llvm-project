@@ -1,4 +1,4 @@
-// RUN: %tsuki -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clang -O1 %s -o %t && %run %t 2>&1 | FileCheck %s
 //
 // setuid(0) hangs on powerpc64 big endian.  When this is fixed remove
 // the unsupported flag.

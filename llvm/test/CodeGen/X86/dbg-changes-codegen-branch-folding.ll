@@ -12,7 +12,7 @@
 ; CHECK:      movl    $4, %esi
 
 ; Regenerate test with this command: 
-;   tsuki++ -emit-llvm -S -O2 -g
+;   clang++ -emit-llvm -S -O2 -g
 ; from this source:
 ;
 ; extern void foo(char *dst,unsigned siz,const char *src);
@@ -122,7 +122,7 @@ attributes #4 = { nounwind }
 !llvm.module.flags = !{!43, !44}
 !llvm.ident = !{!45}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 3.8.0 (trunk 255993) (llvm/trunk 256074)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 3.8.0 (trunk 255993) (llvm/trunk 256074)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
 !1 = !DIFile(filename: "test.cpp", directory: "/mnt/extra")
 !2 = !{}
 !3 = !{!4}
@@ -166,7 +166,7 @@ attributes #4 = { nounwind }
 !42 = !DILocalVariable(name: "value", arg: 2, scope: !39, file: !1, line: 6, type: !15)
 !43 = !{i32 2, !"Dwarf Version", i32 4}
 !44 = !{i32 2, !"Debug Info Version", i32 3}
-!45 = !{!"tsuki version 3.8.0 (trunk 255993) (llvm/trunk 256074)"}
+!45 = !{!"clang version 3.8.0 (trunk 255993) (llvm/trunk 256074)"}
 !46 = !DIExpression()
 !47 = !DILocation(line: 11, column: 15, scope: !24)
 !48 = !DILocation(line: 11, column: 26, scope: !24)

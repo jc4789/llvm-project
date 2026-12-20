@@ -20,7 +20,7 @@ namespace LIBC_NAMESPACE_DECL {
 // GCC implies `nothrow`.
 //
 // Right now, our aliases aren't marked `nothrow`, so we wind up in a situation
-// where tsuki will emit -Wmissing-exception-spec if we add `nothrow` here, but
+// where clang will emit -Wmissing-exception-spec if we add `nothrow` here, but
 // GCC will emit -Wmissing-attributes here without `nothrow`. We need to update
 // LLVM_LIBC_FUNCTION to denote when a function throws or not.
 

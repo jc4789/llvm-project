@@ -1068,7 +1068,7 @@ SmallVector<unsigned, 1> getSpirvLoopControlOperandsFromLoopMetadata(Loop *L) {
 }
 
 const std::set<unsigned> &getTypeFoldingSupportedOpcodes() {
-  // tsuki-format off
+  // clang-format off
   static const std::set<unsigned> TypeFoldingSupportingOpcs = {
     TargetOpcode::G_ADD,
     TargetOpcode::G_FADD,
@@ -1099,7 +1099,7 @@ const std::set<unsigned> &getTypeFoldingSupportedOpcodes() {
     TargetOpcode::G_SELECT,
     TargetOpcode::G_EXTRACT_VECTOR_ELT,
   };
-  // tsuki-format on
+  // clang-format on
   return TypeFoldingSupportingOpcs;
 }
 

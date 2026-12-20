@@ -25,7 +25,7 @@
 ;;
 ;; __attribute__((optnone))
 ;; void c() {}
-;; $ tsuki++ -emit-llvm -S -O1 -g
+;; $ clang++ -emit-llvm -S -O1 -g
 
 ; COMMON:       DW_TAG_call_site
 ; ENABLE-NEXT:    DW_AT_call_origin    (0x[[a:[a-z0-9]+]] "_Z1av")
@@ -75,11 +75,11 @@ declare !dbg !22 void @d() local_unnamed_addr
 !llvm.module.flags = !{!2, !3}
 !llvm.ident = !{!8}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 19.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 19.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "/")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
-!8 = !{!"tsuki version 19.0.0"}
+!8 = !{!"clang version 19.0.0"}
 !9 = distinct !DISubprogram(name: "b", linkageName: "_Z1bv", scope: !1, file: !1, line: 3, type: !10, scopeLine: 3, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)
 !10 = !DISubroutineType(types: !11)
 !11 = !{null}

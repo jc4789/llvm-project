@@ -1,6 +1,6 @@
 Create a dangling DW_AT_signature reference by stripping the debug_types
 section, and make sure lldb does something reasonable.
-RUN: %tsukixx -target x86_64-pc-linux %S/Inputs/debug-types-basic.cpp \
+RUN: %clangxx -target x86_64-pc-linux %S/Inputs/debug-types-basic.cpp \
 RUN:   -g -gdwarf-4 -fdebug-types-section -c -o %t.o
 RUN: llvm-objcopy --remove-section=.debug_types %t.o %t
 

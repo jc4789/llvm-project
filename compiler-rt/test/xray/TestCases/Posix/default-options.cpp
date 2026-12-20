@@ -1,5 +1,5 @@
 // RUN: rm -fr %t && mkdir %t && cd %t
-// RUN: %tsuki_xray %s -o a.out
+// RUN: %clang_xray %s -o a.out
 // RUN: %run %t/a.out 2>&1 | FileCheck %s
 
 // REQUIRES: built-in-llvm-tree

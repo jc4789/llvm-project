@@ -40,7 +40,7 @@ declare void @llvm.dbg.label(metadata)
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki 6.0.0", isOptimized: false, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang 6.0.0", isOptimized: false, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "debug-label-bitcode.c", directory: "./")
 !2 = !{}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

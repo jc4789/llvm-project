@@ -14,7 +14,7 @@
 //   constexpr ptrdiff_t ssize(const T (&array)[N]) noexcept;
 //
 // This test checks that the library implements LWG3207 as not-a-defect.
-// `tsuki -m32` is an example of a configuration where using ptrdiff_t
+// `clang -m32` is an example of a configuration where using ptrdiff_t
 // instead of size_t in std::ssize has an observable SFINAE effect.
 //
 // REQUIRES: 32-bit-pointer

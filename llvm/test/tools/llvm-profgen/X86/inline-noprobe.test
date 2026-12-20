@@ -132,7 +132,7 @@ CHECK-RAW-PROFILE-NEXT: 691->669:43
 ;CHECK-OB:  5: 1
 
 ; original code:
-; tsuki -O3 -g -fdebug-info-for-profiling test.c -o a.out
+; clang -O3 -g -fdebug-info-for-profiling test.c -o a.out
 #include <stdio.h>
 
 int bar(int x, int y) {

@@ -9,7 +9,7 @@
 // and leaks it.
 // RUN: echo "leak:create_and_insert_msl_lite_zone" >> lsan.supp
 //
-// RUN: %tsukixx -g %s -o %t
+// RUN: %clangxx -g %s -o %t
 // RUN:                                                                   %run %t | FileCheck %s
 // RUN: %env MallocStackLogging=lite LSAN_OPTIONS=suppressions=lsan.supp  %run %t | FileCheck %s
 // RUN: %env MallocStackLogging=full                                      %run %t | FileCheck %s

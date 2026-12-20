@@ -11,7 +11,7 @@ import shlex
 from pathlib import Path
 
 from libcxx.test.dsl import *
-from libcxx.test.features.compiler import _isTsuki, _isAppleTsuki, _isGCC, _isMSVC
+from libcxx.test.features.compiler import _isClang, _isAppleClang, _isGCC, _isMSVC
 
 
 _warningFlags = [
@@ -38,7 +38,7 @@ _warningFlags = [
     # Turn off warnings about user-defined literals with reserved suffixes. Those are
     # just noise since we are testing the Standard Library itself.
     "-Wno-literal-suffix",  # GCC
-    "-Wno-user-defined-literals",  # Tsuki
+    "-Wno-user-defined-literals",  # Clang
     # GCC warns about this when TEST_IS_CONSTANT_EVALUATED is used on a non-constexpr
     # function. (This mostly happens in C++11 mode.)
     # TODO(mordante) investigate a solution for this issue.
@@ -101,7 +101,7 @@ def getDefaultStdValue(cfg):
 
 
 def getSpeedOptimizationFlag(cfg):
-    if _isTsuki(cfg) or _isAppleTsuki(cfg) or _isGCC(cfg):
+    if _isClang(cfg) or _isAppleClang(cfg) or _isGCC(cfg):
         return "-O3"
     elif _isMSVC(cfg):
         return "/O2"
@@ -112,7 +112,7 @@ def getSpeedOptimizationFlag(cfg):
 
 
 def getSizeOptimizationFlag(cfg):
-    if _isTsuki(cfg) or _isAppleTsuki(cfg) or _isGCC(cfg):
+    if _isClang(cfg) or _isAppleClang(cfg) or _isGCC(cfg):
         return "-Os"
     elif _isMSVC(cfg):
         return "/O1"
@@ -122,7 +122,7 @@ def getSizeOptimizationFlag(cfg):
         )
 
 
-def testTsukiTidy(cfg, version, executable):
+def testClangTidy(cfg, version, executable):
     try:
         if version in commandOutput(cfg, [f"{executable} --version"]):
             return executable
@@ -130,25 +130,25 @@ def testTsukiTidy(cfg, version, executable):
         return None
 
 
-def getSuitableTsukiTidy(cfg):
-    # If we didn't build the libcxx-tidy plugin via CMake, we can't run the tsuki-tidy tests.
+def getSuitableClangTidy(cfg):
+    # If we didn't build the libcxx-tidy plugin via CMake, we can't run the clang-tidy tests.
     if (
         runScriptExitCode(
-            cfg, ["stat %{test-tools-dir}/tsuki_tidy_checks/libcxx-tidy.plugin"]
+            cfg, ["stat %{test-tools-dir}/clang_tidy_checks/libcxx-tidy.plugin"]
         )
         != 0
     ):
         return None
 
-    version = "{__tsuki_major__}.{__tsuki_minor__}.{__tsuki_patchlevel__}".format(
+    version = "{__clang_major__}.{__clang_minor__}.{__clang_patchlevel__}".format(
         **compilerMacros(cfg)
     )
-    exe = testTsukiTidy(
-        cfg, version, "tsuki-tidy-{__tsuki_major__}".format(**compilerMacros(cfg))
+    exe = testClangTidy(
+        cfg, version, "clang-tidy-{__clang_major__}".format(**compilerMacros(cfg))
     )
 
     if not exe:
-        exe = testTsukiTidy(cfg, version, "tsuki-tidy")
+        exe = testClangTidy(cfg, version, "clang-tidy")
 
     return exe
 
@@ -203,25 +203,25 @@ DEFAULT_PARAMETERS = [
     ),
     Parameter(
         name="enable_modules",
-        choices=["none", "tsuki", "tsuki-lsv"],
+        choices=["none", "clang", "clang-lsv"],
         type=str,
         help="Whether to build the test suite with modules enabled. "
-             "Select `tsuki` for Tsuki modules, and 'tsuki-lsv' for Tsuki modules with Local Submodule Visibility. "
-             "Note that in recent versions of Tsuki, using Tsuki modules with -std=c++20 and later implies LSV.",
+             "Select `clang` for Clang modules, and 'clang-lsv' for Clang modules with Local Submodule Visibility. "
+             "Note that in recent versions of Clang, using Clang modules with -std=c++20 and later implies LSV.",
         default="none",
         actions=lambda modules: filter(None, [
-            AddFeature("tsuki-modules-build")           if modules in ("tsuki", "tsuki-lsv") else None,
+            AddFeature("clang-modules-build")           if modules in ("clang", "clang-lsv") else None,
 
-            # Note: AppleTsuki disregards -fmodules entirely when compiling C++, so we also pass -fcxx-modules
+            # Note: AppleClang disregards -fmodules entirely when compiling C++, so we also pass -fcxx-modules
             #       to enable modules for C++.
-            AddCompileFlag("-fmodules -fcxx-modules")   if modules in ("tsuki", "tsuki-lsv") else None,
+            AddCompileFlag("-fmodules -fcxx-modules")   if modules in ("clang", "clang-lsv") else None,
 
             # Note: We use a custom modules cache path to make sure that we don't reuse
             #       the default one, which can be shared across CI builds with different
             #       configurations.
-            AddCompileFlag(lambda cfg: f"-fmodules-cache-path={cfg.test_exec_root}/ModuleCache") if modules in ("tsuki", "tsuki-lsv") else None,
+            AddCompileFlag(lambda cfg: f"-fmodules-cache-path={cfg.test_exec_root}/ModuleCache") if modules in ("clang", "clang-lsv") else None,
 
-            AddCompileFlag("-Xtsuki -fmodules-local-submodule-visibility") if modules == "tsuki-lsv" else None,
+            AddCompileFlag("-Xclang -fmodules-local-submodule-visibility") if modules == "clang-lsv" else None,
         ])
     ),
     Parameter(
@@ -350,7 +350,7 @@ DEFAULT_PARAMETERS = [
         default=True,
         help="Whether to enable tests for experimental C++ Library features.",
         actions=lambda experimental: [
-            # When linking in MSVC mode via the Tsuki driver, a -l<foo>
+            # When linking in MSVC mode via the Clang driver, a -l<foo>
             # maps to <foo>.lib, so we need to use -llibc++experimental here
             # to make it link against the static libc++experimental.lib.
             # We can't check for the feature 'msvc' in available_features
@@ -453,13 +453,13 @@ DEFAULT_PARAMETERS = [
         actions=lambda executor: [AddSubstitution("%{executor}", executor)],
     ),
     Parameter(
-        name='tsuki-tidy-executable',
+        name='clang-tidy-executable',
         type=str,
-        default=lambda cfg: getSuitableTsukiTidy(cfg),
-        help="Selects the tsuki-tidy executable to use.",
+        default=lambda cfg: getSuitableClangTidy(cfg),
+        help="Selects the clang-tidy executable to use.",
         actions=lambda exe: [] if exe is None else [
-            AddFeature('has-tsuki-tidy'),
-            AddSubstitution('%{tsuki-tidy}', exe),
+            AddFeature('has-clang-tidy'),
+            AddSubstitution('%{clang-tidy}', exe),
         ]
     ),
     Parameter(

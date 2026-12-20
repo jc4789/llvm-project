@@ -1,4 +1,4 @@
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %run %t 0
 // RUN: not %run %t 1 2>&1 | FileCheck --check-prefixes=CHECK,RSYM %s
 // RUN: not %env_hwasan_opts=symbolize=0 %run %t 1 2>&1 | FileCheck --check-prefixes=CHECK,RNOSYM %s
@@ -7,18 +7,18 @@
 
 // Test with and without optimizations, with and without PIC, since different
 // backend passes run depending on these flags.
-// RUN: %tsuki_hwasan -fno-pic %s -o %t
+// RUN: %clang_hwasan -fno-pic %s -o %t
 // RUN: not %run %t 1 2>&1 | FileCheck --check-prefixes=CHECK,RSYM %s
-// RUN: %tsuki_hwasan -fno-pic -O2 %s -o %t
+// RUN: %clang_hwasan -fno-pic -O2 %s -o %t
 // RUN: not %run %t 1 2>&1 | FileCheck --check-prefixes=CHECK,RSYM %s
-// RUN: %tsuki_hwasan -O2 %s -o %t
+// RUN: %clang_hwasan -O2 %s -o %t
 // RUN: not %run %t 1 2>&1 | FileCheck --check-prefixes=CHECK,RSYM %s
 
-// RUN: %tsuki_hwasan -DUSE_NOSANITIZE %s -o %t && %run %t 0
-// RUN: %tsuki_hwasan -DUSE_NOSANITIZE %s -o %t && %run %t 1
-// RUN: %tsuki_hwasan -DUSE_NOSANITIZE %s -o %t -fno-pic && %run %t 1
-// RUN: %tsuki_hwasan -DUSE_NOSANITIZE %s -o %t -O2 && %run %t 1
-// RUN: %tsuki_hwasan -DUSE_NOSANITIZE %s -o %t -fno-pic -O2 && %run %t 1
+// RUN: %clang_hwasan -DUSE_NOSANITIZE %s -o %t && %run %t 0
+// RUN: %clang_hwasan -DUSE_NOSANITIZE %s -o %t && %run %t 1
+// RUN: %clang_hwasan -DUSE_NOSANITIZE %s -o %t -fno-pic && %run %t 1
+// RUN: %clang_hwasan -DUSE_NOSANITIZE %s -o %t -O2 && %run %t 1
+// RUN: %clang_hwasan -DUSE_NOSANITIZE %s -o %t -fno-pic -O2 && %run %t 1
 
 // REQUIRES: pointer-tagging
 

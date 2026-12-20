@@ -1,4 +1,4 @@
-// RUN: %tsukixx %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx %s -o %t && %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: android, hwasan, ubsan
 
 #include <stdio.h>

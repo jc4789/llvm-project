@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <scoped_allocator>
 
-// tsuki-format off
+// clang-format off
 
 #include <scoped_allocator>
 #include "test_macros.h"
@@ -68,4 +68,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

@@ -180,7 +180,7 @@ td_prep() {
     then
       # See whether this include file can be found in a common location.
       for d in $LLVM_SRC_ROOT/include \
-               $LLVM_SRC_ROOT/tools/tsuki/include
+               $LLVM_SRC_ROOT/tools/clang/include
       do
         if [ -f "$d/$i" ]
         then

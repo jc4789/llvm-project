@@ -52,7 +52,7 @@ let TargetPrefix = "spv" in {
       : Intrinsic<[llvm_i1_ty], [llvm_i32_ty, llvm_i1_ty, llvm_metadata_ty],
                   [ImmArg<ArgIndex<0>>, ImmArg<ArgIndex<1>>]>;
   // TODO: possibly add intrinsics for other types of Spec Constants and a
-  //       corresponding Tsuki builtin.
+  //       corresponding Clang builtin.
 
   // Masked Gather/Scatter (SPV_INTEL_masked_gather_scatter)
   def int_spv_masked_gather : Intrinsic<[llvm_any_ty],
@@ -86,15 +86,15 @@ let TargetPrefix = "spv" in {
   def int_spv_global_size : Intrinsic<[llvm_anyint_ty], [llvm_i32_ty], [IntrNoMem, IntrWillReturn]>;
   def int_spv_global_offset : Intrinsic<[llvm_anyint_ty], [llvm_i32_ty], [IntrNoMem, IntrWillReturn]>;
   def int_spv_num_workgroups : Intrinsic<[llvm_anyint_ty], [llvm_i32_ty], [IntrNoMem, IntrWillReturn]>;
-  def int_spv_subgroup_size : TsukiBuiltin<"__builtin_spirv_subgroup_size">,
+  def int_spv_subgroup_size : ClangBuiltin<"__builtin_spirv_subgroup_size">,
                           Intrinsic<[llvm_i32_ty], [], [NoUndef<RetIndex>, IntrNoMem, IntrWillReturn]>;
-  def int_spv_num_subgroups : TsukiBuiltin<"__builtin_spirv_num_subgroups">,
+  def int_spv_num_subgroups : ClangBuiltin<"__builtin_spirv_num_subgroups">,
                           Intrinsic<[llvm_i32_ty], [], [NoUndef<RetIndex>, IntrNoMem, IntrWillReturn]>;
-  def int_spv_subgroup_id : TsukiBuiltin<"__builtin_spirv_subgroup_id">,
+  def int_spv_subgroup_id : ClangBuiltin<"__builtin_spirv_subgroup_id">,
                           Intrinsic<[llvm_i32_ty], [], [NoUndef<RetIndex>, IntrNoMem, IntrWillReturn]>;
-  def int_spv_subgroup_local_invocation_id : TsukiBuiltin<"__builtin_spirv_subgroup_local_invocation_id">,
+  def int_spv_subgroup_local_invocation_id : ClangBuiltin<"__builtin_spirv_subgroup_local_invocation_id">,
                           Intrinsic<[llvm_i32_ty], [], [NoUndef<RetIndex>, IntrNoMem, IntrWillReturn]>;
-  def int_spv_subgroup_max_size : TsukiBuiltin<"__builtin_spirv_subgroup_max_size">,
+  def int_spv_subgroup_max_size : ClangBuiltin<"__builtin_spirv_subgroup_max_size">,
                           Intrinsic<[llvm_i32_ty], [], [NoUndef<RetIndex>, IntrNoMem, IntrWillReturn]>;
   def int_spv_flattened_thread_id_in_group : Intrinsic<[llvm_i32_ty], [], [IntrNoMem, IntrWillReturn]>;
   def int_spv_all : DefaultAttrsIntrinsic<[llvm_i1_ty], [llvm_any_ty], [IntrNoMem]>;
@@ -156,7 +156,7 @@ def int_spv_rsqrt : DefaultAttrsIntrinsic<[LLVMMatchType<0>], [llvm_anyfloat_ty]
       DefaultAttrsIntrinsic<[llvm_anyint_ty],
                             [llvm_anyptr_ty, LLVMMatchType<0>],
                             [IntrArgMemOnly]>;
-  def int_spv_subgroup_ballot : TsukiBuiltin<"__builtin_spirv_subgroup_ballot">,
+  def int_spv_subgroup_ballot : ClangBuiltin<"__builtin_spirv_subgroup_ballot">,
     DefaultAttrsIntrinsic<[llvm_v4i32_ty], [llvm_i1_ty], [IntrConvergent, IntrNoMem]>;
   def int_spv_wave_reduce_umax : DefaultAttrsIntrinsic<[llvm_any_ty], [LLVMMatchType<0>], [IntrConvergent, IntrNoMem]>;
   def int_spv_wave_reduce_max : DefaultAttrsIntrinsic<[llvm_any_ty], [LLVMMatchType<0>], [IntrConvergent, IntrNoMem]>;
@@ -180,7 +180,7 @@ def int_spv_rsqrt : DefaultAttrsIntrinsic<[LLVMMatchType<0>], [llvm_anyfloat_ty]
   def int_spv_device_memory_barrier : DefaultAttrsIntrinsic<[], [], [IntrConvergent]>;
   def int_spv_device_memory_barrier_with_group_sync : DefaultAttrsIntrinsic<[], [], [IntrConvergent]>;
   def int_spv_group_memory_barrier : DefaultAttrsIntrinsic<[], [], [IntrConvergent]>;
-  def int_spv_group_memory_barrier_with_group_sync : TsukiBuiltin<"__builtin_spirv_group_barrier">,
+  def int_spv_group_memory_barrier_with_group_sync : ClangBuiltin<"__builtin_spirv_group_barrier">,
     DefaultAttrsIntrinsic<[], [], [IntrConvergent]>;
   def int_spv_discard : DefaultAttrsIntrinsic<[], [], []>;
   def int_spv_ddx : DefaultAttrsIntrinsic<[llvm_anyfloat_ty], [LLVMMatchType<0>], [IntrNoMem]>;

@@ -1,9 +1,9 @@
 // Compile the intermediate function to a dylib without -fsanitize to avoid
 // suppressing symbols in sanitized code.
-// RUN: %tsukixx -O0 -DSHARED_LIB %s -dynamiclib -o %t.dylib -framework Foundation
+// RUN: %clangxx -O0 -DSHARED_LIB %s -dynamiclib -o %t.dylib -framework Foundation
 
 // Check that without suppressions, we catch the issue.
-// RUN: %tsukixx_asan -O0 %s -o %t -framework Foundation %t.dylib
+// RUN: %clangxx_asan -O0 %s -o %t -framework Foundation %t.dylib
 // RUN: not %run %t 2>&1 | FileCheck --check-prefix=CHECK-CRASH %s
 
 // Check that suppressing a function name works within a no-fork sandbox

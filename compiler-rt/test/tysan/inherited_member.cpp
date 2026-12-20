@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tysan %s -o %t && %run %t 2>&1 | FileCheck --implicit-check-not ERROR %s
+// RUN: %clangxx_tysan %s -o %t && %run %t 2>&1 | FileCheck --implicit-check-not ERROR %s
 
 #include <stdio.h>
 

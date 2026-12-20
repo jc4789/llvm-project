@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, target-windows
 
-// RUN: %build --compiler=tsuki-cl --nodefaultlib -o %t.exe -- %s
+// RUN: %build --compiler=clang-cl --nodefaultlib -o %t.exe -- %s
 // RUN: %lldb -f %t.exe -s \
 // RUN:     %p/Inputs/stack_unwinding01.lldbinit 2>&1 | FileCheck %s
 

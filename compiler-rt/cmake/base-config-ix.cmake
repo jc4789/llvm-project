@@ -7,7 +7,7 @@ include(BuiltinTests)
 include(CheckIncludeFile)
 include(CheckCXXSourceCompiles)
 include(GNUInstallDirs)
-include(GetTsukiResourceDir)
+include(GetClangResourceDir)
 include(ExtendPath)
 include(CompilerRTDarwinUtils)
 
@@ -58,15 +58,15 @@ endif()
 
 if (LLVM_TREE_AVAILABLE)
   # Setup the paths where compiler-rt runtimes and headers should be stored.
-  get_tsuki_resource_dir(COMPILER_RT_OUTPUT_DIR PREFIX ${LLVM_LIBRARY_OUTPUT_INTDIR}/..)
+  get_clang_resource_dir(COMPILER_RT_OUTPUT_DIR PREFIX ${LLVM_LIBRARY_OUTPUT_INTDIR}/..)
   set(COMPILER_RT_EXEC_OUTPUT_DIR ${LLVM_RUNTIME_OUTPUT_INTDIR})
-  get_tsuki_resource_dir(COMPILER_RT_INSTALL_PATH)
+  get_clang_resource_dir(COMPILER_RT_INSTALL_PATH)
   option(COMPILER_RT_INCLUDE_TESTS "Generate and build compiler-rt tests."
          ${LLVM_INCLUDE_TESTS})
   option(COMPILER_RT_ENABLE_WERROR "Fail and stop if warning is triggered"
          ${LLVM_ENABLE_WERROR})
 
-  # Use just-built Tsuki to compile/link tests on all platforms.
+  # Use just-built Clang to compile/link tests on all platforms.
   if (CMAKE_CROSSCOMPILING)
     if (CMAKE_HOST_WIN32)
       set(_host_executable_suffix ".exe")
@@ -77,9 +77,9 @@ if (LLVM_TREE_AVAILABLE)
     set(_host_executable_suffix ${CMAKE_EXECUTABLE_SUFFIX})
   endif()
   set(COMPILER_RT_TEST_COMPILER
-    ${LLVM_TOOLS_BINARY_DIR}/tsuki${_host_executable_suffix})
+    ${LLVM_TOOLS_BINARY_DIR}/clang${_host_executable_suffix})
   set(COMPILER_RT_TEST_CXX_COMPILER
-    ${LLVM_TOOLS_BINARY_DIR}/tsuki++${_host_executable_suffix})
+    ${LLVM_TOOLS_BINARY_DIR}/clang++${_host_executable_suffix})
 else()
     # Take output dir and install path from the user.
   set(COMPILER_RT_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR} CACHE PATH
@@ -98,8 +98,8 @@ endif()
 get_filename_component(_test_compiler_name "${COMPILER_RT_TEST_COMPILER}" NAME)
 if("${COMPILER_RT_TEST_COMPILER}" STREQUAL "${CMAKE_C_COMPILER}")
   set(COMPILER_RT_TEST_COMPILER_ID "${CMAKE_C_COMPILER_ID}")
-elseif("${_test_compiler_name}" MATCHES "tsuki.*")
-  set(COMPILER_RT_TEST_COMPILER_ID Tsuki)
+elseif("${_test_compiler_name}" MATCHES "clang.*")
+  set(COMPILER_RT_TEST_COMPILER_ID Clang)
 elseif("${_test_compiler_name}" MATCHES "cl.exe$")
   set(COMPILER_RT_TEST_COMPILER_ID MSVC)
 else()
@@ -107,9 +107,9 @@ else()
   set(COMPILER_RT_TEST_COMPILER_ID GNU)
 endif()
 
-# AppleTsuki expects 'Tsuki' as compiler-rt test compiler ID.
-if ("${COMPILER_RT_TEST_COMPILER_ID}" STREQUAL "AppleTsuki")
-  set(COMPILER_RT_TEST_COMPILER_ID Tsuki)
+# AppleClang expects 'Clang' as compiler-rt test compiler ID.
+if ("${COMPILER_RT_TEST_COMPILER_ID}" STREQUAL "AppleClang")
+  set(COMPILER_RT_TEST_COMPILER_ID Clang)
 endif()
 
 if(NOT DEFINED COMPILER_RT_OS_DIR)
@@ -149,7 +149,7 @@ set(COMPILER_RT_INSTALL_DATA_DIR "${default_install_path}" CACHE PATH
 if(APPLE)
   # On Darwin if /usr/include/c++ doesn't exist, the user probably has Xcode but
   # not the command line tools (or is using macOS 10.14 or newer). If this is
-  # the case, we need to find the OS X sysroot to pass to tsuki.
+  # the case, we need to find the OS X sysroot to pass to clang.
   if(NOT EXISTS /usr/include/c++)
     execute_process(COMMAND xcrun -sdk macosx --show-sdk-path
        OUTPUT_VARIABLE OSX_SYSROOT
@@ -207,7 +207,7 @@ macro(test_targets)
     set(COMPILER_RT_TARGET_AMDGPU FALSE)
   endif()
 
-  # Find and run MSVC (not tsuki-cl) and get its version. This will tell tsuki-cl
+  # Find and run MSVC (not clang-cl) and get its version. This will tell clang-cl
   # what version of MSVC to pretend to be so that the STL works.
   set(MSVC_VERSION_FLAG "")
   if (MSVC)
@@ -219,11 +219,11 @@ macro(test_targets)
       MSVC_COMPAT_VERSION "${MSVC_COMPAT_VERSION}")
     if (MSVC_COMPAT_VERSION MATCHES "^[0-9].+$")
       set(MSVC_VERSION_FLAG "-fms-compatibility-version=${MSVC_COMPAT_VERSION}")
-      # Add this flag into the host build if this is tsuki-cl.
-      if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
+      # Add this flag into the host build if this is clang-cl.
+      if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         append("${MSVC_VERSION_FLAG}" CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
-      elseif (COMPILER_RT_TEST_COMPILER_ID MATCHES "Tsuki")
-        # Add this flag to test compiles to suppress tsuki's auto-detection
+      elseif (COMPILER_RT_TEST_COMPILER_ID MATCHES "Clang")
+        # Add this flag to test compiles to suppress clang's auto-detection
         # logic.
         append("${MSVC_VERSION_FLAG}" COMPILER_RT_TEST_COMPILER_CFLAGS)
       endif()
@@ -251,7 +251,7 @@ macro(test_targets)
       endif()
     elseif(COMPILER_RT_TARGET_AMDGPU)
       test_target_arch(amdgcn "" "--target=amdgcn-amd-amdhsa" "-nogpulib"
-                       "-flto" "-Xtsuki -mcode-object-version=none")
+                       "-flto" "-Xclang -mcode-object-version=none")
     elseif("${COMPILER_RT_DEFAULT_TARGET_ARCH}" MATCHES "hexagon")
       test_target_arch(hexagon "" "")
     elseif("${COMPILER_RT_DEFAULT_TARGET_ARCH}" MATCHES "loongarch64")

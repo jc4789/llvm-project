@@ -205,12 +205,12 @@ linalg::computeIndexingMapOpInterfacePaddedShape(
   if (!transferOp)
     return failure();
 
-  // tsuki-format off
+  // clang-format off
   assert(llvm::all_of(iterationDomain, [&builder](Range r) {
     return r.offset == OpFoldResult(builder.getIndexAttr(0)) &&
     r.stride == OpFoldResult(builder.getIndexAttr(1));
   }) && "expected 0-offset 1-stride loop ranges");
-  // tsuki-format on
+  // clang-format on
   SmallVector<OpFoldResult> loopUpperBounds;
   loopUpperBounds.reserve(iterationDomain.size());
   for (const Range &range : iterationDomain)

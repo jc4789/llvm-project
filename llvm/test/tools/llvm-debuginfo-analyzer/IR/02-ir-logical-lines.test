@@ -15,19 +15,19 @@
 ; The logical views shows the intermixed lines and assembler instructions,
 ; allowing to compare the code generated at different stages.
 
-; RUN: llvm-as %p/Inputs/hello-world-tsuki.ll -o %t.hello-world-tsuki.bc
+; RUN: llvm-as %p/Inputs/hello-world-clang.ll -o %t.hello-world-clang.bc
 
 ; RUN: llvm-debuginfo-analyzer --attribute=level,format,producer \
 ; RUN:                         --print=lines,instructions \
-; RUN:                         %t.hello-world-tsuki.bc \
-; RUN:                         %p/../DWARF/Inputs/hello-world-dwarf-tsuki.o 2>&1 | \
+; RUN:                         %t.hello-world-clang.bc \
+; RUN:                         %p/../DWARF/Inputs/hello-world-dwarf-clang.o 2>&1 | \
 ; RUN: FileCheck --strict-whitespace -check-prefix=ONE %s
 
 ; ONE:      Logical View:
-; ONE-NEXT: [000]           {File} '{{.*}}hello-world-tsuki.bc' -> Bitcode IR
+; ONE-NEXT: [000]           {File} '{{.*}}hello-world-clang.bc' -> Bitcode IR
 ; ONE-EMPTY:
 ; ONE-NEXT: [001]             {CompileUnit} 'hello-world.cpp'
-; ONE-NEXT: [002]               {Producer} 'tsuki version 20{{.*}}'
+; ONE-NEXT: [002]               {Producer} 'clang version 20{{.*}}'
 ; ONE-NEXT: [002]     3         {Function} extern not_inlined 'main' -> 'int'
 ; ONE-NEXT: [003]     3           {Line}
 ; ONE-NEXT: [003]                 {Code} '%retval = alloca i32, align 4'
@@ -38,10 +38,10 @@
 ; ONE-NEXT: [003]                 {Code} 'ret i32 0, !dbg !23'
 ; ONE-EMPTY:
 ; ONE-NEXT: Logical View:
-; ONE-NEXT: [000]           {File} 'hello-world-dwarf-tsuki.o' -> elf64-x86-64
+; ONE-NEXT: [000]           {File} 'hello-world-dwarf-clang.o' -> elf64-x86-64
 ; ONE-EMPTY:
 ; ONE-NEXT: [001]             {CompileUnit} 'hello-world.cpp'
-; ONE-NEXT: [002]               {Producer} 'tsuki version 15{{.*}}'
+; ONE-NEXT: [002]               {Producer} 'clang version 15{{.*}}'
 ; ONE-NEXT: [002]     3         {Function} extern not_inlined 'main' -> 'int'
 ; ONE-NEXT: [003]     4           {Line}
 ; ONE-NEXT: [003]                 {Code} 'pushq	%rbp'

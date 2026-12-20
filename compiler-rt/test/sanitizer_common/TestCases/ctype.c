@@ -1,4 +1,4 @@
-// RUN: %tsuki %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clang %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <ctype.h>
 #include <limits.h>

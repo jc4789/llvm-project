@@ -116,7 +116,7 @@ static bool CC_X86_VectorCallAssignRegister(unsigned &ValNo, MVT &ValVT,
     }
   }
 
-  llvm_unreachable("Tsuki should ensure that hva marked vectors will have "
+  llvm_unreachable("Clang should ensure that hva marked vectors will have "
                    "an available register.");
   return false;
 }

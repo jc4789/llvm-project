@@ -10,7 +10,7 @@
 #     ptr();
 #   }
 # Compile with:
-#    tsuki++ tiny.cc -S -o tiny.s
+#    clang++ tiny.cc -S -o tiny.s
 
   .text
   .file "tiny.cc"
@@ -83,5 +83,5 @@ main:                                   # @main
   .cfi_endproc
                                         # -- End function
 
-  .ident  "tsuki version 6.0.0 (trunk 316774)"
+  .ident  "clang version 6.0.0 (trunk 316774)"
   .section  ".note.GNU-stack","",@progbits

@@ -1,4 +1,4 @@
-# tsuki++ -g -gdwarf-4 -emit-llvm -S helper.cpp
+# clang++ -g -gdwarf-4 -emit-llvm -S helper.cpp
 # llc -O0 -mtriple=x86_64-unknown-linux-gnu helper.ll
 # int z = 0;
 # int d = 0;
@@ -124,7 +124,7 @@ d:
 .Linfo_string6:
 	.asciz	"d_"                            # string offset=30
 .Linfo_string7:
-	.asciz	"tsuki version 15.0.0"          # string offset=33
+	.asciz	"clang version 15.0.0"          # string offset=33
 .Linfo_string8:
 	.asciz	"helper.cpp"                    # string offset=54
 .Linfo_string9:
@@ -292,7 +292,7 @@ d:
 	.quad	z
 	.quad	d
 	.quad	.Lfunc_begin0
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

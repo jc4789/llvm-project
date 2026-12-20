@@ -1,8 +1,8 @@
 // Test the linker feature that treats undefined weak symbols as null values.
 
-// RUN: %tsuki_pgogen -o %t %s
+// RUN: %clang_pgogen -o %t %s
 // RUN: not %t
-// RUN: %tsuki -o %t %s
+// RUN: %clang -o %t %s
 // RUN: %t
 
 __attribute__((weak)) void __llvm_profile_reset_counters(void);

@@ -50,7 +50,7 @@ test_arm_call:
 
 # This test is executable with any Arm (and for v7+ also Thumb) `ext` functions.
 # It only has to return with `bx lr`. For example:
-#   > echo "void ext() {}" | tsuki -target armv7-linux-gnueabihf -o ext.o -c -xc -
+#   > echo "void ext() {}" | clang -target armv7-linux-gnueabihf -o ext.o -c -xc -
 #   > llvm-jitlink ext.o out.o
 #
 	.globl	main

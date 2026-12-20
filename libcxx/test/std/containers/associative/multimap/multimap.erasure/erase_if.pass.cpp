@@ -92,9 +92,9 @@ int main(int, char**) {
 #if TEST_STD_VER >= 26
 #  ifndef TEST_COMPILER_GCC
   // FIXME(LLVM23): Fails with g++-15 with:
-  // tsuki-format off
+  // clang-format off
   // __tree:116:23: error: ''result_decl' not supported by dump_expr<expression error>' is not a constant expression
-  // tsuki-format on
+  // clang-format on
   static_assert(test_all());
 #  endif
 #endif

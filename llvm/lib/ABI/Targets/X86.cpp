@@ -33,11 +33,11 @@ static unsigned getNativeVectorSizeForAVXABI(X86AVXABILevel AVXLevel) {
   llvm_unreachable("Unknown AVXLevel");
 }
 
-// The width of an integer's storage container, mirroring Tsuki's
+// The width of an integer's storage container, mirroring Clang's
 // ASTContext::getTypeSize. For a plain integer this is its bit width; for a
 // _BitInt(N) it is N rounded up to the type's alignment. The x86-64 _BitInt
 // max alignment is 64, so this clamp is target-specific and kept file-local.
-static uint64_t getTsukiIntegerWidthInBits(const IntegerType *IT) {
+static uint64_t getClangIntegerWidthInBits(const IntegerType *IT) {
   uint64_t NumBits = IT->getSizeInBits().getFixedValue();
   if (!IT->isBitInt())
     return NumBits;
@@ -46,11 +46,11 @@ static uint64_t getTsukiIntegerWidthInBits(const IntegerType *IT) {
   return llvm::alignTo(NumBits, BitAlign);
 }
 
-static uint64_t getTsukiVectorWidthInBits(const VectorType *VT) {
+static uint64_t getClangVectorWidthInBits(const VectorType *VT) {
   const Type *EltTy = VT->getElementType();
   uint64_t EltWidth = EltTy->getSizeInBits().getFixedValue();
   if (const auto *IT = dyn_cast<IntegerType>(EltTy))
-    EltWidth = getTsukiIntegerWidthInBits(IT);
+    EltWidth = getClangIntegerWidthInBits(IT);
   uint64_t Width =
       std::max<uint64_t>(8, EltWidth * VT->getNumElements().getKnownMinValue());
   if (Width & (Width - 1))
@@ -58,14 +58,14 @@ static uint64_t getTsukiVectorWidthInBits(const VectorType *VT) {
   return Width;
 }
 
-// The storage-container width of a type, mirroring Tsuki's getTypeSize. Used on
+// The storage-container width of a type, mirroring Clang's getTypeSize. Used on
 // the stack path so a _BitInt or illegal vector coerces to the integer covering
 // its storage, not its raw iN width.
-static uint64_t getTsukiTypeWidthInBits(const Type *Ty) {
+static uint64_t getClangTypeWidthInBits(const Type *Ty) {
   if (const auto *VT = dyn_cast<VectorType>(Ty))
-    return getTsukiVectorWidthInBits(VT);
+    return getClangVectorWidthInBits(VT);
   if (const auto *IT = dyn_cast<IntegerType>(Ty))
-    return getTsukiIntegerWidthInBits(IT);
+    return getClangIntegerWidthInBits(IT);
   return Ty->getSizeInBits().getFixedValue();
 }
 
@@ -232,7 +232,7 @@ X86_64TargetInfo::Class X86_64TargetInfo::merge(Class Accum, Class Field) {
   return Sse;
 }
 
-// A record with a matrix-extension field is passed in memory.  tsuki has no
+// A record with a matrix-extension field is passed in memory.  clang has no
 // matrix-specific ABI code: a matrix falls through X86_64ABIInfo::classify to
 // the default MEMORY class.  We model matrices as arrays, so this check
 // reproduces that record-with-matrix -> MEMORY result.
@@ -345,8 +345,8 @@ void X86_64TargetInfo::classify(const Type *T, uint64_t OffsetBase, Class &Lo,
           return;
       }
 
-      // gcc passes <1 x long long> as SSE but tsuki used to unconditionally
-      // pass them as integer.  For platforms where tsuki is the de facto
+      // gcc passes <1 x long long> as SSE but clang used to unconditionally
+      // pass them as integer.  For platforms where clang is the de facto
       // platform compiler, we must continue to use integer.
       if (const auto *IT = dyn_cast<IntegerType>(ElementType)) {
         uint64_t ElemBits = IT->getSizeInBits().getFixedValue();
@@ -430,7 +430,7 @@ void X86_64TargetInfo::classify(const Type *T, uint64_t OffsetBase, Class &Lo,
   }
 
   if (const auto *AT = dyn_cast<ArrayType>(T)) {
-    // A matrix type is modeled as an array but, like Tsuki, is treated as a
+    // A matrix type is modeled as an array but, like Clang, is treated as a
     // non-aggregate scalar: it matches no class here and stays in the Memory
     // class, so classify*Type later returns it Direct (coerced to its
     // flattened vector) rather than classifying it field-by-field.
@@ -540,7 +540,7 @@ void X86_64TargetInfo::classify(const Type *T, uint64_t OffsetBase, Class &Lo,
 
     // Classify the fields one at a time, merging the results.
 
-    bool IsUnion = RT->isUnion() && !getABICompatInfo().Tsuki11Compat;
+    bool IsUnion = RT->isUnion() && !getABICompatInfo().Clang11Compat;
     for (const auto &Field : RT->getFields()) {
       uint64_t Offset = OffsetBase + Field.OffsetInBits;
       bool BitField = Field.IsBitField;
@@ -1040,7 +1040,7 @@ const Type *X86_64TargetInfo::getIntegerTypeAtOffset(const Type *ABIType,
     // Pointers and int64's always fill the 8-byte unit.  Return WorkingType,
     // which is the in-memory-widened type (e.g. a _BitInt(37) field widened to
     // i64): returning the raw ABIType here would coerce the eightbyte to the
-    // narrow iN instead of the storage integer tsuki uses.
+    // narrow iN instead of the storage integer clang uses.
     if ((WorkingType->isPointer() && Has64BitPointers) ||
         (WorkingType->isInteger() &&
          cast<IntegerType>(WorkingType)->getSizeInBits() == 64))
@@ -1387,10 +1387,10 @@ ArgInfo X86_64TargetInfo::getIndirectResult(const Type *Ty,
   // We can revisit this if the backend grows support for 'onstack' parameter
   // attributes. See PR12193.
   if (FreeIntRegs == 0) {
-    // Use the storage-container width (like Tsuki's getTypeSize) so a stack
+    // Use the storage-container width (like Clang's getTypeSize) so a stack
     // _BitInt or illegal vector coerces to the integer covering its storage,
     // not its raw iN width.
-    uint64_t Size = getTsukiTypeWidthInBits(Ty);
+    uint64_t Size = getClangTypeWidthInBits(Ty);
 
     // If this type fits in an eightbyte, coerce it into the matching integral
     // type, which will end up on the stack (with alignment 8).

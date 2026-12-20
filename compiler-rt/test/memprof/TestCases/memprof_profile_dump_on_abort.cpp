@@ -1,4 +1,4 @@
-// RUN: %tsukixx_memprof %s -o %t
+// RUN: %clangxx_memprof %s -o %t
 
 // RUN: %env_memprof_opts=print_text=true:log_path=stdout:handle_abort=1 not %run %t 2>&1 | FileCheck --check-prefix=CHECK-TEXT %s
 

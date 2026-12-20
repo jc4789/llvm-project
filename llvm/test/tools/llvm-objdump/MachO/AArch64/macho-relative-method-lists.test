@@ -57,11 +57,11 @@ CHK64-NEXT:                    types 0xa9 (0x{{[0-9a-f]*}}) v16@0:8
 CHK64-NEXT:                      imp 0xffffffd4 (0x{{[0-9a-f]*}}) +[MyClass class_method_02]
 
 ######## Generate rel-method-lists-arm64.dylib ########
-// tsuki -c main.mm -o main.o -target arm64-apple-macos -arch arm64
+// clang -c main.mm -o main.o -target arm64-apple-macos -arch arm64
 // ld64.ld64 -dylib -demangle -dynamic main.o -o rel-method-lists-arm64.dylib -syslibroot MacOSX14.2.sdk -segalign 0x10 -objc_relative_method_lists
 
 ######## Generate rel-method-lists-arm64_32.dylib ########
-// tsuki -c main.mm -o main.o -target arm64_32-apple-watchos -arch arm64_32
+// clang -c main.mm -o main.o -target arm64_32-apple-watchos -arch arm64_32
 // ld64.ld64 -dylib -demangle -dynamic main.o -o rel-method-lists-arm64_32.dylib -syslibroot WatchOS.sdk -segalign 0x10 -objc_relative_method_lists
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~ main.mm ~~~~~~~~~~~~~~~~~~~~~~~~~

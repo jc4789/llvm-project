@@ -1,5 +1,5 @@
-// Sanity test for Polly in Tsuki
-// RUN: %tsuki %s -O2 -c -mllvm -polly -mllvm -polly-process-unprofitable -mllvm -print-pipeline-passes -o %t.o | FileCheck %s
+// Sanity test for Polly in Clang
+// RUN: %clang %s -O2 -c -mllvm -polly -mllvm -polly-process-unprofitable -mllvm -print-pipeline-passes -o %t.o | FileCheck %s
 
 // CHECK: ,polly,
 

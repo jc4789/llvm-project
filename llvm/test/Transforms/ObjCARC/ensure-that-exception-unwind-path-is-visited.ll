@@ -39,17 +39,17 @@ entry:
   %tmp = load ptr, ptr @"\01L_OBJC_CLASSLIST_REFERENCES_$_", align 8, !dbg !37
   %tmp1 = load ptr, ptr @"\01L_OBJC_SELECTOR_REFERENCES_", align 8, !dbg !37, !invariant.load !38
 ; CHECK: call ptr @objc_msgSend(ptr %tmp, ptr %tmp1)
-  %call = call ptr @objc_msgSend(ptr %tmp, ptr %tmp1), !dbg !37, !tsuki.arc.no_objc_arc_exceptions !38
+  %call = call ptr @objc_msgSend(ptr %tmp, ptr %tmp1), !dbg !37, !clang.arc.no_objc_arc_exceptions !38
   call void @llvm.dbg.value(metadata ptr %call, metadata !25, metadata !DIExpression()), !dbg !37
 ; CHECK: call ptr @llvm.objc.retain(ptr %call) [[NUW:#[0-9]+]]
   %tmp3 = call ptr @llvm.objc.retain(ptr %call) nounwind, !dbg !39
   call void @llvm.dbg.value(metadata ptr %call, metadata !25, metadata !DIExpression()), !dbg !39
   invoke fastcc void @ThrowFunc(ptr %call)
-          to label %eh.cont unwind label %lpad, !dbg !40, !tsuki.arc.no_objc_arc_exceptions !38
+          to label %eh.cont unwind label %lpad, !dbg !40, !clang.arc.no_objc_arc_exceptions !38
 
 eh.cont:                                          ; preds = %entry
 ; CHECK: call void @llvm.objc.release(ptr %call)
-  call void @llvm.objc.release(ptr %call) nounwind, !dbg !42, !tsuki.imprecise_release !38
+  call void @llvm.objc.release(ptr %call) nounwind, !dbg !42, !clang.imprecise_release !38
   br label %if.end, !dbg !43
 
 lpad:                                             ; preds = %entry
@@ -58,16 +58,16 @@ lpad:                                             ; preds = %entry
   %tmp5 = extractvalue { ptr, i32 } %tmp4, 0, !dbg !40
   %exn.adjusted = call ptr @llvm.objc.begin_catch(ptr %tmp5) nounwind, !dbg !44
   call void @llvm.dbg.value(metadata i8 0, metadata !21, metadata !DIExpression()), !dbg !46
-  call void @llvm.objc.end_catch(), !dbg !49, !tsuki.arc.no_objc_arc_exceptions !38
+  call void @llvm.objc.end_catch(), !dbg !49, !clang.arc.no_objc_arc_exceptions !38
 ; CHECK: call void @llvm.objc.release(ptr %call)
-  call void @llvm.objc.release(ptr %call) nounwind, !dbg !42, !tsuki.imprecise_release !38
-  call void (ptr, ...) @NSLog(ptr @_unnamed_cfstring_, ptr %call), !dbg !50, !tsuki.arc.no_objc_arc_exceptions !38
+  call void @llvm.objc.release(ptr %call) nounwind, !dbg !42, !clang.imprecise_release !38
+  call void (ptr, ...) @NSLog(ptr @_unnamed_cfstring_, ptr %call), !dbg !50, !clang.arc.no_objc_arc_exceptions !38
   br label %if.end, !dbg !52
 
 if.end:                                           ; preds = %lpad, %eh.cont
-  call void (ptr, ...) @NSLog(ptr @_unnamed_cfstring_, ptr %call), !dbg !53, !tsuki.arc.no_objc_arc_exceptions !38
+  call void (ptr, ...) @NSLog(ptr @_unnamed_cfstring_, ptr %call), !dbg !53, !clang.arc.no_objc_arc_exceptions !38
 ; CHECK: call void @llvm.objc.release(ptr %call)
-  call void @llvm.objc.release(ptr %call) nounwind, !dbg !54, !tsuki.imprecise_release !38
+  call void @llvm.objc.release(ptr %call) nounwind, !dbg !54, !clang.imprecise_release !38
   ret i32 0, !dbg !54
 }
 
@@ -89,8 +89,8 @@ entry:
   call void @llvm.dbg.value(metadata ptr %obj, metadata !32, metadata !DIExpression()), !dbg !55
   %tmp1 = load ptr, ptr @"\01L_OBJC_CLASSLIST_REFERENCES_$_1", align 8, !dbg !56
   %tmp2 = load ptr, ptr @"\01L_OBJC_SELECTOR_REFERENCES_5", align 8, !dbg !56, !invariant.load !38
-  call void (ptr, ptr, ptr, ptr, ...) @objc_msgSend(ptr %tmp1, ptr %tmp2, ptr @_unnamed_cfstring_3, ptr @_unnamed_cfstring_3), !dbg !56, !tsuki.arc.no_objc_arc_exceptions !38
-  call void @llvm.objc.release(ptr %obj) nounwind, !dbg !58, !tsuki.imprecise_release !38
+  call void (ptr, ptr, ptr, ptr, ...) @objc_msgSend(ptr %tmp1, ptr %tmp2, ptr @_unnamed_cfstring_3, ptr @_unnamed_cfstring_3), !dbg !56, !clang.arc.no_objc_arc_exceptions !38
+  call void @llvm.objc.release(ptr %obj) nounwind, !dbg !58, !clang.imprecise_release !38
   ret void, !dbg !58
 }
 
@@ -110,7 +110,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata) nounwind readnone
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!33, !34, !35, !36, !61}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_ObjC, producer: "tsuki version 3.3 ", isOptimized: true, runtimeVersion: 2, emissionKind: FullDebug, file: !60, enums: !1, retainedTypes: !1, globals: !1)
+!0 = distinct !DICompileUnit(language: DW_LANG_ObjC, producer: "clang version 3.3 ", isOptimized: true, runtimeVersion: 2, emissionKind: FullDebug, file: !60, enums: !1, retainedTypes: !1, globals: !1)
 !1 = !{}
 !5 = distinct !DISubprogram(name: "main", line: 9, isLocal: false, isDefinition: true, virtualIndex: 6, isOptimized: true, unit: !0, scopeLine: 10, file: !60, scope: !6, type: !7, retainedNodes: !11)
 !6 = !DIFile(filename: "test.m", directory: "/Volumes/Files/gottesmmcab/Radar/12906997")

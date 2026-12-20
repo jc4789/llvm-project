@@ -93,7 +93,7 @@ def file_requires_feature(path: Path, feature: str) -> bool:
 
 
 def process_file(
-    cl_file: Path, triple: str, cpu: str, check_prefix: str, tsuki: Path
+    cl_file: Path, triple: str, cpu: str, check_prefix: str, clang: Path
 ) -> bool:
     original = cl_file.read_bytes()
     orig_lines = original.splitlines(keepends=True)
@@ -102,8 +102,8 @@ def process_file(
     cmd = [
         sys.executable,
         str(UPDATE_SCRIPT),
-        "--tsuki",
-        str(tsuki),
+        "--clang",
+        str(clang),
         str(cl_file),
     ]
     print(f"  update: {cl_file.relative_to(REPO_ROOT)}")
@@ -129,26 +129,26 @@ def main():
         help="Target arch: amdgpu, amdgcn, nvptx64, spirv, spirv64",
     )
     parser.add_argument(
-        "--tsuki-binary",
+        "--clang-binary",
         default=None,
-        help="The tsuki binary used to generate the test case (default: tsuki from PATH)",
+        help="The clang binary used to generate the test case (default: clang from PATH)",
     )
     args = parser.parse_args()
 
-    if args.tsuki_binary:
-        tsuki = Path(args.tsuki_binary)
-        if not tsuki.is_file():
-            print(f"Error: tsuki binary not found: {tsuki}", file=sys.stderr)
+    if args.clang_binary:
+        clang = Path(args.clang_binary)
+        if not clang.is_file():
+            print(f"Error: clang binary not found: {clang}", file=sys.stderr)
             sys.exit(1)
     else:
-        tsuki_in_path = shutil.which("tsuki")
-        if not tsuki_in_path:
+        clang_in_path = shutil.which("clang")
+        if not clang_in_path:
             print(
-                "Error: tsuki not found in PATH; use --tsuki-binary to specify.",
+                "Error: clang not found in PATH; use --clang-binary to specify.",
                 file=sys.stderr,
             )
             sys.exit(1)
-        tsuki = Path(tsuki_in_path)
+        clang = Path(clang_in_path)
 
     arch = args.arch.lower()
     triple = ARCH_TO_TRIPLE[arch]
@@ -169,7 +169,7 @@ def main():
         return
 
     print(
-        f"arch={arch}  triple={triple}  cpu={cpu}  check_prefix={check_prefix}  requires={requires_feature}  tsuki={tsuki}"
+        f"arch={arch}  triple={triple}  cpu={cpu}  check_prefix={check_prefix}  requires={requires_feature}  clang={clang}"
     )
     print(f"Processing {len(target_files)} file(s)...")
 
@@ -177,7 +177,7 @@ def main():
     num_workers = max(1, os.cpu_count() // 2)
     with ProcessPoolExecutor(max_workers=num_workers) as executor:
         futures = {
-            executor.submit(process_file, f, triple, cpu, check_prefix, tsuki): f
+            executor.submit(process_file, f, triple, cpu, check_prefix, clang): f
             for f in target_files
         }
         for future in as_completed(futures):

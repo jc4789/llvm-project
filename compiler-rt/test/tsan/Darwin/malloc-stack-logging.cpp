@@ -3,7 +3,7 @@
 // ThreadState initialization needs to avoid calling the library functions (and
 // use syscalls directly) to make sure other interceptors aren't called.
 
-// RUN: %tsukixx_tsan -O1 %s -o %t
+// RUN: %clangxx_tsan -O1 %s -o %t
 // RUN: env MallocStackLogging=1 %run %t 2>&1 | FileCheck %s
 #include <pthread.h>
 #include <stdlib.h>

@@ -559,9 +559,9 @@ void PyOpaqueAttribute::bindDerived(ClassTy &c) {
       },
       nb::arg("dialect_namespace"), nb::arg("buffer"), nb::arg("type"),
       nb::arg("context") = nb::none(),
-      // tsuki-format off
+      // clang-format off
         nb::sig("def get(dialect_namespace: str, buffer: typing_extensions.Buffer, type: Type, context: Context | None = None) -> OpaqueAttr"),
-      // tsuki-format on
+      // clang-format on
       "Gets an Opaque attribute.");
   c.def_prop_ro(
       "dialect_namespace",
@@ -776,19 +776,19 @@ template <typename ClassT>
 void PyDenseElementsAttribute::bindFactoryMethods(ClassT &c,
                                                   const char *pyClassName) {
   std::string getSig1 =
-      // tsuki-format off
+      // clang-format off
       "def get(array: typing_extensions.Buffer, signless: bool = True, type: Type | None = None, shape: Sequence[int] | None = None, context: Context | None = None) -> " +
-      // tsuki-format on
+      // clang-format on
       std::string(pyClassName);
   std::string getSig2 =
-      // tsuki-format off
+      // clang-format off
       "def get(attrs: Sequence[Attribute], type: Type | None = None, context: Context | None = None) -> " +
-      // tsuki-format on
+      // clang-format on
       std::string(pyClassName);
   std::string getSplatSig =
-      // tsuki-format off
+      // clang-format off
       "def get_splat(shaped_type: Type, element_attr: Attribute) -> " +
-      // tsuki-format on
+      // clang-format on
       std::string(pyClassName);
 
   c.def_static("get", PyDenseElementsAttribute::getFromBuffer, nb::arg("array"),
@@ -1155,9 +1155,9 @@ void PyDenseResourceElementsAttribute::bindDerived(ClassTy &c) {
       nb::arg("array"), nb::arg("name"), nb::arg("type"),
       nb::arg("alignment") = nb::none(), nb::arg("is_mutable") = false,
       nb::arg("context") = nb::none(),
-      // tsuki-format off
+      // clang-format off
       nb::sig("def get_from_buffer(array: typing_extensions.Buffer, name: str, type: Type, alignment: int | None = None, is_mutable: bool = False, context: Context | None = None) -> DenseResourceElementsAttr"),
-      // tsuki-format on
+      // clang-format on
       kDenseResourceElementsAttrGetFromBufferDocstring);
 }
 

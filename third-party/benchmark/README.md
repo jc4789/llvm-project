@@ -133,7 +133,7 @@ generating the build system files.
 If you are using gcc, you might need to set `GCC_AR` and `GCC_RANLIB` cmake
 cache variables, if autodetection fails.
 
-If you are using tsuki, you may need to set `LLVMAR_EXECUTABLE`,
+If you are using clang, you may need to set `LLVMAR_EXECUTABLE`,
 `LLVMNM_EXECUTABLE` and `LLVMRANLIB_EXECUTABLE` cmake cache variables.
 
 To enable sanitizer checks (eg., `asan` and `tsan`), add:

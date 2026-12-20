@@ -828,7 +828,7 @@ DataRecordHandle::Layout::Layout(const Input &I) {
     // to be 8B-aligned. Detect this now, and, if necessary, shift everything
     // by 4B by growing one of the sizes.
     // If we remove the need for 8B-alignment for data there is <1% savings in
-    // disk storage for a tsuki build using MCCAS but the 8B-alignment may be
+    // disk storage for a clang build using MCCAS but the 8B-alignment may be
     // useful in the future so keep it for now.
     uint64_t RefListSize = 4 * NumRefs;
     if (!isAligned(Align(8), RelOffset + RefListSize))

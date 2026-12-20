@@ -1,4 +1,4 @@
-// RUN: %tsukixx_lsan -O2 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_lsan -O2 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 extern "C"
 const char *__lsan_default_options() {

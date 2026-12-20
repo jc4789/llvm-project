@@ -189,7 +189,7 @@ static void emitOptions(std::string Command, ArrayRef<const Record *> Records,
   OS << "constexpr static OptionDefinition g_" + ID + "_options[] = {\n";
   for (CommandOption &CO : Options)
     emitOption(CO, OS);
-  // We undefine the macro for the user like Tsuki's include files are doing it.
+  // We undefine the macro for the user like Clang's include files are doing it.
   OS << "};\n";
   OS << "#undef " << NeededMacro << "\n";
   OS << "#endif // " << Command << " command\n\n";

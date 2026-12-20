@@ -1,5 +1,5 @@
-// RUN: %tsuki_pgogen %s -bexpall
-// RUN: %tsuki_pgogen %s -bexpfull
+// RUN: %clang_pgogen %s -bexpall
+// RUN: %clang_pgogen %s -bexpfull
 
 #include <string.h>
 int ar[10];

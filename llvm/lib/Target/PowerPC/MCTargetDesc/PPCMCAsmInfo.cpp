@@ -97,7 +97,7 @@ const MCAsmInfo::AtSpecifier elfAtSpecifiers[] = {
 };
 
 const MCAsmInfo::AtSpecifier xcoffAtSpecifiers[] = {
-    // tsuki-format off
+    // clang-format off
     {PPC::S_AIX_TLSGD, "gd"},
     {PPC::S_AIX_TLSGDM, "m"},
     {PPC::S_AIX_TLSIE, "ie"},
@@ -106,7 +106,7 @@ const MCAsmInfo::AtSpecifier xcoffAtSpecifiers[] = {
     {PPC::S_AIX_TLSML, "ml"},
     {PPC::S_L, "l"},
     {PPC::S_U, "u"},
-    // tsuki-format on
+    // clang-format on
 };
 
 static std::optional<int64_t> evaluateAsInt64(uint16_t specifier,

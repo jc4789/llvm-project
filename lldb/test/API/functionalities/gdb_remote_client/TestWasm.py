@@ -314,7 +314,7 @@ class TestWasm(GDBRemoteTestBase):
         # simple.yaml was created by compiling simple.c to wasm and using
         # obj2yaml on the output.
         #
-        # $ tsuki -target wasm32 -nostdlib -Wl,--no-entry -Wl,--export-all -O0 -g -o simple.wasm simple.c
+        # $ clang -target wasm32 -nostdlib -Wl,--no-entry -Wl,--export-all -O0 -g -o simple.wasm simple.c
         # $ obj2yaml simple.wasm -o simple.yaml
         yaml_path = "simple.yaml"
         yaml_base, _ = os.path.splitext(yaml_path)

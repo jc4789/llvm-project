@@ -11,14 +11,14 @@
 ; CHECK-NOT: retainedTypes:
 ; CHECK-SAME: )
 ; CHECK-NOT: DICompositeType
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki",
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang",
                              isOptimized: true, flags: "-O2", runtimeVersion: 2,
                              splitDebugFilename: "abc.debug", emissionKind: FullDebug,
                              retainedTypes: !4)
 !3 = !{!"path/to/file.o", !2}
 !4 = !{!5}
 !5 = !DICompositeType(tag: DW_TAG_structure_type, file: !1, identifier: "ThisWillBeStripped")
-!6 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki",
+!6 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang",
                              splitDebugFilename: "abc.dwo", emissionKind: FullDebug,
                              dwoId: 1234)
 !7 = !{i32 1, !"Debug Info Version", i32 3}

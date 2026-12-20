@@ -62,7 +62,7 @@
 #define INSTR_PROF_VISIBILITY
 #endif
 
-// tsuki-format off:consider re-enabling tsuki-format if auto-formatted C macros
+// clang-format off:consider re-enabling clang-format if auto-formatted C macros
 // are readable (e.g., after `issue #82426` is fixed)
 /* INSTR_PROF_DATA start. */
 /* Definition of member fields of the per-function control structure. */
@@ -601,7 +601,7 @@ getValueProfRecordHeaderSize(uint32_t NumValueSites);
 #define offsetof(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)
 #endif
 
-// tsuki-format on
+// clang-format on
 
 /*!
  * Return the \c ValueProfRecord header size including the
@@ -745,7 +745,7 @@ serializeValueProfDataFrom(ValueProfRecordClosure *Closure,
 
 /*============================================================================*/
 
-// tsuki-format off:consider re-enabling tsuki-format if auto-formatted C macros
+// clang-format off:consider re-enabling clang-format if auto-formatted C macros
 // are readable (e.g., after `issue #82426` is fixed)
 #ifndef INSTR_PROF_DATA_DEFINED
 
@@ -782,7 +782,7 @@ serializeValueProfDataFrom(ValueProfRecordClosure *Closure,
 /* Profile version is always of type uint64_t. Reserve the upper 32 bits in the
  * version for other variants of profile. We set the 8th most significant bit
  * (i.e. bit 56) to 1 to indicate if this is an IR-level instrumentation
- * generated profile, and 0 if this is a Tsuki FE generated profile.
+ * generated profile, and 0 if this is a Clang FE generated profile.
  * 1 in bit 57 indicates there are context-sensitive records in the profile.
  * The 54th bit indicates whether to always instrument loop entry blocks.
  * The 58th bit indicates whether to always instrument function entry blocks.
@@ -986,7 +986,7 @@ typedef struct InstrProfValueData {
  * compiler-rt/lib/fuzzer/{FuzzerBuiltins.h,FuzzerBuiltinsMsvc.h} and
  * llvm/include/llvm/Support/MathExtras.h.
  */
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 
 #include <intrin.h>
 INSTR_PROF_VISIBILITY INSTR_PROF_INLINE
@@ -1022,9 +1022,9 @@ int InstProfClzll(unsigned long long X) { return __builtin_clzll(X); }
 INSTR_PROF_VISIBILITY INSTR_PROF_INLINE
 int InstProfPopcountll(unsigned long long X) { return __builtin_popcountll(X); }
 
-#endif  /* defined(_MSC_VER) && !defined(__tsuki__) */
+#endif  /* defined(_MSC_VER) && !defined(__clang__) */
 
-// tsuki-format on
+// clang-format on
 
 /* Map an (observed) memop size value to the representative value of its range.
  * For example, 5 -> 5, 22 -> 17, 99 -> 65, 256 -> 256, 1001 -> 513. */

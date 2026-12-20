@@ -8,7 +8,7 @@
 ; void foo(int *a, int *b, int N, int M)
 ; {
 ;   int i, j;
-; #pragma tsuki loop vectorize(enable) vectorize_width(8)
+; #pragma clang loop vectorize(enable) vectorize_width(8)
 ;   for (i = 0; i < N; i++) {
 ;     // Tested inner loop. It will be replaced per test.
 ;     for (j = 0; j < M; j++) {

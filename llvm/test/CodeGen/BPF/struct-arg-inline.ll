@@ -17,7 +17,7 @@
 ;     return foo1(a1, a3, a3, a3, a3, a2);
 ;   }
 ; Compilation flags:
-;   tsuki -target bpf -O2 -S -emit-llvm -Xtsuki -disable-llvm-passes t.c
+;   clang -target bpf -O2 -S -emit-llvm -Xclang -disable-llvm-passes t.c
 
 %struct.t2 = type { i64, i64 }
 %struct.t1 = type { i64 }
@@ -98,7 +98,7 @@ attributes #1 = { alwaysinline nounwind "frame-pointer"="all" "min-legal-vector-
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"tsuki version 16.0.0 (https://github.com/llvm/llvm-project.git 9385660f4ca87d074410a84df89faca313afcb5a)"}
+!2 = !{!"clang version 16.0.0 (https://github.com/llvm/llvm-project.git 9385660f4ca87d074410a84df89faca313afcb5a)"}
 !3 = !{!4, !5, i64 0}
 !4 = !{!"t2", !5, i64 0, !5, i64 8}
 !5 = !{!"long", !6, i64 0}

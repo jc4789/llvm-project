@@ -55,7 +55,7 @@
 ## Case 1: armv7 iOS binary.
 ## This binary can be built on OSX as follows:
 ## main.c: int main() { return 0; }
-## xcrun -sdk iphoneos tsuki -arch armv7 main.c -o main.exe
+## xcrun -sdk iphoneos clang -arch armv7 main.c -o main.exe
 --- !mach-o
 FileHeader:
   magic:           0xFEEDFACE
@@ -253,7 +253,7 @@ LinkEditData:
 ## Case 2: arm64 iOS binary.
 ## This binary can be built on OSX as follows:
 ## main.c: int main() { return 0; }
-## xcrun -sdk iphoneos tsuki -arch arm64 main.c -o main.exe
+## xcrun -sdk iphoneos clang -arch arm64 main.c -o main.exe
 --- !mach-o
 FileHeader:
   magic:           0xFEEDFACF
@@ -471,7 +471,7 @@ LinkEditData:
 ## Case 3: arm64_32 WatchOS binary.
 ## This binary can be built on OSX as follows:
 ## main.c: int main() { return 0; }
-## xcrun -sdk watchos tsuki -arch arm64_32 main.c -o main.exe
+## xcrun -sdk watchos clang -arch arm64_32 main.c -o main.exe
 --- !mach-o
 FileHeader:
   magic:           0xFEEDFACE
@@ -687,7 +687,7 @@ LinkEditData:
 ## Case 4: x86_64 OSX binary.
 ## This binary can be built on OSX as follows:
 ## main.c: int main() { return 0; }
-## tsuki -arch x86_64 main.c -o main.exe
+## clang -arch x86_64 main.c -o main.exe
 --- !mach-o
 FileHeader:
   magic:           0xFEEDFACF

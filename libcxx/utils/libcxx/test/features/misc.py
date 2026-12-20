@@ -82,7 +82,7 @@ features = [
     ),
     Feature(
         name="verify-support",
-        when=lambda cfg: hasCompileFlag(cfg, "-Xtsuki -verify-ignore-unexpected"),
+        when=lambda cfg: hasCompileFlag(cfg, "-Xclang -verify-ignore-unexpected"),
     ),
     Feature(
         name="add-latomic-workaround",  # https://llvm.org/PR73361

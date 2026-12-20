@@ -134,9 +134,9 @@ NB_MODULE(_mlirPythonTestNanobind, m) {
         mlirDialectHandleInsertDialect(pythonTestDialect, registry);
       },
       nb::arg("registry"),
-      // tsuki-format off
+      // clang-format off
       nb::sig("def register_dialect(registry: " MAKE_MLIR_PYTHON_QUALNAME("ir.DialectRegistry") ") -> None"));
-  // tsuki-format on
+  // clang-format on
 
   m.def(
       "test_diagnostics_with_errors_and_notes",

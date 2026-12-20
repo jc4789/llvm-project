@@ -7,7 +7,7 @@
 
 # CHECK: Name: exportedFunc
 
-## This assembly snippet has been reduced from what Tsuki generates from
+## This assembly snippet has been reduced from what Clang generates from
 ## this C snippet, with -fsanitize=address. Normally, the .drectve
 ## section would be a regular section - but when compiled with
 ## -fsanitize=address, it becomes a comdat section.

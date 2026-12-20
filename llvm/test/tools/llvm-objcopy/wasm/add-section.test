@@ -8,7 +8,7 @@
 ## Check that the producers section has been added back unchanged.
 # CHECK:      Name: producers
 # CHECK-NEXT: Tools:
-# CHECK-NEXT:  - Name:    tsuki
+# CHECK-NEXT:  - Name:    clang
 # CHECK-NEXT:    Version: 9.0.0
 
 # Check that the section is replaced with new content in one invocation.
@@ -87,7 +87,7 @@ Sections:
   - Type: CUSTOM
     Name: producers
     Tools:
-      - Name:   tsuki
+      - Name:   clang
         Version: 9.0.0
   - Type: CUSTOM
     Name: foo

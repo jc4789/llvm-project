@@ -1,5 +1,5 @@
 // Check that MemProf correctly handles malloc and free hooks.
-// RUN: %tsukixx_memprof -O2 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_memprof -O2 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <sanitizer/allocator_interface.h>
 #include <stdlib.h>

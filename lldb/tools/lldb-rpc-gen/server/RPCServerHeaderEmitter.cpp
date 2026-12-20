@@ -9,15 +9,15 @@
 #include "RPCServerHeaderEmitter.h"
 #include "RPCCommon.h"
 
-#include "tsuki/AST/AST.h"
-#include "tsuki/AST/Mangle.h"
-#include "tsuki/Frontend/CompilerInstance.h"
+#include "clang/AST/AST.h"
+#include "clang/AST/Mangle.h"
+#include "clang/Frontend/CompilerInstance.h"
 
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/ToolOutputFile.h"
 #include "llvm/Support/raw_ostream.h"
 
-using namespace tsuki;
+using namespace clang;
 using namespace lldb_rpc_gen;
 
 void RPCServerHeaderEmitter::EmitMethod(const Method &method) {

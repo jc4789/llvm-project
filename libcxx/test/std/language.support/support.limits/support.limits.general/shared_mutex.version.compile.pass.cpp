@@ -15,7 +15,7 @@
 
 // Test the feature test macros defined by <shared_mutex>
 
-// tsuki-format off
+// clang-format off
 
 #include <shared_mutex>
 #include "test_macros.h"
@@ -163,4 +163,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

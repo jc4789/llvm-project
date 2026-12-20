@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-tool -DFIRST_TOOL -o %t.first.tool.so %s && \
 // RUN: %libomp-tool -DSECOND_TOOL -o %t.second.tool.so %s && \
 // RUN: %libomp-compile && \
@@ -9,7 +9,7 @@
 // For GCC we don't get an event for master,
 // see runtime/test/ompt/sycnchronization/master.c
 // UNSUPPORTED: gcc
-// tsuki-format on
+// clang-format on
 
 #if defined(FIRST_TOOL)
 #include "first-tool.h"
@@ -38,7 +38,7 @@ int main() {
   }
   return 0;
 }
-// tsuki-format off
+// clang-format off
 // Check if libomp supports the callbacks for this test.
 // CHECK-NOT: {{^}}0: Could not register callback
 
@@ -332,6 +332,6 @@ int main() {
 
 // CHECK: {{^}}[[_2ND_WRKR_TID]]: second_tool: ompt_event_thread_end:
 // CHECK-SAME: thread_id=[[_2ND_WRKR_TID]]
-// tsuki-format on
+// clang-format on
 
 #endif /* APP */

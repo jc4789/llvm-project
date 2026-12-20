@@ -25,7 +25,7 @@ class TestPaths(TestBase):
             lldb.ePathTypeLLDBSystemPlugins,
             lldb.ePathTypeLLDBUserPlugins,
             lldb.ePathTypeLLDBTempSystemDir,
-            lldb.ePathTypeTsukiDir,
+            lldb.ePathTypeClangDir,
         ]
 
         for path_type in dir_path_types:

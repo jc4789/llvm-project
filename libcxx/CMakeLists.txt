@@ -43,9 +43,9 @@ MACRO_ENSURE_OUT_OF_SOURCE_BUILD(
  "${PROJECT_NAME} requires an out of source build. Please create a separate
  build directory and run 'cmake /path/to/${PROJECT_NAME} [options]' there."
  )
-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Tsuki" AND "${CMAKE_CXX_SIMULATE_ID}" STREQUAL "MSVC")
-  message(STATUS "Configuring for tsuki-cl")
-  set(LIBCXX_TARGETING_TSUKI_CL ON)
+if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang" AND "${CMAKE_CXX_SIMULATE_ID}" STREQUAL "MSVC")
+  message(STATUS "Configuring for clang-cl")
+  set(LIBCXX_TARGETING_CLANG_CL ON)
 endif()
 
 if (MSVC)
@@ -160,11 +160,11 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   set(LIBCXX_DEFAULT_TEST_CONFIG "llvm-libc++-shared-gcc.cfg.in")
 elseif(MINGW)
   set(LIBCXX_DEFAULT_TEST_CONFIG "llvm-libc++-mingw.cfg.in")
-elseif(WIN32) # tsuki-cl
+elseif(WIN32) # clang-cl
   if (LIBCXX_ENABLE_SHARED)
-    set(LIBCXX_DEFAULT_TEST_CONFIG "llvm-libc++-shared-tsukicl.cfg.in")
+    set(LIBCXX_DEFAULT_TEST_CONFIG "llvm-libc++-shared-clangcl.cfg.in")
   else()
-    set(LIBCXX_DEFAULT_TEST_CONFIG "llvm-libc++-static-tsukicl.cfg.in")
+    set(LIBCXX_DEFAULT_TEST_CONFIG "llvm-libc++-static-clangcl.cfg.in")
   endif()
 else()
   if (LIBCXX_ENABLE_SHARED)
@@ -515,7 +515,7 @@ set(LIBCXX_LIBRARIES "")
 set(LIBCXX_ADDITIONAL_COMPILE_FLAGS "" CACHE STRING
     "Additional compile flags to use when building libc++. This should be a CMake ;-delimited list of individual
      compiler options to use. For options that must be passed as-is to the compiler without deduplication (e.g.
-     `-Xtsuki -foo` option groups), consider using `SHELL:` (https://cmake.org/cmake/help/latest/command/add_compile_options.html#option-de-duplication).")
+     `-Xclang -foo` option groups), consider using `SHELL:` (https://cmake.org/cmake/help/latest/command/add_compile_options.html#option-de-duplication).")
 set(LIBCXX_ADDITIONAL_LIBRARIES "" CACHE STRING
     "Additional libraries libc++ is linked to which can be provided in cache")
 
@@ -552,7 +552,7 @@ function(cxx_add_basic_build_flags target)
 
   # Use C++26 for all targets. Note that we don't use CXX_STANDARD or cxx_std_foo
   # since that requires a newer CMake than is available.
-  if (LIBCXX_TARGETING_TSUKI_CL)
+  if (LIBCXX_TARGETING_CLANG_CL)
     target_compile_options(${target} PRIVATE /std:c++latest)
   else()
     target_compile_options(${target} PRIVATE -std=c++26)
@@ -580,8 +580,8 @@ function(cxx_add_basic_build_flags target)
 
   target_add_compile_flags_if_supported(${target} PRIVATE -fvisibility=hidden)
 
-  # Build with -fsized-deallocation, which is default in recent versions of Tsuki.
-  # TODO(LLVM 21): This can be dropped once we only support Tsuki >= 19.
+  # Build with -fsized-deallocation, which is default in recent versions of Clang.
+  # TODO(LLVM 21): This can be dropped once we only support Clang >= 19.
   target_add_compile_flags_if_supported(${target} PRIVATE -fsized-deallocation)
 
   # Let the library headers know they are currently being used to build the

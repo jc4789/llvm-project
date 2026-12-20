@@ -6,9 +6,9 @@
 # CHECK: Address area offset = 0x28, has 1 entries:
 # CHECK-NEXT:    Low/High address = [0x201150, 0x201151) (Size: 0x1), CU id = 0
 
-# Generated with: (tsuki r302976)
+# Generated with: (clang r302976)
 # echo "void _start() {} void dead() {}" | \
-# tsuki -Os -g -S -ffunction-sections -o gdb-index-gc-sections.s -x c - -Xtsuki -fdebug-compilation-dir -Xtsuki .
+# clang -Os -g -S -ffunction-sections -o gdb-index-gc-sections.s -x c - -Xclang -fdebug-compilation-dir -Xclang .
 
 	.text
 	.file	"-"
@@ -45,7 +45,7 @@ dead:                                   # @dead
 
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 5.0.0 "  # string offset=0
+	.asciz	"clang version 5.0.0 "  # string offset=0
 .Linfo_string1:
 	.asciz	"-"                     # string offset=21
 .Linfo_string2:
@@ -152,7 +152,7 @@ dead:                                   # @dead
 	.long	0                       # End Mark
 .LpubNames_end0:
 
-	.ident	"tsuki version 5.0.0 "
+	.ident	"clang version 5.0.0 "
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

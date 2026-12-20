@@ -1,4 +1,4 @@
-// RUN: %tsukixx %s -g -O0 -o %t-with-debug
+// RUN: %clangxx %s -g -O0 -o %t-with-debug
 
 // With debug info atos reports the source location, but no function offset. We fallback to dladdr() to retrieve the function offset.
 // RUN: %env_tool_opts=verbosity=2,stack_trace_format='"function_name:%f function_offset:%q"' %run %t-with-debug > %t-with-debug.output 2>&1

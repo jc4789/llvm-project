@@ -1,5 +1,5 @@
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s   -o %tmain.o
-# RUN: %tsuki %cflags -gdwarf-5 %tmain.o -o %tmain.exe
+# RUN: %clang %cflags -gdwarf-5 %tmain.o -o %tmain.exe
 # RUN: llvm-bolt %tmain.exe -o %tmain.exe.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --debug-names --debug-info %tmain.exe.bolt > %tlog.txt
 # RUN: cat %tlog.txt | FileCheck -check-prefix=BOLT %s
@@ -183,7 +183,7 @@ x:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 17.0.4" # string offset=0
+	.asciz	"clang version 17.0.4" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=137
 .Linfo_string2:
@@ -284,7 +284,7 @@ x:
                                         # End of list: int
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 17.0.4 (https://git.internal.tfbnw.net/repos/git/rw/osmeta/external/llvm-project 8d1fd9f463cb31caf429b83cf7a5baea5f67e54a)"
+	.ident	"clang version 17.0.4 (https://git.internal.tfbnw.net/repos/git/rw/osmeta/external/llvm-project 8d1fd9f463cb31caf429b83cf7a5baea5f67e54a)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

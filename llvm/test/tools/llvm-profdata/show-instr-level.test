@@ -1,5 +1,5 @@
-RUN: llvm-profdata merge -o %t_tsuki.profdata %p/Inputs/tsuki_profile.proftext
-RUN: llvm-profdata show %t_tsuki.profdata | FileCheck %s -check-prefix=FE
+RUN: llvm-profdata merge -o %t_clang.profdata %p/Inputs/clang_profile.proftext
+RUN: llvm-profdata show %t_clang.profdata | FileCheck %s -check-prefix=FE
 FE: Instrumentation level: Front-end
 
 RUN: llvm-profdata merge -o %t_ir.profdata %p/Inputs/IR_profile.proftext

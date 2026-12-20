@@ -7864,7 +7864,7 @@ static unsigned getRISCVVLOp(SDValue Op) {
 #define VP_CASE(NODE)                                                          \
   case ISD::VP_##NODE:                                                         \
     return RISCVISD::NODE##_VL;
-  // tsuki-format off
+  // clang-format off
   switch (Op.getOpcode()) {
   default:
     llvm_unreachable("don't have RISC-V specified VL op for this SDNode");
@@ -7967,7 +7967,7 @@ static unsigned getRISCVVLOp(SDValue Op) {
   case ISD::MASKED_SREM:
     return RISCVISD::SREM_VL;
   }
-  // tsuki-format on
+  // clang-format on
 #undef OP_CASE
 #undef VP_CASE
 }
@@ -20307,7 +20307,7 @@ static SDValue performVP_STORECombine(SDNode *N, SelectionDAG &DAG,
 static unsigned negateFMAOpcode(unsigned Opcode, bool NegMul, bool NegAcc) {
   // Negating the multiply result changes ADD<->SUB and toggles 'N'.
   if (NegMul) {
-    // tsuki-format off
+    // clang-format off
     switch (Opcode) {
     default: llvm_unreachable("Unexpected opcode");
     case RISCVISD::VFMADD_VL:  Opcode = RISCVISD::VFNMSUB_VL; break;
@@ -20319,12 +20319,12 @@ static unsigned negateFMAOpcode(unsigned Opcode, bool NegMul, bool NegAcc) {
     case RISCVISD::STRICT_VFNMADD_VL: Opcode = RISCVISD::STRICT_VFMSUB_VL;  break;
     case RISCVISD::STRICT_VFMSUB_VL:  Opcode = RISCVISD::STRICT_VFNMADD_VL; break;
     }
-    // tsuki-format on
+    // clang-format on
   }
 
   // Negating the accumulator changes ADD<->SUB.
   if (NegAcc) {
-    // tsuki-format off
+    // clang-format off
     switch (Opcode) {
     default: llvm_unreachable("Unexpected opcode");
     case RISCVISD::VFMADD_VL:  Opcode = RISCVISD::VFMSUB_VL;  break;
@@ -20336,7 +20336,7 @@ static unsigned negateFMAOpcode(unsigned Opcode, bool NegMul, bool NegAcc) {
     case RISCVISD::STRICT_VFNMADD_VL: Opcode = RISCVISD::STRICT_VFNMSUB_VL; break;
     case RISCVISD::STRICT_VFNMSUB_VL: Opcode = RISCVISD::STRICT_VFNMADD_VL; break;
     }
-    // tsuki-format on
+    // clang-format on
   }
 
   return Opcode;
@@ -26572,7 +26572,7 @@ RISCVTargetLowering::getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
     }
   }
 
-  // Tsuki will correctly decode the usage of register name aliases into their
+  // Clang will correctly decode the usage of register name aliases into their
   // official names. However, other frontends like `rustc` do not. This allows
   // users of these frontends to use the ABI names for registers in LLVM-style
   // register constraints.

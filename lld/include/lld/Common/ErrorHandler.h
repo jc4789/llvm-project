@@ -25,9 +25,9 @@
 //    checkpoint (beyond which it would find cascading, false errors caused by
 //    the previous errors).
 //
-//  - We want a simple interface to report errors. Unlike Tsuki, the data we
+//  - We want a simple interface to report errors. Unlike Clang, the data we
 //    handle is compiled binary, so we don't need an error reporting mechanism
-//    that's as sophisticated as the one that Tsuki has.
+//    that's as sophisticated as the one that Clang has.
 //
 // The current lld's error handling mechanism is simple:
 //

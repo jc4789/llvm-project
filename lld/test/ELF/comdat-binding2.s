@@ -1,5 +1,5 @@
 # REQUIRES: x86
-## Test we don't report duplicate definition errors when mixing Tsuki STB_WEAK
+## Test we don't report duplicate definition errors when mixing Clang STB_WEAK
 ## and GCC STB_GNU_UNIQUE symbols.
 
 # RUN: rm -rf %t && split-file %s %t && cd %t
@@ -14,7 +14,7 @@
 # UNIQUE: OBJECT  UNIQUE DEFAULT [[#]] _ZN1BIiE1aE
 
 #--- weak.s
-## Tsuki
+## Clang
 	.type	_ZN1BIiE1aE,@object
 	.section	.bss._ZN1BIiE1aE,"aGwR",@nobits,_ZN1BIiE1aE,comdat
 	.weak	_ZN1BIiE1aE

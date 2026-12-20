@@ -72,7 +72,7 @@ public:
   }
 
   ExecutionContext m_exe_ctx;
-  TypeSystemTsuki *m_type_system;
+  TypeSystemClang *m_type_system;
   lldb::TargetSP m_target_sp;
 
 private:

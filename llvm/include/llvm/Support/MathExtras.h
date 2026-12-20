@@ -43,7 +43,7 @@ using common_sint =
 
 /// Mathematical constants.
 namespace numbers {
-// tsuki-format off
+// clang-format off
 inline constexpr float ef          = e_v<float>;
 inline constexpr float egammaf     = egamma_v<float>;
 inline constexpr float ln2f        = ln2_v<float>;
@@ -69,7 +69,7 @@ inline constexpr float  sqrtpif = sqrtpi_v<float>;
 // https://github.com/bminor/glibc/blob/8543577b04ded6d979ffcc5a818930e4d74d0645/math/math.h#L1215-L1229
 constexpr const char *pis     = "3.141592653589793238462643383279502884",
                      *inv_pis = "0.318309886183790671537767526745028724";
-// tsuki-format on
+// clang-format on
 } // namespace numbers
 
 /// Create a bitmask with the N right-most bits set to 1, and all other

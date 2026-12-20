@@ -12,7 +12,7 @@ extern "C" {
 }
 
 #include "interception/interception.h"
-// C library headers (not <cstdio> etc.): tsuki_rt.profile is built with
+// C library headers (not <cstdio> etc.): clang_rt.profile is built with
 // -nostdinc++ and avoids the C++ standard library (see profile/CMakeLists.txt).
 #include <stddef.h>
 #include <stdio.h>
@@ -400,10 +400,10 @@ static int CapDynamicModules = 0;
  * Return 0 to continue iteration, non-zero to stop. */
 typedef int (*SymbolCallback)(const char *Name, void *UserData);
 
-/* If Image is a tsuki offload bundle, return a pointer to the first embedded
+/* If Image is a clang offload bundle, return a pointer to the first embedded
  * ELF. Returns Image if not a bundle, nullptr if a bundle holds no ELF. */
 static const void *unwrapOffloadBundle(const void *Image) {
-  static const char BundleMagic[] = "__TSUKI_OFFLOAD_BUNDLE__";
+  static const char BundleMagic[] = "__CLANG_OFFLOAD_BUNDLE__";
   if (memcmp(Image, BundleMagic, sizeof(BundleMagic) - 1) != 0)
     return Image; /* Not a bundle, return as-is. */
 

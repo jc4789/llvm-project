@@ -586,11 +586,11 @@ public:
   friend constexpr bool operator==(const text_encoding& __encoding, id __i) noexcept { return __encoding.mib() == __i; }
 
   [[nodiscard]] static consteval text_encoding literal() noexcept {
-    // TODO: Remove this branch once we have __GNUC_EXECUTION_CHARSET_NAME or __tsuki_literal_encoding__ unconditionally
+    // TODO: Remove this branch once we have __GNUC_EXECUTION_CHARSET_NAME or __clang_literal_encoding__ unconditionally
 #    ifdef __GNUC_EXECUTION_CHARSET_NAME
     return text_encoding(__GNUC_EXECUTION_CHARSET_NAME);
-#    elif defined(__tsuki_literal_encoding__)
-    return text_encoding(__tsuki_literal_encoding__);
+#    elif defined(__clang_literal_encoding__)
+    return text_encoding(__clang_literal_encoding__);
 #    else
     return text_encoding();
 #    endif

@@ -13,7 +13,7 @@ from lldbsuite.test import lldbutil
 class ReturnValueTestCase(TestBase):
     def affected_by_pr33042(self):
         return (
-            "tsuki" in self.getCompiler()
+            "clang" in self.getCompiler()
             and self.isAArch64()
             and self.getPlatform() == "linux"
         )
@@ -50,7 +50,7 @@ class ReturnValueTestCase(TestBase):
     )
     @expectedFailureAll(
         oslist=["linux"],
-        compiler="tsuki",
+        compiler="clang",
         compiler_version=["<=", "3.6"],
         archs=["i386"],
     )
@@ -171,7 +171,7 @@ class ReturnValueTestCase(TestBase):
             self.return_and_test_struct_value("return_one_short_one_double_one_short")
             self.return_and_test_struct_value("return_one_float_one_int_one_float")
             self.return_and_test_struct_value("return_two_float")
-            # I am leaving out the packed test until we have a way to tell TSUKI
+            # I am leaving out the packed test until we have a way to tell CLANG
             # about alignment when reading DWARF for packed types.
             # self.return_and_test_struct_value ("return_one_int_one_double_packed")
             self.return_and_test_struct_value("return_one_int_one_long")
@@ -184,7 +184,7 @@ class ReturnValueTestCase(TestBase):
     )
     @expectedFailureAll(
         oslist=["linux"],
-        compiler="tsuki",
+        compiler="clang",
         compiler_version=["<=", "3.6"],
         archs=["i386"],
     )
@@ -256,7 +256,7 @@ class ReturnValueTestCase(TestBase):
         self.return_and_test_struct_value("return_base_class")
         self.return_and_test_struct_value("return_derived_class")
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "7.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "7.0"])
     def return_and_test_struct_value(self, func_name):
         """Pass in the name of the function to return from - takes in value, returns value."""
 

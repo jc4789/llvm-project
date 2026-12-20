@@ -19,7 +19,7 @@ if(OS_NAME MATCHES "Linux" OR OS_NAME MATCHES "FreeBSD" OR OS_NAME MATCHES "NetB
   )
 
   foreach(arch ${CFI_SUPPORTED_ARCH})
-    add_compiler_rt_runtime(tsuki_rt.cfi
+    add_compiler_rt_runtime(clang_rt.cfi
       STATIC
       ARCHS ${arch}
       SOURCES ${CFI_SOURCES}
@@ -28,7 +28,7 @@ if(OS_NAME MATCHES "Linux" OR OS_NAME MATCHES "FreeBSD" OR OS_NAME MATCHES "NetB
                   RTSanitizerCommonLibc
       CFLAGS ${CFI_CFLAGS}
       PARENT_TARGET cfi)
-    add_compiler_rt_runtime(tsuki_rt.cfi_diag
+    add_compiler_rt_runtime(clang_rt.cfi_diag
       STATIC
       ARCHS ${arch}
       SOURCES ${CFI_SOURCES}

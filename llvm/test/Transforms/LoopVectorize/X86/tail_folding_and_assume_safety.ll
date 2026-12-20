@@ -6,7 +6,7 @@ target triple = "x86_64-pc-linux-gnu"
 ; Case1: With pragma predicate to force tail-folding.
 ; All memory opertions are masked.
 ;void fold_tail(int * restrict p, int * restrict q1, int * restrict q2, int guard) {
-;   #pragma tsuki loop vectorize_predicate(enable)
+;   #pragma clang loop vectorize_predicate(enable)
 ;   for(int ix=0; ix < 1021; ++ix) {
 ;     if (ix > guard) {
 ;       p[ix] = q1[ix] + q2[ix];
@@ -52,7 +52,7 @@ for.inc:
 
 ; Case2: With pragma assume_safety both, load and store are masked.
 ; void assume_safety(int * p, int * q1, int * q2, int guard) {
-;   #pragma tsuki loop vectorize(assume_safety)
+;   #pragma clang loop vectorize(assume_safety)
 ;   for(int ix=0; ix < 1021; ++ix) {
 ;     if (ix > guard) {
 ;       p[ix] = q1[ix] + q2[ix];
@@ -96,7 +96,7 @@ define void @assume_safety(ptr nocapture, ptr nocapture readonly, ptr nocapture 
 ; Case3: With pragma assume_safety and pragma predicate both the store and the
 ; load are masked.
 ; void fold_tail_and_assume_safety(int * p, int * q1, int * q2, int guard) {
-;   #pragma tsuki loop vectorize(assume_safety) vectorize_predicate(enable)
+;   #pragma clang loop vectorize(assume_safety) vectorize_predicate(enable)
 ;   for(int ix=0; ix < 1021; ++ix) {
 ;     if (ix > guard) {
 ;       p[ix] = q1[ix] + q2[ix];

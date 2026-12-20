@@ -196,7 +196,7 @@ for.end31:                                        ; preds = %for.cond26
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.7.0 (trunk 232635) (llvm/trunk 232636)"}
+!0 = !{!"clang version 3.7.0 (trunk 232635) (llvm/trunk 232636)"}
 !1 = !{!"branch_weights", i32 100, i32 1}
 !2 = !{!"branch_weights", i32 10000, i32 100}
 !3 = !{!"branch_weights", i32 1000000, i32 10000}

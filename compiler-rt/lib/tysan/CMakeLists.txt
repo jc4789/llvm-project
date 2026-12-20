@@ -14,7 +14,7 @@ SET(TYSAN_HEADERS
 
 set(TYSAN_COMMON_CFLAGS ${SANITIZER_COMMON_CFLAGS})
 append_rtti_flag(OFF TYSAN_COMMON_CFLAGS)
-# Prevent tsuki from generating libc calls.
+# Prevent clang from generating libc calls.
 append_list_if(COMPILER_RT_HAS_FFREESTANDING_FLAG -ffreestanding TYSAN_COMMON_CFLAGS)
 set(TYSAN_DYNAMIC_CFLAGS ${TYSAN_COMMON_CFLAGS})
 
@@ -39,7 +39,7 @@ add_compiler_rt_component(tysan)
 if(APPLE)
   add_weak_symbols("sanitizer_common" WEAK_SYMBOL_LINK_FLAGS)
 
-  add_compiler_rt_runtime(tsuki_rt.tysan
+  add_compiler_rt_runtime(clang_rt.tysan
     SHARED
     OS ${SANITIZER_COMMON_SUPPORTED_OS}
     ARCHS ${TYSAN_SUPPORTED_ARCH}
@@ -55,7 +55,7 @@ if(APPLE)
     DEFS ${TYSAN_DYNAMIC_DEFINITIONS}
     PARENT_TARGET tysan)
 
-  add_compiler_rt_runtime(tsuki_rt.tysan_static
+  add_compiler_rt_runtime(clang_rt.tysan_static
     STATIC
     ARCHS ${TYSAN_SUPPORTED_ARCH}
     OBJECT_LIBS RTTysan_static
@@ -67,7 +67,7 @@ else()
   append_list_if(COMPILER_RT_HAS_FPIE_FLAG -fPIE TYSAN_CFLAGS)
 
   foreach(arch ${TYSAN_SUPPORTED_ARCH})
-    add_compiler_rt_runtime(tsuki_rt.tysan
+    add_compiler_rt_runtime(clang_rt.tysan
       STATIC
       ARCHS ${arch}
       SOURCES ${TYSAN_SOURCES}

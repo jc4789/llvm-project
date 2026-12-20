@@ -3,7 +3,7 @@
 
 REQUIRES: system-linux,bolt-runtime
 
-RUN: %tsukixx %cxxflags -pie -fPIC %p/Inputs/exceptions_split.cpp -Wl,-q -o %t
+RUN: %clangxx %cxxflags -pie -fPIC %p/Inputs/exceptions_split.cpp -Wl,-q -o %t
 RUN: llvm-bolt %t -o %t.instr --instrument --instrumentation-file=%t.fdata
 
 ## Record profile with invocation that does not throw exceptions.

@@ -57,7 +57,7 @@ using Ref = std::reference_wrapper<T>;
 using std::common_reference_t;
 using std::same_as;
 
-// tsuki-format off
+// clang-format off
 static_assert(check<int &     , Ref<int      >, int &      >);
 static_assert(check<int const&, Ref<int      >, int const& >);
 static_assert(check<int const&, Ref<int const>, int &      >);
@@ -139,7 +139,7 @@ struct Test {
   static_assert(same_as<R1, common_reference_t<Ref<T> const&&, T&>>);
 };
 
-// tsuki-format on
+// clang-format on
 // Instantiate above checks:
 template struct Test<int>;
 template struct Test<std::reference_wrapper<int>>;

@@ -3214,7 +3214,7 @@ public:
   }
 };
 
-/// Represents a module in the programming language, for example, a Tsuki
+/// Represents a module in the programming language, for example, a Clang
 /// module, or a Fortran module.
 ///
 /// Uses the SubclassData1 and SubclassData32 Metadata slots.

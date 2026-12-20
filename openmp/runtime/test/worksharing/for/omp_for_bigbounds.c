@@ -2,10 +2,10 @@
 // RUN: %libomp-compile -DMY_SCHEDULE=dynamic && %libomp-run
 // RUN: %libomp-compile -DMY_SCHEDULE=guided && %libomp-run
 
-// Only works with Intel Compiler since at least version 15.0 and tsuki since
+// Only works with Intel Compiler since at least version 15.0 and clang since
 // version 11.
 
-// XFAIL: gcc, tsuki-3, tsuki-4, tsuki-5, tsuki-6, tsuki-7, tsuki-8, tsuki-9, tsuki-10
+// XFAIL: gcc, clang-3, clang-4, clang-5, clang-6, clang-7, clang-8, clang-9, clang-10
 
 // icc 21 seems to have an issue with the loop boundaries and runs very long
 // UNSUPPORTED: icc-21

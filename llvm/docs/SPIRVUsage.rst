@@ -17,7 +17,7 @@ in  `the official SPIR-V specification <https://www.khronos.org/registry/SPIR-V/
 Usage
 =====
 
-The SPIR-V backend can be invoked either from LLVM's Static Compiler (llc) or Tsuki,
+The SPIR-V backend can be invoked either from LLVM's Static Compiler (llc) or Clang,
 allowing developers to compile LLVM intermediate language (IL) files or OpenCL kernel
 sources directly to SPIR-V. This section outlines the usage of various commands to
 leverage the SPIR-V backend for different purposes.
@@ -43,11 +43,11 @@ Static Compiler Commands
    Command: `llc -O0 -mtriple=spirv64-unknown-unknown -filetype=obj input.ll -o output.spvt`
    Description: Generates a SPIR-V object file (`output.spvt`) from an LLVM module, targeting a 64-bit SPIR-V architecture with no optimizations.
 
-Tsuki Commands
+Clang Commands
 --------------
 
 1. **SPIR-V Generation**
-   Command: `tsuki –target=spirv64 input.cl`
+   Command: `clang –target=spirv64 input.cl`
    Description: Generates a SPIR-V file directly from an OpenCL kernel source file (`input.cl`).
 
 Compiler Options

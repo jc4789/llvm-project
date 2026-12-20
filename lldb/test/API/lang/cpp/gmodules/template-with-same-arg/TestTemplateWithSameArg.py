@@ -6,7 +6,7 @@ template argument.
 
 Note that,
 1. Since the decls originate from modules, LLDB
-   marks them as such and Tsuki doesn't create
+   marks them as such and Clang doesn't create
    a LookupPtr map on the corresponding DeclContext.
    This prevents regular DeclContext::lookup from
    succeeding.

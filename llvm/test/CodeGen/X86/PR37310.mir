@@ -5,7 +5,7 @@
 # pass gracefully handles statically unreachable blocks. See PR 37310.
 
 # This MIR testcase was created by compiling the following test, first
-# with "tsuki -emit-llvm -S" and then "llc -stop-before stack-coloring",
+# with "clang -emit-llvm -S" and then "llc -stop-before stack-coloring",
 # and finally editing the resulting MIR by hand to introduce a statically
 # unreachable BB (to wit: rename all bb.3 to bb.4, rename bb.2 to bb.3,
 # then add bb.2 with unconditional jump to bb.4).

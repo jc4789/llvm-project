@@ -8,9 +8,9 @@
 
 #include "Plugins/Platform/Linux/PlatformLinux.h"
 #include "Plugins/ScriptInterpreter/None/ScriptInterpreterNone.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "TestingSupport/SubsystemRAII.h"
-#include "TestingSupport/Symbol/TsukiTestUtils.h"
+#include "TestingSupport/Symbol/ClangTestUtils.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/PluginManager.h"
 #include "lldb/Target/Language.h"
@@ -22,7 +22,7 @@
 
 using namespace lldb;
 using namespace lldb_private;
-using namespace lldb_private::tsuki_utils;
+using namespace lldb_private::clang_utils;
 
 // This entire class is boilerplate.
 struct MockLanguage : public Language {
@@ -58,7 +58,7 @@ struct MockLanguageRuntime : public LanguageRuntime {
                            TypeAndOrName &class_type_or_name, Address &address,
                            Value::ValueType &value_type,
                            llvm::ArrayRef<uint8_t> &local_buffer) override {
-    auto ast = in_value.GetCompilerType().GetTypeSystem<TypeSystemTsuki>();
+    auto ast = in_value.GetCompilerType().GetTypeSystem<TypeSystemClang>();
 
     auto int_type = createRecordWithField(
         *ast, "TypeWitInt", ast->GetBasicType(lldb::BasicType::eBasicTypeInt),
@@ -170,7 +170,7 @@ public:
     ASSERT_TRUE(m_process_sp);
     m_exe_ctx = ExecutionContext(m_process_sp);
 
-    m_holder = std::make_unique<tsuki_utils::TypeSystemTsukiHolder>("test");
+    m_holder = std::make_unique<clang_utils::TypeSystemClangHolder>("test");
     m_type_system = m_holder->GetAST();
     LLDB_PLUGIN_INITIALIZE(MockLanguage);
     LLDB_PLUGIN_INITIALIZE(MockLanguageRuntime);
@@ -182,9 +182,9 @@ public:
 
   void TestValueObjectWithLocalBuffer(DataExtractor &data_extractor,
                                       bool should_succeed) {
-    std::unique_ptr<TypeSystemTsukiHolder> holder =
-        std::make_unique<TypeSystemTsukiHolder>("test ASTContext");
-    TypeSystemTsuki *ast = holder->GetAST();
+    std::unique_ptr<TypeSystemClangHolder> holder =
+        std::make_unique<TypeSystemClangHolder>("test ASTContext");
+    TypeSystemClang *ast = holder->GetAST();
     auto char_type = createRecordWithField(
         *ast, "TypeWithChar",
         ast->GetBasicType(lldb::BasicType::eBasicTypeChar), "theField");
@@ -200,14 +200,14 @@ public:
   SubsystemRAII<FileSystem, HostInfo, platform_linux::PlatformLinux,
                 ScriptInterpreterNone>
       m_subsystems;
-  std::unique_ptr<tsuki_utils::TypeSystemTsukiHolder> m_holder;
+  std::unique_ptr<clang_utils::TypeSystemClangHolder> m_holder;
   lldb::DebuggerSP m_debugger_sp;
   lldb::TargetSP m_target_sp;
   lldb::PlatformSP m_platform_sp;
   lldb::ListenerSP m_listener_sp;
   lldb::ProcessSP m_process_sp;
   ExecutionContext m_exe_ctx;
-  TypeSystemTsuki *m_type_system;
+  TypeSystemClang *m_type_system;
 };
 
 TEST_F(DynamicValueObjectLocalBufferTest, BufferTooSmall) {

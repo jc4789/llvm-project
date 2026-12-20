@@ -33,7 +33,7 @@ using testing::Not;
     (defined(__linux__) || defined(__FreeBSD__) ||                             \
      defined(__FreeBSD_kernel__) || defined(__NetBSD__))
 // Test relies on the binary this test is linked into having a GNU build ID
-// note, which is not universally enabled by default (even when using Tsuki).
+// note, which is not universally enabled by default (even when using Clang).
 // Disable until we can reliably detect whether this is the case and skip it if
 // not. See https://github.com/llvm/llvm-project/issues/168891.
 TEST(SignalsTest, PrintsSymbolizerMarkup) {

@@ -20,7 +20,7 @@ target triple = "x86_64-unknown-linux-gnu"
 ;     return (static_struct.a + static_struct.b) > 0;
 ; }
 ;
-; using tsuki -O0 -g2 -S -emit-llvm
+; using clang -O0 -g2 -S -emit-llvm
 
 @static_struct = internal global %struct.mystruct zeroinitializer, align 16, !dbg !0
 
@@ -96,7 +96,7 @@ attributes #1 = { nounwind readnone speculatable }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "static_struct", scope: !2, file: !3, line: 4, type: !6, isLocal: true, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 7.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 7.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "struct.c", directory: "/")
 !4 = !{}
 !5 = !{!0}
@@ -109,7 +109,7 @@ attributes #1 = { nounwind readnone speculatable }
 !12 = !{i32 2, !"Dwarf Version", i32 4}
 !13 = !{i32 2, !"Debug Info Version", i32 3}
 !14 = !{i32 1, !"wchar_size", i32 4}
-!15 = !{!"tsuki version 7.0.0"}
+!15 = !{!"clang version 7.0.0"}
 !16 = distinct !DISubprogram(name: "main", scope: !3, file: !3, line: 7, type: !17, isLocal: false, isDefinition: true, scopeLine: 8, flags: DIFlagPrototyped, isOptimized: false, unit: !2, retainedNodes: !4)
 !17 = !DISubroutineType(types: !18)
 !18 = !{!11, !11, !19}

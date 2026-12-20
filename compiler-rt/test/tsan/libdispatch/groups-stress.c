@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan %s -o %t
+// RUN: %clang_tsan %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s --implicit-check-not='ThreadSanitizer'
 
 #include <dispatch/dispatch.h>

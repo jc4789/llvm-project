@@ -10,9 +10,9 @@
 #     ptr();
 #   }
 # Compile with (output is in tiny.s.0):
-#    tsuki++ -flto -fsanitize=cfi -fvisibility=hidden -c tiny.cc -o tiny.o -gmlt
-#    tsuki++ tiny.o -o tiny -flto -fuse-ld=gold -Wl,-plugin-opt,save-temps
-#    tsuki++ -fsanitize=cfi -flto -fvisibility=hidden -c tiny.cc -o tiny.o -gmlt
+#    clang++ -flto -fsanitize=cfi -fvisibility=hidden -c tiny.cc -o tiny.o -gmlt
+#    clang++ tiny.o -o tiny -flto -fuse-ld=gold -Wl,-plugin-opt,save-temps
+#    clang++ -fsanitize=cfi -flto -fvisibility=hidden -c tiny.cc -o tiny.o -gmlt
 #    llvm-lto2 run @tiny.resolution.txt -o tiny.s -filetype=asm
 
   .text
@@ -139,7 +139,7 @@ main:
 
   .section  .debug_str,"MS",@progbits,1
 .Linfo_string0:
-  .asciz  "tsuki version 6.0.0 (trunk 316774)"
+  .asciz  "clang version 6.0.0 (trunk 316774)"
 .Linfo_string1:
   .asciz  "tiny.cc"
 .Linfo_string2:
@@ -188,7 +188,7 @@ main:
 _Z1av = .L.cfi.jumptable
   .type _Z1bv,@function
 _Z1bv = .L.cfi.jumptable+8
-  .ident  "tsuki version 6.0.0 (trunk 316774)"
+  .ident  "clang version 6.0.0 (trunk 316774)"
   .section  ".note.GNU-stack","",@progbits
   .section  .debug_line,"",@progbits
 .Lline_table_start0:

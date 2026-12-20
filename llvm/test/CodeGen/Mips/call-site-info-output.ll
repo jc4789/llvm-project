@@ -71,4 +71,4 @@ declare dso_local i32 @fn1(i32 signext, i32 signext, i32 signext) local_unnamed_
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 11.0.0"}
+!1 = !{!"clang version 11.0.0"}

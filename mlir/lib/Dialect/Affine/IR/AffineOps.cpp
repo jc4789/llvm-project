@@ -122,7 +122,7 @@ static bool remainsLegalAfterInline(OpTy op, Region *src, Region *dest,
 
 /// Checks if an affine apply operation remains legal after inlining from `src`
 /// to `dest`.
-//  Use "unused attribute" marker to silence tsuki-tidy warning stemming from
+//  Use "unused attribute" marker to silence clang-tidy warning stemming from
 //  the inability to see through "llvm::TypeSwitch".
 template <>
 [[maybe_unused]] bool remainsLegalAfterInline(AffineApplyOp op, Region *src,

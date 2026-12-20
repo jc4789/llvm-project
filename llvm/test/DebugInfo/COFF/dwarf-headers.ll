@@ -66,7 +66,7 @@
 ; CODEVIEW-NEXT:       Machine: X64 (0xD0)
 ; CODEVIEW-NEXT:       FrontendVersion: 17.0.0.0
 ; CODEVIEW-NEXT:       BackendVersion:
-; CODEVIEW-NEXT:       VersionName: tsuki version 17.0.0
+; CODEVIEW-NEXT:       VersionName: clang version 17.0.0
 ; CODEVIEW-NEXT:     }
 ; CODEVIEW-NEXT:   ]
 ; CODEVIEW-NEXT: ]
@@ -86,7 +86,7 @@ target triple = "x86_64-unknown-windows-msvc"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "s", linkageName: "?s@@3US@@A", scope: !2, file: !3, line: 5, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git f1106ef6c9d14d5b516ec352279aeee8f9d12818)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 17.0.0 (https://github.com/llvm/llvm-project.git f1106ef6c9d14d5b516ec352279aeee8f9d12818)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "t.cpp", directory: "e:\\llvm-project\\foo")
 !4 = !{!0}
 !5 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "S", file: !3, line: 1, size: 32, flags: DIFlagTypePassByValue, elements: !6, identifier: ".?AUS@@")
@@ -99,4 +99,4 @@ target triple = "x86_64-unknown-windows-msvc"
 !12 = !{i32 8, !"PIC Level", i32 2}
 !13 = !{i32 7, !"uwtable", i32 2}
 !14 = !{i32 1, !"MaxTLSAlign", i32 65536}
-!15 = !{!"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git f1106ef6c9d14d5b516ec352279aeee8f9d12818)"}
+!15 = !{!"clang version 17.0.0 (https://github.com/llvm/llvm-project.git f1106ef6c9d14d5b516ec352279aeee8f9d12818)"}

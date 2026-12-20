@@ -1,6 +1,6 @@
 add_lldb_unittest(LanguageObjCTests
-  ObjTSukiuageTest.cpp
+  ObjCLanguageTest.cpp
 
   LINK_LIBS
-    lldbPluginObjTSukiuage
+    lldbPluginObjCLanguage
 )

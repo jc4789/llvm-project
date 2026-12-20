@@ -1,4 +1,4 @@
-# Cross toolchain configuration for using tsuki-cl on non-Windows hosts to
+# Cross toolchain configuration for using clang-cl on non-Windows hosts to
 # target MSVC.
 #
 # Usage:
@@ -16,8 +16,8 @@
 # LLVM_NATIVE_TOOLCHAIN:
 #   *Absolute path* to a folder containing the toolchain which will be used to
 #   build.  At a minimum, this folder should have a bin directory with a
-#   copy of tsuki-cl, tsuki, tsuki++, and lld-link, as well as a lib directory
-#   containing tsuki's system resource directory.
+#   copy of clang-cl, clang, clang++, and lld-link, as well as a lib directory
+#   containing clang's system resource directory.
 #
 # MSVC_VER/WINSDK_VER:
 #   (Optional) if not specified, highest version number is used if any.
@@ -209,11 +209,11 @@ endif()
 
 # Do some sanity checking to make sure we can find a native toolchain and
 # that the Windows SDK / MSVC STL directories look kosher.
-if(NOT EXISTS "${LLVM_NATIVE_TOOLCHAIN}/bin/tsuki-cl" OR
+if(NOT EXISTS "${LLVM_NATIVE_TOOLCHAIN}/bin/clang-cl" OR
    NOT EXISTS "${LLVM_NATIVE_TOOLCHAIN}/bin/lld-link")
   message(SEND_ERROR
           "LLVM_NATIVE_TOOLCHAIN folder '${LLVM_NATIVE_TOOLCHAIN}' does not "
-          "point to a valid directory containing bin/tsuki-cl and bin/lld-link "
+          "point to a valid directory containing bin/clang-cl and bin/lld-link "
           "binaries")
 endif()
 
@@ -255,8 +255,8 @@ if(NOT EXISTS "${WINSDK_INCLUDE}/um/WINDOWS.H")
   set(case_sensitive_filesystem TRUE)
 endif()
 
-set(CMAKE_C_COMPILER "${LLVM_NATIVE_TOOLCHAIN}/bin/tsuki-cl" CACHE FILEPATH "")
-set(CMAKE_CXX_COMPILER "${LLVM_NATIVE_TOOLCHAIN}/bin/tsuki-cl" CACHE FILEPATH "")
+set(CMAKE_C_COMPILER "${LLVM_NATIVE_TOOLCHAIN}/bin/clang-cl" CACHE FILEPATH "")
+set(CMAKE_CXX_COMPILER "${LLVM_NATIVE_TOOLCHAIN}/bin/clang-cl" CACHE FILEPATH "")
 set(CMAKE_LINKER "${LLVM_NATIVE_TOOLCHAIN}/bin/lld-link" CACHE FILEPATH "")
 set(CMAKE_AR "${LLVM_NATIVE_TOOLCHAIN}/bin/llvm-lib" CACHE FILEPATH "")
 set(CMAKE_ASM_MASM_COMPILER "${LLVM_NATIVE_TOOLCHAIN}/bin/llvm-ml" CACHE FILEPATH "")
@@ -265,10 +265,10 @@ set(CMAKE_ASM_MASM_COMPILER "${LLVM_NATIVE_TOOLCHAIN}/bin/llvm-ml" CACHE FILEPAT
 # native tools have to be built before we can start doing the cross-build.  LLVM supports
 # a CROSS_TOOLCHAIN_FLAGS_NATIVE argument which consists of a list of flags to pass to CMake
 # when configuring the NATIVE portion of the cross-build.  By default we construct this so
-# that it points to the tools in the same location as the native tsuki-cl that we're using.
-list(APPEND _CTF_NATIVE_DEFAULT "-DCMAKE_ASM_COMPILER=${LLVM_NATIVE_TOOLCHAIN}/bin/tsuki")
-list(APPEND _CTF_NATIVE_DEFAULT "-DCMAKE_C_COMPILER=${LLVM_NATIVE_TOOLCHAIN}/bin/tsuki")
-list(APPEND _CTF_NATIVE_DEFAULT "-DCMAKE_CXX_COMPILER=${LLVM_NATIVE_TOOLCHAIN}/bin/tsuki++")
+# that it points to the tools in the same location as the native clang-cl that we're using.
+list(APPEND _CTF_NATIVE_DEFAULT "-DCMAKE_ASM_COMPILER=${LLVM_NATIVE_TOOLCHAIN}/bin/clang")
+list(APPEND _CTF_NATIVE_DEFAULT "-DCMAKE_C_COMPILER=${LLVM_NATIVE_TOOLCHAIN}/bin/clang")
+list(APPEND _CTF_NATIVE_DEFAULT "-DCMAKE_CXX_COMPILER=${LLVM_NATIVE_TOOLCHAIN}/bin/clang++")
 
 # These flags are used during build time. So if CFLAGS/CXXFLAGS/LDFLAGS is set
 # for the target, makes sure these are unset during build time.
@@ -289,7 +289,7 @@ if(case_sensitive_filesystem)
     generate_winsdk_vfs_overlay("${WINSDK_INCLUDE}" "${winsdk_vfs_overlay_path}")
   endif()
   list(APPEND COMPILE_FLAGS
-       -Xtsuki -ivfsoverlay -Xtsuki "${winsdk_vfs_overlay_path}")
+       -Xclang -ivfsoverlay -Xclang "${winsdk_vfs_overlay_path}")
 endif()
 
 string(REPLACE ";" " " COMPILE_FLAGS "${COMPILE_FLAGS}")
@@ -339,5 +339,5 @@ string(APPEND CMAKE_SHARED_LINKER_FLAGS_INIT " ${LINK_FLAGS}")
 set(CMAKE_C_STANDARD_LIBRARIES "" CACHE STRING "" FORCE)
 set(CMAKE_CXX_STANDARD_LIBRARIES "" CACHE STRING "" FORCE)
 
-# Allow tsuki-cl to work with macOS paths.
-set(CMAKE_USER_MAKE_RULES_OVERRIDE "${CMAKE_CURRENT_LIST_DIR}/TsukiClCMakeCompileRules.cmake")
+# Allow clang-cl to work with macOS paths.
+set(CMAKE_USER_MAKE_RULES_OVERRIDE "${CMAKE_CURRENT_LIST_DIR}/ClangClCMakeCompileRules.cmake")

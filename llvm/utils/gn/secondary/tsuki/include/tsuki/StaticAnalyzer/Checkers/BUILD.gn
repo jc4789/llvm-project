@@ -1,5 +1,0 @@
-import("//tsuki/utils/TableGen/tsuki_tablegen.gni")
-
-tsuki_tablegen("Checkers") {
-  args = [ "-gen-tsuki-sa-checkers" ]
-}

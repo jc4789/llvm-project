@@ -5,7 +5,7 @@
 # RUN: llvm-mc --filetype=obj --triple x86_64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --split-functions --split-strategy=all \
 # RUN:         --print-split --print-only=chain --print-output-address-range \
 # RUN:         --data=%t.fdata --reorder-blocks=ext-tsp \
@@ -13,7 +13,7 @@
 # RUN: llvm-mc --filetype=obj --triple x86_64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %tsuki %cflags %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --split-functions --print-split \
 # RUN:         --print-only=chain --print-output-address-range \
 # RUN:         --data=%t.fdata --reorder-blocks=ext-tsp \

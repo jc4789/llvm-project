@@ -155,28 +155,28 @@ static cl::opt<bool>
                        cl::desc("Strip module-level named metadata"));
 
 static cl::opt<bool>
-    OptLevelO0("O0", cl::desc("Optimization level 0. Similar to tsuki -O0. "
+    OptLevelO0("O0", cl::desc("Optimization level 0. Similar to clang -O0. "
                               "Same as -passes=\"default<O0>\""));
 
 static cl::opt<bool>
-    OptLevelO1("O1", cl::desc("Optimization level 1. Similar to tsuki -O1. "
+    OptLevelO1("O1", cl::desc("Optimization level 1. Similar to clang -O1. "
                               "Same as -passes=\"default<O1>\""));
 
 static cl::opt<bool>
-    OptLevelO2("O2", cl::desc("Optimization level 2. Similar to tsuki -O2. "
+    OptLevelO2("O2", cl::desc("Optimization level 2. Similar to clang -O2. "
                               "Same as -passes=\"default<O2>\""));
 
 static cl::opt<bool>
-    OptLevelOs("Os", cl::desc("Like -O2 but size-conscious. Similar to tsuki "
+    OptLevelOs("Os", cl::desc("Like -O2 but size-conscious. Similar to clang "
                               "-Os. Same as -passes=\"default<Os>\""));
 
 static cl::opt<bool> OptLevelOz(
     "Oz",
     cl::desc("Like -O2 but optimize for code size above all else. Similar to "
-             "tsuki -Oz. Same as -passes=\"default<Oz>\""));
+             "clang -Oz. Same as -passes=\"default<Oz>\""));
 
 static cl::opt<bool>
-    OptLevelO3("O3", cl::desc("Optimization level 3. Similar to tsuki -O3. "
+    OptLevelO3("O3", cl::desc("Optimization level 3. Similar to clang -O3. "
                               "Same as -passes=\"default<O3>\""));
 
 static cl::opt<unsigned> CodeGenOptLevelCL(

@@ -10,8 +10,8 @@ load("@rules_cc//cc:defs.bzl", "cc_binary")
 
 # Mapping from every tool to the cc_library that implements the tool's entrypoint.
 _TOOLS = {
-    "tsuki-scan-deps": "//tsuki:tsuki-scan-deps-lib",
-    "tsuki": "//tsuki:tsuki-driver",
+    "clang-scan-deps": "//clang:clang-scan-deps-lib",
+    "clang": "//clang:clang-driver",
     "dsymutil": "//llvm:dsymutil-lib",
     "lld": "//lld:lld-lib",
     "llvm-ar": "//llvm:llvm-ar-lib",
@@ -39,7 +39,7 @@ _TOOLS = {
 # Tools automatically get their own name as an alias, but there may be additional
 # aliases for a given tool.
 _EXTRA_ALIASES = {
-    "tsuki": ["tsuki++", "tsuki-cl", "tsuki-cpp"],
+    "clang": ["clang++", "clang-cl", "clang-cpp"],
     "lld": ["ld", "lld-link", "ld.lld", "ld64.lld", "wasm-ld"],
     "llvm-ar": ["ranlib", "lib", "dlltool"],
     "llvm-cxxfilt": ["c++filt"],
@@ -112,7 +112,7 @@ def _generate_driver_tools_def_impl(ctx):
     # Reverse sort by the *main* tool name, but keep aliases together.
     # This is consistent with how tools/llvm-driver/CMakeLists.txt does it,
     # and this makes sure that more specific tools are checked first.
-    # For example, "tsuki-scan-deps" should not match "tsuki".
+    # For example, "clang-scan-deps" should not match "clang".
     tools = sorted(ctx.attr.driver_tools[BuildSettingInfo].value, reverse = True)
     tool_alias_pairs = []
     for tool_name in tools:

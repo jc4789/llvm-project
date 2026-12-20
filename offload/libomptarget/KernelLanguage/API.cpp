@@ -30,7 +30,7 @@ static __omp_kernel_t __current_kernel = {};
 extern "C" {
 
 // TODO: There is little reason we need to keep these names or the way calls are
-// issued. For now we do to avoid modifying Tsuki's CUDA codegen. Unclear when
+// issued. For now we do to avoid modifying Clang's CUDA codegen. Unclear when
 // we actually need to push/pop configurations.
 unsigned __llvmPushCallConfiguration(dim3 __grid_size, dim3 __block_size,
                                      size_t __shared_memory, void *__stream) {

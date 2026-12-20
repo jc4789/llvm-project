@@ -6,10 +6,10 @@
 
 void foo(int device) {
   int X;
-  // tsuki-format off
+  // clang-format off
 #pragma omp target teams map(from: X) device(device) thread_limit(2) num_teams(1)
 #pragma omp parallel
-  // tsuki-format on
+  // clang-format on
   {
     int tid = ompx::thread_id_x();
     int bid = ompx::block_id_x();

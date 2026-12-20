@@ -36,7 +36,7 @@ distribution, and it will take longer to generate, but it provides the most
 opportunity for the compiler to optimize.
 
 The guidance for minimizing distribution size is to dynamically link LLVM and
-Tsuki libraries into the tools to reduce code duplication. This will come at a
+Clang libraries into the tools to reduce code duplication. This will come at a
 substantial performance penalty to the generated binary, both because it reduces
 optimization opportunities and because dynamic linking requires resolving symbols
 at process launch time, which can be very slow for C++ code.
@@ -54,11 +54,11 @@ LLVM-based tools.
 
 The simplest example of building a distribution with reasonable performance is
 captured in the DistributionExample CMake cache file located at
-`tsuki/cmake/caches/DistributionExample.cmake`. The following commands will perform
+`clang/cmake/caches/DistributionExample.cmake`. The following commands will perform
 and install the distribution build:
 
 ```console
-$ cmake -G Ninja -C <path to tsuki>/cmake/caches/DistributionExample.cmake <path to LLVM source>
+$ cmake -G Ninja -C <path to clang>/cmake/caches/DistributionExample.cmake <path to LLVM source>
 $ ninja stage2-distribution
 $ ninja stage2-install-distribution
 ```
@@ -124,7 +124,7 @@ umbrella appears in). Set *LLVM_STRICT_DISTRIBUTIONS* to `On` if you want to
 enforce a target appearing in only one distribution and umbrella distributions
 being consistent with target distributions.
 
-We strongly encourage looking at `tsuki/cmake/caches/MultiDistributionExample.cmake`
+We strongly encourage looking at `clang/cmake/caches/MultiDistributionExample.cmake`
 as an example of configuring multiple distributions.
 
 ### Special Notes for Library-only Distributions
@@ -170,7 +170,7 @@ the performance of the generated binaries.
 
 In addition to PGO profiling, we also have limited in-tree support for generating
 linker order files. These files provide the linker with a suggested ordering for
-functions in the final binary layout. This can measurably speed up tsuki by
+functions in the final binary layout. This can measurably speed up clang by
 physically grouping functions that are called temporally close to each other.
 The current tooling is only available on Darwin systems with `dtrace(1)`. It
 is worth noting that dtrace is non-deterministic, and so the order file

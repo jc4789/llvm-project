@@ -49,7 +49,7 @@ CHECK: debug_info contents
 CHECK:  Compile Unit:
 
 CHECK:  DW_TAG_compile_unit
-CHECK:    DW_AT_producer ("Apple LLVM version 6.0 (tsuki-600.0.39) (based on LLVM 3.5svn)")
+CHECK:    DW_AT_producer ("Apple LLVM version 6.0 (clang-600.0.39) (based on LLVM 3.5svn)")
 CHECK:    DW_AT_language (DW_LANG_C99)
 CHECK:    DW_AT_name ("basic1.c")
 CHECK:    DW_AT_stmt_list (0x00000000)
@@ -98,7 +98,7 @@ CHECK:    NULL
 CHECK:  Compile Unit:
 
 CHECK:  DW_TAG_compile_unit
-CHECK:   DW_AT_producer ("Apple LLVM version 6.0 (tsuki-600.0.39) (based on LLVM 3.5svn)")
+CHECK:   DW_AT_producer ("Apple LLVM version 6.0 (clang-600.0.39) (based on LLVM 3.5svn)")
 CHECK:   DW_AT_name ("basic2.c")
 CHECK:   DW_AT_stmt_list (0x0000003f)
 CHECK:   DW_AT_comp_dir ("/Inputs")
@@ -139,7 +139,7 @@ CHECK:    NULL
 CHECK:  Compile Unit:
 
 CHECK:  DW_TAG_compile_unit
-CHECK:    DW_AT_producer ("Apple LLVM version 6.0 (tsuki-600.0.39) (based on LLVM 3.5svn)")
+CHECK:    DW_AT_producer ("Apple LLVM version 6.0 (clang-600.0.39) (based on LLVM 3.5svn)")
 CHECK:    DW_AT_name ("basic3.c")
 CHECK:    DW_AT_stmt_list (0x00000093)
 CHECK:    DW_AT_comp_dir ("/Inputs")

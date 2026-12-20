@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 struct things_to_sum {
     int a;
     int b;

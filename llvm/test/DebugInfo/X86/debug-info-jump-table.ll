@@ -110,7 +110,7 @@ attributes #2 = { nofree nounwind }
 !llvm.module.flags = !{!34, !35, !36, !37, !38, !39, !40}
 !llvm.ident = !{!41}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 18.0.0 (https://github.com/llvm/llvm-project.git 24cf476bd6d144b9fa28325b4d16e3c9dbfc4d4f)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 18.0.0 (https://github.com/llvm/llvm-project.git 24cf476bd6d144b9fa28325b4d16e3c9dbfc4d4f)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "jump_table.c", directory: "/export/compilers/llvm-project", checksumkind: CSK_MD5, checksum: "0847b70de02e07499cd0177d1bdc6dae")
 !2 = !{!3, !9, !11, !13, !15, !17, !19, !21, !23, !25, !30, !32}
 !3 = !DIGlobalVariableExpression(var: !4, expr: !DIExpression())
@@ -151,7 +151,7 @@ attributes #2 = { nofree nounwind }
 !38 = !{i32 7, !"PIE Level", i32 2}
 !39 = !{i32 7, !"uwtable", i32 2}
 !40 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!41 = !{!"tsuki version 18.0.0 (https://github.com/llvm/llvm-project.git 24cf476bd6d144b9fa28325b4d16e3c9dbfc4d4f)"}
+!41 = !{!"clang version 18.0.0 (https://github.com/llvm/llvm-project.git 24cf476bd6d144b9fa28325b4d16e3c9dbfc4d4f)"}
 !42 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 3, type: !43, scopeLine: 3, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !46)
 !43 = !DISubroutineType(types: !44)
 !44 = !{null, !45}

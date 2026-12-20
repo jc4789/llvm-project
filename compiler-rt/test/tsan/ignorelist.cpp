@@ -1,7 +1,7 @@
 // Test ignorelist functionality for TSan.
 
 // RUN: echo "fun:*Ignorelisted_Thread2*" > %t.ignorelist
-// RUN: %tsukixx_tsan -O1 %s -fsanitize-ignorelist=%t.ignorelist -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -fsanitize-ignorelist=%t.ignorelist -o %t && %run %t 2>&1 | FileCheck %s
 #include <pthread.h>
 #include <stdio.h>
 

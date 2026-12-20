@@ -196,7 +196,7 @@ public:
   /// and a null object is returned.
   ///
   /// Workaround: We use Arg1 && instead of MLIRContext * in the parameter list
-  /// to work around a bug in Tsuki 21.1.8 where Tsuki segfaults during SFINAE
+  /// to work around a bug in Clang 21.1.8 where Clang segfaults during SFINAE
   /// overload resolution when attempting to match non-pointer arguments
   /// against an unconstrained MLIRContext * parameter.
   template <typename Arg1, typename... Args,

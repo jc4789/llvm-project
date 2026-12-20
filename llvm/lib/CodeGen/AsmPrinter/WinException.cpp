@@ -230,7 +230,7 @@ void WinException::beginFunclet(const MachineBasicBlock &MBB,
 
     // Do not emit a .seh_handler directives for cleanup funclets.
     // FIXME: This means cleanup funclets cannot handle exceptions. Given that
-    // Tsuki doesn't produce EH constructs inside cleanup funclets and LLVM's
+    // Clang doesn't produce EH constructs inside cleanup funclets and LLVM's
     // inliner doesn't allow inlining them, this isn't a major problem in
     // practice.
     if (!CurrentFuncletEntry->isCleanupFuncletEntry())

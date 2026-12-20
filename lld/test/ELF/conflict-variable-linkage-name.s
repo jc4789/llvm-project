@@ -14,7 +14,7 @@
 # CHECK-NEXT: >>> defined at 1.cpp:6
 # CHECK-NEXT: >>>            {{.*}}:(.data+0x0)
 
-# Used reduced output from following code and tsuki version 7.0.0 (trunk 332701)
+# Used reduced output from following code and clang version 7.0.0 (trunk 332701)
 # to produce this input file:
 # Source (1.cpp):
 #  namespace A {
@@ -24,7 +24,7 @@
 #  namespace Z {
 #    int bar;
 #  }
-# Invocation: tsuki-7 -g -S 1.cpp
+# Invocation: clang-7 -g -S 1.cpp
 
 .text
 .file  "1.cpp"
@@ -46,7 +46,7 @@ _ZN1Z3barE:
 
 .section  .debug_str,"MS",@progbits,1
 .Linfo_string0:
-  .asciz  "tsuki version 7.0.0 (trunk 332701)" # string offset=0
+  .asciz  "clang version 7.0.0 (trunk 332701)" # string offset=0
 .Linfo_string1:
   .asciz  "1.cpp"                 # string offset=35
 .Linfo_string2:

@@ -233,7 +233,7 @@ class ThreadAPITestCase(TestBase):
         frame0 = thread.GetFrameAtIndex(0)
         lineEntry = frame0.GetLineEntry()
         self.assertStopReason(thread.GetStopReason(), lldb.eStopReasonPlanComplete)
-        # Expected failure with tsuki as the compiler.
+        # Expected failure with clang as the compiler.
         # rdar://problem/9223880
         #
         # Which has been fixed on the lldb by compensating for inaccurate line

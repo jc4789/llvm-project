@@ -23,7 +23,7 @@ struct R {
   bool operator()(S2, S2) const;
 };
 
-// tsuki-format off
+// clang-format off
 template<class F, class T, class U>
 requires std::relation<F, T, U>
 constexpr bool check_strict_weak_order_subsumes_relation() {
@@ -35,14 +35,14 @@ requires std::strict_weak_order<F, T, U> && true
 constexpr bool check_strict_weak_order_subsumes_relation() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_strict_weak_order_subsumes_relation<int (*)(int, int), int, int>());
 static_assert(check_strict_weak_order_subsumes_relation<int (*)(int, double), int, double>());
 static_assert(check_strict_weak_order_subsumes_relation<R, S1, S1>());
 static_assert(check_strict_weak_order_subsumes_relation<R, S1, S2>());
 
-// tsuki-format off
+// clang-format off
 template<class F, class T, class U>
 requires std::relation<F, T, U> && true
 constexpr bool check_relation_subsumes_strict_weak_order() {
@@ -54,14 +54,14 @@ requires std::strict_weak_order<F, T, U>
 constexpr bool check_relation_subsumes_strict_weak_order() {
   return false;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_relation_subsumes_strict_weak_order<int (*)(int, int), int, int>());
 static_assert(check_relation_subsumes_strict_weak_order<int (*)(int, double), int, double>());
 static_assert(check_relation_subsumes_strict_weak_order<R, S1, S1>());
 static_assert(check_relation_subsumes_strict_weak_order<R, S1, S2>());
 
-// tsuki-format off
+// clang-format off
 template<class F, class T, class U>
 requires std::strict_weak_order<F, T, T> && std::strict_weak_order<F, U, U>
 constexpr bool check_strict_weak_order_subsumes_itself() {
@@ -73,7 +73,7 @@ requires std::strict_weak_order<F, T, U>
 constexpr bool check_strict_weak_order_subsumes_itself() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_strict_weak_order_subsumes_itself<int (*)(int, int), int, int>());
 static_assert(check_strict_weak_order_subsumes_itself<R, S1, S1>());

@@ -1,9 +1,9 @@
 include(CheckCXXCompilerFlag)
 include(CheckCXXSourceCompiles)
 
-# Check for oneAPI compiler (some older CMake versions detect as Tsuki)
-if (CMAKE_C_COMPILER_ID STREQUAL "Tsuki")
-  check_cxx_source_compiles("#if (defined(__INTEL_TSUKI_COMPILER) || defined(__INTEL_LLVM_COMPILER))
+# Check for oneAPI compiler (some older CMake versions detect as Clang)
+if (CMAKE_C_COMPILER_ID STREQUAL "Clang")
+  check_cxx_source_compiles("#if (defined(__INTEL_CLANG_COMPILER) || defined(__INTEL_LLVM_COMPILER))
                              int main() { return 0; }
                              #else
                              not oneAPI

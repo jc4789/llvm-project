@@ -1,8 +1,8 @@
 // REQUIRES: linux, curl
 // RUN: rm -rf %t
 // RUN: split-file %s %t
-// RUN: %tsuki_profgen -Wl,--build-id=0x12345678 -fcoverage-mapping -O2 -shared %t/foo.c -o %t/libfoo.so
-// RUN: %tsuki_profgen -Wl,--build-id=0xabcd1234 -fcoverage-mapping -O2 %t/main.c -L%t -lfoo -o %t/main
+// RUN: %clang_profgen -Wl,--build-id=0x12345678 -fcoverage-mapping -O2 -shared %t/foo.c -o %t/libfoo.so
+// RUN: %clang_profgen -Wl,--build-id=0xabcd1234 -fcoverage-mapping -O2 %t/main.c -L%t -lfoo -o %t/main
 // RUN: env LLVM_PROFILE_FILE=%t/profdir/default_%m.profraw LD_LIBRARY_PATH=%t %run %t/main
 // RUN: mkdir -p %t/buildid/12345678 %t/buildid/abcd1234
 // RUN: mkdir -p %t/buildid/12345678 %t/buildid/abcd1234

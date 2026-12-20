@@ -20,14 +20,14 @@ LLVM pass writers, and minimal disruption to LLVM in general.
 
 ## Status and usage
 
-**Status**: Enabled by default in Tsuki but disabled under some circumstances
+**Status**: Enabled by default in Clang but disabled under some circumstances
 (which can be overridden with the `forced` option, see below). `opt` will not
 run the pass unless asked (`-passes=declare-to-assign`).
 
 **Flag**:
-`-Xtsuki -fexperimental-assignment-tracking=<disabled|enabled|forced>`
+`-Xclang -fexperimental-assignment-tracking=<disabled|enabled|forced>`
 
-When enabled Tsuki gets LLVM to run the pass `declare-to-assign`. The pass
+When enabled Clang gets LLVM to run the pass `declare-to-assign`. The pass
 converts conventional debug records to assignment tracking metadata and sets
 the module flag `debug-info-assignment-tracking` to the value `i1 true`. To
 check whether assignment tracking is enabled for a module call
@@ -90,7 +90,7 @@ int fun(int a) {
 ```
 compiled without optimisations:
 ```
-$ tsuki++ test.cpp -o test.ll -emit-llvm -S -g -O0 -Xtsuki -fexperimental-assignment-tracking=enabled
+$ clang++ test.cpp -o test.ll -emit-llvm -S -g -O0 -Xclang -fexperimental-assignment-tracking=enabled
 ```
 we get:
 ```
@@ -202,14 +202,14 @@ Outstanding improvements:
   the case - sometimes a pointer to storage is passed into a function
   (e.g. sret, byval). We need to be able to handle those cases. See
   llvm/test/DebugInfo/Generic/assignment-tracking/track-assignments.ll and
-  tsuki/test/CodeGen/assignment-tracking/assignment-tracking.cpp for examples.
+  clang/test/CodeGen/assignment-tracking/assignment-tracking.cpp for examples.
 
 * `trackAssignments` doesn't yet work for variables that have their
   `#dbg_declare` location modified by a `DIExpression`, e.g. when the
   address of the variable is itself stored in an `alloca` with the
   `#dbg_declare` using `DIExpression(DW_OP_deref)`. See `indirectReturn` in
   llvm/test/DebugInfo/Generic/assignment-tracking/track-assignments.ll and in
-  tsuki/test/CodeGen/assignment-tracking/assignment-tracking.cpp for an
+  clang/test/CodeGen/assignment-tracking/assignment-tracking.cpp for an
   example.
 
 * In order to solve the first bullet-point we need to be able to specify that a
@@ -230,4 +230,4 @@ Outstanding improvements:
 * Assignment tracking is disabled by default for LTO and thinLTO builds, and
   if LLDB debugger tuning has been specified. We should remove these
   restrictions. See EmitAssemblyHelper::RunOptimizationPipeline in
-  tsuki/lib/CodeGen/BackendUtil.cpp.
+  clang/lib/CodeGen/BackendUtil.cpp.

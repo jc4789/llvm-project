@@ -46,4 +46,4 @@ attributes #1 = { nounwind "correctly-rounded-divide-sqrt-fp-math"="false" "disa
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"PIC Level", i32 2}
-!1 = !{!"tsuki version 4.0.0 "}
+!1 = !{!"clang version 4.0.0 "}

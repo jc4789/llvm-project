@@ -442,7 +442,7 @@ private:
     }
   }
 
-  // Compiler (tsuki 19.0) somehow decides that this function may be inlined,
+  // Compiler (clang 19.0) somehow decides that this function may be inlined,
   // which leads to a larger unlock function that is infeasible to be inlined.
   // Since notifcation routine is colder we mark it as noinline explicitly.
   [[gnu::noinline]]

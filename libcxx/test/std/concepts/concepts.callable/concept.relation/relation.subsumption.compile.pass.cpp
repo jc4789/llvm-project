@@ -23,7 +23,7 @@ struct R {
   bool operator()(S2, S2) const;
 };
 
-// tsuki-format off
+// clang-format off
 template<class F, class T, class U>
 requires std::predicate<F, T, T> && std::predicate<F, T, U> &&
          std::predicate<F, U, T> && std::predicate<F, U, U>
@@ -36,7 +36,7 @@ requires std::relation<F, T, U> && true
 constexpr bool check_relation_subsumes_predicate() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(
     check_relation_subsumes_predicate<int (*)(int, double), int, int>());
@@ -45,7 +45,7 @@ static_assert(
 static_assert(check_relation_subsumes_predicate<R, S1, S1>());
 static_assert(check_relation_subsumes_predicate<R, S1, S2>());
 
-// tsuki-format off
+// clang-format off
 template<class F, class T, class U>
 requires std::relation<F, T, T> && std::relation<F, U, U>
 constexpr bool check_relation_subsumes_itself() {
@@ -57,7 +57,7 @@ requires std::relation<F, T, U>
 constexpr bool check_relation_subsumes_itself() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_relation_subsumes_itself<int (*)(int, double), int, int>());
 static_assert(check_relation_subsumes_itself<R, S1, S1>());

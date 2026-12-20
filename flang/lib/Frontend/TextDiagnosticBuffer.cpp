@@ -15,7 +15,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "flang/Frontend/TextDiagnosticBuffer.h"
-#include "tsuki/Basic/Diagnostic.h"
+#include "clang/Basic/Diagnostic.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/raw_ostream.h"
@@ -23,11 +23,11 @@
 using namespace Fortran::frontend;
 
 static void printWarningOption(llvm::raw_ostream &os,
-                               tsuki::DiagnosticsEngine::Level level,
-                               const tsuki::Diagnostic &info) {
+                               clang::DiagnosticsEngine::Level level,
+                               const clang::Diagnostic &info) {
   auto &diagIDs = *info.getDiags()->getDiagnosticIDs();
 
-  if (level == tsuki::DiagnosticsEngine::Warning) {
+  if (level == clang::DiagnosticsEngine::Warning) {
     llvm::StringRef opt = diagIDs.getWarningOptionForDiag(info.getID());
     if (!opt.empty()) {
       os << " [-W" << opt;
@@ -42,7 +42,7 @@ static void printWarningOption(llvm::raw_ostream &os,
 /// HandleDiagnostic - Store the errors, warnings, and notes that are
 /// reported.
 void TextDiagnosticBuffer::HandleDiagnostic(
-    tsuki::DiagnosticsEngine::Level level, const tsuki::Diagnostic &info) {
+    clang::DiagnosticsEngine::Level level, const clang::Diagnostic &info) {
   // Default implementation (warnings/errors count).
   DiagnosticConsumer::HandleDiagnostic(level, info);
 
@@ -54,20 +54,20 @@ void TextDiagnosticBuffer::HandleDiagnostic(
   switch (level) {
   default:
     llvm_unreachable("Diagnostic not handled during diagnostic buffering!");
-  case tsuki::DiagnosticsEngine::Note:
+  case clang::DiagnosticsEngine::Note:
     all.emplace_back(level, notes.size());
     notes.emplace_back(info.getLocation(), std::string(buf));
     break;
-  case tsuki::DiagnosticsEngine::Warning:
+  case clang::DiagnosticsEngine::Warning:
     all.emplace_back(level, warnings.size());
     warnings.emplace_back(info.getLocation(), std::string(buf));
     break;
-  case tsuki::DiagnosticsEngine::Remark:
+  case clang::DiagnosticsEngine::Remark:
     all.emplace_back(level, remarks.size());
     remarks.emplace_back(info.getLocation(), std::string(buf));
     break;
-  case tsuki::DiagnosticsEngine::Error:
-  case tsuki::DiagnosticsEngine::Fatal:
+  case clang::DiagnosticsEngine::Error:
+  case clang::DiagnosticsEngine::Fatal:
     all.emplace_back(level, errors.size());
     errors.emplace_back(info.getLocation(), std::string(buf));
     break;
@@ -75,23 +75,23 @@ void TextDiagnosticBuffer::HandleDiagnostic(
 }
 
 void TextDiagnosticBuffer::flushDiagnostics(
-    tsuki::DiagnosticsEngine &diags) const {
+    clang::DiagnosticsEngine &diags) const {
   for (const auto &i : all) {
     auto diag = diags.Report(diags.getCustomDiagID(i.first, "%0"));
     switch (i.first) {
     default:
       llvm_unreachable("Diagnostic not handled during diagnostic flushing!");
-    case tsuki::DiagnosticsEngine::Note:
+    case clang::DiagnosticsEngine::Note:
       diag << notes[i.second].second;
       break;
-    case tsuki::DiagnosticsEngine::Warning:
+    case clang::DiagnosticsEngine::Warning:
       diag << warnings[i.second].second;
       break;
-    case tsuki::DiagnosticsEngine::Remark:
+    case clang::DiagnosticsEngine::Remark:
       diag << remarks[i.second].second;
       break;
-    case tsuki::DiagnosticsEngine::Error:
-    case tsuki::DiagnosticsEngine::Fatal:
+    case clang::DiagnosticsEngine::Error:
+    case clang::DiagnosticsEngine::Fatal:
       diag << errors[i.second].second;
       break;
     }

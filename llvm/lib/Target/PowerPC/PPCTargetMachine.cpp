@@ -524,7 +524,7 @@ void PPCPassConfig::addPreRegAlloc() {
     // FIXME: LiveVariables should not be necessary here!
     // PPCTLSDynamicCallPass uses LiveIntervals which previously dependent on
     // LiveVariables. This (unnecessary) dependency has been removed now,
-    // however a stage-2 tsuki build fails without LiveVariables computed here.
+    // however a stage-2 clang build fails without LiveVariables computed here.
     addPass(&LiveVariablesID);
     addPass(createPPCTLSDynamicCallPass());
   }

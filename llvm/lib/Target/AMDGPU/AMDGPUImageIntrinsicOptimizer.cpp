@@ -36,7 +36,7 @@
 // and TX, but higher vdata. We start by erring on the side of converting these
 // to MSAA_LOAD.
 //
-// tsuki-format off
+// clang-format off
 //
 // This pass will combine intrinsics such as (not neccessarily consecutive):
 //  call float @llvm.amdgcn.image.load.2dmsaa.f32.i32(i32 1, i32 %s, i32 %t, i32 0, <8 x i32> %rsrc, i32 0, i32 0)
@@ -46,7 +46,7 @@
 // ==>
 //  call <4 x float> @llvm.amdgcn.image.msaa.load.2dmsaa.v4f32.i32(i32 1, i32 %s, i32 %t, i32 0, <8 x i32> %rsrc, i32 0, i32 0)
 //
-// tsuki-format on
+// clang-format on
 //
 // Future improvements:
 //

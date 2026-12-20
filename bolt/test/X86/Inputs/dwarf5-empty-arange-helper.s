@@ -1,4 +1,4 @@
-# tsuki++ -O0 -g2 -S -ffunction-sections -o
+# clang++ -O0 -g2 -S -ffunction-sections -o
 # int Foo;
 # int helper() {
 #   return 0;
@@ -273,7 +273,7 @@ Foo:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)" # string offset=0
+	.asciz	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)" # string offset=0
 .Linfo_string1:
 	.asciz	"helper.cpp"                    # string offset=108
 .Linfo_string2:
@@ -318,7 +318,7 @@ Foo:
 	.quad	.Lfunc_begin1
 	.quad	.Lfunc_begin2
 .Ldebug_addr_end0:
-	.ident	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)"
+	.ident	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git 6c884ef47e88e5ff18353819e806fe1b84e3c5b5)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

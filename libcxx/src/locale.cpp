@@ -39,7 +39,7 @@
 
 // On Linux, wint_t and wchar_t have different signed-ness, and this causes
 // lots of noise in the build log, but no bugs that I know of.
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wsign-conversion")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wsign-conversion")
 
 _LIBCPP_PUSH_MACROS
 #include <__undef_macros>
@@ -819,7 +819,7 @@ extern "C" const int** __ctype_toupper_loc();
 
 #ifdef _LIBCPP_PROVIDES_DEFAULT_RUNE_TABLE
 const ctype<char>::mask* ctype<char>::classic_table() noexcept {
-  // tsuki-format off
+  // clang-format off
     static constexpr const ctype<char>::mask builtin_table[table_size] = {
         cntrl,                          cntrl,
         cntrl,                          cntrl,
@@ -894,7 +894,7 @@ const ctype<char>::mask* ctype<char>::classic_table() noexcept {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     };
-  // tsuki-format on
+  // clang-format on
   return builtin_table;
 }
 #else
@@ -4335,7 +4335,7 @@ __time_get::__time_get(const string& nm) : __loc_(__locale::__newlocale(_LIBCPP_
 
 __time_get::~__time_get() { __locale::__freelocale(__loc_); }
 
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmissing-field-initializers")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmissing-field-initializers")
 
 template <>
 string __time_get_storage<char>::__analyze(char fmt, const ctype<char>& ct) {
@@ -4465,7 +4465,7 @@ string __time_get_storage<char>::__analyze(char fmt, const ctype<char>& ct) {
   return result;
 }
 
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmissing-braces")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmissing-braces")
 
 #if _LIBCPP_HAS_WIDE_CHARACTERS
 template <>

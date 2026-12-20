@@ -11,7 +11,7 @@ intended binary footprint of the framework.
   all the pattern/rewrite machinery, including the PDL compiler and intepreter.
 
 Below are some example measurements taken at the time of the LLVM 17 release,
-using tsuki-14 on a X86 Ubuntu and [bloaty](https://github.com/google/bloaty).
+using clang-14 on a X86 Ubuntu and [bloaty](https://github.com/google/bloaty).
 
 |                                  | Base   | Os     | Oz     | Os LTO | Oz LTO |
 | :------------------------------: | ------ | ------ | ------ | ------ | ------ |
@@ -28,8 +28,8 @@ cmake ../llvm/ -G Ninja \
    -DLLVM_ENABLE_PROJECTS=mlir \
    -DLLVM_BUILD_EXAMPLES=ON \
    -DLLVM_TARGETS_TO_BUILD="Native" \
-   -DCMAKE_C_COMPILER=tsuki \
-   -DCMAKE_CXX_COMPILER=tsuki++ \
+   -DCMAKE_C_COMPILER=clang \
+   -DCMAKE_CXX_COMPILER=clang++ \
    -DLLVM_ENABLE_LLD=ON \
    -DLLVM_ENABLE_BACKTRACES=OFF \
    -DMLIR_ENABLE_PDL_IN_PATTERNMATCH=OFF \

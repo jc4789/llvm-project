@@ -110,7 +110,7 @@ def report_platform():
     report_prog_version("ld", ["ld", "--version"])
 
     report_prog_version("LLVM", ["llvm-config", "--version"])
-    report_prog_version("Tsuki", ["tsuki", "--version"])
+    report_prog_version("Clang", ["clang", "--version"])
     report_prog_version("LLD", ["ld.lld", "--version"])
 
 

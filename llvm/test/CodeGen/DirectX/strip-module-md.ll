@@ -26,7 +26,7 @@ target triple = "dxil-unknown-shadermodel6.0-compute"
 ; If this fails, please ensure that the updated form is DXIL compatible before
 ; updating the test.
 
-; CHECK-DAG: ![[#IDENT]] = !{!"tsuki 22.0.0"}
+; CHECK-DAG: ![[#IDENT]] = !{!"clang 22.0.0"}
 ; CHECK-DAG: ![[#DWARF_VER]] = !{i32 2, !"Dwarf Version", i32 2}
 ; CHECK-DAG: ![[#DEBUG_VER]] = !{i32 2, !"Debug Info Version", i32 3}
 
@@ -70,6 +70,6 @@ attributes #0 = { noinline nounwind "hlsl.numthreads"="1,1,1" "hlsl.shader"="com
 !11 = !{i32 2, !"Dwarf Version", i32 2}
 !12 = !{i32 2, !"Debug Info Version", i32 3}
 
-!13 = !{!"tsuki 22.0.0"}
+!13 = !{!"clang 22.0.0"}
 
 !14 = !{i32 1, i32 1}

@@ -16,7 +16,7 @@
 #include <concepts>
 #include <vector>
 
-// tsuki-format off
+// clang-format off
 template<std::input_or_output_iterator, std::semiregular>
 constexpr bool check_sentinel_subsumption() {
   return false;
@@ -26,6 +26,6 @@ template<class I, std::sentinel_for<I> >
 constexpr bool check_subsumption() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_subsumption<std::vector<int>::iterator, std::vector<int>::iterator>());

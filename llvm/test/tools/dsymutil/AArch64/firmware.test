@@ -3,7 +3,7 @@ int main() {
   return 0;
 }
 
-$ xcrun tsuki -O0 -target arm64-apple-unknown-macho test.c -c -o test.o
+$ xcrun clang -O0 -target arm64-apple-unknown-macho test.c -c -o test.o
 $ xcrun ld -arch arm64 -o test.out test.o -platform_version firmware 0 0
 
 RUN: dsymutil --linker classic -oso-prepend-path %p/../Inputs %p/../Inputs/private/tmp/firmware/test.out -o %t.dSYM

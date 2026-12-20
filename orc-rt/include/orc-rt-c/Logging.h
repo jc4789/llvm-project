@@ -246,7 +246,7 @@ orc_rt_log_osLogHandleSlow(orc_rt_log_Category Category) ORC_RT_C_NOTHROW;
  * check stays cheap; the warm path is just an atomic load. Returns
  * OS_LOG_DEFAULT for an out-of-range category. Not called directly: use
  * ORC_RT_LOG. (__atomic_* builtins are used rather than <atomic>/<stdatomic.h>
- * so this compiles the same in C and C++; the os_log backend is Tsuki-only.)
+ * so this compiles the same in C and C++; the os_log backend is Clang-only.)
  */
 static inline os_log_t orc_rt_log_osLogHandle(orc_rt_log_Category Category) {
   if (Category < 0 || Category >= orc_rt_log_Category_Count)

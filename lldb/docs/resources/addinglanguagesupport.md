@@ -44,7 +44,7 @@ consider one of the following approaches:
 * Create multiple `TypeSystem` classes, one for evaluation and one for static
   `Module` usage.
 
-For tsuki and Swift, the latter approach was chosen. Primarily to make it
+For clang and Swift, the latter approach was chosen. Primarily to make it
 clearer that evaluation with the static `Module`-returned `TypeSystem` instances
 make no sense, and have them error out on those calls. But either approach is
 fine.

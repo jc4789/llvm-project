@@ -116,7 +116,7 @@ int test_multiple_inheritance() {
             ref_child_2_cast_father, ref_child_3, ref_child_3_cast_mother,     \
             ref_child_3_cast_father)
     {
-      // These calls will fail if Tsuki does not
+      // These calls will fail if Clang does not
       // translate/attach the vtable pointer in each object
 
       // Pointer-based calls
@@ -289,7 +289,7 @@ int test_multiple_inheritance_implicit() {
             ref_result_child3_mother, ref_result_child3_father,                \
             ref_result_child3_as_mother, ref_result_child3_as_father)
     {
-      // These calls will fail if Tsuki does not
+      // These calls will fail if Clang does not
       // translate/attach the vtable pointer in each object
 
       // Pointer-based calls

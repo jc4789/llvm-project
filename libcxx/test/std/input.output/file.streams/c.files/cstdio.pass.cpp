@@ -79,7 +79,7 @@
 
 #include <cstdarg>
 
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-zero-length")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wformat-zero-length")
 
 int main(int, char**)
 {
@@ -103,7 +103,7 @@ int main(int, char**)
     static_assert((std::is_same<decltype(std::fscanf(fp," ")), int>::value), "");
     static_assert((std::is_same<decltype(std::snprintf(cp,0," ")), int>::value), "");
     TEST_DIAGNOSTIC_PUSH
-    TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+    TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     static_assert((std::is_same<decltype(std::sprintf(cp," ")), int>::value), "");
     TEST_DIAGNOSTIC_POP
@@ -112,7 +112,7 @@ int main(int, char**)
     static_assert((std::is_same<decltype(std::vfscanf(fp," ",va)), int>::value), "");
     static_assert((std::is_same<decltype(std::vsnprintf(cp,0," ",va)), int>::value), "");
     TEST_DIAGNOSTIC_PUSH
-    TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+    TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     static_assert((std::is_same<decltype(std::vsprintf(cp," ",va)), int>::value), "");
     TEST_DIAGNOSTIC_POP
@@ -143,7 +143,7 @@ int main(int, char**)
     static_assert((std::is_same<decltype(std::tmpfile()), std::FILE*>::value), "");
 
     TEST_DIAGNOSTIC_PUSH
-    TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+    TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     static_assert((std::is_same<decltype(std::tmpnam(cp)), char*>::value), "");
     TEST_DIAGNOSTIC_POP
@@ -151,7 +151,7 @@ int main(int, char**)
     static_assert((std::is_same<decltype(std::getchar()), int>::value), "");
 #if TEST_STD_VER <= 11
     TEST_DIAGNOSTIC_PUSH
-    TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
+    TEST_CLANG_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     TEST_GCC_DIAGNOSTIC_IGNORED("-Wdeprecated-declarations")
     static_assert((std::is_same<decltype(std::gets(cp)), char*>::value), "");
     TEST_DIAGNOSTIC_POP

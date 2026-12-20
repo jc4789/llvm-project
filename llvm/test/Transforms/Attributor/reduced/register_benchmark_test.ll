@@ -507,7 +507,7 @@ declare dso_local void @__cxa_rethrow()
 declare dso_local void @__cxa_end_catch()
 
 ; Function Attrs: noinline noreturn nounwind
-declare hidden void @__tsuki_call_terminate(ptr) #16
+declare hidden void @__clang_call_terminate(ptr) #16
 
 declare dso_local void @_ZSt9terminatev()
 

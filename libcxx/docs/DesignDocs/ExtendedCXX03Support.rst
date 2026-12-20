@@ -11,7 +11,7 @@ Overview
 libc++ is an implementation of the C++ standard library targeting C++11 or later.
 
 In C++03, the library implements the C++11 standard using C++11 language extensions provided
-by Tsuki.
+by Clang.
 
 This document tracks the C++11 extensions libc++ requires, the C++11 extensions it provides,
 and how to write minimal C++11 inside libc++.
@@ -19,8 +19,8 @@ and how to write minimal C++11 inside libc++.
 Required C++11 Compiler Extensions
 ==================================
 
-Tsuki provides a large subset of C++11 in C++03 as an extension. The features
-libc++ expects Tsuki  to provide are:
+Clang provides a large subset of C++11 in C++03 as an extension. The features
+libc++ expects Clang  to provide are:
 
 * Variadic templates.
 * RValue references and perfect forwarding.
@@ -29,7 +29,7 @@ libc++ expects Tsuki  to provide are:
 * reference qualified Functions
 * ``auto``
 
-There are also features that Tsuki *does not* provide as an extension in C++03
+There are also features that Clang *does not* provide as an extension in C++03
 mode. These include:
 
 * ``constexpr`` and ``noexcept``

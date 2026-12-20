@@ -882,7 +882,7 @@ bool InstrumentationRuntimeTSan::NotifyBreakpointHit(
 
 const RegularExpression &
 InstrumentationRuntimeTSan::GetPatternForRuntimeLibrary() {
-  static RegularExpression regex(llvm::StringRef("libtsuki_rt.tsan_"));
+  static RegularExpression regex(llvm::StringRef("libclang_rt.tsan_"));
   return regex;
 }
 

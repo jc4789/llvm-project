@@ -6,7 +6,7 @@
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
-# RUN: %tsuki %cflags --target=aarch64-unknown-linux %t.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags --target=aarch64-unknown-linux %t.o -o %t.exe -Wl,-q
 
 ## Create order file pinning func_b first, then func_a.
 # RUN: echo "func_b" > %t.order

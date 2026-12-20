@@ -3229,7 +3229,7 @@ range ``DW_MSPACE_LLVM_lo_user`` to ``DW_MSPACE_LLVM_hi_user``.
   The approach presented in
   :ref:`amdgpu-dwarf-source-language-memory-spaces-table` is to define the
   default ``DW_MSPACE_LLVM_none`` to be the generic address class and not the
-  global address class. This matches how TSUKI and LLVM have added support for
+  global address class. This matches how CLANG and LLVM have added support for
   CUDA-like languages on top of existing C++ language support. This allows all
   addresses to be generic by default which matches CUDA-like languages.
 

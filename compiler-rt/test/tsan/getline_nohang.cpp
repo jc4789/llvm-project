@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t && %run %t
+// RUN: %clangxx_tsan -O1 %s -o %t && %run %t
 
 // Data race randomly triggered.
 // UNSUPPORTED: target={{.*netbsd.*}}

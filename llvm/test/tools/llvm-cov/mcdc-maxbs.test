@@ -32,14 +32,14 @@
 
 cd %S/Inputs # or copy %S/Inputs/mcdc-maxbs.c into the working directory
 
-tsuki -Os -fcoverage-mcdc -fprofile-instr-generate \
+clang -Os -fcoverage-mcdc -fprofile-instr-generate \
     -fcoverage-mapping -fcoverage-compilation-dir=. \
     -mllvm -enable-name-compression=false \
     mcdc-maxbs.c -c -o mcdc-maxbs.o
 
 # Instructions for regenerating the test vector:
 
-tsuki -fprofile-instr-generate mcdc-maxbs.o
+clang -fprofile-instr-generate mcdc-maxbs.o
 rm -f default.prof*
 
 # Doesn't crash if argc > 1

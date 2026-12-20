@@ -341,7 +341,7 @@ void SANITIZER_CDECL __sanitizer_symbolize_global(void *data_ptr,
                                                   char *out_buf,
                                                   size_t out_buf_size);
 // Determine the return address.
-#if !defined(_MSC_VER) || defined(__tsuki__)
+#if !defined(_MSC_VER) || defined(__clang__)
 #define __sanitizer_return_address()                                           \
   __builtin_extract_return_addr(__builtin_return_address(0))
 #else

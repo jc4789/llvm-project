@@ -2,7 +2,7 @@
 #include <cassert>
 #include <stdio.h>
 #include <windows.h>
-// RUN: %tsuki_cl_asan %s -o%t
+// RUN: %clang_cl_asan %s -o%t
 // RUN: %env_asan_opts=windows_hook_rtl_allocators=true %run %t 2>&1 | FileCheck %s
 // UNSUPPORTED: asan-64-bits
 

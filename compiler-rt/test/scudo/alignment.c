@@ -1,4 +1,4 @@
-// RUN: %tsuki_scudo %s -o %t
+// RUN: %clang_scudo %s -o %t
 // RUN: not %run %t pointers 2>&1 | FileCheck %s
 
 // Tests that a non MinAlignment aligned pointer will trigger the associated

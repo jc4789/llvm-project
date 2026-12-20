@@ -1,4 +1,4 @@
-// RUN: %tsukixx_tsan -O1 %s -o %t
+// RUN: %clangxx_tsan -O1 %s -o %t
 // RUN: %deflake %run %t 2>&1 | FileCheck %s
 
 #include <pthread.h>

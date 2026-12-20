@@ -2,9 +2,9 @@
 
 // REQUIRES: system-linux
 
-// RUN: %tsuki %cflags -fpic -shared -xc /dev/null -o %t.so
+// RUN: %clang %cflags -fpic -shared -xc /dev/null -o %t.so
 // Link against a DSO to ensure PLT entries.
-// RUN: %tsukixx %cxxflags -O1 -Wl,-q,-znow %s %t.so -o %t.exe
+// RUN: %clangxx %cxxflags -O1 -Wl,-q,-znow %s %t.so -o %t.exe
 // RUN: llvm-bolt %t.exe -o %t.bolt.exe --plt=all
 // RUN: %t.bolt.exe
 

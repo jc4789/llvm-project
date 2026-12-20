@@ -17,7 +17,7 @@ module {
       (vector<8xf32>, vector<8xf32>) -> vector<8xf32>
     vector.print %r1: vector<8xf32>
 
-    // vblendps 0xCC via vector.shuffle (emulates tsuki intrinsics impl)
+    // vblendps 0xCC via vector.shuffle (emulates clang intrinsics impl)
     // CHECK: ( 0, 1, 10, 11, 4, 5, 14, 15 )
     %r2 = vector.shuffle %a, %b[0, 1, 10, 11, 4, 5, 14, 15]
       : vector<8xf32>, vector<8xf32>
@@ -30,7 +30,7 @@ module {
       (vector<8xf32>, vector<8xf32>) -> vector<8xf32>
     vector.print %r3: vector<8xf32>
 
-    // vblendps 0x33 via vector.shuffle (emulates tsuki intrinsics impl)
+    // vblendps 0x33 via vector.shuffle (emulates clang intrinsics impl)
     // CHECK: ( 8, 9, 2, 3, 12, 13, 6, 7 )
     %r4 = vector.shuffle %a, %b[8, 9, 2, 3, 12, 13, 6, 7]
       : vector<8xf32>, vector<8xf32>

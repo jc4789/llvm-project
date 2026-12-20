@@ -116,7 +116,7 @@ python3 git-llvm-push --upstream-remote origin --remote my-fork
 
 ## Alternate usage via `git llvm-push`
 
-If the script is available on your PATH, you can use it as a git subcommand, similar to `git tsuki-format`. 
+If the script is available on your PATH, you can use it as a git subcommand, similar to `git clang-format`. 
 
 ```bash
 git llvm-push [FLAGS] ...

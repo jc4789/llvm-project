@@ -9,7 +9,7 @@ RUN: llvm-dwp -e main -o %t.dwp
 Search the DWO from relative path if absolute path is not valid.
 Build commands for the test binaries:
 
-tsuki++ -Xtsuki -fdebug-compilation-dir -Xtsuki "path-not-exists" -g -O0 -gsplit-dwarf a.cpp b.cpp -o main
+clang++ -Xclang -fdebug-compilation-dir -Xclang "path-not-exists" -g -O0 -gsplit-dwarf a.cpp b.cpp -o main
 
 sources:
 a.cpp:

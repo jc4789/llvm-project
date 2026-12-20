@@ -1,7 +1,7 @@
 // Test that threads are reused.
 // On Android, pthread_* are in libc.so. So the `-lpthread` is not supported.
 // Use `-pthread` so that its driver will DTRT (ie., ignore it).
-// RUN: %tsukixx_lsan %s -o %t -pthread && %run %t
+// RUN: %clangxx_lsan %s -o %t -pthread && %run %t
 
 #include <assert.h>
 #include <dirent.h>

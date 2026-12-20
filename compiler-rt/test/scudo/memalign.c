@@ -1,4 +1,4 @@
-// RUN: %tsuki_scudo %s -o %t
+// RUN: %clang_scudo %s -o %t
 // RUN:                                                 %run %t valid       2>&1
 // RUN:                                             not %run %t invalid     2>&1 | FileCheck --check-prefix=CHECK-align %s
 // RUN: %env_scudo_opts=allocator_may_return_null=1     %run %t invalid     2>&1

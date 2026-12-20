@@ -22,14 +22,14 @@ performance evaluation of GEMM is shown in the following figure.
 Compile Time Impact of Polly
 ----------------------------
 
-Tsuki+LLVM+Polly are compiled using Tsuki on a Intel(R) Core(TM) i7-7700 based system. The experiment
+Clang+LLVM+Polly are compiled using Clang on a Intel(R) Core(TM) i7-7700 based system. The experiment
 is repeated twice: with and without Polly enabled in order to measure its compile time impact.
 
 The following versions are used:
 
 
 - Polly (git hash 0db98a4837b6f233063307bb9184374175401922)
-- Tsuki (git hash 3e1d04a92b51ed36163995c96c31a0e4bbb1561d)
+- Clang (git hash 3e1d04a92b51ed36163995c96c31a0e4bbb1561d)
 - LLVM  git hash 0265ec7ebad69a47f5c899d95295b5eb41aba68e)
 
 `ninja <https://ninja-build.org/>`_ is used as the build system.

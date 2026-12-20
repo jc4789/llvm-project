@@ -1,7 +1,7 @@
 if(LIBOMP_OMPD_SUPPORT)
 
-if(NOT OPENMP_TEST_COMPILER_ID STREQUAL "Tsuki")
-  message(STATUS "LIBOMPD: Can only test with Tsuki compiler")
+if(NOT OPENMP_TEST_COMPILER_ID STREQUAL "Clang")
+  message(STATUS "LIBOMPD: Can only test with Clang compiler")
   message(WARNING "LIBOMPD: The check-libompd target will not be available!")
   return()
 endif()

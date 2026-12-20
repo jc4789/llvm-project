@@ -59,7 +59,7 @@ template <class T1, class T2>
 constexpr void test_conversion() {
   constexpr size_t D = std::dynamic_extent;
 
-  // tsuki-format off
+  // clang-format off
   test_conversion<true,  std::extents<T1>>(std::extents<T2>());
   test_conversion<false, std::extents<T1, D>>(std::extents<T2, D>(5));
   test_conversion<false, std::extents<T1, 5>>(std::extents<T2, D>(5));
@@ -73,7 +73,7 @@ constexpr void test_conversion() {
                          std::extents<T2, D, D, D, D, D>(5, 7, 8, 9, 1));
   test_conversion<false, std::extents<T1, D, D, 8, 9, D>>(std::extents<T2, D, 7, 8, 9, 1>(5));
   test_conversion<false, std::extents<T1, 5, 7, 8, 9, 1>>(std::extents<T2, 5, 7, 8, 9, 1>());
-  // tsuki-format on
+  // clang-format on
 }
 
 template <class IdxT, size_t... Extents>

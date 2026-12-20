@@ -47,7 +47,7 @@ attributes #3 = { noreturn nounwind "use-soft-float"="false" }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 8.0.0 (http://llvm.org/git/tsuki.git e593a791f2cf19db84237b0b9d632e9966a00a39) (http://llvm.org/git/llvm.git fe0523d1bd7def3ef62cfb3dd37a8b1941aafa81)"}
+!0 = !{!"clang version 8.0.0 (http://llvm.org/git/clang.git e593a791f2cf19db84237b0b9d632e9966a00a39) (http://llvm.org/git/llvm.git fe0523d1bd7def3ef62cfb3dd37a8b1941aafa81)"}
 !1 = !{!2, !8, i64 46}
 !2 = !{!"S5", !3, i64 0, !3, i64 31, !4, i64 62, !9, i64 64}
 !3 = !{!"S2", !4, i64 0, !5, i64 2, !7, i64 3, !7, i64 7, !7, i64 11, !8, i64 15, !8, i64 23}

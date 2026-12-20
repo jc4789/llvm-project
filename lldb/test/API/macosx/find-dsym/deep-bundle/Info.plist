@@ -27,7 +27,7 @@
 	<key>CFBundleVersion</key>
 	<string>113</string>
 	<key>DTCompiler</key>
-	<string>com.apple.compilers.llvm.tsuki.1_0</string>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
 	<key>DTPlatformBuild</key>
 	<string>9L120i</string>
 	<key>DTPlatformVersion</key>

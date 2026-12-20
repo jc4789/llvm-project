@@ -1,4 +1,4 @@
-// RUN: %tsuki_cl_asan %Od %s %Fe%t
+// RUN: %clang_cl_asan %Od %s %Fe%t
 // RUN: not %run %t 2>&1 | FileCheck %s
 
 #include "../defines.h"
@@ -7,13 +7,13 @@ struct C {
   int x;
   ~C() {}
 };
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #  pragma optimize("", off)
 #else
 __attribute__((optnone))
 #endif
 int ATTRIBUTE_NOINLINE hide(int x) { return x; }
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #  pragma optimize("", on)
 #endif
 int main() {

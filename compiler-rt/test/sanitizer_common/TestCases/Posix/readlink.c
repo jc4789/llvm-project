@@ -1,4 +1,4 @@
-// RUN: %tsuki -O0 %s -o %t && %run %t
+// RUN: %clang -O0 %s -o %t && %run %t
 
 #include <assert.h>
 #include <fcntl.h>

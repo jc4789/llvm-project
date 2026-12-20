@@ -15,7 +15,7 @@
 
 // Test the feature test macros defined by <semaphore>
 
-// tsuki-format off
+// clang-format off
 
 #include <semaphore>
 #include "test_macros.h"
@@ -85,4 +85,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

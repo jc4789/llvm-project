@@ -542,7 +542,7 @@ mlir::linalg::detail::isContractionInterfaceImpl(
                    [](AffineMap m) { return !m.isProjectedPermutation(); }))
     return MatchContractionResult::NotProjectedPermutations;
   // TODO: more fields than add/mul.
-  // tsuki-format off
+  // clang-format off
   if (!::isContractionBody<
         arith::MulFOp, arith::AddFOp,
         arith::MulIOp, arith::AddIOp,
@@ -551,7 +551,7 @@ mlir::linalg::detail::isContractionInterfaceImpl(
       *linalgOp.getBlock())) {
     return MatchContractionResult::NotAddMul;
   }
-  // tsuki-format on
+  // clang-format on
 
   if (dimensions) {
     FailureOr<ContractionDimensions> res = inferContractionDims(linalgOp);

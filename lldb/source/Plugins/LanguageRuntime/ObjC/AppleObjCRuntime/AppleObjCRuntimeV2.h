@@ -17,7 +17,7 @@
 #include "AppleObjCRuntime.h"
 #include "lldb/lldb-private.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 
 #include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/SmallSet.h"
@@ -136,7 +136,7 @@ private:
     CreateInstance(AppleObjCRuntimeV2 &runtime,
                    const lldb::ModuleSP &objc_module_sp);
 
-    ObjTSukiuageRuntime::ClassDescriptorSP GetClassDescriptor(ObjCISA isa);
+    ObjCLanguageRuntime::ClassDescriptorSP GetClassDescriptor(ObjCISA isa);
 
   private:
     NonPointerISACache(AppleObjCRuntimeV2 &runtime,
@@ -153,7 +153,7 @@ private:
     bool EvaluateNonPointerISA(ObjCISA isa, ObjCISA &ret_isa);
 
     AppleObjCRuntimeV2 &m_runtime;
-    std::map<ObjCISA, ObjTSukiuageRuntime::ClassDescriptorSP> m_cache;
+    std::map<ObjCISA, ObjCLanguageRuntime::ClassDescriptorSP> m_cache;
     lldb::ModuleWP m_objc_module_wp;
     uint64_t m_objc_debug_isa_class_mask;
     uint64_t m_objc_debug_isa_magic_mask;
@@ -174,7 +174,7 @@ private:
   };
 
   class TaggedPointerVendorV2
-      : public ObjTSukiuageRuntime::TaggedPointerVendor {
+      : public ObjCLanguageRuntime::TaggedPointerVendor {
   public:
     ~TaggedPointerVendorV2() override = default;
 
@@ -198,7 +198,7 @@ private:
   public:
     bool IsPossibleTaggedPointer(lldb::addr_t ptr) override;
 
-    std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+    std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
     GetClassDescriptor(lldb::addr_t ptr) override;
 
   protected:
@@ -210,7 +210,7 @@ private:
         uint32_t objc_debug_taggedpointer_payload_rshift,
         lldb::addr_t objc_debug_taggedpointer_classes);
 
-    typedef std::map<uint8_t, ObjTSukiuageRuntime::ClassDescriptorSP> Cache;
+    typedef std::map<uint8_t, ObjCLanguageRuntime::ClassDescriptorSP> Cache;
     typedef Cache::iterator CacheIterator;
     Cache m_cache;
     uint64_t m_objc_debug_taggedpointer_mask;
@@ -231,7 +231,7 @@ private:
   class TaggedPointerVendorExtended
       : public TaggedPointerVendorRuntimeAssisted {
   public:
-    std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+    std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
     GetClassDescriptor(lldb::addr_t ptr) override;
 
   protected:
@@ -251,7 +251,7 @@ private:
 
     bool IsPossibleExtendedTaggedPointer(lldb::addr_t ptr);
 
-    typedef std::map<uint8_t, ObjTSukiuageRuntime::ClassDescriptorSP> Cache;
+    typedef std::map<uint8_t, ObjCLanguageRuntime::ClassDescriptorSP> Cache;
     typedef Cache::iterator CacheIterator;
     Cache m_ext_cache;
     uint64_t m_objc_debug_taggedpointer_ext_mask;
@@ -272,7 +272,7 @@ private:
   public:
     bool IsPossibleTaggedPointer(lldb::addr_t ptr) override;
 
-    std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+    std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
     GetClassDescriptor(lldb::addr_t ptr) override;
 
   protected:

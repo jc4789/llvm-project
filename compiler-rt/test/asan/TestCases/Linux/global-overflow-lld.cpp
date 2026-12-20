@@ -1,6 +1,6 @@
 // Test that gc-sections-friendly instrumentation of globals does not introduce
 // false negatives with the LLD linker.
-// RUN: %tsukixx_asan -fuse-ld=lld -Wl,-gc-sections -ffunction-sections -fdata-sections -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -fuse-ld=lld -Wl,-gc-sections -ffunction-sections -fdata-sections -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
 // REQUIRES: lld
 
 #include <string.h>

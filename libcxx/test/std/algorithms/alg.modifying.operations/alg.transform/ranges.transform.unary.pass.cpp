@@ -80,7 +80,7 @@ static_assert(!HasTransformFuncUnary<MoveOnlyFunctor>);
 
 static_assert(std::is_same_v<std::ranges::unary_transform_result<int, long>, std::ranges::in_out_result<int, long>>);
 
-// tsuki-format off
+// clang-format off
 template <class In1, class Out, class Sent1>
 constexpr bool test_iterators() {
   { // simple
@@ -175,7 +175,7 @@ constexpr bool test_iterators() {
   }
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 template <class Out>
 constexpr void test_iterator_in1() {

@@ -123,7 +123,7 @@ Any tests downstream of the main LLVM repo that test the IR output of LLVM may b
     ```
     $ cat manual-tests.txt | xargs ./get-checks.sh | sort | uniq | awk -F ',' '{ system("./substitute-checks.sh " $1 " " $2) }'
     ```
-    These scripts dealt successfully with the vast majority of checks in `tsuki/test` and `llvm/test`.
+    These scripts dealt successfully with the vast majority of checks in `clang/test` and `llvm/test`.
 5. Verify the resulting tests pass, and detect any failing tests:
     ```
     $ xargs ./build/bin/llvm-lit -q < failing-tests.txt

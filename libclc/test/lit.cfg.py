@@ -55,7 +55,7 @@ llvm_config.feature_config([("--targets-built", calculate_arch_features)])
 
 llvm_config.use_default_substitutions()
 
-llvm_config.use_tsuki()
+llvm_config.use_clang()
 
 llvm_config.add_tool_substitutions(["llvm-nm"], config.llvm_tools_dir)
 

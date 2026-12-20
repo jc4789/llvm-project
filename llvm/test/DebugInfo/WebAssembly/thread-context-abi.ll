@@ -2,7 +2,7 @@
 ; that uses a local, and that using the global thread context produces a frame base that 
 ; uses the __stack_pointer global.
 
-; Test generated via: tsuki --target=wasm32-unknown-unknown-wasm foo.c -g -O2
+; Test generated via: clang --target=wasm32-unknown-unknown-wasm foo.c -g -O2
 ; void foo() {}
 
 ; RUN: llc < %s -filetype=obj -mtriple=wasm32-wasip3 -o - | llvm-dwarfdump - | FileCheck %s --check-prefix=LIBCALL
@@ -22,11 +22,11 @@ attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memor
 !llvm.ident = !{!4}
 !llvm.errno.tbaa = !{!5}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 23.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "")
 !2 = !{i32 7, !"Dwarf Version", i32 4}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
-!4 = !{!"tsuki version 23.0.0"}
+!4 = !{!"clang version 23.0.0"}
 !5 = !{!6, !6, i64 0}
 !6 = !{!"int", !7, i64 0}
 !7 = !{!"omnipotent char", !8, i64 0}

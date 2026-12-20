@@ -29,7 +29,7 @@ extern char* out;
 extern wchar_t* wout;
 #endif
 
-// tsuki-format off
+// clang-format off
 
 void f() {
   std::format_to(out, "{"); // expected-error-re{{call to consteval function '{{.*}}' is not a constant expression}}

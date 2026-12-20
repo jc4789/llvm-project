@@ -1,9 +1,9 @@
 // Make sure ASan removes the runtime library from DYLD_INSERT_LIBRARIES before
 // executing other programs.
 
-// RUN: %tsukixx_asan %s -o %t
-// RUN: %tsukixx %p/../Helpers/echo-env.cpp -o %t-echo-env
-// RUN: %tsukixx -DSHARED_LIB %s \
+// RUN: %clangxx_asan %s -o %t
+// RUN: %clangxx %p/../Helpers/echo-env.cpp -o %t-echo-env
+// RUN: %clangxx -DSHARED_LIB %s \
 // RUN:     -dynamiclib -o %t-darwin-dummy-shared-lib-so.dylib
 
 // Make sure DYLD_INSERT_LIBRARIES doesn't contain the runtime library before

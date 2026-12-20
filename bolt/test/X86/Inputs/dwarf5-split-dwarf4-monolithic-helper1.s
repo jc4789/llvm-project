@@ -134,7 +134,7 @@ fooVar1:
 .Linfo_string7:
 	.asciz	"argc"                          # string offset=48
 .Linfo_string8:
-	.asciz	"tsuki version 15.0.0" # string offset=53
+	.asciz	"clang version 15.0.0" # string offset=53
 .Linfo_string9:
 	.asciz	"helper1.cpp"                   # string offset=187
 .Linfo_string10:
@@ -415,7 +415,7 @@ fooVar1:
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

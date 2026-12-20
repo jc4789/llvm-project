@@ -1,6 +1,6 @@
 // RUN: mkdir -p %t.dir && cd %t.dir
-// RUN: %tsukixx -g -DSHARED_LIB %s -fPIC -shared -o %dynamiclib %ld_flags_rpath_so
-// RUN: %tsukixx_cfi_diag -g %s -o %t.dir/EXE %ld_flags_rpath_exe
+// RUN: %clangxx -g -DSHARED_LIB %s -fPIC -shared -o %dynamiclib %ld_flags_rpath_so
+// RUN: %clangxx_cfi_diag -g %s -o %t.dir/EXE %ld_flags_rpath_exe
 // RUN: %run %t.dir/EXE 2>&1 | FileCheck %s
 
 // REQUIRES: cxxabi

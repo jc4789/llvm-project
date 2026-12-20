@@ -11,7 +11,7 @@ define zeroext i1 @test_bool() {
 }
 
 ; Here, there's more zero extension to be done between the call and the return,
-; so a tail call is impossible (well, according to current Tsuki practice
+; so a tail call is impossible (well, according to current Clang practice
 ; anyway. The AMD64 ABI isn't crystal clear on the matter).
 ; FIXME: The high 24 bits returned from test_i32 are undefined; do tail call!
 declare zeroext i32 @give_i32()

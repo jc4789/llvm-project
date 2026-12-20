@@ -5,7 +5,7 @@
 ;   const int gv1 __attribute__((section("maps")));
 ;   const int gv2 __attribute__((section("maps"))) = 5;
 ; Compilation flag:
-;   tsuki -target bpf -O2 -g -S -emit-llvm test.c
+;   clang -target bpf -O2 -g -S -emit-llvm test.c
 
 @gv2 = dso_local local_unnamed_addr constant i32 5, section "maps", align 4, !dbg !0
 @gv1 = dso_local local_unnamed_addr constant i32 0, section "maps", align 4, !dbg !6
@@ -59,7 +59,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "gv2", scope: !2, file: !3, line: 2, type: !8, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 8.0.20181009 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 8.0.20181009 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "test.c", directory: "/home/yhs/work/tests/llvm/bug")
 !4 = !{}
 !5 = !{!0, !6}
@@ -70,4 +70,4 @@
 !10 = !{i32 2, !"Dwarf Version", i32 4}
 !11 = !{i32 2, !"Debug Info Version", i32 3}
 !12 = !{i32 1, !"wchar_size", i32 4}
-!13 = !{!"tsuki version 8.0.20181009 "}
+!13 = !{!"clang version 8.0.20181009 "}

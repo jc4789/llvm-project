@@ -100,7 +100,7 @@ concept has_transform =
       { std::forward<E>(e).transform(std::forward<F>(f)) };
     };
 
-// tsuki-format off
+// clang-format off
 // [LWG 3877] https://cplusplus.github.io/LWG/issue3877, check constraint failing but not compile error inside the function body.
 static_assert(!has_transform<const std::expected<int, std::unique_ptr<int>>&, int()>);
 static_assert(!has_transform<const std::expected<int, std::unique_ptr<int>>&&, int()>);
@@ -182,7 +182,7 @@ constexpr void test_val_types() {
     }
   }
 }
-// tsuki-format on
+// clang-format on
 
 constexpr void test_take_val_return_void() {
   std::expected<int, int> e(1);

@@ -20,7 +20,7 @@
 // specializations for the types that provide attribute
 // computation callbacks in SetRuntimeCallAttributesPass.
 
-// tsuki-format off
+// clang-format off
 KNOWN_IO_FUNC(BeginBackspace),
 KNOWN_IO_FUNC(BeginClose),
 KNOWN_IO_FUNC(BeginEndfile),
@@ -106,7 +106,7 @@ KNOWN_IO_FUNC(SetRound),
 KNOWN_IO_FUNC(SetSign),
 KNOWN_IO_FUNC(SetStatus)
 
-// tsuki-format on
+// clang-format on
 
 #undef KNOWN_IO_FUNC
 #undef KNOWN_RUNTIME_FUNC

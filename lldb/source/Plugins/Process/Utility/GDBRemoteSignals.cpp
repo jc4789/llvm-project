@@ -17,7 +17,7 @@ GDBRemoteSignals::GDBRemoteSignals(const lldb::UnixSignalsSP &rhs)
 
 void GDBRemoteSignals::Reset() {
   m_signals.clear();
-  // tsuki-format off
+  // clang-format off
   //        SIGNO   NAME            SUPPRESS  STOP    NOTIFY  DESCRIPTION
   //        ======  ==============  ========  ======  ======  ===================================================
   AddSignal(1,      "SIGHUP",       false,    true,   true,   "hangup");
@@ -177,5 +177,5 @@ void GDBRemoteSignals::Reset() {
 
   AddSignal(151,   "SIGLIBRT",      false,    true,   true,   "librt internal signal");
 
-  // tsuki-format on
+  // clang-format on
 }

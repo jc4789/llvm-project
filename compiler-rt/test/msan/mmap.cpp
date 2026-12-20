@@ -1,6 +1,6 @@
 // Test that mmap (without MAP_FIXED) always returns valid application addresses.
-// RUN: %tsukixx_msan -O0 %s -o %t && %run %t
-// RUN: %tsukixx_msan -O0 -fsanitize-memory-track-origins %s -o %t && %run %t
+// RUN: %clangxx_msan -O0 %s -o %t && %run %t
+// RUN: %clangxx_msan -O0 -fsanitize-memory-track-origins %s -o %t && %run %t
 
 #include <assert.h>
 #include <errno.h>

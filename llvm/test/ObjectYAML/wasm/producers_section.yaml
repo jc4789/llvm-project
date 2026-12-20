@@ -9,7 +9,7 @@ Sections:
       - Name:        C++
         Version:     C++11
     Tools:
-      - Name:        tsuki
+      - Name:        clang
         Version:     123
     SDKs:
       - Name:        emscripten
@@ -22,7 +22,7 @@ Sections:
 # CHECK:        - Name:        'C++'
 # CHECK:          Version:     'C++11'
 # CHECK:      Tools:
-# CHECK:        - Name:        tsuki
+# CHECK:        - Name:        clang
 # CHECK:          Version:     '123'
 # CHECK:      SDKs:
 # CHECK:        - Name:        emscripten

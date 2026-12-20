@@ -8,8 +8,8 @@
 // lose track of regular global symbols with a '_O' prefix
 // in this.
 
-// RUN: %tsuki_host -c -g -fno-common %s -o %t.o
-// RUN: %tsuki_host %t.o -o %t.out
+// RUN: %clang_host -c -g -fno-common %s -o %t.o
+// RUN: %clang_host %t.o -o %t.out
 // RUN: %lldb -b -x %t.out \
 // RUN:       -o "b 29" \
 // RUN:       -o "run" \

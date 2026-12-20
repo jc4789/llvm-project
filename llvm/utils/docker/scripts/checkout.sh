@@ -13,7 +13,7 @@ function show_usage() {
   cat << EOF
 Usage: checkout.sh [options]
 
-Checkout git sources into /tmp/tsuki-build/src. Used inside a docker container.
+Checkout git sources into /tmp/clang-build/src. Used inside a docker container.
 
 Available options:
   -h|--help           show this help message
@@ -89,12 +89,12 @@ function apply_cherrypicks() {
   popd
 }
 
-TSUKI_BUILD_DIR=/tmp/tsuki-build
+CLANG_BUILD_DIR=/tmp/clang-build
 
 # Get the sources from git.
 echo "Checking out sources from git"
-mkdir -p "$TSUKI_BUILD_DIR/src"
-CHECKOUT_DIR="$TSUKI_BUILD_DIR/src"
+mkdir -p "$CLANG_BUILD_DIR/src"
+CHECKOUT_DIR="$CLANG_BUILD_DIR/src"
 
 echo "Checking out https://github.com/llvm/llvm-project.git to $CHECKOUT_DIR"
 git clone -b "$LLVM_BRANCH" --single-branch \
@@ -115,7 +115,7 @@ CHECKSUMS_FILE="/tmp/checksums/checksums.txt"
 if [ -f "$CHECKSUMS_FILE" ]; then
   echo "Validating checksums for LLVM checkout..."
   python "$(dirname "$0")/llvm_checksum/llvm_checksum.py" -c "$CHECKSUMS_FILE" \
-    --partial --multi_dir "$TSUKI_BUILD_DIR/src"
+    --partial --multi_dir "$CLANG_BUILD_DIR/src"
 else
   echo "Skipping checksumming checks..."
 fi

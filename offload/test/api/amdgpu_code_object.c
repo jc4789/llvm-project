@@ -1,4 +1,4 @@
-// RUN: %libomptarget-compile-amdgcn-amd-amdhsa -Xtsuki \
+// RUN: %libomptarget-compile-amdgcn-amd-amdhsa -Xclang \
 // RUN:   -mcode-object-version=5
 // RUN:   %libomptarget-run-amdgcn-amd-amdhsa | %fcheck-amdgcn-amd-amdhsa
 

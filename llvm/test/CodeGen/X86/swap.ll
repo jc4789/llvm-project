@@ -158,7 +158,7 @@ entry:
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 9.0.0 (trunk 352631) (llvm/trunk 352632)"}
+!1 = !{!"clang version 9.0.0 (trunk 352631) (llvm/trunk 352632)"}
 !2 = !{i64 0, i64 16, !3}
 !3 = !{!4, !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

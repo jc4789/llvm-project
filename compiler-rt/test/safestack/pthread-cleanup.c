@@ -1,4 +1,4 @@
-// RUN: %tsuki_safestack %s -pthread -o %t
+// RUN: %clang_safestack %s -pthread -o %t
 // RUN: %run %t 0
 // RUN: not --crash %run %t 1
 

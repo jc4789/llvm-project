@@ -256,7 +256,7 @@ static NOINLINE void force_interface_symbols() {
   volatile int fake_condition = 0;  // prevent dead condition elimination.
   // __asan_report_* functions are noreturn, so we need a switch to prevent
   // the compiler from removing any of them.
-  // tsuki-format off
+  // clang-format off
   switch (fake_condition) {
     case 1: __asan_report_load1(0); break;
     case 2: __asan_report_load2(0); break;
@@ -310,7 +310,7 @@ static NOINLINE void force_interface_symbols() {
     case 51: __asan_set_shadow_f5(0, 0); break;
     case 52: __asan_set_shadow_f8(0, 0); break;
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 static void asan_atexit() {

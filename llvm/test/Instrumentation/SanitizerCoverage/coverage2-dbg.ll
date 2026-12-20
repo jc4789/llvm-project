@@ -7,7 +7,7 @@
 ; 2:     if (a)
 ; 3:         *a = 0;
 ; 4: }
-; tsuki++ if.cc -O3 -g -S -emit-llvm
+; clang++ if.cc -O3 -g -S -emit-llvm
 ; and add sanitize_address to @_Z3fooPi
 
 
@@ -47,7 +47,7 @@ attributes #1 = { nounwind readnone }
 !llvm.module.flags = !{!12, !13}
 !llvm.ident = !{!14}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "tsuki version 3.6.0 (217079)", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !2, globals: !2, imports: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, producer: "clang version 3.6.0 (217079)", isOptimized: true, emissionKind: FullDebug, file: !1, enums: !2, retainedTypes: !2, globals: !2, imports: !2)
 !1 = !DIFile(filename: "if.cc", directory: "FOO")
 !2 = !{}
 !4 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooPi", line: 1, isLocal: false, isDefinition: true, virtualIndex: 6, flags: DIFlagPrototyped, isOptimized: true, unit: !0, scopeLine: 1, file: !1, scope: !5, type: !6, retainedNodes: !10)
@@ -60,7 +60,7 @@ attributes #1 = { nounwind readnone }
 !11 = !DILocalVariable(name: "a", line: 1, arg: 1, scope: !4, file: !5, type: !8)
 !12 = !{i32 2, !"Dwarf Version", i32 4}
 !13 = !{i32 2, !"Debug Info Version", i32 3}
-!14 = !{!"tsuki version 3.6.0 (217079)"}
+!14 = !{!"clang version 3.6.0 (217079)"}
 !15 = !DILocation(line: 1, column: 15, scope: !4)
 !16 = !DILocation(line: 2, column: 7, scope: !17)
 !17 = distinct !DILexicalBlock(line: 2, column: 7, file: !1, scope: !4)

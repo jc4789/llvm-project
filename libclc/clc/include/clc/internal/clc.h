@@ -9,11 +9,11 @@
 #ifndef __CLC_INTERNAL_CLC_H_
 #define __CLC_INTERNAL_CLC_H_
 
-#ifndef cl_tsuki_storage_class_specifiers
-#error Implementation requires cl_tsuki_storage_class_specifiers extension!
+#ifndef cl_clang_storage_class_specifiers
+#error Implementation requires cl_clang_storage_class_specifiers extension!
 #endif
 
-#pragma OPENCL EXTENSION cl_tsuki_storage_class_specifiers : enable
+#pragma OPENCL EXTENSION cl_clang_storage_class_specifiers : enable
 
 #ifdef cl_khr_fp64
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable

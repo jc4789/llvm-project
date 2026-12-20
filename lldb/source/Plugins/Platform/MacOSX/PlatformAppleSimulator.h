@@ -96,9 +96,9 @@ public:
                          ProcessInstanceInfoList &process_infos) override;
 
   void
-  AddTsukiModuleCompilationOptions(Target *target,
+  AddClangModuleCompilationOptions(Target *target,
                                    std::vector<std::string> &options) override {
-    return PlatformDarwin::AddTsukiModuleCompilationOptionsForSDKType(
+    return PlatformDarwin::AddClangModuleCompilationOptionsForSDKType(
         target, options, m_sdk_type);
   }
 

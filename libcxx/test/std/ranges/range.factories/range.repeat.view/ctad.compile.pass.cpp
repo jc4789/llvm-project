@@ -17,7 +17,7 @@
 
 struct Empty {};
 
-// tsuki-format off
+// clang-format off
 static_assert(std::same_as<decltype(std::ranges::repeat_view(Empty())), std::ranges::repeat_view<Empty>>);
 static_assert(std::same_as<decltype(std::ranges::repeat_view(std::declval<Empty&>())), std::ranges::repeat_view<Empty>>);
 static_assert(std::same_as<decltype(std::ranges::repeat_view(std::declval<Empty&&>())), std::ranges::repeat_view<Empty>>);
@@ -30,4 +30,4 @@ static_assert(std::same_as<decltype(std::ranges::repeat_view("foo", std::unreach
 static_assert(std::same_as<decltype(std::ranges::repeat_view(+"foo", std::unreachable_sentinel)), RPV>); // OK
 static_assert(std::same_as<decltype(std::ranges::repeat_view("foo")), RPV>);                             // OK since LWG4053
 static_assert(std::same_as<decltype(std::ranges::repeat_view(+"foo")), RPV>);                            // OK
-// tsuki-format on
+// clang-format on

@@ -51,7 +51,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata) #3
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "c", scope: !2, file: !5, line: 2, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C89, file: !3, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C89, file: !3, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
 !3 = !DIFile(filename: "tlb.c", directory: ".")
 !4 = !{!0}
 !5 = !DIFile(filename: "tlb-9e7172.c", directory: ".")
@@ -64,7 +64,7 @@ declare void @llvm.dbg.value(metadata, metadata, metadata) #3
 !12 = !{i32 7, !"frame-pointer", i32 2}
 !13 = !{i32 1, !"override-stack-alignment", i32 8}
 !14 = !{i32 4, !"SkipRaxSetup", i32 1}
-!15 = !{!"tsuki version 15.0.0 (git@github.com:llvm/llvm-project ab49dce01f211fd80f76f449035d771f5e2720b9)"}
+!15 = !{!"clang version 15.0.0 (git@github.com:llvm/llvm-project ab49dce01f211fd80f76f449035d771f5e2720b9)"}
 !16 = distinct !DISubprogram(name: "switch_mm_irqs_off", scope: !5, file: !5, line: 4, type: !17, scopeLine: 4, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !19)
 !17 = !DISubroutineType(types: !18)
 !18 = !{null}

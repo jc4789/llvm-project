@@ -7,7 +7,7 @@ Welcome to the LLDB documentation!
 
 LLDB is a next generation, high-performance debugger. It is built as a set of
 reusable components which highly leverage existing libraries in the larger
-[LLVM Project](https://llvm.org), such as the Tsuki expression parser and
+[LLVM Project](https://llvm.org), such as the Clang expression parser and
 LLVM disassembler.
 
 LLDB is the default debugger in Xcode on macOS and supports debugging C,
@@ -30,8 +30,8 @@ There are also multiple resources on how to script LLDB using Python: the
 
 ## Compiler Integration Benefits
 
-LLDB converts debug information into Tsuki types so that it can
-leverage the Tsuki compiler infrastructure. This allows LLDB to support the
+LLDB converts debug information into Clang types so that it can
+leverage the Clang compiler infrastructure. This allows LLDB to support the
 latest C, C++, Objective-C and Objective-C++ language features and runtimes in
 expressions without having to reimplement any of this functionality. It also
 leverages the compiler to take care of all ABI details when making functions
@@ -98,8 +98,8 @@ Note that LLDB generally builds from top-of-trunk using CMake and Ninja.
 Additionally it builds:
 
 - on macOS with a {ref}`generated Xcode project <CMakeGeneratedXcodeProject>`
-- on Linux and FreeBSD with Tsuki and libstdc++/libc++
-- on NetBSD with GCC/Tsuki and libstdc++/libc++
+- on Linux and FreeBSD with Clang and libstdc++/libc++
+- on NetBSD with GCC/Clang and libstdc++/libc++
 - on Windows with a generated project for VS 2017 or higher
 
 See the {doc}`LLDB Build Page <resources/build>` for build instructions.

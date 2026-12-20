@@ -1720,16 +1720,16 @@ instrumentIndirectCall(uint64_t Target, uint64_t IndCallID) {
 extern "C" __attribute((naked)) void __bolt_instr_indirect_call()
 {
 #if defined(__aarch64__)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "ldp x0, x1, [sp, #272]\n"
                        "bl instrumentIndirectCall\n"
                        RESTORE_ALL
                        "ret\n"
                        :::);
-  // tsuki-format on
+  // clang-format on
 #elif defined(__riscv)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(
                       SAVE_ALL
                       "ld x10, 288(sp)\n"
@@ -1738,9 +1738,9 @@ extern "C" __attribute((naked)) void __bolt_instr_indirect_call()
                       RESTORE_ALL
                       "ret\n"
                       :::);
-  // tsuki-format on
+  // clang-format on
 #else
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "mov 0xa0(%%rsp), %%rdi\n"
                        "mov 0x98(%%rsp), %%rsi\n"
@@ -1748,23 +1748,23 @@ extern "C" __attribute((naked)) void __bolt_instr_indirect_call()
                        RESTORE_ALL
                        "ret\n"
                        :::);
-  // tsuki-format on
+  // clang-format on
 #endif
 }
 
 extern "C" __attribute((naked)) void __bolt_instr_indirect_tailcall()
 {
 #if defined(__aarch64__)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "ldp x0, x1, [sp, #272]\n"
                        "bl instrumentIndirectCall\n"
                        RESTORE_ALL
                        "ret\n"
                        :::);
-  // tsuki-format on
+  // clang-format on
 #elif defined(__riscv)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                       "ld x10, 288(sp)\n"
                       "ld x11, 296(sp)\n"
@@ -1772,9 +1772,9 @@ extern "C" __attribute((naked)) void __bolt_instr_indirect_tailcall()
                       RESTORE_ALL
                       "ret\n"
                       :::);
-  // tsuki-format on
+  // clang-format on
 #else
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "mov 0x98(%%rsp), %%rdi\n"
                        "mov 0x90(%%rsp), %%rsi\n"
@@ -1782,7 +1782,7 @@ extern "C" __attribute((naked)) void __bolt_instr_indirect_tailcall()
                        RESTORE_ALL
                        "ret\n"
                        :::);
-  // tsuki-format on
+  // clang-format on
 #endif
 }
 
@@ -1790,7 +1790,7 @@ extern "C" __attribute((naked)) void __bolt_instr_indirect_tailcall()
 extern "C" __attribute((naked)) void __bolt_instr_start()
 {
 #if defined(__aarch64__)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "bl __bolt_instr_setup\n"
                        RESTORE_ALL
@@ -1798,9 +1798,9 @@ extern "C" __attribute((naked)) void __bolt_instr_start()
                        "add x16, x16, #:lo12:__bolt_start_trampoline\n"
                        "br x16\n"
                        :::);
-  // tsuki-format on
+  // clang-format on
 #elif defined(__riscv)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(
                       SAVE_ALL
                       "jal x1, __bolt_instr_setup\n"
@@ -1809,31 +1809,31 @@ extern "C" __attribute((naked)) void __bolt_instr_start()
                       "auipc x5, %%pcrel_hi(__bolt_start_trampoline)\n"
                       "jalr x0, %%pcrel_lo(setup_symbol)(x5)\n"
                       :::);
-  // tsuki-format on
+  // clang-format on
 #else
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "call __bolt_instr_setup\n"
                        RESTORE_ALL
                        "jmp __bolt_start_trampoline\n"
                        :::);
-  // tsuki-format on
+  // clang-format on
 #endif
 }
 
 /// This is hooking into ELF's DT_FINI
 extern "C" void __bolt_instr_fini() {
 #if defined(__aarch64__)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(SAVE_ALL
                        "adrp x16, __bolt_fini_trampoline\n"
                        "add x16, x16, #:lo12:__bolt_fini_trampoline\n"
                        "blr x16\n"
                        RESTORE_ALL
                        :::);
-  // tsuki-format on
+  // clang-format on
 #elif defined(__riscv)
-  // tsuki-format off
+  // clang-format off
   __asm__ __volatile__(
                       SAVE_ALL
                       "fini_symbol:\n"
@@ -1841,7 +1841,7 @@ extern "C" void __bolt_instr_fini() {
                       "jalr x1, %%pcrel_lo(fini_symbol)(x5)\n"
                       RESTORE_ALL
                       :::);
-  // tsuki-format on
+  // clang-format on
 #else
   __asm__ __volatile__("call __bolt_fini_trampoline\n" :::);
 #endif

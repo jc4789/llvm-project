@@ -1,5 +1,5 @@
 // https://github.com/llvm/llvm-project/issues/163369
-// RUN: %tsuki_tsan %s -o %t && %run %t
+// RUN: %clang_tsan %s -o %t && %run %t
 
 #if __x86_64__
 __attribute__((target_clones("avx,default")))

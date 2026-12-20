@@ -1,5 +1,5 @@
-// RUN: %tsuki_dfsan -fno-sanitize=dataflow -DCALLOC -c %s -o %t-calloc.o
-// RUN: %tsuki_dfsan %s %t-calloc.o -o %t
+// RUN: %clang_dfsan -fno-sanitize=dataflow -DCALLOC -c %s -o %t-calloc.o
+// RUN: %clang_dfsan %s %t-calloc.o -o %t
 // RUN: %run %t
 //
 // Tests that calling mmap() during during dfsan initialization works.

@@ -21,32 +21,32 @@ Many of the build configurations mentioned on this documentation page can be
 utilized by using a CMake cache. A CMake cache is essentially a configuration
 file that sets the necessary flags for a specific build configuration.
 
-The caches for Tsuki are located in {code}`/tsuki/cmake/caches` within the
+The caches for Clang are located in {code}`/clang/cmake/caches` within the
 monorepo. They can be passed to CMake using the {code}`-C` flag as demonstrated
 in the examples below along with additional configuration flags.
 
 The caches for Flang are located in {code}`/flang/cmake/caches` within the
 monorepo. They can be passed to CMake using the {code}`-C` flag as demonstrated
 in the examples below along with additional configuration flags. Due to the
-Flang's heavy reliance on Tsuki, these caches ensure equal handling of Flang
-and Tsuki, resulting in both being built within the same arrangement.
+Flang's heavy reliance on Clang, these caches ensure equal handling of Flang
+and Clang, resulting in both being built within the same arrangement.
 
 ## Bootstrap Builds
 
-The Tsuki CMake build system supports bootstrap (aka multi-stage) builds. At a
+The Clang CMake build system supports bootstrap (aka multi-stage) builds. At a
 high level, a multi-stage build is a chain of builds that pass data from one
 stage into the next. The most common and simple version of this is a traditional
 bootstrap build.
 
-In a simple two-stage bootstrap build, we build tsuki using the system compiler,
-then use that just-built tsuki to build tsuki again. In CMake this simplest form
+In a simple two-stage bootstrap build, we build clang using the system compiler,
+then use that just-built clang to build clang again. In CMake this simplest form
 of a bootstrap build can be configured with a single option,
-`TSUKI_ENABLE_BOOTSTRAP`.
+`CLANG_ENABLE_BOOTSTRAP`.
 
 ```console
 $ cmake -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DTSUKI_ENABLE_BOOTSTRAP=On \
-    -DLLVM_ENABLE_PROJECTS="tsuki" \
+    -DCLANG_ENABLE_BOOTSTRAP=On \
+    -DLLVM_ENABLE_PROJECTS="clang" \
     <path to source>/llvm
 $ ninja stage2
 ```
@@ -56,21 +56,21 @@ configurations for each stage. The next series of examples utilize CMake cache
 scripts to provide more complex options.
 
 By default, only a few CMake options will be passed between stages.
-The list, called \_BOOTSTRAP_DEFAULT_PASSTHROUGH, is defined in `tsuki/CMakeLists.txt`.
-To force the passing of the variables between stages, use the `-DTSUKI_BOOTSTRAP_PASSTHROUGH`
+The list, called \_BOOTSTRAP_DEFAULT_PASSTHROUGH, is defined in `clang/CMakeLists.txt`.
+To force the passing of the variables between stages, use the `-DCLANG_BOOTSTRAP_PASSTHROUGH`
 CMake option, each variable separated by a ";". For example:
 
 ```console
 $ cmake -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DTSUKI_ENABLE_BOOTSTRAP=On \
-    -DTSUKI_BOOTSTRAP_PASSTHROUGH="CMAKE_INSTALL_PREFIX;CMAKE_VERBOSE_MAKEFILE" \
-    -DLLVM_ENABLE_PROJECTS="tsuki" \
+    -DCLANG_ENABLE_BOOTSTRAP=On \
+    -DCLANG_BOOTSTRAP_PASSTHROUGH="CMAKE_INSTALL_PREFIX;CMAKE_VERBOSE_MAKEFILE" \
+    -DLLVM_ENABLE_PROJECTS="clang" \
     <path to source>/llvm
 $ ninja stage2
 ```
 
 CMake options starting with `BOOTSTRAP_` will be passed only to the stage2 build.
-This gives the opportunity to use Tsuki-specific build flags.
+This gives the opportunity to use Clang-specific build flags.
 For example, the following CMake call will enable `-fno-addrsig` only during
 the stage2 build for C and C++.
 
@@ -78,31 +78,31 @@ the stage2 build for C and C++.
 $ cmake [..]  -DBOOTSTRAP_CMAKE_CXX_FLAGS='-fno-addrsig' -DBOOTSTRAP_CMAKE_C_FLAGS='-fno-addrsig' [..]
 ```
 
-The tsuki build system refers to builds as stages. A stage1 build is a standard
+The clang build system refers to builds as stages. A stage1 build is a standard
 build using the compiler installed on the host, and a stage2 build is built
 using the stage1 compiler. This nomenclature holds up to more stages too. In
 general, a stage\*n\* build is built using the output from stage\*n-1\*.
 
-## Apple Tsuki Builds (A More Complex Bootstrap)
+## Apple Clang Builds (A More Complex Bootstrap)
 
-Apple's Tsuki builds are a slightly more complicated example of the simple
-bootstrapping scenario. Apple Tsuki is built using a 2-stage build.
+Apple's Clang builds are a slightly more complicated example of the simple
+bootstrapping scenario. Apple Clang is built using a 2-stage build.
 
 The stage1 compiler is a host-only compiler with some options set. The stage1
 compiler is a balance of optimization vs build time because it is a throwaway.
 The stage2 compiler is the fully optimized compiler intended to ship to users.
 
 Setting up these compilers requires a lot of options. To simplify the
-configuration, the Apple Tsuki build settings are contained in CMake Cache files.
-You can build an Apple Tsuki compiler using the following commands:
+configuration, the Apple Clang build settings are contained in CMake Cache files.
+You can build an Apple Clang compiler using the following commands:
 
 ```console
-$ cmake -G Ninja -C <path to source>/tsuki/cmake/caches/Apple-stage1.cmake <path to source>/llvm
+$ cmake -G Ninja -C <path to source>/clang/cmake/caches/Apple-stage1.cmake <path to source>/llvm
 $ ninja stage2-distribution
 ```
 
 This CMake invocation configures the stage1 host compiler, and sets
-`TSUKI_BOOTSTRAP_CMAKE_ARGS` to pass the Apple-stage2.cmake cache script to the
+`CLANG_BOOTSTRAP_CMAKE_ARGS` to pass the Apple-stage2.cmake cache script to the
 stage2 configuration step.
 
 When you build the stage2-distribution target it builds the minimal stage1
@@ -116,8 +116,8 @@ build configurations.
 ## Multi-stage PGO
 
 Profile-Guided Optimization (PGO) is a really great way to optimize the code
-tsuki generates. Our multi-stage PGO builds are a workflow for generating PGO
-profiles that can be used to optimize tsuki.
+clang generates. Our multi-stage PGO builds are a workflow for generating PGO
+profiles that can be used to optimize clang.
 
 At a high level, the way PGO works is that you build an instrumented compiler,
 then you run the instrumented compiler against sample source files. While the
@@ -130,11 +130,11 @@ Our `PGO.cmake` cache automates that whole process. You can use it for
 configuration with CMake with the following command:
 
 ```console
-$ cmake -G Ninja -C <path to source>/tsuki/cmake/caches/PGO.cmake \
+$ cmake -G Ninja -C <path to source>/clang/cmake/caches/PGO.cmake \
     <path to source>/llvm
 ```
 
-Similarly, to build optimized Flang (along with Tsuki), you can use the
+Similarly, to build optimized Flang (along with Clang), you can use the
 following command:
 
 ```console
@@ -150,7 +150,7 @@ optimizations. For example, to run a CMake configuration for a PGO build
 that also enables ThinLTO, use the following command:
 
 ```console
-$ cmake -G Ninja -C <path to source>/tsuki/cmake/caches/PGO.cmake \
+$ cmake -G Ninja -C <path to source>/clang/cmake/caches/PGO.cmake \
     -DPGO_INSTRUMENT_LTO=Thin \
     <path to source>/llvm
 ```
@@ -159,33 +159,33 @@ By default, the compiler will generate profile data by compiling a simple
 hello world program.  You can also configure the use of an external
 project for generating profile data that may be a better fit for your
 use case. The project you specify must either be a lit test suite
-(use the `TSUKI_PGO_TRAINING_DATA` option) or a CMake project (use the
-`TSUKI_PERF_TRAINING_DATA_SOURCE_DIR` option).
+(use the `CLANG_PGO_TRAINING_DATA` option) or a CMake project (use the
+`CLANG_PERF_TRAINING_DATA_SOURCE_DIR` option).
 
 For example, if you wanted to use the
 [LLVM Test Suite](https://github.com/llvm/llvm-test-suite/) to generate
 profile data you would use the following command:
 
 ```console
-$ cmake -G Ninja -C <path to source>/tsuki/cmake/caches/PGO.cmake \
-     -DBOOTSTRAP_TSUKI_PGO_TRAINING_DATA_SOURCE_DIR=<path to llvm-test-suite> \
-     -DBOOTSTRAP_TSUKI_PGO_TRAINING_DEPS=runtimes
+$ cmake -G Ninja -C <path to source>/clang/cmake/caches/PGO.cmake \
+     -DBOOTSTRAP_CLANG_PGO_TRAINING_DATA_SOURCE_DIR=<path to llvm-test-suite> \
+     -DBOOTSTRAP_CLANG_PGO_TRAINING_DEPS=runtimes
 ```
 
-Similarly, to build optimized Flang (along with Tsuki), you can use the
+Similarly, to build optimized Flang (along with Clang), you can use the
 following command:
 
 ```console
 $ cmake -G Ninja -C <path to source>/flang/cmake/caches/PGO.cmake \
-     -DBOOTSTRAP_TSUKI_PGO_TRAINING_DATA_SOURCE_DIR=<path to llvm-test-suite> \
-     -DBOOTSTRAP_TSUKI_PGO_TRAINING_DEPS=runtimes \
+     -DBOOTSTRAP_CLANG_PGO_TRAINING_DATA_SOURCE_DIR=<path to llvm-test-suite> \
+     -DBOOTSTRAP_CLANG_PGO_TRAINING_DEPS=runtimes \
      -DBOOTSTRAP_FLANG_PGO_TRAINING_DATA_SOURCE_DIR=<path to llvm-test-suite> \
      -DBOOTSTRAP_FLANG_PGO_TRAINING_DATA_SOURCE_CMAKE_ARGS="-DTEST_SUITE_SUBDIRS=Fortran" \
      -DBOOTSTRAP_FLANG_PGO_TRAINING_DEPS=runtimes
 ```
 
 The `BOOTSTRAP_` prefix tells CMake to pass the variables on to the instrumented
-stage two build.  And the `TSUKI_PGO_TRAINING_DEPS` option lets you specify
+stage two build.  And the `CLANG_PGO_TRAINING_DEPS` option lets you specify
 additional build targets to build before building the external project.  The
 LLVM Test Suite requires compiler-rt to build, so we need to add the
 `runtimes` target as a dependency.
@@ -200,34 +200,34 @@ $ ninja stage2-instrumented-generate-profdata
 ```
 
 If you let that run for a few hours or so, it will place a profdata file in your
-build directory. This takes a really long time because it builds tsuki twice,
+build directory. This takes a really long time because it builds clang twice,
 and you *must* have compiler-rt in your build tree.
 
 This process uses any source files under the perf-training directory as training
 data as long as the source files are marked up with LIT-style `RUN` lines.
 
-After it finishes you can use `find . -name tsuki.profdata` to find it, but it
+After it finishes you can use `find . -name clang.profdata` to find it, but it
 should be at a path something like:
 
 ```console
-<build dir>/tools/tsuki/stage2-instrumented-bins/utils/perf-training/tsuki.profdata
+<build dir>/tools/clang/stage2-instrumented-bins/utils/perf-training/clang.profdata
 ```
 
 For Flang the profile data should be at a path something like:
 
 ```console
-<build dir>/tools/tsuki/stage2-instrumented-bins/flang.profdata
+<build dir>/tools/clang/stage2-instrumented-bins/flang.profdata
 ```
 
 You can feed that file into the `LLVM_PROFDATA_FILE` option when you build your
 optimized compiler.
 
 It may be necessary to build additional targets before running perf training, such as
-builtins and runtime libraries. You can use the `TSUKI_PGO_TRAINING_DEPS` CMake
+builtins and runtime libraries. You can use the `CLANG_PGO_TRAINING_DEPS` CMake
 variable for that purpose:
 
 ```cmake
-set(TSUKI_PGO_TRAINING_DEPS builtins runtimes CACHE STRING "")
+set(CLANG_PGO_TRAINING_DEPS builtins runtimes CACHE STRING "")
 ```
 
 Similarly, for Flang you can make use of `FLANG_PGO_TRAINING_DEPS`:
@@ -248,7 +248,7 @@ The PGO cache generates the following additional targets:
 
 **stage2-instrumented-generate-profdata**
 : Depends on stage2-instrumented and will use the instrumented compiler to
-  generate profdata based on the training files in `tsuki/utils/perf-training`
+  generate profdata based on the training files in `clang/utils/perf-training`
 
 **stage2**
 : Depends on stage2-instrumented-generate-profdata and will use the stage1
@@ -257,8 +257,8 @@ The PGO cache generates the following additional targets:
 **stage2-check-llvm**
 : Depends on stage2 and runs check-llvm using the stage2 compiler.
 
-**stage2-check-tsuki**
-: Depends on stage2 and runs check-tsuki using the stage2 compiler.
+**stage2-check-clang**
+: Depends on stage2 and runs check-clang using the stage2 compiler.
 
 **stage2-check-flang**
   Depends on stage2 and runs check-flang using the stage2 compiler (when using
@@ -278,29 +278,29 @@ The PGO cache generates the following additional targets:
 post-link by profiling them at runtime and then using that information to
 optimize the layout of the final binary among other optimizations performed
 at the binary level. There are also CMake caches available to build
-LLVM/Tsuki with BOLT.
+LLVM/Clang with BOLT.
 
-To configure a single-stage build that builds LLVM/Tsuki and then optimizes
+To configure a single-stage build that builds LLVM/Clang and then optimizes
 it with BOLT, use the following CMake configuration:
 
 ```console
-$ cmake <path to source>/llvm -C <path to source>/tsuki/cmake/caches/BOLT.cmake
+$ cmake <path to source>/llvm -C <path to source>/clang/cmake/caches/BOLT.cmake
 ```
 
 Then, build the BOLT-optimized binary by running the following ninja command:
 
 ```console
-$ ninja tsuki-bolt
+$ ninja clang-bolt
 ```
 
-Similarly, to get both Flang and Tsuki optimized, use the following CMake
+Similarly, to get both Flang and Clang optimized, use the following CMake
 configuration:
 
 ```console
 $ cmake <path to source>/llvm -C <path to source>/flang/cmake/caches/BOLT.cmake
 ```
 
-Then, build the BOLT-optimized flang and tsuki binaries by running the following
+Then, build the BOLT-optimized flang and clang binaries by running the following
 ninja command:
 
 ```console
@@ -308,7 +308,7 @@ $ ninja flang-bolt
 ```
 
 If you're seeing errors in the build process, try building with a recent
-version of Tsuki/LLVM by setting the `CMAKE_C_COMPILER` and
+version of Clang/LLVM by setting the `CMAKE_C_COMPILER` and
 `CMAKE_CXX_COMPILER` flags to the appropriate values.
 
 It is also possible to use BOLT on top of PGO and (Thin)LTO for an even more
@@ -318,19 +318,19 @@ configuration command:
 
 ```console
 $ cmake -G Ninja <path to source>/llvm \
-    -C <path to source>/tsuki/cmake/caches/BOLT-PGO.cmake \
+    -C <path to source>/clang/cmake/caches/BOLT-PGO.cmake \
     -DBOOTSTRAP_LLVM_ENABLE_LLD=ON \
     -DBOOTSTRAP_BOOTSTRAP_LLVM_ENABLE_LLD=ON \
     -DPGO_INSTRUMENT_LTO=Thin
 ```
 
-Then, to build the final optimized binary, build the stage2-tsuki-bolt target:
+Then, to build the final optimized binary, build the stage2-clang-bolt target:
 
 ```console
-$ ninja stage2-tsuki-bolt
+$ ninja stage2-clang-bolt
 ```
 
-Similarly, to get both Flang and Tsuki optimized, use the following CMake
+Similarly, to get both Flang and Clang optimized, use the following CMake
 configuration:
 
 ```console
@@ -360,11 +360,11 @@ and build a compiler (stage1), then use that compiler to rebuild the sources
 this, you have a stage2 and stage3 compiler that should be bit-for-bit
 identical.
 
-You can perform one of these 3-stage builds with LLVM and tsuki using the
+You can perform one of these 3-stage builds with LLVM and clang using the
 following commands:
 
 ```console
-$ cmake -G Ninja -C <path to source>/tsuki/cmake/caches/3-stage.cmake <path to source>/llvm
+$ cmake -G Ninja -C <path to source>/clang/cmake/caches/3-stage.cmake <path to source>/llvm
 $ ninja stage3
 ```
 

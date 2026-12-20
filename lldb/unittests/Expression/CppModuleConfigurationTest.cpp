@@ -6,8 +6,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Plugins/ExpressionParser/Tsuki/CppModuleConfiguration.h"
-#include "Plugins/ExpressionParser/Tsuki/TsukiHost.h"
+#include "Plugins/ExpressionParser/Clang/CppModuleConfiguration.h"
+#include "Plugins/ExpressionParser/Clang/ClangHost.h"
 #include "TestingSupport/SubsystemRAII.h"
 #include "lldb/Host/FileSystem.h"
 #include "lldb/Host/HostInfo.h"
@@ -49,10 +49,10 @@ struct CppModuleConfigurationTest : public testing::Test {
 };
 } // namespace
 
-/// Returns the Tsuki resource include directory.
+/// Returns the Clang resource include directory.
 static std::string ResourceInc() {
   llvm::SmallString<256> resource_dir;
-  llvm::sys::path::append(resource_dir, GetTsukiResourceDir().GetPath(),
+  llvm::sys::path::append(resource_dir, GetClangResourceDir().GetPath(),
                           "include");
   return std::string(resource_dir);
 }

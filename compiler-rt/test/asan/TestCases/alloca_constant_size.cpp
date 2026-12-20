@@ -1,6 +1,6 @@
 // Regression test for https://github.com/google/sanitizers/issues/691
 
-// RUN: %tsukixx_asan -O0 %s -o %t -fstack-protector
+// RUN: %clangxx_asan -O0 %s -o %t -fstack-protector
 // RUN: %run %t 1 2>&1 | FileCheck %s
 // RUN: %run %t 2 2>&1 | FileCheck %s
 

@@ -14,7 +14,7 @@ _CLC_DEF _CLC_OVERLOAD void sub_group_barrier(cl_mem_fence_flags flags,
                                               memory_scope scope) {
   __CLC_MemorySemantics memory_semantics = __opencl_get_memory_semantics(flags);
   __clc_sub_group_barrier(memory_semantics,
-                          __opencl_get_tsuki_memory_scope(scope));
+                          __opencl_get_clang_memory_scope(scope));
 }
 
 _CLC_DEF _CLC_OVERLOAD void sub_group_barrier(cl_mem_fence_flags flags) {

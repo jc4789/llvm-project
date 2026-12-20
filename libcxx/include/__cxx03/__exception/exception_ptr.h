@@ -134,7 +134,7 @@ _LIBCPP_HIDE_FROM_ABI exception_ptr make_exception_ptr(_Ep __e) _NOEXCEPT {
 
 class _LIBCPP_EXPORTED_FROM_ABI exception_ptr {
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wunused-private-field")
+  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wunused-private-field")
   void* __ptr1_;
   void* __ptr2_;
   _LIBCPP_DIAGNOSTIC_POP

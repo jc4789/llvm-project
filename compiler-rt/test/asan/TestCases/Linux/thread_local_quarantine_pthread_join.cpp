@@ -1,7 +1,7 @@
 // Test how creating and joining a lot of threads making only a few allocations
 // each affect total quarantine (and overall heap) size.
 
-// RUN: %tsukixx_asan  %s -o %t
+// RUN: %clangxx_asan  %s -o %t
 // RUN: %env_asan_opts=thread_local_quarantine_size_kb=64:quarantine_size_mb=1:allocator_release_to_os_interval_ms=-1 %run %t 2>&1 | \
 // RUN:   FileCheck %s --allow-empty --check-prefix=CHECK-SMALL-LOCAL-CACHE-SMALL-OVERHEAD
 

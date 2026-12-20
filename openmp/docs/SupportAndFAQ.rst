@@ -13,7 +13,7 @@ Calls
 OpenMP in LLVM Technical Call
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
--   Development updates on OpenMP (and OpenACC) in the LLVM Project, including Tsuki, optimization, and runtime work.
+-   Development updates on OpenMP (and OpenACC) in the LLVM Project, including Clang, optimization, and runtime work.
 -   Join `OpenMP in LLVM Technical Call <https://bluejeans.com/544112769//webrtc>`__.
 -   Time: Weekly call on every Wednesday 7:00 AM Pacific time.
 -   Meeting minutes are `here <https://docs.google.com/document/d/1Tz8WFN13n7yJ-SCE0Qjqf9LmjGUw0dWO9Ts1ss4YOdg/edit>`__.
@@ -75,12 +75,12 @@ The compiled executable is dynamically linked against a host runtime, e.g.
 are found like any other dynamic library, by setting rpath or runpath on the
 executable, by setting ``LD_LIBRARY_PATH``, or by adding them to the system search.
 
-``libomptarget.so`` is only supported to work with the associated ``tsuki`` 
+``libomptarget.so`` is only supported to work with the associated ``clang`` 
 compiler. On systems with globally installed ``libomptarget.so`` this can be 
-problematic. For this reason it is recommended to use a `Tsuki configuration 
-file <https://tsuki.llvm.org/docs/UsersManual.html#configuration-files>`__ to 
+problematic. For this reason it is recommended to use a `Clang configuration 
+file <https://clang.llvm.org/docs/UsersManual.html#configuration-files>`__ to 
 automatically configure the environment. For example, store the following file 
-as ``openmp.cfg`` next to your ``tsuki`` executable.
+as ``openmp.cfg`` next to your ``clang`` executable.
 
 .. code-block:: text
 
@@ -103,14 +103,14 @@ In addition to those, there is a compiler runtime library called deviceRTL.
 This is compiled from mostly common code into an architecture specific
 bitcode library, e.g. ``libomptarget-nvptx-sm_70.bc``.
 
-Tsuki and the deviceRTL need to match closely as the interface between them
+Clang and the deviceRTL need to match closely as the interface between them
 changes frequently. Using both from the same monorepo checkout is strongly
 recommended.
 
 Unlike the host side which lets environment variables select components, the
-deviceRTL that is located in the tsuki lib directory is preferred. Only if
+deviceRTL that is located in the clang lib directory is preferred. Only if
 it is absent, the ``LIBRARY_PATH`` environment variable is searched to find a
-bitcode file with the right name. This can be overridden by passing a tsuki
+bitcode file with the right name. This can be overridden by passing a clang
 flag, ``--libomptarget-nvptx-bc-path`` or ``--libomptarget-amdgcn-bc-path``. That
 can specify a directory or an exact bitcode file to use.
 
@@ -125,13 +125,13 @@ For now, the answer is most likely *no*. Please see :ref:`build_offload_capable_
 
 .. _math_and_complex_in_target_regions:
 
-Q: Does Tsuki support `<math.h>` and `<complex.h>` operations in OpenMP target on GPUs?
+Q: Does Clang support `<math.h>` and `<complex.h>` operations in OpenMP target on GPUs?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Yes, LLVM/Tsuki allows math functions and complex arithmetic inside of OpenMP
+Yes, LLVM/Clang allows math functions and complex arithmetic inside of OpenMP
 target regions that are compiled for GPUs.
 
-Tsuki provides a set of wrapper headers that are found first when `math.h` and
+Clang provides a set of wrapper headers that are found first when `math.h` and
 `complex.h`, for C, `cmath` and `complex`, for C++, or similar headers are
 included by the application. These wrappers will eventually include the system
 version of the corresponding header file after setting up a target device
@@ -142,14 +142,14 @@ available in the target region regardless of the targeted device architecture.
 However, various functions may require specialized device versions, e.g.,
 `sin`, and others are only available on certain devices, e.g., `__umul64hi`. To
 provide "native" support for math and complex on the respective architecture,
-Tsuki will wrap the "native" math functions, e.g., as provided by the device
+Clang will wrap the "native" math functions, e.g., as provided by the device
 vendor, in an OpenMP begin/end declare variant. These functions will then be
 picked up instead of the host versions while host only variables and function
 definitions are still available. Complex arithmetic and functions are support
 through a similar mechanism. It is worth noting that this support requires
 `extensions to the OpenMP begin/end declare variant context selector
-<https://tsuki.llvm.org/docs/AttributeReference.html#pragma-omp-declare-variant>`__
-that are exposed through LLVM/Tsuki to the user as well.
+<https://clang.llvm.org/docs/AttributeReference.html#pragma-omp-declare-variant>`__
+that are exposed through LLVM/Clang to the user as well.
 
 Q: Can I use dynamically linked libraries with OpenMP offloading?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -165,12 +165,12 @@ Q: How to build an OpenMP offload capable compiler with an outdated host compile
 Enabling the OpenMP runtime will perform a two-stage build for you.
 If your host compiler is different from your system-wide compiler, you may need
 to set ``CMAKE_{C,CXX}_FLAGS`` like
-``--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/12`` so that tsuki will be
+``--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/12`` so that clang will be
 able to find the correct GCC toolchain in the second stage of the build.
 
 For example, if your system-wide GCC installation is too old to build LLVM and
 you would like to use a newer GCC, set ``--gcc-install-dir=``
-to inform tsuki of the GCC installation you would like to use in the second stage.
+to inform clang of the GCC installation you would like to use in the second stage.
 
 
 Q: What does 'Stack size for entry function cannot be statically determined' mean?
@@ -208,14 +208,14 @@ given that the necessary build tools are installed for both.
 
 .. code-block:: shell
 
-   tsuki example.c -fopenmp --offload-arch=gfx90a --offload-arch=sm_80
+   clang example.c -fopenmp --offload-arch=gfx90a --offload-arch=sm_80
 
 If just given the architectures we should be able to infer the triples,
 otherwise we can specify them manually.
 
 .. code-block:: shell
 
-   tsuki example.c -fopenmp -fopenmp-targets=amdgcn-amd-amdhsa,nvptx64-nvidia-cuda \
+   clang example.c -fopenmp -fopenmp-targets=amdgcn-amd-amdhsa,nvptx64-nvidia-cuda \
       -Xopenmp-target=amdgcn-amd-amdhsa --offload-arch=gfx90a \
       -Xopenmp-target=nvptx64-nvidia-cuda --offload-arch=sm_80
 
@@ -224,16 +224,16 @@ architectures, only the images used by the executable will be extracted.
 
 .. code-block:: shell
 
-   tsuki example.c -fopenmp --offload-arch=gfx90a,gfx90a,sm_70,sm_80 -c
+   clang example.c -fopenmp --offload-arch=gfx90a,gfx90a,sm_70,sm_80 -c
    llvm-ar rcs libexample.a example.o
-   tsuki app.c -fopenmp --offload-arch=gfx90a -o app
+   clang app.c -fopenmp --offload-arch=gfx90a -o app
 
 The supported device images can be viewed using the ``--offloading`` option with
 ``llvm-objdump``.
 
 .. code-block:: shell
 
-   tsuki example.c -fopenmp --offload-arch=gfx90a --offload-arch=sm_80 -o example
+   clang example.c -fopenmp --offload-arch=gfx90a --offload-arch=sm_80 -o example
    llvm-objdump --offloading example
 
    a.out:  file format elf64-x86-64
@@ -266,20 +266,20 @@ linkable device image.
 
 .. code-block:: shell
 
-   tsuki++ openmp.cpp -fopenmp --offload-arch=sm_80 -c
-   tsuki++ cuda.cu --offload-new-driver --offload-arch=sm_80 -fgpu-rdc -c
-   tsuki++ openmp.o cuda.o --offload-link -o app
+   clang++ openmp.cpp -fopenmp --offload-arch=sm_80 -c
+   clang++ cuda.cu --offload-new-driver --offload-arch=sm_80 -fgpu-rdc -c
+   clang++ openmp.o cuda.o --offload-link -o app
 
 Q: Are libomptarget and plugins backward compatible?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 No. libomptarget and plugins are now built as LLVM libraries starting from LLVM
 15. Because LLVM libraries are not backward compatible, libomptarget and plugins
-are not as well. Given that fact, the interfaces between 1) the Tsuki compiler
-and libomptarget, 2) the Tsuki compiler and device runtime library, and
+are not as well. Given that fact, the interfaces between 1) the Clang compiler
+and libomptarget, 2) the Clang compiler and device runtime library, and
 3) libomptarget and plugins are not guaranteed to be compatible with an earlier
 version. Users are responsible for ensuring compatibility when not using the
-Tsuki compiler and runtime libraries from the same build. Nevertheless, in order
+Clang compiler and runtime libraries from the same build. Nevertheless, in order
 to better support third-party libraries and toolchains that depend on existing
 libomptarget entry points, contributors are discouraged from making
 modifications to them.
@@ -297,7 +297,7 @@ with OpenMP.
 
 .. code-block:: shell
 
-   tsuki++ openmp.cpp -fopenmp --offload-arch=gfx90a -Xoffload-linker -lc
+   clang++ openmp.cpp -fopenmp --offload-arch=gfx90a -Xoffload-linker -lc
 
 For more information on how this is implemented in LLVM/OpenMP's offloading 
 runtime, refer to the `runtime documentation <libomptarget_libc>`_.

@@ -1,5 +1,5 @@
 // ppc64 was compiled from this source on a big-endian 64-bit PowerPC box
-// with just "tsuki -nostdlib":
+// with just "clang -nostdlib":
 int foo() { return 0; }
 int bar() { return foo(); }
 int _start() { return bar(); }

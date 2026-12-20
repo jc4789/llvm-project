@@ -1,6 +1,6 @@
 // REQUIRES: asserts
 //
-// RUN: %tsuki %cflags -march=armv8.3-a %s -o %t.exe
+// RUN: %clang %cflags -march=armv8.3-a %s -o %t.exe
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-pac-ret --no-threads \
 // RUN:    -debug-only bolt-pauth-scanner %t.exe 2>&1 | FileCheck -check-prefixes=CHECK,NOFPAC %s
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-pac-ret --no-threads --auth-traps-on-failure \

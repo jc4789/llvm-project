@@ -8,8 +8,8 @@
 
 #include "CPlusPlusNameParser.h"
 
-#include "tsuki/Basic/IdentifierTable.h"
-#include "tsuki/Basic/TokenKinds.h"
+#include "clang/Basic/IdentifierTable.h"
+#include "clang/Basic/TokenKinds.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/Support/Threading.h"
 #include <optional>
@@ -18,7 +18,7 @@ using namespace lldb;
 using namespace lldb_private;
 using ParsedFunction = lldb_private::CPlusPlusNameParser::ParsedFunction;
 using ParsedName = lldb_private::CPlusPlusNameParser::ParsedName;
-namespace tok = tsuki::tok;
+namespace tok = clang::tok;
 
 std::optional<ParsedFunction> CPlusPlusNameParser::ParseAsFunctionDefinition() {
   m_next_token_index = 0;
@@ -96,7 +96,7 @@ CPlusPlusNameParser::Bookmark CPlusPlusNameParser::SetBookmark() {
 
 size_t CPlusPlusNameParser::GetCurrentPosition() { return m_next_token_index; }
 
-tsuki::Token &CPlusPlusNameParser::Peek() {
+clang::Token &CPlusPlusNameParser::Peek() {
   assert(HasMoreTokens());
   return m_tokens[m_next_token_index];
 }
@@ -407,8 +407,8 @@ bool CPlusPlusNameParser::ConsumeOperator() {
 
   const auto &token = Peek();
 
-  // When tsuki generates debug info it adds template parameters to names.
-  // Since tsuki doesn't add a space between the name and the template parameter
+  // When clang generates debug info it adds template parameters to names.
+  // Since clang doesn't add a space between the name and the template parameter
   // in some cases we are not generating valid C++ names e.g.:
   //
   //   operator<<A::B>
@@ -420,11 +420,11 @@ bool CPlusPlusNameParser::ConsumeOperator() {
     // Make sure we have more tokens before attempting to look ahead one more.
     if (m_next_token_index + 1 < m_tokens.size()) {
       // Look ahead two tokens.
-      const tsuki::Token n_token = m_tokens[m_next_token_index + 1];
+      const clang::Token n_token = m_tokens[m_next_token_index + 1];
       // If we find `(`, `<` or `[` then this is indeed operator<< no need for
       // fix.
       if (!n_token.isOneOf(tok::l_paren, tok::less, tok::l_square)) {
-        tsuki::Token tmp_tok{};
+        clang::Token tmp_tok{};
         tmp_tok.startToken();
         tmp_tok.setLength(1);
         tmp_tok.setLocation(token.getLocation().getLocWithOffset(1));
@@ -456,7 +456,7 @@ bool CPlusPlusNameParser::ConsumeOperator() {
     Advance();                                                                 \
     break;
 #define OVERLOADED_OPERATOR_MULTI(Name, Spelling, Unary, Binary, MemberOnly)
-#include "tsuki/Basic/OperatorKinds.def"
+#include "clang/Basic/OperatorKinds.def"
 #undef OVERLOADED_OPERATOR
 #undef OVERLOADED_OPERATOR_MULTI
 
@@ -748,17 +748,17 @@ llvm::StringRef CPlusPlusNameParser::GetTextForRange(const Range &range) {
   assert(range.begin_index < range.end_index);
   assert(range.begin_index < m_tokens.size());
   assert(range.end_index <= m_tokens.size());
-  tsuki::Token &first_token = m_tokens[range.begin_index];
-  tsuki::Token &last_token = m_tokens[range.end_index - 1];
-  tsuki::SourceLocation start_loc = first_token.getLocation();
-  tsuki::SourceLocation end_loc = last_token.getLocation();
+  clang::Token &first_token = m_tokens[range.begin_index];
+  clang::Token &last_token = m_tokens[range.end_index - 1];
+  clang::SourceLocation start_loc = first_token.getLocation();
+  clang::SourceLocation end_loc = last_token.getLocation();
   unsigned start_pos = start_loc.getRawEncoding();
   unsigned end_pos = end_loc.getRawEncoding() + last_token.getLength();
   return m_text.take_front(end_pos).drop_front(start_pos);
 }
 
-static const tsuki::LangOptions &GetLangOptions() {
-  static tsuki::LangOptions g_options;
+static const clang::LangOptions &GetLangOptions() {
+  static clang::LangOptions g_options;
   static llvm::once_flag g_once_flag;
   llvm::call_once(g_once_flag, []() {
     g_options.LineComment = true;
@@ -776,7 +776,7 @@ static const tsuki::LangOptions &GetLangOptions() {
 static const llvm::StringMap<tok::TokenKind> &GetKeywordsMap() {
   static llvm::StringMap<tok::TokenKind> g_map{
 #define KEYWORD(Name, Flags) {llvm::StringRef(#Name), tok::kw_##Name},
-#include "tsuki/Basic/TokenKinds.def"
+#include "clang/Basic/TokenKinds.def"
 #undef KEYWORD
   };
   return g_map;
@@ -785,13 +785,13 @@ static const llvm::StringMap<tok::TokenKind> &GetKeywordsMap() {
 void CPlusPlusNameParser::ExtractTokens() {
   if (m_text.empty())
     return;
-  tsuki::Lexer lexer(tsuki::SourceLocation(), GetLangOptions(), m_text.data(),
+  clang::Lexer lexer(clang::SourceLocation(), GetLangOptions(), m_text.data(),
                      m_text.data(), m_text.data() + m_text.size());
   const auto &kw_map = GetKeywordsMap();
-  tsuki::Token token;
-  for (lexer.LexFromRawLexer(token); !token.is(tsuki::tok::eof);
+  clang::Token token;
+  for (lexer.LexFromRawLexer(token); !token.is(clang::tok::eof);
        lexer.LexFromRawLexer(token)) {
-    if (token.is(tsuki::tok::raw_identifier)) {
+    if (token.is(clang::tok::raw_identifier)) {
       auto it = kw_map.find(token.getRawIdentifier());
       if (it != kw_map.end()) {
         token.setKind(it->getValue());

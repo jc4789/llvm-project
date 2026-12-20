@@ -265,4 +265,4 @@ for.end30:                                        ; preds = %for.cond
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 8.0.0 (trunk 342834) (llvm/trunk 342856)"}
+!1 = !{!"clang version 8.0.0 (trunk 342834) (llvm/trunk 342856)"}

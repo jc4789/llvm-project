@@ -30,7 +30,7 @@ int main(int argc, char **argv) {
 
 // Produced from the assembler in
 // Shell/ScriptInterpreter/Python/Inputs/FormatterBytecode/formatter.py
-// tsuki-format off
+// clang-format off
 __attribute__((used, section(FORMATTER_SECTION)))
 unsigned char _MyOptional_type_summary[] =
         "\x01"             // version
@@ -48,4 +48,4 @@ unsigned char _MyOptional_type_summary[] =
         "\x0#\x16\x60\x5\x22\x5value#\x12\x60\x5#\x17\x60\x1,"
         "\x10\x6\x22\x4None\x10\x11\x1#\x0\x60\x1#R\x60\x10\x3# "
         "\x60\x10\x1\x2\x12\x12\x12\x12"; // summary function
-// tsuki-format on
+// clang-format on

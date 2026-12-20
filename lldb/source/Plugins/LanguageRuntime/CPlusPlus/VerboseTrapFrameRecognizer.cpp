@@ -10,7 +10,7 @@
 #include "lldb/Utility/LLDBLog.h"
 #include "lldb/Utility/Log.h"
 
-#include "tsuki/CodeGen/ModuleBuilder.h"
+#include "clang/CodeGen/ModuleBuilder.h"
 
 using namespace llvm;
 using namespace lldb;
@@ -96,7 +96,7 @@ VerboseTrapFrameRecognizer::RecognizeFrame(lldb::StackFrameSP frame_sp) {
     return {};
 
   auto maybe_trap_reason =
-      tsuki::CodeGen::DemangleTrapReasonInDebugInfo(func_name);
+      clang::CodeGen::DemangleTrapReasonInDebugInfo(func_name);
   if (!maybe_trap_reason.has_value()) {
     LLDB_LOGF(GetLog(LLDBLog::Unwind), "Failed to demangle '%s' as trap reason",
               func_name.str().c_str());
@@ -124,7 +124,7 @@ namespace lldb_private {
 void RegisterVerboseTrapFrameRecognizer(Process &process) {
   RegularExpressionSP module_regex_sp = nullptr;
   auto symbol_regex_sp = std::make_shared<RegularExpression>(
-      llvm::formatv("^{0}", TsukiTrapPrefix).str());
+      llvm::formatv("^{0}", ClangTrapPrefix).str());
 
   StackFrameRecognizerSP srf_recognizer_sp =
       std::make_shared<VerboseTrapFrameRecognizer>();

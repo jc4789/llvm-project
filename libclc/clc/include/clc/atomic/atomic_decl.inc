@@ -6,8 +6,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-// MemoryOrder is memory order supported by Tsuki __scoped_atomic* builtins.
-// MemoryScope is memory scope supported by Tsuki __scoped_atomic* builtins.
+// MemoryOrder is memory order supported by Clang __scoped_atomic* builtins.
+// MemoryScope is memory scope supported by Clang __scoped_atomic* builtins.
 
 #ifdef __CLC_SCALAR
 #if defined(__CLC_FPSIZE) || (__CLC_GENSIZE >= 32)

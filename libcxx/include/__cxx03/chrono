@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_CHRONO
 #define _LIBCPP___CXX03_CHRONO
 
-// tsuki-format off
+// clang-format off
 
 /*
     chrono synopsis
@@ -937,7 +937,7 @@ constexpr chrono::year                                  operator ""y(unsigned lo
 }  // std
 */
 
-// tsuki-format on
+// clang-format on
 
 #include <__cxx03/__config>
 

@@ -40,7 +40,7 @@ struct CopyConstructibleAndMoveConstructible {
   constexpr CopyConstructibleAndMoveConstructible(CopyConstructibleAndMoveConstructible&&)      = default;
 };
 
-// tsuki-format off
+// clang-format off
 void test() {
 
   // Test & overload
@@ -129,4 +129,4 @@ void test() {
 // expected-error-re@*:* 0-2{{call to deleted constructor of{{.*}}}}
 // expected-error-re@*:* 0-2{{call to deleted constructor of{{.*}}}}
 }
-// tsuki-format on
+// clang-format on

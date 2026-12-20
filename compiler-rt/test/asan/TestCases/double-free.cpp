@@ -1,11 +1,11 @@
-// RUN: %tsukixx_asan -O0 %s -o %t 2>&1
+// RUN: %clangxx_asan -O0 %s -o %t 2>&1
 // RUN: not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK --check-prefix=MALLOC-CTX
 
 // Also works if no malloc context is available.
 // RUN: %env_asan_opts=malloc_context_size=0:fast_unwind_on_malloc=0 not %run %t 2>&1 | FileCheck %s
 // RUN: %env_asan_opts=malloc_context_size=0:fast_unwind_on_malloc=1 not %run %t 2>&1 | FileCheck %s
 
-// RUN: %tsukixx_asan -O0 -fsanitize-recover=address %s -o %t 2>&1
+// RUN: %clangxx_asan -O0 -fsanitize-recover=address %s -o %t 2>&1
 // RUN: %env_asan_opts=halt_on_error=false %run %t 2>&1 | FileCheck %s --check-prefix CHECK-RECOVER
 // REQUIRES: stable-runtime
 

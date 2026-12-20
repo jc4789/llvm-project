@@ -121,7 +121,7 @@ class BSDArchivesTestCase(TestBase):
         self.check_frame_variable_errors(thread, error_strings)
 
     @skipIfRemote
-    @skipIf(compiler="tsuki", compiler_version=["<", "12.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "12.0"])
     def test_archive_specifications(self):
         """
         Create archives and make sure the information we get when retrieving

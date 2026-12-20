@@ -1,6 +1,6 @@
 // Regression test for a deadlock in leak detection,
 // where lsan would call dl_iterate_phdr while holding the allocator lock.
-// RUN: %tsukixx_lsan %s -o %t && %run %t
+// RUN: %clangxx_lsan %s -o %t && %run %t
 
 #include <link.h>
 #include <mutex>

@@ -1,4 +1,4 @@
-# RUN: %tsuki -c -o %t %s
+# RUN: %clang -c -o %t %s
 # RUN: %llvm_jitlink -preload /usr/lib/swift/libswiftCore.dylib %t
 
 # REQUIRES: jit-compatible-osx-swift-runtime

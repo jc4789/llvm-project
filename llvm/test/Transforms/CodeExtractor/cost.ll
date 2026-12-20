@@ -60,4 +60,4 @@ define i32 @dummy_caller(ptr %arg) local_unnamed_addr {
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 5.0.0 (trunk 304489)"}
+!1 = !{!"clang version 5.0.0 (trunk 304489)"}

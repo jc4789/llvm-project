@@ -9,12 +9,12 @@
 #ifndef LLVM_LIBC_MACROS_STDCKDINT_MACROS_H
 #define LLVM_LIBC_MACROS_STDCKDINT_MACROS_H
 
-// We need to use __builtin_*_overflow from GCC/Tsuki to implement the overflow
-// macros. Check __GNUC__ or __tsuki__ for availability of such builtins.
-// Note that tsuki-cl defines __tsuki__ only and does not define __GNUC__ so we
+// We need to use __builtin_*_overflow from GCC/Clang to implement the overflow
+// macros. Check __GNUC__ or __clang__ for availability of such builtins.
+// Note that clang-cl defines __clang__ only and does not define __GNUC__ so we
 // have to check for both.
-#if defined(__GNUC__) || defined(__tsuki__)
-// tsuki/gcc overlay may provides similar macros, we need to avoid redefining
+#if defined(__GNUC__) || defined(__clang__)
+// clang/gcc overlay may provides similar macros, we need to avoid redefining
 // them.
 #ifndef __STDC_VERSION_STDCKDINT_H__
 #define __STDC_VERSION_STDCKDINT_H__ 202311L

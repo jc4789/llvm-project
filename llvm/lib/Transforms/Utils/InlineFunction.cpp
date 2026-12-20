@@ -2230,7 +2230,7 @@ void llvm::updateProfileCallee(
   }
 }
 
-/// An operand bundle "tsuki.arc.attachedcall" on a call indicates the call
+/// An operand bundle "clang.arc.attachedcall" on a call indicates the call
 /// result is implicitly consumed by a call to retainRV or claimRV immediately
 /// after the call. This function inlines the retainRV/claimRV calls.
 ///
@@ -2242,7 +2242,7 @@ void llvm::updateProfileCallee(
 ///    is a claimRV call, a call to objc_release is emitted.
 ///
 /// 2. If there is a call in the callee return block that doesn't have operand
-///    bundle "tsuki.arc.attachedcall", the operand bundle on the original call
+///    bundle "clang.arc.attachedcall", the operand bundle on the original call
 ///    is transferred to the call in the callee.
 ///
 /// 3. Otherwise, a call to objc_retain is inserted if the call in the caller is
@@ -2298,11 +2298,11 @@ inlineRetainOrClaimRVCalls(CallBase &CB, objcarc::ARCInstKind RVCallKind,
         break;
 
       // If we've found an unannotated call that defines RetOpnd, add a
-      // "tsuki.arc.attachedcall" operand bundle.
+      // "clang.arc.attachedcall" operand bundle.
       Value *BundleArgs[] = {*objcarc::getAttachedARCFunction(&CB)};
-      OperandBundleDef OB("tsuki.arc.attachedcall", BundleArgs);
+      OperandBundleDef OB("clang.arc.attachedcall", BundleArgs);
       auto *NewCall = CallBase::addOperandBundle(
-          CI, LLVMContext::OB_tsuki_arc_attachedcall, OB, CI->getIterator());
+          CI, LLVMContext::OB_clang_arc_attachedcall, OB, CI->getIterator());
       NewCall->copyMetadata(*CI);
       CI->replaceAllUsesWith(NewCall);
       CI->eraseFromParent();
@@ -2606,7 +2606,7 @@ llvm::InlineResult llvm::CanInlineCallSite(const CallBase &CB,
       // ... and "funclet" operand bundles.
       if (Tag == LLVMContext::OB_funclet)
         continue;
-      if (Tag == LLVMContext::OB_tsuki_arc_attachedcall)
+      if (Tag == LLVMContext::OB_clang_arc_attachedcall)
         continue;
       if (Tag == LLVMContext::OB_kcfi)
         continue;

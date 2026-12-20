@@ -1,7 +1,7 @@
 // TODO(#96597): fix and reenable
 // UNSUPPORTED: darwin
 
-// RUN: %tsukixx_tsan -O1 %s -o %t && %env_tsan_opts=atexit_sleep_ms=0 %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_tsan -O1 %s -o %t && %env_tsan_opts=atexit_sleep_ms=0 %run %t 2>&1 | FileCheck %s
 
 // This test models what happens on Mac when fork
 // calls malloc/free inside of our atfork callbacks.

@@ -9,7 +9,7 @@
 ; RUN: llc < %s -mtriple=x86_64-sie-ps5  -mcpu=znver2 | FileCheck %s --check-prefix=PS4_SINCOS
 
 ; Combine sin / cos into a single call unless they may write errno (as
-; captured by readnone attrbiute, controlled by tsuki -fmath-errno
+; captured by readnone attrbiute, controlled by clang -fmath-errno
 ; setting).
 ; rdar://13087969
 ; rdar://13599493

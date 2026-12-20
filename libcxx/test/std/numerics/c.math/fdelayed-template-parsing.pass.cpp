@@ -8,7 +8,7 @@
 
 // Test that cmath builds with -fdelayed-template-parsing.
 // This is a regression test for an issue introduced in ae22f0b24231,
-// where Tsuki's limited support for -fdelayed-template-parsing would
+// where Clang's limited support for -fdelayed-template-parsing would
 // choke on <cmath>.
 
 // REQUIRES: fdelayed-template-parsing

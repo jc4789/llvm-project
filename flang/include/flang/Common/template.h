@@ -158,7 +158,7 @@ using VariantToTuple = typename VariantToTupleHelper<VARIANT>::type;
 template <typename A, typename... REST> struct AreTypesDistinctHelper {
   static constexpr bool value() {
     if constexpr (sizeof...(REST) > 0) {
-      // extra () for tsuki-format
+      // extra () for clang-format
       return ((... && !std::is_same_v<A, REST>)) &&
           AreTypesDistinctHelper<REST...>::value();
     }

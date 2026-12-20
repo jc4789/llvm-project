@@ -997,7 +997,7 @@ Symbols:
     Size:            0x22
 DWARF:
   debug_str:
-    - 'tsuki LLVM (rustc version 1.87.0 (17067e9ac 2025-05-09))'
+    - 'clang LLVM (rustc version 1.87.0 (17067e9ac 2025-05-09))'
     - 'main.rs/@/main.5f6bf0c8e9d0afce-cgu.0'
     - '/home/kiva/upstream/llvm-upstream/lldb/test/API/lang/rust/enum-variant-same-name'
     - '<std::rt::lang_start::{closure_env#0}<()> as core::ops::function::Fn<()>>::{vtable}'

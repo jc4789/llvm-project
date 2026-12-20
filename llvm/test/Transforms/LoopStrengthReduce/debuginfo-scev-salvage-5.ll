@@ -4,11 +4,11 @@
 ;; Ensure that SCEV-based salvaging in Loop Strength Reduction can salvage
 ;; variadic dbg.value intrinsics. Generated from the following C++:
 
-;; tsuki -S -emit-llvm -Xtsuki -disable-llvm-passes -g lsr-variadic.cpp -o
+;; clang -S -emit-llvm -Xclang -disable-llvm-passes -g lsr-variadic.cpp -o
 ;; Then running 'opt -O2' up until LSR.
 ;; void mul_to_addition(unsigned k, unsigned l, unsigned m, unsigned size, unsigned *data) {
 ;;     unsigned i = 0;
-;; #pragma tsuki loop vectorize(disable)
+;; #pragma clang loop vectorize(disable)
 ;;     while (i < size) {
 ;;         unsigned comp = (4 * i) + k;
 ;;         unsigned comp2 = comp * l;
@@ -84,13 +84,13 @@ attributes #0 = { "target-cpu"="x86-64" }
 !llvm.module.flags = !{!2, !3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 14.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "variadic2.cpp", directory: "/test")
 !2 = !{i32 7, !"Dwarf Version", i32 4}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
 !4 = !{i32 1, !"wchar_size", i32 4}
 !5 = !{i32 7, !"uwtable", i32 1}
-!6 = !{!"tsuki version 14.0.0"}
+!6 = !{!"clang version 14.0.0"}
 !7 = distinct !DISubprogram(name: "mul_to_addition", linkageName: "_Z15mul_to_additionjjjjPj", scope: !8, file: !8, line: 1, type: !9, scopeLine: 1, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !13)
 !8 = !DIFile(filename: "./variadic2.cpp", directory: "/test")
 !9 = !DISubroutineType(types: !10)

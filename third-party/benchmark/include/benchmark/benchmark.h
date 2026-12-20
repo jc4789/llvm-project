@@ -193,7 +193,7 @@ BENCHMARK(BM_test)->Unit(benchmark::kMillisecond);
 
 #ifdef BENCHMARK_HAS_CXX17
 #define BENCHMARK_UNUSED [[maybe_unused]]
-#elif defined(__GNUC__) || defined(__tsuki__)
+#elif defined(__GNUC__) || defined(__clang__)
 #define BENCHMARK_UNUSED __attribute__((unused))
 #else
 #define BENCHMARK_UNUSED
@@ -202,7 +202,7 @@ BENCHMARK(BM_test)->Unit(benchmark::kMillisecond);
 // Used to annotate functions, methods and classes so they
 // are not optimized by the compiler. Useful for tests
 // where you expect loops to stay in place churning cycles
-#if defined(__tsuki__)
+#if defined(__clang__)
 #define BENCHMARK_DONT_OPTIMIZE __attribute__((optnone))
 #elif defined(__GNUC__) || defined(__GNUG__)
 #define BENCHMARK_DONT_OPTIMIZE __attribute__((optimize(0)))
@@ -211,9 +211,9 @@ BENCHMARK(BM_test)->Unit(benchmark::kMillisecond);
 #define BENCHMARK_DONT_OPTIMIZE
 #endif
 
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__GNUC__) || defined(__clang__)
 #define BENCHMARK_ALWAYS_INLINE __attribute__((always_inline))
-#elif defined(_MSC_VER) && !defined(__tsuki__)
+#elif defined(_MSC_VER) && !defined(__clang__)
 #define BENCHMARK_ALWAYS_INLINE __forceinline
 #define __func__ __FUNCTION__
 #else
@@ -223,8 +223,8 @@ BENCHMARK(BM_test)->Unit(benchmark::kMillisecond);
 #define BENCHMARK_INTERNAL_TOSTRING2(x) #x
 #define BENCHMARK_INTERNAL_TOSTRING(x) BENCHMARK_INTERNAL_TOSTRING2(x)
 
-// tsuki-format off
-#if (defined(__GNUC__) && !defined(__NVCC__) && !defined(__NVCOMPILER)) || defined(__tsuki__)
+// clang-format off
+#if (defined(__GNUC__) && !defined(__NVCC__) && !defined(__NVCOMPILER)) || defined(__clang__)
 #define BENCHMARK_BUILTIN_EXPECT(x, y) __builtin_expect(x, y)
 #define BENCHMARK_DEPRECATED_MSG(msg) __attribute__((deprecated(msg)))
 #define BENCHMARK_DISABLE_DEPRECATED_WARNING \
@@ -257,9 +257,9 @@ BENCHMARK(BM_test)->Unit(benchmark::kMillisecond);
 #define BENCHMARK_DISABLE_DEPRECATED_WARNING
 #define BENCHMARK_RESTORE_DEPRECATED_WARNING
 #endif
-// tsuki-format on
+// clang-format on
 
-#if defined(__GNUC__) && !defined(__tsuki__)
+#if defined(__GNUC__) && !defined(__clang__)
 #define BENCHMARK_GCC_VERSION (__GNUC__ * 100 + __GNUC_MINOR__)
 #endif
 
@@ -509,7 +509,7 @@ BENCHMARK_UNUSED static int stream_init_anchor = InitializeStreams();
 
 }  // namespace internal
 
-#if (!defined(__GNUC__) && !defined(__tsuki__)) || defined(__pnacl__) || \
+#if (!defined(__GNUC__) && !defined(__clang__)) || defined(__pnacl__) || \
     defined(__EMSCRIPTEN__)
 #define BENCHMARK_HAS_NO_INLINE_ASSEMBLY
 #endif
@@ -536,7 +536,7 @@ inline BENCHMARK_ALWAYS_INLINE void DoNotOptimize(Tp const& value) {
 
 template <class Tp>
 inline BENCHMARK_ALWAYS_INLINE void DoNotOptimize(Tp& value) {
-#if defined(__tsuki__)
+#if defined(__clang__)
   asm volatile("" : "+r,m"(value) : : "memory");
 #else
   asm volatile("" : "+m,r"(value) : : "memory");
@@ -545,7 +545,7 @@ inline BENCHMARK_ALWAYS_INLINE void DoNotOptimize(Tp& value) {
 
 template <class Tp>
 inline BENCHMARK_ALWAYS_INLINE void DoNotOptimize(Tp&& value) {
-#if defined(__tsuki__)
+#if defined(__clang__)
   asm volatile("" : "+r,m"(value) : : "memory");
 #else
   asm volatile("" : "+m,r"(value) : : "memory");
@@ -1381,13 +1381,13 @@ class BENCHMARK_EXPORT Benchmark {
 
 namespace internal {
 
-// tsuki-format off
+// clang-format off
 typedef BENCHMARK_DEPRECATED_MSG("Use ::benchmark::Benchmark instead")
     ::benchmark::Benchmark Benchmark;
 typedef BENCHMARK_DEPRECATED_MSG(
     "Use ::benchmark::threadrunner_factory instead")
     ::benchmark::threadrunner_factory threadrunner_factory;
-// tsuki-format on
+// clang-format on
 
 typedef void(Function)(State&);
 
@@ -1484,8 +1484,8 @@ class Fixture : public Benchmark {
 // ------------------------------------------------------
 // Macro to register benchmarks
 
-// tsuki-format off
-#if defined(__tsuki__)
+// clang-format off
+#if defined(__clang__)
 #define BENCHMARK_DISABLE_COUNTER_WARNING                        \
   _Pragma("GCC diagnostic push")                                 \
   _Pragma("GCC diagnostic ignored \"-Wunknown-warning-option\"") \
@@ -1495,7 +1495,7 @@ class Fixture : public Benchmark {
 #define BENCHMARK_DISABLE_COUNTER_WARNING
 #define BENCHMARK_RESTORE_COUNTER_WARNING
 #endif
-// tsuki-format on
+// clang-format on
 
 // Check that __COUNTER__ is defined and that __COUNTER__ increases by 1
 // every time it is expanded. X + 1 == X + 0 is used in case X is defined to be

@@ -20,7 +20,7 @@
 CRT_FE_ROUND_MODE __fe_getround(void) {
 #if __loongarch_frlen != 0
   int fcsr;
-#  ifdef __tsuki__
+#  ifdef __clang__
   __asm__ __volatile__("movfcsr2gr %0, $fcsr0" : "=r" (fcsr));
 #  else
   __asm__ __volatile__("movfcsr2gr %0, $r0" : "=r" (fcsr));
@@ -45,7 +45,7 @@ CRT_FE_ROUND_MODE __fe_getround(void) {
 int __fe_raise_inexact(void) {
 #if __loongarch_frlen != 0
   int fcsr;
-#  ifdef __tsuki__
+#  ifdef __clang__
   __asm__ __volatile__("movfcsr2gr %0, $fcsr0" : "=r" (fcsr));
   __asm__ __volatile__(
       "movgr2fcsr $fcsr0, %0" :: "r" (fcsr | LOONGARCH_INEXACT));

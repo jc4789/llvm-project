@@ -1,6 +1,6 @@
-// RUN: %tsuki_tysan -O0 %s -o %t && %run %t >%t.out.0 2>&1
+// RUN: %clang_tysan -O0 %s -o %t && %run %t >%t.out.0 2>&1
 // RUN: FileCheck %s < %t.out.0
-// RUN: %tsuki_tysan -O2 %s -o %t && %run %t >%t.out 2>&1
+// RUN: %clang_tysan -O2 %s -o %t && %run %t >%t.out 2>&1
 // RUN: FileCheck %s < %t.out
 
 #include <stdio.h>

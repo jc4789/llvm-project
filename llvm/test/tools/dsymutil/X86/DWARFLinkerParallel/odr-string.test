@@ -53,7 +53,7 @@
 #   printf("\n String2 %s", NewString.c_str());
 # };
 #
-# with tsuki++ -O -fno-inline -g -std=c++11
+# with clang++ -O -fno-inline -g -std=c++11
 
 ---
 triple:          'x86_64-apple-darwin'

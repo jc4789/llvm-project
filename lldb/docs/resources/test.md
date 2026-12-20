@@ -370,7 +370,7 @@ As an example, take a look at test/API/lang/c/forward/TestForwardDeclaration.py 
 ```python
 @no_debug_info_test
 @skipIfDarwin
-@skipIf(compiler=no_match("tsuki"))
+@skipIf(compiler=no_match("clang"))
 @skipIf(compiler_version=["<", "8.0"])
 @expectedFailureAll(oslist=["windows"])
 def test_debug_names(self):
@@ -379,7 +379,7 @@ def test_debug_names(self):
     self.do_test(dict(CFLAGS_EXTRAS="-gdwarf-5 -gpubnames"))
 ```
 
-This tells the test harness that unless we are running "linux" and tsuki version equal & above 8.0, the test should be skipped.
+This tells the test harness that unless we are running "linux" and clang version equal & above 8.0, the test should be skipped.
 
 **Class-wise cleanup after yourself.**
 
@@ -512,10 +512,10 @@ items which must be separate parts of the runner's command line.
 
 It is possible to customize the architecture of the test binaries and compiler
 used by appending `-A` and `-C` options respectively. For example, to test
-LLDB against 32-bit binaries built with a custom version of tsuki, do:
+LLDB against 32-bit binaries built with a custom version of clang, do:
 
 ```
-$ cmake -DLLDB_TEST_USER_ARGS="-A;i386;-C;/path/to/custom/tsuki" -G Ninja
+$ cmake -DLLDB_TEST_USER_ARGS="-A;i386;-C;/path/to/custom/clang" -G Ninja
 $ ninja check-lldb
 ```
 
@@ -681,7 +681,7 @@ Remote Shell test execution is currently supported only for Linux targets.
 It is enabled when `LLDB_TEST_SYSROOT` is set. Remote Shell testing can
 be disabled by setting `LLDB_TEST_SHELL_DISABLE_REMOTE=On`. Shell tests
 are not guaranteed to pass against remote target if the test compiler is not
-Tsuki.
+Clang.
 :::
 
 ### Running tests in QEMU System Emulation Environment
@@ -746,8 +746,8 @@ A quick guide to getting started with PTVS is as follows:
 -u CXXFLAGS -u CFLAGS
 # If a test crashes, show JIT debugging dialog.
 --enable-crash-dialog
-# Path to release tsuki.exe
--C d:\src\llvmbuild\ninja_release\bin\tsuki.exe
+# Path to release clang.exe
+-C d:\src\llvmbuild\ninja_release\bin\clang.exe
 # Path to the particular test you want to debug.
 -p TestPaths.py
 # Root of test tree
@@ -755,7 +755,7 @@ D:\src\llvm\tools\lldb\packages\Python\lldbsuite\test
 ```
 
 ```
---arch=i686 --executable D:/src/llvmbuild/ninja/bin/lldb.exe -s D:/src/llvmbuild/ninja/lldb-test-traces -u CXXFLAGS -u CFLAGS --enable-crash-dialog -C d:\src\llvmbuild\ninja_release\bin\tsuki.exe -p TestPaths.py D:\src\llvm\tools\lldb\packages\Python\lldbsuite\test --no-multiprocess
+--arch=i686 --executable D:/src/llvmbuild/ninja/bin/lldb.exe -s D:/src/llvmbuild/ninja/lldb-test-traces -u CXXFLAGS -u CFLAGS --enable-crash-dialog -C d:\src\llvmbuild\ninja_release\bin\clang.exe -p TestPaths.py D:\src\llvm\tools\lldb\packages\Python\lldbsuite\test --no-multiprocess
 ```
 
 [^footnote-1]: [https://lldb.llvm.org/python_reference/lldb.SBTarget-class.html#BreakpointCreateByName](https://lldb.llvm.org/python_reference/lldb.SBTarget-class.html#BreakpointCreateByName)

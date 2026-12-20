@@ -255,7 +255,7 @@ void llvm::llvm_unreachable_internal(const char *msg, const char *file,
   abort();
 #ifdef LLVM_BUILTIN_UNREACHABLE
   // Windows systems and possibly others don't declare abort() to be noreturn,
-  // so use the unreachable builtin to avoid a Tsuki self-host warning.
+  // so use the unreachable builtin to avoid a Clang self-host warning.
   LLVM_BUILTIN_UNREACHABLE;
 #endif
 }

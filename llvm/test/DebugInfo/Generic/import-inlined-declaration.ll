@@ -50,7 +50,7 @@ declare void @llvm.dbg.declare(metadata, metadata, metadata)
 !llvm.module.flags = !{!10, !11, !12, !13, !14}
 !llvm.ident = !{!15}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "imported-inlined-declaration.cpp", directory: "")
 !2 = !{!3}
 !3 = !DIImportedEntity(tag: DW_TAG_imported_declaration, scope: !4, entity: !8, file: !1, line: 7)
@@ -65,7 +65,7 @@ declare void @llvm.dbg.declare(metadata, metadata, metadata)
 !12 = !{i32 1, !"wchar_size", i32 4}
 !13 = !{i32 7, !"uwtable", i32 1}
 !14 = !{i32 7, !"frame-pointer", i32 2}
-!15 = !{!"tsuki version 14.0.0"}
+!15 = !{!"clang version 14.0.0"}
 !16 = !DILocalVariable(name: "a", scope: !8, file: !1, line: 3, type: !17)
 !17 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 !18 = !DILocation(line: 3, column: 18, scope: !8, inlinedAt: !19)

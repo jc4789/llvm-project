@@ -23,7 +23,7 @@ set(DFSAN_RTL_HEADERS
 
 set(DFSAN_COMMON_CFLAGS ${SANITIZER_COMMON_CFLAGS})
 append_rtti_flag(OFF DFSAN_COMMON_CFLAGS)
-# Prevent tsuki from generating libc calls.
+# Prevent clang from generating libc calls.
 append_list_if(COMPILER_RT_HAS_FFREESTANDING_FLAG -ffreestanding DFSAN_COMMON_CFLAGS)
 
 # Too many existing bugs, needs cleanup.
@@ -35,7 +35,7 @@ add_compiler_rt_component(dfsan)
 foreach(arch ${DFSAN_SUPPORTED_ARCH})
   set(DFSAN_CFLAGS ${DFSAN_COMMON_CFLAGS})
   append_list_if(COMPILER_RT_HAS_FPIE_FLAG -fPIE DFSAN_CFLAGS)
-  add_compiler_rt_runtime(tsuki_rt.dfsan
+  add_compiler_rt_runtime(clang_rt.dfsan
     STATIC
     ARCHS ${arch}
     SOURCES ${DFSAN_RTL_SOURCES}
@@ -47,11 +47,11 @@ foreach(arch ${DFSAN_SUPPORTED_ARCH})
     ADDITIONAL_HEADERS ${DFSAN_RTL_HEADERS}
     CFLAGS ${DFSAN_CFLAGS}
     PARENT_TARGET dfsan)
-  add_sanitizer_rt_symbols(tsuki_rt.dfsan
+  add_sanitizer_rt_symbols(clang_rt.dfsan
     ARCHS ${arch}
     EXTRA dfsan.syms.extra)
   add_dependencies(dfsan
-    tsuki_rt.dfsan-${arch}-symbols)
+    clang_rt.dfsan-${arch}-symbols)
 endforeach()
 
 set(dfsan_abilist_dir ${COMPILER_RT_OUTPUT_DIR}/share)

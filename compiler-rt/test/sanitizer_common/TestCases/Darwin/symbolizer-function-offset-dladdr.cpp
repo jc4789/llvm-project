@@ -3,7 +3,7 @@
 // memory because the call to `__sanitizer::DemangleCXXABI` leaks memory which LSan
 // detects (rdar://problem/42868950).
 
-// RUN: %tsukixx %s -O0 -o %t
+// RUN: %clangxx %s -O0 -o %t
 // RUN: %env_tool_opts=verbosity=2,external_symbolizer_path=,stack_trace_format='"function_name:%f function_offset:%q"' %run %t > %t.output 2>&1
 // RUN: FileCheck -input-file=%t.output %s
 #include <sanitizer/common_interface_defs.h>

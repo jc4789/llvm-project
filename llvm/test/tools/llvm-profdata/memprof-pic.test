@@ -6,7 +6,7 @@ summary should be deterministic apart from changes to the shared
 libraries linked in which could change the number of segments
 recorded.
 
-To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/tsuki
+To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/clang
 RUN: llvm-profdata show --memory %p/Inputs/pic.memprofraw --profiled-binary %p/Inputs/pic.memprofexe -o - 2>&1 | FileCheck %s
 
 CHECK:  MemprofProfile:

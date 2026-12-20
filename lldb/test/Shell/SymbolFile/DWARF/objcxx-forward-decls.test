@@ -3,14 +3,14 @@
 # In this test we have two CUs with conflicting forward declaration
 # depending on the CU language (one is C++ and the other is Objective-C++).
 # We are then stopped in the C++ CU and try to print the type, at which
-# point LLDB will try to make it into an Tsuki AST node. If LLDB were to
-# interpret the type as C++ instead of Objective-C, we'd violate Tsuki
+# point LLDB will try to make it into an Clang AST node. If LLDB were to
+# interpret the type as C++ instead of Objective-C, we'd violate Clang
 # invariants and crash.
 #
 # RUN: split-file %s %t
-# RUN: %tsukixx_host -c -g -x objective-c++ %t/request.m -o %t/request_objc.o
-# RUN: %tsukixx_host -c -g %t/main.cpp -o %t/main.o
-# RUN: %tsukixx_host %t/main.o %t/request_objc.o -framework Foundation -o %t/a.out
+# RUN: %clangxx_host -c -g -x objective-c++ %t/request.m -o %t/request_objc.o
+# RUN: %clangxx_host -c -g %t/main.cpp -o %t/main.o
+# RUN: %clangxx_host %t/main.o %t/request_objc.o -framework Foundation -o %t/a.out
 #
 # RUN: %lldb %t/a.out \
 # RUN:    -o "breakpoint set -p return -X main" \

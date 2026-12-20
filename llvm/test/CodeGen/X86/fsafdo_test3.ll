@@ -208,7 +208,7 @@ attributes #3 = { nofree nounwind uwtable "frame-pointer"="none" "min-legal-vect
 !llvm.module.flags = !{!2, !3, !4, !5, !6, !35}
 !llvm.ident = !{!40}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 14.0.0 (https://github.com/llvm/llvm-project.git 755f5e23159796d727c3d95d60894a52eb675b1b)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 14.0.0 (https://github.com/llvm/llvm-project.git 755f5e23159796d727c3d95d60894a52eb675b1b)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
 !1 = !DIFile(filename: "/tmp/aaa.c", directory: "/mnt/ssd/xur/llvm_dev/gitwork/llvm-project/rel")
 !2 = !{i32 7, !"Dwarf Version", i32 4}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -248,7 +248,7 @@ attributes #3 = { nofree nounwind uwtable "frame-pointer"="none" "min-legal-vect
 !37 = !{ptr @foo, ptr @bar, i64 1022188}
 !38 = !{ptr @foo, ptr @work, i64 85360}
 !39 = !{ptr @main, ptr @foo, i64 2080}
-!40 = !{!"tsuki version 14.0.0 (https://github.com/llvm/llvm-project.git 755f5e23159796d727c3d95d60894a52eb675b1b)"}
+!40 = !{!"clang version 14.0.0 (https://github.com/llvm/llvm-project.git 755f5e23159796d727c3d95d60894a52eb675b1b)"}
 !41 = distinct !DISubprogram(name: "bar", scope: !42, file: !42, line: 3, type: !43, scopeLine: 3, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !44)
 !42 = !DIFile(filename: "/tmp/aaa.c", directory: "")
 !43 = !DISubroutineType(types: !44)

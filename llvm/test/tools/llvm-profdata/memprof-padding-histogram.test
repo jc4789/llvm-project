@@ -1,6 +1,6 @@
 REQUIRES: x86_64-linux
 
-To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/tsuki
+To update the inputs used below run Inputs/update_memprof_inputs.sh /path/to/updated/clang
 RUN: llvm-profdata show --memory %p/Inputs/padding-histogram.memprofraw --profiled-binary %p/Inputs/padding-histogram.memprofexe -o - | FileCheck %s
 
 We expect 2 different MIBs with histogram values. This test is to make sure we properly deal with padding.

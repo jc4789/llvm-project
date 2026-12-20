@@ -64,7 +64,7 @@ define dso_local i32 @_Z3foov() !dbg !26 {
 !4 = !DISubroutineType(types: !5)
 !5 = !{!6}
 !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !8, producer: "tsuki version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!7 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !8, producer: "clang version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !8 = !DIFile(filename: "example.cpp", directory: "")
 !9 = !{!0}
 !10 = !DIGlobalVariableExpression(var: !11, expr: !DIExpression())
@@ -80,7 +80,7 @@ define dso_local i32 @_Z3foov() !dbg !26 {
 !20 = !{i32 1, !"sign-return-address-with-bkey", i32 0}
 !21 = !{i32 7, !"uwtable", i32 1}
 !22 = !{i32 7, !"frame-pointer", i32 1}
-!23 = !{!"tsuki version 14.0.0"}
+!23 = !{!"clang version 14.0.0"}
 !24 = !DILocation(line: 5, column: 43, scope: !2)
 !25 = !DILocation(line: 5, column: 35, scope: !2)
 !26 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !3, file: !3, line: 7, type: !4, scopeLine: 7, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !7, retainedNodes: !13)

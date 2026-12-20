@@ -6,7 +6,7 @@
 ; int test(unsigned long a, unsigned long b, unsigned long c) {
 ;   int val = 0;
 ;
-;   #pragma tsuki loop unroll(disable)
+;   #pragma clang loop unroll(disable)
 ;   for (long i = 0; i < 100; i++) {
 ;     if (a > b)
 ;       val = 1;

@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <flat_map>
 
-// tsuki-format off
+// clang-format off
 
 #include <flat_map>
 #include "test_macros.h"
@@ -89,4 +89,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

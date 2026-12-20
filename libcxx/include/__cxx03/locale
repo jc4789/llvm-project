@@ -1330,7 +1330,7 @@ _LIBCPP_HIDE_FROM_ABI inline _OutputIterator num_put<_CharT, _OutputIterator>::_
       + 2;                                             // base prefix + terminating null character
   char __nar[__nbuf];
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
+  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   int __nc = __libcpp_snprintf_l(__nar, sizeof(__nar), _LIBCPP_GET_C_LOCALE, __fmt, __v);
   _LIBCPP_DIAGNOSTIC_POP
@@ -1382,7 +1382,7 @@ _LIBCPP_HIDE_FROM_ABI inline _OutputIterator num_put<_CharT, _OutputIterator>::_
   char* __nb = __nar;
   int __nc;
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
+  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   if (__specify_precision)
     __nc = __libcpp_snprintf_l(__nb, __nbuf, _LIBCPP_GET_C_LOCALE, __fmt, (int)__iob.precision(), __v);

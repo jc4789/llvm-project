@@ -11,7 +11,7 @@
 ;   ...;
 ; }
 ;
-; Build command is "tsuki++ -O2 -target x86_64-unknown-linux -flto=full \
+; Build command is "clang++ -O2 -target x86_64-unknown-linux -flto=full \
 ; -fwhole-program-vtables -static-libstdc++  -Wl,-plugin-opt=-whole-program-visibility"
 ;
 ; _ZTVSt9exception's visibility is 1 (Linkage Unit), and available_externally.

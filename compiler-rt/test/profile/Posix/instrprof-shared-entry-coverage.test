@@ -4,8 +4,8 @@
 # merge the raw profile.
 
 RUN: mkdir -p %t.d
-RUN: %tsuki_pgogen -mllvm -pgo-function-entry-coverage -o %t.d/libfoo.so -fPIC -shared %S/../Inputs/instrprof-shared-lib.c
-RUN: %tsuki_pgogen -mllvm -pgo-function-entry-coverage -o %t -L%t.d -rpath %t.d -lfoo %S/../Inputs/instrprof-shared-main.c
+RUN: %clang_pgogen -mllvm -pgo-function-entry-coverage -o %t.d/libfoo.so -fPIC -shared %S/../Inputs/instrprof-shared-lib.c
+RUN: %clang_pgogen -mllvm -pgo-function-entry-coverage -o %t -L%t.d -rpath %t.d -lfoo %S/../Inputs/instrprof-shared-main.c
 RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 RUN: llvm-profdata merge -o %t.profdata %t.profraw
 RUN: llvm-profdata show --covered %t.profdata | FileCheck %s

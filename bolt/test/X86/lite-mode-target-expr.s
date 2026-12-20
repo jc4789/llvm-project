@@ -1,7 +1,7 @@
 ## Check that llvm-bolt properly updates references in unoptimized code when
 ## such references are non-trivial expressions.
 
-# RUN: %tsuki %cflags %s -o %t.exe -Wl,-q -no-pie
+# RUN: %clang %cflags %s -o %t.exe -Wl,-q -no-pie
 # RUN: llvm-bolt %t.exe -o %t.bolt --funcs=_start
 # RUN: llvm-objdump -d --disassemble-symbols=_start %t.bolt > %t.out
 # RUN: llvm-objdump -d --disassemble-symbols=cold %t.bolt >> %t.out

@@ -1,4 +1,4 @@
-// RUN: %tsuki_dfsan %s -o %t && %run %t
+// RUN: %clang_dfsan %s -o %t && %run %t
 
 // Tests that labels are propagated through computation and that union labels
 // are properly created.

@@ -7,7 +7,7 @@
 # RUN:   %s -o %t.o
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-strip --strip-unneeded %t.o
-# RUN: %tsukixx %cflags -no-pie %t.o -o %t.exe -Wl,-q
+# RUN: %clangxx %cflags -no-pie %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.out --data %t.fdata --relocs \
 # RUN:   --tail-duplication=aggressive \
 # RUN:   --print-cfg | FileCheck %s

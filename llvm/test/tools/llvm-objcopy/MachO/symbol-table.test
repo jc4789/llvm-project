@@ -10,7 +10,7 @@
 ##          UndefinedExternalSymbol;
 ## }
 ## build command:
-##   tsuki -g -fno-exceptions -fno-unwind-tables -undefined dynamic_lookup \
+##   clang -g -fno-exceptions -fno-unwind-tables -undefined dynamic_lookup \
 ##   a.c -o a.exe
 ## All the load commands except the symbol table and its transitive dependencies
 ## have been removed.

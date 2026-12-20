@@ -9,7 +9,7 @@ from lldbsuite.test import lldbutil
 
 class TestBasicVector(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler=no_match("clang"))
     @skipIf(bugnumber="rdar://100741983")
     @skipIf(macos_sdk_version=["<", "16.0"])
     def test(self):

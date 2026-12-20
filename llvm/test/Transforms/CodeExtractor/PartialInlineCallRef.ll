@@ -52,4 +52,4 @@ attributes #1 = { noinline }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 5.0.0 (trunk 300897) (llvm/trunk 300947)"}
+!0 = !{!"clang version 5.0.0 (trunk 300897) (llvm/trunk 300947)"}

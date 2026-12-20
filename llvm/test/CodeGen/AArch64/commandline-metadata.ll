@@ -5,18 +5,18 @@
 
 ; CHECK:              .section .GCC.command.line,"MS",@progbits,1
 ; CHECK-NEXT:         .zero 1
-; CHECK-NEXT:         .ascii "tsuki -command1"
+; CHECK-NEXT:         .ascii "clang -command1"
 ; CHECK-NEXT:         .zero 1
-; CHECK-NEXT:         .ascii "tsuki -command2"
+; CHECK-NEXT:         .ascii "clang -command2"
 ; CHECK-NEXT:         .zero 1
 
 ; CHECK-MACHO:        .section	__TEXT,__command_line
 ; CHECK-MACHO-NEXT:   .space	1
-; CHECK-MACHO-NEXT:   .ascii	"tsuki -command1"
+; CHECK-MACHO-NEXT:   .ascii	"clang -command1"
 ; CHECK-MACHO-NEXT:   .space	1
-; CHECK-MACHO-NEXT:   .ascii	"tsuki -command2"
+; CHECK-MACHO-NEXT:   .ascii	"clang -command2"
 ; CHECK-MACHO-NEXT:   .space	1
 
 !llvm.commandline = !{!0, !1}
-!0 = !{!"tsuki -command1"}
-!1 = !{!"tsuki -command2"}
+!0 = !{!"clang -command1"}
+!1 = !{!"clang -command2"}

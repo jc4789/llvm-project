@@ -30,11 +30,11 @@
 ; OBJ:       - Name:            .pseudo_probe{{$}}
 ; OBJ-NEXT:    Type:            SHT_PROGBITS{{$}}
 ; OBJ-NEXT:    Flags:           [ SHF_LINK_ORDER, SHF_GROUP ]{{$}}
-; OBJ-NEXT:    Link:            .text.__tsuki_call_terminate{{$}}
+; OBJ-NEXT:    Link:            .text.__clang_call_terminate{{$}}
 
 
 ; Reduced from original source code:
-;   tsuki++ -S -g -O0 SampleProfile/Inputs/pseudo-probe-coro-debug-fix.cpp -emit-llvm -Xtsuki -disable-llvm-passes -std=c++20 -o SampleProfile/pseudo-probe-coro-debug-fix.ll
+;   clang++ -S -g -O0 SampleProfile/Inputs/pseudo-probe-coro-debug-fix.cpp -emit-llvm -Xclang -disable-llvm-passes -std=c++20 -o SampleProfile/pseudo-probe-coro-debug-fix.ll
 ;
 ; #include <coroutine>
 ; struct co_sleep {
@@ -72,7 +72,7 @@ target triple = "x86_64-redhat-linux-gnu"
 %struct.co_sleep = type { i32 }
 %"struct.std::__n4861::suspend_always" = type { i8 }
 
-$__tsuki_call_terminate = comdat any
+$__clang_call_terminate = comdat any
 
 ; Function Attrs: mustprogress noinline nounwind optnone presplitcoroutine uwtable
 define dso_local void @_Z3foov() #0 personality ptr @__gxx_personality_v0 !dbg !30 {
@@ -174,7 +174,7 @@ terminate.lpad:                                   ; preds = %coro.alloc
   %12 = landingpad { ptr, i32 }
           catch ptr null, !dbg !34
   %13 = extractvalue { ptr, i32 } %12, 0, !dbg !34
-  call void @__tsuki_call_terminate(ptr %13) #13, !dbg !34
+  call void @__clang_call_terminate(ptr %13) #13, !dbg !34
   unreachable, !dbg !34
 
 unreachable:                                      ; preds = %after.coro.free
@@ -196,7 +196,7 @@ declare i64 @llvm.coro.size.i64() #4
 declare dso_local i32 @__gxx_personality_v0(...)
 
 ; Function Attrs: noinline noreturn nounwind uwtable
-define linkonce_odr hidden void @__tsuki_call_terminate(ptr noundef %0) #5 comdat {
+define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #5 comdat {
   %2 = call ptr @__cxa_begin_catch(ptr %0) #2
   call void @_ZSt9terminatev() #13
   unreachable
@@ -282,7 +282,7 @@ attributes #13 = { noreturn nounwind }
 !llvm.module.flags = !{!24, !25, !26, !27, !28}
 !llvm.ident = !{!29}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 22.0.0git (https://github.com/llvm/llvm-project.git fe218aab737d55dfd67f4f84118744003f45958e)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 22.0.0git (https://github.com/llvm/llvm-project.git fe218aab737d55dfd67f4f84118744003f45958e)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "pseudo-probe-coro-debug-fix.cpp", directory: "/tmp", checksumkind: CSK_MD5, checksum: "601552fedf6b88dcf699ea9d066126eb")
 !2 = !{!3, !6, !15, !20}
 !3 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "promise_type", scope: !4, file: !1, line: 10, size: 8, flags: DIFlagTypePassByValue, elements: !5, identifier: "_ZTSN4Task12promise_typeE")
@@ -311,7 +311,7 @@ attributes #13 = { noreturn nounwind }
 !26 = !{i32 1, !"wchar_size", i32 4}
 !27 = !{i32 7, !"uwtable", i32 2}
 !28 = !{i32 7, !"frame-pointer", i32 2}
-!29 = !{!"tsuki version 22.0.0git (https://github.com/llvm/llvm-project.git fe218aab737d55dfd67f4f84118744003f45958e)"}
+!29 = !{!"clang version 22.0.0git (https://github.com/llvm/llvm-project.git fe218aab737d55dfd67f4f84118744003f45958e)"}
 !30 = distinct !DISubprogram(name: "foo", linkageName: "_Z3foov", scope: !1, file: !1, line: 18, type: !31, scopeLine: 18, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !5)
 !31 = !DISubroutineType(types: !32)
 !32 = !{!4}

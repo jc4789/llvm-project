@@ -135,7 +135,7 @@ void AArch64::fillValidCPUArchList(SmallVectorImpl<StringRef> &Values) {
     Values.push_back(StrTab[C.Name]);
 
   for (const auto &Alias : CpuAliases)
-    // The apple-latest alias is backend only, do not expose it to tsuki's -mcpu.
+    // The apple-latest alias is backend only, do not expose it to clang's -mcpu.
     if (StrTab[Alias.AltName] != "apple-latest")
       Values.push_back(StrTab[Alias.AltName]);
 

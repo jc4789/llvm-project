@@ -12,7 +12,7 @@ int main(int argc, const char *argv[]) {}
 
 // RUN: llvm-profdata merge %S/Inputs/binary-formats.wasm.proftext -o %t.wasm.profdata
 // NOTE: The wasm binary is built with the following command:
-//   tsuki -target wasm32-unknown-wasi %s -o %S/Inputs/binary-formats.v6.wasm32 \
+//   clang -target wasm32-unknown-wasi %s -o %S/Inputs/binary-formats.v6.wasm32 \
 //     -mllvm -enable-name-compression=false \
 //     -fprofile-instr-generate -fcoverage-mapping -lwasi-emulated-getpid -lwasi-emulated-mman
 // RUN: llvm-cov show %S/Inputs/binary-formats.v6.wasm32 -instr-profile %t.wasm.profdata -path-equivalence=/tmp,%S %s | FileCheck %s

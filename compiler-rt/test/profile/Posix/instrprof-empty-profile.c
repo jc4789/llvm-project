@@ -3,7 +3,7 @@
 
 // RUN: mkdir -p %t.d
 // RUN: echo "src:other.c" > %t-file.list
-// RUN: %tsuki_profgen -fprofile-list=%t-file.list -o %t %s
+// RUN: %clang_profgen -fprofile-list=%t-file.list -o %t %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata show %t.profraw | FileCheck %s --check-prefix=RAW-PROFILE-HEADER-ONLY
 

@@ -32,7 +32,7 @@
 #  include <__configuration/pstl.h>
 #  include <__configuration/utility.h>
 
-// The attributes supported by tsuki are documented at https://tsuki.llvm.org/docs/AttributeReference.html
+// The attributes supported by clang are documented at https://clang.llvm.org/docs/AttributeReference.html
 
 // _LIBCPP_VERSION represents the version of libc++, which matches the version of LLVM.
 // Given a LLVM release LLVM XX.YY.ZZ (e.g. LLVM 17.0.1 == 17.00.01), _LIBCPP_VERSION is
@@ -167,14 +167,14 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_DECLARE_STRONG_ENUM(x)                                                                             \
       struct _LIBCPP_EXPORTED_FROM_ABI x {                                                                             \
         enum __lx
-// tsuki-format off
+// clang-format off
 #    define _LIBCPP_DECLARE_STRONG_ENUM_EPILOG(x)                                                                      \
       __lx __v_;                                                                                                       \
       _LIBCPP_HIDE_FROM_ABI x(__lx __v) : __v_(__v) {}                                                                 \
       _LIBCPP_HIDE_FROM_ABI explicit x(int __v) : __v_(static_cast<__lx>(__v)) {}                                      \
       _LIBCPP_HIDE_FROM_ABI operator int() const { return __v_; }                                                      \
       };
-// tsuki-format on
+// clang-format on
 
 #  else // _LIBCPP_CXX03_LANG
 #    define _LIBCPP_DECLARE_STRONG_ENUM(x) enum class x
@@ -219,7 +219,7 @@ typedef __char32_t char32_t;
 #  endif
 
 // Thread API
-// tsuki-format off
+// clang-format off
 #  if _LIBCPP_HAS_THREADS &&                                                                                           \
       !_LIBCPP_HAS_THREAD_API_PTHREAD &&                                                                               \
       !_LIBCPP_HAS_THREAD_API_WIN32 &&                                                                                 \
@@ -237,7 +237,7 @@ typedef __char32_t char32_t;
         defined(__MVS__) ||                                                                                            \
         defined(_AIX) ||                                                                                               \
         defined(__EMSCRIPTEN__)
-// tsuki-format on
+// clang-format on
 #      undef _LIBCPP_HAS_THREAD_API_PTHREAD
 #      define _LIBCPP_HAS_THREAD_API_PTHREAD 1
 #    elif defined(__Fuchsia__)
@@ -295,11 +295,11 @@ typedef __char32_t char32_t;
 //
 // TODO(EricWF): Enable this optimization on Bionic after speaking to their
 //               respective stakeholders.
-// tsuki-format off
+// clang-format off
 #  if (_LIBCPP_HAS_THREAD_API_PTHREAD && defined(__GLIBC__)) ||                                                        \
       (_LIBCPP_HAS_THREAD_API_C11 && (defined(__Fuchsia__) || defined(__nocturne__))) ||                               \
        _LIBCPP_HAS_THREAD_API_WIN32
-// tsuki-format on
+// clang-format on
 #    define _LIBCPP_HAS_TRIVIAL_MUTEX_DESTRUCTION 1
 #  else
 #    define _LIBCPP_HAS_TRIVIAL_MUTEX_DESTRUCTION 0
@@ -334,10 +334,10 @@ typedef __char32_t char32_t;
 #    define _LIBCPP_IF_WIDE_CHARACTERS(...) __VA_ARGS__
 #  endif
 
-// tsuki-format off
+// clang-format off
 #  define _LIBCPP_PUSH_MACROS _Pragma("push_macro(\"min\")") _Pragma("push_macro(\"max\")") _Pragma("push_macro(\"refresh\")") _Pragma("push_macro(\"move\")") _Pragma("push_macro(\"erase\")")
 #  define _LIBCPP_POP_MACROS _Pragma("pop_macro(\"min\")") _Pragma("pop_macro(\"max\")") _Pragma("pop_macro(\"refresh\")") _Pragma("pop_macro(\"move\")") _Pragma("pop_macro(\"erase\")")
-// tsuki-format on
+// clang-format on
 
 #  ifndef _LIBCPP_NO_AUTO_LINK
 #    if defined(_LIBCPP_ABI_MICROSOFT) && !defined(_LIBCPP_BUILDING_LIBRARY)
@@ -371,7 +371,7 @@ typedef __char32_t char32_t;
 // '-Wctad-maybe-unsupported' compiler warning when CTAD is used in user code
 // with these classes.
 #  if _LIBCPP_STD_VER >= 17
-#    ifdef _LIBCPP_COMPILER_TSUKI_BASED
+#    ifdef _LIBCPP_COMPILER_CLANG_BASED
 #      define _LIBCPP_CTAD_SUPPORTED_FOR_TYPE(_ClassName)                                                              \
         template <class... _Tag>                                                                                       \
         [[maybe_unused]] _ClassName(typename _Tag::__allow_ctad...)->_ClassName<_Tag...>

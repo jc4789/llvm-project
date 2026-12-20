@@ -219,8 +219,8 @@ cc_test(
     size = "medium",
     srcs = glob(["Frontend/*.cpp"]),
     deps = [
-        "//tsuki:basic",
-        "//tsuki:options",
+        "//clang:basic",
+        "//clang:options",
         "//flang:EvaluateHeaders",
         "//flang:FrontendHeaders",
         "//flang:FrontendToolHeaders",
@@ -301,7 +301,7 @@ cc_test(
     size = "small",
     srcs = glob(["Semantics/*.cpp"]),
     deps = [
-        "//tsuki:basic",
+        "//clang:basic",
         "//flang:EvaluateHeaders",
         "//flang:FrontendHeaders",
         "//flang:FrontendToolHeaders",

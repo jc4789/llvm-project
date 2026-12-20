@@ -45,12 +45,12 @@ static void testToLLVMIR(MlirContext ctx) {
 
   LLVMModuleRef llvmModule = mlirTranslateModuleToLLVMIR(operation, llvmCtx);
 
-  // tsuki-format off
+  // clang-format off
   // CHECK: define i64 @add(i64 %[[arg1:.*]], i64 %[[arg2:.*]]) {
   // CHECK-NEXT:   %[[arg3:.*]] = add i64 %[[arg1]], %[[arg2]]
   // CHECK-NEXT:   ret i64 %[[arg3]]
   // CHECK-NEXT: }
-  // tsuki-format on
+  // clang-format on
   LLVMDumpModule(llvmModule);
 
   LLVMDisposeModule(llvmModule);

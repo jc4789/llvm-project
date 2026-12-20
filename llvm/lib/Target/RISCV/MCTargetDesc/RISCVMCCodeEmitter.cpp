@@ -495,7 +495,7 @@ void RISCVMCCodeEmitter::expandPseudoQCAccess(
   case RISCV::PseudoQCAccess##_Suffix:                                         \
     AccessOpc = RISCV::_Suffix;                                                \
     break;
-    // tsuki-format off
+    // clang-format off
   QC_ACCESS_CASE(LB)
   QC_ACCESS_CASE(LBU)
   QC_ACCESS_CASE(LH)
@@ -511,7 +511,7 @@ void RISCVMCCodeEmitter::expandPseudoQCAccess(
   QC_ACCESS_CASE(C_SB)
   QC_ACCESS_CASE(C_SH)
   QC_ACCESS_CASE(C_SW)
-  // tsuki-format on
+  // clang-format on
   default:
     llvm_unreachable("Unhandled QC Access Opcode");
   };

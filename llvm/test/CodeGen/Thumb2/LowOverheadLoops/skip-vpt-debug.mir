@@ -75,7 +75,7 @@
   !llvm.module.flags = !{!3, !4, !5, !6, !7, !8, !9, !10, !11}
   !llvm.ident = !{!12}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "Component: ARM Compiler 6.17.0.0 (permissive) Tool: armtsuki [00000000]", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "Component: ARM Compiler 6.17.0.0 (permissive) Tool: armclang [00000000]", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
   !1 = !DIFile(filename: "skip-vpt-debug.c", directory: "/home/vicspe01")
   !2 = !{}
   !3 = !{i32 7, !"Dwarf Version", i32 4}
@@ -87,7 +87,7 @@
   !9 = !{i32 8, !"branch-target-enforcement", i32 0}
   !10 = !{i32 8, !"sign-return-address", i32 0}
   !11 = !{i32 8, !"sign-return-address-all", i32 0}
-  !12 = !{!"Component: ARM Compiler 6.17.0.0 (permissive) Tool: armtsuki [00000000]"}
+  !12 = !{!"Component: ARM Compiler 6.17.0.0 (permissive) Tool: armclang [00000000]"}
   !13 = distinct !DISubprogram(name: "arm_max_no_idx_f32", scope: !1, file: !1, line: 5, type: !14, scopeLine: 6, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !23)
   !14 = !DISubroutineType(types: !15)
   !15 = !{null, !16, !20, !22}

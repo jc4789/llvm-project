@@ -10,7 +10,7 @@
 
 # FDATA: 1 main #split# 1 _Z3foov 0 0 1
 
-# RUN: %tsukixx --target=aarch64-unknown-linux-gnu \
+# RUN: %clangxx --target=aarch64-unknown-linux-gnu \
 # RUN: -mbranch-protection=pac-ret %s -o %t.exe -Wl,-q
 # RUN: link_fdata %s %t.exe %t.fdata
 # RUN: llvm-bolt %t.exe -o %t.bolt --split-functions --split-eh \

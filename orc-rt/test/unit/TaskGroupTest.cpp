@@ -167,13 +167,13 @@ TEST(TaskGroupTest, SelfCopyAssignment) {
   TaskGroup::Token T(TG);
   EXPECT_TRUE(T);
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wself-assign-overloaded"
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wself-assign-overloaded"
 #endif
   T = T; // Self-assign
-#if defined(__tsuki__)
-#pragma tsuki diagnostic pop
+#if defined(__clang__)
+#pragma clang diagnostic pop
 #endif
 
   EXPECT_TRUE(T); // Should still be valid
@@ -186,13 +186,13 @@ TEST(TaskGroupTest, SelfMoveAssignment) {
   TaskGroup::Token T(TG);
   EXPECT_TRUE(T);
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wself-move"
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wself-move"
 #endif
   T = std::move(T); // Self-move-assign
-#if defined(__tsuki__)
-#pragma tsuki diagnostic pop
+#if defined(__clang__)
+#pragma clang diagnostic pop
 #endif
 
   EXPECT_TRUE(T); // Should still be valid

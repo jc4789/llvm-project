@@ -100,7 +100,7 @@ concept has_transform_error =
       { std::forward<E>(e).transform_error(std::forward<F>(f)) };
     };
 
-// tsuki-format off
+// clang-format off
 // [LWG 3877] https://cplusplus.github.io/LWG/issue3877, check constraint failing but not compile error inside the function body.
 static_assert(!has_transform_error<const std::expected<std::unique_ptr<int>, int>&, int()>);
 static_assert(!has_transform_error<const std::expected<std::unique_ptr<int>, int>&&, int()>);
@@ -183,7 +183,7 @@ constexpr void test_val_types() {
     }
   }
 }
-// tsuki-format on
+// clang-format on
 
 // check unex member is direct-non-list-initialized with invoke(std::forward<F>(f), error())
 constexpr void test_direct_non_list_init() {

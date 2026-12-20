@@ -12,7 +12,7 @@
 #include <unwind.h>
 #if defined(__arm__) && !defined(__ARM_DWARF_EH__) &&                          \
     !defined(__USING_SJLJ_EXCEPTIONS__)
-// When building with older compilers (e.g. tsuki <3.9), it is possible that we
+// When building with older compilers (e.g. clang <3.9), it is possible that we
 // have a version of unwind.h which does not provide the EHABI declarations
 // which are quired for the C personality to conform to the specification.  In
 // order to provide forward compatibility for such compilers, we re-declare the
@@ -37,7 +37,7 @@ EXCEPTION_DISPOSITION _GCC_specific_handler(PEXCEPTION_RECORD, void *, PCONTEXT,
 #if __has_feature(ptrauth_calls)
 #include <ptrauth.h>
 
-// `__ptrauth_restricted_intptr` is a feature of apple tsuki that predates
+// `__ptrauth_restricted_intptr` is a feature of apple clang that predates
 // support for direct application of `__ptrauth` to integer types. This
 // guard is necessary to support compilation with those compiler.
 #if __has_feature(ptrauth_restricted_intptr_qualifier)

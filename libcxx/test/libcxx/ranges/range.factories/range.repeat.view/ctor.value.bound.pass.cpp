@@ -18,7 +18,7 @@
 
 #include "check_assertion.h"
 
-// tsuki-format off
+// clang-format off
 int main(int, char**) {
   TEST_LIBCPP_ASSERT_FAILURE(std::ranges::repeat_view(0, -1), "The value of bound must be greater than or equal to 0");
   const int val = 0;
@@ -26,4 +26,4 @@ int main(int, char**) {
 
   return 0;
 }
-// tsuki-format on
+// clang-format on

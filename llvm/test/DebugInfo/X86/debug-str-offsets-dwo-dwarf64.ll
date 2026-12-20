@@ -7,7 +7,7 @@
 ; CHECK:      .debug_info.dwo contents:
 ; CHECK-NEXT: Compile Unit: {{.*}}, format = DWARF64,
 ; CHECK:      DW_TAG_compile_unit [1] *
-; CHECK:        DW_AT_producer [DW_FORM_strx1] (indexed (00000002) string = "tsuki version 12.0.0")
+; CHECK:        DW_AT_producer [DW_FORM_strx1] (indexed (00000002) string = "clang version 12.0.0")
 ; CHECK:        DW_AT_name [DW_FORM_strx1] (indexed (00000003) string = "foo.c")
 ; CHECK:        DW_AT_dwo_name [DW_FORM_strx1] (indexed (00000004) string = "foo.dwo")
 ; CHECK:      DW_TAG_variable [2]
@@ -18,7 +18,7 @@
 ; CHECK:      .debug_str.dwo contents:
 ; CHECK-NEXT: 0x00000000: "foo"
 ; CHECK-NEXT: 0x00000004: "int"
-; CHECK-NEXT: 0x00000008: "tsuki version 12.0.0"
+; CHECK-NEXT: 0x00000008: "clang version 12.0.0"
 ; CHECK-NEXT: 0x0000001d: "foo.c"
 ; CHECK-NEXT: 0x00000023: "foo.dwo"
 
@@ -26,14 +26,14 @@
 ; CHECK-NEXT: 0x00000000: Contribution size = 44, Format = DWARF64, Version = 5
 ; CHECK-NEXT: 0x00000010: 0000000000000000 "foo"
 ; CHECK-NEXT: 0x00000018: 0000000000000004 "int"
-; CHECK-NEXT: 0x00000020: 0000000000000008 "tsuki version 12.0.0"
+; CHECK-NEXT: 0x00000020: 0000000000000008 "clang version 12.0.0"
 ; CHECK-NEXT: 0x00000028: 000000000000001d "foo.c"
 ; CHECK-NEXT: 0x00000030: 0000000000000023 "foo.dwo"
 
 ; IR generated and reduced from:
 ; $ cat foo.c
 ; int foo;
-; $ tsuki -g -S -emit-llvm foo.c -o foo.ll
+; $ clang -g -S -emit-llvm foo.c -o foo.ll
 
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -45,7 +45,7 @@ target triple = "x86_64-unknown-linux-gnu"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "foo", scope: !2, file: !3, line: 1, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 12.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "foo.c", directory: "/tmp")
 !4 = !{}
 !5 = !{!0}
@@ -53,4 +53,4 @@ target triple = "x86_64-unknown-linux-gnu"
 !7 = !{i32 7, !"Dwarf Version", i32 4}
 !8 = !{i32 2, !"Debug Info Version", i32 3}
 !9 = !{i32 1, !"wchar_size", i32 4}
-!10 = !{!"tsuki version 12.0.0"}
+!10 = !{!"clang version 12.0.0"}

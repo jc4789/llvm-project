@@ -507,7 +507,7 @@ while.end:
 ; This IR corresponds to this type of C-code:
 ;
 ;  void f(char *a, char *b, char * __restrict c, int N) {
-;    #pragma tsuki loop vectorize_width(16)
+;    #pragma clang loop vectorize_width(16)
 ;    for (int i = N; i>0; i--)
 ;      c[i] = a[i] + b[i];
 ;  }

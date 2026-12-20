@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan %s -lstdc++ -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clang_tsan %s -lstdc++ -o %t && %run %t 2>&1 | FileCheck %s
 
 #include "../test.h"
 #include <errno.h>

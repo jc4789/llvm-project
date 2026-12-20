@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// FIXME(EricWF): Make this test pass in C++03 with Tsuki once the transition
+// FIXME(EricWF): Make this test pass in C++03 with Clang once the transition
 // has gotten far enough that __invoke works.
 // XFAIL: c++03
 

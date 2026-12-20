@@ -4,7 +4,7 @@
 
 ; This file was based on output of
 ;
-;   tsuki -target msp430 -S -emit-llvm -gdwarf-3 -Os dwarf-basics.c
+;   clang -target msp430 -S -emit-llvm -gdwarf-3 -Os dwarf-basics.c
 ;
 ; for the following dwarf-basics.c
 ;
@@ -24,7 +24,7 @@
 ; CHECK: Compile Unit: length = 0x{{.*}}, format = DWARF32, version = 0x0003, abbr_offset = 0x0000, addr_size = 0x04 (next unit at 0x{{.*}})
 
 ; CHECK: DW_TAG_compile_unit
-; CHECK:   DW_AT_producer    ("tsuki version 11.0.0 (git@...)")
+; CHECK:   DW_AT_producer    ("clang version 11.0.0 (git@...)")
 ; CHECK:   DW_AT_language    (DW_LANG_C99)
 ; CHECK:   DW_AT_name        ("dwarf-basics.c")
 ; CHECK:   DW_AT_stmt_list   (0x{{.*}})
@@ -112,13 +112,13 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !llvm.module.flags = !{!3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 11.0.0 (git@...)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 11.0.0 (git@...)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "dwarf-basics.c", directory: "/tmp")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 3}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 2}
-!6 = !{!"tsuki version 11.0.0 (git@...)"}
+!6 = !{!"clang version 11.0.0 (git@...)"}
 !7 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 5, type: !8, scopeLine: 6, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !17)
 !8 = !DISubroutineType(types: !9)
 !9 = !{!10, !11, !12}

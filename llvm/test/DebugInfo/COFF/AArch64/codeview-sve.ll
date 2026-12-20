@@ -111,7 +111,7 @@
 target triple = "aarch64-unknown-windows-msvc19.33.0"
 
 ; Function Attrs: mustprogress nounwind uwtable vscale_range(1,16)
-define dso_local <vscale x 4 x i32> @"?f@@YAU__SVInt32_t@__tsuki@@U12@0PEAU12@@Z"(<vscale x 4 x i32> %aaa, <vscale x 4 x i32> %bbb, ptr noundef readonly captures(none) %ccc) local_unnamed_addr #0 !dbg !10 {
+define dso_local <vscale x 4 x i32> @"?f@@YAU__SVInt32_t@__clang@@U12@0PEAU12@@Z"(<vscale x 4 x i32> %aaa, <vscale x 4 x i32> %bbb, ptr noundef readonly captures(none) %ccc) local_unnamed_addr #0 !dbg !10 {
 entry:
     #dbg_value(ptr %ccc, !23, !DIExpression(), !26)
     #dbg_value(<vscale x 4 x i32> %bbb, !24, !DIExpression(), !26)
@@ -130,7 +130,7 @@ attributes #1 = { nounwind }
 !llvm.module.flags = !{!2, !3, !4, !5, !6, !7, !8}
 !llvm.ident = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 21.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 21.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "-", directory: "", checksumkind: CSK_MD5, checksum: "e54fc2ba768e4a43f64b8a9d03a374d6")
 !2 = !{i32 2, !"CodeView", i32 1}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -139,8 +139,8 @@ attributes #1 = { nounwind }
 !6 = !{i32 7, !"uwtable", i32 2}
 !7 = !{i32 7, !"frame-pointer", i32 1}
 !8 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!9 = !{!"tsuki version 21.0.0git"}
-!10 = distinct !DISubprogram(name: "f", linkageName: "?f@@YAU__SVInt32_t@__tsuki@@U12@0PEAU12@@Z", scope: !11, file: !11, line: 2, type: !12, scopeLine: 2, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !22)
+!9 = !{!"clang version 21.0.0git"}
+!10 = distinct !DISubprogram(name: "f", linkageName: "?f@@YAU__SVInt32_t@__clang@@U12@0PEAU12@@Z", scope: !11, file: !11, line: 2, type: !12, scopeLine: 2, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !22)
 !11 = !DIFile(filename: "<stdin>", directory: "", checksumkind: CSK_MD5, checksum: "e54fc2ba768e4a43f64b8a9d03a374d6")
 !12 = !DISubroutineType(types: !13)
 !13 = !{!14, !14, !14, !21}

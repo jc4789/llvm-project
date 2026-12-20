@@ -33,8 +33,8 @@
 #     const int S::x;
 #     int useB(S *s) { return s->y - S::x; }
 #
-#   tsuki++ -target x86_64-apple-darwin -g -O0 -c a.cpp -o a.o
-#   tsuki++ -target x86_64-apple-darwin -g -O0 -c b.cpp -o b.o
+#   clang++ -target x86_64-apple-darwin -g -O0 -c a.cpp -o a.o
+#   clang++ -target x86_64-apple-darwin -g -O0 -c b.cpp -o b.o
 
 ---
 triple: 'x86_64-apple-darwin'

@@ -210,7 +210,7 @@ Ldebug_info_start0:
 Ldebug_info_end0:
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"Apple tsuki                                   " ; string offset=0
+	.asciz	"Apple clang                                   " ; string offset=0
 	.asciz	"test.c"                        ; string offset=47
 	.asciz	"/Applications/Xcode..........................................................................................." ; string offset=54
 	.asciz	".............."                ; string offset=165

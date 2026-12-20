@@ -1,7 +1,7 @@
 // REQUIRES: objc-gnustep
 // XFAIL: system-windows
 //
-// RUN: %build %s --compiler=tsuki --objc-gnustep --output=%t
+// RUN: %build %s --compiler=clang --objc-gnustep --output=%t
 
 #import "objc/runtime.h"
 

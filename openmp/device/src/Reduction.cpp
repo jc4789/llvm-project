@@ -195,7 +195,7 @@ static int32_t nvptx_parallel_reduce_nowait(void *reduce_data,
 }
 
 extern "C" {
-[[tsuki::always_inline]]
+[[clang::always_inline]]
 int32_t __kmpc_nvptx_parallel_reduce_nowait_v2(IdentTy *Loc,
                                                uint64_t reduce_data_size,
                                                void *reduce_data,
@@ -225,7 +225,7 @@ int32_t __kmpc_nvptx_parallel_reduce_nowait_v2(IdentTy *Loc,
 //   or thread 0 of the last team to finish its partial reduction otherwise).
 // - 0 otherwise.
 //
-[[tsuki::always_inline]]
+[[clang::always_inline]]
 int32_t __kmpc_gpu_xteam_reduce_nowait(IdentTy *Loc, void *reduce_data,
                                        ShuffleReductFnTy shflFct,
                                        InterWarpCopyFnTy cpyFct,
@@ -258,7 +258,7 @@ int32_t __kmpc_gpu_xteam_reduce_nowait(IdentTy *Loc, void *reduce_data,
 
   uint32_t &TeamsDone = state::getKernelLaunchEnvironment().ReductionTeamsDone;
   void *GlobalBuffer = state::getKernelLaunchEnvironment().ReductionBuffer;
-  [[tsuki::loader_uninitialized]] static Local<uint32_t> TeamsDoneResult;
+  [[clang::loader_uninitialized]] static Local<uint32_t> TeamsDoneResult;
 
   // Save the team's reduced value in the global buffer and atomically
   // increment the teams-done counter.

@@ -32,4 +32,4 @@ attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: wr
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"Tsuki $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR"}
+!2 = !{!"Clang $LLVM_VERSION_MAJOR.$LLVM_VERSION_MINOR"}

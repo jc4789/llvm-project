@@ -4,7 +4,7 @@
 
 // REQUIRES: system-linux
 
-// RUN: %tsuki %cflags -nostartfiles -nostdlib %s -o %t.exe -mlittle-endian \
+// RUN: %clang %cflags -nostartfiles -nostdlib %s -o %t.exe -mlittle-endian \
 // RUN:     -Wl,-q -Wl,-z,max-page-size=4 -Wl,--no-relax
 // RUN: llvm-readelf -Wa %t.exe | FileCheck %s -check-prefix=CHECKPREL
 

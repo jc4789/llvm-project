@@ -84,7 +84,7 @@ namespace SendMsg {
 
 // Disable lint checking here since it makes these tables unreadable.
 // NOLINTBEGIN
-// tsuki-format off
+// clang-format off
 
 static constexpr CustomOperand MsgOperands[] = {
   {{"MSG_INTERRUPT"},           ID_INTERRUPT},
@@ -128,7 +128,7 @@ static constexpr CustomOperand StreamMsgOperands[] = {
   {{"GS_OP_EMIT_CUT"},  OP_GS_EMIT_CUT},
 };
 
-// tsuki-format on
+// clang-format on
 // NOLINTEND
 
 int64_t getMsgId(StringRef Name, const MCSubtargetInfo &STI) {
@@ -158,14 +158,14 @@ StringRef getMsgOpName(int64_t MsgId, uint64_t Encoding,
 
 namespace WaitEvent {
 
-// tsuki-format off
+// clang-format off
 static constexpr CustomOperand WaitEventOperands[] = {
   {{"{ export_ready: 0 }"},           0,                      isGFX12Plus},
   {{"{ dont_wait_export_ready: 0 }"}, 0,                      isGFX11},
   {{"{ dont_wait_export_ready: 1 }"}, DONT_WAIT_EXPORT_READY, isGFX11},
   {{"{ export_ready: 1 }"},           EXPORT_READY,           isGFX12Plus}
 };
-// tsuki-format on
+// clang-format on
 
 int64_t getWaitEventMask(StringRef Name, const MCSubtargetInfo &STI) {
   return getEncodingFromOperandTable(WaitEventOperands, Name, STI);
@@ -180,7 +180,7 @@ namespace Hwreg {
 
 // Disable lint checking for this block since it makes the table unreadable.
 // NOLINTBEGIN
-// tsuki-format off
+// clang-format off
 static constexpr CustomOperand Operands[] = {
   {{"HW_REG_WAVE_MODE"},              ID_MODE,                        isGFX12Plus},
   {{"HW_REG_MODE"},                   ID_MODE},
@@ -245,7 +245,7 @@ static constexpr CustomOperand Operands[] = {
   {{"HW_REG_XNACK_MASK"},             ID_XNACK_MASK_gfx1250,          isGFX1250Plus},
 
 };
-// tsuki-format on
+// clang-format on
 // NOLINTEND
 
 int64_t getHwregId(StringRef Name, const MCSubtargetInfo &STI) {
@@ -664,7 +664,7 @@ unsigned const DfmtNfmt2UFmtGFX11[] = {
 
 namespace Swizzle {
 
-// tsuki-format off
+// clang-format off
 // This must be in sync with llvm::AMDGPU::Swizzle::Id enum members, see SIDefines.h.
 const char *const IdSymbolic[] = {
   "QUAD_PERM",
@@ -675,7 +675,7 @@ const char *const IdSymbolic[] = {
   "FFT",
   "ROTATE",
 };
-// tsuki-format on
+// clang-format on
 
 } // namespace Swizzle
 

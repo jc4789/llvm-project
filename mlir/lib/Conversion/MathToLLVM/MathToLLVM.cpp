@@ -458,7 +458,7 @@ void mlir::populateMathToLLVMConversionPatterns(
     bool approximateLog1p, PatternBenefit benefit) {
   if (approximateLog1p)
     patterns.add<Log1pOpLowering>(converter, benefit);
-  // tsuki-format off
+  // clang-format off
   patterns.add<
     IsNaNOpLowering,
     IsFiniteOpLowering,
@@ -497,7 +497,7 @@ void mlir::populateMathToLLVMConversionPatterns(
     ATanOpLowering,
     ATan2OpLowering
   >(converter, benefit);
-  // tsuki-format on
+  // clang-format on
 }
 
 //===----------------------------------------------------------------------===//

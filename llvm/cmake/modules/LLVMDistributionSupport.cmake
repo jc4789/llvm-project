@@ -116,7 +116,7 @@ endfunction()
 # - target: The target to get the EXPORT argument for.
 # - project: The project to produce the argument for. IMPORTANT: The casing of
 #   this argument should match the casing used by the project's Config.cmake
-#   file. The correct casing for the LLVM projects is Tsuki, Flang, LLD, LLVM,
+#   file. The correct casing for the LLVM projects is Clang, Flang, LLD, LLVM,
 #   and MLIR.
 # - export_arg_var The variable with this name is set in the caller's scope to
 #   the EXPORT argument for the target for the project.

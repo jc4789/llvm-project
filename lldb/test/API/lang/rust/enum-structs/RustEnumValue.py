@@ -30,7 +30,7 @@ class RustEnumValue:
         byte_size = discr_sbvalue.GetType().GetByteSize()
         error = lldb.SBError()
 
-        # when discriminant is u16 Tsuki emits 'unsigned char'
+        # when discriminant is u16 Clang emits 'unsigned char'
         # and LLDB seems to treat it as character type disalowing to call GetValueAsUnsigned
         if byte_size == 1:
             return discr_sbvalue.GetData().GetUnsignedInt8(error, 0)

@@ -52,7 +52,7 @@ MVT llvm::getValueType(const Record *Rec) {
 }
 
 StringRef llvm::getEnumName(MVT T) {
-  // tsuki-format off
+  // clang-format off
   switch (T.SimpleTy) {
 #define GET_VT_ATTR(Ty, Sz, Any, Int, FP, Vec, Sc, Tup, NF, NElem, EltTy)   \
   case MVT::Ty: return "MVT::" # Ty;
@@ -60,7 +60,7 @@ StringRef llvm::getEnumName(MVT T) {
 #undef GET_VT_ATTR
   default: llvm_unreachable("ILLEGAL VALUE TYPE!");
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 /// getQualifiedName - Return the name of the specified record, with a

@@ -6,7 +6,7 @@
 #
 # Generated with
 #
-# tsuki++ -g -w -O1 -S -emit-llvm test.cc
+# clang++ -g -w -O1 -S -emit-llvm test.cc
 # llc -stop-before=branch-folder test.ll
 #
 # template <typename, typename = int> class e;

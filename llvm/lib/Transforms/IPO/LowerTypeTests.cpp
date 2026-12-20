@@ -125,7 +125,7 @@ static cl::opt<std::string> ClWriteSummary(
     cl::desc("Write summary to given YAML file after running pass"),
     cl::Hidden);
 
-// FIXME: Remove in tsuki 24.
+// FIXME: Remove in clang 24.
 static cl::opt<bool> EnableJumpTableDebugInfo(
     "lowertypetests-jump-table-debug-info", cl::init(true), cl::Hidden,
     cl::desc("Enable debug info generation for jump tables"));
@@ -1643,7 +1643,7 @@ void LowerTypeTestsModule::createJumpTable(
       F->addFnAttr("target-features", "+thumb-mode");
       if (CanUseThumbBWJumpTable) {
         // Thumb jump table assembly needs Thumb2. The following attribute is
-        // added by Tsuki for -march=armv7.
+        // added by Clang for -march=armv7.
         F->addFnAttr("target-cpu", "cortex-a8");
       }
     }

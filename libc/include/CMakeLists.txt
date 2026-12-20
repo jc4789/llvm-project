@@ -5,7 +5,7 @@ include(LLVMLibCHeaderRules)
 
 # The GPU build wants to install files in the compiler's resource directory.
 if(LIBC_TARGET_OS_IS_GPU)
-  include(GetTsukiResourceDir)
+  include(GetClangResourceDir)
 endif()
 
 add_subdirectory(llvm-libc-macros)
@@ -1116,7 +1116,7 @@ foreach(target IN LISTS all_install_header_targets)
     if(NOT decls_file)
       continue()
     endif()
-    get_tsuki_resource_dir(resource_dir SUBDIR include)
+    get_clang_resource_dir(resource_dir SUBDIR include)
     file(RELATIVE_PATH relative_path ${LIBC_INCLUDE_DIR} ${decls_file})
     get_filename_component(nested_dir ${relative_path} DIRECTORY)
     set(install_dir

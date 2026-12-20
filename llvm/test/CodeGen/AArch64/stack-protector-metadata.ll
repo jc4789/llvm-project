@@ -51,5 +51,5 @@ attributes #3 = { nounwind }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 22.0.0"}
+!1 = !{!"clang version 22.0.0"}
 !2 = !{i32 0}

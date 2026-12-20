@@ -9,7 +9,7 @@
 # RUN: dsymutil --linker classic -f -y %t.map -o - | llvm-dwarfdump --debug-info - | FileCheck %s
 # RUN: dsymutil --linker parallel -f -y %t.map -o - | llvm-dwarfdump --debug-info - | FileCheck %s
 
-## Regression test: with -gline-tables-only, tsuki may emit a DW_TAG_subprogram
+## Regression test: with -gline-tables-only, clang may emit a DW_TAG_subprogram
 ## with a demangled template-like DW_AT_name (e.g. "foo<int>") but no
 ## DW_AT_linkage_name. dsymutil must not assert in this case.
 

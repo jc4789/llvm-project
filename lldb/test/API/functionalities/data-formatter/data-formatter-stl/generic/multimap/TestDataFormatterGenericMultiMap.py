@@ -153,8 +153,8 @@ class GenericMultiMapDataFormatterTestCase(TestBase):
 
         # check that the expression parser does not make use of
         # synthetic children instead of running code
-        # TOT tsuki has a fix for this, which makes the expression command here succeed
-        # since this would make the test fail or succeed depending on tsuki version in use
+        # TOT clang has a fix for this, which makes the expression command here succeed
+        # since this would make the test fail or succeed depending on clang version in use
         # this is safer commented for the time being
         # self.expect("expression ii[8]", matching=False, error=True,
         #            substrs = ['1234567'])
@@ -209,8 +209,8 @@ class GenericMultiMapDataFormatterTestCase(TestBase):
 
         # check that the expression parser does not make use of
         # synthetic children instead of running code
-        # TOT tsuki has a fix for this, which makes the expression command here succeed
-        # since this would make the test fail or succeed depending on tsuki version in use
+        # TOT clang has a fix for this, which makes the expression command here succeed
+        # since this would make the test fail or succeed depending on clang version in use
         # this is safer commented for the time being
         # self.expect("expression si[0]", matching=False, error=True,
         #            substrs = ['first = ', 'zero'])
@@ -260,8 +260,8 @@ class GenericMultiMapDataFormatterTestCase(TestBase):
 
         # check that the expression parser does not make use of
         # synthetic children instead of running code
-        # TOT tsuki has a fix for this, which makes the expression command here succeed
-        # since this would make the test fail or succeed depending on tsuki version in use
+        # TOT clang has a fix for this, which makes the expression command here succeed
+        # since this would make the test fail or succeed depending on clang version in use
         # this is safer commented for the time being
         # self.expect("expression is[0]", matching=False, error=True,
         #            substrs = ['first = ', 'goofy'])
@@ -315,8 +315,8 @@ class GenericMultiMapDataFormatterTestCase(TestBase):
 
         # check that the expression parser does not make use of
         # synthetic children instead of running code
-        # TOT tsuki has a fix for this, which makes the expression command here succeed
-        # since this would make the test fail or succeed depending on tsuki version in use
+        # TOT clang has a fix for this, which makes the expression command here succeed
+        # since this would make the test fail or succeed depending on clang version in use
         # this is safer commented for the time being
         # self.expect("expression ss[3]", matching=False, error=True,
         #            substrs = ['gatto'])
@@ -328,12 +328,12 @@ class GenericMultiMapDataFormatterTestCase(TestBase):
         self.check("ss", 0)
 
     @add_test_categories(["libstdcxx"])
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     def test_with_run_command_libstdcpp(self):
         self.build(dictionary={"USE_LIBSTDCPP": 1})
         self.do_test_with_run_command()
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "9.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "9.0"])
     @add_test_categories(["libc++"])
     def test_with_run_command_libcpp(self):
         self.build(dictionary={"USE_LIBCPP": 1})

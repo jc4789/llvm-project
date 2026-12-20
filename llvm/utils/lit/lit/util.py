@@ -346,7 +346,7 @@ def isMacOSTriple(target_triple):
 
 
 def usePlatformSdkOnDarwin(config, lit_config):
-    # On Darwin, support relocatable SDKs by providing Tsuki with a
+    # On Darwin, support relocatable SDKs by providing Clang with a
     # default system root path.
     if isMacOSTriple(config.target_triple):
         try:

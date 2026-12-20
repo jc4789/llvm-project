@@ -13,7 +13,7 @@
 ;    }
 ;    
 ; Compilation flag:
-;   tsuki -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -debug-info-kind=limited -o - \
+;   clang -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -debug-info-kind=limited -o - \
 ;       | opt -passes=function(sroa) -S -o -
 
 %struct.bar = type { [7 x i32] }
@@ -64,7 +64,7 @@ attributes #2 = { nocallback nofree nosync nounwind willreturn memory(none) }
 !llvm.module.flags = !{!7, !8}
 !llvm.ident = !{!9}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "some-file.c", directory: "/some/dir/")
 !2 = !{!3}
 !3 = !DICompositeType(tag: DW_TAG_array_type, baseType: !4, size: 224, elements: !5)
@@ -73,7 +73,7 @@ attributes #2 = { nocallback nofree nosync nounwind willreturn memory(none) }
 !6 = !DISubrange(count: 7)
 !7 = !{i32 2, !"Debug Info Version", i32 3}
 !8 = !{i32 1, !"wchar_size", i32 4}
-!9 = !{!"tsuki"}
+!9 = !{!"clang"}
 !10 = distinct !DISubprogram(name: "buz", scope: !1, file: !1, line: 8, type: !11, scopeLine: 8, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !17)
 !11 = !DISubroutineType(types: !12)
 !12 = !{!4, !13}

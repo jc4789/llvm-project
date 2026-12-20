@@ -1,7 +1,7 @@
 # Regression test for the following case:
 # $ cat /tmp/a.c
 # int main() { return 0; }
-# $ tsuki -static /tmp/a.c -o /tmp/a
+# $ clang -static /tmp/a.c -o /tmp/a
 # $ llvm-strip /tmp/a -o /tmp/b
 # llvm-strip: error: Link field value 0 in section .rela.plt is invalid.
 

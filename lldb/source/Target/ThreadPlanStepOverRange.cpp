@@ -219,7 +219,7 @@ bool ThreadPlanStepOverRange::ShouldStop(Event *event_ptr) {
       new_plan_sp = thread.QueueThreadPlanForStepThrough(m_stack_id, false, 
                                                          stop_others, m_status);
     } else {
-      // The current tsuki (at least through 424) doesn't always get the
+      // The current clang (at least through 424) doesn't always get the
       // address range for the DW_TAG_inlined_subroutines right, so that when
       // you leave the inlined range the line table says you are still in the
       // source file of the inlining function.  This is bad, because now you

@@ -2,7 +2,7 @@
 # RUN: lldb-test breakpoints %ttest %s | FileCheck %s
 
 # The following code and invocation were used.
-# tsuki -gdwarf-5 test.cc -o test_v5 -fuse-ld=lld -fno-rtti -O2 -ffunction-sections
+# clang -gdwarf-5 test.cc -o test_v5 -fuse-ld=lld -fno-rtti -O2 -ffunction-sections
 # Then output was converted to yaml and reduced.
 #
 # struct A {
@@ -20,7 +20,7 @@
 #  return 0;
 # }
 #
-# tsuki and LLD versions were 8.0.0 (trunk 344834)
+# clang and LLD versions were 8.0.0 (trunk 344834)
 #
 # Output file contains DW_FORM_addrx forms.
 

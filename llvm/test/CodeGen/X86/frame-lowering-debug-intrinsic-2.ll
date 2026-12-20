@@ -63,7 +63,7 @@ declare void @llvm.dbg.value(metadata, i64, metadata, metadata)
 !llvm.dbg.cu = !{!1}
 !llvm.module.flags = !{!15, !16}
 
-!1 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "tsuki version 4.0.0")
+!1 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "clang version 4.0.0")
 !2 = !DIFile(filename: "test.cpp", directory: "")
 !11 = !DIBasicType(name: "long int", size: 64, encoding: DW_ATE_signed)
 !15 = !{i32 2, !"Dwarf Version", i32 4}

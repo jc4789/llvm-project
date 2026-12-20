@@ -3,8 +3,8 @@
 // Note: it is essential that the external library is not built with ASAN,
 // otherwise it would be able to unpoison the stack before use.
 //
-// RUN: %tsuki -DIS_LIBRARY -D_FORTIFY_SOURCE=2 -O2 %s -c -o %t.o
-// RUN: %tsuki_asan -O2 %s %t.o -o %t
+// RUN: %clang -DIS_LIBRARY -D_FORTIFY_SOURCE=2 -O2 %s -c -o %t.o
+// RUN: %clang_asan -O2 %s %t.o -o %t
 // RUN: %run %t
 
 #ifdef IS_LIBRARY

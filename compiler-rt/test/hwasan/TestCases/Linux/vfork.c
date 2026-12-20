@@ -1,5 +1,5 @@
 // https://github.com/google/sanitizers/issues/925
-// RUN: %tsuki_hwasan -O0 %s -o %t && %run %t 2>&1
+// RUN: %clang_hwasan -O0 %s -o %t && %run %t 2>&1
 
 // REQUIRES: aarch64-target-arch || x86_64-target-arch || riscv64-target-arch
 // REQUIRES: pointer-tagging

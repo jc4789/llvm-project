@@ -7,7 +7,7 @@
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 3, i32 0}
-!2 = !{!"LLVM.org tsuki version 20.1.0"}
+!2 = !{!"LLVM.org clang version 20.1.0"}
 !3 = !{!"cl_images", !"cl_khr_fp16"}
 !4 = !{!"cl_khr_fp16", !"cl_doubles"}
 !5 = !{!"cl_images"}

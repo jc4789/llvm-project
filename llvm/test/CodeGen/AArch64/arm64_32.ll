@@ -306,7 +306,7 @@ define void @test_indirect_safe_tail_call(ptr %weird_funcs) {
   ret void
 }
 
-; For the "armv7k" slice, Tsuki will be emitting some small structs as [N x
+; For the "armv7k" slice, Clang will be emitting some small structs as [N x
 ; i32]. For ABI compatibility with arm64_32 these need to be passed in *X*
 ; registers (e.g. [2 x i32] would be packed into a single register).
 

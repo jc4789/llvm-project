@@ -6,7 +6,7 @@
 // RUN: rm -rf %t
 // RUN: split-file %s %t
 // RUN: pushd %t
-// RUN: %tsuki -c *.S
+// RUN: %clang -c *.S
 // RUN: popd
 
 // Check individual versions are loadable.

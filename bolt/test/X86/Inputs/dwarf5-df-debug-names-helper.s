@@ -1,4 +1,4 @@
-# tsuki++ -gsplit-dwarf -g2 -gdwarf-5 -gpubnames -fdebug-compilation-dir='.'
+# clang++ -gsplit-dwarf -g2 -gdwarf-5 -gpubnames -fdebug-compilation-dir='.'
 # header.h
 # struct Foo2a {
 #   char *c1;
@@ -93,7 +93,7 @@ fint:
 .Linfo_string4:
 	.asciz	"Foo2Int"                       # string offset=15
 .Linfo_string5:
-	.asciz	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git da9e9277be64deca73370a90d22af33e5b37cc52)" # string offset=23
+	.asciz	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git da9e9277be64deca73370a90d22af33e5b37cc52)" # string offset=23
 .Linfo_string6:
 	.asciz	"helper.cpp"                    # string offset=131
 .Linfo_string7:
@@ -319,7 +319,7 @@ fint:
                                         # End of list: int
 	.p2align	2, 0x0
 .Lnames_end0:
-	.ident	"tsuki version 19.0.0git (git@github.com:ayermolo/llvm-project.git da9e9277be64deca73370a90d22af33e5b37cc52)"
+	.ident	"clang version 19.0.0git (git@github.com:ayermolo/llvm-project.git da9e9277be64deca73370a90d22af33e5b37cc52)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

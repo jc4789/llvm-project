@@ -1991,7 +1991,7 @@ void Target::ModulesDidUnload(ModuleList &module_list, bool delete_locations) {
     m_internal_breakpoint_list.UpdateBreakpoints(module_list, false,
                                                  delete_locations);
 
-    // If a module was torn down it will have torn down the 'TypeSystemTsuki's
+    // If a module was torn down it will have torn down the 'TypeSystemClang's
     // that we used as source 'ASTContext's for the persistent variables in
     // the current target. Those would now be unsafe to access because the
     // 'DeclOrigin' are now possibly stale. Thus clear all persistent
@@ -5483,13 +5483,13 @@ FileSpecList TargetProperties::GetDebugFileSearchPaths() {
   return GetPropertyAtIndexAs<FileSpecList>(idx, {});
 }
 
-FileSpecList TargetProperties::GetTsukiModuleSearchPaths() {
-  const uint32_t idx = ePropertyTsukiModuleSearchPaths;
+FileSpecList TargetProperties::GetClangModuleSearchPaths() {
+  const uint32_t idx = ePropertyClangModuleSearchPaths;
   return GetPropertyAtIndexAs<FileSpecList>(idx, {});
 }
 
-bool TargetProperties::GetEnableAutoImportTsukiModules() const {
-  const uint32_t idx = ePropertyAutoImportTsukiModules;
+bool TargetProperties::GetEnableAutoImportClangModules() const {
+  const uint32_t idx = ePropertyAutoImportClangModules;
   return GetPropertyAtIndexAs<bool>(
       idx, g_target_properties[idx].default_uint_value != 0);
 }

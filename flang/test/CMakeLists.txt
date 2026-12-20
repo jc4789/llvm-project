@@ -1,13 +1,13 @@
 set(FLANG_PGO_TRAINING_DATA_SOURCE_DIR OFF CACHE STRING "Path to source directory containing cmake project with source files to use for generating flang pgo data")
 set(FLANG_PGO_TRAINING_DATA_SOURCE_CMAKE_ARGS "" CACHE STRING "Extra CMake flags to pass to the cmake project with source files to use for generating flang pgo data")
 set(FLANG_PGO_TRAINING_DEPS "" CACHE STRING "Extra dependencies needed to build the PGO training data.")
-set(FLANG_PGO_TRAINING_TSUKI_COUPLING ON CACHE BOOL "Train tsuki and flang together")
-if(FLANG_PGO_TRAINING_TSUKI_COUPLING)
-  set(TSUKI_PGO_TRAINING_DATA_SOURCE_DIR OFF CACHE STRING "Path to source directory containing cmake project with source files to use for generating tsuki pgo data")
-  set(TSUKI_PGO_TRAINING_DATA_SOURCE_CMAKE_ARGS "" CACHE STRING "Extra CMake flags to pass to the cmake project with source files to use for generating tsuki pgo data")
+set(FLANG_PGO_TRAINING_CLANG_COUPLING ON CACHE BOOL "Train clang and flang together")
+if(FLANG_PGO_TRAINING_CLANG_COUPLING)
+  set(CLANG_PGO_TRAINING_DATA_SOURCE_DIR OFF CACHE STRING "Path to source directory containing cmake project with source files to use for generating clang pgo data")
+  set(CLANG_PGO_TRAINING_DATA_SOURCE_CMAKE_ARGS "" CACHE STRING "Extra CMake flags to pass to the cmake project with source files to use for generating clang pgo data")
 endif()
 
-set(PERF_HELPER "${LLVM_MAIN_SRC_DIR}/../tsuki/utils/perf-training/perf-helper.py")
+set(PERF_HELPER "${LLVM_MAIN_SRC_DIR}/../clang/utils/perf-training/perf-helper.py")
 
 add_custom_target(clear-flang-perf-data
   COMMAND "${Python3_EXECUTABLE}" "${PERF_HELPER}" clean "${CMAKE_CURRENT_BINARY_DIR}" perf.data
@@ -159,7 +159,7 @@ if (FLANG_BOLT AND NOT LLVM_BUILD_INSTRUMENTED)
   list(APPEND FLANG_TEST_DEPENDS
     clear-flang-bolt-fdata
     llvm-bolt
-    tsuki-bolt)
+    clang-bolt)
 endif()
 
 add_custom_target(flang-test-depends DEPENDS ${FLANG_TEST_DEPENDS})
@@ -194,7 +194,7 @@ endif()
 include(LLVMExternalProjectUtils)
 
 if(LLVM_BUILD_INSTRUMENTED)
-  set(TSUKI_CURRENT_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/../../tsuki/utils/perf-training")
+  set(CLANG_CURRENT_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/../../clang/utils/perf-training")
   set(LIT_LOAD_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/pgo.lit.cfg")
   configure_lit_site_cfg(
     "${CMAKE_CURRENT_SOURCE_DIR}/lit.site.cfg.py.in"
@@ -208,18 +208,18 @@ if(LLVM_BUILD_INSTRUMENTED)
     EXCLUDE_FROM_CHECK_ALL
     DEPENDS ${FLANG_TEST_DEPENDS}
     )
-  if(FLANG_PGO_TRAINING_TSUKI_COUPLING)
-    add_lit_testsuite(generate-tsuki-profraw "Generating tsuki PGO data"
-      "${TSUKI_CURRENT_BINARY_DIR}/pgo-data/"
+  if(FLANG_PGO_TRAINING_CLANG_COUPLING)
+    add_lit_testsuite(generate-clang-profraw "Generating clang PGO data"
+      "${CLANG_CURRENT_BINARY_DIR}/pgo-data/"
       EXCLUDE_FROM_CHECK_ALL
-      DEPENDS tsuki
+      DEPENDS clang
       )
   endif()
 
   add_custom_target(clear-flang-profraw
     COMMAND "${Python3_EXECUTABLE}" "${PERF_HELPER}" clean "${CMAKE_CURRENT_BINARY_DIR}/.." "${CMAKE_BINARY_DIR}/profiles/" profraw
     COMMENT "Clearing old flang profraw data")
-  if (FLANG_PGO_TRAINING_TSUKI_COUPLING)
+  if (FLANG_PGO_TRAINING_CLANG_COUPLING)
     add_dependencies(clear-flang-profraw clear-profraw)
   endif()
 
@@ -234,18 +234,18 @@ if(LLVM_BUILD_INSTRUMENTED)
     set(PROFRAW_TARGETS "")
     set(PROFRAW_DIRS "")
     set(PROFRAW_DEPS "")
-    if(FLANG_PGO_TRAINING_TSUKI_COUPLING)
-      list(APPEND PROFRAW_TARGETS generate-tsuki-profraw)
-      list(APPEND PROFRAW_DIRS "${TSUKI_CURRENT_BINARY_DIR}")
-      list(APPEND PROFRAW_DEPS tsuki)
-      if (TSUKI_PGO_TRAINING_DATA_SOURCE_DIR)
-        llvm_ExternalProject_Add(generate-tsuki-profraw-external
-                                 "${TSUKI_PGO_TRAINING_DATA_SOURCE_DIR}"
+    if(FLANG_PGO_TRAINING_CLANG_COUPLING)
+      list(APPEND PROFRAW_TARGETS generate-clang-profraw)
+      list(APPEND PROFRAW_DIRS "${CLANG_CURRENT_BINARY_DIR}")
+      list(APPEND PROFRAW_DEPS clang)
+      if (CLANG_PGO_TRAINING_DATA_SOURCE_DIR)
+        llvm_ExternalProject_Add(generate-clang-profraw-external
+                                 "${CLANG_PGO_TRAINING_DATA_SOURCE_DIR}"
                                  USE_TOOLCHAIN
                                  EXCLUDE_FROM_ALL
                                  NO_INSTALL
-                                 CMAKE_ARGS "${TSUKI_PGO_TRAINING_DATA_SOURCE_CMAKE_ARGS}")
-        list(APPEND PROFRAW_TARGETS generate-tsuki-profraw-external)
+                                 CMAKE_ARGS "${CLANG_PGO_TRAINING_DATA_SOURCE_CMAKE_ARGS}")
+        list(APPEND PROFRAW_TARGETS generate-clang-profraw-external)
       endif()
     endif()
     list(APPEND PROFRAW_TARGETS generate-flang-profraw)
@@ -281,16 +281,16 @@ if(LLVM_BUILD_INSTRUMENTED)
     )
     add_custom_target(generate-flang-profdata DEPENDS "${PROFDATA}")
 
-    if(FLANG_PGO_TRAINING_TSUKI_COUPLING)
+    if(FLANG_PGO_TRAINING_CLANG_COUPLING)
       string(TOUPPER "${LLVM_BUILD_INSTRUMENTED}" LLVM_BUILD_UPPER_INSTRUMENTED)
       if (LLVM_BUILD_UPPER_INSTRUMENTED STREQUAL "CSSPGO")
         message(STATUS "CSSPGO of flang is not supported")
       else()
-        add_dependencies(tsuki-bootstrap-deps generate-flang-profdata)
-        # When tsuki drives the bootstrap PGO, tsuki's generate-profdata is
+        add_dependencies(clang-bootstrap-deps generate-flang-profdata)
+        # When clang drives the bootstrap PGO, clang's generate-profdata is
         # also a bootstrap provider, so both pipelines run concurrently and
         # clean/regenerate the same shared profraw dirs, racing each other's
-        # merge. Order flang after tsuki to remove the race. generate-profdata
+        # merge. Order flang after clang to remove the race. generate-profdata
         # already runs in this case, so this adds no extra work; when flang
         # drives the bootstrap (provider is generate-flang-profdata) the guard
         # keeps it a no-op.

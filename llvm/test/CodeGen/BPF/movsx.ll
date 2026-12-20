@@ -19,7 +19,7 @@
 ;     return (int)a;
 ;   }
 ; Compilation flags:
-;   tsuki -target bpf -O2 -mcpu=v4 -S -emit-llvm t.c
+;   clang -target bpf -O2 -mcpu=v4 -S -emit-llvm t.c
 
 ; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 define dso_local i16 @f1(i32 noundef %a) local_unnamed_addr #0 {
@@ -83,4 +83,4 @@ attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memor
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 4e1ca21db4162f0c3cde98f730b08ed538fff2a4)"}
+!2 = !{!"clang version 17.0.0 (https://github.com/llvm/llvm-project.git 4e1ca21db4162f0c3cde98f730b08ed538fff2a4)"}

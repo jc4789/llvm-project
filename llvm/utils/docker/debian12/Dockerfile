@@ -31,9 +31,9 @@ ADD scripts /tmp/scripts
 # Checkout the source code.
 ARG checkout_args
 RUN /tmp/scripts/checkout.sh ${checkout_args}
-# Run the build. Results of the build will be available at /tmp/tsuki-install/.
+# Run the build. Results of the build will be available at /tmp/clang-install/.
 ARG buildscript_args
-RUN /tmp/scripts/build_install_llvm.sh --to /tmp/tsuki-install ${buildscript_args}
+RUN /tmp/scripts/build_install_llvm.sh --to /tmp/clang-install ${buildscript_args}
 
 
 # Stage 2. Produce a minimal release image with build results.
@@ -44,4 +44,4 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends binutils && \
     rm -rf /var/lib/apt/lists/*
 # Copy build results of stage 1 to /usr/local.
-COPY --from=builder /tmp/tsuki-install/ /usr/local/
+COPY --from=builder /tmp/clang-install/ /usr/local/

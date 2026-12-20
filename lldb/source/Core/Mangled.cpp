@@ -63,7 +63,7 @@ Mangled::ManglingScheme Mangled::GetManglingScheme(llvm::StringRef name) {
   if (name.starts_with("_Z"))
     return Mangled::eManglingSchemeItanium;
 
-  // ___Z is a tsuki extension of block invocations
+  // ___Z is a clang extension of block invocations
   if (name.starts_with("___Z"))
     return Mangled::eManglingSchemeItanium;
 

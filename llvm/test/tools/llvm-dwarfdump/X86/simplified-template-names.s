@@ -4,23 +4,23 @@
 # CHECK: No errors.
 
 # To regenerate this test, run from llvm-project root:
-#   LLVM_SRC_ROOT=/path/to/llvm_src PATH=/path/to/tsuki_build/bin:$PATH llvm/utils/update_test_body.py \
+#   LLVM_SRC_ROOT=/path/to/llvm_src PATH=/path/to/clang_build/bin:$PATH llvm/utils/update_test_body.py \
 #     llvm/test/tools/llvm-dwarfdump/X86/simplified-template-names.s
 
 .ifdef GEN
 #--- gen
-tsuki --target=x86_64-linux -g -Xtsuki -gsimple-template-names=mangled -Xtsuki -debug-forward-template-params -S -std=c++20 -fdebug-prefix-map="$LLVM_SRC_ROOT"=/proc/self/cwd "$LLVM_SRC_ROOT"/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp -o -
+clang --target=x86_64-linux -g -Xclang -gsimple-template-names=mangled -Xclang -debug-forward-template-params -S -std=c++20 -fdebug-prefix-map="$LLVM_SRC_ROOT"=/proc/self/cwd "$LLVM_SRC_ROOT"/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp -o -
 .endif
 	.file	"simplified_template_names.cpp"
-	.file	0 "/proc/self/cwd" "/proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp" md5 0xaf88d5278ad7b2df17933c22083c1f2e
-	.file	1 "cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs" "simplified_template_names.cpp" md5 0xaf88d5278ad7b2df17933c22083c1f2e
+	.file	0 "/proc/self/cwd" "/proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp" md5 0xaf88d5278ad7b2df17933c22083c1f2e
+	.file	1 "cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs" "simplified_template_names.cpp" md5 0xaf88d5278ad7b2df17933c22083c1f2e
 	.text
 	.globl	_Zli5_suffy                     # -- Begin function _Zli5_suffy
 	.p2align	4
 	.type	_Zli5_suffy,@function
 _Zli5_suffy:                            # @_Zli5_suffy
 .Lfunc_begin0:
-	.loc	1 69 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:69:0
+	.loc	1 69 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:69:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -30,7 +30,7 @@ _Zli5_suffy:                            # @_Zli5_suffy
 	.cfi_def_cfa_register %rbp
 	movq	%rdi, -8(%rbp)
 .Ltmp0:
-	.loc	1 69 44 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:69:44
+	.loc	1 69 44 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:69:44
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -44,7 +44,7 @@ _Zli5_suffy:                            # @_Zli5_suffy
 	.type	main,@function
 main:                                   # @main
 .Lfunc_begin1:
-	.loc	1 100 0                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:100:0
+	.loc	1 100 0                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:100:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -54,337 +54,337 @@ main:                                   # @main
 	.cfi_def_cfa_register %rbp
 	subq	$16, %rsp
 .Ltmp2:
-	.loc	1 103 8 prologue_end            # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:8
+	.loc	1 103 8 prologue_end            # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:8
 	movb	.L__const.main.L(%rip), %al
 	movb	%al, -2(%rbp)
-	.loc	1 104 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:104:3
+	.loc	1 104 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:104:3
 	callq	_Z2f1IJiEEvv
-	.loc	1 105 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:105:3
+	.loc	1 105 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:105:3
 	callq	_Z2f1IJfEEvv
-	.loc	1 106 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:106:3
+	.loc	1 106 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:106:3
 	callq	_Z2f1IJbEEvv
-	.loc	1 107 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:107:3
+	.loc	1 107 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:107:3
 	callq	_Z2f1IJdEEvv
-	.loc	1 108 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:108:3
+	.loc	1 108 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:108:3
 	callq	_Z2f1IJlEEvv
-	.loc	1 109 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:109:3
+	.loc	1 109 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:109:3
 	callq	_Z2f1IJsEEvv
-	.loc	1 110 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:110:3
+	.loc	1 110 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:110:3
 	callq	_Z2f1IJjEEvv
-	.loc	1 111 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:111:3
+	.loc	1 111 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:111:3
 	callq	_Z2f1IJyEEvv
-	.loc	1 112 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:112:3
+	.loc	1 112 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:112:3
 	callq	_Z2f1IJxEEvv
-	.loc	1 113 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:113:3
+	.loc	1 113 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:113:3
 	callq	_Z2f1IJ3udtEEvv
-	.loc	1 114 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:114:3
+	.loc	1 114 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:114:3
 	callq	_Z2f1IJN2ns3udtEEEvv
-	.loc	1 115 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:115:3
+	.loc	1 115 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:115:3
 	callq	_Z2f1IJPN2ns3udtEEEvv
-	.loc	1 116 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:116:3
+	.loc	1 116 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:116:3
 	callq	_Z2f1IJN2ns5inner3udtEEEvv
-	.loc	1 117 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:117:3
+	.loc	1 117 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:117:3
 	callq	_Z2f1IJ2t1IJiEEEEvv
-	.loc	1 118 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:118:3
+	.loc	1 118 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:118:3
 	callq	_Z2f1IJifEEvv
-	.loc	1 119 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:119:3
+	.loc	1 119 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:119:3
 	callq	_Z2f1IJPiEEvv
-	.loc	1 120 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:120:3
+	.loc	1 120 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:120:3
 	callq	_Z2f1IJRiEEvv
-	.loc	1 121 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:121:3
+	.loc	1 121 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:121:3
 	callq	_Z2f1IJOiEEvv
-	.loc	1 122 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:122:3
+	.loc	1 122 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:122:3
 	callq	_Z2f1IJKiEEvv
-	.loc	1 123 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:123:3
+	.loc	1 123 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:123:3
 	callq	_Z2f1IJA3_iEEvv
-	.loc	1 124 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:124:3
+	.loc	1 124 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:124:3
 	callq	_Z2f1IJvEEvv
-	.loc	1 125 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:125:3
+	.loc	1 125 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:125:3
 	callq	_Z2f1IJN11outer_class11inner_classEEEvv
-	.loc	1 126 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:126:3
+	.loc	1 126 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:126:3
 	callq	_Z2f1IJmEEvv
-	.loc	1 127 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:127:3
+	.loc	1 127 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:127:3
 	callq	_Z2f2ILb1ELi3EEvv
-	.loc	1 128 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:128:3
+	.loc	1 128 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:128:3
 	callq	_Z2f3IN2ns11EnumerationETpTnT_JLS1_1ELS1_2EEEvv
-	.loc	1 129 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:129:3
+	.loc	1 129 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:129:3
 	callq	_Z2f3IN2ns16EnumerationClassETpTnT_JLS1_1ELS1_2EEEvv
-	.loc	1 131 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:131:3
+	.loc	1 131 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:131:3
 	callq	_Z2f3IN2ns16EnumerationSmallETpTnT_JLS1_255EEEvv
-	.loc	1 132 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:132:3
+	.loc	1 132 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:132:3
 	callq	_Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv
-	.loc	1 133 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:133:3
+	.loc	1 133 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:133:3
 	callq	_Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv
-	.loc	1 134 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:134:3
+	.loc	1 134 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:134:3
 	callq	_Z2f3IPiTpTnT_JXadL_Z1iEEEEvv
-	.loc	1 135 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:135:3
+	.loc	1 135 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:135:3
 	callq	_Z2f3IPiTpTnT_JLS0_0EEEvv
-	.loc	1 137 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:137:3
+	.loc	1 137 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:137:3
 	callq	_Z2f3ImTpTnT_JLm1EEEvv
-	.loc	1 138 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:138:3
+	.loc	1 138 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:138:3
 	callq	_Z2f3IyTpTnT_JLy1EEEvv
-	.loc	1 139 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:139:3
+	.loc	1 139 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:139:3
 	callq	_Z2f3IlTpTnT_JLl1EEEvv
-	.loc	1 140 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:140:3
+	.loc	1 140 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:140:3
 	callq	_Z2f3IjTpTnT_JLj1EEEvv
-	.loc	1 141 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:141:3
+	.loc	1 141 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:141:3
 	callq	_Z2f3IsTpTnT_JLs1EEEvv
-	.loc	1 142 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:142:3
+	.loc	1 142 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:142:3
 	callq	_Z2f3IhTpTnT_JLh0EEEvv
-	.loc	1 143 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:143:3
+	.loc	1 143 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:143:3
 	callq	_Z2f3IaTpTnT_JLa0EEEvv
-	.loc	1 144 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:144:3
+	.loc	1 144 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:144:3
 	callq	_Z2f3ItTpTnT_JLt1ELt2EEEvv
-	.loc	1 145 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:145:3
+	.loc	1 145 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:145:3
 	callq	_Z2f3IcTpTnT_JLc0ELc1ELc6ELc7ELc13ELc14ELc31ELc32ELc33ELc127ELcn128EEEvv
-	.loc	1 146 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:146:3
+	.loc	1 146 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:146:3
 	callq	_Z2f3InTpTnT_JLn18446744073709551614EEEvv
-	.loc	1 147 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:147:3
+	.loc	1 147 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:147:3
 	callq	_Z2f4IjLj3EEvv
-	.loc	1 148 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:148:3
+	.loc	1 148 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:148:3
 	callq	_Z2f1IJ2t3IiLb0EEEEvv
-	.loc	1 149 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:149:3
+	.loc	1 149 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:149:3
 	callq	_Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv
-	.loc	1 150 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:150:3
+	.loc	1 150 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:150:3
 	callq	_Z2f1IJZ4mainE3$_0EEvv
-	.loc	1 152 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:152:3
+	.loc	1 152 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:152:3
 	callq	_Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv
-	.loc	1 153 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:153:3
+	.loc	1 153 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:153:3
 	callq	_Z2f1IJFifEEEvv
-	.loc	1 154 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:154:3
+	.loc	1 154 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:154:3
 	callq	_Z2f1IJFvzEEEvv
-	.loc	1 155 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:155:3
+	.loc	1 155 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:155:3
 	callq	_Z2f1IJFvizEEEvv
-	.loc	1 156 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:156:3
+	.loc	1 156 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:156:3
 	callq	_Z2f1IJRKiEEvv
-	.loc	1 157 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:157:3
+	.loc	1 157 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:157:3
 	callq	_Z2f1IJRPKiEEvv
-	.loc	1 158 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:158:3
+	.loc	1 158 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:158:3
 	callq	_Z2f1IJN12_GLOBAL__N_12t5EEEvv
-	.loc	1 159 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:159:3
+	.loc	1 159 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:159:3
 	callq	_Z2f1IJDnEEvv
-	.loc	1 160 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:160:3
+	.loc	1 160 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:160:3
 	callq	_Z2f1IJPlS0_EEvv
-	.loc	1 161 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:161:3
+	.loc	1 161 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:161:3
 	callq	_Z2f1IJPlP3udtEEvv
-	.loc	1 162 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:162:3
+	.loc	1 162 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:162:3
 	callq	_Z2f1IJKPvEEvv
-	.loc	1 163 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:163:3
+	.loc	1 163 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:163:3
 	callq	_Z2f1IJPKPKvEEvv
-	.loc	1 164 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:164:3
+	.loc	1 164 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:164:3
 	callq	_Z2f1IJFvvEEEvv
-	.loc	1 165 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:165:3
+	.loc	1 165 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:165:3
 	callq	_Z2f1IJPFvvEEEvv
-	.loc	1 166 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:166:3
+	.loc	1 166 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:166:3
 	callq	_Z2f1IJPZ4mainE3$_0EEvv
-	.loc	1 167 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:167:3
+	.loc	1 167 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:167:3
 	callq	_Z2f1IJZ4mainE3$_1EEvv
-	.loc	1 168 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:168:3
+	.loc	1 168 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:168:3
 	callq	_Z2f1IJPZ4mainE3$_1EEvv
-	.loc	1 169 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:169:3
+	.loc	1 169 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:169:3
 	callq	_Z2f5IJ2t1IJiEEEiEvv
-	.loc	1 170 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:170:3
+	.loc	1 170 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:170:3
 	callq	_Z2f5IJEiEvv
-	.loc	1 171 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:171:3
+	.loc	1 171 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:171:3
 	callq	_Z2f6I2t1IJiEEJEEvv
-	.loc	1 172 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:172:3
+	.loc	1 172 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:172:3
 	callq	_Z2f1IJEEvv
-	.loc	1 173 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:173:3
+	.loc	1 173 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:173:3
 	callq	_Z2f1IJPKvS1_EEvv
-	.loc	1 174 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:174:3
+	.loc	1 174 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:174:3
 	callq	_Z2f1IJP2t1IJPiEEEEvv
-	.loc	1 175 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:175:3
+	.loc	1 175 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:175:3
 	callq	_Z2f1IJA_PiEEvv
-	.loc	1 177 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:177:6
+	.loc	1 177 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:177:6
 	leaq	-5(%rbp), %rdi
 	movl	$1, %esi
 	callq	_ZN2t6lsIiEEvi
-	.loc	1 178 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:178:6
+	.loc	1 178 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:178:6
 	leaq	-5(%rbp), %rdi
 	movl	$1, %esi
 	callq	_ZN2t6ltIiEEvi
-	.loc	1 179 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:179:6
+	.loc	1 179 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:179:6
 	leaq	-5(%rbp), %rdi
 	movl	$1, %esi
 	callq	_ZN2t6leIiEEvi
-	.loc	1 180 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:180:6
+	.loc	1 180 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:180:6
 	leaq	-5(%rbp), %rdi
 	callq	_ZN2t6cvP2t1IJfEEIiEEv
-	.loc	1 181 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:181:6
+	.loc	1 181 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:181:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6miIiEEvi
-	.loc	1 182 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:182:6
+	.loc	1 182 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:182:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6mlIiEEvi
-	.loc	1 183 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:183:6
+	.loc	1 183 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:183:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6dvIiEEvi
-	.loc	1 184 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:184:6
+	.loc	1 184 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:184:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6rmIiEEvi
-	.loc	1 185 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:185:6
+	.loc	1 185 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:185:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6eoIiEEvi
-	.loc	1 186 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:186:6
+	.loc	1 186 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:186:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6anIiEEvi
-	.loc	1 187 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:187:6
+	.loc	1 187 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:187:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6orIiEEvi
-	.loc	1 188 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:188:6
+	.loc	1 188 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:188:6
 	leaq	-5(%rbp), %rdi
 	callq	_ZN2t6coIiEEvv
-	.loc	1 189 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:189:6
+	.loc	1 189 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:189:6
 	leaq	-5(%rbp), %rdi
 	callq	_ZN2t6ntIiEEvv
-	.loc	1 190 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:190:6
+	.loc	1 190 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:190:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6aSIiEEvi
-	.loc	1 191 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:191:6
+	.loc	1 191 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:191:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6gtIiEEvi
-	.loc	1 192 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:192:6
+	.loc	1 192 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:192:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6cmIiEEvi
-	.loc	1 193 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:193:6
+	.loc	1 193 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:193:6
 	leaq	-5(%rbp), %rdi
 	callq	_ZN2t6clIiEEvv
-	.loc	1 194 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:194:6
+	.loc	1 194 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:194:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6ixIiEEvi
-	.loc	1 195 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:195:6
+	.loc	1 195 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:195:6
 	leaq	-5(%rbp), %rdi
 	movl	$3, %esi
 	callq	_ZN2t6ssIiEEvi
-	.loc	1 196 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:196:3
+	.loc	1 196 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:196:3
 	xorl	%eax, %eax
 	movl	%eax, %edi
 	xorl	%esi, %esi
 	callq	_ZN2t6nwIiEEPvmT_
-	.loc	1 197 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:197:3
+	.loc	1 197 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:197:3
 	xorl	%eax, %eax
 	movl	%eax, %edi
 	xorl	%esi, %esi
 	callq	_ZN2t6naIiEEPvmT_
-	.loc	1 198 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:198:3
+	.loc	1 198 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:198:3
 	xorl	%eax, %eax
 	movl	%eax, %edi
 	xorl	%esi, %esi
 	callq	_ZN2t6dlIiEEvPvT_
-	.loc	1 199 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:199:3
+	.loc	1 199 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:199:3
 	xorl	%eax, %eax
 	movl	%eax, %edi
 	xorl	%esi, %esi
 	callq	_ZN2t6daIiEEvPvT_
-	.loc	1 200 6                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:200:6
+	.loc	1 200 6                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:200:6
 	leaq	-5(%rbp), %rdi
 	callq	_ZN2t6awIiEEiv
-	.loc	1 201 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:201:3
+	.loc	1 201 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:201:3
 	movl	$42, %edi
 	callq	_Zli5_suffy
-	.loc	1 203 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:203:3
+	.loc	1 203 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:203:3
 	callq	_Z2f1IJZ4mainE2t7EEvv
-	.loc	1 204 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:204:3
+	.loc	1 204 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:204:3
 	callq	_Z2f1IJRA3_iEEvv
-	.loc	1 205 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:205:3
+	.loc	1 205 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:205:3
 	callq	_Z2f1IJPA3_iEEvv
-	.loc	1 206 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:206:3
+	.loc	1 206 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:206:3
 	callq	_Z2f7I2t1Evv
-	.loc	1 207 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:207:3
+	.loc	1 207 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:207:3
 	callq	_Z2f8I2t1iEvv
-	.loc	1 209 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:209:3
+	.loc	1 209 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:209:3
 	callq	_ZN2ns8ttp_userINS_5inner3ttpEEEvv
-	.loc	1 210 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:210:3
+	.loc	1 210 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:210:3
 	callq	_Z2f1IJPiPDnEEvv
-	.loc	1 212 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:212:3
+	.loc	1 212 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:212:3
 	callq	_Z2f1IJ2t7IiEEEvv
-	.loc	1 213 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:213:3
+	.loc	1 213 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:213:3
 	callq	_Z2f7ITtTpTyEN2ns3inl2t9EEvv
-	.loc	1 214 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:214:3
+	.loc	1 214 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:214:3
 	callq	_Z2f1IJU7_AtomiciEEvv
-	.loc	1 215 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:215:3
+	.loc	1 215 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:215:3
 	callq	_Z2f1IJilVcEEvv
-	.loc	1 216 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:216:3
+	.loc	1 216 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:216:3
 	callq	_Z2f1IJDv2_iEEvv
-	.loc	1 217 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:217:3
+	.loc	1 217 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:217:3
 	callq	_Z2f1IJVKPiEEvv
-	.loc	1 218 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:218:3
+	.loc	1 218 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:218:3
 	callq	_Z2f1IJVKvEEvv
-	.loc	1 219 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:219:3
+	.loc	1 219 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:219:3
 	callq	_Z2f1IJ2t1IJZ4mainE3$_0EEEEvv
-	.loc	1 220 7                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:220:7
+	.loc	1 220 7                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:220:7
 	leaq	-7(%rbp), %rdi
 	callq	_ZN3t10C2IvEEv
-	.loc	1 221 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:221:3
+	.loc	1 221 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:221:3
 	callq	_Z2f1IJM3udtKFvvEEEvv
-	.loc	1 222 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:222:3
+	.loc	1 222 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:222:3
 	callq	_Z2f1IJM3udtVFvvREEEvv
-	.loc	1 223 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:223:3
+	.loc	1 223 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:223:3
 	callq	_Z2f1IJM3udtVKFvvOEEEvv
-	.loc	1 224 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:224:3
+	.loc	1 224 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:224:3
 	callq	_Z2f9IiEPFvvEv
-	.loc	1 225 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:225:3
+	.loc	1 225 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:225:3
 	callq	_Z2f1IJKPFvvEEEvv
-	.loc	1 226 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:226:3
+	.loc	1 226 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:226:3
 	callq	_Z2f1IJRA1_KcEEvv
-	.loc	1 227 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:227:3
+	.loc	1 227 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:227:3
 	callq	_Z2f1IJKFvvREEEvv
-	.loc	1 228 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:228:3
+	.loc	1 228 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:228:3
 	callq	_Z2f1IJVFvvOEEEvv
-	.loc	1 229 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:229:3
+	.loc	1 229 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:229:3
 	callq	_Z2f1IJVKFvvEEEvv
-	.loc	1 230 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:230:3
+	.loc	1 230 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:230:3
 	callq	_Z2f1IJA1_KPiEEvv
-	.loc	1 231 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:231:3
+	.loc	1 231 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:231:3
 	callq	_Z2f1IJRA1_KPiEEvv
-	.loc	1 232 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:232:3
+	.loc	1 232 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:232:3
 	callq	_Z2f1IJRKM3udtFvvEEEvv
-	.loc	1 233 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:233:3
+	.loc	1 233 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:233:3
 	callq	_Z2f1IJFPFvfEiEEEvv
-	.loc	1 234 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:234:3
+	.loc	1 234 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:234:3
 	callq	_Z2f1IJA1_2t1IJiEEEEvv
-	.loc	1 235 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:235:3
+	.loc	1 235 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:235:3
 	callq	_Z2f1IJPDoFvvEEEvv
-	.loc	1 236 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:236:3
+	.loc	1 236 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:236:3
 	callq	_Z2f1IJFvZ4mainE3$_1EEEvv
-	.loc	1 240 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:240:3
+	.loc	1 240 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:240:3
 	callq	_Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv
-	.loc	1 241 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:241:3
+	.loc	1 241 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:241:3
 	callq	_Z2f1IJFvZ4mainE2t8EEEvv
-	.loc	1 242 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:242:3
+	.loc	1 242 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:242:3
 	callq	_Z19operator_not_reallyIiEvv
-	.loc	1 244 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:244:3
+	.loc	1 244 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:244:3
 	callq	_Z3f11IDB3_TnT_LS0_2EEvv
-	.loc	1 245 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:245:3
+	.loc	1 245 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:245:3
 	callq	_Z3f11IKDU5_TnT_LS0_2EEvv
-	.loc	1 246 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:246:3
+	.loc	1 246 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:246:3
 	callq	_Z3f11IDB65_TnT_LS0_2EEvv
-	.loc	1 247 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:247:3
+	.loc	1 247 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:247:3
 	callq	_Z3f11IKDU65_TnT_LS0_2EEvv
-	.loc	1 248 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:248:3
+	.loc	1 248 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:248:3
 	callq	_Z2f1IJFv2t1IJEES1_EEEvv
-	.loc	1 249 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:249:3
+	.loc	1 249 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:249:3
 	callq	_Z2f1IJM2t1IJEEiEEvv
-	.loc	1 251 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:251:3
+	.loc	1 251 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:251:3
 	callq	_Z2f1IJU9swiftcallFvvEEEvv
-	.loc	1 253 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:253:3
+	.loc	1 253 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:253:3
 	callq	_Z2f1IJFivEEEvv
-	.loc	1 254 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:254:3
+	.loc	1 254 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:254:3
 	callq	_Z3f10ILN2ns3$_0E0EEvv
-	.loc	1 255 1                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:255:1
+	.loc	1 255 1                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:255:1
 	xorl	%eax, %eax
-	.loc	1 255 1 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:255:1
+	.loc	1 255 1 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:255:1
 	addq	$16, %rsp
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
@@ -400,7 +400,7 @@ main:                                   # @main
 	.type	_Z2f1IJiEEvv,@function
 _Z2f1IJiEEvv:                           # @_Z2f1IJiEEvv
 .Lfunc_begin2:
-	.loc	1 18 0 is_stmt 1                # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0 is_stmt 1                # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -409,7 +409,7 @@ _Z2f1IJiEEvv:                           # @_Z2f1IJiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp4:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -424,7 +424,7 @@ _Z2f1IJiEEvv:                           # @_Z2f1IJiEEvv
 	.type	_Z2f1IJfEEvv,@function
 _Z2f1IJfEEvv:                           # @_Z2f1IJfEEvv
 .Lfunc_begin3:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -433,7 +433,7 @@ _Z2f1IJfEEvv:                           # @_Z2f1IJfEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp6:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -448,7 +448,7 @@ _Z2f1IJfEEvv:                           # @_Z2f1IJfEEvv
 	.type	_Z2f1IJbEEvv,@function
 _Z2f1IJbEEvv:                           # @_Z2f1IJbEEvv
 .Lfunc_begin4:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -457,7 +457,7 @@ _Z2f1IJbEEvv:                           # @_Z2f1IJbEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp8:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -472,7 +472,7 @@ _Z2f1IJbEEvv:                           # @_Z2f1IJbEEvv
 	.type	_Z2f1IJdEEvv,@function
 _Z2f1IJdEEvv:                           # @_Z2f1IJdEEvv
 .Lfunc_begin5:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -481,7 +481,7 @@ _Z2f1IJdEEvv:                           # @_Z2f1IJdEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp10:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -496,7 +496,7 @@ _Z2f1IJdEEvv:                           # @_Z2f1IJdEEvv
 	.type	_Z2f1IJlEEvv,@function
 _Z2f1IJlEEvv:                           # @_Z2f1IJlEEvv
 .Lfunc_begin6:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -505,7 +505,7 @@ _Z2f1IJlEEvv:                           # @_Z2f1IJlEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp12:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -520,7 +520,7 @@ _Z2f1IJlEEvv:                           # @_Z2f1IJlEEvv
 	.type	_Z2f1IJsEEvv,@function
 _Z2f1IJsEEvv:                           # @_Z2f1IJsEEvv
 .Lfunc_begin7:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -529,7 +529,7 @@ _Z2f1IJsEEvv:                           # @_Z2f1IJsEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp14:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -544,7 +544,7 @@ _Z2f1IJsEEvv:                           # @_Z2f1IJsEEvv
 	.type	_Z2f1IJjEEvv,@function
 _Z2f1IJjEEvv:                           # @_Z2f1IJjEEvv
 .Lfunc_begin8:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -553,7 +553,7 @@ _Z2f1IJjEEvv:                           # @_Z2f1IJjEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp16:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -568,7 +568,7 @@ _Z2f1IJjEEvv:                           # @_Z2f1IJjEEvv
 	.type	_Z2f1IJyEEvv,@function
 _Z2f1IJyEEvv:                           # @_Z2f1IJyEEvv
 .Lfunc_begin9:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -577,7 +577,7 @@ _Z2f1IJyEEvv:                           # @_Z2f1IJyEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp18:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -592,7 +592,7 @@ _Z2f1IJyEEvv:                           # @_Z2f1IJyEEvv
 	.type	_Z2f1IJxEEvv,@function
 _Z2f1IJxEEvv:                           # @_Z2f1IJxEEvv
 .Lfunc_begin10:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -601,7 +601,7 @@ _Z2f1IJxEEvv:                           # @_Z2f1IJxEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp20:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -616,7 +616,7 @@ _Z2f1IJxEEvv:                           # @_Z2f1IJxEEvv
 	.type	_Z2f1IJ3udtEEvv,@function
 _Z2f1IJ3udtEEvv:                        # @_Z2f1IJ3udtEEvv
 .Lfunc_begin11:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -625,7 +625,7 @@ _Z2f1IJ3udtEEvv:                        # @_Z2f1IJ3udtEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp22:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -640,7 +640,7 @@ _Z2f1IJ3udtEEvv:                        # @_Z2f1IJ3udtEEvv
 	.type	_Z2f1IJN2ns3udtEEEvv,@function
 _Z2f1IJN2ns3udtEEEvv:                   # @_Z2f1IJN2ns3udtEEEvv
 .Lfunc_begin12:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -649,7 +649,7 @@ _Z2f1IJN2ns3udtEEEvv:                   # @_Z2f1IJN2ns3udtEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp24:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -664,7 +664,7 @@ _Z2f1IJN2ns3udtEEEvv:                   # @_Z2f1IJN2ns3udtEEEvv
 	.type	_Z2f1IJPN2ns3udtEEEvv,@function
 _Z2f1IJPN2ns3udtEEEvv:                  # @_Z2f1IJPN2ns3udtEEEvv
 .Lfunc_begin13:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -673,7 +673,7 @@ _Z2f1IJPN2ns3udtEEEvv:                  # @_Z2f1IJPN2ns3udtEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp26:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -688,7 +688,7 @@ _Z2f1IJPN2ns3udtEEEvv:                  # @_Z2f1IJPN2ns3udtEEEvv
 	.type	_Z2f1IJN2ns5inner3udtEEEvv,@function
 _Z2f1IJN2ns5inner3udtEEEvv:             # @_Z2f1IJN2ns5inner3udtEEEvv
 .Lfunc_begin14:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -697,7 +697,7 @@ _Z2f1IJN2ns5inner3udtEEEvv:             # @_Z2f1IJN2ns5inner3udtEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp28:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -712,7 +712,7 @@ _Z2f1IJN2ns5inner3udtEEEvv:             # @_Z2f1IJN2ns5inner3udtEEEvv
 	.type	_Z2f1IJ2t1IJiEEEEvv,@function
 _Z2f1IJ2t1IJiEEEEvv:                    # @_Z2f1IJ2t1IJiEEEEvv
 .Lfunc_begin15:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -721,7 +721,7 @@ _Z2f1IJ2t1IJiEEEEvv:                    # @_Z2f1IJ2t1IJiEEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp30:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -736,7 +736,7 @@ _Z2f1IJ2t1IJiEEEEvv:                    # @_Z2f1IJ2t1IJiEEEEvv
 	.type	_Z2f1IJifEEvv,@function
 _Z2f1IJifEEvv:                          # @_Z2f1IJifEEvv
 .Lfunc_begin16:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -745,7 +745,7 @@ _Z2f1IJifEEvv:                          # @_Z2f1IJifEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp32:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -760,7 +760,7 @@ _Z2f1IJifEEvv:                          # @_Z2f1IJifEEvv
 	.type	_Z2f1IJPiEEvv,@function
 _Z2f1IJPiEEvv:                          # @_Z2f1IJPiEEvv
 .Lfunc_begin17:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -769,7 +769,7 @@ _Z2f1IJPiEEvv:                          # @_Z2f1IJPiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp34:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -784,7 +784,7 @@ _Z2f1IJPiEEvv:                          # @_Z2f1IJPiEEvv
 	.type	_Z2f1IJRiEEvv,@function
 _Z2f1IJRiEEvv:                          # @_Z2f1IJRiEEvv
 .Lfunc_begin18:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -793,7 +793,7 @@ _Z2f1IJRiEEvv:                          # @_Z2f1IJRiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp36:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -808,7 +808,7 @@ _Z2f1IJRiEEvv:                          # @_Z2f1IJRiEEvv
 	.type	_Z2f1IJOiEEvv,@function
 _Z2f1IJOiEEvv:                          # @_Z2f1IJOiEEvv
 .Lfunc_begin19:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -817,7 +817,7 @@ _Z2f1IJOiEEvv:                          # @_Z2f1IJOiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp38:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -832,7 +832,7 @@ _Z2f1IJOiEEvv:                          # @_Z2f1IJOiEEvv
 	.type	_Z2f1IJKiEEvv,@function
 _Z2f1IJKiEEvv:                          # @_Z2f1IJKiEEvv
 .Lfunc_begin20:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -841,7 +841,7 @@ _Z2f1IJKiEEvv:                          # @_Z2f1IJKiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp40:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -856,7 +856,7 @@ _Z2f1IJKiEEvv:                          # @_Z2f1IJKiEEvv
 	.type	_Z2f1IJA3_iEEvv,@function
 _Z2f1IJA3_iEEvv:                        # @_Z2f1IJA3_iEEvv
 .Lfunc_begin21:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -865,7 +865,7 @@ _Z2f1IJA3_iEEvv:                        # @_Z2f1IJA3_iEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp42:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -880,7 +880,7 @@ _Z2f1IJA3_iEEvv:                        # @_Z2f1IJA3_iEEvv
 	.type	_Z2f1IJvEEvv,@function
 _Z2f1IJvEEvv:                           # @_Z2f1IJvEEvv
 .Lfunc_begin22:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -889,7 +889,7 @@ _Z2f1IJvEEvv:                           # @_Z2f1IJvEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp44:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -904,7 +904,7 @@ _Z2f1IJvEEvv:                           # @_Z2f1IJvEEvv
 	.type	_Z2f1IJN11outer_class11inner_classEEEvv,@function
 _Z2f1IJN11outer_class11inner_classEEEvv: # @_Z2f1IJN11outer_class11inner_classEEEvv
 .Lfunc_begin23:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -913,7 +913,7 @@ _Z2f1IJN11outer_class11inner_classEEEvv: # @_Z2f1IJN11outer_class11inner_classEE
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp46:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -928,7 +928,7 @@ _Z2f1IJN11outer_class11inner_classEEEvv: # @_Z2f1IJN11outer_class11inner_classEE
 	.type	_Z2f1IJmEEvv,@function
 _Z2f1IJmEEvv:                           # @_Z2f1IJmEEvv
 .Lfunc_begin24:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -937,7 +937,7 @@ _Z2f1IJmEEvv:                           # @_Z2f1IJmEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp48:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -952,7 +952,7 @@ _Z2f1IJmEEvv:                           # @_Z2f1IJmEEvv
 	.type	_Z2f2ILb1ELi3EEvv,@function
 _Z2f2ILb1ELi3EEvv:                      # @_Z2f2ILb1ELi3EEvv
 .Lfunc_begin25:
-	.loc	1 22 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:22:0
+	.loc	1 22 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:22:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -961,7 +961,7 @@ _Z2f2ILb1ELi3EEvv:                      # @_Z2f2ILb1ELi3EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp50:
-	.loc	1 22 37 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:22:37
+	.loc	1 22 37 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:22:37
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -976,7 +976,7 @@ _Z2f2ILb1ELi3EEvv:                      # @_Z2f2ILb1ELi3EEvv
 	.type	_Z2f3IN2ns11EnumerationETpTnT_JLS1_1ELS1_2EEEvv,@function
 _Z2f3IN2ns11EnumerationETpTnT_JLS1_1ELS1_2EEEvv: # @_Z2f3IN2ns11EnumerationETpTnT_JLS1_1ELS1_2EEEvv
 .Lfunc_begin26:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -985,7 +985,7 @@ _Z2f3IN2ns11EnumerationETpTnT_JLS1_1ELS1_2EEEvv: # @_Z2f3IN2ns11EnumerationETpTn
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp52:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1000,7 +1000,7 @@ _Z2f3IN2ns11EnumerationETpTnT_JLS1_1ELS1_2EEEvv: # @_Z2f3IN2ns11EnumerationETpTn
 	.type	_Z2f3IN2ns16EnumerationClassETpTnT_JLS1_1ELS1_2EEEvv,@function
 _Z2f3IN2ns16EnumerationClassETpTnT_JLS1_1ELS1_2EEEvv: # @_Z2f3IN2ns16EnumerationClassETpTnT_JLS1_1ELS1_2EEEvv
 .Lfunc_begin27:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1009,7 +1009,7 @@ _Z2f3IN2ns16EnumerationClassETpTnT_JLS1_1ELS1_2EEEvv: # @_Z2f3IN2ns16Enumeration
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp54:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1024,7 +1024,7 @@ _Z2f3IN2ns16EnumerationClassETpTnT_JLS1_1ELS1_2EEEvv: # @_Z2f3IN2ns16Enumeration
 	.type	_Z2f3IN2ns16EnumerationSmallETpTnT_JLS1_255EEEvv,@function
 _Z2f3IN2ns16EnumerationSmallETpTnT_JLS1_255EEEvv: # @_Z2f3IN2ns16EnumerationSmallETpTnT_JLS1_255EEEvv
 .Lfunc_begin28:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1033,7 +1033,7 @@ _Z2f3IN2ns16EnumerationSmallETpTnT_JLS1_255EEEvv: # @_Z2f3IN2ns16EnumerationSmal
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp56:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1047,7 +1047,7 @@ _Z2f3IN2ns16EnumerationSmallETpTnT_JLS1_255EEEvv: # @_Z2f3IN2ns16EnumerationSmal
 	.type	_Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv,@function
 _Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv: # @"_Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv"
 .Lfunc_begin29:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1056,7 +1056,7 @@ _Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv: # @"_Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEE
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp58:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1069,7 +1069,7 @@ _Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv: # @"_Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEE
 	.type	_Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv,@function
 _Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv: # @_Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv
 .Lfunc_begin30:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1078,7 +1078,7 @@ _Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv: # @_Z2f3IN12_GLOBAL__N_19Loca
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp60:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1093,7 +1093,7 @@ _Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv: # @_Z2f3IN12_GLOBAL__N_19Loca
 	.type	_Z2f3IPiTpTnT_JXadL_Z1iEEEEvv,@function
 _Z2f3IPiTpTnT_JXadL_Z1iEEEEvv:          # @_Z2f3IPiTpTnT_JXadL_Z1iEEEEvv
 .Lfunc_begin31:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1102,7 +1102,7 @@ _Z2f3IPiTpTnT_JXadL_Z1iEEEEvv:          # @_Z2f3IPiTpTnT_JXadL_Z1iEEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp62:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1117,7 +1117,7 @@ _Z2f3IPiTpTnT_JXadL_Z1iEEEEvv:          # @_Z2f3IPiTpTnT_JXadL_Z1iEEEEvv
 	.type	_Z2f3IPiTpTnT_JLS0_0EEEvv,@function
 _Z2f3IPiTpTnT_JLS0_0EEEvv:              # @_Z2f3IPiTpTnT_JLS0_0EEEvv
 .Lfunc_begin32:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1126,7 +1126,7 @@ _Z2f3IPiTpTnT_JLS0_0EEEvv:              # @_Z2f3IPiTpTnT_JLS0_0EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp64:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1141,7 +1141,7 @@ _Z2f3IPiTpTnT_JLS0_0EEEvv:              # @_Z2f3IPiTpTnT_JLS0_0EEEvv
 	.type	_Z2f3ImTpTnT_JLm1EEEvv,@function
 _Z2f3ImTpTnT_JLm1EEEvv:                 # @_Z2f3ImTpTnT_JLm1EEEvv
 .Lfunc_begin33:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1150,7 +1150,7 @@ _Z2f3ImTpTnT_JLm1EEEvv:                 # @_Z2f3ImTpTnT_JLm1EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp66:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1165,7 +1165,7 @@ _Z2f3ImTpTnT_JLm1EEEvv:                 # @_Z2f3ImTpTnT_JLm1EEEvv
 	.type	_Z2f3IyTpTnT_JLy1EEEvv,@function
 _Z2f3IyTpTnT_JLy1EEEvv:                 # @_Z2f3IyTpTnT_JLy1EEEvv
 .Lfunc_begin34:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1174,7 +1174,7 @@ _Z2f3IyTpTnT_JLy1EEEvv:                 # @_Z2f3IyTpTnT_JLy1EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp68:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1189,7 +1189,7 @@ _Z2f3IyTpTnT_JLy1EEEvv:                 # @_Z2f3IyTpTnT_JLy1EEEvv
 	.type	_Z2f3IlTpTnT_JLl1EEEvv,@function
 _Z2f3IlTpTnT_JLl1EEEvv:                 # @_Z2f3IlTpTnT_JLl1EEEvv
 .Lfunc_begin35:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1198,7 +1198,7 @@ _Z2f3IlTpTnT_JLl1EEEvv:                 # @_Z2f3IlTpTnT_JLl1EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp70:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1213,7 +1213,7 @@ _Z2f3IlTpTnT_JLl1EEEvv:                 # @_Z2f3IlTpTnT_JLl1EEEvv
 	.type	_Z2f3IjTpTnT_JLj1EEEvv,@function
 _Z2f3IjTpTnT_JLj1EEEvv:                 # @_Z2f3IjTpTnT_JLj1EEEvv
 .Lfunc_begin36:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1222,7 +1222,7 @@ _Z2f3IjTpTnT_JLj1EEEvv:                 # @_Z2f3IjTpTnT_JLj1EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp72:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1237,7 +1237,7 @@ _Z2f3IjTpTnT_JLj1EEEvv:                 # @_Z2f3IjTpTnT_JLj1EEEvv
 	.type	_Z2f3IsTpTnT_JLs1EEEvv,@function
 _Z2f3IsTpTnT_JLs1EEEvv:                 # @_Z2f3IsTpTnT_JLs1EEEvv
 .Lfunc_begin37:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1246,7 +1246,7 @@ _Z2f3IsTpTnT_JLs1EEEvv:                 # @_Z2f3IsTpTnT_JLs1EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp74:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1261,7 +1261,7 @@ _Z2f3IsTpTnT_JLs1EEEvv:                 # @_Z2f3IsTpTnT_JLs1EEEvv
 	.type	_Z2f3IhTpTnT_JLh0EEEvv,@function
 _Z2f3IhTpTnT_JLh0EEEvv:                 # @_Z2f3IhTpTnT_JLh0EEEvv
 .Lfunc_begin38:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1270,7 +1270,7 @@ _Z2f3IhTpTnT_JLh0EEEvv:                 # @_Z2f3IhTpTnT_JLh0EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp76:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1285,7 +1285,7 @@ _Z2f3IhTpTnT_JLh0EEEvv:                 # @_Z2f3IhTpTnT_JLh0EEEvv
 	.type	_Z2f3IaTpTnT_JLa0EEEvv,@function
 _Z2f3IaTpTnT_JLa0EEEvv:                 # @_Z2f3IaTpTnT_JLa0EEEvv
 .Lfunc_begin39:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1294,7 +1294,7 @@ _Z2f3IaTpTnT_JLa0EEEvv:                 # @_Z2f3IaTpTnT_JLa0EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp78:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1309,7 +1309,7 @@ _Z2f3IaTpTnT_JLa0EEEvv:                 # @_Z2f3IaTpTnT_JLa0EEEvv
 	.type	_Z2f3ItTpTnT_JLt1ELt2EEEvv,@function
 _Z2f3ItTpTnT_JLt1ELt2EEEvv:             # @_Z2f3ItTpTnT_JLt1ELt2EEEvv
 .Lfunc_begin40:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1318,7 +1318,7 @@ _Z2f3ItTpTnT_JLt1ELt2EEEvv:             # @_Z2f3ItTpTnT_JLt1ELt2EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp80:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1333,7 +1333,7 @@ _Z2f3ItTpTnT_JLt1ELt2EEEvv:             # @_Z2f3ItTpTnT_JLt1ELt2EEEvv
 	.type	_Z2f3IcTpTnT_JLc0ELc1ELc6ELc7ELc13ELc14ELc31ELc32ELc33ELc127ELcn128EEEvv,@function
 _Z2f3IcTpTnT_JLc0ELc1ELc6ELc7ELc13ELc14ELc31ELc32ELc33ELc127ELcn128EEEvv: # @_Z2f3IcTpTnT_JLc0ELc1ELc6ELc7ELc13ELc14ELc31ELc32ELc33ELc127ELcn128EEEvv
 .Lfunc_begin41:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1342,7 +1342,7 @@ _Z2f3IcTpTnT_JLc0ELc1ELc6ELc7ELc13ELc14ELc31ELc32ELc33ELc127ELcn128EEEvv: # @_Z2
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp82:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1357,7 +1357,7 @@ _Z2f3IcTpTnT_JLc0ELc1ELc6ELc7ELc13ELc14ELc31ELc32ELc33ELc127ELcn128EEEvv: # @_Z2
 	.type	_Z2f3InTpTnT_JLn18446744073709551614EEEvv,@function
 _Z2f3InTpTnT_JLn18446744073709551614EEEvv: # @_Z2f3InTpTnT_JLn18446744073709551614EEEvv
 .Lfunc_begin42:
-	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
+	.loc	1 23 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1366,7 +1366,7 @@ _Z2f3InTpTnT_JLn18446744073709551614EEEvv: # @_Z2f3InTpTnT_JLn184467440737095516
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp84:
-	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
+	.loc	1 23 42 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:23:42
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1381,7 +1381,7 @@ _Z2f3InTpTnT_JLn18446744073709551614EEEvv: # @_Z2f3InTpTnT_JLn184467440737095516
 	.type	_Z2f4IjLj3EEvv,@function
 _Z2f4IjLj3EEvv:                         # @_Z2f4IjLj3EEvv
 .Lfunc_begin43:
-	.loc	1 24 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:24:0
+	.loc	1 24 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:24:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1390,7 +1390,7 @@ _Z2f4IjLj3EEvv:                         # @_Z2f4IjLj3EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp86:
-	.loc	1 24 48 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:24:48
+	.loc	1 24 48 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:24:48
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1405,7 +1405,7 @@ _Z2f4IjLj3EEvv:                         # @_Z2f4IjLj3EEvv
 	.type	_Z2f1IJ2t3IiLb0EEEEvv,@function
 _Z2f1IJ2t3IiLb0EEEEvv:                  # @_Z2f1IJ2t3IiLb0EEEEvv
 .Lfunc_begin44:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1414,7 +1414,7 @@ _Z2f1IJ2t3IiLb0EEEEvv:                  # @_Z2f1IJ2t3IiLb0EEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp88:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1429,7 +1429,7 @@ _Z2f1IJ2t3IiLb0EEEEvv:                  # @_Z2f1IJ2t3IiLb0EEEEvv
 	.type	_Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv,@function
 _Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv:         # @_Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv
 .Lfunc_begin45:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1438,7 +1438,7 @@ _Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv:         # @_Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp90:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1452,7 +1452,7 @@ _Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv:         # @_Z2f1IJ2t3IS0_IiLb0EELb0EEEEvv
 	.type	_Z2f1IJZ4mainE3$_0EEvv,@function
 _Z2f1IJZ4mainE3$_0EEvv:                 # @"_Z2f1IJZ4mainE3$_0EEvv"
 .Lfunc_begin46:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1461,7 +1461,7 @@ _Z2f1IJZ4mainE3$_0EEvv:                 # @"_Z2f1IJZ4mainE3$_0EEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp92:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1474,7 +1474,7 @@ _Z2f1IJZ4mainE3$_0EEvv:                 # @"_Z2f1IJZ4mainE3$_0EEvv"
 	.type	_Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv,@function
 _Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv: # @"_Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv"
 .Lfunc_begin47:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1483,7 +1483,7 @@ _Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv: # @"_Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp94:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1498,7 +1498,7 @@ _Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv: # @"_Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0
 	.type	_Z2f1IJFifEEEvv,@function
 _Z2f1IJFifEEEvv:                        # @_Z2f1IJFifEEEvv
 .Lfunc_begin48:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1507,7 +1507,7 @@ _Z2f1IJFifEEEvv:                        # @_Z2f1IJFifEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp96:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1522,7 +1522,7 @@ _Z2f1IJFifEEEvv:                        # @_Z2f1IJFifEEEvv
 	.type	_Z2f1IJFvzEEEvv,@function
 _Z2f1IJFvzEEEvv:                        # @_Z2f1IJFvzEEEvv
 .Lfunc_begin49:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1531,7 +1531,7 @@ _Z2f1IJFvzEEEvv:                        # @_Z2f1IJFvzEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp98:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1546,7 +1546,7 @@ _Z2f1IJFvzEEEvv:                        # @_Z2f1IJFvzEEEvv
 	.type	_Z2f1IJFvizEEEvv,@function
 _Z2f1IJFvizEEEvv:                       # @_Z2f1IJFvizEEEvv
 .Lfunc_begin50:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1555,7 +1555,7 @@ _Z2f1IJFvizEEEvv:                       # @_Z2f1IJFvizEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp100:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1570,7 +1570,7 @@ _Z2f1IJFvizEEEvv:                       # @_Z2f1IJFvizEEEvv
 	.type	_Z2f1IJRKiEEvv,@function
 _Z2f1IJRKiEEvv:                         # @_Z2f1IJRKiEEvv
 .Lfunc_begin51:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1579,7 +1579,7 @@ _Z2f1IJRKiEEvv:                         # @_Z2f1IJRKiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp102:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1594,7 +1594,7 @@ _Z2f1IJRKiEEvv:                         # @_Z2f1IJRKiEEvv
 	.type	_Z2f1IJRPKiEEvv,@function
 _Z2f1IJRPKiEEvv:                        # @_Z2f1IJRPKiEEvv
 .Lfunc_begin52:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1603,7 +1603,7 @@ _Z2f1IJRPKiEEvv:                        # @_Z2f1IJRPKiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp104:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1617,7 +1617,7 @@ _Z2f1IJRPKiEEvv:                        # @_Z2f1IJRPKiEEvv
 	.type	_Z2f1IJN12_GLOBAL__N_12t5EEEvv,@function
 _Z2f1IJN12_GLOBAL__N_12t5EEEvv:         # @_Z2f1IJN12_GLOBAL__N_12t5EEEvv
 .Lfunc_begin53:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1626,7 +1626,7 @@ _Z2f1IJN12_GLOBAL__N_12t5EEEvv:         # @_Z2f1IJN12_GLOBAL__N_12t5EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp106:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1641,7 +1641,7 @@ _Z2f1IJN12_GLOBAL__N_12t5EEEvv:         # @_Z2f1IJN12_GLOBAL__N_12t5EEEvv
 	.type	_Z2f1IJDnEEvv,@function
 _Z2f1IJDnEEvv:                          # @_Z2f1IJDnEEvv
 .Lfunc_begin54:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1650,7 +1650,7 @@ _Z2f1IJDnEEvv:                          # @_Z2f1IJDnEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp108:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1665,7 +1665,7 @@ _Z2f1IJDnEEvv:                          # @_Z2f1IJDnEEvv
 	.type	_Z2f1IJPlS0_EEvv,@function
 _Z2f1IJPlS0_EEvv:                       # @_Z2f1IJPlS0_EEvv
 .Lfunc_begin55:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1674,7 +1674,7 @@ _Z2f1IJPlS0_EEvv:                       # @_Z2f1IJPlS0_EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp110:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1689,7 +1689,7 @@ _Z2f1IJPlS0_EEvv:                       # @_Z2f1IJPlS0_EEvv
 	.type	_Z2f1IJPlP3udtEEvv,@function
 _Z2f1IJPlP3udtEEvv:                     # @_Z2f1IJPlP3udtEEvv
 .Lfunc_begin56:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1698,7 +1698,7 @@ _Z2f1IJPlP3udtEEvv:                     # @_Z2f1IJPlP3udtEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp112:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1713,7 +1713,7 @@ _Z2f1IJPlP3udtEEvv:                     # @_Z2f1IJPlP3udtEEvv
 	.type	_Z2f1IJKPvEEvv,@function
 _Z2f1IJKPvEEvv:                         # @_Z2f1IJKPvEEvv
 .Lfunc_begin57:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1722,7 +1722,7 @@ _Z2f1IJKPvEEvv:                         # @_Z2f1IJKPvEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp114:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1737,7 +1737,7 @@ _Z2f1IJKPvEEvv:                         # @_Z2f1IJKPvEEvv
 	.type	_Z2f1IJPKPKvEEvv,@function
 _Z2f1IJPKPKvEEvv:                       # @_Z2f1IJPKPKvEEvv
 .Lfunc_begin58:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1746,7 +1746,7 @@ _Z2f1IJPKPKvEEvv:                       # @_Z2f1IJPKPKvEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp116:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1761,7 +1761,7 @@ _Z2f1IJPKPKvEEvv:                       # @_Z2f1IJPKPKvEEvv
 	.type	_Z2f1IJFvvEEEvv,@function
 _Z2f1IJFvvEEEvv:                        # @_Z2f1IJFvvEEEvv
 .Lfunc_begin59:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1770,7 +1770,7 @@ _Z2f1IJFvvEEEvv:                        # @_Z2f1IJFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp118:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1785,7 +1785,7 @@ _Z2f1IJFvvEEEvv:                        # @_Z2f1IJFvvEEEvv
 	.type	_Z2f1IJPFvvEEEvv,@function
 _Z2f1IJPFvvEEEvv:                       # @_Z2f1IJPFvvEEEvv
 .Lfunc_begin60:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1794,7 +1794,7 @@ _Z2f1IJPFvvEEEvv:                       # @_Z2f1IJPFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp120:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1808,7 +1808,7 @@ _Z2f1IJPFvvEEEvv:                       # @_Z2f1IJPFvvEEEvv
 	.type	_Z2f1IJPZ4mainE3$_0EEvv,@function
 _Z2f1IJPZ4mainE3$_0EEvv:                # @"_Z2f1IJPZ4mainE3$_0EEvv"
 .Lfunc_begin61:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1817,7 +1817,7 @@ _Z2f1IJPZ4mainE3$_0EEvv:                # @"_Z2f1IJPZ4mainE3$_0EEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp122:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1830,7 +1830,7 @@ _Z2f1IJPZ4mainE3$_0EEvv:                # @"_Z2f1IJPZ4mainE3$_0EEvv"
 	.type	_Z2f1IJZ4mainE3$_1EEvv,@function
 _Z2f1IJZ4mainE3$_1EEvv:                 # @"_Z2f1IJZ4mainE3$_1EEvv"
 .Lfunc_begin62:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1839,7 +1839,7 @@ _Z2f1IJZ4mainE3$_1EEvv:                 # @"_Z2f1IJZ4mainE3$_1EEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp124:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1852,7 +1852,7 @@ _Z2f1IJZ4mainE3$_1EEvv:                 # @"_Z2f1IJZ4mainE3$_1EEvv"
 	.type	_Z2f1IJPZ4mainE3$_1EEvv,@function
 _Z2f1IJPZ4mainE3$_1EEvv:                # @"_Z2f1IJPZ4mainE3$_1EEvv"
 .Lfunc_begin63:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1861,7 +1861,7 @@ _Z2f1IJPZ4mainE3$_1EEvv:                # @"_Z2f1IJPZ4mainE3$_1EEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp126:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1876,7 +1876,7 @@ _Z2f1IJPZ4mainE3$_1EEvv:                # @"_Z2f1IJPZ4mainE3$_1EEvv"
 	.type	_Z2f5IJ2t1IJiEEEiEvv,@function
 _Z2f5IJ2t1IJiEEEiEvv:                   # @_Z2f5IJ2t1IJiEEEiEvv
 .Lfunc_begin64:
-	.loc	1 37 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:0
+	.loc	1 37 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1885,7 +1885,7 @@ _Z2f5IJ2t1IJiEEEiEvv:                   # @_Z2f5IJ2t1IJiEEEiEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp128:
-	.loc	1 37 57 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:57
+	.loc	1 37 57 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:57
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1900,7 +1900,7 @@ _Z2f5IJ2t1IJiEEEiEvv:                   # @_Z2f5IJ2t1IJiEEEiEvv
 	.type	_Z2f5IJEiEvv,@function
 _Z2f5IJEiEvv:                           # @_Z2f5IJEiEvv
 .Lfunc_begin65:
-	.loc	1 37 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:0
+	.loc	1 37 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1909,7 +1909,7 @@ _Z2f5IJEiEvv:                           # @_Z2f5IJEiEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp130:
-	.loc	1 37 57 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:57
+	.loc	1 37 57 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:37:57
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1924,7 +1924,7 @@ _Z2f5IJEiEvv:                           # @_Z2f5IJEiEvv
 	.type	_Z2f6I2t1IJiEEJEEvv,@function
 _Z2f6I2t1IJiEEJEEvv:                    # @_Z2f6I2t1IJiEEJEEvv
 .Lfunc_begin66:
-	.loc	1 38 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:38:0
+	.loc	1 38 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:38:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1933,7 +1933,7 @@ _Z2f6I2t1IJiEEJEEvv:                    # @_Z2f6I2t1IJiEEJEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp132:
-	.loc	1 38 51 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:38:51
+	.loc	1 38 51 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:38:51
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1948,7 +1948,7 @@ _Z2f6I2t1IJiEEJEEvv:                    # @_Z2f6I2t1IJiEEJEEvv
 	.type	_Z2f1IJEEvv,@function
 _Z2f1IJEEvv:                            # @_Z2f1IJEEvv
 .Lfunc_begin67:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1957,7 +1957,7 @@ _Z2f1IJEEvv:                            # @_Z2f1IJEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp134:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1972,7 +1972,7 @@ _Z2f1IJEEvv:                            # @_Z2f1IJEEvv
 	.type	_Z2f1IJPKvS1_EEvv,@function
 _Z2f1IJPKvS1_EEvv:                      # @_Z2f1IJPKvS1_EEvv
 .Lfunc_begin68:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -1981,7 +1981,7 @@ _Z2f1IJPKvS1_EEvv:                      # @_Z2f1IJPKvS1_EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp136:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -1996,7 +1996,7 @@ _Z2f1IJPKvS1_EEvv:                      # @_Z2f1IJPKvS1_EEvv
 	.type	_Z2f1IJP2t1IJPiEEEEvv,@function
 _Z2f1IJP2t1IJPiEEEEvv:                  # @_Z2f1IJP2t1IJPiEEEEvv
 .Lfunc_begin69:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2005,7 +2005,7 @@ _Z2f1IJP2t1IJPiEEEEvv:                  # @_Z2f1IJP2t1IJPiEEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp138:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2020,7 +2020,7 @@ _Z2f1IJP2t1IJPiEEEEvv:                  # @_Z2f1IJP2t1IJPiEEEEvv
 	.type	_Z2f1IJA_PiEEvv,@function
 _Z2f1IJA_PiEEvv:                        # @_Z2f1IJA_PiEEvv
 .Lfunc_begin70:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2029,7 +2029,7 @@ _Z2f1IJA_PiEEvv:                        # @_Z2f1IJA_PiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp140:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2044,7 +2044,7 @@ _Z2f1IJA_PiEEvv:                        # @_Z2f1IJA_PiEEvv
 	.type	_ZN2t6lsIiEEvi,@function
 _ZN2t6lsIiEEvi:                         # @_ZN2t6lsIiEEvi
 .Lfunc_begin71:
-	.loc	1 40 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:40:0
+	.loc	1 40 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:40:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2055,7 +2055,7 @@ _ZN2t6lsIiEEvi:                         # @_ZN2t6lsIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp142:
-	.loc	1 40 47 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:40:47
+	.loc	1 40 47 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:40:47
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2070,7 +2070,7 @@ _ZN2t6lsIiEEvi:                         # @_ZN2t6lsIiEEvi
 	.type	_ZN2t6ltIiEEvi,@function
 _ZN2t6ltIiEEvi:                         # @_ZN2t6ltIiEEvi
 .Lfunc_begin72:
-	.loc	1 41 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:41:0
+	.loc	1 41 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:41:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2081,7 +2081,7 @@ _ZN2t6ltIiEEvi:                         # @_ZN2t6ltIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp144:
-	.loc	1 41 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:41:46
+	.loc	1 41 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:41:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2096,7 +2096,7 @@ _ZN2t6ltIiEEvi:                         # @_ZN2t6ltIiEEvi
 	.type	_ZN2t6leIiEEvi,@function
 _ZN2t6leIiEEvi:                         # @_ZN2t6leIiEEvi
 .Lfunc_begin73:
-	.loc	1 42 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:42:0
+	.loc	1 42 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:42:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2107,7 +2107,7 @@ _ZN2t6leIiEEvi:                         # @_ZN2t6leIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp146:
-	.loc	1 42 47 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:42:47
+	.loc	1 42 47 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:42:47
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2122,7 +2122,7 @@ _ZN2t6leIiEEvi:                         # @_ZN2t6leIiEEvi
 	.type	_ZN2t6cvP2t1IJfEEIiEEv,@function
 _ZN2t6cvP2t1IJfEEIiEEv:                 # @_ZN2t6cvP2t1IJfEEIiEEv
 .Lfunc_begin74:
-	.loc	1 43 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:43:0
+	.loc	1 43 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:43:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2132,10 +2132,10 @@ _ZN2t6cvP2t1IJfEEIiEEv:                 # @_ZN2t6cvP2t1IJfEEIiEEv
 	.cfi_def_cfa_register %rbp
 	movq	%rdi, -8(%rbp)
 .Ltmp148:
-	.loc	1 43 56 prologue_end            # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:43:56
+	.loc	1 43 56 prologue_end            # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:43:56
 	xorl	%eax, %eax
                                         # kill: def $rax killed $eax
-	.loc	1 43 56 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:43:56
+	.loc	1 43 56 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:43:56
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2150,7 +2150,7 @@ _ZN2t6cvP2t1IJfEEIiEEv:                 # @_ZN2t6cvP2t1IJfEEIiEEv
 	.type	_ZN2t6miIiEEvi,@function
 _ZN2t6miIiEEvi:                         # @_ZN2t6miIiEEvi
 .Lfunc_begin75:
-	.loc	1 44 0 is_stmt 1                # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:44:0
+	.loc	1 44 0 is_stmt 1                # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:44:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2161,7 +2161,7 @@ _ZN2t6miIiEEvi:                         # @_ZN2t6miIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp150:
-	.loc	1 44 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:44:46
+	.loc	1 44 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:44:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2176,7 +2176,7 @@ _ZN2t6miIiEEvi:                         # @_ZN2t6miIiEEvi
 	.type	_ZN2t6mlIiEEvi,@function
 _ZN2t6mlIiEEvi:                         # @_ZN2t6mlIiEEvi
 .Lfunc_begin76:
-	.loc	1 45 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:45:0
+	.loc	1 45 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:45:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2187,7 +2187,7 @@ _ZN2t6mlIiEEvi:                         # @_ZN2t6mlIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp152:
-	.loc	1 45 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:45:46
+	.loc	1 45 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:45:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2202,7 +2202,7 @@ _ZN2t6mlIiEEvi:                         # @_ZN2t6mlIiEEvi
 	.type	_ZN2t6dvIiEEvi,@function
 _ZN2t6dvIiEEvi:                         # @_ZN2t6dvIiEEvi
 .Lfunc_begin77:
-	.loc	1 46 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:46:0
+	.loc	1 46 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:46:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2213,7 +2213,7 @@ _ZN2t6dvIiEEvi:                         # @_ZN2t6dvIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp154:
-	.loc	1 46 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:46:46
+	.loc	1 46 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:46:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2228,7 +2228,7 @@ _ZN2t6dvIiEEvi:                         # @_ZN2t6dvIiEEvi
 	.type	_ZN2t6rmIiEEvi,@function
 _ZN2t6rmIiEEvi:                         # @_ZN2t6rmIiEEvi
 .Lfunc_begin78:
-	.loc	1 47 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:47:0
+	.loc	1 47 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:47:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2239,7 +2239,7 @@ _ZN2t6rmIiEEvi:                         # @_ZN2t6rmIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp156:
-	.loc	1 47 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:47:46
+	.loc	1 47 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:47:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2254,7 +2254,7 @@ _ZN2t6rmIiEEvi:                         # @_ZN2t6rmIiEEvi
 	.type	_ZN2t6eoIiEEvi,@function
 _ZN2t6eoIiEEvi:                         # @_ZN2t6eoIiEEvi
 .Lfunc_begin79:
-	.loc	1 48 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:48:0
+	.loc	1 48 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:48:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2265,7 +2265,7 @@ _ZN2t6eoIiEEvi:                         # @_ZN2t6eoIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp158:
-	.loc	1 48 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:48:46
+	.loc	1 48 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:48:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2280,7 +2280,7 @@ _ZN2t6eoIiEEvi:                         # @_ZN2t6eoIiEEvi
 	.type	_ZN2t6anIiEEvi,@function
 _ZN2t6anIiEEvi:                         # @_ZN2t6anIiEEvi
 .Lfunc_begin80:
-	.loc	1 49 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:49:0
+	.loc	1 49 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:49:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2291,7 +2291,7 @@ _ZN2t6anIiEEvi:                         # @_ZN2t6anIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp160:
-	.loc	1 49 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:49:46
+	.loc	1 49 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:49:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2306,7 +2306,7 @@ _ZN2t6anIiEEvi:                         # @_ZN2t6anIiEEvi
 	.type	_ZN2t6orIiEEvi,@function
 _ZN2t6orIiEEvi:                         # @_ZN2t6orIiEEvi
 .Lfunc_begin81:
-	.loc	1 50 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:50:0
+	.loc	1 50 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:50:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2317,7 +2317,7 @@ _ZN2t6orIiEEvi:                         # @_ZN2t6orIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp162:
-	.loc	1 50 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:50:46
+	.loc	1 50 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:50:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2332,7 +2332,7 @@ _ZN2t6orIiEEvi:                         # @_ZN2t6orIiEEvi
 	.type	_ZN2t6coIiEEvv,@function
 _ZN2t6coIiEEvv:                         # @_ZN2t6coIiEEvv
 .Lfunc_begin82:
-	.loc	1 51 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:51:0
+	.loc	1 51 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:51:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2342,7 +2342,7 @@ _ZN2t6coIiEEvv:                         # @_ZN2t6coIiEEvv
 	.cfi_def_cfa_register %rbp
 	movq	%rdi, -8(%rbp)
 .Ltmp164:
-	.loc	1 51 43 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:51:43
+	.loc	1 51 43 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:51:43
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2357,7 +2357,7 @@ _ZN2t6coIiEEvv:                         # @_ZN2t6coIiEEvv
 	.type	_ZN2t6ntIiEEvv,@function
 _ZN2t6ntIiEEvv:                         # @_ZN2t6ntIiEEvv
 .Lfunc_begin83:
-	.loc	1 52 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:52:0
+	.loc	1 52 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:52:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2367,7 +2367,7 @@ _ZN2t6ntIiEEvv:                         # @_ZN2t6ntIiEEvv
 	.cfi_def_cfa_register %rbp
 	movq	%rdi, -8(%rbp)
 .Ltmp166:
-	.loc	1 52 43 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:52:43
+	.loc	1 52 43 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:52:43
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2382,7 +2382,7 @@ _ZN2t6ntIiEEvv:                         # @_ZN2t6ntIiEEvv
 	.type	_ZN2t6aSIiEEvi,@function
 _ZN2t6aSIiEEvi:                         # @_ZN2t6aSIiEEvi
 .Lfunc_begin84:
-	.loc	1 53 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:53:0
+	.loc	1 53 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:53:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2393,7 +2393,7 @@ _ZN2t6aSIiEEvi:                         # @_ZN2t6aSIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp168:
-	.loc	1 53 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:53:46
+	.loc	1 53 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:53:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2408,7 +2408,7 @@ _ZN2t6aSIiEEvi:                         # @_ZN2t6aSIiEEvi
 	.type	_ZN2t6gtIiEEvi,@function
 _ZN2t6gtIiEEvi:                         # @_ZN2t6gtIiEEvi
 .Lfunc_begin85:
-	.loc	1 54 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:54:0
+	.loc	1 54 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:54:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2419,7 +2419,7 @@ _ZN2t6gtIiEEvi:                         # @_ZN2t6gtIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp170:
-	.loc	1 54 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:54:46
+	.loc	1 54 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:54:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2434,7 +2434,7 @@ _ZN2t6gtIiEEvi:                         # @_ZN2t6gtIiEEvi
 	.type	_ZN2t6cmIiEEvi,@function
 _ZN2t6cmIiEEvi:                         # @_ZN2t6cmIiEEvi
 .Lfunc_begin86:
-	.loc	1 55 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:55:0
+	.loc	1 55 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:55:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2445,7 +2445,7 @@ _ZN2t6cmIiEEvi:                         # @_ZN2t6cmIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp172:
-	.loc	1 55 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:55:46
+	.loc	1 55 46 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:55:46
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2460,7 +2460,7 @@ _ZN2t6cmIiEEvi:                         # @_ZN2t6cmIiEEvi
 	.type	_ZN2t6clIiEEvv,@function
 _ZN2t6clIiEEvv:                         # @_ZN2t6clIiEEvv
 .Lfunc_begin87:
-	.loc	1 56 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:56:0
+	.loc	1 56 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:56:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2470,7 +2470,7 @@ _ZN2t6clIiEEvv:                         # @_ZN2t6clIiEEvv
 	.cfi_def_cfa_register %rbp
 	movq	%rdi, -8(%rbp)
 .Ltmp174:
-	.loc	1 56 44 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:56:44
+	.loc	1 56 44 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:56:44
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2485,7 +2485,7 @@ _ZN2t6clIiEEvv:                         # @_ZN2t6clIiEEvv
 	.type	_ZN2t6ixIiEEvi,@function
 _ZN2t6ixIiEEvi:                         # @_ZN2t6ixIiEEvi
 .Lfunc_begin88:
-	.loc	1 57 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:57:0
+	.loc	1 57 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:57:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2496,7 +2496,7 @@ _ZN2t6ixIiEEvi:                         # @_ZN2t6ixIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp176:
-	.loc	1 57 47 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:57:47
+	.loc	1 57 47 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:57:47
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2511,7 +2511,7 @@ _ZN2t6ixIiEEvi:                         # @_ZN2t6ixIiEEvi
 	.type	_ZN2t6ssIiEEvi,@function
 _ZN2t6ssIiEEvi:                         # @_ZN2t6ssIiEEvi
 .Lfunc_begin89:
-	.loc	1 58 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:58:0
+	.loc	1 58 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:58:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2522,7 +2522,7 @@ _ZN2t6ssIiEEvi:                         # @_ZN2t6ssIiEEvi
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp178:
-	.loc	1 58 48 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:58:48
+	.loc	1 58 48 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:58:48
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2537,7 +2537,7 @@ _ZN2t6ssIiEEvi:                         # @_ZN2t6ssIiEEvi
 	.type	_ZN2t6nwIiEEPvmT_,@function
 _ZN2t6nwIiEEPvmT_:                      # @_ZN2t6nwIiEEPvmT_
 .Lfunc_begin90:
-	.loc	1 59 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:59:0
+	.loc	1 59 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:59:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2545,7 +2545,7 @@ _ZN2t6nwIiEEPvmT_:                      # @_ZN2t6nwIiEEPvmT_
 	.cfi_offset %rbp, -16
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
-	.loc	1 59 0 prologue_end             # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:59:0
+	.loc	1 59 0 prologue_end             # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:59:0
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Lfunc_end90:
@@ -2559,7 +2559,7 @@ _ZN2t6nwIiEEPvmT_:                      # @_ZN2t6nwIiEEPvmT_
 	.type	_ZN2t6naIiEEPvmT_,@function
 _ZN2t6naIiEEPvmT_:                      # @_ZN2t6naIiEEPvmT_
 .Lfunc_begin91:
-	.loc	1 63 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:63:0
+	.loc	1 63 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:63:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2567,7 +2567,7 @@ _ZN2t6naIiEEPvmT_:                      # @_ZN2t6naIiEEPvmT_
 	.cfi_offset %rbp, -16
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
-	.loc	1 63 0 prologue_end             # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:63:0
+	.loc	1 63 0 prologue_end             # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:63:0
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Lfunc_end91:
@@ -2580,7 +2580,7 @@ _ZN2t6naIiEEPvmT_:                      # @_ZN2t6naIiEEPvmT_
 	.type	_ZN2t6dlIiEEvPvT_,@function
 _ZN2t6dlIiEEvPvT_:                      # @_ZN2t6dlIiEEvPvT_
 .Lfunc_begin92:
-	.loc	1 62 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:62:0
+	.loc	1 62 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:62:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2591,7 +2591,7 @@ _ZN2t6dlIiEEvPvT_:                      # @_ZN2t6dlIiEEvPvT_
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp180:
-	.loc	1 62 58 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:62:58
+	.loc	1 62 58 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:62:58
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2606,7 +2606,7 @@ _ZN2t6dlIiEEvPvT_:                      # @_ZN2t6dlIiEEvPvT_
 	.type	_ZN2t6daIiEEvPvT_,@function
 _ZN2t6daIiEEvPvT_:                      # @_ZN2t6daIiEEvPvT_
 .Lfunc_begin93:
-	.loc	1 66 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:66:0
+	.loc	1 66 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:66:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2617,7 +2617,7 @@ _ZN2t6daIiEEvPvT_:                      # @_ZN2t6daIiEEvPvT_
 	movq	%rdi, -8(%rbp)
 	movl	%esi, -12(%rbp)
 .Ltmp182:
-	.loc	1 66 60 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:66:60
+	.loc	1 66 60 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:66:60
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2632,7 +2632,7 @@ _ZN2t6daIiEEvPvT_:                      # @_ZN2t6daIiEEvPvT_
 	.type	_ZN2t6awIiEEiv,@function
 _ZN2t6awIiEEiv:                         # @_ZN2t6awIiEEiv
 .Lfunc_begin94:
-	.loc	1 67 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:67:0
+	.loc	1 67 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:67:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2640,7 +2640,7 @@ _ZN2t6awIiEEiv:                         # @_ZN2t6awIiEEiv
 	.cfi_offset %rbp, -16
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
-	.loc	1 67 0 prologue_end             # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:67:0
+	.loc	1 67 0 prologue_end             # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:67:0
 	movq	%rdi, -8(%rbp)
 .Lfunc_end94:
 	.size	_ZN2t6awIiEEiv, .Lfunc_end94-_ZN2t6awIiEEiv
@@ -2651,7 +2651,7 @@ _ZN2t6awIiEEiv:                         # @_ZN2t6awIiEEiv
 	.type	_Z2f1IJZ4mainE2t7EEvv,@function
 _Z2f1IJZ4mainE2t7EEvv:                  # @_Z2f1IJZ4mainE2t7EEvv
 .Lfunc_begin95:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2660,7 +2660,7 @@ _Z2f1IJZ4mainE2t7EEvv:                  # @_Z2f1IJZ4mainE2t7EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp184:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2675,7 +2675,7 @@ _Z2f1IJZ4mainE2t7EEvv:                  # @_Z2f1IJZ4mainE2t7EEvv
 	.type	_Z2f1IJRA3_iEEvv,@function
 _Z2f1IJRA3_iEEvv:                       # @_Z2f1IJRA3_iEEvv
 .Lfunc_begin96:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2684,7 +2684,7 @@ _Z2f1IJRA3_iEEvv:                       # @_Z2f1IJRA3_iEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp186:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2699,7 +2699,7 @@ _Z2f1IJRA3_iEEvv:                       # @_Z2f1IJRA3_iEEvv
 	.type	_Z2f1IJPA3_iEEvv,@function
 _Z2f1IJPA3_iEEvv:                       # @_Z2f1IJPA3_iEEvv
 .Lfunc_begin97:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2708,7 +2708,7 @@ _Z2f1IJPA3_iEEvv:                       # @_Z2f1IJPA3_iEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp188:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2723,7 +2723,7 @@ _Z2f1IJPA3_iEEvv:                       # @_Z2f1IJPA3_iEEvv
 	.type	_Z2f7I2t1Evv,@function
 _Z2f7I2t1Evv:                           # @_Z2f7I2t1Evv
 .Lfunc_begin98:
-	.loc	1 70 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:0
+	.loc	1 70 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2732,7 +2732,7 @@ _Z2f7I2t1Evv:                           # @_Z2f7I2t1Evv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp190:
-	.loc	1 70 54 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:54
+	.loc	1 70 54 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:54
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2747,7 +2747,7 @@ _Z2f7I2t1Evv:                           # @_Z2f7I2t1Evv
 	.type	_Z2f8I2t1iEvv,@function
 _Z2f8I2t1iEvv:                          # @_Z2f8I2t1iEvv
 .Lfunc_begin99:
-	.loc	1 71 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:71:0
+	.loc	1 71 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:71:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2756,7 +2756,7 @@ _Z2f8I2t1iEvv:                          # @_Z2f8I2t1iEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp192:
-	.loc	1 71 67 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:71:67
+	.loc	1 71 67 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:71:67
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2771,7 +2771,7 @@ _Z2f8I2t1iEvv:                          # @_Z2f8I2t1iEvv
 	.type	_ZN2ns8ttp_userINS_5inner3ttpEEEvv,@function
 _ZN2ns8ttp_userINS_5inner3ttpEEEvv:     # @_ZN2ns8ttp_userINS_5inner3ttpEEEvv
 .Lfunc_begin100:
-	.loc	1 12 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:12:0
+	.loc	1 12 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:12:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2780,7 +2780,7 @@ _ZN2ns8ttp_userINS_5inner3ttpEEEvv:     # @_ZN2ns8ttp_userINS_5inner3ttpEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp194:
-	.loc	1 12 57 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:12:57
+	.loc	1 12 57 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:12:57
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2795,7 +2795,7 @@ _ZN2ns8ttp_userINS_5inner3ttpEEEvv:     # @_ZN2ns8ttp_userINS_5inner3ttpEEEvv
 	.type	_Z2f1IJPiPDnEEvv,@function
 _Z2f1IJPiPDnEEvv:                       # @_Z2f1IJPiPDnEEvv
 .Lfunc_begin101:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2804,7 +2804,7 @@ _Z2f1IJPiPDnEEvv:                       # @_Z2f1IJPiPDnEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp196:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2819,7 +2819,7 @@ _Z2f1IJPiPDnEEvv:                       # @_Z2f1IJPiPDnEEvv
 	.type	_Z2f1IJ2t7IiEEEvv,@function
 _Z2f1IJ2t7IiEEEvv:                      # @_Z2f1IJ2t7IiEEEvv
 .Lfunc_begin102:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2828,7 +2828,7 @@ _Z2f1IJ2t7IiEEEvv:                      # @_Z2f1IJ2t7IiEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp198:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2843,7 +2843,7 @@ _Z2f1IJ2t7IiEEEvv:                      # @_Z2f1IJ2t7IiEEEvv
 	.type	_Z2f7ITtTpTyEN2ns3inl2t9EEvv,@function
 _Z2f7ITtTpTyEN2ns3inl2t9EEvv:           # @_Z2f7ITtTpTyEN2ns3inl2t9EEvv
 .Lfunc_begin103:
-	.loc	1 70 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:0
+	.loc	1 70 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2852,7 +2852,7 @@ _Z2f7ITtTpTyEN2ns3inl2t9EEvv:           # @_Z2f7ITtTpTyEN2ns3inl2t9EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp200:
-	.loc	1 70 54 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:54
+	.loc	1 70 54 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:70:54
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2867,7 +2867,7 @@ _Z2f7ITtTpTyEN2ns3inl2t9EEvv:           # @_Z2f7ITtTpTyEN2ns3inl2t9EEvv
 	.type	_Z2f1IJU7_AtomiciEEvv,@function
 _Z2f1IJU7_AtomiciEEvv:                  # @_Z2f1IJU7_AtomiciEEvv
 .Lfunc_begin104:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2876,7 +2876,7 @@ _Z2f1IJU7_AtomiciEEvv:                  # @_Z2f1IJU7_AtomiciEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp202:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2891,7 +2891,7 @@ _Z2f1IJU7_AtomiciEEvv:                  # @_Z2f1IJU7_AtomiciEEvv
 	.type	_Z2f1IJilVcEEvv,@function
 _Z2f1IJilVcEEvv:                        # @_Z2f1IJilVcEEvv
 .Lfunc_begin105:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2900,7 +2900,7 @@ _Z2f1IJilVcEEvv:                        # @_Z2f1IJilVcEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp204:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2915,7 +2915,7 @@ _Z2f1IJilVcEEvv:                        # @_Z2f1IJilVcEEvv
 	.type	_Z2f1IJDv2_iEEvv,@function
 _Z2f1IJDv2_iEEvv:                       # @_Z2f1IJDv2_iEEvv
 .Lfunc_begin106:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2924,7 +2924,7 @@ _Z2f1IJDv2_iEEvv:                       # @_Z2f1IJDv2_iEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp206:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2939,7 +2939,7 @@ _Z2f1IJDv2_iEEvv:                       # @_Z2f1IJDv2_iEEvv
 	.type	_Z2f1IJVKPiEEvv,@function
 _Z2f1IJVKPiEEvv:                        # @_Z2f1IJVKPiEEvv
 .Lfunc_begin107:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2948,7 +2948,7 @@ _Z2f1IJVKPiEEvv:                        # @_Z2f1IJVKPiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp208:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2963,7 +2963,7 @@ _Z2f1IJVKPiEEvv:                        # @_Z2f1IJVKPiEEvv
 	.type	_Z2f1IJVKvEEvv,@function
 _Z2f1IJVKvEEvv:                         # @_Z2f1IJVKvEEvv
 .Lfunc_begin108:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2972,7 +2972,7 @@ _Z2f1IJVKvEEvv:                         # @_Z2f1IJVKvEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp210:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -2986,7 +2986,7 @@ _Z2f1IJVKvEEvv:                         # @_Z2f1IJVKvEEvv
 	.type	_Z2f1IJ2t1IJZ4mainE3$_0EEEEvv,@function
 _Z2f1IJ2t1IJZ4mainE3$_0EEEEvv:          # @"_Z2f1IJ2t1IJZ4mainE3$_0EEEEvv"
 .Lfunc_begin109:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -2995,7 +2995,7 @@ _Z2f1IJ2t1IJZ4mainE3$_0EEEEvv:          # @"_Z2f1IJ2t1IJZ4mainE3$_0EEEEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp212:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3010,7 +3010,7 @@ _Z2f1IJ2t1IJZ4mainE3$_0EEEEvv:          # @"_Z2f1IJ2t1IJZ4mainE3$_0EEEEvv"
 	.type	_ZN3t10C2IvEEv,@function
 _ZN3t10C2IvEEv:                         # @_ZN3t10C2IvEEv
 .Lfunc_begin110:
-	.loc	1 85 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:85:0
+	.loc	1 85 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:85:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3020,7 +3020,7 @@ _ZN3t10C2IvEEv:                         # @_ZN3t10C2IvEEv
 	.cfi_def_cfa_register %rbp
 	movq	%rdi, -8(%rbp)
 .Ltmp214:
-	.loc	1 85 39 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:85:39
+	.loc	1 85 39 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:85:39
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3035,7 +3035,7 @@ _ZN3t10C2IvEEv:                         # @_ZN3t10C2IvEEv
 	.type	_Z2f1IJM3udtKFvvEEEvv,@function
 _Z2f1IJM3udtKFvvEEEvv:                  # @_Z2f1IJM3udtKFvvEEEvv
 .Lfunc_begin111:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3044,7 +3044,7 @@ _Z2f1IJM3udtKFvvEEEvv:                  # @_Z2f1IJM3udtKFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp216:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3059,7 +3059,7 @@ _Z2f1IJM3udtKFvvEEEvv:                  # @_Z2f1IJM3udtKFvvEEEvv
 	.type	_Z2f1IJM3udtVFvvREEEvv,@function
 _Z2f1IJM3udtVFvvREEEvv:                 # @_Z2f1IJM3udtVFvvREEEvv
 .Lfunc_begin112:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3068,7 +3068,7 @@ _Z2f1IJM3udtVFvvREEEvv:                 # @_Z2f1IJM3udtVFvvREEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp218:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3083,7 +3083,7 @@ _Z2f1IJM3udtVFvvREEEvv:                 # @_Z2f1IJM3udtVFvvREEEvv
 	.type	_Z2f1IJM3udtVKFvvOEEEvv,@function
 _Z2f1IJM3udtVKFvvOEEEvv:                # @_Z2f1IJM3udtVKFvvOEEEvv
 .Lfunc_begin113:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3092,7 +3092,7 @@ _Z2f1IJM3udtVKFvvOEEEvv:                # @_Z2f1IJM3udtVKFvvOEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp220:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3107,7 +3107,7 @@ _Z2f1IJM3udtVKFvvOEEEvv:                # @_Z2f1IJM3udtVKFvvOEEEvv
 	.type	_Z2f9IiEPFvvEv,@function
 _Z2f9IiEPFvvEv:                         # @_Z2f9IiEPFvvEv
 .Lfunc_begin114:
-	.loc	1 83 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:83:0
+	.loc	1 83 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:83:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3116,10 +3116,10 @@ _Z2f9IiEPFvvEv:                         # @_Z2f9IiEPFvvEv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp222:
-	.loc	1 83 40 prologue_end            # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:83:40
+	.loc	1 83 40 prologue_end            # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:83:40
 	xorl	%eax, %eax
                                         # kill: def $rax killed $eax
-	.loc	1 83 40 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:83:40
+	.loc	1 83 40 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:83:40
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3134,7 +3134,7 @@ _Z2f9IiEPFvvEv:                         # @_Z2f9IiEPFvvEv
 	.type	_Z2f1IJKPFvvEEEvv,@function
 _Z2f1IJKPFvvEEEvv:                      # @_Z2f1IJKPFvvEEEvv
 .Lfunc_begin115:
-	.loc	1 18 0 is_stmt 1                # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0 is_stmt 1                # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3143,7 +3143,7 @@ _Z2f1IJKPFvvEEEvv:                      # @_Z2f1IJKPFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp224:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3158,7 +3158,7 @@ _Z2f1IJKPFvvEEEvv:                      # @_Z2f1IJKPFvvEEEvv
 	.type	_Z2f1IJRA1_KcEEvv,@function
 _Z2f1IJRA1_KcEEvv:                      # @_Z2f1IJRA1_KcEEvv
 .Lfunc_begin116:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3167,7 +3167,7 @@ _Z2f1IJRA1_KcEEvv:                      # @_Z2f1IJRA1_KcEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp226:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3182,7 +3182,7 @@ _Z2f1IJRA1_KcEEvv:                      # @_Z2f1IJRA1_KcEEvv
 	.type	_Z2f1IJKFvvREEEvv,@function
 _Z2f1IJKFvvREEEvv:                      # @_Z2f1IJKFvvREEEvv
 .Lfunc_begin117:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3191,7 +3191,7 @@ _Z2f1IJKFvvREEEvv:                      # @_Z2f1IJKFvvREEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp228:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3206,7 +3206,7 @@ _Z2f1IJKFvvREEEvv:                      # @_Z2f1IJKFvvREEEvv
 	.type	_Z2f1IJVFvvOEEEvv,@function
 _Z2f1IJVFvvOEEEvv:                      # @_Z2f1IJVFvvOEEEvv
 .Lfunc_begin118:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3215,7 +3215,7 @@ _Z2f1IJVFvvOEEEvv:                      # @_Z2f1IJVFvvOEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp230:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3230,7 +3230,7 @@ _Z2f1IJVFvvOEEEvv:                      # @_Z2f1IJVFvvOEEEvv
 	.type	_Z2f1IJVKFvvEEEvv,@function
 _Z2f1IJVKFvvEEEvv:                      # @_Z2f1IJVKFvvEEEvv
 .Lfunc_begin119:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3239,7 +3239,7 @@ _Z2f1IJVKFvvEEEvv:                      # @_Z2f1IJVKFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp232:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3254,7 +3254,7 @@ _Z2f1IJVKFvvEEEvv:                      # @_Z2f1IJVKFvvEEEvv
 	.type	_Z2f1IJA1_KPiEEvv,@function
 _Z2f1IJA1_KPiEEvv:                      # @_Z2f1IJA1_KPiEEvv
 .Lfunc_begin120:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3263,7 +3263,7 @@ _Z2f1IJA1_KPiEEvv:                      # @_Z2f1IJA1_KPiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp234:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3278,7 +3278,7 @@ _Z2f1IJA1_KPiEEvv:                      # @_Z2f1IJA1_KPiEEvv
 	.type	_Z2f1IJRA1_KPiEEvv,@function
 _Z2f1IJRA1_KPiEEvv:                     # @_Z2f1IJRA1_KPiEEvv
 .Lfunc_begin121:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3287,7 +3287,7 @@ _Z2f1IJRA1_KPiEEvv:                     # @_Z2f1IJRA1_KPiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp236:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3302,7 +3302,7 @@ _Z2f1IJRA1_KPiEEvv:                     # @_Z2f1IJRA1_KPiEEvv
 	.type	_Z2f1IJRKM3udtFvvEEEvv,@function
 _Z2f1IJRKM3udtFvvEEEvv:                 # @_Z2f1IJRKM3udtFvvEEEvv
 .Lfunc_begin122:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3311,7 +3311,7 @@ _Z2f1IJRKM3udtFvvEEEvv:                 # @_Z2f1IJRKM3udtFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp238:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3326,7 +3326,7 @@ _Z2f1IJRKM3udtFvvEEEvv:                 # @_Z2f1IJRKM3udtFvvEEEvv
 	.type	_Z2f1IJFPFvfEiEEEvv,@function
 _Z2f1IJFPFvfEiEEEvv:                    # @_Z2f1IJFPFvfEiEEEvv
 .Lfunc_begin123:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3335,7 +3335,7 @@ _Z2f1IJFPFvfEiEEEvv:                    # @_Z2f1IJFPFvfEiEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp240:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3350,7 +3350,7 @@ _Z2f1IJFPFvfEiEEEvv:                    # @_Z2f1IJFPFvfEiEEEvv
 	.type	_Z2f1IJA1_2t1IJiEEEEvv,@function
 _Z2f1IJA1_2t1IJiEEEEvv:                 # @_Z2f1IJA1_2t1IJiEEEEvv
 .Lfunc_begin124:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3359,7 +3359,7 @@ _Z2f1IJA1_2t1IJiEEEEvv:                 # @_Z2f1IJA1_2t1IJiEEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp242:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3374,7 +3374,7 @@ _Z2f1IJA1_2t1IJiEEEEvv:                 # @_Z2f1IJA1_2t1IJiEEEEvv
 	.type	_Z2f1IJPDoFvvEEEvv,@function
 _Z2f1IJPDoFvvEEEvv:                     # @_Z2f1IJPDoFvvEEEvv
 .Lfunc_begin125:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3383,7 +3383,7 @@ _Z2f1IJPDoFvvEEEvv:                     # @_Z2f1IJPDoFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp244:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3397,7 +3397,7 @@ _Z2f1IJPDoFvvEEEvv:                     # @_Z2f1IJPDoFvvEEEvv
 	.type	_Z2f1IJFvZ4mainE3$_1EEEvv,@function
 _Z2f1IJFvZ4mainE3$_1EEEvv:              # @"_Z2f1IJFvZ4mainE3$_1EEEvv"
 .Lfunc_begin126:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3406,7 +3406,7 @@ _Z2f1IJFvZ4mainE3$_1EEEvv:              # @"_Z2f1IJFvZ4mainE3$_1EEEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp246:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3419,7 +3419,7 @@ _Z2f1IJFvZ4mainE3$_1EEEvv:              # @"_Z2f1IJFvZ4mainE3$_1EEEvv"
 	.type	_Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv,@function
 _Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv:    # @"_Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv"
 .Lfunc_begin127:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3428,7 +3428,7 @@ _Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv:    # @"_Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp248:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3441,7 +3441,7 @@ _Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv:    # @"_Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv"
 	.type	_Z2f1IJFvZ4mainE2t8EEEvv,@function
 _Z2f1IJFvZ4mainE2t8EEEvv:               # @_Z2f1IJFvZ4mainE2t8EEEvv
 .Lfunc_begin128:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3450,7 +3450,7 @@ _Z2f1IJFvZ4mainE2t8EEEvv:               # @_Z2f1IJFvZ4mainE2t8EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp250:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3465,7 +3465,7 @@ _Z2f1IJFvZ4mainE2t8EEEvv:               # @_Z2f1IJFvZ4mainE2t8EEEvv
 	.type	_Z19operator_not_reallyIiEvv,@function
 _Z19operator_not_reallyIiEvv:           # @_Z19operator_not_reallyIiEvv
 .Lfunc_begin129:
-	.loc	1 88 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:88:0
+	.loc	1 88 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:88:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3474,7 +3474,7 @@ _Z19operator_not_reallyIiEvv:           # @_Z19operator_not_reallyIiEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp252:
-	.loc	1 88 51 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:88:51
+	.loc	1 88 51 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:88:51
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3489,7 +3489,7 @@ _Z19operator_not_reallyIiEvv:           # @_Z19operator_not_reallyIiEvv
 	.type	_Z3f11IDB3_TnT_LS0_2EEvv,@function
 _Z3f11IDB3_TnT_LS0_2EEvv:               # @_Z3f11IDB3_TnT_LS0_2EEvv
 .Lfunc_begin130:
-	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
+	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3498,7 +3498,7 @@ _Z3f11IDB3_TnT_LS0_2EEvv:               # @_Z3f11IDB3_TnT_LS0_2EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp254:
-	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
+	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3513,7 +3513,7 @@ _Z3f11IDB3_TnT_LS0_2EEvv:               # @_Z3f11IDB3_TnT_LS0_2EEvv
 	.type	_Z3f11IKDU5_TnT_LS0_2EEvv,@function
 _Z3f11IKDU5_TnT_LS0_2EEvv:              # @_Z3f11IKDU5_TnT_LS0_2EEvv
 .Lfunc_begin131:
-	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
+	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3522,7 +3522,7 @@ _Z3f11IKDU5_TnT_LS0_2EEvv:              # @_Z3f11IKDU5_TnT_LS0_2EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp256:
-	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
+	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3537,7 +3537,7 @@ _Z3f11IKDU5_TnT_LS0_2EEvv:              # @_Z3f11IKDU5_TnT_LS0_2EEvv
 	.type	_Z3f11IDB65_TnT_LS0_2EEvv,@function
 _Z3f11IDB65_TnT_LS0_2EEvv:              # @_Z3f11IDB65_TnT_LS0_2EEvv
 .Lfunc_begin132:
-	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
+	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3546,7 +3546,7 @@ _Z3f11IDB65_TnT_LS0_2EEvv:              # @_Z3f11IDB65_TnT_LS0_2EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp258:
-	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
+	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3561,7 +3561,7 @@ _Z3f11IDB65_TnT_LS0_2EEvv:              # @_Z3f11IDB65_TnT_LS0_2EEvv
 	.type	_Z3f11IKDU65_TnT_LS0_2EEvv,@function
 _Z3f11IKDU65_TnT_LS0_2EEvv:             # @_Z3f11IKDU65_TnT_LS0_2EEvv
 .Lfunc_begin133:
-	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
+	.loc	1 98 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3570,7 +3570,7 @@ _Z3f11IKDU65_TnT_LS0_2EEvv:             # @_Z3f11IKDU65_TnT_LS0_2EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp260:
-	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
+	.loc	1 98 40 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:98:40
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3585,7 +3585,7 @@ _Z3f11IKDU65_TnT_LS0_2EEvv:             # @_Z3f11IKDU65_TnT_LS0_2EEvv
 	.type	_Z2f1IJFv2t1IJEES1_EEEvv,@function
 _Z2f1IJFv2t1IJEES1_EEEvv:               # @_Z2f1IJFv2t1IJEES1_EEEvv
 .Lfunc_begin134:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3594,7 +3594,7 @@ _Z2f1IJFv2t1IJEES1_EEEvv:               # @_Z2f1IJFv2t1IJEES1_EEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp262:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3609,7 +3609,7 @@ _Z2f1IJFv2t1IJEES1_EEEvv:               # @_Z2f1IJFv2t1IJEES1_EEEvv
 	.type	_Z2f1IJM2t1IJEEiEEvv,@function
 _Z2f1IJM2t1IJEEiEEvv:                   # @_Z2f1IJM2t1IJEEiEEvv
 .Lfunc_begin135:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3618,7 +3618,7 @@ _Z2f1IJM2t1IJEEiEEvv:                   # @_Z2f1IJM2t1IJEEiEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp264:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3633,7 +3633,7 @@ _Z2f1IJM2t1IJEEiEEvv:                   # @_Z2f1IJM2t1IJEEiEEvv
 	.type	_Z2f1IJU9swiftcallFvvEEEvv,@function
 _Z2f1IJU9swiftcallFvvEEEvv:             # @_Z2f1IJU9swiftcallFvvEEEvv
 .Lfunc_begin136:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3642,7 +3642,7 @@ _Z2f1IJU9swiftcallFvvEEEvv:             # @_Z2f1IJU9swiftcallFvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp266:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3657,7 +3657,7 @@ _Z2f1IJU9swiftcallFvvEEEvv:             # @_Z2f1IJU9swiftcallFvvEEEvv
 	.type	_Z2f1IJFivEEEvv,@function
 _Z2f1IJFivEEEvv:                        # @_Z2f1IJFivEEEvv
 .Lfunc_begin137:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3666,7 +3666,7 @@ _Z2f1IJFivEEEvv:                        # @_Z2f1IJFivEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp268:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3680,7 +3680,7 @@ _Z2f1IJFivEEEvv:                        # @_Z2f1IJFivEEEvv
 	.type	_Z3f10ILN2ns3$_0E0EEvv,@function
 _Z3f10ILN2ns3$_0E0EEvv:                 # @"_Z3f10ILN2ns3$_0E0EEvv"
 .Lfunc_begin138:
-	.loc	1 96 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:96:0
+	.loc	1 96 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:96:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3689,7 +3689,7 @@ _Z3f10ILN2ns3$_0E0EEvv:                 # @"_Z3f10ILN2ns3$_0E0EEvv"
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp270:
-	.loc	1 96 48 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:96:48
+	.loc	1 96 48 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:96:48
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3703,7 +3703,7 @@ _Z3f10ILN2ns3$_0E0EEvv:                 # @"_Z3f10ILN2ns3$_0E0EEvv"
 	.type	_ZN2t83memEv,@function
 _ZN2t83memEv:                           # @_ZN2t83memEv
 .Lfunc_begin139:
-	.loc	1 256 0                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:256:0
+	.loc	1 256 0                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:256:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3714,11 +3714,11 @@ _ZN2t83memEv:                           # @_ZN2t83memEv
 	subq	$16, %rsp
 	movq	%rdi, -8(%rbp)
 .Ltmp272:
-	.loc	1 258 3 prologue_end            # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:258:3
+	.loc	1 258 3 prologue_end            # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:258:3
 	callq	_Z2f1IJZN2t83memEvE2t7EEvv
-	.loc	1 259 3                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:259:3
+	.loc	1 259 3                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:259:3
 	callq	_Z2f1IJM2t8FvvEEEvv
-	.loc	1 260 1 epilogue_begin          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:260:1
+	.loc	1 260 1 epilogue_begin          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:260:1
 	addq	$16, %rsp
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
@@ -3732,7 +3732,7 @@ _ZN2t83memEv:                           # @_ZN2t83memEv
 	.type	_Z2f1IJZN2t83memEvE2t7EEvv,@function
 _Z2f1IJZN2t83memEvE2t7EEvv:             # @_Z2f1IJZN2t83memEvE2t7EEvv
 .Lfunc_begin140:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3741,7 +3741,7 @@ _Z2f1IJZN2t83memEvE2t7EEvv:             # @_Z2f1IJZN2t83memEvE2t7EEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp274:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3756,7 +3756,7 @@ _Z2f1IJZN2t83memEvE2t7EEvv:             # @_Z2f1IJZN2t83memEvE2t7EEvv
 	.type	_Z2f1IJM2t8FvvEEEvv,@function
 _Z2f1IJM2t8FvvEEEvv:                    # @_Z2f1IJM2t8FvvEEEvv
 .Lfunc_begin141:
-	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
+	.loc	1 18 0                          # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:18:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3765,7 +3765,7 @@ _Z2f1IJM2t8FvvEEEvv:                    # @_Z2f1IJM2t8FvvEEEvv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp276:
-	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
+	.loc	1 21 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:21:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3780,7 +3780,7 @@ _Z2f1IJM2t8FvvEEEvv:                    # @_Z2f1IJM2t8FvvEEEvv
 	.type	_ZN18complex_type_units2f1Ev,@function
 _ZN18complex_type_units2f1Ev:           # @_ZN18complex_type_units2f1Ev
 .Lfunc_begin142:
-	.loc	1 272 0                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:272:0
+	.loc	1 272 0                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:272:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3789,7 +3789,7 @@ _ZN18complex_type_units2f1Ev:           # @_ZN18complex_type_units2f1Ev
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp278:
-	.loc	1 275 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:275:1
+	.loc	1 275 1 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:275:1
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3803,7 +3803,7 @@ _ZN18complex_type_units2f1Ev:           # @_ZN18complex_type_units2f1Ev
 	.type	_ZN18ptr_to_member_test4testEv,@function
 _ZN18ptr_to_member_test4testEv:         # @_ZN18ptr_to_member_test4testEv
 .Lfunc_begin143:
-	.loc	1 284 0                         # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:284:0
+	.loc	1 284 0                         # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:284:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3812,9 +3812,9 @@ _ZN18ptr_to_member_test4testEv:         # @_ZN18ptr_to_member_test4testEv
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp280:
-	.loc	1 284 15 prologue_end           # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:284:15
+	.loc	1 284 15 prologue_end           # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:284:15
 	callq	_ZN18ptr_to_member_test1fIXadL_ZNS_1S8data_memEEEEEvv
-	.loc	1 284 34 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:284:34
+	.loc	1 284 34 epilogue_begin is_stmt 0 # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:284:34
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3829,7 +3829,7 @@ _ZN18ptr_to_member_test4testEv:         # @_ZN18ptr_to_member_test4testEv
 	.type	_ZN18ptr_to_member_test1fIXadL_ZNS_1S8data_memEEEEEvv,@function
 _ZN18ptr_to_member_test1fIXadL_ZNS_1S8data_memEEEEEvv: # @_ZN18ptr_to_member_test1fIXadL_ZNS_1S8data_memEEEEEvv
 .Lfunc_begin144:
-	.loc	1 283 0 is_stmt 1               # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:283:0
+	.loc	1 283 0 is_stmt 1               # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:283:0
 	.cfi_startproc
 # %bb.0:
 	pushq	%rbp
@@ -3838,7 +3838,7 @@ _ZN18ptr_to_member_test1fIXadL_ZNS_1S8data_memEEEEEvv: # @_ZN18ptr_to_member_tes
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register %rbp
 .Ltmp282:
-	.loc	1 283 32 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:283:32
+	.loc	1 283 32 prologue_end epilogue_begin # cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:283:32
 	popq	%rbp
 	.cfi_def_cfa %rsp, 8
 	retq
@@ -3861,7 +3861,7 @@ i:
 	.zero	1
 	.size	.L__const.main.L, 1
 
-	.file	3 "/opt/llvm/stable/Toolchains/llvm-sand.xctoolchain/usr/lib/tsuki/15/include" "__stddef_max_align_t.h" md5 0x3c0a2f19d136d39aa835c737c7105def
+	.file	3 "/opt/llvm/stable/Toolchains/llvm-sand.xctoolchain/usr/lib/clang/15/include" "__stddef_max_align_t.h" md5 0x3c0a2f19d136d39aa835c737c7105def
 	.file	4 "/usr/lib/gcc/x86_64-redhat-linux/11/../../../../include/c++/11" "cstddef"
 	.file	5 "/usr/include/bits" "types.h" md5 0x58b79843d97f4309eefa4aa722dac91e
 	.file	6 "/usr/include/bits" "stdint-intn.h" md5 0xb26974ec56196748bbc399ee826d2a0e
@@ -12677,7 +12677,7 @@ i:
 .Linfo_string0:
 	.byte	0                               # string offset=0
 .Linfo_string1:
-	.asciz	"/proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp" # string offset=1
+	.asciz	"/proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp" # string offset=1
 .Linfo_string2:
 	.asciz	"/proc/self/cwd"                # string offset=110
 .Linfo_string3:
@@ -13087,7 +13087,7 @@ i:
 .Linfo_string205:
 	.asciz	"_Z2f3IN2ns3$_0ETpTnT_JLS1_1ELS1_2EEEvv" # string offset=3218
 .Linfo_string206:
-	.asciz	"f3<ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1), (ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1))1, (ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1))2>" # string offset=3257
+	.asciz	"f3<ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1), (ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1))1, (ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1))2>" # string offset=3257
 .Linfo_string207:
 	.asciz	"_Z2f3IN12_GLOBAL__N_19LocalEnumETpTnT_JLS1_0EEEvv" # string offset=3677
 .Linfo_string208:
@@ -13161,15 +13161,15 @@ i:
 .Linfo_string242:
 	.asciz	"_Z2f1IJZ4mainE3$_0EEvv"        # string offset=4824
 .Linfo_string243:
-	.asciz	"f1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)>" # string offset=4847
+	.asciz	"f1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)>" # string offset=4847
 .Linfo_string244:
-	.asciz	"t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>" # string offset=4979
+	.asciz	"t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>" # string offset=4979
 .Linfo_string245:
-	.asciz	"t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false>" # string offset=5118
+	.asciz	"t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false>" # string offset=5118
 .Linfo_string246:
 	.asciz	"_Z2f1IJ2t3IS0_IZ4mainE3$_0Lb0EELb0EEEEvv" # string offset=5268
 .Linfo_string247:
-	.asciz	"f1<t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false> >" # string offset=5309
+	.asciz	"f1<t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false> >" # string offset=5309
 .Linfo_string248:
 	.asciz	"_Z2f1IJFifEEEvv"               # string offset=5464
 .Linfo_string249:
@@ -13229,15 +13229,15 @@ i:
 .Linfo_string276:
 	.asciz	"_Z2f1IJPZ4mainE3$_0EEvv"       # string offset=6026
 .Linfo_string277:
-	.asciz	"f1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12) *>" # string offset=6050
+	.asciz	"f1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12) *>" # string offset=6050
 .Linfo_string278:
 	.asciz	"_Z2f1IJZ4mainE3$_1EEvv"        # string offset=6184
 .Linfo_string279:
-	.asciz	"f1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3)>" # string offset=6207
+	.asciz	"f1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3)>" # string offset=6207
 .Linfo_string280:
 	.asciz	"_Z2f1IJPZ4mainE3$_1EEvv"       # string offset=6346
 .Linfo_string281:
-	.asciz	"f1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3) *>" # string offset=6370
+	.asciz	"f1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3) *>" # string offset=6370
 .Linfo_string282:
 	.asciz	"T1"                            # string offset=6511
 .Linfo_string283:
@@ -13339,11 +13339,11 @@ i:
 .Linfo_string331:
 	.asciz	"_STN|f1|<const volatile void>" # string offset=7446
 .Linfo_string332:
-	.asciz	"t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)>" # string offset=7476
+	.asciz	"t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)>" # string offset=7476
 .Linfo_string333:
 	.asciz	"_Z2f1IJ2t1IJZ4mainE3$_0EEEEvv" # string offset=7608
 .Linfo_string334:
-	.asciz	"f1<t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)> >" # string offset=7638
+	.asciz	"f1<t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)> >" # string offset=7638
 .Linfo_string335:
 	.asciz	"_ZN3t10C2IvEEv"                # string offset=7775
 .Linfo_string336:
@@ -13409,11 +13409,11 @@ i:
 .Linfo_string366:
 	.asciz	"_Z2f1IJFvZ4mainE3$_1EEEvv"     # string offset=8517
 .Linfo_string367:
-	.asciz	"f1<void ((unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=8543
+	.asciz	"f1<void ((unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=8543
 .Linfo_string368:
 	.asciz	"_Z2f1IJFvZ4mainE2t8Z4mainE3$_1EEEvv" # string offset=8689
 .Linfo_string369:
-	.asciz	"f1<void (t8, (unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=8725
+	.asciz	"f1<void (t8, (unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=8725
 .Linfo_string370:
 	.asciz	"_Z2f1IJFvZ4mainE2t8EEEvv"      # string offset=8875
 .Linfo_string371:
@@ -13465,7 +13465,7 @@ i:
 .Linfo_string394:
 	.asciz	"_Z3f10ILN2ns3$_0E0EEvv"        # string offset=9519
 .Linfo_string395:
-	.asciz	"f10<(ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1))0>" # string offset=9542
+	.asciz	"f10<(ns::(unnamed enum at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:15:1))0>" # string offset=9542
 .Linfo_string396:
 	.asciz	"_Z2f1IJZN2t83memEvE2t7EEvv"    # string offset=9686
 .Linfo_string397:
@@ -13609,11 +13609,11 @@ i:
 .Linfo_string466:
 	.asciz	"_STN|t2|<t3<t3<int, false>, false> >" # string offset=10973
 .Linfo_string467:
-	.asciz	"t2<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)>" # string offset=11010
+	.asciz	"t2<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)>" # string offset=11010
 .Linfo_string468:
-	.asciz	"t1<t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false> >" # string offset=11142
+	.asciz	"t1<t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false> >" # string offset=11142
 .Linfo_string469:
-	.asciz	"t2<t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false> >" # string offset=11297
+	.asciz	"t2<t3<t3<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12), false>, false> >" # string offset=11297
 .Linfo_string470:
 	.asciz	"_STN|t1|<int (float)>"         # string offset=11452
 .Linfo_string471:
@@ -13667,17 +13667,17 @@ i:
 .Linfo_string495:
 	.asciz	"_STN|t2|<void (*)()>"          # string offset=12061
 .Linfo_string496:
-	.asciz	"t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12) *>" # string offset=12082
+	.asciz	"t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12) *>" # string offset=12082
 .Linfo_string497:
-	.asciz	"t2<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12) *>" # string offset=12216
+	.asciz	"t2<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12) *>" # string offset=12216
 .Linfo_string498:
-	.asciz	"t1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3)>" # string offset=12350
+	.asciz	"t1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3)>" # string offset=12350
 .Linfo_string499:
-	.asciz	"t2<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3)>" # string offset=12489
+	.asciz	"t2<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3)>" # string offset=12489
 .Linfo_string500:
-	.asciz	"t1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3) *>" # string offset=12628
+	.asciz	"t1<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3) *>" # string offset=12628
 .Linfo_string501:
-	.asciz	"t2<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3) *>" # string offset=12769
+	.asciz	"t2<(unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3) *>" # string offset=12769
 .Linfo_string502:
 	.asciz	"_STN|t2|<>"                    # string offset=12910
 .Linfo_string503:
@@ -13735,9 +13735,9 @@ i:
 .Linfo_string529:
 	.asciz	"_STN|t2|<const volatile void>" # string offset=13606
 .Linfo_string530:
-	.asciz	"t1<t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)> >" # string offset=13636
+	.asciz	"t1<t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)> >" # string offset=13636
 .Linfo_string531:
-	.asciz	"t2<t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)> >" # string offset=13773
+	.asciz	"t2<t1<(lambda at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:103:12)> >" # string offset=13773
 .Linfo_string532:
 	.asciz	"_STN|t1|<void (udt::*)() const>" # string offset=13910
 .Linfo_string533:
@@ -13795,13 +13795,13 @@ i:
 .Linfo_string559:
 	.asciz	"t2<void (*)() noexcept>"       # string offset=14720
 .Linfo_string560:
-	.asciz	"t1<void ((unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=14744
+	.asciz	"t1<void ((unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=14744
 .Linfo_string561:
-	.asciz	"t2<void ((unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=14890
+	.asciz	"t2<void ((unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=14890
 .Linfo_string562:
-	.asciz	"t1<void (t8, (unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=15036
+	.asciz	"t1<void (t8, (unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=15036
 .Linfo_string563:
-	.asciz	"t2<void (t8, (unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/tsuki_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=15186
+	.asciz	"t2<void (t8, (unnamed struct at /proc/self/cwd/cross-project-tests/debuginfo-tests/clang_llvm_roundtrip/Inputs/simplified_template_names.cpp:101:3))>" # string offset=15186
 .Linfo_string564:
 	.asciz	"_STN|t1|<void (t8)>"           # string offset=15336
 .Linfo_string565:

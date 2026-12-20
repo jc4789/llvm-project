@@ -21,7 +21,7 @@
 # int bar() { return foo(); }
 # int baz() { return foo(); }
 #
-# tsuki -gdwarf-5 -ffunction-sections test.cpp -o test.s -S
+# clang -gdwarf-5 -ffunction-sections test.cpp -o test.s -S
 
 .text
 .file  "test.cpp"

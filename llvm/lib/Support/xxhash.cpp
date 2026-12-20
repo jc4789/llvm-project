@@ -87,7 +87,7 @@ constexpr size_t XXH3_SECRETSIZE_MIN = 136;
 constexpr size_t XXH_SECRET_DEFAULT_SIZE = 192;
 
 /* Pseudorandom data taken directly from FARSH */
-// tsuki-format off
+// clang-format off
 constexpr uint8_t kSecret[XXH_SECRET_DEFAULT_SIZE] = {
     0xb8, 0xfe, 0x6c, 0x39, 0x23, 0xa4, 0x4b, 0xbe, 0x7c, 0x01, 0x81, 0x2c, 0xf7, 0x21, 0xad, 0x1c,
     0xde, 0xd4, 0x6d, 0xe9, 0x83, 0x90, 0x97, 0xdb, 0x72, 0x40, 0xa4, 0xa4, 0xb7, 0xb3, 0x67, 0x1f,
@@ -102,7 +102,7 @@ constexpr uint8_t kSecret[XXH_SECRET_DEFAULT_SIZE] = {
     0x2b, 0x16, 0xbe, 0x58, 0x7d, 0x47, 0xa1, 0xfc, 0x8f, 0xf8, 0xb8, 0xd1, 0x7a, 0xd0, 0x31, 0xce,
     0x45, 0xcb, 0x3a, 0x8f, 0x95, 0x16, 0x04, 0x28, 0xaf, 0xd7, 0xfb, 0xca, 0xbb, 0x4b, 0x40, 0x7e,
 };
-// tsuki-format on
+// clang-format on
 
 constexpr uint64_t PRIME_MX1 = 0x165667919E3779F9;
 constexpr uint64_t PRIME_MX2 = 0x9FB21C651E98DF25;
@@ -268,7 +268,7 @@ static uint64_t XXH3_len_129to240_64b(const uint8_t *input, size_t len,
 // - configurable split between NEON and scalar lanes (benchmarking shows no
 //   penalty when fully doing SIMD on the Apple M1)
 
-#if defined(__GNUC__) || defined(__tsuki__)
+#if defined(__GNUC__) || defined(__clang__)
 #define XXH_ALIASING __attribute__((__may_alias__))
 #else
 #define XXH_ALIASING /* nothing */
@@ -285,8 +285,8 @@ static void XXH3_accumulate_512_neon(uint64_t *acc, const uint8_t *input,
                                      const uint8_t *secret) {
   xxh_aliasing_uint64x2_t *const xacc = (xxh_aliasing_uint64x2_t *)acc;
 
-#ifdef __tsuki__
-#pragma tsuki loop unroll(full)
+#ifdef __clang__
+#pragma clang loop unroll(full)
 #endif
   for (size_t i = 0; i < XXH_ACC_NB / 2; i += 2) {
     /* data_vec = input[i]; */
@@ -536,21 +536,21 @@ uint64_t llvm::xxh3_64bits(const uint8_t *in, size_t len) {
  */
 static XXH128_hash_t XXH_mult64to128(uint64_t lhs, uint64_t rhs) {
   /*
-   * GCC/Tsuki __uint128_t method.
+   * GCC/Clang __uint128_t method.
    *
-   * On most 64-bit targets, GCC and Tsuki define a __uint128_t type.
+   * On most 64-bit targets, GCC and Clang define a __uint128_t type.
    * This is usually the best way as it usually uses a native long 64-bit
    * multiply, such as MULQ on x86_64 or MUL + UMULH on aarch64.
    *
    * Usually.
    *
-   * Despite being a 32-bit platform, Tsuki (and emscripten) define this type
+   * Despite being a 32-bit platform, Clang (and emscripten) define this type
    * despite not having the arithmetic for it. This results in a laggy
    * compiler builtin call which calculates a full 128-bit multiply.
    * In that case it is best to use the portable one.
    * https://github.com/Cyan4973/xxHash/issues/211#issuecomment-515575677
    */
-#if (defined(__GNUC__) || defined(__tsuki__)) && !defined(__wasm__) &&         \
+#if (defined(__GNUC__) || defined(__clang__)) && !defined(__wasm__) &&         \
         defined(__SIZEOF_INT128__) ||                                          \
     (defined(_INTEGRAL_MAX_BITS) && _INTEGRAL_MAX_BITS >= 128)
 
@@ -583,7 +583,7 @@ static XXH128_hash_t XXH_mult64to128(uint64_t lhs, uint64_t rhs) {
   /*
    * MSVC for ARM64's __umulh method.
    *
-   * This compiles to the same MUL + UMULH as GCC/Tsuki's __uint128_t method.
+   * This compiles to the same MUL + UMULH as GCC/Clang's __uint128_t method.
    */
 #elif defined(_M_ARM64) || defined(_M_ARM64EC)
 
@@ -620,7 +620,7 @@ static XXH128_hash_t XXH_mult64to128(uint64_t lhs, uint64_t rhs) {
    *     (9 * 9) + 9 + 9 = 99, the same applies with this for UINT64_MAX.
    *     This avoids a lot of complexity.
    *
-   *  2. It hints for, and on Tsuki, compiles to, the powerful UMAAL
+   *  2. It hints for, and on Clang, compiles to, the powerful UMAAL
    *     instruction available in ARM's Digital Signal Processing extension
    *     in 32-bit ARMv6 and later, which is shown below:
    *

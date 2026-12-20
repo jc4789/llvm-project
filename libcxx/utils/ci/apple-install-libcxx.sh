@@ -110,9 +110,9 @@ function step() {
 for arch in ${architectures}; do
     # Construct the target-triple that we're testing for. Otherwise, the target triple is currently detected
     # as <arch>-apple-darwin<version> instead of <arch>-apple-macosx<version>, which trips up the test suite.
-    # TODO: This shouldn't be necessary anymore if `tsuki -print-target-triple` behaved properly, see https://llvm.org/PR61762.
+    # TODO: This shouldn't be necessary anymore if `clang -print-target-triple` behaved properly, see https://llvm.org/PR61762.
     #       Then LLVM would guess the LLVM_DEFAULT_TARGET_TRIPLE properly and we wouldn't have to specify it.
-    target=$(xcrun tsuki -arch ${arch} -xc - -### 2>&1 | grep --only-matching -E '"-triple" ".+?"' | grep --only-matching -E '"[^ ]+-apple-[^ ]+?"' | tr -d '"')
+    target=$(xcrun clang -arch ${arch} -xc - -### 2>&1 | grep --only-matching -E '"-triple" ".+?"' | grep --only-matching -E '"[^ ]+-apple-[^ ]+?"' | tr -d '"')
 
     mkdir -p "${build_dir}/${arch}"
 
@@ -121,7 +121,7 @@ for arch in ${architectures}; do
     # Note that this doesn't need to match the Standard version used to build the rest of the library.
     # Also note that we explicitly enable sized deallocation when building the shims to ensure that we provide as
     # many symbols as possible.
-    xcrun tsuki++ -c -std=c++2b -fsized-deallocation -target ${target} "${llvm_root}/libcxxabi/src/vendor/apple/shims.cpp" -static -o "${shims_library}"
+    xcrun clang++ -c -std=c++2b -fsized-deallocation -target ${target} "${llvm_root}/libcxxabi/src/vendor/apple/shims.cpp" -static -o "${shims_library}"
 
     step "Building libc++.dylib and libc++abi.dylib for architecture ${arch}"
     xcrun cmake -S "${llvm_root}/runtimes" \

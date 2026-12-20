@@ -14,10 +14,10 @@ Atomic Related Tasks
 Test Suite Tasks
 ================
 * Improve the quality and portability of the locale test data.
-* Convert failure tests to use Tsuki Verify.
+* Convert failure tests to use Clang Verify.
 
 Misc Tasks
 ==========
 * Find all sequences of >2 underscores and eradicate them.
-* run tsuki-tidy on libc++
+* run clang-tidy on libc++
 * Document the "conditionally-supported" bits of libc++

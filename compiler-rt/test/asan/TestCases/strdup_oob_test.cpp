@@ -1,10 +1,10 @@
-// RUN: %tsukixx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O1 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O2 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 // When built as C on Linux, strdup is transformed to __strdup.
-// RUN: %tsukixx_asan -O3 -xc %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O3 -xc %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 // Unwind problem on arm: "main" is missing from the allocation stack trace.
 // REQUIRES: (arm-target-arch || armhf-target-arch), fast-unwinder-works

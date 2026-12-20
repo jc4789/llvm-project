@@ -36,7 +36,7 @@ static bool IsSizeAndDeclarationMatching(UniqueDWARFASTType const &udt,
     return false;
 
   // For C++, we match the behaviour of
-  // DWARFASTParserTsuki::GetUniqueTypeNameAndDeclaration. We rely on the
+  // DWARFASTParserClang::GetUniqueTypeNameAndDeclaration. We rely on the
   // one-definition-rule: for a given fully qualified name there exists only one
   // definition, and there should only be one entry for such name, so ignore
   // location of where it was declared vs. defined.

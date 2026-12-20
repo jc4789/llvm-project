@@ -1,6 +1,6 @@
-// RUN: %tsuki_pgogen -O2 -o %t.0 %s
-// RUN: %tsuki_pgogen=%/t.d1 -O2 -o %t.1 %s
-// RUN: %tsuki_pgogen=%/t.d1/%:t.d2 -O2 -o %t.2 %s
+// RUN: %clang_pgogen -O2 -o %t.0 %s
+// RUN: %clang_pgogen=%/t.d1 -O2 -o %t.1 %s
+// RUN: %clang_pgogen=%/t.d1/%:t.d2 -O2 -o %t.2 %s
 //
 // RUN: %run %t.0  ""
 // RUN: env LLVM_PROFILE_FILE=%/t.d1/default.profraw %run %t.0  %/t.d1

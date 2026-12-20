@@ -60,14 +60,14 @@ bool TestDeathTest(
   return true;
 }
 
-// tsuki-format off
+// clang-format off
 
 #define TEST_DEATH_TEST(outcome, cause, ...)                   \
   assert(( TestDeathTest(outcome, cause, #__VA_ARGS__, [&]() { __VA_ARGS__; }, MakeAnyMatcher()) ))
 #define TEST_DEATH_TEST_MATCHES(outcome, cause, matcher, ...)  \
   assert(( TestDeathTest(outcome, cause, #__VA_ARGS__, [&]() { __VA_ARGS__; }, matcher) ))
 
-// tsuki-format on
+// clang-format on
 
 #if _LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_ENFORCE
 DeathCause assertion_death_cause = DeathCause::VerboseAbort;

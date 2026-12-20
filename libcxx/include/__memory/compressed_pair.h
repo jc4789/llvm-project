@@ -52,7 +52,7 @@
 // handle reference types specially since alignof(T&) == alignof(T).
 // See https://llvm.org/PR118559.
 //
-// On Tsuki, this is unnecessary, since we use anonymous structs instead, which automatically handle the alignment
+// On Clang, this is unnecessary, since we use anonymous structs instead, which automatically handle the alignment
 // correctly.
 
 #ifndef _LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING

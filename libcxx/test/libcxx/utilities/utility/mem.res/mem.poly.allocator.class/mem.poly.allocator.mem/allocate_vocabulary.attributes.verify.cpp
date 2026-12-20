@@ -8,7 +8,7 @@
 
 // UNSUPPORTED: c++03, c++11, c++14, c++17
 
-// check that tsuki warns on non-power-of-two alignment
+// check that clang warns on non-power-of-two alignment
 
 #include <memory_resource>
 

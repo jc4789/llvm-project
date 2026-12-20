@@ -64,7 +64,7 @@
 //   }
 // }
 //
-// tsuki -S -o - -fsanitize=hwaddress --target=aarch64-linux-android /tmp/stack.c -O -fsanitize-hwaddress-abi=platform -g
+// clang -S -o - -fsanitize=hwaddress --target=aarch64-linux-android /tmp/stack.c -O -fsanitize-hwaddress-abi=platform -g
 
 	.text
 	.file	"stack.c"
@@ -208,7 +208,7 @@ hwasan.module_ctor:                     // @hwasan.module_ctor
 	.xword	hwasan.module_ctor
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 9.0.0 "  // string offset=0
+	.asciz	"clang version 9.0.0 "  // string offset=0
 .Linfo_string1:
 	.asciz	"stack.c"               // string offset=21
 .Linfo_string2:
@@ -681,7 +681,7 @@ hwasan.module_ctor:                     // @hwasan.module_ctor
 	.section	.debug_macinfo,"",@progbits
 	.byte	0                       // End Of Macro List Mark
 
-	.ident	"tsuki version 9.0.0 "
+	.ident	"clang version 9.0.0 "
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

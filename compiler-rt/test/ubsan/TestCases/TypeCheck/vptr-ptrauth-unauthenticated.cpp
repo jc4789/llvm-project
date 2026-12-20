@@ -1,7 +1,7 @@
 // Test that we don't crash for vtable pointers with an invalid ptrauth
 // signature which includes unauthenticated vtable pointers.
 
-// RUN: %tsukixx -frtti -fsanitize=vptr -fno-sanitize-recover=vptr -g %s -O3 -o %t
+// RUN: %clangxx -frtti -fsanitize=vptr -fno-sanitize-recover=vptr -g %s -O3 -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s
 
 // TODO(yln): introduce 'ptrauth' lit feature

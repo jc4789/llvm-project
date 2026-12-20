@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // The OpenMP standard defines 3 ways of providing ompt_start_tool:
 
 // RUN: mkdir -p %t.tool_dir
@@ -12,7 +12,7 @@
 // Note: We should compile the tool without -fopenmp as other tools developer
 //      would do. Otherwise this test may pass for the wrong reasons on Darwin.
 
-// RUN: %tsuki %flags -DTOOL -shared -fPIC %s -o %t.tool_dir/tool.so
+// RUN: %clang %flags -DTOOL -shared -fPIC %s -o %t.tool_dir/tool.so
 
 // 2. "introducing a dynamically-linked library that includes the tool’s 
 //    definition of ompt_start_tool into the application’s address space"
@@ -75,7 +75,7 @@
 
 
 // REQUIRES: ompt
-// tsuki-format on
+// clang-format on
 
 /*
  *  This file contains code for an OMPT shared library tool to be
@@ -84,7 +84,7 @@
  *  -DCODE enables the code for the executable during compilation
  */
 
-// tsuki-format off
+// clang-format off
 // Check if libomp supports the callbacks for this test.
 // CHECK-NOT: {{^}}0: Could not register callback
 
@@ -102,7 +102,7 @@
 // TOOLLIB-SAME: [[PARENTPATH]]/tool.so... Success.
 // TOOLLIB-NEXT: Tool was started and is using the OMPT interface.
 // TOOLLIB-NEXT: ----- END LOGGING OF TOOL REGISTRATION -----
-// tsuki-format on
+// clang-format on
 
 #ifdef CODE
 #include "omp.h"
@@ -112,13 +112,13 @@ int main() {
   {
   }
 
-  // tsuki-format off
+  // clang-format off
   // CHECK-NOT: ----- START LOGGING OF TOOL REGISTRATION -----
   // CHECK-NOT: ----- END LOGGING OF TOOL REGISTRATION -----
 
   // CHECK: {{^}}0: NULL_POINTER=[[NULL:.*$]]
   // CHECK: {{^}}0: ompt_event_runtime_shutdown
-  // tsuki-format on
+  // clang-format on
 
   return 0;
 }

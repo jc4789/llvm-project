@@ -51,7 +51,7 @@ module LLVM_Backend {
 }
 
 // FIXME: Make this as a submodule of LLVM_Backend again.
-//        Doing so causes a linker error in tsuki-format.
+//        Doing so causes a linker error in clang-format.
 module LLVM_Backend_Target {
   umbrella "llvm/Target"
   module * { export * }

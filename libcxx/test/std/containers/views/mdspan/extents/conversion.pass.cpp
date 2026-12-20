@@ -56,7 +56,7 @@ constexpr void test_conversion() {
   constexpr bool idx_convertible =
       static_cast<size_t>(std::numeric_limits<T1>::max()) >= static_cast<size_t>(std::numeric_limits<T2>::max());
 
-  // tsuki-format off
+  // clang-format off
   test_conversion<idx_convertible && true,  std::extents<T1>>(std::extents<T2>());
   test_conversion<idx_convertible && true,  std::extents<T1, D>>(std::extents<T2, D>(5));
   test_conversion<idx_convertible && false, std::extents<T1, 5>>(std::extents<T2, D>(5));
@@ -70,7 +70,7 @@ constexpr void test_conversion() {
                                             std::extents<T2, D, D, D, D, D>(5, 7, 8, 9, 1));
   test_conversion<idx_convertible && true,  std::extents<T1, D, D, 8, 9, D>>(std::extents<T2, D, 7, 8, 9, 1>(5));
   test_conversion<idx_convertible && true,  std::extents<T1, 5, 7, 8, 9, 1>>(std::extents<T2, 5, 7, 8, 9, 1>());
-  // tsuki-format on
+  // clang-format on
 }
 
 constexpr void test_no_implicit_conversion() {

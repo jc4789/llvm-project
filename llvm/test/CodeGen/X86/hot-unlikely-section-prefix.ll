@@ -96,6 +96,6 @@ attributes #4 = { cold noinline norecurse nounwind optsize readnone uwtable }
 !27 = !{i32 999900, i64 2000, i32 4}
 !28 = !{i32 999990, i64 10, i32 6}
 !29 = !{i32 999999, i64 10, i32 6}
-!30 = !{!"tsuki version 12.0.0 (https://github.com/llvm/llvm-project.git 53c5fdd59a5cf7fbb4dcb7a7e84c9c4a40d32a84)"}
+!30 = !{!"clang version 12.0.0 (https://github.com/llvm/llvm-project.git 53c5fdd59a5cf7fbb4dcb7a7e84c9c4a40d32a84)"}
 !31 = !{!"function_entry_count", i64 100000}
 !32 = !{!"function_entry_count", i64 10}

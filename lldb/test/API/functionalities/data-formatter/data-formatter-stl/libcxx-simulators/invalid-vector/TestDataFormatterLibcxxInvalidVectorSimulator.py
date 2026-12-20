@@ -13,7 +13,7 @@ import functools
 class LibcxxInvalidVectorDataFormatterSimulatorTestCase(TestBase):
     NO_DEBUG_INFO_TESTCASE = True
 
-    @skipIf(compiler="tsuki", compiler_version=['<', '18.0'])
+    @skipIf(compiler="clang", compiler_version=['<', '18.0'])
     def test_most(self):
         self.build()
         lldbutil.run_to_source_breakpoint(self, "return 0", lldb.SBFileSpec("main.cpp"))
@@ -103,7 +103,7 @@ class LibcxxInvalidVectorDataFormatterSimulatorTestCase(TestBase):
             substrs=["size=1"],
         )
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "18.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "18.0"])
     @skipIfWindows
     def test_zero_sized_struct_extension(self):
         self.build()

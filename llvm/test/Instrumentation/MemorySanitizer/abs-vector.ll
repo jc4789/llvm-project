@@ -108,4 +108,4 @@ attributes #1 = { nounwind readnone speculatable willreturn }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 12.0.0"}
+!1 = !{!"clang version 12.0.0"}

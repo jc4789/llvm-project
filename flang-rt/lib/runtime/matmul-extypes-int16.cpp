@@ -14,7 +14,7 @@ namespace Fortran::runtime {
 extern "C" {
 RT_EXT_API_GROUP_BEGIN
 
-// tsuki-format off
+// clang-format off
 #if defined __SIZEOF_INT128__ && !AVOID_NATIVE_UINT128_T
 MATMUL_INSTANCE(Integer, 16, Integer, 1)
 MATMUL_INSTANCE(Integer, 16, Integer, 2)
@@ -96,7 +96,7 @@ MATMUL_DIRECT_INSTANCE(Real, 16, Unsigned, 16)
 MATMUL_DIRECT_INSTANCE(Complex, 16, Unsigned, 16)
 #endif
 #endif // __SIZEOF_INT128__
-// tsuki-format on
+// clang-format on
 
 RT_EXT_API_GROUP_END
 } // extern "C"

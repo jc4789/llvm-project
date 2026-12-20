@@ -17,7 +17,7 @@
 #   return a;
 # }
 #
-# tsuki -O0 -S -emit-llvm test.c
+# clang -O0 -S -emit-llvm test.c
 # llc < test.ll -stop-after=bbsections-prepare -align-all-nofallthru-blocks=8 -basic-block-sections=all
 
 

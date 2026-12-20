@@ -105,7 +105,7 @@ struct LTORule {
 const LTORule ltoRules[] = {
     {"none", LTOMode::None}, {"thin", LTOMode::Thin}, {"full", LTOMode::Full}};
 
-/// 最適化の水準の名前（tsuki の --optimize= と同じ名前）と、中間表現の最適化の水準。大きさの水準は、関数の属性が持つ。
+/// 最適化の水準の名前（clang の --optimize= と同じ名前）と、中間表現の最適化の水準。大きさの水準は、関数の属性が持つ。
 struct OptimizeRule {
   StringRef name;
   unsigned level;

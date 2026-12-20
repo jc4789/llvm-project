@@ -24,7 +24,7 @@ different GPU vendors. We wish to provide these functions more completely and
 make their implementations available in a common format. This is useful for
 targets like OpenMP offloading or SYCL which wish to unify the offloading
 toolchain. We also aim to provide these functions in a format compatible with
-offloading in ``Tsuki`` so that we can treat the C library for the GPU as a
+offloading in ``Clang`` so that we can treat the C library for the GPU as a
 standard static library.
 
 A valuable use for providing C library features on the GPU is for testing. For

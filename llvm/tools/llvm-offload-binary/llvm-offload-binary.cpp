@@ -106,7 +106,7 @@ static Error bundleImages() {
       if (std::error_code EC = ObjectOrErr.getError())
         return errorCodeToError(EC);
 
-      // Tsuki uses the '.o' suffix for LTO bitcode.
+      // Clang uses the '.o' suffix for LTO bitcode.
       if (identify_magic((*ObjectOrErr)->getBuffer()) == file_magic::bitcode)
         ImageBinary.TheImageKind = object::IMG_Bitcode;
       else if (sys::path::has_extension(File))
@@ -275,9 +275,9 @@ int main(int argc, const char **argv) {
       "The output binary can then be embedded into the host section table\n"
       "to create a fatbinary containing offloading code.\n");
 
-  if (sys::path::stem(argv[0]).ends_with("tsuki-offload-packager"))
+  if (sys::path::stem(argv[0]).ends_with("clang-offload-packager"))
     WithColor::warning(errs(), PackagerExecutable)
-        << "'tsuki-offload-packager' is deprecated. Use 'llvm-offload-binary' "
+        << "'clang-offload-packager' is deprecated. Use 'llvm-offload-binary' "
            "instead.\n";
 
   if (Help || (OutputFile.empty() && InputFile.empty())) {

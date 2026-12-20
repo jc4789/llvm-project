@@ -392,7 +392,7 @@ bool ABISysV_ppc::GetArgumentValues(Thread &thread, ValueList &values) const {
     if (!value)
       return false;
 
-    // We currently only support extracting values with Tsuki QualTypes. Do we
+    // We currently only support extracting values with Clang QualTypes. Do we
     // care about others?
     CompilerType compiler_type = value->GetCompilerType();
     std::optional<uint64_t> bit_size =
@@ -421,7 +421,7 @@ Status ABISysV_ppc::SetReturnValueObject(lldb::StackFrameSP &frame_sp,
 
   CompilerType compiler_type = new_value_sp->GetCompilerType();
   if (!compiler_type)
-    return Status::FromErrorString("Null tsuki type for return value.");
+    return Status::FromErrorString("Null clang type for return value.");
 
   Thread *thread = frame_sp->GetThread().get();
 
@@ -502,7 +502,7 @@ ValueObjectSP ABISysV_ppc::GetReturnValueObjectSimple(
   if (!return_compiler_type)
     return return_valobj_sp;
 
-  // value.SetContext (Value::eContextTypeTsukiType, return_value_type);
+  // value.SetContext (Value::eContextTypeClangType, return_value_type);
   value.SetCompilerType(return_compiler_type);
 
   RegisterContext *reg_ctx = thread.GetRegisterContext().get();

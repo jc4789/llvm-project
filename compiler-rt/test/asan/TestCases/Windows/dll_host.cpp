@@ -5,7 +5,7 @@
 //
 // Just make sure we can compile this.
 // The actual compile&run sequence is to be done by the DLL tests.
-// RUN: %tsuki_cl_asan -Od %s -Fe%t
+// RUN: %clang_cl_asan -Od %s -Fe%t
 
 #include <stdio.h>
 #include <windows.h>

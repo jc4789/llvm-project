@@ -81,7 +81,7 @@ if(NOT APPLE)
 endif()
 
 add_compiler_rt_runtime(
-  tsuki_rt.nsan
+  clang_rt.nsan
   STATIC
   ARCHS ${NSAN_SUPPORTED_ARCH}
   OBJECT_LIBS RTNsan_preinit RTNsan
@@ -92,11 +92,11 @@ add_compiler_rt_runtime(
 if(NOT APPLE)
   foreach(arch ${NSAN_SUPPORTED_ARCH})
     if (COMPILER_RT_HAS_VERSION_SCRIPT)
-      add_sanitizer_rt_version_list(tsuki_rt.nsan-dynamic-${arch}
-                                    LIBS tsuki_rt.nsan-${arch}
+      add_sanitizer_rt_version_list(clang_rt.nsan-dynamic-${arch}
+                                    LIBS clang_rt.nsan-${arch}
                                     EXTRA nsan.syms.extra)
       set(VERSION_SCRIPT_FLAG
-           -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.nsan-dynamic-${arch}.vers)
+           -Wl,--version-script,${CMAKE_CURRENT_BINARY_DIR}/clang_rt.nsan-dynamic-${arch}.vers)
       # The Solaris 11.4 linker supports a subset of GNU ld version scripts,
       # but requires a special option to enable it.
       if (COMPILER_RT_HAS_GNU_VERSION_SCRIPT_COMPAT)
@@ -105,13 +105,13 @@ if(NOT APPLE)
       set_property(SOURCE
         ${CMAKE_CURRENT_BINARY_DIR}/dummy.cpp
         APPEND PROPERTY
-        OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tsuki_rt.nsan-dynamic-${arch}.vers)
+        OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/clang_rt.nsan-dynamic-${arch}.vers)
     else()
       set(VERSION_SCRIPT_FLAG)
     endif()
 
     add_compiler_rt_runtime(
-      tsuki_rt.nsan
+      clang_rt.nsan
       SHARED
       ARCHS ${arch}
       OBJECT_LIBS ${NSAN_COMMON_RUNTIME_OBJECT_LIBS}
@@ -119,7 +119,7 @@ if(NOT APPLE)
         # The only purpose of RTNsan_dynamic_version_script_dummy is to
         # carry a dependency of the shared runtime on the version script.
         # Replacing it with a straightforward
-        # add_dependencies(tsuki_rt.nsan-dynamic-${arch} tsuki_rt.nsan-dynamic-${arch}-version-list)
+        # add_dependencies(clang_rt.nsan-dynamic-${arch} clang_rt.nsan-dynamic-${arch}-version-list)
         # generates an order-only dependency in ninja.
         RTNsan_dynamic_version_script_dummy
       CFLAGS ${NSAN_DYNAMIC_CFLAGS}

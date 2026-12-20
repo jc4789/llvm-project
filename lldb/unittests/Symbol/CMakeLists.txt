@@ -8,8 +8,8 @@ add_lldb_unittest(SymbolTests
   SymtabTest.cpp
   SymStoreTest.cpp
   TestTypeSystem.cpp
-  TestTypeSystemTsuki.cpp
-  TestTsukiASTImporter.cpp
+  TestTypeSystemClang.cpp
+  TestClangASTImporter.cpp
   TestDWARFCallFrameInfo.cpp
   TestType.cpp
   TestLineEntry.cpp
@@ -24,7 +24,7 @@ add_lldb_unittest(SymbolTests
     lldbPluginObjectFileMachO
     lldbPluginSymbolFileDWARF
     lldbPluginSymbolFileSymtab
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
     lldbPluginSymbolLocatorSymStore
     LLVMTestingSupport
   )

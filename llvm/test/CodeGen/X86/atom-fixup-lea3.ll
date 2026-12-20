@@ -9,7 +9,7 @@
 ; that increments the array pointer if it is greater than 5 instructions
 ; away from the memory reference that uses it.
 
-; Original C code: tsuki -m32 -S -O2
+; Original C code: clang -m32 -S -O2
 ;int test(int n, int * array, int * m, int * array2)
 ;{
 ;  int i, j = 0;

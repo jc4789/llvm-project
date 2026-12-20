@@ -1,8 +1,8 @@
-// RUN: %tsuki_tysan %s -o %t && %run %t 10 >%t.out.0 2>&1
+// RUN: %clang_tysan %s -o %t && %run %t 10 >%t.out.0 2>&1
 // RUN: FileCheck --check-prefixes=CHECK,CHECK-BOTH %s < %t.out.0
 // RUN: echo "fun:typeViolationignored" > %tmp
 // RUN: echo "src:*ignorelist.h" > %tmp
-// RUN: %tsuki_tysan -fsanitize-ignorelist=%tmp %s -o %t && %run %t 10 >%t.out 2>&1
+// RUN: %clang_tysan -fsanitize-ignorelist=%tmp %s -o %t && %run %t 10 >%t.out 2>&1
 // RUN: FileCheck --check-prefixes=CHECK-IGNORELIST,CHECK-BOTH %s < %t.out
 
 #include "ignorelist.h"

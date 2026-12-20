@@ -6,7 +6,7 @@
 ; struct A {
 ;   struct Nested {};
 ; } a;
-; $ tsuki hello.cpp -S -emit-llvm -g -gcodeview -o t.ll
+; $ clang hello.cpp -S -emit-llvm -g -gcodeview -o t.ll
 
 ; CHECK: CodeViewTypes [
 ; CHECK:   Section: .debug$T (5)
@@ -88,7 +88,7 @@ target triple = "i686-pc-windows-msvc19.0.23918"
 
 !0 = distinct !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = !DIGlobalVariable(name: "a", linkageName: "\01?a@@3UA@@A", scope: !2, file: !3, line: 3, type: !6, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 3.9.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 3.9.0 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "hello.cpp", directory: "D:\5Csrc\5Chello")
 !4 = !{}
 !5 = !{!0}
@@ -97,5 +97,5 @@ target triple = "i686-pc-windows-msvc19.0.23918"
 !8 = !DICompositeType(tag: DW_TAG_structure_type, name: "Nested", scope: !6, file: !3, line: 2, size: 8, align: 8, flags: DIFlagFwdDecl, identifier: ".?AUNested@A@@")
 !9 = !{i32 2, !"CodeView", i32 1}
 !10 = !{i32 2, !"Debug Info Version", i32 3}
-!11 = !{!"tsuki version 3.9.0 "}
+!11 = !{!"clang version 3.9.0 "}
 

@@ -7,7 +7,7 @@
 ; Generated from this C++ code, with modifications to the IR (see comments in
 ; IR):
 ; https://godbolt.org/z/9qv5Yn68j
-; > tsuki --target=x86_64-pc-windows-msvc test.cpp
+; > clang --target=x86_64-pc-windows-msvc test.cpp
 ; ```
 ; extern "C" void boom();
 ; extern "C" int calls_boom();

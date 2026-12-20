@@ -14,9 +14,9 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Compiler.h"
 
-namespace tsuki {
+namespace clang {
 class Rewriter;
-} // namespace tsuki
+} // namespace clang
 
 namespace llvm {
 
@@ -29,7 +29,7 @@ class raw_ostream;
 /// RewriteBuffer.  For example, if text is inserted into the buffer, any
 /// locations after the insertion point have to be mapped.
 class RewriteBuffer {
-  friend class tsuki::Rewriter;
+  friend class clang::Rewriter;
 
   /// Deltas - Keep track of all the deltas in the source code due to insertions
   /// and deletions.

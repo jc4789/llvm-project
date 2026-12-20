@@ -9,8 +9,8 @@
 #ifndef LLVM_LIBC_MACROS_STDINT_MACROS_H
 #define LLVM_LIBC_MACROS_STDINT_MACROS_H
 
-// These definitions are copied directly from the tsuki implementation located
-// at 'tsuki/lib/Headers/stdint.h'. We provide it here again for compatibility.
+// These definitions are copied directly from the clang implementation located
+// at 'clang/lib/Headers/stdint.h'. We provide it here again for compatibility.
 
 /* C99 7.18.1.1 Exact-width integer types.
  * C99 7.18.1.2 Minimum-width integer types.

@@ -313,10 +313,10 @@ public:
   /// autocompletion.
   ///
   /// \param [in] Option - Key flag like "-stdlib=" when "-stdlib=l"
-  /// was passed to tsuki.
+  /// was passed to clang.
   ///
   /// \param [in] Arg - Value which we want to autocomplete like "l"
-  /// when "-stdlib=l" was passed to tsuki.
+  /// when "-stdlib=l" was passed to clang.
   ///
   /// \return The vector of possible values.
   std::vector<std::string> suggestValueCompletions(StringRef Option,

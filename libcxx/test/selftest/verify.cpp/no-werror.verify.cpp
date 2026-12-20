@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// Make sure tsuki-verify tests distinguish warnings from errors.
+// Make sure clang-verify tests distinguish warnings from errors.
 
 // ADDITIONAL_COMPILE_FLAGS: -Wunused-variable
 

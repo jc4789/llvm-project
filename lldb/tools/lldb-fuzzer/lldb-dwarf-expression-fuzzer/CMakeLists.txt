@@ -13,9 +13,9 @@ if(TARGET lldb-dwarf-expression-fuzzer)
   target_link_libraries(lldb-dwarf-expression-fuzzer
     PRIVATE
     lldbCore
-    lldbPluginExpressionParserTsuki
+    lldbPluginExpressionParserClang
     lldbPluginPlatformLinux
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
     lldbFuzzerUtils
     )
 

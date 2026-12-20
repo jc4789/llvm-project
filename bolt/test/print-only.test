@@ -2,7 +2,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %tsuki %cflags -x c %p/Inputs/bolt_icf.cpp -o %t -Wl,-q
+# RUN: %clang %cflags -x c %p/Inputs/bolt_icf.cpp -o %t -Wl,-q
 # RUN: llvm-bolt %t -o %t.bolt --icf=none --print-cfg \
 # RUN:     --print-only=foo.*,bar.*,main.* 2>&1 | FileCheck %s
 

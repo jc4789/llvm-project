@@ -31,7 +31,7 @@ enum class compression_types { zlib_deflate, lz4, lzma, lzfse, none };
 
 class RNBRemote {
 public:
-  // tsuki-format off
+  // clang-format off
   enum PacketEnum {
     invalid_packet = 0,
     ack,                           // '+'
@@ -140,7 +140,7 @@ public:
     multi_mem_read,                     // 'MultiMemRead'
     unknown_type
   };
-  // tsuki-format on
+  // clang-format on
 
   typedef rnb_err_t (RNBRemote::*HandlePacketCallback)(const char *p);
 

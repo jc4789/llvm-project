@@ -177,7 +177,7 @@ void SPIRVModuleAnalysis::setBaseInfo(const Module &M) {
   // Get the OpenCL version number from metadata.
   // TODO: support other source languages.
   if (auto VerNode = M.getNamedMetadata("opencl.ocl.version")) {
-    MAI.SrtSuki = SPIRV::SourceLanguage::OpenCL_C;
+    MAI.SrcLang = SPIRV::SourceLanguage::OpenCL_C;
     // Construct version literal in accordance with SPIRV-LLVM-Translator.
     // TODO: support multiple OCL version metadata.
     assert(VerNode->getNumOperands() > 0 && "Invalid SPIR");
@@ -186,7 +186,7 @@ void SPIRVModuleAnalysis::setBaseInfo(const Module &M) {
     unsigned MinorNum = getMetadataUInt(VersionMD, 1);
     unsigned RevNum = getMetadataUInt(VersionMD, 2);
     // Prevent Major part of OpenCL version to be 0
-    MAI.SrtSukiVersion =
+    MAI.SrcLangVersion =
         (std::max(1U, MajorNum) * 100 + MinorNum) * 1000 + RevNum;
     // When opencl.cxx.version is also present, validate compatibility
     // and use C++ for OpenCL as source language with the C++ version.
@@ -196,10 +196,10 @@ void SPIRVModuleAnalysis::setBaseInfo(const Module &M) {
       unsigned CxxVer =
           (getMetadataUInt(CxxMD, 0) * 100 + getMetadataUInt(CxxMD, 1)) * 1000 +
           getMetadataUInt(CxxMD, 2);
-      if ((MAI.SrtSukiVersion == 200000 && CxxVer == 100000) ||
-          (MAI.SrtSukiVersion == 300000 && CxxVer == 202100000)) {
-        MAI.SrtSuki = SPIRV::SourceLanguage::CPP_for_OpenCL;
-        MAI.SrtSukiVersion = CxxVer;
+      if ((MAI.SrcLangVersion == 200000 && CxxVer == 100000) ||
+          (MAI.SrcLangVersion == 300000 && CxxVer == 202100000)) {
+        MAI.SrcLang = SPIRV::SourceLanguage::CPP_for_OpenCL;
+        MAI.SrcLangVersion = CxxVer;
       } else {
         report_fatal_error(
             "opencl cxx version is not compatible with opencl c version!");
@@ -211,11 +211,11 @@ void SPIRVModuleAnalysis::setBaseInfo(const Module &M) {
     // run-times with Unknown/0.0 version output. For a reference, LLVM-SPIRV
     // Translator avoids potential issues with run-times in a similar manner.
     if (!ST->isShader()) {
-      MAI.SrtSuki = SPIRV::SourceLanguage::OpenCL_CPP;
-      MAI.SrtSukiVersion = 100000;
+      MAI.SrcLang = SPIRV::SourceLanguage::OpenCL_CPP;
+      MAI.SrcLangVersion = 100000;
     } else {
-      MAI.SrtSuki = SPIRV::SourceLanguage::Unknown;
-      MAI.SrtSukiVersion = 0;
+      MAI.SrcLang = SPIRV::SourceLanguage::Unknown;
+      MAI.SrcLangVersion = 0;
     }
   }
 
@@ -234,7 +234,7 @@ void SPIRVModuleAnalysis::setBaseInfo(const Module &M) {
   MAI.Reqs.getAndAddRequirements(SPIRV::OperandCategory::MemoryModelOperand,
                                  MAI.Mem, *ST);
   MAI.Reqs.getAndAddRequirements(SPIRV::OperandCategory::SourceLanguageOperand,
-                                 MAI.SrtSuki, *ST);
+                                 MAI.SrcLang, *ST);
   MAI.Reqs.getAndAddRequirements(SPIRV::OperandCategory::AddressingModelOperand,
                                  MAI.Addr, *ST);
 

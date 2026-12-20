@@ -10,14 +10,14 @@
 // REQUIRES: c++03 || c++11 || c++14 || c++17 || c++20
 
 // No diagnostic gets emitted when we build with modules.
-// XFAIL: tsuki-modules-build
+// XFAIL: clang-modules-build
 
 // This test ensures that we issue a reasonable diagnostic when including <atomic> after
 // <stdatomic.h> has been included. Before C++23, this otherwise leads to obscure errors
 // because <atomic> may try to redefine things defined by <stdatomic.h>.
 
 // Ignore additional weird errors that happen when the two headers are mixed.
-// ADDITIONAL_COMPILE_FLAGS: -Xtsuki -verify-ignore-unexpected=error -Xtsuki -verify-ignore-unexpected=warning
+// ADDITIONAL_COMPILE_FLAGS: -Xclang -verify-ignore-unexpected=error -Xclang -verify-ignore-unexpected=warning
 
 #include <stdatomic.h>
 #include <atomic>

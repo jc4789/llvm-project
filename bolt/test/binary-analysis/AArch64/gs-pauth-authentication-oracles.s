@@ -1,4 +1,4 @@
-// RUN: %tsuki %cflags -march=armv8.3-a %s -o %t.exe
+// RUN: %clang %cflags -march=armv8.3-a %s -o %t.exe
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-auth-oracles --auth-traps-on-failure %t.exe 2>&1 | FileCheck -check-prefix=FPAC %s
 // RUN: llvm-bolt-binary-analysis --scanners=ptrauth-auth-oracles                         %t.exe 2>&1 | FileCheck %s
 

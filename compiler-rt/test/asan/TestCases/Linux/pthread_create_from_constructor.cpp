@@ -4,8 +4,8 @@
 // grabs global Glibc's GL(dl_load_lock) and waits for tls_get_addr_tail that
 // also tries to acquire it.
 //
-// RUN: %tsukixx_asan -DBUILD_SO=1 -fPIC -shared %s -o %t-so.so
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan -DBUILD_SO=1 -fPIC -shared %s -o %t-so.so
+// RUN: %clangxx_asan %s -o %t
 // RUN: %run %t 2>&1
 
 // dlopen() can not be intercepted on Android

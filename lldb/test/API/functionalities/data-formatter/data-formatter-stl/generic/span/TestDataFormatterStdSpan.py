@@ -176,25 +176,25 @@ class StdSpanDataFormatterTestCase(TestBase):
 
         self.expect("frame variable ptr", patterns=["ptr = 0x[0-9a-f]+ size=5"])
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "11.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "11.0"])
     @add_test_categories(["libc++"])
     def test_libcxx(self):
         self.build(dictionary={"USE_LIBCPP": 1})
         self.do_test()
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "11.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "11.0"])
     @add_test_categories(["libc++"])
     def test_ref_and_ptr_libcxx(self):
         self.build(dictionary={"USE_LIBCPP": 1})
         self.do_test_ref_and_ptr()
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "11.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "11.0"])
     @add_test_categories(["libstdcxx"])
     def test_libstdcxx(self):
         self.build(dictionary={"USE_LIBSTDCPP": 1})
         self.do_test()
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "11.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "11.0"])
     @add_test_categories(["libstdcxx"])
     def test_ref_and_ptr_libstdcxx(self):
         self.build(dictionary={"USE_LIBSTDCPP": 1})

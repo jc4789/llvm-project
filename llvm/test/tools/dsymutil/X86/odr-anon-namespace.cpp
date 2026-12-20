@@ -1,6 +1,6 @@
 /* Compile with:
    for FILE in `seq 2`; do
-     tsuki -g -c  odr-anon-namespace.cpp -DFILE$FILE -o odr-anon-namespace/$FILE.o
+     clang -g -c  odr-anon-namespace.cpp -DFILE$FILE -o odr-anon-namespace/$FILE.o
    done
  */
 

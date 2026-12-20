@@ -363,7 +363,7 @@ DefinedOperator makeDefinedOperator(const parser::DefinedOperator &inp,
   CLAUSET_ENUM_CONVERT( //
       convert, parser::DefinedOperator::IntrinsicOperator,
       DefinedOperator::IntrinsicOperator,
-      // tsuki-format off
+      // clang-format off
       MS(Add,      Add)
       MS(AND,      AND)
       MS(Concat,   Concat)
@@ -381,7 +381,7 @@ DefinedOperator makeDefinedOperator(const parser::DefinedOperator &inp,
       MS(OR,       OR)
       MS(Power,    Power)
       MS(Subtract, Subtract)
-      // tsuki-format on
+      // clang-format on
   );
 
   return Fortran::common::visit(
@@ -548,10 +548,10 @@ At make(const parser::OmpClause::At &inp,
   // inp.v -> OmpAtClause
   CLAUSET_ENUM_CONVERT( //
       convertActionTime, parser::OmpAtClause::ActionTime, At::ActionTime,
-      // tsuki-format off
+      // clang-format off
       MS(Compilation, Compilation)
       MS(Execution,   Execution)
-      // tsuki-format om
+      // clang-format om
   );
 
   return At{/*ActionTime=*/convertActionTime(inp.v.v)};
@@ -564,13 +564,13 @@ AtomicDefaultMemOrder make(const parser::OmpClause::AtomicDefaultMemOrder &inp,
   // inp.v -> parser::OmpAtomicDefaultMemOrderClause
   CLAUSET_ENUM_CONVERT( //
       convert, common::OmpMemoryOrderType, AtomicDefaultMemOrder::MemoryOrder,
-      // tsuki-format off
+      // clang-format off
       MS(Acq_Rel,  AcqRel)
       MS(Acquire,  Acquire)
       MS(Relaxed,  Relaxed)
       MS(Release,  Release)
       MS(Seq_Cst,  SeqCst)
-      // tsuki-format on
+      // clang-format on
   );
 
   return AtomicDefaultMemOrder{/*MemoryOrder=*/convert(inp.v.v)};
@@ -583,11 +583,11 @@ Bind make(const parser::OmpClause::Bind &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert, wrapped::Binding, Bind::Binding,
-      // tsuki-format off
+      // clang-format off
       MS(Teams, Teams)
       MS(Parallel, Parallel)
       MS(Thread, Thread)
-      // tsuki-format on
+      // clang-format on
   );
 
   return Bind{/*Binding=*/convert(inp.v.v)};
@@ -599,12 +599,12 @@ make(const parser::OmpClause::CancellationConstructType &inp,
   auto name = std::get<parser::OmpDirectiveName>(inp.v.t);
   CLAUSET_ENUM_CONVERT(
       convert, llvm::omp::Directive, llvm::omp::CancellationConstructType,
-      // tsuki-format off
+      // clang-format off
       MS(OMPD_parallel, OMP_CANCELLATION_CONSTRUCT_Parallel)
       MS(OMPD_do, OMP_CANCELLATION_CONSTRUCT_Loop)
       MS(OMPD_sections, OMP_CANCELLATION_CONSTRUCT_Sections)
       MS(OMPD_taskgroup, OMP_CANCELLATION_CONSTRUCT_Taskgroup)
-      // tsuki-format on
+      // clang-format on
   );
 
   return CancellationConstructType{convert(name.v)};
@@ -660,12 +660,12 @@ Default makeDefault(const parser::OmpClause::Default &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert, wrapped::DataSharingAttribute, Default::DataSharingAttribute,
-      // tsuki-format off
+      // clang-format off
       MS(Firstprivate, Firstprivate)
       MS(None,         None)
       MS(Private,      Private)
       MS(Shared,       Shared)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto dsa = std::get<wrapped::DataSharingAttribute>(inp.v.u);
@@ -684,7 +684,7 @@ Defaultmap make(const parser::OmpClause::Defaultmap &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert1, wrapped::ImplicitBehavior, Defaultmap::ImplicitBehavior,
-      // tsuki-format off
+      // clang-format off
       MS(Alloc,        Alloc)
       MS(To,           To)
       MS(From,         From)
@@ -693,19 +693,19 @@ Defaultmap make(const parser::OmpClause::Defaultmap &inp,
       MS(None,         None)
       MS(Default,      Default)
       MS(Present,      Present)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convert2, parser::OmpVariableCategory::Value,
       Defaultmap::VariableCategory,
-      // tsuki-format off
+      // clang-format off
       MS(Aggregate,    Aggregate)
       MS(All,          All)
       MS(Allocatable,  Allocatable)
       MS(Pointer,      Pointer)
       MS(Scalar,       Scalar)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -810,10 +810,10 @@ Device make(const parser::OmpClause::Device &inp,
   // inp.v -> parser::OmpDeviceClause
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpDeviceModifier::Value, Device::DeviceModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Ancestor,   Ancestor)
       MS(Device_Num, DeviceNum)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -843,11 +843,11 @@ DeviceType make(const parser::OmpClause::DeviceType &inp,
   CLAUSET_ENUM_CONVERT( //
       convert, wrapped::DeviceTypeDescription,
       DeviceType::DeviceTypeDescription,
-      // tsuki-format off
+      // clang-format off
       MS(Any,    Any)
       MS(Host,   Host)
       MS(Nohost, Nohost)
-      // tsuki-format om
+      // clang-format om
   );
   return DeviceType{/*DeviceTypeDescription=*/convert(inp.v.v)};
 }
@@ -884,19 +884,19 @@ DynGroupprivate make(const parser::OmpClause::DynGroupprivate &inp,
   CLAUSET_ENUM_CONVERT( //
       makeAccessGroup, parser::OmpAccessGroup::Value,
       DynGroupprivate::AccessGroup,
-      // tsuki-format off
+      // clang-format off
       MS(Cgroup,  Cgroup)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       makeFallback, parser::OmpFallbackModifier::Value,
       DynGroupprivate::Fallback,
-      // tsuki-format off
+      // clang-format off
       MS(Abort,       Abort)
       MS(Default_Mem, Default_Mem)
       MS(Null,        Null)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -914,9 +914,9 @@ Enter make(const parser::OmpClause::Enter &inp,
   // inp.v -> parser::OmpEnterClause
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpAutomapModifier::Value, Enter::Modifier,
-      // tsuki-format off
+      // clang-format off
       MS(Automap, Automap)
-      // tsuki-format on
+      // clang-format on
   );
   auto &mods = semantics::OmpGetModifiers(inp.v);
   auto *mod = semantics::OmpGetUniqueModifier<parser::OmpAutomapModifier>(mods);
@@ -937,13 +937,13 @@ Fail make(const parser::OmpClause::Fail &inp,
   // inp.v -> parser::OmpFalClause
   CLAUSET_ENUM_CONVERT( //
       convert, common::OmpMemoryOrderType, Fail::MemoryOrder,
-      // tsuki-format off
+      // clang-format off
       MS(Acq_Rel,  AcqRel)
       MS(Acquire,  Acquire)
       MS(Relaxed,  Relaxed)
       MS(Release,  Release)
       MS(Seq_Cst,  SeqCst)
-      // tsuki-format on
+      // clang-format on
   );
 
   return Fail{/*MemoryOrder=*/convert(inp.v.v)};
@@ -974,9 +974,9 @@ From make(const parser::OmpClause::From &inp,
   // inp.v -> parser::OmpFromClause
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpExpectation::Value, From::Expectation,
-      // tsuki-format off
+      // clang-format off
       MS(Present, Present)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -1102,9 +1102,9 @@ Lastprivate make(const parser::OmpClause::Lastprivate &inp,
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpLastprivateModifier::Value,
       Lastprivate::LastprivateModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Conditional, Conditional)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -1121,11 +1121,11 @@ Linear make(const parser::OmpClause::Linear &inp,
   // inp.v -> parser::OmpLinearClause
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpLinearModifier::Value, Linear::LinearModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Ref,  Ref)
       MS(Val,  Val)
       MS(Uval, Uval)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -1166,7 +1166,7 @@ Map make(const parser::OmpClause::Map &inp,
   // inp.v -> parser::OmpMapClause
   CLAUSET_ENUM_CONVERT( //
       convertMapType, parser::OmpMapType::Value, Map::MapType,
-      // tsuki-format off
+      // clang-format off
       MS(Alloc,   Storage)
       MS(Delete,  Storage)
       MS(Release, Storage)
@@ -1174,36 +1174,36 @@ Map make(const parser::OmpClause::Map &inp,
       MS(From,    From)
       MS(To,      To)
       MS(Tofrom,  Tofrom)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convertMapTypeMod, parser::OmpMapTypeModifier::Value,
       Map::MapTypeModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Always,    Always)
       MS(Close,     Close)
       MS(Ompx_Hold, OmpxHold)
       MS(Present,   Present)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convertAttachMod, parser::OmpAttachModifier::Value, Map::AttachModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Always,  Always)
       MS(Auto,    Auto)
       MS(Never,   Never)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convertRefMod, parser::OmpRefModifier::Value, Map::RefModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Ref_Ptee,     RefPtee)
       MS(Ref_Ptr,      RefPtr)
       MS(Ref_Ptr_Ptee, RefPtrPtee)
-      // tsuki-format on
+      // clang-format on
   );
 
   // Treat always, close, present, self, delete modifiers as map-type-
@@ -1382,17 +1382,17 @@ Order make(const parser::OmpClause::Order &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert1, parser::OmpOrderModifier::Value, Order::OrderModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Reproducible,   Reproducible)
       MS(Unconstrained,  Unconstrained)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convert2, wrapped::Ordering, Order::Ordering,
-      // tsuki-format off
+      // clang-format off
       MS(Concurrent, Concurrent)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -1440,12 +1440,12 @@ ProcBind make(const parser::OmpClause::ProcBind &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert, wrapped::AffinityPolicy, ProcBind::AffinityPolicy,
-      // tsuki-format off
+      // clang-format off
       MS(Close,    Close)
       MS(Master,   Master)
       MS(Spread,   Spread)
       MS(Primary,  Primary)
-      // tsuki-format on
+      // clang-format on
   );
   return ProcBind{/*AffinityPolicy=*/convert(inp.v.v)};
 }
@@ -1458,11 +1458,11 @@ Reduction make(const parser::OmpClause::Reduction &inp,
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpReductionModifier::Value,
       Reduction::ReductionModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Inscan,  Inscan)
       MS(Task,    Task)
       MS(Default, Default)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -1507,28 +1507,28 @@ Schedule make(const parser::OmpClause::Schedule &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert1, wrapped::Kind, Schedule::Kind,
-      // tsuki-format off
+      // clang-format off
       MS(Static,   Static)
       MS(Dynamic,  Dynamic)
       MS(Guided,   Guided)
       MS(Auto,     Auto)
       MS(Runtime,  Runtime)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convert2, parser::OmpOrderingModifier::Value, Schedule::OrderingModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Monotonic,    Monotonic)
       MS(Nonmonotonic, Nonmonotonic)
-      // tsuki-format on
+      // clang-format on
   );
 
   CLAUSET_ENUM_CONVERT( //
       convert3, parser::OmpChunkModifier::Value, Schedule::ChunkModifier,
-      // tsuki-format off
+      // clang-format off
       MS(Simd, Simd)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);
@@ -1562,10 +1562,10 @@ Severity make(const parser::OmpClause::Severity &inp,
   // inp.v -> OmpSeverityClause
   CLAUSET_ENUM_CONVERT( //
       convertSevLevel, parser::OmpSeverityClause::SevLevel, Severity::SevLevel,
-      // tsuki-format off
+      // clang-format off
       MS(Fatal,   Fatal)
       MS(Warning, Warning)
-      // tsuki-format om
+      // clang-format om
   );
   return Severity{/*SevLevel=*/convertSevLevel(inp.v.v)};
 }
@@ -1632,10 +1632,10 @@ Threadset make(const parser::OmpClause::Threadset &inp,
 
   CLAUSET_ENUM_CONVERT( //
       convert, wrapped::ThreadsetPolicy, Threadset::ThreadsetPolicy,
-      // tsuki-format off
+      // clang-format off
       MS(Omp_Pool, Omp_Pool)
       MS(Omp_Team, Omp_Team)
-      // tsuki-format on
+      // clang-format on
   );
   return Threadset{/*ThreadsetPolicy=*/convert(inp.v.v)};
 }
@@ -1648,9 +1648,9 @@ To make(const parser::OmpClause::To &inp,
   // inp.v -> parser::OmpToClause
   CLAUSET_ENUM_CONVERT( //
       convert, parser::OmpExpectation::Value, To::Expectation,
-      // tsuki-format off
+      // clang-format off
       MS(Present, Present)
-      // tsuki-format on
+      // clang-format on
   );
 
   auto &mods = semantics::OmpGetModifiers(inp.v);

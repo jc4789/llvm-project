@@ -27,7 +27,7 @@ extern "C" {
 
 #include "InstrProfilingPlatformROCmInternal.h"
 #include "interception/interception.h"
-// C (not C++) headers: tsuki_rt.profile is built -nostdinc++.
+// C (not C++) headers: clang_rt.profile is built -nostdinc++.
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>

@@ -29,7 +29,7 @@ list(INSERT CMAKE_MODULE_PATH 0 "${BOLT_SOURCE_DIR}/cmake/modules")
 
 include(GNUInstallDirs)
 
-# standalone build, copied from tsuki
+# standalone build, copied from clang
 if(BOLT_BUILT_STANDALONE)
   set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard to conform to")
   set(CMAKE_CXX_STANDARD_REQUIRED YES)
@@ -112,22 +112,22 @@ if (BOLT_ENABLE_RUNTIME)
   endif()
 endif()
 
-set(BOLT_TSUKI_EXE "" CACHE FILEPATH "Path to tsuki executable for the target \
+set(BOLT_CLANG_EXE "" CACHE FILEPATH "Path to clang executable for the target \
 architecture for use in BOLT tests")
 set(BOLT_LLD_EXE "" CACHE FILEPATH "Path to lld executable for the target \
 architecture for use in BOLT tests")
 
 set(BOLT_INCLUDE_TESTS OFF)
 if (LLVM_INCLUDE_TESTS)
-  set(BOLT_TSUKI_PRESENT OFF)
+  set(BOLT_CLANG_PRESENT OFF)
   set(BOLT_LLD_PRESENT OFF)
 
-  if ("tsuki" IN_LIST LLVM_ENABLE_PROJECTS AND BOLT_TSUKI_EXE)
-    message(WARNING "BOLT_TSUKI_EXE is set and tsuki project is enabled. \
-          BOLT_TSUKI_EXE will be used for BOLT tests.")
+  if ("clang" IN_LIST LLVM_ENABLE_PROJECTS AND BOLT_CLANG_EXE)
+    message(WARNING "BOLT_CLANG_EXE is set and clang project is enabled. \
+          BOLT_CLANG_EXE will be used for BOLT tests.")
   endif()
-  if ("tsuki" IN_LIST LLVM_ENABLE_PROJECTS OR BOLT_TSUKI_EXE)
-    set(BOLT_TSUKI_PRESENT ON)
+  if ("clang" IN_LIST LLVM_ENABLE_PROJECTS OR BOLT_CLANG_EXE)
+    set(BOLT_CLANG_PRESENT ON)
   endif()
 
   if ("lld" IN_LIST LLVM_ENABLE_PROJECTS AND BOLT_LLD_EXE)
@@ -138,12 +138,12 @@ if (LLVM_INCLUDE_TESTS)
     set(BOLT_LLD_PRESENT ON)
   endif()
 
-  if (BOLT_TSUKI_PRESENT AND BOLT_LLD_PRESENT)
+  if (BOLT_CLANG_PRESENT AND BOLT_LLD_PRESENT)
     set(BOLT_INCLUDE_TESTS ON)
   else()
-    message(WARNING "Not including BOLT tests since tsuki or lld is disabled. \
-          Add tsuki and lld to LLVM_ENABLE_PROJECTS or provide paths to tsuki \
-          and lld binaries in BOLT_TSUKI_EXE and BOLT_LLD_EXE.")
+    message(WARNING "Not including BOLT tests since clang or lld is disabled. \
+          Add clang and lld to LLVM_ENABLE_PROJECTS or provide paths to clang \
+          and lld binaries in BOLT_CLANG_EXE and BOLT_LLD_EXE.")
   endif()
 endif()
 

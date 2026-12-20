@@ -25,10 +25,10 @@ using namespace dwarf_linker;
 using namespace dwarf_linker::parallel;
 
 CompileUnit::CompileUnit(LinkingGlobalData &GlobalData, unsigned ID,
-                         StringRef TsukiModuleName, DWARFFile &File,
+                         StringRef ClangModuleName, DWARFFile &File,
                          OffsetToUnitTy UnitFromOffset,
                          dwarf::FormParams Format, llvm::endianness Endianess)
-    : DwarfUnit(GlobalData, ID, TsukiModuleName), File(File),
+    : DwarfUnit(GlobalData, ID, ClangModuleName), File(File),
       getUnitFromOffset(UnitFromOffset), Stage(Stage::CreatedNotLoaded),
       AcceleratorRecords(&GlobalData.getAllocator()) {
   UnitName = File.FileName;
@@ -37,10 +37,10 @@ CompileUnit::CompileUnit(LinkingGlobalData &GlobalData, unsigned ID,
 }
 
 CompileUnit::CompileUnit(LinkingGlobalData &GlobalData, DWARFUnit &OrigUnit,
-                         unsigned ID, StringRef TsukiModuleName,
+                         unsigned ID, StringRef ClangModuleName,
                          DWARFFile &File, OffsetToUnitTy UnitFromOffset,
                          dwarf::FormParams Format, llvm::endianness Endianess)
-    : DwarfUnit(GlobalData, ID, TsukiModuleName), File(File),
+    : DwarfUnit(GlobalData, ID, ClangModuleName), File(File),
       OrigUnit(&OrigUnit), getUnitFromOffset(UnitFromOffset),
       Stage(Stage::CreatedNotLoaded),
       AcceleratorRecords(&GlobalData.getAllocator()) {
@@ -143,7 +143,7 @@ void CompileUnit::analyzeDWARFStructureRec(const DWARFDebugInfoEntry *DieEntry,
       ChildInfo.setIsInMouduleScope();
       if (DieEntry->getTag() == dwarf::DW_TAG_compile_unit &&
           dwarf::toString(find(CurChild, dwarf::DW_AT_name), "") !=
-              getTsukiModuleName())
+              getClangModuleName())
         analyzeImportedModule(CurChild);
       break;
     case dwarf::DW_TAG_subprogram:
@@ -168,7 +168,7 @@ void CompileUnit::analyzeDWARFStructureRec(const DWARFDebugInfoEntry *DieEntry,
       break;
     }
 
-    if (!isTsukiModule() && !getGlobalData().getOptions().UpdateIndexTablesOnly)
+    if (!isClangModule() && !getGlobalData().getOptions().UpdateIndexTablesOnly)
       ChildInfo.setTrackLiveness();
 
     if ((!ChildInfo.getIsInAnonNamespaceScope() &&
@@ -1516,7 +1516,7 @@ TypeEntry *CompileUnit::createTypeDIEandCloneAttributes(
 
   // Min-merge this child's ordinal in its parent's child list so children of
   // record-like types (class/struct/union/interface) sort in source order.
-  // Min across CUs because Tsuki appends template instantiations lazily, so
+  // Min across CUs because Clang appends template instantiations lazily, so
   // positions vary between CUs.
   if (std::optional<uint32_t> ParentIdx = InputDieEntry->getParentIdx()) {
     dwarf::Tag ParentTag = getDebugInfoEntry(*ParentIdx)->getTag();

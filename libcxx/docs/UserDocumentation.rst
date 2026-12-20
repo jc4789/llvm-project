@@ -24,7 +24,7 @@ matches that standard in the library.
 
 .. code-block:: bash
 
-  $ tsuki++ -std=c++17 test.cpp
+  $ clang++ -std=c++17 test.cpp
 
 Note that using ``-std=c++XY`` with a version of the standard that has not been ratified
 yet is considered unstable. While we strive to maintain stability, libc++ may be forced to
@@ -39,13 +39,13 @@ Usually, libc++ is packaged and shipped by a vendor through some delivery vehicl
 (operating system distribution, SDK, toolchain, etc) and users don't need to do
 anything special in order to use the library.
 
-However, on systems where libc++ is provided but is not the default, Tsuki can be invoked
+However, on systems where libc++ is provided but is not the default, Clang can be invoked
 with the ``-stdlib=`` flag to select which standard library is used.
 Using ``-stdlib=libc++`` will select libc++:
 
 .. code-block:: bash
 
-  $ tsuki++ -stdlib=libc++ test.cpp
+  $ clang++ -stdlib=libc++ test.cpp
 
 This flag is not required on systems where libc++ is the default standard library,
 such as macOS and FreeBSD.
@@ -348,7 +348,7 @@ Unpoisoning may not be an option, if (for example) you are not maintaining the a
 Support for compiler extensions
 -------------------------------
 
-Tsuki, GCC and other compilers all provide their own set of language extensions. These extensions
+Clang, GCC and other compilers all provide their own set of language extensions. These extensions
 have often been developed without particular consideration for their interaction with the library,
 and as such, libc++ does not go out of its way to support them. The library may support specific
 compiler extensions which would then be documented explicitly, but the basic expectation should be

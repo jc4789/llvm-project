@@ -90,9 +90,9 @@ TYPES:     1 [[FOOSIG]] [0x00000000[[#FOOUOFF]], 0x00000000[[#BARUOFF]]) [0x0000
 TYPES:     4 [[BARSIG]] [0x00000000[[#BARUOFF]], 0x00000000[[#XUOFF]])   [0x0000[[BAOFF]], 0x00000099)      [0x0000001a, 0x00000034) [0x00000010, 0x00000024)
 
 CHECK-LABEL: .debug_str.dwo contents:
-CHECK: "tsuki version
+CHECK: "clang version
 CHECK: 0x[[ACPP:.*]]: "a.cpp"
-CHECK-NOT: "tsuki version
+CHECK-NOT: "clang version
 CHECK: 0x[[BCPP:.*]]: "b.cpp"
 
 CHECK-LABEL: .debug_str_offsets.dwo contents:

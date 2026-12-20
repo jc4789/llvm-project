@@ -54,10 +54,10 @@ else()
 endif()
 
 # Configure and create module cache directories.
-set(LLDB_TEST_MODULE_CACHE_LLDB "${LLDB_TEST_BUILD_DIRECTORY}/module-cache-lldb" CACHE PATH "The Tsuki module cache used by the Tsuki embedded in LLDB while running tests.")
-set(LLDB_TEST_MODULE_CACHE_TSUKI "${LLDB_TEST_BUILD_DIRECTORY}/module-cache-tsuki" CACHE PATH "The Tsuki module cache used by the Tsuki while building tests.")
+set(LLDB_TEST_MODULE_CACHE_LLDB "${LLDB_TEST_BUILD_DIRECTORY}/module-cache-lldb" CACHE PATH "The Clang module cache used by the Clang embedded in LLDB while running tests.")
+set(LLDB_TEST_MODULE_CACHE_CLANG "${LLDB_TEST_BUILD_DIRECTORY}/module-cache-clang" CACHE PATH "The Clang module cache used by the Clang while building tests.")
 file(MAKE_DIRECTORY ${LLDB_TEST_MODULE_CACHE_LLDB})
-file(MAKE_DIRECTORY ${LLDB_TEST_MODULE_CACHE_TSUKI})
+file(MAKE_DIRECTORY ${LLDB_TEST_MODULE_CACHE_CLANG})
 
 # Windows and Linux have no built-in ObjC runtime. Turn this on in order to run tests with GNUstep.
 option(LLDB_TEST_OBJC_GNUSTEP "Enable ObjC tests with GNUstep libobjc2 on non-Apple platforms" Off)
@@ -173,12 +173,12 @@ if (LLVM_ENABLE_RUNTIMES)
   add_lldb_test_dependency(runtimes)
 endif()
 
-# Add dependencies if we test with the in-tree tsuki.
-# This works with standalone builds as they import the tsuki target.
-if(TARGET tsuki)
-  add_lldb_test_dependency(tsuki)
+# Add dependencies if we test with the in-tree clang.
+# This works with standalone builds as they import the clang target.
+if(TARGET clang)
+  add_lldb_test_dependency(clang)
 
-  # TestFullLtoStepping depends on LTO, and only runs when the compiler is tsuki.
+  # TestFullLtoStepping depends on LTO, and only runs when the compiler is clang.
   add_lldb_test_dependency(LTO)
 
   if (TARGET libcxx OR ("libcxx" IN_LIST LLVM_ENABLE_RUNTIMES))

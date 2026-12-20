@@ -3,7 +3,7 @@
 // The dumped file has 2 functions in different sections of the __TEXT segment.
 // Check that the addresses are are dumped correctly
 
-// Compiled with: tsuki -x c -g -c -o dwarfdump-macho-relocs.macho.x86_64.o dwarfdump-macho-relocs.test
+// Compiled with: clang -x c -g -c -o dwarfdump-macho-relocs.macho.x86_64.o dwarfdump-macho-relocs.test
 
 __attribute__((section("__TEXT,__blah")))
 int foo() {

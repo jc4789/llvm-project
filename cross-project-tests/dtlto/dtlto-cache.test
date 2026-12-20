@@ -5,14 +5,14 @@ REQUIRES: x86-registered-target, ld.lld
 RUN: rm -rf %t && split-file %s %t && cd %t
 
 # Compile source files into bitcode files.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -flto=thin -c foo.c main.c
+RUN: %clang -O2 --target=x86_64-linux-gnu -flto=thin -c foo.c main.c
 
 # Execute the linker and check that the cache is populated.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.o foo.o -o populate1.elf \
 RUN:   -Wl,--thinlto-distributor=%python \
 RUN:   -Wl,--thinlto-distributor-arg=%llvm_src_root/utils/dtlto/local.py \
-RUN:   -Wl,--thinlto-remote-compiler=%tsuki \
+RUN:   -Wl,--thinlto-remote-compiler=%clang \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
 
@@ -23,11 +23,11 @@ RUN: ls cache.dir | count 3
 
 # Execute the linker again and check that a fully populated cache is used correctly, 
 # i.e., no additional cache entries are created for cache hits.
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.o foo.o -o populate2.elf \
 RUN:   -Wl,--thinlto-distributor=%python \
 RUN:   -Wl,--thinlto-distributor-arg=%llvm_src_root/utils/dtlto/local.py \
-RUN:   -Wl,--thinlto-remote-compiler=%tsuki \
+RUN:   -Wl,--thinlto-remote-compiler=%clang \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
 
@@ -35,19 +35,19 @@ RUN:   -Wl,--save-temps
 RUN: not ls cache.dir/*.dist-file.json
 RUN: ls cache.dir | count 3
 
-RUN: %tsuki -O0 --target=x86_64-linux-gnu -flto=thin -c foo.c -o foo.O0.o
-RUN: %tsuki -O0 --target=x86_64-linux-gnu -flto=thin -c main.c -o main.O0.o
+RUN: %clang -O0 --target=x86_64-linux-gnu -flto=thin -c foo.c -o foo.O0.o
+RUN: %clang -O0 --target=x86_64-linux-gnu -flto=thin -c main.c -o main.O0.o
 
 # Execute the linker again and check that the cache is populated correctly when there 
 # are no cache hits but there are existing cache entries.
 # As a side effect, this also verifies that the optimization level is considered when 
 # evaluating the cache entry key.
 
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main.O0.o foo.O0.o -o populate3.elf \
 RUN:   -Wl,--thinlto-distributor=%python \
 RUN:   -Wl,--thinlto-distributor-arg=%llvm_src_root/utils/dtlto/local.py \
-RUN:   -Wl,--thinlto-remote-compiler=%tsuki \
+RUN:   -Wl,--thinlto-remote-compiler=%clang \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
 
@@ -55,16 +55,16 @@ RUN:   -Wl,--save-temps
 RUN: grep -wo args populate3.*.dist-file.json | wc -l | grep -qx "\s*3"
 RUN: ls cache.dir | count 5
 
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -flto=thin -c main-partial.c 
+RUN: %clang -O2 --target=x86_64-linux-gnu -flto=thin -c main-partial.c 
 
 # Execute the linker and check that everything works correctly with the partially populated cache;
 # One more cache entry should be generated after this run.
 
-RUN: %tsuki -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
+RUN: %clang -O2 --target=x86_64-linux-gnu -Werror -flto=thin -fuse-ld=lld -nostdlib -e main \
 RUN:   main-partial.o foo.o -o main-partial.elf \
 RUN:   -Wl,--thinlto-distributor=%python \
 RUN:   -Wl,--thinlto-distributor-arg=%llvm_src_root/utils/dtlto/local.py \
-RUN:   -Wl,--thinlto-remote-compiler=%tsuki \
+RUN:   -Wl,--thinlto-remote-compiler=%clang \
 RUN:   -Wl,--thinlto-cache-dir=cache.dir \
 RUN:   -Wl,--save-temps
 

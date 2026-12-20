@@ -8,7 +8,7 @@
 ;     return a + b;
 ;   }
 ; Compilation flag:
-;   tsuki -target bpf -O2 -g -S -emit-llvm test.c
+;   clang -target bpf -O2 -g -S -emit-llvm test.c
 
 @foo.b = internal constant i16 3, align 2, !dbg !0
 @a = internal constant i8 0, align 1, !dbg !10
@@ -110,7 +110,7 @@ define dso_local i32 @foo() local_unnamed_addr !dbg !2 {
 !4 = !DISubroutineType(types: !5)
 !5 = !{!6}
 !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!7 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 8.0.20181009 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !8, globals: !9, nameTableKind: None)
+!7 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 8.0.20181009 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !8, globals: !9, nameTableKind: None)
 !8 = !{}
 !9 = !{!10}
 !10 = !DIGlobalVariableExpression(var: !11, expr: !DIExpression())
@@ -124,7 +124,7 @@ define dso_local i32 @foo() local_unnamed_addr !dbg !2 {
 !18 = !{i32 2, !"Dwarf Version", i32 4}
 !19 = !{i32 2, !"Debug Info Version", i32 3}
 !20 = !{i32 1, !"wchar_size", i32 4}
-!21 = !{!"tsuki version 8.0.20181009 "}
+!21 = !{!"clang version 8.0.20181009 "}
 !22 = !DILocation(line: 4, column: 10, scope: !2)
 !23 = !{!24, !24, i64 0}
 !24 = !{!"omnipotent char", !25, i64 0}

@@ -30,9 +30,9 @@ using namespace plugin;
 using namespace error;
 using namespace llvm::offload::debug;
 
-// Windows (MSVC/tsuki, but not MinGW) does not support __attribute__((weak)),
+// Windows (MSVC/clang, but not MinGW) does not support __attribute__((weak)),
 // so provide a fallback stub via /alternatename. The linker picks compiler-rt's
-// strong definition when tsuki_rt.profile is linked; otherwise the stub is
+// strong definition when clang_rt.profile is linked; otherwise the stub is
 // used.
 #if defined(_WIN32) && !defined(__MINGW32__)
 extern "C" int __llvm_write_custom_profile_default(

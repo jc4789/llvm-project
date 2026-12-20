@@ -520,7 +520,7 @@ private:
     auto dim = getAffineDimExpr(0, ctx);
     AffineExpr groupID = dim.floorDiv(4);
     AffineExpr threadIDInGroup = dim % 4;
-    // tsuki-format off
+    // clang-format off
     return {
       RowColIndexing{groupID, threadIDInGroup * 2 + 0},         // i == 0
       RowColIndexing{groupID, threadIDInGroup * 2 + 1},         // i == 1
@@ -531,7 +531,7 @@ private:
       RowColIndexing{groupID + 8, threadIDInGroup * 2 + 0 + 8}, // i == 6
       RowColIndexing{groupID + 8, threadIDInGroup * 2 + 1 + 8}  // i == 7
     };
-    // tsuki-format on
+    // clang-format on
   }
 
   /// From the NVIDIA doc:
@@ -546,14 +546,14 @@ private:
     auto dim = getAffineDimExpr(0, ctx);
     AffineExpr groupID = dim.floorDiv(4);
     AffineExpr threadIDInGroup = dim % 4;
-    // tsuki-format off
+    // clang-format off
     return {
       RowColIndexing{threadIDInGroup * 2 + 0, groupID},        // i == 0
       RowColIndexing{threadIDInGroup * 2 + 1, groupID},        // i == 1
       RowColIndexing{threadIDInGroup * 2 + 0 + 8, groupID},    // i == 2
       RowColIndexing{threadIDInGroup * 2 + 1 + 8, groupID}     // i == 3
     };
-    // tsuki-format on
+    // clang-format on
   }
 
   /// From the NVIDIA doc:
@@ -568,14 +568,14 @@ private:
     auto dim = getAffineDimExpr(0, ctx);
     AffineExpr groupID = dim.floorDiv(4);
     AffineExpr threadIDInGroup = dim % 4;
-    // tsuki-format off
+    // clang-format off
     return {
       RowColIndexing{groupID, threadIDInGroup * 2 + 0},        // i == 0
       RowColIndexing{groupID, threadIDInGroup * 2 + 1},        // i == 1
       RowColIndexing{groupID + 8, threadIDInGroup * 2 + 0},    // i == 2
       RowColIndexing{groupID + 8, threadIDInGroup * 2 + 1}     // i == 3
     };
-    // tsuki-format on
+    // clang-format on
   }
 
   //===--------------------------------------------------------------------===//
@@ -878,7 +878,7 @@ SmallVector<Operation *> HopperBuilder::buildPredicateLoadsOnThread0(
   Value tidx = gpu::ThreadIdOp::create(rewriter, loc, gpu::Dimension::x);
   Value cond = arith::CmpIOp::create(rewriter, loc, arith::CmpIPredicate::eq,
                                      tidx, zero);
-  // tsuki-format off
+  // clang-format off
   scf::IfOp::create(rewriter,
     /*location=*/loc,
     /*conditional=*/cond,
@@ -903,7 +903,7 @@ SmallVector<Operation *> HopperBuilder::buildPredicateLoadsOnThread0(
       buildBarrierArriveTx(barrier, getAsIndexOpFoldResult(rewriter.getContext(), 0));
       scf::YieldOp::create(rewriter, loc);
     });
-  // tsuki-format on
+  // clang-format on
   return loadOps;
 }
 

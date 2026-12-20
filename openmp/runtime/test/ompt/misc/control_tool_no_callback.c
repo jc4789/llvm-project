@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-compile-and-run | FileCheck %s
 // REQUIRES: ompt
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7
-// tsuki-format on
+// clang-format on
 #define TEST_NEED_PRINT_FRAME_FROM_OUTLINED_FN
 #define _OMPT_DISABLE_CONTROL_TOOL
 #include "callback.h"
@@ -16,14 +16,14 @@ int main() {
     printf("control_tool result = %d\n", result);
   }
 
-  // tsuki-format off
+  // clang-format off
   // Check if libomp returns -1 (no callback) when a tool is attached,
   // but ompt_callback_control_tool is not registered
 
   // CHECK: 0: NULL_POINTER=[[NULL:.*$]]
   // CHECK: control_tool result = -1
 
-  // tsuki-format on
+  // clang-format on
 
   return 0;
 }

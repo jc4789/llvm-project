@@ -36,7 +36,7 @@ lpad.i:
 define hidden swiftcc void @swift_error_bug(ptr swifterror, ptr %fun, i1 %b) local_unnamed_addr #0 personality ptr @__objc_personality_v0 {
   %2 = load ptr, ptr %fun, align 4
   invoke void %2(ptr null) #1
-          to label %tryBlock.exit unwind label %3, !tsuki.arc.no_objc_arc_exceptions !1
+          to label %tryBlock.exit unwind label %3, !clang.arc.no_objc_arc_exceptions !1
 
 ; <label>:3:
   %4 = landingpad { ptr, i32 }

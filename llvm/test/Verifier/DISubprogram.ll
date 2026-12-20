@@ -9,7 +9,7 @@ define void @f() !dbg !14 {
 !2 = !DIFile(filename: "path/to/file", directory: "/path/to/dir")
 !3 = !DISubroutineType(types: !0)
 !4 = distinct !DICompositeType(tag: DW_TAG_structure_type)
-!8 = distinct !DICompileUnit(language: DW_LANG_Swift, producer: "tsuki",
+!8 = distinct !DICompileUnit(language: DW_LANG_Swift, producer: "clang",
                              file: !2, emissionKind: 2)
 ; CHECK: invalid thrown type
 ; CHECK: warning: ignoring invalid debug info

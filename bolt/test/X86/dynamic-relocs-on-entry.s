@@ -2,7 +2,7 @@
 // dynamic relocation points to other entry points of the
 // function.
 
-# RUN: %tsuki %cflags -fPIC -pie %s -o %t.exe -nostdlib -Wl,-q
+# RUN: %clang %cflags -fPIC -pie %s -o %t.exe -nostdlib -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt > %t.out.txt
 # RUN: llvm-readelf -r %t.bolt >> %t.out.txt
 # RUN: llvm-objdump --disassemble-symbols=chain,Label %t.bolt >> %t.out.txt

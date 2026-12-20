@@ -20,14 +20,14 @@ ADD scripts /tmp/scripts
 # Checkout the source code.
 ARG checkout_args
 RUN /tmp/scripts/checkout.sh ${checkout_args}
-# Run the build. Results of the build will be available at /tmp/tsuki-install/.
+# Run the build. Results of the build will be available at /tmp/clang-install/.
 ARG buildscript_args
-RUN /tmp/scripts/build_install_llvm.sh --to /tmp/tsuki-install ${buildscript_args}
+RUN /tmp/scripts/build_install_llvm.sh --to /tmp/clang-install ${buildscript_args}
 
 
 # Stage 2. Produce a minimal release image with build results.
 FROM docker.io/nvidia/cuda:12.6.3-devel-ubuntu24.04
 LABEL maintainer="LLVM Developers"
-# Copy tsuki installation into this container.
-COPY --from=builder /tmp/tsuki-install/ /usr/local/
+# Copy clang installation into this container.
+COPY --from=builder /tmp/clang-install/ /usr/local/
 # C++ standard library and binutils are already included in the base package.

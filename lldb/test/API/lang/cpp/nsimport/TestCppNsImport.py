@@ -90,7 +90,7 @@ class TestCppNsImport(TestBase):
             "not_imported = 35",
         )
 
-        # Currently there is no way to distinguish between "::imported" and "imported" in TsukiExpressionDeclMap so this fails
+        # Currently there is no way to distinguish between "::imported" and "imported" in ClangExpressionDeclMap so this fails
         # test_result = frame.EvaluateExpression("::imported")
         # self.assertTrue(test_result.IsValid() and test_result.GetValueAsSigned() == 89, "::imported = 89")
 

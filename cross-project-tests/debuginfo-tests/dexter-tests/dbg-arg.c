@@ -2,7 +2,7 @@
 // UNSUPPORTED: system-windows
 //
 // This test case checks debug info during register moves for an argument.
-// RUN: %tsuki -std=gnu11 -m64 -mllvm -fast-isel=false -g %s -o %t
+// RUN: %clang -std=gnu11 -m64 -mllvm -fast-isel=false -g %s -o %t
 // RUN: %dexter -w \
 // RUN:     --binary %t %dexter_lldb_args -- %s | FileCheck %s
 //

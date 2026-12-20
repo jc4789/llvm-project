@@ -1,4 +1,4 @@
-# tsuki++ -g2 -fdebug-types-section -gdwarf-4 -ffunction-sections
+# clang++ -g2 -fdebug-types-section -gdwarf-4 -ffunction-sections
 # struct Foo {
 #   int i;
 # };
@@ -308,7 +308,7 @@ main:                                   # @main
 	.quad	0
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 18.0.0git"       # string offset=0
+	.asciz	"clang version 18.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -331,7 +331,7 @@ main:                                   # @main
 	.asciz	"char"                          # string offset=104
 .Linfo_string11:
 	.asciz	"j"                             # string offset=109
-	.ident	"tsuki version 18.0.0git"
+	.ident	"clang version 18.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z3fooi

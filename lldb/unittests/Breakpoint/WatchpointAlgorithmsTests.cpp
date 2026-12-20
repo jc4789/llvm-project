@@ -42,7 +42,7 @@ void check_testcase(testcase test,
 
 TEST(WatchpointAlgorithmsTests, PowerOf2Watchpoints) {
 
-  // tsuki-format off
+  // clang-format off
   std::vector<testcase> doubleword_max = {
 #if defined(__LP64__)
     // These two tests don't work if lldb is built on
@@ -83,7 +83,7 @@ TEST(WatchpointAlgorithmsTests, PowerOf2Watchpoints) {
       {{0x1010, 8}, {0x1018, 8}, {0x1020, 8}, {0x1028, 8}}
     },
   };
-  // tsuki-format on
+  // clang-format on
   for (testcase test : doubleword_max) {
     addr_t user_addr = test.user.addr;
     size_t user_size = test.user.size;
@@ -97,7 +97,7 @@ TEST(WatchpointAlgorithmsTests, PowerOf2Watchpoints) {
                    address_byte_size);
   }
 
-  // tsuki-format off
+  // clang-format off
   std::vector<testcase> word_max = {
     {
       {0x00411050, 4},
@@ -108,7 +108,7 @@ TEST(WatchpointAlgorithmsTests, PowerOf2Watchpoints) {
       {{0x1000, 4}, {0x1004, 4}}
     },
   };
-  // tsuki-format on
+  // clang-format on
   for (testcase test : word_max) {
     addr_t user_addr = test.user.addr;
     size_t user_size = test.user.size;
@@ -122,7 +122,7 @@ TEST(WatchpointAlgorithmsTests, PowerOf2Watchpoints) {
                    address_byte_size);
   }
 
-  // tsuki-format off
+  // clang-format off
   std::vector<testcase> twogig_max = {
     {
       {0x1010, 16},
@@ -164,7 +164,7 @@ TEST(WatchpointAlgorithmsTests, PowerOf2Watchpoints) {
       {{0x1280, 128}, {0x1300, 128}}
     },
   };
-  // tsuki-format on
+  // clang-format on
   for (testcase test : twogig_max) {
     addr_t user_addr = test.user.addr;
     size_t user_size = test.user.size;

@@ -1535,7 +1535,7 @@ static std::string getVarName(InstrProfInstBase *Inc, StringRef Prefix,
 }
 
 static inline bool shouldRecordFunctionAddr(Function *F) {
-  // Only record function addresses if IR PGO is enabled or if tsuki value
+  // Only record function addresses if IR PGO is enabled or if clang value
   // profiling is enabled. Recording function addresses greatly increases object
   // file size, because it prevents the inliner from deleting functions that
   // have been inlined everywhere.

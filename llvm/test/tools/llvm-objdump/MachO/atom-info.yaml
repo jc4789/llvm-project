@@ -6,7 +6,7 @@
 #
 # Created with:
 # echo 'void foo() {}' > foo.c
-# tsuki -dynamiclib foo.c -Wl,-make_mergeable -Wl,-no_adhoc_codesign
+# clang -dynamiclib foo.c -Wl,-make_mergeable -Wl,-no_adhoc_codesign
 
 --- !mach-o
 FileHeader:

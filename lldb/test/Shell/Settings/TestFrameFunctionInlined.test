@@ -6,7 +6,7 @@
 # REQUIRES: (system-windows && lld) || !system-windows
 
 # RUN: split-file %s %t
-# RUN: %tsukixx_host -g -gdwarf %t/main.cpp -o %t.out %if system-windows %{-fuse-ld=lld%}
+# RUN: %clangxx_host -g -gdwarf %t/main.cpp -o %t.out %if system-windows %{-fuse-ld=lld%}
 # RUN: %lldb -x -b -s %t/commands.input %t.out -o exit 2>&1 \
 # RUN:       | FileCheck %s
 
@@ -14,11 +14,11 @@
 
 void regular();
 
-[[tsuki::always_inline]] void inlined1() {
+[[clang::always_inline]] void inlined1() {
   regular();
 }
 void regular() {inlined1();}
-[[tsuki::always_inline]] void inlined2() {regular();}
+[[clang::always_inline]] void inlined2() {regular();}
 
 int main() {
   inlined2();

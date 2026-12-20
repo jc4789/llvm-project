@@ -1,9 +1,9 @@
 #include <stdio.h>
 
-// tsuki-format off
+// clang-format off
 #include <windows.h>
 #include <processthreadsapi.h>
-// tsuki-format on
+// clang-format on
 
 int main() {
   // break here

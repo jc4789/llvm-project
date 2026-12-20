@@ -13,7 +13,7 @@
 !2 = !DILabel(scope: !0, name: "bar", file: !6, line: 0)
 
 !3 = !{i32 2, !"Debug Info Version", i32 3}
-!4 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "tsuki",
+!4 = distinct !DICompileUnit(language: DW_LANG_C99, producer: "clang",
                              file: !6,
                              isOptimized: true, flags: "-O2",
                              splitDebugFilename: "abc.debug", emissionKind: 2)

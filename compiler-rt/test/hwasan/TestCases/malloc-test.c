@@ -1,5 +1,5 @@
 // Test basic malloc functionality.
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %run %t
 
 #include <stdlib.h>

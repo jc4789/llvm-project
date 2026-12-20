@@ -813,7 +813,7 @@ void mlir::populateArithToEmitCPatterns(TypeConverter &typeConverter,
 
   mlir::populateEmitCSizeTTypeConversions(typeConverter);
 
-  // tsuki-format off
+  // clang-format off
   patterns.add<
     ArithConstantOpConversionPattern,
     ArithOpConversion<arith::AddFOp, emitc::AddOp>,
@@ -850,5 +850,5 @@ void mlir::populateArithToEmitCPatterns(TypeConverter &typeConverter,
     FpCastOpConversion<arith::ExtFOp>,
     FpCastOpConversion<arith::TruncFOp>
   >(typeConverter, ctx);
-  // tsuki-format on
+  // clang-format on
 }

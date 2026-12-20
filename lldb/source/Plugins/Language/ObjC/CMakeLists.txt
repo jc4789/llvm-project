@@ -1,5 +1,5 @@
-add_lldb_library(lldbPluginObjTSukiuage PLUGIN
-  ObjTSukiuage.cpp
+add_lldb_library(lldbPluginObjCLanguage PLUGIN
+  ObjCLanguage.cpp
   CF.cpp
   CFBasicHash.cpp
   Cocoa.cpp
@@ -22,17 +22,17 @@ add_lldb_library(lldbPluginObjTSukiuage PLUGIN
     lldbUtility
     lldbValueObject
     lldbPluginAppleObjCRuntime
-    lldbPluginTypeSystemTsuki
-  TSUKI_LIBS
-    tsukiAST
+    lldbPluginTypeSystemClang
+  CLANG_LIBS
+    clangAST
 )
 
 if (CXX_SUPPORTS_NO_GNU_ANONYMOUS_STRUCT)
-  target_compile_options(lldbPluginObjTSukiuage
+  target_compile_options(lldbPluginObjCLanguage
     PRIVATE -Wno-gnu-anonymous-struct)
 endif ()
 
 if (CXX_SUPPORTS_NO_NESTED_ANON_TYPES)
-  target_compile_options(lldbPluginObjTSukiuage
+  target_compile_options(lldbPluginObjCLanguage
     PRIVATE -Wno-nested-anon-types)
 endif ()

@@ -6,7 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// ADDITIONAL_COMPILE_FLAGS(tsuki): -Wprivate-header
+// ADDITIONAL_COMPILE_FLAGS(clang): -Wprivate-header
 
 #include <__cxx03/__iterator/aliasing_iterator.h>
 #include <cassert>

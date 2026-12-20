@@ -80,7 +80,7 @@ def add_runtime(name):
     return ToolSubst(f"%{name}", find_runtime(name))
 
 
-# Provide the path to asan runtime lib 'libtsuki_rt.asan_osx_dynamic.dylib' if
+# Provide the path to asan runtime lib 'libclang_rt.asan_osx_dynamic.dylib' if
 # available. This is darwin specific since it's currently only needed on darwin.
 # Stolen from llvm/test/lit.cfg.py with a few modifications
 def get_asan_rtlib():
@@ -95,14 +95,14 @@ def get_asan_rtlib():
             .strip()
         )
         return os.path.join(
-            resource_dir, "lib", "darwin", "libtsuki_rt.asan_osx_dynamic.dylib"
+            resource_dir, "lib", "darwin", "libclang_rt.asan_osx_dynamic.dylib"
         )
     if "Linux" in config.host_os:
         return (
             subprocess.check_output(
                 [
                     config.host_cxx.strip(),
-                    f"-print-file-name=libtsuki_rt.asan-{config.host_arch}.so",
+                    f"-print-file-name=libclang_rt.asan-{config.host_arch}.so",
                 ]
             )
             .decode("utf-8")
@@ -270,7 +270,7 @@ tools.extend(
 )
 
 python_executable = config.python_executable
-# Python configuration with sanitizer requires some magic preloading. This will only work on tsuki/linux/darwin.
+# Python configuration with sanitizer requires some magic preloading. This will only work on clang/linux/darwin.
 # TODO: detect Windows situation (or mark these tests as unsupported on these platforms).
 if "asan" in config.available_features:
     if "Linux" in config.host_os:

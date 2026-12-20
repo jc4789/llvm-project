@@ -28,7 +28,7 @@ mlir::Value fir::runtime::genInitArrayConstructorVector(
   // Use pessimistic values for size and alignment that are valid for all
   // supported targets. Whether the actual ArrayConstructorVector object fits
   // into the available MaxArrayConstructorVectorSizeInBytes is verified when
-  // building tsuki-rt.
+  // building clang-rt.
   std::size_t arrayVectorStructBitSize =
       MaxArrayConstructorVectorSizeInBytes * 8;
   std::size_t alignLike = MaxArrayConstructorVectorAlignInBytes * 8;

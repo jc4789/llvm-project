@@ -1,6 +1,6 @@
 /* Compile with:
    for FILE in `seq 3`; do
-     tsuki -g -c  X86/odr-fwd-declaration.cpp -DFILE$FILE -o Inputs/odr-fwd-declaration/$FILE.o
+     clang -g -c  X86/odr-fwd-declaration.cpp -DFILE$FILE -o Inputs/odr-fwd-declaration/$FILE.o
    done
  */
 

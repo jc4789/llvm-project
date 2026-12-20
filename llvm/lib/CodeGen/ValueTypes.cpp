@@ -216,7 +216,7 @@ void EVT::dump() const {
 /// specified EVT.  For integer types, this returns an unsigned type.  Note
 /// that this will abort for types that cannot be represented.
 Type *EVT::getTypeForEVT(LLVMContext &Context) const {
-  // tsuki-format off
+  // clang-format off
   switch (V.SimpleTy) {
   default:
     assert(isExtended() && "Type is not extended!");
@@ -238,7 +238,7 @@ Type *EVT::getTypeForEVT(LLVMContext &Context) const {
 #include "llvm/CodeGen/GenVT.inc"
 #undef GET_VT_EVT
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 /// Return the value type corresponding to the specified type.

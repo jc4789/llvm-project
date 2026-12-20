@@ -871,7 +871,7 @@ enum OpenFlags : unsigned {
 /// in your model to ensure this. Each '%' gives 4-bits of entropy so you can
 /// use 32 of them to get 128 bits of entropy.
 ///
-/// Example: tsuki-%%-%%-%%-%%-%%.s => tsuki-a0-b1-c2-d3-e4.s
+/// Example: clang-%%-%%-%%-%%-%%.s => clang-a0-b1-c2-d3-e4.s
 ///
 /// @param Model Name to base unique path off of. Must contain at least one '%'.
 /// @param ResultPath Set to the file's path.
@@ -887,13 +887,13 @@ LLVM_ABI void createUniquePath(const Twine &Model,
 /// [0-9a-f]. If \a Model is not an absolute path, the temporary file will be
 /// created in the current directory.
 ///
-/// Example: tsuki-%%-%%-%%-%%-%%.s => tsuki-a0-b1-c2-d3-e4.s
+/// Example: clang-%%-%%-%%-%%-%%.s => clang-a0-b1-c2-d3-e4.s
 ///
 /// This is an atomic operation. Either the file is created and opened, or the
 /// file system is left untouched.
 ///
 /// The intended use is for files that are to be kept, possibly after
-/// renaming them. For example, when running 'tsuki -c foo.o', the file can
+/// renaming them. For example, when running 'clang -c foo.o', the file can
 /// be first created as foo-abc123.o and then renamed.
 ///
 /// @param Model Name to base unique path off of.

@@ -1,8 +1,8 @@
 // Checking that DSOs are automatically patched upon load, if patch_premain is passed.
 
 // RUN: split-file %s %t
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlib.cpp -o %t/testlib.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -std=c++11 %t/main.cpp %t/testlib.so -Wl,-rpath,%t -o %t/main.o
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlib.cpp -o %t/testlib.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -std=c++11 %t/main.cpp %t/testlib.so -Wl,-rpath,%t -o %t/main.o
 
 // RUN: env XRAY_OPTIONS="patch_premain=true,verbosity=1" %run %t/main.o 2>&1 | FileCheck %s
 
@@ -18,7 +18,7 @@ void test_handler(int32_t fid, XRayEntryType type) {
   printf("called: %d, type=%d\n", fid, static_cast<int32_t>(type));
 }
 
-[[tsuki::xray_always_instrument]] void instrumented_in_executable() {
+[[clang::xray_always_instrument]] void instrumented_in_executable() {
   printf("instrumented_in_executable called\n");
 }
 
@@ -40,6 +40,6 @@ int main() {
 
 #include <cstdio>
 
-[[tsuki::xray_always_instrument]] void instrumented_in_dso() {
+[[clang::xray_always_instrument]] void instrumented_in_dso() {
   printf("instrumented_in_dso called\n");
 }

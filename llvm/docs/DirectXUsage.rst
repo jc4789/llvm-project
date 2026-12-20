@@ -93,5 +93,5 @@ MC layer for object streamers and writers, and to the Object and ObjectYAML
 libraries for testing and object file tooling.
 
 For ``dxil`` targeting, bitcode emission into ``DXContainer`` files follows a
-similar model to the ``-fembed-bitcode`` flag supported by tsuki for other
+similar model to the ``-fembed-bitcode`` flag supported by clang for other
 targets.

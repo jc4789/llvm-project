@@ -3,14 +3,14 @@
 # 0x000000b1:     DW_TAG_GNU_call_site
 #                   DW_AT_low_pc  (0x000000000040111e)
 #                   DW_AT_abstract_origin (0x000000cc "a")
-# tsuki produces the attributes in opposite order:
+# clang produces the attributes in opposite order:
 # 0x00000064:     DW_TAG_GNU_call_site
 #                   DW_AT_abstract_origin (0x0000002a "a")
 #                   DW_AT_low_pc  (0x0000000000401146)
 
 # REQUIRES: target-x86_64, system-linux, lld
 
-# RUN: %tsuki_host -o %t %s
+# RUN: %clang_host -o %t %s
 # RUN: %lldb %t -o r -o 'expression p' -o exit | FileCheck %s
 
 # CHECK: (int) $0 = 1

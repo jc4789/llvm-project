@@ -49,7 +49,7 @@ constexpr void test_not_default_constructible() {
 }
 
 constexpr bool tests() {
-  // tsuki-format off
+  // clang-format off
   test_not_default_constructible<cpp17_input_iterator<int*>>();
   test_not_default_constructible<cpp20_input_iterator<int*>>();
   test_default_constructible<forward_iterator<int*>,       /* noexcept */ false>();
@@ -57,7 +57,7 @@ constexpr bool tests() {
   test_default_constructible<random_access_iterator<int*>, /* noexcept */ false>();
   test_default_constructible<contiguous_iterator<int*>,    /* noexcept */ false>();
   test_default_constructible<int*,                         /* noexcept */ true>();
-  // tsuki-format on
+  // clang-format on
 
   return true;
 }

@@ -1,4 +1,0 @@
-tsuki_tools_extra_lit_site_cfg_file =
-    "$root_gen_dir/tsuki-tools-extra/test/lit.site.cfg.py"
-tsuki_tools_extra_lit_unit_site_cfg_file =
-    "$root_gen_dir/tsuki-tools-extra/test/Unit/lit.site.cfg.py"

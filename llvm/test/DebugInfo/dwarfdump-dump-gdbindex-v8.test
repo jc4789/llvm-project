@@ -23,10 +23,10 @@ RUN: llvm-dwarfdump -gdb-index %p/Inputs/dwarfdump-gdbindex-v8.elf-x86-64 | File
 ;   s.a = 0x64A40101;
 ; }
 ; Compiled with:
-; tsuki++ -ggnu-pubnames -g2 -gdwarf-4 -fdebug-types-section -c test.cpp test2.cpp
+; clang++ -ggnu-pubnames -g2 -gdwarf-4 -fdebug-types-section -c test.cpp test2.cpp
 ; ld.lld main.o helper.o -o dwarfdump-gdbindex-v8.elf-x86-64
 ; gdb-11/bin/gdb-add-index dwarfdump-gdbindex-v8.elf-x86-64
-; tsuki version 17.0.0 (https://github.com/llvm/llvm-project.git 128b050d3c234c7238966349f8878884123a0030)
+; clang version 17.0.0 (https://github.com/llvm/llvm-project.git 128b050d3c234c7238966349f8878884123a0030)
 ; GNU gdb (GDB) 11.2
 ; Info about gdb-index: https://sourceware.org/gdb/onlinedocs/gdb/Index-Section-Format.html
 

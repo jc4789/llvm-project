@@ -1,4 +1,4 @@
-## tsuki++ -fbasic-block-sections=all -ffunction-sections -g2 -gdwarf-5
+## clang++ -fbasic-block-sections=all -ffunction-sections -g2 -gdwarf-5
 ## int doStuffOther(int val) {
 ##   if (val)
 ##     ++val;
@@ -334,7 +334,7 @@ _Z9mainOtheriPPKc:                      # @_Z9mainOtheriPPKc
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)" # string offset=0
+	.asciz	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)" # string offset=0
 .Linfo_string1:
 	.asciz	"mainOther.cpp"                 # string offset=104
 .Linfo_string2:
@@ -382,7 +382,7 @@ _Z9mainOtheriPPKc:                      # @_Z9mainOtheriPPKc
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"tsuki version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)"
+	.ident	"clang version 19.0.0git (git@github.com:llvm/llvm-project.git df542e1ed82bd4e5a9e345d3a3ae63a76893a0cf)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z12doStuffOtheri

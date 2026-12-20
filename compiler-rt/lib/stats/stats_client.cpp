@@ -69,9 +69,9 @@ extern "C" void __sanitizer_stat_init(StatModule *mod) {
 
 extern "C" void __sanitizer_stat_report(StatInfo *s) {
   s->addr = GET_CALLER_PC();
-#if defined(_WIN64) && !defined(__tsuki__)
+#if defined(_WIN64) && !defined(__clang__)
   uptr old_data = InterlockedIncrement64(reinterpret_cast<LONG64 *>(&s->data));
-#elif defined(_WIN32) && !defined(__tsuki__)
+#elif defined(_WIN32) && !defined(__clang__)
   uptr old_data = InterlockedIncrement(&s->data);
 #else
   uptr old_data = __sync_fetch_and_add(&s->data, 1);

@@ -114,7 +114,7 @@ entry:
 !5 = !DISubroutineType(types: !6)
 !6 = !{!7}
 !7 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!8 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+!8 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 14.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 !9 = !{!15}
 !10 = !DIGlobalVariableExpression(var: !11, expr: !DIExpression())
 !11 = distinct !DIGlobalVariable(name: "C", scope: !12, file: !3, line: 20, type: !7, isLocal: true, isDefinition: true)
@@ -130,7 +130,7 @@ entry:
 !21 = !{i32 1, !"wchar_size", i32 4}
 !22 = !{i32 7, !"uwtable", i32 1}
 !23 = !{i32 7, !"frame-pointer", i32 2}
-!24 = !{!"tsuki version 14.0.0"}
+!24 = !{!"clang version 14.0.0"}
 !25 = !DILocation(line: 14, column: 13, scope: !2)
 !26 = !DILocation(line: 14, column: 5, scope: !2)
 !27 = !DILocation(line: 21, column: 12, scope: !12)

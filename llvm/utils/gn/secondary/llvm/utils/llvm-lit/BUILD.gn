@@ -1,7 +1,7 @@
 import("//bolt/test/bolt_lit_site_cfg_files.gni")
-import("//tsuki-tools-extra/tsukid/test/tsukid_lit_site_cfg_files.gni")
-import("//tsuki-tools-extra/test/tsuki_tools_extra_lit_site_cfg_files.gni")
-import("//tsuki/test/tsuki_lit_site_cfg_files.gni")
+import("//clang-tools-extra/clangd/test/clangd_lit_site_cfg_files.gni")
+import("//clang-tools-extra/test/clang_tools_extra_lit_site_cfg_files.gni")
+import("//clang/test/clang_lit_site_cfg_files.gni")
 import("//lld/test/lld_lit_site_cfg_files.gni")
 import("//lldb/test/lldb_lit_site_cfg_files.gni")
 import("//llvm/test/llvm_lit_site_cfg_files.gni")
@@ -21,12 +21,12 @@ write_cmake_config("llvm-lit") {
   deps = [ "//llvm/tools/llvm-config" ]
 
   deps += [
-    "//tsuki-tools-extra/tsukid/test:lit_site_cfg",
-    "//tsuki-tools-extra/tsukid/test:lit_unit_site_cfg",
-    "//tsuki-tools-extra/test:lit_site_cfg",
-    "//tsuki-tools-extra/test:lit_unit_site_cfg",
-    "//tsuki/test:lit_site_cfg",
-    "//tsuki/test:lit_unit_site_cfg",
+    "//clang-tools-extra/clangd/test:lit_site_cfg",
+    "//clang-tools-extra/clangd/test:lit_unit_site_cfg",
+    "//clang-tools-extra/test:lit_site_cfg",
+    "//clang-tools-extra/test:lit_unit_site_cfg",
+    "//clang/test:lit_site_cfg",
+    "//clang/test:lit_unit_site_cfg",
     "//lld/test:lit_site_cfg",
     "//lld/test:lit_unit_site_cfg",
     "//lldb/test:lit_api_site_cfg",
@@ -47,28 +47,28 @@ write_cmake_config("llvm-lit") {
       bolt_lit_unit_site_cfg_file,
     ],
     [
-      "//tsuki-tools-extra/test/lit.cfg.py",
-      tsuki_tools_extra_lit_site_cfg_file,
+      "//clang-tools-extra/test/lit.cfg.py",
+      clang_tools_extra_lit_site_cfg_file,
     ],
     [
-      "//tsuki-tools-extra/test/Unit/lit.cfg.py",
-      tsuki_tools_extra_lit_unit_site_cfg_file,
+      "//clang-tools-extra/test/Unit/lit.cfg.py",
+      clang_tools_extra_lit_unit_site_cfg_file,
     ],
     [
-      "//tsuki-tools-extra/tsukid/test/lit.cfg.py",
-      tsukid_lit_site_cfg_file,
+      "//clang-tools-extra/clangd/test/lit.cfg.py",
+      clangd_lit_site_cfg_file,
     ],
     [
-      "//tsuki-tools-extra/tsukid/unittests/lit.cfg.py",
-      tsukid_lit_unit_site_cfg_file,
+      "//clang-tools-extra/clangd/unittests/lit.cfg.py",
+      clangd_lit_unit_site_cfg_file,
     ],
     [
-      "//tsuki/test/lit.cfg.py",
-      tsuki_lit_site_cfg_file,
+      "//clang/test/lit.cfg.py",
+      clang_lit_site_cfg_file,
     ],
     [
-      "//tsuki/test/Unit/lit.cfg.py",
-      tsuki_lit_unit_site_cfg_file,
+      "//clang/test/Unit/lit.cfg.py",
+      clang_lit_unit_site_cfg_file,
     ],
     [
       "//lld/test/lit.cfg.py",

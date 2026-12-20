@@ -1,9 +1,9 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compilexx-generic -Wno-openmp-mapping && %libomptarget-run-generic
 
 #include <assert.h>
 
-// tsuki-format on
+// clang-format on
 
 struct Inner {
   int *data;

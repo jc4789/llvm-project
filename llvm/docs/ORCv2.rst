@@ -161,7 +161,7 @@ Design Overview
 ORC's JIT program model aims to emulate the linking and symbol resolution
 rules used by the static and dynamic linkers. This allows ORC to JIT
 arbitrary LLVM IR, including IR produced by an ordinary static compiler (e.g.
-tsuki) that uses constructs like symbol linkage and visibility, and weak [3]_
+clang) that uses constructs like symbol linkage and visibility, and weak [3]_
 and common symbol definitions.
 
 To see how this works, imagine a program ``foo`` which links against a pair
@@ -170,9 +170,9 @@ program might look like:
 
 .. code-block:: bash
 
-  $ tsuki++ -shared -o libA.dylib a1.cpp a2.cpp
-  $ tsuki++ -shared -o libB.dylib b1.cpp b2.cpp
-  $ tsuki++ -o myapp myapp.cpp -L. -lA -lB
+  $ clang++ -shared -o libA.dylib a1.cpp a2.cpp
+  $ clang++ -shared -o libB.dylib b1.cpp b2.cpp
+  $ clang++ -o myapp myapp.cpp -L. -lA -lB
   $ ./myapp
 
 In ORC, this would translate into API calls on a hypothetical CXXCompilingLayer

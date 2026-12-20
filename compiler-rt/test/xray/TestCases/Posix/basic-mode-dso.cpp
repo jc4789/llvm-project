@@ -1,8 +1,8 @@
 // Testing shared library support in basic logging mode.
 
 // RUN: split-file %s %t
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlib.cpp -o %t/testlib.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -std=c++11 %t/main.cpp %t/testlib.so -Wl,-rpath,%t -o %t/main.o
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlib.cpp -o %t/testlib.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -std=c++11 %t/main.cpp %t/testlib.so -Wl,-rpath,%t -o %t/main.o
 
 // RUN: env XRAY_OPTIONS="patch_premain=false,xray_mode=xray-basic,xray_logfile_base=basic-mode-dso-,verbosity=1" XRAY_BASIC_OPTIONS="func_duration_threshold_us=0" %run %t/main.o 2>&1 | FileCheck %s
 // RUN: ls basic-mode-dso-* | head -1 | tr -d '\n' > %t.log
@@ -19,7 +19,7 @@
 #include <cstdio>
 #include <unistd.h>
 
-[[tsuki::xray_always_instrument]] void instrumented_in_executable() {
+[[clang::xray_always_instrument]] void instrumented_in_executable() {
   printf("instrumented_in_executable called\n");
   sleep(1);
 }
@@ -40,7 +40,7 @@ int main() {
 #include <cstdio>
 #include <unistd.h>
 
-[[tsuki::xray_always_instrument]] void instrumented_in_dso() {
+[[clang::xray_always_instrument]] void instrumented_in_dso() {
   printf("instrumented_in_dso called\n");
 }
 

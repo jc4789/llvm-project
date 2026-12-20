@@ -8,7 +8,7 @@ void handler(int sig) {
   // and still pass the test.
 #define SETREG(N) "mov x" N ", #" N "+1\n\t"
   asm volatile(
-      /* tsuki-format off */
+      /* clang-format off */
       /* x0 is used for a parameter */
                    SETREG("1")  SETREG("2")  SETREG("3")
       SETREG("4")  SETREG("5")  SETREG("6")  SETREG("7")
@@ -19,7 +19,7 @@ void handler(int sig) {
       SETREG("24") SETREG("25") SETREG("26") SETREG("27")
       SETREG("28") // fp/x29 needed for unwiding
       SETREG("30") // 31 is xzr/sp
-      /* tsuki-format on */
+      /* clang-format on */
       ::
           : /* skipped x0 */ "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8",
             "x9", "x10", "x11", "x12", "x13", "x14", "x15", "x16", "x17", "x18",
@@ -35,7 +35,7 @@ static void sigill() {
   // that the signal unwind plan sets their locations correctly.
 #define SETREG(N) "mov x" N ", #" N "\n\t"
   asm volatile(
-      /* tsuki-format off */
+      /* clang-format off */
       SETREG("0")  SETREG("1")  SETREG("2")  SETREG("3")
       SETREG("4")  SETREG("5")  SETREG("6")  SETREG("7")
       SETREG("8")  SETREG("9")  SETREG("10") SETREG("11")
@@ -44,7 +44,7 @@ static void sigill() {
       SETREG("20") SETREG("21") SETREG("22") SETREG("23")
       SETREG("24") SETREG("25") SETREG("26") SETREG("27")
       SETREG("28") SETREG("29") SETREG("30") /* 31 is xzr/sp */
-      /* tsuki-format on */
+      /* clang-format on */
       ".inst   0x00000000\n\t" // udf #0 (old binutils don't support udf)
       ::
           : "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9", "x10",

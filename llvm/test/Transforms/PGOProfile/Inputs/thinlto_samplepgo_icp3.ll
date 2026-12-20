@@ -22,10 +22,10 @@ entry:
 !llvm.module.flags = !{!3}
 !llvm.ident = !{!31}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 5.0.0 (trunk 297016)", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 5.0.0 (trunk 297016)", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, enums: !2)
 !1 = !DIFile(filename: "b.cc", directory: "/ssd/llvm/abc/small")
 !2 = !{}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
-!31 = !{!"tsuki version 5.0.0 (trunk 297016)"}
+!31 = !{!"clang version 5.0.0 (trunk 297016)"}
 !34 = !{!"function_entry_count", i64 1}
 !40 = !{!"VP", i32 0, i64 3000, i64 -8789629626369651636, i64 3000}

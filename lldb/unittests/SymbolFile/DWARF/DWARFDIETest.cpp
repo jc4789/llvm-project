@@ -1103,7 +1103,7 @@ INSTANTIATE_TEST_SUITE_P(GetAttributeTests, GetAttributesTestFixture,
 // Exercises fallback in SymbolFileDWARF::ParseVariableDIE (added for
 // Swift) that walks the type chain for DW_AT_byte_size when the
 // TypeSystem cannot determine the size of a variable's storage. The
-// test uses a Fortran DW_TAG_string_type, which TypeSystemTsuki
+// test uses a Fortran DW_TAG_string_type, which TypeSystemClang
 // doesn't know about.  Type::GetByteSize() will fails but since
 // DW_AT_string_type has a DW_AT_byte_size, so we should still be able
 // to extract the constant value.

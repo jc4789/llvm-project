@@ -460,11 +460,11 @@ RISCVLegalizerInfo::RISCVLegalizerInfo(const RISCVSubtarget &ST)
         .widenScalarToNextPow2(0)
         .clampScalar(0, sXLen, sXLen);
 
-    // tsuki-format off
+    // clang-format off
     getActionDefinitionsBuilder({G_SMULH, G_UMULH})
         .legalFor({sXLen})
         .lower();
-    // tsuki-format on
+    // clang-format on
 
     getActionDefinitionsBuilder({G_SMULO, G_UMULO}).minScalar(0, sXLen).lower();
   } else {

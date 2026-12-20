@@ -24,23 +24,23 @@ Offloading usage
 
 Offloading languages like CUDA, HIP, or OpenMP work by compiling a single source
 file for both the host target and a list of offloading devices. In order to
-support standard compilation flows, the ``tsuki`` driver uses fat binaries,
-described in the `tsuki documentation
-<https://tsuki.llvm.org/docs/OffloadingDesign.html>`_. This linking mode is used
+support standard compilation flows, the ``clang`` driver uses fat binaries,
+described in the `clang documentation
+<https://clang.llvm.org/docs/OffloadingDesign.html>`_. This linking mode is used
 by the OpenMP toolchain, but is currently opt-in for the CUDA and HIP toolchains
 through the ``--offload-new-driver``` and ``-fgpu-rdc`` flags.
 
 In order to link the GPU runtime, we simply pass this library to the embedded
 device linker job. This can be done using the ``-Xoffload-linker`` option, which
-forwards an argument to a ``tsuki`` job used to create the final GPU executable.
+forwards an argument to a ``clang`` job used to create the final GPU executable.
 The toolchain should pick up the C libraries automatically in most cases, so
 this shouldn't be necessary.
 
 .. code-block:: sh
 
-  $> tsuki openmp.c -fopenmp --offload-arch=gfx90a -Xoffload-linker -lc
-  $> tsuki cuda.cu --offload-arch=sm_80 --offload-new-driver -fgpu-rdc -Xoffload-linker -lc
-  $> tsuki hip.hip --offload-arch=gfx942 --offload-new-driver -fgpu-rdc -Xoffload-linker -lc
+  $> clang openmp.c -fopenmp --offload-arch=gfx90a -Xoffload-linker -lc
+  $> clang cuda.cu --offload-arch=sm_80 --offload-new-driver -fgpu-rdc -Xoffload-linker -lc
+  $> clang hip.hip --offload-arch=gfx942 --offload-new-driver -fgpu-rdc -Xoffload-linker -lc
 
 This will automatically link in the needed function definitions if they were
 required by the user's application. Normally using the ``-fgpu-rdc`` option
@@ -53,7 +53,7 @@ such. This is done with the ``__device__`` keyword in CUDA and HIP or the
 ``declare target`` pragma in OpenMP. This requires that the LLVM C library
 exposes its implemented functions to the compiler when it is used to build. We
 support this by providing wrapper headers in the compiler's resource directory.
-These are located in ``<tsuki-resource-dir>/include/llvm-libc-wrappers`` in your
+These are located in ``<clang-resource-dir>/include/llvm-libc-wrappers`` in your
 installation.
 
 The support for HIP and CUDA is more experimental, requiring manual intervention
@@ -85,7 +85,7 @@ threads and two blocks.
 
 .. code-block:: sh
 
-  $> tsuki openmp.c -fopenmp --offload-arch=gfx90a
+  $> clang openmp.c -fopenmp --offload-arch=gfx90a
   $> ./a.out
   Hello from OpenMP!
   Hello from OpenMP!
@@ -100,8 +100,8 @@ Direct compilation
 
 Instead of using standard offloading languages, we can also target the CPU
 directly using C and C++ to create a GPU executable similarly to OpenCL. This is
-done by targeting the GPU architecture using `tsuki's cross compilation
-support <https://tsuki.llvm.org/docs/CrossCompilation.html>`_. This is the
+done by targeting the GPU architecture using `clang's cross compilation
+support <https://clang.llvm.org/docs/CrossCompilation.html>`_. This is the
 method that the GPU C library uses both to build the library and to run tests.
 
 This allows us to easily define GPU specific libraries and programs that fit
@@ -128,8 +128,8 @@ if we were using CUDA, OpenCL, or OpenMP.
 
 .. code-block:: sh
 
-  $> tsuki id.c --target=amdgcn-amd-amdhsa -mcpu=native -nogpulib -flto -c
-  $> tsuki id.c --target=nvptx64-nvidia-cuda -march=native -nogpulib -flto -c
+  $> clang id.c --target=amdgcn-amd-amdhsa -mcpu=native -nogpulib -flto -c
+  $> clang id.c --target=nvptx64-nvidia-cuda -march=native -nogpulib -flto -c
 
 We can also use this support to treat the GPU as a hosted environment by
 providing a C library and startup object just like a standard C library running
@@ -154,7 +154,7 @@ final executable.
 
   int main() { printf("Hello from AMDGPU!\n"); }
 
-This program can then be compiled using the ``tsuki`` compiler. Note that
+This program can then be compiled using the ``clang`` compiler. Note that
 ``-flto`` and ``-mcpu=`` should be defined. This is because the GPU
 sub-architectures do not have strict backwards compatibility. Use ``-mcpu=help``
 for accepted arguments or ``-mcpu=native`` to target the system's installed GPUs
@@ -165,7 +165,7 @@ the ``hsa_runtime64`` library was found during build time.
 
 .. code-block:: sh
 
-  $> tsuki hello.c --target=amdgcn-amd-amdhsa -mcpu=native -flto -lc <install>/lib/amdgcn-amd-amdhsa/crt1.o
+  $> clang hello.c --target=amdgcn-amd-amdhsa -mcpu=native -flto -lc <install>/lib/amdgcn-amd-amdhsa/crt1.o
   $> amdhsa-loader --threads 2 --blocks 2 a.out
   Hello from AMDGPU!
   Hello from AMDGPU!
@@ -191,7 +191,7 @@ Building for NVPTX targets
 
 The infrastructure is the same as the AMDGPU example. However, the NVPTX binary
 utilities are very limited and must be targeted directly. A utility called
-``tsuki-nvlink-wrapper`` instead wraps around the standard link job to give the
+``clang-nvlink-wrapper`` instead wraps around the standard link job to give the
 illusion that ``nvlink`` is a functional linker.
 
 .. code-block:: c++
@@ -209,7 +209,7 @@ compilation. Using link time optimization will help hide this.
 
 .. code-block:: sh
 
-  $> tsuki hello.c --target=nvptx64-nvidia-cuda -march=native -flto -lc <install>/lib/nvptx64-nvidia-cuda/crt1.o
+  $> clang hello.c --target=nvptx64-nvidia-cuda -march=native -flto -lc <install>/lib/nvptx64-nvidia-cuda/crt1.o
   $> nvptx-loader --threads 2 --blocks 2 a.out
   Hello from NVPTX!
   Hello from NVPTX!

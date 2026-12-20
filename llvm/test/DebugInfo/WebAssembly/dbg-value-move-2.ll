@@ -7,7 +7,7 @@
 ; CHECK-NEXT: DBG_VALUE [[TEEREG]]:i32, $noreg, !"a", {{.*}} fib2.c:2:13
 
 ; ModuleID = 'fib2.bc'
-; The test generated via: tsuki --target=wasm32-unknown-unknown-wasm fib2.c -g -O2
+; The test generated via: clang --target=wasm32-unknown-unknown-wasm fib2.c -g -O2
 ; All non-"!dbg !18" llvm.dbg.value calls and attributes were removed.
 source_filename = "fib2.c"
 ; int fib(int n) {
@@ -52,13 +52,13 @@ declare void @llvm.dbg.value(metadata, metadata, metadata) #1
 !llvm.module.flags = !{!3, !4, !5}
 !llvm.ident = !{!6}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 7.0.0 (trunk 337180)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 7.0.0 (trunk 337180)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "fib2.c", directory: "/d/y/llvmwasm")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
-!6 = !{!"tsuki version 7.0.0 (trunk 337180)"}
+!6 = !{!"clang version 7.0.0 (trunk 337180)"}
 !7 = distinct !DISubprogram(name: "fib", scope: !1, file: !1, line: 1, type: !8, isLocal: false, isDefinition: true, scopeLine: 1, flags: DIFlagPrototyped, isOptimized: true, unit: !0, retainedNodes: !11)
 !8 = !DISubroutineType(types: !9)
 !9 = !{!10, !10}

@@ -9,14 +9,14 @@
 // RUN:     | %fcheck-generic --check-prefix="LLVM-DEVICE"
 
 // RUN: %libomptarget-compile-generic -fprofile-instr-generate
-// RUN: env LLVM_PROFILE_FILE=%basename_t.tsuki.profraw \
+// RUN: env LLVM_PROFILE_FILE=%basename_t.clang.profraw \
 // RUN:     %libomptarget-run-generic 2>&1
 // RUN: %profdata show --all-functions --counts \
-// RUN:     %basename_t.tsuki.profraw | %fcheck-generic \
-// RUN:     --check-prefix="TSUKI-HOST"
+// RUN:     %basename_t.clang.profraw | %fcheck-generic \
+// RUN:     --check-prefix="CLANG-HOST"
 // RUN: %profdata show --all-functions --counts \
-// RUN:     %target_triple.%basename_t.tsuki.profraw | \
-// RUN:     %fcheck-generic --check-prefix="TSUKI-DEV"
+// RUN:     %target_triple.%basename_t.clang.profraw | \
+// RUN:     %fcheck-generic --check-prefix="CLANG-DEV"
 
 // RUN: %libomptarget-compile-generic -Xarch_host -fprofile-generate
 // RUN: env LLVM_PROFILE_FILE=%basename_t.nogpu.profraw \
@@ -35,7 +35,7 @@
 // RUN:     --check-prefix="LLVM-HOST"
 // RUN: %profdata show --all-functions --counts \
 // RUN:     %target_triple.%basename_t.hidf.profraw \
-// RUN:     | %fcheck-generic --check-prefix="TSUKI-DEV"
+// RUN:     | %fcheck-generic --check-prefix="CLANG-DEV"
 
 // RUN: %libomptarget-compile-generic -Xarch_device -fprofile-generate \
 // RUN:     -Xarch_host -fprofile-instr-generate
@@ -43,7 +43,7 @@
 // RUN:     %libomptarget-run-generic 2>&1
 // RUN: %profdata show --all-functions --counts \
 // RUN:     %basename_t.hfdi.profraw | %fcheck-generic \
-// RUN:     --check-prefix="TSUKI-HOST"
+// RUN:     --check-prefix="CLANG-HOST"
 // RUN: %profdata show --all-functions --counts \
 // RUN:     %target_triple.%basename_t.hfdi.profraw \
 // RUN:     | %fcheck-generic --check-prefix="LLVM-DEVICE"
@@ -83,21 +83,21 @@ int main() {
 // LLVM-DEVICE: Block counts: [10, {{.*}}, 1]
 // LLVM-DEVICE: Instrumentation level: IR
 
-// TSUKI-HOST-LABEL: main:
-// TSUKI-HOST: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-HOST: Counters: 2
-// TSUKI-HOST: Function count: 1
-// TSUKI-HOST: Block counts: [20]
+// CLANG-HOST-LABEL: main:
+// CLANG-HOST: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-HOST: Counters: 2
+// CLANG-HOST: Function count: 1
+// CLANG-HOST: Block counts: [20]
 
-// TSUKI-HOST-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
-// TSUKI-HOST: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-HOST: Counters: 2
-// TSUKI-HOST: Function count: 0
-// TSUKI-HOST: Block counts: [0]
-// TSUKI-HOST: Instrumentation level: Front-end
+// CLANG-HOST-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
+// CLANG-HOST: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-HOST: Counters: 2
+// CLANG-HOST: Function count: 0
+// CLANG-HOST: Block counts: [0]
+// CLANG-HOST: Instrumentation level: Front-end
 
-// TSUKI-DEV-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
-// TSUKI-DEV: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-DEV: Counters: 2
-// TSUKI-DEV: Block counts: [10]
-// TSUKI-DEV: Instrumentation level: Front-end
+// CLANG-DEV-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
+// CLANG-DEV: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-DEV: Counters: 2
+// CLANG-DEV: Block counts: [10]
+// CLANG-DEV: Instrumentation level: Front-end

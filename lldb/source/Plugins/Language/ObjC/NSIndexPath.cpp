@@ -8,7 +8,7 @@
 
 #include "Cocoa.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/DataFormatters/FormattersHelpers.h"
 #include "lldb/DataFormatters/TypeSynthetic.h"
 #include "lldb/Target/Process.h"
@@ -16,7 +16,7 @@
 #include "lldb/ValueObject/ValueObject.h"
 #include "lldb/ValueObject/ValueObjectConstResult.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 using namespace lldb;
 using namespace lldb_private;
 using namespace lldb_private::formatters;
@@ -55,7 +55,7 @@ public:
     if (!type_system)
       return lldb::ChildCacheState::eRefetch;
 
-    auto ast = ScratchTypeSystemTsuki::GetForTarget(
+    auto ast = ScratchTypeSystemClang::GetForTarget(
         *m_backend.GetExecutionContextRef().GetTargetSP());
     if (!ast)
       return lldb::ChildCacheState::eRefetch;
@@ -69,12 +69,12 @@ public:
     if (!process_sp)
       return lldb::ChildCacheState::eRefetch;
 
-    ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
+    ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
 
     if (!runtime)
       return lldb::ChildCacheState::eRefetch;
 
-    ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+    ObjCLanguageRuntime::ClassDescriptorSP descriptor(
         runtime->GetClassDescriptor(m_backend));
 
     if (!descriptor.get() || !descriptor->IsValid())
@@ -86,8 +86,8 @@ public:
       m_impl.m_inlined.SetIndexes(payload, *process_sp);
       m_impl.m_mode = Mode::Inlined;
     } else {
-      ObjTSukiuageRuntime::ClassDescriptor::iVarDescriptor _indexes_id;
-      ObjTSukiuageRuntime::ClassDescriptor::iVarDescriptor _length_id;
+      ObjCLanguageRuntime::ClassDescriptor::iVarDescriptor _indexes_id;
+      ObjCLanguageRuntime::ClassDescriptor::iVarDescriptor _length_id;
 
       bool has_indexes(false), has_length(false);
 
@@ -129,7 +129,7 @@ public:
   lldb::ValueObjectSP GetSyntheticValue() override { return nullptr; }
 
 protected:
-  ObjTSukiuageRuntime::ClassDescriptorSP m_descriptor_sp;
+  ObjCLanguageRuntime::ClassDescriptorSP m_descriptor_sp;
 
   enum class Mode { Inlined, Outsourced, Invalid };
 

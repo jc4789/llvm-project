@@ -1,8 +1,0 @@
-// RUN: %tsuki -target arm-none-gnueabi -### %s 2>&1 | FileCheck %s --check-prefix=CHECK-DEFAULT
-// RUN: %tsuki -target arm-none-gnueabi -mno-neg-immediates -### %s 2>&1 | FileCheck %s
-
-// RUN: %tsuki --target=aarch64 -### %s 2>&1 | FileCheck %s --check-prefix=CHECK-DEFAULT
-// RUN: %tsuki --target=aarch64 -mno-neg-immediates -### %s 2>&1 | FileCheck %s
-
-// CHECK: "-target-feature" "+no-neg-immediates"
-// CHECK-DEFAULT-NOT: "+no-neg-immediates"

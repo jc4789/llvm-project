@@ -51,24 +51,24 @@ Required options: --source and --docker-repository, at least one
 All options after '--' are passed to CMake invocation.
 
 For example, running:
-$ build_docker_image.sh -s debian12 -d mydocker/debian12-tsuki -t latest \
-  -p tsuki -i install-tsuki -i install-tsuki-resource-headers
+$ build_docker_image.sh -s debian12 -d mydocker/debian12-clang -t latest \
+  -p clang -i install-clang -i install-clang-resource-headers
 will produce two docker images:
-    mydocker/debian12-tsuki-build:latest - an intermediate image used to compile
-      tsuki.
-    mydocker/tsuki-debian12:latest       - a small image with preinstalled tsuki.
+    mydocker/debian12-clang-build:latest - an intermediate image used to compile
+      clang.
+    mydocker/clang-debian12:latest       - a small image with preinstalled clang.
 Please note that this example produces a not very useful installation, since it
 doesn't override CMake defaults, which produces a Debug and non-boostrapped
-version of tsuki.
+version of clang.
 
-To get a 2-stage tsuki build, you could use this command:
-$ ./build_docker_image.sh -s debian12 -d mydocker/tsuki-debian12 -t "latest" \
-    -p tsuki -i stage2-install-tsuki -i stage2-install-tsuki-resource-headers \ 
+To get a 2-stage clang build, you could use this command:
+$ ./build_docker_image.sh -s debian12 -d mydocker/clang-debian12 -t "latest" \
+    -p clang -i stage2-install-clang -i stage2-install-clang-resource-headers \ 
     -- \ 
     -DLLVM_TARGETS_TO_BUILD=Native -DCMAKE_BUILD_TYPE=Release \ 
     -DBOOTSTRAP_CMAKE_BUILD_TYPE=Release \ 
-    -DTSUKI_ENABLE_BOOTSTRAP=ON \ 
-    -DTSUKI_BOOTSTRAP_TARGETS="install-tsuki;install-tsuki-resource-headers"
+    -DCLANG_ENABLE_BOOTSTRAP=ON \ 
+    -DCLANG_BOOTSTRAP_TARGETS="install-clang;install-clang-resource-headers"
 EOF
 }
 

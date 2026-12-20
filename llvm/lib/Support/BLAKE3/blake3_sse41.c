@@ -18,7 +18,7 @@ INLINE void storeu(__m128i src, uint8_t dest[16]) {
 
 INLINE __m128i addv(__m128i a, __m128i b) { return _mm_add_epi32(a, b); }
 
-// Note that tsuki-format doesn't like the name "xor" for some reason.
+// Note that clang-format doesn't like the name "xor" for some reason.
 INLINE __m128i xorv(__m128i a, __m128i b) { return _mm_xor_si128(a, b); }
 
 INLINE __m128i set1(uint32_t x) { return _mm_set1_epi32((int32_t)x); }

@@ -89,8 +89,8 @@ overflow may occur. NaN and infinite values are handled.
 - `full`: Lowers to a call to runtime library functions. Overflow and non-finite
 values are handled by the library implementation. This is the default value.
 
-While [the same option in tsuki][2] allows specifying `promoted`, this is not
-implemented in Flang. Also, in the case of `improved`, tsuki does not handle NaN
+While [the same option in clang][2] allows specifying `promoted`, this is not
+implemented in Flang. Also, in the case of `improved`, clang does not handle NaN
 and infinite values, but Flang does. These behavioral differences arise because
 the transformation of complex division calculations depends on the implementation
 of ComplexToStandard, which may change in the future. If you specify
@@ -98,4 +98,4 @@ of ComplexToStandard, which may change in the future. If you specify
 `-fcomplex-arithmetic=basic`.
 
 [1]: https://discourse.llvm.org/t/rfc-change-lowering-of-fortran-math-intrinsics/63971
-[2]: https://tsuki.llvm.org/docs/UsersManual.html#cmdoption-fcomplex-arithmetic
+[2]: https://clang.llvm.org/docs/UsersManual.html#cmdoption-fcomplex-arithmetic

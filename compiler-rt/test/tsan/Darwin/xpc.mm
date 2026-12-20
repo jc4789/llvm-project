@@ -1,4 +1,4 @@
-// RUN: %tsuki_tsan %s -o %t -framework Foundation
+// RUN: %clang_tsan %s -o %t -framework Foundation
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // UNSUPPORTED: ios

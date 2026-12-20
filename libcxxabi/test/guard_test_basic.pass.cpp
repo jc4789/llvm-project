@@ -20,8 +20,8 @@
 #include <cassert>
 #include <type_traits>
 
-#if defined(__tsuki__)
-#  pragma tsuki diagnostic ignored "-Wtautological-pointer-compare"
+#if defined(__clang__)
+#  pragma clang diagnostic ignored "-Wtautological-pointer-compare"
 #elif defined(__GNUC__)
 #  pragma GCC diagnostic ignored "-Waddress"
 #endif

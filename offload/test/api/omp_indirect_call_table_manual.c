@@ -53,16 +53,16 @@ typedef void (*fptr_t)(int *i);
 // Dispatch Table - declare separately on host and device to avoid
 // registering with the library; this also allows us to use separate
 // names, which is convenient for debugging.  This dispatchTable is
-// intended to mimic what Tsuki emits for C++ vtables.
+// intended to mimic what Clang emits for C++ vtables.
 fptr_t dispatchTable[] = {foo, bar, baz};
 #pragma omp begin declare target device_type(nohost)
 fptr_t GPUdispatchTable[] = {foo, bar, baz};
 fptr_t *GPUdispatchTablePtr = GPUdispatchTable;
 #pragma omp end declare target
 
-// Define "manual" OpenMP offload entries, where we emit Tsuki
+// Define "manual" OpenMP offload entries, where we emit Clang
 // offloading entry structure definitions in the appropriate ELF
-// section.  This allows us to  emulate the offloading entries that Tsuki would
+// section.  This allows us to  emulate the offloading entries that Clang would
 // normally emit for us
 
 __attribute__((weak, section("llvm_offload_entries"), aligned(8)))
@@ -78,7 +78,7 @@ const __tgt_offload_entry __offloading_entry[] = {{
     NULL                                // AuxAddr
 }};
 
-// Mimic how Tsuki emits vtable pointers for C++ classes
+// Mimic how Clang emits vtable pointers for C++ classes
 typedef struct {
   fptr_t *dispatchPtr;
 } myClass;

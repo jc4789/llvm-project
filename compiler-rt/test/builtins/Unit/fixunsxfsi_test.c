@@ -1,4 +1,4 @@
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_fixunsxfsi
 
 #include "int_lib.h"

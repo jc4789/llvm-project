@@ -14,7 +14,7 @@ namespace Fortran::runtime {
 extern "C" {
 RT_EXT_API_GROUP_BEGIN
 
-// tsuki-format off
+// clang-format off
 #if HAS_FLOAT80
 MATMUL_INSTANCE(Integer, 1, Real, 10)       MATMUL_INSTANCE(Integer, 1, Complex, 10)
 MATMUL_INSTANCE(Integer, 2, Real, 10)       MATMUL_INSTANCE(Integer, 2, Complex, 10)
@@ -84,7 +84,7 @@ MATMUL_DIRECT_INSTANCE(Complex, 10, Real, 16)       MATMUL_DIRECT_INSTANCE(Compl
 MATMUL_DIRECT_INSTANCE(Complex, 16, Real, 10)       MATMUL_DIRECT_INSTANCE(Complex, 16, Complex, 10)
 #endif
 #endif // HAS_FLOAT80
-    // tsuki-format on
+    // clang-format on
 
     RT_EXT_API_GROUP_END
 } // extern "C"

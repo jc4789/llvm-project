@@ -36,7 +36,7 @@ declare void @extfunc(i8 signext)
 !llvm.module.flags = !{!6, !7}
 
 !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1,
-      producer: "tsuki version 4.0.0",
+      producer: "clang version 4.0.0",
       isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !3)
 ; CHECK-DAG: [[CUNODE]] = distinct !DICompileUnit({{.*}} globals: [[GLOBALSNODE:![0-9]+]]
 !1 = !DIFile(filename: "foo.cu", directory: "/usr/local/google/home/tra/work/llvm/build/gpu/debug")

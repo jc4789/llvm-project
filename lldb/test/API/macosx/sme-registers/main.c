@@ -1,5 +1,5 @@
 ///  BUILT with
-///    xcrun -sdk macosx.internal tsuki -mcpu=apple-m4 -g sme.c -o sme
+///    xcrun -sdk macosx.internal clang -mcpu=apple-m4 -g sme.c -o sme
 
 #include <stdint.h>
 #include <stdio.h>

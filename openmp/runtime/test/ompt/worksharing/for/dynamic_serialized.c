@@ -1,7 +1,7 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-compile-and-run | %sort-threads | FileCheck %S/base_serialized.h
 // REQUIRES: ompt
-// tsuki-format on
+// clang-format on
 
 #define SCHEDULE dynamic
 #include "base_serialized.h"

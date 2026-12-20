@@ -48,7 +48,7 @@ public:
 enum DiagnosticOrigin {
   eDiagnosticOriginUnknown = 0,
   eDiagnosticOriginLLDB,
-  eDiagnosticOriginTsuki,
+  eDiagnosticOriginClang,
   eDiagnosticOriginSwift,
   eDiagnosticOriginLLVM
 };
@@ -68,7 +68,7 @@ public:
     case eDiagnosticOriginLLDB:
     case eDiagnosticOriginLLVM:
       return true;
-    case eDiagnosticOriginTsuki:
+    case eDiagnosticOriginClang:
     case eDiagnosticOriginSwift:
       return false;
     }

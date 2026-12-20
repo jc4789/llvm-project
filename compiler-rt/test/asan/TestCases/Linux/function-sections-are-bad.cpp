@@ -1,7 +1,7 @@
 // Check that --gc-sections does not throw away (or localize) parts of sanitizer
 // interface.
-// RUN: %tsuki_asan %s -Wl,--gc-sections -ldl -o %t
-// RUN: %tsuki_asan %s -DBUILD_SO -fPIC -o %t-so.so -shared
+// RUN: %clang_asan %s -Wl,--gc-sections -ldl -o %t
+// RUN: %clang_asan %s -DBUILD_SO -fPIC -o %t-so.so -shared
 // RUN: %run %t 2>&1
 
 // REQUIRES: asan-64-bits

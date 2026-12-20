@@ -24,27 +24,27 @@ jobs:
           - os: ubuntu-24.04
             container: 'ghcr.io/llvm/libc-ubuntu-24.04:latest@sha256:c6e2ee2a9bf5cebd51fd27dd8e85381c2f73d90e091c764082f8ad528ee18918'
             compiler:
-              c_compiler: tsuki-23
-              cpp_compiler: tsuki++-23
+              c_compiler: clang-23
+              cpp_compiler: clang++-23
             linker: lld-23
           - os: ubuntu-24.04-arm
             container: 'ghcr.io/llvm/arm64v8/libc-ubuntu-24.04:latest@sha256:138636a45bb70f7b51a858b282e66291cb3c5c85371afee09032a5e09b263395'
             compiler:
-              c_compiler: tsuki-23
-              cpp_compiler: tsuki++-23
+              c_compiler: clang-23
+              cpp_compiler: clang++-23
             linker: lld-23
           - os: windows-2022
             compiler:
-              c_compiler: tsuki-cl
-              cpp_compiler: tsuki-cl
+              c_compiler: clang-cl
+              cpp_compiler: clang-cl
           - os: windows-2025
             compiler:
-              c_compiler: tsuki-cl
-              cpp_compiler: tsuki-cl
+              c_compiler: clang-cl
+              cpp_compiler: clang-cl
           - os: macos-15
             compiler:
-              c_compiler: tsuki
-              cpp_compiler: tsuki++
+              c_compiler: clang
+              cpp_compiler: clang++
     
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -130,8 +130,8 @@ jobs:
         include:
           - arch: riscv64
             target_triple: riscv64-linux-gnu
-            c_compiler: tsuki-23
-            cxx_compiler: tsuki++-23
+            c_compiler: clang-23
+            cxx_compiler: clang++-23
             mpfr_path: /usr/riscv64-linux-gnu
             mpc_path: riscv64-linux-gnu
     steps:

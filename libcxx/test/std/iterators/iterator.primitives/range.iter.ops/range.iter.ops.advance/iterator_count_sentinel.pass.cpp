@@ -193,7 +193,7 @@ constexpr bool test() {
         int* expected = n > size ? range + size : range + n;
         int equals_count = n > size ? size + 1 : n;
 
-        // tsuki-format off
+        // clang-format off
         check_forward<false, cpp17_input_iterator<int*>>(  range, range+size, n, expected);
         check_forward<false, cpp20_input_iterator<int*>>(  range, range+size, n, expected);
         check_forward<true,  forward_iterator<int*>>(      range, range+size, n, expected, equals_count);
@@ -201,7 +201,7 @@ constexpr bool test() {
         check_forward<true,  random_access_iterator<int*>>(range, range+size, n, expected, equals_count);
         check_forward<true,  contiguous_iterator<int*>>(   range, range+size, n, expected, equals_count);
         check_forward<true,  int*>(                        range, range+size, n, expected, equals_count);
-        // tsuki-format on
+        // clang-format on
 
         check_forward_sized_sentinel<cpp17_input_iterator<int*>>(  range, range+size, n, expected);
         check_forward_sized_sentinel<cpp20_input_iterator<int*>>(  range, range+size, n, expected);

@@ -25,7 +25,7 @@
 ;;
 ;; Using the following command:
 ;;
-;;  tsuki --target=bpf -g -O2 -emit-llvm -S t.c
+;;  clang --target=bpf -g -O2 -emit-llvm -S t.c
 
 ; CHECK: CO-RE <type_exists> [[[#]]] struct bar
 ; CHECK: CO-RE <type_size> [[[#]]] struct bar
@@ -72,7 +72,7 @@ attributes #3 = { nocallback nofree nosync nounwind speculatable willreturn memo
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "g", scope: !2, file: !3, line: 4, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "tsuki version 17.0.0 (/home/eddy/work/llvm-project/tsuki 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: "clang version 17.0.0 (/home/eddy/work/llvm-project/clang 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "t.c", directory: "/home/eddy/work/tmp", checksumkind: CSK_MD5, checksum: "5bf218e82301e866fa302fd927913bcf")
 !4 = !{!0}
 !5 = !DIDerivedType(tag: DW_TAG_volatile_type, baseType: !6)
@@ -83,7 +83,7 @@ attributes #3 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !10 = !{i32 2, !"Debug Info Version", i32 3}
 !11 = !{i32 1, !"wchar_size", i32 4}
 !12 = !{i32 7, !"frame-pointer", i32 2}
-!13 = !{!"tsuki version 17.0.0 (/home/eddy/work/llvm-project/tsuki 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)"}
+!13 = !{!"clang version 17.0.0 (/home/eddy/work/llvm-project/clang 2f8c5c0afd1d79a771dd74c8fb1e5bbae6d04eb7)"}
 !14 = distinct !DISubprogram(name: "root", scope: !3, file: !3, line: 5, type: !15, scopeLine: 5, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2, retainedNodes: !17)
 !15 = !DISubroutineType(types: !16)
 !16 = !{null}

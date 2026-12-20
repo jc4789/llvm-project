@@ -1,5 +1,5 @@
 // PR24561
-// RUN: %tsukixx_msan -O2 -g %s -o %t && %run %t
+// RUN: %clangxx_msan -O2 -g %s -o %t && %run %t
 
 #include <stdio.h>
 

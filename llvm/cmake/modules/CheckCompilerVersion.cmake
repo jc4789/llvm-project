@@ -6,10 +6,10 @@ include(CheckCXXSourceCompiles)
 
 set(GCC_MIN 7.4)
 set(GCC_SOFT_ERROR 7.4)
-set(TSUKI_MIN 5.0)
-set(TSUKI_SOFT_ERROR 5.0)
-set(APPLETSUKI_MIN 10.0)
-set(APPLETSUKI_SOFT_ERROR 10.0)
+set(CLANG_MIN 5.0)
+set(CLANG_SOFT_ERROR 5.0)
+set(APPLECLANG_MIN 10.0)
+set(APPLECLANG_SOFT_ERROR 10.0)
 
 # https://en.wikipedia.org/wiki/Microsoft_Visual_C#Internal_version_numbering
 # _MSC_VER == 1928 MSVC++ 19.27 Visual Studio 2019 Version 16.8 + 16.9
@@ -45,12 +45,12 @@ function(check_compiler_version NAME NICE_NAME MINIMUM_VERSION SOFT_ERROR_VERSIO
 endfunction(check_compiler_version)
 
 check_compiler_version("GNU" "GCC" ${GCC_MIN} ${GCC_SOFT_ERROR})
-check_compiler_version("Tsuki" "Tsuki" ${TSUKI_MIN} ${TSUKI_SOFT_ERROR})
-check_compiler_version("AppleTsuki" "Apple Tsuki" ${APPLETSUKI_MIN} ${APPLETSUKI_SOFT_ERROR})
+check_compiler_version("Clang" "Clang" ${CLANG_MIN} ${CLANG_SOFT_ERROR})
+check_compiler_version("AppleClang" "Apple Clang" ${APPLECLANG_MIN} ${APPLECLANG_SOFT_ERROR})
 check_compiler_version("MSVC" "Visual Studio" ${MSVC_MIN} ${MSVC_SOFT_ERROR})
 
 # See https://developercommunity.visualstudio.com/content/problem/845933/miscompile-boolean-condition-deduced-to-be-always.html
-# and thread "[llvm-dev] Longstanding failing tests - tsuki-tidy, MachO, Polly"
+# and thread "[llvm-dev] Longstanding failing tests - clang-tidy, MachO, Polly"
 # on llvm-dev Jan 21-23 2020.
 if ((${CMAKE_CXX_COMPILER_ID} STREQUAL MSVC) AND
     (19.24 VERSION_LESS_EQUAL ${CMAKE_CXX_COMPILER_VERSION}) AND
@@ -58,17 +58,17 @@ if ((${CMAKE_CXX_COMPILER_ID} STREQUAL MSVC) AND
   if(LLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN)
     message(WARNING "Host Visual Studio version 16.4 is known to miscompile part of LLVM")
   else()
-    message(FATAL_ERROR "Host Visual Studio version 16.4 is known to miscompile part of LLVM, please use tsuki-cl or upgrade to 16.5 or above (use -DLLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN=ON to ignore)")
+    message(FATAL_ERROR "Host Visual Studio version 16.4 is known to miscompile part of LLVM, please use clang-cl or upgrade to 16.5 or above (use -DLLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN=ON to ignore)")
   endif()
 endif()
 
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "Tsuki")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   if (CMAKE_CXX_SIMULATE_ID MATCHES "MSVC")
     if (CMAKE_CXX_SIMULATE_VERSION VERSION_LESS MSVC_MIN)
-      message(FATAL_ERROR "Host Tsuki must have at least -fms-compatibility-version=${MSVC_MIN}, your version is ${CMAKE_CXX_SIMULATE_VERSION}.")
+      message(FATAL_ERROR "Host Clang must have at least -fms-compatibility-version=${MSVC_MIN}, your version is ${CMAKE_CXX_SIMULATE_VERSION}.")
     endif()
-    set(TSUKI_CL 1)
+    set(CLANG_CL 1)
   elseif(NOT LLVM_ENABLE_LIBCXX)
     # Test that we aren't using too old of a version of libstdc++.
     set(OLD_CMAKE_REQUIRED_FLAGS ${CMAKE_REQUIRED_FLAGS})

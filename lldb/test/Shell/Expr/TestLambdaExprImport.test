@@ -1,9 +1,9 @@
-# Test that we can successfully ASTImport tsuki::LambdaExpr nodes.
+# Test that we can successfully ASTImport clang::LambdaExpr nodes.
 # Currently this is not supported in MinimalImport mode (which LLDB
 # uses always).
 
 # RUN: split-file %s %t
-# RUN: %tsukixx_host -g -gdwarf %t/main.cpp -o %t.out
+# RUN: %clangxx_host -g -gdwarf %t/main.cpp -o %t.out
 # RUN: %lldb -o "settings set interpreter.stop-command-source-on-error false" \
 # RUN:       -x -b -s %t/commands.input %t.out 2>&1 \
 # RUN:       | FileCheck %s

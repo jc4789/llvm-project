@@ -49,7 +49,7 @@ declare void @_ZNKSt5ctypeIcE13_M_widen_initEv(ptr)
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.8.0"}
+!0 = !{!"clang version 3.8.0"}
 !1 = !{!2, !4, i64 56}
 !2 = !{!"_ZTSSt5ctypeIcE", !3, i64 16, !6, i64 24, !3, i64 32, !3, i64 40, !3, i64 48, !4, i64 56, !4, i64 57, !4, i64 313, !4, i64 569}
 !3 = !{!"any pointer", !4, i64 0}

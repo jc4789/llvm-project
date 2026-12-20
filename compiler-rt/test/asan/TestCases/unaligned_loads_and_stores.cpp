@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -O0 %s -o %t
+// RUN: %clangxx_asan -O0 %s -o %t
 // RUN: not %run %t A 2>&1 | FileCheck --check-prefix=CHECK-A %s
 // RUN: not %run %t B 2>&1 | FileCheck --check-prefix=CHECK-B %s
 // RUN: not %run %t C 2>&1 | FileCheck --check-prefix=CHECK-C %s

@@ -13,7 +13,7 @@
 #include "test_macros.h"
 
 TEST_DIAGNOSTIC_PUSH
-TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wprivate-header")
+TEST_CLANG_DIAGNOSTIC_IGNORED("-Wprivate-header")
 #include <__utility/small_buffer.h>
 TEST_DIAGNOSTIC_POP
 

@@ -100,7 +100,7 @@ public:
   /// text mode.
   ///
   /// \param IsVolatile Set to true to indicate that the contents of the file
-  /// can change outside the user's control, e.g. when libtsuki tries to parse
+  /// can change outside the user's control, e.g. when libclang tries to parse
   /// while the user is editing/updating the file or if the file is on an NFS.
   ///
   /// \param Alignment Set to indicate that the buffer should be aligned to at
@@ -128,7 +128,7 @@ public:
   /// MemoryBuffer.
   ///
   /// \param IsVolatile Set to true to indicate that the contents of the file
-  /// can change outside the user's control, e.g. when libtsuki tries to parse
+  /// can change outside the user's control, e.g. when libclang tries to parse
   /// while the user is editing/updating the file or if the file is on an NFS.
   ///
   /// \param Alignment Set to indicate that the buffer should be aligned to at

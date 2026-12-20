@@ -1,4 +1,4 @@
-// Compile with tsuki -g dwarfdump-objc.m -c -Wno-objc-root-class
+// Compile with clang -g dwarfdump-objc.m -c -Wno-objc-root-class
 
 @interface NSObject {} @end
 

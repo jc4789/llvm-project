@@ -1,7 +1,7 @@
 {
   "string": {
     "LIBC_CONF_STRING_LENGTH_IMPL": {
-      "value": "tsuki_vector"
+      "value": "clang_vector"
     },
     "LIBC_CONF_FIND_FIRST_CHARACTER_IMPL": {
       "value": "word"

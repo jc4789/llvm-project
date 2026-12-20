@@ -1,6 +1,6 @@
 // Test that thread local data is handled correctly after forking without
 // exec(). In this test leak checking is initiated from a non-main thread.
-// RUN: %tsukixx_lsan %s -o %t
+// RUN: %clangxx_lsan %s -o %t
 // RUN: %run %t 2>&1
 
 #include <assert.h>

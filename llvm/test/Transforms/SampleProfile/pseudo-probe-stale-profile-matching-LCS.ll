@@ -134,7 +134,7 @@ attributes #4 = { mustprogress nocallback nofree nosync nounwind willreturn }
 !llvm.ident = !{!9}
 !llvm.pseudo_probe_desc = !{!10, !11}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "tsuki version 19.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 19.0.0", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, debugInfoForProfiling: true, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "/home/", checksumkind: CSK_MD5, checksum: "be98aa946f37f0ad8d307c9121efe101")
 !2 = !{i32 7, !"Dwarf Version", i32 5}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -143,7 +143,7 @@ attributes #4 = { mustprogress nocallback nofree nosync nounwind willreturn }
 !6 = !{i32 7, !"PIE Level", i32 2}
 !7 = !{i32 7, !"uwtable", i32 2}
 !8 = !{i32 7, !"debug-info-assignment-tracking", i1 true}
-!9 = !{!"tsuki version 19.0.0"}
+!9 = !{!"clang version 19.0.0"}
 !10 = !{i64 -4364451034228175269, i64 1970329131941887, !"test_direct_call"}
 !11 = !{i64 -8563147518712133441, i64 1688922477484692, !"test_indirect_call"}
 !12 = distinct !DISubprogram(name: "test_direct_call", scope: !1, file: !1, line: 10, type: !13, scopeLine: 10, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !16)

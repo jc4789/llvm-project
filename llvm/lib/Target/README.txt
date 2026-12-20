@@ -485,7 +485,7 @@ int test() {
   foo(input);
 }
 
-Tsuki compiles this into:
+Clang compiles this into:
 
   call void @llvm.memset.p0i8.i64(i8* %tmp, i8 0, i64 64, i32 16, i1 false)
   %0 = getelementptr [8 x i64]* %input, i64 0, i64 0
@@ -719,7 +719,7 @@ f (unsigned long a, unsigned long b, unsigned long c)
   return ((a & (c - 1)) != 0) | ((b & (c - 1)) != 0);
 }
 Both should combine to ((a|b) & (c-1)) != 0.  Currently not optimized with
-"tsuki -emit-llvm-bc | opt -O3".
+"clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
@@ -731,7 +731,7 @@ void clear_pmd_range(unsigned long start, unsigned long end)
        f();
 }
 The expression should optimize to something like
-"!((start|end)&~PMD_MASK). Currently not optimized with "tsuki
+"!((start|end)&~PMD_MASK). Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
@@ -751,7 +751,7 @@ int f(int x, int y)
  return (abs(x)) >= 0;
 }
 This should optimize to x == INT_MIN. (With -fwrapv.)  Currently not
-optimized with "tsuki -emit-llvm-bc | opt -O3".
+optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
@@ -788,118 +788,118 @@ rshift_gt (unsigned int a)
 }
 
 All should simplify to a single comparison.  All of these are
-currently not optimized with "tsuki -emit-llvm-bc | opt
+currently not optimized with "clang -emit-llvm-bc | opt
 -O3".
 
 //===---------------------------------------------------------------------===//
 
 From GCC Bug 32605:
 int c(int* x) {return (char*)x+2 == (char*)x;}
-Should combine to 0.  Currently not optimized with "tsuki
+Should combine to 0.  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3" (although llc can optimize it).
 
 //===---------------------------------------------------------------------===//
 
 int a(unsigned b) {return ((b << 31) | (b << 30)) >> 31;}
 Should be combined to  "((b >> 1) | b) & 1".  Currently not optimized
-with "tsuki -emit-llvm-bc | opt -O3".
+with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 unsigned a(unsigned x, unsigned y) { return x | (y & 1) | (y & 2);}
-Should combine to "x | (y & 3)".  Currently not optimized with "tsuki
+Should combine to "x | (y & 3)".  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int a, int b, int c) {return (~a & c) | ((c|a) & b);}
 Should fold to "(~a & c) | (a & b)".  Currently not optimized with
-"tsuki -emit-llvm-bc | opt -O3".
+"clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int a,int b) {return (~(a|b))|a;}
-Should fold to "a|~b".  Currently not optimized with "tsuki
+Should fold to "a|~b".  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int a, int b) {return (a&&b) || (a&&!b);}
-Should fold to "a".  Currently not optimized with "tsuki -emit-llvm-bc
+Should fold to "a".  Currently not optimized with "clang -emit-llvm-bc
 | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int a, int b, int c) {return (a&&b) || (!a&&c);}
 Should fold to "a ? b : c", or at least something sane.  Currently not
-optimized with "tsuki -emit-llvm-bc | opt -O3".
+optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int a, int b, int c) {return (a&&b) || (a&&c) || (a&&b&&c);}
-Should fold to a && (b || c).  Currently not optimized with "tsuki
+Should fold to a && (b || c).  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int x) {return x | ((x & 8) ^ 8);}
-Should combine to x | 8.  Currently not optimized with "tsuki
+Should combine to x | 8.  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int x) {return x ^ ((x & 8) ^ 8);}
-Should also combine to x | 8.  Currently not optimized with "tsuki
+Should also combine to x | 8.  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int a(int x) {return ((x | -9) ^ 8) & x;}
-Should combine to x & -9.  Currently not optimized with "tsuki
+Should combine to x & -9.  Currently not optimized with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 unsigned a(unsigned a) {return a * 0x11111111 >> 28 & 1;}
 Should combine to "a * 0x88888888 >> 31".  Currently not optimized
-with "tsuki -emit-llvm-bc | opt -O3".
+with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 unsigned a(char* x) {if ((*x & 32) == 0) return b();}
-There's an unnecessary zext in the generated code with "tsuki
+There's an unnecessary zext in the generated code with "clang
 -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 unsigned a(unsigned long long x) {return 40 * (x >> 1);}
 Should combine to "20 * (((unsigned)x) & -2)".  Currently not
-optimized with "tsuki -emit-llvm-bc | opt -O3".
+optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int g(int x) { return (x - 10) < 0; }
 Should combine to "x <= 9" (the sub has nsw).  Currently not
-optimized with "tsuki -emit-llvm-bc | opt -O3".
+optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int g(int x) { return (x + 10) < 0; }
 Should combine to "x < -10" (the add has nsw).  Currently not
-optimized with "tsuki -emit-llvm-bc | opt -O3".
+optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 int f(int i, int j) { return i < j + 1; }
 int g(int i, int j) { return j > i - 1; }
 Should combine to "i <= j" (the add/sub has nsw).  Currently not
-optimized with "tsuki -emit-llvm-bc | opt -O3".
+optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
 unsigned f(unsigned x) { return ((x & 7) + 1) & 15; }
 The & 15 part should be optimized away, it doesn't change the result. Currently
-not optimized with "tsuki -emit-llvm-bc | opt -O3".
+not optimized with "clang -emit-llvm-bc | opt -O3".
 
 //===---------------------------------------------------------------------===//
 
@@ -994,7 +994,7 @@ void find_match() {
               winner =i;
 }
 
-Compiles into (with tsuki TBAA):
+Compiles into (with clang TBAA):
 
 for.body:                                         ; preds = %for.inc, %bb.nph
   %indvar = phi i64 [ 0, %bb.nph ], [ %indvar.next, %for.inc ]
@@ -1543,7 +1543,7 @@ int foo() {
 }
 
 This can be seen at:
-$ tsuki t.c -S -o - -mkernel -O0 -emit-llvm | opt -function-attrs -S
+$ clang t.c -S -o - -mkernel -O0 -emit-llvm | opt -function-attrs -S
 
 
 //===---------------------------------------------------------------------===//
@@ -1830,7 +1830,7 @@ we remove checking in code like
 
 //===---------------------------------------------------------------------===//
 
-tsuki -O3 currently compiles this code
+clang -O3 currently compiles this code
 
 int g(unsigned int a) {
   unsigned int c[100];
@@ -1870,7 +1870,7 @@ aggressively as malloc though.
 
 //===---------------------------------------------------------------------===//
 
-tsuki -O3 doesn't optimize this:
+clang -O3 doesn't optimize this:
 
 void f1(int* begin, int* end) {
   std::fill(begin, end, 0);
@@ -1880,7 +1880,7 @@ into a memset.  This is PR8942.
 
 //===---------------------------------------------------------------------===//
 
-tsuki -O3 -fno-exceptions currently compiles this code:
+clang -O3 -fno-exceptions currently compiles this code:
 
 void f(int N) {
   std::vector<int> v(N);
@@ -1940,7 +1940,7 @@ operands, just selected ones.
 
 //===---------------------------------------------------------------------===//
 
-tsuki -O3 -fno-exceptions currently compiles this code:
+clang -O3 -fno-exceptions currently compiles this code:
 
 void f(char* a, int n) {
   __builtin_memset(a, 0, n);
@@ -1978,7 +1978,7 @@ expected result if it is run from scratch on IR resulting from running indvars.
 
 //===---------------------------------------------------------------------===//
 
-tsuki -O3 -fno-exceptions currently compiles this code:
+clang -O3 -fno-exceptions currently compiles this code:
 
 struct S {
   unsigned short m1, m2;
@@ -1996,14 +1996,14 @@ S is only 6 bytes, but each element is 8 byte-aligned. We generate a loop and
 a memset.
 
 In order to handle this we have to:
-  A) Teach tsuki to generate metadata for memsets of structs that have holes in
+  A) Teach clang to generate metadata for memsets of structs that have holes in
      them.
-  B) Teach tsuki to use such a memset for zero init of this struct (since it has
+  B) Teach clang to use such a memset for zero init of this struct (since it has
      a hole), instead of doing elementwise zeroing.
 
 //===---------------------------------------------------------------------===//
 
-tsuki -O3 currently compiles this code:
+clang -O3 currently compiles this code:
 
 extern const int magic;
 double f() { return 0.0 * magic; }
@@ -2050,7 +2050,7 @@ transform the fmul to 0.0, and then the fadd to 2.0.
 
 We should enhance memcpy/memcpy/memset to allow a metadata node on them
 indicating that some bytes of the transfer are undefined.  This is useful for
-frontends like tsuki when lowering struct copies, when some elements of the
+frontends like clang when lowering struct copies, when some elements of the
 struct are undefined.  Consider something like this:
 
 struct x {
@@ -2067,7 +2067,7 @@ struct x testfunc() {
 }
 
 We currently compile this to:
-$ tsuki t.c -S -o - -O0 -emit-llvm | opt -sroa -S
+$ clang t.c -S -o - -O0 -emit-llvm | opt -sroa -S
 
 
 %struct.x = type { i8, [4 x i32] }

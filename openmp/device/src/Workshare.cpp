@@ -45,7 +45,7 @@ struct DynamicScheduleTracker {
 #define LAST_CHUNK 2
 
 // TODO: This variable is a hack inherited from the old runtime.
-[[tsuki::loader_uninitialized]] static Local<uint64_t> Cnt;
+[[clang::loader_uninitialized]] static Local<uint64_t> Cnt;
 
 template <typename T, typename ST> struct omptarget_nvptx_LoopSupport {
   ////////////////////////////////////////////////////////////////////////////////
@@ -76,7 +76,7 @@ template <typename T, typename ST> struct omptarget_nvptx_LoopSupport {
     stride = numberOfEntities * chunk;
     lb = lb + entityId * chunk;
     T inputUb = ub;
-    ub = lb + chunk - 1; // Tsuki uses i <= ub
+    ub = lb + chunk - 1; // Clang uses i <= ub
     // Say ub' is the beginning of the last chunk. Then who ever has a
     // lower bound plus a multiple of the increment equal to ub' is
     // the last one.
@@ -105,7 +105,7 @@ template <typename T, typename ST> struct omptarget_nvptx_LoopSupport {
     }
 
     T inputUb = ub;
-    ub = lb + chunk - 1; // Tsuki uses i <= ub
+    ub = lb + chunk - 1; // Clang uses i <= ub
     last = lb <= inputUb && inputUb <= ub;
     stride = loopSize; // make sure we only do 1 chunk per warp
   }
@@ -354,7 +354,7 @@ template <typename T, typename ST> struct omptarget_nvptx_LoopSupport {
                               T loopUpperBound) {
     T N = NextIter();
     lb = loopLowerBound + N * chunkSize;
-    ub = lb + chunkSize - 1; // Tsuki uses i <= ub
+    ub = lb + chunkSize - 1; // Clang uses i <= ub
 
     // 3 result cases:
     //  a. lb and ub < loopUpperBound --> NOT_FINISHED
@@ -399,7 +399,7 @@ template <typename T, typename ST> struct omptarget_nvptx_LoopSupport {
       // not finished, save current bounds
       ST chunk = DST->Chunk;
       *plower = myLb;
-      T myUb = myLb + chunk - 1; // Tsuki uses i <= ub
+      T myUb = myLb + chunk - 1; // Clang uses i <= ub
       if (myUb > ub)
         myUb = ub;
       *pupper = myUb;
@@ -456,7 +456,7 @@ template <typename T, typename ST> struct omptarget_nvptx_LoopSupport {
 //
 //  __kmpc_dispatch_deinit
 //
-[[tsuki::loader_uninitialized]] static Local<DynamicScheduleTracker **>
+[[clang::loader_uninitialized]] static Local<DynamicScheduleTracker **>
     ThreadDST;
 
 // Create a new DST, link the current one, and define the new as current.
@@ -925,7 +925,7 @@ public:
 } // namespace ompx
 
 #define OMP_LOOP_ENTRY(BW, TY)                                                 \
-  [[gnu::flatten, tsuki::always_inline]] void                                  \
+  [[gnu::flatten, clang::always_inline]] void                                  \
   __kmpc_distribute_for_static_loop##BW(                                       \
       IdentTy *loc, void (*fn)(TY, void *), void *arg, TY num_iters,           \
       TY num_threads, TY block_chunk, TY thread_chunk,                         \
@@ -934,14 +934,14 @@ public:
         loc, fn, arg, num_iters, num_threads, block_chunk, thread_chunk,       \
         one_iteration_per_thread);                                             \
   }                                                                            \
-  [[gnu::flatten, tsuki::always_inline]] void                                  \
+  [[gnu::flatten, clang::always_inline]] void                                  \
   __kmpc_distribute_static_loop##BW(IdentTy *loc, void (*fn)(TY, void *),      \
                                     void *arg, TY num_iters, TY block_chunk,   \
                                     uint8_t one_iteration_per_thread) {        \
     ompx::StaticLoopChunker<TY>::Distribute(                                   \
         loc, fn, arg, num_iters, block_chunk, one_iteration_per_thread);       \
   }                                                                            \
-  [[gnu::flatten, tsuki::always_inline]] void __kmpc_for_static_loop##BW(      \
+  [[gnu::flatten, clang::always_inline]] void __kmpc_for_static_loop##BW(      \
       IdentTy *loc, void (*fn)(TY, void *), void *arg, TY num_iters,           \
       TY num_threads, TY thread_chunk, uint8_t one_iteration_per_thread) {     \
     ompx::StaticLoopChunker<TY>::For(loc, fn, arg, num_iters, num_threads,     \

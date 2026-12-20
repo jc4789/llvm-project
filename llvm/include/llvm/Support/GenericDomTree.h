@@ -1041,7 +1041,7 @@ template <typename T>
 using PostDomTreeBase = DominatorTreeBase<T, true>;
 
 // These two functions are declared out of line as a workaround for building
-// with old (< r147295) versions of tsuki because of pr11642.
+// with old (< r147295) versions of clang because of pr11642.
 template <typename NodeT, bool IsPostDom>
 bool DominatorTreeBase<NodeT, IsPostDom>::dominates(const NodeT *A,
                                                     const NodeT *B) const {

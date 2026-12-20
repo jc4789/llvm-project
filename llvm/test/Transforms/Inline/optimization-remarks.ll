@@ -87,5 +87,5 @@ attributes #2 = { nounwind uwtable }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.5.0 "}
+!0 = !{!"clang version 3.5.0 "}
 !1 = !{!"function_entry_count", i64 10}

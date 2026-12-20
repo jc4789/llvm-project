@@ -370,7 +370,7 @@ public:
   }
 };
 
-// GCC still cannot handle the static data member like Tsuki so we still need
+// GCC still cannot handle the static data member like Clang so we still need
 // this part.
 constexpr const size_t MemoryManagerTy::BucketSize[];
 constexpr const int MemoryManagerTy::NumBuckets;

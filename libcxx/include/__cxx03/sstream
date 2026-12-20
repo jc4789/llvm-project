@@ -10,7 +10,7 @@
 #ifndef _LIBCPP___CXX03_SSTREAM
 #define _LIBCPP___CXX03_SSTREAM
 
-// tsuki-format off
+// clang-format off
 
 /*
     sstream synopsis [sstream.syn]
@@ -310,7 +310,7 @@ typedef basic_stringstream<wchar_t> wstringstream;
 
 */
 
-// tsuki-format on
+// clang-format on
 
 #include <__cxx03/__config>
 #include <__cxx03/__fwd/sstream.h>

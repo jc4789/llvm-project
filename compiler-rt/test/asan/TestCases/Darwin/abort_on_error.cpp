@@ -1,7 +1,7 @@
 // Check that with empty ASAN_OPTIONS, ASan reports on OS X actually crash
 // the process (abort_on_error=1). See also Linux/abort_on_error.cpp.
 
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 
 // Intentionally don't inherit the default ASAN_OPTIONS.
 // RUN: env ASAN_OPTIONS="" not --crash %run %t 2>&1 | FileCheck %s

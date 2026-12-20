@@ -32,7 +32,7 @@ class NSDictionarySyntheticTestCase(TestBase):
             + "-fno-constant-nsdictionary-literals",
         }
         # FIXME: Remove when flags are available upstream.
-        self.build(dictionary=disable_constant_classes, compiler="xcrun tsuki")
+        self.build(dictionary=disable_constant_classes, compiler="xcrun clang")
         self.run_tests()
 
     def run_tests(self):

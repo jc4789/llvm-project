@@ -4,7 +4,7 @@
 
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %tsuki %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -dwarf-5 %t1.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe --update-debug-sections --print-debug-info \
 # RUN:   --print-after-lowering -o %t.bolt | FileCheck %s
 
@@ -120,7 +120,7 @@ _start:                                 # @_start
 .Lstr_offsets_base0:
         .section        .debug_str,"MS",@progbits,1
 .Linfo_string0:
-        .asciz  "tsuki version 20.1.8 (CentOS 20.1.8-1.el9)" # string offset=0
+        .asciz  "clang version 20.1.8 (CentOS 20.1.8-1.el9)" # string offset=0
 .Linfo_string1:
         .asciz  "main.c"                        # string offset=43
 .Linfo_string2:
@@ -141,7 +141,7 @@ _start:                                 # @_start
 .Laddr_table_base0:
         .quad   .Lfunc_begin0
 .Ldebug_addr_end0:
-        .ident  "tsuki version 20.1.8 (CentOS 20.1.8-1.el9)"
+        .ident  "clang version 20.1.8 (CentOS 20.1.8-1.el9)"
         .section        ".note.GNU-stack","",@progbits
         .addrsig
         .section        .debug_line,"",@progbits

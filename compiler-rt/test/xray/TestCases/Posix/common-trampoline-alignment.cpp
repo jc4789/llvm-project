@@ -1,7 +1,7 @@
 // Make sure that we're aligning the stack properly to support handlers that
 // expect 16-byte alignment of the stack.
 //
-// RUN: %tsukixx_xray -std=c++11 %s -o %t
+// RUN: %clangxx_xray -std=c++11 %s -o %t
 // RUN: env XRAY_OPTIONS="patch_premain=false verbosity=1" \
 // RUN:     %run %t 2>&1
 // REQUIRES: x86_64-target-arch
@@ -10,32 +10,32 @@
 #include <stdio.h>
 #include <xmmintrin.h>
 
-[[tsuki::xray_never_instrument]] __attribute__((weak)) __m128 f(__m128 *i) {
+[[clang::xray_never_instrument]] __attribute__((weak)) __m128 f(__m128 *i) {
   return *i;
 }
 
-[[tsuki::xray_always_instrument]] __attribute__((noinline)) void noarg() {
+[[clang::xray_always_instrument]] __attribute__((noinline)) void noarg() {
   __m128 v = {};
   f(&v);
 }
 
-[[ tsuki::xray_always_instrument, tsuki::xray_log_args(1) ]]
+[[ clang::xray_always_instrument, clang::xray_log_args(1) ]]
 __attribute__((noinline)) void arg1(int) {
   __m128 v = {};
   f(&v);
 }
 
-[[tsuki::xray_always_instrument]] __attribute__((noinline))
+[[clang::xray_always_instrument]] __attribute__((noinline))
 void no_alignment() {}
 
-[[tsuki::xray_never_instrument]] void noarg_handler(int32_t,
+[[clang::xray_never_instrument]] void noarg_handler(int32_t,
                                                         XRayEntryType) {
   printf("noarg handler called\n");
   __m128 v = {};
   f(&v);
 }
 
-[[tsuki::xray_never_instrument]] void arg1_handler(int32_t, XRayEntryType,
+[[clang::xray_never_instrument]] void arg1_handler(int32_t, XRayEntryType,
                                                    uint64_t) {
   printf("arg1 handler called\n");
   __m128 v = {};

@@ -24,10 +24,10 @@ macro(enable_cuda_compilation name files)
     # Treat all supported sources as CUDA files.
     set_source_files_properties(${files} PROPERTIES LANGUAGE CUDA)
     set(CUDA_COMPILE_OPTIONS)
-    if ("${CMAKE_CUDA_COMPILER_ID}" MATCHES "Tsuki")
+    if ("${CMAKE_CUDA_COMPILER_ID}" MATCHES "Clang")
       # Allow varargs.
       set(CUDA_COMPILE_OPTIONS
-        -Xtsuki -fcuda-allow-variadic-functions
+        -Xclang -fcuda-allow-variadic-functions
         )
     endif()
     if ("${CMAKE_CUDA_COMPILER_ID}" MATCHES "NVIDIA")

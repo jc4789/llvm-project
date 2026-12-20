@@ -10,18 +10,18 @@
 ## Generated from this C++ with llc -stop-after=livedebugvalues -simplify-mir:
 ## struct Base {
 ##   virtual int zz() { return x; }
-##   [[tsuki::noinline]]
+##   [[clang::noinline]]
 ##   virtual int v() { return zz(); }
 ##   int x;
 ## };
 ## struct Child: public Base {
-##   [[tsuki::noinline]]
+##   [[clang::noinline]]
 ##   virtual int v() { return x * 2; }
 ##   int x;
 ## };
 ##
-## [[tsuki::noinline]]
-## [[tsuki::disable_tail_calls]]
+## [[clang::noinline]]
+## [[clang::disable_tail_calls]]
 ## int foo(Base* b) {
 ##   return b->v();
 ## }
@@ -42,11 +42,11 @@
   !llvm.module.flags = !{!2, !3}
   !llvm.ident = !{!4}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 22.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
+  !0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 22.0.0git", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
   !1 = !DIFile(filename: "test.cpp", directory: "/")
   !2 = !{i32 7, !"Dwarf Version", i32 5}
   !3 = !{i32 2, !"Debug Info Version", i32 3}
-  !4 = !{!"tsuki version 22.0.0git"}
+  !4 = !{!"clang version 22.0.0git"}
   !5 = distinct !DISubprogram(name: "foo", linkageName: "_Z3fooP4Base", scope: !1, file: !1, line: 15, type: !6, scopeLine: 15, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0, retainedNodes: !11, keyInstructions: true)
   !6 = !DISubroutineType(types: !7)
   !7 = !{!8, !9}

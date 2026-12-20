@@ -19,7 +19,7 @@
 // std::basic_string::data is const util C++17
 // UNSUPPORTED: c++03, c++11, c++14
 
-// The protocol checked by this test is specific to Tsuki and compiler-rt
+// The protocol checked by this test is specific to Clang and compiler-rt
 // UNSUPPORTED: gcc
 
 #include <deque>

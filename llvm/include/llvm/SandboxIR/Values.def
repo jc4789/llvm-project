@@ -70,7 +70,7 @@ DEF_CONST(ConstantExpr, ConstantExpr)
 DEF_CONST(DSOLocalEquivalent, DSOLocalEquivalent)
 DEF_CONST(ConstantTokenNone, ConstantTokenNone)
 
-// tsuki-format off
+// clang-format off
 //        ClassID,        Opcode(s),          Class
 DEF_INSTR(Opaque,         OP(Opaque),         OpaqueInst)
 DEF_INSTR(ExtractElement, OP(ExtractElement), ExtractElementInst)
@@ -146,7 +146,7 @@ DEF_INSTR(Unreachable,    OP(Unreachable),    UnreachableInst)
 DEF_INSTR(ICmp,           OP(ICmp),          FCmpInst)
 DEF_INSTR(FCmp,           OP(FCmp),          ICmpInst)
 
-// tsuki-format on
+// clang-format on
 
 // Undefine all internally defined macros.
 

@@ -6,9 +6,9 @@ matrix:
   include:
     - os: osx
       osx_image: xcode10.1
-      compiler: tsuki
+      compiler: clang
     - os: linux
-      compiler: tsuki
+      compiler: clang
     - os: linux
       compiler: gcc
 

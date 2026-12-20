@@ -144,7 +144,7 @@ f2:                                     # @f2
 	.quad	0
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git 0bed7905ad3c677cb2b95c3a7a6f929d4d679510)" # string offset=0
+	.asciz	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git 0bed7905ad3c677cb2b95c3a7a6f929d4d679510)" # string offset=0
 .Linfo_string1:
 	.asciz	"test.c"                        # string offset=101
 .Linfo_string2:
@@ -153,7 +153,7 @@ f2:                                     # @f2
 	.asciz	"f1"                            # string offset=151
 .Linfo_string4:
 	.asciz	"f2"                            # string offset=154
-	.ident	"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git 0bed7905ad3c677cb2b95c3a7a6f929d4d679510)"
+	.ident	"clang version 14.0.0 (git@github.com:llvm/llvm-project.git 0bed7905ad3c677cb2b95c3a7a6f929d4d679510)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

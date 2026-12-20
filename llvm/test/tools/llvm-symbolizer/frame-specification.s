@@ -4,7 +4,7 @@
 // RUN: echo 'FRAME %t.o 4' | llvm-symbolizer | FileCheck %s
 
 // Built from the following source with
-// tsuki -target aarch64-linux-android -O3 -g -S
+// clang -target aarch64-linux-android -O3 -g -S
 //
 // class A {
 //   static void f();
@@ -52,7 +52,7 @@ _ZN1A1fEv:                              // @_ZN1A1fEv
                                         // -- End function
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git 092ef9c6cf4678d2b8df7738110ecd405fe1fe3d)" // string offset=0
+	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git 092ef9c6cf4678d2b8df7738110ecd405fe1fe3d)" // string offset=0
 .Linfo_string1:
 	.asciz	"/tmp/dbg.cc"           // string offset=101
 .Linfo_string2:
@@ -274,7 +274,7 @@ _ZN1A1fEv:                              // @_ZN1A1fEv
 	.byte	4                       // DW_AT_byte_size
 	.byte	0                       // End Of Children Mark
 .Ldebug_info_end0:
-	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git 092ef9c6cf4678d2b8df7738110ecd405fe1fe3d)"
+	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git 092ef9c6cf4678d2b8df7738110ecd405fe1fe3d)"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

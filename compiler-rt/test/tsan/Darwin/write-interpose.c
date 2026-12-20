@@ -1,8 +1,8 @@
 // Test that dylibs interposing write, and then calling functions intercepted
 // by TSan don't deadlock (self-lock)
 
-// RUN: %tsuki_tsan %s -o %t
-// RUN: %tsuki_tsan %s -o %t.dylib -fno-sanitize=thread -dynamiclib -DSHARED_LIB
+// RUN: %clang_tsan %s -o %t
+// RUN: %clang_tsan %s -o %t.dylib -fno-sanitize=thread -dynamiclib -DSHARED_LIB
 
 // Note that running the below command with out `lock_during_write` should
 // deadlock (self-lock)

@@ -1,8 +1,8 @@
-// RUN: %tsuki_hwasan %s -o %t
+// RUN: %clang_hwasan %s -o %t
 // RUN: %run %t
-// RUN: %tsuki_hwasan -O1 %s -o %t
+// RUN: %clang_hwasan -O1 %s -o %t
 // RUN: %run %t
-// RUN: %tsuki_hwasan -O1 -mllvm --aarch64-enable-global-isel-at-O=1 %s -o %t
+// RUN: %clang_hwasan -O1 -mllvm --aarch64-enable-global-isel-at-O=1 %s -o %t
 // RUN: %run %t
 // REQUIRES: aarch64-target-arch || riscv64-target-arch
 

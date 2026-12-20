@@ -6705,7 +6705,7 @@ SDValue DAGTypeLegalizer::PromoteIntOp_INSERT_SUBVECTOR(SDNode *N) {
   return DAG.getAnyExtOrTrunc(Ext, dl, N->getValueType(0));
 }
 
-// FIXME: We wouldn't need this if tsuki could promote short integers
+// FIXME: We wouldn't need this if clang could promote short integers
 // that are arguments to FAKE_USE.
 SDValue DAGTypeLegalizer::PromoteIntOp_FAKE_USE(SDNode *N) {
   SDLoc dl(N);

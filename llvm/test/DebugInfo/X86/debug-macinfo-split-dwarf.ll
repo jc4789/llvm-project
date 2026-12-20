@@ -18,11 +18,11 @@
 ;CHECK-NEXT:    DW_MACINFO_end_file
 ;CHECK-NEXT:  DW_MACINFO_end_file
 ;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __llvm__ 1
-;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __tsuki__ 1
-;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __tsuki_major__ 10
-;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __tsuki_minor__ 0
-;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __tsuki_patchlevel__ 0
-;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __tsuki_version__ 10.0.0
+;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __clang__ 1
+;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __clang_major__ 10
+;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __clang_minor__ 0
+;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __clang_patchlevel__ 0
+;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __clang_version__ 10.0.0
 ;CHECK-NEXT:  DW_MACINFO_define - lineno: 0 macro: __GNUC__ 4
 
 ; ModuleID = 'debug-macro-split-dwarf.c'
@@ -44,7 +44,7 @@ attributes #1 = { nounwind readnone speculatable willreturn }
 !llvm.module.flags = !{!21, !22, !23}
 !llvm.ident = !{!24}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 10.0.0", isOptimized: false, runtimeVersion: 0, splitDebugFilename: "debug-macro-split-dwarf.dwo", emissionKind: FullDebug, enums: !2, macros: !3, nameTableKind: GNU)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 10.0.0", isOptimized: false, runtimeVersion: 0, splitDebugFilename: "debug-macro-split-dwarf.dwo", emissionKind: FullDebug, enums: !2, macros: !3, nameTableKind: GNU)
 !1 = !DIFile(filename: "debug-macro-split-dwarf.c", directory: "/", checksumkind: CSK_MD5, checksum: "e74d0fa8f714535c1bac6da2ffbbd898")
 !2 = !{}
 !3 = !{!4, !14, !15, !16, !17, !18, !19, !20}
@@ -59,16 +59,16 @@ attributes #1 = { nounwind readnone speculatable willreturn }
 !12 = !{!13}
 !13 = !DIMacro(type: DW_MACINFO_define, line: 1, name: "define_2", value: "14")
 !14 = !DIMacro(type: DW_MACINFO_define, name: "__llvm__", value: "1")
-!15 = !DIMacro(type: DW_MACINFO_define, name: "__tsuki__", value: "1")
-!16 = !DIMacro(type: DW_MACINFO_define, name: "__tsuki_major__", value: "10")
-!17 = !DIMacro(type: DW_MACINFO_define, name: "__tsuki_minor__", value: "0")
-!18 = !DIMacro(type: DW_MACINFO_define, name: "__tsuki_patchlevel__", value: "0")
-!19 = !DIMacro(type: DW_MACINFO_define, name: "__tsuki_version__", value: "10.0.0")
+!15 = !DIMacro(type: DW_MACINFO_define, name: "__clang__", value: "1")
+!16 = !DIMacro(type: DW_MACINFO_define, name: "__clang_major__", value: "10")
+!17 = !DIMacro(type: DW_MACINFO_define, name: "__clang_minor__", value: "0")
+!18 = !DIMacro(type: DW_MACINFO_define, name: "__clang_patchlevel__", value: "0")
+!19 = !DIMacro(type: DW_MACINFO_define, name: "__clang_version__", value: "10.0.0")
 !20 = !DIMacro(type: DW_MACINFO_define, name: "__GNUC__", value: "4")
 !21 = !{i32 7, !"Dwarf Version", i32 4}
 !22 = !{i32 2, !"Debug Info Version", i32 3}
 !23 = !{i32 1, !"wchar_size", i32 4}
-!24 = !{!"tsuki version 10.0.0 "}
+!24 = !{!"clang version 10.0.0 "}
 !25 = distinct !DISubprogram(name: "foo", scope: !1, file: !1, line: 4, type: !26, scopeLine: 4, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !2)
 !26 = !DISubroutineType(types: !27)
 !27 = !{null}

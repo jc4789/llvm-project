@@ -130,5 +130,5 @@ target(liblldb_type, "liblldb") {
   }
 
   # XXX liblldb.exports or liblldb-private.expoorts
-  # XXX dep on tsuki resource directory
+  # XXX dep on clang resource directory
 }

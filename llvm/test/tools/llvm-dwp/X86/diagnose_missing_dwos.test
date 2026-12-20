@@ -11,7 +11,7 @@ RUN: not llvm-dwp -e main -o /dev/null 2>&1 | FileCheck -DMSG=%errc_ENOENT %s --
 
 Build commands for the test binaries:
 
-tsuki++ -Xtsuki -fdebug-compilation-dir -Xtsuki "./" -g -O0 -gsplit-dwarf a.cpp b.cpp -o main
+clang++ -Xclang -fdebug-compilation-dir -Xclang "./" -g -O0 -gsplit-dwarf a.cpp b.cpp -o main
 
 sources:
 a.cpp:

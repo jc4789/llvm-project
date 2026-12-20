@@ -1,6 +1,6 @@
 // REQUIRES: lto
 
-// RUN: %tsuki_lto_safestack %s -o %t
+// RUN: %clang_lto_safestack %s -o %t
 // RUN: %run %t
 
 // Test that safe stack works with LTO.

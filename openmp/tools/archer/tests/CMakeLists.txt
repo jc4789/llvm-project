@@ -4,7 +4,7 @@ include(CheckLibraryExists)
 
 # When using libgcc, -latomic may be needed for atomics
 # (but when using compiler-rt, the atomics will be built-in)
-# Note: we can not check for __atomic_load because tsuki treats it
+# Note: we can not check for __atomic_load because clang treats it
 # as special built-in and that breaks CMake checks
 check_function_exists(__atomic_load_1 LIBARCHER_HAVE_BUILTIN_ATOMIC)
 if(NOT LIBARCHER_HAVE_BUILTIN_ATOMIC)

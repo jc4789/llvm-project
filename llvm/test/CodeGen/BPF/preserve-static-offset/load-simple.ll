@@ -21,7 +21,7 @@
 ;    }
 ;
 ; Compilation flag:
-;   tsuki -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
+;   clang -cc1 -O2 -triple bpf -S -emit-llvm -disable-llvm-passes -o - \
 ;       | opt -passes=function(sroa) -S -o -
 
 %struct.foo = type { i32, i32 }
@@ -63,7 +63,7 @@ attributes #2 = { nocallback nofree nosync nounwind speculatable willreturn memo
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki"}
+!1 = !{!"clang"}
 !2 = !{!3, !4, i64 4}
 !3 = !{!"foo", !4, i64 0, !4, i64 4}
 !4 = !{!"int", !5, i64 0}

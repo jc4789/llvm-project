@@ -6,7 +6,7 @@
 // section is "2*sizeof(void*)" because there's one ifunc in the entire program.
 //
 // REQUIRES: target={{.*aix.*}}
-// RUN: %tsuki_builtins %s %librt -fno-integrated-as -o a.out
+// RUN: %clang_builtins %s %librt -fno-integrated-as -o a.out
 // RUN: llvm-nm -Xany --numeric-sort a.out | \
 // RUN:   FileCheck %s %if target-is-powerpc64 %{ --check-prefix=CHECK64 %} \
 // RUN:                %else %{ --check-prefix=CHECK %}

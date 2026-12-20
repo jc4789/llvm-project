@@ -56,4 +56,4 @@ cleanup.1072:                                     ; preds = %for.cond
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.8.0 (trunk 250010) (llvm/trunk 250018)"}
+!0 = !{!"clang version 3.8.0 (trunk 250010) (llvm/trunk 250018)"}

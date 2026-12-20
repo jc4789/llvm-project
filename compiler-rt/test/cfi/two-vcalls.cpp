@@ -1,4 +1,4 @@
-// RUN: %tsukixx_cfi_diag -o %t %s
+// RUN: %clangxx_cfi_diag -o %t %s
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // This test checks that we don't generate two type checks,

@@ -1,8 +1,8 @@
 // Check interceptor.
-// RUN: %tsukixx -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // Inlined bsearch works even without interceptors.
-// RUN: %tsukixx -O2 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx -O2 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>
 #include <stdlib.h>

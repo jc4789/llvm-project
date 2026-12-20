@@ -16,5 +16,5 @@
 ; CHECK: ![[#MD2]] = !{!"cl_images", !"cl_khr_fp16"}
 ; CHECK: ![[#MD3]] = !{!"cl_images", !"cl_doubles"}
 ; CHECK: ![[#MD4]] = !{!"cl_images"}
-; CHECK: ![[#MD5]] = !{!"LLVM.org tsuki version 20.1.0"}
+; CHECK: ![[#MD5]] = !{!"LLVM.org clang version 20.1.0"}
 ; CHECK: ![[#MD6]] = !{i32 1, !"wchar_size", i32 4}

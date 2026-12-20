@@ -11,7 +11,7 @@
 ;   }
 ;
 ; Compilation flag:
-;   tsuki -target bpf -S -O2 -emit-llvm t.c -o t.ll
+;   clang -target bpf -S -O2 -emit-llvm t.c -o t.ll
 
 ; The goal of the test is to check that 'nomerge' attribute
 ; preserves two calls to 'foo' from merging.
@@ -48,4 +48,4 @@ attributes #2 = { nomerge nounwind }
 
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 7, !"frame-pointer", i32 2}
-!2 = !{!"tsuki version 17.0.0 (/home/eddy/work/llvm-project/tsuki bd66f4b1da304af8e5a890b3205ce6f3d76667ee)"}
+!2 = !{!"clang version 17.0.0 (/home/eddy/work/llvm-project/clang bd66f4b1da304af8e5a890b3205ce6f3d76667ee)"}

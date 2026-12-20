@@ -218,7 +218,7 @@ Extract all embedded offload images to see what's inside:
 
 .. code-block:: console
 
-  $ tsuki++ -fopenmp -fopenmp-targets=nvptx64,spirv64-intel app.cpp -o myapp
+  $ clang++ -fopenmp -fopenmp-targets=nvptx64,spirv64-intel app.cpp -o myapp
   $ llvm-offload-binary myapp
   # Output:
   # Extracted: myapp-nvptx64-nvidia-cuda-sm_70.0.bc
@@ -260,8 +260,8 @@ Create a fat binary from multiple device images:
 
 .. code-block:: console
 
-  $ tsuki++ -fopenmp -fopenmp-targets=nvptx64 --offload-device-only kernel.cpp -o kernel_nvptx.bc
-  $ tsuki++ -fopenmp -fopenmp-targets=spirv64-intel --offload-device-only kernel.cpp -o kernel_spirv.bc
+  $ clang++ -fopenmp -fopenmp-targets=nvptx64 --offload-device-only kernel.cpp -o kernel_nvptx.bc
+  $ clang++ -fopenmp -fopenmp-targets=spirv64-intel --offload-device-only kernel.cpp -o kernel_spirv.bc
   $ llvm-offload-binary -o bundle.bin \
       --image=file=kernel_nvptx.bc,triple=nvptx64,arch=sm_70 \
       --image=file=kernel_spirv.bc,triple=spirv64-intel
@@ -280,4 +280,4 @@ Extract images from one binary and rebundle with modifications:
 SEE ALSO
 --------
 
-:manpage:`tsuki(1)`, :manpage:`llvm-objdump(1)`, :manpage:`spirv-val(1)`, :manpage:`spirv-dis(1)`
+:manpage:`clang(1)`, :manpage:`llvm-objdump(1)`, :manpage:`spirv-val(1)`, :manpage:`spirv-dis(1)`

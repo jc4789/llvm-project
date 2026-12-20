@@ -940,8 +940,8 @@ Examples:
             print(f"  opt -passes=instrumentor \\")
             print(f"      -instrumentor-read-config-files={args.output} \\")
             print(f"      input.ll -S -o output.ll")
-            print(f"\nTo use with tsuki:")
-            print(f"  tsuki -mllvm -enable-instrumentor \\")
+            print(f"\nTo use with clang:")
+            print(f"  clang -mllvm -enable-instrumentor \\")
             print(f"        -mllvm -instrumentor-read-config-files={args.output} \\")
             print(f"        input.c -o output")
             return 0

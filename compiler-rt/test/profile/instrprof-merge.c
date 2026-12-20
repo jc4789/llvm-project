@@ -1,4 +1,4 @@
-// RUN: %tsuki_profgen -O2 -o %t %s
+// RUN: %clang_profgen -O2 -o %t %s
 // RUN: %run %t %t.profraw 1 1
 // RUN: llvm-profdata show --all-functions --counts %t.profraw  | FileCheck %s
 

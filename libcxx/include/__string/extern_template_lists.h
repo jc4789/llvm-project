@@ -15,7 +15,7 @@
 #  pragma GCC system_header
 #endif
 
-// tsuki-format off
+// clang-format off
 
 // We maintain multiple ABI lists:
 // - _LIBCPP_STRING_COMMON_EXTERN_TEMPLATE_LIST
@@ -89,6 +89,6 @@
   Func(basic_string<CharT>& basic_string<CharT>::__assign_no_alias<true>(const value_type*, size_type))                \
   Func(void basic_string<CharT>::__erase_external_with_move(size_type, size_type))
 
-// tsuki-format on
+// clang-format on
 
 #endif // _LIBCPP___STRING_EXTERN_TEMPLATE_LISTS_H

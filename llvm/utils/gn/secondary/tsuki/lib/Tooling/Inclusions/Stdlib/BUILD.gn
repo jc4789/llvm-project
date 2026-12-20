@@ -1,6 +1,0 @@
-static_library("Stdlib") {
-  output_name = "tsukiToolingInclusionsStdlib"
-  configs += [ "//llvm/utils/gn/build:tsuki_code" ]
-  deps = [ "//tsuki/lib/AST" ]
-  sources = [ "StandardLibrary.cpp" ]
-}

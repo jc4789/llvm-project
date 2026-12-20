@@ -117,11 +117,11 @@ BundledRetainClaimRVs::~BundledRetainClaimRVs() {
       //
       // UnsafeClaimRV has a different RC contract entirely.
 
-      // Find the tsuki.arc.attachedcall bundle, and rewrite its operand.
+      // Find the clang.arc.attachedcall bundle, and rewrite its operand.
       if (UseClaimRV) {
         for (auto OBI : CB->bundle_op_infos()) {
           auto OBU = CB->operandBundleFromBundleOpInfo(OBI);
-          if (OBU.getTagID() == LLVMContext::OB_tsuki_arc_attachedcall &&
+          if (OBU.getTagID() == LLVMContext::OB_clang_arc_attachedcall &&
               OBU.Inputs[0] == EP.get(ARCRuntimeEntryPointKind::RetainRV)) {
             CB->setOperand(OBI.Begin,
                            EP.get(ARCRuntimeEntryPointKind::ClaimRV));

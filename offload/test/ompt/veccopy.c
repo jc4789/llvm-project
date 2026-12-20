@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// tsuki-format on
+// clang-format on
 
 /*
  * Example OpenMP program that registers non-EMI callbacks
@@ -53,7 +53,7 @@ int main() {
   return rc;
 }
 
-// tsuki-format off
+// clang-format off
 /// CHECK: Callback Init:
 /// CHECK: Callback Load:
 /// CHECK: Callback Target: target_id=[[TARGET_ID:[0-9]+]] kind=ompt_target endpoint=ompt_scope_begin device_num=[[DEVICE_NUM:[0-9]+]]

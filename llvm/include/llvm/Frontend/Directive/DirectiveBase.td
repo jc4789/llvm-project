@@ -103,8 +103,8 @@ class Clause<list<Spelling> ss> {
   // Spellings of the clause.
   list<Spelling> spellings = ss;
 
-  // Optional class holding value of the clause in tsuki AST.
-  string tsukiClass = "";
+  // Optional class holding value of the clause in clang AST.
+  string clangClass = "";
 
   // Optional class holding value of the clause in flang AST.
   string flangClass = "";
@@ -144,8 +144,8 @@ class Clause<list<Spelling> ss> {
   bit isPrefixOptional = true;
 
   // When necessary because it isn't covered by rules, the name used in the
-  // clause in the tsuki::OpenACCClauseKind enum.
-  string tsukiAccSpelling = "";
+  // clause in the clang::OpenACCClauseKind enum.
+  string clangAccSpelling = "";
 }
 
 // Hold information about clause validity by version.

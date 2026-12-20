@@ -1,5 +1,5 @@
 add_lldb_unittest(SymbolFileDWARFTests
-  DWARFASTParserTsukiTests.cpp
+  DWARFASTParserClangTests.cpp
   DWARFDebugNamesIndexTest.cpp
   DWARFDIETest.cpp
   DWARFIndexCachingTest.cpp
@@ -18,7 +18,7 @@ add_lldb_unittest(SymbolFileDWARFTests
     lldbPluginObjectFilePECOFF
     lldbPluginSymbolFileDWARF
     lldbPluginSymbolFilePDB
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
     lldbPluginPlatformMacOSX
     lldbUtilityHelpers
     lldbSymbolHelpers

@@ -226,16 +226,16 @@ int main(int, char**)
     // direct-initialization as described in [over.match.ref] p. 1 b. 1:
     //
     // But the rvalue to lvalue reference binding isn't allowed according to
-    // [over.match.ref] despite Tsuki accepting it.
+    // [over.match.ref] despite Clang accepting it.
     test_is_constructible<int&, ExplicitTo<int&>>();
-#ifndef TEST_COMPILER_TSUKI
+#ifndef TEST_COMPILER_CLANG
     test_is_not_constructible<const int&, ExplicitTo<int&&>>();
 #endif
 
     static_assert(std::is_constructible<int&&, ExplicitTo<int&&>>::value, "");
 
-#ifdef __tsuki__
-    // FIXME Tsuki and GCC disagree on the validity of this expression.
+#ifdef __clang__
+    // FIXME Clang and GCC disagree on the validity of this expression.
     test_is_constructible<const int&, ExplicitTo<int>>();
     static_assert(std::is_constructible<int&&, ExplicitTo<int>>::value, "");
 #else

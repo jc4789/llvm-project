@@ -30,7 +30,7 @@ inline bool Check(MCDisassembler::DecodeStatus &Out,
 // Extracts a given span of bits from the instruction bits and return it as an
 // integer.
 template <typename IntType>
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 __declspec(noinline)
 #endif
 inline std::enable_if_t<std::is_integral_v<IntType>, IntType>

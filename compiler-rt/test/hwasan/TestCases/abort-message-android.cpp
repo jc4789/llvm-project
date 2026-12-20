@@ -1,5 +1,5 @@
-// RUN: %tsukixx_hwasan -DERR=1 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_hwasan -DERR=2 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_hwasan -DERR=1 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_hwasan -DERR=2 %s -o %t && not %run %t 2>&1 | FileCheck %s
 // REQUIRES: android
 
 #include <stdlib.h>

@@ -31,7 +31,7 @@
 ; LIST2-NOT: .section	foo_section,"ax",@progbits,unique,3
 
 ;; Source to generate the IR:
-;; #pragma tsuki section text = "foo_section"
+;; #pragma clang section text = "foo_section"
 ;; int foo(int n) {
 ;;   if (n < 0)
 ;;     exit(-1);

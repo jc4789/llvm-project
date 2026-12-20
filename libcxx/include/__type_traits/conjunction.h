@@ -51,7 +51,7 @@ struct _LIBCPP_NO_SPECIALIZATIONS conjunction : true_type {};
 
 _LIBCPP_DIAGNOSTIC_PUSH
 #  if __has_warning("-Winvalid-specialization")
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Winvalid-specialization")
 #  endif
 template <class _Arg>
 struct conjunction<_Arg> : _Arg {};

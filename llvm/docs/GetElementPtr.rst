@@ -78,7 +78,7 @@ therefore, be indexed and requires an index operand. Consider this example:
   ...
   munge(Array);
 
-In this "C" example, the front end compiler (Tsuki) will generate three GEP
+In this "C" example, the front end compiler (Clang) will generate three GEP
 instructions for the three indices through "P" in the assignment statement.  The
 function argument ``P`` will be the second operand of each of these GEP
 instructions.  The third operand indexes through that pointer.  The fourth

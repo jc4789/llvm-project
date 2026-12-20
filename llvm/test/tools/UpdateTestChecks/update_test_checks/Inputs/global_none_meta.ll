@@ -28,6 +28,6 @@ attributes #0 = { convergent noinline nounwind "no-trapping-math"="true" "stack-
 !0 = !{i32 1, !"wchar_size", i32 4}
 !1 = !{i32 2, i32 0}
 !2 = !{i32 1, i32 0}
-!3 = !{!"tsuki version 20.0.0git"}
+!3 = !{!"clang version 20.0.0git"}
 !4 = !{}
 

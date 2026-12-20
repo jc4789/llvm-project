@@ -1,4 +1,4 @@
-// RUN: %tsuki_scudo %s -o %t
+// RUN: %clang_scudo %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 // Tests that the allocator stats printing function exists and outputs

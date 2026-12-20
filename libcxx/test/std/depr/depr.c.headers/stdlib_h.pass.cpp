@@ -77,7 +77,7 @@ struct has_abs : decltype(has_abs_imp<T>(0)) {};
 
 void test_abs() {
   TEST_DIAGNOSTIC_PUSH
-  TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wabsolute-value")
+  TEST_CLANG_DIAGNOSTIC_IGNORED("-Wabsolute-value")
   ASSERT_SAME_TYPE(float,       decltype(abs((float)0)));
   ASSERT_SAME_TYPE(double,      decltype(abs((double)0)));
   ASSERT_SAME_TYPE(long double, decltype(abs((long double)0)));

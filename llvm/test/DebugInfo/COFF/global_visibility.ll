@@ -35,7 +35,7 @@
 ; }
 ; -----------------------------------------------------------------------------
 ;
-; $ tsuki -S -emit-llvm -g -gcodeview global_visibility.cpp
+; $ clang -S -emit-llvm -g -gcodeview global_visibility.cpp
 ;
 ; NOTE: The scope for both DIGlobalVariable's named "nested_int" should refer
 ;       to the appropriate DILexicalBlock, not a DISubprogram.
@@ -205,7 +205,7 @@ attributes #2 = { nounwind readnone speculatable willreturn }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "global_int", linkageName: "?global_int@@3HA", scope: !2, file: !3, line: 1, type: !11, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 202f144bffd0be254a829924195e1b8ebabcbb79)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 11.0.0 (https://github.com/llvm/llvm-project.git 202f144bffd0be254a829924195e1b8ebabcbb79)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5, nameTableKind: None)
 !3 = !DIFile(filename: "a.cpp", directory: "F:\\llvm-project\\__test", checksumkind: CSK_MD5, checksum: "66a5399777dc9d37656fb00438bca542")
 !4 = !{}
 !5 = !{!0, !19, !29}
@@ -247,7 +247,7 @@ attributes #2 = { nounwind readnone speculatable willreturn }
 !41 = !{i32 2, !"Debug Info Version", i32 3}
 !42 = !{i32 1, !"wchar_size", i32 2}
 !43 = !{i32 7, !"PIC Level", i32 2}
-!44 = !{!"tsuki version 11.0.0 (https://github.com/llvm/llvm-project.git 202f144bffd0be254a829924195e1b8ebabcbb79)"}
+!44 = !{!"clang version 11.0.0 (https://github.com/llvm/llvm-project.git 202f144bffd0be254a829924195e1b8ebabcbb79)"}
 !45 = !DILocation(line: 18, scope: !46)
 !46 = distinct !DILexicalBlock(scope: !8, file: !3, line: 16)
 !47 = !DILocation(line: 20, scope: !8)

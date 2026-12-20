@@ -16,7 +16,7 @@
 ##   return 123;
 ## }
 ##
-## tsuki++ --target=i386-linux-gnu test.cpp -g -O2 -std=c++11 -S -o test.s 
+## clang++ --target=i386-linux-gnu test.cpp -g -O2 -std=c++11 -S -o test.s 
 
 	.text
 	.file	"test.cpp"
@@ -129,7 +129,7 @@ main:                                   # @main
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 13.0.0"
+	.asciz	"clang version 13.0.0"
 .Linfo_string1:
 	.asciz	"test.cpp"
 .Linfo_string2:
@@ -138,7 +138,7 @@ main:                                   # @main
 	.asciz	"main"
 .Linfo_string4:
 	.asciz	"int"
-	.ident	"tsuki version 13.0.0"
+	.ident	"clang version 13.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

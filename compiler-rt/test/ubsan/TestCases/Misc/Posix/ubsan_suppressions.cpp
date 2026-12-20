@@ -1,5 +1,5 @@
 // Test that we use the suppressions from __ubsan_default_suppressions.
-// RUN: %tsukixx -fsanitize=integer -fsanitize-recover=integer -g0 %s -o %t
+// RUN: %clangxx -fsanitize=integer -fsanitize-recover=integer -g0 %s -o %t
 // RUN: %env_ubsan_opts=halt_on_error=1 %run %t
 
 // Suppression by symbol name requires the compiler-rt runtime to be able to

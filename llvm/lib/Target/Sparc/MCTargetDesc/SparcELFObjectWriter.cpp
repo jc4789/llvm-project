@@ -91,7 +91,7 @@ unsigned SparcELFObjectWriter::getRelocType(const MCFixup &Fixup,
     }
   }
 
-  // tsuki-format off
+  // clang-format off
   switch(Fixup.getKind()) {
   default:
     llvm_unreachable("Unimplemented fixup -> relocation");
@@ -111,7 +111,7 @@ unsigned SparcELFObjectWriter::getRelocType(const MCFixup &Fixup,
       return ELF::R_SPARC_GOT13;
     return ELF::R_SPARC_13;
   }
-  // tsuki-format on
+  // clang-format on
 
   return ELF::R_SPARC_NONE;
 }

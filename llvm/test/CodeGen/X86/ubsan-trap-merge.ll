@@ -4,11 +4,11 @@
 ; This test shows that ubsantrap can, in the absence of nomerge, be merged by
 ; the backend into a single ud1 instruction (thus making debugging difficult).
 ;
-; The LLVM IR was generated from tsuki/test/CodeGen/ubsan-trap-merge.c with
+; The LLVM IR was generated from clang/test/CodeGen/ubsan-trap-merge.c with
 ; 'nomerge' manually removed from ubsantraps.
 ;
-; ModuleID = '../tsuki/test/CodeGen/ubsan-trap-merge.c'
-source_filename = "../tsuki/test/CodeGen/ubsan-trap-merge.c"
+; ModuleID = '../clang/test/CodeGen/ubsan-trap-merge.c'
+source_filename = "../clang/test/CodeGen/ubsan-trap-merge.c"
 target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -176,5 +176,5 @@ attributes #4 = { noreturn nounwind }
 !1 = !{i32 8, !"PIC Level", i32 2}
 !2 = !{i32 7, !"PIE Level", i32 2}
 !3 = !{i32 7, !"uwtable", i32 2}
-!4 = !{!"tsuki version 20.0.0git (https://github.com/llvm/llvm-project.git fe3c23b439b9a2d00442d9bc6a4ca86f73066a3d)"}
+!4 = !{!"clang version 20.0.0git (https://github.com/llvm/llvm-project.git fe3c23b439b9a2d00442d9bc6a4ca86f73066a3d)"}
 !5 = !{}

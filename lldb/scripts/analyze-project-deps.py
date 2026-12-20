@@ -33,7 +33,7 @@ inc_dir = os.path.join(lldb_root, "include")
 
 src_map = {}
 
-include_regex = re.compile('#include "((lldb|Plugins|tsuki)(.*/)+).*"')
+include_regex = re.compile('#include "((lldb|Plugins|clang)(.*/)+).*"')
 
 
 def is_sublist(small, big):
@@ -125,7 +125,7 @@ def expand(path_queue, path_lengths, cycles, src_map):
         last_component = cur_path[-1]
 
         for item in src_map.get(last_component, []):
-            if item.startswith("tsuki"):
+            if item.startswith("clang"):
                 continue
 
             if item in cur_path:

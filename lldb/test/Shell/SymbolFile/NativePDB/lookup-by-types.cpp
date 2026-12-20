@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 
 // RUN: %build -o %t.exe -- %s
 // RUN: %lldb -f %t.exe -s \

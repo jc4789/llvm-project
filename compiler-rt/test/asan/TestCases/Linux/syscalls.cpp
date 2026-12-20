@@ -1,5 +1,5 @@
-// RUN: %tsukixx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O0 %s -o %t && not %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O3 %s -o %t && not %run %t 2>&1 | FileCheck %s
 
 #include <assert.h>
 #include <errno.h>

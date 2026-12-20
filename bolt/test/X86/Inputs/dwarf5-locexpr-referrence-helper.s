@@ -341,7 +341,7 @@ bar:                                    # @bar
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 9.0.0 "          # string offset=0
+	.asciz	"clang version 9.0.0 "          # string offset=0
 .Linfo_string1:
 	.asciz	"dbg-foo.c"                     # string offset=21
 .Linfo_string2:
@@ -396,8 +396,8 @@ bar:                                    # @bar
 	.quad	.Lfunc_begin0
 	.quad	.Lfunc_begin1
 .Ldebug_addr_end0:
-	.ident	"tsuki version 9.0.0 "
-	.ident	"tsuki version 9.0.0 "
+	.ident	"clang version 9.0.0 "
+	.ident	"clang version 9.0.0 "
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

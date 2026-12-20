@@ -10,7 +10,7 @@
 #     ptr();
 #   }
 # Compile with:
-#    tsuki++ -g tiny.cc -S -o tiny.s
+#    clang++ -g tiny.cc -S -o tiny.s
 
   .text
   .file "tiny.cc"
@@ -114,7 +114,7 @@ main:                                   # @main
                                         # -- End function
   .section  .debug_str,"MS",@progbits,1
 .Linfo_string0:
-  .asciz  "tsuki version 6.0.0 (trunk 317104)" # string offset=0
+  .asciz  "clang version 6.0.0 (trunk 317104)" # string offset=0
 .Linfo_string1:
   .asciz  "tiny.cc"               # string offset=35
 .Linfo_string2:
@@ -374,7 +374,7 @@ main:                                   # @main
   .long 0                       # End Mark
 .LpubTypes_end0:
 
-  .ident  "tsuki version 6.0.0 (trunk 317104)"
+  .ident  "clang version 6.0.0 (trunk 317104)"
   .section  ".note.GNU-stack","",@progbits
   .section  .debug_line,"",@progbits
 .Lline_table_start0:

@@ -224,7 +224,7 @@ template <class _Container, class... _Args>
 // parameter.
 template <template <class...> class _Container, class... _Args>
 [[nodiscard]] _LIBCPP_HIDE_FROM_ABI constexpr auto to(_Args&&... __args) {
-  // tsuki-format off
+  // clang-format off
   auto __to_func = []<input_range _Range, class... _Tail,
                       class _DeducedExpr = typename _Deducer<_Container, _Range, _Tail...>::type>
     (_Range&& __range, _Tail&& ... __tail) static
@@ -234,7 +234,7 @@ template <template <class...> class _Container, class... _Args>
   {
     return ranges::to<_DeducedExpr>(std::forward<_Range>(__range), std::forward<_Tail>(__tail)...);
   };
-  // tsuki-format on
+  // clang-format on
 
   return __pipeable(std::__bind_back(__to_func, std::forward<_Args>(__args)...));
 }

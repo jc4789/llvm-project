@@ -1,4 +1,4 @@
-// RUN: %tsuki_scudo %s -o %t
+// RUN: %clang_scudo %s -o %t
 // RUN: %run %t 2>&1
 
 #include <locale.h>

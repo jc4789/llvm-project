@@ -25,7 +25,7 @@ attributes #1 = { nounwind readnone speculatable }
 !llvm.module.flags = !{!26, !27}
 !llvm.linker.options = !{!29, !30, !31, !32, !29, !30, !31, !32}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "Tsuki", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !22)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "Clang", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, retainedTypes: !22)
 !1 = !DIFile(filename: "foo.i", directory: "/path")
 !2 = !{!3, !16}
 !3 = !DICompositeType(tag: DW_TAG_enumeration_type, file: !4, line: 122, size: 8, elements: !5)

@@ -104,7 +104,7 @@ enum {
   k_num_registers
 };
 
-/* tsuki-format off */
+/* clang-format off */
 #define GPR_OFFSET(reg)                                                        \
   (LLVM_EXTENSION offsetof(RegisterContextDarwin_riscv32::GPR, reg))
 #define FPU_OFFSET(reg)                                                        \
@@ -144,7 +144,7 @@ enum {
    sizeof(RegisterContextDarwin_riscv32::FPU) +                                \
    sizeof(RegisterContextDarwin_riscv32::EXC) +                                \
    sizeof(RegisterContextDarwin_riscv32::CSR))
-/* tsuki-format on */
+/* clang-format on */
 
 static RegisterInfo g_register_infos[] = {
     {

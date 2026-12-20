@@ -1,6 +1,6 @@
 # RUN: llc -O0 -start-before=livedebugvalues -filetype=obj -o - %s | llvm-dwarfdump -v - | FileCheck %s
 #
-# Derived from (tsuki -O0 -g -fsanitize=address -fobjc-arc)
+# Derived from (clang -O0 -g -fsanitize=address -fobjc-arc)
 #   @protocol NSObject
 #   @end
 #   @interface NSObject<NSObject>{}
@@ -290,7 +290,7 @@
   !llvm.module.flags = !{!5, !6, !7, !8, !9, !10, !11, !12}
   !llvm.ident = !{!13}
 
-  !0 = distinct !DICompileUnit(language: DW_LANG_ObjC, file: !1, producer: "tsuki version 5.0.0 (trunk 295779) (llvm/trunk 295777)", isOptimized: false, runtimeVersion: 2, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
+  !0 = distinct !DICompileUnit(language: DW_LANG_ObjC, file: !1, producer: "clang version 5.0.0 (trunk 295779) (llvm/trunk 295777)", isOptimized: false, runtimeVersion: 2, emissionKind: FullDebug, enums: !2, retainedTypes: !3)
   !1 = !DIFile(filename: "m.m", directory: "/")
   !2 = !{}
   !3 = !{!4}
@@ -303,7 +303,7 @@
   !10 = !{i32 2, !"Dwarf Version", i32 2}
   !11 = !{i32 2, !"Debug Info Version", i32 3}
   !12 = !{i32 7, !"PIC Level", i32 2}
-  !13 = !{!"tsuki version 5.0.0 (trunk 295779) (llvm/trunk 295777)"}
+  !13 = !{!"clang version 5.0.0 (trunk 295779) (llvm/trunk 295777)"}
   !14 = distinct !DISubprogram(name: "+[MyObject doWithSize:]", scope: !1, file: !1, line: 16, type: !15, isLocal: true, isDefinition: true, scopeLine: 16, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)
   !15 = !DISubroutineType(types: !16)
   !16 = !{!17, !24, !26, !29}

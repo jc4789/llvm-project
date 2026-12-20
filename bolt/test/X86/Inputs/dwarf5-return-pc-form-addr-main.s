@@ -485,7 +485,7 @@ fooVar0:
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 15.0.0" # string offset=0
+	.asciz	"clang version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=134
 .Linfo_string2:
@@ -540,7 +540,7 @@ fooVar0:
 	.quad	.Ltmp4
 	.quad	.Ltmp7
 .Ldebug_addr_end0:
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

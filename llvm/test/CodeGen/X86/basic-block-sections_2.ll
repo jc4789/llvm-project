@@ -8,7 +8,7 @@
 ;; extern bool bar(int);
 ;; A g_a(bar(5) ? bar(3) : false), g_b(true);
 ;;
-;; $ tsuki -O1 -emit-llvm -S
+;; $ clang -O1 -emit-llvm -S
 ;;
 ; __cxx_global_var_init has multiple basic blocks which will produce many sections.
 ; RUN: llc < %s -mtriple=x86_64-pc-linux -function-sections -basic-block-sections=all -unique-basic-block-section-names | FileCheck %s

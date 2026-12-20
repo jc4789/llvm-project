@@ -1,6 +1,6 @@
 // REQUIRES: system-windows
 //
-// RUN: %tsuki_cl /Z7 /Zi %s -o %t
+// RUN: %clang_cl /Z7 /Zi %s -o %t
 // RUN: %dexter --use-heuristic --fail-lt 1.0 -w --binary %t \
 // RUN:   --debugger 'dbgeng' -- %s
 

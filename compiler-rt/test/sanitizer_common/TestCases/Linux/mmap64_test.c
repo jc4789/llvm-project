@@ -1,4 +1,4 @@
-// RUN: %tsuki %s -o %t && %run %t
+// RUN: %clang %s -o %t && %run %t
 
 #define _LARGEFILE64_SOURCE 1
 

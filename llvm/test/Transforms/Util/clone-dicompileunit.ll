@@ -15,7 +15,7 @@
 ;   };
 ;   sink(new B);
 ; }
-; $ tsuki++ -target x86_64-unknown-linux -fvisibility=hidden -O2 -g2 -flto -S p.cpp -o p.ll
+; $ clang++ -target x86_64-unknown-linux -fvisibility=hidden -O2 -g2 -flto -S p.cpp -o p.ll
 ; # then manually removed function/gv definitions
 
 ; Test that when the module is cloned it does not contain a reference to
@@ -39,7 +39,7 @@ define void @foo() !dbg !6 {
 !llvm.module.flags = !{!28, !29}
 !llvm.ident = !{!30}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 5.0.0 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 5.0.0 ", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, globals: !2)
 !1 = !DIFile(filename: "p.cpp", directory: "/usr/local/google/home/pcc/b682773-2-repro/small2")
 !2 = !{}
 !4 = !DIGlobalVariableExpression(var: !5, expr: !DIExpression())
@@ -68,4 +68,4 @@ define void @foo() !dbg !6 {
 !27 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 !28 = !{i32 2, !"Dwarf Version", i32 4}
 !29 = !{i32 2, !"Debug Info Version", i32 3}
-!30 = !{!"tsuki version 5.0.0 "}
+!30 = !{!"clang version 5.0.0 "}

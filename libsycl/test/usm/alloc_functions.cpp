@@ -1,5 +1,5 @@
 // REQUIRES: any-device
-// RUN: %tsukixx %sycl_options %s -o %t.out
+// RUN: %clangxx %sycl_options %s -o %t.out
 // RUN: %t.out
 
 #include <sycl/sycl.hpp>

@@ -298,7 +298,7 @@ for.body87:
   br label %for.body87
 }
 
-; PR16130: tsuki produces incorrect code with loop/expression at -O2
+; PR16130: clang produces incorrect code with loop/expression at -O2
 ; rdar:14036816 loop-unroll makes assumptions about undefined behavior
 ;
 ; The loop latch is assumed to exit after the first iteration because

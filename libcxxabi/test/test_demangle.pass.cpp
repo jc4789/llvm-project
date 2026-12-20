@@ -49,7 +49,7 @@ struct FPLiteralCase {
   // There are four possible demanglings of a given float.
   std::string expecting[4];
 } fp_literal_cases[] = {
-    // tsuki-format off
+    // clang-format off
     {"_ZN5test01gIfEEvRAszplcvT__ELf40a00000E_c",
      {
          "void test0::g<float>(char (&) [sizeof ((float)() + 0x1.4p+2f)])",
@@ -78,13 +78,13 @@ struct FPLiteralCase {
     {"3FooILeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeEE",
      {"Foo<-0x1.eeeeeeeeeeeeeeeeeeeeeeeeeeeep+12015L>"}},
 #endif
-    // tsuki-format on
+    // clang-format on
 };
 const unsigned NF = sizeof(fp_literal_cases) / sizeof(fp_literal_cases[0]);
 const unsigned NEF = sizeof(fp_literal_cases[0].expecting) / sizeof(fp_literal_cases[0].expecting[0]);
 
 const char* invalid_cases[] = {
-    // tsuki-format off
+    // clang-format off
     "_ZIPPreEncode",
     "Agentt",
     "NSoERj5E=Y1[uM:ga",
@@ -141,7 +141,7 @@ const char* invalid_cases[] = {
     "_ZGI3Foo",
     "_ZGIW3Foov",
     "W1x",
-    // tsuki-format on
+    // clang-format on
 };
 
 const unsigned NI = sizeof(invalid_cases) / sizeof(invalid_cases[0]);

@@ -220,7 +220,7 @@ void ObjectFileCOFF::CreateSections(lldb_private::SectionList &sections) {
     lldb::SectionType type = StringSwitch<lldb::SectionType>(Name)
                                  // CodeView Debug Sections: .debug$S, .debug$T
                                  .StartsWith(".debug$", eSectionTypeDebug)
-                                 .Case("tsukiast", eSectionTypeOther)
+                                 .Case("clangast", eSectionTypeOther)
                                  .Default(eSectionTypeInvalid);
     if (type != eSectionTypeInvalid)
       return type;

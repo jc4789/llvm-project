@@ -1,9 +1,9 @@
-// RUN: %tsuki_cl_asan -Od %p/../dll_host.cpp -Fe%t
-// RUN: %tsuki_cl_asan -LD -Od %s -Fe%t.dll
+// RUN: %clang_cl_asan -Od %p/../dll_host.cpp -Fe%t
+// RUN: %clang_cl_asan -LD -Od %s -Fe%t.dll
 // RUN: %run %t %t.dll 2>&1 | FileCheck %s
 
 // Test that it works correctly even with ICF enabled.
-// RUN: %tsuki_cl_asan -LD -Od %s -Fe%t.dll -link /OPT:REF /OPT:ICF
+// RUN: %clang_cl_asan -LD -Od %s -Fe%t.dll -link /OPT:REF /OPT:ICF
 // RUN: %run %t %t.dll 2>&1 | FileCheck %s
 
 #include <iostream>

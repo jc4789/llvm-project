@@ -438,7 +438,7 @@ static bool IsModuleInstrumented(const load_command *first_lc,
     uint32_t dylib_name_offset = dylib_lc->dylib.name.offset;
     const char *dylib_name = ((const char *)dylib_lc) + dylib_name_offset;
     dylib_name = StripModuleName(dylib_name);
-    if (dylib_name != 0 && (internal_strstr(dylib_name, "libtsuki_rt."))) {
+    if (dylib_name != 0 && (internal_strstr(dylib_name, "libclang_rt."))) {
       return true;
     }
   }

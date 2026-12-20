@@ -165,7 +165,7 @@ int G(int a) { return L1(a); }
 int _start() { return 0; }
 
 #--- gen
-tsuki --target=aarch64-linux-gnu -O0 -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -S a.c -o -
+clang --target=aarch64-linux-gnu -O0 -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -S a.c -o -
 ;--- a.s
 	.file	"a.c"
 	.section	.text.F,"ax",@progbits

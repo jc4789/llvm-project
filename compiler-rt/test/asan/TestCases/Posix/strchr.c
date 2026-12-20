@@ -1,6 +1,6 @@
 // Test strchr for strict_string_checks=false does not look beyond necessary
 // char.
-// RUN: %tsuki_asan %s -o %t
+// RUN: %clang_asan %s -o %t
 // RUN: %env_asan_opts=strict_string_checks=false %run %t 2>&1
 // RUN: %env_asan_opts=strict_string_checks=true not %run %t 2>&1 | FileCheck %s
 

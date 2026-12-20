@@ -1,6 +1,6 @@
 // RUN: %libomp-compile-and-run
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8
-// UNSUPPORTED: tsuki-3, tsuki-4, tsuki-5, tsuki-6, tsuki-7, tsuki-8
+// UNSUPPORTED: clang-3, clang-4, clang-5, clang-6, clang-7, clang-8
 // TODO: update expected result when icc supports mutexinoutset
 // XFAIL: icc
 

@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, x86
 
 // Test block range is set.
@@ -102,7 +102,7 @@ main:                                   # @main
 	.short	0
 	.short	0
 	.short	0
-	.asciz	"tsuki version 16.0.0"          # Null-terminated compiler version string
+	.asciz	"clang version 16.0.0"          # Null-terminated compiler version string
 	.p2align	2, 0x0
 .Ltmp11:
 .Ltmp7:

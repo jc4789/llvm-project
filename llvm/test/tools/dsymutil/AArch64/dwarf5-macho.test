@@ -14,7 +14,7 @@
 ;     return 1;
 ; }
 
-; tsuki -g -c -O1 a.cpp -Xtsuki -gdwarf-5 -o 1.o
+; clang -g -c -O1 a.cpp -Xclang -gdwarf-5 -o 1.o
 
 
 RUN: rm -rf %t.dir && mkdir -p %t.dir

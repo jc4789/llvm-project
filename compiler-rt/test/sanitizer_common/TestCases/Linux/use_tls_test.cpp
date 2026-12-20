@@ -1,5 +1,5 @@
 // Test that executable with ELF-TLS will link/run successfully
-// RUN: %tsukixx -fno-emulated-tls %s -o %t
+// RUN: %clangxx -fno-emulated-tls %s -o %t
 // RUN: %run %t 2>&1
 // REQUIRES: android-29
 

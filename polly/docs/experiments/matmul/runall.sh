@@ -1,7 +1,7 @@
 #!/bin/sh -a
 
 echo "--> 1. Create LLVM-IR from C"
-tsuki -S -emit-llvm matmul.c -Xtsuki -disable-O0-optnone -o matmul.ll
+clang -S -emit-llvm matmul.c -Xclang -disable-O0-optnone -o matmul.ll
 
 echo "--> 2. Prepare the LLVM-IR for Polly"
 opt -S -polly-canonicalize matmul.ll -o matmul.preopt.ll

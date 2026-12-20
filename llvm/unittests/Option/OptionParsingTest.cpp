@@ -16,8 +16,8 @@
 using namespace llvm;
 using namespace llvm::opt;
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 #define OPTTABLE_STR_TABLE_CODE
@@ -239,10 +239,10 @@ TYPED_TEST(OptTableTest, IgnoreCase) {
   EXPECT_TRUE(AL.hasArg(OPT_B));
 }
 
-#if defined(__tsuki__)
+#if defined(__clang__)
 // Disable the warning that triggers on exactly what is being tested.
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wself-move"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wself-move"
 #endif
 
 TYPED_TEST(OptTableTest, InputArgListSelfAssign) {
@@ -262,8 +262,8 @@ TYPED_TEST(OptTableTest, InputArgListSelfAssign) {
   EXPECT_FALSE(AL.hasArg(OPT_SLASH_C));
 }
 
-#if defined(__tsuki__)
-#pragma tsuki diagnostic pop
+#if defined(__clang__)
+#pragma clang diagnostic pop
 #endif
 
 TYPED_TEST(OptTableTest, DoNotIgnoreCase) {

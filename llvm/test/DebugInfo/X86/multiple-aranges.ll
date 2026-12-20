@@ -26,7 +26,7 @@
 ; CHECK-NEXT: .quad   0                       # ARange terminator
 ; CHECK-NEXT: .quad   0
 
-; Generated from: tsuki -c -g -emit-llvm
+; Generated from: clang -c -g -emit-llvm
 ;                 llvm-link test1.bc test2.bc -o test.bc
 ; test1.c: int kittens = 4;
 ; test2.c: int rainbows = 5;
@@ -48,10 +48,10 @@ target triple = "x86_64-unknown-linux-gnu"
 !4 = !DIGlobalVariableExpression(var: !5, expr: !DIExpression())
 !5 = !DIGlobalVariable(name: "rainbows", scope: null, file: !6, line: 1, type: !3, isLocal: false, isDefinition: true)
 !6 = !DIFile(filename: "test2.c", directory: "/home/kayamon")
-!7 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki version 3.4 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !8, retainedTypes: !8, globals: !9, imports: !8)
+!7 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang version 3.4 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !8, retainedTypes: !8, globals: !9, imports: !8)
 !8 = !{}
 !9 = !{!0}
-!10 = distinct !DICompileUnit(language: DW_LANG_C99, file: !6, producer: "tsuki version 3.4 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !8, retainedTypes: !8, globals: !11, imports: !8)
+!10 = distinct !DICompileUnit(language: DW_LANG_C99, file: !6, producer: "clang version 3.4 ", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !8, retainedTypes: !8, globals: !11, imports: !8)
 !11 = !{!4}
 !12 = !{i32 2, !"Dwarf Version", i32 4}
 !13 = !{i32 1, !"Debug Info Version", i32 3}

@@ -8,13 +8,13 @@
 RUN: rm -rf %t && split-file %s %t && cd %t
 
 # Create an archive and a thin archive to confirm member paths are expanded.
-RUN: %tsuki --target=x86_64-linux-gnu -c foo.c moo.c start.c -flto=thin -O2
+RUN: %clang --target=x86_64-linux-gnu -c foo.c moo.c start.c -flto=thin -O2
 RUN: llvm-ar rcs foo.a foo.o
 RUN: llvm-ar --thin rcs moo.a moo.o
 
 # Build with DTLTO.
 RUN: %python in-83-dir.py \
-RUN:   %tsuki --target=x86_64-linux-gnu -flto=thin -fuse-ld=lld -nostdlib \
+RUN:   %clang --target=x86_64-linux-gnu -flto=thin -fuse-ld=lld -nostdlib \
 RUN:     foo.a moo.a start.o -Wl,--save-temps \
 RUN:     -fthinlto-distributor=%python \
 RUN:     -Xthinlto-distributor=%llvm_src_root/utils/dtlto/local.py
@@ -24,7 +24,7 @@ RUN: FileCheck --input-file a.*.dist-file.json %s --check-prefix=TILDE
 TILDE-NOT: ~
 
 # It is important that cross-module inlining occurs for this test to show that
-# Tsuki can successfully load the bitcode file dependencies recorded in the
+# Clang can successfully load the bitcode file dependencies recorded in the
 # summary indices. Explicitly check that the expected importing has occurred.
 RUN: llvm-dis *.1.*.thinlto.bc -o - | \
 RUN:   FileCheck %s --check-prefixes=FOO,MOO,START

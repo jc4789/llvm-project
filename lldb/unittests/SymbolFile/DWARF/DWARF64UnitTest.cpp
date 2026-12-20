@@ -24,7 +24,7 @@ FileHeader:
   Machine: EM_PPC64
 DWARF:
   debug_str:
-    - 'tsuki version 18.1.8 (tsuki-18.1.8-1)'
+    - 'clang version 18.1.8 (clang-18.1.8-1)'
     - 'main'
   debug_abbrev:
     - Table:
@@ -73,7 +73,7 @@ DWARF:
   DWARFFormValue form_value;
   const DWARFDebugInfoEntry *cu_entry = unit->DIE().GetDIE();
   ASSERT_EQ(cu_entry->Tag(), DW_TAG_compile_unit);
-  ASSERT_EQ(unit->GetProducer(), eProducerTsuki);
+  ASSERT_EQ(unit->GetProducer(), eProducerClang);
   ASSERT_EQ(unit->GetDWARFLanguageType(), DW_LANG_C_plus_plus);
   auto attrs = cu_entry->GetAttributes(unit, DWARFDebugInfoEntry::Recurse::yes);
   attrs.ExtractFormValueAtIndex(2, form_value); // Validate DW_AT_stmt_list
@@ -95,7 +95,7 @@ FileHeader:
   Machine: EM_PPC64
 DWARF:
   debug_str:
-    - 'tsuki version 18.1.8 (tsuki-18.1.8-1)'
+    - 'clang version 18.1.8 (clang-18.1.8-1)'
     - 'main.c'
     - 'foo'
     - 'main'
@@ -162,7 +162,7 @@ DWARF:
   DWARFFormValue form_value;
   const DWARFDebugInfoEntry *cu_entry = unit->DIE().GetDIE();
   ASSERT_EQ(cu_entry->Tag(), DW_TAG_compile_unit);
-  ASSERT_EQ(unit->GetProducer(), eProducerTsuki);
+  ASSERT_EQ(unit->GetProducer(), eProducerClang);
   ASSERT_EQ(unit->GetDWARFLanguageType(), DW_LANG_C_plus_plus);
   auto attrs = cu_entry->GetAttributes(unit, DWARFDebugInfoEntry::Recurse::yes);
   attrs.ExtractFormValueAtIndex(3,

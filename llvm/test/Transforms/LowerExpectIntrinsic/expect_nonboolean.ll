@@ -98,6 +98,6 @@ attributes #1 = { nounwind readnone }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 5.0.0 (trunk 304373)"}
+!1 = !{!"clang version 5.0.0 (trunk 304373)"}
 ; CHECK: [[LIKELY]] = !{!"branch_weights", !"expected", i32 2000, i32 1}
 ; CHECK: [[UNLIKELY]] = !{!"branch_weights", !"expected", i32 1, i32 2000}

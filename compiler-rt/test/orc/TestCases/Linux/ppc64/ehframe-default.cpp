@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fexceptions -fPIC -c -o %t %s
+// RUN: %clangxx -fexceptions -fPIC -c -o %t %s
 // RUN: %llvm_jitlink %t
 
 // REQUIRES: disabled

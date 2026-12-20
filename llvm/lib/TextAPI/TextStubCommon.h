@@ -23,7 +23,7 @@
 
 using UUID = std::pair<llvm::MachO::Target, std::string>;
 
-// tsuki-format off
+// clang-format off
 enum TBDFlags : unsigned {
   None                         = 0U,
   FlatNamespace                = 1U << 0,
@@ -33,7 +33,7 @@ enum TBDFlags : unsigned {
   OSLibNotForSharedCache       = 1U << 4,
   LLVM_MARK_AS_BITMASK_ENUM(/*LargestValue=*/OSLibNotForSharedCache),
 };
-// tsuki-format on
+// clang-format on
 
 LLVM_YAML_STRONG_TYPEDEF(llvm::StringRef, FlowStringRef)
 LLVM_YAML_STRONG_TYPEDEF(uint8_t, SwiftVersion)

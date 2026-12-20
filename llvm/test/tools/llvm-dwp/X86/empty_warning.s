@@ -9,7 +9,7 @@ int main() {
     return 0;
 }
 ;--- gen
-tsuki -g -S -gdwarf-4 main.c -o -
+clang -g -S -gdwarf-4 main.c -o -
 .endif
 	.text
 	.file	"main.c"
@@ -136,7 +136,7 @@ main:                                   # @main
 	.asciz	"int"                           # string offset=28
 	.section	.GCC.command.line,"MS",@progbits,1
 	.zero	1
-	.ascii	"/usr/local/bin/tsuki-11 -Qn -g -S -gdwarf-4 main.c -o -"
+	.ascii	"/usr/local/bin/clang-11 -Qn -g -S -gdwarf-4 main.c -o -"
 	.zero	1
 	.section	.debug_str,"MS",@progbits,1
 	.section	".note.GNU-stack","",@progbits

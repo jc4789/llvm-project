@@ -1,8 +1,8 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compile-run-and-check-generic
 // REQUIRES: ompt
 // REQUIRES: gpu
-// tsuki-format on
+// clang-format on
 
 /*
  * Verify all three data transfer directions: H2D, D2D and D2H
@@ -51,7 +51,7 @@ int main(void) {
   return 0;
 }
 
-// tsuki-format off
+// clang-format off
 
 /// CHECK: Callback Init:
 
@@ -81,4 +81,4 @@ int main(void) {
 
 /// CHECK: Callback Fini:
 
-// tsuki-format on
+// clang-format on

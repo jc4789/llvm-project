@@ -39,7 +39,7 @@
 #include "DWARFIndex.h"
 #include "UniqueDWARFASTType.h"
 
-class DWARFASTParserTsuki;
+class DWARFASTParserClang;
 
 namespace llvm {
 class DWARFDebugAbbrev;
@@ -232,7 +232,7 @@ public:
 
   typedef std::map<ConstString, lldb::ModuleSP> ExternalTypeModuleMap;
 
-  /// Return the list of Tsuki modules imported by this SymbolFile.
+  /// Return the list of Clang modules imported by this SymbolFile.
   const ExternalTypeModuleMap &getExternalTypeModules() const {
     return m_external_type_modules;
   }
@@ -277,7 +277,7 @@ public:
 
   void Dump(Stream &s) override;
 
-  void DumpTsukiAST(Stream &s, llvm::StringRef filter,
+  void DumpClangAST(Stream &s, llvm::StringRef filter,
                     bool show_colors) override;
 
   lldb_private::ModuleSpecList GetSeparateDebugInfoFiles() override;

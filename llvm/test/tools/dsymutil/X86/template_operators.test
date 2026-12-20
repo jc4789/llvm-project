@@ -45,8 +45,8 @@ int main() {
 
    return b1 < b2 && b1 > b2 && b1 << b2 && b1 >> b2 && b1 == b2 && d1 <=> d2;
 }
-$ tsuki++ -std=c++2a -g template_operators.cpp -c -o template_operators.o
-$ tsuki template_operators.o -o template_operators
+$ clang++ -std=c++2a -g template_operators.cpp -c -o template_operators.o
+$ clang template_operators.o -o template_operators
 
 
 NAMES-DAG: "operator<"

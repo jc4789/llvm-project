@@ -9,7 +9,7 @@
 ;   ce1
 ; } ce;
 ; 
-; $ tsuki++ -O0 -g debug-info-enum-kind.cpp -c
+; $ clang++ -O0 -g debug-info-enum-kind.cpp -c
 
 ; CHECK-METADATA: enumKind: DW_APPLE_ENUM_KIND_Open
 ; CHECK-METADATA: enumKind: DW_APPLE_ENUM_KIND_Closed
@@ -25,7 +25,7 @@ target triple = "arm64-apple-macosx"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "oe", scope: !2, file: !3, line: 3, type: !5, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 21.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !12, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 21.0.0git", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !12, splitDebugInlining: false, nameTableKind: Apple, sysroot: "/")
 !3 = !DIFile(filename: "enum.cpp", directory: "/tmp")
 !4 = !{!5, !9}
 !5 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "OpenEnum", file: !3, line: 1, baseType: !6, size: 32, elements: !7, identifier: "_ZTS8OpenEnum", enumKind: DW_APPLE_ENUM_KIND_Open)

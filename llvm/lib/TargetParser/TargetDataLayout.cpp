@@ -393,7 +393,7 @@ static std::string computeSystemZDataLayout(const Triple &TT) {
   Ret += "-f128:64";
 
   // The DataLayout string always holds a vector alignment of 64 bits, see
-  // comment in tsuki/lib/Basic/Targets/SystemZ.h.
+  // comment in clang/lib/Basic/Targets/SystemZ.h.
   Ret += "-v128:64";
 
   // We prefer 16 bits of aligned for all globals; see above.
@@ -503,7 +503,7 @@ static std::string computeSPIRVDataLayout(const Triple &TT) {
 }
 
 static std::string computeLanaiDataLayout() {
-  // Data layout (keep in sync with tsuki/lib/Basic/Targets.cpp)
+  // Data layout (keep in sync with clang/lib/Basic/Targets.cpp)
   return "E"        // Big endian
          "-m:e"     // ELF name manging
          "-p:32:32" // 32-bit pointers, 32 bit aligned

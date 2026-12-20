@@ -2023,9 +2023,9 @@ LLVM_C_ABI unsigned LLVMGetTargetExtTypeIntParam(LLVMTypeRef TargetExtTy,
  * @{
  */
 
-// Currently, tsuki-format tries to format the LLVM_FOR_EACH_VALUE_SUBCLASS
+// Currently, clang-format tries to format the LLVM_FOR_EACH_VALUE_SUBCLASS
 // macro in a progressively-indented fashion, which is not desired
-// tsuki-format off
+// clang-format off
 
 #define LLVM_FOR_EACH_VALUE_SUBCLASS(macro) \
   macro(Argument)                           \
@@ -2120,7 +2120,7 @@ LLVM_C_ABI unsigned LLVMGetTargetExtTypeIntParam(LLVMTypeRef TargetExtTy,
       macro(AtomicRMWInst)                  \
       macro(FenceInst)
 
-// tsuki-format on
+// clang-format on
 
 /**
  * @defgroup LLVMCCoreValueGeneral General APIs

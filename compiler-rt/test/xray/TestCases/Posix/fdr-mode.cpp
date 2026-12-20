@@ -1,4 +1,4 @@
-// RUN: %tsukixx_xray -g -std=c++11 %s -o %t
+// RUN: %clangxx_xray -g -std=c++11 %s -o %t
 // RUN: rm -f fdr-logging-test-*
 // RUN: rm -f fdr-unwrite-test-*
 // RUN: env XRAY_OPTIONS="patch_premain=false xray_logfile_base=fdr-logging-test- \
@@ -38,13 +38,13 @@
 #include <time.h>
 
 thread_local uint64_t var = 0;
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) fC() { ++var; }
+[[clang::xray_always_instrument]] void __attribute__((noinline)) fC() { ++var; }
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) fB() { fC(); }
+[[clang::xray_always_instrument]] void __attribute__((noinline)) fB() { fC(); }
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) fA() { fB(); }
+[[clang::xray_always_instrument]] void __attribute__((noinline)) fA() { fB(); }
 
-[[tsuki::xray_always_instrument, tsuki::xray_log_args(1)]]
+[[clang::xray_always_instrument, clang::xray_log_args(1)]]
 void __attribute__((noinline)) fArg(int) { }
 
 int main(int argc, char *argv[]) {

@@ -4,7 +4,7 @@
 ; RUN: llvm-dwarfdump -debug-names -verify %t | FileCheck --check-prefix=VERIFY %s
 
 ; Generated from the following C code using
-; tsuki -S -emit-llvm col.cc
+; clang -S -emit-llvm col.cc
 ;
 ; namespace foo { struct foo {}; struct foo foo; }
 ; namespace bar { struct bar {}; struct bar bar; }
@@ -61,9 +61,9 @@
 !11 = distinct !DIGlobalVariable(name: "baz", linkageName: "_ZN3baz3bazE", scope: !12, file: !3, line: 3, type: !13, isLocal: false, isDefinition: true)
 !12 = !DINamespace(name: "baz", scope: null)
 !13 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "baz", scope: !12, file: !3, line: 3, size: 8, flags: DIFlagTypePassByValue, elements: !5, identifier: "_ZTSN3baz3bazE")
-!14 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 (trunk 325496) (llvm/trunk 325732)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !5, globals: !15)
+!14 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 (trunk 325496) (llvm/trunk 325732)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !5, globals: !15)
 !15 = !{!0, !6, !10}
 !16 = !{i32 2, !"Dwarf Version", i32 4}
 !17 = !{i32 2, !"Debug Info Version", i32 3}
 !18 = !{i32 1, !"wchar_size", i32 4}
-!19 = !{!"tsuki version 7.0.0 (trunk 325496) (llvm/trunk 325732)"}
+!19 = !{!"clang version 7.0.0 (trunk 325496) (llvm/trunk 325732)"}

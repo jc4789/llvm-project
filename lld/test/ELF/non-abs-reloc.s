@@ -14,7 +14,7 @@
 // DISASM-NEXT:   1: call{{.}} 0x0
 // DISASM-NEXT:   6: call{{.}} 0x5
 
-/// There is currently no error for -r. See also https://github.com/TsukiBuiltLinux/linux/issues/1937
+/// There is currently no error for -r. See also https://github.com/ClangBuiltLinux/linux/issues/1937
 // RUN: ld.lld -T lds -r a.o 2>&1 | FileCheck %s --check-prefix=REL-R --implicit-check-not=warning:
 // REL-R: warning: {{.*}}:(.nonalloc1+0xa): has non-ABS relocation R_386_PC32 against symbol ''
 

@@ -15,7 +15,7 @@
 #include "Plugins/Platform/FreeBSD/PlatformFreeBSD.h"
 #include "Plugins/Platform/Linux/PlatformLinux.h"
 #include "Plugins/Platform/NetBSD/PlatformNetBSD.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 #include "TestingSupport/SubsystemRAII.h"
 #include "lldb/Core/Debugger.h"
@@ -28,7 +28,7 @@ using namespace lldb_private;
 
 namespace {
 class PlatformSiginfoTest : public ::testing::Test {
-  SubsystemRAII<FileSystem, HostInfo, TypeSystemTsuki> subsystems;
+  SubsystemRAII<FileSystem, HostInfo, TypeSystemClang> subsystems;
   PlatformSP platform_sp;
   DebuggerSP debugger_sp;
   TargetSP target_sp;

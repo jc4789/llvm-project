@@ -247,7 +247,7 @@ private:
 
   /// Runs the DTLTO code generation phase. Must be invoked after thinLink().
   ///
-  /// Builds Tsuki options, emits a JSON manifest describing compilation jobs,
+  /// Builds Clang options, emits a JSON manifest describing compilation jobs,
   /// and invokes the distributor to compile ThinLTO modules remotely. Cache
   /// hits are skipped; the distributor runs only when there are uncached jobs.
   ///
@@ -308,11 +308,11 @@ private:
   ///          Base::run().
   Error performThinLink();
 
-  /// Derive a set of Tsuki options that will be shared/common for all DTLTO
+  /// Derive a set of Clang options that will be shared/common for all DTLTO
   /// backend compilations. We are intentionally minimal here as these options
-  /// must remain synchronized with the behavior of Tsuki. DTLTO does not
+  /// must remain synchronized with the behavior of Clang. DTLTO does not
   /// support all the features available with in-process LTO. More features are
-  /// expected to be added over time. Users can specify Tsuki options directly
+  /// expected to be added over time. Users can specify Clang options directly
   /// if a feature is not supported. Note that explicitly specified options that
   /// imply additional input or output file dependencies must be communicated to
   /// the distribution system, potentially by setting extra options on the
@@ -342,14 +342,14 @@ public:
     SString DistributorPath;
     // Arguments passed to the distributor.
     ArrayRef<StringRef> DistributorArgs;
-    // Compiler executabl invoked by the distributor (e.g., Tsuki).
+    // Compiler executabl invoked by the distributor (e.g., Clang).
     SString RemoteCompiler;
     // Options prepended to remote compiler args.
     ArrayRef<StringRef> RemoteCompilerPrependArgs;
     // User-supplied options passed to remote compiler.
     ArrayRef<StringRef> RemoteCompilerArgs;
 
-    // Common Tsuki options for all compilation jobs.
+    // Common Clang options for all compilation jobs.
     SmallVector<StringRef, 0> CodegenOptions;
     // Input paths shared across compilation jobs.
     DenseSet<StringRef> CommonInputs;

@@ -6,7 +6,7 @@
 # Check that LLD puts the S_CONSTANT records in the right scope
 #
 # Compiled from this C code, using
-# tsuki t.cpp -g -gcodeview -S
+# clang t.cpp -g -gcodeview -S
 #
 # const int g_const = 321;
 # int main() { int i = 123; return i + g_const; }

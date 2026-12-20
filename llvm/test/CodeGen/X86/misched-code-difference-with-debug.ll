@@ -15,8 +15,8 @@
 ; }
 ;
 ; with
-; tsuki -O2 -c test.cpp -emit-llvm -S
-; tsuki -O2 -c test.cpp -emit-llvm -S -g
+; clang -O2 -c test.cpp -emit-llvm -S
+; clang -O2 -c test.cpp -emit-llvm -S -g
 ;
 
 source_filename = "test/CodeGen/X86/misched-code-difference-with-debug.ll"

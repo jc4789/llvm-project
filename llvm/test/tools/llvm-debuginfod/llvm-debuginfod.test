@@ -6,7 +6,7 @@
 #  return x;
 #}
 #
-#Build as : tsuki -g main.c -o main-debug.exe
+#Build as : clang -g main.c -o main-debug.exe
 #Then run : cp main-debug.exe main.exe && strip main.exe
 #resulting buildid: 2c39b7557c50162aaeb5a3148c9f76e6e46012e3
 

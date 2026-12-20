@@ -1,7 +1,7 @@
 ; ModuleID = '/tmp/odr-lambda-2.ii'
 ; generated from:
 
-; tsuki++ -x c++ -std=c++14 -fPIC -flto -g -fno-exceptions -fno-rtti
+; clang++ -x c++ -std=c++14 -fPIC -flto -g -fno-exceptions -fno-rtti
 ; class Error {};
 ; template <typename HandlerTs>
 ; void handleAllErrors( HandlerTs  Handlers) {}
@@ -62,14 +62,14 @@ attributes #2 = { noinline nounwind optnone ssp uwtable }
 !llvm.module.flags = !{!3, !4, !5, !6}
 !llvm.ident = !{!7}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki version 6.0.0 (trunk 315772) (llvm/trunk 315773)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang version 6.0.0 (trunk 315772) (llvm/trunk 315773)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "/tmp/odr-lambda-2.ii", directory: "/Data")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 4}
 !4 = !{i32 2, !"Debug Info Version", i32 3}
 !5 = !{i32 1, !"wchar_size", i32 4}
 !6 = !{i32 7, !"PIC Level", i32 2}
-!7 = !{!"tsuki version 6.0.0 (trunk 315772) (llvm/trunk 315773)"}
+!7 = !{!"clang version 6.0.0 (trunk 315772) (llvm/trunk 315773)"}
 !8 = distinct !DISubprogram(name: "main", scope: !1, file: !1, line: 7, type: !9, isLocal: false, isDefinition: true, scopeLine: 7, flags: DIFlagPrototyped, isOptimized: false, unit: !0, retainedNodes: !2)
 !9 = !DISubroutineType(types: !10)
 !10 = !{!11, !11, !12}

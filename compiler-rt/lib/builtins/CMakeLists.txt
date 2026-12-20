@@ -760,7 +760,7 @@ set(aarch64_SOURCES
 )
 
 # Append sources specific to AArch64 targets that aren't supported by cl.exe
-if(TSUKI_CL OR NOT MSVC)
+if(CLANG_CL OR NOT MSVC)
   list(APPEND aarch64_SOURCES
     aarch64/emupac.cpp
   )
@@ -1065,7 +1065,7 @@ else ()
     # AMDGPU targets want to use a generic ABI.
     if(COMPILER_RT_TARGET_AMDGPU)
       append_list_if(COMPILER_RT_HAS_CODE_OBJECT_VERSION_FLAG
-                     "SHELL:-Xtsuki -mcode-object-version=none" BUILTIN_CFLAGS)
+                     "SHELL:-Xclang -mcode-object-version=none" BUILTIN_CFLAGS)
     endif()
   endif()
 
@@ -1143,7 +1143,7 @@ else ()
         list(APPEND BUILTIN_CFLAGS_${arch} -fforce-enable-int128)
       endif()
 
-      add_compiler_rt_runtime(tsuki_rt.builtins
+      add_compiler_rt_runtime(clang_rt.builtins
                               STATIC
                               ARCHS ${arch}
                               DEPS ${deps_${arch}}
@@ -1157,7 +1157,7 @@ else ()
       # Write out the sources that were used to compile the builtins so that tests can be run in
       # an independent compiler-rt build (see: compiler-rt/test/builtins/CMakeLists.txt)
       get_compiler_rt_output_dir(${arch} BUILTIN_LIB_OUTPUT_DIR)
-      set_output_name(BUILTIN_LIB_OUTPUT_NAME tsuki_rt.builtins ${arch})
+      set_output_name(BUILTIN_LIB_OUTPUT_NAME clang_rt.builtins ${arch})
       file(WRITE "${BUILTIN_LIB_OUTPUT_DIR}/${BUILTIN_LIB_OUTPUT_NAME}.sources.txt" "${${arch}_SOURCES}")
       cmake_pop_check_state()
     endif ()
@@ -1187,9 +1187,9 @@ if(COMPILER_RT_BUILD_STANDALONE_LIBATOMIC)
   endif()
   foreach (arch ${BUILTIN_SUPPORTED_ARCH})
     if(CAN_TARGET_${arch})
-      list(APPEND COMPILER_RT_LIBATOMIC_LINK_LIBS_${arch} tsuki_rt.builtins-${arch})
+      list(APPEND COMPILER_RT_LIBATOMIC_LINK_LIBS_${arch} clang_rt.builtins-${arch})
       append_list_if(MINGW "${MINGW_LIBRARIES}" COMPILER_RT_LIBATOMIC_LINK_LIBS_${arch})
-      add_compiler_rt_runtime(tsuki_rt.atomic
+      add_compiler_rt_runtime(clang_rt.atomic
                               ${BUILTIN_TYPE}
                               ARCHS ${arch}
                               SOURCES atomic.c
@@ -1202,7 +1202,7 @@ if(COMPILER_RT_BUILD_STANDALONE_LIBATOMIC)
   # archive, i.e., libcompiler_rt.a. Once cmake adds support of such usage for AIX,
   # this ad-hoc part can be removed.
   if(OS_NAME MATCHES "AIX")
-    archive_aix_libatomic(tsuki_rt.atomic libcompiler_rt
+    archive_aix_libatomic(clang_rt.atomic libcompiler_rt
                           ARCHS ${BUILTIN_SUPPORTED_ARCH}
                           PARENT_TARGET builtins-standalone-atomic)
   endif()
@@ -1230,13 +1230,13 @@ if (COMPILER_RT_BUILD_CRT)
   endif()
 
   foreach(arch ${BUILTIN_SUPPORTED_ARCH})
-    add_compiler_rt_runtime(tsuki_rt.crtbegin
+    add_compiler_rt_runtime(clang_rt.crtbegin
       OBJECT
       ARCHS ${arch}
       SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/crtbegin.c
       CFLAGS ${CRT_CFLAGS}
       PARENT_TARGET crt)
-    add_compiler_rt_runtime(tsuki_rt.crtend
+    add_compiler_rt_runtime(clang_rt.crtend
       OBJECT
       ARCHS ${arch}
       SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/crtend.c

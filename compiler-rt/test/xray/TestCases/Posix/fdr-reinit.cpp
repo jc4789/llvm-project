@@ -1,6 +1,6 @@
 // This will sometimes segfault on the AArch64 and Arm bots
 // UNSUPPORTED: target={{(aarch64|arm).*}}
-// RUN: %tsukixx_xray -g -std=c++11 %s -o %t
+// RUN: %clangxx_xray -g -std=c++11 %s -o %t
 // RUN: rm xray-log.fdr-reinit* || true
 // RUN: env XRAY_OPTIONS="verbosity=1" %run %t
 // RUN: rm xray-log.fdr-reinit* || true
@@ -14,7 +14,7 @@ volatile uint64_t var = 0;
 
 std::atomic_flag keep_going = ATOMIC_FLAG_INIT;
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) func() {
+[[clang::xray_always_instrument]] void __attribute__((noinline)) func() {
   ++var;
 }
 

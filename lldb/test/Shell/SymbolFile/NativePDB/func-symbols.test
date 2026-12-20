@@ -6,7 +6,7 @@
 # `Function`, whereas native creates one unnamed type per signature and has different UIDs.
 
 # RUN: split-file %s %t
-# RUN: %build --compiler=tsuki-cl --arch=32 --nodefaultlib -o %t.exe %t/main.cpp %t/second.cpp
+# RUN: %build --compiler=clang-cl --arch=32 --nodefaultlib -o %t.exe %t/main.cpp %t/second.cpp
 # RUN: lldb-test symbols %t.exe | FileCheck --check-prefix=CHECK-ONE %s
 # RUN: lldb-test symbols %t.exe | FileCheck --check-prefix=CHECK-TWO %s
 

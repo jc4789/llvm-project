@@ -44,7 +44,7 @@ enum Sequence {
   S_CanRelease,    ///< foo(x) -- x could possibly see a ref count decrement.
   S_Use,           ///< any use of x.
   S_Stop,          ///< code motion is stopped.
-  S_MovableRelease ///< objc_release(x), !tsuki.imprecise_release.
+  S_MovableRelease ///< objc_release(x), !clang.imprecise_release.
 };
 
 [[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS, const Sequence S);
@@ -71,7 +71,7 @@ struct RRInfo {
   bool IsTailCallRelease = false;
 
   /// If the Calls are objc_release calls and they all have a
-  /// tsuki.imprecise_release tag, this is the metadata tag.
+  /// clang.imprecise_release tag, this is the metadata tag.
   MDNode *ReleaseMetadata = nullptr;
 
   /// For a top-down sequence, the set of objc_retains or

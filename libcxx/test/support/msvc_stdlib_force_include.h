@@ -19,7 +19,7 @@
 // Avoid assertion dialogs.
 #  define _CRT_SECURE_INVALID_PARAMETER(EXPR) ::abort()
 
-// Declare POSIX function names. (By default, Tsuki -fno-ms-compatibility causes them to be omitted.)
+// Declare POSIX function names. (By default, Clang -fno-ms-compatibility causes them to be omitted.)
 #  define _CRT_DECLARE_NONSTDC_NAMES 1
 
 // Silence warnings about POSIX function names.
@@ -51,7 +51,7 @@ const AssertionDialogAvoider assertion_dialog_avoider{};
 #endif // _LIBCXX_IN_DEVCRT
 
 // MSVC frontend only configurations
-#if !defined(__tsuki__)
+#if !defined(__clang__)
 // Simulate feature-test macros.
 #  define __has_feature(X) _MSVC_HAS_FEATURE_##X
 #  define _MSVC_HAS_FEATURE_cxx_exceptions 1
@@ -69,7 +69,7 @@ const AssertionDialogAvoider assertion_dialog_avoider{};
 #  pragma warning(disable : 4324)  // structure was padded due to alignment specifier
 #  pragma warning(disable : 4702)  // unreachable code
 #  pragma warning(disable : 28251) // Inconsistent annotation for 'new': this instance has no annotations.
-#endif                             // !defined(__tsuki__)
+#endif                             // !defined(__clang__)
 
 #ifndef _LIBCXX_IN_DEVCRT
 // atomic_is_lock_free.pass.cpp needs this VS 2015 Update 2 fix.

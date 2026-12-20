@@ -59,7 +59,7 @@ INTERCEPTOR(int, open, const char *path, int oflag, ...) {
   // We do not early exit if O_NONBLOCK is set.
   // O_NONBLOCK **does not prevent the syscall** it simply sets the FD to be in
   // nonblocking mode, which is a different concept than our
-  // [[tsuki::nonblocking]], and is not rt-safe. This behavior was confirmed
+  // [[clang::nonblocking]], and is not rt-safe. This behavior was confirmed
   // using Instruments on Darwin with a simple test program
   __rtsan_notify_intercepted_call("open");
 
@@ -697,9 +697,9 @@ INTERCEPTOR(mode_t, umask, mode_t cmask) {
 
 // Concurrency
 #if SANITIZER_APPLE
-#pragma tsuki diagnostic push
+#pragma clang diagnostic push
 // OSSpinLockLock is deprecated, but still in use in libc++
-#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #undef OSSpinLockLock
 
 INTERCEPTOR(void, OSSpinLockLock, volatile OSSpinLock *lock) {
@@ -720,7 +720,7 @@ INTERCEPTOR(void, _os_nospin_lock_lock, _os_nospin_lock_t lock) {
   __rtsan_notify_intercepted_call("_os_nospin_lock_lock");
   return REAL(_os_nospin_lock_lock)(lock);
 }
-#pragma tsuki diagnostic pop // "-Wdeprecated-declarations"
+#pragma clang diagnostic pop // "-Wdeprecated-declarations"
 #endif                       // SANITIZER_APPLE
 
 #if SANITIZER_APPLE
@@ -956,13 +956,13 @@ INTERCEPTOR(void *, valloc, SIZE_T size) {
 // whether aligned_alloc is available, not us. We still succeed linking on an
 // old OS, because we are using a weak symbol (see aligned_alloc in
 // sanitizer_platform_interceptors.h)
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wunguarded-availability-new"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunguarded-availability-new"
 INTERCEPTOR(void *, aligned_alloc, SIZE_T alignment, SIZE_T size) {
   __rtsan_notify_intercepted_call("aligned_alloc");
   return REAL(aligned_alloc)(alignment, size);
 }
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
 #define RTSAN_MAYBE_INTERCEPT_ALIGNED_ALLOC INTERCEPT_FUNCTION(aligned_alloc)
 #else
 #define RTSAN_MAYBE_INTERCEPT_ALIGNED_ALLOC
@@ -1512,8 +1512,8 @@ INTERCEPTOR(ssize_t, process_vm_writev, pid_t pid,
 #define INT_TYPE_SYSCALL long
 #endif
 
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 INTERCEPTOR(INT_TYPE_SYSCALL, syscall, INT_TYPE_SYSCALL number, ...) {
   __rtsan_notify_intercepted_call("syscall");
 
@@ -1544,7 +1544,7 @@ INTERCEPTOR(INT_TYPE_SYSCALL, syscall, INT_TYPE_SYSCALL number, ...) {
 
   return REAL(syscall)(number, arg1, arg2, arg3, arg4, arg5, arg6);
 }
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
 
 // Preinit
 void __rtsan::InitializeInterceptors() {

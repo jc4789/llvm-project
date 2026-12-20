@@ -1,7 +1,7 @@
 ; RUN: llc < %s --mtriple=nvptx64-unknown-unknown | FileCheck %s
 ; RUN: %if ptxas %{ llc < %s --mtriple=nvptx64-unknown-unknown | %ptxas-verify %}
 ;
-; This is IR generated with tsuki using -O3 optimization level
+; This is IR generated with clang using -O3 optimization level
 ; and nvptx-unknown-unknown target from the following C code.
 ;
 ; struct StNoalign {              unsigned int field[5]; };

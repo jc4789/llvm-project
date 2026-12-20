@@ -8,7 +8,7 @@
 ;
 ; Test IR is a minimized version of IR generated with the following command
 ; from the source code below:
-; $ tsuki++ -O3 --cuda-gpu-arch=sm_35 -S -emit-llvm src.cu
+; $ clang++ -O3 --cuda-gpu-arch=sm_35 -S -emit-llvm src.cu
 ;
 ; ----------------------------------------------------------------------------
 ; #include <stdint.h>

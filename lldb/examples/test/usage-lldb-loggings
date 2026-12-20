@@ -36,21 +36,21 @@ lldb.post_flight: None
 
 Session logs for test failures/errors/unexpected successes will go into directory '2012-08-22-11_36_37'
 Command invoked: python ./dotest.py -A x86_64 -v -c ../examples/test/.lldb-loggings functionalities/breakpoint/breakpoint_command
-compilers=['tsuki']
+compilers=['clang']
 
-Configuration: arch=x86_64 compiler=tsuki
+Configuration: arch=x86_64 compiler=clang
 ----------------------------------------------------------------------
 Collected 2 tests
 
 1: test_with_dsym (TestBreakpointCommand.BreakpointCommandTestCase)
    Test a sequence of breakpoint command add, list, and delete. ... 
 Enabling lldb logging for test case: test_with_dsym (TestBreakpointCommand.BreakpointCommandTestCase)
-with log destination: /tmp/lldb_log-x86_64-tsuki-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dsym.txt
+with log destination: /tmp/lldb_log-x86_64-clang-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dsym.txt
 ok
 2: test_with_dwarf (TestBreakpointCommand.BreakpointCommandTestCase)
    Test a sequence of breakpoint command add, list, and delete. ... 
 Enabling lldb logging for test case: test_with_dwarf (TestBreakpointCommand.BreakpointCommandTestCase)
-with log destination: /tmp/lldb_log-x86_64-tsuki-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dwarf.txt
+with log destination: /tmp/lldb_log-x86_64-clang-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dwarf.txt
 ok
 
 ----------------------------------------------------------------------
@@ -58,8 +58,8 @@ Ran 2 tests in 7.826s
 
 OK
 [11:36:44] johnny:/Volumes/data/lldb/svn/ToT/test $ ls -l /tmp/lldb_log*
--rw-r-----  1 johnny  wheel  614614 Aug 22 11:36 /tmp/lldb_log-x86_64-tsuki-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dsym.txt
--rw-r-----  1 johnny  wheel  614614 Aug 22 11:36 /tmp/lldb_log-x86_64-tsuki-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dwarf.txt
+-rw-r-----  1 johnny  wheel  614614 Aug 22 11:36 /tmp/lldb_log-x86_64-clang-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dsym.txt
+-rw-r-----  1 johnny  wheel  614614 Aug 22 11:36 /tmp/lldb_log-x86_64-clang-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dwarf.txt
 [11:37:09] johnny:/Volumes/data/lldb/svn/ToT/test $ 
 
 #
@@ -100,21 +100,21 @@ lldb.post_flight: None
 
 Session logs for test failures/errors/unexpected successes will go into directory '2012-08-22-13_21_46'
 Command invoked: python ./dotest.py -A x86_64 -v -c ../examples/test/.lldb-loggings functionalities/breakpoint/breakpoint_command
-compilers=['tsuki']
+compilers=['clang']
 
-Configuration: arch=x86_64 compiler=tsuki
+Configuration: arch=x86_64 compiler=clang
 ----------------------------------------------------------------------
 Collected 2 tests
 
 1: test_with_dsym (TestBreakpointCommand.BreakpointCommandTestCase)
    Test a sequence of breakpoint command add, list, and delete. ... 
 Enabling lldb logging for test case: test_with_dsym (TestBreakpointCommand.BreakpointCommandTestCase)
-with log destination: /Volumes/data/lldb/svn/ToT/test/2012-08-22-13_21_46/lldb_log-x86_64-tsuki-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dsym.txt
+with log destination: /Volumes/data/lldb/svn/ToT/test/2012-08-22-13_21_46/lldb_log-x86_64-clang-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dsym.txt
 ok
 2: test_with_dwarf (TestBreakpointCommand.BreakpointCommandTestCase)
    Test a sequence of breakpoint command add, list, and delete. ... 
 Enabling lldb logging for test case: test_with_dwarf (TestBreakpointCommand.BreakpointCommandTestCase)
-with log destination: /Volumes/data/lldb/svn/ToT/test/2012-08-22-13_21_46/lldb_log-x86_64-tsuki-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dwarf.txt
+with log destination: /Volumes/data/lldb/svn/ToT/test/2012-08-22-13_21_46/lldb_log-x86_64-clang-TestBreakpointCommand.BreakpointCommandTestCase.test_with_dwarf.txt
 ok
 
 ----------------------------------------------------------------------

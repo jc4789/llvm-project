@@ -2729,7 +2729,7 @@ Symbols:
     Binding:         STB_GLOBAL
 DWARF:
   debug_str:
-    - 'tsuki LLVM (rustc version 1.73.0-nightly (da6b55cc5 2023-07-17))'
+    - 'clang LLVM (rustc version 1.73.0-nightly (da6b55cc5 2023-07-17))'
     - 'src/main.rs/@/main.7cecb322c025f42d-cgu.0'
     - '/home/vmakaev/test-simple-enum'
     - '<std::rt::lang_start::{closure_env#0}<()> as core::ops::function::Fn<()>>::{vtable}'

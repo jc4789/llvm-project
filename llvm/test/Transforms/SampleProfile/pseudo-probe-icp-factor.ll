@@ -145,7 +145,7 @@ attributes #3 = { nocallback nofree nosync nounwind willreturn memory(inaccessib
 !llvm.ident = !{!8}
 !llvm.pseudo_probe_desc = !{!9, !10, !11, !12}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 13.0.06)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 13.0.06)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.c", directory: "")
 !2 = !{}
 !3 = !{i32 7, !"Dwarf Version", i32 4}
@@ -153,7 +153,7 @@ attributes #3 = { nocallback nofree nosync nounwind willreturn memory(inaccessib
 !5 = !{i32 1, !"wchar_size", i32 4}
 !6 = !{i32 1, !"ThinLTO", i32 0}
 !7 = !{i32 1, !"EnableSplitLTOUnit", i32 1}
-!8 = !{!"tsuki version 13.0.0 "}
+!8 = !{!"clang version 13.0.0 "}
 !9 = !{i64 -2012135647395072713, i64 4294967295, !"bar", null}
 !10 = !{i64 7546896869197086323, i64 4294967295, !"baz", null}
 !11 = !{i64 6699318081062747564, i64 281479271677951, !"foo", null}

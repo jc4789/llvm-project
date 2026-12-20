@@ -19,7 +19,7 @@
 #include "lldb/ValueObject/ValueObject.h"
 #include "lldb/ValueObject/ValueObjectConstResult.h"
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
 
 using namespace lldb;
 using namespace lldb_private;
@@ -49,12 +49,12 @@ bool lldb_private::formatters::CFBagSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
+  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor.get() || !descriptor->IsValid())
@@ -107,12 +107,12 @@ bool lldb_private::formatters::CFBitVectorSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
+  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor.get() || !descriptor->IsValid())
@@ -227,12 +227,12 @@ bool lldb_private::formatters::CFBinaryHeapSummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
+  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(valobj));
 
   if (!descriptor.get() || !descriptor->IsValid())

@@ -33,7 +33,7 @@ namespace impl {
 ///{
 #ifdef __AMDGPU__
 
-[[tsuki::loader_uninitialized]] Local<uint32_t> namedBarrierTracker;
+[[clang::loader_uninitialized]] Local<uint32_t> namedBarrierTracker;
 
 void namedBarrierInit() {
   // Don't have global ctors, and shared memory is not zero init
@@ -182,7 +182,7 @@ void setCriticalLock(omp_lock_t *Lock) { setLock(Lock); }
 
 #if defined(__SPIRV__)
 
-[[tsuki::loader_uninitialized]] Local<uint32_t> namedBarrierTracker;
+[[clang::loader_uninitialized]] Local<uint32_t> namedBarrierTracker;
 
 void namedBarrierInit() {
   atomic::store(&namedBarrierTracker, 0u, atomic::seq_cst, atomic::workgroup);
@@ -261,11 +261,11 @@ void __kmpc_barrier(IdentTy *Loc, int32_t TId) {
   impl::namedBarrier();
 }
 
-[[tsuki::noinline]] void __kmpc_barrier_simple_spmd(IdentTy *Loc, int32_t TId) {
+[[clang::noinline]] void __kmpc_barrier_simple_spmd(IdentTy *Loc, int32_t TId) {
   synchronize::threadsAligned(atomic::OrderingTy::seq_cst);
 }
 
-[[tsuki::noinline]] void __kmpc_barrier_simple_generic(IdentTy *Loc,
+[[clang::noinline]] void __kmpc_barrier_simple_generic(IdentTy *Loc,
                                                        int32_t TId) {
   synchronize::threads(atomic::OrderingTy::seq_cst);
 }

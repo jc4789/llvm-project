@@ -1,4 +1,4 @@
-; These tests are based on tsuki/test/CodeGenCXX/mangle-ms.cpp
+; These tests are based on clang/test/CodeGenCXX/mangle-ms.cpp
 ; RUN: llvm-undname < %s | FileCheck %s
 
 ; CHECK-NOT: Invalid mangled name
@@ -375,25 +375,25 @@
 ; CHECK: void __cdecl UnnamedType::f(struct UnnamedType::S::T5)
 
 
-; ?foo@PassObjectSize@@YAHQAHW4__pass_object_size0@__tsuki@@@Z
+; ?foo@PassObjectSize@@YAHQAHW4__pass_object_size0@__clang@@@Z
 ; FIXME: int foo(int *const i __attribute__((pass_object_size(0))));
-; ?bar@PassObjectSize@@YAHQAHW4__pass_object_size1@__tsuki@@@Z
+; ?bar@PassObjectSize@@YAHQAHW4__pass_object_size1@__clang@@@Z
 ; FIXME: int bar(int *const i __attribute__((pass_object_size(1))));
-; ?qux@PassObjectSize@@YAHQAHW4__pass_object_size1@__tsuki@@0W4__pass_object_size0@3@@Z
+; ?qux@PassObjectSize@@YAHQAHW4__pass_object_size1@__clang@@0W4__pass_object_size0@3@@Z
 ; FIXME: int qux(int *const i __attribute__((pass_object_size(1))), int *const j __attribute__((pass_object_size(0))));
-; ?zot@PassObjectSize@@YAHQAHW4__pass_object_size1@__tsuki@@01@Z
+; ?zot@PassObjectSize@@YAHQAHW4__pass_object_size1@__clang@@01@Z
 ; FIXME: int zot(int *const i __attribute__((pass_object_size(1))), int *const j __attribute__((pass_object_size(1))));
 
 
 
-?f@Atomic@@YAXU?$_Atomic@H@__tsuki@@@Z
-; CHECK: void __cdecl Atomic::f(struct __tsuki::_Atomic<int>)
+?f@Atomic@@YAXU?$_Atomic@H@__clang@@@Z
+; CHECK: void __cdecl Atomic::f(struct __clang::_Atomic<int>)
 
-?f@Complex@@YAXU?$_Complex@H@__tsuki@@@Z
-; CHECK: void __cdecl Complex::f(struct __tsuki::_Complex<int>)
+?f@Complex@@YAXU?$_Complex@H@__clang@@@Z
+; CHECK: void __cdecl Complex::f(struct __clang::_Complex<int>)
 
-?f@Float16@@YAXU_Float16@__tsuki@@@Z
-; CHECK: void __cdecl Float16::f(struct __tsuki::_Float16)
+?f@Float16@@YAXU_Float16@__clang@@@Z
+; CHECK: void __cdecl Float16::f(struct __clang::_Float16)
 
 
 ??0?$L@H@NS@@QEAA@XZ

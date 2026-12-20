@@ -2,7 +2,7 @@
 //
 // REQUIRES: has_sancovcc,stable-runtime,x86_64
 //
-// RUN: %tsukixx -O0 %s -fsanitize-coverage=trace-pc,trace-loads,trace-stores -o %t
+// RUN: %clangxx -O0 %s -fsanitize-coverage=trace-pc,trace-loads,trace-stores -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdint.h>

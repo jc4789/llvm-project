@@ -35,11 +35,11 @@
 #include "mlir/Support/LLVM.h"
 #include "mlir/Target/LLVMIR/Import.h"
 #include "mlir/Target/LLVMIR/ModuleTranslation.h"
-#include "tsuki/Basic/Diagnostic.h"
-#include "tsuki/Basic/DiagnosticFrontend.h"
-#include "tsuki/Basic/FileManager.h"
-#include "tsuki/Basic/FileSystemOptions.h"
-#include "tsuki/Driver/DriverDiagnostic.h"
+#include "clang/Basic/Diagnostic.h"
+#include "clang/Basic/DiagnosticFrontend.h"
+#include "clang/Basic/FileManager.h"
+#include "clang/Basic/FileSystemOptions.h"
+#include "clang/Driver/DriverDiagnostic.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Analysis/RuntimeLibcallInfo.h"
@@ -194,7 +194,7 @@ bool CodeGenAction::beginSourceFileAction() {
     if (!llvmModule || llvm::verifyModule(*llvmModule, &llvm::errs())) {
       err.print("flang", llvm::errs());
       unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "Could not parse IR");
+          clang::DiagnosticsEngine::Error, "Could not parse IR");
       ci.getDiagnostics().Report(diagID);
       return false;
     }
@@ -227,7 +227,7 @@ bool CodeGenAction::beginSourceFileAction() {
 
     if (!module || mlir::failed(module->verifyInvariants())) {
       unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "Could not parse FIR");
+          clang::DiagnosticsEngine::Error, "Could not parse FIR");
       ci.getDiagnostics().Report(diagID);
       return false;
     }
@@ -241,7 +241,7 @@ bool CodeGenAction::beginSourceFileAction() {
   // Otherwise, generate an MLIR module from the input Fortran source
   if (getCurrentInput().getKind().getLanguage() != Language::Fortran) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error,
+        clang::DiagnosticsEngine::Error,
         "Invalid input type - expecting a Fortran file");
     ci.getDiagnostics().Report(diagID);
     return false;
@@ -320,7 +320,7 @@ bool CodeGenAction::beginSourceFileAction() {
   if (opts.doConcurrentMappingKind != DoConcurrentMappingKind::DCMK_None &&
       !isOpenMPEnabled) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Warning,
+        clang::DiagnosticsEngine::Warning,
         "OpenMP is required for lowering `do concurrent` loops to OpenMP."
         "Enable OpenMP using `-fopenmp`."
         "`do concurrent` loops will be serialized.");
@@ -347,7 +347,7 @@ bool CodeGenAction::beginSourceFileAction() {
 
   if (mlir::failed(pm.run(*mlirModule))) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error,
+        clang::DiagnosticsEngine::Error,
         "verification of lowering to FIR failed");
     ci.getDiagnostics().Report(diagID);
     return false;
@@ -359,7 +359,7 @@ bool CodeGenAction::beginSourceFileAction() {
   if (!saveMLIRTempFile(ci.getInvocation(), *mlirModule, getCurrentFile(),
                         "fir")) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "Saving MLIR temp file failed");
+        clang::DiagnosticsEngine::Error, "Saving MLIR temp file failed");
     ci.getDiagnostics().Report(diagID);
     return false;
   }
@@ -462,7 +462,7 @@ void DebugDumpSymbolsAction::executeAction() {
 
   if (!ci.getRtTyTables().schemata) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error,
+        clang::DiagnosticsEngine::Error,
         "could not find module file for __fortran_type_info");
     ci.getDiagnostics().Report(diagID);
     llvm::errs() << "\n";
@@ -481,7 +481,7 @@ void DebugDumpAllAction::executeAction() {
 
   if (!ci.getRtTyTables().schemata) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error,
+        clang::DiagnosticsEngine::Error,
         "could not find module file for __fortran_type_info");
     ci.getDiagnostics().Report(diagID);
     llvm::errs() << "\n";
@@ -534,7 +534,7 @@ void GetDefinitionAction::executeAction() {
 
   parser::AllCookedSources &cs = ci.getAllCookedSources();
   unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-      tsuki::DiagnosticsEngine::Error, "Symbol not found");
+      clang::DiagnosticsEngine::Error, "Symbol not found");
 
   auto gdv = ci.getInvocation().getFrontendOpts().getDefVals;
   auto charBlock{cs.GetCharBlockFromLineAndColumns(gdv.line, gdv.startColumn,
@@ -642,7 +642,7 @@ void CodeGenAction::lowerHLFIRToFIR() {
   pm.enableTiming(timingScopeMLIRPasses);
   if (!mlir::succeeded(pm.run(*mlirModule))) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "Lowering to FIR failed");
+        clang::DiagnosticsEngine::Error, "Lowering to FIR failed");
     ci.getDiagnostics().Report(diagID);
   }
 }
@@ -676,7 +676,7 @@ getRISCVVScaleRange(CompilerInstance &ci) {
     handleAllErrors(parseResult.takeError(), [&](llvm::StringError &errMsg) {
       outputErrMsg << errMsg.getMessage();
     });
-    ci.getDiagnostics().Report(tsuki::diag::err_invalid_feature_combination)
+    ci.getDiagnostics().Report(clang::diag::err_invalid_feature_combination)
         << buffer;
     return std::nullopt;
   }
@@ -704,7 +704,7 @@ getRISCVVScaleRange(CompilerInstance &ci) {
 }
 
 // TODO: We should get this from TargetInfo. However, that depends on
-// too much of tsuki, so for now, replicate the functionality.
+// too much of clang, so for now, replicate the functionality.
 static std::optional<std::pair<unsigned, unsigned>>
 getVScaleRange(CompilerInstance &ci) {
   const llvm::Triple triple(ci.getInvocation().getTargetOpts().triple);
@@ -784,7 +784,7 @@ void CodeGenAction::generateLLVMIR() {
   pm.enableTiming(timingScopeMLIRPasses);
   if (!mlir::succeeded(pm.run(*mlirModule))) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "Lowering to LLVM IR failed");
+        clang::DiagnosticsEngine::Error, "Lowering to LLVM IR failed");
     ci.getDiagnostics().Report(diagID);
   }
   timingScopeMLIRPasses.stop();
@@ -794,7 +794,7 @@ void CodeGenAction::generateLLVMIR() {
   if (!saveMLIRTempFile(ci.getInvocation(), *mlirModule, getCurrentFile(),
                         "llvmir")) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "Saving MLIR temp file failed");
+        clang::DiagnosticsEngine::Error, "Saving MLIR temp file failed");
     ci.getDiagnostics().Report(diagID);
     return;
   }
@@ -808,7 +808,7 @@ void CodeGenAction::generateLLVMIR() {
 
   if (!llvmModule) {
     unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-        tsuki::DiagnosticsEngine::Error, "failed to create the LLVM module");
+        clang::DiagnosticsEngine::Error, "failed to create the LLVM module");
     ci.getDiagnostics().Report(diagID);
     return;
   }
@@ -886,7 +886,7 @@ getOutputStream(CompilerInstance &ci, llvm::StringRef inFile,
 /// \param [in] codeGenOpts options configuring codegen pipeline
 /// \param [out] os Output stream to emit the generated code to
 static void generateMachineCodeOrAssemblyImpl(
-    CompilerInstance &ci, tsuki::DiagnosticsEngine &diags,
+    CompilerInstance &ci, clang::DiagnosticsEngine &diags,
     llvm::TargetMachine &tm, BackendActionTy act, llvm::Module &llvmModule,
     const CodeGenOptions &codeGenOpts, llvm::raw_pwrite_stream &os) {
   assert(((act == BackendActionTy::Backend_EmitObj) ||
@@ -923,7 +923,7 @@ static void generateMachineCodeOrAssemblyImpl(
     dwoOS = std::make_unique<llvm::ToolOutputFile>(codeGenOpts.SplitDwarfOutput,
                                                    ec, llvm::sys::fs::OF_None);
     if (ec) {
-      diags.Report(tsuki::diag::err_fe_unable_to_open_output)
+      diags.Report(clang::diag::err_fe_unable_to_open_output)
           << codeGenOpts.SplitDwarfOutput << ec.message();
       return;
     }
@@ -931,7 +931,7 @@ static void generateMachineCodeOrAssemblyImpl(
   if (tm.addPassesToEmitFile(codeGenPasses, os, dwoOS ? &dwoOS->os() : nullptr,
                              cgft)) {
     unsigned diagID =
-        diags.getCustomDiagID(tsuki::DiagnosticsEngine::Error,
+        diags.getCustomDiagID(clang::DiagnosticsEngine::Error,
                               "emission of this file type is not supported");
     diags.Report(diagID);
     return;
@@ -1093,10 +1093,10 @@ void CodeGenAction::runOptimizationPipeline(llvm::raw_pwrite_stream &os) {
   }
 
   // FIXME: This should eventually be replaced by a first-class driver option.
-  // This should be done for both flang and tsuki simultaneously.
+  // This should be done for both flang and clang simultaneously.
   // Print a textual, '-passes=' compatible, representation of pipeline if
   // requested. In this case, don't run the passes. This mimics the behavior of
-  // tsuki.
+  // clang.
   if (llvm::PrintPipelinePasses) {
     mpm.printPipeline(llvm::outs(), [&pic](llvm::StringRef className) {
       auto passName = pic.getPassNameForClassName(className);
@@ -1122,10 +1122,10 @@ void CodeGenAction::runOptimizationPipeline(llvm::raw_pwrite_stream &os) {
 class BackendRemarkConsumer : public llvm::DiagnosticHandler {
 
   const CodeGenOptions &codeGenOpts;
-  tsuki::DiagnosticsEngine &diags;
+  clang::DiagnosticsEngine &diags;
 
 public:
-  BackendRemarkConsumer(tsuki::DiagnosticsEngine &diags,
+  BackendRemarkConsumer(clang::DiagnosticsEngine &diags,
                         const CodeGenOptions &codeGenOpts)
       : codeGenOpts(codeGenOpts), diags(diags) {}
 
@@ -1156,7 +1156,7 @@ public:
     llvm::raw_string_ostream msgStream(msg);
 
     if (diagInfo.isLocationAvailable()) {
-      // Tsuki contains a SourceManager class which handles loading
+      // Clang contains a SourceManager class which handles loading
       // and caching of source files into memory and it can be used to
       // query SourceLocation data. The SourceLocation data is what is
       // needed here as it contains the full include stack which gives
@@ -1170,7 +1170,7 @@ public:
     msgStream << diagInfo.getMsg();
 
     // Emit message.
-    diags.Report(diagID) << tsuki::AddFlagValue(diagInfo.getPassName()) << msg;
+    diags.Report(diagID) << clang::AddFlagValue(diagInfo.getPassName()) << msg;
   }
 
   void optimizationRemarkHandler(
@@ -1181,7 +1181,7 @@ public:
         // Optimization remarks are active only if the -Rpass flag has a regular
         // expression that matches the name of the pass name in \p d.
         emitOptimizationMessage(
-            diagInfo, tsuki::diag::remark_fe_backend_optimization_remark);
+            diagInfo, clang::diag::remark_fe_backend_optimization_remark);
 
       return;
     }
@@ -1193,7 +1193,7 @@ public:
         // name in \p d.
         emitOptimizationMessage(
             diagInfo,
-            tsuki::diag::remark_fe_backend_optimization_remark_missed);
+            clang::diag::remark_fe_backend_optimization_remark_missed);
 
       return;
     }
@@ -1209,23 +1209,23 @@ public:
         codeGenOpts.OptimizationRemarkAnalysis.patternMatches(passName))
       emitOptimizationMessage(
           diagInfo,
-          tsuki::diag::remark_fe_backend_optimization_remark_analysis);
+          clang::diag::remark_fe_backend_optimization_remark_analysis);
   }
 
   void pluginDiagnosticHandler(const llvm::DiagnosticInfo &di) {
     unsigned diagID;
     switch (di.getSeverity()) {
     case llvm::DS_Error:
-      diagID = tsuki::diag::err_fe_backend_plugin;
+      diagID = clang::diag::err_fe_backend_plugin;
       break;
     case llvm::DS_Warning:
-      diagID = tsuki::diag::warn_fe_backend_plugin;
+      diagID = clang::diag::warn_fe_backend_plugin;
       break;
     case llvm::DS_Remark:
-      diagID = tsuki::diag::remark_fe_backend_plugin;
+      diagID = clang::diag::remark_fe_backend_plugin;
       break;
     case llvm::DS_Note:
-      diagID = tsuki::diag::note_fe_backend_plugin;
+      diagID = clang::diag::note_fe_backend_plugin;
       break;
     }
     std::string msg;
@@ -1276,7 +1276,7 @@ void CodeGenAction::embedOffloadObjects() {
         llvm::MemoryBuffer::getFileOrSTDIN(offloadObject);
     if (std::error_code ec = objectOrErr.getError()) {
       auto diagID = ci.getDiagnostics().getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "could not open '%0' for embedding");
+          clang::DiagnosticsEngine::Error, "could not open '%0' for embedding");
       ci.getDiagnostics().Report(diagID) << offloadObject;
       return;
     }
@@ -1287,8 +1287,8 @@ void CodeGenAction::embedOffloadObjects() {
 }
 
 void CodeGenAction::linkBuiltinBCLibs() {
-  auto options = tsuki::FileSystemOptions();
-  tsuki::FileManager fileManager(options);
+  auto options = clang::FileSystemOptions();
+  clang::FileManager fileManager(options);
   CompilerInstance &ci = this->getInstance();
   const auto &cgOpts = ci.getInvocation().getCodeGenOpts();
 
@@ -1299,7 +1299,7 @@ void CodeGenAction::linkBuiltinBCLibs() {
     auto BCBuf = fileManager.getBufferForFile(bcLib);
     if (!BCBuf) {
       auto diagID = ci.getDiagnostics().getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "could not open '%0' for linking");
+          clang::DiagnosticsEngine::Error, "could not open '%0' for linking");
       ci.getDiagnostics().Report(diagID) << bcLib;
       return;
     }
@@ -1308,7 +1308,7 @@ void CodeGenAction::linkBuiltinBCLibs() {
         getOwningLazyBitcodeModule(std::move(*BCBuf), *llvmCtx);
     if (!ModuleOrErr) {
       auto diagID = ci.getDiagnostics().getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "error loading '%0' for linking");
+          clang::DiagnosticsEngine::Error, "error loading '%0' for linking");
       ci.getDiagnostics().Report(diagID) << bcLib;
       return;
     }
@@ -1327,27 +1327,27 @@ void CodeGenAction::linkBuiltinBCLibs() {
         });
     if (Err) {
       auto diagID = ci.getDiagnostics().getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "link error when linking '%0'");
+          clang::DiagnosticsEngine::Error, "link error when linking '%0'");
       ci.getDiagnostics().Report(diagID) << module->getSourceFileName();
       return;
     }
   }
 }
 
-static void reportOptRecordError(llvm::Error e, tsuki::DiagnosticsEngine &diags,
+static void reportOptRecordError(llvm::Error e, clang::DiagnosticsEngine &diags,
                                  const CodeGenOptions &codeGenOpts) {
   handleAllErrors(
       std::move(e),
       [&](const llvm::LLVMRemarkSetupFileError &e) {
-        diags.Report(tsuki::diag::err_cannot_open_file)
+        diags.Report(clang::diag::err_cannot_open_file)
             << codeGenOpts.OptRecordFile << e.message();
       },
       [&](const llvm::LLVMRemarkSetupPatternError &e) {
-        diags.Report(tsuki::diag::err_drv_optimization_remark_pattern)
+        diags.Report(clang::diag::err_drv_optimization_remark_pattern)
             << e.message() << codeGenOpts.OptRecordPasses;
       },
       [&](const llvm::LLVMRemarkSetupFormatError &e) {
-        diags.Report(tsuki::diag::err_drv_optimization_remark_format)
+        diags.Report(clang::diag::err_drv_optimization_remark_format)
             << codeGenOpts.OptRecordFormat;
       });
 }
@@ -1355,7 +1355,7 @@ static void reportOptRecordError(llvm::Error e, tsuki::DiagnosticsEngine &diags,
 void CodeGenAction::executeAction() {
   CompilerInstance &ci = this->getInstance();
 
-  tsuki::DiagnosticsEngine &diags = ci.getDiagnostics();
+  clang::DiagnosticsEngine &diags = ci.getDiagnostics();
   const CodeGenOptions &codeGenOpts = ci.getInvocation().getCodeGenOpts();
   const TargetOptions &targetOpts = ci.getInvocation().getTargetOpts();
   mlir::DefaultTimingManager &timingMgr = ci.getTimingManager();
@@ -1379,7 +1379,7 @@ void CodeGenAction::executeAction() {
 
     if (!os) {
       unsigned diagID = diags.getCustomDiagID(
-          tsuki::DiagnosticsEngine::Error, "failed to create the output file");
+          clang::DiagnosticsEngine::Error, "failed to create the output file");
       diags.Report(diagID);
       return;
     }
@@ -1422,7 +1422,7 @@ void CodeGenAction::executeAction() {
   const llvm::Triple &theTriple = targetMachine.getTargetTriple();
 
   if (llvmModule->getTargetTriple() != theTriple) {
-    diags.Report(tsuki::diag::warn_fe_override_module) << theTriple.str();
+    diags.Report(clang::diag::warn_fe_override_module) << theTriple.str();
   }
 
   // Always set the triple and data layout, to make sure they match and are set.
@@ -1494,7 +1494,7 @@ void CodeGenAction::executeAction() {
 void InitOnlyAction::executeAction() {
   CompilerInstance &ci = this->getInstance();
   unsigned diagID = ci.getDiagnostics().getCustomDiagID(
-      tsuki::DiagnosticsEngine::Warning,
+      clang::DiagnosticsEngine::Warning,
       "Use `-init-only` for testing purposes only");
   ci.getDiagnostics().Report(diagID);
 }

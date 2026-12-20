@@ -20,7 +20,7 @@ class Builder:
 
     def getCompiler(self):
         """Returns the compiler in effect the test suite is running with."""
-        compiler = configuration.compiler if configuration.compiler else "tsuki"
+        compiler = configuration.compiler if configuration.compiler else "clang"
         compiler = lldbutil.which(compiler)
         return os.path.abspath(compiler)
 
@@ -118,23 +118,23 @@ class Builder:
         cc_path = pathlib.Path(cc)
 
         # We can get CC compiler string in the following formats:
-        #  [<tool>] <compiler>    - such as 'xrun tsuki', 'xrun /usr/bin/tsuki' & etc
+        #  [<tool>] <compiler>    - such as 'xrun clang', 'xrun /usr/bin/clang' & etc
         #
         # Where <compiler> could contain the following parts:
-        #   <simple-name>[.<exe-ext>]                           - sucn as 'tsuki', 'tsuki.exe' ('tsuki-cl.exe'?)
+        #   <simple-name>[.<exe-ext>]                           - sucn as 'clang', 'clang.exe' ('clang-cl.exe'?)
         #   <target-triple>-<simple-name>[.<exe-ext>]           - such as 'armv7-linux-gnueabi-gcc'
-        #   <path>/<simple-name>[.<exe-ext>]                    - such as '/usr/bin/tsuki', 'c:\path\to\compiler\tsuki,exe'
-        #   <path>/<target-triple>-<simple-name>[.<exe-ext>]    - such as '/usr/bin/tsuki', 'c:\path\to\compiler\tsuki,exe'
+        #   <path>/<simple-name>[.<exe-ext>]                    - such as '/usr/bin/clang', 'c:\path\to\compiler\clang,exe'
+        #   <path>/<target-triple>-<simple-name>[.<exe-ext>]    - such as '/usr/bin/clang', 'c:\path\to\compiler\clang,exe'
 
         cc_ext = cc_path.suffix
         # Compiler name without extension
         cc_name = cc_path.stem.split(" ")[-1]
 
-        # A kind of compiler (canonical name): tsuki, gcc, cc & etc.
+        # A kind of compiler (canonical name): clang, gcc, cc & etc.
         cc_type = cc_name
         # A triple prefix of compiler name: <armv7-none-linux-gnu->gcc
         cc_prefix = ""
-        if "tsuki-cl" not in cc_name:
+        if "clang-cl" not in cc_name:
             cc_name_parts = cc_name.split("-")
             cc_type = cc_name_parts[-1]
             if len(cc_name_parts) > 1:
@@ -145,8 +145,8 @@ class Builder:
             "icc": "icpc",
             "gcc": "g++",
             "cc": "c++",
-            "tsuki": "tsuki++",
-            "xcrun tsuki": "xcrun tsuki++",
+            "clang": "clang++",
+            "xcrun clang": "xcrun clang++",
         }
         # Determine the C++ compiler based on the given compiler path/command.
         cxx_type = cxx_types.get(compiler)
@@ -173,7 +173,7 @@ class Builder:
         if not os.getenv("LLVM_AR"):
             utils.extend(["LLVM_AR=%s" % getToolchainUtil("llvm-ar")])
 
-        if cc_type in ["tsuki", "cc", "gcc"]:
+        if cc_type in ["clang", "cc", "gcc"]:
             util_paths = {}
             # Assembly a toolchain side tool cmd based on passed CC.
             for var, name in util_names.items():
@@ -220,12 +220,12 @@ class Builder:
 
     def getModuleCacheSpec(self):
         """
-        Helper function to return the key-value string to specify the tsuki
+        Helper function to return the key-value string to specify the clang
         module cache used for the make system.
         """
-        if configuration.tsuki_module_cache_dir:
+        if configuration.clang_module_cache_dir:
             return [
-                "TSUKI_MODULE_CACHE_DIR={}".format(configuration.tsuki_module_cache_dir)
+                "CLANG_MODULE_CACHE_DIR={}".format(configuration.clang_module_cache_dir)
             ]
         return []
 

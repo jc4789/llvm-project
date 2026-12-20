@@ -1,6 +1,6 @@
 ; RUN: opt --passes=licm -S -o - < %s | FileCheck %s
 
-; Building the test case with `tsuki -O2 -g` the call to 'getInOrder'
+; Building the test case with `clang -O2 -g` the call to 'getInOrder'
 ; on line 16 is sunk out of the loop by LICM.
 ; According to 'HowToUpdateDebugInfo' the source location of the sunk
 ; call should be dropped.
@@ -69,7 +69,7 @@ attributes #0 = { noinline nounwind willreturn memory(none) }
 !llvm.module.flags = !{!2, !3, !4, !5, !6, !7}
 !llvm.ident = !{!8}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 17.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: LineTablesOnly, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 17.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: LineTablesOnly, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "test.cpp", directory: "", checksumkind: CSK_MD5, checksum: "cce1594f8ccf16528cd91ee35b0c1fea")
 !2 = !{i32 2, !"CodeView", i32 1}
 !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -77,7 +77,7 @@ attributes #0 = { noinline nounwind willreturn memory(none) }
 !5 = !{i32 8, !"PIC Level", i32 2}
 !6 = !{i32 7, !"uwtable", i32 2}
 !7 = !{i32 1, !"MaxTLSAlign", i32 65536}
-!8 = !{!"tsuki version 17.0.0"}
+!8 = !{!"clang version 17.0.0"}
 !9 = distinct !DISubprogram(name: "getInOrder", scope: !1, file: !1, line: 1, type: !10, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !13)
 !10 = !DISubroutineType(types: !11)
 !11 = !{!12, !12}

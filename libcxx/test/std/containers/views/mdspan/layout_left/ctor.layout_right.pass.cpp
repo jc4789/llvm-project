@@ -56,12 +56,12 @@ constexpr void test_conversion() {
   constexpr bool idx_convertible =
       static_cast<size_t>(std::numeric_limits<T1>::max()) >= static_cast<size_t>(std::numeric_limits<T2>::max());
 
-  // tsuki-format off
+  // clang-format off
   test_conversion<idx_convertible && true,  std::extents<T1>>(std::extents<T2>());
   test_conversion<idx_convertible && true,  std::extents<T1, D>>(std::extents<T2, D>(5));
   test_conversion<idx_convertible && false, std::extents<T1, 5>>(std::extents<T2, D>(5));
   test_conversion<idx_convertible && true,  std::extents<T1, 5>>(std::extents<T2, 5>());
-  // tsuki-format on
+  // clang-format on
 }
 
 template <class IdxT, size_t... Extents>

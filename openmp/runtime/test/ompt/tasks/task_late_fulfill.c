@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomp-compile && env OMP_NUM_THREADS='3' \
 // RUN:    %libomp-run | %sort-threads | FileCheck %s
 // REQUIRES: ompt
@@ -7,11 +7,11 @@
 // UNSUPPORTED: gcc-4, gcc-5, gcc-6, gcc-7, gcc-8, gcc-9, gcc-10
 // gcc 11 introduced detach clause, but gomp interface in libomp has no support
 // XFAIL: gcc-11, gcc-12
-// tsuki supports detach clause since version 11.
-// UNSUPPORTED: tsuki-10, tsuki-9, tsuki-8, tsuki-7
+// clang supports detach clause since version 11.
+// UNSUPPORTED: clang-10, clang-9, clang-8, clang-7
 // icc compiler does not support detach clause.
 // UNSUPPORTED: icc
-// tsuki-format on
+// clang-format on
 
 #include "callback.h"
 #include <omp.h>
@@ -36,7 +36,7 @@ int main() {
   return 0;
 }
 
-// tsuki-format off
+// clang-format off
 // Check if libomp supports the callbacks for this test.
 // CHECK-NOT: {{^}}0: Could not register callback 'ompt_callback_task_create'
 // CHECK-NOT: {{^}}0: Could not register callback 'ompt_callback_task_schedule'
@@ -87,4 +87,4 @@ int main() {
 // CHECK-SAME: first_task_id=[[TASK_ID]],
 // CHECK-SAME: second_task_id=ffffffffffffffff,
 // CHECK-SAME: prior_task_status=ompt_task_late_fulfill=6
-// tsuki-format on
+// clang-format on

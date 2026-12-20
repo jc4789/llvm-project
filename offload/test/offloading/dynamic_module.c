@@ -1,4 +1,4 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compile-generic -DSHARED -fPIC -shared -o %t.so && \
 // RUN: %libomptarget-compile-generic %t.so && %libomptarget-run-generic 2>&1 | %fcheck-generic
 // RUN: %libomptarget-compileopt-generic -DSHARED -fPIC -shared -o %t.so && \
@@ -6,7 +6,7 @@
 //
 // REQUIRES: gpu
 
-// tsuki-format on
+// clang-format on
 
 #ifdef SHARED
 void foo() {}

@@ -9,7 +9,7 @@ set(BUILD_SHARED_LIBS ON CACHE BOOL "")
 set(CMAKE_C_COMPILER_LAUNCHER ccache CACHE STRING "")
 set(CMAKE_CXX_COMPILER_LAUNCHER ccache CACHE STRING "")
 
-set(LLVM_ENABLE_PROJECTS "tsuki;lld;mlir;flang" CACHE STRING "")
+set(LLVM_ENABLE_PROJECTS "clang;lld;mlir;flang" CACHE STRING "")
 set(LLVM_ENABLE_RUNTIMES "compiler-rt;openmp;offload;flang-rt" CACHE STRING "")
 
 set(LLVM_ENABLE_PER_TARGET_RUNTIME_DIR ON CACHE BOOL "")
@@ -19,8 +19,8 @@ set(LLVM_LIT_ARGS "-v --show-unsupported --timeout 100 --show-xfail -j 16" CACHE
 
 set(LIBOMPTEST_BUILD_UNITTESTS ON CACHE BOOL "")
 
-set(TSUKI_DEFAULT_LINKER "lld" CACHE STRING "")
-set(TSUKI_DEFAULT_RTLIB "compiler-rt" STRING "")
+set(CLANG_DEFAULT_LINKER "lld" CACHE STRING "")
+set(CLANG_DEFAULT_RTLIB "compiler-rt" STRING "")
 
 set(LLVM_RUNTIME_TARGETS default;amdgpu-amd-amdhsa CACHE STRING "")
 set(RUNTIMES_amdgpu-amd-amdhsa_LLVM_ENABLE_RUNTIMES "openmp" CACHE STRING "")

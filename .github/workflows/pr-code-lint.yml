@@ -9,8 +9,8 @@ on:
       - main
       - 'users/**'
     paths:
-      - 'tsuki-tools-extra/tsuki-tidy/**'
-      - 'tsuki-tools-extra/docs/tsuki-tidy/**'
+      - 'clang-tools-extra/clang-tidy/**'
+      - 'clang-tools-extra/docs/clang-tidy/**'
       - '.github/workflows/pr-code-lint.yml'
 
 jobs:
@@ -67,18 +67,18 @@ jobs:
                 -S llvm \
                 -DLLVM_ENABLE_ASSERTIONS=OFF \
                 -DLLVM_ENABLE_PROJECTS="${projects_to_build}" \
-                -DCMAKE_CXX_COMPILER=tsuki++ \
-                -DCMAKE_C_COMPILER=tsuki \
+                -DCMAKE_CXX_COMPILER=clang++ \
+                -DCMAKE_C_COMPILER=clang \
                 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
                 -DLLVM_INCLUDE_TESTS=OFF \
-                -DTSUKI_INCLUDE_TESTS=OFF \
+                -DCLANG_INCLUDE_TESTS=OFF \
                 -DCMAKE_BUILD_TYPE=Release
 
           ninja_targets=""
-          if [[ ";${projects_to_build};" == *";tsuki;"* ]]; then
-            ninja_targets="${ninja_targets} tsuki-tablegen-targets"
+          if [[ ";${projects_to_build};" == *";clang;"* ]]; then
+            ninja_targets="${ninja_targets} clang-tablegen-targets"
           fi
-          if [[ ";${projects_to_build};" == *";tsuki-tools-extra;"* ]]; then
+          if [[ ";${projects_to_build};" == *";clang-tools-extra;"* ]]; then
             ninja_targets="${ninja_targets} genconfusable"
           fi
           if [[ -n "${ninja_targets}" ]]; then

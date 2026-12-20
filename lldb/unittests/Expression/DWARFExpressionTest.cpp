@@ -17,7 +17,7 @@
 #include "Plugins/SymbolFile/DWARF/SymbolFileDWARFDwo.h"
 #include "Plugins/SymbolFile/DWARF/SymbolFileWasm.h"
 #include "Plugins/SymbolVendor/wasm/SymbolVendorWasm.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "TestingSupport/Symbol/YAMLModuleTester.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/PluginManager.h"
@@ -405,14 +405,14 @@ TEST(DWARFExpression, DW_OP_skip) {
 
 TEST(DWARFExpression, DW_OP_bra) {
   EXPECT_THAT_EXPECTED(
-      // tsuki-format off
+      // clang-format off
       Evaluate({
         DW_OP_const1u, 0x42,     // push 0x42
         DW_OP_const1u, 0x1,      // push 0x1
         DW_OP_bra, 0x02, 0x00,   // if 0x1 > 0, then skip 0x0002 opcodes
         DW_OP_const1u, 0xff,     // push 0xff
       }),
-      // tsuki-format on
+      // clang-format on
       ExpectScalar(0x42));
 
   EXPECT_THAT_ERROR(Evaluate({DW_OP_bra, 0x01, 0x00}).takeError(),

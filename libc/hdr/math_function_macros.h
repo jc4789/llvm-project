@@ -17,7 +17,7 @@
 
 // GCC will include CXX headers when __cplusplus is defined. This behavior
 // can be suppressed by defining _GLIBCXX_INCLUDE_NEXT_C_HEADERS.
-#if defined(__GNUC__) && !defined(__tsuki__)
+#if defined(__GNUC__) && !defined(__clang__)
 #define _GLIBCXX_INCLUDE_NEXT_C_HEADERS
 #endif
 #include <math.h>

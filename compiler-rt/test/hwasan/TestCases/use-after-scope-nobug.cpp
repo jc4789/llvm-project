@@ -1,6 +1,6 @@
 // This is the ASAN test of the same name ported to HWAsan.
 
-// RUN: %tsukixx_hwasan -O1 %s -o %t && %run %t
+// RUN: %clangxx_hwasan -O1 %s -o %t && %run %t
 
 // REQUIRES: aarch64-target-arch || riscv64-target-arch
 

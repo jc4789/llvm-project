@@ -16,7 +16,7 @@
 
 // Ignore error about requesting a large alignment not being ABI compatible with older AIX systems.
 #if defined(_AIX)
-#  pragma tsuki diagnostic ignored "-Waix-compat"
+#  pragma clang diagnostic ignored "-Waix-compat"
 #endif
 
 #include <array>

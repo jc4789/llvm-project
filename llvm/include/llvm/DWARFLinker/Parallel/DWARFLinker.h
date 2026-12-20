@@ -37,12 +37,12 @@
 ///
 /// parrallel_for_each(ObjectFile) {
 ///   for_each (Compile Unit) {
-///     1. Load Tsuki modules.
+///     1. Load Clang modules.
 ///   }
 ///
 ///   parrallel_for_each(Compile Unit) {
 ///     1. Load input DWARF for Compile Unit.
-///     2. Report warnings for Tsuki modules.
+///     2. Report warnings for Clang modules.
 ///     3. Analyze live DIEs and type names(if ODR deduplication is requested).
 ///     4. Clone DIEs(Generate output DIEs and resulting DWARF tables).
 ///        The result is in an OutDebugInfoBytes, which is an ELF file

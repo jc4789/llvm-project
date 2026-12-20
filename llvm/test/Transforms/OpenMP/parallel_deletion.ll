@@ -709,7 +709,7 @@ declare void @readnone() readnone
 !llvm.module.flags = !{!8}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki"}
+!1 = !{!"clang"}
 !2 = !{!3}
 !3 = !{i64 2, i64 -1, i64 -1, i1 true}
 !4 = !{!5, !5, i64 0}

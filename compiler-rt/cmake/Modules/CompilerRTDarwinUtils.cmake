@@ -467,7 +467,7 @@ macro(darwin_add_builtin_libraries)
         EXCLUDE ${arch}_${os}_EXCLUDED_BUILTINS
         ${${arch}_SOURCES})
 
-      darwin_add_builtin_library(tsuki_rt builtins
+      darwin_add_builtin_library(clang_rt builtins
                               OS ${os}
                               ARCH ${arch}
                               DEPS ${deps_${arch}}
@@ -492,7 +492,7 @@ macro(darwin_add_builtin_libraries)
           ${${arch}_SOURCES})
 
         # In addition to the builtins cc_kext includes some profile sources
-        darwin_add_builtin_library(tsuki_rt cc_kext
+        darwin_add_builtin_library(clang_rt cc_kext
                                 OS ${os}
                                 ARCH ${arch}
                                 DEPS ${deps_${arch}}
@@ -502,9 +502,9 @@ macro(darwin_add_builtin_libraries)
                                 INCLUDE_DIRS ../../include
                                 PARENT_TARGET builtins)
       endforeach()
-      set(archive_name tsuki_rt.cc_kext_${os})
+      set(archive_name clang_rt.cc_kext_${os})
       if(${os} STREQUAL "osx")
-        set(archive_name tsuki_rt.cc_kext)
+        set(archive_name clang_rt.cc_kext)
       endif()
       darwin_lipo_libs(${archive_name}
                       PARENT_TARGET builtins
@@ -516,7 +516,7 @@ macro(darwin_add_builtin_libraries)
   endforeach()
 
   foreach (os ${ARGN})
-    darwin_lipo_libs(tsuki_rt.${os}
+    darwin_lipo_libs(clang_rt.${os}
                      PARENT_TARGET builtins
                      LIPO_FLAGS ${${os}_builtins_lipo_flags}
                      DEPENDS ${${os}_builtins_libs}
@@ -605,7 +605,7 @@ macro(darwin_add_embedded_builtin_libraries)
             # float ABI flag, so don't pass it unless we're targeting arm.
             set(float_flag ${${float_type}_FLOAT_FLAG})
           endif()
-          darwin_add_builtin_library(tsuki_rt ${lib_suffix}
+          darwin_add_builtin_library(clang_rt ${lib_suffix}
                                 OS macho_embedded
                                 ARCH ${arch}
                                 SOURCES ${${arch}_filtered_sources}
@@ -615,7 +615,7 @@ macro(darwin_add_embedded_builtin_libraries)
         foreach(lib ${macho_embedded_${lib_suffix}_libs})
           set_target_properties(${lib} PROPERTIES LINKER_LANGUAGE C)
         endforeach()
-        darwin_lipo_libs(tsuki_rt.${lib_suffix}
+        darwin_lipo_libs(clang_rt.${lib_suffix}
                       PARENT_TARGET builtins
                       LIPO_FLAGS ${macho_embedded_${lib_suffix}_lipo_flags}
                       DEPENDS ${macho_embedded_${lib_suffix}_libs}

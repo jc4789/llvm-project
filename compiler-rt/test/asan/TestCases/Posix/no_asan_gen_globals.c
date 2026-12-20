@@ -2,7 +2,7 @@
 // XFAIL: android
 // Make sure ___asan_gen_* strings do not end up in the symbol table.
 
-// RUN: %tsuki_asan %s -o %t.exe
+// RUN: %clang_asan %s -o %t.exe
 // RUN: nm %t.exe | FileCheck %s
 
 int x, y, z;

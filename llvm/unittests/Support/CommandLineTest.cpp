@@ -303,8 +303,8 @@ TEST(CommandLineTest, TokenizeWindowsCommandLine1) {
 }
 
 TEST(CommandLineTest, TokenizeWindowsCommandLine2) {
-  const char Input[] = "tsuki -c -DFOO=\"\"\"ABC\"\"\" x.cpp";
-  const char *const Output[] = { "tsuki", "-c", "-DFOO=\"ABC\"", "x.cpp"};
+  const char Input[] = "clang -c -DFOO=\"\"\"ABC\"\"\" x.cpp";
+  const char *const Output[] = { "clang", "-c", "-DFOO=\"ABC\"", "x.cpp"};
   testCommandLineTokenizer(cl::TokenizeWindowsCommandLine, Input, Output);
 }
 
@@ -331,8 +331,8 @@ TEST(CommandLineTest, TokenizeWindowsCommandLineQuotedLastArgument) {
 
 TEST(CommandLineTest, TokenizeWindowsCommandLineExeName) {
   const char Input1[] =
-      R"("C:\Program Files\Whatever\"tsuki.exe z.c -DY=\"x\")";
-  const char *const Output1[] = {"C:\\Program Files\\Whatever\\tsuki.exe",
+      R"("C:\Program Files\Whatever\"clang.exe z.c -DY=\"x\")";
+  const char *const Output1[] = {"C:\\Program Files\\Whatever\\clang.exe",
                                  "z.c", "-DY=\"x\""};
   testCommandLineTokenizer(cl::TokenizeWindowsCommandLineFull, Input1, Output1);
 
@@ -342,24 +342,24 @@ TEST(CommandLineTest, TokenizeWindowsCommandLineExeName) {
   testCommandLineTokenizer(cl::TokenizeWindowsCommandLineFull, Input2, Output2,
                            /*MarkEOLs=*/true);
 
-  const char Input3[] = R"(\\server\share\subdir\tsuki.exe)";
-  const char *const Output3[] = {"\\\\server\\share\\subdir\\tsuki.exe"};
+  const char Input3[] = R"(\\server\share\subdir\clang.exe)";
+  const char *const Output3[] = {"\\\\server\\share\\subdir\\clang.exe"};
   testCommandLineTokenizer(cl::TokenizeWindowsCommandLineFull, Input3, Output3);
 }
 
 TEST(CommandLineTest, TokenizeAndMarkEOLs) {
-  // Tsuki uses EOL marking in response files to support options that consume
+  // Clang uses EOL marking in response files to support options that consume
   // the rest of the arguments on the current line, but do not consume arguments
   // from subsequent lines. For example, given these rsp files contents:
   // /c /Zi /O2
   // /Oy- /link /debug /opt:ref
   // /Zc:ThreadsafeStatics-
   //
-  // tsuki-cl needs to treat "/debug /opt:ref" as linker flags, and everything
+  // clang-cl needs to treat "/debug /opt:ref" as linker flags, and everything
   // else as compiler flags. The tokenizer inserts nullptr sentinels into the
-  // output so that tsuki-cl can find the end of the current line.
-  const char Input[] = "tsuki -Xtsuki foo\n\nfoo\"bar\"baz\n x.cpp\n";
-  const char *const Output[] = {"tsuki", "-Xtsuki", "foo",
+  // output so that clang-cl can find the end of the current line.
+  const char Input[] = "clang -Xclang foo\n\nfoo\"bar\"baz\n x.cpp\n";
+  const char *const Output[] = {"clang", "-Xclang", "foo",
                                 nullptr, nullptr,   "foobarbaz",
                                 nullptr, "x.cpp",   nullptr};
   testCommandLineTokenizer(cl::TokenizeWindowsCommandLine, Input, Output,
@@ -1163,14 +1163,14 @@ TEST(CommandLineTest, ResponseFileEOLs) {
 #endif
   FS.setCurrentWorkingDirectory(TestRoot);
   FS.addFile("eols.rsp", 0,
-             MemoryBuffer::getMemBuffer("-Xtsuki -Wno-whatever\n input.cpp"));
-  SmallVector<const char *, 2> Argv = {"tsuki", "@eols.rsp"};
+             MemoryBuffer::getMemBuffer("-Xclang -Wno-whatever\n input.cpp"));
+  SmallVector<const char *, 2> Argv = {"clang", "@eols.rsp"};
   BumpPtrAllocator A;
   llvm::cl::ExpansionContext ECtx(A, cl::TokenizeWindowsCommandLine);
   ECtx.setVFS(&FS).setCurrentDir(TestRoot).setMarkEOLs(true).setRelativeNames(
       true);
   ASSERT_FALSE((bool)ECtx.expandResponseFiles(Argv));
-  const char *Expected[] = {"tsuki", "-Xtsuki", "-Wno-whatever", nullptr,
+  const char *Expected[] = {"clang", "-Xclang", "-Wno-whatever", nullptr,
                             "input.cpp"};
   ASSERT_EQ(std::size(Expected), Argv.size());
   for (size_t I = 0, E = std::size(Expected); I < E; ++I) {
@@ -1189,20 +1189,20 @@ TEST(CommandLineTest, BadResponseFile) {
   SmallString<128> AFilePath = ADir.path();
   llvm::sys::path::append(AFilePath, "file.rsp");
   std::string AFileExp = std::string("@") + std::string(AFilePath.str());
-  SmallVector<const char *, 2> Argv = {"tsuki", AFileExp.c_str()};
+  SmallVector<const char *, 2> Argv = {"clang", AFileExp.c_str()};
 
   bool Res = cl::ExpandResponseFiles(Saver, cl::TokenizeGNUCommandLine, Argv);
   ASSERT_TRUE(Res);
   ASSERT_EQ(2U, Argv.size());
-  ASSERT_STREQ(Argv[0], "tsuki");
+  ASSERT_STREQ(Argv[0], "clang");
   ASSERT_STREQ(Argv[1], AFileExp.c_str());
 
   std::string ADirExp = std::string("@") + std::string(ADir.path());
-  Argv = {"tsuki", ADirExp.c_str()};
+  Argv = {"clang", ADirExp.c_str()};
   Res = cl::ExpandResponseFiles(Saver, cl::TokenizeGNUCommandLine, Argv);
   ASSERT_FALSE(Res);
   ASSERT_EQ(2U, Argv.size());
-  ASSERT_STREQ(Argv[0], "tsuki");
+  ASSERT_STREQ(Argv[0], "clang");
   ASSERT_STREQ(Argv[1], ADirExp.c_str());
 }
 
@@ -1475,11 +1475,11 @@ TEST_F(PrintOptionInfoTest, PrintOptionInfoValueOptionalWithoutSentinel) {
       runTest(cl::ValueOptional,
               cl::values(clEnumValN(OptionValue::Val, "v1", "desc1")));
 
-  // tsuki-format off
+  // clang-format off
   EXPECT_EQ(Output, ("  --" + Opt + "=<value> - " + HelpText + "\n"
                      "    =v1                 -   desc1\n")
                         .str());
-  // tsuki-format on
+  // clang-format on
 }
 
 TEST_F(PrintOptionInfoTest, PrintOptionInfoValueOptionalWithSentinel) {
@@ -1487,13 +1487,13 @@ TEST_F(PrintOptionInfoTest, PrintOptionInfoValueOptionalWithSentinel) {
       cl::ValueOptional, cl::values(clEnumValN(OptionValue::Val, "v1", "desc1"),
                                     clEnumValN(OptionValue::Val, "", "")));
 
-  // tsuki-format off
+  // clang-format off
   EXPECT_EQ(Output,
             ("  --" + Opt + "         - " + HelpText + "\n"
              "  --" + Opt + "=<value> - " + HelpText + "\n"
              "    =v1                 -   desc1\n")
                 .str());
-  // tsuki-format on
+  // clang-format on
 }
 
 TEST_F(PrintOptionInfoTest, PrintOptionInfoValueOptionalWithSentinelWithHelp) {
@@ -1501,13 +1501,13 @@ TEST_F(PrintOptionInfoTest, PrintOptionInfoValueOptionalWithSentinelWithHelp) {
       cl::ValueOptional, cl::values(clEnumValN(OptionValue::Val, "v1", "desc1"),
                                     clEnumValN(OptionValue::Val, "", "desc2")));
 
-  // tsuki-format off
+  // clang-format off
   EXPECT_EQ(Output, ("  --" + Opt + "         - " + HelpText + "\n"
                      "  --" + Opt + "=<value> - " + HelpText + "\n"
                      "    =v1                 -   desc1\n"
                      "    =<empty>            -   desc2\n")
                         .str());
-  // tsuki-format on
+  // clang-format on
 }
 
 TEST_F(PrintOptionInfoTest, PrintOptionInfoValueRequiredWithEmptyValueName) {
@@ -1515,23 +1515,23 @@ TEST_F(PrintOptionInfoTest, PrintOptionInfoValueRequiredWithEmptyValueName) {
       cl::ValueRequired, cl::values(clEnumValN(OptionValue::Val, "v1", "desc1"),
                                     clEnumValN(OptionValue::Val, "", "")));
 
-  // tsuki-format off
+  // clang-format off
   EXPECT_EQ(Output, ("  --" + Opt + "=<value> - " + HelpText + "\n"
                      "    =v1                 -   desc1\n"
                      "    =<empty>\n")
                         .str());
-  // tsuki-format on
+  // clang-format on
 }
 
 TEST_F(PrintOptionInfoTest, PrintOptionInfoEmptyValueDescription) {
   std::string Output = runTest(
       cl::ValueRequired, cl::values(clEnumValN(OptionValue::Val, "v1", "")));
 
-  // tsuki-format off
+  // clang-format off
   EXPECT_EQ(Output,
             ("  --" + Opt + "=<value> - " + HelpText + "\n"
              "    =v1\n").str());
-  // tsuki-format on
+  // clang-format on
 }
 
 TEST_F(PrintOptionInfoTest, PrintOptionInfoMultilineValueDescription) {
@@ -1545,7 +1545,7 @@ TEST_F(PrintOptionInfoTest, PrintOptionInfoMultilineValueDescription) {
                                     "This is an unnamed enum value\n"
                                     "Should be indented as well")));
 
-  // tsuki-format off
+  // clang-format off
   EXPECT_EQ(Output,
             ("  --" + Opt + "=<value> - " + HelpText + "\n"
              "    =v1                 -   This is the first enum value\n"
@@ -1553,7 +1553,7 @@ TEST_F(PrintOptionInfoTest, PrintOptionInfoMultilineValueDescription) {
              "                            thus it is multi-line.\n"
              "    =<empty>            -   This is an unnamed enum value\n"
              "                            Should be indented as well\n").str());
-  // tsuki-format on
+  // clang-format on
 }
 
 void printOptionValue(const cl::Option &O) {

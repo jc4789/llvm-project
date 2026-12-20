@@ -73,7 +73,7 @@ class TestCppTypedef(TestBase):
             substrs=["no member named 'OtherStructTypedef' in 'NonLocalVarStruct'"],
         )
 
-        # Check the generated Tsuki AST.
+        # Check the generated Clang AST.
         self.filecheck("image dump ast a.out", __file__, "--strict-whitespace")
 
 

@@ -5,7 +5,7 @@
 
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %s -o %t-main.o
 # RUN: llvm-mc -dwarf-version=5 -filetype=obj -triple x86_64-unknown-linux %p/Inputs/dwarf5_helper.s -o %thelper.o
-# RUN: %tsuki %cflags -gdwarf-5 -Wl,-q %t-main.o %thelper.o -o %t.exe
+# RUN: %clang %cflags -gdwarf-5 -Wl,-q %t-main.o %thelper.o -o %t.exe
 # RUN: llvm-bolt %t.exe --update-debug-sections --force-inline=_Z3fooi \
 # RUN:   -o %t.bolt | FileCheck %s
 
@@ -213,7 +213,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
         .section        .debug_str,"MS",@progbits,1
 .Linfo_string0:
-        .asciz  "tsuki version 20.1.8 (CentOS 20.1.8-1.el9)" # string offset=0
+        .asciz  "clang version 20.1.8 (CentOS 20.1.8-1.el9)" # string offset=0
 .Linfo_string1:
         .asciz  "main.cpp"                      # string offset=43
 .Linfo_string2:
@@ -244,7 +244,7 @@ main:                                   # @main
         .quad   .Lfunc_begin0
         .quad   .Ltmp1
 .Ldebug_addr_end0:
-        .ident  "tsuki version 20.1.8 (CentOS 20.1.8-1.el9)"
+        .ident  "clang version 20.1.8 (CentOS 20.1.8-1.el9)"
         .section        ".note.GNU-stack","",@progbits
         .addrsig
         .section        .debug_line,"",@progbits

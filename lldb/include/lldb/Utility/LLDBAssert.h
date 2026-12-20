@@ -15,8 +15,8 @@
 #ifndef NDEBUG
 #define lldbassert(x) assert(x)
 #else
-#if defined(__tsuki__)
-// __FILE_NAME__ is a Tsuki-specific extension that functions similar to
+#if defined(__clang__)
+// __FILE_NAME__ is a Clang-specific extension that functions similar to
 // __FILE__ but only renders the last path component (the filename) instead of
 // an invocation dependent full path to that file.
 #define lldbassert(x)                                                          \

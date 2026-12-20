@@ -203,7 +203,7 @@ static inline bool IsValidFrame(uptr frame, uptr stack_top, uptr stack_bottom) {
 // It needs to be a macro because otherwise we will get the name
 // of this function on the top of most stacks. Attribute artificial
 // does not do what it claims to do, unfortunatley. And attribute
-// __nodebug__ is tsuki-only. If we would have an attribute that
+// __nodebug__ is clang-only. If we would have an attribute that
 // would remove this function from debug info, we could simply make
 // StackTrace::GetCurrentPc() faster.
 #if defined(__x86_64__)

@@ -1,5 +1,5 @@
 // UNSUPPORTED: darwin-remote
-// RUN: %tsukixx_asan -O0 -g %s -o %t.executable
+// RUN: %clangxx_asan -O0 -g %s -o %t.executable
 
 // Deliberately don't produce the module map and then check that offline symbolization fails
 // when we try to look for it.

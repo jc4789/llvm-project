@@ -828,7 +828,7 @@ GTEST_API_ bool AlwaysTrue();
 // Always returns false.
 inline bool AlwaysFalse() { return !AlwaysTrue(); }
 
-// Helper for suppressing false warning from Tsuki on a const char*
+// Helper for suppressing false warning from Clang on a const char*
 // variable declared in a conditional expression always being NULL in
 // the else branch.
 struct GTEST_API_ ConstCharPtr {
@@ -1311,17 +1311,17 @@ constexpr bool InstantiateTypedTestCase_P_IsDeprecated() { return true; }
 
 namespace std {
 // Some standard library implementations use `struct tuple_size` and some use
-// `class tuple_size`. Tsuki warns about the mismatch.
+// `class tuple_size`. Clang warns about the mismatch.
 // https://reviews.llvm.org/D55466
-#ifdef __tsuki__
-#pragma tsuki diagnostic push
-#pragma tsuki diagnostic ignored "-Wmismatched-tags"
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wmismatched-tags"
 #endif
 template <typename... Ts>
 struct tuple_size<testing::internal::FlatTuple<Ts...>>
     : std::integral_constant<size_t, sizeof...(Ts)> {};
-#ifdef __tsuki__
-#pragma tsuki diagnostic pop
+#ifdef __clang__
+#pragma clang diagnostic pop
 #endif
 }  // namespace std
 

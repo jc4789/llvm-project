@@ -1,2 +1,2 @@
 // UNSUPPORTED: hwasan, ubsan
-// RUN: not %tsukixx -static %s -o /dev/null
+// RUN: not %clangxx -static %s -o /dev/null

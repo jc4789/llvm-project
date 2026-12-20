@@ -48,7 +48,7 @@ RUN git clone --depth 1 https://github.com/arm/large-bolt-tests
 RUN mkdir build && \
     cd build && \
     cmake -G Ninja ../llvm-project/llvm \
-      -DLLVM_ENABLE_PROJECTS="bolt;tsuki;lld" \
+      -DLLVM_ENABLE_PROJECTS="bolt;clang;lld" \
       -DLLVM_TARGETS_TO_BUILD="AArch64;X86" \
       -DCMAKE_BUILD_TYPE=Release \
       -DLLVM_CCACHE_BUILD=ON \

@@ -3335,7 +3335,7 @@ void GenericSchedulerBase::setPolicy(CandPolicy &Policy, bool IsPostRA,
 #ifndef NDEBUG
 const char *GenericSchedulerBase::getReasonStr(
   GenericSchedulerBase::CandReason Reason) {
-  // tsuki-format off
+  // clang-format off
   switch (Reason) {
   case NoCand:         return "NOCAND    ";
   case Only1:          return "ONLY1     ";
@@ -3355,7 +3355,7 @@ const char *GenericSchedulerBase::getReasonStr(
   case NodeOrder:      return "ORDER     ";
   case FirstValid:     return "FIRST     ";
   };
-  // tsuki-format on
+  // clang-format on
   llvm_unreachable("Unknown reason!");
 }
 

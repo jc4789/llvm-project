@@ -1,7 +1,7 @@
 The executable was generated like so:
 $ cat t.c
 int main() { return 0; }
-$ tsuki --target=i686-windows -c t.c -o t.o
+$ clang --target=i686-windows -c t.c -o t.o
 $ lld-link t.o -out:t.exe -entry:main -debug
 
 It has a mingw-style symbol table in the executable, which MSVC-produced images
@@ -18,7 +18,7 @@ PE-EXE: 00401000 T _main
 The DLL was generated like so:
 $ cat t.c
 int DllMain(void *mod, long reason, void *reserved) { return 1; }
-$ tsuki --target=i686-windows -c t.c -o t.o
+$ clang --target=i686-windows -c t.c -o t.o
 $ lld-link t.o -out:t.exe -entry:DllMain -debug -dll
 
 

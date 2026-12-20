@@ -241,7 +241,7 @@ void DependencyTracker::collectRootsToKeep(
       // A module compile unit has no relocations, so liveness analysis never
       // reaches a type definition that nothing else in the unit references. The
       // module owns the only copy of those definitions, so keep them.
-      if (Entry.CU->isTsukiModule() && isNamespaceLikeEntry(Entry.DieEntry) &&
+      if (Entry.CU->isClangModule() && isNamespaceLikeEntry(Entry.DieEntry) &&
           dwarf::isType(CurChild->getTag())) {
         addActionToRootEntriesWorkList(
             LiveRootWorklistActionTy::MarkTypeEntryRec, ChildEntry,
@@ -258,7 +258,7 @@ void DependencyTracker::collectRootsToKeep(
       // the definition and drops this declaration at emission time. For
       // non-ODR languages getFinalPlacementForEntry forces PlainDwarf,
       // so the forward decl is kept in place under its module.
-      if (!Entry.CU->isTsukiModule() &&
+      if (!Entry.CU->isClangModule() &&
           Entry.DieEntry->getTag() == dwarf::DW_TAG_module &&
           dwarf::isType(CurChild->getTag()) &&
           dwarf::toUnsigned(Entry.CU->find(CurChild, dwarf::DW_AT_declaration),

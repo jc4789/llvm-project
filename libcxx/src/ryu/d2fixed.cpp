@@ -37,7 +37,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 // Avoid formatting to keep the changes with the original code minimal.
-// tsuki-format off
+// clang-format off
 
 #include <__assert>
 #include <__config>
@@ -127,7 +127,7 @@ inline constexpr int __POW10_ADDITIONAL_BITS = 120;
 void __append_n_digits(const uint32_t __olength, uint32_t __digits, char* const __result) {
   uint32_t __i = 0;
   while (__digits >= 10000) {
-#ifdef __tsuki__ // TRANSITION, LLVM-38217
+#ifdef __clang__ // TRANSITION, LLVM-38217
     const uint32_t __c = __digits - 10000 * (__digits / 10000);
 #else
     const uint32_t __c = __digits % 10000;
@@ -156,7 +156,7 @@ void __append_n_digits(const uint32_t __olength, uint32_t __digits, char* const 
 _LIBCPP_HIDE_FROM_ABI inline void __append_d_digits(const uint32_t __olength, uint32_t __digits, char* const __result) {
   uint32_t __i = 0;
   while (__digits >= 10000) {
-#ifdef __tsuki__ // TRANSITION, LLVM-38217
+#ifdef __clang__ // TRANSITION, LLVM-38217
     const uint32_t __c = __digits - 10000 * (__digits / 10000);
 #else
     const uint32_t __c = __digits % 10000;
@@ -205,7 +205,7 @@ void __append_nine_digits(uint32_t __digits, char* const __result) {
   }
 
   for (uint32_t __i = 0; __i < 5; __i += 4) {
-#ifdef __tsuki__ // TRANSITION, LLVM-38217
+#ifdef __clang__ // TRANSITION, LLVM-38217
     const uint32_t __c = __digits - 10000 * (__digits / 10000);
 #else
     const uint32_t __c = __digits % 10000;
@@ -667,4 +667,4 @@ void __append_nine_digits(uint32_t __digits, char* const __result) {
 
 _LIBCPP_END_NAMESPACE_STD
 
-// tsuki-format on
+// clang-format on

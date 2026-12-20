@@ -74,7 +74,7 @@ static bool pac_supported() {
 // calling the EmuPAC functions. This is important because the EmuPAC functions
 // may crash if an auth failure is detected and may be unwound past using a
 // frame pointer based unwinder.
-// tsuki-format off
+// clang-format off
 #define FRAME_POINTER_WRAP(sym) \
   CFI_INST(".cfi_startproc\n") \
   "stp x29, x30, [sp, #-16]!\n" \
@@ -91,7 +91,7 @@ static bool pac_supported() {
   CFI_INST(".cfi_restore w29\n") \
   "ret\n" \
   CFI_INST(".cfi_endproc\n")
-// tsuki-format on
+// clang-format on
 
 // Emulated DA key value.
 static const uint8_t emu_da_key[16] = {0xb5, 0xd4, 0xc9, 0xeb, 0x79, 0x10,
@@ -121,13 +121,13 @@ extern "C" [[gnu::flatten]] uint64_t __emupac_pacda_impl(uint64_t ptr,
   return (ptr & ~pac_mask) | (hash & pac_mask);
 }
 
-// tsuki-format off
+// clang-format off
 __asm__(
   ".globl " ASM_SYMBOL(__emupac_pacda) "\n"
   ASM_SYMBOL(__emupac_pacda) ":\n"
   FRAME_POINTER_WRAP(__emupac_pacda_impl)
 );
-// tsuki-format on
+// clang-format on
 
 extern "C" [[gnu::flatten]] uint64_t __emupac_autda_impl(uint64_t ptr,
                                                          uint64_t disc) {
@@ -148,10 +148,10 @@ extern "C" [[gnu::flatten]] uint64_t __emupac_autda_impl(uint64_t ptr,
   return ptr_without_pac;
 }
 
-// tsuki-format off
+// clang-format off
 __asm__(
   ".globl " ASM_SYMBOL(__emupac_autda) "\n"
   ASM_SYMBOL(__emupac_autda) ":\n"
   FRAME_POINTER_WRAP(__emupac_autda_impl)
 );
-// tsuki-format on
+// clang-format on

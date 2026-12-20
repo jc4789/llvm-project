@@ -10,7 +10,7 @@ from lldbsuite.test import lldbutil
 
 
 class ExprCommandCallBuiltinFunction(TestBase):
-    # Builtins are expanded by Tsuki, so debug info shouldn't matter.
+    # Builtins are expanded by Clang, so debug info shouldn't matter.
     NO_DEBUG_INFO_TESTCASE = True
 
     def test(self):

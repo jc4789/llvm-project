@@ -1,7 +1,7 @@
 # Regression test for:
 #  - Instructions at DW_AT_high_pc of a scope incorrectly included in the scope
 
-# tsuki test.cpp --target=i686-pc-linux -g -O0
+# clang test.cpp --target=i686-pc-linux -g -O0
 # 1
 # 2 int main(void) {
 # 3   float ret = 0;
@@ -238,7 +238,7 @@ main:                                   # @main
 .Lstr_offsets_base0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 22.0.0" # string offset=0
+	.asciz	"clang version 22.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"test.cpp" # string offset=113
 .Linfo_string2:
@@ -272,7 +272,7 @@ main:                                   # @main
 	.long	.Lfunc_begin0
 	.long	.Ltmp1
 .Ldebug_addr_end0:
-	.ident	"tsuki version 22.0.0"
+	.ident	"clang version 22.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.section	.debug_line,"",@progbits
 .Lline_table_start0:

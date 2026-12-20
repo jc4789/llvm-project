@@ -10,11 +10,11 @@
 // RUN: %libomptarget-compile-generic -fcreate-profile \
 // RUN:     -Xarch_device -fprofile-instr-generate \
 // RUN:     -Xarch_device -fprofile-update=atomic
-// RUN: env LLVM_PROFILE_FILE=%basename_t.tsuki.profraw \
+// RUN: env LLVM_PROFILE_FILE=%basename_t.clang.profraw \
 // RUN:     %libomptarget-run-generic 2>&1
 // RUN: %profdata show --all-functions --counts \
-// RUN:     %target_triple.%basename_t.tsuki.profraw | \
-// RUN:     %fcheck-generic --check-prefix="TSUKI-PGO"
+// RUN:     %target_triple.%basename_t.clang.profraw | \
+// RUN:     %fcheck-generic --check-prefix="CLANG-PGO"
 
 // REQUIRES: amdgpu
 // REQUIRES: pgo
@@ -38,7 +38,7 @@ int main() {
   }
 }
 
-// tsuki-format off
+// clang-format off
 // LLVM-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
 // LLVM-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
 // LLVM-PGO: Counters: 2
@@ -67,36 +67,36 @@ int main() {
 // LLVM-PGO-LABEL: Instrumentation level:
 // LLVM-PGO-SAME: IR
 
-// TSUKI-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
-// TSUKI-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-PGO: Counters: 1
-// TSUKI-PGO: Function count: {{.*}}
-// TSUKI-PGO: Block counts: []
+// CLANG-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}:
+// CLANG-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-PGO: Counters: 1
+// CLANG-PGO: Function count: {{.*}}
+// CLANG-PGO: Block counts: []
 
-// TSUKI-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}_omp_outlined:
-// TSUKI-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-PGO: Counters: 1
-// TSUKI-PGO: Function count: {{.*}}
-// TSUKI-PGO: Block counts: []
+// CLANG-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}_omp_outlined:
+// CLANG-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-PGO: Counters: 1
+// CLANG-PGO: Function count: {{.*}}
+// CLANG-PGO: Block counts: []
 
-// TSUKI-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}_omp_outlined_omp_outlined:
-// TSUKI-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-PGO: Counters: 4
-// TSUKI-PGO: Function count: 30
-// TSUKI-PGO: Block counts: [{{.*}}, 15, 10]
+// CLANG-PGO-LABEL: __omp_offloading_{{[_0-9a-zA-Z]*}}_main_{{[_0-9a-zA-Z]*}}_omp_outlined_omp_outlined:
+// CLANG-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-PGO: Counters: 4
+// CLANG-PGO: Function count: 30
+// CLANG-PGO: Block counts: [{{.*}}, 15, 10]
 
-// TSUKI-PGO-LABEL: test1:
-// TSUKI-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-PGO: Counters: 1
-// TSUKI-PGO: Function count: 15
-// TSUKI-PGO: Block counts: []
+// CLANG-PGO-LABEL: test1:
+// CLANG-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-PGO: Counters: 1
+// CLANG-PGO: Function count: 15
+// CLANG-PGO: Block counts: []
 
-// TSUKI-PGO-LABEL: test2:
-// TSUKI-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
-// TSUKI-PGO: Counters: 1
-// TSUKI-PGO: Function count: 10
-// TSUKI-PGO: Block counts: []
+// CLANG-PGO-LABEL: test2:
+// CLANG-PGO: Hash: {{0[xX][0-9a-fA-F]+}}
+// CLANG-PGO: Counters: 1
+// CLANG-PGO: Function count: 10
+// CLANG-PGO: Block counts: []
 
-// TSUKI-PGO-LABEL: Instrumentation level:
-// TSUKI-PGO-SAME: Front-end
-// tsuki-format on
+// CLANG-PGO-LABEL: Instrumentation level:
+// CLANG-PGO-SAME: Front-end
+// clang-format on

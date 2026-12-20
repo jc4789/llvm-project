@@ -1,5 +1,5 @@
 // REQUIRES: arm-target-arch || armv6m-target-arch
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 
 #include "int_lib.h"
 #include <stdio.h>

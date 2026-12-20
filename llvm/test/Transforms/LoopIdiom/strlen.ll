@@ -656,7 +656,7 @@ while.end:
 !llvm.dbg.cu = !{!1}
 
 !0 = !{i32 1, !"Debug Info Version", i32 3}
-!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "tsuki version 2.9 (trunk 127165:127174)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !3, retainedTypes: !3)
+!1 = distinct !DICompileUnit(language: DW_LANG_C99, file: !2, producer: "clang version 2.9 (trunk 127165:127174)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !3, retainedTypes: !3)
 !2 = !DIFile(filename: "strlen.c", directory: "/tmp")
 !3 = !{}
 !4 = !DILocation(line: 3, column: 3, scope: !5)

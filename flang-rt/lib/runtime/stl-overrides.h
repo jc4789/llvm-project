@@ -15,7 +15,7 @@
 // libstdc++ header file <bits/c++config> uses (void)_EXC in its definition of
 // _GLIBCXX_THROW_OR_ABORT to silence a warning.
 //
-// This is a problem for us because some compilers, specifically tsuki, do not
+// This is a problem for us because some compilers, specifically clang, do not
 // always optimize away that (void)_EXC even though it is unreachable since it
 // occurs after a call to _builtin_abort().  Because _EXC is typically an
 // object derived from std::exception, (void)_EXC, when not optimized away,

@@ -1,5 +1,5 @@
 // Check soft_rss_limit_mb. Not all sanitizers implement it yet.
-// RUN: %tsukixx -O2 %s -o %t
+// RUN: %clangxx -O2 %s -o %t
 //
 // Run with limit should fail:
 // RUN: %env_tool_opts=soft_rss_limit_mb=420:quarantine_size=1:allocator_may_return_null=1     %run %t 2>&1 | FileCheck %s -check-prefix=CHECK_MAY_RETURN_1
@@ -23,7 +23,7 @@
 // UNSUPPORTED: internal_symbolizer
 
 // FIXME: The test fails flakily, see e.g. PRs #170911, #171469, #188441.
-// Flaky on llvm-tsuki-x86_64-gcc-ubuntu, llvm-tsuki-x86_64-gcc-ubuntu-no-asserts and https://crbug.com/481656455.
+// Flaky on llvm-clang-x86_64-gcc-ubuntu, llvm-clang-x86_64-gcc-ubuntu-no-asserts and https://crbug.com/481656455.
 // UNSUPPORTED: true
 
 #include <stdlib.h>

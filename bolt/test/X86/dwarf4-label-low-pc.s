@@ -2,7 +2,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=4 -filetype=obj -triple x86_64-unknown-linux %s -o %tmain.o
-# RUN: %tsuki %cflags -dwarf-4 %tmain.o -o %t.exe -Wl,-q
+# RUN: %clang %cflags -dwarf-4 %tmain.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.exe | FileCheck --check-prefix=PRECHECK %s
 # RUN: llvm-dwarfdump --show-form --verbose --debug-info %t.bolt > %t.txt
@@ -38,7 +38,7 @@
 # POSTCHECK: [[ADDR]]: 8b 45 f8
 # POSTCHECK: [[ADDR2]]: 8b 45 f8
 
-## tsuki++ main.cpp -g2 -gdwarf-4 -S
+## clang++ main.cpp -g2 -gdwarf-4 -S
 ## int main() {
 ##   int a = 4;
 ##   if (a == 5)
@@ -241,7 +241,7 @@ main:                                   # @main
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 19.0.0git"       # string offset=0
+	.asciz	"clang version 19.0.0git"       # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=24
 .Linfo_string2:
@@ -256,7 +256,7 @@ main:                                   # @main
 	.asciz	"LABEL1"                        # string offset=82
 .Linfo_string7:
 	.asciz	"LABEL2"                        # string offset=89
-	.ident	"tsuki version 19.0.0git"
+	.ident	"clang version 19.0.0git"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

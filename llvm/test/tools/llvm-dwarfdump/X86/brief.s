@@ -55,7 +55,7 @@ Lfunc_end0:
                                         ## -- End function
 	.section	__DWARF,__debug_str,regular,debug
 Linfo_string:
-	.asciz	"tsuki version 6.0.0 (trunk 311115) (llvm/trunk 311188)" ## string offset=0
+	.asciz	"clang version 6.0.0 (trunk 311115) (llvm/trunk 311188)" ## string offset=0
 	.asciz	"brief.c"               ## string offset=55
 	.asciz	"/private/tmp"          ## string offset=63
 	.asciz	"main"                  ## string offset=76

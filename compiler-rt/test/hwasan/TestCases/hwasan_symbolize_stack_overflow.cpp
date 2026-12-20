@@ -1,5 +1,5 @@
 // RUN: rm -rf %t; mkdir %t
-// RUN: %tsuki_hwasan -Wl,--build-id -g %s -o %t/hwasan_overflow
+// RUN: %clang_hwasan -Wl,--build-id -g %s -o %t/hwasan_overflow
 // RUN: %env_hwasan_opts=symbolize=0 not %run %t/hwasan_overflow 16 2>&1 | hwasan_symbolize --symbols %t --index | FileCheck %s --check-prefixes=CHECK,AFTER0
 // RUN: %env_hwasan_opts=symbolize=0 not %run %t/hwasan_overflow 17 2>&1 | hwasan_symbolize --symbols %t --index | FileCheck %s --check-prefixes=CHECK,AFTER1
 // RUN: %env_hwasan_opts=symbolize=0 not %run %t/hwasan_overflow -1 2>&1 | hwasan_symbolize --symbols %t --index | FileCheck %s --check-prefixes=CHECK,BEFORE1

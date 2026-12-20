@@ -1,13 +1,13 @@
 RUN: mkdir -p %t.d
 RUN: cd %t.d
 
-RUN: %tsuki --coverage -o instrprof-shared-lib.o -c %S/Inputs/instrprof-shared-lib.c
+RUN: %clang --coverage -o instrprof-shared-lib.o -c %S/Inputs/instrprof-shared-lib.c
 RUN: test -f instrprof-shared-lib.gcno
 
-RUN: %tsuki --coverage -o instrprof-shared-main.o -c %S/Inputs/instrprof-shared-main.c
+RUN: %clang --coverage -o instrprof-shared-main.o -c %S/Inputs/instrprof-shared-main.c
 RUN: test -f instrprof-shared-main.gcno
 
-RUN: %tsuki --coverage -o %t instrprof-shared-main.o instrprof-shared-lib.o
+RUN: %clang --coverage -o %t instrprof-shared-main.o instrprof-shared-lib.o
 RUN: test -f %t
 
 RUN: rm -f instrprof-shared-main.gcda instrprof-shared-lib.gcda

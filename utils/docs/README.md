@@ -1,7 +1,7 @@
 # utils/docs
 
 Common configuration and extensions for all of the sphinx projects in the
-llvm-project monorepo (e.g. `llvm/docs/`, `tsuki/docs/`, `bolt/docs`, ...).
+llvm-project monorepo (e.g. `llvm/docs/`, `clang/docs/`, `bolt/docs`, ...).
 
 This directory is injected into the `PYTHONPATH` of `sphinx-build` processes as
 part of the llvm-project CMake build.

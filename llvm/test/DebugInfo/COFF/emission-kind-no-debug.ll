@@ -21,7 +21,7 @@
 ; CHECK-NEXT:       Machine: X64 (0xD0)
 ; CHECK-NEXT:       FrontendVersion:
 ; CHECK-NEXT:       BackendVersion:
-; CHECK-NEXT:       VersionName: tsuki
+; CHECK-NEXT:       VersionName: clang
 ; CHECK-NEXT:     }
 ; CHECK-NEXT:   ]
 ; CHECK-NEXT: ]
@@ -33,7 +33,7 @@ target triple = "x86_64-pc-windows-msvc19.0.24215"
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!2, !3}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "tsuki", emissionKind: NoDebug)
+!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "clang", emissionKind: NoDebug)
 !1 = !DIFile(filename: "empty", directory: "path/to")
 !2 = !{i32 2, !"CodeView", i32 1}
 !3 = !{i32 2, !"Debug Info Version", i32 3}

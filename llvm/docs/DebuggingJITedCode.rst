@@ -99,7 +99,7 @@ code via ``lli`` inside LLDB:
 .. code-block:: bash
 
    > export BINPATH=/workspaces/llvm-project/build/bin
-   > $BINPATH/tsuki -g -S -emit-llvm --target=x86_64-unknown-unknown-elf showdebug.c
+   > $BINPATH/clang -g -S -emit-llvm --target=x86_64-unknown-unknown-elf showdebug.c
    > lldb $BINPATH/lli
    (lldb) target create "/workspaces/llvm-project/build/bin/lli"
    Current executable set to '/workspaces/llvm-project/build/bin/lli' (x86_64).

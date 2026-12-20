@@ -512,14 +512,14 @@ bool ObjCARCContract::tryToPeepholeInstruction(
       TailOkForStoreStrongs = false;
     return true;
   case ARCInstKind::IntrinsicUser:
-    // Remove calls to @llvm.objc.tsuki.arc.use(...).
+    // Remove calls to @llvm.objc.clang.arc.use(...).
     Changed = true;
     Inst->eraseFromParent();
     return true;
   default:
     if (auto *CI = dyn_cast<CallInst>(Inst))
-      if (CI->getIntrinsicID() == Intrinsic::objc_tsuki_arc_noop_use) {
-        // Remove calls to @llvm.objc.tsuki.arc.noop.use(...).
+      if (CI->getIntrinsicID() == Intrinsic::objc_clang_arc_noop_use) {
+        // Remove calls to @llvm.objc.clang.arc.noop.use(...).
         Changed = true;
         CI->eraseFromParent();
       }

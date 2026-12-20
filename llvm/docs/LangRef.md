@@ -475,7 +475,7 @@ added in the future:
     convention. Currently it is for x86_64, AArch64 and LoongArch only.
 
 "`cxx_fast_tlscc`" - The `CXX_FAST_TLS` calling convention for access functions
-:   Tsuki generates an access function to access C++-style Thread Local Storage
+:   Clang generates an access function to access C++-style Thread Local Storage
     (TLS). The access function generally has an entry block, an exit block and an
     initialization block that is run at the first time. The entry and exit blocks
     can access a few TLS IR variables, each access will be lowered to a
@@ -2644,7 +2644,7 @@ fn -> other_fn -> other_fn ; fn is norecurse
 
 `safestack`
 :   This attribute indicates that
-    [SafeStack](https://tsuki.llvm.org/docs/SafeStack.html)
+    [SafeStack](https://clang.llvm.org/docs/SafeStack.html)
     protection is enabled for this function.
 
     If a function that has a `safestack` attribute is inlined into a
@@ -3053,7 +3053,7 @@ are grouped into a single {ref}`attribute group <attrgrp>`.
     suppression of certain optimizations, like GlobalMerge, as well as ensuring
     extra directives are emitted in the assembly and extra bits of metadata are
     placed in the object file so that the linker can ensure the accesses are
-    protected by MTE. This attribute is added by tsuki when
+    protected by MTE. This attribute is added by clang when
     `-fsanitize=memtag-globals` is provided, as long as the global is not marked
     with `__attribute__((no_sanitize("memtag")))`,
     `__attribute__((disable_sanitizer_instrumentation))`, or included in the
@@ -3338,20 +3338,20 @@ for further details.
 
 #### ObjC ARC Attached Call Operand Bundles
 
-A `"tsuki.arc.attachedcall"` operand bundle on a call indicates the call is
+A `"clang.arc.attachedcall"` operand bundle on a call indicates the call is
 implicitly followed by a marker instruction and a call to an ObjC runtime
 function that uses the result of the call. The operand bundle takes a mandatory
 pointer to the runtime function (`@objc_retainAutoreleasedReturnValue` or
 `@objc_unsafeClaimAutoreleasedReturnValue`).
 The return value of a call with this bundle is used by a call to
-`@llvm.objc.tsuki.arc.noop.use` unless the called function's return type is
+`@llvm.objc.clang.arc.noop.use` unless the called function's return type is
 void, in which case the operand bundle is ignored.
 
 ```llvm
 ; The marker instruction and a runtime function call are inserted after the call
 ; to @foo.
-call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
-call ptr @foo() [ "tsuki.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
+call ptr @foo() [ "clang.arc.attachedcall"(ptr @objc_retainAutoreleasedReturnValue) ]
+call ptr @foo() [ "clang.arc.attachedcall"(ptr @objc_unsafeClaimAutoreleasedReturnValue) ]
 ```
 
 The operand bundle is needed to ensure the call is immediately followed by the
@@ -3378,7 +3378,7 @@ bundle attribute. For example:
 call void %0() ["kcfi"(i32 1234)]
 ```
 
-Tsuki emits KCFI operand bundles and the necessary metadata with
+Clang emits KCFI operand bundles and the necessary metadata with
 `-fsanitize=kcfi`.
 
 (convergencectrl)=
@@ -4466,7 +4466,7 @@ uselistorder i32 (i32) @bar, { 1, 0 }
 
 The *source filename* string is set to the original module identifier,
 which will be the name of the compiled source file when compiling from
-source through the tsuki front end, for example. It is then preserved through
+source through the clang front end, for example. It is then preserved through
 the IR and bitcode.
 
 This is currently necessary to generate a consistent unique global
@@ -5538,7 +5538,7 @@ This is currently only supported for ELF binary formats.
 
 `no_cfi @func`
 
-With [Control-Flow Integrity (CFI)](https://tsuki.llvm.org/docs/ControlFlowIntegrity.html), a '`no_cfi`'
+With [Control-Flow Integrity (CFI)](https://clang.llvm.org/docs/ControlFlowIntegrity.html), a '`no_cfi`'
 constant represents a function reference that does not get replaced with a
 reference to the CFI jump table in the `LowerTypeTests` pass. These constants
 may be useful in low-level programs, such as operating system kernels, which
@@ -5695,12 +5695,12 @@ LLVM also supports a few more substitutions useful for writing inline assembly:
   Typically the prefix is `L`, but targets may use other strings. `.L` is
   relatively popular.
 
-LLVM's support for inline asm is modeled closely on the requirements of Tsuki's
+LLVM's support for inline asm is modeled closely on the requirements of Clang's
 GCC-compatible inline-asm support. Thus, the feature-set and the constraint and
 modifier codes listed here are similar or identical to those in GCC's inline asm
 support. However, to be clear, the syntax of the template and constraint strings
-described here is *not* the same as the syntax accepted by GCC and Tsuki, and,
-while most constraint letters are passed through as-is by Tsuki, some get
+described here is *not* the same as the syntax accepted by GCC and Clang, and,
+while most constraint letters are passed through as-is by Clang, some get
 translated to other codes when converting from the C source to the LLVM
 assembly.
 
@@ -5920,7 +5920,7 @@ GCC's constraint codes.
 
 A single constraint may include one or more constraint codes in it, leaving
 it up to LLVM to choose which one to use. This is included mainly for
-compatibility with the translation of GCC inline asm coming from tsuki.
+compatibility with the translation of GCC inline asm coming from clang.
 
 There are two ways to specify alternatives, and either or both may be used in an
 inline asm constraint list:
@@ -6648,7 +6648,7 @@ indicating whether or not line-table discriminators are updated to provide
 more-accurate debug info for profiling results.
 
 ```text
-!0 = !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki",
+!0 = !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang",
                     isOptimized: true, flags: "-O2", runtimeVersion: 2,
                     splitDebugFilename: "abc.debug", emissionKind: FullDebug,
                     enums: !2, retainedTypes: !3, globals: !4, imports: !5,
@@ -6667,7 +6667,7 @@ Omitting the `dialect:` field is the only way to express "no dialect" in
 textual IR.
 
 ```text
-!0 = !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "tsuki",
+!0 = !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "clang",
                     isOptimized: false, runtimeVersion: 0,
                     emissionKind: FullDebug,
                     dialect: DW_LLVM_LANG_DIALECT_simt)
@@ -7297,7 +7297,7 @@ is mandatory and points to a {ref}`DILexicalBlockFile`, a
 
 ##### DIModule
 
-`DIModule` nodes represent a source language module, for example, a Tsuki
+`DIModule` nodes represent a source language module, for example, a Clang
 module, or a Fortran module. The `scope:` field is mandatory and points to a
 {ref}`DILexicalBlockFile`, a {ref}`DILexicalBlock`, or a {ref}`DISubprogram`.
 The `name:` field is mandatory. The `configMacros:`, `includePath:`,
@@ -8665,7 +8665,7 @@ metadata objects (See the {ref}`metadata_callgraph` section) with each
 
 While `!callee_type` and `!callgraph` are private to the Call Graph Section
 pipeline and contain no offsets, LLVM's
-[Control Flow Integrity (CFI)](https://tsuki.org/docs/ControlFlowIntegrity.html)
+[Control Flow Integrity (CFI)](https://clang.org/docs/ControlFlowIntegrity.html)
 uses a structurally similar `!type` metadata in its implementation (See
 {doc}`TypeMetadata`), which shares the same type identifier format but includes a
 leading offset for vtable compatibility.
@@ -8715,7 +8715,7 @@ identifier as `MDString`.
 
 While `!callgraph` metadata is structurally similar to LLVM's `!type` metadata
 (which is used by [Control Flow Integrity
-(CFI)](https://tsuki.org/docs/ControlFlowIntegrity.html) and Whole Program
+(CFI)](https://clang.org/docs/ControlFlowIntegrity.html) and Whole Program
 Devirtualization), they serve different purposes:
 
 - `!type` (CFI): Contains an offset (e.g., `!{i64 0, !"_ZTSFvvE.generalized"}`)
@@ -8889,7 +8889,7 @@ define dso_local i32 @f() !kcfi_type !0 {
 !0 = !{i32 12345678}
 ```
 
-Tsuki emits `kcfi_type` metadata nodes for address-taken functions with
+Clang emits `kcfi_type` metadata nodes for address-taken functions with
 `-fsanitize=kcfi`.
 
 #### '`pcsections`' Metadata
@@ -9506,14 +9506,14 @@ different TBAA hierarchies (e.g., when mixing C and C++).
 
 ## ThinLTO Summary
 
-Compiling with [ThinLTO](https://tsuki.llvm.org/docs/ThinLTO.html)
+Compiling with [ThinLTO](https://clang.llvm.org/docs/ThinLTO.html)
 causes the building of a compact summary of the module that is emitted into
 the bitcode. The summary is emitted into the LLVM assembly and identified
 in syntax by a caret ('`^`').
 
 The summary is parsed into a bitcode output, along with the Module
 IR, via the "`llvm-as`" tool. Tools that parse the Module IR for the purposes
-of optimization (e.g., "`tsuki -x ir`" and "`opt`"), will ignore the
+of optimization (e.g., "`clang -x ir`" and "`opt`"), will ignore the
 summary entries (just as they currently ignore summary entries in a bitcode
 input file).
 
@@ -9521,7 +9521,7 @@ Eventually, the summary will be parsed into a ModuleSummaryIndex object under
 the same conditions where summary index is currently built from bitcode.
 Specifically, tools that test the Thin Link portion of a ThinLTO compile
 (i.e., llvm-lto and llvm-lto2), or when parsing a combined index
-for a distributed ThinLTO backend via tsuki's "`-fthinlto-index=<>`" flag
+for a distributed ThinLTO backend via clang's "`-fthinlto-index=<>`" flag
 (this part is not yet implemented, use llvm-as to create a bitcode object
 before feeding into thin link tools for now).
 
@@ -9741,7 +9741,7 @@ value (e.g., `^1`).
 #### TypeIdInfo
 
 The optional `TypeIdInfo` field, used for
-[Control Flow Integrity](https://tsuki.llvm.org/docs/ControlFlowIntegrity.html),
+[Control Flow Integrity](https://clang.llvm.org/docs/ControlFlowIntegrity.html),
 looks like:
 
 ```text
@@ -9812,7 +9812,7 @@ Where each ConstVCall has the format described for
 
 Each type id summary entry corresponds to a type identifier resolution
 which is generated during the LTO link portion of the compile when building
-with [Control Flow Integrity](https://tsuki.llvm.org/docs/ControlFlowIntegrity.html),
+with [Control Flow Integrity](https://clang.llvm.org/docs/ControlFlowIntegrity.html),
 so these are only present in a combined summary index.
 
 Example:
@@ -12258,7 +12258,7 @@ int *foo(struct ST *s) {
 }
 ```
 
-The LLVM code generated by Tsuki is approximately:
+The LLVM code generated by Clang is approximately:
 
 ```llvm
 %struct.RT = type { i8, [10 x [20 x i32]], i8 }
@@ -29924,7 +29924,7 @@ The optimizer is allowed to inline the memory assignment when it's profitable to
 
 LLVM provides intrinsics that lower to Objective-C ARC runtime entry points.
 LLVM is aware of the semantics of these functions, and optimizes based on that
-knowledge. You can read more about the details of Objective-C ARC [here](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html).
+knowledge. You can read more about the details of Objective-C ARC [here](https://clang.llvm.org/docs/AutomaticReferenceCounting.html).
 
 #### '`llvm.objc.autorelease`' Intrinsic
 
@@ -29935,7 +29935,7 @@ declare ptr @llvm.objc.autorelease(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_autorelease](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-autorelease).
+Lowers to a call to [objc_autorelease](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-autorelease).
 
 #### '`llvm.objc.autoreleasePoolPop`' Intrinsic
 
@@ -29946,7 +29946,7 @@ declare void @llvm.objc.autoreleasePoolPop(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_autoreleasePoolPop](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-autoreleasepoolpop-void-pool).
+Lowers to a call to [objc_autoreleasePoolPop](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-autoreleasepoolpop-void-pool).
 
 #### '`llvm.objc.autoreleasePoolPush`' Intrinsic
 
@@ -29957,7 +29957,7 @@ declare ptr @llvm.objc.autoreleasePoolPush()
 
 ##### Lowering:
 
-Lowers to a call to [objc_autoreleasePoolPush](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-autoreleasepoolpush-void).
+Lowers to a call to [objc_autoreleasePoolPush](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-autoreleasepoolpush-void).
 
 #### '`llvm.objc.autoreleaseReturnValue`' Intrinsic
 
@@ -29968,7 +29968,7 @@ declare ptr @llvm.objc.autoreleaseReturnValue(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_autoreleaseReturnValue](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-autoreleasereturnvalue).
+Lowers to a call to [objc_autoreleaseReturnValue](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-autoreleasereturnvalue).
 
 #### '`llvm.objc.copyWeak`' Intrinsic
 
@@ -29979,7 +29979,7 @@ declare void @llvm.objc.copyWeak(ptr, ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_copyWeak](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-copyweak-id-dest-id-src).
+Lowers to a call to [objc_copyWeak](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-copyweak-id-dest-id-src).
 
 #### '`llvm.objc.destroyWeak`' Intrinsic
 
@@ -29990,7 +29990,7 @@ declare void @llvm.objc.destroyWeak(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_destroyWeak](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-destroyweak-id-object).
+Lowers to a call to [objc_destroyWeak](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-destroyweak-id-object).
 
 #### '`llvm.objc.initWeak`' Intrinsic
 
@@ -30001,7 +30001,7 @@ declare ptr @llvm.objc.initWeak(ptr, ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_initWeak](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-initweak).
+Lowers to a call to [objc_initWeak](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-initweak).
 
 #### '`llvm.objc.loadWeak`' Intrinsic
 
@@ -30012,7 +30012,7 @@ declare ptr @llvm.objc.loadWeak(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_loadWeak](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-loadweak).
+Lowers to a call to [objc_loadWeak](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-loadweak).
 
 #### '`llvm.objc.loadWeakRetained`' Intrinsic
 
@@ -30023,7 +30023,7 @@ declare ptr @llvm.objc.loadWeakRetained(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_loadWeakRetained](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-loadweakretained).
+Lowers to a call to [objc_loadWeakRetained](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-loadweakretained).
 
 #### '`llvm.objc.moveWeak`' Intrinsic
 
@@ -30034,7 +30034,7 @@ declare void @llvm.objc.moveWeak(ptr, ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_moveWeak](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-moveweak-id-dest-id-src).
+Lowers to a call to [objc_moveWeak](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-moveweak-id-dest-id-src).
 
 #### '`llvm.objc.release`' Intrinsic
 
@@ -30045,7 +30045,7 @@ declare void @llvm.objc.release(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_release](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-release-id-value).
+Lowers to a call to [objc_release](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-release-id-value).
 
 #### '`llvm.objc.retain`' Intrinsic
 
@@ -30056,7 +30056,7 @@ declare ptr @llvm.objc.retain(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_retain](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retain).
+Lowers to a call to [objc_retain](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retain).
 
 #### '`llvm.objc.retainAutorelease`' Intrinsic
 
@@ -30067,7 +30067,7 @@ declare ptr @llvm.objc.retainAutorelease(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_retainAutorelease](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainautorelease).
+Lowers to a call to [objc_retainAutorelease](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainautorelease).
 
 #### '`llvm.objc.retainAutoreleaseReturnValue`' Intrinsic
 
@@ -30078,7 +30078,7 @@ declare ptr @llvm.objc.retainAutoreleaseReturnValue(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_retainAutoreleaseReturnValue](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainautoreleasereturnvalue).
+Lowers to a call to [objc_retainAutoreleaseReturnValue](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainautoreleasereturnvalue).
 
 #### '`llvm.objc.retainAutoreleasedReturnValue`' Intrinsic
 
@@ -30089,7 +30089,7 @@ declare ptr @llvm.objc.retainAutoreleasedReturnValue(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_retainAutoreleasedReturnValue](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainautoreleasedreturnvalue).
+Lowers to a call to [objc_retainAutoreleasedReturnValue](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainautoreleasedreturnvalue).
 
 #### '`llvm.objc.retainBlock`' Intrinsic
 
@@ -30100,7 +30100,7 @@ declare ptr @llvm.objc.retainBlock(ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_retainBlock](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainblock).
+Lowers to a call to [objc_retainBlock](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-retainblock).
 
 #### '`llvm.objc.storeStrong`' Intrinsic
 
@@ -30111,7 +30111,7 @@ declare void @llvm.objc.storeStrong(ptr, ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_storeStrong](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-storestrong-id-object-id-value).
+Lowers to a call to [objc_storeStrong](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#void-objc-storestrong-id-object-id-value).
 
 #### '`llvm.objc.storeWeak`' Intrinsic
 
@@ -30122,7 +30122,7 @@ declare ptr @llvm.objc.storeWeak(ptr, ptr)
 
 ##### Lowering:
 
-Lowers to a call to [objc_storeWeak](https://tsuki.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-storeweak).
+Lowers to a call to [objc_storeWeak](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#arc-runtime-objc-storeweak).
 
 ### Preserving Debug Information Intrinsics
 

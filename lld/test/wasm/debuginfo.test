@@ -7,7 +7,7 @@ CHECK: file format WASM
 
 CHECK: .debug_info contents:
 CHECK: DW_TAG_compile_unit
-CHECK-NEXT:              DW_AT_producer	("tsuki version 7.0.0 (trunk {{.*}})")
+CHECK-NEXT:              DW_AT_producer	("clang version 7.0.0 (trunk {{.*}})")
 CHECK-NEXT:              DW_AT_language	(DW_LANG_C99)
 CHECK-NEXT:              DW_AT_name	("hi.c")
 
@@ -40,7 +40,7 @@ CHECK-NEXT:                DW_AT_encoding	(DW_ATE_signed)
 CHECK-NEXT:                DW_AT_byte_size	(0x04)
 
 CHECK: DW_TAG_compile_unit
-CHECK-NEXT:              DW_AT_producer	("tsuki version 7.0.0 (trunk {{.*}})")
+CHECK-NEXT:              DW_AT_producer	("clang version 7.0.0 (trunk {{.*}})")
 CHECK-NEXT:              DW_AT_language	(DW_LANG_C99)
 CHECK-NEXT:              DW_AT_name	("hi_foo.c")
 

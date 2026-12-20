@@ -402,7 +402,7 @@ void ArchSpec::AutoComplete(CompletionRequest &request) {
 // allows the precedence to be set when the table is built.
 #define SUBTYPE_MASK 0x00FFFFFFu
 
-// tsuki-format off
+// clang-format off
 static const ArchDefinitionEntry g_macho_arch_entries[] = {
     {ArchSpec::eCore_arm_generic,     llvm::MachO::CPU_TYPE_ARM,        CPU_ANY,                                UINT32_MAX, UINT32_MAX},
     {ArchSpec::eCore_arm_generic,     llvm::MachO::CPU_TYPE_ARM,        llvm::MachO::CPU_SUBTYPE_ARM_ALL,       UINT32_MAX, SUBTYPE_MASK},
@@ -473,7 +473,7 @@ static const ArchDefinitionEntry g_macho_arch_entries[] = {
     {ArchSpec::eCore_uknownMach32,    0,                                0,                                      0xFF000000u, 0x00000000u},
     {ArchSpec::eCore_uknownMach64,    llvm::MachO::CPU_ARCH_ABI64,      0,                                      0xFF000000u, 0x00000000u}
 };
-// tsuki-format on
+// clang-format on
 
 static const ArchDefinition g_macho_arch_def = {eArchTypeMachO,
                                                 std::size(g_macho_arch_entries),
@@ -490,7 +490,7 @@ static const ArchDefinition g_macho_arch_def = {eArchTypeMachO,
 // convert cpu type and subtypes to architecture names, and to convert
 // architecture names to cpu types and subtypes. The ordering is important and
 // allows the precedence to be set when the table is built.
-// tsuki-format off
+// clang-format off
 static const ArchDefinitionEntry g_elf_arch_entries[] = {
     {ArchSpec::eCore_sparc_generic,   llvm::ELF::EM_SPARC       }, // Sparc
     {ArchSpec::eCore_x86_32_i386,     llvm::ELF::EM_386         }, // Intel 80386
@@ -603,7 +603,7 @@ static const ArchDefinitionEntry g_elf_arch_entries[] = {
     // Any AMDGPU object with no recognized model resolves here.
     {ArchSpec::eCore_amd_gpu_unknown, llvm::ELF::EM_AMDGPU},
 };
-// tsuki-format on
+// clang-format on
 
 static const ArchDefinition g_elf_arch_def = {
     eArchTypeELF,
@@ -611,7 +611,7 @@ static const ArchDefinition g_elf_arch_def = {
     g_elf_arch_entries,
     "elf",
 };
-// tsuki-format off
+// clang-format off
 static const ArchDefinitionEntry g_coff_arch_entries[] = {
     {ArchSpec::eCore_x86_32_i386,   llvm::COFF::IMAGE_FILE_MACHINE_I386}, // Intel 80x86
     {ArchSpec::eCore_ppc_generic,   llvm::COFF::IMAGE_FILE_MACHINE_POWERPC}, // PowerPC
@@ -622,7 +622,7 @@ static const ArchDefinitionEntry g_coff_arch_entries[] = {
     {ArchSpec::eCore_x86_64_x86_64, llvm::COFF::IMAGE_FILE_MACHINE_AMD64}, // AMD64
     {ArchSpec::eCore_arm_arm64,     llvm::COFF::IMAGE_FILE_MACHINE_ARM64} // ARM64
 };
-// tsuki-format on
+// clang-format on
 
 static const ArchDefinition g_coff_arch_def = {
     eArchTypeCOFF,
@@ -631,12 +631,12 @@ static const ArchDefinition g_coff_arch_def = {
     "pe-coff",
 };
 
-// tsuki-format off
+// clang-format off
 static const ArchDefinitionEntry g_xcoff_arch_entries[] = {
     {ArchSpec::eCore_ppc_generic,   llvm::XCOFF::TCPU_PPC},
     {ArchSpec::eCore_ppc64_generic, llvm::XCOFF::TCPU_PPC64}
 };
-// tsuki-format on
+// clang-format on
 
 static const ArchDefinition g_xcoff_arch_def = {
     eArchTypeXCOFF,
@@ -784,7 +784,7 @@ void ArchSpec::SetFlags(const std::string &elf_abi) {
   SetFlags(flag);
 }
 
-std::string ArchSpec::GetTsukiTargetCPU() const {
+std::string ArchSpec::GetClangTargetCPU() const {
   std::string cpu;
   if (IsMIPS()) {
     switch (m_core) {

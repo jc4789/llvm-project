@@ -1,5 +1,5 @@
 // Test stopset overflow in strpbrk function
-// RUN: %tsuki_asan %s -o %t && %env_asan_opts=strict_string_checks=true not %run %t 2>&1 | FileCheck %s
+// RUN: %clang_asan %s -o %t && %env_asan_opts=strict_string_checks=true not %run %t 2>&1 | FileCheck %s
 
 // Test intercept_strpbrk asan option
 // RUN: %env_asan_opts=intercept_strpbrk=false %run %t 2>&1

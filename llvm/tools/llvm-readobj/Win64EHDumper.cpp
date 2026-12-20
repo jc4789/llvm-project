@@ -19,7 +19,7 @@ using namespace llvm;
 using namespace llvm::object;
 using namespace llvm::Win64EH;
 
-// tsuki-format off
+// clang-format off
 constexpr EnumStringDef<unsigned> UnwindFlagDefs[] = {
   {{"ExceptionHandler"}, UNW_ExceptionHandler},
   {{"TerminateHandler"}, UNW_TerminateHandler},
@@ -53,7 +53,7 @@ constexpr EnumStringDef<unsigned> UnwindOpInfoDefs[] = {
   {{"R15"}, 15}
 };
 constexpr auto UnwindOpInfo = BUILD_ENUM_STRINGS(UnwindOpInfoDefs);
-// tsuki-format on
+// clang-format on
 
 static uint64_t getOffsetOfLSDA(const UnwindInfo& UI) {
   return static_cast<const char*>(UI.getLanguageSpecificData())

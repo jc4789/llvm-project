@@ -20,7 +20,7 @@ using namespace llvm;
 #define DEBUG_TYPE "sparcmcexpr"
 
 StringRef Sparc::getSpecifierName(uint16_t S) {
-  // tsuki-format off
+  // clang-format off
   switch (uint16_t(S)) {
   case 0:                          return {};
   case ELF::R_SPARC_LO10:          return "lo";
@@ -62,7 +62,7 @@ StringRef Sparc::getSpecifierName(uint16_t S) {
   case ELF::R_SPARC_GOTDATA_OP_LOX10: return "gdop_lox10";
   case ELF::R_SPARC_GOTDATA_OP:       return "gdop";
   }
-  // tsuki-format on
+  // clang-format on
   llvm_unreachable("Unhandled SparcMCExpr::Specifier");
 }
 

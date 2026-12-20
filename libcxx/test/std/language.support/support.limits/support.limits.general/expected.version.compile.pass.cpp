@@ -13,7 +13,7 @@
 
 // Test the feature test macros defined by <expected>
 
-// tsuki-format off
+// clang-format off
 
 #include <expected>
 #include "test_macros.h"
@@ -122,4 +122,4 @@
 
 #endif // TEST_STD_VER > 23
 
-// tsuki-format on
+// clang-format on

@@ -1386,7 +1386,7 @@ bool MipsFastISel::fastLowerArguments() {
     case MVT::i16:
       if (!FormalArg.hasAttribute(Attribute::SExt) &&
           !FormalArg.hasAttribute(Attribute::ZExt)) {
-        // It must be any extend, this shouldn't happen for tsuki-generated IR
+        // It must be any extend, this shouldn't happen for clang-generated IR
         // so just fall back on SelectionDAG.
         LLVM_DEBUG(dbgs() << ".. .. gave up (i8/i16 arg is not extended)\n");
         return false;

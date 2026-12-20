@@ -88,7 +88,7 @@ public:
   void SetKind(Member::Kind kind) { record.record.kind = kind; }
   void CollectMember(StringRef name, uint64_t byte_offset, uint64_t byte_size) {
     record.CollectMember(name, byte_offset * 8, byte_size * 8,
-                         tsuki::QualType(), lldb::eAccessPublic, 0);
+                         clang::QualType(), lldb::eAccessPublic, 0);
   }
   void ConstructRecord() { record.ConstructRecord(); }
 };
@@ -97,7 +97,7 @@ Member *AddField(Member *member, StringRef name, uint64_t byte_offset,
                  uint64_t base_offset = 0) {
   auto field =
       std::make_unique<Member>(name, byte_offset * 8, byte_size * 8,
-                               tsuki::QualType(), lldb::eAccessPublic, 0);
+                               clang::QualType(), lldb::eAccessPublic, 0);
   field->kind = kind;
   field->base_offset = base_offset * 8;
   member->fields.push_back(std::move(field));

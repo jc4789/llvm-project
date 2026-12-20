@@ -40,10 +40,10 @@
 #endif
 #include <sys/user.h>  // for user_regs_struct
 #  if SANITIZER_MIPS
-// tsuki-format off
+// clang-format off
 # include <asm/sgidefs.h>  // <asm/sgidefs.h> must be included before <asm/reg.h>
 # include <asm/reg.h>      // for mips SP register
-// tsuki-format on
+// clang-format on
 #  endif
 #  include <sys/wait.h>  // for signal-related stuff
 

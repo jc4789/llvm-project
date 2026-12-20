@@ -4,7 +4,7 @@
 // FIXME: Implement.
 // XFAIL: hwasan
 
-// RUN: %tsukixx -O0 %s -o %t
+// RUN: %clangxx -O0 %s -o %t
 
 // RUN: %env_tool_opts=handle_segv=0 not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK0
 // RUN: %env_tool_opts=handle_segv=1 not %run %t 2>&1 | FileCheck %s --check-prefix=CHECK1

@@ -33,7 +33,7 @@
 
 using namespace lldb;
 using namespace llvm;
-using namespace tsuki_fuzzer;
+using namespace clang_fuzzer;
 
 const char *target_path = nullptr;
 
@@ -74,8 +74,8 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   return 0;
 }
 
-DEFINE_BINARY_PROTO_FUZZER(const tsuki_fuzzer::Function &input) {
-  std::string expression = tsuki_fuzzer::FunctionToString(input);
+DEFINE_BINARY_PROTO_FUZZER(const clang_fuzzer::Function &input) {
+  std::string expression = clang_fuzzer::FunctionToString(input);
 
   // Create a debugger and a target
   SBDebugger debugger = SBDebugger::Create(false);

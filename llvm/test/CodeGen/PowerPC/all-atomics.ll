@@ -3,7 +3,7 @@
 ; RUN:   < %s | FileCheck %s
 ; RUN: llc -mtriple=powerpc-aix- -mcpu=pwr7 -verify-machineinstrs \
 ; RUN:   < %s | FileCheck %s --check-prefix=AIX32
-; ModuleID = '../tsuki/test/CodeGen/Atomics.c'
+; ModuleID = '../clang/test/CodeGen/Atomics.c'
 
 @sc = dso_local global i8 0, align 1
 @uc = dso_local global i8 0, align 1

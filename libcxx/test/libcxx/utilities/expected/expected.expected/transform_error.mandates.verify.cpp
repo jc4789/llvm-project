@@ -39,7 +39,7 @@ int& return_no_object(T) {
   return val;
 }
 
-// tsuki-format off
+// clang-format off
 void test() {
 
   // Test & overload
@@ -81,4 +81,4 @@ void test() {
     // expected-error-re@*:* {{no matching constructor for initialization of{{.*}}}}
   }
 }
-// tsuki-format on
+// clang-format on

@@ -49,4 +49,4 @@ attributes #0 = { ssp uwtable "disable-tail-calls"="false" "less-precise-fpmad"=
 !3 = !{i32 4, !"Objective-C Garbage Collection", i32 0}
 !4 = !{i32 1, !"Objective-C Class Properties", i32 64}
 !5 = !{i32 1, !"PIC Level", i32 2}
-!6 = !{!"Apple LLVM version 8.0.0 (tsuki-800.0.24.1)"}
+!6 = !{!"Apple LLVM version 8.0.0 (clang-800.0.24.1)"}

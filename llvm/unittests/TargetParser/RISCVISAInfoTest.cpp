@@ -1368,7 +1368,7 @@ TEST(getTargetFeatureForExtension, RetrieveTargetFeatureFromOneExt) {
 }
 
 TEST(RiscvExtensionsHelp, CheckExtensions) {
-  // tsuki-format off
+  // clang-format off
   std::string ExpectedOutput =
 R"(All available -march extensions for RISC-V
 
@@ -1660,8 +1660,8 @@ Experimental Profiles
     rvm23u32
 
 Use -march to specify the target's extension.
-For example, tsuki -march=rv32i_v1p0)";
-  // tsuki-format on
+For example, clang -march=rv32i_v1p0)";
+  // clang-format on
 
   StringMap<StringRef> DummyMap;
   DummyMap["i"] = "This is a long dummy description";
@@ -1679,7 +1679,7 @@ For example, tsuki -march=rv32i_v1p0)";
 }
 
 TEST(TargetParserTest, RISCVPrintEnabledExtensions) {
-  // tsuki-format off
+  // clang-format off
   std::string ExpectedOutput =
 R"(Extensions enabled for the given RISC-V target
 
@@ -1691,7 +1691,7 @@ Experimental extensions
 
 ISA String: rv64i2p1_zicfilp1p0_zicsr2p0
 )";
-  // tsuki-format on
+  // clang-format on
 
   StringMap<StringRef> DescMap;
   DescMap["i"] = "'I' (Base Integer Instruction Set)";

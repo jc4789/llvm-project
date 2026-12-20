@@ -170,7 +170,7 @@ static uint32_t getLitBF16Encoding(uint16_t Val) {
   if (IntImm != 0)
     return IntImm;
 
-  // tsuki-format off
+  // clang-format off
   switch (Val) {
   case 0x3F00: return 240; // 0.5
   case 0xBF00: return 241; // -0.5
@@ -183,7 +183,7 @@ static uint32_t getLitBF16Encoding(uint16_t Val) {
   case 0x3E22: return 248; // 1.0 / (2.0 * pi)
   default:     return 255;
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 static uint32_t getLit32Encoding(uint32_t Val, const MCSubtargetInfo &STI) {

@@ -3,7 +3,7 @@
 ## Check that BOLT correctly updates the Linux kernel static calls table.
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags -nostdlib %t.o -o %t.exe \
+# RUN: %clang %cflags -nostdlib %t.o -o %t.exe \
 # RUN:   -Wl,--image-base=0xffffffff80000000,--no-dynamic-linker,--no-eh-frame-hdr
 
 ## Verify static calls bindings to instructions.

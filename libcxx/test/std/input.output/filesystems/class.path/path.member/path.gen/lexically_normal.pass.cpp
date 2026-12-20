@@ -25,7 +25,7 @@
 namespace fs = std::filesystem;
 
 int main(int, char**) {
-  // tsuki-format off
+  // clang-format off
   struct {
     std::string input;
     std::string expect;
@@ -136,7 +136,7 @@ int main(int, char**) {
       {"./", "."},
       {"foo/..", "."}
   };
-  // tsuki-format on
+  // clang-format on
   for (auto& TC : TestCases) {
     fs::path p(TC.input);
     const fs::path output = p.lexically_normal();

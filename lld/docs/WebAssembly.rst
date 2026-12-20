@@ -104,7 +104,7 @@ WebAssembly-specific options:
      works all symbol types.  This options puts limitations on the type of
      relocations that are allowed for imported data symbols.  Relocations that
      require absolute data addresses (i.e. All R_WASM_MEMORY_ADDR_I32) will
-     generate an error if they cannot be resolved statically.  For tsuki/llvm
+     generate an error if they cannot be resolved statically.  For clang/llvm
      this means inputs should be compiled with `-fPIC` (i.e. `pic` or
      `dynamic-no-pic` relocation models).  This options is useful for linking
      binaries that are themselves static (non-relocatable) but whose undefined
@@ -177,7 +177,7 @@ be exported.
 When building an executable, only the entry point (``_start``) and symbols with
 the ``WASM_SYMBOL_EXPORTED`` flag are exported by default.  In LLVM the
 ``WASM_SYMBOL_EXPORTED`` flag is set by the ``wasm-export-name`` attribute which
-in turn can be set using ``__attribute__((export_name))`` tsuki attribute.
+in turn can be set using ``__attribute__((export_name))`` clang attribute.
 
 In addition, symbols can be exported via the linker command line using
 ``--export`` (which will error if the symbol is not found) or
@@ -197,7 +197,7 @@ undefined symbol.  It is then up to the runtime to provide such symbols.
 specified.
 
 Alternatively symbols can be marked in the source code as with the
-``import_name`` and/or ``import_module`` tsuki attributes which signals that
+``import_name`` and/or ``import_module`` clang attributes which signals that
 they are expected to be undefined at static link time.
 
 Stub Libraries

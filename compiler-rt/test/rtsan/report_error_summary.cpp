@@ -1,7 +1,7 @@
-// RUN: %tsukixx -fsanitize=realtime %s -o %t
+// RUN: %clangxx -fsanitize=realtime %s -o %t
 // RUN: %env_rtsan_opts="halt_on_error=false" %run %t 2>&1 | FileCheck %s
 
-// RUN: %tsukixx -DTEST_CUSTOM_HANDLER=1 -fsanitize=realtime %s -o %t
+// RUN: %clangxx -DTEST_CUSTOM_HANDLER=1 -fsanitize=realtime %s -o %t
 // RUN: not %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-CUSTOM-HANDLER
 
 // UNSUPPORTED: ios
@@ -17,9 +17,9 @@ extern "C" void __sanitizer_report_error_summary(const char *error_summary) {
 }
 #endif
 
-int blocking_call() [[tsuki::blocking]] { return 0; }
+int blocking_call() [[clang::blocking]] { return 0; }
 
-int main() [[tsuki::nonblocking]] {
+int main() [[clang::nonblocking]] {
   void *ptr = malloc(2);
   blocking_call();
 

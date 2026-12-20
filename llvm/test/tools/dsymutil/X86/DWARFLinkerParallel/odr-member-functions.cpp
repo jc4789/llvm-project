@@ -1,6 +1,6 @@
 /* Compile with:
    for FILE in `seq 3`; do
-     tsuki -g -c  odr-member-functions.cpp -DFILE$FILE -o
+     clang -g -c  odr-member-functions.cpp -DFILE$FILE -o
    odr-member-functions/$FILE.o done
  */
 

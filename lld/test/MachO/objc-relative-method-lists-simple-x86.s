@@ -86,7 +86,7 @@ CHK_NO_REL-NEXT:		       imp +[MyClass class_method_02]
 
 
 ######################## Generate simple_class.s #########################
-# tsuki -c simple_class.mm -s -o simple_class.s -target x86_64-apple-macos11 -Oz
+# clang -c simple_class.mm -s -o simple_class.s -target x86_64-apple-macos11 -Oz
 
 ########################       simple_class.mm       ########################
 #  __attribute__((objc_root_class))

@@ -36,7 +36,7 @@ static_assert(!std::is_constructible_v<std::pair<X, Y>, const std::pair<NotConve
 // The expression inside explicit is equivalent to:
 // !is_convertible_v<decltype(get<0>(FWD(p))), first_type> ||
 // !is_convertible_v<decltype(get<1>(FWD(p))), second_type>.
-// tsuki-format off
+// clang-format off
 static_assert( std::is_convertible_v<const std::pair<X, Y>&&,
                                      std::pair<ConvertibleFrom<X>, ConvertibleFrom<Y>>>);
 static_assert(!std::is_convertible_v<const std::pair<X, Y>&&,
@@ -45,7 +45,7 @@ static_assert(!std::is_convertible_v<const std::pair<X, Y>&&,
                                      std::pair<ExplicitConstructibleFrom<X>, ConvertibleFrom<Y>>>);
 static_assert(!std::is_convertible_v<const std::pair<X, Y>&&,
                                      std::pair<ExplicitConstructibleFrom<X>, ExplicitConstructibleFrom<Y>>>);
-// tsuki-format on
+// clang-format on
 
 constexpr bool test() {
   // simple case: init pair<const T&&, const U&&> from const pair<T, U>&&

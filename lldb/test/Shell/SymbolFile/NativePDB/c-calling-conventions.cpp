@@ -1,9 +1,9 @@
-// tsuki-format off
+// clang-format off
 // REQUIRES: lld, (target-x86 || target-x86_64)
 
-// RUN: %build --compiler=tsuki-cl --arch=32 --nodefaultlib --output=%t-32.exe %s
+// RUN: %build --compiler=clang-cl --arch=32 --nodefaultlib --output=%t-32.exe %s
 // RUN: lldb-test symbols %t-32.exe | FileCheck --check-prefixes CHECK-32,CHECK-BOTH %s
-// RUN: %build --compiler=tsuki-cl --arch=64 --nodefaultlib --output=%t-64.exe %s
+// RUN: %build --compiler=clang-cl --arch=64 --nodefaultlib --output=%t-64.exe %s
 // RUN: lldb-test symbols %t-64.exe | FileCheck --check-prefixes CHECK-64,CHECK-BOTH %s
 
 extern "C" {

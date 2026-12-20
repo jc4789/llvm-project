@@ -3,7 +3,7 @@
 ; Only the second should be stripped when consulting the index to locate the
 ; summary.
 ;
-; Note that this cannot happen currently via tsuki, but in other use cases such
+; Note that this cannot happen currently via clang, but in other use cases such
 ; as the Rust compiler which does a first round of ThinLTO on library code,
 ; producing bitcode, and a second round on the final binary.
 ;

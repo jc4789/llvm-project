@@ -43,15 +43,15 @@ if config.libunwind_shared:
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
-config.substitutions.append(("%tsuki ", build_invocation([config.target_cflags])))
+config.substitutions.append(("%clang ", build_invocation([config.target_cflags])))
 config.substitutions.append(
-    ("%tsukixx ", build_invocation(config.cxx_mode_flags + [config.target_cflags]))
+    ("%clangxx ", build_invocation(config.cxx_mode_flags + [config.target_cflags]))
 )
 config.substitutions.append(
-    ("%tsuki_cl ", build_invocation(["--driver-mode=cl"] + [config.target_cflags]))
+    ("%clang_cl ", build_invocation(["--driver-mode=cl"] + [config.target_cflags]))
 )
 if config.target_os == "Windows":
     config.substitutions.append(

@@ -117,7 +117,7 @@ for.end.131:                                      ; preds = %for.end.118
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.8.0 (trunk 250010) (llvm/trunk 250018)"}
+!0 = !{!"clang version 3.8.0 (trunk 250010) (llvm/trunk 250018)"}
 !1 = !{!2, !2, i64 0}
 !2 = !{!"double", !3, i64 0}
 !3 = !{!"omnipotent char", !4, i64 0}

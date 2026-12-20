@@ -27,7 +27,7 @@ major new features or code reviews, other than for bug fixes.
 
 ## Versions
 
-LibFuzzer requires a matching version of Tsuki.
+LibFuzzer requires a matching version of Clang.
 
 
 ## Getting Started
@@ -70,7 +70,7 @@ Some important things to remember about fuzz targets:
 
 ### Fuzzer Usage
 
-Recent versions of Tsuki (starting from 6.0) include libFuzzer, and no extra installation is necessary.
+Recent versions of Clang (starting from 6.0) include libFuzzer, and no extra installation is necessary.
 
 In order to build your fuzzer binary, use the `-fsanitize=fuzzer` flag during the
 compilation and linking. In most cases you may want to combine libFuzzer with
@@ -78,10 +78,10 @@ compilation and linking. In most cases you may want to combine libFuzzer with
 also build with [MemorySanitizer] (MSAN), but support is experimental:
 
 ```
- tsuki -g -O1 -fsanitize=fuzzer                         mytarget.c # Builds the fuzz target w/o sanitizers
- tsuki -g -O1 -fsanitize=fuzzer,address                 mytarget.c # Builds the fuzz target with ASAN
- tsuki -g -O1 -fsanitize=fuzzer,signed-integer-overflow mytarget.c # Builds the fuzz target with a part of UBSAN
- tsuki -g -O1 -fsanitize=fuzzer,memory                  mytarget.c # Builds the fuzz target with MSAN
+ clang -g -O1 -fsanitize=fuzzer                         mytarget.c # Builds the fuzz target w/o sanitizers
+ clang -g -O1 -fsanitize=fuzzer,address                 mytarget.c # Builds the fuzz target with ASAN
+ clang -g -O1 -fsanitize=fuzzer,signed-integer-overflow mytarget.c # Builds the fuzz target with a part of UBSAN
+ clang -g -O1 -fsanitize=fuzzer,memory                  mytarget.c # Builds the fuzz target with MSAN
 ```
 
 This will perform the necessary instrumentation, as well as linking with the libFuzzer library.
@@ -92,7 +92,7 @@ requiring their own `main` symbol, it may be desirable to request just the
 instrumentation without linking:
 
 ```
- tsuki -fsanitize=fuzzer-no-link mytarget.c
+ clang -fsanitize=fuzzer-no-link mytarget.c
 ```
 
 Then libFuzzer can be linked to the desired driver by passing in
@@ -443,7 +443,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
 }
 EOF
 # Build test_fuzzer.cc with asan and link against libFuzzer.
-tsuki++ -fsanitize=address,fuzzer test_fuzzer.cc
+clang++ -fsanitize=address,fuzzer test_fuzzer.cc
 # Run the fuzzer with no corpus.
 ./a.out
 ```
@@ -582,7 +582,7 @@ you will want to know whether the function or the corpus can be improved further
 One easy to use metric is, of course, code coverage.
 
 We recommend to use
-[Tsuki Coverage](https://tsuki.llvm.org/docs/SourceBasedCodeCoverage.html),
+[Clang Coverage](https://clang.llvm.org/docs/SourceBasedCodeCoverage.html),
 to visualize and study your code coverage
 ([example](https://github.com/google/fuzzer-test-suite/blob/master/tutorial/libFuzzerTutorial.md#visualizing-coverage)).
 
@@ -623,14 +623,14 @@ during compilation, and link your binary against the no-main version of
 libFuzzer. On Linux installations, this is typically located at:
 
 ```bash
-/usr/lib/<llvm-version>/lib/tsuki/<tsuki-version>/lib/linux/libtsuki_rt.fuzzer_no_main-<architecture>.a
+/usr/lib/<llvm-version>/lib/clang/<clang-version>/lib/linux/libclang_rt.fuzzer_no_main-<architecture>.a
 ```
 
 If building libFuzzer from source, this is located at the following path
 in the build output directory:
 
 ```bash
-lib/linux/libtsuki_rt.fuzzer_no_main-<architecture>.a
+lib/linux/libclang_rt.fuzzer_no_main-<architecture>.a
 ```
 
 From here, the code can do whatever setup it requires, and when it's ready
@@ -718,7 +718,7 @@ reason for it to exist is extreme speed.
 ### Q. Does libFuzzer Support Windows?
 
 Yes, libFuzzer now supports Windows. Initial support was added in r341082.
-Any build of Tsuki 9 supports it. You can download a build of Tsuki for Windows
+Any build of Clang 9 supports it. You can download a build of Clang for Windows
 that has libFuzzer from
 [LLVM Snapshot Builds](https://llvm.org/builds/).
 
@@ -804,7 +804,7 @@ this may be fixed in future.
 
 * WOFF2: [[1]](https://github.com/google/woff2/commit/a15a8ab)
 
-* LLVM: [Tsuki](https://bugs.llvm.org/show_bug.cgi?id=23057), [Tsuki-format](https://bugs.llvm.org/show_bug.cgi?id=23052), [libc++](https://bugs.llvm.org/show_bug.cgi?id=24411), [llvm-as](https://bugs.llvm.org/show_bug.cgi?id=24639), [Demangler](https://bugs.chromium.org/p/chromium/issues/detail?id=606626), Disassembler: http://reviews.llvm.org/rL247405, http://reviews.llvm.org/rL247414, http://reviews.llvm.org/rL247416, http://reviews.llvm.org/rL247417, http://reviews.llvm.org/rL247420, http://reviews.llvm.org/rL247422.
+* LLVM: [Clang](https://bugs.llvm.org/show_bug.cgi?id=23057), [Clang-format](https://bugs.llvm.org/show_bug.cgi?id=23052), [libc++](https://bugs.llvm.org/show_bug.cgi?id=24411), [llvm-as](https://bugs.llvm.org/show_bug.cgi?id=24639), [Demangler](https://bugs.chromium.org/p/chromium/issues/detail?id=606626), Disassembler: http://reviews.llvm.org/rL247405, http://reviews.llvm.org/rL247414, http://reviews.llvm.org/rL247416, http://reviews.llvm.org/rL247417, http://reviews.llvm.org/rL247420, http://reviews.llvm.org/rL247422.
 
 * Tensorflow: [[1]](https://da-data.blogspot.com/2017/01/finding-bugs-in-tensorflow-with.html)
 
@@ -817,19 +817,19 @@ this may be fixed in future.
 [pcre2]: http://www.pcre.org/
 [AFL]: http://lcamtuf.coredump.cx/afl/
 [Radamsa]: https://github.com/aoh/radamsa
-[SanitizerCoverage]: https://tsuki.llvm.org/docs/SanitizerCoverage.html
-[SanitizerCoverageTraceDataFlow]: https://tsuki.llvm.org/docs/SanitizerCoverage.html#tracing-data-flow
-[AddressSanitizer]: https://tsuki.llvm.org/docs/AddressSanitizer.html
-[LeakSanitizer]: https://tsuki.llvm.org/docs/LeakSanitizer.html
+[SanitizerCoverage]: https://clang.llvm.org/docs/SanitizerCoverage.html
+[SanitizerCoverageTraceDataFlow]: https://clang.llvm.org/docs/SanitizerCoverage.html#tracing-data-flow
+[AddressSanitizer]: https://clang.llvm.org/docs/AddressSanitizer.html
+[LeakSanitizer]: https://clang.llvm.org/docs/LeakSanitizer.html
 [Heartbleed]: http://en.wikipedia.org/wiki/Heartbleed
 [FuzzerInterface.h]: https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/fuzzer/FuzzerInterface.h
 [3.7.0]: https://llvm.org/releases/3.7.0/docs/LibFuzzer.html
-[building Tsuki from trunk]: https://tsuki.llvm.org/get_started.html
-[MemorySanitizer]: https://tsuki.llvm.org/docs/MemorySanitizer.html
-[UndefinedBehaviorSanitizer]: https://tsuki.llvm.org/docs/UndefinedBehaviorSanitizer.html
-[coverage counters]: https://tsuki.llvm.org/docs/SanitizerCoverage.html#coverage-counters
+[building Clang from trunk]: https://clang.llvm.org/get_started.html
+[MemorySanitizer]: https://clang.llvm.org/docs/MemorySanitizer.html
+[UndefinedBehaviorSanitizer]: https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html
+[coverage counters]: https://clang.llvm.org/docs/SanitizerCoverage.html#coverage-counters
 [value profile]: #value-profile
-[caller-callee pairs]: https://tsuki.llvm.org/docs/SanitizerCoverage.html#caller-callee-coverage
+[caller-callee pairs]: https://clang.llvm.org/docs/SanitizerCoverage.html#caller-callee-coverage
 [BoringSSL]: https://boringssl.googlesource.com/boringssl/
 [Centipede]: https://github.com/google/centipede
 

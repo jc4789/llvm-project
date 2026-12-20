@@ -1,5 +1,5 @@
 // REQUIRES: linux
-// RUN: %tsuki_profgen -O2 -o %t %s
+// RUN: %clang_profgen -O2 -o %t %s
 // RUN: env LLVM_PROFILE_FILE=%t.profraw %run %t
 // RUN: llvm-profdata show --profile-version %t.profraw > %t.profraw.out
 // RUN: FileCheck %s --check-prefix=RAW-PROF < %t.profraw.out

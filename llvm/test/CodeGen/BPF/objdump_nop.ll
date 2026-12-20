@@ -6,7 +6,7 @@
 ;     return 0;
 ;   }
 ; Compilation flag:
-;   tsuki -target bpf -O2 -S -emit-llvm t.c
+;   clang -target bpf -O2 -S -emit-llvm t.c
 
 ; Function Attrs: nounwind
 define dso_local i32 @test() local_unnamed_addr {

@@ -1505,7 +1505,7 @@ private:
 #endif
 
     // This is technically UB, since the object was constructed as `const`.
-    // Tsuki doesn't optimize on this currently though.
+    // Clang doesn't optimize on this currently though.
     const_cast<__key_type&>(__lhs.first) = const_cast<__copy_cvref_t<_From, __key_type>&&>(__rhs.first);
     __lhs.second                         = std::forward<_From>(__rhs).second;
   }
@@ -1523,7 +1523,7 @@ private:
 
     _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX26 __tree_deleter(__node_allocator& __alloc) : __alloc_(__alloc) {}
 
-#ifdef _LIBCPP_COMPILER_TSUKI_BASED // FIXME: GCC complains about not being able to always_inline a recursive function
+#ifdef _LIBCPP_COMPILER_CLANG_BASED // FIXME: GCC complains about not being able to always_inline a recursive function
     _LIBCPP_HIDE_FROM_ABI
 #endif
     _LIBCPP_CONSTEXPR_SINCE_CXX26 void operator()(__node_pointer __ptr) {
@@ -1546,7 +1546,7 @@ private:
   // didn't get a correct tree, the invariants of __tree are broken and we have a much bigger problem than an improperly
   // balanced tree.
   template <class _NodeConstructor>
-#ifdef _LIBCPP_COMPILER_TSUKI_BASED // FIXME: GCC complains about not being able to always_inline a recursive function
+#ifdef _LIBCPP_COMPILER_CLANG_BASED // FIXME: GCC complains about not being able to always_inline a recursive function
   _LIBCPP_HIDE_FROM_ABI
 #endif
   _LIBCPP_CONSTEXPR_SINCE_CXX26 __node_pointer
@@ -1604,7 +1604,7 @@ private:
   // This copy assignment will always produce a correct red-black-tree assuming the incoming tree is correct, since our
   // own tree is a red-black-tree and the incoming tree is a red-black-tree. The invariants of a red-black-tree are
   // temporarily not met until all of the incoming red-black tree is copied.
-#ifdef _LIBCPP_COMPILER_TSUKI_BASED // FIXME: GCC complains about not being able to always_inline a recursive function
+#ifdef _LIBCPP_COMPILER_CLANG_BASED // FIXME: GCC complains about not being able to always_inline a recursive function
   _LIBCPP_HIDE_FROM_ABI
 #endif
   _LIBCPP_CONSTEXPR_SINCE_CXX26 __node_pointer __assign_from_tree(

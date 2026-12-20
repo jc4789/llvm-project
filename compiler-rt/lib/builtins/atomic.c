@@ -33,7 +33,7 @@
 #define memcpy __builtin_memcpy
 #define memcmp __builtin_memcmp
 
-// Tsuki objects if you redefine a builtin.  This little hack allows us to
+// Clang objects if you redefine a builtin.  This little hack allows us to
 // define a function with the same name as an intrinsic.
 #pragma redefine_extname __atomic_load_c SYMBOL_NAME(__atomic_load)
 #pragma redefine_extname __atomic_store_c SYMBOL_NAME(__atomic_store)
@@ -68,11 +68,11 @@ static Lock locks[SPINLOCK_COUNT];
 
 #elif defined(__FreeBSD__) || defined(__DragonFly__)
 #include <errno.h>
-// tsuki-format off
+// clang-format off
 #include <sys/types.h>
 #include <machine/atomic.h>
 #include <sys/umtx.h>
-// tsuki-format on
+// clang-format on
 typedef struct _usem Lock;
 __inline static void unlock(Lock *l) {
   __c11_atomic_store((_Atomic(uint32_t) *)&l->_count, 1, __ATOMIC_RELEASE);
@@ -376,7 +376,7 @@ OPTIMISED_CASES
 #define OPTIMISED_CASE(n, lockfree, type) ATOMIC_RMW(n, lockfree, type, xor, ^)
 OPTIMISED_CASES
 #undef OPTIMISED_CASE
-// Allow build with tsuki without __c11_atomic_fetch_nand builtin (pre-14)
+// Allow build with clang without __c11_atomic_fetch_nand builtin (pre-14)
 #if __has_builtin(__c11_atomic_fetch_nand)
 #define OPTIMISED_CASE(n, lockfree, type) ATOMIC_RMW_NAND(n, lockfree, type)
 OPTIMISED_CASES

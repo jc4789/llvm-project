@@ -17,7 +17,7 @@
 #include "test_macros.h"
 
 int main(int, char**) {
-  // tsuki-format off
+  // clang-format off
   assert(MAKE_STRING(char,
          " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMN"
              "OPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~")
@@ -50,6 +50,6 @@ int main(int, char**) {
     ==  U" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMN"
              "OPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~");
 
-  // tsuki-format on
+  // clang-format on
   return 0;
 }

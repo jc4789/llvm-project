@@ -1,4 +1,4 @@
-# tsuki-format off
+# clang-format off
 # REQUIRES: lld, x86
 
 # RUN: llvm-mc -triple=x86_64-windows-msvc --filetype=obj %p/Inputs/inline_sites.s > %t.obj
@@ -156,7 +156,7 @@
 # CHECK-NEXT:  Variable: id = {{.*}}, name = "main_local", type = "volatile int", valid ranges = <block>, location = [0x0000000140001004, 0x0000000140001046) -> DW_OP_breg7 RSP+48
 
 # CHECK-LABEL: (lldb) target modules dump ast
-# CHECK-NEXT:  Dumping tsuki ast for 1 modules.
+# CHECK-NEXT:  Dumping clang ast for 1 modules.
 # CHECK-NEXT:  TranslationUnitDecl {{.*}} <undeserialized declarations>
 # CHECK-NEXT:  |-FunctionDecl {{.*}} main 'int (int, char **)'
 # CHECK-NEXT:  | |-ParmVarDecl {{.*}} argc 'int'

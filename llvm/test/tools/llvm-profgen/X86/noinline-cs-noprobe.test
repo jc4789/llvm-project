@@ -101,7 +101,7 @@
 
 
 ; original code:
-; tsuki -O0 -g test.c -o a.out
+; clang -O0 -g test.c -o a.out
 #include <stdio.h>
 
 int bar(int x, int y) {

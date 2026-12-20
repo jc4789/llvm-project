@@ -1,5 +1,5 @@
 // Test basic new functionality.
-// RUN: %tsukixx_hwasan -std=c++17 %s -o %t
+// RUN: %clangxx_hwasan -std=c++17 %s -o %t
 // RUN: %run %t
 
 #include <cassert>

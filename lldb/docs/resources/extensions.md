@@ -1,41 +1,41 @@
 # DWARF Extensions
 
-LLDB supports some DWARF extensions produced by Tsuki.
+LLDB supports some DWARF extensions produced by Clang.
 
-## Tsuki `-gmodules` debug info
+## Clang `-gmodules` debug info
 
-On Darwin platforms, including Apple macOS and iOS, Tsuki can emit
-DWARF debug info for types found in [Tsuki
-modules](https://tsuki.llvm.org/docs/Modules.html) more efficiently.
+On Darwin platforms, including Apple macOS and iOS, Clang can emit
+DWARF debug info for types found in [Clang
+modules](https://clang.llvm.org/docs/Modules.html) more efficiently.
 
-From an on-disk storage perspective, Tsuki modules are precompiled
-header files that contain serialized Tsuki ASTs of all the
-declarations found in a Tsuki module. In traditional DWARF debug info,
+From an on-disk storage perspective, Clang modules are precompiled
+header files that contain serialized Clang ASTs of all the
+declarations found in a Clang module. In traditional DWARF debug info,
 two object files that were built from sources that imported the same
 header file will both contain DWARF debug type info for types in that
 header file. This can lead to a lot of redundant [debug
 info](https://llvm.org/devmtg/2015-10/#talk19).
 
-When Tsuki compiles a Tsuki module or precompiled header with the
+When Clang compiles a Clang module or precompiled header with the
 `-gmodules` option, the precompiled header (`.pch`) or module
 (`.pcm`) files become object file containers (on Darwin: Mach-O)
-that hold a `__tsuki_ast` section with the serialized Tsuki AST and
+that hold a `__clang_ast` section with the serialized Clang AST and
 various DWARF sections containing debug info for the type declarations
 found in the header or module.
 
-This allows Tsuki to omit these type definitions from the object
+This allows Clang to omit these type definitions from the object
 (`.o`) files and replace them with forward declarations to save
-space. Type declarations in a Tsuki module are nested inside one
+space. Type declarations in a Clang module are nested inside one
 `DW_TAG_module`, or -- in the case of submodules -- multiple levels
 of `DW_TAG_module`. If a DWARF DIE needs to reference a type DIE
-from another module, Tsuki emits a forward declaration of the
+from another module, Clang emits a forward declaration of the
 referenced DIE into a `DW_TAG_module` inside the same compile unit.
 
 When a consumer sees a forward declaration that is nested inside a
 `DW_TAG_module`, it knows that it can find the full type declaration
 in an external `.pcm` or `.pch` file. To facilitate locating these
-external dependencies, Tsuki emits skeleton CUs into each object file
-that references external modules. Tsuki uses the same mechanism that
+external dependencies, Clang emits skeleton CUs into each object file
+that references external modules. Clang uses the same mechanism that
 is used to locate external `.dwo` files on ELF-based platforms. The
 `DW_AT_GNU_dwo_name` contains the absolute path to the `.pcm`
 file, and the `DW_AT_GNU_dwo_id` is a hash of the contents that is
@@ -89,7 +89,7 @@ DW_TAG_compile_unit
 ```
 
 The debug info inside a `.pcm` file may recursively reference
-further external types that are defined in other `.pcm` files. Tsuki
+further external types that are defined in other `.pcm` files. Clang
 generates external references (and debug info inside the modules) for
 the following types:
 
@@ -119,15 +119,15 @@ will never contain any `-gmodules`-style references.
 
 ## Apple SDK information
 
-Tsuki and the Swift compiler emit information about the Xcode SDK that
+Clang and the Swift compiler emit information about the Xcode SDK that
 was used to build a translation unit into the `DW_TAG_compile_unit`.
 The `DW_AT_LLVM_sysroot` attribute points to the SDK root
-(equivalent to Tsuki's `-isysroot` option). The `DW_AT_APPLE_sdk`
+(equivalent to Clang's `-isysroot` option). The `DW_AT_APPLE_sdk`
 attribute contains the name of the SDK, for example `MacOSX.sdk`.
 
 ## Objective-C runtime
 
-Tsuki emits the Objective-C runtime version into the
+Clang emits the Objective-C runtime version into the
 `DW_TAG_compile_unit` using the
 `DW_AT_APPLE_major_runtime_vers` attribute. The value 2 stands
 for Objective-C 2.0.

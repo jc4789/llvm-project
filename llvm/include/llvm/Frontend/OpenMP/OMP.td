@@ -34,36 +34,36 @@ def OpenMP : DirectiveLanguage {
 //===----------------------------------------------------------------------===//
 
 def OMPC_Absent : Clause<[Spelling<"absent">]> {
-  let tsukiClass = "OMPAbsentClause";
+  let clangClass = "OMPAbsentClause";
   let flangClass = "OmpAbsentClause";
 }
 def OMPC_Acquire : Clause<[Spelling<"acquire">]> {
-  let tsukiClass = "OMPAcquireClause";
+  let clangClass = "OMPAcquireClause";
 }
 def OMPC_AcqRel : Clause<[Spelling<"acq_rel">]> {
-  let tsukiClass = "OMPAcqRelClause";
+  let clangClass = "OMPAcqRelClause";
 }
 def OMPC_AdjustArgs : Clause<[Spelling<"adjust_args">]> {
   let flangClass = "OmpAdjustArgsClause";
 }
 def OMPC_Affinity : Clause<[Spelling<"affinity">]> {
-  let tsukiClass = "OMPAffinityClause";
+  let clangClass = "OMPAffinityClause";
   let flangClass = "OmpAffinityClause";
 }
 def OMPC_Align : Clause<[Spelling<"align">]> {
-  let tsukiClass = "OMPAlignClause";
+  let clangClass = "OMPAlignClause";
   let flangClass = "OmpAlignClause";
 }
 def OMPC_Aligned : Clause<[Spelling<"aligned">]> {
-  let tsukiClass = "OMPAlignedClause";
+  let clangClass = "OMPAlignedClause";
   let flangClass = "OmpAlignedClause";
 }
 def OMPC_Allocate : Clause<[Spelling<"allocate">]> {
-  let tsukiClass = "OMPAllocateClause";
+  let clangClass = "OMPAllocateClause";
   let flangClass = "OmpAllocateClause";
 }
 def OMPC_Allocator : Clause<[Spelling<"allocator">]> {
-  let tsukiClass = "OMPAllocatorClause";
+  let clangClass = "OMPAllocatorClause";
   let flangClass = "ScalarIntExpr";
 }
 def OMPC_Apply : Clause<[Spelling<"apply">]> {
@@ -73,12 +73,12 @@ def OMPC_AppendArgs : Clause<[Spelling<"append_args">]> {
   let flangClass = "OmpAppendArgsClause";
 }
 def OMPC_At : Clause<[Spelling<"at">]> {
-  let tsukiClass = "OMPAtClause";
+  let clangClass = "OMPAtClause";
   let flangClass = "OmpAtClause";
 }
 def OMPC_AtomicDefaultMemOrder
     : Clause<[Spelling<"atomic_default_mem_order">]> {
-  let tsukiClass = "OMPAtomicDefaultMemOrderClause";
+  let clangClass = "OMPAtomicDefaultMemOrderClause";
   let flangClass = "OmpAtomicDefaultMemOrderClause";
 }
 
@@ -86,7 +86,7 @@ def OMP_BIND_parallel : EnumVal<"parallel",1,1> {}
 def OMP_BIND_teams : EnumVal<"teams",2,1> {}
 def OMP_BIND_thread : EnumVal<"thread",3,1> { let isDefault = true; }
 def OMPC_Bind : Clause<[Spelling<"bind">]> {
-  let tsukiClass = "OMPBindClause";
+  let clangClass = "OMPBindClause";
   let flangClass = "OmpBindClause";
   let enumClauseValue = "BindKind";
   let allowedClauseValues = [
@@ -117,10 +117,10 @@ def OMPC_CancellationConstructType
   let skipFlangUnparser = true;
 }
 def OMPC_Capture : Clause<[Spelling<"capture">]> {
-  let tsukiClass = "OMPCaptureClause";
+  let clangClass = "OMPCaptureClause";
 }
 def OMPC_Collapse : Clause<[Spelling<"collapse">]> {
-  let tsukiClass = "OMPCollapseClause";
+  let clangClass = "OMPCollapseClause";
   let flangClass = "ScalarIntConstantExpr";
 }
 def OMPC_Collector : Clause<[Spelling<"collector">]> {
@@ -129,53 +129,53 @@ def OMPC_Combiner : Clause<[Spelling<"combiner">]> {
   let flangClass = "OmpCombinerClause";
 }
 def OMPC_Compare : Clause<[Spelling<"compare">]> {
-  let tsukiClass = "OMPCompareClause";
+  let clangClass = "OMPCompareClause";
 }
 def OMPC_Contains : Clause<[Spelling<"contains">]> {
-  let tsukiClass = "OMPContainsClause";
+  let clangClass = "OMPContainsClause";
   let flangClass = "OmpContainsClause";
 }
 def OMPC_Copyin : Clause<[Spelling<"copyin">]> {
-  let tsukiClass = "OMPCopyinClause";
+  let clangClass = "OMPCopyinClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_CopyPrivate : Clause<[Spelling<"copyprivate">]> {
-  let tsukiClass = "OMPCopyprivateClause";
+  let clangClass = "OMPCopyprivateClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Counts : Clause<[Spelling<"counts">]> {
-  let tsukiClass = "OMPCountsClause";
+  let clangClass = "OMPCountsClause";
 }
 def OMPC_Default : Clause<[Spelling<"default">]> {
-  let tsukiClass = "OMPDefaultClause";
+  let clangClass = "OMPDefaultClause";
   let flangClass = "OmpDefaultClause";
 }
 def OMPC_DefaultMap : Clause<[Spelling<"defaultmap">]> {
-  let tsukiClass = "OMPDefaultmapClause";
+  let clangClass = "OMPDefaultmapClause";
   let flangClass = "OmpDefaultmapClause";
 }
 def OMPC_Depend : Clause<[Spelling<"depend">]> {
-  let tsukiClass = "OMPDependClause";
+  let clangClass = "OMPDependClause";
   let flangClass = "OmpDependClause";
 }
 def OMPC_Depobj : Clause<[Spelling<"depobj">]> {
-  let tsukiClass = "OMPDepobjClause";
+  let clangClass = "OMPDepobjClause";
   let isImplicit = true;
 }
 def OMPC_Depth : Clause<[Spelling<"depth">]> {
   let flangClass = "ScalarIntConstantExpr";
 }
 def OMPC_Destroy : Clause<[Spelling<"destroy">]> {
-  let tsukiClass = "OMPDestroyClause";
+  let clangClass = "OMPDestroyClause";
   let flangClass = "OmpDestroyClause";
   let isValueOptional = true;
 }
 def OMPC_Detach : Clause<[Spelling<"detach">]> {
-  let tsukiClass = "OMPDetachClause";
+  let clangClass = "OMPDetachClause";
   let flangClass = "OmpDetachClause";
 }
 def OMPC_Device : Clause<[Spelling<"device">]> {
-  let tsukiClass = "OMPDeviceClause";
+  let clangClass = "OMPDeviceClause";
   let flangClass = "OmpDeviceClause";
 }
 def OMPC_DeviceSafesync : Clause<[Spelling<"device_safesync">]> {
@@ -186,61 +186,61 @@ def OMPC_DeviceType : Clause<[Spelling<"device_type">]> {
   let flangClass = "OmpDeviceTypeClause";
 }
 def OMPC_DistSchedule : Clause<[Spelling<"dist_schedule">]> {
-  let tsukiClass = "OMPDistScheduleClause";
+  let clangClass = "OMPDistScheduleClause";
   let flangClass = "ScalarIntExpr";
   let isValueOptional = true;
 }
 def OMPC_Doacross : Clause<[Spelling<"doacross">]> {
-  let tsukiClass = "OMPDoacrossClause";
+  let clangClass = "OMPDoacrossClause";
   let flangClass = "OmpDoacrossClause";
 }
 def OMPC_DynamicAllocators : Clause<[Spelling<"dynamic_allocators">]> {
-  let tsukiClass = "OMPDynamicAllocatorsClause";
+  let clangClass = "OMPDynamicAllocatorsClause";
   let flangClass = "OmpDynamicAllocatorsClause";
   let isValueOptional = true;
 }
 def OMPC_DynGroupprivate : Clause<[Spelling<"dyn_groupprivate">]> {
-  let tsukiClass = "OMPDynGroupprivateClause";
+  let clangClass = "OMPDynGroupprivateClause";
   let flangClass = "OmpDynGroupprivateClause";
 }
 def OMPC_Enter : Clause<[Spelling<"enter">]> {
   let flangClass = "OmpEnterClause";
 }
 def OMPC_Exclusive : Clause<[Spelling<"exclusive">]> {
-  let tsukiClass = "OMPExclusiveClause";
+  let clangClass = "OMPExclusiveClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Fail : Clause<[Spelling<"fail">]> {
-  let tsukiClass = "OMPFailClause";
+  let clangClass = "OMPFailClause";
   let flangClass = "OmpFailClause";
 }
 def OMPC_Filter : Clause<[Spelling<"filter">]> {
-  let tsukiClass = "OMPFilterClause";
+  let clangClass = "OMPFilterClause";
   let flangClass = "ScalarIntExpr";
 }
 def OMPC_Final : Clause<[Spelling<"final">]> {
-  let tsukiClass = "OMPFinalClause";
+  let clangClass = "OMPFinalClause";
   let flangClass = "ScalarLogicalExpr";
 }
 def OMPC_FirstPrivate : Clause<[Spelling<"firstprivate">]> {
-  let tsukiClass = "OMPFirstprivateClause";
+  let clangClass = "OMPFirstprivateClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Flush : Clause<[Spelling<"flush">]> {
-  let tsukiClass = "OMPFlushClause";
+  let clangClass = "OMPFlushClause";
   let isImplicit = true;
 }
 def OMPC_From : Clause<[Spelling<"from">]> {
-  let tsukiClass = "OMPFromClause";
+  let clangClass = "OMPFromClause";
   let flangClass = "OmpFromClause";
 }
 def OMPC_Full: Clause<[Spelling<"full">]> {
-  let tsukiClass = "OMPFullClause";
+  let clangClass = "OMPFullClause";
 }
 def OMP_GRAINSIZE_Strict : EnumVal<"strict", 1, 1> {}
 def OMP_GRAINSIZE_Unknown : EnumVal<"unknown", 2, 0> { let isDefault = 1; }
 def OMPC_GrainSize : Clause<[Spelling<"grainsize">]> {
-  let tsukiClass = "OMPGrainsizeClause";
+  let clangClass = "OMPGrainsizeClause";
   let flangClass = "OmpGrainsizeClause";
   let enumClauseValue = "GrainsizeType";
   let allowedClauseValues = [
@@ -259,25 +259,25 @@ def OMPC_GroupPrivate : Clause<[Spelling<"groupprivate">]> {
   let isImplicit = true;
 }
 def OMPC_HasDeviceAddr : Clause<[Spelling<"has_device_addr">]> {
-  let tsukiClass = "OMPHasDeviceAddrClause";
+  let clangClass = "OMPHasDeviceAddrClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Hint : Clause<[Spelling<"hint">]> {
-  let tsukiClass = "OMPHintClause";
+  let clangClass = "OMPHintClause";
   let flangClass = "OmpHintClause";
 }
 def OMPC_Holds : Clause<[Spelling<"holds">]> {
-  let tsukiClass = "OMPHoldsClause";
+  let clangClass = "OMPHoldsClause";
   let flangClass = "OmpHoldsClause";
 }
 def OMPC_If : Clause<[Spelling<"if">]> {
-  let tsukiClass = "OMPIfClause";
+  let clangClass = "OMPIfClause";
   let flangClass = "OmpIfClause";
 }
 def OMPC_Inbranch : Clause<[Spelling<"inbranch">]> {
 }
 def OMPC_Inclusive : Clause<[Spelling<"inclusive">]> {
-  let tsukiClass = "OMPInclusiveClause";
+  let clangClass = "OMPInclusiveClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Indirect : Clause<[Spelling<"indirect">]> {
@@ -288,7 +288,7 @@ def OMPC_Induction : Clause<[Spelling<"induction">]> {
 def OMPC_Inductor : Clause<[Spelling<"inductor">]> {
 }
 def OMPC_Init : Clause<[Spelling<"init">]> {
-  let tsukiClass = "OMPInitClause";
+  let clangClass = "OMPInitClause";
   let flangClass = "OmpInitClause";
 }
 def OMPC_InitComplete : Clause<[Spelling<"init_complete">]> {
@@ -298,21 +298,21 @@ def OMPC_Initializer : Clause<[Spelling<"initializer">]> {
   let flangClass = "OmpInitializerClause";
 }
 def OMPC_InReduction : Clause<[Spelling<"in_reduction">]> {
-  let tsukiClass = "OMPInReductionClause";
+  let clangClass = "OMPInReductionClause";
   let flangClass = "OmpInReductionClause";
 }
 def OMPC_Interop : Clause<[Spelling<"interop">]> {
 }
 def OMPC_IsDevicePtr : Clause<[Spelling<"is_device_ptr">]> {
-  let tsukiClass = "OMPIsDevicePtrClause";
+  let clangClass = "OMPIsDevicePtrClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_LastPrivate : Clause<[Spelling<"lastprivate">]> {
-  let tsukiClass = "OMPLastprivateClause";
+  let clangClass = "OMPLastprivateClause";
   let flangClass = "OmpLastprivateClause";
 }
 def OMPC_Linear : Clause<[Spelling<"linear">]> {
-  let tsukiClass = "OMPLinearClause";
+  let clangClass = "OMPLinearClause";
   let flangClass = "OmpLinearClause";
 }
 def OMPC_Link : Clause<[Spelling<"link">]> {
@@ -321,11 +321,11 @@ def OMPC_Link : Clause<[Spelling<"link">]> {
 def OMPC_Local : Clause<[Spelling<"local">]> {
 }
 def OMPC_LoopRange : Clause<[Spelling<"looprange">]> {
-  let tsukiClass = "OMPLoopRangeClause";
+  let clangClass = "OMPLoopRangeClause";
   let flangClass = "OmpLooprangeClause";
 }
 def OMPC_Map : Clause<[Spelling<"map">]> {
-  let tsukiClass = "OMPMapClause";
+  let clangClass = "OMPMapClause";
   let flangClass = "OmpMapClause";
 }
 def OMPC_Match : Clause<[Spelling<"match">]> {
@@ -353,49 +353,49 @@ def OMPC_MemoryOrder : Clause<[Spelling<"memory_order">]> {
   ];
 }
 def OMPC_Mergeable : Clause<[Spelling<"mergeable">]> {
-  let tsukiClass = "OMPMergeableClause";
+  let clangClass = "OMPMergeableClause";
 }
 def OMPC_Message : Clause<[Spelling<"message">]> {
-  let tsukiClass = "OMPMessageClause";
+  let clangClass = "OMPMessageClause";
   let flangClass = "OmpMessageClause";
 }
 def OMPC_NoOpenMP : Clause<[Spelling<"no_openmp">]> {
-  let tsukiClass = "OMPNoOpenMPClause";
+  let clangClass = "OMPNoOpenMPClause";
 }
 def OMPC_NoOpenMPConstructs : Clause<[Spelling<"no_openmp_constructs">]> {
-  let tsukiClass = "OMPNoOpenMPConstructsClause";
+  let clangClass = "OMPNoOpenMPConstructsClause";
 }
 def OMPC_NoOpenMPRoutines : Clause<[Spelling<"no_openmp_routines">]> {
-  let tsukiClass = "OMPNoOpenMPRoutinesClause";
+  let clangClass = "OMPNoOpenMPRoutinesClause";
 }
 def OMPC_NoParallelism : Clause<[Spelling<"no_parallelism">]> {
-  let tsukiClass = "OMPNoParallelismClause";
+  let clangClass = "OMPNoParallelismClause";
 }
 def OMPC_Nocontext : Clause<[Spelling<"nocontext">]> {
-  let tsukiClass = "OMPNocontextClause";
+  let clangClass = "OMPNocontextClause";
   let flangClass = "ScalarLogicalExpr";
 }
 def OMPC_NoGroup : Clause<[Spelling<"nogroup">]> {
-  let tsukiClass = "OMPNogroupClause";
+  let clangClass = "OMPNogroupClause";
 }
 def OMPC_NonTemporal : Clause<[Spelling<"nontemporal">]> {
-  let tsukiClass = "OMPNontemporalClause";
+  let clangClass = "OMPNontemporalClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Notinbranch : Clause<[Spelling<"notinbranch">]> {
 }
 def OMPC_Novariants : Clause<[Spelling<"novariants">]> {
-  let tsukiClass = "OMPNovariantsClause";
+  let clangClass = "OMPNovariantsClause";
   let flangClass = "ScalarLogicalExpr";
 }
 def OMPC_NoWait : Clause<[Spelling<"nowait">]> {
-  let tsukiClass = "OMPNowaitClause";
+  let clangClass = "OMPNowaitClause";
   let isValueOptional = true;
 }
 def OMP_NUMTASKS_Strict : EnumVal<"strict", 1, 1> {}
 def OMP_NUMTASKS_Unknown : EnumVal<"unknown", 2, 0> { let isDefault = 1; }
 def OMPC_NumTasks : Clause<[Spelling<"num_tasks">]> {
-  let tsukiClass = "OMPNumTasksClause";
+  let clangClass = "OMPNumTasksClause";
   let flangClass = "OmpNumTasksClause";
   let enumClauseValue = "NumTasksType";
   let allowedClauseValues = [
@@ -404,13 +404,13 @@ def OMPC_NumTasks : Clause<[Spelling<"num_tasks">]> {
   ];
 }
 def OMPC_NumTeams : Clause<[Spelling<"num_teams">]> {
-  let tsukiClass = "OMPNumTeamsClause";
+  let clangClass = "OMPNumTeamsClause";
   let flangClass = "OmpNumTeamsClause";
 }
 def OMP_NUMTHREADS_Strict : EnumVal<"strict", 1, 1> {}
 def OMP_NUMTHREADS_Unknown : EnumVal<"unknown", 2, 0> { let isDefault = 1; }
 def OMPC_NumThreads : Clause<[Spelling<"num_threads">]> {
-  let tsukiClass = "OMPNumThreadsClause";
+  let clangClass = "OMPNumThreadsClause";
   let flangClass = "OmpNumThreadsClause";
   let enumClauseValue = "NumThreadsType";
   let allowedClauseValues = [
@@ -419,19 +419,19 @@ def OMPC_NumThreads : Clause<[Spelling<"num_threads">]> {
   ];
 }
 def OMPC_OMPX_Attribute : Clause<[Spelling<"ompx_attribute">]> {
-  let tsukiClass = "OMPXAttributeClause";
+  let clangClass = "OMPXAttributeClause";
 }
 def OMPC_OMPX_Bare : Clause<[Spelling<"ompx_bare">]> {
-  let tsukiClass = "OMPXBareClause";
+  let clangClass = "OMPXBareClause";
 }
 def OMPC_OMPX_DynCGroupMem : Clause<[Spelling<"ompx_dyn_cgroup_mem">]> {
-  let tsukiClass = "OMPXDynCGroupMemClause";
+  let clangClass = "OMPXDynCGroupMemClause";
   let flangClass = "ScalarIntExpr";
 }
 def OMP_ORDER_concurrent : EnumVal<"concurrent",1,1> {}
 def OMP_ORDER_unknown : EnumVal<"unknown",2,0> { let isDefault = 1; }
 def OMPC_Order : Clause<[Spelling<"order">]> {
-  let tsukiClass = "OMPOrderClause";
+  let clangClass = "OMPOrderClause";
   let flangClass = "OmpOrderClause";
   let enumClauseValue = "OrderKind";
   let allowedClauseValues = [
@@ -440,7 +440,7 @@ def OMPC_Order : Clause<[Spelling<"order">]> {
   ];
 }
 def OMPC_Ordered : Clause<[Spelling<"ordered">]> {
-  let tsukiClass = "OMPOrderedClause";
+  let clangClass = "OMPOrderedClause";
   let flangClass = "ScalarIntConstantExpr";
   let isValueOptional = true;
 }
@@ -449,21 +449,21 @@ def OMPC_Otherwise : Clause<[Spelling<"otherwise">]> {
   let isValueOptional = true;
 }
 def OMPC_Partial: Clause<[Spelling<"partial">]> {
-  let tsukiClass = "OMPPartialClause";
+  let clangClass = "OMPPartialClause";
   let flangClass = "ScalarIntConstantExpr";
   let isValueOptional = true;
 }
 def OMPC_Permutation: Clause<[Spelling<"permutation">]> {
-  let tsukiClass = "OMPPermutationClause";
+  let clangClass = "OMPPermutationClause";
   let flangClass = "ScalarIntConstantExpr";
   let isValueList = true;
 }
 def OMPC_Priority : Clause<[Spelling<"priority">]> {
-  let tsukiClass = "OMPPriorityClause";
+  let clangClass = "OMPPriorityClause";
   let flangClass = "ScalarIntExpr";
 }
 def OMPC_Private : Clause<[Spelling<"private">]> {
-  let tsukiClass = "OMPPrivateClause";
+  let clangClass = "OMPPrivateClause";
   let flangClass = "OmpObjectList";
 }
 def OMP_PROC_BIND_master : EnumVal<"master",2,1> {}
@@ -473,7 +473,7 @@ def OMP_PROC_BIND_primary : EnumVal<"primary",5,1> {}
 def OMP_PROC_BIND_default : EnumVal<"default",6,0> {}
 def OMP_PROC_BIND_unknown : EnumVal<"unknown",7,0> { let isDefault = true; }
 def OMPC_ProcBind : Clause<[Spelling<"proc_bind">]> {
-  let tsukiClass = "OMPProcBindClause";
+  let clangClass = "OMPProcBindClause";
   let flangClass = "OmpProcBindClause";
   let enumClauseValue = "ProcBindKind";
   let allowedClauseValues = [
@@ -486,29 +486,29 @@ def OMPC_ProcBind : Clause<[Spelling<"proc_bind">]> {
   ];
 }
 def OMPC_Read : Clause<[Spelling<"read">]> {
-  let tsukiClass = "OMPReadClause";
+  let clangClass = "OMPReadClause";
 }
 def OMPC_Reduction : Clause<[Spelling<"reduction">]> {
-  let tsukiClass = "OMPReductionClause";
+  let clangClass = "OMPReductionClause";
   let flangClass = "OmpReductionClause";
 }
 def OMPC_Relaxed : Clause<[Spelling<"relaxed">]> {
-  let tsukiClass = "OMPRelaxedClause";
+  let clangClass = "OMPRelaxedClause";
 }
 def OMPC_Release : Clause<[Spelling<"release">]> {
-  let tsukiClass = "OMPReleaseClause";
+  let clangClass = "OMPReleaseClause";
 }
 def OMPC_Replayable : Clause<[Spelling<"replayable">]> {
   let flangClass = "OmpReplayableClause";
   let isValueOptional = true;
 }
 def OMPC_ReverseOffload : Clause<[Spelling<"reverse_offload">]> {
-  let tsukiClass = "OMPReverseOffloadClause";
+  let clangClass = "OMPReverseOffloadClause";
   let flangClass = "OmpReverseOffloadClause";
   let isValueOptional = true;
 }
 def OMPC_SafeLen : Clause<[Spelling<"safelen">]> {
-  let tsukiClass = "OMPSafelenClause";
+  let clangClass = "OMPSafelenClause";
   let flangClass = "ScalarIntConstantExpr";
 }
 def OMPC_Safesync : Clause<[Spelling<"safesync">]> {
@@ -522,7 +522,7 @@ def OMP_SCHEDULE_Runtime : EnumVal<"runtime", 6, 1> {}
 def OMP_SCHEDULE_Distribute : EnumVal<"distribute", 7, 1> {}
 def OMP_SCHEDULE_Default : EnumVal<"default", 8, 0> { let isDefault = 1; }
 def OMPC_Schedule : Clause<[Spelling<"schedule">]> {
-  let tsukiClass = "OMPScheduleClause";
+  let clangClass = "OMPScheduleClause";
   let flangClass = "OmpScheduleClause";
   let enumClauseValue = "ScheduleKind";
   let allowedClauseValues = [
@@ -536,67 +536,67 @@ def OMPC_Schedule : Clause<[Spelling<"schedule">]> {
   ];
 }
 def OMPC_SelfMaps : Clause<[Spelling<"self_maps">]> {
-  let tsukiClass = "OMPSelfMapsClause";
+  let clangClass = "OMPSelfMapsClause";
   let flangClass = "OmpSelfMapsClause";
   let isValueOptional = true;
 }
 def OMPC_SeqCst : Clause<[Spelling<"seq_cst">]> {
-  let tsukiClass = "OMPSeqCstClause";
+  let clangClass = "OMPSeqCstClause";
 }
 def OMPC_Severity : Clause<[Spelling<"severity">]> {
-  let tsukiClass = "OMPSeverityClause";
+  let clangClass = "OMPSeverityClause";
   let flangClass = "OmpSeverityClause";
 }
 def OMPC_Shared : Clause<[Spelling<"shared">]> {
-  let tsukiClass = "OMPSharedClause";
+  let clangClass = "OMPSharedClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_Simd : Clause<[Spelling<"simd">]> {
-  let tsukiClass = "OMPSIMDClause";
+  let clangClass = "OMPSIMDClause";
 }
 def OMPC_SimdLen : Clause<[Spelling<"simdlen">]> {
-  let tsukiClass = "OMPSimdlenClause";
+  let clangClass = "OMPSimdlenClause";
   let flangClass = "ScalarIntConstantExpr";
 }
 def OMPC_Sizes: Clause<[Spelling<"sizes">]> {
-  let tsukiClass = "OMPSizesClause";
+  let clangClass = "OMPSizesClause";
   let flangClass = "ScalarIntExpr";
   let isValueList = true;
 }
 def OMPC_TaskReduction : Clause<[Spelling<"task_reduction">]> {
-  let tsukiClass = "OMPTaskReductionClause";
+  let clangClass = "OMPTaskReductionClause";
   let flangClass = "OmpTaskReductionClause";
 }
 def OMPC_ThreadLimit : Clause<[Spelling<"thread_limit">]> {
-  let tsukiClass = "OMPThreadLimitClause";
+  let clangClass = "OMPThreadLimitClause";
   let flangClass = "OmpThreadLimitClause";
 }
 def OMPC_ThreadPrivate : Clause<[Spelling<"threadprivate">]> {
   let isImplicit = true;
 }
 def OMPC_Threads : Clause<[Spelling<"threads">]> {
-  let tsukiClass = "OMPThreadsClause";
+  let clangClass = "OMPThreadsClause";
 }
 def OMPC_Threadset : Clause<[Spelling<"threadset">]> {
-  let tsukiClass = "OMPThreadsetClause";
+  let clangClass = "OMPThreadsetClause";
   let flangClass = "OmpThreadsetClause";
 }
 def OMPC_To : Clause<[Spelling<"to">]> {
-  let tsukiClass = "OMPToClause";
+  let clangClass = "OMPToClause";
   let flangClass = "OmpToClause";
 }
 def OMPC_Transparent : Clause<[Spelling<"transparent">]> {
-  let tsukiClass = "OMPTransparentClause";
+  let clangClass = "OMPTransparentClause";
   let flangClass = "OmpTransparentClause";
   let isValueOptional = true;
 }
 def OMPC_UnifiedAddress : Clause<[Spelling<"unified_address">]> {
-  let tsukiClass = "OMPUnifiedAddressClause";
+  let clangClass = "OMPUnifiedAddressClause";
   let flangClass = "OmpUnifiedAddressClause";
   let isValueOptional = true;
 }
 def OMPC_UnifiedSharedMemory : Clause<[Spelling<"unified_shared_memory">]> {
-  let tsukiClass = "OMPUnifiedSharedMemoryClause";
+  let clangClass = "OMPUnifiedSharedMemoryClause";
   let flangClass = "OmpUnifiedSharedMemoryClause";
   let isValueOptional = true;
 }
@@ -609,36 +609,36 @@ def OMPC_Unknown : Clause<[Spelling<"unknown">]> {
   let isDefault = true;
 }
 def OMPC_Untied : Clause<[Spelling<"untied">]> {
-  let tsukiClass = "OMPUntiedClause";
+  let clangClass = "OMPUntiedClause";
 }
 def OMPC_Update : Clause<[Spelling<"update">]> {
-  let tsukiClass = "OMPUpdateClause";
+  let clangClass = "OMPUpdateClause";
   let flangClass = "OmpUpdateClause";
   let isValueOptional = true;
 }
 def OMPC_Use : Clause<[Spelling<"use">]> {
-  let tsukiClass = "OMPUseClause";
+  let clangClass = "OMPUseClause";
   let flangClass = "OmpUseClause";
 }
 def OMPC_UseDeviceAddr : Clause<[Spelling<"use_device_addr">]> {
-  let tsukiClass = "OMPUseDeviceAddrClause";
+  let clangClass = "OMPUseDeviceAddrClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_UseDevicePtr : Clause<[Spelling<"use_device_ptr">]> {
-  let tsukiClass = "OMPUseDevicePtrClause";
+  let clangClass = "OMPUseDevicePtrClause";
   let flangClass = "OmpObjectList";
 }
 def OMPC_UsesAllocators : Clause<[Spelling<"uses_allocators">]> {
-  let tsukiClass = "OMPUsesAllocatorsClause";
+  let clangClass = "OMPUsesAllocatorsClause";
 }
 def OMPC_Weak : Clause<[Spelling<"weak">]> {
-  let tsukiClass = "OMPWeakClause";
+  let clangClass = "OMPWeakClause";
 }
 def OMPC_When: Clause<[Spelling<"when">]> {
   let flangClass = "OmpWhenClause";
 }
 def OMPC_Write : Clause<[Spelling<"write">]> {
-  let tsukiClass = "OMPWriteClause";
+  let clangClass = "OMPWriteClause";
 }
 
 //===----------------------------------------------------------------------===//

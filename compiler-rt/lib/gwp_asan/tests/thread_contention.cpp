@@ -9,7 +9,7 @@
 #include "gwp_asan/tests/harness.h"
 
 // Note: Compilation of <atomic> and <thread> are extremely expensive for
-// non-opt builds of tsuki.
+// non-opt builds of clang.
 #include <atomic>
 #include <cstdlib>
 #include <thread>

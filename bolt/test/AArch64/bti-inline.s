@@ -3,7 +3,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags -O0 %t.o -o %t.exe -Wl,-q -Wl,-z,force-bti
+# RUN: %clang %cflags -O0 %t.o -o %t.exe -Wl,-q -Wl,-z,force-bti
 # RUN: llvm-bolt --inline-all %t.exe -o %t.bolt  | FileCheck %s
 
 # For BTI, we should not inline foo.

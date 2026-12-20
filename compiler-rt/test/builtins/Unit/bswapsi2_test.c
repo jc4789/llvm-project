@@ -1,5 +1,5 @@
 // UNSUPPORTED: armv6m-target-arch
-// RUN: %tsuki_builtins %s %librt -o %t && %run %t
+// RUN: %clang_builtins %s %librt -o %t && %run %t
 // REQUIRES: librt_has_bswapsi2
 
 #include <math.h>

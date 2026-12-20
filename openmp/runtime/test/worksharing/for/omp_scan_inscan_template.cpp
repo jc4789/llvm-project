@@ -2,7 +2,7 @@
 
 // Regression test for https://github.com/llvm/llvm-project/issues/191549
 // Inscan reductions with non-dependent types inside function templates were
-// rejected by Tsuki because the DSA stack was not populated in dependent
+// rejected by Clang because the DSA stack was not populated in dependent
 // contexts.  This test verifies runtime correctness of both exclusive and
 // inclusive scans in template functions.
 

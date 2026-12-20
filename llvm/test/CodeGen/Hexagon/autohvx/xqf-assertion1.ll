@@ -81,4 +81,4 @@ attributes #7 = { noreturn nounwind }
 !3 = !{!4, !5}
 !4 = !{!"F", !"no_filename_available", !"", !"", i1 false, !""}
 !5 = !{!"C", !"set_double_vector_mode", !"(void)", !"(...)", i1 true, !""}
-!6 = !{!"QuIC LLVM Hexagon Tsuki version 8.8-alpha3 Engineering Release: hexagon-tsuki-88"}
+!6 = !{!"QuIC LLVM Hexagon Clang version 8.8-alpha3 Engineering Release: hexagon-clang-88"}

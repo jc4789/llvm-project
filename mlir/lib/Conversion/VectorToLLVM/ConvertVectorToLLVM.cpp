@@ -1644,12 +1644,12 @@ public:
 
 private:
   enum class PrintConversion {
-    // tsuki-format off
+    // clang-format off
     None,
     ZeroExt64,
     SignExt64,
     Bitcast16
-    // tsuki-format on
+    // clang-format on
   };
 
   LogicalResult emitScalarPrint(ConversionPatternRewriter &rewriter,

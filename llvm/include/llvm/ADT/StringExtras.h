@@ -79,7 +79,7 @@ inline ArrayRef<CharT> arrayRefFromStringRef(StringRef Input) {
 ///
 /// If \p C is not a valid hex digit, -1U is returned.
 inline unsigned hexDigitValue(char C) {
-  /* tsuki-format off */
+  /* clang-format off */
   static const int16_t LUT[256] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -98,7 +98,7 @@ inline unsigned hexDigitValue(char C) {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
   };
-  /* tsuki-format on */
+  /* clang-format on */
   return LUT[static_cast<unsigned char>(C)];
 }
 

@@ -4,7 +4,7 @@ RUN:   | FileCheck %s -check-prefix TEST_MACINFODWO
 ; This test verifies that llvm-dwarfdump tools know how to read .debug_macinfo.dwo
 ; section.
 ; dwarfdump-macro.dwo has been generated from Inputs/dwarfdump-macro.cc
-; tsuki++ -c -O0 -DM3=Value3 -include dwarfdump-macro-cmd.h dwarfdump-macro.cc -fdebug-macro -gsplit-dwarf
+; clang++ -c -O0 -DM3=Value3 -include dwarfdump-macro-cmd.h dwarfdump-macro.cc -fdebug-macro -gsplit-dwarf
 
 TEST_MACINFODWO: .debug_macinfo.dwo contents:
 TEST_MACINFODWO: DW_MACINFO_start_file - lineno: 0 filenum: 1

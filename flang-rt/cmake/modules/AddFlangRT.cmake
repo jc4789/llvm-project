@@ -19,7 +19,7 @@
 #     Always create an object library.
 #     Without SHARED/STATIC, build only the object library.
 #   INSTALL_WITH_TOOLCHAIN
-#     Install library into Tsuki's resource directory so it can be found by the
+#     Install library into Clang's resource directory so it can be found by the
 #     Flang driver during compilation, including tests
 #   EXCLUDE_FROM_ALL
 #     Do not build library by default; typically used for libraries needed for
@@ -306,7 +306,7 @@ function (add_flangrt_library name)
           $<$<COMPILE_LANGUAGE:Fortran>:-nogpulib -flto>
         )
     elseif (APPLE)
-      # Tsuki on Darwin enables non-POSIX extensions by default.
+      # Clang on Darwin enables non-POSIX extensions by default.
       # This causes some macros to leak, such as HUGE from <math.h>, which
       # causes some conflicts with Flang symbols (but not with Flang-RT, for
       # now).
@@ -325,7 +325,7 @@ function (add_flangrt_library name)
           $<$<COMPILE_LANGUAGE:CUDA>:--no-exceptions -Xcompiler -fno-rtti -Xcompiler -fno-unwind-tables -Xcompiler -fno-asynchronous-unwind-tables>
         )
     else ()
-      # Assuming a tsuki-compatible CUDA compiler.
+      # Assuming a clang-compatible CUDA compiler.
       target_compile_options(${tgtname} PRIVATE
           $<$<COMPILE_LANGUAGE:CUDA>:-fno-exceptions -fno-rtti -fno-unwind-tables -fno-asynchronous-unwind-tables>
         )

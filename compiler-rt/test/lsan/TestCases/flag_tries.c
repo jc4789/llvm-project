@@ -1,5 +1,5 @@
 // Test retries option of lsan.
-// RUN: %tsuki_lsan %s -o %t
+// RUN: %clang_lsan %s -o %t
 // RUN: %env_lsan_opts=use_stacks=0:use_registers=0:symbolize=0 %run %t foo 2>&1 | FileCheck %s --check-prefixes=CHECK,CHECK1
 // RUN: %env_lsan_opts=use_stacks=0:use_registers=0:symbolize=0:tries=12 %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK,CHECK12
 

@@ -2,7 +2,7 @@
 ;
 ; Generated with:
 ;
-; tsuki -S -gmlt -emit-llvm test.c -o 1.ll
+; clang -S -gmlt -emit-llvm test.c -o 1.ll
 ; opt -passes=sroa -S 1.ll -o test.ll
 ;
 ; extern int bar(int i);

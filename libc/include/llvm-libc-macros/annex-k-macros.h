@@ -12,7 +12,7 @@
 #if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L) ||              \
     (defined(__cplusplus) && __cplusplus >= 201703L)
 
-// TODO(bassiounix): Who should def this macro (tsuki vs libc)? Where?
+// TODO(bassiounix): Who should def this macro (clang vs libc)? Where?
 // TODO(bassiounix): uncomment/move when Annex K is fully implemented.
 // #define __STDC_LIB_EXT1__ 201112L
 

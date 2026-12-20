@@ -1,5 +1,5 @@
 /* Compile with:
-   tsuki -arch armv7 -arch armv7m -arch armv7em -arch x86_64 -arch x86_64h -c
+   clang -arch armv7 -arch armv7m -arch armv7em -arch x86_64 -arch x86_64h -c
 */
 
 #ifdef __x86_64h__

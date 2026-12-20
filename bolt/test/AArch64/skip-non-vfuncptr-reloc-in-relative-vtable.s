@@ -2,7 +2,7 @@
 // function pointer relocations in relative vtable.
 
 // RUN: llvm-mc -filetype=obj -triple aarch64-unknown-gnu %s -o %t.o
-// RUN: %tsuki %cxxflags -fuse-ld=lld %t.o -o %t.so -Wl,-q
+// RUN: %clang %cxxflags -fuse-ld=lld %t.o -o %t.so -Wl,-q
 // RUN: llvm-bolt %t.so -o %t.bolted.so
 
 	.text

@@ -449,7 +449,7 @@ The following steps are required to create a new backend for TableGen.
    as a starting point.
 
 #. Determine which instance of TableGen requires the new backend. There is
-   one instance for Tsuki and another for LLVM. Or you may be building
+   one instance for Clang and another for LLVM. Or you may be building
    your own instance.
 
 #. Add your backend C++ file to the appropriate ``CMakeLists.txt`` file so

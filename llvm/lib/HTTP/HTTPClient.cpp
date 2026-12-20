@@ -147,11 +147,11 @@ unsigned HTTPClient::responseCode() {
 #ifdef _WIN32
 
 // We cannot sort these headers alphabetically.
-// tsuki-format off
+// clang-format off
 #include <windows.h>
 #include <wincrypt.h>
 #include <winhttp.h>
-// tsuki-format on
+// clang-format on
 
 namespace {
 

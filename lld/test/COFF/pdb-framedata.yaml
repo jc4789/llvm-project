@@ -1,4 +1,4 @@
-# // Compile with tsuki-cl -m32 /Z7 /GS- /c t.obj pdb-framedata.cpp
+# // Compile with clang-cl -m32 /Z7 /GS- /c t.obj pdb-framedata.cpp
 #
 # int func(int x, int y) {
 #  return x + y;
@@ -67,7 +67,7 @@ sections:
               BackendMinor:    0
               BackendBuild:    0
               BackendQFE:      0
-              Version:         'tsuki version 8.0.0 '
+              Version:         'clang version 8.0.0 '
       - !FrameData
         Frames:
           - CodeSize:        31

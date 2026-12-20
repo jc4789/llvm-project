@@ -19,10 +19,10 @@ let Definition = "modulelist", Path = "symbols" in {
     DefaultEnumValue<"eSymbolSharedCacheUseHostAndInferiorSharedCache">,
     EnumValues<"OptionEnumValues(g_shared_cache_use_enum_values)">,
     Desc<"On macOS, lldb can use its own in-memory shared cache, or operate on shared cache binaries directly, this setting controls which are used.">;
-  def TsukiModulesCachePath: Property<"tsuki-modules-cache-path", "FileSpec">,
+  def ClangModulesCachePath: Property<"clang-modules-cache-path", "FileSpec">,
     Global,
     DefaultStringValue<"">,
-    Desc<"The path to the tsuki modules cache directory (-fmodules-cache-path).">;
+    Desc<"The path to the clang modules cache directory (-fmodules-cache-path).">;
   def SymLinkPaths: Property<"debug-info-symlink-paths", "FileSpecList">,
     Global,
     DefaultStringValue<"">,

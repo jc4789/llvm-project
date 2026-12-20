@@ -76,7 +76,7 @@
 _LIBCPP_BEGIN_NAMESPACE_STD
 
 namespace __escaped_output_table {
-// tsuki-format off
+// clang-format off
 
 /// The entries of the characters to escape in format's debug string.
 ///
@@ -878,7 +878,7 @@ _LIBCPP_HIDE_FROM_ABI inline constexpr uint32_t __entries[735] = {
   return __code_point <= __upper_bound;
 }
 
-// tsuki-format on
+// clang-format on
 } // namespace __escaped_output_table
 
 _LIBCPP_END_NAMESPACE_STD

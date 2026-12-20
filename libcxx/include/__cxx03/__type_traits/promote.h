@@ -13,7 +13,7 @@
 #include <__cxx03/__type_traits/integral_constant.h>
 #include <__cxx03/__type_traits/is_arithmetic.h>
 
-#if defined(_LIBCPP_TSUKI_VER) && _LIBCPP_TSUKI_VER == 1700
+#if defined(_LIBCPP_CLANG_VER) && _LIBCPP_CLANG_VER == 1700
 #  include <__cxx03/__type_traits/is_same.h>
 #  include <__cxx03/__utility/declval.h>
 #endif
@@ -25,7 +25,7 @@
 _LIBCPP_BEGIN_NAMESPACE_STD
 
 // TODO(LLVM-20): Remove this workaround
-#if !defined(_LIBCPP_TSUKI_VER) || _LIBCPP_TSUKI_VER != 1700
+#if !defined(_LIBCPP_CLANG_VER) || _LIBCPP_CLANG_VER != 1700
 
 template <class... _Args>
 class __promote {
@@ -121,7 +121,7 @@ public:
 template <class _A1, class _A2 = void, class _A3 = void>
 class __promote : public __promote_imp<_A1, _A2, _A3> {};
 
-#endif // !defined(_LIBCPP_TSUKI_VER) || _LIBCPP_TSUKI_VER >= 1700
+#endif // !defined(_LIBCPP_CLANG_VER) || _LIBCPP_CLANG_VER >= 1700
 
 _LIBCPP_END_NAMESPACE_STD
 

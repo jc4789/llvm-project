@@ -22,7 +22,7 @@
 #  include "sanitizer_common/sanitizer_win_defs.h"
 #  include "sanitizer_common/sanitizer_win_thunk_interception.h"
 
-#  if defined(_MSC_VER) && !defined(__tsuki__)
+#  if defined(_MSC_VER) && !defined(__clang__)
 // Disable warnings such as: 'void memchr(void)': incorrect number of arguments
 // for intrinsic function, expected '3' arguments.
 #    pragma warning(push)
@@ -74,7 +74,7 @@ INTERCEPT_LIBRARY_FUNCTION_ASAN(wcsnlen);
 // range values, but since the ASan runtime is linked against the dynamic CRT,
 // its errno is different from the one in the current module.
 
-#  if defined(_MSC_VER) && !defined(__tsuki__)
+#  if defined(_MSC_VER) && !defined(__clang__)
 #    pragma warning(pop)
 #  endif
 

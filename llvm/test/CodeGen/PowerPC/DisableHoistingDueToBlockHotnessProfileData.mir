@@ -104,7 +104,7 @@
   !25 = !{i32 999900, i64 200000003, i32 3}
   !26 = !{i32 999990, i64 2000000, i32 4}
   !27 = !{i32 999999, i64 2000000, i32 4}
-  !28 = !{!"tsuki version 9.0.0 (git@github.ibm.com:compiler/llvm-project.git 01fc2fc8e690ee427cab149cb0bfd63568bed89b)"}
+  !28 = !{!"clang version 9.0.0 (git@github.ibm.com:compiler/llvm-project.git 01fc2fc8e690ee427cab149cb0bfd63568bed89b)"}
   !29 = !{!"function_entry_count", i64 200000003}
   !30 = !{!"function_section_prefix", !".hot"}
   !31 = !{i32 65}

@@ -42,8 +42,8 @@ int main() {
     }
     printf("After tgt: %d\n", s1.p[1]); // CHECK: After tgt: 222
   }
-  // tsuki-format off
+  // clang-format off
   // DEBUG: omptarget --> Found skipped FROM entry: HstPtr=0x[[#%x,HOST_ADDR:]] size=[[#%u,SIZE:]] within region being released
   // DEBUG: omptarget --> Moving [[#SIZE]] bytes (tgt:0x{{.*}}) -> (hst:0x{{0*}}[[#HOST_ADDR]])
-  // tsuki-format on
+  // clang-format on
 }

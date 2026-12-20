@@ -25,7 +25,7 @@
 ;
 ; which was built using:
 ;
-; tsuki -O0 -g2 -S -emit-llvm foo.c -o foo.ll
+; clang -O0 -g2 -S -emit-llvm foo.c -o foo.ll
 ; opt -S -globalopt foo.ll -o foo.opt.ll
 
 ; CHECK: DW_AT_name {{.*}}"var"
@@ -43,7 +43,7 @@ target triple = "x86_64-unknown-linux-gnu"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression(DW_OP_LLVM_fragment, 64, 64))
 !1 = distinct !DIGlobalVariable(name: "var", scope: !2, file: !3, line: 15, type: !7, isLocal: true, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 7.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 7.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "foo.c", directory: "/")
 !4 = !{}
 !5 = !{!6}
@@ -59,4 +59,4 @@ target triple = "x86_64-unknown-linux-gnu"
 !15 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression(DW_OP_LLVM_fragment, 192, 64))
 !16 = !{i32 2, !"Dwarf Version", i32 4}
 !17 = !{i32 2, !"Debug Info Version", i32 3}
-!18 = !{!"tsuki version 7.0.0"}
+!18 = !{!"clang version 7.0.0"}

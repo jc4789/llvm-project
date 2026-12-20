@@ -8,7 +8,7 @@
 ;
 ;   int i, j;
 ;
-; #pragma tsuki loop vectorize(enable) vectorize_width(4)
+; #pragma clang loop vectorize(enable) vectorize_width(4)
 ;   for (i = 0; i < iCount; i++) {
 ;     A[i] = c;
 ;     for (j = 0; j < jCount; j++) {

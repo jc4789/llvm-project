@@ -100,7 +100,7 @@ def read_args():
     parser.add_argument(
         "--compiler_rt",
         type=str,
-        help="Path to `libtsuki_rt.builtins-${ARCH}.a`.",
+        help="Path to `libclang_rt.builtins-${ARCH}.a`.",
         required=True,
     )
     parser.add_argument(

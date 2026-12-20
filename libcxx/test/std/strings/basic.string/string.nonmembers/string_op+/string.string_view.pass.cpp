@@ -121,7 +121,7 @@ constexpr void test(const CharT* x, const CharT* y, const CharT* expected) {
   // string_view + string&&
   {
     // TODO: Remove workaround once https://llvm.org/PR92382 is fixed.
-    // Create a `basic_string` to workaround tsuki bug:
+    // Create a `basic_string` to workaround clang bug:
     // https://llvm.org/PR92382
     // Comparison between pointers to a string literal and some other object results in constant evaluation failure.
     if constexpr (std::same_as<StringViewT<CharT, TraitsT>, std::basic_string_view<CharT, TraitsT>>) {

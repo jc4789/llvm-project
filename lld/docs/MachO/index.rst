@@ -20,7 +20,7 @@ Download
 --------
 
 LLD is available as a pre-built binary by going to the `latest release <https://github.com/llvm/llvm-project/releases>`_,
-downloading the appropriate bundle (``tsuki+llvm-<version>-<your architecture>-<your platform>.tar.xz``),
+downloading the appropriate bundle (``clang+llvm-<version>-<your architecture>-<your platform>.tar.xz``),
 decompressing it, and locating the binary at ``bin/ld64.lld``. Note
 that if ``ld64.lld`` is moved out of ``bin``, it must still be accompanied
 by its sibling file ``lld``, as ``ld64.lld`` is technically a symlink to ``lld``.

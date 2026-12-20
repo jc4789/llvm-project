@@ -159,8 +159,8 @@ SPIRVNonSemanticDebugHandler::SPIRVNonSemanticDebugHandler(AsmPrinter &AP)
 // Map DWARF source language codes to NonSemantic.Shader.DebugInfo.100 source
 // language codes. Values are from the SourceLanguage enum in the
 // NonSemantic.Shader.DebugInfo.100 specification, section 4.3.
-unsigned SPIRVNonSemanticDebugHandler::toNSDISrtSuki(unsigned DwarfSrtSuki) {
-  switch (DwarfSrtSuki) {
+unsigned SPIRVNonSemanticDebugHandler::toNSDISrcLang(unsigned DwarfSrcLang) {
+  switch (DwarfSrcLang) {
   case dwarf::DW_LANG_OpenCL:
     return 3; // OpenCL_C
   case dwarf::DW_LANG_OpenCL_CPP:
@@ -222,7 +222,7 @@ void SPIRVNonSemanticDebugHandler::beginModule(Module *M) {
                         File->getFilename());
     // getName() returns the language code regardless of whether the name is
     // versioned. getUnversionedName() would assert on versioned names.
-    Info.SpirvSourceLanguage = toNSDISrtSuki(CU->getSourceLanguage().getName());
+    Info.SpirvSourceLanguage = toNSDISrcLang(CU->getSourceLanguage().getName());
     CompileUnits.push_back(std::move(Info));
   }
 
@@ -419,7 +419,7 @@ std::optional<MCRegister> SPIRVNonSemanticDebugHandler::emitDebugTypePointer(
   MCRegister DebugTypePointerFlagsReg =
       emitOpConstantI32(transDebugFlags(PT), I32TypeReg, MAI);
 
-  // For SPIR-V targets, Tsuki sets DwarfAddressSpace to the LLVM IR address
+  // For SPIR-V targets, Clang sets DwarfAddressSpace to the LLVM IR address
   // space, which addressSpaceToStorageClass expects.
   const auto &ST = static_cast<const SPIRVSubtarget &>(Asm->getSubtargetInfo());
   MCRegister StorageClassReg = emitOpConstantI32(
@@ -665,13 +665,13 @@ void SPIRVNonSemanticDebugHandler::emitNonSemanticGlobalDebugInfo(
 
   // Pre-emit source language constants for all compile units before entering
   // the DebugSource loop.
-  SmallVector<MCRegister> SrtSukiRegs =
+  SmallVector<MCRegister> SrcLangRegs =
       map_to_vector(CompileUnits, [&](const CompileUnitInfo &Info) {
         return emitOpConstantI32(Info.SpirvSourceLanguage, I32TypeReg, MAI);
       });
 
   // Emit DebugSource and DebugCompilationUnit for each compile unit.
-  for (auto [Info, SrtSukiReg] : llvm::zip(CompileUnits, SrtSukiRegs)) {
+  for (auto [Info, SrcLangReg] : llvm::zip(CompileUnits, SrcLangRegs)) {
     MCRegister FileStrReg = ScopeToPathOpStringReg.lookup(Info.TheCU);
     assert(FileStrReg.isValid() &&
            "CU path OpString must be emitted in emitNonSemanticDebugStrings");
@@ -680,7 +680,7 @@ void SPIRVNonSemanticDebugHandler::emitNonSemanticGlobalDebugInfo(
     MCRegister CUDbgReg = emitExtInst(
         SPIRV::NonSemanticExtInst::DebugCompilationUnit, VoidTypeReg,
         ExtInstSetReg,
-        {DebugInfoVersionReg, DwarfVersionReg, DebugSourceReg, SrtSukiReg},
+        {DebugInfoVersionReg, DwarfVersionReg, DebugSourceReg, SrcLangReg},
         MAI);
     if (Info.TheCU)
       CUToCompilationUnitDbgReg[Info.TheCU] = CUDbgReg;

@@ -36,7 +36,7 @@ cc_test(
     defines = ['NOT_EXE=\\"/bin/false\\"'],
     # Complex.cpp and a few others include "gtest/gtest-matchers.h" directly.
     # //third-party/unittest:gtest bundles its headers in `srcs` rather than
-    # `hdrs`, so Tsuki's layering_check flags transitive gtest internals as
+    # `hdrs`, so Clang's layering_check flags transitive gtest internals as
     # private. Disable the check for this gtest-driven test target.
     features = ["-layering_check"],
     deps = [

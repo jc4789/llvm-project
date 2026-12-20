@@ -77,7 +77,7 @@
 ;   g ( 5, p, p, p, p, p );
 ; }
 ;
-; $ tsuki -cc1 -triple s390x-ibm-zos -fzos-extensions -O2 -S t.cpp
+; $ clang -cc1 -triple s390x-ibm-zos -fzos-extensions -O2 -S t.cpp
 ;
 ; For the last test case:
 ;

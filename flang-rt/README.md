@@ -33,7 +33,7 @@ Requirements:
 
 ### Bootstrapping Runtimes Build
 
-The bootstrapping build will first build Tsuki and Flang, then use these
+The bootstrapping build will first build Clang and Flang, then use these
 compilers to compile Flang-RT. CMake will create a secondary build tree
 configured to use these just-built compilers. The secondary build will reuse
 the same build options (Flags, Debug/Release, ...) as the primary build.
@@ -44,7 +44,7 @@ the build- or install-prefix. To enable, add `flang-rt` to
 ```bash
 cmake -S <path-to-llvm-project-source>/llvm \
   -GNinja                                   \
-  -DLLVM_ENABLE_PROJECTS="tsuki;flang"      \
+  -DLLVM_ENABLE_PROJECTS="clang;flang"      \
   -DLLVM_ENABLE_RUNTIMES=flang-rt           \
   ...
 ```
@@ -58,7 +58,7 @@ not provide all C-ABI functionality (such as Windows).
 cmake -S <path-to-llvm-project-source>/llvm     \
   -GNinja                                       \
   -DCMAKE_BUILD_TYPE=Release                    \
-  -DLLVM_ENABLE_PROJECTS="tsuki;flang"   \
+  -DLLVM_ENABLE_PROJECTS="clang;flang"   \
   -DLLVM_ENABLE_RUNTIMES="compiler-rt;flang-rt;openmp" \
   ...
 ```
@@ -80,7 +80,7 @@ $ ninja install
 
 ### Standalone Runtimes Build
 
-Instead of building Tsuki and Flang from scratch, the standalone Runtime build
+Instead of building Clang and Flang from scratch, the standalone Runtime build
 uses CMake's environment introspection to find a C, C++, and Fortran compiler.
 The compiler to be used can be controlled using CMake's standard mechanisms such
 as `CMAKE_CXX_COMPILER`, `CMAKE_CXX_COMPILER`, and `CMAKE_Fortran_COMPILER`.
@@ -149,7 +149,7 @@ CMake itself provide.
 
    When set to `CUDA`, builds Flang-RT with experimental support for GPU
    accelerators using CUDA. `CMAKE_CUDA_COMPILER` must be set if not
-   automatically detected by CMake. `nvcc` as well as `tsuki` are supported.
+   automatically detected by CMake. `nvcc` as well as `clang` are supported.
 
  * `FLANG_RT_INCLUDE_CUF` (bool, default: `OFF`)
 

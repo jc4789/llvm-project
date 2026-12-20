@@ -267,7 +267,7 @@ entry:
 !7 = !DIBasicType(name: "int", size: 32, align: 32, encoding: DW_ATE_signed)
 !9 = !{i32 2, !"Dwarf Version", i32 4}
 !10 = !{i32 2, !"Debug Info Version", i32 3}
-!11 = !{!"tsuki version 3.9.0"}
+!11 = !{!"clang version 3.9.0"}
 !12 = !DILocation(line: 2, scope: !14)
 !13 = !DILocation(line: 2, column: 20, scope: !4)
 !14 = !DILexicalBlockFile(scope: !3, file: !1, discriminator: 1)

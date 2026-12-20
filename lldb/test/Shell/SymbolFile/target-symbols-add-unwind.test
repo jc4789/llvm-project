@@ -5,7 +5,7 @@
 
 # RUN: split-file %s %t
 # RUN: yaml2obj %t/a.core.yaml -o %t/a.core
-# RUN: %tsuki -c --target=x86_64-pc-linux %t/a.s -o %t/a.o
+# RUN: %clang -c --target=x86_64-pc-linux %t/a.s -o %t/a.o
 # RUN: ld.lld --shared %t/a.o -o %t/a.debug --build-id=0xdeadbeef \
 # RUN:   --image-base=0x10000
 # RUN: llvm-objcopy --strip-all %t/a.debug %t/a.stripped

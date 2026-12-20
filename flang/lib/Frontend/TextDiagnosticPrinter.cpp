@@ -16,7 +16,7 @@
 
 #include "flang/Frontend/TextDiagnosticPrinter.h"
 #include "flang/Frontend/TextDiagnostic.h"
-#include "tsuki/Basic/DiagnosticOptions.h"
+#include "clang/Basic/DiagnosticOptions.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
@@ -27,7 +27,7 @@
 using namespace Fortran::frontend;
 
 TextDiagnosticPrinter::TextDiagnosticPrinter(raw_ostream &diagOs,
-                                             tsuki::DiagnosticOptions &diags)
+                                             clang::DiagnosticOptions &diags)
     : os(diagOs), diagOpts(diags) {}
 
 TextDiagnosticPrinter::~TextDiagnosticPrinter() {}
@@ -36,15 +36,15 @@ TextDiagnosticPrinter::~TextDiagnosticPrinter() {}
 // raw_ostream. This also supports warnings from invalid remark arguments
 // provided.
 static void printRemarkOption(llvm::raw_ostream &os,
-                              tsuki::DiagnosticsEngine::Level level,
-                              const tsuki::Diagnostic &info) {
+                              clang::DiagnosticsEngine::Level level,
+                              const clang::Diagnostic &info) {
   llvm::StringRef opt =
       info.getDiags()->getDiagnosticIDs()->getWarningOptionForDiag(
           info.getID());
   if (!opt.empty()) {
     // We still need to check if the level is a Remark since, an unknown option
     // warning could be printed i.e. [-Wunknown-warning-option]
-    os << " [" << (level == tsuki::DiagnosticsEngine::Remark ? "-R" : "-W")
+    os << " [" << (level == clang::DiagnosticsEngine::Remark ? "-R" : "-W")
        << opt;
     llvm::StringRef optValue = info.getFlagValue();
     if (!optValue.empty())
@@ -90,7 +90,7 @@ void TextDiagnosticPrinter::printLocForRemarks(
 }
 
 void TextDiagnosticPrinter::HandleDiagnostic(
-    tsuki::DiagnosticsEngine::Level level, const tsuki::Diagnostic &info) {
+    clang::DiagnosticsEngine::Level level, const clang::Diagnostic &info) {
   // Default implementation (Warnings/errors count).
   DiagnosticConsumer::HandleDiagnostic(level, info);
 
@@ -116,7 +116,7 @@ void TextDiagnosticPrinter::HandleDiagnostic(
       os, level, diagOpts.showColors(os.has_colors()));
   Fortran::frontend::TextDiagnostic::printDiagnosticMessage(
       os,
-      /*IsSupplemental=*/level == tsuki::DiagnosticsEngine::Note, diagMsg,
+      /*IsSupplemental=*/level == clang::DiagnosticsEngine::Note, diagMsg,
       diagOpts.showColors(os.has_colors()));
 
   os.flush();

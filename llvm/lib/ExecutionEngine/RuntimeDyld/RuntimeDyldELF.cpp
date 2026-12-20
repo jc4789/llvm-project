@@ -2881,7 +2881,7 @@ void RuntimeDyldELF::createIFuncResolver(uint8_t *Addr) const {
     // address is stored in GOT2. After the resolver function returns, all
     // saved registers are restored and the return value is written to GOT1.
     // Finally, jump to the now resolved function.
-    // tsuki-format off
+    // clang-format off
     const uint8_t StubCode[] = {
         0x57,                   // push %rdi
         0x56,                   // push %rsi
@@ -2901,7 +2901,7 @@ void RuntimeDyldELF::createIFuncResolver(uint8_t *Addr) const {
         0x49, 0x89, 0x03,       // mov %rax,(%r11)
         0xff, 0xe0              // jmp *%rax
     };
-    // tsuki-format on
+    // clang-format on
     static_assert(sizeof(StubCode) <= 64,
                   "maximum size of the IFunc resolver is 64B");
     memcpy(Addr, StubCode, sizeof(StubCode));

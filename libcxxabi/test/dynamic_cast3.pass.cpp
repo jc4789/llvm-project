@@ -11,8 +11,8 @@
 
 // This test explicitly tests dynamic cast with types that have inaccessible
 // bases.
-#if defined(__tsuki__)
-#   pragma tsuki diagnostic ignored "-Winaccessible-base"
+#if defined(__clang__)
+#   pragma clang diagnostic ignored "-Winaccessible-base"
 #elif defined(__GNUC__)
 #   pragma GCC diagnostic ignored "-Winaccessible-base"
 #endif

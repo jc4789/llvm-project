@@ -823,9 +823,9 @@ getGlobalObjectInfo(const GlobalObject *GO, const TargetMachine &TM,
   return {Group, IsComdat, Flags, Type, EntrySize};
 }
 
-static StringRef handlePragmaTsukiSection(const GlobalObject *GO,
+static StringRef handlePragmaClangSection(const GlobalObject *GO,
                                           SectionKind Kind) {
-  // Check if '#pragma tsuki section' name is applicable.
+  // Check if '#pragma clang section' name is applicable.
   // Note that pragma directive overrides -ffunction-section, -fdata-section
   // and so section name is exactly as user specified and not uniqued.
   const GlobalVariable *GV = dyn_cast<GlobalVariable>(GO);
@@ -850,7 +850,7 @@ static MCSection *selectExplicitSectionGlobal(const GlobalObject *GO,
                                               MCContext &Ctx, Mangler &Mang,
                                               unsigned &NextUniqueID,
                                               bool Retain, bool ForceUnique) {
-  StringRef SectionName = handlePragmaTsukiSection(GO, Kind);
+  StringRef SectionName = handlePragmaClangSection(GO, Kind);
 
   // Infer section flags from the section name if we can.
   Kind = getELFKindForNamedSection(SectionName, Kind);
@@ -1260,7 +1260,7 @@ const MCExpr *TargetLoweringObjectFileELF::lowerDSOLocalEquivalent(
 }
 
 MCSection *TargetLoweringObjectFileELF::getSectionForCommandLines() const {
-  // Use ".GCC.command.line" since this feature is to support tsuki's
+  // Use ".GCC.command.line" since this feature is to support clang's
   // -frecord-gcc-switches which in turn attempts to mimic GCC's switch of the
   // same name.
   return getContext().getELFSection(".GCC.command.line", ELF::SHT_PROGBITS,
@@ -1391,7 +1391,7 @@ static void checkMachOComdat(const GlobalValue *GV) {
 MCSection *TargetLoweringObjectFileMachO::getExplicitSectionGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
 
-  StringRef SectionName = handlePragmaTsukiSection(GO, Kind);
+  StringRef SectionName = handlePragmaClangSection(GO, Kind);
 
   // Parse the section specifier and create it if valid.
   StringRef Segment, Section;
@@ -1757,7 +1757,7 @@ static int getSelectionForCOFF(const GlobalValue *GV) {
 
 MCSection *TargetLoweringObjectFileCOFF::getExplicitSectionGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
-  StringRef Name = handlePragmaTsukiSection(GO, Kind);
+  StringRef Name = handlePragmaClangSection(GO, Kind);
   if (Name == getInstrProfSectionName(IPSK_covmap, Triple::COFF,
                                       /*AddSegmentInfo=*/false) ||
       Name == getInstrProfSectionName(IPSK_covfun, Triple::COFF,
@@ -2481,7 +2481,7 @@ TargetLoweringObjectFileXCOFF::getTargetSymbol(const GlobalValue *GV,
 MCSection *TargetLoweringObjectFileXCOFF::getExplicitSectionGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
   if (!GO->hasSection())
-    report_fatal_error("#pragma tsuki section is not yet supported");
+    report_fatal_error("#pragma clang section is not yet supported");
 
   StringRef SectionName = GO->getSection();
 
@@ -2922,16 +2922,16 @@ MCSection *TargetLoweringObjectFileGOFF::SelectSectionForGlobal(
 MCSection *
 TargetLoweringObjectFileGOFF::getStaticXtorSection(unsigned Priority) const {
   // XL C/C++ compilers on z/OS support priorities from min-int to max-int, with
-  // sinit as source priority 0. For tsuki, sinit has source priority 65535.
+  // sinit as source priority 0. For clang, sinit has source priority 65535.
   // For GOFF, the priority sortkey field is an unsigned value. So, we
   // add min-int to get sorting to work properly but also subtract the
-  // tsuki sinit (65535) value so internally xl sinit and tsuki sinit have
+  // clang sinit (65535) value so internally xl sinit and clang sinit have
   // the same unsigned GOFF priority sortkey field value (i.e. 0x80000000).
-  static constexpr const uint32_t TsukiDefaultSinitPriority = 65535;
-  uint32_t Prio = Priority + (0x80000000 - TsukiDefaultSinitPriority);
+  static constexpr const uint32_t ClangDefaultSinitPriority = 65535;
+  uint32_t Prio = Priority + (0x80000000 - ClangDefaultSinitPriority);
 
   std::string Name(".xtor");
-  if (Priority != TsukiDefaultSinitPriority)
+  if (Priority != ClangDefaultSinitPriority)
     Name = llvm::Twine(Name).concat(".").concat(llvm::utostr(Priority)).str();
 
   MCContext &Ctx = getContext();
@@ -3019,7 +3019,7 @@ MCSection *TargetLoweringObjectFileNOS::getExplicitSectionGlobal(
     const GlobalObject *GO, SectionKind Kind, const TargetMachine &TM) const {
   // 塊の名前は意味を持たない。添付のデータ（Exclude と Metadata の種類）だけが、
   // 指定の名前を添付の名前にし、どこからも指されないので残す。
-  StringRef Name = handlePragmaTsukiSection(GO, Kind);
+  StringRef Name = handlePragmaClangSection(GO, Kind);
   if (getNOSChunkKind(Kind) != NOS_CHUNK_ATTACHED)
     return getChunk(GO, Kind, TM, /*Attached=*/"");
   return getContext().getNOSSection(Twine("nos.attached.") + Name,

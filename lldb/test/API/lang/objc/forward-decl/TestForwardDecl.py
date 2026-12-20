@@ -59,7 +59,7 @@ class ForwardDeclTestCase(TestBase):
         self.do_test()
 
     @no_debug_info_test
-    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler=no_match("clang"))
     @skipIf(compiler_version=["<", "7.0"])
     def test_debug_names(self):
         """Test that we are able to find complete types when using DWARF v5

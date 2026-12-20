@@ -5,9 +5,9 @@
 
 # CHECK: Address area offset = 0x28, has 0 entries:
 
-# Generated with: (tsuki r302976)
+# Generated with: (clang r302976)
 # echo "void _start() { __builtin_unreachable(); }" | \
-# tsuki -Os -g -S -o gdb-index-empty.s -x c - -Xtsuki -fdebug-compilation-dir -Xtsuki .
+# clang -Os -g -S -o gdb-index-empty.s -x c - -Xclang -fdebug-compilation-dir -Xclang .
 
 .text
 .globl _start

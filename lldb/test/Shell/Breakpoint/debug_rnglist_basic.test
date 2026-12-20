@@ -3,7 +3,7 @@
 
 # The following code and invocation were used to produce yaml file,
 # which was manually reduced after that.
-# tsuki -O0 -gdwarf-5 test.cpp -o test -fuse-ld=lld -ffunction-sections
+# clang -O0 -gdwarf-5 test.cpp -o test -fuse-ld=lld -ffunction-sections
 #
 # //test.cpp:
 # int zed() { 
@@ -14,7 +14,7 @@
 #  return zed();
 # }
 #
-# tsuki and LLD versions were 8.0.0 (trunk 343487)
+# clang and LLD versions were 8.0.0 (trunk 343487)
 #
 # Output file contains .debug_rnglists section with basic entries:
 # DW_RLE_start_length and DW_RLE_end_of_list.

@@ -2,7 +2,7 @@
 ; RUN: llc -mtriple=x86_64-linux -O0 -filetype=obj < %s | llvm-dwarfdump -v -debug-info - | FileCheck %s
 ; RUN: llc -mtriple=x86_64-linux -O0 -filetype=obj < %s | llvm-dwarfdump -verify - | FileCheck %s --check-prefix VERIFY
 
-; IR generated with `tsuki++ -g -emit-llvm -S` from the following code:
+; IR generated with `clang++ -g -emit-llvm -S` from the following code:
 ; template<typename T> T var;
 ; enum e : unsigned char { E = (e)-1 };
 ; template<int x, int*, template<typename> class y, decltype(nullptr) n, e, int ...z>  int func() {
@@ -123,7 +123,7 @@ attributes #1 = { mustprogress noinline nounwind optnone uwtable "frame-pointer"
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "glbl", scope: !2, file: !3, line: 8, type: !17, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git d0046d018934b284c995408a117371606472cd2a)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !9, splitDebugInlining: false, nameTableKind: None)
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 14.0.0 (git@github.com:llvm/llvm-project.git d0046d018934b284c995408a117371606472cd2a)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !9, splitDebugInlining: false, nameTableKind: None)
 !3 = !DIFile(filename: "test.cpp", directory: "")
 !4 = !{!5}
 !5 = !DICompositeType(tag: DW_TAG_enumeration_type, name: "e", file: !3, line: 2, baseType: !6, size: 8, elements: !7, identifier: "_ZTS1e")
@@ -148,7 +148,7 @@ attributes #1 = { mustprogress noinline nounwind optnone uwtable "frame-pointer"
 !24 = !{i32 1, !"wchar_size", i32 4}
 !25 = !{i32 7, !"uwtable", i32 1}
 !26 = !{i32 7, !"frame-pointer", i32 2}
-!27 = !{!"tsuki version 14.0.0 (git@github.com:llvm/llvm-project.git d0046d018934b284c995408a117371606472cd2a)"}
+!27 = !{!"clang version 14.0.0 (git@github.com:llvm/llvm-project.git d0046d018934b284c995408a117371606472cd2a)"}
 !28 = distinct !DISubprogram(name: "__cxx_global_var_init", scope: !3, file: !3, type: !29, flags: DIFlagArtificial, spFlags: DISPFlagLocalToUnit | DISPFlagDefinition, unit: !2, retainedNodes: !14)
 !29 = !DISubroutineType(types: !30)
 !30 = !{null}

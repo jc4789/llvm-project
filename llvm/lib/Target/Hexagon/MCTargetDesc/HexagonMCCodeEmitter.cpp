@@ -42,7 +42,7 @@ STATISTIC(MCNumEmitted, "Number of MC instructions emitted");
 
 static const unsigned fixup_Invalid = ~0u;
 
-// tsuki-format off
+// clang-format off
 #define _ fixup_Invalid
 #define P(x) Hexagon::fixup_Hexagon##x
 static const std::map<unsigned, std::vector<unsigned>> ExtFixups = {
@@ -331,7 +331,7 @@ static const std::map<unsigned, std::vector<unsigned>> StdFixups = {
       _,                _,              _,                      _,
       P(_32)            }},
 };
-// tsuki-format on
+// clang-format on
 // [2] The actual fixup is LO16 or HI16, depending on the instruction.
 #undef P
 #undef _

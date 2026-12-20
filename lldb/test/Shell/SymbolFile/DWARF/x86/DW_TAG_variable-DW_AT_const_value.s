@@ -65,7 +65,7 @@ main:                                   # @main
 	.long	.debug_abbrev           # Offset Into Abbrev. Section
 	.byte	8                       # Address Size (in bytes)
 	.byte	1                       # Abbrev [1] 0xb:0x61 DW_TAG_compile_unit
-	.asciz	"tsuki version 10.0.0"  # DW_AT_producer
+	.asciz	"clang version 10.0.0"  # DW_AT_producer
 	.short	12                      # DW_AT_language
 	.byte	2                       # Abbrev [2] 0x2a:0x15 DW_TAG_variable
 	.asciz	"magic64"               # DW_AT_name

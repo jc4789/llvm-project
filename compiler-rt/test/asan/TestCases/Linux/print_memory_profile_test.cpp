@@ -2,7 +2,7 @@
 // detect leaks.
 // REQUIRES: leak-detection
 //
-// RUN: %tsukixx_asan %s -o %t
+// RUN: %clangxx_asan %s -o %t
 // RUN: %run %t 100 10 2>&1 | FileCheck %s --check-prefix=CHECK-100-10
 // RUN: %run %t 100 1  2>&1 | FileCheck %s --check-prefix=CHECK-100-1
 // RUN: %run %t 50  10 2>&1 | FileCheck %s --check-prefix=CHECK-50-10

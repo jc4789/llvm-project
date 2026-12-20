@@ -19,8 +19,8 @@ static_library("Version") {
   configs += [
     "//llvm/utils/gn/build:lldb_code",
 
-    # To pick up tsuki/Basic/Version.h.
-    "//llvm/utils/gn/build:tsuki_code",
+    # To pick up clang/Basic/Version.h.
+    "//llvm/utils/gn/build:clang_code",
   ]
   sources = [ "Version.cpp" ]
   public_deps = [

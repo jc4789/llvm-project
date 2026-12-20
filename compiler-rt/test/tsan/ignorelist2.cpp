@@ -3,7 +3,7 @@
 // RUN: echo "fun:*Ignorelisted_Thread2*" > %t.ignorelist
 // RUN: echo "fun:*CallTouchGlobal*" >> %t.ignorelist
 
-// RUN: %tsukixx_tsan -O1 %s -fsanitize-ignorelist=%t.ignorelist -o %t
+// RUN: %clangxx_tsan -O1 %s -fsanitize-ignorelist=%t.ignorelist -o %t
 // RUN: %deflake %run %t 2>&1 | FileCheck %s
 #include "test.h"
 

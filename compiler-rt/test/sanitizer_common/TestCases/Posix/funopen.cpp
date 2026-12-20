@@ -1,4 +1,4 @@
-// RUN: %tsukixx -g %s -o %t && %run %t | FileCheck %s
+// RUN: %clangxx -g %s -o %t && %run %t | FileCheck %s
 
 // CHECK: READ CALLED; len={{[0-9]*}}
 // CHECK-NEXT: READ: test

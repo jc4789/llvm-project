@@ -1,7 +1,7 @@
 // Test the behavior of malloc called from std:: when the allocation size
 // exceeds the sanitizer's allocator max allowed one.
 
-// RUN: %tsukixx -O0 %s -o %t
+// RUN: %clangxx -O0 %s -o %t
 // RUN: %env_tool_opts=allocator_may_return_null=0 not %run %t 2>&1 | FileCheck %s
 
 // UBSAN has no allocator.

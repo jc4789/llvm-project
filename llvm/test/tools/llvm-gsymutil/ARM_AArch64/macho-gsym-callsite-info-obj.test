@@ -179,7 +179,7 @@ attributes #4 = { minsize nounwind optsize }
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "g_volatile_var", scope: !2, file: !3, line: 4, type: !14, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "tsuki version 20.0.0git (https://github.com/alx32/llvm-project.git f41f6ea1f33c4f5e7c94f3d155e44292d1809c50)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None, sysroot: "/")
+!2 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !3, producer: "clang version 20.0.0git (https://github.com/alx32/llvm-project.git f41f6ea1f33c4f5e7c94f3d155e44292d1809c50)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, globals: !4, splitDebugInlining: false, nameTableKind: None, sysroot: "/")
 !3 = !DIFile(filename: "call_sites.cpp", directory: "/tmp/tst")
 !4 = !{!0, !5, !12}
 !5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())
@@ -197,7 +197,7 @@ attributes #4 = { minsize nounwind optsize }
 !17 = !{i32 1, !"wchar_size", i32 4}
 !18 = !{i32 8, !"PIC Level", i32 2}
 !19 = !{i32 7, !"frame-pointer", i32 1}
-!20 = !{!"tsuki version 20.0.0git (https://github.com/alx32/llvm-project.git f41f6ea1f33c4f5e7c94f3d155e44292d1809c50)"}
+!20 = !{!"clang version 20.0.0git (https://github.com/alx32/llvm-project.git f41f6ea1f33c4f5e7c94f3d155e44292d1809c50)"}
 !21 = distinct !DISubprogram(name: "func_mainBin_dec_01", scope: !3, file: !3, line: 8, type: !22, scopeLine: 8, flags: DIFlagPrototyped | DIFlagAllCallsDescribed, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !2)
 !22 = !DISubroutineType(types: !23)
 !23 = !{null}
@@ -286,7 +286,7 @@ int main() {
 EOF
 
 # Generate IR from call_sites.cpp
-"$TOOLCHAIN_DIR"/tsuki++ -mno-outline -target arm64-apple-macos -g -Oz -fno-exceptions -S -emit-llvm call_sites.cpp -o call_sites.ll
+"$TOOLCHAIN_DIR"/clang++ -mno-outline -target arm64-apple-macos -g -Oz -fno-exceptions -S -emit-llvm call_sites.cpp -o call_sites.ll
 
 # Compile the assembly into an object file
 "$TOOLCHAIN_DIR"/llc -filetype=obj call_sites.ll -o call_sites.o

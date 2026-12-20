@@ -101,7 +101,7 @@ protected:
   }
   DICompileUnit *getUnit() {
     return DICompileUnit::getDistinct(
-        Context, DISourceLanguageName(1), getFile(), "tsuki", false, "-g", 2,
+        Context, DISourceLanguageName(1), getFile(), "clang", false, "-g", 2,
         "", DICompileUnit::FullDebug, getTuple(), getTuple(), getTuple(),
         getTuple(), getTuple(), 0, true, false,
         DICompileUnit::DebugNameTableKind::Default, false, "/", "");

@@ -8,13 +8,13 @@
 
 #include <mutex>
 
-#include "tsuki/AST/DeclCXX.h"
+#include "clang/AST/DeclCXX.h"
 
 #include "CFBasicHash.h"
 #include "NSDictionary.h"
 
 #include "Plugins/LanguageRuntime/ObjC/AppleObjCRuntime/AppleObjCRuntime.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 #include "llvm/Support/ErrorExtras.h"
 
@@ -67,31 +67,31 @@ NSDictionary_Additionals::GetAdditionalSynthetics() {
 
 static CompilerType GetLLDBNSPairType(TargetSP target_sp) {
   CompilerType compiler_type;
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(*target_sp);
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(*target_sp);
 
   if (!scratch_ts_sp)
     return compiler_type;
 
   static constexpr llvm::StringLiteral g_lldb_autogen_nspair("__lldb_autogen_nspair");
 
-  compiler_type = scratch_ts_sp->GetTypeForIdentifier<tsuki::CXXRecordDecl>(
+  compiler_type = scratch_ts_sp->GetTypeForIdentifier<clang::CXXRecordDecl>(
       scratch_ts_sp->getASTContext(), g_lldb_autogen_nspair);
 
   if (!compiler_type) {
     compiler_type = scratch_ts_sp->CreateRecordType(
-        nullptr, OptionalTsukiModuleID(), g_lldb_autogen_nspair,
-        llvm::to_underlying(tsuki::TagTypeKind::Struct), lldb::eLanguageTypeC);
+        nullptr, OptionalClangModuleID(), g_lldb_autogen_nspair,
+        llvm::to_underlying(clang::TagTypeKind::Struct), lldb::eLanguageTypeC);
 
     if (compiler_type) {
-      TypeSystemTsuki::StartTagDeclarationDefinition(compiler_type);
+      TypeSystemClang::StartTagDeclarationDefinition(compiler_type);
       CompilerType id_compiler_type =
           scratch_ts_sp->GetBasicType(eBasicTypeObjCID);
-      TypeSystemTsuki::AddFieldToRecordType(compiler_type, "key",
+      TypeSystemClang::AddFieldToRecordType(compiler_type, "key",
                                             id_compiler_type, 0);
-      TypeSystemTsuki::AddFieldToRecordType(compiler_type, "value",
+      TypeSystemClang::AddFieldToRecordType(compiler_type, "value",
                                             id_compiler_type, 0);
-      TypeSystemTsuki::CompleteTagDeclarationDefinition(compiler_type);
+      TypeSystemClang::CompleteTagDeclarationDefinition(compiler_type);
     }
   }
   return compiler_type;
@@ -393,12 +393,12 @@ bool lldb_private::formatters::NSDictionarySummaryProvider(
   if (!process_sp)
     return false;
 
-  ObjTSukiuageRuntime *runtime = ObjTSukiuageRuntime::Get(*process_sp);
+  ObjCLanguageRuntime *runtime = ObjCLanguageRuntime::Get(*process_sp);
 
   if (!runtime)
     return false;
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
       runtime->GetNonKVOClassDescriptor(valobj));
 
   if (!descriptor || !descriptor->IsValid())
@@ -498,7 +498,7 @@ lldb_private::formatters::NSDictionarySyntheticFrontEndCreator(
   if (!process_sp)
     return nullptr;
   AppleObjCRuntime *runtime = llvm::dyn_cast_or_null<AppleObjCRuntime>(
-      ObjTSukiuageRuntime::Get(*process_sp));
+      ObjCLanguageRuntime::Get(*process_sp));
   if (!runtime)
     return nullptr;
 
@@ -512,7 +512,7 @@ lldb_private::formatters::NSDictionarySyntheticFrontEndCreator(
       return nullptr;
   }
 
-  ObjTSukiuageRuntime::ClassDescriptorSP descriptor(
+  ObjCLanguageRuntime::ClassDescriptorSP descriptor(
       runtime->GetClassDescriptor(*valobj_sp));
 
   if (!descriptor || !descriptor->IsValid())

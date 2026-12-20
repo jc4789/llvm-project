@@ -14,14 +14,14 @@
 // This test works on x86 and Darwin, but not confirmed working anywhere else.
 // REQUIRES: x86-target-arch || darwin
 
-// RUN: %tsukixx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_asan -O0 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O1 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_asan -O1 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O2 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_asan -O2 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O3 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
-// RUN: %tsukixx_asan -O3 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O0 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %clangxx_asan -O0 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O1 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %clangxx_asan -O1 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O2 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %clangxx_asan -O2 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clangxx_asan -O3 -DSHARED_LIB %s -fPIC -shared -o %t-so.so
+// RUN: %clangxx_asan -O3 %s %libdl -o %t && %run %t 2>&1 | FileCheck %s
 
 // XFAIL: i386-netbsd
 

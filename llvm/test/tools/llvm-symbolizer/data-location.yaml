@@ -54,7 +54,7 @@
 ################################################################################
 ## File below was generated using:
 ##
-##   $ tsuki++ -g -O3 /tmp/file.cpp -shared -fuse-ld=lld -nostdlib \
+##   $ clang++ -g -O3 /tmp/file.cpp -shared -fuse-ld=lld -nostdlib \
 ##     -target aarch64-linux-gnuabi -mllvm -global-merge-ignore-single-use \
 ##     -o /tmp/file.so
 ##
@@ -86,7 +86,7 @@
 ## DW_AT_location than just a DW_OP_addr/DW_OP_addrx. In this instance, it
 ## outputs a `DW_AT_location  (DW_OP_addrx 0x4, DW_OP_plus_uconst 0x4)`.
 ##
-## Ideally, this would be tested by invoking tsuki directly on a C source file,
+## Ideally, this would be tested by invoking clang directly on a C source file,
 ## but unfortunately there's no way to do that for LLVM tests. The other option
 ## is to compile IR to an objfile, but llvm-symbolizer doesn't understand that
 ## two symbols can have the same address in different sections. In the code
@@ -434,7 +434,7 @@ DWARF:
     - beta
     - function_global
     - _Z1fv
-    - 'tsuki version 15.0.0 (https://github.com/llvm/llvm-project.git 0dbaef61b56f0ef0ab0cf38ea92ffc1f35bee3ff)'
+    - 'clang version 15.0.0 (https://github.com/llvm/llvm-project.git 0dbaef61b56f0ef0ab0cf38ea92ffc1f35bee3ff)'
   debug_addr:
     - Length:          0x3C
       Version:         0x5

@@ -24,9 +24,9 @@ cl::opt<bool> AnnotateStringLiteralSectionPrefix(
 namespace memprof {
 // Returns true iff the global variable has custom section either by
 // __attribute__((section("name")))
-// (https://tsuki.llvm.org/docs/AttributeReference.html#section-declspec-allocate)
-// or #pragma tsuki section directives
-// (https://tsuki.llvm.org/docs/LanguageExtensions.html#specifying-section-names-for-global-objects-pragma-tsuki-section).
+// (https://clang.llvm.org/docs/AttributeReference.html#section-declspec-allocate)
+// or #pragma clang section directives
+// (https://clang.llvm.org/docs/LanguageExtensions.html#specifying-section-names-for-global-objects-pragma-clang-section).
 static bool hasExplicitSectionName(const GlobalVariable &GVar) {
   if (GVar.hasSection())
     return true;

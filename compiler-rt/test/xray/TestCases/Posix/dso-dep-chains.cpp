@@ -5,15 +5,15 @@
 // RUN: split-file %s %t
 //
 // Build shared libs with dependencies b->c and e->f
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testliba.cpp -o %t/testliba.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibc.cpp -o %t/testlibc.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibb.cpp %t/testlibc.so -o %t/testlibb.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibd.cpp -o %t/testlibd.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibf.cpp -o %t/testlibf.so
-// RUN: %tsukixx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibe.cpp %t/testlibf.so -o %t/testlibe.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testliba.cpp -o %t/testliba.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibc.cpp -o %t/testlibc.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibb.cpp %t/testlibc.so -o %t/testlibb.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibd.cpp -o %t/testlibd.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibf.cpp -o %t/testlibf.so
+// RUN: %clangxx_xray -g -fPIC -fxray-instrument -fxray-shared -shared -std=c++11 %t/testlibe.cpp %t/testlibf.so -o %t/testlibe.so
 //
 // Executable links with a and b explicitly and loads d and e at runtime.
-// RUN: %tsukixx_xray -g -fPIC -rdynamic -fxray-instrument -fxray-shared -std=c++11 %t/main.cpp %t/testliba.so %t/testlibb.so -o %t/main.o
+// RUN: %clangxx_xray -g -fPIC -rdynamic -fxray-instrument -fxray-shared -std=c++11 %t/main.cpp %t/testliba.so %t/testlibb.so -o %t/main.o
 //
 // RUN:  env XRAY_OPTIONS="patch_premain=true" %run %t/main.o %t/testlibd.so %t/testlibe.so 2>&1 | FileCheck %s
 
@@ -26,19 +26,19 @@
 #include <cstdio>
 #include <dlfcn.h>
 
-[[tsuki::xray_never_instrument]] void test_handler(int32_t fid,
+[[clang::xray_never_instrument]] void test_handler(int32_t fid,
                                                    XRayEntryType type) {
   printf("called: %d, object=%d, fn=%d, type=%d\n", fid, (fid >> 24) & 0xFF,
          fid & 0x00FFFFFF, static_cast<int32_t>(type));
 }
 
-[[tsuki::xray_always_instrument]] void instrumented_in_executable() {
+[[clang::xray_always_instrument]] void instrumented_in_executable() {
   printf("instrumented_in_executable called\n");
 }
 
 typedef void (*dso_func_type)();
 
-[[tsuki::xray_never_instrument]] void *load_dso(const char *path, int mode) {
+[[clang::xray_never_instrument]] void *load_dso(const char *path, int mode) {
   void *dso_handle = dlopen(path, mode);
   if (!dso_handle) {
     printf("failed to load shared library\n");
@@ -51,7 +51,7 @@ typedef void (*dso_func_type)();
   return dso_handle;
 }
 
-[[tsuki::xray_never_instrument]] void find_and_call(void *dso_handle,
+[[clang::xray_never_instrument]] void find_and_call(void *dso_handle,
                                                     const char *fn) {
   dso_func_type dso_fn = (dso_func_type)dlsym(dso_handle, fn);
   if (!dso_fn) {
@@ -163,11 +163,11 @@ int main(int argc, char **argv) {
 #include <cstdio>
 // Helper macros to quickly generate libraries containing a single function.
 #define GENERATE_LIB(NAME)                                                     \
-  [[tsuki::xray_always_instrument]] void NAME() { printf(#NAME " called\n"); }
+  [[clang::xray_always_instrument]] void NAME() { printf(#NAME " called\n"); }
 
 #define GENERATE_LIB_WITH_CALL(NAME, FN)                                       \
   extern void FN();                                                            \
-  [[tsuki::xray_always_instrument]] void NAME() {                              \
+  [[clang::xray_always_instrument]] void NAME() {                              \
     printf(#NAME " called\n");                                                 \
     FN();                                                                      \
   }

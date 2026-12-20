@@ -1,4 +1,4 @@
-// RUN: %tsukixx_xray %s -o %t
+// RUN: %clangxx_xray %s -o %t
 // RUN: env XRAY_OPTIONS=patch_premain=false:verbosity=1 %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: target={{(aarch64|x86_64)-.*linux.*}}
@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include "xray/xray_interface.h"
 
-[[tsuki::xray_always_instrument]] void foo() {
+[[clang::xray_always_instrument]] void foo() {
   static constexpr char CustomLogged[] = "hello custom logging!";
   printf("before calling the custom logging...\n");
   __xray_typedevent(42, CustomLogged, sizeof(CustomLogged));

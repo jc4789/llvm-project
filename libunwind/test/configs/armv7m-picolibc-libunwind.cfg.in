@@ -9,7 +9,7 @@ config.substitutions.append(('%{compile_flags}',
 ))
 config.substitutions.append(('%{link_flags}',
     '-fuse-ld=lld -nostdlib -nostdlib++ -L %{lib} -lunwind'
-    ' -lc -lm -ltsuki_rt.builtins -lsemihost -lcrt0-semihost' +
+    ' -lc -lm -lclang_rt.builtins -lsemihost -lcrt0-semihost' +
     ' -T {}'.format(libc_linker_script) +
     ' -Wl,--defsym=__flash=0x0'
     ' -Wl,--defsym=__flash_size=0x400000'

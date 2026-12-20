@@ -1,7 +1,7 @@
 ; RUN: %llc_dwarf -O0 -filetype=obj < %s > %t
 ; RUN: llvm-dwarfdump -v %t | FileCheck %s
 
-; This was pulled from tsuki's debug-info-template-recursive.cpp test.
+; This was pulled from clang's debug-info-template-recursive.cpp test.
 ; class base { };
 
 ; template <class T> class foo : public base  {
@@ -54,7 +54,7 @@ source_filename = "test/DebugInfo/Generic/template-recursive-void.ll"
 !26 = !DISubroutineType(types: !27)
 !27 = !{null, !28}
 !28 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !3, size: 64, align: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
-!29 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "tsuki version 3.4 (trunk 187958) (llvm/trunk 187964)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !30, retainedTypes: !30, globals: !31, imports: !30)
+!29 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !2, producer: "clang version 3.4 (trunk 187958) (llvm/trunk 187964)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !30, retainedTypes: !30, globals: !31, imports: !30)
 !30 = !{}
 !31 = !{!0}
 !32 = !{i32 2, !"Dwarf Version", i32 3}

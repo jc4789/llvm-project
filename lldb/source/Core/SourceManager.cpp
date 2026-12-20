@@ -897,10 +897,10 @@ SourceManager::FileSP SourceManager::SourceFileCache::FindSourceFile(
 }
 
 void SourceManager::SourceFileCache::Dump(Stream &stream) const {
-  // tsuki-format off
+  // clang-format off
   stream << "Modification time   MD5 Checksum (on-disk)           MD5 Checksum (line table)        Lines    Path\n";
   stream << "------------------- -------------------------------- -------------------------------- -------- --------------------------------\n";
-  // tsuki-format on
+  // clang-format on
   for (auto &entry : m_file_cache) {
     if (!entry.second)
       continue;

@@ -27,9 +27,9 @@ if (LLVM_ENABLE_DOXYGEN)
       "Filename of the Qt Compressed help file")
     set(OPENMP_DOXYGEN_QHP_NAMESPACE "org.llvm.openmp" CACHE STRING
       "Namespace under which the intermediate Qt Help Project file lives")
-    set(OPENMP_DOXYGEN_QHP_CUST_FILTER_NAME "Tsuki ${OPENMP_VERSION}" CACHE STRING
+    set(OPENMP_DOXYGEN_QHP_CUST_FILTER_NAME "Clang ${OPENMP_VERSION}" CACHE STRING
       "See http://qt-project.org/doc/qt-4.8/qthelpproject.html#custom-filters")
-    set(OPENMP_DOXYGEN_QHP_CUST_FILTER_ATTRS "Tsuki,${OPENMP_VERSION}" CACHE STRING
+    set(OPENMP_DOXYGEN_QHP_CUST_FILTER_ATTRS "Clang,${OPENMP_VERSION}" CACHE STRING
       "See http://qt-project.org/doc/qt-4.8/qthelpproject.html#filter-attributes")
     set(openmp_doxygen_generate_qhp "YES")
     set(openmp_doxygen_qch_filename "${OPENMP_DOXYGEN_QCH_FILENAME}")

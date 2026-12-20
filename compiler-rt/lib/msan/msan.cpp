@@ -656,7 +656,7 @@ void __msan_set_alloca_origin(void *a, uptr size, char *descr) {
 void __msan_set_alloca_origin4(void *a, uptr size, char *descr, uptr pc) {
   // Intentionally ignore pc and use return address. This function is here for
   // compatibility, in case program is linked with library instrumented by
-  // older tsuki.
+  // older clang.
   SetAllocaOrigin(a, size, reinterpret_cast<u32 *>(descr), descr + 4,
                   GET_CALLER_PC());
 }

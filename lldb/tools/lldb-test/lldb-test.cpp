@@ -10,7 +10,7 @@
 #include "SystemInitializerTest.h"
 
 #include "Plugins/SymbolFile/DWARF/SymbolFileDWARF.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Breakpoint/BreakpointLocation.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/Mangled.h"
@@ -230,9 +230,9 @@ static FunctionNameType getFunctionNameFlags() {
 static cl::opt<bool> DumpAST("dump-ast",
                              cl::desc("Dump AST restored from symbols."),
                              cl::sub(SymbolsSubcommand));
-static cl::opt<bool> DumpTsukiAST(
-    "dump-tsuki-ast",
-    cl::desc("Dump tsuki AST restored from symbols. When used on its own this "
+static cl::opt<bool> DumpClangAST(
+    "dump-clang-ast",
+    cl::desc("Dump clang AST restored from symbols. When used on its own this "
              "will dump the entire AST of all loaded symbols. When combined "
              "with -find, it changes the presentation of the search results "
              "from pretty-printing the types to an AST dump."),
@@ -256,7 +256,7 @@ static Error findTypes(lldb_private::Module &Module);
 static Error findVariables(lldb_private::Module &Module);
 static Error dumpModule(lldb_private::Module &Module);
 static Error dumpAST(lldb_private::Module &Module);
-static Error dumpEntireTsukiAST(lldb_private::Module &Module);
+static Error dumpEntireClangAST(lldb_private::Module &Module);
 static Error verify(lldb_private::Module &Module);
 
 static Expected<Error (*)(lldb_private::Module &)> getAction();
@@ -470,7 +470,7 @@ opts::symbols::getDeclContext(SymbolFile &Symfile) {
 }
 
 static lldb::DescriptionLevel GetDescriptionLevel() {
-  return opts::symbols::DumpTsukiAST ? eDescriptionLevelVerbose : eDescriptionLevelFull;
+  return opts::symbols::DumpClangAST ? eDescriptionLevelVerbose : eDescriptionLevelFull;
 }
 
 Error opts::symbols::findFunctions(lldb_private::Module &Module) {
@@ -711,16 +711,16 @@ Error opts::symbols::dumpAST(lldb_private::Module &Module) {
   auto type_system_or_err =
       symfile->GetTypeSystemForLanguage(eLanguageTypeC_plus_plus);
   if (!type_system_or_err)
-    return make_string_error("Can't retrieve TypeSystemTsuki");
+    return make_string_error("Can't retrieve TypeSystemClang");
 
   auto ts = *type_system_or_err;
-  auto *tsuki_ast_ctx = llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
-  if (!tsuki_ast_ctx)
-    return make_string_error("Retrieved TypeSystem was not a TypeSystemTsuki");
+  auto *clang_ast_ctx = llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
+  if (!clang_ast_ctx)
+    return make_string_error("Retrieved TypeSystem was not a TypeSystemClang");
 
-  tsuki::ASTContext &ast_ctx = tsuki_ast_ctx->getASTContext();
+  clang::ASTContext &ast_ctx = clang_ast_ctx->getASTContext();
 
-  tsuki::TranslationUnitDecl *tu = ast_ctx.getTranslationUnitDecl();
+  clang::TranslationUnitDecl *tu = ast_ctx.getTranslationUnitDecl();
   if (!tu)
     return make_string_error("Can't retrieve translation unit declaration.");
 
@@ -729,7 +729,7 @@ Error opts::symbols::dumpAST(lldb_private::Module &Module) {
   return Error::success();
 }
 
-Error opts::symbols::dumpEntireTsukiAST(lldb_private::Module &Module) {
+Error opts::symbols::dumpEntireClangAST(lldb_private::Module &Module) {
   Module.ParseAllDebugSymbols();
 
   SymbolFile *symfile = Module.GetSymbolFile();
@@ -739,14 +739,14 @@ Error opts::symbols::dumpEntireTsukiAST(lldb_private::Module &Module) {
   auto type_system_or_err =
       symfile->GetTypeSystemForLanguage(eLanguageTypeObjC_plus_plus);
   if (!type_system_or_err)
-    return make_string_error("Can't retrieve TypeSystemTsuki");
+    return make_string_error("Can't retrieve TypeSystemClang");
   auto ts = *type_system_or_err;
-  auto *tsuki_ast_ctx = llvm::dyn_cast_or_null<TypeSystemTsuki>(ts.get());
-  if (!tsuki_ast_ctx)
-    return make_string_error("Retrieved TypeSystem was not a TypeSystemTsuki");
+  auto *clang_ast_ctx = llvm::dyn_cast_or_null<TypeSystemClang>(ts.get());
+  if (!clang_ast_ctx)
+    return make_string_error("Retrieved TypeSystem was not a TypeSystemClang");
 
   StreamString Stream;
-  tsuki_ast_ctx->DumpFromSymbolFile(Stream, Name);
+  clang_ast_ctx->DumpFromSymbolFile(Stream, Name);
   outs() << Stream.GetData() << "\n";
 
   return Error::success();
@@ -830,17 +830,17 @@ Expected<Error (*)(lldb_private::Module &)> opts::symbols::getAction() {
     return dumpAST;
   }
 
-  if (DumpTsukiAST) {
+  if (DumpClangAST) {
     if (Find == FindType::None) {
       if (Regex || !Context.empty() || !File.empty() || Line != 0)
         return make_string_error(
             "-regex, -context, -name, -file and -line options are not "
-            "applicable for dumping the entire tsuki AST. Either combine with "
-            "-find, or use -dump-tsuki-ast as a standalone option.");
-      return dumpEntireTsukiAST;
+            "applicable for dumping the entire clang AST. Either combine with "
+            "-find, or use -dump-clang-ast as a standalone option.");
+      return dumpEntireClangAST;
     }
     if (Find != FindType::Type)
-      return make_string_error("This combination of -dump-tsuki-ast and -find "
+      return make_string_error("This combination of -dump-clang-ast and -find "
                                "<kind> is not yet implemented.");
   }
 

@@ -34,7 +34,7 @@
 // The aggregate effect is to unblock other transforms, most critically the
 // general purpose inliner. Known calls to variadic functions become zero cost.
 //
-// Consistency with tsuki is primarily tested by emitting va_arg using tsuki
+// Consistency with clang is primarily tested by emitting va_arg using clang
 // then expanding the variadic functions using this pass, followed by trying
 // to constant fold the functions to no-ops.
 //
@@ -150,7 +150,7 @@ class ExpandVariadics : public ModulePass {
   // overrides that. This is useful for testing and debugging. It also allows
   // building an applications with variadic functions wholly removed if one
   // has sufficient control over the dependencies, e.g. a statically linked
-  // tsuki that has no variadic function calls remaining in the binary.
+  // clang that has no variadic function calls remaining in the binary.
 
 public:
   static char ID;

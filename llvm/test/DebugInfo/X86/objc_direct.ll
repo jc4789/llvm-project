@@ -13,7 +13,7 @@
 ; }
 ; @end
 ;
-; tsuki -O0 -g -gdwarf-5 direct.m -c
+; clang -O0 -g -gdwarf-5 direct.m -c
 
 ; CHECK: DW_TAG_subprogram [3]
 ; CHECK: DW_AT_APPLE_objc_direct
@@ -36,7 +36,7 @@ entry:
 !llvm.module.flags = !{!19, !20}
 !llvm.ident = !{}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_ObjC, file: !1, producer: "tsuki version 10.0.0 (https://github.com/llvm/llvm-project d6b2f33e2b6338d24cf756ba220939aecc81210d)", isOptimized: false, runtimeVersion: 2, emissionKind: FullDebug, enums: !2, retainedTypes: !3, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_ObjC, file: !1, producer: "clang version 10.0.0 (https://github.com/llvm/llvm-project d6b2f33e2b6338d24cf756ba220939aecc81210d)", isOptimized: false, runtimeVersion: 2, emissionKind: FullDebug, enums: !2, retainedTypes: !3, nameTableKind: None)
 !1 = !DIFile(filename: "direct.m", directory: "/", checksumkind: CSK_MD5, checksum: "6b49fad130344b0011fc0eef65949390")
 !2 = !{}
 !3 = !{!4}

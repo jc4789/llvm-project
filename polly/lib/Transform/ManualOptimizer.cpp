@@ -74,7 +74,7 @@ static DebugLoc findFirstDebugLoc(MDNode *MD) {
 
 static DebugLoc findTransformationDebugLoc(MDNode *LoopMD, StringRef Name) {
   // First find dedicated transformation location
-  // (such as the location of #pragma tsuki loop)
+  // (such as the location of #pragma clang loop)
   MDNode *MD = findOptionMDForLoopID(LoopMD, Name);
   if (DebugLoc K = findFirstDebugLoc(MD))
     return K;

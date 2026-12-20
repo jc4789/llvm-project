@@ -2,9 +2,9 @@
 ## using DWARF4 debug info, with multiple functions in one section.
 
 ## Generated with this compile command and source code:
-## tsuki --target=arm--none-eabi -march=armv7-a -c debug.c -O1 -gdwarf-3 -S -o -
+## clang --target=arm--none-eabi -march=armv7-a -c debug.c -O1 -gdwarf-3 -S -o -
 
-## tsuki --target=powerpc64-unknown-linux -c debug.c -O1 -S -o -
+## clang --target=powerpc64-unknown-linux -c debug.c -O1 -S -o -
 
 ## int foo(int a, int b, int c) {
 ##   int x = a + b;
@@ -118,7 +118,7 @@ bar:                                    # @bar
                                         # -- End function
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)" # string offset=0
+	.asciz	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)" # string offset=0
 .Linfo_string1:
 	.asciz	"/work/llvm/src/llvm/test/tools/llvm-objdump/ARM/Inputs/debug.c" # string offset=101
 .Linfo_string2:
@@ -365,7 +365,7 @@ bar:                                    # @bar
 	.byte	4                       # DW_AT_byte_size
 	.byte	0                       # End Of Children Mark
 .Ldebug_info_end0:
-	.ident	"tsuki version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
+	.ident	"clang version 10.0.0 (git@github.com:llvm/llvm-project.git e73f78acd34360f7450b81167d9dc858ccddc262)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

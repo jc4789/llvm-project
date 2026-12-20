@@ -453,7 +453,7 @@ _main:
   retq
 
 # Things marked no_dead_strip should not be stripped either.
-# (tsuki emits this e.g. for `__attribute__((used))` globals.)
+# (clang emits this e.g. for `__attribute__((used))` globals.)
 # Both for .globl symbols...
 .globl _no_dead_strip_globl
 .no_dead_strip _no_dead_strip_globl
@@ -515,7 +515,7 @@ _main:
 .subsections_via_symbols
 
 #--- mod-funcs.s
-## Roughly based on `tsuki -O2 -S` output for `struct A { A(); ~A(); }; A a;`
+## Roughly based on `clang -O2 -S` output for `struct A { A(); ~A(); }; A a;`
 ## for mod_init_funcs. mod_term_funcs then similar to that.
 .section __TEXT,__StaticInit,regular,pure_instructions
 
@@ -708,7 +708,7 @@ _baz_refd:
 .subsections_via_symbols
 
 #--- unwind.s
-## This is the output of `tsuki -O2 -S throw.cc` where throw.cc
+## This is the output of `clang -O2 -S throw.cc` where throw.cc
 ## looks like this:
 ##     int unref() {
 ##       try {

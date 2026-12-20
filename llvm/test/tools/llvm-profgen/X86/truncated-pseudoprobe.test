@@ -20,4 +20,4 @@
 
 ; truncated-pseudoprobe.perfbin is from the following compile commands:
 ; llc truncated-pseudoprobe.ll -filetype=obj -o truncated-pseudoprobe.o
-; tsuki truncated-pseudoprobe.o -o truncated-pseudoprobe.perfbin
+; clang truncated-pseudoprobe.o -o truncated-pseudoprobe.perfbin

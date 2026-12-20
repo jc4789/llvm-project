@@ -43,4 +43,4 @@ bb6:                                              ; preds = %bb4, %bb2, %bb1, %b
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 6.0.0"}
+!0 = !{!"clang version 6.0.0"}

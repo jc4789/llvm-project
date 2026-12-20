@@ -27,7 +27,7 @@
 ;;   return 0;
 ;; }
 ;; Command line:
-;; tsuki -fsycl -fsycl-device-only -Xtsuki -fsycl-enable-optimizations tmp.cpp -o tmp.bc
+;; clang -fsycl -fsycl-device-only -Xclang -fsycl-enable-optimizations tmp.cpp -o tmp.bc
 ;; llvm-spirv tmp.bc -s -o builtin_vars_opt.ll
 
 ; CHECK-SPIRV-DAG: OpDecorate %[[#SG_MaxSize_BI:]] BuiltIn SubgroupMaxSize

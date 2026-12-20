@@ -87,7 +87,7 @@ constexpr bool test() {
   }
 
   {
-#if defined(__GNUG__) && !defined(__tsuki__)
+#if defined(__GNUG__) && !defined(__clang__)
     // This seems to be a gcc bug where evaluating the following code
     // at compile time results in wrong array index
     if (!std::is_constant_evaluated()) {
@@ -99,7 +99,7 @@ constexpr bool test() {
       for (int i = 8; i != 0; --i) {
         assert(*--iter == i);
       }
-#if defined(__GNUG__) && !defined(__tsuki__)
+#if defined(__GNUG__) && !defined(__clang__)
     }
 #endif
   }

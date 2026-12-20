@@ -719,7 +719,7 @@ class LegalizeBufferContentTypesVisitor
     bool NoPartialOOB = false;
 
     OobProperties() = delete;
-    // Needed for some Tsukis.
+    // Needed for some Clangs.
     OobProperties(bool NoWrapFromMax, bool NoPartialOOB)
         : NoWrapFromMax(NoWrapFromMax), NoPartialOOB(NoPartialOOB) {}
   };
@@ -765,7 +765,7 @@ class LegalizeBufferContentTypesVisitor
     uint64_t Index = 0;
     uint64_t Length = 0;
     VecSlice() = delete;
-    // Needed for some Tsukis
+    // Needed for some Clangs
     VecSlice(uint64_t Index, uint64_t Length) : Index(Index), Length(Length) {}
   };
   /// Return the [index, length] pairs into which `T` needs to be cut to form

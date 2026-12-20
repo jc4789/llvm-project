@@ -1,7 +1,7 @@
 # User Guides
 
 NOTE: If you are a user who is only interested in using an LLVM-based compiler,
-you should look into [Tsuki](https://tsuki.llvm.org) instead. The
+you should look into [Clang](https://clang.llvm.org) instead. The
 documentation here is intended for users who have a need to work with the
 intermediate LLVM representation.
 
@@ -90,23 +90,23 @@ TableGenFundamentals
 yaml2obj
 ```
 
-## Tsuki
+## Clang
 
 - {doc}`HowToBuildOnARM`
 
-  Notes on building and testing LLVM/Tsuki on ARM.
+  Notes on building and testing LLVM/Clang on ARM.
 
 - {doc}`HowToBuildWithPGO`
 
-  Notes on building LLVM/Tsuki with PGO.
+  Notes on building LLVM/Clang with PGO.
 
 - {doc}`HowToCrossCompileLLVM`
 
-  Notes on cross-building and testing LLVM/Tsuki.
+  Notes on cross-building and testing LLVM/Clang.
 
-- [How to build the C, C++, ObjC, and ObjC++ front end](https://tsuki.llvm.org/get_started.html)
+- [How to build the C, C++, ObjC, and ObjC++ front end](https://clang.llvm.org/get_started.html)
 
-  Instructions for building the tsuki front-end from source.
+  Instructions for building the clang front-end from source.
 
 - {doc}`CoverageMappingFormat`
 

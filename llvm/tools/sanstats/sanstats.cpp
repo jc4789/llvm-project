@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // This tool dumps statistics information from files in the format produced
-// by tsuki's -fsanitize-stats feature.
+// by clang's -fsanitize-stats feature.
 //
 //===----------------------------------------------------------------------===//
 

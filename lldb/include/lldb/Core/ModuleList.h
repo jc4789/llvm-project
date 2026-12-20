@@ -100,8 +100,8 @@ class ModuleListProperties : public Properties {
 public:
   ModuleListProperties();
 
-  FileSpec GetTsukiModulesCachePath() const;
-  bool SetTsukiModulesCachePath(const FileSpec &path);
+  FileSpec GetClangModulesCachePath() const;
+  bool SetClangModulesCachePath(const FileSpec &path);
   bool GetEnableExternalLookup() const;
   bool SetEnableExternalLookup(bool new_value);
   lldb::SymbolSharedCacheUse GetSharedCacheBinaryLoading() const;

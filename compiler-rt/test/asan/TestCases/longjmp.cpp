@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -fsanitize-address-use-after-return=never -O %s -o %t && %run %t
+// RUN: %clangxx_asan -fsanitize-address-use-after-return=never -O %s -o %t && %run %t
 
 #include <assert.h>
 #include <setjmp.h>

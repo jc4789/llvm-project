@@ -2,7 +2,7 @@
 # REQUIRES: system-linux
 
 # RUN: llvm-mc -dwarf-version=4 -filetype=obj -triple x86_64-unknown-linux %s -o %t1.o
-# RUN: %tsuki %cflags -dwarf-4 %t1.o -o %t.exe
+# RUN: %clang %cflags -dwarf-4 %t1.o -o %t.exe
 # RUN: llvm-objcopy --remove-section=.debug_loc %t.exe
 # RUN: llvm-bolt %t.exe -o %t.bolt --update-debug-sections &> file
 # RUN: cat file | FileCheck --check-prefix=CHECK %s
@@ -13,7 +13,7 @@
 # CHECK-NEXT: BOLT-WARNING: empty location list detected at
 # CHECK-NEXT: BOLT:
 
-# tsuki++ main.cpp -g -ffunction-sections -Os -gdwarf-4 -S
+# clang++ main.cpp -g -ffunction-sections -Os -gdwarf-4 -S
 # int doStuff2(int val) {
 #   return val += 3;
 # }
@@ -356,7 +356,7 @@ main:                                   # @main
 	.quad	0
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 15.0.0" # string offset=0
+	.asciz	"clang version 15.0.0" # string offset=0
 .Linfo_string1:
 	.asciz	"main.cpp"                      # string offset=134
 .Linfo_string2:
@@ -377,7 +377,7 @@ main:                                   # @main
 	.asciz	"argv"                          # string offset=221
 .Linfo_string10:
 	.asciz	"char"                          # string offset=226
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

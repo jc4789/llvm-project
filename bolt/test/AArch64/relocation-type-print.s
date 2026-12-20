@@ -2,7 +2,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %tsuki %cflags -nostartfiles %s -o %t.exe -Wl,-q,--no-relax
+# RUN: %clang %cflags -nostartfiles %s -o %t.exe -Wl,-q,--no-relax
 # RUN: llvm-bolt %t.exe --print-cfg --print-relocations -o %t.bolt \
 # RUN:   | FileCheck %s
 

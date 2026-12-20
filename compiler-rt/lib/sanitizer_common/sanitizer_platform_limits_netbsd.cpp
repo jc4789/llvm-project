@@ -19,7 +19,7 @@
 #define RAY_DO_SIGLEV
 #define __LEGACY_PT_LWPINFO
 
-// tsuki-format off
+// clang-format off
 #include <sys/param.h>
 #include <sys/types.h>
 #include <sys/sysctl.h>
@@ -516,7 +516,7 @@ struct urio_command {
 #if defined(__x86_64__)
 #include <dev/nvmm/nvmm_ioctl.h>
 #endif
-// tsuki-format on
+// clang-format on
 
 // Include these after system headers to avoid name clashes and ambiguities.
 #include "sanitizer_internal_defs.h"

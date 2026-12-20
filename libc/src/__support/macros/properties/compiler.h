@@ -10,9 +10,9 @@
 #define LLVM_LIBC_SRC___SUPPORT_MACROS_PROPERTIES_COMPILER_H
 
 // Example usage of compiler version checks
-// #if defined(LIBC_COMPILER_TSUKI_VER)
-// #  if LIBC_COMPILER_TSUKI_VER < 1500
-// #    warning "Libc only supports Tsuki 15 and later"
+// #if defined(LIBC_COMPILER_CLANG_VER)
+// #  if LIBC_COMPILER_CLANG_VER < 1500
+// #    warning "Libc only supports Clang 15 and later"
 // #  endif
 // #elif defined(LIBC_COMPILER_GCC_VER)
 // #  if LIBC_COMPILER_GCC_VER < 1500
@@ -24,17 +24,17 @@
 // #  endif
 // #endif
 
-#if defined(__tsuki__)
-#define LIBC_COMPILER_IS_TSUKI
-#define LIBC_COMPILER_TSUKI_VER (__tsuki_major__ * 100 + __tsuki_minor__)
+#if defined(__clang__)
+#define LIBC_COMPILER_IS_CLANG
+#define LIBC_COMPILER_CLANG_VER (__clang_major__ * 100 + __clang_minor__)
 #endif
 
-#if defined(__GNUC__) && !defined(__tsuki__)
+#if defined(__GNUC__) && !defined(__clang__)
 #define LIBC_COMPILER_IS_GCC
 #define LIBC_COMPILER_GCC_VER (__GNUC__ * 100 + __GNUC_MINOR__)
 #endif
 
-#if defined(_MSC_VER) && !defined(__tsuki__)
+#if defined(_MSC_VER) && !defined(__clang__)
 #define LIBC_COMPILER_IS_MSVC
 // https://learn.microsoft.com/en-us/cpp/preprocessor/predefined-macros
 #define LIBC_COMPILER_MSVC_VER (_MSC_VER)

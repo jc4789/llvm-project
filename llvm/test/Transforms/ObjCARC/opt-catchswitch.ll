@@ -19,7 +19,7 @@ define ptr @g(ptr %p, ptr %q) local_unnamed_addr personality ptr @__CxxFrameHand
 ; CHECK-NEXT:    [[TMP0:%.*]] = tail call ptr @llvm.objc.retain(ptr [[P:%.*]]) #[[ATTR0:[0-9]+]]
 ; CHECK-NEXT:    [[V1:%.*]] = call ptr @f(ptr null, ptr null)
 ; CHECK-NEXT:    [[CALL:%.*]] = invoke ptr @f(ptr [[P]], ptr [[Q:%.*]])
-; CHECK-NEXT:    to label [[INVOKE_CONT:%.*]] unwind label [[CATCH_DISPATCH:%.*]], !tsuki.arc.no_objc_arc_exceptions !0
+; CHECK-NEXT:    to label [[INVOKE_CONT:%.*]] unwind label [[CATCH_DISPATCH:%.*]], !clang.arc.no_objc_arc_exceptions !0
 ; CHECK:       catch.dispatch:
 ; CHECK-NEXT:    [[TMP1:%.*]] = catchswitch within none [label %catch] unwind to caller
 ; CHECK:       catch:
@@ -30,7 +30,7 @@ define ptr @g(ptr %p, ptr %q) local_unnamed_addr personality ptr @__CxxFrameHand
 ; CHECK-NEXT:    br label [[CLEANUP]]
 ; CHECK:       cleanup:
 ; CHECK-NEXT:    [[RETVAL_0:%.*]] = phi ptr [ [[CALL]], [[INVOKE_CONT]] ], [ null, [[CATCH:%.*]] ]
-; CHECK-NEXT:    tail call void @llvm.objc.release(ptr [[P]]) #[[ATTR0]], !tsuki.imprecise_release !0
+; CHECK-NEXT:    tail call void @llvm.objc.release(ptr [[P]]) #[[ATTR0]], !clang.imprecise_release !0
 ; CHECK-NEXT:    [[TMP4:%.*]] = tail call ptr @llvm.objc.autoreleaseReturnValue(ptr [[RETVAL_0]]) #[[ATTR0]]
 ; CHECK-NEXT:    ret ptr [[RETVAL_0]]
 ;
@@ -41,7 +41,7 @@ entry:
   %v1 = call ptr @f(ptr null, ptr null)
   %1 = tail call ptr @llvm.objc.retain(ptr %q) #0
   %call = invoke ptr @f(ptr %p, ptr %q)
-  to label %invoke.cont unwind label %catch.dispatch, !tsuki.arc.no_objc_arc_exceptions !0
+  to label %invoke.cont unwind label %catch.dispatch, !clang.arc.no_objc_arc_exceptions !0
 
 catch.dispatch:
   %2 = catchswitch within none [label %catch] unwind to caller
@@ -56,8 +56,8 @@ invoke.cont:
 
 cleanup:
   %retval.0 = phi ptr [ %call, %invoke.cont ], [ null, %catch ]
-  tail call void @llvm.objc.release(ptr %q) #0, !tsuki.imprecise_release !0
-  tail call void @llvm.objc.release(ptr %p) #0, !tsuki.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %q) #0, !clang.imprecise_release !0
+  tail call void @llvm.objc.release(ptr %p) #0, !clang.imprecise_release !0
   %5 = tail call ptr @llvm.objc.autoreleaseReturnValue(ptr %retval.0) #0
   ret ptr %retval.0
 }

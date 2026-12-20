@@ -10,7 +10,7 @@
 // functions. It provides a collection of template function and classes that
 // present a generic marshalling layer on top of matcher construct functions.
 // The registry uses these to export all marshaller constructors with a uniform
-// interface. This mechanism takes inspiration from tsuki-query.
+// interface. This mechanism takes inspiration from clang-query.
 //
 //===----------------------------------------------------------------------===//
 

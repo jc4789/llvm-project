@@ -1,4 +1,4 @@
-# tsuki++ -O2 -g -gdwarf-4 -gsplit-dwarf
+# clang++ -O2 -g -gdwarf-4 -gsplit-dwarf
 # int z = 0;
 # int d = 0;
 # int helper(int z_, int d_) {
@@ -133,7 +133,7 @@ d:
 .Linfo_string6:
 	.asciz	"d_"                            # string offset=30
 .Linfo_string7:
-	.asciz	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)" # string offset=33
+	.asciz	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)" # string offset=33
 .Linfo_string8:
 	.asciz	"helper.cpp"                    # string offset=134
 .Linfo_string9:
@@ -345,7 +345,7 @@ d:
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 3a8db0f4bfb57348f49d9603119fa157114bbf8e)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

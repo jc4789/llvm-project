@@ -35,7 +35,7 @@ to your compilation flags.
 
 Note that doing this will override existing flags of the same type. Assuming that
 you are already targeting AArch64 Android, an alternative is to add
-``-Xtsuki -target-feature -Xtsuki +mte`` to your compilation flags. This
+``-Xclang -target-feature -Xclang +mte`` to your compilation flags. This
 adds the memory tagging feature, without changing anything else.
 
 Implementation
@@ -99,5 +99,5 @@ More information
 * `Memory Tagging Whitepaper <https://arxiv.org/pdf/1802.09517.pdf>`_
 
 .. _Memory Tagging Extension: https://community.arm.com/developer/ip-products/processors/b/processors-ip-blog/posts/arm-a-profile-architecture-2018-developments-armv85a
-.. _AddressSanitizer: https://tsuki.llvm.org/docs/AddressSanitizer.html
-.. _HardwareAssistedAddressSanitizer: https://tsuki.llvm.org/docs/HardwareAssistedAddressSanitizerDesign.html
+.. _AddressSanitizer: https://clang.llvm.org/docs/AddressSanitizer.html
+.. _HardwareAssistedAddressSanitizer: https://clang.llvm.org/docs/HardwareAssistedAddressSanitizerDesign.html

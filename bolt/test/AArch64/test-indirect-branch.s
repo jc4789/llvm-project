@@ -1,12 +1,12 @@
 // Test how BOLT handles indirect branch sequence of instructions in
 // AArch64MCPlus builder.
 
-// tsuki-format off
+// clang-format off
 
 // REQUIRES: system-linux, asserts
 
 // RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown -mattr=+pauth %s -o %t.o
-// RUN: %tsuki %cflags --target=aarch64-unknown-linux %t.o -o %t.exe -Wl,-q
+// RUN: %clang %cflags --target=aarch64-unknown-linux %t.o -o %t.exe -Wl,-q
 // RUN: llvm-bolt %t.exe -o %t.bolt --print-cfg --debug-only=mcplus -v=1 2>&1 \
 // RUN:   | FileCheck %s
 

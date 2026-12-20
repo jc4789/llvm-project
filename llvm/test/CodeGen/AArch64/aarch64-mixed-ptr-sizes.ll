@@ -54,7 +54,7 @@
 ;   use_foo(f);
 ; }
 ;
-; $ tsuki --target=aarch64-windows-msvc -fms-extensions -O2 -S -emit-llvm t.cpp
+; $ clang --target=aarch64-windows-msvc -fms-extensions -O2 -S -emit-llvm t.cpp
 
 target datalayout = "e-m:w-p:64:64-i32:32-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-n32:64-S128-Fn32"
 target triple = "aarch64-unknown-windows-msvc"

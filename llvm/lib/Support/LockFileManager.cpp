@@ -293,7 +293,7 @@ LockFileManager::waitForUnlockFor(std::chrono::seconds MaxSeconds) {
   // Since we don't yet have an event-based method to wait for the lock file,
   // use randomized exponential backoff, similar to Ethernet collision
   // algorithm. This improves performance on machines with high core counts
-  // when the file lock is heavily contended by multiple tsuki processes
+  // when the file lock is heavily contended by multiple clang processes
   using namespace std::chrono_literals;
   ExponentialBackoff Backoff(MaxSeconds, 10ms, 500ms);
 

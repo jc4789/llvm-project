@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fsanitize=realtime %s -o %t
+// RUN: %clangxx -fsanitize=realtime %s -o %t
 // RUN: %env_rtsan_opts="halt_on_error=true" not %run %t 2>&1 | FileCheck %s
 // RUN: %env_rtsan_opts="halt_on_error=false" %run %t 2>&1 | FileCheck %s --check-prefixes=CHECK-NO-HALT,CHECK
 // UNSUPPORTED: ios
@@ -11,7 +11,7 @@ void *MallocViolation() { return malloc(10); }
 
 void FreeViolation(void *Ptr) { free(Ptr); }
 
-void process() [[tsuki::nonblocking]] {
+void process() [[clang::nonblocking]] {
   void *Ptr = MallocViolation();
   FreeViolation(Ptr);
 }

@@ -1,7 +1,7 @@
 // RUN: %libomptarget-compile-run-and-check-generic
 
 // REQUIRES: unified_shared_memory
-// UNSUPPORTED: tsuki-6, tsuki-7, tsuki-8, tsuki-9
+// UNSUPPORTED: clang-6, clang-7, clang-8, clang-9
 
 #include <assert.h>
 #include <omp.h>

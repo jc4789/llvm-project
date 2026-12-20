@@ -1,7 +1,7 @@
 ; RUN: llc -O3 -o %t -filetype=obj %s
 ; RUN: llvm-dwarfdump %t | FileCheck %s
 
-; based on tsuki++ output for `int *alloc_int() { return new int; }`
+; based on clang++ output for `int *alloc_int() { return new int; }`
 
 
 target triple = "x86_64-unknown-linux-gnu"

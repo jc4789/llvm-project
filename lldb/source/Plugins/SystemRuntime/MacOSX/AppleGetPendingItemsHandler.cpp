@@ -8,7 +8,7 @@
 
 #include "AppleGetPendingItemsHandler.h"
 
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 #include "lldb/Core/Module.h"
 #include "lldb/Core/Value.h"
 #include "lldb/Expression/DiagnosticManager.h"
@@ -143,7 +143,7 @@ lldb::addr_t AppleGetPendingItemsHandler::SetupGetPendingItemsFunction(
   {
     std::lock_guard<std::mutex> guard(m_get_pending_items_function_mutex);
 
-    // First stage is to make the TsukiUtility to hold our injected function:
+    // First stage is to make the ClangUtility to hold our injected function:
 
     if (!m_get_pending_items_impl_code) {
       if (g_get_pending_items_function_code != nullptr) {
@@ -164,7 +164,7 @@ lldb::addr_t AppleGetPendingItemsHandler::SetupGetPendingItemsFunction(
 
       // Next make the runner function for our implementation utility function.
       Status error;
-      TypeSystemTsukiSP scratch_ts_sp = ScratchTypeSystemTsuki::GetForTarget(
+      TypeSystemClangSP scratch_ts_sp = ScratchTypeSystemClang::GetForTarget(
           thread.GetProcess()->GetTarget());
       CompilerType get_pending_items_return_type =
           scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
@@ -216,8 +216,8 @@ AppleGetPendingItemsHandler::GetPendingItems(Thread &thread, addr_t queue,
   lldb::StackFrameSP thread_cur_frame = thread.GetStackFrameAtIndex(0);
   ProcessSP process_sp(thread.CalculateProcess());
   TargetSP target_sp(thread.CalculateTarget());
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(*target_sp);
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(*target_sp);
   Log *log = GetLog(LLDBLog::SystemRuntime);
 
   GetPendingItemsReturnInfo return_value;
@@ -260,30 +260,30 @@ AppleGetPendingItemsHandler::GetPendingItems(Thread &thread, addr_t queue,
   // Where the return_buffer argument points to a 24 byte region of memory
   // already allocated by lldb in the inferior process.
 
-  CompilerType tsuki_void_ptr_type =
+  CompilerType clang_void_ptr_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
   Value return_buffer_ptr_value;
   return_buffer_ptr_value.SetValueType(Value::ValueType::Scalar);
-  return_buffer_ptr_value.SetCompilerType(tsuki_void_ptr_type);
+  return_buffer_ptr_value.SetCompilerType(clang_void_ptr_type);
 
-  CompilerType tsuki_int_type = scratch_ts_sp->GetBasicType(eBasicTypeInt);
+  CompilerType clang_int_type = scratch_ts_sp->GetBasicType(eBasicTypeInt);
   Value debug_value;
   debug_value.SetValueType(Value::ValueType::Scalar);
-  debug_value.SetCompilerType(tsuki_int_type);
+  debug_value.SetCompilerType(clang_int_type);
 
-  CompilerType tsuki_uint64_type =
+  CompilerType clang_uint64_type =
       scratch_ts_sp->GetBasicType(eBasicTypeUnsignedLongLong);
   Value queue_value;
   queue_value.SetValueType(Value::ValueType::Scalar);
-  queue_value.SetCompilerType(tsuki_uint64_type);
+  queue_value.SetCompilerType(clang_uint64_type);
 
   Value page_to_free_value;
   page_to_free_value.SetValueType(Value::ValueType::Scalar);
-  page_to_free_value.SetCompilerType(tsuki_void_ptr_type);
+  page_to_free_value.SetCompilerType(clang_void_ptr_type);
 
   Value page_to_free_size_value;
   page_to_free_size_value.SetValueType(Value::ValueType::Scalar);
-  page_to_free_size_value.SetCompilerType(tsuki_uint64_type);
+  page_to_free_size_value.SetCompilerType(clang_uint64_type);
 
   std::lock_guard<std::mutex> guard(m_get_pending_items_retbuffer_mutex);
   if (m_get_pending_items_return_buffer_addr == LLDB_INVALID_ADDRESS) {

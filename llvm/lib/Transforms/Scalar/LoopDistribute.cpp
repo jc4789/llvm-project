@@ -104,7 +104,7 @@ static cl::opt<unsigned> PragmaDistributeSCEVCheckThreshold(
     "loop-distribute-scev-check-threshold-with-pragma", cl::init(128),
     cl::Hidden,
     cl::desc("The maximum number of SCEV checks allowed for Loop "
-             "Distribution for loop marked with #pragma tsuki loop "
+             "Distribution for loop marked with #pragma clang loop "
              "distribute(enable)"));
 
 static cl::opt<bool> EnableLoopDistribute(

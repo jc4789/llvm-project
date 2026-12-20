@@ -902,7 +902,7 @@ TYPED_TEST(BitVectorTest, BinOpsLiteral) {
     return LHS.subsetOf(RHS);
   };
 
-  // tsuki-format off
+  // clang-format off
 
   // Test small-sized vectors.
   EXPECT_TRUE (AnyCommon(10, {1, 2, 3}, 10, {3, 4, 5}));
@@ -944,7 +944,7 @@ TYPED_TEST(BitVectorTest, BinOpsLiteral) {
   EXPECT_TRUE (SubsetOf(123, {2},    10,  {1, 2}));
   EXPECT_TRUE (SubsetOf(123, {1, 2}, 10,  {1, 2}));
 
-  // tsuki-format on
+  // clang-format on
 }
 
 using RangeList = std::vector<std::pair<int, int>>;

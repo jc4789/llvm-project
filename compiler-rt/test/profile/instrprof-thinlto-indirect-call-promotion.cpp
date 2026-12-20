@@ -32,17 +32,17 @@
 
 // Do setup work for all below tests.
 // Generate raw profiles from real programs and convert it into indexed profiles.
-// Use tsukixx_pgogen for IR level instrumentation for C++.
-// RUN: %tsukixx_pgogen -fuse-ld=lld -O2 lib.cpp main.cpp -o main
+// Use clangxx_pgogen for IR level instrumentation for C++.
+// RUN: %clangxx_pgogen -fuse-ld=lld -O2 lib.cpp main.cpp -o main
 // RUN: env LLVM_PROFILE_FILE=main.profraw %run ./main
 // RUN: llvm-profdata merge main.profraw -o main.profdata
 
 // Use profile on lib and get bitcode. Explicitly skip ICP pass to test ICP happens as
 // expected in the IR module that imports functions from lib.
-// RUN: %tsuki -mllvm -disable-icp -fprofile-use=main.profdata -flto=thin -O2 -c lib.cpp -o lib.bc
+// RUN: %clang -mllvm -disable-icp -fprofile-use=main.profdata -flto=thin -O2 -c lib.cpp -o lib.bc
 
 // Use profile on main and get bitcode.
-// RUN: %tsuki -fprofile-use=main.profdata -flto=thin -O2 -c main.cpp -o main.bc
+// RUN: %clang -fprofile-use=main.profdata -flto=thin -O2 -c main.cpp -o main.bc
 
 // Run llvm-lto to get summary file.
 // RUN: llvm-lto -thinlto -o summary main.bc lib.bc

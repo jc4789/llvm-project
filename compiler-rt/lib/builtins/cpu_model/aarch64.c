@@ -35,7 +35,7 @@ _Bool __aarch64_have_lse_atomics
     __attribute__((visibility("hidden"), nocommon)) = false;
 
 // The formatter wants to re-order these includes, but doing so is incorrect:
-// tsuki-format off
+// clang-format off
 #if defined(__FreeBSD__) || defined(__OpenBSD__)
 #include <sys/auxv.h>
 #include "aarch64/hwcap.inc"
@@ -56,7 +56,7 @@ _Bool __aarch64_have_lse_atomics
 #else
 // When unimplemented, we leave __aarch64_have_lse_atomics initialized to false.
 #endif
-// tsuki-format on
+// clang-format on
 
 #if !defined(DISABLE_AARCH64_FMV)
 
@@ -68,7 +68,7 @@ struct {
 } __aarch64_cpu_features __attribute__((visibility("hidden"), nocommon));
 
 // The formatter wants to re-order these includes, but doing so is incorrect:
-// tsuki-format off
+// clang-format off
 #if defined(TARGET_BAREMETAL_AARCH64)
 #include "aarch64/fmv/baremetal.inc"
 #elif defined(__APPLE__)
@@ -89,6 +89,6 @@ struct {
 #else
 #include "aarch64/fmv/unimplemented.inc"
 #endif
-// tsuki-format on
+// clang-format on
 
 #endif // !defined(DISABLE_AARCH64_FMV)

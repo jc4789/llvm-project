@@ -17,11 +17,11 @@ c_flags = [config.target_cflags]
 cxx_flags = c_flags + config.cxx_mode_flags + ["-std=c++14"]
 
 libscudo_standalone = os.path.join(
-    config.compiler_rt_libdir, "libtsuki_rt.scudo_standalone%s.a" % config.target_suffix
+    config.compiler_rt_libdir, "libclang_rt.scudo_standalone%s.a" % config.target_suffix
 )
 libscudo_standalone_cxx = os.path.join(
     config.compiler_rt_libdir,
-    "libtsuki_rt.scudo_standalone_cxx%s.a" % config.target_suffix,
+    "libclang_rt.scudo_standalone_cxx%s.a" % config.target_suffix,
 )
 
 scudo_link_flags = [
@@ -41,17 +41,17 @@ gwp_asan_flags = ["-rdynamic"] + scudo_link_flags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
 # Add substitutions.
-config.substitutions.append(("%tsuki ", build_invocation(c_flags)))
+config.substitutions.append(("%clang ", build_invocation(c_flags)))
 config.substitutions.append(
-    ("%tsuki_gwp_asan ", build_invocation(c_flags + gwp_asan_flags))
+    ("%clang_gwp_asan ", build_invocation(c_flags + gwp_asan_flags))
 )
 config.substitutions.append(
     (
-        "%tsukixx_gwp_asan ",
+        "%clangxx_gwp_asan ",
         build_invocation(cxx_flags + gwp_asan_flags + scudo_link_cxx_flags),
     )
 )

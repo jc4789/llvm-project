@@ -24,18 +24,18 @@ namespace fir {
 //===----------------------------------------------------------------------===//
 
 inline int characterBitsToTypeCode(unsigned bitwidth) {
-  // tsuki-format off
+  // clang-format off
   switch (bitwidth) {
   case 8:  return CFI_type_char;
   case 16: return CFI_type_char16_t;
   case 32: return CFI_type_char32_t;
   default: llvm_unreachable("unsupported character size");
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 inline int complexBitsToTypeCode(unsigned bitwidth) {
-  // tsuki-format off
+  // clang-format off
   switch (bitwidth) {
   case 16:  return CFI_type_half_float_Complex; // CFI_type_bfloat_Complex ?
   case 32:  return CFI_type_float_Complex;
@@ -44,11 +44,11 @@ inline int complexBitsToTypeCode(unsigned bitwidth) {
   case 128: return CFI_type_float128_Complex;
   default:  llvm_unreachable("unsupported complex size");
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 inline int integerBitsToTypeCode(unsigned bitwidth) {
-  // tsuki-format off
+  // clang-format off
   switch (bitwidth) {
   case 8:   return CFI_type_int8_t;
   case 16:  return CFI_type_int16_t;
@@ -57,11 +57,11 @@ inline int integerBitsToTypeCode(unsigned bitwidth) {
   case 128: return CFI_type_int128_t;
   default:  llvm_unreachable("unsupported integer size");
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 inline int logicalBitsToTypeCode(unsigned bitwidth) {
-  // tsuki-format off
+  // clang-format off
   switch (bitwidth) {
   case 8: return CFI_type_Bool;
   case 16: return CFI_type_int_least16_t;
@@ -69,11 +69,11 @@ inline int logicalBitsToTypeCode(unsigned bitwidth) {
   case 64: return CFI_type_int_least64_t;
   default: llvm_unreachable("unsupported logical size");
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 inline int realBitsToTypeCode(unsigned bitwidth) {
-  // tsuki-format off
+  // clang-format off
   switch (bitwidth) {
   case 16:  return CFI_type_half_float; // CFI_type_bfloat ?
   case 32:  return CFI_type_float;
@@ -82,7 +82,7 @@ inline int realBitsToTypeCode(unsigned bitwidth) {
   case 128: return CFI_type_float128;
   default:  llvm_unreachable("unsupported real size");
   }
-  // tsuki-format on
+  // clang-format on
 }
 
 static constexpr int derivedToTypeCode() { return CFI_type_struct; }

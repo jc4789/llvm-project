@@ -238,7 +238,7 @@ Symbols:
     Section:         .text
     Size:            0x000000000000000D
     Binding:         STB_GLOBAL
-  - Name:            _ZTVN5tsuki4DeclE
+  - Name:            _ZTVN5clang4DeclE
     Type:            STT_FUNC
     Section:         .text
     Size:            0x000000000000000D
@@ -322,8 +322,8 @@ Symbols:
   EXPECT_EQ(1, Count("_ZZN4llvm4dbgsEvE7thestrm", eFunctionNameTypeBase));
   EXPECT_EQ(0, Count("dbgs", eFunctionNameTypeMethod));
   EXPECT_EQ(0, Count("dbgs", eFunctionNameTypeBase));
-  EXPECT_EQ(1, Count("_ZTVN5tsuki4DeclE", eFunctionNameTypeFull));
-  EXPECT_EQ(1, Count("_ZTVN5tsuki4DeclE", eFunctionNameTypeBase));
+  EXPECT_EQ(1, Count("_ZTVN5clang4DeclE", eFunctionNameTypeFull));
+  EXPECT_EQ(1, Count("_ZTVN5clang4DeclE", eFunctionNameTypeBase));
   EXPECT_EQ(0, Count("Decl", eFunctionNameTypeMethod));
   EXPECT_EQ(0, Count("Decl", eFunctionNameTypeBase));
 
@@ -437,7 +437,7 @@ struct DemanglingPartsTestCase {
 };
 
 DemanglingPartsTestCase g_demangling_parts_test_cases[] = {
-    // tsuki-format off
+    // clang-format off
    { "_ZNVKO3BarIN2ns3QuxIiEEE1CIPFi3FooIS_IiES6_EEE6methodIS6_EENS5_IT_SC_E5InnerIiEESD_SD_",
      {
        /*.BasenameRange=*/{92, 98}, /*.TemplateArgumentsRange=*/{98, 108}, /*.ScopeRange=*/{36, 92},
@@ -649,7 +649,7 @@ DemanglingPartsTestCase g_demangling_parts_test_cases[] = {
      /*.scope=*/"",
      /*.qualifiers=*/"",
    }
-    // tsuki-format on
+    // clang-format on
 };
 
 struct DemanglingPartsTestFixture
@@ -723,7 +723,7 @@ struct DemangledNameInfoTestCase {
 };
 
 DemangledNameInfoTestCase g_demangled_name_info_test_cases[] = {
-    // tsuki-format off
+    // clang-format off
   {
     {
       /*.BasenameRange=*/{0, 10}, /*.TemplateArgumentsRange=*/{1, 0}, /*.ScopeRange=*/{1, 0},
@@ -804,7 +804,7 @@ DemangledNameInfoTestCase g_demangled_name_info_test_cases[] = {
     /*valid_arguments=*/false, /*valid_qualifiers=*/false, /*valid_name_qualifiers=*/false,
     /*valid_prefix=*/false, /*valid_suffix=*/true,
   },
-    // tsuki-format on
+    // clang-format on
 };
 
 struct DemangledNameInfoTestFixture

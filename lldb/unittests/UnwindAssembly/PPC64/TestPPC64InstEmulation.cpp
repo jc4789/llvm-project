@@ -69,7 +69,7 @@ TEST_F(TestPPC64InstEmulation, TestSimpleFunction) {
   //   return i;
   // }
   //
-  // compiled with tsuki -O0 -g
+  // compiled with clang -O0 -g
   uint8_t data[] = {
       // prologue
       0x02, 0x10, 0x40, 0x3c, //  0: lis r2, 4098
@@ -185,7 +185,7 @@ TEST_F(TestPPC64InstEmulation, TestMediumFunction) {
   // prologue and epilogue of main() (call-func.c),
   // with several calls and stack variables.
   //
-  // compiled with tsuki -O0 -g
+  // compiled with clang -O0 -g
   uint8_t data[] = {
       // prologue
       0xa6, 0x02, 0x08, 0x7c, //  0: mflr r0

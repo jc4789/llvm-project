@@ -4,7 +4,7 @@ that doesn't use the std module will not break LLDB.
 
 It's not really specified at the moment what kind of
 error we should report back to the user in this
-situation. Currently Tsuki will just complain that
+situation. Currently Clang will just complain that
 the std module doesn't exist or can't be loaded.
 """
 
@@ -15,7 +15,7 @@ from lldbsuite.test import lldbutil
 
 class STLTestCase(TestBase):
     @add_test_categories(["libc++"])
-    @skipIf(compiler=no_match("tsuki"))
+    @skipIf(compiler=no_match("clang"))
     @skipIf(macos_sdk_version=["<", "16.0"])
     def test(self):
         self.build()

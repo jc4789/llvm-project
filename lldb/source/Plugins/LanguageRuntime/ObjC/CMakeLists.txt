@@ -1,5 +1,5 @@
 add_lldb_library(lldbPluginObjCRuntime
-  ObjTSukiuageRuntime.cpp
+  ObjCLanguageRuntime.cpp
 
   LINK_LIBS
     lldbCore

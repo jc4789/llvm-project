@@ -1580,7 +1580,7 @@ bool Triple::getMacOSXVersion(VersionTuple &Version) const {
   case TvOS:
   case WatchOS:
     // Ignore the version from the triple.  This is only handled because the
-    // the tsuki driver combines OS X and IOS support into a common Darwin
+    // the clang driver combines OS X and IOS support into a common Darwin
     // toolchain that wants to know the OS X version number even when targeting
     // IOS.
     Version = VersionTuple(10, 4);
@@ -1602,7 +1602,7 @@ VersionTuple Triple::getiOSVersion() const {
   case Darwin:
   case MacOSX:
     // Ignore the version from the triple.  This is only handled because the
-    // the tsuki driver combines OS X and IOS support into a common Darwin
+    // the clang driver combines OS X and IOS support into a common Darwin
     // toolchain that wants to know the iOS version number even when targeting
     // OS X.
     return VersionTuple(5);
@@ -1654,7 +1654,7 @@ VersionTuple Triple::getWatchOSVersion() const {
   case Darwin:
   case MacOSX:
     // Ignore the version from the triple.  This is only handled because the
-    // the tsuki driver combines OS X and IOS support into a common Darwin
+    // the clang driver combines OS X and IOS support into a common Darwin
     // toolchain that wants to know the iOS version number even when targeting
     // OS X.
     return VersionTuple(2);

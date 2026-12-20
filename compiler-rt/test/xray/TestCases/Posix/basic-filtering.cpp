@@ -1,7 +1,7 @@
 // Check to make sure that we are actually filtering records from the basic mode
 // logging implementation.
 
-// RUN: %tsukixx_xray -std=c++11 %s -o %t -g
+// RUN: %clangxx_xray -std=c++11 %s -o %t -g
 // RUN: rm -f basic-filtering-*
 // RUN: env XRAY_OPTIONS="patch_premain=true xray_mode=xray-basic verbosity=1 \
 // RUN:     xray_logfile_base=basic-filtering- \
@@ -32,15 +32,15 @@
 #include <cstdio>
 #include <time.h>
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) filtered() {
+[[clang::xray_always_instrument]] void __attribute__((noinline)) filtered() {
   printf("filtered was called.\n");
 }
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline)) beyond_stack() {
+[[clang::xray_always_instrument]] void __attribute__((noinline)) beyond_stack() {
   printf("beyond stack was called.\n");
 }
 
-[[tsuki::xray_always_instrument]] void __attribute__((noinline))
+[[clang::xray_always_instrument]] void __attribute__((noinline))
 always_shows() {
   struct timespec sleep;
   sleep.tv_nsec = 200000000;
@@ -52,7 +52,7 @@ always_shows() {
   beyond_stack();
 }
 
-[[tsuki::xray_always_instrument]] int main(int argc, char *argv[]) {
+[[clang::xray_always_instrument]] int main(int argc, char *argv[]) {
   filtered();     // CHECK: filtered was called.
   always_shows(); // CHECK: always_shows was called.
   // CHECK: beyond stack was called.

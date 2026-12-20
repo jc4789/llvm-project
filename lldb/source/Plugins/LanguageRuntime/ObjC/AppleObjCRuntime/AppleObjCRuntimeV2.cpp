@@ -6,8 +6,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Plugins/LanguageRuntime/ObjC/ObjTSukiuageRuntime.h"
-#include "Plugins/TypeSystem/Tsuki/TypeSystemTsuki.h"
+#include "Plugins/LanguageRuntime/ObjC/ObjCLanguageRuntime.h"
+#include "Plugins/TypeSystem/Clang/TypeSystemClang.h"
 
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/DebuggerEvents.h"
@@ -56,9 +56,9 @@
 #include "AppleObjCTrampolineHandler.h"
 #include "AppleObjCTypeEncodingParser.h"
 
-#include "tsuki/AST/ASTContext.h"
-#include "tsuki/AST/DeclObjC.h"
-#include "tsuki/Basic/TargetInfo.h"
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/DeclObjC.h"
+#include "clang/Basic/TargetInfo.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
 
@@ -1051,7 +1051,7 @@ protected:
     }
 
     Process *process = m_exe_ctx.GetProcessPtr();
-    ObjTSukiuageRuntime *objc_runtime = ObjTSukiuageRuntime::Get(*process);
+    ObjCLanguageRuntime *objc_runtime = ObjCLanguageRuntime::Get(*process);
     if (objc_runtime) {
       auto iterators_pair = objc_runtime->GetDescriptorIteratorPair();
       auto iterator = iterators_pair.first;
@@ -1141,14 +1141,14 @@ protected:
     Process *process = m_exe_ctx.GetProcessPtr();
     ExecutionContext exe_ctx(process);
 
-    ObjTSukiuageRuntime *objc_runtime = ObjTSukiuageRuntime::Get(*process);
+    ObjCLanguageRuntime *objc_runtime = ObjCLanguageRuntime::Get(*process);
     if (!objc_runtime) {
       result.AppendError("current process has no Objective-C runtime loaded");
       result.SetStatus(lldb::eReturnStatusFailed);
       return;
     }
 
-    ObjTSukiuageRuntime::TaggedPointerVendor *tagged_ptr_vendor =
+    ObjCLanguageRuntime::TaggedPointerVendor *tagged_ptr_vendor =
         objc_runtime->GetTaggedPointerVendor();
     if (!tagged_ptr_vendor) {
       result.AppendError("current process has no tagged pointer support");
@@ -1455,7 +1455,7 @@ public:
 
   // const_iterator mimics NXMapState and its code comes from NXInitMapState
   // and NXNextMapState.
-  typedef std::pair<ConstString, ObjTSukiuageRuntime::ObjCISA> element;
+  typedef std::pair<ConstString, ObjCLanguageRuntime::ObjCISA> element;
 
   friend class const_iterator;
   class const_iterator {
@@ -1523,7 +1523,7 @@ public:
         return element();
 
       return element(ConstString(key_string),
-                     (ObjTSukiuageRuntime::ObjCISA)value);
+                     (ObjCLanguageRuntime::ObjCISA)value);
     }
 
   private:
@@ -1608,23 +1608,23 @@ bool AppleObjCRuntimeV2::HashTableSignature::NeedsUpdate(
   return true;
 }
 
-ObjTSukiuageRuntime::ClassDescriptorSP
+ObjCLanguageRuntime::ClassDescriptorSP
 AppleObjCRuntimeV2::GetClassDescriptorFromISA(ObjCISA isa) {
-  ObjTSukiuageRuntime::ClassDescriptorSP class_descriptor_sp;
+  ObjCLanguageRuntime::ClassDescriptorSP class_descriptor_sp;
   if (auto *non_pointer_isa_cache = GetNonPointerIsaCache())
     class_descriptor_sp = non_pointer_isa_cache->GetClassDescriptor(isa);
   if (!class_descriptor_sp)
-    class_descriptor_sp = ObjTSukiuageRuntime::GetClassDescriptorFromISA(isa);
+    class_descriptor_sp = ObjCLanguageRuntime::GetClassDescriptorFromISA(isa);
   return class_descriptor_sp;
 }
 
-ObjTSukiuageRuntime::ClassDescriptorSP
+ObjCLanguageRuntime::ClassDescriptorSP
 AppleObjCRuntimeV2::GetClassDescriptor(ValueObject &valobj) {
   ValueObjectSet seen;
   return GetClassDescriptorImpl(valobj, seen);
 }
 
-ObjTSukiuageRuntime::ClassDescriptorSP
+ObjCLanguageRuntime::ClassDescriptorSP
 AppleObjCRuntimeV2::GetClassDescriptorImpl(ValueObject &valobj,
                                            ValueObjectSet &seen) {
   seen.insert(&valobj);
@@ -1888,8 +1888,8 @@ AppleObjCRuntimeV2::DynamicClassInfoExtractor::GetClassInfoUtilityFunctionImpl(
 
   LLDB_LOG(log, "Creating utility function {0}", name);
 
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(exe_ctx.GetTargetRef());
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(exe_ctx.GetTargetRef());
   if (!scratch_ts_sp)
     return {};
 
@@ -1903,27 +1903,27 @@ AppleObjCRuntimeV2::DynamicClassInfoExtractor::GetClassInfoUtilityFunctionImpl(
   }
 
   // Make some types for our arguments.
-  CompilerType tsuki_uint32_t_type =
+  CompilerType clang_uint32_t_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 32);
-  CompilerType tsuki_void_pointer_type =
+  CompilerType clang_void_pointer_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
 
   // Make the runner function for our implementation utility function.
   ValueList arguments;
   Value value;
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_void_pointer_type);
+  value.SetCompilerType(clang_void_pointer_type);
   arguments.PushValue(value);
   arguments.PushValue(value);
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_uint32_t_type);
+  value.SetCompilerType(clang_uint32_t_type);
   arguments.PushValue(value);
 
   // objc_getRealizedClassList_trylock takes an additional buffer and length.
   if (helper == Helper::objc_getRealizedClassList_trylock) {
-    value.SetCompilerType(tsuki_void_pointer_type);
+    value.SetCompilerType(clang_void_pointer_type);
     arguments.PushValue(value);
-    value.SetCompilerType(tsuki_uint32_t_type);
+    value.SetCompilerType(clang_uint32_t_type);
     arguments.PushValue(value);
   }
 
@@ -1932,7 +1932,7 @@ AppleObjCRuntimeV2::DynamicClassInfoExtractor::GetClassInfoUtilityFunctionImpl(
   std::unique_ptr<UtilityFunction> utility_fn = std::move(*utility_fn_or_error);
 
   Status error;
-  utility_fn->MakeFunctionCaller(tsuki_uint32_t_type, arguments,
+  utility_fn->MakeFunctionCaller(clang_uint32_t_type, arguments,
                                  exe_ctx.GetThreadSP(), error);
 
   if (error.Fail()) {
@@ -2029,8 +2029,8 @@ AppleObjCRuntimeV2::SharedCacheClassInfoExtractor::
   LLDB_LOG(log, "Creating utility function {0}",
            g_get_shared_cache_class_info_name);
 
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(exe_ctx.GetTargetRef());
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(exe_ctx.GetTargetRef());
   if (!scratch_ts_sp)
     return {};
 
@@ -2068,14 +2068,14 @@ AppleObjCRuntimeV2::SharedCacheClassInfoExtractor::
   }
 
   // Make some types for our arguments.
-  CompilerType tsuki_uint32_t_type =
+  CompilerType clang_uint32_t_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 32);
-  CompilerType tsuki_void_pointer_type =
+  CompilerType clang_void_pointer_type =
       scratch_ts_sp->GetBasicType(eBasicTypeVoid).GetPointerType();
-  CompilerType tsuki_uint64_t_pointer_type =
+  CompilerType clang_uint64_t_pointer_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 64)
           .GetPointerType();
-  CompilerType tsuki_uint32_t_pointer_type =
+  CompilerType clang_uint32_t_pointer_type =
       scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 32)
           .GetPointerType();
 
@@ -2083,31 +2083,31 @@ AppleObjCRuntimeV2::SharedCacheClassInfoExtractor::
   ValueList arguments;
   Value value;
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_void_pointer_type);
+  value.SetCompilerType(clang_void_pointer_type);
   arguments.PushValue(value);
   arguments.PushValue(value);
   arguments.PushValue(value);
 
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_uint64_t_pointer_type);
+  value.SetCompilerType(clang_uint64_t_pointer_type);
   arguments.PushValue(value);
 
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_uint32_t_type);
+  value.SetCompilerType(clang_uint32_t_type);
   arguments.PushValue(value);
 
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_uint32_t_pointer_type);
+  value.SetCompilerType(clang_uint32_t_pointer_type);
   arguments.PushValue(value);
 
   value.SetValueType(Value::ValueType::Scalar);
-  value.SetCompilerType(tsuki_uint32_t_type);
+  value.SetCompilerType(clang_uint32_t_type);
   arguments.PushValue(value);
 
   std::unique_ptr<UtilityFunction> utility_fn = std::move(*utility_fn_or_error);
 
   Status error;
-  utility_fn->MakeFunctionCaller(tsuki_uint32_t_type, arguments,
+  utility_fn->MakeFunctionCaller(clang_uint32_t_type, arguments,
                                  exe_ctx.GetThreadSP(), error);
 
   if (error.Fail()) {
@@ -2150,8 +2150,8 @@ AppleObjCRuntimeV2::DynamicClassInfoExtractor::UpdateISAToDescriptorMap(
     return DescriptorMapUpdateResult::Retry();
 
   thread_sp->CalculateExecutionContext(exe_ctx);
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(process->GetTarget());
 
   if (!scratch_ts_sp)
     return DescriptorMapUpdateResult::Fail();
@@ -2272,12 +2272,12 @@ AppleObjCRuntimeV2::DynamicClassInfoExtractor::UpdateISAToDescriptorMap(
     options.SetTimeout(process->GetUtilityExpressionTimeout());
     options.SetIsForUtilityExpr(true);
 
-    CompilerType tsuki_uint32_t_type =
+    CompilerType clang_uint32_t_type =
         scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 32);
 
     Value return_value;
     return_value.SetValueType(Value::ValueType::Scalar);
-    return_value.SetCompilerType(tsuki_uint32_t_type);
+    return_value.SetCompilerType(clang_uint32_t_type);
     return_value.GetScalar() = 0;
 
     diagnostics.Clear();
@@ -2415,8 +2415,8 @@ AppleObjCRuntimeV2::SharedCacheClassInfoExtractor::UpdateISAToDescriptorMap() {
     return DescriptorMapUpdateResult::Retry();
 
   thread_sp->CalculateExecutionContext(exe_ctx);
-  TypeSystemTsukiSP scratch_ts_sp =
-      ScratchTypeSystemTsuki::GetForTarget(process->GetTarget());
+  TypeSystemClangSP scratch_ts_sp =
+      ScratchTypeSystemClang::GetForTarget(process->GetTarget());
 
   if (!scratch_ts_sp)
     return DescriptorMapUpdateResult::Fail();
@@ -2526,12 +2526,12 @@ AppleObjCRuntimeV2::SharedCacheClassInfoExtractor::UpdateISAToDescriptorMap() {
     options.SetTimeout(process->GetUtilityExpressionTimeout());
     options.SetIsForUtilityExpr(true);
 
-    CompilerType tsuki_uint32_t_type =
+    CompilerType clang_uint32_t_type =
         scratch_ts_sp->GetBuiltinTypeForEncodingAndBitSize(eEncodingUint, 32);
 
     Value return_value;
     return_value.SetValueType(Value::ValueType::Scalar);
-    return_value.SetCompilerType(tsuki_uint32_t_type);
+    return_value.SetCompilerType(clang_uint32_t_type);
     return_value.GetScalar() = 0;
 
     diagnostics.Clear();
@@ -2879,7 +2879,7 @@ lldb::addr_t AppleObjCRuntimeV2::LookupRuntimeSymbol(ConstString name) {
       if (!class_and_ivar.first.empty() && !class_and_ivar.second.empty()) {
         const ConstString class_name_cs(class_and_ivar.first);
         ClassDescriptorSP descriptor =
-            ObjTSukiuageRuntime::GetClassDescriptorFromClassName(class_name_cs);
+            ObjCLanguageRuntime::GetClassDescriptorFromClassName(class_name_cs);
 
         if (descriptor) {
           const ConstString ivar_name_cs(class_and_ivar.second);
@@ -3092,7 +3092,7 @@ bool AppleObjCRuntimeV2::TaggedPointerVendorLegacy::IsPossibleTaggedPointer(
   return (ptr & 1);
 }
 
-std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
 AppleObjCRuntimeV2::TaggedPointerVendorLegacy::GetClassDescriptor(
     lldb::addr_t ptr) {
   if (!IsPossibleTaggedPointer(ptr))
@@ -3179,7 +3179,7 @@ bool AppleObjCRuntimeV2::TaggedPointerVendorRuntimeAssisted::
   return (ptr & m_objc_debug_taggedpointer_mask) != 0;
 }
 
-std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
 AppleObjCRuntimeV2::TaggedPointerVendorRuntimeAssisted::GetClassDescriptor(
     lldb::addr_t ptr) {
   ClassDescriptorSP actual_class_descriptor_sp;
@@ -3272,7 +3272,7 @@ bool AppleObjCRuntimeV2::TaggedPointerVendorExtended::
           m_objc_debug_taggedpointer_ext_mask);
 }
 
-std::unique_ptr<ObjTSukiuageRuntime::ClassDescriptor>
+std::unique_ptr<ObjCLanguageRuntime::ClassDescriptor>
 AppleObjCRuntimeV2::TaggedPointerVendorExtended::GetClassDescriptor(
     lldb::addr_t ptr) {
   ClassDescriptorSP actual_class_descriptor_sp;
@@ -3337,16 +3337,16 @@ AppleObjCRuntimeV2::NonPointerISACache::NonPointerISACache(
       m_objc_debug_indexed_isa_index_shift(objc_debug_indexed_isa_index_shift),
       m_objc_indexed_classes(objc_indexed_classes), m_indexed_isa_cache() {}
 
-ObjTSukiuageRuntime::ClassDescriptorSP
+ObjCLanguageRuntime::ClassDescriptorSP
 AppleObjCRuntimeV2::NonPointerISACache::GetClassDescriptor(ObjCISA isa) {
   ObjCISA real_isa = 0;
   if (!EvaluateNonPointerISA(isa, real_isa))
-    return ObjTSukiuageRuntime::ClassDescriptorSP();
+    return ObjCLanguageRuntime::ClassDescriptorSP();
   auto cache_iter = m_cache.find(real_isa);
   if (cache_iter != m_cache.end())
     return cache_iter->second;
   auto descriptor_sp =
-      m_runtime.ObjTSukiuageRuntime::GetClassDescriptorFromISA(real_isa);
+      m_runtime.ObjCLanguageRuntime::GetClassDescriptorFromISA(real_isa);
   if (descriptor_sp) // cache only positive matches since the table might grow
     m_cache[real_isa] = descriptor_sp;
   return descriptor_sp;
@@ -3456,7 +3456,7 @@ bool AppleObjCRuntimeV2::NonPointerISACache::EvaluateNonPointerISA(
   return false;
 }
 
-ObjTSukiuageRuntime::EncodingToTypeSP AppleObjCRuntimeV2::GetEncodingToType() {
+ObjCLanguageRuntime::EncodingToTypeSP AppleObjCRuntimeV2::GetEncodingToType() {
   if (!m_encoding_to_type_sp)
     m_encoding_to_type_sp =
         std::make_shared<AppleObjCTypeEncodingParser>(*this);
@@ -3575,8 +3575,8 @@ public:
     if (!abi)
       return;
 
-    TypeSystemTsukiSP scratch_ts_sp =
-        ScratchTypeSystemTsuki::GetForTarget(process_sp->GetTarget());
+    TypeSystemClangSP scratch_ts_sp =
+        ScratchTypeSystemClang::GetForTarget(process_sp->GetTarget());
     if (!scratch_ts_sp)
       return;
     CompilerType voidstar =

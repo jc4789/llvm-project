@@ -3,7 +3,7 @@
 ; Test that retained unused (unreferenced) types emission.
 
 ; Compiled from
-; $ tsuki -cc1 -debug-info-kind=unused-types test.cpp -emit-llvm
+; $ clang -cc1 -debug-info-kind=unused-types test.cpp -emit-llvm
 
 ; void test_unused() {
 ;   struct Y {};
@@ -51,7 +51,7 @@ entry:
 !llvm.module.flags = !{!13, !14}
 !llvm.ident = !{!15}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "tsuki version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !1, producer: "clang version 15.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, retainedTypes: !2, splitDebugInlining: false, nameTableKind: None)
 !1 = !DIFile(filename: "<stdin>", directory: "/")
 !2 = !{!3, !10}
 !3 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "Y", scope: !5, file: !4, line: 2, size: 8, flags: DIFlagTypePassByValue, elements: !8)
@@ -65,7 +65,7 @@ entry:
 !11 = distinct !DILexicalBlock(scope: !5, file: !4, line: 3, column: 3)
 !13 = !{i32 2, !"Debug Info Version", i32 3}
 !14 = !{i32 1, !"wchar_size", i32 4}
-!15 = !{!"tsuki version 15.0.0"}
+!15 = !{!"clang version 15.0.0"}
 !16 = !DILocation(line: 10, column: 1, scope: !5)
 !17 = distinct !DILexicalBlock(scope: !5, file: !4, line: 6, column: 3)
 !18 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "Z", scope: !17, file: !4, line: 7, size: 8, flags: DIFlagTypePassByValue, elements: !8)

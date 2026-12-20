@@ -199,7 +199,7 @@ __nat __invoke(_Args&&... __args);
 
 // bullets 1, 2 and 3
 
-// tsuki-format off
+// clang-format off
 template <class _Fp, class _A0, class... _Args, class = __enable_if_bullet1<_Fp, _A0> >
 inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR
 decltype((std::declval<_A0>().*std::declval<_Fp>())(std::declval<_Args>()...))
@@ -252,7 +252,7 @@ decltype(std::declval<_Fp>()(std::declval<_Args>()...))
 __invoke(_Fp&& __f, _Args&&... __args)
     _NOEXCEPT_(noexcept(static_cast<_Fp&&>(__f)(static_cast<_Args&&>(__args)...)))
                { return static_cast<_Fp&&>(__f)(static_cast<_Args&&>(__args)...); }
-// tsuki-format on
+// clang-format on
 
 // __invokable
 template <class _Ret, class _Fp, class... _Args>

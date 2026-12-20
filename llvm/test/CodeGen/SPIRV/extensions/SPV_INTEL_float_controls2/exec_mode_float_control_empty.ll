@@ -15,4 +15,4 @@ attributes #16 = { noinline norecurse nounwind readnone "VCMain" "VCFunction" "c
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 8.0.1"}
+!1 = !{!"clang version 8.0.1"}

@@ -42,18 +42,18 @@ namespace __swap {
 template <class _Tp>
 void swap(_Tp&, _Tp&) = delete;
 
-// tsuki-format off
+// clang-format off
 template <class _Tp, class _Up>
 concept __unqualified_swappable_with =
     (__class_or_enum<remove_cvref_t<_Tp>> || __class_or_enum<remove_cvref_t<_Up>>) &&
     requires(_Tp&& __t, _Up&& __u) {
         swap(std::forward<_Tp>(__t), std::forward<_Up>(__u));
     };
-// tsuki-format on
+// clang-format on
 
 struct __fn;
 
-// tsuki-format off
+// clang-format off
 template <class _Tp, class _Up, size_t _Size>
 concept __swappable_arrays =
     !__unqualified_swappable_with<_Tp (&)[_Size], _Up (&)[_Size]> &&
@@ -61,7 +61,7 @@ concept __swappable_arrays =
     requires(_Tp (&__t)[_Size], _Up (&__u)[_Size], const __fn& __swap) {
         __swap(__t[0], __u[0]);
     };
-// tsuki-format on
+// clang-format on
 
 template <class _Tp>
 concept __exchangeable =

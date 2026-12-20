@@ -2,7 +2,7 @@
 ! RUN: llvm-mc %s -triple=sparcv9 -show-encoding | FileCheck %s --check-prefix=SPARC64
 
         ! '.proc' is documented to do nothing in the binutils assembler.
-        ! so it should do nothing for tsuki either, i.e. not be an error.
+        ! so it should do nothing for clang either, i.e. not be an error.
         .proc 1 x (
 
         ! '.register' is currently ignored.

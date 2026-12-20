@@ -79,7 +79,7 @@ _Z6helperi:                             # @_Z6helperi
 .Linfo_string3:
 	.asciz	"i"                             # string offset=22
 .Linfo_string4:
-	.asciz	"tsuki version 15.0.0" # string offset=24
+	.asciz	"clang version 15.0.0" # string offset=24
 .Linfo_string5:
 	.asciz	"helper.cpp"                    # string offset=158
 .Linfo_string6:
@@ -215,7 +215,7 @@ _Z6helperi:                             # @_Z6helperi
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

@@ -106,7 +106,7 @@ void DfaEmitter::emit(StringRef Name, raw_ostream &OS) {
 
   // Implementation note: We don't bake a simple std::pair<> here as it requires
   // significantly more effort to parse. A simple test with a large array of
-  // struct-pairs (N=100000) took tsuki-10 6s to parse. The same array of
+  // struct-pairs (N=100000) took clang-10 6s to parse. The same array of
   // std::pair<uint64_t, uint64_t> took 242s. Instead we allow the user to
   // define the pair type.
   //

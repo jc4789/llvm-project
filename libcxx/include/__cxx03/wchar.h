@@ -118,7 +118,7 @@ size_t wcsrtombs(char* restrict dst, const wchar_t** restrict src, size_t len,
 #  endif
 
 // We define this here to support older versions of glibc <wchar.h> that do
-// not define this for tsuki.
+// not define this for clang.
 #  ifdef __cplusplus
 #    define __CORRECT_ISO_CPP_WCHAR_H_PROTO
 #  endif

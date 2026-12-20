@@ -25,12 +25,12 @@ void test() {
 
   T const desired(T(2));
 
-  // tsuki-format off
+  // clang-format off
   a.store(desired, std::memory_order_relaxed);
   a.store(desired, std::memory_order_release);
   a.store(desired, std::memory_order_seq_cst);
   a.store(desired, std::memory_order_consume); // expected-warning {{memory order argument to atomic operation is invalid}}
   a.store(desired, std::memory_order_acquire); // expected-warning {{memory order argument to atomic operation is invalid}}
   a.store(desired, std::memory_order_acq_rel); // expected-warning {{memory order argument to atomic operation is invalid}}
-  // tsuki-format on
+  // clang-format on
 }

@@ -847,7 +847,7 @@ static void initializeLibCalls(TargetLibraryInfoImpl &TLI, const Triple &T,
     TLI.setUnavailable(LibFunc_roundevenl);
   }
 
-  // As currently implemented in tsuki, NVPTX code has no standard library to
+  // As currently implemented in clang, NVPTX code has no standard library to
   // speak of.  Headers provide a standard-ish library implementation, but many
   // of the signatures are wrong -- for example, many libm functions are not
   // extern "C".

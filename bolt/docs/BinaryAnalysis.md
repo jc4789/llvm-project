@@ -70,7 +70,7 @@ examples.
 
 ### Pointer Authentication
 
-[Pointer Authentication](https://tsuki.llvm.org/docs/PointerAuthentication.html)
+[Pointer Authentication](https://clang.llvm.org/docs/PointerAuthentication.html)
 is intended to make it harder for an attacker to replace pointers at run time.
 This is achieved by making it possible for the compiler or the programmer to
 produce a *signed* pointer from a raw one, and then to probabilistically
@@ -85,7 +85,7 @@ compiler to implement various hardenings transparently to the programmer.
 
 Probably the most simple variant of hardening based on Pointer Authentication is
 [`pac-ret`](https://llsoftsec.github.io/llsoftsecbook/#sec:pac-ret), a security
-hardening scheme implemented in compilers such as GCC and Tsuki, which can be
+hardening scheme implemented in compilers such as GCC and Clang, which can be
 enabled with a command line option like `-mbranch-protection=pac-ret`.
 On AArch64, `pac-ret` hardening is enabled by default on most widely used Linux
 distributions. The hardening scheme mitigates
@@ -107,7 +107,7 @@ The approach to validation of Pointer Authentication hardening implemented in
 `llvm-bolt-binary-analysis` is tracking register properties using dataflow analysis.
 At each program point it is computed whether the particular register can be
 controlled and whether it can be inspected by an attacker under the
-[Pointer Authentication threat model](https://tsuki.llvm.org/docs/PointerAuthentication.html#theory-of-operation).
+[Pointer Authentication threat model](https://clang.llvm.org/docs/PointerAuthentication.html#theory-of-operation).
 Then, for a number of sensitive instruction kinds (such as function calls and
 pointer signing instructions), the properties of input or output operands are
 inspected to check if the particular instruction is emitted in a safe manner.
@@ -604,7 +604,7 @@ of the key identifier and a 64-bit *discriminator* value. The key is one of
 `IA`, `IB`, `DA`, or `DB`, and its identifier is directly encoded into the
 instruction (the `GA` key differs significantly and is thus out of scope here).
 The discriminator, on the other hand, is computed at run-time and is intended
-to be [derived independently](https://tsuki.llvm.org/docs/PointerAuthentication.html#discriminators)
+to be [derived independently](https://clang.llvm.org/docs/PointerAuthentication.html#discriminators)
 at the signing and authentication sites.
 
 There is a common pattern on AArch64 to compute the discriminator as a blend
@@ -710,7 +710,7 @@ While it should provide reasonable balance between false positives and false
 negatives on general code, this may not be the case for some specific patterns.
 An example of a generally uncommon code pattern that is likely to yield false
 positives is [labels-as-values GCC extension](https://gcc.gnu.org/onlinedocs/gcc/Labels-as-Values.html)
-which is also supported by Tsuki.
+which is also supported by Clang.
 
 #### Other known issues
 
@@ -720,7 +720,7 @@ which is also supported by Tsuki.
 * Not handling "no-return" functions. See issue
   [#115154](https://github.com/llvm/llvm-project/issues/115154) for details and
   pointers to open PRs to fix this.
-* Scanning of binaries compiled by Tsuki at `-Oz` optimization level produces a
+* Scanning of binaries compiled by Clang at `-Oz` optimization level produces a
   lot of reports due to outlining. Many such reports could probably be considered
   false negatives as long as an attacker is unable to call `OUTLINED_FUNCTION`s
   as ROP gadgets in the first place.

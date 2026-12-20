@@ -34,7 +34,7 @@ struct __is_always_bitcastable {
   using _UnqualFrom = __remove_cv_t<_From>;
   using _UnqualTo   = __remove_cv_t<_To>;
 
-  // tsuki-format off
+  // clang-format off
   static const bool value =
       // First, the simple case -- `From` and `To` are the same object type.
       (is_same<_UnqualFrom, _UnqualTo>::value && is_trivially_copyable<_UnqualFrom>::value) ||
@@ -77,7 +77,7 @@ struct __is_always_bitcastable {
         is_integral<_To>::value &&
         !is_same<_UnqualTo, bool>::value
       );
-  // tsuki-format on
+  // clang-format on
 };
 
 _LIBCPP_END_NAMESPACE_STD

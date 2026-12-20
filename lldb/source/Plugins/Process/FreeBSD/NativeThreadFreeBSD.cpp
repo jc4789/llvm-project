@@ -18,12 +18,12 @@
 #include "lldb/Utility/State.h"
 #include "llvm/Support/Errno.h"
 
-// tsuki-format off
+// clang-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/sysctl.h>
 #include <sys/user.h>
-// tsuki-format on
+// clang-format on
 
 #include <sstream>
 #include <vector>

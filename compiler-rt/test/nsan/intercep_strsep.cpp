@@ -1,4 +1,4 @@
-// RUN: %tsukixx_nsan -O2 %s -o %t
+// RUN: %clangxx_nsan -O2 %s -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <cstring>

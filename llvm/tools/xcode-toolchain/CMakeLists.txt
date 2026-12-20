@@ -27,7 +27,7 @@
 # export EXTERNAL_TOOLCHAINS_DIR=$PWD/install/Toolchains
 # export TOOLCHAINS=org.llvm.3.8.0svn
 
-# `xcrun -find tsuki` should return the installed tsuki, and `tsuki --version`
+# `xcrun -find clang` should return the installed clang, and `clang --version`
 # should show 3.8.0svn.
 
 if(NOT APPLE)
@@ -71,11 +71,11 @@ endif()
 
 execute_process(
   COMMAND xcrun -find otool
-  OUTPUT_VARIABLE tsuki_path
+  OUTPUT_VARIABLE clang_path
   OUTPUT_STRIP_TRAILING_WHITESPACE
   ERROR_FILE /dev/null
 )
-string(REGEX MATCH "(.*/Toolchains)/.*" toolchains_match ${tsuki_path})
+string(REGEX MATCH "(.*/Toolchains)/.*" toolchains_match ${clang_path})
 if(NOT toolchains_match)
   message(FATAL_ERROR "Could not identify toolchain dir")
 endif()

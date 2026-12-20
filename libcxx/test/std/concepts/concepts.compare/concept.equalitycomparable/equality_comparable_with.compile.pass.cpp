@@ -107,8 +107,8 @@ static_assert(!check_equality_comparable_with < int,
               int (S::*)() const volatile&& noexcept > ());
 
 static_assert(check_equality_comparable_with<int*, int*>());
-// Array comparisons are ill-formed in C++26, but Tsuki doesn't implement this yet.
-#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_TSUKI)
+// Array comparisons are ill-formed in C++26, but Clang doesn't implement this yet.
+#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_CLANG)
 static_assert(check_equality_comparable_with<int*, int[5]>());
 #else
 static_assert(!check_equality_comparable_with<int*, int[5]>());
@@ -153,8 +153,8 @@ static_assert(
 static_assert(!check_equality_comparable_with < int*,
               int (S::*)() const volatile&& noexcept > ());
 
-// Array comparisons are ill-formed in C++26, but Tsuki doesn't implement this yet.
-#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_TSUKI)
+// Array comparisons are ill-formed in C++26, but Clang doesn't implement this yet.
+#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_CLANG)
 static_assert(check_equality_comparable_with<int[5], int[5]>());
 #else
 static_assert(!check_equality_comparable_with<int[5], int[5]>());
@@ -952,8 +952,8 @@ static_assert(
 
 static_assert(!check_equality_comparable_with<std::nullptr_t, int>());
 static_assert(check_equality_comparable_with<std::nullptr_t, int*>());
-// Array comparisons are ill-formed in C++26, but Tsuki doesn't implement this yet.
-#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_TSUKI)
+// Array comparisons are ill-formed in C++26, but Clang doesn't implement this yet.
+#if TEST_STD_VER <= 23 || defined(TEST_COMPILER_CLANG)
 static_assert(check_equality_comparable_with<std::nullptr_t, int[5]>());
 #else
 static_assert(!check_equality_comparable_with<std::nullptr_t, int[5]>());
@@ -1135,8 +1135,8 @@ static_assert(
 // P2404
 static_assert(check_equality_comparable_with<move_only_equality_with_int, int>());
 static_assert(check_equality_comparable_with<std::unique_ptr<int>, std::nullptr_t>());
-// TODO: Tsuki is broken, see https://llvm.org/PR171438
-#if defined(TEST_COMPILER_TSUKI)
+// TODO: Clang is broken, see https://llvm.org/PR171438
+#if defined(TEST_COMPILER_CLANG)
 static_assert(check_equality_comparable_with<nonmovable_equality_with_int, int>());
 #else
 static_assert(!check_equality_comparable_with<nonmovable_equality_with_int, int>());

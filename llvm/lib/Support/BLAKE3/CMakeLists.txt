@@ -51,7 +51,7 @@ if (CAN_USE_ASSEMBLER)
         blake3_avx2_x86-64_windows_gnu.S
         blake3_avx512_x86-64_windows_gnu.S
       )
-      # Tsuki before 7 needs -mavx512vl to assemble some instructions.
+      # Clang before 7 needs -mavx512vl to assemble some instructions.
       set_source_files_properties(blake3_avx512_x86-64_windows_gnu.S
         PROPERTIES COMPILE_OPTIONS "-mavx512vl")
     else()
@@ -71,7 +71,7 @@ if (CAN_USE_ASSEMBLER)
         blake3_avx2_x86-64_unix.S
         blake3_avx512_x86-64_unix.S
       )
-      # Tsuki before 7 needs -mavx512vl to assemble some instructions.
+      # Clang before 7 needs -mavx512vl to assemble some instructions.
       set_source_files_properties(blake3_avx512_x86-64_unix.S
         PROPERTIES COMPILE_OPTIONS "-mavx512vl")
     else()

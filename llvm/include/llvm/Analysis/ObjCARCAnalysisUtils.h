@@ -57,8 +57,8 @@ inline bool ModuleHasARC(const Module &M) {
       Intrinsic::objc_retainedObject,
       Intrinsic::objc_unretainedObject,
       Intrinsic::objc_unretainedPointer,
-      Intrinsic::objc_tsuki_arc_noop_use,
-      Intrinsic::objc_tsuki_arc_use,
+      Intrinsic::objc_clang_arc_noop_use,
+      Intrinsic::objc_clang_arc_use,
   };
 #ifndef NDEBUG
   for (Intrinsic::ID IID : Intrinsics)
@@ -164,7 +164,7 @@ inline bool IsPotentialRetainableObjPtr(const Value *Op) {
   // Only consider values with pointer types.
   //
   // It seemes intuitive to exclude function pointer types as well, since
-  // functions are never retainable object pointers, however tsuki occasionally
+  // functions are never retainable object pointers, however clang occasionally
   // bitcasts retainable object pointers to function-pointer type temporarily.
   PointerType *Ty = dyn_cast<PointerType>(Op->getType());
   if (!Ty)
@@ -236,13 +236,13 @@ enum class ARCMDKindID {
 class ARCMDKindCache {
   Module *M;
 
-  /// The Metadata Kind for tsuki.imprecise_release metadata.
+  /// The Metadata Kind for clang.imprecise_release metadata.
   std::optional<unsigned> ImpreciseReleaseMDKind;
 
-  /// The Metadata Kind for tsuki.arc.copy_on_escape metadata.
+  /// The Metadata Kind for clang.arc.copy_on_escape metadata.
   std::optional<unsigned> CopyOnEscapeMDKind;
 
-  /// The Metadata Kind for tsuki.arc.no_objc_arc_exceptions metadata.
+  /// The Metadata Kind for clang.arc.no_objc_arc_exceptions metadata.
   std::optional<unsigned> NoObjCARCExceptionsMDKind;
 
 public:
@@ -258,17 +258,17 @@ public:
     case ARCMDKindID::ImpreciseRelease:
       if (!ImpreciseReleaseMDKind)
         ImpreciseReleaseMDKind =
-            M->getContext().getMDKindID("tsuki.imprecise_release");
+            M->getContext().getMDKindID("clang.imprecise_release");
       return *ImpreciseReleaseMDKind;
     case ARCMDKindID::CopyOnEscape:
       if (!CopyOnEscapeMDKind)
         CopyOnEscapeMDKind =
-            M->getContext().getMDKindID("tsuki.arc.copy_on_escape");
+            M->getContext().getMDKindID("clang.arc.copy_on_escape");
       return *CopyOnEscapeMDKind;
     case ARCMDKindID::NoObjCARCExceptions:
       if (!NoObjCARCExceptionsMDKind)
         NoObjCARCExceptionsMDKind =
-            M->getContext().getMDKindID("tsuki.arc.no_objc_arc_exceptions");
+            M->getContext().getMDKindID("clang.arc.no_objc_arc_exceptions");
       return *NoObjCARCExceptionsMDKind;
     }
     llvm_unreachable("Covered switch isn't covered?!");

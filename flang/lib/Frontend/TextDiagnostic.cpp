@@ -11,12 +11,12 @@
 //===----------------------------------------------------------------------===//
 
 #include "flang/Frontend/TextDiagnostic.h"
-#include "tsuki/Basic/DiagnosticOptions.h"
+#include "clang/Basic/DiagnosticOptions.h"
 #include "llvm/Support/raw_ostream.h"
 
 using namespace Fortran::frontend;
 
-// TODO: Similar enums are defined in tsuki/lib/Frontend/TextDiagnostic.cpp.
+// TODO: Similar enums are defined in clang/lib/Frontend/TextDiagnostic.cpp.
 // It would be best to share them
 static const enum llvm::raw_ostream::Colors noteColor =
     llvm::raw_ostream::BLACK;
@@ -36,47 +36,47 @@ TextDiagnostic::~TextDiagnostic() {}
 
 /*static*/ void
 TextDiagnostic::printDiagnosticLevel(llvm::raw_ostream &os,
-                                     tsuki::DiagnosticsEngine::Level level,
+                                     clang::DiagnosticsEngine::Level level,
                                      bool showColors) {
   if (showColors) {
     // Print diagnostic category in bold and color
     switch (level) {
-    case tsuki::DiagnosticsEngine::Ignored:
+    case clang::DiagnosticsEngine::Ignored:
       llvm_unreachable("Invalid diagnostic type");
-    case tsuki::DiagnosticsEngine::Note:
+    case clang::DiagnosticsEngine::Note:
       os.changeColor(noteColor, true);
       break;
-    case tsuki::DiagnosticsEngine::Remark:
+    case clang::DiagnosticsEngine::Remark:
       os.changeColor(remarkColor, true);
       break;
-    case tsuki::DiagnosticsEngine::Warning:
+    case clang::DiagnosticsEngine::Warning:
       os.changeColor(warningColor, true);
       break;
-    case tsuki::DiagnosticsEngine::Error:
+    case clang::DiagnosticsEngine::Error:
       os.changeColor(errorColor, true);
       break;
-    case tsuki::DiagnosticsEngine::Fatal:
+    case clang::DiagnosticsEngine::Fatal:
       os.changeColor(fatalColor, true);
       break;
     }
   }
 
   switch (level) {
-  case tsuki::DiagnosticsEngine::Ignored:
+  case clang::DiagnosticsEngine::Ignored:
     llvm_unreachable("Invalid diagnostic type");
-  case tsuki::DiagnosticsEngine::Note:
+  case clang::DiagnosticsEngine::Note:
     os << "note";
     break;
-  case tsuki::DiagnosticsEngine::Remark:
+  case clang::DiagnosticsEngine::Remark:
     os << "remark";
     break;
-  case tsuki::DiagnosticsEngine::Warning:
+  case clang::DiagnosticsEngine::Warning:
     os << "warning";
     break;
-  case tsuki::DiagnosticsEngine::Error:
+  case clang::DiagnosticsEngine::Error:
     os << "error";
     break;
-  case tsuki::DiagnosticsEngine::Fatal:
+  case clang::DiagnosticsEngine::Fatal:
     os << "fatal error";
     break;
   }

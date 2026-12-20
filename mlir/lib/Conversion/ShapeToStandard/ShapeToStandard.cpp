@@ -707,7 +707,7 @@ void ConvertShapeToStandardPass::runOnOperation() {
 
 void mlir::populateShapeToStandardConversionPatterns(
     RewritePatternSet &patterns) {
-  // tsuki-format off
+  // clang-format off
   populateWithGenerated(patterns);
   patterns.add<
       AnyOpConversion,
@@ -725,5 +725,5 @@ void mlir::populateShapeToStandardConversionPatterns(
       ShapeOfOpConversion,
       SplitAtOpConversion,
       ToExtentTensorOpConversion>(patterns.getContext());
-  // tsuki-format on
+  // clang-format on
 }

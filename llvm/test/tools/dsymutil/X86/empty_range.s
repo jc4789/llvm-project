@@ -1,5 +1,5 @@
 # This test verifies that an empty range list in the .debug_ranges section
-# doesn't crash dsymutil. As tsuki does not produce this kind of debug
+# doesn't crash dsymutil. As clang does not produce this kind of debug
 # info anymore, we used this hand-crafted assembly file to produce a testcase
 # Compile with:
 #        llvm-mc -triple x86_64-apple-darwin -filetype=obj -o 1.o empty_range.o

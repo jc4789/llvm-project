@@ -24,4 +24,4 @@ attributes #0 = { nounwind }
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 3.9.0 (trunk 265439) (llvm/trunk 265567)"}
+!0 = !{!"clang version 3.9.0 (trunk 265439) (llvm/trunk 265567)"}

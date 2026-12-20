@@ -3,7 +3,7 @@
 ## After splitting all blocks, there have to be 4 trampolines in the output.
 
 # RUN: llvm-mc --filetype=obj --triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsukixx %cxxflags %t.o -o %t.exe -Wl,-q -pie
+# RUN: %clangxx %cxxflags %t.o -o %t.exe -Wl,-q -pie
 # RUN: llvm-bolt %t.exe --split-functions --split-strategy=all --split-eh \
 # RUN:         -o %t.bolt --print-split --print-only=main 2>&1 | FileCheck %s
 

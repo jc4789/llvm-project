@@ -1,4 +1,4 @@
-// RUN: %tsuki %cflags -march=armv8.3-a %s -o %t.exe
+// RUN: %clang %cflags -march=armv8.3-a %s -o %t.exe
 
 // Select single detector:
 //

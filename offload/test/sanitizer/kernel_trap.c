@@ -1,11 +1,11 @@
-// tsuki-format off
+// clang-format off
 // RUN: %libomptarget-compile-generic
 // RUN: %not --crash env -u LLVM_DISABLE_SYMBOLIZATION OFFLOAD_TRACK_NUM_KERNEL_LAUNCH_TRACES=1 %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK,TRACE
 // RUN: %not --crash %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK
 // RUN: %libomptarget-compile-generic -g
 // RUN: %not --crash env -u LLVM_DISABLE_SYMBOLIZATION OFFLOAD_TRACK_NUM_KERNEL_LAUNCH_TRACES=1 %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK,TRACE
 // RUN: %not --crash %libomptarget-run-generic 2>&1 | %fcheck-generic --check-prefixes=CHECK
-// tsuki-format on
+// clang-format on
 
 // UNSUPPORTED: nvptx64-nvidia-cuda
 // UNSUPPORTED: nvptx64-nvidia-cuda-LTO
@@ -33,9 +33,9 @@ int main(void) {
   {
   }
 }
-// tsuki-format off
+// clang-format off
 // CHECK: OFFLOAD ERROR: Kernel 'omp target in main @ [[@LINE-9]] (__omp_offloading_{{.*}}_main_l[[@LINE-9]])'
 // CHECK: OFFLOAD ERROR: execution interrupted by hardware trap instruction
 // TRACE:     launchKernel
 // TRACE:     main
-// tsuki-format on
+// clang-format on

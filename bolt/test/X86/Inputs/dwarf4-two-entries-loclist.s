@@ -1,4 +1,4 @@
-# tsuki++ helper2.cpp -O2 -g2 -gdwarf-4 -S -o helper2.s
+# clang++ helper2.cpp -O2 -g2 -gdwarf-4 -S -o helper2.s
 # int z1 = 0;
 # int d1 = 0;
 #
@@ -356,7 +356,7 @@ d:
 .Ldebug_info_end0:
 	.section	.debug_str,"MS",@progbits,1
 .Linfo_string0:
-	.asciz	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)" # string offset=0
+	.asciz	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)" # string offset=0
 .Linfo_string1:
 	.asciz	"helper2.cpp"                   # string offset=101
 .Linfo_string2:
@@ -383,7 +383,7 @@ d:
 	.asciz	"z_"                            # string offset=230
 .Linfo_string13:
 	.asciz	"d_"                            # string offset=233
-	.ident	"tsuki version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)"
+	.ident	"clang version 18.0.0 (git@github.com:llvm/llvm-project.git 37d6c1cc7d4dd3a8a47ba62254bc88521bd50d66)"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

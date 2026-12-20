@@ -57,7 +57,7 @@ static Value permuteVectorOffset(OpBuilder &b, Location loc,
                                         memrefTy.getElementTypeBitWidth()) /
                                        8));
 
-  // tsuki-format off
+  // clang-format off
   // Index bit representation (b0 = least significant bit) for dim(1)
   // of a `memref<?x?xDT>` is as follows:
   // N := log2(128/elementSizeBits)
@@ -65,7 +65,7 @@ static Value permuteVectorOffset(OpBuilder &b, Location loc,
   // then
   // bits[0:N] = sub-vector element offset
   // bits[N:M] = vector index
-  // tsuki-format on
+  // clang-format on
   int64_t n =
       llvm::Log2_64(kDefaultVectorSizeBits / memrefTy.getElementTypeBitWidth());
   int64_t m = llvm::Log2_64(memrefTy.getDimSize(tgtDim));

@@ -46,7 +46,7 @@ class DynamicValueSameBaseTestCase(TestBase):
 
         frame = threads[0].frame[0]
         namesp_this = frame.FindVariable("this", lldb.eDynamicCanRunTarget)
-        # Tsuki specifies the type of this as "T *", gcc as "T * const". This
+        # Clang specifies the type of this as "T *", gcc as "T * const". This
         # erases the difference.
         namesp_type = namesp_this.GetType().GetUnqualifiedType()
         self.assertEqual(

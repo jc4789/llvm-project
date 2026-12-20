@@ -3,7 +3,7 @@
 
 # REQUIRES: system-linux
 
-# RUN: %tsuki %cflags -no-pie %s -o %t.exe -Wl,-q -nostartfiles
+# RUN: %clang %cflags -no-pie %s -o %t.exe -Wl,-q -nostartfiles
 # RUN: not llvm-bolt %t.exe -o %t.bolt --strict 2>&1 | FileCheck %s
 
 # CHECK: BOLT-ERROR: 1 unclaimed PC-relative relocation(s) left in data

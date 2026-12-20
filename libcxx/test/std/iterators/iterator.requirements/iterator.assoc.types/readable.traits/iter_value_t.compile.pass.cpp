@@ -45,13 +45,13 @@ struct both_members {
 };
 static_assert(check_iter_value_t<both_members, double>());
 
-// tsuki-format off
+// clang-format off
 template <class T>
 requires requires { typename std::iter_value_t<T>; }
 constexpr bool check_no_iter_value_t() {
   return false;
 }
-// tsuki-format on
+// clang-format on
 
 template <class T>
 constexpr bool check_no_iter_value_t() {

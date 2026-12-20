@@ -51,7 +51,7 @@ public:
   bool MischiefManaged() override;
 
   // To get the return value from a function call you must create a
-  // lldb::ValueSP that contains a valid tsuki type in its context and call
+  // lldb::ValueSP that contains a valid clang type in its context and call
   // RequestReturnValue. The ValueSP will be stored and when the function is
   // done executing, the object will check if there is a requested return
   // value. If there is, the return value will be retrieved using the

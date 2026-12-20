@@ -51,9 +51,9 @@ public:
                          bool *did_create_ptr) override;
 
   void
-  AddTsukiModuleCompilationOptions(Target *target,
+  AddClangModuleCompilationOptions(Target *target,
                                    std::vector<std::string> &options) override {
-    return PlatformDarwin::AddTsukiModuleCompilationOptionsForSDKType(
+    return PlatformDarwin::AddClangModuleCompilationOptionsForSDKType(
         target, options, XcodeSDK::Type::iPhoneOS);
   }
 

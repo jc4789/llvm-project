@@ -29,7 +29,7 @@ struct TestCase {
   typedef benchmark::BenchmarkReporter::Run Run;
 
   void CheckRun(Run const& run) const {
-    // tsuki-format off
+    // clang-format off
     BM_CHECK(name == run.benchmark_name()) << "expected " << name << " got "
                                       << run.benchmark_name();
     if (!label.empty()) {
@@ -38,7 +38,7 @@ struct TestCase {
     } else {
       BM_CHECK(run.report_label.empty());
     }
-    // tsuki-format on
+    // clang-format on
   }
 };
 

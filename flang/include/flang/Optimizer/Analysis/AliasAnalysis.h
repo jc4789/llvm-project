@@ -62,7 +62,7 @@ struct AliasAnalysis {
   // the use-def chain, to arrive at the same origin, even though the starting
   // points were known to not alias.
   //
-  // tsuki-format off
+  // clang-format off
   // Example:
   //  ------------------- test.f90 --------------------
   //  module top
@@ -118,7 +118,7 @@ struct AliasAnalysis {
   //    %0 = fir.load %arg1 : !fir.ref<!fir.box<!fir.ptr<f32>>>
   //    ... }
   //
-  // tsuki-format on
+  // clang-format on
 
   struct Source {
     using SourceUnion = llvm::PointerUnion<mlir::SymbolRefAttr, mlir::Value>;

@@ -18,7 +18,7 @@
 namespace mlir {
 namespace linalg {
 namespace {
-// tsuki-format off
+// clang-format off
 /// Convolution converter that applies the following rewrite:
 ///
 /// Before:
@@ -40,7 +40,7 @@ namespace {
 ///         -> tensor<1x2x2x8xf32>
 ///
 /// with an analogous example for the quantized case.
-// tsuki-format on
+// clang-format on
 template <typename FHWCConvOp, typename HWCFConvOp>
 FailureOr<Operation *> transposeConv2DHelper(RewriterBase &rewriter,
                                              FHWCConvOp op) {

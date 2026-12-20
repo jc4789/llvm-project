@@ -62,7 +62,7 @@ struct has_abs : decltype(has_abs_imp<T>(0)) {};
 
 void test_abs() {
     TEST_DIAGNOSTIC_PUSH
-    TEST_TSUKI_DIAGNOSTIC_IGNORED("-Wabsolute-value")
+    TEST_CLANG_DIAGNOSTIC_IGNORED("-Wabsolute-value")
     static_assert((std::is_same<decltype(std::abs((float)0)), float>::value), "");
     static_assert((std::is_same<decltype(std::abs((double)0)), double>::value), "");
     static_assert(

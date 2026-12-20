@@ -220,7 +220,7 @@ protected:
   static FileSpec GetSDKDirectoryForModules(XcodeSDK::Type sdk_type);
 
   void
-  AddTsukiModuleCompilationOptionsForSDKType(Target *target,
+  AddClangModuleCompilationOptionsForSDKType(Target *target,
                                              std::vector<std::string> &options,
                                              XcodeSDK::Type sdk_type);
 

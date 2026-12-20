@@ -3,9 +3,9 @@
 // independently on order in which we list source files (if we specify
 // strict init-order checking).
 
-// RUN: %tsukixx_asan -O0 %s %p/../Helpers/initialization-bug-extra.cpp -o %t
+// RUN: %clangxx_asan -O0 %s %p/../Helpers/initialization-bug-extra.cpp -o %t
 // RUN: %env_asan_opts=strict_init_order=true not %run %t 2>&1 | FileCheck %s
-// RUN: %tsukixx_asan -O0 %p/../Helpers/initialization-bug-extra.cpp %s -o %t
+// RUN: %clangxx_asan -O0 %p/../Helpers/initialization-bug-extra.cpp %s -o %t
 // RUN: %env_asan_opts=strict_init_order=true not %run %t 2>&1 | FileCheck %s
 
 // Do not test with optimization -- the error may be optimized away.

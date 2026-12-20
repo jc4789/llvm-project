@@ -62,7 +62,7 @@ attributes #0 = { norecurse nounwind writeonly "correctly-rounded-divide-sqrt-fp
 
 !llvm.ident = !{!0}
 
-!0 = !{!"tsuki version 8.0.0 "}
+!0 = !{!"clang version 8.0.0 "}
 !1 = !{!2, !3, i64 4}
 !2 = !{!"", !3, i64 0, !3, i64 4}
 !3 = !{!"int", !4, i64 0}

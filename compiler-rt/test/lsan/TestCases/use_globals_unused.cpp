@@ -1,6 +1,6 @@
 // Test that unused globals are included in the root set.
-// RUN: %tsukixx_lsan -O2 %s -DTEST_LIB -c -o %t.o
-// RUN: %tsukixx_lsan -O2 %s %t.o -o %t
+// RUN: %clangxx_lsan -O2 %s -DTEST_LIB -c -o %t.o
+// RUN: %clangxx_lsan -O2 %s %t.o -o %t
 // RUN: %env_lsan_opts="use_stacks=0:use_registers=0:use_globals=1" %run %t 2>&1 | FileCheck %s --implicit-check-not=leak
 // RUN: %env_lsan_opts="" %run %t 2>&1 | FileCheck %s --implicit-check-not=leak
 

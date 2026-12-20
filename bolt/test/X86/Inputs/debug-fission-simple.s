@@ -196,7 +196,7 @@ _ZL3foo:
 .Linfo_string9:
 	.asciz	"val"                           # string offset=76
 .Linfo_string10:
-	.asciz	"tsuki version 13.0.0" # string offset=80
+	.asciz	"clang version 13.0.0" # string offset=80
 .Linfo_string11:
 	.asciz	"debug-fission-simple.cpp"      # string offset=214
 .Linfo_string12:
@@ -437,7 +437,7 @@ _ZL3foo:
 	.asciz	"int"                           # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 13"
+	.ident	"clang version 13"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.addrsig_sym _Z7doStuffi

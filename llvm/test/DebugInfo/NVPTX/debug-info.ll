@@ -92,8 +92,8 @@ if.end:                                           ; preds = %if.then, %entry
 }
 
 ; CHECK-DAG: .file [[DEBUG_INFO_CU]] "{{.*}}debug-info.cu"
-; CHECK-DAG: .file [[BUILTUIN_VARS_H]] "{{.*}}tsuki/include{{/|\\\\}}__tsuki_cuda_builtin_vars.h"
-; CHECK-DAG: .file {{[0-9]+}} "{{.*}}tsuki/include{{/|\\\\}}__tsuki_cuda_math_forward_declares.h"
+; CHECK-DAG: .file [[BUILTUIN_VARS_H]] "{{.*}}clang/include{{/|\\\\}}__clang_cuda_builtin_vars.h"
+; CHECK-DAG: .file {{[0-9]+}} "{{.*}}clang/include{{/|\\\\}}__clang_cuda_math_forward_declares.h"
 ; CHECK-DAG: .file {{[0-9]+}} "{{.*}}/usr/local/cuda/include{{/|\\\\}}vector_types.h"
 
 ; CHECK:	.section	.debug_loc
@@ -2693,7 +2693,7 @@ attributes #3 = { nounwind }
 !4 = !DIImportedEntity(tag: DW_TAG_imported_declaration, scope: !5, entity: !6, file: !7, line: 202)
 !5 = !DINamespace(name: "std", scope: null)
 !6 = !DISubprogram(name: "abs", linkageName: "_ZL3absx", scope: !7, file: !7, line: 44, type: !8, isLocal: true, isDefinition: false, flags: DIFlagPrototyped, isOptimized: true)
-!7 = !DIFile(filename: "tsuki/include/__tsuki_cuda_math_forward_declares.h", directory: "/some/directory")
+!7 = !DIFile(filename: "clang/include/__clang_cuda_math_forward_declares.h", directory: "/some/directory")
 !8 = !DISubroutineType(types: !9)
 !9 = !{!10, !10}
 !10 = !DIBasicType(name: "long long int", size: 64, encoding: DW_ATE_signed)
@@ -2722,7 +2722,7 @@ attributes #3 = { nounwind }
 !578 = !DILocation(line: 5, column: 69, scope: !566)
 !579 = !DILocation(line: 78, column: 180, scope: !580, inlinedAt: !615)
 !580 = distinct !DISubprogram(name: "__fetch_builtin_x", linkageName: "_ZN25__cuda_builtin_blockIdx_t17__fetch_builtin_xEv", scope: !582, file: !581, line: 78, type: !585, isLocal: false, isDefinition: true, scopeLine: 78, flags: DIFlagPrototyped, isOptimized: true, unit: !0, declaration: !584, retainedNodes: !2)
-!581 = !DIFile(filename: "tsuki/include/__tsuki_cuda_builtin_vars.h", directory: "/some/directory")
+!581 = !DIFile(filename: "clang/include/__clang_cuda_builtin_vars.h", directory: "/some/directory")
 !582 = distinct !DICompositeType(tag: DW_TAG_structure_type, name: "__cuda_builtin_blockIdx_t", file: !581, line: 77, size: 8, elements: !583, identifier: "_ZTS25__cuda_builtin_blockIdx_t")
 !583 = !{!584, !587, !588, !589, !600, !604, !608, !611}
 !584 = !DISubprogram(name: "__fetch_builtin_x", linkageName: "_ZN25__cuda_builtin_blockIdx_t17__fetch_builtin_xEv", scope: !582, file: !581, line: 78, type: !585, isLocal: false, isDefinition: false, scopeLine: 78, flags: DIFlagPrototyped | DIFlagStaticMember, isOptimized: true)

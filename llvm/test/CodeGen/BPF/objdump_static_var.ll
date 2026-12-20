@@ -29,7 +29,7 @@ attributes #0 = { norecurse nounwind }
 !llvm.ident = !{!1}
 
 !0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"tsuki version 8.0.20181009 "}
+!1 = !{!"clang version 8.0.20181009 "}
 !2 = !{!3, !3, i64 0}
 !3 = !{!"long", !4, i64 0}
 !4 = !{!"omnipotent char", !5, i64 0}

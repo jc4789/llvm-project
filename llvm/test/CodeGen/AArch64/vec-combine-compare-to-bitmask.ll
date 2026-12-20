@@ -8,7 +8,7 @@
 ; CHECK-GI-NEXT:  warning: Instruction selection used fallback path for example.safeAdd
 
 ; Basic tests from input vector to bitmask
-; IR generated from tsuki for:
+; IR generated from clang for:
 ; __builtin_convertvector + reinterpret_cast<uint16&>
 
 define i16 @convert_to_bitmask16(<16 x i8> %vec) {
@@ -196,9 +196,9 @@ define i8 @convert_to_bitmask2(<2 x i64> %vec) {
   ret i8 %extended_bitmask
 }
 
-; Tsuki's __builtin_convertvector adds an undef vector concat for vectors with <8 elements.
-define i8 @tsuki_builtins_undef_concat_convert_to_bitmask4(<4 x i32> %vec) {
-; CHECK-SD-LABEL: tsuki_builtins_undef_concat_convert_to_bitmask4:
+; Clang's __builtin_convertvector adds an undef vector concat for vectors with <8 elements.
+define i8 @clang_builtins_undef_concat_convert_to_bitmask4(<4 x i32> %vec) {
+; CHECK-SD-LABEL: clang_builtins_undef_concat_convert_to_bitmask4:
 ; CHECK-SD:       ; %bb.0:
 ; CHECK-SD-NEXT:    adrp x8, lCPI4_0@PAGE
 ; CHECK-SD-NEXT:    cmeq.4s v0, v0, #0
@@ -208,7 +208,7 @@ define i8 @tsuki_builtins_undef_concat_convert_to_bitmask4(<4 x i32> %vec) {
 ; CHECK-SD-NEXT:    fmov w0, s0
 ; CHECK-SD-NEXT:    ret
 ;
-; CHECK-GI-LABEL: tsuki_builtins_undef_concat_convert_to_bitmask4:
+; CHECK-GI-LABEL: clang_builtins_undef_concat_convert_to_bitmask4:
 ; CHECK-GI:       ; %bb.0:
 ; CHECK-GI-NEXT:    sub sp, sp, #16
 ; CHECK-GI-NEXT:    .cfi_def_cfa_offset 16

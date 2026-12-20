@@ -137,8 +137,8 @@ struct ModuleAnalysisInfo {
   RequirementHandler Reqs;
   MemoryModel::MemoryModel Mem;
   AddressingModel::AddressingModel Addr;
-  SourceLanguage::SourceLanguage SrtSuki;
-  unsigned SrtSukiVersion;
+  SourceLanguage::SourceLanguage SrcLang;
+  unsigned SrcLangVersion;
   StringSet<> SrcExt;
   // Maps ExtInstSet to corresponding ID register.
   DenseMap<unsigned, MCRegister> ExtInstSetMap;

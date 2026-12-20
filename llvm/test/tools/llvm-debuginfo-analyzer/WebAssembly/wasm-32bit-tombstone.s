@@ -5,11 +5,11 @@
 
 # The test case was produced by the following steps:
 #
-# // test-tsuki.cpp
+# // test-clang.cpp
 # void foo() {
 # }
 #
-# 1) tsuki --target=wasm32 -S -g test-tsuki.cpp
+# 1) clang --target=wasm32 -S -g test-clang.cpp
 #                             -o Inputs/wasm-32bit-tombstone.s
 #
 # 2) Creating a single function, tombstoning it in the assembly, by
@@ -36,7 +36,7 @@
 # ONE: Logical View:
 # ONE-NEXT:           {File} '{{.*}}wasm-32bit-tombstone.wasm'
 # ONE-EMPTY:
-# ONE-NEXT:           {CompileUnit} 'test-tsuki.cpp'
+# ONE-NEXT:           {CompileUnit} 'test-clang.cpp'
 # ONE-NEXT:           {Function} not_inlined 'foo' -> 'void'
 
 # RUN: llvm-dwarfdump --debug-info %t.wasm-32bit-tombstone.wasm | \
@@ -48,7 +48,7 @@
 # TWO-NEXT:   DW_AT_name	("foo")
 
 	.text
-	.file	"test-tsuki.cpp"
+	.file	"test-clang.cpp"
 	.functype	_Z3foov () -> ()
 	.section	.text._Z3foov,"",@
 _Z3foov:                                # @_Z3foov
@@ -101,7 +101,7 @@ _Z3foov:                                # @_Z3foov
 .Ldebug_info_end0:
 	.section	.debug_str,"S",@
 .Linfo_string1:
-	.asciz	"test-tsuki.cpp"                # string offset=176
+	.asciz	"test-clang.cpp"                # string offset=176
 .Linfo_string4:
 	.asciz	"foo"                           # string offset=241
-	.ident	"tsuki version 19.0.0"
+	.ident	"clang version 19.0.0"

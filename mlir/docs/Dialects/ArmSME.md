@@ -23,7 +23,7 @@ invocation when configuring LLVM and MLIR:
 ```
 
 These tests are run "post-commit" by the
-[tsuki-aarch64-sve-vla](https://lab.llvm.org/buildbot/#/builders/197) LLVM
+[clang-aarch64-sve-vla](https://lab.llvm.org/buildbot/#/builders/197) LLVM
 BuildBot worker.
 
 **References:**

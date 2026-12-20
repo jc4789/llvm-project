@@ -866,8 +866,8 @@ private:
               [&](const evaluate::Assignment::BoundsSpec &spec) {
                 for (const auto &bound : spec) {
 // TODO: this is working around missing std::set::merge in some versions of
-// tsuki that we are building with
-#ifdef __tsuki__
+// clang that we are building with
+#ifdef __clang__
                   auto boundSymbols{evaluate::CollectSymbols(bound)};
                   symbols.insert(boundSymbols.begin(), boundSymbols.end());
 #else
@@ -877,7 +877,7 @@ private:
               },
               [&](const evaluate::Assignment::BoundsRemapping &remapping) {
                 for (const auto &bounds : remapping) {
-#ifdef __tsuki__
+#ifdef __clang__
                   auto lbSymbols{evaluate::CollectSymbols(bounds.first)};
                   symbols.insert(lbSymbols.begin(), lbSymbols.end());
                   auto ubSymbols{evaluate::CollectSymbols(bounds.second)};

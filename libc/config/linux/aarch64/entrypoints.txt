@@ -215,7 +215,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.stdlib.srand
     libc.src.stdlib.strfromd
     libc.src.stdlib.strfromf
-    # TODO: long double support is buggy with tsuki-11. Re-enable when buildbots are upgraded.
+    # TODO: long double support is buggy with clang-11. Re-enable when buildbots are upgraded.
     # libc.src.stdlib.strfroml
     libc.src.stdlib.strtod
     libc.src.stdlib.strtof
@@ -810,8 +810,8 @@ if(LIBC_TYPES_HAS_FLOAT16)
     libc.src.math.nextafterf16
     libc.src.math.nextdownf16
     # Temporarily disable nexttowardf16 on aarch64 because the conversion
-    # between _Float16 and long double will crash tsuki-11.  This is fixed in
-    # tsuki-12 and after: https://godbolt.org/z/8ceT9454c
+    # between _Float16 and long double will crash clang-11.  This is fixed in
+    # clang-12 and after: https://godbolt.org/z/8ceT9454c
     # libc.src.math.nexttowardf16
     libc.src.math.nextupf16
     libc.src.math.remainderf16

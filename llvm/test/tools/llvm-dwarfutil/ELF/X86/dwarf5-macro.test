@@ -4,7 +4,7 @@
 ## The %p/Inputs/dwarf5-macro.out test case created using
 ## following source files and compilation line:
 ##
-## tsuki++ main.cpp foo.cpp bar.cpp -fdebug-macro -gdwarf-5 -o dwarf5-macro.out
+## clang++ main.cpp foo.cpp bar.cpp -fdebug-macro -gdwarf-5 -o dwarf5-macro.out
 ##
 ## cat main.cpp
 ##
@@ -87,11 +87,11 @@
 #MACRO-NEXT: DW_MACRO_start_file - lineno: 0 filenum: 0
 #MACRO-NEXT: DW_MACRO_end_file
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __llvm__ 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki__ 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_major__ 14
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_minor__ 0
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_patchlevel__ 0
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_version__ "14.0.0 "
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang__ 1
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_major__ 14
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_minor__ 0
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_patchlevel__ 0
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_version__ "14.0.0 "
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC__ 4
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_MINOR__ 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_PATCHLEVEL__ 1
@@ -110,7 +110,7 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES 3
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OPENCL_MEMORY_SCOPE_SUB_GROUP 4
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __PRAGMA_REDEFINE_EXTNAME 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __VERSION__ "Ubuntu Tsuki 14.0.0"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __VERSION__ "Ubuntu Clang 14.0.0"
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GXX_EXPERIMENTAL_CXX0X__ 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OBJC_BOOL_IS_BOOL 0
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __cpp_rtti 199711L
@@ -149,8 +149,8 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GXX_RTTI 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __DEPRECATED 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __private_extern__ extern
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_literal_encoding__ "UTF-8"
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_wide_literal_encoding__ "UTF-32"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_literal_encoding__ "UTF-8"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_wide_literal_encoding__ "UTF-32"
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_LITTLE_ENDIAN__ 1234
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_BIG_ENDIAN__ 4321
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_PDP_ENDIAN__ 3412
@@ -416,16 +416,16 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __FINITE_MATH_ONLY__ 0
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_GNU_INLINE__ 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_TEST_AND_SET_TRUEVAL 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_BOOL_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR16_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR32_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_WCHAR_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_SHORT_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_INT_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_LONG_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_LLONG_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_POINTER_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_BOOL_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR16_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR32_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_WCHAR_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_SHORT_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_INT_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_LONG_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_LLONG_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_POINTER_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_BOOL_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_CHAR_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_CHAR16_T_LOCK_FREE 2
@@ -529,7 +529,7 @@
 #MACRO-NEXT:         DW_MACRO_undef_str{{[px]}} - lineno: 152 macro: __GLIBC_USE_DEPRECATED_SCANF
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 157 macro: __KERNEL_STRICT_NAMES
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 168 macro: __GNUC_PREREQ(maj,min) ((__GNUC__ << 16) + __GNUC_MINOR__ >= ((maj) << 16) + (min))
-#MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 179 macro: __glibc_tsuki_prereq(maj,min) ((__tsuki_major__ << 16) + __tsuki_minor__ >= ((maj) << 16) + (min))
+#MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 179 macro: __glibc_clang_prereq(maj,min) ((__clang_major__ << 16) + __clang_minor__ >= ((maj) << 16) + (min))
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 186 macro: __GLIBC_USE(F) __GLIBC_USE_ ## F
 #MACRO-NEXT:         DW_MACRO_undef_str{{[px]}} - lineno: 201 macro: _ISOC95_SOURCE
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 202 macro: _ISOC95_SOURCE 1
@@ -966,11 +966,11 @@
 #MACRO-NEXT:   DW_MACRO_end_file
 #MACRO-NEXT: DW_MACRO_end_file
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __llvm__ 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki__ 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_major__ 14
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_minor__ 0
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_patchlevel__ 0
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_version__ "14.0.0 "
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang__ 1
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_major__ 14
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_minor__ 0
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_patchlevel__ 0
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_version__ "14.0.0 "
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC__ 4
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_MINOR__ 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_PATCHLEVEL__ 1
@@ -989,7 +989,7 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES 3
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OPENCL_MEMORY_SCOPE_SUB_GROUP 4
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __PRAGMA_REDEFINE_EXTNAME 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __VERSION__ "Ubuntu Tsuki 14.0.0"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __VERSION__ "Ubuntu Clang 14.0.0"
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GXX_EXPERIMENTAL_CXX0X__ 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OBJC_BOOL_IS_BOOL 0
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __cpp_rtti 199711L
@@ -1028,8 +1028,8 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GXX_RTTI 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __DEPRECATED 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __private_extern__ extern
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_literal_encoding__ "UTF-8"
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_wide_literal_encoding__ "UTF-32"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_literal_encoding__ "UTF-8"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_wide_literal_encoding__ "UTF-32"
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_LITTLE_ENDIAN__ 1234
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_BIG_ENDIAN__ 4321
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_PDP_ENDIAN__ 3412
@@ -1295,16 +1295,16 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __FINITE_MATH_ONLY__ 0
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_GNU_INLINE__ 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_TEST_AND_SET_TRUEVAL 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_BOOL_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR16_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR32_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_WCHAR_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_SHORT_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_INT_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_LONG_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_LLONG_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_POINTER_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_BOOL_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR16_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR32_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_WCHAR_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_SHORT_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_INT_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_LONG_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_LLONG_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_POINTER_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_BOOL_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_CHAR_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_CHAR16_T_LOCK_FREE 2
@@ -1408,7 +1408,7 @@
 #MACRO-NEXT:         DW_MACRO_undef_str{{[px]}} - lineno: 152 macro: __GLIBC_USE_DEPRECATED_SCANF
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 157 macro: __KERNEL_STRICT_NAMES
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 168 macro: __GNUC_PREREQ(maj,min) ((__GNUC__ << 16) + __GNUC_MINOR__ >= ((maj) << 16) + (min))
-#MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 179 macro: __glibc_tsuki_prereq(maj,min) ((__tsuki_major__ << 16) + __tsuki_minor__ >= ((maj) << 16) + (min))
+#MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 179 macro: __glibc_clang_prereq(maj,min) ((__clang_major__ << 16) + __clang_minor__ >= ((maj) << 16) + (min))
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 186 macro: __GLIBC_USE(F) __GLIBC_USE_ ## F
 #MACRO-NEXT:         DW_MACRO_undef_str{{[px]}} - lineno: 201 macro: _ISOC95_SOURCE
 #MACRO-NEXT:         DW_MACRO_define_str{{[px]}} - lineno: 202 macro: _ISOC95_SOURCE 1
@@ -1845,11 +1845,11 @@
 #MACRO-NEXT:   DW_MACRO_end_file
 #MACRO-NEXT: DW_MACRO_end_file
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __llvm__ 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki__ 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_major__ 14
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_minor__ 0
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_patchlevel__ 0
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_version__ "14.0.0 "
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang__ 1
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_major__ 14
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_minor__ 0
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_patchlevel__ 0
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_version__ "14.0.0 "
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC__ 4
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_MINOR__ 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_PATCHLEVEL__ 1
@@ -1868,7 +1868,7 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES 3
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OPENCL_MEMORY_SCOPE_SUB_GROUP 4
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __PRAGMA_REDEFINE_EXTNAME 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __VERSION__ "Ubuntu Tsuki 14.0.0"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __VERSION__ "Ubuntu Clang 14.0.0"
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GXX_EXPERIMENTAL_CXX0X__ 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __OBJC_BOOL_IS_BOOL 0
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __cpp_rtti 199711L
@@ -1907,8 +1907,8 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GXX_RTTI 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __DEPRECATED 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __private_extern__ extern
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_literal_encoding__ "UTF-8"
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __tsuki_wide_literal_encoding__ "UTF-32"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_literal_encoding__ "UTF-8"
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __clang_wide_literal_encoding__ "UTF-32"
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_LITTLE_ENDIAN__ 1234
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_BIG_ENDIAN__ 4321
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __ORDER_PDP_ENDIAN__ 3412
@@ -2174,16 +2174,16 @@
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __FINITE_MATH_ONLY__ 0
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GNUC_GNU_INLINE__ 1
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_TEST_AND_SET_TRUEVAL 1
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_BOOL_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR16_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_CHAR32_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_WCHAR_T_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_SHORT_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_INT_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_LONG_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_LLONG_LOCK_FREE 2
-#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __TSUKI_ATOMIC_POINTER_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_BOOL_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR16_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_CHAR32_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_WCHAR_T_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_SHORT_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_INT_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_LONG_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_LLONG_LOCK_FREE 2
+#MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __CLANG_ATOMIC_POINTER_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_BOOL_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_CHAR_LOCK_FREE 2
 #MACRO-NEXT: DW_MACRO_define_str{{[px]}} - lineno: 0 macro: __GCC_ATOMIC_CHAR16_T_LOCK_FREE 2

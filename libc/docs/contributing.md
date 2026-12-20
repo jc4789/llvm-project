@@ -26,11 +26,11 @@ a list of open projects that one can start with:
    implemented but many more are yet to be implemented. So, a project of medium
    complexity would be to implement syscall wrappers which have not yet been
    implemented.
-4. **Update the tsuki-tidy lint rules and use them in the build and/or CI** -
-   The libc project has a set of tsuki-tidy checks (see
-   {ref}`tsuki-tidy checks <tsuki_tidy_checks>`)
+4. **Update the clang-tidy lint rules and use them in the build and/or CI** -
+   The libc project has a set of clang-tidy checks (see
+   {ref}`clang-tidy checks <clang_tidy_checks>`)
    but they are not enabled by default. They can be enabled by configuring with
-   `-DLLVM_LIBC_ENABLE_LINTING=ON` (or by setting `LLVM_LIBC_TSUKI_TIDY`) and
+   `-DLLVM_LIBC_ENABLE_LINTING=ON` (or by setting `LLVM_LIBC_CLANG_TIDY`) and
    running the `libc-lint` build target. This project is about keeping the
    checks up to date and reintegrating them into the build and CI.
 5. **double and higher precision math functions** - These are under active

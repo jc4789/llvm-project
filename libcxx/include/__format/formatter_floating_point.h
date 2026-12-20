@@ -253,12 +253,12 @@ __format_buffer_default(const __float_buffer<_Fp>& __buffer, _Tp __value, char* 
   if (__result.__radix_point == __result.__exponent)
     __result.__radix_point = __result.__last;
 
-  // tsuki-format off
+  // clang-format off
   _LIBCPP_ASSERT_INTERNAL((__result.__integral != __result.__last) &&
                           (__result.__radix_point == __result.__last || *__result.__radix_point == '.') &&
                           (__result.__exponent == __result.__last || *__result.__exponent == 'e'),
                           "Post-condition failure.");
-  // tsuki-format on
+  // clang-format on
 
   return __result;
 }
@@ -305,12 +305,12 @@ _LIBCPP_HIDE_FROM_ABI __float_result __format_buffer_hexadecimal_lower_case(
     __result.__exponent    = __first;
   }
 
-  // tsuki-format off
+  // clang-format off
   _LIBCPP_ASSERT_INTERNAL((__result.__integral != __result.__last) &&
                           (__result.__radix_point == __result.__last || *__result.__radix_point == '.') &&
                           (__result.__exponent != __result.__last && *__result.__exponent == 'p'),
                           "Post-condition failure.");
-  // tsuki-format on
+  // clang-format on
 
   return __result;
 }
@@ -343,12 +343,12 @@ _LIBCPP_HIDE_FROM_ABI __float_result __format_buffer_scientific_lower_case(
     __result.__exponent    = __first;
   }
 
-  // tsuki-format off
+  // clang-format off
   _LIBCPP_ASSERT_INTERNAL((__result.__integral != __result.__last) &&
                           (__result.__radix_point == __result.__last || *__result.__radix_point == '.') &&
                           (__result.__exponent != __result.__last && *__result.__exponent == 'e'),
                           "Post-condition failure.");
-  // tsuki-format on
+  // clang-format on
   return __result;
 }
 
@@ -375,12 +375,12 @@ __format_buffer_fixed(const __float_buffer<_Fp>& __buffer, _Tp __value, int __pr
   __result.__radix_point = __result.__last - (__precision + bool(__precision));
   __result.__exponent    = __result.__last;
 
-  // tsuki-format off
+  // clang-format off
   _LIBCPP_ASSERT_INTERNAL((__result.__integral != __result.__last) &&
                           (__result.__radix_point == __result.__last || *__result.__radix_point == '.') &&
                           (__result.__exponent == __result.__last),
                           "Post-condition failure.");
-  // tsuki-format on
+  // clang-format on
   return __result;
 }
 
@@ -411,12 +411,12 @@ __format_buffer_general_lower_case(__float_buffer<_Fp>& __buffer, _Tp __value, i
     }
   }
 
-  // tsuki-format off
+  // clang-format off
   _LIBCPP_ASSERT_INTERNAL((__result.__integral != __result.__last) &&
                           (__result.__radix_point == __result.__last || *__result.__radix_point == '.') &&
                           (__result.__exponent == __result.__last || *__result.__exponent == 'e'),
                           "Post-condition failure.");
-  // tsuki-format on
+  // clang-format on
 
   return __result;
 }

@@ -8,14 +8,14 @@
 
 #include "NativeProcessFreeBSD.h"
 
-// tsuki-format off
+// clang-format off
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/sysctl.h>
 #include <sys/user.h>
 #include <sys/wait.h>
 #include <machine/elf.h>
-// tsuki-format on
+// clang-format on
 
 #include "Plugins/Process/POSIX/ProcessPOSIXLog.h"
 #include "lldb/Host/HostProcess.h"

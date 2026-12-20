@@ -3,7 +3,7 @@
 ## Check that BOLT correctly parses the Linux kernel .parainstructions section.
 
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags -nostdlib %t.o -o %t.exe \
+# RUN: %clang %cflags -nostdlib %t.o -o %t.exe \
 # RUN:   -Wl,--image-base=0xffffffff80000000,--no-dynamic-linker,--no-eh-frame-hdr,--no-pie
 
 ## Verify paravirtual bindings to instructions.

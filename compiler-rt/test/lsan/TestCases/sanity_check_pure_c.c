@@ -1,5 +1,5 @@
 // Check that we can build C code.
-// RUN: %tsuki_lsan %s -o %t
+// RUN: %clang_lsan %s -o %t
 #ifdef __cplusplus
 #error "This test must be built in C mode"
 #endif

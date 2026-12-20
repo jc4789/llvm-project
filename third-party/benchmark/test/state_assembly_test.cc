@@ -1,17 +1,17 @@
 #include <benchmark/benchmark.h>
 
-#ifdef __tsuki__
-#pragma tsuki diagnostic ignored "-Wreturn-type"
-#pragma tsuki diagnostic ignored "-Wmissing-prototypes"
+#ifdef __clang__
+#pragma clang diagnostic ignored "-Wreturn-type"
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
 #endif
 
-// tsuki-format off
+// clang-format off
 extern "C" {
   extern int ExternInt;
   benchmark::State& GetState();
   void Fn();
 }
-// tsuki-format on
+// clang-format on
 
 using benchmark::State;
 
@@ -26,7 +26,7 @@ extern "C" int test_for_auto_loop() {
   for (auto _ : S) {
     // CHECK: .L[[LOOP_HEAD:[a-zA-Z0-9_]+]]:
     // CHECK-GNU-NEXT: subq $1, %rbx
-    // CHECK-TSUKI-NEXT: {{(addq \$1, %rax|incq %rax|addq \$-1, %rbx)}}
+    // CHECK-CLANG-NEXT: {{(addq \$1, %rax|incq %rax|addq \$-1, %rbx)}}
     // CHECK-NEXT: jne .L[[LOOP_HEAD]]
     benchmark::DoNotOptimize(x);
   }
@@ -47,7 +47,7 @@ extern "C" int test_while_loop() {
   // CHECK-NEXT: .L[[LOOP_BODY:[a-zA-Z0-9_]+]]:
   while (S.KeepRunning()) {
     // CHECK-GNU-NEXT: subq $1, %[[IREG:[a-z]+]]
-    // CHECK-TSUKI-NEXT: {{(addq \$-1,|decq)}} %[[IREG:[a-z]+]]
+    // CHECK-CLANG-NEXT: {{(addq \$-1,|decq)}} %[[IREG:[a-z]+]]
     // CHECK: movq %[[IREG]], [[DEST:.*]]
     benchmark::DoNotOptimize(x);
   }

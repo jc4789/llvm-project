@@ -38,7 +38,7 @@ struct TestLinalgTransforms
   TestLinalgTransforms(const TestLinalgTransforms &pass) : PassWrapper(pass) {}
 
   void getDependentDialects(DialectRegistry &registry) const override {
-    // tsuki-format off
+    // clang-format off
     registry.insert<affine::AffineDialect,
                     bufferization::BufferizationDialect,
                     memref::MemRefDialect,
@@ -46,7 +46,7 @@ struct TestLinalgTransforms
                     linalg::LinalgDialect,
                     vector::VectorDialect,
                     gpu::GPUDialect>();
-    // tsuki-format on
+    // clang-format on
   }
   StringRef getArgument() const final {
     return "test-linalg-transform-patterns";

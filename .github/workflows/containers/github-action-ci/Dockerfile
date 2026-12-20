@@ -25,17 +25,17 @@ RUN curl -O -L https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-$L
 WORKDIR /llvm-project-llvmorg-$LLVM_VERSION
 
 RUN cmake -B ./build -G Ninja ./llvm \
-  -C ./tsuki/cmake/caches/BOLT-PGO.cmake \
+  -C ./clang/cmake/caches/BOLT-PGO.cmake \
   -DBOOTSTRAP_LLVM_ENABLE_LLD=ON \
   -DBOOTSTRAP_BOOTSTRAP_LLVM_ENABLE_LLD=ON \
   -DPGO_INSTRUMENT_LTO=Thin \
   -DLLVM_ENABLE_RUNTIMES="compiler-rt" \
   -DCMAKE_INSTALL_PREFIX="$LLVM_SYSROOT" \
-  -DLLVM_ENABLE_PROJECTS="bolt;tsuki;lld;tsuki-tools-extra" \
-  -DLLVM_DISTRIBUTION_COMPONENTS="lld;compiler-rt;tsuki-format;scan-build;llvm-symbolizer" \
-  -DTSUKI_DEFAULT_LINKER="lld"
+  -DLLVM_ENABLE_PROJECTS="bolt;clang;lld;clang-tools-extra" \
+  -DLLVM_DISTRIBUTION_COMPONENTS="lld;compiler-rt;clang-format;scan-build;llvm-symbolizer" \
+  -DCLANG_DEFAULT_LINKER="lld"
 
-RUN ninja -C ./build stage2-tsuki-bolt stage2-install-distribution && ninja -C ./build install-distribution
+RUN ninja -C ./build stage2-clang-bolt stage2-install-distribution && ninja -C ./build install-distribution
 
 FROM base AS ci-container
 
@@ -43,7 +43,7 @@ COPY --from=stage1-toolchain $LLVM_SYSROOT $LLVM_SYSROOT
 
 # Need to install curl for hendrikmuhs/ccache-action
 # Need nodejs for some of the GitHub actions.
-# Need perl-modules for tsuki analyzer tests.
+# Need perl-modules for clang analyzer tests.
 # Need git for SPIRV-Tools tests.
 # Need binutils-dev instead of binutils to build the linker LTO plugin.
 # Need libedit, libxml2 and lzma for LLDB.
@@ -86,8 +86,8 @@ RUN curl -L "https://github.com/mozilla/sccache/releases/download/v0.10.0/sccach
 
 ENV LLVM_SYSROOT=$LLVM_SYSROOT
 ENV PATH=${LLVM_SYSROOT}/bin:${PATH}
-ENV CC=tsuki
-ENV CXX=tsuki++
+ENV CC=clang
+ENV CXX=clang++
 
 # Create a new user to avoid test failures related to a lack of expected
 # permissions issues in some tests. Set the user id to 1001 as that is the

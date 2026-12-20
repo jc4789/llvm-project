@@ -28,7 +28,7 @@ define void @load_offset_i32(i32 %idx) {
   ;; In[0].v[idx];
   ;
   ; Here we use a GEP to access the vector, even though that isn't necessarily
-  ; what the tsuki frontend will codegen.
+  ; what the clang frontend will codegen.
   ;
   ; CHECK: [[MUL:%.*]] = mul i32 %idx, 4
   ; CHECK: [[ADD:%.*]] = add i32 [[MUL]], 8
@@ -45,7 +45,7 @@ define void @load_offset_i32(i32 %idx) {
   ;; StructuredBuffer<S> In;
   ;; In[0].v[idx];
   ;
-  ; This matches tsuki's codegen, using extractelement rather than a gep.
+  ; This matches clang's codegen, using extractelement rather than a gep.
   ;
   ; CHECK: [[LOAD:%.*]] = call { <4 x i32>, i1 } @llvm.dx.resource.load.rawbuffer.v4i32.tdx.RawBuffer_s_struct.Ss_0_0t(target("dx.RawBuffer", %struct.S, 0, 0) %buffer, i32 0, i32 8)
   ; CHECK: [[VEC:%.*]] = extractvalue { <4 x i32>, i1 } [[LOAD]], 0

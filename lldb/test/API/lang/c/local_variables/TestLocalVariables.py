@@ -1,6 +1,6 @@
 """Show local variables and check that they can be inspected.
 
-This test was added after we made a change in tsuki to normalize
+This test was added after we made a change in clang to normalize
 DW_OP_constu(X < 32) to DW_OP_litX which broke the debugger because
 it didn't read the value as an unsigned.
 """

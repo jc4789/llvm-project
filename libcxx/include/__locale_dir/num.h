@@ -94,7 +94,7 @@ struct __num_get : protected __num_get_base {
     if constexpr (is_same<_CharT, char>::value) {
       // TODO(LLVM 24): This can be removed, since -Wpsabi doesn't warn on [[gnu::always_inline]] functions anymore.
       _LIBCPP_DIAGNOSTIC_PUSH
-      _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wpsabi")
+      _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wpsabi")
       using __vec   = __simd_vector<char, 32>;
       __vec __cmp   = std::__partial_load<__vec, __int_chr_cnt>(__atoms);
       auto __res    = __vec(__val) == __cmp;
@@ -943,7 +943,7 @@ _LIBCPP_HIDE_FROM_ABI inline _OutputIterator num_put<_CharT, _OutputIterator>::_
   char* __nb = __nar;
   int __nc;
   _LIBCPP_DIAGNOSTIC_PUSH
-  _LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
+  _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
   if (__specify_precision)
     __nc = __locale::__snprintf(__nb, __nbuf, _LIBCPP_GET_C_LOCALE, __fmt, (int)__iob.precision(), __v);

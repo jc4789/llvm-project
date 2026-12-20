@@ -789,7 +789,7 @@ namespace {
 //
 // Note that while types like images, samplers and events are by the ABI encoded
 // using <class-enum-type> production rule they're not used for substitution
-// because tsuki consider them as builtin types.
+// because clang consider them as builtin types.
 //
 // DvNN_ type is GCC extension for vectors and is a subject for the
 // substitution.

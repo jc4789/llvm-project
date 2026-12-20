@@ -112,7 +112,7 @@ struct FormatMessage {
 };
 
 // This declaration is logically private to class FormatValidator.
-// It is placed here to work around a tsuki compilation problem.
+// It is placed here to work around a clang compilation problem.
 ENUM_CLASS(TokenKind, None, A, AT, B, BN, BZ, D, DC, DP, DT, E, EN, ES, EX, F,
     G, I, L, LZ, LZP, LZS, O, P, RC, RD, RN, RP, RU, RZ, S, SP, SS, T, TL, TR,
     X, Z, Colon, Slash,

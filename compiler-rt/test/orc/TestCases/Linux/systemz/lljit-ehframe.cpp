@@ -1,4 +1,4 @@
-// RUN: %tsukixx -fPIC -emit-llvm -c -o %t %s
+// RUN: %clangxx -fPIC -emit-llvm -c -o %t %s
 // RUN: %lli_orc_jitlink -relocation-model=pic %t | FileCheck %s
 
 // CHECK: catch

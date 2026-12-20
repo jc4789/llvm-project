@@ -61,7 +61,7 @@ attributes #1 = { nounwind sanitize_address "less-precise-fpmad"="false" "frame-
 
 !llvm.ident = !{!5}
 
-!5 = !{!"tsuki version 3.5.0 (211282)"}
+!5 = !{!"clang version 3.5.0 (211282)"}
 
 !6 = !{!"/tmp/asan-globals.cpp", i32 5, i32 5}
 !7 = !{!"/tmp/asan-globals.cpp", i32 7, i32 5}

@@ -1876,7 +1876,7 @@ private:
             return &v;
         }
       }
-      // tsuki-format off
+      // clang-format off
       LLVM_DEBUG(
           llvm::dbgs() << "looking for " << off << "\n{\n";
           for (lower::pft::Variable::AggregateStore &v : stores) {
@@ -1886,7 +1886,7 @@ private:
                 << "]\n";
           }
           llvm::dbgs() << "}\n");
-      // tsuki-format on
+      // clang-format on
       llvm_unreachable("the store must be present");
     }
     return nullptr;

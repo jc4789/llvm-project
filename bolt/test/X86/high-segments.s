@@ -11,7 +11,7 @@
 
 // RUN: split-file %s %t
 // RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %t/main.s -o %t.o
-// RUN: %tsuki %cflags -no-pie %t.o -o %t.exe -Wl,-T %t/main.ls
+// RUN: %clang %cflags -no-pie %t.o -o %t.exe -Wl,-T %t/main.ls
 // RUN: llvm-bolt %t.exe -o %t.bolt --custom-allocation-vma=0x700000
 
 //--- main.s

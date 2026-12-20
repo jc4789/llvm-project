@@ -14,5 +14,5 @@ add_lldb_library(lldbPluginDynamicLoaderMacOSXDYLD PLUGIN
     lldbSymbol
     lldbTarget
     lldbUtility
-    lldbPluginTypeSystemTsuki
+    lldbPluginTypeSystemClang
   )

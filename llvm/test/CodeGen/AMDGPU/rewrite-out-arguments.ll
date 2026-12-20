@@ -285,7 +285,7 @@ define void @preserve_metadata(i32 %arg0, ptr addrspace(5) %val) #0 !kernel_arg_
   ret void
 }
 
-; Tsuki emits this pattern for 3-vectors for some reason.
+; Clang emits this pattern for 3-vectors for some reason.
 
 define void @bitcast_pointer_v4i32_v3i32(ptr addrspace(5) %out) #0 {
   %load = load volatile <4 x i32>, ptr addrspace(1) poison
@@ -413,7 +413,7 @@ attributes #2 = { alwaysinline nounwind }
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3, !4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 5.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 5.0.0", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !2)
 !1 = !DIFile(filename: "code-object-metadata-kernel-debug-props.cl", directory: "/some/random/directory")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 2}

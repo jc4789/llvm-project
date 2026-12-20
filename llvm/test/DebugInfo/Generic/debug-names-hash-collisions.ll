@@ -4,7 +4,7 @@
 ; RUN: llvm-dwarfdump -debug-names -verify %t | FileCheck --check-prefix=VERIFY %s
 
 ; Generated from the following C code using
-; tsuki -S -emit-llvm -g col.c
+; clang -S -emit-llvm -g col.c
 ;
 ; These names were carefully chosen to cause hash collisions. Each type-variable
 ; pair will hash to the same value. The also happen to demonstrate a flaw in the
@@ -72,7 +72,7 @@
 
 !0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())
 !1 = distinct !DIGlobalVariable(name: "_ZN4lldb7SBBlockC1ERKS0_", scope: !2, file: !3, line: 1, type: !19, isLocal: false, isDefinition: true)
-!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "tsuki version 7.0.0 (trunk 325496) (llvm/trunk 325732)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
+!2 = distinct !DICompileUnit(language: DW_LANG_C99, file: !3, producer: "clang version 7.0.0 (trunk 325496) (llvm/trunk 325732)", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug, enums: !4, globals: !5)
 !3 = !DIFile(filename: "/tmp/col.c", directory: "/tmp")
 !4 = !{}
 !5 = !{!0, !6, !10, !13, !16}
@@ -93,4 +93,4 @@
 !20 = !{i32 2, !"Dwarf Version", i32 4}
 !21 = !{i32 2, !"Debug Info Version", i32 3}
 !22 = !{i32 1, !"wchar_size", i32 4}
-!23 = !{!"tsuki version 7.0.0 (trunk 325496) (llvm/trunk 325732)"}
+!23 = !{!"clang version 7.0.0 (trunk 325496) (llvm/trunk 325732)"}

@@ -26,7 +26,7 @@ template("unittest") {
     # Common settings for all unit tests.
     # Unit test binaries shouldn't go right in out/gn/bin, for two reasons:
     # 1. That's where production binaries go.
-    # 2. The CMake build doesn't put the unit tests of all projects (tsuki,
+    # 2. The CMake build doesn't put the unit tests of all projects (clang,
     #    lld,...) in one directory, so it's not guaranteed that there won't
     #    be name collisions between test binaries from separate projects.
     # Each lit suite takes an foo_obj_root parameter and puts temporary files
@@ -37,8 +37,8 @@ template("unittest") {
     # constraints that test binaries of different projects should go in
     # different folders, and that it's not too difficult to manually
     # run the unit test binary if necessary. Using target_out_dir here
-    # means that //tsuki/unittests/Format gets its binary in
-    # out/gn/obj/tsuki/unittests/Format/FormatTests, which seems fine.
+    # means that //clang/unittests/Format gets its binary in
+    # out/gn/obj/clang/unittests/Format/FormatTests, which seems fine.
     #
     # If you change output_dir here, look through
     # `git grep target_out_dir '*/unittests/*'` and update those too.

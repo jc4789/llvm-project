@@ -71,18 +71,18 @@ extra_link_flags = []
 if config.target_os in ["Linux"]:
     extra_link_flags += ["-ldl"]
 
-tsuki_cflags = config.debug_info_flags + tool_cflags + [config.target_cflags]
-tsuki_cflags += ["-I%s" % os.path.dirname(os.path.dirname(__file__))]
-tsuki_cflags += extra_link_flags
-tsuki_cxxflags = config.cxx_mode_flags + tsuki_cflags
+clang_cflags = config.debug_info_flags + tool_cflags + [config.target_cflags]
+clang_cflags += ["-I%s" % os.path.dirname(os.path.dirname(__file__))]
+clang_cflags += extra_link_flags
+clang_cxxflags = config.cxx_mode_flags + clang_cflags
 
 
 def build_invocation(compile_flags):
-    return " " + " ".join([config.tsuki] + compile_flags) + " "
+    return " " + " ".join([config.clang] + compile_flags) + " "
 
 
-config.substitutions.append(("%tsuki ", build_invocation(tsuki_cflags)))
-config.substitutions.append(("%tsukixx ", build_invocation(tsuki_cxxflags)))
+config.substitutions.append(("%clang ", build_invocation(clang_cflags)))
+config.substitutions.append(("%clangxx ", build_invocation(clang_cxxflags)))
 config.substitutions.append(("%collect_stack_traces", collect_stack_traces))
 config.substitutions.append(("%tool_name", config.tool_name))
 config.substitutions.append(("%tool_options", tool_options))

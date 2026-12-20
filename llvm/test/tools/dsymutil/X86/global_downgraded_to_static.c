@@ -6,10 +6,10 @@
 // RUN: %p/../Inputs/global_downgraded_to_static.x86_64 2>&1 | FileCheck %s
 //
 //  To build:
-//    tsuki -g -c -DFILE1 global_downgraded_to_static.c -o 1.o
-//    tsuki -g -c -DFILE2 global_downgraded_to_static.c -o 2.o
+//    clang -g -c -DFILE1 global_downgraded_to_static.c -o 1.o
+//    clang -g -c -DFILE2 global_downgraded_to_static.c -o 2.o
 //    ld -r -exported_symbol _foo 1.o -o 1.r.o
-//    tsuki 1.r.o 2.o -o global_downgraded_to_static.x86_64
+//    clang 1.r.o 2.o -o global_downgraded_to_static.x86_64
 
 #if defined(FILE1)
 int global_to_become_static = 42;

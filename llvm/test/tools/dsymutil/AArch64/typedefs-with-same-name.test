@@ -26,7 +26,7 @@
 #   template <typename T> struct Foo;
 #   typedef Foo<int> BarInt;
 #   template <typename T>
-#   struct [[tsuki::preferred_name(BarInt)]] Foo{};
+#   struct [[clang::preferred_name(BarInt)]] Foo{};
 #   int main() {
 #     BarInt barInt;
 #     return 0;
@@ -34,11 +34,11 @@
 #
 # Compile with:
 #
-#   $ tsuki++ -g -O0 -c typedefs-with-same-name.cpp -o typedefs-with-same-name.o
+#   $ clang++ -g -O0 -c typedefs-with-same-name.cpp -o typedefs-with-same-name.o
 #
 # To generate the debug map:
 #
-#   $ tsuki++ typedefs-with-same-name.o -o typedefs-with-same-name
+#   $ clang++ typedefs-with-same-name.o -o typedefs-with-same-name
 #   $ dsymutil -dump-debug-map typedefs-with-same-name
 
 ---

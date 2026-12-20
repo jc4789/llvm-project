@@ -12,7 +12,7 @@
 ## - Create a copy of Inputs/src/unreachable.cpp
 ## - Simplify bar(), focus on throw an exception
 ## - Create the second switch case in foo() to have multiple landing pads
-## - Compile with tsuki++ to .s
+## - Compile with clang++ to .s
 ## - Move landing pad code from foo to foo.cold.1
 ## - Ensure that all landing pads can be reached normally
 ##
@@ -24,7 +24,7 @@
 
 # REQUIRES: system-linux
 # RUN: llvm-mc -filetype=obj -triple x86_64-unknown-unknown %s -o %t.o
-# RUN: %tsuki++ %cxxflags %t.o -o %t.exe -Wl,-q
+# RUN: %clang++ %cxxflags %t.o -o %t.exe -Wl,-q
 # RUN: llvm-bolt -v=3 %t.exe -o %t.out 2>&1 | FileCheck %s
 
 # CHECK: BOLT-WARNING: Ignoring foo

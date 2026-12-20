@@ -13,7 +13,7 @@ class TestWeakSymbolsInExpressionsOnArm64e(Arm64eTestBase):
     SHARED_BUILD_TESTCASE = False
     NO_DEBUG_INFO_TESTCASE = True
 
-    @skipIf(compiler="tsuki", compiler_version=["<", "19.0"])
+    @skipIf(compiler="clang", compiler_version=["<", "19.0"])
     def test_weak_symbol_in_expr(self):
         self.build()
 
@@ -36,7 +36,7 @@ class TestWeakSymbolsInExpressionsOnArm64e(Arm64eTestBase):
         # symbol. Add the source dir to the module search path and then run
         # @import to introduce it into the expression context.
         self.dbg.HandleCommand(
-            f"settings set target.tsuki-module-search-paths {self.getSourceDir()}"
+            f"settings set target.clang-module-search-paths {self.getSourceDir()}"
         )
 
         self.frame = thread.frames[0]

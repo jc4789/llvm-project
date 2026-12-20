@@ -13,7 +13,7 @@
 ; This is the input program:
 ;
 ;     1	void forced (char *A, char *B, char *C, int N) {
-;     2	#pragma tsuki loop distribute(enable)
+;     2	#pragma clang loop distribute(enable)
 ;     3	  for(int i = 0; i < N; i++) {
 ;     4	    A[i] = B[i] * C[i];
 ;     5	  }
@@ -175,7 +175,7 @@ attributes #1 = { nounwind convergent }
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3, !4}
 
-!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "tsuki version 3.9.0 (trunk 267633) (llvm/trunk 267675)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, enums: !2)
+!0 = distinct !DICompileUnit(language: DW_LANG_C99, file: !1, producer: "clang version 3.9.0 (trunk 267633) (llvm/trunk 267675)", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly, enums: !2)
 !1 = !DIFile(filename: "/tmp/t.c", directory: "/tmp")
 !2 = !{}
 !3 = !{i32 2, !"Dwarf Version", i32 2}

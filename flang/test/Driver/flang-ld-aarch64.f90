@@ -6,4 +6,4 @@
 ! CHECK-LABEL:  "{{.*}}ld{{(\.exe)?}}"
 ! CHECK-SAME: "-lflang_rt.runtime" "-lm"
 ! CHECK-SAME: "-lgcc" "--as-needed" "-lgcc_s" "--no-as-needed"
-! CHECK-SAME: "--as-needed" "{{.*}}{{\\|/}}libtsuki_rt.builtins.a" "--no-as-needed"
+! CHECK-SAME: "--as-needed" "{{.*}}{{\\|/}}libclang_rt.builtins.a" "--no-as-needed"

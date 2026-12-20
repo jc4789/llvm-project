@@ -1,6 +1,6 @@
 ; RUN: not llc -mtriple=x86_64-unknown-unknown -relocation-model=pic %s -o /dev/null 2>&1 | FileCheck %s
 
-; Tests come from "tsuki/test/CodeGen/ms-inline-asm-variables.c"
+; Tests come from "clang/test/CodeGen/ms-inline-asm-variables.c"
 ;
 ; int gVar;
 ; void t1() {

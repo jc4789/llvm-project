@@ -496,7 +496,7 @@ def main():
 
   if not symbolizer_path:
     if 'ANDROID_BUILD_TOP' in os.environ:
-      s = os.path.join(os.environ['ANDROID_BUILD_TOP'], 'prebuilts/tsuki/host/linux-x86/llvm-binutils-stable/llvm-symbolizer')
+      s = os.path.join(os.environ['ANDROID_BUILD_TOP'], 'prebuilts/clang/host/linux-x86/llvm-binutils-stable/llvm-symbolizer')
       if os.path.exists(s):
         symbolizer_path = s
 

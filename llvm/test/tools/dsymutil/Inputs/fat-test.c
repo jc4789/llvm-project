@@ -1,9 +1,9 @@
 /* Compile with:
-   tsuki -c -g -arch x86_64h -arch x86_64 -arch i386 fat-test.c
+   clang -c -g -arch x86_64h -arch x86_64 -arch i386 fat-test.c
    libtool -static -o libfat-test.a fat-test.o
 
    to generate a dylib instead:
-   tsuki -arch ...  -arch ... -arch ...  -dynamiclib fat-test.o -o fat-test.dylib
+   clang -arch ...  -arch ... -arch ...  -dynamiclib fat-test.o -o fat-test.dylib
 
    To reduce the size of the fat binary:
    lipo -thin i386 -o fat-test.i386.o fat-test.o 

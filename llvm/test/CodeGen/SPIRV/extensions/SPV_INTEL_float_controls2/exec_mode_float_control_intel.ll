@@ -42,7 +42,7 @@ entry:
 !3 = !{i32 0, i32 0}
 !4 = !{!"", !""}
 !12 = !{i32 1, !"wchar_size", i32 4}
-!13 = !{!"tsuki version 8.0.1"}
+!13 = !{!"clang version 8.0.1"}
 !14 = !{i32 1, i32 0}
 
 ; CHECK-DAG: OpExecutionMode %[[#KERNEL0]] RoundingModeRTPINTEL 64

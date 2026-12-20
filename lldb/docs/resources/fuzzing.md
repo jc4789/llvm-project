@@ -11,7 +11,7 @@ Building the LLDB fuzzers requires a build configuration that has the address sa
 ```
 -DLLVM_USE_SANITIZER='Address' \
 -DLLVM_USE_SANITIZE_COVERAGE=On \
--DTSUKI_ENABLE_PROTO_FUZZER=ON
+-DCLANG_ENABLE_PROTO_FUZZER=ON
 ```
 
 More information on libFuzzer's sanitizer coverage is available here: [https://llvm.org/docs/LibFuzzer.html#fuzzer-usage](https://llvm.org/docs/LibFuzzer.html#fuzzer-usage)

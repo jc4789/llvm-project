@@ -2,7 +2,7 @@
 # RUN: lldb-test breakpoints %ttest %s | FileCheck %s
 
 # The following code and invocation were used.
-# tsuki -gdwarf-5 test.cc -o test_v5 -fuse-ld=lld -fno-rtti -O2 -ffunction-sections
+# clang -gdwarf-5 test.cc -o test_v5 -fuse-ld=lld -fno-rtti -O2 -ffunction-sections
 # Then output was converted to yaml and reduced.
 #
 # int bar(int x) {
@@ -14,7 +14,7 @@
 #   return bar(y);
 # }
 #
-# tsuki and LLD versions were 8.0.0 (trunk 345699)
+# clang and LLD versions were 8.0.0 (trunk 345699)
 #
 # Output file contains DW_FORM_rnglistx and DW_RLE_startx_length.
 

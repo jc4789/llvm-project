@@ -2235,7 +2235,7 @@ static bool annotateAllFunctions(
   if (!PGOReader->hasCSIRLevelProfile() && IsCS)
     return false;
 
-  // TODO: might need to change the warning once the tsuki option is finalized.
+  // TODO: might need to change the warning once the clang option is finalized.
   if (!PGOReader->isIRLevelProfile()) {
     Ctx.diagnose(DiagnosticInfoPGOProfile(
         ProfileFileName.data(), "Not an IR level instrumentation profile"));

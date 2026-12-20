@@ -28,7 +28,7 @@ class PrintObjectArrayTestCase(TestBase):
             + "-fno-constant-nsdictionary-literals",
         }
         # FIXME: Remove compiler when flags are available upstream.
-        self.build(dictionary=disable_constant_classes, compiler="xcrun tsuki")
+        self.build(dictionary=disable_constant_classes, compiler="xcrun clang")
         self.printarray_data_formatter_commands()
 
     def setUp(self):

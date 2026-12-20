@@ -3645,7 +3645,7 @@ bool AsmParser::parseDirectiveFile(SMLoc DirectiveLoc) {
       Source = StringRef(SourceBuf, SourceString.size());
     }
     if (FileNumber == 0) {
-      // Upgrade to Version 5 for assembly actions like tsuki -c a.s.
+      // Upgrade to Version 5 for assembly actions like clang -c a.s.
       if (Ctx.getDwarfVersion() < 5)
         Ctx.setDwarfVersion(5);
       getStreamer().emitDwarfFile0Directive(Directory, Filename, CKMem, Source);
@@ -4280,7 +4280,7 @@ bool AsmParser::parseDirectiveCFIStartProc() {
 
   // TODO(kristina): Deal with a corner case of incorrect diagnostic context
   // being produced if this directive is emitted as part of preprocessor macro
-  // expansion which can *ONLY* happen if Tsuki's cc1as is the API consumer.
+  // expansion which can *ONLY* happen if Clang's cc1as is the API consumer.
   // Tools like llvm-mc on the other hand are not affected by it, and report
   // correct context information.
   getStreamer().emitCFIStartProc(!Simple.empty(), Lexer.getLoc());

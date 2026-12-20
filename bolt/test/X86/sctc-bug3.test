@@ -1,6 +1,6 @@
 ## Check that we don't accidentally optimize out a tail call.
 
-RUN: %tsuki %cflags %S/Inputs/sctc_bug3.s -o %t
+RUN: %clang %cflags %S/Inputs/sctc_bug3.s -o %t
 RUN: llvm-bolt %t -o %t.null --funcs=main --print-after-lowering \
 RUN:   --sequential-disassembly 2>&1 | FileCheck %s
 

@@ -1,4 +1,4 @@
-// RUN: %tsukixx_asan -O %s -o %t && %run %t
+// RUN: %clangxx_asan -O %s -o %t && %run %t
 
 // FIXME: merge this with the common longjmp test when we can run common
 // tests on Windows.

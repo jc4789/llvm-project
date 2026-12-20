@@ -1,7 +1,7 @@
 # Check that --print-sorted-by-order=<ascending/descending> option works properly in llvm-bolt
 #
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown %s -o %t.o
-# RUN: %tsuki %cflags -fPIC -pie %t.o -o %t.exe -nostdlib -Wl,-q
+# RUN: %clang %cflags -fPIC -pie %t.o -o %t.exe -nostdlib -Wl,-q
 # RUN: link_fdata %s %t.o %t.fdata
 # RUN: llvm-bolt %t.exe -o %t.bolt --print-sorted-by=all --print-sorted-by-order=ascending \
 # RUN:   --data %t.fdata | FileCheck %s -check-prefix=CHECK-ASCEND

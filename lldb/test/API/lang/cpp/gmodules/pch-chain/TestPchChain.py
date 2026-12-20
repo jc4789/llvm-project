@@ -1,7 +1,7 @@
 """
 Tests that we correctly track AST layout info
 (specifically alignment) when moving AST nodes
-between several TsukiASTImporter instances
+between several ClangASTImporter instances
 (in this case, from a pch chain to executable
 to expression AST).
 """

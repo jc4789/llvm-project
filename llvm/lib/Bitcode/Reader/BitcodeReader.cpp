@@ -6155,7 +6155,7 @@ Error BitcodeReader::parseFunctionBody(Function *F) {
         if (none_of(ConstraintInfo, IsLabelConstraint)) {
           // Upgrade explicit blockaddress arguments to label constraints.
           // Verify that the last arguments are blockaddress arguments that
-          // match the indirect destinations. Tsuki always generates callbr
+          // match the indirect destinations. Clang always generates callbr
           // in this form. We could support reordering with more effort.
           unsigned FirstBlockArg = Args.size() - IndirectDests.size();
           for (unsigned ArgNo = FirstBlockArg; ArgNo < Args.size(); ++ArgNo) {

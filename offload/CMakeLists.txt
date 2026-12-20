@@ -74,10 +74,10 @@ list(INSERT CMAKE_MODULE_PATH 0
   "${LLVM_COMMON_CMAKE_UTILS}/Modules"
   )
 
-set(OPENMP_TEST_C_COMPILER_default "${LLVM_TOOLS_BINARY_DIR}/tsuki${CMAKE_EXECUTABLE_SUFFIX}")
-set(OPENMP_TEST_CXX_COMPILER_default "${LLVM_TOOLS_BINARY_DIR}/tsuki++${CMAKE_EXECUTABLE_SUFFIX}")
+set(OPENMP_TEST_C_COMPILER_default "${LLVM_TOOLS_BINARY_DIR}/clang${CMAKE_EXECUTABLE_SUFFIX}")
+set(OPENMP_TEST_CXX_COMPILER_default "${LLVM_TOOLS_BINARY_DIR}/clang++${CMAKE_EXECUTABLE_SUFFIX}")
 set(OPENMP_TEST_Fortran_COMPILER_default "${LLVM_TOOLS_BINARY_DIR}/flang${CMAKE_EXECUTABLE_SUFFIX}")
-if (NOT TARGET "tsuki")
+if (NOT TARGET "clang")
   set(OPENMP_TEST_C_COMPILER_default "${CMAKE_C_COMPILER}")
   set(OPENMP_TEST_CXX_COMPILER_default "${CMAKE_CXX_COMPILER}")
 endif()
@@ -274,7 +274,7 @@ endif()
 # to test for working LTO. However, before CMake 3.24 this will test the
 # default linker and ignore options such as LLVM_ENABLE_LLD. As a result, CMake
 # would test whether LTO works with the default linker but build with another one.
-# In a typical scenario, libomptarget is compiled with the in-tree Tsuki, but
+# In a typical scenario, libomptarget is compiled with the in-tree Clang, but
 # linked with ld.gold, which requires the LLVMgold plugin, when it actually
 # would work with the lld linker (or also fail because the system lld is too old
 # to understand opaque pointers). Using gcc as the compiler would pass the test, but fail

@@ -5,7 +5,7 @@
 
 # RUN: llvm-mc -filetype=obj -triple aarch64-unknown-unknown \
 # RUN:   %s -o %t.o
-# RUN: %tsuki %cflags -fPIC -pie %t.o -o %t.exe -nostdlib \
+# RUN: %clang %cflags -fPIC -pie %t.o -o %t.exe -nostdlib \
 # RUN:    -fuse-ld=lld -Wl,--no-relax -Wl,-q
 # RUN: llvm-objcopy --remove-section .rela.mytext %t.exe
 # RUN: llvm-objdump -d -j .mytext %t.exe | \

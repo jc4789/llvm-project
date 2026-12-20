@@ -1360,7 +1360,7 @@ bool x86AssemblyInspectionEngine::AugmentUnwindPlanFromCallSite(
 
   // After a mid-function epilogue we will need to re-insert the original
   // unwind rules so unwinds work for the remainder of the function.  These
-  // aren't common with tsuki/gcc on x86 but it is possible.
+  // aren't common with clang/gcc on x86 but it is possible.
   bool reinstate_unwind_state = false;
 
   while (offset < size) {
@@ -1402,7 +1402,7 @@ bool x86AssemblyInspectionEngine::AugmentUnwindPlanFromCallSite(
 
     if (row_id == 0) {
       // If we are here, compiler didn't generate CFI for prologue. This won't
-      // happen to GCC or tsuki. In this case, bail out directly.
+      // happen to GCC or clang. In this case, bail out directly.
       return false;
     }
 

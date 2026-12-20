@@ -50,7 +50,7 @@ int main(int, char**)
         // expected-error@optional:* 1+ {{cannot form a reference to 'void'}}
         optional<const void> opt4;
     }
-    // FIXME these are garbage diagnostics that Tsuki should not produce
+    // FIXME these are garbage diagnostics that Clang should not produce
     // expected-error@optional:* 0+ {{is not a base class}}
 
   return 0;

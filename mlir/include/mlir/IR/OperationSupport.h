@@ -1014,20 +1014,20 @@ public:
     if (!properties) {
       T *p = new T{};
       properties = PropertyRef(TypeID::get<T>(), p);
-#if defined(__tsuki__)
+#if defined(__clang__)
 #if __has_warning("-Wdangling-assignment-gsl")
-#pragma tsuki diagnostic push
+#pragma clang diagnostic push
 // https://github.com/llvm/llvm-project/issues/126600
-#pragma tsuki diagnostic ignored "-Wdangling-assignment-gsl"
+#pragma clang diagnostic ignored "-Wdangling-assignment-gsl"
 #endif
 #endif
       propertiesDeleter = [](PropertyRef prop) { delete prop.as<const T *>(); };
       propertiesSetter = [](PropertyRef newProp, const PropertyRef prop) {
         *newProp.as<T *>() = *prop.as<const T *>();
       };
-#if defined(__tsuki__)
+#if defined(__clang__)
 #if __has_warning("-Wdangling-assignment-gsl")
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
 #endif
 #endif
     }
@@ -1053,20 +1053,20 @@ public:
     assert(!properties &&
            "Can't provide a properties struct when one has been allocated");
     properties = PropertyRef(TypeID::get<T>(), &newProperties);
-#if defined(__tsuki__)
+#if defined(__clang__)
 #if __has_warning("-Wdangling-assignment-gsl")
-#pragma tsuki diagnostic push
+#pragma clang diagnostic push
 // https://github.com/llvm/llvm-project/issues/126600
-#pragma tsuki diagnostic ignored "-Wdangling-assignment-gsl"
+#pragma clang diagnostic ignored "-Wdangling-assignment-gsl"
 #endif
 #endif
     propertiesDeleter = [](PropertyRef) {};
     propertiesSetter = [](PropertyRef newProp, const PropertyRef prop) {
       *newProp.as<T *>() = *prop.as<const T *>();
     };
-#if defined(__tsuki__)
+#if defined(__clang__)
 #if __has_warning("-Wdangling-assignment-gsl")
-#pragma tsuki diagnostic pop
+#pragma clang diagnostic pop
 #endif
 #endif
   }

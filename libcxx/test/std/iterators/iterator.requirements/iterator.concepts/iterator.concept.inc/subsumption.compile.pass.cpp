@@ -15,7 +15,7 @@
 
 #include <concepts>
 
-// tsuki-format off
+// clang-format off
 template<std::weakly_incrementable I>
 requires std::regular<I>
 constexpr bool check_subsumption() {
@@ -26,6 +26,6 @@ template<std::incrementable>
 constexpr bool check_subsumption() {
   return true;
 }
-// tsuki-format on
+// clang-format on
 
 static_assert(check_subsumption<int*>());

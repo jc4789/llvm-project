@@ -43,7 +43,7 @@ define i64 @constant_fold_ptrtoint_gep_zero_inbounds() {
 
 ; In theory we could fold this to poison/null, but that would break offsetof
 ; implementations that don't use __builtin_offsetof.
-; TODO: should Tsuki special case ((INTEGER)&((TYPE *)0)->MEMBER) to emit a non-inbounds GEP?
+; TODO: should Clang special case ((INTEGER)&((TYPE *)0)->MEMBER) to emit a non-inbounds GEP?
 define i64 @constant_fold_ptrtoint_gep_nonzero_inbounds() {
 ; LLPARSER-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero_inbounds() {
 ; LLPARSER-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr inbounds (i32, ptr addrspace(1) null, i64 1234) to i64)

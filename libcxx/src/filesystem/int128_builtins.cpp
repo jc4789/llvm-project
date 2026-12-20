@@ -16,7 +16,7 @@
 #include <__config>
 #include <climits>
 
-_LIBCPP_TSUKI_DIAGNOSTIC_IGNORED("-Wmissing-prototypes") // See the FIXME above
+_LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wmissing-prototypes") // See the FIXME above
 
 #if _LIBCPP_HAS_INT128
 

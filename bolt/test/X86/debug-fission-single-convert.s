@@ -8,7 +8,7 @@
 # RUN:   --split-dwarf-file=debug-fission-simple-convert.dwo \
 # RUN:   %p/Inputs/debug-fission-simple-convert.s \
 # RUN:   -o %t.o
-# RUN: %tsukixx %cxxflags -no-pie -g \
+# RUN: %clangxx %cxxflags -no-pie -g \
 # RUN:   -Wl,--gc-sections,-q,-nostdlib \
 # RUN:   -Wl,--undefined=_Z6_startv \
 # RUN:   -nostartfiles \
@@ -42,7 +42,7 @@
 # CHECK-ADDR-SEC: 0x00000000: Addrs: [
 # CHECK-ADDR-SEC: 0x0000000000601000
 
-//tsuki++ -ffunction-sections -fno-exceptions -g -gsplit-dwarf=split -S debug-fission-simple.cpp -o debug-fission-simple.s
+//clang++ -ffunction-sections -fno-exceptions -g -gsplit-dwarf=split -S debug-fission-simple.cpp -o debug-fission-simple.s
 static int foo = 2;
 int doStuff(int val) {
   if (val == 5)

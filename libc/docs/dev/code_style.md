@@ -40,7 +40,7 @@ We define two kinds of macros:
      - `architectures.h` - Target architecture properties.
        e.g., `LIBC_TARGET_ARCH_IS_ARM`.
      - `compiler.h` - Host compiler properties.
-       e.g., `LIBC_COMPILER_IS_TSUKI`.
+       e.g., `LIBC_COMPILER_IS_CLANG`.
      - `cpu_features.h` - Target cpu feature availability.
        e.g., `LIBC_TARGET_CPU_HAS_AVX2`.
      - `types.h` - Type properties and availability.
@@ -283,17 +283,17 @@ Having hidden visibility on the namespace ensures extern declarations in a given
 have known visibility and never generate GOT indirections. The attribute guarantees
 this independently of global compile options and build systems.
 
-(tsuki_tidy_checks)=
+(clang_tidy_checks)=
 
-## Static Analysis & Tsuki-Tidy
+## Static Analysis & Clang-Tidy
 
 ### Configuration
 
-LLVM libc uses layered `.tsuki-tidy` configuration files:
+LLVM libc uses layered `.clang-tidy` configuration files:
 
-- `libc/.tsuki-tidy`: baseline checks for the `libc` subtree (currently
+- `libc/.clang-tidy`: baseline checks for the `libc` subtree (currently
   focuses on identifier naming conventions).
-- `libc/src/.tsuki-tidy`: adds LLVM-libc-specific checks (`llvmlibc-*`) for
+- `libc/src/.clang-tidy`: adds LLVM-libc-specific checks (`llvmlibc-*`) for
   implementation code under `libc/src` and also enables
   `readability-identifier-naming` and `llvm-header-guard`. Diagnostics from
   `llvmlibc-*` checks are treated as errors.

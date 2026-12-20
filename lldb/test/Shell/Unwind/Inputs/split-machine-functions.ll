@@ -24,9 +24,9 @@
 ;; }
 
 ;; Commands:
-;; tsuki -fprofile-generate -O0 source.cc
+;; clang -fprofile-generate -O0 source.cc
 ;; ./a.out && llvm-profdata merge -o default.profdata *.profraw
-;; tsuki -fprofile-use -O0 source.cc -emit-llvm -S
+;; clang -fprofile-use -O0 source.cc -emit-llvm -S
 
 target triple = "x86_64-unknown-linux-gnu"
 

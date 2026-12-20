@@ -1,4 +1,4 @@
-// RUN: %tsuki_asan -O0 -g %s -o %t
+// RUN: %clang_asan -O0 -g %s -o %t
 // RUN: %env_asan_opts=strict_string_checks=1 %run %t
 
 // Android NDK does not have libintl.h

@@ -1406,7 +1406,7 @@ bool PluginManager::UnregisterPlugin(
 
 lldb::RegisterTypeBuilderSP
 PluginManager::GetRegisterTypeBuilder(Target &target) {
-  // We assume that RegisterTypeBuilderTsuki is the only instance of this plugin
+  // We assume that RegisterTypeBuilderClang is the only instance of this plugin
   // type and is always present.
   auto instance = GetRegisterTypeBuilderInstances().GetInstanceAtIndex(0);
   assert(instance);

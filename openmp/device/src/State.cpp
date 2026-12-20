@@ -32,12 +32,12 @@ using namespace ompx;
     allocator::ALIGNMENT)]] extern Local<unsigned char> DynamicSharedBuffer[];
 
 /// The kernel environment passed to the init method by the compiler.
-[[tsuki::loader_uninitialized]] static Local<KernelEnvironmentTy *>
+[[clang::loader_uninitialized]] static Local<KernelEnvironmentTy *>
     KernelEnvironmentPtr;
 
 /// The kernel launch environment passed as argument to the kernel by the
 /// runtime.
-[[tsuki::loader_uninitialized]] static Local<KernelLaunchEnvironmentTy *>
+[[clang::loader_uninitialized]] static Local<KernelLaunchEnvironmentTy *>
     KernelLaunchEnvironmentPtr;
 
 /// The pointer type for dynamic shared memory. This is important to keep
@@ -94,7 +94,7 @@ static_assert(state::SharedScratchpadSize / mapping::MaxThreadsPerTeam <= 256,
               "Shared scratchpad of this size not supported yet.");
 
 /// The allocation of a single shared memory scratchpad.
-[[tsuki::loader_uninitialized]] static Local<SharedMemorySmartStackTy>
+[[clang::loader_uninitialized]] static Local<SharedMemorySmartStackTy>
     SharedMemorySmartStack;
 
 void SharedMemorySmartStackTy::init(bool IsSPMD) {
@@ -194,7 +194,7 @@ private:
   DynCGroupMemFallbackType Fallback;
 };
 
-[[tsuki::loader_uninitialized]] static Local<DynCGroupMemTy> DynCGroupMem;
+[[clang::loader_uninitialized]] static Local<DynCGroupMemTy> DynCGroupMem;
 
 } // namespace
 
@@ -261,9 +261,9 @@ void state::TeamStateTy::assertEqual(TeamStateTy &Other) const {
   ASSERT(HasThreadState == Other.HasThreadState, nullptr);
 }
 
-[[tsuki::loader_uninitialized]] Local<state::TeamStateTy>
+[[clang::loader_uninitialized]] Local<state::TeamStateTy>
     ompx::state::TeamState;
-[[tsuki::loader_uninitialized]] Local<state::ThreadStateTy **>
+[[clang::loader_uninitialized]] Local<state::ThreadStateTy **>
     ompx::state::ThreadStates;
 
 namespace {
@@ -501,11 +501,11 @@ omp_memspace_handle_t omp_get_dyn_gprivate_memspace(omp_access_t) {
 }
 
 extern "C" {
-[[tsuki::noinline]] void *__kmpc_alloc_shared(uint64_t Bytes) {
+[[clang::noinline]] void *__kmpc_alloc_shared(uint64_t Bytes) {
   return memory::allocShared(Bytes, "Frontend alloc shared");
 }
 
-[[tsuki::noinline]] void __kmpc_free_shared(void *Ptr, uint64_t Bytes) {
+[[clang::noinline]] void __kmpc_free_shared(void *Ptr, uint64_t Bytes) {
   memory::freeShared(Ptr, Bytes, "Frontend free shared");
 }
 
@@ -522,9 +522,9 @@ void *llvm_omp_get_dynamic_shared() { return __kmpc_get_dynamic_shared(); }
 /// NUM_SHARED_VARIABLES_IN_SHARED_MEM we will malloc space for communication.
 constexpr uint64_t NUM_SHARED_VARIABLES_IN_SHARED_MEM = 64;
 
-[[tsuki::loader_uninitialized]] static Local<void *>
+[[clang::loader_uninitialized]] static Local<void *>
     SharedMemVariableSharingSpace[NUM_SHARED_VARIABLES_IN_SHARED_MEM];
-[[tsuki::loader_uninitialized]] static Local<void **>
+[[clang::loader_uninitialized]] static Local<void **>
     SharedMemVariableSharingSpacePtr;
 
 void __kmpc_begin_sharing_variables(void ***GlobalArgs, uint64_t nArgs) {

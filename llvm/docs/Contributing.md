@@ -48,7 +48,7 @@ you are interested in working on any of these projects, please post on the
 Once you have a patch ready, it is time to submit it. The patch should:
 
 * include a small unit test
-* conform to the {doc}`CodingStandards`. You can use the [tsuki-format-diff.py] or [git-tsuki-format] tools to automatically format your patch properly.
+* conform to the {doc}`CodingStandards`. You can use the [clang-format-diff.py] or [git-clang-format] tools to automatically format your patch properly.
 * not contain any unrelated changes
 * be an isolated change. Independent changes should be submitted as separate patches as this makes reviewing easier.
 * have a single commit, up-to-date with the upstream `origin/main` branch, and don't have merges.
@@ -56,21 +56,21 @@ Once you have a patch ready, it is time to submit it. The patch should:
 (format patches)=
 
 Before sending a patch for review, please also ensure it is
-formatted properly. We use `tsuki-format` for this, which has git integration
-through the `git-tsuki-format` script. On some systems, it may already be
+formatted properly. We use `clang-format` for this, which has git integration
+through the `git-clang-format` script. On some systems, it may already be
 installed (or be installable via your package manager). If so, you can simply
 run it -- the following command will format only the code changed in the most
 recent commit:
 
 ```console
-% git tsuki-format HEAD~1
+% git clang-format HEAD~1
 ```
 
 ```{note}
 For some patches, formatting them may add changes that obscure the intent of
 the patch. For example, adding to an enum that was not previously formatted
 may result in the entire enum being reformatted. This happens because not all
-of the LLVM Project conforms to LLVM's tsuki-format style at this time.
+of the LLVM Project conforms to LLVM's clang-format style at this time.
 
 If you think that this might be the case for your changes, or are unsure, we
 recommend that you add the formatting changes as a **separate commit** within
@@ -84,7 +84,7 @@ an easier time doing this. If they are not, that is ok too, but you will have
 to do a bit more work to separate it out.
 ```
 
-Note that `git tsuki-format` modifies the files, but does not commit them --
+Note that `git clang-format` modifies the files, but does not commit them --
 you will likely want to run one of the following to add the changes to a commit:
 
 ```console
@@ -95,10 +95,10 @@ you will likely want to run one of the following to add the changes to a commit:
 ```
 
 ```{note}
-If you don't already have `tsuki-format` or `git tsuki-format` installed
-on your system, the `tsuki-format` binary will be built alongside tsuki, and
+If you don't already have `clang-format` or `git clang-format` installed
+on your system, the `clang-format` binary will be built alongside clang, and
 the git integration can be run from
-`tsuki/tools/tsuki-format/git-tsuki-format`.
+`clang/tools/clang-format/git-clang-format`.
 ```
 
 The LLVM project has migrated to GitHub Pull Requests as its review process.
@@ -113,7 +113,7 @@ Suitable reviewers are the maintainers of the project you are modifying, and
 anyone else working in the area your patch touches. To find maintainers, look for
 the `Maintainers.md` file in the root of the project's
 sub-directory. For example, LLVM's is `llvm/Maintainers.md` and
-tsuki-tools-extra's is `tsuki-tools-extra/Maintainers.md`.
+clang-tools-extra's is `clang-tools-extra/Maintainers.md`.
 
 If you are a new contributor, you will not be able to select reviewers in such a
 way, in which case you can still get the attention of potential reviewers by CC'ing
@@ -205,8 +205,8 @@ of LLVM's high-level design, as well as its internals:
 [irc.oftc.net]: irc://irc.oftc.net/llvm
 [good first issue]: https://github.com/llvm/llvm-project/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22
 [bug tracker]: https://github.com/llvm/llvm-project/issues
-[tsuki-format-diff.py]: https://github.com/llvm/llvm-project/blob/main/tsuki/tools/tsuki-format/tsuki-format-diff.py
-[git-tsuki-format]: https://github.com/llvm/llvm-project/blob/main/tsuki/tools/tsuki-format/git-tsuki-format
+[clang-format-diff.py]: https://github.com/llvm/llvm-project/blob/main/clang/tools/clang-format/clang-format-diff.py
+[git-clang-format]: https://github.com/llvm/llvm-project/blob/main/clang/tools/clang-format/git-clang-format
 [LLVM's GitHub]: https://github.com/llvm/llvm-project
 [LLVM's Phabricator (read-only)]: https://reviews.llvm.org/
 [LLVM's Open Projects page]: https://llvm.org/OpenProjects.html#what

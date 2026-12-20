@@ -57,7 +57,7 @@ static const void *getMaxAddr(const void *A1, const void *A2) {
 /*!
  * \brief Register an instrumented function.
  *
- * Calls to this are emitted by tsuki with -fprofile-instr-generate.  Such
+ * Calls to this are emitted by clang with -fprofile-instr-generate.  Such
  * calls are only required (and only emitted) on targets where we haven't
  * implemented linker magic to find the bounds of the sections.
  */

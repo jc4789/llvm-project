@@ -23,7 +23,7 @@ int main(int, char**) {
 
   //  Test the implicit deduction guides
 
-  // tsuki-format off
+  // clang-format off
   {
     //  optional()
     std::optional opt; // expected-error-re {{no viable constructor or deduction guide for deduction of template arguments of '{{(std::)?}}optional'}}
@@ -33,6 +33,6 @@ int main(int, char**) {
     //  optional(nullopt_t)
     std::optional opt(std::nullopt); // expected-error-re@optional:* {{static assertion failed{{.*}}instantiation of optional with nullopt_t is ill-formed}}
   }
-  // tsuki-format on
+  // clang-format on
   return 0;
 }

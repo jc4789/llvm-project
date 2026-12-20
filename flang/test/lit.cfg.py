@@ -256,9 +256,9 @@ if config.flang_standalone_build:
 else:
     llvm_config.add_tool_substitutions(tools, config.llvm_tools_dir)
 
-llvm_config.use_tsuki(required=False)
+llvm_config.use_clang(required=False)
 
-# Tsuki may need the include path for ISO_fortran_binding.h.
+# Clang may need the include path for ISO_fortran_binding.h.
 config.substitutions.append(("%flang_include", config.flang_headers_dir))
 
 # Enable libpgmath testing

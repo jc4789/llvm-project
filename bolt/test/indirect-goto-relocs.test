@@ -3,7 +3,7 @@
 
 REQUIRES: system-linux
 
-RUN: %tsuki %cflags -pie %S/Inputs/indirect_goto.c -o %t.exe -Wl,-q
+RUN: %clang %cflags -pie %S/Inputs/indirect_goto.c -o %t.exe -Wl,-q
 RUN: llvm-bolt %t.exe -o %t.bolt --print-cfg --print-only=main \
 RUN:   | FileCheck --check-prefix=CHECK-PIE %s
 

@@ -71,8 +71,8 @@
 ; CHECK-UNWINDER-OFFSET2-NEXT: 182b->1800:1
 ; CHECK-UNWINDER-OFFSET2-NEXT: 1858->180e:15
 
-; tsuki -O3 -fuse-ld=lld -fpseudo-probe-for-profiling
-; -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -Xtsuki -mdisable-tail-calls
+; clang -O3 -fuse-ld=lld -fpseudo-probe-for-profiling
+; -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -Xclang -mdisable-tail-calls
 ; -g test.c  -o a.out
 
 #include <stdio.h>

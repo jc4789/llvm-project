@@ -74,7 +74,7 @@ void testInsertionPoint(MlirContext ctx) {
   assert(body.ptr == block1.ptr);
   assert(body.ptr == block2.ptr);
 
-  // tsuki-format off
+  // clang-format off
   // CHECK-NEXT: module {
   // CHECK-NEXT:   %{{.*}} = "dialect.op5"() : () -> index
   // CHECK-NEXT:   %{{.*}} = "dialect.op2"() : () -> index
@@ -83,7 +83,7 @@ void testInsertionPoint(MlirContext ctx) {
   // CHECK-NEXT:   "dialect.op1"() : () -> ()
   // CHECK-NEXT:   %{{.*}} = "dialect.op6"() : () -> index
   // CHECK-NEXT: }
-  // tsuki-format on
+  // clang-format on
   mlirOperationDump(op);
 
   mlirIRRewriterDestroy(rewriter);
@@ -128,7 +128,7 @@ void testCreateBlock(MlirContext ctx) {
   mlirRewriterBaseCloneRegionBefore(rewriter, region1, block2);
 
   mlirOperationDump(op);
-  // tsuki-format off
+  // clang-format off
   // CHECK-NEXT: "builtin.module"() ({
   // CHECK-NEXT:   "dialect.op1"() ({
   // CHECK-NEXT:   ^{{.*}}(%{{.*}}: index):
@@ -146,7 +146,7 @@ void testCreateBlock(MlirContext ctx) {
   // CHECK-NEXT:   "dialect.op1"() ({
   // CHECK-NEXT:   }) : () -> ()
   // CHECK-NEXT: }) : () -> ()
-  // tsuki-format on
+  // clang-format on
 
   mlirIRRewriterDestroy(rewriter);
   mlirModuleDestroy(module);
@@ -213,7 +213,7 @@ void testInlineRegionBlock(MlirContext ctx) {
   mlirRewriterBaseMergeBlocks(rewriter, block4_2, block4_1, 1, &op4_in1_res);
 
   mlirOperationDump(op);
-  // tsuki-format off
+  // clang-format off
   // CHECK-NEXT: "builtin.module"() ({
   // CHECK-NEXT:   "dialect.op1"() ({
   // CHECK-NEXT:   }) : () -> ()
@@ -234,7 +234,7 @@ void testInlineRegionBlock(MlirContext ctx) {
   // CHECK-NEXT:     "dialect.op4_in2"(%{{.*}}) : (index) -> ()
   // CHECK-NEXT:   }) : () -> ()
   // CHECK-NEXT: }) : () -> ()
-  // tsuki-format on
+  // clang-format on
 
   mlirIRRewriterDestroy(rewriter);
   mlirModuleDestroy(module);
@@ -275,14 +275,14 @@ void testReplaceOp(MlirContext ctx) {
   mlirRewriterBaseReplaceOpWithOperation(rewriter, op2, op3);
 
   mlirOperationDump(op);
-  // tsuki-format off
+  // clang-format off
   // CHECK-NEXT: module {
   // CHECK-NEXT:   %[[res:.*]]:3 = "dialect.create_values"() : () -> (index, index, index)
   // CHECK-NEXT:   "dialect.use_op1"(%[[res]]#0, %[[res]]#2) : (index, index) -> ()
   // CHECK-NEXT:   %[[res2:.*]]:2 = "dialect.op3"() : () -> (index, index)
   // CHECK-NEXT:   "dialect.use_op2"(%[[res2]]#0, %[[res2]]#1) : (index, index) -> ()
   // CHECK-NEXT: }
-  // tsuki-format on
+  // clang-format on
 
   mlirIRRewriterDestroy(rewriter);
   mlirModuleDestroy(module);
@@ -509,7 +509,7 @@ void testReplaceUses(MlirContext ctx) {
   mlirRewriterBaseReplaceAllUsesExcept(rewriter, x10, x11, op10Uses1);
 
   mlirOperationDump(op);
-  // tsuki-format off
+  // clang-format off
   // CHECK-NEXT: module {
   // CHECK-NEXT:   %{{.*}}:3 = "dialect.op1"() : () -> (index, index, index)
   // CHECK-NEXT:   %[[res2:.*]]:3 = "dialect.op2"() : () -> (index, index, index)
@@ -529,7 +529,7 @@ void testReplaceUses(MlirContext ctx) {
   // CHECK-NEXT:   "dialect.op10_uses"(%[[res10]]) : (index) -> ()
   // CHECK-NEXT:   "dialect.op10_uses"(%[[res11]]) : (index) -> ()
   // CHECK-NEXT: }
-  // tsuki-format on
+  // clang-format on
 
   mlirIRRewriterDestroy(rewriter);
   mlirModuleDestroy(module);

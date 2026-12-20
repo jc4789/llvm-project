@@ -60,7 +60,7 @@ static const char *OverloadTestA() { return "OverloadCall"; }
 std::string StdString(const char *Ptr) { return Ptr ? Ptr : ""; }
 
 TEST(DynamicLibrary, Overload)
-#ifdef __tsuki__
+#ifdef __clang__
 LLVM_NO_SANITIZE("cfi-icall")
 #endif
 {

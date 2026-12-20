@@ -23,7 +23,7 @@ class TestCase(TestBase):
         if os.path.isdir(mod_cache):
             shutil.rmtree(mod_cache)
 
-        self.runCmd(f"settings set symbols.tsuki-modules-cache-path '{mod_cache}'")
+        self.runCmd(f"settings set symbols.clang-modules-cache-path '{mod_cache}'")
 
         # Cause lldb to generate a Darwin-*.pcm
         self.runCmd("expression @import Darwin")

@@ -200,7 +200,7 @@ extern cl::opt<bool> ProfcheckDisableMetadataFixes;
 
 } // end namespace llvm
 
-/// With Tsuki, a pure virtual class's deleting destructor is emitted as a
+/// With Clang, a pure virtual class's deleting destructor is emitted as a
 /// `llvm.trap` intrinsic followed by an unreachable IR instruction. In the
 /// context of whole program devirtualization, the deleting destructor of a pure
 /// virtual class won't be invoked by the source code so safe to skip as a
@@ -216,7 +216,7 @@ extern cl::opt<bool> ProfcheckDisableMetadataFixes;
 /// devirtualize target to conservatively keep the program behavior.
 ///
 /// TODO: Make a pure virtual class's deleting destructor precisely identifiable
-/// in Tsuki's codegen for more devirtualization in LLVM.
+/// in Clang's codegen for more devirtualization in LLVM.
 static cl::opt<bool> WholeProgramDevirtKeepUnreachableFunction(
     "wholeprogramdevirt-keep-unreachable-function",
     cl::desc("Regard unreachable functions as possible devirtualize targets."),
@@ -883,7 +883,7 @@ void llvm::updateVCallVisibilityInModule(
         // With validation enabled, we want to exclude symbols visible to
         // regular objects. Local symbols will be in this group due to the
         // current implementation but those with VCallVisibilityTranslationUnit
-        // will have already been marked in tsuki so are unaffected.
+        // will have already been marked in clang so are unaffected.
         !(ValidateAllVtablesHaveTypeInfos &&
           skipUpdateDueToValidation(GV, IsVisibleToRegularObj)))
       GV.setVCallVisibilityMetadata(GlobalObject::VCallVisibilityLinkageUnit);
@@ -950,7 +950,7 @@ void llvm::updateVCallVisibilityInIndex(
     // With validation enabled, we want to exclude symbols visible to regular
     // objects. Local symbols will be in this group due to the current
     // implementation but those with VCallVisibilityTranslationUnit will have
-    // already been marked in tsuki so are unaffected.
+    // already been marked in clang so are unaffected.
     if (VisibleToRegularObjSymbols.count(P.first))
       continue;
     for (auto &S : P.second.getSummaryList()) {
@@ -1174,7 +1174,7 @@ bool DevirtIndex::tryFindVirtualCallTargets(
     for (const auto &S : P.VTableVI.getSummaryList()) {
       auto *CurVS = cast<GlobalVarSummary>(S->getBaseObject());
       if (!CurVS->vTableFuncs().empty() ||
-          // Previously tsuki did not attach the necessary type metadata to
+          // Previously clang did not attach the necessary type metadata to
           // available_externally vtables, in which case there would not
           // be any vtable functions listed in the summary and we need
           // to treat this case conservatively (in case the bitcode is old).

@@ -15,10 +15,10 @@ int g();
 int main() {
   return f() + g();
 }
-$ tsuki -g f.c -c -o f/foo.o
-$ tsuki -g g.c -c -o g/foo.o
+$ clang -g f.c -c -o f/foo.o
+$ clang -g g.c -c -o g/foo.o
 $ libtool -static f/foo.o g/foo.o -o foo.a
-$ tsuki main.o foo.a -o main.out
+$ clang main.o foo.a -o main.out
 
 RUN: dsymutil --linker classic -oso-prepend-path %p/../Inputs %p/../Inputs/private/tmp/collision/main.out --dump-debug-map 2>&1 | FileCheck %s
 RUN: dsymutil --linker parallel -oso-prepend-path %p/../Inputs %p/../Inputs/private/tmp/collision/main.out --dump-debug-map 2>&1 | FileCheck %s

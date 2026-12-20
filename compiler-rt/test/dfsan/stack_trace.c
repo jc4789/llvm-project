@@ -1,4 +1,4 @@
-// RUN: %tsuki_dfsan -gmlt %s -o %t && %run %t >%t.out 2>&1
+// RUN: %clang_dfsan -gmlt %s -o %t && %run %t >%t.out 2>&1
 // RUN: FileCheck %s < %t.out
 
 #include <assert.h>

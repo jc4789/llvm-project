@@ -8,7 +8,7 @@
 
 // UNSUPPORTED: c++03, c++11, c++14, c++17, c++20
 
-// tsuki-cl and cl currently don't support [[no_unique_address]]
+// clang-cl and cl currently don't support [[no_unique_address]]
 // XFAIL: msvc
 
 // test [[no_unique_address]] is applied to the union
@@ -59,10 +59,10 @@ static_assert(std::__datasizeof_v<std::expected<void, std::optional<int>>> == 8)
 static_assert(sizeof(std::expected<void, int>) == 8);
 static_assert(std::__datasizeof_v<std::expected<void, int>> == 5);
 
-// tsuki-format off
+// clang-format off
 static_assert(std::__datasizeof_v<int> == 4);
 static_assert(std::__datasizeof_v<std::expected<void, int>> == 5);
 static_assert(std::__datasizeof_v<std::expected<void, std::expected<void, int>>> == 8);
 static_assert(std::__datasizeof_v<std::expected<void, std::expected<void, std::expected<void, int>>>> == 9);
 static_assert(std::__datasizeof_v<std::expected<void, std::expected<void, std::expected<void, std::expected<void, int>>>>> == 12);
-// tsuki-format on
+// clang-format on

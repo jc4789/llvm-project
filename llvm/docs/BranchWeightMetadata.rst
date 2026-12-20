@@ -118,7 +118,7 @@ Built-in ``expect`` Instructions
 ``__builtin_expect(long exp, long c)`` instruction provides branch prediction
 information. The return value is the value of ``exp``.
 
-It is especially useful in conditional statements. Currently Tsuki supports two
+It is especially useful in conditional statements. Currently Clang supports two
 conditional statements:
 
 ``if`` statement

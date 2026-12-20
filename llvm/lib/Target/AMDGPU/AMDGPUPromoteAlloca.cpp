@@ -406,13 +406,13 @@ bool AMDGPUPromoteAllocaImpl::run(Function &F, bool PromoteToLDS) {
   stable_sort(Allocas,
               [](const auto &A, const auto &B) { return A.Score > B.Score; });
 
-  // tsuki-format off
+  // clang-format off
   LLVM_DEBUG(
     dbgs() << "Sorted Worklist:\n";
     for (const auto &AA : Allocas)
       dbgs() << "  " << *AA.Alloca << "\n";
   );
-  // tsuki-format on
+  // clang-format on
 
   bool Changed = false;
   SetVector<IntrinsicInst *> DeferredIntrs;

@@ -29,7 +29,7 @@
 ; VERIFY: No errors.
 
 ; Input generated from the following C code using
-; tsuki -g -O2 -S -emit-llvm
+; clang -g -O2 -S -emit-llvm
 
 ; int e(int);
 ; inline int f(int a) { return e(a); }
@@ -65,13 +65,13 @@ attributes #2 = { nounwind readnone speculatable }
 !2 = !DINamespace(name: "n", scope: null)
 !3 = !DIFile(filename: "/tmp/linkage-name.cc", directory: "/usr/local/google/home/labath/ll/build/dbg")
 !4 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "tsuki version 7.0.0 (trunk 331861) (llvm/trunk 331884)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !6, globals: !7)
+!5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !3, producer: "clang version 7.0.0 (trunk 331861) (llvm/trunk 331884)", isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, enums: !6, globals: !7)
 !6 = !{}
 !7 = !{!0}
 !8 = !{i32 2, !"Dwarf Version", i32 4}
 !9 = !{i32 2, !"Debug Info Version", i32 3}
 !10 = !{i32 1, !"wchar_size", i32 4}
-!11 = !{!"tsuki version 7.0.0 (trunk 331861) (llvm/trunk 331884)"}
+!11 = !{!"clang version 7.0.0 (trunk 331861) (llvm/trunk 331884)"}
 !12 = distinct !DISubprogram(name: "g", linkageName: "_Z1gi", scope: !3, file: !3, line: 3, type: !13, isLocal: false, isDefinition: true, scopeLine: 3, flags: DIFlagPrototyped, isOptimized: true, unit: !5, retainedNodes: !15)
 !13 = !DISubroutineType(types: !14)
 !14 = !{!4, !4}

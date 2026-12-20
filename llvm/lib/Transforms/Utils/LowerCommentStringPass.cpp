@@ -6,10 +6,10 @@
 //
 //===---------------------------------------------------------------------===//
 //
-// This pass processes copyright comment strings created by Tsuki for
+// This pass processes copyright comment strings created by Clang for
 // #pragma comment(copyright, ...) implementation.
 //
-// Tsuki CodeGen creates weak_odr hidden constant string globals marked with
+// Clang CodeGen creates weak_odr hidden constant string globals marked with
 // !loadtime_comment metadata and adds them to llvm.compiler.used. These globals
 // are placed in the __loadtime_comment section for better memory layout.
 //
@@ -20,7 +20,7 @@
 //
 // This pass is currently enabled for AIX targets only.
 //
-// Input IR (created by Tsuki):
+// Input IR (created by Clang):
 //   @__loadtime_comment_str_HASH = weak_odr hidden unnamed_addr constant
 //     [N x i8] c"Copyright\00", section "__loadtime_comment", align 1,
 //     !loadtime_comment !0

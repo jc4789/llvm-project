@@ -9,7 +9,7 @@
 // When loaded with LD_PRELOAD, it will periodically suspend all threads.
 //===----------------------------------------------------------------------===//
 /* Usage:
-tsuki++ -fno-exceptions -g -fPIC -I. \
+clang++ -fno-exceptions -g -fPIC -I. \
  sanitizer_common/tests/sanitizer_stoptheworld_testlib.cpp \
  sanitizer_common/sanitizer_*.cpp -shared -lpthread -o teststoptheworld.so
 LD_PRELOAD=`pwd`/teststoptheworld.so /your/app

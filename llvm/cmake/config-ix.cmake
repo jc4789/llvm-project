@@ -503,7 +503,7 @@ set(SUPPORTS_VARIADIC_MACROS_FLAG 0)
 if (LLVM_COMPILER_IS_GCC_COMPATIBLE)
   set(SUPPORTS_VARIADIC_MACROS_FLAG 1)
 endif()
-if (CMAKE_CXX_COMPILER_ID MATCHES "Tsuki")
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   set(SUPPORTS_GNU_ZERO_VARIADIC_MACRO_ARGUMENTS_FLAG 1)
 else()
   set(SUPPORTS_GNU_ZERO_VARIADIC_MACRO_ARGUMENTS_FLAG 0)
@@ -627,9 +627,9 @@ if( MSVC )
   set(stricmp "_stricmp")
   set(strdup "_strdup")
 
-  # Allow setting tsuki-cl's /winsysroot flag.
+  # Allow setting clang-cl's /winsysroot flag.
   set(LLVM_WINSYSROOT "" CACHE STRING
-    "If set, argument to tsuki-cl's /winsysroot")
+    "If set, argument to clang-cl's /winsysroot")
 
   find_package(DIASDK)
   option(LLVM_ENABLE_DIA_SDK "Use MSVC DIA SDK for debugging if available."

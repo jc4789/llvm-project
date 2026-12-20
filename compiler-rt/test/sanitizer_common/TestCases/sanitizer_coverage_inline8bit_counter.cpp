@@ -3,7 +3,7 @@
 // REQUIRES: has_sancovcc,stable-runtime
 // UNSUPPORTED: i386-darwin
 //
-// RUN: %tsukixx -O0 %s -fsanitize-coverage=inline-8bit-counters,pc-table -o %t
+// RUN: %clangxx -O0 %s -fsanitize-coverage=inline-8bit-counters,pc-table -o %t
 // RUN: %run %t 2>&1 | FileCheck %s
 
 #include <stdio.h>

@@ -1,4 +1,4 @@
-// RUN: %tsuki_hwasan -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
+// RUN: %clang_hwasan -O0 %s -o %t && %run %t 2>&1 | FileCheck %s
 
 // REQUIRES: pointer-tagging
 #include <assert.h>

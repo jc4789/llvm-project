@@ -285,7 +285,7 @@ main:                                   # @main
 .Linfo_string14:
 	.asciz	"char"                          # string offset=80
 .Linfo_string15:
-	.asciz	"tsuki version 15.0.0" # string offset=85
+	.asciz	"clang version 15.0.0" # string offset=85
 .Linfo_string16:
 	.asciz	"main.cpp"                      # string offset=219
 .Linfo_string17:
@@ -750,7 +750,7 @@ main:                                   # @main
 	.asciz	"char"                          # External Name
 	.long	0                               # End Mark
 .LpubTypes_end0:
-	.ident	"tsuki version 15.0.0"
+	.ident	"clang version 15.0.0"
 	.section	".note.GNU-stack","",@progbits
 	.addrsig
 	.section	.debug_line,"",@progbits

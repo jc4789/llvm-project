@@ -10,8 +10,8 @@ int main (int argc, char const *argv[])
   return 0;
 }
 
-$ tsuki -gdwarf-5 dwarf5-addrx-0x0-last.c -c -o dwarf5-addrx-0x0-last.o
-$ tsuki dwarf5-addrx-0x0-last.o -o dwarf5-addrx-0x0-last.out
+$ clang -gdwarf-5 dwarf5-addrx-0x0-last.c -c -o dwarf5-addrx-0x0-last.o
+$ clang dwarf5-addrx-0x0-last.o -o dwarf5-addrx-0x0-last.out
 
 # Sanity check: make sure main's low PC (0x0) requires an index computation
 # into the .debug_addr section.

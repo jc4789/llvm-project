@@ -49,7 +49,7 @@ underlying type in memory. In other words, the pointee type carries no real
 semantics.
 
 Historically LLVM was some sort of type-safe subset of C. Having pointee types
-provided an extra layer of checks to make sure that the Tsuki frontend matched
+provided an extra layer of checks to make sure that the Clang frontend matched
 its frontend values/operations with the corresponding LLVM IR. However, as other
 languages like C++ adopted LLVM, the community realized that pointee types were
 more of a hindrance for LLVM development and that the extra type checking with
@@ -89,7 +89,7 @@ passes a little bit easier.
 
 Fewer no-op pointer bitcasts also reduces the chances of incorrect bitcasts in
 regards to address spaces. People maintaining backends that care a lot about
-address spaces have complained that frontends like Tsuki often incorrectly
+address spaces have complained that frontends like Clang often incorrectly
 bitcast pointers, losing address space information.
 
 An analogous transition that happened earlier in LLVM is integer signedness.
@@ -107,7 +107,7 @@ During the transition phase, LLVM can be used in two modes: In typed pointer
 mode all pointer types have a pointee type and opaque pointers cannot be used.
 In opaque pointers mode (the default), all pointers are opaque. The opaque
 pointer mode can be disabled using ``-opaque-pointers=0`` in
-LLVM tools like ``opt``, or ``-Xtsuki -no-opaque-pointers`` in tsuki.
+LLVM tools like ``opt``, or ``-Xclang -no-opaque-pointers`` in clang.
 Additionally, opaque pointer mode is automatically disabled for IR and bitcode
 files that explicitly mention ``i8*`` style typed pointers.
 
@@ -212,7 +212,7 @@ Frontends
 ---------
 
 Frontends need to be adjusted to track pointee types independently of LLVM,
-insofar as they are necessary for lowering. For example, tsuki now tracks the
+insofar as they are necessary for lowering. For example, clang now tracks the
 pointee type in the ``Address`` structure.
 
 Frontends using the C API through an FFI interface should be aware that a
@@ -242,16 +242,16 @@ Temporarily disabling opaque pointers
 In LLVM 15, opaque pointers are enabled by default, but it it still possible to
 use typed pointers using a number of opt-in flags.
 
-For users of the tsuki driver interface, it is possible to temporarily restore
-the old default using the ``-DTSUKI_ENABLE_OPAQUE_POINTERS=OFF`` cmake option,
-or by passing ``-Xtsuki -no-opaque-pointers`` to a single tsuki invocation.
+For users of the clang driver interface, it is possible to temporarily restore
+the old default using the ``-DCLANG_ENABLE_OPAQUE_POINTERS=OFF`` cmake option,
+or by passing ``-Xclang -no-opaque-pointers`` to a single clang invocation.
 
-For users of the tsuki cc1 interface, ``-no-opaque-pointers`` can be passed.
-Note that the ``TSUKI_ENABLE_OPAQUE_POINTERS`` cmake option has no effect on
+For users of the clang cc1 interface, ``-no-opaque-pointers`` can be passed.
+Note that the ``CLANG_ENABLE_OPAQUE_POINTERS`` cmake option has no effect on
 the cc1 interface.
 
 Usage for LTO can be disabled by passing ``-Wl,-plugin-opt=no-opaque-pointers``
-to the tsuki driver.
+to the clang driver.
 
 For users of LLVM as a library, opaque pointers can be disabled by calling
 ``setOpaquePointers(false)`` on the ``LLVMContext``.
@@ -282,8 +282,8 @@ Typed pointers are **not** supported on the ``main`` branch.
 
 The following typed pointer functionality has been removed:
 
-* The ``TSUKI_ENABLE_OPAQUE_POINTERS`` cmake flag is no longer supported.
-* The ``-no-opaque-pointers`` cc1 tsuki flag is no longer supported.
+* The ``CLANG_ENABLE_OPAQUE_POINTERS`` cmake flag is no longer supported.
+* The ``-no-opaque-pointers`` cc1 clang flag is no longer supported.
 * The ``-opaque-pointers`` opt flag is no longer supported.
 * The ``-plugin-opt=no-opaque-pointers`` LTO flag is no longer supported.
 * C APIs that do not support opaque pointers (like ``LLVMBuildLoad``) are no

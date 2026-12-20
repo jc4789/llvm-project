@@ -20,7 +20,7 @@ User Guides
    :maxdepth: 1
 
    GettingStarted
-   OptimizingTsuki
+   OptimizingClang
    OptimizingLinux
    Heatmaps
 

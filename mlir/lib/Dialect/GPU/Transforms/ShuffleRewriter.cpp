@@ -8,7 +8,7 @@
 //
 // This file implements in-dialect rewriting of the shuffle op for types i64 and
 // f64, rewriting 64bit shuffles into two 32bit shuffles. This particular
-// implementation using shifts and truncations can be obtained using tsuki: by
+// implementation using shifts and truncations can be obtained using clang: by
 // emitting IR for shuffle operations with `-O3`.
 //
 //===----------------------------------------------------------------------===//
