@@ -8,7 +8,7 @@
 //===----------------------------------------------------------------------===//
 //
 // Path の API を Nocturne の現行 64 bit 型付きストア（core/store.h）・
-// 非同期 I/O（n_io_call）・構造化コマンド（core/command.h）の上に実装する。
+// 終わりを待つ操作（n_handle_call_wait）・構造化コマンド（core/command.h）の上に実装する。
 // ローカル FD（3 以上）は内部で完全な 64 bit n_handle を保持し、0/1/2 は
 // コマンド出力チャンネルまたはシステムログへ直結する予約番号とする。
 //
@@ -264,11 +264,11 @@ n_result listStoreChildren(n_handle H, std::vector<nocturne::StoreEntry> &Out) {
   std::string After;
   uint64_t More = 1;
   while (More != 0) {
-    More = 0;
-    R = nocturne::storeIo(H, N_STORE_LIST,
-                          reinterpret_cast<uint64_t>(After.data()),
-                          After.size(), reinterpret_cast<uint64_t>(Mem),
-                          BufBytes, &More);
+    struct n_store_list Args = {
+        {reinterpret_cast<const uint8_t *>(After.data()), After.size()},
+        static_cast<struct n_frame *>(Mem),
+        BufBytes};
+    R = n_handle_call_wait(H, N_STORE_LIST, &Args, sizeof(Args), &More);
     if (R < 0) {
       n_free(Mem);
       return R;
@@ -540,13 +540,12 @@ std::error_code nocturne::saveFile(StringRef Path, const void *Data,
   const auto *Ptr = static_cast<const uint8_t *>(Data);
   size_t Done = 0;
   while (Done < Bytes) {
-    R = storeIo(Target.H, N_STORE_WRITE, Done,
-                reinterpret_cast<uint64_t>(Ptr + Done), Bytes - Done, 0);
+    R = storeWrite(Target.H, Done, Ptr + Done, Bytes - Done);
     if (R < 0)
       return errorCode(R);
     Done += (R > 0) ? static_cast<size_t>(R) : (Bytes - Done);
   }
-  R = storeIo(Target.H, N_STORE_COMMIT, 0, 0, 0, 0);
+  R = n_store_commit(Target.H);
   (void)IsRewrite;
   return R < 0 ? errorCode(R) : std::error_code();
 }
@@ -566,14 +565,13 @@ std::error_code nocturne::write(fs::file_t H, StringRef Data) {
   while (!Data.empty()) {
     n_result R = 0;
     if (State->Append) {
-      R = storeIo(State->Handle.H, N_STORE_APPEND,
-                  reinterpret_cast<uint64_t>(Data.data()), Data.size(), 0, 0);
+      R = n_file_append(State->Handle.H, Data.data(), Data.size());
       if (R < 0)
         return errorCode(R);
       Data = StringRef();
     } else {
-      R = storeIo(State->Handle.H, N_STORE_WRITE, State->Position,
-                  reinterpret_cast<uint64_t>(Data.data()), Data.size(), 0);
+      R = storeWrite(State->Handle.H, State->Position, Data.data(),
+                     Data.size());
       if (R < 0)
         return errorCode(R);
       size_t Written = (R > 0) ? static_cast<size_t>(R) : Data.size();
@@ -617,7 +615,7 @@ std::error_code nocturne::close(fs::file_t H) {
     return make_error_code(errc::bad_file_descriptor);
   std::lock_guard<std::mutex> Guard(State->Lock);
   if (State->Rewrite && State->Handle.H)
-    (void)storeIo(State->Handle.H, N_STORE_COMMIT, 0, 0, 0, 0);
+    (void)n_store_commit(State->Handle.H);
   n_result R = State->Handle.close();
   return R < 0 ? errorCode(R) : std::error_code();
 }
@@ -803,8 +801,7 @@ std::error_code resize_file(int FD, uint64_t Size) {
   if (!State)
     return make_error_code(errc::bad_file_descriptor);
   std::lock_guard<std::mutex> Guard(State->Lock);
-  n_result R = nocturne::storeIo(State->Handle.H, N_STORE_SET_SIZE, Size, 0, 0,
-                                 0);
+  n_result R = n_file_set_size(State->Handle.H, Size);
   return R < 0 ? nocturne::errorCode(R) : std::error_code();
 }
 
@@ -952,10 +949,8 @@ std::error_code mapped_file_region::init(int FD, uint64_t Offset, mapmode Mode,
   if (R < 0)
     return nocturne::errorCode(R);
   for (size_t Done = 0; Done < Size;) {
-    R = nocturne::storeIo(
-        State->Handle.H, N_STORE_READ, Offset + Done,
-        reinterpret_cast<uint64_t>(static_cast<uint8_t *>(Memory) + Done),
-        Size - Done, 0);
+    R = nocturne::storeRead(State->Handle.H, Offset + Done,
+                            static_cast<uint8_t *>(Memory) + Done, Size - Done);
     if (R <= 0)
       break;
     Done += static_cast<size_t>(R);
@@ -1101,7 +1096,7 @@ std::error_code openFile(const Twine &Name, int &ResultFD,
                 R = Rw;
               }
             } else {
-              R = nocturne::storeIo(Existing.H, N_STORE_SET_SIZE, 0, 0, 0, 0);
+              R = n_file_set_size(Existing.H, 0);
               if (R >= 0)
                 FileH = std::move(Existing);
             }
@@ -1178,9 +1173,8 @@ Expected<size_t> readNativeFile(file_t FD, MutableArrayRef<char> Buf) {
   std::lock_guard<std::mutex> Guard(State->Lock);
   if (!State->IsFile)
     return errorCodeToError(make_error_code(errc::is_a_directory));
-  n_result Read = nocturne::storeIo(
-      State->Handle.H, N_STORE_READ, State->Position,
-      reinterpret_cast<uint64_t>(Buf.data()), Buf.size(), 0);
+  n_result Read = nocturne::storeRead(State->Handle.H, State->Position,
+                                      Buf.data(), Buf.size());
   if (Read < 0)
     return errorCodeToError(nocturne::errorCode(Read));
   State->Position += static_cast<uint64_t>(Read);
@@ -1193,9 +1187,8 @@ Expected<size_t> readNativeFileSlice(file_t FD, MutableArrayRef<char> Buf,
   std::shared_ptr<HandleState> State = handleStates().get(FD);
   if (!State)
     return errorCodeToError(make_error_code(errc::bad_file_descriptor));
-  n_result Read = nocturne::storeIo(
-      State->Handle.H, N_STORE_READ, Offset,
-      reinterpret_cast<uint64_t>(Buf.data()), Buf.size(), 0);
+  n_result Read =
+      nocturne::storeRead(State->Handle.H, Offset, Buf.data(), Buf.size());
   if (Read < 0)
     return errorCodeToError(nocturne::errorCode(Read));
   return static_cast<size_t>(Read);
@@ -1205,9 +1198,10 @@ static std::error_code claim(int FD, LockKind Kind, bool Wait) {
   std::shared_ptr<HandleState> State = handleStates().get(FD);
   if (!State)
     return make_error_code(errc::bad_file_descriptor);
-  n_result R = nocturne::storeIo(State->Handle.H, N_STORE_LOCK, 0,
-                                 N_STORE_WHOLE,
-                                 Kind == LockKind::Shared ? 1 : 0, Wait ? 1 : 0);
+  struct n_store_lock Args = {0, N_STORE_WHOLE,
+                              Kind == LockKind::Shared ? 1u : 0u, Wait ? 1u : 0u};
+  n_result R = n_handle_call_wait(State->Handle.H, N_STORE_LOCK, &Args,
+                                  sizeof(Args), nullptr);
   return R < 0 ? nocturne::errorCode(R) : std::error_code();
 }
 
@@ -1231,8 +1225,9 @@ std::error_code unlockFile(int FD) {
   std::shared_ptr<HandleState> State = handleStates().get(FD);
   if (!State)
     return make_error_code(errc::bad_file_descriptor);
-  n_result R =
-      nocturne::storeIo(State->Handle.H, N_STORE_UNLOCK, 0, N_STORE_WHOLE, 0, 0);
+  struct n_store_unlock Args = {0, N_STORE_WHOLE};
+  n_result R = n_handle_call_wait(State->Handle.H, N_STORE_UNLOCK, &Args,
+                                  sizeof(Args), nullptr);
   return R < 0 ? nocturne::errorCode(R) : std::error_code();
 }
 

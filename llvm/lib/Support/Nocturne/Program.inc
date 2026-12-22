@@ -227,8 +227,7 @@ ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
   const struct n_startup_frame *Sf = n_process_startup();
   n_handle Job = Sf ? Sf->job : 0;
   n_handle Cq = 0;
-  n_result R =
-      n_object_create(N_TEXT(N_TYPE_COMPLETION_QUEUE), Job, nullptr, &Cq);
+  n_result R = n_cq_create(Job, 0, &Cq);
   if (R < 0) {
     nocturne::setErrMsg(ErrMsg, "Error creating completion_queue",
                         nocturne::errorCode(R));
@@ -248,6 +247,8 @@ ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
   if (R >= 0) {
     struct n_completion Ev = {};
     R = n_cq_wait(Cq, &Ev, 1, 1, Deadline);
+    if (R == 0)
+      R = -N_ERR_TIMEOUT;
   }
 
   if ((R == -N_ERR_NOT_READY || R == -N_ERR_TIMEOUT) && Polling) {

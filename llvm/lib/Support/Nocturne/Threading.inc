@@ -76,8 +76,7 @@ void llvm_thread_join_impl(thread::native_handle_type Thread) {
   const struct n_startup_frame *Sf = n_process_startup();
   n_handle Job = Sf ? Sf->job : 0;
   n_handle Cq = 0;
-  n_result R =
-      n_object_create(N_TEXT(N_TYPE_COMPLETION_QUEUE), Job, nullptr, &Cq);
+  n_result R = n_cq_create(Job, 0, &Cq);
   if (R < 0)
     report_fatal_error("completion_queue create failed: " +
                        Twine(sys::nocturne::resultText(R)));

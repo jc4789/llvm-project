@@ -359,8 +359,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
   const size_t chunk = 1 << 20;
   unique_ptr<uint8_t[]> buffer(new uint8_t[chunk]);
   for (uint64_t offset = 0;;) {
-    n_result n = detail::store_io(
-        in.h, N_STORE_READ, offset, reinterpret_cast<uint64_t>(buffer.get()), chunk, 0);
+    n_result n = detail::store_read(in.h, offset, buffer.get(), chunk);
     if (n < 0) {
       writer.close();
       if (created_new) {
@@ -373,13 +372,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
       break;
     uint64_t done = 0;
     while (done < static_cast<uint64_t>(n)) {
-      n_result w = detail::store_io(
-          writer.h,
-          N_STORE_WRITE,
-          offset + done,
-          reinterpret_cast<uint64_t>(buffer.get() + done),
-          static_cast<uint64_t>(n) - done,
-          0);
+      n_result w = detail::store_write(writer.h, offset + done, buffer.get() + done, static_cast<uint64_t>(n) - done);
       if (w < 0) {
         writer.close();
         if (created_new) {
@@ -393,7 +386,7 @@ bool __copy_file(const path& from, const path& to, copy_options options, error_c
     offset += static_cast<uint64_t>(n);
   }
 
-  if ((r = detail::store_io(writer.h, N_STORE_COMMIT, 0, 0, 0, 0)) < 0) {
+  if ((r = n_store_commit(writer.h)) < 0) {
     writer.close();
     if (created_new) {
       struct n_store_name rm = {detail::text_of(to_leaf)};
@@ -1367,9 +1360,9 @@ void __resize_file(const path& p, uintmax_t size, error_code* ec) {
   detail::OwnedHandle h;
   n_result r = detail::open_store_path(p, N_STORE_ACCESS_WRITE, h);
   if (r >= 0)
-    r = detail::store_io(h.h, N_STORE_SET_SIZE, size, 0, 0, 0);
+    r = n_file_set_size(h.h, size);
   if (r >= 0)
-    r = detail::store_io(h.h, N_STORE_COMMIT, 0, 0, 0, 0);
+    r = n_store_commit(h.h);
   if (r < 0)
     return err.report(detail::native_error(r));
 #else

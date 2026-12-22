@@ -150,16 +150,17 @@ struct StoreEntry {
   std::string Name;
 };
 
-inline n_result storeIo(n_handle H, uint64_t Op, uint64_t A0, uint64_t A1,
-                        uint64_t A2, uint64_t A3, uint64_t *Info = nullptr) {
-  struct n_io_sqe Sqe = {};
-  Sqe.op = Op;
-  Sqe.handle = H;
-  Sqe.args[0] = A0;
-  Sqe.args[1] = A1;
-  Sqe.args[2] = A2;
-  Sqe.args[3] = A3;
-  return n_io_call(&Sqe, Info);
+/// 一回の読み書き。動いた byte の数で、頼んだ数より少ないことがあり、読みは
+/// 終わりで 0。
+inline n_result storeRead(n_handle H, uint64_t Offset, void *Buffer,
+                          uint64_t Bytes) {
+  struct n_store_read Args = {Offset, Buffer, Bytes};
+  return n_handle_call_wait(H, N_STORE_READ, &Args, sizeof(Args), nullptr);
+}
+inline n_result storeWrite(n_handle H, uint64_t Offset, const void *Data,
+                           uint64_t Bytes) {
+  struct n_store_write Args = {Offset, Data, Bytes};
+  return n_handle_call_wait(H, N_STORE_WRITE, &Args, sizeof(Args), nullptr);
 }
 
 /// 問いの答えの NFrame を取得する。呼び出し側が n_free で返す。

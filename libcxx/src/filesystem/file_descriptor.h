@@ -51,7 +51,7 @@ namespace detail {
 
 // Nocturne のストアは型付きノードとファイル（core/store.h）から成る。
 // パスはプロセスが持つノードのハンドルの中で解き、操作は n_handle_open・n_handle_query・
-// n_handle_call・n_io_call で行う。リンク、装置、所有者、POSIX 権利 bit は無い。
+// n_handle_call・n_handle_call_wait で行う。リンク、装置、所有者、POSIX 権利 bit は無い。
 
 inline error_code native_error(n_result r) {
   if (r >= 0)
@@ -151,16 +151,15 @@ inline n_text text_of(string_view s) {
   return n_text{reinterpret_cast<const uint8_t*>(s.data()), s.size()};
 }
 
-inline n_result store_io(n_handle h, uint64_t op, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3,
-                         uint64_t* info = nullptr) {
-  struct n_io_sqe sqe = {};
-  sqe.op              = op;
-  sqe.handle          = h;
-  sqe.args[0]         = a0;
-  sqe.args[1]         = a1;
-  sqe.args[2]         = a2;
-  sqe.args[3]         = a3;
-  return n_io_call(&sqe, info);
+// 一回の読み書き。動いた byte の数で、頼んだ数より少ないことがあり、読みは終わりで 0。
+inline n_result store_read(n_handle h, uint64_t offset, void* buffer, uint64_t bytes) {
+  struct n_store_read args = {offset, buffer, bytes};
+  return n_handle_call_wait(h, N_STORE_READ, &args, sizeof(args), nullptr);
+}
+
+inline n_result store_write(n_handle h, uint64_t offset, const void* data, uint64_t bytes) {
+  struct n_store_write args = {offset, data, bytes};
+  return n_handle_call_wait(h, N_STORE_WRITE, &args, sizeof(args), nullptr);
 }
 
 // 問いの答えの NFrame を取る（置き場が足りなければ広げる）。呼び出し側が n_free で返す。
@@ -503,14 +502,8 @@ inline n_result list_store_children(n_handle h, vector<StoreEntry>& out) {
   string after;
   uint64_t more = 1;
   while (more != 0) {
-    more = 0;
-    r    = store_io(h,
-                    N_STORE_LIST,
-                    reinterpret_cast<uint64_t>(after.data()),
-                    after.size(),
-                    reinterpret_cast<uint64_t>(mem),
-                    buf_bytes,
-                    &more);
+    struct n_store_list args = {text_of(after), static_cast<struct n_frame*>(mem), buf_bytes};
+    r                        = n_handle_call_wait(h, N_STORE_LIST, &args, sizeof(args), &more);
     if (r < 0) {
       n_free(mem);
       return r;
