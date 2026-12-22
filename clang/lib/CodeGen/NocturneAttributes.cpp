@@ -111,8 +111,12 @@ void CodeGenModule::setNocturneMarks(llvm::GlobalValue *GV,
       nos::setAttribute(*GO, nos::GateAttr);
   } else if (!Definition && Import && GO) {
     nos::setAttribute(*GO, nos::ImportAttr, Import->getLibrary());
-    if (D->hasAttr<NocturneOptionalAttr>())
+    // 任意のインポートは番地が 0 になりうる：0 と比べる所を最適化が消さない
+    // 連結にする。
+    if (getNocturneMark<NocturneOptionalAttr>(*D)) {
       nos::setAttribute(*GO, nos::OptionalAttr);
+      GO->setLinkage(llvm::GlobalValue::ExternalWeakLinkage);
+    }
   } else if (!Definition && !Export && GO) {
     // 暗黙に宣言される置換可能な operator new / operator delete は、
     // ユーザー空間の他イメージでは既定で cxx.NLIB からインポートする。

@@ -10530,7 +10530,10 @@ def NocturneOptionalDocs : Documentation {
   let Category = DocCatFunction;
   let Content = [{
 ``[[nocturne::optional]]`` は、インポートを任意のインポート（``OPTIONAL``）に
-する。相手に名前が無ければ、語は 0 になる。
+する。相手に名前が無ければ、語は 0 になる。番地を 0 と比べて、有る時だけ使う。
+ヘッダーが普通のインポートとして宣言した物は、
+``[[nocturne::optional]] extern typeof(名前) 名前;``（C++ では ``decltype``）と
+宣言し直す。
   }];
 }
 

@@ -5580,8 +5580,10 @@ void ValueDecl::anchor() {}
 
 bool ValueDecl::isWeak() const {
   auto *MostRecent = getMostRecentDecl();
+  // 任意のインポート（nocturne::optional）は、相手に無ければ番地が 0 になる。
   return MostRecent->hasAttr<WeakAttr>() ||
-         MostRecent->hasAttr<WeakRefAttr>() || isWeakImported();
+         MostRecent->hasAttr<WeakRefAttr>() ||
+         MostRecent->hasAttr<NocturneOptionalAttr>() || isWeakImported();
 }
 
 bool ValueDecl::isInitCapture() const {
