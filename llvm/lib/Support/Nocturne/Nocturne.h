@@ -163,48 +163,34 @@ inline n_result storeWrite(n_handle H, uint64_t Offset, const void *Data,
   return n_handle_call_wait(H, N_STORE_WRITE, &Args, sizeof(Args), nullptr);
 }
 
-/// 問いの答えの NFrame を取得する。呼び出し側が n_free で返す。
-inline n_result queryFrame(n_handle H, n_text Name, struct n_schema Schema,
-                           uint64_t MinPayload, struct n_frame **Out,
-                           uint64_t *OutBytes = nullptr) {
-  uint64_t Bytes = sizeof(struct n_frame) + MinPayload + 256;
-  for (;;) {
-    void *Mem = nullptr;
-    n_result R = n_alloc(Bytes, 0, &Mem);
-    if (R < 0)
-      return R;
-    auto *Frame = static_cast<struct n_frame *>(Mem);
-    R = n_handle_query(H, Name, Frame, Bytes);
-    if (R >= 0 && static_cast<uint64_t>(R) > Bytes) {
-      n_free(Frame);
-      Bytes = static_cast<uint64_t>(R);
-      continue;
-    }
-    if (R < 0 || !n_frame_fits(Frame, Bytes) || !n_frame_is(Frame, Schema) ||
-        Frame->payload_bytes < MinPayload) {
-      n_free(Frame);
-      return R < 0 ? R : -N_ERR_CORRUPT;
-    }
-    *Out = Frame;
-    if (OutBytes)
-      *OutBytes = Bytes;
-    return 0;
+/// 問いの答えの NFrame を Frame へ取り、中身の先頭の構造体を Record へ写す。
+/// 答えた側の構造体に無い欄は 0。Frame は呼び出し側が n_free で返す。
+template <typename T>
+n_result queryFrame(n_handle H, n_text Name, struct n_schema Schema,
+                    struct n_frame *&Frame, T &Record) {
+  uint64_t Bytes = 0;
+  n_result R = n_handle_query_all(H, Name, &Frame, &Bytes);
+  if (R < 0)
+    return R;
+  if (N_FRAME_READ(Frame, Bytes, Schema, &Record) < 0) {
+    n_free(Frame);
+    return -N_ERR_CORRUPT;
   }
+  return 0;
 }
 
 inline n_result queryHandlePath(n_handle H, std::string &Out) {
   struct n_frame *Frame = nullptr;
+  struct n_store_path Ans;
   n_result R = queryFrame(H, N_TEXT(N_STORE_QUERY_PATH), N_STORE_PATH_SCHEMA,
-                          sizeof(struct n_store_path), &Frame);
+                          Frame, Ans);
   if (R < 0)
     return R;
-  const auto *Ans =
-      static_cast<const struct n_store_path *>(n_frame_payload(Frame));
-  if (!n_frame_slice_fits(Frame, Ans->path, 1)) {
+  n_text T;
+  if (!n_frame_read_text(Frame, Ans.path, &T)) {
     n_free(Frame);
     return -N_ERR_CORRUPT;
   }
-  n_text T = n_frame_text(Frame, Ans->path);
   Out.assign(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
   n_free(Frame);
   return 0;
@@ -212,23 +198,21 @@ inline n_result queryHandlePath(n_handle H, std::string &Out) {
 
 inline n_result queryHandleInfo(n_handle H, StoreEntry &Out) {
   struct n_frame *Frame = nullptr;
+  struct n_store_info Info;
   n_result R = queryFrame(H, N_TEXT(N_STORE_QUERY_INFO), N_STORE_INFO_SCHEMA,
-                          sizeof(struct n_store_info), &Frame);
+                          Frame, Info);
   if (R < 0)
     return R;
-  const auto *Info =
-      static_cast<const struct n_store_info *>(n_frame_payload(Frame));
-  if (!n_frame_slice_fits(Frame, Info->type, 1) ||
-      !n_frame_slice_fits(Frame, Info->name, 1)) {
+  n_text Ty, Nm;
+  if (!n_frame_read_text(Frame, Info.type, &Ty) ||
+      !n_frame_read_text(Frame, Info.name, &Nm)) {
     n_free(Frame);
     return -N_ERR_CORRUPT;
   }
-  n_text Ty = n_frame_text(Frame, Info->type);
-  n_text Nm = n_frame_text(Frame, Info->name);
-  Out.VolumeID = Info->volume_id;
-  Out.NodeID = Info->node_id;
-  Out.Size = Info->size;
-  Out.Modified = Info->modified;
+  Out.VolumeID = Info.volume_id;
+  Out.NodeID = Info.node_id;
+  Out.Size = Info.size;
+  Out.Modified = Info.modified;
   Out.IsFile = (Ty.byte_len == sizeof(N_TYPE_FILE) - 1 &&
                 std::memcmp(Ty.utf8_ptr, N_TYPE_FILE,
                             sizeof(N_TYPE_FILE) - 1) == 0);
@@ -238,15 +222,8 @@ inline n_result queryHandleInfo(n_handle H, StoreEntry &Out) {
 }
 
 inline n_result queryHandleVolume(n_handle H, struct n_store_volume &Out) {
-  struct n_frame *Frame = nullptr;
-  n_result R =
-      queryFrame(H, N_TEXT(N_STORE_QUERY_VOLUME), N_STORE_VOLUME_SCHEMA,
-                 sizeof(struct n_store_volume), &Frame);
-  if (R < 0)
-    return R;
-  std::memcpy(&Out, n_frame_payload(Frame), sizeof(Out));
-  n_free(Frame);
-  return 0;
+  return N_QUERY_READ(H, N_TEXT(N_STORE_QUERY_VOLUME), N_STORE_VOLUME_SCHEMA,
+                      &Out);
 }
 
 /// パスを正規化した完全パス（"C:\a\b"）へ展開する。Result は NUL を持たない。

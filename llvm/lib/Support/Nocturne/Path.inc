@@ -146,16 +146,14 @@ CurrentDirState &currentDirState() {
 
 n_handle commandOutChannel() {
   const struct n_startup_frame *Sf = n_process_startup();
+  struct n_command_start Start;
   if (!Sf || !Sf->frame ||
-      !n_frame_fits(Sf->frame, Sf->frame_bytes) ||
-      !n_frame_is(Sf->frame, N_COMMAND_START_SCHEMA) ||
-      Sf->frame->payload_bytes < sizeof(struct n_command_start))
+      N_FRAME_READ(Sf->frame, Sf->frame_bytes, N_COMMAND_START_SCHEMA,
+                   &Start) < 0)
     return 0;
-  const auto *Start =
-      static_cast<const struct n_command_start *>(n_frame_payload(Sf->frame));
-  if (Start->out == 0 || Start->out > Sf->handle_count)
+  if (Start.out == 0 || Start.out > Sf->handle_count)
     return 0;
-  return Sf->handles[Start->out - 1];
+  return Sf->handles[Start.out - 1];
 }
 
 n_result getCurrentDirString(std::string &Out) {
@@ -164,19 +162,18 @@ n_result getCurrentDirString(std::string &Out) {
   if (!St.Initialized) {
     St.Initialized = true;
     const struct n_startup_frame *Sf = n_process_startup();
-    if (Sf && Sf->frame && n_frame_fits(Sf->frame, Sf->frame_bytes) &&
-        n_frame_is(Sf->frame, N_COMMAND_START_SCHEMA) &&
-        Sf->frame->payload_bytes >= sizeof(struct n_command_start)) {
-      const auto *Start = static_cast<const struct n_command_start *>(
-          n_frame_payload(Sf->frame));
-      if (n_frame_slice_fits(Sf->frame, Start->cwd_path, 1) &&
-          Start->cwd_path.count) {
-        n_text T = n_frame_text(Sf->frame, Start->cwd_path);
+    struct n_command_start Start;
+    if (Sf && Sf->frame &&
+        N_FRAME_READ(Sf->frame, Sf->frame_bytes, N_COMMAND_START_SCHEMA,
+                     &Start) >= 0) {
+      if (n_frame_slice_fits(Sf->frame, Start.cwd_path, 1) &&
+          Start.cwd_path.count) {
+        n_text T = n_frame_text(Sf->frame, Start.cwd_path);
         St.Path = normalizeNocturnePath(
             StringRef(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len));
-      } else if (Start->cwd && Start->cwd <= Sf->handle_count) {
+      } else if (Start.cwd && Start.cwd <= Sf->handle_count) {
         std::string P;
-        if (nocturne::queryHandlePath(Sf->handles[Start->cwd - 1], P) >= 0)
+        if (nocturne::queryHandlePath(Sf->handles[Start.cwd - 1], P) >= 0)
           St.Path = normalizeNocturnePath(P);
       }
     }

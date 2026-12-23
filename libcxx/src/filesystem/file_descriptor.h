@@ -162,44 +162,32 @@ inline n_result store_write(n_handle h, uint64_t offset, const void* data, uint6
   return n_handle_call_wait(h, N_STORE_WRITE, &args, sizeof(args), nullptr);
 }
 
-// 問いの答えの NFrame を取る（置き場が足りなければ広げる）。呼び出し側が n_free で返す。
-inline n_result store_query(n_handle h, n_text name, struct n_schema schema, uint64_t min_payload,
-                            struct n_frame** out, uint64_t* out_bytes = nullptr) {
-  uint64_t bytes = sizeof(struct n_frame) + min_payload + 256;
-  for (;;) {
-    void* mem  = nullptr;
-    n_result r = n_alloc(bytes, 0, &mem);
-    if (r < 0)
-      return r;
-    auto* frame = static_cast<struct n_frame*>(mem);
-    r           = n_handle_query(h, name, frame, bytes);
-    if (r >= 0 && static_cast<uint64_t>(r) > bytes) {
-      n_free(frame);
-      bytes = static_cast<uint64_t>(r);
-      continue;
-    }
-    if (r < 0 || !n_frame_fits(frame, bytes) || !n_frame_is(frame, schema) || frame->payload_bytes < min_payload) {
-      n_free(frame);
-      return r < 0 ? r : -N_ERR_CORRUPT;
-    }
-    *out = frame;
-    if (out_bytes)
-      *out_bytes = bytes;
-    return 0;
+// 問いの答えの NFrame を frame へ取り、中身の先頭の構造体を record へ写す。答えた側の構造体に無い欄は 0。
+// frame は呼び出し側が n_free で返す。
+template <class T>
+n_result store_query(n_handle h, n_text name, struct n_schema schema, struct n_frame*& frame, T& record) {
+  uint64_t bytes = 0;
+  n_result r     = n_handle_query_all(h, name, &frame, &bytes);
+  if (r < 0)
+    return r;
+  if (N_FRAME_READ(frame, bytes, schema, &record) < 0) {
+    n_free(frame);
+    return -N_ERR_CORRUPT;
   }
+  return 0;
 }
 
 inline n_result query_handle_path(n_handle h, string& out) {
   struct n_frame* frame = nullptr;
-  n_result r            = store_query(h, N_TEXT(N_STORE_QUERY_PATH), N_STORE_PATH_SCHEMA, sizeof(struct n_store_path), &frame);
+  struct n_store_path ans;
+  n_result r = store_query(h, N_TEXT(N_STORE_QUERY_PATH), N_STORE_PATH_SCHEMA, frame, ans);
   if (r < 0)
     return r;
-  const auto* ans = static_cast<const struct n_store_path*>(n_frame_payload(frame));
-  if (!n_frame_slice_fits(frame, ans->path, 1)) {
+  n_text t;
+  if (!n_frame_read_text(frame, ans.path, &t)) {
     n_free(frame);
     return -N_ERR_CORRUPT;
   }
-  n_text t = n_frame_text(frame, ans->path);
   out.assign(reinterpret_cast<const char*>(t.utf8_ptr), t.byte_len);
   n_free(frame);
   return 0;
@@ -207,20 +195,19 @@ inline n_result query_handle_path(n_handle h, string& out) {
 
 inline n_result query_handle_info(n_handle h, StoreEntry& out) {
   struct n_frame* frame = nullptr;
-  n_result r            = store_query(h, N_TEXT(N_STORE_QUERY_INFO), N_STORE_INFO_SCHEMA, sizeof(struct n_store_info), &frame);
+  struct n_store_info info;
+  n_result r = store_query(h, N_TEXT(N_STORE_QUERY_INFO), N_STORE_INFO_SCHEMA, frame, info);
   if (r < 0)
     return r;
-  const auto* info = static_cast<const struct n_store_info*>(n_frame_payload(frame));
-  if (!n_frame_slice_fits(frame, info->type, 1) || !n_frame_slice_fits(frame, info->name, 1)) {
+  n_text ty, nm;
+  if (!n_frame_read_text(frame, info.type, &ty) || !n_frame_read_text(frame, info.name, &nm)) {
     n_free(frame);
     return -N_ERR_CORRUPT;
   }
-  n_text ty     = n_frame_text(frame, info->type);
-  n_text nm     = n_frame_text(frame, info->name);
-  out.volume_id = info->volume_id;
-  out.node_id   = info->node_id;
-  out.size      = info->size;
-  out.modified  = info->modified;
+  out.volume_id = info.volume_id;
+  out.node_id   = info.node_id;
+  out.size      = info.size;
+  out.modified  = info.modified;
   out.is_file   = (ty.byte_len == sizeof(N_TYPE_FILE) - 1 &&
                    std::memcmp(ty.utf8_ptr, N_TYPE_FILE, sizeof(N_TYPE_FILE) - 1) == 0);
   out.name.assign(reinterpret_cast<const char*>(nm.utf8_ptr), nm.byte_len);
@@ -229,13 +216,7 @@ inline n_result query_handle_info(n_handle h, StoreEntry& out) {
 }
 
 inline n_result query_handle_volume(n_handle h, struct n_store_volume& out) {
-  struct n_frame* frame = nullptr;
-  n_result r = store_query(h, N_TEXT(N_STORE_QUERY_VOLUME), N_STORE_VOLUME_SCHEMA, sizeof(struct n_store_volume), &frame);
-  if (r < 0)
-    return r;
-  std::memcpy(&out, n_frame_payload(frame), sizeof(out));
-  n_free(frame);
-  return 0;
+  return N_QUERY_READ(h, N_TEXT(N_STORE_QUERY_VOLUME), N_STORE_VOLUME_SCHEMA, &out);
 }
 
 // プロセスのカレントディレクトリ（operations.cpp で定義）。

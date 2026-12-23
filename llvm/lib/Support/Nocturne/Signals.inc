@@ -113,9 +113,14 @@ static bool findModulesAndOffsets(void **StackTrace, int Depth,
   if (!Sf || !Sf->process || !MainExecutableName || !*MainExecutableName)
     return false;
   struct n_frame *Frame = nullptr;
-  if (sys::nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_IMAGES),
-                                N_PROCESS_IMAGES_SCHEMA, 0, &Frame) < 0)
+  uint64_t Bytes = 0;
+  if (n_handle_query_all(Sf->process, N_TEXT(N_PROCESS_QUERY_IMAGES), &Frame,
+                         &Bytes) < 0)
     return false;
+  if (!n_frame_is(Frame, N_PROCESS_IMAGES_SCHEMA)) {
+    n_free(Frame);
+    return false;
+  }
   const uint64_t Count = Frame->payload_bytes / sizeof(struct n_process_image);
   const auto *Images =
       static_cast<const struct n_process_image *>(n_frame_payload(Frame));

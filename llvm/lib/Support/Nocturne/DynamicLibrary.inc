@@ -47,19 +47,17 @@ std::string formatLinkFailure(const char *File, n_result R,
                               const struct n_frame *FailureFrame,
                               uint64_t FailureBytes) {
   std::string Text = std::string(File) + "：";
-  if (FailureFrame && n_frame_fits(FailureFrame, FailureBytes) &&
-      n_frame_is(FailureFrame, N_LINK_FAILURE_SCHEMA) &&
-      FailureFrame->payload_bytes >= sizeof(struct n_link_failure)) {
-    const auto *F = static_cast<const struct n_link_failure *>(
-        n_frame_payload(FailureFrame));
-    Text += "リンク失敗(理由=" + std::to_string(F->reason) + ")";
-    if (n_frame_slice_fits(FailureFrame, F->library, 1) && F->library.count) {
-      n_text T = n_frame_text(FailureFrame, F->library);
+  struct n_link_failure F;
+  if (FailureFrame && N_FRAME_READ(FailureFrame, FailureBytes,
+                                   N_LINK_FAILURE_SCHEMA, &F) >= 0) {
+    Text += "リンク失敗(理由=" + std::to_string(F.reason) + ")";
+    if (n_frame_slice_fits(FailureFrame, F.library, 1) && F.library.count) {
+      n_text T = n_frame_text(FailureFrame, F.library);
       Text += " library=";
       Text.append(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
     }
-    if (n_frame_slice_fits(FailureFrame, F->symbol, 1) && F->symbol.count) {
-      n_text T = n_frame_text(FailureFrame, F->symbol);
+    if (n_frame_slice_fits(FailureFrame, F.symbol, 1) && F.symbol.count) {
+      n_text T = n_frame_text(FailureFrame, F.symbol);
       Text += " symbol=";
       Text.append(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
     }

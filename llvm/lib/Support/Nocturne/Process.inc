@@ -27,15 +27,10 @@ Process::Pid Process::getProcessId() {
   const struct n_startup_frame *Sf = n_process_startup();
   if (!Sf || !Sf->process)
     return 0;
-  struct n_frame *Frame = nullptr;
-  if (nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_INFO),
-                           N_PROCESS_INFO_SCHEMA, sizeof(struct n_process_info),
-                           &Frame) >= 0) {
-    const auto *Info =
-        static_cast<const struct n_process_info *>(n_frame_payload(Frame));
-    CachedPid = static_cast<Pid>(Info->number);
-    n_free(Frame);
-  }
+  struct n_process_info Info;
+  if (N_QUERY_READ(Sf->process, N_TEXT(N_PROCESS_QUERY_INFO),
+                   N_PROCESS_INFO_SCHEMA, &Info) >= 0)
+    CachedPid = static_cast<Pid>(Info.number);
   return CachedPid;
 }
 
@@ -47,17 +42,11 @@ size_t Process::GetMallocUsage() {
   const struct n_startup_frame *Sf = n_process_startup();
   if (!Sf || !Sf->process)
     return 0;
-  struct n_frame *Frame = nullptr;
-  size_t Used = 0;
-  if (nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_USAGE),
-                           N_PROCESS_USAGE_SCHEMA,
-                           sizeof(struct n_process_usage), &Frame) >= 0) {
-    const auto *Usage =
-        static_cast<const struct n_process_usage *>(n_frame_payload(Frame));
-    Used = static_cast<size_t>(Usage->private_pages * n_memory_page_bytes());
-    n_free(Frame);
-  }
-  return Used;
+  struct n_process_usage Usage;
+  if (N_QUERY_READ(Sf->process, N_TEXT(N_PROCESS_QUERY_USAGE),
+                   N_PROCESS_USAGE_SCHEMA, &Usage) < 0)
+    return 0;
+  return static_cast<size_t>(Usage.private_pages * n_memory_page_bytes());
 }
 
 void Process::GetTimeUsage(TimePoint<> &elapsed,
@@ -69,15 +58,10 @@ void Process::GetTimeUsage(TimePoint<> &elapsed,
   const struct n_startup_frame *Sf = n_process_startup();
   if (!Sf || !Sf->process)
     return;
-  struct n_frame *Frame = nullptr;
-  if (nocturne::queryFrame(Sf->process, N_TEXT(N_PROCESS_QUERY_USAGE),
-                           N_PROCESS_USAGE_SCHEMA,
-                           sizeof(struct n_process_usage), &Frame) >= 0) {
-    const auto *Usage =
-        static_cast<const struct n_process_usage *>(n_frame_payload(Frame));
-    user_time = std::chrono::nanoseconds(Usage->cpu_ns);
-    n_free(Frame);
-  }
+  struct n_process_usage Usage;
+  if (N_QUERY_READ(Sf->process, N_TEXT(N_PROCESS_QUERY_USAGE),
+                   N_PROCESS_USAGE_SCHEMA, &Usage) >= 0)
+    user_time = std::chrono::nanoseconds(Usage.cpu_ns);
 }
 
 // コアダンプファイルは書かない。

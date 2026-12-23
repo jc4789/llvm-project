@@ -39,16 +39,11 @@ void nocturneThreadEntry(void *Context, n_handle /*Thread*/) {
 uint64_t queryThreadNumber(n_handle H) {
   if (!H)
     return 0;
-  struct n_frame *Frame = nullptr;
-  if (sys::nocturne::queryFrame(H, N_TEXT(N_THREAD_QUERY_INFO),
-                                N_THREAD_INFO_SCHEMA,
-                                sizeof(struct n_thread_info), &Frame) < 0)
+  struct n_thread_info Info;
+  if (N_QUERY_READ(H, N_TEXT(N_THREAD_QUERY_INFO), N_THREAD_INFO_SCHEMA,
+                   &Info) < 0)
     return 0;
-  const auto *Info =
-      static_cast<const struct n_thread_info *>(n_frame_payload(Frame));
-  uint64_t Num = Info->number;
-  n_free(Frame);
-  return Num;
+  return Info.number;
 }
 
 } // namespace
@@ -123,17 +118,14 @@ void llvm::set_thread_name(const Twine &Name) {
 void llvm::get_thread_name(SmallVectorImpl<char> &Name) {
   Name.clear();
   struct n_frame *Frame = nullptr;
+  struct n_thread_info Info;
   if (sys::nocturne::queryFrame(n_thread_self(), N_TEXT(N_THREAD_QUERY_INFO),
-                                N_THREAD_INFO_SCHEMA,
-                                sizeof(struct n_thread_info), &Frame) < 0)
+                                N_THREAD_INFO_SCHEMA, Frame, Info) < 0)
     return;
-  const auto *Info =
-      static_cast<const struct n_thread_info *>(n_frame_payload(Frame));
-  if (n_frame_slice_fits(Frame, Info->name, 1)) {
-    n_text T = n_frame_text(Frame, Info->name);
+  n_text T;
+  if (n_frame_read_text(Frame, Info.name, &T))
     Name.append(reinterpret_cast<const char *>(T.utf8_ptr),
                 reinterpret_cast<const char *>(T.utf8_ptr) + T.byte_len);
-  }
   n_free(Frame);
 }
 
