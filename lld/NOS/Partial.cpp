@@ -38,6 +38,7 @@ public:
 
 private:
   void checkReferences();
+  static bool leavesOut(const Chunk &c);
   void addChunks();
   void addSymbols();
   void addRelocations();
@@ -91,10 +92,27 @@ void ObjectWriter::checkReferences() {
     }
 }
 
+/// 塊 c を出力に入れないか：捨てた REPEATABLE の定義と、その関数の巻き戻しの記録（残した定義のオブジェクトの記録が表す）。
+bool ObjectWriter::leavesOut(const Chunk &c) {
+  if (c.kept)
+    return true;
+  if (c.kind() != NOS_CHUNK_UNWIND || c.relocations.empty())
+    return false;
+  return all_of(c.relocations, [&](const nos_relocation &r) {
+    if (r.offset % c.raw->entry_bytes != offsetof(nos_obj_unwind, start))
+      return true;
+    if (r.symbol == NOS_NO_INDEX)
+      return false;
+    const nos_symbol &function = c.file->symbols[r.symbol];
+    return (function.flags & NOS_SYM_DEFINED) &&
+           c.file->chunks[function.chunk].kept;
+  });
+}
+
 void ObjectWriter::addChunks() {
   for (ObjectInput *o : p.objects)
     for (Chunk &c : o->chunks) {
-      if (c.kept)
+      if (leavesOut(c))
         continue;
       nos_chunk x = *c.raw;
       x.unit = unitIndex.try_emplace(c.unit, unitIndex.size()).first->second;
@@ -192,14 +210,14 @@ uint64_t ObjectWriter::symbolFor(ObjectInput &o, uint64_t i) {
   return it->second;
 }
 
-/// 名前の並び：定義（局所の名前を含む）、インポート、解けない参照を、入力の順に。捨てた REPEATABLE の塊の局所の名前は、
+/// 名前の並び：定義（局所の名前を含む）、インポート、解けない参照を、入力の順に。出力に入れない塊の局所の名前は、
 /// 書き換えの項が指す時にだけ足す。
 void ObjectWriter::addSymbols() {
   for (ObjectInput *o : p.objects)
     for (uint64_t i = 0; i < o->symbols.size(); ++i) {
       const nos_symbol &y = o->symbols[i];
-      if ((y.flags & NOS_SYM_DEFINED) && o->chunks[y.chunk].kept &&
-          y.scope == NOS_SCOPE_LOCAL)
+      if ((y.flags & NOS_SYM_DEFINED) && y.scope == NOS_SCOPE_LOCAL &&
+          leavesOut(o->chunks[y.chunk]))
         continue;
       symbolFor(*o, i);
     }
