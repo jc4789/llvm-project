@@ -667,6 +667,13 @@ class NocturneNameMangler {
       PathSegment S;
       S.SegKind = K_LambdaCtx;
       S.FullDecl = ND;
+      // 変数テンプレートの特殊化ごとに、別の閉包の型がある。
+      if (const auto *VTSD = dyn_cast<VarTemplateSpecializationDecl>(ND)) {
+        S.TemplateHeadDecl = VTSD->getSpecializedTemplate();
+        S.HasExplicitArgs = true;
+        ArrayRef<TemplateArgument> Args = VTSD->getTemplateArgs().asArray();
+        S.ExplicitArgs.assign(Args.begin(), Args.end());
+      }
       return S;
     }
 
