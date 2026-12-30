@@ -22,6 +22,9 @@
 
 #include "include/config_elast.h"
 
+#if defined(__nocturne__)
+#  include <nocturne/core/result.h>
+#endif
 #if defined(_LIBCPP_WIN32API)
 #  include <windows.h>
 #  include <winerror.h>
@@ -229,9 +232,64 @@ string make_error_str(const error_code& ec) {
 }
 } // namespace
 
+#if defined(__nocturne__)
+// strerror knows the results of the system. The result that means the same as
+// the <cerrno> value ev, or ev itself.
+static int __result_code(int ev) {
+  switch (ev) {
+  case ENOENT:
+    return N_ERR_NOT_FOUND;
+  case EEXIST:
+    return N_ERR_EXISTS;
+  case EACCES:
+  case EPERM:
+    return N_ERR_DENIED;
+  case ENOMEM:
+    return N_ERR_NO_MEMORY;
+  case EINVAL:
+    return N_ERR_INVALID;
+  case EISDIR:
+  case ENOTDIR:
+    return N_ERR_WRONG_TYPE;
+  case EBADF:
+    return N_ERR_NO_HANDLE;
+  case EBUSY:
+    return N_ERR_BUSY;
+  case EAGAIN:
+    return N_ERR_NOT_READY;
+  case EPIPE:
+  case ECONNRESET:
+    return N_ERR_CLOSED;
+  case ETIMEDOUT:
+    return N_ERR_TIMEOUT;
+  case ECANCELED:
+    return N_ERR_CANCELLED;
+  case EFBIG:
+  case EMSGSIZE:
+  case EOVERFLOW:
+    return N_ERR_TOO_LARGE;
+  case ENOTEMPTY:
+    return N_ERR_NOT_EMPTY;
+  case EIO:
+    return N_ERR_IO;
+  case ENOSYS:
+  case ENOTSUP:
+    return N_ERR_UNSUPPORTED;
+  case EFAULT:
+    return N_ERR_BAD_ADDRESS;
+  case ENOSPC:
+    return N_ERR_NO_SPACE;
+  default:
+    return ev;
+  }
+}
+#endif
+
 string __do_message::message(int ev) const {
-#if !_LIBCPP_HAS_THREADS || defined(__nocturne__)
-  // Nocturne's strerror returns constant strings, so any thread may call it.
+#if defined(__nocturne__)
+  // strerror returns a string of the calling thread.
+  return string(::strerror(__result_code(ev)));
+#elif !_LIBCPP_HAS_THREADS
   return string(::strerror(ev));
 #else
   return do_strerror_r(ev);
