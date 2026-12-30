@@ -205,7 +205,7 @@ struct TargetExtTypeKeyInfo {
 class MDNodeOpsKey {
   ArrayRef<Metadata *> RawOps;
   ArrayRef<MDOperand> Ops;
-  uint32_t Hash; // The node stores it in SubclassData32.
+  unsigned Hash;
 
 protected:
   MDNodeOpsKey(ArrayRef<Metadata *> Ops)
@@ -225,7 +225,7 @@ protected:
                           : compareOps(RawOps, RHS, Offset);
   }
 
-  static uint32_t calculateHash(MDNode *N, unsigned Offset = 0);
+  static unsigned calculateHash(MDNode *N, unsigned Offset = 0);
 
 private:
   template <class T>
@@ -235,10 +235,10 @@ private:
     return std::equal(Ops.begin(), Ops.end(), RHS->op_begin() + Offset);
   }
 
-  static uint32_t calculateHash(ArrayRef<Metadata *> Ops);
+  static unsigned calculateHash(ArrayRef<Metadata *> Ops);
 
 public:
-  uint32_t getHash() const { return Hash; }
+  unsigned getHash() const { return Hash; }
 };
 
 template <class NodeTy> struct MDNodeKeyImpl;
@@ -268,7 +268,7 @@ template <> struct MDNodeKeyImpl<MDTuple> : MDNodeOpsKey {
 
   unsigned getHashValue() const { return getHash(); }
 
-  static uint32_t calculateHash(MDTuple *N) {
+  static unsigned calculateHash(MDTuple *N) {
     return MDNodeOpsKey::calculateHash(N);
   }
 };
@@ -337,7 +337,7 @@ template <> struct MDNodeKeyImpl<GenericDINode> : MDNodeOpsKey {
 
   unsigned getHashValue() const { return hash_combine(getHash(), Tag, Header); }
 
-  static uint32_t calculateHash(GenericDINode *N) {
+  static unsigned calculateHash(GenericDINode *N) {
     return MDNodeOpsKey::calculateHash(N, 1);
   }
 };

@@ -76,7 +76,7 @@ protected:
 
   unsigned char SubclassData1 : 1;
   unsigned short SubclassData16 = 0;
-  uint32_t SubclassData32 = 0;
+  unsigned SubclassDataInt = 0;
 
 public:
   enum MetadataKind {
@@ -87,7 +87,8 @@ public:
 protected:
   Metadata(unsigned ID, StorageType Storage)
       : SubclassID(ID), Storage(Storage), SubclassData1(false) {
-    static_assert(sizeof(*this) == 8, "Metadata fields poorly packed");
+    static_assert(sizeof(*this) == 2 * sizeof(unsigned),
+                  "Metadata fields poorly packed");
   }
 
   ~Metadata() = default;
@@ -1483,7 +1484,7 @@ class MDTuple : public MDNode {
   friend class LLVMContextImpl;
   friend class MDNode;
 
-  MDTuple(LLVMContext &C, StorageType Storage, uint32_t Hash,
+  MDTuple(LLVMContext &C, StorageType Storage, unsigned Hash,
           ArrayRef<Metadata *> Vals)
       : MDNode(C, MDTupleKind, Storage, Vals) {
     setHash(Hash);
@@ -1491,7 +1492,7 @@ class MDTuple : public MDNode {
 
   ~MDTuple() { dropAllReferences(); }
 
-  void setHash(uint32_t Hash) { SubclassData32 = Hash; }
+  void setHash(unsigned Hash) { SubclassDataInt = Hash; }
   void recalculateHash();
 
   LLVM_ABI static MDTuple *getImpl(LLVMContext &Context,
@@ -1506,7 +1507,7 @@ class MDTuple : public MDNode {
 
 public:
   /// Get the hash, if any.
-  uint32_t getHash() const { return SubclassData32; }
+  unsigned getHash() const { return SubclassDataInt; }
 
   static MDTuple *get(LLVMContext &Context, ArrayRef<Metadata *> MDs) {
     return getImpl(Context, MDs, Uniqued);
@@ -1713,7 +1714,7 @@ class DistinctMDOperandPlaceholder : public Metadata {
 public:
   explicit DistinctMDOperandPlaceholder(unsigned ID)
       : Metadata(DistinctMDOperandPlaceholderKind, Distinct) {
-    SubclassData32 = ID;
+    SubclassDataInt = ID;
   }
 
   DistinctMDOperandPlaceholder() = delete;
@@ -1725,7 +1726,7 @@ public:
       *Use = nullptr;
   }
 
-  unsigned getID() const { return SubclassData32; }
+  unsigned getID() const { return SubclassDataInt; }
 
   /// Replace the use of this with MD.
   void replaceUseWith(Metadata *MD) {

@@ -43,7 +43,7 @@ LLVM_ABI cl::opt<bool> PickMergedSourceLocations(
 } // namespace llvm
 
 uint32_t DIType::getAlignInBits() const {
-  return (getTag() == dwarf::DW_TAG_LLVM_ptrauth_type ? 0 : SubclassData32);
+  return (getTag() == dwarf::DW_TAG_LLVM_ptrauth_type ? 0 : SubclassDataInt);
 }
 
 const DIExpression::FragmentInfo DebugVariable::DefaultFragment = {
@@ -72,7 +72,7 @@ DILocation::DILocation(LLVMContext &C, StorageType Storage, unsigned Line,
   // Set line and column.
   assert(Column < (1u << 16) && "Expected 16-bit column");
 
-  SubclassData32 = Line;
+  SubclassDataInt = Line;
   SubclassData16 = Column;
 
   setImplicitCode(ImplicitCode);
@@ -861,7 +861,7 @@ DIEnumerator::DIEnumerator(LLVMContext &C, StorageType Storage,
                            ArrayRef<Metadata *> Ops)
     : DINode(C, DIEnumeratorKind, Storage, dwarf::DW_TAG_enumerator, Ops),
       Value(Value) {
-  SubclassData32 = IsUnsigned;
+  SubclassDataInt = IsUnsigned;
 }
 DIEnumerator *DIEnumerator::getImpl(LLVMContext &Context, const APInt &Value,
                                     bool IsUnsigned, MDString *Name,
@@ -1033,7 +1033,7 @@ DIDerivedType *DIDerivedType::getImpl(
 std::optional<DIDerivedType::PtrAuthData>
 DIDerivedType::getPtrAuthData() const {
   return getTag() == dwarf::DW_TAG_LLVM_ptrauth_type
-             ? std::make_optional<PtrAuthData>(SubclassData32)
+             ? std::make_optional<PtrAuthData>(SubclassDataInt)
              : std::nullopt;
 }
 
@@ -1540,7 +1540,7 @@ DICommonBlock::DICommonBlock(LLVMContext &Context, StorageType Storage,
                              unsigned LineNo, ArrayRef<Metadata *> Ops)
     : DIScope(Context, DICommonBlockKind, Storage, dwarf::DW_TAG_common_block,
               Ops) {
-  SubclassData32 = LineNo;
+  SubclassDataInt = LineNo;
 }
 DICommonBlock *DICommonBlock::getImpl(LLVMContext &Context, Metadata *Scope,
                                       Metadata *Decl, MDString *Name,
@@ -1557,7 +1557,7 @@ DIModule::DIModule(LLVMContext &Context, StorageType Storage, unsigned LineNo,
                    bool IsDecl, ArrayRef<Metadata *> Ops)
     : DIScope(Context, DIModuleKind, Storage, dwarf::DW_TAG_module, Ops) {
   SubclassData1 = IsDecl;
-  SubclassData32 = LineNo;
+  SubclassDataInt = LineNo;
 }
 DIModule *DIModule::getImpl(LLVMContext &Context, Metadata *File,
                             Metadata *Scope, MDString *Name,
@@ -1648,7 +1648,7 @@ DIVariable::DIVariable(LLVMContext &C, unsigned ID, StorageType Storage,
                        signed Line, ArrayRef<Metadata *> Ops,
                        uint32_t AlignInBits)
     : DINode(C, ID, Storage, dwarf::DW_TAG_variable, Ops), Line(Line) {
-  SubclassData32 = AlignInBits;
+  SubclassDataInt = AlignInBits;
 }
 std::optional<uint64_t> DIVariable::getSizeInBits() const {
   // This is used by the Verifier so be mindful of broken types.
@@ -1678,7 +1678,7 @@ DILabel::DILabel(LLVMContext &C, StorageType Storage, unsigned Line,
                  std::optional<unsigned> CoroSuspendIdx,
                  ArrayRef<Metadata *> Ops)
     : DINode(C, DILabelKind, Storage, dwarf::DW_TAG_label, Ops) {
-  this->SubclassData32 = Line;
+  this->SubclassDataInt = Line;
   this->Column = Column;
   this->IsArtificial = IsArtificial;
   this->CoroSuspendIdx = CoroSuspendIdx;

@@ -239,12 +239,12 @@ public:
 /// fields.  The remaining operands are \a dwarf_operands(), and are pointers
 /// to other metadata.
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class GenericDINode : public DINode {
   friend class LLVMContextImpl;
   friend class MDNode;
 
-  GenericDINode(LLVMContext &C, StorageType Storage, uint32_t Hash,
+  GenericDINode(LLVMContext &C, StorageType Storage, unsigned Hash,
                 unsigned Tag, ArrayRef<Metadata *> Ops1,
                 ArrayRef<Metadata *> Ops2)
       : DINode(C, GenericDINodeKind, Storage, Tag, Ops1, Ops2) {
@@ -252,7 +252,7 @@ class GenericDINode : public DINode {
   }
   ~GenericDINode() { dropAllReferences(); }
 
-  void setHash(uint32_t Hash) { SubclassData32 = Hash; }
+  void setHash(unsigned Hash) { SubclassDataInt = Hash; }
   void recalculateHash();
 
   static GenericDINode *getImpl(LLVMContext &Context, unsigned Tag,
@@ -274,7 +274,7 @@ class GenericDINode : public DINode {
   }
 
 public:
-  uint32_t getHash() const { return SubclassData32; }
+  unsigned getHash() const { return SubclassDataInt; }
 
   DEFINE_MDNODE_GET(GenericDINode,
                     (unsigned Tag, StringRef Header,
@@ -508,7 +508,7 @@ public:
   TempDIEnumerator clone() const { return cloneImpl(); }
 
   const APInt &getValue() const { return Value; }
-  bool isUnsigned() const { return SubclassData32; }
+  bool isUnsigned() const { return SubclassDataInt; }
   StringRef getName() const { return getStringOperand(0); }
 
   MDString *getRawName() const { return getOperandAs<MDString>(0); }
@@ -717,7 +717,7 @@ std::optional<StringRef> DIScope::getSource() const {
 /// them.
 /// TODO: Split up flags.
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DIType : public DIScope {
   unsigned Line;
   DIFlags Flags;
@@ -738,7 +738,7 @@ protected:
             DIFlags Flags) {
     this->Line = Line;
     this->Flags = Flags;
-    this->SubclassData32 = AlignInBits;
+    this->SubclassDataInt = AlignInBits;
     this->NumExtraInhabitants = NumExtraInhabitants;
   }
 
@@ -1320,7 +1320,7 @@ private:
                Ops),
         DWARFAddressSpace(DWARFAddressSpace) {
     if (PtrAuthData)
-      SubclassData32 = PtrAuthData->RawData;
+      SubclassDataInt = PtrAuthData->RawData;
   }
   ~DIDerivedType() = default;
   static DIDerivedType *
@@ -2662,7 +2662,7 @@ public:
 ///
 /// A debug location in source code, used for debug info and otherwise.
 ///
-/// Uses the SubclassData1, SubclassData16 and SubclassData32
+/// Uses the SubclassData1, SubclassData16 and SubclassDataInt
 /// Metadata slots.
 
 class DILocation : public MDNode {
@@ -2728,7 +2728,7 @@ public:
   /// Return a (temporary) clone of this.
   TempDILocation clone() const { return cloneImpl(); }
 
-  unsigned getLine() const { return SubclassData32; }
+  unsigned getLine() const { return SubclassDataInt; }
   unsigned getColumn() const { return SubclassData16; }
   DILocalScope *getScope() const { return cast<DILocalScope>(getRawScope()); }
 
@@ -2979,7 +2979,7 @@ public:
 
 /// Debug lexical block.
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DILexicalBlock : public DILexicalBlockBase {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -2990,7 +2990,7 @@ class DILexicalBlock : public DILexicalBlockBase {
                  unsigned Column, ArrayRef<Metadata *> Ops)
       : DILexicalBlockBase(C, DILexicalBlockKind, Storage, Ops),
         Column(Column) {
-    SubclassData32 = Line;
+    SubclassDataInt = Line;
     assert(Column < (1u << 16) && "Expected 16-bit column");
   }
   ~DILexicalBlock() = default;
@@ -3026,7 +3026,7 @@ public:
 
   TempDILexicalBlock clone() const { return cloneImpl(); }
 
-  unsigned getLine() const { return SubclassData32; }
+  unsigned getLine() const { return SubclassDataInt; }
   unsigned getColumn() const { return Column; }
 
   static bool classof(const Metadata *MD) {
@@ -3041,7 +3041,7 @@ class DILexicalBlockFile : public DILexicalBlockBase {
   DILexicalBlockFile(LLVMContext &C, StorageType Storage,
                      unsigned Discriminator, ArrayRef<Metadata *> Ops)
       : DILexicalBlockBase(C, DILexicalBlockFileKind, Storage, Ops) {
-    SubclassData32 = Discriminator;
+    SubclassDataInt = Discriminator;
   }
   ~DILexicalBlockFile() = default;
 
@@ -3075,7 +3075,7 @@ public:
                     (Scope, File, Discriminator))
 
   TempDILexicalBlockFile clone() const { return cloneImpl(); }
-  unsigned getDiscriminator() const { return SubclassData32; }
+  unsigned getDiscriminator() const { return SubclassDataInt; }
 
   static bool classof(const Metadata *MD) {
     return MD->getMetadataID() == DILexicalBlockFileKind;
@@ -3217,7 +3217,7 @@ public:
 /// Represents a module in the programming language, for example, a Clang
 /// module, or a Fortran module.
 ///
-/// Uses the SubclassData1 and SubclassData32 Metadata slots.
+/// Uses the SubclassData1 and SubclassDataInt Metadata slots.
 class DIModule : public DIScope {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -3272,7 +3272,7 @@ public:
   StringRef getConfigurationMacros() const { return getStringOperand(3); }
   StringRef getIncludePath() const { return getStringOperand(4); }
   StringRef getAPINotesFile() const { return getStringOperand(5); }
-  unsigned getLineNo() const { return SubclassData32; }
+  unsigned getLineNo() const { return SubclassDataInt; }
   bool getIsDecl() const { return SubclassData1; }
 
   Metadata *getRawScope() const { return getOperand(1); }
@@ -3402,7 +3402,7 @@ public:
 
 /// Base class for variables.
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DIVariable : public DINode {
   unsigned Line;
 
@@ -3418,7 +3418,7 @@ public:
   StringRef getName() const { return getStringOperand(1); }
   DIFile *getFile() const { return cast_or_null<DIFile>(getRawFile()); }
   DIType *getType() const { return cast_or_null<DIType>(getRawType()); }
-  uint32_t getAlignInBits() const { return SubclassData32; }
+  uint32_t getAlignInBits() const { return SubclassDataInt; }
   uint32_t getAlignInBytes() const { return getAlignInBits() / CHAR_BIT; }
   /// Determines the size of the variable's type.
   LLVM_ABI std::optional<uint64_t> getSizeInBits() const;
@@ -4117,7 +4117,7 @@ public:
 
 /// Debug common block.
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DICommonBlock : public DIScope {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -4161,7 +4161,7 @@ public:
   }
   StringRef getName() const { return getStringOperand(2); }
   DIFile *getFile() const { return cast_or_null<DIFile>(getRawFile()); }
-  unsigned getLineNo() const { return SubclassData32; }
+  unsigned getLineNo() const { return SubclassDataInt; }
 
   Metadata *getRawScope() const { return getOperand(0); }
   Metadata *getRawDecl() const { return getOperand(1); }
@@ -4265,7 +4265,7 @@ public:
 
 /// Label.
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DILabel : public DINode {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -4322,7 +4322,7 @@ public:
   DILocalScope *getScope() const {
     return cast_or_null<DILocalScope>(getRawScope());
   }
-  unsigned getLine() const { return SubclassData32; }
+  unsigned getLine() const { return SubclassDataInt; }
   unsigned getColumn() const { return Column; }
   StringRef getName() const { return getStringOperand(1); }
   DIFile *getFile() const { return cast_or_null<DIFile>(getRawFile()); }
@@ -4427,7 +4427,7 @@ public:
 
 /// An imported module (C++ using directive or similar).
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DIImportedEntity : public DINode {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -4435,7 +4435,7 @@ class DIImportedEntity : public DINode {
   DIImportedEntity(LLVMContext &C, StorageType Storage, unsigned Tag,
                    unsigned Line, ArrayRef<Metadata *> Ops)
       : DINode(C, DIImportedEntityKind, Storage, Tag, Ops) {
-    SubclassData32 = Line;
+    SubclassDataInt = Line;
   }
   ~DIImportedEntity() = default;
 
@@ -4472,7 +4472,7 @@ public:
 
   TempDIImportedEntity clone() const { return cloneImpl(); }
 
-  unsigned getLine() const { return SubclassData32; }
+  unsigned getLine() const { return SubclassDataInt; }
   DIScope *getScope() const { return cast_or_null<DIScope>(getRawScope()); }
   DINode *getEntity() const { return cast_or_null<DINode>(getRawEntity()); }
   StringRef getName() const { return getStringOperand(2); }
@@ -4587,7 +4587,7 @@ public:
 
 /// Macro
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DIMacro : public DIMacroNode {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -4595,7 +4595,7 @@ class DIMacro : public DIMacroNode {
   DIMacro(LLVMContext &C, StorageType Storage, unsigned MIType, unsigned Line,
           ArrayRef<Metadata *> Ops)
       : DIMacroNode(C, DIMacroKind, Storage, MIType, Ops) {
-    SubclassData32 = Line;
+    SubclassDataInt = Line;
   }
   ~DIMacro() = default;
 
@@ -4627,7 +4627,7 @@ public:
 
   TempDIMacro clone() const { return cloneImpl(); }
 
-  unsigned getLine() const { return SubclassData32; }
+  unsigned getLine() const { return SubclassDataInt; }
 
   StringRef getName() const { return getStringOperand(0); }
   StringRef getValue() const { return getStringOperand(1); }
@@ -4642,7 +4642,7 @@ public:
 
 /// Macro file
 ///
-/// Uses the SubclassData32 Metadata slot.
+/// Uses the SubclassDataInt Metadata slot.
 class DIMacroFile : public DIMacroNode {
   friend class LLVMContextImpl;
   friend class MDNode;
@@ -4650,7 +4650,7 @@ class DIMacroFile : public DIMacroNode {
   DIMacroFile(LLVMContext &C, StorageType Storage, unsigned MIType,
               unsigned Line, ArrayRef<Metadata *> Ops)
       : DIMacroNode(C, DIMacroFileKind, Storage, MIType, Ops) {
-    SubclassData32 = Line;
+    SubclassDataInt = Line;
   }
   ~DIMacroFile() = default;
 
@@ -4693,7 +4693,7 @@ public:
     replaceOperandWith(1, Elements.get());
   }
 
-  unsigned getLine() const { return SubclassData32; }
+  unsigned getLine() const { return SubclassDataInt; }
   DIFile *getFile() const { return cast_or_null<DIFile>(getRawFile()); }
 
   DIMacroNodeArray getElements() const {

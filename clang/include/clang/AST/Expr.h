@@ -36,6 +36,7 @@
 #include "llvm/ADT/iterator_range.h"
 #include "llvm/Support/AtomicOrdering.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/MathExtras.h"
 #include "llvm/Support/TrailingObjects.h"
 #include <optional>
 
@@ -2950,7 +2951,7 @@ class CallExpr : public Expr {
   enum { FN = 0, PREARGS_START = 1 };
 
   /// The number of arguments in the call expression.
-  uint32_t NumArgs;
+  unsigned NumArgs;
 
   /// The location of the right parentheses. This has a different meaning for
   /// the derived classes of CallExpr.
@@ -2971,19 +2972,21 @@ class CallExpr : public Expr {
   //
   // * An optional of type FPOptionsOverride.
   //
-  // CallExpr subclasses are asssumed to be 32 bytes or less, and CallExpr
-  // itself is 24 bytes. To avoid having to recompute or store the offset of the
-  // trailing objects, we put it at 32 bytes (such that it is suitable for all
-  // subclasses) We use the 8 bytes gap left for instances of CallExpr to store
-  // the begin source location, which has a significant impact on perf as
-  // getBeginLoc is assumed to be cheap.
+  // The trailing objects have the same offset in CallExpr and in all of its
+  // subclasses, so that it does not have to be stored. The gap that a CallExpr
+  // has before them stores its begin source location, which has a significant
+  // impact on perf as getBeginLoc is assumed to be cheap.
   // The layourt is as follow:
-  // CallExpr | Begin | 4 bytes left | Trailing Objects
+  // CallExpr | Begin | padding | Trailing Objects
   // CXXMemberCallExpr | Trailing Objects
   // A bit in CallExprBitfields indicates if source locations are present.
 
 protected:
-  static constexpr unsigned OffsetToTrailingObjects = 32;
+  static constexpr unsigned OffsetToTrailingObjects = llvm::alignTo(
+      llvm::alignTo(sizeof(Expr) + sizeof(NumArgs) + sizeof(RParenLoc),
+                    alignof(Stmt *)) +
+          sizeof(SourceLocation),
+      alignof(Stmt *));
   template <typename T>
   static constexpr unsigned
   sizeToAllocateForCallExprSubclass(unsigned SizeOfTrailingObjects) {
