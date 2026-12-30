@@ -866,7 +866,7 @@ private:
     if (Record.size() - OpNum < 2)
       return error("Too few records for range");
     if (BitWidth > 64) {
-      unsigned LowerActiveWords = Record[OpNum];
+      unsigned LowerActiveWords = uint32_t(Record[OpNum]);
       unsigned UpperActiveWords = Record[OpNum++] >> 32;
       if (Record.size() - OpNum < LowerActiveWords + UpperActiveWords)
         return error("Too few records for range");
