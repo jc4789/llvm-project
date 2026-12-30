@@ -18,7 +18,7 @@
 namespace llvm::directive {
 
 struct VersionRange {
-  static constexpr int MaxValue = std::numeric_limits<int>::max();
+  static constexpr int MaxValue = std::numeric_limits<int32_t>::max();
   // The default "Version" value in get<Lang><Enum>Name() is 0, include that
   // in the maximum range.
   int Min = 0;
