@@ -229,7 +229,8 @@ inline n_result queryHandleVolume(n_handle H, struct n_store_volume &Out) {
 /// パスを正規化した完全パス（"C:\a\b"）へ展開する。Result は NUL を持たない。
 std::error_code completePath(const Twine &Path, SmallVectorImpl<char> &Result);
 
-/// パスを access の権利で開く。
+/// パスを access の権利と、情報を問う権利（N_ACCESS_QUERY）で開く。ほかの共通の権利
+/// （複製、見張り、受け渡し）は、この層が使わないので求めない。下の二つも同じ。
 n_result openStorePath(StringRef Path, uint64_t Access, OwnedHandle &Out);
 
 /// パスの親ノードと末尾要素名を開く。
