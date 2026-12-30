@@ -2950,7 +2950,7 @@ class CallExpr : public Expr {
   enum { FN = 0, PREARGS_START = 1 };
 
   /// The number of arguments in the call expression.
-  unsigned NumArgs;
+  uint32_t NumArgs;
 
   /// The location of the right parentheses. This has a different meaning for
   /// the derived classes of CallExpr.
@@ -3282,8 +3282,8 @@ public:
 
   SourceLocation getBeginLoc() const {
     if (CallExprBits.HasTrailingSourceLoc) {
-      static_assert(sizeof(CallExpr) <=
-                    OffsetToTrailingObjects + sizeof(SourceLocation));
+      static_assert(sizeof(CallExpr) + sizeof(SourceLocation) <=
+                    OffsetToTrailingObjects);
       return *reinterpret_cast<const SourceLocation *>(
           reinterpret_cast<const char *>(this + 1));
     }
@@ -3312,8 +3312,8 @@ private:
            "Trailing source loc already set?");
     assert(getStmtClass() == CallExprClass &&
            "Calling setTrailingSourceLocs on a subclass of CallExpr");
-    static_assert(sizeof(CallExpr) <=
-                  OffsetToTrailingObjects + sizeof(SourceLocation));
+    static_assert(sizeof(CallExpr) + sizeof(SourceLocation) <=
+                  OffsetToTrailingObjects);
 
     SourceLocation *Locs =
         reinterpret_cast<SourceLocation *>(reinterpret_cast<char *>(this + 1));
