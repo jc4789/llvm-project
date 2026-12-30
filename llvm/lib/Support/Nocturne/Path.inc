@@ -306,6 +306,32 @@ n_result listStoreChildren(n_handle H, std::vector<nocturne::StoreEntry> &Out) {
   return 0;
 }
 
+// このプロセスに写したイメージのうち、番地 Address を含む物。
+n_result imageAt(uint64_t Address, struct n_process_image &Out) {
+  struct n_frame *Frame = nullptr;
+  uint64_t Bytes = 0;
+  n_result R = n_handle_query_all(n_process_startup()->process,
+                                  N_TEXT(N_PROCESS_QUERY_IMAGES), &Frame,
+                                  &Bytes);
+  if (R < 0)
+    return R;
+  R = -N_ERR_NOT_FOUND;
+  if (n_frame_is(Frame, N_PROCESS_IMAGES_SCHEMA)) {
+    ArrayRef<struct n_process_image> Images(
+        static_cast<const struct n_process_image *>(n_frame_payload(Frame)),
+        Frame->payload_bytes / sizeof(struct n_process_image));
+    for (const struct n_process_image &Image : Images) {
+      if (Address >= Image.base && Address - Image.base < Image.span) {
+        Out = Image;
+        R = 0;
+        break;
+      }
+    }
+  }
+  n_free(Frame);
+  return R;
+}
+
 void splitWallNs(int64_t WallNs, int64_t &Sec, uint32_t &Nsec) {
   Sec = WallNs / 1000000000LL;
   int64_t Rem = WallNs % 1000000000LL;
@@ -603,15 +629,29 @@ namespace fs {
 
 const file_t kInvalidFile = -1;
 
+// プログラムはノードで、そのイメージは、ノードが直に持つファイルの一つである。どのファイルかは、MainAddr（無ければこの関数）の番地を
+// 含むイメージが、どのファイルを写した物かで決まる。起動した者の言う名前（Argv0）は使わない。
 std::string getMainExecutable(const char *Argv0, void *MainAddr) {
-  (void)MainAddr;
-  const struct n_startup_frame *Sf = n_process_startup();
-  if (Sf && Sf->program) {
-    std::string P;
-    if (nocturne::queryHandlePath(Sf->program, P) >= 0 && !P.empty())
-      return P;
+  (void)Argv0;
+  const n_handle Program = n_process_startup()->program;
+  const uint64_t Address = MainAddr
+                               ? reinterpret_cast<uint64_t>(MainAddr)
+                               : reinterpret_cast<uint64_t>(&getMainExecutable);
+  struct n_process_image Image;
+  nocturne::StoreEntry Node;
+  std::string Path;
+  std::vector<nocturne::StoreEntry> Files;
+  if (imageAt(Address, Image) < 0 ||
+      nocturne::queryHandleInfo(Program, Node) < 0 ||
+      Node.VolumeID != Image.volume_id ||
+      nocturne::queryHandlePath(Program, Path) < 0 || Path.empty() ||
+      listStoreChildren(Program, Files) < 0)
+    return std::string();
+  for (const nocturne::StoreEntry &File : Files) {
+    if (File.NodeID == Image.node_id)
+      return Path + '\\' + File.Name;
   }
-  return Argv0 ? std::string(Argv0) : std::string();
+  return std::string();
 }
 
 TimePoint<> basic_file_status::getLastAccessedTime() const {
