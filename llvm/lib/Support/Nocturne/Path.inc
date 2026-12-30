@@ -415,7 +415,7 @@ std::error_code writeCommandOrLog(bool IsErr, StringRef Data) {
       uint64_t Bytes = 0;
       if (n_frame_build_end(&B, N_COMMAND_TEXT_SCHEMA, nullptr, 0, &Frame,
                             &Bytes) >= 0) {
-        n_result R = n_channel_send(Out, Frame, Bytes);
+        n_result R = n_channel_send_wait(Out, Frame, Bytes, N_CLOCK_NEVER);
         n_free(Frame);
         if (R < 0)
           return nocturne::errorCode(R);
@@ -750,7 +750,7 @@ std::error_code create_directory(const Twine &Path, bool IgnoreExisting,
   nocturne::OwnedHandle Child;
   R = nocturne::openStoreChild(Parent.H, Leaf, N_STORE_ACCESS_READ,
                                N_STORE_OPEN_CREATE | N_STORE_OPEN_NEW,
-                               "general", Child);
+                               "node_general", Child);
   if (R < 0 && !(R == -N_ERR_EXISTS && IgnoreExisting))
     return nocturne::errorCode(R);
   return std::error_code();
