@@ -715,6 +715,7 @@ int main(int argc, char **argv) {
   return TableGenMain(argv[0], &ClangTableGenMain);
 }
 
+#if !defined(__tsuki__) // Nocturne has no leak checker.
 #ifdef __has_feature
 #if __has_feature(address_sanitizer)
 #include <sanitizer/lsan_interface.h>
@@ -723,3 +724,4 @@ int main(int argc, char **argv) {
 int __lsan_is_turned_off() { return 1; }
 #endif  // __has_feature(address_sanitizer)
 #endif  // defined(__has_feature)
+#endif

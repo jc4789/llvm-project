@@ -77,6 +77,7 @@ int tblgen_main(int argc, char **argv) {
   return TableGenMain(argv[0], MainFn);
 }
 
+#if !defined(__tsuki__) // Nocturne has no leak checker.
 #ifndef __has_feature
 #define __has_feature(x) 0
 #endif
@@ -90,4 +91,5 @@ int tblgen_main(int argc, char **argv) {
 // very interesting to fix. See compiler-rt/include/sanitizer/lsan_interface.h .
 LLVM_ATTRIBUTE_USED int __lsan_is_turned_off() { return 1; }
 
+#endif
 #endif

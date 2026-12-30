@@ -476,6 +476,13 @@ void SwitchMatcher::emit(MatchTable &Table) {
 
 //===- RuleMatcher --------------------------------------------------------===//
 
+InstructionMatcher &
+RuleMatcher::allocateInstructionMatcher(StringRef SymbolicName,
+                                        bool AllowNumOpsCheck) {
+  return *InsnMatchers.emplace_back(std::make_unique<InstructionMatcher>(
+      *this, InsnMatchers.size(), SymbolicName, AllowNumOpsCheck));
+}
+
 RuleMatcher::RuleMatcher(ArrayRef<SMLoc> SrcLoc, bool UsesRecordOperand)
     : Matcher(Matcher::MK_Rule), UsesRecordOperand(UsesRecordOperand),
       SrcLoc(SrcLoc), RuleID(NextRuleID++) {}
@@ -943,7 +950,8 @@ RecordAndValue LLTOperandMatcher::getValue() const {
   const auto VI = TypeIDValues.find(Ty);
   if (VI == TypeIDValues.end())
     return MatchTable::NamedValue(1, getTy().getCxxEnumValue());
-  return {MatchTable::NamedValue(1, getTy().getCxxEnumValue()), VI->second};
+  return {MatchTable::NamedValue(1, getTy().getCxxEnumValue()),
+          int64_t(VI->second)};
 }
 
 bool LLTOperandMatcher::hasValue() const {
@@ -1221,7 +1229,8 @@ RecordAndValue
 InstructionOpcodeMatcher::getInstValue(const CodeGenInstruction *I) const {
   const auto VI = OpcodeValues.find(I);
   if (VI != OpcodeValues.end())
-    return {MatchTable::NamedValue(2, I->Namespace, I->getName()), VI->second};
+    return {MatchTable::NamedValue(2, I->Namespace, I->getName()),
+            int64_t(VI->second)};
   return MatchTable::NamedValue(2, I->Namespace, I->getName());
 }
 
@@ -1239,7 +1248,8 @@ RecordAndValue InstructionOpcodeMatcher::getValue() const {
   const CodeGenInstruction *I = Insts[0];
   const auto VI = OpcodeValues.find(I);
   if (VI != OpcodeValues.end())
-    return {MatchTable::NamedValue(2, I->Namespace, I->getName()), VI->second};
+    return {MatchTable::NamedValue(2, I->Namespace, I->getName()),
+            int64_t(VI->second)};
   return MatchTable::NamedValue(2, I->Namespace, I->getName());
 }
 
