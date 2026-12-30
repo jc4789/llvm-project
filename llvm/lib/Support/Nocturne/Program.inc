@@ -119,6 +119,8 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
                                              &ParentStart) >= 0;
 
   // 引数を構造化コマンド起動 NFrame（N_COMMAND_START_SCHEMA）として組み立てる。
+  // Args の先頭はプログラム自身の名前で、フレームの引数には入らない。
+  Args = Args.drop_front();
   uint64_t Extra = Args.size() * sizeof(struct n_command_arg);
   for (StringRef A : Args)
     Extra += (A.size() + 7) & ~uint64_t(7);
@@ -144,7 +146,7 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
   struct n_frame_slice ArgsSlice = {};
   if (!Args.empty()) {
     auto *ArgItems = static_cast<struct n_command_arg *>(n_frame_build_room(
-        &B, sizeof(struct n_command_arg), Args.size(), &ArgsSlice));
+        &B, Args.size() * sizeof(struct n_command_arg), Args.size(), &ArgsSlice));
     if (!ArgItems) {
       n_free(B.payload);
       nocturne::setErrMsg(ErrMsg, "cannot build launch args",
