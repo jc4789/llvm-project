@@ -244,7 +244,7 @@ class GenericDINode : public DINode {
   friend class LLVMContextImpl;
   friend class MDNode;
 
-  GenericDINode(LLVMContext &C, StorageType Storage, unsigned Hash,
+  GenericDINode(LLVMContext &C, StorageType Storage, uint32_t Hash,
                 unsigned Tag, ArrayRef<Metadata *> Ops1,
                 ArrayRef<Metadata *> Ops2)
       : DINode(C, GenericDINodeKind, Storage, Tag, Ops1, Ops2) {
@@ -252,7 +252,7 @@ class GenericDINode : public DINode {
   }
   ~GenericDINode() { dropAllReferences(); }
 
-  void setHash(unsigned Hash) { SubclassData32 = Hash; }
+  void setHash(uint32_t Hash) { SubclassData32 = Hash; }
   void recalculateHash();
 
   static GenericDINode *getImpl(LLVMContext &Context, unsigned Tag,
@@ -274,7 +274,7 @@ class GenericDINode : public DINode {
   }
 
 public:
-  unsigned getHash() const { return SubclassData32; }
+  uint32_t getHash() const { return SubclassData32; }
 
   DEFINE_MDNODE_GET(GenericDINode,
                     (unsigned Tag, StringRef Header,

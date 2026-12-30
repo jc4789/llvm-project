@@ -1483,7 +1483,7 @@ class MDTuple : public MDNode {
   friend class LLVMContextImpl;
   friend class MDNode;
 
-  MDTuple(LLVMContext &C, StorageType Storage, unsigned Hash,
+  MDTuple(LLVMContext &C, StorageType Storage, uint32_t Hash,
           ArrayRef<Metadata *> Vals)
       : MDNode(C, MDTupleKind, Storage, Vals) {
     setHash(Hash);
@@ -1491,7 +1491,7 @@ class MDTuple : public MDNode {
 
   ~MDTuple() { dropAllReferences(); }
 
-  void setHash(unsigned Hash) { SubclassData32 = Hash; }
+  void setHash(uint32_t Hash) { SubclassData32 = Hash; }
   void recalculateHash();
 
   LLVM_ABI static MDTuple *getImpl(LLVMContext &Context,
@@ -1506,7 +1506,7 @@ class MDTuple : public MDNode {
 
 public:
   /// Get the hash, if any.
-  unsigned getHash() const { return SubclassData32; }
+  uint32_t getHash() const { return SubclassData32; }
 
   static MDTuple *get(LLVMContext &Context, ArrayRef<Metadata *> MDs) {
     return getImpl(Context, MDs, Uniqued);

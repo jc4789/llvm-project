@@ -169,12 +169,12 @@ static const Metadata *get_hashable_data(const MDOperand &X) { return X.get(); }
 
 } // end namespace llvm
 
-unsigned MDNodeOpsKey::calculateHash(MDNode *N, unsigned Offset) {
-  unsigned Hash = hash_combine_range(N->op_begin() + Offset, N->op_end());
+uint32_t MDNodeOpsKey::calculateHash(MDNode *N, unsigned Offset) {
+  uint32_t Hash = hash_combine_range(N->op_begin() + Offset, N->op_end());
 #ifndef NDEBUG
   {
     SmallVector<Metadata *, 8> MDs(drop_begin(N->operands(), Offset));
-    unsigned RawHash = calculateHash(MDs);
+    uint32_t RawHash = calculateHash(MDs);
     assert(Hash == RawHash &&
            "Expected hash of MDOperand to equal hash of Metadata*");
   }
@@ -182,7 +182,7 @@ unsigned MDNodeOpsKey::calculateHash(MDNode *N, unsigned Offset) {
   return Hash;
 }
 
-unsigned MDNodeOpsKey::calculateHash(ArrayRef<Metadata *> Ops) {
+uint32_t MDNodeOpsKey::calculateHash(ArrayRef<Metadata *> Ops) {
   return hash_combine_range(Ops);
 }
 
