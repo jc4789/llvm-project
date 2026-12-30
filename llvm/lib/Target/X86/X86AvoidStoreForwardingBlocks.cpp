@@ -615,7 +615,7 @@ static bool hasSameBaseOpValue(MachineInstr *LoadInst,
 static bool isBlockingStore(int64_t LoadDispImm, unsigned LoadSize,
                             int64_t StoreDispImm, unsigned StoreSize) {
   return ((StoreDispImm >= LoadDispImm) &&
-          (StoreDispImm <= LoadDispImm + (LoadSize - StoreSize)));
+          (StoreDispImm <= LoadDispImm + int64_t(LoadSize - StoreSize)));
 }
 
 // Keep track of all stores blocking a load
@@ -641,7 +641,7 @@ removeRedundantBlockingStores(DisplacementSizeMap &BlockingStoresDispSizeMap) {
     while (DispSizeStack.size()) {
       int64_t PrevDisp = DispSizeStack.back().first;
       unsigned PrevSize = DispSizeStack.back().second;
-      if (CurrDisp + CurrSize > PrevDisp + PrevSize)
+      if (CurrDisp + int64_t(CurrSize) > PrevDisp + int64_t(PrevSize))
         break;
       DispSizeStack.pop_back();
     }

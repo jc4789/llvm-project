@@ -199,7 +199,7 @@ IndexedReference::hasSpacialReuse(const IndexedReference &Other, unsigned CLS,
     return std::nullopt;
   }
 
-  bool InSameCacheLine = (Diff->getValue()->getSExtValue() < CLS);
+  bool InSameCacheLine = (Diff->getValue()->getSExtValue() < int64_t(CLS));
 
   LLVM_DEBUG({
     if (InSameCacheLine)
@@ -256,7 +256,7 @@ IndexedReference::hasTemporalReuse(const IndexedReference &Other,
                  << "No temporal reuse: distance is not zero at depth=" << Level
                  << "\n");
       return false;
-    } else if (Level == LoopDepth && CI.getSExtValue() > MaxDistance) {
+    } else if (Level == LoopDepth && CI.getSExtValue() > int64_t(MaxDistance)) {
       LLVM_DEBUG(
           dbgs().indent(2)
           << "No temporal reuse: distance is greater than MaxDistance at depth="
