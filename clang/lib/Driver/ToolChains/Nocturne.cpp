@@ -681,7 +681,8 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     llvm::sys::path::append(SDK, "SDK");
     SDKPath = std::string(SDK);
 #else
-    D.Diag(diag::err_drv_nocturne_required) << "--sdk=" << EnvContext;
+    if (!Args.hasArg(options::OPT_nocturne_print_EQ))
+      D.Diag(diag::err_drv_nocturne_required) << "--sdk=" << EnvContext;
 #endif
   }
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_sdk_EQ)) {
