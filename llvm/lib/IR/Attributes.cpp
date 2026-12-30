@@ -57,7 +57,7 @@ using namespace llvm;
 //
 // In order to do this, we need to reserve one value of the second (optional)
 // allocsize argument to signify "not present."
-static const unsigned AllocSizeNumElemsNotPresent = -1;
+static constexpr uint32_t AllocSizeNumElemsNotPresent = -1;
 
 static uint64_t packAllocSizeArgs(unsigned ElemSizeArg,
                                   const std::optional<unsigned> &NumElemsArg) {
@@ -65,12 +65,12 @@ static uint64_t packAllocSizeArgs(unsigned ElemSizeArg,
          "Attempting to pack a reserved value");
 
   return uint64_t(ElemSizeArg) << 32 |
-         NumElemsArg.value_or(AllocSizeNumElemsNotPresent);
+         uint32_t(NumElemsArg.value_or(AllocSizeNumElemsNotPresent));
 }
 
 static std::pair<unsigned, std::optional<unsigned>>
 unpackAllocSizeArgs(uint64_t Num) {
-  unsigned NumElems = Num & std::numeric_limits<unsigned>::max();
+  uint32_t NumElems = Num & std::numeric_limits<uint32_t>::max();
   unsigned ElemSizeArg = Num >> 32;
 
   std::optional<unsigned> NumElemsArg;
@@ -81,12 +81,12 @@ unpackAllocSizeArgs(uint64_t Num) {
 
 static uint64_t packVScaleRangeArgs(unsigned MinValue,
                                     std::optional<unsigned> MaxValue) {
-  return uint64_t(MinValue) << 32 | MaxValue.value_or(0);
+  return uint64_t(MinValue) << 32 | uint32_t(MaxValue.value_or(0));
 }
 
 static std::pair<unsigned, std::optional<unsigned>>
 unpackVScaleRangeArgs(uint64_t Value) {
-  unsigned MaxValue = Value & std::numeric_limits<unsigned>::max();
+  unsigned MaxValue = Value & std::numeric_limits<uint32_t>::max();
   unsigned MinValue = Value >> 32;
 
   return std::make_pair(MinValue,
