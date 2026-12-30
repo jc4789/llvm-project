@@ -384,7 +384,7 @@ VALUE_CODEGENOPT(StackAlignment    , 32, 0, Benign) ///< Overrides default stack
                                                     ///< alignment, if not 0.
 VALUE_CODEGENOPT(StackProbeSize    , 32, 4096, Benign) ///< Overrides default stack
                                                        ///< probe size, even if 0.
-VALUE_CODEGENOPT(WarnStackSize     , 32, UINT_MAX, Benign) ///< Set via -fwarn-stack-size.
+VALUE_CODEGENOPT(WarnStackSize     , std::numeric_limits<unsigned>::digits, UINT_MAX, Benign) ///< Set via -fwarn-stack-size.
 CODEGENOPT(NoStackArgProbe, 1, 0, Benign) ///< Set when -mno-stack-arg-probe is used
 CODEGENOPT(EmitLLVMUseLists, 1, 0, Benign) ///< Control whether to serialize use-lists.
 
@@ -415,7 +415,7 @@ VALUE_CODEGENOPT(SSPBufferSize, 32, 0, Benign)
 ENUM_CODEGENOPT(Inlining, InliningMethod, 2, NormalInlining, Compatible)
 
 /// The maximum stack size a function can have to be considered for inlining.
-VALUE_CODEGENOPT(InlineMaxStackSize, 32, UINT_MAX, Benign)
+VALUE_CODEGENOPT(InlineMaxStackSize, std::numeric_limits<unsigned>::digits, UINT_MAX, Benign)
 
 // Vector functions library to use.
 ENUM_CODEGENOPT(VecLib, VectorLibrary, 4, VectorLibrary::NoLibrary, Benign)
@@ -433,10 +433,10 @@ VALUE_CODEGENOPT(TLSSize, 8, 0, Benign)
 ENUM_CODEGENOPT(ExtendVariableLiveness, ExtendVariableLivenessKind, 2, ExtendVariableLivenessKind::None, Benign)
 
 /// The default stack protector guard offset to use.
-VALUE_CODEGENOPT(StackProtectorGuardOffset, 32, INT_MAX, Benign)
+VALUE_CODEGENOPT(StackProtectorGuardOffset, std::numeric_limits<unsigned>::digits, INT_MAX, Benign)
 
 /// The width to use for the stack protector guard value.
-VALUE_CODEGENOPT(StackProtectorGuardValueWidth, 32, UINT_MAX, Benign)
+VALUE_CODEGENOPT(StackProtectorGuardValueWidth, std::numeric_limits<unsigned>::digits, UINT_MAX, Benign)
 
 /// Number of path components to strip when emitting checks. (0 == full
 /// filename)

@@ -112,7 +112,7 @@ struct Binding {
       : RC(RC), Space(Space), LowerBound(LowerBound), UpperBound(UpperBound),
         Cookie(Cookie) {}
 
-  bool isUnbounded() const { return UpperBound == ~0U; }
+  bool isUnbounded() const { return UpperBound == UINT32_MAX; }
 
   bool operator==(const Binding &RHS) const {
     return std::tie(RC, Space, LowerBound, UpperBound, Cookie) ==

@@ -1535,7 +1535,7 @@ bool DWARFDebugLine::LineTable::getFileLineInfoForAddress(
   // Get the index of row we're looking for in the line table.
   uint32_t RowIndex =
       lookupAddress(Address, Approximate ? &Result.IsApproximateLine : nullptr);
-  if (RowIndex == -1U)
+  if (RowIndex == UnknownRowIndex)
     return false;
   // Take file number and line/column from the row.
   const auto &Row = Rows[RowIndex];

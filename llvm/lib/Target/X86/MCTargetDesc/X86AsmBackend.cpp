@@ -1227,7 +1227,7 @@ private:
       if (Reg == 0) break;
 
       int CURegNum = getCompactUnwindRegNum(Reg);
-      if (CURegNum == -1) return ~0U;
+      if (CURegNum == -1) return UINT32_MAX;
 
       // Encode the 3-bit register number in order, skipping over 3-bits for
       // each register.
@@ -1258,7 +1258,7 @@ private:
     //
     for (unsigned i = 0; i < RegCount; ++i) {
       int CUReg = getCompactUnwindRegNum(SavedRegs[i]);
-      if (CUReg == -1) return ~0U;
+      if (CUReg == -1) return UINT32_MAX;
       SavedRegs[i] = CUReg;
     }
 
@@ -1448,7 +1448,7 @@ public:
 
       // Get the encoding of the saved registers when we have a frame pointer.
       uint32_t RegEnc = encodeCompactUnwindRegistersWithFrame();
-      if (RegEnc == ~0U) return CU::UNWIND_MODE_DWARF;
+      if (RegEnc == UINT32_MAX) return CU::UNWIND_MODE_DWARF;
 
       CompactUnwindEncoding |= CU::UNWIND_MODE_BP_FRAME;
       CompactUnwindEncoding |= (StackAdjust & 0xFF) << 16;
@@ -1486,7 +1486,7 @@ public:
       // Get the encoding of the saved registers when we don't have a frame
       // pointer.
       uint32_t RegEnc = encodeCompactUnwindRegistersWithoutFrame(SavedRegIdx);
-      if (RegEnc == ~0U) return CU::UNWIND_MODE_DWARF;
+      if (RegEnc == UINT32_MAX) return CU::UNWIND_MODE_DWARF;
 
       // Encode the register encoding.
       CompactUnwindEncoding |=
