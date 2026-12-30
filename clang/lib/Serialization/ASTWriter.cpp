@@ -1320,6 +1320,7 @@ void ASTWriter::writeUnhashedControlBlock(Preprocessor &PP) {
     // guaranteed to be word-aligned, and we control their format/encoding.
     auto Dummy = ASTFileSignature::createDummy();
     SmallString<128> Blob{Dummy.begin(), Dummy.end()};
+    const uint64_t BlobBits = alignTo(Blob.size(), bitc::WordBytes) * 8;
 
     // We don't need AST Block hash in named modules.
     if (!isWritingStdCXXNamedModules()) {
@@ -1330,7 +1331,7 @@ void ASTWriter::writeUnhashedControlBlock(Preprocessor &PP) {
 
       Record.push_back(AST_BLOCK_HASH);
       Stream.EmitRecordWithBlob(ASTBlockHashAbbrev, Record, Blob);
-      ASTBlockHashOffset = Stream.GetCurrentBitNo() - Blob.size() * 8;
+      ASTBlockHashOffset = Stream.GetCurrentBitNo() - BlobBits;
       Record.clear();
     }
 
@@ -1341,7 +1342,7 @@ void ASTWriter::writeUnhashedControlBlock(Preprocessor &PP) {
 
     Record.push_back(SIGNATURE);
     Stream.EmitRecordWithBlob(SignatureAbbrev, Record, Blob);
-    SignatureOffset = Stream.GetCurrentBitNo() - Blob.size() * 8;
+    SignatureOffset = Stream.GetCurrentBitNo() - BlobBits;
     Record.clear();
   }
 

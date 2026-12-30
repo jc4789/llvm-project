@@ -83,17 +83,14 @@ class SimpleBitstreamCursor {
 
 public:
   /// This is the current data we have pulled from the stream but have not
-  /// returned to the client. This is specifically and intentionally defined to
-  /// follow the word size of the host machine for efficiency. We use word_t in
-  /// places that are aware of this to make it perfectly explicit what is going
-  /// on.
-  using word_t = size_t;
+  /// returned to the client: one word of the stream.
+  using word_t = bitc::Word;
 
 private:
   word_t CurWord = 0;
 
   /// This is the number of bits in CurWord that are valid. This is always from
-  /// [0...bits_of(size_t)-1] inclusive.
+  /// [0...bits_of(word_t)-1] inclusive.
   unsigned BitsInCurWord = 0;
 
 public:
@@ -226,52 +223,17 @@ public:
     return R;
   }
 
-  Expected<uint32_t> ReadVBR(const unsigned NumBits) {
-    Expected<unsigned> MaybeRead = Read(NumBits);
+  Expected<uint64_t> ReadVBR(const unsigned NumBits) {
+    Expected<word_t> MaybeRead = Read(NumBits);
     if (!MaybeRead)
       return MaybeRead;
-    uint32_t Piece = MaybeRead.get();
-
-    assert(NumBits <= 32 && NumBits >= 1 && "Invalid NumBits value");
-    const uint32_t MaskBitOrder = (NumBits - 1);
-    const uint32_t Mask = 1UL << MaskBitOrder;
+    word_t Piece = MaybeRead.get();
+    assert(NumBits <= bitc::WordBits && NumBits >= 1 &&
+           "Invalid NumBits value");
+    const word_t Mask = word_t(1) << (NumBits - 1);
 
     if ((Piece & Mask) == 0)
       return Piece;
-
-    uint32_t Result = 0;
-    unsigned NextBit = 0;
-    while (true) {
-      Result |= (Piece & (Mask - 1)) << NextBit;
-
-      if ((Piece & Mask) == 0)
-        return Result;
-
-      NextBit += NumBits-1;
-      if (NextBit >= 32)
-        return createStringError(std::errc::illegal_byte_sequence,
-                                 "Unterminated VBR");
-
-      MaybeRead = Read(NumBits);
-      if (!MaybeRead)
-        return MaybeRead;
-      Piece = MaybeRead.get();
-    }
-  }
-
-  // Read a VBR that may have a value up to 64-bits in size. The chunk size of
-  // the VBR must still be <= 32 bits though.
-  Expected<uint64_t> ReadVBR64(const unsigned NumBits) {
-    Expected<uint64_t> MaybeRead = Read(NumBits);
-    if (!MaybeRead)
-      return MaybeRead;
-    uint32_t Piece = MaybeRead.get();
-    assert(NumBits <= 32 && NumBits >= 1 && "Invalid NumBits value");
-    const uint32_t MaskBitOrder = (NumBits - 1);
-    const uint32_t Mask = 1UL << MaskBitOrder;
-
-    if ((Piece & Mask) == 0)
-      return uint64_t(Piece);
 
     uint64_t Result = 0;
     unsigned NextBit = 0;
@@ -293,18 +255,12 @@ public:
     }
   }
 
-  void SkipToFourByteBoundary() {
-    // If word_t is 64-bits and if we've read less than 32 bits, just dump
-    // the bits we have up to the next 32-bit boundary.
-    if (sizeof(word_t) > 4 &&
-        BitsInCurWord >= 32) {
-      CurWord >>= BitsInCurWord-32;
-      BitsInCurWord = 32;
-      return;
-    }
-
-    BitsInCurWord = 0;
+  Expected<uint64_t> ReadVBR64(const unsigned NumBits) {
+    return ReadVBR(NumBits);
   }
+
+  /// Skip the bits that are left in the current word.
+  void SkipToWord() { BitsInCurWord = 0; }
 
   /// Return the size of the stream in bytes.
   size_t SizeInBytes() const { return BitcodeBytes.size(); }
@@ -376,7 +332,7 @@ class BitstreamCursor : SimpleBitstreamCursor {
   BitstreamBlockInfo *BlockInfo = nullptr;
 
 public:
-  static const size_t MaxChunkSize = 32;
+  static const size_t MaxChunkSize = bitc::WordBits;
 
   BitstreamCursor() = default;
   explicit BitstreamCursor(ArrayRef<uint8_t> BitcodeBytes)
@@ -399,6 +355,7 @@ public:
   using SimpleBitstreamCursor::ReadVBR64;
   using SimpleBitstreamCursor::SizeInBytes;
   using SimpleBitstreamCursor::skipToEnd;
+  using SimpleBitstreamCursor::SkipToWord;
 
   /// Return the number of bits used to encode an abbrev #.
   unsigned getAbbrevIDWidth() const { return CurCodeSize; }
@@ -474,7 +431,7 @@ public:
   Expected<unsigned> ReadCode() { return Read(CurCodeSize); }
 
   // Block header:
-  //    [ENTER_SUBBLOCK, blockid, newcodelen, <align4bytes>, blocklen]
+  //    [ENTER_SUBBLOCK, blockid, newcodelen, <align to word>, blocklen]
 
   /// Having read the ENTER_SUBBLOCK code, read the BlockID for the block.
   Expected<unsigned> ReadSubBlockID() { return ReadVBR(bitc::BlockIDWidth); }
@@ -483,44 +440,43 @@ public:
   /// of this block.
   Error SkipBlock() {
     // Read and ignore the codelen value.
-    if (Expected<uint32_t> Res = ReadVBR(bitc::CodeLenWidth))
+    if (Expected<uint64_t> Res = ReadVBR(bitc::CodeLenWidth))
       ; // Since we are skipping this block, we don't care what code widths are
         // used inside of it.
     else
       return Res.takeError();
 
-    SkipToFourByteBoundary();
-    Expected<unsigned> MaybeNum = Read(bitc::BlockSizeWidth);
+    SkipToWord();
+    Expected<word_t> MaybeNum = Read(bitc::BlockSizeWidth);
     if (!MaybeNum)
       return MaybeNum.takeError();
-    size_t NumFourBytes = MaybeNum.get();
+    uint64_t NumWords = MaybeNum.get();
 
-    // Check that the block wasn't partially defined, and that the offset isn't
+    // Check that the block wasn't partially defined, and that the size isn't
     // bogus.
-    size_t SkipTo = GetCurrentBitNo() + NumFourBytes * 4 * 8;
     if (AtEndOfStream())
       return createStringError(std::errc::illegal_byte_sequence,
                                "can't skip block: already at end of stream");
-    if (!canSkipToPos(SkipTo / 8))
+    if (NumWords > (SizeInBytes() - getCurrentByteNo()) / bitc::WordBytes)
       return createStringError(std::errc::illegal_byte_sequence,
-                               "can't skip to bit %zu from %" PRIu64, SkipTo,
-                               GetCurrentBitNo());
+                               "can't skip %" PRIu64 " words from bit %" PRIu64,
+                               NumWords, GetCurrentBitNo());
 
-    if (Error Res = JumpToBit(SkipTo))
+    if (Error Res = JumpToBit(GetCurrentBitNo() + NumWords * bitc::WordBits))
       return Res;
 
     return Error::success();
   }
 
   /// Having read the ENTER_SUBBLOCK abbrevid, and enter the block.
-  LLVM_ABI Error EnterSubBlock(unsigned BlockID, unsigned *NumWordsP = nullptr);
+  LLVM_ABI Error EnterSubBlock(unsigned BlockID, uint64_t *NumWordsP = nullptr);
 
   bool ReadBlockEnd() {
     if (BlockScope.empty()) return true;
 
     // Block tail:
-    //    [END_BLOCK, <align4bytes>]
-    SkipToFourByteBoundary();
+    //    [END_BLOCK, <align to word>]
+    SkipToWord();
 
     popBlockScope();
     return false;

@@ -23,7 +23,7 @@ static Error error(const char *Message) {
 }
 
 /// Having read the ENTER_SUBBLOCK abbrevid, enter the block.
-Error BitstreamCursor::EnterSubBlock(unsigned BlockID, unsigned *NumWordsP) {
+Error BitstreamCursor::EnterSubBlock(unsigned BlockID, uint64_t *NumWordsP) {
   // Save the current block's state on BlockScope.
   BlockScope.push_back(Block(CurCodeSize));
   BlockScope.back().PrevAbbrevs.swap(CurAbbrevs);
@@ -37,7 +37,7 @@ Error BitstreamCursor::EnterSubBlock(unsigned BlockID, unsigned *NumWordsP) {
   }
 
   // Get the codesize of this block.
-  Expected<uint32_t> MaybeVBR = ReadVBR(bitc::CodeLenWidth);
+  Expected<uint64_t> MaybeVBR = ReadVBR(bitc::CodeLenWidth);
   if (!MaybeVBR)
     return MaybeVBR.takeError();
   CurCodeSize = MaybeVBR.get();
@@ -48,7 +48,7 @@ Error BitstreamCursor::EnterSubBlock(unsigned BlockID, unsigned *NumWordsP) {
         "can't read more than %zu at a time, trying to read %u", +MaxChunkSize,
         CurCodeSize);
 
-  SkipToFourByteBoundary();
+  SkipToWord();
   Expected<word_t> MaybeNum = Read(bitc::BlockSizeWidth);
   if (!MaybeNum)
     return MaybeNum.takeError();
@@ -96,15 +96,15 @@ static Expected<uint64_t> readAbbreviatedField(BitstreamCursor &Cursor,
 Expected<unsigned> BitstreamCursor::skipRecord(unsigned AbbrevID) {
   // Skip unabbreviated records by reading past their entries.
   if (AbbrevID == bitc::UNABBREV_RECORD) {
-    Expected<uint32_t> MaybeCode = ReadVBR(6);
+    Expected<uint64_t> MaybeCode = ReadVBR(6);
     if (!MaybeCode)
       return MaybeCode.takeError();
     unsigned Code = MaybeCode.get();
-    Expected<uint32_t> MaybeVBR = ReadVBR(6);
+    Expected<uint64_t> MaybeVBR = ReadVBR(6);
     if (!MaybeVBR)
       return MaybeVBR.takeError();
-    unsigned NumElts = MaybeVBR.get();
-    for (unsigned i = 0; i != NumElts; ++i)
+    uint64_t NumElts = MaybeVBR.get();
+    for (uint64_t i = 0; i != NumElts; ++i)
       if (Expected<uint64_t> Res = ReadVBR64(6))
         ; // Skip!
       else
@@ -148,10 +148,12 @@ Expected<unsigned> BitstreamCursor::skipRecord(unsigned AbbrevID) {
 
     if (Op.getEncoding() == BitCodeAbbrevOp::Array) {
       // Array case.  Read the number of elements as a vbr6.
-      Expected<uint32_t> MaybeNum = ReadVBR(6);
+      Expected<uint64_t> MaybeNum = ReadVBR(6);
       if (!MaybeNum)
         return MaybeNum.takeError();
-      unsigned NumElts = MaybeNum.get();
+      uint64_t NumElts = MaybeNum.get();
+      if (!isSizePlausible(NumElts))
+        return error("Size is not plausible");
 
       // Get the element encoding.
       assert(i+2 == e && "array op not second to last?");
@@ -165,8 +167,8 @@ Expected<unsigned> BitstreamCursor::skipRecord(unsigned AbbrevID) {
       case BitCodeAbbrevOp::Fixed:
         assert((unsigned)EltEnc.getEncodingData() <= MaxChunkSize);
         if (Error Err =
-                JumpToBit(GetCurrentBitNo() + static_cast<uint64_t>(NumElts) *
-                                                  EltEnc.getEncodingData()))
+                JumpToBit(GetCurrentBitNo() +
+                          NumElts * EltEnc.getEncodingData()))
           return Err;
         break;
       case BitCodeAbbrevOp::VBR:
@@ -188,18 +190,19 @@ Expected<unsigned> BitstreamCursor::skipRecord(unsigned AbbrevID) {
 
     assert(Op.getEncoding() == BitCodeAbbrevOp::Blob);
     // Blob case.  Read the number of bytes as a vbr6.
-    Expected<uint32_t> MaybeNum = ReadVBR(6);
+    Expected<uint64_t> MaybeNum = ReadVBR(6);
     if (!MaybeNum)
       return MaybeNum.takeError();
-    unsigned NumElts = MaybeNum.get();
-    SkipToFourByteBoundary();  // 32-bit alignment
+    uint64_t NumElts = MaybeNum.get();
+    SkipToWord();
 
     // Figure out where the end of this blob will be including tail padding.
-    const size_t NewEnd = GetCurrentBitNo() + alignTo(NumElts, 4) * 8;
+    const uint64_t NewEnd =
+        GetCurrentBitNo() + alignTo(NumElts, bitc::WordBytes) * 8;
 
     // If this would read off the end of the bitcode file, just set the
     // record to empty and return.
-    if (!canSkipToPos(NewEnd/8)) {
+    if (!canSkipToPos(NumElts) || !canSkipToPos(NewEnd / 8)) {
       skipToEnd();
       break;
     }
@@ -215,21 +218,21 @@ Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
                                                SmallVectorImpl<uint64_t> &Vals,
                                                StringRef *Blob) {
   if (AbbrevID == bitc::UNABBREV_RECORD) {
-    Expected<uint32_t> MaybeCode = ReadVBR(6);
+    Expected<uint64_t> MaybeCode = ReadVBR(6);
     if (!MaybeCode)
       return MaybeCode.takeError();
-    uint32_t Code = MaybeCode.get();
-    Expected<uint32_t> MaybeNumElts = ReadVBR(6);
+    unsigned Code = MaybeCode.get();
+    Expected<uint64_t> MaybeNumElts = ReadVBR(6);
     if (!MaybeNumElts)
       return error(
           ("Failed to read size: " + toString(MaybeNumElts.takeError()))
               .c_str());
-    uint32_t NumElts = MaybeNumElts.get();
+    uint64_t NumElts = MaybeNumElts.get();
     if (!isSizePlausible(NumElts))
       return error("Size is not plausible");
     Vals.reserve(Vals.size() + NumElts);
 
-    for (unsigned i = 0; i != NumElts; ++i)
+    for (uint64_t i = 0; i != NumElts; ++i)
       if (Expected<uint64_t> MaybeVal = ReadVBR64(6))
         Vals.push_back(MaybeVal.get());
       else
@@ -276,12 +279,12 @@ Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
 
     if (Op.getEncoding() == BitCodeAbbrevOp::Array) {
       // Array case.  Read the number of elements as a vbr6.
-      Expected<uint32_t> MaybeNumElts = ReadVBR(6);
+      Expected<uint64_t> MaybeNumElts = ReadVBR(6);
       if (!MaybeNumElts)
         return error(
             ("Failed to read size: " + toString(MaybeNumElts.takeError()))
                 .c_str());
-      uint32_t NumElts = MaybeNumElts.get();
+      uint64_t NumElts = MaybeNumElts.get();
       if (!isSizePlausible(NumElts))
         return error("Size is not plausible");
       Vals.reserve(Vals.size() + NumElts);
@@ -326,19 +329,18 @@ Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
 
     assert(Op.getEncoding() == BitCodeAbbrevOp::Blob);
     // Blob case.  Read the number of bytes as a vbr6.
-    Expected<uint32_t> MaybeNumElts = ReadVBR(6);
+    Expected<uint64_t> MaybeNumElts = ReadVBR(6);
     if (!MaybeNumElts)
       return MaybeNumElts.takeError();
-    uint32_t NumElts = MaybeNumElts.get();
-    SkipToFourByteBoundary();  // 32-bit alignment
+    uint64_t NumElts = MaybeNumElts.get();
+    SkipToWord();
 
     // Figure out where the end of this blob will be including tail padding.
-    size_t CurBitPos = GetCurrentBitNo();
-    const size_t NewEnd =
-        CurBitPos + static_cast<uint64_t>(alignTo(NumElts, 4)) * 8;
+    uint64_t CurBitPos = GetCurrentBitNo();
+    const uint64_t NewEnd = CurBitPos + alignTo(NumElts, bitc::WordBytes) * 8;
 
     // Make sure the bitstream is large enough to contain the blob.
-    if (!canSkipToPos(NewEnd/8))
+    if (!canSkipToPos(NumElts) || !canSkipToPos(NewEnd / 8))
       return error("Blob ends too soon");
 
     // Otherwise, inform the streamer that we need these bytes in memory.  Skip
@@ -363,7 +365,7 @@ Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
 
 Error BitstreamCursor::ReadAbbrevRecord() {
   auto Abbv = std::make_shared<BitCodeAbbrev>();
-  Expected<uint32_t> MaybeNumOpInfo = ReadVBR(5);
+  Expected<uint64_t> MaybeNumOpInfo = ReadVBR(5);
   if (!MaybeNumOpInfo)
     return MaybeNumOpInfo.takeError();
   unsigned NumOpInfo = MaybeNumOpInfo.get();

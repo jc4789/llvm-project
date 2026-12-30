@@ -426,11 +426,12 @@ GetCodeName(unsigned CodeID, unsigned BlockID,
 }
 
 static void printSize(raw_ostream &OS, double Bits) {
-  OS << format("%.2f/%.2fB/%luW", Bits, Bits / 8, (unsigned long)(Bits / 32));
+  OS << format("%.2f/%.2fB/%luW", Bits, Bits / 8,
+               (unsigned long)(Bits / bitc::WordBits));
 }
 static void printSize(raw_ostream &OS, uint64_t Bits) {
   OS << format("%lub/%.2fB/%luW", (unsigned long)Bits, (double)Bits / 8,
-               (unsigned long)(Bits / 32));
+               (unsigned long)(Bits / bitc::WordBits));
 }
 
 static Expected<CurStreamTypeType> ReadSignature(BitstreamCursor &Stream) {
@@ -772,7 +773,7 @@ Error BitcodeAnalyzer::parseBlock(unsigned BlockID, unsigned IndentLevel,
     DumpRecords = O && O->DumpBlockinfo;
   }
 
-  unsigned NumWords = 0;
+  uint64_t NumWords = 0;
   if (Error Err = Stream.EnterSubBlock(BlockID, &NumWords))
     return Err;
 
@@ -897,10 +898,10 @@ Error BitcodeAnalyzer::parseBlock(unsigned BlockID, unsigned IndentLevel,
       // before and validate its forward reference offset was correct!
       if (BlockID == bitc::METADATA_BLOCK_ID) {
         if (Code == bitc::METADATA_INDEX_OFFSET) {
-          if (Record.size() != 2)
+          if (Record.size() != 1)
             O->OS << "(Invalid record)";
           else {
-            auto Offset = Record[0] + (Record[1] << 32);
+            auto Offset = Record[0];
             MetadataIndexOffset = Stream.GetCurrentBitNo() + Offset;
           }
         }

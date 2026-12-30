@@ -116,7 +116,7 @@ static Error error(const Twine &Message) {
 }
 
 static Error hasInvalidBitcodeHeader(BitstreamCursor &Stream) {
-  if (!Stream.canSkipToPos(4))
+  if (!Stream.canSkipToPos(bitc::WordBytes))
     return createStringError(std::errc::illegal_byte_sequence,
                              "file too small to contain bitcode header");
   for (unsigned C : {'B', 'C'})
@@ -133,6 +133,7 @@ static Error hasInvalidBitcodeHeader(BitstreamCursor &Stream) {
                                  "file doesn't start with bitcode header");
     } else
       return Res.takeError();
+  Stream.SkipToWord();
   return Error::success();
 }
 
@@ -140,7 +141,7 @@ static Expected<BitstreamCursor> initStream(MemoryBufferRef Buffer) {
   const unsigned char *BufPtr = (const unsigned char *)Buffer.getBufferStart();
   const unsigned char *BufEnd = BufPtr + Buffer.getBufferSize();
 
-  if (Buffer.getBufferSize() & 3)
+  if (Buffer.getBufferSize() % bitc::WordBytes)
     return error("Invalid bitcode signature");
 
   // If we have a wrapper header, parse it and ignore the non-bc file contents.
@@ -2419,7 +2420,7 @@ Error BitcodeReader::parseAttributeGroupBlock() {
         return error("Invalid grp record");
 
       uint64_t GrpID = Record[0];
-      uint64_t Idx = Record[1]; // Index of the object this attribute refers to.
+      unsigned Idx = Record[1]; // Index of the object this attribute refers to.
 
       AttrBuilder B(Context);
       MemoryEffects ME = MemoryEffects::unknown();
@@ -3050,7 +3051,7 @@ static Expected<uint64_t> jumpToValueSymbolTable(uint64_t Offset,
   // Save the current parsing location so we can jump back at the end
   // of the VST read.
   uint64_t CurrentBit = Stream.GetCurrentBitNo();
-  if (Error JumpFailed = Stream.JumpToBit(Offset * 32))
+  if (Error JumpFailed = Stream.JumpToBit(Offset * bitc::WordBits))
     return std::move(JumpFailed);
   Expected<BitstreamEntry> MaybeEntry = Stream.advance();
   if (!MaybeEntry)
@@ -3068,7 +3069,7 @@ void BitcodeReader::setDeferredFunctionInfo(unsigned FuncBitcodeOffsetDelta,
   // before the start of the identification or module block, which was
   // historically always the start of the regular bitcode header.
   uint64_t FuncWordOffset = Record[1] - 1;
-  uint64_t FuncBitOffset = FuncWordOffset * 32;
+  uint64_t FuncBitOffset = FuncWordOffset * bitc::WordBits;
   DeferredFunctionInfo[F] = FuncBitOffset + FuncBitcodeOffsetDelta;
   // Set the LastFunctionBlockBit to point to the last function block.
   // Later when parsing is resumed after function materialization,
@@ -4919,10 +4920,7 @@ Error BitcodeReader::parseModule(uint64_t ResumeBit,
       break;
     // MODULE_CODE_GUIDLIST: [i64 x N]
     case bitc::MODULE_CODE_GUIDLIST:
-      assert(Record.size() % 2 == 0);
-      GUIDList.reserve(GUIDList.size() + Record.size() / 2);
-      for (size_t i = 0; i < Record.size(); i += 2)
-        GUIDList.push_back(Record[i] << 32 | Record[i + 1]);
+      llvm::append_range(GUIDList, Record);
       break;
     /// MODULE_CODE_SOURCE_FILENAME: [namechar x N]
     case bitc::MODULE_CODE_SOURCE_FILENAME:
@@ -7589,10 +7587,7 @@ Error ModuleSummaryIndexBitcodeReader::parseModule() {
           break;
         // MODULE_CODE_GUIDLIST: [i64 x N]
         case bitc::MODULE_CODE_GUIDLIST:
-          assert(Record.size() % 2 == 0);
-          DefinedGUIDs.reserve(DefinedGUIDs.size() + Record.size() / 2);
-          for (size_t i = 0; i < Record.size(); i += 2)
-            DefinedGUIDs.push_back(Record[i] << 32 | Record[i + 1]);
+          llvm::append_range(DefinedGUIDs, Record);
           break;
         // v1 GLOBALVAR: [pointer type, isconst,     initid,       linkage, ...]
         // v1 FUNCTION:  [type,         callingconv, isproto,      linkage, ...]
@@ -7917,14 +7912,9 @@ Error ModuleSummaryIndexBitcodeReader::parseEntireSummary(unsigned ID) {
       TheIndex.setFlags(Record[0]);
       break;
     }
-    case bitc::FS_VALUE_GUID: { // [valueid, refguid_upper32, refguid_lower32]
+    case bitc::FS_VALUE_GUID: { // [valueid, refguid]
       uint64_t ValueID = Record[0];
-      GlobalValue::GUID RefGUID;
-      if (Version >= 11) {
-        RefGUID = Record[1] << 32 | Record[2];
-      } else {
-        RefGUID = Record[1];
-      }
+      GlobalValue::GUID RefGUID = Record[1];
       ValueIdToValueInfoMap[ValueID] =
           std::make_pair(TheIndex.getOrInsertValueInfo(RefGUID), RefGUID);
       break;
@@ -8323,17 +8313,7 @@ Error ModuleSummaryIndexBitcodeReader::parseEntireSummary(unsigned ID) {
       // Save stack ids in the reader to consult when adding stack ids from the
       // lists in the stack node and alloc node entries.
       assert(StackIds.empty());
-      if (Version <= 11) {
-        StackIds = ArrayRef<uint64_t>(Record);
-      } else {
-        // This is an array of 32-bit fixed-width values, holding each 64-bit
-        // context id as a pair of adjacent (most significant first) 32-bit
-        // words.
-        assert(Record.size() % 2 == 0);
-        StackIds.reserve(Record.size() / 2);
-        for (auto R = Record.begin(); R != Record.end(); R += 2)
-          StackIds.push_back(*R << 32 | *(R + 1));
-      }
+      StackIds = ArrayRef<uint64_t>(Record);
       assert(StackIdToIndex.empty());
       // Initialize with a marker to support lazy population.
       StackIdToIndex.resize(StackIds.size(), UninitializedStackIdIndex);
@@ -8398,12 +8378,7 @@ Error ModuleSummaryIndexBitcodeReader::parseEntireSummary(unsigned ID) {
       // follow a non-prevailing summary (CurrentPrevailingFS will be null).
       if (MemProfAfterFunctionSummary && !CurrentPrevailingFS)
         break;
-      // This is an array of 32-bit fixed-width values, holding each 64-bit
-      // context id as a pair of adjacent (most significant first) 32-bit words.
-      assert(Record.size() % 2 == 0);
-      PendingContextIds.reserve(Record.size() / 2);
-      for (auto R = Record.begin(); R != Record.end(); R += 2)
-        PendingContextIds.push_back(*R << 32 | *(R + 1));
+      llvm::append_range(PendingContextIds, Record);
       break;
     }
 

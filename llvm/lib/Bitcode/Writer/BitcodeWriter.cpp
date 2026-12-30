@@ -434,16 +434,16 @@ private:
   void writeConstants(unsigned FirstVal, unsigned LastVal, bool isGlobal);
   void writeModuleConstants();
   bool pushValueAndType(const Value *V, unsigned InstID,
-                        SmallVectorImpl<unsigned> &Vals);
+                        SmallVectorImpl<uint64_t> &Vals);
   bool pushValueOrMetadata(const Value *V, unsigned InstID,
-                           SmallVectorImpl<unsigned> &Vals);
+                           SmallVectorImpl<uint64_t> &Vals);
   void writeOperandBundles(const CallBase &CB, unsigned InstID);
   void pushValue(const Value *V, unsigned InstID,
-                 SmallVectorImpl<unsigned> &Vals);
+                 SmallVectorImpl<uint64_t> &Vals);
   void pushValueSigned(const Value *V, unsigned InstID,
                        SmallVectorImpl<uint64_t> &Vals);
   void writeInstruction(const Instruction &I, unsigned InstID,
-                        SmallVectorImpl<unsigned> &Vals);
+                        SmallVectorImpl<uint64_t> &Vals);
   void writeFunctionLevelValueSymbolTable(const ValueSymbolTable &VST);
   void writeGlobalValueSymbolTable(
       DenseMap<const Function *, uint64_t> &FunctionToBitcodeIndex);
@@ -790,7 +790,7 @@ static unsigned getEncodedOrdering(AtomicOrdering Ordering) {
 
 static void writeStringRecord(BitstreamWriter &Stream, unsigned Code,
                               StringRef Str, unsigned AbbrevToUse) {
-  SmallVector<unsigned, 64> Vals;
+  SmallVector<uint64_t, 64> Vals;
 
   // Code: [strchar x N]
   for (char C : Str) {
@@ -1073,7 +1073,9 @@ void ModuleBitcodeWriter::writeAttributeGroupTable() {
     unsigned AttrListIndex = Pair.first;
     AttributeSet AS = Pair.second;
     Record.push_back(VE.getAttributeGroupID(Pair));
-    Record.push_back(AttrListIndex);
+    Record.push_back(AttrListIndex == AttributeList::FunctionIndex
+                         ? ~uint64_t(0)
+                         : AttrListIndex);
 
     for (Attribute Attr : AS) {
       if (Attr.isEnumAttribute()) {
@@ -1480,7 +1482,7 @@ size_t ModuleBitcodeWriter::addToStrtab(StringRef Str) {
 }
 
 void ModuleBitcodeWriter::writeComdats() {
-  SmallVector<unsigned, 64> Vals;
+  SmallVector<uint64_t, 64> Vals;
   for (const Comdat *C : VE.getComdats()) {
     // COMDAT: [strtab offset, strtab size, selection_kind]
     Vals.push_back(addToStrtab(C->getName()));
@@ -1501,10 +1503,9 @@ void ModuleBitcodeWriter::writeValueSymbolTableForwardDecl() {
   // updated when the real VST is written.
   auto Abbv = std::make_shared<BitCodeAbbrev>();
   Abbv->Add(BitCodeAbbrevOp(bitc::MODULE_CODE_VSTOFFSET));
-  // Blocks are 32-bit aligned, so we can use a 32-bit word offset to
-  // hold the real VST offset. Must use fixed instead of VBR as we don't
+  // The real VST offset counts words. Must use fixed instead of VBR as we don't
   // know how many VBR chunks to reserve ahead of time.
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, bitc::WordBits));
   unsigned VSTOffsetAbbrev = Stream.EmitAbbrev(std::move(Abbv));
 
   // Emit the placeholder
@@ -1512,9 +1513,9 @@ void ModuleBitcodeWriter::writeValueSymbolTableForwardDecl() {
   Stream.EmitRecordWithAbbrev(VSTOffsetAbbrev, Vals);
 
   // Compute and save the bit offset to the placeholder, which will be
-  // patched when the real VST is written. We can simply subtract the 32-bit
-  // fixed size from the current bit number to get the location to backpatch.
-  VSTOffsetPlaceholder = Stream.GetCurrentBitNo() - 32;
+  // patched when the real VST is written. We can simply subtract the fixed
+  // size from the current bit number to get the location to backpatch.
+  VSTOffsetPlaceholder = Stream.GetCurrentBitNo() - bitc::WordBits;
 }
 
 enum StringEncoding { SE_Char6, SE_Fixed7, SE_Fixed8 };
@@ -1558,7 +1559,7 @@ void ModuleBitcodeWriter::writeModuleInfo() {
     SmallVector<std::pair<StringRef, StringRef>> Props =
         Frag.Props.getAsStrings();
     for (auto [Key, Value] : Props) {
-      SmallVector<unsigned, 64> Record;
+      SmallVector<uint64_t, 64> Record;
       Record.append(Key.begin(), Key.end());
       Record.push_back(0);
       Record.append(Value.begin(), Value.end());
@@ -1639,7 +1640,7 @@ void ModuleBitcodeWriter::writeModuleInfo() {
     SimpleGVarAbbrev = Stream.EmitAbbrev(std::move(Abbv));
   }
 
-  SmallVector<unsigned, 64> Vals;
+  SmallVector<uint64_t, 64> Vals;
   // Emit the module's source file name.
   {
     StringEncoding Bits = getStringEncoding(M.getSourceFileName());
@@ -2662,8 +2663,7 @@ void ModuleBitcodeWriter::writeModuleMetadata() {
 
   auto Abbv = std::make_shared<BitCodeAbbrev>();
   Abbv->Add(BitCodeAbbrevOp(bitc::METADATA_INDEX_OFFSET));
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, bitc::WordBits));
   unsigned OffsetAbbrev = Stream.EmitAbbrev(std::move(Abbv));
 
   Abbv = std::make_shared<BitCodeAbbrev>();
@@ -2682,13 +2682,13 @@ void ModuleBitcodeWriter::writeModuleMetadata() {
     // which is written after the records, so that it can include
     // the offset of each entry. The placeholder offset will be
     // updated after all records are emitted.
-    uint64_t Vals[] = {0, 0};
+    uint64_t Vals[] = {0};
     Stream.EmitRecord(bitc::METADATA_INDEX_OFFSET, Vals, OffsetAbbrev);
   }
 
   // Compute and save the bit offset to the current position, which will be
-  // patched when we emit the index later. We can simply subtract the 64-bit
-  // fixed size from the current bit number to get the location to backpatch.
+  // patched when we emit the index later. We can simply subtract the fixed
+  // size from the current bit number to get the location to backpatch.
   uint64_t IndexOffsetRecordBitPos = Stream.GetCurrentBitNo();
 
   // This index will contain the bitpos for each individual record.
@@ -2703,8 +2703,8 @@ void ModuleBitcodeWriter::writeModuleMetadata() {
     // first
     // backpatch the forward reference so that the reader can skip the records
     // efficiently.
-    Stream.BackpatchWord64(IndexOffsetRecordBitPos - 64,
-                           Stream.GetCurrentBitNo() - IndexOffsetRecordBitPos);
+    Stream.BackpatchWord(IndexOffsetRecordBitPos - bitc::WordBits,
+                         Stream.GetCurrentBitNo() - IndexOffsetRecordBitPos);
 
     // Delta encode the index.
     uint64_t PreviousValue = IndexOffsetRecordBitPos;
@@ -3165,10 +3165,10 @@ void ModuleBitcodeWriter::writeModuleConstants() {
 /// instruction ID, then it is a forward reference, and it also includes the
 /// type ID.  The value ID that is written is encoded relative to the InstID.
 bool ModuleBitcodeWriter::pushValueAndType(const Value *V, unsigned InstID,
-                                           SmallVectorImpl<unsigned> &Vals) {
+                                           SmallVectorImpl<uint64_t> &Vals) {
   unsigned ValID = VE.getValueID(V);
   // Make encoding relative to the InstID.
-  Vals.push_back(InstID - ValID);
+  Vals.push_back(uint64_t(InstID) - ValID);
   if (ValID >= InstID) {
     Vals.push_back(VE.getTypeID(V->getType()));
     return true;
@@ -3177,13 +3177,13 @@ bool ModuleBitcodeWriter::pushValueAndType(const Value *V, unsigned InstID,
 }
 
 bool ModuleBitcodeWriter::pushValueOrMetadata(const Value *V, unsigned InstID,
-                                              SmallVectorImpl<unsigned> &Vals) {
+                                              SmallVectorImpl<uint64_t> &Vals) {
   bool IsMetadata = V->getType()->isMetadataTy();
   if (IsMetadata) {
     Vals.push_back(bitc::OB_METADATA);
     Metadata *MD = cast<MetadataAsValue>(V)->getMetadata();
     unsigned ValID = VE.getMetadataID(MD);
-    Vals.push_back(InstID - ValID);
+    Vals.push_back(uint64_t(InstID) - ValID);
     return false;
   }
   return pushValueAndType(V, InstID, Vals);
@@ -3191,7 +3191,7 @@ bool ModuleBitcodeWriter::pushValueOrMetadata(const Value *V, unsigned InstID,
 
 void ModuleBitcodeWriter::writeOperandBundles(const CallBase &CS,
                                               unsigned InstID) {
-  SmallVector<unsigned, 64> Record;
+  SmallVector<uint64_t, 64> Record;
   LLVMContext &C = CS.getContext();
 
   for (unsigned i = 0, e = CS.getNumOperandBundles(); i != e; ++i) {
@@ -3209,22 +3209,22 @@ void ModuleBitcodeWriter::writeOperandBundles(const CallBase &CS,
 /// pushValue - Like pushValueAndType, but where the type of the value is
 /// omitted (perhaps it was already encoded in an earlier operand).
 void ModuleBitcodeWriter::pushValue(const Value *V, unsigned InstID,
-                                    SmallVectorImpl<unsigned> &Vals) {
+                                    SmallVectorImpl<uint64_t> &Vals) {
   unsigned ValID = VE.getValueID(V);
-  Vals.push_back(InstID - ValID);
+  Vals.push_back(uint64_t(InstID) - ValID);
 }
 
 void ModuleBitcodeWriter::pushValueSigned(const Value *V, unsigned InstID,
                                           SmallVectorImpl<uint64_t> &Vals) {
   unsigned ValID = VE.getValueID(V);
-  int64_t diff = ((int32_t)InstID - (int32_t)ValID);
+  int64_t diff = int64_t(InstID) - int64_t(ValID);
   emitSignedInt64(Vals, diff);
 }
 
 /// WriteInstruction - Emit an instruction to the specified stream.
 void ModuleBitcodeWriter::writeInstruction(const Instruction &I,
                                            unsigned InstID,
-                                           SmallVectorImpl<unsigned> &Vals) {
+                                           SmallVectorImpl<uint64_t> &Vals) {
   unsigned Code = 0;
   unsigned AbbrevToUse = 0;
   VE.setInstructionID(&I);
@@ -3696,11 +3696,11 @@ void ModuleBitcodeWriter::writeGlobalValueSymbolTable(
   uint64_t VSTOffset = Stream.GetCurrentBitNo();
   // The BitcodeStartBit was the stream offset of the identification block.
   VSTOffset -= bitcodeStartBit();
-  assert((VSTOffset & 31) == 0 && "VST block not 32-bit aligned");
+  assert(VSTOffset % bitc::WordBits == 0 && "VST block not word aligned");
   // Note that we add 1 here because the offset is relative to one word
   // before the start of the identification block, which was historically
   // always the start of the regular bitcode header.
-  Stream.BackpatchWord(VSTOffsetPlaceholder, VSTOffset / 32 + 1);
+  Stream.BackpatchWord(VSTOffsetPlaceholder, VSTOffset / bitc::WordBits + 1);
 
   Stream.EnterSubblock(bitc::VALUE_SYMTAB_BLOCK_ID, 4);
 
@@ -3721,11 +3721,12 @@ void ModuleBitcodeWriter::writeGlobalValueSymbolTable(
     // Save the word offset of the function (from the start of the
     // actual bitcode written to the stream).
     uint64_t BitcodeIndex = FunctionToBitcodeIndex[&F] - bitcodeStartBit();
-    assert((BitcodeIndex & 31) == 0 && "function block not 32-bit aligned");
+    assert(BitcodeIndex % bitc::WordBits == 0 &&
+           "function block not word aligned");
     // Note that we add 1 here because the offset is relative to one word
     // before the start of the identification block, which was historically
     // always the start of the regular bitcode header.
-    Record[1] = BitcodeIndex / 32 + 1;
+    Record[1] = BitcodeIndex / bitc::WordBits + 1;
 
     Stream.EmitRecord(bitc::VST_CODE_FNENTRY, Record, FnEntryAbbrev);
   }
@@ -3821,7 +3822,7 @@ void ModuleBitcodeWriter::writeFunction(
   Stream.EnterSubblock(bitc::FUNCTION_BLOCK_ID, 5);
   VE.incorporateFunction(F);
 
-  SmallVector<unsigned, 64> Vals;
+  SmallVector<uint64_t, 64> Vals;
 
   // Emit the number of basic blocks, so the reader can create them ahead of
   // time.
@@ -3889,7 +3890,7 @@ void ModuleBitcodeWriter::writeFunction(
           assert(RawLocation &&
                  "RawLocation unexpectedly null in DbgVariableRecord");
           if (ValueAsMetadata *VAM = dyn_cast<ValueAsMetadata>(RawLocation)) {
-            SmallVector<unsigned, 2> ValAndType;
+            SmallVector<uint64_t, 2> ValAndType;
             // If the value is a fwd-ref the type is also pushed. We don't
             // want the type, so fwd-refs are kept wrapped (pushValueAndType
             // returns false if the value is pushed without type).
@@ -4325,7 +4326,7 @@ void IndexBitcodeWriter::writeModStrings() {
   Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
   unsigned AbbrevHash = Stream.EmitAbbrev(std::move(Abbv));
 
-  SmallVector<unsigned, 64> Vals;
+  SmallVector<uint64_t, 64> Vals;
   forEachModule([&](const StringMapEntry<ModuleHash> &MPSE) {
     StringRef Key = MPSE.getKey();
     const auto &Hash = MPSE.getValue();
@@ -4621,19 +4622,16 @@ static void writeFunctionHeapProfileRecords(
       // if we are emitting the per-module index, which is where we write this
       // info.
       assert(ContextIdAbbvId);
-      SmallVector<uint32_t> ContextIds;
-      // At least one context id per ContextSizeInfos entry (MIB), broken into 2
-      // halves.
-      ContextIds.reserve(AI.ContextSizeInfos.size() * 2);
+      SmallVector<uint64_t> ContextIds;
+      // At least one context id per ContextSizeInfos entry (MIB).
+      ContextIds.reserve(AI.ContextSizeInfos.size());
       for (auto &Infos : AI.ContextSizeInfos) {
         Record.push_back(Infos.size());
         for (auto [FullStackId, TotalSize] : Infos) {
           // The context ids are emitted separately as a fixed width array,
           // which is more efficient than a VBR given that these hashes are
-          // typically close to 64-bits. The max fixed width entry is 32 bits so
-          // it is split into 2.
-          ContextIds.push_back(static_cast<uint32_t>(FullStackId >> 32));
-          ContextIds.push_back(static_cast<uint32_t>(FullStackId));
+          // typically close to 64-bits.
+          ContextIds.push_back(FullStackId);
           Record.push_back(TotalSize);
         }
       }
@@ -4779,16 +4777,13 @@ void ModuleBitcodeWriterBase::writePerModuleGlobalValueSummary() {
   auto Abbv = std::make_shared<BitCodeAbbrev>();
   Abbv->Add(BitCodeAbbrevOp(bitc::FS_VALUE_GUID));
   Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::VBR, 6));
-  // GUIDS often use up most of 64-bits, so encode as two Fixed 32.
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+  // GUIDS often use up most of 64-bits, so a fixed width is smaller than a VBR.
+  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 64));
   unsigned ValueGuidAbbrev = Stream.EmitAbbrev(std::move(Abbv));
 
   for (const auto &GVI : valueIds()) {
     Stream.EmitRecord(bitc::FS_VALUE_GUID,
-                      ArrayRef<uint32_t>{static_cast<uint32_t>(GVI.second),
-                                         static_cast<uint32_t>(GVI.first >> 32),
-                                         static_cast<uint32_t>(GVI.first)},
+                      ArrayRef<uint64_t>{GVI.second, GVI.first},
                       ValueGuidAbbrev);
   }
 
@@ -4797,17 +4792,11 @@ void ModuleBitcodeWriterBase::writePerModuleGlobalValueSummary() {
     StackIdAbbv->Add(BitCodeAbbrevOp(bitc::FS_STACK_IDS));
     // numids x stackid
     StackIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Array));
-    // The stack ids are hashes that are close to 64 bits in size, so emitting
-    // as a pair of 32-bit fixed-width values is more efficient than a VBR.
-    StackIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+    // The stack ids are hashes that are close to 64 bits in size, so a fixed
+    // width is smaller than a VBR.
+    StackIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 64));
     unsigned StackIdAbbvId = Stream.EmitAbbrev(std::move(StackIdAbbv));
-    SmallVector<uint32_t> Vals;
-    Vals.reserve(Index->stackIds().size() * 2);
-    for (auto Id : Index->stackIds()) {
-      Vals.push_back(static_cast<uint32_t>(Id >> 32));
-      Vals.push_back(static_cast<uint32_t>(Id));
-    }
-    Stream.EmitRecord(bitc::FS_STACK_IDS, Vals, StackIdAbbvId);
+    Stream.EmitRecord(bitc::FS_STACK_IDS, Index->stackIds(), StackIdAbbvId);
   }
 
   unsigned ContextIdAbbvId = 0;
@@ -4816,13 +4805,12 @@ void ModuleBitcodeWriterBase::writePerModuleGlobalValueSummary() {
     auto ContextIdAbbv = std::make_shared<BitCodeAbbrev>();
     ContextIdAbbv->Add(BitCodeAbbrevOp(bitc::FS_ALLOC_CONTEXT_IDS));
     ContextIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Array));
-    // The context ids are hashes that are close to 64 bits in size, so emitting
-    // as a pair of 32-bit fixed-width values is more efficient than a VBR if we
-    // are emitting them for all MIBs. Otherwise we use VBR to better compress 0
-    // values that are expected to more frequently occur in an alloc's memprof
-    // summary.
+    // The context ids are hashes that are close to 64 bits in size, so a fixed
+    // width is smaller than a VBR if we are emitting them for all MIBs.
+    // Otherwise we use VBR to better compress 0 values that are expected to more
+    // frequently occur in an alloc's memprof summary.
     if (metadataIncludesAllContextSizeInfo())
-      ContextIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+      ContextIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 64));
     else
       ContextIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::VBR, 8));
     ContextIdAbbvId = Stream.EmitAbbrev(std::move(ContextIdAbbv));
@@ -5027,17 +5015,10 @@ void ModuleBitcodeWriterBase::writeGUIDList() {
   auto Abbv = std::make_shared<BitCodeAbbrev>();
   Abbv->Add(BitCodeAbbrevOp(bitc::MODULE_CODE_GUIDLIST));
   Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Array));
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 64));
   unsigned GUIDListAbbrev = Stream.EmitAbbrev(std::move(Abbv));
 
-  SmallVector<uint32_t> RecordVals;
-  RecordVals.reserve(Max * 2);
-  for (auto GUID : GUIDs) {
-    RecordVals.push_back(static_cast<uint32_t>(GUID >> 32));
-    RecordVals.push_back(static_cast<uint32_t>(GUID));
-  }
-
-  Stream.EmitRecord(bitc::MODULE_CODE_GUIDLIST, RecordVals, GUIDListAbbrev);
+  Stream.EmitRecord(bitc::MODULE_CODE_GUIDLIST, GUIDs, GUIDListAbbrev);
 }
 
 /// Emit the combined summary section into the combined index file.
@@ -5053,16 +5034,13 @@ void IndexBitcodeWriter::writeCombinedGlobalValueSummary() {
   auto Abbv = std::make_shared<BitCodeAbbrev>();
   Abbv->Add(BitCodeAbbrevOp(bitc::FS_VALUE_GUID));
   Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::VBR, 6));
-  // GUIDS often use up most of 64-bits, so encode as two Fixed 32.
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
-  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+  // GUIDS often use up most of 64-bits, so a fixed width is smaller than a VBR.
+  Abbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 64));
   unsigned ValueGuidAbbrev = Stream.EmitAbbrev(std::move(Abbv));
 
   for (const auto &GVI : valueIds()) {
     Stream.EmitRecord(bitc::FS_VALUE_GUID,
-                      ArrayRef<uint32_t>{static_cast<uint32_t>(GVI.second),
-                                         static_cast<uint32_t>(GVI.first >> 32),
-                                         static_cast<uint32_t>(GVI.first)},
+                      ArrayRef<uint64_t>{GVI.second, GVI.first},
                       ValueGuidAbbrev);
   }
 
@@ -5073,17 +5051,11 @@ void IndexBitcodeWriter::writeCombinedGlobalValueSummary() {
     StackIdAbbv->Add(BitCodeAbbrevOp(bitc::FS_STACK_IDS));
     // numids x stackid
     StackIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Array));
-    // The stack ids are hashes that are close to 64 bits in size, so emitting
-    // as a pair of 32-bit fixed-width values is more efficient than a VBR.
-    StackIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 32));
+    // The stack ids are hashes that are close to 64 bits in size, so a fixed
+    // width is smaller than a VBR.
+    StackIdAbbv->Add(BitCodeAbbrevOp(BitCodeAbbrevOp::Fixed, 64));
     unsigned StackIdAbbvId = Stream.EmitAbbrev(std::move(StackIdAbbv));
-    SmallVector<uint32_t> Vals;
-    Vals.reserve(StackIds.size() * 2);
-    for (auto Id : StackIds) {
-      Vals.push_back(static_cast<uint32_t>(Id >> 32));
-      Vals.push_back(static_cast<uint32_t>(Id));
-    }
-    Stream.EmitRecord(bitc::FS_STACK_IDS, Vals, StackIdAbbvId);
+    Stream.EmitRecord(bitc::FS_STACK_IDS, StackIds, StackIdAbbvId);
   }
 
   // Abbrev for FS_COMBINED_PROFILE.
@@ -5602,7 +5574,7 @@ static void emitDarwinBCHeaderAndTrailer(SmallVectorImpl<char> &Buffer,
     Buffer.push_back(0);
 }
 
-/// Helper to write the header common to all bitcode files.
+/// Helper to write the header common to all bitcode files: one word.
 static void writeBitcodeHeader(BitstreamWriter &Stream) {
   // Emit the file header.
   Stream.Emit((unsigned)'B', 8);
@@ -5611,6 +5583,7 @@ static void writeBitcodeHeader(BitstreamWriter &Stream) {
   Stream.Emit(0xC, 4);
   Stream.Emit(0xE, 4);
   Stream.Emit(0xD, 4);
+  Stream.FlushToWord();
 }
 
 BitcodeWriter::BitcodeWriter(SmallVectorImpl<char> &Buffer)
@@ -5810,7 +5783,7 @@ private:
 // entry, in order to keep linkage at offset 5, there are three zeros used
 // as padding.
 void ThinLinkBitcodeWriter::writeSimplifiedModuleInfo() {
-  SmallVector<unsigned, 64> Vals;
+  SmallVector<uint64_t, 64> Vals;
   // Emit the module's source file name.
   {
     StringEncoding Bits = getStringEncoding(M.getSourceFileName());

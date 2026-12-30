@@ -21,6 +21,8 @@
 #ifndef LLVM_BITSTREAM_BITCODEENUMS_H
 #define LLVM_BITSTREAM_BITCODEENUMS_H
 
+#include <cstdint>
+
 namespace llvm {
 /// Offsets of the 32-bit fields of bitstream wrapper header.
 enum BitstreamWrapperHeader : unsigned {
@@ -33,10 +35,16 @@ enum BitstreamWrapperHeader : unsigned {
 };
 
 namespace bitc {
+/// A bitstream is a sequence of words. Blocks and blobs start and end on a
+/// word, and the sizes and offsets of blocks count words.
+using Word = uint64_t;
+
 enum StandardWidths {
-  BlockIDWidth = 8,   // We use VBR-8 for block IDs.
-  CodeLenWidth = 4,   // Codelen are VBR-4.
-  BlockSizeWidth = 32 // BlockSize up to 2^32 32-bit words = 16GB per block.
+  BlockIDWidth = 8, // We use VBR-8 for block IDs.
+  CodeLenWidth = 4, // Codelen are VBR-4.
+  WordBytes = sizeof(Word),
+  WordBits = WordBytes * 8,
+  BlockSizeWidth = WordBits // BlockSize is one word.
 };
 
 // The standard abbrev namespace always has a way to exit a block, enter a

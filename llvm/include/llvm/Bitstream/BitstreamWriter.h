@@ -46,11 +46,11 @@ class BitstreamWriter {
   /// raw_fd_stream.
   const uint64_t FlushThreshold;
 
-  /// CurBit - Always between 0 and 31 inclusive, specifies the next bit to use.
+  /// CurBit - Always less than bitc::WordBits, specifies the next bit to use.
   unsigned CurBit = 0;
 
-  /// CurValue - The current value. Only bits < CurBit are valid.
-  uint32_t CurValue = 0;
+  /// CurValue - The current word. Only bits < CurBit are valid.
+  bitc::Word CurValue = 0;
 
   /// CurCodeSize - This is the declared size of code values used for the
   /// current block, in bits.
@@ -85,9 +85,8 @@ class BitstreamWriter {
   };
   std::vector<BlockInfo> BlockInfoRecords;
 
-  void WriteWord(unsigned Value) {
-    Value =
-        support::endian::byte_swap<uint32_t>(Value, llvm::endianness::little);
+  void WriteWord(bitc::Word Value) {
+    Value = support::endian::byte_swap(Value, llvm::endianness::little);
     Buffer.append(reinterpret_cast<const char *>(&Value),
                   reinterpret_cast<const char *>(&Value + 1));
   }
@@ -102,8 +101,8 @@ class BitstreamWriter {
 
   size_t GetWordIndex() const {
     size_t Offset = GetBufferOffset();
-    assert((Offset & 3) == 0 && "Not 32-bit aligned");
-    return Offset / 4;
+    assert(Offset % bitc::WordBytes == 0 && "Not word aligned");
+    return Offset / bitc::WordBytes;
   }
 
   void flushAndClear() {
@@ -264,26 +263,17 @@ public:
     fdStream()->seek(CurPos);
   }
 
-  void BackpatchHalfWord(uint64_t BitNo, uint16_t Val) {
-    BackpatchByte(BitNo, (uint8_t)Val);
-    BackpatchByte(BitNo + 8, (uint8_t)(Val >> 8));
+  void BackpatchWord(uint64_t BitNo, bitc::Word Val) {
+    for (unsigned Shift = 0; Shift != bitc::WordBits; Shift += 8)
+      BackpatchByte(BitNo + Shift, static_cast<uint8_t>(Val >> Shift));
   }
 
-  void BackpatchWord(uint64_t BitNo, unsigned Val) {
-    BackpatchHalfWord(BitNo, (uint16_t)Val);
-    BackpatchHalfWord(BitNo + 16, (uint16_t)(Val >> 16));
-  }
-
-  void BackpatchWord64(uint64_t BitNo, uint64_t Val) {
-    BackpatchWord(BitNo, (uint32_t)Val);
-    BackpatchWord(BitNo + 32, (uint32_t)(Val >> 32));
-  }
-
-  void Emit(uint32_t Val, unsigned NumBits) {
-    assert(NumBits && NumBits <= 32 && "Invalid value size!");
-    assert((Val & ~(~0U >> (32-NumBits))) == 0 && "High bits set!");
+  void Emit(bitc::Word Val, unsigned NumBits) {
+    assert(NumBits && NumBits <= bitc::WordBits && "Invalid value size!");
+    assert((Val & ~(~bitc::Word(0) >> (bitc::WordBits - NumBits))) == 0 &&
+           "High bits set!");
     CurValue |= Val << CurBit;
-    if (CurBit + NumBits < 32) {
+    if (CurBit + NumBits < bitc::WordBits) {
       CurBit += NumBits;
       return;
     }
@@ -292,10 +282,10 @@ public:
     WriteWord(CurValue);
 
     if (CurBit)
-      CurValue = Val >> (32-CurBit);
+      CurValue = Val >> (bitc::WordBits - CurBit);
     else
       CurValue = 0;
-    CurBit = (CurBit+NumBits) & 31;
+    CurBit = (CurBit + NumBits) % bitc::WordBits;
   }
 
   void FlushToWord() {
@@ -306,37 +296,20 @@ public:
     }
   }
 
-  void EmitVBR(uint32_t Val, unsigned NumBits) {
-    assert(NumBits <= 32 && "Too many bits to emit!");
-    uint32_t Threshold = 1U << (NumBits-1);
+  void EmitVBR(uint64_t Val, unsigned NumBits) {
+    assert(NumBits <= bitc::WordBits && "Too many bits to emit!");
+    uint64_t Threshold = uint64_t(1) << (NumBits - 1);
 
     // Emit the bits with VBR encoding, NumBits-1 bits at a time.
     while (Val >= Threshold) {
-      Emit((Val & ((1U << (NumBits - 1)) - 1)) | (1U << (NumBits - 1)),
-           NumBits);
+      Emit((Val & (Threshold - 1)) | Threshold, NumBits);
       Val >>= NumBits-1;
     }
 
     Emit(Val, NumBits);
   }
 
-  void EmitVBR64(uint64_t Val, unsigned NumBits) {
-    assert(NumBits <= 32 && "Too many bits to emit!");
-    if ((uint32_t)Val == Val)
-      return EmitVBR((uint32_t)Val, NumBits);
-
-    uint32_t Threshold = 1U << (NumBits-1);
-
-    // Emit the bits with VBR encoding, NumBits-1 bits at a time.
-    while (Val >= Threshold) {
-      Emit(((uint32_t)Val & ((1U << (NumBits - 1)) - 1)) |
-               (1U << (NumBits - 1)),
-           NumBits);
-      Val >>= NumBits-1;
-    }
-
-    Emit((uint32_t)Val, NumBits);
-  }
+  void EmitVBR64(uint64_t Val, unsigned NumBits) { EmitVBR(Val, NumBits); }
 
   /// EmitCode - Emit the specified code.
   void EmitCode(unsigned Val) {
@@ -362,7 +335,7 @@ public:
 
   void EnterSubblock(unsigned BlockID, unsigned CodeLen) {
     // Block header:
-    //    [ENTER_SUBBLOCK, blockid, newcodelen, <align4bytes>, blocklen]
+    //    [ENTER_SUBBLOCK, blockid, newcodelen, <align to word>, blocklen]
     EmitCode(bitc::ENTER_SUBBLOCK);
     EmitVBR(BlockID, bitc::BlockIDWidth);
     EmitVBR(CodeLen, bitc::CodeLenWidth);
@@ -392,13 +365,13 @@ public:
     const Block &B = BlockScope.back();
 
     // Block tail:
-    //    [END_BLOCK, <align4bytes>]
+    //    [END_BLOCK, <align to word>]
     EmitCode(bitc::END_BLOCK);
     FlushToWord();
 
     // Compute the size of the block, in words, not counting the size field.
     size_t SizeInWords = GetWordIndex() - B.StartSizeWord - 1;
-    uint64_t BitNo = uint64_t(B.StartSizeWord) * 32;
+    uint64_t BitNo = uint64_t(B.StartSizeWord) * bitc::WordBits;
 
     // Update the block size field in the header of this sub-block.
     BackpatchWord(BitNo, SizeInWords);
@@ -437,7 +410,7 @@ private:
     default: llvm_unreachable("Unknown encoding!");
     case BitCodeAbbrevOp::Fixed:
       if (Op.getEncodingData())
-        Emit((unsigned)V, (unsigned)Op.getEncodingData());
+        Emit(V, (unsigned)Op.getEncodingData());
       break;
     case BitCodeAbbrevOp::VBR:
       if (Op.getEncodingData())
@@ -459,7 +432,7 @@ private:
   void EmitRecordWithAbbrevImpl(unsigned Abbrev, ArrayRef<uintty> Vals,
                                 StringRef Blob, std::optional<unsigned> Code) {
     const char *BlobData = Blob.data();
-    unsigned BlobLen = (unsigned) Blob.size();
+    size_t BlobLen = Blob.size();
     unsigned AbbrevNo = Abbrev-bitc::FIRST_APPLICATION_ABBREV;
     assert(AbbrevNo < CurAbbrevs.size() && "Invalid abbrev #!");
     const BitCodeAbbrev *Abbv = CurAbbrevs[AbbrevNo].get();
@@ -481,7 +454,7 @@ private:
       }
     }
 
-    unsigned RecordIdx = 0;
+    size_t RecordIdx = 0;
     for (; i != e; ++i) {
       const BitCodeAbbrevOp &Op = Abbv->getOperandInfo(i);
       if (Op.isLiteral()) {
@@ -499,20 +472,20 @@ private:
           assert(RecordIdx == Vals.size() &&
                  "Blob data and record entries specified for array!");
           // Emit a vbr6 to indicate the number of elements present.
-          EmitVBR(static_cast<uint32_t>(BlobLen), 6);
+          EmitVBR(BlobLen, 6);
 
           // Emit each field.
-          for (unsigned i = 0; i != BlobLen; ++i)
+          for (size_t i = 0; i != BlobLen; ++i)
             EmitAbbreviatedField(EltEnc, (unsigned char)BlobData[i]);
 
           // Know that blob data is consumed for assertion below.
           BlobData = nullptr;
         } else {
           // Emit a vbr6 to indicate the number of elements present.
-          EmitVBR(static_cast<uint32_t>(Vals.size()-RecordIdx), 6);
+          EmitVBR(Vals.size() - RecordIdx, 6);
 
           // Emit each field.
-          for (unsigned e = Vals.size(); RecordIdx != e; ++RecordIdx)
+          for (size_t e = Vals.size(); RecordIdx != e; ++RecordIdx)
             EmitAbbreviatedField(EltEnc, Vals[RecordIdx]);
         }
       } else if (Op.getEncoding() == BitCodeAbbrevOp::Blob) {
@@ -547,17 +520,17 @@ public:
   void emitBlob(ArrayRef<UIntTy> Bytes, bool ShouldEmitSize = true) {
     // Emit a vbr6 to indicate the number of elements present.
     if (ShouldEmitSize)
-      EmitVBR(static_cast<uint32_t>(Bytes.size()), 6);
+      EmitVBR(Bytes.size(), 6);
 
-    // Flush to a 32-bit alignment boundary.
+    // Flush to a word boundary.
     FlushToWord();
 
     // Emit literal bytes.
     assert(llvm::all_of(Bytes, [](UIntTy B) { return isUInt<8>(B); }));
     Buffer.append(Bytes.begin(), Bytes.end());
 
-    // Align end to 32-bits.
-    while (GetBufferOffset() & 3)
+    // Align end to a word.
+    while (GetBufferOffset() % bitc::WordBytes)
       Buffer.push_back(0);
   }
   void emitBlob(StringRef Bytes, bool ShouldEmitSize = true) {
@@ -572,11 +545,11 @@ public:
     if (!Abbrev) {
       // If we don't have an abbrev to use, emit this in its fully unabbreviated
       // form.
-      auto Count = static_cast<uint32_t>(std::size(Vals));
+      size_t Count = std::size(Vals);
       EmitCode(bitc::UNABBREV_RECORD);
       EmitVBR(Code, 6);
       EmitVBR(Count, 6);
-      for (unsigned i = 0, e = Count; i != e; ++i)
+      for (size_t i = 0; i != Count; ++i)
         EmitVBR64(Vals[i], 6);
       return;
     }

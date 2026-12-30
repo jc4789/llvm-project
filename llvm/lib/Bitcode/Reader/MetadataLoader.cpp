@@ -864,9 +864,9 @@ MetadataLoader::MetadataLoaderImpl::lazyLoadModuleMetadataBlock() {
           ;
         else
           return MaybeRecord.takeError();
-        if (Record.size() != 2)
+        if (Record.size() != 1)
           return error("Invalid record");
-        auto Offset = Record[0] + (Record[1] << 32);
+        auto Offset = Record[0];
         auto BeginPos = IndexCursor.GetCurrentBitNo();
         if (Error Err = IndexCursor.JumpToBit(BeginPos + Offset))
           return std::move(Err);
