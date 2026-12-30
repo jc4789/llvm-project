@@ -440,7 +440,7 @@ void MappingTraits<llvm::DXContainerYAML::DescriptorRangeYaml>::mapping(
   IO.mapRequired("RangeType", R.RangeType);
   // handling the edge case where NumDescriptors might be -1
   if (IO.outputting()) {
-    if (R.NumDescriptors == UINT32_MAX) {
+    if (R.NumDescriptors == UINT_MAX) {
       int32_t NegOne = -1;
       IO.mapRequired("NumDescriptors", NegOne);
     } else

@@ -26,8 +26,8 @@ struct SectionOffset {
 /// Based on GSIHashHdr in
 /// https://github.com/Microsoft/microsoft-pdb/blob/master/PDB/dbi/gsi.h
 struct GSIHashHeader {
-  enum : uint32_t {
-    HdrSignature = UINT32_MAX,
+  enum : unsigned {
+    HdrSignature = ~0U,
     HdrVersion = 0xeffe0000 + 19990810,
   };
   support::ulittle32_t VerSignature;

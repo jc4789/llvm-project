@@ -118,7 +118,7 @@ public:
         flags |= wasm::WASM_SEG_FLAG_RETAIN;
         break;
       default:
-        return UINT32_MAX;
+        return -1U;
       }
     }
     return flags;
@@ -175,7 +175,7 @@ public:
     bool Group = false;
     uint32_t Flags =
         parseSectionFlags(getTok().getStringContents(), Passive, Group);
-    if (Flags == UINT32_MAX)
+    if (Flags == -1U)
       return TokError("unknown flag");
 
     Lex();
