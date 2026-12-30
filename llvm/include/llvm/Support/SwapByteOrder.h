@@ -38,6 +38,12 @@ inline   signed short     getSwappedBytes(  signed short     C) { return llvm::b
 inline unsigned int       getSwappedBytes(unsigned int       C) { return llvm::byteswap(C); }
 inline   signed int       getSwappedBytes(  signed int       C) { return llvm::byteswap(C); }
 
+#if defined(__tsuki__)
+// int is 64 bits wide, so the 32-bit integers are types of their own.
+inline uint32_t           getSwappedBytes(uint32_t           C) { return llvm::byteswap(C); }
+inline  int32_t           getSwappedBytes( int32_t           C) { return llvm::byteswap(C); }
+#endif
+
 inline unsigned long      getSwappedBytes(unsigned long      C) { return llvm::byteswap(C); }
 inline   signed long      getSwappedBytes(  signed long      C) { return llvm::byteswap(C); }
 
