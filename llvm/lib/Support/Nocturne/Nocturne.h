@@ -170,23 +170,6 @@ n_result queryFrame(n_handle H, n_text Name, struct n_schema Schema,
   return 0;
 }
 
-inline n_result queryHandlePath(n_handle H, std::string &Out) {
-  struct n_frame *Frame = nullptr;
-  struct n_store_path Ans;
-  n_result R = queryFrame(H, N_TEXT(N_STORE_QUERY_PATH), N_STORE_PATH_SCHEMA,
-                          Frame, Ans);
-  if (R < 0)
-    return R;
-  n_text T;
-  if (!n_frame_read_text(Frame, Ans.path, &T)) {
-    n_free(Frame);
-    return -N_ERR_CORRUPT;
-  }
-  Out.assign(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
-  n_free(Frame);
-  return 0;
-}
-
 inline n_result queryHandleInfo(n_handle H, StoreEntry &Out) {
   struct n_frame *Frame = nullptr;
   struct n_store_info Info;
@@ -215,6 +198,49 @@ inline n_result queryHandleInfo(n_handle H, StoreEntry &Out) {
 inline n_result queryHandleVolume(n_handle H, struct n_store_volume &Out) {
   return N_QUERY_READ(H, N_TEXT(N_STORE_QUERY_VOLUME), N_STORE_VOLUME_SCHEMA,
                       &Out);
+}
+
+/// ボリュームの根のパス：そのボリュームのドライブ文字と ":\"。文字が無ければ空。
+inline n_result queryRootPath(n_handle H, std::string &Out) {
+  struct n_frame *Frame = nullptr;
+  struct n_store_volume Volume;
+  n_result R = queryFrame(H, N_TEXT(N_STORE_QUERY_VOLUME),
+                          N_STORE_VOLUME_SCHEMA, Frame, Volume);
+  if (R < 0)
+    return R;
+  n_text Letter;
+  if (!n_frame_read_text(Frame, Volume.letter, &Letter))
+    R = -N_ERR_CORRUPT;
+  else
+    Out.assign(reinterpret_cast<const char *>(Letter.utf8_ptr),
+               Letter.byte_len);
+  n_free(Frame);
+  if (R >= 0 && !Out.empty())
+    Out += ":\\";
+  return R;
+}
+
+/// H の表示の完全なパス。名前の無いファイルと、ドライブ文字の無いボリュームの物は空。
+inline n_result queryHandlePath(n_handle H, std::string &Out) {
+  struct n_frame *Frame = nullptr;
+  struct n_store_path Ans;
+  n_result R = queryFrame(H, N_TEXT(N_STORE_QUERY_PATH), N_STORE_PATH_SCHEMA,
+                          Frame, Ans);
+  if (R < 0)
+    return R;
+  n_text T;
+  if (!n_frame_read_text(Frame, Ans.path, &T)) {
+    n_free(Frame);
+    return -N_ERR_CORRUPT;
+  }
+  Out.assign(reinterpret_cast<const char *>(T.utf8_ptr), T.byte_len);
+  n_free(Frame);
+  if (!Out.empty())
+    return 0;
+  // ボリュームの根は名前を持たないので、答えのパスが空になる。
+  StoreEntry Entry;
+  R = queryHandleInfo(H, Entry);
+  return R < 0 || Entry.IsFile ? R : queryRootPath(H, Out);
 }
 
 /// パスを正規化した完全パス（"C:\a\b"）へ展開する。Result は NUL を持たない。

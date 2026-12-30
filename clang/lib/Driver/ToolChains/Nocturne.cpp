@@ -36,6 +36,9 @@
 #include "llvm/Option/ArgList.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/Path.h"
+#ifdef __nocturne__
+#include "llvm/Support/Nocturne/System.h"
+#endif
 #include "llvm/Support/raw_ostream.h"
 #include <memory>
 #include <optional>
@@ -671,8 +674,16 @@ Nocturne::Nocturne(const Driver &D, const llvm::Triple &Triple,
     if (Emit != EmitKind::Object)
       notAllowed(D, Args, A, EmitContext);
 
-  // --sdk=（2.3）：user 環境だけが SDK を持つ。
-  SDKPath = EnvInfo->has(Hosted) ? "C:\\Nocturne\\SDK" : "";
+  // --sdk=（2.3）：user 環境だけが SDK を持つ。既定は、走っている OS の SDK。
+  if (EnvInfo->has(Hosted) && !Args.hasArg(options::OPT_nocturne_sdk_EQ)) {
+#ifdef __nocturne__
+    SmallString<128> SDK(llvm::sys::nocturne::getSystemPath());
+    llvm::sys::path::append(SDK, "SDK");
+    SDKPath = std::string(SDK);
+#else
+    D.Diag(diag::err_drv_nocturne_required) << "--sdk=" << EnvContext;
+#endif
+  }
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_sdk_EQ)) {
     StringRef V = A->getValue();
     if (V == "none")
@@ -1014,7 +1025,7 @@ bool Nocturne::shouldAutoLinkSDK() const {
 }
 
 std::string Nocturne::getSDKLibraryPath(StringRef FileName) const {
-  // SDK のフォルダーの隣の Libraries（既定の SDK では C:\Nocturne\Libraries）。
+  // SDK のフォルダーの隣の Libraries。
   llvm::sys::path::Style Style = Nocturne::getPathStyle(SDKPath);
   SmallString<128> P(llvm::sys::path::parent_path(SDKPath, Style));
   llvm::sys::path::append(P, Style, "Libraries", FileName);

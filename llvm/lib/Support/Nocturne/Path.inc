@@ -17,6 +17,7 @@
 #include "Nocturne.h"
 #include "llvm/Support/Chrono.h"
 #include "llvm/Support/MathExtras.h"
+#include "llvm/Support/Nocturne/System.h"
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -374,6 +375,12 @@ n_result receiveText(n_handle Input, SmallVectorImpl<char> &Buffer) {
 }
 
 } // end anonymous namespace
+
+std::string nocturne::getSystemPath() {
+  std::string Path;
+  return queryHandlePath(n_process_startup()->system, Path) < 0 ? std::string()
+                                                                : Path;
+}
 
 std::error_code nocturne::completePath(const Twine &Path,
                                        SmallVectorImpl<char> &Result) {
