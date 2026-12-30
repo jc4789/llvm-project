@@ -33,11 +33,6 @@
 #if defined(__nocturne__)
 #include "Nocturne/Nocturne.h"
 #include "llvm/Support/Signals.h"
-// Nocturne には POSIX fd は無い。0/1/2 は Nocturne/Path.inc がコマンド出力チャンネル
-// または n_log へ結ぶローカル予約番号。
-#define STDIN_FILENO 0
-#define STDOUT_FILENO 1
-#define STDERR_FILENO 2
 #else
 #include <sys/stat.h>
 
@@ -565,7 +560,11 @@ static int getFD(StringRef Filename, std::error_code &EC,
     EC = std::error_code();
     // Change stdout's text/binary mode based on the Flags.
     sys::ChangeStdoutMode(Flags);
+#if defined(__nocturne__)
+    return sys::fs::getStdoutHandle();
+#else
     return STDOUT_FILENO;
+#endif
   }
 
   int FD;
@@ -625,9 +624,7 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
   // (-fdump-record-layouts, optimization remarks, etc) that print to stdout, so
   // users must simply be aware that mixed output and remarks is a possibility.
 #if defined(__nocturne__)
-  // The standard streams are at numbers the C library reports: compare with
-  // each of them.
-  if (FD == STDIN_FILENO || FD == STDOUT_FILENO || FD == STDERR_FILENO)
+  if (FD == sys::fs::getStdinHandle() || FD == sys::fs::getStdoutHandle())
 #else
   if (FD <= STDERR_FILENO)
 #endif
@@ -639,12 +636,18 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
       ::GetFileType((HANDLE)::_get_osfhandle(fd)) == FILE_TYPE_CHAR;
 #endif
 
-  // Get the starting position.
 #if defined(__nocturne__)
-  int64_t loc = sys::nocturne::position(FD);
+  // A handle has no position: the stream starts at the end of its file. A file
+  // without a name is new content for another file.
+  sys::nocturne::StoreEntry File;
+  if (sys::nocturne::queryHandleInfo(FD, File) >= 0 && File.IsFile) {
+    IsRegularFile = SupportsSeeking = true;
+    Replaces = File.Name.empty();
+    pos = File.Size;
+  }
 #else
+  // Get the starting position.
   off_t loc = ::lseek(FD, 0, SEEK_CUR);
-#endif
   sys::fs::file_status Status;
   std::error_code EC = status(FD, Status);
   IsRegularFile = Status.type() == sys::fs::file_type::regular_file;
@@ -658,14 +661,33 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
     pos = 0;
   else
     pos = static_cast<uint64_t>(loc);
+#endif
 }
+
+#if defined(__nocturne__)
+void raw_fd_ostream::closeFile() {
+  // Content that was not written whole is dropped: the file stays as it was.
+  if (Replaces) {
+    n_result R = has_error() ? n_handle_call(FD, N_STORE_DISCARD, nullptr, 0)
+                             : n_store_commit(FD);
+    if (R < 0)
+      error_detected(sys::nocturne::errorCode(R));
+  }
+  if (auto EC = sys::Process::SafelyCloseFileDescriptor(FD))
+    error_detected(EC);
+}
+#endif
 
 raw_fd_ostream::~raw_fd_ostream() {
   if (FD >= 0) {
     flush();
     if (ShouldClose) {
+#if defined(__nocturne__)
+      closeFile();
+#else
       if (auto EC = sys::Process::SafelyCloseFileDescriptor(FD))
         error_detected(EC);
+#endif
     }
   }
 
@@ -752,12 +774,22 @@ void raw_fd_ostream::write_impl(const char *Ptr, size_t Size) {
 #endif
 
 #if defined(__nocturne__)
-  if (std::error_code EC = sys::nocturne::write(FD, StringRef(Ptr, Size))) {
+  std::error_code EC;
+  if (!IsRegularFile) {
+    EC = sys::nocturne::sendText(FD, TextFlags, StringRef(Ptr, Size));
     // No one reads the channel any more.
     if (EC == std::errc::broken_pipe)
       llvm::sys::CallOneShotPipeSignalHandler();
-    error_detected(EC);
+  } else if (Moved) {
+    EC = sys::nocturne::errorCode(n_file_write(FD, pos - Size, Ptr, Size));
+  } else {
+    n_result At = n_file_append(FD, Ptr, Size);
+    if (At >= 0)
+      pos = At + Size;
+    EC = sys::nocturne::errorCode(At);
   }
+  if (EC)
+    error_detected(EC);
 #else
   // The maximum write size is limited to INT32_MAX. A write
   // greater than SSIZE_MAX is implementation-defined in POSIX,
@@ -817,8 +849,12 @@ void raw_fd_ostream::close() {
   assert(ShouldClose);
   ShouldClose = false;
   flush();
+#if defined(__nocturne__)
+  closeFile();
+#else
   if (auto EC = sys::Process::SafelyCloseFileDescriptor(FD))
     error_detected(EC);
+#endif
   FD = -1;
 }
 
@@ -828,10 +864,7 @@ uint64_t raw_fd_ostream::seek(uint64_t off) {
 #ifdef _WIN32
   pos = ::_lseeki64(FD, off, SEEK_SET);
 #elif defined(__nocturne__)
-  if (std::error_code EC = sys::nocturne::setPosition(FD, off)) {
-    error_detected(EC);
-    return pos = (uint64_t)-1;
-  }
+  Moved = true;
   pos = off;
 #else
   pos = ::lseek(FD, off, SEEK_SET);
@@ -843,10 +876,16 @@ uint64_t raw_fd_ostream::seek(uint64_t off) {
 
 void raw_fd_ostream::pwrite_impl(const char *Ptr, size_t Size,
                                  uint64_t Offset) {
+#if defined(__nocturne__)
+  flush();
+  if (n_result R = n_file_write(FD, Offset, Ptr, Size); R < 0)
+    error_detected(sys::nocturne::errorCode(R));
+#else
   uint64_t Pos = tell();
   seek(Offset);
   write(Ptr, Size);
   seek(Pos);
+#endif
 }
 
 size_t raw_fd_ostream::preferred_buffer_size() const {
@@ -919,10 +958,12 @@ raw_fd_ostream &llvm::outs() {
   // Set buffer settings to model stdout behavior.
   std::error_code EC;
 
+#if !defined(__nocturne__)
   // On z/OS we need to enable auto conversion
   static std::error_code EC1 = enableAutoConversion(STDOUT_FILENO);
   assert(!EC1);
   (void)EC1;
+#endif
 
   static raw_fd_ostream S("-", EC, sys::fs::OF_None);
   assert(!EC);
@@ -930,6 +971,15 @@ raw_fd_ostream &llvm::outs() {
 }
 
 raw_fd_ostream &llvm::errs() {
+#if defined(__nocturne__)
+  // Error messages go to the command's output, with a mark.
+  static raw_fd_ostream &Marked = []() -> raw_fd_ostream & {
+    static raw_fd_ostream S(sys::fs::getStderrHandle(), false, true);
+    S.TextFlags = N_COMMAND_TEXT_ERROR;
+    return S;
+  }();
+  return Marked;
+#else
   // On z/OS we need to enable auto conversion
   static std::error_code EC = enableAutoConversion(STDERR_FILENO);
   assert(!EC);
@@ -938,6 +988,7 @@ raw_fd_ostream &llvm::errs() {
   // Set standard error to be unbuffered.
   static raw_fd_ostream S(STDERR_FILENO, false, true);
   return S;
+#endif
 }
 
 /// nulls() - This returns a reference to a raw_ostream which discards output.
@@ -968,8 +1019,8 @@ raw_fd_stream::raw_fd_stream(int fd, bool shouldClose)
 ssize_t raw_fd_stream::read(char *Ptr, size_t Size) {
   assert(get_fd() >= 0 && "File already closed.");
 #if defined(__nocturne__)
-  Expected<size_t> Read =
-      sys::fs::readNativeFile(get_fd(), MutableArrayRef(Ptr, Size));
+  Expected<size_t> Read = sys::fs::readNativeFileSlice(
+      get_fd(), MutableArrayRef(Ptr, Size), tell());
   if (!Read) {
     error_detected(errorToErrorCode(Read.takeError()));
     return -1;

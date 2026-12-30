@@ -477,6 +477,24 @@ class LLVM_ABI raw_fd_ostream : public raw_pwrite_stream {
   bool IsWindowsConsole = false;
 #endif
 
+#if defined(__nocturne__)
+  /// The file is new content, and takes the place of the file that it was made
+  /// for when this stream closes it.
+  bool Replaces = false;
+
+  /// The stream was moved, and writes in place. Until then it adds to the end
+  /// of the file.
+  bool Moved = false;
+
+  /// The marks (N_COMMAND_TEXT_*) of the text that goes to the command's output.
+  uint64_t TextFlags = 0;
+
+  friend raw_fd_ostream &errs();
+
+  /// Close the file that this stream owns.
+  void closeFile();
+#endif
+
   std::error_code EC;
 
   uint64_t pos = 0;

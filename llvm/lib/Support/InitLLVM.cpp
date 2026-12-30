@@ -20,7 +20,7 @@
 
 #if defined(HAVE_UNISTD_H)
 #include <unistd.h>
-#else
+#elif !defined(__nocturne__)
 #ifndef STDIN_FILENO
 #define STDIN_FILENO 0
 #endif
@@ -64,9 +64,11 @@ void CleanupStdHandles(void *Cookie) {
   llvm::raw_ostream *Outs = &llvm::outs(), *Errs = &llvm::errs();
   Outs->flush();
   Errs->flush();
+#if !defined(__nocturne__)
   llvm::restoreStdHandleAutoConversion(STDIN_FILENO);
   llvm::restoreStdHandleAutoConversion(STDOUT_FILENO);
   llvm::restoreStdHandleAutoConversion(STDERR_FILENO);
+#endif
 }
 
 using namespace llvm;

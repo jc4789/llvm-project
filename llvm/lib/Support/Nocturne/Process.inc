@@ -78,7 +78,7 @@ std::error_code Process::FixupStandardFileDescriptors() {
 }
 
 std::error_code Process::SafelyCloseFileDescriptor(int FD) {
-  return nocturne::close(FD);
+  return nocturne::errorCode(n_handle_close(FD));
 }
 
 // Nocturne はテレタイプ・文字セル端末・ANSI エスケープを持たない。

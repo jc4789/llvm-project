@@ -54,6 +54,7 @@ namespace fs {
 // A Win32 HANDLE is a typedef of void*
 using file_t = void *;
 #else
+// On Nocturne this is the value of an n_handle, which is as wide as an int.
 using file_t = int;
 #endif
 

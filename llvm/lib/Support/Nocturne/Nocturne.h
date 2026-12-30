@@ -33,6 +33,10 @@ namespace llvm {
 namespace sys {
 namespace nocturne {
 
+// LLVM が int で持つファイルの番号は、n_handle の値そのものである。ハンドルは位置を
+// 持たないので、読み書きは位置を渡すか、ファイルの終わりへ足す。
+static_assert(sizeof(fs::file_t) == sizeof(n_handle));
+
 /// 失敗した n_result（負の N_ERR_*）を std::error_code へ写像する。
 inline std::error_code errorCode(n_result R) {
   if (R >= 0)
@@ -150,19 +154,6 @@ struct StoreEntry {
   std::string Name;
 };
 
-/// 一回の読み書き。動いた byte の数で、頼んだ数より少ないことがあり、読みは
-/// 終わりで 0。
-inline n_result storeRead(n_handle H, uint64_t Offset, void *Buffer,
-                          uint64_t Bytes) {
-  struct n_store_read Args = {Offset, Buffer, Bytes};
-  return n_handle_call_wait(H, N_STORE_READ, &Args, sizeof(Args), nullptr);
-}
-inline n_result storeWrite(n_handle H, uint64_t Offset, const void *Data,
-                           uint64_t Bytes) {
-  struct n_store_write Args = {Offset, Data, Bytes};
-  return n_handle_call_wait(H, N_STORE_WRITE, &Args, sizeof(Args), nullptr);
-}
-
 /// 問いの答えの NFrame を Frame へ取り、中身の先頭の構造体を Record へ写す。
 /// 答えた側の構造体に無い欄は 0。Frame は呼び出し側が n_free で返す。
 template <typename T>
@@ -242,18 +233,12 @@ n_result openStoreChild(n_handle Parent, StringRef Name, uint64_t Access,
                         uint64_t OpenFlags, StringRef TypeName,
                         OwnedHandle &Out);
 
-/// ファイルを原子的に書き出す（既存があれば N_STORE_REWRITE で置換）。
+/// ファイルの中身を Data と原子的に入れ替える。無ければ作る。
 std::error_code saveFile(StringRef Path, const void *Data, size_t Bytes);
 
-/// 標準出力/ログ・開いたファイルへの書き込み。
-std::error_code write(fs::file_t H, StringRef Data);
-
-/// ファイルの現在位置。非シーク対象は -1。
-int64_t position(fs::file_t H);
-std::error_code setPosition(fs::file_t H, uint64_t Position);
-
-/// ローカル FD を閉じる。
-std::error_code close(fs::file_t H);
+/// Text を、コマンドの出力のチャンネル Output へ送る。Flags は N_COMMAND_TEXT_*。
+/// Output が 0（出力の無いプロセス）なら、システムのログへ書く。
+std::error_code sendText(n_handle Output, uint64_t Flags, StringRef Text);
 
 } // namespace nocturne
 } // namespace sys

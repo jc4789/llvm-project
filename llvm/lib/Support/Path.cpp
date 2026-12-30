@@ -1020,7 +1020,8 @@ std::error_code create_directories(const Twine &Path, bool IgnoreExisting,
 // Writes all of Data to FD.
 static std::error_code write_all(int FD, StringRef Data) {
 #if defined(__nocturne__)
-  return sys::nocturne::write(FD, Data);
+  return sys::nocturne::errorCode(
+      n_file_append(FD, Data.data(), Data.size()));
 #else
   while (!Data.empty()) {
     int BytesWritten = write(FD, Data.data(), Data.size());
@@ -1032,12 +1033,26 @@ static std::error_code write_all(int FD, StringRef Data) {
 #endif
 }
 
+// Reads the part of FD that follows the first Offset bytes, and moves Offset
+// past it.
+static Expected<size_t> read_next(int FD, MutableArrayRef<char> Buf,
+                                  uint64_t &Offset) {
+#if defined(__nocturne__)
+  // A handle has no position of its own.
+  Expected<size_t> BytesRead = readNativeFileSlice(FD, Buf, Offset);
+#else
+  Expected<size_t> BytesRead = readNativeFile(convertFDToNativeFile(FD), Buf);
+#endif
+  if (BytesRead)
+    Offset += *BytesRead;
+  return BytesRead;
+}
+
 static std::error_code copy_file_internal(int ReadFD, int WriteFD) {
   constexpr size_t BufSize = 4096;
   std::vector<char> Buf(BufSize);
-  for (;;) {
-    Expected<size_t> BytesRead = readNativeFile(convertFDToNativeFile(ReadFD),
-                                                MutableArrayRef<char>(Buf));
+  for (uint64_t Offset = 0;;) {
+    Expected<size_t> BytesRead = read_next(ReadFD, Buf, Offset);
     if (!BytesRead)
       return errorToErrorCode(BytesRead.takeError());
     if (!*BytesRead)
@@ -1104,9 +1119,8 @@ ErrorOr<MD5::MD5Result> md5_contents(int FD) {
 
   constexpr size_t BufSize = 4096;
   std::vector<char> Buf(BufSize);
-  for (;;) {
-    Expected<size_t> BytesRead =
-        readNativeFile(convertFDToNativeFile(FD), MutableArrayRef<char>(Buf));
+  for (uint64_t Offset = 0;;) {
+    Expected<size_t> BytesRead = read_next(FD, Buf, Offset);
     if (!BytesRead)
       return errorToErrorCode(BytesRead.takeError());
     if (!*BytesRead)
@@ -1251,6 +1265,7 @@ const char *mapped_file_region::const_data() const {
   return reinterpret_cast<const char *>(Mapping);
 }
 
+#if !defined(__nocturne__)
 Error readNativeFileToEOF(file_t FileHandle, SmallVectorImpl<char> &Buffer,
                           ssize_t ChunkSize) {
   sandbox::violationIfEnabled();
@@ -1271,6 +1286,7 @@ Error readNativeFileToEOF(file_t FileHandle, SmallVectorImpl<char> &Buffer,
     Size += *ReadBytes;
   }
 }
+#endif
 
 } // end namespace fs
 } // end namespace sys
