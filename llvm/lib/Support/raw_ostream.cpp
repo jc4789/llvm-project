@@ -637,12 +637,10 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
 #endif
 
 #if defined(__nocturne__)
-  // A handle has no position: the stream starts at the end of its file. A file
-  // without a name is new content for another file.
+  // A handle has no position: the stream starts at the end of its file.
   sys::nocturne::StoreEntry File;
   if (sys::nocturne::queryHandleInfo(FD, File) >= 0 && File.IsFile) {
     IsRegularFile = SupportsSeeking = true;
-    Replaces = File.Name.empty();
     pos = File.Size;
   }
 #else
@@ -664,30 +662,18 @@ raw_fd_ostream::raw_fd_ostream(int fd, bool shouldClose, bool unbuffered,
 #endif
 }
 
-#if defined(__nocturne__)
-void raw_fd_ostream::closeFile() {
-  // Content that was not written whole is dropped: the file stays as it was.
-  if (Replaces) {
-    n_result R = has_error() ? n_handle_call(FD, N_STORE_DISCARD, nullptr, 0)
-                             : n_store_commit(FD);
-    if (R < 0)
-      error_detected(sys::nocturne::errorCode(R));
-  }
-  if (auto EC = sys::Process::SafelyCloseFileDescriptor(FD))
-    error_detected(EC);
-}
-#endif
 
 raw_fd_ostream::~raw_fd_ostream() {
   if (FD >= 0) {
     flush();
     if (ShouldClose) {
 #if defined(__nocturne__)
-      closeFile();
+      auto EC = sys::nocturne::finishFile(FD, /*Whole=*/!has_error());
 #else
-      if (auto EC = sys::Process::SafelyCloseFileDescriptor(FD))
-        error_detected(EC);
+      auto EC = sys::Process::SafelyCloseFileDescriptor(FD);
 #endif
+      if (EC)
+        error_detected(EC);
     }
   }
 
@@ -850,11 +836,12 @@ void raw_fd_ostream::close() {
   ShouldClose = false;
   flush();
 #if defined(__nocturne__)
-  closeFile();
+  auto EC = sys::nocturne::finishFile(FD, /*Whole=*/!has_error());
 #else
-  if (auto EC = sys::Process::SafelyCloseFileDescriptor(FD))
-    error_detected(EC);
+  auto EC = sys::Process::SafelyCloseFileDescriptor(FD);
 #endif
+  if (EC)
+    error_detected(EC);
   FD = -1;
 }
 

@@ -236,6 +236,10 @@ n_result openStoreChild(n_handle Parent, StringRef Name, uint64_t Access,
 /// ファイルの中身を Data と原子的に入れ替える。無ければ作る。
 std::error_code saveFile(StringRef Path, const void *Data, size_t Bytes);
 
+/// 書いたファイル File を閉じる。名前の無いファイルは、ほかのファイルに入れ替わる中身
+/// （N_STORE_REWRITE）で、入れ替わってから戻る。Whole が偽なら、入れ替えずに捨てる。
+std::error_code finishFile(n_handle File, bool Whole);
+
 /// Text を、コマンドの出力のチャンネル Output へ送る。Flags は N_COMMAND_TEXT_*。
 /// Output が 0（出力の無いプロセス）なら、システムのログへ書く。
 std::error_code sendText(n_handle Output, uint64_t Flags, StringRef Text);

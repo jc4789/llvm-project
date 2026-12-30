@@ -488,6 +488,16 @@ std::error_code nocturne::saveFile(StringRef Path, const void *Data,
   return errorCode(R);
 }
 
+std::error_code nocturne::finishFile(n_handle File, bool Whole) {
+  n_result R = 0;
+  StoreEntry Info;
+  if (queryHandleInfo(File, Info) >= 0 && Info.IsFile && Info.Name.empty())
+    R = Whole ? n_store_commit(File)
+              : n_handle_call(File, N_STORE_DISCARD, nullptr, 0);
+  const n_result Closed = n_handle_close(File);
+  return errorCode(R < 0 ? R : Closed);
+}
+
 std::error_code nocturne::sendText(n_handle Output, uint64_t Flags,
                                    StringRef Text) {
   if (!Output)
