@@ -26843,13 +26843,10 @@ SDValue DAGCombiner::visitBUILD_VECTOR(SDNode *N) {
       return -1;
     };
 
-    int Offset = checkElem(Op0);
-    for (unsigned i = 0; i < N->getNumOperands(); ++i) {
-      if (Offset + i != checkElem(N->getOperand(i))) {
+    int64_t Offset = checkElem(Op0);
+    for (unsigned i = 1; Offset != -1 && i < N->getNumOperands(); ++i)
+      if (Offset + i != checkElem(N->getOperand(i)))
         Offset = -1;
-        break;
-      }
-    }
 
     if ((Offset == 0) &&
         (Op0.getOperand(0).getValueType() == N->getValueType(0)))

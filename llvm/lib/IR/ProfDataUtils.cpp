@@ -95,7 +95,7 @@ SmallVector<uint32_t> llvm::fitWeights(ArrayRef<uint64_t> Weights) {
   SmallVector<uint32_t> Ret;
   Ret.reserve(Weights.size());
   uint64_t Max = *llvm::max_element(Weights);
-  if (Max > UINT_MAX) {
+  if (Max > UINT32_MAX) {
     unsigned Offset = 32 - llvm::countl_zero(Max);
     for (const uint64_t &Value : Weights)
       Ret.push_back(static_cast<uint32_t>(Value >> Offset));

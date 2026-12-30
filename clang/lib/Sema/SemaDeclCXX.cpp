@@ -1228,9 +1228,9 @@ static IsTupleLike isTupleLike(Sema &S, SourceLocation Loc, QualType T,
   if (E.isInvalid())
     return IsTupleLike::Error;
 
-  // The implementation limit is UINT_MAX-1, to allow this to be passed down on
+  // The implementation limit is UINT32_MAX-1, to allow this to be passed down on
   // an UnsignedOrNone.
-  if (Size < 0 || Size >= UINT_MAX) {
+  if (Size < 0 || Size >= int64_t(UINT32_MAX)) {
     llvm::SmallVector<char, 16> Str;
     Size.toString(Str);
     S.Diag(Loc, diag::err_decomp_decl_std_tuple_size_invalid)
