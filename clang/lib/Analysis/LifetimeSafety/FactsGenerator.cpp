@@ -904,11 +904,20 @@ void FactsGenerator::handleGSLPointerConstruction(const CXXConstructExpr *CCE) {
   }
 }
 
+/// Whether the first argument of a call to FD is an object that FD declares no
+/// parameter for. An explicit object parameter (`this Self &&self`) is an
+/// ordinary parameter, so its argument lines up with the parameter list.
+static bool hasImplicitObjectArg(const FunctionDecl *FD) {
+  const auto *MD = dyn_cast<CXXMethodDecl>(FD);
+  return MD && MD->isImplicitObjectMemberFunction() &&
+         !isa<CXXConstructorDecl>(MD);
+}
+
 void FactsGenerator::handleMovedArgsInCall(const FunctionDecl *FD,
                                            ArrayRef<const Expr *> Args) {
   unsigned IsInstance = 0;
-  if (const auto *MD = dyn_cast<CXXMethodDecl>(FD);
-      MD && MD->isInstance() && !isa<CXXConstructorDecl>(FD)) {
+  if (hasImplicitObjectArg(FD)) {
+    const auto *MD = cast<CXXMethodDecl>(FD);
     IsInstance = 1;
     // std::unique_ptr::release() transfers ownership.
     // Treat it as a move to prevent false-positive warnings when the unique_ptr
@@ -1016,9 +1025,7 @@ void FactsGenerator::handleLifetimeCaptureBy(const FunctionDecl *FD,
   // FIXME: Add support for capture_by on constructors.
   if (isa<CXXConstructorDecl>(FD))
     return;
-  const auto *Method = dyn_cast<CXXMethodDecl>(FD);
-  bool IsInstance =
-      Method && Method->isInstance() && !isa<CXXConstructorDecl>(FD);
+  bool IsInstance = hasImplicitObjectArg(FD);
   auto getArgCaptureBy = [FD,
                           IsInstance](unsigned I) -> LifetimeCaptureByAttr * {
     const ParmVarDecl *PVD = nullptr;
@@ -1098,8 +1105,8 @@ void FactsGenerator::handleFunctionCall(const Expr *Call,
   }
   auto IsArgLifetimeBound = [FD, &Args](unsigned I) -> bool {
     const ParmVarDecl *PVD = nullptr;
-    if (const auto *Method = dyn_cast<CXXMethodDecl>(FD);
-        Method && Method->isInstance() && !isa<CXXConstructorDecl>(FD)) {
+    if (hasImplicitObjectArg(FD)) {
+      const auto *Method = cast<CXXMethodDecl>(FD);
       if (I == 0)
         // For the 'this' argument, the attribute is on the method itself.
         return implicitObjectParamIsLifetimeBound(Method) ||
