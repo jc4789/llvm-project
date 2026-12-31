@@ -264,6 +264,9 @@ constexpr llvm::StringLiteral WarningError[] = {"error="};
 constexpr WarningAction WarningActions[] = {
     {"off", WarningOff}, {"warn", WarningWarn}, {"error", WarningError}};
 
+// 既定で誤りにする警告。
+constexpr llvm::StringLiteral DefaultErrors[] = {"lifetime-safety-permissive"};
+
 constexpr Choice<llvm::StringLiteral> DepsModuleScopes[] = {
     {"none", "none"}, {"direct", "direct"}, {"all", "all"}};
 
@@ -1171,7 +1174,10 @@ DerivedArgList *Nocturne::TranslateArgs(const DerivedArgList &Args, BoundArch,
     Joined(options::OPT_fsanitize_trap_EQ, "undefined");
   }
 
-  // 警告：基の組、誤りへの格上げ、警告ごとの制御の順（後の物が勝つ）。
+  // 警告：既定の誤り、基の組、誤りへの格上げ、警告ごとの制御の順（後の物が
+  // 勝つ）。
+  for (StringRef Name : DefaultErrors)
+    Joined(options::OPT_W_Joined, DAL->MakeArgString(Twine("error=") + Name));
   if (const Arg *A = Args.getLastArg(options::OPT_nocturne_warnings_EQ)) {
     for (const WarningSet &W : WarningSets)
       if (W.Name == A->getValue()) {

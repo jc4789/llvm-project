@@ -143,6 +143,10 @@ ISO の `#pragma STDC …` と、`#pragma once` を持つ。コンパイラー�
 （`pack`・`weak`・`push_macro`・`comment`・`optimize` ほか）は、プログラムの中では誤り（`pack` は `[[nocturne::packed]]`）。
 コンパイラーが知らない pragma は、ISO の決まりのとおり無視する（警告 `unknown-pragmas`）。
 
+起動の形 `tsuki`・`tsuki++` は、警告 `lifetime-safety-permissive` を既定でエラーにする。この警告は C++ の関数ごとに、寿命の終わった
+オブジェクトを指すポインター、参照、ビューの使用（解放後の使用、二重の解放、スコープの外での使用）と、ローカル変数のアドレスを
+戻り値、メンバー、グローバル変数に残すことを検出する。ほかの警告と同じ方法で制御できる。
+
 ## 6.1 ISO の技術仕様書
 
 C は、ISO/IEC TS 25755 の defer の文（`_Defer 文`。`<stddefer.h>` の `defer`）を持つ：囲むブロックを出る時に、どの出方でも
