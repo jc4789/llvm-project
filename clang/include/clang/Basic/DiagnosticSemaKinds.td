@@ -14032,6 +14032,8 @@ def note_unsafe_buffer_variable_fixit_group : Note<
 def note_unsafe_buffer_variable_fixit_together : Note<
   "change type of %0 to '%select{std::span' to preserve bounds information|std::array' to label it for hardening|std::span::iterator' to preserve bounds information}1"
   "%select{|, and change %2 to safe types to make function %4 bounds-safe}3">;
+def note_unsafe_buffer_checked_types : Note<
+  "use 'std::array', 'std::vector' or 'std::span', which check every index">;
 def note_safe_buffer_usage_suggestions_disabled : Note<
   "pass -fsafe-buffer-usage-suggestions to receive code hardening suggestions">;
 def warn_unsafe_buffer_usage_in_container : Warning<

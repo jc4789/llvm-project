@@ -2557,7 +2557,9 @@ public:
         S.Diag(Loc, diag::warn_unsafe_buffer_operation) << MsgParam << Range;
       }
       if (SuggestSuggestions) {
-        S.Diag(Loc, diag::note_safe_buffer_usage_suggestions_disabled);
+        S.Diag(Loc, S.getLangOpts().Nocturne
+                        ? diag::note_unsafe_buffer_checked_types
+                        : diag::note_safe_buffer_usage_suggestions_disabled);
       }
     }
   }
@@ -2956,6 +2958,10 @@ LifetimeSafetyTUAnalysis(Sema &S, TranslationUnitDecl *TU,
 
 static bool shouldRunUnsafeBufferUsageAnalysis(const Sema &S,
                                                SourceLocation Loc) {
+  // C has no types that carry their bounds, so the Nocturne dialect checks only
+  // C++.
+  if (S.getLangOpts().Nocturne && !S.getLangOpts().CPlusPlus)
+    return false;
   const DiagnosticsEngine &Diags = S.getDiagnostics();
   return !Diags.isIgnored(diag::warn_unsafe_buffer_operation, Loc) ||
          !Diags.isIgnored(diag::warn_unsafe_buffer_variable, Loc) ||
